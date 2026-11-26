@@ -161,18 +161,16 @@ class MenuLayoutTableTest {
         assertEquals("access.error", AccessMenu.messageKey(null, "access.added"));
     }
 
-    /** Solo los menús con fondo dibujado en el pack usan el skin; los demás, sin fondo y con los botones a la vista. */
-    @Test void onlyMenusWithArtUseTheSkin() {
+    /** Los 12 menús tienen fondo en el pack: todos usan el skin del módulo. */
+    @Test void everyMenuUsesTheSkin() {
         com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.structures.StructuresPlugin.MENU_MODULE,
                 com.sack.rpgroll.gui.MenuSkin.of("sackito:menus"));
         try {
-            assertEquals(List.of("centro", "mejoras", "acceso", "ayuda", "confirmar"),
-                    StructuresMenus.LAYOUTS.stream().filter(Layout::drawn).map(Layout::id).toList());
-            assertTrue(StructuresMenus.CENTRO.skin().drawn());
-            assertSame(com.sack.rpgroll.gui.MenuSkin.OFF, StructuresMenus.VISTA.skin());
-            assertSame(com.sack.rpgroll.gui.MenuSkin.OFF, StructuresMenus.CONSTRUCCIONES.skin());
+            assertTrue(StructuresMenus.LAYOUTS.stream().allMatch(l -> l.skin().drawn()));
+            assertSame(StructuresMenus.skin(), StructuresMenus.VISTA.skin());
         } finally {
             com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.structures.StructuresPlugin.MENU_MODULE, null);
         }
+        assertFalse(StructuresMenus.CONSTRUCCIONES.skin().drawn());
     }
 }

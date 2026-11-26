@@ -46,28 +46,19 @@ public final class StructuresMenus {
             return isPainted(slot) ? skin().button(item) : item;
         }
 
-        /** Si el pack de Sackito tiene su fondo. Los menús nuevos aún no: sin él saldrían «▯» y botones invisibles. */
-        public boolean drawn() {
-            return WITH_ART.contains(id);
-        }
-
-        /** El skin del módulo si este menú tiene fondo dibujado; si no, {@link MenuSkin#OFF}. */
+        /** El skin del módulo: todos los menús tienen fondo dibujado. */
         public MenuSkin skin() {
-            return drawn() ? StructuresMenus.skin() : MenuSkin.OFF;
+            return StructuresMenus.skin();
         }
 
-        /** Relleno de este menú: el del skin si tiene fondo, el normal si no. */
+        /** Relleno de este menú (el del skin, o el normal sin pack). */
         public void fill(Inventory inv) {
-            ItemStack filler = drawn() ? filler() : plainFiller();
+            ItemStack filler = filler();
             for (int i = 0; i < inv.getSize(); i++) {
                 inv.setItem(i, filler.clone());
             }
         }
     }
-
-    // shortcut: solo estos cinco tienen fondo en sackito:menus; al dibujar los demás (plan 4), añadirlos aquí.
-    private static final java.util.Set<String> WITH_ART = java.util.Set.of("centro", "mejoras", "acceso", "ayuda",
-            "confirmar");
 
     public static final Layout CENTRO = new Layout("centro", 6, List.of(49, 53),
             List.of(4, 20, 22, 24, 29, 31, 33));
