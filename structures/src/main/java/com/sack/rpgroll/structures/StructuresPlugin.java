@@ -87,6 +87,9 @@ import java.util.logging.Level;
 /** RPGRoll-Structures: mesas de construcción y estructuras. */
 public class StructuresPlugin extends JavaPlugin {
 
+    /** Si el resourcepack/ del jar quedó registrado en SackResourcePack (decide {@code menus.pack: auto}). */
+    private boolean embeddedPack;
+
     /** Módulo con el que se registra el fondo de los menús en {@link MenuSkin}. */
     public static final String MENU_MODULE = "structures";
 
@@ -153,12 +156,14 @@ public class StructuresPlugin extends JavaPlugin {
         Bukkit.getScheduler().runTaskTimer(this, main::drain, 1L, 1L);
         saveDefaults();
         lang = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
+        // Modelos, iconos y fondos van en el jar (resourcepack/) y se registran en SackResourcePack si está;
+        // antes de loadConfigs porque menus.pack: auto depende de ello.
+        embeddedPack = com.sack.rpgroll.common.assets.ModuleAssetSync.registerEmbeddedPack(this);
+        if (embeddedPack) {
+            getLogger().info("✔ Modelos y menús registrados en SackResourcePack (aplica con /srp publish).");
+        }
         loadConfigs();
         loadIntegrations();
-        // Los modelos de las mesas van en el jar (resourcepack/) y se registran en SackResourcePack si está.
-        if (com.sack.rpgroll.common.assets.ModuleAssetSync.registerEmbeddedPack(this)) {
-            getLogger().info("✔ Modelos registrados en SackResourcePack (aplica con /srp publish).");
-        }
         prompts = new ChatPromptManager(this, lang);
         getServer().getPluginManager().registerEvents(prompts, this);
 
@@ -328,7 +333,7 @@ public class StructuresPlugin extends JavaPlugin {
                 YamlConfiguration.loadConfiguration(new File(getDataFolder(), "performance.yml")),
                 getLogger()::warning);
         YamlConfiguration newGui = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "gui.yml"));
-        MenuSkin newSkin = MenuSkin.from(getConfig().getConfigurationSection("menus"));
+        MenuSkin newSkin = MenuSkin.of(StructuresSettings.menusPack(getConfig().getString("menus.pack", ""), embeddedPack));
         lang.reload(newSettings.language());
         settings = newSettings;
         workbench = newWorkbench;

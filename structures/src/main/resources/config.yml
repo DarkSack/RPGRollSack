@@ -8,7 +8,8 @@ language: es
 #   cancel: cancela la obra (devuelve al dueño de la obra lo que fija cancel-refund en performance.yml) y rompe la mesa.
 break-policy: block
 
-# Menús dibujados del paquete de recursos. Vacío = menús de cofre normales.
-# En Sackito: "sackito:menus".
+# Menús dibujados del paquete de recursos.
+# auto = los fondos que trae el jar, si SackResourcePack está instalado (si no, menús de cofre normales).
+# "" = menús de cofre normales. En Sackito: "sackito:menus".
 menus:
-  pack: ""
+  pack: auto

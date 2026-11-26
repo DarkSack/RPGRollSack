@@ -35,4 +35,23 @@ class BundledModelsTest {
             }
         }
     }
+
+    /** Con {@code menus.pack: auto} el jar trae el fondo de cada menú en cada familia y el modelo invisible. */
+    @Test
+    void everyMenuBackgroundShipsInTheEmbeddedPack() throws Exception {
+        for (var layout : com.sack.rpgroll.structures.gui.StructuresMenus.LAYOUTS) {
+            for (WorkbenchTier tier : WorkbenchTier.values()) {
+                String id = com.sack.rpgroll.structures.gui.StructuresMenus.background(layout.id(), tier);
+                try (InputStream in = resource("resourcepack/assets/rpgroll_structures/font/menus/" + id + ".json")) {
+                    assertNotNull(in, "falta el fondo " + id);
+                }
+                try (InputStream in = resource("resourcepack/assets/rpgroll_structures/textures/menus/" + id + ".png")) {
+                    assertNotNull(in, "falta la textura " + id);
+                }
+            }
+        }
+        try (InputStream in = resource("resourcepack/assets/rpgroll_structures/items/menus/invisible.json")) {
+            assertNotNull(in, "falta items/menus/invisible.json");
+        }
+    }
 }

@@ -38,4 +38,18 @@ class StructuresSettingsTest {
         assertEquals("sackito:menus", s.menusPack());
         assertEquals("es", StructuresSettings.from(yaml(""), w -> fail(w)).language());
     }
+
+    @Test void autoWithEmbeddedPackUsesTheJarPack() {
+        assertEquals("rpgroll_structures:menus", StructuresSettings.menusPack("auto", true));
+    }
+
+    @Test void autoWithoutEmbeddedPackIsOff() {
+        assertEquals("", StructuresSettings.menusPack("auto", false));
+        assertEquals("", StructuresSettings.menusPack(" AUTO ", false));
+    }
+
+    @Test void explicitPackWins() {
+        assertEquals("sackito:menus", StructuresSettings.menusPack("sackito:menus", false));
+        assertEquals("", StructuresSettings.menusPack("", true));
+    }
 }

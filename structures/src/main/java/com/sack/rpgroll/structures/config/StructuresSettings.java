@@ -25,4 +25,19 @@ public record StructuresSettings(String language, String menusPack, BreakPolicy 
         }
         return new StructuresSettings(language, pack, policy);
     }
+
+    /** Pack de los fondos del jar (resourcepack/, namespace rpgroll_structures). */
+    public static final String JAR_MENUS = "rpgroll_structures:menus";
+
+    /**
+     * {@code menus.pack} ya resuelto: {@code auto} es el pack del jar si se registró en SackResourcePack y, si no,
+     * vacío (cofres normales: sin el pack el jugador vería «▯» y botones invisibles). Otro valor se usa tal cual.
+     */
+    public static String menusPack(String configured, boolean embeddedPackRegistered) {
+        String v = configured == null ? "" : configured.trim();
+        if (v.equalsIgnoreCase("auto")) {
+            return embeddedPackRegistered ? JAR_MENUS : "";
+        }
+        return v;
+    }
 }
