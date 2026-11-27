@@ -237,7 +237,7 @@ public final class StructureLoader {
         return new StructureDefinition(id, Map.copyOf(names), category, tier, y.getString("icon", ""), schematic,
                 blocks, List.copyOf(materials), Math.max(0, y.getDouble("money", 0)), instant, order,
                 List.copyOf(custom), perCycle, ticks, rules, perm, hash, module, ms,
-                upgradeFrom.isEmpty() ? null : upgradeFrom);
+                upgradeFrom.isEmpty() ? null : upgradeFrom, y.getString("icon-model", "").trim());
     }
 
     /**

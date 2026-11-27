@@ -69,7 +69,7 @@ public final class ListMenu extends InventoryGUI {
         StructuresMenus.LISTA.fill(inventory);
         var lang = plugin.lang();
         String language = plugin.settings().language();
-        plugin.categories().byId(category).ifPresent(c -> put(CATEGORIA, StructuresMenus.icon(plugin, c.icon(),
+        plugin.categories().byId(category).ifPresent(c -> put(CATEGORIA, StructuresMenus.icon(plugin, c.icon(), c.model(),
                 lang.component("category." + c.id()), List.of())));
         List<StructureDefinition> shown = StructuresMenus.pageOf(all, page, PAGE_SIZE);
         for (int i = 0; i < shown.size(); i++) {
@@ -82,7 +82,7 @@ public final class ListMenu extends InventoryGUI {
             Component name = Component.text(def.name(language));
             if (why == null) {
                 lore.add(lang.component("menu.list.open"));
-                put(CONTENT.get(i), StructuresMenus.icon(plugin, def.icon(), name, lore));
+                put(CONTENT.get(i), StructuresMenus.icon(plugin, def.icon(), def.iconModel(), name, lore));
             } else {
                 lore.add(lang.component(why));
                 put(CONTENT.get(i), StructuresMenus.item(Material.BARRIER, name, lore));

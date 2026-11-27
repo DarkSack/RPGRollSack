@@ -14,6 +14,7 @@ Todas las claves (solo name, category, tier, schematic y materials son obligator
   tier: 1                           # nivel de mesa mínimo: 1 Constructor, 2 Ingeniero, 3 Arquitecto
   schematic: caseta.nbt             # archivo dentro de schematics/
   icon: minecraft:oak_door          # opcional
+  icon-model: rpgroll_structures:structure/casa_madera   # opcional: modelo de ítem del icono
   money: 0                          # opcional; con Vault se cobra entero al confirmar (sin Vault no se puede confirmar)
   permission: rpgrollstructures.build.caseta   # opcional; por defecto build.<id>
   materials:

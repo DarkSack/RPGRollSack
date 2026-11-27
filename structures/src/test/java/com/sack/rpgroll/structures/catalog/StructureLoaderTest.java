@@ -294,4 +294,15 @@ class StructureLoaderTest {
             public List<SourceBlock> blocks() { return blocks; }
         };
     }
+
+    @Test
+    void iconModelIsRead() throws IOException {
+        schem("ok.nbt");
+        yml("con", BASE + "icon-model: rpgroll_structures:structure/x\n");
+        yml("sin", BASE);
+        var r = load();
+        assertEquals(List.of(), r.problems());
+        assertEquals("rpgroll_structures:structure/x", r.valid().get(0).iconModel());
+        assertEquals("", r.valid().get(1).iconModel());
+    }
 }

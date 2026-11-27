@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "rpgroll_structures:item/structure/granja_cultivos"
+  }
+}

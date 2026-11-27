@@ -13,13 +13,24 @@ import java.util.Map;
  * Estructura del catálogo, ya validada. {@code sourceHash}: SHA-256 del esquemático (null = sin comprobar).
  * {@code module}: {@code module.type} en minúsculas (null = sin módulo); {@code moduleConfig}: su sección entera.
  * {@code upgradeFrom}: id de la estructura cuyas construcciones mejora ({@code upgrade_from:}); null si ninguna.
+ * {@code iconModel}: modelo de ítem del icono ({@code icon-model:}); "" = sin modelo.
  */
 public record StructureDefinition(String id, Map<String, String> names, String category, WorkbenchTier tier,
                                   String icon, File schematic, BlockSource blocks, List<MaterialSpec> materials,
                                   double money, boolean instant, BuildOrder order, List<Material> customOrder,
                                   int blocksPerCycle, int ticksPerCycle, PlacementRules placement,
                                   String permission, String sourceHash, String module,
-                                  ConfigurationSection moduleConfig, String upgradeFrom) {
+                                  ConfigurationSection moduleConfig, String upgradeFrom, String iconModel) {
+
+    public StructureDefinition(String id, Map<String, String> names, String category, WorkbenchTier tier,
+                               String icon, File schematic, BlockSource blocks, List<MaterialSpec> materials,
+                               double money, boolean instant, BuildOrder order, List<Material> customOrder,
+                               int blocksPerCycle, int ticksPerCycle, PlacementRules placement, String permission,
+                               String sourceHash, String module, ConfigurationSection moduleConfig,
+                               String upgradeFrom) {
+        this(id, names, category, tier, icon, schematic, blocks, materials, money, instant, order, customOrder,
+                blocksPerCycle, ticksPerCycle, placement, permission, sourceHash, module, moduleConfig, upgradeFrom, "");
+    }
 
     public StructureDefinition(String id, Map<String, String> names, String category, WorkbenchTier tier,
                                String icon, File schematic, BlockSource blocks, List<MaterialSpec> materials,

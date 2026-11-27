@@ -1,5 +1,7 @@
 # Categorías del catálogo de estructuras.
-# icon: material vanilla del icono en el menú. order: posición (menor primero).
+# icon: material vanilla del icono en el menú (también el que se ve sin paquete de recursos).
+# icon-model: modelo de ítem del icono; sin la clave, las 8 de fábrica usan rpgroll_structures:category/<id>
+#   (va en el jar) y las demás no llevan modelo; icon-model: "" lo quita. order: posición (menor primero).
 # El nombre visible sale del idioma (lang/*.yml): category.<id>.
 # Una estructura (structures/<id>.yml) elige su categoría con "category: <id>".
 categories:

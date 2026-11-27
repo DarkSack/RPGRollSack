@@ -54,4 +54,36 @@ class BundledModelsTest {
             assertNotNull(in, "falta items/menus/invisible.json");
         }
     }
+
+    private static void assertShips(String model, String what) throws Exception {
+        String[] id = model.split(":", 2);
+        try (InputStream in = resource("resourcepack/assets/" + id[0] + "/items/" + id[1] + ".json")) {
+            assertNotNull(in, what + ": no está el modelo " + model);
+        }
+    }
+
+    /** Cada icono de fábrica (categorías y estructuras de fabrica/) tiene su modelo en el pack del jar. */
+    @Test
+    void everyDefaultIconShipsInTheEmbeddedPack() throws Exception {
+        YamlConfiguration cats;
+        try (InputStream in = resource("categories.yml")) {
+            cats = YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
+        }
+        var settings = CategorySettings.from(cats, w -> fail(w));
+        assertEquals(8, settings.categories().size());
+        for (var c : settings.categories()) {
+            assertFalse(c.model().isBlank(), c.id() + " sin icon-model");
+            assertShips(c.model(), "categoría " + c.id());
+        }
+        java.net.URL dir = BundledModelsTest.class.getClassLoader().getResource("fabrica/structures");
+        if (dir == null) {
+            return; // las estructuras de fábrica llegan en la tarea 4
+        }
+        java.io.File[] ymls = new java.io.File(dir.toURI()).listFiles((d, n) -> n.endsWith(".yml"));
+        for (java.io.File f : ymls) {
+            String model = YamlConfiguration.loadConfiguration(f).getString("icon-model", "");
+            assertFalse(model.isBlank(), f.getName() + " sin icon-model");
+            assertShips(model, f.getName());
+        }
+    }
 }

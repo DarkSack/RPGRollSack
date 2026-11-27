@@ -62,7 +62,7 @@ public final class DetailMenu extends InventoryGUI {
         if (note != null) {
             lore.add(lang.component("menu.detail.module-note", "note", note));
         }
-        put(ICONO, StructuresMenus.icon(plugin, def.icon(), Component.text(def.name(plugin.settings().language())),
+        put(ICONO, StructuresMenus.icon(plugin, def.icon(), def.iconModel(), Component.text(def.name(plugin.settings().language())),
                 lore));
 
         List<MaterialSpec> specs = def.materials();

@@ -12,6 +12,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -248,15 +249,22 @@ public final class StructuresMenus {
 
     /** Icono de un id de material ({@code tipo:id}) con nombre y lore propios; {@code PAPER} si no hay muestra. */
     public static ItemStack icon(StructuresPlugin plugin, String id, Component name, List<Component> lore) {
+        return icon(plugin, id, null, name, lore);
+    }
+
+    /** Como {@link #icon(StructuresPlugin, String, Component, List)}; con {@code model} lleva ese modelo de ítem. */
+    public static ItemStack icon(StructuresPlugin plugin, String id, String model, Component name,
+                                 List<Component> lore) {
         ItemStack sample = id == null || id.isBlank() ? null : plugin.materials().sample(id).orElse(null);
-        if (sample == null || sample.isEmpty()) {
-            return item(Material.PAPER, name, lore);
-        }
-        ItemStack out = sample.clone();
+        ItemStack out = sample == null || sample.isEmpty() ? item(Material.PAPER, name, lore) : sample.clone();
         out.setAmount(1);
         ItemMeta meta = out.getItemMeta();
         meta.displayName(plain(name));
         meta.lore(plain(lore));
+        NamespacedKey key = model == null || model.isBlank() ? null : NamespacedKey.fromString(model);
+        if (key != null) {
+            meta.setItemModel(key);
+        }
         out.setItemMeta(meta);
         return out;
     }

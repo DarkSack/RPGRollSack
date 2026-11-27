@@ -49,4 +49,19 @@ class CategorySettingsTest {
         assertEquals(1, warns.size());
         assertTrue(warns.get(0).contains("casas"));
     }
+
+    /** Un categories.yml viejo (sin icon-model) sigue dando el icono de fábrica a las 8 de fábrica, y solo a ellas. */
+    @Test
+    void knownCategoriesGetTheirModelEvenWithoutKey() {
+        var s = CategorySettings.from(yaml("categories:\n  casas:\n    icon: minecraft:oak_door\n"
+                + "  mias:\n    icon: minecraft:stone\n"), w -> fail(w));
+        assertEquals("rpgroll_structures:category/casas", s.byId("casas").orElseThrow().model());
+        assertEquals("", s.byId("mias").orElseThrow().model());
+        assertEquals("", CategorySettings.from(yaml("categories:\n  casas:\n    icon-model: \"\"\n"), w -> fail(w))
+                .byId("casas").orElseThrow().model());
+        assertEquals("otro:x", CategorySettings.from(yaml("categories:\n  casas:\n    icon-model: otro:x\n"),
+                w -> fail(w)).byId("casas").orElseThrow().model());
+        assertEquals("rpgroll_structures:category/especiales",
+                CategorySettings.from(yaml(""), w -> fail(w)).byId("especiales").orElseThrow().model());
+    }
 }

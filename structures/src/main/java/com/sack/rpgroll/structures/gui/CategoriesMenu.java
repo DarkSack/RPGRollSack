@@ -54,7 +54,7 @@ public final class CategoriesMenu extends InventoryGUI {
                     plugin.structures().inCategory(c.id()).size()));
             if (allowed(player, c.id())) {
                 lore.add(lang.component("menu.categories.open"));
-                put(CONTENT.get(i), StructuresMenus.icon(plugin, c.icon(), name, lore));
+                put(CONTENT.get(i), StructuresMenus.icon(plugin, c.icon(), c.model(), name, lore));
             } else {
                 lore.add(lang.component("catalog.locked-category"));
                 put(CONTENT.get(i), StructuresMenus.item(Material.BARRIER, name, lore));
