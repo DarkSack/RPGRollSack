@@ -51,13 +51,29 @@ public interface BlockWriter {
             public void write(String world, int x, int y, int z, SourceBlock s) {
                 Block b = Bukkit.getWorld(world).getBlockAt(x, y, z);
                 if (s.tile() == null) {
-                    b.setBlockData(s.data(), false);
+                    // Sin físicas no se cambia nada alrededor; pero un líquido escrito así se queda quieto (no corre
+                    // nunca), y una pared puesta así junto al agua no la avisa (sigue corriendo hacia donde ya no hay
+                    // hueco): las granjas con agua no funcionan. El líquido y lo que se pone pegado a él, con físicas.
+                    Material m = s.data().getMaterial();
+                    b.setBlockData(s.data(), m == Material.WATER || m == Material.LAVA || nextToLiquid(b));
                     return;
                 }
                 // El tile guarda el BlockData SIN girar: la copia lleva el girado antes de escribirse (una sola escritura).
                 BlockState copy = s.tile().copy(b.getLocation());
                 copy.setBlockData(s.data());
                 copy.update(true, false);
+            }
+
+            private static boolean nextToLiquid(Block b) {
+                for (org.bukkit.block.BlockFace f : new org.bukkit.block.BlockFace[]{org.bukkit.block.BlockFace.NORTH,
+                        org.bukkit.block.BlockFace.SOUTH, org.bukkit.block.BlockFace.EAST,
+                        org.bukkit.block.BlockFace.WEST, org.bukkit.block.BlockFace.UP,
+                        org.bukkit.block.BlockFace.DOWN}) {
+                    if (b.getRelative(f).isLiquid()) {
+                        return true;
+                    }
+                }
+                return false;
             }
         };
     }

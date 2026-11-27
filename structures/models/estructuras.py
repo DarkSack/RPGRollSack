@@ -182,13 +182,15 @@ def parcela():
 
 
 # Granja de zombis (11 x 17 x 12). Sala oscura de 9 x 9 (x 1..9, z 1..9) con el suelo en y = F; el spawner flota en
-# el centro, dos por encima del suelo. Agua desde la fila z = 1 hasta z = 8; en z = 9 el suelo es un foso con agua que
-# empuja a x = 9, donde está el pozo de 1 x 1 que baja a la celda de muerte (y = K). El jugador está fuera (z = 11) y
-# pega a los pies por el hueco de una losa de arriba. La tolva bajo la celda lleva lo que sueltan al cofre.
-F, K = 12, 1
+# el centro, dos por encima del suelo. Agua desde la fila z = 1 hasta z = 8; en z = 9 el suelo es un foso con agua
+# desde los dos extremos hacia el centro (x = S), donde un cartel frena el agua y deja caer a los zombis por el pozo
+# de 1 x 1 a la celda de muerte (y = K). El jugador está fuera (z = 11) y pega por el hueco de una losa de arriba.
+# Probado en el banco (2026-11-26): con el pozo en x = 9 y el agua desde un solo lado, los zombis se atascaban al
+# final de la corriente (el último bloque casi no empuja).
+F, K, S = 12, 1, 5
 SPAWNER = (5, F + 2, 5)
 # El spawner mide la distancia desde los PIES del jugador (distanceToSqr de la entidad); el golpe sale de los ojos.
-PLAYER = (9.5, K, 11.5)
+PLAYER = (S + 0.5, K, 11.5)
 EYE_Y = K + 1.62
 
 
@@ -209,33 +211,34 @@ def granja_zombis():
         b.set(x, F - 2, 9, sb)
         b.set(x, F - 1, 8, sb)
         b.set(x, F - 1, 10, sb)
-    b.set(0, F - 1, 9, sb)
-    b.set(10, F - 1, 9, sb)
-    b.set(0, F - 2, 9, sb)
-    b.set(10, F - 2, 9, sb)
-    # Agua: fuentes en z = 1 (la corriente llega a z = 8) y en el foso en x = 1 (llega a x = 8; x = 9 es el pozo).
+    for x in (0, 10):
+        b.set(x, F - 1, 9, sb)
+        b.set(x, F - 2, 9, sb)
+    # Agua: fuentes en z = 1 (la corriente llega a z = 8) y en los extremos del foso (llegan fuertes al centro).
     for x in range(1, 10):
         b.set(x, F + 1, 1, 'water', level=0)
     b.set(1, F - 1, 9, 'water', level=0)
+    b.set(9, F - 1, 9, 'water', level=0)
+    b.set(S, F - 1, 9, 'oak_sign', rotation=0, waterlogged=False)  # frena el agua; los mobs lo atraviesan
     b.set(*SPAWNER, 'spawner')
-    # Pozo en (9, y, 9) desde F - 2 hasta la celda.
-    b.clear(9, F - 2, 9)
+    # Pozo en (S, y, 9) desde F - 2 hasta la celda.
+    b.clear(S, F - 2, 9)
     for y in range(K + 2, F - 1):
-        for x, z in ((8, 9), (10, 9), (9, 8), (9, 10)):
+        for x, z in ((S - 1, 9), (S + 1, 9), (S, 8), (S, 10)):
             b.set(x, y, z, sb)
-    # Celda de muerte (9, K..K+1, 9). Delante: bloque entero abajo y losa de arriba encima, que deja un hueco de medio
+    # Celda de muerte (S, K..K+1, 9). Delante: bloque entero abajo y losa de arriba encima, que deja un hueco de medio
     # bloque a la altura del pecho del zombi: el jugador pega por ahí y ningún zombi (ni bebé) cabe. Dos tolvas
-    # llevan lo que sueltan al cofre de al lado (8, K - 1, 10), que tiene aire encima para poder abrirlo.
-    for x, z in ((8, 9), (10, 9), (9, 8)):
+    # llevan lo que sueltan al cofre de al lado (S - 1, K - 1, 10), que tiene aire encima para poder abrirlo.
+    for x, z in ((S - 1, 9), (S + 1, 9), (S, 8)):
         b.fill(x, K, z, x, K + 1, z, sb)
-    b.set(9, K, 10, sb)
-    b.set(9, K + 1, 10, 'stone_brick_slab', type='top', waterlogged=False)
-    b.set(9, K - 1, 9, 'hopper', facing='south', enabled=True)
-    b.set(9, K - 1, 10, 'hopper', facing='west', enabled=True)
-    b.set(8, K - 1, 10, 'chest', facing='south', type='single', waterlogged=False)
+    b.set(S, K, 10, sb)
+    b.set(S, K + 1, 10, 'stone_brick_slab', type='top', waterlogged=False)
+    b.set(S, K - 1, 9, 'hopper', facing='south', enabled=True)
+    b.set(S, K - 1, 10, 'hopper', facing='west', enabled=True)
+    b.set(S - 1, K - 1, 10, 'chest', facing='south', type='single', waterlogged=False)
     # Luz debajo de la sala y junto al jugador (no llega a la sala: el suelo de y = F la tapa), para que no salgan
     # mobs donde se espera.
-    for x, z in ((3, 3), (3, 7), (6, 5), (2, 11), (10, 11)):
+    for x, z in ((2, 3), (8, 3), (2, 7), (8, 7), (2, 11), (8, 11)):
         b.set(x, K, z, 'lantern', hanging=False, waterlogged=False)
     return b
 
@@ -324,15 +327,17 @@ def checks(id_, d, b):
         dist = math.dist(PLAYER, tuple(c + 0.5 for c in SPAWNER))
         assert dist < 16, f'el jugador queda a {dist:.1f} del spawner'
         for y in range(K, F - 1):
-            assert b.name(9, y, 9) == 'air', f'pozo tapado en y = {y}'
-        assert b.name(9, K - 1, 9) == 'hopper' and b.name(9, K - 1, 10) == 'hopper'
-        assert b.name(8, K - 1, 10) == 'chest' and b.name(8, K, 10) == 'air', 'cofre tapado'
+            assert b.name(S, y, 9) == 'air', f'pozo tapado en y = {y}'
+        assert b.name(S, F - 1, 9) == 'oak_sign', 'falta el cartel que frena el agua sobre el pozo'
+        assert b.name(S, K - 1, 9) == 'hopper' and b.name(S, K - 1, 10) == 'hopper'
+        assert b.name(S - 1, K - 1, 10) == 'chest' and b.name(S - 1, K, 10) == 'air', 'cofre tapado'
+        # El agua de cada extremo llega al cartel con fuerza (nivel <= 4: a 4 bloques o menos).
+        assert abs(S - 1) <= 4 and abs(9 - S) <= 4
         # El golpe: de los ojos del jugador al pecho del zombi (y = K + 1.1) pasa por el hueco (K + 1 .. K + 1.5).
         eye_y, target_y = EYE_Y, K + 1.1
         for z in (11.0, 10.0):  # caras de entrada y salida del bloque del hueco
             y = eye_y + (target_y - eye_y) * (PLAYER[2] - z) / (PLAYER[2] - 9.5)
             assert K + 1 <= y <= K + 1.5, f'el golpe choca en z = {z}, y = {y:.2f}'
-        assert b.name(9, F - 1, 9) == 'air' and b.name(8, F - 1, 9) != 'water', 'el agua del foso no llega al pozo'
 
 
 def main():

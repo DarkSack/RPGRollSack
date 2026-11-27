@@ -9,11 +9,12 @@ icon-model: rpgroll_structures:structure/granja_zombis
 materials:
   - {item: stone_bricks, amount: 593}
   - {item: rotten_flesh, amount: 64}
-  - {item: water_bucket, amount: 10}
+  - {item: water_bucket, amount: 11}
   - {item: diamond, amount: 8}
-  - {item: lantern, amount: 5}
+  - {item: lantern, amount: 6}
   - {item: hopper, amount: 2}
   - {item: chest, amount: 1}
+  - {item: oak_sign, amount: 1}
   - {item: stone_brick_slab, amount: 1}
 build:
   mode: progressive
