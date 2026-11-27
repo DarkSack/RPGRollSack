@@ -244,4 +244,4 @@ Capturas: `E:\Dev\scratchpad\structures-20261123\capturas\4a\` (taller-, ingenio
 - Corregido en `BlockWriter`: un líquido escrito sin físicas no corre nunca. Una pared puesta sin físicas junto al agua deja el agua corriendo hacia un hueco que ya no existe. Ahora el líquido, y lo que queda pegado a él, se escriben con físicas.
 - Rediseño de la granja de zombis: con una corriente de un solo lado, los zombis se quedaban al final. Ahora hay dos corrientes hacia un pozo central con un cartel que corta el agua.
 - Los zombis bebés no se pueden golpear en la celda (diseño de la granja: caen ~10 bloques).
-- Sin probar: el aire del esquemático no limpia el terreno (anotado), `parcela` con solo WorldGuard (pide GP), y los 3 menús de ayuda o libro (vanilla).
+- Sin probar: el aire del esquemático no limpia el terreno (anotado), `parcela` con solo WorldGuard (pide GP), y el libro de ayuda (vanilla).
