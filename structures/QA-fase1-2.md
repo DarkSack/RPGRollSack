@@ -221,3 +221,27 @@ Banco Docker `structures-qa`, bots QaDueno (dueño) y QaOtro, script `E:\Dev\scr
 
 - Trampa al cambiar de base: las mesas que el chunk guarda y la base nueva no tiene se quitan del chunk («se quita del chunk»). Al volver a la base vieja, las que perdieron su bloque salen como huérfanas; las demás no dieron aviso (no comprobado a mano). No hay migración entre bases: cambiar de SQLite a MySQL con mesas puestas las deja sin datos en la base nueva.
 - Sin probar en el banco: `build-upgrade.gone` (cubierto por prueba unitaria), granjas y parcelas en una mejora, mundos de WorldForge (el jar de venta exige licencia; hace falta un jar de desarrollo).
+
+## Plan 4a: contenido de fábrica (Structures 1.2.0 de desarrollo, 2026-11-26)
+
+Banco `structures-qa` con `RPGRoll-Structures-1.2.0.jar` de desarrollo, SQLite y `menus.pack: auto`. Script `qa6.js`, pasos `fabrica [ids]`, `zombiwatch` y `zombikill`.
+
+| Prueba | Resultado |
+|---|---|
+| Primer arranque: copia las 5 estructuras de fábrica y `.fabrica.txt`; catálogo con 7; las `.nbt` reales validan | OK |
+| `casa_madera` construida por bot | OK |
+| `granja_cultivos`: la tierra arada sigue húmeda (agua escrita con físicas) | OK, también tras el cambio de `BlockWriter` |
+| `torre_piedra` (ingeniero) | OK |
+| `parcela`: claim de GP 16x16 en (682, 292), `griefprevention:3` | OK |
+| `granja_zombis`: el spawner saca zombis, caen por el pozo central y mueren con 2 o más golpes; el cofre recoge carne podrida | OK 7/7, 5 muertes |
+| Cliente real (Minecraft 26.3, DarkSack) con la mesa de cada nivel: centro, catálogo, lista, ficha, vista previa, mis construcciones, materiales, obra, mejoras y acceso en taller, ingenio y arcano | OK: fondo de su familia, sin «▯», botones en su sitio |
+| Iconos en el cliente: las 5 categorías con estructuras y las 5 estructuras de fábrica con su modelo; las de prueba antiguas siguen con papel | OK, sin cubos morados |
+
+Capturas: `E:\Dev\scratchpad\structures-20261123\capturas\4a\` (taller-, ingenio- y arcano-).
+
+- Trampa de 26.1: la gamerule `spawn_mobs false` también para los spawners. El banco la deja en false; `zombiwatch` la pone a true y la devuelve.
+- Trampa del rango del spawner: la distancia al jugador se mide desde los PIES y debe ser menor de 16. Por eso el suelo de la sala está a 12 y el jugador espera abajo.
+- Corregido en `BlockWriter`: un líquido escrito sin físicas no corre nunca. Una pared puesta sin físicas junto al agua deja el agua corriendo hacia un hueco que ya no existe. Ahora el líquido, y lo que queda pegado a él, se escriben con físicas.
+- Rediseño de la granja de zombis: con una corriente de un solo lado, los zombis se quedaban al final. Ahora hay dos corrientes hacia un pozo central con un cartel que corta el agua.
+- Los zombis bebés no se pueden golpear en la celda (diseño de la granja: caen ~10 bloques).
+- Sin probar: el aire del esquemático no limpia el terreno (anotado), `parcela` con solo WorldGuard (pide GP), y los 3 menús de ayuda o libro (vanilla).
