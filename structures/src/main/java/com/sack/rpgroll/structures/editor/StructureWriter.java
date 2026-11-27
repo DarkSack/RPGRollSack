@@ -83,13 +83,16 @@ public final class StructureWriter {
 
     /** El nivel más bajo cuya caja máxima la contiene (tal cual o girada 90°, como valida el cargador). */
     public static Optional<WorkbenchTier> tierFor(Size size, Map<WorkbenchTier, Size> max) {
-        Size turned = new Size(size.length(), size.height(), size.width());
         for (WorkbenchTier t : WorkbenchTier.values()) {
-            Size m = max.get(t);
-            if (m != null && (m.fits(size) || m.fits(turned))) {
+            if (fits(size, max.get(t))) {
                 return Optional.of(t);
             }
         }
         return Optional.empty();
+    }
+
+    /** {@code size} cabe en {@code max} tal cual o girada 90°, como valida el cargador; sin {@code max}, no. */
+    public static boolean fits(Size size, Size max) {
+        return max != null && (max.fits(size) || max.fits(new Size(size.length(), size.height(), size.width())));
     }
 }

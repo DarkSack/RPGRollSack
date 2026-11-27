@@ -274,12 +274,14 @@ admin:
     not-cuboid: "&cThe selection must be a cuboid (//sel cuboid)."
     other-world: "&cThe selection is in another world; go there or select again here."
     too-big: "&cToo big: &f{size}&c; tier 3 allows at most &f{max}&c."
+    empty: "&cThe selection has no blocks (all air); &f{id}&c is not created."
     done: "&aDraft &f{id} &acreated (tier {tier}, category {category}, {materials} materials). Review it and use &f/structuresadmin publish {id}&a."
   import:
     usage: "&7Usage: &f/structuresadmin import <file> &7(from plugins/RPGRoll-Structures/import/)"
     missing: "&cThere is no &f{file}&c in the import folder."
     format: "only .zip (from export), .nbt or .schem"
     refused: "&cNot imported: &f{reason}"
+    problems: "&c{id} was copied but does not load ({problems} problem(s)); players can't see it:"
     done: "&aImported &f{id}&a."
   export:
     usage: "&7Usage: &f/structuresadmin export <id>"
@@ -335,6 +337,8 @@ admin:
     validate-lore: "&7Checks the file against the whole catalog"
     valid: "&a{id} has no problems."
     problems: "&c{id} has {problems} problem(s):"
+    unloaded: "&c{id} no longer loads ({problems} problem(s)); players can't see it until you fix it:"
+    tier-too-small: "&cThe schematic ({size}) does not fit tier {tier} (at most {max}); the tier stays."
     publish: "&aPublish"
     publish-lore: "&7Players will be able to see and build it"
     published-lore: "&7Already published"

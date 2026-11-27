@@ -224,7 +224,8 @@ public final class BuildsMenu extends InventoryGUI {
             lang.send(player, "catalog.bench-busy");
             return;
         }
-        Optional<StructureDefinition> def = plugin.structures().get(b.structure());
+        // Un borrador no se repara (insertNew lo rechazaría con una excepción): se trata como si no existiera.
+        Optional<StructureDefinition> def = plugin.structures().get(b.structure()).filter(d -> !d.draft());
         if (def.isEmpty()) {
             lang.send(player, "repair.missing-structure");
             return;

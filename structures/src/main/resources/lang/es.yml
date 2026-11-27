@@ -274,12 +274,14 @@ admin:
     not-cuboid: "&cLa selección tiene que ser cúbica (//sel cuboid)."
     other-world: "&cLa selección está en otro mundo; ve a ese mundo o vuelve a seleccionar aquí."
     too-big: "&cDemasiado grande: &f{size}&c; el nivel 3 admite como mucho &f{max}&c."
+    empty: "&cLa selección no tiene ningún bloque (todo aire); no se crea &f{id}&c."
     done: "&aBorrador &f{id} &acreado (nivel {tier}, categoría {category}, {materials} materiales). Revísalo y usa &f/structuresadmin publish {id}&a."
   import:
     usage: "&7Uso: &f/structuresadmin import <archivo> &7(de plugins/RPGRoll-Structures/import/)"
     missing: "&cNo existe &f{file}&c en la carpeta import."
     format: "solo .zip (de export), .nbt o .schem"
     refused: "&cNo se importó: &f{reason}"
+    problems: "&c{id} se copió pero no carga ({problems} problema(s)); los jugadores no la ven:"
     done: "&aImportada &f{id}&a."
   export:
     usage: "&7Uso: &f/structuresadmin export <id>"
@@ -335,6 +337,8 @@ admin:
     validate-lore: "&7Revisa el archivo con todo el catálogo"
     valid: "&a{id} no tiene problemas."
     problems: "&c{id} tiene {problems} problema(s):"
+    unloaded: "&c{id} ya no carga ({problems} problema(s)); los jugadores no la ven hasta que lo arregles:"
+    tier-too-small: "&cEl esquemático ({size}) no cabe en el nivel {tier} (máximo {max}); el nivel no cambia."
     publish: "&aPublicar"
     publish-lore: "&7Los jugadores podrán verla y construirla"
     published-lore: "&7Ya está publicada"

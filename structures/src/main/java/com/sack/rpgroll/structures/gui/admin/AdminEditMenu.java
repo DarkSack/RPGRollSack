@@ -1,10 +1,12 @@
 package com.sack.rpgroll.structures.gui.admin;
 
 import com.sack.rpgroll.gui.InventoryGUI;
+import com.sack.rpgroll.common.structure.BlockSources;
 import com.sack.rpgroll.gui.listener.GUIListener;
 import com.sack.rpgroll.structures.StructuresPlugin;
 import com.sack.rpgroll.structures.command.StructuresAdminCommand;
 import com.sack.rpgroll.structures.config.CategorySettings;
+import com.sack.rpgroll.structures.config.WorkbenchSettings;
 import com.sack.rpgroll.structures.editor.StructureWriter;
 import com.sack.rpgroll.structures.gui.ConfirmMenu;
 import com.sack.rpgroll.structures.gui.StructuresMenus;
@@ -28,7 +30,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
@@ -60,8 +62,8 @@ public final class AdminEditMenu extends InventoryGUI {
     /** El ciclo solo cambia {@code module.type}; quitar el módulo es aparte (Q y confirmar). */
     static final List<String> MODULES = List.of(FarmModule.TYPE, MobFarmModule.TYPE, ParcelModule.TYPE);
 
-    /** Admins con cambios guardados que el catálogo en uso aún no tiene. */
-    private static final Set<UUID> PENDING = ConcurrentHashMap.newKeySet();
+    /** Admins con cambios guardados que el catálogo en uso aún no tiene, con el id de la estructura que tocaron. */
+    private static final Map<UUID, String> PENDING = new ConcurrentHashMap<>();
 
     private final StructuresPlugin plugin;
     private final String id;
@@ -113,6 +115,11 @@ public final class AdminEditMenu extends InventoryGUI {
         return click == ClickType.DROP || click == ClickType.CONTROL_DROP;
     }
 
+    /** El nivel {@code tier} admite la caja del esquemático (tal cual o girada, como el cargador). */
+    static boolean fitsTier(WorkbenchSettings.Size box, int tier, Map<WorkbenchTier, WorkbenchSettings.Size> max) {
+        return WorkbenchTier.ofLevel(tier).map(t -> StructureWriter.fits(box, max.get(t))).orElse(false);
+    }
+
     /** Coste escrito en el chat (admite coma decimal); null si no es un número finito ≥ 0. */
     static Double money(String text) {
         try {
@@ -142,17 +149,21 @@ public final class AdminEditMenu extends InventoryGUI {
     static void save(StructuresPlugin plugin, Player p, File file, String key, Object value) {
         try {
             StructureWriter.set(file, key, value);
-            PENDING.add(p.getUniqueId());
+            PENDING.put(p.getUniqueId(), file.getName().replaceFirst("\\.yml$", ""));
         } catch (IOException e) {
             plugin.getLogger().log(Level.WARNING, "No se pudo guardar " + key + " en " + file.getName(), e);
             plugin.lang().send(p, "admin.editor.error");
         }
     }
 
-    /** Recarga el catálogo si {@code p} dejó cambios guardados. */
+    /**
+     * Recarga el catálogo si {@code p} dejó cambios guardados. Si con ellos su estructura ya no carga (sale del
+     * catálogo: obras con {@code deposit.error}, en construcción esperando), se lo dice con los problemas.
+     */
     static void flush(StructuresPlugin plugin, Player p) {
-        if (PENDING.remove(p.getUniqueId())) {
-            plugin.loadCatalog();
+        String id = PENDING.remove(p.getUniqueId());
+        if (id != null) {
+            StructuresAdminCommand.reportProblems(plugin.lang(), p, plugin.loadCatalog(), id, "admin.edit.unloaded");
         }
     }
 
@@ -161,7 +172,7 @@ public final class AdminEditMenu extends InventoryGUI {
         return new Listener() {
             @EventHandler
             public void onClose(InventoryCloseEvent e) {
-                if (!(e.getPlayer() instanceof Player p) || !PENDING.contains(p.getUniqueId())) {
+                if (!(e.getPlayer() instanceof Player p) || !PENDING.containsKey(p.getUniqueId())) {
                     return;
                 }
                 // Al pasar de un menú a otro se cierra el viejo: al tick siguiente ya se ve cuál quedó abierto.
@@ -272,12 +283,16 @@ public final class AdminEditMenu extends InventoryGUI {
             }
             case NIVEL -> {
                 if (dir != 0) {
-                    set("tier", cycle(List.of(1, 2, 3), y.getInt("tier", 1), dir));
+                    tier(cycle(List.of(1, 2, 3), y.getInt("tier", 1), dir));
                 }
             }
             case MATERIALES -> new AdminMaterialsMenu(player, plugin, id, 0).open();
-            case MODO -> set("build.mode",
-                    "instant".equalsIgnoreCase(y.getString("build.mode", "")) ? "progressive" : "instant");
+            case MODO -> {
+                if (dir != 0) { // doble clic, Q o una tecla numérica no lo cambian (ni dos veces de vuelta)
+                    set("build.mode",
+                            "instant".equalsIgnoreCase(y.getString("build.mode", "")) ? "progressive" : "instant");
+                }
+            }
             case ORDEN -> {
                 if (dir != 0) {
                     set("build.order", cycle(ORDERS, y.getString("build.order", "bottom_up")
@@ -356,6 +371,33 @@ public final class AdminEditMenu extends InventoryGUI {
                 new AdminEditMenu(player, plugin, id).open();
             }
         }, () -> new AdminEditMenu(player, plugin, id).open()).open();
+    }
+
+    /**
+     * Cambia el nivel solo si su caja admite el esquemático; si no, se queda y se avisa (un nivel que no lo admite
+     * sacaría la estructura del catálogo al salir). Un esquemático que no se puede leer no frena el cambio: Validar
+     * y la recarga lo cuentan.
+     */
+    private void tier(int next) {
+        WorkbenchSettings.Size box = null;
+        try {
+            var src = BlockSources.read(new File(plugin.getDataFolder(), "schematics/" + y.getString("schematic", "")));
+            box = new WorkbenchSettings.Size(src.width(), src.height(), src.length());
+        } catch (IOException | RuntimeException e) {
+            plugin.getLogger().log(Level.FINE, "No se pudo leer el esquemático de " + id, e);
+        }
+        Map<WorkbenchTier, WorkbenchSettings.Size> max = plugin.maxSizes();
+        if (box != null && !fitsTier(box, next, max)) {
+            WorkbenchSettings.Size m = WorkbenchTier.ofLevel(next).map(max::get).orElse(null);
+            plugin.lang().send(player, "admin.edit.tier-too-small", "tier", next, "size", size(box),
+                    "max", m == null ? "-" : size(m));
+            return;
+        }
+        set("tier", next);
+    }
+
+    private static String size(WorkbenchSettings.Size s) {
+        return s.width() + "×" + s.height() + "×" + s.length();
     }
 
     /** Bloques o ticks por ciclo: nunca por debajo de 1. */

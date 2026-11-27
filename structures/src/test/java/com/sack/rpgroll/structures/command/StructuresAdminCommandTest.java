@@ -223,4 +223,61 @@ class StructuresAdminCommandTest {
         verify(plugin, never()).loadCatalog();
         assertTrue(java.nio.file.Files.readString(yml.toPath()).contains("draft: true"));
     }
+
+    @Test void anAllAirDraftIsRefusedAndItsSchematicDeleted() throws Exception {
+        when(plugin.getDataFolder()).thenReturn(data);
+        java.io.File schem = new java.io.File(data, "schematics/aire.nbt");
+        schem.getParentFile().mkdirs();
+        java.nio.file.Files.writeString(schem.toPath(), "x");
+        com.sack.rpgroll.common.structure.BlockSource air = new com.sack.rpgroll.common.structure.BlockSource() {
+            @Override public int width() { return 3; }
+            @Override public int height() { return 3; }
+            @Override public int length() { return 3; }
+            @Override public List<com.sack.rpgroll.common.structure.SourceBlock> blocks() { return List.of(); }
+        };
+        cmd.writeDraft(sender, lang, "aire", schem, () -> air);
+        verify(lang).send(sender, "admin.create.empty", "id", "aire");
+        assertFalse(schem.exists());
+        assertFalse(new java.io.File(data, "structures/aire.yml").exists());
+        verify(plugin, never()).loadCatalog();
+    }
+
+    /** Un zip de export con choza.yml y su esquemático, en import/. */
+    void exportZip(String name) throws Exception {
+        java.io.File src = new java.io.File(data, "src");
+        java.io.File yml = new java.io.File(src, "structures/choza.yml");
+        yml.getParentFile().mkdirs();
+        java.nio.file.Files.writeString(yml.toPath(), "category: inventada\nschematic: choza.nbt\n");
+        java.io.File schem = new java.io.File(src, "schematics/choza.nbt");
+        schem.getParentFile().mkdirs();
+        java.nio.file.Files.writeString(schem.toPath(), "x");
+        com.sack.rpgroll.structures.editor.Exporter.export(yml.getParentFile(), schem.getParentFile(), "choza",
+                new java.io.File(data, "import/" + name));
+    }
+
+    @Test void importOfAZipThatDoesNotLoadListsItsProblems() throws Exception {
+        when(sender.hasPermission("rpgrollstructures.admin.create")).thenReturn(true);
+        when(plugin.getDataFolder()).thenReturn(data);
+        exportZip("choza.zip");
+        when(plugin.loadCatalog()).thenReturn(new StructureLoader.LoadResult(List.of(),
+                List.of(new Problem("choza.yml", "category", "categoría desconocida: inventada"))));
+        cmd.onCommand(sender, null, "sa", new String[]{"import", "choza.zip"});
+        verify(lang).send(sender, "admin.import.problems", "id", "choza", "problems", 1);
+        verify(lang).send(sender, "admin.validate.problem", "file", "choza.yml", "key", "category", "reason",
+                "categoría desconocida: inventada");
+        verify(lang, never()).send(sender, "admin.import.done", "id", "choza");
+    }
+
+    @Test void aCorruptZipIsRefusedWithItsReason() throws Exception {
+        when(sender.hasPermission("rpgrollstructures.admin.create")).thenReturn(true);
+        when(plugin.getDataFolder()).thenReturn(data);
+        java.io.File zip = new java.io.File(data, "import/roto.zip");
+        zip.getParentFile().mkdirs();
+        java.nio.file.Files.writeString(zip.toPath(), "esto no es un zip");
+        when(plugin.getLogger()).thenReturn(Logger.getAnonymousLogger());
+        cmd.onCommand(sender, null, "sa", new String[]{"import", "roto.zip"});
+        verify(lang).send(eq(sender), eq("admin.import.refused"), eq("reason"), anyString());
+        verify(lang, never()).send(sender, "admin.editor.error");
+        verify(plugin, never()).loadCatalog();
+    }
 }

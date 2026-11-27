@@ -47,6 +47,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.regex.Pattern;
+import java.util.zip.ZipException;
 
 /**
  * {@code /structuresadmin give <jugador> <nivel> [cantidad]}, {@code reload}, {@code validate}, {@code integrations},
@@ -286,12 +287,16 @@ public final class StructuresAdminCommand implements CommandExecutor, TabComplet
             String id;
             try {
                 id = Exporter.importZip(f, folder("structures"), folder("schematics"));
-            } catch (IllegalStateException | IllegalArgumentException e) {
-                lang.send(sender, "admin.import.refused", "reason", e.getMessage());
+            } catch (IllegalStateException | IllegalArgumentException | ZipException e) {
+                lang.send(sender, "admin.import.refused", "reason", String.valueOf(e.getMessage()));
                 return;
             }
-            plugin.loadCatalog();
-            lang.send(sender, "admin.import.done", "id", id);
+            // Copiada no es cargada: con una categoría que este servidor no tiene, el catálogo la deja fuera.
+            StructureLoader.LoadResult r = plugin.loadCatalog();
+            if (r.valid().stream().anyMatch(d -> d.id().equals(id))
+                    || reportProblems(lang, sender, r, id, "admin.import.problems")) {
+                lang.send(sender, "admin.import.done", "id", id);
+            }
             return;
         }
         int dot = lower.lastIndexOf('.');
@@ -382,12 +387,15 @@ public final class StructuresAdminCommand implements CommandExecutor, TabComplet
         return false;
     }
 
-    private interface Blocks {
+    interface Blocks {
         BlockSource read() throws IOException;
     }
 
-    /** Escribe structures/<id>.yml como borrador y recarga; si falla, quita el esquemático recién puesto. */
-    private void writeDraft(CommandSender sender, LangManager lang, String id, File schem, Blocks blocks)
+    /**
+     * Escribe structures/<id>.yml como borrador y recarga; si falla o no tiene ningún bloque (todo aire), quita el
+     * esquemático recién puesto.
+     */
+    void writeDraft(CommandSender sender, LangManager lang, String id, File schem, Blocks blocks)
             throws IOException {
         LinkedHashMap<String, Integer> mats;
         WorkbenchTier tier;
@@ -395,6 +403,11 @@ public final class StructuresAdminCommand implements CommandExecutor, TabComplet
         try {
             BlockSource src = blocks.read();
             mats = MaterialEstimator.estimate(src.blocks().stream().map(SourceBlock::data).toList());
+            if (mats.isEmpty()) { // todo aire: el cargador rechazaría el borrador
+                Files.deleteIfExists(schem.toPath());
+                lang.send(sender, "admin.create.empty", "id", id);
+                return;
+            }
             WorkbenchSettings.Size size = new WorkbenchSettings.Size(src.width(), src.height(), src.length());
             tier = StructureWriter.tierFor(size, sizes()).orElseThrow();
             category = plugin.categories().categories().getFirst().id();

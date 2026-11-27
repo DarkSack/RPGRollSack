@@ -552,15 +552,21 @@ public final class WorkbenchService {
             }
             boolean charge = price > 0 && eco != null;
             Map<Material, Integer> cost = materials(next.upgradeCost());
-            UpgradeCheck check = UpgradeRules.check(bench.tier(), next, count(p.getInventory(), next.upgradeCost()),
-                    charge ? eco.getBalance(p) : Double.MAX_VALUE,
+            Supplier<UpgradeCheck> checkNow = () -> UpgradeRules.check(bench.tier(), next,
+                    count(p.getInventory(), next.upgradeCost()), charge ? eco.getBalance(p) : Double.MAX_VALUE,
                     bypass || p.hasPermission("rpgrollstructures.tier." + nextTier.get().level()));
+            UpgradeCheck check = checkNow.get();
             if (!(check instanceof UpgradeRules.Ok)) {
                 return CompletableFuture.completedFuture(check);
             }
             // Antes de cobrar: cancelada, ni ítems ni dinero ni nivel cambian.
             if (!events.fire(new WorkbenchUpgradeEvent(p, bench, bench.tier(), nextTier.get()))) {
                 return CompletableFuture.completedFuture(new UpgradeRules.Cancelled());
+            }
+            // Un listener pudo cambiar inventario o saldo: sin volver a mirar, take cobraría de menos y give daría de más.
+            check = checkNow.get();
+            if (!(check instanceof UpgradeRules.Ok)) {
+                return CompletableFuture.completedFuture(check);
             }
             take(p.getInventory(), cost);
             if (charge && !eco.withdrawPlayer(p, price).transactionSuccess()) {

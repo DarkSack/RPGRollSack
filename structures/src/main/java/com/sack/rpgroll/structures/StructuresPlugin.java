@@ -433,10 +433,8 @@ public class StructuresPlugin extends JavaPlugin {
 
     /** Lee structures/ y schematics/ sin tocar el catálogo en uso (para validar). */
     public StructureLoader.LoadResult scanCatalog() {
-        Map<WorkbenchTier, WorkbenchSettings.Size> sizes = new EnumMap<>(WorkbenchTier.class);
-        workbench.tiers().forEach((tier, ts) -> sizes.put(tier, ts.maxSize()));
         return StructureLoader.load(new File(getDataFolder(), "structures"), new File(getDataFolder(), "schematics"),
-                categories, sizes, materials::knows, f -> {
+                categories, maxSizes(), materials::knows, f -> {
                     try {
                         return BlockSources.read(f);
                     } catch (IOException e) {
@@ -445,14 +443,25 @@ public class StructuresPlugin extends JavaPlugin {
                 }, moduleTypes::get);
     }
 
-    /** Carga el catálogo y lo cambia entero; los problemas solo van al log (y a /structuresadmin validate). */
-    public void loadCatalog() {
+    /** Caja máxima de cada nivel de mesa, como la usa el cargador. */
+    public Map<WorkbenchTier, WorkbenchSettings.Size> maxSizes() {
+        Map<WorkbenchTier, WorkbenchSettings.Size> sizes = new EnumMap<>(WorkbenchTier.class);
+        workbench.tiers().forEach((tier, ts) -> sizes.put(tier, ts.maxSize()));
+        return sizes;
+    }
+
+    /**
+     * Carga el catálogo y lo cambia entero; los problemas van al log y se devuelven para que el editor se los
+     * cuente al admin (también /structuresadmin validate).
+     */
+    public StructureLoader.LoadResult loadCatalog() {
         materials.clearCache();
         StructureLoader.LoadResult r = scanCatalog();
         structures.replace(r);
         getLogger().info("Catálogo: " + r.valid().size() + " estructura(s), " + r.problems().size()
                 + " con problemas.");
         r.problems().forEach(pr -> getLogger().warning(pr.file() + " [" + pr.key() + "]: " + pr.reason()));
+        return r;
     }
 
     /** Un ítem de mesa firmado con la identidad dada. */

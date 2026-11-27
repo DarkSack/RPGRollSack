@@ -331,6 +331,25 @@ class WorkbenchServiceTest {
         verify(inv, never()).setItem(eq(0), any());
     }
 
+    @Test void upgradeRechecksTheCostAfterTheEvent() {
+        // Un listener del evento se lleva las tablas: no se cobra de menos ni se sube de nivel.
+        WorkbenchService s0 = new WorkbenchService(repo, items, signer, mock(LangManager.class),
+                () -> settings(COST_INGENIERO), () -> new StructuresSettings("es", "", policy), projectsView,
+                display, name -> worldExists, Runnable::run, Logger.getAnonymousLogger(), e -> {
+                    planks.set(1);
+                    return true;
+                });
+        s0.stackFactory = (m, n) -> mock(ItemStack.class);
+        service = s0;
+        WorkbenchStamp s = genuine(CONSTRUCTOR, 6);
+        service.place(p, item(s), block).join();
+
+        assertInstanceOf(UpgradeRules.MissingItems.class, service.upgrade(p, s.id(), shown(s)).join());
+        assertEquals(1, planks.get());
+        assertEquals(CONSTRUCTOR, service.byId(s.id()).orElseThrow().tier());
+        verify(inv, never()).addItem(any(ItemStack[].class));
+    }
+
     @Test void breakIsRefusedWhileUpgradeIsInFlight() {
         service = newService(settings(COST));
         WorkbenchStamp s = genuine(INGENIERO, 5);
