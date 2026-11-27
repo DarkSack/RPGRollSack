@@ -57,6 +57,7 @@ public final class MaterialsMenu extends InventoryGUI {
             case BUSY -> "deposit.busy";
             case WRONG_STATE -> "deposit.wrong-state";
             case ERROR -> "deposit.error";
+            case CANCELLED -> "plugin.event-cancelled";
         };
     }
 
@@ -70,6 +71,7 @@ public final class MaterialsMenu extends InventoryGUI {
             case NO_PERMISSION -> "build.no-permission";
             case PROTECTED -> "build.protected";
             case MODULE_DENIED -> "build.module-denied";
+            case CANCELLED -> "plugin.event-cancelled";
         };
     }
 

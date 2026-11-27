@@ -2,6 +2,11 @@ package com.sack.rpgroll.structures.build;
 
 import com.sack.rpgroll.common.structure.BlockSource;
 import com.sack.rpgroll.common.structure.SourceBlock;
+import com.sack.rpgroll.structures.api.BuiltStructure;
+import com.sack.rpgroll.structures.api.EventSink;
+import com.sack.rpgroll.structures.api.event.StructureBuildCompleteEvent;
+import com.sack.rpgroll.structures.api.event.StructureBuildProgressEvent;
+import com.sack.rpgroll.structures.api.event.StructureBuildStartEvent;
 import com.sack.rpgroll.structures.catalog.RotatedCache;
 import com.sack.rpgroll.structures.catalog.StructureDefinition;
 import com.sack.rpgroll.structures.catalog.StructurePerms;
@@ -65,7 +70,9 @@ public final class ConstructionEngine {
     public enum StartResult {
         STARTED, NOT_READY, LIMIT_SERVER, LIMIT_WORLD, LIMIT_PLAYER, NO_PERMISSION, PROTECTED,
         /** El módulo de la estructura no deja construir ahí; su clave en {@link #deniedKey()}. */
-        MODULE_DENIED
+        MODULE_DENIED,
+        /** Un plugin canceló {@link StructureBuildStartEvent}. */
+        CANCELLED
     }
 
     /** {@code precheck} del módulo de la estructura: clave de idioma si no se puede construir en esa caja. */
@@ -140,6 +147,7 @@ public final class ConstructionEngine {
     private final AreaGuard guard;
     private final Precheck precheck;
     private final Logger log;
+    private final EventSink events;
     /** Clave del último {@link StartResult#MODULE_DENIED} de {@link #start}. */
     private String deniedKey;
     private final Map<UUID, Run> runs = new HashMap<>();
@@ -174,6 +182,18 @@ public final class ConstructionEngine {
                               BlockWriter writer, Consumer<Runnable> main, BiConsumer<Project, BuildRecord> completed,
                               Consumer<Project> paused, LongSupplier clock, Executor planner,
                               Predicate<UUID> benchLoaded, AreaGuard guard, Precheck precheck, Logger log) {
+        this(projects, repo, defs, perf, writer, main, completed, paused, clock, planner, benchLoaded, guard,
+                precheck, log, EventSink.BUKKIT);
+    }
+
+    /** @param events start, avance y fin de obra ({@code api.event}) */
+    public ConstructionEngine(ProjectService projects, ProjectRepository repo,
+                              Function<String, Optional<StructureDefinition>> defs, Supplier<PerformanceSettings> perf,
+                              BlockWriter writer, Consumer<Runnable> main, BiConsumer<Project, BuildRecord> completed,
+                              Consumer<Project> paused, LongSupplier clock, Executor planner,
+                              Predicate<UUID> benchLoaded, AreaGuard guard, Precheck precheck, Logger log,
+                              EventSink events) {
+        this.events = events;
         this.projects = projects;
         this.repo = repo;
         this.defs = defs;
@@ -235,6 +255,9 @@ public final class ConstructionEngine {
         if (player >= s.maxProjectsPlayer()) {
             return StartResult.LIMIT_PLAYER;
         }
+        if (!events.fire(new StructureBuildStartEvent(p, project))) {
+            return StartResult.CANCELLED;
+        }
         markBypass(project, bypass);
         project.setState(ProjectState.BUILDING);
         save(project);
@@ -282,6 +305,9 @@ public final class ConstructionEngine {
             project.setError(PAUSED_PROTECTED);
             save(project);
             return StartResult.PROTECTED;
+        }
+        if (!events.fire(new StructureBuildStartEvent(null, project))) {
+            return StartResult.CANCELLED;
         }
         markBypass(project, bypass);
         if (run != null) {
@@ -559,6 +585,7 @@ public final class ConstructionEngine {
         }
         p.setProgress(cursor, placed, skipped);
         consume(p, run);
+        events.fire(new StructureBuildProgressEvent(p, cursor, run.plan.size()));
         if (cursor >= run.plan.size()) {
             complete(p, run);
         } else if (clock.getAsLong() - run.lastSave >= SAVE_EVERY_MS) {
@@ -668,6 +695,8 @@ public final class ConstructionEngine {
                 } catch (RuntimeException ex) {
                     log.log(Level.WARNING, "Aviso de obra terminada " + p.id() + " con error", ex);
                 }
+                events.fire(new StructureBuildCompleteEvent(p, rec == null ? null
+                        : new BuiltStructure(rec, run.def, run.def.moduleConfig())));
                 return;
             }
             if (projects.byId(p.id()).isEmpty() || p.state() != ProjectState.BUILDING) {

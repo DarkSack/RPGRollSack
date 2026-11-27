@@ -7,6 +7,8 @@ import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.gui.MenuSkin;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 import com.sack.rpgroll.licensing.LicenseGate;
+import com.sack.rpgroll.structures.api.StructuresApi;
+import com.sack.rpgroll.structures.api.StructuresApiImpl;
 import com.sack.rpgroll.structures.build.BlockWriter;
 import com.sack.rpgroll.structures.build.ConstructionEngine;
 import com.sack.rpgroll.common.structure.BlockSources;
@@ -72,6 +74,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.server.ServerLoadEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
@@ -274,6 +277,10 @@ public class StructuresPlugin extends JavaPlugin {
             }
         }, this);
         payPendingOnline(); // habilitado tarde (sin ServerLoadEvent): los ya conectados
+
+        // API pública: los registros son los mismos objetos tras /structuresadmin reload. Bukkit la quita al desactivar.
+        getServer().getServicesManager().register(StructuresApi.class, new StructuresApiImpl(structures,
+                () -> categories, projects, materials, moduleTypes, service::placed), this, ServicePriority.Normal);
 
         recipe = new WorkbenchRecipe(this);
         getServer().getPluginManager().registerEvents(recipe, this);

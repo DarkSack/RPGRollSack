@@ -3,6 +3,8 @@ package com.sack.rpgroll.structures.preview;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.common.structure.Rotation;
 import com.sack.rpgroll.common.structure.SourceBlock;
+import com.sack.rpgroll.structures.api.EventSink;
+import com.sack.rpgroll.structures.api.event.StructurePreviewEvent;
 import com.sack.rpgroll.structures.catalog.StructureDefinition;
 import com.sack.rpgroll.structures.config.PerformanceSettings;
 import com.sack.rpgroll.structures.integration.BedrockCheck;
@@ -65,6 +67,7 @@ public final class PreviewService implements Listener {
     private final Function<UUID, Optional<WorkbenchRecord>> benches;
     private final BedrockCheck bedrock;
     private final Logger log;
+    private final EventSink events;
     private final Map<UUID, PreviewSession> sessions = new ConcurrentHashMap<>();
     /** Cajas de obras y construcciones por mundo, para el choque entre proyectos; se refresca fuera del hilo. */
     private final Map<String, List<Footprint>> boxes = new ConcurrentHashMap<>();
@@ -96,6 +99,13 @@ public final class PreviewService implements Listener {
 
     public PreviewService(Supplier<PerformanceSettings> perf, LangManager lang, ProjectRepository repo,
                           AreaGuard guard, Function<UUID, Optional<WorkbenchRecord>> benches, BedrockCheck bedrock, Logger log) {
+        this(perf, lang, repo, guard, benches, bedrock, log, EventSink.BUKKIT);
+    }
+
+    public PreviewService(Supplier<PerformanceSettings> perf, LangManager lang, ProjectRepository repo,
+                          AreaGuard guard, Function<UUID, Optional<WorkbenchRecord>> benches, BedrockCheck bedrock,
+                          Logger log, EventSink events) {
+        this.events = events;
         this.perf = perf;
         this.lang = lang;
         this.repo = repo;
@@ -149,7 +159,11 @@ public final class PreviewService implements Listener {
 
     // ---- sesiones ----
 
-    public void start(Player p, UUID bench, StructureDefinition def) {
+    /** false si un plugin canceló {@link StructurePreviewEvent}: no se abre y la vista anterior sigue. */
+    public boolean start(Player p, UUID bench, StructureDefinition def) {
+        if (!events.fire(new StructurePreviewEvent(p, def, bench))) {
+            return false;
+        }
         stop(p);
         Location at = benchLocation(p, bench);
         int[] o = initialOrigin(at.getBlockX(), at.getBlockY(), at.getBlockZ(), cardinal(p.getLocation().getYaw()),
@@ -157,6 +171,7 @@ public final class PreviewService implements Listener {
         sessions.put(p.getUniqueId(), new PreviewSession(def, bench,
                 new Location(p.getWorld(), o[0], o[1], o[2])));
         refreshBoxes(p.getWorld().getName());
+        return true;
     }
 
     /** Vuelve a leer las cajas de un mundo (al crear un proyecto); las vistas de ese mundo se revalidan. */

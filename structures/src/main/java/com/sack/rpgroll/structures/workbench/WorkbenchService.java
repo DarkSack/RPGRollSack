@@ -2,6 +2,8 @@ package com.sack.rpgroll.structures.workbench;
 
 import com.sack.rpgroll.common.integration.VaultEconomy;
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.structures.api.EventSink;
+import com.sack.rpgroll.structures.api.event.WorkbenchUpgradeEvent;
 import com.sack.rpgroll.structures.config.StructuresSettings;
 import com.sack.rpgroll.structures.config.WorkbenchSettings;
 import com.sack.rpgroll.structures.config.WorkbenchSettings.Cost;
@@ -65,6 +67,7 @@ public final class WorkbenchService {
     private final Predicate<String> worldExists;
     private final Executor main;
     private final Logger log;
+    private final EventSink events;
 
     private final Map<UUID, WorkbenchRecord> byId = new ConcurrentHashMap<>();
     private final Map<String, UUID> byPos = new ConcurrentHashMap<>();
@@ -82,6 +85,15 @@ public final class WorkbenchService {
                             Supplier<WorkbenchSettings> workbench, Supplier<StructuresSettings> structures,
                             ProjectsView projects, WorkbenchDisplay display, Predicate<String> worldExists,
                             Executor main, Logger log) {
+        this(repo, items, signer, lang, workbench, structures, projects, display, worldExists, main, log,
+                EventSink.BUKKIT);
+    }
+
+    public WorkbenchService(WorkbenchRepository repo, WorkbenchItems items, SerialSigner signer, LangManager lang,
+                            Supplier<WorkbenchSettings> workbench, Supplier<StructuresSettings> structures,
+                            ProjectsView projects, WorkbenchDisplay display, Predicate<String> worldExists,
+                            Executor main, Logger log, EventSink events) {
+        this.events = events;
         this.repo = repo;
         this.items = items;
         this.signer = signer;
@@ -545,6 +557,10 @@ public final class WorkbenchService {
                     bypass || p.hasPermission("rpgrollstructures.tier." + nextTier.get().level()));
             if (!(check instanceof UpgradeRules.Ok)) {
                 return CompletableFuture.completedFuture(check);
+            }
+            // Antes de cobrar: cancelada, ni ítems ni dinero ni nivel cambian.
+            if (!events.fire(new WorkbenchUpgradeEvent(p, bench, bench.tier(), nextTier.get()))) {
+                return CompletableFuture.completedFuture(new UpgradeRules.Cancelled());
             }
             take(p.getInventory(), cost);
             if (charge && !eco.withdrawPlayer(p, price).transactionSuccess()) {

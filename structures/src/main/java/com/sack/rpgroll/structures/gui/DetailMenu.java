@@ -139,9 +139,10 @@ public final class DetailMenu extends InventoryGUI {
             lang.send(player, "catalog.no-preview-permission");
         } else if (plugin.projects().hasActive(benchId)) {
             lang.send(player, "catalog.bench-busy");
-        } else {
-            plugin.preview().start(player, benchId, def);
+        } else if (plugin.preview().start(player, benchId, def)) {
             new PreviewMenu(player, plugin, benchId, tier).open();
+        } else {
+            lang.send(player, "plugin.event-cancelled");
         }
     }
 }

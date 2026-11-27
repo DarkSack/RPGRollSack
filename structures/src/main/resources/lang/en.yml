@@ -1,6 +1,7 @@
 plugin:
   prefix: "&8[&6Structures&8] &r"
   enabled: "&aRPGRoll-Structures enabled."
+  event-cancelled: "&cAnother plugin did not allow this action."
 workbench:
   item:
     name:

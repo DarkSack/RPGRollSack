@@ -207,6 +207,7 @@ public final class ProjectMenu extends InventoryGUI {
                 lang.send(player, switch (r) {
                     case STARTED -> "build.resumed";
                     case PROTECTED -> "build.protected";
+                    case CANCELLED -> "plugin.event-cancelled";
                     default -> "build.wrong-state";
                 });
             }

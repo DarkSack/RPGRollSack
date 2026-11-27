@@ -1,6 +1,7 @@
 plugin:
   prefix: "&8[&6Estruturas&8] &r"
   enabled: "&aRPGRoll-Structures habilitado."
+  event-cancelled: "&cOutro plugin não permitiu esta ação."
 workbench:
   item:
     name:

@@ -1,5 +1,7 @@
 package com.sack.rpgroll.structures.deposit;
 
+import com.sack.rpgroll.structures.api.EventSink;
+import com.sack.rpgroll.structures.api.event.StructureBuildCancelEvent;
 import com.sack.rpgroll.structures.material.MaterialRegistry;
 import com.sack.rpgroll.structures.project.DepositMath;
 import com.sack.rpgroll.structures.project.Project;
@@ -46,6 +48,7 @@ public class ReturnService {
     /** null: el dinero devuelto queda en pendientes hasta que alguien lo pague. */
     private final MoneyService money;
     private final Logger log;
+    private final EventSink events;
     /** Jugadores con un recoger en curso (hilo principal). */
     private final Set<UUID> claiming = new HashSet<>();
 
@@ -58,8 +61,14 @@ public class ReturnService {
     public ReturnService(ProjectRepository repo, MaterialRegistry materials, Consumer<Project> finisher,
                          Function<UUID, Player> online, Consumer<Runnable> main, BiConsumer<Player, String> message,
                          MoneyService money, Logger log) {
+        this(repo, materials, finisher, online, main, message, money, log, EventSink.BUKKIT);
+    }
+
+    public ReturnService(ProjectRepository repo, MaterialRegistry materials, Consumer<Project> finisher,
+                         Function<UUID, Player> online, Consumer<Runnable> main, BiConsumer<Player, String> message,
+                         MoneyService money, Logger log, EventSink events) {
         this(repo, materials, finisher, online, main, message, ItemStack::serializeAsBytes,
-                ItemStack::deserializeBytes, money, log);
+                ItemStack::deserializeBytes, money, log, events);
     }
 
     /** Serializador y deserializador se cambian en pruebas: los de Bukkit necesitan servidor. */
@@ -67,6 +76,15 @@ public class ReturnService {
                   Function<UUID, Player> online, Consumer<Runnable> main, BiConsumer<Player, String> message,
                   Function<ItemStack, byte[]> serializer, Function<byte[], ItemStack> deserializer,
                   MoneyService money, Logger log) {
+        this(repo, materials, finisher, online, main, message, serializer, deserializer, money, log,
+                EventSink.BUKKIT);
+    }
+
+    ReturnService(ProjectRepository repo, MaterialRegistry materials, Consumer<Project> finisher,
+                  Function<UUID, Player> online, Consumer<Runnable> main, BiConsumer<Player, String> message,
+                  Function<ItemStack, byte[]> serializer, Function<byte[], ItemStack> deserializer,
+                  MoneyService money, Logger log, EventSink events) {
+        this.events = events;
         this.repo = repo;
         this.materials = materials;
         this.finisher = finisher;
@@ -154,6 +172,10 @@ public class ReturnService {
     public CompletableFuture<Boolean> cancel(Player p, Project project, int refundPercent) {
         if (project.busy() || project.state() == ProjectState.COMPLETED
                 || project.state() == ProjectState.CANCELLED) {
+            return CompletableFuture.completedFuture(false);
+        }
+        // Antes de escribir: cancelado, ni estado ni devoluciones cambian.
+        if (!events.fire(new StructureBuildCancelEvent(p, project, refundPercent))) {
             return CompletableFuture.completedFuture(false);
         }
         UUID id = p.getUniqueId();

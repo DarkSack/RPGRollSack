@@ -25,6 +25,11 @@ public final class StructureRegistry {
         return Optional.ofNullable(state.byId().get(id));
     }
 
+    /** Todo el catálogo, por id. */
+    public List<StructureDefinition> all() {
+        return state.byId().values().stream().sorted(Comparator.comparing(StructureDefinition::id)).toList();
+    }
+
     /** Por nivel y luego por nombre en español. */
     public List<StructureDefinition> inCategory(String cat) {
         return state.byId().values().stream().filter(s -> s.category().equalsIgnoreCase(cat))

@@ -16,6 +16,8 @@ public final class UpgradeRules {
     public record MissingItems(Map<String, Integer> missing) implements UpgradeCheck {}
     public record NotEnoughMoney(double missing) implements UpgradeCheck {}
     public record NoPermission() implements UpgradeCheck {}
+    /** Un plugin canceló {@code WorkbenchUpgradeEvent}; no se cobró nada. */
+    public record Cancelled() implements UpgradeCheck {}
 
     /**
      * {@code next} son los ajustes del nivel SIGUIENTE (su coste es el precio de llegar a él); solo puede ser null

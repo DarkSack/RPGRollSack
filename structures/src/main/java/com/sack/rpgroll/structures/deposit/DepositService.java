@@ -1,5 +1,7 @@
 package com.sack.rpgroll.structures.deposit;
 
+import com.sack.rpgroll.structures.api.EventSink;
+import com.sack.rpgroll.structures.api.event.StructureMaterialsDepositEvent;
 import com.sack.rpgroll.structures.catalog.MaterialSpec;
 import com.sack.rpgroll.structures.catalog.StructureRegistry;
 import com.sack.rpgroll.structures.material.MaterialRegistry;
@@ -15,6 +17,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -41,6 +44,7 @@ public final class DepositService {
     private final Function<UUID, Player> online;
     private final Consumer<Runnable> main;
     private final Logger log;
+    private final EventSink events;
     /** Jugadores con un depósito en curso (hilo principal). */
     private final Set<UUID> depositing = new HashSet<>();
     /** Obras ya avisadas de materiales sin fila (una vez por obra). */
@@ -49,6 +53,13 @@ public final class DepositService {
     public DepositService(ProjectRepository repo, StructureRegistry structures, MaterialRegistry materials,
                           ReturnService returns, Function<UUID, Player> online, Consumer<Runnable> main,
                           Logger log) {
+        this(repo, structures, materials, returns, online, main, log, EventSink.BUKKIT);
+    }
+
+    public DepositService(ProjectRepository repo, StructureRegistry structures, MaterialRegistry materials,
+                          ReturnService returns, Function<UUID, Player> online, Consumer<Runnable> main,
+                          Logger log, EventSink events) {
+        this.events = events;
         this.repo = repo;
         this.structures = structures;
         this.materials = materials;
@@ -92,6 +103,11 @@ public final class DepositService {
                 return CompletableFuture.completedFuture(DepositResult.OK);
             }
             return CompletableFuture.completedFuture(DepositResult.NOTHING_TO_TAKE);
+        }
+        // Antes de quitar nada: cancelado, ni inventario ni libro cambian.
+        if (!events.fire(new StructureMaterialsDepositEvent(p, project,
+                Collections.unmodifiableMap(new LinkedHashMap<>(take))))) {
+            return CompletableFuture.completedFuture(DepositResult.CANCELLED);
         }
 
         depositing.add(id);

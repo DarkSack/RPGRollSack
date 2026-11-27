@@ -74,6 +74,8 @@ public final class UpgradeMenu extends InventoryGUI {
             return Optional.of("upgrade.result-missing");
         } else if (check instanceof UpgradeRules.NotEnoughMoney) {
             return Optional.of("upgrade.no-money");
+        } else if (check instanceof UpgradeRules.Cancelled) {
+            return Optional.of("plugin.event-cancelled");
         }
         return Optional.of("upgrade.no-permission");
     }
