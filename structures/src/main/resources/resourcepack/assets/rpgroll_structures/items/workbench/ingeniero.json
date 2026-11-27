@@ -1,6 +1,62 @@
 {
  "model": {
-  "type": "minecraft:model",
-  "model": "rpgroll_structures:item/workbench/ingeniero"
+  "type": "minecraft:select",
+  "property": "minecraft:custom_model_data",
+  "index": 0,
+  "cases": [
+   {
+    "when": "idle",
+    "model": {
+     "type": "minecraft:model",
+     "model": "rpgroll_structures:item/workbench/ingeniero/idle"
+    }
+   },
+   {
+    "when": "waiting_materials",
+    "model": {
+     "type": "minecraft:model",
+     "model": "rpgroll_structures:item/workbench/ingeniero/waiting_materials"
+    }
+   },
+   {
+    "when": "ready",
+    "model": {
+     "type": "minecraft:model",
+     "model": "rpgroll_structures:item/workbench/ingeniero/ready"
+    }
+   },
+   {
+    "when": "building",
+    "model": {
+     "type": "minecraft:model",
+     "model": "rpgroll_structures:item/workbench/ingeniero/building"
+    }
+   },
+   {
+    "when": "paused",
+    "model": {
+     "type": "minecraft:model",
+     "model": "rpgroll_structures:item/workbench/ingeniero/paused"
+    }
+   },
+   {
+    "when": "completed",
+    "model": {
+     "type": "minecraft:model",
+     "model": "rpgroll_structures:item/workbench/ingeniero/completed"
+    }
+   },
+   {
+    "when": "error",
+    "model": {
+     "type": "minecraft:model",
+     "model": "rpgroll_structures:item/workbench/ingeniero/error"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "rpgroll_structures:item/workbench/ingeniero"
+  }
  }
 }

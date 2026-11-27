@@ -45,6 +45,7 @@ import com.sack.rpgroll.structures.project.RepairScans;
 import com.sack.rpgroll.structures.storage.ProjectRepository;
 import com.sack.rpgroll.structures.storage.WorkbenchRepository;
 import com.sack.rpgroll.structures.workbench.BenchOpener;
+import com.sack.rpgroll.structures.workbench.BenchPilots;
 import com.sack.rpgroll.structures.workbench.BenchProjects;
 import com.sack.rpgroll.structures.workbench.SerialSigner;
 import com.sack.rpgroll.structures.workbench.ServerSecret;
@@ -186,7 +187,9 @@ public class StructuresPlugin extends JavaPlugin {
         items = new WorkbenchItems(this);
         issuer = new WorkbenchIssuer(workbenches::nextSerial, signer, main, getLogger());
         issuer.refill();
-        WorkbenchDisplay display = new WorkbenchDisplay(this, () -> workbench, lang, getLogger());
+        // projects se crea más abajo: el display solo pregunta el estado al pintar, ya con todo cargado
+        WorkbenchDisplay display = new WorkbenchDisplay(this, () -> workbench, id -> projects.benchState(id), lang,
+                getLogger());
         projectRepo = new ProjectRepository(database, dialect);
         moduleTypes.register(new FarmModule());
         moduleTypes.register(new MobFarmModule(Bukkit::getWorld, () -> integrations.active(Hook.MYTHICMOBS), this::mythicSpawner));
@@ -236,6 +239,13 @@ public class StructuresPlugin extends JavaPlugin {
         service.load();
         Bukkit.getScheduler().runTaskTimer(this, engine::tick, 1L, 1L);
         Bukkit.getScheduler().runTaskTimer(this, modules::tick, 1L, 1L);
+        // Piloto de las mesas cuyas entidades ya cargaron (antes no hay display al que pintar)
+        BenchPilots pilots = new BenchPilots(() -> service.placed().stream().filter(b -> {
+            World w = Bukkit.getWorld(b.world());
+            return w != null && w.isChunkLoaded(b.x() >> 4, b.z() >> 4)
+                    && w.getChunkAt(b.x() >> 4, b.z() >> 4).isEntitiesLoaded();
+        }).toList(), projects::benchState, display::setState);
+        Bukkit.getScheduler().runTaskTimer(this, pilots::tick, 20L, 20L);
         repairScans = new RepairScans(writer);
         Bukkit.getScheduler().runTaskTimer(this, repairScans::tick, 1L, 1L);
         preview = new PreviewService(() -> performance, lang, projectRepo,

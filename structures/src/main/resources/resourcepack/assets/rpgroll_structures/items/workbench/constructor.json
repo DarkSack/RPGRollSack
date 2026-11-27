@@ -1,6 +1,62 @@
 {
  "model": {
-  "type": "minecraft:model",
-  "model": "rpgroll_structures:item/workbench/constructor"
+  "type": "minecraft:select",
+  "property": "minecraft:custom_model_data",
+  "index": 0,
+  "cases": [
+   {
+    "when": "idle",
+    "model": {
+     "type": "minecraft:model",
+     "model": "rpgroll_structures:item/workbench/constructor/idle"
+    }
+   },
+   {
+    "when": "waiting_materials",
+    "model": {
+     "type": "minecraft:model",
+     "model": "rpgroll_structures:item/workbench/constructor/waiting_materials"
+    }
+   },
+   {
+    "when": "ready",
+    "model": {
+     "type": "minecraft:model",
+     "model": "rpgroll_structures:item/workbench/constructor/ready"
+    }
+   },
+   {
+    "when": "building",
+    "model": {
+     "type": "minecraft:model",
+     "model": "rpgroll_structures:item/workbench/constructor/building"
+    }
+   },
+   {
+    "when": "paused",
+    "model": {
+     "type": "minecraft:model",
+     "model": "rpgroll_structures:item/workbench/constructor/paused"
+    }
+   },
+   {
+    "when": "completed",
+    "model": {
+     "type": "minecraft:model",
+     "model": "rpgroll_structures:item/workbench/constructor/completed"
+    }
+   },
+   {
+    "when": "error",
+    "model": {
+     "type": "minecraft:model",
+     "model": "rpgroll_structures:item/workbench/constructor/error"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "rpgroll_structures:item/workbench/constructor"
+  }
  }
 }

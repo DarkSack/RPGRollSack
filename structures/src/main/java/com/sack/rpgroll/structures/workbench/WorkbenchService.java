@@ -207,6 +207,11 @@ public final class WorkbenchService {
         return Optional.ofNullable(byId.get(id));
     }
 
+    /** Mesas activas con posición (su mundo está cargado). */
+    public List<WorkbenchRecord> placed() {
+        return byPos.values().stream().map(byId::get).filter(r -> r != null && !r.orphan()).toList();
+    }
+
     /** Mesas activas de un chunk. */
     public List<WorkbenchRecord> inChunk(String world, int chunkX, int chunkZ) {
         List<WorkbenchRecord> out = new ArrayList<>();

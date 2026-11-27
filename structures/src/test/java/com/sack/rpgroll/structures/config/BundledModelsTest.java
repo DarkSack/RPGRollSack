@@ -62,6 +62,40 @@ class BundledModelsTest {
         }
     }
 
+    /** Cada mesa elige su modelo por el estado (custom_model_data) y cae en el modelo base si no hay ninguno. */
+    @Test
+    void pilotsCoverEveryState() throws Exception {
+        String root = "resourcepack/assets/rpgroll_structures/";
+        for (WorkbenchTier tier : WorkbenchTier.values()) {
+            String name = tier.name().toLowerCase(java.util.Locale.ROOT);
+            com.google.gson.JsonObject model;
+            try (InputStream in = resource(root + "items/workbench/" + name + ".json")) {
+                assertNotNull(in, "falta items/workbench/" + name + ".json");
+                model = com.google.gson.JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
+                        .getAsJsonObject().getAsJsonObject("model");
+            }
+            assertEquals("minecraft:select", model.get("type").getAsString(), name);
+            assertEquals("minecraft:custom_model_data", model.get("property").getAsString(), name);
+            assertEquals(0, model.has("index") ? model.get("index").getAsInt() : 0, name);
+            assertEquals("rpgroll_structures:item/workbench/" + name,
+                    model.getAsJsonObject("fallback").get("model").getAsString(), name + ": fallback");
+            java.util.Set<String> keys = new java.util.HashSet<>();
+            for (var c : model.getAsJsonArray("cases")) {
+                String when = c.getAsJsonObject().get("when").getAsString();
+                keys.add(when);
+                String id = c.getAsJsonObject().getAsJsonObject("model").get("model").getAsString();
+                assertEquals("rpgroll_structures:item/workbench/" + name + "/" + when, id, name);
+                try (InputStream in = resource(root + "models/item/workbench/" + name + "/" + when + ".json")) {
+                    assertNotNull(in, "falta el modelo " + id);
+                }
+            }
+            assertEquals(java.util.Arrays.stream(com.sack.rpgroll.structures.workbench.WorkbenchState.values())
+                    .map(com.sack.rpgroll.structures.workbench.BenchPilots::key)
+                    .collect(java.util.stream.Collectors.toSet()), keys, name);
+            assertEquals(7, model.getAsJsonArray("cases").size(), name);
+        }
+    }
+
     /** Cada icono de fábrica (categorías y estructuras de fabrica/) tiene su modelo en el pack del jar. */
     @Test
     void everyDefaultIconShipsInTheEmbeddedPack() throws Exception {

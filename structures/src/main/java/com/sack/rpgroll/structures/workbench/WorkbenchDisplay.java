@@ -14,20 +14,24 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
 
 /**
  * Cómo se ve una mesa. Con modelo (y el pack instalado): barrera más un único {@link ItemDisplay} marcado con
- * su id. Sin modelo: el {@code fallback-block} del nivel. Solo en el hilo principal.
+ * su id. Sin modelo: el {@code fallback-block} del nivel. El display lleva el estado de la mesa en su
+ * custom_model_data, que elige el color del piloto ({@link BenchPilots}). Solo en el hilo principal.
  */
 public class WorkbenchDisplay {
     private final NamespacedKey displayKey;
@@ -36,11 +40,14 @@ public class WorkbenchDisplay {
     private final Logger log;
     private final Set<Material> warned = new HashSet<>();
     private final BenchChunks chunks;
+    private final Function<UUID, WorkbenchState> state;
 
-    public WorkbenchDisplay(Plugin plugin, Supplier<WorkbenchSettings> settings, LangManager lang, Logger log) {
+    public WorkbenchDisplay(Plugin plugin, Supplier<WorkbenchSettings> settings, Function<UUID, WorkbenchState> state,
+                            LangManager lang, Logger log) {
         this.displayKey = new NamespacedKey(plugin, "display");
         this.chunks = new BenchChunks(plugin);
         this.settings = settings;
+        this.state = state;
         this.lang = lang;
         this.log = log;
     }
@@ -95,12 +102,33 @@ public class WorkbenchDisplay {
         ItemMeta meta = shown.getItemMeta();
         meta.setItemModel(model);
         shown.setItemMeta(meta);
+        withState(shown, state.apply(r.id()));
         b.getWorld().spawn(center(b), ItemDisplay.class, d -> {
             d.setItemStack(shown);
             d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
             d.getPersistentDataContainer().set(displayKey, PersistentDataType.STRING, r.id().toString());
             d.setPersistent(true);
         });
+    }
+
+    /** Cambia el piloto del display de la mesa; sin display (sin modelo o entidades sin cargar) no hace nada. */
+    public void setState(WorkbenchRecord r, WorkbenchState s) {
+        Block b = block(r);
+        if (b == null) {
+            return;
+        }
+        for (ItemDisplay d : nearby(b, r)) {
+            d.setItemStack(withState(d.getItemStack(), s));
+        }
+    }
+
+    private static ItemStack withState(ItemStack item, WorkbenchState s) {
+        ItemMeta meta = item.getItemMeta();
+        CustomModelDataComponent cmd = meta.getCustomModelDataComponent();
+        cmd.setStrings(List.of(BenchPilots.key(s)));
+        meta.setCustomModelDataComponent(cmd);
+        item.setItemMeta(meta);
+        return item;
     }
 
     /** Tras mejorar: cambia el modelo o el bloque al del nuevo nivel. */

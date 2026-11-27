@@ -1,6 +1,62 @@
 {
  "model": {
-  "type": "minecraft:model",
-  "model": "rpgroll_structures:item/workbench/arquitecto"
+  "type": "minecraft:select",
+  "property": "minecraft:custom_model_data",
+  "index": 0,
+  "cases": [
+   {
+    "when": "idle",
+    "model": {
+     "type": "minecraft:model",
+     "model": "rpgroll_structures:item/workbench/arquitecto/idle"
+    }
+   },
+   {
+    "when": "waiting_materials",
+    "model": {
+     "type": "minecraft:model",
+     "model": "rpgroll_structures:item/workbench/arquitecto/waiting_materials"
+    }
+   },
+   {
+    "when": "ready",
+    "model": {
+     "type": "minecraft:model",
+     "model": "rpgroll_structures:item/workbench/arquitecto/ready"
+    }
+   },
+   {
+    "when": "building",
+    "model": {
+     "type": "minecraft:model",
+     "model": "rpgroll_structures:item/workbench/arquitecto/building"
+    }
+   },
+   {
+    "when": "paused",
+    "model": {
+     "type": "minecraft:model",
+     "model": "rpgroll_structures:item/workbench/arquitecto/paused"
+    }
+   },
+   {
+    "when": "completed",
+    "model": {
+     "type": "minecraft:model",
+     "model": "rpgroll_structures:item/workbench/arquitecto/completed"
+    }
+   },
+   {
+    "when": "error",
+    "model": {
+     "type": "minecraft:model",
+     "model": "rpgroll_structures:item/workbench/arquitecto/error"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "rpgroll_structures:item/workbench/arquitecto"
+  }
  }
 }
