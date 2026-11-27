@@ -1,6 +1,11 @@
 package com.sack.rpgroll.structures.gui;
 
+import com.sack.rpgroll.gui.MenuSkin;
+import com.sack.rpgroll.structures.StructuresPlugin;
 import com.sack.rpgroll.structures.gui.StructuresMenus.Layout;
+import com.sack.rpgroll.structures.gui.admin.AdminEditMenu;
+import com.sack.rpgroll.structures.gui.admin.AdminListMenu;
+import com.sack.rpgroll.structures.gui.admin.AdminMaterialsMenu;
 import com.sack.rpgroll.structures.workbench.WorkbenchService.AccessChange;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -15,6 +20,9 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /** La tabla de casillas dibujadas que el generador de fondos copia. Si cambia aquí, cambian los fondos. */
 class MenuLayoutTableTest {
@@ -137,6 +145,57 @@ class MenuLayoutTableTest {
                 assertTrue(layout.visible().contains(slot), layout.id() + " " + slot + " no está en visible");
             }
         }));
+    }
+
+    /** Los 3 menús del editor de admin: familia forja, el fondo es su propio id (no dependen del nivel de mesa). */
+    @Test void adminMenusUseForja() {
+        assertEquals(List.of("admin_lista", "admin_editor", "admin_materiales"),
+                StructuresMenus.ADMIN_LAYOUTS.stream().map(Layout::id).toList());
+        assertEquals(new Layout("admin_lista", 6, List.of(49), concat(grid(1, 4), 45, 53)), StructuresMenus.ADMIN_LISTA);
+        assertEquals(new Layout("admin_editor", 6, List.of(49),
+                List.of(4, 19, 20, 21, 22, 23, 24, 25, 29, 30, 31, 32, 47, 51)), StructuresMenus.ADMIN_EDITOR);
+        assertEquals(new Layout("admin_materiales", 6, List.of(49),
+                Stream.concat(Stream.of(4), concat(grid(1, 4), 45, 47, 53).stream()).toList()),
+                StructuresMenus.ADMIN_MATERIALES);
+        StructuresPlugin plugin = mock(StructuresPlugin.class);
+        when(plugin.menuTitle(anyString())).thenReturn(Component.text("t"));
+        MenuSkin.register(StructuresPlugin.MENU_MODULE, MenuSkin.of("sackito:menus"));
+        try {
+            for (Layout l : StructuresMenus.ADMIN_LAYOUTS) {
+                assertEquals(StructuresMenus.skin().title(l.id(), Component.text("t")),
+                        StructuresMenus.adminTitle(plugin, l, "x"), l.id());
+            }
+        } finally {
+            MenuSkin.register(StructuresPlugin.MENU_MODULE, null);
+        }
+        for (Layout l : StructuresMenus.ADMIN_LAYOUTS) {
+            List<Integer> all = Stream.concat(l.painted().stream(), l.visible().stream()).toList();
+            assertEquals(all.size(), new HashSet<>(all).size(), l.id() + " repite casillas");
+            all.forEach(s -> assertTrue(s >= 0 && s < l.rows() * 9, l.id() + ": " + s));
+        }
+        Map<Layout, Map<Integer, Boolean>> used = Map.of(
+                StructuresMenus.ADMIN_LISTA, Map.of(AdminListMenu.ANTERIOR, false, AdminListMenu.CERRAR, true,
+                        AdminListMenu.SIGUIENTE, false, AdminListMenu.CONTENT.getFirst(), false,
+                        AdminListMenu.CONTENT.getLast(), false),
+                StructuresMenus.ADMIN_EDITOR, Map.ofEntries(Map.entry(AdminEditMenu.INFO, false),
+                        Map.entry(AdminEditMenu.NOMBRE, false), Map.entry(AdminEditMenu.CATEGORIA, false),
+                        Map.entry(AdminEditMenu.NIVEL, false), Map.entry(AdminEditMenu.MATERIALES, false),
+                        Map.entry(AdminEditMenu.MODO, false), Map.entry(AdminEditMenu.ORDEN, false),
+                        Map.entry(AdminEditMenu.MODULO, false), Map.entry(AdminEditMenu.BLOQUES, false),
+                        Map.entry(AdminEditMenu.TICKS, false), Map.entry(AdminEditMenu.PERMISO, false),
+                        Map.entry(AdminEditMenu.COSTE, false), Map.entry(AdminEditMenu.VALIDAR, false),
+                        Map.entry(AdminEditMenu.VOLVER, true), Map.entry(AdminEditMenu.PUBLICAR, false)),
+                StructuresMenus.ADMIN_MATERIALES, Map.of(AdminMaterialsMenu.INFO, false,
+                        AdminMaterialsMenu.ANTERIOR, false, AdminMaterialsMenu.MANO, false,
+                        AdminMaterialsMenu.VOLVER, true, AdminMaterialsMenu.SIGUIENTE, false,
+                        AdminMaterialsMenu.CONTENT.getFirst(), false, AdminMaterialsMenu.CONTENT.getLast(), false));
+        used.forEach((layout, slots) -> slots.forEach((slot, painted) -> {
+            assertEquals(painted, layout.isPainted(slot), layout.id() + " " + slot);
+            if (!painted) {
+                assertTrue(layout.visible().contains(slot), layout.id() + " " + slot + " no está en visible");
+            }
+        }));
+        assertEquals(15, used.get(StructuresMenus.ADMIN_EDITOR).size());
     }
 
     @Test void menuTextIsNeverItalic() {

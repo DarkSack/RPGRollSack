@@ -25,6 +25,7 @@ import com.sack.rpgroll.structures.deposit.MoneyService;
 import com.sack.rpgroll.structures.deposit.ReturnService;
 import com.sack.rpgroll.structures.gui.CenterMenu;
 import com.sack.rpgroll.structures.gui.PreviewReopenListener;
+import com.sack.rpgroll.structures.gui.admin.AdminEditMenu;
 import com.sack.rpgroll.structures.integration.FloodgateBedrock;
 import com.sack.rpgroll.structures.integration.Hook;
 import com.sack.rpgroll.structures.integration.Integrations;
@@ -255,6 +256,7 @@ public class StructuresPlugin extends JavaPlugin {
                 guard, service::byId, new FloodgateBedrock(this::integrations), getLogger());
         getServer().getPluginManager().registerEvents(preview, this);
         getServer().getPluginManager().registerEvents(new PreviewReopenListener(this), this);
+        getServer().getPluginManager().registerEvents(AdminEditMenu.reloadOnClose(this), this);
         Bukkit.getScheduler().runTaskTimer(this, preview::tick, 10L, 10L);
         Bukkit.getScheduler().runTaskTimer(this, preview::scanTick, 1L, 1L);
         blocks = new WorkbenchBlocks(this, service, items, display, lang);

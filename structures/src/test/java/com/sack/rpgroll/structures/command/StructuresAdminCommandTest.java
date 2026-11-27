@@ -115,7 +115,7 @@ class StructuresAdminCommandTest {
         cmd.onCommand(sender, null, "sa", new String[]{});
         verify(lang).send(sender, "admin.usage");
         assertEquals(List.of("give", "reload", "validate", "integrations", "debug", "delete", "create", "import",
-                "export", "publish"), cmd.onTabComplete(sender, null, "sa", new String[]{""}));
+                "export", "publish", "edit"), cmd.onTabComplete(sender, null, "sa", new String[]{""}));
         assertEquals(List.of("constructor", "ingeniero", "arquitecto"),
                 cmd.onTabComplete(sender, null, "sa", new String[]{"give", "Sack", ""}));
     }
@@ -187,6 +187,25 @@ class StructuresAdminCommandTest {
         when(plugin.getDataFolder()).thenReturn(data);
         cmd.onCommand(sender, null, "sa", new String[]{"create", "choza"});
         verify(lang).send(sender, "admin.create.players-only");
+    }
+
+    @Test void editNeedsItsPermissionAndAPlayer() {
+        cmd.onCommand(sender, null, "sa", new String[]{"edit"});
+        verify(lang).send(sender, "admin.no_permission");
+        when(sender.hasPermission("rpgrollstructures.admin.create")).thenReturn(true);
+        cmd.onCommand(sender, null, "sa", new String[]{"edit", "choza"});
+        verify(lang).send(sender, "admin.edit.players-only");
+    }
+
+    @Test void editOfAnUnknownIdSaysSo() {
+        org.bukkit.entity.Player p = mock(org.bukkit.entity.Player.class);
+        when(p.hasPermission("rpgrollstructures.admin.create")).thenReturn(true);
+        when(plugin.getDataFolder()).thenReturn(data);
+        cmd.onCommand(p, null, "sa", new String[]{"edit", "nada"});
+        cmd.onCommand(p, null, "sa", new String[]{"edit", "../x"});
+        verify(lang).send(p, "admin.publish.unknown", "id", "nada");
+        verify(lang).send(p, "admin.publish.unknown", "id", "../x");
+        verify(p, never()).openInventory(any(org.bukkit.inventory.Inventory.class));
     }
 
     @Test void publishWithProblemsListsThemAndKeepsTheDraft() throws Exception {

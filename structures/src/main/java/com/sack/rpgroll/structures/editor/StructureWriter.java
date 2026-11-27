@@ -2,6 +2,7 @@ package com.sack.rpgroll.structures.editor;
 
 import com.sack.rpgroll.structures.config.WorkbenchSettings.Size;
 import com.sack.rpgroll.structures.workbench.WorkbenchTier;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -16,7 +17,7 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Escribe el YAML de un borrador del editor y lo publica. */
+/** Escribe el YAML de un borrador del editor, lo retoca desde los menús y lo publica. */
 public final class StructureWriter {
 
     private static final Pattern DRAFT_LINE = Pattern.compile("(?m)^draft:[^\\r\\n]*");
@@ -63,6 +64,21 @@ public final class StructureWriter {
         String out = m.find() ? m.replaceFirst("draft: false")
                 : text + (text.isEmpty() || text.endsWith("\n") ? "" : "\n") + "draft: false\n";
         Files.writeString(yml.toPath(), out, StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Cambia una clave de {@code yml} y lo guarda al momento ({@code value} null la quita); el resto de claves queda.
+     * Un archivo que no se puede leer no se pisa: se lanza el error y queda como estaba.
+     */
+    public static void set(File yml, String key, Object value) throws IOException {
+        YamlConfiguration y = new YamlConfiguration();
+        try {
+            y.load(yml);
+        } catch (InvalidConfigurationException e) {
+            throw new IOException(yml.getName() + " no se puede leer: " + e.getMessage(), e);
+        }
+        y.set(key, value);
+        y.save(yml);
     }
 
     /** El nivel más bajo cuya caja máxima la contiene (tal cual o girada 90°, como valida el cargador). */

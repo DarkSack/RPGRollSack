@@ -74,6 +74,43 @@ class StructureWriterTest {
         assertEquals(body.replace("draft: true", "draft: false"), Files.readString(yml.toPath()));
     }
 
+    /** Lo que guarda el menú del editor: una clave cambia, se vuelve a leer igual y el resto de claves sigue. */
+    @Test void setChangesOneKeyAndKeepsTheRest() throws IOException {
+        File structures = new File(dir, "structures"), schematics = new File(dir, "schematics");
+        structures.mkdirs();
+        schematics.mkdirs();
+        Files.writeString(new File(schematics, "choza.nbt").toPath(), "x");
+        File yml = new File(structures, "choza.yml");
+        StructureWriter.draft("choza", "choza.nbt", Map.of("minecraft:oak_planks", 40), 1, "casas").save(yml);
+        Files.writeString(yml.toPath(), Files.readString(yml.toPath()) + "placement:\n  ground: true\n");
+
+        StructureWriter.set(yml, "name.en", "Hut");
+        StructureWriter.set(yml, "build.blocks-per-cycle", 32);
+        StructureWriter.set(yml, "money", 12.5);
+        StructureWriter.set(yml, "permission", null);
+
+        var r = load(structures, schematics);
+        assertEquals(List.of(), r.problems());
+        StructureDefinition d = r.valid().getFirst();
+        assertEquals("Hut", d.name("en"));
+        assertEquals("choza", d.name("es"));
+        assertEquals(32, d.blocksPerCycle());
+        assertEquals(12.5, d.money());
+        assertTrue(d.draft());
+        assertTrue(d.placement().needsGround());
+        assertEquals(WorkbenchTier.CONSTRUCTOR, d.tier());
+        assertEquals(40, d.materials().getFirst().amount());
+    }
+
+    /** Un YAML roto no se pisa: se queja y el archivo queda como estaba. */
+    @Test void setRefusesABrokenFile() throws IOException {
+        File yml = new File(dir, "rota.yml");
+        String body = "name: {es: Rota\ntier: [1\n";
+        Files.writeString(yml.toPath(), body);
+        assertThrows(IOException.class, () -> StructureWriter.set(yml, "tier", 2));
+        assertEquals(body, Files.readString(yml.toPath()));
+    }
+
     @Test void tierIsTheSmallestThatHoldsItTurnedOrNot() {
         assertEquals(Optional.of(WorkbenchTier.CONSTRUCTOR), StructureWriter.tierFor(new Size(16, 16, 16), MAX));
         assertEquals(Optional.of(WorkbenchTier.INGENIERO), StructureWriter.tierFor(new Size(20, 5, 3), MAX));

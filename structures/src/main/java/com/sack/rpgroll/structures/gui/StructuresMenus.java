@@ -86,6 +86,15 @@ public final class StructuresMenus {
     public static final List<Layout> LAYOUTS = List.of(CENTRO, MEJORAS, ACCESO, AYUDA, CONFIRMAR, CATEGORIAS, LISTA,
             FICHA, MATERIALES, VISTA, OBRA, CONSTRUCCIONES);
 
+    // Editor de admin (plan 4b): familia forja y un solo fondo por menú, sin nivel de mesa.
+    public static final Layout ADMIN_LISTA = new Layout("admin_lista", 6, List.of(49), with(grid(1, 4), 45, 53));
+    public static final Layout ADMIN_EDITOR = new Layout("admin_editor", 6, List.of(49),
+            List.of(4, 19, 20, 21, 22, 23, 24, 25, 29, 30, 31, 32, 47, 51));
+    public static final Layout ADMIN_MATERIALES = new Layout("admin_materiales", 6, List.of(49),
+            Stream.concat(Stream.of(4), with(grid(1, 4), 45, 47, 53).stream()).toList());
+
+    public static final List<Layout> ADMIN_LAYOUTS = List.of(ADMIN_LISTA, ADMIN_EDITOR, ADMIN_MATERIALES);
+
     /** Columnas 1 a 7 de {@code rows} filas desde {@code firstRow}: el hueco de contenido con marco. */
     public static List<Integer> grid(int firstRow, int rows) {
         return IntStream.range(firstRow, firstRow + rows).boxed()
@@ -245,6 +254,11 @@ public final class StructuresMenus {
     /** Título con el fondo {@code <menu>_<familia>} y el texto de {@code gui.yml}. */
     public static Component title(StructuresPlugin plugin, Layout layout, WorkbenchTier tier, String menu) {
         return layout.skin().title(background(layout, tier), plugin.menuTitle(menu));
+    }
+
+    /** Título de un menú del editor de admin: su fondo es su propio id. */
+    public static Component adminTitle(StructuresPlugin plugin, Layout layout, String menu) {
+        return layout.skin().title(layout.id(), plugin.menuTitle(menu));
     }
 
     /** Icono de un id de material ({@code tipo:id}) con nombre y lore propios; {@code PAPER} si no hay muestra. */

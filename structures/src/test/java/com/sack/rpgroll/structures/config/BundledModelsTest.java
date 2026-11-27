@@ -55,6 +55,24 @@ class BundledModelsTest {
         }
     }
 
+    /** Los 3 fondos del editor de admin (familia forja, sin nivel) están en el pack con su textura. */
+    @Test
+    void adminBackgroundsShip() throws Exception {
+        for (String id : java.util.List.of("admin_lista", "admin_editor", "admin_materiales")) {
+            com.google.gson.JsonObject font;
+            try (InputStream in = resource("resourcepack/assets/rpgroll_structures/font/menus/" + id + ".json")) {
+                assertNotNull(in, "falta el fondo " + id);
+                font = com.google.gson.JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
+                        .getAsJsonObject();
+            }
+            assertEquals("rpgroll_structures:menus/" + id + ".png",
+                    font.getAsJsonArray("providers").get(0).getAsJsonObject().get("file").getAsString(), id);
+            try (InputStream in = resource("resourcepack/assets/rpgroll_structures/textures/menus/" + id + ".png")) {
+                assertNotNull(in, "falta la textura " + id);
+            }
+        }
+    }
+
     private static void assertShips(String model, String what) throws Exception {
         String[] id = model.split(":", 2);
         try (InputStream in = resource("resourcepack/assets/" + id[0] + "/items/" + id[1] + ".json")) {

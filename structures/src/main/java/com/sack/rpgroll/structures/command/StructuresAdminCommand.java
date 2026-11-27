@@ -13,6 +13,8 @@ import com.sack.rpgroll.structures.editor.Exporter;
 import com.sack.rpgroll.structures.editor.MaterialEstimator;
 import com.sack.rpgroll.structures.editor.SelectionSource;
 import com.sack.rpgroll.structures.editor.StructureWriter;
+import com.sack.rpgroll.structures.gui.admin.AdminEditMenu;
+import com.sack.rpgroll.structures.gui.admin.AdminListMenu;
 import com.sack.rpgroll.structures.workbench.WorkbenchTier;
 import com.sack.rpgroll.structures.integration.Integrations;
 import com.sack.rpgroll.structures.project.Project;
@@ -49,7 +51,7 @@ import java.util.regex.Pattern;
 /**
  * {@code /structuresadmin give <jugador> <nivel> [cantidad]}, {@code reload}, {@code validate}, {@code integrations},
  * {@code debug <id-de-obra | jugador>}, {@code delete <id-de-construcción>} y el editor: {@code create <id>},
- * {@code import <archivo>}, {@code export <id>} y {@code publish <id>}.
+ * {@code import <archivo>}, {@code export <id>}, {@code publish <id>} y {@code edit [id]} (menús).
  */
 public final class StructuresAdminCommand implements CommandExecutor, TabCompleter {
 
@@ -80,7 +82,7 @@ public final class StructuresAdminCommand implements CommandExecutor, TabComplet
             case "integrations" -> integrations(sender, lang);
             case "debug" -> debug(sender, lang, args.length > 1 ? args[1] : null);
             case "delete" -> delete(sender, lang, args.length > 1 ? args[1] : null);
-            case "create", "import", "export", "publish" -> editor(sender, lang, sub, args.length > 1 ? args[1] : null);
+            case "create", "import", "export", "publish", "edit" -> editor(sender, lang, sub, args.length > 1 ? args[1] : null);
             default -> lang.send(sender, "admin.usage");
         }
         return true;
@@ -212,10 +214,14 @@ public final class StructuresAdminCommand implements CommandExecutor, TabComplet
         });
     }
 
-    /** Editor: {@code create}, {@code import}, {@code export} y {@code publish}; todo en el hilo principal. */
+    /** Editor: {@code create}, {@code import}, {@code export}, {@code publish} y {@code edit}; en el hilo principal. */
     private void editor(CommandSender sender, LangManager lang, String sub, String arg) {
         if (!sender.hasPermission(PERM_CREATE)) {
             lang.send(sender, "admin.no_permission");
+            return;
+        }
+        if (sub.equals("edit")) {
+            edit(sender, lang, arg);
             return;
         }
         if (arg == null) {
@@ -227,7 +233,7 @@ public final class StructuresAdminCommand implements CommandExecutor, TabComplet
                 case "create" -> create(sender, lang, arg.toLowerCase(Locale.ROOT));
                 case "import" -> importFile(sender, lang, arg);
                 case "export" -> export(sender, lang, arg.toLowerCase(Locale.ROOT));
-                default -> publish(sender, lang, arg.toLowerCase(Locale.ROOT));
+                default -> publish(plugin, sender, arg.toLowerCase(Locale.ROOT));
             }
         } catch (IOException | RuntimeException e) {
             plugin.getLogger().log(Level.SEVERE, "Falló /structuresadmin " + sub + " " + arg, e);
@@ -328,24 +334,52 @@ public final class StructuresAdminCommand implements CommandExecutor, TabComplet
         lang.send(sender, "admin.export.done", "id", id, "file", "exports/" + out.getName());
     }
 
-    /** Valida con todo el catálogo; con problemas en su archivo los lista y no publica. */
-    private void publish(CommandSender sender, LangManager lang, String id) throws IOException {
+    /** Sin id abre la lista del editor; con id, el editor de structures/<id>.yml (aunque hoy no cargue). */
+    private void edit(CommandSender sender, LangManager lang, String arg) {
+        if (!(sender instanceof Player p)) {
+            lang.send(sender, "admin.edit.players-only");
+            return;
+        }
+        if (arg == null) {
+            new AdminListMenu(p, plugin, 0).open();
+            return;
+        }
+        String id = arg.toLowerCase(Locale.ROOT);
+        if (!ID.matcher(id).matches() || !new File(folder("structures"), id + ".yml").isFile()) {
+            lang.send(sender, "admin.publish.unknown", "id", id);
+            return;
+        }
+        new AdminEditMenu(p, plugin, id).open();
+    }
+
+    /** Valida con todo el catálogo; con problemas en su archivo los lista y no publica. También el botón Publicar. */
+    public static void publish(StructuresPlugin plugin, CommandSender sender, String id) throws IOException {
+        LangManager lang = plugin.lang();
         StructureLoader.LoadResult r = plugin.scanCatalog();
-        List<Problem> mine = r.problems().stream().filter(p -> p.file().equals(id + ".yml")).toList();
-        if (!mine.isEmpty()) {
-            lang.send(sender, "admin.publish.problems", "id", id, "problems", mine.size());
-            for (Problem p : mine) {
-                lang.send(sender, "admin.validate.problem", "file", p.file(), "key", p.key(), "reason", p.reason());
-            }
+        if (!reportProblems(lang, sender, r, id, "admin.publish.problems")) {
             return;
         }
         if (r.valid().stream().noneMatch(d -> d.id().equals(id))) {
             lang.send(sender, "admin.publish.unknown", "id", id);
             return;
         }
-        StructureWriter.publish(new File(folder("structures"), id + ".yml"));
+        StructureWriter.publish(new File(plugin.getDataFolder(), "structures/" + id + ".yml"));
         plugin.loadCatalog();
         lang.send(sender, "admin.publish.done", "id", id);
+    }
+
+    /** Lista los problemas de {@code <id>.yml} en {@code r} tras {@code headerKey}; true si no tiene ninguno. */
+    public static boolean reportProblems(LangManager lang, CommandSender sender, StructureLoader.LoadResult r,
+                                         String id, String headerKey) {
+        List<Problem> mine = r.problems().stream().filter(p -> p.file().equals(id + ".yml")).toList();
+        if (mine.isEmpty()) {
+            return true;
+        }
+        lang.send(sender, headerKey, "id", id, "problems", mine.size());
+        for (Problem p : mine) {
+            lang.send(sender, "admin.validate.problem", "file", p.file(), "key", p.key(), "reason", p.reason());
+        }
+        return false;
     }
 
     private interface Blocks {
@@ -456,13 +490,13 @@ public final class StructuresAdminCommand implements CommandExecutor, TabComplet
                 subs.add("delete");
             }
             if (sender.hasPermission(PERM_CREATE)) {
-                subs.addAll(List.of("create", "import", "export", "publish"));
+                subs.addAll(List.of("create", "import", "export", "publish", "edit"));
             }
             return subs;
         }
         if (args.length == 2 && sender.hasPermission(PERM_CREATE)) {
             String sub = args[0].toLowerCase(Locale.ROOT);
-            if (sub.equals("export") || sub.equals("publish")) {
+            if (sub.equals("export") || sub.equals("publish") || sub.equals("edit")) {
                 return plugin.structures().all().stream().filter(d -> !sub.equals("publish") || d.draft())
                         .map(StructureDefinition::id).toList();
             }

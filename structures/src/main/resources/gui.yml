@@ -24,3 +24,9 @@ project:
   title: "menu.project.title"
 builds:
   title: "menu.builds.title"
+admin-list:
+  title: "menu.admin-list.title"
+admin-edit:
+  title: "menu.admin-edit.title"
+admin-materials:
+  title: "menu.admin-materials.title"
