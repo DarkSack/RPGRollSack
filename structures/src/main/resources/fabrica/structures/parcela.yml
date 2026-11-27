@@ -1,0 +1,19 @@
+# Estructura de fábrica de RPGRoll-Structures (generada por structures/models/estructuras.py).
+# Puedes editarla o borrarla: no se vuelve a copiar.
+name: {es: "Parcela", en: "Plot", pt: "Lote"}
+category: parcelas
+tier: 1
+schematic: parcela.nbt
+icon: minecraft:oak_fence
+icon-model: rpgroll_structures:structure/parcela
+materials:
+  - {item: oak_fence, amount: 59}
+  - {item: lantern, amount: 4}
+  - {item: oak_fence_gate, amount: 1}
+build:
+  mode: progressive
+  order: bottom_up
+module:
+  type: parcel
+  # griefprevention, worldguard o none (solo la valla, sin terreno)
+  claim: griefprevention

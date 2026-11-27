@@ -1,0 +1,17 @@
+# Estructura de fábrica de RPGRoll-Structures (generada por structures/models/estructuras.py).
+# Puedes editarla o borrarla: no se vuelve a copiar.
+name: {es: "Torre de piedra", en: "Stone tower", pt: "Torre de pedra"}
+category: decoracion
+tier: 2
+schematic: torre_piedra.nbt
+icon: minecraft:stone_bricks
+icon-model: rpgroll_structures:structure/torre_piedra
+materials:
+  - {item: stone_bricks, amount: 410}
+  - {item: ladder, amount: 14}
+  - {item: glass_pane, amount: 9}
+  - {item: torch, amount: 3}
+  - {item: oak_door, amount: 1}
+build:
+  mode: progressive
+  order: layers

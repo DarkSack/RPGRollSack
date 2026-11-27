@@ -1,0 +1,23 @@
+# Estructura de fábrica de RPGRoll-Structures (generada por structures/models/estructuras.py).
+# Puedes editarla o borrarla: no se vuelve a copiar.
+name: {es: "Casa de madera", en: "Wooden house", pt: "Casa de madeira"}
+category: casas
+tier: 1
+schematic: casa_madera.nbt
+icon: minecraft:oak_door
+icon-model: rpgroll_structures:structure/casa_madera
+materials:
+  - {item: spruce_planks, amount: 130}
+  - {item: cobblestone, amount: 81}
+  - {item: oak_planks, amount: 74}
+  - {item: spruce_slab, amount: 25}
+  - {item: oak_log, amount: 12}
+  - {item: glass_pane, amount: 8}
+  - {item: chest, amount: 1}
+  - {item: crafting_table, amount: 1}
+  - {item: oak_door, amount: 1}
+  - {item: red_bed, amount: 1}
+  - {item: torch, amount: 1}
+build:
+  mode: progressive
+  order: bottom_up

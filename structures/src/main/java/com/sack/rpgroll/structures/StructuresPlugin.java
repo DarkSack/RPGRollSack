@@ -290,6 +290,12 @@ public class StructuresPlugin extends JavaPlugin {
         if (!new File(getDataFolder(), "structures/README.txt").exists()) {
             saveResource("structures/README.txt", false);
         }
+        // Estructuras de fábrica: cada una se ofrece una vez (structures/.fabrica.txt) y nunca pisa un archivo.
+        List<String> copied = com.sack.rpgroll.structures.catalog.DefaultContent.install(getDataFolder(),
+                com.sack.rpgroll.structures.catalog.DefaultContent.IDS, this::getResource);
+        if (!copied.isEmpty()) {
+            getLogger().info("Estructuras de fábrica copiadas: " + String.join(", ", copied));
+        }
     }
 
     /** Structures 1.1.x necesita RPGRoll-Lib 1.1.14 o más (paquete common.structure). */

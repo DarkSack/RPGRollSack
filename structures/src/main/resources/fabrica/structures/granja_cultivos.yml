@@ -1,0 +1,17 @@
+# Estructura de fábrica de RPGRoll-Structures (generada por structures/models/estructuras.py).
+# Puedes editarla o borrarla: no se vuelve a copiar.
+name: {es: "Granja de cultivos", en: "Crop farm", pt: "Fazenda de cultivos"}
+category: granjas_auto
+tier: 1
+schematic: granja_cultivos.nbt
+icon: minecraft:wheat
+icon-model: rpgroll_structures:structure/granja_cultivos
+materials:
+  - {item: dirt, amount: 80}
+  - {item: oak_log, amount: 40}
+  - {item: water_bucket, amount: 1}
+build:
+  mode: progressive
+  order: bottom_up
+module:
+  type: farm
