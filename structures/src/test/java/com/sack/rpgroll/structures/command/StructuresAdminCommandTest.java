@@ -114,7 +114,8 @@ class StructuresAdminCommandTest {
         when(sender.hasPermission(anyString())).thenReturn(true);
         cmd.onCommand(sender, null, "sa", new String[]{});
         verify(lang).send(sender, "admin.usage");
-        assertEquals(List.of("give", "reload", "validate", "integrations", "debug", "delete"), cmd.onTabComplete(sender, null, "sa", new String[]{""}));
+        assertEquals(List.of("give", "reload", "validate", "integrations", "debug", "delete", "create", "import",
+                "export", "publish"), cmd.onTabComplete(sender, null, "sa", new String[]{""}));
         assertEquals(List.of("constructor", "ingeniero", "arquitecto"),
                 cmd.onTabComplete(sender, null, "sa", new String[]{"give", "Sack", ""}));
     }
@@ -171,5 +172,36 @@ class StructuresAdminCommandTest {
         cmd.onCommand(sender, null, "sa", new String[]{"debug", java.util.UUID.randomUUID().toString()});
         verify(lang).send(sender, "admin.no_permission");
         verify(plugin, never()).projects();
+    }
+
+    @org.junit.jupiter.api.io.TempDir java.io.File data;
+
+    @Test void editorNeedsItsPermission() {
+        cmd.onCommand(sender, null, "sa", new String[]{"create", "choza"});
+        verify(lang).send(sender, "admin.no_permission");
+        verify(plugin, never()).loadCatalog();
+    }
+
+    @Test void createFromTheConsoleIsRefused() {
+        when(sender.hasPermission("rpgrollstructures.admin.create")).thenReturn(true);
+        when(plugin.getDataFolder()).thenReturn(data);
+        cmd.onCommand(sender, null, "sa", new String[]{"create", "choza"});
+        verify(lang).send(sender, "admin.create.players-only");
+    }
+
+    @Test void publishWithProblemsListsThemAndKeepsTheDraft() throws Exception {
+        when(sender.hasPermission("rpgrollstructures.admin.create")).thenReturn(true);
+        when(plugin.getDataFolder()).thenReturn(data);
+        java.io.File yml = new java.io.File(data, "structures/choza.yml");
+        yml.getParentFile().mkdirs();
+        java.nio.file.Files.writeString(yml.toPath(), "tier: 9\ndraft: true\n");
+        when(plugin.scanCatalog()).thenReturn(new StructureLoader.LoadResult(List.of(),
+                List.of(new Problem("choza.yml", "tier", "nivel fuera de 1..3: 9"), new Problem("otra.yml", "k", "r"))));
+        cmd.onCommand(sender, null, "sa", new String[]{"publish", "choza"});
+        verify(lang).send(sender, "admin.publish.problems", "id", "choza", "problems", 1);
+        verify(lang).send(sender, "admin.validate.problem", "file", "choza.yml", "key", "tier", "reason",
+                "nivel fuera de 1..3: 9");
+        verify(plugin, never()).loadCatalog();
+        assertTrue(java.nio.file.Files.readString(yml.toPath()).contains("draft: true"));
     }
 }

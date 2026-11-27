@@ -227,7 +227,7 @@ command:
 recipe:
   busy: "&cLa mesa aún se está preparando. Inténtalo de nuevo en un momento."
 admin:
-  usage: "&7Uso: &f/structuresadmin give <jugador> <constructor|ingeniero|arquitecto> [cantidad]&7, &f/structuresadmin reload&7, &f/structuresadmin validate&7, &f/structuresadmin integrations&7, &f/structuresadmin debug <obra|jugador>&7 o &f/structuresadmin delete <id-de-construcción>"
+  usage: "&7Uso: &f/structuresadmin give <jugador> <constructor|ingeniero|arquitecto> [cantidad]&7, &f/structuresadmin reload&7, &f/structuresadmin validate&7, &f/structuresadmin integrations&7, &f/structuresadmin debug <obra|jugador>&7, &f/structuresadmin delete <id-de-construcción>&7, &f/structuresadmin create|export|publish <id>&7 o &f/structuresadmin import <archivo>"
   no_permission: "&cNo tienes permiso."
   validate:
     ok: "&aTodas las estructuras están bien ({valid} válidas)."
@@ -256,6 +256,34 @@ admin:
     done: "&aRegistro de la construcción &f{id}&a borrado; los bloques siguen en el mundo."
     none: "&7No hay ninguna construcción con id &f{id}&7."
     error: "&cNo se pudo borrar la construcción; revisa la consola."
+  editor:
+    bad-id: "&cId no válido: &f{id}&c. Usa minúsculas, números, _ o -."
+    exists: "&cYa hay una estructura o un esquemático con id &f{id}&c; no se pisa."
+    error: "&cFalló el editor; revisa la consola."
+  create:
+    usage: "&7Uso: &f/structuresadmin create <id> &7(con una selección cúbica de WorldEdit)"
+    players-only: "&cSolo un jugador en el juego puede crear desde su selección."
+    no-worldedit: "&cHace falta WorldEdit o FastAsyncWorldEdit para crear desde una selección."
+    no-selection: "&cNo tienes una selección completa de WorldEdit (marca las dos esquinas)."
+    not-cuboid: "&cLa selección tiene que ser cúbica (//sel cuboid)."
+    other-world: "&cLa selección está en otro mundo; ve a ese mundo o vuelve a seleccionar aquí."
+    too-big: "&cDemasiado grande: &f{size}&c; el nivel 3 admite como mucho &f{max}&c."
+    done: "&aBorrador &f{id} &acreado (nivel {tier}, categoría {category}, {materials} materiales). Revísalo y usa &f/structuresadmin publish {id}&a."
+  import:
+    usage: "&7Uso: &f/structuresadmin import <archivo> &7(de plugins/RPGRoll-Structures/import/)"
+    missing: "&cNo existe &f{file}&c en la carpeta import."
+    format: "solo .zip (de export), .nbt o .schem"
+    refused: "&cNo se importó: &f{reason}"
+    done: "&aImportada &f{id}&a."
+  export:
+    usage: "&7Uso: &f/structuresadmin export <id>"
+    missing: "&cNo se exportó: &f{reason}"
+    done: "&aExportada &f{id} &aen &f{file}&a."
+  publish:
+    usage: "&7Uso: &f/structuresadmin publish <id>"
+    unknown: "&cNo hay ninguna estructura &f{id}&c."
+    problems: "&c{id} tiene {problems} problema(s); no se publica:"
+    done: "&f{id} &apublicada: ya está en el catálogo."
 preview:
   expired: "&eLa vista previa terminó."
   bedrock: "&eEn Bedrock la vista previa es solo el contorno de partículas (sin bloques falsos)."

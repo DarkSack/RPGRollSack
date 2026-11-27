@@ -54,6 +54,9 @@ permissions:
   rpgrollstructures.admin.validate:
     description: Validar las estructuras y sus archivos
     default: op
+  rpgrollstructures.admin.create:
+    description: Editor de estructuras (create, import, export, publish)
+    default: op
   rpgrollstructures.admin:
     description: Administrar RPGRoll-Structures
     default: op
@@ -62,3 +65,4 @@ permissions:
       rpgrollstructures.admin.give: true
       rpgrollstructures.admin.reload: true
       rpgrollstructures.admin.validate: true
+      rpgrollstructures.admin.create: true

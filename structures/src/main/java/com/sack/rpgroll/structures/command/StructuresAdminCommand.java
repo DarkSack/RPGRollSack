@@ -3,11 +3,25 @@ package com.sack.rpgroll.structures.command;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.structures.StructuresPlugin;
 import com.sack.rpgroll.structures.catalog.Problem;
+import com.sack.rpgroll.structures.catalog.StructureDefinition;
 import com.sack.rpgroll.structures.catalog.StructureLoader;
+import com.sack.rpgroll.common.structure.BlockSource;
+import com.sack.rpgroll.common.structure.BlockSources;
+import com.sack.rpgroll.common.structure.SourceBlock;
+import com.sack.rpgroll.structures.config.WorkbenchSettings;
+import com.sack.rpgroll.structures.editor.Exporter;
+import com.sack.rpgroll.structures.editor.MaterialEstimator;
+import com.sack.rpgroll.structures.editor.SelectionSource;
+import com.sack.rpgroll.structures.editor.StructureWriter;
+import com.sack.rpgroll.structures.workbench.WorkbenchTier;
 import com.sack.rpgroll.structures.integration.Integrations;
 import com.sack.rpgroll.structures.project.Project;
 import com.sack.rpgroll.structures.workbench.WorkbenchStamp;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.structure.Structure;
+import org.bukkit.structure.StructureManager;
+import org.bukkit.util.BlockVector;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -16,19 +30,26 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.logging.Level;
+import java.util.regex.Pattern;
 
 /**
  * {@code /structuresadmin give <jugador> <nivel> [cantidad]}, {@code reload}, {@code validate}, {@code integrations},
- * {@code debug <id-de-obra | jugador>} y {@code delete <id-de-construcción>}.
+ * {@code debug <id-de-obra | jugador>}, {@code delete <id-de-construcción>} y el editor: {@code create <id>},
+ * {@code import <archivo>}, {@code export <id>} y {@code publish <id>}.
  */
 public final class StructuresAdminCommand implements CommandExecutor, TabCompleter {
 
@@ -36,6 +57,9 @@ public final class StructuresAdminCommand implements CommandExecutor, TabComplet
     public static final String PERM_RELOAD = "rpgrollstructures.admin.reload";
     public static final String PERM_VALIDATE = "rpgrollstructures.admin.validate";
     public static final String PERM_ADMIN = "rpgrollstructures.admin";
+    public static final String PERM_CREATE = "rpgrollstructures.admin.create";
+
+    private static final Pattern ID = Pattern.compile("[a-z0-9_-]+");
 
     private static final List<String> TIERS = List.of("constructor", "ingeniero", "arquitecto");
 
@@ -56,6 +80,7 @@ public final class StructuresAdminCommand implements CommandExecutor, TabComplet
             case "integrations" -> integrations(sender, lang);
             case "debug" -> debug(sender, lang, args.length > 1 ? args[1] : null);
             case "delete" -> delete(sender, lang, args.length > 1 ? args[1] : null);
+            case "create", "import", "export", "publish" -> editor(sender, lang, sub, args.length > 1 ? args[1] : null);
             default -> lang.send(sender, "admin.usage");
         }
         return true;
@@ -187,6 +212,198 @@ public final class StructuresAdminCommand implements CommandExecutor, TabComplet
         });
     }
 
+    /** Editor: {@code create}, {@code import}, {@code export} y {@code publish}; todo en el hilo principal. */
+    private void editor(CommandSender sender, LangManager lang, String sub, String arg) {
+        if (!sender.hasPermission(PERM_CREATE)) {
+            lang.send(sender, "admin.no_permission");
+            return;
+        }
+        if (arg == null) {
+            lang.send(sender, "admin." + sub + ".usage");
+            return;
+        }
+        try {
+            switch (sub) {
+                case "create" -> create(sender, lang, arg.toLowerCase(Locale.ROOT));
+                case "import" -> importFile(sender, lang, arg);
+                case "export" -> export(sender, lang, arg.toLowerCase(Locale.ROOT));
+                default -> publish(sender, lang, arg.toLowerCase(Locale.ROOT));
+            }
+        } catch (IOException | RuntimeException e) {
+            plugin.getLogger().log(Level.SEVERE, "Falló /structuresadmin " + sub + " " + arg, e);
+            lang.send(sender, "admin.editor.error");
+        }
+    }
+
+    /** Toma la selección de WorldEdit; tamaño y mundo se comprueban antes de leer ningún bloque. */
+    private void create(CommandSender sender, LangManager lang, String id) throws IOException {
+        if (!(sender instanceof Player p)) {
+            lang.send(sender, "admin.create.players-only");
+            return;
+        }
+        File schem = new File(folder("schematics"), id + ".nbt");
+        if (!free(sender, lang, id, schem)) {
+            return;
+        }
+        SelectionSource.Result r = SelectionSource.of(p);
+        if (r.reason() != null) {
+            lang.send(sender, r.reason());
+            return;
+        }
+        SelectionSource.Selection sel = r.selection();
+        String why = SelectionSource.refusal(sel, p.getWorld().getName(), sizes());
+        if (why != null) {
+            WorkbenchSettings.Size max = sizes().get(WorkbenchTier.ARQUITECTO);
+            lang.send(sender, why, "size", sizeText(sel.size()), "max", sizeText(max));
+            return;
+        }
+        StructureManager manager = Bukkit.getStructureManager();
+        Structure structure = manager.createStructure();
+        // Con el tamaño explícito (esquinas incluidas): fill(esquina, esquina) deja fuera la última fila.
+        structure.fill(new Location(p.getWorld(), sel.minX(), sel.minY(), sel.minZ()),
+                new BlockVector(sel.size().width(), sel.size().height(), sel.size().length()), false);
+        schem.getParentFile().mkdirs();
+        manager.saveStructure(schem, structure);
+        writeDraft(sender, lang, id, schem, () -> BlockSources.read(schem));
+    }
+
+    /** Un zip de export, o un .nbt/.schem suelto que pasa a ser borrador (id = nombre del archivo). */
+    private void importFile(CommandSender sender, LangManager lang, String name) throws IOException {
+        File dir = folder("import");
+        File f = new File(dir, name);
+        if (!f.getCanonicalPath().startsWith(dir.getCanonicalPath() + File.separator) || !f.isFile()) {
+            lang.send(sender, "admin.import.missing", "file", name);
+            return;
+        }
+        String lower = f.getName().toLowerCase(Locale.ROOT);
+        if (lower.endsWith(".zip")) {
+            String id;
+            try {
+                id = Exporter.importZip(f, folder("structures"), folder("schematics"));
+            } catch (IllegalStateException | IllegalArgumentException e) {
+                lang.send(sender, "admin.import.refused", "reason", e.getMessage());
+                return;
+            }
+            plugin.loadCatalog();
+            lang.send(sender, "admin.import.done", "id", id);
+            return;
+        }
+        int dot = lower.lastIndexOf('.');
+        String ext = dot < 0 ? "" : lower.substring(dot);
+        if (!ext.equals(".nbt") && !ext.equals(".schem") && !ext.equals(".schematic")) {
+            lang.send(sender, "admin.import.refused", "reason", lang.raw("admin.import.format"));
+            return;
+        }
+        String id = lower.substring(0, dot);
+        File schem = new File(folder("schematics"), id + ext);
+        if (!free(sender, lang, id, schem)) {
+            return;
+        }
+        BlockSource src;
+        try {
+            src = BlockSources.read(f); // un .schem necesita WorldEdit o FAWE: sin ellos, el motivo lo dice
+        } catch (IOException | RuntimeException e) {
+            lang.send(sender, "admin.import.refused", "reason", String.valueOf(e.getMessage()));
+            return;
+        }
+        WorkbenchSettings.Size size = new WorkbenchSettings.Size(src.width(), src.height(), src.length());
+        if (StructureWriter.tierFor(size, sizes()).isEmpty()) {
+            lang.send(sender, "admin.create.too-big", "size", sizeText(size),
+                    "max", sizeText(sizes().get(WorkbenchTier.ARQUITECTO)));
+            return;
+        }
+        schem.getParentFile().mkdirs();
+        Files.copy(f.toPath(), schem.toPath());
+        writeDraft(sender, lang, id, schem, () -> src);
+    }
+
+    private void export(CommandSender sender, LangManager lang, String id) throws IOException {
+        File out = new File(folder("exports"), id + ".zip");
+        try {
+            Exporter.export(folder("structures"), folder("schematics"), id, out);
+        } catch (IllegalArgumentException e) {
+            lang.send(sender, "admin.export.missing", "reason", e.getMessage());
+            return;
+        }
+        lang.send(sender, "admin.export.done", "id", id, "file", "exports/" + out.getName());
+    }
+
+    /** Valida con todo el catálogo; con problemas en su archivo los lista y no publica. */
+    private void publish(CommandSender sender, LangManager lang, String id) throws IOException {
+        StructureLoader.LoadResult r = plugin.scanCatalog();
+        List<Problem> mine = r.problems().stream().filter(p -> p.file().equals(id + ".yml")).toList();
+        if (!mine.isEmpty()) {
+            lang.send(sender, "admin.publish.problems", "id", id, "problems", mine.size());
+            for (Problem p : mine) {
+                lang.send(sender, "admin.validate.problem", "file", p.file(), "key", p.key(), "reason", p.reason());
+            }
+            return;
+        }
+        if (r.valid().stream().noneMatch(d -> d.id().equals(id))) {
+            lang.send(sender, "admin.publish.unknown", "id", id);
+            return;
+        }
+        StructureWriter.publish(new File(folder("structures"), id + ".yml"));
+        plugin.loadCatalog();
+        lang.send(sender, "admin.publish.done", "id", id);
+    }
+
+    private interface Blocks {
+        BlockSource read() throws IOException;
+    }
+
+    /** Escribe structures/<id>.yml como borrador y recarga; si falla, quita el esquemático recién puesto. */
+    private void writeDraft(CommandSender sender, LangManager lang, String id, File schem, Blocks blocks)
+            throws IOException {
+        LinkedHashMap<String, Integer> mats;
+        WorkbenchTier tier;
+        String category;
+        try {
+            BlockSource src = blocks.read();
+            mats = MaterialEstimator.estimate(src.blocks().stream().map(SourceBlock::data).toList());
+            WorkbenchSettings.Size size = new WorkbenchSettings.Size(src.width(), src.height(), src.length());
+            tier = StructureWriter.tierFor(size, sizes()).orElseThrow();
+            category = plugin.categories().categories().getFirst().id();
+            StructureWriter.draft(id, schem.getName(), mats, tier.level(), category)
+                    .save(new File(folder("structures"), id + ".yml"));
+        } catch (IOException | RuntimeException e) {
+            Files.deleteIfExists(schem.toPath());
+            throw e;
+        }
+        plugin.loadCatalog();
+        lang.send(sender, "admin.create.done", "id", id, "tier", tier.level(), "materials", mats.size(),
+                "category", category);
+    }
+
+    /** El id es válido y ni su YAML ni {@code schem} existen (no se pisa nada). */
+    private boolean free(CommandSender sender, LangManager lang, String id, File schem) {
+        if (!ID.matcher(id).matches()) {
+            lang.send(sender, "admin.editor.bad-id", "id", id);
+            return false;
+        }
+        if (new File(folder("structures"), id + ".yml").exists() || schem.exists()) {
+            lang.send(sender, "admin.editor.exists", "id", id);
+            return false;
+        }
+        return true;
+    }
+
+    private File folder(String name) {
+        File f = new File(plugin.getDataFolder(), name);
+        f.mkdirs();
+        return f;
+    }
+
+    private Map<WorkbenchTier, WorkbenchSettings.Size> sizes() {
+        Map<WorkbenchTier, WorkbenchSettings.Size> out = new EnumMap<>(WorkbenchTier.class);
+        plugin.workbench().tiers().forEach((t, ts) -> out.put(t, ts.maxSize()));
+        return out;
+    }
+
+    private static String sizeText(WorkbenchSettings.Size s) {
+        return s.width() + "×" + s.height() + "×" + s.length();
+    }
+
     private static UUID parseUuid(String s) {
         try {
             return UUID.fromString(s);
@@ -238,7 +455,21 @@ public final class StructuresAdminCommand implements CommandExecutor, TabComplet
                 subs.add("debug");
                 subs.add("delete");
             }
+            if (sender.hasPermission(PERM_CREATE)) {
+                subs.addAll(List.of("create", "import", "export", "publish"));
+            }
             return subs;
+        }
+        if (args.length == 2 && sender.hasPermission(PERM_CREATE)) {
+            String sub = args[0].toLowerCase(Locale.ROOT);
+            if (sub.equals("export") || sub.equals("publish")) {
+                return plugin.structures().all().stream().filter(d -> !sub.equals("publish") || d.draft())
+                        .map(StructureDefinition::id).toList();
+            }
+            if (sub.equals("import")) {
+                String[] names = new File(plugin.getDataFolder(), "import").list((d, n) -> n.matches("(?i).+\\.(zip|nbt|schem|schematic)"));
+                return names == null ? List.of() : List.of(names);
+            }
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("debug") && sender.hasPermission(PERM_ADMIN)) {
             return Bukkit.getOnlinePlayers().stream().map(Player::getName).toList();

@@ -305,4 +305,23 @@ class StructureLoaderTest {
         assertEquals("rpgroll_structures:structure/x", r.valid().get(0).iconModel());
         assertEquals("", r.valid().get(1).iconModel());
     }
+
+    @Test
+    void draftIsLoadedButNotOffered() throws IOException {
+        schem("ok.nbt");
+        yml("borrador", BASE + "draft: true\n");
+        yml("casa", BASE);
+        yml("mejora", BASE + "draft: true\nupgrade_from: casa\n");
+        var r = load();
+        assertEquals(List.of(), r.problems());
+        assertEquals(List.of("borrador", "casa", "mejora"), ids(r.valid()));
+        assertTrue(r.valid().get(0).draft());
+        assertFalse(r.valid().get(1).draft());
+        var reg = new StructureRegistry();
+        reg.replace(r);
+        assertEquals(List.of("casa"), ids(reg.offered()));
+        assertEquals(List.of("casa"), ids(reg.inCategory("casas")));
+        assertEquals(List.of(), reg.upgradesOf("casa"));
+        assertEquals(3, reg.all().size()); // el admin sí los ve
+    }
 }

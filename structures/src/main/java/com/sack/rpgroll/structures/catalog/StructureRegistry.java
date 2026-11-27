@@ -25,23 +25,28 @@ public final class StructureRegistry {
         return Optional.ofNullable(state.byId().get(id));
     }
 
-    /** Todo el catálogo, por id. */
+    /** Todo el catálogo, por id, borradores incluidos (solo para el admin). */
     public List<StructureDefinition> all() {
         return state.byId().values().stream().sorted(Comparator.comparing(StructureDefinition::id)).toList();
     }
 
-    /** Por nivel y luego por nombre en español. */
+    /** Lo que se ofrece a los jugadores: el catálogo sin borradores, por id. */
+    public List<StructureDefinition> offered() {
+        return all().stream().filter(s -> !s.draft()).toList();
+    }
+
+    /** Sin borradores, por nivel y luego por nombre en español. */
     public List<StructureDefinition> inCategory(String cat) {
-        return state.byId().values().stream().filter(s -> s.category().equalsIgnoreCase(cat))
+        return state.byId().values().stream().filter(s -> !s.draft() && s.category().equalsIgnoreCase(cat))
                 .sorted(Comparator.<StructureDefinition>comparingInt(s -> s.tier().level())
                         .thenComparing(s -> s.name("es"), String.CASE_INSENSITIVE_ORDER)
                         .thenComparing(StructureDefinition::id))
                 .toList();
     }
 
-    /** Las que declaran {@code upgrade_from: <id>}, por nivel y luego por nombre en español. */
+    /** Las que declaran {@code upgrade_from: <id>} (sin borradores), por nivel y luego por nombre en español. */
     public List<StructureDefinition> upgradesOf(String id) {
-        return state.byId().values().stream().filter(s -> id.equals(s.upgradeFrom()))
+        return state.byId().values().stream().filter(s -> !s.draft() && id.equals(s.upgradeFrom()))
                 .sorted(Comparator.<StructureDefinition>comparingInt(s -> s.tier().level())
                         .thenComparing(s -> s.name("es"), String.CASE_INSENSITIVE_ORDER)
                         .thenComparing(StructureDefinition::id))

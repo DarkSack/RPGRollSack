@@ -14,13 +14,26 @@ import java.util.Map;
  * {@code module}: {@code module.type} en minúsculas (null = sin módulo); {@code moduleConfig}: su sección entera.
  * {@code upgradeFrom}: id de la estructura cuyas construcciones mejora ({@code upgrade_from:}); null si ninguna.
  * {@code iconModel}: modelo de ítem del icono ({@code icon-model:}); "" = sin modelo.
+ * {@code draft}: borrador del editor ({@code draft: true}); se carga pero los jugadores no lo ven ni lo construyen.
  */
 public record StructureDefinition(String id, Map<String, String> names, String category, WorkbenchTier tier,
                                   String icon, File schematic, BlockSource blocks, List<MaterialSpec> materials,
                                   double money, boolean instant, BuildOrder order, List<Material> customOrder,
                                   int blocksPerCycle, int ticksPerCycle, PlacementRules placement,
                                   String permission, String sourceHash, String module,
-                                  ConfigurationSection moduleConfig, String upgradeFrom, String iconModel) {
+                                  ConfigurationSection moduleConfig, String upgradeFrom, String iconModel,
+                                  boolean draft) {
+
+    public StructureDefinition(String id, Map<String, String> names, String category, WorkbenchTier tier,
+                               String icon, File schematic, BlockSource blocks, List<MaterialSpec> materials,
+                               double money, boolean instant, BuildOrder order, List<Material> customOrder,
+                               int blocksPerCycle, int ticksPerCycle, PlacementRules placement, String permission,
+                               String sourceHash, String module, ConfigurationSection moduleConfig,
+                               String upgradeFrom, String iconModel) {
+        this(id, names, category, tier, icon, schematic, blocks, materials, money, instant, order, customOrder,
+                blocksPerCycle, ticksPerCycle, placement, permission, sourceHash, module, moduleConfig, upgradeFrom,
+                iconModel, false);
+    }
 
     public StructureDefinition(String id, Map<String, String> names, String category, WorkbenchTier tier,
                                String icon, File schematic, BlockSource blocks, List<MaterialSpec> materials,

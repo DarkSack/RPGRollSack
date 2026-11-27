@@ -1,0 +1,79 @@
+package com.sack.rpgroll.structures.editor;
+
+import com.sack.rpgroll.structures.config.WorkbenchSettings.Size;
+import com.sack.rpgroll.structures.workbench.WorkbenchTier;
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** Escribe el YAML de un borrador del editor y lo publica. */
+public final class StructureWriter {
+
+    private static final Pattern DRAFT_LINE = Pattern.compile("(?m)^draft:[^\\r\\n]*");
+
+    private StructureWriter() {
+    }
+
+    /**
+     * YAML de borrador que {@code StructureLoader} lee sin problemas: nombre = id en los tres idiomas, el
+     * esquemático, los materiales en el orden dado y {@code draft: true}. El admin lo retoca antes de publicar.
+     */
+    public static YamlConfiguration draft(String id, String schematicFile, Map<String, Integer> materials, int tier,
+                                          String category) {
+        YamlConfiguration y = new YamlConfiguration();
+        y.options().setHeader(List.of("Borrador del editor (/structuresadmin create o import).",
+                "Revisa nombre, icono y materiales; luego /structuresadmin publish " + id + "."));
+        Map<String, String> names = new LinkedHashMap<>();
+        names.put("es", id);
+        names.put("en", id);
+        names.put("pt", id);
+        y.set("name", names);
+        y.set("category", category);
+        y.set("tier", tier);
+        y.set("schematic", schematicFile);
+        y.set("icon", materials.isEmpty() ? "minecraft:paper" : materials.keySet().iterator().next());
+        List<Map<String, Object>> mats = new ArrayList<>();
+        materials.forEach((item, amount) -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("item", item);
+            m.put("amount", amount);
+            mats.add(m);
+        });
+        y.set("materials", mats);
+        y.set("build.mode", "progressive");
+        y.set("build.order", "bottom_up");
+        y.set("draft", true);
+        return y;
+    }
+
+    /** Deja {@code draft: false}; el resto del archivo (comentarios incluidos) queda igual byte a byte. */
+    public static void publish(File yml) throws IOException {
+        String text = Files.readString(yml.toPath(), StandardCharsets.UTF_8);
+        Matcher m = DRAFT_LINE.matcher(text);
+        String out = m.find() ? m.replaceFirst("draft: false")
+                : text + (text.isEmpty() || text.endsWith("\n") ? "" : "\n") + "draft: false\n";
+        Files.writeString(yml.toPath(), out, StandardCharsets.UTF_8);
+    }
+
+    /** El nivel más bajo cuya caja máxima la contiene (tal cual o girada 90°, como valida el cargador). */
+    public static Optional<WorkbenchTier> tierFor(Size size, Map<WorkbenchTier, Size> max) {
+        Size turned = new Size(size.length(), size.height(), size.width());
+        for (WorkbenchTier t : WorkbenchTier.values()) {
+            Size m = max.get(t);
+            if (m != null && (m.fits(size) || m.fits(turned))) {
+                return Optional.of(t);
+            }
+        }
+        return Optional.empty();
+    }
+}

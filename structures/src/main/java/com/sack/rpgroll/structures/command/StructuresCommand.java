@@ -88,7 +88,8 @@ public final class StructuresCommand implements CommandExecutor, TabCompleter {
             lang.send(p, "command.info-usage");
             return;
         }
-        Optional<StructureDefinition> def = plugin.structures().get(args[1].toLowerCase(Locale.ROOT));
+        Optional<StructureDefinition> def = plugin.structures().get(args[1].toLowerCase(Locale.ROOT))
+                .filter(d -> !d.draft()); // un borrador no se enseña a los jugadores
         if (def.isEmpty()) {
             lang.send(p, "catalog.unknown", "id", args[1]);
         } else if (!CategoriesMenu.allowed(p, def.get().category())) {

@@ -346,6 +346,10 @@ public final class ProjectService {
     private CompletableFuture<Project> insertNew(ProjectRecord rec, StructureDefinition def,
                                                  Map<String, Integer> required, Player payer) {
         UUID bench = rec.bench();
+        // Los menús y comandos ya no ofrecen borradores; esto cierra cualquier otro camino.
+        if (def.draft()) {
+            throw new IllegalArgumentException("La estructura " + def.id() + " es un borrador");
+        }
         if (hasActive(bench) || creating.containsKey(bench)) {
             throw new IllegalStateException("La mesa " + bench + " ya tiene una obra activa");
         }

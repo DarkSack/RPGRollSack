@@ -227,7 +227,7 @@ command:
 recipe:
   busy: "&cThe workbench is still getting ready. Try again in a moment."
 admin:
-  usage: "&7Usage: &f/structuresadmin give <player> <constructor|ingeniero|arquitecto> [amount]&7, &f/structuresadmin reload&7, &f/structuresadmin validate&7, &f/structuresadmin integrations&7, &f/structuresadmin debug <build|player>&7 or &f/structuresadmin delete <built-structure-id>"
+  usage: "&7Usage: &f/structuresadmin give <player> <constructor|ingeniero|arquitecto> [amount]&7, &f/structuresadmin reload&7, &f/structuresadmin validate&7, &f/structuresadmin integrations&7, &f/structuresadmin debug <build|player>&7, &f/structuresadmin delete <built-structure-id>&7, &f/structuresadmin create|export|publish <id>&7 or &f/structuresadmin import <file>"
   no_permission: "&cYou do not have permission."
   validate:
     ok: "&aEvery structure is fine ({valid} valid)."
@@ -256,6 +256,34 @@ admin:
     done: "&aRecord of built structure &f{id}&a deleted; the blocks stay in the world."
     none: "&7There is no built structure with id &f{id}&7."
     error: "&cThe built structure could not be deleted; check the console."
+  editor:
+    bad-id: "&cInvalid id: &f{id}&c. Use lowercase letters, numbers, _ or -."
+    exists: "&cThere is already a structure or schematic with id &f{id}&c; it is not overwritten."
+    error: "&cThe editor failed; check the console."
+  create:
+    usage: "&7Usage: &f/structuresadmin create <id> &7(with a cuboid WorldEdit selection)"
+    players-only: "&cOnly an in-game player can create from their selection."
+    no-worldedit: "&cWorldEdit or FastAsyncWorldEdit is needed to create from a selection."
+    no-selection: "&cYou have no complete WorldEdit selection (mark both corners)."
+    not-cuboid: "&cThe selection must be a cuboid (//sel cuboid)."
+    other-world: "&cThe selection is in another world; go there or select again here."
+    too-big: "&cToo big: &f{size}&c; tier 3 allows at most &f{max}&c."
+    done: "&aDraft &f{id} &acreated (tier {tier}, category {category}, {materials} materials). Review it and use &f/structuresadmin publish {id}&a."
+  import:
+    usage: "&7Usage: &f/structuresadmin import <file> &7(from plugins/RPGRoll-Structures/import/)"
+    missing: "&cThere is no &f{file}&c in the import folder."
+    format: "only .zip (from export), .nbt or .schem"
+    refused: "&cNot imported: &f{reason}"
+    done: "&aImported &f{id}&a."
+  export:
+    usage: "&7Usage: &f/structuresadmin export <id>"
+    missing: "&cNot exported: &f{reason}"
+    done: "&aExported &f{id} &ato &f{file}&a."
+  publish:
+    usage: "&7Usage: &f/structuresadmin publish <id>"
+    unknown: "&cThere is no structure &f{id}&c."
+    problems: "&c{id} has {problems} problem(s); it is not published:"
+    done: "&f{id} &apublished: it is now in the catalog."
 preview:
   expired: "&eThe preview ended."
   bedrock: "&eOn Bedrock the preview is only the particle outline (no fake blocks)."

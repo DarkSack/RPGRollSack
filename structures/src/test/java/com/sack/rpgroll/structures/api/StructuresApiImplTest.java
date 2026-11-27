@@ -67,6 +67,20 @@ class StructuresApiImplTest {
         assertEquals(List.of(), api.missing(player, "casa"));
     }
 
+    @Test void draftsAreNotInTheApiCatalog() {
+        StructureDefinition d = def("borrador", WorkbenchTier.CONSTRUCTOR, List.of());
+        StructureDefinition draft = new StructureDefinition(d.id(), d.names(), d.category(), d.tier(), d.icon(),
+                d.schematic(), d.blocks(), d.materials(), d.money(), d.instant(), d.order(), d.customOrder(),
+                d.blocksPerCycle(), d.ticksPerCycle(), d.placement(), d.permission(), null, null, null, null, "",
+                true);
+        registry.replace(new StructureLoader.LoadResult(List.of(draft, def("casa", WorkbenchTier.CONSTRUCTOR,
+                List.of())), List.of()));
+        benches.add(bench(me, WorkbenchTier.ARQUITECTO));
+        assertEquals(List.of("casa"), api.structures().stream().map(StructureDefinition::id).toList());
+        assertTrue(api.structure("borrador").isEmpty());
+        assertEquals(List.of("catalog.unknown"), api.missing(player, "borrador"));
+    }
+
     @Test void missingWithTheRightBenchIsEmpty() {
         benches.add(bench(me, WorkbenchTier.INGENIERO));
         assertEquals(List.of(), api.missing(player, "torre"));

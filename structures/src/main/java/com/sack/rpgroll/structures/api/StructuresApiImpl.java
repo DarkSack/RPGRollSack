@@ -42,12 +42,13 @@ public final class StructuresApiImpl implements StructuresApi {
 
     @Override
     public List<StructureDefinition> structures() {
-        return structures.all();
+        return structures.offered();
     }
 
+    /** Un borrador no existe para la API. */
     @Override
     public Optional<StructureDefinition> structure(String id) {
-        return structures.get(id);
+        return structures.get(id).filter(d -> !d.draft());
     }
 
     @Override
@@ -68,7 +69,7 @@ public final class StructuresApiImpl implements StructuresApi {
 
     @Override
     public List<String> missing(Player p, String structureId) {
-        Optional<StructureDefinition> found = structures.get(structureId);
+        Optional<StructureDefinition> found = structure(structureId);
         if (found.isEmpty()) {
             return List.of("catalog.unknown");
         }
