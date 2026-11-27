@@ -35,3 +35,37 @@ Todas las claves (solo name, category, tier, schematic y materials son obligator
     replace: [GRASS_BLOCK] # bloques que la obra puede reemplazar
 
 Un archivo con errores no entra al catálogo; el motivo sale en el log y en /structuresadmin validate.
+
+Editor de estructuras (permiso rpgrollstructures.admin.create, solo en el juego salvo import/export/publish)
+==========================================================================================================
+
+  /structuresadmin create <id>      crea desde tu selección cúbica de WorldEdit/FAWE (opcional, solo para esto y para
+                                    .schem). Rechaza lo mayor que el nivel 3 o una selección en otro mundo. Escribe
+                                    schematics/<id>.nbt y structures/<id>.yml con "draft: true".
+  /structuresadmin import <archivo> importa desde plugins/RPGRoll-Structures/import/: un .zip de export, o un .nbt/.schem
+                                    suelto (id = nombre del archivo) que queda como borrador.
+  /structuresadmin export <id>      deja exports/<id>.zip (YAML + esquemático) para pasarla a otro servidor.
+  /structuresadmin publish <id>     valida con todo el catálogo; si hay problemas los lista y no publica.
+  /structuresadmin edit [id]        menús de la Forja: lista, editor y materiales. Los cambios se guardan al momento y el
+                                    catálogo se recarga al cerrar el menú.
+
+Un borrador (draft: true) se carga y se valida, pero los jugadores no lo ven en el catálogo ni pueden construirlo.
+Publicar quita la marca. Ojo: create, import y export corren en el hilo principal; una selección de 64x96x64 congela
+el servidor ~1,5 s una vez. Para estructuras enormes sube build.blocks-per-cycle (por defecto la obra es lenta).
+Un proyecto ya confirmado conserva los materiales que tenía al confirmar: cambiar el YAML no lo toca.
+
+API pública (para otros plugins)
+================================
+
+StructuresApi 1.0.0, como servicio de Bukkit: Bukkit.getServicesManager().load(StructuresApi.class). Catálogo, obra de
+una mesa, avance, requisitos que faltan a un jugador y registro de proveedores de materiales y de módulos. Eventos
+(paquete api.event, todos en el hilo principal): StructureBuildStartEvent, StructureBuildProgressEvent,
+StructureBuildCompleteEvent, StructureBuildCancelEvent, StructureMaterialsDepositEvent, StructurePreviewEvent y
+WorkbenchUpgradeEvent. Si cancelas uno cancelable no se quita ningún ítem, no se cobra y no cambia ningún estado.
+
+Piloto de la mesa
+=================
+
+Con SackResourcePack la mesa muestra su estado con un piloto de color (Constructor: farolillo; Ingeniero: lámpara;
+Arquitecto: cristal): en reposo gris, esperando materiales ámbar, lista verde, construyendo azul (pulsa), en pausa
+naranja, terminada blanco y con error rojo (pulsa). Un modelo propio en workbench.yml sin variantes usa el modelo base.

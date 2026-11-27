@@ -245,3 +245,45 @@ Capturas: `E:\Dev\scratchpad\structures-20261123\capturas\4a\` (taller-, ingenio
 - Rediseño de la granja de zombis: con una corriente de un solo lado, los zombis se quedaban al final. Ahora hay dos corrientes hacia un pozo central con un cartel que corta el agua.
 - Los zombis bebés no se pueden golpear en la celda (diseño de la granja: caen ~10 bloques).
 - Sin probar: el aire del esquemático no limpia el terreno (anotado), `parcela` con solo WorldGuard (pide GP), y el libro de ayuda (vanilla).
+
+## Plan 4b: pilotos, API, editor de admin (Structures 1.3.0 de desarrollo, 2026-11-27)
+
+Banco `structures-qa` con `RPGRoll-Structures-1.3.0.jar` de desarrollo (sha256 5a193e83…), Lib 1.1.14 de desarrollo, WorldEdit 7.4.5 y SQLite. Suite: 538 pruebas en verde. Scripts en `E:\Dev\scratchpad\structures-20261123`: `qa7.js` (editor), `qa7c.js`/`qa7f.js` (MSPT con 64×96×64) y `qa7g.js` (casillas de la lista de admin).
+
+| Prueba | Resultado |
+|---|---|
+| `create` sin selección de WorldEdit | OK: «No tienes una selección completa de WorldEdit» |
+| `create` con 301×161×301 | OK: «Demasiado grande … el nivel 3 admite como mucho 64×96×64», sin leer bloques ni escribir archivos |
+| `create qa_casa` sobre la caseta de 5×4×5 (WorldEdit real, reflexión) | OK: `qa_casa.yml` con `draft: true`, nivel 1, categoría `casas`, y `qa_casa.nbt`. Materiales 55 tablones + 25 piedra labrada + 1 cofre = lo mismo que `//distr` (100 bloques, 19 de aire): `fill(origen, tamaño)` guarda la caja entera |
+| `create` con un id que ya existe | OK: «no se pisa» |
+| Borrador oculto: `/estructuras info qa_casa` como jugador | OK: «No existe la estructura qa_casa» |
+| `publish qa_casa` | OK: `draft: false`, catálogo recargado |
+| `export qa_casa` → `exports/qa_casa.zip` | OK |
+| `import qa_casa.zip` con el id ya puesto | OK: se niega con el id y no cambia ni un byte |
+| Borrar yml + nbt e `import qa_casa.zip` («otro servidor») | OK: mismos sha256 de YAML y esquemático |
+| Pilotos en el cliente real (Minecraft 26.3, DarkSack): las 21 variantes (3 niveles × 7 estados) con `custom_model_data` | OK: gris, ámbar, verde, azul, naranja, blanco y rojo distintos en los 3 niveles; sin cubos morados. Captura `capturas/4b/pilotos-7-estados.jpg` |
+| Mesa real en obra: el display lleva `custom_model_data.strings = ["building"]` | OK |
+| Menús Forja en el cliente: `/structuresadmin edit` (lista), editor de `qa_casa` y submenú de materiales | OK: fondo Forja, los iconos y la descripción de cada botón |
+| Editor: clic izquierdo en «Nivel» | OK: `tier: 2` en el YAML al momento; clic derecho lo devuelve a 1 |
+| Cerrar el editor recarga el catálogo | OK: «Catálogo: 9 estructura(s)» en el log al cerrar |
+
+**MSPT (Paper 26.1, banco en Docker, 1 jugador o bot):**
+
+| Momento | MSPT (media/máx.) |
+|---|---|
+| Reposo | ~1,3 / 5 ms |
+| `create` de 64×96×64 (393 216 bloques de piedra) | un tick de ~1,5 s (lee los bloques en el hilo principal); después, normal |
+| Vista previa de la de 64×96×64 abierta | ~1,6–2,2 / 20–114 ms (picos al abrirla) |
+| Obra progresiva de la de 64×96×64 en marcha, 60 s | ~1,1–1,8 / 2–6 ms |
+
+- Ritmo de la obra con los valores por defecto (`blocks-per-cycle` y `ticks-per-cycle` sin poner): ~976 bloques en el primer minuto. Una de 393 216 tardaría horas; para estructuras grandes conviene subir `blocks-per-cycle`.
+- Trampa del banco: tras cambiar de jar, `srp publish` no reconstruyó el pack hasta hacer `srp reload` y luego `srp publish`. Hasta entonces el cliente veía el modelo base (sin color de piloto).
+- Trampa de las pruebas con `summon item_display`: `right_rotation: [0,0,0,0]` da NaN y el display no se ve; hay que usar `[0,0,0,1]`.
+- `materials` de una obra se guarda al confirmarla (`project_materials`): cambiar el YAML después no cambia lo que pide una obra ya creada.
+
+**Sin probar en el banco (a la guía):**
+- Eventos de la API con un plugin que escuche y cancele (`callEvent` real y `ServicesManager.load(StructuresApi.class)`): solo pruebas unitarias con el sink falso.
+- `.schem` suelto en `import` (necesita WorldEdit o FAWE para leerlo); `import` de un `.nbt` suelto.
+- Selección de WorldEdit en otro mundo distinto del jugador (la regla está en `SelectionSource`, con prueba unitaria).
+- Editor: nombre por chat, ciclo de categoría, modo, orden, tiempo, permiso, coste, módulo (quitar con Q y confirmar), Validar y Publicar desde el menú, añadir el ítem de la mano.
+- Casos de la spec §17 ya cubiertos por la guía de fases 3-7 y no repetidos aquí: inventario lleno, desconexión al depositar, reinicio a mitad de obra, cancelación, sin permisos, esquemático inválido, bloques no compatibles, obras simultáneas, mesa rota, chunk descargado, fallo de base de datos, dependencias ausentes.
