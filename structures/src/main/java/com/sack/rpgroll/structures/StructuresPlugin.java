@@ -90,6 +90,11 @@ public class StructuresPlugin extends JavaPlugin {
     /** Si el resourcepack/ del jar quedó registrado en SackResourcePack (decide {@code menus.pack: auto}). */
     private boolean embeddedPack;
 
+    /** Si el resourcepack/ del jar quedó registrado en SackResourcePack. */
+    public boolean embeddedPack() {
+        return embeddedPack;
+    }
+
     /** Módulo con el que se registra el fondo de los menús en {@link MenuSkin}. */
     public static final String MENU_MODULE = "structures";
 
@@ -291,10 +296,15 @@ public class StructuresPlugin extends JavaPlugin {
             saveResource("structures/README.txt", false);
         }
         // Estructuras de fábrica: cada una se ofrece una vez (structures/.fabrica.txt) y nunca pisa un archivo.
-        List<String> copied = com.sack.rpgroll.structures.catalog.DefaultContent.install(getDataFolder(),
-                com.sack.rpgroll.structures.catalog.DefaultContent.IDS, this::getResource);
-        if (!copied.isEmpty()) {
-            getLogger().info("Estructuras de fábrica copiadas: " + String.join(", ", copied));
+        try {
+            List<String> copied = com.sack.rpgroll.structures.catalog.DefaultContent.install(getDataFolder(),
+                    com.sack.rpgroll.structures.catalog.DefaultContent.IDS, this::getResource);
+            if (!copied.isEmpty()) {
+                getLogger().info("Estructuras de fábrica copiadas: " + String.join(", ", copied));
+            }
+        } catch (RuntimeException e) {
+            // Carpeta sin permiso de escritura o jar roto: el plugin sigue sin las de fábrica.
+            getLogger().warning("No se pudieron copiar las estructuras de fábrica: " + e.getMessage());
         }
     }
 

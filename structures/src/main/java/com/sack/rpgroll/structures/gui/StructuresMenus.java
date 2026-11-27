@@ -261,12 +261,23 @@ public final class StructuresMenus {
         ItemMeta meta = out.getItemMeta();
         meta.displayName(plain(name));
         meta.lore(plain(lore));
-        NamespacedKey key = model == null || model.isBlank() ? null : NamespacedKey.fromString(model);
+        NamespacedKey key = itemModel(model, plugin.embeddedPack());
         if (key != null) {
             meta.setItemModel(key);
         }
         out.setItemMeta(meta);
         return out;
+    }
+
+    /**
+     * Modelo de ítem de un icono, o null si no lleva. Los del jar ({@code rpgroll_structures:}) solo con su pack
+     * registrado en SackResourcePack: sin él el cliente pintaría el cubo morado y se ve el material de respaldo.
+     */
+    public static NamespacedKey itemModel(String model, boolean embeddedPack) {
+        if (model == null || model.isBlank() || (!embeddedPack && model.startsWith("rpgroll_structures:"))) {
+            return null;
+        }
+        return NamespacedKey.fromString(model);
     }
 
     /** Nombre visible de un material del catálogo; el id si no hay proveedor. */

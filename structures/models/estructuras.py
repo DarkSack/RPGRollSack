@@ -181,17 +181,19 @@ def parcela():
     return b
 
 
-# Granja de zombis (11 x 18 x 12). Sala oscura de 9 x 9 (x 1..9, z 1..9) con el suelo en y = F; el spawner flota en
+# Granja de zombis (11 x 17 x 12). Sala oscura de 9 x 9 (x 1..9, z 1..9) con el suelo en y = F; el spawner flota en
 # el centro, dos por encima del suelo. Agua desde la fila z = 1 hasta z = 8; en z = 9 el suelo es un foso con agua que
 # empuja a x = 9, donde está el pozo de 1 x 1 que baja a la celda de muerte (y = K). El jugador está fuera (z = 11) y
 # pega a los pies por el hueco de una losa de arriba. La tolva bajo la celda lleva lo que sueltan al cofre.
-F, K = 13, 1
+F, K = 12, 1
 SPAWNER = (5, F + 2, 5)
-PLAYER = (9.5, K + 1.62, 11.5)  # ojos del jugador en su sitio
+# El spawner mide la distancia desde los PIES del jugador (distanceToSqr de la entidad); el golpe sale de los ojos.
+PLAYER = (9.5, K, 11.5)
+EYE_Y = K + 1.62
 
 
 def granja_zombis():
-    b = Build((11, 18, 12))
+    b = Build((11, 17, 12))
     sb = 'stone_bricks'
     b.fill(0, 0, 0, 10, 0, 11, sb)  # suelo del todo
     for x, z in ((0, 0), (10, 0), (0, 10), (10, 10)):  # pilares
@@ -231,6 +233,10 @@ def granja_zombis():
     b.set(9, K - 1, 9, 'hopper', facing='south', enabled=True)
     b.set(9, K - 1, 10, 'hopper', facing='west', enabled=True)
     b.set(8, K - 1, 10, 'chest', facing='south', type='single', waterlogged=False)
+    # Luz debajo de la sala y junto al jugador (no llega a la sala: el suelo de y = F la tapa), para que no salgan
+    # mobs donde se espera.
+    for x, z in ((3, 3), (3, 7), (6, 5), (2, 11), (10, 11)):
+        b.set(x, K, z, 'lantern', hanging=False, waterlogged=False)
     return b
 
 
@@ -322,7 +328,7 @@ def checks(id_, d, b):
         assert b.name(9, K - 1, 9) == 'hopper' and b.name(9, K - 1, 10) == 'hopper'
         assert b.name(8, K - 1, 10) == 'chest' and b.name(8, K, 10) == 'air', 'cofre tapado'
         # El golpe: de los ojos del jugador al pecho del zombi (y = K + 1.1) pasa por el hueco (K + 1 .. K + 1.5).
-        eye_y, target_y = PLAYER[1], K + 1.1
+        eye_y, target_y = EYE_Y, K + 1.1
         for z in (11.0, 10.0):  # caras de entrada y salida del bloque del hueco
             y = eye_y + (target_y - eye_y) * (PLAYER[2] - z) / (PLAYER[2] - 9.5)
             assert K + 1 <= y <= K + 1.5, f'el golpe choca en z = {z}, y = {y:.2f}'

@@ -7,10 +7,11 @@ schematic: granja_zombis.nbt
 icon: minecraft:spawner
 icon-model: rpgroll_structures:structure/granja_zombis
 materials:
-  - {item: stone_bricks, amount: 601}
+  - {item: stone_bricks, amount: 593}
   - {item: rotten_flesh, amount: 64}
   - {item: water_bucket, amount: 10}
   - {item: diamond, amount: 8}
+  - {item: lantern, amount: 5}
   - {item: hopper, amount: 2}
   - {item: chest, amount: 1}
   - {item: stone_brick_slab, amount: 1}
@@ -19,6 +20,6 @@ build:
   order: bottom_up
 module:
   type: mob_farm
-  spawner: [5, 15, 5]
+  spawner: [5, 14, 5]
   mob: zombie
   max-entities: 12

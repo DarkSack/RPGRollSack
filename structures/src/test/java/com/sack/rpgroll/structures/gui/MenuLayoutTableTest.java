@@ -173,4 +173,15 @@ class MenuLayoutTableTest {
         }
         assertFalse(StructuresMenus.CONSTRUCCIONES.skin().drawn());
     }
+
+    /** Sin el pack del jar registrado, sus modelos no se ponen (saldría el cubo morado); los del admin sí. */
+    @Test void jarIconModelsNeedTheEmbeddedPack() {
+        assertNull(StructuresMenus.itemModel("rpgroll_structures:category/casas", false));
+        assertEquals(org.bukkit.NamespacedKey.fromString("rpgroll_structures:category/casas"),
+                StructuresMenus.itemModel("rpgroll_structures:category/casas", true));
+        assertEquals(org.bukkit.NamespacedKey.fromString("otro:x"), StructuresMenus.itemModel("otro:x", false));
+        assertNull(StructuresMenus.itemModel("", true));
+        assertNull(StructuresMenus.itemModel(null, true));
+        assertNull(StructuresMenus.itemModel("No Vale!", true));
+    }
 }
