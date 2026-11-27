@@ -35,6 +35,19 @@ class AdminMenusTest {
         assertNull(AdminEditMenu.nameLang(ClickType.DROP));
     }
 
+    /** El ciclo de «Módulo» nunca da «ninguno»: quitarlo es aparte (Q), y solo tras el menú de confirmar. */
+    @Test void moduleCycleNeverRemovesTheModule() {
+        for (String from : List.of("", "farm", "mob_farm", "parcel", "otro")) {
+            assertNotEquals("", AdminEditMenu.cycle(AdminEditMenu.MODULES, from, 1), from);
+            assertNotEquals("", AdminEditMenu.cycle(AdminEditMenu.MODULES, from, -1), from);
+        }
+        assertEquals(List.of("farm", "mob_farm", "parcel"), AdminEditMenu.MODULES);
+        assertTrue(AdminEditMenu.removesModule(ClickType.DROP));
+        assertTrue(AdminEditMenu.removesModule(ClickType.CONTROL_DROP));
+        assertFalse(AdminEditMenu.removesModule(ClickType.LEFT));
+        assertFalse(AdminEditMenu.removesModule(ClickType.RIGHT));
+    }
+
     @Test void moneyAcceptsCommaAndRefusesNegativeOrJunk() {
         assertEquals(12.5, AdminEditMenu.money(" 12,5 "));
         assertEquals(0.0, AdminEditMenu.money("0"));

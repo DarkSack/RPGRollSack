@@ -6,6 +6,7 @@ import com.sack.rpgroll.structures.StructuresPlugin;
 import com.sack.rpgroll.structures.command.StructuresAdminCommand;
 import com.sack.rpgroll.structures.config.CategorySettings;
 import com.sack.rpgroll.structures.editor.StructureWriter;
+import com.sack.rpgroll.structures.gui.ConfirmMenu;
 import com.sack.rpgroll.structures.gui.StructuresMenus;
 import com.sack.rpgroll.structures.module.FarmModule;
 import com.sack.rpgroll.structures.module.MobFarmModule;
@@ -56,8 +57,8 @@ public final class AdminEditMenu extends InventoryGUI {
     public static final int PUBLICAR = 51;
 
     static final List<String> ORDERS = List.of("bottom_up", "layers", "center_out");
-    /** "" = sin módulo (quita la sección {@code module} entera). */
-    static final List<String> MODULES = List.of("", FarmModule.TYPE, MobFarmModule.TYPE, ParcelModule.TYPE);
+    /** El ciclo solo cambia {@code module.type}; quitar el módulo es aparte (Q y confirmar). */
+    static final List<String> MODULES = List.of(FarmModule.TYPE, MobFarmModule.TYPE, ParcelModule.TYPE);
 
     /** Admins con cambios guardados que el catálogo en uso aún no tiene. */
     private static final Set<UUID> PENDING = ConcurrentHashMap.newKeySet();
@@ -105,6 +106,11 @@ public final class AdminEditMenu extends InventoryGUI {
             case SHIFT_LEFT, SHIFT_RIGHT -> "pt";
             default -> null;
         };
+    }
+
+    /** Q (o Ctrl+Q) sobre «Módulo» pide quitarlo: borra la sección entera, así que pasa por confirmar. */
+    static boolean removesModule(ClickType click) {
+        return click == ClickType.DROP || click == ClickType.CONTROL_DROP;
     }
 
     /** Coste escrito en el chat (admite coma decimal); null si no es un número finito ≥ 0. */
@@ -279,9 +285,12 @@ public final class AdminEditMenu extends InventoryGUI {
                 }
             }
             case MODULO -> {
-                if (dir != 0) {
-                    String next = cycle(MODULES, y.getString("module.type", "").toLowerCase(Locale.ROOT), dir);
-                    set(next.isEmpty() ? "module" : "module.type", next.isEmpty() ? null : next);
+                String module = y.getString("module.type", "").toLowerCase(Locale.ROOT);
+                if (removesModule(click) && y.contains("module")) {
+                    confirmRemoveModule(module);
+                    return;
+                } else if (dir != 0) {
+                    set("module.type", cycle(MODULES, module, dir)); // el resto de la sección se queda
                 }
             }
             case BLOQUES -> number("build.blocks-per-cycle", 16, step(click, 10));
@@ -334,6 +343,19 @@ public final class AdminEditMenu extends InventoryGUI {
         if (StructuresMenus.isOpen(player, inventory)) {
             refresh();
         }
+    }
+
+    /** Quitar el módulo borra su configuración entera: solo tras confirmar; los dos botones vuelven al editor. */
+    private void confirmRemoveModule(String module) {
+        var lang = plugin.lang();
+        ItemStack info = StructuresMenus.item(Material.COMPARATOR, lang.component("admin.edit.module-remove",
+                "module", module.isEmpty() ? "?" : module), List.of(lang.component("admin.edit.module-remove-lore")));
+        new ConfirmMenu(player, plugin, WorkbenchTier.CONSTRUCTOR, info, () -> {
+            if (allowed(player)) {
+                set("module", null);
+                new AdminEditMenu(player, plugin, id).open();
+            }
+        }, () -> new AdminEditMenu(player, plugin, id).open()).open();
     }
 
     /** Bloques o ticks por ciclo: nunca por debajo de 1. */
