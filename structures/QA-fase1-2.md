@@ -287,3 +287,28 @@ Banco `structures-qa` con `RPGRoll-Structures-1.3.0.jar` de desarrollo (sha256 5
 - Selección de WorldEdit en otro mundo distinto del jugador (la regla está en `SelectionSource`, con prueba unitaria).
 - Editor: nombre por chat, ciclo de categoría, modo, orden, tiempo, permiso, coste, módulo (quitar con Q y confirmar), Validar y Publicar desde el menú, añadir el ítem de la mano.
 - Casos de la spec §17 ya cubiertos por la guía de fases 3-7 y no repetidos aquí: inventario lleno, desconexión al depositar, reinicio a mitad de obra, cancelación, sin permisos, esquemático inválido, bloques no compatibles, obras simultáneas, mesa rota, chunk descargado, fallo de base de datos, dependencias ausentes.
+
+### Segunda pasada del plan 4b (jar de desarrollo de 83ce6711, con los arreglos de la revisión final, 2026-11-28)
+
+Plugin de banco `QaEventos` (en `scratchpad/structures-20261123/qaeventos`, fuera del repo) que escucha los 7 eventos, dice el hilo y veta el que se le pida con `/qaveto <Evento>`. Scripts `qa8.js`, `qa8b.js` (eventos), `qa9.js` y `qa9b.js` (editor).
+
+| Prueba | Resultado |
+|---|---|
+| `ServicesManager.load(StructuresApi.class)` desde otro plugin | OK: 1.0.0 con 9 estructuras |
+| `StructurePreviewEvent` vetado | OK: «Otro plugin no permitió esta acción», sin vista previa ni obra |
+| `StructureMaterialsDepositEvent` vetado | OK: no quita ni un ítem (55 tablones y 25 piedra siguen) |
+| `StructureBuildStartEvent` vetado | OK: la obra sigue READY |
+| Sin veto: depósito, inicio, 6 `StructureBuildProgressEvent` y `StructureBuildCompleteEvent` | OK: COMPLETED 81/81, todos en el hilo principal |
+| `WorkbenchUpgradeEvent` vetado | OK: ni ítems cobrados ni nivel cambiado; sin veto sube a Ingeniero y cobra |
+| `StructureBuildCancelEvent` vetado | OK: la obra sigue (el jugador ve `build.cancel-error`, menor anotado); sin veto queda CANCELLED |
+| Editor: «Nivel» 3→1 en `qa_grande` (64×96×64) | OK: «no cabe en el nivel 1 (máximo 16×16×16); el nivel no cambia» |
+| Editor: «Modo» con Q no cambia; con clic sí | OK |
+| Editor: categoría, bloques por ciclo, nombre por chat, Validar, materiales «añadir el de la mano» | OK, escritos en el YAML al momento |
+| Editor: Q en «Módulo» + confirmar quita la sección `module` | OK |
+| Editor: cerrar con `mob_farm` sin config | OK: «qa_casa ya no carga (2 problemas)» con la lista; `farm` y `parcel` sin config cargan y no avisan |
+| `create` de una selección toda de aire | OK: «La selección no tiene ningún bloque (todo aire)», sin archivos |
+| `import` de un zip corrupto | OK: «No se importó: zip END header not found» |
+| `import` de un `.nbt` suelto | OK: borrador `qa_suelto` |
+| `import` de un `.schem` suelto (guardado con `//schem save` de WorldEdit 7.4.5) | OK: borrador `qa_we` con los mismos 3 materiales |
+
+- Sin probar en el juego: reparar una obra cuya estructura volvió a `draft: true` (arreglo de una línea en `BuildsMenu`) y Publicar desde el botón del editor (mismo camino que `/structuresadmin publish`, probado).
