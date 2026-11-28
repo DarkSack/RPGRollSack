@@ -23,7 +23,7 @@ vuelven el ítem y el bloque de pasto.
 5. Camuflaje elegido por el dueño con cualquier bloque permitido; visible igual para todos.
 6. Un detalle del modelo 3D asoma sobre la trampa armada; al dispararse se ve entero.
 7. Rendimiento: índice por chunk y guardado diferido en segundo plano.
-8. Seis trampas nuevas con modelo, textura, receta y textos en es/en/pt_BR.
+8. Ocho trampas nuevas (cinco más tres tiers de pinchos) con modelo, textura, receta y textos en es/en/pt_BR.
 
 ## No objetivos
 
@@ -186,7 +186,7 @@ modelo no llevan display. Cifras de escala y desplazamiento: decisión del imple
 
 ### Contenido nuevo (elegido por Claude)
 
-Las seis son `player-placeable`, con modelo y textura propios (skill minecraft-models), receta vanilla y textos en
+Las ocho son `player-placeable`, con modelo y textura propios (skill minecraft-models), receta vanilla y textos en
 es/en/pt_BR. Las trampas de un bloque que ya existen (landmine) también pasan a `player-placeable` con receta.
 
 | id | Disparo | Efecto | Cargas |
@@ -196,10 +196,22 @@ es/en/pt_BR. Las trampas de un bloque que ya existen (landmine) también pasan a
 | `frost_rune` (runa de escarcha) | PROXIMITY 2 | congelación (ticks de nieve polvo) y lentitud II | 5, rearme 10 s |
 | `tripwire_alarm` (alarma) | MOVEMENT | brillo 10 s al intruso y aviso al dueño y aliados conectados; sin daño | infinitas, rearme 20 s |
 | `tesla_coil` (bobina) | PROXIMITY 3 | rayo visual sin fuego, daño 5 | 4, rearme 12 s |
-| `spike_block` (bloque de pinchos) | MOVEMENT radio 0,8 sobre el bloque | daño 4 cada 1 s mientras siga encima; pensado para granjas | infinitas, rearme 1 s |
+| `iron_spikes` (pinchos de hierro) | MOVEMENT sobre el bloque | daño 4 cada 1 s mientras siga encima; sin experiencia | infinitas, rearme 1 s |
+| `gold_spikes` (pinchos de oro) | igual | lo mismo que los de hierro, y el mob suelta su experiencia | infinitas, rearme 1 s |
+| `diamond_spikes` (pinchos de diamante) | igual | daño 6, experiencia y botín de jugador (atribuido al dueño) | infinitas, rearme 1 s |
 
-`spike_block` es la pieza de granja: se pisa (o un mob cae encima), hace daño atribuido al dueño y no empuja, para que
-los mobs se queden y mueran. Seis trampas nuevas en total.
+**Pinchos (pedido de Sack, 2026-11-28, con una imagen de referencia):** tres tiers para granjas de mobs. El modelo es
+un racimo de pirámides cuadradas sobre una placa fina, en el color del material (gris hierro, dorado, celeste
+diamante), de diseño propio. El detalle de los pinchos se ve **entero** (no enterrado como el resto), porque son una
+pieza de granja y no una trampa escondida. No empujan, para que los mobs se queden encima y mueran.
+
+Atribución por tier (sustituye la regla general para los pinchos):
+- Hierro: daño sin causante; el mob muere sin experiencia ni botín de jugador.
+- Oro: daño sin causante, pero al morir por los pinchos suelta la experiencia que daría matado por un jugador.
+- Diamante: daño atribuido al dueño si está conectado (experiencia y botín de jugador); con el dueño desconectado se
+  comporta como los de oro.
+
+Recetas escalonadas (hierro barato, diamante caro); cifras exactas al implementador. Ocho trampas nuevas en total.
 
 Acciones nuevas que hacen falta: `POTION` (efecto vanilla al objetivo) y `NOTIFY_OWNER` (mensaje al dueño y aliados
 conectados con coordenadas). La congelación usa `setFreezeTicks`. El rayo es `LIGHTNING` con `strikeLightningEffect`
