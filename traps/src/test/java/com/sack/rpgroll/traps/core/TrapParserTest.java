@@ -164,6 +164,65 @@ class TrapParserTest {
         assertEquals("hi", def.actions().get(0).param("value", null));
     }
 
+    private static final String ITEM_YAML = """
+            id: landmine
+            item:
+              player-placeable: true
+              block: SMOOTH_STONE
+              recipe:
+                shape: ["ITI", "TPT", "ITI"]
+                keys:
+                  I: IRON_INGOT
+                  T: TNT
+                  P: STONE_PRESSURE_PLATE
+            """;
+
+    @Test
+    void parsesItemSection() throws Exception {
+        parser.parse(load(ITEM_YAML));
+        var item = com.sack.rpgroll.traps.item.TrapItemConfig.of("landmine").get();
+        assertTrue(item.playerPlaceable());
+        assertEquals(Material.SMOOTH_STONE, item.block());
+        assertEquals(Material.TNT, item.recipeKeys().get('T'));
+        assertEquals(0.5, item.detailScale());
+        assertEquals(0.0, item.detailYOffset());
+        assertFalse(item.detailFull());
+    }
+
+    @Test
+    void invalidRecipeKeepsItemWithoutRecipe() throws Exception {
+        parser.parse(load("""
+                id: badrecipe
+                item:
+                  player-placeable: true
+                  recipe:
+                    shape: ["IXI"]
+                    keys:
+                      I: IRON_INGOT
+                """));
+        var item = com.sack.rpgroll.traps.item.TrapItemConfig.of("badrecipe").get();
+        assertTrue(item.playerPlaceable());
+        assertTrue(item.recipeShape().isEmpty());
+    }
+
+    @Test
+    void noItemSectionMeansNotPlaceable() throws Exception {
+        parser.parse(load("id: plain"));
+        var item = com.sack.rpgroll.traps.item.TrapItemConfig.of("plain");
+        assertTrue(item.isEmpty() || !item.get().playerPlaceable());
+    }
+
+    @Test
+    void writerKeepsItemSection(@org.junit.jupiter.api.io.TempDir java.io.File dir) throws Exception {
+        TrapDefinition def = parser.parse(load(ITEM_YAML));
+        var before = com.sack.rpgroll.traps.item.TrapItemConfig.of("landmine").get();
+        new TrapDefinitionWriter(dir, java.util.logging.Logger.getAnonymousLogger()).save(def);
+        com.sack.rpgroll.traps.item.TrapItemConfig.register("landmine",
+                com.sack.rpgroll.traps.item.TrapItemConfig.none());
+        parser.parse(YamlConfiguration.loadConfiguration(new java.io.File(dir, "landmine.yml")));
+        assertEquals(before, com.sack.rpgroll.traps.item.TrapItemConfig.of("landmine").get());
+    }
+
     private YamlConfiguration load(String yaml) throws Exception {
         YamlConfiguration config = new YamlConfiguration();
         config.loadFromString(yaml);

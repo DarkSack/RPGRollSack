@@ -2,6 +2,7 @@ package com.sack.rpgroll.traps.location;
 
 import com.sack.rpgroll.traps.core.TrapState;
 
+import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.Test;
@@ -9,10 +10,12 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
 import java.nio.file.Files;
+import java.util.UUID;
 import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -60,5 +63,44 @@ class PlacedTrapManagerTest {
         YamlConfiguration saved = YamlConfiguration.loadConfiguration(new File(data, "locations.yml"));
         assertFalse(saved.contains("locations.gastada"));
         assertTrue(saved.contains("locations.viva"));
+    }
+
+    @Test
+    void oldFileLoadsWithoutOwner() throws Exception {
+        Files.writeString(new File(data, "locations.yml").toPath(), """
+                locations:
+                  vieja:
+                    trap-id: landmine
+                    world: world
+                    x: 1
+                    y: 2
+                    z: 3
+                    state: ARMED
+                """);
+        PlacedTrapManager manager = manager();
+        manager.load();
+        PlacedTrap placed = manager.get("vieja").get();
+        assertNull(placed.owner());
+        assertNull(placed.camouflage());
+        assertFalse(placed.isOwned());
+    }
+
+    @Test
+    void ownerAndCamouflageRoundTrip() {
+        PlacedTrapManager manager = manager();
+        org.bukkit.World world = mock(org.bukkit.World.class);
+        when(world.getName()).thenReturn("world");
+        PlacedTrap base = manager.addPoint("landmine", new org.bukkit.Location(world, 1, 2, 3), 1);
+        UUID owner = UUID.randomUUID();
+        PlacedTrap p = base.withCamouflage(Material.DIAMOND_BLOCK);
+        manager.update(new PlacedTrap(p.placementId(), p.trapId(), p.world(), p.x(), p.y(), p.z(), null, null, null,
+                p.state(), p.chargesRemaining(), p.cooldownExpiresAtMillis(), owner, p.camouflage()));
+
+        PlacedTrapManager reloaded = manager();
+        reloaded.load();
+        PlacedTrap back = reloaded.get(base.placementId()).get();
+        assertEquals(owner, back.owner());
+        assertEquals(Material.DIAMOND_BLOCK, back.camouflage());
+        assertTrue(back.isOwned());
     }
 }

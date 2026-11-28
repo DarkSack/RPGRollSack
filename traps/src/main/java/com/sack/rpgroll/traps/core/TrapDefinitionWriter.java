@@ -1,6 +1,7 @@
 package com.sack.rpgroll.traps.core;
 
 import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.traps.item.TrapItemConfig;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -31,6 +32,18 @@ public class TrapDefinitionWriter {
         config.set("icon", trap.icon().name());
         var model = com.sack.rpgroll.traps.item.ItemModels.get("trap", trap.id());
         config.set("model", model == null ? null : model.toString());
+
+        TrapItemConfig.of(trap.id()).ifPresent(item -> {
+            config.set("item.player-placeable", item.playerPlaceable());
+            config.set("item.block", item.block().name());
+            if (!item.recipeShape().isEmpty()) {
+                config.set("item.recipe.shape", item.recipeShape());
+                item.recipeKeys().forEach((c, m) -> config.set("item.recipe.keys." + c, m.name()));
+            }
+            config.set("item.detail.scale", item.detailScale());
+            config.set("item.detail.y-offset", item.detailYOffset());
+            config.set("item.detail.full", item.detailFull());
+        });
 
         config.set("trigger.type", trap.trigger().name());
         for (var entry : trap.triggerParams().entrySet()) {

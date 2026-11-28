@@ -3,10 +3,12 @@ package com.sack.rpgroll.traps.location;
 import com.sack.rpgroll.traps.core.TrapState;
 
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Una ubicación física en el mundo donde se registró una trampa, más su
@@ -28,7 +30,17 @@ public record PlacedTrap(
         Integer z2,
         TrapState state,
         int chargesRemaining,
-        long cooldownExpiresAtMillis) {
+        long cooldownExpiresAtMillis,
+        UUID owner,
+        Material camouflage) {
+
+    /** Trampa sin dueño ni camuflaje (las de mapa y las de antes de 1.2.0). */
+    public PlacedTrap(String placementId, String trapId, String world, int x, int y, int z,
+                      Integer x2, Integer y2, Integer z2, TrapState state, int chargesRemaining,
+                      long cooldownExpiresAtMillis) {
+        this(placementId, trapId, world, x, y, z, x2, y2, z2, state, chargesRemaining, cooldownExpiresAtMillis,
+                null, null);
+    }
 
     public PlacedTrap {
         Objects.requireNonNull(placementId, "placementId no puede ser null");
@@ -73,16 +85,26 @@ public record PlacedTrap(
 
     public PlacedTrap withState(TrapState newState) {
         return new PlacedTrap(placementId, trapId, world, x, y, z, x2, y2, z2, newState, chargesRemaining,
-                cooldownExpiresAtMillis);
+                cooldownExpiresAtMillis, owner, camouflage);
     }
 
     public PlacedTrap withCharges(int newCharges) {
         return new PlacedTrap(placementId, trapId, world, x, y, z, x2, y2, z2, state, newCharges,
-                cooldownExpiresAtMillis);
+                cooldownExpiresAtMillis, owner, camouflage);
     }
 
     public PlacedTrap withCooldownExpiresAt(long millis) {
-        return new PlacedTrap(placementId, trapId, world, x, y, z, x2, y2, z2, state, chargesRemaining, millis);
+        return new PlacedTrap(placementId, trapId, world, x, y, z, x2, y2, z2, state, chargesRemaining, millis,
+                owner, camouflage);
+    }
+
+    public PlacedTrap withCamouflage(Material newCamouflage) {
+        return new PlacedTrap(placementId, trapId, world, x, y, z, x2, y2, z2, state, chargesRemaining,
+                cooldownExpiresAtMillis, owner, newCamouflage);
+    }
+
+    public boolean isOwned() {
+        return owner != null;
     }
 
     public static Optional<PlacedTrap> tryFind(Iterable<PlacedTrap> all, Location location) {

@@ -4,6 +4,7 @@ import com.sack.rpgroll.common.yaml.YamlSaver;
 import com.sack.rpgroll.traps.core.TrapState;
 
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
@@ -77,6 +78,10 @@ public class PlacedTrapManager {
                     state = TrapState.ARMED;
                 }
 
+                UUID owner = entry.contains("owner") ? UUID.fromString(entry.getString("owner")) : null;
+                Material camouflage = entry.contains("camouflage")
+                        ? Material.valueOf(entry.getString("camouflage")) : null;
+
                 PlacedTrap placed = new PlacedTrap(
                         placementId,
                         entry.getString("trap-id"),
@@ -87,7 +92,8 @@ public class PlacedTrapManager {
                         x2, y2, z2,
                         state,
                         entry.getInt("charges-remaining", -1),
-                        entry.getLong("cooldown-expires-at", 0));
+                        entry.getLong("cooldown-expires-at", 0),
+                        owner, camouflage);
 
                 placements.put(placementId, placed);
 
@@ -128,6 +134,13 @@ public class PlacedTrapManager {
             config.set(path + ".state", placed.state().name());
             config.set(path + ".charges-remaining", placed.chargesRemaining());
             config.set(path + ".cooldown-expires-at", placed.cooldownExpiresAtMillis());
+
+            if (placed.owner() != null) {
+                config.set(path + ".owner", placed.owner().toString());
+            }
+            if (placed.camouflage() != null) {
+                config.set(path + ".camouflage", placed.camouflage().name());
+            }
         }
 
         try {
