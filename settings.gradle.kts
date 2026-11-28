@@ -39,6 +39,7 @@ include(
     "disasters",
     "emotes",
     "structures",
+    "utilities",
 
     // Herramienta de escritorio para los compradores, no un plugin.
     "packinstaller"

@@ -1,0 +1,9 @@
+# Ajustes de rendimiento de RPGRoll-Utilities.
+# Presupuesto del planificador por tick: se para al agotar el tiempo o las operaciones y sigue en el tick siguiente.
+max-ms-per-tick: 2
+max-ops-per-tick: 500
+# Degradación según el MSPT medio. Para volver a un nivel más bajo hacen falta 100 ticks seguidos por debajo.
+degrade:
+  reduced-fx-mspt: 40   # menos efectos
+  slow-mspt: 45         # intervalos x2
+  pause-mspt: 48        # se pausan los dispositivos no esenciales

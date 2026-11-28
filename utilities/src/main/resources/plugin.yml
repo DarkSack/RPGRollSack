@@ -1,0 +1,46 @@
+name: RPGRoll-Utilities
+version: 0.1.0
+main: com.sack.rpgroll.utilities.UtilitiesPlugin
+api-version: "26.1.1"
+author: Sack
+description: Dispositivos y utilidades para RPGRoll
+depend: [RPGRoll-Lib]
+libraries: ["org.mariadb.jdbc:mariadb-java-client:3.5.11"]
+softdepend: [SackResourcePack, Vault, PlaceholderAPI, WorldGuard, GriefPrevention, RPGRoll-Guilds, RPGRoll-Recipes, RPGRoll-Items]
+
+permissions:
+  rpgutilities.use:
+    description: Usar RPGRoll-Utilities
+    default: true
+  rpgutilities.machine.place:
+    description: Colocar dispositivos
+    default: true
+  rpgutilities.machine.break:
+    description: Romper dispositivos propios
+    default: true
+  rpgutilities.machine.use:
+    description: Usar dispositivos
+    default: true
+  rpgutilities.tier.1:
+    description: Dispositivos de nivel 1
+    default: true
+  rpgutilities.tier.2:
+    description: Dispositivos de nivel 2
+    default: true
+  rpgutilities.tier.3:
+    description: Dispositivos de nivel 3
+    default: true
+  rpgutilities.tier.4:
+    description: Dispositivos de nivel 4
+    default: true
+  rpgutilities.tier.5:
+    description: Dispositivos de nivel 5
+    default: true
+  rpgutilities.bypass:
+    description: Saltarse las restricciones de los dispositivos
+    default: op
+  rpgutilities.admin:
+    description: Administrar RPGRoll-Utilities
+    default: op
+    children:
+      rpgutilities.bypass: true

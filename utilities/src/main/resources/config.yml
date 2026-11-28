@@ -1,0 +1,17 @@
+# Idioma de los mensajes: es, en o pt_BR.
+language: es
+
+# Límites de dispositivos; -1 = ilimitado.
+limits:
+  per-player: 50
+  per-chunk: 16
+# Mundos donde no se pueden colocar.
+disabled-worlds: []
+
+# Menús dibujados: prefijo del paquete de recursos (vacío = menús de cofre normales).
+menus:
+  pack: ""
+
+# Herramientas de diagnóstico para admins. test-devices registra el dispositivo debug_buffer (cuenta ticks; no usar en producción).
+debug:
+  test-devices: false

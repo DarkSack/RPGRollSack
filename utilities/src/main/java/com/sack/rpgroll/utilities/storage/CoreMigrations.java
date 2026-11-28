@@ -1,0 +1,36 @@
+package com.sack.rpgroll.utilities.storage;
+
+import java.util.List;
+
+/** Tablas del núcleo: dispositivos, su inventario, confianza, diario de entregas y auditoría. */
+public final class CoreMigrations implements ModuleMigrations {
+
+    @Override
+    public String module() {
+        return "core";
+    }
+
+    @Override
+    public List<List<String>> versions(Dialect d) {
+        String t = d.shortText();
+        // v1 se editó antes de publicarse (como Structures): world/x/y/z admiten NULL, que es un dispositivo «en forma
+        // de ítem» (roto, con su contenido en la base); UNIQUE(world,x,y,z) admite varios NULL en SQLite y MySQL. El
+        // inventario es MEDIUMBLOB en MySQL por la misma razón (sin publicar, se edita aquí).
+        return List.of(List.of(
+                "CREATE TABLE IF NOT EXISTS u_device(id " + t + " PRIMARY KEY, type " + t + " NOT NULL, world " + t
+                        + ", x INTEGER, y INTEGER, z INTEGER, owner " + t
+                        + " NOT NULL, access " + t + " NOT NULL DEFAULT 'TRUSTED', state " + t
+                        + " NOT NULL DEFAULT 'PENDING', data TEXT, broken INTEGER NOT NULL DEFAULT 0,"
+                        + " created_at BIGINT NOT NULL, updated_at BIGINT NOT NULL, UNIQUE(world, x, y, z))",
+                "CREATE TABLE IF NOT EXISTS u_device_inv(device_id " + t + " NOT NULL, slot INTEGER NOT NULL,"
+                        + " item " + d.blob() + " NOT NULL, PRIMARY KEY(device_id, slot),"
+                        + " FOREIGN KEY(device_id) REFERENCES u_device(id) ON DELETE CASCADE)",
+                "CREATE TABLE IF NOT EXISTS u_trust(owner " + t + " NOT NULL, trusted " + t
+                        + " NOT NULL, PRIMARY KEY(owner, trusted))",
+                "CREATE TABLE IF NOT EXISTS u_journal(id " + d.autoId() + ", kind " + t
+                        + " NOT NULL, payload TEXT NOT NULL, status " + t + " NOT NULL DEFAULT 'pending',"
+                        + " created_at BIGINT NOT NULL, updated_at BIGINT NOT NULL)",
+                "CREATE TABLE IF NOT EXISTS u_audit(id " + d.autoId() + ", actor " + t + " NOT NULL, action " + t
+                        + " NOT NULL, target " + t + ", detail TEXT, created_at BIGINT NOT NULL)"));
+    }
+}

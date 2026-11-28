@@ -1,0 +1,3 @@
+# Ajustes de seguridad de RPGRoll-Utilities.
+# Qué pasa con los dispositivos al explotar: immune (no se tocan) | break (se rompen con el diario).
+explosions: immune

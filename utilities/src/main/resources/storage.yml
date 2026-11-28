@@ -1,0 +1,14 @@
+# Base de datos de los dispositivos: sqlite (un archivo) o mysql.
+# Una base por servidor; no compartirla entre servidores (con MySQL, un `database` distinto en cada uno).
+# Cambiar este archivo pide reiniciar el servidor.
+type: sqlite
+# Cada cuántos segundos se vuelcan a la base los dispositivos modificados.
+flush-seconds: 30
+sqlite:
+  file: data.db
+mysql:
+  host: localhost
+  port: 3306
+  database: rpgrollutilities
+  user: root
+  password: ""

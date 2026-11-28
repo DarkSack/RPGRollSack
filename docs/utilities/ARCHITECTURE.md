@@ -1,0 +1,163 @@
+# RPGRoll Utilities — Arquitectura
+
+Estado: diseño (Fase 0, 2026-11-25). Las decisiones y su porqué están en
+`docs/superpowers/specs/2026-11-25-rpgroll-utilities-design.md`. Este documento describe la forma del
+sistema. Los nombres de clases son orientativos hasta la Fase 1.
+
+## 1. Mapa de plugins
+
+```
+RPGRoll-Lib (gratis)
+   └── RPGRoll-Utilities (base de pago: núcleo + energy + materials)
+          ├── -Machines ······ (soft) Transport
+          ├── -Transport
+          ├── -Storage ······· (soft) Transport, Machines
+          ├── -Farming ······· (soft) Transport
+          ├── -Mobs ·········· (soft) MythicMobs, RPGRoll-Mobs
+          ├── -Tools
+          ├── -World ········· (soft) RPGRoll-Machines
+          ├── -Arcane ········ (soft) MythicMobs
+          └── -Transmutation
+```
+
+- Cada expansión tiene `depend: [RPGRoll-Lib, RPGRoll-Utilities]`. `···` es `softdepend`. Sin ciclos.
+- Energía (generadores, baterías, cables, medidores) y materiales (componentes, aleaciones, comprimidos,
+  ítems de mejora) son paquetes de la base: `…utilities.energy` y `…utilities.materials`.
+- Una expansión nunca importa clases de otra que solo tiene en softdepend. Se hablan por la API del
+  núcleo (tipos de nodo, canales, servicios en el `ServicesManager`) o por marcas PDC.
+- Módulos Gradle: `utilities`, `utilities-machines`, … Cada uno con `rpgroll.addon-conventions` y
+  licencia embebida (slug propio).
+- El esquema de datos es estable desde la Fase 1, porque la publicación va por tandas: migraciones solo
+  hacia delante.
+- Paquete raíz: `com.sack.rpgroll.utilities`. Cada expansión, en `com.sack.rpgroll.utilities.<expansión>`.
+- API pública del núcleo: `com.sack.rpgroll.utilities.api`. Solo interfaces, records y eventos.
+
+## 2. Servicios del núcleo
+
+| Servicio | Responsabilidad | Hilo |
+|---|---|---|
+| `UtilitiesRegistry` (ítems, tipos de dispositivo, máquinas, fluidos, mejoras) | Registro por id `rpgroll_utilities:<id>`, con validación al cargar. Rechaza ids duplicados entre expansiones. | Principal, al arrancar y al recargar |
+| `DeviceService` | Colocar y romper dispositivos, índice por chunk, portador y display, dueño y acceso. | Principal |
+| `DeviceStore` | Lectura y escritura por lotes de dispositivos y estado sucio. | Hilo de la base |
+| `Scheduler` | La tarea única por tick, presupuesto, cola round robin y escalones de degradación. | Principal |
+| `EnergyService` / `EnergyNetworkManager` | Grafos de red, reparto, pérdidas, enlaces inalámbricos y estadísticas. | Principal (cálculo dentro del presupuesto) |
+| `FluidService` | Tanques virtuales en mB, mezcla y redes de fluidos (las usa Transport). | Principal |
+| `RecipeRegistry` + `CraftingService` | Tipos de receta, búsqueda por entrada, `RecipeSource` para RPGRoll-Recipes. | Principal |
+| `ResearchService` / `ProgressionService` | Árbol, requisitos, temporizadores y desbloqueos. Ámbito jugador, equipo o global. | Principal + base |
+| `UpgradeService` | Ranuras, compatibilidad, rendimientos decrecientes y topes. | Principal |
+| `ProtectionService` | Fachada sobre `Protection` de la Lib y WorldGuard/GriefPrevention. Confianza por dispositivo. | Principal |
+| `TransactionJournal` | Diario `pending → applied` para operaciones mundo + base, con reconciliación al arrancar. | Base + principal |
+| `AuditService` | Registro de admin, transmutación, ítems invalidados y anomalías. | Base |
+| `IntegrationManager` | Detecta plugins opcionales y activa adaptadores. Si falta uno, se apaga solo lo suyo. | Principal |
+| `ModelService` | Modelos por estado y sincronización del pack embebido (`ModuleAssetSync`). | Principal |
+| `GuiService` | Menús base (máquina, caras, mejoras, red, investigación, admin) sobre `InventoryGUI` + `MenuSkin`. | Principal |
+| `PlayerDataService` | Preferencias, confianza y límites por jugador. Caché con carga asíncrona. | Base + principal |
+| `OfflineSimulationService` | Producción agregada al cargar un chunk (sección 6). | Principal |
+| `MultiblockService` | Patrones, validación de la estructura física e invalidación al romper una pieza. | Principal |
+| `PerformanceMonitor` | MSPT, coste por tipo de máquina y por red, y los informes de `/rpgu performance`. | Principal |
+
+Cada expansión registra lo suyo en `onEnable` a través de la API y lo da de baja en `onDisable`.
+
+## 3. Contratos públicos (API)
+
+Interfaces en `com.sack.rpgroll.utilities.api`. Más adelante, las de energía pasan a la Lib (diseño 5.2).
+
+- `EnergyHolder`: `stored()`, `capacity()`, `insert(long, boolean simulate)`, `extract(long, boolean simulate)`,
+  `maxInput()`, `maxOutput()`.
+- `EnergyProvider`, `EnergyConsumer` y `EnergyStorage` especializan `EnergyHolder`, con prioridad.
+- `DeviceType`: id, nivel, portador, modelos por estado, intervalo de tick, `create(DeviceContext)`.
+- `MachineType extends DeviceType`: tipo de receta, ranuras, energía, mejoras admitidas, caras.
+- `MachineRecipe`: entradas (ítem, etiqueta o proveedor), salidas con probabilidad, energía total y duración.
+- `TransportNode`: canales (`ITEM`, `ENERGY`, `FLUID`, `XP`, `SIGNAL`), lados, modo y filtro.
+- `ItemHandler` / `FluidHandler`: insertar y extraer con simulación. Es la única puerta a inventarios de dispositivos.
+- `StorageProvider`: lo implementan las redes digitales para exponer almacenamiento a autorizados.
+- `ResearchProvider`: los nodos de investigación de cada expansión.
+- `UpgradeProvider`: los tipos de mejora.
+- `ProtectionProvider`: plugins de protección de terceros.
+- `IntegrationProvider`: adaptadores opcionales.
+- `ModelProvider`: nativo, ItemsAdder, Oraxen o Nexo (los tres últimos en la fase 12).
+- `OfflineSimulationProvider`: `simulate(elapsedTicks, budget) -> SimulationResult`.
+
+Eventos (Bukkit, cancelables donde tiene sentido). Todos se disparan en el hilo principal:
+- Dispositivos: `DevicePlaceEvent`, `DeviceBreakEvent`.
+- Procesamiento: `MachineProcessStartEvent`, `MachineProcessFinishEvent`.
+- Transferencias: `EnergyTransferEvent` (solo entre redes y enlaces, no por cada tick interno),
+  `ItemTransferEvent`, `FluidTransferEvent`.
+- Investigación: `ResearchStartEvent`, `ResearchCompleteEvent`.
+- Otros: `UtilitiesCraftEvent`, `TransmuteEvent`, `NetworkCreateEvent`, `NetworkDestroyEvent`,
+  `UpgradeApplyEvent`, `OfflineSimulationEvent`.
+
+## 4. Modelo de datos (tablas del núcleo)
+
+| Tabla | Clave | Contenido |
+|---|---|---|
+| `u_schema` | módulo | Versión de migración por expansión |
+| `u_device` | `id` UUID | tipo, mundo, x, y, z, dueño, expansión, estado (blob), versión, `broken` |
+| `u_device_inv` | (device, slot) | bytes del `ItemStack` |
+| `u_device_energy` | device | almacenada (long) |
+| `u_device_fluid` | (device, tanque) | fluido, mB |
+| `u_device_upgrade` | (device, ranura) | tipo y nivel |
+| `u_device_access` | (device, jugador) | rol (miembro, público) |
+| `u_research` | (ámbito, nodo) | estado, inicio, fin, materiales depositados |
+| `u_player` | jugador | preferencias y contadores de límites |
+| `u_journal` | id | tipo, payload, estado `pending`/`applied`/`reverted`, fecha |
+| `u_audit` | id | actor, acción, objetivo, detalle, fecha |
+| `u_value_item` | UUID | ítems con valor (disco, cápsula, batería): dueño, contenido o referencia, vinculado sí/no |
+
+Cada expansión añade sus tablas con prefijo propio. Ejemplos: `us_disk_item` (Storage), `ut_ledger` (Transmutation).
+
+Las redes no se guardan: se reconstruyen a partir de `u_device` al cargar los chunks. Solo se guardan
+las estadísticas históricas, agregadas por hora, con un tope.
+
+## 5. Ciclo de vida de un dispositivo
+
+1. **Colocar.** Se comprueban el permiso, la protección de la zona, el límite por jugador, chunk y mundo,
+   y la investigación. Se pone el portador, se crea el display y se inserta en `u_device` (asíncrono).
+   Hasta que la base confirma, el dispositivo está en estado `PENDIENTE` y no procesa. Con un ítem ligado
+   (paso 6) el display y el índice esperan a que la base confirme, porque una copia comparte el UUID.
+2. **Cargar el chunk.** Se lee el índice, se reconcilia contra los portadores reales y se aplica la
+   simulación offline si toca. Luego se une a las redes.
+3. **Tick.** El planificador lo llama cada N ticks si está activo.
+4. **Descargar el chunk.** Se vuelca el estado sucio, sale de las redes y se anota la hora.
+5. **Romper.** Se comprueban el dueño y la protección. En una transacción se anota en el diario
+   (`pending`) y la fila pasa a forma de ítem (posición NULL, contenido intacto en la base). Luego se
+   borran el portador y el display, se suelta **un** ítem ligado al UUID del dispositivo y se marca
+   `applied`. El contenido nunca se suelta en el mundo: viaja dentro del ítem, como en una caja de
+   shulker. Si el servidor cae en medio, la reconciliación termina o deshace la operación.
+6. **Colocar un ítem ligado.** `UPDATE … WHERE id=? AND world IS NULL`: solo la primera colocación de
+   ese UUID toca una fila. Una copia toca cero, se confisca y se anota `device.copy-rejected`.
+
+## 6. Hilos
+
+- El mundo, las entidades y los inventarios solo se tocan en el hilo principal.
+- SQL solo en «RPGRoll-Utilities-DB»: un hilo y una conexión, con cola.
+- Los cálculos pesados y puros (árbol de autocrafteo, validación de ciclos de RV, informes) van en un
+  pool pequeño y vuelven al principal con `Bukkit.getScheduler().runTask`.
+- Ninguna tarea por dispositivo. Ningún `runTaskTimer` fuera del `Scheduler` y del volcado periódico.
+
+## 7. Configuración en disco
+
+```
+plugins/RPGRoll-Utilities/
+  config.yml  messages.yml (lang/)  gui.yml  storage.yml  energy.yml  progression.yml  research.yml
+  integrations.yml  performance.yml  permissions.yml  security.yml  offline-simulation.yml
+  resourcepack.yml  modules.yml
+  items/ blocks/ machines/ generators/ recipes/ materials/ fluids/ upgrades/ research/ tools/
+  storage/ transport/ transmutation/ multiblocks/ resourcepack/ backups/ logs/
+plugins/RPGRoll-Utilities-<Expansión>/   (sus propios YAML)
+```
+
+- Cada YAML se valida al cargar. Un error se informa con archivo, ruta y motivo, y desactiva solo esa
+  entrada.
+- `/rpgu validate` vuelve a correr todos los validadores.
+- Los perfiles de balance (casual, equilibrado, difícil, tecnológico, RPG) son conjuntos de overrides
+  que no pisan valores ya editados sin `--force` y confirmación.
+
+## 8. Bloques y modelos
+
+- Portador vanilla + `ItemDisplay` con `item_model = rpgroll_utilities:<id>[/<estado>]`.
+- Pack embebido en cada jar (`src/main/resources/resourcepack/`), registrado en SackResourcePack con
+  `ModuleAssetSync.registerEmbeddedPack`.
+- Sin SackResourcePack, el `resourcepack.yml` del núcleo permite exportar un zip para servirlo por otra vía.
+- Fondos de menú: fuentes `rpgroll_utilities:menus/<id>` vía `MenuSkin`. Sin pack, los menús se ven
+  con ítems vanilla.
