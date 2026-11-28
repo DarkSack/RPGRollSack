@@ -12,6 +12,7 @@ import com.sack.rpgroll.traps.location.PlacedTrapManager;
 
 import org.bukkit.Location;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Enemy;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -55,19 +56,23 @@ public class TrapTriggerListener implements Listener {
             return;
         }
 
-        Player player = event.getPlayer();
-        Location feet = event.getTo();
+        stepOn(event.getPlayer(), event.getTo(), inChunkOf(event.getTo()));
+    }
+
+    /** PRESSURE (pisar el bloque) y MOVEMENT (entrar en el radio) para quien se movió. */
+    private void stepOn(LivingEntity target, Location feet, List<PlacedTrap> nearby) {
+
         Location feetBelow = feet.clone().subtract(0, 1, 0);
 
-        for (PlacedTrap placed : matchingTrigger(TrapTrigger.PRESSURE)) {
+        for (PlacedTrap placed : matchingTrigger(nearby, TrapTrigger.PRESSURE)) {
             if (placed.contains(feetBelow)) {
-                engine.tryTrigger(placed, TriggerContext.of(player));
+                engine.tryTrigger(placed, TriggerContext.of(target));
             }
         }
 
-        for (PlacedTrap placed : matchingTrigger(TrapTrigger.MOVEMENT)) {
+        for (PlacedTrap placed : matchingTrigger(nearby, TrapTrigger.MOVEMENT)) {
             if (withinTrap(placed, feet)) {
-                engine.tryTrigger(placed, TriggerContext.of(player));
+                engine.tryTrigger(placed, TriggerContext.of(target));
             }
         }
     }
@@ -79,14 +84,25 @@ public class TrapTriggerListener implements Listener {
             return; // los jugadores ya se manejan en onMove (MOVEMENT/PRESSURE)
         }
 
-        if (!(event.getEntity() instanceof LivingEntity)) {
+        if (!(event.getEntity() instanceof LivingEntity mob)) {
             return;
         }
 
-        for (PlacedTrap placed : matchingTrigger(TrapTrigger.ENTITY)) {
+        List<PlacedTrap> nearby = inChunkOf(event.getTo());
+        if (nearby.isEmpty()) {
+            return; // la gran mayoría de los mobs: ninguna trampa alcanza este chunk
+        }
+
+        // Las de mapa siguen igual que antes de 1.2.0: cualquier mob, sin objetivo.
+        for (PlacedTrap placed : matchingTrigger(nearby, TrapTrigger.ENTITY)) {
             if (withinTrap(placed, event.getTo())) {
-                engine.tryTrigger(placed, TriggerContext.none());
+                engine.tryTrigger(placed, placed.isOwned() ? TriggerContext.of(mob) : TriggerContext.none());
             }
+        }
+
+        // Las de jugador también saltan al pisarlas un mob hostil (solo al cambiar de bloque, como los jugadores).
+        if (mob instanceof Enemy && !samePosition(event.getFrom(), event.getTo())) {
+            stepOn(mob, event.getTo(), nearby.stream().filter(PlacedTrap::isOwned).toList());
         }
     }
 
@@ -176,8 +192,18 @@ public class TrapTriggerListener implements Listener {
         return a.getBlockX() == b.getBlockX() && a.getBlockY() == b.getBlockY() && a.getBlockZ() == b.getBlockZ();
     }
 
+    private List<PlacedTrap> inChunkOf(Location location) {
+        return location.getWorld() == null ? List.of()
+                : placedTrapManager.inChunk(location.getWorld().getName(), location.getBlockX() >> 4,
+                        location.getBlockZ() >> 4);
+    }
+
     private List<PlacedTrap> matchingTrigger(TrapTrigger trigger) {
-        return placedTrapManager.getAll().stream()
+        return matchingTrigger(placedTrapManager.getAll(), trigger);
+    }
+
+    private List<PlacedTrap> matchingTrigger(java.util.Collection<PlacedTrap> candidates, TrapTrigger trigger) {
+        return candidates.stream()
                 .filter(placed -> placed.state() == TrapState.ARMED)
                 .filter(placed -> trapManager.get(placed.trapId())
                         .map(TrapDefinition::trigger)

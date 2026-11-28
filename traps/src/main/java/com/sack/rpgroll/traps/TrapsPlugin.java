@@ -9,6 +9,7 @@ import com.sack.rpgroll.common.resource.ResourceCopier;
 import com.sack.rpgroll.traps.command.TrapAdminCommand;
 import com.sack.rpgroll.traps.condition.TrapConditionEvaluator;
 import com.sack.rpgroll.traps.condition.TrapConditionRegistry;
+import com.sack.rpgroll.traps.core.TrapDefinition;
 import com.sack.rpgroll.traps.core.TrapManager;
 import com.sack.rpgroll.traps.engine.TrapEngine;
 import com.sack.rpgroll.gui.ChatPromptManager;
@@ -87,7 +88,7 @@ public class TrapsPlugin extends JavaPlugin {
         trapManager.initialize();
 
         placedTrapManager = new PlacedTrapManager(this);
-        placedTrapManager.setRadiusLookup(id -> trapManager.get(id).map(t -> t.radius()).orElse(0.0));
+        placedTrapManager.setRadiusLookup(id -> trapManager.get(id).map(TrapDefinition::radius).orElse(0.0));
         placedTrapManager.load();
 
         // Guardado agrupado de los cambios de estado; altas y bajas ya escriben al momento.

@@ -1,19 +1,27 @@
 package com.sack.rpgroll.traps.engine;
 
+import com.sack.rpgroll.traps.access.Allies;
+import com.sack.rpgroll.traps.access.TrapTargetRules;
+import com.sack.rpgroll.traps.access.TrapTargetRules.TargetFacts;
 import com.sack.rpgroll.traps.condition.TrapConditionContext;
 import com.sack.rpgroll.traps.condition.TrapConditionEvaluator;
 import com.sack.rpgroll.traps.core.TrapDefinition;
 import com.sack.rpgroll.traps.core.TrapManager;
 import com.sack.rpgroll.traps.core.TrapState;
-import com.sack.rpgroll.traps.core.TrapTrigger;
 import com.sack.rpgroll.traps.location.PlacedTrap;
+import com.sack.rpgroll.traps.item.TrapItemConfig;
 import com.sack.rpgroll.traps.location.PlacedTrapManager;
 import com.sack.rpgroll.traps.registry.TrapActionContext;
 import com.sack.rpgroll.traps.registry.TrapActionRegistry;
 
 import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.entity.Enemy;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.RayTraceResult;
@@ -67,6 +75,11 @@ public class TrapEngine {
 
         TrapDefinition definition = definitionOpt.get();
 
+        // Sin objetivo (TIMER, REDSTONE) no hay a quién filtrar: dispara como cualquier trampa.
+        if (placed.isOwned() && ctx.target() != null && !affects(placed, ctx.target())) {
+            return false;
+        }
+
         if (!conditionEvaluator.evaluateAll(definition.conditions(), new TrapConditionContext(ctx.triggeringPlayer()))) {
             return false;
         }
@@ -81,7 +94,7 @@ public class TrapEngine {
      * {@code /trapadmin forcetrigger}. Sigue respetando estado/condiciones/
      * cooldown/cargas de la trampa objetivo, no las salta.
      */
-    public boolean forceTrigger(String placementId, Player triggeringPlayer) {
+    public boolean forceTrigger(String placementId, LivingEntity target) {
 
         Optional<PlacedTrap> placedOpt = placedTrapManager.get(placementId);
         if (placedOpt.isEmpty()) {
@@ -89,7 +102,26 @@ public class TrapEngine {
             return false;
         }
 
-        return tryTrigger(placedOpt.get(), TriggerContext.of(triggeringPlayer));
+        return tryTrigger(placedOpt.get(), TriggerContext.of(target));
+    }
+
+    /** Lo que importa del objetivo para las reglas de una trampa con dueño (también lo usan las acciones de área). */
+    public TargetFacts facts(PlacedTrap placed, LivingEntity target) {
+
+        boolean player = target instanceof Player;
+        GameMode mode = target instanceof Player p ? p.getGameMode() : null;
+        // Allies.isAlly revienta con dueño null: solo se pregunta en trampas con dueño y por jugadores.
+        boolean ally = player && placed.isOwned() && Allies.isAlly(placed.owner(), target.getUniqueId());
+        World world = target.getWorld();
+
+        return new TargetFacts(player, target instanceof Enemy,
+                mode == GameMode.CREATIVE || mode == GameMode.SPECTATOR, ally, world != null && world.getPVP());
+    }
+
+    /** Para disparar basta con que la trampa le afecte, aunque la acción no sea dañina. */
+    private boolean affects(PlacedTrap placed, LivingEntity target) {
+        return TrapTargetRules.affects(placed.isOwned(), facts(placed, target), false,
+                plugin.getConfig().getBoolean("players.mobs-trigger", true));
     }
 
     private void execute(PlacedTrap placed, TrapDefinition definition, TriggerContext ctx) {
@@ -97,13 +129,14 @@ public class TrapEngine {
         PlacedTrap triggered = placed.withState(TrapState.TRIGGERED);
         placedTrapManager.update(triggered);
 
-        TrapActionContext actionContext = new TrapActionContext(triggered, definition, ctx.triggeringPlayer(), this,
+        TrapActionContext actionContext = new TrapActionContext(triggered, definition, ctx.target(), this,
                 null, null);
         actionRegistry.executeAll(definition.actions(), actionContext);
 
         applyDisguiseReveal(triggered, definition);
 
-        for (String chainedId : definition.chain()) {
+        // Las de jugador no siguen la cadena: no puede disparar trampas de mapa ni de otros.
+        for (String chainedId : placed.isOwned() ? List.<String>of() : definition.chain()) {
             chainTargets(chainedId).forEach(target -> tryTrigger(target, ctx));
         }
 
@@ -112,6 +145,7 @@ public class TrapEngine {
         if (!definition.hasInfiniteCharges() && chargesRemaining <= 0) {
             // Gastada no vuelve nunca (nadie la repone): guardarla solo llenaba locations.yml de minas ya explotadas
             // que el listener recorría en cada paso.
+            restoreDepletedBlock(triggered);
             placedTrapManager.remove(triggered.placementId());
             return;
         }
@@ -155,6 +189,20 @@ public class TrapEngine {
         }
     }
 
+    /** Trampa de jugador gastada: el bloque vuelve a su camuflaje, o al bloque del ítem, antes de quitarla. */
+    private void restoreDepletedBlock(PlacedTrap placed) {
+
+        if (!placed.isOwned()) {
+            return;
+        }
+
+        Location location = placed.primaryLocation();
+        if (location != null) {
+            location.getBlock().setType(placed.camouflage() != null ? placed.camouflage()
+                    : TrapItemConfig.of(placed.trapId()).orElse(TrapItemConfig.none()).block());
+        }
+    }
+
     private void restoreDisguise(PlacedTrap placed, TrapDefinition definition) {
 
         if (!definition.disguise().isActive()) {
@@ -186,6 +234,12 @@ public class TrapEngine {
 
             TrapDefinition definition = definitionOpt.get();
 
+            // Chunk sin cargar: ni se rearma ni se busca a nadie (no se carga el chunk por una trampa).
+            World world = Bukkit.getWorld(placed.world());
+            if (world == null || !world.isChunkLoaded(placed.x() >> 4, placed.z() >> 4)) {
+                continue;
+            }
+
             if (placed.state() == TrapState.COOLDOWN && placed.cooldownExpiresAtMillis() <= now) {
                 PlacedTrap rearmed = placed.withState(TrapState.ARMED);
                 placedTrapManager.update(rearmed);
@@ -201,34 +255,55 @@ public class TrapEngine {
 
             switch (definition.trigger()) {
                 case TIMER -> tryTrigger(current, TriggerContext.none());
-                case PROXIMITY -> findNearbyPlayer(current, definition).ifPresent(
-                        player -> tryTrigger(current, TriggerContext.of(player)));
-                case LINE_OF_SIGHT -> findVisiblePlayer(current, definition).ifPresent(
-                        player -> tryTrigger(current, TriggerContext.of(player)));
+                case PROXIMITY -> findNearby(current, definition).ifPresent(
+                        target -> tryTrigger(current, TriggerContext.of(target)));
+                case LINE_OF_SIGHT -> findVisible(current, definition).ifPresent(
+                        target -> tryTrigger(current, TriggerContext.of(target)));
                 default -> {
                 }
             }
         }
     }
 
-    private Optional<Player> findNearbyPlayer(PlacedTrap placed, TrapDefinition definition) {
+    /**
+     * Jugadores del mundo y, en trampas con dueño, también los mobs hostiles del radio. En las con dueño se salta
+     * a quien no le afecta (el dueño, un aliado) para no tapar a un intruso que esté al lado.
+     */
+    private List<LivingEntity> candidates(PlacedTrap placed, Location anchor, double radius) {
+
+        List<LivingEntity> candidates = new ArrayList<>(anchor.getWorld().getPlayers());
+
+        if (placed.isOwned()) {
+            // shortcut: mobs solo en el radio alrededor del ancla; si algún día hay zonas con dueño, buscar en su caja.
+            for (Entity entity : anchor.getWorld().getNearbyEntities(anchor, radius, radius, radius)) {
+                if (entity instanceof Enemy && entity instanceof LivingEntity living) {
+                    candidates.add(living);
+                }
+            }
+            candidates.removeIf(target -> !affects(placed, target));
+        }
+
+        return candidates;
+    }
+
+    private Optional<LivingEntity> findNearby(PlacedTrap placed, TrapDefinition definition) {
 
         Location anchor = placed.primaryLocation();
         if (anchor == null) {
             return Optional.empty();
         }
 
-        for (Player player : anchor.getWorld().getPlayers()) {
-            if (placed.isZone() ? placed.contains(player.getLocation())
-                    : player.getLocation().distance(anchor) <= definition.radius()) {
-                return Optional.of(player);
+        for (LivingEntity target : candidates(placed, anchor, definition.radius())) {
+            if (placed.isZone() ? placed.contains(target.getLocation())
+                    : target.getLocation().distance(anchor) <= definition.radius()) {
+                return Optional.of(target);
             }
         }
 
         return Optional.empty();
     }
 
-    private Optional<Player> findVisiblePlayer(PlacedTrap placed, TrapDefinition definition) {
+    private Optional<LivingEntity> findVisible(PlacedTrap placed, TrapDefinition definition) {
 
         Location anchor = placed.primaryLocation();
         if (anchor == null) {
@@ -237,17 +312,17 @@ public class TrapEngine {
 
         Location eye = anchor.clone().add(0.5, 0.5, 0.5);
 
-        for (Player player : anchor.getWorld().getPlayers()) {
+        for (LivingEntity target : candidates(placed, anchor, definition.radius())) {
 
-            if (player.getLocation().distance(anchor) > definition.radius()) {
+            if (target.getLocation().distance(anchor) > definition.radius()) {
                 continue;
             }
 
-            RayTraceResult trace = anchor.getWorld().rayTraceBlocks(eye, player.getEyeLocation().toVector()
+            RayTraceResult trace = anchor.getWorld().rayTraceBlocks(eye, target.getEyeLocation().toVector()
                     .subtract(eye.toVector()).normalize(), definition.radius(), FluidCollisionMode.NEVER, true);
 
             if (trace == null || trace.getHitBlock() == null) {
-                return Optional.of(player);
+                return Optional.of(target);
             }
         }
 
