@@ -29,6 +29,8 @@ public class PlacedTrapManager {
     private final Plugin plugin;
     private final File file;
     private final Map<String, PlacedTrap> placements = new LinkedHashMap<>();
+    /** owner de locations.yml que no es un UUID: se conserva para reescribirlo sin cambios. */
+    private final Map<String, String> unreadableOwners = new java.util.HashMap<>();
 
     public PlacedTrapManager(Plugin plugin) {
         this.plugin = plugin;
@@ -38,6 +40,7 @@ public class PlacedTrapManager {
     public void load() {
 
         placements.clear();
+        unreadableOwners.clear();
 
         if (!file.exists()) {
             return;
@@ -78,9 +81,28 @@ public class PlacedTrapManager {
                     state = TrapState.ARMED;
                 }
 
-                UUID owner = entry.contains("owner") ? UUID.fromString(entry.getString("owner")) : null;
-                Material camouflage = entry.contains("camouflage")
-                        ? Material.valueOf(entry.getString("camouflage")) : null;
+                UUID owner = null;
+                String rawOwner = entry.getString("owner");
+                if (rawOwner != null) {
+                    try {
+                        owner = UUID.fromString(rawOwner);
+                    } catch (IllegalArgumentException e) {
+                        // No se pierde el dato: se reescribe tal cual al guardar y la trampa no pasa a ser de admin sin avisar.
+                        unreadableOwners.put(placementId, rawOwner);
+                        plugin.getLogger().warning("✘ Trampa '" + placementId + "': owner ilegible '" + rawOwner
+                                + "'; se conserva sin dueño y el valor original se mantiene en locations.yml.");
+                    }
+                }
+
+                Material camouflage = null;
+                String rawCamouflage = entry.getString("camouflage");
+                if (rawCamouflage != null) {
+                    camouflage = Material.matchMaterial(rawCamouflage);
+                    if (camouflage == null) {
+                        plugin.getLogger().warning("✘ Trampa '" + placementId + "': camuflaje ilegible '"
+                                + rawCamouflage + "'; se carga sin camuflaje.");
+                    }
+                }
 
                 PlacedTrap placed = new PlacedTrap(
                         placementId,
@@ -137,6 +159,8 @@ public class PlacedTrapManager {
 
             if (placed.owner() != null) {
                 config.set(path + ".owner", placed.owner().toString());
+            } else if (unreadableOwners.containsKey(placed.placementId())) {
+                config.set(path + ".owner", unreadableOwners.get(placed.placementId()));
             }
             if (placed.camouflage() != null) {
                 config.set(path + ".camouflage", placed.camouflage().name());
@@ -191,6 +215,7 @@ public class PlacedTrapManager {
 
     public boolean remove(String placementId) {
 
+        unreadableOwners.remove(placementId);
         boolean removed = placements.remove(placementId) != null;
 
         if (removed) {

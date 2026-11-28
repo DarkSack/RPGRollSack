@@ -103,4 +103,45 @@ class PlacedTrapManagerTest {
         assertEquals(Material.DIAMOND_BLOCK, back.camouflage());
         assertTrue(back.isOwned());
     }
+
+    private static final String BAD = """
+            locations:
+              rota:
+                trap-id: landmine
+                world: world
+                x: 1
+                y: 2
+                z: 3
+                state: ARMED
+                charges-remaining: 2
+                owner: "%s"
+                camouflage: "%s"
+            """;
+
+    @Test
+    void unreadableCamouflageKeepsTheTrap() throws Exception {
+        Files.writeString(new File(data, "locations.yml").toPath(),
+                BAD.formatted("123e4567-e89b-12d3-a456-426614174000", "BLOQUE_QUE_YA_NO_EXISTE"));
+        PlacedTrapManager manager = manager();
+        manager.load();
+        PlacedTrap placed = manager.get("rota").get();
+        assertNull(placed.camouflage());
+        assertEquals(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"), placed.owner());
+        assertEquals(2, placed.chargesRemaining());
+    }
+
+    @Test
+    void unreadableOwnerKeepsTheTrapAndTheRawValueOnSave() throws Exception {
+        Files.writeString(new File(data, "locations.yml").toPath(), BAD.formatted("no-es-un-uuid", "DIRT"));
+        PlacedTrapManager manager = manager();
+        manager.load();
+        PlacedTrap placed = manager.get("rota").get();
+        assertNull(placed.owner());
+        assertEquals(Material.DIRT, placed.camouflage());
+        manager.update(placed.withCharges(1));
+        manager.save();
+        YamlConfiguration saved = YamlConfiguration.loadConfiguration(new File(data, "locations.yml"));
+        assertEquals("no-es-un-uuid", saved.getString("locations.rota.owner"));
+        assertEquals(1, saved.getInt("locations.rota.charges-remaining"));
+    }
 }
