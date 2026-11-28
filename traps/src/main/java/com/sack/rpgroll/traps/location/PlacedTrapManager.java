@@ -49,10 +49,18 @@ public class PlacedTrapManager {
             return;
         }
 
+        int depleted = 0;
+
         for (String placementId : section.getKeys(false)) {
 
             ConfigurationSection entry = section.getConfigurationSection(placementId);
             if (entry == null) {
+                continue;
+            }
+
+            // Antes las minas gastadas se guardaban como DEPLETED para siempre; ahora se borran al gastarse.
+            if ("DEPLETED".equals(entry.getString("state"))) {
+                depleted++;
                 continue;
             }
 
@@ -87,6 +95,11 @@ public class PlacedTrapManager {
                 plugin.getLogger().warning(
                         "✘ Ubicación de trampa inválida '" + placementId + "': " + e.getMessage());
             }
+        }
+
+        if (depleted > 0) {
+            save();
+            plugin.getLogger().info("✔ " + depleted + " trampa(s) ya gastada(s) quitadas de locations.yml.");
         }
 
         plugin.getLogger().info("✔ " + placements.size() + " ubicación(es) de trampa cargadas.");

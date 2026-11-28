@@ -110,7 +110,9 @@ public class TrapEngine {
         int chargesRemaining = definition.hasInfiniteCharges() ? -1 : Math.max(0, triggered.chargesRemaining() - 1);
 
         if (!definition.hasInfiniteCharges() && chargesRemaining <= 0) {
-            placedTrapManager.update(triggered.withCharges(0).withState(TrapState.DEPLETED));
+            // Gastada no vuelve nunca (nadie la repone): guardarla solo llenaba locations.yml de minas ya explotadas
+            // que el listener recorría en cada paso.
+            placedTrapManager.remove(triggered.placementId());
             return;
         }
 
