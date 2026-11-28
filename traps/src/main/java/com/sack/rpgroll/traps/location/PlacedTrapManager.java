@@ -15,6 +15,7 @@ import java.util.Collection;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -172,6 +173,11 @@ public class PlacedTrapManager {
     /** Radio de efecto por tipo de trampa, para que el índice por chunk cubra a las de área. */
     public void setRadiusLookup(ToDoubleFunction<String> radiusByTrapId) {
         this.radiusLookup = radiusByTrapId;
+        reindex();
+    }
+
+    /** Reconstruye todo el índice con los radios actuales (tras recargar los tipos de trampa). */
+    public void reindex() {
         chunkIndex.clear();
         placements.values().forEach(this::index);
     }
@@ -333,12 +339,18 @@ public class PlacedTrapManager {
 
     /** Actualiza una instancia existente; el guardado va diferido (flushIfDirty). */
     public void update(PlacedTrap placed) {
-        PlacedTrap old = placements.put(placed.placementId(), placed);
-        if (old != null) {
-            unindex(old);
+        PlacedTrap old = placements.replace(placed.placementId(), placed);
+        if (old == null) {
+            return; // ya la quitaron (p. ej. otra acción en el mismo tick): no se resucita
         }
+        unindex(old);
         index(placed);
-        markDirty();
+        // Dueño y camuflaje cambian al colocar: a disco ya; cargas y cooldown van en lote.
+        if (Objects.equals(old.owner(), placed.owner()) && old.camouflage() == placed.camouflage()) {
+            markDirty();
+        } else {
+            saveNow();
+        }
     }
 
     public Optional<PlacedTrap> findAt(Location location) {

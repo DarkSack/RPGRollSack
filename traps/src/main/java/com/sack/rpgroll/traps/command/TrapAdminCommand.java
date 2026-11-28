@@ -175,6 +175,7 @@ public class TrapAdminCommand implements CommandExecutor, TabCompleter {
         plugin.reloadConfig();
         lang.reload(plugin.getConfig().getString("language", "es"));
         trapManager.reload();
+        placedTrapManager.reindex();
         turretManager.reload();
         // Sin esto, editar un YAML de munición solo surtía efecto al reiniciar.
         ammoManager.reload();

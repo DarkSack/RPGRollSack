@@ -237,4 +237,56 @@ class PlacedTrapManagerTest {
         assertEquals(2, manager.countOwnedBy(a));
         assertEquals(1, manager.countOwnedBy(b));
     }
+
+    @Test
+    void reindexAfterRadiusChange() {
+        PlacedTrapManager manager = manager();
+        PlacedTrap p = manager.addPoint("landmine", new org.bukkit.Location(world(), 15, 5, 5), 1);
+        assertFalse(manager.inChunk("world", 1, 0).contains(p));
+        double[] radius = {3};
+        manager.setRadiusLookup(id -> radius[0]);
+        assertTrue(manager.inChunk("world", 1, 0).contains(p));
+        radius[0] = 0;
+        manager.reindex();
+        assertFalse(manager.inChunk("world", 1, 0).contains(p));
+        radius[0] = 3;
+        manager.reindex();
+        assertTrue(manager.inChunk("world", 1, 0).contains(p));
+        radius[0] = 0;
+        manager.reindex();
+        assertFalse(manager.inChunk("world", 1, 0).contains(p));
+    }
+
+    @Test
+    void ownerOrCamouflageChangeWritesImmediately() {
+        PlacedTrapManager manager = manager();
+        PlacedTrap p = manager.addPoint("landmine", new org.bukkit.Location(world(), 1, 2, 3), 5);
+        UUID owner = UUID.randomUUID();
+        PlacedTrap withOwner = owned(p, owner);
+        manager.update(withOwner);
+        PlacedTrapManager other = manager();
+        other.load();
+        assertEquals(owner, other.get(p.placementId()).get().owner());
+        manager.update(withOwner.withCamouflage(Material.DIAMOND_BLOCK));
+        other.load();
+        assertEquals(Material.DIAMOND_BLOCK, other.get(p.placementId()).get().camouflage());
+        manager.update(withOwner.withCamouflage(Material.DIAMOND_BLOCK).withCharges(2));
+        other.load();
+        assertEquals(5, other.get(p.placementId()).get().chargesRemaining());
+        assertTrue(manager.flushIfDirty());
+        other.load();
+        assertEquals(2, other.get(p.placementId()).get().chargesRemaining());
+    }
+
+    @Test
+    void updateOfRemovedTrapDoesNotResurrect() throws Exception {
+        PlacedTrapManager manager = manager();
+        PlacedTrap p = manager.addPoint("landmine", new org.bukkit.Location(world(), 1, 2, 3), 5);
+        manager.remove(p.placementId());
+        manager.update(p.withCharges(1));
+        assertTrue(manager.get(p.placementId()).isEmpty());
+        assertTrue(manager.inChunk("world", 0, 0).isEmpty());
+        assertFalse(manager.flushIfDirty());
+        assertFalse(fileText().contains(p.placementId()));
+    }
 }
