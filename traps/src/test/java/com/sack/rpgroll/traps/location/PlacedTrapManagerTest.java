@@ -95,6 +95,7 @@ class PlacedTrapManagerTest {
         PlacedTrap p = base.withCamouflage(Material.DIAMOND_BLOCK);
         manager.update(new PlacedTrap(p.placementId(), p.trapId(), p.world(), p.x(), p.y(), p.z(), null, null, null,
                 p.state(), p.chargesRemaining(), p.cooldownExpiresAtMillis(), owner, p.camouflage()));
+        manager.flushIfDirty();
 
         PlacedTrapManager reloaded = manager();
         reloaded.load();
@@ -143,5 +144,97 @@ class PlacedTrapManagerTest {
         YamlConfiguration saved = YamlConfiguration.loadConfiguration(new File(data, "locations.yml"));
         assertEquals("no-es-un-uuid", saved.getString("locations.rota.owner"));
         assertEquals(1, saved.getInt("locations.rota.charges-remaining"));
+    }
+
+    private org.bukkit.World world() {
+        org.bukkit.World world = mock(org.bukkit.World.class);
+        when(world.getName()).thenReturn("world");
+        return world;
+    }
+
+    private PlacedTrap owned(PlacedTrap p, UUID owner) {
+        return new PlacedTrap(p.placementId(), p.trapId(), p.world(), p.x(), p.y(), p.z(), p.x2(), p.y2(), p.z2(),
+                p.state(), p.chargesRemaining(), p.cooldownExpiresAtMillis(), owner, p.camouflage());
+    }
+
+    private String fileText() throws Exception {
+        return Files.readString(new File(data, "locations.yml").toPath());
+    }
+
+    @Test
+    void zoneSpanningTwoChunksIsInBoth() {
+        PlacedTrapManager manager = manager();
+        org.bukkit.World w = world();
+        PlacedTrap zone = manager.addZone("gas", new org.bukkit.Location(w, 14, 5, 2), new org.bukkit.Location(w, 18, 7, 4), 1);
+        assertTrue(manager.inChunk("world", 0, 0).contains(zone));
+        assertTrue(manager.inChunk("world", 1, 0).contains(zone));
+        assertFalse(manager.inChunk("world", 2, 0).contains(zone));
+        assertTrue(manager.inChunk("otro", 0, 0).isEmpty());
+    }
+
+    @Test
+    void radiusReachesNeighbourChunk() {
+        PlacedTrapManager manager = manager();
+        org.bukkit.World w = world();
+        PlacedTrap near = manager.addPoint("landmine", new org.bukkit.Location(w, 15, 5, 5), 1);
+        assertFalse(manager.inChunk("world", 1, 0).contains(near));
+        PlacedTrapManager other = manager();
+        other.setRadiusLookup(id -> 3);
+        other.load();
+        assertTrue(other.inChunk("world", 1, 0).contains(other.get(near.placementId()).get()));
+        assertTrue(other.inChunk("world", 0, 0).contains(other.get(near.placementId()).get()));
+    }
+
+    @Test
+    void removeDropsFromIndex() {
+        PlacedTrapManager manager = manager();
+        PlacedTrap p = manager.addPoint("landmine", new org.bukkit.Location(world(), 1, 2, 3), 1);
+        assertTrue(manager.inChunk("world", 0, 0).contains(p));
+        manager.remove(p.placementId());
+        assertTrue(manager.inChunk("world", 0, 0).isEmpty());
+    }
+
+    @Test
+    void updateDoesNotWriteUntilFlush() throws Exception {
+        PlacedTrapManager manager = manager();
+        PlacedTrap p = manager.addPoint("landmine", new org.bukkit.Location(world(), 1, 2, 3), 5);
+        String before = fileText();
+        manager.update(p.withCharges(4));
+        manager.update(p.withCharges(3));
+        manager.update(p.withCharges(2));
+        assertEquals(before, fileText());
+        assertTrue(manager.flushIfDirty());
+        assertEquals(2, YamlConfiguration.loadConfiguration(new File(data, "locations.yml"))
+                .getInt("locations." + p.placementId() + ".charges-remaining"));
+        assertFalse(manager.flushIfDirty());
+    }
+
+    @Test
+    void addAndRemoveWriteImmediately() {
+        PlacedTrapManager manager = manager();
+        PlacedTrap p = manager.addPoint("landmine", new org.bukkit.Location(world(), 1, 2, 3), 1);
+        PlacedTrapManager other = manager();
+        other.load();
+        assertTrue(other.get(p.placementId()).isPresent());
+        manager.remove(p.placementId());
+        PlacedTrapManager third = manager();
+        third.load();
+        assertTrue(third.get(p.placementId()).isEmpty());
+    }
+
+    @Test
+    void countOwnedBy() {
+        PlacedTrapManager manager = manager();
+        org.bukkit.World w = world();
+        UUID a = UUID.randomUUID();
+        UUID b = UUID.randomUUID();
+        for (int i = 0; i < 4; i++) {
+            PlacedTrap p = manager.addPoint("landmine", new org.bukkit.Location(w, i, 2, 3), 1);
+            if (i < 3) {
+                manager.update(owned(p, i < 2 ? a : b));
+            }
+        }
+        assertEquals(2, manager.countOwnedBy(a));
+        assertEquals(1, manager.countOwnedBy(b));
     }
 }

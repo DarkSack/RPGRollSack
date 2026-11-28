@@ -12,8 +12,13 @@ import org.bukkit.plugin.Plugin;
 import java.io.File;
 import java.io.IOException;
 import java.util.Collection;
-import java.util.LinkedHashMap;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.ToDoubleFunction;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -28,9 +33,14 @@ public class PlacedTrapManager {
 
     private final Plugin plugin;
     private final File file;
-    private final Map<String, PlacedTrap> placements = new LinkedHashMap<>();
+    private final Map<String, PlacedTrap> placements = new ConcurrentHashMap<>();
     /** owner de locations.yml que no es un UUID: se conserva para reescribirlo sin cambios. */
-    private final Map<String, String> unreadableOwners = new java.util.HashMap<>();
+    private final Map<String, String> unreadableOwners = new ConcurrentHashMap<>();
+    /** Índice "mundo|chunkX|chunkZ" → ids de las trampas cuyo bloque/zona (más su radio) toca ese chunk. */
+    private final Map<String, Set<String>> chunkIndex = new ConcurrentHashMap<>();
+    private volatile ToDoubleFunction<String> radiusLookup = id -> 0;
+    private final AtomicBoolean dirty = new AtomicBoolean();
+    private final Object writeLock = new Object();
 
     public PlacedTrapManager(Plugin plugin) {
         this.plugin = plugin;
@@ -40,6 +50,7 @@ public class PlacedTrapManager {
     public void load() {
 
         placements.clear();
+        chunkIndex.clear();
         unreadableOwners.clear();
 
         if (!file.exists()) {
@@ -118,6 +129,7 @@ public class PlacedTrapManager {
                         owner, camouflage);
 
                 placements.put(placementId, placed);
+                index(placed);
 
             } catch (Exception e) {
                 plugin.getLogger().warning(
@@ -133,7 +145,93 @@ public class PlacedTrapManager {
         plugin.getLogger().info("✔ " + placements.size() + " ubicación(es) de trampa cargadas.");
     }
 
+    /** Guardado inmediato (altas y bajas: una trampa puesta o recogida debe llegar a disco ya). */
     public void save() {
+        saveNow();
+    }
+
+    public void saveNow() {
+        dirty.set(false);
+        write();
+    }
+
+    /** Marca cambios de estado (cargas, cooldown) para escribirlos en lote. */
+    public void markDirty() {
+        dirty.set(true);
+    }
+
+    /** Escribe una sola vez si había cambios pendientes; seguro de llamar desde un hilo asíncrono. */
+    public boolean flushIfDirty() {
+        if (!dirty.compareAndSet(true, false)) {
+            return false;
+        }
+        write();
+        return true;
+    }
+
+    /** Radio de efecto por tipo de trampa, para que el índice por chunk cubra a las de área. */
+    public void setRadiusLookup(ToDoubleFunction<String> radiusByTrapId) {
+        this.radiusLookup = radiusByTrapId;
+        chunkIndex.clear();
+        placements.values().forEach(this::index);
+    }
+
+    public List<PlacedTrap> inChunk(String world, int chunkX, int chunkZ) {
+        Set<String> ids = chunkIndex.get(chunkKey(world, chunkX, chunkZ));
+        if (ids == null) {
+            return List.of();
+        }
+        List<PlacedTrap> result = new ArrayList<>(ids.size());
+        for (String id : ids) {
+            PlacedTrap p = placements.get(id);
+            if (p != null) {
+                result.add(p);
+            }
+        }
+        return result;
+    }
+
+    public int countOwnedBy(UUID owner) {
+        return (int) placements.values().stream().filter(p -> owner.equals(p.owner())).count();
+    }
+
+    private static String chunkKey(String world, int cx, int cz) {
+        return world + "|" + cx + "|" + cz;
+    }
+
+    private void forEachChunkKey(PlacedTrap p, java.util.function.Consumer<String> action) {
+        int r = (int) Math.ceil(Math.max(0, radiusLookup.applyAsDouble(p.trapId())));
+        int x2 = p.isZone() ? p.x2() : p.x();
+        int z2 = p.isZone() ? p.z2() : p.z();
+        int minCx = (Math.min(p.x(), x2) - r) >> 4;
+        int maxCx = (Math.max(p.x(), x2) + r) >> 4;
+        int minCz = (Math.min(p.z(), z2) - r) >> 4;
+        int maxCz = (Math.max(p.z(), z2) + r) >> 4;
+        for (int cx = minCx; cx <= maxCx; cx++) {
+            for (int cz = minCz; cz <= maxCz; cz++) {
+                action.accept(chunkKey(p.world(), cx, cz));
+            }
+        }
+    }
+
+    private void index(PlacedTrap p) {
+        forEachChunkKey(p, key -> chunkIndex.computeIfAbsent(key, k -> ConcurrentHashMap.newKeySet()).add(p.placementId()));
+    }
+
+    private void unindex(PlacedTrap p) {
+        forEachChunkKey(p, key -> chunkIndex.computeIfPresent(key, (k, set) -> {
+            set.remove(p.placementId());
+            return set.isEmpty() ? null : set;
+        }));
+    }
+
+    private void write() {
+        synchronized (writeLock) {
+            writeLocked();
+        }
+    }
+
+    private void writeLocked() {
 
         YamlConfiguration config = new YamlConfiguration();
 
@@ -192,7 +290,8 @@ public class PlacedTrapManager {
                 TrapState.ARMED, initialCharges, 0);
 
         placements.put(placementId, placed);
-        save();
+        index(placed);
+        saveNow();
 
         return placed;
     }
@@ -208,7 +307,8 @@ public class PlacedTrapManager {
                 TrapState.ARMED, initialCharges, 0);
 
         placements.put(placementId, placed);
-        save();
+        index(placed);
+        saveNow();
 
         return placed;
     }
@@ -216,10 +316,12 @@ public class PlacedTrapManager {
     public boolean remove(String placementId) {
 
         unreadableOwners.remove(placementId);
-        boolean removed = placements.remove(placementId) != null;
+        PlacedTrap old = placements.remove(placementId);
+        boolean removed = old != null;
 
         if (removed) {
-            save();
+            unindex(old);
+            saveNow();
         }
 
         return removed;
@@ -229,10 +331,14 @@ public class PlacedTrapManager {
         return Optional.ofNullable(placements.get(placementId));
     }
 
-    /** Actualiza y persiste una instancia existente (usado por el motor tras cada transición de estado). */
+    /** Actualiza una instancia existente; el guardado va diferido (flushIfDirty). */
     public void update(PlacedTrap placed) {
-        placements.put(placed.placementId(), placed);
-        save();
+        PlacedTrap old = placements.put(placed.placementId(), placed);
+        if (old != null) {
+            unindex(old);
+        }
+        index(placed);
+        markDirty();
     }
 
     public Optional<PlacedTrap> findAt(Location location) {

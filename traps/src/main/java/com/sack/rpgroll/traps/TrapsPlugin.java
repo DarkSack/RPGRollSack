@@ -44,6 +44,10 @@ public class TrapsPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        // Cargas y cooldowns diferidos: se escriben ya, en síncrono, antes de salir.
+        if (placedTrapManager != null) {
+            placedTrapManager.flushIfDirty();
+        }
         // Lo que haya en un cofre de munición abierto se guarda antes de que se cierre solo.
         com.sack.rpgroll.traps.gui.turret.TurretAmmoGUI.closeAll();
         // Y quien esté mirando por una cámara vuelve a su sitio: no se queda en espectador.
@@ -83,7 +87,12 @@ public class TrapsPlugin extends JavaPlugin {
         trapManager.initialize();
 
         placedTrapManager = new PlacedTrapManager(this);
+        placedTrapManager.setRadiusLookup(id -> trapManager.get(id).map(t -> t.radius()).orElse(0.0));
         placedTrapManager.load();
+
+        // Guardado agrupado de los cambios de estado; altas y bajas ya escriben al momento.
+        long saveTicks = Math.max(1, getConfig().getLong("storage.save-delay-seconds", 5)) * 20L;
+        getServer().getScheduler().runTaskTimerAsynchronously(this, placedTrapManager::flushIfDirty, saveTicks, saveTicks);
 
         TrapActionRegistry actionRegistry = new TrapActionRegistry(this);
         BuiltinTrapActions.registerAll(actionRegistry, this);

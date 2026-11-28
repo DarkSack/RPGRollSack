@@ -18,3 +18,16 @@ engine:
 # Vacío = menús de cofre normales. En Sackito: "sackito:menus".
 menus:
   pack: ""
+
+# Trampas de jugadores.
+players:
+  max-traps-per-player: 8
+  mobs-trigger: true
+  explosion-immune: true
+  piston-immune: true
+  recipes: true
+
+storage:
+  # Cada cuántos segundos se escriben a disco los cambios de estado (cargas, cooldown).
+  # Colocar y recoger trampas se guarda al instante.
+  save-delay-seconds: 5
