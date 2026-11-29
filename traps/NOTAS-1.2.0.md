@@ -14,17 +14,17 @@ craftean (o se dan por comando), se colocan como un bloque, se camuflan y quedan
   alarma y el brillo siguen funcionando). Los mobs hostiles la disparan (se puede apagar).
 - **Camuflaje.** Agáchate y haz clic derecho sobre tu trampa con un bloque en la mano: la trampa pasa a verse como ese
   bloque. Solo sirven bloques sólidos y enteros, sin datos ni inventario, que no caigan ni ardan (nada de arena, TNT o
-  cofres). Sin agacharte, el clic es el de siempre y puedes construir pegado a la trampa.
+  cofres), ni el bloque de otra trampa (se rechaza). Sin agacharte, el clic es el de siempre y puedes construir pegado a la trampa.
 - **Recoger.** El dueño o un aliado la rompe y recupera el ítem con las cargas que le queden y el bloque de camuflaje.
   Si la rompe otro, se dispara sobre él y no suelta nada. Explosiones y pistones no la mueven.
 - **Pinchos para granjas de mobs.** Dañan una vez por segundo a los mobs hostiles y a los
-  jugadores ajenos al dueño (con PvP) que estén encima, y no empujan. Los de hierro no dan experiencia, los de oro hacen
+  jugadores que no son el dueño ni sus aliados (con PvP) que estén encima, y no empujan. Los de hierro no dan experiencia, los de oro hacen
   que el mob suelte la suya y los de diamante golpean a nombre del dueño (experiencia y botín de jugador). Con el dueño
-  desconectado, los de diamante se comportan como los de oro: experiencia, sin botín de jugador.
+  desconectado, los de diamante se comportan como los de oro: experiencia, sin botín de jugador. Las demás trampas con el dueño desconectado dañan sin causante y sin experiencia.
 - **Ocho trampas nuevas**, con modelo y textura propios y textos en español, inglés y portugués: cepo, respiradero de
   llamas, runa de escarcha, alarma de cuerda, bobina Tesla y los pinchos de hierro, oro y diamante. La mina también se
   puede colocar y craftear.
-- **Más ligero con muchas trampas.** Las trampas se buscan por chunk y los cambios se guardan agrupados en segundo
+- **Más ligero con muchas trampas.** Las trampas se buscan por chunk, el tick periódico salta los chunks sin cargar (solo en las trampas de jugador) y los cambios se guardan agrupados en segundo
   plano. Colocar y recoger guardan al instante.
 - Una trampa de jugador nunca rompe bloques ni prende fuego al terreno, y las trampas de admin se comportan igual que antes.
 
