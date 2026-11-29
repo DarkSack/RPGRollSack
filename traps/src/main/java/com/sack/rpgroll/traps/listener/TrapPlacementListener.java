@@ -1,5 +1,6 @@
 package com.sack.rpgroll.traps.listener;
 
+import com.sack.rpgroll.common.block.MachineBreakEvent;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.traps.access.Allies;
 import com.sack.rpgroll.traps.access.CamouflageRules;
@@ -34,7 +35,7 @@ import java.util.Optional;
 
 /**
  * Trampas de jugador como bloques: colocar el ítem la registra con su dueño y las cargas del ítem; el dueño o un
- * aliado la camufla con clic derecho y un bloque en la mano, y al romperla la recoge. Un intruso que la rompe la
+ * aliado la camufla con Mayús + clic derecho y un bloque en la mano, y al romperla la recoge. Un intruso que la rompe la
  * dispara (si está armada) y no se lleva nada.
  */
 public class TrapPlacementListener implements Listener {
@@ -100,7 +101,7 @@ public class TrapPlacementListener implements Listener {
         ItemStack hand = event.getItem();
 
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getHand() != EquipmentSlot.HAND || block == null
-                || hand == null || !hand.getType().isBlock() || TrapItem.trapIdOf(plugin, hand) != null) {
+                || hand == null || !hand.getType().isBlock()) {
             return;
         }
 
@@ -112,11 +113,18 @@ public class TrapPlacementListener implements Listener {
             return;
         }
 
-        event.setCancelled(true);
         PlacedTrap placed = found.get();
         Material material = hand.getType();
+        CamouflageRules.Outcome outcome = CamouflageRules.decide(player.isSneaking(), hand.hasItemMeta(),
+                camouflageAllowed(material));
 
-        if (!camouflageAllowed(material)) {
+        if (outcome == CamouflageRules.Outcome.VANILLA) {
+            return;
+        }
+
+        event.setCancelled(true);
+
+        if (outcome == CamouflageRules.Outcome.INVALID) {
             lang.send(player, "trap.camouflage.invalid");
             return;
         }
@@ -147,6 +155,30 @@ public class TrapPlacementListener implements Listener {
 
         block.setType(material);
         return true;
+    }
+
+    /**
+     * Antes de romper: una máquina (la cantera) no desarma ni dispara trampas de jugador, se la salta; y el dueño no
+     * recoge una trampa cuya definición ya no existe (el ítem no se podría rehacer y se perdería).
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onBreakCheck(BlockBreakEvent event) {
+
+        Optional<PlacedTrap> found = placedTrapManager.findAt(event.getBlock().getLocation());
+        if (found.isEmpty() || !found.get().isOwned()) {
+            return;
+        }
+
+        if (event instanceof MachineBreakEvent) {
+            event.setCancelled(true);
+            return;
+        }
+
+        PlacedTrap placed = found.get();
+        if (Allies.isAlly(placed.owner(), event.getPlayer().getUniqueId()) && trapManager.get(placed.trapId()).isEmpty()) {
+            event.setCancelled(true);
+            lang.send(event.getPlayer(), "trap.place.unknown");
+        }
     }
 
     /**
@@ -196,6 +228,7 @@ public class TrapPlacementListener implements Listener {
                 .anyMatch(id -> TrapItemConfig.of(id).map(TrapItemConfig::block).orElse(null) == material);
 
         return CamouflageRules.allowed(material.isSolid(), material.isOccluding(), material.hasGravity(),
-                material.createBlockData().createBlockState() instanceof TileState, isTrapBlock);
+                material.createBlockData().createBlockState() instanceof TileState, isTrapBlock,
+                material.isBurnable(), material == Material.TNT);
     }
 }

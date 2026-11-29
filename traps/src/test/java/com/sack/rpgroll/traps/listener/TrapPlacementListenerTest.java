@@ -8,6 +8,8 @@ import com.sack.rpgroll.traps.engine.TriggerContext;
 import com.sack.rpgroll.traps.location.PlacedTrap;
 import com.sack.rpgroll.traps.location.PlacedTrapManager;
 
+import com.sack.rpgroll.common.block.MachineBreakEvent;
+
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -40,8 +42,10 @@ class TrapPlacementListenerTest {
 
     private final PlacedTrapManager placed = mock(PlacedTrapManager.class);
     private final TrapEngine engine = mock(TrapEngine.class);
+    private final TrapManager traps = mock(TrapManager.class);
+    private final LangManager lang = mock(LangManager.class);
     private final TrapPlacementListener listener = new TrapPlacementListener(mock(Plugin.class),
-            mock(TrapManager.class), placed, engine, mock(LangManager.class));
+            traps, placed, engine, lang);
 
     private static PlacedTrap owned(TrapState state) {
         return new PlacedTrap("p1", "landmine", "world", 1, 2, 3, null, null, null, state, 3, 0, OWNER, null);
@@ -90,5 +94,40 @@ class TrapPlacementListenerTest {
         verify(engine).tryTrigger(eq(trap), any(TriggerContext.class));
         verify(event).setDropItems(false);
         verify(placed).remove("p1");
+    }
+
+    private BlockBreakEvent breakOfOwnedTrap(BlockBreakEvent event, UUID breaker) {
+        Block block = mock(Block.class);
+        when(block.getLocation()).thenReturn(new Location(mock(World.class), 1, 2, 3));
+        Player player = mock(Player.class);
+        when(player.getUniqueId()).thenReturn(breaker);
+        when(event.getBlock()).thenReturn(block);
+        when(event.getPlayer()).thenReturn(player);
+        when(placed.findAt(any())).thenReturn(Optional.of(owned(TrapState.ARMED)));
+        return event;
+    }
+
+    @Test
+    void machineBreakOfOwnedTrapIsCancelled() {
+        BlockBreakEvent event = breakOfOwnedTrap(mock(MachineBreakEvent.class), UUID.randomUUID());
+
+        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(Bukkit::getPluginManager).thenReturn(mock(PluginManager.class));
+
+            listener.onBreakCheck(event);
+        }
+
+        verify(event).setCancelled(true);
+    }
+
+    @Test
+    void ownerCannotPickUpATrapWhoseDefinitionIsGone() {
+        BlockBreakEvent event = breakOfOwnedTrap(mock(BlockBreakEvent.class), OWNER);
+        when(traps.get("landmine")).thenReturn(Optional.empty());
+
+        listener.onBreakCheck(event);
+
+        verify(event).setCancelled(true);
+        verify(lang).send(any(), eq("trap.place.unknown"));
     }
 }

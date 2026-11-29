@@ -130,7 +130,8 @@ public class TrapTriggerListener implements Listener {
         }
 
         for (PlacedTrap placed : matchingTrigger(TrapTrigger.BLOCK_BREAK)) {
-            if (placed.contains(event.getBlock().getLocation())) {
+            // Las de jugador las dispara TrapPlacementListener, que además quita los drops al intruso.
+            if (!placed.isOwned() && placed.contains(event.getBlock().getLocation())) {
                 engine.tryTrigger(placed, TriggerContext.of(event.getPlayer()));
             }
         }

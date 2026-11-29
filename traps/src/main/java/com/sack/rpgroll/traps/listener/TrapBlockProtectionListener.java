@@ -102,6 +102,25 @@ public class TrapBlockProtectionListener implements Listener {
         }
     }
 
+    /** Endermans, ovejas y compañía no se llevan el bloque de una trampa con dueño (quedaría sobre aire). */
+    @EventHandler(ignoreCancelled = true)
+    public void onEntityChangeBlock(org.bukkit.event.entity.EntityChangeBlockEvent event) {
+        if (ownedAt(event.getBlock())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onBlockBurn(org.bukkit.event.block.BlockBurnEvent event) {
+        if (ownedAt(event.getBlock())) {
+            event.setCancelled(true);
+        }
+    }
+
+    private boolean ownedAt(Block block) {
+        return placedTrapManager.findAllAt(block.getLocation()).stream().anyMatch(PlacedTrap::isOwned);
+    }
+
     /** En MONITOR, con la explosión o el pistón ya decididos: la trampa con dueño que no era inmune se va. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onEntityExplodeDone(EntityExplodeEvent event) {

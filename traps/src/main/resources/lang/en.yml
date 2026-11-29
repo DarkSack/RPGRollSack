@@ -139,7 +139,7 @@ camera:
 item:
   charges: "&7Charges: &e{charges}"
   charges_infinite: "&7Charges: &einfinite"
-  lore_place: "&7Place it on the ground to arm it."
+  lore_place: "&7Place it on the ground to arm it; Shift + right-click with a block camouflages it."
 
 trap:
   notify: "&e⚠ &fYour trap &e{trap} &fwent off at &7{x}, {y}, {z}&f."

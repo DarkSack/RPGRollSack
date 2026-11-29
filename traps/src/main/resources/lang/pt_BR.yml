@@ -139,7 +139,7 @@ camera:
 item:
   charges: "&7Cargas: &e{charges}"
   charges_infinite: "&7Cargas: &einfinitas"
-  lore_place: "&7Coloque-a no chão para armá-la."
+  lore_place: "&7Coloque-a no chão para armá-la; Shift + clique direito com um bloco a camufla."
 
 trap:
   notify: "&e⚠ &fSua armadilha &e{trap} &fdisparou em &7{x}, {y}, {z}&f."
