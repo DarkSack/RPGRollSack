@@ -51,7 +51,7 @@ public class TrapBrowserGUI extends InventoryGUI {
             TrapDefinition trap = traps.get(i);
 
             setItem(i, com.sack.rpgroll.traps.item.ItemModels.apply(new ItemBuilder(trap.icon())
-                    .setName(com.sack.rpgroll.util.ComponentUtils.parse(trap.displayName()).colorIfAbsent(NamedTextColor.YELLOW))
+                    .setName(com.sack.rpgroll.util.ComponentUtils.parse(com.sack.rpgroll.traps.item.TrapTexts.name(lang, trap)).colorIfAbsent(NamedTextColor.YELLOW))
                     .setLore(Component.text(trap.id(), NamedTextColor.DARK_GRAY),
                             lang.component("gui.browser.trigger", "value", trap.trigger()),
                             lang.component("gui.browser.click_to_edit"))

@@ -46,7 +46,7 @@ import java.util.Optional;
 public class TrapAdminCommand implements CommandExecutor, TabCompleter {
 
     private static final List<String> SUBCOMMANDS = List.of("create", "edit", "browser", "reload", "place",
-            "remove", "list", "info", "forcetrigger", "turret", "ammo");
+            "remove", "list", "info", "forcetrigger", "turret", "ammo", "give");
     private static final List<String> TURRET_SUBCOMMANDS = List.of("create", "edit", "browser", "place", "remove",
             "list", "give", "catalog");
 
@@ -104,6 +104,7 @@ public class TrapAdminCommand implements CommandExecutor, TabCompleter {
             case "forcetrigger" -> handleForceTrigger(sender, args);
             case "turret" -> handleTurret(sender, args);
             case "ammo" -> handleAmmo(sender, args);
+            case "give" -> handleGive(sender, args);
             default -> sendUsage(sender);
         }
 
@@ -176,6 +177,8 @@ public class TrapAdminCommand implements CommandExecutor, TabCompleter {
         lang.reload(plugin.getConfig().getString("language", "es"));
         trapManager.reload();
         placedTrapManager.reindex();
+        plugin.getTrapRecipes().unregisterAll();
+        plugin.getTrapRecipes().registerAll();
         turretManager.reload();
         // Sin esto, editar un YAML de munición solo surtía efecto al reiniciar.
         ammoManager.reload();
@@ -454,6 +457,45 @@ public class TrapAdminCommand implements CommandExecutor, TabCompleter {
                 player, plugin, turretManager, ammoManager, lang).open();
     }
 
+    /** /trapadmin give <jugador> <trampa> [cantidad]: lo que no cabe en el inventario cae a los pies. */
+    private void handleGive(CommandSender sender, String[] args) {
+
+        if (args.length < 3 || args.length > 4) {
+            lang.send(sender, "admin.give.usage");
+            return;
+        }
+
+        Player target = Bukkit.getPlayerExact(args[1]);
+
+        if (target == null) {
+            lang.send(sender, "admin.give.no_player", "player", args[1]);
+            return;
+        }
+
+        var def = com.sack.rpgroll.traps.item.TrapItemConfig.placeableIds().contains(args[2])
+                ? trapManager.get(args[2]) : Optional.<TrapDefinition>empty();
+
+        if (def.isEmpty()) {
+            lang.send(sender, "admin.give.not_placeable", "id", args[2]);
+            return;
+        }
+
+        var amount = TrapGiveArgs.parseAmount(args.length == 4 ? args[3] : null);
+
+        if (amount.isEmpty()) {
+            lang.send(sender, "admin.give.usage");
+            return;
+        }
+
+        var item = com.sack.rpgroll.traps.item.TrapItem.create(plugin, def.get(), lang, def.get().charges(),
+                amount.getAsInt());
+
+        target.getInventory().addItem(item).values()
+                .forEach(left -> target.getWorld().dropItem(target.getLocation(), left));
+
+        lang.send(sender, "admin.give.ok", "amount", amount.getAsInt(), "id", args[2], "player", target.getName());
+    }
+
     private void handleTurretGive(CommandSender sender, String[] args) {
 
         if (args.length < 3) {
@@ -556,6 +598,16 @@ public class TrapAdminCommand implements CommandExecutor, TabCompleter {
         }
 
         String sub = args[0].toLowerCase(Locale.ROOT);
+
+        if (sub.equals("give")) {
+            return switch (args.length) {
+                case 2 -> TabCompleteUtil.onlinePlayerNames(args[1]);
+                case 3 -> TabCompleteUtil.filter(args[2],
+                        com.sack.rpgroll.traps.item.TrapItemConfig.placeableIds().stream().sorted().toList());
+                case 4 -> TabCompleteUtil.filter(args[3], List.of("1", "16", "64"));
+                default -> List.of();
+            };
+        }
 
         if (args.length == 2) {
             return switch (sub) {

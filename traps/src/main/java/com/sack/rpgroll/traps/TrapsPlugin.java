@@ -43,9 +43,13 @@ public class TrapsPlugin extends JavaPlugin {
     private PlacedTurretManager placedTurretManager;
     private TurretEngine turretEngine;
     private LangManager langManager;
+    private com.sack.rpgroll.traps.item.TrapRecipes trapRecipes;
 
     @Override
     public void onDisable() {
+        if (trapRecipes != null) {
+            trapRecipes.unregisterAll();
+        }
         // Cargas y cooldowns diferidos: se escriben ya, en síncrono, antes de salir.
         if (placedTrapManager != null) {
             placedTrapManager.flushIfDirty();
@@ -128,6 +132,10 @@ public class TrapsPlugin extends JavaPlugin {
         // Experiencia de credit: xp y colmillos de trampas con dueño que no muerden por su cuenta.
         getServer().getPluginManager().registerEvents(new TrapKillListener(placedTrapManager, engine), this);
 
+        trapRecipes = new com.sack.rpgroll.traps.item.TrapRecipes(this, trapManager, langManager);
+        trapRecipes.registerAll();
+        getServer().getPluginManager().registerEvents(trapRecipes, this);
+
         ChatPromptManager chatPromptManager = new ChatPromptManager(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
 
@@ -163,6 +171,10 @@ public class TrapsPlugin extends JavaPlugin {
 
     public TrapEngine getEngine() {
         return engine;
+    }
+
+    public com.sack.rpgroll.traps.item.TrapRecipes getTrapRecipes() {
+        return trapRecipes;
     }
 
     public LangManager getLangManager() {

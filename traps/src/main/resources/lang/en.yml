@@ -104,6 +104,12 @@ admin:
       header: "&6=== Placed turrets ({count}) ==="
       entry: "&f• {placement} — type: {turret}"
 
+  give:
+    usage: "&cUsage: /trapadmin give <player> <trap> [1-64]"
+    not_placeable: "&cThere is no placeable trap with id '{id}'."
+    no_player: "&cPlayer '{player}' is not online."
+    ok: "&aGave {amount}x {id} to {player}."
+
 camera:
   alert: "&c⚠ &fYour camera &e{name} &fhas spotted &c{who}&f."
   watching: "&7You are looking through the camera: &fmove the mouse &7to look around, &fjump &7for night vision and &fsneak &7to leave."
@@ -128,6 +134,12 @@ camera:
   prompt_name: "&eType the camera's name:"
   named: "&a✔ The camera is now called &e{name}&a."
   bad_name: "&cThat name will not do; the camera is left unnamed."
+
+
+item:
+  charges: "&7Charges: &e{charges}"
+  charges_infinite: "&7Charges: &einfinite"
+  lore_place: "&7Place it on the ground to arm it."
 
 trap:
   notify: "&e⚠ &fYour trap &e{trap} &fwent off at &7{x}, {y}, {z}&f."

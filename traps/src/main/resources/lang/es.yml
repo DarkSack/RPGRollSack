@@ -104,6 +104,12 @@ admin:
       header: "&6=== Torretas colocadas ({count}) ==="
       entry: "&f• {placement} — tipo: {turret}"
 
+  give:
+    usage: "&cUso: /trapadmin give <jugador> <trampa> [1-64]"
+    not_placeable: "&cNo hay ninguna trampa colocable con id '{id}'."
+    no_player: "&cEl jugador '{player}' no está conectado."
+    ok: "&aEntregadas {amount}x {id} a {player}."
+
 camera:
   alert: "&c⚠ &fTu cámara &e{name} &fha visto a &c{who}&f."
   watching: "&7Estás mirando por la cámara: &fmueve el ratón &7para mirar, &fsalta &7para la visión nocturna y &fagáchate &7para salir."
@@ -128,6 +134,12 @@ camera:
   prompt_name: "&eEscribe el nombre de la cámara:"
   named: "&a✔ La cámara se llama ahora &e{name}&a."
   bad_name: "&cEse nombre no vale; la cámara se queda sin nombre."
+
+
+item:
+  charges: "&7Cargas: &e{charges}"
+  charges_infinite: "&7Cargas: &einfinitas"
+  lore_place: "&7Colócala en el suelo para armarla."
 
 trap:
   notify: "&e⚠ &fTu trampa &e{trap} &fha saltado en &7{x}, {y}, {z}&f."

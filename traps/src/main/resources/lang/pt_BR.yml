@@ -104,6 +104,12 @@ admin:
       header: "&6=== Torretas colocadas ({count}) ==="
       entry: "&f• {placement} — tipo: {turret}"
 
+  give:
+    usage: "&cUso: /trapadmin give <jogador> <armadilha> [1-64]"
+    not_placeable: "&cNão há nenhuma armadilha colocável com id '{id}'."
+    no_player: "&cO jogador '{player}' não está online."
+    ok: "&aEntregues {amount}x {id} para {player}."
+
 camera:
   alert: "&c⚠ &fSua câmera &e{name} &fviu &c{who}&f."
   watching: "&7Você está olhando pela câmera: &fmova o mouse &7para olhar, &fpule &7para a visão noturna e &fagache &7para sair."
@@ -128,6 +134,12 @@ camera:
   prompt_name: "&eEscreva o nome da câmera:"
   named: "&a✔ A câmera agora se chama &e{name}&a."
   bad_name: "&cEsse nome não serve; a câmera fica sem nome."
+
+
+item:
+  charges: "&7Cargas: &e{charges}"
+  charges_infinite: "&7Cargas: &einfinitas"
+  lore_place: "&7Coloque-a no chão para armá-la."
 
 trap:
   notify: "&e⚠ &fSua armadilha &e{trap} &fdisparou em &7{x}, {y}, {z}&f."
