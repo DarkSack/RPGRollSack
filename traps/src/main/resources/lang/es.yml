@@ -143,6 +143,16 @@ item:
 
 trap:
   notify: "&e⚠ &fTu trampa &e{trap} &fha saltado en &7{x}, {y}, {z}&f."
+  place:
+    ok: "&a✔ Trampa colocada. Solo tú y tus aliados pueden recogerla o camuflarla."
+    unknown: "&cEsta trampa ya no existe en el servidor; no se puede colocar."
+    occupied: "&cYa hay una trampa en ese bloque."
+    limit: "&cYa tienes &e{max}&c trampas colocadas; recoge alguna antes de poner otra."
+    picked_up: "&a✔ Recogiste la trampa."
+  camouflage:
+    ok: "&a✔ Trampa camuflada con &e{block}&a."
+    pending: "&a✔ Camuflaje guardado (&e{block}&a); se verá cuando la trampa se rearme."
+    invalid: "&cEse bloque no sirve de camuflaje: tiene que ser un cubo sólido, sin gravedad, sin inventario y que no sea otra trampa."
 
 protection:
   not_breakable: "&cEse bloque está protegido por una trampa — no se puede romper."

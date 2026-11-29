@@ -10,12 +10,14 @@ import com.sack.rpgroll.traps.location.PlacedTrapManager;
 
 import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.plugin.Plugin;
 
 import java.util.List;
 import java.util.Optional;
@@ -26,15 +28,21 @@ import java.util.Optional;
  * {@code requiredItemId}/{@code explosionImmune}/{@code pistonImmune}
  * tuvieran efecto real — no hay precedente en el repo para esto, se escribe
  * desde cero (ver plan).
+ * <p>
+ * Las trampas de jugador (con dueño) son inmunes a explosiones y pistones según
+ * {@code players.explosion-immune} / {@code players.piston-immune}; si no lo son,
+ * la instancia se quita cuando su bloque explota o se mueve.
  */
 public class TrapBlockProtectionListener implements Listener {
 
     private final TrapManager trapManager;
     private final PlacedTrapManager placedTrapManager;
     private final LangManager lang;
+    private final Plugin plugin;
 
-    public TrapBlockProtectionListener(TrapManager trapManager, PlacedTrapManager placedTrapManager,
+    public TrapBlockProtectionListener(Plugin plugin, TrapManager trapManager, PlacedTrapManager placedTrapManager,
             LangManager lang) {
+        this.plugin = plugin;
         this.trapManager = trapManager;
         this.placedTrapManager = placedTrapManager;
         this.lang = lang;
@@ -94,18 +102,48 @@ public class TrapBlockProtectionListener implements Listener {
         }
     }
 
+    /** En MONITOR, con la explosión o el pistón ya decididos: la trampa con dueño que no era inmune se va. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onEntityExplodeDone(EntityExplodeEvent event) {
+        forgetOwned(event.blockList());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBlockExplodeDone(BlockExplodeEvent event) {
+        forgetOwned(event.blockList());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPistonExtendDone(BlockPistonExtendEvent event) {
+        forgetOwned(event.getBlocks());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPistonRetractDone(BlockPistonRetractEvent event) {
+        forgetOwned(event.getBlocks());
+    }
+
+    private void forgetOwned(List<Block> blocks) {
+        for (Block block : blocks) {
+            placedTrapManager.findAllAt(block.getLocation()).stream().filter(PlacedTrap::isOwned)
+                    .forEach(placed -> placedTrapManager.remove(placed.placementId()));
+        }
+    }
+
     private boolean isExplosionImmune(Block block) {
+        boolean ownedImmune = plugin.getConfig().getBoolean("players.explosion-immune", true);
         return placedTrapManager.findAllAt(block.getLocation()).stream()
-                .anyMatch(placed -> trapManager.get(placed.trapId())
+                .anyMatch(placed -> (placed.isOwned() && ownedImmune) || trapManager.get(placed.trapId())
                         .map(TrapDefinition::block)
                         .map(TrapBlockConfig::explosionImmune)
                         .orElse(false));
     }
 
     private boolean anyPistonImmune(List<Block> blocks) {
+        boolean ownedImmune = plugin.getConfig().getBoolean("players.piston-immune", true);
         for (Block block : blocks) {
             boolean immune = placedTrapManager.findAllAt(block.getLocation()).stream()
-                    .anyMatch(placed -> trapManager.get(placed.trapId())
+                    .anyMatch(placed -> (placed.isOwned() && ownedImmune) || trapManager.get(placed.trapId())
                             .map(TrapDefinition::block)
                             .map(TrapBlockConfig::pistonImmune)
                             .orElse(false));

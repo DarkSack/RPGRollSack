@@ -156,4 +156,20 @@ class TrapEngineOwnedTest {
         verifyTriggered("admin");
         verify(placed, never()).update(argThat(p -> p.placementId().equals("mine")));
     }
+
+    @Test
+    void rearmShowsCamouflageStoredDuringCooldown() {
+        World world = world(true);
+        org.bukkit.block.Block block = mock(org.bukkit.block.Block.class);
+        when(world.getBlockAt(any(Location.class))).thenReturn(block);
+        when(traps.get("landmine")).thenReturn(Optional.of(mine(List.of())));
+        when(placed.getAll()).thenReturn(List.of(new PlacedTrap("p1", "landmine", "world", 1, 2, 3, null, null, null,
+                TrapState.COOLDOWN, 3, 0, OWNER, org.bukkit.Material.MOSSY_COBBLESTONE)));
+
+        try (MockedStatic<Bukkit> ignored = bukkit(world)) {
+            engine.tick();
+        }
+
+        verify(block).setType(org.bukkit.Material.MOSSY_COBBLESTONE);
+    }
 }

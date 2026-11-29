@@ -143,6 +143,16 @@ item:
 
 trap:
   notify: "&e⚠ &fSua armadilha &e{trap} &fdisparou em &7{x}, {y}, {z}&f."
+  place:
+    ok: "&a✔ Armadilha colocada. Só você e seus aliados podem recolhê-la ou camuflá-la."
+    unknown: "&cEssa armadilha não existe mais no servidor; não pode ser colocada."
+    occupied: "&cJá existe uma armadilha nesse bloco."
+    limit: "&cVocê já tem &e{max}&c armadilhas colocadas; recolha alguma antes de colocar outra."
+    picked_up: "&a✔ Você recolheu a armadilha."
+  camouflage:
+    ok: "&a✔ Armadilha camuflada com &e{block}&a."
+    pending: "&a✔ Camuflagem salva (&e{block}&a); vai aparecer quando a armadilha se rearmar."
+    invalid: "&cEsse bloco não serve de camuflagem: tem que ser um cubo sólido, sem gravidade, sem inventário e que não seja outra armadilha."
 
 protection:
   not_breakable: "&cEsse bloco está protegido por uma armadilha — não pode ser quebrado."

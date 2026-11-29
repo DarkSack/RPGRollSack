@@ -135,4 +135,21 @@ class PlacedTrapTest {
 
         return location;
     }
+    @Test
+    void withOwnerKeepsEverythingElseAndOtherWithersKeepOwner() {
+        java.util.UUID owner = java.util.UUID.randomUUID();
+        PlacedTrap base = new PlacedTrap("p1", "t", "world", 1, 2, 3, null, null, null, TrapState.COOLDOWN, 4, 99,
+                null, org.bukkit.Material.STONE);
+
+        PlacedTrap owned = base.withOwner(owner);
+
+        assertEquals(owner, owned.owner());
+        assertEquals(org.bukkit.Material.STONE, owned.camouflage());
+        assertEquals(TrapState.COOLDOWN, owned.state());
+        assertEquals(4, owned.chargesRemaining());
+        assertEquals(99, owned.cooldownExpiresAtMillis());
+        assertEquals(owner, owned.withState(TrapState.ARMED).withCharges(1).withCooldownExpiresAt(0)
+                .withCamouflage(org.bukkit.Material.DIRT).owner());
+    }
+
 }

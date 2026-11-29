@@ -15,6 +15,7 @@ import com.sack.rpgroll.traps.engine.TrapEngine;
 import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.traps.listener.TrapBlockProtectionListener;
 import com.sack.rpgroll.traps.listener.TrapKillListener;
+import com.sack.rpgroll.traps.listener.TrapPlacementListener;
 import com.sack.rpgroll.traps.listener.TurretPlacementListener;
 import com.sack.rpgroll.traps.listener.TrapTriggerListener;
 import com.sack.rpgroll.traps.location.PlacedTrapManager;
@@ -128,7 +129,10 @@ public class TrapsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(
                 new TrapTriggerListener(trapManager, placedTrapManager, engine), this);
         getServer().getPluginManager().registerEvents(
-                new TrapBlockProtectionListener(trapManager, placedTrapManager, langManager), this);
+                new TrapBlockProtectionListener(this, trapManager, placedTrapManager, langManager), this);
+        // Trampas de jugador: colocar, camuflar y recoger.
+        getServer().getPluginManager().registerEvents(
+                new TrapPlacementListener(this, trapManager, placedTrapManager, engine, langManager), this);
         // Experiencia de credit: xp y colmillos de trampas con dueño que no muerden por su cuenta.
         getServer().getPluginManager().registerEvents(new TrapKillListener(placedTrapManager, engine), this);
 

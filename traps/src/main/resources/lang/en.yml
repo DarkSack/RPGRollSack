@@ -143,6 +143,16 @@ item:
 
 trap:
   notify: "&e⚠ &fYour trap &e{trap} &fwent off at &7{x}, {y}, {z}&f."
+  place:
+    ok: "&a✔ Trap placed. Only you and your allies can pick it up or camouflage it."
+    unknown: "&cThis trap no longer exists on the server; it can't be placed."
+    occupied: "&cThere is already a trap in that block."
+    limit: "&cYou already have &e{max}&c traps placed; pick one up before placing another."
+    picked_up: "&a✔ You picked up the trap."
+  camouflage:
+    ok: "&a✔ Trap camouflaged with &e{block}&a."
+    pending: "&a✔ Camouflage saved (&e{block}&a); it will show when the trap rearms."
+    invalid: "&cThat block can't be used as camouflage: it must be a full solid cube, without gravity, without an inventory, and not another trap."
 
 protection:
   not_breakable: "&cThat block is protected by a trap — it can't be broken."

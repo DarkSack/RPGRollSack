@@ -11,3 +11,6 @@ permissions:
   rpgrolltraps.admin.*:
     description: Acceso completo a comandos de trampas
     default: op
+  rpgrolltraps.limit.bypass:
+    description: Coloca trampas de jugador sin el límite players.max-traps-per-player
+    default: op

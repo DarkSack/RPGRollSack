@@ -103,6 +103,11 @@ public record PlacedTrap(
                 cooldownExpiresAtMillis, owner, newCamouflage);
     }
 
+    public PlacedTrap withOwner(UUID newOwner) {
+        return new PlacedTrap(placementId, trapId, world, x, y, z, x2, y2, z2, state, chargesRemaining,
+                cooldownExpiresAtMillis, newOwner, camouflage);
+    }
+
     public boolean isOwned() {
         return owner != null;
     }

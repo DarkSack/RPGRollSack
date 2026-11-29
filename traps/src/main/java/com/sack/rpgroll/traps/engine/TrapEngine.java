@@ -18,6 +18,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Entity;
@@ -205,13 +206,16 @@ public class TrapEngine {
 
     private void restoreDisguise(PlacedTrap placed, TrapDefinition definition) {
 
-        if (!definition.disguise().isActive()) {
+        // Trampa de jugador camuflada: al rearmarse se ve su camuflaje (pudo cambiarlo en cooldown).
+        Material visible = placed.isOwned() && placed.camouflage() != null ? placed.camouflage()
+                : definition.disguise().isActive() ? definition.disguise().visibleMaterial() : null;
+        if (visible == null) {
             return;
         }
 
         Location location = placed.primaryLocation();
         if (location != null) {
-            location.getBlock().setType(definition.disguise().visibleMaterial());
+            location.getBlock().setType(visible);
         }
     }
 
