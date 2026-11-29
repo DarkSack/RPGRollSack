@@ -126,7 +126,7 @@ public class TrapsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(
                 new TrapBlockProtectionListener(trapManager, placedTrapManager, langManager), this);
         // Experiencia de credit: xp y colmillos de trampas con dueño que no muerden por su cuenta.
-        getServer().getPluginManager().registerEvents(new TrapKillListener(), this);
+        getServer().getPluginManager().registerEvents(new TrapKillListener(placedTrapManager, engine), this);
 
         ChatPromptManager chatPromptManager = new ChatPromptManager(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);

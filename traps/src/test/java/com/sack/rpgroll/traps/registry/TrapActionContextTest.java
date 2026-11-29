@@ -14,10 +14,12 @@ import com.sack.rpgroll.traps.location.PlacedTrap;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.GameMode;
 import org.bukkit.World;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Zombie;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.PluginManager;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.Test;
@@ -129,5 +131,29 @@ class TrapActionContextTest {
         assertTrue(new TrapActionContext(unowned, definition, ally, engine, null, null).affects(ally, true));
         // Torreta: sin motor, mantiene su propio criterio de objetivo.
         assertTrue(new TrapActionContext(null, null, ally, null, null, "turret").affects(ally, true));
+    }
+
+    @Test
+    void harmfulActionsSkipStrangersInWorldsWithoutPvp() {
+        Plugin plugin = mock(Plugin.class);
+        when(plugin.getConfig()).thenReturn(new YamlConfiguration());
+        TrapEngine engine = new TrapEngine(plugin, mock(TrapManager.class), mock(PlacedTrapManager.class),
+                mock(TrapActionRegistry.class), mock(TrapConditionEvaluator.class));
+        PlacedTrap owned = new PlacedTrap("p1", "landmine", "world", 1, 2, 3, null, null, null, TrapState.ARMED, 3, 0,
+                UUID.randomUUID(), null);
+        World noPvp = mock(World.class);
+        when(noPvp.getPVP()).thenReturn(false);
+        Player stranger = mock(Player.class);
+        when(stranger.getUniqueId()).thenReturn(UUID.randomUUID());
+        when(stranger.getGameMode()).thenReturn(GameMode.SURVIVAL);
+        when(stranger.getWorld()).thenReturn(noPvp);
+        TrapActionContext ctx = new TrapActionContext(owned, definition, stranger, engine, null, null);
+
+        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(Bukkit::getPluginManager).thenReturn(mock(PluginManager.class));
+
+            assertFalse(ctx.affects(stranger, true));
+            assertTrue(ctx.affects(stranger, false));
+        }
     }
 }

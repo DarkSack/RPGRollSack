@@ -316,6 +316,11 @@ public final class BuiltinTrapActions {
                 return;
             }
 
+            // No se sabe si el efecto de RPGRoll-Effects es dañino: lo es salvo que la acción diga harmful: false.
+            if (!ctx.affects(target, Boolean.parseBoolean(action.param("harmful", "true")))) {
+                return;
+            }
+
             if (!EffectsIntegration.apply(effectId, target)) {
                 plugin.getLogger().warning("✘ No se pudo aplicar el efecto '" + effectId
                         + "' (RPGRoll-Effects ausente o efecto inexistente).");
@@ -398,6 +403,7 @@ public final class BuiltinTrapActions {
 
                 potionItem.setItemMeta(meta);
                 potion.setItem(potionItem);
+                TrapKillListener.markOwnedPotion(potion, ctx.placed());
                 potion.setVelocity(direction.multiply(speed));
                 return;
             }
@@ -742,7 +748,8 @@ public final class BuiltinTrapActions {
      * Daño con el crédito de la acción. Sin dueño y sin {@code credit} es el {@code damage(amount)} de siempre.
      * {@code knockback} en false devuelve la velocidad de antes del golpe (el daño sin causante también empuja).
      */
-    private static void hurt(TrapActionContext ctx, TrapAction action, LivingEntity victim, double amount,
+    // Visible en el paquete para las pruebas.
+    static void hurt(TrapActionContext ctx, TrapAction action, LivingEntity victim, double amount,
             boolean knockback) {
 
         PlacedTrap placed = ctx.placed();
@@ -756,10 +763,11 @@ public final class BuiltinTrapActions {
         if (credit == TrapCredit.OWNER) {
             victim.damage(amount, owner);
         } else {
-            victim.damage(amount);
+            // Antes del golpe: EntityDeathEvent salta dentro de damage(). Si no muere, la marca caduca sola.
             if (credit == TrapCredit.XP) {
                 TrapKillListener.markXpCredit(victim);
             }
+            victim.damage(amount);
         }
 
         if (before != null) {
