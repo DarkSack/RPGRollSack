@@ -50,6 +50,12 @@ public class PlacedTrapManager {
 
     public void load() {
 
+        // Quien escucha (los modelos de detalle) se entera de lo que se descarta y de lo que entra.
+        PlacedTrapListener current = listener;
+        if (current != null) {
+            placements.values().forEach(current::onRemoved);
+        }
+
         placements.clear();
         chunkIndex.clear();
         unreadableOwners.clear();
@@ -131,6 +137,9 @@ public class PlacedTrapManager {
 
                 placements.put(placementId, placed);
                 index(placed);
+                if (current != null) {
+                    current.onAdded(placed);
+                }
 
             } catch (Exception e) {
                 plugin.getLogger().warning(

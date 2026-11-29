@@ -289,4 +289,29 @@ class PlacedTrapManagerTest {
         assertFalse(manager.flushIfDirty());
         assertFalse(fileText().contains(p.placementId()));
     }
+
+    private void writeTraps(String... ids) throws Exception {
+        StringBuilder sb = new StringBuilder("locations:\n");
+        for (String id : ids) {
+            sb.append("  ").append(id).append(":\n    trap-id: landmine\n    world: world\n")
+                    .append("    x: 1\n    y: 2\n    z: 3\n    state: ARMED\n");
+        }
+        Files.writeString(new File(data, "locations.yml").toPath(), sb.toString());
+    }
+
+    @Test
+    void loadAvisaAlListenerDeBajasYAltas() throws Exception {
+        PlacedTrapManager manager = manager();
+        PlacedTrapListener listener = mock(PlacedTrapListener.class);
+        manager.setListener(listener);
+
+        writeTraps("a", "b");
+        manager.load();
+        org.mockito.Mockito.verify(listener, org.mockito.Mockito.times(2)).onAdded(org.mockito.ArgumentMatchers.any());
+
+        writeTraps("c");
+        manager.load();
+        org.mockito.Mockito.verify(listener, org.mockito.Mockito.times(2)).onRemoved(org.mockito.ArgumentMatchers.any());
+        org.mockito.Mockito.verify(listener, org.mockito.Mockito.times(3)).onAdded(org.mockito.ArgumentMatchers.any());
+    }
 }
