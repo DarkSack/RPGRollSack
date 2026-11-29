@@ -285,6 +285,12 @@ public class PlacedTrapManager {
         }
     }
 
+    private volatile PlacedTrapListener listener;
+
+    public void setListener(PlacedTrapListener listener) {
+        this.listener = listener;
+    }
+
     public PlacedTrap addPoint(String trapId, Location location, int initialCharges) {
 
         String placementId = UUID.randomUUID().toString().substring(0, 8);
@@ -298,6 +304,9 @@ public class PlacedTrapManager {
         placements.put(placementId, placed);
         index(placed);
         saveNow();
+        if (listener != null) {
+            listener.onAdded(placed);
+        }
 
         return placed;
     }
@@ -315,6 +324,9 @@ public class PlacedTrapManager {
         placements.put(placementId, placed);
         index(placed);
         saveNow();
+        if (listener != null) {
+            listener.onAdded(placed);
+        }
 
         return placed;
     }
@@ -328,6 +340,9 @@ public class PlacedTrapManager {
         if (removed) {
             unindex(old);
             saveNow();
+            if (listener != null) {
+                listener.onRemoved(old);
+            }
         }
 
         return removed;
@@ -350,6 +365,9 @@ public class PlacedTrapManager {
             markDirty();
         } else {
             saveNow();
+        }
+        if (listener != null && old.state() != placed.state()) {
+            listener.onStateChanged(old, placed);
         }
     }
 

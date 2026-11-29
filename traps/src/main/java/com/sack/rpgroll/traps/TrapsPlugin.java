@@ -45,9 +45,13 @@ public class TrapsPlugin extends JavaPlugin {
     private TurretEngine turretEngine;
     private LangManager langManager;
     private com.sack.rpgroll.traps.item.TrapRecipes trapRecipes;
+    private com.sack.rpgroll.traps.display.TrapDetailDisplays detailDisplays;
 
     @Override
     public void onDisable() {
+        if (detailDisplays != null) {
+            detailDisplays.removeAll();
+        }
         if (trapRecipes != null) {
             trapRecipes.unregisterAll();
         }
@@ -135,6 +139,12 @@ public class TrapsPlugin extends JavaPlugin {
                 new TrapPlacementListener(this, trapManager, placedTrapManager, engine, langManager), this);
         // Experiencia de credit: xp y colmillos de trampas con dueño que no muerden por su cuenta.
         getServer().getPluginManager().registerEvents(new TrapKillListener(placedTrapManager, engine), this);
+
+        // Modelo 3D visible sobre las trampas colocadas: se crea al cargar el chunk y se revela al disparar.
+        detailDisplays = new com.sack.rpgroll.traps.display.TrapDetailDisplays(this, placedTrapManager);
+        placedTrapManager.setListener(detailDisplays);
+        getServer().getPluginManager().registerEvents(detailDisplays, this);
+        detailDisplays.spawnLoaded();
 
         trapRecipes = new com.sack.rpgroll.traps.item.TrapRecipes(this, trapManager, langManager);
         trapRecipes.registerAll();
