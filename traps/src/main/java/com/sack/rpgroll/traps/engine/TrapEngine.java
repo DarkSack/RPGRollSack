@@ -220,7 +220,8 @@ public class TrapEngine {
         Bukkit.getScheduler().runTaskTimer(plugin, this::tick, intervalTicks, intervalTicks);
     }
 
-    private void tick() {
+    // Visible en el paquete para las pruebas; en el servidor lo llama el scheduler de start().
+    void tick() {
 
         long now = System.currentTimeMillis();
         List<PlacedTrap> snapshot = List.copyOf(placedTrapManager.getAll());
@@ -234,9 +235,8 @@ public class TrapEngine {
 
             TrapDefinition definition = definitionOpt.get();
 
-            // Chunk sin cargar: ni se rearma ni se busca a nadie (no se carga el chunk por una trampa).
-            World world = Bukkit.getWorld(placed.world());
-            if (world == null || !world.isChunkLoaded(placed.x() >> 4, placed.z() >> 4)) {
+            // Trampa de jugador en chunk sin cargar: ni se rearma ni busca a nadie. Las de mapa siguen como antes.
+            if (placed.isOwned() && !chunkLoaded(placed)) {
                 continue;
             }
 
@@ -265,10 +265,12 @@ public class TrapEngine {
         }
     }
 
-    /**
-     * Jugadores del mundo y, en trampas con dueño, también los mobs hostiles del radio. En las con dueño se salta
-     * a quien no le afecta (el dueño, un aliado) para no tapar a un intruso que esté al lado.
-     */
+    private static boolean chunkLoaded(PlacedTrap placed) {
+        World world = Bukkit.getWorld(placed.world());
+        return world != null && world.isChunkLoaded(placed.x() >> 4, placed.z() >> 4);
+    }
+
+    /** Jugadores del mundo y, en trampas con dueño, también los mobs hostiles del radio. */
     private List<LivingEntity> candidates(PlacedTrap placed, Location anchor, double radius) {
 
         List<LivingEntity> candidates = new ArrayList<>(anchor.getWorld().getPlayers());
@@ -280,10 +282,17 @@ public class TrapEngine {
                     candidates.add(living);
                 }
             }
-            candidates.removeIf(target -> !affects(placed, target));
         }
 
         return candidates;
+    }
+
+    /**
+     * En las de dueño se salta a quien no le afecta (el dueño, un aliado) para no tapar a un intruso que esté al lado.
+     * Se mira después de la distancia: las reglas consultan Guilds por reflexión y no merece hacerlo con los lejanos.
+     */
+    private boolean eligible(PlacedTrap placed, LivingEntity target) {
+        return !placed.isOwned() || affects(placed, target);
     }
 
     private Optional<LivingEntity> findNearby(PlacedTrap placed, TrapDefinition definition) {
@@ -294,8 +303,9 @@ public class TrapEngine {
         }
 
         for (LivingEntity target : candidates(placed, anchor, definition.radius())) {
-            if (placed.isZone() ? placed.contains(target.getLocation())
-                    : target.getLocation().distance(anchor) <= definition.radius()) {
+            boolean inRange = placed.isZone() ? placed.contains(target.getLocation())
+                    : target.getLocation().distance(anchor) <= definition.radius();
+            if (inRange && eligible(placed, target)) {
                 return Optional.of(target);
             }
         }
@@ -314,7 +324,7 @@ public class TrapEngine {
 
         for (LivingEntity target : candidates(placed, anchor, definition.radius())) {
 
-            if (target.getLocation().distance(anchor) > definition.radius()) {
+            if (target.getLocation().distance(anchor) > definition.radius() || !eligible(placed, target)) {
                 continue;
             }
 
