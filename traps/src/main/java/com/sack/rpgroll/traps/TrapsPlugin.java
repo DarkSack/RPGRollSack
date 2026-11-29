@@ -91,7 +91,7 @@ public class TrapsPlugin extends JavaPlugin {
         new DirectoryCreator(this).create(List.of("bedrock", "blockbench"));
         new ResourceCopier(this).copyDirectories(List.of("bedrock", "blockbench"));
         if (com.sack.rpgroll.common.assets.ModuleAssetSync.registerEmbeddedPack(this)) {
-            getLogger().info("✔ Modelos registrados en SackResourcePack (aplica con /srp rebuild).");
+            getLogger().info("✔ Modelos registrados en SackResourcePack (aplica con /srp publish).");
         }
 
         trapManager = new TrapManager(this);
