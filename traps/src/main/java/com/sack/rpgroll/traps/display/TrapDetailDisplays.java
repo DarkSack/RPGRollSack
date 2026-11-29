@@ -74,7 +74,10 @@ public final class TrapDetailDisplays implements Listener, PlacedTrapListener {
     public void onChunkUnload(ChunkUnloadEvent event) {
         for (PlacedTrap placed : placedTraps.inChunk(event.getWorld().getName(), event.getChunk().getX(),
                 event.getChunk().getZ())) {
-            remove(placed.placementId());
+            // inChunk incluye las trampas cuyo radio llega al chunk: solo se quitan las que están en él.
+            if (placed.x() >> 4 == event.getChunk().getX() && placed.z() >> 4 == event.getChunk().getZ()) {
+                remove(placed.placementId());
+            }
         }
     }
 
@@ -150,7 +153,7 @@ public final class TrapDetailDisplays implements Listener, PlacedTrapListener {
         display.setInterpolationDelay(0);
         display.setInterpolationDuration(REVEAL_TICKS);
         // Cuaternión unidad (0,0,0,1): uno a cero no pinta nada.
-        display.setTransformation(new Transformation(new Vector3f(0f, (float) pose.yOffset(), 0f),
+        display.setTransformation(new Transformation(new Vector3f(0f, (float) pose.translationY(), 0f),
                 new Quaternionf(0, 0, 0, 1), new Vector3f((float) pose.scale()), new Quaternionf(0, 0, 0, 1)));
     }
 }

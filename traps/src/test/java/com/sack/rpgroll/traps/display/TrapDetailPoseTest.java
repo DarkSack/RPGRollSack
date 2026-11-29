@@ -32,11 +32,18 @@ class TrapDetailPoseTest {
 
     @Test
     void reveladaEsEscalaUnoYUnoDeAltura() {
-        assertEquals(new TrapDetailPose(1.0, 1.0), TrapDetailPose.revealed());
+        assertEquals(new TrapDetailPose(1.0, 0.0), TrapDetailPose.revealed());
     }
 
     @Test
     void detailFullHaceLaArmadaIgualALaRevelada() {
         assertEquals(TrapDetailPose.revealed(), TrapDetailPose.armed(config(0.3, -0.2, true)));
+    }
+
+    @Test
+    void traslacionEsAlturaDeLaBaseMasMediaEscala() {
+        // El modelo se dibuja centrado en la entidad: la base queda en yOffset sobre la cara del bloque.
+        assertEquals(0.5, TrapDetailPose.revealed().translationY(), 1e-9);
+        assertEquals(0.25 - 0.0922, new TrapDetailPose(0.5, -0.0922).translationY(), 1e-9);
     }
 }

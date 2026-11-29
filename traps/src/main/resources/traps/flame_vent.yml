@@ -45,6 +45,9 @@ chain: []
 item:
   player-placeable: true
   block: NETHER_BRICKS
+  # Altura de la base del modelo sobre la cara del bloque: asoma ~1,5 píxeles.
+  detail:
+    y-offset: -0.0422
   recipe:
     shape:
       - "BFB"

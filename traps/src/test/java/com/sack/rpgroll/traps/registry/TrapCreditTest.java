@@ -17,10 +17,16 @@ class TrapCreditTest {
     }
 
     @Test
-    void ownerOfflineFallsBackToXp() {
-        assertEquals(TrapCredit.XP, TrapCredit.effective(TrapCredit.OWNER, false));
-        assertEquals(TrapCredit.OWNER, TrapCredit.effective(TrapCredit.OWNER, true));
-        assertEquals(TrapCredit.XP, TrapCredit.effective(TrapCredit.XP, false));
-        assertEquals(TrapCredit.NONE, TrapCredit.effective(TrapCredit.NONE, true));
+    void ownerOfflineFallsBackToXpOnlyWhenExplicit() {
+        assertEquals(TrapCredit.XP, TrapCredit.effective(TrapCredit.OWNER, true, false));
+        assertEquals(TrapCredit.OWNER, TrapCredit.effective(TrapCredit.OWNER, true, true));
+        assertEquals(TrapCredit.XP, TrapCredit.effective(TrapCredit.XP, true, false));
+        assertEquals(TrapCredit.NONE, TrapCredit.effective(TrapCredit.NONE, false, true));
+    }
+
+    @Test
+    void implicitOwnerOfflineGivesNoCredit() {
+        assertEquals(TrapCredit.NONE, TrapCredit.effective(TrapCredit.OWNER, false, false));
+        assertEquals(TrapCredit.OWNER, TrapCredit.effective(TrapCredit.OWNER, false, true));
     }
 }

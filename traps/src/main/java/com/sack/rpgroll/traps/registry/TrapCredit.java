@@ -30,8 +30,11 @@ public enum TrapCredit {
         }
     }
 
-    /** Con el dueño desconectado no hay a quién atribuir la muerte: se queda en la experiencia. */
-    public static TrapCredit effective(TrapCredit credit, boolean ownerOnline) {
-        return credit == OWNER && !ownerOnline ? XP : credit;
+    /**
+     * Con el dueño desconectado no hay a quién atribuir la muerte: un {@code credit: owner} explícito cae a la
+     * experiencia; el implícito, a sin causante.
+     */
+    public static TrapCredit effective(TrapCredit credit, boolean explicit, boolean ownerOnline) {
+        return credit == OWNER && !ownerOnline ? (explicit ? XP : NONE) : credit;
     }
 }

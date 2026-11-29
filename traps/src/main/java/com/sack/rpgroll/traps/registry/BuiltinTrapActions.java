@@ -279,7 +279,7 @@ public final class BuiltinTrapActions {
         });
 
         registry.register("FIRE", (action, ctx) -> {
-            Player target = ctx.triggeringPlayer();
+            LivingEntity target = ctx.target();
             if (target != null && ctx.affects(target, true)) {
                 target.setFireTicks(Integer.parseInt(action.param("ticks", "60")));
             }
@@ -287,7 +287,7 @@ public final class BuiltinTrapActions {
 
         registry.register("TELEPORT", (action, ctx) -> {
 
-            Player target = ctx.triggeringPlayer();
+            LivingEntity target = ctx.target();
             if (target == null) {
                 return;
             }
@@ -755,8 +755,9 @@ public final class BuiltinTrapActions {
         PlacedTrap placed = ctx.placed();
         boolean owned = placed != null && placed.isOwned();
         Player owner = owned ? Bukkit.getPlayer(placed.owner()) : null;
-        TrapCredit credit = TrapCredit.effective(TrapCredit.parse(action.params().get("credit"), owned),
-                owner != null);
+        String rawCredit = action.params().get("credit");
+        TrapCredit credit = TrapCredit.effective(TrapCredit.parse(rawCredit, owned),
+                rawCredit != null && !rawCredit.isBlank(), owner != null);
 
         Vector before = knockback ? null : victim.getVelocity();
 

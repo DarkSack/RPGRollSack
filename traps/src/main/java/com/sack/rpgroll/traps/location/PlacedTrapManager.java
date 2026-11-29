@@ -122,6 +122,13 @@ public class PlacedTrapManager {
                     }
                 }
 
+                long expiresAt = entry.getLong("cooldown-expires-at", 0);
+                // Caída tras el disparo: se carga como cooldown vencido; el primer tick la rearma y restaura el camuflaje.
+                if (state == TrapState.TRIGGERED) {
+                    state = TrapState.COOLDOWN;
+                    expiresAt = 0;
+                }
+
                 PlacedTrap placed = new PlacedTrap(
                         placementId,
                         entry.getString("trap-id"),
@@ -132,7 +139,7 @@ public class PlacedTrapManager {
                         x2, y2, z2,
                         state,
                         entry.getInt("charges-remaining", -1),
-                        entry.getLong("cooldown-expires-at", 0),
+                        expiresAt,
                         owner, camouflage);
 
                 placements.put(placementId, placed);

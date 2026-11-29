@@ -42,6 +42,9 @@ chain: []
 item:
   player-placeable: true
   block: PACKED_MUD
+  # Altura de la base del modelo sobre la cara del bloque: asoma ~1,5 píxeles.
+  detail:
+    y-offset: -0.0922
   recipe:
     shape:
       - "I I"

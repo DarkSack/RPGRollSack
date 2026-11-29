@@ -32,6 +32,9 @@ chain: []
 item:
   player-placeable: true
   block: WAXED_CUT_COPPER
+  # Altura de la base del modelo sobre la cara del bloque: asoma ~1,5 píxeles.
+  detail:
+    y-offset: -0.4314
   recipe:
     shape:
       - " L "

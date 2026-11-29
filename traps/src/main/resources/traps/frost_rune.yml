@@ -48,6 +48,9 @@ chain: []
 item:
   player-placeable: true
   block: PACKED_ICE
+  # Altura de la base del modelo sobre la cara del bloque: asoma ~1,5 píxeles.
+  detail:
+    y-offset: -0.1125
   recipe:
     shape:
       - " S "

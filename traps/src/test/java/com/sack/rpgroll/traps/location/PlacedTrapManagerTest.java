@@ -65,6 +65,27 @@ class PlacedTrapManagerTest {
         assertTrue(saved.contains("locations.viva"));
     }
 
+    /** Una caída entre el disparo y el rearme deja TRIGGERED en disco: se carga en COOLDOWN ya vencido para que el tick la rearme. */
+    @Test
+    void triggeredPlacementLoadsAsExpiredCooldown() throws Exception {
+        Files.writeString(new File(data, "locations.yml").toPath(), """
+                locations:
+                  atascada:
+                    trap-id: landmine
+                    world: world
+                    x: 1
+                    y: 2
+                    z: 3
+                    state: TRIGGERED
+                    cooldown-expires-at: 999999999999
+                """);
+        PlacedTrapManager manager = manager();
+        manager.load();
+        PlacedTrap placed = manager.get("atascada").get();
+        assertEquals(TrapState.COOLDOWN, placed.state());
+        assertEquals(0L, placed.cooldownExpiresAtMillis());
+    }
+
     @Test
     void oldFileLoadsWithoutOwner() throws Exception {
         Files.writeString(new File(data, "locations.yml").toPath(), """

@@ -57,7 +57,7 @@ public class TrapsPlugin extends JavaPlugin {
         }
         // Cargas y cooldowns diferidos: se escriben ya, en síncrono, antes de salir.
         if (placedTrapManager != null) {
-            placedTrapManager.flushIfDirty();
+            placedTrapManager.saveNow();
         }
         // Lo que haya en un cofre de munición abierto se guarda antes de que se cierre solo.
         com.sack.rpgroll.traps.gui.turret.TurretAmmoGUI.closeAll();
