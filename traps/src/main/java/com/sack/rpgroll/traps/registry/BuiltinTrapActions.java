@@ -3,6 +3,11 @@ package com.sack.rpgroll.traps.registry;
 import com.sack.rpgroll.traps.integration.EffectsIntegration;
 import com.sack.rpgroll.common.integration.ParticlesIntegration;
 import com.sack.rpgroll.traps.integration.ItemsIntegration;
+import com.sack.rpgroll.traps.TrapsPlugin;
+import com.sack.rpgroll.traps.access.Allies;
+import com.sack.rpgroll.traps.core.TrapAction;
+import com.sack.rpgroll.traps.listener.TrapKillListener;
+import com.sack.rpgroll.traps.location.PlacedTrap;
 import com.sack.rpgroll.util.ComponentUtils;
 
 import org.bukkit.inventory.meta.ItemMeta;
@@ -37,6 +42,9 @@ import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.potion.PotionEffectTypeCategory;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
@@ -168,15 +176,29 @@ public final class BuiltinTrapActions {
             }
         });
 
+        /**
+         * {@code credit}: none|xp|owner (ver {@link TrapCredit}). {@code knockback: false} no empuja.
+         * {@code area: on-top} daña a todo lo que tenga los pies sobre el bloque de la trampa (pinchos), no solo
+         * al que la pisó.
+         */
         registry.register("DAMAGE", (action, ctx) -> {
 
-            LivingEntity target = ctx.target();
-            if (target == null) {
-                return;
+            double amount = Double.parseDouble(action.param("amount", "4"));
+            boolean knockback = Boolean.parseBoolean(action.param("knockback", "true"));
+
+            List<LivingEntity> victims = new ArrayList<>();
+
+            if ("on-top".equalsIgnoreCase(action.param("area", ""))) {
+                victims.addAll(onTopOf(ctx.anchorLocation()));
+            } else if (ctx.target() != null) {
+                victims.add(ctx.target());
             }
 
-            double amount = Double.parseDouble(action.param("amount", "4"));
-            target.damage(amount);
+            for (LivingEntity victim : victims) {
+                if (ctx.affects(victim, true)) {
+                    hurt(ctx, action, victim, amount, knockback);
+                }
+            }
         });
 
         registry.register("HEAL", (action, ctx) -> {
@@ -206,8 +228,12 @@ public final class BuiltinTrapActions {
 
             World world = location.getWorld();
             Location center = location.clone().add(0.5, 0.5, 0.5);
+            boolean owned = ctx.placed() != null && ctx.placed().isOwned();
 
-            world.createExplosion(center, power, fire, breakBlocks);
+            // Con dueño no hay explosión vanilla: no rompe bloques, no prende fuego y no daña a sus aliados.
+            if (!owned) {
+                world.createExplosion(center, power, fire, breakBlocks);
+            }
 
             // Con break-blocks en false la explosión de Bukkit queda casi
             // invisible: sin cráter no hay nada que mirar y parece que la
@@ -223,10 +249,21 @@ public final class BuiltinTrapActions {
             // y no un simple golpe.
             double knockback = Double.parseDouble(action.param("knockback", "1.0"));
 
-            if (knockback > 0) {
+            if (knockback > 0 || owned) {
                 for (org.bukkit.entity.Entity nearby : world.getNearbyEntities(center, power, power, power)) {
 
-                    if (!(nearby instanceof LivingEntity living)) {
+                    if (!(nearby instanceof LivingEntity living) || !ctx.affects(living, true)) {
+                        continue;
+                    }
+
+                    if (owned) {
+                        if (living.getLocation().distanceSquared(center) > power * power) {
+                            continue;
+                        }
+                        hurt(ctx, action, living, power * 2, true);
+                    }
+
+                    if (knockback <= 0) {
                         continue;
                     }
 
@@ -243,7 +280,7 @@ public final class BuiltinTrapActions {
 
         registry.register("FIRE", (action, ctx) -> {
             Player target = ctx.triggeringPlayer();
-            if (target != null) {
+            if (target != null && ctx.affects(target, true)) {
                 target.setFireTicks(Integer.parseInt(action.param("ticks", "60")));
             }
         });
@@ -290,7 +327,7 @@ public final class BuiltinTrapActions {
             Location location = ctx.anchorLocation();
             Player target = ctx.triggeringPlayer();
 
-            if (location == null || target == null) {
+            if (location == null || target == null || !ctx.affects(target, true)) {
                 return;
             }
 
@@ -332,7 +369,7 @@ public final class BuiltinTrapActions {
             Location location = ctx.anchorLocation();
             LivingEntity target = ctx.target();
 
-            if (location == null || location.getWorld() == null || target == null) {
+            if (location == null || location.getWorld() == null || target == null || !ctx.affects(target, true)) {
                 return;
             }
 
@@ -389,7 +426,7 @@ public final class BuiltinTrapActions {
             Location location = ctx.anchorLocation();
             LivingEntity target = ctx.target();
 
-            if (location == null || location.getWorld() == null || target == null) {
+            if (location == null || location.getWorld() == null || target == null || !ctx.affects(target, true)) {
                 return;
             }
 
@@ -411,7 +448,7 @@ public final class BuiltinTrapActions {
             world.playSound(location, Sound.ENTITY_WARDEN_SONIC_BOOM, 1.0f, 1.0f);
             world.playSound(targetLocation, Sound.ENTITY_WARDEN_SONIC_BOOM, 1.0f, 1.0f);
 
-            target.damage(amount);
+            hurt(ctx, action, target, amount, true);
             target.setVelocity(direction.multiply(1.5).setY(0.4));
         });
 
@@ -441,6 +478,9 @@ public final class BuiltinTrapActions {
             double spacing = Double.parseDouble(action.param("spacing", "1.2"));
             double damage = Double.parseDouble(action.param("damage", "0"));
             boolean ring = Boolean.parseBoolean(action.param("ring", "false"));
+            boolean owned = ctx.placed() != null && ctx.placed().isOwned();
+            // Con dueño el mordisco vanilla se cancela (TrapKillListener) y se reparte aquí: 6 es el de vanilla.
+            double ownedDamage = damage > 0 ? damage : 6;
 
             for (int i = 0; i < count; i++) {
 
@@ -473,10 +513,23 @@ public final class BuiltinTrapActions {
 
                 Bukkit.getScheduler().runTaskLater(ctx.engine().getPlugin(), () -> {
 
-                    EvokerFangs fangs = world.spawn(fangSpot, EvokerFangs.class);
+                    if (owned) {
+                        world.spawn(fangSpot, EvokerFangs.class, fangs -> fangs.getPersistentDataContainer()
+                                .set(TrapKillListener.OWNED_FANGS, PersistentDataType.BYTE, (byte) 1));
 
-                    if (damage > 0 && target != null && target.getLocation().distanceSquared(fangSpot) <= 4.0) {
-                        target.damage(damage);
+                        for (org.bukkit.entity.Entity nearby : world.getNearbyEntities(fangSpot, 2, 2, 2)) {
+                            if (nearby instanceof LivingEntity living
+                                    && living.getLocation().distanceSquared(fangSpot) <= 4.0
+                                    && ctx.affects(living, true)) {
+                                hurt(ctx, action, living, ownedDamage, true);
+                            }
+                        }
+                    } else {
+                        world.spawn(fangSpot, EvokerFangs.class);
+
+                        if (damage > 0 && target != null && target.getLocation().distanceSquared(fangSpot) <= 4.0) {
+                            target.damage(damage);
+                        }
                     }
 
                     world.spawnParticle(Particle.CRIT, fangSpot.clone().add(0, 0.5, 0), 12, 0.2, 0.3, 0.2, 0.05);
@@ -536,7 +589,7 @@ public final class BuiltinTrapActions {
                 return;
             }
 
-            ctx.engine().forceTrigger(targetPlacementId, ctx.triggeringPlayer());
+            ctx.engine().forceTrigger(targetPlacementId, ctx.target());
         });
 
         registry.register("REDSTONE_PULSE", (action, ctx) -> {
@@ -621,6 +674,126 @@ public final class BuiltinTrapActions {
             }
         });
 
+        /** Efecto de poción vanilla en el objetivo. Dañina (respeta PvP y aliados) si el efecto es de los malos. */
+        registry.register("POTION", (action, ctx) -> {
+
+            LivingEntity target = ctx.target();
+            PotionEffectType type = PotionEffectType.getByName(action.param("effect", "").trim()
+                    .toUpperCase(Locale.ROOT));
+
+            if (type == null) {
+                plugin.getLogger().warning("✘ POTION con 'effect' inválido en '" + ctx.sourceId() + "': "
+                        + action.param("effect", ""));
+                return;
+            }
+
+            if (target == null || !ctx.affects(target, type.getCategory() == PotionEffectTypeCategory.HARMFUL)) {
+                return;
+            }
+
+            target.addPotionEffect(new PotionEffect(type, Integer.parseInt(action.param("duration-ticks", "100")),
+                    Integer.parseInt(action.param("amplifier", "0"))));
+        });
+
+        /** Aviso al dueño y a sus aliados conectados de que su trampa saltó. Sin dueño no hace nada. */
+        registry.register("NOTIFY_OWNER", (action, ctx) -> {
+
+            PlacedTrap placed = ctx.placed();
+            if (placed == null || !placed.isOwned() || !(plugin instanceof TrapsPlugin traps)) {
+                return;
+            }
+
+            String trap = ctx.definition() != null ? ctx.definition().displayName() : ctx.sourceId();
+
+            for (Player online : Bukkit.getOnlinePlayers()) {
+                if (Allies.isAlly(placed.owner(), online.getUniqueId())) {
+                    traps.getLangManager().send(online, "trap.notify", "trap", trap, "x", placed.x(),
+                            "y", placed.y(), "z", placed.z());
+                }
+            }
+        });
+
+        /** Solo el rayo y su trueno; el daño va en un DAMAGE aparte. */
+        registry.register("LIGHTNING", (action, ctx) -> {
+            LivingEntity target = ctx.target();
+            if (target != null) {
+                target.getWorld().strikeLightningEffect(target.getLocation());
+            }
+        });
+
+        registry.register("FREEZE", (action, ctx) -> {
+            LivingEntity target = ctx.target();
+            if (target != null && ctx.affects(target, true)) {
+                target.setFreezeTicks(Integer.parseInt(action.param("ticks", "140")));
+            }
+        });
+
+        registry.register("GLOW", (action, ctx) -> {
+            LivingEntity target = ctx.target();
+            if (target != null) {
+                target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING,
+                        Integer.parseInt(action.param("ticks", "100")), 0));
+            }
+        });
+
+    }
+
+    /**
+     * Daño con el crédito de la acción. Sin dueño y sin {@code credit} es el {@code damage(amount)} de siempre.
+     * {@code knockback} en false devuelve la velocidad de antes del golpe (el daño sin causante también empuja).
+     */
+    private static void hurt(TrapActionContext ctx, TrapAction action, LivingEntity victim, double amount,
+            boolean knockback) {
+
+        PlacedTrap placed = ctx.placed();
+        boolean owned = placed != null && placed.isOwned();
+        Player owner = owned ? Bukkit.getPlayer(placed.owner()) : null;
+        TrapCredit credit = TrapCredit.effective(TrapCredit.parse(action.params().get("credit"), owned),
+                owner != null);
+
+        Vector before = knockback ? null : victim.getVelocity();
+
+        if (credit == TrapCredit.OWNER) {
+            victim.damage(amount, owner);
+        } else {
+            victim.damage(amount);
+            if (credit == TrapCredit.XP) {
+                TrapKillListener.markXpCredit(victim);
+            }
+        }
+
+        if (before != null) {
+            victim.setVelocity(before);
+        }
+    }
+
+    /** Todo lo vivo con los pies sobre la cara de arriba del bloque. */
+    private static List<LivingEntity> onTopOf(Location block) {
+
+        List<LivingEntity> victims = new ArrayList<>();
+
+        if (block == null || block.getWorld() == null) {
+            return victims;
+        }
+
+        int bx = block.getBlockX();
+        int by = block.getBlockY();
+        int bz = block.getBlockZ();
+
+        for (org.bukkit.entity.Entity nearby : block.getWorld()
+                .getNearbyEntities(new BoundingBox(bx, by + 1, bz, bx + 1, by + 1.5, bz + 1))) {
+            Location feet = nearby.getLocation();
+            if (nearby instanceof LivingEntity living && onTop(bx, by, bz, feet.getX(), feet.getY(), feet.getZ())) {
+                victims.add(living);
+            }
+        }
+
+        return victims;
+    }
+
+    /** Pies dentro de la caja x..x+1, y+1..y+1.5, z..z+1 del bloque (bx, by, bz). */
+    static boolean onTop(int bx, int by, int bz, double x, double y, double z) {
+        return x >= bx && x <= bx + 1 && y >= by + 1 && y <= by + 1.5 && z >= bz && z <= bz + 1;
     }
 
     private static Material parseMaterial(String raw, Material fallback) {

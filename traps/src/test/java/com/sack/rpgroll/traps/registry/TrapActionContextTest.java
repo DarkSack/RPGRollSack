@@ -4,12 +4,20 @@ import com.sack.rpgroll.traps.core.TrapAction;
 import com.sack.rpgroll.traps.core.TrapBlockConfig;
 import com.sack.rpgroll.traps.core.TrapDefinition;
 import com.sack.rpgroll.traps.core.TrapDisguiseConfig;
+import com.sack.rpgroll.traps.core.TrapManager;
+import com.sack.rpgroll.traps.core.TrapState;
 import com.sack.rpgroll.traps.core.TrapTrigger;
+import com.sack.rpgroll.traps.condition.TrapConditionEvaluator;
+import com.sack.rpgroll.traps.engine.TrapEngine;
+import com.sack.rpgroll.traps.location.PlacedTrapManager;
 import com.sack.rpgroll.traps.location.PlacedTrap;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Zombie;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.Test;
@@ -17,13 +25,17 @@ import org.mockito.MockedStatic;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
 
 class TrapActionContextTest {
 
@@ -96,5 +108,26 @@ class TrapActionContextTest {
         TrapActionContext ctx = new TrapActionContext(null, null, mock(LivingEntity.class), null, null, "turret-1");
 
         assertEquals("turret-1", ctx.sourceId());
+    }
+
+    @Test
+    void contextAffectsUsesRules() {
+        UUID owner = UUID.randomUUID();
+        Plugin plugin = mock(Plugin.class);
+        when(plugin.getConfig()).thenReturn(new YamlConfiguration());
+        TrapEngine engine = new TrapEngine(plugin, mock(TrapManager.class), mock(PlacedTrapManager.class),
+                mock(TrapActionRegistry.class), mock(TrapConditionEvaluator.class));
+        PlacedTrap owned = new PlacedTrap("p1", "landmine", "world", 1, 2, 3, null, null, null, TrapState.ARMED, 3, 0,
+                owner, null);
+        PlacedTrap unowned = new PlacedTrap("p2", "landmine", "world", 1, 2, 3, null, null, null, TrapState.ARMED, 3,
+                0);
+        Player ally = mock(Player.class);
+        when(ally.getUniqueId()).thenReturn(owner);
+
+        assertFalse(new TrapActionContext(owned, definition, ally, engine, null, null).affects(ally, true));
+        assertTrue(new TrapActionContext(owned, definition, ally, engine, null, null).affects(mock(Zombie.class), true));
+        assertTrue(new TrapActionContext(unowned, definition, ally, engine, null, null).affects(ally, true));
+        // Torreta: sin motor, mantiene su propio criterio de objetivo.
+        assertTrue(new TrapActionContext(null, null, ally, null, null, "turret").affects(ally, true));
     }
 }

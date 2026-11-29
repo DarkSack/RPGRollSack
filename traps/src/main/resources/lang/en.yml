@@ -129,6 +129,9 @@ camera:
   named: "&a✔ The camera is now called &e{name}&a."
   bad_name: "&cThat name will not do; the camera is left unnamed."
 
+trap:
+  notify: "&e⚠ &fYour trap &e{trap} &fwent off at &7{x}, {y}, {z}&f."
+
 protection:
   not_breakable: "&cThat block is protected by a trap — it can't be broken."
   missing_key: "&cYou need the right key to break that block."
