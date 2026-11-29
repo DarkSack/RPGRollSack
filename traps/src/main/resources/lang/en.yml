@@ -142,6 +142,33 @@ item:
   lore_place: "&7Place it on the ground to arm it; Shift + right-click with a block camouflages it."
 
 trap:
+  landmine:
+    name: "&cLandmine"
+    lore: "&7Blows up when stepped on.\n&7If it is yours, it breaks no blocks."
+  bear_trap:
+    name: "&6Bear Trap"
+    lore: "&7Bites whoever steps on it and pins\n&7them in place for three seconds."
+  flame_vent:
+    name: "&cFlame Vent"
+    lore: "&7Step on it and a column of fire shoots up."
+  frost_rune:
+    name: "&bFrost Rune"
+    lore: "&7Freezes and slows anyone who gets close."
+  tripwire_alarm:
+    name: "&eTripwire Alarm"
+    lore: "&7Deals no damage: it marks the intruder\n&7and warns you and your allies."
+  tesla_coil:
+    name: "&3Tesla Coil"
+    lore: "&7Strikes anyone who gets close with lightning."
+  iron_spikes:
+    name: "&7Iron Spikes"
+    lore: "&7Hurt whatever stands on them every second.\n&7Mobs drop no experience."
+  gold_spikes:
+    name: "&6Gold Spikes"
+    lore: "&7Hurt whatever stands on them every second.\n&7Mobs drop their experience."
+  diamond_spikes:
+    name: "&bDiamond Spikes"
+    lore: "&7They hit as if it were you: experience\n&7and player loot while you are online."
   notify: "&e⚠ &fYour trap &e{trap} &fwent off at &7{x}, {y}, {z}&f."
   place:
     ok: "&a✔ Trap placed. Only you and your allies can pick it up or camouflage it."

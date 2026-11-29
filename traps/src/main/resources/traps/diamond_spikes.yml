@@ -1,0 +1,45 @@
+# Pinchos de diamante: el golpe cuenta como del dueño si está conectado (experiencia y botín de jugador); sin él, como los de oro.
+# Pieza de granja: cada segundo daña a todo lo que tenga los pies encima del bloque y no empuja,
+# para que los mobs se queden quietos hasta morir. El detalle se ve entero, no enterrado.
+id: diamond_spikes
+display-name: "&bPinchos de Diamante"
+description: "Golpean en nombre del dueño: experiencia y botín de jugador."
+icon: DIAMOND
+model: "rpgroll_traps:trap/diamond_spikes"
+
+# PROXIMITY lo revisa el motor cada engine.tick-interval-ticks (20 = 1 s). El radio, medido desde la
+# esquina del bloque, cubre a cualquiera que esté encima; el daño solo alcanza a los de arriba.
+trigger:
+  type: PROXIMITY
+
+radius: 2.0
+conditions: []
+
+actions:
+  - type: DAMAGE
+    params:
+      amount: "6"
+      credit: owner
+      knockback: "false"
+      area: on-top
+
+# Un poco menos de 1 s a propósito: el tick que rearma llega cada ~1000 ms, y con 1000 justos a veces
+# llega 1-2 ms antes de que caduque, así que el golpe caería cada 2 s.
+cooldown-millis: 900
+charges: -1
+chain: []
+
+item:
+  player-placeable: true
+  block: SMOOTH_STONE
+  detail:
+    full: true
+  recipe:
+    shape:
+      - "D D"
+      - "DOD"
+      - "SSS"
+    keys:
+      D: DIAMOND
+      O: OBSIDIAN
+      S: SMOOTH_STONE_SLAB

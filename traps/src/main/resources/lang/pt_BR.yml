@@ -142,6 +142,33 @@ item:
   lore_place: "&7Coloque-a no chão para armá-la; Shift + clique direito com um bloco a camufla."
 
 trap:
+  landmine:
+    name: "&cMina Terrestre"
+    lore: "&7Explode quando alguém pisa nela.\n&7Se for sua, não quebra blocos."
+  bear_trap:
+    name: "&6Armadilha de Urso"
+    lore: "&7Morde quem pisa nela e deixa\n&7a vítima presa por três segundos."
+  flame_vent:
+    name: "&cRespiradouro de Chamas"
+    lore: "&7Ao pisar, sobe uma coluna de fogo."
+  frost_rune:
+    name: "&bRuna de Gelo"
+    lore: "&7Congela e deixa lento quem se aproxima."
+  tripwire_alarm:
+    name: "&eAlarme de Linha"
+    lore: "&7Não causa dano: marca o intruso\n&7e avisa você e seus aliados."
+  tesla_coil:
+    name: "&3Bobina Tesla"
+    lore: "&7Lança um raio em quem se aproxima."
+  iron_spikes:
+    name: "&7Espinhos de Ferro"
+    lore: "&7Ferem a cada segundo o que estiver em cima.\n&7Os mobs não soltam experiência."
+  gold_spikes:
+    name: "&6Espinhos de Ouro"
+    lore: "&7Ferem a cada segundo o que estiver em cima.\n&7Os mobs soltam sua experiência."
+  diamond_spikes:
+    name: "&bEspinhos de Diamante"
+    lore: "&7Golpeiam como se fosse você: experiência\n&7e saque de jogador enquanto estiver online."
   notify: "&e⚠ &fSua armadilha &e{trap} &fdisparou em &7{x}, {y}, {z}&f."
   place:
     ok: "&a✔ Armadilha colocada. Só você e seus aliados podem recolhê-la ou camuflá-la."

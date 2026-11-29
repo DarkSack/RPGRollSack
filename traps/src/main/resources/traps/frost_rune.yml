@@ -1,0 +1,59 @@
+# Runa de escarcha: una losa grabada que congela a quien se acerque y le frena el paso.
+id: frost_rune
+display-name: "&bRuna de Escarcha"
+description: "Congela a quien se acerca."
+icon: PACKED_ICE
+model: "rpgroll_traps:trap/frost_rune"
+
+trigger:
+  type: PROXIMITY
+
+radius: 2.0
+conditions: []
+
+actions:
+  - type: SOUND
+    params:
+      sound: BLOCK_POWDER_SNOW_BREAK
+      volume: "1.4"
+      pitch: "0.7"
+  - type: SOUND
+    params:
+      sound: BLOCK_AMETHYST_BLOCK_CHIME
+      volume: "1.0"
+      pitch: "1.6"
+  - type: PARTICLE
+    params:
+      particle: SNOWFLAKE
+      count: "50"
+      offset-x: "1.2"
+      offset-y: "0.6"
+      offset-z: "1.2"
+      speed: "0.02"
+  # Como si hubiera caído en nieve polvo: con 140 o más empieza a hacer daño de frío.
+  - type: FREEZE
+    params:
+      ticks: "220"
+  # Lentitud II durante 5 s.
+  - type: POTION
+    params:
+      effect: SLOWNESS
+      duration-ticks: "100"
+      amplifier: "1"
+
+cooldown-millis: 10000
+charges: 5
+chain: []
+
+item:
+  player-placeable: true
+  block: PACKED_ICE
+  recipe:
+    shape:
+      - " S "
+      - "PLP"
+      - " S "
+    keys:
+      S: SNOWBALL
+      P: PACKED_ICE
+      L: LAPIS_LAZULI

@@ -1,0 +1,55 @@
+# Respiradero de llamas: al pisar la rejilla sale una columna de fuego que prende a quien esté encima.
+id: flame_vent
+display-name: "&cRespiradero de Llamas"
+description: "Escupe fuego al pisarlo."
+icon: FIRE_CHARGE
+model: "rpgroll_traps:trap/flame_vent"
+
+trigger:
+  type: PRESSURE
+
+radius: 0.5
+conditions: []
+
+actions:
+  - type: SOUND
+    params:
+      sound: ITEM_FIRECHARGE_USE
+      volume: "1.2"
+      pitch: "0.7"
+  # La columna: dispersión estrecha en horizontal y alta en vertical.
+  - type: PARTICLE
+    params:
+      particle: FLAME
+      count: "60"
+      offset-x: "0.15"
+      offset-y: "1.2"
+      offset-z: "0.15"
+      speed: "0.03"
+  - type: PARTICLE
+    params:
+      particle: LAVA
+      count: "6"
+      offset-x: "0.2"
+      offset-y: "0.3"
+      offset-z: "0.2"
+  # 80 ticks = 4 s ardiendo.
+  - type: FIRE
+    params:
+      ticks: "80"
+
+cooldown-millis: 6000
+charges: -1
+chain: []
+
+item:
+  player-placeable: true
+  block: NETHER_BRICKS
+  recipe:
+    shape:
+      - "BFB"
+      - "BMB"
+    keys:
+      B: NETHER_BRICK
+      F: FIRE_CHARGE
+      M: MAGMA_BLOCK

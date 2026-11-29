@@ -142,6 +142,33 @@ item:
   lore_place: "&7Colócala en el suelo para armarla; Mayús + clic derecho con un bloque la camufla."
 
 trap:
+  landmine:
+    name: "&cMina Terrestre"
+    lore: "&7Explota al pisarla.\n&7Si es tuya, no rompe bloques."
+  bear_trap:
+    name: "&6Cepo"
+    lore: "&7Muerde a quien lo pisa y lo deja\n&7clavado tres segundos."
+  flame_vent:
+    name: "&cRespiradero de Llamas"
+    lore: "&7Al pisarlo suelta una columna de fuego."
+  frost_rune:
+    name: "&bRuna de Escarcha"
+    lore: "&7Congela y frena a quien se acerque."
+  tripwire_alarm:
+    name: "&eAlarma de Cuerda"
+    lore: "&7No hace daño: marca al intruso\n&7y te avisa a ti y a tus aliados."
+  tesla_coil:
+    name: "&3Bobina Tesla"
+    lore: "&7Le suelta un rayo a quien se acerque."
+  iron_spikes:
+    name: "&7Pinchos de Hierro"
+    lore: "&7Hieren cada segundo a lo que esté encima.\n&7Los mobs no sueltan experiencia."
+  gold_spikes:
+    name: "&6Pinchos de Oro"
+    lore: "&7Hieren cada segundo a lo que esté encima.\n&7Los mobs sueltan su experiencia."
+  diamond_spikes:
+    name: "&bPinchos de Diamante"
+    lore: "&7Golpean como si fueras tú: experiencia\n&7y botín de jugador mientras estés conectado."
   notify: "&e⚠ &fTu trampa &e{trap} &fha saltado en &7{x}, {y}, {z}&f."
   place:
     ok: "&a✔ Trampa colocada. Solo tú y tus aliados pueden recogerla o camuflarla."

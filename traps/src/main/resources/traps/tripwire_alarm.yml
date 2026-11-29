@@ -1,0 +1,48 @@
+# Alarma de cuerda: no hace daño. Marca al intruso con brillo y avisa al dueño y a sus aliados conectados.
+# El rearme de 20 s es lo que evita llenar el chat de avisos.
+id: tripwire_alarm
+display-name: "&eAlarma de Cuerda"
+description: "Avisa al dueño cuando alguien pasa."
+icon: TRIPWIRE_HOOK
+model: "rpgroll_traps:trap/tripwire_alarm"
+
+trigger:
+  type: MOVEMENT
+
+radius: 2.5
+conditions: []
+
+actions:
+  - type: SOUND
+    params:
+      sound: BLOCK_BELL_USE
+      volume: "1.6"
+      pitch: "1.4"
+  - type: PARTICLE
+    params:
+      particle: NOTE
+      count: "6"
+      offset-x: "0.4"
+      offset-y: "0.6"
+      offset-z: "0.4"
+  # 200 ticks = 10 s brillando a través de las paredes.
+  - type: GLOW
+    params:
+      ticks: "200"
+  - type: NOTIFY_OWNER
+
+cooldown-millis: 20000
+charges: -1
+chain: []
+
+item:
+  player-placeable: true
+  block: SPRUCE_PLANKS
+  recipe:
+    shape:
+      - "STS"
+      - " B "
+    keys:
+      S: STRING
+      T: TRIPWIRE_HOOK
+      B: BELL

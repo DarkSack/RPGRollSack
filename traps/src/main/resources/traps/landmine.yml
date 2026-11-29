@@ -33,3 +33,16 @@ actions:
 cooldown-millis: 10000
 charges: 1
 chain: []
+
+# Colocable por jugadores. Con dueño no rompe bloques ni prende fuego (ver EXPLOSION).
+item:
+  player-placeable: true
+  block: TUFF
+  recipe:
+    shape:
+      - " P "
+      - "ITI"
+    keys:
+      P: STONE_PRESSURE_PLATE
+      I: IRON_INGOT
+      T: TNT

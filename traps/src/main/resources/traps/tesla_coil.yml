@@ -1,0 +1,43 @@
+# Bobina Tesla: descarga un rayo sobre quien se acerque. El rayo es solo visual (no prende fuego); el daño va aparte.
+id: tesla_coil
+display-name: "&3Bobina Tesla"
+description: "Electrocuta a quien se acerca."
+icon: LIGHTNING_ROD
+model: "rpgroll_traps:trap/tesla_coil"
+
+trigger:
+  type: PROXIMITY
+
+radius: 3.0
+conditions: []
+
+actions:
+  - type: PARTICLE
+    params:
+      particle: ELECTRIC_SPARK
+      count: "40"
+      offset-x: "0.3"
+      offset-y: "0.8"
+      offset-z: "0.3"
+      speed: "0.3"
+  - type: LIGHTNING
+  - type: DAMAGE
+    params:
+      amount: "5"
+
+cooldown-millis: 12000
+charges: 4
+chain: []
+
+item:
+  player-placeable: true
+  block: WAXED_CUT_COPPER
+  recipe:
+    shape:
+      - " L "
+      - "CRC"
+      - "CCC"
+    keys:
+      L: LIGHTNING_ROD
+      C: COPPER_INGOT
+      R: REDSTONE_BLOCK

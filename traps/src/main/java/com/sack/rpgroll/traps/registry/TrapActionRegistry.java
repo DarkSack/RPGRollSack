@@ -27,6 +27,10 @@ public class TrapActionRegistry {
         handlers.put(type.trim().toUpperCase(Locale.ROOT), handler);
     }
 
+    public boolean has(String type) {
+        return handlers.containsKey(type.trim().toUpperCase(Locale.ROOT));
+    }
+
     public void execute(TrapAction action, TrapActionContext context) {
 
         TrapActionHandler handler = handlers.get(action.type());

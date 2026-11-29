@@ -1,0 +1,51 @@
+# Cepo: mandíbulas de hierro que se cierran sobre quien lo pisa y lo dejan clavado unos segundos.
+id: bear_trap
+display-name: "&6Cepo"
+description: "Atrapa a quien lo pisa."
+icon: TRIPWIRE_HOOK
+model: "rpgroll_traps:trap/bear_trap"
+
+trigger:
+  type: PRESSURE
+
+radius: 0.5
+conditions: []
+
+actions:
+  - type: SOUND
+    params:
+      sound: BLOCK_IRON_TRAPDOOR_CLOSE
+      volume: "1.3"
+      pitch: "0.6"
+  - type: PARTICLE
+    params:
+      particle: CRIT
+      count: "18"
+      offset-x: "0.3"
+      offset-y: "0.4"
+      offset-z: "0.3"
+      speed: "0.2"
+  - type: DAMAGE
+    params:
+      amount: "6"
+  # Lentitud V (amplifier 4) durante 3 s: prácticamente no se puede mover.
+  - type: POTION
+    params:
+      effect: SLOWNESS
+      duration-ticks: "60"
+      amplifier: "4"
+
+cooldown-millis: 8000
+charges: 3
+chain: []
+
+item:
+  player-placeable: true
+  block: PACKED_MUD
+  recipe:
+    shape:
+      - "I I"
+      - "ITI"
+    keys:
+      I: IRON_INGOT
+      T: TRIPWIRE_HOOK

@@ -1,0 +1,44 @@
+# Pinchos de oro: igual que los de hierro, pero el mob suelta la experiencia que daría matado por un jugador.
+# Pieza de granja: cada segundo daña a todo lo que tenga los pies encima del bloque y no empuja,
+# para que los mobs se queden quietos hasta morir. El detalle se ve entero, no enterrado.
+id: gold_spikes
+display-name: "&6Pinchos de Oro"
+description: "Como los de hierro, pero el mob suelta su experiencia."
+icon: GOLD_INGOT
+model: "rpgroll_traps:trap/gold_spikes"
+
+# PROXIMITY lo revisa el motor cada engine.tick-interval-ticks (20 = 1 s). El radio, medido desde la
+# esquina del bloque, cubre a cualquiera que esté encima; el daño solo alcanza a los de arriba.
+trigger:
+  type: PROXIMITY
+
+radius: 2.0
+conditions: []
+
+actions:
+  - type: DAMAGE
+    params:
+      amount: "4"
+      credit: xp
+      knockback: "false"
+      area: on-top
+
+# Un poco menos de 1 s a propósito: el tick que rearma llega cada ~1000 ms, y con 1000 justos a veces
+# llega 1-2 ms antes de que caduque, así que el golpe caería cada 2 s.
+cooldown-millis: 900
+charges: -1
+chain: []
+
+item:
+  player-placeable: true
+  block: SMOOTH_STONE
+  detail:
+    full: true
+  recipe:
+    shape:
+      - "GLG"
+      - "SSS"
+    keys:
+      G: GOLD_INGOT
+      L: LAPIS_LAZULI
+      S: SMOOTH_STONE_SLAB
