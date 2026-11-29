@@ -2,6 +2,7 @@ package com.sack.rpgroll.economy.buyer;
 
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.economy.currency.Currency;
+import com.sack.rpgroll.economy.gui.EconomyMenus;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 
 import net.kyori.adventure.text.Component;
@@ -40,7 +41,7 @@ public final class BuyerMenu implements InventoryHolder {
         this.player = player;
         this.service = service;
         this.lang = lang;
-        this.inventory = Bukkit.createInventory(this, SIZE, lang.component("buyer.title"));
+        this.inventory = Bukkit.createInventory(this, SIZE, EconomyMenus.skin().title("comprador", lang.component("buyer.title")));
     }
 
     @Override
@@ -50,15 +51,16 @@ public final class BuyerMenu implements InventoryHolder {
 
     public void open() {
 
-        ItemStack filler = ItemBuilder.createFiller();
+        ItemStack filler = EconomyMenus.filler();
 
         for (int slot = DEPOSIT_SLOTS; slot < SIZE; slot++) {
             inventory.setItem(slot, filler);
         }
 
-        inventory.setItem(CANCEL, new ItemBuilder(Material.BARRIER).setName(lang.component("buyer.cancel_name")).build());
-        inventory.setItem(HELP, new ItemBuilder(Material.BOOK).setName(lang.component("buyer.help_name"))
-                .setLore(ItemBuilder.toLoreLines(lang.raw("buyer.help_lore"))).build());
+        inventory.setItem(CANCEL, EconomyMenus.skin().button(
+                new ItemBuilder(Material.BARRIER).setName(lang.component("buyer.cancel_name")).build()));
+        inventory.setItem(HELP, EconomyMenus.skin().button(new ItemBuilder(Material.BOOK).setName(lang.component("buyer.help_name"))
+                .setLore(ItemBuilder.toLoreLines(lang.raw("buyer.help_lore"))).build()));
         refresh();
         player.openInventory(inventory);
     }

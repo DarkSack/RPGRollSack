@@ -7,13 +7,20 @@ import org.bukkit.block.Block;
 import org.bukkit.block.Container;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.List;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 
 /** Vacía el inventario cargado de un worker en el {@code Container} vanilla real que hay debajo del almacén. */
 public class LogisticsEngine {
 
-    public void deposit(Worker worker, Warehouse warehouse) {
+    /** Si hay salario por entrega, los objetos se quedan en el almacén solo si se cobra con éxito. */
+    public void deposit(Worker worker, Warehouse warehouse, BooleanSupplier charge) {
+
+        if (worker.carriedItems().isEmpty()) {
+            return;
+        }
 
         Block block = warehouse.location().getBlock();
 
@@ -21,8 +28,14 @@ public class LogisticsEngine {
             return;
         }
 
-        for (String materialName : List.copyOf(worker.carriedItems().keySet())) {
+        var inventory = container.getInventory();
+        ItemStack[] before = charge == null ? null : Arrays.stream(inventory.getStorageContents())
+                .map(item -> item == null ? null : item.clone()).toArray(ItemStack[]::new);
+        Map<String, Integer> remaining = new HashMap<>();
 
+        for (var entry : worker.carriedItems().entrySet()) {
+
+            String materialName = entry.getKey();
             if (!warehouse.accepts(materialName)) {
                 continue;
             }
@@ -33,22 +46,44 @@ public class LogisticsEngine {
                 continue;
             }
 
-            int amount = worker.carriedItems().getOrDefault(materialName, 0);
+            int amount = entry.getValue();
 
             if (amount <= 0) {
                 continue;
             }
 
-            Map<Integer, ItemStack> leftover = container.getInventory().addItem(new ItemStack(material, amount));
+            Map<Integer, ItemStack> leftover = inventory.addItem(new ItemStack(material, amount));
             int leftoverAmount = leftover.values().stream().mapToInt(ItemStack::getAmount).sum();
-            int stored = amount - leftoverAmount;
+            if (leftoverAmount < amount) {
+                remaining.put(materialName, leftoverAmount);
+            }
+        }
 
-            if (stored >= amount) {
+        if (remaining.isEmpty()) {
+            return;
+        }
+
+        if (charge != null) {
+            boolean paid = false;
+            try {
+                paid = charge.getAsBoolean();
+            } finally {
+                if (!paid) {
+                    inventory.setStorageContents(before);
+                }
+            }
+            if (!paid) {
+                return;
+            }
+        }
+
+        remaining.forEach((materialName, leftoverAmount) -> {
+            if (leftoverAmount == 0) {
                 worker.carriedItems().remove(materialName);
             } else {
                 worker.carriedItems().put(materialName, leftoverAmount);
             }
-        }
+        });
     }
 
     private Material parseMaterial(String raw) {

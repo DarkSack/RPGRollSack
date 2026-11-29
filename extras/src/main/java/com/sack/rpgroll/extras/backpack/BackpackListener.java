@@ -1,5 +1,7 @@
 package com.sack.rpgroll.extras.backpack;
 
+import com.sack.rpgroll.common.block.BlockPermissionEvent;
+
 import com.sack.rpgroll.common.lang.LangManager;
 
 import org.bukkit.Material;
@@ -249,6 +251,17 @@ public class BackpackListener implements Listener {
 
         items().mark(state.getPersistentDataContainer(), tierId, id, event.getPlayer().getUniqueId());
         state.update(true, false);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPermission(BlockPermissionEvent event) {
+        if (event.action() == BlockPermissionEvent.Action.BREAK
+                && event.getBlock().getState() instanceof TileState state
+                && items().tierId(state.getPersistentDataContainer()).isPresent()
+                && items().id(state.getPersistentDataContainer()).isPresent()
+                && !service.mayTouchPlaced(event.getPlayer(), state)) {
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

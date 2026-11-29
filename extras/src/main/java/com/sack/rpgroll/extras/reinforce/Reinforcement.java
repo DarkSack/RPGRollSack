@@ -1,5 +1,6 @@
 package com.sack.rpgroll.extras.reinforce;
 
+import com.sack.rpgroll.common.block.BlockPermissionEvent;
 import com.sack.rpgroll.common.block.Protection;
 import com.sack.rpgroll.common.lang.LangManager;
 
@@ -246,6 +247,13 @@ public final class Reinforcement implements Listener {
     }
 
     // ----- Romper: nadie, ni el dueño (antes le quita el refuerzo) -----
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPermission(BlockPermissionEvent event) {
+        if (event.action() == BlockPermissionEvent.Action.BREAK && owner(event.getBlock()) != null) {
+            event.setCancelled(true);
+        }
+    }
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onBreak(BlockBreakEvent event) {

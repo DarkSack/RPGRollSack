@@ -29,4 +29,8 @@ public record BuildResult(
                 || issues.stream().anyMatch(issue -> issue.severity() == ValidationIssue.Severity.ERROR);
     }
 
+    public boolean isPublishable() {
+        return !hasErrors() && !sha1.isBlank();
+    }
+
 }

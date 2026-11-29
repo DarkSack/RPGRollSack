@@ -2,6 +2,7 @@ package com.sack.rpgroll.packinstaller;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
@@ -37,38 +38,52 @@ final class Installer {
      * @param progreso recibe el nombre de cada archivo según se va copiando
      */
     Resultado instalar(Plan plan, Consumer<String> progreso) {
+        if (plan.tieneErrores()) {
+            return new Resultado(0, 0, plan.entradas().size(), null, plan.avisos().stream()
+                    .filter(aviso -> aviso.nivel() == Plan.Aviso.Nivel.ERROR)
+                    .map(Plan.Aviso::mensaje)
+                    .toList());
+        }
         List<String> fallos = new ArrayList<>();
         List<Plan.Entrada> aInstalar = plan.aInstalar();
-
-        boolean hayReemplazos = aInstalar.stream()
-                .anyMatch(entrada -> entrada.accion() == Plan.Accion.REEMPLAZA);
-
-        // La carpeta de respaldo solo se crea si hay algo que respaldar: dejar
-        // carpetas vacías por ahí solo genera dudas sobre si algo se rompió.
-        Path respaldo = hayReemplazos ? carpetaDeRespaldo(plan.carpetaPlugins()) : null;
+        Path respaldo = null;
 
         int copiados = 0;
         int reemplazados = 0;
 
         for (Plan.Entrada entrada : aInstalar) {
             try {
-                if (entrada.accion() == Plan.Accion.REEMPLAZA) {
-                    respaldar(entrada.destino(), plan.carpetaPlugins(), respaldo);
+                Path relativa = plan.carpetaPlugins().relativize(entrada.destino());
+                Path destino = entrada.destinoReal();
+                comprobarMismoDestino(plan, relativa, destino);
+                if (!Files.isDirectory(plan.carpetaReal().resolve(entrada.plugin()))) {
+                    throw new IOException("La carpeta del plugin ya no existe.");
+                }
+                boolean reemplaza = entrada.accion() == Plan.Accion.REEMPLAZA;
+                if (reemplaza) {
+                    if (respaldo == null) {
+                        respaldo = carpetaDeRespaldo(plan.carpetaReal());
+                    }
+                    respaldar(destino, relativa, respaldo);
                 }
 
-                Files.createDirectories(entrada.destino().getParent());
+                Files.createDirectories(destino.getParent());
+                comprobarMismoDestino(plan, relativa, destino);
 
-                // A un temporal y luego un movimiento: si el proceso muere a
-                // mitad de la escritura, el archivo original queda intacto en
-                // vez de convertirse en medio archivo que el plugin no puede
-                // leer al arrancar.
-                Path temporal = entrada.destino().resolveSibling(
-                        entrada.destino().getFileName() + ".rpgroll-tmp");
+                Path temporal = Files.createTempFile(destino.getParent(), "rpgroll-", ".rpgroll-tmp");
+                try {
+                    Files.write(temporal, pack.leer(entrada.archivo()), LinkOption.NOFOLLOW_LINKS);
+                    comprobarMismoDestino(plan, relativa, destino);
+                    if (reemplaza) {
+                        Files.move(temporal, destino, StandardCopyOption.REPLACE_EXISTING);
+                    } else {
+                        Files.move(temporal, destino);
+                    }
+                } finally {
+                    Files.deleteIfExists(temporal);
+                }
 
-                Files.write(temporal, pack.leer(entrada.archivo()));
-                Files.move(temporal, entrada.destino(), StandardCopyOption.REPLACE_EXISTING);
-
-                if (entrada.accion() == Plan.Accion.REEMPLAZA) {
+                if (reemplaza) {
                     reemplazados++;
                 } else {
                     copiados++;
@@ -87,27 +102,39 @@ final class Installer {
         return new Resultado(copiados, reemplazados, omitidos, respaldo, fallos);
     }
 
+    private static Path verificar(Plan plan, Path relativa) throws IOException {
+        if (!plan.carpetaPlugins().toRealPath().equals(plan.carpetaReal())) {
+            throw new IOException("La carpeta de plugins cambió desde la revisión.");
+        }
+        return Destino.resolver(plan.carpetaReal(), relativa);
+    }
+
+    private static void comprobarMismoDestino(Plan plan, Path relativa, Path destino) throws IOException {
+        if (!verificar(plan, relativa).equals(destino)) {
+            throw new IOException("El destino cambió desde que empezó la copia.");
+        }
+    }
+
     /**
      * Guarda una copia del archivo que se va a pisar.
      *
      * <p>Se conserva la estructura de carpetas dentro del respaldo para poder
      * restaurar arrastrando la carpeta entera de vuelta a {@code plugins/}.
      */
-    private void respaldar(Path original, Path carpetaPlugins, Path respaldo) throws IOException {
-        Path relativa = carpetaPlugins.relativize(original);
-        Path copia = respaldo.resolve(relativa);
+    private void respaldar(Path original, Path relativa, Path respaldo) throws IOException {
+        Path copia = Destino.resolver(respaldo, relativa);
 
         Files.createDirectories(copia.getParent());
-        Files.copy(original, copia, StandardCopyOption.REPLACE_EXISTING);
+        Files.copy(original, copia);
     }
 
-    private static Path carpetaDeRespaldo(Path carpetaPlugins) {
+    private static Path carpetaDeRespaldo(Path carpetaPlugins) throws IOException {
         String marca = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
 
         // Junto a plugins/, no dentro: una carpeta ahí dentro haría que el
         // servidor intentara cargarla como si fuera un plugin.
         Path padre = carpetaPlugins.getParent() == null ? carpetaPlugins : carpetaPlugins.getParent();
-        return padre.resolve("rpgroll-respaldo-" + marca);
+        return Files.createTempDirectory(padre, "rpgroll-respaldo-" + marca + "-");
     }
 
     private static String mensajeDe(IOException error) {

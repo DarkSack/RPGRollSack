@@ -1,5 +1,7 @@
 package com.sack.rpgroll.machines.area;
 
+import com.sack.rpgroll.common.block.BlockPermissionEvent;
+
 import com.sack.rpgroll.common.block.MachineBreakEvent;
 import com.sack.rpgroll.common.lang.LangManager;
 
@@ -135,7 +137,7 @@ public class AreaListener implements Listener {
         }
         AreaMachine machine = found.get();
         Player player = event.getPlayer();
-        if (!machine.owner().equals(player.getUniqueId()) && !player.hasPermission("rpgroll.machines.bypass")) {
+        if (!canRemove(player, machine)) {
             event.setCancelled(true);
             lang.send(player, "area.not_owner", "owner", machine.ownerName());
             return;
@@ -150,6 +152,18 @@ public class AreaListener implements Listener {
         }
         service.removeFrame(block);
         service.store().remove(machine);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPermission(BlockPermissionEvent event) {
+        if (event.action() == BlockPermissionEvent.Action.BREAK
+                && service.at(event.getBlock()).filter(machine -> !canRemove(event.getPlayer(), machine)).isPresent()) {
+            event.setCancelled(true);
+        }
+    }
+
+    private static boolean canRemove(Player player, AreaMachine machine) {
+        return machine.owner().equals(player.getUniqueId()) || player.hasPermission("rpgroll.machines.bypass");
     }
 
     // ---------------------------------------------------------------- proteger

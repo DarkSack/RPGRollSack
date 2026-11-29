@@ -74,7 +74,7 @@ public class PassPlugin extends JavaPlugin {
 
         clock = new PassClock(zone());
         store = new PassPlayerStore(getDataFolder(), getLogger());
-        RewardService rewards = new RewardService(this, lang);
+        RewardService rewards = new RewardService(this, lang, store);
         PassService pass = new PassService(store, rewards, lang, clock);
         MissionService missions = new MissionService(pass, lang, clock);
         pass.onSeasonStart(missions::resetSeasonMissions);
@@ -101,6 +101,8 @@ public class PassPlugin extends JavaPlugin {
         Bukkit.getScheduler().runTaskTimer(this, new PlaytimeTask(missions, pass, afk),
                 PlaytimeTask.PERIOD_TICKS, PlaytimeTask.PERIOD_TICKS);
         Bukkit.getScheduler().runTaskTimer(this, store::saveDirty, AUTOSAVE_TICKS, AUTOSAVE_TICKS);
+        Bukkit.getScheduler().runTaskTimer(this,
+                () -> Bukkit.getOnlinePlayers().forEach(rewards::retryPendingMoney), 1200L, 1200L);
 
         registerCommands();
 

@@ -12,7 +12,7 @@ import java.util.TreeMap;
  * enseñarlo. Un instalador que actúa mientras decide deja el servidor a medias
  * cuando algo falla, y a nadie a quien preguntar qué llegó a tocar.
  */
-record Plan(String nombrePack, Path carpetaPlugins, List<Entrada> entradas, List<Aviso> avisos) {
+record Plan(String nombrePack, Path carpetaPlugins, Path carpetaReal, List<Entrada> entradas, List<Aviso> avisos) {
 
     /** Qué se hará con un archivo concreto. */
     enum Accion {
@@ -43,7 +43,7 @@ record Plan(String nombrePack, Path carpetaPlugins, List<Entrada> entradas, List
         }
     }
 
-    record Entrada(PackSource.Archivo archivo, String plugin, Path destino, Accion accion) {
+    record Entrada(PackSource.Archivo archivo, String plugin, Path destino, Path destinoReal, Accion accion) {
     }
 
     /** Algo que el usuario debería leer antes de instalar. */

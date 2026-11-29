@@ -8,11 +8,14 @@ import com.sack.rpgroll.ranching.core.genetics.MutationEffectType;
 import com.sack.rpgroll.ranching.core.species.GrowthStage;
 import com.sack.rpgroll.ranching.core.species.Sex;
 
+import org.bukkit.Server;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.scheduler.BukkitScheduler;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -21,6 +24,8 @@ import java.util.logging.Logger;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -29,11 +34,23 @@ class AnimalStoreTest {
     @TempDir
     File dataFolder;
 
-    private AnimalStore store() {
+    private AnimalStore store(List<Runnable> pending) {
         Plugin plugin = mock(Plugin.class);
         when(plugin.getDataFolder()).thenReturn(dataFolder);
         when(plugin.getLogger()).thenReturn(Logger.getLogger("test"));
+        Server server = mock(Server.class);
+        BukkitScheduler scheduler = mock(BukkitScheduler.class);
+        when(plugin.getServer()).thenReturn(server);
+        when(server.getScheduler()).thenReturn(scheduler);
+        when(scheduler.runTaskAsynchronously(eq(plugin), any(Runnable.class))).thenAnswer(invocation -> {
+            pending.add(invocation.getArgument(1));
+            return null;
+        });
         return new AnimalStore(plugin);
+    }
+
+    private AnimalStore store() {
+        return store(new ArrayList<>());
     }
 
     private static Animal cow(UUID id) {
@@ -101,6 +118,57 @@ class AnimalStoreTest {
 
         assertFalse(back.isPregnant());
         assertTrue(back.pendingLitter().isEmpty());
+    }
+
+    @Test
+    void anOlderAutosaveCannotUndoASynchronousSale() {
+        var pending = new ArrayList<Runnable>();
+        AnimalStore store = store(pending);
+        Animal animal = cow(UUID.randomUUID());
+        animal.setOwnerId(UUID.randomUUID());
+        animal.setSalePrice(50);
+        store.saveAllAsync(List.of(animal));
+
+        UUID buyer = UUID.randomUUID();
+        animal.setOwnerId(buyer);
+        animal.setSalePrice(0);
+        store.save(animal);
+        pending.getFirst().run();
+
+        Animal saved = store.loadAll().getFirst();
+        assertEquals(buyer, saved.ownerId());
+        assertFalse(saved.isForSale());
+    }
+
+    @Test
+    void anOlderAutosaveCannotOverwriteANewerAutosave() {
+        var pending = new ArrayList<Runnable>();
+        AnimalStore store = store(pending);
+        Animal animal = cow(UUID.randomUUID());
+        animal.setName("Antes");
+        store.saveAllAsync(List.of(animal));
+        animal.setName("Después");
+        store.saveAllAsync(List.of(animal));
+
+        pending.get(1).run();
+        pending.get(0).run();
+
+        assertEquals("Después", store.loadAll().getFirst().name());
+    }
+
+    @Test
+    void neitherAutosaveNorDirectSaveRestoresADeletedAnimal() {
+        var pending = new ArrayList<Runnable>();
+        AnimalStore store = store(pending);
+        Animal animal = cow(UUID.randomUUID());
+        store.save(animal);
+        store.saveAllAsync(List.of(animal));
+
+        store.delete(animal.id());
+        pending.getFirst().run();
+        store.save(animal);
+
+        assertTrue(store.loadAll().isEmpty());
     }
 
 }

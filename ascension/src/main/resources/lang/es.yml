@@ -6,7 +6,7 @@ general:
   player_only: "&cSolo un jugador puede usar este comando."
   no_permission: "&cNo tienes permiso para usar este comando."
 
-# Comando /ascend (jugador)
+# Comando /ascender (jugador)
 command:
   reputation_next: "&7   Siguiente: &f{rank} &7(faltan {missing})"
   info_achievements: "&eLogros: &f{count}/{total}"
@@ -18,16 +18,16 @@ command:
   achievements_locked: "&7 ✦ {name} &8— &7{description}"
   achievements_criterion: "&8     • &7{type} &f{target}&7: &e{current}&7/&e{required}"
   titles_empty: "&7Aún no tienes títulos. Se ganan con logros y con la reputación de las facciones."
-  titles_header: "&6&lTus títulos &7(/ascend title <id>)"
+  titles_header: "&6&lTus títulos &7(/ascender titulo <id>)"
   titles_entry: "&7 • {name} &8({id})"
   titles_active_entry: "&a ▶ {name} &8({id}) &a— activo"
   secrets_empty: "&7Este servidor no tiene contenido secreto."
   secrets_header: "&5&lSecretos"
   secrets_unlocked: "&d ✔ {type}: &f{name}"
-  secrets_claimable: "&d ✔ {type}: &f{name} &7— &e/ascend secret claim {id}"
+  secrets_claimable: "&d ✔ {type}: &f{name} &7— &e/ascender secreto claim {id}"
   secrets_hint: "&8 ✦ {type} oculto: &7{hint}"
   secrets_locked: "&8 ✦ {type} oculto"
-  secret_usage: "&cUso: /ascend secret claim <id>"
+  secret_usage: "&cUso: /ascender secreto claim <id>"
   secret_claimed: "&d✔ Lo has adoptado. Tus estadísticas se han recalculado."
   secret_not_found: "&cNo existe un secreto con id: {id}"
   secret_not_claimable: "&cEse secreto no se reclama: se concede o se desbloquea solo."
@@ -39,29 +39,29 @@ command:
   jobs_evolution_owned: "&a   ✔ {name} &8(nivel {level})"
   jobs_evolution_pending: "&7   ✦ {name} &8(nivel {level})"
   usage: |-
-    &cUso: /ascend
-    &7 • &brace
-    &7 • &aspecialize
-    &7 • &etalent
-    &7 • &dprestige
-    &7 • &6affinity
-    &7 • &9reputation
-    &7 • &ctitle
-    &7 • &flegacy
-    &7 • &6achievements
-    &7 • &etitles
-    &7 • &bjobs
-    &7 • &dsecrets
+    &cUso: /ascender
+    &7 • &braza
+    &7 • &aespecializar
+    &7 • &etalento
+    &7 • &dprestigio
+    &7 • &6afinidad
+    &7 • &9reputacion
+    &7 • &ctitulo
+    &7 • &flegado
+    &7 • &6logros
+    &7 • &etitulos
+    &7 • &boficios
+    &7 • &dsecretos
     &7 • &5info
-  race_usage: "&cUso: /ascend race <id>"
+  race_usage: "&cUso: /ascender raza <id>"
   race_not_found: "&cNo existe una evolución con id: {id}"
   race_success: "&a✔ Evolucionaste a: {id}"
   race_title: "&b&l¡EVOLUCIÓN!"
-  specialize_usage: "&cUso: /ascend specialize <id>"
+  specialize_usage: "&cUso: /ascender especializar <id>"
   specialize_not_found: "&cNo existe una especialización con id: {id}"
   specialize_success: "&a✔ Especialización elegida: {id}"
   specialize_title: "&a&l¡ESPECIALIZACIÓN!"
-  talent_usage: "&cUso: /ascend talent <id>"
+  talent_usage: "&cUso: /ascender talento <id>"
   talent_success: "&a✔ Talento desbloqueado: {id}"
   talent_no_specialization: "&cNecesitas elegir una especialización primero."
   talent_node_not_found: "&cEse nodo de talento no existe en tu árbol."
@@ -76,7 +76,7 @@ command:
   reputation_header: "&6Tu reputación:"
   reputation_entry: "&f• {faction}: &e{amount} &7({rank})"
   title_usage: |-
-    &cUso: /ascend title
+    &cUso: /ascender titulo
     &7 • &bid
     &7 • &aclear
   title_cleared: "&a✔ Título desactivado."
@@ -340,13 +340,13 @@ gui:
 progress:
   achievement_unlocked: "&6✦ Logro desbloqueado: &f{name}"
   broadcast: "&6✦ &f{player} &7ha conseguido &f{name}"
-  title_unlocked: "&e✦ Nuevo título: &f{name} &7— /ascend title {id}"
+  title_unlocked: "&e✦ Nuevo título: &f{name} &7— /ascender titulo {id}"
   rank_up: "&a▲ Ahora eres &f{rank} &apara &f{faction}"
   rank_down: "&c▼ Has bajado a &f{rank} &cpara &f{faction}"
   job_evolution: "&b✦ Tu oficio evoluciona: &f{name}"
   secret_trait: "&d✦ Un rasgo oculto despierta en ti: &f{name}"
   secret_discovered: "&d✦ Has desbloqueado algo secreto — {type}: &f{name}"
-  secret_claim_hint: "&7   Puedes adoptarlo con &e/ascend secret claim {id}"
+  secret_claim_hint: "&7   Puedes adoptarlo con &e/ascender secreto claim {id}"
   reward_money: "&a+{amount}"
   reward_experience: "&a+{amount} de experiencia"
   reward_talent_points: "&a+{amount} punto(s) de talento"

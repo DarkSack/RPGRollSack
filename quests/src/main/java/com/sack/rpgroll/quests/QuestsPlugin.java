@@ -79,6 +79,8 @@ public class QuestsPlugin extends JavaPlugin {
 
         getServer().getScheduler().runTaskTimer(this, new QuestPollingTask(questEngine, regionManager),
                 POLL_INTERVAL_TICKS, POLL_INTERVAL_TICKS);
+        getServer().getScheduler().runTaskTimer(this,
+                () -> getServer().getOnlinePlayers().forEach(questEngine::retryPendingMoney), 1200L, 1200L);
 
         ChatPromptManager chatPromptManager = new ChatPromptManager(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);

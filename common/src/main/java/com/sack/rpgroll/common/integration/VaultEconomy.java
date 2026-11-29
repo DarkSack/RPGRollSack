@@ -3,6 +3,7 @@ package com.sack.rpgroll.common.integration;
 import net.milkbowl.vault.economy.Economy;
 
 import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.plugin.RegisteredServiceProvider;
 
 import java.util.Optional;
@@ -32,6 +33,11 @@ public final class VaultEconomy {
 
     public static boolean isAvailable() {
         return get().isPresent();
+    }
+
+    public static boolean tryDeposit(OfflinePlayer player, double amount) {
+        var economy = get();
+        return economy.isPresent() && economy.get().depositPlayer(player, amount).transactionSuccess();
     }
 
 }

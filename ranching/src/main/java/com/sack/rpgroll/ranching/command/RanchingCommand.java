@@ -29,6 +29,7 @@ import com.sack.rpgroll.gui.util.ItemBuilder;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * /ranching — lo del jugador con sus animales:
@@ -147,10 +148,11 @@ public class RanchingCommand implements CommandExecutor, TabCompleter {
                     lang.send(player, "market.result.not_sellable");
                     return;
                 }
+                UUID id = animal.id();
                 new ConfirmGUI(player, lang, new ItemBuilder(Material.GOLD_INGOT)
                         .setName(lang.component("gui.my_animals.name", "animal", ownership.describe(animal)))
                         .setLore(lang.component("gui.market.server_pays", "price", AnimalMarket.format(price))).build(),
-                        () -> ownership.sellToServer(player, animal), null).open();
+                        () -> ownership.sellToServer(player, id, price), null).open();
             });
             return;
         }
@@ -185,11 +187,14 @@ public class RanchingCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
+        UUID id = animal.id();
+        UUID seller = animal.ownerId();
+        double price = animal.salePrice();
         new ConfirmGUI(player, lang, new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.my_animals.name", "animal", ownership.describe(animal)))
                 .setLore(lang.component("gui.market.seller", "owner", ownership.ownerName(animal)),
-                        lang.component("gui.market.price", "price", AnimalMarket.format(animal.salePrice())))
-                .build(), () -> ownership.buy(player, animal), null).open();
+                        lang.component("gui.market.price", "price", AnimalMarket.format(price)))
+                .build(), () -> ownership.buy(player, id, seller, price), null).open();
     }
 
     private void handleCall(Player player, String[] args) {

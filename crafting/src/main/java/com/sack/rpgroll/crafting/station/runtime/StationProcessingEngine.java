@@ -11,7 +11,6 @@ import com.sack.rpgroll.crafting.discovery.DiscoveryService;
 import com.sack.rpgroll.crafting.fuel.FuelDefinition;
 import com.sack.rpgroll.crafting.fuel.FuelManager;
 import com.sack.rpgroll.crafting.ingredient.IngredientMatcher;
-import com.sack.rpgroll.crafting.ingredient.IngredientSpec;
 import com.sack.rpgroll.crafting.integration.CharacterXpBridge;
 import com.sack.rpgroll.crafting.integration.EconomyBridge;
 import com.sack.rpgroll.crafting.proficiency.ProficiencyService;
@@ -194,7 +193,7 @@ public class StationProcessingEngine {
                 continue;
             }
 
-            if (!ingredientsAvailable(runtime.inventory(), recipe.ingredients())) {
+            if (!ingredientMatcher.canConsumeAll(runtime.inventory(), recipe.ingredients())) {
                 continue;
             }
 
@@ -204,37 +203,18 @@ public class StationProcessingEngine {
                 continue;
             }
 
-            if (recipe.economyCost() > 0) {
-                if (playerId == null || !EconomyBridge.charge(playerId, recipe.economyCurrencyId(),
-                        recipe.economyCost(), "Crafting: " + recipe.displayName())) {
-                    continue;
-                }
+            Optional<List<ItemStack>> consumed = ingredientMatcher.tryConsumeAll(runtime.inventory(), recipe.ingredients(),
+                    () -> recipe.economyCost() <= 0 || (playerId != null && EconomyBridge.charge(playerId,
+                            recipe.economyCurrencyId(), recipe.economyCost(), "Crafting: " + recipe.displayName())));
+            if (consumed.isEmpty()) {
+                continue;
             }
 
-            List<ItemStack> consumed = consumeIngredients(runtime.inventory(), recipe.ingredients());
             runtime.startRecipe(recipe.id());
-            runtime.setConsumedForCurrentRecipe(consumed);
+            runtime.setConsumedForCurrentRecipe(consumed.get());
             Bukkit.getPluginManager().callEvent(new CraftStartEvent(onlinePlayer, recipe, runtime.key()));
             return;
         }
-    }
-
-    private boolean ingredientsAvailable(Inventory inventory, List<IngredientSpec> ingredients) {
-
-        for (IngredientSpec spec : ingredients) {
-            if (ingredientMatcher.countAvailable(inventory, spec) < spec.amount()) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private List<ItemStack> consumeIngredients(Inventory inventory, List<IngredientSpec> ingredients) {
-        List<ItemStack> consumed = new ArrayList<>();
-        for (IngredientSpec spec : ingredients) {
-            consumed.addAll(ingredientMatcher.tryConsumeAndCapture(inventory, spec));
-        }
-        return consumed;
     }
 
     /** Nivel de estación reduce el tiempo de proceso; nunca por debajo de 1 tick. */

@@ -119,7 +119,7 @@ lucky:
 
 treasure:
   usage: |-
-    &cUso: /tesoro
+    &cUso: /tesouro
     &7 • &egive <jogador> <id> [quantidade]
     &7 • &dlist
     &7 • &6reload

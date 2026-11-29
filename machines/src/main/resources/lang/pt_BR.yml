@@ -225,12 +225,12 @@ area:
 
 command:
   usage: |-
-    &6/machines
+    &6/maquinas
     &7 • &egive <jogador> furnace|blast_furnace|smoker <nível> [quantidade]
     &7 • &egive <jogador> spawner <mob> [quantidade]
     &7 • &egive <jogador> quarry [quantidade]
     &7 • &egive <jogador> fisher|farm|lumber [quantidade]
-    &7 • &equarries [jogador]
+    &7 • &epedreiras [jogador]
     &7 • &einfo &7(o bloco que você olha)
     &7 • &ereload
   reloaded: "&a✔ RPGRoll-Machines recarregado."

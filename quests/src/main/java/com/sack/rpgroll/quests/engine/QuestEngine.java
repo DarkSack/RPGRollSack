@@ -446,8 +446,10 @@ public class QuestEngine {
 
         var rewards = quest.rewards();
 
-        if (rewards.money() > 0) {
-            VaultEconomy.get().ifPresent(economy -> economy.depositPlayer(player, rewards.money()));
+        if (rewards.money() > 0 && !VaultEconomy.tryDeposit(player, rewards.money())) {
+            stateManager.getOrLoad(player).pendingMoney().add(rewards.money());
+            stateManager.save(player.getUniqueId());
+            lang.send(player, "money_rewards.pending", "amount", rewards.money());
         }
 
         if (rewards.experience() > 0) {
@@ -477,6 +479,13 @@ public class QuestEngine {
     }
 
     // ============ Polling (WAIT / REACH_LOCATION / DISCOVER_REGION) ============
+
+    public void retryPendingMoney(Player player) {
+        if (stateManager.getOrLoad(player).pendingMoney().retry(amount -> VaultEconomy.tryDeposit(player, amount))) {
+            stateManager.save(player.getUniqueId());
+            lang.send(player, "money_rewards.paid");
+        }
+    }
 
     public QuestPlayerStateManager getStateManager() {
         return stateManager;

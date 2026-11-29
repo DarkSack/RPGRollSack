@@ -7,20 +7,20 @@ command:
   player_only: "Somente jogadores podem usar este comando."
   ranching:
     usage: |-
-      &eUso: /ranching
-      &7 • &binspect &8— ficha do animal que você olha
-      &7 • &aanimales &8— seus animais: chamar, curral, vender
+      &eUso: /rancho
+      &7 • &binspecionar &8— ficha do animal que você olha
+      &7 • &aanimais &8— seus animais: chamar, curral, vender
       &7 • &6mercado &8— comprar e vender animais
-      &7 • &ereclamar &8— tomar um animal sem dono
-      &7 • &enombrar <nome> &8— dar nome ao animal que você olha (sem nome, remove)
+      &7 • &eresgatar &8— tomar um animal sem dono
+      &7 • &enomear <nome> &8— dar nome ao animal que você olha (sem nome, remove)
       &7 • &6vender <preço>|cancelar|servidor [id]
       &7 • &6comprar <id>
-      &7 • &allamar [id|todos]
-      &7 • &acorral [fijar|quitar|enviar [id|todos]]
+      &7 • &achamar [id|todos]
+      &7 • &acurral [fijar|quitar|enviar [id|todos]]
     look_at_animal: "&cOlhe diretamente para um animal rastreado pelo Ranching."
-    usage_sell: "&eUso: /ranching vender <preço>|cancelar|servidor [id] &7(sem id, o animal que você olha)"
-    usage_buy: "&eUso: /ranching comprar <id>"
-    usage_pen: "&7/ranching corral fijar &8· &7quitar &8· &7enviar [id|todos]"
+    usage_sell: "&eUso: /rancho vender <preço>|cancelar|servidor [id] &7(sem id, o animal que você olha)"
+    usage_buy: "&eUso: /rancho comprar <id>"
+    usage_pen: "&7/rancho curral fijar &8· &7quitar &8· &7enviar [id|todos]"
   admin:
     no_permission: "Você não tem permissão para usar este comando."
     usage: |-
@@ -107,7 +107,7 @@ gui:
     empty: "&eVocê ainda não tem animais"
     empty_lore: |-
       &7Compre no &6mercado&7, crie os seus
-      &7ou use &e/ranching reclamar &7em um sem dono.
+      &7ou use &e/rancho resgatar &7em um sem dono.
     where: "&7Onde: &f{where}"
     for_sale: "&6À venda por {price}"
     actions: |-
@@ -409,7 +409,7 @@ owner:
   named: "&a✔ Agora se chama {animal}&a."
   name_cleared: "&a✔ {animal} &anão tem mais nome."
   none: "&eVocê não tem animais."
-  no_pen: "&cVocê não tem curral. Defina com &e/ranching corral fijar&c."
+  no_pen: "&cVocê não tem curral. Defina com &e/rancho curral fijar&c."
   pen_set: "&a✔ Curral definido aqui."
   pen_removed: "&a✔ Curral removido."
   pen_info: "&7Seu curral: &f{pen}"
@@ -446,6 +446,10 @@ market:
     bad_price: "&cPreço inválido: entre {min} e {maxprice}."
     not_sellable: "&cO servidor não compra esse animal."
     no_species: "&cEssa espécie não existe mais."
+    offer_changed: "&cA oferta mudou. Confira o mercado e confirme novamente."
+    payout_failed: "&cO vendedor não pôde receber o pagamento. Você recebeu o reembolso integral."
+    save_failed: "&cNão foi possível salvar a alteração. Tente novamente mais tarde."
+    compensation_failed: "&cA compra foi cancelada e o estorno ficou incompleto. Avise um administrador."
 
 secret:
   egg_name: "&2&lOvo fossilizado"

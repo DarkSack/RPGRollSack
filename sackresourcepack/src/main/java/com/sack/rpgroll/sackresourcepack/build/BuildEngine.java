@@ -19,12 +19,18 @@ import org.bukkit.plugin.Plugin;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.security.DigestInputStream;
 import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
@@ -110,8 +116,7 @@ public class BuildEngine {
      * @param force true para reconstruir aunque la caché diga que no cambió nada
      */
     public BuildResult build(boolean force) {
-        Prepared prepared = prepare(force);
-        return prepared.done() != null ? prepared.done() : announce(pack(prepared));
+        return announce(buildResult(force));
     }
 
     /**
@@ -124,11 +129,14 @@ public class BuildEngine {
     public void buildAsync(boolean force, Consumer<BuildResult> whenDone) {
 
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-            Prepared prepared = prepare(force);
-            boolean empaquetado = prepared.done() == null;
-            BuildResult result = empaquetado ? pack(prepared) : prepared.done();
-            Bukkit.getScheduler().runTask(plugin, () -> whenDone.accept(empaquetado ? announce(result) : result));
+            BuildResult result = buildResult(force);
+            Bukkit.getScheduler().runTask(plugin, () -> whenDone.accept(announce(result)));
         });
+    }
+
+    private synchronized BuildResult buildResult(boolean force) {
+        Prepared prepared = prepare(force);
+        return prepared.done() != null ? prepared.done() : pack(prepared);
     }
 
     private Prepared prepare(boolean force) {
@@ -139,16 +147,12 @@ public class BuildEngine {
 
         String signature = computeSignature(modules);
 
-        if (!force) {
+        if (!force && resolution.errors().isEmpty()) {
 
             BuildState cached = loadState();
 
-            if (cached != null && cached.signature().equals(signature) && zipFile.isFile()) {
-
-                List<ValidationIssue> issues = new ArrayList<>();
-                resolution.errors().forEach(error -> issues.add(ValidationIssue.error(error)));
-
-                lastResult = new BuildResult(zipFile, cached.sha1(), issues, true, modules, resolution.errors());
+            if (cached != null && cached.signature().equals(signature) && hasCachedZip(cached)) {
+                lastResult = new BuildResult(zipFile, cached.sha1(), List.of(), true, modules, List.of());
                 return new Prepared(lastResult, modules, resolution, signature);
             }
         }
@@ -166,32 +170,28 @@ public class BuildEngine {
         return new Prepared(null, modules, resolution, signature);
     }
 
-    /** synchronized: dos empaquetados a la vez escribirían la misma carpeta y el mismo ZIP. */
-    private synchronized BuildResult pack(Prepared prepared) {
+    private BuildResult pack(Prepared prepared) {
 
         List<AssetModule> modules = prepared.modules();
         ResolutionResult resolution = prepared.resolution();
 
-        MergeResult mergeResult = mergeEngine.merge(modules, mergedDirectory);
-        lastMergeResult = mergeResult;
-
-        mcMetaGenerator.generate(mergedDirectory, packFormat, modules);
-
         List<ValidationIssue> issues = new ArrayList<>();
-        resolution.errors().forEach(error -> issues.add(ValidationIssue.error(error)));
-        issues.addAll(validationEngine.validate(mergeResult, modules));
-
-        String sha1;
+        String sha1 = "";
 
         try {
-            sha1 = zipDirectory(mergedDirectory, zipFile);
-        } catch (IOException e) {
-            issues.add(ValidationIssue.error("No se pudo generar el ZIP: " + e.getMessage()));
-            lastResult = new BuildResult(zipFile, "", issues, false, modules, resolution.errors());
-            return lastResult;
-        }
+            MergeResult mergeResult = mergeEngine.merge(modules, mergedDirectory);
+            lastMergeResult = mergeResult;
+            mcMetaGenerator.generate(mergedDirectory, packFormat, modules);
+            issues.addAll(validationEngine.validate(mergeResult, modules));
 
-        saveState(new BuildState(prepared.signature(), sha1, System.currentTimeMillis()));
+            if (resolution.errors().isEmpty()
+                    && issues.stream().noneMatch(issue -> issue.severity() == ValidationIssue.Severity.ERROR)) {
+                sha1 = zipDirectory(mergedDirectory, zipFile);
+                saveState(new BuildState(prepared.signature(), sha1, System.currentTimeMillis()));
+            }
+        } catch (IOException | UncheckedIOException e) {
+            issues.add(ValidationIssue.error("No se pudo generar el ZIP: " + e.getMessage()));
+        }
 
         lastResult = new BuildResult(zipFile, sha1, issues, false, modules, resolution.errors());
         return lastResult;
@@ -200,7 +200,7 @@ public class BuildEngine {
     /** El evento de "pack generado", siempre en el hilo principal. Un ZIP fallido (sin SHA1) no se anuncia. */
     private BuildResult announce(BuildResult result) {
 
-        if (!result.sha1().isEmpty()) {
+        if (result.isPublishable() && !result.fromCache()) {
             Bukkit.getPluginManager().callEvent(new PackGeneratedEvent(zipFile, result.sha1(), false));
         }
 
@@ -215,7 +215,8 @@ public class BuildEngine {
      */
     private String computeSignature(List<AssetModule> modules) {
 
-        StringBuilder builder = new StringBuilder();
+        // Las versiones anteriores podían cachear un ZIP con errores.
+        StringBuilder builder = new StringBuilder("validated-v2|");
 
         for (AssetModule module : modules) {
 
@@ -274,18 +275,32 @@ public class BuildEngine {
         }
 
         byte[] zipBytes = buffer.toByteArray();
-        Files.write(targetZip.toPath(), zipBytes);
+        String hash = HexFormat.of().formatHex(sha1Digest().digest(zipBytes));
+        Path temporal = Files.createTempFile(buildDirectory.toPath(), "resourcepack-", ".tmp");
 
         try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-1");
-            byte[] hash = digest.digest(zipBytes);
-            StringBuilder hex = new StringBuilder();
-            for (byte b : hash) {
-                hex.append(String.format("%02x", b));
-            }
-            return hex.toString();
-        } catch (Exception e) {
-            throw new IOException("No se pudo calcular SHA1", e);
+            Files.write(temporal, zipBytes);
+            Files.move(temporal, targetZip.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            return hash;
+        } finally {
+            Files.deleteIfExists(temporal);
+        }
+    }
+
+    private boolean hasCachedZip(BuildState cached) {
+        try (var input = new DigestInputStream(Files.newInputStream(zipFile.toPath()), sha1Digest())) {
+            input.transferTo(OutputStream.nullOutputStream());
+            return cached.sha1().equals(HexFormat.of().formatHex(input.getMessageDigest().digest()));
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    private static MessageDigest sha1Digest() {
+        try {
+            return MessageDigest.getInstance("SHA-1");
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
         }
     }
 

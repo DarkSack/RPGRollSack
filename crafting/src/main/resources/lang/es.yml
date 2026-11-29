@@ -52,7 +52,7 @@ command:
     experiment_on_cooldown: "Espera un poco antes de volver a experimentar."
     experiment_already_all: "Ya descubriste todas las recetas de esta estación."
     experiment_no_match: "No pasó nada... prueba con otra combinación."
-    proficiency_usage: "Uso: /crafting proficiency <categoría>"
+    proficiency_usage: "Uso: /artesania maestria <categoría>"
     proficiency_value: "Proficiencia en '{category}': nivel {level}/{max} ({progress}% al siguiente)"
 
 gui:
@@ -123,7 +123,7 @@ gui:
     field_skill_category: "Categoría de proficiencia: {value}"
     skill_category_hint: "Estaciones con la misma categoría comparten progreso"
     field_allow_experimentation: "Permite experimentar: {value}"
-    allow_experimentation_hint: "Habilita /crafting experiment en esta estación"
+    allow_experimentation_hint: "Habilita /artesania experimentar en esta estación"
     delete: "Eliminar estación"
     already_exists: "Ya existe una estación con ese id."
     prompt_block: "Escribe el Material del bloque disparador:"

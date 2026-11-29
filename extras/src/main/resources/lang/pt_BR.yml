@@ -208,6 +208,6 @@ sort:
   wand_denied: "&cVocê não pode abrir este baú: não foi organizado."
   wand_given: "&a✔ Aqui está sua Varinha de organizar."
   disabled: "&7Organizar está desligado neste servidor."
-  turned_off: "&7O clique não organiza mais. &8/ordenar on &7para voltar."
+  turned_off: "&7O clique não organiza mais. &8/organizar on &7para voltar."
   turned_on: "&aPronto: clique do meio ou Shift + clique num espaço vazio organiza."
   done: "&a✔ Inventário organizado."

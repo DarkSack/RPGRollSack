@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
  */
 public class PackMcMetaGenerator {
 
-    public void generate(File outputDirectory, int packFormat, List<AssetModule> modules) {
+    public void generate(File outputDirectory, int packFormat, List<AssetModule> modules) throws IOException {
 
         String moduleList = modules.stream().map(AssetModule::id).collect(Collectors.joining(", "));
 
@@ -28,11 +28,7 @@ public class PackMcMetaGenerator {
                 + "  }\n"
                 + "}\n";
 
-        try {
-            Files.writeString(new File(outputDirectory, "pack.mcmeta").toPath(), json, StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new RuntimeException("No se pudo escribir pack.mcmeta", e);
-        }
+        Files.writeString(new File(outputDirectory, "pack.mcmeta").toPath(), json, StandardCharsets.UTF_8);
     }
 
     private String escape(String raw) {

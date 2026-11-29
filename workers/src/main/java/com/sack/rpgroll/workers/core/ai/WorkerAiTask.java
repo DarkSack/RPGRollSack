@@ -25,6 +25,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+import java.util.function.BooleanSupplier;
 import java.util.logging.Level;
 
 /**
@@ -153,12 +154,9 @@ public class WorkerAiTask extends BukkitRunnable {
 
                 if (near(entity.getLocation(), warehouse.location())) {
 
-                    boolean hadItems = !worker.carriedItems().isEmpty();
-                    logisticsEngine.deposit(worker, warehouse);
-
-                    if (hadItems && worker.isEmployed() && worker.wageType() == WageType.PER_TASK) {
-                        economyService.charge(worker.employerId(), worker.wageAmount());
-                    }
+                    BooleanSupplier charge = worker.isEmployed() && worker.wageType() == WageType.PER_TASK
+                            ? () -> economyService.charge(worker.employerId(), worker.wageAmount()) : null;
+                    logisticsEngine.deposit(worker, warehouse, charge);
 
                 } else {
                     MovementUtil.moveToward(entity, warehouse.location());

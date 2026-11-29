@@ -12,20 +12,20 @@ gui:
   none: "(nenhum)"
 
 channel:
-  no_active: "Você não tem um canal ativo — use /channel join <canal>."
+  no_active: "Você não tem um canal ativo — use /canal entrar <canal>."
   no_permission_speak: "Você não tem permissão para falar neste canal."
   no_permission_view: "Você não tem permissão para ver esse canal."
   not_found: "Esse canal não existe."
   mentioned: "&e→ Você foi mencionado em #{channel}"
-  nobody_heard: "&7Ninguém te ouviu em &f{channel}&7 (só alcança {distance} blocos e não atravessa paredes). Para falar com todos: &e/ch switch global"
+  nobody_heard: "&7Ninguém te ouviu em &f{channel}&7 (só alcança {distance} blocos e não atravessa paredes). Para falar com todos: &e/ch trocar global"
   list_header: "=== Canais ==="
   tag_active: "[ativo]"
   tag_joined: "[entrou]"
   tag_not_joined: "[não entrou]"
-  usage_join: "Uso: /channel join <canal>"
-  usage_leave: "Uso: /channel leave <canal>"
-  usage_switch: "Uso: /channel switch <canal>"
-  usage_info: "Uso: /channel info <canal>"
+  usage_join: "Uso: /canal entrar <canal>"
+  usage_leave: "Uso: /canal sair <canal>"
+  usage_switch: "Uso: /canal trocar <canal>"
+  usage_info: "Uso: /canal info <canal>"
   joined: "✔ Você entrou em {channel}."
   left: "Você saiu do canal."
   switched: "✔ Agora você fala em {channel}."
@@ -100,10 +100,10 @@ whisper:
 
 ignore:
   usage: |-
-    Uso: /ignore
-    &7 • &bplayer
-    &7 • &aguild
-    &7 • &echannel
+    Uso: /ignorar
+    &7 • &bjogador
+    &7 • &aguilda
+    &7 • &ecanal
     &8   <add|remove|list> [nome]
   list_header: "=== Ignorados ({type}) ==="
   now_ignoring_guild: "✔ Agora você ignora a guild {name}."
@@ -135,11 +135,11 @@ language:
   status_known: "conhecido"
   status_unknown: "desconhecido"
   status_speaking_suffix: ", falando"
-  usage_learn: "Uso: /language learn <idioma>"
+  usage_learn: "Uso: /idioma aprender <idioma>"
   learned: "✔ Você aprendeu {id}."
   already_known: "Você já conhece esse idioma."
   not_found: "Esse idioma não existe."
-  usage_speak: "Uso: /language speak <idioma>"
+  usage_speak: "Uso: /idioma falar <idioma>"
   now_speaking: "✔ Agora você fala {id}."
   dont_know: "Você não conhece esse idioma."
   browser_title: "&6Idiomas RPGRoll"

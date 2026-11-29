@@ -32,8 +32,7 @@ public class EconomyService {
                 return false;
             }
 
-            economy.withdrawPlayer(employer, amount);
-            return true;
+            return economy.withdrawPlayer(employer, amount).transactionSuccess();
 
         }).orElse(false);
     }

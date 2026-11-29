@@ -21,13 +21,13 @@ command:
     given: "&a✔ Entregue."
   player:
     usage: |-
-      &cUso: /magic
-      &7 • &bspellbook
-      &7 • &aselect <id>
-      &7 • &ecast <id>
-      &7 • &dcooldowns
-    usage_select: "&cUso: /magic select <id>"
-    usage_cast: "&cUso: /magic cast <id>"
+      &cUso: /magia
+      &7 • &bgrimorio
+      &7 • &aescolher <id>
+      &7 • &elancar <id>
+      &7 • &drecargas
+    usage_select: "&cUso: /magia escolher <id>"
+    usage_cast: "&cUso: /magia lancar <id>"
     dont_know_spell: "&cVocê ainda não conhece esse feitiço."
     selected: "&a✔ Feitiço selecionado: {id}"
     unknown_spell: "&cNão existe um feitiço com id: {id}"
@@ -36,7 +36,7 @@ command:
     cooldown_line: "&f• {name}: {seconds}s"
 
 cast:
-  no_spell_selected: "&cVocê não tem nenhum feitiço selecionado — use /magic select <id>."
+  no_spell_selected: "&cVocê não tem nenhum feitiço selecionado — use /magia escolher <id>."
   reason:
     school_missing: "A escola '{school}' não existe."
     on_cooldown: "Em recarga ({seconds}s restantes)."

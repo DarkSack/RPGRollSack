@@ -21,6 +21,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 /**
  * El mercado de animales, en tres pestañas: lo que venden otros jugadores, lo que vende el servidor
@@ -67,8 +68,12 @@ public class AnimalMarketGUI extends InventoryGUI {
         switch (tab) {
             case PLAYERS -> {
                 for (Animal animal : ownership.animals().forSale()) {
-                    icons.add(listingIcon(animal));
-                    clicks.add(() -> confirm(listingIcon(animal), () -> ownership.buy(player, animal)));
+                    UUID id = animal.id();
+                    UUID seller = animal.ownerId();
+                    double price = animal.salePrice();
+                    ItemStack icon = listingIcon(animal);
+                    icons.add(icon);
+                    clicks.add(() -> confirm(icon, () -> ownership.buy(player, id, seller, price)));
                 }
             }
             case SERVER -> {
@@ -79,9 +84,12 @@ public class AnimalMarketGUI extends InventoryGUI {
             }
             case SELL -> {
                 for (Animal animal : ownership.animals().ownedBy(player.getUniqueId())) {
-                    if (ownership.market().serverPrice(animal) > 0) {
-                        icons.add(sellIcon(animal));
-                        clicks.add(() -> confirm(sellIcon(animal), () -> ownership.sellToServer(player, animal)));
+                    double price = ownership.market().serverPrice(animal);
+                    if (price > 0) {
+                        UUID id = animal.id();
+                        ItemStack icon = sellIcon(animal);
+                        icons.add(icon);
+                        clicks.add(() -> confirm(icon, () -> ownership.sellToServer(player, id, price)));
                     }
                 }
             }

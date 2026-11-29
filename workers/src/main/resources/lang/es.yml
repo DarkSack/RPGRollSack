@@ -7,11 +7,11 @@ command:
   player_only: "Solo jugadores pueden usar este comando."
   workers:
     usage: |-
-      &eUso: /workers
-      &7 • &binspect
-      &7 • &ahire
-      &7 • &efire
-      &7 • &dlist
+      &eUso: /trabajadores
+      &7 • &binspeccionar
+      &7 • &acontratar
+      &7 • &edespedir
+      &7 • &dlista
     look_at_worker: "Mira directamente a un worker rastreado."
     already_employed: "Ya tiene un empleador."
     hired: "✔ Contratado."

@@ -31,22 +31,22 @@ admin:
   reset_success: "&a✔ Progresso de '{quest}' reiniciado para {player}"
   reload_success: "&a✔ Recarregado: {count} missão(ões)."
 
-# Comando /quest (jogador)
+# Comando /missao (jogador)
 command:
   usage: |-
-    &cUso: /quest
+    &cUso: /missao
     &7 • &blist
     &7 • &ainfo
-    &7 • &estart
-    &7 • &dabandon
-    &7 • &6active
-    &7 • &9completed
-    &7 • &acontinue
+    &7 • &einiciar
+    &7 • &dabandonar
+    &7 • &6ativas
+    &7 • &9concluidas
+    &7 • &acontinuar
     &8   [id]
   list_empty: "&7Nenhuma missão definida."
   list_header: "&6Missões disponíveis:"
   list_entry: "&f• {id} — {name} ({category}, {difficulty})"
-  info_usage: "&cUso: /quest info <id>"
+  info_usage: "&cUso: /missao info <id>"
   quest_not_found: "&cNão existe uma missão com id: {id}"
   info_title: "&6{name}"
   info_category: "&7Categoria: {category}"
@@ -54,19 +54,19 @@ command:
   info_stages: "&7Etapas: {count}"
   info_repeatable_yes: "&7Repetível: sim"
   info_repeatable_no: "&7Repetível: não"
-  start_usage: "&cUso: /quest start <id>"
+  start_usage: "&cUso: /missao iniciar <id>"
   start_success: "&a✔ Missão iniciada: {name}"
   start_denied_header: "&cVocê não pode iniciar essa missão:"
   start_denied_reason: "&c- {reason}"
-  abandon_usage: "&cUso: /quest abandon <id>"
+  abandon_usage: "&cUso: /missao abandonar <id>"
   abandon_success: "&a✔ Missão abandonada."
   abandon_not_active: "&cVocê não tem essa missão ativa."
-  option_usage: "&cUso: /quest option <id> <número>"
+  option_usage: "&cUso: /missao opcao <id> <número>"
   option_invalid: "&cEssa opção não está disponível agora."
   active_empty: "&7Você não tem missões ativas."
   active_header: "&6Missões ativas:"
   active_entry: "&f• {name} — etapa {current}/{total}"
-  continue_usage: "&cUso: /quest continue [MAIN_STORY|SIDE_QUEST|DAILY]"
+  continue_usage: "&cUso: /missao continuar [MAIN_STORY|SIDE_QUEST|DAILY]"
   continue_current: "&6Seu capítulo atual: &f{name}"
   continue_locked: "&ePróximo capítulo: &f{name}&e. Você ainda não pode começá-lo:"
   continue_finished: "&a✔ Você completou toda a história. Você é uma lenda!"
@@ -171,3 +171,7 @@ prompt:
   cancel_keyword: "cancelar"
   footer: "&7Digite no chat, ou '{keyword}' para abortar."
   cancelled: "&cCancelado."
+
+money_rewards:
+  pending: "&eO pagamento de {amount} está pendente. Tentaremos novamente enquanto você estiver online."
+  paid: "&aVocê recebeu dinheiro de recompensas pendentes."

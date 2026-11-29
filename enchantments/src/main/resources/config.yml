@@ -42,6 +42,8 @@ infuser:
 # las maldiciones y los de RPGRoll legendarios o más raros cuestan el doble.
 disenchanter:
   enabled: true
+  # Fondo dibujado del menú, igual que el del infusor. Vacío: el menú de siempre.
+  menu-background: ""
   money-per-level: 1500
   shards-per-level: 1
   shard-item: esquirla_de_olvidita

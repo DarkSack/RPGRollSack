@@ -443,6 +443,22 @@ public class ItemFactory {
         meta.setPlayerProfile(profile);
     }
 
+    /** Actualiza solo la textura de una cabeza ya entregada; conserva todos sus datos y mejoras. */
+    public boolean refreshSkullTexture(ItemStack item, ItemDefinition definition) {
+        String texture = definition.skullTexture();
+        if (texture == null || texture.isBlank() || !(item.getItemMeta() instanceof SkullMeta meta)) {
+            return false;
+        }
+        PlayerProfile profile = meta.getPlayerProfile();
+        if (profile != null && profile.getProperties().stream()
+                .anyMatch(p -> p.getName().equals("textures") && p.getValue().equals(texture))) {
+            return false;
+        }
+        applySkullTexture(meta, texture);
+        item.setItemMeta(meta);
+        return true;
+    }
+
     private void applyTrim(ArmorMeta meta, ArmorTrimDef trimDef) {
 
         TrimMaterial material = Registry.TRIM_MATERIAL.get(

@@ -102,13 +102,16 @@ public class OwnershipService {
     }
 
     public String ownerName(Animal animal) {
+        return ownerName(animal.ownerId());
+    }
 
-        if (animal.ownerId() == null) {
+    private String ownerName(UUID ownerId) {
+        if (ownerId == null) {
             return lang.raw("owner.nobody");
         }
 
-        OfflinePlayer owner = Bukkit.getOfflinePlayer(animal.ownerId());
-        return owner.getName() != null ? owner.getName() : shortUuid(animal.ownerId());
+        OfflinePlayer owner = Bukkit.getOfflinePlayer(ownerId);
+        return owner.getName() != null ? owner.getName() : shortUuid(ownerId);
     }
 
     private static String shortUuid(UUID id) {
@@ -308,19 +311,18 @@ public class OwnershipService {
         sendResult(player, result, animal);
     }
 
-    public void buy(Player player, Animal animal) {
+    public void buy(Player player, UUID animalId, UUID sellerId, double price) {
 
-        String seller = ownerName(animal);
-        UUID sellerId = animal.ownerId();
-        double price = animal.salePrice();
-        AnimalMarket.Result result = market.buy(player, animal);
+        AnimalMarket.Result result = market.buy(player, animalId, sellerId, price);
+        Animal animal = animalManager.get(animalId).orElse(null);
 
         if (result != AnimalMarket.Result.OK) {
             sendResult(player, result, animal);
             return;
         }
 
-        lang.send(player, "market.bought", "animal", describe(animal), "price", AnimalMarket.format(price), "seller", seller);
+        lang.send(player, "market.bought", "animal", describe(animal), "price", AnimalMarket.format(price),
+                "seller", ownerName(sellerId));
 
         Player online = sellerId == null ? null : Bukkit.getPlayer(sellerId);
         if (online != null) {
@@ -329,14 +331,13 @@ public class OwnershipService {
         }
     }
 
-    public void sellToServer(Player player, Animal animal) {
+    public void sellToServer(Player player, UUID animalId, double price) {
 
-        String name = describe(animal);
-        double price = market.serverPrice(animal);
-        AnimalMarket.Result result = market.sellToServer(player, animal);
+        Animal animal = animalManager.get(animalId).orElse(null);
+        AnimalMarket.Result result = market.sellToServer(player, animalId, price);
 
         if (result == AnimalMarket.Result.OK) {
-            lang.send(player, "market.sold_to_server", "animal", name, "price", AnimalMarket.format(price));
+            lang.send(player, "market.sold_to_server", "animal", describe(animal), "price", AnimalMarket.format(price));
         } else {
             sendResult(player, result, animal);
         }

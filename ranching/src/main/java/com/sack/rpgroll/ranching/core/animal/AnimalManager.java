@@ -64,8 +64,8 @@ public class AnimalManager {
         store.saveAllAsync(animals.values());
     }
 
-    public void save(Animal animal) {
-        store.save(animal);
+    public boolean save(Animal animal) {
+        return animals.get(animal.id()) == animal && store.save(animal);
     }
 
     public Optional<Animal> get(UUID id) {
@@ -122,6 +122,14 @@ public class AnimalManager {
     public void remove(UUID id) {
         animals.remove(id);
         store.delete(id);
+    }
+
+    public boolean tryRemove(UUID id) {
+        if (!store.tryDelete(id)) {
+            return false;
+        }
+        animals.remove(id);
+        return true;
     }
 
     /** Marca una entidad ya spawneada (vanilla o de otro plugin) como un animal fundador (F0), sin padres. */

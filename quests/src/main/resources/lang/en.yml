@@ -171,3 +171,7 @@ prompt:
   cancel_keyword: "cancel"
   footer: "&7Type it in chat, or '{keyword}' to abort."
   cancelled: "&cCancelled."
+
+money_rewards:
+  pending: "&eYour payment of {amount} is pending. We will retry while you are online."
+  paid: "&aYou received pending reward money."

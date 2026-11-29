@@ -1,6 +1,7 @@
 package com.sack.rpgroll.extras.lock;
 
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.extras.ExtrasMenus;
 import com.sack.rpgroll.gui.InventoryGUI;
 
 import net.kyori.adventure.text.Component;
@@ -23,7 +24,7 @@ final class LockMenuGUI extends InventoryGUI {
     private final Runnable onRemove;
 
     LockMenuGUI(Player player, LangManager lang, Runnable onRemove) {
-        super(player, lang.component("lock.menu_title"), 27);
+        super(player, ExtrasMenus.skin().title("cerradura", lang.component("lock.menu_title")), 27);
         this.lang = lang;
         this.onRemove = onRemove;
     }
@@ -40,9 +41,9 @@ final class LockMenuGUI extends InventoryGUI {
     @Override
     public void build() {
         clear();
-        setItem(REMOVE, named(Material.SHEARS, lang.component("lock.remove_button"),
-                List.of(lang.component("lock.remove_lore"))));
-        setItem(CANCEL, named(Material.ARROW, lang.component("lock.cancel"), List.of()));
+        setItem(REMOVE, ExtrasMenus.skin().button(named(Material.SHEARS, lang.component("lock.remove_button"),
+                List.of(lang.component("lock.remove_lore")))));
+        setItem(CANCEL, ExtrasMenus.skin().button(named(Material.ARROW, lang.component("lock.cancel"), List.of())));
     }
 
     @Override

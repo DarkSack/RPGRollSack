@@ -7,7 +7,9 @@ import com.sack.rpgroll.player.repository.PlayerRepository;
 import org.bukkit.entity.Player;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * PlayerManager es el servicio principal para gestionar jugadores RPG.
@@ -24,10 +26,16 @@ public class PlayerManager {
     private final RPGRoll plugin;
     private final PlayerRepository repository;
     private final PlayerCache cache;
+    private final Set<UUID> pending = ConcurrentHashMap.newKeySet();
+    private final Set<UUID> unloadAfterSave = ConcurrentHashMap.newKeySet();
 
     public PlayerManager(RPGRoll plugin, DatabaseManager databaseManager) {
+        this(plugin, new PlayerRepository(plugin, databaseManager));
+    }
+
+    PlayerManager(RPGRoll plugin, PlayerRepository repository) {
         this.plugin = plugin;
-        this.repository = new PlayerRepository(plugin, databaseManager);
+        this.repository = repository;
         this.cache = new PlayerCache();
     }
 
@@ -43,9 +51,10 @@ public class PlayerManager {
      * @param bukkit el jugador de Minecraft
      * @return el RPGPlayer
      */
-    public RPGPlayer loadOrCreate(Player bukkit) {
+    public synchronized RPGPlayer loadOrCreate(Player bukkit) {
 
         UUID uuid = bukkit.getUniqueId();
+        unloadAfterSave.remove(uuid);
 
         // 1. Buscar en caché
         Optional<RPGPlayer> cached = cache.getByUUID(uuid);
@@ -111,29 +120,43 @@ public class PlayerManager {
      * Guarda cambios de un jugador en la BD.
      * También actualiza el caché.
      */
-    public void savePlayer(RPGPlayer player) {
+    public synchronized void savePlayer(RPGPlayer player) {
+        // Los consumidores siguen trabajando con el estado más reciente mientras se reintenta la BD.
+        cache.update(player);
+        persist(player);
+    }
 
-        // Guardar en BD
-        if (repository.update(player)) {
-            // Actualizar caché
-            cache.update(player);
-            plugin.getLogger().info("✔ Jugador guardado: " + player.getUsername());
-        } else {
-            plugin.getLogger().warning("⚠ Error al guardar jugador: " + player.getUsername());
+    private boolean persist(RPGPlayer player) {
+        UUID uuid = player.getUUID();
+        if (!repository.update(player)) {
+            if (pending.add(uuid)) {
+                plugin.getLogger().warning("Guardado pendiente del personaje " + uuid);
+            }
+            return false;
         }
+        pending.remove(uuid);
+        if (unloadAfterSave.remove(uuid)) {
+            cache.remove(uuid);
+        }
+        return true;
+    }
 
+    public synchronized void retryPendingSaves() {
+        for (UUID uuid : Set.copyOf(pending)) {
+            cache.getByUUID(uuid).ifPresent(this::persist);
+        }
     }
 
     /**
      * Guarda todos los jugadores en caché a la BD.
      * Útil para shutdown.
      */
-    public void saveAll() {
+    public synchronized void saveAll() {
 
         int count = 0;
 
         for (RPGPlayer player : cache.getAll()) {
-            if (repository.update(player)) {
+            if (persist(player)) {
                 count++;
             }
         }
@@ -146,18 +169,11 @@ public class PlayerManager {
      * Descarga un jugador del caché y guarda en BD.
      * Se llama cuando el jugador se desconecta.
      */
-    public void unloadPlayer(UUID uuid) {
-
-        Optional<RPGPlayer> player = cache.getByUUID(uuid);
-
-        if (player.isPresent()) {
-            // Guardar en BD antes de descargar
-            repository.update(player.get());
-        }
-
-        // Remover del caché
-        cache.remove(uuid);
-
+    public synchronized void unloadPlayer(UUID uuid) {
+        cache.getByUUID(uuid).ifPresent(player -> {
+            unloadAfterSave.add(uuid);
+            persist(player);
+        });
     }
 
     /**

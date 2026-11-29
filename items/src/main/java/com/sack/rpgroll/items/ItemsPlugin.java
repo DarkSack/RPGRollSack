@@ -126,7 +126,7 @@ public class ItemsPlugin extends JavaPlugin {
 
         ItemRequirementChecker requirementChecker = new ItemRequirementChecker(langManager);
         com.sack.rpgroll.items.accessory.AccessoryService accessories = new com.sack.rpgroll.items.accessory.AccessoryService(this, itemManager, instanceService,
-                requirementChecker);
+                requirementChecker, itemFactory);
         getServer().getPluginManager().registerEvents(accessories, this);
         statEngine = new ItemStatEngine(this, itemManager, itemFactory, instanceService, socketService,
                 accessories);

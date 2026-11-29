@@ -57,6 +57,7 @@ public final class Disenchanter implements Listener {
     private double moneyPerLevel = 1500;
     private int shardsPerLevel = 1;
     private String shardItem = "esquirla_de_olvidita";
+    private String menuBackground = "";
 
     public Disenchanter(LangManager lang, EnchantmentManager manager, EnchantmentItem enchantments) {
         this.lang = lang;
@@ -69,6 +70,11 @@ public final class Disenchanter implements Listener {
         moneyPerLevel = s == null ? 1500 : Math.max(0, s.getDouble("money-per-level", 1500));
         shardsPerLevel = s == null ? 1 : Math.max(0, s.getInt("shards-per-level", 1));
         shardItem = s == null ? "esquirla_de_olvidita" : s.getString("shard-item", "esquirla_de_olvidita");
+        menuBackground = s == null ? "" : s.getString("menu-background", "");
+    }
+
+    String menuBackground() {
+        return menuBackground;
     }
 
     /** Lo que cuesta quitar un encantamiento de nivel {@code level}: doble si es tesoro o maldición. */

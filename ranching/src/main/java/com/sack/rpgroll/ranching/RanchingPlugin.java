@@ -312,7 +312,7 @@ public class RanchingPlugin extends JavaPlugin {
         try {
             if (com.sack.rpgroll.sackresourcepack.api.AssetsAPI.isReady()
                     && com.sack.rpgroll.sackresourcepack.api.AssetsAPI.assets().registerPlugin(this)) {
-                getLogger().info("✔ Modelos registrados en SackResourcePack (aplica con /srp rebuild).");
+                getLogger().info("✔ Modelos registrados en SackResourcePack (aplica con /srp publish).");
             }
         } catch (LinkageError e) {
             getLogger().warning("✘ No se pudo registrar el pack en SackResourcePack: " + e.getMessage());

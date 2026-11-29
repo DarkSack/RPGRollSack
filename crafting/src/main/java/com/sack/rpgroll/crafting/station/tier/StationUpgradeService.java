@@ -1,7 +1,6 @@
 package com.sack.rpgroll.crafting.station.tier;
 
 import com.sack.rpgroll.crafting.ingredient.IngredientMatcher;
-import com.sack.rpgroll.crafting.ingredient.IngredientSpec;
 import com.sack.rpgroll.crafting.integration.EconomyBridge;
 import com.sack.rpgroll.crafting.station.CustomStation;
 import com.sack.rpgroll.crafting.station.CustomStationManager;
@@ -68,20 +67,11 @@ public class StationUpgradeService {
 
         TierUpgrade upgrade = upgradeOpt.get();
 
-        for (IngredientSpec spec : upgrade.cost()) {
-            if (ingredientMatcher.countAvailable(player.getInventory(), spec) < spec.amount()) {
-                return Result.MISSING_COST;
-            }
-        }
-
-        if (upgrade.economyCost() > 0
-                && !EconomyBridge.charge(player.getUniqueId(), upgrade.economyCurrencyId(), upgrade.economyCost(),
-                        "Mejora de estación: " + station.displayName())) {
+        if (ingredientMatcher.tryConsumeAll(player.getInventory(), upgrade.cost(),
+                () -> upgrade.economyCost() <= 0 || EconomyBridge.charge(player.getUniqueId(),
+                        upgrade.economyCurrencyId(), upgrade.economyCost(),
+                        "Mejora de estación: " + station.displayName())).isEmpty()) {
             return Result.MISSING_COST;
-        }
-
-        for (IngredientSpec spec : upgrade.cost()) {
-            ingredientMatcher.tryConsume(player.getInventory(), spec);
         }
 
         runtime.setTier(runtime.tier() + 1);

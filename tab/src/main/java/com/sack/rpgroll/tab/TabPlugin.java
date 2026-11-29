@@ -99,6 +99,8 @@ public class TabPlugin extends JavaPlugin {
 
 
         saveDefaultConfig();
+        com.sack.rpgroll.gui.MenuSkin.register("tab",
+                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
 
         new DirectoryCreator(this).create(DIRECTORIES);
         new ResourceCopier(this).copyDirectories(DIRECTORIES);

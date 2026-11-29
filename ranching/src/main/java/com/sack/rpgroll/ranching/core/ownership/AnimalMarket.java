@@ -12,6 +12,8 @@ import com.sack.rpgroll.ranching.core.species.Sex;
 import com.sack.rpgroll.ranching.core.species.Species;
 import com.sack.rpgroll.ranching.core.species.SpeciesManager;
 
+import net.milkbowl.vault.economy.Economy;
+
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
@@ -31,7 +33,8 @@ import java.util.UUID;
 public class AnimalMarket {
 
     public enum Result {
-        OK, NO_ECONOMY, DISABLED, NOT_FOR_SALE, OWN_ANIMAL, NOT_OWNER, NO_MONEY, LIMIT, BAD_PRICE, NOT_SELLABLE, NO_SPECIES
+        OK, NO_ECONOMY, DISABLED, NOT_FOR_SALE, OWN_ANIMAL, NOT_OWNER, NO_MONEY, LIMIT, BAD_PRICE, NOT_SELLABLE,
+        NO_SPECIES, OFFER_CHANGED, PAYOUT_FAILED, SAVE_FAILED, COMPENSATION_FAILED
     }
 
     private final AnimalManager animalManager;
@@ -71,25 +74,33 @@ public class AnimalMarket {
         if (!settings.marketEnabled()) {
             return Result.DISABLED;
         }
-        if (!animal.isOwnedBy(owner.getUniqueId())) {
+        if (animalManager.get(animal.id()).orElse(null) != animal || !animal.isOwnedBy(owner.getUniqueId())) {
             return Result.NOT_OWNER;
         }
-        if (price != 0 && (price < settings.minPrice() || price > settings.maxPrice() || Double.isNaN(price))) {
+        if (price != 0 && (price < settings.minPrice() || price > settings.maxPrice() || !Double.isFinite(price))) {
             return Result.BAD_PRICE;
         }
 
+        double previousPrice = animal.salePrice();
         animal.setSalePrice(price);
-        animalManager.save(animal);
+        if (!animalManager.save(animal)) {
+            animal.setSalePrice(previousPrice);
+            return Result.SAVE_FAILED;
+        }
         return Result.OK;
     }
 
-    public Result buy(Player buyer, Animal animal) {
+    public Result buy(Player buyer, UUID animalId, UUID sellerId, double price) {
 
         if (!settings.marketEnabled()) {
             return Result.DISABLED;
         }
-        if (!animal.isForSale()) {
+        Animal animal = animalManager.get(animalId).orElse(null);
+        if (animal == null || !animal.isForSale() || animal.ownerId() == null || !Double.isFinite(animal.salePrice())) {
             return Result.NOT_FOR_SALE;
+        }
+        if (!animal.ownerId().equals(sellerId) || Double.compare(animal.salePrice(), price) != 0) {
+            return Result.OFFER_CHANGED;
         }
         if (animal.isOwnedBy(buyer.getUniqueId())) {
             return Result.OWN_ANIMAL;
@@ -104,23 +115,39 @@ public class AnimalMarket {
             return Result.NO_ECONOMY;
         }
 
-        double price = animal.salePrice();
-
         if (!economy.has(buyer, price) || !economy.withdrawPlayer(buyer, price).transactionSuccess()) {
             return Result.NO_MONEY;
         }
 
-        UUID sellerId = animal.ownerId();
-
-        if (sellerId != null) {
-            OfflinePlayer seller = Bukkit.getOfflinePlayer(sellerId);
-            economy.depositPlayer(seller, price * (1 - settings.taxPercent() / 100.0));
+        double sellerPayment = price * (1 - settings.taxPercent() / 100.0);
+        OfflinePlayer seller = Bukkit.getOfflinePlayer(sellerId);
+        if (sellerPayment > 0 && !economy.depositPlayer(seller, sellerPayment).transactionSuccess()) {
+            return refundBuyer(economy, buyer, animal, price) ? Result.PAYOUT_FAILED : Result.COMPENSATION_FAILED;
         }
 
         animal.setOwnerId(buyer.getUniqueId());
         animal.setSalePrice(0);
-        animalManager.save(animal);
+        if (!animalManager.save(animal)) {
+            animal.setOwnerId(sellerId);
+            animal.setSalePrice(price);
+            boolean refunded = refundBuyer(economy, buyer, animal, price);
+            if (sellerPayment > 0 && !economy.withdrawPlayer(seller, sellerPayment).transactionSuccess()) {
+                Bukkit.getLogger().severe("[RPGRoll-Ranching] No se pudo revertir el pago de " + sellerPayment
+                        + " a " + sellerId + " por el animal " + animalId);
+                return Result.COMPENSATION_FAILED;
+            }
+            return refunded ? Result.SAVE_FAILED : Result.COMPENSATION_FAILED;
+        }
         return Result.OK;
+    }
+
+    private boolean refundBuyer(Economy economy, Player buyer, Animal animal, double price) {
+        if (economy.depositPlayer(buyer, price).transactionSuccess()) {
+            return true;
+        }
+        Bukkit.getLogger().severe("[RPGRoll-Ranching] No se pudo reintegrar " + price + " a " + buyer.getUniqueId()
+                + " por el animal " + animal.id());
+        return false;
     }
 
     /** Lo que pagaría el servidor por este animal; 0 si no lo compra. */
@@ -130,19 +157,25 @@ public class AnimalMarket {
     }
 
     /** Vende un animal propio al servidor: se cobra y el animal desaparece. */
-    public Result sellToServer(Player owner, Animal animal) {
+    public Result sellToServer(Player owner, UUID animalId, double price) {
 
         if (!settings.marketEnabled()) {
             return Result.DISABLED;
+        }
+        Animal animal = animalManager.get(animalId).orElse(null);
+        if (animal == null) {
+            return Result.NOT_SELLABLE;
         }
         if (!animal.isOwnedBy(owner.getUniqueId())) {
             return Result.NOT_OWNER;
         }
 
-        double price = serverPrice(animal);
-
-        if (price <= 0) {
+        double currentPrice = serverPrice(animal);
+        if (currentPrice <= 0) {
             return Result.NOT_SELLABLE;
+        }
+        if (Double.compare(currentPrice, price) != 0) {
+            return Result.OFFER_CHANGED;
         }
 
         var economy = VaultEconomy.get().orElse(null);
@@ -156,6 +189,14 @@ public class AnimalMarket {
         }
 
         Entity entity = animalManager.entityOf(animal).orElse(null);
+        if (!animalManager.tryRemove(animal.id())) {
+            if (economy.withdrawPlayer(owner, price).transactionSuccess()) {
+                return Result.SAVE_FAILED;
+            }
+            Bukkit.getLogger().severe("[RPGRoll-Ranching] No se pudo revertir el abono de " + price + " a "
+                    + owner.getUniqueId() + " por el animal " + animal.id());
+            return Result.COMPENSATION_FAILED;
+        }
 
         if (entity instanceof LivingEntity living) {
             com.sack.rpgroll.common.reskin.EntityReskinService.remove(living);
@@ -165,7 +206,6 @@ public class AnimalMarket {
             entity.remove();
         }
 
-        animalManager.remove(animal.id());
         return Result.OK;
     }
 
@@ -174,6 +214,9 @@ public class AnimalMarket {
 
         if (!settings.marketEnabled()) {
             return Result.DISABLED;
+        }
+        if (!settings.serverShop().contains(offer)) {
+            return Result.OFFER_CHANGED;
         }
         if (atLimit(buyer.getUniqueId())) {
             return Result.LIMIT;

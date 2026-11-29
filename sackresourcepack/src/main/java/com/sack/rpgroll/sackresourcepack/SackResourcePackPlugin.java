@@ -162,8 +162,7 @@ public class SackResourcePackPlugin extends JavaPlugin {
 
     private void distribute(BuildResult result) {
 
-        if (result.hasErrors()) {
-            getLogger().warning("✘ El build de SackResourcePack tiene errores — revisa /srp validate.");
+        if (!canDistribute(result)) {
             return;
         }
 
@@ -195,6 +194,10 @@ public class SackResourcePackPlugin extends JavaPlugin {
 
     private boolean publishBuilt(BuildResult result) {
 
+        if (!canDistribute(result)) {
+            return false;
+        }
+
         if (remoteUploadEnabled && "s3".equalsIgnoreCase(remoteUploadMode) && s3UploadSettings.isConfigured()) {
             getServer().getScheduler().runTaskAsynchronously(this,
                     () -> s3UploadService.upload(result.zipFile(), s3UploadSettings));
@@ -213,6 +216,14 @@ public class SackResourcePackPlugin extends JavaPlugin {
         distributionEngine.updateCurrentPack(publicUrl, result.sha1());
         distributionEngine.sendToAllOnline();
         return true;
+    }
+
+    private boolean canDistribute(BuildResult result) {
+        if (result.isPublishable()) {
+            return true;
+        }
+        getLogger().warning("✘ El build de SackResourcePack falló — revisa /srp validate.");
+        return false;
     }
 
     private String resolvePublicUrl() {

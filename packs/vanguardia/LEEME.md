@@ -28,7 +28,7 @@ packs/vanguardia/RPGRoll/classes/       ->  plugins/RPGRoll/classes/
 ```
 
 Después recarga: `/rpg reload`, `/itemadmin reload`, `/magicadmin reload`, `/mobadmin reload`,
-`/rpgfx reload` y `/srp rebuild` (los modelos), o reinicia el servidor.
+`/rpgfx reload` y `/srp publish` (los modelos), o reinicia el servidor.
 
 **Nada se sobrescribe:** todos los ids son propios del pack y conviven con lo que ya tengas.
 

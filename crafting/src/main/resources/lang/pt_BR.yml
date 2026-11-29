@@ -52,7 +52,7 @@ command:
     experiment_on_cooldown: "Espere um pouco antes de experimentar de novo."
     experiment_already_all: "Você já descobriu todas as receitas desta estação."
     experiment_no_match: "Nada aconteceu... tente outra combinação."
-    proficiency_usage: "Uso: /crafting proficiency <categoria>"
+    proficiency_usage: "Uso: /artesanato maestria <categoria>"
     proficiency_value: "Proficiência em '{category}': nível {level}/{max} ({progress}% para o próximo)"
 
 gui:
@@ -123,7 +123,7 @@ gui:
     field_skill_category: "Categoria de proficiência: {value}"
     skill_category_hint: "Estações com a mesma categoria compartilham progresso"
     field_allow_experimentation: "Permite experimentar: {value}"
-    allow_experimentation_hint: "Habilita /crafting experiment nesta estação"
+    allow_experimentation_hint: "Habilita /artesanato experimentar nesta estação"
     delete: "Excluir estação"
     already_exists: "Já existe uma estação com esse id."
     prompt_block: "Digite o Material do bloco gatilho:"

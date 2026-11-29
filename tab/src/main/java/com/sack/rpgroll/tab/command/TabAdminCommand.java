@@ -98,6 +98,11 @@ public class TabAdminCommand implements CommandExecutor, TabCompleter {
 
     private void handleReload(CommandSender sender) {
 
+        var plugin = org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(TabAdminCommand.class);
+        plugin.reloadConfig();
+        com.sack.rpgroll.gui.MenuSkin.register("tab",
+                com.sack.rpgroll.gui.MenuSkin.from(plugin.getConfig().getConfigurationSection("menus")));
+
         animationManager.reload();
         contextManager.reload();
         tablistManager.reload();

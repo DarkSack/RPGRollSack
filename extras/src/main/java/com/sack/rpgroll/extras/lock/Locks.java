@@ -1,5 +1,6 @@
 package com.sack.rpgroll.extras.lock;
 
+import com.sack.rpgroll.common.block.BlockPermissionEvent;
 import com.sack.rpgroll.common.block.Protection;
 import com.sack.rpgroll.common.lang.LangManager;
 
@@ -423,6 +424,16 @@ public final class Locks implements Listener {
         event.setCancelled(true);
         if (!Protection.testing()) {
             event.getPlayer().sendActionBar(lang.component("lock.no_break", "owner", name(lock.owner())));
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPermission(BlockPermissionEvent event) {
+        Block block = event.action() == BlockPermissionEvent.Action.BREAK
+                ? event.getBlock() : otherChestHalf(event.getBlock());
+        LockData lock = block == null ? null : lockOf(block);
+        if (lock != null && !canManage(event.getPlayer(), lock)) {
+            event.setCancelled(true);
         }
     }
 

@@ -46,6 +46,7 @@ public class QuestPlayerStateStore {
 
         state.addTimeSpent(config.getLong("total-time-spent-millis", 0));
         state.setTotalCompletedCount(config.getInt("total-completed-count", 0));
+        config.getDoubleList("pending-money").forEach(state.pendingMoney()::add);
 
         return state;
     }
@@ -100,7 +101,7 @@ public class QuestPlayerStateStore {
         state.allFailed().addAll(config.getStringList("failed"));
     }
 
-    public void save(QuestPlayerState state) {
+    public boolean save(QuestPlayerState state) {
 
         YamlConfiguration config = new YamlConfiguration();
 
@@ -126,12 +127,15 @@ public class QuestPlayerStateStore {
         config.set("failed", state.allFailed().stream().toList());
         config.set("total-time-spent-millis", state.totalTimeSpentMillis());
         config.set("total-completed-count", state.totalCompletedCount());
+        config.set("pending-money", state.pendingMoney().snapshot());
 
         try {
             YamlSaver.save(config, new File(folder, state.uuid() + ".yml"));
+            return true;
         } catch (IOException e) {
             plugin.getLogger().warning("✘ Error guardando progreso de quests de " + state.uuid() + ": "
                     + e.getMessage());
+            return false;
         }
     }
 

@@ -10,8 +10,12 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.Inventory;
 
 import java.util.ArrayList;
+import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
 
 /**
  * Resuelve si un {@link ItemStack} concreto cumple un {@link IngredientSpec},
@@ -159,6 +163,107 @@ public class IngredientMatcher {
         }
 
         return captured;
+    }
+
+    public boolean canConsumeAll(Inventory inventory, List<IngredientSpec> ingredients) {
+        return allocate(inventory.getContents(), ingredients) != null;
+    }
+
+    /** Cobra y consume solo si el inventario satisface todos los requisitos juntos. */
+    public Optional<List<ItemStack>> tryConsumeAll(Inventory inventory, List<IngredientSpec> ingredients,
+            BooleanSupplier charge) {
+        ItemStack[] contents = inventory.getContents();
+        int[] reserved = allocate(contents, ingredients);
+        if (reserved == null || !charge.getAsBoolean()) {
+            return Optional.empty();
+        }
+
+        List<ItemStack> consumed = new ArrayList<>();
+        for (int slot = 0; slot < reserved.length; slot++) {
+            int amount = reserved[slot];
+            if (amount == 0) {
+                continue;
+            }
+            ItemStack original = contents[slot];
+            ItemStack taken = original.clone();
+            taken.setAmount(amount);
+            consumed.add(taken);
+            ItemStack remaining = null;
+            if (original.getAmount() > amount) {
+                remaining = original.clone();
+                remaining.setAmount(original.getAmount() - amount);
+            }
+            inventory.setItem(slot, remaining);
+        }
+        return Optional.of(consumed);
+    }
+
+    private int[] allocate(ItemStack[] contents, List<IngredientSpec> ingredients) {
+        int[] reserved = new int[contents.length];
+        if (ingredients.isEmpty()) {
+            return reserved;
+        }
+
+        // Un camino residual puede reasignar unidades de un requisito amplio a otra pila.
+        int firstSlot = ingredients.size();
+        int source = firstSlot + contents.length;
+        int sink = source + 1;
+        int[][] capacity = new int[sink + 1][sink + 1];
+        for (int slot = 0; slot < contents.length; slot++) {
+            ItemStack stack = contents[slot];
+            if (stack == null || stack.getAmount() <= 0) {
+                continue;
+            }
+            capacity[firstSlot + slot][sink] = stack.getAmount();
+            for (int i = 0; i < ingredients.size(); i++) {
+                if (matches(stack, ingredients.get(i))) {
+                    capacity[i][firstSlot + slot] = stack.getAmount();
+                }
+            }
+        }
+
+        // Añadir un requisito por vez conserva el orden de consumo cuando no hay solapamiento.
+        for (int i = 0; i < ingredients.size(); i++) {
+            capacity[source][i] = ingredients.get(i).amount();
+            while (capacity[source][i] > 0) {
+                if (!augment(capacity, source, sink)) {
+                    return null;
+                }
+            }
+        }
+        for (int slot = 0; slot < contents.length; slot++) {
+            reserved[slot] = capacity[sink][firstSlot + slot];
+        }
+        return reserved;
+    }
+
+    private static boolean augment(int[][] capacity, int source, int sink) {
+        int[] previous = new int[capacity.length];
+        Arrays.fill(previous, -1);
+        previous[source] = source;
+        ArrayDeque<Integer> queue = new ArrayDeque<>();
+        queue.add(source);
+        while (!queue.isEmpty() && previous[sink] < 0) {
+            int from = queue.remove();
+            for (int to = 0; to < capacity.length; to++) {
+                if (previous[to] < 0 && capacity[from][to] > 0) {
+                    previous[to] = from;
+                    queue.add(to);
+                }
+            }
+        }
+        if (previous[sink] < 0) {
+            return false;
+        }
+        int amount = Integer.MAX_VALUE;
+        for (int to = sink; to != source; to = previous[to]) {
+            amount = Math.min(amount, capacity[previous[to]][to]);
+        }
+        for (int to = sink; to != source; to = previous[to]) {
+            capacity[previous[to]][to] -= amount;
+            capacity[to][previous[to]] += amount;
+        }
+        return true;
     }
 
     private Material parseMaterial(String raw) {

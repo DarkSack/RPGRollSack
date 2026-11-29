@@ -3,10 +3,10 @@ common:
 
 command:
   player:
-    usage: "&cUso: /seasons info [mundo]"
+    usage: "&cUso: /estacoes info [mundo]"
     not_ready: "&cRPGRoll-Seasons ainda não está pronto."
     unknown_world: "&cO mundo não existe: {world}"
-    specify_world: "&cEspecifique um mundo: /seasons info <mundo>"
+    specify_world: "&cEspecifique um mundo: /estacoes info <mundo>"
     no_active_season: "&7Não há uma estação ativa configurada para {world}."
     current_season: "&6Estação atual em {world}: &e{season}"
     temperature: "&bTemperatura onde você está: {temperature}°C"

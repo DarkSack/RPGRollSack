@@ -21,9 +21,9 @@ command:
   player:
     players_only: "&cSó jogadores podem usar este comando."
     usage: |-
-      &cUso: /fishing
-      &7 • &bencyclopedia
-      &7 • &astats
+      &cUso: /pesca
+      &7 • &benciclopedia
+      &7 • &aestatisticas
     stats_title: "&6Estatísticas de pesca:"
     stats_caught: "&fPeixes pescados: {count}"
     stats_species: "&fEspécies descobertas: {discovered}/{total}"

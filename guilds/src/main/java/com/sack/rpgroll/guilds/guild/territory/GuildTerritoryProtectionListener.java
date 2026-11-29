@@ -1,9 +1,11 @@
 package com.sack.rpgroll.guilds.guild.territory;
 
+import com.sack.rpgroll.common.block.BlockPermissionEvent;
 import com.sack.rpgroll.guilds.GuildsAPI;
 import com.sack.rpgroll.guilds.guild.Guild;
 import com.sack.rpgroll.guilds.guild.GuildManager;
 
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -45,25 +47,31 @@ public class GuildTerritoryProtectionListener implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true)
-    public void onBreak(BlockBreakEvent event) {
+    public void onPermission(BlockPermissionEvent event) {
+        if (deniesBuild(event.getPlayer(), event.getBlock().getLocation())) {
+            event.setCancelled(true);
+        }
+    }
 
-        territoryAt(event.getBlock().getLocation()).ifPresent(territory -> {
-            if (territory.protectBlocks() && !isMemberOfOwner(territory, event.getPlayer())) {
-                event.setCancelled(true);
-                GuildsAPI.getLangManager().send(event.getPlayer(), "guild.territory.protected");
-            }
-        });
+    @EventHandler(ignoreCancelled = true)
+    public void onBreak(BlockBreakEvent event) {
+        if (deniesBuild(event.getPlayer(), event.getBlock().getLocation())) {
+            event.setCancelled(true);
+            GuildsAPI.getLangManager().send(event.getPlayer(), "guild.territory.protected");
+        }
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
+        if (deniesBuild(event.getPlayer(), event.getBlock().getLocation())) {
+            event.setCancelled(true);
+            GuildsAPI.getLangManager().send(event.getPlayer(), "guild.territory.protected");
+        }
+    }
 
-        territoryAt(event.getBlock().getLocation()).ifPresent(territory -> {
-            if (territory.protectBlocks() && !isMemberOfOwner(territory, event.getPlayer())) {
-                event.setCancelled(true);
-                GuildsAPI.getLangManager().send(event.getPlayer(), "guild.territory.protected");
-            }
-        });
+    private boolean deniesBuild(Player player, Location location) {
+        return territoryAt(location).filter(GuildTerritory::protectBlocks)
+                .map(territory -> !isMemberOfOwner(territory, player)).orElse(false);
     }
 
     @EventHandler(ignoreCancelled = true)

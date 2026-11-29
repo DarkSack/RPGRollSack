@@ -17,23 +17,23 @@ prompt:
 team:
   not_in_team: "&cNo estás en ningún equipo."
   usage: |-
-    &eUso: /team
-    &7 • &binvite
-    &7 • &aaccept
-    &7 • &edecline
-    &7 • &dleave
-    &7 • &6kick
+    &eUso: /equipo
+    &7 • &binvitar
+    &7 • &aaceptar
+    &7 • &erechazar
+    &7 • &dsalir
+    &7 • &6expulsar
     &7 • &9info
     &7 • &cping
-    &7 • &fwaypoint
+    &7 • &fmarcador
     &7 • &5chat
-    &7 • &2queue
+    &7 • &2cola
   decline:
     success: "&7Invitación rechazada."
   invite:
-    usage: "&eUso: /team invite <jugador>"
+    usage: "&eUso: /equipo invitar <jugador>"
     sent: "&a✔ Invitación enviada a {player}."
-    received: "&e{player} te invitó a su equipo — /team accept (60s)"
+    received: "&e{player} te invitó a su equipo — /equipo aceptar (60s)"
     not_allowed: "&cNo tienes permiso para invitar."
     already_teammate: "&cYa está en tu equipo."
     target_in_team: "&cEse jugador ya está en un equipo."
@@ -48,10 +48,10 @@ team:
     disbanded: "&7Equipo disuelto."
     left: "&7Saliste del equipo."
   kick:
-    usage: "&eUso: /team kick <jugador>"
+    usage: "&eUso: /equipo expulsar <jugador>"
   ping:
     usage: |-
-      &eUso: /team ping
+      &eUso: /equipo ping
       &7 • &benemigo
       &7 • &aobjetivo
       &7 • &eloot
@@ -63,18 +63,18 @@ team:
   waypoint:
     not_in_team: "&cNo estás en ningún equipo."
     usage: |-
-      &eUso: /team waypoint
+      &eUso: /equipo marcador
       &7 • &bset
       &7 • &alist
       &7 • &etp
       &7 • &dremove
       &8   [nombre]
-    set_usage: "&eUso: /team waypoint set <nombre>"
+    set_usage: "&eUso: /equipo marcador set <nombre>"
     set_success: "&a✔ Waypoint '{name}' guardado."
     list_header: "&6=== Waypoints del equipo ==="
     list_entry: "&7 - {name} ({world})"
     list_entry_coords: "&7 - {name}: {world} {x} {y} {z}"
-    no_teleport: "&cNo puedes teletransportarte a los waypoints; mira sus coordenadas con /team waypoint list."
+    no_teleport: "&cNo puedes teletransportarte a los waypoints; mira sus coordenadas con /equipo marcador list."
     not_found: "&cNo existe ese waypoint."
     removed: "&7Waypoint eliminado."
   chat:
@@ -123,25 +123,25 @@ team:
     share_gold: "Compartir oro"
     no_permission_invite: "&cNo tienes permiso para invitar."
     prompt_invite: "&eEscribe el nombre del jugador a invitar:"
-    invite_received: "&e{player} te invitó a su equipo — /team accept"
+    invite_received: "&e{player} te invitó a su equipo — /equipo aceptar"
     only_leader_config: "&cSolo el líder puede editar la configuración."
     prompt_name: "&eEscribe el nuevo nombre del equipo:"
     no_permission_buffs: "&cNo tienes permiso para gestionar los buffs del equipo."
 
 guild:
   usage: |-
-    &eUso: /guild
-    &7 • &bcreate
-    &7 • &adisband
-    &7 • &eaccept
-    &7 • &ddecline
-    &7 • &6leave
+    &eUso: /gremio
+    &7 • &bcrear
+    &7 • &adisolver
+    &7 • &eaceptar
+    &7 • &drechazar
+    &7 • &6salir
     &7 • &9ranking
     &7 • &cchat
     &7 • &fgui
     &7 • &dcolor
   not_in_guild: "&cNo estás en ningún gremio."
-  not_in_guild_browser: "&cNo estás en ningún gremio — usa /guild browser."
+  not_in_guild_browser: "&cNo estás en ningún gremio — usa /gremio explorar."
   already_in_guild: "&cYa estás en un gremio."
   decline:
     success: "&7Invitación rechazada."
@@ -149,17 +149,17 @@ guild:
     only_leader: "&cSolo el líder puede disolver el gremio."
     success: "&7Gremio disuelto."
   leave:
-    is_leader: "&cEres el líder — transfiere el liderazgo o usa /guild disband."
+    is_leader: "&cEres el líder — transfiere el liderazgo o usa /gremio disolver."
     success: "&7Abandonaste el gremio."
   color:
-    usage: "&eUso: /guild color <nombre con códigos de color> &7— o &f/guild color reset &7para quitarlos. Acepta los colores clásicos, hex (&#RRGGBB) y el formato de degradado por letra."
+    usage: "&eUso: /gremio color <nombre con códigos de color> &7— o &f/gremio color reset &7para quitarlos. Acepta los colores clásicos, hex (&#RRGGBB) y el formato de degradado por letra."
     only_leader: "&cSolo el líder puede cambiar los colores del nombre del gremio."
     no_permission: "&cNo tienes permiso para cambiar los colores del nombre del gremio."
     invalid: "&cTiene que ser el nombre del gremio ({name}) tal cual, solo con códigos de color."
     success: "&a✔ Nombre del gremio: {name}"
     reset: "&7Colores del nombre quitados: vuelve a salir con el color del gremio."
   create:
-    usage: "&eUso: /guild create <nombre>"
+    usage: "&eUso: /gremio crear <nombre>"
     invalid_name: "&cEse nombre no es válido, tiene más de 24 letras o ya existe un gremio con ese id."
     success: "&a✔ Gremio '{name}' fundado."
     requires_level: "&cNecesitas nivel {level} para fundar un gremio."
@@ -168,7 +168,7 @@ guild:
     requires_money: "&cNecesitas {amount} de dinero para fundar un gremio."
     requires_quest: "&cNecesitas completar la misión '{quest}' para fundar un gremio."
   accept:
-    usage: "&eUso: /guild accept <id-del-gremio>"
+    usage: "&eUso: /gremio aceptar <id-del-gremio>"
     success: "&a✔ Te uniste al gremio."
     no_invite: "&cNo tienes ninguna invitación pendiente de ese gremio."
     expired: "&cEsa invitación ya expiró."
@@ -212,7 +212,7 @@ guild:
       calendar: "Calendario"
       customization: "Personalización"
       disband_leave: "Abandonar / Disolver gremio"
-    disband_is_leader: "&cEres el líder — transfiere el liderazgo o expulsa al resto antes de disolver, o usa /guild disband para forzarlo."
+    disband_is_leader: "&cEres el líder — transfiere el liderazgo o expulsa al resto antes de disolver, o usa /gremio disolver para forzarlo."
   members:
     title: "Miembros: {name}"
     lore:
@@ -225,7 +225,7 @@ guild:
     no_permission_invite: "&cNo tienes permiso para invitar."
     prompt_invite: "&eEscribe el nombre del jugador a invitar:"
     target_already_in_guild: "&cEse jugador ya está en un gremio."
-    invite_received: "&e{player} te invitó al gremio {guild} — /guild accept {id}"
+    invite_received: "&e{player} te invitó al gremio {guild} — /gremio aceptar {id}"
     invite_sent: "&a✔ Invitación enviada."
   vault:
     title: "Bóveda: {name}"

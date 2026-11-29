@@ -68,6 +68,11 @@ public class AnimalRecall {
 
     public void bring(Animal animal, Location destination, Consumer<Outcome> done) {
 
+        if (animalManager.get(animal.id()).orElse(null) != animal) {
+            done.accept(Outcome.NOT_FOUND);
+            return;
+        }
+
         Entity loaded = animalManager.entityOf(animal).orElse(null);
 
         if (loaded != null) {
@@ -102,6 +107,14 @@ public class AnimalRecall {
 
                 @Override
                 public void run() {
+
+                    if (animalManager.get(animal.id()).orElse(null) != animal) {
+                        cancel();
+                        chunk.removePluginChunkTicket(plugin);
+                        inFlight.remove(animal.id());
+                        done.accept(Outcome.NOT_FOUND);
+                        return;
+                    }
 
                     Entity entity = animalManager.entityOf(animal).orElse(null);
 
@@ -159,6 +172,10 @@ public class AnimalRecall {
 
     /** Una entidad nueva para un animal cuya entidad ya no existe. */
     public LivingEntity recreate(Animal animal, Location location) {
+
+        if (animalManager.get(animal.id()).orElse(null) != animal) {
+            return null;
+        }
 
         Species species = speciesManager.get(animal.speciesId()).orElse(null);
 

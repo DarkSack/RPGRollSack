@@ -9,6 +9,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 /** Lo que de verdad se escribe en el disco del comprador. */
@@ -142,6 +144,50 @@ class InstallerTest {
 
         try (var flujo = Files.walk(destino)) {
             assertFalse(flujo.anyMatch(ruta -> ruta.getFileName().toString().endsWith(".rpgroll-tmp")));
+        }
+    }
+
+    @Test
+    @EnabledOnOs(OS.WINDOWS)
+    void rechaza_destinos_fuera_de_plugins_con_junction() throws IOException, InterruptedException {
+        Path origen = pack("RPGRoll-Mobs/mobs/a.yml");
+        Path destino = plugins("RPGRoll-Mobs");
+        Path enlace = destino.resolve("RPGRoll-Mobs/mobs");
+        Path fuera = Files.createDirectory(temp.resolve("fuera"));
+        ProcessBuilder junction = new ProcessBuilder("powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                "$ErrorActionPreference = 'Stop'; New-Item -ItemType Junction -Path $env:TEST_LINK "
+                        + "-Target $env:TEST_TARGET | Out-Null");
+        junction.environment().put("TEST_LINK", enlace.toString());
+        junction.environment().put("TEST_TARGET", fuera.toString());
+
+        try (PackSource fuente = PackSource.desde(origen)) {
+            Planner planner = new Planner(fuente, destino);
+            Plan previo = planner.planificar();
+            assertFalse(previo.tieneErrores());
+            assertEquals(0, junction.inheritIO().start().waitFor());
+
+            assertTrue(planner.planificar().tieneErrores());
+            assertFalse(new Installer(fuente).instalar(previo, ruta -> {}).todoBien());
+            assertFalse(Files.exists(fuera.resolve("a.yml")));
+        } finally {
+            Files.deleteIfExists(enlace);
+        }
+    }
+
+    @Test
+    void conserva_un_archivo_creado_despues_de_planificar() throws IOException {
+        Path origen = pack("RPGRoll-Mobs/mobs/a.yml");
+        Path destino = plugins("RPGRoll-Mobs");
+        Path archivo = destino.resolve("RPGRoll-Mobs/mobs/a.yml");
+        try (PackSource fuente = PackSource.desde(origen)) {
+            Plan plan = new Planner(fuente, destino).planificar();
+            Files.createDirectories(archivo.getParent());
+            Files.writeString(archivo, "edición del administrador");
+
+            Installer.Resultado resultado = new Installer(fuente).instalar(plan, ruta -> {});
+
+            assertFalse(resultado.todoBien());
+            assertEquals("edición del administrador", Files.readString(archivo));
         }
     }
 

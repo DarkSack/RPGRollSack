@@ -1,6 +1,7 @@
 package com.sack.rpgroll.extras.lock;
 
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.extras.ExtrasMenus;
 import com.sack.rpgroll.gui.InventoryGUI;
 
 import net.kyori.adventure.text.Component;
@@ -32,7 +33,8 @@ final class KeypadGUI extends InventoryGUI {
 
     /** @param masked true al abrir (el código no se ve); false al elegir uno nuevo. */
     KeypadGUI(Player player, LangManager lang, boolean masked, Consumer<String> onCode) {
-        super(player, lang.component(masked ? "lock.keypad_open" : "lock.keypad_set"), 45);
+        super(player, ExtrasMenus.skin().title("cerradura_teclado",
+                lang.component(masked ? "lock.keypad_open" : "lock.keypad_set")), 45);
         this.lang = lang;
         this.masked = masked;
         this.onCode = onCode;
@@ -54,9 +56,9 @@ final class KeypadGUI extends InventoryGUI {
         shown += "_".repeat(4 - typed.length());
         setItem(DISPLAY, named(Material.NAME_TAG, lang.component("lock.display", "code", shown), List.of()));
         DIGITS.forEach((slot, digit) -> setItem(slot,
-                named(Material.PAPER, lang.component("lock.digit", "digit", digit), List.of())));
-        setItem(CLEAR, named(Material.RED_DYE, lang.component("lock.clear"), List.of()));
-        setItem(CLOSE, named(Material.BARRIER, lang.component("lock.cancel"), List.of()));
+                ExtrasMenus.skin().button(named(Material.PAPER, lang.component("lock.digit", "digit", digit), List.of()))));
+        setItem(CLEAR, ExtrasMenus.skin().button(named(Material.RED_DYE, lang.component("lock.clear"), List.of())));
+        setItem(CLOSE, ExtrasMenus.skin().button(named(Material.BARRIER, lang.component("lock.cancel"), List.of())));
     }
 
     @Override

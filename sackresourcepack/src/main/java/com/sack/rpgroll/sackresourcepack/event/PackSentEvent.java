@@ -4,7 +4,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 
-/** Se dispara cada vez que se le manda el pack a un jugador (al entrar, o tras un /srp rebuild que reenvía a todos). */
+/** Se dispara cada vez que se le manda el pack a un jugador (al entrar, o tras un /srp publish que reenvía a todos). */
 public class PackSentEvent extends Event {
 
     private static final HandlerList HANDLERS = new HandlerList();

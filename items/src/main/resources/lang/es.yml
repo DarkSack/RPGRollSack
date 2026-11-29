@@ -52,11 +52,11 @@ command:
   item:
     player_only: "Solo un jugador puede usar este comando."
     usage: |-
-      &cUso: /item
+      &cUso: /objeto
       &7 • &binfo
-      &7 • &aupgrade
-      &7 • &eskin
-      &7 • &dsocket
+      &7 • &amejorar
+      &7 • &easpecto
+      &7 • &dengarzar
     no_item: "&cNo tienes un ítem de RPGRoll-Items en la mano."
     info:
       pack: "&7Pack: {pack}"
@@ -76,7 +76,7 @@ command:
       base: "apariencia base"
     socket:
       none: "&cEste ítem no tiene sockets."
-      usage: "&cUso: /item socket <id> (con la gema en tu mano secundaria)"
+      usage: "&cUso: /objeto engarzar <id> (con la gema en tu mano secundaria)"
       ok: "&a✔ Gema insertada."
       not_found: "&cEse ítem no tiene un socket con id: {id}"
       already_filled: "&cEse socket ya tiene una gema."

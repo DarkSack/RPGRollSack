@@ -119,3 +119,7 @@ gui:
     bonus_title: "&6Extra diario por rango"
     bonus_rank: "&7{rank}"
     bonus_active: "&a» {rank} &a(tu rango)"
+
+money_rewards:
+  pending: "&eEl abono de {amount} queda pendiente. Lo reintentaremos mientras estés en línea."
+  paid: "&aHas recibido dinero que te quedaba pendiente."

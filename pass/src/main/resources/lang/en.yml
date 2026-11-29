@@ -119,3 +119,7 @@ gui:
     bonus_title: "&6Daily rank bonus"
     bonus_rank: "&7{rank}"
     bonus_active: "&a» {rank} &a(your rank)"
+
+money_rewards:
+  pending: "&eYour payment of {amount} is pending. We will retry while you are online."
+  paid: "&aYou received pending reward money."

@@ -39,8 +39,10 @@ public class QuestPlayerStateManager {
     }
 
     public void unload(UUID uuid) {
-        save(uuid);
-        cache.remove(uuid);
+        QuestPlayerState state = cache.get(uuid);
+        if (state != null && store.save(state)) {
+            cache.remove(uuid, state);
+        }
     }
 
     public void saveAll() {

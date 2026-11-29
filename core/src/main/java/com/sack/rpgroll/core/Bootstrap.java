@@ -198,6 +198,7 @@ public class Bootstrap {
         // 3. PlayerManager - Gestión de jugadores RPG
         PlayerManager playerManager = new PlayerManager(plugin, dbManager);
         services.register(PlayerManager.class, playerManager);
+        Bukkit.getScheduler().runTaskTimer(plugin, playerManager::retryPendingSaves, 600L, 600L);
         plugin.getLogger().info("✔ PlayerManager registrado");
 
         services.register(com.sack.rpgroll.api.ExperienceBonusService.class,

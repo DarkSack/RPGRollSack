@@ -2,6 +2,7 @@ package com.sack.rpgroll.tab.options;
 
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
+import com.sack.rpgroll.gui.MenuSkin;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.tab.tablist.TablistBlock;
 import com.sack.rpgroll.util.ComponentUtils;
@@ -33,7 +34,8 @@ public class TabOptionsMenu extends InventoryGUI {
 
     public TabOptionsMenu(Player player, List<TablistBlock> blocks, TabOptionsStore store, LangManager lang,
             Consumer<Player> repaint) {
-        super(player, lang.component("options.title"), size(blocks.size()));
+        super(player, MenuSkin.get("tab").title("tab_opciones_" + size(blocks.size()) / 9,
+                lang.component("options.title")), size(blocks.size()));
         this.blocks = blocks;
         this.store = store;
         this.lang = lang;
@@ -55,14 +57,15 @@ public class TabOptionsMenu extends InventoryGUI {
         clear();
         int size = getInventory().getSize();
         for (int i = 0; i < size; i++) {
-            setItem(i, ItemBuilder.createFiller());
+            setItem(i, MenuSkin.get("tab").filler(ItemBuilder.createFiller()));
         }
         BlockChoices choices = store.get(player);
         for (int i = 0; i < blocks.size() && slot(i) < size - 9; i++) {
             TablistBlock block = blocks.get(i);
             setItem(slot(i), button(block, choices.isShown(block.id(), block.shownByDefault())));
         }
-        setItem(size - 9 + CLOSE_OFFSET, item(Material.BARRIER, lang.component("options.close"), List.of()));
+        setItem(size - 9 + CLOSE_OFFSET, MenuSkin.get("tab").button(
+                item(Material.BARRIER, lang.component("options.close"), List.of())));
     }
 
     @Override

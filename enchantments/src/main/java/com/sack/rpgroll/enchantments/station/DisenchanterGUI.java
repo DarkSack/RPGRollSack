@@ -2,15 +2,18 @@ package com.sack.rpgroll.enchantments.station;
 
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
+import com.sack.rpgroll.gui.MenuBackground;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -29,9 +32,10 @@ final class DisenchanterGUI extends InventoryGUI {
     private final LangManager lang;
     private final Map<Integer, Disenchanter.Option> optionSlots = new HashMap<>();
     private ItemStack item;
+    private int shownShards;
 
     DisenchanterGUI(Player player, Disenchanter disenchanter, LangManager lang) {
-        super(player, lang.component("station.disenchanter.title"), 45);
+        super(player, MenuBackground.title(disenchanter.menuBackground(), lang.component("station.disenchanter.title")), 45);
         this.disenchanter = disenchanter;
         this.lang = lang;
     }
@@ -49,6 +53,7 @@ final class DisenchanterGUI extends InventoryGUI {
 
         int slot = FIRST;
         int shards = disenchanter.countShards(player);
+        shownShards = shards;
         for (Disenchanter.Option option : disenchanter.options(item)) {
             if (slot > LAST) {
                 break;
@@ -76,6 +81,19 @@ final class DisenchanterGUI extends InventoryGUI {
         meta.displayName(plain(lang.component("station.close")));
         close.setItemMeta(meta);
         setItem(CLOSE, close);
+    }
+
+    /** Abre y, mientras siga abierto, rehace el menú si cambian las esquirlas («tienes N»). */
+    @Override
+    public void open() {
+        super.open();
+        Bukkit.getScheduler().runTaskTimer(JavaPlugin.getProvidingPlugin(DisenchanterGUI.class), task -> {
+            if (!player.isOnline() || player.getOpenInventory().getTopInventory() != inventory) {
+                task.cancel();
+            } else if (disenchanter.countShards(player) != shownShards) {
+                build();
+            }
+        }, 20L, 20L);
     }
 
     @Override

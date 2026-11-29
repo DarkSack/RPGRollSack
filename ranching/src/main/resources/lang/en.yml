@@ -446,6 +446,10 @@ market:
     bad_price: "&cInvalid price: between {min} and {maxprice}."
     not_sellable: "&cThe server doesn't buy that animal."
     no_species: "&cThat species no longer exists."
+    offer_changed: "&cThe offer changed. Check the market and confirm again."
+    payout_failed: "&cThe seller could not receive the payment. You received a full refund."
+    save_failed: "&cThe change could not be saved. Try again later."
+    compensation_failed: "&cThe purchase was canceled and the payment reversal was incomplete. Contact an administrator."
 
 secret:
   egg_name: "&2&lFossilized egg"

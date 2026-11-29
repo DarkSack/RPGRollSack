@@ -31,4 +31,5 @@ dependencies {
     compileOnly("com.github.MilkBowl:VaultAPI:1.7.1") {
         exclude(group = "org.bukkit", module = "bukkit")
     }
+    testImplementation("com.github.MilkBowl:VaultAPI:1.7.1") { isTransitive = false }
 }

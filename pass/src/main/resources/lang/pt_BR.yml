@@ -13,8 +13,8 @@ reward:
 
 pass:
   xp_gained: "&8[&6Passe&8] &e+{amount} &7pontos de passe"
-  level_up: "&6&l✦ Nível {level} do passe! &7Resgate suas recompensas com &e/pase"
-  reminder: "&6✦ &7Você tem recompensas do passe para resgatar: &e/pase"
+  level_up: "&6&l✦ Nível {level} do passe! &7Resgate suas recompensas com &e/passe"
+  reminder: "&6✦ &7Você tem recompensas do passe para resgatar: &e/passe"
   claimed: "&a✔ Recompensas do nível {level} resgatadas."
   claimed_all: "&a✔ {count} recompensa(s) do passe resgatada(s)."
   nothing_to_claim: "&7Você não tem nada para resgatar agora."
@@ -119,3 +119,7 @@ gui:
     bonus_title: "&6Extra diário por cargo"
     bonus_rank: "&7{rank}"
     bonus_active: "&a» {rank} &a(seu cargo)"
+
+money_rewards:
+  pending: "&eO pagamento de {amount} está pendente. Tentaremos novamente enquanto você estiver online."
+  paid: "&aVocê recebeu dinheiro de recompensas pendentes."

@@ -35,9 +35,9 @@ public class PassPlayerStore {
     }
 
     public void unload(UUID uuid) {
-        PassPlayer player = loaded.remove(uuid);
-        if (player != null) {
-            save(player);
+        PassPlayer player = loaded.get(uuid);
+        if (player != null && save(player)) {
+            loaded.remove(uuid, player);
         }
     }
 
@@ -53,7 +53,7 @@ public class PassPlayerStore {
         loaded.values().forEach(this::save);
     }
 
-    public void save(PassPlayer player) {
+    public boolean save(PassPlayer player) {
 
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("season.id", player.seasonId);
@@ -73,13 +73,16 @@ public class PassPlayerStore {
         yaml.set("votes.total", player.votesTotal);
         yaml.set("votes.last-day", player.lastVoteDay);
         yaml.set("votes.streak", player.voteStreak);
+        yaml.set("pending-money", player.pendingMoney().snapshot());
 
         try {
             folder.mkdirs();
             YamlSaver.save(yaml, file(player.uuid()));
             player.markClean();
+            return true;
         } catch (IOException e) {
             logger.log(Level.WARNING, "No se pudo guardar el pase de " + player.uuid(), e);
+            return false;
         }
     }
 
@@ -117,6 +120,7 @@ public class PassPlayerStore {
         player.votesTotal = yaml.getInt("votes.total");
         player.lastVoteDay = yaml.getLong("votes.last-day", Long.MIN_VALUE);
         player.voteStreak = yaml.getInt("votes.streak");
+        yaml.getDoubleList("pending-money").forEach(player.pendingMoney()::add);
 
         return player;
     }

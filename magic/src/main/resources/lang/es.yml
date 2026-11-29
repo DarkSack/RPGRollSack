@@ -21,13 +21,13 @@ command:
     given: "&a✔ Entregado."
   player:
     usage: |-
-      &cUso: /magic
-      &7 • &bspellbook
-      &7 • &aselect <id>
-      &7 • &ecast <id>
-      &7 • &dcooldowns
-    usage_select: "&cUso: /magic select <id>"
-    usage_cast: "&cUso: /magic cast <id>"
+      &cUso: /magia
+      &7 • &bgrimorio
+      &7 • &aelegir <id>
+      &7 • &elanzar <id>
+      &7 • &drecargas
+    usage_select: "&cUso: /magia elegir <id>"
+    usage_cast: "&cUso: /magia lanzar <id>"
     dont_know_spell: "&cNo sabes ese hechizo todavía."
     selected: "&a✔ Hechizo seleccionado: {id}"
     unknown_spell: "&cNo existe un hechizo con id: {id}"
@@ -36,7 +36,7 @@ command:
     cooldown_line: "&f• {name}: {seconds}s"
 
 cast:
-  no_spell_selected: "&cNo tienes ningún hechizo seleccionado — usa /magic select <id>."
+  no_spell_selected: "&cNo tienes ningún hechizo seleccionado — usa /magia elegir <id>."
   reason:
     school_missing: "La escuela '{school}' no existe."
     on_cooldown: "En recarga (faltan {seconds} s)."

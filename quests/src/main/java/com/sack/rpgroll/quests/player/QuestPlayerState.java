@@ -1,5 +1,7 @@
 package com.sack.rpgroll.quests.player;
 
+import com.sack.rpgroll.common.integration.PendingRewardMoney;
+
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -16,6 +18,7 @@ import java.util.UUID;
 public class QuestPlayerState {
 
     private final UUID uuid;
+    private final PendingRewardMoney pendingMoney = new PendingRewardMoney();
     private final Map<String, ActiveQuestProgress> active = new HashMap<>();
     private final Map<String, Long> completed = new HashMap<>();
     private final Set<String> failed = new HashSet<>();
@@ -28,6 +31,10 @@ public class QuestPlayerState {
 
     public UUID uuid() {
         return uuid;
+    }
+
+    public PendingRewardMoney pendingMoney() {
+        return pendingMoney;
     }
 
     public boolean isActive(String questId) {

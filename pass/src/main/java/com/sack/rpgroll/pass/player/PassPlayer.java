@@ -1,5 +1,7 @@
 package com.sack.rpgroll.pass.player;
 
+import com.sack.rpgroll.common.integration.PendingRewardMoney;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -16,6 +18,7 @@ import java.util.UUID;
 public class PassPlayer {
 
     private final UUID uuid;
+    private final PendingRewardMoney pendingMoney = new PendingRewardMoney();
 
     // Pase de la temporada.
     String seasonId = "";
@@ -51,6 +54,10 @@ public class PassPlayer {
 
     public UUID uuid() {
         return uuid;
+    }
+
+    public PendingRewardMoney pendingMoney() {
+        return pendingMoney;
     }
 
     public String seasonId() {

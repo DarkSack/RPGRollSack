@@ -1,5 +1,7 @@
 package com.sack.rpgroll.machines.quarry;
 
+import com.sack.rpgroll.common.block.BlockPermissionEvent;
+
 import com.sack.rpgroll.common.block.MachineBreakEvent;
 import com.sack.rpgroll.common.lang.LangManager;
 
@@ -133,7 +135,7 @@ public class QuarryListener implements Listener {
         }
         Quarry quarry = found.get();
         Player player = event.getPlayer();
-        if (!quarry.owner().equals(player.getUniqueId()) && !player.hasPermission("rpgroll.machines.bypass")) {
+        if (!canRemove(player, quarry)) {
             event.setCancelled(true);
             lang.send(player, "quarry.not_owner", "owner", quarry.ownerName());
             return;
@@ -147,6 +149,18 @@ public class QuarryListener implements Listener {
         }
         service.removeFrame(block);
         service.store().remove(quarry);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPermission(BlockPermissionEvent event) {
+        if (event.action() == BlockPermissionEvent.Action.BREAK
+                && service.at(event.getBlock()).filter(quarry -> !canRemove(event.getPlayer(), quarry)).isPresent()) {
+            event.setCancelled(true);
+        }
+    }
+
+    private static boolean canRemove(Player player, Quarry quarry) {
+        return quarry.owner().equals(player.getUniqueId()) || player.hasPermission("rpgroll.machines.bypass");
     }
 
     // ---------------------------------------------------------------- proteger

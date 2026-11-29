@@ -40,12 +40,16 @@ final class Planner {
         List<Plan.Entrada> entradas = new ArrayList<>();
 
         validarCarpetaPlugins(avisos);
+        if (!avisos.isEmpty()) {
+            return new Plan(pack.nombre(), carpetaPlugins, null, entradas, avisos);
+        }
+        Path carpetaReal = carpetaPlugins.toRealPath();
 
         List<PackSource.Archivo> archivos = pack.archivos();
 
         if (archivos.isEmpty()) {
             avisos.add(error("El pack no contiene ningún archivo."));
-            return new Plan(pack.nombre(), carpetaPlugins, entradas, avisos);
+            return new Plan(pack.nombre(), carpetaPlugins, carpetaReal, entradas, avisos);
         }
 
         envoltorio = detectarEnvoltorio(archivos);
@@ -76,7 +80,7 @@ final class Planner {
             // vea que no se perdió, pero no se instala: nadie quiere un
             // LEEME.md dentro de plugins/.
             if (carpeta.isEmpty()) {
-                entradas.add(new Plan.Entrada(archivo, "—", null, Plan.Accion.DOCUMENTACION));
+                entradas.add(new Plan.Entrada(archivo, "—", null, null, Plan.Accion.DOCUMENTACION));
                 continue;
             }
 
@@ -85,29 +89,26 @@ final class Planner {
             }
 
             Path destinoPlugin = carpetaPlugins.resolve(carpeta);
-
-            if (!Files.isDirectory(destinoPlugin)) {
-                entradas.add(new Plan.Entrada(archivo, carpeta, null, Plan.Accion.SIN_PLUGIN));
-                continue;
-            }
-
             Path destino = destinoPlugin.resolve(dentroDelPluginDe(relativa));
-
-            // Cinturón y tirantes: aunque `rutaSegura` ya filtró los "..", se
-            // comprueba el resultado final. Un enlace simbólico dentro de
-            // plugins/ podría sacar la ruta fuera sin que aparezca ningún "..".
-            if (!destino.normalize().startsWith(carpetaPlugins.normalize())) {
-                avisos.add(error("Destino fuera de la carpeta de plugins: " + archivo.rutaRelativa()));
+            Path verificado;
+            try {
+                verificado = Destino.resolver(carpetaReal, carpetaPlugins.relativize(destino));
+            } catch (IOException invalido) {
+                avisos.add(error("Destino inválido para " + archivo.rutaRelativa() + ": " + invalido.getMessage()));
+                continue;
+            }
+            if (!Files.isDirectory(destinoPlugin)) {
+                entradas.add(new Plan.Entrada(archivo, carpeta, null, null, Plan.Accion.SIN_PLUGIN));
                 continue;
             }
 
-            entradas.add(new Plan.Entrada(archivo, carpeta, destino, decidir(archivo, destino)));
+            entradas.add(new Plan.Entrada(archivo, carpeta, destino, verificado, decidir(archivo, verificado)));
         }
 
         avisarSobreOmitidos(entradas, avisos);
         comprobarEspacio(entradas, avisos);
 
-        return new Plan(pack.nombre(), carpetaPlugins, entradas, avisos);
+        return new Plan(pack.nombre(), carpetaPlugins, carpetaReal, entradas, avisos);
     }
 
     private Plan.Accion decidir(PackSource.Archivo archivo, Path destino) throws IOException {

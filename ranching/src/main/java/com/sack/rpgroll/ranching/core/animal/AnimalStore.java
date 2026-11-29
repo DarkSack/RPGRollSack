@@ -15,15 +15,16 @@ import org.bukkit.plugin.Plugin;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Persiste cada {@link Animal} en su propio archivo bajo {@code animals/
@@ -38,6 +39,8 @@ public class AnimalStore {
 
     private final Plugin plugin;
     private final File folder;
+    private final Set<UUID> deleted = new HashSet<>();
+    private final Map<UUID, YamlConfiguration> pending = new HashMap<>();
 
     public AnimalStore(Plugin plugin) {
         this.plugin = plugin;
@@ -69,11 +72,10 @@ public class AnimalStore {
         return animals;
     }
 
-    /** Ids borrados mientras un autoguardado escribía en segundo plano: no se resucitan. */
-    private final Set<UUID> deleted = ConcurrentHashMap.newKeySet();
-
-    public void save(Animal animal) {
-        write(animal.id(), toYaml(animal));
+    public synchronized boolean save(Animal animal) {
+        UUID id = animal.id();
+        pending.remove(id);
+        return !deleted.contains(id) && write(id, toYaml(animal));
     }
 
     /**
@@ -85,19 +87,29 @@ public class AnimalStore {
         Map<UUID, YamlConfiguration> snapshot = new LinkedHashMap<>();
         animals.forEach(animal -> snapshot.put(animal.id(), toYaml(animal)));
 
-        plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> snapshot.forEach((id, config) -> {
-            if (!deleted.contains(id)) {
-                write(id, config);
-            }
-        }));
+        synchronized (this) {
+            snapshot.keySet().removeAll(deleted);
+            pending.putAll(snapshot);
+        }
+
+        plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> snapshot.forEach(this::writeSnapshot));
     }
 
-    private void write(UUID id, YamlConfiguration config) {
+    private synchronized void writeSnapshot(UUID id, YamlConfiguration config) {
+        // Cada configuración es una captura nueva. Solo la que siga pendiente puede escribir.
+        if (pending.get(id) == config) {
+            pending.remove(id);
+            write(id, config);
+        }
+    }
+
+    private boolean write(UUID id, YamlConfiguration config) {
         try {
-            folder.mkdirs();
             YamlSaver.save(config, new File(folder, id + ".yml"));
+            return true;
         } catch (IOException e) {
             plugin.getLogger().warning("✘ No se pudo guardar el animal " + id + ": " + e.getMessage());
+            return false;
         }
     }
 
@@ -121,7 +133,7 @@ public class AnimalStore {
         config.set("born-at-epoch-millis", animal.bornAtEpochMillis());
         config.set("mother", animal.motherId() == null ? null : animal.motherId().toString());
         config.set("father", animal.fatherId() == null ? null : animal.fatherId().toString());
-        config.set("mutation-tags", animal.mutationTags());
+        config.set("mutation-tags", List.copyOf(animal.mutationTags()));
         config.set("active-disease", animal.activeDiseaseId());
         config.set("disease-remaining-ticks", animal.diseaseRemainingTicks());
         config.set("owner", animal.ownerId() == null ? null : animal.ownerId().toString());
@@ -260,11 +272,28 @@ public class AnimalStore {
                 father == null ? null : UUID.fromString(String.valueOf(father)));
     }
 
-    public void delete(UUID id) {
+    public synchronized void delete(UUID id) {
         deleted.add(id);
-        File file = new File(folder, id + ".yml");
-        if (file.isFile()) {
-            file.delete();
+        pending.remove(id);
+        tryDeleteFile(id);
+    }
+
+    synchronized boolean tryDelete(UUID id) {
+        if (!tryDeleteFile(id)) {
+            return false;
+        }
+        deleted.add(id);
+        pending.remove(id);
+        return true;
+    }
+
+    private boolean tryDeleteFile(UUID id) {
+        try {
+            Files.deleteIfExists(new File(folder, id + ".yml").toPath());
+            return true;
+        } catch (IOException e) {
+            plugin.getLogger().warning("✘ No se pudo borrar el animal " + id + ": " + e.getMessage());
+            return false;
         }
     }
 

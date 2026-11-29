@@ -7,8 +7,8 @@ command:
   player_only: "Solo jugadores pueden usar este comando."
   ranching:
     usage: |-
-      &eUso: /ranching
-      &7 • &binspect &8— ficha del animal que miras
+      &eUso: /rancho
+      &7 • &binspeccionar &8— ficha del animal que miras
       &7 • &aanimales &8— tus animales: llamar, corral, vender
       &7 • &6mercado &8— comprar y vender animales
       &7 • &ereclamar &8— hacer tuyo un animal sin dueño
@@ -18,9 +18,9 @@ command:
       &7 • &allamar [id|todos]
       &7 • &acorral [fijar|quitar|enviar [id|todos]]
     look_at_animal: "&cMira directamente a un animal rastreado por Ranching."
-    usage_sell: "&eUso: /ranching vender <precio>|cancelar|servidor [id] &7(sin id, el animal que miras)"
-    usage_buy: "&eUso: /ranching comprar <id>"
-    usage_pen: "&7/ranching corral fijar &8· &7quitar &8· &7enviar [id|todos]"
+    usage_sell: "&eUso: /rancho vender <precio>|cancelar|servidor [id] &7(sin id, el animal que miras)"
+    usage_buy: "&eUso: /rancho comprar <id>"
+    usage_pen: "&7/rancho corral fijar &8· &7quitar &8· &7enviar [id|todos]"
   admin:
     no_permission: "No tienes permiso para usar este comando."
     usage: |-
@@ -107,7 +107,7 @@ gui:
     empty: "&eTodavía no tienes animales"
     empty_lore: |-
       &7Cómpralos en el &6mercado&7, cría los tuyos
-      &7o usa &e/ranching reclamar &7con uno sin dueño.
+      &7o usa &e/rancho reclamar &7con uno sin dueño.
     where: "&7Dónde: &f{where}"
     for_sale: "&6En venta por {price}"
     actions: |-
@@ -409,7 +409,7 @@ owner:
   named: "&a✔ Ahora se llama {animal}&a."
   name_cleared: "&a✔ {animal} &aya no tiene nombre."
   none: "&eNo tienes animales."
-  no_pen: "&cNo tienes corral. Fíjalo con &e/ranching corral fijar&c."
+  no_pen: "&cNo tienes corral. Fíjalo con &e/rancho corral fijar&c."
   pen_set: "&a✔ Corral fijado aquí."
   pen_removed: "&a✔ Corral quitado."
   pen_info: "&7Tu corral: &f{pen}"
@@ -446,6 +446,10 @@ market:
     bad_price: "&cPrecio no válido: entre {min} y {maxprice}."
     not_sellable: "&cEl servidor no compra ese animal."
     no_species: "&cEsa especie ya no existe."
+    offer_changed: "&cLa oferta cambió. Revisa el mercado y confirma de nuevo."
+    payout_failed: "&cEl vendedor no pudo recibir el pago. Se te devolvió el importe completo."
+    save_failed: "&cNo se pudo guardar el cambio. Inténtalo más tarde."
+    compensation_failed: "&cLa compra se canceló y la devolución del dinero quedó incompleta. Avisa a un administrador."
 
 secret:
   egg_name: "&2&lHuevo fosilizado"

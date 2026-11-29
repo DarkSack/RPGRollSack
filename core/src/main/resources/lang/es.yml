@@ -6,7 +6,7 @@ general:
   prefix: "&7[&6RPGRoll&7]&r"
   no_permission: "&cNo tienes permiso para usar este comando."
   player_only: "&cEste comando solo puede ser usado por jugadores."
-  unknown_command: "&cComando desconocido. Usa &e/rpg help&c para ver los comandos disponibles."
+  unknown_command: "&cComando desconocido. Usa &e/rpg ayuda&c para ver los comandos disponibles."
   config_reloaded: "&aConfiguración recargada correctamente."
   reloading: "&eRecargando configuración y contenido..."
 
@@ -119,17 +119,17 @@ addxp:
 help:
   header: "&6=== Ayuda de RPGRoll ==="
   footer: "&6======================"
-  rpg_stats: "&e/rpg stats &7- Ver tus estadísticas"
-  rpg_level: "&e/rpg level &7- Ver tu nivel y experiencia"
-  rpg_class: "&e/rpg class [nombre] &7- Ver o cambiar tu clase"
-  rpg_race: "&e/rpg race [nombre] &7- Ver o cambiar tu raza"
-  rpg_skills: "&e/rpg skills &7- Ver tus habilidades"
+  rpg_stats: "&e/rpg estadisticas &7- Ver tus estadísticas"
+  rpg_level: "&e/rpg nivel &7- Ver tu nivel y experiencia"
+  rpg_class: "&e/rpg clase [nombre] &7- Ver o cambiar tu clase"
+  rpg_race: "&e/rpg raza [nombre] &7- Ver o cambiar tu raza"
+  rpg_skills: "&e/rpg habilidades &7- Ver tus habilidades"
   rpg_reload: "&e/rpg reload &7- Recargar configuración (admin)"
 
 # Gestor central de comandos (/rpg <sub>, ayuda, errores genéricos)
 command_manager:
   unknown_subcommand: "&cSubcomando desconocido: {input}"
-  use_help: "&eUsa /rpg help para ver los comandos disponibles."
+  use_help: "&eUsa /rpg ayuda para ver los comandos disponibles."
   help_header: "&6========== RPGRoll - Ayuda =========="
   help_footer: "&6====================================="
 
@@ -180,15 +180,15 @@ admin_restore:
 admin_resetstats:
   usage: "&cUso: {usage}"
   success: "&a✔ Atributos de {player} reiniciados. {points} punto(s) de estadística disponibles para reasignar."
-  notify_target: "&eUn administrador reinició tus atributos. Tienes {points} punto(s) para reasignar con /rpg allocate."
+  notify_target: "&eUn administrador reinició tus atributos. Tienes {points} punto(s) para reasignar con /rpg asignar."
   error: "&cError al reiniciar los atributos."
 
-# Comando /rpg stats
+# Comando /rpg estadisticas
 stats_command:
   not_found: "&cNo se encontraron datos de tu personaje."
   error: "&cError al cargar estadísticas."
 
-# Comando /rpg traits
+# Comando /rpg rasgos
 traits_command:
   not_found: "&cNo se pudo encontrar tu perfil de jugador."
   error: "&cError al cargar traits."
@@ -198,7 +198,7 @@ traits_command:
   count: "&7Cantidad total: {count}"
   footer: "&6========================================"
 
-# Comando /rpg level
+# Comando /rpg nivel
 level_command:
   not_found: "&cNo se pudo encontrar tu información de jugador."
   error: "&cError al cargar información de nivel."
@@ -209,7 +209,7 @@ level_command:
   max_level: "&6¡Has alcanzado el nivel máximo!"
   footer: "&6=============================="
 
-# Comando /rpg allocate
+# Comando /rpg asignar
 allocate_stat_command:
   usage: "&cUso: {usage}"
   invalid_amount: "&cLa cantidad debe ser un número."
@@ -226,11 +226,11 @@ levelup_debug_command:
   no_xp: "&eNo tienes suficiente XP para subir de nivel."
   error: "&cError al procesar level up."
 
-# Comando /rpg jobs
+# Comando /rpg trabajos
 jobs_command:
   error: "&cError al abrir tus trabajos."
 
-# Comando /rpg create
+# Comando /rpg crear
 create_command:
   error: "&cError al iniciar creación de personaje."
 
@@ -408,7 +408,7 @@ character_creation_flow:
   success_race: "&e  Raza: &f{race}"
   success_class: "&e  Clase: &f{class}"
   success_level: "&e  Nivel: &f1"
-  success_hint: "&7  Usa &f/rpg stats&7 para ver tus estadísticas"
+  success_hint: "&7  Usa &f/rpg estadisticas&7 para ver tus estadísticas"
   summary_title: "&6¿Crear este personaje?"
   summary_name: "&6Tu personaje"
   summary_warning: "&cDespués no podrás cambiarlos desde los menús."
@@ -494,7 +494,7 @@ job_reward_service:
   feedback_money: " | +${money}"
   level_up: "&6🎉 {job} subió a nivel {level}!"
 
-# Comando /rpg use <skillId>
+# Comando /rpg usar <skillId>
 use_skill_command:
   usage: "&cUso: {usage}"
   data_load_error: "&cError al cargar tus datos."
@@ -543,37 +543,37 @@ trait_browser_gui:
   prompt_new: "Escribe el id del nuevo trait:"
   already_exists: "&cYa existe un trait con ese id."
 
-# Comando /rpg class
+# Comando /rpg clase
 class_command:
   profile_load_error: "&cNo se pudo cargar tu perfil de jugador. Por favor, inténtalo de nuevo más tarde."
   data_load_error: "&cError al cargar tus datos."
   process_error: "&cError al procesar comando de clase."
-  hint_select: "&7Usa /rpg class <nombre> para seleccionar una."
-  hint_list: "&7Usa /rpg class list para ver las clases disponibles."
+  hint_select: "&7Usa /rpg clase <nombre> para seleccionar una."
+  hint_list: "&7Usa /rpg clase list para ver las clases disponibles."
   list_header: "&6========== Clases Disponibles =========="
   list_entry: "&e• {class}"
   list_footer: "&6========================================"
-  list_hint: "&7Usa /rpg class <nombre> para seleccionar una clase."
+  list_hint: "&7Usa /rpg clase <nombre> para seleccionar una clase."
   invalid_class: "&cClase no válida: {class}"
   already_selected: "&cYa tienes una clase seleccionada."
   change_not_allowed: "&eEl cambio de clase no está permitido actualmente."
 
-# Comando /rpg race
+# Comando /rpg raza
 race_command:
   profile_load_error: "&cNo se pudo cargar tu perfil de jugador. Por favor, inténtalo de nuevo más tarde."
   data_load_error: "&cError al cargar tus datos."
   process_error: "&cError al procesar comando de raza."
-  hint_select: "&7Usa /rpg race <nombre> para seleccionar una."
-  hint_list: "&7Usa /rpg race list para ver las razas disponibles."
+  hint_select: "&7Usa /rpg raza <nombre> para seleccionar una."
+  hint_list: "&7Usa /rpg raza list para ver las razas disponibles."
   list_header: "&6========== Razas Disponibles =========="
   list_entry: "&e• {race}"
   list_footer: "&6======================================="
-  list_hint: "&7Usa /rpg race <nombre> para seleccionar una raza."
+  list_hint: "&7Usa /rpg raza <nombre> para seleccionar una raza."
   invalid_race: "&cRaza no válida: {race}"
   already_selected: "&cYa tienes una raza seleccionada."
   change_not_allowed: "&eEl cambio de raza no está permitido actualmente."
 
-# Comando /rpg mystats
+# Comando /rpg detalles
 my_stats_command:
   profile_load_error: "&cNo se encontraron estadísticas para tu personaje."
   data_load_error: "&cError al cargar tus datos."
@@ -583,7 +583,7 @@ my_stats_command:
   label_race: "Raza"
   label_class: "Clase"
   label_unspent_points: "Puntos sin gastar"
-  unspent_points_hint: " (usa /rpg allocate <atributo> <cantidad>)"
+  unspent_points_hint: " (usa /rpg asignar <atributo> <cantidad>)"
   section_attributes: "S.P.E.C.I.A.L."
   label_strength: "Fuerza"
   label_dexterity: "Agilidad"
@@ -599,7 +599,7 @@ my_stats_command:
   label_evasion: "Evasión"
   label_critical: "Crítico"
 
-# Comando /rpg skills
+# Comando /rpg habilidades
 skills_command:
   profile_load_error: "&cNo se encontraron datos de jugador para ti."
   data_load_error: "&cError al cargar tus datos."
@@ -607,7 +607,7 @@ skills_command:
   header: "&6============ Tus Habilidades ==========="
   empty: "&eAún no has aprendido habilidades."
   entry_unknown: "&a• {id} (Nivel {level})"
-  entry_known: "&a• {name} (Nivel {level})&7 — {mana} maná, {cooldown}s cooldown — /rpg use {id}"
+  entry_known: "&a• {name} (Nivel {level})&7 — {mana} maná, {cooldown}s cooldown — /rpg usar {id}"
   footer: "&6========================================"
 
 # Listener: efectos de combate (crítico, evasión, debilitado)

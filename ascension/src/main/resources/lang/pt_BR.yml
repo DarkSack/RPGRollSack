@@ -18,16 +18,16 @@ command:
   achievements_locked: "&7 ✦ {name} &8— &7{description}"
   achievements_criterion: "&8     • &7{type} &f{target}&7: &e{current}&7/&e{required}"
   titles_empty: "&7Você ainda não tem títulos. Conquistas e reputação com facções os concedem."
-  titles_header: "&6&lSeus títulos &7(/ascend title <id>)"
+  titles_header: "&6&lSeus títulos &7(/ascend titulo <id>)"
   titles_entry: "&7 • {name} &8({id})"
   titles_active_entry: "&a ▶ {name} &8({id}) &a— ativo"
   secrets_empty: "&7Este servidor não tem conteúdo secreto."
   secrets_header: "&5&lSegredos"
   secrets_unlocked: "&d ✔ {type}: &f{name}"
-  secrets_claimable: "&d ✔ {type}: &f{name} &7— &e/ascend secret claim {id}"
+  secrets_claimable: "&d ✔ {type}: &f{name} &7— &e/ascend segredo claim {id}"
   secrets_hint: "&8 ✦ {type} oculto: &7{hint}"
   secrets_locked: "&8 ✦ {type} oculto"
-  secret_usage: "&cUso: /ascend secret claim <id>"
+  secret_usage: "&cUso: /ascend segredo claim <id>"
   secret_claimed: "&d✔ Adotado. Seus atributos foram recalculados."
   secret_not_found: "&cNão existe um segredo com id: {id}"
   secret_not_claimable: "&cEsse segredo não se reivindica: é concedido ou desbloqueado sozinho."
@@ -40,28 +40,28 @@ command:
   jobs_evolution_pending: "&7   ✦ {name} &8(nível {level})"
   usage: |-
     &cUso: /ascend
-    &7 • &brace
-    &7 • &aspecialize
-    &7 • &etalent
-    &7 • &dprestige
-    &7 • &6affinity
-    &7 • &9reputation
-    &7 • &ctitle
-    &7 • &flegacy
-    &7 • &6achievements
-    &7 • &etitles
-    &7 • &bjobs
-    &7 • &dsecrets
+    &7 • &braca
+    &7 • &aespecializar
+    &7 • &etalento
+    &7 • &dprestigio
+    &7 • &6afinidade
+    &7 • &9reputacao
+    &7 • &ctitulo
+    &7 • &flegado
+    &7 • &6conquistas
+    &7 • &etitulos
+    &7 • &bprofissoes
+    &7 • &dsegredos
     &7 • &5info
-  race_usage: "&cUso: /ascend race <id>"
+  race_usage: "&cUso: /ascend raca <id>"
   race_not_found: "&cNão existe uma evolução com id: {id}"
   race_success: "&a✔ Você evoluiu para: {id}"
   race_title: "&b&lEVOLUÇÃO!"
-  specialize_usage: "&cUso: /ascend specialize <id>"
+  specialize_usage: "&cUso: /ascend especializar <id>"
   specialize_not_found: "&cNão existe uma especialização com id: {id}"
   specialize_success: "&a✔ Especialização escolhida: {id}"
   specialize_title: "&a&lESPECIALIZAÇÃO!"
-  talent_usage: "&cUso: /ascend talent <id>"
+  talent_usage: "&cUso: /ascend talento <id>"
   talent_success: "&a✔ Talento desbloqueado: {id}"
   talent_no_specialization: "&cVocê precisa escolher uma especialização primeiro."
   talent_node_not_found: "&cEsse nó de talento não existe na sua árvore."
@@ -76,7 +76,7 @@ command:
   reputation_header: "&6Sua reputação:"
   reputation_entry: "&f• {faction}: &e{amount} &7({rank})"
   title_usage: |-
-    &cUso: /ascend title
+    &cUso: /ascend titulo
     &7 • &bid
     &7 • &aclear
   title_cleared: "&a✔ Título desativado."
@@ -340,13 +340,13 @@ gui:
 progress:
   achievement_unlocked: "&6✦ Conquista desbloqueada: &f{name}"
   broadcast: "&6✦ &f{player} &7conquistou &f{name}"
-  title_unlocked: "&e✦ Novo título: &f{name} &7— /ascend title {id}"
+  title_unlocked: "&e✦ Novo título: &f{name} &7— /ascend titulo {id}"
   rank_up: "&a▲ Agora você é &f{rank} &apara &f{faction}"
   rank_down: "&c▼ Você caiu para &f{rank} &cpara &f{faction}"
   job_evolution: "&b✦ Sua profissão evolui: &f{name}"
   secret_trait: "&d✦ Um traço oculto desperta em você: &f{name}"
   secret_discovered: "&d✦ Você desbloqueou algo secreto — {type}: &f{name}"
-  secret_claim_hint: "&7   Adote com &e/ascend secret claim {id}"
+  secret_claim_hint: "&7   Adote com &e/ascend segredo claim {id}"
   reward_money: "&a+{amount}"
   reward_experience: "&a+{amount} de experiência"
   reward_talent_points: "&a+{amount} ponto(s) de talento"

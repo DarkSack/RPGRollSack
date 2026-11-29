@@ -14,16 +14,16 @@ prompt:
 command:
   dungeon:
     usage: |-
-      &eUso: /dungeon
-      &7 • &blist
+      &eUso: /mazmorra
+      &7 • &blista
       &7 • &ainfo
-      &7 • &einvite
-      &7 • &daccept
-      &7 • &6decline
-      &7 • &9leaveparty
-      &7 • &center
-      &7 • &fleave
-      &7 • &5revive
+      &7 • &einvitar
+      &7 • &daceptar
+      &7 • &6rechazar
+      &7 • &9salirgrupo
+      &7 • &centrar
+      &7 • &fsalir
+      &7 • &5revivir
       &7 • &2ranking
     not_found: "&cNo existe la mazmorra '{id}'."
     player_not_found: "&cJugador no encontrado."
@@ -33,15 +33,15 @@ command:
       occupied: "&c[ocupada]"
       free: "&a[libre]"
     info:
-      usage: "&eUso: /dungeon info <id>"
+      usage: "&eUso: /mazmorra info <id>"
       stats: "&7Nivel recomendado: {level} | Jugadores: {min}-{max} | Duración estimada: {minutes} min"
       rooms: "&7Salas: {rooms} | Repetible: {repeatable}"
       difficulties: "&7Dificultades: {difficulties}"
     invite:
       players_only: "&cSolo un jugador puede invitar."
-      usage: "&eUso: /dungeon invite <jugador>"
+      usage: "&eUso: /mazmorra invitar <jugador>"
       sent: "&a✔ Invitación enviada a {target}."
-      received: "&e{inviter} te invitó a su grupo de mazmorra — /dungeon accept (60s)"
+      received: "&e{inviter} te invitó a su grupo de mazmorra — /mazmorra aceptar (60s)"
       failed: "&cNo se pudo invitar: {result}"
     accept:
       ok: "&a✔ Te uniste al grupo."
@@ -57,7 +57,7 @@ command:
       left: "&7Saliste del grupo."
     enter:
       players_only: "&cSolo un jugador puede entrar a una mazmorra."
-      usage: "&eUso: /dungeon enter <id> [dificultad]"
+      usage: "&eUso: /mazmorra entrar <id> [dificultad]"
       not_leader: "&cSolo el líder del grupo puede iniciar la mazmorra."
       queued: "&eLa mazmorra está ocupada — tu grupo quedó en cola."
       already_running: "&cTu grupo ya está en una corrida."
@@ -70,11 +70,11 @@ command:
       ok: "&7Abandonaste la mazmorra."
     revive:
       players_only: "&cSolo un jugador puede revivir a un compañero."
-      usage: "&eUso: /dungeon revive <jugador>"
+      usage: "&eUso: /mazmorra revivir <jugador>"
       ok: "&a✔ Revivido."
       not_dead: "&cEse jugador no está muerto en esta corrida."
     ranking:
-      usage: "&eUso: /dungeon ranking <id> [daily|weekly|monthly|global]"
+      usage: "&eUso: /mazmorra ranking <id> [daily|weekly|monthly|global]"
       empty: "&7Todavía no hay corridas registradas."
       entry: "&7{position}. {players} — {seconds}s, {deaths} muerte(s)"
   dungeonadmin:

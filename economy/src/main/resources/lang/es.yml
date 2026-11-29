@@ -58,7 +58,7 @@ admin:
 
 player:
   balance: "&6Balance ({currency}): {amount}"
-  pay_usage: "&eUso: /economy pay <jugador> <cantidad> [moneda]"
+  pay_usage: "&eUso: /economia pagar <jugador> <cantidad> [moneda]"
   pay_self: "&cNo puedes pagarte a ti mismo."
   pay_unknown: "&cNingún jugador llamado {target} ha entrado nunca al servidor."
   pay_success: "&a✔ Le pagaste {amount} a {target}."

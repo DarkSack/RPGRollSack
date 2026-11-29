@@ -3,6 +3,7 @@ package com.sack.rpgroll.pass.reward;
 import com.sack.rpgroll.common.character.Characters;
 import com.sack.rpgroll.common.integration.VaultEconomy;
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.pass.player.PassPlayerStore;
 
 import net.kyori.adventure.text.Component;
 
@@ -24,11 +25,13 @@ public class RewardService {
 
     private final Plugin plugin;
     private final LangManager lang;
+    private final PassPlayerStore store;
     private final Logger logger;
 
-    public RewardService(Plugin plugin, LangManager lang) {
+    public RewardService(Plugin plugin, LangManager lang, PassPlayerStore store) {
         this.plugin = plugin;
         this.lang = lang;
+        this.store = store;
         this.logger = plugin.getLogger();
     }
 
@@ -91,10 +94,22 @@ public class RewardService {
     }
 
     private void giveMoney(Player player, int amount) {
+        if (!VaultEconomy.tryDeposit(player, amount)) {
+            var state = store.get(player.getUniqueId());
+            state.pendingMoney().add(amount);
+            state.markDirty();
+            store.save(state);
+            lang.send(player, "money_rewards.pending", "amount", amount);
+        }
+    }
 
-        VaultEconomy.get().ifPresentOrElse(
-                economy -> economy.depositPlayer(player, amount),
-                () -> logger.warning("Vault no tiene economía: " + player.getName() + " se quedó sin " + amount));
+    public void retryPendingMoney(Player player) {
+        var state = store.get(player.getUniqueId());
+        if (state.pendingMoney().retry(amount -> VaultEconomy.tryDeposit(player, amount))) {
+            state.markDirty();
+            store.save(state);
+            lang.send(player, "money_rewards.paid");
+        }
     }
 
     private void giveExperience(Player player, int amount) {
