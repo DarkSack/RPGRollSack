@@ -60,9 +60,18 @@ Nota: de las 500 entradas generadas a mano cargaron 480. Las que no cargaron ten
 - El radio de las trampas de punto se mide desde la esquina del bloque, no desde su centro. Una alarma de radio 2,5 no ve a quien está a 2,0 del centro por el lado +Z.
 - El aviso del log dice «aplica con /srp rebuild». En main hay un cambio sin commit de otra sesión que lo pasa a `/srp publish`.
 
-## Sin probar en el banco
+## Segunda tanda (2026-11-30, `qa2.js`): 22/22 PASS
 
-- Cómo se ve el detalle 3D en el cliente real de Sack, y si asoma lo justo.
-- Pistones.
-- Guilds con gremio. Se probó el equipo (`/team`); `Allies` usa el mismo camino para equipo y gremio.
-- Rayo, congelación y poción de la runa y de la bobina: solo se comprobó que se colocan y que se ve el detalle.
+- **Gremio** (`/guild create`, invitación desde el menú de miembros, `/guild accept`): el compañero de gremio, sin estar en el mismo equipo, no se hiere en el cepo. Un intruso sí (20→14).
+- **Pistones**: ni un pistón normal empujando ni uno pegajoso recogiéndose mueven los pinchos, y la trampa sigue registrada.
+- **Bobina Tesla**: cae un rayo (solo efecto) sobre el intruso, que pierde 5 de vida; el rayo no prende fuego y el compañero no recibe nada.
+- **Runa de escarcha**: congela al intruso (`TicksFrozen` 148) y le pone lentitud; al compañero no.
+- **Torreta alquimista**: se carga con el **Frasco alquímico** nuevo (`ammo/alchemist_flask.yml`) desde su menú. El intruso queda con Lentitud II y Debilidad, sin perder vida, y el compañero no recibe nada.
+
+Fallo encontrado y arreglado: cada munición trae su propio impacto, que manda sobre el de la torreta. Como ninguna de las cuatro tenía el impacto de la alquimista, esta solo podía disparar virotes o curar, nunca sus pociones. El frasco alquímico usa el modelo del proyectil `projectile/flask`, que ya tenía mapeo para Bedrock.
+
+Trampa del banco: `data get ... active_effects` por RCON corta la lista con «...». Para comprobar un efecto hay que preguntar por él: `active_effects[{id:"minecraft:slowness"}]`.
+
+## Cliente real (2026-11-29)
+
+Visto en el cliente de Sack: el detalle 3D asoma lo justo, el lore está en español y las líneas largas se parten en líneas parejas.

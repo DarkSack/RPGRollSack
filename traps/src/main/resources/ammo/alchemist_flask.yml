@@ -1,0 +1,16 @@
+# Frasco alquímico: munición para la torreta alquimista. Toda munición lleva su propio impacto y
+# manda sobre el de la torreta; sin esta, la alquimista solo podía disparar virotes.
+id: alchemist_flask
+display-name: "&dFrasco alquímico"
+description: "&7Poción arrojadiza: ralentiza y debilita sin hacer daño."
+icon: SPLASH_POTION
+model: "rpgroll_traps:projectile/flask"
+stack-size: 1
+
+impact:
+  type: CUSTOM_PROJECTILE
+  params:
+    projectile-type: POTION
+    model: "rpgroll_traps:projectile/flask"
+    speed: "1.5"
+    effects: "SLOWNESS:200:1;WEAKNESS:200:0"
