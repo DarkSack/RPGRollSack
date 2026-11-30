@@ -188,6 +188,7 @@ public class TurretPlacementListener implements Listener {
         if ((event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK)
                 && com.sack.rpgroll.traps.ammo.AmmoItem.ammoIdOf(plugin, event.getItem()) != null) {
             event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
+            event.getPlayer().updateInventory(); // el cliente ya la dio por gastada
         }
     }
 

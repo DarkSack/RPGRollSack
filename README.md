@@ -14,10 +14,11 @@ Ya no es un único plugin: es un **ecosistema de 1 core + 24 addons independient
 
 # 🆕 Novedades recientes
 
-## RPGRoll-Traps 1.2.0 y RPGRoll-Structures 1.3.1
+## RPGRoll-Traps 1.2.1 y RPGRoll-Structures 1.3.2
 
 - 🪤 **RPGRoll-Traps 1.2.0** — trampas de jugadores: se craftean (o se dan con `/trapadmin give`), se colocan como un bloque y quedan a nombre de quien las puso; ni él ni su equipo o gremio las disparan. Con Mayús + clic derecho y un bloque en la mano se camuflan. Ocho trampas nuevas con modelo propio (cepo, respiradero de llamas, runa de escarcha, alarma de cuerda, bobina Tesla y pinchos de hierro, oro y diamante para granjas de mobs) y el frasco alquímico, la munición de la torreta alquimista. Solo necesita RPGRoll-Lib 1.1.14
 - 🏗️ **RPGRoll-Structures 1.3.1** — reparar cobra solo los ítems de los bloques que faltan. La 1.3.0 sacó el plugin del acceso anticipado: 5 estructuras de fábrica, luz piloto de 7 colores en la mesa, editor dentro del juego (`/structuresadmin create`, `import`, `export`, `publish`, `edit`) y API con 7 eventos
+- 🔧 **Traps 1.2.1 y Structures 1.3.2** — arreglos: la munición ya no se lanza ni enciende fuego con la mano, el frasco alquímico ya no dice «Sin efectos», el aviso de camuflaje dice el nombre del bloque, la ayuda de `/trapadmin` lista `give` y reparar ya no escribe un aviso falso en la consola.
 - En los dos, las descripciones largas de los ítems y de los menús se parten en varias líneas
 
 ## RPGRoll-Structures 1.1.0 (acceso anticipado) y Lib 1.1.14

@@ -3,7 +3,7 @@
 id: alchemist_flask
 display-name: "&dFrasco alquímico"
 description: "&7Poción arrojadiza: ralentiza y debilita sin hacer daño."
-icon: DRAGON_BREATH
+icon: FERMENTED_SPIDER_EYE
 model: "rpgroll_traps:projectile/flask"
 stack-size: 1
 

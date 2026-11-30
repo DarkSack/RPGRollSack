@@ -75,3 +75,13 @@ Trampa del banco: `data get ... active_effects` por RCON corta la lista con «..
 ## Cliente real (2026-11-29)
 
 Visto en el cliente de Sack: el detalle 3D asoma lo justo, el lore está en español y las líneas largas se parten en líneas parejas.
+
+## 1.2.1 (2026-11-30, cliente real)
+
+- **1.2.0 en main** (mundo `creativo`): pack nuevo, los 9 iconos, cuatro textos, colocar las 9 trampas y recoger el cepo: bien.
+- **1.2.0 en el banco**: pinchos de oro y diamante (matan al husk y dan experiencia), camuflaje y frasco en la torreta: bien. Cuatro fallos (tres de Traps y uno de Structures).
+- **1.2.1 en el banco** (jar de desarrollo):
+  - El frasco y la carga incendiaria, usados con clic derecho, no se gastan, no se ven vacíos en el cliente y no encienden fuego.
+  - El frasco ya no dice «Sin efectos». Con el frasco en la mano, el clic en la torreta abre su menú; cargado, lo dispara (Debilidad, sin daño).
+  - El camuflaje dice «Trampa camuflada con Bloque de diamante» y la ayuda de `/trapadmin` lista `give`.
+- El icono del frasco es `FERMENTED_SPIDER_EYE`: `DRAGON_BREATH` daba el progreso de vanilla «¡Qué mal aliento!» y `SPLASH_POTION` se lanzaba.

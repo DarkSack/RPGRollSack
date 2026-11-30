@@ -312,3 +312,8 @@ Plugin de banco `QaEventos` (en `scratchpad/structures-20261123/qaeventos`, fuer
 | `import` de un `.schem` suelto (guardado con `//schem save` de WorldEdit 7.4.5) | OK: borrador `qa_we` con los mismos 3 materiales |
 
 - Sin probar en el juego: reparar una obra cuya estructura volvió a `draft: true` (arreglo de una línea en `BuildsMenu`) y Publicar desde el botón del editor (mismo camino que `/structuresadmin publish`, probado).
+
+## 1.3.1 y 1.3.2: reparar (2026-11-30)
+
+- **1.3.1, cliente real**: faltaban 3 de 337 bloques de la casa de madera; pidió 2 tablones y 1 panel, terminó y los tres bloques volvieron. Fallo: en cada reparación la consola decía que «la estructura cambió al recargar».
+- **1.3.2, bot** (`qa6b.js reparar131`): mismo precio, obra terminada y sin ese aviso. El «FALLO» del guion es su filtro, que toma `glass_pane` como sobrante.
