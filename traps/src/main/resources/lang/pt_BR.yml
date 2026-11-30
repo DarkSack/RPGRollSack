@@ -162,13 +162,13 @@ trap:
     lore: "&7Lança um raio em quem se aproxima."
   iron_spikes:
     name: "&7Espinhos de Ferro"
-    lore: "&7Ferem a cada segundo o que estiver em cima.\n&7Os mobs não soltam experiência."
+    lore: "&7Ferem a cada segundo quem estiver em cima.\n&7Os mobs não soltam experiência."
   gold_spikes:
     name: "&6Espinhos de Ouro"
-    lore: "&7Ferem a cada segundo o que estiver em cima.\n&7Os mobs soltam sua experiência."
+    lore: "&7Ferem a cada segundo quem estiver em cima.\n&7Os mobs soltam sua experiência."
   diamond_spikes:
     name: "&bEspinhos de Diamante"
-    lore: "&7Golpeiam como se fosse você: experiência\n&7e saque de jogador enquanto estiver online."
+    lore: "&7Golpeiam como se fosse você: experiência e\n&7saque de jogador enquanto estiver online."
   notify: "&e⚠ &fSua armadilha &e{trap} &fdisparou em &7{x}, {y}, {z}&f."
   place:
     ok: "&a✔ Armadilha colocada. Só você e seus aliados podem recolhê-la ou camuflá-la."

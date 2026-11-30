@@ -168,7 +168,7 @@ trap:
     lore: "&7Hieren cada segundo a lo que esté encima.\n&7Los mobs sueltan su experiencia."
   diamond_spikes:
     name: "&bPinchos de Diamante"
-    lore: "&7Golpean como si fueras tú: experiencia\n&7y botín de jugador mientras estés conectado."
+    lore: "&7Golpean como si fueras tú: experiencia y\n&7botín de jugador mientras estés conectado."
   notify: "&e⚠ &fTu trampa &e{trap} &fha saltado en &7{x}, {y}, {z}&f."
   place:
     ok: "&a✔ Trampa colocada. Solo tú y tus aliados pueden recogerla o camuflarla."
