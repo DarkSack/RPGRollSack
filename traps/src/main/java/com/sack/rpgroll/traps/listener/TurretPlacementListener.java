@@ -29,6 +29,7 @@ import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.inventory.ItemStack;
 import com.sack.rpgroll.traps.gui.turret.TurretAmmoGUI;
 import com.sack.rpgroll.traps.turret.TurretAccess;
+import com.sack.rpgroll.traps.turret.TurretRemover;
 import com.sack.rpgroll.traps.turret.TurretTargeting;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.block.Action;
@@ -51,11 +52,11 @@ public class TurretPlacementListener implements Listener {
     private final Plugin plugin;
     private final TurretManager turretManager;
     private final PlacedTurretManager placedTurretManager;
-    private final TurretEngine turretEngine;
     private final com.sack.rpgroll.traps.ammo.AmmoManager ammoManager;
     private final LangManager lang;
     private final CameraView cameraView;
     private final com.sack.rpgroll.gui.ChatPromptManager chatPrompts;
+    private final TurretRemover remover;
 
     public TurretPlacementListener(Plugin plugin, TurretManager turretManager,
             PlacedTurretManager placedTurretManager, TurretEngine turretEngine, com.sack.rpgroll.traps.ammo.AmmoManager ammoManager, LangManager lang,
@@ -65,9 +66,9 @@ public class TurretPlacementListener implements Listener {
         this.plugin = plugin;
         this.turretManager = turretManager;
         this.placedTurretManager = placedTurretManager;
-        this.turretEngine = turretEngine;
         this.ammoManager = ammoManager;
         this.lang = lang;
+        this.remover = new TurretRemover(plugin, placedTurretManager, turretManager, turretEngine, ammoManager, lang);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -289,23 +290,8 @@ public class TurretPlacementListener implements Listener {
         event.setDropItems(false);
         event.setExpToDrop(0);
 
-        // Primero se cierra su cofre si alguien lo mira (el cierre guarda el stock), y la munición
-        // cargada vuelve como ítems: antes se borraba con la torreta.
-        TurretAmmoGUI.closeFor(placed.placementId());
-        Location dropAt = broken.clone().add(0.5, 0.5, 0.5);
-        placedTurretManager.get(placed.placementId()).ifPresent(current ->
-                current.ammo().forEach((ammoId, amount) -> ammoManager.get(ammoId).ifPresent(ammo -> {
-                    int remaining = amount;
-                    while (remaining > 0) {
-                        int batch = Math.min(remaining, ammo.icon().getMaxStackSize());
-                        broken.getWorld().dropItemNaturally(dropAt,
-                                com.sack.rpgroll.traps.ammo.AmmoItem.create(plugin, ammo, lang, batch));
-                        remaining -= batch;
-                    }
-                })));
-
-        turretEngine.despawnVisual(placed.placementId());
-        placedTurretManager.remove(placed.placementId());
+        // La munición cargada vuelve como ítems: antes se borraba con la torreta.
+        remover.unregister(placed.placementId());
 
         // Se devuelve el ítem para poder reubicarla, en vez de perderla.
         turretManager.get(placed.turretId()).ifPresent(definition -> {

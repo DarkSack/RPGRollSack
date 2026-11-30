@@ -25,6 +25,7 @@ import com.sack.rpgroll.traps.turret.PlacedTurretManager;
 import com.sack.rpgroll.traps.turret.TurretDefinition;
 import com.sack.rpgroll.traps.turret.TurretEngine;
 import com.sack.rpgroll.traps.turret.TurretManager;
+import com.sack.rpgroll.traps.turret.TurretRemover;
 import com.sack.rpgroll.util.TabCompleteUtil;
 
 import org.bukkit.block.Block;
@@ -565,11 +566,8 @@ public class TrapAdminCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        boolean removed = placedTurretManager.remove(args[2]);
-
-        if (removed) {
-            turretEngine.despawnVisual(args[2]);
-        }
+        boolean removed = new TurretRemover(plugin, placedTurretManager, turretManager, turretEngine, ammoManager, lang)
+                .removeWithBlock(args[2]);
 
         lang.send(sender, removed ? "admin.turret.remove.ok" : "admin.turret.remove.not_found", "placement",
                 args[2]);
