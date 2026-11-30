@@ -1,5 +1,6 @@
 package com.sack.rpgroll.traps.turret;
 
+import com.sack.rpgroll.traps.item.LoreLines;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.util.ComponentUtils;
 
@@ -52,13 +53,11 @@ public final class TurretItem {
         List<Component> lore = new ArrayList<>();
 
         if (!definition.description().isBlank()) {
-            lore.add(ComponentUtils.parse(definition.description()).decoration(TextDecoration.ITALIC, false));
+            lore.addAll(LoreLines.components(definition.description()));
         }
 
-        lore.add(ComponentUtils.parse(lang.raw(CameraView.textKey(definition.impact().type(), "item_lore_place")))
-                .decoration(TextDecoration.ITALIC, false));
-        lore.add(ComponentUtils.parse(lang.raw(CameraView.textKey(definition.impact().type(), "item_lore_owner")))
-                .decoration(TextDecoration.ITALIC, false));
+        lore.addAll(LoreLines.components(lang.raw(CameraView.textKey(definition.impact().type(), "item_lore_place"))));
+        lore.addAll(LoreLines.components(lang.raw(CameraView.textKey(definition.impact().type(), "item_lore_owner"))));
 
         meta.lore(lore);
         meta.getPersistentDataContainer().set(key(plugin), PersistentDataType.STRING, definition.id());

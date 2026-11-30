@@ -96,7 +96,7 @@ public class TurretCatalogGUI extends InventoryGUI {
             List<Component> lore = new ArrayList<>();
 
             if (turret.description() != null && !turret.description().isBlank()) {
-                lore.add(com.sack.rpgroll.util.ComponentUtils.parse(turret.description()));
+                lore.addAll(com.sack.rpgroll.traps.item.LoreLines.components(turret.description()));
             }
 
             // Un monitor no vigila nada y una cámara no dispara: su ficha no lleva cadencia ni munición.
@@ -128,7 +128,7 @@ public class TurretCatalogGUI extends InventoryGUI {
 
         setItem(DIVIDER_LABEL_SLOT, new ItemBuilder(Material.TIPPED_ARROW)
                 .setName(lang.component("gui.turret_catalog.ammo_section"))
-                .setLore(lang.component("gui.turret_catalog.ammo_section_lore"))
+                .setLore(com.sack.rpgroll.traps.item.LoreLines.components(lang.raw("gui.turret_catalog.ammo_section_lore")).toArray(new Component[0]))
                 .build());
     }
 
@@ -141,7 +141,7 @@ public class TurretCatalogGUI extends InventoryGUI {
             List<Component> lore = new ArrayList<>();
 
             if (definition.description() != null && !definition.description().isBlank()) {
-                lore.add(com.sack.rpgroll.util.ComponentUtils.parse(definition.description()));
+                lore.addAll(com.sack.rpgroll.traps.item.LoreLines.components(definition.description()));
             }
 
             lore.add(lang.component("gui.turret_catalog.click_to_get_ammo"));

@@ -43,12 +43,12 @@ public final class TrapItem {
 
         List<Component> lore = new ArrayList<>();
         for (String line : TrapTexts.lore(lang, def)) {
-            lore.add(ComponentUtils.parse(line).decoration(TextDecoration.ITALIC, false));
+            lore.addAll(LoreLines.components(line));
         }
-        lore.add(ComponentUtils.parse(charges < 0
+        lore.addAll(LoreLines.components(charges < 0
                 ? lang.raw("item.charges_infinite")
-                : lang.raw("item.charges", "charges", charges)).decoration(TextDecoration.ITALIC, false));
-        lore.add(ComponentUtils.parse(lang.raw("item.lore_place")).decoration(TextDecoration.ITALIC, false));
+                : lang.raw("item.charges", "charges", charges)));
+        lore.addAll(LoreLines.components(lang.raw("item.lore_place")));
         meta.lore(lore);
 
         meta.getPersistentDataContainer().set(ID_KEY, PersistentDataType.STRING, def.id());

@@ -1,5 +1,6 @@
 package com.sack.rpgroll.traps.ammo;
 
+import com.sack.rpgroll.traps.item.LoreLines;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.util.ComponentUtils;
 
@@ -37,11 +38,10 @@ public final class AmmoItem {
         List<Component> lore = new ArrayList<>();
 
         if (!ammo.description().isBlank()) {
-            lore.add(ComponentUtils.parse(ammo.description()).decoration(TextDecoration.ITALIC, false));
+            lore.addAll(LoreLines.components(ammo.description()));
         }
 
-        lore.add(ComponentUtils.parse(lang.raw("admin.ammo.item_lore", "amount", ammo.stackSize()))
-                .decoration(TextDecoration.ITALIC, false));
+        lore.addAll(LoreLines.components(lang.raw("admin.ammo.item_lore", "amount", ammo.stackSize())));
 
         meta.lore(lore);
 

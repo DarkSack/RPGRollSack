@@ -1,5 +1,6 @@
 package com.sack.rpgroll.traps.turret;
 
+import com.sack.rpgroll.traps.item.LoreLines;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.util.ComponentUtils;
 
@@ -37,7 +38,7 @@ public final class PortableMonitor {
         ItemMeta meta = item.getItemMeta();
 
         meta.displayName(ComponentUtils.parse(lang.raw("camera.portable_name")).decoration(TextDecoration.ITALIC, false));
-        meta.lore(List.of(ComponentUtils.parse(lang.raw("camera.portable_lore")).decoration(TextDecoration.ITALIC, false)));
+        meta.lore(LoreLines.components(lang.raw("camera.portable_lore")));
         meta.getPersistentDataContainer().set(key(plugin), PersistentDataType.BYTE, (byte) 1);
         // Su propio modelo (una tableta de mano, infra/objetos: formas_trampas.tableta), no el del monitor.
         meta.setItemModel(new NamespacedKey("rpgroll_traps", "turret/portable_monitor"));
