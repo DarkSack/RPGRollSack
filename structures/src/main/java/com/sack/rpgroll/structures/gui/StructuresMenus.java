@@ -210,7 +210,7 @@ public final class StructuresMenus {
     }
 
     public static List<Component> plain(List<Component> lines) {
-        return lines.stream().map(StructuresMenus::plain).toList();
+        return lines.stream().flatMap(l -> LoreLines.wrap(l).stream()).map(StructuresMenus::plain).toList();
     }
 
     /** Relleno sin recuadro de nombre (sin pack se veía un tooltip vacío, y su id con F3+H). */
