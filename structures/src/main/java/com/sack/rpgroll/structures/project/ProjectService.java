@@ -4,6 +4,7 @@ import com.sack.rpgroll.common.structure.Rotation;
 import com.sack.rpgroll.structures.catalog.MaterialSpec;
 import com.sack.rpgroll.structures.catalog.StructureDefinition;
 import com.sack.rpgroll.structures.deposit.MoneyService;
+import com.sack.rpgroll.structures.editor.MaterialEstimator;
 import com.sack.rpgroll.structures.deposit.MoneyService.ChargeResult;
 import com.sack.rpgroll.structures.storage.Box;
 import com.sack.rpgroll.structures.storage.BuildRecord;
@@ -334,7 +335,7 @@ public final class ProjectService {
             });
             throw new RepairException(RepairException.VANISHED);
         }
-        return createRepair(bench, def, build, RepairMath.price(def.materials(), r.missing(), r.total()), r.missing(),
+        return createRepair(bench, def, build, RepairMath.price(def.materials(), MaterialEstimator.estimate(r.blocks()), r.missing()), r.missing(),
                 payer, RepairMath.money(MoneyService.cents(def.money()), r.missing(), r.total()));
     }
 

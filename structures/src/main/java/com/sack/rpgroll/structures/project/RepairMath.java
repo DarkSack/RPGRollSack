@@ -8,6 +8,10 @@ import com.sack.rpgroll.structures.catalog.StructureDefinition;
 import com.sack.rpgroll.structures.storage.Box;
 import com.sack.rpgroll.structures.storage.BuildRecord;
 import org.bukkit.Material;
+import org.bukkit.block.data.BlockData;
+
+import java.util.ArrayList;
+import java.util.HashSet;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,8 +21,13 @@ import java.util.Set;
 /** Cuentas de una reparación: qué falta en el mundo y cuánto cuesta ponerlo. */
 public final class RepairMath {
 
-    /** {@code missing} de {@code total} posiciones del plan faltan. */
-    public record Result(int missing, int total) {
+    /** {@code missing} de {@code total} posiciones del plan faltan; {@code blocks}, lo que el plan pone en ellas. */
+    public record Result(int missing, int total, List<BlockData> blocks) {
+
+        /** Sin saber qué bloques son: el precio se reparte por el peso de cada material. */
+        public Result(int missing, int total) {
+            this(missing, total, List.of());
+        }
     }
 
     private RepairMath() {
@@ -48,6 +57,7 @@ public final class RepairMath {
         private final int ox, oy, oz;
         private final Set<Material> replace;
         private int next, missing;
+        private final List<BlockData> found = new ArrayList<>();
 
         public Scan(PlacementPlan plan, BlockWriter w, String world, int ox, int oy, int oz, Set<Material> replace) {
             this.plan = plan;
@@ -72,19 +82,63 @@ public final class RepairMath {
                 if (!b.data().equals(now.data())
                         && (isAir(now.type()) || now.replaceable() || replace.contains(now.type()))) {
                     missing++;
+                    if (b.data() != null) {
+                        found.add(b.data());
+                    }
                 }
             }
-            return next >= plan.size() ? new Result(missing, plan.size()) : null;
+            return next >= plan.size() ? new Result(missing, plan.size(), List.copyOf(found)) : null;
         }
     }
 
-    /** Por material (las specs con la misma clave se suman): {@code ceil(cantidad × missing / total)}. */
-    public static Map<String, Integer> price(List<MaterialSpec> specs, int missing, int total) {
+    /**
+     * Precio por material (las specs con la misma clave se suman): los ítems de los bloques que faltan
+     * ({@code missingItems}, de {@code MaterialEstimator}) que la lista pide, sin pasar de lo que pide. Lo que falta y
+     * la lista no pide (o, sin saber qué falta, los {@code missing} bloques) se reparte por el peso de cada material,
+     * redondeando al resto mayor: no se pide uno de cada cosa por romper tres bloques.
+     */
+    public static Map<String, Integer> price(List<MaterialSpec> specs, Map<String, Integer> missingItems, int missing) {
         Map<String, Integer> amounts = new LinkedHashMap<>();
-        specs.forEach(s -> amounts.merge(s.key(), s.amount(), Integer::sum));
+        Map<String, Set<String>> accepts = new LinkedHashMap<>();
+        for (MaterialSpec s : specs) {
+            amounts.merge(s.key(), s.amount(), Integer::sum);
+            accepts.computeIfAbsent(s.key(), k -> new HashSet<>()).addAll(s.anyOf());
+        }
         Map<String, Integer> out = new LinkedHashMap<>();
-        amounts.forEach((key, n) -> out.put(key, (int) ceil(n, missing, total)));
+        int leftover = missingItems.isEmpty() ? missing : 0;
+        for (Map.Entry<String, Integer> item : missingItems.entrySet()) {
+            String key = accepts.entrySet().stream().filter(e -> e.getValue().contains(item.getKey()))
+                    .map(Map.Entry::getKey).findFirst().orElse(null);
+            if (key == null) {
+                leftover += item.getValue();
+            } else {
+                out.merge(key, item.getValue(), Integer::sum);
+            }
+        }
+        out.replaceAll((key, n) -> Math.min(n, amounts.get(key)));
+        spread(amounts, out, leftover);
+        out.values().removeIf(n -> n <= 0);
         return out;
+    }
+
+    /** Reparte {@code units} por peso ({@code amounts}) al resto mayor, sin que nadie pase de su cantidad. */
+    private static void spread(Map<String, Integer> amounts, Map<String, Integer> out, int units) {
+        long weight = amounts.values().stream().mapToLong(Integer::longValue).sum();
+        if (units <= 0 || weight <= 0) {
+            return;
+        }
+        Map<String, Long> rest = new LinkedHashMap<>();
+        int given = 0;
+        for (Map.Entry<String, Integer> e : amounts.entrySet()) {
+            long share = (long) units * e.getValue();
+            int whole = (int) (share / weight);
+            out.merge(e.getKey(), whole, Integer::sum);
+            rest.put(e.getKey(), share % weight);
+            given += whole;
+        }
+        rest.entrySet().stream().sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+                .limit(Math.max(0, units - given)).forEach(e -> out.merge(e.getKey(), 1, Integer::sum));
+        out.replaceAll((key, n) -> Math.min(n, amounts.getOrDefault(key, n)));
     }
 
     /** Dinero de la reparación en céntimos: {@code ceil(cents × missing / total)}. */

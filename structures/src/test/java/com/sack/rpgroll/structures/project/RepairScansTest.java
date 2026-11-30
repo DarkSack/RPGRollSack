@@ -45,7 +45,7 @@ class RepairScansTest {
         assertFalse(f.isDone());
         scans.tick();
         scans.tick();
-        assertEquals(new RepairMath.Result(10_000, 10_000), f.join());
+        assertEquals(10_000, f.join().missing());
         assertEquals(10_000, reads.get());
     }
 

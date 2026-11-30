@@ -919,7 +919,7 @@ class ConstructionEngineTest {
     Project readyRepair(StructureDefinition d, com.sack.rpgroll.structures.storage.BuildRecord b) {
         RepairMath.Result r = RepairMath.of(new PlacementPlan(com.sack.rpgroll.structures.catalog.RotatedCache.get(d,
                 b.rotation())), writer, b.world(), b.x(), b.y(), b.z());
-        Map<String, Integer> price = RepairMath.price(d.materials(), r.missing(), r.total());
+        Map<String, Integer> price = RepairMath.price(d.materials(), Map.of(), r.missing());
         Project p = service.createRepair(UUID.randomUUID(), d, b, price, r.missing()).join();
         int amount = price.get(KEY);
         assertTrue(repo.applyMovement(new Movement(UUID.randomUUID(), p.id(), p.owner(), Movement.Kind.DEPOSIT, KEY,
@@ -939,8 +939,9 @@ class ConstructionEngineTest {
         writer.blocks.put("world:" + FakeWriter.pos(102, 64, 200), theirs); // alguien puso lo suyo
         writer.blocks.put("world:" + FakeWriter.pos(103, 64, 200),
                 new BlockWriter.BlockInfo(Material.SHORT_GRASS, true, data(Material.SHORT_GRASS)));
-        assertEquals(new RepairMath.Result(2, 10), RepairMath.of(new PlacementPlan(
-                com.sack.rpgroll.structures.catalog.RotatedCache.get(d, Rotation.NONE)), writer, "world", 100, 64, 200));
+        assertEquals(2, RepairMath.of(new PlacementPlan(
+                com.sack.rpgroll.structures.catalog.RotatedCache.get(d, Rotation.NONE)), writer, "world", 100, 64, 200)
+                .missing());
         Project p = readyRepair(d, b);
         assertEquals(Map.of(KEY, new MaterialRow(2, 2, 0)), p.materials());
         ConstructionEngine e = engine(service);

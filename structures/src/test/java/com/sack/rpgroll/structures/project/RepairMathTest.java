@@ -44,18 +44,44 @@ class RepairMathTest {
         BlockData grass = data(Material.SHORT_GRASS), cobble = data(Material.COBBLESTONE);
         when(w.read("world", 12, 64, 20)).thenReturn(new BlockWriter.BlockInfo(Material.SHORT_GRASS, true, grass));
         when(w.read("world", 13, 64, 20)).thenReturn(new BlockWriter.BlockInfo(Material.COBBLESTONE, false, cobble));
-        assertEquals(new RepairMath.Result(2, 4), RepairMath.of(plan, w, "world", 10, 64, 20));
+        RepairMath.Result r = RepairMath.of(plan, w, "world", 10, 64, 20);
+        assertEquals(List.of(2, 4), List.of(r.missing(), r.total()));
     }
 
-    @Test void priceRoundsUp() {
-        List<MaterialSpec> specs = List.of(new MaterialSpec(List.of("minecraft:oak_planks"), 8, false),
-                new MaterialSpec(List.of("minecraft:torch"), 2, true),
-                new MaterialSpec(List.of("minecraft:oak_planks", "minecraft:spruce_planks"), 3, false));
-        // Por material (las dos de tablones comparten clave: 11): ceil(11 × 5 / 12) = 5, ceil(2 × 5 / 12) = 1.
-        assertEquals(Map.of("minecraft:oak_planks", 5, "minecraft:torch", 1), RepairMath.price(specs, 5, 12));
-        assertEquals(Map.of("minecraft:oak_planks", 11, "minecraft:torch", 2), RepairMath.price(specs, 12, 12));
+    static final List<MaterialSpec> SPECS = List.of(new MaterialSpec(List.of("minecraft:oak_planks"), 8, false),
+            new MaterialSpec(List.of("minecraft:torch"), 2, true),
+            new MaterialSpec(List.of("minecraft:oak_planks", "minecraft:spruce_planks"), 3, false));
+
+    @Test void priceChargesOnlyTheItemsOfTheMissingBlocks() {
+        // Faltan 2 tablones de abeto (valen por los de roble: van en su anyOf) y una antorcha; nada más.
+        assertEquals(Map.of("minecraft:oak_planks", 2, "minecraft:torch", 1),
+                RepairMath.price(SPECS, Map.of("minecraft:spruce_planks", 2, "minecraft:torch", 1), 3));
+    }
+
+    @Test void priceNeverAsksMoreThanTheStructureNeeds() {
+        assertEquals(Map.of("minecraft:oak_planks", 11),
+                RepairMath.price(SPECS, Map.of("minecraft:oak_planks", 20), 20));
+    }
+
+    @Test void unlistedItemsAreSpreadByWeightWithoutRoundingEveryMaterialUp() {
+        // 3 de piedra, que no está en la lista: 3 × 11/13 = 2,54 de tablones y 3 × 2/13 = 0,46 de antorchas.
+        assertEquals(Map.of("minecraft:oak_planks", 3), RepairMath.price(SPECS, Map.of("minecraft:stone", 3), 3));
+    }
+
+    @Test void unknownBlocksFallBackToTheWeightOfEachMaterial() {
+        // Sin saber qué bloques faltan: 5 × 11/13 = 4,23 y 5 × 2/13 = 0,77 → 4 y 1.
+        assertEquals(Map.of("minecraft:oak_planks", 4, "minecraft:torch", 1), RepairMath.price(SPECS, Map.of(), 5));
         assertEquals(417, RepairMath.money(1000, 5, 12));
         assertEquals(0, RepairMath.money(0, 5, 12));
+    }
+
+    @Test void scanKeepsTheMissingBlocks() {
+        BlockData stone = data(Material.STONE);
+        PlacementPlan plan = new PlacementPlan(List.of(new SourceBlock(0, 0, 0, stone, null)));
+        BlockWriter w = mock(BlockWriter.class);
+        when(w.chunkLoaded(anyString(), anyInt(), anyInt())).thenReturn(true);
+        when(w.read("world", 0, 64, 0)).thenReturn(new BlockWriter.BlockInfo(Material.AIR, false, null));
+        assertEquals(List.of(stone), RepairMath.of(plan, w, "world", 0, 64, 0).blocks());
     }
 
     @Test void loadedNeedsEveryChunkOfTheBox() {
@@ -76,8 +102,8 @@ class RepairMathTest {
         when(w.read(eq("world"), anyInt(), anyInt(), anyInt()))
                 .thenReturn(new BlockWriter.BlockInfo(Material.DIRT, false, dirt));
         // La tierra de la lista replace: el motor la pisa, así que falta.
-        assertEquals(new RepairMath.Result(2, 2), RepairMath.of(plan, w, "world", 0, 64, 0, Set.of(Material.DIRT)));
-        assertEquals(new RepairMath.Result(0, 2), RepairMath.of(plan, w, "world", 0, 64, 0, Set.of()));
+        assertEquals(2, RepairMath.of(plan, w, "world", 0, 64, 0, Set.of(Material.DIRT)).missing());
+        assertEquals(0, RepairMath.of(plan, w, "world", 0, 64, 0, Set.of()).missing());
         clearInvocations(w);
         when(w.chunkLoaded("world", 20, 0)).thenReturn(false);
         ProjectService.RepairException e = assertThrows(ProjectService.RepairException.class,
