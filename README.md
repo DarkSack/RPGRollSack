@@ -14,6 +14,12 @@ Ya no es un único plugin: es un **ecosistema de 1 core + 24 addons independient
 
 # 🆕 Novedades recientes
 
+## RPGRoll-Traps 1.2.0 y RPGRoll-Structures 1.3.1
+
+- 🪤 **RPGRoll-Traps 1.2.0** — trampas de jugadores: se craftean (o se dan con `/trapadmin give`), se colocan como un bloque y quedan a nombre de quien las puso; ni él ni su equipo o gremio las disparan. Con Mayús + clic derecho y un bloque en la mano se camuflan. Ocho trampas nuevas con modelo propio (cepo, respiradero de llamas, runa de escarcha, alarma de cuerda, bobina Tesla y pinchos de hierro, oro y diamante para granjas de mobs) y el frasco alquímico, la munición de la torreta alquimista. Solo necesita RPGRoll-Lib 1.1.14
+- 🏗️ **RPGRoll-Structures 1.3.1** — reparar cobra solo los ítems de los bloques que faltan. La 1.3.0 sacó el plugin del acceso anticipado: 5 estructuras de fábrica, luz piloto de 7 colores en la mesa, editor dentro del juego (`/structuresadmin create`, `import`, `export`, `publish`, `edit`) y API con 7 eventos
+- En los dos, las descripciones largas de los ítems y de los menús se parten en varias líneas
+
 ## RPGRoll-Structures 1.1.0 (acceso anticipado) y Lib 1.1.14
 
 - 🏗️ **RPGRoll-Structures 1.1.0** — la mesa ya construye. Catálogo por categorías, ficha con materiales y tiempo, vista previa en el mundo que se mueve y se gira, depósito de materiales y obra que se levanta sola por tandas (y sigue tras un reinicio). Las estructuras salen de tus esquemáticos `.nbt` o `.schem` (WorldEdit/FAWE) con un YAML cada una. Reparar cobra solo lo que falta; `upgrade_from` mejora una construcción a otra más grande sin tirarla (cofres y bloques puestos a mano se quedan). Respeta WorldGuard y GriefPrevention, cobra dinero con Vault y trae módulos de granja, granja de mobs (vanilla o MythicMobs) y parcela con terreno propio. **Acceso anticipado:** aún no trae estructuras de fábrica
@@ -110,9 +116,9 @@ Cada addon extiende el core con un sistema completo propio, construido por **com
 | ⚒️ **RPGRoll-Crafting** | Recetas personalizadas (ingredientes/condiciones ricas, calidad), estaciones de crafteo propias, puente con estaciones vanilla y motores de yunque/fermentación |
 | 📋 **RPGRoll-TAB**      | TabList, Scoreboard, Nametags, BelowName y BossBars 100% personalizables por placeholders — perfiles, contextos y animaciones por YAML (o el Diseñador de TAB en la web) |
 | 🌡️ **RPGRoll-Extras**  | Necesidades y condiciones de supervivencia configurables (sed, stamina, fatiga, temperatura, oxígeno, estrés) con umbrales que aplican efectos, menú de admin, ordenar cofres e inventario, elevadores y Reforzador |
-| 🪤 **RPGRoll-Traps**    | Motor de trampas/mecanismos por YAML: triggers/condiciones/acciones/cadenas, bloques reforzados con llave, puertas secretas, y torretas autónomas que apuntan y disparan a jugadores/mobs hostiles |
+| 🪤 **RPGRoll-Traps**    | Motor de trampas/mecanismos por YAML: triggers/condiciones/acciones/cadenas, bloques reforzados con llave, puertas secretas, torretas autónomas con munición y cámaras; y trampas de jugador que se craftean, se camuflan y defienden su base |
 | 📖 **RPGRoll-Recipes**  | Recetario al estilo JEI: cómo se hace y para qué sirve cada objeto, leyendo las recetas vanilla, las de cualquier plugin, la fermentación y las estaciones de RPGRoll (`RecipeSource` en RPGRoll-Lib para que cualquier plugin publique las suyas) |
-| 🏗️ **RPGRoll-Structures** | Acceso anticipado: mesa de construcción de tres niveles que levanta estructuras desde tus esquemáticos (.nbt/.schem) con materiales, vista previa, reparación, mejoras, protección de zona y módulos de granja y parcela. Las estructuras de fábrica llegan en próximas versiones |
+| 🏗️ **RPGRoll-Structures** | Mesa de construcción de tres niveles que levanta estructuras desde tus esquemáticos (.nbt/.schem) con materiales, vista previa, reparación, mejoras, protección de zona y módulos de granja y parcela. Trae 5 estructuras de fábrica, editor dentro del juego y API |
 | 🏭 **RPGRoll-Machines** | Máquinas: hornos, altos hornos y ahumadores mejorables (velocidad, combustible, doble resultado), spawners con mejoras, pila y recogida con toque de seda, y canteras que excavan solas dentro del claim de su dueño (fortuna, toque de seda, autofundido, filtro) |
 
 Ver el detalle completo de cada uno (comandos, permisos, formato YAML, ejemplos) en el sitio de documentación (`UI/`).
@@ -146,13 +152,13 @@ Ver el detalle completo de cada uno (comandos, permisos, formato YAML, ejemplos)
 | RPGRoll-Crafting | `/crafting`, `/craftingadmin`                    | RPGRoll-Lib             | Items, Economy, Guilds, Seasons                                         | **$17**         |
 | RPGRoll-TAB      | `/tabadmin`                                      | RPGRoll-Lib             | ProtocolLib, PlaceholderAPI                                             | **$19**         |
 | RPGRoll-Extras   | `/extrasadmin`                                   | RPGRoll-Lib             | RPGRoll-TAB, RPGRoll-Seasons, PlaceholderAPI, Vault                     | **$13**         |
-| RPGRoll-Traps    | `/trapadmin`                                     | RPGRoll-Lib             | Items, RPGRoll-Effects, Mobs, PlaceholderAPI                            | **$14**         |
+| RPGRoll-Traps    | `/trapadmin`                                     | RPGRoll-Lib **1.1.14**  | Guilds, Items, RPGRoll-Effects, Mobs, PlaceholderAPI                    | **$14**         |
 | RPGRoll-Pass     | `/pase`, `/diario`, `/votar`, `/passadmin`       | RPGRoll-Lib             | Quests, Mobs, Crates, Items, Votifier, Vault                            | **$12**         |
 | RPGRoll-Furniture | `/muebles`, `/furnitureadmin`                  | RPGRoll-Lib             | SackResourcePack, Vault                                                 | **$14**         |
 | RPGRoll-Emotes   | `/emotes`, `/emote`, `/emotesadmin`              | RPGRoll-Lib, **BetterModel** | SackResourcePack, RPGRoll-Magic                                    | —               |
 | RPGRoll-Recipes  | `/recetas` (`/jei`)                              | RPGRoll-Lib             | Crafting, Furniture, Items, Extras (solo orden de carga)                | **$8**          |
 | RPGRoll-Machines | `/machines`                                      | RPGRoll-Lib             | Vault, GriefPrevention, Items, Crates                                   | **$14**         |
-| RPGRoll-Structures | `/structures`, `/structuresadmin`              | RPGRoll-Lib **1.1.14**  | SackResourcePack, Vault, WorldEdit/FAWE, WorldGuard, GriefPrevention, MythicMobs | **$6** (acceso anticipado) |
+| RPGRoll-Structures | `/structures`, `/structuresadmin`              | RPGRoll-Lib **1.1.14**  | SackResourcePack, Vault, WorldEdit/FAWE, WorldGuard, GriefPrevention, MythicMobs | **$12**         |
 
 **Solo Ascension y Magic necesitan el core**: prestigio y hechizos trabajan directamente sobre el
 personaje (nivel, maná, vida, stats de combate). El resto funciona **con o sin** `RPGRoll`: si el core
