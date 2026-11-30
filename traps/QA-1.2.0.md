@@ -85,3 +85,9 @@ Visto en el cliente de Sack: el detalle 3D asoma lo justo, el lore está en espa
   - El frasco ya no dice «Sin efectos». Con el frasco en la mano, el clic en la torreta abre su menú; cargado, lo dispara (Debilidad, sin daño).
   - El camuflaje dice «Trampa camuflada con Bloque de diamante» y la ayuda de `/trapadmin` lista `give`.
 - El icono del frasco es `FERMENTED_SPIDER_EYE`: `DRAGON_BREATH` daba el progreso de vanilla «¡Qué mal aliento!» y `SPLASH_POTION` se lanzaba.
+- **1.2.1 en main con el cliente** (jar de venta, `creativo` en supervivencia y pacífico):
+  - Dos clics derechos al suelo con el frasco y dos con el virote incendiario: no se gastan (3 y 3 en pantalla y en el servidor) y no hay fuego. La descripción no dice «Sin efectos».
+  - Torreta alquimista: el clic con un frasco en la mano abre el menú. Con «mobs pasivos» activado gastó los 3 frascos y le puso Debilidad y Lentitud II a una vaca, sin daño. No disparó a su dueño. Rota a mano, quita su bloque y devuelve solo su ítem (probada sin munición dentro).
+  - Cepo: colocar, camuflar («Trampa camuflada con Bloque de diamante») y recoger, que devuelve la trampa y el bloque. `/trapadmin` en el juego lista `give`.
+  - Los frascos ahora se apilan: `stack-size` solo cambia el texto de la descripción.
+- **Defecto menor, sin corregir**: `/trapadmin turret remove` no quita el bloque base de una torreta colocada por un jugador. En el código tampoco devuelve la munición cargada (no probado).

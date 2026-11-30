@@ -317,3 +317,4 @@ Plugin de banco `QaEventos` (en `scratchpad/structures-20261123/qaeventos`, fuer
 
 - **1.3.1, cliente real**: faltaban 3 de 337 bloques de la casa de madera; pidió 2 tablones y 1 panel, terminó y los tres bloques volvieron. Fallo: en cada reparación la consola decía que «la estructura cambió al recargar».
 - **1.3.2, bot** (`qa6b.js reparar131`): mismo precio, obra terminada y sin ese aviso. El «FALLO» del guion es su filtro, que toma `glass_pane` como sobrante.
+- **1.3.2 en main con el cliente** (jar de venta, `creativo`): menús con sus fondos, catálogo, ficha, vista previa (avisó «Hay bloques en el camino» por unas flores), depósito y obra de la casa de madera (337 de 337). Al quitar tablón, panel y tablón, «Faltan 3 de 337 bloques»: gastó 2 tablones y 1 panel, terminó en `COMPLETED` y el aviso falso no salió en el registro.
