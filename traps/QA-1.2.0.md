@@ -98,4 +98,10 @@ Visto en el cliente de Sack: el detalle 3D asoma lo justo, el lore está en espa
   - Si el bloque es otro (piedra), se queda. Solo se puede probar cambiándolo justo antes de `remove`, porque el motor repone el bloque base. Con un id que no existe, avisa y no quita nada.
   - Las 33 salen de dos pasadas: la completa se colgó en el caso de la piedra por el guion (dos comandos RCON a la vez). Se corrigió y se repitieron ese caso y el del id. En la primera de todas, los 10 FAIL también eran del guion: RCON corta los datos largos, el bot cuenta mal el inventario con el cofre abierto y la piedra ya se había repuesto.
   - Control con la 1.2.1 de desarrollo: los tres casos de `remove` fallan; dejan el bloque, pierden los 70, 30 y 15 virotes y el cofre sigue abierto.
-  - Sin errores de Traps en la consola con la 1.2.2. No se probó con el cliente real, ni con cámaras, monitores u otros tipos de torreta.
+  - Sin errores de Traps en la consola con la 1.2.2.
+- **1.2.2 con el cliente real (2026-11-30, servidor de pruebas, jar de desarrollo)**: las seis torretas incluidas, colocadas a mano y quitadas con `turret remove` por consola. En todas desaparecen el bloque y el modelo, y no queda registro.
+  - Vigilancia, con el cofre abierto y 20 virotes sin guardar: el cofre se cierra solo y caen los 20.
+  - Sanación, con el cofre abierto, 4 ampollas dentro y 6 en el cursor: las 6 vuelven al inventario y las 4 caen al suelo.
+  - Alquimista (2 frascos) y warden (5 cargas), con el cofre cerrado: se recupera todo. Los frascos se apilan desde la 1.2.1.
+  - Cámara, mientras se mira por ella: se vuelve al sitio y a supervivencia, y no queda barrera. Monitor: tampoco queda barrera.
+  - Sin errores de Traps en la consola. No se probó a ejecutar `turret remove` desde el chat del cliente, ni a romper a mano una torreta cargada (eso solo con bots).
