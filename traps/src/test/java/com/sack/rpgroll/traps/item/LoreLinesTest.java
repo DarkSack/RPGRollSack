@@ -30,6 +30,16 @@ class LoreLinesTest {
     }
 
     @Test
+    void linesComeOutEven() {
+        List<String> lines = LoreLines.wrap(
+                "&7Colócala en el suelo para armarla; Mayús + clic derecho con un bloque la camufla.");
+
+        int longest = lines.stream().mapToInt(LoreLines::visible).max().orElseThrow();
+        int shortest = lines.stream().mapToInt(LoreLines::visible).min().orElseThrow();
+        assertTrue(longest - shortest <= 8, lines.toString());
+    }
+
+    @Test
     void noOrphanWordAtTheEnd() {
         List<String> lines = LoreLines.wrap("&7Golpean como si fueras tú: experiencia y botín de jugador mientras estés conectado.");
 

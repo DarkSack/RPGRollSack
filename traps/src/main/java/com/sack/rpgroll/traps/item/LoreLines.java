@@ -50,8 +50,17 @@ public final class LoreLines {
             return List.of(line);
         }
 
+        // El ancho más estrecho que no añade líneas: así todas quedan parecidas.
         int lines = (visible + TARGET - 1) / TARGET;
         int width = (visible + lines - 1) / lines;
+        List<String> out = greedy(line, width);
+        while (out.size() > lines && width < visible) {
+            out = greedy(line, ++width);
+        }
+        return out;
+    }
+
+    private static List<String> greedy(String line, int width) {
 
         List<String> out = new ArrayList<>();
         StringBuilder current = new StringBuilder();
@@ -61,7 +70,7 @@ public final class LoreLines {
         for (String word : line.split(" ")) {
             int wordVisible = visible(word);
 
-            if (currentVisible > 0 && currentVisible + 1 + wordVisible > width && out.size() < lines - 1) {
+            if (currentVisible > 0 && currentVisible + 1 + wordVisible > width) {
                 String done = current.toString();
                 out.add(done);
                 carry = lastCodes(carry + done);
