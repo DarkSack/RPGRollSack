@@ -132,7 +132,7 @@ public final class ProjectService {
             Project p = new Project(r, repo.materials(r.id()).join());
             // Una obra que quedó en WAITING_MATERIALS con todo depositado (cayó antes de guardar READY) se sana aquí.
             List<MaterialSpec> specs = specsOf.apply(r.structure());
-            List<String> extra = DepositMath.missingRows(specs, p.materials());
+            List<String> extra = DepositMath.missingRows(p.kind(), specs, p.materials());
             if (!extra.isEmpty()) {
                 log.warning("La obra " + p.id() + " (" + r.structure() + ") no tiene " + extra
                         + ": no formaban parte de su precio y se dan por cumplidos.");

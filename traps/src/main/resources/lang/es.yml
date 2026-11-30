@@ -25,6 +25,7 @@ admin:
     &7 • &5forcetrigger
     &7 • &2turret
     &7 • &bammo
+    &7 • &agive
   trap_not_found: "&cNo existe la trampa '{id}'."
   must_look_at_block: "&cTienes que estar mirando un bloque."
   create:

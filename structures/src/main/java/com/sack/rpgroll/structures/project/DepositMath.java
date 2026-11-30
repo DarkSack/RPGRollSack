@@ -47,7 +47,10 @@ public final class DepositMath {
     }
 
     /** Claves de la estructura sin fila en la obra (sin repetir): lo que {@link #complete} da por cumplido. */
-    public static List<String> missingRows(List<MaterialSpec> specs, Map<String, MaterialRow> rows) {
+    public static List<String> missingRows(ProjectKind kind, List<MaterialSpec> specs, Map<String, MaterialRow> rows) {
+        if (kind == ProjectKind.REPAIR) {
+            return List.of(); // solo cobra los materiales de los bloques que faltan
+        }
         return specs.stream().map(MaterialSpec::key).filter(k -> !rows.containsKey(k)).distinct().toList();
     }
 

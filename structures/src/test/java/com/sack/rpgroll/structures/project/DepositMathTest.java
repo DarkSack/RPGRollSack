@@ -58,6 +58,8 @@ class DepositMathTest {
         var specs = List.of(spec("a", 10, false), spec("nuevo", 5, false));
         assertTrue(DepositMath.complete(specs, Map.of("a", new MaterialRow(10, 10, 0))));
         assertFalse(DepositMath.complete(specs, Map.of("a", new MaterialRow(10, 9, 0))));
-        assertEquals(List.of("nuevo"), DepositMath.missingRows(specs, Map.of("a", new MaterialRow(10, 10, 0))));
+        Map<String, MaterialRow> rows = Map.of("a", new MaterialRow(10, 10, 0));
+        assertEquals(List.of("nuevo"), DepositMath.missingRows(ProjectKind.BUILD, specs, rows));
+        assertEquals(List.of(), DepositMath.missingRows(ProjectKind.REPAIR, specs, rows));
     }
 }

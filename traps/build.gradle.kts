@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "1.2.0"
+version = "1.2.1"
 
 base.archivesName.set("RPGRoll-Traps")
 

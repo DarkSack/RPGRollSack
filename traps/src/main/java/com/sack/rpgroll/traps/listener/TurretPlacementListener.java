@@ -181,6 +181,16 @@ public class TurretPlacementListener implements Listener {
         }
     }
 
+    /** La munición solo se carga en torretas: en la mano no se lanza ni enciende fuego (frasco, carga ígnea). */
+    @EventHandler(priority = EventPriority.LOW)
+    public void onUseAmmo(PlayerInteractEvent event) {
+
+        if ((event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK)
+                && com.sack.rpgroll.traps.ammo.AmmoItem.ammoIdOf(plugin, event.getItem()) != null) {
+            event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
+        }
+    }
+
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
 

@@ -16,6 +16,7 @@ import com.sack.rpgroll.traps.location.PlacedTrapManager;
 
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.TileState;
@@ -141,7 +142,7 @@ public class TrapPlacementListener implements Listener {
 
         boolean shown = camouflage(placed, block, material);
         lang.send(player, shown ? "trap.camouflage.ok" : "trap.camouflage.pending",
-                "block", material.name().toLowerCase());
+                "block", Component.translatable(material));
     }
 
     /** Guarda el camuflaje; el bloque solo cambia ya si está armada (si no, al rearmarse). */

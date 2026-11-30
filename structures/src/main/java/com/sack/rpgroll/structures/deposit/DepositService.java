@@ -85,7 +85,7 @@ public final class DepositService {
         if (specs == null) {
             return CompletableFuture.completedFuture(DepositResult.ERROR);
         }
-        List<String> extra = DepositMath.missingRows(specs, project.materials());
+        List<String> extra = DepositMath.missingRows(project.kind(), specs, project.materials());
         if (!extra.isEmpty() && warnedExtra.add(project.id())) {
             log.warning("La obra " + project.id() + " no tiene " + extra + " (la estructura cambió al recargar): no"
                     + " formaban parte de su precio y se dan por cumplidos.");
