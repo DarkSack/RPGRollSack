@@ -1,0 +1,138 @@
+package com.sack.rpgroll.utilities;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.sack.rpgroll.utilities.api.DeviceState;
+import com.sack.rpgroll.utilities.api.DeviceType;
+import com.sack.rpgroll.utilities.energy.EnergyConfig;
+import com.sack.rpgroll.utilities.energy.EnergyMeter;
+import com.sack.rpgroll.utilities.energy.charge.PortableBattery;
+import com.sack.rpgroll.utilities.materials.MaterialItems;
+import com.sack.rpgroll.utilities.materials.MaterialsConfig;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** El pack embebido (src/main/resources/resourcepack) tiene modelo para todo lo que el plugin pone en item_model. */
+class ResourcePackTest {
+    private static final String NS = "rpgroll_utilities";
+    private static final Path ASSETS = Path.of("src/main/resources/resourcepack/assets", NS);
+
+    /** Dispositivos con cada modelo de estado, ítems de mano, materiales y comprimidos, tal como se registran. */
+    static Set<String> modelKeys() {
+        Set<String> keys = new TreeSet<>();
+        // DebugBufferType no entra: solo se registra si un admin activa debug.test-devices y no lleva arte.
+        for (DeviceType t : UtilitiesPlugin.energyTypes(EnergyConfig.load(yaml("/energy.yml")), null, null, null)) {
+            keys.add(t.id());
+            for (DeviceState s : DeviceState.values()) {
+                String m = t.model(s);
+                if (m != null) {
+                    assertTrue(!m.contains(":") || m.startsWith(NS + ":"), t.id() + " usa un modelo de otro namespace: " + m);
+                    keys.add(m.substring(m.indexOf(':') + 1));
+                }
+            }
+        }
+        keys.add(PortableBattery.ID);
+        keys.add(EnergyMeter.ID);
+        keys.addAll(new MaterialItems(null, MaterialsConfig.load(yaml("/materials.yml"), m -> true, id -> false)).ids());
+        return keys;
+    }
+
+    @Test
+    void everyRegisteredIdHasAModel() {
+        Set<String> keys = modelKeys();
+        assertTrue(keys.containsAll(List.of("gen_coal_on", "solar_panel_on", "energy_cable_t3", "compressed_sand_x5")),
+                "faltan ids esperados en la lista: " + keys);
+        List<String> missing = keys.stream().filter(id -> !Files.isRegularFile(ASSETS.resolve("items/" + id + ".json")))
+                .toList();
+        assertEquals(List.of(), missing, "ids sin items/<id>.json en el pack");
+    }
+
+    @Test
+    void everyDefinitionPointsToExistingModelsAndTextures() throws IOException {
+        List<String> broken = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(ASSETS.resolve("items"))) {
+            for (Path def : files.filter(p -> p.toString().endsWith(".json")).toList()) {
+                List<String> models = new ArrayList<>();
+                collectModels(read(def), models);
+                assertFalse(models.isEmpty(), def + " no tiene ningún modelo");
+                for (String m : models) {
+                    Path model = ASSETS.resolve("models/" + path(m) + ".json");
+                    if (!Files.isRegularFile(model)) {
+                        broken.add(def.getFileName() + " -> " + m);
+                        continue;
+                    }
+                    JsonObject textures = read(model).getAsJsonObject("textures");
+                    for (String k : textures == null ? Set.<String>of() : textures.keySet()) {
+                        String tex = textures.get(k).getAsString();
+                        if (!Files.isRegularFile(ASSETS.resolve("textures/" + path(tex) + ".png"))) {
+                            broken.add(m + " -> " + tex);
+                        }
+                    }
+                }
+            }
+        }
+        assertEquals(List.of(), broken);
+    }
+
+    /** Un composite por cable: el núcleo y seis brazos con el flag 0..5 de custom_model_data (orden de CableDisplays). */
+    @Test
+    void cablesAreCompositesWithSixArms() throws IOException {
+        for (int t = 1; t <= 3; t++) {
+            JsonObject root = read(ASSETS.resolve("items/energy_cable_t" + t + ".json")).getAsJsonObject("model");
+            assertEquals("minecraft:composite", root.get("type").getAsString());
+            List<String> arms = new ArrayList<>();
+            for (JsonElement e : root.getAsJsonArray("models")) {
+                JsonObject o = e.getAsJsonObject();
+                if ("minecraft:condition".equals(o.get("type").getAsString())) {
+                    assertEquals("minecraft:custom_model_data", o.get("property").getAsString());
+                    arms.add(o.get("index").getAsInt() + "=" + o.getAsJsonObject("on_true").get("model").getAsString());
+                }
+            }
+            String arm = NS + ":item/energy_cable_t" + t + "/arm_";
+            assertEquals(List.of("0=" + arm + "n", "1=" + arm + "s", "2=" + arm + "e", "3=" + arm + "w",
+                    "4=" + arm + "up", "5=" + arm + "down"), arms, "brazos del cable T" + t);
+        }
+    }
+
+    private static void collectModels(JsonElement e, List<String> out) {
+        if (e.isJsonArray()) {
+            for (JsonElement c : (JsonArray) e) collectModels(c, out);
+        } else if (e.isJsonObject()) {
+            JsonObject o = e.getAsJsonObject();
+            if (o.has("type") && "minecraft:model".equals(o.get("type").getAsString())) {
+                out.add(o.get("model").getAsString());
+            }
+            o.entrySet().forEach(en -> collectModels(en.getValue(), out));
+        }
+    }
+
+    /** {@code rpgroll_utilities:item/x} -> {@code item/x}; otro namespace no vale en este pack. */
+    private static String path(String id) {
+        assertTrue(id.startsWith(NS + ":"), "referencia fuera del namespace: " + id);
+        return id.substring(NS.length() + 1);
+    }
+
+    private static JsonObject read(Path p) throws IOException {
+        return JsonParser.parseString(Files.readString(p)).getAsJsonObject();
+    }
+
+    private static YamlConfiguration yaml(String resource) {
+        return YamlConfiguration.loadConfiguration(new InputStreamReader(
+                ResourcePackTest.class.getResourceAsStream(resource), StandardCharsets.UTF_8));
+    }
+}

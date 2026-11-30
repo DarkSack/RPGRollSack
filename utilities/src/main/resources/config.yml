@@ -5,6 +5,9 @@ language: es
 limits:
   per-player: 50
   per-chunk: 16
+  # Los cables llevan sus propios límites y no gastan los de arriba.
+  cables-per-player: 2000
+  cables-per-chunk: 256
 # Mundos donde no se pueden colocar.
 disabled-worlds: []
 

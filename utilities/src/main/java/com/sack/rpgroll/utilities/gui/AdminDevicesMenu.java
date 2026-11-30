@@ -11,13 +11,14 @@ import com.sack.rpgroll.utilities.device.ChunkIndex;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.DeviceService;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
-import com.sack.rpgroll.utilities.scheduler.TickRegistry;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.Comparator;
 import java.util.List;
@@ -36,7 +37,6 @@ public final class AdminDevicesMenu extends InventoryGUI {
     private final LangManager lang;
     private final ChunkIndex index;
     private final ChatPromptManager prompts;
-    private final TickRegistry ticks;
     private final AuditLog audit;
     private final DeviceService devices;
     private final Executor main;
@@ -46,12 +46,11 @@ public final class AdminDevicesMenu extends InventoryGUI {
     private List<Device> shown = List.of();
 
     public AdminDevicesMenu(Player player, LangManager lang, ChunkIndex index, ChatPromptManager prompts,
-            TickRegistry ticks, AuditLog audit, DeviceService devices, Executor main, Runnable back) {
+            AuditLog audit, DeviceService devices, Executor main, Runnable back) {
         super(player, MenuSkin.get(MainMenu.MODULE).title(ID, lang.component("menu.admin_devices.title")), 54);
         this.lang = lang;
         this.index = index;
         this.prompts = prompts;
-        this.ticks = ticks;
         this.audit = audit;
         this.devices = devices;
         this.main = main;
@@ -79,13 +78,16 @@ public final class AdminDevicesMenu extends InventoryGUI {
         shown = all.subList(page * PAGE, Math.min(all.size(), page * PAGE + PAGE));
         for (int i = 0; i < shown.size(); i++) {
             Device d = shown.get(i);
-            setItem(i, skin.button(new ItemBuilder(d.type.carrier())
+            ItemStack icon = new ItemBuilder(d.type.carrier())
                     .setName(lang.component("menu.admin_devices.device", "type", UtilitiesItems.typeName(lang, d.type.id())))
                     .setLore(lang.component("menu.admin_devices.owner", "owner", DeviceMenu.nameOf(d.owner)),
                             lang.component("menu.admin_devices.state", "state", lang.raw("state." + d.state.name())),
                             lang.component("menu.admin_devices.pos", "world", d.pos.world(), "x", d.pos.x(), "y", d.pos.y(),
                                     "z", d.pos.z()),
-                            lang.component("menu.admin_devices.actions")).build()));
+                            lang.component("menu.admin_devices.actions")).build();
+            // El portador es el mismo para casi todos: se distinguen por su modelo.
+            icon.editMeta(m -> m.setItemModel(new NamespacedKey("rpgroll_utilities", d.type.id())));
+            setItem(i, skin.button(icon));
         }
         var search = new ItemBuilder(Material.COMPASS).setName(lang.component("menu.admin_devices.search"));
         search.setLore(filter.isEmpty() ? List.of(lang.component("menu.admin_devices.search_hint"))
@@ -170,13 +172,11 @@ public final class AdminDevicesMenu extends InventoryGUI {
     /** PAUSED vuelve a OFF y al planificador; cualquier otro estado (también ERROR) pasa a PAUSED. */
     private void togglePause(Device d) {
         if (d.state == DeviceState.PAUSED) {
-            d.setState(DeviceState.OFF);
-            ticks.register(d);
+            devices.resume(d);
             audit.record(player.getName(), "device.admin.resume", d.id.toString(), d.pos.toString());
             lang.send(player, "menu.admin_devices.resumed");
         } else {
-            d.setState(DeviceState.PAUSED); // setState lo marca sucio: el volcado periódico lo guarda
-            ticks.unregister(d.id);
+            devices.pause(d); // marca sucio: el volcado periódico lo guarda
             audit.record(player.getName(), "device.admin.pause", d.id.toString(), d.pos.toString());
             lang.send(player, "menu.admin_devices.paused");
         }

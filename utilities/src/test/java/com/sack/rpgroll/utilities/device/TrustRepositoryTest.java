@@ -59,4 +59,20 @@ class TrustRepositoryTest {
             assertTrue(t.isTrusted(owner, friend));
         }
     }
+
+    @Test void everyChangeBumpsTheVersion() throws Exception {
+        try (Database db = Database.open(Dialect.SQLITE, "jdbc:sqlite:" + dir.resolve("v.db"), "", "",
+                java.util.logging.Logger.getAnonymousLogger(), java.util.List.of(new CoreMigrations()))) {
+            TrustRepository t = new TrustRepository(db, Runnable::run);
+            UUID owner = UUID.randomUUID(), friend = UUID.randomUUID();
+            long v0 = t.version();
+            t.loadAll().join();
+            long v1 = t.version();
+            t.trust(owner, friend).join();
+            long v2 = t.version();
+            t.untrust(owner, friend).join();
+            long v3 = t.version();
+            assertTrue(v0 < v1 && v1 < v2 && v2 < v3, v0 + " " + v1 + " " + v2 + " " + v3);
+        }
+    }
 }

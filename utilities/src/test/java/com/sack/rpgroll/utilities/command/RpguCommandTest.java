@@ -49,6 +49,7 @@ class RpguCommandTest {
     ChunkIndex index = new ChunkIndex();
     Database db = mock(Database.class);
     RpguCommand cmd;
+    RpguAdminCommands admin;
 
     UUID id = UUID.randomUUID();
     UUID owner = UUID.randomUUID();
@@ -59,7 +60,7 @@ class RpguCommandTest {
         when(registry.get("debug_buffer")).thenReturn(Optional.of(type));
         when(db.dialect()).thenReturn(com.sack.rpgroll.utilities.storage.Dialect.SQLITE);
         when(db.sqliteFile()).thenReturn(dir.resolve("data.db").toAbsolutePath().normalize());
-        var admin = new RpguAdminCommands(lang, dir, db, repo, index, devices, audit, items,
+        admin = new RpguAdminCommands(lang, dir, db, repo, index, devices, audit, items,
                 registry, mock(UtilitiesScheduler.class), Runnable::run, mock(RpguAdminCommands.Host.class));
         cmd = new RpguCommand(lang, repo, mock(TrustRepository.class), Runnable::run, p -> { }, admin);
     }
@@ -74,6 +75,26 @@ class RpguCommandTest {
 
     DeviceRow row(BlockPos pos, boolean broken) {
         return new DeviceRow(id, "debug_buffer", pos, owner, "TRUSTED", DeviceState.OFF, "{}", broken, Map.of());
+    }
+
+    @Test void givingABatteryMakesDistinctItemsAndAuditsItAsAnItem() {
+        List<ItemStack> made = new java.util.ArrayList<>();
+        admin.extraItem("battery_portable", () -> {
+            ItemStack s = mock(ItemStack.class);
+            made.add(s);
+            return s;
+        });
+        Player target = mock(Player.class);
+        PlayerInventory inv = mock(PlayerInventory.class);
+        when(target.getName()).thenReturn("Ana");
+        when(target.getInventory()).thenReturn(inv);
+        try (var bukkit = mockStatic(org.bukkit.Bukkit.class)) {
+            bukkit.when(() -> org.bukkit.Bukkit.getPlayerExact("Ana")).thenReturn(target);
+            cmd.onCommand(sender(true), null, "rpgu", new String[]{"give", "Ana", "battery_portable", "3"});
+        }
+        assertEquals(3, new java.util.HashSet<>(made).size()); // tres baterías, cada una con su reserva
+        for (ItemStack s : made) verify(inv).addItem(s);
+        verify(audit).record("Sack", "item.admin.give", "battery_portable", "Ana x3");
     }
 
     @Test void adminSubcommandsAreHiddenWithoutPermission() {
@@ -197,5 +218,148 @@ class RpguCommandTest {
         o.verify(repo).recoverToItemForm(placed);
         o.verify(devices).evict(id, pos, owner, type);
         o.verify(((Player) s).getInventory()).addItem(bound);
+    }
+
+    // --- energía ---
+
+    record Kind(com.sack.rpgroll.utilities.api.EnergySpec spec) implements DeviceType {
+        @Override public String id() { return "test"; }
+        @Override public int tier() { return 1; }
+        @Override public org.bukkit.Material carrier() { return null; }
+        @Override public com.sack.rpgroll.utilities.api.EnergySpec energy() { return spec; }
+    }
+
+    final com.sack.rpgroll.utilities.energy.EnergyService energy =
+            new com.sack.rpgroll.utilities.energy.EnergyService(com.sack.rpgroll.utilities.energy.EnergyConfig.DEFAULTS);
+
+    com.sack.rpgroll.utilities.device.Device energyDevice(com.sack.rpgroll.utilities.api.EnergyRole role, int x, long stored) {
+        long cap = role == com.sack.rpgroll.utilities.api.EnergyRole.CABLE ? 0 : 1000;
+        var d = new com.sack.rpgroll.utilities.device.Device(UUID.randomUUID(),
+                new Kind(new com.sack.rpgroll.utilities.api.EnergySpec(cap, 100, 100, role, 0)),
+                new BlockPos("w", x, 0, 0), owner, "PRIVATE", DeviceState.OFF, new java.util.HashMap<>(),
+                new com.sack.rpgroll.utilities.device.DeviceInventory(0, null));
+        if (stored > 0) d.data.put("energy", Long.toString(stored));
+        index.put(d);
+        energy.onActivate(d);
+        return d;
+    }
+
+    /** Un jugador admin mirando al bloque de {@code at}. */
+    Player looking(boolean admin, BlockPos at) {
+        Player p = (Player) sender(admin);
+        org.bukkit.block.Block b = mock(org.bukkit.block.Block.class);
+        org.bukkit.World w = mock(org.bukkit.World.class);
+        when(w.getName()).thenReturn(at.world());
+        when(b.getWorld()).thenReturn(w);
+        when(b.getX()).thenReturn(at.x());
+        when(b.getY()).thenReturn(at.y());
+        when(b.getZ()).thenReturn(at.z());
+        when(p.getTargetBlockExact(5)).thenReturn(b);
+        return p;
+    }
+
+    @Test void setAndAddSaturate() {
+        admin.energy(energy);
+        var d = energyDevice(com.sack.rpgroll.utilities.api.EnergyRole.STORAGE, 0, 0);
+        Player p = looking(true, d.pos);
+        String[] set = {"admin", "energy", "set", "500"};
+
+        cmd.onCommand(p, null, "rpgu", set);
+        assertEquals(500, com.sack.rpgroll.utilities.api.EnergySpec.stored(d));
+        verify(audit).record("Sack", "energy.admin.set", d.id.toString(), "0 \u2192 500");
+
+        cmd.onCommand(p, null, "rpgu", new String[]{"admin", "energy", "set", Long.toString(Long.MAX_VALUE)});
+        assertEquals(1000, com.sack.rpgroll.utilities.api.EnergySpec.stored(d)); // recortado a la capacidad
+
+        cmd.onCommand(p, null, "rpgu", new String[]{"admin", "energy", "add", Long.toString(Long.MIN_VALUE)});
+        assertEquals(0, com.sack.rpgroll.utilities.api.EnergySpec.stored(d)); // 1000 + MIN satura y recorta a 0
+        verify(audit).record("Sack", "energy.admin.add", d.id.toString(), "1000 \u2192 0");
+
+        cmd.onCommand(p, null, "rpgu", new String[]{"admin", "energy", "add", Long.toString(Long.MAX_VALUE)});
+        assertEquals(1000, com.sack.rpgroll.utilities.api.EnergySpec.stored(d));
+        cmd.onCommand(p, null, "rpgu", new String[]{"admin", "energy", "add", "-300"});
+        assertEquals(700, com.sack.rpgroll.utilities.api.EnergySpec.stored(d));
+
+        cmd.onCommand(p, null, "rpgu", new String[]{"admin", "energy", "set", "-5"}); // set no admite negativos
+        cmd.onCommand(p, null, "rpgu", new String[]{"admin", "energy", "set", "x"});
+        assertEquals(700, com.sack.rpgroll.utilities.api.EnergySpec.stored(d));
+        verify(lang, times(2)).send(p, "energy.admin.usage");
+    }
+
+    @Test void energySetNeedsAnEnergyDeviceInSight() {
+        admin.energy(energy);
+        var cable = energyDevice(com.sack.rpgroll.utilities.api.EnergyRole.CABLE, 0, 0);
+        Player p = looking(true, cable.pos);
+        cmd.onCommand(p, null, "rpgu", new String[]{"admin", "energy", "set", "5"});
+        Player nowhere = looking(true, new BlockPos("w", 50, 0, 0));
+        cmd.onCommand(nowhere, null, "rpgu", new String[]{"admin", "energy", "set", "5"});
+
+        verify(lang).send(p, "energy.admin.none");
+        verify(lang).send(nowhere, "energy.admin.none");
+        verify(audit, never()).record(any(), any(), any(), any());
+    }
+
+    @Test void commandsRequireAdmin() {
+        admin.energy(energy);
+        var d = energyDevice(com.sack.rpgroll.utilities.api.EnergyRole.STORAGE, 0, 10);
+        var cable = energyDevice(com.sack.rpgroll.utilities.api.EnergyRole.CABLE, 1, 0);
+        Player p = looking(false, d.pos);
+        Player c = looking(false, cable.pos);
+
+        cmd.onCommand(p, null, "rpgu", new String[]{"admin", "energy", "set", "500"});
+        cmd.onCommand(c, null, "rpgu", new String[]{"admin", "network", "inspect"});
+
+        assertEquals(10, com.sack.rpgroll.utilities.api.EnergySpec.stored(d));
+        verify(lang).send(p, "rpgu.no_permission");
+        verify(lang).send(c, "rpgu.no_permission");
+        verify(audit, never()).record(any(), any(), any(), any());
+        verify(lang, never()).send(eq(c), eq("energy.admin.network.head"), any(Object[].class));
+    }
+
+    @Test void networkInspectShowsTotalsAndTheFiveFullestNodes() {
+        admin.energy(energy);
+        var cable = energyDevice(com.sack.rpgroll.utilities.api.EnergyRole.CABLE, 0, 0);
+        int[][] around = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+        for (int i = 0; i < 6; i++) {
+            var d = new com.sack.rpgroll.utilities.device.Device(UUID.randomUUID(),
+                    new Kind(new com.sack.rpgroll.utilities.api.EnergySpec(1000, 100, 100,
+                            com.sack.rpgroll.utilities.api.EnergyRole.STORAGE, 0)),
+                    new BlockPos("w", around[i][0], around[i][1], around[i][2]), owner, "PRIVATE", DeviceState.OFF,
+                    new java.util.HashMap<>(), new com.sack.rpgroll.utilities.device.DeviceInventory(0, null));
+            d.data.put("energy", Integer.toString((i + 1) * 100));
+            index.put(d);
+            energy.onActivate(d);
+        }
+        Player p = looking(true, cable.pos);
+
+        cmd.onCommand(p, null, "rpgu", new String[]{"admin", "network", "inspect"});
+
+        verify(lang).send(eq(p), eq("energy.admin.network.head"), any(Object[].class));
+        verify(lang, times(5)).send(eq(p), eq("energy.admin.network.node"), any(Object[].class));
+        verify(lang).send(eq(p), eq("energy.admin.network.node"), eq("pos"), any(), eq("type"), any(), eq("stored"), eq("600"));
+        verify(lang, never()).send(eq(p), eq("energy.admin.network.node"), eq("pos"), any(), eq("type"), any(),
+                eq("stored"), eq("100")); // el sexto, el más vacío, queda fuera
+    }
+
+    @Test void badAmountsGiveUsageAndChangeNothing() {
+        admin.energy(energy);
+        var d = energyDevice(com.sack.rpgroll.utilities.api.EnergyRole.STORAGE, 0, 10);
+        Player p = looking(true, d.pos);
+
+        cmd.onCommand(p, null, "rpgu", new String[]{"admin", "energy", "set", "9999999999999999999"}); // desborda long
+        cmd.onCommand(p, null, "rpgu", new String[]{"admin", "energy", "add", "9999999999999999999"});
+        cmd.onCommand(p, null, "rpgu", new String[]{"admin", "energy", "set"});
+        cmd.onCommand(p, null, "rpgu", new String[]{"admin", "energy", "add"});
+
+        assertEquals(10, com.sack.rpgroll.utilities.api.EnergySpec.stored(d));
+        verify(lang, times(4)).send(p, "energy.admin.usage");
+        verify(audit, never()).record(any(), any(), any(), any());
+    }
+
+    @Test void adminTabCompletesEnergyAndNetworkOnlyForAdmins() {
+        assertEquals(List.of("energy"), cmd.onTabComplete(sender(true), null, "rpgu", new String[]{"admin", "e"}));
+        assertEquals(List.of("set", "add"), cmd.onTabComplete(sender(true), null, "rpgu", new String[]{"admin", "energy", ""}));
+        assertEquals(List.of("inspect"), cmd.onTabComplete(sender(true), null, "rpgu", new String[]{"admin", "network", ""}));
+        assertTrue(cmd.onTabComplete(sender(false), null, "rpgu", new String[]{"admin", ""}).isEmpty());
     }
 }

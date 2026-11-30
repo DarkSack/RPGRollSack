@@ -93,3 +93,233 @@ para el pico del volcado.
 - Un jugador de pie en el bloque impide colocar ahí. No hay que confundirlo con el rechazo de GriefPrevention.
 - Para leer la base, copiar `data.db`, `-wal` y `-shm` con `docker cp`. Para escribirla, parar el servidor antes.
 - MySQL no se prueba en este banco.
+
+## Fase 2 (tarea 12): energía y materiales
+
+Banco: el mismo `utilities-qa`, recreado el 2026-11-29 con volúmenes nuevos `utilities-qa-world-f2` (en
+`/data/mundos`) y `utilities-qa-db-f2`. Los de la fase 1 se quedan sin borrar. Jar de desarrollo compilado el
+2026-11-29 (`./gradlew :utilities:jar -Prpgroll.dev=true`, sha256 `81664159…d38a`). Plugins: GriefPrevention
+16.18.7, RPGRoll-Lib 1.1.13 y Utilities; WorldEdit, WorldGuard y Via apartados en `plugins-fuera-f2/`.
+
+Todo lo de bots se hizo en Paper 26.1.2-74. Después se guardó una copia de ese mundo y esa base
+(`utilities-qa-world-f2-2612` y `utilities-qa-db-f2-2612`) y el mundo se subió a 26.3-262, donde se midió la carga
+otra vez y queda encendido para la prueba en el cliente (`PRUEBA-CLIENTE-FASE2.md` en la carpeta del banco).
+
+Scripts nuevos en `scripts/`: `lib2.js` (colocar por tipo, golpe de clic izquierdo, lectura de energía con
+`/rpgu admin energy add 0` y `/rpgu admin network inspect`), `qa2.js` (pasos), `carga2.js` (carga y mediciones),
+`confver.js`, `cliente.js`, `cruce6.js` y `llenar2.py`. Resultados en `resultados/f2-*.json`.
+
+`NODE_PATH=E:/Dev/SackitoNetwork/e2e/bot/node_modules MSYS_NO_PATHCONV=1 node scripts/qa2.js <paso>`
+
+| Paso | Qué cubre | Resultado |
+|---|---|---|
+| `red200` (+ `partida`) | Criterios 1 y 2: 200 cables de un dueño, dos celdas, dos estaciones y un panel. Reparto desde un almacén, prioridad del productor, rotura del cable del medio con clic izquierdo | 13/14 + 2/2 (ver nota) |
+| `dueno` | Cable ajeno junto a una celda PRIVATE; PUBLIC en un lado y en los dos; TRUSTED sin confianza, en un sentido, mutua y `untrust` | 8/8 |
+| `compresion`, `crafter` | Mayúsculas+clic en la mesa (576 → 64 x1 → 576), ida y vuelta de 9^5 y crafter con pulso de redstone | 5/5 |
+| `persist` | Criterio 3: `/stop` y `docker kill`; estación en DRAIN con batería portátil rota o descargada justo antes de un `docker kill` | 6/6 |
+| `medidor` | Clic derecho con el medidor en una celda y en un cable | 2/2 |
+| `confver.js` | Con la carga puesta, la confianza une o separa 16 cables ajenos de un chunk de 256 | 3/3 |
+
+Detalle:
+
+- **1. Reparto.** Con todo a 0 y la celda S a 10 000 (de noche, el panel no produce), la foto de la red a 0,3 s da
+  S 6 000, las dos estaciones 2 000 y 2 000 y la otra celda 0: partes iguales, un almacén no llena a otro y la suma
+  es 10 000. De día, lo del panel va a las estaciones (240 y 240) y la celda vacía no recibe nada; con las estaciones
+  llenas, el sobrante va a las celdas. En el juego todos los tipos tienen prioridad 0, así que la prioridad entre
+  consumidores solo la cubren las pruebas unitarias (`EnergyDistributorTest`); aquí se ve el orden productor →
+  consumidor → almacén.
+- **2. Partición.** Al romper el cable 100 de 200 de un golpe (clic izquierdo de un bot en supervivencia, sin pico),
+  la barrera desaparece, se borra la fila y cae un ítem de cable. La mitad mayor conserva el id de la red con sus 3
+  dispositivos, la otra es una red nueva con 2 y una tercera red aparte no cambia de id. Después solo recibe la
+  estación de la mitad con la celda (C1 6 360, C2 0 y 0 dos segundos después).
+- **Dueños.** El cable de QaOtro junto a la celda PRIVATE de QaDueno no la une (la celda no tiene red, 10 000 y 0).
+  PUBLIC solo en la celda, tampoco. PUBLIC en la celda y en el cable ajeno, sí: dos fotos seguidas dan 7 000 + 7 000
+  y 4 000 + 10 000 (la suma no cambia). Con las dos piezas en TRUSTED: sin confianza no se unen, con confianza en un
+  solo sentido tampoco, con confianza mutua sí, y tras `/rpgu untrust` el ciclo siguiente ya no mueve nada (8 000 y 0
+  tres segundos después).
+- **Compresión.** 9 pilas de 64 en la mesa y mayúsculas+clic dan 64 x1 y 0 bloques; 64 x1 dan 576. La ida y vuelta
+  de 9^5 baja de 1 x5 a 9 bloques (con 8 de cada nivel por el camino) y sube otra vez a 1 x5, con 59 049 bloques
+  equivalentes en cada uno de los 10 pasos. En el crafter, 2 bloques por casilla y dos pulsos dan 2 x1 en el cofre de
+  debajo, y 1 x1 da 9 bloques sin componentes. El crafter no tiene mayúsculas+clic: se probó por pulsos.
+- **3. Persistencia.** Una celda a 7 777 sigue a 7 777 tras `/stop` y arranque. Con 5 555 volcados y 1 111 sin
+  volcar, `docker kill` vuelve a 5 555: se pierde lo de menos de 30 s, nada más. Estación en DRAIN con una batería
+  portátil de 10 000 ya volcada: tras romperla y `docker kill` 1 s después, la fila (en forma de ítem) tiene 10 000 y
+  la batería 0 (suma 10 000). Lo mismo con la descarga del chunk en vez de la rotura (suma 10 000). Antes del arreglo
+  I1 esa suma habría sido 20 000. La batería ya estaba vacía al guardar, así que esta prueba no mira un drenaje a
+  medias.
+- **Medidor.** En la celda: «Celda de energía: 10,000 / 10,000 RE (Almacén)» y la línea de su red; en un cable, la red.
+
+Nota sobre `red200`: el primer pase dio 3 fallos y todos eran del script. Un cable no se colocó, porque el bot falló
+al poner, así que hubo dos redes; ahora `put` reintenta. El orden en que el admin ponía las energías también
+falseaba dos cuentas: la celda iba antes que las estaciones, y la celda con lo del panel cubría a la estación de su
+mitad. En la segunda pasada salieron 13 de 14: la última seguía con el orden malo y dio C2=280, que son justo los
+280 RE que la celda tenía del panel. Se repitió en `partida` con la celda vaciada antes que C2 y pasó (2/2). Esa
+repetición usa la red ya partida, no una recién montada. Los resultados de la primera pasada se sobrescribieron.
+
+Nota sobre `compresion`: `f2-compresion.json` conserva un fallo del crafter al comprimir. Era del script, que leía un
+texto recortado por RCON: ya salían 2 ítems, pero no se veía su id. Se repitió en `crafter`, que pide `item_model` y la
+cantidad aparte, y pasó (2/2).
+
+Nota sobre F1: es el único FAIL de los 40 (F2 salió después), y no tiene archivo en `resultados/`. Se vio con `scripts/clidebug2.js`, cuya
+salida no se guardó. Abrir el menú de pie es lo esperado; el fallo es que tampoco se podía colocar agachado.
+
+Alcance en 26.3: en la fase 2 solo se midió la carga, por RCON. Las pruebas de funcionamiento son de 26.1.2, porque
+los bots no entran en 26.3.
+
+### Carga y mediciones
+
+Carga de referencia (§9): los 1200 `debug_buffer` de la fase 1 (30 bots, 40 cada uno, inventarios llenos con
+`llenar2.py`, que toma las pilas de la base de la fase 1) más 20 redes de 100 nodos (`QaRed01..20`: 94 cables, 2
+paneles, 2 celdas y 2 estaciones cada una; `node scripts/carga2.js redes`) y un chunk con 256 cables de QaCable más
+16 cables de QaOtro en el borde (`cables256`). En total: 1200 + 137 dispositivos con energía (con los de las pruebas)
+y 2559 cables, en 229 chunks forzados. Resultados en `perf/fase2.md`.
+
+- `node scripts/medir.js 300 <nombre>`: MSPT por JMX, como en la fase 1.
+- `node scripts/carga2.js i3 <nombre> <x> <z>`: 8 ciclos de quitar y poner el forceload del chunk y esperar a que se
+  vayan y vuelvan los displays. Con `ENT=marker` y un marcador sirve de control en un chunk vacío.
+- `node scripts/carga2.js confianza <nombre>`: 10 cambios de confianza, uno cada 4 s. Con `CMD="/rpgu help"`, control.
+
+### Fallos
+
+- **F1 · No se puede colocar nada contra la cara de un dispositivo.** Un clic derecho sobre un cable (o sobre
+  cualquier dispositivo) abre su menú y no coloca el bloque de la mano. Con el bot pasa también agachado.
+  Reproducción: poner un cable en el suelo y, con otro cable o con piedra en la mano, hacer clic derecho en su cara
+  de arriba o en una lateral (`scripts/clidebug2.js`). Las cuatro pruebas abren `generic_9x1` y no colocan nada. En
+  el código, `DeviceListener.onInteract` cancela todo `RIGHT_CLICK_BLOCK` sobre un dispositivo sin mirar si el
+  jugador va agachado. Efecto: una columna de cables o un cruce en alto solo se monta apoyando en otro bloque (así se
+  hizo el cruce de 6 de la zona de cliente, `cruce6.js`). Sin confirmar que mineflayer mande bien el agacharse: queda
+  pendiente de cliente.
+  **Corregido en el código el 2026-11-30**, después del banco: agachado y con un bloque en la mano, `onInteract` deja
+  pasar el clic y el juego coloca el bloque. Solo con bloques: un hacha, un panal o una brújula actuarían sobre el
+  bloque portador, así que con ellos se sigue abriendo el menú. Lo cubre
+  `DeviceListenerTest.sneakingWithABlockPlacesInsteadOfOpeningTheMenu`. El jar del banco lleva el arreglo desde el
+  2026-11-30. **Probado en el cliente ese día (26.3), PASS:** ver «Prueba en el cliente».
+- **F2 · Un generador encendido muestra el modelo apagado.** Salió el 2026-11-30, al revisar la zona de cliente, después
+  de las 40 comprobaciones. Reproducción: con la zona cargada, leer el `item_model` del display de los generadores de
+  z = 511. En la base, el de carbón está en ON, su `burn` baja y el acumulador sube, pero los displays siguen con el
+  modelo base (`gen_coal`, `solar_panel`…) en tres muestras tomadas en unos 40 s. Causa: nadie llamaba a
+  `DeviceDisplays.update()`, ni siquiera en la fase 1, y `ResourcePackTest` solo comprueba que los modelos existan.
+  **Corregido en el código el 2026-11-30:** un cambio de estado redibuja el modelo, como mucho una vez por tick, y al
+  cargar el chunk, o si falla una rotura, se corrige el que quedó viejo. Lo cubren `stateChangeRedrawsTheModelOncePerTick`,
+  `pendingModelRedrawSkipsUnloadedAndBreakingDevices`, `loadingAChunkRefreshesOnlyTypesWithStateModels`,
+  `failedBreakRedrawsTheModelItSkipped` y `failedPlainBreakRedrawsTheModelItSkipped`. Comprobado el
+  2026-11-30 por RCON en 26.3 con el jar nuevo. Al cargar la zona, los generadores de carbón y biomasa y el panel,
+  que estaban en ON, pasaron a `_on`; el de lava (sin combustible) y los apagados siguieron con el modelo base. Sin
+  descargar la zona, el panel pasó a `solar_panel` de noche y volvió a `solar_panel_on` de día. **Probado en el cliente ese
+  día, PASS:** ver «Prueba en el cliente». Las cargas medidas son anteriores: el coste con muchos generadores está sin
+  medir.
+- **F3 · Las máquinas, las baterías y la estación salen casi negras a pleno día.** Salió el 2026-11-30 en el cliente
+  real; por RCON y con bots no se ve. Solo se veía lo que brilla; los cables, bien. Causa: un display toma la luz de su
+  posición, que está dentro del portador. Los portadores eran opacos (piedra, cuarzo, hierro, oro, esmeralda…) y ahí la
+  luz es 0; la barrera de los cables la deja pasar. Comprobado sin tocar el código: con `brightness` puesto a mano en un
+  display, el modelo sale bien (se quitó después). En una comparación aparte, el mismo modelo sale negro sobre
+  `blackstone` y `emerald_block` y bien sobre `waxed_copper_grate`. Techado y con antorcha, sobre la rejilla toma la luz
+  de la antorcha. La rejilla no asoma, tampoco por el vidrio del T3. No se fija el brillo: las máquinas brillarían en
+  las cuevas o no tomarían la luz de las antorchas.
+  **Corregido en el código el 2026-11-30:** `DeviceType.carrier()` vale por defecto `WAXED_COPPER_GRATE` y solo lo
+  cambian los cables (y `debug_buffer`, de diagnóstico). Dos consecuencias, también cubiertas:
+  - La mano secundaria ya no actúa sobre un dispositivo, porque un hacha ahí le quitaría la cera al portador y la
+    reconciliación lo daría por roto (`DeviceListenerTest.offHandToolCannotChangeTheCarrier`).
+  - El menú de admin usa el modelo de cada tipo como icono, porque el portador ya no los distingue (sin prueba).
+
+  Lo cubren `BatteryTypeTest`, `GeneratorsTest` y `ChargingStationTest`. El jar del banco
+  lo lleva desde el 2026-11-30. **Visto en el cliente ese día, PASS:** ver «Segunda pasada». Las piezas colocadas con un
+  jar anterior quedarían rotas al cargar: en el banco, sus portadores se cambiaron antes con `scripts/rejilla.js`.
+- **F4 · Nombres y descripciones en cursiva** (estético), en los ítems y en los menús. El juego pone la cursiva si no se
+  quita, y los otros módulos la quitan. **Corregido en el código el 2026-11-30** en un solo sitio, el `LangManager` del
+  plugin. Sin prueba unitaria. **Visto en el cliente ese día, PASS:** ver «Segunda pasada».
+- **F5 · Efectos de la rejilla de F3.** Salieron el 2026-11-30 en la revisión del código de F3 y F4, después de la
+  segunda pasada en el cliente. El panel y el agua se comprobaron en el banco (26.3, jar de F1 a F4) con `setblock`; lo
+  demás, leyendo el código. Todo se dejó como estaba. **Corregido en el código el 2026-11-30. El jar del banco lo
+  lleva desde ese día (sha256 5cfa400c…c4d4) y se comprobó en 26.3, PASS:** ver «Tercera pasada».
+  - Un panel solar con otra rejilla encima recibía sol: al cambiar la piedra por una rejilla se encendía. Se podían
+    apilar paneles y todos producían. Ahora mira toda la columna, también con huecos. Cuenta también una rejilla de
+    cobre encerada decorativa (`solarPanelUnderAnotherCarrierGetsNoSun`).
+  - Un dispensador con un cubo de agua inundaba la rejilla. Se cancela con cualquier cubo lleno, también los de peces;
+    el vacío puede sacar el agua (`dispenserCannotWaterlogACarrier`). El agua de al lado no la inunda, ni con una fuente
+    ni con dos. Colocar una pieza dentro del agua no se probó.
+  - Un ítem creado con el portador anterior dejaba su bloque puesto y devolvía un ítem nuevo, así que duplicaba el
+    bloque. Ahora se pone el portador correcto al colocarlo (`itemWithAnOldCarrierIsNormalizedInsteadOfDuplicated`).
+  - Los nombres de la lista de confianza salían en cursiva. Es un resto de F4, sin prueba unitaria. En la
+    tercera pasada salieron sin cursiva, pero en morado (el color de Minecraft para las descripciones sin color). Ahora
+    van en blanco; ese cambio es posterior al jar del banco y no se ha visto.
+- Al recibir los 36 primeros ítems saltó el logro de vanilla «La Edad de Piedra». Es probable que fuera por el generador
+  de lava, que era `BLACKSTONE`; con F3 deja de serlo. No se aisló el ítem que lo dio. Los comprimidos siguen siendo
+  ítems de su bloque base.
+- No hay más fallos del plugin conocidos. Las cifras de I3 y de confianza están en `perf/fase2.md`: no pasan de un tick
+  (~12 ms), pero son picos que un jugador puede provocar a voluntad.
+
+### Prueba en el cliente (2026-11-30)
+
+Hecha por Claude con el cliente Java 26.3 de Sack en Paper 26.3-262, con el jar de F1 y F2 y `utilities-pack.zip`. Sin
+errores de Utilities al cargar el paquete ni en el log del servidor. Capturas en `resultados/f2-cliente/` del banco.
+
+| Qué | Resultado |
+|---|---|
+| Brazos N/S y E/O, cruce de 3 (T2) y de 6 (T3) | PASS |
+| Vidrio translúcido del cable T3, y brillo de su núcleo de noche | PASS |
+| Luz de los modelos de máquinas, baterías y estación | **FAIL (F3)**; corregido, PASS en la segunda pasada |
+| Arte de los 12 modelos, encendidos y apagados | PASS, visto en displays de muestra sobre la rejilla; las piezas reales, en la segunda pasada |
+| Animaciones de carbón, lava, biomasa, celda, acumulador y estación (muestras); `crystal_energy` y `processor_advanced` (ítems) | PASS |
+| F2 en vivo: panel de noche y de día; carbón al llenar y vaciar la red | PASS |
+| F1: de pie abre el menú; agachado coloca piedra contra un cable y una máquina, y un cable contra otro; hacha agachado abre el menú | PASS |
+| Romper un cable de un golpe: suelta el ítem y el vecino quita el brazo | PASS |
+| Menús en español del generador, el cable y la estación (cambio de modo) y apertura del de acceso | PASS, salvo la cursiva (F4; corregida, ver la segunda pasada) |
+| Ítems en el inventario: dispositivos, materiales, batería, medidor y comprimidos x1–x5. En la mano: acumulador, piedra comprimida x1, cable T1 y medidor | PASS |
+| Medidor y `/rpgu admin network inspect` | PASS |
+
+Sin probar en el cliente:
+- Meter combustible con Mayús+clic: la herramienta no se lo hace llegar al juego. El clic normal no mete ítems, porque
+  el inventario del jugador se bloquea con el menú abierto (ya estaba anotado como pendiente de venta). Por eso los
+  generadores de lava y biomasa no se vieron cambiar de estado en vivo.
+- Las animaciones del panel solar, del cable T3 y de los demás materiales animados.
+- Cambiar el acceso, un jugador sin acceso y las interfaces en inglés y portugués.
+- Después de F3: si sigue saltando el logro «La Edad de Piedra», y el coste (las cargas medidas son anteriores).
+- Después de F4: los demás menús (la cursiva se quita en un solo sitio para todos).
+
+#### Segunda pasada: F3 y F4 (2026-11-30)
+
+Mismo cliente y servidor, con el jar dev de F1 a F4 (sha256 904a53f1…c960). Antes del cambio de jar, `rejilla.js` puso la
+rejilla en las máquinas, baterías y estaciones ya colocadas. Solo quedó rota una estación, la de (2000, -60, 1000). Ya no
+tenía bloque ni display antes del cambio; la causa no se confirmó (puede ser un resto de la prueba de `docker kill`).
+Arranque limpio y sin errores en el log.
+
+| Qué | Resultado |
+|---|---|
+| F3: máquinas, estación, acumuladores y baterías reales de la zona, iluminados y con el arte aprobado | PASS |
+| F3: colocar un generador de lava en supervivencia (sale iluminado) y romperlo con un pico de hierro: suelta un ítem y no queda bloque ni display | PASS |
+| F3: de pie, con un hacha en la mano secundaria y la principal vacía: abre el menú y la rejilla sigue encerada (RCON) | PASS |
+| F4: menú del generador de lava (título e información) | PASS, sin cursiva |
+| F4: nombre de 5 ítems (generador de lava, batería portátil, adoquín comprimido x3, cristal de energía y medidor) y línea de carga de los dos primeros | PASS, sin cursiva |
+| Menú de admin: buscar por dueño, pasar de página e icono propio de las 8 máquinas, baterías y estación y de los cables T1–T3; texto de un cable sin cursiva | PASS |
+
+#### Tercera pasada: F5 (2026-11-30)
+
+Paper 26.3-262, jar dev de F1 a F5. Arranque limpio, sin errores en el log y sin más piezas rotas. Los dos primeros, por
+RCON; los demás, con el cliente y RCON. Todo se limpió después.
+
+| Qué | Resultado |
+|---|---|
+| Panel solar real: con vidrio o sin nada encima produce; con una rejilla justo encima o con un hueco en medio, no | PASS |
+| Dispensador con cubo de agua contra una celda real: no la inunda y conserva el cubo. Control: sí inunda una rejilla suelta | PASS |
+| Colocar un `iron_block` con los datos de una celda actual (imita el ítem viejo): queda en rejilla, activa en la base y con su modelo, y no vuelve ningún ítem. Al romperla suelta uno | PASS |
+| Nombre de la lista de confianza, sin cursiva | PASS; el color blanco, sin ver |
+
+Sin probar: un ítem viejo ligado a un dispositivo ya roto (usa el mismo `place`), los cubos con peces y los soltadores.
+
+### Trampas nuevas
+
+- **Paper retrasa la descarga.** «execute if loaded» da falso enseguida, pero las entidades y los dispositivos siguen
+  ahí mientras el chunk tenga al lado otro forzado: el vecino lo mantiene a nivel de borde. Para medir la descarga hay
+  que quitar también el forceload de los vecinos y esperar a que se vayan los displays.
+- **Git Bash convierte rutas.** `CMD="/rpgu help"` llegó como «C:/Program Files/Git/rpgu help», un mensaje de chat, y
+  GriefPrevention baneó al bot por spam. Hay que poner `MSYS_NO_PATHCONV=1` y, si pasa, `pardon <bot>`.
+- **No se coloca contra un dispositivo** de pie, ni agachado con un jar anterior a F1: para montar en alto, hay que poner un bloque de apoyo y quitarlo
+  después.
+- **La subida a 26.3 cambia las reglas de juego.** `doDaylightCycle` pasa a llamarse `advance_time` y vuelve a true
+  (y el tiempo se avanza). Tras subir: `gamerule advance_time false`, `time set 6000`, `weather clear` y
+  `gamerule advance_weather false`.
+- Las lecturas de energía de la base van hasta 30 s atrasadas. Las de las pruebas se hacen en vivo con los comandos de
+  admin.
+- Los cambios de energía del admin con la red en marcha falsean las sumas. Hay que poner antes los receptores y la
+  fuente la última, o comparar dos fotos de la red.

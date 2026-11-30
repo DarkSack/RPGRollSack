@@ -4,10 +4,12 @@ import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.MenuSkin;
 import com.sack.rpgroll.gui.util.ItemBuilder;
+import com.sack.rpgroll.utilities.api.EnergySpec;
 import com.sack.rpgroll.utilities.api.ItemHandler;
 import com.sack.rpgroll.utilities.device.ChunkIndex;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.TrustRepository;
+import com.sack.rpgroll.utilities.energy.charge.ChargingStation;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -86,6 +88,48 @@ public final class DeviceMenu extends InventoryGUI {
                 "state", lang.raw("state." + device.state.name()))).build()));
         setItem(base + 2, skin.button(new ItemBuilder(Material.PLAYER_HEAD).setName(lang.component(
                 "menu.device.owner", "owner", nameOf(device.owner))).build()));
+        setItem(base + 4, infoItem());
+        if (device.type instanceof ChargingStation) {
+            setItem(base + 6, modeItem());
+        }
+        if (AccessMenu.canChange(player, device)) {
+            setItem(base + 8, skin.button(new ItemBuilder(Material.LEVER).setName(lang.component("menu.device.access",
+                    "access", lang.raw("access." + String.valueOf(device.access).toLowerCase(java.util.Locale.ROOT))))
+                    .setLore(lang.component("menu.device.access_hint")).build()));
+        }
+    }
+
+    /** «x / y RE» y una barra de 10 segmentos; nada si el tipo no tiene energía. */
+    static List<Component> energyLines(LangManager lang, Device d) {
+        EnergySpec spec = d.type.energy();
+        if (spec == null) {
+            return List.of();
+        }
+        long stored = EnergySpec.stored(d);
+        int filled = spec.capacity() <= 0 ? 0 : (int) Math.min(10, stored * 10 / spec.capacity());
+        String bar = lang.raw("menu.device.energy_full").repeat(filled)
+                + lang.raw("menu.device.energy_empty").repeat(10 - filled);
+        return List.of(lang.component("menu.device.energy", "stored", UtilitiesItems.number(stored),
+                "capacity", UtilitiesItems.number(spec.capacity())), lang.component("menu.device.energy_bar", "bar", bar));
+    }
+
+    /** Lo llama el refresco de 20 ticks: solo repinta el libro de información. */
+    public void refreshEnergy() {
+        if (device.type.energy() != null && !device.busy) {
+            setItem(view + 4, infoItem());
+        }
+    }
+
+    /** Botón de la estación de carga: muestra el modo y lo cambia. */
+    private ItemStack modeItem() {
+        String mode = ChargingStation.draining(device) ? "drain" : "fill";
+        return MenuSkin.get(MainMenu.MODULE).button(new ItemBuilder(Material.REPEATER).setName(lang.component(
+                "menu.device.mode", "mode", lang.raw("menu.device.mode_" + mode)))
+                .setLore(lang.component("menu.device.mode_hint")).build());
+    }
+
+    private ItemStack infoItem() {
+        MenuSkin skin = MenuSkin.get(MainMenu.MODULE);
         List<Component> info = new java.util.ArrayList<>(List.of(
                 lang.component("menu.device.info_type", "type", UtilitiesItems.typeName(lang, device.type.id())),
                 lang.component("menu.device.info_tier", "tier", device.type.tier()),
@@ -94,13 +138,9 @@ public final class DeviceMenu extends InventoryGUI {
         if (device.inventory.size() > MAX_VIEW) {
             info.add(lang.component("menu.device.truncated", "size", device.inventory.size(), "shown", MAX_VIEW));
         }
-        setItem(base + 4, skin.button(new ItemBuilder(Material.BOOK).setName(lang.component("menu.device.info"))
-                .setLore(info).build()));
-        if (AccessMenu.canChange(player, device)) {
-            setItem(base + 8, skin.button(new ItemBuilder(Material.LEVER).setName(lang.component("menu.device.access",
-                    "access", lang.raw("access." + String.valueOf(device.access).toLowerCase(java.util.Locale.ROOT))))
-                    .setLore(lang.component("menu.device.access_hint")).build()));
-        }
+        info.addAll(energyLines(lang, device));
+        return skin.button(new ItemBuilder(Material.BOOK).setName(lang.component("menu.device.info"))
+                .setLore(info).build());
     }
 
     /** Repinta las ranuras del dispositivo desde el ItemHandler (la verdad vive allí, no en el inventario Bukkit). */
@@ -122,6 +162,10 @@ public final class DeviceMenu extends InventoryGUI {
         }
         if (raw < view) {
             deviceSlot(event, raw);
+        } else if (raw == view + 6 && device.type instanceof ChargingStation station
+                && (event.getClick().isLeftClick() || event.getClick().isRightClick())) {
+            station.toggleMode(device);
+            setItem(view + 6, modeItem());
         } else if (raw == view + 8 && AccessMenu.canChange(player, device)
                 && (event.getClick().isLeftClick() || event.getClick().isRightClick())) {
             new AccessMenu(player, device, lang, index, trust, main,

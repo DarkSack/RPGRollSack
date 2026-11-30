@@ -1,0 +1,96 @@
+{
+ "model": {
+  "type": "minecraft:composite",
+  "models": [
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+     {
+      "when": "none",
+      "model": {
+       "type": "minecraft:model",
+       "model": "rpgroll_utilities:item/energy_cable_t1"
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:model",
+     "model": "rpgroll_utilities:item/energy_cable_t1/item"
+    }
+   },
+   {
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "on_true": {
+     "type": "minecraft:model",
+     "model": "rpgroll_utilities:item/energy_cable_t1/arm_n"
+    },
+    "on_false": {
+     "type": "minecraft:empty"
+    }
+   },
+   {
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 1,
+    "on_true": {
+     "type": "minecraft:model",
+     "model": "rpgroll_utilities:item/energy_cable_t1/arm_s"
+    },
+    "on_false": {
+     "type": "minecraft:empty"
+    }
+   },
+   {
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 2,
+    "on_true": {
+     "type": "minecraft:model",
+     "model": "rpgroll_utilities:item/energy_cable_t1/arm_e"
+    },
+    "on_false": {
+     "type": "minecraft:empty"
+    }
+   },
+   {
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 3,
+    "on_true": {
+     "type": "minecraft:model",
+     "model": "rpgroll_utilities:item/energy_cable_t1/arm_w"
+    },
+    "on_false": {
+     "type": "minecraft:empty"
+    }
+   },
+   {
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 4,
+    "on_true": {
+     "type": "minecraft:model",
+     "model": "rpgroll_utilities:item/energy_cable_t1/arm_up"
+    },
+    "on_false": {
+     "type": "minecraft:empty"
+    }
+   },
+   {
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 5,
+    "on_true": {
+     "type": "minecraft:model",
+     "model": "rpgroll_utilities:item/energy_cable_t1/arm_down"
+    },
+    "on_false": {
+     "type": "minecraft:empty"
+    }
+   }
+  ]
+ }
+}

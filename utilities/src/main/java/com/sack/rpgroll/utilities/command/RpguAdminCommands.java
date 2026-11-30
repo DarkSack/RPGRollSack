@@ -2,6 +2,7 @@ package com.sack.rpgroll.utilities.command;
 
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.utilities.api.DeviceType;
+import com.sack.rpgroll.utilities.api.EnergySpec;
 import com.sack.rpgroll.utilities.audit.AuditLog;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.ChunkIndex;
@@ -9,6 +10,8 @@ import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.DeviceRepository;
 import com.sack.rpgroll.utilities.device.DeviceRow;
 import com.sack.rpgroll.utilities.device.DeviceService;
+import com.sack.rpgroll.utilities.energy.EnergyService;
+import com.sack.rpgroll.utilities.math.SafeMath;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
 import com.sack.rpgroll.utilities.scheduler.UtilitiesScheduler;
@@ -32,6 +35,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Executor;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
@@ -76,6 +80,9 @@ public final class RpguAdminCommands {
     private final UtilitiesScheduler scheduler;
     private final Executor main;
     private final Host host;
+    private EnergyService energy;
+    /** Ítems de {@code give} que no son dispositivos (la batería portátil); cada llamada crea uno nuevo. */
+    private final Map<String, Supplier<ItemStack>> extras = new java.util.LinkedHashMap<>();
 
     public RpguAdminCommands(LangManager lang, Path dataFolder, Database db, DeviceRepository repo, ChunkIndex index,
             DeviceService devices, AuditLog audit, UtilitiesItems items, UtilitiesRegistry registry,
@@ -101,7 +108,7 @@ public final class RpguAdminCommands {
             return;
         }
         switch (sub) {
-            case "admin" -> admin(s);
+            case "admin" -> admin(s, args);
             case "reload" -> reload(s);
             case "give" -> give(s, args);
             case "inspect" -> inspect(s);
@@ -118,6 +125,16 @@ public final class RpguAdminCommands {
         }
     }
 
+    /** Añade a {@code /rpgu give} un ítem que no es un dispositivo. */
+    public void extraItem(String id, Supplier<ItemStack> factory) {
+        extras.put(id, factory);
+    }
+
+    /** Los mismos ítems extra para {@code /dar}: una sola lista para los dos comandos. */
+    public Map<String, Supplier<ItemStack>> extraItems() {
+        return java.util.Collections.unmodifiableMap(extras);
+    }
+
     public List<String> complete(String[] args) {
         String sub = args[0].toLowerCase(Locale.ROOT);
         String cur = args[args.length - 1];
@@ -128,8 +145,17 @@ public final class RpguAdminCommands {
                     Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
                 } else if (args.length == 3) {
                     out.addAll(registry.ids());
+                    out.addAll(extras.keySet());
                 } else if (args.length == 4) {
                     out.addAll(List.of("1", "16", "64"));
+                }
+            }
+            case "admin" -> {
+                if (args.length == 2) {
+                    out.addAll(List.of("energy", "network"));
+                } else if (args.length == 3) {
+                    out.addAll(args[1].equalsIgnoreCase("energy") ? List.of("set", "add")
+                            : args[1].equalsIgnoreCase("network") ? List.of("inspect") : List.of());
                 }
             }
             case "restore" -> {
@@ -153,11 +179,84 @@ public final class RpguAdminCommands {
         return out.stream().filter(x -> x.toLowerCase(Locale.ROOT).startsWith(cur.toLowerCase(Locale.ROOT))).toList();
     }
 
-    private void admin(CommandSender s) {
-        if (s instanceof Player p) {
+    /** El servicio de energía, para {@code admin energy} y {@code admin network}; hasta entonces no hacen nada. */
+    public void energy(EnergyService energy) {
+        this.energy = energy;
+    }
+
+    private void admin(CommandSender s, String[] a) {
+        String what = a.length == 0 ? "" : a[0].toLowerCase(Locale.ROOT);
+        if (energy != null && what.equals("energy")) {
+            energyCmd(s, Arrays.copyOfRange(a, 1, a.length));
+        } else if (energy != null && what.equals("network")) {
+            networkCmd(s, Arrays.copyOfRange(a, 1, a.length));
+        } else if (s instanceof Player p) {
             host.openAdminMenu(p);
         } else {
             lang.send(s, "rpgu.player_only");
+        }
+    }
+
+    /** {@code energy set <n>} (n >= 0) o {@code energy add <n>} (también negativo), sobre el dispositivo que se mira. */
+    private void energyCmd(CommandSender s, String[] a) {
+        if (!(s instanceof Player p)) {
+            lang.send(s, "rpgu.player_only");
+            return;
+        }
+        String op = a.length == 0 ? "" : a[0].toLowerCase(Locale.ROOT);
+        Long parsed = null;
+        try {
+            parsed = a.length == 2 ? Long.valueOf(a[1]) : null;
+        } catch (NumberFormatException e) {
+            // queda en null: es un uso incorrecto
+        }
+        boolean set = op.equals("set");
+        if (parsed == null || !(set || op.equals("add")) || (set && parsed < 0)) {
+            lang.send(s, "energy.admin.usage");
+            return;
+        }
+        long amount = parsed;
+        Block b = p.getTargetBlockExact(5);
+        Device d = b == null ? null : index.at(BlockPos.of(b)).filter(x -> x.type.energy() != null
+                && x.type.energy().capacity() > 0).orElse(null);
+        if (d == null) {
+            lang.send(s, "energy.admin.none");
+            return;
+        }
+        long before = EnergySpec.stored(d);
+        EnergySpec.setStored(d, set ? amount : SafeMath.add(before, amount)); // recorta a [0, capacidad]
+        long after = EnergySpec.stored(d);
+        audit.record(s.getName(), "energy.admin." + op, d.id.toString(), before + " \u2192 " + after);
+        lang.send(s, "energy.admin.done", "type", UtilitiesItems.typeName(lang, d.type.id()),
+                "before", UtilitiesItems.number(before), "after", UtilitiesItems.number(after));
+    }
+
+    /** {@code network inspect}: las redes de la pieza que se mira y sus 5 dispositivos con más energía. */
+    private void networkCmd(CommandSender s, String[] a) {
+        if (!(s instanceof Player p)) {
+            lang.send(s, "rpgu.player_only");
+            return;
+        }
+        if (a.length != 1 || !a[0].equalsIgnoreCase("inspect")) {
+            lang.send(s, "energy.admin.usage");
+            return;
+        }
+        Block b = p.getTargetBlockExact(5);
+        BlockPos pos = b == null ? null : BlockPos.of(b);
+        List<EnergyService.NetworkInfo> nets = pos == null ? List.of() : energy.networksAt(pos);
+        if (nets.isEmpty()) {
+            lang.send(s, "energy.admin.network.none");
+            return;
+        }
+        for (EnergyService.NetworkInfo n : nets) {
+            lang.send(s, "energy.admin.network.head", "id", n.id(), "nodes", n.nodes(),
+                    "stored", UtilitiesItems.number(n.stored()), "capacity", UtilitiesItems.number(n.capacity()),
+                    "moved", UtilitiesItems.number(n.movedLastCycle()),
+                    "throughput", UtilitiesItems.number(n.throughput()));
+        }
+        for (EnergyService.NodeInfo n : energy.topNodes(pos, 5)) {
+            lang.send(s, "energy.admin.network.node", "pos", n.pos().x() + " " + n.pos().y() + " " + n.pos().z(),
+                    "type", UtilitiesItems.typeName(lang, n.type()), "stored", UtilitiesItems.number(n.stored()));
         }
     }
 
@@ -180,8 +279,10 @@ public final class RpguAdminCommands {
             lang.send(s, "rpgu.player_offline", "player", a[0]);
             return;
         }
-        Optional<DeviceType> type = registry.get(a[1].toLowerCase(Locale.ROOT));
-        if (type.isEmpty()) {
+        String id = a[1].toLowerCase(Locale.ROOT);
+        Supplier<ItemStack> extra = extras.get(id);
+        Optional<DeviceType> type = registry.get(id);
+        if (type.isEmpty() && extra == null) {
             lang.send(s, "rpgu.unknown_type", "type", a[1]);
             return;
         }
@@ -194,10 +295,21 @@ public final class RpguAdminCommands {
                 return;
             }
         }
-        give(target, items.create(type.get(), amount));
-        audit.record(s.getName(), "device.admin.give", type.get().id(), target.getName() + " x" + amount);
-        lang.send(s, "rpgu.give.done", "amount", amount, "type", UtilitiesItems.typeName(lang, type.get().id()),
-                "player", target.getName());
+        String name;
+        if (extra != null) {
+            for (int i = 0; i < amount; i++) {
+                give(target, extra.get()); // uno a uno: cada ítem trae su propia identidad (la batería, su reserva)
+            }
+            String key = "item." + id + ".name";
+            String raw = lang.raw(key);
+            name = key.equals(raw) ? lang.raw("material." + id + ".name") : raw; // los materiales van en material.*
+        } else {
+            give(target, items.create(type.get(), amount));
+            name = UtilitiesItems.typeName(lang, id);
+        }
+        audit.record(s.getName(), extra != null ? "item.admin.give" : "device.admin.give", id,
+                target.getName() + " x" + amount);
+        lang.send(s, "rpgu.give.done", "amount", amount, "type", name, "player", target.getName());
     }
 
     /** Al inventario; lo que no cabe, a los pies. Hilo principal. */

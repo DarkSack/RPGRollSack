@@ -237,4 +237,68 @@ class UtilitiesSchedulerTest {
         assertEquals(3, ticked.size());
         assertEquals(1, reads[0]);
     }
+    // --- Fase 2: tareas de sistema ---
+
+    @Test void systemTaskGetsElapsedSlowsInSlowAndRunsInPause() {
+        List<Long> runs = new ArrayList<>();
+        sched.addSystemTask("energy", 10, runs::add);
+        runAt(5);
+        assertTrue(runs.isEmpty());
+        runAt(12);
+        assertEquals(List.of(12L), runs);
+        mspt[0] = 46; // SLOW: cada 20
+        runAt(25);
+        assertEquals(1, runs.size());
+        runAt(32);
+        assertEquals(List.of(12L, 20L), runs);
+        mspt[0] = 50; // PAUSE: es esencial, sigue
+        runAt(52);
+        assertEquals(DegradeLevel.PAUSE, sched.level());
+        assertEquals(List.of(12L, 20L, 20L), runs);
+        assertEquals(0, sched.stats().active()); // no cuenta como dispositivo
+    }
+
+    @Test void systemTaskSharesTheOpsBudgetAndRoundRobin() {
+        sched = scheduler(1_000_000, 1);
+        List<Long> runs = new ArrayList<>();
+        Device d = device(1);
+        sched.register(d);
+        sched.addSystemTask("energy", 1, runs::add);
+        runAt(1);
+        assertEquals(List.of(d), ticked); // una operación por tick: primero el dispositivo
+        assertTrue(runs.isEmpty());
+        runAt(2);
+        assertEquals(List.of(2L), runs); // el siguiente tick sigue por la tarea
+        assertEquals(1, ticked.size());
+    }
+
+    @Test void sameNameReplacesAndAFailureDoesNotStopIt() {
+        List<Long> old = new ArrayList<>();
+        sched.addSystemTask("energy", 5, old::add);
+        int[] calls = {0};
+        sched.addSystemTask("energy", 2, e -> {
+            calls[0]++;
+            throw new IllegalStateException("boom");
+        });
+        runAt(2);
+        runAt(4);
+        runAt(6);
+        assertTrue(old.isEmpty());
+        assertEquals(3, calls[0]);
+        verify(audit, times(1)).record(eq("-"), eq("scheduler.task.error"), eq("energy"), anyString());
+        assertThrows(IllegalArgumentException.class, () -> sched.addSystemTask("x", 0, e -> { }));
+    }
+
+    @Test void systemTaskSurvivesAnError() {
+        int[] calls = {0};
+        sched.addSystemTask("energy", 1, e -> {
+            calls[0]++;
+            throw new StackOverflowError("boom");
+        });
+        runAt(1);
+        runAt(2);
+        assertEquals(2, calls[0]);
+        assertEquals(0, sched.stats().active());
+        verify(audit, times(1)).record(eq("-"), eq("scheduler.task.error"), eq("energy"), anyString());
+    }
 }

@@ -6,16 +6,22 @@ import java.util.Set;
 /** Decide si se puede colocar un dispositivo; devuelve la clave de idioma del rechazo. -1 = ilimitado. */
 public final class PlacementRules {
     public record PlaceContext(String world, boolean hasPlacePerm, boolean hasTypePerm, boolean hasTierPerm,
-            boolean bypass, int ownerCount, int chunkCount) {
+            boolean bypass, int ownerCount, int chunkCount, boolean cable) {
     }
 
     private final int perPlayer;
     private final int perChunk;
+    private final int cablesPerPlayer;
+    private final int cablesPerChunk;
     private final Set<String> disabledWorlds;
 
-    public PlacementRules(int perPlayer, int perChunk, Set<String> disabledWorlds) {
+    /** Los cables ({@code PlaceContext.cable}) tienen sus propios límites: una red necesita muchos. */
+    public PlacementRules(int perPlayer, int perChunk, int cablesPerPlayer, int cablesPerChunk,
+            Set<String> disabledWorlds) {
         this.perPlayer = perPlayer;
         this.perChunk = perChunk;
+        this.cablesPerPlayer = cablesPerPlayer;
+        this.cablesPerChunk = cablesPerChunk;
         this.disabledWorlds = disabledWorlds;
     }
 
@@ -31,10 +37,12 @@ public final class PlacementRules {
             return Optional.of("place.denied.tier");
         }
         if (!c.bypass()) {
-            if (perPlayer >= 0 && c.ownerCount() >= perPlayer) {
+            int player = c.cable() ? cablesPerPlayer : perPlayer;
+            int chunk = c.cable() ? cablesPerChunk : perChunk;
+            if (player >= 0 && c.ownerCount() >= player) {
                 return Optional.of("place.denied.limit-player");
             }
-            if (perChunk >= 0 && c.chunkCount() >= perChunk) {
+            if (chunk >= 0 && c.chunkCount() >= chunk) {
                 return Optional.of("place.denied.limit-chunk");
             }
         }

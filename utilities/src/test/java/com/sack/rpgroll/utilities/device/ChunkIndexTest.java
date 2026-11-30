@@ -9,7 +9,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ChunkIndexTest {
     static Device dev(UUID owner, int x, int z) {
-        return new Device(UUID.randomUUID(), null, new BlockPos("w", x, 64, z), owner, "PRIVATE",
+        return dev(owner, x, z, false);
+    }
+
+    static Device dev(UUID owner, int x, int z, boolean cable) {
+        com.sack.rpgroll.utilities.api.DeviceType t = org.mockito.Mockito.mock(com.sack.rpgroll.utilities.api.DeviceType.class);
+        org.mockito.Mockito.when(t.plainDrop()).thenReturn(cable);
+        return new Device(UUID.randomUUID(), t, new BlockPos("w", x, 64, z), owner, "PRIVATE",
                 DeviceState.OFF, new java.util.HashMap<>(), null);
     }
 
@@ -41,8 +47,11 @@ class ChunkIndexTest {
         ix.put(dev(a, 2, 2));
         ix.put(dev(UUID.randomUUID(), 3, 3));
         ix.put(dev(a, 40, 40));
-        assertEquals(3, ix.countByOwner(a));
-        assertEquals(3, ix.countIn(new ChunkKey("w", 0, 0)));
+        ix.put(dev(a, 4, 4, true)); // un cable cuenta aparte
+        assertEquals(3, ix.countByOwner(a, false));
+        assertEquals(3, ix.countIn(new ChunkKey("w", 0, 0), false));
+        assertEquals(1, ix.countByOwner(a, true));
+        assertEquals(1, ix.countIn(new ChunkKey("w", 0, 0), true));
     }
 
     @Test void inReturnsACopySafeToIterateWhileRemoving() {
@@ -52,6 +61,6 @@ class ChunkIndexTest {
         for (Device d : ix.in(new ChunkKey("w", 0, 0))) {
             ix.remove(d.id);
         }
-        assertEquals(0, ix.countIn(new ChunkKey("w", 0, 0)));
+        assertEquals(0, ix.countIn(new ChunkKey("w", 0, 0), false));
     }
 }

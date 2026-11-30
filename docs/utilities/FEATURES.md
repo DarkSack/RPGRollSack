@@ -20,7 +20,7 @@ Plugin: RPGRoll-Utilities · 32 elementos
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `core_item_registry` | Registro de ítems | — | Lib | En pruebas | — | — | — | — | Fase 1 | Unitarias + banco T13 (/dar, /rpgu give) | 26.1.2: banco con bots; 26.3: RCON | Pospuesto | — |
 | `core_device_registry` | Registro de bloques y dispositivos | — | Lib | En pruebas | — | — | — | — | Fase 1 | Unitarias + banco T13 3.1–3.8 | 26.1.2: banco con bots; 26.3: RCON | Pospuesto | Portador vanilla + ItemDisplay |
-| `core_energy_service` | Sistema energético universal (RE) | — | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `core_energy_service` | Sistema energético universal (RE) | — | core | En pruebas | — | — | — | — | Fase 2 | Unitarias + Banco T12 (red de 200, partición, dueños, confianza, persistencia, carga) | 26.1.2: banco con bots; 26.3: solo carga | Pospuesto | Reparte cada 10 ticks; `reload` aplica intervalo y pérdida, pero la transferencia de los cables y las capacidades piden reiniciar |
 | `core_recipe_registry` | Registro de recetas | — | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `core_research` | Sistema de investigación | — | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `core_progression` | Progresión T1–T5 | — | core_research | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
@@ -57,37 +57,37 @@ Plugin: RPGRoll-Utilities (base; paquete energy) · 32 elementos
 
 | ID | Nombre | Nivel | Depende de | Estado | Receta | Modelo | Textura | GUI | Impl. | Pruebas | Java | Bedrock | Limitaciones |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `gen_coal` | Generador de carbón | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `gen_coal` | Generador de carbón | T1 | core | Implementado | — | Sí | Sí | Sí | Fase 2 | Unitarias; modelo visto en el cliente 26.3 | Sin verificar | Pospuesto | Sin receta de fabricación aún (solo /rpgu give y /dar) |
 | `gen_combustion` | Generador de combustión | T2 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `gen_thermal` | Generador térmico | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Diferencia de temperatura por bloques vecinos (lava/hielo) |
-| `gen_lava` | Generador de lava | T1 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `gen_lava` | Generador de lava | T1 | core | Implementado | — | Sí | Sí | Sí | Fase 2 | Unitarias; modelo visto en el cliente 26.3 | Sin verificar | Pospuesto | Con cubos de lava (devuelve el cubo vacío) hasta que exista core_fluids; sin receta aún |
 | `gen_hydro` | Generador hidráulico | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Agua que fluye junto al bloque |
 | `gen_wind` | Generador eólico | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Altura y cielo abierto |
-| `solar_panel` | Panel solar | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `solar_panel` | Panel solar | T1 | core | En pruebas | — | Sí | Sí | — | Fase 2 | Unitarias + Banco T12 (produce de día y reparte antes a consumidores que a almacenes) | 26.1.2: banco con bots; 26.3: solo carga | Pospuesto | Necesita luz de cielo 15 encima, ninguna rejilla de cobre encerada en su columna y que no haya tormenta; sin receta aún |
 | `lunar_panel` | Panel lunar | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `gen_food` | Generador de alimentos | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `gen_potion` | Generador de pociones | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `gen_xp` | Generador de experiencia | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `gen_redstone` | Generador de redstone | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `gen_biomass` | Generador de biomasa | T1 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `gen_biomass` | Generador de biomasa | T1 | core | Implementado | — | Sí | Sí | Sí | Fase 2 | Unitarias; modelo visto en el cliente 26.3 | Sin verificar | Pospuesto | Ítems orgánicos de energy.yml (sin fluidos); sin receta aún |
 | `gen_ender` | Generador de Ender | T3 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `gen_explosive` | Generador explosivo | T3 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Sin explosión real en el mundo |
 | `gen_arcane` | Generador mágico | T3 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Lo aporta Arcane si está; si no, solo receta base |
 | `reactor_industrial` | Reactor industrial (multibloque) | T4 | core_multiblock | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `reactor_advanced` | Reactor avanzado (multibloque) | T5 | core_multiblock | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `gen_quantum` | Generador cuántico | T5 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `battery_portable` | Batería portátil | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Valor firmado (HMAC) |
-| `energy_cell` | Celda energética | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `battery_bank` | Banco de baterías | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `accumulator_industrial` | Acumulador industrial | T3 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `battery_portable` | Batería portátil | T1 | core | En pruebas | — | Sí | Sí | — | Fase 2 | Unitarias + Banco T12 (carga y descarga en la estación, guardado inmediato y docker kill) | 26.1.2: banco con bots; 26.3: sin probar | Pospuesto | La carga no va firmada en el ítem: vive en la base (`u_item_energy`) por el UUID de su PDC; una copia del ítem comparte esa reserva y no crea RE. La lore enseña la última carga vista y puede ir desfasada en una copia |
+| `energy_cell` | Celda energética | T1 | core | En pruebas | — | Sí | Sí | Sí | Fase 2 | Unitarias + Banco T12 | 26.1.2: banco con bots; 26.3: solo carga | Pospuesto | Sin receta aún |
+| `battery_bank` | Banco de baterías | T2 | core | Implementado | — | Sí | Sí | Sí | Fase 2 | Unitarias; modelo visto en el cliente 26.3 | Sin verificar | Pospuesto | Sin receta aún |
+| `accumulator_industrial` | Acumulador industrial | T3 | core | Implementado | — | Sí | Sí | Sí | Fase 2 | Unitarias; modelo visto en el cliente 26.3 | Sin verificar | Pospuesto | Sin receta aún |
 | `energy_core` | Núcleo energético multibloque | T5 | core_multiblock | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `charging_station` | Estación de carga | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `charging_station` | Estación de carga | T1 | core | En pruebas | — | Sí | Sí | Sí | Fase 2 | Unitarias + Banco T12 (FILL/DRAIN, rotura y descarga con docker kill sin crear RE) | 26.1.2: banco con bots; 26.3: solo carga | Pospuesto | Una batería portátil en la ranura 0; sin receta aún |
 | `wireless_charger` | Cargador inalámbrico | T3 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `energy_meter` | Medidor energético | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `energy_meter` | Medidor energético | T1 | core | En pruebas | — | Sí | Sí | — | Fase 2 | Unitarias + Banco T12 (celda y cable) | 26.1.2: banco con bots; 26.3: sin probar | Pospuesto | Aspecto y uso vistos en el cliente 26.3 |
 | `network_controller` | Controlador de red | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `energy_switch` | Interruptor energético | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `energy_limiter` | Limitador energético | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `energy_cable` | Cable energético (T1–T5) | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | En Energy (no en Transport) para que las máquinas funcionen sin Transport |
+| `energy_cable` | Cable energético (T1–T5) | T1 | core | En pruebas | — | Sí | Sí | Sí | Fase 2 (T1–T3) | Unitarias + Banco T12 (200 cables, rotura con clic izquierdo, 256 por chunk) | 26.1.2: banco con bots; 26.3: solo carga | Pospuesto | En Energy (no en Transport) para que las máquinas funcionen sin Transport. T4–T5 pendientes. Dos piezas de dueños distintos solo se unen con acceso en las dos puntas (PUBLIC en ambas o confianza mutua con TRUSTED). Los brazos se dibujan también hacia una pieza ajena no unida (solo visual). Orientación de brazos por ver en el cliente |
 | `wireless_energy_link` | Enlace energético inalámbrico | T4 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 
 ## Materiales
@@ -96,36 +96,36 @@ Plugin: RPGRoll-Utilities (base; paquete materials) · 50 elementos
 
 | ID | Nombre | Nivel | Depende de | Estado | Receta | Modelo | Textura | GUI | Impl. | Pruebas | Java | Bedrock | Limitaciones |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `dust_iron` | Polvo de hierro | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `dust_gold` | Polvo de oro | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `dust_copper` | Polvo de cobre | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `dust_coal` | Polvo de carbón | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `dust_diamond` | Polvo de diamante | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `dust_obsidian` | Polvo de obsidiana | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `plate_metal` | Placas metálicas | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `gear` | Engranajes | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `screw` | Tornillos | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `rod` | Varillas | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `wire` | Cables (componente) | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `coil` | Bobinas | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `circuit_basic` | Circuito básico | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `casing_basic` | Carcasa de máquina básica | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `ingot_steel` | Acero | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `ingot_bronze` | Bronce | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `alloy_conductive` | Aleación conductora | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `alloy_reinforced` | Aleación reforzada | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `plate_industrial` | Placa industrial | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `circuit_advanced` | Circuito avanzado | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `motor` | Motor | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `piston_industrial` | Pistón industrial | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `cell_component` | Celda energética (componente) | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `electronic_component` | Componentes electrónicos | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `processor` | Procesador | T3 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `processor_advanced` | Procesador avanzado | T3 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `casing_industrial` | Carcasa industrial | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `casing_advanced` | Carcasa avanzada | T3 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `crystal_energy` | Cristal energético | T3 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `alloy_ender` | Aleación de Ender | T3 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `dust_iron` | Polvo de hierro | T1 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `dust_gold` | Polvo de oro | T1 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `dust_copper` | Polvo de cobre | T1 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `dust_coal` | Polvo de carbón | T1 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `dust_diamond` | Polvo de diamante | T1 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla. Nivel 1 en materials.yml (la ficha decía T2) |
+| `dust_obsidian` | Polvo de obsidiana | T1 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla. Nivel 1 en materials.yml (la ficha decía T2) |
+| `plate_metal` | Placas metálicas | T1 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `gear` | Engranajes | T1 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `screw` | Tornillos | T1 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `rod` | Varillas | T1 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `wire` | Cables (componente) | T1 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `coil` | Bobinas | T1 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `circuit_basic` | Circuito básico | T1 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `casing_basic` | Carcasa de máquina básica | T1 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `ingot_steel` | Acero | T2 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `ingot_bronze` | Bronce | T2 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `alloy_conductive` | Aleación conductora | T2 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `alloy_reinforced` | Aleación reforzada | T2 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `plate_industrial` | Placa industrial | T2 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `circuit_advanced` | Circuito avanzado | T2 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `motor` | Motor | T2 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `piston_industrial` | Pistón industrial | T2 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `cell_component` | Celda energética (componente) | T2 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `electronic_component` | Componentes electrónicos | T2 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `processor` | Procesador | T3 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `processor_advanced` | Procesador avanzado | T3 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `casing_industrial` | Carcasa industrial | T2 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `casing_advanced` | Carcasa avanzada | T3 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `crystal_energy` | Cristal energético | T3 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
+| `alloy_ender` | Aleación de Ender | T3 | core | Implementado | — | Sí | Sí | — | Fase 2 | Unitarias | Sin verificar | Pospuesto | Ítem con modelo y nombre en los tres idiomas; sin receta aún (llegan con las máquinas). Bloqueado en recetas y usos vanilla |
 | `material_dense` | Material de alta densidad | T4 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `circuit_quantum` | Circuito cuántico | T4 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `core_advanced` | Núcleo avanzado | T4 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
@@ -140,11 +140,11 @@ Plugin: RPGRoll-Utilities (base; paquete materials) · 50 elementos
 | `core_infusion` | Núcleo de infusión | T4 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `material_transcendent` | Material trascendental | T5 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `ore_integration` | Minerales de RPGRoll-Items/ItemsAdder/Oraxen/Nexo | — | RPGRoll-Items (soft) | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Sin generación nueva en el mundo sin autorización |
-| `compressed_x1` | Compresión simple | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `compressed_x2` | Compresión doble | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `compressed_x3` | Compresión triple | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `compressed_x4` | Compresión cuádruple | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `compressed_adv` | Compresión avanzada | T3 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `compressed_x1` | Compresión simple | T1 | core | En pruebas | 3×3 y 1 casilla | Sí | Sí | — | Fase 2 | Unitarias + Banco T12 (mayúsculas+clic en mesa, crafter, ida y vuelta 9^5) | 26.1.2: banco con bots; 26.3: sin probar | Pospuesto | x1 = 9 bloques de cobblestone, dirt, gravel, sand, netherrack o cobbled_deepslate (materials.yml). Textura pintada |
+| `compressed_x2` | Compresión doble | T1 | core | En pruebas | 3×3 y 1 casilla | Sí | Sí | — | Fase 2 | Unitarias + Banco T12 (mayúsculas+clic en mesa, crafter, ida y vuelta 9^5) | 26.1.2: banco con bots; 26.3: sin probar | Pospuesto | x2 = 81 bloques de cobblestone, dirt, gravel, sand, netherrack o cobbled_deepslate (materials.yml). Textura pintada |
+| `compressed_x3` | Compresión triple | T2 | core | En pruebas | 3×3 y 1 casilla | Sí | Sí | — | Fase 2 | Unitarias + Banco T12 (mayúsculas+clic en mesa, crafter, ida y vuelta 9^5) | 26.1.2: banco con bots; 26.3: sin probar | Pospuesto | x3 = 729 bloques de cobblestone, dirt, gravel, sand, netherrack o cobbled_deepslate (materials.yml). Textura pintada |
+| `compressed_x4` | Compresión cuádruple | T2 | core | En pruebas | 3×3 y 1 casilla | Sí | Sí | — | Fase 2 | Unitarias + Banco T12 (mayúsculas+clic en mesa, crafter, ida y vuelta 9^5) | 26.1.2: banco con bots; 26.3: sin probar | Pospuesto | x4 = 6 561 bloques de cobblestone, dirt, gravel, sand, netherrack o cobbled_deepslate (materials.yml). Textura pintada |
+| `compressed_adv` | Compresión avanzada | T3 | core | En pruebas | 3×3 y 1 casilla | Sí | Sí | — | Fase 2 | Unitarias + Banco T12 (mayúsculas+clic en mesa, crafter, ida y vuelta 9^5) | 26.1.2: banco con bots; 26.3: sin probar | Pospuesto | x5 = 59 049 bloques de cobblestone, dirt, gravel, sand, netherrack o cobbled_deepslate (materials.yml). Textura pintada. Hecha como x5; si «avanzada» era otra cosa, lo decide Sack |
 | `upgrade_items` | Ítems de mejora (velocidad, eficiencia, capacidad, alcance, producción, paralelo, cooldown, transferencia, filtrado, offline, resistencia, automatización, silencio) T1–T5 | T1 | core_upgrades | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 
 ## Recetas y estaciones

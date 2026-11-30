@@ -155,7 +155,6 @@ class MenuIdsTest {
         Device reloaded = new Device(old.id, old.type, old.pos, old.owner, "PUBLIC", DeviceState.OFF, new HashMap<>(),
                 old.inventory);
         f.index().put(reloaded);
-        var ticks = mock(com.sack.rpgroll.utilities.scheduler.TickRegistry.class);
         var audit = mock(com.sack.rpgroll.utilities.audit.AuditLog.class);
         var devices = mock(com.sack.rpgroll.utilities.device.DeviceService.class);
         when(f.player().hasPermission("rpgutilities.admin")).thenReturn(true);
@@ -164,7 +163,7 @@ class MenuIdsTest {
             bukkit.when(() -> Bukkit.createInventory(any(), anyInt(), nullable(net.kyori.adventure.text.Component.class)))
                     .thenReturn(mock(Inventory.class));
             menu = new AdminDevicesMenu(f.player(), mock(LangManager.class), f.index(),
-                    mock(com.sack.rpgroll.gui.ChatPromptManager.class), ticks, audit, devices, Runnable::run, () -> { });
+                    mock(com.sack.rpgroll.gui.ChatPromptManager.class), audit, devices, Runnable::run, () -> { });
         }
         var shown = AdminDevicesMenu.class.getDeclaredField("shown");
         shown.setAccessible(true);
@@ -176,7 +175,7 @@ class MenuIdsTest {
             menu.handleClick(e);
         }
 
-        verifyNoInteractions(ticks, audit, devices);
+        verifyNoInteractions(audit, devices);
     }
 
     @Test void finalReviewTextsExistInAllThreeLocales() throws Exception {
@@ -189,5 +188,28 @@ class MenuIdsTest {
                 assertNotNull(yml.getString(key), locale + " sin " + key);
             }
         }
+    }
+
+    @Test void energyLineAppearsOnlyForEnergyDevices() {
+        var lang = mock(LangManager.class);
+        var line = mock(net.kyori.adventure.text.Component.class);
+        var bar = mock(net.kyori.adventure.text.Component.class);
+        when(lang.raw("menu.device.energy_full")).thenReturn("#");
+        when(lang.raw("menu.device.energy_empty")).thenReturn("-");
+        when(lang.component("menu.device.energy", "stored", "2,500", "capacity", "10,000")).thenReturn(line);
+        when(lang.component("menu.device.energy_bar", "bar", "##--------")).thenReturn(bar);
+        DeviceType plain = mock(DeviceType.class);
+        DeviceType battery = mock(DeviceType.class);
+        when(battery.energy()).thenReturn(new com.sack.rpgroll.utilities.api.EnergySpec(10_000, 100, 100,
+                com.sack.rpgroll.utilities.api.EnergyRole.STORAGE, 0));
+        HashMap<String, String> data = new HashMap<>();
+        data.put("energy", "2500");
+        Device withEnergy = new Device(UUID.randomUUID(), battery, new BlockPos("w", 1, 2, 3), UUID.randomUUID(),
+                "PUBLIC", DeviceState.OFF, data, mock(DeviceInventory.class));
+        Device without = new Device(UUID.randomUUID(), plain, new BlockPos("w", 1, 2, 3), UUID.randomUUID(),
+                "PUBLIC", DeviceState.OFF, new HashMap<>(), mock(DeviceInventory.class));
+
+        org.junit.jupiter.api.Assertions.assertEquals(List.of(line, bar), DeviceMenu.energyLines(lang, withEnergy));
+        assertTrue(DeviceMenu.energyLines(lang, without).isEmpty());
     }
 }

@@ -1,6 +1,8 @@
 package com.sack.rpgroll.utilities.device;
 
 import com.sack.rpgroll.utilities.api.DeviceState;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.CustomModelData;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
@@ -21,6 +23,8 @@ import java.util.function.Function;
 public class DeviceDisplays {
     private static final String NAMESPACE = "rpgroll_utilities";
     private static final NamespacedKey DEVICE = new NamespacedKey(NAMESPACE, "device");
+    // Por clave y no con DataComponentTypes: así se puede probar sin servidor.
+    private static final NamespacedKey CUSTOM_MODEL_DATA = NamespacedKey.minecraft("custom_model_data");
 
     private final Function<String, World> worlds;
 
@@ -34,15 +38,31 @@ public class DeviceDisplays {
         return w.spawn(center, ItemDisplay.class, e -> {
             e.setPersistent(true);
             e.setItemStack(item(d));
-            // 1.002: un pelo más grande que el bloque, para que no parpadee contra el portador.
-            e.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(),
-                    new Vector3f(1.002f, 1.002f, 1.002f), new AxisAngle4f()));
+            float s = d.type.displayScale();
+            e.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(s, s, s),
+                    new AxisAngle4f()));
             e.getPersistentDataContainer().set(DEVICE, PersistentDataType.STRING, d.id.toString());
         });
     }
 
+    /** Nuevo modelo por estado; conserva los flags de {@code custom_model_data} (los brazos de un cable). */
     public void update(Device d) {
-        find(d).forEach(e -> e.setItemStack(item(d)));
+        find(d).forEach(e -> show(d, e));
+    }
+
+    private void show(Device d, ItemDisplay e) {
+        ItemStack item = item(d);
+        item.copyDataFrom(e.getItemStack(), t -> CUSTOM_MODEL_DATA.equals(t.getKey()));
+        e.setItemStack(item);
+    }
+
+    /** Los flags de {@code custom_model_data} del ítem de sus displays (los brazos de un cable); false si no hay ninguno. */
+    public boolean flags(Device d, List<Boolean> flags) {
+        ItemStack item = item(d);
+        item.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData().addFlags(flags).build());
+        List<ItemDisplay> found = find(d);
+        found.forEach(e -> e.setItemStack(item));
+        return !found.isEmpty();
     }
 
     public void remove(Device d) {
@@ -54,15 +74,18 @@ public class DeviceDisplays {
         World w = worlds.apply(d.pos.world());
         List<ItemDisplay> out = new ArrayList<>();
         for (Entity e : w.getChunkAt(d.pos.x() >> 4, d.pos.z() >> 4).getEntities()) {
-            if (e instanceof ItemDisplay id
-                    && d.id.toString().equals(e.getPersistentDataContainer().get(DEVICE, PersistentDataType.STRING))
-                    // El id puede repetirse en otra posición del mismo chunk (el dispositivo vivo tras una rotura).
-                    && e.getLocation().getBlockX() == d.pos.x() && e.getLocation().getBlockY() == d.pos.y()
-                    && e.getLocation().getBlockZ() == d.pos.z()) {
+            // La posición antes que el PDC: descarta casi todas las entidades del chunk sin leer su PDC. Y el id puede
+            // repetirse en otra posición del mismo chunk (el dispositivo vivo tras una rotura).
+            if (e instanceof ItemDisplay id && at(e.getLocation(), d.pos)
+                    && d.id.toString().equals(e.getPersistentDataContainer().get(DEVICE, PersistentDataType.STRING))) {
                 out.add(id);
             }
         }
         return out;
+    }
+
+    private static boolean at(Location l, BlockPos p) {
+        return l.getBlockX() == p.x() && l.getBlockY() == p.y() && l.getBlockZ() == p.z();
     }
 
     /** Borra los sobrantes y crea el que falte. */
@@ -73,9 +96,21 @@ public class DeviceDisplays {
             return;
         }
         found.stream().skip(1).forEach(Entity::remove);
+        if (hasStateModels(d)) { // pudo descargarse antes de redibujar; los cables no tienen y no pagan nada
+            show(d, found.getFirst());
+        }
     }
 
-    private static ItemStack item(Device d) {
+    private static boolean hasStateModels(Device d) {
+        for (DeviceState s : DeviceState.values()) {
+            if (d.type.model(s) != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    ItemStack item(Device d) {
         ItemStack item = new ItemStack(d.type.carrier());
         ItemMeta meta = item.getItemMeta();
         String m = d.type.model(d.state == null ? DeviceState.OFF : d.state);

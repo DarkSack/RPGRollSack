@@ -1,10 +1,14 @@
 package com.sack.rpgroll.utilities.device;
 
+import com.sack.rpgroll.common.block.Protection;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.event.DevicePlaceEvent;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
+import org.bukkit.GameMode;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
@@ -19,7 +23,9 @@ import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 
 /** Colocar, romper y usar dispositivos desde los eventos del juego. */
@@ -33,6 +39,7 @@ public final class DeviceListener implements Listener {
     private final LangManager lang;
     private final BiConsumer<Player, Device> menuOpener;
     private final Consumer<Event> events;
+    private BiPredicate<Player, Block> canBreak = Protection::canBreak;
 
     public DeviceListener(DeviceService service, ChunkIndex index, UtilitiesItems items, UtilitiesRegistry registry,
             PlacementRules rules, TrustRepository trust, LangManager lang, BiConsumer<Player, Device> menuOpenerOrNull,
@@ -52,6 +59,11 @@ public final class DeviceListener implements Listener {
         this.rules = rules;
     }
 
+    /** Para las pruebas: sin servidor no se puede preguntar a los plugins de protección. */
+    void protection(BiPredicate<Player, Block> canBreak) {
+        this.canBreak = canBreak;
+    }
+
     /** En HIGH solo se decide: si algo lo cancela después, aún no ha nacido ningún dispositivo. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent e) {
@@ -69,7 +81,8 @@ public final class DeviceListener implements Listener {
                 type.tier() == 0 || p.hasPermission("rpgutilities.tier." + type.tier()),
                 p.hasPermission("rpgutilities.bypass"),
                 // shortcut: solo cuenta los dispositivos cargados; subir a un recuento en la base si hace falta.
-                index.countByOwner(p.getUniqueId()), index.countIn(pos.chunk()));
+                index.countByOwner(p.getUniqueId(), type.plainDrop()), index.countIn(pos.chunk(), type.plainDrop()),
+                type.plainDrop());
         Optional<String> deny = rules.deny(ctx);
         if (deny.isPresent()) {
             e.setCancelled(true);
@@ -92,6 +105,14 @@ public final class DeviceListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent e) {
+        if (Protection.testing()) {
+            // Una rotura de prueba (el clic izquierdo de aquí, o refuerzos y candados de otros módulos): se responde
+            // la verdad, cancelando solo si este jugador no podría romperlo, y no se rompe nada.
+            index.at(BlockPos.of(e.getBlock()))
+                    .filter(d -> !allowed(e.getPlayer(), d, false, "rpgutilities.machine.break"))
+                    .ifPresent(d -> e.setCancelled(true));
+            return;
+        }
         Optional<Device> d = index.at(BlockPos.of(e.getBlock()));
         if (d.isEmpty()) {
             return;
@@ -107,15 +128,27 @@ public final class DeviceListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onInteract(PlayerInteractEvent e) {
-        if (e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getHand() != EquipmentSlot.HAND) {
+        if (e.getAction() == Action.LEFT_CLICK_BLOCK && e.getHand() == EquipmentSlot.HAND) {
+            leftClick(e);
+            return;
+        }
+        if (e.getAction() != Action.RIGHT_CLICK_BLOCK) {
             return;
         }
         Optional<Device> d = index.at(BlockPos.of(e.getClickedBlock()));
         if (d.isEmpty()) {
             return;
         }
-        e.setCancelled(true);
         Player p = e.getPlayer();
+        // Como con un cofre: agachado y con un bloque se coloca contra la pieza. Solo bloques: un hacha, un panal o
+        // una brújula actuarían sobre el bloque portador.
+        if (p.isSneaking() && e.isBlockInHand()) {
+            return;
+        }
+        e.setCancelled(true);
+        if (e.getHand() != EquipmentSlot.HAND) {
+            return; // el menú ya es cosa de la mano principal; un hacha en la otra le quitaría la cera al portador
+        }
         if (!allowed(p, d.get(), true, "rpgutilities.machine.use")) {
             lang.send(p, "device.access-denied");
             return;
@@ -124,6 +157,31 @@ public final class DeviceListener implements Listener {
             lang.send(p, "device.menu-unavailable");
         } else {
             menuOpener.accept(p, d.get());
+        }
+    }
+
+    /**
+     * En supervivencia una barrera no se rompe: el golpe es la rotura, como con los muebles. En creativo la barrera
+     * cae de un golpe y en aventura no se rompen bloques: ahí manda el juego, por {@link #onBreak}. La protección del
+     * terreno se pregunta con una rotura de prueba, que es lo que en {@code onBreak} hace el evento real.
+     */
+    private void leftClick(PlayerInteractEvent e) {
+        Player p = e.getPlayer();
+        if (p.getGameMode() == GameMode.CREATIVE || p.getGameMode() == GameMode.ADVENTURE) {
+            return;
+        }
+        Block b = e.getClickedBlock();
+        Optional<Device> d = index.at(BlockPos.of(b)).filter(x -> x.type.carrier() == Material.BARRIER);
+        if (d.isEmpty()) {
+            return;
+        }
+        e.setCancelled(true);
+        if (!allowed(p, d.get(), false, "rpgutilities.machine.break")) {
+            lang.send(p, "device.access-denied");
+            return;
+        }
+        if (canBreak.test(p, b)) { // si no, el plugin de protección ya avisó
+            service.breakDevice(d.get(), p);
         }
     }
 
@@ -149,8 +207,15 @@ public final class DeviceListener implements Listener {
         if (!p.hasPermission(perm)) {
             return false;
         }
-        return p.hasPermission("rpgutilities.bypass") || p.getUniqueId().equals(d.owner)
-                || ("TRUSTED".equals(d.access) && trust.isTrusted(d.owner, p.getUniqueId()))
-                || (use && "PUBLIC".equals(d.access));
+        return p.hasPermission("rpgutilities.bypass") || canAccess(p.getUniqueId(), d.owner, d.access, trust, use);
+    }
+
+    /**
+     * El mismo modelo sin permisos ni bypass: si {@code who} puede con una pieza de {@code owner} con ese acceso. Lo
+     * usa también la red de energía, entre los dueños de dos piezas vecinas.
+     */
+    public static boolean canAccess(UUID who, UUID owner, String access, TrustRepository trust, boolean use) {
+        return who.equals(owner) || ("TRUSTED".equals(access) && trust.isTrusted(owner, who))
+                || (use && "PUBLIC".equals(access));
     }
 }

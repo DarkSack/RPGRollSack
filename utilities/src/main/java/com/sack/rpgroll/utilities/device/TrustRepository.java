@@ -22,6 +22,15 @@ public final class TrustRepository {
     private final Executor main;
     private final Map<UUID, Set<UUID>> cache = new HashMap<>();
     private boolean loaded;
+    private long version;
+
+    /**
+     * Hilo principal: sube con cada cambio de la caché (la carga, dar y quitar confianza). La red de energía la mira
+     * para rehacer las aristas entre dueños distintos, que se calculan con la confianza.
+     */
+    public long version() {
+        return version;
+    }
 
     public TrustRepository(Database db, Executor main) {
         this.db = db;
@@ -52,6 +61,7 @@ public final class TrustRepository {
         }).thenAcceptAsync(all -> {
             all.forEach((owner, set) -> cache.computeIfAbsent(owner, k -> new HashSet<>()).addAll(set));
             loaded = true;
+            version++;
         }, main);
     }
 
@@ -65,7 +75,10 @@ public final class TrustRepository {
                 ps.executeUpdate();
             }
             return null;
-        }).thenRunAsync(() -> cache.computeIfAbsent(owner, k -> new HashSet<>()).add(other), main);
+        }).thenRunAsync(() -> {
+            cache.computeIfAbsent(owner, k -> new HashSet<>()).add(other);
+            version++;
+        }, main);
     }
 
     /** Como {@link #trust}: la caché cambia cuando la base confirma. */
@@ -82,6 +95,7 @@ public final class TrustRepository {
             if (s != null) {
                 s.remove(other);
             }
+            version++;
         }, main);
     }
 

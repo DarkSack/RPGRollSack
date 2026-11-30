@@ -3,18 +3,24 @@ package com.sack.rpgroll.utilities.device;
 import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.api.DeviceType;
 import org.bukkit.Chunk;
+import io.papermc.paper.datacomponent.DataComponentType;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
 import java.util.UUID;
+import java.util.function.Predicate;
 
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 class DeviceDisplaysTest {
@@ -41,5 +47,58 @@ class DeviceDisplaysTest {
 
         verify(atP).remove();
         verify(atQ, never()).remove();
+    }
+
+    /** Un chunk descargado antes de redibujar (o de una versión sin F2) trae el modelo viejo. */
+    @Test void loadingAChunkRefreshesOnlyTypesWithStateModels() {
+        World w = mock(World.class);
+        Chunk chunk = mock(Chunk.class);
+        when(w.getChunkAt(0, 0)).thenReturn(chunk);
+        UUID genId = UUID.randomUUID(), cableId = UUID.randomUUID();
+        ItemDisplay gen = display(w, genId, 5), cable = display(w, cableId, 6);
+        when(gen.getItemStack()).thenReturn(mock(ItemStack.class));
+        when(chunk.getEntities()).thenReturn(new Entity[]{gen, cable});
+        DeviceType withStates = mock(DeviceType.class);
+        when(withStates.model(DeviceState.ON)).thenReturn("rpgroll_utilities:gen_on");
+        ItemStack fresh = mock(ItemStack.class);
+        DeviceDisplays displays = new DeviceDisplays(n -> w) {
+            @Override ItemStack item(Device x) { return fresh; }
+        };
+
+        displays.ensureOne(new Device(genId, withStates, new BlockPos("w", 5, 64, 3), UUID.randomUUID(), "TRUSTED",
+                DeviceState.OFF, new HashMap<>(), new DeviceInventory(0, null)));
+        displays.ensureOne(new Device(cableId, mock(DeviceType.class), new BlockPos("w", 6, 64, 3), UUID.randomUUID(),
+                "TRUSTED", DeviceState.OFF, new HashMap<>(), new DeviceInventory(0, null)));
+
+        verify(gen).setItemStack(fresh);
+        verify(cable, never()).setItemStack(any());
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test void updateKeepsTheCableArms() {
+        World w = mock(World.class);
+        Chunk chunk = mock(Chunk.class);
+        when(w.getChunkAt(0, 0)).thenReturn(chunk);
+        UUID id = UUID.randomUUID();
+        ItemDisplay shown = display(w, id, 5);
+        ItemStack old = mock(ItemStack.class);
+        when(shown.getItemStack()).thenReturn(old);
+        when(chunk.getEntities()).thenReturn(new Entity[]{shown});
+        Device d = new Device(id, mock(DeviceType.class), new BlockPos("w", 5, 64, 3), UUID.randomUUID(), "TRUSTED",
+                DeviceState.ON, new HashMap<>(), new DeviceInventory(0, null));
+        ItemStack fresh = mock(ItemStack.class);
+
+        new DeviceDisplays(n -> w) {
+            @Override ItemStack item(Device x) { return fresh; } // sin servidor no hay ItemStack de verdad
+        }.update(d);
+
+        var filter = org.mockito.ArgumentCaptor.forClass(Predicate.class);
+        verify(fresh).copyDataFrom(eq(old), filter.capture());
+        verify(shown).setItemStack(fresh);
+        DataComponentType cmd = mock(DataComponentType.class), other = mock(DataComponentType.class);
+        when(cmd.getKey()).thenReturn(NamespacedKey.minecraft("custom_model_data"));
+        when(other.getKey()).thenReturn(NamespacedKey.minecraft("item_model"));
+        assertTrue(filter.getValue().test(cmd));
+        assertFalse(filter.getValue().test(other)); // el modelo sí cambia con el estado
     }
 }

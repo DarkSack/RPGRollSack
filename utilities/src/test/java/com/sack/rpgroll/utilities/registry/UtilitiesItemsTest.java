@@ -47,4 +47,15 @@ class UtilitiesItemsTest {
         assertEquals("Trituradora", UtilitiesItems.typeName(lang, "crusher"));
         assertEquals("ghost", UtilitiesItems.typeName(lang, "ghost"));
     }
+
+    @Test void boundItemLoreShowsCharge() {
+        var lang = mock(com.sack.rpgroll.common.lang.LangManager.class);
+        var line = mock(net.kyori.adventure.text.Component.class);
+        when(lang.component("item.device.charge", "stored", "5,000", "capacity", "10,000")).thenReturn(line);
+        var type = mock(com.sack.rpgroll.utilities.api.DeviceType.class);
+        when(type.energy()).thenReturn(new com.sack.rpgroll.utilities.api.EnergySpec(10_000, 100, 100,
+                com.sack.rpgroll.utilities.api.EnergyRole.STORAGE, 0));
+        assertEquals(java.util.List.of(line), UtilitiesItems.chargeLore(lang, type, 5_000));
+        assertEquals(java.util.List.of(), UtilitiesItems.chargeLore(lang, mock(com.sack.rpgroll.utilities.api.DeviceType.class), 5_000));
+    }
 }

@@ -197,8 +197,9 @@ public final class DeviceRepository {
      */
     static void toItemForm(Connection c, DeviceRow r) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement(
-                "UPDATE u_device SET world = NULL, x = NULL, y = NULL, z = NULL, state = 'OFF' WHERE id = ?")) {
-            ps.setString(1, r.id().toString());
+                "UPDATE u_device SET world = NULL, x = NULL, y = NULL, z = NULL, state = 'OFF', data = ? WHERE id = ?")) {
+            ps.setString(1, r.dataJson()); // lo no volcado aún (la energía) viaja con el ítem
+            ps.setString(2, r.id().toString());
             ps.executeUpdate();
         }
         try (PreparedStatement del = c.prepareStatement("DELETE FROM u_device_inv WHERE device_id = ?")) {

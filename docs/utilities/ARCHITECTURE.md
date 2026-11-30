@@ -65,7 +65,7 @@ Interfaces en `com.sack.rpgroll.utilities.api`. Más adelante, las de energía p
 - `EnergyHolder`: `stored()`, `capacity()`, `insert(long, boolean simulate)`, `extract(long, boolean simulate)`,
   `maxInput()`, `maxOutput()`.
 - `EnergyProvider`, `EnergyConsumer` y `EnergyStorage` especializan `EnergyHolder`, con prioridad.
-- `DeviceType`: id, nivel, portador, modelos por estado, intervalo de tick, `create(DeviceContext)`.
+- `DeviceType`: id, nivel, portador (tiene que dejar pasar la luz; por defecto, rejilla de cobre encerada), modelos por estado, intervalo de tick, `create(DeviceContext)`.
 - `MachineType extends DeviceType`: tipo de receta, ranuras, energía, mejoras admitidas, caras.
 - `MachineRecipe`: entradas (ítem, etiqueta o proveedor), salidas con probabilidad, energía total y duración.
 - `TransportNode`: canales (`ITEM`, `ENERGY`, `FLUID`, `XP`, `SIGNAL`), lados, modo y filtro.

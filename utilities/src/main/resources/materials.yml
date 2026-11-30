@@ -1,0 +1,42 @@
+# Materiales técnicos de RPGRoll-Utilities: id y nivel (1, 2 o 3). Un id o un nivel inválido, o un id que ya usa un
+# dispositivo, se anota en el log y se omite. Los cambios aquí piden reiniciar el servidor.
+materials:
+  # Polvos
+  dust_iron: 1
+  dust_gold: 1
+  dust_copper: 1
+  dust_coal: 1
+  dust_diamond: 1
+  dust_obsidian: 1
+  # Piezas T1
+  plate_metal: 1
+  gear: 1
+  screw: 1
+  rod: 1
+  wire: 1
+  coil: 1
+  circuit_basic: 1
+  casing_basic: 1
+  # Metales y piezas T2
+  ingot_steel: 2
+  ingot_bronze: 2
+  alloy_conductive: 2
+  alloy_reinforced: 2
+  plate_industrial: 2
+  circuit_advanced: 2
+  motor: 2
+  piston_industrial: 2
+  cell_component: 2
+  electronic_component: 2
+  casing_industrial: 2
+  # T3
+  processor: 3
+  processor_advanced: 3
+  casing_advanced: 3
+  crystal_energy: 3
+  alloy_ender: 3
+
+# Bloques que se comprimen de x1 a x5: x1 son 9 bloques y cada nivel, 9 del anterior (x5 = 59 049 bloques).
+# Cada base necesita sus nombres material.compressed_<base>_x<n>.name en lang/. Un nombre que no sea un bloque se omite.
+compression:
+  bases: [cobblestone, dirt, gravel, sand, netherrack, cobbled_deepslate]

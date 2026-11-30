@@ -30,6 +30,23 @@ import com.sack.rpgroll.utilities.scheduler.DegradeLevel;
 import com.sack.rpgroll.utilities.scheduler.Flusher;
 import com.sack.rpgroll.utilities.scheduler.UtilitiesScheduler;
 import com.sack.rpgroll.utilities.device.TrustRepository;
+import com.sack.rpgroll.utilities.energy.CableDisplays;
+import com.sack.rpgroll.utilities.energy.CableType;
+import com.sack.rpgroll.utilities.energy.generator.BiomassGenerator;
+import com.sack.rpgroll.utilities.energy.generator.CoalGenerator;
+import com.sack.rpgroll.utilities.energy.generator.LavaGenerator;
+import com.sack.rpgroll.utilities.energy.generator.SolarPanel;
+import com.sack.rpgroll.utilities.energy.EnergyConfig;
+import com.sack.rpgroll.utilities.energy.EnergyService;
+import com.sack.rpgroll.utilities.energy.EnergyMigrations;
+import com.sack.rpgroll.utilities.energy.charge.ChargingStation;
+import com.sack.rpgroll.utilities.energy.charge.ItemEnergyRepository;
+import com.sack.rpgroll.utilities.energy.charge.PortableBattery;
+import com.sack.rpgroll.utilities.api.ChargeableItems;
+import com.sack.rpgroll.utilities.materials.CompressionRecipes;
+import com.sack.rpgroll.utilities.materials.MaterialItems;
+import com.sack.rpgroll.utilities.materials.MaterialsConfig;
+import com.sack.rpgroll.utilities.materials.VanillaGuardListener;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
 import com.sack.rpgroll.utilities.storage.ModuleMigrations;
@@ -40,6 +57,8 @@ import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.utilities.gui.AccessMenu;
 import com.sack.rpgroll.utilities.gui.AdminDevicesMenu;
 import com.sack.rpgroll.utilities.gui.DeviceMenu;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -85,6 +104,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private DeviceGuardListener guard;
     private DeviceListener deviceListener;
     private DeviceService devices;
+    private EnergyService energy;
+    private ItemEnergyRepository itemEnergy;
+    private CompressionRecipes compression;
     private boolean debug;
 
     @Override
@@ -101,12 +123,24 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         main = new MainQueue(getLogger());
         Bukkit.getScheduler().runTaskTimer(this, main::drain, 1L, 1L);
         saveDefaultConfig();
-        for (String file : List.of("storage.yml", "performance.yml", "security.yml", "command-words.yml")) {
+        for (String file : List.of("storage.yml", "performance.yml", "security.yml", "command-words.yml",
+                "energy.yml", "materials.yml")) {
             if (!new File(getDataFolder(), file).exists()) {
                 saveResource(file, false);
             }
         }
-        lang = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
+        lang = new LangManager(this, List.of("es", "en", "pt_BR"), "es") {
+            @Override
+            public Component component(String key, Object... placeholderPairs) {
+                // El juego pone en cursiva los nombres y la lore de los ítems si no se dice lo contrario.
+                return super.component(key, placeholderPairs)
+                        .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
+            }
+        };
+        // Los modelos van en el jar (resourcepack/) y se registran en SackResourcePack si está instalado.
+        if (com.sack.rpgroll.common.assets.ModuleAssetSync.registerEmbeddedPack(this)) {
+            getLogger().info("✔ Modelos registrados en SackResourcePack (aplica con /srp publish).");
+        }
         registerMenuSkin();
         // Antes de abrir la base: una restauración pedida con /rpgu restore se aplica aquí. Si falló a medias, el
         // original ya volvió a su sitio, pero no se arranca sobre una base dudosa.
@@ -139,21 +173,49 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 Bukkit::getAverageTickTime, perf.getLong("max-ms-per-tick", 2) * 1_000_000L,
                 perf.getInt("max-ops-per-tick", 500), audit, thresholds(perf));
         Bukkit.getScheduler().runTaskTimer(this, scheduler, 1L, 1L);
+        DeviceDisplays displays = new DeviceDisplays(Bukkit::getWorld);
         DeviceService devices = new DeviceService(database, new DeviceRepository(database), journal,
-                audit, index, new ChunkMarkers(), new DeviceDisplays(Bukkit::getWorld), items,
+                audit, index, new ChunkMarkers(), displays, items,
                 registry, Stacks.BUKKIT, main, scheduler, Bukkit::getWorld,
                 Bukkit.getPluginManager()::callEvent, this::closeMenusOf);
         devices.notifier((pl, key) -> lang.send(pl, key));
         this.devices = devices;
+        EnergyConfig energyConfig = energyConfig();
+        energy = new EnergyService(energyConfig);
+        energy.access((who, owner, access) -> DeviceListener.canAccess(who, owner, access, trust, true), trust::version);
+        devices.lifecycle(energy::onActivate, energy::onDeactivate);
+        energy.onChange(new CableDisplays(index, displays, main, getLogger())::refresh); // también al cargar el chunk: es una activación
+        PortableBattery battery = new PortableBattery(lang, energyConfig.tier(1).capacity());
+        itemEnergy = new ItemEnergyRepository(database, main);
+        itemEnergy.registerType(PortableBattery.ID, battery.capacity());
+        energyTypes(energyConfig, itemEnergy, battery::withCharge, energy::refreshRole)
+                .forEach(t -> registry.register(this, t));
+        scheduler.addSystemTask("energy", energyConfig.intervalTicks(), energy::cycle);
+        // Un solo refresco para todos los menús abiertos: se recorren los jugadores, no hay tarea por menú.
+        scheduler.addSystemTask("menu-energy", 20, now -> {
+            for (var p : Bukkit.getOnlinePlayers()) {
+                if (com.sack.rpgroll.gui.listener.GUIListener.getActiveGUI(p) instanceof DeviceMenu m) m.refreshEnergy();
+            }
+        });
         var prompts = new ChatPromptManager(this, lang);
         getServer().getPluginManager().registerEvents(prompts, this);
         // La única sección del núcleo en la fase 1: administrar dispositivos, solo para admins.
         registry.registerSection(this, new MenuSection("admin", 900,
                 new ItemBuilder(Material.COMMAND_BLOCK).setName(lang.component("menu.main.admin_name"))
                         .setLore(lang.component("menu.main.admin_lore")).build(),
-                "rpgutilities.admin", p -> new AdminDevicesMenu(p, lang, index, prompts, scheduler, audit, devices,
+                "rpgutilities.admin", p -> new AdminDevicesMenu(p, lang, index, prompts, audit, devices,
                         main, () -> new com.sack.rpgroll.utilities.gui.MainMenu(p, lang, registry).open()).open()));
-        flusher = new Flusher(index, devices);
+        // La carga de los ítems va en el mismo volcado que los dispositivos (R12): si no, el búfer de una estación y la
+        // reserva del ítem se guardarían en momentos distintos y una caída entre ambos crearía energía.
+        // También tras cada guardado inmediato de un dispositivo (descarga, cierre del menú, rotura), por lo mismo.
+        java.util.function.Supplier<java.util.concurrent.CompletableFuture<?>> flushItems = () -> itemEnergy.flush()
+                .whenComplete((v, ex) -> {
+                    if (ex != null) {
+                        getLogger().log(Level.WARNING, "No se pudo guardar la carga de los ítems; se reintenta en el próximo volcado.", ex);
+                    }
+                });
+        flusher = new Flusher(index, devices, flushItems);
+        devices.afterImmediateSave(flushItems::get);
         long flushTicks = Math.max(1, YamlConfiguration.loadConfiguration(new File(getDataFolder(), "storage.yml"))
                 .getLong("flush-seconds", 30)) * 20L;
         Bukkit.getScheduler().runTaskTimer(this, flusher, flushTicks, flushTicks);
@@ -166,21 +228,71 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         guard = new DeviceGuardListener(index, devices, explosionPolicy());
         getServer().getPluginManager().registerEvents(guard, this);
         var repo = new DeviceRepository(database);
+        var admin = new RpguAdminCommands(lang, getDataFolder().toPath(), database, repo, index, devices, audit, items,
+                registry, scheduler, main, adminHost());
+        admin.extraItem(PortableBattery.ID, battery::create);
+        admin.energy(energy);
+        var meter = new com.sack.rpgroll.utilities.energy.EnergyMeter(lang, energy, index);
+        admin.extraItem(com.sack.rpgroll.utilities.energy.EnergyMeter.ID, meter::create);
+        getServer().getPluginManager().registerEvents(meter, this);
+        MaterialsConfig materialsConfig = MaterialsConfig.load(
+                YamlConfiguration.loadConfiguration(new File(getDataFolder(), "materials.yml")), Material::isBlock,
+                id -> registry.get(id).isPresent());
+        materialsConfig.problems().forEach(k -> getLogger().warning("materials.yml: '" + k + "' no es válido o ya es el id de un dispositivo; se omite."));
+        MaterialItems materials = new MaterialItems(lang, materialsConfig);
+        registry.reserve(materials.ids()); // las expansiones que llegan después no pueden pisarlos
+        materials.ids().forEach(id -> admin.extraItem(id, () -> materials.create(id, 1)));
+        compression = new CompressionRecipes(materials, materialsConfig.bases(), ItemStack::new);
+        compression.register(getServer());
+        getServer().getPluginManager().registerEvents(compression, this);
+        getServer().getPluginManager().registerEvents(new VanillaGuardListener(materials), this);
         var rpgu = new RpguCommand(lang, repo, trust, main, p -> new com.sack.rpgroll.utilities.gui.MainMenu(p, lang, registry).open(),
-                new RpguAdminCommands(lang, getDataFolder().toPath(), database, repo, index, devices, audit, items,
-                        registry, scheduler, main, adminHost()));
+                admin);
         BrigadierCommands.register(this, "rpgutilities", lang.raw("command.description"), List.of("rpgu"), rpgu, rpgu,
                 "rpgutilities.use");
         // /dar utilities:<id>
-        Things.give(this, "utilities", registry::ids, id -> registry.get(id).map(t -> items.create(t, 1)));
+        var extras = admin.extraItems(); // los mismos que /rpgu give
+        Things.give(this, "utilities", () -> {
+            var ids = new java.util.ArrayList<>(registry.ids());
+            ids.addAll(extras.keySet());
+            return ids;
+        }, id -> extras.containsKey(id) ? Optional.of(extras.get(id).get()) : registry.get(id).map(t -> items.create(t, 1)));
         getServer().getServicesManager().register(UtilitiesApi.class, new ApiImpl(), this, ServicePriority.Normal);
+        getServer().getServicesManager().register(ChargeableItems.class, itemEnergy, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(this, this);
         // Los chunks ya cargados y el diario esperan a ServerLoadEvent: entonces ya registraron sus tipos todas las
         // expansiones (antes, sus dispositivos se tomarían por desconocidos y se dejarían sin activar).
     }
 
+    /**
+     * Los tipos de energía en el orden en que se registran. Aparte de onEnable para que ResourcePackTest compruebe el
+     * arte con los mismos ids: un tipo nuevo sin modelo hace fallar la prueba.
+     */
+    static List<DeviceType> energyTypes(EnergyConfig c, ChargeableItems charge,
+            java.util.function.BiFunction<ItemStack, Long, ItemStack> relore,
+            java.util.function.Consumer<com.sack.rpgroll.utilities.device.Device> roleChanged) {
+        List<DeviceType> out = new java.util.ArrayList<>();
+        for (int t = 1; t <= 3; t++) {
+            out.add(new CableType(t, c));
+        }
+        out.add(new CoalGenerator(c));
+        out.add(new SolarPanel(c));
+        out.add(new LavaGenerator(c));
+        out.add(new BiomassGenerator(c));
+        out.addAll(com.sack.rpgroll.utilities.energy.storage.BatteryType.all(c));
+        out.add(new ChargingStation(c, charge, relore, roleChanged));
+        return out;
+    }
+
     private YamlConfiguration performanceConfig() {
         return YamlConfiguration.loadConfiguration(new File(getDataFolder(), "performance.yml"));
+    }
+
+    /** Lee energy.yml; lo inválido se anota en el log y queda el valor por defecto. */
+    private EnergyConfig energyConfig() {
+        EnergyConfig c = EnergyConfig.load(YamlConfiguration.loadConfiguration(new File(getDataFolder(), "energy.yml")));
+        c.problems().forEach(k -> getLogger().warning("energy.yml: '" + k + "' no es válido; se usa el valor por defecto."));
+        return c;
     }
 
     private static DegradeLevel.Thresholds thresholds(YamlConfiguration perf) {
@@ -190,7 +302,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
 
     private PlacementRules placementRules() {
         return new PlacementRules(getConfig().getInt("limits.per-player", 50),
-                getConfig().getInt("limits.per-chunk", 16), new HashSet<>(getConfig().getStringList("disabled-worlds")));
+                getConfig().getInt("limits.per-chunk", 16), getConfig().getInt("limits.cables-per-player", 2000),
+                getConfig().getInt("limits.cables-per-chunk", 256),
+                new HashSet<>(getConfig().getStringList("disabled-worlds")));
     }
 
     private ExplosionPolicy explosionPolicy() {
@@ -204,7 +318,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    /** {@code /rpgu reload}: config, idioma, performance, security y menús. No toca storage.yml (pide reinicio). */
+    /** {@code /rpgu reload}: config, idioma, performance, security, energy y menús. No toca storage.yml (pide reinicio). */
     private void reloadAll() {
         reloadConfig();
         lang.reload(getConfig().getString("language", "es"));
@@ -214,6 +328,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 thresholds(perf));
         guard.policy(explosionPolicy());
         deviceListener.rules(placementRules());
+        EnergyConfig energyConfig = energyConfig();
+        energy.reconfigure(energyConfig);
+        scheduler.addSystemTask("energy", energyConfig.intervalTicks(), energy::cycle); // mismo nombre: la reemplaza
     }
 
     /** Lo que {@code /rpgu} necesita del plugin. */
@@ -277,6 +394,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 || !(th.reducedFx() < th.slow() && th.slow() < th.pause())) {
             out.add(lang.raw("rpgu.validate.performance"));
         }
+        EnergyConfig.load(YamlConfiguration.loadConfiguration(new File(getDataFolder(), "energy.yml"))).problems()
+                .forEach(k -> out.add(lang.raw("rpgu.validate.energy", "key", k)));
         for (String id : registry.ids()) {
             String key = "device." + id + ".name";
             if (lang.raw(key).equals(key)) {
@@ -365,7 +484,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
 
     private Database openDatabase(YamlConfiguration storage) throws SQLException {
         // Las migraciones de las expansiones no entran aquí: llegan después, por Database.migrate.
-        var migrations = List.<com.sack.rpgroll.utilities.storage.ModuleMigrations>of(new CoreMigrations());
+        var migrations = List.<com.sack.rpgroll.utilities.storage.ModuleMigrations>of(new CoreMigrations(),
+                new EnergyMigrations());
         if ("mysql".equalsIgnoreCase(storage.getString("type", "sqlite"))) {
             String url = Database.mysqlUrl(storage.getString("mysql.host", "localhost"),
                     storage.getInt("mysql.port", 3306), storage.getString("mysql.database", "rpgrollutilities"));
@@ -414,7 +534,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             if (flusher == null || database == null || main == null) {
                 return;
             }
-            var done = flusher.flush();
+            var done = flusher.flush(); // también la carga de los ítems (mismo volcado)
             main.drainAtShutdown(() -> database.submit(c -> null), 10_000, 1); // 1 vuelta: tope total de 10 s
             String aviso = "El volcado final no se confirmó; lo sucio puede perderse.";
             if (!done.isDone()) {
@@ -425,6 +545,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 } catch (RuntimeException e) {
                     getLogger().log(Level.WARNING, aviso, e);
                 }
+            }
+        });
+        step("recetas", () -> {
+            if (compression != null) {
+                compression.unregister(getServer());
             }
         });
         // La base va la última: lo anterior puede haber dejado trabajo en su hilo.

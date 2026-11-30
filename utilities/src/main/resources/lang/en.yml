@@ -14,6 +14,28 @@ place:
 device:
   debug_buffer:
     name: "Diagnostic buffer"
+  energy_cable_t1:
+    name: "Energy cable I"
+  energy_cable_t2:
+    name: "Energy cable II"
+  energy_cable_t3:
+    name: "Energy cable III"
+  gen_coal:
+    name: "Coal generator"
+  solar_panel:
+    name: "Solar panel"
+  gen_lava:
+    name: "Lava generator"
+  gen_biomass:
+    name: "Biomass generator"
+  energy_cell:
+    name: "Energy cell"
+  battery_bank:
+    name: "Battery bank"
+  accumulator_industrial:
+    name: "Industrial accumulator"
+  charging_station:
+    name: "Charging station"
   access-denied: "&cYou do not have access to this device."
   menu-unavailable: "&eThe device menu is not available yet."
 prompt:
@@ -54,6 +76,14 @@ menu:
     info_pos: "&7Position: &f{world} {x} {y} {z}"
     truncated: "&7This device has {size} slots; the first {shown} are shown here."
     gone: "&cThe device is no longer available."
+    energy: "&eEnergy: &f{stored} / {capacity} RE"
+    energy_bar: "&8[{bar}&8]"
+    energy_full: "&a■"
+    energy_empty: "&7□"
+    mode: "&eMode: &f{mode}"
+    mode_fill: "Charge the item"
+    mode_drain: "Drain the item"
+    mode_hint: "&7Click to switch mode."
   access:
     title: "Device access"
     current: "&eCurrent access: &f{access}"
@@ -131,6 +161,7 @@ rpgu:
     explosions: "security.yml explosions: '{value}' is not immune or break."
     storage: "storage.yml type: '{value}' is not sqlite or mysql."
     performance: "performance.yml: budgets must be positive and thresholds increasing."
+    energy: "energy.yml: '{key}' is not valid; the default is used."
     lang_missing: "Missing text {key}."
   backup:
     done: "&aBackup created: &f{name}"
@@ -154,7 +185,7 @@ rpgu:
     line: "&7{line}"
   help:
     player: "&e/rpgu menu&7, &e/rpgu status&7, &e/rpgu trust <player>&7, &e/rpgu untrust <player>"
-    admin: "&6Admin: &7reload, give, inspect, debug, performance, modules, integrations, validate, backup, restore, machine, audit"
+    admin: "&6Admin: &7reload, give, inspect, debug, performance, modules, integrations, validate, backup, restore, machine, audit, admin energy set|add <n>, admin network inspect"
   row:
     item_form: "in item form"
     pos: "{world} {x} {y} {z}"
@@ -169,3 +200,151 @@ rpgu:
     removed: "&a{player} is no longer trusted."
 backup:
   mysql: "With MySQL use mysqldump; built-in backups are SQLite only."
+energy:
+  meter:
+    network: "&6Network {id}: &f{nodes} &7devices, charge &f{stored} / {capacity} RE&7, moved &f{moved} RE&7, throughput &f{throughput} RE/t"
+    device: "&7{type}: &f{stored} / {capacity} RE &7({role})"
+    no_network: "&eIt is not connected to any network."
+    no_permission: "&cYou do not have permission to use the meter."
+  role:
+    PRODUCER: "Producer"
+    CONSUMER: "Consumer"
+    STORAGE: "Storage"
+    CABLE: "Cable"
+  admin:
+    usage: "&eUsage: /rpgu admin energy set <amount> | add <amount> | network inspect (looking at the block)"
+    none: "&eYou are not looking at a device with energy."
+    done: "&a{type}: {before} → {after} RE."
+    network:
+      none: "&eYou are not looking at a cable or a device on a network."
+      head: "&6Network {id}: &f{nodes} &7devices, charge &f{stored} / {capacity} RE&7, moved &f{moved} RE&7, throughput &f{throughput} RE/t"
+      node: "&7- {type} at &f{pos}&7: &f{stored} RE"
+item:
+  energy_meter:
+    name: "Energy meter"
+  battery_portable:
+    name: "Portable battery"
+  device:
+    charge: "&7Charge: &f{stored} / {capacity} RE"
+# Technical materials and compressed blocks (materials.yml).
+material:
+  dust_iron:
+    name: "Iron Dust"
+  dust_gold:
+    name: "Gold Dust"
+  dust_copper:
+    name: "Copper Dust"
+  dust_coal:
+    name: "Coal Dust"
+  dust_diamond:
+    name: "Diamond Dust"
+  dust_obsidian:
+    name: "Obsidian Dust"
+  plate_metal:
+    name: "Metal Plate"
+  gear:
+    name: "Gear"
+  screw:
+    name: "Screw"
+  rod:
+    name: "Rod"
+  wire:
+    name: "Wire"
+  coil:
+    name: "Coil"
+  circuit_basic:
+    name: "Basic Circuit"
+  casing_basic:
+    name: "Basic Casing"
+  ingot_steel:
+    name: "Steel Ingot"
+  ingot_bronze:
+    name: "Bronze Ingot"
+  alloy_conductive:
+    name: "Conductive Alloy"
+  alloy_reinforced:
+    name: "Reinforced Alloy"
+  plate_industrial:
+    name: "Industrial Plate"
+  circuit_advanced:
+    name: "Advanced Circuit"
+  motor:
+    name: "Motor"
+  piston_industrial:
+    name: "Industrial Piston"
+  cell_component:
+    name: "Cell Component"
+  electronic_component:
+    name: "Electronic Component"
+  casing_industrial:
+    name: "Industrial Casing"
+  processor:
+    name: "Processor"
+  processor_advanced:
+    name: "Advanced Processor"
+  casing_advanced:
+    name: "Advanced Casing"
+  crystal_energy:
+    name: "Energy Crystal"
+  alloy_ender:
+    name: "Ender Alloy"
+  compressed_cobblestone_x1:
+    name: "Compressed Cobblestone ×1"
+  compressed_cobblestone_x2:
+    name: "Compressed Cobblestone ×2"
+  compressed_cobblestone_x3:
+    name: "Compressed Cobblestone ×3"
+  compressed_cobblestone_x4:
+    name: "Compressed Cobblestone ×4"
+  compressed_cobblestone_x5:
+    name: "Compressed Cobblestone ×5"
+  compressed_dirt_x1:
+    name: "Compressed Dirt ×1"
+  compressed_dirt_x2:
+    name: "Compressed Dirt ×2"
+  compressed_dirt_x3:
+    name: "Compressed Dirt ×3"
+  compressed_dirt_x4:
+    name: "Compressed Dirt ×4"
+  compressed_dirt_x5:
+    name: "Compressed Dirt ×5"
+  compressed_gravel_x1:
+    name: "Compressed Gravel ×1"
+  compressed_gravel_x2:
+    name: "Compressed Gravel ×2"
+  compressed_gravel_x3:
+    name: "Compressed Gravel ×3"
+  compressed_gravel_x4:
+    name: "Compressed Gravel ×4"
+  compressed_gravel_x5:
+    name: "Compressed Gravel ×5"
+  compressed_sand_x1:
+    name: "Compressed Sand ×1"
+  compressed_sand_x2:
+    name: "Compressed Sand ×2"
+  compressed_sand_x3:
+    name: "Compressed Sand ×3"
+  compressed_sand_x4:
+    name: "Compressed Sand ×4"
+  compressed_sand_x5:
+    name: "Compressed Sand ×5"
+  compressed_netherrack_x1:
+    name: "Compressed Netherrack ×1"
+  compressed_netherrack_x2:
+    name: "Compressed Netherrack ×2"
+  compressed_netherrack_x3:
+    name: "Compressed Netherrack ×3"
+  compressed_netherrack_x4:
+    name: "Compressed Netherrack ×4"
+  compressed_netherrack_x5:
+    name: "Compressed Netherrack ×5"
+  compressed_cobbled_deepslate_x1:
+    name: "Compressed Cobbled Deepslate ×1"
+  compressed_cobbled_deepslate_x2:
+    name: "Compressed Cobbled Deepslate ×2"
+  compressed_cobbled_deepslate_x3:
+    name: "Compressed Cobbled Deepslate ×3"
+  compressed_cobbled_deepslate_x4:
+    name: "Compressed Cobbled Deepslate ×4"
+  compressed_cobbled_deepslate_x5:
+    name: "Compressed Cobbled Deepslate ×5"

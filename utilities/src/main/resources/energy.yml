@@ -1,0 +1,65 @@
+# Energía de RPGRoll-Utilities (RE). Un valor inválido se anota en el log y se usa el de por defecto.
+
+# Red de cables: reparte cada interval-ticks, con lo de todos los ticks transcurridos de una vez.
+network:
+  interval-ticks: 10
+  loss-percent: 0       # pérdida por transferencia, 0..100
+
+# Capacidad (RE) y transferencia (RE por tick) de cada nivel: baterías, cables y búferes de los generadores.
+tiers:
+  1:
+    capacity: 10000
+    transfer: 100
+  2:
+    capacity: 100000
+    transfer: 500
+  3:
+    capacity: 1000000
+    transfer: 2000
+
+# Generadores. Ningún renovable supera a uno de combustible del mismo nivel.
+coal:
+  re-per-tick: 20
+  ticks-per-item: 1600      # carbón y carbón vegetal
+  ticks-per-block: 16000    # bloque de carbón
+solar:
+  re-per-tick: 4            # de día, con luz de cielo 15 encima y sin tormenta
+lava:
+  re-per-tick: 40
+  re-per-bucket: 20000      # 500 ticks; devuelve el cubo vacío
+biomass:
+  re-per-tick: 10
+  ticks-per-item: 200
+  items:
+    - WHEAT
+    - WHEAT_SEEDS
+    - BEETROOT
+    - BEETROOT_SEEDS
+    - CARROT
+    - POTATO
+    - MELON_SLICE
+    - PUMPKIN
+    - SUGAR_CANE
+    - KELP
+    - BAMBOO
+    - CACTUS
+    - APPLE
+    - SWEET_BERRIES
+    - OAK_SAPLING
+    - SPRUCE_SAPLING
+    - BIRCH_SAPLING
+    - JUNGLE_SAPLING
+    - ACACIA_SAPLING
+    - DARK_OAK_SAPLING
+    - CHERRY_SAPLING
+    - MANGROVE_PROPAGULE
+    - OAK_LEAVES
+    - SPRUCE_LEAVES
+    - BIRCH_LEAVES
+    - JUNGLE_LEAVES
+    - ACACIA_LEAVES
+    - DARK_OAK_LEAVES
+    - SHORT_GRASS
+    - FERN
+    - VINE
+    - ROTTEN_FLESH

@@ -23,6 +23,16 @@ Generadores iniciales (propuesta, RE por tick de funcionamiento):
 Regla: ninguna fuente renovable sin coste (solar, eólica, hidráulica) puede superar a una de
 combustible del mismo nivel.
 
+**Valores de la 0.2.0 (`energy.yml`, fase 2).** No cambió ningún valor de la propuesta; se fijaron los que faltaban:
+- T1–T3 como en la tabla. Las baterías y los búferes de los generadores y de la estación usan la capacidad de su
+  nivel; los cables, su transferencia.
+- Carbón: 20 RE/t, 1600 ticks por carbón o carbón vegetal y 16 000 por bloque de carbón.
+- Solar: 4 RE/t de día (0–12 000), con luz de cielo 15 encima y sin tormenta.
+- Lava: 40 RE/t; un cubo da 20 000 RE (500 ticks) y devuelve el cubo vacío. Los mB llegarán con `core_fluids`.
+- Biomasa: 10 RE/t, 200 ticks por ítem de la lista `biomass.items`.
+- Red: reparte cada 10 ticks (`network.interval-ticks`) y sin pérdida (`network.loss-percent: 0`).
+- Compresión: x1 = 9 bloques y cada nivel, 9 del anterior (x5 = 59 049). Descomprimir devuelve exactamente 9.
+
 ## 2. Consumo de máquinas
 
 Fórmula base: `consumo_por_tick × duración_ticks = energía_por_operación`.

@@ -13,6 +13,7 @@ import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
 import com.sack.rpgroll.utilities.scheduler.TickRegistry;
 import com.sack.rpgroll.utilities.storage.Database;
 import org.bukkit.Chunk;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -24,9 +25,11 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -62,6 +65,9 @@ public final class DeviceService {
     private final Consumer<Event> events;
     private final Consumer<Device> menuCloser;
     private BiConsumer<Player, String> notifier = (p, key) -> { };
+    private Consumer<Device> activated = d -> { };
+    private Consumer<Device> deactivated = d -> { };
+    private Runnable afterImmediateSave = () -> { };
     /**
      * Filas de dispositivos ya descargados cuyo volcado falló; van en el lote de cada volcado siguiente. Solo el hilo
      * principal. Nunca contiene un dispositivo del índice: uno vivo guarda su estado en memoria, marcado como sucio.
@@ -69,6 +75,8 @@ public final class DeviceService {
     final Map<UUID, Unsaved> unsaved = new HashMap<>();
     /** Última causa auditada de cada fila que no se pudo guardar: cada fila y causa se audita una sola vez. */
     private final Map<UUID, String> saveFailures = new HashMap<>();
+    /** Dispositivos con un redibujo de modelo en la cola. Solo el hilo principal. */
+    private final Set<Device> modelPending = new HashSet<>();
     private long saveSeq;
     private boolean serverLoaded;
 
@@ -103,6 +111,74 @@ public final class DeviceService {
     }
 
     /**
+     * Hilo principal: a quién avisar cuando un dispositivo entra en juego (colocación confirmada, carga o reclamo del
+     * chunk, rotura fallida) y cuando sale (empieza su rotura, se descarga su chunk, {@code evict} y {@code remove}).
+     * Son los mismos puntos que el alta y la baja en el planificador. Lo usa EnergyService.
+     */
+    public void lifecycle(Consumer<Device> activated, Consumer<Device> deactivated) {
+        this.activated = activated;
+        this.deactivated = deactivated;
+    }
+
+    /**
+     * Hilo principal: lo que va justo detrás de cada guardado inmediato (descarga del chunk, cierre del menú o salida,
+     * rotura), encolado en el mismo hilo de la base después de la fila. El plugin pone el volcado de la carga de los
+     * ítems (R12): el búfer de una estación y la reserva de su batería se guardan juntos también fuera del volcado
+     * periódico, así una caída entre ambos no crea energía.
+     */
+    public void afterImmediateSave(Runnable r) {
+        this.afterImmediateSave = r;
+    }
+
+    /**
+     * Alta en el planificador y en la red. PAUSED y ERROR se quedan fuera de los dos (el planificador ya los rechaza),
+     * así la pausa de un admin y el ERROR de un tick sobreviven a recargar el chunk también para la energía.
+     */
+    private void enter(Device d) {
+        d.stateChanged = () -> redrawModel(d);
+        ticks.register(d);
+        if (d.state != DeviceState.PAUSED && d.state != DeviceState.ERROR) {
+            activated.accept(d);
+        }
+    }
+
+    /**
+     * El modelo sigue al estado: un redibujo por dispositivo y vuelta de la cola. Lo que ya no está en juego se salta,
+     * porque buscar su display volvería a cargar el chunk; su modelo se corrige en la próxima carga.
+     */
+    private void redrawModel(Device d) {
+        if (modelPending.add(d)) {
+            main.execute(() -> {
+                modelPending.remove(d);
+                if (!d.busy && index.byId(d.id).orElse(null) == d) {
+                    displays.update(d);
+                }
+            });
+        }
+    }
+
+    /**
+     * Hilo principal: pausa de un admin. Sale del planificador y de la red; setState lo marca sucio. Con una rotura en
+     * curso no hace nada: el dispositivo ya salió y {@code finishBreak} lo quita.
+     */
+    public void pause(Device d) {
+        if (d.busy) return;
+        d.setState(DeviceState.PAUSED);
+        ticks.unregister(d.id);
+        deactivated.accept(d);
+    }
+
+    /**
+     * Hilo principal: fin de la pausa de un admin (vuelve a OFF, al planificador y a la red). Con una rotura en curso no
+     * hace nada: volvería al planificador y a la red y se quedaría ahí de fantasma.
+     */
+    public void resume(Device d) {
+        if (d.busy) return;
+        d.setState(DeviceState.OFF);
+        enter(d);
+    }
+
+    /**
      * El portador ya está puesto por el juego; aquí nace el dispositivo. Con {@code boundId} es un ítem de un
      * dispositivo roto: su contenido ya está en la base y solo se le da posición.
      * <p>
@@ -112,6 +188,10 @@ public final class DeviceService {
      * está el portador (ver {@link #isStale}); si no, se re-liga a P.
      */
     public void place(Player p, Block block, DeviceType type, UUID boundId) {
+        // Un ítem de una versión con otro portador: sin esto, al confirmar volvería el ítem y el bloque se quedaría.
+        if (block.getType() != type.carrier()) {
+            block.setType(type.carrier(), false);
+        }
         BlockPos pos = BlockPos.of(block);
         UUID id = boundId == null ? UUID.randomUUID() : boundId;
         Device d = new Device(id, type, pos, p.getUniqueId(), "TRUSTED", DeviceState.PENDING,
@@ -170,7 +250,7 @@ public final class DeviceService {
                     : repo.delete(d.id).thenApply(v -> true);
             undo.whenComplete((ok, ex) -> main.execute(() -> {
                 if (ex == null && ok) {
-                    giveBack(p, block, bound ? items.createBound(type, d.id) : items.create(type, 1));
+                    giveBack(p, block, bound ? boundItem(d) : items.create(type, 1));
                 }
                 audit.record(p.getName(), "device.place.failed", d.id.toString(),
                         ex == null ? "sin portador al confirmar" : String.valueOf(ex));
@@ -183,7 +263,7 @@ public final class DeviceService {
         Device live = bound ? Device.fromRow(row, type, stacks) : d;
         live.state = DeviceState.OFF;
         index.put(live);
-        ticks.register(live);
+        enter(live);
         if (bound) {
             displays.spawn(live);
         }
@@ -197,11 +277,17 @@ public final class DeviceService {
         }
         markers.remove(block.getChunk(), d.pos);
         block.setType(Material.AIR);
-        giveBack(p, block, bound ? items.createBound(type, d.id) : items.create(type, 1));
+        giveBack(p, block, bound ? boundItem(d) : items.create(type, 1));
         if (p.isOnline()) {
             notifier.accept(p, "place.failed");
         }
         audit.record(p.getName(), "device.place.failed", d.id.toString(), String.valueOf(ex));
+    }
+
+    /** Ítem ligado al dispositivo; con energía lleva la carga en la lore (sin ella, el ítem de siempre). */
+    private ItemStack boundItem(Device d) {
+        return d.type.energy() == null ? items.createBound(d.type, d.id)
+                : items.createBound(d.type, d.id, com.sack.rpgroll.utilities.api.EnergySpec.stored(d));
     }
 
     private static void giveBack(Player p, Block block, ItemStack back) {
@@ -295,7 +381,12 @@ public final class DeviceService {
         }
         d.busy = true;
         ticks.unregister(d.id);
+        deactivated.accept(d);
         menuCloser.accept(d);
+        if (d.type.plainDrop()) {
+            breakPlain(d, actorOrNull);
+            return true;
+        }
         DeviceRow row = d.toRow();
         String payload = new BreakPayload(d.id, d.pos, d.type.id(), d.owner).toJson();
         db.transaction(c -> {
@@ -310,13 +401,51 @@ public final class DeviceService {
                     finishBreak(d, jid);
                 } else {
                     d.busy = false;
-                    ticks.register(d);
+                    if (index.byId(d.id).orElse(null) == d) { // un evict durante la rotura no lo resucita
+                        enter(d);
+                        redrawModel(d); // la rotura en curso pudo saltarse uno pendiente
+                    }
                     audit.record(actorOrNull == null ? "-" : actorOrNull.getName(), "device.break.failed",
                             d.id.toString(), String.valueOf(ex));
                 }
             });
         });
+        afterImmediateSave.run();
         return true;
+    }
+
+    /**
+     * Sin contenido que proteger no hace falta el diario: primero se borra la fila y solo entonces se toca el mundo.
+     * Una caída entre medias deja portador y marcador sin fila, y la carga del chunk la vuelve a crear (no se pierde
+     * ni se duplica nada). Sale un ítem normal que se apila; en creativo nada, como con un bloque.
+     */
+    private void breakPlain(Device d, Player actorOrNull) {
+        String actor = actorOrNull == null ? "-" : actorOrNull.getName();
+        repo.delete(d.id).whenComplete((v, ex) -> main.execute(() -> {
+            if (ex != null) {
+                d.busy = false;
+                if (index.byId(d.id).orElse(null) == d) {
+                    enter(d);
+                    redrawModel(d);
+                }
+                audit.record(actor, "device.break.failed", d.id.toString(), String.valueOf(ex));
+                return;
+            }
+            index.remove(d.id);
+            forget(d.id);
+            World w = worlds.apply(d.pos.world());
+            if (w == null) { // el mundo se descargó: portador y marcador se quedan y su carga recrea la fila
+                return;
+            }
+            Block b = w.getBlockAt(d.pos.x(), d.pos.y(), d.pos.z());
+            displays.remove(d);
+            b.setType(Material.AIR);
+            markers.remove(b.getChunk(), d.pos);
+            if (actorOrNull == null || actorOrNull.getGameMode() != GameMode.CREATIVE) {
+                w.dropItemNaturally(new Location(w, d.pos.x(), d.pos.y(), d.pos.z()), items.create(d.type, 1));
+            }
+            audit.record(actor, "device.break", d.id.toString(), d.pos.toString());
+        }));
     }
 
     private void finishBreak(Device d, long jid) {
@@ -331,7 +460,7 @@ public final class DeviceService {
         b.setType(Material.AIR);
         markers.remove(b.getChunk(), d.pos);
         // El contenido NO se suelta: sigue en la base, ligado al UUID del ítem.
-        w.dropItemNaturally(at, items.createBound(d.type, d.id));
+        w.dropItemNaturally(at, boundItem(d));
         index.remove(d.id);
         forget(d.id);
         journal.applied(jid).exceptionally(ex -> {
@@ -351,6 +480,7 @@ public final class DeviceService {
         Device live = index.byId(id).orElse(null);
         if (live != null) {
             ticks.unregister(id);
+            deactivated.accept(live);
             menuCloser.accept(live);
         }
         World w = pos == null ? null : worlds.apply(pos.world());
@@ -400,7 +530,11 @@ public final class DeviceService {
             b.setType(Material.AIR);
             markers.remove(b.getChunk(), p.pos());
         }
-        index.byId(p.deviceId()).filter(x -> p.pos().equals(x.pos)).ifPresent(x -> index.remove(x.id));
+        index.byId(p.deviceId()).filter(x -> p.pos().equals(x.pos)).ifPresent(x -> {
+            index.remove(x.id);
+            ticks.unregister(x.id);
+            deactivated.accept(x);
+        });
     }
 
     public void registerJournalHandlers(Journal j) {
@@ -489,7 +623,7 @@ public final class DeviceService {
         DeviceRow row = d.toFlushRow();
         d.dirty = false;
         d.inventory.setChanged(false);
-        save(List.of(row));
+        saveImmediately(List.of(row));
     }
 
     private void applyPlan(Chunk chunk, List<DeviceRow> rows) {
@@ -554,7 +688,7 @@ public final class DeviceService {
         }
         displays.ensureOne(d);
         index.put(d);
-        ticks.register(d);
+        enter(d);
     }
 
     /**
@@ -622,8 +756,14 @@ public final class DeviceService {
         leaving.forEach(d -> {
             index.remove(d.id);
             ticks.unregister(d.id);
+            deactivated.accept(d);
         });
-        save(dirty);
+        saveImmediately(dirty);
+    }
+
+    private void saveImmediately(List<DeviceRow> rows) {
+        save(rows);
+        afterImmediateSave.run();
     }
 
     /** Hilo principal: reintenta lo que quedó sin guardar (para el volcado periódico). */

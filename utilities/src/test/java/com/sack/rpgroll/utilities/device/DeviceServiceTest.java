@@ -4,6 +4,8 @@ import com.sack.rpgroll.utilities.MainQueue;
 import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.audit.AuditLog;
+import com.sack.rpgroll.utilities.energy.CableType;
+import com.sack.rpgroll.utilities.energy.EnergyConfig;
 import com.sack.rpgroll.utilities.journal.BreakPayload;
 import com.sack.rpgroll.utilities.journal.Journal;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
@@ -39,6 +41,7 @@ import java.util.logging.Logger;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -69,14 +72,16 @@ class DeviceServiceTest {
 
     @BeforeEach void setUp() throws Exception {
         db = Database.open(Dialect.SQLITE, "jdbc:sqlite:" + dir.resolve("data.db"), "", "", Logger.getAnonymousLogger(),
-                List.of(new CoreMigrations()));
+                List.of(new CoreMigrations(), new com.sack.rpgroll.utilities.energy.EnergyMigrations()));
         repo = new DeviceRepository(db);
         journal = new Journal(db);
         when(type.id()).thenReturn("furnace");
         when(type.carrier()).thenReturn(Material.STONE);
         when(type.inventorySize()).thenReturn(9);
+        when(type.accepts(anyInt(), any())).thenReturn(true);
         when(items.create(any(), eq(1))).thenReturn(deviceItem);
         when(items.createBound(any(), any())).thenReturn(boundItem);
+        when(items.createBound(any(), any(), anyLong())).thenReturn(boundItem);
         when(registry.get("furnace")).thenReturn(Optional.of(type));
         when(world.getName()).thenReturn("w");
         when(world.getBlockAt(5, 64, 3)).thenReturn(block);
@@ -329,6 +334,19 @@ class DeviceServiceTest {
         assertEquals(DeviceState.OFF, live.state);
         assertEquals(5, live.inventory.get(0).getAmount());
         verify(ticks).register(live);
+    }
+
+    @Test void brokenChargedBatteryKeepsItsEnergyInTheBoundItem() {
+        when(type.energy()).thenReturn(new com.sack.rpgroll.utilities.api.EnergySpec(10_000, 100, 100,
+                com.sack.rpgroll.utilities.api.EnergyRole.STORAGE, 0));
+        Device d = placed(DeviceState.OFF);
+        d.data("energy", "7500");
+        service.breakDevice(d, null);
+        settle();
+        verify(items).createBound(type, d.id, 7500L);
+        service.place(player(true), block, type, d.id);
+        settle();
+        assertEquals("7500", index.at(pos).orElseThrow().data("energy"));
     }
 
     @Test void placingACopyOfABoundItemIsRejectedAndAudited() {
@@ -756,6 +774,24 @@ class DeviceServiceTest {
         assertEquals(1, audits("device.load.failed", bad.toString()));
     }
 
+    /** Un ítem creado con el portador de una versión anterior: sin normalizarlo, queda el bloque y vuelve un ítem. */
+    @Test void itemWithAnOldCarrierIsNormalizedInsteadOfDuplicated() {
+        Player p = player(true);
+        when(block.getType()).thenReturn(Material.IRON_BLOCK);
+        doAnswer(i -> {
+            when(block.getType()).thenReturn(i.getArgument(0));
+            return null;
+        }).when(block).setType(any(), eq(false));
+
+        service.place(p, block, type, null);
+        settle();
+
+        verify(block).setType(Material.STONE, false);
+        verify(p.getInventory(), never()).addItem(any(ItemStack[].class));
+        assertTrue(index.at(pos).isPresent());
+        verify(ticks).register(any());
+    }
+
     @Test void newPlacementWhoseCarrierVanishedIsUndoneAndReturned() {
         Player p = player(true);
         service.place(p, block, type, null);
@@ -842,5 +878,352 @@ class DeviceServiceTest {
         DeviceRow row = repo.loadById(d.id).join().orElseThrow();
         assertEquals(1, row.inventory().size());
         assertTrue(row.dataJson().contains("fuel"));
+    }
+    // --- Fase 2: avisos de activación (EnergyService) ---
+
+    private final List<Device> activated = new java.util.ArrayList<>();
+    private final List<Device> deactivated = new java.util.ArrayList<>();
+
+    private void hooks() {
+        service.lifecycle(activated::add, deactivated::add);
+    }
+
+    @Test void placeAnnouncesActivationOnceConfirmed() {
+        hooks();
+        service.place(player(true), block, type, null);
+        assertTrue(activated.isEmpty()); // PENDING: aún no
+        settle();
+        assertEquals(List.of(index.at(pos).orElseThrow()), activated);
+    }
+
+    @Test void chunkLoadAnnouncesActivation() {
+        hooks();
+        Device d = placed(DeviceState.OFF);
+        index.remove(d.id);
+        load();
+        assertEquals(List.of(index.at(pos).orElseThrow()), activated);
+        assertEquals(d.id, activated.get(0).id);
+    }
+
+    @Test void unloadAnnouncesDeactivation() {
+        hooks();
+        Device d = placed(DeviceState.OFF);
+        service.onChunkUnload(chunk);
+        assertEquals(List.of(d), deactivated);
+    }
+
+    @Test void breakAnnouncesDeactivationWhenItStarts() {
+        hooks();
+        Device b = placed(DeviceState.OFF);
+        assertTrue(service.breakDevice(b, null));
+        assertEquals(List.of(b), deactivated);
+        settle();
+        assertEquals(List.of(b), deactivated);
+        assertTrue(activated.isEmpty());
+    }
+
+    @Test void evictAnnouncesDeactivationOnlyForALiveDevice() {
+        hooks();
+        Device e = placed(DeviceState.OFF);
+        service.evict(UUID.randomUUID(), pos, e.owner, type); // otro id, sin vivo: no avisa
+        assertTrue(deactivated.isEmpty());
+        service.evict(e.id, pos, e.owner, type);
+        assertEquals(List.of(e), deactivated);
+    }
+
+    @Test void failedBreakAnnouncesReactivation() {
+        hooks();
+        Device d = placed(DeviceState.OFF);
+        db.close();
+        assertTrue(service.breakDevice(d, null));
+        main.drain();
+        assertEquals(List.of(d), deactivated);
+        assertEquals(List.of(d), activated);
+    }
+
+    @Test void unloadDoesNotAnnounceBusyDevices() {
+        hooks();
+        Device d = placed(DeviceState.OFF);
+        d.busy = true;
+        service.onChunkUnload(chunk);
+        assertTrue(deactivated.isEmpty());
+    }
+
+    @Test void pausedDeviceStaysOutOfTheGraph() {
+        var energy = new com.sack.rpgroll.utilities.energy.EnergyService(
+                com.sack.rpgroll.utilities.energy.EnergyConfig.DEFAULTS);
+        var cable = new com.sack.rpgroll.utilities.api.EnergySpec(0, 100, 100,
+                com.sack.rpgroll.utilities.api.EnergyRole.CABLE, 0);
+        when(type.energy()).thenReturn(cable);
+        when(type.energyRole(any())).thenReturn(com.sack.rpgroll.utilities.api.EnergyRole.CABLE);
+        service.lifecycle(energy::onActivate, energy::onDeactivate);
+        Device d = placed(DeviceState.OFF);
+        index.remove(d.id);
+        load();
+        Device live = index.at(pos).orElseThrow();
+        assertTrue(energy.networkAt(pos).isPresent());
+
+        service.pause(live);
+        assertEquals(DeviceState.PAUSED, live.state);
+        assertTrue(energy.networkAt(pos).isEmpty());
+        verify(ticks).unregister(live.id);
+
+        service.onChunkUnload(chunk); // se guarda PAUSED
+        settle();
+        load(); // al recargar sigue fuera
+        Device reloaded = index.at(pos).orElseThrow();
+        assertEquals(DeviceState.PAUSED, reloaded.state);
+        assertTrue(energy.networkAt(pos).isEmpty());
+
+        clearInvocations(ticks); // la carga también lo ofrece al planificador, que rechaza PAUSED
+        service.resume(reloaded);
+        assertEquals(DeviceState.OFF, reloaded.state);
+        assertTrue(energy.networkAt(pos).isPresent());
+        verify(ticks).register(reloaded);
+    }
+
+    @Test void failedBreakAfterEvictDoesNotResurrect() {
+        hooks();
+        Device d = placed(DeviceState.OFF);
+        db.close();
+        assertTrue(service.breakDevice(d, null));
+        service.evict(d.id, pos, d.owner, type); // un admin lo quita mientras la base falla
+        main.drain();
+        assertFalse(d.busy);
+        assertTrue(activated.isEmpty());
+        verify(ticks, never()).register(d);
+        assertTrue(index.byId(d.id).isEmpty());
+    }
+
+    // --- Fase 2, Tarea 5: cables (plainDrop) ---
+
+    /** Un cable ya colocado en {@code pos}: en la base, el índice y el marcador. */
+    private Device placedCable() {
+        CableType cable = new CableType(1, EnergyConfig.DEFAULTS);
+        when(registry.get(cable.id())).thenReturn(Optional.of(cable));
+        when(block.getType()).thenReturn(Material.BARRIER);
+        Device d = new Device(UUID.randomUUID(), cable, pos, UUID.randomUUID(), "PRIVATE", DeviceState.OFF,
+                new HashMap<>(), new DeviceInventory(0, stacks));
+        repo.insert(d.toRow()).join();
+        index.put(d);
+        markers.put(chunk, pos, d.id, cable.id(), d.owner);
+        return d;
+    }
+
+    @Test void cableBreakDropsAStackablePlainItemAndDeletesTheRow() {
+        Device d = placedCable();
+        List<Device> left = new java.util.ArrayList<>();
+        service.lifecycle(x -> { }, left::add);
+        Player p = player(true);
+
+        assertTrue(service.breakDevice(d, p));
+        settle();
+
+        verify(items).create(d.type, 1);
+        verify(world, times(1)).dropItemNaturally(any(), eq(deviceItem));
+        verify(world, times(1)).dropItemNaturally(any(), any());
+        verify(block).setType(Material.AIR);
+        verify(displays).remove(d);
+        assertTrue(markers.read(chunk).isEmpty());
+        assertTrue(index.byId(d.id).isEmpty());
+        assertTrue(repo.loadById(d.id).join().isEmpty(), "la fila se borra: no queda en forma de ítem");
+        assertTrue(journal.pending().join().isEmpty(), "sin diario: no hay contenido que proteger");
+        assertEquals(1, audits("device.break", d.id.toString()));
+        assertEquals(List.of(d), left);
+    }
+
+    @Test void cableNeverProducesABoundItem() {
+        Device d = placedCable();
+        assertTrue(service.breakDevice(d, null));
+        assertFalse(service.breakDevice(d, null), "una rotura doble no suelta dos ítems");
+        settle();
+        verify(items, never()).createBound(any(), any());
+        verify(world, times(1)).dropItemNaturally(any(), any());
+
+        Device again = placedCable();
+        Player creative = player(true);
+        when(creative.getGameMode()).thenReturn(org.bukkit.GameMode.CREATIVE);
+        assertTrue(service.breakDevice(again, creative));
+        settle();
+        verify(items, never()).createBound(any(), any());
+        verify(world, times(1)).dropItemNaturally(any(), any()); // en creativo no suelta nada, como un bloque
+        assertTrue(repo.loadById(again.id).join().isEmpty());
+    }
+
+    // --- I1: los guardados inmediatos llevan también la carga de los ítems ---
+
+    /** Pilas por identidad: la estación lee el PDC de la batería de la ranura 0 y una copia de mock lo perdería. */
+    private static final Stacks SAME = new Stacks() {
+        @Override public boolean empty(ItemStack s) { return s == null || s.getAmount() <= 0; }
+        @Override public boolean similar(ItemStack a, ItemStack b) { return a == b; }
+        @Override public int maxStack(ItemStack s) { return 1; }
+        @Override public ItemStack withAmount(ItemStack s, int amount) { return amount == s.getAmount() ? s : air(); }
+        @Override public byte[] toBytes(ItemStack s) { return new byte[0]; }
+        @Override public ItemStack fromBytes(byte[] b) { return air(); }
+        @Override public ItemStack air() {
+            ItemStack s = mock(ItemStack.class);
+            when(s.getAmount()).thenReturn(0);
+            return s;
+        }
+    };
+
+    record Draining(Device station, UUID reserve,
+            com.sack.rpgroll.utilities.energy.charge.ItemEnergyRepository charge) {
+    }
+
+    /**
+     * Una estación en DRAIN con una batería de 1000 RE ya guardada; tras un tick de 7 pasan 700 RE de la batería al
+     * búfer. La caché de ítems queda sucia y se engancha al servicio como en el plugin.
+     */
+    private Draining drainingStation() {
+        var charge = new com.sack.rpgroll.utilities.energy.charge.ItemEnergyRepository(db, main);
+        charge.registerType(com.sack.rpgroll.utilities.energy.charge.PortableBattery.ID, 10_000);
+        UUID reserve = UUID.randomUUID();
+        ItemStack bat = mock(ItemStack.class);
+        PersistentDataContainer pdc = mock(PersistentDataContainer.class);
+        when(bat.getAmount()).thenReturn(1);
+        when(bat.getPersistentDataContainer()).thenReturn(pdc);
+        when(pdc.get(UtilitiesItems.ID_KEY, PersistentDataType.STRING))
+                .thenReturn(com.sack.rpgroll.utilities.energy.charge.PortableBattery.ID);
+        when(pdc.get(new org.bukkit.NamespacedKey("rpgroll_utilities", "charge"), PersistentDataType.STRING))
+                .thenReturn(reserve.toString());
+        charge.idOf(bat);
+        settle();
+        assertEquals(1000, charge.insert(reserve, 1000, false));
+        charge.flush();
+        settle();
+
+        var type = new com.sack.rpgroll.utilities.energy.charge.ChargingStation(EnergyConfig.DEFAULTS, charge,
+                (item, stored) -> item, x -> { });
+        Device d = new Device(UUID.randomUUID(), type, pos, UUID.randomUUID(), "PRIVATE", DeviceState.OFF,
+                new HashMap<>(), new DeviceInventory(type.inventorySize(), SAME));
+        d.inventory.insert(bat, false);
+        repo.insert(d.toRow()).join();
+        index.put(d);
+        markers.put(chunk, pos, d.id, type.id(), d.owner);
+        type.toggleMode(d);
+        type.tick(d, 7);
+        assertEquals(300, charge.cachedStored(reserve));
+        assertEquals(700, com.sack.rpgroll.utilities.api.EnergySpec.stored(d));
+        service.afterImmediateSave(() -> charge.flush());
+        return new Draining(d, reserve, charge);
+    }
+
+    /** Lo que vería el servidor al volver de una caída justo ahora: el búfer y la reserva de la base. */
+    private void assertSavedTogether(Draining s) {
+        String data = repo.loadById(s.station().id).join().orElseThrow().dataJson();
+        assertTrue(data.contains("\"energy\":\"700\""), data);
+        var fresh = new com.sack.rpgroll.utilities.energy.charge.ItemEnergyRepository(db, main);
+        var stored = fresh.stored(s.reserve());
+        settle();
+        assertEquals(300L, stored.join(), "la reserva de la batería debe ir en la misma tanda que la fila");
+    }
+
+    @Test void menuCloseSavesTheStationAndTheBatteryReserveTogether() {
+        Draining s = drainingStation();
+        service.saveNow(s.station());
+        settle();
+        assertSavedTogether(s);
+    }
+
+    @Test void chunkUnloadSavesTheStationAndTheBatteryReserveTogether() {
+        Draining s = drainingStation();
+        service.onChunkUnload(chunk);
+        settle();
+        assertSavedTogether(s);
+    }
+
+    @Test void breakSavesTheStationAndTheBatteryReserveTogether() {
+        Draining s = drainingStation();
+        assertTrue(service.breakDevice(s.station(), null));
+        settle();
+        assertNull(repo.loadById(s.station().id).join().orElseThrow().pos()); // en forma de ítem
+        assertSavedTogether(s);
+    }
+
+    // --- M3: pausa y reanudación durante una rotura ---
+
+    /** Fallo F2 del banco de la fase 2: un generador encendido seguía mostrando el modelo apagado. */
+    @Test void stateChangeRedrawsTheModelOncePerTick() {
+        Device d = placed(DeviceState.OFF);
+        index.remove(d.id);
+        load();
+        Device live = index.at(pos).orElseThrow();
+
+        live.setState(DeviceState.ON);
+        live.setState(DeviceState.OFF);
+        live.setState(DeviceState.ON);
+        verify(displays, never()).update(any()); // en la cola, no dentro del tick del dispositivo
+        main.drain();
+        verify(displays, times(1)).update(live);
+
+        live.setState(DeviceState.ON); // sin cambio
+        main.drain();
+        verify(displays, times(1)).update(live);
+
+        live.setState(DeviceState.OFF);
+        main.drain();
+        verify(displays, times(2)).update(live);
+    }
+
+    /** Buscar el display carga el chunk: lo que ya salió (o se está rompiendo) no se redibuja. */
+    @Test void pendingModelRedrawSkipsUnloadedAndBreakingDevices() {
+        Device d = placed(DeviceState.OFF);
+        index.remove(d.id);
+        load();
+        Device unloaded = index.at(pos).orElseThrow();
+        unloaded.setState(DeviceState.ON);
+        service.onChunkUnload(chunk);
+        settle(); // ya no está en el índice
+        verify(displays, never()).update(any());
+        load();
+        Device breaking = index.at(pos).orElseThrow();
+        assertNotSame(unloaded, breaking);
+        breaking.setState(DeviceState.OFF);
+        assertTrue(service.breakDevice(breaking, null));
+        settle();
+
+        verify(displays, never()).update(any());
+    }
+
+    @Test void failedBreakRedrawsTheModelItSkipped() {
+        redrawnAfterFailedBreak(placed(DeviceState.OFF));
+    }
+
+    @Test void failedPlainBreakRedrawsTheModelItSkipped() {
+        redrawnAfterFailedBreak(placedCable());
+    }
+
+    /** El cambio de estado quedó en la cola y la rotura, en curso, hizo saltar su redibujo. */
+    private void redrawnAfterFailedBreak(Device d) {
+        service.resume(d); // entra en juego
+        main.drain();
+        clearInvocations(displays);
+        d.setState(DeviceState.ON);
+        db.close();
+        assertTrue(service.breakDevice(d, null));
+        for (int i = 0; i < 3; i++) main.drain();
+
+        assertFalse(d.busy);
+        verify(displays, times(1)).update(d);
+    }
+
+    @Test void pauseAndResumeIgnoreADeviceThatIsBreaking() {
+        hooks();
+        Device d = placed(DeviceState.OFF);
+        assertTrue(service.breakDevice(d, null));
+        clearInvocations(ticks);
+        activated.clear();
+        deactivated.clear();
+
+        service.resume(d); // un admin en mitad de la rotura: no vuelve al planificador ni a la red
+        service.pause(d);
+        verify(ticks, never()).register(any());
+        verify(ticks, never()).unregister(any());
+        assertTrue(activated.isEmpty());
+        assertTrue(deactivated.isEmpty());
+        assertEquals(DeviceState.OFF, d.state);
+        settle();
+        assertTrue(index.byId(d.id).isEmpty());
     }
 }

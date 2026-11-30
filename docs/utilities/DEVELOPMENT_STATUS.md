@@ -1,8 +1,50 @@
 # RPGRoll Utilities — Estado del desarrollo
 
-Última actualización: 2026-11-27.
+Última actualización: 2026-11-30.
 
-## Fase actual: 1 · Núcleo — cerrada con pendientes
+## Fase actual: 2 · Energía y materiales — probada en el cliente, con F1–F5 corregidos; en main, sin publicar
+
+Código de la fase 2 en el módulo `utilities` (0.2.0 sin publicar; el jar aún dice 0.1.0), en main. 328 pruebas
+unitarias en verde. Jar de desarrollo compilado el 2026-11-29 con permiso de Sack y probado en el banco de la tarea 12
+(`QA.md`, sección «Fase 2», y `perf/fase2.md`). El jar actual del banco, con F1 a F5, es del 2026-11-30 (también con
+permiso).
+
+| Criterio de aceptación (PROJECT_PLAN) | Estado |
+|---|---|
+| Una red de 200 cables reparte bien por prioridad y por turnos | Hecho en 26.1.2 con bots: partes iguales, conservación exacta y orden productor → consumidor → almacén. Todos los tipos del juego tienen prioridad 0: la prioridad entre consumidores solo la cubren las unitarias |
+| Romper un cable a la mitad parte la red sin recalcular el resto | Hecho: la mitad mayor conserva el id, la otra es nueva y una tercera red no cambia. Rotura de un golpe con clic izquierdo de un bot |
+| La energía persiste tras reiniciar y tras `docker kill`, con la pérdida de hasta 30 s documentada | Hecho. Con `docker kill` se vuelve al último volcado. La carga de los ítems ya no solo va en el volcado periódico: también se escribe en cada guardado inmediato (descarga del chunk, cierre del menú y rotura). Una estación en DRAIN rota o descargada justo antes de la caída no crea RE (suma 10 000 = 10 000) |
+| Comprimir y descomprimir es exacto | Hecho: mayúsculas+clic en bloque en la mesa, crafter por pulsos e ida y vuelta de 9^5 con 59 049 en cada paso |
+| Carga de referencia (1200 dispositivos y 20 redes de 100 nodos) | Medida: 26.1.2 media 2,44 ms y p95 3,28; 26.3 media 2,62 ms y p95 3,36. El ciclo de energía cuesta ~0,5 ms cada 10 ticks |
+
+### Pendientes de la fase 2
+- Prueba en el cliente: hecha el 2026-11-30 en 26.3 (`QA.md`, «Prueba en el cliente»). Todo PASS salvo F3 y F4, que
+  pasaron en la segunda pasada con el jar corregido. Lo que quedó sin probar está en esa sección.
+- **F3** (QA.md): los modelos salían negros porque el portador opaco deja el display sin luz. Corregido en el código el
+  2026-11-30 (portador de rejilla de cobre encerada), con pruebas unitarias, y visto en el cliente ese día.
+  Cambiar el portador después de vender rompería las piezas colocadas. La revisión
+  independiente de F3 y F4 encontró F5.
+- **F4** (QA.md): nombres y descripciones en cursiva. Corregido en el código el 2026-11-30 y visto en el
+  cliente ese día; sin prueba unitaria.
+- **F5** (QA.md): paneles solares apilados, dispensador con agua, ítems con el portador anterior y un resto de cursiva.
+  Corregido en el código el 2026-11-30, con pruebas salvo la cursiva, y comprobado en el banco y en el cliente. El color
+  blanco de los nombres de confianza es posterior al jar del banco.
+- **F1** (QA.md): corregido en el código el 2026-11-30, con prueba unitaria. Agachado y con un bloque en la mano, el
+  clic derecho coloca contra el dispositivo en vez de abrir su menú. Comprobado en el
+  cliente el 2026-11-30.
+- **F2** (QA.md): los generadores encendidos mostraban el modelo apagado. Corregido en el código el 2026-11-30, con
+  pruebas unitarias, y comprobado por RCON y en el cliente en 26.3.
+  El coste de redibujar muchos generadores a la vez está sin medir.
+- I3, medido con los redibujos ya agrupados (el arreglo iba en el jar del banco): la descarga de un chunk con 256
+  cables da un tick de ~12 ms y la carga uno de 6–9 ms. Cada cambio de confianza en la carga, uno de 8–15 ms. Son picos que quedan tras el arreglo, aceptados para la 0.2.0: no pasan
+  de los 50 ms de un tick, pero un jugador puede provocarlos.
+- Dos piezas de dueños distintos solo se unen con acceso en las dos puntas: PUBLIC en las dos, o TRUSTED con
+  confianza mutua. Los brazos se dibujan también hacia una pieza ajena no unida (solo visual).
+- `/rpgu reload` aplica el intervalo y la pérdida de la red, pero no la transferencia de los cables ni las
+  capacidades: eso pide reiniciar.
+- Commit local en main el 2026-11-30, con permiso. Sin push, sin jar de venta y sin tienda: no autorizados.
+
+## Fase 1 · Núcleo — cerrada con pendientes
 
 Código de la fase 1 en el módulo `utilities` (versión 0.1.0, sin publicar). Jar de desarrollo compilado el 2026-11-26
 (`./gradlew :utilities:jar -Prpgroll.dev=true`) y probado en el banco de la tarea 13 (`QA.md`, `perf/fase1.md`).
@@ -46,6 +88,12 @@ Módulo `utilities` (0.1.0). Solo existe el jar de desarrollo, que se salta la l
 - Main corre Paper 26.1.2 por EssentialsX: Utilities se compila contra la API 26.1.1, igual que el resto.
 
 ## Registro
+
+- 2026-11-29/30: tarea 12 (banco de la fase 2).
+  - Jar de desarrollo con permiso de Sack y banco `utilities-qa` con volúmenes nuevos.
+  - QA con bots en 26.1.2-74: 39 comprobaciones pasadas y un fallo (F1).
+  - Carga de referencia en 26.1.2 y en 26.3-262, más I3 y el cambio de confianza.
+  - Zona de prueba para el cliente de Sack, en 26.3.
 
 - 2026-11-26/27: tarea 13. Se compila el jar de desarrollo y se monta el banco `utilities-qa` en Docker.
   - QA con bots en Paper 26.1.2-74: 108 comprobaciones, 0 fallos del plugin.

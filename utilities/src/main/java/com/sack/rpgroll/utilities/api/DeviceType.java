@@ -1,15 +1,26 @@
 package com.sack.rpgroll.utilities.api;
 
 import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
 
 /** Un tipo de dispositivo; lo registra una expansión con {@link UtilitiesApi#registerDevice}. */
 public interface DeviceType {
     String id();                         // [a-z0-9_]+, sin namespace
     int tier();                          // 0 = sin nivel, 1..5
-    Material carrier();                  // bloque sólido, sin inventario, sin gravedad
+    /**
+     * Bloque sólido, sin inventario ni gravedad, y que deje pasar la luz: el display toma la de dentro del bloque, y en
+     * uno opaco es 0 y el modelo sale negro. La rejilla encerada no se oxida, y el modelo la tapa.
+     */
+    default Material carrier() { return Material.WAXED_COPPER_GRATE; }
     default String model(DeviceState s) { return null; } // null = modelo base rpgroll_utilities:<id>
     default int tickInterval() { return 0; }             // 0 = no se tickea
     default int inventorySize() { return 0; }            // múltiplo de 9, máx. 54
     default void tick(DeviceView device, long elapsedTicks) {}
     default boolean essential() { return true; }         // false = se pausa en DegradeLevel.PAUSE
+    default EnergySpec energy() { return null; }          // null = sin energía
+    default EnergyRole energyRole(DeviceView d) { return energy().role(); } // solo con energy() != null
+    default boolean accepts(ItemStack item) { return true; }   // filtro de entrada del inventario (insert y menú)
+    default boolean accepts(int slot, ItemStack item) { return accepts(item); } // el mismo filtro, por ranura
+    default boolean plainDrop() { return false; }         // true = al romperlo sale create(type,1) y se borra la fila
+    default float displayScale() { return 1.002f; }       // tamaño del display; 1.002 no parpadea contra el portador
 }

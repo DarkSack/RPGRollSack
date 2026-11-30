@@ -1,22 +1,34 @@
 package com.sack.rpgroll.utilities.device;
 
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.event.DevicePlaceEvent;
+import com.sack.rpgroll.utilities.energy.CableType;
+import com.sack.rpgroll.utilities.energy.EnergyConfig;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
+import org.bukkit.GameMode;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashMap;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 class DeviceListenerTest {
@@ -41,12 +53,235 @@ class DeviceListenerTest {
         when(e.getPlayer()).thenReturn(p);
         when(e.getBlockPlaced()).thenReturn(block);
         var listener = new DeviceListener(service, new ChunkIndex(), items, registry,
-                new PlacementRules(50, 16, Set.of()), mock(TrustRepository.class), mock(LangManager.class), null,
+                new PlacementRules(50, 16, 2000, 256, Set.of()), mock(TrustRepository.class), mock(LangManager.class), null,
                 ev -> ((DevicePlaceEvent) ev).setCancelled(true));
 
         listener.onPlace(e);
 
         verify(e).setCancelled(true);
         verify(service, never()).place(any(), any(), any(), any());
+    }
+
+    // --- Fase 2, Tarea 5: romper con clic izquierdo un portador BARRIER ---
+
+    private final DeviceService service = mock(DeviceService.class);
+    private final ChunkIndex index = new ChunkIndex();
+    private final World world = mock(World.class);
+
+    private Device at(int x, Material carrier, UUID owner) {
+        DeviceType type = mock(DeviceType.class);
+        when(type.carrier()).thenReturn(carrier);
+        Device d = new Device(UUID.randomUUID(), type, new BlockPos("w", x, 64, 0), owner, "PRIVATE",
+                DeviceState.OFF, new HashMap<>(), new DeviceInventory(0, null));
+        index.put(d);
+        return d;
+    }
+
+    private Block block(int x) {
+        when(world.getName()).thenReturn("w");
+        Block b = mock(Block.class);
+        when(b.getWorld()).thenReturn(world);
+        when(b.getX()).thenReturn(x);
+        when(b.getY()).thenReturn(64);
+        when(b.getZ()).thenReturn(0);
+        return b;
+    }
+
+    private static PlayerInteractEvent leftClick(Player p, Block b) {
+        PlayerInteractEvent e = mock(PlayerInteractEvent.class);
+        when(e.getAction()).thenReturn(Action.LEFT_CLICK_BLOCK);
+        when(e.getHand()).thenReturn(EquipmentSlot.HAND);
+        when(e.getClickedBlock()).thenReturn(b);
+        when(e.getPlayer()).thenReturn(p);
+        return e;
+    }
+
+    private static Player survival(UUID id, boolean canBreak) {
+        Player p = mock(Player.class);
+        when(p.getUniqueId()).thenReturn(id);
+        when(p.getGameMode()).thenReturn(GameMode.SURVIVAL);
+        when(p.hasPermission("rpgutilities.machine.break")).thenReturn(canBreak);
+        return p;
+    }
+
+    private DeviceListener listener(boolean protectionAllows) {
+        var l = new DeviceListener(service, index, mock(UtilitiesItems.class), mock(UtilitiesRegistry.class),
+                new PlacementRules(50, 16, 2000, 256, Set.of()), mock(TrustRepository.class), mock(LangManager.class), null,
+                ev -> { });
+        l.protection((pl, b) -> protectionAllows);
+        return l;
+    }
+
+    @Test void leftClickOnBarrierCarrierBreaksWithPermission() {
+        UUID owner = UUID.randomUUID();
+        Device cable = at(1, Material.BARRIER, owner);
+        Device stone = at(2, Material.STONE, owner);
+        Player p = survival(owner, true);
+        PlayerInteractEvent onCable = leftClick(p, block(1));
+        PlayerInteractEvent onStone = leftClick(p, block(2));
+
+        listener(true).onInteract(onCable);
+        listener(true).onInteract(onStone);
+
+        verify(service).breakDevice(cable, p);
+        verify(onCable).setCancelled(true);
+        verify(service, never()).breakDevice(eq(stone), any()); // ese se rompe como bloque, por BlockBreakEvent
+        verify(onStone, never()).setCancelled(true);
+    }
+
+    @Test void leftClickWithoutPermissionOrProtectionDoesNothing() {
+        UUID owner = UUID.randomUUID();
+        Device cable = at(1, Material.BARRIER, owner);
+        PlayerInteractEvent noPerm = leftClick(survival(owner, false), block(1));
+        PlayerInteractEvent stranger = leftClick(survival(UUID.randomUUID(), true), block(1));
+        PlayerInteractEvent protectedArea = leftClick(survival(owner, true), block(1));
+        Player creative = survival(owner, true);
+        when(creative.getGameMode()).thenReturn(GameMode.CREATIVE);
+        PlayerInteractEvent inCreative = leftClick(creative, block(1));
+
+        listener(true).onInteract(noPerm);
+        listener(true).onInteract(stranger);
+        listener(false).onInteract(protectedArea);
+        listener(true).onInteract(inCreative); // en creativo la barrera se rompe sola: va por onBreak
+
+        verify(service, never()).breakDevice(any(), any());
+        verify(noPerm).setCancelled(true);
+        verify(inCreative, never()).setCancelled(true);
+        assertTrue(index.byId(cable.id).isPresent());
+    }
+
+    /** Fallo F1 del banco de la fase 2: agachado y con un bloque se coloca contra la pieza, como con un cofre. */
+    @Test void sneakingWithABlockPlacesInsteadOfOpeningTheMenu() {
+        UUID owner = UUID.randomUUID();
+        at(1, Material.BARRIER, owner);
+        Player sneaking = survival(owner, true);
+        when(sneaking.isSneaking()).thenReturn(true);
+        PlayerInteractEvent place = rightClick(sneaking, block(1), true);
+        PlayerInteractEvent toolOrEmptyHand = rightClick(sneaking, block(1), false);
+        PlayerInteractEvent standing = rightClick(survival(owner, true), block(1), true);
+
+        listener(true).onInteract(place);
+        listener(true).onInteract(toolOrEmptyHand);
+        listener(true).onInteract(standing);
+
+        verify(place, never()).setCancelled(true);
+        verify(toolOrEmptyHand).setCancelled(true); // un hacha cambiaría el bloque portador
+        verify(standing).setCancelled(true);
+    }
+
+    /** La mano secundaria no abre el menú, pero tampoco actúa: un hacha le quitaría la cera al portador. */
+    @Test void offHandToolCannotChangeTheCarrier() {
+        UUID owner = UUID.randomUUID();
+        at(1, Material.WAXED_COPPER_GRATE, owner);
+        Player sneaking = survival(owner, true);
+        when(sneaking.isSneaking()).thenReturn(true);
+        PlayerInteractEvent axe = rightClick(sneaking, block(1), false);
+        PlayerInteractEvent blockSneaking = rightClick(sneaking, block(1), true);
+        PlayerInteractEvent blockStanding = rightClick(survival(owner, true), block(1), true);
+        LangManager lang = mock(LangManager.class);
+        var listener = new DeviceListener(service, index, mock(UtilitiesItems.class), mock(UtilitiesRegistry.class),
+                new PlacementRules(50, 16, 2000, 256, Set.of()), mock(TrustRepository.class), lang, null, ev -> { });
+
+        for (PlayerInteractEvent e : new PlayerInteractEvent[] {axe, blockSneaking, blockStanding}) {
+            when(e.getHand()).thenReturn(EquipmentSlot.OFF_HAND);
+            listener.onInteract(e);
+        }
+
+        verify(axe).setCancelled(true);
+        verify(blockSneaking, never()).setCancelled(true);
+        verify(blockStanding).setCancelled(true);
+        verifyNoInteractions(lang); // ni menú ni un segundo aviso: eso lo hace la mano principal
+    }
+
+    private static PlayerInteractEvent rightClick(Player p, Block b, boolean blockInHand) {
+        PlayerInteractEvent e = mock(PlayerInteractEvent.class);
+        when(e.getAction()).thenReturn(Action.RIGHT_CLICK_BLOCK);
+        when(e.getHand()).thenReturn(EquipmentSlot.HAND);
+        when(e.getClickedBlock()).thenReturn(b);
+        when(e.getPlayer()).thenReturn(p);
+        when(e.isBlockInHand()).thenReturn(blockInHand);
+        return e;
+    }
+
+    // --- Corrección de la Tarea 5: pruebas de protección de otros módulos y límites de cables ---
+
+    /** Lo que hace Protection.canBreak mientras lanza su rotura de prueba (sin servidor no se puede llamar). */
+    @SuppressWarnings("unchecked")
+    private static void probing(boolean on) throws Exception {
+        var f = com.sack.rpgroll.common.block.Protection.class.getDeclaredField("TESTING");
+        f.setAccessible(true);
+        ((ThreadLocal<Boolean>) f.get(null)).set(on);
+    }
+
+    private BlockBreakEvent probe(Player p, Block b) throws Exception {
+        BlockBreakEvent e = mock(BlockBreakEvent.class);
+        when(e.getBlock()).thenReturn(b);
+        when(e.getPlayer()).thenReturn(p);
+        probing(true);
+        try {
+            listener(true).onBreak(e);
+        } finally {
+            probing(false);
+        }
+        return e;
+    }
+
+    @Test void testBreakByStrangerIsDenied() throws Exception {
+        at(1, Material.BARRIER, UUID.randomUUID());
+        BlockBreakEvent e = probe(survival(UUID.randomUUID(), true), block(1));
+        verify(e).setCancelled(true); // un refuerzo o un candado ajeno no puede tomar la máquina
+        verify(service, never()).breakDevice(any(), any());
+    }
+
+    @Test void testBreakByOwnerIsAllowed() throws Exception {
+        UUID owner = UUID.randomUUID();
+        at(1, Material.BARRIER, owner);
+        BlockBreakEvent e = probe(survival(owner, true), block(1));
+        verify(e, never()).setCancelled(true); // así pasa la prueba de protección de su propio clic izquierdo
+        verify(service, never()).breakDevice(any(), any());
+    }
+
+    private BlockPlaceEvent place(DeviceType type, Player p, int x) {
+        UtilitiesItems items = mock(UtilitiesItems.class);
+        UtilitiesRegistry registry = mock(UtilitiesRegistry.class);
+        ItemStack stack = mock(ItemStack.class);
+        String id = type.id();
+        when(items.idOf(stack)).thenReturn(Optional.of(id));
+        when(registry.get(id)).thenReturn(Optional.of(type));
+        Block b = block(x);
+        BlockPlaceEvent e = mock(BlockPlaceEvent.class);
+        when(e.getItemInHand()).thenReturn(stack);
+        when(e.getPlayer()).thenReturn(p);
+        when(e.getBlockPlaced()).thenReturn(b);
+        new DeviceListener(service, index, items, registry, new PlacementRules(50, 1, 50, 2, Set.of()),
+                mock(TrustRepository.class), mock(LangManager.class), null, ev -> { }).onPlace(e);
+        return e;
+    }
+
+    private Device put(DeviceType type, int x, UUID owner) {
+        Device d = new Device(UUID.randomUUID(), type, new BlockPos("w", x, 64, 0), owner, "PRIVATE",
+                DeviceState.OFF, new HashMap<>(), new DeviceInventory(0, null));
+        index.put(d);
+        return d;
+    }
+
+    @Test void cablesHaveTheirOwnPlacementLimits() {
+        UUID owner = UUID.randomUUID();
+        Player p = mock(Player.class);
+        when(p.getUniqueId()).thenReturn(owner);
+        when(p.hasPermission(anyString())).thenReturn(true);
+        when(p.hasPermission("rpgutilities.bypass")).thenReturn(false);
+        DeviceType furnace = mock(DeviceType.class);
+        when(furnace.id()).thenReturn("furnace");
+        DeviceType cable = new CableType(1, EnergyConfig.DEFAULTS);
+        put(cable, 1, owner);
+
+        verify(place(furnace, p, 5), never()).setCancelled(true); // el cable no gasta el límite de dispositivos
+        put(furnace, 2, owner);
+        verify(place(furnace, p, 6)).setCancelled(true);          // límite de dispositivos por chunk: 1
+
+        verify(place(cable, p, 7), never()).setCancelled(true);
+        put(cable, 3, owner);
+        verify(place(cable, p, 8)).setCancelled(true);            // límite de cables por chunk: 2
     }
 }

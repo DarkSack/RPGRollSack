@@ -26,9 +26,11 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Logger;
+import org.bukkit.inventory.ItemStack;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
@@ -46,9 +48,10 @@ class FlusherTest {
 
     @BeforeEach void setUp() throws Exception {
         db = Database.open(Dialect.SQLITE, "jdbc:sqlite:" + dir.resolve("data.db"), "", "", Logger.getAnonymousLogger(),
-                List.of(new CoreMigrations()));
+                List.of(new CoreMigrations(), new com.sack.rpgroll.utilities.energy.EnergyMigrations()));
         repo = new DeviceRepository(db);
         when(type.id()).thenReturn("furnace");
+        when(type.accepts(anyInt(), any())).thenReturn(true);
         service = new DeviceService(db, repo, null, new AuditLog(db), index, null, null, null, null, null, main, null,
                 null, null, null);
         flusher = new Flusher(index, service);
@@ -73,6 +76,35 @@ class FlusherTest {
 
     private DeviceState stored(Device d) {
         return repo.loadById(d.id).join().orElseThrow().state();
+    }
+
+    @Test void onePeriodicFlushWritesDevicesAndItemEnergy() {
+        var charge = new com.sack.rpgroll.utilities.energy.charge.ItemEnergyRepository(db, main);
+        charge.registerType("battery_portable", 10_000);
+        UUID reserve = UUID.randomUUID();
+        ItemStack bat = mock(ItemStack.class);
+        var pdc = mock(org.bukkit.persistence.PersistentDataContainer.class);
+        when(bat.getAmount()).thenReturn(1);
+        when(bat.getPersistentDataContainer()).thenReturn(pdc);
+        when(pdc.get(new org.bukkit.NamespacedKey("rpgroll_utilities", "id"),
+                org.bukkit.persistence.PersistentDataType.STRING)).thenReturn("battery_portable");
+        when(pdc.get(new org.bukkit.NamespacedKey("rpgroll_utilities", "charge"),
+                org.bukkit.persistence.PersistentDataType.STRING)).thenReturn(reserve.toString());
+        charge.idOf(bat);
+        settle();
+        assertEquals(700, charge.insert(reserve, 700, false));
+        Device d = placed(1, DeviceState.OFF);
+        d.setState(DeviceState.ON);
+
+        flusher = new Flusher(index, service, charge::flush);
+        flusher.run(); // la misma llamada del runTaskTimer
+        settle();
+
+        assertEquals(DeviceState.ON, stored(d));
+        var fresh = new com.sack.rpgroll.utilities.energy.charge.ItemEnergyRepository(db, main);
+        var f = fresh.stored(reserve);
+        settle();
+        assertEquals(700L, f.join());
     }
 
     @Test void changeDuringFlushWindowStaysDirty() {

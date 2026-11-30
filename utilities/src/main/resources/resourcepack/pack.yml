@@ -1,0 +1,8 @@
+# Modelos de RPGRoll-Utilities, generados con utilities/art/fase2/construir.py (skill minecraft-models).
+id: rpgroll-utilities
+name: rpgroll-utilities
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_utilities
+priority: 25
+description: 'Modelos de RPGRoll-Utilities'

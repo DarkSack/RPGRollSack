@@ -8,6 +8,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBurnEvent;
+import org.bukkit.event.block.BlockDispenseEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockFadeEvent;
 import org.bukkit.event.block.BlockFormEvent;
@@ -119,6 +120,14 @@ public final class DeviceGuardListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onForm(BlockFormEvent e) {
         cancelIfCarrier(e.getBlock(), e);
+    }
+
+    /** Un cubo con agua (también los de peces) anegaría el portador: la rejilla y la barrera lo admiten. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onDispense(BlockDispenseEvent e) {
+        if (e.getItem().getType().name().endsWith("_BUCKET") && e.getBlock().getBlockData() instanceof Directional d) {
+            cancelIfCarrier(e.getBlock().getRelative(d.getFacing()), e);
+        }
     }
 
     private void cancelIfCarrier(Block b, Cancellable e) {

@@ -28,6 +28,8 @@ public final class Device implements DeviceView {
     public long lastTick;
     public boolean dirty;
     public boolean busy;
+    /** Aviso de cambio de estado, en el hilo principal; lo pone DeviceService al entrar en juego. */
+    Runnable stateChanged = () -> { };
 
     public Device(UUID id, DeviceType type, BlockPos pos, UUID owner, String access, DeviceState state,
             Map<String, String> data, DeviceInventory inventory) {
@@ -39,6 +41,7 @@ public final class Device implements DeviceView {
         this.state = state;
         this.data = data;
         this.inventory = inventory;
+        if (type != null && inventory != null) inventory.setFilter(type::accepts); // accepts(int, ItemStack): por ranura
     }
 
     private static final Gson GSON = new Gson();
@@ -90,7 +93,12 @@ public final class Device implements DeviceView {
     @Override public UUID owner() { return owner; }
     @Override public Location location() { return new Location(Bukkit.getWorld(pos.world()), pos.x(), pos.y(), pos.z()); }
     @Override public DeviceState state() { return state; }
-    @Override public void setState(DeviceState s) { state = s; dirty = true; }
+    @Override public void setState(DeviceState s) {
+        boolean changed = state != s;
+        state = s;
+        dirty = true;
+        if (changed) stateChanged.run();
+    }
     @Override public String data(String key) { return data.get(key); }
     @Override public void data(String key, String value) { data.put(key, value); dirty = true; }
     @Override public ItemHandler items() { return inventory; }

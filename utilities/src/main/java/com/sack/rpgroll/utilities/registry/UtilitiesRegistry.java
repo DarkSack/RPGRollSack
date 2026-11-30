@@ -1,6 +1,8 @@
 package com.sack.rpgroll.utilities.registry;
 
 import com.sack.rpgroll.utilities.api.DeviceType;
+import com.sack.rpgroll.utilities.api.EnergyRole;
+import com.sack.rpgroll.utilities.api.EnergySpec;
 import com.sack.rpgroll.utilities.api.MenuSection;
 import org.bukkit.Material;
 import org.bukkit.plugin.Plugin;
@@ -23,6 +25,7 @@ public final class UtilitiesRegistry {
     private final Predicate<Material> isContainer;
     private final Map<String, Entry> types = new ConcurrentHashMap<>();
     private final Map<String, Section> sections = new ConcurrentHashMap<>();
+    private final java.util.Set<String> reserved = ConcurrentHashMap.newKeySet();
 
     /** @param isContainer si el estado por defecto del material es un Container (inyectable: sin servidor no se puede mirar) */
     public UtilitiesRegistry(Predicate<Material> isContainer) {
@@ -34,6 +37,9 @@ public final class UtilitiesRegistry {
         if (id == null || !ID.matcher(id).matches()) {
             throw new IllegalArgumentException("Id de dispositivo inválido: " + id);
         }
+        if (reserved.contains(id)) { // un material con el mismo PDC se tomaría por este dispositivo
+            throw new IllegalArgumentException("Id reservado (es un material): " + id);
+        }
         Material c = type.carrier();
         if (!c.isBlock() || !c.isSolid() || c.hasGravity() || isContainer.test(c)) {
             throw new IllegalArgumentException("Portador inválido para " + id + ": " + c);
@@ -42,9 +48,23 @@ public final class UtilitiesRegistry {
         if (size < 0 || size > 54 || size % 9 != 0) { // el menú muestra filas completas de un cofre doble como mucho
             throw new IllegalArgumentException("inventorySize de " + id + " debe ser múltiplo de 9 entre 0 y 54: " + size);
         }
+        if (type.plainDrop()) { // sin fila ni inventario que conservar al romperlo: solo cables o dispositivos sin energía
+            if (size > 0) {
+                throw new IllegalArgumentException("plainDrop de " + id + " exige inventorySize 0: " + size);
+            }
+            EnergySpec e = type.energy();
+            if (e != null && e.role() != EnergyRole.CABLE) {
+                throw new IllegalArgumentException("plainDrop de " + id + " solo vale con rol CABLE: " + e.role());
+            }
+        }
         if (types.putIfAbsent(id, new Entry(owner, type)) != null) {
             throw new IllegalArgumentException("Dispositivo duplicado: " + id);
         }
+    }
+
+    /** Ids que ya usan otros ítems de Utilities (los materiales): ningún dispositivo puede llevarlos. */
+    public void reserve(java.util.Collection<String> ids) {
+        reserved.addAll(ids);
     }
 
     public void registerSection(Plugin owner, MenuSection s) {

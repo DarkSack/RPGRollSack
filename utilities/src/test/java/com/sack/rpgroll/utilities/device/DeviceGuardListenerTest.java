@@ -1,15 +1,18 @@
 package com.sack.rpgroll.utilities.device;
 
 import com.sack.rpgroll.utilities.device.DeviceGuardListener.ExplosionPolicy;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.Directional;
+import org.bukkit.event.block.BlockDispenseEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.entity.Enderman;
 import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -100,6 +103,38 @@ class DeviceGuardListenerTest {
         when(e.getEntity()).thenReturn(enderman);
         new DeviceGuardListener(index, service, ExplosionPolicy.IMMUNE).onEntityChangeBlock(e);
         verify(e).setCancelled(true);
+    }
+
+    /** Dispensador en x=4 mirando al este. */
+    private BlockDispenseEvent dispense(Material item) {
+        Block dispenser = block(4, 64, 0);
+        Directional facing = mock(Directional.class);
+        when(facing.getFacing()).thenReturn(BlockFace.EAST);
+        when(dispenser.getBlockData()).thenReturn(facing);
+        ItemStack stack = mock(ItemStack.class);
+        when(stack.getType()).thenReturn(item);
+        BlockDispenseEvent e = mock(BlockDispenseEvent.class);
+        when(e.getBlock()).thenReturn(dispenser);
+        when(e.getItem()).thenReturn(stack);
+        return e;
+    }
+
+    @Test void dispenserCannotWaterlogACarrier() {
+        var guard = new DeviceGuardListener(index, service, ExplosionPolicy.IMMUNE);
+        var free = dispense(Material.WATER_BUCKET);
+        guard.onDispense(free);
+        verify(free, never()).setCancelled(true);
+        carrierAt(5, 64, 0);
+        for (Material m : List.of(Material.WATER_BUCKET, Material.COD_BUCKET)) {
+            var e = dispense(m);
+            guard.onDispense(e);
+            verify(e).setCancelled(true);
+        }
+        for (Material m : List.of(Material.BUCKET, Material.ARROW)) { // el cubo vacío sí puede sacar el agua
+            var e = dispense(m);
+            guard.onDispense(e);
+            verify(e, never()).setCancelled(true);
+        }
     }
 
     /** Pistón en x=3 mirando al este; el bloque pegajoso en x=5 se mueve a x=4. */

@@ -1,8 +1,12 @@
 package com.sack.rpgroll.utilities.scheduler;
 
 import com.sack.rpgroll.utilities.api.DeviceState;
+import com.sack.rpgroll.utilities.api.DeviceType;
+import com.sack.rpgroll.utilities.api.DeviceView;
 import com.sack.rpgroll.utilities.audit.AuditLog;
 import com.sack.rpgroll.utilities.device.Device;
+import com.sack.rpgroll.utilities.device.DeviceInventory;
+import org.bukkit.Material;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -12,6 +16,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.DoubleSupplier;
+import java.util.function.LongConsumer;
 import java.util.function.LongSupplier;
 
 /**
@@ -37,6 +42,8 @@ public final class UtilitiesScheduler implements Runnable, TickRegistry {
     private final List<Device> queue = new ArrayList<>();
     private final Map<UUID, Device> registered = new HashMap<>();
     private final Set<UUID> sleeping = new HashSet<>();
+    /** Tareas de sistema por nombre; van en la cola como dispositivos sin posición. */
+    private final Map<String, Device> systemTasks = new HashMap<>();
     private int cursor;
     private boolean running;
 
@@ -81,6 +88,59 @@ public final class UtilitiesScheduler implements Runnable, TickRegistry {
         }
     }
 
+    /**
+     * Hilo principal. Tarea periódica del propio plugin (la red de energía, refrescos): entra en la misma cola, con el
+     * mismo presupuesto y round robin que los dispositivos, y como esencial (en SLOW dobla el intervalo y en PAUSE
+     * sigue). {@code task} recibe los ticks transcurridos desde su última vez. Con un nombre ya usado reemplaza a la
+     * anterior (así un recargo cambia el intervalo). Si lanza, se audita la primera vez y sigue en la cola.
+     */
+    public void addSystemTask(String name, int intervalTicks, LongConsumer task) {
+        if (intervalTicks <= 0) {
+            throw new IllegalArgumentException("intervalo de tarea de sistema <= 0: " + intervalTicks);
+        }
+        Device old = systemTasks.remove(name);
+        if (old != null) {
+            unregister(old.id);
+        }
+        Device d = new Device(UUID.randomUUID(), new SystemTask(name, intervalTicks, task), null, null, "PRIVATE",
+                DeviceState.ON, new HashMap<>(), new DeviceInventory(0, null));
+        systemTasks.put(name, d);
+        register(d);
+    }
+
+    /** Una tarea de sistema vestida de tipo de dispositivo, para usar la cola tal cual. */
+    private final class SystemTask implements DeviceType {
+        private final String name;
+        private final int interval;
+        private final LongConsumer task;
+        private boolean failing;
+
+        SystemTask(String name, int interval, LongConsumer task) {
+            this.name = name;
+            this.interval = interval;
+            this.task = task;
+        }
+
+        @Override public String id() { return "system:" + name; }
+        @Override public int tier() { return 0; }
+        @Override public Material carrier() { return null; }
+        @Override public int tickInterval() { return interval; }
+
+        @Override public void tick(DeviceView device, long elapsedTicks) {
+            try {
+                task.accept(elapsedTicks);
+                failing = false;
+            } catch (Throwable e) {
+                // a diferencia de un dispositivo no se saca de la cola: la red no puede pararse por un ciclo malo
+                // (y fail() la sacaría de registered pero no de systemTasks: stats().active() saldría negativo)
+                if (!failing) {
+                    failing = true;
+                    audit.record("-", "scheduler.task.error", name, e.getClass().getName() + ": " + e.getMessage());
+                }
+            }
+        }
+    }
+
     /** No se tickea hasta {@link #wake}. */
     public void sleep(UUID id) {
         if (registered.containsKey(id)) {
@@ -104,7 +164,8 @@ public final class UtilitiesScheduler implements Runnable, TickRegistry {
     }
 
     public Stats stats() {
-        return new Stats(registered.size() - sleeping.size(), sleeping.size(), lastTickNanos, overBudget);
+        return new Stats(registered.size() - sleeping.size() - systemTasks.size(), sleeping.size(), lastTickNanos,
+                overBudget);
     }
 
     private void compact() {

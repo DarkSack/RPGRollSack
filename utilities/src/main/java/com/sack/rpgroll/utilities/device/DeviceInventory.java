@@ -20,6 +20,11 @@ public final class DeviceInventory implements ItemHandler {
         this.cache = new byte[size][];
     }
 
+    /** Qué puede entrar en cada ranura; null = todo. Lo pone el dispositivo según su tipo. */
+    private java.util.function.BiPredicate<Integer, ItemStack> filter;
+
+    public void setFilter(java.util.function.BiPredicate<Integer, ItemStack> filter) { this.filter = filter; }
+
     public boolean changed() { return changed; }
 
     public void setChanged(boolean c) { changed = c; }
@@ -37,6 +42,14 @@ public final class DeviceInventory implements ItemHandler {
     }
 
     @Override public int insert(ItemStack stack, boolean simulate) {
+        return put(stack, simulate, filter);
+    }
+
+    @Override public int insertInternal(ItemStack stack, boolean simulate) {
+        return put(stack, simulate, null);
+    }
+
+    private int put(ItemStack stack, boolean simulate, java.util.function.BiPredicate<Integer, ItemStack> filter) {
         if (stacks.empty(stack)) {
             return 0;
         }
@@ -44,7 +57,7 @@ public final class DeviceInventory implements ItemHandler {
         int left = stack.getAmount();
         int max = stacks.maxStack(stack);
         for (int i = 0; i < t.length && left > 0; i++) {
-            if (t[i] != null && stacks.similar(t[i], stack)) {
+            if (t[i] != null && stacks.similar(t[i], stack) && (filter == null || filter.test(i, stack))) {
                 int add = Math.min(left, max - t[i].getAmount());
                 if (add > 0) {
                     t[i] = stacks.withAmount(t[i], t[i].getAmount() + add);
@@ -54,7 +67,7 @@ public final class DeviceInventory implements ItemHandler {
             }
         }
         for (int i = 0; i < t.length && left > 0; i++) {
-            if (t[i] == null) {
+            if (t[i] == null && (filter == null || filter.test(i, stack))) {
                 int add = Math.min(left, max);
                 t[i] = stacks.withAmount(stack, add);
                 if (!simulate) touch(i);

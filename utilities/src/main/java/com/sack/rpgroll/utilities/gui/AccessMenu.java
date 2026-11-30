@@ -8,6 +8,8 @@ import com.sack.rpgroll.utilities.device.ChunkIndex;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.TrustRepository;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -86,7 +88,7 @@ public final class AccessMenu extends InventoryGUI {
         if (!loading && people.isEmpty()) {
             lore.add(lang.component("menu.access.trusted_none"));
         }
-        people.forEach(u -> lore.add(Component.text(DeviceMenu.nameOf(u))));
+        people.forEach(u -> lore.add(Component.text(DeviceMenu.nameOf(u), NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false)));
         lore.add(lang.component("menu.access.trusted_hint"));
         setItem(TRUSTED, MenuSkin.get(MainMenu.MODULE).button(new ItemBuilder(Material.PLAYER_HEAD)
                 .setName(lang.component("menu.access.trusted")).setLore(lore).build()));

@@ -12,6 +12,9 @@ permissions:
   rpgutilities.use:
     description: Usar RPGRoll-Utilities
     default: true
+  rpgutilities.energy.use:
+    description: Usar el medidor de energía
+    default: true
   rpgutilities.machine.place:
     description: Colocar dispositivos
     default: true

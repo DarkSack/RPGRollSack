@@ -14,6 +14,28 @@ place:
 device:
   debug_buffer:
     name: "Buffer de diagnóstico"
+  energy_cable_t1:
+    name: "Cabo de energia I"
+  energy_cable_t2:
+    name: "Cabo de energia II"
+  energy_cable_t3:
+    name: "Cabo de energia III"
+  gen_coal:
+    name: "Gerador a carvão"
+  solar_panel:
+    name: "Painel solar"
+  gen_lava:
+    name: "Gerador de lava"
+  gen_biomass:
+    name: "Gerador de biomassa"
+  energy_cell:
+    name: "Célula de energia"
+  battery_bank:
+    name: "Banco de baterias"
+  accumulator_industrial:
+    name: "Acumulador industrial"
+  charging_station:
+    name: "Estação de carga"
   access-denied: "&cVocê não tem acesso a este dispositivo."
   menu-unavailable: "&eO menu do dispositivo ainda não está disponível."
 prompt:
@@ -54,6 +76,14 @@ menu:
     info_pos: "&7Posição: &f{world} {x} {y} {z}"
     truncated: "&7Este dispositivo tem {size} espaços; aqui aparecem os primeiros {shown}."
     gone: "&cO dispositivo não está mais disponível."
+    energy: "&eEnergia: &f{stored} / {capacity} RE"
+    energy_bar: "&8[{bar}&8]"
+    energy_full: "&a■"
+    energy_empty: "&7□"
+    mode: "&eModo: &f{mode}"
+    mode_fill: "Carregar o item"
+    mode_drain: "Esvaziar o item"
+    mode_hint: "&7Clique para trocar de modo."
   access:
     title: "Acesso ao dispositivo"
     current: "&eAcesso atual: &f{access}"
@@ -131,6 +161,7 @@ rpgu:
     explosions: "security.yml explosions: '{value}' não é immune nem break."
     storage: "storage.yml type: '{value}' não é sqlite nem mysql."
     performance: "performance.yml: os orçamentos devem ser positivos e os limites crescentes."
+    energy: "energy.yml: '{key}' não é válido; usa-se o valor padrão."
     lang_missing: "Falta o texto {key}."
   backup:
     done: "&aCópia criada: &f{name}"
@@ -154,7 +185,7 @@ rpgu:
     line: "&7{line}"
   help:
     player: "&e/rpgu menu&7, &e/rpgu status&7, &e/rpgu trust <jogador>&7, &e/rpgu untrust <jogador>"
-    admin: "&6Admin: &7reload, give, inspect, debug, performance, modules, integrations, validate, backup, restore, machine, audit"
+    admin: "&6Admin: &7reload, give, inspect, debug, performance, modules, integrations, validate, backup, restore, machine, audit, admin energy set|add <n>, admin network inspect"
   row:
     item_form: "em forma de item"
     pos: "{world} {x} {y} {z}"
@@ -169,3 +200,151 @@ rpgu:
     removed: "&a{player} não é mais de confiança."
 backup:
   mysql: "Com MySQL use mysqldump; as cópias integradas são só de SQLite."
+energy:
+  meter:
+    network: "&6Rede {id}: &f{nodes} &7dispositivos, carga &f{stored} / {capacity} RE&7, movido &f{moved} RE&7, passagem &f{throughput} RE/t"
+    device: "&7{type}: &f{stored} / {capacity} RE &7({role})"
+    no_network: "&eNão está conectado a nenhuma rede."
+    no_permission: "&cVocê não tem permissão para usar o medidor."
+  role:
+    PRODUCER: "Produtor"
+    CONSUMER: "Consumidor"
+    STORAGE: "Armazenamento"
+    CABLE: "Cabo"
+  admin:
+    usage: "&eUso: /rpgu admin energy set <quantidade> | add <quantidade> | network inspect (olhando para a peça)"
+    none: "&eVocê não está olhando para um dispositivo com energia."
+    done: "&a{type}: {before} → {after} RE."
+    network:
+      none: "&eVocê não está olhando para um cabo nem para um dispositivo em uma rede."
+      head: "&6Rede {id}: &f{nodes} &7dispositivos, carga &f{stored} / {capacity} RE&7, movido &f{moved} RE&7, passagem &f{throughput} RE/t"
+      node: "&7- {type} em &f{pos}&7: &f{stored} RE"
+item:
+  energy_meter:
+    name: "Medidor de energia"
+  battery_portable:
+    name: "Bateria portátil"
+  device:
+    charge: "&7Carga: &f{stored} / {capacity} RE"
+# Materiais técnicos e blocos compactados (materials.yml).
+material:
+  dust_iron:
+    name: "Pó de ferro"
+  dust_gold:
+    name: "Pó de ouro"
+  dust_copper:
+    name: "Pó de cobre"
+  dust_coal:
+    name: "Pó de carvão"
+  dust_diamond:
+    name: "Pó de diamante"
+  dust_obsidian:
+    name: "Pó de obsidiana"
+  plate_metal:
+    name: "Placa metálica"
+  gear:
+    name: "Engrenagem"
+  screw:
+    name: "Parafuso"
+  rod:
+    name: "Haste"
+  wire:
+    name: "Fio"
+  coil:
+    name: "Bobina"
+  circuit_basic:
+    name: "Circuito básico"
+  casing_basic:
+    name: "Carcaça básica"
+  ingot_steel:
+    name: "Lingote de aço"
+  ingot_bronze:
+    name: "Lingote de bronze"
+  alloy_conductive:
+    name: "Liga condutora"
+  alloy_reinforced:
+    name: "Liga reforçada"
+  plate_industrial:
+    name: "Placa industrial"
+  circuit_advanced:
+    name: "Circuito avançado"
+  motor:
+    name: "Motor"
+  piston_industrial:
+    name: "Pistão industrial"
+  cell_component:
+    name: "Componente de célula"
+  electronic_component:
+    name: "Componente eletrônico"
+  casing_industrial:
+    name: "Carcaça industrial"
+  processor:
+    name: "Processador"
+  processor_advanced:
+    name: "Processador avançado"
+  casing_advanced:
+    name: "Carcaça avançada"
+  crystal_energy:
+    name: "Cristal de energia"
+  alloy_ender:
+    name: "Liga de ender"
+  compressed_cobblestone_x1:
+    name: "Pedregulho compactado ×1"
+  compressed_cobblestone_x2:
+    name: "Pedregulho compactado ×2"
+  compressed_cobblestone_x3:
+    name: "Pedregulho compactado ×3"
+  compressed_cobblestone_x4:
+    name: "Pedregulho compactado ×4"
+  compressed_cobblestone_x5:
+    name: "Pedregulho compactado ×5"
+  compressed_dirt_x1:
+    name: "Terra compactada ×1"
+  compressed_dirt_x2:
+    name: "Terra compactada ×2"
+  compressed_dirt_x3:
+    name: "Terra compactada ×3"
+  compressed_dirt_x4:
+    name: "Terra compactada ×4"
+  compressed_dirt_x5:
+    name: "Terra compactada ×5"
+  compressed_gravel_x1:
+    name: "Cascalho compactado ×1"
+  compressed_gravel_x2:
+    name: "Cascalho compactado ×2"
+  compressed_gravel_x3:
+    name: "Cascalho compactado ×3"
+  compressed_gravel_x4:
+    name: "Cascalho compactado ×4"
+  compressed_gravel_x5:
+    name: "Cascalho compactado ×5"
+  compressed_sand_x1:
+    name: "Areia compactada ×1"
+  compressed_sand_x2:
+    name: "Areia compactada ×2"
+  compressed_sand_x3:
+    name: "Areia compactada ×3"
+  compressed_sand_x4:
+    name: "Areia compactada ×4"
+  compressed_sand_x5:
+    name: "Areia compactada ×5"
+  compressed_netherrack_x1:
+    name: "Netherrack compactado ×1"
+  compressed_netherrack_x2:
+    name: "Netherrack compactado ×2"
+  compressed_netherrack_x3:
+    name: "Netherrack compactado ×3"
+  compressed_netherrack_x4:
+    name: "Netherrack compactado ×4"
+  compressed_netherrack_x5:
+    name: "Netherrack compactado ×5"
+  compressed_cobbled_deepslate_x1:
+    name: "Pedregulho de ardósia compactado ×1"
+  compressed_cobbled_deepslate_x2:
+    name: "Pedregulho de ardósia compactado ×2"
+  compressed_cobbled_deepslate_x3:
+    name: "Pedregulho de ardósia compactado ×3"
+  compressed_cobbled_deepslate_x4:
+    name: "Pedregulho de ardósia compactado ×4"
+  compressed_cobbled_deepslate_x5:
+    name: "Pedregulho de ardósia compactado ×5"
