@@ -105,6 +105,8 @@ public final class ConstructionEngine {
         boolean completing;
         int completeFailures;
         long lastComplete;
+        /** La construcción a registrar, igual en cada reintento: así la base reconoce la que ya guardó. */
+        BuildRecord record;
         /** Última comprobación de la protección de la zona. */
         long lastGuard;
         /** Mejora: bloques de la construcción original por posición ({@link #key}); vacío en las demás. */
@@ -673,9 +675,11 @@ public final class ConstructionEngine {
         save(p);
         long at = System.currentTimeMillis();
         // Una reparación no crea construcción: la que ya había toma la fecha nueva y su módulo sigue igual.
-        BuildRecord rec = p.kind() == ProjectKind.REPAIR ? null : new BuildRecord(UUID.randomUUID(), p.id(),
-                p.structure(), p.owner(), p.world(), p.x(), p.y(), p.z(), p.rotation(), box(p, run.def.blocks()), at,
-                p.sourceHash());
+        if (p.kind() != ProjectKind.REPAIR && run.record == null) {
+            run.record = new BuildRecord(UUID.randomUUID(), p.id(), p.structure(), p.owner(), p.world(), p.x(), p.y(),
+                    p.z(), p.rotation(), box(p, run.def.blocks()), at, p.sourceHash());
+        }
+        BuildRecord rec = run.record;
         CompletableFuture<Boolean> f;
         try {
             f = rec == null ? repo.completeRepair(p.id(), p.buildId(), at)

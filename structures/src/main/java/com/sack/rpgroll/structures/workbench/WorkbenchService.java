@@ -523,7 +523,9 @@ public final class WorkbenchService {
 
     /**
      * Mejora la mesa un nivel. En el hilo principal: comprueba, quita ítems y dinero y escribe el nivel con
-     * {@code repo.upgrade} (condicional). Si la escritura no cambia nada o falla, devuelve lo cobrado.
+     * {@code repo.upgrade} (condicional). Si la escritura no cambia nada o falla, relee la fila: si el fallo llegó
+     * con el nivel ya guardado, la mejora vale; si no, devuelve lo cobrado y la memoria toma el nivel de la base
+     * (con uno viejo, cada intento volvería a cobrar y a devolver).
      * Una mejora en curso ignora los clics repetidos (devuelve {@link UpgradeRules.MaxTier}, sin efecto), y
      * también un menú viejo: si la mesa ya no está en {@code expectedFrom} (otro gestor la mejoró), no se cobra
      * ni se cambia nada.
@@ -575,13 +577,25 @@ public final class WorkbenchService {
             }
             WorkbenchTier to = nextTier.get();
             handedOff = true;
-            return repo.upgrade(benchId, bench.tier(), to).handleAsync((ok, err) -> {
+            return repo.upgrade(benchId, bench.tier(), to).handle(UpgradeWrite::new).thenCompose(w ->
+                    w.err() == null && w.ok() ? CompletableFuture.completedFuture(new UpgradeResult(to, null))
+                    : repo.find(benchId).handle((row, e) -> new UpgradeResult(
+                            e == null ? row.map(WorkbenchRecord::tier).orElse(bench.tier()) : bench.tier(), w))
+            ).handleAsync((result, unexpected) -> {
                 try {
-                    if (err == null && ok) {
+                    UpgradeWrite failed = result == null ? new UpgradeWrite(false, unexpected) : result.failed();
+                    WorkbenchTier saved = result == null ? bench.tier() : result.saved();
+                    if (saved != bench.tier()) {
                         WorkbenchRecord now = new WorkbenchRecord(bench.id(), bench.owner(), bench.world(),
-                                bench.x(), bench.y(), bench.z(), to, bench.serial(), false, bench.createdAt());
+                                bench.x(), bench.y(), bench.z(), saved, bench.serial(), false, bench.createdAt());
                         byId.replace(benchId, bench, now);
                         display.refresh(now);
+                    }
+                    Throwable err = failed == null ? null : failed.err();
+                    if (failed == null || err != null && saved == to) {
+                        if (err != null) {
+                            log.log(Level.WARNING, "La mejora de la mesa " + benchId + " se guardó pese al error", err);
+                        }
                         return (UpgradeCheck) new UpgradeRules.Ok();
                     }
                     give(p, cost);
@@ -602,6 +616,14 @@ public final class WorkbenchService {
                 upgrading.remove(benchId);
             }
         }
+    }
+
+    /** Lo que respondió {@code repo.upgrade}. */
+    private record UpgradeWrite(Boolean ok, Throwable err) {
+    }
+
+    /** Nivel que quedó en la base (el de antes si no se pudo releer) y la escritura si no salió bien (o null). */
+    private record UpgradeResult(WorkbenchTier saved, UpgradeWrite failed) {
     }
 
     /** Solo ítems vanilla ({@code minecraft:id}); un id que no es material nunca se cumple. */

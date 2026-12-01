@@ -305,8 +305,8 @@ public final class ProjectRepository {
     }
 
     /**
-     * Pasa la obra a COMPLETED y escribe su construcción, en una transacción. false (sin cambios) si la obra no
-     * existe o ya estaba COMPLETED/CANCELLED.
+     * Pasa la obra a COMPLETED y escribe su construcción, en una transacción. Sin cambios: true si {@code b} ya
+     * estaba registrada (reintento), false si la obra no existe o ya estaba COMPLETED/CANCELLED con otra.
      */
     public CompletableFuture<Boolean> complete(UUID id, BuildRecord b) {
         return complete(id, b, null);
@@ -319,7 +319,8 @@ public final class ProjectRepository {
                 ps.setLong(1, b.completedAt());
                 ps.setString(2, id.toString());
                 if (ps.executeUpdate() != 1) {
-                    return false;
+                    // Un intento anterior pudo guardarse aunque el driver fallara al responder.
+                    return exists(c, "SELECT 1 FROM builds WHERE id = ? AND project_id = ?", b.id(), id);
                 }
             }
             if (replaced != null) {
@@ -355,8 +356,8 @@ public final class ProjectRepository {
 
     /**
      * Fin de una reparación: la obra pasa a COMPLETED y su construcción ({@code build}) toma la fecha {@code at}, en
-     * una transacción; no se crea otra construcción. false (sin cambios) si la obra no existe o ya era final. Si la
-     * construcción ya no está (se borró mientras tanto), la obra termina igual.
+     * una transacción; no se crea otra construcción. Si ya estaba COMPLETED, true sin cambios (reintento); false si
+     * la obra no existe o se canceló. Si la construcción ya no está (se borró mientras tanto), la obra termina igual.
      */
     public CompletableFuture<Boolean> completeRepair(UUID project, UUID build, long at) {
         return db.submit(c -> tx(c, () -> {
@@ -365,7 +366,7 @@ public final class ProjectRepository {
                 ps.setLong(1, at);
                 ps.setString(2, project.toString());
                 if (ps.executeUpdate() != 1) {
-                    return false;
+                    return exists(c, "SELECT 1 FROM projects WHERE id = ? AND state = 'COMPLETED'", project);
                 }
             }
             try (PreparedStatement ps = c.prepareStatement("UPDATE builds SET completed_at = ? WHERE id = ?")) {
@@ -379,8 +380,8 @@ public final class ProjectRepository {
 
     /**
      * Fin de una mejora: la obra pasa a COMPLETED, la construcción vieja ({@code old}) se borra y entra la nueva
-     * ({@code b}), en una transacción. false (sin cambios) si la obra no existe o ya era final. Si la vieja ya no
-     * estaba (borrada mientras tanto), entra la nueva igual.
+     * ({@code b}), en una transacción. Sin cambios: true si {@code b} ya estaba registrada (reintento), false si la
+     * obra no existe o ya era final. Si la vieja ya no estaba (borrada mientras tanto), entra la nueva igual.
      */
     public CompletableFuture<Boolean> completeUpgrade(UUID project, UUID old, BuildRecord b) {
         return complete(project, b, old);
@@ -621,6 +622,17 @@ public final class ProjectRepository {
     }
 
     /** Una transacción; si el trabajo devuelve false o falla se deshace todo. */
+    private static boolean exists(Connection c, String sql, UUID... ids) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            for (int i = 0; i < ids.length; i++) {
+                ps.setString(i + 1, ids[i].toString());
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
     private static <T> T tx(Connection c, TxWork<T> work) throws SQLException {
         c.setAutoCommit(false);
         try {

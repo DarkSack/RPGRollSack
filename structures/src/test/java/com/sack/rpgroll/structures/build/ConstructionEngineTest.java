@@ -42,6 +42,8 @@ import java.util.logging.Logger;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -537,6 +539,64 @@ class ConstructionEngineTest {
         assertEquals(List.of(p), completed);
         assertTrue(service.byId(p.id()).isEmpty());
         assertEquals(List.of(new Box(100, 64, 200, 104, 64, 200)), repo.boxesIn("world").join());
+    }
+
+    /** La base guarda el cambio, pero el driver falla al responder (solo la primera vez). */
+    private static org.mockito.stubbing.Answer<Object> savedButFails() {
+        return i -> ((java.util.concurrent.CompletableFuture<?>) i.callRealMethod()).thenCompose(ok ->
+                java.util.concurrent.CompletableFuture.failedFuture(new java.sql.SQLException("se cortó")));
+    }
+
+    @Test void buildSavedDespiteTheDriverErrorFinishesOnRetry() {
+        Project p = ready(def("casa", 5, 1, true, 0, 0));
+        ProjectRepository r = spy(repo);
+        doAnswer(savedButFails()).doCallRealMethod().when(r).complete(any(), any());
+        ConstructionEngine e = engine(service, r);
+        e.start(player(p.owner()), p);
+        e.tick();
+        settle();
+        assertEquals(ProjectState.BUILDING, p.state());
+        assertTrue(completed.isEmpty());
+        now[0] += 1000;
+        e.tick();
+        settle();
+        assertEquals(ProjectState.COMPLETED, p.state());
+        assertEquals(List.of(p), completed);
+        assertFalse(service.hasActive(p.bench()));
+        assertEquals(1, builtRecords.size());
+        assertEquals(repo.buildsOf(p.owner()).join(), builtRecords, "la misma fila que quedó en la base de datos");
+    }
+
+    @Test void upgradeAndRepairSavedDespiteTheDriverErrorFinishOnRetry() {
+        StructureDefinition d = def("casa", 4, 1, true, 0, 0);
+        var b = built(d);
+        writer.blocks.remove("world:" + FakeWriter.pos(100, 64, 200));
+        ProjectRepository r = spy(repo);
+        doAnswer(savedButFails()).doCallRealMethod().when(r).completeRepair(any(), any(), anyLong());
+        doAnswer(savedButFails()).doCallRealMethod().when(r).completeUpgrade(any(), any(), any());
+        ConstructionEngine e = engine(service, r);
+
+        Project repair = readyRepair(d, b);
+        assertEquals(ConstructionEngine.StartResult.STARTED, e.start(player(repair.owner()), repair));
+        e.tick();
+        settle();
+        assertEquals(ProjectState.BUILDING, repair.state());
+        now[0] += 1000;
+        e.tick();
+        settle();
+        assertEquals(ProjectState.COMPLETED, repair.state());
+
+        Project upgrade = readyUpgrade(upgradeOf("casa2", "casa", 6, stone, null), b);
+        assertEquals(ConstructionEngine.StartResult.STARTED, e.start(player(upgrade.owner()), upgrade));
+        e.tick();
+        settle();
+        assertEquals(ProjectState.BUILDING, upgrade.state());
+        now[0] += 1000;
+        e.tick();
+        settle();
+        assertEquals(ProjectState.COMPLETED, upgrade.state());
+        assertEquals(List.of(repair, upgrade), completed);
+        assertEquals(repo.buildsOf(b.owner()).join(), List.of(builtRecords.getLast()));
     }
 
     @Test void failedCompletesBackOffAndStayBuilding() {

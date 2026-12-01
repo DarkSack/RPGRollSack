@@ -318,3 +318,16 @@ Plugin de banco `QaEventos` (en `scratchpad/structures-20261123/qaeventos`, fuer
 - **1.3.1, cliente real**: faltaban 3 de 337 bloques de la casa de madera; pidió 2 tablones y 1 panel, terminó y los tres bloques volvieron. Fallo: en cada reparación la consola decía que «la estructura cambió al recargar».
 - **1.3.2, bot** (`qa6b.js reparar131`): mismo precio, obra terminada y sin ese aviso. El «FALLO» del guion es su filtro, que toma `glass_pane` como sobrante.
 - **1.3.2 en main con el cliente** (jar de venta, `creativo`): menús con sus fondos, catálogo, ficha, vista previa (avisó «Hay bloques en el camino» por unas flores), depósito y obra de la casa de madera (337 de 337). Al quitar tablón, panel y tablón, «Faltan 3 de 337 bloques»: gastó 2 tablones y 1 panel, terminó en `COMPLETED` y el aviso falso no salió en el registro.
+
+## 1.3.3: cuatro fallos aplazados (2026-11-30)
+
+Revisados en el código. Los dos corregidos tienen pruebas que fallaban antes del arreglo. 558 pruebas en verde, 6 nuevas. Sin jar y sin probar en un servidor.
+
+| Fallo anotado | Resultado |
+|---|---|
+| `take` cobra ítems de otros plugins con el mismo material | Ya estaba corregido: solo cuentan y se cobran ítems sin datos propios (`upgradeCostOnlyCountsAndTakesPlainItems`) |
+| Nivel viejo en memoria tras una mejora que la base no aceptó: cada intento cobraba y devolvía | Corregido: se relee la fila y la memoria toma su nivel. Si el driver falla pero la mejora se guardó, vale y no se devuelve el cobro; antes se devolvía y la mejora quedaba gratis. Si no se puede releer, se devuelve como antes |
+| La obra queda en `BUILDING` si el driver falla después de guardar el final | Corregido en obras, mejoras y reparaciones: cada reintento usa el mismo registro y la base reconoce el que ya guardó |
+| El hash usa `BlockData.getAsString()` y puede cambiar con Minecraft | **Sin corregir**: cambia lo que se guarda y hay que decidir qué hacer si cambia la versión. Puede pasar a ERROR las obras en curso e impedir reparar o mejorar construcciones terminadas (`RepairMath.matches`). Visto en el código; no se probó con otra versión de Minecraft |
+
+Si la fila de la mesa ya no está en la base, la mejora se sigue rechazando y se devuelve lo cobrado en cada intento.

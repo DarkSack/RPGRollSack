@@ -218,6 +218,25 @@ class ProjectRepositoryTest {
         assertEquals(List.of(box), repo.boxesIn("world").join());
     }
 
+    @Test void repeatingTheSameCompletionSaysItIsDone() {
+        ProjectRecord p = insert(ProjectState.BUILDING, 0);
+        BuildRecord b = new BuildRecord(UUID.randomUUID(), p.id(), "casa", player, "world", 0, 64, 0, Rotation.NONE,
+                new Box(0, 64, 0, 4, 66, 3), 9L);
+        assertTrue(repo.complete(p.id(), b).join());
+        assertTrue(repo.complete(p.id(), b).join(), "mismo registro: ya estaba guardado");
+        assertEquals(List.of(b), repo.buildsOf(player).join());
+
+        assertTrue(repo.completeRepair(p.id(), b.id(), 20L).join(), "ya COMPLETED");
+        assertEquals(9L, repo.buildsOf(player).join().getFirst().completedAt(), "sin más cambios");
+        assertFalse(repo.completeRepair(UUID.randomUUID(), b.id(), 20L).join());
+        assertTrue(repo.deleteBuild(b.id()).join());
+        ProjectRecord cancelled = insert(ProjectState.BUILDING, 0);
+        assertTrue(repo.saveProgress(cancelled.id(), ProjectState.CANCELLED, 0, 0, 0, null).join());
+        assertFalse(repo.completeRepair(cancelled.id(), b.id(), 20L).join(), "cancelada no es terminada");
+        assertFalse(repo.complete(cancelled.id(), new BuildRecord(UUID.randomUUID(), cancelled.id(), "casa", player,
+                "world", 0, 64, 0, Rotation.NONE, new Box(0, 64, 0, 4, 66, 3), 9L)).join());
+    }
+
     @Test void refundSubtractsAndClaimOnlyWritesLedger() {
         ProjectRecord p = insert(ProjectState.BUILDING, 0);
         assertTrue(repo.applyMovement(mv(p, DEPOSIT, 6)).join());

@@ -256,7 +256,58 @@ class WorkbenchServiceTest {
 
         assertInstanceOf(UpgradeRules.MaxTier.class, result);
         verify(inv).addItem(any(ItemStack.class));
-        verify(display, never()).refresh(any());
+    }
+
+    @Test void rejectedUpgradeSyncsTheTierSoItIsNotChargedAgain() {
+        service = newService(settings(COST));
+        WorkbenchStamp s = genuine(INGENIERO, 5);
+        service.place(p, item(s), block).join();
+        repo.upgrade(s.id(), INGENIERO, ARQUITECTO).join(); // otro proceso la mejoró
+
+        assertInstanceOf(UpgradeRules.MaxTier.class, service.upgrade(p, s.id(), INGENIERO).join());
+        assertEquals(ARQUITECTO, service.byId(s.id()).orElseThrow().tier(), "la memoria toma el nivel de la base");
+        verify(display).refresh(any());
+
+        // Antes cada intento volvía a cobrar y a devolver.
+        assertInstanceOf(UpgradeRules.MaxTier.class, service.upgrade(p, s.id(), shown(s)).join());
+        verify(inv, times(1)).addItem(any(ItemStack.class));
+    }
+
+    @Test void upgradeSavedDespiteTheDriverErrorIsNotRefunded() {
+        repo = spy(repo);
+        doAnswer(i -> ((java.util.concurrent.CompletableFuture<?>) i.callRealMethod()).thenCompose(ok ->
+                java.util.concurrent.CompletableFuture.failedFuture(new java.sql.SQLException("se cortó"))))
+                .when(repo).upgrade(any(), any(), any());
+        service = newService(settings(COST));
+        WorkbenchStamp s = genuine(INGENIERO, 5);
+        service.place(p, item(s), block).join();
+
+        assertInstanceOf(UpgradeRules.Ok.class, service.upgrade(p, s.id(), INGENIERO).join());
+
+        assertEquals(62, planks.get());
+        verify(inv, never()).addItem(any(ItemStack.class));
+        assertEquals(ARQUITECTO, service.byId(s.id()).orElseThrow().tier());
+    }
+
+    @Test void upgradeThatWasNotSavedRefundsAndFails() {
+        repo = spy(repo);
+        doReturn(java.util.concurrent.CompletableFuture.failedFuture(new java.sql.SQLException("sin conexión")))
+                .when(repo).upgrade(any(), any(), any());
+        service = newService(settings(COST));
+        WorkbenchStamp s = genuine(INGENIERO, 5);
+        service.place(p, item(s), block).join();
+
+        assertThrows(java.util.concurrent.CompletionException.class,
+                () -> service.upgrade(p, s.id(), INGENIERO).join());
+        verify(inv).addItem(any(ItemStack.class));
+        assertEquals(INGENIERO, service.byId(s.id()).orElseThrow().tier());
+
+        // Tampoco se puede releer: se devuelve igual y la mesa no queda bloqueada.
+        doReturn(java.util.concurrent.CompletableFuture.failedFuture(new java.sql.SQLException("sin conexión")))
+                .when(repo).find(any());
+        assertThrows(java.util.concurrent.CompletionException.class,
+                () -> service.upgrade(p, s.id(), INGENIERO).join());
+        verify(inv, times(2)).addItem(any(ItemStack.class));
     }
 
     Block blockIn(String worldName, int x, int y, int z) {
