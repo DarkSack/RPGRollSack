@@ -382,3 +382,19 @@ Dos intentos previos no cuentan: el guion que pasaba los datos de SQLite a Maria
 - La 26.3 reorganiza el mundo moviendo su carpeta. Con `world` en un volumen aparte, el arranque falla con `AtomicMoveNotSupportedException` y, en esta prueba, el mundo quedó sin actualizar. Se repitió con todo en un mismo volumen.
 
 Sin probar: MySQL, un cambio de versión en el que el hash cambie de verdad, los menús en la 26.3 y el cliente real con la 1.3.3.
+
+### 1.3.3 en main con el cliente (2026-12-01)
+
+Jar de venta (sha256 `59ff02f7…`) con la licencia verificada, en Paper 26.1.2 con SQLite. Cliente de Minecraft 26.3 con la cuenta DarkSack, en `creativo` y en modo supervivencia.
+
+| Prueba | Resultado |
+|---|---|
+| Mesa y menús | La mesa se ve con su modelo. El centro, el catálogo, la lista, la ficha, la vista previa, los materiales, «Mis construcciones», las mejoras y la confirmación salen con su fondo |
+| Obra de la casa de madera | Una flor bloqueó el sitio («Hay bloques en el camino»). Al quitarla, la obra se creó. El depósito tomó los materiales exactos y la obra terminó con 337 de 337 y 0 omitidos. La obra y la construcción guardan 4790 |
+| Reparar | Se quitaron tablón, panel y tablón: «Faltan 3 de 337 bloques». Gastó 2 tablones y 1 panel, los tres bloques volvieron y terminó en `COMPLETED` |
+| Mejorar la mesa a Ingeniero | Pide confirmación antes de cobrar. Gastó 16 lingotes de hierro, 8 de redstone y 4 lámparas. Cambiaron el nivel en la base, el modelo y los menús |
+| Romper la mesa mejorada | Suelta una mesa de herrería (el bloque de Ingeniero), sin dañar el suelo. No queda su fila en la base. No se volvió a colocar |
+
+Sin avisos ni errores nuevos en el registro, y TPS de 20,0. El terreno quedó idéntico a la copia (17 136 bloques). En la base solo queda historial: 2 obras `COMPLETED` (una de reparación), 13 filas de materiales y 129 del ledger. El inventario y la experiencia del jugador no cambiaron, y no hay logros ni recetas nuevos.
+
+No se provocaron fallos de la base ni cambió la versión de Minecraft, así que esta prueba no comprueba los arreglos de la 1.3.3 para esos casos. Tampoco se probó la mejora a Arquitecto.
