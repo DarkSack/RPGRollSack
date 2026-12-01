@@ -321,7 +321,7 @@ Plugin de banco `QaEventos` (en `scratchpad/structures-20261123/qaeventos`, fuer
 
 ## 1.3.3: cuatro fallos aplazados (2026-11-30)
 
-Revisados en el código. Los tres corregidos tienen pruebas que fallaban antes del arreglo. 569 pruebas en verde, 17 nuevas. Sin jar y sin probar en un servidor.
+Revisados en el código. Los tres corregidos tienen pruebas que fallaban antes del arreglo. 569 pruebas en verde, 17 nuevas. El del hash se probó además en el banco con un jar de desarrollo (abajo); los otros dos, solo con pruebas automáticas, porque piden un fallo de la base en el momento justo. Sin jar de venta.
 
 | Fallo anotado | Resultado |
 |---|---|
@@ -338,4 +338,20 @@ Sobre el hash y la versión de Minecraft:
 - **Copia:** en SQLite, la v7 deja antes `backups/data-6-<fecha>.db`. En MySQL no hay copia automática: hay que hacerla a mano. La v7 no se probó en MySQL.
 - **Coste aceptado:** si a la vez que Minecraft cambia el esquemático por otro de la misma medida, no se detecta. Las construcciones y las obras a medias de un Minecraft anterior se quedan sin comparar el hash mientras el servidor siga en otra versión.
 - **Volver a la 1.3.2:** el hash no cambia y la 1.3.2 ignora la columna nueva. Probado con el código real de la 1.3.2 (`de97d23a`) sobre una base SQLite v7 de prueba: lee, termina y crea obras, y al volver la 1.3.3 la base abre bien. Lo que escribe la 1.3.2 queda sin versión y se compara como antes, porque la v7 no se repite: esas filas pueden bloquearse al cambiar de Minecraft.
-- **Sin probar:** en un servidor ni con otra versión de Minecraft. Las pruebas simulan el cambio con otra versión de datos y otro hash.
+- **Sin probar:** MySQL y otra versión real de Minecraft. Las pruebas y el banco simulan el cambio con otra versión de datos y otro hash.
+
+### El hash en el banco (2026-11-30)
+
+`structures-qa` (Paper 26.1.2, SQLite), jar de desarrollo 1.3.3 de `187e1e3b` (sha256 `3bd4013a…`) y bots (`qa10.js`). Con el servidor apagado se puso en la base un hash falso en la misma obra a medias (casa de madera, 80/337) y en la misma caseta terminada, y solo se cambió la versión guardada. La versión de datos de 26.1.2 es 4790 (`version.json` de Minecraft).
+
+| Prueba | Resultado |
+|---|---|
+| Migración de una base v6 con datos (27 obras y 16 construcciones) | Todas marcadas con 4790. La copia `data-6-*.db` es igual a la base de antes, tabla por tabla. Los datos de antes no cambian, salvo la versión del esquema y las 64 series que se reservan en cada arranque, como en la 1.3.2 |
+| Obra, reparación y construcción nuevas | Guardan 4790 (11/11) |
+| 1.3.2 real sobre la base v7, versión 4700 | Reproduce el fallo: la obra pasa a ERROR y la reparación se rechaza. Por lo demás construye y repara, y lo que escribe queda sin versión |
+| Vuelta a la 1.3.3, hash falso y versión 4790 | Sigue bloqueando: obra en ERROR, reparación y mejora rechazadas con su mensaje. La v7 no se repite y lo que escribió la 1.3.2 se puede reparar (8/8) |
+| 1.3.3, hash falso y versión 4700 | La obra termina (337/337) y su construcción guarda el hash y la versión de la obra. La caseta se repara y se mejora a caseta2, que guarda 4790 (13/13) |
+
+En la primera pasada con la 1.3.2 fallaron dos comprobaciones de reparación: el guion hacía clic en otra casilla, porque «Mis construcciones» pone primero las obras sin terminar. Corregido el guion y repetidas: 5/5. El aviso `no hay un spawner en 727,-46,299` ya salía con la 1.3.0, la 1.3.1 y la 1.3.2 (una granja vieja del banco).
+
+Al terminar, el mundo, la carpeta del plugin y el jar 1.3.2 se restauraron y son idénticos a la copia inicial. No se probó con el cliente real: el cambio no toca los menús.
