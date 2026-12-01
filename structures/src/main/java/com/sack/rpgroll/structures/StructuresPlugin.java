@@ -440,7 +440,7 @@ public class StructuresPlugin extends JavaPlugin {
                     } catch (IOException e) {
                         throw new UncheckedIOException(e);
                     }
-                }, moduleTypes::get);
+                }, moduleTypes::get, dataVersion());
     }
 
     /** Caja máxima de cada nivel de mesa, como la usa el cargador. */
@@ -543,17 +543,24 @@ public class StructuresPlugin extends JavaPlugin {
         }
     }
 
+    /** Versión de datos de Minecraft: cambia con cada versión del juego y, con ella, puede cambiar el hash. */
+    @SuppressWarnings("deprecation") // UnsafeValues está obsoleta entera, no este método
+    private static int dataVersion() {
+        return Bukkit.getUnsafe().getDataVersion();
+    }
+
     private Database openDatabase(YamlConfiguration storage) throws SQLException {
         if ("mysql".equalsIgnoreCase(storage.getString("type", "sqlite"))) {
             dialect = Dialect.MYSQL;
             String url = Database.mysqlUrl(storage.getString("mysql.host", "localhost"),
                     storage.getInt("mysql.port", 3306), storage.getString("mysql.database", "rpgrollstructures"));
             return Database.open(dialect, url, storage.getString("mysql.user", "root"),
-                    storage.getString("mysql.password", ""), getLogger());
+                    storage.getString("mysql.password", ""), getLogger(), dataVersion());
         }
         dialect = Dialect.SQLITE;
         File file = new File(getDataFolder(), storage.getString("sqlite.file", "data.db"));
-        return Database.open(dialect, "jdbc:sqlite:" + file.getAbsolutePath(), "", "", getLogger());
+        return Database.open(dialect, "jdbc:sqlite:" + file.getAbsolutePath(), "", "", getLogger(),
+                dataVersion());
     }
 
     public WorkbenchRepository workbenches() {

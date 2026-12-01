@@ -497,10 +497,10 @@ public final class ConstructionEngine {
             return;
         }
         StructureDefinition d = def.get();
-        // Mismo volumen y otros bloques: el cursor ya no señala lo mismo. Obras viejas (sin hash): sin comprobar. Con
-        // el cursor al final ya está todo puesto: solo falta registrarla, el esquemático da igual.
-        if (p.cursor() < p.total() && p.sourceHash() != null && d.sourceHash() != null
-                && !p.sourceHash().equals(d.sourceHash())) {
+        // Mismo volumen y otros bloques: el cursor ya no señala lo mismo. Obras viejas (sin hash) o de otro
+        // Minecraft: sin comprobar. Con el cursor al final ya está todo puesto: solo falta registrarla, el
+        // esquemático da igual.
+        if (p.cursor() < p.total() && d.changedSince(p.sourceHash(), p.sourceVersion())) {
             fail(p, "el esquemático de la estructura cambió desde que se creó la obra", null);
             return;
         }
@@ -677,7 +677,7 @@ public final class ConstructionEngine {
         // Una reparación no crea construcción: la que ya había toma la fecha nueva y su módulo sigue igual.
         if (p.kind() != ProjectKind.REPAIR && run.record == null) {
             run.record = new BuildRecord(UUID.randomUUID(), p.id(), p.structure(), p.owner(), p.world(), p.x(), p.y(),
-                    p.z(), p.rotation(), box(p, run.def.blocks()), at, p.sourceHash());
+                    p.z(), p.rotation(), box(p, run.def.blocks()), at, p.sourceHash(), p.sourceVersion());
         }
         BuildRecord rec = run.record;
         CompletableFuture<Boolean> f;

@@ -422,6 +422,54 @@ class ProjectServiceTest {
         }
     }
 
+    /** {@link #def(String)} leída en un servidor con esa versión de datos (null = sin saber). */
+    StructureDefinition def(String id, String hash, Integer version, String upgradeFrom) {
+        StructureDefinition d = def();
+        return new StructureDefinition(id, d.names(), d.category(), d.tier(), d.icon(), d.schematic(), d.blocks(),
+                d.materials(), d.money(), d.instant(), d.order(), d.customOrder(), d.blocksPerCycle(),
+                d.ticksPerCycle(), d.placement(), d.permission(), hash, null, null, upgradeFrom, "", false, version);
+    }
+
+    static BuildRecord withVersion(BuildRecord b, Integer version) {
+        return new BuildRecord(b.id(), b.project(), b.structure(), b.owner(), b.world(), b.x(), b.y(), b.z(),
+                b.rotation(), b.box(), b.completedAt(), b.sourceHash(), version);
+    }
+
+    @Test void repairAllowedWhenTheHashChangedWithMinecraft() {
+        BuildRecord b = withVersion(built(origin, "viejo"), 4700);
+        StructureDefinition now = def("casa", "nuevo", 4800, null);
+        assertTrue(RepairMath.matches(now, b), "otro Minecraft puede escribir los mismos bloques con otro texto");
+        Project p = service.createRepair(bench, now, b, Map.of("minecraft:oak_planks", 1), 1).join();
+        assertEquals(ProjectKind.REPAIR, p.kind());
+        // La medida se comprueba siempre.
+        BuildRecord moved = new BuildRecord(b.id(), b.project(), "casa", owner, "world", b.x(), b.y(), b.z(),
+                Rotation.NONE, new Box(b.x(), b.y(), b.z(), b.x() + 5, b.y(), b.z() + 2), 1, "viejo", 4700);
+        assertFalse(RepairMath.matches(now, moved));
+    }
+
+    @Test void repairStillRefusedWhenTheHashChangedInTheSameOrAnUnknownMinecraft() {
+        BuildRecord b = withVersion(built(origin, "viejo"), 4700);
+        assertFalse(RepairMath.matches(def("casa", "nuevo", 4700, null), b), "mismo Minecraft");
+        assertFalse(RepairMath.matches(def("casa", "nuevo", null, null), b), "sin versión del servidor");
+        assertFalse(RepairMath.matches(def("casa", "nuevo", 4800, null), withVersion(b, null)),
+                "fila sin versión: la escribió la 1.3.2");
+        assertTrue(RepairMath.matches(def("casa", "viejo", 4700, null), b));
+    }
+
+    @Test void newProjectsStoreTheMinecraftOfTheirHash() {
+        StructureDefinition d = def("casa", "h", 4800, null);
+        Project build = service.create(bench, d, owner, origin, Rotation.NONE).join();
+        assertEquals(4800, build.sourceVersion());
+        BuildRecord b = built(new Location(world, 300, 64, 20), "h");
+        Project repair = service.createRepair(UUID.randomUUID(), d, b, Map.of("minecraft:oak_planks", 1), 1).join();
+        assertEquals(4800, repair.sourceVersion());
+        BuildRecord from = built(new Location(world, 600, 64, 20), "h");
+        Project upgrade = service.createUpgrade(UUID.randomUUID(), def("casa2", "h2", 4800, "casa"), from, d).join();
+        assertEquals(4800, upgrade.sourceVersion());
+        assertTrue(repo.active().join().stream().allMatch(r -> Integer.valueOf(4800).equals(r.sourceVersion())),
+                "las tres quedan guardadas con su versión");
+    }
+
     @Test void repairRefusedWhenHashChanged() {
         BuildRecord b = built(origin, "viejo");
         ProjectService.RepairException e = assertThrows(ProjectService.RepairException.class,

@@ -321,13 +321,21 @@ Plugin de banco `QaEventos` (en `scratchpad/structures-20261123/qaeventos`, fuer
 
 ## 1.3.3: cuatro fallos aplazados (2026-11-30)
 
-Revisados en el código. Los dos corregidos tienen pruebas que fallaban antes del arreglo. 558 pruebas en verde, 6 nuevas. Sin jar y sin probar en un servidor.
+Revisados en el código. Los tres corregidos tienen pruebas que fallaban antes del arreglo. 569 pruebas en verde, 17 nuevas. Sin jar y sin probar en un servidor.
 
 | Fallo anotado | Resultado |
 |---|---|
 | `take` cobra ítems de otros plugins con el mismo material | Ya estaba corregido: solo cuentan y se cobran ítems sin datos propios (`upgradeCostOnlyCountsAndTakesPlainItems`) |
 | Nivel viejo en memoria tras una mejora que la base no aceptó: cada intento cobraba y devolvía | Corregido: se relee la fila y la memoria toma su nivel. Si el driver falla pero la mejora se guardó, vale y no se devuelve el cobro; antes se devolvía y la mejora quedaba gratis. Si no se puede releer, se devuelve como antes |
 | La obra queda en `BUILDING` si el driver falla después de guardar el final | Corregido en obras, mejoras y reparaciones: cada reintento usa el mismo registro y la base reconoce el que ya guardó |
-| El hash usa `BlockData.getAsString()` y puede cambiar con Minecraft | **Sin corregir**: cambia lo que se guarda y hay que decidir qué hacer si cambia la versión. Puede pasar a ERROR las obras en curso e impedir reparar o mejorar construcciones terminadas (`RepairMath.matches`). Visto en el código; no se probó con otra versión de Minecraft |
+| El hash usa `BlockData.getAsString()` y puede cambiar con Minecraft | Corregido: se guarda también la versión de datos de Minecraft (`source_version`, migración v7) y el hash no se compara si las dos versiones se conocen y son distintas (`StructureDefinition.changedSince`, que usan el motor y `RepairMath.matches`). La medida se sigue comprobando al reparar y mejorar. Antes podía pasar a ERROR las obras en curso e impedir reparar o mejorar construcciones terminadas |
 
 Si la fila de la mesa ya no está en la base, la mejora se sigue rechazando y se devuelve lo cobrado en cada intento.
+
+Sobre el hash y la versión de Minecraft:
+
+- **Orden al actualizar:** la 1.3.3 tiene que arrancar una vez antes de actualizar Minecraft. La v7 marca los hashes ya guardados con la versión de ese arranque; si Minecraft cambió antes, la marca no es la correcta y el bloqueo puede darse igual.
+- **Copia:** en SQLite, la v7 deja antes `backups/data-6-<fecha>.db`. En MySQL no hay copia automática: hay que hacerla a mano. La v7 no se probó en MySQL.
+- **Coste aceptado:** si a la vez que Minecraft cambia el esquemático por otro de la misma medida, no se detecta. Las construcciones y las obras a medias de un Minecraft anterior se quedan sin comparar el hash mientras el servidor siga en otra versión.
+- **Volver a la 1.3.2:** el hash no cambia y la 1.3.2 ignora la columna nueva. Probado con el código real de la 1.3.2 (`de97d23a`) sobre una base SQLite v7 de prueba: lee, termina y crea obras, y al volver la 1.3.3 la base abre bien. Lo que escribe la 1.3.2 queda sin versión y se compara como antes, porque la v7 no se repite: esas filas pueden bloquearse al cambiar de Minecraft.
+- **Sin probar:** en un servidor ni con otra versión de Minecraft. Las pruebas simulan el cambio con otra versión de datos y otro hash.

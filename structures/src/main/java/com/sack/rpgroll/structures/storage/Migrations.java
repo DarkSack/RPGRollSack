@@ -22,7 +22,7 @@ import java.util.logging.Logger;
  */
 final class Migrations {
 
-    static final int LATEST = 6;
+    static final int LATEST = 7;
 
     private Migrations() {
     }
@@ -145,6 +145,27 @@ final class Migrations {
         }
     }
 
+    /**
+     * Versión de datos de Minecraft con la que se calculó cada hash ({@code source_version}; null = no se sabe). Los
+     * hashes ya guardados se marcan con {@code dataVersion} (null = sin marcar): vale si Minecraft no cambió desde que
+     * se guardaron, así que esta versión del plugin tiene que arrancar una vez ANTES de actualizar Minecraft. Va en
+     * otra columna y no en el hash para que la 1.3.2 siga leyendo la base. Repetible como v3, y repetirla no cambia
+     * las versiones ya puestas.
+     */
+    static void v7(Connection c, Integer dataVersion) throws SQLException {
+        try (Statement s = c.createStatement()) {
+            for (String table : List.of("projects", "builds")) {
+                if (!hasColumn(s, table, "source_version")) {
+                    s.execute("ALTER TABLE " + table + " ADD COLUMN source_version INTEGER NULL");
+                }
+                if (dataVersion != null) {
+                    s.execute("UPDATE " + table + " SET source_version = " + dataVersion
+                            + " WHERE source_hash IS NOT NULL AND source_version IS NULL");
+                }
+            }
+        }
+    }
+
     private static boolean hasColumn(Statement s, String table, String column) throws SQLException {
         try (ResultSet rs = s.executeQuery("SELECT * FROM " + table + " WHERE 1 = 0")) {
             var meta = rs.getMetaData();
@@ -157,8 +178,11 @@ final class Migrations {
         return false;
     }
 
-    /** @param backups carpeta de copias (solo SQLite; null en MySQL) */
-    static void run(Connection c, Dialect d, Path backups, Logger log) throws SQLException {
+    /**
+     * @param backups     carpeta de copias (solo SQLite; null en MySQL)
+     * @param dataVersion versión de datos de Minecraft de este servidor, para {@link #v7}
+     */
+    static void run(Connection c, Dialect d, Path backups, Logger log, Integer dataVersion) throws SQLException {
         int current = currentVersion(c, d);
         if (current >= LATEST) {
             return;
@@ -192,6 +216,9 @@ final class Migrations {
             }
             if (current < 6) {
                 v6(c);
+            }
+            if (current < 7) {
+                v7(c, dataVersion);
             }
             s.execute("DELETE FROM schema_version");
             s.execute("INSERT INTO schema_version(version) VALUES (" + LATEST + ")");

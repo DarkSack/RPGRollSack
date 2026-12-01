@@ -12,6 +12,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Savepoint;
 import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,10 +26,10 @@ public final class ProjectRepository {
 
     private static final String COLUMNS = "id, bench_id, structure_id, owner, state, world, x, y, z, rotation,"
             + " `cursor`, placed, skipped, total, error, created_at, updated_at, source_hash, money_cents, kind,"
-            + " build_id, repair_blocks";
+            + " build_id, repair_blocks, source_version";
     private static final String ACTIVE = "state NOT IN ('COMPLETED', 'CANCELLED')";
     private static final String BUILD_COLUMNS = "id, project_id, structure_id, owner, world, x, y, z, rotation,"
-            + " min_x, min_y, min_z, max_x, max_y, max_z, completed_at, source_hash";
+            + " min_x, min_y, min_z, max_x, max_y, max_z, completed_at, source_hash, source_version";
 
     private final Database db;
     private final Dialect dialect;
@@ -87,7 +88,7 @@ public final class ProjectRepository {
                 }
             }
             try (PreparedStatement ps = c.prepareStatement("INSERT INTO projects(" + COLUMNS
-                    + ", size_x, size_y, size_z) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
+                    + ", size_x, size_y, size_z) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
                 ps.setString(1, r.id().toString());
                 ps.setString(2, r.bench().toString());
                 ps.setString(3, r.structure());
@@ -110,9 +111,10 @@ public final class ProjectRepository {
                 ps.setString(20, r.kind().name());
                 ps.setString(21, r.buildId() == null ? null : r.buildId().toString());
                 ps.setInt(22, r.repairBlocks());
-                ps.setInt(23, sizeX);
-                ps.setInt(24, sizeY);
-                ps.setInt(25, sizeZ);
+                ps.setObject(23, r.sourceVersion(), Types.INTEGER);
+                ps.setInt(24, sizeX);
+                ps.setInt(25, sizeY);
+                ps.setInt(26, sizeZ);
                 ps.executeUpdate();
             }
             if (r.moneyCents() > 0 && !applyIn(c, new Movement(chargeId(r.id()), r.id(), r.owner(),
@@ -148,7 +150,7 @@ public final class ProjectRepository {
                             rs.getLong("created_at"), rs.getLong("updated_at"), rs.getString("source_hash"),
                             rs.getLong("money_cents"), ProjectKind.valueOf(rs.getString("kind")),
                             rs.getString("build_id") == null ? null : UUID.fromString(rs.getString("build_id")),
-                            rs.getInt("repair_blocks")));
+                            rs.getInt("repair_blocks"), nullableInt(rs, "source_version")));
                 }
             }
             return out;
@@ -330,7 +332,7 @@ public final class ProjectRepository {
                 }
             }
             try (PreparedStatement ps = c.prepareStatement("INSERT INTO builds(" + BUILD_COLUMNS + ")"
-                    + " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
+                    + " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
                 ps.setString(1, b.id().toString());
                 ps.setString(2, b.project().toString());
                 ps.setString(3, b.structure());
@@ -348,6 +350,7 @@ public final class ProjectRepository {
                 ps.setInt(15, b.box().maxZ());
                 ps.setLong(16, b.completedAt());
                 ps.setString(17, b.sourceHash());
+                ps.setObject(18, b.sourceVersion(), Types.INTEGER);
                 ps.executeUpdate();
             }
             return true;
@@ -574,10 +577,15 @@ public final class ProjectRepository {
                         rs.getString(3), UUID.fromString(rs.getString(4)), rs.getString(5), rs.getInt(6),
                         rs.getInt(7), rs.getInt(8), Rotation.valueOf(rs.getString(9)), new Box(rs.getInt(10),
                         rs.getInt(11), rs.getInt(12), rs.getInt(13), rs.getInt(14), rs.getInt(15)),
-                        rs.getLong(16), rs.getString(17)));
+                        rs.getLong(16), rs.getString(17), nullableInt(rs, "source_version")));
             }
         }
         return out;
+    }
+
+    private static Integer nullableInt(ResultSet rs, String column) throws SQLException {
+        int v = rs.getInt(column);
+        return rs.wasNull() ? null : v;
     }
 
     /** Caja de cada obra activa (esquina + medida guardada), por id de obra; ProjectService la usa contra choques. */

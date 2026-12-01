@@ -219,7 +219,8 @@ public final class ProjectService {
         long now = System.currentTimeMillis();
         return insertNew(new ProjectRecord(UUID.randomUUID(), bench, def.id(), owner, ProjectState.WAITING_MATERIALS,
                 origin.getWorld().getName(), origin.getBlockX(), origin.getBlockY(), origin.getBlockZ(), r, 0, 0, 0,
-                def.volume(), null, now, now, def.sourceHash(), MoneyService.cents(def.money())), def, required, payer);
+                def.volume(), null, now, now, def.sourceHash(), MoneyService.cents(def.money()), ProjectKind.BUILD,
+                null, 0, def.sourceVersion()), def, required, payer);
     }
 
     /** {@link #createRepair(UUID, StructureDefinition, BuildRecord, Map, int, Player, long)} sin dinero. */
@@ -254,8 +255,8 @@ public final class ProjectService {
         long now = System.currentTimeMillis();
         return insertNew(new ProjectRecord(UUID.randomUUID(), bench, def.id(), build.owner(),
                 ProjectState.WAITING_MATERIALS, build.world(), build.x(), build.y(), build.z(), build.rotation(), 0, 0,
-                0, def.volume(), null, now, now, def.sourceHash(), cents, ProjectKind.REPAIR, build.id(), blocks), def,
-                new LinkedHashMap<>(price), payer);
+                0, def.volume(), null, now, now, def.sourceHash(), cents, ProjectKind.REPAIR, build.id(), blocks,
+                def.sourceVersion()), def, new LinkedHashMap<>(price), payer);
     }
 
     /**
@@ -305,7 +306,7 @@ public final class ProjectService {
                 ProjectState.WAITING_MATERIALS, from.world(), from.x() + shift[0], from.y(), from.z() + shift[1],
                 from.rotation(), 0, 0, 0,
                 target.volume(), null, now, now, target.sourceHash(), MoneyService.cents(target.money()),
-                ProjectKind.UPGRADE, from.id(), 0), target, required, payer);
+                ProjectKind.UPGRADE, from.id(), 0, target.sourceVersion()), target, required, payer);
     }
 
     /**

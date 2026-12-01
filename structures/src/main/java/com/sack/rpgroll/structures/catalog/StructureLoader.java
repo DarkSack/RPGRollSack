@@ -55,6 +55,14 @@ public final class StructureLoader {
                                   Map<WorkbenchTier, WorkbenchSettings.Size> maxSizes,
                                   Predicate<String> materialExists, Function<File, BlockSource> reader,
                                   Function<String, Optional<StructureModule>> modules) {
+        return load(structuresDir, schematicsDir, cats, maxSizes, materialExists, reader, modules, null);
+    }
+
+    /** {@code dataVersion}: versión de datos de Minecraft de este servidor, que va con cada hash (null = no se sabe). */
+    public static LoadResult load(File structuresDir, File schematicsDir, CategorySettings cats,
+                                  Map<WorkbenchTier, WorkbenchSettings.Size> maxSizes,
+                                  Predicate<String> materialExists, Function<File, BlockSource> reader,
+                                  Function<String, Optional<StructureModule>> modules, Integer dataVersion) {
         List<StructureDefinition> valid = new ArrayList<>();
         List<Problem> problems = new ArrayList<>();
         File[] files = structuresDir.listFiles((d, n) -> n.endsWith(".yml"));
@@ -64,7 +72,8 @@ public final class StructureLoader {
         Arrays.sort(files);
         for (File f : files) {
             List<Problem> mine = new ArrayList<>();
-            StructureDefinition def = one(f, schematicsDir, cats, maxSizes, materialExists, reader, modules, mine);
+            StructureDefinition def = one(f, schematicsDir, cats, maxSizes, materialExists, reader, modules,
+                    dataVersion, mine);
             if (mine.isEmpty() && def != null) {
                 valid.add(def);
             } else {
@@ -93,7 +102,7 @@ public final class StructureLoader {
                                            Map<WorkbenchTier, WorkbenchSettings.Size> maxSizes,
                                            Predicate<String> materialExists, Function<File, BlockSource> reader,
                                            Function<String, Optional<StructureModule>> modules,
-                                           List<Problem> out) {
+                                           Integer dataVersion, List<Problem> out) {
         String file = f.getName();
         String id = file.substring(0, file.length() - 4);
         if (!ID.matcher(id).matches()) {
@@ -238,7 +247,7 @@ public final class StructureLoader {
                 blocks, List.copyOf(materials), Math.max(0, y.getDouble("money", 0)), instant, order,
                 List.copyOf(custom), perCycle, ticks, rules, perm, hash, module, ms,
                 upgradeFrom.isEmpty() ? null : upgradeFrom, y.getString("icon-model", "").trim(),
-                y.getBoolean("draft", false));
+                y.getBoolean("draft", false), dataVersion);
     }
 
     /**

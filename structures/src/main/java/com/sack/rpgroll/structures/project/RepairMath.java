@@ -159,11 +159,11 @@ public final class RepairMath {
     }
 
     /**
-     * ¿Se puede reparar {@code b} con la estructura de ahora? Mismo hash del esquemático (sin hash en uno de los dos:
-     * sin comprobar, como las construcciones de antes de la v6) y la misma caja con su giro.
+     * ¿Se puede reparar {@code b} con la estructura de ahora? El esquemático no cambió
+     * ({@link StructureDefinition#changedSince}) y la caja con su giro es la misma (esto se mira siempre).
      */
     public static boolean matches(StructureDefinition def, BuildRecord b) {
-        if (b.sourceHash() != null && def.sourceHash() != null && !b.sourceHash().equals(def.sourceHash())) {
+        if (def.changedSince(b.sourceHash(), b.sourceVersion())) {
             return false;
         }
         int w = b.rotation().rotatedWidth(def.blocks().width(), def.blocks().length());

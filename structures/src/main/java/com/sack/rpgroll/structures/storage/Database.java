@@ -47,16 +47,26 @@ public final class Database implements AutoCloseable {
         return "jdbc:mariadb://" + host + ":" + port + "/" + database + "?socketTimeout=" + MYSQL_SOCKET_TIMEOUT_MS;
     }
 
-    /** Abre, migra y devuelve la base. Bloquea: llamar al arrancar, antes de que haya jugadores. */
+    /** {@link #open(Dialect, String, String, String, Logger, Integer)} sin saber la versión de Minecraft. */
     public static Database open(Dialect dialect, String url, String user, String password, Logger log)
             throws SQLException {
+        return open(dialect, url, user, password, log, null);
+    }
+
+    /**
+     * Abre, migra y devuelve la base. Bloquea: llamar al arrancar, antes de que haya jugadores.
+     *
+     * @param dataVersion versión de datos de Minecraft de este servidor, para {@link Migrations#v7}
+     */
+    public static Database open(Dialect dialect, String url, String user, String password, Logger log,
+                                Integer dataVersion) throws SQLException {
         ExecutorService executor = Executors.newSingleThreadExecutor(r -> {
             Thread t = new Thread(r, "RPGRoll-Structures-DB");
             t.setDaemon(true);
             return t;
         });
         try {
-            Connection c = executor.submit(() -> connect(dialect, url, user, password, log)).get();
+            Connection c = executor.submit(() -> connect(dialect, url, user, password, log, dataVersion)).get();
             return new Database(executor, c, log);
         } catch (InterruptedException e) {
             executor.shutdownNow();
@@ -71,8 +81,8 @@ public final class Database implements AutoCloseable {
         }
     }
 
-    private static Connection connect(Dialect dialect, String url, String user, String password, Logger log)
-            throws SQLException {
+    private static Connection connect(Dialect dialect, String url, String user, String password, Logger log,
+                                      Integer dataVersion) throws SQLException {
         if (dialect == Dialect.MYSQL) {
             // El driver de plugin.yml `libraries:` vive en el cargador del plugin: DriverManager no lo descubre solo.
             try {
@@ -95,7 +105,7 @@ public final class Database implements AutoCloseable {
                 String file = url.substring("jdbc:sqlite:".length());
                 backups = Path.of(file).toAbsolutePath().getParent().resolve("backups");
             }
-            Migrations.run(c, dialect, backups, log);
+            Migrations.run(c, dialect, backups, log, dataVersion);
             return c;
         } catch (SQLException | RuntimeException e) {
             try {

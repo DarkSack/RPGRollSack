@@ -771,6 +771,48 @@ class ConstructionEngineTest {
         assertEquals(0, writer.writes);
     }
 
+    StructureDefinition hashed(StructureDefinition d, String hash, Integer version) {
+        StructureDefinition h = new StructureDefinition(d.id(), d.names(), d.category(), d.tier(), d.icon(),
+                d.schematic(), d.blocks(), d.materials(), d.money(), d.instant(), d.order(), d.customOrder(),
+                d.blocksPerCycle(), d.ticksPerCycle(), d.placement(), d.permission(), hash, null, null, null, "",
+                false, version);
+        defs.put(h.id(), h);
+        return h;
+    }
+
+    /** La obra a medias que encuentra el servidor al arrancar, con el catálogo que haya ahora en {@code defs}. */
+    Project restarted(Project p) {
+        assertTrue(repo.saveProgress(p.id(), ProjectState.BUILDING, 2, 2, 0, null).join());
+        ProjectService fresh = new ProjectService(repo, Runnable::run, Logger.getAnonymousLogger());
+        fresh.load();
+        Project again = fresh.byId(p.id()).orElseThrow();
+        engine(fresh).tick();
+        settle();
+        return again;
+    }
+
+    @Test void unfinishedProjectContinuesWhenTheHashChangedWithMinecraft() {
+        StructureDefinition d = hashed(def("casa", 5, 1, true, 0, 0), "aaa", 4700);
+        Project p = ready(d);
+        hashed(d, "bbb", 4800); // mismos bloques, otro texto
+        Project again = restarted(p);
+        assertEquals(ProjectState.COMPLETED, again.state(), again.error());
+        // La construcción lleva el hash de su obra con SU versión: la de ahora haría comparar textos distintos.
+        var b = repo.buildsOf(p.owner()).join().getFirst();
+        assertEquals("aaa", b.sourceHash());
+        assertEquals(4700, b.sourceVersion());
+    }
+
+    @Test void unfinishedProjectFailsWhenTheHashChangedInTheSameMinecraft() {
+        StructureDefinition d = hashed(def("casa", 5, 1, true, 0, 0), "aaa", 4700);
+        Project p = ready(d);
+        hashed(d, "bbb", 4700);
+        Project again = restarted(p);
+        assertEquals(ProjectState.ERROR, again.state());
+        assertTrue(again.error().contains("esquemático"), again.error());
+        assertEquals(0, writer.writes);
+    }
+
     @Test void projectWithoutHashIsNotChecked() {
         Project p = ready(def("casa", 5, 1, true, 0, 0)); // obra vieja: sin hash
         assertNull(p.sourceHash());

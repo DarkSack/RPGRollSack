@@ -23,6 +23,7 @@ public final class Project {
     private final int total;
     private final long createdAt;
     private final String sourceHash;
+    private final Integer sourceVersion;
     private final long moneyCents;
     private final ProjectKind kind;
     private final UUID buildId;
@@ -46,6 +47,7 @@ public final class Project {
         this.total = r.total();
         this.createdAt = r.createdAt();
         this.sourceHash = r.sourceHash();
+        this.sourceVersion = r.sourceVersion();
         this.moneyCents = r.moneyCents();
         this.kind = r.kind();
         this.buildId = r.buildId();
@@ -85,6 +87,8 @@ public final class Project {
 
     /** Hash del esquemático al crear la obra; null en obras de antes de guardarlo (sin comprobar). */
     public String sourceHash() { return sourceHash; }
+    /** Versión de datos de Minecraft con la que se calculó {@link #sourceHash}; null si no se sabe. */
+    public Integer sourceVersion() { return sourceVersion; }
     /** Dinero cobrado al confirmar, en céntimos (0 sin dinero o en obras de antes de la v4). */
     public long moneyCents() { return moneyCents; }
     public ProjectKind kind() { return kind; }

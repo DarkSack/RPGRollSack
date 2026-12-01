@@ -201,6 +201,17 @@ class StructureLoaderTest {
     }
 
     @Test
+    void definitionCarriesTheServerDataVersion() throws IOException {
+        schem("ok.nbt");
+        yml("a", BASE);
+        StructureDefinition d = StructureLoader.load(structures, schematics, CategorySettings.from(
+                new org.bukkit.configuration.file.YamlConfiguration(), w -> fail(w)), MAX, id -> true,
+                StructureLoaderTest::box, type -> java.util.Optional.empty(), 4700).valid().getFirst();
+        assertEquals(4700, d.sourceVersion());
+        assertEquals(load().valid().getFirst().sourceHash(), d.sourceHash(), "la versión no entra en el hash");
+    }
+
+    @Test
     void contentHashDependsOnBlockDataNotOnListOrder() {
         org.bukkit.block.data.BlockData a = org.mockito.Mockito.mock(org.bukkit.block.data.BlockData.class);
         org.bukkit.block.data.BlockData b = org.mockito.Mockito.mock(org.bukkit.block.data.BlockData.class);

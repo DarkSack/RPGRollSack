@@ -1,6 +1,7 @@
 package com.sack.rpgroll.structures.storage;
 
 import com.sack.rpgroll.common.structure.Rotation;
+import com.sack.rpgroll.structures.project.ProjectKind;
 import com.sack.rpgroll.structures.project.ProjectState;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -263,6 +264,24 @@ class ProjectRepositoryTest {
         // ya terminal: no se repite ni se reembolsa otra vez
         assertFalse(repo.cancel(p.id(), List.of(mv(p, REFUND, 1))).join());
         assertEquals(3, repo.materials(p.id()).join().get(KEY).deposited());
+    }
+
+    @Test void sourceVersionRoundTrips() {
+        ProjectRecord p = new ProjectRecord(UUID.randomUUID(), UUID.randomUUID(), "casa", player,
+                ProjectState.BUILDING, "world", 0, 64, 0, Rotation.NONE, 0, 0, 0, 5, null, 1L, 1L, "h1", 0,
+                ProjectKind.BUILD, null, 0, 4700);
+        repo.insert(p, Map.of(KEY, 10), 5, 3, 4).join();
+        assertEquals(List.of(p), repo.active().join());
+        BuildRecord b = new BuildRecord(UUID.randomUUID(), p.id(), "casa", player, "world", 0, 64, 0, Rotation.NONE,
+                new Box(0, 64, 0, 4, 66, 3), 9L, "h1", 4700);
+        assertTrue(repo.complete(p.id(), b).join());
+        assertEquals(List.of(b), repo.buildsOf(player).join());
+        // Sin versión (las que escribe la 1.3.2 tras volver atrás) se lee null, no 0.
+        ProjectRecord old = insert(ProjectState.BUILDING, 500);
+        assertNull(repo.active().join().getFirst().sourceVersion());
+        assertTrue(repo.complete(old.id(), new BuildRecord(UUID.randomUUID(), old.id(), "casa", player, "world", 500,
+                64, 0, Rotation.NONE, new Box(500, 64, 0, 504, 66, 3), 10L, "h2")).join());
+        assertNull(repo.buildsOf(player).join().getFirst().sourceVersion());
     }
 
     @Test void sourceHashRoundTrips() {
