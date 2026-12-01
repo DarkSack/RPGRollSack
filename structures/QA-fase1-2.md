@@ -87,7 +87,7 @@ Banco con JAR de desarrollo nuevo (129 pruebas en verde) y `menus.pack: "sackito
 
 Capturas en `E:\Dev\scratchpad\structures-20261123\capturas\` (originales) y `E:\Dev\RPGRollDocs\public\capturas\structures\` (recortadas).
 
-Sin probar todavía: capturas con el ratón encima de un botón (tooltips avanzados de F3+H activados en el cliente), mundos de WorldForge. MySQL: probado el 2026-11-26 (abajo).
+Sin probar todavía: capturas con el ratón encima de un botón (tooltips avanzados de F3+H activados en el cliente), mundos de WorldForge (probado el 2026-12-01, al final). MySQL: el 2026-11-26 se probó con MariaDB (abajo).
 
 ## Fases 3-5: qué probar en el banco
 
@@ -377,11 +377,11 @@ Dos intentos previos no cuentan: el guion que pasaba los datos de SQLite a Maria
 - La 1.3.3 arranca y carga el catálogo. Los únicos avisos del catálogo son `mala.yml`, que ya era inválida, y `qa_we.yml`, que necesita WorldEdit.
 - Una obra de `casa_madera` que estaba en 80/337 en la 26.1.2 termina en la 26.3 (337/337). Su construcción conserva el hash y la versión 4790 de la obra.
 - Control con la 1.3.2 y esa misma obra en 80/337: también termina. El hash de `casa_madera` no cambió entre estas versiones, así que este salto **no prueba** el arreglo del hash; eso sigue cubierto solo por la simulación.
-- Reparar y mejorar no se probaron en la 26.3: el servidor echa al bot de 26.1 al entrar con ViaBackwards (`invalid_player_movement`), como ya pasó en el banco de Utilities.
+- Reparar y mejorar no se probaron aquí con bots (sí después con el cliente; ver el final): el servidor echa al bot de 26.1 al entrar con ViaBackwards (`invalid_player_movement`), como ya pasó en el banco de Utilities.
 - WorldEdit 7.4.5 no admite la 26.3: falla al activarse y cierra el servidor. Se quitó de la copia. Al actualizar Minecraft hace falta un WorldEdit compatible.
 - La 26.3 reorganiza el mundo moviendo su carpeta. Con `world` en un volumen aparte, el arranque falla con `AtomicMoveNotSupportedException` y, en esta prueba, el mundo quedó sin actualizar. Se repitió con todo en un mismo volumen.
 
-Sin probar: MySQL, un cambio de versión en el que el hash cambie de verdad, los menús en la 26.3 y el cliente real con la 1.3.3.
+Sin probar: MySQL y un cambio de versión en el que el hash cambie de verdad. Los menús en la 26.3 y el cliente real se probaron después (abajo).
 
 ### 1.3.3 en main con el cliente (2026-12-01)
 
@@ -397,4 +397,37 @@ Jar de venta (sha256 `59ff02f7…`) con la licencia verificada, en Paper 26.1.2 
 
 Sin avisos ni errores nuevos en el registro, y TPS de 20,0. El terreno quedó idéntico a la copia (17 136 bloques). En la base solo queda historial: 2 obras `COMPLETED` (una de reparación), 13 filas de materiales y 129 del ledger. El inventario y la experiencia del jugador no cambiaron, y no hay logros ni recetas nuevos.
 
-No se provocaron fallos de la base ni cambió la versión de Minecraft, así que esta prueba no comprueba los arreglos de la 1.3.3 para esos casos. Tampoco se probó la mejora a Arquitecto.
+No se provocaron fallos de la base ni cambió la versión de Minecraft, así que esta prueba no comprueba los arreglos de la 1.3.3 para esos casos. La mejora a Arquitecto no se probó en main; sí en el banco con la 26.3 (abajo).
+
+### Mundo de WorldForge y cliente en la 26.3 (2026-12-01)
+
+Jar de desarrollo 1.3.3 (sha256 `3bd4013a…`) con SQLite, sobre copias del banco `structures-qa`. Los contenedores y volúmenes temporales se borraron al terminar.
+
+**WorldForge 1.0.0 de desarrollo (sha256 `7c267b82…`, Paper 26.1.2, bots): 21/21** (9 antes de reiniciar y 12 después).
+
+- WorldForge abre `qa_tarde` después de «Done». Structures avisó antes de que el mundo de las mesas no estaba cargado.
+- Las dos mesas conservan id, nivel, serie, bloque y modelo, y ninguna queda huérfana. El menú abre y se puede reparar.
+- Una obra en 80/337 termina (337/337) sin jugadores conectados.
+- La primera pasada tras reiniciar no cuenta: al guion le faltaba una función y falló antes de comprobar nada. No hubo control con una versión anterior.
+
+**Paper 26.3-262 real con el cliente de Minecraft 26.3.** La caseta se construyó en la 26.1.2 con un bot llamado DarkSack (5/5) y quedó con la versión 4790. Después se actualizó la copia a la 26.3, sin WorldEdit y con ViaVersion 5.12.3.
+
+| Prueba | Resultado |
+|---|---|
+| Mesa y menús | La mesa sale con su modelo y los menús abiertos, con su fondo |
+| Reparar | «Faltan 1 de 81». Gastó 1 tablón de roble y terminó en `COMPLETED`. La reparación guarda 5023 y la construcción conserva 4790 |
+| Mejorar a `caseta2` | Termina en `COMPLETED` y gasta 50 tablones de abeto y 24 de vidrio. La construcción nueva guarda 5023. Puso 104 de 105 bloques y omitió 1; una mejora del 26-nov en la 26.1.2 dio lo mismo. No se buscó qué bloque es |
+| Mejorar la mesa a Ingeniero y Arquitecto | Gasta los ítems exactos. Cambian los menús, y el modelo final es el de Arquitecto. La base guarda `ARQUITECTO`, sin quedar huérfana |
+
+Los únicos avisos de Structures fueron los ya conocidos (`mala.yml` y la granja) y `qa_we.yml`, que necesita WorldEdit. No se comprobó si el hash de `caseta` cambia entre estas versiones, así que esto **no prueba** el arreglo del hash, que sigue cubierto solo por la simulación.
+
+**Detalles menores diferidos.** Se contrastaron con el código los que podían afectar a objetos, archivos o avisos, no los ~80.
+
+- Ya corregidos: devolver la mesa en creativo o a un jugador desconectado, rutas `../` en `schematic`, romper una mesa cuya fila ya no existe, una colocación que no se pudo deshacer, los cambios de acceso fuera del hilo principal, el aviso al dar un acceso que ya existía, las migraciones a medias, el cierre de la base, la escritura de la clave secreta y las recargas a medias.
+- Siguen abiertos:
+  - Una estructura sin `materials` (por ejemplo, si la clave está mal escrita) se carga sin aviso; según el código, no pediría materiales (sin probar en el juego).
+  - Si falla la integración con el plugin de protección, la obra en pausa dice que la zona está protegida.
+  - Tras una caída real durante una reparación, se puede superar lo pagado en lo escrito durante ~1 s.
+  - Un bloque vanilla igual al de la mesa puede sustituirse si se quitó la mesa desde fuera y luego cambia `fallback-block` (anotado en el código).
+
+Sin probar: MySQL de Oracle (las pruebas «MySQL» son con MariaDB), un cambio de versión en el que el hash cambie de verdad, la descarga de un comprador y el jar de venta en la 26.3.
