@@ -338,7 +338,7 @@ Sobre el hash y la versión de Minecraft:
 - **Copia:** en SQLite, la v7 deja antes `backups/data-6-<fecha>.db`. En MySQL no hay copia automática: hay que hacerla a mano. La v7 no se probó en MySQL.
 - **Coste aceptado:** si a la vez que Minecraft cambia el esquemático por otro de la misma medida, no se detecta. Las construcciones y las obras a medias de un Minecraft anterior se quedan sin comparar el hash mientras el servidor siga en otra versión.
 - **Volver a la 1.3.2:** el hash no cambia y la 1.3.2 ignora la columna nueva. Probado con el código real de la 1.3.2 (`de97d23a`) sobre una base SQLite v7 de prueba: lee, termina y crea obras, y al volver la 1.3.3 la base abre bien. Lo que escribe la 1.3.2 queda sin versión y se compara como antes, porque la v7 no se repite: esas filas pueden bloquearse al cambiar de Minecraft.
-- **Sin probar:** MySQL y otra versión real de Minecraft. Las pruebas y el banco simulan el cambio con otra versión de datos y otro hash.
+- **Después (2026-12-01):** probado con MariaDB y en un Paper 26.3 real; ver «MariaDB y Minecraft 26.3» más abajo. MySQL no se ha probado. El cambio de hash solo se ha probado simulado: entre la 26.1.2 y la 26.3, el de `casa_madera` no cambia.
 
 ### El hash en el banco (2026-11-30)
 
@@ -355,3 +355,30 @@ Sobre el hash y la versión de Minecraft:
 En la primera pasada con la 1.3.2 fallaron dos comprobaciones de reparación: el guion hacía clic en otra casilla, porque «Mis construcciones» pone primero las obras sin terminar. Corregido el guion y repetidas: 5/5. El aviso `no hay un spawner en 727,-46,299` ya salía con la 1.3.0, la 1.3.1 y la 1.3.2 (una granja vieja del banco).
 
 Al terminar, el mundo, la carpeta del plugin y el jar 1.3.2 se restauraron y son idénticos a la copia inicial. No se probó con el cliente real: el cambio no toca los menús.
+
+### MariaDB y Minecraft 26.3 (2026-12-01)
+
+Mismo jar de desarrollo 1.3.3 (sha256 `3bd4013a…`), sobre copias del mundo y de los datos v6 de `structures-qa`. El mundo, la carpeta del plugin y el jar 1.3.2 del banco original quedaron iguales (comparados al terminar).
+
+**MariaDB 10.4.28** (base nueva y temporal, Paper 26.1.2, bots): 47/47.
+
+| Prueba | Resultado |
+|---|---|
+| Migración v6 → v7 (28 mesas, 27 obras, 16 construcciones) | Las 27 obras y las 16 construcciones quedan con 4790. Comparando volcados, lo demás no cambia, salvo la versión del esquema y las 64 series reservadas en cada arranque. No hay copia automática, como está previsto |
+| Obra, reparación y construcción nuevas; obra a medias al apagar | 11/11 y 3/3 |
+| 1.3.2 sobre la v7, hash falso y versión 4700 | Reproduce el fallo (12/12) |
+| Vuelta a la 1.3.3, hash falso y versión 4790 | Sigue bloqueando (8/8) |
+| 1.3.3, hash falso y versión 4700 | La obra termina; la caseta se repara y se mejora (13/13) |
+
+Dos intentos previos no cuentan: el guion que pasaba los datos de SQLite a MariaDB falló (un aviso de Python acabó en el SQL; después, faltaban comillas en la columna `cursor`) y la base quedó vacía. El guion definitivo comprueba los recuentos antes de arrancar.
+
+**Paper 26.3-262 real** (versión de datos 5023; SQLite; mundo y base creados con la 1.3.3 en la 26.1.2 y sin editar):
+
+- La 1.3.3 arranca y carga el catálogo. Los únicos avisos del catálogo son `mala.yml`, que ya era inválida, y `qa_we.yml`, que necesita WorldEdit.
+- Una obra de `casa_madera` que estaba en 80/337 en la 26.1.2 termina en la 26.3 (337/337). Su construcción conserva el hash y la versión 4790 de la obra.
+- Control con la 1.3.2 y esa misma obra en 80/337: también termina. El hash de `casa_madera` no cambió entre estas versiones, así que este salto **no prueba** el arreglo del hash; eso sigue cubierto solo por la simulación.
+- Reparar y mejorar no se probaron en la 26.3: el servidor echa al bot de 26.1 al entrar con ViaBackwards (`invalid_player_movement`), como ya pasó en el banco de Utilities.
+- WorldEdit 7.4.5 no admite la 26.3: falla al activarse y cierra el servidor. Se quitó de la copia. Al actualizar Minecraft hace falta un WorldEdit compatible.
+- La 26.3 reorganiza el mundo moviendo su carpeta. Con `world` en un volumen aparte, el arranque falla con `AtomicMoveNotSupportedException` y, en esta prueba, el mundo quedó sin actualizar. Se repitió con todo en un mismo volumen.
+
+Sin probar: MySQL, un cambio de versión en el que el hash cambie de verdad, los menús en la 26.3 y el cliente real con la 1.3.3.
