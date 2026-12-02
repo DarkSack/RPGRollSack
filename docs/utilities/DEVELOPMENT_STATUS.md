@@ -2,9 +2,9 @@
 
 Última actualización: 2026-12-02.
 
-## Fase actual: 3 · Recetas y mesas — probada en el banco y en el cliente; sin commit, sin publicar
+## Fase actual: 3 · Recetas y mesas — probada en el banco y en el cliente; en main, sin publicar
 
-Código de la fase 3 en el worktree `rpgroll-utilities-f3` (sin commit; el jar aún dice 0.1.0). 469 pruebas unitarias en
+Código de la fase 3 en main (880f27f7; el jar aún dice 0.1.0). 469 pruebas unitarias en
 verde. Jars de desarrollo compilados con permiso de Sack el 2026-12-01 y el 2026-12-02 (el segundo, con el cierre por
 distancia y los fondos dibujados), y probados en el banco `utilities-qa-f3` y en el cliente de Sack (`QA.md`, «Fase 3»).
 Sack aprobó el arte de las mesas el 2026-12-01 y el de los fondos de los menús el 2026-12-02.
@@ -27,7 +27,7 @@ Sack aprobó el arte de las mesas el 2026-12-01 y el de los fondos de los menús
   sin su modelo (`RecipeGUI.java:115`).
 - `menus.pack: auto` solo pone los fondos con SackResourcePack; sin él, los menús son cofres normales.
 - La 0.3.0 y la versión del jar están sin decidir: el jar sigue diciendo 0.1.0.
-- Sin commit, sin push, sin jar de venta y sin tienda: no autorizados todavía.
+- Commit en main el 2026-12-02, con permiso de Sack. Sin push, sin jar de venta y sin tienda: no autorizados todavía.
 
 ## Fase 2 · Energía y materiales — probada en el cliente, con F1–F5 corregidos; en main y en GitHub, sin publicar
 
