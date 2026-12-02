@@ -42,7 +42,7 @@ RPGRoll-Lib (gratis)
 | `Scheduler` | La tarea única por tick, presupuesto, cola round robin y escalones de degradación. | Principal |
 | `EnergyService` / `EnergyNetworkManager` | Grafos de red, reparto, pérdidas, enlaces inalámbricos y estadísticas. | Principal (cálculo dentro del presupuesto) |
 | `FluidService` | Tanques virtuales en mB, mezcla y redes de fluidos (las usa Transport). | Principal |
-| `RecipeRegistry` + `CraftingService` | Tipos de receta, búsqueda por entrada, `RecipeSource` para RPGRoll-Recipes. | Principal |
+| `RecipeRegistry` + `CraftingService` | Tipos de receta, búsqueda por entrada, `RecipeSource` para RPGRoll-Recipes. **Fase 3** (paquete `…utilities.recipe`): `UtilRecipe` es el único modelo, para las mesas, el visor, el `RecipeSource` y las recetas de la mesa vanilla. `RecipeLoader` lee y valida `recipes.yml` y publica una foto inmutable `RecipeRegistry`; al recargar se construye otra y se sustituye, y si el archivo no se puede leer se conserva la anterior. `TableCrafter` es puro: simula el crafteo sobre una copia del inventario y el menú aplica el resultado de una vez. La API pública llega en la fase 4. | Principal |
 | `ResearchService` / `ProgressionService` | Árbol, requisitos, temporizadores y desbloqueos. Ámbito jugador, equipo o global. | Principal + base |
 | `UpgradeService` | Ranuras, compatibilidad, rendimientos decrecientes y topes. | Principal |
 | `ProtectionService` | Fachada sobre `Protection` de la Lib y WorldGuard/GriefPrevention. Confianza por dispositivo. | Principal |
@@ -142,6 +142,7 @@ plugins/RPGRoll-Utilities/
   config.yml  messages.yml (lang/)  gui.yml  storage.yml  energy.yml  progression.yml  research.yml
   integrations.yml  performance.yml  permissions.yml  security.yml  offline-simulation.yml
   resourcepack.yml  modules.yml
+  recipes.yml (fase 3: recetas de las mesas)
   items/ blocks/ machines/ generators/ recipes/ materials/ fluids/ upgrades/ research/ tools/
   storage/ transport/ transmutation/ multiblocks/ resourcepack/ backups/ logs/
 plugins/RPGRoll-Utilities-<Expansión>/   (sus propios YAML)
@@ -161,3 +162,13 @@ plugins/RPGRoll-Utilities-<Expansión>/   (sus propios YAML)
 - Sin SackResourcePack, el `resourcepack.yml` del núcleo permite exportar un zip para servirlo por otra vía.
 - Fondos de menú: fuentes `rpgroll_utilities:menus/<id>` vía `MenuSkin`. Sin pack, los menús se ven
   con ítems vanilla.
+  - Desde la fase 3 los dibujos van en el pack del jar: `utilities/art/fase3/fondos.py` los genera con la familia
+    «forja» del generador de Sackito y debe ejecutarse después de `fase2/construir.py`, que borra el pack entero.
+  - `menus.pack: auto` (`config.yml`) usa ese pack solo si SackResourcePack lo registró. `""` los apaga y otro valor
+    es el prefijo de otro pack.
+  - Un fondo por menú (`main`, `table`, `recipes`, `access`, `confirm`, `admin_devices`) y uno por filas para el de un
+    dispositivo (`device_1` a `device_6`). El catálogo y la ficha del visor comparten `recipes`.
+  - Contenido: casillas de material y el ítem real encima. Iconos fijos: dibujo en el fondo y el ítem invisible con
+    `skin.button`. Huecos: un marco en el fondo y el ítem visible encima (botones que cambian o no siempre salen).
+- Las mesas (fase 3) son `DeviceType` sin inventario con el mismo portador (rejilla de cobre encerada) y modelo propio.
+  La T2 y la T3 son consumidoras de la red con el `EnergySpec` de la fase 2.

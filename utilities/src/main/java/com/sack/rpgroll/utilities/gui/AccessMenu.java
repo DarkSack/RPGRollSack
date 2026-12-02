@@ -13,6 +13,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +22,7 @@ import java.util.UUID;
 import java.util.concurrent.Executor;
 
 /** Cicla el acceso PRIVATE → TRUSTED → PUBLIC y muestra la lista de confianza del dueño (se edita con /rpgu trust). */
-public final class AccessMenu extends InventoryGUI {
+public final class AccessMenu extends InventoryGUI implements DeviceGui {
     public static final String ID = "access";
     private static final int CYCLE = 11;
     private static final int TRUSTED = 13;
@@ -46,6 +47,7 @@ public final class AccessMenu extends InventoryGUI {
         this.back = back;
     }
 
+    @Override
     public Device device() {
         return device;
     }
@@ -53,6 +55,16 @@ public final class AccessMenu extends InventoryGUI {
     /** Solo el dueño o un administrador cambian el acceso. */
     static boolean canChange(Player p, Device d) {
         return p.getUniqueId().equals(d.owner) || p.hasPermission("rpgutilities.admin");
+    }
+
+    /**
+     * El botón que abre este menú desde el del dispositivo; solo para quien {@link #canChange}. Sin
+     * {@code skin.button}: no siempre sale, así que el fondo dibujado solo le pone un hueco y el ítem se ve.
+     */
+    static ItemStack button(LangManager lang, Device d) {
+        return new ItemBuilder(Material.LEVER).setName(lang.component(
+                "menu.device.access", "access", lang.raw("access." + String.valueOf(d.access).toLowerCase(java.util.Locale.ROOT))))
+                .setLore(lang.component("menu.device.access_hint")).build();
     }
 
     static String next(String access) {
@@ -74,9 +86,10 @@ public final class AccessMenu extends InventoryGUI {
         for (int i = 0; i < inventory.getSize(); i++) {
             setItem(i, skin.filler(ItemBuilder.createFiller()));
         }
-        setItem(CYCLE, skin.button(new ItemBuilder(Material.LEVER)
+        // Palanca y cabeza se ven también con fondo (sobre un hueco): enseñan el estado de ahora
+        setItem(CYCLE, new ItemBuilder(Material.LEVER)
                 .setName(lang.component("menu.access.current", "access", accessName(device.access)))
-                .setLore(lang.component("menu.access.cycle", "next", accessName(next(device.access)))).build()));
+                .setLore(lang.component("menu.access.cycle", "next", accessName(next(device.access)))).build());
         render(Set.of(), true);
         setItem(BACK, skin.button(new ItemBuilder(Material.ARROW).setName(lang.component("menu.back")).build()));
         // La lista viene de la base (hilo aparte); vuelve al hilo principal para tocar el inventario.
@@ -90,14 +103,15 @@ public final class AccessMenu extends InventoryGUI {
         }
         people.forEach(u -> lore.add(Component.text(DeviceMenu.nameOf(u), NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false)));
         lore.add(lang.component("menu.access.trusted_hint"));
-        setItem(TRUSTED, MenuSkin.get(MainMenu.MODULE).button(new ItemBuilder(Material.PLAYER_HEAD)
-                .setName(lang.component("menu.access.trusted")).setLore(lore).build()));
+        setItem(TRUSTED, new ItemBuilder(Material.PLAYER_HEAD)
+                .setName(lang.component("menu.access.trusted")).setLore(lore).build());
     }
 
     @Override
     public void handleClick(InventoryClickEvent event) {
         event.setCancelled(true);
-        if (device.busy || index.byId(device.id).orElse(null) != device) { // roto o recargado: otro objeto
+        // Roto o recargado (otro objeto), o el jugador se fue lejos con el menú abierto
+        if (device.busy || index.byId(device.id).orElse(null) != device || !DeviceMenu.inReach(player, device.pos)) {
             close();
             return;
         }

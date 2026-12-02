@@ -7,8 +7,8 @@ Hasta entonces, todo es «Sin verificar».
 
 | Componente | Versión | Estado | Fuente |
 |---|---|---|---|
-| Paper | 26.3 build 262 (STABLE, 2026-11-24) | Existe; plugin sin probar | fill.papermc.io v3, consultado el 2026-11-25 |
-| Paper | 26.1.2 build 74 (main de Sackito) | Objetivo de prueba; sin probar | memoria sackito-network |
+| Paper | 26.3 build 262 (STABLE, 2026-11-24) | Probado en el banco por RCON (fases 1–3) y en el cliente de Sack (fases 2 y 3) | fill.papermc.io v3, consultado el 2026-11-25 |
+| Paper | 26.1.2 build 74 (main de Sackito) | Probado en el banco con bots (fases 1–3) | memoria sackito-network |
 | API de compilación | `paper-api:26.1.1.build.29-alpha` (la del resto de RPGRoll) | Elegida | `build-logic` |
 | Java | 25 (mínimo de Paper 26.3) | Toolchain 25 ya configurado en RPGRoll | fill.papermc.io |
 | Folia | — | No soportado | Decisión de diseño |
@@ -20,7 +20,7 @@ Hasta entonces, todo es «Sin verificar».
 |---|---|---|
 | RPGRoll-Lib | `depend` obligatorio | Disponible (tienda 1.1.13; 1.1.14 local sin commit) |
 | SackResourcePack | `softdepend` para el pack | Disponible |
-| RPGRoll-Recipes | `softdepend`: visor completo | Disponible |
+| RPGRoll-Recipes | `softdepend`: visor completo | **Probado con 1.1.9 en la fase 3** (banco en 26.1.2 y 26.3, y cliente). Recibe las 106 recetas (45 de mesa, la primera mesa y 60 de compresión) como fuente `RPGRoll-Utilities`, enseña cada paso de compresión una vez y se actualiza tras `/rpgu reload`. `/rpgu recipes` y la sección del menú abren su visor si el jugador tiene `rpgrollrecipes.use`; si no, el básico. Fallos suyos encontrados: no cierra su visor con `/bukkit:reload confirm` y se pueden sacar sus iconos, que valen como ingredientes (C7, `QA.md`); y enseña las mesas como rejilla de cobre sin modelo, porque usa el material del icono (`RecipeGUI.java:115`). Desactivarlo en marcha está sin probar |
 | RPGRoll-Guilds | `softdepend`: equipos | Disponible; API por inspeccionar en la fase 7 |
 | RPGRoll-Items | `softdepend`: menas como materiales | Disponible; `ore` por inspeccionar en la fase 2 |
 | RPGRoll-Machines | `softdepend`: Cantera con RE | Disponible; gancho por diseñar en la fase 9 |
@@ -57,3 +57,4 @@ plataforma (solo Java):
 | Animación de tuberías | Una entidad por ítem en tránsito sería inviable | Partículas opcionales con tope; nada de entidades por ítem |
 | Silenciadores de área o personales | Paper no filtra sonidos por jugador sin paquetes | Requiere ProtocolLib o PacketEvents; viabilidad por verificar en la fase 9 |
 | Búsqueda en el menú | El inventario no tiene campo de texto | Búsqueda por chat (`ChatPromptManager` de la Lib) o por yunque |
+| Recetas en el libro vanilla | Al pasar de la fase 2 a la 3, las claves de compresión cambian de `rpgroll_utilities:*` a `rpgroll-utilities:*` | Vanilla borra las viejas del libro de cada jugador al entrar, con una línea ERROR por receta en el log. Las nuevas se vuelven a registrar tras cada `/minecraft:reload` |

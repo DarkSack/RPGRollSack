@@ -6,8 +6,8 @@ materials:
   dust_gold: 1
   dust_copper: 1
   dust_coal: 1
-  dust_diamond: 1
-  dust_obsidian: 1
+  dust_diamond: 2
+  dust_obsidian: 2
   # Piezas T1
   plate_metal: 1
   gear: 1

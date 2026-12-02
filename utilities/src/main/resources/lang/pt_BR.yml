@@ -36,6 +36,12 @@ device:
     name: "Acumulador industrial"
   charging_station:
     name: "Estação de carga"
+  station_tech_basic:
+    name: "Mesa tecnológica básica"
+  station_industrial:
+    name: "Mesa industrial"
+  station_advanced:
+    name: "Mesa avançada"
   access-denied: "&cVocê não tem acesso a este dispositivo."
   menu-unavailable: "&eO menu do dispositivo ainda não está disponível."
 prompt:
@@ -64,6 +70,8 @@ menu:
     title: "Utilidades"
     admin_name: "&6Administrar dispositivos"
     admin_lore: "&7Procure, teletransporte, desative ou remova dispositivos."
+    recipes_name: "&6Livro de receitas"
+    recipes_lore: "&7Veja como cada item de Utilidades é feito e para que serve."
   device:
     title: "Dispositivo: {type}"
     state: "&eEstado: &f{state}"
@@ -76,6 +84,7 @@ menu:
     info_pos: "&7Posição: &f{world} {x} {y} {z}"
     truncated: "&7Este dispositivo tem {size} espaços; aqui aparecem os primeiros {shown}."
     gone: "&cO dispositivo não está mais disponível."
+    too_far: "&cVocê está longe demais do dispositivo."
     energy: "&eEnergia: &f{stored} / {capacity} RE"
     energy_bar: "&8[{bar}&8]"
     energy_full: "&a■"
@@ -92,6 +101,34 @@ menu:
     trusted_none: "&7Ninguém ainda."
     trusted_hint: "&7Adicione pessoas com &e/rpgu trust <jogador>&7."
     denied: "&cSó o dono ou um administrador pode mudar o acesso."
+  table:
+    title: "{type}"
+    have: "&a{item}: {have}/{need}"
+    missing: "&c{item}: {have}/{need}"
+    cost: "&eCusto: &f{energy} RE"
+    hint: "&7Clique: faz 1 · Shift+clique: até 64"
+    no_energy: "&7Não usa energia"
+    search: "&eBuscar receita"
+    search_current: "&7Busca: &f{query}"
+    search_hint: "&7Clique esquerdo: digitar um nome. Clique direito: limpar a busca."
+    prompt: "&eDigite o nome ou o id do que você quer fabricar."
+    prev: "&ePágina anterior"
+    next: "&ePróxima página"
+    stop:
+      ingredients: "&cFaltam ingredientes."
+      energy: "&cA mesa não tem energia suficiente."
+      space: "&cVocê não tem espaço no inventário."
+  recipes:
+    title: "Livro de receitas"
+    hint: "&7Clique: como se faz · Clique direito: para que serve"
+    none: "&cNão há receitas desse tipo."
+    back: "&eVoltar ao catálogo"
+    prev: "&eReceita anterior"
+    next: "&ePróxima receita"
+    mode_make: "&7Como se faz: &f{item}"
+    mode_uses: "&7Para que serve: &f{item}"
+    tier: "&7Nível: &f{tier}"
+    counter: "&7Receita {n} de {total}"
   admin_devices:
     title: "Dispositivos"
     search: "&eProcurar por dono"
@@ -125,13 +162,14 @@ rpgu:
   usage_machine: "&eUso: /rpgu machine list <jogador> | remove <id> confirm | recover <id>"
   usage_audit: "&eUso: /rpgu audit [n]"
   usage_trust: "&eUso: /rpgu trust <jogador>"
+  usage_recipe: "&eUso: /rpgu recipe validate"
   player_only: "&cSó um jogador pode usar isto."
   player_offline: "&c{player} não está online."
   player_unknown: "&cNão conheço {player}."
   unknown_type: "&cTipo de dispositivo desconhecido: {type}"
   db_error: "&cErro do banco de dados; veja o console."
   reload:
-    done: "&aRecarregado (config, idioma, desempenho, segurança e menus). storage.yml exige reinício."
+    done: "&aRecarregado (config, idioma, desempenho, segurança, receitas e menus). storage.yml exige reinício."
     error: "&cNão foi possível recarregar: {error}"
   debug:
     "on": "&eRegistro detalhado ativado."
@@ -163,6 +201,15 @@ rpgu:
     performance: "performance.yml: os orçamentos devem ser positivos e os limites crescentes."
     energy: "energy.yml: '{key}' não é válido; usa-se o valor padrão."
     lang_missing: "Falta o texto {key}."
+    recipe:
+      id: "recipes.yml: '{recipe}' tem um id inválido ou reservado; ignorada."
+      tier: "recipes.yml: '{recipe}' não tem um tier inteiro de 1 a 3; ignorada."
+      ingredients: "recipes.yml: '{recipe}' tem ingredientes inválidos (1 a 9, quantidade de 1 a 64, só materiais, comprimidos ou vanilla); ignorada."
+      output: "recipes.yml: '{recipe}' tem uma saída que não existe; ignorada."
+      amount: "recipes.yml: '{recipe}' não tem uma quantidade inteira de 1 a 64; ignorada."
+      energy: "recipes.yml: '{recipe}' tem uma energia inválida (0 até o buffer da mesa, e 0 no nível 1)."
+      cycle: "recipes.yml: '{recipe}' depende de si mesma por outras receitas; ignorada."
+      yaml: "{recipe}: não foi possível ler o arquivo ou falta a seção 'recipes' (deve ser um mapa; {} se não houver receitas)."
   backup:
     done: "&aCópia criada: &f{name}"
     failed: "&cNão foi possível copiar: {error}"
@@ -184,8 +231,8 @@ rpgu:
     empty: "&7Sem registros."
     line: "&7{line}"
   help:
-    player: "&e/rpgu menu&7, &e/rpgu status&7, &e/rpgu trust <jogador>&7, &e/rpgu untrust <jogador>"
-    admin: "&6Admin: &7reload, give, inspect, debug, performance, modules, integrations, validate, backup, restore, machine, audit, admin energy set|add <n>, admin network inspect"
+    player: "&e/rpgu menu&7, &e/rpgu recipes [texto]&7, &e/rpgu status&7, &e/rpgu trust <jogador>&7, &e/rpgu untrust <jogador>"
+    admin: "&6Admin: &7reload, give, inspect, debug, performance, modules, integrations, validate, recipe validate, backup, restore, machine, audit, admin energy set|add <n>, admin network inspect"
   row:
     item_form: "em forma de item"
     pos: "{world} {x} {y} {z}"
@@ -348,3 +395,5 @@ material:
     name: "Pedregulho de ardósia compactado ×4"
   compressed_cobbled_deepslate_x5:
     name: "Pedregulho de ardósia compactado ×5"
+recipe_viewer:
+  higher_tables: "&7Também nas mesas superiores"

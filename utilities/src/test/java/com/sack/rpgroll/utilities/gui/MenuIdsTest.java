@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -33,7 +34,7 @@ import static org.mockito.Mockito.*;
 
 class MenuIdsTest {
     private static final List<String> IDS = List.of(MainMenu.ID, DeviceMenu.ID, AccessMenu.ID,
-            AdminDevicesMenu.ID, ConfirmMenu.ID);
+            AdminDevicesMenu.ID, ConfirmMenu.ID, TableMenu.ID, RecipeViewerMenu.ID);
 
     @Test void everyMenuIdHasALangTitleInAllThreeLocales() throws Exception {
         for (String locale : List.of("es", "en", "pt_BR")) {
@@ -50,8 +51,25 @@ class MenuIdsTest {
         IDS.forEach(id -> assertTrue(id.matches("[a-z0-9_/]+"), id));
     }
 
+    /** Cada fondo que piden los menús está dibujado en el pack del jar (DeviceMenu, uno por número de filas). */
+    @Test void everyBackgroundIsDrawnInTheJarPack() {
+        List<String> backgrounds = new java.util.ArrayList<>(IDS.stream().filter(id -> !id.equals(DeviceMenu.ID)).toList());
+        for (int rows = 1; rows <= 6; rows++) {
+            backgrounds.add(DeviceMenu.background(rows * 9));
+        }
+        assertEquals("device_3", DeviceMenu.background(27));
+        assertEquals(28, MainMenu.GRID.length);
+        assertEquals(List.of(10, 16, 19, 43), List.of(MainMenu.GRID[0], MainMenu.GRID[6], MainMenu.GRID[7], MainMenu.GRID[27]));
+        for (String id : backgrounds) {
+            String base = "/resourcepack/assets/rpgroll_utilities/";
+            assertNotNull(getClass().getResource(base + "font/menus/" + id + ".json"), id + ": falta su fuente");
+            assertNotNull(getClass().getResource(base + "textures/menus/" + id + ".png"), id + ": falta su dibujo");
+        }
+        assertNotNull(getClass().getResource("/resourcepack/assets/rpgroll_utilities/items/menus/invisible.json"));
+    }
+
     private static void assertEquals5(List<String> ids) {
-        org.junit.jupiter.api.Assertions.assertEquals(List.of("main", "device", "access", "admin_devices", "confirm"), ids);
+        org.junit.jupiter.api.Assertions.assertEquals(List.of("main", "device", "access", "admin_devices", "confirm", "table", "recipes"), ids);
     }
 
     /** Un menú sobre un dispositivo de 27 ranuras; el inventario es un mock para ver qué se le llama. */
@@ -70,6 +88,10 @@ class MenuIdsTest {
         index.put(d);
         Player p = mock(Player.class);
         when(p.getUniqueId()).thenReturn(d.owner);
+        org.bukkit.World world = mock(org.bukkit.World.class);
+        when(world.getName()).thenReturn("w");
+        when(p.getWorld()).thenReturn(world);
+        when(p.getLocation()).thenReturn(new org.bukkit.Location(world, 1.5, 2.5, 3.5));
         AtomicBoolean allowed = new AtomicBoolean(true);
         try (var bukkit = mockStatic(Bukkit.class)) {
             bukkit.when(() -> Bukkit.createInventory(any(), anyInt(), nullable(net.kyori.adventure.text.Component.class)))
@@ -89,6 +111,23 @@ class MenuIdsTest {
         f.menu().handleClick(e);
 
         verify(e).setCancelled(true);
+        verify(f.inv(), never()).insert(any(), anyBoolean());
+        verify(f.inv(), never()).extract(anyInt(), anyInt(), anyBoolean());
+    }
+
+    /** Tras un /tp con el menú abierto no se puede sacar ni meter nada: se cierra con aviso. */
+    @Test void deviceMenuClickFromOutOfReachClosesWithoutTouchingTheDevice() {
+        var f = fixture();
+        org.bukkit.Location far = new org.bukkit.Location(null, 1.5, 2.5, 12.0); // 8,5 bloques del centro
+        when(f.player().getLocation()).thenReturn(far);
+        InventoryClickEvent e = mock(InventoryClickEvent.class);
+        when(e.getClick()).thenReturn(ClickType.LEFT);
+        when(e.getRawSlot()).thenReturn(3);
+
+        f.menu().handleClick(e);
+
+        verify(e).setCancelled(true);
+        verify(f.player()).closeInventory();
         verify(f.inv(), never()).insert(any(), anyBoolean());
         verify(f.inv(), never()).extract(anyInt(), anyInt(), anyBoolean());
     }

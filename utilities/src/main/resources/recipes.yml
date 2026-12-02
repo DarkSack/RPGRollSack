@@ -1,0 +1,75 @@
+# Recetas de las mesas de RPGRoll-Utilities. Cada una se hace en la mesa de su nivel (tier 1, 2 o 3) y en las superiores.
+# La clave es el id de la receta y, si no hay "output", también el de lo que fabrica.
+#
+# Minúsculas = un id de Utilities (material, comprimido o dispositivo); MAYÚSCULAS = un material de Minecraft.
+# Los ingredientes solo pueden ser materiales de Utilities, comprimidos o ítems vanilla: nunca dispositivos, la
+# batería portátil ni el medidor. Un ingrediente se gasta entero (con LAVA_BUCKET no se devuelve el cubo).
+#
+# Una receta que incumple una regla se omite y queda en el log con el primer motivo, en este orden:
+#   id           no cumple [a-z0-9_]+ o es de la mesa vanilla
+#   tier         no es un entero de 1 a 3
+#   ingredients  faltan, hay más de 9, una cantidad no es un entero de 1 a 64 o una clave no es válida
+#   output       el id no existe (nunca es vanilla); si falta, es el id de la receta
+#   amount       no es un entero de 1 a 64; si falta, es 1
+#   energy       no es un entero de 0 a la capacidad de la mesa, o no es 0 en el nivel 1; si falta, es energy.<tier>
+#   cycle        la salida depende de sí misma a través de recetas anteriores
+#
+# Cuidado: "cycle" no tiene en cuenta la compresión de la mesa vanilla. Una receta que dé un comprimido por menos de 9
+# de lo anterior permite duplicar, porque al descomprimirlo salen 9.
+#
+# energy.2 y energy.3: RE por defecto de las recetas de ese nivel. Se aplica con /rpgu reload.
+energy:
+  2: 1000
+  3: 10000
+
+recipes:
+  # Mesa tecnológica básica (T1), sin energía
+  dust_iron: {tier: 1, ingredients: {IRON_INGOT: 1}}
+  dust_gold: {tier: 1, ingredients: {GOLD_INGOT: 1}}
+  dust_copper: {tier: 1, ingredients: {COPPER_INGOT: 1}}
+  dust_coal: {tier: 1, ingredients: {COAL: 1}}
+  plate_metal: {tier: 1, ingredients: {IRON_INGOT: 2}}
+  rod: {tier: 1, ingredients: {IRON_INGOT: 1}}
+  screw: {tier: 1, ingredients: {rod: 1}, amount: 4}
+  gear: {tier: 1, ingredients: {plate_metal: 1, screw: 2}}
+  wire: {tier: 1, ingredients: {COPPER_INGOT: 1}, amount: 2}
+  coil: {tier: 1, ingredients: {wire: 4, rod: 1}}
+  circuit_basic: {tier: 1, ingredients: {plate_metal: 1, wire: 2, REDSTONE: 2, dust_gold: 1}}
+  casing_basic: {tier: 1, ingredients: {plate_metal: 4, screw: 4, COPPER_INGOT: 2}}
+  energy_cable_t1: {tier: 1, ingredients: {wire: 4, CLAY_BALL: 1}, amount: 4}
+  gen_coal: {tier: 1, ingredients: {casing_basic: 1, FURNACE: 1, coil: 2, gear: 2}}
+  solar_panel: {tier: 1, ingredients: {casing_basic: 1, GLASS: 3, LAPIS_LAZULI: 3, circuit_basic: 1}}
+  gen_lava: {tier: 1, ingredients: {casing_basic: 1, BUCKET: 1, BRICKS: 4, coil: 4, circuit_basic: 1}}
+  gen_biomass: {tier: 1, ingredients: {casing_basic: 1, COMPOSTER: 1, coil: 2, gear: 2}}
+  energy_cell: {tier: 1, ingredients: {casing_basic: 1, coil: 2, circuit_basic: 1, REDSTONE_BLOCK: 1}}
+  charging_station: {tier: 1, ingredients: {casing_basic: 1, plate_metal: 2, coil: 2, circuit_basic: 2}}
+  battery_portable: {tier: 1, ingredients: {plate_metal: 2, coil: 1, circuit_basic: 1, REDSTONE: 4, dust_coal: 2}}
+  energy_meter: {tier: 1, ingredients: {plate_metal: 1, wire: 2, circuit_basic: 1, GLASS_PANE: 1}}
+  station_industrial: {tier: 1, ingredients: {casing_basic: 2, circuit_basic: 2, gear: 4, coil: 2, SMITHING_TABLE: 1}}
+
+  # Mesa industrial (T2)
+  dust_diamond: {tier: 2, ingredients: {DIAMOND: 1}}
+  dust_obsidian: {tier: 2, ingredients: {OBSIDIAN: 1}}
+  ingot_steel: {tier: 2, ingredients: {dust_iron: 2, dust_coal: 2}}
+  ingot_bronze: {tier: 2, ingredients: {dust_copper: 3, dust_iron: 1}, amount: 2}
+  alloy_conductive: {tier: 2, ingredients: {dust_gold: 1, dust_copper: 2, REDSTONE: 2}}
+  alloy_reinforced: {tier: 2, ingredients: {ingot_steel: 2, dust_obsidian: 2, dust_diamond: 1}}
+  plate_industrial: {tier: 2, ingredients: {ingot_steel: 2}}
+  circuit_advanced: {tier: 2, ingredients: {circuit_basic: 2, alloy_conductive: 1, QUARTZ: 2}}
+  motor: {tier: 2, ingredients: {coil: 4, gear: 2, ingot_bronze: 2, rod: 1}}
+  piston_industrial: {tier: 2, ingredients: {PISTON: 1, plate_industrial: 1, ingot_bronze: 1, gear: 2}}
+  cell_component: {tier: 2, ingredients: {plate_metal: 1, alloy_conductive: 1, dust_coal: 2, REDSTONE_BLOCK: 1}}
+  electronic_component: {tier: 2, ingredients: {circuit_basic: 1, wire: 4, QUARTZ: 1}}
+  casing_industrial: {tier: 2, ingredients: {casing_basic: 1, plate_industrial: 4, screw: 4}}
+  energy_cable_t2: {tier: 2, ingredients: {wire: 4, alloy_conductive: 1, CLAY_BALL: 1}, amount: 4}
+  battery_bank: {tier: 2, ingredients: {casing_industrial: 1, cell_component: 4, circuit_advanced: 1, alloy_conductive: 2}}
+  station_advanced: {tier: 2, ingredients: {casing_industrial: 2, circuit_advanced: 2, motor: 2, piston_industrial: 2, alloy_reinforced: 2}}
+
+  # Mesa avanzada (T3)
+  crystal_energy: {tier: 3, ingredients: {AMETHYST_SHARD: 4, GLOWSTONE_DUST: 4, dust_diamond: 1, alloy_conductive: 2}}
+  alloy_ender: {tier: 3, ingredients: {ENDER_PEARL: 2, alloy_reinforced: 1}}
+  processor: {tier: 3, ingredients: {circuit_advanced: 2, electronic_component: 2, dust_diamond: 1}}
+  processor_advanced: {tier: 3, ingredients: {processor: 2, crystal_energy: 1, alloy_ender: 1}}
+  casing_advanced: {tier: 3, ingredients: {casing_industrial: 1, alloy_reinforced: 4, crystal_energy: 1}}
+  energy_cable_t3: {tier: 3, ingredients: {crystal_energy: 1, alloy_conductive: 2, GLASS: 2}, amount: 4}
+  accumulator_industrial: {tier: 3, ingredients: {casing_advanced: 1, crystal_energy: 4, cell_component: 4, processor: 1}}

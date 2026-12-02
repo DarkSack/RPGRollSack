@@ -1,8 +1,35 @@
 # RPGRoll Utilities — Estado del desarrollo
 
-Última actualización: 2026-11-30.
+Última actualización: 2026-12-02.
 
-## Fase actual: 2 · Energía y materiales — probada en el cliente, con F1–F5 corregidos; en main, sin publicar
+## Fase actual: 3 · Recetas y mesas — probada en el banco y en el cliente; sin commit, sin publicar
+
+Código de la fase 3 en el worktree `rpgroll-utilities-f3` (sin commit; el jar aún dice 0.1.0). 469 pruebas unitarias en
+verde. Jars de desarrollo compilados con permiso de Sack el 2026-12-01 y el 2026-12-02 (el segundo, con el cierre por
+distancia y los fondos dibujados), y probados en el banco `utilities-qa-f3` y en el cliente de Sack (`QA.md`, «Fase 3»).
+Sack aprobó el arte de las mesas el 2026-12-01 y el de los fondos de los menús el 2026-12-02.
+
+| Criterio | Estado |
+|---|---|
+| Llegar de ítems vanilla a la T3 sin comandos | Hecho con bots en 26.1.2: 393 ítems vanilla y 69 000 RE (`BALANCE.md`) |
+| Las 45 recetas gastan y dan lo exacto, con clic y Mayús+clic | Hecho con bots (A3), con paradas exactas por ingredientes, RE y espacio. Mayús+clic sin ver en el cliente |
+| Ningún ingrediente parecido se gasta | Hecho: 11 variantes (A5) y la primera mesa con un comprimido o una piedra con nuestro id (A1) |
+| Nadie saca ítems de los menús al recargar o parar | Hecho para Utilities (B1, B3). Falla en el visor de RPGRoll-Recipes 1.1.9 (C7): no es de Utilities |
+| Recetas en RPGRoll-Recipes | Hecho: 106 fuentes en 26.1.2 y 26.3 (C1–C5) |
+| Carga de referencia | 26.1.2: media 2,631 ms frente a 2,444 de la fase 2 (+8 %, una sola muestra). 26.3 sin medir |
+
+### Pendientes de la fase 3
+- Sin probar: desactivar solo Utilities (B2) y RPGRoll-Recipes en marcha (C6), porque PlugMan no está autorizado; la carga
+  en 26.3; y en el cliente, Mayús+clic, el menú de confirmar, el fondo del visor básico y el parpadeo de dos mesas
+  iguales juntas.
+- Lo decide Sack: un bloque encima de una mesa tapa la parte alta de su modelo.
+- Fuera de Utilities, en RPGRoll-Recipes 1.1.9: su visor no se cierra al desactivar el plugin (C7) y enseña las mesas
+  sin su modelo (`RecipeGUI.java:115`).
+- `menus.pack: auto` solo pone los fondos con SackResourcePack; sin él, los menús son cofres normales.
+- La 0.3.0 y la versión del jar están sin decidir: el jar sigue diciendo 0.1.0.
+- Sin commit, sin push, sin jar de venta y sin tienda: no autorizados todavía.
+
+## Fase 2 · Energía y materiales — probada en el cliente, con F1–F5 corregidos; en main y en GitHub, sin publicar
 
 Código de la fase 2 en el módulo `utilities` (0.2.0 sin publicar; el jar aún dice 0.1.0), en main. 328 pruebas
 unitarias en verde. Jar de desarrollo compilado el 2026-11-29 con permiso de Sack y probado en el banco de la tarea 12
@@ -42,7 +69,7 @@ permiso).
   confianza mutua. Los brazos se dibujan también hacia una pieza ajena no unida (solo visual).
 - `/rpgu reload` aplica el intervalo y la pérdida de la red, pero no la transferencia de los cables ni las
   capacidades: eso pide reiniciar.
-- Commit local en main el 2026-11-30, con permiso. Sin push, sin jar de venta y sin tienda: no autorizados.
+- En main (5c7a7dcd) y en GitHub. Sin jar de venta y sin tienda: no autorizados.
 
 ## Fase 1 · Núcleo — cerrada con pendientes
 
@@ -88,6 +115,12 @@ Módulo `utilities` (0.1.0). Solo existe el jar de desarrollo, que se salta la l
 - Main corre Paper 26.1.2 por EssentialsX: Utilities se compila contra la API 26.1.1, igual que el resto.
 
 ## Registro
+
+- 2026-11-30 a 2026-12-02: fase 3 (recetas y mesas).
+  - Tareas 1–7 con subagentes en el worktree `rpgroll-utilities-f3` y revisión final cerrada (465 pruebas).
+  - Banco `utilities-qa-f3` (tarea 8): 24 PASS, 1 FAIL de RPGRoll-Recipes (C7) y 4 sin probar.
+  - Cliente de Sack el 2026-12-01: hallazgos de `/tp` y del modelo en RPGRoll-Recipes.
+  - Arreglo de la distancia y fondos dibujados de los siete menús (469 pruebas); cliente el 2026-12-02, PASS.
 
 - 2026-11-29/30: tarea 12 (banco de la fase 2).
   - Jar de desarrollo con permiso de Sack y banco `utilities-qa` con volúmenes nuevos.

@@ -2,4 +2,6 @@
 commands:
   rpgutilities:
     names: {es: utilidades, pt: utilidades}
-    subcommands: {}
+    subcommands:
+      recipes: {es: recetas, pt: receitas}
+      recipe: {es: receta, pt: receita}

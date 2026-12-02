@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.materials;
 
+import com.sack.rpgroll.utilities.recipe.UtilRecipe;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import org.bukkit.Keyed;
 import org.bukkit.Material;
@@ -51,11 +52,11 @@ public final class CompressionRecipes implements Listener {
     }
 
     public static NamespacedKey compressKey(Material base) {
-        return new NamespacedKey(MaterialItems.NAMESPACE, "compress_" + base.name().toLowerCase(java.util.Locale.ROOT));
+        return new NamespacedKey(UtilRecipe.KEY_NAMESPACE, "compress_" + base.name().toLowerCase(java.util.Locale.ROOT));
     }
 
     public static NamespacedKey decompressKey(Material base) {
-        return new NamespacedKey(MaterialItems.NAMESPACE, "decompress_" + base.name().toLowerCase(java.util.Locale.ROOT));
+        return new NamespacedKey(UtilRecipe.KEY_NAMESPACE, "decompress_" + base.name().toLowerCase(java.util.Locale.ROOT));
     }
 
     /** Añade las recetas; si ya estaban, quita antes las viejas. */
@@ -80,8 +81,34 @@ public final class CompressionRecipes implements Listener {
         decompress.clear();
     }
 
-    private boolean ours(Recipe recipe) {
+    /** Solo la compresión puede gastar ítems nuestros; la guardia vanilla se lo pregunta. */
+    public boolean accepts(Recipe recipe) {
         return recipe instanceof Keyed k && (compress.containsKey(k.getKey()) || decompress.containsKey(k.getKey()));
+    }
+
+    /**
+     * Los pasos de las 6 bases (10 por base) para la lista de recetas: x1..x5 de comprimir y de descomprimir.
+     * Sin servidor ni ítems; el orden es el de las bases y, dentro, comprimir x1..x5 y después descomprimir x1..x5.
+     */
+    public List<UtilRecipe> recipes() {
+        List<UtilRecipe> out = new ArrayList<>();
+        for (Material base : bases) {
+            String name = base.name().toLowerCase(java.util.Locale.ROOT);
+            for (int n = 1; n <= LEVELS; n++) {
+                UtilRecipe.Part in = n == 1 ? new UtilRecipe.Part(base.name(), 1)
+                        : new UtilRecipe.Part(MaterialItems.compressedId(base, n - 1), 1);
+                out.add(new UtilRecipe(n == 1 ? "compress_" + name : "compress_" + name + "/x" + n, UtilRecipe.CRAFTING, 0, 3,
+                        java.util.Collections.nCopies(SHAPE.length * SHAPE[0].length(), in),
+                        new UtilRecipe.Part(MaterialItems.compressedId(base, n), 1), 0));
+            }
+            for (int n = 1; n <= LEVELS; n++) {
+                UtilRecipe.Part res = n == 1 ? new UtilRecipe.Part(base.name(), DECOMPRESS_AMOUNT)
+                        : new UtilRecipe.Part(MaterialItems.compressedId(base, n - 1), DECOMPRESS_AMOUNT);
+                out.add(new UtilRecipe(n == 1 ? "decompress_" + name : "decompress_" + name + "/x" + n, UtilRecipe.CRAFTING, 0, 0,
+                        List.of(new UtilRecipe.Part(MaterialItems.compressedId(base, n), 1)), res, 0));
+            }
+        }
+        return out;
     }
 
     /** El resultado de verdad de una de nuestras recetas; vacío si la rejilla no vale. */
@@ -126,14 +153,14 @@ public final class CompressionRecipes implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onCraft(PrepareItemCraftEvent e) {
-        if (ours(e.getRecipe())) {
+        if (accepts(e.getRecipe())) {
             e.getInventory().setResult(result(e.getRecipe(), e.getInventory().getMatrix()).orElse(null));
         }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onCrafter(CrafterCraftEvent e) {
-        if (!ours(e.getRecipe())) {
+        if (!accepts(e.getRecipe())) {
             return;
         }
         Optional<ItemStack> r = e.getBlock().getState(false) instanceof Crafter c

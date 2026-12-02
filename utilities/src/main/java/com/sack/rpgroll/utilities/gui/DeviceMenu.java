@@ -6,6 +6,7 @@ import com.sack.rpgroll.gui.MenuSkin;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.utilities.api.EnergySpec;
 import com.sack.rpgroll.utilities.api.ItemHandler;
+import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.ChunkIndex;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.TrustRepository;
@@ -18,6 +19,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.Vector;
 
 import java.util.List;
 import java.util.UUID;
@@ -29,9 +31,15 @@ import java.util.concurrent.Executor;
  * depositar o retirar pasa por {@link ItemHandler}, así que ni shift, ni número, ni doble clic, ni arrastre
  * (este lo cancela GUIListener) pueden duplicar o perder ítems.
  */
-public final class DeviceMenu extends InventoryGUI {
+public final class DeviceMenu extends InventoryGUI implements DeviceGui {
     public static final String ID = "device";
+
+    /** El fondo según el tamaño del menú (cada número de filas tiene su dibujo): {@code device_<filas>}. */
+    static String background(int size) {
+        return ID + "_" + size / 9;
+    }
     private static final int MAX_VIEW = 45; // una fila queda para los botones
+    static final int REACH = 8;
 
     private final Device device;
     private final LangManager lang;
@@ -43,8 +51,9 @@ public final class DeviceMenu extends InventoryGUI {
 
     public DeviceMenu(Player player, Device device, LangManager lang, ChunkIndex index, TrustRepository trust,
             Executor main, BiPredicate<Player, Device> access) {
-        super(player, MenuSkin.get(MainMenu.MODULE).title(ID, lang.component("menu.device.title", "type",
-                UtilitiesItems.typeName(lang, device.type.id()))), Math.min(device.inventory.size(), MAX_VIEW) + 9);
+        super(player, MenuSkin.get(MainMenu.MODULE).title(background(Math.min(device.inventory.size(), MAX_VIEW) + 9),
+                lang.component("menu.device.title", "type", UtilitiesItems.typeName(lang, device.type.id()))),
+                Math.min(device.inventory.size(), MAX_VIEW) + 9);
         this.device = device;
         this.lang = lang;
         this.index = index;
@@ -54,6 +63,7 @@ public final class DeviceMenu extends InventoryGUI {
         this.view = Math.min(device.inventory.size(), MAX_VIEW);
     }
 
+    @Override
     public Device device() {
         return device;
     }
@@ -63,16 +73,36 @@ public final class DeviceMenu extends InventoryGUI {
         return n == null ? id.toString().substring(0, 8) : n;
     }
 
-    /** Se rompió, se descargó o está en plena rotura: el menú ya no tiene nada que mostrar. */
-    private boolean gone() {
+    /** Si el menú de {@code d} aún vale: ni roto, ni descargado, ni en plena rotura, y el jugador conserva el acceso. */
+    static boolean valid(Player p, Device d, ChunkIndex index, BiPredicate<Player, Device> access) {
         // Identidad, no solo id: tras descargar y recargar el chunk el índice tiene otro objeto con el mismo id.
         // El acceso también se repite: el dueño pudo pasar a PRIVATE o quitar la confianza con el menú abierto.
-        if (device.busy || index.byId(device.id).orElse(null) != device || !access.test(player, device)) {
-            lang.send(player, "menu.device.gone");
-            close();
-            return true;
+        return !d.busy && index.byId(d.id).orElse(null) == d && access.test(p, d);
+    }
+
+    /** Vivo, en el mundo del dispositivo y como mucho a {@link #REACH} bloques del centro de su bloque. */
+    static boolean inReach(Player p, BlockPos pos) {
+        return !p.isDead() && p.getWorld().getName().equals(pos.world())
+                && p.getLocation().toVector().distanceSquared(
+                        new Vector(pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5)) <= REACH * REACH;
+    }
+
+    /** La clave del aviso si el menú ya no vale (null si vale). La distancia cubre un /tp con el menú abierto. */
+    static String invalid(Player p, Device d, ChunkIndex index, BiPredicate<Player, Device> access) {
+        if (!valid(p, d, index, access)) {
+            return "menu.device.gone";
         }
-        return false;
+        return inReach(p, d.pos) ? null : "menu.device.too_far";
+    }
+
+    private boolean gone() {
+        String why = invalid(player, device, index, access);
+        if (why == null) {
+            return false;
+        }
+        lang.send(player, why);
+        close();
+        return true;
     }
 
     @Override
@@ -84,18 +114,17 @@ public final class DeviceMenu extends InventoryGUI {
             setItem(i, skin.filler(ItemBuilder.createFiller()));
         }
         refresh();
-        setItem(base, skin.button(new ItemBuilder(Material.COMPARATOR).setName(lang.component("menu.device.state",
-                "state", lang.raw("state." + device.state.name()))).build()));
-        setItem(base + 2, skin.button(new ItemBuilder(Material.PLAYER_HEAD).setName(lang.component(
-                "menu.device.owner", "owner", nameOf(device.owner))).build()));
+        // La fila de abajo enseña estado y datos que cambian: con fondo dibujado, huecos con el ítem visible
+        setItem(base, new ItemBuilder(Material.COMPARATOR).setName(lang.component("menu.device.state",
+                "state", lang.raw("state." + device.state.name()))).build());
+        setItem(base + 2, new ItemBuilder(Material.PLAYER_HEAD).setName(lang.component(
+                "menu.device.owner", "owner", nameOf(device.owner))).build());
         setItem(base + 4, infoItem());
         if (device.type instanceof ChargingStation) {
             setItem(base + 6, modeItem());
         }
         if (AccessMenu.canChange(player, device)) {
-            setItem(base + 8, skin.button(new ItemBuilder(Material.LEVER).setName(lang.component("menu.device.access",
-                    "access", lang.raw("access." + String.valueOf(device.access).toLowerCase(java.util.Locale.ROOT))))
-                    .setLore(lang.component("menu.device.access_hint")).build()));
+            setItem(base + 8, AccessMenu.button(lang, device));
         }
     }
 
@@ -113,7 +142,8 @@ public final class DeviceMenu extends InventoryGUI {
                 "capacity", UtilitiesItems.number(spec.capacity())), lang.component("menu.device.energy_bar", "bar", bar));
     }
 
-    /** Lo llama el refresco de 20 ticks: solo repinta el libro de información. */
+    /** Solo repinta el libro de información. */
+    @Override
     public void refreshEnergy() {
         if (device.type.energy() != null && !device.busy) {
             setItem(view + 4, infoItem());
@@ -123,13 +153,12 @@ public final class DeviceMenu extends InventoryGUI {
     /** Botón de la estación de carga: muestra el modo y lo cambia. */
     private ItemStack modeItem() {
         String mode = ChargingStation.draining(device) ? "drain" : "fill";
-        return MenuSkin.get(MainMenu.MODULE).button(new ItemBuilder(Material.REPEATER).setName(lang.component(
+        return new ItemBuilder(Material.REPEATER).setName(lang.component(
                 "menu.device.mode", "mode", lang.raw("menu.device.mode_" + mode)))
-                .setLore(lang.component("menu.device.mode_hint")).build());
+                .setLore(lang.component("menu.device.mode_hint")).build();
     }
 
     private ItemStack infoItem() {
-        MenuSkin skin = MenuSkin.get(MainMenu.MODULE);
         List<Component> info = new java.util.ArrayList<>(List.of(
                 lang.component("menu.device.info_type", "type", UtilitiesItems.typeName(lang, device.type.id())),
                 lang.component("menu.device.info_tier", "tier", device.type.tier()),
@@ -139,8 +168,7 @@ public final class DeviceMenu extends InventoryGUI {
             info.add(lang.component("menu.device.truncated", "size", device.inventory.size(), "shown", MAX_VIEW));
         }
         info.addAll(energyLines(lang, device));
-        return skin.button(new ItemBuilder(Material.BOOK).setName(lang.component("menu.device.info"))
-                .setLore(info).build());
+        return new ItemBuilder(Material.BOOK).setName(lang.component("menu.device.info")).setLore(info).build();
     }
 
     /** Repinta las ranuras del dispositivo desde el ItemHandler (la verdad vive allí, no en el inventario Bukkit). */

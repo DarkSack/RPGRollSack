@@ -37,7 +37,7 @@ public final class ConfirmMenu extends InventoryGUI {
             setItem(i, skin.filler(ItemBuilder.createFiller()));
         }
         setItem(YES, skin.button(new ItemBuilder(Material.LIME_CONCRETE).setName(lang.component("menu.confirm.yes")).build()));
-        setItem(QUESTION, skin.button(new ItemBuilder(Material.PAPER).setName(question).build()));
+        setItem(QUESTION, new ItemBuilder(Material.PAPER).setName(question).build()); // la pregunta cambia: se ve
         setItem(NO, skin.button(new ItemBuilder(Material.RED_CONCRETE).setName(lang.component("menu.confirm.no")).build()));
     }
 

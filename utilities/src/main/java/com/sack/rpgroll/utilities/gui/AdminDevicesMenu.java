@@ -87,7 +87,7 @@ public final class AdminDevicesMenu extends InventoryGUI {
                             lang.component("menu.admin_devices.actions")).build();
             // El portador es el mismo para casi todos: se distinguen por su modelo.
             icon.editMeta(m -> m.setItemModel(new NamespacedKey("rpgroll_utilities", d.type.id())));
-            setItem(i, skin.button(icon));
+            setItem(i, icon); // contenido: con skin.button quedaría invisible
         }
         var search = new ItemBuilder(Material.COMPASS).setName(lang.component("menu.admin_devices.search"));
         search.setLore(filter.isEmpty() ? List.of(lang.component("menu.admin_devices.search_hint"))
@@ -95,11 +95,12 @@ public final class AdminDevicesMenu extends InventoryGUI {
                         lang.component("menu.admin_devices.search_hint")));
         setItem(SEARCH, skin.button(search.build()));
         if (page > 0) {
-            setItem(PREV, skin.button(new ItemBuilder(Material.ARROW).setName(lang.component("menu.admin_devices.prev")).build()));
+            // Las flechas no siempre salen: visibles sobre un hueco del fondo
+            setItem(PREV, new ItemBuilder(Material.ARROW).setName(lang.component("menu.admin_devices.prev")).build());
         }
         setItem(BACK, skin.button(new ItemBuilder(Material.BARRIER).setName(lang.component("menu.back")).build()));
         if ((page + 1) * PAGE < all.size()) {
-            setItem(NEXT, skin.button(new ItemBuilder(Material.ARROW).setName(lang.component("menu.admin_devices.next")).build()));
+            setItem(NEXT, new ItemBuilder(Material.ARROW).setName(lang.component("menu.admin_devices.next")).build());
         }
     }
 

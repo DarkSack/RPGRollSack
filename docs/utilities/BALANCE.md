@@ -62,6 +62,29 @@ eficiencia por debajo del 25 % del consumo base.
 
 Fortuna y procesamiento no se multiplican entre sí más allá de un tope (`max_yield_per_raw`, 4 por defecto).
 
+**Mesas de la fase 3 (`recipes.yml`).** Las mesas no multiplican minerales: un lingote da un polvo y dos polvos de
+hierro y dos de carbón dan un acero. Sirven para llegar a T3 solo con la base. Rendir más que el horno vanilla queda para
+las máquinas de Machines (tabla de arriba), que además lo automatizan.
+
+- 45 recetas: 22 en la mesa T1, 16 en la T2 y 7 en la T3. Una mesa hace también las recetas de las inferiores, y el
+  crafteo es instantáneo.
+- Coste en RE: las recetas T1 no gastan nada en ninguna mesa. Cada receta T2 gasta 1 000 RE y cada T3 10 000 RE
+  (`energy.2` y `energy.3`; una receta puede fijar el suyo). Con un generador de carbón (20 RE/t) son 2,5 s y 25 s.
+- La T1 no tiene búfer. La T2 y la T3 usan el de su nivel en `energy.yml`: 100 000 RE y 1 000 000 RE.
+- `dust_diamond` y `dust_obsidian` pasan a T2 y ninguna receta T1 los pide.
+- La primera mesa se hace en la mesa de trabajo vanilla con 4 lingotes de cobre, 1 de hierro, 1 mesa de trabajo y 3
+  piedras.
+
+Coste hasta cada mesa, calculado a partir de `recipes.yml` y comprobado en el banco (`QA.md`, fase 3, A2):
+
+| Mesa | Vanilla | RE |
+|---|---|---:|
+| T2, con la primera mesa ya hecha | 34 hierros, 10 cobres, 4 redstone, 2 oros y 1 mesa de herrería | 0 |
+| T3, con una T2 ya hecha | 109 hierros, 37 cobres, 48 carbones, 12 redstone, 6 oros, 4 cuarzos, 2 pistones, 4 obsidianas y 2 diamantes | 56 000 |
+
+En el banco, la cadena completa (primera mesa, T2, 3 generadores de carbón, 12 cables, T3 y un cristal energético) pidió
+393 ítems vanilla, de ellos 192 lingotes de hierro y 79 de cobre, más 69 000 RE. Tres generadores llenaron la T2 en 83 s.
+
 ## 4. Discos de almacenamiento
 
 | Disco | Bytes | Tipos máx. |

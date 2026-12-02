@@ -36,6 +36,12 @@ device:
     name: "Industrial accumulator"
   charging_station:
     name: "Charging station"
+  station_tech_basic:
+    name: "Basic tech table"
+  station_industrial:
+    name: "Industrial table"
+  station_advanced:
+    name: "Advanced table"
   access-denied: "&cYou do not have access to this device."
   menu-unavailable: "&eThe device menu is not available yet."
 prompt:
@@ -64,6 +70,8 @@ menu:
     title: "Utilities"
     admin_name: "&6Manage devices"
     admin_lore: "&7Search, teleport to, disable or remove devices."
+    recipes_name: "&6Recipe book"
+    recipes_lore: "&7See how every Utilities item is made and what it is used for."
   device:
     title: "Device: {type}"
     state: "&eState: &f{state}"
@@ -76,6 +84,7 @@ menu:
     info_pos: "&7Position: &f{world} {x} {y} {z}"
     truncated: "&7This device has {size} slots; the first {shown} are shown here."
     gone: "&cThe device is no longer available."
+    too_far: "&cYou are too far from the device."
     energy: "&eEnergy: &f{stored} / {capacity} RE"
     energy_bar: "&8[{bar}&8]"
     energy_full: "&a■"
@@ -92,6 +101,34 @@ menu:
     trusted_none: "&7Nobody yet."
     trusted_hint: "&7Add people with &e/rpgu trust <player>&7."
     denied: "&cOnly the owner or an administrator can change the access."
+  table:
+    title: "{type}"
+    have: "&a{item}: {have}/{need}"
+    missing: "&c{item}: {have}/{need}"
+    cost: "&eCost: &f{energy} RE"
+    hint: "&7Click: make 1 · Shift+click: up to 64"
+    no_energy: "&7Uses no energy"
+    search: "&eSearch recipes"
+    search_current: "&7Search: &f{query}"
+    search_hint: "&7Left click: type a name. Right click: clear the search."
+    prompt: "&eType the name or id of what you want to make."
+    prev: "&ePrevious page"
+    next: "&eNext page"
+    stop:
+      ingredients: "&cYou are missing ingredients."
+      energy: "&cThe table does not have enough energy."
+      space: "&cYou do not have enough inventory space."
+  recipes:
+    title: "Recipe book"
+    hint: "&7Click: how it is made · Right click: what it is used for"
+    none: "&cThere are no recipes of that kind."
+    back: "&eBack to the catalog"
+    prev: "&ePrevious recipe"
+    next: "&eNext recipe"
+    mode_make: "&7How it is made: &f{item}"
+    mode_uses: "&7What it is used for: &f{item}"
+    tier: "&7Tier: &f{tier}"
+    counter: "&7Recipe {n} of {total}"
   admin_devices:
     title: "Devices"
     search: "&eSearch by owner"
@@ -125,13 +162,14 @@ rpgu:
   usage_machine: "&eUsage: /rpgu machine list <player> | remove <id> confirm | recover <id>"
   usage_audit: "&eUsage: /rpgu audit [n]"
   usage_trust: "&eUsage: /rpgu trust <player>"
+  usage_recipe: "&eUsage: /rpgu recipe validate"
   player_only: "&cOnly a player can use this."
   player_offline: "&c{player} is not online."
   player_unknown: "&cI do not know {player}."
   unknown_type: "&cUnknown device type: {type}"
   db_error: "&cDatabase error; check the console."
   reload:
-    done: "&aReloaded (config, language, performance, security and menus). storage.yml needs a restart."
+    done: "&aReloaded (config, language, performance, security, recipes and menus). storage.yml needs a restart."
     error: "&cCould not reload: {error}"
   debug:
     "on": "&eVerbose logging enabled."
@@ -163,6 +201,15 @@ rpgu:
     performance: "performance.yml: budgets must be positive and thresholds increasing."
     energy: "energy.yml: '{key}' is not valid; the default is used."
     lang_missing: "Missing text {key}."
+    recipe:
+      id: "recipes.yml: '{recipe}' has an invalid or reserved id; skipped."
+      tier: "recipes.yml: '{recipe}' has no whole tier from 1 to 3; skipped."
+      ingredients: "recipes.yml: '{recipe}' has invalid ingredients (1 to 9, amount 1 to 64, only materials, compressed or vanilla); skipped."
+      output: "recipes.yml: '{recipe}' has an output that does not exist; skipped."
+      amount: "recipes.yml: '{recipe}' has no whole amount from 1 to 64; skipped."
+      energy: "recipes.yml: '{recipe}' has an invalid energy (0 up to the table's buffer, and 0 at tier 1)."
+      cycle: "recipes.yml: '{recipe}' depends on itself through other recipes; skipped."
+      yaml: "{recipe}: the file could not be read or its 'recipes' section is missing (it must be a map; {} when there are no recipes)."
   backup:
     done: "&aBackup created: &f{name}"
     failed: "&cBackup failed: {error}"
@@ -184,8 +231,8 @@ rpgu:
     empty: "&7No entries."
     line: "&7{line}"
   help:
-    player: "&e/rpgu menu&7, &e/rpgu status&7, &e/rpgu trust <player>&7, &e/rpgu untrust <player>"
-    admin: "&6Admin: &7reload, give, inspect, debug, performance, modules, integrations, validate, backup, restore, machine, audit, admin energy set|add <n>, admin network inspect"
+    player: "&e/rpgu menu&7, &e/rpgu recipes [text]&7, &e/rpgu status&7, &e/rpgu trust <player>&7, &e/rpgu untrust <player>"
+    admin: "&6Admin: &7reload, give, inspect, debug, performance, modules, integrations, validate, recipe validate, backup, restore, machine, audit, admin energy set|add <n>, admin network inspect"
   row:
     item_form: "in item form"
     pos: "{world} {x} {y} {z}"
@@ -348,3 +395,5 @@ material:
     name: "Compressed Cobbled Deepslate ×4"
   compressed_cobbled_deepslate_x5:
     name: "Compressed Cobbled Deepslate ×5"
+recipe_viewer:
+  higher_tables: "&7Also at the higher tables"

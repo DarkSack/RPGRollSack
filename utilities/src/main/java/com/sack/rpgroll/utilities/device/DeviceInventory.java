@@ -3,6 +3,11 @@ package com.sack.rpgroll.utilities.device;
 import com.sack.rpgroll.utilities.api.ItemHandler;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.Objects;
+import java.util.function.IntConsumer;
+import java.util.function.IntPredicate;
+import java.util.function.Predicate;
+
 /** Inventario de un dispositivo; solo el hilo principal lo toca. */
 public final class DeviceInventory implements ItemHandler {
     private final ItemStack[] slots;
@@ -54,23 +59,37 @@ public final class DeviceInventory implements ItemHandler {
             return 0;
         }
         ItemStack[] t = simulate ? slots.clone() : slots; // las pilas se reemplazan, nunca se mutan
+        return fill(t, stack, stacks, Objects::isNull, i -> filter == null || filter.test(i, stack),
+                simulate ? i -> {} : this::touch);
+    }
+
+    /**
+     * Mete la pila en {@code t}, primero en las similares y después en los huecos, y devuelve cuánto entró. Lo usan
+     * los dispositivos y las mesas. Las pilas de {@code t} se reemplazan, nunca se mutan.
+     *
+     * @param hole    qué es un hueco: aquí solo null; en el inventario de un jugador, también una pila vacía
+     * @param accepts si la ranura admite la pila
+     * @param changed recibe cada ranura justo después de cambiarla
+     */
+    public static int fill(ItemStack[] t, ItemStack stack, Stacks stacks, Predicate<ItemStack> hole,
+            IntPredicate accepts, IntConsumer changed) {
         int left = stack.getAmount();
         int max = stacks.maxStack(stack);
         for (int i = 0; i < t.length && left > 0; i++) {
-            if (t[i] != null && stacks.similar(t[i], stack) && (filter == null || filter.test(i, stack))) {
+            if (!hole.test(t[i]) && stacks.similar(t[i], stack) && accepts.test(i)) {
                 int add = Math.min(left, max - t[i].getAmount());
                 if (add > 0) {
                     t[i] = stacks.withAmount(t[i], t[i].getAmount() + add);
-                    if (!simulate) touch(i);
+                    changed.accept(i);
                     left -= add;
                 }
             }
         }
         for (int i = 0; i < t.length && left > 0; i++) {
-            if (t[i] == null && (filter == null || filter.test(i, stack))) {
+            if (hole.test(t[i]) && accepts.test(i)) {
                 int add = Math.min(left, max);
                 t[i] = stacks.withAmount(stack, add);
-                if (!simulate) touch(i);
+                changed.accept(i);
                 left -= add;
             }
         }

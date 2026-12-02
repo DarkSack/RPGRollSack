@@ -5,6 +5,39 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 
 ## Sin publicar
 
+### Fase 3 (sin publicar): recetas y mesas
+
+Todo lo de las fases 1–3 se fabrica sin comandos. Probado en el banco (26.1.2 con bots y 26.3 por RCON) y en el
+cliente de Sack (`QA.md`, «Fase 3»). No está a la venta ni en la tienda.
+
+- Tres mesas: tecnológica básica (T1, sin energía), industrial (T2) y avanzada (T3). Una mesa hace sus recetas y las de
+  las inferiores. Toma los ingredientes de las 36 casillas del jugador y nunca guarda ítems. El menú enseña lo que
+  tienes y lo que falta, y tiene páginas, buscador y botón de acceso. Clic hace una; Mayús+clic, hasta 64.
+- La T2 y la T3 son consumidoras de la red: 1 000 RE por receta T2 y 10 000 por receta T3. Conservan su RE al romperlas.
+- La primera mesa se hace en la mesa de trabajo vanilla.
+- Nuevo `recipes.yml` con las 45 recetas de las mesas (22 T1, 16 T2 y 7 T3). Una receta mala se omite con su motivo y
+  las demás siguen; un archivo que no se puede leer conserva las recetas anteriores. `/rpgu recipe validate` y
+  `/rpgu reload`.
+- Visor básico de recetas (`/rpgu recipes` y sección del menú): cómo se hace con clic izquierdo y para qué sirve con
+  clic derecho. Si está RPGRoll-Recipes y el jugador tiene `rpgrollrecipes.use`, se abre su visor.
+- RPGRoll-Recipes recibe las 106 recetas (mesas, primera mesa y compresión) como fuente `RPGRoll-Utilities`.
+- Permiso `rpgutilities.recipe.<id>` por receta, permitido salvo que se niegue, también para la primera mesa y la
+  compresión. El Crafter vanilla no lo comprueba.
+- Las claves de las recetas vanilla pasan de `rpgroll_utilities:` a `rpgroll-utilities:`. Se vuelven a registrar tras
+  cada `/minecraft:reload`.
+- Los menús de Utilities se cierran al desactivar el plugin (`/bukkit:reload`), así que nadie puede sacar sus iconos.
+- Los menús de un dispositivo y de una mesa se cierran con un aviso si el jugador está muerto, en otro mundo o a más de
+  8 bloques (por ejemplo, tras un `/tp`).
+- Fondos dibujados para los siete menús (familia «forja»), en el pack del jar. `menus.pack: auto` los usa cuando
+  SackResourcePack registra el pack.
+- Arte de las tres mesas.
+- `dust_diamond` y `dust_obsidian` pasan a nivel 2 en `materials.yml`.
+- Nota de actualización: sin migraciones. Ficheros nuevos o cambiados: `recipes.yml` (nuevo) y `menus.pack` en
+  `config.yml`. Un `materials.yml` que ya exista no se modifica: la mesa necesaria la decide `recipes.yml`, así que esa
+  copia solo conserva el nivel anterior en el ítem. Un `lang/` editado a mano tapa los textos que cambiaron. Las
+  recetas de compresión de la fase 2 que los jugadores tengan en el libro se pierden de él al entrar, con una línea
+  ERROR de vanilla por receta.
+
 ### 0.2.0 (sin publicar)
 
 Fase 2: energía (RE) y materiales. No está a la venta ni en la tienda. El jar de desarrollo aún dice 0.1.0 en

@@ -11,6 +11,9 @@ Construye el arte de la Fase 2 y lo deja donde lo usa el plugin. Desde la raíz 
 4. Una vista previa PNG por pieza (icono, 3/4 de frente y 3/4 de espaldas) y hoja.png con todas, por defecto en
    E:/Dev/RPGRoll/docs/utilities/arte/fase2.
 
+Borra el pack entero antes de copiar: después hay que correr utilities/art/fase3/mesas.py y utilities/art/fase3/fondos.py,
+o se pierden las mesas y los fondos de los menús.
+
 La skill se busca en MINECRAFT_MODELS (carpeta scripts/) o en ~/.claude/skills/minecraft-models/scripts.
 """
 import json

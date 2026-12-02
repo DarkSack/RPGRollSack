@@ -5,11 +5,14 @@ import com.sack.rpgroll.license.identity.LicenseIdentity;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.common.command.BrigadierCommands;
 import com.sack.rpgroll.common.quick.Things;
+import com.sack.rpgroll.common.recipe.RecipeSource;
+import com.sack.rpgroll.common.recipe.RecipeStation;
 import com.sack.rpgroll.utilities.command.RpguAdminCommands;
 import com.sack.rpgroll.utilities.command.RpguCommand;
 import com.sack.rpgroll.utilities.debug.DebugBufferType;
 import com.sack.rpgroll.utilities.storage.Backups;
 import com.sack.rpgroll.utilities.api.DeviceType;
+import com.sack.rpgroll.utilities.api.EnergySpec;
 import com.sack.rpgroll.utilities.api.DeviceView;
 import com.sack.rpgroll.utilities.api.MenuSection;
 import com.sack.rpgroll.utilities.api.UtilitiesApi;
@@ -17,6 +20,7 @@ import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.audit.AuditLog;
 import com.sack.rpgroll.utilities.device.ChunkIndex;
 import com.sack.rpgroll.utilities.device.ChunkMarkers;
+import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.DeviceDisplays;
 import com.sack.rpgroll.utilities.device.DeviceGuardListener;
 import com.sack.rpgroll.utilities.device.DeviceGuardListener.ExplosionPolicy;
@@ -47,22 +51,35 @@ import com.sack.rpgroll.utilities.materials.CompressionRecipes;
 import com.sack.rpgroll.utilities.materials.MaterialItems;
 import com.sack.rpgroll.utilities.materials.MaterialsConfig;
 import com.sack.rpgroll.utilities.materials.VanillaGuardListener;
+import com.sack.rpgroll.utilities.recipe.FirstTableRecipe;
+import com.sack.rpgroll.utilities.recipe.RecipeItems;
+import com.sack.rpgroll.utilities.recipe.RecipeLoader;
+import com.sack.rpgroll.utilities.recipe.RecipesConfig;
+import com.sack.rpgroll.utilities.recipe.TableType;
+import com.sack.rpgroll.utilities.recipe.UtilRecipe;
+import com.sack.rpgroll.utilities.recipe.UtilitiesRecipeSource;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
 import com.sack.rpgroll.utilities.storage.ModuleMigrations;
 import com.sack.rpgroll.gui.ChatPromptManager;
+import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.MenuSkin;
 import com.sack.rpgroll.gui.listener.GUIListener;
 import com.sack.rpgroll.gui.util.ItemBuilder;
-import com.sack.rpgroll.utilities.gui.AccessMenu;
 import com.sack.rpgroll.utilities.gui.AdminDevicesMenu;
+import com.sack.rpgroll.utilities.gui.DeviceGui;
 import com.sack.rpgroll.utilities.gui.DeviceMenu;
+import com.sack.rpgroll.utilities.gui.RecipeViewerMenu;
+import com.sack.rpgroll.utilities.gui.TableMenu;
+import io.papermc.paper.event.server.ServerResourcesReloadedEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.Server;
 import org.bukkit.block.Block;
 import org.bukkit.block.Container;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.EventPriority;
@@ -86,12 +103,18 @@ import java.util.HashSet;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiPredicate;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /** RPGRoll-Utilities: dispositivos y utilidades. */
 public class UtilitiesPlugin extends JavaPlugin implements Listener {
 
     private LangManager lang;
+    /** Si el pack del jar quedó registrado en SackResourcePack (para {@code menus.pack: auto}). */
+    private boolean embeddedPack;
     private MainQueue main;
     private Database database;
     private UtilitiesRegistry registry;
@@ -107,6 +130,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private EnergyService energy;
     private ItemEnergyRepository itemEnergy;
     private CompressionRecipes compression;
+    private RecipeLoader recipeLoader;
+    private RecipeItems recipeItems;
+    private UtilitiesRecipeSource recipeSource;
     private boolean debug;
 
     @Override
@@ -124,7 +150,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         Bukkit.getScheduler().runTaskTimer(this, main::drain, 1L, 1L);
         saveDefaultConfig();
         for (String file : List.of("storage.yml", "performance.yml", "security.yml", "command-words.yml",
-                "energy.yml", "materials.yml")) {
+                "energy.yml", "materials.yml", "recipes.yml")) {
             if (!new File(getDataFolder(), file).exists()) {
                 saveResource(file, false);
             }
@@ -138,7 +164,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             }
         };
         // Los modelos van en el jar (resourcepack/) y se registran en SackResourcePack si está instalado.
-        if (com.sack.rpgroll.common.assets.ModuleAssetSync.registerEmbeddedPack(this)) {
+        embeddedPack = com.sack.rpgroll.common.assets.ModuleAssetSync.registerEmbeddedPack(this);
+        if (embeddedPack) {
             getLogger().info("✔ Modelos registrados en SackResourcePack (aplica con /srp publish).");
         }
         registerMenuSkin();
@@ -190,11 +217,12 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         itemEnergy.registerType(PortableBattery.ID, battery.capacity());
         energyTypes(energyConfig, itemEnergy, battery::withCharge, energy::refreshRole)
                 .forEach(t -> registry.register(this, t));
+        TableType.all(energyConfig).forEach(t -> registry.register(this, t));
         scheduler.addSystemTask("energy", energyConfig.intervalTicks(), energy::cycle);
         // Un solo refresco para todos los menús abiertos: se recorren los jugadores, no hay tarea por menú.
         scheduler.addSystemTask("menu-energy", 20, now -> {
             for (var p : Bukkit.getOnlinePlayers()) {
-                if (com.sack.rpgroll.gui.listener.GUIListener.getActiveGUI(p) instanceof DeviceMenu m) m.refreshEnergy();
+                if (GUIListener.getActiveGUI(p) instanceof DeviceGui g) g.refreshEnergy();
             }
         });
         var prompts = new ChatPromptManager(this, lang);
@@ -220,9 +248,13 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 .getLong("flush-seconds", 30)) * 20L;
         Bukkit.getScheduler().runTaskTimer(this, flusher, flushTicks, flushTicks);
         devices.registerJournalHandlers(journal);
+        BiPredicate<Player, Device> canUse = (p, d) -> DeviceListener.allowed(p, d, trust, true, "rpgutilities.machine.use");
+        // recipeLoader y recipeItems se leen al abrir la mesa: se crean más abajo, con los materiales.
         deviceListener = new DeviceListener(devices, index, items, registry, placementRules(), trust, lang,
-                (p, d) -> new DeviceMenu(p, d, lang, index, trust, main,
-                        (pl, dev) -> DeviceListener.allowed(pl, dev, trust, true, "rpgutilities.machine.use")).open(),
+                (p, d) -> (d.type instanceof TableType
+                        ? new TableMenu(p, d, lang, index, trust, main, canUse, () -> recipeLoader.current(), recipeItems, Stacks.BUKKIT,
+                                prompts, "")
+                        : new DeviceMenu(p, d, lang, index, trust, main, canUse)).open(),
                 Bukkit.getPluginManager()::callEvent);
         getServer().getPluginManager().registerEvents(deviceListener, this);
         guard = new DeviceGuardListener(index, devices, explosionPolicy());
@@ -243,20 +275,40 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         registry.reserve(materials.ids()); // las expansiones que llegan después no pueden pisarlos
         materials.ids().forEach(id -> admin.extraItem(id, () -> materials.create(id, 1)));
         compression = new CompressionRecipes(materials, materialsConfig.bases(), ItemStack::new);
-        compression.register(getServer());
+        registerRecipes(getServer(), compression, this::firstTable);
         getServer().getPluginManager().registerEvents(compression, this);
-        getServer().getPluginManager().registerEvents(new VanillaGuardListener(materials), this);
+        // Un id de Utilities vale de ingrediente si es un material o un comprimido; de salida, si es cualquier ítem de
+        // /rpgu give (dispositivos incluidos) menos el de depuración. La capacidad es la de la mesa ya registrada: cambiar
+        // tiers pide reiniciar. Se evalúa en cada carga, cuando ya llegaron los tipos de las expansiones.
+        List<UtilRecipe> fixedRecipes = new java.util.ArrayList<>(List.of(FirstTableRecipe.recipe()));
+        fixedRecipes.addAll(compression.recipes());
+        var fixedIds = fixedRecipes.stream().map(UtilRecipe::id).collect(java.util.stream.Collectors.toSet());
+        recipeLoader = new RecipeLoader(new File(getDataFolder(), "recipes.yml"), y -> RecipesConfig.load(y, materials::has,
+                id -> !DebugBufferType.ID.equals(id) && (registry.get(id).isPresent() || admin.extraItems().containsKey(id)),
+                fixedIds, this::tableCapacity, Material::isItem), fixedRecipes, getLogger());
+        getServer().getPluginManager().registerEvents(new VanillaGuardListener(materials, compression::accepts), this);
         var rpgu = new RpguCommand(lang, repo, trust, main, p -> new com.sack.rpgroll.utilities.gui.MainMenu(p, lang, registry).open(),
-                admin);
+                (p, text) -> openRecipes(p, text, prompts), admin);
         BrigadierCommands.register(this, "rpgutilities", lang.raw("command.description"), List.of("rpgu"), rpgu, rpgu,
                 "rpgutilities.use");
-        // /dar utilities:<id>
         var extras = admin.extraItems(); // los mismos que /rpgu give
+        // Cada llamada crea un ítem nuevo (una batería, con su propia reserva); un id desconocido da vacío.
+        Function<String, Optional<ItemStack>> create = id -> extras.containsKey(id)
+                ? Optional.of(extras.get(id).get()) : registry.get(id).map(t -> items.create(t, 1));
+        recipeItems = new RecipeItems(create, materials::idOf, i -> items.idOf(i).isPresent(), ItemStack::new,
+                Stacks.BUKKIT);
+        registry.registerSection(this, new MenuSection("recipes", 100,
+                new ItemBuilder(Material.KNOWLEDGE_BOOK).setName(lang.component("menu.main.recipes_name"))
+                        .setLore(lang.component("menu.main.recipes_lore")).build(),
+                "rpgutilities.use", p -> openRecipes(p, "", prompts)));
+        // La estación se pide en cada llamada: el nombre sigue al idioma de después de /rpgu reload.
+        recipeSource = new UtilitiesRecipeSource(recipeLoader::current, recipeItems, this::recipeStation, lang, getLogger());
+        // /dar utilities:<id>
         Things.give(this, "utilities", () -> {
             var ids = new java.util.ArrayList<>(registry.ids());
             ids.addAll(extras.keySet());
             return ids;
-        }, id -> extras.containsKey(id) ? Optional.of(extras.get(id).get()) : registry.get(id).map(t -> items.create(t, 1)));
+        }, create);
         getServer().getServicesManager().register(UtilitiesApi.class, new ApiImpl(), this, ServicePriority.Normal);
         getServer().getServicesManager().register(ChargeableItems.class, itemEnergy, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(this, this);
@@ -318,7 +370,24 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    /** {@code /rpgu reload}: config, idioma, performance, security, energy y menús. No toca storage.yml (pide reinicio). */
+    /**
+     * Las recetas vanilla: la compresión y la primera mesa. Las dos quitan lo anterior antes de añadir, y el ítem de la
+     * mesa se pide cada vez para que lleve el idioma actual.
+     */
+    static void registerRecipes(Server server, CompressionRecipes compression, Supplier<Optional<ItemStack>> table) {
+        compression.register(server);
+        table.get().ifPresent(t -> FirstTableRecipe.register(server, t));
+    }
+
+    /** Un ítem nuevo de la primera mesa. */
+    private Optional<ItemStack> firstTable() {
+        return registry.get(TableType.id(1)).map(t -> items.create(t, 1));
+    }
+
+    /**
+     * {@code /rpgu reload}: config, idioma, performance, security, energy, recetas y menús. No toca storage.yml (pide
+     * reinicio).
+     */
     private void reloadAll() {
         reloadConfig();
         lang.reload(getConfig().getString("language", "es"));
@@ -331,6 +400,57 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         EnergyConfig energyConfig = energyConfig();
         energy.reconfigure(energyConfig);
         scheduler.addSystemTask("energy", energyConfig.intervalTicks(), energy::cycle); // mismo nombre: la reemplaza
+        // Su nombre sigue al idioma. La compresión no hace falta: su resultado registrado es solo un marcador
+        firstTable().ifPresent(t -> FirstTableRecipe.register(getServer(), t));
+        recipeLoader.reload(); // después del idioma
+        publishRecipes(); // al final, aunque no se pudiera leer: los nombres de las entradas pueden haber cambiado de idioma
+    }
+
+    /**
+     * Quita nuestro origen y lo vuelve a registrar: así RPGRoll-Recipes marca viejo su índice (aunque ya lo hubiera
+     * montado) y lo rehace al abrirse. Solo el nuestro: el de otros plugins no se toca.
+     */
+    private void publishRecipes() {
+        Bukkit.getServicesManager().unregister(RecipeSource.class, recipeSource);
+        RecipeSource.register(this, recipeSource);
+    }
+
+    /** La capacidad de la mesa ya registrada de ese nivel; la primera no usa energía. */
+    private long tableCapacity(int tier) {
+        return registry.get(TableType.id(tier)).map(DeviceType::energy).map(EnergySpec::capacity).orElse(0L);
+    }
+
+    /** Dónde se hace una receta: la mesa vanilla o una nuestra (su dispositivo); null si ya no existe. */
+    private RecipeStation recipeStation(String id) {
+        if (id.equals(UtilRecipe.CRAFTING)) {
+            return RecipeStation.vanilla(RecipeStation.CRAFTING, Material.CRAFTING_TABLE);
+        }
+        return registry.get(id).map(t -> new RecipeStation("utilities_" + id, UtilitiesItems.typeName(lang, id),
+                items.create(t, 1))).orElse(null);
+    }
+
+    /**
+     * Abre RPGRoll-Recipes filtrado por nuestras recetas. El texto es del jugador: va solo tras el prefijo fijo y el
+     * comando corre como él, con sus permisos. Falso si el visor no está activo o no puede usarlo.
+     */
+    boolean openInRecipes(Player p, String text) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("RPGRoll-Recipes") || !p.hasPermission("rpgrollrecipes.use")) {
+            return false;
+        }
+        Bukkit.dispatchCommand(p, ("rpgroll-recipes:recetas buscar @rpgroll-utilities " + text).trim());
+        return true;
+    }
+
+    /** Lo mismo desde {@code /rpgu recipes} y desde el menú: RPGRoll-Recipes si puede, y si no, el visor básico. */
+    private void openRecipes(Player p, String text, ChatPromptManager prompts) {
+        if (!openInRecipes(p, text)) {
+            new RecipeViewerMenu(p, lang, () -> recipeLoader.current(), recipeItems, this::stationIcon, prompts, text).open();
+        }
+    }
+
+    /** El ítem de la mesa de una estación nuestra; null si su tipo ya no existe. */
+    private ItemStack stationIcon(String id) {
+        return registry.get(id).map(t -> items.create(t, 1)).orElse(null);
     }
 
     /** Lo que {@code /rpgu} necesita del plugin. */
@@ -367,6 +487,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 return validateConfigs();
             }
 
+            @Override public List<String> validateRecipes() {
+                return UtilitiesPlugin.this.validateRecipes();
+            }
+
             @Override public void openAdminMenu(org.bukkit.entity.Player p) {
                 new com.sack.rpgroll.utilities.gui.MainMenu(p, lang, registry).open();
             }
@@ -396,6 +520,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         }
         EnergyConfig.load(YamlConfiguration.loadConfiguration(new File(getDataFolder(), "energy.yml"))).problems()
                 .forEach(k -> out.add(lang.raw("rpgu.validate.energy", "key", k)));
+        out.addAll(validateRecipes());
         for (String id : registry.ids()) {
             String key = "device." + id + ".name";
             if (lang.raw(key).equals(key)) {
@@ -405,17 +530,38 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         return out;
     }
 
+    /** Los problemas de recipes.yml tal como está ahora, sin tocar el registro. */
+    private List<String> validateRecipes() {
+        return recipeLoader.check().stream()
+                .map(p -> lang.raw("rpgu.validate.recipe." + p.reason(), "recipe", p.recipe())).toList();
+    }
+
     /** Lee {@code menus.pack} y lo registra; también para el recargo de la config. */
     public void registerMenuSkin() {
         MenuSkin.register(com.sack.rpgroll.utilities.gui.MainMenu.MODULE,
-                MenuSkin.from(getConfig().getConfigurationSection("menus")));
+                MenuSkin.of(menusPack(getConfig().getString("menus.pack", ""), embeddedPack)));
+    }
+
+    /** Pack de los fondos del jar (resourcepack/, namespace rpgroll_utilities). */
+    static final String JAR_MENUS = "rpgroll_utilities:menus";
+
+    /**
+     * {@code menus.pack} ya resuelto: {@code auto} es el pack del jar si se registró en SackResourcePack y, si no,
+     * vacío (sin el pack el jugador vería «▯» y botones invisibles). Otro valor se usa tal cual.
+     */
+    static String menusPack(String configured, boolean embeddedPackRegistered) {
+        String v = configured == null ? "" : configured.trim();
+        if (v.equalsIgnoreCase("auto")) {
+            return embeddedPackRegistered ? JAR_MENUS : "";
+        }
+        return v;
     }
 
     /** Cierra los menús abiertos de un dispositivo (lo llama DeviceService al romperlo). Hilo principal. */
     private void closeMenusOf(com.sack.rpgroll.utilities.device.Device d) {
         for (var p : Bukkit.getOnlinePlayers()) {
             var gui = GUIListener.getActiveGUI(p);
-            if (gui instanceof DeviceMenu m && m.device() == d || gui instanceof AccessMenu a && a.device() == d) {
+            if (gui instanceof DeviceGui g && g.device() == d) {
                 gui.close();
             }
         }
@@ -430,6 +576,18 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     public void onServerLoad(ServerLoadEvent e) {
         devices.onServerLoaded(Bukkit.getWorlds());
         journal.reconcileAll(main);
+        // Ya están los tipos de las expansiones. Registrar el origen marca viejo el índice de RPGRoll-Recipes aunque ya
+        // lo hubiera montado; /reload vuelve aquí y publishRecipes no lo duplica.
+        recipeLoader.reload();
+        publishRecipes();
+    }
+
+    /** Recargar los datapacks ({@code /minecraft:reload}) borra las recetas de los plugins. */
+    @EventHandler
+    public void onResourcesReloaded(ServerResourcesReloadedEvent e) {
+        if (compression != null) { // null si el arranque se quedó a medias
+            registerRecipes(getServer(), compression, this::firstTable);
+        }
     }
 
     /**
@@ -452,10 +610,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     }
 
     private void saveMenuDevice(Object gui) {
-        if (gui instanceof DeviceMenu m) {
-            devices.saveNow(m.device());
-        } else if (gui instanceof AccessMenu a) {
-            devices.saveNow(a.device());
+        if (gui instanceof DeviceGui g) {
+            devices.saveNow(g.device());
         }
     }
 
@@ -524,6 +680,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     @Override
     public void onDisable() {
         // Cada paso aislado: un fallo no impide los siguientes, y todo tolera un arranque a medias (nulls).
+        // Los menús van primero: lo que se movió en ellos entra en el volcado y después ya no se puede mover nada.
+        step("menús abiertos", () -> closeMenus(Bukkit.getOnlinePlayers(), getLogger()));
         step("entregas en vuelo", () -> {
             if (main != null) {
                 main.drain();
@@ -552,12 +710,30 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 compression.unregister(getServer());
             }
         });
+        step("primera mesa", () -> FirstTableRecipe.unregister(getServer()));
         // La base va la última: lo anterior puede haber dejado trabajo en su hilo.
         step("base de datos", () -> {
             if (database != null) {
                 database.close();
             }
         });
+    }
+
+    /**
+     * Cierra los menús de Utilities que haya abiertos. Sus iconos son ítems de verdad: sin el plugin nadie cancela los
+     * clics, o siguen llegando a un menú cuyo dispositivo ya no se guarda. Los de otros plugins no se tocan.
+     */
+    static void closeMenus(Iterable<? extends Player> players, Logger log) {
+        for (Player p : players) {
+            try {
+                InventoryGUI gui = GUIListener.getActiveGUI(p);
+                if (gui != null && gui.getClass().getName().startsWith("com.sack.rpgroll.utilities.")) {
+                    p.closeInventory();
+                }
+            } catch (Throwable e) { // uno que falla no deja abiertos los demás
+                log.log(Level.SEVERE, "Al cerrar el menú de " + p.getName(), e);
+            }
+        }
     }
 
     private void step(String what, Runnable r) {

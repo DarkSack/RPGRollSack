@@ -11,9 +11,11 @@ limits:
 # Mundos donde no se pueden colocar.
 disabled-worlds: []
 
-# Menús dibujados: prefijo del paquete de recursos (vacío = menús de cofre normales).
+# Menús dibujados del paquete de recursos.
+# auto = los fondos que trae el jar, si SackResourcePack está instalado (si no, menús de cofre normales).
+# "" = menús de cofre normales. Otro valor = el prefijo de otro paquete (por ejemplo "sackito:menus").
 menus:
-  pack: ""
+  pack: auto
 
 # Herramientas de diagnóstico para admins. test-devices registra el dispositivo debug_buffer (cuenta ticks; no usar en producción).
 debug:

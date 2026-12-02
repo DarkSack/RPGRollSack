@@ -1,0 +1,87 @@
+package com.sack.rpgroll.utilities;
+
+import com.sack.rpgroll.utilities.api.DeviceType;
+import com.sack.rpgroll.utilities.energy.EnergyConfig;
+import com.sack.rpgroll.utilities.energy.EnergyMeter;
+import com.sack.rpgroll.utilities.energy.charge.PortableBattery;
+import com.sack.rpgroll.utilities.materials.CompressionRecipes;
+import com.sack.rpgroll.utilities.materials.MaterialItems;
+import com.sack.rpgroll.utilities.materials.MaterialsConfig;
+import com.sack.rpgroll.utilities.recipe.FirstTableRecipe;
+import com.sack.rpgroll.utilities.recipe.RecipesConfigTest;
+import com.sack.rpgroll.utilities.recipe.TableType;
+import com.sack.rpgroll.utilities.recipe.UtilRecipe;
+import com.sack.rpgroll.utilities.recipe.UtilRecipe.Part;
+import org.bukkit.Material;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.IntStream;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Con las recetas del jar se fabrica todo lo que registra el plugin, y se llega a T3 sin ninguna expansión. */
+class RecipeCoverageTest {
+    private final MaterialsConfig config = MaterialsConfig.load(ResourcePackTest.yaml("/materials.yml"), m -> true,
+            id -> false);
+    private final MaterialItems materials = new MaterialItems(null, config);
+
+    private static List<UtilRecipe> tableRecipes() throws Exception {
+        List<UtilRecipe> out = RecipesConfigTest.bundled().recipes();
+        assertEquals(45, out.size());
+        return out;
+    }
+
+    /** Las de las mesas, la primera mesa y la compresión. */
+    private List<UtilRecipe> allRecipes() throws Exception {
+        List<UtilRecipe> out = new ArrayList<>(tableRecipes());
+        out.add(FirstTableRecipe.recipe());
+        out.addAll(new CompressionRecipes(materials, config.bases(), null).recipes());
+        return out;
+    }
+
+    private static Set<String> outputs(List<UtilRecipe> recipes) {
+        Set<String> out = new TreeSet<>();
+        recipes.forEach(r -> out.add(r.output().key()));
+        return out;
+    }
+
+    @Test void everythingHasARecipe() throws Exception {
+        Set<String> missing = new TreeSet<>(materials.ids());
+        missing.add(PortableBattery.ID);
+        missing.add(EnergyMeter.ID);
+        // DebugBufferType no entra: solo existe con debug.test-devices
+        for (DeviceType t : UtilitiesPlugin.energyTypes(EnergyConfig.DEFAULTS, null, null, null)) missing.add(t.id());
+        for (DeviceType t : TableType.all(EnergyConfig.DEFAULTS)) missing.add(t.id());
+        assertTrue(missing.containsAll(List.of("gear", "compressed_sand_x5", "gen_coal", "station_advanced")),
+                "faltan ids esperados en la lista: " + missing);
+        missing.removeAll(outputs(allRecipes()));
+        assertEquals(Set.of(), missing, "ids sin receta");
+    }
+
+    @Test void tierThreeIsReachableWithTheBaseOnly() throws Exception {
+        List<UtilRecipe> all = allRecipes();
+        Set<String> made = new TreeSet<>();
+        boolean progress = true;
+        while (progress) {
+            progress = false;
+            for (UtilRecipe r : all) {
+                if (canMake(r, made)) progress |= made.add(r.output().key());
+            }
+        }
+        Set<String> missing = outputs(tableRecipes());
+        missing.removeAll(made);
+        assertEquals(Set.of(), missing, "salidas que no se pueden fabricar solo con la base");
+    }
+
+    private static boolean canMake(UtilRecipe r, Set<String> made) {
+        boolean station = r.station().equals(UtilRecipe.CRAFTING)
+                || IntStream.rangeClosed(r.tier(), 3).anyMatch(t -> made.contains(TableType.id(t)));
+        boolean energy = r.energy() == 0 || made.containsAll(List.of("gen_coal", "energy_cable_t1"));
+        return station && energy && r.inputs().stream().allMatch(p -> p.equals(Part.EMPTY)
+                || Material.getMaterial(p.key()) != null || made.contains(p.key()));
+    }
+}

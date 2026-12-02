@@ -12,7 +12,12 @@ import org.bukkit.block.Block;
 import org.bukkit.block.Crafter;
 import org.bukkit.block.Furnace;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
+import com.sack.rpgroll.utilities.recipe.FirstTableRecipe;
+import com.sack.rpgroll.utilities.recipe.UtilRecipe;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.BlockCookEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.block.CrafterCraftEvent;
@@ -52,13 +57,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
-class MaterialsTest {
+public class MaterialsTest {
     private static final NamespacedKey ID_KEY = UtilitiesItems.ID_KEY;
 
     private static YamlConfiguration resource(String path) throws Exception {
@@ -74,8 +80,11 @@ class MaterialsTest {
         return c;
     }
 
-    /** Un ítem de verdad en lo que importa: material, cantidad y el id del PDC (null = vanilla, sin PDC). */
-    private static ItemStack fake(Material type, String id, int amount) {
+    /**
+     * Un ítem de verdad en lo que importa: material, cantidad y el id del PDC (null = vanilla, sin PDC). También lo
+     * usa UtilitiesPluginTest, igual que {@link #compression} y {@link #materialChoices}.
+     */
+    public static ItemStack fake(Material type, String id, int amount) {
         ItemStack s = mock(ItemStack.class);
         when(s.getType()).thenReturn(type);
         when(s.getAmount()).thenReturn(amount);
@@ -104,7 +113,19 @@ class MaterialsTest {
         return MaterialItems.compressedId(base, n);
     }
 
-    /** Las recetas registradas en un servidor simulado, con ítems que guardan cantidad e id. */
+    /** La compresión del materials.yml del jar, sin registrar, con ítems que guardan cantidad e id. */
+    public static CompressionRecipes compression() throws Exception {
+        List<Material> bases = bundled().bases();
+        MaterialItems items = mock(MaterialItems.class);
+        when(items.create(anyString(), anyInt())).thenAnswer(inv -> {
+            String id = inv.getArgument(0);
+            Material base = bases.stream().filter(b -> id.startsWith(x(b, 0).replace("_x0", "_x"))).findFirst().orElseThrow();
+            return fake(base, id, inv.getArgument(1));
+        });
+        return new CompressionRecipes(items, bases, (m, n) -> fake(m, null, n));
+    }
+
+    /** Las recetas registradas en un servidor simulado. */
     private static final class Fixture {
         final Server server = mock(Server.class);
         final List<Material> bases;
@@ -113,13 +134,7 @@ class MaterialsTest {
 
         Fixture() throws Exception {
             bases = bundled().bases();
-            MaterialItems items = mock(MaterialItems.class);
-            when(items.create(anyString(), anyInt())).thenAnswer(inv -> {
-                String id = inv.getArgument(0);
-                Material base = bases.stream().filter(b -> id.startsWith(x(b, 0).replace("_x0", "_x"))).findFirst().orElseThrow();
-                return fake(base, id, inv.getArgument(1));
-            });
-            recipes = new CompressionRecipes(items, bases, (m, n) -> fake(m, null, n));
+            recipes = compression();
             try (var choices = materialChoices()) {
                 recipes.register(server);
             }
@@ -155,7 +170,7 @@ class MaterialsTest {
     }
 
     /** Sin servidor, MaterialChoice no puede preguntar si el material es aire o un ítem (va a los registros). */
-    private static MockedConstruction<RecipeChoice.MaterialChoice> materialChoices() {
+    public static MockedConstruction<RecipeChoice.MaterialChoice> materialChoices() {
         return mockConstruction(RecipeChoice.MaterialChoice.class, (c, ctx) -> {
             Object arg = ctx.arguments().get(0);
             Material m = arg instanceof Material mat ? mat : (Material) ((List<?>) arg).get(0);
@@ -309,9 +324,9 @@ class MaterialsTest {
         verify(f.server, times(12)).addRecipe(any(Recipe.class));
         List<NamespacedKey> keys = f.added.stream().map(r -> ((Keyed) r).getKey()).toList();
         assertEquals(12, Set.copyOf(keys).size());
-        assertTrue(keys.stream().allMatch(k -> k.getNamespace().equals("rpgroll_utilities")));
-        assertTrue(keys.contains(new NamespacedKey("rpgroll_utilities", "compress_cobblestone")));
-        assertTrue(keys.contains(new NamespacedKey("rpgroll_utilities", "decompress_cobbled_deepslate")));
+        assertTrue(keys.stream().allMatch(k -> k.getNamespace().equals("rpgroll-utilities")));
+        assertTrue(keys.contains(new NamespacedKey("rpgroll-utilities", "compress_cobblestone")));
+        assertTrue(keys.contains(new NamespacedKey("rpgroll-utilities", "decompress_cobbled_deepslate")));
 
         f.recipes.unregister(f.server);
         keys.forEach(k -> verify(f.server).removeRecipe(k));
@@ -328,10 +343,127 @@ class MaterialsTest {
         verify(f.server, times(24)).addRecipe(any(Recipe.class));
     }
 
+    // --- Fase 3: claves, lista de pasos y guardia ---
+
+    @Test void vanillaKeysUseThePluginNamespace() {
+        assertEquals("rpgroll-utilities", UtilRecipe.KEY_NAMESPACE);
+        assertEquals(UtilRecipe.KEY_NAMESPACE, CompressionRecipes.compressKey(Material.DIRT).getNamespace());
+        assertEquals(UtilRecipe.KEY_NAMESPACE, CompressionRecipes.decompressKey(Material.DIRT).getNamespace());
+        assertEquals(UtilRecipe.KEY_NAMESPACE, FirstTableRecipe.KEY.getNamespace());
+        // El id del PDC y el modelo siguen en el namespace de los ítems.
+        assertEquals("rpgroll_utilities", ID_KEY.getNamespace());
+        assertEquals("rpgroll_utilities", MaterialItems.NAMESPACE);
+    }
+
+    private static UtilRecipe.Part part(String key, int amount) {
+        return new UtilRecipe.Part(key, amount);
+    }
+
+    @Test void compressionRecipesListRealSteps() throws Exception {
+        Fixture f = new Fixture();
+        List<UtilRecipe> all = f.recipes.recipes();
+        assertEquals(60, all.size());
+        assertEquals(60, all.stream().map(UtilRecipe::id).distinct().count());
+        assertEquals(all, f.recipes.recipes(), "orden determinista");
+        assertTrue(all.stream().allMatch(r -> r.station().equals(UtilRecipe.CRAFTING) && r.tier() == 0 && r.energy() == 0));
+        UtilRecipe up = all.stream().filter(r -> r.id().equals("compress_dirt/x3")).findFirst().orElseThrow();
+        assertEquals(3, up.width());
+        assertEquals(java.util.Collections.nCopies(9, part("compressed_dirt_x2", 1)), up.inputs());
+        assertEquals(part("compressed_dirt_x3", 1), up.output());
+        UtilRecipe first = all.stream().filter(r -> r.id().equals("compress_dirt")).findFirst().orElseThrow();
+        assertEquals(java.util.Collections.nCopies(9, part("DIRT", 1)), first.inputs());
+        assertEquals(part("compressed_dirt_x1", 1), first.output());
+        UtilRecipe down = all.stream().filter(r -> r.id().equals("decompress_dirt")).findFirst().orElseThrow();
+        assertEquals(0, down.width());
+        assertEquals(List.of(part("compressed_dirt_x1", 1)), down.inputs());
+        assertEquals(part("DIRT", 9), down.output());
+        UtilRecipe down2 = all.stream().filter(r -> r.id().equals("decompress_dirt/x2")).findFirst().orElseThrow();
+        assertEquals(List.of(part("compressed_dirt_x2", 1)), down2.inputs());
+        assertEquals(part("compressed_dirt_x1", 9), down2.output());
+    }
+
+    private static ShapedRecipe firstTable() {
+        ShapedRecipe r = mock(ShapedRecipe.class);
+        when(r.getKey()).thenReturn(FirstTableRecipe.KEY);
+        return r;
+    }
+
+    @Test void onlyCompressionAcceptsOurItems() throws Exception {
+        Fixture f = new Fixture();
+        var guard = guard(f.recipes::accepts);
+        Material g = Material.GRAVEL;
+        ItemStack[] grid = nine(g, x(g, 1), 1);
+        Recipe compression = f.recipe(CompressionRecipes.compressKey(g));
+        assertTrue(f.recipes.accepts(compression));
+        assertFalse(f.recipes.accepts(firstTable()));
+
+        CraftingInventory blocked = mock(CraftingInventory.class);
+        guard.onCraft(craft(firstTable(), blocked, grid));
+        verify(blocked).setResult(null);
+        CraftingInventory allowed = mock(CraftingInventory.class);
+        guard.onCraft(craft(compression, allowed, grid));
+        verify(allowed, never()).setResult(null);
+
+        CrafterCraftEvent auto = crafter(firstTable(), grid);
+        guard.onCrafter(auto);
+        verify(auto).setCancelled(true);
+        CrafterCraftEvent own = crafter(compression, grid);
+        guard.onCrafter(own);
+        verify(own, never()).setCancelled(true);
+    }
+
+    private static PrepareItemCraftEvent permissionCraft(Recipe recipe, CraftingInventory inv, Boolean node) {
+        PrepareItemCraftEvent e = craft(recipe, inv);
+        InventoryView view = mock(InventoryView.class);
+        HumanEntity human = mock(HumanEntity.class);
+        when(e.getView()).thenReturn(view);
+        when(view.getPlayer()).thenReturn(human);
+        when(human.isPermissionSet("rpgutilities.recipe.compress_dirt")).thenReturn(node != null);
+        when(human.hasPermission("rpgutilities.recipe.compress_dirt")).thenReturn(Boolean.TRUE.equals(node));
+        return e;
+    }
+
+    private static ShapedRecipe keyed(String namespace, String path) {
+        ShapedRecipe r = mock(ShapedRecipe.class);
+        when(r.getKey()).thenReturn(new NamespacedKey(namespace, path));
+        return r;
+    }
+
+    @Test void deniedRecipePermissionClearsTheResult() throws Exception {
+        var guard = guard(r -> true);
+        ShapedRecipe ours = keyed("rpgroll-utilities", "compress_dirt/x3");
+        CraftingInventory denied = mock(CraftingInventory.class);
+        guard.onCraftPermission(permissionCraft(ours, denied, false));
+        verify(denied).setResult(null);
+        CraftingInventory unset = mock(CraftingInventory.class);
+        guard.onCraftPermission(permissionCraft(ours, unset, null));
+        verify(unset, never()).setResult(null);
+        CraftingInventory granted = mock(CraftingInventory.class);
+        guard.onCraftPermission(permissionCraft(ours, granted, true));
+        verify(granted, never()).setResult(null);
+        CraftingInventory foreign = mock(CraftingInventory.class);
+        guard.onCraftPermission(permissionCraft(keyed("minecraft", "compress_dirt"), foreign, false));
+        verify(foreign, never()).setResult(null);
+    }
+
+    private static EventPriority craftPriority(Class<?> listener, String method) throws Exception {
+        return listener.getMethod(method, PrepareItemCraftEvent.class).getAnnotation(EventHandler.class).priority();
+    }
+
+    /** Al revés, la compresión volvería a poner el resultado que el permiso acaba de quitar. */
+    @Test void thePermissionIsCheckedAfterCompressionSetsItsResult() throws Exception {
+        assertEquals(EventPriority.HIGHEST, craftPriority(VanillaGuardListener.class, "onCraftPermission"));
+        assertEquals(EventPriority.HIGH, craftPriority(CompressionRecipes.class, "onCraft"));
+    }
+
     // --- Estaciones vanilla ---
 
     private static VanillaGuardListener guard() throws Exception {
-        return new VanillaGuardListener(new MaterialItems(null, bundled()));
+        return guard(r -> r instanceof Keyed k && k.getKey().getNamespace().equals("rpgroll_utilities"));
+    }
+
+    private static VanillaGuardListener guard(Predicate<Recipe> acceptsOurs) throws Exception {
+        return new VanillaGuardListener(new MaterialItems(null, bundled()), acceptsOurs);
     }
 
     private static ShapedRecipe recipe(String namespace) {

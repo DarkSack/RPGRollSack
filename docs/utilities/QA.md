@@ -323,3 +323,85 @@ Sin probar: un ítem viejo ligado a un dispositivo ya roto (usa el mismo `place`
   admin.
 - Los cambios de energía del admin con la red en marcha falsean las sumas. Hay que poner antes los receptores y la
   fuente la última, o comparar dos fotos de la red.
+
+## Fase 3 (tarea 8): recetas y mesas
+
+Banco: `utilities-qa-f3`, un contenedor nuevo con la misma carpeta `server/` y los mismos puertos que `utilities-qa`, y
+volúmenes nuevos `utilities-qa-world-f3` y `utilities-qa-db-f3`, copiados de los de la fase 2 en 26.1.2. Los dos
+contenedores no pueden estar encendidos a la vez. `utilities-qa` y sus volúmenes se quedan parados y sin borrar. Jars de
+desarrollo compilados el 2026-12-01 con permiso de Sack: Utilities (sha256 `2865d3b4…0e59`) y RPGRoll-Recipes 1.1.9
+(`e4d55908…883e`). Antes de cargar nada con el jar nuevo, `scripts/rejilla3.js` cambió los 149 portadores opacos que
+quedaban por la rejilla de cobre encerada.
+
+Pruebas con bots en Paper 26.1.2-74 y después, con el mundo subido a 26.3-262, por RCON y en el cliente de Sack. Scripts
+en `scripts/` (`qa3*.js`, `plan3.js`, `pausa3.js`, `zona3.js`, `verif3.js`); resultados en `resultados/f3-*`. El
+informe completo está en el registro de la fase (`task-8-bench-report.md`) y lo que hay que saber para volver al banco,
+en `CONTINUAR.md` de la carpeta del banco.
+
+| Prueba | Resultado |
+|---|---|
+| A1 primera mesa en la mesa vanilla | PASS: gasta exactamente lo de la receta; con un comprimido o una piedra con nuestro id no sale nada |
+| A2 cadena desde ítems vanilla hasta la T3 | PASS: 393 ítems vanilla y 69 000 RE (cifras en `BALANCE.md`) |
+| A3 las 45 recetas con clic y con Mayús+clic | PASS: ítems y RE exactos, y paradas exactas por ingredientes, RE y espacio |
+| A4 inventario lleno, mesa sin RE, dos jugadores y mesa rota con el menú abierto | PASS (4.º intento; los anteriores fallaron por el script) |
+| A5 ingredientes parecidos (11 variantes) | PASS: ninguno se gasta; los controles vanilla sí |
+| A6 romper y recolocar una T2 y una T3 con RE | PASS: misma fila y la misma RE |
+| A7 dos baterías con Mayús+clic | PASS: UUID distintos, también tras reiniciar |
+| A8 menús: búsqueda, Esc, salir, morir y teletransporte | PASS (25/25). Tras un `/tp` en el mismo mundo la mesa seguía abierta y fabricaba de lejos: arreglado después (ver «Cliente») |
+| A9 visor básico | PASS (18/18). Sin probar el doble clic en las entradas que navegan |
+| A10 permisos sin op | PASS (17/17). El Crafter comprime aunque el permiso esté negado (no tiene jugador; decisión 7 del plan) |
+| A11 `recipe validate`, ciclo, YAML roto y `/rpgu reload` | PASS: se conservan las recetas anteriores y un menú abierto no fabrica la receta cambiada |
+| A12 `lang/` y `materials.yml` de la fase 2 | PASS. Con un `es.yml` editado, 3 textos que cambiaron quedan tapados por el viejo |
+| A13 idioma y libro de recetas | PASS |
+| B1 `/bukkit:reload confirm` con 6 menús abiertos y carbón en el cursor | PASS: los menús de Utilities se cierran y nadie saca iconos en 392 clics |
+| B2 desactivar solo Utilities | SIN PROBAR: PlugMan no está autorizado |
+| B3 `stop` con menús y cursor | PASS |
+| B4 dos `/minecraft:reload` | PASS: la primera mesa, la compresión y la guardia siguen; nadie pierde recetas del libro |
+| C1–C5 con RPGRoll-Recipes | PASS: 106 fuentes en 26.1.2 y 26.3, compresión sin pasos repetidos, su visor o el básico según el permiso, cambios tras `/rpgu reload` y una batería que no cambia al mirarla |
+| C6 desactivar RPGRoll-Recipes en marcha | SIN PROBAR: hace falta un gestor de plugins |
+| C7 B1 con el visor de RPGRoll-Recipes abierto | **FAIL de RPGRoll-Recipes 1.1.9**: su visor no se cierra y se sacan iconos que valen como ingredientes. Causa: su `onDisable` no cierra menús. Utilities no está afectado |
+| D1 carga de referencia | Ver abajo |
+| D2 clics rápidos en la T3 (1 y 4 bots, 10 y 20 clics/s) | PASS: 9 088 fabricaciones exactas; peor tick con clics, 25,5 ms |
+| E 26.3 por RCON | PASS: arranque, validate, recargas, 106 fuentes y 3 892 dispositivos bien |
+
+**Carga (D1, 1 287 activos, 300 s, sin RPGRoll-Recipes).** En 26.1.2, con el PC tranquilo: media 2,631 ms, p95 3,885 y
+máximo 61,0, frente a 2,444, 3,277 y 47,5 de la fase 2 (+8 % de media, una sola muestra). Las mediciones de la tarde y
+la de 26.3 se hicieron con el PC cargado y no sirven para comparar: 26.3 queda por medir.
+
+**`/minecraft:reload`** bloquea el hilo principal 1,41–1,47 s en 26.1.2 con el PC tranquilo. La parte de Utilities no se
+pudo separar del resto.
+
+### Cliente (2026-12-01 y 2026-12-02)
+
+Cliente Java 26.3 de Sack, con su permiso, hecho con computer-use. Resultados y capturas en
+`resultados/f3-cliente/RESULTADO.md` de la carpeta del banco.
+
+- **Primera pasada (2026-12-01):** PASS en las tres mesas colocadas, en la mano y en el inventario; el vidrio, la
+  animación y la luz de la T3; los textos sin cursiva; los huecos vacíos de la rejilla; la primera mesa; la compresión;
+  fabricar en la T1 y en la T2 con RE; romper y recolocar con RE; la búsqueda; y el visor de RPGRoll-Recipes y el
+  básico. Hallazgos: una piedra encima tapa la parte alta de las mesas (lo decide Sack), RPGRoll-Recipes enseña las
+  mesas sin su modelo, y tras `/tp` la mesa seguía abierta.
+- **Arreglos tras la primera pasada:** con un clic a más de 8 bloques, en otro mundo o muerto, la mesa y el menú de un
+  dispositivo se cierran con «Estás demasiado lejos del dispositivo.» y el menú de acceso se cierra solo. Además, los
+  siete menús de Utilities tienen fondo dibujado (`ARCHITECTURE.md`, «Bloques y modelos»); Sack aprobó el diseño el
+  2026-12-02.
+- **Segunda pasada (2026-12-02),** con un jar de desarrollo nuevo (sha256 `4afebc65…45d8`) y
+  `menus.pack: "rpgroll_utilities:menus"` en el banco, que no tiene SackResourcePack: PASS en el cierre por `/tp` de la
+  mesa y de la estación de carga, y en los fondos de la mesa, el menú principal, la administración, el acceso y un
+  dispositivo de dos filas.
+- **Sin ver en el cliente:** Mayús+clic, porque la herramienta manda el clic sin la tecla (lo cubren los bots); el menú
+  de confirmar, que se abre con Mayús+clic; el fondo del visor básico, porque con op se abre RPGRoll-Recipes; y el
+  parpadeo de dos mesas iguales juntas en movimiento continuo.
+- **Observado:** dos veces el primer clic en la sección de administración dejó el icono en el cursor del cliente sin
+  abrir nada. Era solo del cliente: el servidor no dio ningún ítem. Al repetir abrió bien.
+
+### Trampas nuevas
+
+- **Un SIGTERM de Docker no apaga los plugins.** Paper guarda el mundo, pero Utilities no hace su volcado final. Para
+  parar el banco, `stop` por RCON.
+- **Las claves de compresión de la fase 2** que los jugadores tengan en el libro dan una línea ERROR de vanilla al
+  entrar; el juego las borra.
+- **`menus.pack: auto` sin SackResourcePack** deja los menús sin fondo. En el banco hay que poner el prefijo a mano.
+- **El clic con Mayús de computer-use** llega como clic simple: en la lista de administración teletransporta al
+  dispositivo.
+- **La RCON recorta las respuestas largas;** los controles que leen listas deben pedir menos datos.

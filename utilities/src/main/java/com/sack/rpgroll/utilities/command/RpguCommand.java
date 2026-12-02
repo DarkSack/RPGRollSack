@@ -18,6 +18,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Executor;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
@@ -25,22 +26,24 @@ import java.util.function.Consumer;
  * subcomandos de cada fase (investigación, energía, redes...) los añade su fase: hasta entonces no se ofrecen.
  */
 public final class RpguCommand implements CommandExecutor, TabCompleter {
-    static final List<String> PLAYER_SUBS = List.of("help", "menu", "status", "machines", "trust", "untrust");
+    static final List<String> PLAYER_SUBS = List.of("help", "menu", "recipes", "status", "machines", "trust", "untrust");
 
     private final LangManager lang;
     private final DeviceRepository repo;
     private final TrustRepository trust;
     private final Executor main;
     private final Consumer<Player> menu;
+    private final BiConsumer<Player, String> recipes;
     private final RpguAdminCommands admin;
 
     public RpguCommand(LangManager lang, DeviceRepository repo, TrustRepository trust, Executor main,
-            Consumer<Player> menu, RpguAdminCommands admin) {
+            Consumer<Player> menu, BiConsumer<Player, String> recipes, RpguAdminCommands admin) {
         this.lang = lang;
         this.repo = repo;
         this.trust = trust;
         this.main = main;
         this.menu = menu;
+        this.recipes = recipes;
         this.admin = admin;
     }
 
@@ -53,6 +56,13 @@ public final class RpguCommand implements CommandExecutor, TabCompleter {
             case "menu" -> {
                 if (sender instanceof Player p) {
                     menu.accept(p);
+                } else {
+                    lang.send(sender, "rpgu.player_only");
+                }
+            }
+            case "recipes" -> {
+                if (sender instanceof Player p) {
+                    recipes.accept(p, String.join(" ", rest));
                 } else {
                     lang.send(sender, "rpgu.player_only");
                 }

@@ -50,6 +50,9 @@ class RpguCommandTest {
     Database db = mock(Database.class);
     RpguCommand cmd;
     RpguAdminCommands admin;
+    RpguAdminCommands.Host host = mock(RpguAdminCommands.Host.class);
+    /** El texto de cada {@code /rpgu recipes} que abrió el visor. */
+    List<String> recipesOpened = new java.util.ArrayList<>();
 
     UUID id = UUID.randomUUID();
     UUID owner = UUID.randomUUID();
@@ -61,8 +64,9 @@ class RpguCommandTest {
         when(db.dialect()).thenReturn(com.sack.rpgroll.utilities.storage.Dialect.SQLITE);
         when(db.sqliteFile()).thenReturn(dir.resolve("data.db").toAbsolutePath().normalize());
         admin = new RpguAdminCommands(lang, dir, db, repo, index, devices, audit, items,
-                registry, mock(UtilitiesScheduler.class), Runnable::run, mock(RpguAdminCommands.Host.class));
-        cmd = new RpguCommand(lang, repo, mock(TrustRepository.class), Runnable::run, p -> { }, admin);
+                registry, mock(UtilitiesScheduler.class), Runnable::run, host);
+        cmd = new RpguCommand(lang, repo, mock(TrustRepository.class), Runnable::run, p -> { },
+                (p, text) -> recipesOpened.add(text), admin);
     }
 
     CommandSender sender(boolean admin) {
@@ -361,5 +365,129 @@ class RpguCommandTest {
         assertEquals(List.of("set", "add"), cmd.onTabComplete(sender(true), null, "rpgu", new String[]{"admin", "energy", ""}));
         assertEquals(List.of("inspect"), cmd.onTabComplete(sender(true), null, "rpgu", new String[]{"admin", "network", ""}));
         assertTrue(cmd.onTabComplete(sender(false), null, "rpgu", new String[]{"admin", ""}).isEmpty());
+    }
+
+    // --- recetas ---
+
+    @Test void recipesOpensTheViewerWithAndWithoutText() {
+        CommandSender s = sender(false);
+
+        cmd.onCommand(s, null, "rpgu", new String[]{"recipes"});
+        cmd.onCommand(s, null, "rpgu", new String[]{"recipes", "dust", "iron"});
+
+        assertEquals(List.of("", "dust iron"), recipesOpened);
+    }
+
+    @Test void recipesFromTheConsoleIsPlayersOnly() {
+        CommandSender console = mock(org.bukkit.command.ConsoleCommandSender.class);
+
+        cmd.onCommand(console, null, "rpgu", new String[]{"recipes", "iron"});
+
+        assertEquals(List.of(), recipesOpened);
+        verify(lang).send(console, "rpgu.player_only");
+    }
+
+    @Test void recipesIsOfferedToEveryoneAndRecipeOnlyToAdmins() {
+        List<String> player = cmd.onTabComplete(sender(false), null, "rpgu", new String[]{"rec"});
+        List<String> admin = cmd.onTabComplete(sender(true), null, "rpgu", new String[]{"rec"});
+
+        assertEquals(List.of("recipes"), player);
+        assertEquals(List.of("recipes", "recipe"), admin);
+        assertEquals(List.of("validate"), cmd.onTabComplete(sender(true), null, "rpgu", new String[]{"recipe", ""}));
+        assertEquals(List.of(), cmd.onTabComplete(sender(false), null, "rpgu", new String[]{"recipe", ""}));
+    }
+
+    @Test void recipeValidateSaysAllGoodWhenThereAreNoProblems() {
+        when(host.validateRecipes()).thenReturn(List.of());
+        CommandSender s = sender(true);
+
+        cmd.onCommand(s, null, "rpgu", new String[]{"recipe", "validate"});
+
+        verify(lang).send(s, "rpgu.validate.ok", "types", 0);
+        verify(lang, never()).send(eq(s), eq("rpgu.validate.problem"), any(Object[].class));
+        verify(host, never()).validate(); // solo las recetas
+    }
+
+    @Test void recipeValidateListsEveryProblem() {
+        when(host.validateRecipes()).thenReturn(List.of("primero", "segundo"));
+        CommandSender s = sender(true);
+
+        cmd.onCommand(s, null, "rpgu", new String[]{"recipe", "validate"});
+
+        verify(lang).send(s, "rpgu.validate.problem", "problem", "primero");
+        verify(lang).send(s, "rpgu.validate.problem", "problem", "segundo");
+        verify(lang, never()).send(eq(s), eq("rpgu.validate.ok"), any(Object[].class));
+    }
+
+    @Test void recipeValidateNeedsAdminAndAnotherWordGivesUsage() {
+        CommandSender player = sender(false);
+        CommandSender admin = sender(true);
+
+        cmd.onCommand(player, null, "rpgu", new String[]{"recipe", "validate"});
+        cmd.onCommand(admin, null, "rpgu", new String[]{"recipe"});
+        cmd.onCommand(admin, null, "rpgu", new String[]{"recipe", "otra"});
+
+        verify(lang).send(player, "rpgu.no_permission");
+        verify(host, never()).validateRecipes();
+        verify(lang, times(2)).send(admin, "rpgu.usage_recipe");
+    }
+
+    @Test void reloadSaysOnlyDoneWhenTheRecipesAreFine() {
+        when(host.validateRecipes()).thenReturn(List.of());
+        CommandSender s = sender(true);
+
+        cmd.onCommand(s, null, "rpgu", new String[]{"reload"});
+
+        InOrder o = inOrder(host, lang);
+        o.verify(host).reload();
+        o.verify(lang).send(s, "rpgu.reload.done");
+        o.verify(host).validateRecipes();
+        verifyNoMoreInteractions(lang); // tampoco «Todo en orden»: solo se miraron las recetas
+    }
+
+    @Test void reloadListsTheRecipeProblemsAfterDone() {
+        when(host.validateRecipes()).thenReturn(List.of("primero"));
+        CommandSender s = sender(true);
+
+        cmd.onCommand(s, null, "rpgu", new String[]{"reload"});
+
+        InOrder o = inOrder(host, lang);
+        o.verify(host).reload();
+        o.verify(lang).send(s, "rpgu.reload.done");
+        o.verify(lang).send(s, "rpgu.validate.problem", "problem", "primero");
+        verifyNoMoreInteractions(lang);
+    }
+
+    @Test void aFailedReloadSaysOnlyTheError() {
+        when(host.validateRecipes()).thenReturn(List.of("primero"));
+        doThrow(new IllegalStateException("boom")).when(host).reload();
+        CommandSender s = sender(true);
+
+        cmd.onCommand(s, null, "rpgu", new String[]{"reload"});
+
+        verify(lang).send(s, "rpgu.reload.error", "error", "boom");
+        verifyNoMoreInteractions(lang);
+    }
+
+    @Test void helpAndCommandWordsKnowTheNewSubcommands() throws Exception {
+        for (String locale : new String[] {"es", "en", "pt_BR"}) {
+            try (var in = RpguCommandTest.class.getResourceAsStream("/lang/" + locale + ".yml")) {
+                var y = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                        new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+                assertTrue(y.getString("rpgu.help.player").contains("/rpgu recipes"), locale);
+                assertTrue(y.getString("rpgu.help.admin").contains("recipe validate"), locale);
+            }
+        }
+        org.bukkit.plugin.java.JavaPlugin plugin = mock(org.bukkit.plugin.java.JavaPlugin.class);
+        when(plugin.getResource("command-words.yml"))
+                .thenReturn(RpguCommandTest.class.getResourceAsStream("/command-words.yml"));
+        var words = com.sack.rpgroll.common.command.CommandWords.load(plugin);
+
+        assertEquals("recipes", words.canonical("rpgutilities", "recetas"));
+        assertEquals("recipes", words.canonical("rpgutilities", "receitas"));
+        assertEquals("recipe", words.canonical("rpgutilities", "receta"));
+        assertEquals("recipe", words.canonical("rpgutilities", "receita"));
+        assertEquals("recetas", words.localized("rpgutilities", "recipes", "es"));
+        assertEquals("help", words.canonical("rpgutilities", "help")); // lo demás no cambia
     }
 }

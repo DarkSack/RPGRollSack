@@ -11,11 +11,14 @@ import com.sack.rpgroll.utilities.energy.EnergyMeter;
 import com.sack.rpgroll.utilities.energy.charge.PortableBattery;
 import com.sack.rpgroll.utilities.materials.MaterialItems;
 import com.sack.rpgroll.utilities.materials.MaterialsConfig;
+import com.sack.rpgroll.utilities.recipe.TableType;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,7 +39,9 @@ class ResourcePackTest {
     static Set<String> modelKeys() {
         Set<String> keys = new TreeSet<>();
         // DebugBufferType no entra: solo se registra si un admin activa debug.test-devices y no lleva arte.
-        for (DeviceType t : UtilitiesPlugin.energyTypes(EnergyConfig.load(yaml("/energy.yml")), null, null, null)) {
+        EnergyConfig energy = EnergyConfig.load(yaml("/energy.yml"));
+        for (DeviceType t : Stream.concat(UtilitiesPlugin.energyTypes(energy, null, null, null).stream(),
+                TableType.all(energy).stream()).toList()) {
             keys.add(t.id());
             for (DeviceState s : DeviceState.values()) {
                 String m = t.model(s);
@@ -89,6 +94,32 @@ class ResourcePackTest {
         assertEquals(List.of(), broken);
     }
 
+    /** Una tira de fotogramas sin su .mcmeta se ve como un solo dibujo aplastado, y el juego no avisa. */
+    @Test
+    void animatedTexturesHaveTheirMcmeta() throws IOException {
+        List<Path> strips;
+        try (Stream<Path> files = Files.walk(ASSETS.resolve("textures"))) {
+            // Los fondos de los menús son fuentes, no animaciones: altos de por sí.
+            strips = files.filter(p -> p.toString().endsWith(".png")).filter(p -> !p.startsWith(ASSETS.resolve("textures/menus")))
+                    .filter(ResourcePackTest::isStrip).toList();
+        }
+        assertTrue(strips.contains(ASSETS.resolve("textures/item/" + TableType.id(3) + ".png")), "la mesa T3 no se anima");
+        for (Path p : strips) {
+            Path meta = p.resolveSibling(p.getFileName() + ".mcmeta");
+            assertTrue(Files.isRegularFile(meta) && read(meta).has("animation"), p + " no tiene su .mcmeta");
+        }
+    }
+
+    /** Más alta que ancha, según la cabecera del PNG: el ancho está en el byte 16 y el alto en el 20. */
+    private static boolean isStrip(Path p) {
+        try {
+            ByteBuffer png = ByteBuffer.wrap(Files.readAllBytes(p));
+            return png.getInt(20) > png.getInt(16);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     /** Un composite por cable: el núcleo y seis brazos con el flag 0..5 de custom_model_data (orden de CableDisplays). */
     @Test
     void cablesAreCompositesWithSixArms() throws IOException {
@@ -131,7 +162,7 @@ class ResourcePackTest {
         return JsonParser.parseString(Files.readString(p)).getAsJsonObject();
     }
 
-    private static YamlConfiguration yaml(String resource) {
+    static YamlConfiguration yaml(String resource) {
         return YamlConfiguration.loadConfiguration(new InputStreamReader(
                 ResourcePackTest.class.getResourceAsStream(resource), StandardCharsets.UTF_8));
     }

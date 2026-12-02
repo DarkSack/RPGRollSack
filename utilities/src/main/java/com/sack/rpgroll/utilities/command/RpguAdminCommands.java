@@ -45,11 +45,11 @@ import java.util.stream.Stream;
 public final class RpguAdminCommands {
     public static final String PERM = "rpgutilities.admin";
     public static final List<String> SUBS = List.of("admin", "reload", "give", "inspect", "debug", "performance",
-            "modules", "integrations", "validate", "backup", "restore", "machine", "audit");
+            "modules", "integrations", "validate", "backup", "restore", "machine", "audit", "recipe");
 
     /** Lo que solo el plugin sabe hacer. */
     public interface Host {
-        /** Config, idioma, performance, security y menús; no storage.yml. */
+        /** Config, idioma, performance, security, energy, recetas y menús; no storage.yml. */
         void reload();
 
         /** Alterna el registro detallado; devuelve si quedó activo. */
@@ -63,6 +63,9 @@ public final class RpguAdminCommands {
 
         /** Problemas encontrados en las configuraciones, ya redactados; vacío si todo está bien. */
         List<String> validate();
+
+        /** Los problemas de recipes.yml tal como está ahora, ya redactados, sin recargar nada; vacío si todo está bien. */
+        List<String> validateRecipes();
 
         /** Abre el menú principal de Utilities (que lista la sección de administración). */
         default void openAdminMenu(Player p) { }
@@ -116,7 +119,14 @@ public final class RpguAdminCommands {
             case "performance" -> performance(s);
             case "modules" -> modules(s);
             case "integrations" -> integrations(s);
-            case "validate" -> validate(s);
+            case "validate" -> validate(s, host.validate());
+            case "recipe" -> {
+                if (args.length == 1 && args[0].equalsIgnoreCase("validate")) {
+                    validate(s, host.validateRecipes());
+                } else {
+                    lang.send(s, "rpgu.usage_recipe");
+                }
+            }
             case "backup" -> backup(s);
             case "restore" -> restore(s, args);
             case "machine" -> machine(s, args);
@@ -156,6 +166,11 @@ public final class RpguAdminCommands {
                 } else if (args.length == 3) {
                     out.addAll(args[1].equalsIgnoreCase("energy") ? List.of("set", "add")
                             : args[1].equalsIgnoreCase("network") ? List.of("inspect") : List.of());
+                }
+            }
+            case "recipe" -> {
+                if (args.length == 2) {
+                    out.add("validate");
                 }
             }
             case "restore" -> {
@@ -263,10 +278,13 @@ public final class RpguAdminCommands {
     private void reload(CommandSender s) {
         try {
             host.reload();
-            lang.send(s, "rpgu.reload.done");
         } catch (RuntimeException e) {
             lang.send(s, "rpgu.reload.error", "error", String.valueOf(e.getMessage()));
+            return;
         }
+        lang.send(s, "rpgu.reload.done");
+        // Sin validate(): su «Todo en orden» no sería verdad, porque aquí solo se miran las recetas
+        host.validateRecipes().forEach(p -> lang.send(s, "rpgu.validate.problem", "problem", p));
     }
 
     private void give(CommandSender s, String[] a) {
@@ -355,8 +373,7 @@ public final class RpguAdminCommands {
                 present ? "rpgu.integrations.present" : "rpgu.integrations.absent", "name", name));
     }
 
-    private void validate(CommandSender s) {
-        List<String> problems = host.validate();
+    private void validate(CommandSender s, List<String> problems) {
         if (problems.isEmpty()) {
             lang.send(s, "rpgu.validate.ok", "types", registry.ids().size());
         }

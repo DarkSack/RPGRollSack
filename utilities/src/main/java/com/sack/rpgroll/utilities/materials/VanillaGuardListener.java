@@ -2,6 +2,7 @@ package com.sack.rpgroll.utilities.materials;
 
 import com.destroystokyo.paper.event.inventory.PrepareResultEvent;
 import io.papermc.paper.event.player.PlayerPurchaseEvent;
+import com.sack.rpgroll.utilities.recipe.UtilRecipe;
 import org.bukkit.Keyed;
 import org.bukkit.block.Crafter;
 import org.bukkit.block.Furnace;
@@ -25,6 +26,8 @@ import org.bukkit.inventory.MerchantInventory;
 import org.bukkit.inventory.Recipe;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.function.Predicate;
+
 /**
  * Un ítem de Utilities (material, comprimido o dispositivo) no se gasta como su material vanilla: ni en recetas que no
  * son nuestras, ni en las estaciones, ni como combustible, ni pagando a un aldeano. Un comprimido tampoco se coloca.
@@ -32,9 +35,12 @@ import org.bukkit.persistence.PersistentDataType;
  */
 public final class VanillaGuardListener implements Listener {
     private final MaterialItems materials;
+    private final Predicate<Recipe> acceptsOurs;
 
-    public VanillaGuardListener(MaterialItems materials) {
+    /** {@code acceptsOurs}: las recetas que sí pueden gastar ítems nuestros (hoy solo la compresión). */
+    public VanillaGuardListener(MaterialItems materials, Predicate<Recipe> acceptsOurs) {
         this.materials = materials;
+        this.acceptsOurs = acceptsOurs;
     }
 
     static boolean ours(ItemStack item) {
@@ -51,13 +57,22 @@ public final class VanillaGuardListener implements Listener {
         return false;
     }
 
-    private static boolean foreign(Recipe recipe) {
-        return !(recipe instanceof Keyed k) || !k.getKey().getNamespace().equals(MaterialItems.NAMESPACE);
+    private boolean foreign(Recipe recipe) {
+        return !acceptsOurs.test(recipe);
     }
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onCraft(PrepareItemCraftEvent e) {
         if (e.getRecipe() != null && foreign(e.getRecipe()) && anyOurs(e.getInventory().getMatrix())) {
+            e.getInventory().setResult(null);
+        }
+    }
+
+    /** HIGHEST: después de que la compresión fije su resultado (HIGH). Sin nodo explícito en falso, se permite. */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onCraftPermission(PrepareItemCraftEvent e) {
+        if (e.getRecipe() instanceof Keyed k && k.getKey().getNamespace().equals(UtilRecipe.KEY_NAMESPACE)
+                && !UtilRecipe.allowed(e.getView().getPlayer(), k.getKey().getKey())) {
             e.getInventory().setResult(null);
         }
     }
