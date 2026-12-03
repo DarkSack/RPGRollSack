@@ -2,7 +2,7 @@
 
 Última actualización: 2026-12-03.
 
-## Fase actual: 4B-1 · Bloques en YAML — probada en el banco y en el cliente; sin commit
+## Fase actual: 4B-1 · Bloques en YAML — probada en el banco y en el cliente; en main, sin push ni publicar
 
 Plan `docs/superpowers/plans/2026-12-03-utilities-fase4b1-bloques-yaml.md` (diseño de la 4B,
 `docs/superpowers/specs/2026-12-03-utilities-fase4b-fluidos-design.md`, 5.1 y 8). Worktree `rpgroll-utilities-f4b`.
@@ -14,7 +14,8 @@ un bloque nuevo y arte de la 4A, PASS). Sack aprobó el arte genérico ese día.
 ### Pendientes de la fase 4B-1
 - Revisión final hecha (revisor nuevo): sin críticos; los dos importantes (ítem perdido al colocar una máquina de un
   bloque quitado y duplicado con `recover` durante una rotura) arreglados con pruebas. Los jars del banco son de antes de
-  esos arreglos. Doce menores anotados para después. Falta que Sack decida cómo integrarla.
+  esos arreglos. Doce menores anotados para después. En main el 2026-12-03 (76fcd07e, avance rápido desde el worktree);
+  641 pruebas en main. Sin push.
 - Rendimiento: con 40 bloques, `/rpgu reload` tarda 640–870 ms y el arranque de Machines unos 470 ms; el objetivo era
   200 ms. Casi todo es `GainCheck` (4A). Arreglo de fondo propuesto como tarea aparte (`perf/fase4b1.md`).
 - Con un `blocks/*.yml` roto, el aviso de recetas habla de «la sección 'recipes' o 'machines'» (texto del formato viejo).
@@ -167,6 +168,7 @@ Módulos `utilities` y `utilities-machines` (0.1.0). Las máquinas se definen en
 - 2026-12-03: fase 4B-1 (bloques en YAML).
   - Tareas 1–7 en el worktree `rpgroll-utilities-f4b`; arte genérico aprobado por Sack.
   - Revisión final: dos importantes arreglados con pruebas (641 pruebas).
+  - En main el 2026-12-03 (76fcd07e); 641 pruebas en main; sin push.
   - Banco `utilities-qa-f4b`: todo PASS en 26.1.2 con bots; arreglado `recover` con contenido escondido.
   - Cliente de Sack en 26.3: PASS en el arte genérico (apagada, encendida y menú) y en el arte de la 4A.
 - 2026-12-02/03: fase 4A (cinco máquinas).
