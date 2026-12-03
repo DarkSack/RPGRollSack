@@ -21,6 +21,8 @@ public interface DeviceType {
     default EnergyRole energyRole(DeviceView d) { return energy().role(); } // solo con energy() != null
     default boolean accepts(ItemStack item) { return true; }   // filtro de entrada del inventario (insert y menú)
     default boolean accepts(int slot, ItemStack item) { return accepts(item); } // el mismo filtro, por ranura
+    /** El que se usa de verdad: además de la ranura, ve el dispositivo. */
+    default boolean accepts(DeviceView device, int slot, ItemStack item) { return accepts(slot, item); }
     default boolean plainDrop() { return false; }         // true = al romperlo sale create(type,1) y se borra la fila
     default float displayScale() { return 1.002f; }       // tamaño del display; 1.002 no parpadea contra el portador
 }

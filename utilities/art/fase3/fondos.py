@@ -13,16 +13,22 @@ Por menú: contenido (huecos del material; el ítem real va encima), iconos (pla
 botones que cambian o que no siempre salen). Los ids son los de cada menú (MenuIdsTest): si cambias una casilla aquí,
 cámbiala también en el menú. El de los dispositivos va por número de filas (DeviceMenu.background).
 
+Los de las máquinas (machine_<id>) van al pack de RPGRoll-Utilities-Machines: la misma distribución para todas
+(MachineMenu) y una banda del color de cada una.
+
 Desde la raíz del repo y siempre después de fase2/construir.py, que borra todo el pack antes de escribirlo:
 
     python -I utilities/art/fase3/fondos.py [ruta a sackito-network/infra/maquinas] [carpeta de la vista previa]
 """
 import json
 import sys
+from functools import partial
 from pathlib import Path
 
 NS = 'rpgroll_utilities'
-OUT = Path(__file__).resolve().parents[2] / 'src' / 'main' / 'resources' / 'resourcepack' / 'assets' / NS
+ASSETS = Path('src') / 'main' / 'resources' / 'resourcepack' / 'assets' / NS
+OUT = Path(__file__).resolve().parents[2] / ASSETS
+OUT_MACHINES = Path(__file__).resolve().parents[3] / 'utilities-machines' / ASSETS
 
 
 def rng(a, b):
@@ -49,8 +55,30 @@ MENUS = {
     'table': ('forja', 6, rng(0, 44), {48: 'buscar'}, [45, 49, 52, 53]),
     # Catálogo y ficha comparten inventario (y título): la ficha usa las casillas del catálogo.
     'recipes': ('forja', 6, rng(0, 44), {}, [45, 49, 53]),
+    'faces': ('forja', 3, [10, 11, 12, 14, 15, 16], {22: 'volver'}, []),
     **{f'device_{r}': device(r) for r in range(1, 7)},
 }
+
+# Tres entradas, seis salidas y cuatro mejoras; progreso, estado, dueño, info, caras y acceso.
+MACHINE = ('forja', 6, [10, 11, 12] + [14, 15, 16, 23, 24, 25] + rng(37, 40), {}, [22, 45, 47, 49, 51, 53])
+# El color de cada una es el de su modelo (utilities-machines/art/maquinas.py).
+MACHINES = {'furnace_electric': (206, 92, 56), 'crusher': (74, 158, 88), 'alloy_smelter': (240, 158, 46),
+            'compactor': (64, 130, 204), 'press_industrial': (134, 96, 190)}
+
+
+def machine(m, color, im):
+    """Encima del fondo: la banda de color, el filo del título y la flecha de las entradas a las salidas."""
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(im)
+    d.rectangle([4, 17, m.W - 5, 33], fill=color, outline=m.OUT)
+    d.line([(5, 18), (m.W - 6, 18)], fill=m.mix(color, (255, 255, 255), 0.45))
+    d.line([(5, 32), (m.W - 6, 32)], fill=m.mix(color, m.INK, 0.4))
+    for x in (10, m.W - 11):
+        m.bolt(d, x, 25, m.PLATE)
+    d.rectangle([5, 5, 6, 14], fill=color)
+    x, y = m.center(13)
+    arrow = [(x - 7, y - 2), (x, y - 2), (x, y - 6), (x + 7, y), (x, y + 6), (x, y + 2), (x - 7, y + 2)]
+    d.polygon(arrow, fill=color, outline=m.OUT)
 
 
 def write_json(path, data):
@@ -63,15 +91,18 @@ def main(maquinas, preview_dir):
     import menus as m
     import menus_jugador as mj
     from PIL import Image
-    mj.MENUS_JUGADOR.update(MENUS)
+    menus = {k: (v, OUT, lambda im: None) for k, v in MENUS.items()}
+    menus.update({f'machine_{k}': (MACHINE, OUT_MACHINES, partial(machine, m, color)) for k, color in MACHINES.items()})
+    mj.MENUS_JUGADOR.update({k: v[0] for k, v in menus.items()})
     images = []
-    for menu_id, (_, rows, *_rest) in MENUS.items():
+    for menu_id, ((_, rows, *_rest), out, finish) in menus.items():
         im = mj.build_jugador(menu_id)
+        finish(im)
         assert im.size == (m.W, 114 + rows * 18), f'{menu_id}: {im.size}'
-        tex = OUT / 'textures' / 'menus' / f'{menu_id}.png'
+        tex = out / 'textures' / 'menus' / f'{menu_id}.png'
         tex.parent.mkdir(parents=True, exist_ok=True)
         im.save(tex)
-        write_json(OUT / 'font' / 'menus' / f'{menu_id}.json', {'providers': [
+        write_json(out / 'font' / 'menus' / f'{menu_id}.json', {'providers': [
             {'type': 'bitmap', 'file': f'{NS}:menus/{menu_id}.png', 'height': im.height, 'ascent': m.ASCENT,
              'chars': ['\ue000']},
             {'type': 'space', 'advances': {'\uf801': m.SHIFT_LEFT, '\uf802': m.SHIFT_BACK}},
@@ -86,7 +117,7 @@ def main(maquinas, preview_dir):
     write_json(OUT / 'items' / 'menus' / 'invisible.json',
                {'model': {'type': 'minecraft:model', 'model': f'{NS}:menus/invisible'}})
     preview(images, Path(preview_dir) / 'menus.png')
-    print(f'fondos: {len(images)} menús e invisible en {OUT}')
+    print(f'fondos: {len(images)} menús e invisible en {OUT} y {OUT_MACHINES}')
 
 
 def preview(images, out):
@@ -109,4 +140,4 @@ def preview(images, out):
 
 if __name__ == '__main__':
     main(Path(sys.argv[1] if len(sys.argv) > 1 else 'E:/Dev/sackito-network/infra/maquinas'),
-         sys.argv[2] if len(sys.argv) > 2 else 'E:/Dev/RPGRoll/docs/utilities/arte/fase3')
+         sys.argv[2] if len(sys.argv) > 2 else 'E:/Dev/RPGRoll/docs/utilities/arte/fase4')

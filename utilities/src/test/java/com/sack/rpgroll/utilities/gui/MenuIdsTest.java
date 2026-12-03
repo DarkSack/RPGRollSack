@@ -34,7 +34,7 @@ import static org.mockito.Mockito.*;
 
 class MenuIdsTest {
     private static final List<String> IDS = List.of(MainMenu.ID, DeviceMenu.ID, AccessMenu.ID,
-            AdminDevicesMenu.ID, ConfirmMenu.ID, TableMenu.ID, RecipeViewerMenu.ID);
+            AdminDevicesMenu.ID, ConfirmMenu.ID, TableMenu.ID, RecipeViewerMenu.ID, FacesMenu.ID);
 
     @Test void everyMenuIdHasALangTitleInAllThreeLocales() throws Exception {
         for (String locale : List.of("es", "en", "pt_BR")) {
@@ -68,8 +68,13 @@ class MenuIdsTest {
         assertNotNull(getClass().getResource("/resourcepack/assets/rpgroll_utilities/items/menus/invisible.json"));
     }
 
+    /** El fondo de cada máquina lo trae su expansión. */
+    @Test void eachMachineHasItsOwnBackground() {
+        assertEquals("machine_crusher", MachineMenu.background("crusher"));
+    }
+
     private static void assertEquals5(List<String> ids) {
-        org.junit.jupiter.api.Assertions.assertEquals(List.of("main", "device", "access", "admin_devices", "confirm", "table", "recipes"), ids);
+        org.junit.jupiter.api.Assertions.assertEquals(List.of("main", "device", "access", "admin_devices", "confirm", "table", "recipes", "faces"), ids);
     }
 
     /** Un menú sobre un dispositivo de 27 ranuras; el inventario es un mock para ver qué se le llama. */

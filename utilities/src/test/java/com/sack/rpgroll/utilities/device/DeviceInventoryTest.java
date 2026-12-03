@@ -102,14 +102,14 @@ class DeviceInventoryTest {
         byte[][] before = inv.snapshot();
 
         assertEquals(100, inv.insert(fake.of("A", 100), true));
-        assertEquals(List.of(2, 3, 4, 0, 5, 6), asked);
+        assertEquals(List.of(2, 4, 0, 5, 6), asked); // la 3 ya está llena
         assertFalse(inv.changed(), "simular no cambia nada");
         byte[][] simulated = inv.snapshot();
         for (int i = 0; i < before.length; i++) assertSame(before[i], simulated[i]);
 
         asked.clear();
         assertEquals(100, inv.insert(fake.of("A", 100), false));
-        assertEquals(List.of(2, 3, 4, 0, 5, 6), asked);
+        assertEquals(List.of(2, 4, 0, 5, 6), asked); // la 3 ya está llena
         assertTrue(inv.changed());
         byte[][] after = inv.snapshot();
         // A:70 ya pasa de su máximo: ni recibe ni pierde
@@ -143,5 +143,37 @@ class DeviceInventoryTest {
         DeviceInventory inv = loaded("AIR:0", null);
         assertEquals(64, inv.insert(fake.of("A", 70), false));
         assertEquals(List.of("AIR:0", "A:64"), text(inv.snapshot()));
+    }
+
+    @Test void insertAllIsAllOrNothing() {
+        DeviceInventory inv = new DeviceInventory(3, fake);
+        inv.setFilter((slot, s) -> false); // es la salida de la propia máquina: sin filtro
+        List<ItemStack> tooMuch = List.of(fake.of("A", 64), fake.of("A", 64), fake.of("A", 1));
+        assertFalse(inv.insertAll(tooMuch, 1, 3, false));
+        for (int i = 0; i < 3; i++) assertTrue(fake.empty(inv.get(i)));
+        assertFalse(inv.changed());
+
+        List<ItemStack> fits = List.of(fake.of("A", 64), fake.of("B", 10));
+        assertTrue(inv.insertAll(fits, 1, 3, true));
+        assertTrue(fake.empty(inv.get(1)));
+        assertFalse(inv.changed());
+        assertTrue(inv.insertAll(fits, 1, 3, false));
+        assertTrue(inv.changed());
+        assertEquals(64, inv.get(1).getAmount());
+        assertEquals(10, inv.get(2).getAmount());
+        assertFalse(inv.insertAll(List.of(fake.of("B", 55)), 1, 3, false));
+        assertTrue(inv.insertAll(List.of(fake.of("B", 54)), 1, 3, false));
+        assertEquals(64, inv.get(2).getAmount());
+    }
+
+    @Test void insertAllStaysInItsRange() {
+        DeviceInventory inv = new DeviceInventory(4, fake);
+        inv.insert(fake.of("A", 5), false); // ranura 0, similar pero fuera del rango
+        assertTrue(inv.insertAll(List.of(fake.of("A", 64)), 2, 3, false));
+        assertEquals(5, inv.get(0).getAmount());
+        assertTrue(fake.empty(inv.get(1)));
+        assertEquals(64, inv.get(2).getAmount());
+        assertFalse(inv.insertAll(List.of(fake.of("A", 1)), 2, 3, false));
+        assertTrue(fake.empty(inv.get(3)));
     }
 }

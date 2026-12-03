@@ -45,6 +45,7 @@ public final class Flusher implements Runnable {
     }
 
     private CompletableFuture<Void> flushDevices() {
+        devices.unlinkAll();
         List<Device> dirty = index.all().stream().filter(d -> d.dirty && !d.busy).toList();
         if (dirty.isEmpty()) {
             return devices.flushUnsaved();

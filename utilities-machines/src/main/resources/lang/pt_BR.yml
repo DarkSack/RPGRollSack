@@ -1,0 +1,11 @@
+device:
+  furnace_electric:
+    name: "Forno elétrico"
+  crusher:
+    name: "Triturador"
+  alloy_smelter:
+    name: "Fundidora de ligas"
+  compactor:
+    name: "Compactadora"
+  press_industrial:
+    name: "Prensa industrial"

@@ -21,9 +21,9 @@ public final class RecipeRegistry {
         return recipes.stream().filter(r -> r.id().equals(id)).findFirst();
     }
 
-    /** Una mesa también hace las recetas de los niveles inferiores. */
+    /** Una mesa también hace las recetas de los niveles inferiores; las de máquina ({@code ticks}), nunca. */
     public List<UtilRecipe> forTable(int tier) {
-        return recipes.stream().filter(r -> r.tier() >= 1 && r.tier() <= tier).toList();
+        return recipes.stream().filter(r -> r.ticks() == 0 && r.tier() >= 1 && r.tier() <= tier).toList();
     }
 
     public List<UtilRecipe> making(String key) {

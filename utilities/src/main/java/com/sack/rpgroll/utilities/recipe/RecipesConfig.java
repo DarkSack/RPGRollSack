@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.recipe;
 
+import com.sack.rpgroll.utilities.math.SafeMath;
 import com.sack.rpgroll.utilities.recipe.UtilRecipe.Part;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -10,107 +11,288 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.IntToLongFunction;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 /**
- * recipes.yml: las recetas de las mesas. Una que incumple una regla se omite y queda en {@link #problems()} con el
- * primer motivo (id, tier, ingredients, output, amount, energy, cycle).
+ * Las recetas de las mesas ({@code recipes:}) y de las máquinas ({@code machines:}) de recipes.yml y de los archivos de
+ * las expansiones. Una que incumple una regla se omite y queda en {@link #problems()} con el primer motivo: id, tier,
+ * ingredients, output, amount, energy y cycle en las mesas; machine, id, ingredients, output, amount, ticks, energy,
+ * conflict y gain en las máquinas.
+ *
+ * @param imported las que una máquina toma de otro sitio (horno, compresión): funcionan, pero no se enseñan
  */
-public record RecipesConfig(List<UtilRecipe> recipes, List<Problem> problems) {
-    public record Problem(String recipe, String reason) {}
+public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported, List<Problem> problems) {
+    /** El archivo de la base; sus {@code energy.2} y {@code energy.3} valen para las mesas de todos. */
+    static final String BASE_FILE = "recipes.yml";
+
+    /** Qué falla ({@code reason}), en qué receta y de qué archivo. */
+    public record Problem(String file, String recipe, String reason) {
+        public Problem(String recipe, String reason) {
+            this(BASE_FILE, recipe, reason);
+        }
+    }
+
+    /** Un archivo ya leído, con el nombre que sale en los avisos. */
+    public record Source(String file, ConfigurationSection yaml) {}
+
+    /** Lo que una máquina registrada permite a sus recetas. */
+    public record Machine(int tier, int inputSlots, long capacity) {}
 
     private static final Pattern ID = Pattern.compile("[a-z0-9_]+");
     // Material.isAir() necesita registros; sin servidor no hay
     private static final Set<Material> AIRS = Set.of(Material.AIR, Material.CAVE_AIR, Material.VOID_AIR);
     private static final long[] DEFAULT_ENERGY = {0, 0, 1000, 10000};
+    private static final int MIN_TICKS = 5;
+    private static final int MAX_TICKS = 72_000;
+
+    /** Solo recipes.yml, sin máquinas. */
+    public static RecipesConfig load(ConfigurationSection y, Predicate<String> ingredient, Predicate<String> output,
+                                     Set<String> reservedIds, IntToLongFunction capacity, Predicate<Material> isItem) {
+        return load(List.of(new Source(BASE_FILE, y)), ingredient, output, reservedIds, capacity, isItem,
+                id -> Optional.empty(), Map.of(), List.of());
+    }
 
     /**
+     * @param sources    recipes.yml y los archivos de las expansiones, en orden
      * @param ingredient ids de Utilities que valen de ingrediente (materiales y comprimidos)
      * @param output     ids de Utilities que valen de salida (los anteriores, dispositivos, batería y medidor)
      * @param reservedIds ids de la mesa vanilla, que una receta de aquí no puede usar
      * @param capacity   búfer de la mesa de cada nivel
      * @param isItem     {@code Material::isItem}; va aparte porque sin servidor no hay registros que lo respondan
+     * @param machine    la máquina registrada con ese id
+     * @param imports    lo que se puede poner en {@code import}, con sus recetas originales
+     * @param fixed      las recetas que existen siempre; solo cuentan para {@code gain}
      */
-    public static RecipesConfig load(ConfigurationSection y, Predicate<String> ingredient, Predicate<String> output,
-                                     Set<String> reservedIds, IntToLongFunction capacity, Predicate<Material> isItem) {
-        List<Problem> problems = new ArrayList<>();
-        long[] defaults = DEFAULT_ENERGY.clone();
-        for (int t = 2; t <= 3; t++) {
-            if (!y.contains("energy." + t)) continue; // ausente: el de por defecto, sin aviso
-            Long e = whole(y.get("energy." + t));
-            if (e != null && e >= 0) {
-                defaults[t] = e;
-            } else {
-                problems.add(new Problem("energy." + t, "energy"));
+    public static RecipesConfig load(List<Source> sources, Predicate<String> ingredient, Predicate<String> output,
+                                     Set<String> reservedIds, IntToLongFunction capacity, Predicate<Material> isItem,
+                                     Function<String, Optional<Machine>> machine, Map<String, List<UtilRecipe>> imports,
+                                     List<UtilRecipe> fixed) {
+        Loader l = new Loader(ingredient, output, reservedIds, capacity, isItem, machine, imports, fixed);
+        sources.stream().filter(s -> s.file().equals(BASE_FILE)).forEach(l::defaults);
+        sources.forEach(l::tables); // antes que las máquinas: así una de mesa nunca se omite por una de máquina
+        sources.forEach(l::machines);
+        l.pendingImports.forEach(Runnable::run); // después de todas las propias, que mandan
+        return new RecipesConfig(List.copyOf(l.accepted), List.copyOf(l.imported), List.copyOf(l.problems));
+    }
+
+    /** El primer motivo por el que una receta se omite. */
+    private static final class Skip extends Exception {
+        private Skip(String reason) {
+            super(reason, null, false, false);
+        }
+    }
+
+    private static final class Loader {
+        private final Predicate<String> ingredient;
+        private final Predicate<String> output;
+        private final Set<String> reserved;
+        private final IntToLongFunction capacity;
+        private final Predicate<Material> isItem;
+        private final Function<String, Optional<Machine>> machine;
+        private final Map<String, List<UtilRecipe>> imports;
+        private final long[] defaults = DEFAULT_ENERGY.clone();
+        private final List<Problem> problems = new ArrayList<>();
+        private final List<UtilRecipe> accepted = new ArrayList<>();
+        private final List<UtilRecipe> imported = new ArrayList<>();
+        private final List<Runnable> pendingImports = new ArrayList<>();
+        private final Set<String> ids = new HashSet<>();
+        private final Map<String, List<String>> deps = new HashMap<>(); // salida -> ingredientes de Utilities, solo mesas
+        private final Map<String, Set<Set<String>>> machineKeys = new HashMap<>(); // ingredientes ya usados en cada máquina
+        /** Todo lo que transforma algo, para {@link GainCheck}; las importadas existen aunque ninguna máquina las pida. */
+        private final List<UtilRecipe> steps = new ArrayList<>();
+
+        private Loader(Predicate<String> ingredient, Predicate<String> output, Set<String> reserved, IntToLongFunction capacity,
+                       Predicate<Material> isItem, Function<String, Optional<Machine>> machine,
+                       Map<String, List<UtilRecipe>> imports, List<UtilRecipe> fixed) {
+            this.ingredient = ingredient;
+            this.output = output;
+            this.reserved = reserved;
+            this.capacity = capacity;
+            this.isItem = isItem;
+            this.machine = machine;
+            this.imports = imports;
+            steps.addAll(fixed);
+            imports.values().forEach(steps::addAll);
+        }
+
+        private void defaults(Source s) {
+            for (int t = 2; t <= 3; t++) {
+                if (!s.yaml().contains("energy." + t)) continue; // ausente: el de por defecto, sin aviso
+                Long e = whole(s.yaml().get("energy." + t));
+                if (e != null && e >= 0) {
+                    defaults[t] = e;
+                } else {
+                    problems.add(new Problem(s.file(), "energy." + t, "energy"));
+                }
             }
         }
-        List<UtilRecipe> accepted = new ArrayList<>();
-        Map<String, List<String>> deps = new HashMap<>(); // salida -> ingredientes de Utilities de lo ya aceptado
-        ConfigurationSection section = y.getConfigurationSection("recipes");
-        if (section != null) {
+
+        // ---- mesas ----
+
+        private void tables(Source s) {
+            ConfigurationSection section = s.yaml().getConfigurationSection("recipes");
+            if (section == null) return;
             for (String id : section.getKeys(false)) {
-                ConfigurationSection r = section.getConfigurationSection(id);
-                Object[] built = new Object[1];
-                String reason = check(id, r, ingredient, output, reservedIds, capacity, isItem, defaults, deps, built);
-                if (reason != null) {
-                    problems.add(new Problem(id, reason));
+                try {
+                    UtilRecipe r = table(id, section.getConfigurationSection(id));
+                    accept(r);
+                    deps.computeIfAbsent(r.output().key(), k -> new ArrayList<>()).addAll(utilKeys(r));
+                } catch (Skip e) {
+                    problems.add(new Problem(s.file(), id, e.getMessage()));
+                }
+            }
+        }
+
+        private void accept(UtilRecipe r) {
+            ids.add(r.id());
+            accepted.add(r);
+            steps.add(r);
+        }
+
+        private UtilRecipe table(String id, ConfigurationSection r) throws Skip {
+            check(ID.matcher(id).matches() && !reserved.contains(id) && !ids.contains(id), "id");
+            Long tier = r == null ? null : whole(r.get("tier"));
+            check(tier != null && tier >= 1 && tier <= 3, "tier");
+            int t = tier.intValue();
+            List<Part> inputs = inputs(r, 9);
+            String out = outputKey(id, r);
+            check(output.test(out), "output");
+            int amount = amount(r);
+            Long energy = r.contains("energy") ? whole(r.get("energy")) : Long.valueOf(defaults[t]);
+            check(energy != null && energy >= 0 && energy <= capacity.applyAsLong(t) && (t > 1 || energy == 0), "energy");
+            UtilRecipe recipe = new UtilRecipe(id, TableType.id(t), t, 0, inputs, new Part(out, amount), energy);
+            check(!closesCycle(recipe, deps), "cycle");
+            return recipe;
+        }
+
+        // ---- máquinas ----
+
+        private void machines(Source s) {
+            ConfigurationSection section = s.yaml().getConfigurationSection("machines");
+            if (section == null) return;
+            for (String id : section.getKeys(false)) {
+                ConfigurationSection y = section.getConfigurationSection(id);
+                Machine m = machine.apply(id).orElse(null);
+                Object from = y == null ? null : y.get("import");
+                if (y == null || m == null || (from != null && !(from instanceof String f && imports.containsKey(f)))) {
+                    problems.add(new Problem(s.file(), id, "machine"));
                     continue;
                 }
-                UtilRecipe recipe = (UtilRecipe) built[0];
-                accepted.add(recipe);
-                deps.computeIfAbsent(recipe.output().key(), k -> new ArrayList<>()).addAll(utilKeys(recipe));
+                ConfigurationSection recipes = y.getConfigurationSection("recipes");
+                for (String name : recipes == null ? Set.<String>of() : recipes.getKeys(false)) {
+                    try {
+                        UtilRecipe r = machineRecipe(id, name, m, y, recipes.getConfigurationSection(name));
+                        accept(r);
+                        machineKeys.computeIfAbsent(id, k -> new HashSet<>()).add(keys(r));
+                    } catch (Skip e) {
+                        problems.add(new Problem(s.file(), id + "/" + name, e.getMessage()));
+                    }
+                }
+                if (from != null) {
+                    pendingImports.add(() -> importAll(s.file(), id, m, y, imports.get((String) from)));
+                }
             }
         }
-        return new RecipesConfig(List.copyOf(accepted), List.copyOf(problems));
-    }
 
-    /** El primer motivo por el que se omite, o null y la receta en {@code built[0]}. */
-    private static String check(String id, ConfigurationSection r, Predicate<String> ingredient,
-                                Predicate<String> output, Set<String> reserved, IntToLongFunction capacity,
-                                Predicate<Material> isItem, long[] defaults, Map<String, List<String>> deps,
-                                Object[] built) {
-        if (!ID.matcher(id).matches() || reserved.contains(id)) return "id";
-        Long tier = r == null ? null : whole(r.get("tier"));
-        if (tier == null || tier < 1 || tier > 3) return "tier";
-        int t = tier.intValue();
-
-        ConfigurationSection ing = r.getConfigurationSection("ingredients");
-        if (ing == null || ing.getKeys(false).isEmpty() || ing.getKeys(false).size() > 9) return "ingredients";
-        List<Part> inputs = new ArrayList<>();
-        for (String key : ing.getKeys(false)) {
-            Long n = whole(ing.get(key));
-            if (n == null || n < 1 || n > 64 || !validKey(key, ingredient, isItem)) return "ingredients";
-            inputs.add(new Part(key, n.intValue()));
+        private UtilRecipe machineRecipe(String machineId, String name, Machine m, ConfigurationSection defaults,
+                                         ConfigurationSection r) throws Skip {
+            String id = machineId + "/" + name;
+            check(ID.matcher(name).matches() && !ids.contains(id), "id");
+            check(r != null, "ingredients");
+            List<Part> inputs = inputs(r, m.inputSlots());
+            String out = outputKey(name, r);
+            check(ID.matcher(out).matches() ? output.test(out) : vanilla(out), "output");
+            int amount = amount(r);
+            int ticks = ticks(r.contains("ticks") ? r : defaults);
+            long energy = machineEnergy(r.contains("energy") ? r : defaults, m, ticks);
+            UtilRecipe recipe = new UtilRecipe(id, machineId, m.tier(), 0, inputs, new Part(out, amount), energy, ticks);
+            check(!machineKeys.getOrDefault(machineId, Set.of()).contains(keys(recipe)), "conflict");
+            check(!GainCheck.gains(steps, recipe), "gain");
+            return recipe;
         }
 
-        Object rawOut = r.get("output");
-        String out = rawOut == null ? id : rawOut instanceof String s ? s : null;
-        if (out == null || !output.test(out)) return "output";
-
-        Long amount = r.contains("amount") ? whole(r.get("amount")) : Long.valueOf(1);
-        if (amount == null || amount < 1 || amount > 64) return "amount";
-
-        Long energy = r.contains("energy") ? whole(r.get("energy")) : Long.valueOf(defaults[t]);
-        if (energy == null || energy < 0 || energy > capacity.applyAsLong(t) || (t == 1 && energy != 0)) {
-            return "energy";
+        private void importAll(String file, String machineId, Machine m, ConfigurationSection y, List<UtilRecipe> from) {
+            int ticks;
+            long energy;
+            try {
+                ticks = ticks(y);
+                energy = machineEnergy(y, m, ticks);
+            } catch (Skip e) {
+                problems.add(new Problem(file, machineId, e.getMessage()));
+                return;
+            }
+            Set<Set<String>> used = machineKeys.computeIfAbsent(machineId, k -> new HashSet<>());
+            for (UtilRecipe r : from) {
+                List<Part> inputs = GainCheck.amounts(r).entrySet().stream().map(e -> new Part(e.getKey(), e.getValue())).toList();
+                UtilRecipe copy = new UtilRecipe(machineId + "/" + r.id().replace('/', '_'), machineId, m.tier(), 0, inputs,
+                        r.output(), energy, ticks);
+                if (inputs.size() <= m.inputSlots() && ids.add(copy.id()) && used.add(keys(copy))) imported.add(copy);
+            }
         }
 
-        UtilRecipe recipe = new UtilRecipe(id, TableType.id(t), t, 0, List.copyOf(inputs), new Part(out, amount.intValue()),
-                energy);
-        if (closesCycle(recipe, deps)) return "cycle";
-        built[0] = recipe;
-        return null;
+        private static int ticks(ConfigurationSection r) throws Skip {
+            Long ticks = whole(r.get("ticks"));
+            check(ticks != null && ticks >= MIN_TICKS && ticks <= MAX_TICKS, "ticks");
+            return ticks.intValue();
+        }
+
+        /**
+         * Por tick, como mucho 1/20 del búfer: con las mejoras el gasto se multiplica por 11 (4 operaciones y velocidad)
+         * y así un tick siempre cabe en un búfer lleno.
+         */
+        private static long machineEnergy(ConfigurationSection r, Machine m, int ticks) throws Skip {
+            Long energy = whole(r.get("energy"));
+            check(energy != null && energy >= 0 && energy <= m.capacity()
+                    && SafeMath.mul(energy, 20) <= SafeMath.mul(m.capacity(), ticks), "energy");
+            return energy;
+        }
+
+        // ---- comunes ----
+
+        private static void check(boolean ok, String reason) throws Skip {
+            if (!ok) throw new Skip(reason);
+        }
+
+        private List<Part> inputs(ConfigurationSection r, int max) throws Skip {
+            ConfigurationSection ing = r.getConfigurationSection("ingredients");
+            check(ing != null && !ing.getKeys(false).isEmpty() && ing.getKeys(false).size() <= max, "ingredients");
+            List<Part> inputs = new ArrayList<>();
+            for (String key : ing.getKeys(false)) {
+                Long n = whole(ing.get(key));
+                check(n != null && n >= 1 && n <= 64 && (ID.matcher(key).matches() ? ingredient.test(key) : vanilla(key)),
+                        "ingredients");
+                inputs.add(new Part(key, n.intValue()));
+            }
+            return List.copyOf(inputs);
+        }
+
+        private static String outputKey(String id, ConfigurationSection r) throws Skip {
+            Object raw = r.get("output");
+            check(raw == null || raw instanceof String, "output");
+            return raw == null ? id : (String) raw;
+        }
+
+        private static int amount(ConfigurationSection r) throws Skip {
+            Long amount = r.contains("amount") ? whole(r.get("amount")) : Long.valueOf(1);
+            check(amount != null && amount >= 1 && amount <= 64, "amount");
+            return amount.intValue();
+        }
+
+        /** Un material en MAYÚSCULAS que sea ítem y no aire ni {@code LEGACY_*}. */
+        private boolean vanilla(String key) {
+            if (!key.equals(key.toUpperCase(Locale.ROOT))) return false;
+            Material m = Material.getMaterial(key);
+            return m != null && !AIRS.contains(m) && !m.isLegacy() && isItem.test(m);
+        }
     }
 
-    /** Minúscula = id de Utilities; MAYÚSCULA = un material que sea ítem y no aire ni {@code LEGACY_*}. */
-    private static boolean validKey(String key, Predicate<String> ingredient, Predicate<Material> isItem) {
-        if (ID.matcher(key).matches()) return ingredient.test(key);
-        if (!key.equals(key.toUpperCase(Locale.ROOT))) return false;
-        Material m = Material.getMaterial(key);
-        return m != null && !AIRS.contains(m) && !m.isLegacy() && isItem.test(m);
+    private static Set<String> keys(UtilRecipe r) {
+        return Set.copyOf(GainCheck.amounts(r).keySet());
     }
 
     /** Un entero de verdad: ni texto ni decimal. Un long fuera de rango lo rechaza el límite de cada regla. */

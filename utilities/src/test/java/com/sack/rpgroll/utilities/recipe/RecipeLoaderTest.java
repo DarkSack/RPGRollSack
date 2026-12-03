@@ -4,7 +4,6 @@ import com.sack.rpgroll.utilities.materials.CompressionRecipes;
 import com.sack.rpgroll.utilities.materials.MaterialsConfig;
 import com.sack.rpgroll.utilities.recipe.RecipesConfig.Problem;
 import org.bukkit.Material;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,7 +33,7 @@ class RecipeLoaderTest {
     private final List<LogRecord> log = new ArrayList<>();
     private final Logger logger = Logger.getAnonymousLogger();
     /** Valida con ids sueltos; el recipes.yml del jar se carga con todo permitido. */
-    private final Function<ConfigurationSection, RecipesConfig> parse = y -> RecipesConfig.load(y, IDS::contains,
+    private final Function<List<RecipesConfig.Source>, RecipesConfig> parse = s -> RecipesConfig.load(s.get(0).yaml(), IDS::contains,
             IDS::contains, Set.of(), t -> 1_000_000L, m -> true);
     private final List<UtilRecipe> fixed = List.of(FirstTableRecipe.recipe());
 
@@ -68,7 +67,7 @@ class RecipeLoaderTest {
         try (var in = getClass().getResourceAsStream("/recipes.yml")) {
             Files.copy(in, file.toPath());
         }
-        RecipeLoader loader = new RecipeLoader(file, y -> RecipesConfig.load(y, id -> true, id -> true, Set.of(),
+        RecipeLoader loader = new RecipeLoader(file, s -> RecipesConfig.load(s.get(0).yaml(), id -> true, id -> true, Set.of(),
                 t -> 1_000_000L, x -> true), all, logger);
 
         assertEquals(61, loader.current().all().size()); // antes de leer el archivo: la primera mesa y la compresión

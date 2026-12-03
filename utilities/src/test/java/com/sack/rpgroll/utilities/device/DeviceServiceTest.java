@@ -78,7 +78,7 @@ class DeviceServiceTest {
         when(type.id()).thenReturn("furnace");
         when(type.carrier()).thenReturn(Material.STONE);
         when(type.inventorySize()).thenReturn(9);
-        when(type.accepts(anyInt(), any())).thenReturn(true);
+        when(type.accepts(any(), anyInt(), any())).thenReturn(true);
         when(items.create(any(), eq(1))).thenReturn(deviceItem);
         when(items.createBound(any(), any())).thenReturn(boundItem);
         when(items.createBound(any(), any(), anyLong())).thenReturn(boundItem);
@@ -1225,5 +1225,132 @@ class DeviceServiceTest {
         assertEquals(DeviceState.OFF, d.state);
         settle();
         assertTrue(index.byId(d.id).isEmpty());
+    }
+
+    // --- Fase 4A: dos dispositivos entre los que se movieron ítems se guardan juntos ---
+
+    /** Otro dispositivo en el chunk de al lado (x = 16), ya en la base. */
+    private Device partner(ItemStack... contents) {
+        Device d = new Device(UUID.randomUUID(), type, new BlockPos("w", 16, 64, 3), UUID.randomUUID(), "PRIVATE",
+                DeviceState.OFF, new HashMap<>(), new DeviceInventory(9, stacks));
+        for (ItemStack s : contents) d.inventory.insert(s, false);
+        repo.insert(d.toRow()).join();
+        index.put(d);
+        return d;
+    }
+
+    private static DeviceService spied(DeviceServiceTest t, DeviceRepository repo) {
+        return new DeviceService(t.db, repo, t.journal, new AuditLog(t.db), t.index, t.markers, t.displays, t.items,
+                t.registry, t.stacks, t.main, t.ticks, n -> t.world, ev -> { }, d -> { });
+    }
+
+    /** Pasa un ítem de uno a otro, como el empuje. */
+    private void move(DeviceService s, Device from, Device to) {
+        assertEquals(1, to.inventory.insert(from.inventory.extract(0, 1, false), false));
+        from.markDirty();
+        to.markDirty();
+        s.moved(from, to);
+    }
+
+    private int storedSlots(Device d) {
+        return repo.loadById(d.id).join().orElseThrow().inventory().size();
+    }
+
+    @Test void closingOneMenuSavesBothMachines() {
+        DeviceRepository seen = spy(repo);
+        service = spied(this, seen);
+        Device a = placed(DeviceState.OFF, stacks.of("iron", 1));
+        Device b = partner();
+        move(service, a, b);
+        service.saveNow(b);
+        verify(seen, times(1)).saveBatch(argThat(rows -> rows.size() == 2));
+        assertFalse(a.dirty || b.dirty || a.inventory.changed() || b.inventory.changed());
+        settle();
+        assertEquals(0, storedSlots(a));
+        assertEquals(1, storedSlots(b));
+        a.data("x", "1");
+        b.data("x", "1");
+        service.saveNow(a); // ya no van juntos
+        verify(seen, times(1)).saveBatch(argThat(rows -> rows.size() == 1));
+    }
+
+    @Test void unloadingOneChunkSavesThePartner() {
+        Device b = partner(stacks.of("gold", 1));
+        Device a = placed(DeviceState.OFF); // el chunk que se descarga es el suyo
+        move(service, b, a);
+        service.onChunkUnload(chunk);
+        assertTrue(index.byId(a.id).isEmpty());
+        assertSame(b, index.byId(b.id).orElseThrow());
+        assertFalse(b.dirty);
+        settle();
+        assertEquals(0, storedSlots(b));
+        assertEquals(1, storedSlots(a));
+    }
+
+    /** Volar por el mundo descarga chunks sin parar: los que no tienen dispositivos no escriben nada. */
+    @Test void unloadingAnEmptyChunkSavesNothing() {
+        DeviceRepository seen = spy(repo);
+        service = spied(this, seen);
+        Device a = placed(DeviceState.OFF, stacks.of("iron", 1));
+        Device b = partner();
+        move(service, a, b);
+        Chunk empty = mock(Chunk.class);
+        when(empty.getWorld()).thenReturn(world);
+        when(empty.getX()).thenReturn(40);
+        service.onChunkUnload(empty);
+        verify(seen, never()).saveBatch(any());
+        assertTrue(a.dirty && b.dirty);
+        service.saveNow(b); // siguen enlazados
+        verify(seen).saveBatch(argThat(rows -> rows.size() == 2));
+    }
+
+    @Test void breakingSavesThePartnerFirst() {
+        DeviceRepository seen = spy(repo);
+        service = spied(this, seen);
+        Device a = placed(DeviceState.OFF, stacks.of("iron", 1));
+        Device b = partner();
+        move(service, a, b);
+        // Cuando llega el lote, la fila de `a` sigue colocada: la rotura va detrás
+        List<BlockPos> placedAt = new java.util.ArrayList<>();
+        doAnswer(i -> {
+            assertFalse(a.busy);
+            placedAt.add(repo.loadById(a.id).join().orElseThrow().pos());
+            return i.callRealMethod();
+        }).when(seen).saveBatch(argThat(rows -> rows.size() == 2));
+        assertTrue(service.breakDevice(a, null));
+        assertEquals(List.of(pos), placedAt);
+        assertFalse(b.dirty);
+        settle();
+        assertNull(repo.loadById(a.id).join().orElseThrow().pos());
+        assertEquals(0, storedSlots(a));
+        assertEquals(1, storedSlots(b));
+    }
+
+    @Test void linksSkipWhatIsNoLongerLive() {
+        DeviceRepository seen = spy(repo);
+        service = spied(this, seen);
+        Device a = placed(DeviceState.OFF, stacks.of("iron", 1));
+        Device b = partner();
+        move(service, a, b);
+        index.remove(a.id);
+        service.saveNow(b);
+        verify(seen).saveBatch(argThat(rows -> rows.size() == 1 && rows.get(0).id().equals(b.id)));
+    }
+
+    @Test void failedBatchLinksThemAgain() {
+        DeviceRepository bad = spy(repo);
+        doReturn(java.util.concurrent.CompletableFuture.failedFuture(new java.sql.SQLException("boom")))
+                .doCallRealMethod().when(bad).saveBatch(any());
+        service = spied(this, bad);
+        Device a = placed(DeviceState.OFF, stacks.of("iron", 1));
+        Device b = partner();
+        move(service, a, b);
+        service.saveNow(b);
+        settle();
+        assertTrue(a.dirty && b.dirty);
+        service.saveNow(a);
+        settle();
+        assertEquals(0, storedSlots(a));
+        assertEquals(1, storedSlots(b));
     }
 }

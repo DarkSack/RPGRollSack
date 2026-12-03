@@ -1,0 +1,8 @@
+# Modelos de RPGRoll-Utilities-Machines, generados con utilities-machines/art/maquinas.py (skill minecraft-models).
+id: rpgroll-utilities-machines
+name: rpgroll-utilities-machines
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_utilities
+priority: 26
+description: 'Modelos de RPGRoll-Utilities-Machines'

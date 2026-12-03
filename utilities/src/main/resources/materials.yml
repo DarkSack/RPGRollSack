@@ -35,6 +35,10 @@ materials:
   casing_advanced: 3
   crystal_energy: 3
   alloy_ender: 3
+  # Mejoras de las máquinas: una por ranura. Su receta viene con las expansiones de máquinas.
+  upgrade_speed: 2
+  upgrade_efficiency: 2
+  upgrade_parallel: 3
 
 # Bloques que se comprimen de x1 a x5: x1 son 9 bloques y cada nivel, 9 del anterior (x5 = 59 049 bloques).
 # Cada base necesita sus nombres material.compressed_<base>_x<n>.name en lang/. Un nombre que no sea un bloque se omite.

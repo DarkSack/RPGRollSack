@@ -325,8 +325,11 @@ LIMITS = ((-1.05, 17.05), (0.0, 26.5), (-1.05, 17.05))
 MAX_PARTS, MAX_PIXELS = 171, 64 * 1024
 
 
-def table(ident, parts, name):
+def table(ident, parts, name, frames=None, frametime=2):
     it = Item(ident, parts, M, style='furniture', base='paper', name=name, density=DENSITY)
+    if frames and it.animated:
+        it.paint(frames=frames)
+        it.frametime = frametime
     lo, hi = it.bounds()
     for k in range(3):
         assert LIMITS[k][0] <= lo[k] + 1e-6 and hi[k] <= LIMITS[k][1] + 1e-6, \
@@ -431,11 +434,12 @@ def check(it):
 
 # ================================================================ construcción y vistas previas
 
-def build(items):
-    subprocess.run([sys.executable, os.path.join(SKILL, 'build.py'), os.path.abspath(__file__), '--out', OUT,
+def build(items, spec=__file__, out=OUT, pack=PACK):
+    """Construye `spec` en `out` y copia a `pack` solo los archivos de `items`. Lo usa también la Fase 4."""
+    subprocess.run([sys.executable, os.path.join(SKILL, 'build.py'), os.path.abspath(spec), '--out', out,
                     '--targets', 'vanilla'], check=True)
-    src = os.path.join(OUT, 'vanilla', NS + '-resourcepack', 'assets', NS)
-    dst = os.path.join(PACK, 'assets', NS)
+    src = os.path.join(out, 'vanilla', NS + '-resourcepack', 'assets', NS)
+    dst = os.path.join(pack, 'assets', NS)
     for it in items:
         files = ['items/%s.json', 'models/item/%s.json', 'textures/item/%s.png']
         mcmeta = 'textures/item/%s.png.mcmeta'
@@ -444,6 +448,7 @@ def build(items):
         elif os.path.exists(os.path.join(dst, mcmeta % it.id)):
             os.remove(os.path.join(dst, mcmeta % it.id))  # de cuando era animada
         for f in files:
+            os.makedirs(os.path.dirname(os.path.join(dst, f % it.id)), exist_ok=True)
             shutil.copyfile(os.path.join(src, f % it.id), os.path.join(dst, f % it.id))
 
 
@@ -468,11 +473,11 @@ def blended(it, side):
             for img in out]
 
 
-def previews(items, out):
+def previews(items, out, page='hoja'):
     os.makedirs(out, exist_ok=True)
     shots = [blended(it, 320) for it in items]
     pages = {it.id: sheet(v, cols=3) for it, v in zip(items, shots)}
-    pages['hoja'] = sheet([v[k] for k in range(3) for v in shots], cols=3)
+    pages[page] = sheet([v[k] for k in range(3) for v in shots], cols=len(shots))
     for name, img in pages.items():
         with open(os.path.join(out, name + '.png'), 'wb') as f:
             f.write(png_bytes(img))

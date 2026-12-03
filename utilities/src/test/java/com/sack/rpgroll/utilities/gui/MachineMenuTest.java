@@ -1,0 +1,170 @@
+package com.sack.rpgroll.utilities.gui;
+
+import com.sack.rpgroll.gui.listener.GUIListener;
+import com.sack.rpgroll.utilities.api.DeviceState;
+import com.sack.rpgroll.utilities.api.EnergySpec;
+import com.sack.rpgroll.utilities.machine.MachineType;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.ItemStack;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+class MachineMenuTest extends MachineMenuFixture {
+    private static final int[] SLOTS = {10, 11, 12, 19, 20, 21, 14, 15, 16, 23, 24, 25, 37, 38, 39, 40};
+    private static final int PROGRESS = 22;
+
+    @Test void eachSlotMapsToItsDeviceSlot() {
+        device = machine("big", 6, 5, player.getUniqueId());
+        location = new Location(null, 5.5, 2.5, 3.5);
+        for (int i = 0; i < 16; i++) fill(i, "PAPER#i" + i, i + 1);
+        machineMenu();
+        for (int i = 0; i < 16; i++) {
+            assertEquals("PAPER#i" + i, stacks.kind(top[SLOTS[i]]), "ranura " + i);
+            assertEquals(i + 1, top[SLOTS[i]].getAmount());
+        }
+    }
+
+    @Test void unusedInputsAreFillerAndDoNothing() {
+        MachineMenu menu = machineMenu(); // 3 entradas
+        click(menu, 12, ClickType.LEFT, stacks.of("RAW_IRON", 5)); // la tercera sí
+        assertEquals("RAW_IRON x5", in(0));
+        for (int slot : new int[] {19, 20, 21}) {
+            assertNull(top[slot]); // el relleno es aquí null: createFiller está simulado
+            click(menu, slot, ClickType.LEFT, stacks.of("RAW_IRON", 5));
+            click(menu, slot, ClickType.LEFT, stacks.air());
+        }
+        assertEquals("RAW_IRON x5", in(0));
+    }
+
+    @Test void outputSlotsOnlyGiveItems() {
+        fill(MachineType.OUTPUT, "PAPER#dust_iron", 10);
+        MachineMenu menu = machineMenu();
+        for (ItemStack cursor : List.of(stacks.of("RAW_IRON", 5), stacks.of("PAPER#dust_iron", 5))) {
+            click(menu, 14, ClickType.LEFT, cursor);
+            click(menu, 15, ClickType.RIGHT, cursor);
+        }
+        verify(player, never()).setItemOnCursor(any());
+        assertEquals("", in(0));
+        assertEquals("PAPER#dust_iron x10", in(MachineType.OUTPUT));
+        assertFalse(device.dirty);
+
+        click(menu, 14, ClickType.RIGHT, stacks.air());
+        verify(player).setItemOnCursor(argThat(s -> s.getAmount() == 5));
+        assertEquals("PAPER#dust_iron x5", in(MachineType.OUTPUT));
+        assertEquals(5, top[14].getAmount());
+        assertTrue(device.dirty);
+    }
+
+    @Test void shiftClickFromPlayerGoesToInputsOrUpgrades() {
+        MachineMenu menu = machineMenu();
+        verify(shiftFromPlayer(menu, stacks.of("RAW_IRON", 64))).setCurrentItem(null);
+        verify(shiftFromPlayer(menu, stacks.of(SPEED, 1))).setCurrentItem(null);
+        assertEquals("RAW_IRON x64", in(0));
+        assertEquals(SPEED + " x1", in(MachineType.UPGRADE));
+        assertEquals(64, top[10].getAmount());
+        assertEquals(SPEED, stacks.kind(top[37]));
+        verify(shiftFromPlayer(menu, stacks.of("DIRT", 1)), never()).setCurrentItem(any());
+    }
+
+    @Test void upgradesCanBeTakenBack() {
+        fill(MachineType.UPGRADE + 3, SPEED, 1);
+        MachineMenu menu = machineMenu();
+        click(menu, 40, ClickType.LEFT, stacks.air());
+        verify(player).setItemOnCursor(argThat(s -> SPEED.equals(stacks.kind(s))));
+        assertEquals("", in(MachineType.UPGRADE + 3));
+    }
+
+    private List<Runnable> invalidations() {
+        List<Runnable> out = new ArrayList<>();
+        out.add(() -> index.remove(device.id));
+        out.add(() -> device.busy = true);
+        out.add(() -> location = new Location(null, 1.5, 2.5, 12.0));
+        return out;
+    }
+
+    @Test void clickAfterBreakOrFarAwayMovesNothing() {
+        for (Runnable r : invalidations()) {
+            location = new Location(null, 1.5, 2.5, 3.5);
+            device = machine("crusher", 3, 1, player.getUniqueId());
+            fill(0, "RAW_IRON", 5);
+            MachineMenu menu = machineMenu();
+            clearInvocations(player);
+            r.run();
+            click(menu, 10, ClickType.LEFT, stacks.air());
+            shiftFromPlayer(menu, stacks.of("RAW_IRON", 5));
+            assertEquals("RAW_IRON x5", in(0));
+            verify(player, times(2)).closeInventory();
+            verify(player, never()).setItemOnCursor(any());
+        }
+    }
+
+    @Test void lostAccessClosesTheMenu() {
+        fill(0, "RAW_IRON", 5);
+        MachineMenu menu = machineMenu();
+        allowed = false;
+        click(menu, 10, ClickType.LEFT, stacks.air());
+        assertEquals("RAW_IRON x5", in(0));
+        verify(player).closeInventory();
+        verify(lang).send(player, "menu.device.gone");
+    }
+
+    @Test void refreshRepaintsProgress() {
+        MachineMenu menu = machineMenu();
+        assertEquals("menu.machine.stopped state state.NO_INPUT", names.get(top[PROGRESS]));
+        fill(0, "RAW_IRON", 2);
+        EnergySpec.setStored(device, 50_000);
+        device.type.tick(device, 50);
+        menu.refreshEnergy();
+        assertEquals("menu.machine.progress percent 50", names.get(top[PROGRESS]));
+        assertEquals(List.of("menu.machine.operations count 1", "menu.machine.power energy 20"), lores.get(top[PROGRESS]));
+        assertEquals("menu.device.state state state.PROCESSING", names.get(top[45]));
+        assertEquals(2, top[10].getAmount());
+        assertTrue(lores.get(top[49]).contains("menu.device.energy stored 49,000 capacity 100,000"));
+
+        EnergySpec.setStored(device, 0); // parada a medias: enseña el avance y por qué no sigue
+        device.type.tick(device, 10);
+        menu.refreshEnergy();
+        assertEquals("menu.machine.progress percent 50", names.get(top[PROGRESS]));
+        assertEquals("menu.machine.stopped state state.NO_ENERGY", lores.get(top[PROGRESS]).getLast());
+    }
+
+    @Test void bottomRowShowsOwnerFacesAndAccess() {
+        machineMenu();
+        assertEquals("menu.device.owner owner Sack", names.get(top[47]));
+        assertEquals("menu.machine.faces", names.get(top[51]));
+        assertEquals(Material.LEVER, buttons.get(top[53]));
+    }
+
+    @Test void onlyWhoCanChangeAccessSeesItsButton() {
+        device = machine("crusher", 3, 1, UUID.randomUUID());
+        MachineMenu menu = machineMenu();
+        assertNull(top[53]);
+        assertEquals("menu.machine.faces", names.get(top[51])); // las caras, cualquiera que pueda usarla
+        click(menu, 53, ClickType.LEFT, stacks.air());
+        assertSame(menu, GUIListener.getActiveGUI(player));
+        click(menu, 51, ClickType.LEFT, stacks.air());
+        assertInstanceOf(FacesMenu.class, GUIListener.getActiveGUI(player));
+    }
+
+    @Test void numberKeysAndDoubleClicksDoNothing() {
+        fill(0, "RAW_IRON", 5);
+        MachineMenu menu = machineMenu();
+        for (ClickType t : List.of(ClickType.NUMBER_KEY, ClickType.DOUBLE_CLICK, ClickType.DROP, ClickType.SWAP_OFFHAND)) {
+            click(menu, 10, t, stacks.air());
+            click(menu, 51, t, stacks.air());
+        }
+        assertEquals("RAW_IRON x5", in(0));
+        assertFalse(device.dirty);
+        assertSame(menu, GUIListener.getActiveGUI(player));
+        assertEquals(DeviceState.NO_INPUT, device.state());
+    }
+}

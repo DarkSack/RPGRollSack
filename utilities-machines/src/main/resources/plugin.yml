@@ -1,0 +1,8 @@
+name: RPGRoll-Utilities-Machines
+version: 0.1.0
+main: com.sack.rpgroll.utilities.machines.MachinesPlugin
+api-version: "26.1.1"
+author: Sack
+description: Máquinas de procesado para RPGRoll-Utilities
+depend: [RPGRoll-Lib, RPGRoll-Utilities]
+softdepend: [SackResourcePack, RPGRoll-Utilities-Transport]

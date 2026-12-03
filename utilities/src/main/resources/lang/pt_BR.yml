@@ -64,6 +64,17 @@ access:
   private: "Privado"
   trusted: "De confiança"
   public: "Público"
+face:
+  north: "Norte"
+  south: "Sul"
+  east: "Leste"
+  west: "Oeste"
+  up: "Cima"
+  down: "Baixo"
+face_mode:
+  in: "Entrada"
+  out: "Saída"
+  "off": "Fechada"
 menu:
   back: "&eVoltar"
   main:
@@ -118,6 +129,20 @@ menu:
       ingredients: "&cFaltam ingredientes."
       energy: "&cA mesa não tem energia suficiente."
       space: "&cVocê não tem espaço no inventário."
+  machine:
+    title: "{type}"
+    progress: "&eProgresso: &f{percent}%"
+    operations: "&7Ao mesmo tempo: &f{count}"
+    power: "&7Consumo: &f{energy} RE por tick"
+    stopped: "&cParada: &f{state}"
+    faces: "&eFaces"
+    faces_hint: "&7Clique para escolher por onde entra e por onde sai."
+  faces:
+    title: "Faces da máquina"
+    face: "&e{face}: &f{mode}"
+    neighbour: "&7Ao lado: &f{type}"
+    nobody: "&7Não há nenhum dispositivo ao lado."
+    hint: "&7Clique para mudar."
   recipes:
     title: "Livro de receitas"
     hint: "&7Clique: como se faz · Clique direito: para que serve"
@@ -202,14 +227,18 @@ rpgu:
     energy: "energy.yml: '{key}' não é válido; usa-se o valor padrão."
     lang_missing: "Falta o texto {key}."
     recipe:
-      id: "recipes.yml: '{recipe}' tem um id inválido ou reservado; ignorada."
-      tier: "recipes.yml: '{recipe}' não tem um tier inteiro de 1 a 3; ignorada."
-      ingredients: "recipes.yml: '{recipe}' tem ingredientes inválidos (1 a 9, quantidade de 1 a 64, só materiais, comprimidos ou vanilla); ignorada."
-      output: "recipes.yml: '{recipe}' tem uma saída que não existe; ignorada."
-      amount: "recipes.yml: '{recipe}' não tem uma quantidade inteira de 1 a 64; ignorada."
-      energy: "recipes.yml: '{recipe}' tem uma energia inválida (0 até o buffer da mesa, e 0 no nível 1)."
-      cycle: "recipes.yml: '{recipe}' depende de si mesma por outras receitas; ignorada."
-      yaml: "{recipe}: não foi possível ler o arquivo ou falta a seção 'recipes' (deve ser um mapa; {} se não houver receitas)."
+      id: "{file}: '{recipe}' tem um id inválido ou reservado; ignorada."
+      tier: "{file}: '{recipe}' não tem um tier inteiro de 1 a 3; ignorada."
+      ingredients: "{file}: '{recipe}' tem ingredientes inválidos (1 a 9, ou as entradas da máquina; quantidade de 1 a 64, só materiais, comprimidos ou vanilla); ignorada."
+      output: "{file}: '{recipe}' tem uma saída que não existe; ignorada."
+      amount: "{file}: '{recipe}' não tem uma quantidade inteira de 1 a 64; ignorada."
+      energy: "{file}: '{recipe}' tem uma energia inválida (0 até o buffer da mesa ou da máquina, e 0 na mesa de nível 1; em uma máquina, no máximo 1/20 do buffer por tick); ignorada."
+      cycle: "{file}: '{recipe}' depende de si mesma por outras receitas; ignorada."
+      machine: "{file}: '{recipe}' é uma máquina não registrada ou tem um import que não existe; ignorada por inteiro."
+      ticks: "{file}: '{recipe}' não tem um tempo inteiro de 5 a 72000 ticks; ignorada."
+      conflict: "{file}: '{recipe}' usa os mesmos ingredientes que outra receita da sua máquina; ignorada."
+      gain: "{file}: '{recipe}' fecha um ciclo de receitas que cria itens; ignorada."
+      yaml: "{file}: não foi possível ler o arquivo ou falta a seção 'recipes' ou 'machines' (deve ser um mapa; {} se não houver receitas)."
   backup:
     done: "&aCópia criada: &f{name}"
     failed: "&cNão foi possível copiar: {error}"
@@ -335,6 +364,12 @@ material:
     name: "Cristal de energia"
   alloy_ender:
     name: "Liga de ender"
+  upgrade_speed:
+    name: "Melhoria de velocidade"
+  upgrade_efficiency:
+    name: "Melhoria de eficiência"
+  upgrade_parallel:
+    name: "Melhoria de paralelo"
   compressed_cobblestone_x1:
     name: "Pedregulho compactado ×1"
   compressed_cobblestone_x2:
@@ -396,4 +431,5 @@ material:
   compressed_cobbled_deepslate_x5:
     name: "Pedregulho de ardósia compactado ×5"
 recipe_viewer:
+  time: "&7Tempo: &f{seconds} s"
   higher_tables: "&7Também nas mesas superiores"

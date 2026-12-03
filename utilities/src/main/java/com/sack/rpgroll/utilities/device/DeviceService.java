@@ -26,6 +26,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -77,6 +78,11 @@ public final class DeviceService {
     private final Map<UUID, String> saveFailures = new HashMap<>();
     /** Dispositivos con un redibujo de modelo en la cola. Solo el hilo principal. */
     private final Set<Device> modelPending = new HashSet<>();
+    /**
+     * Dispositivos entre los que se movieron ítems desde el último guardado. Guardar uno sin los demás dejaría, tras una
+     * caída, los mismos ítems en dos sitios o en ninguno. Solo el hilo principal.
+     */
+    private final Set<Device> linked = new LinkedHashSet<>();
     private long saveSeq;
     private boolean serverLoaded;
 
@@ -128,6 +134,31 @@ public final class DeviceService {
      */
     public void afterImmediateSave(Runnable r) {
         this.afterImmediateSave = r;
+    }
+
+    /** Hilo principal: {@code a} y {@code b} cambiaron en el mismo movimiento; se guardan en la misma transacción. */
+    public void moved(Device a, Device b) {
+        linked.add(a);
+        linked.add(b);
+    }
+
+    /** Hilo principal: el volcado periódico ya lleva todo lo sucio en un lote. */
+    public void unlinkAll() {
+        linked.clear();
+    }
+
+    /** Las filas pendientes de {@link #linked}, ya dadas por guardadas (si falla, {@link #save} lo deshace). */
+    private List<DeviceRow> takeLinked() {
+        List<DeviceRow> rows = new ArrayList<>();
+        for (Device d : linked) {
+            if (d.dirty && !d.busy && index.byId(d.id).orElse(null) == d) {
+                rows.add(d.toFlushRow());
+                d.dirty = false;
+                d.inventory.setChanged(false);
+            }
+        }
+        linked.clear();
+        return rows;
     }
 
     /**
@@ -379,6 +410,9 @@ public final class DeviceService {
         if (ev.isCancelled()) {
             return false;
         }
+        if (linked.contains(d)) { // antes que la rotura, en el mismo hilo de la base: sus ítems pueden estar en el vecino
+            saveImmediately(takeLinked());
+        }
         d.busy = true;
         ticks.unregister(d.id);
         deactivated.accept(d);
@@ -614,16 +648,15 @@ public final class DeviceService {
 
     /**
      * Hilo principal: guarda ya un dispositivo (al cerrar su menú o salir el jugador con él abierto), para que lo que
-     * se movió en el menú no espere al volcado periódico. Instantánea aquí (limpia {@code dirty}), como el volcado.
+     * se movió en el menú no espere al volcado periódico, junto con los de {@link #moved}. Instantánea aquí (limpia
+     * {@code dirty}), como el volcado.
      */
     public void saveNow(Device d) {
-        if (!d.dirty || d.busy || index.byId(d.id).orElse(null) != d) {
+        if (!d.dirty && !linked.contains(d) || d.busy || index.byId(d.id).orElse(null) != d) {
             return;
         }
-        DeviceRow row = d.toFlushRow();
-        d.dirty = false;
-        d.inventory.setChanged(false);
-        saveImmediately(List.of(row));
+        linked.add(d);
+        saveImmediately(takeLinked());
     }
 
     private void applyPlan(Chunk chunk, List<DeviceRow> rows) {
@@ -744,20 +777,25 @@ public final class DeviceService {
     }
 
     /**
-     * Hilo principal: vuelca en una transacción lo sucio del chunk y lo saca del índice y del planificador. Los
+     * Hilo principal: vuelca en una transacción lo sucio del chunk (y lo de {@link #moved}) y lo saca del índice y del planificador. Los
      * ocupados (rotura en curso) se quedan: su fila va a forma de ítem y {@code finishBreak} los saca.
      */
     public void onChunkUnload(Chunk chunk) {
         List<Device> leaving = index.in(key(chunk)).stream().filter(d -> !d.busy).toList();
         // Fila completa (con inventario): un dispositivo que sale del índice no restaura `changed` si falla un
         // volcado anterior suyo, así que esta instantánea debe cubrir el inventario pendiente.
-        List<DeviceRow> dirty = leaving.stream().filter(d -> d.dirty || d.inventory.changed()).map(Device::toRow)
-                .toList();
+        List<DeviceRow> dirty = new ArrayList<>(leaving.stream().filter(d -> d.dirty || d.inventory.changed())
+                .map(Device::toRow).toList());
         leaving.forEach(d -> {
             index.remove(d.id);
             ticks.unregister(d.id);
             deactivated.accept(d);
         });
+        if (leaving.isEmpty()) {
+            if (!unsaved.isEmpty()) saveImmediately(List.of()); // reintenta lo pendiente; los enlaces esperan a su volcado
+            return;
+        }
+        dirty.addAll(takeLinked()); // los que siguen cargados
         saveImmediately(dirty);
     }
 
@@ -817,6 +855,7 @@ public final class DeviceService {
                 if (index.byId(id).isPresent()) {
                     Device live = index.byId(id).get();
                     live.dirty = true;
+                    linked.add(live); // pudo ir en el lote por un movimiento
                     if (e.getValue().inventory() != null) {
                         live.inventory.setChanged(true); // el inventario no llegó a la base
                     }

@@ -180,7 +180,7 @@ public final class EnergyService {
     }
 
     private boolean nextToAnotherOwner(Device d) {
-        for (BlockPos q : CableDisplays.neighbours(d.pos)) {
+        for (BlockPos q : d.pos.neighbours()) {
             Device n = devices.get(q);
             if (n != null && !n.owner.equals(d.owner)) return true;
         }

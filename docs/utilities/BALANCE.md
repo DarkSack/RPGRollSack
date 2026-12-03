@@ -39,6 +39,19 @@ Fórmula base: `consumo_por_tick × duración_ticks = energía_por_operación`.
 - Trituradora T2: 20 RE/t × 100 t = 2000 RE por mineral.
 - Horno eléctrico: 10 RE/t × 100 t.
 
+**Máquinas de la 4A (`machines.yml`, `ticks` y `energy` de cada una; una receta puede llevar los suyos):**
+
+| Máquina | Nivel | Tiempo | RE por operación | RE/t |
+|---|---|---:|---:|---:|
+| Horno eléctrico | T1 | 100 t | 1 000 | 10 |
+| Trituradora | T2 | 100 t | 2 000 | 20 |
+| Fundidora de aleaciones | T2 | 200 t | 4 000 | 20 |
+| Compactadora | T2 | 40 t | 400 | 10 |
+| Prensa industrial | T2 | 80 t | 1 600 | 20 |
+
+El búfer y la transferencia son los de su nivel en `energy.yml`. Una receta no puede gastar por tick más de 1/20 del
+búfer de su máquina.
+
 Mejoras (por unidad, con rendimientos decrecientes `efecto_n = efecto × 0.8^(n-1)`):
 
 | Mejora | Efecto | Penalización |
@@ -47,6 +60,24 @@ Mejoras (por unidad, con rendimientos decrecientes `efecto_n = efecto × 0.8^(n-
 | Eficiencia | −15 % de energía por operación | — |
 | Capacidad | +50 % de búfer de energía | — |
 | Paralelo | +1 operación simultánea (máx. 4) | consumo × operaciones |
+
+**Cómo se juntan (4A).** Cada máquina tiene 4 ranuras de mejora y cada mejora ocupa una. Los efectos repetidos **se
+multiplican**, no se suman: la segunda de velocidad quita el 20 % de lo que queda (25 % × 0,8), y así. Sumados, cuatro de
+velocidad harían cada operación más barata, y la mejora existe justo para pagar el tiempo con energía. Todo se redondea
+hacia arriba. Con la trituradora (100 t y 2 000 RE):
+
+| Mejoras del mismo tipo | 0 | 1 | 2 | 3 | 4 |
+|---|---:|---:|---:|---:|---:|
+| Velocidad: ticks por operación | 100 | 75 | 60 | 51 | 44 |
+| Velocidad: RE por tick | 20 | 28 | 37 | 47 | 56 |
+| Velocidad: RE por operación | 2 000 | 2 100 | 2 220 | 2 397 | 2 464 |
+| Eficiencia: RE por tick | 20 | 17 | 15 | 14 | 13 |
+| Eficiencia: RE por operación | 2 000 | 1 700 | 1 500 | 1 400 | 1 300 |
+| Paralelo: operaciones a la vez (y consumo ×) | 1 | 2 | 3 | 4 | 4 |
+
+La cuarta de paralelo no hace nada: el tope es 4 a la vez. Cambiar las mejoras no toca la operación en marcha; valen para
+la siguiente. La mejora de capacidad está aplazada. Estos números se comprobaron en el banco con las cinco máquinas
+(`QA.md`, fase 4A).
 
 Topes duros: duración mínima de 5 ticks, ningún multiplicador de producción por encima de ×4 y ninguna
 eficiencia por debajo del 25 % del consumo base.
@@ -84,6 +115,17 @@ Coste hasta cada mesa, calculado a partir de `recipes.yml` y comprobado en el ba
 
 En el banco, la cadena completa (primera mesa, T2, 3 generadores de carbón, 12 cables, T3 y un cristal energético) pidió
 393 ítems vanilla, de ellos 192 lingotes de hierro y 79 de cobre, más 69 000 RE. Tres generadores llenaron la T2 en 83 s.
+
+**Máquinas de la 4A (`machines.yml`).**
+
+- El máximo es de 2 polvos por mineral bruto, y cada polvo da un lingote. Un bloque de mineral (conseguido con toque de
+  seda) da lo mismo que su mineral bruto. La lavadora (2,5) llega con la 4B.
+- La trituradora también deshace lingotes en un polvo, sin ganancia.
+- La fundidora da el doble que la mesa con los mismos ingredientes y la prensa gasta la mitad de metal en las placas.
+- El horno eléctrico hace además las recetas de horno del juego (solo las de `minecraft`), sin dar experiencia. La
+  compactadora hace también los bloques comprimidos.
+- Al cargar, una receta que con otras daría una vuelta con ganancia se omite con el motivo `gain`. Ese control conoce las
+  recetas de Utilities y las de horno, pero no las de la mesa de crafteo vanilla ni las de otros plugins.
 
 ## 4. Discos de almacenamiento
 

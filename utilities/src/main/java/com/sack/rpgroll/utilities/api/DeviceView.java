@@ -8,7 +8,7 @@ import java.util.UUID;
 public interface DeviceView {
     UUID id(); DeviceType type(); UUID owner(); Location location();
     DeviceState state(); void setState(DeviceState s);
-    String data(String key); void data(String key, String value);   // estado propio, persistido como JSON
+    String data(String key); void data(String key, String value);   // estado propio, persistido como JSON; null lo borra
     ItemHandler items();                                              // vacío si inventorySize() == 0
     void markDirty();
 }

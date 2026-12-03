@@ -41,7 +41,7 @@ public final class Device implements DeviceView {
         this.state = state;
         this.data = data;
         this.inventory = inventory;
-        if (type != null && inventory != null) inventory.setFilter(type::accepts); // accepts(int, ItemStack): por ranura
+        if (type != null && inventory != null) inventory.setFilter((slot, item) -> type.accepts(this, slot, item));
     }
 
     private static final Gson GSON = new Gson();
@@ -100,7 +100,10 @@ public final class Device implements DeviceView {
         if (changed) stateChanged.run();
     }
     @Override public String data(String key) { return data.get(key); }
-    @Override public void data(String key, String value) { data.put(key, value); dirty = true; }
+    @Override public void data(String key, String value) {
+        if (value == null) data.remove(key); else data.put(key, value);
+        dirty = true;
+    }
     @Override public ItemHandler items() { return inventory; }
     @Override public void markDirty() { dirty = true; }
 }

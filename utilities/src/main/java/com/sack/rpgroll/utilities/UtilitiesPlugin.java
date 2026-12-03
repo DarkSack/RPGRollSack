@@ -14,6 +14,8 @@ import com.sack.rpgroll.utilities.storage.Backups;
 import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.EnergySpec;
 import com.sack.rpgroll.utilities.api.DeviceView;
+import com.sack.rpgroll.utilities.api.ExpansionTexts;
+import com.sack.rpgroll.utilities.api.MachineSpec;
 import com.sack.rpgroll.utilities.api.MenuSection;
 import com.sack.rpgroll.utilities.api.UtilitiesApi;
 import com.sack.rpgroll.utilities.device.BlockPos;
@@ -58,6 +60,7 @@ import com.sack.rpgroll.utilities.recipe.RecipesConfig;
 import com.sack.rpgroll.utilities.recipe.TableType;
 import com.sack.rpgroll.utilities.recipe.UtilRecipe;
 import com.sack.rpgroll.utilities.recipe.UtilitiesRecipeSource;
+import com.sack.rpgroll.utilities.recipe.VanillaSmelting;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
 import com.sack.rpgroll.utilities.storage.ModuleMigrations;
@@ -69,11 +72,12 @@ import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.utilities.gui.AdminDevicesMenu;
 import com.sack.rpgroll.utilities.gui.DeviceGui;
 import com.sack.rpgroll.utilities.gui.DeviceMenu;
+import com.sack.rpgroll.utilities.gui.MachineMenu;
+import com.sack.rpgroll.utilities.machine.ItemPusher;
+import com.sack.rpgroll.utilities.machine.MachineType;
 import com.sack.rpgroll.utilities.gui.RecipeViewerMenu;
 import com.sack.rpgroll.utilities.gui.TableMenu;
 import io.papermc.paper.event.server.ServerResourcesReloadedEvent;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Server;
@@ -113,6 +117,9 @@ import java.util.logging.Logger;
 public class UtilitiesPlugin extends JavaPlugin implements Listener {
 
     private LangManager lang;
+    private Expansions expansions;
+    /** Crea el tipo de una máquina de una expansión. */
+    private Function<MachineSpec, DeviceType> machineTypes;
     /** Si el pack del jar quedó registrado en SackResourcePack (para {@code menus.pack: auto}). */
     private boolean embeddedPack;
     private MainQueue main;
@@ -155,14 +162,14 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 saveResource(file, false);
             }
         }
-        lang = new LangManager(this, List.of("es", "en", "pt_BR"), "es") {
-            @Override
-            public Component component(String key, Object... placeholderPairs) {
-                // El juego pone en cursiva los nombres y la lore de los ítems si no se dice lo contrario.
-                return super.component(key, placeholderPairs)
-                        .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
+        expansions = new Expansions(main, () -> recipeLoader, this::locale, () -> {
+            if (isEnabled()) { // al apagar, las expansiones se van antes y la cola se vacía en onDisable
+                recipeLoader.reload();
+                publishRecipes();
             }
-        };
+        });
+        lang = new UtilitiesLang(this, expansions);
+        lang.reload(locale());
         // Los modelos van en el jar (resourcepack/) y se registran en SackResourcePack si está instalado.
         embeddedPack = com.sack.rpgroll.common.assets.ModuleAssetSync.registerEmbeddedPack(this);
         if (embeddedPack) {
@@ -249,12 +256,18 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         Bukkit.getScheduler().runTaskTimer(this, flusher, flushTicks, flushTicks);
         devices.registerJournalHandlers(journal);
         BiPredicate<Player, Device> canUse = (p, d) -> DeviceListener.allowed(p, d, trust, true, "rpgutilities.machine.use");
-        // recipeLoader y recipeItems se leen al abrir la mesa: se crean más abajo, con los materiales.
+        ItemPusher pusher = new ItemPusher(index, (a, b) -> DeviceListener.canAccess(a.owner, b.owner, b.access, trust, true)
+                && DeviceListener.canAccess(b.owner, a.owner, a.access, trust, true), devices::moved);
+        machineTypes = spec -> new MachineType(spec, energyConfig, () -> recipeLoader.machines(), () -> recipeItems,
+                pusher::push);
+        // recipeLoader y recipeItems se leen al abrir el menú: se crean más abajo, con los materiales.
         deviceListener = new DeviceListener(devices, index, items, registry, placementRules(), trust, lang,
-                (p, d) -> (d.type instanceof TableType
-                        ? new TableMenu(p, d, lang, index, trust, main, canUse, () -> recipeLoader.current(), recipeItems, Stacks.BUKKIT,
-                                prompts, "")
-                        : new DeviceMenu(p, d, lang, index, trust, main, canUse)).open(),
+                (p, d) -> (switch (d.type) {
+                    case TableType t -> new TableMenu(p, d, lang, index, trust, main, canUse, () -> recipeLoader.current(),
+                            recipeItems, Stacks.BUKKIT, prompts, "");
+                    case MachineType t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon);
+                    default -> new DeviceMenu(p, d, lang, index, trust, main, canUse);
+                }).open(),
                 Bukkit.getPluginManager()::callEvent);
         getServer().getPluginManager().registerEvents(deviceListener, this);
         guard = new DeviceGuardListener(index, devices, explosionPolicy());
@@ -283,9 +296,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         List<UtilRecipe> fixedRecipes = new java.util.ArrayList<>(List.of(FirstTableRecipe.recipe()));
         fixedRecipes.addAll(compression.recipes());
         var fixedIds = fixedRecipes.stream().map(UtilRecipe::id).collect(java.util.stream.Collectors.toSet());
-        recipeLoader = new RecipeLoader(new File(getDataFolder(), "recipes.yml"), y -> RecipesConfig.load(y, materials::has,
+        recipeLoader = new RecipeLoader(new File(getDataFolder(), "recipes.yml"), s -> RecipesConfig.load(s, materials::has,
                 id -> !DebugBufferType.ID.equals(id) && (registry.get(id).isPresent() || admin.extraItems().containsKey(id)),
-                fixedIds, this::tableCapacity, Material::isItem), fixedRecipes, getLogger());
+                fixedIds, this::tableCapacity, Material::isItem, this::recipeMachine, recipeImports(), fixedRecipes),
+                fixedRecipes, getLogger());
         getServer().getPluginManager().registerEvents(new VanillaGuardListener(materials, compression::accepts), this);
         var rpgu = new RpguCommand(lang, repo, trust, main, p -> new com.sack.rpgroll.utilities.gui.MainMenu(p, lang, registry).open(),
                 (p, text) -> openRecipes(p, text, prompts), admin);
@@ -390,7 +404,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
      */
     private void reloadAll() {
         reloadConfig();
-        lang.reload(getConfig().getString("language", "es"));
+        lang.reload(locale());
+        expansions.reloadTexts();
         registerMenuSkin();
         var perf = performanceConfig();
         scheduler.reconfigure(perf.getLong("max-ms-per-tick", 2) * 1_000_000L, perf.getInt("max-ops-per-tick", 500),
@@ -413,6 +428,22 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private void publishRecipes() {
         Bukkit.getServicesManager().unregister(RecipeSource.class, recipeSource);
         RecipeSource.register(this, recipeSource);
+    }
+
+    /** Lo que una máquina puede poner en {@code import}. Se lee en cada carga: las de horno cambian con los datapacks. */
+    private java.util.Map<String, List<UtilRecipe>> recipeImports() {
+        return java.util.Map.of("smelting", VanillaSmelting.read(Bukkit.recipeIterator()),
+                "compression", compression.recipes().stream().filter(r -> r.id().startsWith("compress_")).toList());
+    }
+
+    private String locale() {
+        return getConfig().getString("language", "es");
+    }
+
+    /** Una máquina registrada, como la ve un archivo de recetas. */
+    private Optional<RecipesConfig.Machine> recipeMachine(String id) {
+        return registry.get(id).filter(MachineType.class::isInstance).map(MachineType.class::cast)
+                .map(m -> new RecipesConfig.Machine(m.tier(), m.spec().inputSlots(), m.energy().capacity()));
     }
 
     /** La capacidad de la mesa ya registrada de ese nivel; la primera no usa energía. */
@@ -530,10 +561,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         return out;
     }
 
-    /** Los problemas de recipes.yml tal como está ahora, sin tocar el registro. */
+    /** Los problemas de los archivos de recetas tal como están ahora, sin tocar el registro. */
     private List<String> validateRecipes() {
         return recipeLoader.check().stream()
-                .map(p -> lang.raw("rpgu.validate.recipe." + p.reason(), "recipe", p.recipe())).toList();
+                .map(p -> lang.raw("rpgu.validate.recipe." + p.reason(), "file", p.file(), "recipe", p.recipe())).toList();
     }
 
     /** Lee {@code menus.pack} y lo registra; también para el recargo de la config. */
@@ -578,8 +609,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         journal.reconcileAll(main);
         // Ya están los tipos de las expansiones. Registrar el origen marca viejo el índice de RPGRoll-Recipes aunque ya
         // lo hubiera montado; /reload vuelve aquí y publishRecipes no lo duplica.
-        recipeLoader.reload();
-        publishRecipes();
+        expansions.serverLoaded();
     }
 
     /** Recargar los datapacks ({@code /minecraft:reload}) borra las recetas de los plugins. */
@@ -587,6 +617,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     public void onResourcesReloaded(ServerResourcesReloadedEvent e) {
         if (compression != null) { // null si el arranque se quedó a medias
             registerRecipes(getServer(), compression, this::firstTable);
+        }
+        if (recipeSource != null) { // las máquinas importan las de horno, que pueden haber cambiado
+            recipeLoader.reload();
+            publishRecipes();
         }
     }
 
@@ -615,11 +649,14 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    /** Una expansión que se apaga deja de aportar tipos y secciones. */
+    /** Una expansión que se apaga deja de aportar tipos, secciones, textos y recetas. */
     @EventHandler
     public void onPluginDisable(PluginDisableEvent e) {
         if (registry != null) {
             registry.unregisterAll(e.getPlugin());
+        }
+        if (recipeLoader != null) {
+            expansions.remove(e.getPlugin());
         }
     }
 
@@ -628,6 +665,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             registry.register(owner, type);
             devices.onTypeRegistered(Bukkit.getWorlds()); // registro tardío: sus chunks ya cargados no volverán a cargar
         }
+        @Override public void registerMachine(Plugin owner, MachineSpec spec) {
+            registerDevice(owner, machineTypes.apply(spec));
+        }
+        @Override public void registerRecipes(Plugin owner, File file) { expansions.recipes(owner, file); }
+        @Override public void registerTexts(Plugin owner, ExpansionTexts texts) { expansions.texts(owner, texts); }
         @Override public CompletableFuture<Void> registerMigrations(ModuleMigrations m) { return database.migrate(m); }
         @Override public void registerMenuSection(Plugin owner, MenuSection s) { registry.registerSection(owner, s); }
         @Override public Optional<DeviceType> type(String id) { return registry.get(id); }

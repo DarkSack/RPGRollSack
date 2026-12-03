@@ -395,7 +395,7 @@ Cliente Java 26.3 de Sack, con su permiso, hecho con computer-use. Resultados y 
 - **Observado:** dos veces el primer clic en la sección de administración dejó el icono en el cursor del cliente sin
   abrir nada. Era solo del cliente: el servidor no dio ningún ítem. Al repetir abrió bien.
 
-### Trampas nuevas
+### Trampas nuevas de la fase 3
 
 - **Un SIGTERM de Docker no apaga los plugins.** Paper guarda el mundo, pero Utilities no hace su volcado final. Para
   parar el banco, `stop` por RCON.
@@ -405,3 +405,77 @@ Cliente Java 26.3 de Sack, con su permiso, hecho con computer-use. Resultados y 
 - **El clic con Mayús de computer-use** llega como clic simple: en la lista de administración teletransporta al
   dispositivo.
 - **La RCON recorta las respuestas largas;** los controles que leen listas deben pedir menos datos.
+
+## Fase 4A (tarea 8): las cinco primeras máquinas
+
+Banco nuevo: contenedor `utilities-qa-f4` en `E:\Dev\scratchpad\utilities-qa-f4-20261202`, con carpeta, puertos y volúmenes
+propios (`utilities-qa-world-f4` y `utilities-qa-db-f4`, copias de los de la fase 2). Puertos en 127.0.0.1: 25655 juego,
+25656 RCON, 25658 JMX y 25657 el paquete de recursos. Los bancos de las fases 1 a 3 no se tocaron. Cómo volver, en su
+`CONTINUAR.md`.
+
+Jars de desarrollo compilados con permiso de Sack. Los primeros, del 2026-12-02: Utilities `3aede62c…4312` y
+Utilities-Machines `330324d3…1d31`. Los segundos, del mismo día y ya con los arreglos de la revisión final: `c635dd17…841a`
+y `1bf3dc43…9a1d`. Pruebas con bots en Paper 26.1.2-74 (`scripts/qa4*.js`; resultados en `resultados/f4-*`, y los de los
+primeros jars en `resultados/jar1`).
+
+| Prueba | Resultado |
+|---|---|
+| `fabricar`: las cinco máquinas y las tres mejoras, en sus mesas | PASS (11/11): un ítem y 0, 1 000 o 10 000 RE exactos. Una mesa no enseña recetas de un nivel superior. Con los primeros jars |
+| `operar`: ítems, RE y duración en las cinco, con y sin mejoras | PASS (33/33): cifras de `BALANCE.md`, y el menú enseña las mismas |
+| `limites`: salida llena, sin energía, rota al 60 % y recolocada, ítems que no valen | PASS (21/21): nunca se gasta de más, la operación sigue donde estaba y la máquina rota conserva contenido, mejoras, energía y progreso |
+| `dos`: dos jugadores en el mismo menú, y rota con otro dentro | PASS (5/5): 12 rondas a la vez cuadran y los 64 minerales salen una sola vez. Un extraño no entra en una privada |
+| `cadena`: trituradora → horno pegados | PASS (7/7): 64 minerales dan 128 lingotes, también a ambos lados de un borde de chunk. Con las caras de fábrica no se mueve nada, y una cara cerrada no deja entrar |
+| `duenos`: dos dueños | PASS (4/4): solo se pasan ítems con confianza en los dos sentidos |
+| `anillo` y `descarga`: un circuito que no para, y sus chunks descargados y vueltos a cargar | PASS (3/3 y 4/4): la suma de mineral × 2 + polvo + lingotes no cambia |
+| `caidas`: diez `docker kill` con todo en marcha, dos justo tras cerrar un menú | PASS dos veces, con los dos juegos de jars: entre máquinas no se duplica ni se pierde nada (ver abajo) |
+| `config`: `machines.yml` roto, con ganancia y con valores malos; `/rpgu reload`, `/minecraft:reload` y `/bukkit:reload confirm` | PASS: cada fallo se dice con su archivo y su receta, y las recetas anteriores siguen. Con los primeros jars |
+| `sin`: arrancar sin Utilities-Machines y volver a ponerlo | PASS (9/9): la base arranca sola y el contenido sigue en la base (ver abajo) |
+| `recetario`: RPGRoll-Recipes 1.1.9 | PASS: 172 recetas, también tras `/rpgu reload`. Con los primeros jars |
+| Carga de 100 máquinas | PASS: +0,22 ms de media procesando y +0,5 ms llenas (`perf/fase4.md`) |
+| 26.3-262 por RCON, con el mundo subido | PASS: arranque limpio, 20 tipos, contenido intacto, recetas en orden tras `/minecraft:reload` y los dos packs fusionados por SackResourcePack sin conflictos |
+
+**Caídas.** La cuenta es exacta entre máquinas. El inventario del jugador lo guarda Paper aparte, así que tras
+una caída vuelve a su último guardado: lo que metió desde entonces está en la máquina y también en su inventario (16
+minerales de 16 en la prueba, que guarda al jugador justo antes de meterlos), y lo que sacó se pierde (12 lingotes). Es el
+riesgo aceptado en `SECURITY.md` desde la fase 3, no algo nuevo de las máquinas.
+
+**Sin la expansión.** Una máquina colocada es entonces una rejilla de cobre normal, y quien la pica se lleva la rejilla. Al
+volver la expansión, esa fila queda rota con su contenido y `/rpgu machine recover <id>` se la da al administrador que lo
+pide. Comprobado con 64 minerales dentro.
+
+**Observado, sin ser fallos.**
+- Con el menú de un dispositivo abierto, el inventario propio solo admite Mayús+clic (desde la fase 1): no se puede partir
+  una pila sin cerrarlo.
+- La cara cambia en orden Entrada, Salida y Cerrada. Al cerrarla se pasa un momento por Salida, y la máquina puede empujar
+  algo al vecino.
+- Con `/bukkit:reload confirm` y jugadores dentro, Paper lanzó una vez una `ConcurrentModificationException` suya al mandar
+  los comandos. No pasa por ningún plugin nuestro.
+
+### Cliente (2026-12-03)
+
+Cliente Java 26.3 de Sack, con su permiso, hecho con computer-use contra el banco en 26.3-262 con los segundos jars.
+Resultados y capturas en `resultados/f4-cliente/RESULTADO.md` de la carpeta del banco.
+
+- **PASS:** el paquete fusionado de SackResourcePack se descarga al entrar; las cinco máquinas apagadas tienen su modelo, y
+  el horno y la trituradora del anillo, el encendido; los menús de máquina y de caras tienen el fondo aprobado; la
+  información muestra tipo, nivel, posición y energía; la cara cambia entre Entrada, Salida y Cerrada; el progreso
+  avanza en vivo con «A la vez» y el consumo por tick; «Parada: Sin materia prima»; las mejoras tienen su icono, se cogen
+  con el cursor y, dejadas sobre una entrada, van solas a una ranura de mejora; una prensa colocada a mano se ve en el
+  suelo y en la mano, y al romperla no deja restos.
+- **Sin ver en el cliente:** Mayús+clic, porque la herramienta no le hace llegar la tecla al juego (lo cubren los bots).
+  Por eso tampoco se montó una cadena desde cero ni se vieron encendidas la fundidora, la compactadora y la prensa.
+
+**Sin probar.** MariaDB. Los bots en 26.3, que no pueden entrar.
+Quitar la expansión en marcha, sin reiniciar, porque hace falta un gestor de plugins.
+
+### Trampas nuevas de la fase 4A
+
+- **`forceload remove all`** suelta también la carga de referencia. `scripts/forzar4.js` vuelve a forzar el chunk de cada
+  dispositivo.
+- **Un paso deja restos para el siguiente.** `cadena` vacía su pareja antes de empezar, y `sin` usa un sitio propio.
+- **El bot no siempre recoge el ítem de una máquina rota** aunque el plugin lo suelte al momento: usar `recoger` de `lib4.js`.
+- **Para romper `machines.yml` en una prueba**, cambiar la línea `machines:`; la primera aparición de ese texto es un
+  comentario.
+- **El límite de 16 dispositivos por chunk** no deja montar las 100 máquinas: se subió en el banco y se restauró después.
+- **Los jars de `build/libs` los regenera `test`** sin el modo de desarrollo: al banco, solo los recién compilados con
+  `-Prpgroll.dev=true`.

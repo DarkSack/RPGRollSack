@@ -4,6 +4,7 @@ import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.energy.EnergyConfig;
 import com.sack.rpgroll.utilities.energy.EnergyMeter;
 import com.sack.rpgroll.utilities.energy.charge.PortableBattery;
+import com.sack.rpgroll.utilities.machine.Upgrades;
 import com.sack.rpgroll.utilities.materials.CompressionRecipes;
 import com.sack.rpgroll.utilities.materials.MaterialItems;
 import com.sack.rpgroll.utilities.materials.MaterialsConfig;
@@ -58,6 +59,7 @@ class RecipeCoverageTest {
         for (DeviceType t : TableType.all(EnergyConfig.DEFAULTS)) missing.add(t.id());
         assertTrue(missing.containsAll(List.of("gear", "compressed_sand_x5", "gen_coal", "station_advanced")),
                 "faltan ids esperados en la lista: " + missing);
+        missing.removeAll(Upgrades.IDS); // su receta viene con las expansiones: sin máquinas no sirven
         missing.removeAll(outputs(allRecipes()));
         assertEquals(Set.of(), missing, "ids sin receta");
     }

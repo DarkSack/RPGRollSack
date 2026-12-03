@@ -102,10 +102,39 @@ class LangKeysTest {
     /** Un texto por cada motivo de recipes.yml (más el YAML ilegible) y los del visor de recetas. */
     @Test void recipeTextsExistInAllLocales() throws Exception {
         Map<String, List<String>> keys = new LinkedHashMap<>();
-        for (String reason : List.of("id", "tier", "ingredients", "output", "amount", "energy", "cycle", "yaml")) {
-            keys.put("rpgu.validate.recipe." + reason, List.of("{recipe}"));
+        for (String reason : List.of("id", "tier", "ingredients", "output", "amount", "energy", "cycle", "machine",
+                "ticks", "conflict", "gain")) {
+            keys.put("rpgu.validate.recipe." + reason, List.of("{file}", "{recipe}"));
         }
+        keys.put("rpgu.validate.recipe.yaml", List.of("{file}"));
+        keys.put("recipe_viewer.time", List.of("{seconds}"));
         for (String k : List.of("recipe_viewer.higher_tables", "rpgu.usage_recipe")) {
+            keys.put(k, List.of());
+        }
+        for (String locale : new String[] {"es", "en", "pt_BR"}) {
+            YamlConfiguration y = load(locale);
+            keys.forEach((key, placeholders) -> {
+                String v = y.getString(key);
+                assertNotNull(v, locale + " " + key);
+                assertFalse(v.isBlank(), locale + " " + key);
+                placeholders.forEach(p -> assertTrue(v.contains(p), locale + " " + key + " sin " + p));
+            });
+        }
+    }
+
+    /** Los menús de una máquina y de sus caras. */
+    @Test void machineTextsExistInAllLocales() throws Exception {
+        Map<String, List<String>> keys = new LinkedHashMap<>();
+        keys.put("menu.machine.title", List.of("{type}"));
+        keys.put("menu.machine.progress", List.of("{percent}"));
+        keys.put("menu.machine.operations", List.of("{count}"));
+        keys.put("menu.machine.power", List.of("{energy}"));
+        keys.put("menu.machine.stopped", List.of("{state}"));
+        keys.put("menu.faces.face", List.of("{face}", "{mode}"));
+        keys.put("menu.faces.neighbour", List.of("{type}"));
+        for (String k : List.of("menu.machine.faces", "menu.machine.faces_hint", "menu.faces.title", "menu.faces.nobody",
+                "menu.faces.hint", "face.north", "face.south", "face.east", "face.west", "face.up", "face.down",
+                "face_mode.in", "face_mode.out", "face_mode.off")) {
             keys.put(k, List.of());
         }
         for (String locale : new String[] {"es", "en", "pt_BR"}) {

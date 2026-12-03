@@ -146,6 +146,19 @@ class UtilitiesRecipeSourceTest {
         assertEquals(List.of(), entries.get(3).notes()); // la mesa vanilla no tiene mesas superiores
     }
 
+    @Test void machineRecipesShowTheirTimeAndNoTables() {
+        List<RecipeEntry> entries = publish(machine("mill/a", 2, 2000, 100), machine("mill/b", 2, 0, 50));
+
+        assertEquals(List.of("menu.table.cost|energy|2,000", "recipe_viewer.time|seconds|5"), entries.get(0).notes());
+        assertEquals(List.of("recipe_viewer.time|seconds|2.5"), entries.get(1).notes());
+        assertEquals("utilities_mill", entries.get(0).station().id());
+        assertEquals("rpgroll-utilities:mill/a", entries.get(0).id());
+    }
+
+    private static UtilRecipe machine(String id, int tier, long energy, int ticks) {
+        return new UtilRecipe(id, "mill", tier, 0, List.of(new Part("IRON_INGOT", 1)), new Part("x", 1), energy, ticks);
+    }
+
     @Test void aRecipeThatCannotBeDisplayedIsSkippedNotPublishedHalfBuilt() {
         missing.add("ghost");
         List<RecipeEntry> entries = publish(table("ok", 1, 0, new Part("IRON_INGOT", 1)),

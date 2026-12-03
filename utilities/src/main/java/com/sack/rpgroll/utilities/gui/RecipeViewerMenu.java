@@ -193,6 +193,9 @@ public final class RecipeViewerMenu extends InventoryGUI {
             if (drawn.energy() > 0) {
                 lore.add(lang.component("menu.table.cost", "energy", UtilitiesItems.number(drawn.energy())));
             }
+            if (drawn.ticks() > 0) {
+                lore.add(lang.component("recipe_viewer.time", "seconds", drawn.seconds()));
+            }
         }
         lore.add(lang.component("menu.recipes.counter", "n", n, "total", total));
         icon.lore(lore);

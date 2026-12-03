@@ -51,7 +51,7 @@ class FlusherTest {
                 List.of(new CoreMigrations(), new com.sack.rpgroll.utilities.energy.EnergyMigrations()));
         repo = new DeviceRepository(db);
         when(type.id()).thenReturn("furnace");
-        when(type.accepts(anyInt(), any())).thenReturn(true);
+        when(type.accepts(any(), anyInt(), any())).thenReturn(true);
         service = new DeviceService(db, repo, null, new AuditLog(db), index, null, null, null, null, null, main, null,
                 null, null, null);
         flusher = new Flusher(index, service);
@@ -223,5 +223,25 @@ class FlusherTest {
         assertTrue(f.isCompletedExceptionally());
         assertTrue(d.dirty);
         assertTrue(d.inventory.changed(), "si falla se restaura");
+    }
+
+    @Test void flushClearsTheLinks() {
+        DeviceRepository seen = spy(repo);
+        service = new DeviceService(db, seen, null, new AuditLog(db), index, null, null, null, null, null, main, null,
+                null, null, null);
+        flusher = new Flusher(index, service);
+        Device a = placed(1, DeviceState.OFF);
+        Device b = placed(2, DeviceState.OFF);
+        a.markDirty();
+        b.markDirty();
+        service.moved(a, b);
+        flusher.flush();
+        settle();
+        org.mockito.Mockito.verify(seen).saveBatch(org.mockito.ArgumentMatchers.argThat(rows -> rows.size() == 2));
+        a.markDirty();
+        b.markDirty();
+        service.saveNow(a); // sin movimiento desde el volcado: solo el suyo
+        org.mockito.Mockito.verify(seen).saveBatch(org.mockito.ArgumentMatchers.argThat(rows -> rows.size() == 1));
+        assertTrue(b.dirty);
     }
 }

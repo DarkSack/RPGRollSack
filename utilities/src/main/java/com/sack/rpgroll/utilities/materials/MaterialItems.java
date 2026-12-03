@@ -1,6 +1,7 @@
 package com.sack.rpgroll.utilities.materials;
 
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.utilities.machine.Upgrades;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -39,7 +40,7 @@ public class MaterialItems {
         return "compressed_" + base.name().toLowerCase(Locale.ROOT) + "_x" + level;
     }
 
-    /** Los 30 materiales y después los comprimidos, de x1 a x5 por base. */
+    /** Los materiales y después los comprimidos, de x1 a x5 por base. */
     public List<String> ids() {
         return List.copyOf(carriers.keySet());
     }
@@ -58,14 +59,18 @@ public class MaterialItems {
         meta.getPersistentDataContainer().set(UtilitiesItems.ID_KEY, PersistentDataType.STRING, id);
         meta.setItemModel(new NamespacedKey(NAMESPACE, id));
         meta.displayName(lang.component("material." + id + ".name"));
+        if (Upgrades.IDS.contains(id)) {
+            meta.setMaxStackSize(1); // una por ranura de la máquina
+        }
         item.setItemMeta(meta);
         return item;
     }
 
     /** El id si es uno de estos materiales; un dispositivo (mismo PDC) da vacío. */
     public Optional<String> idOf(ItemStack item) {
-        ItemMeta meta = item == null || !item.hasItemMeta() ? null : item.getItemMeta();
-        String id = meta == null ? null : meta.getPersistentDataContainer().get(UtilitiesItems.ID_KEY, PersistentDataType.STRING);
+        // Sin getItemMeta: copia el meta entero y esto lo llaman las máquinas en cada tick
+        String id = item == null || !item.hasItemMeta() ? null
+                : item.getPersistentDataContainer().get(UtilitiesItems.ID_KEY, PersistentDataType.STRING);
         return carriers.containsKey(id) ? Optional.of(id) : Optional.empty();
     }
 }

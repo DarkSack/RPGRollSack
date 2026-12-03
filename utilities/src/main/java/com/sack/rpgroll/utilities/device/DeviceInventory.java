@@ -3,7 +3,10 @@ package com.sack.rpgroll.utilities.device;
 import com.sack.rpgroll.utilities.api.ItemHandler;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.IntConsumer;
 import java.util.function.IntPredicate;
 import java.util.function.Predicate;
@@ -54,6 +57,26 @@ public final class DeviceInventory implements ItemHandler {
         return put(stack, simulate, null);
     }
 
+    /**
+     * Mete todas las pilas en las ranuras [from, to), sin filtro, o no mete nada. Para la salida de una máquina.
+     *
+     * @return si caben todas
+     */
+    public boolean insertAll(List<ItemStack> add, int from, int to, boolean simulate) {
+        ItemStack[] t = slots.clone(); // las pilas se reemplazan, nunca se mutan
+        Set<Integer> touched = new HashSet<>();
+        for (ItemStack s : add) {
+            if (fill(t, s, stacks, Objects::isNull, i -> i >= from && i < to, touched::add) < s.getAmount()) return false;
+        }
+        if (!simulate) {
+            touched.forEach(i -> {
+                slots[i] = t[i];
+                touch(i);
+            });
+        }
+        return true;
+    }
+
     private int put(ItemStack stack, boolean simulate, java.util.function.BiPredicate<Integer, ItemStack> filter) {
         if (stacks.empty(stack)) {
             return 0;
@@ -76,13 +99,11 @@ public final class DeviceInventory implements ItemHandler {
         int left = stack.getAmount();
         int max = stacks.maxStack(stack);
         for (int i = 0; i < t.length && left > 0; i++) {
-            if (!hole.test(t[i]) && stacks.similar(t[i], stack) && accepts.test(i)) {
+            if (!hole.test(t[i]) && t[i].getAmount() < max && stacks.similar(t[i], stack) && accepts.test(i)) {
                 int add = Math.min(left, max - t[i].getAmount());
-                if (add > 0) {
-                    t[i] = stacks.withAmount(t[i], t[i].getAmount() + add);
-                    changed.accept(i);
-                    left -= add;
-                }
+                t[i] = stacks.withAmount(t[i], t[i].getAmount() + add);
+                changed.accept(i);
+                left -= add;
             }
         }
         for (int i = 0; i < t.length && left > 0; i++) {

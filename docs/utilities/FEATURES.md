@@ -21,7 +21,7 @@ Plugin: RPGRoll-Utilities · 32 elementos
 | `core_item_registry` | Registro de ítems | — | Lib | En pruebas | — | — | — | — | Fase 1 | Unitarias + banco T13 (/dar, /rpgu give) | 26.1.2: banco con bots; 26.3: RCON | Pospuesto | — |
 | `core_device_registry` | Registro de bloques y dispositivos | — | Lib | En pruebas | — | — | — | — | Fase 1 | Unitarias + banco T13 3.1–3.8 | 26.1.2: banco con bots; 26.3: RCON | Pospuesto | Portador vanilla + ItemDisplay |
 | `core_energy_service` | Sistema energético universal (RE) | — | core | En pruebas | — | — | — | — | Fase 2 | Unitarias + Banco T12 (red de 200, partición, dueños, confianza, persistencia, carga) | 26.1.2: banco con bots; 26.3: solo carga | Pospuesto | Reparte cada 10 ticks; `reload` aplica intervalo y pérdida, pero la transferencia de los cables y las capacidades piden reiniciar |
-| `core_recipe_registry` | Registro de recetas | — | core | En pruebas | — | — | — | — | Fase 3 | Unitarias + banco F3 (A3, A11–A13, B4, C1–C5) | 26.1.2: banco con bots; 26.3: RCON y cliente | Pospuesto | `recipes.yml` (45 recetas) más la primera mesa y la compresión en la mesa vanilla. El control de ciclos no ve la compresión (aviso en `recipes.yml`). API pública en la fase 4 |
+| `core_recipe_registry` | Registro de recetas | — | core | En pruebas | — | — | — | — | Fase 3 | Unitarias + banco F3 (A3, A11–A13, B4, C1–C5) | 26.1.2: banco con bots; 26.3: RCON y cliente | Pospuesto | `recipes.yml` (45 recetas) más la primera mesa y la compresión en la mesa vanilla. El control de ciclos no ve la compresión (aviso en `recipes.yml`). Desde la 4A una expansión añade las suyas con `registerRecipes` (un YAML propio) |
 | `core_research` | Sistema de investigación | — | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `core_progression` | Progresión T1–T5 | — | core_research | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `core_player_data` | Gestión de jugadores | — | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
@@ -30,12 +30,12 @@ Plugin: RPGRoll-Utilities · 32 elementos
 | `core_scheduler` | Planificador central con presupuesto | — | core | En pruebas | — | — | — | — | Fase 1 | Unitarias + carga 1200 (perf/fase1.md) | 26.1.2: banco con bots; 26.3: RCON | Pospuesto | Volcado ~1–17 ms tras B1 (antes 55–178 ms) |
 | `core_gui` | Sistema de GUI base (InventoryGUI + MenuSkin) | — | Lib | En pruebas | — | — | — | Sí | Fase 1 | Banco T13 (menú del dispositivo, admin, confirmar) | 26.1.2: banco con bots; 26.3: RCON | Pospuesto | Fondos dibujados propios (familia forja) en el pack del jar desde la fase 3, con `menus.pack: auto`; vistos en el cliente |
 | `core_integrations` | Gestor de integraciones | — | core | En pruebas | — | — | — | — | Fase 1 | Banco T13 (GP real; WG presente) | 26.1.2: banco con bots; 26.3: RCON | Pospuesto | Solo detección; Guilds en fase 7 |
-| `core_api` | API pública y eventos | — | core | Implementado | — | — | — | — | Fase 1 | Unitarias | 26.1.2: banco con bots; 26.3: RCON | Pospuesto | Sin expansión externa que la use aún |
+| `core_api` | API pública y eventos | — | core | Implementado | — | — | — | — | Fase 1 | Unitarias | 26.1.2: banco con bots; 26.3: RCON | Pospuesto | La usa RPGRoll-Utilities-Machines (fase 4A), que no importa nada más de la base |
 | `core_permissions` | Permisos granulares rpgutilities.* | — | core | En pruebas | — | — | — | — | Fase 1 | Banco T13 3.6 (ajeno, trust) | 26.1.2: banco con bots; 26.3: RCON | Pospuesto | — |
 | `core_resourcepack` | Gestión del pack embebido | — | SackResourcePack (soft) | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `core_admin` | Administración (GUI y comandos) | — | core | En pruebas | — | — | — | Sí | Fase 1 | Banco T13 (machine list/recover/remove, backup, restore, audit) | 26.1.2: banco con bots; 26.3: RCON | Pospuesto | — |
 | `core_diagnostics` | Diagnóstico y rendimiento | — | core | En pruebas | — | — | — | — | Fase 1 | Banco T13 (inspect, performance, validate, integrations) | 26.1.2: banco con bots; 26.3: RCON | Pospuesto | — |
-| `core_upgrades` | Servicio universal de mejoras | — | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `core_upgrades` | Servicio universal de mejoras | — | core | En pruebas | — | — | — | — | Fase 4A | Unitarias + banco 4A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Solo en las máquinas de recetas: velocidad, eficiencia y paralelo, de un nivel. Los demás tipos, con las fases que los usen |
 | `core_fluids` | Fluidos virtuales (mB) | — | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | No son líquidos vanilla |
 | `core_multiblock` | Servicio de multibloques | — | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `core_offline_sim` | Simulación offline agregada | — | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Solo máquinas con OfflineSimulationProvider |
@@ -43,7 +43,7 @@ Plugin: RPGRoll-Utilities · 32 elementos
 | `core_recipe_viewer` | Visor de recetas básico | — | core_recipe_registry | En pruebas | — | — | — | Sí | Fase 3 | Unitarias + banco F3 (A9, C3) + cliente | 26.1.2: banco con bots; 26.3: RCON y cliente | Pospuesto | Con RPGRoll-Recipes y `rpgrollrecipes.use` se abre el suyo. El básico se probó en el cliente sin `rpgrollrecipes.use`; su fondo dibujado está sin ver allí |
 | `core_guide` | Guía tecnológica en el juego | — | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `core_menu_main` | Menú principal /rpgu menu | — | core_gui | En pruebas | — | — | — | Sí | Fase 1 | Banco T13 (/rpgu admin) | 26.1.2: banco con bots; 26.3: RCON | Pospuesto | Secciones de recetas (fase 3) y de admin, en una rejilla de 7×4 (máx. 28) |
-| `core_menu_faces` | GUI de configuración de caras | — | core_gui | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `core_menu_faces` | GUI de configuración de caras | — | core_gui | En pruebas | — | — | — | Sí | Fase 4A | Unitarias + banco 4A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Solo ítems y solo entre dispositivos pegados; las tuberías son de la fase 5. La cara cambia en orden Entrada, Salida y Cerrada: al pasar por Salida puede mover algo al vecino |
 | `core_menu_network` | GUI de redes | — | core_energy_service | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `core_menu_research` | GUI de investigación | — | core_research | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `core_menu_admin` | GUI administrativa | — | core_admin | En pruebas | — | — | — | Sí | Fase 1 | Banco T13 (pausa, reanudar, eliminar) | 26.1.2: banco con bots; 26.3: RCON | Pospuesto | — |
@@ -145,7 +145,7 @@ Plugin: RPGRoll-Utilities (base; paquete materials) · 50 elementos
 | `compressed_x3` | Compresión triple | T2 | core | En pruebas | 3×3 y 1 casilla | Sí | Sí | — | Fase 2 | Unitarias + Banco T12 (mayúsculas+clic en mesa, crafter, ida y vuelta 9^5) | 26.1.2: banco con bots; 26.3: sin probar | Pospuesto | x3 = 729 bloques de cobblestone, dirt, gravel, sand, netherrack o cobbled_deepslate (materials.yml). Textura pintada |
 | `compressed_x4` | Compresión cuádruple | T2 | core | En pruebas | 3×3 y 1 casilla | Sí | Sí | — | Fase 2 | Unitarias + Banco T12 (mayúsculas+clic en mesa, crafter, ida y vuelta 9^5) | 26.1.2: banco con bots; 26.3: sin probar | Pospuesto | x4 = 6 561 bloques de cobblestone, dirt, gravel, sand, netherrack o cobbled_deepslate (materials.yml). Textura pintada |
 | `compressed_adv` | Compresión avanzada | T3 | core | En pruebas | 3×3 y 1 casilla | Sí | Sí | — | Fase 2 | Unitarias + Banco T12 (mayúsculas+clic en mesa, crafter, ida y vuelta 9^5) | 26.1.2: banco con bots; 26.3: sin probar | Pospuesto | x5 = 59 049 bloques de cobblestone, dirt, gravel, sand, netherrack o cobbled_deepslate (materials.yml). Textura pintada. Hecha como x5; si «avanzada» era otra cosa, lo decide Sack |
-| `upgrade_items` | Ítems de mejora (velocidad, eficiencia, capacidad, alcance, producción, paralelo, cooldown, transferencia, filtrado, offline, resistencia, automatización, silencio) T1–T5 | T1 | core_upgrades | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `upgrade_items` | Ítems de mejora (velocidad, eficiencia, capacidad, alcance, producción, paralelo, cooldown, transferencia, filtrado, offline, resistencia, automatización, silencio) T1–T5 | T1 | core_upgrades | En desarrollo | Mesas T2 y T3 | Sí | Sí | — | Fase 4A (parcial) | Unitarias + banco 4A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Hechas: velocidad, eficiencia (T2) y paralelo (T3), de un nivel. Capacidad aplazada; el resto, con sus fases |
 
 ## Recetas y estaciones
 
@@ -160,7 +160,7 @@ Plugin: RPGRoll-Utilities (núcleo) + expansiones · 8 elementos
 | `station_quantum` | Mesa de fabricación cuántica | T4 | core_recipe_registry | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `station_infusion` | Mesa de infusión | T3 | core_recipe_registry | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | La aporta Arcane |
 | `station_modular_tools` | Estación de herramientas modulares | T2 | core_recipe_registry | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | La aporta Tools |
-| `recipe_types` | Tipos: vanilla, personalizado, industrial, trituración, fundición, aleación, compactación, purificación, infusión, transmutación, fluidos, ensamblaje, investigación, multibloque | — | core_recipe_registry | En desarrollo | — | — | — | — | Fase 3 (parcial) | — | Sin verificar | Pospuesto | Hechos: vanilla (primera mesa y compresión) y de mesa. Los demás tipos llegan con sus fases (máquinas en la 4) |
+| `recipe_types` | Tipos: vanilla, personalizado, industrial, trituración, fundición, aleación, compactación, purificación, infusión, transmutación, fluidos, ensamblaje, investigación, multibloque | — | core_recipe_registry | En desarrollo | — | — | — | — | Fases 3 y 4A (parcial) | Unitarias + banco 4A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Hechos: vanilla, de mesa, horno, trituración, aleación, compactación y prensa. Los demás llegan con sus fases |
 
 ## Máquinas
 
@@ -168,19 +168,19 @@ Plugin: RPGRoll-Utilities-Machines · 42 elementos
 
 | ID | Nombre | Nivel | Depende de | Estado | Receta | Modelo | Textura | GUI | Impl. | Pruebas | Java | Bedrock | Limitaciones |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `crusher` | Trituradora | T2 | energy, materials | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `crusher` | Trituradora | T2 | energy, materials | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 4A | Unitarias + banco 4A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | 2 polvos por mineral. La doble salida con probabilidad llega con la 4B |
 | `pulverizer` | Pulverizadora | T2 | energy, materials | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `furnace_electric` | Horno eléctrico | T1 | energy, materials | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `furnace_electric` | Horno eléctrico | T1 | energy, materials | En pruebas | Mesa T1 | Sí | Sí | Sí | Fase 4A | Unitarias + banco 4A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Además de sus recetas, las de horno del juego (solo las de `minecraft`), sin experiencia |
 | `furnace_industrial` | Horno industrial (multibloque) | T3 | core_multiblock | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `alloy_smelter` | Fundidora de aleaciones | T2 | energy, materials | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `compactor` | Compactadora | T2 | energy, materials | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `alloy_smelter` | Fundidora de aleaciones | T2 | energy, materials | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 4A | Unitarias + banco 4A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Da el doble que la mesa con los mismos ingredientes |
+| `compactor` | Compactadora | T2 | energy, materials | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 4A | Unitarias + banco 4A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Hace también los comprimidos. Restos de menos de 9 en las tres entradas la dejan parada hasta sacarlos a mano |
 | `decompactor` | Descompactadora | T2 | energy, materials | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `enricher` | Enriquecedora | T3 | energy, materials | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `ore_washer` | Lavadora de minerales | T3 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `purifier` | Purificadora | T4 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `separator` | Separadora | T3 | energy, materials | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `centrifuge` | Centrifugadora | T3 | energy, materials | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `press_industrial` | Prensa industrial | T2 | energy, materials | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `press_industrial` | Prensa industrial | T2 | energy, materials | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 4A | Unitarias + banco 4A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Cada ingrediente va en una sola ranura |
 | `cutter` | Cortadora | T2 | energy, materials | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `extruder` | Extrusora | T2 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `crystallizer` | Cristalizadora | T3 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |

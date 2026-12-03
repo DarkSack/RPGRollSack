@@ -64,6 +64,17 @@ access:
   private: "Privado"
   trusted: "De confianza"
   public: "Público"
+face:
+  north: "Norte"
+  south: "Sur"
+  east: "Este"
+  west: "Oeste"
+  up: "Arriba"
+  down: "Abajo"
+face_mode:
+  in: "Entrada"
+  out: "Salida"
+  "off": "Cerrada"
 menu:
   back: "&eVolver"
   main:
@@ -118,6 +129,20 @@ menu:
       ingredients: "&cTe faltan ingredientes."
       energy: "&cLa mesa no tiene energía suficiente."
       space: "&cNo tienes espacio en el inventario."
+  machine:
+    title: "{type}"
+    progress: "&eProgreso: &f{percent} %"
+    operations: "&7A la vez: &f{count}"
+    power: "&7Consumo: &f{energy} RE por tick"
+    stopped: "&cParada: &f{state}"
+    faces: "&eCaras"
+    faces_hint: "&7Clic para elegir por dónde entra y por dónde sale."
+  faces:
+    title: "Caras de la máquina"
+    face: "&e{face}: &f{mode}"
+    neighbour: "&7Al lado: &f{type}"
+    nobody: "&7Al lado no hay ningún dispositivo."
+    hint: "&7Clic para cambiar."
   recipes:
     title: "Recetario"
     hint: "&7Clic: cómo se hace · Clic derecho: para qué sirve"
@@ -202,14 +227,18 @@ rpgu:
     energy: "energy.yml: '{key}' no es válido; se usa el valor por defecto."
     lang_missing: "Falta el texto {key}."
     recipe:
-      id: "recipes.yml: '{recipe}' tiene un id no válido o reservado; se omite."
-      tier: "recipes.yml: '{recipe}' no tiene un tier entero de 1 a 3; se omite."
-      ingredients: "recipes.yml: '{recipe}' tiene ingredientes no válidos (1 a 9, cantidad de 1 a 64, solo materiales, comprimidos o vanilla); se omite."
-      output: "recipes.yml: '{recipe}' tiene una salida que no existe; se omite."
-      amount: "recipes.yml: '{recipe}' no tiene una cantidad entera de 1 a 64; se omite."
-      energy: "recipes.yml: '{recipe}' tiene una energía no válida (0 hasta el búfer de la mesa, y 0 en el nivel 1)."
-      cycle: "recipes.yml: '{recipe}' depende de sí misma a través de otras recetas; se omite."
-      yaml: "{recipe}: el archivo no se pudo leer o le falta la sección 'recipes' (debe ser un mapa; {} si no hay recetas)."
+      id: "{file}: '{recipe}' tiene un id no válido o reservado; se omite."
+      tier: "{file}: '{recipe}' no tiene un tier entero de 1 a 3; se omite."
+      ingredients: "{file}: '{recipe}' tiene ingredientes no válidos (1 a 9, o las entradas de la máquina; cantidad de 1 a 64, solo materiales, comprimidos o vanilla); se omite."
+      output: "{file}: '{recipe}' tiene una salida que no existe; se omite."
+      amount: "{file}: '{recipe}' no tiene una cantidad entera de 1 a 64; se omite."
+      energy: "{file}: '{recipe}' tiene una energía no válida (0 hasta el búfer de la mesa o de la máquina, y 0 en la mesa de nivel 1; en una máquina, como mucho 1/20 del búfer por tick); se omite."
+      cycle: "{file}: '{recipe}' depende de sí misma a través de otras recetas; se omite."
+      machine: "{file}: '{recipe}' es una máquina que no está registrada o tiene un import que no existe; se omite entera."
+      ticks: "{file}: '{recipe}' no tiene un tiempo entero de 5 a 72000 ticks; se omite."
+      conflict: "{file}: '{recipe}' usa los mismos ingredientes que otra receta de su máquina; se omite."
+      gain: "{file}: '{recipe}' cierra una vuelta de recetas que crea ítems; se omite."
+      yaml: "{file}: el archivo no se pudo leer o le falta la sección 'recipes' o 'machines' (debe ser un mapa; {} si no hay recetas)."
   backup:
     done: "&aCopia creada: &f{name}"
     failed: "&cNo se pudo copiar: {error}"
@@ -335,6 +364,12 @@ material:
     name: "Cristal de energía"
   alloy_ender:
     name: "Aleación de ender"
+  upgrade_speed:
+    name: "Mejora de velocidad"
+  upgrade_efficiency:
+    name: "Mejora de eficiencia"
+  upgrade_parallel:
+    name: "Mejora de paralelo"
   compressed_cobblestone_x1:
     name: "Adoquín comprimido ×1"
   compressed_cobblestone_x2:
@@ -396,4 +431,5 @@ material:
   compressed_cobbled_deepslate_x5:
     name: "Pizarra abismal labrada comprimida ×5"
 recipe_viewer:
+  time: "&7Tiempo: &f{seconds} s"
   higher_tables: "&7También en las mesas superiores"

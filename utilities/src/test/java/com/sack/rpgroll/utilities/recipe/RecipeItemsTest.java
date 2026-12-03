@@ -49,6 +49,7 @@ class RecipeItemsTest {
         when(s.hasItemMeta()).thenReturn(true);
         when(s.getItemMeta()).thenReturn(meta);
         when(meta.getPersistentDataContainer()).thenReturn(pdc);
+        when(s.getPersistentDataContainer()).thenReturn(pdc);
         for (int i = 0; i < tags.length; i += 2) {
             when(pdc.get((NamespacedKey) tags[i], PersistentDataType.STRING)).thenReturn((String) tags[i + 1]);
         }

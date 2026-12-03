@@ -49,7 +49,7 @@ public final class CableDisplays {
     public void refresh(BlockPos p) {
         boolean idle = pending.isEmpty();
         pending.add(p);
-        pending.addAll(neighbours(p));
+        pending.addAll(p.neighbours());
         if (idle) main.execute(this::drawPending);
     }
 
@@ -71,7 +71,7 @@ public final class CableDisplays {
             drawn.remove(p);
             return;
         }
-        List<Boolean> flags = neighbours(p).stream().map(this::connects).toList();
+        List<Boolean> flags = p.neighbours().stream().map(this::connects).toList();
         Drawn last = drawn.get(p);
         if (last != null && last.cable() == d && last.flags().equals(flags)) return;
         if (displays.flags(d, flags)) { // sin display (aún sin cargar) no se apunta: el próximo refresco lo reintenta
@@ -87,13 +87,5 @@ public final class CableDisplays {
     private static EnergyRole role(Device d) {
         EnergySpec e = d.type.energy();
         return e == null ? null : e.role();
-    }
-
-    /** N, S, E, W, UP, DOWN. */
-    static List<BlockPos> neighbours(BlockPos p) {
-        String w = p.world();
-        return List.of(new BlockPos(w, p.x(), p.y(), p.z() - 1), new BlockPos(w, p.x(), p.y(), p.z() + 1),
-                new BlockPos(w, p.x() + 1, p.y(), p.z()), new BlockPos(w, p.x() - 1, p.y(), p.z()),
-                new BlockPos(w, p.x(), p.y() + 1, p.z()), new BlockPos(w, p.x(), p.y() - 1, p.z()));
     }
 }

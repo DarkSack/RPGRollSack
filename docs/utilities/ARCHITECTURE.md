@@ -42,9 +42,9 @@ RPGRoll-Lib (gratis)
 | `Scheduler` | La tarea única por tick, presupuesto, cola round robin y escalones de degradación. | Principal |
 | `EnergyService` / `EnergyNetworkManager` | Grafos de red, reparto, pérdidas, enlaces inalámbricos y estadísticas. | Principal (cálculo dentro del presupuesto) |
 | `FluidService` | Tanques virtuales en mB, mezcla y redes de fluidos (las usa Transport). | Principal |
-| `RecipeRegistry` + `CraftingService` | Tipos de receta, búsqueda por entrada, `RecipeSource` para RPGRoll-Recipes. **Fase 3** (paquete `…utilities.recipe`): `UtilRecipe` es el único modelo, para las mesas, el visor, el `RecipeSource` y las recetas de la mesa vanilla. `RecipeLoader` lee y valida `recipes.yml` y publica una foto inmutable `RecipeRegistry`; al recargar se construye otra y se sustituye, y si el archivo no se puede leer se conserva la anterior. `TableCrafter` es puro: simula el crafteo sobre una copia del inventario y el menú aplica el resultado de una vez. La API pública llega en la fase 4. | Principal |
+| `RecipeRegistry` + `CraftingService` | Tipos de receta, búsqueda por entrada, `RecipeSource` para RPGRoll-Recipes. **Fase 3** (paquete `…utilities.recipe`): `UtilRecipe` es el único modelo, para las mesas, el visor, el `RecipeSource` y las recetas de la mesa vanilla. `RecipeLoader` lee y valida `recipes.yml` y publica una foto inmutable `RecipeRegistry`; al recargar se construye otra y se sustituye, y si el archivo no se puede leer se conserva la anterior. `TableCrafter` es puro: simula el crafteo sobre una copia del inventario y el menú aplica el resultado de una vez. Desde la fase 4A lee también los archivos de las expansiones (`registerRecipes`), con las recetas de las máquinas en `MachineRecipes`. | Principal |
 | `ResearchService` / `ProgressionService` | Árbol, requisitos, temporizadores y desbloqueos. Ámbito jugador, equipo o global. | Principal + base |
-| `UpgradeService` | Ranuras, compatibilidad, rendimientos decrecientes y topes. | Principal |
+| `UpgradeService` | Ranuras, compatibilidad, rendimientos decrecientes y topes. En la fase 4A es `machine/Upgrades`, un record puro con los tres efectos. | Principal |
 | `ProtectionService` | Fachada sobre `Protection` de la Lib y WorldGuard/GriefPrevention. Confianza por dispositivo. | Principal |
 | `TransactionJournal` | Diario `pending → applied` para operaciones mundo + base, con reconciliación al arrancar. | Base + principal |
 | `AuditService` | Registro de admin, transmutación, ítems invalidados y anomalías. | Base |
@@ -66,8 +66,12 @@ Interfaces en `com.sack.rpgroll.utilities.api`. Más adelante, las de energía p
   `maxInput()`, `maxOutput()`.
 - `EnergyProvider`, `EnergyConsumer` y `EnergyStorage` especializan `EnergyHolder`, con prioridad.
 - `DeviceType`: id, nivel, portador (tiene que dejar pasar la luz; por defecto, rejilla de cobre encerada), modelos por estado, intervalo de tick, `create(DeviceContext)`.
-- `MachineType extends DeviceType`: tipo de receta, ranuras, energía, mejoras admitidas, caras.
-- `MachineRecipe`: entradas (ítem, etiqueta o proveedor), salidas con probabilidad, energía total y duración.
+- `MachineSpec` (fase 4A): lo que una expansión declara de una máquina de recetas: id, nivel, ranuras de entrada y si cada
+  ingrediente va en una sola. `UtilitiesApi.registerMachine` la registra y la base pone el proceso, el menú, las mejoras y
+  las caras. No hay interfaz pública de recetas: van en un YAML (`registerRecipes`). Las salidas con probabilidad llegan
+  con la 4B.
+- `ExpansionTexts` (fase 4A): los textos de una expansión (`registerTexts`). La base los consulta cuando una clave no es
+  suya, así que el nombre de una máquina sale en ítems, menús y comandos.
 - `TransportNode`: canales (`ITEM`, `ENERGY`, `FLUID`, `XP`, `SIGNAL`), lados, modo y filtro.
 - `ItemHandler` / `FluidHandler`: insertar y extraer con simulación. Es la única puerta a inventarios de dispositivos.
 - `StorageProvider`: lo implementan las redes digitales para exponer almacenamiento a autorizados.
@@ -135,6 +139,28 @@ las estadísticas históricas, agregadas por hora, con un tope.
   pool pequeño y vuelven al principal con `Bukkit.getScheduler().runTask`.
 - Ninguna tarea por dispositivo. Ningún `runTaskTimer` fuera del `Scheduler` y del volcado periódico.
 
+## 6 bis. Máquinas de recetas (fase 4A)
+
+Paquete `…utilities.machine` de la base. `utilities-machines` solo declara qué máquinas hay (`MachineCatalog`), sus
+recetas (`machines.yml`), sus textos y su arte, e importa únicamente `…utilities.api`, la Lib y su licencia.
+
+- **Tipo:** `MachineType` sirve para todas. Inventario de 18: 0–5 entradas (se usan las de `MachineSpec`), 6–11 salidas y
+  12–15 mejoras. Corre cada 10 ticks y procesa de una vez los ticks transcurridos, aunque acabe varias operaciones.
+- **Operación:** `MachineJob` (receta, operaciones a la vez, duración, RE por tick y progreso) se fija al empezar y va en
+  `data["job"]`. Los ingredientes se gastan al terminar, en el mismo paso que entra la salida: en ningún momento hay ítems
+  fuera del inventario.
+- **Caras:** `data["faces"]`, seis letras en el orden norte, sur, este, oeste, arriba y abajo (`I` entra, `O` sale, `X`
+  cerrada). De fábrica, todas entran. `ItemPusher` saca la salida al vecino de cada cara `O` si la cara del otro es `I` y
+  los dos dueños pueden usar la máquina del otro. Nadie tira de una máquina: solo empuja el origen.
+- **Guardado:** cada paso une origen y destino (`DeviceService.moved`) y el siguiente guardado, sea el volcado, el cierre
+  de un menú, una rotura o la descarga de un chunk, los escribe a los dos en la misma transacción.
+  Si la base rechaza el lote se reintenta fila por fila y esa garantía se pierde hasta el siguiente volcado bueno. Descargar
+  un chunk sin dispositivos no guarda nada.
+- **Recetas:** cada archivo conserva su última versión legible. `import: smelting` toma las recetas de horno de
+  `minecraft` y `import: compression` los comprimidos; funcionan pero no se publican en el recetario. Se releen con
+  `/rpgu reload` y con `/minecraft:reload`.
+- **Sin la expansión:** sus máquinas colocadas se quedan quietas con su contenido en la base y vuelven al ponerla otra vez.
+
 ## 7. Configuración en disco
 
 ```
@@ -145,7 +171,7 @@ plugins/RPGRoll-Utilities/
   recipes.yml (fase 3: recetas de las mesas)
   items/ blocks/ machines/ generators/ recipes/ materials/ fluids/ upgrades/ research/ tools/
   storage/ transport/ transmutation/ multiblocks/ resourcepack/ backups/ logs/
-plugins/RPGRoll-Utilities-<Expansión>/   (sus propios YAML)
+plugins/RPGRoll-Utilities-<Expansión>/   (sus propios YAML; Machines: machines.yml y lang/)
 ```
 
 - Cada YAML se valida al cargar. Un error se informa con archivo, ruta y motivo, y desactiva solo esa
@@ -170,5 +196,7 @@ plugins/RPGRoll-Utilities-<Expansión>/   (sus propios YAML)
     dispositivo (`device_1` a `device_6`). El catálogo y la ficha del visor comparten `recipes`.
   - Contenido: casillas de material y el ítem real encima. Iconos fijos: dibujo en el fondo y el ítem invisible con
     `skin.button`. Huecos: un marco en el fondo y el ítem visible encima (botones que cambian o no siempre salen).
+- Cada máquina (fase 4A) tiene dos modelos, `<id>` y `<id>_on`, y su fondo `machine_<id>`, en el pack de su expansión. Ese
+  pack comparte el namespace del de la base, así que ninguna ruta puede repetirse (`MachinesPackTest`).
 - Las mesas (fase 3) son `DeviceType` sin inventario con el mismo portador (rejilla de cobre encerada) y modelo propio.
   La T2 y la T3 son consumidoras de la red con el `EnergySpec` de la fase 2.

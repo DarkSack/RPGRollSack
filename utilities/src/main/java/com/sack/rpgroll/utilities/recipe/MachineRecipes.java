@@ -1,0 +1,47 @@
+package com.sack.rpgroll.utilities.recipe;
+
+import com.sack.rpgroll.utilities.recipe.UtilRecipe.Part;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+/** Las recetas de cada máquina (las suyas y las importadas), listas para consultarse en cada tick. */
+public final class MachineRecipes {
+    private final Map<String, List<UtilRecipe>> byMachine = new HashMap<>();
+    private final Map<String, Set<String>> ingredients = new HashMap<>();
+    private final Map<String, UtilRecipe> byId = new HashMap<>();
+
+    /** Las de mesa ({@code ticks} 0) se ignoran. */
+    public MachineRecipes(List<UtilRecipe> all) {
+        for (UtilRecipe r : all) {
+            if (r.ticks() <= 0) continue;
+            byMachine.computeIfAbsent(r.station(), k -> new ArrayList<>()).add(r);
+            Set<String> keys = ingredients.computeIfAbsent(r.station(), k -> new HashSet<>());
+            for (Part p : r.inputs()) keys.add(p.key());
+            byId.put(r.id(), r);
+        }
+        // Estable: entre iguales manda el orden de carga
+        byMachine.values().forEach(l -> l.sort(Comparator.comparingInt(r -> -r.inputs().size())));
+    }
+
+    /** Primero las que piden más ingredientes: con A y A + B, si hay B se hace la segunda. */
+    public List<UtilRecipe> of(String machine) {
+        return Collections.unmodifiableList(byMachine.getOrDefault(machine, List.of()));
+    }
+
+    /** Todas las claves que gasta alguna receta de la máquina. */
+    public Set<String> ingredients(String machine) {
+        return Collections.unmodifiableSet(ingredients.getOrDefault(machine, Set.of()));
+    }
+
+    public Optional<UtilRecipe> byId(String id) {
+        return Optional.ofNullable(byId.get(id));
+    }
+}

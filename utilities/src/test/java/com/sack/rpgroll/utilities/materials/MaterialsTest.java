@@ -1,6 +1,8 @@
 package com.sack.rpgroll.utilities.materials;
 
 import com.destroystokyo.paper.event.inventory.PrepareResultEvent;
+import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.utilities.machine.Upgrades;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import io.papermc.paper.event.player.PlayerTradeEvent;
 import net.kyori.adventure.text.Component;
@@ -60,6 +62,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
@@ -95,6 +98,7 @@ public class MaterialsTest {
             when(s.hasItemMeta()).thenReturn(true);
             when(s.getItemMeta()).thenReturn(meta);
             when(meta.getPersistentDataContainer()).thenReturn(pdc);
+            when(s.getPersistentDataContainer()).thenReturn(pdc);
             when(pdc.has(ID_KEY, PersistentDataType.STRING)).thenReturn(true);
             when(pdc.get(ID_KEY, PersistentDataType.STRING)).thenReturn(id);
         }
@@ -257,6 +261,7 @@ public class MaterialsTest {
             when(s.hasItemMeta()).thenReturn(true);
             when(s.getItemMeta()).thenReturn(meta);
             when(meta.getPersistentDataContainer()).thenReturn(pdc);
+            when(s.getPersistentDataContainer()).thenReturn(pdc);
             when(pdc.isEmpty()).thenReturn(true);
         }
         assertEquals(x(Material.SAND, 1), idOf(f.compress(Material.SAND, plainRenamed).orElseThrow()));
@@ -634,14 +639,16 @@ public class MaterialsTest {
 
     // --- Configuración e idiomas ---
 
-    @Test void allThirtyMaterialsHaveNamesInAllLanguages() throws Exception {
+    @Test void allMaterialsHaveNamesInAllLanguages() throws Exception {
         MaterialsConfig c = bundled();
         assertEquals(List.of("dust_iron", "dust_gold", "dust_copper", "dust_coal", "dust_diamond", "dust_obsidian",
                 "plate_metal", "gear", "screw", "rod", "wire", "coil", "circuit_basic", "casing_basic",
                 "ingot_steel", "ingot_bronze", "alloy_conductive", "alloy_reinforced", "plate_industrial",
                 "circuit_advanced", "motor", "piston_industrial", "cell_component", "electronic_component",
                 "casing_industrial", "processor", "processor_advanced", "casing_advanced", "crystal_energy",
-                "alloy_ender"), List.copyOf(c.tiers().keySet()));
+                "alloy_ender", "upgrade_speed", "upgrade_efficiency", "upgrade_parallel"), List.copyOf(c.tiers().keySet()));
+        assertEquals(List.of(2, 2, 3), List.of(c.tiers().get("upgrade_speed"), c.tiers().get("upgrade_efficiency"),
+                c.tiers().get("upgrade_parallel")));
         assertEquals(3, c.tiers().get("alloy_ender"));
         assertEquals(2, c.tiers().get("motor"));
         assertEquals(1, c.tiers().get("gear"));
@@ -649,7 +656,7 @@ public class MaterialsTest {
                 Material.COBBLED_DEEPSLATE), c.bases());
         MaterialItems items = new MaterialItems(null, c);
         List<String> ids = items.ids();
-        assertEquals(60, ids.size());
+        assertEquals(63, ids.size());
         assertTrue(items.has("compressed_sand_x3"));
         assertFalse(items.has("coal_generator"));
         for (String locale : new String[] {"es", "en", "pt_BR"}) {
@@ -663,6 +670,20 @@ public class MaterialsTest {
         assertEquals("Adoquín comprimido ×3", resource("/lang/es.yml").getString("material.compressed_cobblestone_x3.name"));
         assertEquals("Compressed Cobblestone ×3", resource("/lang/en.yml").getString("material.compressed_cobblestone_x3.name"));
         assertEquals("Pedregulho compactado ×3", resource("/lang/pt_BR.yml").getString("material.compressed_cobblestone_x3.name"));
+    }
+
+    /** Una por ranura: cada ranura de mejora de una máquina lleva una sola. */
+    @Test void upgradesDoNotStack() throws Exception {
+        LangManager lang = mock(LangManager.class);
+        ItemMeta meta = mock(ItemMeta.class);
+        when(meta.getPersistentDataContainer()).thenReturn(mock(PersistentDataContainer.class));
+        MaterialItems items = new MaterialItems(lang, bundled());
+        try (var stacks = mockConstruction(ItemStack.class, (s, ctx) -> when(s.getItemMeta()).thenReturn(meta))) {
+            items.create("gear", 1);
+            verify(meta, never()).setMaxStackSize(any());
+            for (String id : Upgrades.IDS) items.create(id, 1);
+            verify(meta, times(3)).setMaxStackSize(1);
+        }
     }
 
     @Test void invalidEntriesAreSkipped() {

@@ -5,7 +5,6 @@ import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.MenuSkin;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.utilities.api.EnergySpec;
-import com.sack.rpgroll.utilities.api.ItemHandler;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.ChunkIndex;
 import com.sack.rpgroll.utilities.device.Device;
@@ -28,7 +27,7 @@ import java.util.concurrent.Executor;
 
 /**
  * Vista directa del inventario de un dispositivo. Ningún clic vanilla llega a las ranuras: todo se cancela y
- * depositar o retirar pasa por {@link ItemHandler}, así que ni shift, ni número, ni doble clic, ni arrastre
+ * depositar o retirar pasa por {@link SlotClicks}, así que ni shift, ni número, ni doble clic, ni arrastre
  * (este lo cancela GUIListener) pueden duplicar o perder ítems.
  */
 public final class DeviceMenu extends InventoryGUI implements DeviceGui {
@@ -115,11 +114,9 @@ public final class DeviceMenu extends InventoryGUI implements DeviceGui {
         }
         refresh();
         // La fila de abajo enseña estado y datos que cambian: con fondo dibujado, huecos con el ítem visible
-        setItem(base, new ItemBuilder(Material.COMPARATOR).setName(lang.component("menu.device.state",
-                "state", lang.raw("state." + device.state.name()))).build());
-        setItem(base + 2, new ItemBuilder(Material.PLAYER_HEAD).setName(lang.component(
-                "menu.device.owner", "owner", nameOf(device.owner))).build());
-        setItem(base + 4, infoItem());
+        setItem(base, stateItem(lang, device));
+        setItem(base + 2, ownerItem(lang, device));
+        setItem(base + 4, infoItem(lang, device));
         if (device.type instanceof ChargingStation) {
             setItem(base + 6, modeItem());
         }
@@ -146,7 +143,7 @@ public final class DeviceMenu extends InventoryGUI implements DeviceGui {
     @Override
     public void refreshEnergy() {
         if (device.type.energy() != null && !device.busy) {
-            setItem(view + 4, infoItem());
+            setItem(view + 4, infoItem(lang, device));
         }
     }
 
@@ -158,7 +155,18 @@ public final class DeviceMenu extends InventoryGUI implements DeviceGui {
                 .setLore(lang.component("menu.device.mode_hint")).build();
     }
 
-    private ItemStack infoItem() {
+    static ItemStack stateItem(LangManager lang, Device d) {
+        return new ItemBuilder(Material.COMPARATOR).setName(lang.component("menu.device.state",
+                "state", lang.raw("state." + d.state.name()))).build();
+    }
+
+    static ItemStack ownerItem(LangManager lang, Device d) {
+        return new ItemBuilder(Material.PLAYER_HEAD).setName(lang.component(
+                "menu.device.owner", "owner", nameOf(d.owner))).build();
+    }
+
+    /** Tipo, nivel, posición y energía. */
+    static ItemStack infoItem(LangManager lang, Device device) {
         List<Component> info = new java.util.ArrayList<>(List.of(
                 lang.component("menu.device.info_type", "type", UtilitiesItems.typeName(lang, device.type.id())),
                 lang.component("menu.device.info_tier", "tier", device.type.tier()),
@@ -189,7 +197,8 @@ public final class DeviceMenu extends InventoryGUI implements DeviceGui {
             return;
         }
         if (raw < view) {
-            deviceSlot(event, raw);
+            SlotClicks.device(event, player, device, raw);
+            refresh();
         } else if (raw == view + 6 && device.type instanceof ChargingStation station
                 && (event.getClick().isLeftClick() || event.getClick().isRightClick())) {
             station.toggleMode(device);
@@ -201,70 +210,11 @@ public final class DeviceMenu extends InventoryGUI implements DeviceGui {
         }
     }
 
-    /** Solo clic simple y shift; número, doble clic, soltar y mano secundaria se ignoran (ya cancelados). */
-    private void deviceSlot(InventoryClickEvent event, int slot) {
-        ItemHandler h = device.inventory;
-        switch (event.getClick()) {
-            case LEFT, RIGHT -> {
-                ItemStack cursor = event.getCursor();
-                if (cursor != null && !cursor.isEmpty()) {
-                    int amount = event.getClick().isLeftClick() ? cursor.getAmount() : 1;
-                    int in = h.insert(cursor.asQuantity(amount), false);
-                    if (in > 0) {
-                        int rest = cursor.getAmount() - in;
-                        player.setItemOnCursor(rest <= 0 ? null : cursor.asQuantity(rest));
-                        device.markDirty();
-                    }
-                } else {
-                    ItemStack there = h.get(slot);
-                    if (there.isEmpty()) {
-                        return;
-                    }
-                    int amount = event.getClick().isLeftClick() ? there.getAmount() : (there.getAmount() + 1) / 2;
-                    ItemStack got = h.extract(slot, amount, false);
-                    if (!got.isEmpty()) {
-                        player.setItemOnCursor(got);
-                        device.markDirty();
-                    }
-                }
-            }
-            case SHIFT_LEFT, SHIFT_RIGHT -> {
-                ItemStack there = h.get(slot);
-                if (there.isEmpty()) {
-                    return;
-                }
-                // Se mira cuánto cabe en el jugador y solo eso se retira: lo que no cabe se queda en el dispositivo.
-                ItemStack sim = h.extract(slot, there.getAmount(), true);
-                int want = sim.getAmount(); // addItem muta el argumento (rellenar pilas parciales): se lee antes
-                int left = player.getInventory().addItem(sim).values().stream().mapToInt(ItemStack::getAmount).sum();
-                int moved = want - left;
-                if (moved > 0) {
-                    h.extract(slot, moved, false);
-                    device.markDirty();
-                }
-            }
-            default -> { }
-        }
-        refresh();
-    }
-
-    /** Shift+clic en el inventario del jugador: lo que cabe entra por {@link ItemHandler#insert}. */
+    /** Shift+clic en el inventario del jugador. */
     @Override
     public void handlePlayerInventoryClick(InventoryClickEvent event) {
-        if (event.getAction() != InventoryAction.MOVE_TO_OTHER_INVENTORY || gone()) {
-            return;
+        if (event.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY && !gone() && SlotClicks.player(event, device)) {
+            refresh();
         }
-        ItemStack stack = event.getCurrentItem();
-        if (stack == null || stack.isEmpty()) {
-            return;
-        }
-        int in = device.inventory.insert(stack, false);
-        if (in <= 0) {
-            return;
-        }
-        int rest = stack.getAmount() - in;
-        event.setCurrentItem(rest <= 0 ? null : stack.asQuantity(rest));
-        device.markDirty();
-        refresh();
     }
 }

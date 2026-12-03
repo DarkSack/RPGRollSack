@@ -1,0 +1,351 @@
+package com.sack.rpgroll.utilities.machine;
+
+import com.sack.rpgroll.utilities.api.DeviceState;
+import com.sack.rpgroll.utilities.api.DeviceView;
+import com.sack.rpgroll.utilities.api.EnergyRole;
+import com.sack.rpgroll.utilities.api.EnergySpec;
+import com.sack.rpgroll.utilities.api.MachineSpec;
+import com.sack.rpgroll.utilities.device.BlockPos;
+import com.sack.rpgroll.utilities.device.Device;
+import com.sack.rpgroll.utilities.device.DeviceInventory;
+import com.sack.rpgroll.utilities.device.FakeStacks;
+import com.sack.rpgroll.utilities.energy.EnergyConfig;
+import com.sack.rpgroll.utilities.recipe.MachineRecipes;
+import com.sack.rpgroll.utilities.recipe.RecipeItems;
+import com.sack.rpgroll.utilities.recipe.UtilRecipe;
+import com.sack.rpgroll.utilities.recipe.UtilRecipe.Part;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class MachineTypeTest {
+    private static final UtilRecipe IRON = recipe("crusher/raw_iron", 2000, 100, new Part("dust_iron", 2), new Part("RAW_IRON", 1));
+    private static final Set<String> MATERIALS = Set.of("dust_iron", "dust_coal", "ingot_steel", Upgrades.SPEED,
+            Upgrades.EFFICIENCY, Upgrades.PARALLEL);
+
+    private final FakeStacks stacks = new FakeStacks();
+    private int created; // cuántos ítems nuestros se crearon
+    private final RecipeItems items = new RecipeItems(
+            id -> {
+                created++;
+                return MATERIALS.contains(id) ? Optional.of(stacks.of("PAPER#" + id, 1)) : Optional.empty();
+            },
+            s -> Optional.of(stacks.kind(s)).filter(k -> k.startsWith("PAPER#")).map(k -> k.substring(6)).filter(MATERIALS::contains),
+            s -> stacks.kind(s).startsWith("PAPER#"), m -> stacks.of(m.name(), 1), stacks);
+    private MachineRecipes recipes = new MachineRecipes(List.of(IRON));
+    private final List<DeviceView> pushed = new ArrayList<>();
+    private MachineType type = type(new MachineSpec("crusher", 2, 3, false));
+    private Device d = device();
+
+    MachineTypeTest() {
+        stacks.max = k -> k.startsWith("PAPER#upgrade_") ? 1 : 64;
+    }
+
+    private static UtilRecipe recipe(String id, long energy, int ticks, Part out, Part... in) {
+        return new UtilRecipe(id, "crusher", 2, 0, List.of(in), out, energy, ticks);
+    }
+
+    private MachineType type(MachineSpec spec) {
+        return new MachineType(spec, EnergyConfig.DEFAULTS, () -> recipes, () -> items, pushed::add);
+    }
+
+    private Device device() {
+        Device out = new Device(UUID.randomUUID(), type, new BlockPos("w", 0, 64, 0), UUID.randomUUID(), "PRIVATE",
+                DeviceState.OFF, new HashMap<>(), new DeviceInventory(type.inventorySize(), stacks));
+        EnergySpec.setStored(out, 100_000);
+        return out;
+    }
+
+    private int put(String kind, int amount) {
+        return d.inventory.insert(stacks.of(kind, amount), false);
+    }
+
+    private void upgrades(String id, int n) {
+        for (int i = 0; i < n; i++) assertEquals(1, put("PAPER#" + id, 1));
+    }
+
+    /** Cuántos hay de ese tipo entre dos ranuras. */
+    private int count(String kind, int from, int to) {
+        int n = 0;
+        for (int i = from; i < to; i++) {
+            var s = d.inventory.get(i);
+            if (s.getAmount() > 0 && kind.equals(stacks.kind(s))) n += s.getAmount();
+        }
+        return n;
+    }
+
+    private int in(String kind) { return count(kind, 0, 6); }
+    private int out(String kind) { return count(kind, 6, 12); }
+
+    private void tick(int times) {
+        for (int i = 0; i < times; i++) type.tick(d, 10);
+    }
+
+    private void fillOutput(String kind, int slots) {
+        for (int i = 0; i < slots; i++) assertTrue(d.inventory.insertAll(List.of(stacks.of(kind, 64)), 6, 12, false));
+    }
+
+    @Test void theTypeFollowsItsSpecAndItsTier() {
+        assertEquals("crusher", type.id());
+        assertEquals(2, type.tier());
+        assertEquals(18, type.inventorySize());
+        assertEquals(10, type.tickInterval());
+        assertFalse(type.essential());
+        assertEquals(new EnergySpec(100_000, 500, 0, EnergyRole.CONSUMER, 0), type.energy());
+        assertEquals("rpgroll_utilities:crusher_on", type.model(DeviceState.PROCESSING));
+        assertNull(type.model(DeviceState.NO_ENERGY));
+        assertThrows(IllegalArgumentException.class, () -> new MachineSpec("x", 4, 1, false));
+        assertThrows(IllegalArgumentException.class, () -> new MachineSpec("x", 0, 1, false));
+        assertThrows(IllegalArgumentException.class, () -> new MachineSpec("x", 1, 0, false));
+        assertThrows(IllegalArgumentException.class, () -> new MachineSpec("x", 1, 7, false));
+    }
+
+    @Test void oneOperationTakesExactTimeAndEnergy() {
+        assertEquals(1, put("RAW_IRON", 1));
+        tick(9);
+        assertEquals(DeviceState.PROCESSING, d.state());
+        assertEquals(1, in("RAW_IRON")); // lo que se procesa sigue a la vista hasta el final
+        assertEquals(0, out("PAPER#dust_iron"));
+        assertEquals(98_200, EnergySpec.stored(d));
+        tick(1);
+        assertEquals(0, in("RAW_IRON"));
+        assertEquals(2, out("PAPER#dust_iron"));
+        assertEquals(98_000, EnergySpec.stored(d));
+        assertNull(d.data(MachineType.JOB));
+        tick(1);
+        assertEquals(DeviceState.NO_INPUT, d.state());
+        assertEquals(98_000, EnergySpec.stored(d));
+        assertEquals(11, pushed.size()); // empuja en cada tick, también parada
+    }
+
+    @Test void bigElapsedDoesSeveralOperations() {
+        put("RAW_IRON", 5);
+        type.tick(d, 250);
+        assertEquals(3, in("RAW_IRON"));
+        assertEquals(4, out("PAPER#dust_iron"));
+        assertEquals(95_000, EnergySpec.stored(d));
+        assertEquals(50, MachineJob.decode(d.data(MachineType.JOB)).progress());
+    }
+
+    @Test void stopsAndResumesWithoutEnergy() {
+        put("RAW_IRON", 1);
+        EnergySpec.setStored(d, 1000);
+        tick(6);
+        assertEquals(DeviceState.NO_ENERGY, d.state());
+        assertEquals(0, EnergySpec.stored(d));
+        assertEquals(50, MachineJob.decode(d.data(MachineType.JOB)).progress());
+        EnergySpec.setStored(d, 1000);
+        tick(5);
+        assertEquals(2, out("PAPER#dust_iron"));
+        assertEquals(0, EnergySpec.stored(d));
+    }
+
+    @Test void fullOutputConsumesNothing() {
+        fillOutput("SAND", 6);
+        put("RAW_IRON", 3);
+        tick(5);
+        assertEquals(DeviceState.OUTPUT_FULL, d.state());
+        assertEquals(3, in("RAW_IRON"));
+        assertEquals(100_000, EnergySpec.stored(d));
+        assertNull(d.data(MachineType.JOB));
+    }
+
+    /** Parada por salida llena, una máquina prueba cada receta una vez por tick, no una por ranura y por operación. */
+    @Test void aFullOutputCostsLittle() {
+        fillOutput("SAND", 6);
+        upgrades(Upgrades.PARALLEL, 3);
+        assertEquals(192, put("RAW_IRON", 192));
+        created = 0;
+        tick(1);
+        assertEquals(DeviceState.OUTPUT_FULL, d.state());
+        assertEquals(1, created);
+    }
+
+    @Test void parallelShrinksToFit() {
+        fillOutput("SAND", 5);
+        assertTrue(d.inventory.insertAll(List.of(stacks.of("PAPER#dust_iron", 60)), 6, 12, false)); // caben 4
+        upgrades(Upgrades.PARALLEL, 3);
+        put("RAW_IRON", 10);
+        tick(1);
+        assertEquals(new MachineJob("crusher/raw_iron", 2, 100, 40, 10), MachineJob.decode(d.data(MachineType.JOB)));
+        tick(9);
+        assertEquals(8, in("RAW_IRON"));
+        assertEquals(64, out("PAPER#dust_iron"));
+        assertEquals(96_000, EnergySpec.stored(d));
+        tick(1);
+        assertEquals(DeviceState.OUTPUT_FULL, d.state());
+    }
+
+    @Test void lateInputsDoNotRideAlong() {
+        upgrades(Upgrades.PARALLEL, 3);
+        put("RAW_IRON", 1);
+        tick(9);
+        put("RAW_IRON", 63);
+        tick(1);
+        assertEquals(63, in("RAW_IRON"));
+        assertEquals(2, out("PAPER#dust_iron"));
+        assertEquals(98_000, EnergySpec.stored(d));
+    }
+
+    @Test void upgradesApplyToTheNextJob() {
+        put("RAW_IRON", 2);
+        tick(5);
+        upgrades(Upgrades.SPEED, 4);
+        tick(4);
+        assertEquals(0, out("PAPER#dust_iron"));
+        tick(1); // la primera, en sus 100 ticks
+        assertEquals(2, out("PAPER#dust_iron"));
+        assertEquals(98_000, EnergySpec.stored(d));
+        tick(1);
+        assertEquals(new MachineJob("crusher/raw_iron", 1, 44, 56, 10), MachineJob.decode(d.data(MachineType.JOB)));
+    }
+
+    @Test void removedInputsCancelTheJob() {
+        put("RAW_IRON", 1);
+        tick(5);
+        d.inventory.extract(0, 1, false);
+        tick(1);
+        assertNull(d.data(MachineType.JOB));
+        assertEquals(0, out("PAPER#dust_iron"));
+        assertEquals(DeviceState.NO_INPUT, d.state());
+        assertEquals(99_000, EnergySpec.stored(d)); // lo gastado no vuelve, como en un horno
+    }
+
+    /** Quitar parte de lo que se procesa en paralelo: se hacen solo las que quedan. */
+    @Test void removingSomeInputsFinishesTheRest() {
+        upgrades(Upgrades.PARALLEL, 3);
+        put("RAW_IRON", 4);
+        tick(5);
+        d.inventory.extract(0, 3, false);
+        tick(5);
+        assertEquals(0, in("RAW_IRON"));
+        assertEquals(2, out("PAPER#dust_iron"));
+    }
+
+    @Test void vanishedRecipeDropsTheJob() {
+        put("RAW_IRON", 1);
+        tick(5);
+        recipes = new MachineRecipes(List.of());
+        tick(20);
+        assertNull(d.data(MachineType.JOB));
+        assertEquals(1, in("RAW_IRON"));
+        assertEquals(0, out("PAPER#dust_iron"));
+        assertEquals(99_000, EnergySpec.stored(d));
+    }
+
+    /** Una recarga cambia la salida a mitad: si ya no cabe, espera terminada y nada se pierde. */
+    @Test void aFinishedJobWaitsIfItsNewOutputDoesNotFit() {
+        fillOutput("SAND", 5);
+        assertTrue(d.inventory.insertAll(List.of(stacks.of("PAPER#dust_iron", 62)), 6, 12, false));
+        put("RAW_IRON", 1);
+        tick(5);
+        recipes = new MachineRecipes(List.of(recipe("crusher/raw_iron", 2000, 100, new Part("dust_iron", 3), new Part("RAW_IRON", 1))));
+        tick(6);
+        assertEquals(DeviceState.OUTPUT_FULL, d.state());
+        assertEquals(1, in("RAW_IRON"));
+        assertEquals(98_000, EnergySpec.stored(d));
+        d.inventory.extract(11, 10, false);
+        tick(1);
+        assertEquals(0, in("RAW_IRON"));
+        assertEquals(55, out("PAPER#dust_iron"));
+        assertEquals(98_000, EnergySpec.stored(d));
+    }
+
+    @Test void resumesAfterReload() {
+        put("RAW_IRON", 1);
+        tick(5);
+        d = Device.fromRow(d.toRow(), type, stacks);
+        tick(4);
+        assertEquals(0, out("PAPER#dust_iron"));
+        tick(1);
+        assertEquals(2, out("PAPER#dust_iron"));
+        assertEquals(98_000, EnergySpec.stored(d));
+    }
+
+    @Test void corruptJobStartsOver() {
+        put("RAW_IRON", 1);
+        d.data(MachineType.JOB, "crusher/raw_iron|99|1|0|1");
+        tick(9);
+        assertEquals(0, out("PAPER#dust_iron"));
+        tick(1);
+        assertEquals(2, out("PAPER#dust_iron"));
+    }
+
+    /** Si la de la primera ranura no cabe, se hace la de la siguiente. */
+    @Test void aBlockedRecipeDoesNotStopTheOthers() {
+        recipes = new MachineRecipes(List.of(IRON, recipe("crusher/stone", 2000, 100, new Part("SAND", 1), new Part("STONE", 1))));
+        fillOutput("SAND", 5);
+        assertTrue(d.inventory.insertAll(List.of(stacks.of("SAND", 10)), 6, 12, false));
+        put("RAW_IRON", 1);
+        put("STONE", 1);
+        tick(10);
+        assertEquals(1, in("RAW_IRON"));
+        assertEquals(331, out("SAND"));
+    }
+
+    @Test void severalIngredientsAndSplitStacksAreCounted() {
+        recipes = new MachineRecipes(List.of(recipe("crusher/steel", 0, 10, new Part("ingot_steel", 2), new Part("dust_iron", 70),
+                new Part("dust_coal", 1))));
+        EnergySpec.setStored(d, 0); // sin coste no necesita energía
+        put("PAPER#dust_iron", 64);
+        put("PAPER#dust_coal", 2);
+        tick(3);
+        assertEquals(DeviceState.NO_INPUT, d.state());
+        put("PAPER#dust_iron", 10);
+        tick(1);
+        assertEquals(2, out("PAPER#ingot_steel"));
+        assertEquals(4, in("PAPER#dust_iron"));
+        assertEquals(1, in("PAPER#dust_coal"));
+    }
+
+    @Test void slotsOnlyTakeWhatTheyShould() {
+        assertEquals(0, put("RAW_IRON#renamed", 1));
+        assertEquals(0, put("SAND", 1)); // sin receta aquí
+        assertEquals(0, put("PAPER#battery", 1));
+        for (int slot = 0; slot < 18; slot++) {
+            assertEquals(slot < 3, type.accepts(d, slot, stacks.of("RAW_IRON", 1)), "mineral en " + slot);
+            assertEquals(slot >= 12 && slot < 16, type.accepts(d, slot, stacks.of("PAPER#" + Upgrades.SPEED, 1)), "mejora en " + slot);
+            assertFalse(type.accepts(d, slot, stacks.of("PAPER#dust_iron", 1)));
+        }
+        assertEquals(192, put("RAW_IRON", 250));
+        for (int i = 0; i < 4; i++) assertEquals(1, put("PAPER#" + Upgrades.SPEED, 1));
+        assertEquals(0, put("PAPER#" + Upgrades.SPEED, 1));
+    }
+
+    @Test void oneSlotPerIngredientLeavesRoomForTheRest() {
+        recipes = new MachineRecipes(List.of(recipe("crusher/steel", 0, 10, new Part("ingot_steel", 2), new Part("dust_iron", 2),
+                new Part("dust_coal", 2))));
+        type = type(new MachineSpec("crusher", 2, 3, true));
+        d = device();
+        assertEquals(64, put("PAPER#dust_iron", 64));
+        assertEquals(0, put("PAPER#dust_iron", 64));
+        assertEquals(64, put("PAPER#dust_coal", 64));
+        d.inventory.extract(0, 10, false);
+        assertEquals(10, put("PAPER#dust_iron", 64)); // en su ranura sí se completa
+    }
+
+    @Test void parallelUpgradesMultiplyOutputAndCostAlike() {
+        upgrades(Upgrades.PARALLEL, 4);
+        put("RAW_IRON", 9);
+        tick(10);
+        assertEquals(8, out("PAPER#dust_iron")); // 4 a la vez, nunca 5
+        assertEquals(92_000, EnergySpec.stored(d));
+    }
+
+    @Test void nothingIsMarkedDirtyWhileIdle() {
+        tick(1);
+        d.dirty = false;
+        tick(5);
+        assertFalse(d.dirty);
+        put("RAW_IRON", 1);
+        tick(1);
+        assertTrue(d.dirty);
+    }
+}

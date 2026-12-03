@@ -1,8 +1,34 @@
 # RPGRoll Utilities — Estado del desarrollo
 
-Última actualización: 2026-12-02.
+Última actualización: 2026-12-03.
 
-## Fase actual: 3 · Recetas y mesas — probada en el banco y en el cliente; en main, sin publicar
+## Fase actual: 4A · Primeras cinco máquinas — probada en el banco y en el cliente; sin commit
+
+Módulo nuevo `utilities-machines` (0.1.0) y cambios en `utilities`, en el worktree `rpgroll-utilities-f4`, sin commit. 587
+pruebas unitarias en verde. Jars de desarrollo compilados con permiso de Sack el 2026-12-02 y probados en el banco
+`utilities-qa-f4` y con el cliente de Sack el 2026-12-03 (`QA.md`, «Fase 4A»). Sack aprobó el arte ese día. La revisión final no encontró fallos críticos; los dos
+importantes (coste de una cadena llena y guardados de más al descargar chunks) y un desbordamiento están corregidos con
+pruebas.
+
+| Criterio de aceptación (PROJECT_PLAN) | Estado |
+|---|---|
+| 100 máquinas procesando a la vez con MSPT medido | Hecho en 26.1.2: +0,22 ms de media, y +0,5 ms con todas llenas (`perf/fase4.md`) |
+| Una mejora de velocidad sube el consumo según la tabla | Hecho: unitarias y banco, con 0 a 4 mejoras |
+| No hay multiplicadores ilimitados | Hecho: paralelo hasta 4, duración mínima de 5 ticks y control de recetas con ganancia al cargar |
+| Mejoras y caras configurables | Hecho con bots y en el cliente (meter con Mayús+clic, solo con bots) |
+
+### Pendientes de la fase 4A
+- Sin ver en el cliente: Mayús+clic para meter ítems (lo cubren los bots), una cadena montada desde cero y la
+  fundidora, la compactadora y la prensa encendidas.
+- Para después (Sack, 2026-12-03): piezas que se mueven mientras la máquina trabaja (engranaje, pistón, rodillos), con un
+  segundo ItemDisplay y transformaciones interpoladas, solo con jugadores cerca. Hoy solo hay texturas animadas.
+- Lo decide Sack: si en una máquina pública cualquiera puede llevarse las mejoras y cambiar las caras, como ahora.
+- Si la base rechaza un guardado y el servidor cae antes del siguiente (30 s), un paso entre máquinas puede quedar a medias
+  (`SECURITY.md`).
+- Sin medir: 26.3, MariaDB y jugadores a la vez.
+- Faltan commit, jar de venta y tienda: no autorizados. La venta llega con las 41 máquinas (4A a 4E, `PROJECT_PLAN.md`).
+
+## Fase 3 · Recetas y mesas — probada en el banco y en el cliente; en main y en GitHub, sin publicar
 
 Código de la fase 3 en main (880f27f7; el jar aún dice 0.1.0). 469 pruebas unitarias en
 verde. Jars de desarrollo compilados con permiso de Sack el 2026-12-01 y el 2026-12-02 (el segundo, con el cierre por
@@ -27,7 +53,7 @@ Sack aprobó el arte de las mesas el 2026-12-01 y el de los fondos de los menús
   sin su modelo (`RecipeGUI.java:115`).
 - `menus.pack: auto` solo pone los fondos con SackResourcePack; sin él, los menús son cofres normales.
 - La 0.3.0 y la versión del jar están sin decidir: el jar sigue diciendo 0.1.0.
-- Commit en main el 2026-12-02, con permiso de Sack. Sin push, sin jar de venta y sin tienda: no autorizados todavía.
+- En main y en GitHub desde el 2026-12-02 (880f27f7 y 845a988c), con permiso de Sack. Sin jar de venta y sin tienda.
 
 ## Fase 2 · Energía y materiales — probada en el cliente, con F1–F5 corregidos; en main y en GitHub, sin publicar
 
@@ -105,7 +131,7 @@ Código de la fase 1 en el módulo `utilities` (versión 0.1.0, sin publicar). J
 
 ## Código
 
-Módulo `utilities` (0.1.0). Solo existe el jar de desarrollo, que se salta la licencia con `-Drpgroll.devmode=true`.
+Módulos `utilities` y `utilities-machines` (0.1.0). Solo existen los jars de desarrollo, que se saltan la licencia con `-Drpgroll.devmode=true`.
 
 ## Bloqueos y riesgos conocidos
 
@@ -115,6 +141,11 @@ Módulo `utilities` (0.1.0). Solo existe el jar de desarrollo, que se salta la l
 - Main corre Paper 26.1.2 por EssentialsX: Utilities se compila contra la API 26.1.1, igual que el resto.
 
 ## Registro
+
+- 2026-12-02/03: fase 4A (cinco máquinas).
+  - Tareas 1–7 en el worktree `rpgroll-utilities-f4` y revisión final de un revisor nuevo (587 pruebas).
+  - Banco `utilities-qa-f4`: todo PASS en 26.1.2 con bots y por RCON en 26.3.
+  - Cliente de Sack el 2026-12-03: PASS en modelos, menús, caras, progreso y mejoras; Mayús+clic sin ver.
 
 - 2026-11-30 a 2026-12-02: fase 3 (recetas y mesas).
   - Tareas 1–7 con subagentes en el worktree `rpgroll-utilities-f3` y revisión final cerrada (465 pruebas).

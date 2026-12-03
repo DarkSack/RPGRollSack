@@ -5,6 +5,31 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 
 ## Sin publicar
 
+### Fase 4A (sin publicar): primeras cinco máquinas
+
+Plugin nuevo, **RPGRoll-Utilities-Machines**, que necesita RPGRoll-Utilities. Ninguno de los dos está a la venta ni en la
+tienda; la venta llega cuando estén las 41 máquinas. Resultados en `QA.md`, «Fase 4A».
+
+- Cinco máquinas con energía: horno eléctrico (T1), trituradora, fundidora de aleaciones, compactadora y prensa industrial
+  (T2). Se fabrican en las mesas, guardan su contenido, su progreso y su energía al romperlas, y tienen modelo apagado y
+  encendido.
+- Tres mejoras de un nivel: velocidad y eficiencia (T2) y paralelo (T3). Cada máquina tiene cuatro ranuras. Las repetidas
+  rinden cada vez menos (`BALANCE.md`).
+- Caras: cada lado de una máquina es entrada, salida o está cerrado. La salida pasa sola a la máquina pegada, si los dos
+  dueños pueden usar la del otro.
+- Menús de máquina y de caras, con fondo dibujado.
+- `machines.yml` (en la carpeta del plugin nuevo) con las 58 recetas de las máquinas y las 8 de fabricación. Se aplica con
+  `/rpgu reload`. Una receta mala se omite con su motivo, también si con otras daría vueltas creando ítems; un archivo que
+  no se puede leer conserva las recetas anteriores.
+- El visor básico y RPGRoll-Recipes enseñan las recetas de las máquinas con su tiempo y su energía.
+- API: `registerMachine`, `registerRecipes` y `registerTexts`, para que una expansión añada máquinas sin tocar la base.
+- Arreglado: el idioma de `config.yml` se aplica desde el arranque, sin esperar a un `/rpgu reload`.
+- Nota de actualización: sin migraciones. Un `materials.yml` que ya exista no se modifica, así que le faltan las tres
+  mejoras: añade a mano `upgrade_speed: 2`, `upgrade_efficiency: 2` y `upgrade_parallel: 3`, o borra el archivo si no lo
+  habías tocado. Si quitas el plugin de las máquinas, las colocadas se quedan quietas con su contenido en la base y vuelven
+  al ponerlo otra vez. Mientras no esté, su bloque es una rejilla de cobre normal: si alguien la pica, la máquina queda
+  rota y un administrador la recupera con `/rpgu machine recover <id>`.
+
 ### Fase 3 (sin publicar): recetas y mesas
 
 Todo lo de las fases 1–3 se fabrica sin comandos. Probado en el banco (26.1.2 con bots y 26.3 por RCON) y en el

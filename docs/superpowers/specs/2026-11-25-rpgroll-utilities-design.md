@@ -286,6 +286,8 @@ Están en PROJECT_PLAN.md, con criterios de aceptación. Resumen:
 - Fases 1–14: el orden del prompt, con dos cambios:
   - Materiales se adelanta a la Fase 2, junto a Energía, porque todas las recetas los necesitan.
   - Bedrock sale de la Fase 13.
+- La fase 4 va en cinco partes (Sack, 2026-12-02): 4A motor, mejoras, caras y cinco máquinas; 4B fluidos y sus ocho
+  máquinas, con la lavadora; 4C las demás de recetas; 4D las que tocan el mundo o las entidades; 4E multibloques.
 - Cada fase se baja a uno o varios planes de implementación (superpowers:writing-plans) y se ejecuta
   tarea por tarea con revisión.
 - Cada fase termina con pruebas, una compilación (con el OK de Sack), una prueba en el banco Docker
@@ -318,7 +320,8 @@ Están en PROJECT_PLAN.md, con criterios de aceptación. Resumen:
      en `machines/` en la fase 9 y una versión nueva de Machines.
    - En FEATURES.md esas filas quedan como «Bloqueado — cubierto por …».
 6. **Publicación por tandas.**
-   - La primera venta, en acceso anticipado, sale tras la Fase 4: base + Machines.
+   - La primera venta, en acceso anticipado, sale tras la Fase 4: base + Machines. Desde el 2026-12-02 eso quiere
+     decir con las 41 máquinas del catálogo, es decir, al acabar la parte 4E.
    - Después sale cada expansión al cerrar su fase.
    - Consecuencia: el esquema de datos es estable desde la Fase 1. Las migraciones van solo hacia
      delante y no rompen datos de jugadores.

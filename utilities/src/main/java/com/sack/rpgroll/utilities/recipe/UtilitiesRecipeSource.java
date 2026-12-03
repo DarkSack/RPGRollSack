@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 import java.util.logging.Logger;
 
 /**
- * Las recetas de las mesas para RPGRoll-Recipes. El id es la clave de Bukkit de la receta vanilla (primera mesa y
+ * Las recetas de las mesas y de las máquinas para RPGRoll-Recipes. El id es la clave de Bukkit de la receta vanilla (primera mesa y
  * compresión) y por eso sustituye a la que el visor leería del registro, que solo conoce materiales. Lee el registro
  * vigente en cada llamada: lo que cambia {@code /rpgu reload} sale al rehacer el índice.
  */
@@ -85,7 +85,9 @@ public final class UtilitiesRecipeSource implements RecipeSource {
         if (r.energy() > 0) {
             b.note(lang.raw("menu.table.cost", "energy", UtilitiesItems.number(r.energy())));
         }
-        if (r.tier() == 1 || r.tier() == 2) {
+        if (r.ticks() > 0) {
+            b.note(lang.raw("recipe_viewer.time", "seconds", r.seconds()));
+        } else if (r.tier() == 1 || r.tier() == 2) {
             b.note(lang.raw("recipe_viewer.higher_tables"));
         }
         return b.build();

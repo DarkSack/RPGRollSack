@@ -64,6 +64,17 @@ access:
   private: "Private"
   trusted: "Trusted"
   public: "Public"
+face:
+  north: "North"
+  south: "South"
+  east: "East"
+  west: "West"
+  up: "Up"
+  down: "Down"
+face_mode:
+  in: "Input"
+  out: "Output"
+  "off": "Closed"
 menu:
   back: "&eBack"
   main:
@@ -118,6 +129,20 @@ menu:
       ingredients: "&cYou are missing ingredients."
       energy: "&cThe table does not have enough energy."
       space: "&cYou do not have enough inventory space."
+  machine:
+    title: "{type}"
+    progress: "&eProgress: &f{percent}%"
+    operations: "&7At once: &f{count}"
+    power: "&7Uses: &f{energy} RE per tick"
+    stopped: "&cStopped: &f{state}"
+    faces: "&eSides"
+    faces_hint: "&7Click to choose where items go in and out."
+  faces:
+    title: "Machine sides"
+    face: "&e{face}: &f{mode}"
+    neighbour: "&7Next to it: &f{type}"
+    nobody: "&7There is no device next to it."
+    hint: "&7Click to change."
   recipes:
     title: "Recipe book"
     hint: "&7Click: how it is made · Right click: what it is used for"
@@ -202,14 +227,18 @@ rpgu:
     energy: "energy.yml: '{key}' is not valid; the default is used."
     lang_missing: "Missing text {key}."
     recipe:
-      id: "recipes.yml: '{recipe}' has an invalid or reserved id; skipped."
-      tier: "recipes.yml: '{recipe}' has no whole tier from 1 to 3; skipped."
-      ingredients: "recipes.yml: '{recipe}' has invalid ingredients (1 to 9, amount 1 to 64, only materials, compressed or vanilla); skipped."
-      output: "recipes.yml: '{recipe}' has an output that does not exist; skipped."
-      amount: "recipes.yml: '{recipe}' has no whole amount from 1 to 64; skipped."
-      energy: "recipes.yml: '{recipe}' has an invalid energy (0 up to the table's buffer, and 0 at tier 1)."
-      cycle: "recipes.yml: '{recipe}' depends on itself through other recipes; skipped."
-      yaml: "{recipe}: the file could not be read or its 'recipes' section is missing (it must be a map; {} when there are no recipes)."
+      id: "{file}: '{recipe}' has an invalid or reserved id; skipped."
+      tier: "{file}: '{recipe}' has no whole tier from 1 to 3; skipped."
+      ingredients: "{file}: '{recipe}' has invalid ingredients (1 to 9, or the machine's inputs; amount 1 to 64, only materials, compressed or vanilla); skipped."
+      output: "{file}: '{recipe}' has an output that does not exist; skipped."
+      amount: "{file}: '{recipe}' has no whole amount from 1 to 64; skipped."
+      energy: "{file}: '{recipe}' has an invalid energy (0 up to the buffer of the table or machine, and 0 at the tier 1 table; in a machine, at most 1/20 of the buffer per tick); skipped."
+      cycle: "{file}: '{recipe}' depends on itself through other recipes; skipped."
+      machine: "{file}: '{recipe}' is a machine that is not registered or has an unknown import; skipped entirely."
+      ticks: "{file}: '{recipe}' has no whole time from 5 to 72000 ticks; skipped."
+      conflict: "{file}: '{recipe}' uses the same ingredients as another recipe of its machine; skipped."
+      gain: "{file}: '{recipe}' closes a loop of recipes that creates items; skipped."
+      yaml: "{file}: the file could not be read or its 'recipes' or 'machines' section is missing (it must be a map; {} when there are no recipes)."
   backup:
     done: "&aBackup created: &f{name}"
     failed: "&cBackup failed: {error}"
@@ -335,6 +364,12 @@ material:
     name: "Energy Crystal"
   alloy_ender:
     name: "Ender Alloy"
+  upgrade_speed:
+    name: "Speed Upgrade"
+  upgrade_efficiency:
+    name: "Efficiency Upgrade"
+  upgrade_parallel:
+    name: "Parallel Upgrade"
   compressed_cobblestone_x1:
     name: "Compressed Cobblestone ×1"
   compressed_cobblestone_x2:
@@ -396,4 +431,5 @@ material:
   compressed_cobbled_deepslate_x5:
     name: "Compressed Cobbled Deepslate ×5"
 recipe_viewer:
+  time: "&7Time: &f{seconds} s"
   higher_tables: "&7Also at the higher tables"

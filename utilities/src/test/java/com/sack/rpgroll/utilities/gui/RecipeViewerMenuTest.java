@@ -525,6 +525,23 @@ class RecipeViewerMenuTest {
         assertEquals(List.of("menu.recipes.tier tier 1", "menu.recipes.counter n 1 total 1"), stationLore());
     }
 
+    @Test void viewerShowsMachineTime() {
+        recipes = new RecipeRegistry(List.of(machine("mill/a", "a", 100), machine("mill/b", "b", 50)));
+        RecipeViewerMenu menu = open("");
+        click(menu, 0, ClickType.LEFT);
+        assertEquals(List.of("mill"), stationAsks);
+        assertEquals(List.of("menu.recipes.tier tier 2", "menu.table.cost energy 1,500", "recipe_viewer.time seconds 5",
+                "menu.recipes.counter n 1 total 1"), stationLore());
+
+        click(menu, BACK, ClickType.LEFT);
+        click(menu, 1, ClickType.LEFT);
+        assertEquals("recipe_viewer.time seconds 2.5", stationLore().get(2));
+    }
+
+    private static UtilRecipe machine(String id, String output, int ticks) {
+        return new UtilRecipe(id, "mill", 2, 0, List.of(new Part("IRON_INGOT", 1)), new Part(output, 1), 1500, ticks);
+    }
+
     @Test void vanillaStationIsTheCraftingTableWithOnlyTheCounter() {
         recipes = new RecipeRegistry(List.of(FirstTableRecipe.recipe()));
         RecipeViewerMenu menu = open("");

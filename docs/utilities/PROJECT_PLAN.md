@@ -1,6 +1,6 @@
 # RPGRoll Utilities — Plan del proyecto
 
-Estado: Fase 0 en curso (2026-11-25). Diseño:
+Estado: fases 1–3 cerradas y en main; fase 4 en curso, por partes (2026-12-02). Diseño:
 `docs/superpowers/specs/2026-11-25-rpgroll-utilities-design.md`.
 
 ## Reglas de trabajo
@@ -45,6 +45,22 @@ Estado: Fase 0 en curso (2026-11-25). Diseño:
 | 13 | Pulido visual | Modelos definitivos, estados por máquina, fondos de todos los menús y capturas | Revisión en el cliente real de Sack. |
 | 14 | Optimización y lanzamiento | Carga de 100/500/1000/5000 máquinas, revisión de seguridad, balance, docs (RPGRollDocs), fichas de tienda | Informe de rendimiento con cifras reales. Sack aprueba precios y publicación. |
 
+### Partes de la fase 4 (Sack, 2026-12-02)
+
+El catálogo de Machines tiene 41 máquinas. Se hace en cinco partes, cada una con su plan, sus pruebas y su banco. **La
+primera venta espera a que estén las cinco.**
+
+| Parte | Máquinas | Contenido |
+|---|---:|---|
+| 4A | 5 | Motor de las máquinas, mejoras, caras y paso de ítems entre máquinas pegadas. Horno eléctrico, trituradora, fundidora, compactadora y prensa. Plan: `docs/superpowers/plans/2026-12-02-utilities-fase4a-maquinas.md` |
+| 4B | 8 | Fluidos (`core_fluids`) y las máquinas que los piden, con la lavadora y las salidas con probabilidad |
+| 4C | 9 | El resto de máquinas de recetas |
+| 4D | 15 | Las que tocan el mundo, los ítems sueltos o las entidades |
+| 4E | 4 | Multibloques |
+
+Las máquinas se pasan ítems pegadas (4A) y, desde la fase 5, también por tuberías, con las mismas caras. Cofres y tolvas
+vanilla, no. Las mejoras son de velocidad, eficiencia y paralelo, de un solo nivel; las otras diez quedan aplazadas.
+
 El arte básico (modelo, textura, fondo de menú) se hace junto con cada pieza en su fase. La fase 13 es
 el pulido global.
 
@@ -52,7 +68,7 @@ el pulido global.
 
 | Tanda | Tras la fase | Productos | Estado en la tienda |
 |---|---|---|---|
-| 1 | 4 | RPGRoll-Utilities (base) + RPGRoll-Utilities-Machines | Acceso anticipado |
+| 1 | 4 (al acabar 4E, con las 41 máquinas) | RPGRoll-Utilities (base) + RPGRoll-Utilities-Machines | Acceso anticipado |
 | 2 | 5 | Transport | — |
 | 3 | 6 | Storage | — |
 | 4 | 8 | Farming, Mobs | — |
