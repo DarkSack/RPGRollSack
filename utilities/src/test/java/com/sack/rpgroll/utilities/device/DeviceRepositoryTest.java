@@ -136,4 +136,26 @@ class DeviceRepositoryTest {
                 .join().kind());
         assertEquals(q, repo.loadById(item).join().orElseThrow().pos());
     }
+
+    @Test void countHiddenCountsDevicesNotRows() {
+        // inputs 2 y outputs 1: escondidas 2-5 y 7-11
+        repo.insert(row(UUID.randomUUID(), 1, Map.of(0, new byte[]{1}, 6, new byte[]{1}, 12, new byte[]{1}))).join();
+        repo.insert(row(UUID.randomUUID(), 2, Map.of(3, new byte[]{1}, 4, new byte[]{1}, 9, new byte[]{1}))).join();
+        repo.insert(row(UUID.randomUUID(), 3, Map.of(11, new byte[]{1}))).join();
+        DeviceRow other = new DeviceRow(UUID.randomUUID(), "press", new BlockPos("w", 4, 64, 3), UUID.randomUUID(),
+                "PRIVATE", DeviceState.OFF, "{}", false, Map.of(3, new byte[]{1}));
+        repo.insert(other).join();
+        assertEquals(2, repo.countHidden("furnace", 2, 1).join());
+        assertEquals(0, repo.countHidden("furnace", 6, 6).join());
+    }
+
+    @Test void takeSlotsIsAtomic() {
+        UUID id = UUID.randomUUID();
+        repo.insert(row(id, 1, Map.of(0, new byte[]{1}, 3, new byte[]{7}, 9, new byte[]{8, 9}))).join();
+        Map<Integer, byte[]> got = repo.takeSlots(id, java.util.Set.of(3, 4, 9)).join();
+        assertEquals(java.util.Set.of(3, 9), got.keySet());
+        assertArrayEquals(new byte[]{8, 9}, got.get(9));
+        assertEquals(java.util.Set.of(0), repo.loadById(id).join().orElseThrow().inventory().keySet());
+        assertEquals(Map.of(), repo.takeSlots(id, java.util.Set.of(3)).join()); // la segunda vez no hay nada
+    }
 }

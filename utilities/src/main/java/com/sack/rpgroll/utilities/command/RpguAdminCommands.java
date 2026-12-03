@@ -23,6 +23,7 @@ import org.bukkit.block.Block;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import com.sack.rpgroll.utilities.machine.MachineType;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -45,7 +46,7 @@ import java.util.stream.Stream;
 public final class RpguAdminCommands {
     public static final String PERM = "rpgutilities.admin";
     public static final List<String> SUBS = List.of("admin", "reload", "give", "inspect", "debug", "performance",
-            "modules", "integrations", "validate", "backup", "restore", "machine", "audit", "recipe");
+            "modules", "integrations", "validate", "backup", "restore", "machine", "audit", "recipe", "blocks");
 
     /** Lo que solo el plugin sabe hacer. */
     public interface Host {
@@ -66,6 +67,15 @@ public final class RpguAdminCommands {
 
         /** Los problemas de recipes.yml tal como está ahora, ya redactados, sin recargar nada; vacío si todo está bien. */
         List<String> validateRecipes();
+
+        /** Los problemas de las carpetas blocks/ tal como están ahora, ya redactados, sin aplicar nada. */
+        default List<String> validateBlocks() { return List.of(); }
+
+        /** Un ítem guardado en la base; aparte porque sin servidor no se puede crear. */
+        default ItemStack item(byte[] bytes) { return ItemStack.deserializeBytes(bytes); }
+
+        /** Los ids de bloque cuyos cambios de la última recarga piden reiniciar. */
+        default List<String> restartPending() { return List.of(); }
 
         /** Abre el menú principal de Utilities (que lista la sección de administración). */
         default void openAdminMenu(Player p) { }
@@ -127,6 +137,13 @@ public final class RpguAdminCommands {
                     lang.send(s, "rpgu.usage_recipe");
                 }
             }
+            case "blocks" -> {
+                if (args.length == 1 && args[0].equalsIgnoreCase("validate")) {
+                    validate(s, host.validateBlocks());
+                } else {
+                    lang.send(s, "rpgu.usage_blocks");
+                }
+            }
             case "backup" -> backup(s);
             case "restore" -> restore(s, args);
             case "machine" -> machine(s, args);
@@ -168,7 +185,7 @@ public final class RpguAdminCommands {
                             : args[1].equalsIgnoreCase("network") ? List.of("inspect") : List.of());
                 }
             }
-            case "recipe" -> {
+            case "recipe", "blocks" -> {
                 if (args.length == 2) {
                     out.add("validate");
                 }
@@ -285,6 +302,9 @@ public final class RpguAdminCommands {
         lang.send(s, "rpgu.reload.done");
         // Sin validate(): su «Todo en orden» no sería verdad, porque aquí solo se miran las recetas
         host.validateRecipes().forEach(p -> lang.send(s, "rpgu.validate.problem", "problem", p));
+        host.validateBlocks().forEach(p -> lang.send(s, "rpgu.validate.problem", "problem", p));
+        List<String> pending = host.restartPending();
+        if (!pending.isEmpty()) lang.send(s, "rpgu.blocks.restart_pending", "ids", String.join(", ", pending));
     }
 
     private void give(CommandSender s, String[] a) {
@@ -533,12 +553,29 @@ public final class RpguAdminCommands {
                 devices.isStale(id, r.pos(), type.get()).thenAccept(stale -> {
                     if (stale) {
                         recoverPlaced(admin, type.get(), r);
-                    } else {
+                    } else if (!giveHiddenOfLoaded(admin, type.get(), id)) {
                         lang.send(s, "rpgu.machine.not_recoverable", "id", id);
                     }
                 });
             }
         }));
+    }
+
+    /**
+     * Una máquina colocada y sana con ítems en ranuras que su archivo ya no tiene: los da y la deja en su sitio. Solo con
+     * la máquina cargada (isStale acaba de cargar su chunk): se sacan de la memoria, porque de la base volverían con el
+     * próximo guardado. false si no hay nada que dar.
+     */
+    private boolean giveHiddenOfLoaded(Player admin, DeviceType type, UUID id) {
+        java.util.Set<Integer> hidden = type instanceof MachineType m ? m.hiddenSlots() : java.util.Set.of();
+        List<ItemStack> taken = hidden.isEmpty() ? null : devices.takeSlots(id, hidden);
+        if (taken == null || taken.isEmpty()) {
+            return false;
+        }
+        taken.forEach(it -> give(admin, it));
+        audit.record(admin.getName(), "device.admin.recover.hidden", id.toString(), type.id() + " " + taken.size());
+        lang.send(admin, "rpgu.machine.recovered_hidden", "count", taken.size(), "id", id);
+        return true;
     }
 
     /** La fila pasa a forma de ítem ANTES de dar nada: si cae aquí, la carga del chunk la reclama. */
@@ -557,7 +594,29 @@ public final class RpguAdminCommands {
         }));
     }
 
+    /**
+     * Primero saca de la base lo de las ranuras escondidas y lo da; después la máquina. Si falla la base, la máquina sale
+     * igual y lo escondido se queda con ella.
+     */
     private void finishRecover(Player admin, DeviceType type, DeviceRow r) {
+        java.util.Set<Integer> hidden = type instanceof MachineType m ? m.hiddenSlots() : java.util.Set.of();
+        if (r.inventory() == null || r.inventory().keySet().stream().noneMatch(hidden::contains)) {
+            giveRecovered(admin, type, r);
+            return;
+        }
+        repo.takeSlots(r.id(), hidden).whenComplete((taken, ex) -> main.execute(() -> {
+            if (ex != null) {
+                lang.send(admin, "rpgu.db_error");
+            } else {
+                taken.values().forEach(b -> give(admin, host.item(b)));
+                audit.record(admin.getName(), "device.admin.recover.hidden", r.id().toString(),
+                        r.type() + " " + taken.size());
+            }
+            giveRecovered(admin, type, r);
+        }));
+    }
+
+    private void giveRecovered(Player admin, DeviceType type, DeviceRow r) {
         give(admin, items.createBound(type, r.id()));
         audit.record(admin.getName(), "device.admin.recover", r.id().toString(), r.type() + " " + r.owner());
         lang.send(admin, "rpgu.machine.recovered", "id", r.id());

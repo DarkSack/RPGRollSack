@@ -2,7 +2,29 @@
 
 Última actualización: 2026-12-03.
 
-## Fase actual: 4A · Primeras cinco máquinas — probada en el banco y en el cliente; en main y en GitHub, sin publicar
+## Fase actual: 4B-1 · Bloques en YAML — probada en el banco y en el cliente; sin commit
+
+Plan `docs/superpowers/plans/2026-12-03-utilities-fase4b1-bloques-yaml.md` (diseño de la 4B,
+`docs/superpowers/specs/2026-12-03-utilities-fase4b-fluidos-design.md`, 5.1 y 8). Worktree `rpgroll-utilities-f4b`.
+641 pruebas unitarias en verde. Cada máquina es un archivo `blocks/<id>.yml` que el dueño puede editar, añadir o quitar;
+las cinco de la 4A ya vienen así y funcionan igual. Jars de desarrollo compilados con permiso de Sack el 2026-12-03 y
+probados en el banco `utilities-qa-f4b` (26.1.2 con bots, todo PASS) y con el cliente de Sack en 26.3 (arte genérico de
+un bloque nuevo y arte de la 4A, PASS). Sack aprobó el arte genérico ese día. Detalle en `QA.md`, «Fase 4B-1».
+
+### Pendientes de la fase 4B-1
+- Revisión final hecha (revisor nuevo): sin críticos; los dos importantes (ítem perdido al colocar una máquina de un
+  bloque quitado y duplicado con `recover` durante una rotura) arreglados con pruebas. Los jars del banco son de antes de
+  esos arreglos. Doce menores anotados para después. Falta que Sack decida cómo integrarla.
+- Rendimiento: con 40 bloques, `/rpgu reload` tarda 640–870 ms y el arranque de Machines unos 470 ms; el objetivo era
+  200 ms. Casi todo es `GainCheck` (4A). Arreglo de fondo propuesto como tarea aparte (`perf/fase4b1.md`).
+- Con un `blocks/*.yml` roto, el aviso de recetas habla de «la sección 'recipes' o 'machines'» (texto del formato viejo).
+- Sin probar: MariaDB y los avisos del dueño en 26.3.
+
+### Siguiente: 4B-2 · Fluidos
+`core_fluids`, la tabla, los cubos, el paso por caras, el tanque, la bomba, las salidas con probabilidad, las ocho
+máquinas, los dos generadores y el arte. Después, una parte pequeña para pasar a YAML los dispositivos de la base.
+
+## Fase 4A · Primeras cinco máquinas — probada en el banco y en el cliente; en main y en GitHub, sin publicar
 
 Módulo nuevo `utilities-machines` (0.1.0) y cambios en `utilities`, en main y en GitHub desde el 2026-12-03 (14e1d88d). 587
 pruebas unitarias en verde. Jars de desarrollo compilados con permiso de Sack el 2026-12-02 y probados en el banco
@@ -131,7 +153,7 @@ Código de la fase 1 en el módulo `utilities` (versión 0.1.0, sin publicar). J
 
 ## Código
 
-Módulos `utilities` y `utilities-machines` (0.1.0). Solo existen los jars de desarrollo, que se saltan la licencia con `-Drpgroll.devmode=true`.
+Módulos `utilities` y `utilities-machines` (0.1.0). Las máquinas se definen en `blocks/*.yml` desde la 4B-1. Solo existen los jars de desarrollo, que se saltan la licencia con `-Drpgroll.devmode=true`.
 
 ## Bloqueos y riesgos conocidos
 
@@ -142,6 +164,11 @@ Módulos `utilities` y `utilities-machines` (0.1.0). Solo existen los jars de de
 
 ## Registro
 
+- 2026-12-03: fase 4B-1 (bloques en YAML).
+  - Tareas 1–7 en el worktree `rpgroll-utilities-f4b`; arte genérico aprobado por Sack.
+  - Revisión final: dos importantes arreglados con pruebas (641 pruebas).
+  - Banco `utilities-qa-f4b`: todo PASS en 26.1.2 con bots; arreglado `recover` con contenido escondido.
+  - Cliente de Sack en 26.3: PASS en el arte genérico (apagada, encendida y menú) y en el arte de la 4A.
 - 2026-12-02/03: fase 4A (cinco máquinas).
   - Tareas 1–7 en el worktree `rpgroll-utilities-f4` y revisión final de un revisor nuevo (587 pruebas).
   - Banco `utilities-qa-f4`: todo PASS en 26.1.2 con bots y por RCON en 26.3.

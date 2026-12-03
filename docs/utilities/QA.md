@@ -479,3 +479,53 @@ Quitar la expansión en marcha, sin reiniciar, porque hace falta un gestor de pl
 - **El límite de 16 dispositivos por chunk** no deja montar las 100 máquinas: se subió en el banco y se restauró después.
 - **Los jars de `build/libs` los regenera `test`** sin el modo de desarrollo: al banco, solo los recién compilados con
   `-Prpgroll.dev=true`.
+
+## Fase 4B-1 (tarea 8): bloques en YAML
+
+Banco propio `utilities-qa-f4b` (carpeta `E:\Dev\scratchpad\utilities-qa-f4b-20261203`; puertos 25665 juego, 25666 RCON,
+25667 paquete y 25668 JMX), con copias de los volúmenes `utilities-qa-world-f4-2612` y `utilities-qa-db-f4-2612`: el mundo
+de la 4A en Paper 26.1.2-74, con sus 100 máquinas, el anillo y la cadena. El banco de la 4A (`utilities-qa-f4`, 26.3) no se
+tocó. Jars de desarrollo del 2026-12-03 (Machines `d4b89a05…`; Utilities `72fb7eaf…`, con el arreglo de `recover` y el de
+`GainCheck`). Pasos: `NODE_PATH=E:/Dev/SackitoNetwork/e2e/bot/node_modules node scripts/qa4.js <paso>`; los de la 4B-1
+están en `scripts/qa4b1.js`.
+
+| Paso | Resultado |
+|---|---|
+| Arranque | PASS: aparecen `blocks/` con los cinco archivos y `.copied`, y `config.yml` y `recipes.yml`; el `machines.yml` viejo se queda sin leer. `/rpgu blocks validate` y `/rpgu recipe validate`: «Todo en orden (20 tipos)» |
+| `anillo`: las máquinas colocadas en la 4A | PASS: el anillo y la cadena siguen sumando 128 con su contenido |
+| `recetario` | PASS: RPGRoll-Recipes enseña 172 recetas de RPGRoll-Utilities, también tras `/rpgu reload` |
+| `operar`: las cinco con 0 a 4 mejoras | PASS 33/33: los mismos ítems, tiempos y RE que en la 4A |
+| `editar`: nombre, `amount` y `ticks` de la trituradora con `/rpgu reload` | PASS 5/5: 3 polvos, 60 ticks (34 RE/t, 2 040 RE) y el nombre nuevo en el ítem, sin reiniciar |
+| `reinicio`: `tier: 3` e `inputs: 2` con mineral en la tercera entrada | PASS 13/13 (uno corregido en el guion): `/rpgu reload` avisa «crusher: … al reiniciar» y no lo aplica; al reiniciar, búfer T3, la tercera ranura escondida y sin procesar, su mineral sigue en la base y el log lo avisa (51 trituradoras: las 50 de la prueba de 100 también tenían mineral ahí). Al volver las entradas, vuelve. Bajadas otra vez, `/rpgu machine recover` da el mineral y la máquina sigue en su sitio; se quita de la base y un segundo `recover` no da nada |
+| `nuevo`: `crusher_mk2.yml` copiado de `crusher.yml` | PASS 6/6: 21 tipos sin problemas, se da y se coloca, modelo `machine_generic` y en marcha `machine_generic_on`, menú con `menus/machine_generic` (con `menus.pack: auto`; la copia lo traía vacío y ningún menú tenía fondo), y procesa con sus recetas (4 polvos, 40 RE/t) |
+| `borrar`: `compactor.yml` | PASS 8/8: no vuelve tras dos reinicios ni con el jar copiado otra vez; la compactadora no abre menú, `recover` dice «tipo desconocido» (como sin la expansión en la 4A) y sus 9 lingotes siguen en la base. Quitada su línea de `.copied` y reiniciado, el archivo vuelve igual y la máquina hace el bloque de hierro |
+| `roto`: `alloy_smelter.yml` roto en marcha | PASS 4/4: `/rpgu reload` y `/rpgu blocks validate` lo citan y la fundidora sigue con lo de antes |
+| `multi` | PASS 4/4: `time-multiplier: 2.0` da 200 ticks a 10 RE/t; `energy-multiplier: 0` avisa en el log y vale 1,0 |
+
+**Rendimiento** (`perf/fase4b1.md`): con 40 archivos de bloque, el registro de
+Machines al arrancar pasa de 154 a unos 470 ms y `/rpgu reload` de unos 220 a 640–870 ms. **No cumple el objetivo de
+200 ms.** JFR: casi todo el tiempo es el control de ganancia de la 4A (`GainCheck`), que crece con el cuadrado de las
+recetas de máquina; leer y registrar los bloques es un 3 %. Se quitó lo más fácil (−15 %); el arreglo de fondo queda aparte.
+
+**Arreglado durante el banco:** `/rpgu machine recover` en una máquina colocada y sana con contenido escondido respondía «no
+necesita recuperarse», aunque el aviso del arranque manda usarlo. Ahora da solo lo escondido, sacado de la máquina cargada
+(de la base, el siguiente guardado lo habría vuelto a escribir: ítems duplicados). Unitarias y banco.
+
+### Cliente (2026-12-03)
+
+Cliente Java 26.3 de Sack, con su permiso, hecho con computer-use. Antes, un bot dejó la `crusher_mk2` con 64 minerales y
+sin energía. Después el banco pasó a 26.3-262 (volumen copiado; los `-f4-2612` siguen en 26.1.2) y se hizo `srp publish`.
+Resultados y capturas en `resultados/f4b1-cliente/RESULTADO.md` de la carpeta del banco.
+
+- **PASS:** `crusher_mk2` con el modelo genérico, apagada (ventana oscura) y encendida (naranja) tras
+  `/rpgu admin energy set`; su menú con el fondo genérico, el nombre «Trituradora MK2» y la operación en marcha
+  (5 operaciones, 20 polvos, 10 000 RE); las máquinas de la 4A con su modelo y la trituradora con su franja verde de
+  siempre. Sin errores en el log.
+- **Sin ver en el cliente:** Mayús+clic (como en la 4A, lo cubren los bots) y los avisos del dueño (bots y RCON en 26.1.2).
+
+**Arreglado tras la revisión final (solo unitarias; los jars del banco son de antes):** el ítem de una máquina cuyo bloque
+está desactivado, borrado o roto se colocaba como rejilla del juego y se perdía; ahora no se coloca y avisa. Y `recover`
+ya no saca lo escondido de una máquina que se está rompiendo (lo duplicaba) y guarda en el momento lo que saca.
+
+**Sin probar:** MariaDB; jugadores reales; los avisos del dueño en 26.3 (en 26.3 solo se vio el arte y una operación); un
+bloque con `model` o `menu` propios en el archivo (lo cubren las unitarias).

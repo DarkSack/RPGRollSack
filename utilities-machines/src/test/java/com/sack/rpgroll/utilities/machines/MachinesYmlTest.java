@@ -1,6 +1,7 @@
 package com.sack.rpgroll.utilities.machines;
 
-import com.sack.rpgroll.utilities.api.MachineSpec;
+import com.sack.rpgroll.utilities.block.BlockDef;
+import com.sack.rpgroll.utilities.block.BlockFile;
 import com.sack.rpgroll.utilities.energy.EnergyConfig;
 import com.sack.rpgroll.utilities.machine.Upgrades;
 import com.sack.rpgroll.utilities.materials.CompressionRecipes;
@@ -17,6 +18,7 @@ import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
+import java.io.File;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -31,7 +33,7 @@ import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** machines.yml leído con las reglas de verdad, junto al recipes.yml de la base. */
+/** Los blocks/ y el recipes.yml de Machines leídos con las reglas de verdad, junto al recipes.yml de la base. */
 class MachinesYmlTest {
     /** Lo que se funde en un horno y aquí importa: lo que da la trituradora, o lo que se puede triturar. */
     private static final Map<String, String> SMELTING = Map.ofEntries(Map.entry("RAW_IRON", "IRON_INGOT"),
@@ -57,22 +59,46 @@ class MachinesYmlTest {
         return YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
     }
 
+    /** Del disco: Machines y la base tienen los dos un recipes.yml. */
+    private static YamlConfiguration file(String path) {
+        File f = new File(path);
+        assertTrue(f.isFile(), path);
+        return YamlConfiguration.loadConfiguration(f);
+    }
+
+    /** Lo que registra Machines hoy: un Source por bloque, más sus mejoras. */
+    private static List<Source> sources() {
+        List<Source> out = new ArrayList<>();
+        for (String id : Blocks.IDS) {
+            out.add(new Source("Machines/blocks/" + id + ".yml", BlockFile.recipeSection(Blocks.def(id), 1.0, 1.0)));
+        }
+        out.add(new Source("Machines/recipes.yml", file("src/main/resources/recipes.yml")));
+        return out;
+    }
+
     private RecipesConfig load(List<UtilRecipe> extra) {
+        return load(sources(), extra);
+    }
+
+    private RecipesConfig load(List<Source> machinesSources, List<UtilRecipe> extra) {
         List<UtilRecipe> fixed = new ArrayList<>(List.of(FirstTableRecipe.recipe()));
         fixed.addAll(compression);
         fixed.addAll(extra);
         List<UtilRecipe> smelting = SMELTING.entrySet().stream().map(e -> new UtilRecipe("smelt_" + e.getKey().toLowerCase(),
                 "furnace", 0, 0, List.of(new Part(e.getKey(), 1)), new Part(e.getValue(), 1), 0)).toList();
-        YamlConfiguration base = yaml("/recipes.yml");
+        YamlConfiguration base = file("../utilities/src/main/resources/recipes.yml");
         Set<String> outputs = new HashSet<>(materials.ids());
         outputs.addAll(base.getConfigurationSection("recipes").getKeys(false)); // los dispositivos de la base
-        MachineCatalog.all().forEach(m -> outputs.add(m.id()));
+        outputs.addAll(Blocks.IDS);
         Map<String, Machine> machines = new HashMap<>();
-        for (MachineSpec m : MachineCatalog.all()) {
-            machines.put(m.id(), new Machine(m.tier(), m.inputSlots(), EnergyConfig.DEFAULTS.tier(m.tier()).capacity()));
+        for (String id : Blocks.IDS) {
+            BlockDef d = Blocks.def(id);
+            machines.put(id, new Machine(d.tier(), d.inputs(), EnergyConfig.DEFAULTS.tier(d.tier()).capacity()));
         }
-        return RecipesConfig.load(List.of(new Source("recipes.yml", base), new Source("Machines/machines.yml", yaml("/machines.yml"))),
-                materials::has, outputs::contains, Set.of(), t -> t == 1 ? 0 : EnergyConfig.DEFAULTS.tier(t).capacity(), m -> true,
+        List<Source> all = new ArrayList<>(List.of(new Source("recipes.yml", base)));
+        all.addAll(machinesSources);
+        return RecipesConfig.load(all, materials::has, outputs::contains, Set.of(),
+                t -> t == 1 ? 0 : EnergyConfig.DEFAULTS.tier(t).capacity(), m -> true,
                 id -> Optional.ofNullable(machines.get(id)), Map.of("smelting", smelting, "compression",
                         compression.stream().filter(r -> r.id().startsWith("compress_")).toList()), fixed);
     }
@@ -83,21 +109,54 @@ class MachinesYmlTest {
 
     /** Las de mesa que trae Machines. */
     private static List<UtilRecipe> tables(RecipesConfig c) {
-        Set<String> own = yaml("/machines.yml").getConfigurationSection("recipes").getKeys(false);
+        Set<String> own = new HashSet<>(file("src/main/resources/recipes.yml").getConfigurationSection("recipes").getKeys(false));
+        own.addAll(Blocks.IDS); // la receta de mesa de cada bloque lleva su id
         return c.recipes().stream().filter(r -> own.contains(r.id())).toList();
     }
 
-    @Test void theCatalogIsTheFiveMachines() {
-        assertEquals(List.of(new MachineSpec("furnace_electric", 1, 3, false), new MachineSpec("crusher", 2, 3, false),
-                new MachineSpec("alloy_smelter", 2, 3, true), new MachineSpec("compactor", 2, 3, false),
-                new MachineSpec("press_industrial", 2, 3, false)), MachineCatalog.all());
+    @Test void theFolderHasTheFiveMachines() {
+        assertEquals(Blocks.IDS.stream().sorted().toList(), Blocks.ids());
+        // id, tier, entradas, salidas y una ranura por ingrediente: lo que daba MachineCatalog en la 4A
+        assertEquals(List.of("furnace_electric 1 3 6 false", "crusher 2 3 6 false", "alloy_smelter 2 3 6 true",
+                        "compactor 2 3 6 false", "press_industrial 2 3 6 false"),
+                Blocks.IDS.stream().map(Blocks::def).map(d -> d.id() + " " + d.tier() + " " + d.inputs() + " " + d.outputs()
+                        + " " + d.onePerIngredient()).toList());
+        Blocks.IDS.forEach(id -> assertEquals("machine", Blocks.def(id).type(), id));
+        Blocks.IDS.forEach(id -> assertTrue(Blocks.def(id).enabled(), id));
+    }
+
+    /** Pasar de machines.yml a un archivo por bloque no cambia ninguna receta (copia de la 4A en los recursos de prueba). */
+    @Test void sameRecipesAsBefore() {
+        RecipesConfig before = load(List.of(new Source("Machines/machines.yml", yaml("/machines-4a.yml"))), List.of());
+        RecipesConfig now = load(List.of());
+        assertEquals(List.of(), before.problems());
+        assertEquals(45 + 8 + 58, before.recipes().size());
+        assertEquals(Set.of(), minus(before.recipes(), now.recipes()), "se perdieron");
+        assertEquals(Set.of(), minus(now.recipes(), before.recipes()), "aparecieron");
+        assertEquals(Set.of(), minus(before.imported(), now.imported()), "importadas perdidas");
+        assertEquals(Set.of(), minus(now.imported(), before.imported()), "importadas nuevas");
+    }
+
+    private static Set<UtilRecipe> minus(List<UtilRecipe> a, List<UtilRecipe> b) {
+        Set<UtilRecipe> out = new HashSet<>(a);
+        b.forEach(out::remove);
+        return out;
+    }
+
+    @Test void everyFileExplainsCopied() throws java.io.IOException {
+        for (String id : Blocks.IDS) {
+            String text = java.nio.file.Files.readString(Blocks.file(id));
+            assertTrue(text.contains(".copied"), id);
+            assertTrue(text.contains("/rpgu blocks validate"), id);
+            assertTrue(text.contains("/srp publish"), id);
+        }
     }
 
     @Test void bundledFileIsValid() {
         RecipesConfig c = load(List.of());
         assertEquals(List.of(), c.problems());
         assertEquals(8, tables(c).size());
-        assertEquals(List.of(3, 32, 4, 14, 5), MachineCatalog.all().stream().map(m -> of(c.recipes(), m.id()).size()).toList());
+        assertEquals(List.of(3, 32, 4, 14, 5), Blocks.IDS.stream().map(id -> of(c.recipes(), id).size()).toList());
         assertEquals(45 + 8 + 58, c.recipes().size());
         // Las del horno y las 30 de comprimir funcionan sin ocupar el recetario
         assertEquals(SMELTING.size(), of(c.imported(), "furnace_electric").size());
@@ -106,7 +165,7 @@ class MachinesYmlTest {
 
     @Test void everyMachineAndUpgradeHasARecipe() {
         Set<String> expected = new TreeSet<>(Upgrades.IDS);
-        MachineCatalog.all().forEach(m -> expected.add(m.id()));
+        expected.addAll(Blocks.IDS);
         Set<String> made = new TreeSet<>();
         tables(load(List.of())).forEach(r -> made.add(r.output().key()));
         assertEquals(expected, made);

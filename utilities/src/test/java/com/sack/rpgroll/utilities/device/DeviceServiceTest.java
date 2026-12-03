@@ -35,6 +35,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Logger;
 
@@ -1352,5 +1353,67 @@ class DeviceServiceTest {
         settle();
         assertEquals(0, storedSlots(a));
         assertEquals(1, storedSlots(b));
+    }
+
+    @Test void redrawQueuesOnlyLoadedDevicesOfThoseTypes() throws Exception {
+        Device a = new Device(UUID.randomUUID(), type, pos, UUID.randomUUID(), "PRIVATE", DeviceState.OFF, new HashMap<>(),
+                new DeviceInventory(9, stacks));
+        DeviceType other = mock(DeviceType.class);
+        when(other.id()).thenReturn("press");
+        Device b = new Device(UUID.randomUUID(), other, new BlockPos("w", 6, 64, 3), UUID.randomUUID(), "PRIVATE",
+                DeviceState.OFF, new HashMap<>(), new DeviceInventory(9, stacks));
+        index.put(a);
+        index.put(b);
+        service.redraw(Set.of("furnace"));
+        main.drain();
+        verify(displays).update(a);
+        verify(displays, never()).update(b);
+    }
+
+    /** Lo escondido de una máquina cargada sale de la memoria: si saliera de la base, el próximo guardado lo devolvería. */
+    @Test void takeSlotsTakesFromTheLoadedDevice() {
+        DeviceInventory inv = new DeviceInventory(9, stacks);
+        inv.insertInternal(stacks.of("RAW_IRON", 5), false); // ranura 0
+        Device a = new Device(UUID.randomUUID(), type, pos, UUID.randomUUID(), "PRIVATE", DeviceState.OFF, new HashMap<>(), inv);
+        index.put(a);
+        List<ItemStack> got = service.takeSlots(a.id, Set.of(0, 4));
+        assertEquals(1, got.size());
+        assertEquals(5, got.get(0).getAmount());
+        assertNull(inv.snapshot()[0]);
+        assertFalse(a.dirty); // guardado ya (revisión final)
+        assertNull(service.takeSlots(UUID.randomUUID(), Set.of(0))); // no cargada
+    }
+
+    // Revisión final: una rotura en curso ya hizo su instantánea; sacar ahora lo duplicaría al colocar el ítem.
+    @Test void takeSlotsSkipsABreakingDevice() {
+        DeviceInventory inv = new DeviceInventory(9, stacks);
+        inv.insertInternal(stacks.of("RAW_IRON", 5), false);
+        Device a = new Device(UUID.randomUUID(), type, pos, UUID.randomUUID(), "PRIVATE", DeviceState.OFF, new HashMap<>(), inv);
+        index.put(a);
+        a.busy = true;
+        assertNull(service.takeSlots(a.id, Set.of(0)));
+        assertNotNull(inv.snapshot()[0]);
+        a.busy = false;
+        Device p = new Device(UUID.randomUUID(), type, pos, UUID.randomUUID(), "PRIVATE", DeviceState.PENDING, new HashMap<>(), inv);
+        index.remove(a.id);
+        index.put(p);
+        assertNull(service.takeSlots(p.id, Set.of(0)));
+        assertNotNull(inv.snapshot()[0]);
+    }
+
+    // Revisión final: lo sacado se guarda ya; si el servidor cae antes del volcado, la base no lo vuelve a dar.
+    @Test void takeSlotsSavesImmediately() {
+        Device d = placed(DeviceState.OFF);
+        d.inventory.insert(stacks.of("iron", 3), false);
+        d.markDirty();
+        service.saveNow(d);
+        settle();
+        assertEquals(1, repo.loadById(d.id).join().orElseThrow().inventory().size());
+
+        List<ItemStack> got = service.takeSlots(d.id, Set.of(0));
+        assertEquals(1, got.size());
+        assertFalse(d.dirty);
+        settle();
+        assertEquals(0, repo.loadById(d.id).join().orElseThrow().inventory().size());
     }
 }

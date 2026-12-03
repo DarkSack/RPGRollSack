@@ -1,6 +1,7 @@
 package com.sack.rpgroll.utilities.device;
 
 import com.sack.rpgroll.utilities.api.DeviceState;
+import com.sack.rpgroll.utilities.api.DeviceType;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.CustomModelData;
 import org.bukkit.Location;
@@ -110,12 +111,16 @@ public class DeviceDisplays {
         return false;
     }
 
+    /** El modelo de ese estado, o el del ítem; sin namespace, el nuestro. */
+    static String modelKey(DeviceType type, DeviceState s) {
+        String m = type.model(s);
+        return m == null ? type.itemModel() : m.contains(":") ? m : NAMESPACE + ":" + m;
+    }
+
     ItemStack item(Device d) {
         ItemStack item = new ItemStack(d.type.carrier());
         ItemMeta meta = item.getItemMeta();
-        String m = d.type.model(d.state == null ? DeviceState.OFF : d.state);
-        String key = m == null ? NAMESPACE + ":" + d.type.id() : m.contains(":") ? m : NAMESPACE + ":" + m;
-        meta.setItemModel(NamespacedKey.fromString(key));
+        meta.setItemModel(NamespacedKey.fromString(modelKey(d.type, d.state == null ? DeviceState.OFF : d.state)));
         item.setItemMeta(meta);
         return item;
     }

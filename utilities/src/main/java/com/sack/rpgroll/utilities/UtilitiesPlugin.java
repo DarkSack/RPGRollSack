@@ -17,6 +17,10 @@ import com.sack.rpgroll.utilities.api.DeviceView;
 import com.sack.rpgroll.utilities.api.ExpansionTexts;
 import com.sack.rpgroll.utilities.api.MachineSpec;
 import com.sack.rpgroll.utilities.api.MenuSection;
+import com.sack.rpgroll.utilities.block.BlockDef;
+import com.sack.rpgroll.utilities.block.BlockLook;
+import com.sack.rpgroll.utilities.block.BlockRegistry;
+import com.sack.rpgroll.utilities.block.JarResources;
 import com.sack.rpgroll.utilities.api.UtilitiesApi;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.audit.AuditLog;
@@ -119,7 +123,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private LangManager lang;
     private Expansions expansions;
     /** Crea el tipo de una máquina de una expansión. */
-    private Function<MachineSpec, DeviceType> machineTypes;
+    private java.util.function.BiFunction<MachineSpec, Supplier<BlockLook>, DeviceType> machineTypes;
+    private BlockRegistry blocks;
+    /** Los bloques cuyos cambios de la última recarga esperan al reinicio. */
+    private List<String> restartPending = List.of();
     /** Si el pack del jar quedó registrado en SackResourcePack (para {@code menus.pack: auto}). */
     private boolean embeddedPack;
     private MainQueue main;
@@ -168,6 +175,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 publishRecipes();
             }
         });
+        blocks = new BlockRegistry(getLogger());
+        expansions.blocks(blocks.texts());
         lang = new UtilitiesLang(this, expansions);
         lang.reload(locale());
         // Los modelos van en el jar (resourcepack/) y se registran en SackResourcePack si está instalado.
@@ -258,8 +267,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         BiPredicate<Player, Device> canUse = (p, d) -> DeviceListener.allowed(p, d, trust, true, "rpgutilities.machine.use");
         ItemPusher pusher = new ItemPusher(index, (a, b) -> DeviceListener.canAccess(a.owner, b.owner, b.access, trust, true)
                 && DeviceListener.canAccess(b.owner, a.owner, a.access, trust, true), devices::moved);
-        machineTypes = spec -> new MachineType(spec, energyConfig, () -> recipeLoader.machines(), () -> recipeItems,
-                pusher::push);
+        machineTypes = (spec, look) -> new MachineType(spec, energyConfig, () -> recipeLoader.machines(), () -> recipeItems,
+                pusher::push, look);
         // recipeLoader y recipeItems se leen al abrir el menú: se crean más abajo, con los materiales.
         deviceListener = new DeviceListener(devices, index, items, registry, placementRules(), trust, lang,
                 (p, d) -> (switch (d.type) {
@@ -417,6 +426,12 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         scheduler.addSystemTask("energy", energyConfig.intervalTicks(), energy::cycle); // mismo nombre: la reemplaza
         // Su nombre sigue al idioma. La compresión no hace falta: su resultado registrado es solo un marcador
         firstTable().ifPresent(t -> FirstTableRecipe.register(getServer(), t));
+        BlockRegistry.Reload changed = blocks.reload(); // antes que las recetas: sus entradas leen lo de esta lectura
+        restartPending = changed.restartPending();
+        if (!restartPending.isEmpty()) {
+            getLogger().warning(lang.raw("rpgu.blocks.restart_pending", "ids", String.join(", ", restartPending)));
+        }
+        devices.redraw(changed.lookChanged());
         recipeLoader.reload(); // después del idioma
         publishRecipes(); // al final, aunque no se pudiera leer: los nombres de las entradas pueden haber cambiado de idioma
     }
@@ -518,6 +533,14 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 return validateConfigs();
             }
 
+            @Override public List<String> validateBlocks() {
+                return UtilitiesPlugin.this.validateBlocks();
+            }
+
+            @Override public List<String> restartPending() {
+                return restartPending;
+            }
+
             @Override public List<String> validateRecipes() {
                 return UtilitiesPlugin.this.validateRecipes();
             }
@@ -552,6 +575,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         EnergyConfig.load(YamlConfiguration.loadConfiguration(new File(getDataFolder(), "energy.yml"))).problems()
                 .forEach(k -> out.add(lang.raw("rpgu.validate.energy", "key", k)));
         out.addAll(validateRecipes());
+        out.addAll(validateBlocks());
         for (String id : registry.ids()) {
             String key = "device." + id + ".name";
             if (lang.raw(key).equals(key)) {
@@ -559,6 +583,23 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             }
         }
         return out;
+    }
+
+    /** Máquinas con menos ranuras que antes y algo dentro de las que sobran: se avisa, no se borra nada. */
+    private void warnHiddenContent() {
+        var repo = new DeviceRepository(database);
+        for (String id : registry.ids()) {
+            if (!(registry.get(id).orElse(null) instanceof MachineType m) || m.hiddenSlots().isEmpty()) continue;
+            repo.countHidden(id, m.spec().inputSlots(), m.spec().outputSlots()).thenAccept(n -> {
+                if (n > 0) getLogger().warning(lang.raw("rpgu.blocks.hidden_content", "type", id, "count", n));
+            });
+        }
+    }
+
+    /** Los problemas de las carpetas blocks/ tal como están ahora, sin aplicar nada. */
+    private List<String> validateBlocks() {
+        return blocks.check().stream()
+                .map(p -> lang.raw("rpgu.validate.block." + p.reason(), "file", p.file(), "id", p.recipe())).toList();
     }
 
     /** Los problemas de los archivos de recetas tal como están ahora, sin tocar el registro. */
@@ -610,6 +651,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         // Ya están los tipos de las expansiones. Registrar el origen marca viejo el índice de RPGRoll-Recipes aunque ya
         // lo hubiera montado; /reload vuelve aquí y publishRecipes no lo duplica.
         expansions.serverLoaded();
+        warnHiddenContent();
     }
 
     /** Recargar los datapacks ({@code /minecraft:reload}) borra las recetas de los plugins. */
@@ -658,6 +700,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         if (recipeLoader != null) {
             expansions.remove(e.getPlugin());
         }
+        if (blocks != null) {
+            blocks.remove(e.getPlugin());
+        }
     }
 
     private final class ApiImpl implements UtilitiesApi {
@@ -666,7 +711,21 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             devices.onTypeRegistered(Bukkit.getWorlds()); // registro tardío: sus chunks ya cargados no volverán a cargar
         }
         @Override public void registerMachine(Plugin owner, MachineSpec spec) {
-            registerDevice(owner, machineTypes.apply(spec));
+            registerDevice(owner, machineTypes.apply(spec, () -> BlockLook.of(spec.id())));
+        }
+        @Override public void registerBlocks(Plugin owner) {
+            File folder = new File(owner.getDataFolder(), "blocks");
+            for (BlockDef d : blocks.register(owner, folder, JarResources.of(owner),
+                    owner.getConfig().getConfigurationSection("blocks"))) {
+                MachineSpec spec = new MachineSpec(d.id(), d.tier(), d.inputs(), d.outputs(), d.onePerIngredient());
+                try {
+                    registerDevice(owner, machineTypes.apply(spec, () -> blocks.look(d.id()).orElseGet(() -> BlockLook.of(d.id()))));
+                } catch (IllegalArgumentException ex) { // otro tipo (de la base o de código) ya usa ese id
+                    getLogger().severe(blocks.file(d.id()) + ": " + ex.getMessage() + "; el bloque se omite.");
+                    continue;
+                }
+                expansions.recipes(owner, blocks.file(d.id()), blocks.recipes(d.id()));
+            }
         }
         @Override public void registerRecipes(Plugin owner, File file) { expansions.recipes(owner, file); }
         @Override public void registerTexts(Plugin owner, ExpansionTexts texts) { expansions.texts(owner, texts); }

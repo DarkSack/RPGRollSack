@@ -184,4 +184,19 @@ class ItemPusherTest {
         pusher.push(crusher);
         assertEquals(2, made());
     }
+
+    @Test void hiddenOutputsAreNotPushed() {
+        index.remove(crusher.id); // la pequeña ocupa su sitio, al oeste del horno
+        Device small = device(new MachineType(new MachineSpec("small", 1, 1, 2, false), EnergyConfig.DEFAULTS, () -> recipes,
+                () -> items, d -> { }), 0, owner);
+        Faces.cycle(small, EAST);
+        assertTrue(small.inventory.insertAll(List.of(stacks.of(DUST, 3)), 9, 10, false)); // escondida
+        pusher.push(small);
+        assertEquals(3, small.inventory.get(9).getAmount());
+        assertEquals(0, fed());
+        assertTrue(small.inventory.insertAll(List.of(stacks.of(DUST, 2)), 7, 8, false)); // visible
+        pusher.push(small);
+        assertEquals(2, fed());
+        assertEquals(3, small.inventory.get(9).getAmount());
+    }
 }

@@ -13,6 +13,8 @@ import java.util.function.Supplier;
 /** Los textos y los archivos de recetas que las expansiones añaden. Solo hilo principal. */
 final class Expansions {
     private final Map<Plugin, ExpansionTexts> texts = new LinkedHashMap<>();
+    /** Los nombres de los archivos de {@code blocks/}: mandan sobre los textos de las expansiones. */
+    private ExpansionTexts blocks;
     private final Executor main;
     private final Supplier<RecipeLoader> recipes;
     private final Supplier<String> locale;
@@ -35,11 +37,21 @@ final class Expansions {
 
     void reloadTexts() {
         String l = locale.get();
+        if (blocks != null) blocks.reload(l);
         texts.values().forEach(t -> t.reload(l));
+    }
+
+    void blocks(ExpansionTexts t) {
+        t.reload(locale.get());
+        blocks = t;
     }
 
     /** El texto de la primera expansión que lo tenga, o la propia clave. */
     String raw(String key, Object... placeholderPairs) {
+        if (blocks != null) {
+            String s = blocks.raw(key, placeholderPairs);
+            if (!s.equals(key)) return s;
+        }
         for (ExpansionTexts t : texts.values()) {
             String s = t.raw(key, placeholderPairs);
             if (!s.equals(key)) return s;
@@ -49,6 +61,11 @@ final class Expansions {
 
     void recipes(Plugin owner, File file) {
         recipes.get().add(owner, file);
+        reloadSoon();
+    }
+
+    void recipes(Plugin owner, String name, RecipeLoader.SourceReader reader) {
+        recipes.get().add(owner, name, reader);
         reloadSoon();
     }
 
@@ -64,7 +81,7 @@ final class Expansions {
     }
 
     /** Una sola lectura en la vuelta siguiente, aunque se apunten varias; antes de cargar el servidor, ninguna. */
-    private void reloadSoon() {
+    void reloadSoon() {
         if (!serverLoaded || pending) return;
         pending = true;
         main.execute(() -> {

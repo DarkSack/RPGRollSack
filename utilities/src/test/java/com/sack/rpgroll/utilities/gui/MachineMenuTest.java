@@ -167,4 +167,18 @@ class MachineMenuTest extends MachineMenuFixture {
         assertSame(menu, GUIListener.getActiveGUI(player));
         assertEquals(DeviceState.NO_INPUT, device.state());
     }
+
+    @Test void menuHidesAndBlocksHiddenSlots() {
+        device = machine("small", 3, 2, 1, player.getUniqueId());
+        fill(MachineType.OUTPUT + 3, "PAPER#dust_iron", 7); // ranura 9, escondida
+        fill(MachineType.OUTPUT, "PAPER#dust_iron", 4);
+        MachineMenu menu = machineMenu();
+        assertNull(top[SLOTS[MachineType.OUTPUT + 3]]);
+        assertEquals(4, top[SLOTS[MachineType.OUTPUT]].getAmount());
+        click(menu, SLOTS[MachineType.OUTPUT + 3], ClickType.LEFT, stacks.air());
+        click(menu, SLOTS[MachineType.OUTPUT + 3], ClickType.RIGHT, stacks.air());
+        verify(player, never()).setItemOnCursor(any());
+        assertEquals("PAPER#dust_iron x7", in(MachineType.OUTPUT + 3));
+        assertFalse(device.dirty);
+    }
 }

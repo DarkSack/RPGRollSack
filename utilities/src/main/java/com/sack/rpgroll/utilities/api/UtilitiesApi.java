@@ -19,6 +19,12 @@ public interface UtilitiesApi {
      * de cargar y en cada {@code /rpgu reload}; si ya cargó, en la vuelta siguiente del hilo principal.
      */
     void registerRecipes(Plugin owner, File file);
+    /**
+     * Los bloques de la carpeta {@code blocks/} del plugin, un archivo por bloque; los que trae su jar se copian la
+     * primera vez. Cada máquina se registra como con {@link #registerMachine} y sus recetas se leen como las de
+     * {@link #registerRecipes}. Va en {@code onEnable}. Los multiplicadores salen de {@code blocks} en su config.yml.
+     */
+    void registerBlocks(Plugin owner);
     /** Los textos de la expansión; mejor antes que sus dispositivos. */
     void registerTexts(Plugin owner, ExpansionTexts texts);
     CompletableFuture<Void> registerMigrations(ModuleMigrations m);

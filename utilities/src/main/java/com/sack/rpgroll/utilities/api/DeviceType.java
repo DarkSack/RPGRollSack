@@ -12,7 +12,9 @@ public interface DeviceType {
      * uno opaco es 0 y el modelo sale negro. La rejilla encerada no se oxida, y el modelo la tapa.
      */
     default Material carrier() { return Material.WAXED_COPPER_GRATE; }
-    default String model(DeviceState s) { return null; } // null = modelo base rpgroll_utilities:<id>
+    default String model(DeviceState s) { return null; } // null = itemModel()
+    /** El modelo del ítem y del bloque cuando {@link #model} es null; una clave con namespace. */
+    default String itemModel() { return "rpgroll_utilities:" + id(); }
     default int tickInterval() { return 0; }             // 0 = no se tickea
     default int inventorySize() { return 0; }            // múltiplo de 9, máx. 54
     default void tick(DeviceView device, long elapsedTicks) {}

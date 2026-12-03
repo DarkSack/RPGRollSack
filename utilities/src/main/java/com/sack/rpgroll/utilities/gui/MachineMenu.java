@@ -56,7 +56,7 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
      */
     public MachineMenu(Player player, Device device, LangManager lang, ChunkIndex index, TrustRepository trust,
             Executor main, BiPredicate<Player, Device> access, Function<String, ItemStack> icon) {
-        super(player, MenuSkin.get(MainMenu.MODULE).title(background(device.type.id()), lang.component("menu.machine.title",
+        super(player, MenuSkin.get(MainMenu.MODULE).title(((MachineType) device.type).menu(), lang.component("menu.machine.title",
                 "type", UtilitiesItems.typeName(lang, device.type.id()))), 54);
         this.device = device;
         this.type = (MachineType) device.type;
@@ -66,11 +66,6 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
         this.main = main;
         this.access = access;
         this.icon = icon;
-    }
-
-    /** El fondo de cada máquina lo trae el pack de su expansión. */
-    static String background(String type) {
-        return ID + "_" + type;
     }
 
     @Override
@@ -88,9 +83,10 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
         return true;
     }
 
-    /** Falso en las entradas que esta máquina no usa. */
+    /** Falso en las entradas y salidas que esta máquina no usa (escondidas si tienen algo). */
     private boolean used(int slot) {
-        return slot >= MachineType.OUTPUT || slot < type.spec().inputSlots();
+        return slot >= MachineType.UPGRADE || slot < type.spec().inputSlots()
+                || slot >= MachineType.OUTPUT && slot < MachineType.OUTPUT + type.spec().outputSlots();
     }
 
     /** La ranura del dispositivo que se ve en esa casilla, o -1. */

@@ -39,7 +39,7 @@ Fórmula base: `consumo_por_tick × duración_ticks = energía_por_operación`.
 - Trituradora T2: 20 RE/t × 100 t = 2000 RE por mineral.
 - Horno eléctrico: 10 RE/t × 100 t.
 
-**Máquinas de la 4A (`machines.yml`, `ticks` y `energy` de cada una; una receta puede llevar los suyos):**
+**Máquinas de la 4A (`blocks/<id>.yml` de Machines desde la 4B-1, `ticks` y `energy` de cada una; una receta puede llevar los suyos):**
 
 | Máquina | Nivel | Tiempo | RE por operación | RE/t |
 |---|---|---:|---:|---:|
@@ -50,7 +50,8 @@ Fórmula base: `consumo_por_tick × duración_ticks = energía_por_operación`.
 | Prensa industrial | T2 | 80 t | 1 600 | 20 |
 
 El búfer y la transferencia son los de su nivel en `energy.yml`. Una receta no puede gastar por tick más de 1/20 del
-búfer de su máquina.
+búfer de su máquina. Desde la 4B-1, `blocks.energy-multiplier` y `blocks.time-multiplier` del `config.yml` de Machines
+multiplican la energía (redondeada hacia arriba) y los ticks (al entero más cercano) de todas sus máquinas; valen 1,0.
 
 Mejoras (por unidad, con rendimientos decrecientes `efecto_n = efecto × 0.8^(n-1)`):
 
@@ -116,7 +117,7 @@ Coste hasta cada mesa, calculado a partir de `recipes.yml` y comprobado en el ba
 En el banco, la cadena completa (primera mesa, T2, 3 generadores de carbón, 12 cables, T3 y un cristal energético) pidió
 393 ítems vanilla, de ellos 192 lingotes de hierro y 79 de cobre, más 69 000 RE. Tres generadores llenaron la T2 en 83 s.
 
-**Máquinas de la 4A (`machines.yml`).**
+**Máquinas de la 4A (`blocks/<id>.yml` de Machines).**
 
 - El máximo es de 2 polvos por mineral bruto, y cada polvo da un lingote. Un bloque de mineral (conseguido con toque de
   seda) da lo mismo que su mineral bruto. La lavadora (2,5) llega con la 4B.

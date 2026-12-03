@@ -3,7 +3,6 @@ package com.sack.rpgroll.utilities.machines;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.sack.rpgroll.utilities.api.MachineSpec;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
@@ -45,8 +44,8 @@ class MachinesPackTest {
     }
 
     @Test void everyMachineHasItsTwoModels() throws IOException {
-        for (MachineSpec m : MachineCatalog.all()) {
-            for (String id : List.of(m.id(), m.id() + "_on")) {
+        for (String m : Blocks.ids()) {
+            for (String id : List.of(m, m + "_on")) {
                 Path def = ASSETS.resolve("items/" + id + ".json");
                 assertTrue(Files.isRegularFile(def), "falta " + def);
                 JsonObject model = read(def).getAsJsonObject("model");
@@ -77,18 +76,18 @@ class MachinesPackTest {
 
     /** Dos estados iguales no dirían nada a quien mira la máquina. */
     @Test void theTwoStatesLookDifferent() throws IOException {
-        for (MachineSpec m : MachineCatalog.all()) {
-            assertNotEquals(-1, Files.mismatch(ASSETS.resolve("textures/item/" + m.id() + ".png"),
-                    ASSETS.resolve("textures/item/" + m.id() + "_on.png")), m.id());
+        for (String m : Blocks.ids()) {
+            assertNotEquals(-1, Files.mismatch(ASSETS.resolve("textures/item/" + m + ".png"),
+                    ASSETS.resolve("textures/item/" + m + "_on.png")), m);
         }
     }
 
     @Test void everyMachineHasItsMenuBackground() throws IOException {
-        for (MachineSpec m : MachineCatalog.all()) {
-            Path font = ASSETS.resolve("font/menus/machine_" + m.id() + ".json");
+        for (String m : Blocks.ids()) {
+            Path font = ASSETS.resolve("font/menus/machine_" + m + ".json");
             assertTrue(Files.isRegularFile(font), "falta " + font);
             String png = path(read(font).getAsJsonArray("providers").get(0).getAsJsonObject().get("file").getAsString());
-            assertEquals("menus/machine_" + m.id() + ".png", png);
+            assertEquals("menus/machine_" + m + ".png", png);
             assertTrue(Files.isRegularFile(ASSETS.resolve("textures/" + png)), "falta " + png);
         }
     }

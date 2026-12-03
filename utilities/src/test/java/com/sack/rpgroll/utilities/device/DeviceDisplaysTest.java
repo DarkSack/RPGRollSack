@@ -101,4 +101,19 @@ class DeviceDisplaysTest {
         assertTrue(filter.getValue().test(cmd));
         assertFalse(filter.getValue().test(other)); // el modelo sí cambia con el estado
     }
+
+    @Test void displayUsesTheItemModel() {
+        DeviceType t = org.mockito.Mockito.mock(DeviceType.class);
+        org.mockito.Mockito.when(t.itemModel()).thenReturn("pack:thing");
+        org.mockito.Mockito.when(t.model(DeviceState.PROCESSING)).thenReturn("pack:thing_on");
+        org.mockito.Mockito.when(t.model(DeviceState.ON)).thenReturn("cable_x");
+        assertEquals("pack:thing", DeviceDisplays.modelKey(t, DeviceState.OFF));
+        assertEquals("pack:thing_on", DeviceDisplays.modelKey(t, DeviceState.PROCESSING));
+        assertEquals("rpgroll_utilities:cable_x", DeviceDisplays.modelKey(t, DeviceState.ON)); // sin namespace: el nuestro
+        DeviceType plain = new DeviceType() {
+            @Override public String id() { return "gen_coal"; }
+            @Override public int tier() { return 1; }
+        };
+        assertEquals("rpgroll_utilities:gen_coal", plain.itemModel());
+    }
 }

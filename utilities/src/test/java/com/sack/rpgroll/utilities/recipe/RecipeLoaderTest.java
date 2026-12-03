@@ -205,4 +205,22 @@ class RecipeLoaderTest {
         assertEquals(List.of(), loader.problems());
         assertEquals(List.of(), log);
     }
+
+    @Test void readerEntryKeepsLastGood() throws Exception {
+        write("recipes: {}\n");
+        RecipeLoader loader = new RecipeLoader(file, src -> RecipesConfig.load(src, IDS::contains, IDS::contains, Set.of(),
+                t -> 1_000_000L, m -> true, id -> java.util.Optional.empty(), java.util.Map.of(), List.of()), fixed, logger);
+        int[] calls = {0};
+        loader.add(org.mockito.Mockito.mock(org.bukkit.plugin.Plugin.class), "Machines/blocks/x.yml", () -> {
+            if (calls[0]++ > 0) throw new org.bukkit.configuration.InvalidConfigurationException("roto");
+            YamlConfiguration y = new YamlConfiguration();
+            y.loadFromString("recipes:\n  gear: {tier: 1, ingredients: {a: 1}}\n");
+            return y;
+        });
+        loader.reload();
+        assertTrue(loader.current().byId("gear").isPresent());
+        loader.reload();
+        assertTrue(loader.current().byId("gear").isPresent());
+        assertTrue(loader.problems().contains(new Problem("Machines/blocks/x.yml", "Machines/blocks/x.yml", "yaml")));
+    }
 }

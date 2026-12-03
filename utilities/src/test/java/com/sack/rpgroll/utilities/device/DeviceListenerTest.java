@@ -62,6 +62,35 @@ class DeviceListenerTest {
         verify(service, never()).place(any(), any(), any(), any());
     }
 
+    // Revisión final de la 4B-1: con el bloque desactivado, borrado o roto, su ítem no se coloca como rejilla y se pierde.
+    @Test void placingAnItemOfAnUnregisteredTypeIsCancelled() {
+        DeviceService svc = mock(DeviceService.class);
+        UtilitiesItems items = mock(UtilitiesItems.class);
+        UtilitiesRegistry registry = mock(UtilitiesRegistry.class);
+        ItemStack stack = mock(ItemStack.class);
+        when(items.idOf(stack)).thenReturn(Optional.of("compactor"));
+        when(registry.get("compactor")).thenReturn(Optional.empty());
+        Player p = mock(Player.class);
+        BlockPlaceEvent e = mock(BlockPlaceEvent.class);
+        when(e.getItemInHand()).thenReturn(stack);
+        when(e.getPlayer()).thenReturn(p);
+        LangManager lang = mock(LangManager.class);
+        new DeviceListener(svc, new ChunkIndex(), items, registry, new PlacementRules(50, 16, 2000, 256, Set.of()),
+                mock(TrustRepository.class), lang, null, ev -> { }).onPlace(e);
+        verify(e).setCancelled(true);
+        verify(lang).send(p, "rpgu.unknown_type", "type", "compactor");
+        verify(svc, never()).place(any(), any(), any(), any());
+
+        // Un ítem que no es nuestro sigue su camino.
+        ItemStack vanilla = mock(ItemStack.class);
+        when(items.idOf(vanilla)).thenReturn(Optional.empty());
+        BlockPlaceEvent v = mock(BlockPlaceEvent.class);
+        when(v.getItemInHand()).thenReturn(vanilla);
+        new DeviceListener(svc, new ChunkIndex(), items, registry, new PlacementRules(50, 16, 2000, 256, Set.of()),
+                mock(TrustRepository.class), lang, null, ev -> { }).onPlace(v);
+        verify(v, never()).setCancelled(true);
+    }
+
     // --- Fase 2, Tarea 5: romper con clic izquierdo un portador BARRIER ---
 
     private final DeviceService service = mock(DeviceService.class);

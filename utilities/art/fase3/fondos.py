@@ -14,7 +14,8 @@ botones que cambian o que no siempre salen). Los ids son los de cada menú (Menu
 cámbiala también en el menú. El de los dispositivos va por número de filas (DeviceMenu.background).
 
 Los de las máquinas (machine_<id>) van al pack de RPGRoll-Utilities-Machines: la misma distribución para todas
-(MachineMenu) y una banda del color de cada una.
+(MachineMenu) y una banda del color de cada una. machine_generic, con la banda gris, va en el de la base: es el fondo de
+un bloque de blocks/ que no trae el suyo (Fase 4B-1).
 
 Desde la raíz del repo y siempre después de fase2/construir.py, que borra todo el pack antes de escribirlo:
 
@@ -64,6 +65,8 @@ MACHINE = ('forja', 6, [10, 11, 12] + [14, 15, 16, 23, 24, 25] + rng(37, 40), {}
 # El color de cada una es el de su modelo (utilities-machines/art/maquinas.py).
 MACHINES = {'furnace_electric': (206, 92, 56), 'crusher': (74, 158, 88), 'alloy_smelter': (240, 158, 46),
             'compactor': (64, 130, 204), 'press_industrial': (134, 96, 190)}
+# El de los bloques sin fondo propio: gris, como el hierro del modelo genérico (fase4b/generico.py).
+GENERIC = (128, 130, 136)
 
 
 def machine(m, color, im):
@@ -93,6 +96,7 @@ def main(maquinas, preview_dir):
     from PIL import Image
     menus = {k: (v, OUT, lambda im: None) for k, v in MENUS.items()}
     menus.update({f'machine_{k}': (MACHINE, OUT_MACHINES, partial(machine, m, color)) for k, color in MACHINES.items()})
+    menus['machine_generic'] = (MACHINE, OUT, partial(machine, m, GENERIC))
     mj.MENUS_JUGADOR.update({k: v[0] for k, v in menus.items()})
     images = []
     for menu_id, ((_, rows, *_rest), out, finish) in menus.items():

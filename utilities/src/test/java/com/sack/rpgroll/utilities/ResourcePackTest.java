@@ -140,6 +140,28 @@ class ResourcePackTest {
         }
     }
 
+    /** El respaldo de un bloque sin arte propio: los dos modelos y el fondo, en el pack de la base y no en el de Machines. */
+    @Test
+    void genericMachineArtIsInTheBasePack() throws IOException {
+        String id = "machine_generic"; // BlockRegistry.GENERIC
+        for (String m : List.of(id, id + "_on")) {
+            assertTrue(Files.isRegularFile(ASSETS.resolve("items/" + m + ".json")), "falta items/" + m);
+            assertTrue(Files.isRegularFile(ASSETS.resolve("models/item/" + m + ".json")), "falta models/item/" + m);
+            assertTrue(Files.isRegularFile(ASSETS.resolve("textures/item/" + m + ".png")), "falta textures/item/" + m);
+        }
+        assertNotEquals(-1, Files.mismatch(ASSETS.resolve("textures/item/" + id + ".png"),
+                ASSETS.resolve("textures/item/" + id + "_on.png")), "los dos estados se ven iguales");
+        Path font = ASSETS.resolve("font/menus/" + id + ".json");
+        assertTrue(Files.isRegularFile(font), "falta " + font);
+        String png = path(read(font).getAsJsonArray("providers").get(0).getAsJsonObject().get("file").getAsString());
+        assertEquals("menus/" + id + ".png", png);
+        assertTrue(Files.isRegularFile(ASSETS.resolve("textures/" + png)), "falta " + png);
+        Path machines = Path.of("../utilities-machines/src/main/resources/resourcepack/assets", NS);
+        for (String f : List.of("items/" + id + ".json", "items/" + id + "_on.json", "font/menus/" + id + ".json")) {
+            assertFalse(Files.exists(machines.resolve(f)), "el pack de Machines taparía " + f);
+        }
+    }
+
     private static void collectModels(JsonElement e, List<String> out) {
         if (e.isJsonArray()) {
             for (JsonElement c : (JsonArray) e) collectModels(c, out);

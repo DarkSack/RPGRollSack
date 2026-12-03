@@ -2,6 +2,7 @@ package com.sack.rpgroll.utilities.recipe;
 
 import com.sack.rpgroll.utilities.recipe.RecipesConfig.Problem;
 import com.sack.rpgroll.utilities.recipe.RecipesConfig.Source;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
@@ -22,17 +23,23 @@ import java.util.logging.Logger;
  * ServerLoadEvent. Solo en el hilo principal, menos {@link #current()} y {@link #machines()}.
  */
 public final class RecipeLoader {
-    /** Un archivo con lo último que se pudo leer de él. {@code owner} es null en recipes.yml. */
+    /** Lo que da la sección con {@code recipes} y {@code machines} de una entrada; lanza si ahora no es válida. */
+    @FunctionalInterface
+    public interface SourceReader {
+        ConfigurationSection read() throws IOException, InvalidConfigurationException;
+    }
+
+    /** Una entrada con lo último que se pudo leer de ella. {@code owner} es null en recipes.yml. */
     private static final class Entry {
         private final Plugin owner;
-        private final File file;
         private final String name;
+        private final SourceReader reader;
         private Source good;
 
-        private Entry(Plugin owner, File file) {
+        private Entry(Plugin owner, String name, SourceReader reader) {
             this.owner = owner;
-            this.file = file;
-            this.name = owner == null ? RecipesConfig.BASE_FILE : owner.getName() + "/" + file.getName();
+            this.name = name;
+            this.reader = reader;
         }
     }
 
@@ -58,7 +65,7 @@ public final class RecipeLoader {
     private volatile List<Problem> problems = List.of();
 
     public RecipeLoader(File file, Function<List<Source>, RecipesConfig> parse, List<UtilRecipe> fixed, Logger log) {
-        this.entries.add(new Entry(null, file));
+        this.entries.add(new Entry(null, RecipesConfig.BASE_FILE, () -> load(true, file)));
         this.parse = parse;
         this.fixed = List.copyOf(fixed);
         this.log = log;
@@ -67,7 +74,12 @@ public final class RecipeLoader {
 
     /** Un archivo de una expansión; cuenta desde la siguiente carga. */
     public void add(Plugin owner, File file) {
-        entries.add(new Entry(owner, file));
+        add(owner, owner.getName() + "/" + file.getName(), () -> load(false, file));
+    }
+
+    /** Otra fuente de una expansión (los bloques de {@code blocks/}), con su nombre en los avisos; cuenta desde la siguiente carga. */
+    public void add(Plugin owner, String name, SourceReader reader) {
+        entries.add(new Entry(owner, name, reader));
     }
 
     /** Los quita desde la siguiente carga; las recetas vigentes no cambian. Dice si tenía alguno. */
@@ -118,7 +130,7 @@ public final class RecipeLoader {
         for (Entry e : entries) {
             Source s = e.good;
             try {
-                s = new Source(e.name, load(e));
+                s = new Source(e.name, e.reader.read());
             } catch (IOException | InvalidConfigurationException | RuntimeException ex) {
                 // SnakeYAML lanza sin avisar (!!int foo, claves vacías...): todo eso es un archivo ilegible
                 failures.add(new Failure(e.name, ex));
@@ -130,11 +142,11 @@ public final class RecipeLoader {
                 : parse.apply(readable));
     }
 
-    private static YamlConfiguration load(Entry e) throws IOException, InvalidConfigurationException {
+    private static YamlConfiguration load(boolean base, File file) throws IOException, InvalidConfigurationException {
         YamlConfiguration y = new YamlConfiguration();
-        y.load(e.file); // loadConfiguration se tragaría el error y se perderían todas las recetas sin avisar
+        y.load(file); // loadConfiguration se tragaría el error y se perderían todas las recetas sin avisar
         // Sin sección, el parser no vería ninguna receta y se perderían todas en silencio; {} explícito sí es válido
-        if (e.owner == null && !y.isConfigurationSection("recipes")) {
+        if (base && !y.isConfigurationSection("recipes")) {
             throw new InvalidConfigurationException("falta la sección 'recipes' o no es un mapa");
         }
         for (String s : List.of("recipes", "machines")) {

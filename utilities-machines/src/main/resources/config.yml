@@ -1,0 +1,7 @@
+# RPGRoll-Utilities-Machines. Se aplica con /rpgu reload.
+blocks:
+  # Multiplica la energía (energy) de todas las máquinas de blocks/ y de sus recetas; se redondea hacia arriba.
+  energy-multiplier: 1.0
+  # Multiplica el tiempo (ticks) de todas las máquinas de blocks/ y de sus recetas; se redondea al más cercano.
+  # Una receta que quede fuera de sus límites (5 a 72000 ticks, energía por tick) se omite con su motivo.
+  time-multiplier: 1.0

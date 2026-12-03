@@ -348,4 +348,51 @@ class MachineTypeTest {
         tick(1);
         assertTrue(d.dirty);
     }
+
+    @Test void machineSpecKeepsTheOldConstructor() {
+        assertEquals(6, new MachineSpec("x", 1, 3, false).outputSlots());
+        assertEquals(2, new MachineSpec("x", 1, 3, 2, false).outputSlots());
+        assertThrows(IllegalArgumentException.class, () -> new MachineSpec("x", 1, 3, 0, false));
+        assertThrows(IllegalArgumentException.class, () -> new MachineSpec("x", 1, 3, 7, false));
+    }
+
+    @Test void lookDrivesModelsAndMenu() {
+        com.sack.rpgroll.utilities.block.BlockLook[] look = {new com.sack.rpgroll.utilities.block.BlockLook("a:off", "a:on", "machine_a")};
+        MachineType t = new MachineType(new MachineSpec("crusher", 2, 3, false), EnergyConfig.DEFAULTS, () -> recipes,
+                () -> items, pushed::add, () -> look[0]);
+        assertEquals("a:off", t.itemModel());
+        assertEquals("a:on", t.model(DeviceState.PROCESSING));
+        assertNull(t.model(DeviceState.OFF));
+        assertEquals("machine_a", t.menu());
+        look[0] = new com.sack.rpgroll.utilities.block.BlockLook("b:off", "b:on", "machine_generic");
+        assertEquals("b:off", t.itemModel());
+        assertEquals("b:on", t.model(DeviceState.PROCESSING));
+        assertEquals("machine_generic", t.menu());
+        // Sin aspecto propio, el de la 4A
+        assertEquals("rpgroll_utilities:crusher", type.itemModel());
+        assertEquals("rpgroll_utilities:crusher_on", type.model(DeviceState.PROCESSING));
+        assertEquals("machine_crusher", type.menu());
+    }
+
+    @Test void hiddenInputsAreIgnored() {
+        type = type(new MachineSpec("crusher", 2, 2, false));
+        d = device();
+        assertTrue(d.inventory.insertAll(List.of(stacks.of("RAW_IRON", 5)), 3, 4, false)); // escondida: quedó de antes
+        tick(20);
+        assertEquals(DeviceState.NO_INPUT, d.state());
+        assertEquals(5, count("RAW_IRON", 3, 4));
+        assertFalse(type.accepts(d, 3, stacks.of("RAW_IRON", 1)));
+    }
+
+    @Test void hiddenOutputsAreNotFilled() {
+        type = type(new MachineSpec("crusher", 2, 3, 1, false));
+        d = device();
+        fillOutput("SAND", 1);
+        put("RAW_IRON", 3);
+        tick(20);
+        assertEquals(DeviceState.OUTPUT_FULL, d.state());
+        assertEquals(0, count("PAPER#dust_iron", 7, 12));
+        assertEquals(3, in("RAW_IRON"));
+        assertFalse(type.accepts(d, 8, stacks.of("PAPER#dust_iron", 1)));
+    }
 }

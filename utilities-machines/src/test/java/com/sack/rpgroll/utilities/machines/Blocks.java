@@ -1,0 +1,43 @@
+package com.sack.rpgroll.utilities.machines;
+
+import com.sack.rpgroll.utilities.block.BlockDef;
+import com.sack.rpgroll.utilities.block.BlockFile;
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+/** Los archivos de blocks/ que trae el jar, leídos del disco: la base tiene recursos con los mismos nombres. */
+final class Blocks {
+    static final Path DIR = Path.of("src/main/resources/blocks");
+    /** En el orden de la 4A. */
+    static final List<String> IDS = List.of("furnace_electric", "crusher", "alloy_smelter", "compactor", "press_industrial");
+
+    private Blocks() {}
+
+    /** Los ids de la carpeta, ordenados. */
+    static List<String> ids() {
+        try (Stream<Path> s = Files.list(DIR)) {
+            return s.map(p -> p.getFileName().toString()).filter(f -> f.endsWith(".yml"))
+                    .map(f -> f.substring(0, f.length() - 4)).sorted().toList();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    static Path file(String id) {
+        return DIR.resolve(id + ".yml");
+    }
+
+    static BlockDef def(String id) {
+        BlockFile.Result r = BlockFile.parse(id, YamlConfiguration.loadConfiguration(file(id).toFile()));
+        assertNotNull(r.def(), id + ": " + r.reason());
+        return r.def();
+    }
+}

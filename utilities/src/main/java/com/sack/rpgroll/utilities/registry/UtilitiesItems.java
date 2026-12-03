@@ -39,7 +39,7 @@ public final class UtilitiesItems {
         ItemStack item = new ItemStack(type.carrier(), amount);
         ItemMeta meta = item.getItemMeta();
         meta.getPersistentDataContainer().set(ID_KEY, PersistentDataType.STRING, type.id());
-        meta.setItemModel(new NamespacedKey(NAMESPACE, type.id()));
+        meta.setItemModel(NamespacedKey.fromString(type.itemModel()));
         meta.displayName(lang.component("device." + type.id() + ".name"));
         item.setItemMeta(meta);
         return item;

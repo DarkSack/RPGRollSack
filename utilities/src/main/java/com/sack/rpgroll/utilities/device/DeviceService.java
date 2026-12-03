@@ -173,6 +173,12 @@ public final class DeviceService {
         }
     }
 
+    /** Tras cambiar el aspecto con {@code /rpgu reload}: redibuja los dispositivos cargados de esos tipos. */
+    public void redraw(java.util.Set<String> typeIds) {
+        if (typeIds.isEmpty()) return;
+        index.all().stream().filter(d -> typeIds.contains(d.type.id())).forEach(this::redrawModel);
+    }
+
     /**
      * El modelo sigue al estado: un redibujo por dispositivo y vuelta de la cola. Lo que ya no está en juego se salta,
      * porque buscar su display volvería a cargar el chunk; su modelo se corrige en la próxima carga.
@@ -397,6 +403,29 @@ public final class DeviceService {
             boolean live = index.byId(id).filter(x -> q.equals(x.pos)).isPresent();
             out.complete(!live && w.getBlockAt(q.x(), q.y(), q.z()).getType() != type.carrier());
         }));
+        return out;
+    }
+
+    /**
+     * Saca enteras esas ranuras de un dispositivo cargado y lo guarda ya; null si no está cargado o se está rompiendo. Hilo principal.
+     * Lo escondido de una máquina en marcha se saca así y no de la base: el próximo guardado lo volvería a escribir.
+     */
+    public List<ItemStack> takeSlots(UUID id, Set<Integer> slots) {
+        Device d = index.byId(id).orElse(null);
+        // Una rotura en curso ya hizo su instantánea: sacar ahora duplicaría lo sacado al colocar el ítem.
+        if (d == null || d.busy || d.state == DeviceState.PENDING) {
+            return null;
+        }
+        List<ItemStack> out = new ArrayList<>();
+        for (int slot : slots) {
+            if (slot < 0 || slot >= d.inventory.size()) continue;
+            ItemStack it = d.inventory.extract(slot, Integer.MAX_VALUE, false);
+            if (it != null && it.getAmount() > 0) out.add(it); // vacía: air(), cantidad 0
+        }
+        if (!out.isEmpty()) {
+            d.dirty = true;
+            saveNow(d); // si cae antes del volcado, la base no debe volver a tenerlo
+        }
         return out;
     }
 

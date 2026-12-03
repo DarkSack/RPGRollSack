@@ -188,6 +188,7 @@ rpgu:
   usage_audit: "&eUso: /rpgu audit [n]"
   usage_trust: "&eUso: /rpgu trust <jugador>"
   usage_recipe: "&eUso: /rpgu recipe validate"
+  usage_blocks: "&eUso: /rpgu blocks validate"
   player_only: "&cSolo un jugador puede usar esto."
   player_offline: "&c{player} no está conectado."
   player_unknown: "&cNo conozco a {player}."
@@ -239,6 +240,21 @@ rpgu:
       conflict: "{file}: '{recipe}' usa los mismos ingredientes que otra receta de su máquina; se omite."
       gain: "{file}: '{recipe}' cierra una vuelta de recetas que crea ítems; se omite."
       yaml: "{file}: el archivo no se pudo leer o le falta la sección 'recipes' o 'machines' (debe ser un mapa; {} si no hay recetas)."
+    block:
+      yaml: "{file}: el archivo no se pudo leer como YAML; el bloque '{id}' se omite."
+      id: "{file}: '{id}' no es un id válido (minúsculas, números y _); se omite."
+      type: "{file}: '{id}' no tiene un type que exista (machine); se omite."
+      tier: "{file}: '{id}' no tiene un tier entero de 1 a 3; se omite."
+      slots: "{file}: '{id}' necesita slots.inputs, y inputs y outputs enteros de 1 a 6; se omite."
+      name: "{file}: '{id}' tiene un name que no es un mapa de textos (es, en, pt_BR); se omite."
+      model: "{file}: '{id}' tiene un model o model_on que no es una clave como 'pack:modelo'; se omite."
+      menu: "{file}: '{id}' tiene un menu no válido (minúsculas, números y _); se omite."
+      craft: "{file}: '{id}' tiene un craft que no es un mapa; se omite."
+      enabled: "{file}: '{id}' tiene un enabled que no es true ni false; se omite."
+      duplicate: "{file}: '{id}' ya existe en otro archivo o en otro plugin; se omite."
+  blocks:
+    restart_pending: "{ids}: estos cambios de blocks/ se aplican al reiniciar el servidor."
+    hidden_content: "{type}: {count} máquinas tienen ítems en ranuras que su archivo ya no tiene. No se borran: vuelven si las ranuras vuelven, y /rpgu machine recover los entrega."
   backup:
     done: "&aCopia creada: &f{name}"
     failed: "&cNo se pudo copiar: {error}"
@@ -256,6 +272,7 @@ rpgu:
     removed: "&aDispositivo {id} eliminado."
     not_recoverable: "&cEl dispositivo {id} está colocado y sano; no necesita recuperarse."
     recovered: "&aÍtem del dispositivo {id} entregado."
+    recovered_hidden: "&a{count} ítems escondidos de {id} entregados; la máquina sigue en su sitio."
   audit:
     empty: "&7Sin registros."
     line: "&7{line}"

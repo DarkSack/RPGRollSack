@@ -490,4 +490,99 @@ class RpguCommandTest {
         assertEquals("recetas", words.localized("rpgutilities", "recipes", "es"));
         assertEquals("help", words.canonical("rpgutilities", "help")); // lo demás no cambia
     }
+
+    @Test void blocksValidateListsProblems() {
+        when(host.validateBlocks()).thenReturn(List.of("roto"));
+        CommandSender s = sender(true);
+        cmd.onCommand(s, null, "rpgu", new String[]{"blocks", "validate"});
+        verify(lang).send(s, "rpgu.validate.problem", "problem", "roto");
+        verify(host, never()).validateRecipes();
+
+        when(host.validateBlocks()).thenReturn(List.of());
+        CommandSender t = sender(true);
+        cmd.onCommand(t, null, "rpgu", new String[]{"blocks", "validate"});
+        verify(lang).send(t, "rpgu.validate.ok", "types", 0);
+
+        CommandSender player = sender(false);
+        cmd.onCommand(player, null, "rpgu", new String[]{"blocks", "validate"});
+        verify(lang).send(player, "rpgu.no_permission");
+        cmd.onCommand(t, null, "rpgu", new String[]{"blocks"});
+        verify(lang).send(t, "rpgu.usage_blocks");
+        assertEquals(List.of("validate"), cmd.onTabComplete(sender(true), null, "rpgu", new String[]{"blocks", ""}));
+    }
+
+    @Test void restartPendingIsSent() {
+        when(host.validateRecipes()).thenReturn(List.of());
+        when(host.validateBlocks()).thenReturn(List.of("bloque roto"));
+        when(host.restartPending()).thenReturn(List.of("crusher", "press"));
+        CommandSender s = sender(true);
+
+        cmd.onCommand(s, null, "rpgu", new String[]{"reload"});
+
+        InOrder o = inOrder(host, lang);
+        o.verify(host).reload();
+        o.verify(lang).send(s, "rpgu.reload.done");
+        o.verify(lang).send(s, "rpgu.validate.problem", "problem", "bloque roto");
+        o.verify(lang).send(s, "rpgu.blocks.restart_pending", "ids", "crusher, press");
+    }
+
+    @Test void recoverGivesHiddenContent() {
+        com.sack.rpgroll.utilities.machine.MachineType small = new com.sack.rpgroll.utilities.machine.MachineType(
+                new com.sack.rpgroll.utilities.api.MachineSpec("debug_buffer", 1, 2, 1, false),
+                com.sack.rpgroll.utilities.energy.EnergyConfig.DEFAULTS, () -> null, () -> null, d -> { });
+        when(registry.get("debug_buffer")).thenReturn(Optional.of(small));
+        DeviceRow r = new DeviceRow(id, "debug_buffer", null, owner, "TRUSTED", DeviceState.OFF, "{}", false,
+                Map.of(0, new byte[]{1}, 9, new byte[]{2}));
+        when(repo.loadById(id)).thenReturn(CompletableFuture.completedFuture(Optional.of(r)));
+        byte[] hidden = {2};
+        when(repo.takeSlots(eq(id), any())).thenReturn(CompletableFuture.completedFuture(Map.of(9, hidden)));
+        ItemStack dust = mock(ItemStack.class);
+        when(host.item(hidden)).thenReturn(dust);
+        ItemStack bound = mock(ItemStack.class);
+        when(items.createBound(small, id)).thenReturn(bound);
+        CommandSender s = sender(true);
+        when(((Player) s).getInventory().addItem(any(ItemStack[].class))).thenReturn(new java.util.HashMap<>());
+
+        cmd.onCommand(s, null, "rpgu", new String[]{"machine", "recover", id.toString()});
+
+        verify(repo).takeSlots(id, java.util.Set.of(2, 3, 4, 5, 7, 8, 9, 10, 11));
+        InOrder o = inOrder(repo, ((Player) s).getInventory());
+        o.verify(repo).takeSlots(eq(id), any());
+        o.verify(((Player) s).getInventory()).addItem(dust);
+        o.verify(((Player) s).getInventory()).addItem(bound);
+        verify(audit).record(eq("Sack"), eq("device.admin.recover.hidden"), eq(id.toString()), anyString());
+    }
+
+    @Test void recoverWithoutHiddenContentDoesNotTouchSlots() {
+        when(repo.loadById(id)).thenReturn(CompletableFuture.completedFuture(Optional.of(row(null, false))));
+        when(items.createBound(type, id)).thenReturn(mock(ItemStack.class));
+        cmd.onCommand(sender(true), null, "rpgu", new String[]{"machine", "recover", id.toString()});
+        verify(repo, never()).takeSlots(any(), any());
+    }
+
+    /** Colocada y sana: solo lo escondido, sacado de la máquina cargada; la máquina sigue en su sitio. */
+    @Test void recoverOnAPlacedMachineGivesOnlyHiddenContent() {
+        com.sack.rpgroll.utilities.machine.MachineType small = new com.sack.rpgroll.utilities.machine.MachineType(
+                new com.sack.rpgroll.utilities.api.MachineSpec("debug_buffer", 1, 2, 1, false),
+                com.sack.rpgroll.utilities.energy.EnergyConfig.DEFAULTS, () -> null, () -> null, d -> { });
+        when(registry.get("debug_buffer")).thenReturn(Optional.of(small));
+        BlockPos pos = new BlockPos("w", 1, 2, 3);
+        DeviceRow r = new DeviceRow(id, "debug_buffer", pos, owner, "TRUSTED", DeviceState.OFF, "{}", false,
+                Map.of(9, new byte[]{2}));
+        when(repo.loadById(id)).thenReturn(CompletableFuture.completedFuture(Optional.of(r)));
+        when(devices.isStale(id, pos, small)).thenReturn(CompletableFuture.completedFuture(false));
+        ItemStack dust = mock(ItemStack.class);
+        when(devices.takeSlots(id, small.hiddenSlots())).thenReturn(List.of(dust));
+        CommandSender s = sender(true);
+        when(((Player) s).getInventory().addItem(any(ItemStack[].class))).thenReturn(new java.util.HashMap<>());
+
+        cmd.onCommand(s, null, "rpgu", new String[]{"machine", "recover", id.toString()});
+
+        verify(((Player) s).getInventory()).addItem(dust);
+        verify(items, never()).createBound(any(), any());
+        verify(repo, never()).takeSlots(any(), any());
+        verify(repo, never()).recoverToItemForm(any());
+        verify(audit).record(eq("Sack"), eq("device.admin.recover.hidden"), eq(id.toString()), anyString());
+        verify(lang).send(s, "rpgu.machine.recovered_hidden", "count", 1, "id", id);
+    }
 }

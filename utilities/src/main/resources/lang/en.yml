@@ -188,6 +188,7 @@ rpgu:
   usage_audit: "&eUsage: /rpgu audit [n]"
   usage_trust: "&eUsage: /rpgu trust <player>"
   usage_recipe: "&eUsage: /rpgu recipe validate"
+  usage_blocks: "&eUsage: /rpgu blocks validate"
   player_only: "&cOnly a player can use this."
   player_offline: "&c{player} is not online."
   player_unknown: "&cI do not know {player}."
@@ -239,6 +240,21 @@ rpgu:
       conflict: "{file}: '{recipe}' uses the same ingredients as another recipe of its machine; skipped."
       gain: "{file}: '{recipe}' closes a loop of recipes that creates items; skipped."
       yaml: "{file}: the file could not be read or its 'recipes' or 'machines' section is missing (it must be a map; {} when there are no recipes)."
+    block:
+      yaml: "{file}: the file could not be read as YAML; block '{id}' is skipped."
+      id: "{file}: '{id}' is not a valid id (lowercase, digits and _); skipped."
+      type: "{file}: '{id}' has no existing type (machine); skipped."
+      tier: "{file}: '{id}' has no whole tier from 1 to 3; skipped."
+      slots: "{file}: '{id}' needs slots.inputs, and inputs and outputs whole numbers from 1 to 6; skipped."
+      name: "{file}: '{id}' has a name that is not a map of texts (es, en, pt_BR); skipped."
+      model: "{file}: '{id}' has a model or model_on that is not a key like 'pack:model'; skipped."
+      menu: "{file}: '{id}' has an invalid menu (lowercase, digits and _); skipped."
+      craft: "{file}: '{id}' has a craft that is not a map; skipped."
+      enabled: "{file}: '{id}' has an enabled that is neither true nor false; skipped."
+      duplicate: "{file}: '{id}' already exists in another file or plugin; skipped."
+  blocks:
+    restart_pending: "{ids}: these blocks/ changes apply after a server restart."
+    hidden_content: "{type}: {count} machines have items in slots their file no longer has. They are kept: they come back if the slots do, and /rpgu machine recover hands them out."
   backup:
     done: "&aBackup created: &f{name}"
     failed: "&cBackup failed: {error}"
@@ -256,6 +272,7 @@ rpgu:
     removed: "&aDevice {id} removed."
     not_recoverable: "&cDevice {id} is placed and healthy; it does not need recovery."
     recovered: "&aItem of device {id} delivered."
+    recovered_hidden: "&a{count} hidden items from {id} delivered; the machine stays where it is."
   audit:
     empty: "&7No entries."
     line: "&7{line}"

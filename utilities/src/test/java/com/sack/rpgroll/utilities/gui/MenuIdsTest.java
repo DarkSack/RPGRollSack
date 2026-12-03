@@ -70,7 +70,7 @@ class MenuIdsTest {
 
     /** El fondo de cada máquina lo trae su expansión. */
     @Test void eachMachineHasItsOwnBackground() {
-        assertEquals("machine_crusher", MachineMenu.background("crusher"));
+        assertEquals("machine_crusher", com.sack.rpgroll.utilities.block.BlockLook.of("crusher").menu());
     }
 
     private static void assertEquals5(List<String> ids) {

@@ -5,6 +5,32 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 
 ## Sin publicar
 
+### Fase 4B-1 (sin publicar): bloques en YAML
+
+Cada máquina de RPGRoll-Utilities-Machines es ahora un archivo de `plugins/RPGRoll-Utilities-Machines/blocks/` que el
+dueño del servidor puede cambiar, copiar o borrar. Ninguno de los dos plugins está a la venta. Resultados en `QA.md`,
+«Fase 4B-1».
+
+- Un archivo por bloque: tipo, nivel, nombre en tres idiomas, ranuras, receta de fabricación, tiempo, energía y recetas.
+  Opcionales: modelo, modelo en marcha y fondo del menú. Copiar un archivo con otro nombre crea una máquina nueva; sin arte
+  propio usa el modelo y el fondo genéricos de la base.
+- `/rpgu reload` aplica nombres, aspecto y recetas. Crear o borrar archivos y cambiar `enabled`, `type`, `tier` o `slots`
+  se aplica al reiniciar, y `/rpgu reload` lo avisa.
+- Un archivo borrado no vuelve con las actualizaciones (`blocks/.copied`). Para recuperarlo, quitar su línea y reiniciar.
+- `/rpgu blocks validate`: los archivos con problemas, con su motivo. Un archivo roto se omite y los demás cargan; con el
+  servidor en marcha, el bloque sigue con lo de antes.
+- `config.yml` de Machines: `blocks.energy-multiplier` y `blocks.time-multiplier`, para todas sus máquinas.
+- Bajar las ranuras de un bloque no borra nada: lo que queda fuera se esconde y vuelve si las ranuras vuelven. El arranque
+  lo avisa y `/rpgu machine recover <id>` lo entrega, también con la máquina colocada.
+- El ítem de una máquina cuyo bloque está desactivado, borrado o roto ya no se coloca como bloque del juego (se perdía):
+  no se coloca y avisa.
+- API: `registerBlocks(plugin)`. `registerMachine` y `MachineSpec` siguen para máquinas hechas en código; `MachineSpec`
+  gana el número de salidas.
+- Nota de actualización: sin migraciones. Machines ya no lee `machines.yml`: al arrancar copia los cinco archivos de
+  serie a `blocks/` con los valores de fábrica. Si habías cambiado `machines.yml`, pasa tus cambios a `blocks/<id>.yml` (y
+  las mejoras a `recipes.yml`) y luego borra el viejo. Los nombres de `lang/` de Machines pasan al campo `name` de cada
+  archivo.
+
 ### Fase 4A (sin publicar): primeras cinco máquinas
 
 Plugin nuevo, **RPGRoll-Utilities-Machines**, que necesita RPGRoll-Utilities. Ninguno de los dos está a la venta ni en la

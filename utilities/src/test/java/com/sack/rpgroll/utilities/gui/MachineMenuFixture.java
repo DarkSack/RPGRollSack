@@ -156,7 +156,11 @@ abstract class MachineMenuFixture {
     }
 
     Device machine(String id, int inputs, int x, UUID owner) {
-        MachineType type = new MachineType(new MachineSpec(id, 2, inputs, false), EnergyConfig.DEFAULTS, () -> recipes,
+        return machine(id, inputs, 6, x, owner);
+    }
+
+    Device machine(String id, int inputs, int outputs, int x, UUID owner) {
+        MachineType type = new MachineType(new MachineSpec(id, 2, inputs, outputs, false), EnergyConfig.DEFAULTS, () -> recipes,
                 () -> items, d -> { });
         Device d = new Device(UUID.randomUUID(), type, new BlockPos("w", x, 2, 3), owner, "PUBLIC", DeviceState.NO_INPUT,
                 new HashMap<>(), new DeviceInventory(type.inventorySize(), stacks));

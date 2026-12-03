@@ -7,6 +7,7 @@ import com.sack.rpgroll.utilities.api.EnergyRole;
 import com.sack.rpgroll.utilities.api.EnergySpec;
 import com.sack.rpgroll.utilities.api.ItemHandler;
 import com.sack.rpgroll.utilities.api.MachineSpec;
+import com.sack.rpgroll.utilities.block.BlockLook;
 import com.sack.rpgroll.utilities.device.DeviceInventory;
 import com.sack.rpgroll.utilities.energy.EnergyConfig;
 import com.sack.rpgroll.utilities.recipe.MachineRecipes;
@@ -39,16 +40,27 @@ public final class MachineType implements DeviceType {
     private final Supplier<MachineRecipes> recipes;
     private final Supplier<RecipeItems> items;
     private final Consumer<DeviceView> push;
+    private final Supplier<BlockLook> look;
 
-    /** @param push saca lo terminado por las caras de salida; se llama al final de cada tick, también con la máquina parada */
+    /** Con el aspecto de la 4A: el arte con su id. */
     public MachineType(MachineSpec spec, EnergyConfig energy, Supplier<MachineRecipes> recipes, Supplier<RecipeItems> items,
                        Consumer<DeviceView> push) {
+        this(spec, energy, recipes, items, push, () -> BlockLook.of(spec.id()));
+    }
+
+    /**
+     * @param push saca lo terminado por las caras de salida; se llama al final de cada tick, también con la máquina parada
+     * @param look se pide en cada uso: cambia con {@code /rpgu reload}
+     */
+    public MachineType(MachineSpec spec, EnergyConfig energy, Supplier<MachineRecipes> recipes, Supplier<RecipeItems> items,
+                       Consumer<DeviceView> push, Supplier<BlockLook> look) {
         EnergyConfig.Tier t = energy.tier(spec.tier());
         this.spec = spec;
         this.energy = new EnergySpec(t.capacity(), t.transfer(), 0, EnergyRole.CONSUMER, 0);
         this.recipes = recipes;
         this.items = items;
         this.push = push;
+        this.look = look;
     }
 
     public MachineSpec spec() { return spec; }
@@ -63,8 +75,23 @@ public final class MachineType implements DeviceType {
     @Override public boolean essential() { return false; }
     @Override public EnergySpec energy() { return energy; }
     @Override public String model(DeviceState s) {
-        return s == DeviceState.PROCESSING ? "rpgroll_utilities:" + id() + "_on" : null;
+        return s == DeviceState.PROCESSING ? look.get().modelOn() : null;
     }
+    @Override public String itemModel() { return look.get().model(); }
+
+    /**
+     * Las entradas y salidas que su archivo ya no tiene: lo que haya en ellas no se ve ni se procesa, pero sigue en la
+     * base y vuelve si el tamaño vuelve.
+     */
+    public java.util.Set<Integer> hiddenSlots() {
+        java.util.Set<Integer> out = new java.util.TreeSet<>();
+        for (int i = INPUT + spec.inputSlots(); i < OUTPUT; i++) out.add(i);
+        for (int i = OUTPUT + spec.outputSlots(); i < UPGRADE; i++) out.add(i);
+        return out;
+    }
+
+    /** El fondo de su menú, sin el prefijo del módulo. */
+    public String menu() { return look.get().menu(); }
 
     /** Entradas: lo que gasta alguna receta. Mejoras: solo mejoras. La salida la llena la máquina, sin este filtro. */
     @Override
@@ -186,7 +213,7 @@ public final class MachineType implements DeviceType {
 
     private boolean fits(DeviceView d, UtilRecipe r, int operations) {
         List<ItemStack> out = outputs(r, operations);
-        return !out.isEmpty() && inventory(d).insertAll(out, OUTPUT, UPGRADE, true);
+        return !out.isEmpty() && inventory(d).insertAll(out, OUTPUT, OUTPUT + spec.outputSlots(), true);
     }
 
     private List<ItemStack> outputs(UtilRecipe r, int operations) {
@@ -197,7 +224,7 @@ public final class MachineType implements DeviceType {
     private boolean finish(DeviceView d, UtilRecipe r, int planned) {
         int operations = affordable(d, r, planned);
         List<ItemStack> out = outputs(r, operations);
-        if (out.isEmpty() || !inventory(d).insertAll(out, OUTPUT, UPGRADE, false)) return false;
+        if (out.isEmpty() || !inventory(d).insertAll(out, OUTPUT, OUTPUT + spec.outputSlots(), false)) return false;
         ItemHandler inv = d.items();
         for (Part p : r.inputs()) {
             int left = p.amount() * operations;

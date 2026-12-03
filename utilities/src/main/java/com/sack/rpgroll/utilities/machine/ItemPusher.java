@@ -50,7 +50,8 @@ public final class ItemPusher {
 
     private static boolean move(Device from, Device to) {
         boolean any = false;
-        for (int i = MachineType.OUTPUT; i < MachineType.UPGRADE; i++) {
+        int end = from.type instanceof MachineType m ? MachineType.OUTPUT + m.spec().outputSlots() : MachineType.UPGRADE;
+        for (int i = MachineType.OUTPUT; i < end; i++) { // las escondidas no salen
             ItemStack s = from.inventory.get(i);
             int in = s.getAmount() > 0 ? to.inventory.insert(s, false) : 0;
             if (in > 0) {

@@ -11,6 +11,6 @@ dependencies {
     // En el servidor la da RPGRoll-Utilities (depend); aquí solo se usa su paquete api.
     compileOnly(project(":utilities"))
 
-    // Las pruebas leen machines.yml con las reglas y los materiales de la base.
+    // Las pruebas leen blocks/ y recipes.yml con las reglas y los materiales de la base.
     testImplementation(project(":utilities"))
 }

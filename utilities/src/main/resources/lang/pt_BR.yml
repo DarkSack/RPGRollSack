@@ -188,6 +188,7 @@ rpgu:
   usage_audit: "&eUso: /rpgu audit [n]"
   usage_trust: "&eUso: /rpgu trust <jogador>"
   usage_recipe: "&eUso: /rpgu recipe validate"
+  usage_blocks: "&eUso: /rpgu blocks validate"
   player_only: "&cSó um jogador pode usar isto."
   player_offline: "&c{player} não está online."
   player_unknown: "&cNão conheço {player}."
@@ -239,6 +240,21 @@ rpgu:
       conflict: "{file}: '{recipe}' usa os mesmos ingredientes que outra receita da sua máquina; ignorada."
       gain: "{file}: '{recipe}' fecha um ciclo de receitas que cria itens; ignorada."
       yaml: "{file}: não foi possível ler o arquivo ou falta a seção 'recipes' ou 'machines' (deve ser um mapa; {} se não houver receitas)."
+    block:
+      yaml: "{file}: o arquivo não pôde ser lido como YAML; o bloco '{id}' é ignorado."
+      id: "{file}: '{id}' não é um id válido (minúsculas, números e _); ignorado."
+      type: "{file}: '{id}' não tem um type que exista (machine); ignorado."
+      tier: "{file}: '{id}' não tem um tier inteiro de 1 a 3; ignorado."
+      slots: "{file}: '{id}' precisa de slots.inputs, e inputs e outputs inteiros de 1 a 6; ignorado."
+      name: "{file}: '{id}' tem um name que não é um mapa de textos (es, en, pt_BR); ignorado."
+      model: "{file}: '{id}' tem um model ou model_on que não é uma chave como 'pack:modelo'; ignorado."
+      menu: "{file}: '{id}' tem um menu inválido (minúsculas, números e _); ignorado."
+      craft: "{file}: '{id}' tem um craft que não é um mapa; ignorado."
+      enabled: "{file}: '{id}' tem um enabled que não é true nem false; ignorado."
+      duplicate: "{file}: '{id}' já existe em outro arquivo ou plugin; ignorado."
+  blocks:
+    restart_pending: "{ids}: estas mudanças de blocks/ valem depois de reiniciar o servidor."
+    hidden_content: "{type}: {count} máquinas têm itens em espaços que o arquivo não tem mais. Não são apagados: voltam se os espaços voltarem, e /rpgu machine recover os entrega."
   backup:
     done: "&aCópia criada: &f{name}"
     failed: "&cNão foi possível copiar: {error}"
@@ -256,6 +272,7 @@ rpgu:
     removed: "&aDispositivo {id} removido."
     not_recoverable: "&cO dispositivo {id} está colocado e saudável; não precisa de recuperação."
     recovered: "&aItem do dispositivo {id} entregue."
+    recovered_hidden: "&a{count} itens escondidos de {id} entregues; a máquina continua no lugar."
   audit:
     empty: "&7Sem registros."
     line: "&7{line}"

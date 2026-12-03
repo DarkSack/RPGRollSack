@@ -141,8 +141,9 @@ las estadísticas históricas, agregadas por hora, con un tope.
 
 ## 6 bis. Máquinas de recetas (fase 4A)
 
-Paquete `…utilities.machine` de la base. `utilities-machines` solo declara qué máquinas hay (`MachineCatalog`), sus
-recetas (`machines.yml`), sus textos y su arte, e importa únicamente `…utilities.api`, la Lib y su licencia.
+Paquete `…utilities.machine` de la base. Desde la 4B-1, `utilities-machines` no tiene código de máquinas: trae sus
+archivos de `blocks/`, el `recipes.yml` de las mejoras, su `config.yml` y su arte, e importa únicamente `…utilities.api`, la
+Lib y su licencia (ver «Bloques en YAML»).
 
 - **Tipo:** `MachineType` sirve para todas. Inventario de 18: 0–5 entradas (se usan las de `MachineSpec`), 6–11 salidas y
   12–15 mejoras. Corre cada 10 ticks y procesa de una vez los ticks transcurridos, aunque acabe varias operaciones.
@@ -161,6 +162,30 @@ recetas (`machines.yml`), sus textos y su arte, e importa únicamente `…utilit
   `/rpgu reload` y con `/minecraft:reload`.
 - **Sin la expansión:** sus máquinas colocadas se quedan quietas con su contenido en la base y vuelven al ponerla otra vez.
 
+## 6 ter. Bloques en YAML (fase 4B-1)
+
+Paquete `…utilities.block` de la base. Un plugin llama a `UtilitiesApi.registerBlocks(this)` y la base hace el resto.
+
+- **Carpeta:** `plugins/<Plugin>/blocks/`, un archivo por bloque, en subcarpetas si se quiere; el id es el nombre del
+  archivo y no puede repetirse. Al arrancar se copian los de serie del jar (`BlockFolder.syncDefaults`) salvo los que ya
+  están en `blocks/.copied`: así uno borrado no vuelve con las actualizaciones. Quitar su línea y reiniciar lo devuelve.
+- **Lectura:** `BlockFile.parse` da un `BlockDef` o el primer motivo (id, type, tier, slots, name, model, menu, craft,
+  enabled). Un archivo malo se omite entero y los demás cargan. En la 4B-1 solo existe `type: machine`.
+- **Registro:** cada bloque activo pasa a un `MachineSpec` (tier, entradas, salidas y una ranura por ingrediente) y a
+  `registerDevice`. Sus recetas (`craft` y `machines.<id>`) entran en `RecipeLoader` como una fuente más, con su última
+  versión buena, y se escalan con `blocks.energy-multiplier` y `blocks.time-multiplier` del `config.yml` del plugin.
+- **Aspecto:** `BlockLook` (modelo, modelo en marcha y fondo del menú) sale del archivo, o del arte del jar del plugin
+  (`items/<id>.json` y `font/menus/machine_<id>.json`), o del genérico de la base (`machine_generic`). Se cambia en
+  caliente: `DeviceService.redraw` vuelve a dibujar las colocadas.
+- **Recarga:** `/rpgu reload` aplica nombres, aspecto y recetas. Lo que cambia el tipo (crear o borrar archivos,
+  `enabled`, `type`, `tier`, `slots`) espera al reinicio: `BlockRegistry.reload` compara con la foto del arranque
+  (`BlockDef.Restart`) y lo avisa.
+- **Ranuras de menos:** las que el archivo ya no tiene quedan escondidas (`MachineType.hiddenSlots`): no se ven, no se
+  procesan ni se empujan, y su contenido sigue en la base. El arranque cuenta las máquinas afectadas
+  (`DeviceRepository.countHidden`) y `/rpgu machine recover` lo entrega: de la memoria si la máquina está colocada y sana
+  (`DeviceService.takeSlots`), o de la base antes de la máquina si está rota o en forma de ítem.
+- **Validación:** `/rpgu blocks validate` y `/rpgu reload` listan los problemas con archivo e id.
+
 ## 7. Configuración en disco
 
 ```
@@ -171,7 +196,7 @@ plugins/RPGRoll-Utilities/
   recipes.yml (fase 3: recetas de las mesas)
   items/ blocks/ machines/ generators/ recipes/ materials/ fluids/ upgrades/ research/ tools/
   storage/ transport/ transmutation/ multiblocks/ resourcepack/ backups/ logs/
-plugins/RPGRoll-Utilities-<Expansión>/   (sus propios YAML; Machines: machines.yml y lang/)
+plugins/RPGRoll-Utilities-<Expansión>/   (sus propios YAML; Machines: blocks/, recipes.yml, config.yml y lang/)
 ```
 
 - Cada YAML se valida al cargar. Un error se informa con archivo, ruta y motivo, y desactiva solo esa

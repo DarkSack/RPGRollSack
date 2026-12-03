@@ -12,9 +12,12 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.io.File;
 import java.util.List;
 
-/** RPGRoll-Utilities-Machines: las máquinas de procesado. La base pone todo menos qué máquinas hay y sus recetas. */
+/**
+ * RPGRoll-Utilities-Machines: las máquinas de procesado. Cada máquina es un archivo de {@code blocks/} que lee la base;
+ * aquí solo quedan las mejoras ({@code recipes.yml}) y los multiplicadores de {@code config.yml}.
+ */
 public final class MachinesPlugin extends JavaPlugin {
-    private static final String RECIPES = "machines.yml";
+    private static final String RECIPES = "recipes.yml";
 
     private static final class Texts extends LangManager implements ExpansionTexts {
         private Texts(Plugin plugin) {
@@ -38,8 +41,9 @@ public final class MachinesPlugin extends JavaPlugin {
         if (ModuleAssetSync.registerEmbeddedPack(this)) {
             getLogger().info("✔ Modelos registrados en SackResourcePack (aplica con /srp publish).");
         }
+        saveDefaultConfig();
         api.registerTexts(this, texts);
-        MachineCatalog.all().forEach(m -> api.registerMachine(this, m));
+        api.registerBlocks(this);
         File recipes = new File(getDataFolder(), RECIPES);
         if (!recipes.exists()) {
             saveResource(RECIPES, false);

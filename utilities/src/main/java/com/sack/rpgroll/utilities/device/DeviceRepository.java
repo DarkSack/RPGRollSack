@@ -333,6 +333,46 @@ public final class DeviceRepository {
         });
     }
 
+    /** Dispositivos de ese tipo con algo en una entrada de {@code inputs} en adelante o una salida de {@code outputs} en adelante. */
+    public CompletableFuture<Integer> countHidden(String type, int inputs, int outputs) {
+        return db.submit(c -> {
+            try (PreparedStatement ps = c.prepareStatement("SELECT COUNT(DISTINCT d.id) FROM u_device d JOIN u_device_inv i"
+                    + " ON i.device_id = d.id WHERE d.type = ? AND ((i.slot >= ? AND i.slot < 6) OR (i.slot >= ? AND i.slot < 12))")) {
+                ps.setString(1, type);
+                ps.setInt(2, inputs);
+                ps.setInt(3, 6 + outputs);
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    return rs.getInt(1);
+                }
+            }
+        });
+    }
+
+    /** Lee y borra esas ranuras en una transacción; devuelve lo que había. */
+    public CompletableFuture<Map<Integer, byte[]>> takeSlots(UUID id, java.util.Set<Integer> slots) {
+        return db.transaction(c -> {
+            Map<Integer, byte[]> out = new HashMap<>();
+            try (PreparedStatement ps = c.prepareStatement("SELECT slot, item FROM u_device_inv WHERE device_id = ?")) {
+                ps.setString(1, id.toString());
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        if (slots.contains(rs.getInt(1))) out.put(rs.getInt(1), rs.getBytes(2));
+                    }
+                }
+            }
+            try (PreparedStatement ps = c.prepareStatement("DELETE FROM u_device_inv WHERE device_id = ? AND slot = ?")) {
+                for (int slot : out.keySet()) {
+                    ps.setString(1, id.toString());
+                    ps.setInt(2, slot);
+                    ps.addBatch();
+                }
+                if (!out.isEmpty()) ps.executeBatch();
+            }
+            return out;
+        });
+    }
+
     public CompletableFuture<List<DeviceRow>> listBroken() {
         return db.submit(c -> query(c, "broken = 1", ps -> { }));
     }

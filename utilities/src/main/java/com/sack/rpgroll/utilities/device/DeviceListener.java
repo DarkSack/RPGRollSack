@@ -67,8 +67,16 @@ public final class DeviceListener implements Listener {
     /** En HIGH solo se decide: si algo lo cancela después, aún no ha nacido ningún dispositivo. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent e) {
-        Optional<DeviceType> found = items.idOf(e.getItemInHand()).flatMap(registry::get);
+        Optional<String> id = items.idOf(e.getItemInHand());
+        if (id.isEmpty()) {
+            return;
+        }
+        Optional<DeviceType> found = id.flatMap(registry::get);
         if (found.isEmpty()) {
+            // Su bloque está desactivado, borrado o roto: sin cancelar, se colocaría como bloque del juego y el ítem se
+            // perdería. Los materiales nuestros son PAPER o los para VanillaGuardListener antes.
+            e.setCancelled(true);
+            lang.send(e.getPlayer(), "rpgu.unknown_type", "type", id.get());
             return;
         }
         DeviceType type = found.get();

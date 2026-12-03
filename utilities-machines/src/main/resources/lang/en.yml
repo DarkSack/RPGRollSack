@@ -1,11 +1,2 @@
-device:
-  furnace_electric:
-    name: "Electric Furnace"
-  crusher:
-    name: "Crusher"
-  alloy_smelter:
-    name: "Alloy Smelter"
-  compactor:
-    name: "Compactor"
-  press_industrial:
-    name: "Industrial Press"
+# Machine names are in the name field of each file in blocks/.
+device: {}

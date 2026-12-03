@@ -1,6 +1,5 @@
 package com.sack.rpgroll.utilities.machines;
 
-import com.sack.rpgroll.utilities.api.MachineSpec;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
@@ -16,21 +15,19 @@ class LangKeysTest {
         return YamlConfiguration.loadConfiguration(new File("src/main/resources/lang/" + locale + ".yml"));
     }
 
+    /** Los nombres viven en el name de cada archivo de blocks/; el lang de Machines ya no trae ninguno. */
     @Test void namesExistInAllLocales() {
         for (String locale : List.of("es", "en", "pt_BR")) {
-            YamlConfiguration y = lang(locale);
-            for (MachineSpec m : MachineCatalog.all()) {
-                String name = y.getString("device." + m.id() + ".name");
-                assertNotNull(name, locale + " " + m.id());
-                assertFalse(name.isBlank(), locale + " " + m.id());
+            for (String id : Blocks.IDS) {
+                String name = Blocks.def(id).names().get(locale);
+                assertNotNull(name, locale + " " + id);
+                assertFalse(name.isBlank(), locale + " " + id);
             }
-            assertEquals(lang("es").getKeys(true), y.getKeys(true), locale);
-            assertEquals(Set.of("device"), y.getKeys(false)); // lo demás lo pone la base
+            YamlConfiguration y = lang(locale);
+            assertEquals(Set.of("device"), y.getKeys(false), locale); // lo demás lo pone la base
+            assertEquals(Set.of(), y.getConfigurationSection("device").getKeys(false), locale);
         }
-        assertEquals("Horno eléctrico", lang("es").getString("device.furnace_electric.name"));
-        assertEquals("Trituradora", lang("es").getString("device.crusher.name"));
-        assertEquals("Fundidora de aleaciones", lang("es").getString("device.alloy_smelter.name"));
-        assertEquals("Compactadora", lang("es").getString("device.compactor.name"));
-        assertEquals("Prensa industrial", lang("es").getString("device.press_industrial.name"));
+        assertEquals(List.of("Horno eléctrico", "Trituradora", "Fundidora de aleaciones", "Compactadora", "Prensa industrial"),
+                Blocks.IDS.stream().map(id -> Blocks.def(id).names().get("es")).toList());
     }
 }

@@ -19,12 +19,15 @@ public final class GainCheck {
     public static boolean gains(List<UtilRecipe> accepted, UtilRecipe candidate) {
         // Lo más que se saca de cada cosa partiendo de una unidad de la salida de la candidata
         Map<String, Double> best = new HashMap<>(Map.of(candidate.output().key(), 1.0));
+        // Una vez por llamada y no en cada vuelta: con 40 máquinas, rehacerlas era la mitad del tiempo de /rpgu reload
+        List<Map<String, Integer>> spend = accepted.stream().map(GainCheck::amounts).toList();
         // Cada vuelta alarga los caminos en un paso; con un ciclo ganador ya aceptado no acabaría solo
         for (int i = 0; i <= accepted.size(); i++) {
             boolean changed = false;
-            for (UtilRecipe r : accepted) {
+            for (int k = 0; k < accepted.size(); k++) {
+                UtilRecipe r = accepted.get(k);
                 double reach = 0;
-                for (Map.Entry<String, Integer> in : amounts(r).entrySet()) {
+                for (Map.Entry<String, Integer> in : spend.get(k).entrySet()) {
                     Double have = best.get(in.getKey());
                     if (have != null) reach = Math.max(reach, have * r.output().amount() / in.getValue());
                 }

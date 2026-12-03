@@ -111,4 +111,32 @@ class ExpansionsTest {
         main.drain();
         assertEquals(3, reloads);
     }
+
+    @Test void blockNamesWinOverExpansionTexts() {
+        expansions.texts(machines, texts);
+        expansions.blocks(new ExpansionTexts() {
+            @Override public String raw(String key, Object... placeholderPairs) {
+                return key.equals("device.crusher.name") && locales.getLast().equals("es") ? "Molino" : key;
+            }
+            @Override public void reload(String l) { locales.add(l); }
+        });
+        assertEquals("Molino", UtilitiesItems.typeName(lang, "crusher"));
+        locale = "en";
+        expansions.reloadTexts();
+        assertEquals("Trituradora en", UtilitiesItems.typeName(lang, "crusher")); // sin nombre en, el del lang
+    }
+
+    @Test void blockRecipeEntriesLoadAfterServerLoad() {
+        expansions.serverLoaded();
+        int before = reloads;
+        expansions.recipes(machines, "Machines/blocks/x.yml", () -> {
+            var y = new org.bukkit.configuration.file.YamlConfiguration();
+            y.set("recipes.crusher.tier", 1);
+            y.set("recipes.crusher.ingredients.STONE", 1);
+            return y;
+        });
+        main.drain();
+        assertEquals(before + 1, reloads);
+        assertTrue(loader.current().byId("crusher").isPresent());
+    }
 }

@@ -1,0 +1,7 @@
+# Recetas de mesa de RPGRoll-Utilities-Machines que no son de un bloque: las mejoras. Se aplican con /rpgu reload.
+# El formato es el de recipes.yml de RPGRoll-Utilities, que es también quien fija la energía de cada nivel.
+# Las máquinas y sus recetas están en blocks/, un archivo por máquina.
+recipes:
+  upgrade_speed: {tier: 2, ingredients: {plate_industrial: 1, gear: 2, circuit_advanced: 1, REDSTONE_BLOCK: 1}}
+  upgrade_efficiency: {tier: 2, ingredients: {plate_industrial: 1, alloy_conductive: 2, circuit_advanced: 1, LAPIS_LAZULI: 4}}
+  upgrade_parallel: {tier: 3, ingredients: {plate_industrial: 2, motor: 1, processor: 1}}
