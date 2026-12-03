@@ -2,9 +2,9 @@
 
 Última actualización: 2026-12-03.
 
-## Fase actual: 4A · Primeras cinco máquinas — probada en el banco y en el cliente; sin commit
+## Fase actual: 4A · Primeras cinco máquinas — probada en el banco y en el cliente; en main y en GitHub, sin publicar
 
-Módulo nuevo `utilities-machines` (0.1.0) y cambios en `utilities`, en el worktree `rpgroll-utilities-f4`, sin commit. 587
+Módulo nuevo `utilities-machines` (0.1.0) y cambios en `utilities`, en main y en GitHub desde el 2026-12-03 (14e1d88d). 587
 pruebas unitarias en verde. Jars de desarrollo compilados con permiso de Sack el 2026-12-02 y probados en el banco
 `utilities-qa-f4` y con el cliente de Sack el 2026-12-03 (`QA.md`, «Fase 4A»). Sack aprobó el arte ese día. La revisión final no encontró fallos críticos; los dos
 importantes (coste de una cadena llena y guardados de más al descargar chunks) y un desbordamiento están corregidos con
@@ -26,7 +26,7 @@ pruebas.
 - Si la base rechaza un guardado y el servidor cae antes del siguiente (30 s), un paso entre máquinas puede quedar a medias
   (`SECURITY.md`).
 - Sin medir: 26.3, MariaDB y jugadores a la vez.
-- Faltan commit, jar de venta y tienda: no autorizados. La venta llega con las 41 máquinas (4A a 4E, `PROJECT_PLAN.md`).
+- Faltan jar de venta y tienda: no autorizados. La venta llega con las 41 máquinas (4A a 4E, `PROJECT_PLAN.md`).
 
 ## Fase 3 · Recetas y mesas — probada en el banco y en el cliente; en main y en GitHub, sin publicar
 
@@ -146,6 +146,7 @@ Módulos `utilities` y `utilities-machines` (0.1.0). Solo existen los jars de de
   - Tareas 1–7 en el worktree `rpgroll-utilities-f4` y revisión final de un revisor nuevo (587 pruebas).
   - Banco `utilities-qa-f4`: todo PASS en 26.1.2 con bots y por RCON en 26.3.
   - Cliente de Sack el 2026-12-03: PASS en modelos, menús, caras, progreso y mejoras; Mayús+clic sin ver.
+  - En main el 2026-12-03 (14e1d88d, cherry-pick del worktree) y en GitHub; 587 pruebas en main.
 
 - 2026-11-30 a 2026-12-02: fase 3 (recetas y mesas).
   - Tareas 1–7 con subagentes en el worktree `rpgroll-utilities-f3` y revisión final cerrada (465 pruebas).
