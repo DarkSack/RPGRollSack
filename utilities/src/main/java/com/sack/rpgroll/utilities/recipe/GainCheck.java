@@ -2,9 +2,12 @@ package com.sack.rpgroll.utilities.recipe;
 
 import com.sack.rpgroll.utilities.recipe.UtilRecipe.Part;
 
+import java.util.ArrayDeque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * ¿Una receta cierra una vuelta que devuelve más de lo que gastó? Cada receta son pasos {@code ingrediente → salida}
@@ -18,40 +21,64 @@ public final class GainCheck {
     /** Prefijo de los fluidos en las claves; un id de ítem no lleva «:». */
     static final String FLUID = UtilRecipe.FLUID;
 
-    private GainCheck() {
+    /**
+     * Las recetas aceptadas como pasos: ingrediente → (salida → la mejor razón salida / gasto). Las copias de una máquina
+     * traen las mismas razones y no añaden nada: con muchas copias, el control ya no recorre todas sus recetas.
+     */
+    private final Map<String, Map<String, Double>> steps = new HashMap<>();
+
+    /** Vacío: se le van dando las recetas aceptadas con {@link #add}. */
+    public GainCheck() {
     }
 
+    /** Lo mismo que {@code new GainCheck()}, {@link #add} de cada aceptada y {@link #gains(UtilRecipe)}. */
     public static boolean gains(List<UtilRecipe> accepted, UtilRecipe candidate) {
-        // Una vez por llamada y no en cada vuelta: con 40 máquinas, rehacerlas era la mitad del tiempo de /rpgu reload
-        List<Map<String, Long>> spend = accepted.stream().map(GainCheck::spend).toList();
-        List<Map<String, Long>> give = accepted.stream().map(GainCheck::outputs).toList();
-        Map<String, Long> candidateSpend = spend(candidate);
+        GainCheck c = new GainCheck();
+        accepted.forEach(c::add);
+        return c.gains(candidate);
+    }
+
+    /** Una receta aceptada, que las candidatas siguientes pueden usar para cerrar una vuelta. */
+    public void add(UtilRecipe r) {
+        Map<String, Long> give = outputs(r);
+        spend(r).forEach((in, n) -> {
+            Map<String, Double> to = steps.computeIfAbsent(in, k -> new HashMap<>());
+            give.forEach((out, m) -> to.merge(out, (double) m / n, Math::max));
+        });
+    }
+
+    /** ¿La candidata cierra con las aceptadas una vuelta que devuelve más de lo que gastó? No la añade. */
+    public boolean gains(UtilRecipe candidate) {
+        Map<String, Long> spend = spend(candidate);
         for (Map.Entry<String, Long> out : outputs(candidate).entrySet()) {
-            // Lo más que se saca de cada cosa partiendo de una unidad de esta salida de la candidata
-            Map<String, Double> best = new HashMap<>(Map.of(out.getKey(), 1.0));
-            // Cada vuelta alarga los caminos en un paso; con un ciclo ganador ya aceptado no acabaría solo
-            for (int i = 0; i <= accepted.size(); i++) {
-                boolean changed = false;
-                for (int k = 0; k < accepted.size(); k++) {
-                    double reach = 0;
-                    for (Map.Entry<String, Long> in : spend.get(k).entrySet()) {
-                        Double have = best.get(in.getKey());
-                        if (have != null) reach = Math.max(reach, have / in.getValue());
-                    }
-                    if (reach == 0) continue;
-                    for (Map.Entry<String, Long> o : give.get(k).entrySet()) {
-                        double got = reach * o.getValue();
-                        if (got > best.getOrDefault(o.getKey(), 0.0) * (1 + EPSILON)) {
-                            best.put(o.getKey(), got);
-                            changed = true;
-                        }
-                    }
+            if (closes(out.getKey(), out.getValue(), spend)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Lo más que se saca de cada cosa partiendo de una unidad de {@code start} (una salida de la candidata), solo por lo
+     * que se alcanza desde ella. Para en cuanto vuelve a un ingrediente de la candidata con ganancia.
+     */
+    private boolean closes(String start, long made, Map<String, Long> spend) {
+        Map<String, Double> best = new HashMap<>(Map.of(start, 1.0));
+        Map<String, Integer> improved = new HashMap<>();
+        ArrayDeque<String> queue = new ArrayDeque<>(List.of(start));
+        Set<String> queued = new HashSet<>(queue);
+        while (!queue.isEmpty()) {
+            String from = queue.poll();
+            queued.remove(from);
+            double have = best.get(from);
+            Long cost = spend.get(from);
+            if (cost != null && have * made / cost > 1 + EPSILON) return true;
+            for (Map.Entry<String, Double> step : steps.getOrDefault(from, Map.of()).entrySet()) {
+                double got = have * step.getValue();
+                if (got > best.getOrDefault(step.getKey(), 0.0) * (1 + EPSILON)
+                        // Más mejoras que cosas solo pasa con un ciclo ganador ya aceptado: así no acaba sin fin
+                        && improved.merge(step.getKey(), 1, Integer::sum) <= steps.size() + 1) {
+                    best.put(step.getKey(), got);
+                    if (queued.add(step.getKey())) queue.add(step.getKey());
                 }
-                if (!changed) break;
-            }
-            if (candidateSpend.entrySet().stream().anyMatch(in -> best.containsKey(in.getKey())
-                    && best.get(in.getKey()) * out.getValue() / in.getValue() > 1 + EPSILON)) {
-                return true;
             }
         }
         return false;

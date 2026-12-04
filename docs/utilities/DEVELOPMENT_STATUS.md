@@ -58,7 +58,10 @@ un bloque nuevo y arte de la 4A, PASS). Sack aprobó el arte genérico ese día.
   esos arreglos. Doce menores anotados para después. En main el 2026-12-03 (76fcd07e, avance rápido desde el worktree);
   641 pruebas en main. En GitHub desde ese día.
 - Rendimiento: con 40 bloques, `/rpgu reload` tarda 640–870 ms y el arranque de Machines unos 470 ms; el objetivo era
-  200 ms. Casi todo es `GainCheck` (4A). Arreglo de fondo propuesto como tarea aparte (`perf/fase4b1.md`).
+  200 ms. Casi todo era `GainCheck` (4A). **GainCheck incremental (2026-12-04, sin commit):** guarda las recetas
+  aceptadas como pasos sin repetir y mira solo lo alcanzable desde la candidata; mismo veredicto (prueba al azar contra el
+  control de antes) y unas 10 veces menos tiempo de control. Medido en unitaria, sin banco: `perf/fase4b1.md`. Falta medir
+  `/rpgu reload` en el banco.
 - Con un `blocks/*.yml` roto, el aviso de recetas habla de «la sección 'recipes' o 'machines'» (texto del formato viejo).
 - Sin probar: MariaDB y los avisos del dueño en 26.3.
 

@@ -207,7 +207,8 @@ Paquete `…utilities.fluid` de la base. Los líquidos son cifras en mB (1 000 =
   de salida) y el clic en el icono de un depósito con un cubo en el cursor. Un cubo entra o sale entero o no se mueve.
 - **Recetas:** `fluid_inputs`, `fluid_outputs`, `catalyst` (tiene que estar, no se gasta) y `extra` (salidas con suerte). El
   líquido se gasta al terminar, con los ítems. Una receta sin ítems se elige con el reloj del menú (`data["recipe"]`). El
-  control de ganancia (`GainCheck`) cuenta los fluidos y da por seguras las salidas con suerte; `max-yield-per-raw` limita lo
+  control de ganancia (`GainCheck`, incremental: guarda las aceptadas como pasos sin repetir y solo mira lo alcanzable desde la
+  candidata) cuenta los fluidos y da por seguras las salidas con suerte; `max-yield-per-raw` limita lo
   que da cada mineral bruto.
 - **Tanque, bomba y generador:** `TankType`, `PumpType` y `CombustionGenerator` heredan de `OneTankType` (un depósito y dos
   ranuras de cubo) y comparten el menú `FluidDeviceMenu`.

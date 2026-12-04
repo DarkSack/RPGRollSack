@@ -138,7 +138,7 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
         private final Map<String, List<String>> deps = new HashMap<>(); // salida -> ingredientes de Utilities, solo mesas
         private final Map<String, Set<Set<String>>> machineKeys = new HashMap<>(); // ingredientes ya usados en cada máquina
         /** Todo lo que transforma algo, para {@link GainCheck}; las importadas existen aunque ninguna máquina las pida. */
-        private final List<UtilRecipe> steps = new ArrayList<>();
+        private final GainCheck gain = new GainCheck();
 
         private Loader(Predicate<String> ingredient, Predicate<String> output, Set<String> reserved, IntToLongFunction capacity,
                        Predicate<Material> isItem, Function<String, Optional<Machine>> machine,
@@ -151,8 +151,8 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
             this.isItem = isItem;
             this.machine = machine;
             this.imports = imports;
-            steps.addAll(fixed);
-            imports.values().forEach(steps::addAll);
+            fixed.forEach(gain::add);
+            imports.values().forEach(l -> l.forEach(gain::add));
         }
 
         private void defaults(Source s) {
@@ -194,7 +194,7 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
         private void accept(UtilRecipe r) {
             ids.add(r.id());
             accepted.add(r);
-            steps.add(r);
+            gain.add(r);
         }
 
         private UtilRecipe table(String id, ConfigurationSection r) throws Skip {
@@ -268,7 +268,7 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
                     catalyst, extras);
             check(!overYield(recipe), "yield");
             check(recipe.free() || !machineKeys.getOrDefault(machineId, Set.of()).contains(keys(recipe)), "conflict");
-            check(!GainCheck.gains(steps, recipe), "gain");
+            check(!gain.gains(recipe), "gain");
             return recipe;
         }
 
