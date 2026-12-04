@@ -17,6 +17,11 @@ public record DungeonObjective(DungeonObjectiveType type, String description, in
         description = description == null || description.isBlank() ? type.name() : description;
     }
 
+    /** ¿Señala un bloque concreto? */
+    public boolean hasCoordinates() {
+        return params.containsKey("x") && params.containsKey("y") && params.containsKey("z");
+    }
+
     public String param(String key, String fallback) {
         return params.getOrDefault(key, fallback);
     }

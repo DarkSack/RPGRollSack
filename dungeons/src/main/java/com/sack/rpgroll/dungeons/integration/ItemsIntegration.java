@@ -25,6 +25,12 @@ public final class ItemsIntegration {
                 && Bukkit.getPluginManager().getPlugin("RPGRoll-Items") instanceof ItemsPlugin;
     }
 
+    /** ¿Existe ese ítem, de RPGRoll-Items o vanilla? */
+    public static boolean exists(String reference) {
+        return reference != null && !reference.isBlank()
+                && (resolveFromItems(reference, 1).isPresent() || Material.matchMaterial(reference) != null);
+    }
+
     public static boolean giveItem(Player player, String reference, int amount) {
 
         if (reference == null || reference.isBlank()) {

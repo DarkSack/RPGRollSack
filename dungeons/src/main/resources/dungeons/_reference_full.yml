@@ -29,6 +29,8 @@ lobby:
   yaw: 0.0
   pitch: 0.0
 
+# Quien se salga de aquí andando vuelve a la entrada de su sala. Todas las salas tienen que caer dentro, con
+# sitio para pelear: si la entrada de alguna queda fuera, no se aplica (lo avisa /dungeonadmin validate).
 bounds:
   world: world
   min-x: -50.0
@@ -36,10 +38,12 @@ bounds:
   min-z: -50.0
   max-x: 50.0
   max-y: 128.0
-  max-z: 50.0
+  max-z: 150.0
 
 rooms:
   # ENTRANCE | COMBAT | PUZZLE | REST | TREASURE | BOSS | EVENT | STORY | CINEMATIC
+  # Una sala sin oleadas, jefe ni objetivos pasa sola a la siguiente: ENTRANCE a los 5 segundos, STORY y
+  # CINEMATIC a los 10, REST y TREASURE a los 20.
   - id: entrance
     type: ENTRANCE
     entry:
@@ -99,7 +103,9 @@ rooms:
       - type: ACTIVATE_MECHANISM
         description: "Activa el mecanismo central"
         amount: 1
-        mechanism-id: central_gear
+        x: 3 # el bloque que hay que accionar; sin x, y, z vale cualquiera que se accione
+        y: 71
+        z: 45
 
   - id: escort_hall
     type: EVENT
@@ -115,11 +121,9 @@ rooms:
         npc: guardia
       - type: SURVIVE_TIME
         description: "Sobrevive 30 segundos"
-        amount: 1
         seconds: "30"
       - type: RESIST_TIME
         description: "Resiste el asedio"
-        amount: 1
         seconds: "20"
       - type: DEFEND
         description: "Defiende el altar"
@@ -173,7 +177,7 @@ rooms:
       x: 0.0
       y: 70.0
       z: 120.0
-    boss: reference_full_example # id de un mob de RPGRoll-Mobs
+    boss: reference_full_example # id de un mob de RPGRoll-Mobs; si no existe, no se puede entrar a la mazmorra
     events:
       BOSS_SPAWN:
         - type: MESSAGE
@@ -182,7 +186,10 @@ rooms:
         - type: MESSAGE
           value: "&6¡Jefe derrotado!"
 
-# Dificultades seleccionables al entrar (multiplican stats/loot y agregan modificadores)
+# Dificultades seleccionables al entrar (multiplican stats/loot y agregan modificadores).
+# loot-multiplier da más dinero, experiencia y materiales; en los ítems de uno en uno sube la probabilidad.
+# NO_HEALING: nadie se cura. DOUBLE_DAMAGE_TAKEN: todo el daño que recibe el grupo, doble. CONSTANT_RAIN: llueve
+# para el grupo. PERMANENT_DARKNESS: oscuridad. REDUCED_TIME_LIMIT: la mitad de tiempo en las oleadas con límite.
 difficulties:
   - id: normal
     display-name: "&aNormal"
@@ -215,6 +222,9 @@ checkpoints:
   shared-lives: true # true = el grupo comparte un pool de vidas, false = cada jugador tiene las suyas
   max-retries: 3 # -1 = ilimitado
 
+# NONE: quien cae espera a que acabe la corrida o caiga el grupo. AUTO: vuelve enseguida. AFTER_TIMER: vuelve
+# solo al pasar "timer". BY_TEAMMATE: lo levanta un compañero vivo con /mazmorra revivir. WITH_ITEM: igual, y
+# además gasta un "item" corriente (sin nombre ni datos propios).
 revive:
   mode: BY_TEAMMATE # NONE | AUTO | BY_TEAMMATE | WITH_ITEM | AFTER_TIMER
   timer: "20s" # solo aplica con AFTER_TIMER
@@ -226,7 +236,7 @@ loot:
     amount-min: 1
     amount-max: 2
     chance: 100
-    scope: SHARED # SHARED | PER_PLAYER | PER_CONTRIBUTION
+    scope: SHARED # SHARED: uno para el grupo | PER_PLAYER: uno para cada jugador | PER_CONTRIBUTION
   - type: ITEM
     reference: reference_full_example
     amount-min: 1
@@ -237,14 +247,14 @@ loot:
     amount-min: 200
     amount-max: 500
     chance: 100
-    scope: PER_CONTRIBUTION # reparte proporcional a lo que hizo cada jugador
+    scope: PER_CONTRIBUTION # para quien más daño hizo
   - type: EXPERIENCE
     amount-min: 300
     amount-max: 300
     chance: 100
     scope: PER_PLAYER
   - type: COMMAND
-    reference: "lp user %player% permission set rpgroll.dungeon.reference.cleared true"
+    reference: "lp user {player} permission set rpgroll.dungeon.reference.cleared true"
     chance: 100
     scope: PER_PLAYER
   - type: QUEST

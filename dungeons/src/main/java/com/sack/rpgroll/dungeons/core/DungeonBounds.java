@@ -45,6 +45,21 @@ public record DungeonBounds(String world, double minX, double minY, double minZ,
                 && location.getZ() >= minZ && location.getZ() <= maxZ;
     }
 
+    /** Sin volumen: nadie configuró los límites. */
+    public boolean isEmpty() {
+        return minX == maxX || minY == maxY || minZ == maxZ;
+    }
+
+    /** Como {@link #contains}, pero por bloque: los bloques del borde máximo están dentro enteros. */
+    public boolean containsBlock(DungeonPoint point) {
+        return world.equals(point.world()) && within(point.x(), minX, maxX) && within(point.y(), minY, maxY)
+                && within(point.z(), minZ, maxZ);
+    }
+
+    private static boolean within(double value, double min, double max) {
+        return Math.floor(value) >= Math.floor(min) && Math.floor(value) <= max;
+    }
+
     public DungeonPoint center() {
         return new DungeonPoint(world, (minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2, 0, 0);
     }

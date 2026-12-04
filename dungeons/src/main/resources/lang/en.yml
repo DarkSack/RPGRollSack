@@ -65,6 +65,7 @@ command:
       party_too_large: "&cThe party exceeds the maximum of {max} player(s)."
       on_cooldown: "&cSomeone in the party is still on cooldown for this dungeon."
       difficulty_not_found: "&cDifficulty '{difficulty}' doesn't exist."
+      not_ready: "&cThis dungeon isn't ready yet. Please tell an admin."
     leave:
       players_only: "&cOnly a player can leave a dungeon."
       ok: "&7You abandoned the dungeon."
@@ -73,6 +74,9 @@ command:
       usage: "&eUsage: /dungeon revive <player>"
       ok: "&a✔ Revived."
       not_dead: "&cThat player isn't dead in this run."
+      not_allowed: "&cTeammates can't be revived in this dungeon."
+      you_are_dead: "&cYou're down: someone else has to revive you."
+      needs_item: "&cTo revive them you need: &f"
     ranking:
       usage: "&eUsage: /dungeon ranking <id> [daily|weekly|monthly|global]"
       empty: "&7No runs recorded yet."
@@ -83,6 +87,7 @@ command:
       &eUsage: /dungeonadmin
       &7 • &bcreate
       &7 • &areload
+      &7 • &cvalidate
       &7 • &eforcestop
       &7 • &dbrowser
       &7 • &6editor
@@ -95,6 +100,11 @@ command:
       ok: "&a✔ Dungeon '{id}' created — open it with /dungeonadmin editor {id} (or /dungeonadmin browser) to set it up."
     reload:
       ok: "&a✔ Reloaded: {dungeons} dungeon(s), {structures} structure(s)."
+    validate:
+      header: "&6{id}: {count} issue(s)"
+      blocking: "&c ✘ Can't be played: &f"
+      warning: "&e ⚠ &f"
+      summary: "&7{clean} of {count} dungeon(s) without issues."
     forcestop:
       usage: "&eUsage: /dungeonadmin forcestop <id>"
       no_run: "&cThat dungeon has no active run."
@@ -147,8 +157,27 @@ command:
         players_only: "&cOnly a player can open the Structure Library."
 
 engine:
+  broken: "&cThe dungeon broke and was closed: it doesn't count as a defeat or start a cooldown. Please tell an admin."
+  stay: "&7The next room opens in &f{seconds}s"
+  out_of_bounds: "&cYou can't walk out of the dungeon. To abandon it: /dungeon leave"
   queue:
     your_turn: "&aIt's your party's turn to enter "
+
+# What /dungeonadmin validate finds
+validate:
+  lobby-world: "the starting point is in world '{world}', which isn't loaded"
+  no-rooms: "it has no rooms"
+  no-loot: "it gives no rewards"
+  unknown-item: "the reward '{item}' doesn't exist"
+  revive-item: "it revives with an item that doesn't exist: '{item}'. Reviving will cost nothing"
+  duplicate-room: "more than one room has the id '{room}'"
+  room-world: "room '{room}' is in world '{world}', which isn't loaded"
+  room-outside: "the entrance of room '{room}' is outside the bounds: players won't be kept inside"
+  unknown-boss: "the boss '{mob}' of room '{room}' doesn't exist in RPGRoll-Mobs"
+  empty-wave: "wave '{wave}' of room '{room}' has no mobs"
+  unknown-mob: "the mob '{mob}' (room '{room}', wave '{wave}') doesn't exist in RPGRoll-Mobs"
+  mechanism-anywhere: "the mechanism of room '{room}' doesn't say which block it is (x, y, z): any interactive block counts"
+  unknown-action: "the action '{action}' of event {trigger} doesn't exist"
 
 gui:
   common:

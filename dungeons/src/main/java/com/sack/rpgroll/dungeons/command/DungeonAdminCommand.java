@@ -11,6 +11,7 @@ import com.sack.rpgroll.dungeons.core.DungeonDifficulty;
 import com.sack.rpgroll.dungeons.core.DungeonManager;
 import com.sack.rpgroll.dungeons.core.DungeonPoint;
 import com.sack.rpgroll.dungeons.core.DungeonReviveConfig;
+import com.sack.rpgroll.dungeons.core.DungeonValidator;
 import com.sack.rpgroll.dungeons.engine.DungeonEngine;
 import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.dungeons.gui.DungeonBrowserGUI;
@@ -42,11 +43,11 @@ import org.bukkit.plugin.Plugin;
 import java.util.List;
 import java.util.Locale;
 
-/** /dungeonadmin create|reload|forcestop|browser|editor|structure */
+/** /dungeonadmin create|reload|validate|forcestop|browser|editor|structure */
 public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
 
     private static final List<String> SUBCOMMANDS =
-            List.of("create", "reload", "forcestop", "browser", "editor", "structure");
+            List.of("create", "reload", "validate", "forcestop", "browser", "editor", "structure");
     private static final List<String> STRUCTURE_SUBCOMMANDS =
             List.of("list", "info", "paste", "import", "importschem", "browser");
 
@@ -90,6 +91,7 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case "create" -> handleCreate(sender, args);
             case "reload" -> handleReload(sender);
+            case "validate" -> handleValidate(sender, args);
             case "forcestop" -> handleForceStop(sender, args);
             case "browser" -> handleBrowser(sender);
             case "editor" -> handleEditor(sender, args);
@@ -133,11 +135,44 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
     }
 
     private void handleReload(CommandSender sender) {
+        plugin.reloadConfig();
         dungeonManager.reload();
         structureLibrary.reload();
         lang.reload(plugin.getConfig().getString("language", "es"));
         lang.send(sender, "command.dungeonadmin.reload.ok", "dungeons", dungeonManager.count(),
                 "structures", structureLibrary.count());
+    }
+
+    /** Sin id las revisa todas. */
+    private void handleValidate(CommandSender sender, String[] args) {
+
+        List<DungeonDefinition> targets = args.length < 2
+                ? dungeonManager.getAll().stream().sorted((a, b) -> a.id().compareToIgnoreCase(b.id())).toList()
+                : dungeonManager.get(args[1]).map(List::of).orElse(List.of());
+
+        if (args.length >= 2 && targets.isEmpty()) {
+            lang.send(sender, "command.dungeonadmin.not_found", "id", args[1]);
+            return;
+        }
+
+        int clean = 0;
+
+        for (DungeonDefinition definition : targets) {
+
+            List<DungeonValidator.Problem> problems = engine.getValidator().validate(definition);
+            if (problems.isEmpty()) {
+                clean++;
+                continue;
+            }
+
+            lang.send(sender, "command.dungeonadmin.validate.header", "id", definition.id(), "count", problems.size());
+            problems.forEach(problem -> sender.sendMessage(lang
+                    .component(problem.blocking() ? "command.dungeonadmin.validate.blocking"
+                            : "command.dungeonadmin.validate.warning")
+                    .append(lang.component("validate." + problem.key(), problem.args()))));
+        }
+
+        lang.send(sender, "command.dungeonadmin.validate.summary", "clean", clean, "count", targets.size());
     }
 
     private void handleForceStop(CommandSender sender, String[] args) {
@@ -403,7 +438,7 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
 
         String sub = args[0].toLowerCase(Locale.ROOT);
 
-        if (args.length == 2 && List.of("forcestop", "editor").contains(sub)) {
+        if (args.length == 2 && List.of("validate", "forcestop", "editor").contains(sub)) {
             return TabCompleteUtil.filter(args[1],
                     dungeonManager.getAll().stream().map(DungeonDefinition::id).toList());
         }

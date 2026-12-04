@@ -26,6 +26,10 @@ public class ActionRegistry {
         handlers.put(type.trim().toUpperCase(Locale.ROOT), handler);
     }
 
+    public boolean knows(String type) {
+        return handlers.containsKey(type);
+    }
+
     public void execute(DungeonAction action, DungeonActionContext context) {
 
         DungeonActionHandler handler = handlers.get(action.type());

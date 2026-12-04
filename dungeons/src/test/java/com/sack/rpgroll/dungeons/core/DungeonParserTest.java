@@ -161,4 +161,29 @@ class DungeonParserTest {
         assertEquals(2, entry.amountMin());
         assertEquals(2, entry.amountMax());
     }
+
+    @Test
+    void timeObjectivesCountTheirSeconds() {
+        DungeonObjective objective = parser.parse(load("""
+                id: d
+                rooms:
+                  - id: r
+                    type: EVENT
+                    entry: {world: world, x: 0, y: 64, z: 0}
+                    objectives:
+                      - {type: SURVIVE_TIME, amount: 1, seconds: "30"}
+                """)).rooms().get(0).objectives().get(0);
+
+        assertEquals(30, objective.amount());
+    }
+
+    /** Los tres packs publicados escribieron su botín en "rewards" y no pagaban nada. */
+    @Test
+    void rewardsIsReadAsLoot() {
+        assertEquals(1, parser.parse(load("""
+                id: d
+                rewards:
+                  - {type: MONEY, amount-min: 5, amount-max: 9}
+                """)).loot().size());
+    }
 }

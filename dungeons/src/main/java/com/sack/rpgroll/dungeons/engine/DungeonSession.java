@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.LongSupplier;
 
 /**
  * Estado en memoria de una corrida en curso. No persiste — si el server
@@ -40,6 +41,11 @@ public class DungeonSession {
     private long waveStartedAtMillis;
     private int waveMobsRemaining = 0;
 
+    private int pendingWaveIndex = -1;
+    private long pendingWaveAtMillis;
+    private final Set<UUID> waveEntityIds = new HashSet<>();
+    private UUID bossEntityId;
+
     private final Set<UUID> spawnedEntityIds = new HashSet<>();
     private final Set<UUID> currentRoomEntityIds = new HashSet<>();
     private final Map<Integer, Integer> objectiveProgress = new HashMap<>();
@@ -49,11 +55,19 @@ public class DungeonSession {
     private int deathCount = 0;
     private int sharedLivesRemaining = -1;
 
+    private final LongSupplier clock;
+
     public DungeonSession(String dungeonId, DungeonDifficulty difficulty, List<UUID> partyMemberIds) {
+        this(dungeonId, difficulty, partyMemberIds, System::currentTimeMillis);
+    }
+
+    /** {@code clock} en milisegundos: las pruebas lo adelantan a mano. */
+    DungeonSession(String dungeonId, DungeonDifficulty difficulty, List<UUID> partyMemberIds, LongSupplier clock) {
+        this.clock = clock;
         this.dungeonId = dungeonId;
         this.difficulty = difficulty;
         this.partyMemberIds = new ArrayList<>(partyMemberIds);
-        this.startedAtMillis = System.currentTimeMillis();
+        this.startedAtMillis = clock.getAsLong();
         this.roomEnteredAtMillis = startedAtMillis;
     }
 
@@ -109,11 +123,60 @@ public class DungeonSession {
 
     public void enterRoom(int roomIndex) {
         this.currentRoomIndex = roomIndex;
-        this.roomEnteredAtMillis = System.currentTimeMillis();
+        this.roomEnteredAtMillis = clock.getAsLong();
         this.activeWaveIndex = -1;
         this.waveMobsRemaining = 0;
+        this.pendingWaveIndex = -1;
+        this.waveEntityIds.clear();
+        this.bossEntityId = null;
         this.objectiveProgress.clear();
         this.currentRoomEntityIds.clear();
+    }
+
+    // ============ Oleada en espera (delay-before) ============
+
+    public void scheduleWave(int waveIndex, long atMillis) {
+        this.pendingWaveIndex = waveIndex;
+        this.pendingWaveAtMillis = atMillis;
+    }
+
+    /** @return la oleada que espera su {@code delay-before}, o -1 */
+    public int pendingWaveIndex() {
+        return pendingWaveIndex;
+    }
+
+    public long pendingWaveAtMillis() {
+        return pendingWaveAtMillis;
+    }
+
+    public void clearPendingWave() {
+        this.pendingWaveIndex = -1;
+    }
+
+    // ============ Quién es quién entre las criaturas ============
+
+    public void trackBoss(UUID entityId) {
+        trackSpawnedEntity(entityId);
+        bossEntityId = entityId;
+    }
+
+    public boolean isBoss(UUID entityId) {
+        return entityId.equals(bossEntityId);
+    }
+
+    public void trackWaveEntity(UUID entityId) {
+        trackSpawnedEntity(entityId);
+        waveEntityIds.add(entityId);
+    }
+
+    /** @return true si era de la oleada en curso (y ya no cuenta) */
+    public boolean removeWaveEntity(UUID entityId) {
+        return waveEntityIds.remove(entityId);
+    }
+
+    /** Criatura de adorno o refuerzo: se limpia con la corrida, pero no hace falta matarla para seguir. */
+    public void trackExtraEntity(UUID entityId) {
+        spawnedEntityIds.add(entityId);
     }
 
     public long roomEnteredAtMillis() {
@@ -142,7 +205,7 @@ public class DungeonSession {
 
     public void startWave(int waveIndex, int mobCount) {
         this.activeWaveIndex = waveIndex;
-        this.waveStartedAtMillis = System.currentTimeMillis();
+        this.waveStartedAtMillis = clock.getAsLong();
         this.waveMobsRemaining = mobCount;
     }
 
@@ -200,9 +263,14 @@ public class DungeonSession {
         return deadPlayers;
     }
 
+    /** Está dentro jugando: ni caído ni fuera del grupo. A quien cayó y reapareció en su casa no le alcanzan las reglas. */
+    public boolean isAlive(UUID playerId) {
+        return partyMemberIds.contains(playerId) && !deadPlayers.contains(playerId);
+    }
+
     public void markDead(UUID playerId) {
         deadPlayers.add(playerId);
-        deathTimestamps.put(playerId, System.currentTimeMillis());
+        deathTimestamps.put(playerId, clock.getAsLong());
         deathCount++;
     }
 

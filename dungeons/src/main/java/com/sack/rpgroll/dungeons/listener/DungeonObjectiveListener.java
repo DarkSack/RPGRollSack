@@ -15,6 +15,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
 
 import java.util.Map;
 import java.util.Optional;
@@ -74,7 +75,9 @@ public class DungeonObjectiveListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onInteract(PlayerInteractEvent event) {
 
-        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null) {
+        // El evento llega una vez por mano: sin mirar cuál, un clic contaba dos veces.
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null
+                || event.getHand() != EquipmentSlot.HAND) {
             return;
         }
 
@@ -83,13 +86,15 @@ public class DungeonObjectiveListener implements Listener {
         withSession(event.getPlayer(), (session, definition) -> engine.progressObjective(session, definition,
                 DungeonObjectiveType.ACTIVATE_MECHANISM,
                 Map.of("x", String.valueOf(block.getX()), "y", String.valueOf(block.getY()),
-                        "z", String.valueOf(block.getZ())),
+                        "z", String.valueOf(block.getZ()),
+                        "interactable", String.valueOf(block.getType().isInteractable())),
                 1));
     }
 
     private void withSession(Player player, ObjectiveAction action) {
 
-        Optional<DungeonSession> sessionOpt = engine.findSessionByPlayer(player.getUniqueId());
+        Optional<DungeonSession> sessionOpt = engine.findSessionByPlayer(player.getUniqueId())
+                .filter(session -> session.isAlive(player.getUniqueId()));
         if (sessionOpt.isEmpty()) {
             return;
         }

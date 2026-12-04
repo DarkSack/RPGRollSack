@@ -50,6 +50,20 @@ dependencies {
     // versión de ByteBuddy no soporta instrumentar interfaces de Bukkit en el JDK 25 del
     // toolchain (falla "Could not modify all classes ..."); Gradle resuelve por versión más
     // alta entre coordenadas iguales, así que forzamos una versión más nueva solo acá.
+    // Las pruebas del motor usan el Team real de Guilds y simulan el puente con Mobs.
+    testImplementation(project(":guilds"))
+    testImplementation(project(":mobs"))
+    // El motor nombra el Economy de Vault: sin él no se puede simular la clase.
+    testImplementation("com.github.MilkBowl:VaultAPI:1.7.1") {
+        exclude(group = "org.bukkit", module = "bukkit")
+    }
+
     testImplementation("org.mockito:mockito-core:5.23.0")
     testImplementation("org.mockito:mockito-junit-jupiter:5.23.0")
+}
+
+// BundledContentTest lee las mazmorras de packs/: sin esto, cambiar un pack no vuelve a pasar la prueba.
+tasks.test {
+    inputs.files(fileTree(rootProject.file("packs")) { include("*/RPGRoll-Dungeons/**/*.yml") })
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }

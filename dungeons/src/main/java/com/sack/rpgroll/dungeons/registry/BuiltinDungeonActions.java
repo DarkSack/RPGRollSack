@@ -2,8 +2,6 @@ package com.sack.rpgroll.dungeons.registry;
 
 import com.sack.rpgroll.util.ComponentUtils;
 
-import com.sack.rpgroll.dungeons.integration.MobsIntegration;
-
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -127,21 +125,6 @@ public final class BuiltinDungeonActions {
                     new PotionEffect(PotionEffectType.SLOWNESS, durationTicks, 250, false, false)));
         });
 
-        registry.register("SPAWN_MOB", (action, ctx) -> {
-
-            String mobId = action.param("mob", "");
-            int amount = Integer.parseInt(action.param("amount", "1"));
-            Location location = resolveLocation(ctx);
-
-            if (mobId.isBlank() || location == null) {
-                return;
-            }
-
-            for (int i = 0; i < amount; i++) {
-                MobsIntegration.spawnMob(mobId, location);
-            }
-        });
-
         registry.register("EXPLOSION", (action, ctx) -> {
             Location location = resolveLocation(ctx);
             if (location == null) {
@@ -167,7 +150,8 @@ public final class BuiltinDungeonActions {
 
     }
 
-    private static Location resolveLocation(DungeonActionContext ctx) {
+    /** Dónde ocurre una acción: el jugador al que afecta, la sala o cualquiera del grupo. */
+    public static Location resolveLocation(DungeonActionContext ctx) {
 
         if (ctx.targetPlayer() != null) {
             return ctx.targetPlayer().getLocation();

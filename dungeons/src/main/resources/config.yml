@@ -4,3 +4,8 @@
 # Los textos viven en lang/<idioma>.yml dentro de esta carpeta de datos —
 # puedes editarlos ahí directamente. Tras cambiar esto, /dungeonadmin reload.
 language: es
+
+# Quien está jugando una mazmorra no puede romper ni colocar bloques, salvo los que pida un objetivo
+# de la sala (DESTROY_BLOCK o COLLECT_ITEM). En creativo no se aplica. Ponlo en false si ya lo
+# controlas con un plugin de regiones.
+protect-blocks: true

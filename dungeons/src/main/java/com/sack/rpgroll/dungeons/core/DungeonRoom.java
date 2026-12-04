@@ -27,6 +27,11 @@ public record DungeonRoom(
         return events.getOrDefault(trigger, List.of());
     }
 
+    /** Milisegundos que dura esta sala por sí sola: solo si no hay nada que hacer en ella. */
+    public long stayMillis() {
+        return hasBoss() || !waves.isEmpty() || !objectives.isEmpty() || type == null ? 0 : type.staySeconds() * 1000L;
+    }
+
     public boolean hasBoss() {
         return bossMobId != null && !bossMobId.isBlank();
     }

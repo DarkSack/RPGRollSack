@@ -26,7 +26,7 @@ bounds:
   world: world
   min-x: -60
   min-y: 20
-  min-z: -60
+  min-z: -100
   max-x: 60
   max-y: 80
   max-z: 60
@@ -156,10 +156,12 @@ rooms:
           volume: "1.0"
           pitch: "0.5"
 
-rewards:
+loot:
   - type: MONEY
     amount-min: 400
     amount-max: 700
+    scope: PER_PLAYER
   - type: EXPERIENCE
     amount-min: 600
     amount-max: 900
+    scope: PER_PLAYER

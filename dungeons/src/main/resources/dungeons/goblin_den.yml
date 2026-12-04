@@ -23,7 +23,7 @@ bounds:
   world: world
   min-x: -30
   min-y: 50
-  min-z: -30
+  min-z: -45
   max-x: 30
   max-y: 90
   max-z: 30

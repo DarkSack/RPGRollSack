@@ -234,6 +234,7 @@ public class DungeonCommand implements CommandExecutor, TabCompleter {
             case ON_COOLDOWN -> lang.send(player, "command.dungeon.enter.on_cooldown");
             case DIFFICULTY_NOT_FOUND -> lang.send(player, "command.dungeon.enter.difficulty_not_found",
                     "difficulty", difficultyId);
+            case NOT_READY -> lang.send(player, "command.dungeon.enter.not_ready");
         }
     }
 
@@ -259,7 +260,7 @@ public class DungeonCommand implements CommandExecutor, TabCompleter {
         DungeonDefinition definition = dungeonManager.get(session.dungeonId()).orElse(null);
 
         if (definition != null) {
-            engine.abandon(session, definition);
+            engine.leave(player, session, definition);
             lang.send(player, "command.dungeon.leave.ok");
         }
     }
@@ -295,8 +296,14 @@ public class DungeonCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        boolean revived = engine.revive(session, definition, target.getUniqueId());
-        lang.send(player, revived ? "command.dungeon.revive.ok" : "command.dungeon.revive.not_dead");
+        switch (engine.reviveBy(player, target, session, definition)) {
+            case OK -> lang.send(player, "command.dungeon.revive.ok");
+            case NOT_DEAD -> lang.send(player, "command.dungeon.revive.not_dead");
+            case NOT_ALLOWED -> lang.send(player, "command.dungeon.revive.not_allowed");
+            case RESCUER_DEAD -> lang.send(player, "command.dungeon.revive.you_are_dead");
+            case NEEDS_ITEM -> player.sendMessage(lang.component("command.dungeon.revive.needs_item")
+                    .append(Component.translatable(definition.reviveConfig().material())));
+        }
     }
 
     private void handleRanking(CommandSender sender, String[] args) {

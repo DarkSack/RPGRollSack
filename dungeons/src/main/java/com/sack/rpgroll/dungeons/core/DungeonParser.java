@@ -42,7 +42,7 @@ public class DungeonParser implements ContentParser<DungeonDefinition> {
         List<DungeonDifficulty> difficulties = parseDifficulties(config.getList("difficulties"));
         DungeonCheckpointPolicy checkpointPolicy = parseCheckpointPolicy(config.getConfigurationSection("checkpoints"));
         DungeonReviveConfig reviveConfig = parseRevive(config.getConfigurationSection("revive"));
-        List<DungeonLootEntry> loot = parseLoot(config.getList("loot"));
+        List<DungeonLootEntry> loot = parseLoot(config.getList(config.contains("loot") ? "loot" : "rewards"));
         Map<DungeonTrigger, List<DungeonAction>> triggers = parseTriggers(config.getConfigurationSection("triggers"));
 
         return new DungeonDefinition(id, category, displayName, icon, description, recommendedLevel,
@@ -186,6 +186,12 @@ public class DungeonParser implements ContentParser<DungeonDefinition> {
                 }
 
                 params.put(key, mapEntry.getValue().toString());
+            }
+
+            // "seconds" es como la referencia escribe la duración; para el motor es la cantidad.
+            if (type == DungeonObjectiveType.SURVIVE_TIME || type == DungeonObjectiveType.RESIST_TIME) {
+                String seconds = params.remove("seconds");
+                amount = seconds != null ? parseInt(seconds, amount) : amount;
             }
 
             objectives.add(new DungeonObjective(type, description, amount, params));

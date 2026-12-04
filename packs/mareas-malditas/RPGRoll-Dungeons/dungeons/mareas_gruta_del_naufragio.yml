@@ -26,7 +26,7 @@ bounds:
   world: world
   min-x: 140
   min-y: 20
-  min-z: -60
+  min-z: -100
   max-x: 260
   max-y: 80
   max-z: 60
@@ -160,13 +160,15 @@ rooms:
           volume: "1.0"
           pitch: "0.5"
 
-rewards:
+loot:
   - type: MONEY
     amount-min: 450
     amount-max: 750
+    scope: PER_PLAYER
   - type: EXPERIENCE
     amount-min: 650
     amount-max: 950
+    scope: PER_PLAYER
   - type: ITEM
     reference: mareas_doblon_de_oro
     amount-min: 5

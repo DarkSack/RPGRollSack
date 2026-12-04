@@ -26,7 +26,7 @@ bounds:
   world: world
   min-x: -270
   min-y: 30
-  min-z: -80
+  min-z: -110
   max-x: -130
   max-y: 110
   max-z: 60
@@ -174,13 +174,15 @@ rooms:
           volume: "1.0"
           pitch: "0.6"
 
-rewards:
+loot:
   - type: MONEY
     amount-min: 1200
     amount-max: 1900
+    scope: PER_PLAYER
   - type: EXPERIENCE
     amount-min: 1800
     amount-max: 2600
+    scope: PER_PLAYER
   - type: ITEM
     reference: jade_fragmento_de_jade
     amount-min: 6

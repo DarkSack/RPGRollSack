@@ -10,9 +10,12 @@ import com.sack.rpgroll.dungeons.core.DungeonManager;
 import com.sack.rpgroll.dungeons.core.DungeonModifierType;
 import com.sack.rpgroll.dungeons.core.DungeonObjective;
 import com.sack.rpgroll.dungeons.core.DungeonObjectiveType;
+import com.sack.rpgroll.dungeons.core.DungeonPoint;
 import com.sack.rpgroll.dungeons.core.DungeonRoom;
 import com.sack.rpgroll.dungeons.core.DungeonTrigger;
+import com.sack.rpgroll.dungeons.core.DungeonValidator;
 import com.sack.rpgroll.dungeons.core.LootScope;
+import com.sack.rpgroll.dungeons.core.ReviveMode;
 import com.sack.rpgroll.dungeons.integration.ItemsIntegration;
 import com.sack.rpgroll.dungeons.integration.MobsIntegration;
 import com.sack.rpgroll.dungeons.integration.QuestsIntegration;
@@ -21,6 +24,7 @@ import com.sack.rpgroll.dungeons.player.DungeonPlayerStateManager;
 import com.sack.rpgroll.dungeons.ranking.DungeonRankingManager;
 import com.sack.rpgroll.dungeons.ranking.DungeonRunResult;
 import com.sack.rpgroll.dungeons.registry.ActionRegistry;
+import com.sack.rpgroll.dungeons.registry.BuiltinDungeonActions;
 import com.sack.rpgroll.dungeons.registry.DungeonActionContext;
 import com.sack.rpgroll.util.ComponentUtils;
 
@@ -29,10 +33,13 @@ import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.WeatherType;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
@@ -46,6 +53,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.LongSupplier;
 
 /**
  * Orquesta el ciclo de vida completo de una corrida: entrar (o encolarse
@@ -62,7 +71,9 @@ public class DungeonEngine {
     private final DungeonRankingManager rankingManager;
     private final ActionRegistry actionRegistry;
     private final LangManager lang;
+    private final LongSupplier clock;
 
+    private final DungeonValidator validator;
     private final Map<String, DungeonSession> activeSessions = new HashMap<>();
     private final Map<String, Deque<QueueEntry>> waitingQueues = new HashMap<>();
 
@@ -76,18 +87,52 @@ public class DungeonEngine {
         PARTY_TOO_SMALL,
         PARTY_TOO_LARGE,
         ON_COOLDOWN,
-        DIFFICULTY_NOT_FOUND
+        DIFFICULTY_NOT_FOUND,
+        /** Le falta algo para poder jugarse (un jefe, una oleada entera, un mundo): ver {@link DungeonValidator}. */
+        NOT_READY
     }
 
     public DungeonEngine(org.bukkit.plugin.Plugin plugin, DungeonManager dungeonManager,
             DungeonPlayerStateManager stateManager, DungeonRankingManager rankingManager,
             ActionRegistry actionRegistry, LangManager lang) {
+        this(plugin, dungeonManager, stateManager, rankingManager, actionRegistry, lang, System::currentTimeMillis);
+    }
+
+    /** {@code clock} en milisegundos: las pruebas lo adelantan a mano. */
+    DungeonEngine(org.bukkit.plugin.Plugin plugin, DungeonManager dungeonManager,
+            DungeonPlayerStateManager stateManager, DungeonRankingManager rankingManager,
+            ActionRegistry actionRegistry, LangManager lang, LongSupplier clock) {
+        this.clock = clock;
         this.plugin = plugin;
         this.dungeonManager = dungeonManager;
         this.stateManager = stateManager;
         this.rankingManager = rankingManager;
         this.actionRegistry = actionRegistry;
         this.lang = lang;
+        this.validator = new DungeonValidator(mobId -> MobsIntegration.resolveMob(mobId).isPresent(),
+                world -> Bukkit.getWorld(world) != null, ItemsIntegration::exists, actionRegistry::knows);
+
+        // Vive aquí y no con las demás acciones porque la criatura tiene que quedar apuntada en la corrida.
+        actionRegistry.register("SPAWN_MOB", (action, ctx) -> {
+
+            String mobId = action.param("mob", "");
+            int amount = Integer.parseInt(action.param("amount", "1"));
+            Location location = BuiltinDungeonActions.resolveLocation(ctx);
+            DungeonSession session = ctx.sessionId() != null ? findSessionById(ctx.sessionId()) : null;
+
+            if (mobId.isBlank() || location == null) {
+                return;
+            }
+
+            for (int i = 0; i < amount; i++) {
+                MobsIntegration.spawnMob(mobId, location).ifPresent(entity -> {
+                    if (session != null) {
+                        applyDifficultyHealth(entity, session.difficulty());
+                        session.trackExtraEntity(entity.getUniqueId());
+                    }
+                });
+            }
+        });
 
         actionRegistry.register("PROGRESS_OBJECTIVE", (action, ctx) -> {
 
@@ -110,6 +155,10 @@ public class DungeonEngine {
 
     public DungeonManager getDungeonManager() {
         return dungeonManager;
+    }
+
+    public DungeonValidator getValidator() {
+        return validator;
     }
 
     public DungeonPlayerStateManager getStateManager() {
@@ -161,7 +210,13 @@ public class DungeonEngine {
             return EnterResult.DIFFICULTY_NOT_FOUND;
         }
 
-        long now = System.currentTimeMillis();
+        if (!validator.playable(definition)) {
+            plugin.getLogger().warning("✘ La mazmorra '" + definition.id()
+                    + "' no se puede jugar todavía. Mira por qué con /dungeonadmin validate " + definition.id());
+            return EnterResult.NOT_READY;
+        }
+
+        long now = clock.getAsLong();
         for (UUID memberId : team.members()) {
 
             long completedAt = stateManager.getOrLoad(memberId).getCompletedAt(definition.id());
@@ -199,7 +254,7 @@ public class DungeonEngine {
 
         // Solo quien está conectado: un miembro ausente contaba para el wipe sin poder morir.
         DungeonSession session = new DungeonSession(definition.id(), difficulty, team.members().stream()
-                .filter(memberId -> Bukkit.getPlayer(memberId) != null).toList());
+                .filter(memberId -> Bukkit.getPlayer(memberId) != null).toList(), clock);
         activeSessions.put(definition.id().toLowerCase(), session);
 
         if (definition.checkpointPolicy().sharedLives() && !definition.checkpointPolicy().unlimitedRetries()) {
@@ -210,6 +265,7 @@ public class DungeonEngine {
             Player player = Bukkit.getPlayer(memberId);
             if (player != null) {
                 session.rememberReturnLocation(player);
+                ReturnPoint.save(player);
                 player.teleport(definition.lobbyPoint().toLocation());
             }
         }
@@ -241,8 +297,8 @@ public class DungeonEngine {
         fireDefinitionTrigger(definition, session, DungeonTrigger.ROOM_ENTER, room, null);
         fireRoomTrigger(definition, session, room, DungeonTrigger.ROOM_ENTER, null);
 
-        if (room.hasBoss()) {
-            spawnBoss(session, definition, room);
+        if (room.hasBoss() && !spawnBoss(session, definition, room)) {
+            return;
         }
 
         if (!room.waves().isEmpty()) {
@@ -252,18 +308,53 @@ public class DungeonEngine {
         }
     }
 
-    private void spawnBoss(DungeonSession session, DungeonDefinition definition, DungeonRoom room) {
+    /** @return false si el jefe no pudo aparecer: la corrida ya se cerró */
+    private boolean spawnBoss(DungeonSession session, DungeonDefinition definition, DungeonRoom room) {
 
-        MobsIntegration.spawnMob(room.bossMobId(), room.entryPoint().toLocation()).ifPresent(entity -> {
-            applyDifficultyHealth(entity, session.difficulty());
-            session.trackSpawnedEntity(entity.getUniqueId());
-        });
+        Optional<LivingEntity> boss = MobsIntegration.spawnMob(room.bossMobId(), spawnSpot(definition, room));
+
+        if (boss.isEmpty()) {
+            abortBroken(session, definition, room, "el jefe '" + room.bossMobId() + "'");
+            return false;
+        }
+
+        applyDifficultyHealth(boss.get(), session.difficulty());
+        session.trackBoss(boss.get().getUniqueId());
 
         fireDefinitionTrigger(definition, session, DungeonTrigger.BOSS_SPAWN, room, null);
         fireRoomTrigger(definition, session, room, DungeonTrigger.BOSS_SPAWN, null);
+        return true;
     }
 
+    /**
+     * Las criaturas no aparecieron (otro plugin lo impide, o el mob se borró a media corrida). Darlo por superado
+     * regalaría el botín y seguir esperando encerraría al grupo: se cierra sin premio ni enfriamiento.
+     */
+    private void abortBroken(DungeonSession session, DungeonDefinition definition, DungeonRoom room, String what) {
+
+        plugin.getLogger().warning("✘ Mazmorra '" + definition.id() + "', sala '" + room.id() + "': no pudo aparecer "
+                + what + ". Corrida cerrada sin botín.");
+        onlinePartyMembers(session).forEach(player -> lang.send(player, "engine.broken"));
+        abandon(session, definition);
+    }
+
+    private Location spawnSpot(DungeonDefinition definition, DungeonRoom room) {
+        return SpawnSpots.near(room.entryPoint().toLocation(), definition.bounds(), ThreadLocalRandom.current());
+    }
+
+    /** La oleada {@code waveIndex}, ya o cuando pase su {@code delay-before}. */
     private void startWave(DungeonSession session, DungeonDefinition definition, DungeonRoom room, int waveIndex) {
+
+        long delay = waveIndex < room.waves().size() ? room.waves().get(waveIndex).delayBeforeMillis() : 0;
+
+        if (delay > 0) {
+            session.scheduleWave(waveIndex, clock.getAsLong() + delay);
+        } else {
+            spawnWave(session, definition, room, waveIndex);
+        }
+    }
+
+    private void spawnWave(DungeonSession session, DungeonDefinition definition, DungeonRoom room, int waveIndex) {
 
         if (waveIndex >= room.waves().size()) {
             checkRoomCompletion(session, definition, room);
@@ -271,21 +362,29 @@ public class DungeonEngine {
         }
 
         var wave = room.waves().get(waveIndex);
-        Location spawnLocation = room.entryPoint().toLocation();
 
         int spawned = 0;
         for (var waveMob : wave.mobs()) {
             for (int i = 0; i < waveMob.amount(); i++) {
 
                 Optional<org.bukkit.entity.LivingEntity> entity = MobsIntegration.spawnMob(waveMob.mobId(),
-                        spawnLocation);
+                        spawnSpot(definition, room));
 
                 if (entity.isPresent()) {
                     applyDifficultyHealth(entity.get(), session.difficulty());
-                    session.trackSpawnedEntity(entity.get().getUniqueId());
+                    session.trackWaveEntity(entity.get().getUniqueId());
                     spawned++;
                 }
             }
+        }
+
+        if (spawned == 0) {
+            if (wave.mobs().isEmpty()) {
+                startWave(session, definition, room, waveIndex + 1);
+            } else {
+                abortBroken(session, definition, room, "ninguna criatura de la oleada '" + wave.id() + "'");
+            }
+            return;
         }
 
         session.startWave(waveIndex, spawned);
@@ -336,7 +435,7 @@ public class DungeonEngine {
 
         DungeonRoom room = roomOpt.get();
 
-        if (session.activeWaveIndex() >= 0 && session.waveMobsRemaining() > 0) {
+        if (session.removeWaveEntity(entityId)) {
 
             session.decrementWaveMobsRemaining();
 
@@ -349,7 +448,7 @@ public class DungeonEngine {
             return;
         }
 
-        if (room.hasBoss() && session.currentRoomEntityIds().isEmpty()) {
+        if (session.isBoss(entityId)) {
             fireDefinitionTrigger(definition, session, DungeonTrigger.BOSS_DEFEATED, room, null);
             fireRoomTrigger(definition, session, room, DungeonTrigger.BOSS_DEFEATED, null);
         }
@@ -386,6 +485,13 @@ public class DungeonEngine {
 
     private boolean matchesParams(DungeonObjective objective, Map<String, String> eventParams) {
 
+        // Un mecanismo sin coordenadas vale en cualquier sitio, pero tiene que ser algo que se accione:
+        // antes contaba un clic derecho en la pared.
+        if (objective.type() == DungeonObjectiveType.ACTIVATE_MECHANISM && !objective.hasCoordinates()
+                && "false".equals(eventParams.get("interactable"))) {
+            return false;
+        }
+
         for (var entry : objective.params().entrySet()) {
 
             if (entry.getKey().equals("amount") || entry.getKey().equals("description")) {
@@ -405,7 +511,8 @@ public class DungeonEngine {
 
     private void checkRoomCompletion(DungeonSession session, DungeonDefinition definition, DungeonRoom room) {
 
-        if (!session.currentRoomEntityIds().isEmpty()) {
+        if (!session.currentRoomEntityIds().isEmpty() || session.pendingWaveIndex() >= 0
+                || clock.getAsLong() - session.roomEnteredAtMillis() < room.stayMillis()) {
             return;
         }
 
@@ -451,6 +558,7 @@ public class DungeonEngine {
         }
     }
 
+    /** Revive a un caído sin mirar el modo: para el motor y otros addons. Los jugadores, por {@link #reviveBy}. */
     public boolean revive(DungeonSession session, DungeonDefinition definition, UUID targetId) {
 
         if (!session.deadPlayers().contains(targetId)) {
@@ -468,6 +576,52 @@ public class DungeonEngine {
         }
 
         return true;
+    }
+
+    public enum ReviveResult {
+        OK,
+        NOT_DEAD,
+        NOT_ALLOWED,
+        RESCUER_DEAD,
+        NEEDS_ITEM
+    }
+
+    /** Un jugador levanta a otro con el comando: manda el modo de revivir de la mazmorra. */
+    public ReviveResult reviveBy(Player rescuer, Player target, DungeonSession session, DungeonDefinition definition) {
+
+        if (!session.isAlive(rescuer.getUniqueId())) {
+            return ReviveResult.RESCUER_DEAD;
+        }
+        if (!session.deadPlayers().contains(target.getUniqueId())) {
+            return ReviveResult.NOT_DEAD;
+        }
+
+        ReviveMode mode = definition.reviveConfig().mode();
+        if (mode != ReviveMode.BY_TEAMMATE && mode != ReviveMode.WITH_ITEM) {
+            return ReviveResult.NOT_ALLOWED;
+        }
+
+        // Con el ítem mal escrito nadie podría pagar: se revive sin gastar y /dungeonadmin validate lo avisa.
+        Material cost = mode == ReviveMode.WITH_ITEM ? definition.reviveConfig().material() : null;
+        if (cost != null && !takeOne(rescuer, cost)) {
+            return ReviveResult.NEEDS_ITEM;
+        }
+
+        revive(session, definition, target.getUniqueId());
+        return ReviveResult.OK;
+    }
+
+    /** Solo ítems corrientes: uno con nombre o datos propios (de RPGRoll-Items, una llave) no se gasta en esto. */
+    private static boolean takeOne(Player player, Material material) {
+
+        for (ItemStack stack : player.getInventory().getContents()) {
+            if (stack != null && stack.getType() == material && !stack.hasItemMeta()) {
+                stack.setAmount(stack.getAmount() - 1);
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void handleWipe(DungeonSession session, DungeonDefinition definition) {
@@ -516,11 +670,7 @@ public class DungeonEngine {
      */
     public void leave(Player player, DungeonSession session, DungeonDefinition definition) {
 
-        Location returnLocation = session.returnLocation(player.getUniqueId());
-        if (returnLocation != null) {
-            player.teleport(returnLocation);
-        }
-
+        sendBack(player, session);
         session.removeMember(player.getUniqueId());
 
         if (onlinePartyMembers(session).isEmpty()) {
@@ -559,7 +709,7 @@ public class DungeonEngine {
 
         if (result == DungeonSessionState.COMPLETED) {
             grantLoot(definition, session);
-            long now = System.currentTimeMillis();
+            long now = clock.getAsLong();
             List<String> names = new ArrayList<>();
 
             for (UUID memberId : session.partyMemberIds()) {
@@ -577,17 +727,43 @@ public class DungeonEngine {
 
         for (UUID memberId : session.partyMemberIds()) {
             Player player = Bukkit.getPlayer(memberId);
-            if (player == null) {
-                continue;
-            }
-            Location returnLocation = session.returnLocation(memberId);
-            if (returnLocation != null) {
-                player.teleport(returnLocation);
+            if (player != null) {
+                sendBack(player, session);
             }
         }
 
         activeSessions.remove(definition.id().toLowerCase());
         promoteNextQueued(definition);
+    }
+
+    /** Si no se puede mover (está en la pantalla de muerte), el punto guardado espera a que reaparezca. */
+    private void sendBack(Player player, DungeonSession session) {
+
+        if (session.difficulty().hasModifier(DungeonModifierType.CONSTANT_RAIN)) {
+            player.resetPlayerWeather();
+        }
+
+        Location returnLocation = session.returnLocation(player.getUniqueId());
+        if (returnLocation != null && player.teleport(returnLocation)) {
+            ReturnPoint.clear(player);
+        }
+    }
+
+    /**
+     * El servidor se apaga: todos vuelven a donde estaban y las criaturas se van. Sin acciones ni cola: con el
+     * plugin ya deshabilitado no se pueden programar tareas.
+     */
+    public void shutdown() {
+
+        waitingQueues.clear();
+
+        for (DungeonSession session : activeSessions.values()) {
+            session.setState(DungeonSessionState.ABANDONED);
+            cleanupEntities(session);
+            onlinePartyMembers(session).forEach(player -> sendBack(player, session));
+        }
+
+        activeSessions.clear();
     }
 
     private void promoteNextQueued(DungeonDefinition definition) {
@@ -653,10 +829,12 @@ public class DungeonEngine {
             return;
         }
 
+        double multiplier = session.difficulty().lootMultiplier();
+
         for (DungeonLootEntry entry : definition.loot()) {
 
             if (entry.scope() == LootScope.PER_PLAYER) {
-                online.forEach(player -> rollAndGrant(entry, player));
+                online.forEach(player -> rollAndGrant(entry, player, multiplier));
                 continue;
             }
 
@@ -665,24 +843,38 @@ public class DungeonEngine {
                         .max(Comparator.comparingDouble(Map.Entry::getValue))
                         .map(Map.Entry::getKey)
                         .map(Bukkit::getPlayer)
-                        .ifPresentOrElse(player -> rollAndGrant(entry, player),
-                                () -> rollAndGrant(entry, online.get(0)));
+                        .ifPresentOrElse(player -> rollAndGrant(entry, player, multiplier),
+                                () -> rollAndGrant(entry, online.get(0), multiplier));
                 continue;
             }
 
-            rollAndGrant(entry, online.get(0));
+            rollAndGrant(entry, online.get(0), multiplier);
         }
     }
 
-    private void rollAndGrant(DungeonLootEntry entry, Player player) {
+    /**
+     * Una recompensa que falla (un ítem de otro plugin, un comando mal escrito) se salta y se avisa en consola:
+     * si la excepción subiera, la corrida no se cerraría y el grupo quedaría encerrado en la última sala.
+     */
+    private void rollAndGrant(DungeonLootEntry entry, Player player, double multiplier) {
+        try {
+            grant(entry, player, multiplier);
+        } catch (RuntimeException | LinkageError e) {
+            plugin.getLogger().warning("✘ No se pudo dar la recompensa " + entry.type() + " '" + entry.reference()
+                    + "' a " + (player != null ? player.getName() : "?") + ": " + e);
+        }
+    }
 
-        if (player == null || Math.random() * 100 >= entry.chance()) {
+    private void grant(DungeonLootEntry entry, Player player, double multiplier) {
+
+        if (player == null || Math.random() * 100 >= LootScaling.chance(entry, multiplier)) {
             return;
         }
 
-        int amount = entry.amountMin() == entry.amountMax()
+        int rolled = entry.amountMin() == entry.amountMax()
                 ? entry.amountMin()
                 : entry.amountMin() + (int) (Math.random() * (entry.amountMax() - entry.amountMin() + 1));
+        int amount = LootScaling.amount(entry, rolled, multiplier);
 
         switch (entry.type()) {
             case ITEM -> ItemsIntegration.giveItem(player, entry.reference(), amount);
@@ -694,9 +886,9 @@ public class DungeonEngine {
         }
     }
 
+    /** Por la Lib: nombrar aquí la clase Economy rompe el reparto en servidores sin Vault. */
     private void giveMoney(Player player, double amount) {
-
-        VaultEconomy.get().ifPresent(economy -> economy.depositPlayer(player, amount));
+        VaultEconomy.tryDeposit(player, amount);
     }
 
     // ============ Triggers ============
@@ -741,6 +933,10 @@ public class DungeonEngine {
         return players;
     }
 
+    private List<Player> alivePartyMembers(DungeonSession session) {
+        return onlinePartyMembers(session).stream().filter(player -> session.isAlive(player.getUniqueId())).toList();
+    }
+
     /** Llamado periódicamente por {@code DungeonSessionTask} — timers de sala/oleada y objetivos por tiempo. */
     public void tick() {
 
@@ -758,10 +954,22 @@ public class DungeonEngine {
 
             DungeonRoom room = roomOpt.get();
 
-            tickTimeObjectives(session, definition, room);
-            tickWaveTimeout(session, definition, room);
-            tickRevive(session, definition);
-            applyModifierTicks(session);
+            // Cada paso puede cerrar la corrida o cambiar de sala: lo que sigue ya no vale para esta.
+            int roomIndex = session.currentRoomIndex();
+            List<Runnable> steps = List.of(
+                    () -> tickTimeObjectives(session, definition, room),
+                    () -> tickStay(session, definition, room),
+                    () -> tickPendingWave(session, definition, room),
+                    () -> tickWaveTimeout(session, definition, room),
+                    () -> tickRevive(session, definition),
+                    () -> tickBounds(session, definition, room),
+                    () -> applyModifierTicks(session));
+
+            for (Runnable step : steps) {
+                if (session.state() == DungeonSessionState.RUNNING && session.currentRoomIndex() == roomIndex) {
+                    step.run();
+                }
+            }
         }
     }
 
@@ -779,9 +987,39 @@ public class DungeonEngine {
         progressObjective(session, definition, DungeonObjectiveType.RESIST_TIME, Map.of(), 1);
     }
 
+    /** Salas sin nada que hacer (descanso, tesoro...): avisa de cuánto queda y pasa a la siguiente. */
+    private void tickStay(DungeonSession session, DungeonDefinition definition, DungeonRoom room) {
+
+        if (room.stayMillis() <= 0) {
+            return;
+        }
+
+        long left = room.stayMillis() - (clock.getAsLong() - session.roomEnteredAtMillis());
+
+        if (left > 0) {
+            Component notice = lang.component("engine.stay", "seconds", (left + 999) / 1000);
+            onlinePartyMembers(session).forEach(player -> player.sendActionBar(notice));
+            return;
+        }
+
+        checkRoomCompletion(session, definition, room);
+    }
+
+    private void tickPendingWave(DungeonSession session, DungeonDefinition definition, DungeonRoom room) {
+
+        int waveIndex = session.pendingWaveIndex();
+
+        if (waveIndex >= 0 && clock.getAsLong() >= session.pendingWaveAtMillis()) {
+            session.clearPendingWave();
+            spawnWave(session, definition, room, waveIndex);
+        }
+    }
+
     private void tickWaveTimeout(DungeonSession session, DungeonDefinition definition, DungeonRoom room) {
 
-        if (session.activeWaveIndex() < 0 || session.activeWaveIndex() >= room.waves().size()) {
+        // Sin criaturas vivas la oleada ya está superada: su límite no puede seguir contando.
+        if (session.activeWaveIndex() < 0 || session.activeWaveIndex() >= room.waves().size()
+                || session.waveMobsRemaining() == 0) {
             return;
         }
 
@@ -790,34 +1028,59 @@ public class DungeonEngine {
             return;
         }
 
-        if (System.currentTimeMillis() - session.waveStartedAtMillis() > wave.timeLimitMillis()) {
+        long limit = session.difficulty().hasModifier(DungeonModifierType.REDUCED_TIME_LIMIT)
+                ? wave.timeLimitMillis() / 2
+                : wave.timeLimitMillis();
+
+        if (clock.getAsLong() - session.waveStartedAtMillis() > limit) {
             handleWipe(session, definition);
         }
     }
 
     private void tickRevive(DungeonSession session, DungeonDefinition definition) {
 
-        if (definition.reviveConfig().mode() != com.sack.rpgroll.dungeons.core.ReviveMode.AFTER_TIMER) {
+        ReviveMode mode = definition.reviveConfig().mode();
+        if (mode != ReviveMode.AFTER_TIMER && mode != ReviveMode.AUTO) {
             return;
         }
 
-        long timerMillis = definition.reviveConfig().reviveTimerMillis();
+        long timerMillis = mode == ReviveMode.AUTO ? 0 : definition.reviveConfig().reviveTimerMillis();
 
         for (UUID deadId : List.copyOf(session.deadPlayers())) {
-            if (System.currentTimeMillis() - session.deathTimestamp(deadId) >= timerMillis) {
+            if (clock.getAsLong() - session.deathTimestamp(deadId) >= timerMillis) {
                 revive(session, definition, deadId);
+            }
+        }
+    }
+
+    /** Quien sale andando vuelve a la entrada de la sala. Si alguna sala queda fuera, los límites están sin repasar. */
+    private void tickBounds(DungeonSession session, DungeonDefinition definition, DungeonRoom room) {
+
+        if (definition.bounds().isEmpty() || !definition.rooms().stream()
+                .allMatch(each -> definition.bounds().containsBlock(each.entryPoint()))) {
+            return;
+        }
+
+        for (Player player : alivePartyMembers(session)) {
+            if (!definition.bounds().containsBlock(DungeonPoint.fromLocation(player.getLocation()))) {
+                player.teleport(room.entryPoint().toLocation());
+                lang.send(player, "engine.out_of_bounds");
             }
         }
     }
 
     private void applyModifierTicks(DungeonSession session) {
 
-        if (!session.difficulty().hasModifier(DungeonModifierType.PERMANENT_DARKNESS)) {
-            return;
-        }
+        boolean darkness = session.difficulty().hasModifier(DungeonModifierType.PERMANENT_DARKNESS);
+        boolean rain = session.difficulty().hasModifier(DungeonModifierType.CONSTANT_RAIN);
 
-        for (Player player : onlinePartyMembers(session)) {
-            player.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 100, 0, false, false));
+        for (Player player : alivePartyMembers(session)) {
+            if (darkness) {
+                player.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 100, 0, false, false));
+            }
+            if (rain) {
+                player.setPlayerWeather(WeatherType.DOWNFALL);
+            }
         }
     }
 

@@ -65,6 +65,7 @@ command:
       party_too_large: "&cO grupo excede o máximo de {max} jogador(es)."
       on_cooldown: "&cAlguém do grupo ainda está em cooldown para esta masmorra."
       difficulty_not_found: "&cA dificuldade '{difficulty}' não existe."
+      not_ready: "&cEsta masmorra ainda não está pronta. Avise um administrador."
     leave:
       players_only: "&cSó um jogador pode sair de uma masmorra."
       ok: "&7Você abandonou a masmorra."
@@ -73,6 +74,9 @@ command:
       usage: "&eUso: /masmorra reviver <jogador>"
       ok: "&a✔ Revivido."
       not_dead: "&cEsse jogador não está morto nesta corrida."
+      not_allowed: "&cNesta masmorra não é possível reviver um companheiro."
+      you_are_dead: "&cVocê está fora de combate: outro jogador precisa reviver você."
+      needs_item: "&cPara revivê-lo você precisa de: &f"
     ranking:
       usage: "&eUso: /masmorra ranking <id> [daily|weekly|monthly|global]"
       empty: "&7Ainda não há corridas registradas."
@@ -83,6 +87,7 @@ command:
       &eUso: /dungeonadmin
       &7 • &bcreate
       &7 • &areload
+      &7 • &cvalidate
       &7 • &eforcestop
       &7 • &dbrowser
       &7 • &6editor
@@ -95,6 +100,11 @@ command:
       ok: "&a✔ Masmorra '{id}' criada — abra com /dungeonadmin editor {id} (ou /dungeonadmin browser) para configurá-la."
     reload:
       ok: "&a✔ Recarregado: {dungeons} masmorra(s), {structures} estrutura(s)."
+    validate:
+      header: "&6{id}: {count} aviso(s)"
+      blocking: "&c ✘ Não dá para jogar: &f"
+      warning: "&e ⚠ &f"
+      summary: "&7{clean} de {count} masmorra(s) sem problemas."
     forcestop:
       usage: "&eUso: /dungeonadmin forcestop <id>"
       no_run: "&cEssa masmorra não tem nenhuma corrida ativa."
@@ -147,8 +157,27 @@ command:
         players_only: "&cSó um jogador pode abrir a Biblioteca de Estruturas."
 
 engine:
+  broken: "&cA masmorra falhou e foi fechada: não conta como derrota nem deixa você em espera. Avise um administrador."
+  stay: "&7A próxima sala abre em &f{seconds} s"
+  out_of_bounds: "&cVocê não pode sair da masmorra andando. Para abandoná-la: /masmorra sair"
   queue:
     your_turn: "&aÉ a vez do seu grupo entrar em "
+
+# O que /dungeonadmin validate encontra
+validate:
+  lobby-world: "o ponto de entrada está no mundo '{world}', que não está carregado"
+  no-rooms: "não tem nenhuma sala"
+  no-loot: "não dá nenhuma recompensa"
+  unknown-item: "a recompensa '{item}' não existe"
+  revive-item: "revive com um item que não existe: '{item}'. Reviver não vai gastar nada"
+  duplicate-room: "há mais de uma sala com o id '{room}'"
+  room-world: "a sala '{room}' está no mundo '{world}', que não está carregado"
+  room-outside: "a entrada da sala '{room}' fica fora dos limites: os jogadores não serão mantidos dentro"
+  unknown-boss: "o chefe '{mob}' da sala '{room}' não existe no RPGRoll-Mobs"
+  empty-wave: "a onda '{wave}' da sala '{room}' não tem criaturas"
+  unknown-mob: "a criatura '{mob}' (sala '{room}', onda '{wave}') não existe no RPGRoll-Mobs"
+  mechanism-anywhere: "o mecanismo da sala '{room}' não diz em qual bloco está (x, y, z): vale qualquer um que se acione"
+  unknown-action: "a ação '{action}' do evento {trigger} não existe"
 
 gui:
   common:

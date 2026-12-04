@@ -16,6 +16,7 @@ import com.sack.rpgroll.dungeons.listener.DungeonCombatListener;
 import com.sack.rpgroll.dungeons.listener.DungeonMobDeathListener;
 import com.sack.rpgroll.dungeons.listener.DungeonObjectiveListener;
 import com.sack.rpgroll.dungeons.listener.DungeonPlayerSessionListener;
+import com.sack.rpgroll.dungeons.listener.DungeonProtectionListener;
 import com.sack.rpgroll.dungeons.listener.DungeonSessionTask;
 import com.sack.rpgroll.dungeons.player.DungeonPlayerStateManager;
 import com.sack.rpgroll.dungeons.ranking.DungeonRankingManager;
@@ -89,6 +90,8 @@ public class DungeonsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new DungeonCombatListener(engine), this);
         getServer().getPluginManager().registerEvents(new DungeonObjectiveListener(engine), this);
         getServer().getPluginManager().registerEvents(
+                new DungeonProtectionListener(engine, () -> getConfig().getBoolean("protect-blocks", true)), this);
+        getServer().getPluginManager().registerEvents(
                 new DungeonPlayerSessionListener(engine, teamManager, stateManager), this);
 
         getServer().getScheduler().runTaskTimer(this, new DungeonSessionTask(engine), TICK_INTERVAL, TICK_INTERVAL);
@@ -104,6 +107,10 @@ public class DungeonsPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+
+        if (engine != null) {
+            engine.shutdown();
+        }
 
         if (stateManager != null) {
             stateManager.saveAll();

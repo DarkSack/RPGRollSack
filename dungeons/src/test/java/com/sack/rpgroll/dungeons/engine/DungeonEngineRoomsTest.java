@@ -1,0 +1,293 @@
+package com.sack.rpgroll.dungeons.engine;
+
+import com.sack.rpgroll.dungeons.core.DungeonAction;
+import com.sack.rpgroll.dungeons.core.DungeonDefinition;
+import com.sack.rpgroll.dungeons.core.DungeonLootEntry;
+import com.sack.rpgroll.dungeons.core.DungeonDifficulty;
+import com.sack.rpgroll.dungeons.core.DungeonModifierType;
+import com.sack.rpgroll.dungeons.core.DungeonObjective;
+import com.sack.rpgroll.dungeons.core.DungeonObjectiveType;
+import com.sack.rpgroll.dungeons.core.DungeonRoomType;
+import com.sack.rpgroll.dungeons.core.LootScope;
+import com.sack.rpgroll.dungeons.core.LootType;
+import com.sack.rpgroll.dungeons.engine.DungeonEngine.EnterResult;
+import com.sack.rpgroll.dungeons.registry.DungeonActionContext;
+
+import org.bukkit.entity.Player;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Map;
+
+import static com.sack.rpgroll.dungeons.engine.EngineFixture.room;
+import static com.sack.rpgroll.dungeons.engine.EngineFixture.wave;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
+/** Salas, oleadas, jefes y objetivos sobre el motor real. */
+class DungeonEngineRoomsTest {
+
+    private final EngineFixture fx = new EngineFixture();
+    private final Player player = fx.player();
+
+    @AfterEach
+    void close() {
+        fx.close();
+    }
+
+    @Test
+    void aMissingBossNeverPaysTheLoot() {
+        DungeonDefinition def = fx.dungeon(room(DungeonRoomType.BOSS, "typo", List.of())).build();
+
+        EnterResult result = fx.enter(def, player);
+
+        verify(player, never()).giveExp(anyInt());
+        assertEquals("NOT_READY", result.name());
+        assertNull(fx.session(def));
+    }
+
+    @Test
+    void aBossThatCannotAppearEndsTheRunWithoutLoot() {
+        fx.blockedMobs.add("boss");
+        DungeonDefinition def = fx.dungeon(room(DungeonRoomType.BOSS, "boss", List.of())).build();
+
+        fx.enter(def, player);
+
+        verify(player, never()).giveExp(anyInt());
+        assertNull(fx.session(def));
+        assertFalse(fx.fired.contains("ROOM_CLEAR"));
+    }
+
+    @Test
+    void aWaveOfUnknownMobsDoesNotLockTheGroupInside() {
+        DungeonDefinition def = fx.dungeon(room(DungeonRoomType.COMBAT, null, List.of(),
+                wave("typo", 3, 0, 0))).build();
+
+        assertEquals("NOT_READY", fx.enter(def, player).name());
+        assertNull(fx.session(def));
+    }
+
+    @Test
+    void aWaveThatCannotAppearEndsTheRunWithoutLoot() {
+        fx.blockedMobs.add("goblin");
+        DungeonDefinition def = fx.dungeon(room(DungeonRoomType.COMBAT, null, List.of(),
+                wave("goblin", 3, 0, 0))).build();
+
+        fx.enter(def, player);
+
+        assertNull(fx.session(def));
+        verify(player, never()).giveExp(anyInt());
+    }
+
+    @Test
+    void aDungeonWithoutRoomsNeverPaysTheLoot() {
+        DungeonDefinition def = fx.dungeon().build();
+
+        assertEquals("NOT_READY", fx.enter(def, player).name());
+        verify(player, never()).giveExp(anyInt());
+    }
+
+    @Test
+    void aWaveWaitsItsDelayBeforeAppearing() {
+        DungeonDefinition def = fx.dungeon(room(DungeonRoomType.COMBAT, null, List.of(),
+                wave("goblin", 1, 0, 0), wave("goblin", 2, 0, 5000))).build();
+        fx.enter(def, player);
+
+        fx.kill("goblin", 0);
+        assertEquals(1, fx.count("goblin"));
+
+        fx.seconds(4);
+        assertEquals(1, fx.count("goblin"));
+
+        fx.seconds(1);
+        assertEquals(3, fx.count("goblin"));
+    }
+
+    @Test
+    void anObjectiveDoneWhileTheWaveIsPendingDoesNotClearTheRoom() {
+        DungeonObjective lever = new DungeonObjective(DungeonObjectiveType.SOLVE_PUZZLE, "", 1, Map.of());
+        DungeonDefinition def = fx.dungeon(room(DungeonRoomType.COMBAT, null, List.of(lever),
+                wave("goblin", 1, 0, 5000))).build();
+        fx.enter(def, player);
+
+        fx.engine.progressObjective(fx.session(def), def, DungeonObjectiveType.SOLVE_PUZZLE, Map.of(), 1);
+
+        assertNotNull(fx.session(def));
+        fx.seconds(5);
+        fx.kill("goblin", 0);
+        assertNull(fx.session(def));
+    }
+
+    @Test
+    void theTimeLimitOfAClearedWaveNoLongerCounts() {
+        DungeonObjective lever = new DungeonObjective(DungeonObjectiveType.SOLVE_PUZZLE, "", 1, Map.of());
+        DungeonDefinition def = fx.dungeon(room(DungeonRoomType.COMBAT, null, List.of(lever),
+                wave("goblin", 1, 3000, 0))).build();
+        fx.enter(def, player);
+        fx.kill("goblin", 0);
+
+        fx.seconds(10);
+
+        assertEquals(0, fx.session(def).retriesUsed());
+        assertEquals(1, fx.count("goblin"));
+    }
+
+    @Test
+    void killingTheBossDoesNotCountAsAWaveKill() {
+        DungeonDefinition def = fx.dungeon(room(DungeonRoomType.BOSS, "boss", List.of(),
+                wave("goblin", 2, 0, 0), wave("goblin", 1, 0, 0))).build();
+        fx.enter(def, player);
+
+        fx.kill("boss", 0);
+
+        assertTrue(fx.fired.contains("BOSS_DEFEATED"));
+        assertEquals(2, fx.session(def).waveMobsRemaining());
+        fx.kill("goblin", 0);
+        assertFalse(fx.fired.contains("WAVE_CLEAR"));
+        fx.kill("goblin", 1);
+        fx.kill("goblin", 2);
+        assertNull(fx.session(def));
+        verify(player).giveExp(100);
+    }
+
+    @Test
+    void aRestRoomLastsLongEnoughToRest() {
+        DungeonDefinition def = fx.dungeon(room(DungeonRoomType.REST, null, List.of()),
+                room(DungeonRoomType.COMBAT, null, List.of(), wave("goblin", 1, 0, 0))).build();
+        fx.enter(def, player);
+
+        assertEquals(0, fx.session(def).currentRoomIndex());
+        fx.seconds(19);
+        assertEquals(0, fx.session(def).currentRoomIndex());
+        fx.seconds(1);
+        assertEquals(1, fx.session(def).currentRoomIndex());
+    }
+
+    @Test
+    void anEmptyCombatRoomIsStillSkipped() {
+        DungeonDefinition def = fx.dungeon(room(DungeonRoomType.COMBAT, null, List.of()),
+                room(DungeonRoomType.COMBAT, null, List.of(), wave("goblin", 1, 0, 0))).build();
+        fx.enter(def, player);
+
+        assertEquals(1, fx.session(def).currentRoomIndex());
+    }
+
+    @Test
+    void mobsFromTheSpawnMobActionAreRemovedWithTheRun() {
+        DungeonDefinition def = fx.dungeon(room(DungeonRoomType.COMBAT, null, List.of(),
+                wave("goblin", 1, 0, 0))).build();
+        fx.enter(def, player);
+        DungeonSession session = fx.session(def);
+
+        fx.actions.execute(new DungeonAction("SPAWN_MOB", Map.of("mob", "boss", "amount", "2")),
+                new DungeonActionContext(def, session.id(), List.of(player), null, def.rooms().get(0)));
+        assertEquals(2, fx.count("boss"));
+
+        fx.engine.abandon(session, def);
+
+        verify(fx.spawned.get("boss").get(0)).remove();
+        verify(fx.spawned.get("boss").get(1)).remove();
+    }
+
+    @Test
+    void extraMobsDoNotHaveToDieToClearTheRoom() {
+        DungeonDefinition def = fx.dungeon(room(DungeonRoomType.COMBAT, null, List.of(),
+                wave("goblin", 1, 0, 0))).build();
+        fx.enter(def, player);
+        fx.actions.execute(new DungeonAction("SPAWN_MOB", Map.of("mob", "boss")), new DungeonActionContext(def,
+                fx.session(def).id(), List.of(player), null, def.rooms().get(0)));
+
+        fx.kill("goblin", 0);
+
+        assertNull(fx.session(def));
+    }
+
+    // ============ Objetivos ============
+
+    private boolean clickCompletes(Map<String, String> objectiveParams, Map<String, String> click) {
+        DungeonObjective mechanism = new DungeonObjective(DungeonObjectiveType.ACTIVATE_MECHANISM, "", 1,
+                objectiveParams);
+        DungeonDefinition def = fx.dungeon(room(DungeonRoomType.PUZZLE, null, List.of(mechanism))).build();
+        fx.enter(def, player);
+        fx.engine.progressObjective(fx.session(def), def, DungeonObjectiveType.ACTIVATE_MECHANISM, click, 1);
+        return fx.session(def) == null;
+    }
+
+    @Test
+    void aWallIsNotAMechanism() {
+        assertFalse(clickCompletes(Map.of("mechanism-id", "gear"),
+                Map.of("x", "1", "y", "2", "z", "3", "interactable", "false")));
+    }
+
+    @Test
+    void withoutCoordinatesALeverStillCounts() {
+        assertTrue(clickCompletes(Map.of("mechanism-id", "gear"),
+                Map.of("x", "1", "y", "2", "z", "3", "interactable", "true")));
+    }
+
+    @Test
+    void withCoordinatesAnyBlockThereCounts() {
+        assertTrue(clickCompletes(Map.of("x", "1", "y", "2", "z", "3"),
+                Map.of("x", "1", "y", "2", "z", "3", "interactable", "false")));
+    }
+
+    // ============ Dificultad ============
+
+    @Test
+    void reducedTimeLimitHalvesTheWaveLimit() {
+        EngineFixture.Dungeon dungeon = fx.dungeon(room(DungeonRoomType.COMBAT, null, List.of(),
+                wave("goblin", 1, 10_000, 0)));
+        dungeon.difficulty = new DungeonDifficulty("hard", "", 1, 1, 1,
+                List.of(DungeonModifierType.REDUCED_TIME_LIMIT));
+        DungeonDefinition def = dungeon.build();
+        fx.enter(def, player);
+        DungeonSession session = fx.session(def);
+        // Todos fuera: así el reintento no toca atributos, que sin servidor no existen.
+        session.partyMemberIds().clear();
+
+        fx.seconds(5);
+        assertEquals(0, session.retriesUsed());
+        fx.seconds(1);
+        assertEquals(1, session.retriesUsed());
+    }
+
+    @Test
+    void theDifficultyMultipliesTheExperience() {
+        EngineFixture.Dungeon dungeon = fx.dungeon(room(DungeonRoomType.COMBAT, null, List.of(),
+                wave("goblin", 1, 0, 0)));
+        dungeon.difficulty = new DungeonDifficulty("hard", "", 1, 1, 1.5, List.of());
+        DungeonDefinition def = dungeon.build();
+        fx.enter(def, player);
+
+        fx.kill("goblin", 0);
+
+        verify(player).giveExp(150);
+    }
+
+    /**
+     * En el banco, sin Vault, el dinero lanzaba NoClassDefFoundError: la corrida no se cerraba y el grupo quedaba
+     * encerrado en la sala del jefe. Aquí falla el ítem (no hay servidor), pero el resultado tiene que ser el mismo.
+     */
+    @Test
+    void aRewardThatFailsDoesNotTrapTheGroup() {
+        EngineFixture.Dungeon dungeon = fx.dungeon(room(DungeonRoomType.COMBAT, null, List.of(),
+                wave("goblin", 1, 0, 0)));
+        dungeon.loot = List.of(new DungeonLootEntry(LootType.ITEM, "IRON_INGOT", 1, 1, 100, LootScope.PER_PLAYER),
+                EngineFixture.PRIZE);
+        DungeonDefinition def = dungeon.build();
+        fx.enter(def, player);
+
+        fx.kill("goblin", 0);
+
+        assertNull(fx.session(def));
+        assertEquals(500, player.getLocation().getX());
+        verify(player).giveExp(100);
+    }
+}
