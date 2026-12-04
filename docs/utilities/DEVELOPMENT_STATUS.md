@@ -2,12 +2,13 @@
 
 Última actualización: 2026-12-04.
 
-## Fase actual: 4B-2 · Fluidos — probada en el banco y en el cliente; sin commit ni publicar
+## Fase actual: 4B-2 · Fluidos — probada en el banco y en el cliente; en main y en GitHub, sin publicar
 
 Plan `docs/superpowers/plans/2026-12-03-utilities-fase4b2-fluidos.md` (diseño de la 4B, 5.2 a 5.4 y 8). Worktree
 `rpgroll-utilities-f4b2`. 798 pruebas unitarias en verde. Fluidos virtuales con su tabla, cubos, paso por las caras, tres
 tanques, una bomba, el generador de combustión, salidas con suerte y ocho máquinas. Sack aprobó el arte y la compilación de los
-jars de desarrollo el 2026-12-04. Detalle en `QA.md`, «Fase 4B-2».
+jars de desarrollo el 2026-12-04. En main el 2026-12-04 (d3486022, avance rápido desde el worktree) y subida
+a GitHub con su permiso. Detalle en `QA.md`, «Fase 4B-2».
 
 | Criterio | Estado |
 |---|---|
@@ -206,6 +207,7 @@ Módulos `utilities` y `utilities-machines` (0.1.0). Las máquinas se definen en
   - Banco `utilities-qa-f4b2`: todo PASS en 26.1.2 con bots. Dos arreglos: el nombre del generador de combustión y los clics
     simples en el inventario propio con un menú abierto.
   - Cliente de Sack en 26.3: PASS en modelos, menús, cubos, reloj de la extrusora y bomba.
+  - Revisión final de un revisor nuevo: un importante arreglado (798 pruebas). En main (d3486022) y en GitHub.
 - 2026-12-03: fase 4B-1 (bloques en YAML).
   - Tareas 1–7 en el worktree `rpgroll-utilities-f4b`; arte genérico aprobado por Sack.
   - Revisión final: dos importantes arreglados con pruebas (641 pruebas).
