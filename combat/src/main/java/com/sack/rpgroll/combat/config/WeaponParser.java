@@ -1,0 +1,70 @@
+package com.sack.rpgroll.combat.config;
+
+import com.sack.rpgroll.combat.weapon.WeaponDef;
+import com.sack.rpgroll.common.content.ContentParser;
+
+import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.util.LinkedHashSet;
+import java.util.Locale;
+import java.util.Set;
+
+/** Lee {@code weapons/<arma>.yml}. */
+public final class WeaponParser implements ContentParser<WeaponDef> {
+
+    @Override
+    public WeaponDef parse(YamlConfiguration config) {
+
+        String id = id(config, "arma");
+        String family = config.getString("family", "").trim().toLowerCase(Locale.ROOT);
+        if (family.isEmpty()) {
+            throw new IllegalArgumentException("el arma " + id + " no dice su family");
+        }
+
+        Set<Material> materials = new LinkedHashSet<>();
+        for (String name : config.getStringList("materials")) {
+            materials.add(material(id, name));
+        }
+        Set<String> items = new LinkedHashSet<>(config.getStringList("items"));
+        ConfigurationSection item = config.getConfigurationSection("item");
+
+        if (materials.isEmpty() && items.isEmpty() && item == null) {
+            throw new IllegalArgumentException("el arma " + id + " necesita materials, items o item");
+        }
+
+        return new WeaponDef(id, config.getString("display-name", id), family, items, materials,
+                factor(id, config, "reach"), factor(id, config, "damage"), factor(id, config, "speed"),
+                factor(id, config, "stamina"), item == null ? null : item(id, item));
+    }
+
+    private static WeaponDef.Item item(String id, ConfigurationSection c) {
+        return new WeaponDef.Item(material(id, c.getString("material", "")), c.getString("model"),
+                c.getDouble("damage", 6), c.getDouble("speed", 1.6), c.getStringList("lore"));
+    }
+
+    static String id(YamlConfiguration config, String what) {
+        String id = config.getString("id", "").trim().toLowerCase(Locale.ROOT);
+        if (id.isEmpty()) {
+            throw new IllegalArgumentException("hay un archivo de " + what + " sin id");
+        }
+        return id;
+    }
+
+    private static Material material(String id, String name) {
+        Material material = Material.matchMaterial(name);
+        if (material == null) {
+            throw new IllegalArgumentException("el arma " + id + " nombra un material que no existe: «" + name + "»");
+        }
+        return material;
+    }
+
+    private static double factor(String id, YamlConfiguration config, String key) {
+        double value = config.getDouble(key, 1);
+        if (value <= 0) {
+            throw new IllegalArgumentException("el arma " + id + ": " + key + " tiene que ser mayor que 0");
+        }
+        return value;
+    }
+}

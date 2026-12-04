@@ -1,0 +1,72 @@
+# Látigo. El mayor alcance con poco daño: su remate arrastra al enemigo hacia ti.
+# Todos los campos de un ataque: combos/_LEEME.txt
+id: whip
+display-name: "Látigo"
+two-handed: false
+combo-window: 15
+# Cómo mueve el brazo el cliente con las armas propias: whack (corte) o stab (estocada), y cuántos ticks.
+swing: { type: whack, duration: 8 }
+
+light:
+  - id: crack
+    shape: thrust
+    reach: 6
+    radius: 0.35
+    windup: 5
+    recovery: 9
+    damage: 1.1
+    stamina: 4
+    max-targets: 1
+    knockback: 0.3
+  - id: lash
+    shape: arc
+    reach: 5
+    angle: 70
+    windup: 5
+    recovery: 10
+    damage: 1.1
+    stamina: 5
+    max-targets: 3
+    knockback: 0.3
+  - id: drag
+    shape: thrust
+    reach: 6
+    radius: 0.4
+    windup: 6
+    recovery: 11
+    damage: 1.3
+    stamina: 7
+    max-targets: 1
+    knockback: -2
+
+heavy:
+  shape: thrust
+  reach: 6.5
+  radius: 0.4
+  windup: 8
+  recovery: 14
+  damage: 1.3
+  stamina: 10
+  max-targets: 2
+  knockback: -2.6
+  on-hit: [{ potion: slowness, chance: 100, ticks: 40, amplifier: 2 }]
+  charge-ticks: 20
+  charge-damage: 1.2
+  sound: entity.player.attack.strong
+
+sprint:
+  shape: arc
+  reach: 5
+  angle: 120
+  windup: 5
+  recovery: 12
+  damage: 1.1
+  stamina: 7
+  max-targets: 4
+  sound: entity.player.attack.sweep
+
+translations:
+  en:
+    display-name: "Whip"
+  pt_BR:
+    display-name: "Chicote"

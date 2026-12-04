@@ -1,0 +1,86 @@
+# Espada larga. Más alcance y cortes amplios; remata de arriba abajo.
+# Todos los campos de un ataque: combos/_LEEME.txt
+id: longsword
+display-name: "Espada larga"
+two-handed: false
+combo-window: 13
+# Cómo mueve el brazo el cliente con las armas propias: whack (corte) o stab (estocada), y cuántos ticks.
+swing: { type: whack, duration: 8 }
+
+light:
+  - id: wide_cut
+    shape: arc
+    reach: 3.5
+    angle: 130
+    windup: 4
+    recovery: 9
+    damage: 0.95
+    stamina: 4
+  - id: return_cut
+    shape: arc
+    reach: 3.5
+    angle: 130
+    windup: 4
+    recovery: 9
+    damage: 0.95
+    stamina: 4
+  - id: overhead
+    shape: arc
+    reach: 3.5
+    angle: 50
+    height: 3
+    windup: 6
+    recovery: 10
+    damage: 1.35
+    stamina: 6
+    sound: entity.player.attack.strong
+
+heavy:
+  shape: arc
+  reach: 3.7
+  angle: 180
+  windup: 9
+  recovery: 13
+  damage: 1.45
+  stamina: 10
+  max-targets: 5
+  charge-ticks: 24
+  charge-damage: 1.4
+  sound: entity.player.attack.sweep
+
+sprint:
+  shape: arc
+  reach: 3.6
+  angle: 110
+  windup: 4
+  recovery: 11
+  damage: 1.15
+  stamina: 6
+  lunge: 0.4
+
+jump:
+  shape: arc
+  reach: 3.5
+  angle: 60
+  height: 3
+  windup: 3
+  recovery: 10
+  damage: 1.15
+  stamina: 5
+
+plunge:
+  shape: slam
+  reach: 1.4
+  radius: 2
+  windup: 1
+  recovery: 14
+  damage: 1.45
+  stamina: 8
+  max-targets: 4
+  sound: entity.player.attack.strong
+
+translations:
+  en:
+    display-name: "Longsword"
+  pt_BR:
+    display-name: "Espada longa"

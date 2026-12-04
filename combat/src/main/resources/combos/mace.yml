@@ -1,0 +1,75 @@
+# Maza. Impacto: puede frenar al golpeado. Conserva el golpe en caída de la maza vanilla.
+# Todos los campos de un ataque: combos/_LEEME.txt
+id: mace
+display-name: "Maza"
+two-handed: false
+combo-window: 16
+# Cómo mueve el brazo el cliente con las armas propias: whack (corte) o stab (estocada), y cuántos ticks.
+swing: { type: whack, duration: 10 }
+
+light:
+  - id: strike
+    shape: arc
+    reach: 3
+    angle: 80
+    windup: 5
+    recovery: 12
+    damage: 1
+    stamina: 6
+    max-targets: 2
+    knockback: 1.2
+    on-hit: [{ potion: slowness, chance: 20, ticks: 20, amplifier: 2 }]
+  - id: backhand
+    shape: arc
+    reach: 3
+    angle: 80
+    windup: 5
+    recovery: 12
+    damage: 1.05
+    stamina: 6
+    max-targets: 2
+    knockback: 1.2
+    on-hit: [{ potion: slowness, chance: 20, ticks: 20, amplifier: 2 }]
+  - id: crush
+    shape: slam
+    reach: 1.8
+    radius: 1.6
+    windup: 8
+    recovery: 14
+    damage: 1.4
+    stamina: 9
+    on-hit: [{ potion: slowness, chance: 60, ticks: 30, amplifier: 3 }]
+    sound: entity.player.attack.strong
+
+heavy:
+  shape: arc
+  reach: 3.1
+  angle: 60
+  height: 3
+  windup: 10
+  recovery: 14
+  damage: 1.6
+  stamina: 13
+  max-targets: 2
+  knockback: 1.6
+  on-hit: [{ potion: slowness, chance: 100, ticks: 30, amplifier: 4 }]
+  unstoppable: true
+  charge-ticks: 24
+  charge-damage: 1.4
+  sound: entity.player.attack.strong
+
+plunge:
+  shape: slam
+  reach: 1.2
+  radius: 1.8
+  windup: 1
+  recovery: 14
+  damage: 1
+  stamina: 8
+  max-targets: 4
+
+translations:
+  en:
+    display-name: "Mace"
+  pt_BR:
+    display-name: "Maça"

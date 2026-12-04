@@ -1,0 +1,7 @@
+id: packs_spears
+display-name: "Lanzas de los packs"
+family: spear
+# Ids de RPGRoll-Items. Si el pack no está instalado, no pasa nada.
+items:
+  - lanza_del_relampago
+  - mareas_tridente_abisal

@@ -1,0 +1,13 @@
+# Combate entre jugadores. Las protecciones (WorldGuard, GriefPrevention…) mandan siempre sobre esto.
+
+# false = los ataques de Combat no alcanzan a otros jugadores.
+enabled: true
+
+# Multiplicador de daño contra jugadores.
+damage: 0.8
+
+# Multiplicador del retroceso contra jugadores.
+knockback: 1.0
+
+# Golpear a tu team o guild (RPGRoll-Guilds) o a tu equipo de scoreboard sin fuego amigo.
+friendly-fire: false

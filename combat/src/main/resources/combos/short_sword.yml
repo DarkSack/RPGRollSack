@@ -1,0 +1,86 @@
+# Espada corta. Equilibrada: tres cortes rápidos y un remate ancho.
+# Todos los campos de un ataque: combos/_LEEME.txt
+id: short_sword
+display-name: "Espada corta"
+two-handed: false
+combo-window: 12
+# Cómo mueve el brazo el cliente con las armas propias: whack (corte) o stab (estocada), y cuántos ticks.
+swing: { type: whack, duration: 6 }
+
+light:
+  - id: slash
+    shape: arc
+    reach: 3
+    angle: 100
+    windup: 3
+    recovery: 7
+    damage: 0.8
+    stamina: 3
+  - id: backslash
+    shape: arc
+    reach: 3
+    angle: 100
+    windup: 3
+    recovery: 7
+    damage: 0.8
+    stamina: 3
+  - id: finisher
+    shape: arc
+    reach: 3.2
+    angle: 160
+    windup: 4
+    recovery: 9
+    damage: 1.15
+    stamina: 4
+    max-targets: 4
+    sound: entity.player.attack.sweep
+
+heavy:
+  shape: arc
+  reach: 3.2
+  angle: 60
+  height: 3
+  windup: 7
+  recovery: 12
+  damage: 1.4
+  stamina: 8
+  charge-ticks: 20
+  charge-damage: 1.4
+  sound: entity.player.attack.strong
+
+sprint:
+  shape: thrust
+  reach: 3.6
+  radius: 0.35
+  windup: 3
+  recovery: 10
+  damage: 1.15
+  stamina: 5
+  lunge: 0.5
+
+jump:
+  shape: arc
+  reach: 3
+  angle: 80
+  height: 2.5
+  windup: 2
+  recovery: 9
+  damage: 1.1
+  stamina: 4
+
+plunge:
+  shape: slam
+  reach: 1.2
+  radius: 1.8
+  windup: 1
+  recovery: 12
+  damage: 1.4
+  stamina: 6
+  max-targets: 4
+  sound: entity.player.attack.strong
+
+translations:
+  en:
+    display-name: "Short sword"
+  pt_BR:
+    display-name: "Espada curta"

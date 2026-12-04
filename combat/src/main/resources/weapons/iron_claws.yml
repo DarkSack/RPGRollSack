@@ -1,0 +1,14 @@
+# Arma propia de Combat: /rpgcombat give <jugador> iron_claws
+id: iron_claws
+display-name: "Garras de hierro"
+family: claws
+item:
+  material: IRON_SWORD
+  damage: 4.5
+  speed: 2.4
+
+translations:
+  en:
+    display-name: "Iron claws"
+  pt_BR:
+    display-name: "Garras de ferro"

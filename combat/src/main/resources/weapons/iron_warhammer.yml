@@ -1,0 +1,14 @@
+# Arma propia de Combat: /rpgcombat give <jugador> iron_warhammer
+id: iron_warhammer
+display-name: "Martillo de guerra de hierro"
+family: warhammer
+item:
+  material: IRON_SWORD
+  damage: 11
+  speed: 0.8
+
+translations:
+  en:
+    display-name: "Iron warhammer"
+  pt_BR:
+    display-name: "Martelo de guerra de ferro"

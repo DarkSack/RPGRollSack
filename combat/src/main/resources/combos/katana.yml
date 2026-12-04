@@ -1,0 +1,89 @@
+# Katana. Cortes rápidos; el pesado es un desenvaine que cruza al enemigo y se carga mucho.
+# Todos los campos de un ataque: combos/_LEEME.txt
+id: katana
+display-name: "Katana"
+two-handed: true
+combo-window: 12
+# Cómo mueve el brazo el cliente con las armas propias: whack (corte) o stab (estocada), y cuántos ticks.
+swing: { type: whack, duration: 6 }
+
+light:
+  - id: draw
+    shape: arc
+    reach: 3.4
+    angle: 110
+    windup: 3
+    recovery: 9
+    damage: 0.95
+    stamina: 4
+  - id: rising
+    shape: arc
+    reach: 3.4
+    angle: 60
+    height: 3
+    windup: 3
+    recovery: 9
+    damage: 0.95
+    stamina: 4
+  - id: crescent
+    shape: arc
+    reach: 3.5
+    angle: 150
+    windup: 4
+    recovery: 10
+    damage: 1.25
+    stamina: 5
+    max-targets: 4
+    sound: entity.player.attack.sweep
+
+heavy:
+  shape: thrust
+  reach: 4.6
+  radius: 0.8
+  windup: 6
+  recovery: 15
+  damage: 1.35
+  stamina: 13
+  lunge: 1.1
+  max-targets: 5
+  knockback: 0.4
+  charge-ticks: 30
+  charge-damage: 1.8
+  sound: entity.player.attack.sweep
+
+sprint:
+  shape: arc
+  reach: 3.5
+  angle: 120
+  windup: 3
+  recovery: 11
+  damage: 1.2
+  stamina: 6
+  lunge: 0.7
+
+jump:
+  shape: arc
+  reach: 3.5
+  angle: 60
+  height: 3
+  windup: 2
+  recovery: 10
+  damage: 1.2
+  stamina: 5
+
+plunge:
+  shape: arc
+  reach: 3.4
+  angle: 60
+  height: 3.5
+  windup: 1
+  recovery: 13
+  damage: 1.45
+  stamina: 7
+  sound: entity.player.attack.strong
+
+translations:
+  en:
+    display-name: "Katana"
+  pt_BR:
+    display-name: "Katana"

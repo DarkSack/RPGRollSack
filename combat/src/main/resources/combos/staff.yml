@@ -1,0 +1,81 @@
+# Bastón. Bastón físico: aparta a los enemigos y cierra con un molinete.
+# Todos los campos de un ataque: combos/_LEEME.txt
+id: staff
+display-name: "Bastón"
+two-handed: true
+combo-window: 13
+# Cómo mueve el brazo el cliente con las armas propias: whack (corte) o stab (estocada), y cuántos ticks.
+swing: { type: whack, duration: 6 }
+
+light:
+  - id: swing
+    shape: arc
+    reach: 3.4
+    angle: 120
+    windup: 3
+    recovery: 7
+    damage: 0.85
+    stamina: 3
+  - id: push
+    shape: thrust
+    reach: 3.6
+    radius: 0.35
+    windup: 3
+    recovery: 7
+    damage: 0.8
+    stamina: 3
+    max-targets: 1
+    knockback: 1.8
+  - id: whirl
+    shape: arc
+    reach: 3.2
+    angle: 360
+    windup: 4
+    recovery: 9
+    damage: 1.1
+    stamina: 6
+    max-targets: 6
+    knockback: 1.3
+    sound: entity.player.attack.sweep
+
+heavy:
+  shape: arc
+  reach: 3.5
+  angle: 360
+  windup: 8
+  recovery: 12
+  damage: 1.35
+  stamina: 11
+  max-targets: 8
+  knockback: 2.4
+  charge-ticks: 20
+  charge-damage: 1.2
+  sound: entity.player.attack.knockback
+
+sprint:
+  shape: thrust
+  reach: 3.8
+  radius: 0.45
+  windup: 3
+  recovery: 10
+  damage: 1.15
+  stamina: 5
+  lunge: 0.6
+  max-targets: 2
+  knockback: 1.8
+
+jump:
+  shape: arc
+  reach: 3.4
+  angle: 60
+  height: 3
+  windup: 2
+  recovery: 9
+  damage: 1.1
+  stamina: 4
+
+translations:
+  en:
+    display-name: "Quarterstaff"
+  pt_BR:
+    display-name: "Bastão"

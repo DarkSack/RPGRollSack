@@ -1,0 +1,6 @@
+id: packs_halberds
+display-name: "Alabardas de los packs"
+family: halberd
+# Ids de RPGRoll-Items. Si el pack no está instalado, no pasa nada.
+items:
+  - jade_lanza_media_luna

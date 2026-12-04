@@ -1,0 +1,5 @@
+id: vanilla_mace
+display-name: "Maza vanilla"
+family: mace
+materials:
+  - MACE

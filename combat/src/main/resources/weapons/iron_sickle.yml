@@ -1,0 +1,14 @@
+# Arma propia de Combat: /rpgcombat give <jugador> iron_sickle
+id: iron_sickle
+display-name: "Hoz de hierro"
+family: sickle
+item:
+  material: IRON_SWORD
+  damage: 5
+  speed: 2.2
+
+translations:
+  en:
+    display-name: "Iron sickle"
+  pt_BR:
+    display-name: "Foice de ferro"

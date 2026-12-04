@@ -1,6 +1,7 @@
 package com.sack.rpgroll.items.listener;
 
 import com.sack.rpgroll.common.block.MachineBreakEvent;
+import com.sack.rpgroll.common.combat.MeleeHit;
 import com.destroystokyo.paper.event.player.PlayerJumpEvent;
 
 import com.sack.rpgroll.common.lang.LangManager;
@@ -128,7 +129,9 @@ public class ItemTriggerListener implements Listener {
         fireTrigger(ItemTrigger.ENTITY_HIT, attacker, weapon, target);
 
         applyWeaponDamageBonus(event, attacker);
-        degradeIfApplicable(attacker, weapon);
+        if (!MeleeHit.isExtraTarget(attacker, target)) {
+            degradeIfApplicable(attacker, weapon);
+        }
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -370,7 +373,8 @@ public class ItemTriggerListener implements Listener {
         double critChance = statEngine.getStat(attacker, "critical_chance");
         double critDamage = statEngine.getStat(attacker, "critical_damage");
 
-        double bonus = damage;
+        // Un ataque de RPGRoll-Combat suma el bono en proporción a lo fuerte que es.
+        double bonus = damage * MeleeHit.scale(attacker, event.getEntity());
 
         if (critChance > 0 && Math.random() * 100 < critChance) {
             bonus += event.getDamage() * (critDamage / 100.0);

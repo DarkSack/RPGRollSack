@@ -1,0 +1,6 @@
+id: packs_sickles
+display-name: "Garfios de los packs"
+family: sickle
+# Ids de RPGRoll-Items. Si el pack no está instalado, no pasa nada.
+items:
+  - mareas_garfio_de_abordaje

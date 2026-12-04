@@ -1,0 +1,33 @@
+name: RPGRoll-Combat
+version: 0.1.0
+main: com.sack.rpgroll.combat.CombatPlugin
+api-version: "26.1.1"
+author: Sack
+description: Combate RPG con combos por familia de arma, sin mods en el cliente
+depend: [RPGRoll-Lib]
+softdepend: [RPGRoll-Items, RPGRoll-Extras, RPGRoll-Effects, RPGRoll-Guilds]
+
+permissions:
+  rpgcombat.use:
+    description: Ver las familias de armas y los controles con /rpgcombat
+    default: true
+  rpgcombat.admin.*:
+    description: Todas las herramientas de administración
+    default: op
+    children:
+      rpgcombat.admin.give: true
+      rpgcombat.admin.inspect: true
+      rpgcombat.admin.debug: true
+      rpgcombat.admin.reload: true
+  rpgcombat.admin.give:
+    description: Dar armas de Combat
+    default: op
+  rpgcombat.admin.inspect:
+    description: Ver qué arma y familia es el ítem de la mano
+    default: op
+  rpgcombat.admin.debug:
+    description: Ver los números de cada golpe propio
+    default: op
+  rpgcombat.admin.reload:
+    description: Recargar la configuración
+    default: op

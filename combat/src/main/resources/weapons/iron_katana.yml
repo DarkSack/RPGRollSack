@@ -1,0 +1,14 @@
+# Arma propia de Combat: /rpgcombat give <jugador> iron_katana
+id: iron_katana
+display-name: "Katana de hierro"
+family: katana
+item:
+  material: IRON_SWORD
+  damage: 7
+  speed: 1.5
+
+translations:
+  en:
+    display-name: "Iron katana"
+  pt_BR:
+    display-name: "Katana de ferro"

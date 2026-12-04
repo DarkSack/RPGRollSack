@@ -1,0 +1,14 @@
+# Arma propia de Combat: /rpgcombat give <jugador> iron_rapier
+id: iron_rapier
+display-name: "Estoque de hierro"
+family: rapier
+item:
+  material: IRON_SWORD
+  damage: 5
+  speed: 2
+
+translations:
+  en:
+    display-name: "Iron rapier"
+  pt_BR:
+    display-name: "Florete de ferro"

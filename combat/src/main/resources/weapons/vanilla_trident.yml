@@ -1,0 +1,6 @@
+# Lanzarlo con clic derecho no cambia.
+id: vanilla_trident
+display-name: "Tridente vanilla"
+family: spear
+materials:
+  - TRIDENT

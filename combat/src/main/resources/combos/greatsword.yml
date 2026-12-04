@@ -1,0 +1,89 @@
+# Espadón. Lento y pesado: cada golpe barre a varios y el pesado no se interrumpe.
+# Todos los campos de un ataque: combos/_LEEME.txt
+id: greatsword
+display-name: "Espadón"
+two-handed: true
+combo-window: 18
+# Cómo mueve el brazo el cliente con las armas propias: whack (corte) o stab (estocada), y cuántos ticks.
+swing: { type: whack, duration: 13 }
+
+light:
+  - id: sweep
+    shape: arc
+    reach: 3.8
+    angle: 160
+    windup: 7
+    recovery: 13
+    damage: 1
+    stamina: 7
+    max-targets: 6
+    knockback: 1.3
+    sound: entity.player.attack.sweep
+  - id: backsweep
+    shape: arc
+    reach: 3.8
+    angle: 160
+    windup: 7
+    recovery: 13
+    damage: 1.05
+    stamina: 7
+    max-targets: 6
+    knockback: 1.3
+    sound: entity.player.attack.sweep
+  - id: crush
+    shape: slam
+    reach: 2.2
+    radius: 2
+    windup: 9
+    recovery: 15
+    damage: 1.4
+    stamina: 10
+    max-targets: 5
+    unstoppable: true
+    sound: entity.player.attack.strong
+
+heavy:
+  shape: arc
+  reach: 4
+  angle: 220
+  windup: 13
+  recovery: 18
+  damage: 1.7
+  stamina: 16
+  max-targets: 8
+  knockback: 1.8
+  unstoppable: true
+  charge-ticks: 30
+  charge-damage: 1.5
+  sound: entity.player.attack.sweep
+
+sprint:
+  shape: arc
+  reach: 3.9
+  angle: 120
+  height: 2.5
+  windup: 7
+  recovery: 16
+  damage: 1.3
+  stamina: 10
+  lunge: 0.5
+  max-targets: 5
+
+plunge:
+  shape: slam
+  reach: 1.5
+  radius: 2.6
+  windup: 2
+  recovery: 18
+  damage: 1.7
+  stamina: 12
+  max-targets: 8
+  launch: 0.08
+  unstoppable: true
+  sound: entity.player.attack.strong
+
+translations:
+  en:
+    display-name: "Greatsword"
+  pt_BR:
+    display-name: "Montante"

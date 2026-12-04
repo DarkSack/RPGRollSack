@@ -1,0 +1,32 @@
+Cada archivo .yml de esta carpeta es una familia de armas. Se recargan con /rpgcombat reload.
+
+FAMILIA
+  id, display-name
+  two-handed      true: con algo en la otra mano pega menos (combat.yml: damage.busy-off-hand)
+  combo-window    ticks tras un ataque en los que el siguiente clic sigue el combo
+  light           el combo normal (lista de ataques, obligatorio)
+  dual            el combo con un arma de la misma familia en cada mano (lista)
+  heavy           agachado          sprint   corriendo
+  jump            en el aire        plunge   cayendo más de combat.yml: plunge-min-fall bloques
+  Los ataques especiales que falten usan el combo normal.
+
+ATAQUE (20 ticks = 1 segundo; los multiplicadores van sobre el daño del arma)
+  shape           arc     sector delante del jugador: reach, angle (360 = giro), height
+                  thrust  línea: reach, radius (grosor)
+                  slam    golpe al suelo: reach (a qué distancia cae), radius
+  windup          preparación hasta el impacto (mínimo 1)
+  hits            impactos (1)                    hit-interval  ticks entre ellos (3)
+  recovery        recuperación tras el último
+  damage          multiplicador de cada impacto   backstab      multiplicador por la espalda (1)
+  stamina         lo que cuesta                   max-targets   objetivos por impacto (3)
+  knockback       multiplica el retroceso; negativo atrae (1)
+  launch          velocidad hacia arriba al golpeado, sumada a la del empujón vanilla (0,4 en el suelo):
+                  0,15 lo sube unos 2 bloques (0)
+  lunge           impulso del jugador hacia delante en el primer impacto (0)
+  unstoppable     recibir un golpe no corta la preparación (false)
+  off-hand        mueve el brazo secundario (false)
+  charge-ticks    ticks agachado para la carga completa
+  charge-damage   multiplicador con la carga completa (1.5)
+  on-hit          lista. Estado de RPGRoll-Effects: { effect: bleeding, chance: 25 }
+                  Poción: { potion: slowness, chance: 50, ticks: 40, amplifier: 1 }
+  sound           sonido del primer impacto, por ejemplo entity.player.attack.sweep

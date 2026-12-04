@@ -1,0 +1,14 @@
+# Arma propia de Combat: /rpgcombat give <jugador> iron_staff
+id: iron_staff
+display-name: "Bastón de hierro"
+family: staff
+item:
+  material: IRON_SWORD
+  damage: 5.5
+  speed: 1.8
+
+translations:
+  en:
+    display-name: "Iron quarterstaff"
+  pt_BR:
+    display-name: "Bastão de ferro"

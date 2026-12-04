@@ -1,0 +1,6 @@
+id: packs_katanas
+display-name: "Katanas de los packs"
+family: katana
+# Ids de RPGRoll-Items. Si el pack no está instalado, no pasa nada.
+items:
+  - katana_de_plasma

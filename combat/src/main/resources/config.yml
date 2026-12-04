@@ -1,0 +1,10 @@
+# Configuración de RPGRoll-Combat. Se recarga con /rpgcombat reload.
+#   combat.yml   tiempos, impactos y daño        stamina.yml  coste de los ataques
+#   pvp.yml      contra jugadores                combos/      los movimientos de cada familia
+#   weapons/     qué ítem usa qué familia
+
+# Idioma de los mensajes: es, en, pt_BR.
+language: es
+
+# Mundos donde el combate sigue siendo el vanilla. Ejemplo: [lobby, creativo]
+disabled-worlds: []

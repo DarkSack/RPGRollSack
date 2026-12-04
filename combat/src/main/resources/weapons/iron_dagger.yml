@@ -1,0 +1,14 @@
+# Arma propia de Combat: /rpgcombat give <jugador> iron_dagger
+id: iron_dagger
+display-name: "Daga de hierro"
+family: dagger
+item:
+  material: IRON_SWORD
+  damage: 4
+  speed: 2.6
+
+translations:
+  en:
+    display-name: "Iron dagger"
+  pt_BR:
+    display-name: "Adaga de ferro"

@@ -1,0 +1,6 @@
+id: packs_maces
+display-name: "Garrotes de los packs"
+family: mace
+# Ids de RPGRoll-Items. Si el pack no está instalado, no pasa nada.
+items:
+  - garrote_de_tuberia

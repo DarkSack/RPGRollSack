@@ -1,0 +1,10 @@
+id: packs_longswords
+display-name: "Espadas largas de los packs"
+family: longsword
+# Ids de RPGRoll-Items. Si el pack no está instalado, no pasa nada.
+items:
+  - flame_blade
+  - runic_blade
+  - filo_sepulcral
+  - espada_del_alba
+  - hoja_de_escarcha

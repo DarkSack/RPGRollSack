@@ -1,0 +1,14 @@
+# Arma propia de Combat: /rpgcombat give <jugador> iron_greatsword
+id: iron_greatsword
+display-name: "Espadón de hierro"
+family: greatsword
+item:
+  material: IRON_SWORD
+  damage: 10
+  speed: 1
+
+translations:
+  en:
+    display-name: "Iron greatsword"
+  pt_BR:
+    display-name: "Montante de ferro"

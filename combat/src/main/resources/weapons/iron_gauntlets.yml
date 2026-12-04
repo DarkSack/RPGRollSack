@@ -1,0 +1,14 @@
+# Arma propia de Combat: /rpgcombat give <jugador> iron_gauntlets
+id: iron_gauntlets
+display-name: "Guanteletes de hierro"
+family: gauntlets
+item:
+  material: IRON_SWORD
+  damage: 5
+  speed: 2.6
+
+translations:
+  en:
+    display-name: "Iron gauntlets"
+  pt_BR:
+    display-name: "Manoplas de ferro"

@@ -1,0 +1,12 @@
+# Las hachas siguen talando: solo atacan al clicar un bloque que no pican.
+id: vanilla_axes
+display-name: "Hachas vanilla"
+family: battle_axe
+materials:
+  - WOODEN_AXE
+  - STONE_AXE
+  - COPPER_AXE
+  - IRON_AXE
+  - GOLDEN_AXE
+  - DIAMOND_AXE
+  - NETHERITE_AXE

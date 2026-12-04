@@ -1,0 +1,14 @@
+# Arma propia de Combat: /rpgcombat give <jugador> iron_longsword
+id: iron_longsword
+display-name: "Espada larga de hierro"
+family: longsword
+item:
+  material: IRON_SWORD
+  damage: 7
+  speed: 1.5
+
+translations:
+  en:
+    display-name: "Iron longsword"
+  pt_BR:
+    display-name: "Espada longa de ferro"

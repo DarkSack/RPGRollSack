@@ -1,0 +1,74 @@
+# RPGRoll-Combat messages (English). Edit freely: /rpgcombat reload applies the changes.
+
+general:
+  no_permission: "&cYou don't have permission to do that."
+  player_only: "&cOnly a player can do that."
+  reloaded: "&aReloaded: {families} families and {weapons} weapons."
+
+usage:
+  player: |-
+    &6Combat
+    &e/rpgcombat weapons [family] &7combos of each family
+    &e/rpgcombat controls &7how to do each attack
+  admin: |-
+    &e/rpgcombat give <player> <weapon> [amount]
+    &e/rpgcombat inspect &7which weapon you are holding
+    &e/rpgcombat debug &7numbers of each of your hits
+    &e/rpgcombat reload
+
+controls: |-
+  &6How to attack
+  &eLeft click &7combo: keep clicking to chain it
+  &eSneak + click &7heavy attack; stay sneaking to charge it
+  &eSprint + click &7running attack
+  &eJump + click &7jump attack
+  &eFalling from high + click &7plunging attack
+  &eTwo weapons of the same family &7one in each hand: dual combo, if the family has one
+  &7Not every family has every attack: &e/rpgcombat weapons
+
+weapons:
+  header: "&6Weapon families"
+  family: "&7• &f{name} &8({id})"
+  hint: "&7Combos of one: &e/rpgcombat weapons <family>"
+  unknown_family: "&cThere is no family called \"{id}\"."
+  weapon: "&7  weapon: &f{name} &8({id})"
+
+family:
+  title: "&6{name}"
+  title_two_handed: "&6{name} &7(two-handed)"
+  combo: "&7Combo: {attacks}"
+  dual: "&7Dual combo: {attacks}"
+  special: "&7{kind}: {attack}"
+  separator: " &8› "
+  attack: "&f{damage}% &8({reach} m, {stamina} sta)"
+
+give:
+  usage: "&eUsage: /rpgcombat give <player> <weapon> [amount]"
+  unknown_player: "&c{player} is not online."
+  unknown_weapon: "&cThere is no weapon \"{id}\" to give."
+  done: "&a{amount} × &f{weapon} &ato {player}."
+
+inspect:
+  none: "&7What you are holding fights like vanilla."
+  weapon: "&f{name} &8({id}) &7damage ×{damage}, reach ×{reach}, speed ×{speed}, stamina ×{stamina}"
+  world_disabled: "&eIn this world or game mode, combat is vanilla."
+
+debug:
+  "on": "&aYou will see the numbers of your hits."
+  "off": "&7You will no longer see the numbers of your hits."
+  hit: "&8{kind} {attack} → &7{target}&8: vanilla &f{vanilla}&8, with the attack &f{raised}&8, final &f{dealt}"
+
+stamina:
+  bar: "&eStamina &f{current}&7/{max}"
+
+item:
+  family: "&7Family: &f{family}"
+  two_handed: "&7Two-handed"
+
+enum:
+  AttackKind:
+    LIGHT: "Combo"
+    HEAVY: "Heavy"
+    SPRINT: "Running"
+    JUMP: "Jump"
+    PLUNGE: "Plunging"

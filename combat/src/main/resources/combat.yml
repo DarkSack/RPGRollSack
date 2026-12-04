@@ -1,0 +1,51 @@
+# Motor de ataques. Los tiempos van en ticks (20 = 1 segundo).
+
+timing:
+  # Un solo clic llega al servidor como dos señales: las que lleguen en estos ticks cuentan como una.
+  input-gap-ticks: 2
+  # Un clic en los últimos ticks de un ataque se guarda y encadena el siguiente del combo.
+  buffer-ticks: 5
+
+# Bloques de caída desde los que el clic en el aire es un ataque descendente y no uno de salto.
+plunge-min-fall: 1.5
+
+# Atacar también al hacer clic sobre un bloque. Un arma que sirve para picar ese bloque (un hacha en un
+# tronco) lo pica como siempre.
+attack-when-clicking-blocks: true
+
+# Bloques que se añaden a la caja de cada objetivo. Compensa un poco la latencia.
+hitbox-margin: 0.15
+
+# Recibir un golpe mientras preparas el tuyo te lo corta (salvo ataques «unstoppable»).
+interrupt:
+  enabled: true
+  # Ticks sin poder atacar después.
+  lock-ticks: 8
+  # Daño final mínimo del golpe recibido.
+  min-damage: 1.0
+
+# A quién alcanzan los ataques en área además del objetivo principal:
+#   hostile = criaturas hostiles, las que te están atacando y jugadores      all = todo lo que esté en el área
+secondary-targets: hostile
+
+# Un combo rápido golpea aunque el objetivo siga en su medio segundo de invulnerabilidad vanilla.
+ignore-invulnerability: true
+
+damage:
+  # Quita el x1,5 vanilla de golpear cayendo: los ataques de salto ya llevan su propio multiplicador.
+  remove-vanilla-critical: true
+  # Arma a dos manos con algo en la otra mano.
+  busy-off-hand: 0.6
+  # Lo que pierde cada objetivo respecto al anterior (0.15 = 15 %), y el mínimo que recibe.
+  falloff: 0.15
+  falloff-floor: 0.4
+  # Multiplicador general contra criaturas. El de jugadores está en pvp.yml.
+  pve: 1.0
+  # Tope de daño por golpe antes de lo que sumen otros módulos. 0 = sin tope.
+  max-hit: 0
+
+visuals:
+  # Partículas que dibujan el recorrido del golpe.
+  trail: true
+  # Sonido para el jugador cuando su ataque pesado está cargado del todo.
+  charge-cue: true

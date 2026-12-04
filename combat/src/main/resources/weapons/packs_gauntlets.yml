@@ -1,0 +1,7 @@
+id: packs_gauntlets
+display-name: "Puños de los packs"
+family: gauntlets
+# Ids de RPGRoll-Items. Si el pack no está instalado, no pasa nada.
+items:
+  - jade_guantes_de_jade
+  - puno_hidraulico

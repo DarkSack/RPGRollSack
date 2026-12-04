@@ -1,0 +1,77 @@
+# Martillo de guerra. El golpe más fuerte y el más lento: rompe el suelo y levanta a los enemigos.
+# Todos los campos de un ataque: combos/_LEEME.txt
+id: warhammer
+display-name: "Martillo de guerra"
+two-handed: true
+combo-window: 22
+# Cómo mueve el brazo el cliente con las armas propias: whack (corte) o stab (estocada), y cuántos ticks.
+swing: { type: whack, duration: 15 }
+
+light:
+  - id: swing
+    shape: arc
+    reach: 3.4
+    angle: 110
+    windup: 9
+    recovery: 15
+    damage: 1
+    stamina: 9
+    knockback: 1.6
+    sound: entity.player.attack.knockback
+  - id: backswing
+    shape: arc
+    reach: 3.4
+    angle: 110
+    windup: 9
+    recovery: 15
+    damage: 1.05
+    stamina: 9
+    knockback: 1.6
+    sound: entity.player.attack.knockback
+  - id: earthbreaker
+    shape: slam
+    reach: 2.2
+    radius: 2.5
+    windup: 12
+    recovery: 18
+    damage: 1.5
+    stamina: 14
+    max-targets: 7
+    launch: 0.1
+    unstoppable: true
+    sound: entity.player.attack.strong
+
+heavy:
+  shape: slam
+  reach: 2.4
+  radius: 3.2
+  windup: 16
+  recovery: 20
+  damage: 1.8
+  stamina: 20
+  max-targets: 9
+  launch: 0.15
+  unstoppable: true
+  on-hit: [{ potion: slowness, chance: 100, ticks: 40, amplifier: 3 }]
+  charge-ticks: 36
+  charge-damage: 1.5
+  sound: entity.player.attack.strong
+
+plunge:
+  shape: slam
+  reach: 1.4
+  radius: 3
+  windup: 2
+  recovery: 20
+  damage: 1.8
+  stamina: 14
+  max-targets: 8
+  launch: 0.12
+  unstoppable: true
+  sound: entity.player.attack.strong
+
+translations:
+  en:
+    display-name: "Warhammer"
+  pt_BR:
+    display-name: "Martelo de guerra"

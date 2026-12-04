@@ -1,0 +1,72 @@
+# Alabarda. Corte amplio, estocada y hachazo: lo mejor de la lanza y del hacha, despacio.
+# Todos los campos de un ataque: combos/_LEEME.txt
+id: halberd
+display-name: "Alabarda"
+two-handed: true
+combo-window: 18
+# Cómo mueve el brazo el cliente con las armas propias: whack (corte) o stab (estocada), y cuántos ticks.
+swing: { type: whack, duration: 11 }
+
+light:
+  - id: broad_cut
+    shape: arc
+    reach: 4.2
+    angle: 150
+    windup: 7
+    recovery: 12
+    damage: 1
+    stamina: 7
+    max-targets: 5
+    sound: entity.player.attack.sweep
+  - id: poke
+    shape: thrust
+    reach: 4.6
+    radius: 0.3
+    windup: 6
+    recovery: 11
+    damage: 0.9
+    stamina: 5
+    max-targets: 2
+  - id: chop
+    shape: arc
+    reach: 4.2
+    angle: 50
+    height: 3.2
+    windup: 9
+    recovery: 14
+    damage: 1.35
+    stamina: 9
+    max-targets: 3
+    sound: entity.player.attack.strong
+
+heavy:
+  shape: arc
+  reach: 4.4
+  angle: 240
+  windup: 12
+  recovery: 17
+  damage: 1.6
+  stamina: 15
+  max-targets: 7
+  knockback: 1.6
+  unstoppable: true
+  charge-ticks: 30
+  charge-damage: 1.4
+  sound: entity.player.attack.sweep
+
+sprint:
+  shape: thrust
+  reach: 4.8
+  radius: 0.45
+  windup: 6
+  recovery: 15
+  damage: 1.35
+  stamina: 9
+  lunge: 0.6
+  max-targets: 3
+
+translations:
+  en:
+    display-name: "Halberd"
+  pt_BR:
+    display-name: "Alabarda"

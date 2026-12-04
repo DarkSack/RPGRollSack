@@ -1,0 +1,86 @@
+# Garras. Zarpazos que pueden hacer sangrar y una ráfaga de tres.
+# Todos los campos de un ataque: combos/_LEEME.txt
+id: claws
+display-name: "Garras"
+two-handed: false
+combo-window: 10
+# Cómo mueve el brazo el cliente con las armas propias: whack (corte) o stab (estocada), y cuántos ticks.
+swing: { type: whack, duration: 4 }
+
+light:
+  - id: rake
+    shape: arc
+    reach: 2.5
+    angle: 100
+    windup: 2
+    recovery: 5
+    damage: 0.7
+    stamina: 2
+    max-targets: 2
+    on-hit: [{ effect: bleeding, chance: 12 }]
+  - id: left_rake
+    shape: arc
+    reach: 2.5
+    angle: 100
+    windup: 2
+    recovery: 5
+    damage: 0.7
+    stamina: 2
+    max-targets: 2
+    off-hand: true
+    on-hit: [{ effect: bleeding, chance: 12 }]
+  - id: flurry
+    shape: arc
+    reach: 2.5
+    angle: 110
+    windup: 3
+    recovery: 7
+    damage: 0.45
+    stamina: 5
+    hits: 3
+    hit-interval: 2
+    on-hit: [{ effect: bleeding, chance: 12 }]
+    sound: entity.player.attack.sweep
+
+heavy:
+  shape: arc
+  reach: 2.7
+  angle: 120
+  windup: 5
+  recovery: 10
+  damage: 1.25
+  stamina: 8
+  on-hit: [{ effect: bleeding, chance: 75 }]
+  charge-ticks: 16
+  charge-damage: 1.3
+  sound: entity.player.attack.strong
+
+sprint:
+  shape: arc
+  reach: 2.7
+  angle: 90
+  windup: 2
+  recovery: 9
+  damage: 1.1
+  stamina: 5
+  lunge: 0.9
+  max-targets: 2
+  on-hit: [{ effect: bleeding, chance: 25 }]
+
+jump:
+  shape: arc
+  reach: 2.6
+  angle: 90
+  height: 2.4
+  windup: 2
+  recovery: 7
+  damage: 1.05
+  stamina: 4
+  max-targets: 2
+  on-hit: [{ effect: bleeding, chance: 20 }]
+
+translations:
+  en:
+    display-name: "Claws"
+  pt_BR:
+    display-name: "Garras"

@@ -1,0 +1,86 @@
+# Sable. Combo largo y fluido: cuatro cortes sin parar.
+# Todos los campos de un ataque: combos/_LEEME.txt
+id: saber
+display-name: "Sable"
+two-handed: false
+combo-window: 14
+# Cómo mueve el brazo el cliente con las armas propias: whack (corte) o stab (estocada), y cuántos ticks.
+swing: { type: whack, duration: 5 }
+
+light:
+  - id: cut_one
+    shape: arc
+    reach: 3.1
+    angle: 120
+    windup: 3
+    recovery: 6
+    damage: 0.75
+    stamina: 3
+  - id: cut_two
+    shape: arc
+    reach: 3.1
+    angle: 120
+    windup: 3
+    recovery: 6
+    damage: 0.75
+    stamina: 3
+  - id: cut_three
+    shape: arc
+    reach: 3.1
+    angle: 70
+    height: 2.8
+    windup: 3
+    recovery: 6
+    damage: 0.8
+    stamina: 3
+  - id: flourish
+    shape: arc
+    reach: 3.2
+    angle: 200
+    windup: 4
+    recovery: 8
+    damage: 1.1
+    stamina: 5
+    max-targets: 5
+    sound: entity.player.attack.sweep
+
+heavy:
+  shape: arc
+  reach: 3.2
+  angle: 140
+  windup: 5
+  recovery: 11
+  damage: 0.75
+  stamina: 9
+  hits: 2
+  hit-interval: 4
+  charge-ticks: 20
+  charge-damage: 1.3
+  sound: entity.player.attack.sweep
+
+sprint:
+  shape: arc
+  reach: 3.3
+  angle: 150
+  windup: 2
+  recovery: 9
+  damage: 1.15
+  stamina: 5
+  lunge: 0.6
+  max-targets: 4
+  sound: entity.player.attack.sweep
+
+jump:
+  shape: arc
+  reach: 3.1
+  angle: 140
+  windup: 2
+  recovery: 8
+  damage: 1.05
+  stamina: 4
+
+translations:
+  en:
+    display-name: "Saber"
+  pt_BR:
+    display-name: "Sabre"

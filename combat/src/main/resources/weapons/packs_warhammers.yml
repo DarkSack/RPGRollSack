@@ -1,0 +1,8 @@
+id: packs_warhammers
+display-name: "Martillos de los packs"
+family: warhammer
+# Ids de RPGRoll-Items. Si el pack no está instalado, no pasa nada.
+items:
+  - mareas_ancla_de_guerra
+  - martillo_de_impulso
+  - martillo_de_reactor

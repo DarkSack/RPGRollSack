@@ -1,0 +1,21 @@
+# Stamina de los ataques. Cuánto gasta cada uno está en combos/.
+
+# De dónde sale:
+#   auto      la de RPGRoll-Extras (plugins/RPGRoll-Extras/stats/stamina.yml) si está instalado; si no, la propia
+#   extras    solo la de Extras; sin Extras, los ataques no gastan
+#   internal  la propia, aunque esté Extras
+#   none      los ataques no gastan
+source: auto
+
+# Multiplica el gasto de todos los ataques.
+cost-multiplier: 1.0
+
+# Daño de un ataque que no puedes pagar. El ataque sale igual, pero débil.
+exhausted-damage: 0.5
+
+# Solo para la propia. La de Extras se regenera con sus reglas.
+internal:
+  max: 100
+  regen-per-second: 10
+  # Ticks sin recuperar después de gastar.
+  regen-delay-ticks: 20

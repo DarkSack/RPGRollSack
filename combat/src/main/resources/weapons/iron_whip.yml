@@ -1,0 +1,14 @@
+# Arma propia de Combat: /rpgcombat give <jugador> iron_whip
+id: iron_whip
+display-name: "Látigo de hierro"
+family: whip
+item:
+  material: IRON_SWORD
+  damage: 5
+  speed: 1.3
+
+translations:
+  en:
+    display-name: "Iron whip"
+  pt_BR:
+    display-name: "Chicote de ferro"

@@ -1,0 +1,122 @@
+package com.sack.rpgroll.combat;
+
+import com.sack.rpgroll.combat.command.CombatCommand;
+import com.sack.rpgroll.combat.config.CombatSettings;
+import com.sack.rpgroll.combat.config.MovesetParser;
+import com.sack.rpgroll.combat.config.WeaponParser;
+import com.sack.rpgroll.combat.engine.CombatEngine;
+import com.sack.rpgroll.combat.listener.InputListener;
+import com.sack.rpgroll.combat.listener.StrikeListener;
+import com.sack.rpgroll.combat.model.Moveset;
+import com.sack.rpgroll.combat.stamina.ExtrasStamina;
+import com.sack.rpgroll.combat.stamina.InternalStamina;
+import com.sack.rpgroll.combat.stamina.StaminaPort;
+import com.sack.rpgroll.combat.weapon.WeaponCatalog;
+import com.sack.rpgroll.combat.weapon.WeaponDef;
+import com.sack.rpgroll.combat.weapon.WeaponItems;
+import com.sack.rpgroll.combat.weapon.WeaponResolver;
+import com.sack.rpgroll.common.command.BrigadierCommands;
+import com.sack.rpgroll.common.content.ContentManager;
+import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.common.quick.Things;
+import com.sack.rpgroll.common.resource.ResourceCopier;
+import com.sack.rpgroll.common.resource.ResourceFile;
+import com.sack.rpgroll.common.yaml.YamlLoader;
+import com.sack.rpgroll.license.identity.LicenseIdentity;
+import com.sack.rpgroll.licensing.LicenseGate;
+
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.List;
+import java.util.stream.Stream;
+
+public final class CombatPlugin extends JavaPlugin {
+
+    private final WeaponCatalog catalog = new WeaponCatalog();
+    private YamlLoader yaml;
+    private LangManager lang;
+    private ContentManager<Moveset> families;
+    private ContentManager<WeaponDef> weapons;
+    private CombatEngine engine;
+
+    @Override
+    public void onEnable() {
+
+        if (!LicenseGate.verify(this, LicenseIdentity.RESOURCE_ID, LicenseIdentity.PRODUCT_SLUG,
+                LicenseIdentity.VERIFY_TOKEN)) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+
+        ResourceCopier copier = new ResourceCopier(this);
+        copier.copyFiles(Stream.of("config.yml", "combat.yml", "stamina.yml", "pvp.yml")
+                .map(f -> new ResourceFile(f, f, true)).toList());
+        copier.copyDirectories(List.of("combos", "weapons"));
+
+        yaml = new YamlLoader(this);
+        lang = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
+        families = new ContentManager<>(this, yaml, "combos", "familia de armas", new MovesetParser()) {
+        };
+        weapons = new ContentManager<>(this, yaml, "weapons", "arma", new WeaponParser()) {
+        };
+
+        WeaponResolver resolver = new WeaponResolver(this, catalog);
+        WeaponItems items = new WeaponItems(resolver, lang);
+        engine = new CombatEngine(this, resolver, lang, settings());
+        reload();
+
+        getServer().getPluginManager().registerEvents(new InputListener(engine), this);
+        getServer().getPluginManager().registerEvents(new StrikeListener(engine::current, engine::hurt), this);
+        getServer().getScheduler().runTaskTimer(this, engine::tick, 1, 1);
+
+        CombatCommand command = new CombatCommand(families::getAll, catalog, resolver, items, engine, lang,
+                this::reload);
+        BrigadierCommands.register(this, "rpgcombat", "Combate de RPGRoll", List.of(), command, command,
+                "rpgcombat.use");
+        Things.give(this, "arma", command::giveable,
+                id -> catalog.get(id).filter(w -> w.def().item() != null).map(items::create));
+
+        getLogger().info("✔ RPGRoll-Combat habilitado. " + families.count() + " familia(s) y " + weapons.count()
+                + " arma(s).");
+    }
+
+    private CombatSettings settings() {
+        return CombatSettings.from(yaml.loadConfig("config.yml"), yaml.loadConfig("combat.yml"),
+                yaml.loadConfig("stamina.yml"), yaml.loadConfig("pvp.yml"));
+    }
+
+    private void reload() {
+        CombatSettings settings = settings();
+        lang.reload(yaml.loadConfig("config.yml").getString("language", "es"));
+        families.reload();
+        weapons.reload();
+        catalog.load(families.getAll(), weapons.getAll(), getLogger()::warning);
+        engine.configure(settings, stamina(settings.stamina()));
+    }
+
+    private StaminaPort stamina(CombatSettings.Stamina settings) {
+
+        // Primero el plugin: ExtrasStamina importa sus clases.
+        boolean extras = switch (settings.source()) {
+            case AUTO, EXTRAS -> getServer().getPluginManager().isPluginEnabled("RPGRoll-Extras")
+                    && ExtrasStamina.available();
+            case INTERNAL, NONE -> false;
+        };
+        if (extras) {
+            getLogger().info("• Stamina: la de RPGRoll-Extras.");
+            return new ExtrasStamina();
+        }
+        return switch (settings.source()) {
+            case AUTO, INTERNAL -> {
+                getLogger().info("• Stamina: la propia de Combat.");
+                yield new InternalStamina(settings, engine::now, (player, left) -> player.sendActionBar(
+                        lang.component("stamina.bar", "current", Math.round(left), "max", Math.round(settings.max()))));
+            }
+            case EXTRAS -> {
+                getLogger().warning("✘ stamina.yml pide la de RPGRoll-Extras y no está: los ataques no gastan.");
+                yield StaminaPort.NONE;
+            }
+            case NONE -> StaminaPort.NONE;
+        };
+    }
+}

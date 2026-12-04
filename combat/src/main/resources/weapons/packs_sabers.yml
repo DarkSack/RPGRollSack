@@ -1,0 +1,8 @@
+id: packs_sabers
+display-name: "Sables de los packs"
+family: saber
+# Ids de RPGRoll-Items. Si el pack no está instalado, no pasa nada.
+items:
+  - jade_dao_del_tigre
+  - mareas_sable_del_corsario
+  - machete_del_yermo

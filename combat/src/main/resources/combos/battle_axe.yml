@@ -1,0 +1,120 @@
+# Hacha de batalla. Hachazos pesados de frente. Con dos hachas sube el ritmo y el riesgo.
+# Todos los campos de un ataque: combos/_LEEME.txt
+id: battle_axe
+display-name: "Hacha de batalla"
+two-handed: false
+combo-window: 16
+# Cómo mueve el brazo el cliente con las armas propias: whack (corte) o stab (estocada), y cuántos ticks.
+swing: { type: whack, duration: 10 }
+
+light:
+  - id: chop
+    shape: arc
+    reach: 3.1
+    angle: 90
+    height: 2
+    windup: 6
+    recovery: 12
+    damage: 0.95
+    stamina: 6
+    max-targets: 2
+  - id: backchop
+    shape: arc
+    reach: 3.1
+    angle: 90
+    height: 2
+    windup: 6
+    recovery: 12
+    damage: 0.95
+    stamina: 6
+    max-targets: 2
+  - id: cleave
+    shape: arc
+    reach: 3.1
+    angle: 50
+    height: 3.2
+    windup: 8
+    recovery: 14
+    damage: 1.4
+    stamina: 9
+    max-targets: 2
+    sound: entity.player.attack.strong
+
+dual:
+  - id: right_chop
+    shape: arc
+    reach: 3
+    angle: 90
+    height: 2
+    windup: 5
+    recovery: 10
+    damage: 0.9
+    stamina: 6
+    max-targets: 2
+  - id: left_chop
+    shape: arc
+    reach: 3
+    angle: 90
+    height: 2
+    windup: 5
+    recovery: 10
+    damage: 0.9
+    stamina: 6
+    max-targets: 2
+    off-hand: true
+  - id: double_cleave
+    shape: arc
+    reach: 3.1
+    angle: 180
+    windup: 7
+    recovery: 13
+    damage: 1.3
+    stamina: 11
+    max-targets: 5
+    sound: entity.player.attack.sweep
+
+heavy:
+  shape: arc
+  reach: 3.2
+  angle: 60
+  height: 3.2
+  windup: 11
+  recovery: 15
+  damage: 1.65
+  stamina: 14
+  max-targets: 2
+  knockback: 1.4
+  unstoppable: true
+  charge-ticks: 28
+  charge-damage: 1.4
+  sound: entity.player.attack.strong
+
+sprint:
+  shape: arc
+  reach: 3.2
+  angle: 80
+  height: 2.4
+  windup: 6
+  recovery: 14
+  damage: 1.3
+  stamina: 8
+  lunge: 0.5
+  max-targets: 2
+
+plunge:
+  shape: arc
+  reach: 3
+  angle: 60
+  height: 3.5
+  windup: 1
+  recovery: 16
+  damage: 1.55
+  stamina: 9
+  max-targets: 2
+  sound: entity.player.attack.strong
+
+translations:
+  en:
+    display-name: "Battle axe"
+  pt_BR:
+    display-name: "Machado de batalha"

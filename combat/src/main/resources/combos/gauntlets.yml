@@ -1,0 +1,97 @@
+# Guanteletes. Puños: dos directos, un gancho y un gancho ascendente que levanta.
+# Todos los campos de un ataque: combos/_LEEME.txt
+id: gauntlets
+display-name: "Guanteletes"
+two-handed: false
+combo-window: 10
+# Cómo mueve el brazo el cliente con las armas propias: whack (corte) o stab (estocada), y cuántos ticks.
+swing: { type: stab, duration: 4 }
+
+light:
+  - id: jab
+    shape: thrust
+    reach: 2.5
+    radius: 0.35
+    windup: 2
+    recovery: 4
+    damage: 0.65
+    stamina: 2
+    max-targets: 1
+    knockback: 0.5
+  - id: cross
+    shape: thrust
+    reach: 2.5
+    radius: 0.35
+    windup: 2
+    recovery: 4
+    damage: 0.65
+    stamina: 2
+    max-targets: 1
+    knockback: 0.5
+    off-hand: true
+  - id: hook
+    shape: arc
+    reach: 2.4
+    angle: 90
+    windup: 2
+    recovery: 5
+    damage: 0.75
+    stamina: 3
+    max-targets: 2
+    knockback: 0.6
+  - id: uppercut
+    shape: arc
+    reach: 2.4
+    angle: 70
+    height: 2.6
+    windup: 4
+    recovery: 8
+    damage: 1.3
+    stamina: 5
+    max-targets: 1
+    launch: 0.15
+    sound: entity.player.attack.knockback
+
+heavy:
+  shape: thrust
+  reach: 2.8
+  radius: 0.5
+  windup: 6
+  recovery: 10
+  damage: 1.5
+  stamina: 9
+  max-targets: 2
+  knockback: 2.2
+  charge-ticks: 18
+  charge-damage: 1.5
+  sound: entity.player.attack.knockback
+
+sprint:
+  shape: thrust
+  reach: 3
+  radius: 0.5
+  windup: 2
+  recovery: 9
+  damage: 1.2
+  stamina: 5
+  lunge: 0.8
+  max-targets: 1
+  knockback: 1.5
+
+plunge:
+  shape: slam
+  reach: 1
+  radius: 2
+  windup: 1
+  recovery: 12
+  damage: 1.5
+  stamina: 7
+  max-targets: 5
+  launch: 0.08
+  sound: entity.player.attack.strong
+
+translations:
+  en:
+    display-name: "Gauntlets"
+  pt_BR:
+    display-name: "Manoplas"

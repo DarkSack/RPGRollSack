@@ -1,0 +1,72 @@
+# Lanza. Mantiene la distancia: estocada larga y barrido corto de ángulo.
+# Todos los campos de un ataque: combos/_LEEME.txt
+id: spear
+display-name: "Lanza"
+two-handed: true
+combo-window: 14
+# Cómo mueve el brazo el cliente con las armas propias: whack (corte) o stab (estocada), y cuántos ticks.
+swing: { type: stab, duration: 8 }
+
+light:
+  - id: thrust
+    shape: thrust
+    reach: 4.4
+    radius: 0.3
+    windup: 4
+    recovery: 9
+    damage: 1
+    stamina: 4
+    max-targets: 2
+  - id: sweeping_thrust
+    shape: arc
+    reach: 4
+    angle: 80
+    windup: 5
+    recovery: 10
+    damage: 1.1
+    stamina: 5
+    max-targets: 3
+
+heavy:
+  shape: thrust
+  reach: 5
+  radius: 0.35
+  windup: 8
+  recovery: 12
+  damage: 1.5
+  stamina: 10
+  max-targets: 4
+  knockback: 1.5
+  lunge: 0.3
+  charge-ticks: 24
+  charge-damage: 1.4
+  sound: entity.player.attack.strong
+
+sprint:
+  shape: thrust
+  reach: 4.8
+  radius: 0.45
+  windup: 4
+  recovery: 12
+  damage: 1.35
+  stamina: 7
+  lunge: 0.8
+  max-targets: 3
+  sound: entity.player.attack.strong
+
+plunge:
+  shape: thrust
+  reach: 4
+  radius: 0.8
+  windup: 1
+  recovery: 14
+  damage: 1.5
+  stamina: 7
+  max-targets: 2
+  sound: entity.player.attack.strong
+
+translations:
+  en:
+    display-name: "Spear"
+  pt_BR:
+    display-name: "Lança"

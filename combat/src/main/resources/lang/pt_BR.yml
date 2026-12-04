@@ -1,0 +1,74 @@
+# Mensagens do RPGRoll-Combat (português). Edite à vontade: /rpgcombat reload aplica as mudanças.
+
+general:
+  no_permission: "&cVocê não tem permissão para isso."
+  player_only: "&cSó um jogador pode fazer isso."
+  reloaded: "&aRecarregado: {families} famílias e {weapons} armas."
+
+usage:
+  player: |-
+    &6Combate
+    &e/rpgcombat weapons [família] &7combos de cada família
+    &e/rpgcombat controls &7como fazer cada ataque
+  admin: |-
+    &e/rpgcombat give <jogador> <arma> [quantidade]
+    &e/rpgcombat inspect &7que arma está na sua mão
+    &e/rpgcombat debug &7números de cada golpe seu
+    &e/rpgcombat reload
+
+controls: |-
+  &6Como atacar
+  &eClique esquerdo &7combo: continue clicando para encadear
+  &eAgachado + clique &7ataque pesado; fique agachado para carregar
+  &eCorrendo + clique &7ataque em corrida
+  &ePulando + clique &7ataque de salto
+  &eCaindo do alto + clique &7ataque descendente
+  &eDuas armas da mesma família &7uma em cada mão: combo duplo, se a família tiver
+  &7Nem toda família tem todos os ataques: &e/rpgcombat weapons
+
+weapons:
+  header: "&6Famílias de armas"
+  family: "&7• &f{name} &8({id})"
+  hint: "&7Combos de uma: &e/rpgcombat weapons <família>"
+  unknown_family: "&cNão existe nenhuma família «{id}»."
+  weapon: "&7  arma: &f{name} &8({id})"
+
+family:
+  title: "&6{name}"
+  title_two_handed: "&6{name} &7(duas mãos)"
+  combo: "&7Combo: {attacks}"
+  dual: "&7Combo duplo: {attacks}"
+  special: "&7{kind}: {attack}"
+  separator: " &8› "
+  attack: "&f{damage}% &8({reach} m, {stamina} sta)"
+
+give:
+  usage: "&eUso: /rpgcombat give <jogador> <arma> [quantidade]"
+  unknown_player: "&c{player} não está conectado."
+  unknown_weapon: "&cNão existe nenhuma arma «{id}» para dar."
+  done: "&a{amount} × &f{weapon} &apara {player}."
+
+inspect:
+  none: "&7O que você está segurando luta como no vanilla."
+  weapon: "&f{name} &8({id}) &7dano ×{damage}, alcance ×{reach}, ritmo ×{speed}, stamina ×{stamina}"
+  world_disabled: "&eNeste mundo ou modo de jogo, o combate é o vanilla."
+
+debug:
+  "on": "&aVocê verá os números dos seus golpes."
+  "off": "&7Você não verá mais os números dos seus golpes."
+  hit: "&8{kind} {attack} → &7{target}&8: vanilla &f{vanilla}&8, com o ataque &f{raised}&8, final &f{dealt}"
+
+stamina:
+  bar: "&eStamina &f{current}&7/{max}"
+
+item:
+  family: "&7Família: &f{family}"
+  two_handed: "&7Duas mãos"
+
+enum:
+  AttackKind:
+    LIGHT: "Combo"
+    HEAVY: "Pesado"
+    SPRINT: "Em corrida"
+    JUMP: "De salto"
+    PLUNGE: "Descendente"

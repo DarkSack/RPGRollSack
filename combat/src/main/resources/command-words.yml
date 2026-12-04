@@ -1,0 +1,11 @@
+# Nombres de los comandos y sus subcomandos en cada idioma (lo lee BrigadierCommands de la Lib).
+commands:
+  rpgcombat:
+    names: {es: combate, en: combat}
+    subcommands:
+      weapons: {es: armas, pt: armas}
+      controls: {es: controles, pt: controles}
+      give: {es: dar, pt: dar}
+      inspect: {es: inspeccionar, pt: inspecionar}
+      debug: {es: depurar, pt: depurar}
+      reload: {es: recargar, pt: recarregar}

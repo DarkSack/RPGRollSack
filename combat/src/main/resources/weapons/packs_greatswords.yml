@@ -1,0 +1,7 @@
+id: packs_greatswords
+display-name: "Mandobles de los packs"
+family: greatsword
+# Ids de RPGRoll-Items. Si el pack no está instalado, no pasa nada.
+items:
+  - mandoble_de_la_cumbre
+  - dragon_slayer

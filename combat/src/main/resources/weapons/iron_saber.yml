@@ -1,0 +1,14 @@
+# Arma propia de Combat: /rpgcombat give <jugador> iron_saber
+id: iron_saber
+display-name: "Sable de hierro"
+family: saber
+item:
+  material: IRON_SWORD
+  damage: 6
+  speed: 1.9
+
+translations:
+  en:
+    display-name: "Iron saber"
+  pt_BR:
+    display-name: "Sabre de ferro"

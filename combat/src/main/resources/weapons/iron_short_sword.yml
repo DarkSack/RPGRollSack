@@ -1,0 +1,14 @@
+# Arma propia de Combat: /rpgcombat give <jugador> iron_short_sword
+id: iron_short_sword
+display-name: "Espada corta de hierro"
+family: short_sword
+item:
+  material: IRON_SWORD
+  damage: 6
+  speed: 1.6
+
+translations:
+  en:
+    display-name: "Iron short sword"
+  pt_BR:
+    display-name: "Espada curta de ferro"

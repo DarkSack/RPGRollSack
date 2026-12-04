@@ -41,6 +41,7 @@ include(
     "structures",
     "utilities",
     "utilities-machines",
+    "combat",
 
     // Herramienta de escritorio para los compradores, no un plugin.
     "packinstaller"

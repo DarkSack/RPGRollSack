@@ -1,0 +1,14 @@
+# Arma propia de Combat: /rpgcombat give <jugador> iron_scythe
+id: iron_scythe
+display-name: "Guadaña de hierro"
+family: scythe
+item:
+  material: IRON_SWORD
+  damage: 8
+  speed: 1.1
+
+translations:
+  en:
+    display-name: "Iron scythe"
+  pt_BR:
+    display-name: "Foice longa de ferro"
