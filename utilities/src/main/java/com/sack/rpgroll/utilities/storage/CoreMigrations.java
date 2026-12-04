@@ -2,7 +2,7 @@ package com.sack.rpgroll.utilities.storage;
 
 import java.util.List;
 
-/** Tablas del núcleo: dispositivos, su inventario, confianza, diario de entregas y auditoría. */
+/** Tablas del núcleo: dispositivos, su inventario y sus fluidos, confianza, diario de entregas y auditoría. */
 public final class CoreMigrations implements ModuleMigrations {
 
     @Override
@@ -31,6 +31,10 @@ public final class CoreMigrations implements ModuleMigrations {
                         + " NOT NULL, payload TEXT NOT NULL, status " + t + " NOT NULL DEFAULT 'pending',"
                         + " created_at BIGINT NOT NULL, updated_at BIGINT NOT NULL)",
                 "CREATE TABLE IF NOT EXISTS u_audit(id " + d.autoId() + ", actor " + t + " NOT NULL, action " + t
-                        + " NOT NULL, target " + t + ", detail TEXT, created_at BIGINT NOT NULL)"));
+                        + " NOT NULL, target " + t + ", detail TEXT, created_at BIGINT NOT NULL)"),
+                // v2 (fase 4B-2): los fluidos de cada depósito, junto al inventario y con su misma suerte al borrar
+                List.of("CREATE TABLE IF NOT EXISTS u_device_fluid(device_id " + t + " NOT NULL, tank INTEGER NOT NULL,"
+                        + " fluid " + t + " NOT NULL, amount BIGINT NOT NULL, PRIMARY KEY(device_id, tank),"
+                        + " FOREIGN KEY(device_id) REFERENCES u_device(id) ON DELETE CASCADE)"));
     }
 }

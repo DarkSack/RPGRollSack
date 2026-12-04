@@ -28,6 +28,8 @@ device:
     name: "Lava generator"
   gen_biomass:
     name: "Biomass generator"
+  gen_combustion:
+    name: "Combustion generator"
   energy_cell:
     name: "Energy cell"
   battery_bank:
@@ -137,6 +139,15 @@ menu:
     stopped: "&cStopped: &f{state}"
     faces: "&eSides"
     faces_hint: "&7Click to choose where items go in and out."
+    pick: "&7Recipe: &f{recipe}"
+    pick_auto: "Automatic"
+    pick_hint: "&7Click to choose another one."
+  fluid:
+    title: "{type}"
+    tank: "&b{fluid}: &f{amount} / {capacity} mB"
+    empty: "Empty"
+    unknown: "?"
+    hint: "&7Click with a bucket on the cursor to fill or empty it."
   faces:
     title: "Machine sides"
     face: "&e{face}: &f{mode}"
@@ -195,7 +206,7 @@ rpgu:
   unknown_type: "&cUnknown device type: {type}"
   db_error: "&cDatabase error; check the console."
   reload:
-    done: "&aReloaded (config, language, performance, security, recipes and menus). storage.yml needs a restart."
+    done: "&aReloaded (config, language, performance, security, fluids, recipes and menus). storage.yml needs a restart."
     error: "&cCould not reload: {error}"
   debug:
     "on": "&eVerbose logging enabled."
@@ -226,6 +237,7 @@ rpgu:
     storage: "storage.yml type: '{value}' is not sqlite or mysql."
     performance: "performance.yml: budgets must be positive and thresholds increasing."
     energy: "energy.yml: '{key}' is not valid; the default is used."
+    fluids: "fluids.yml: '{key}' is not valid; that fluid is skipped."
     lang_missing: "Missing text {key}."
     recipe:
       id: "{file}: '{recipe}' has an invalid or reserved id; skipped."
@@ -239,13 +251,21 @@ rpgu:
       ticks: "{file}: '{recipe}' has no whole time from 5 to 72000 ticks; skipped."
       conflict: "{file}: '{recipe}' uses the same ingredients as another recipe of its machine; skipped."
       gain: "{file}: '{recipe}' closes a loop of recipes that creates items; skipped."
+      fluid: "{file}: '{recipe}' has a fluid that does not exist, an amount that does not fit in its tank or more fluids than tanks; skipped."
+      extra: "{file}: '{recipe}' has invalid extra outputs (amount 1 to 64 and a chance above 0 and up to 1, and they must fit in the outputs); skipped."
+      yield: "{file}: '{recipe}' gives more per raw ore than max-yield-per-raw (a whole number from 1 up) allows; skipped."
       yaml: "{file}: the file could not be read or its 'recipes' or 'machines' section is missing (it must be a map; {} when there are no recipes)."
     block:
       yaml: "{file}: the file could not be read as YAML; block '{id}' is skipped."
       id: "{file}: '{id}' is not a valid id (lowercase, digits and _); skipped."
-      type: "{file}: '{id}' has no existing type (machine); skipped."
+      type: "{file}: '{id}' has no existing type (machine, tank, pump); skipped."
       tier: "{file}: '{id}' has no whole tier from 1 to 3; skipped."
       slots: "{file}: '{id}' needs slots.inputs, and inputs and outputs whole numbers from 1 to 6; skipped."
+      fluids: "{file}: '{id}' has invalid fluids (role input or output, capacity 1 to 1000000 and at most 2 of each); skipped."
+      capacity: "{file}: '{id}' has no whole capacity within the limits of its type; skipped."
+      radius: "{file}: '{id}' has an invalid radius (horizontal 1 to 16 and down 1 to 64); skipped."
+      interval: "{file}: '{id}' has no whole interval from 1 to 1200; skipped."
+      energy: "{file}: '{id}' has no whole energy from 0 to the buffer of its tier; skipped."
       name: "{file}: '{id}' has a name that is not a map of texts (es, en, pt_BR); skipped."
       model: "{file}: '{id}' has a model or model_on that is not a key like 'pack:model'; skipped."
       menu: "{file}: '{id}' has an invalid menu (lowercase, digits and _); skipped."
@@ -255,6 +275,7 @@ rpgu:
   blocks:
     restart_pending: "{ids}: these blocks/ changes apply after a server restart."
     hidden_content: "{type}: {count} machines have items in slots their file no longer has. They are kept: they come back if the slots do, and /rpgu machine recover hands them out."
+    hidden_fluids: "{type}: {count} machines have liquid in tanks their file no longer has. It is kept: it comes back if the tanks do."
   backup:
     done: "&aBackup created: &f{name}"
     failed: "&cBackup failed: {error}"
@@ -448,5 +469,10 @@ material:
   compressed_cobbled_deepslate_x5:
     name: "Compressed Cobbled Deepslate ×5"
 recipe_viewer:
+  fluid: "&b{fluid}"
+  fluid_in: "&7Uses: &f{fluid} {amount} mB"
+  catalyst: "&7Needs inside, not used up: &f{fluid} {amount} mB"
+  fluid_out: "&7Gives: &f{fluid} {amount} mB"
+  extra: "&7+{amount} &f{item} &7({chance}% chance)"
   time: "&7Time: &f{seconds} s"
   higher_tables: "&7Also at the higher tables"

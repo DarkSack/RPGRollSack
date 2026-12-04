@@ -46,10 +46,11 @@ public final class DeviceMenu extends InventoryGUI implements DeviceGui {
     private final TrustRepository trust;
     private final Executor main;
     private final BiPredicate<Player, Device> access;
+    private final FluidIcons fluids;
     private final int view; // ranuras del dispositivo que se ven (las primeras)
 
     public DeviceMenu(Player player, Device device, LangManager lang, ChunkIndex index, TrustRepository trust,
-            Executor main, BiPredicate<Player, Device> access) {
+            Executor main, BiPredicate<Player, Device> access, FluidIcons fluids) {
         super(player, MenuSkin.get(MainMenu.MODULE).title(background(Math.min(device.inventory.size(), MAX_VIEW) + 9),
                 lang.component("menu.device.title", "type", UtilitiesItems.typeName(lang, device.type.id()))),
                 Math.min(device.inventory.size(), MAX_VIEW) + 9);
@@ -59,6 +60,7 @@ public final class DeviceMenu extends InventoryGUI implements DeviceGui {
         this.trust = trust;
         this.main = main;
         this.access = access;
+        this.fluids = fluids;
         this.view = Math.min(device.inventory.size(), MAX_VIEW);
     }
 
@@ -120,6 +122,7 @@ public final class DeviceMenu extends InventoryGUI implements DeviceGui {
         if (device.type instanceof ChargingStation) {
             setItem(base + 6, modeItem());
         }
+        tank();
         if (AccessMenu.canChange(player, device)) {
             setItem(base + 8, AccessMenu.button(lang, device));
         }
@@ -139,9 +142,19 @@ public final class DeviceMenu extends InventoryGUI implements DeviceGui {
                 "capacity", UtilitiesItems.number(spec.capacity())), lang.component("menu.device.energy_bar", "bar", bar));
     }
 
-    /** Solo repinta el libro de información. */
+    /** El depósito del generador de lava; un dispositivo con más de uno tiene su propio menú. */
+    private void tank() {
+        if (device.fluids.size() > 0) {
+            setItem(view + 6, fluids.tank(device.fluids, 0));
+        }
+    }
+
+    /** Solo repinta el libro de información y el depósito. */
     @Override
     public void refreshEnergy() {
+        if (!device.busy) {
+            tank();
+        }
         if (device.type.energy() != null && !device.busy) {
             setItem(view + 4, infoItem(lang, device));
         }
@@ -203,17 +216,22 @@ public final class DeviceMenu extends InventoryGUI implements DeviceGui {
                 && (event.getClick().isLeftClick() || event.getClick().isRightClick())) {
             station.toggleMode(device);
             setItem(view + 6, modeItem());
+        } else if (raw == view + 6 && device.fluids.size() > 0) {
+            if (fluids.click(event, player, device, 0)) {
+                tank();
+            }
         } else if (raw == view + 8 && AccessMenu.canChange(player, device)
                 && (event.getClick().isLeftClick() || event.getClick().isRightClick())) {
             new AccessMenu(player, device, lang, index, trust, main,
-                    () -> new DeviceMenu(player, device, lang, index, trust, main, access).open()).open();
+                    () -> new DeviceMenu(player, device, lang, index, trust, main, access, fluids).open()).open();
         }
     }
 
     /** Shift+clic en el inventario del jugador. */
     @Override
     public void handlePlayerInventoryClick(InventoryClickEvent event) {
-        if (event.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY && !gone() && SlotClicks.player(event, device)) {
+        if (!SlotClicks.own(event) && event.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY && !gone()
+                && SlotClicks.player(event, device)) {
             refresh();
         }
     }

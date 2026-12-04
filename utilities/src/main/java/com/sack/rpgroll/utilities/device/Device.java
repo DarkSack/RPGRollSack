@@ -1,5 +1,9 @@
 package com.sack.rpgroll.utilities.device;
 
+import com.sack.rpgroll.utilities.api.FluidHandler;
+import com.sack.rpgroll.utilities.fluid.FluidTanks;
+import java.util.List;
+
 import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.DeviceView;
@@ -25,6 +29,7 @@ public final class Device implements DeviceView {
     public DeviceState state;
     public final Map<String, String> data;
     public final DeviceInventory inventory;
+    public final FluidTanks fluids;
     public long lastTick;
     public boolean dirty;
     public boolean busy;
@@ -42,36 +47,52 @@ public final class Device implements DeviceView {
         this.data = data;
         this.inventory = inventory;
         if (type != null && inventory != null) inventory.setFilter((slot, item) -> type.accepts(this, slot, item));
+        this.fluids = new FluidTanks(type == null ? List.of() : type.tanks(),
+                (tank, fluid) -> type.acceptsFluid(this, tank, fluid));
     }
 
     private static final Gson GSON = new Gson();
     private static final Type DATA = new TypeToken<Map<String, String>>() { }.getType();
 
-    /** Fila completa, con el inventario siempre (colocar, forma de ítem). */
+    /** Fila completa, con el inventario y los fluidos siempre (colocar, forma de ítem). */
     public DeviceRow toRow() {
-        return row(true);
+        return row(true, true);
     }
 
     /**
-     * Fila para el volcado: sin inventario (null) si no cambió, así no se reserializa ni se reescribe. Quien la
-     * toma limpia {@code inventory.changed()}; si el guardado falla, {@code DeviceService.save} lo restaura.
+     * Fila para el volcado: sin inventario o sin fluidos (null) si no cambiaron, así no se reserializan ni se
+     * reescriben. Quien la toma limpia {@code inventory.changed()} y {@code fluids.changed()}; si el guardado falla,
+     * {@code DeviceService.save} los restaura.
      */
     public DeviceRow toFlushRow() {
-        return row(inventory.changed());
+        return row(inventory.changed(), fluids.changed());
     }
 
-    private DeviceRow row(boolean withInventory) {
-        if (!withInventory) {
-            return new DeviceRow(id, type.id(), pos, owner, access, state, GSON.toJson(data), false, null);
-        }
-        byte[][] snap = inventory.snapshot();
-        Map<Integer, byte[]> inv = new HashMap<>();
-        for (int i = 0; i < snap.length; i++) {
-            if (snap[i] != null) {
-                inv.put(i, snap[i]);
+    /** Si hay algo sin volcar: datos, inventario o fluidos. */
+    public boolean unsaved() {
+        return dirty || inventory.changed() || fluids.changed();
+    }
+
+    /** Lo hace quien toma una fila de volcado: ya va camino de la base. */
+    public void clearChanged() {
+        dirty = false;
+        inventory.setChanged(false);
+        fluids.setChanged(false);
+    }
+
+    private DeviceRow row(boolean withInventory, boolean withFluids) {
+        Map<Integer, byte[]> inv = null;
+        if (withInventory) {
+            byte[][] snap = inventory.snapshot();
+            inv = new HashMap<>();
+            for (int i = 0; i < snap.length; i++) {
+                if (snap[i] != null) {
+                    inv.put(i, snap[i]);
+                }
             }
         }
-        return new DeviceRow(id, type.id(), pos, owner, access, state, GSON.toJson(data), false, inv);
+        return new DeviceRow(id, type.id(), pos, owner, access, state, GSON.toJson(data), false, inv,
+                withFluids ? fluids.snapshot() : null);
     }
 
     public static Device fromRow(DeviceRow r, DeviceType type, Stacks stacks) {
@@ -84,8 +105,10 @@ public final class Device implements DeviceView {
             }
         });
         inv.load(snap);
-        return new Device(r.id(), type, r.pos(), r.owner(), r.access(), r.state(),
+        Device d = new Device(r.id(), type, r.pos(), r.owner(), r.access(), r.state(),
                 data == null ? new HashMap<>() : data, inv);
+        if (r.fluids() != null) d.fluids.load(r.fluids());
+        return d;
     }
 
     @Override public UUID id() { return id; }
@@ -105,5 +128,6 @@ public final class Device implements DeviceView {
         dirty = true;
     }
     @Override public ItemHandler items() { return inventory; }
+    @Override public FluidHandler fluids() { return fluids; }
     @Override public void markDirty() { dirty = true; }
 }

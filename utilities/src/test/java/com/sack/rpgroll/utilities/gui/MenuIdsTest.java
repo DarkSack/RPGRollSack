@@ -57,6 +57,8 @@ class MenuIdsTest {
         for (int rows = 1; rows <= 6; rows++) {
             backgrounds.add(DeviceMenu.background(rows * 9));
         }
+        // Los de los fluidos: el del generador de combustión y los respaldos de los bloques sin fondo propio.
+        backgrounds.addAll(List.of("fluid_device", "tank_generic", "pump_generic", "machine_generic_fluid"));
         assertEquals("device_3", DeviceMenu.background(27));
         assertEquals(28, MainMenu.GRID.length);
         assertEquals(List.of(10, 16, 19, 43), List.of(MainMenu.GRID[0], MainMenu.GRID[6], MainMenu.GRID[7], MainMenu.GRID[27]));
@@ -102,7 +104,7 @@ class MenuIdsTest {
             bukkit.when(() -> Bukkit.createInventory(any(), anyInt(), nullable(net.kyori.adventure.text.Component.class)))
                     .thenReturn(mock(Inventory.class));
             return new Fixture(new DeviceMenu(p, d, mock(LangManager.class), index, mock(TrustRepository.class),
-                    Runnable::run, (pl, dev) -> allowed.get()), inv, p, d, index, allowed);
+                    Runnable::run, (pl, dev) -> allowed.get(), null), inv, p, d, index, allowed);
         }
     }
 
@@ -152,6 +154,14 @@ class MenuIdsTest {
         verify(f.inv(), times(1)).insert(stack, false);
         verify(e).setCurrentItem(null);
         assertTrue(f.device().dirty);
+    }
+
+    @Test void deviceMenuKeepsSimpleClicksInThePlayersInventory() {
+        InventoryClickEvent e = mock(InventoryClickEvent.class);
+        when(e.getClick()).thenReturn(ClickType.LEFT);
+        when(e.getAction()).thenReturn(InventoryAction.PICKUP_ALL);
+        fixture().menu().handlePlayerInventoryClick(e);
+        verify(e).setCancelled(false);
     }
 
     @Test void shiftWithdrawIntoPartialStackMovesExactAmount() {

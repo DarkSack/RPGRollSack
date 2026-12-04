@@ -1,13 +1,17 @@
 package com.sack.rpgroll.utilities.block;
 
+import com.sack.rpgroll.utilities.api.FluidRole;
+import com.sack.rpgroll.utilities.api.TankSpec;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.IntToLongFunction;
 import java.util.regex.Pattern;
 
 /**
@@ -16,10 +20,11 @@ import java.util.regex.Pattern;
  */
 public final class BlockFile {
     /** Los tipos que un archivo puede crear; los demás comportamientos son código. */
-    static final List<String> TYPES = List.of("machine");
+    static final List<String> TYPES = List.of("machine", "tank", "pump");
     private static final Pattern ID = Pattern.compile("[a-z0-9_]+");
     private static final Pattern MODEL = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
     private static final int MAX_SLOTS = 6;
+    private static final int MAX_MACHINE_TANK = 1_000_000;
 
     /** El bloque, o el primer motivo por el que se omite; uno de los dos es null. */
     public record Result(BlockDef def, String reason) {}
@@ -32,19 +37,40 @@ public final class BlockFile {
 
     private BlockFile() {}
 
-    public static Result parse(String id, ConfigurationSection y) {
+    /** @param energy el búfer de un nivel, lo más que puede pedir una bomba por fuente */
+    public static Result parse(String id, ConfigurationSection y, IntToLongFunction energy) {
         try {
             check(ID.matcher(id).matches(), "id");
             Object type = y.get("type");
             check(type instanceof String t && TYPES.contains(t), "type");
             Long tier = whole(y.get("tier"));
             check(tier != null && tier >= 1 && tier <= 3, "tier");
-            ConfigurationSection slots = y.getConfigurationSection("slots");
-            check(slots != null, "slots");
-            int inputs = slot(slots.get("inputs"));
-            int outputs = slots.contains("outputs") ? slot(slots.get("outputs")) : MAX_SLOTS;
-            Object one = slots.get("one_per_ingredient", false);
-            check(one instanceof Boolean, "slots");
+            int inputs = 0;
+            int outputs = 0;
+            Object one = false;
+            List<TankSpec> tanks;
+            PumpSpec pump = null;
+            switch ((String) type) {
+                case "tank" -> tanks = List.of(new TankSpec(FluidRole.BUFFER,
+                        number(y, "capacity", null, 1, TankSpec.MAX, "capacity")));
+                case "pump" -> {
+                    tanks = List.of(new TankSpec(FluidRole.OUTPUT, number(y, "capacity", 8_000L, 1_000, 1_000_000, "capacity")));
+                    check(!y.contains("radius") || y.isConfigurationSection("radius"), "radius");
+                    pump = new PumpSpec((int) number(y, "radius.horizontal", 8L, 1, 16, "radius"),
+                            (int) number(y, "radius.down", 16L, 1, 64, "radius"),
+                            (int) number(y, "interval", 20L, 1, 1_200, "interval"),
+                            number(y, "energy", 200L, 0, energy.applyAsLong(tier.intValue()), "energy"));
+                }
+                default -> {
+                    ConfigurationSection slots = y.getConfigurationSection("slots");
+                    check(slots != null, "slots");
+                    inputs = slot(slots.get("inputs"));
+                    outputs = slots.contains("outputs") ? slot(slots.get("outputs")) : MAX_SLOTS;
+                    one = slots.get("one_per_ingredient", false);
+                    check(one instanceof Boolean, "slots");
+                    tanks = machineTanks(y);
+                }
+            }
             Map<String, String> names = names(y);
             String model = text(y, "model", MODEL, "model");
             String modelOn = text(y, "model_on", MODEL, "model");
@@ -53,20 +79,24 @@ public final class BlockFile {
             Object enabled = y.get("enabled", true);
             check(enabled instanceof Boolean, "enabled");
             return new Result(new BlockDef(id, (String) type, (Boolean) enabled, tier.intValue(), names, model, modelOn,
-                    menu, inputs, outputs, (Boolean) one, y), null);
+                    menu, inputs, outputs, (Boolean) one, tanks, pump, y), null);
         } catch (Skip e) {
             return new Result(null, e.getMessage());
         }
     }
 
     /**
-     * Sus recetas como las lee {@code RecipesConfig}: {@code recipes.<id>} con {@code craft} y {@code machines.<id>} con
-     * ticks, energy, import y recipes, con los multiplicadores aplicados.
+     * Sus recetas como las lee {@code RecipesConfig}: {@code recipes.<id>} con {@code craft} y, si es una máquina,
+     * {@code machines.<id>} con ticks, energy, import y recipes, con los multiplicadores aplicados.
      */
     public static YamlConfiguration recipeSection(BlockDef d, double energyMultiplier, double timeMultiplier) {
         YamlConfiguration out = new YamlConfiguration();
         ConfigurationSection y = d.yaml();
         if (y.isConfigurationSection("craft")) out.createSection("recipes." + d.id(), copy(y.getConfigurationSection("craft")));
+        if (!d.type().equals("machine")) {
+            if (!out.contains("recipes")) out.createSection("recipes"); // sin ninguna sección, el archivo daría error
+            return out;
+        }
         ConfigurationSection m = out.createSection("machines." + d.id());
         scaled(y, m, energyMultiplier, timeMultiplier);
         if (y.contains("import")) m.set("import", y.get("import"));
@@ -114,6 +144,36 @@ public final class BlockFile {
             out.put(k, v instanceof ConfigurationSection c ? copy(c) : v);
         }
         return out;
+    }
+
+    /** {@code fluids}: hasta dos de cada papel, en los índices fijos de una máquina; los que falten, con capacidad 0. */
+    private static List<TankSpec> machineTanks(ConfigurationSection y) throws Skip {
+        List<Long> in = new ArrayList<>();
+        List<Long> out = new ArrayList<>();
+        if (y.contains("fluids")) {
+            check(y.get("fluids") instanceof List<?>, "fluids");
+            for (Object o : y.getList("fluids")) {
+                check(o instanceof Map<?, ?> m && ("input".equals(m.get("role")) || "output".equals(m.get("role"))), "fluids");
+                Long n = whole(((Map<?, ?>) o).get("capacity"));
+                check(n != null && n >= 1 && n <= MAX_MACHINE_TANK, "fluids");
+                List<Long> side = "input".equals(((Map<?, ?>) o).get("role")) ? in : out;
+                side.add(n);
+                check(side.size() <= 2, "fluids");
+            }
+        }
+        while (in.size() < 2) in.add(0L);
+        while (out.size() < 2) out.add(0L);
+        List<TankSpec> tanks = new ArrayList<>();
+        in.forEach(n -> tanks.add(new TankSpec(FluidRole.INPUT, n)));
+        out.forEach(n -> tanks.add(new TankSpec(FluidRole.OUTPUT, n)));
+        return tanks;
+    }
+
+    /** Un entero en [min, max]; {@code def} si falta, y si {@code def} es null, obligatorio. */
+    private static long number(ConfigurationSection y, String path, Long def, long min, long max, String reason) throws Skip {
+        Long n = y.contains(path) || def == null ? whole(y.get(path)) : def;
+        check(n != null && n >= min && n <= max, reason);
+        return n;
     }
 
     private static int slot(Object raw) throws Skip {

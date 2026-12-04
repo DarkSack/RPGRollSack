@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "rpgroll_utilities:item/fluid_empty",
+  "layer1": "rpgroll_utilities:item/fluid_glass"
+ }
+}

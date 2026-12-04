@@ -16,8 +16,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 /** Los archivos de blocks/ que trae el jar, leídos del disco: la base tiene recursos con los mismos nombres. */
 final class Blocks {
     static final Path DIR = Path.of("src/main/resources/blocks");
-    /** En el orden de la 4A. */
-    static final List<String> IDS = List.of("furnace_electric", "crusher", "alloy_smelter", "compactor", "press_industrial");
+    static final List<String> DRY = List.of("furnace_electric", "crusher", "alloy_smelter", "compactor", "press_industrial");
+    /** Las de fluidos, de la 4B. */
+    static final List<String> WET = List.of("ore_washer", "purifier", "distiller", "extruder", "liquefier", "solidifier",
+            "refinery", "crystallizer");
+    static final List<String> IDS = Stream.concat(DRY.stream(), WET.stream()).toList();
 
     private Blocks() {}
 
@@ -36,7 +39,7 @@ final class Blocks {
     }
 
     static BlockDef def(String id) {
-        BlockFile.Result r = BlockFile.parse(id, YamlConfiguration.loadConfiguration(file(id).toFile()));
+        BlockFile.Result r = BlockFile.parse(id, YamlConfiguration.loadConfiguration(file(id).toFile()), tier -> 1_000_000L);
         assertNotNull(r.def(), id + ": " + r.reason());
         return r.def();
     }

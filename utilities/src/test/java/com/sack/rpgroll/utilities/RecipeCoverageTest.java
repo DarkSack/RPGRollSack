@@ -32,7 +32,7 @@ class RecipeCoverageTest {
 
     private static List<UtilRecipe> tableRecipes() throws Exception {
         List<UtilRecipe> out = RecipesConfigTest.bundled().recipes();
-        assertEquals(45, out.size());
+        assertEquals(46, out.size());
         return out;
     }
 
@@ -55,7 +55,7 @@ class RecipeCoverageTest {
         missing.add(PortableBattery.ID);
         missing.add(EnergyMeter.ID);
         // DebugBufferType no entra: solo existe con debug.test-devices
-        for (DeviceType t : UtilitiesPlugin.energyTypes(EnergyConfig.DEFAULTS, null, null, null)) missing.add(t.id());
+        for (DeviceType t : UtilitiesPlugin.energyTypes(EnergyConfig.DEFAULTS, null, null, null, null, null)) missing.add(t.id());
         for (DeviceType t : TableType.all(EnergyConfig.DEFAULTS)) missing.add(t.id());
         assertTrue(missing.containsAll(List.of("gear", "compressed_sand_x5", "gen_coal", "station_advanced")),
                 "faltan ids esperados en la lista: " + missing);
@@ -77,6 +77,22 @@ class RecipeCoverageTest {
         Set<String> missing = outputs(tableRecipes());
         missing.removeAll(made);
         assertEquals(Set.of(), missing, "salidas que no se pueden fabricar solo con la base");
+    }
+
+    /** Los bloques de blocks/ de la base traen su receta en su archivo, y solo piden cosas que se pueden fabricar. */
+    @Test void baseBlocksHaveAValidCraft() throws Exception {
+        Set<String> made = outputs(allRecipes());
+        for (String id : List.of("tank_basic", "tank_industrial", "tank_advanced", "pump")) {
+            var y = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                    java.nio.file.Path.of("src/main/resources/blocks", id + ".yml").toFile());
+            var def = com.sack.rpgroll.utilities.block.BlockFile.parse(id, y, t -> EnergyConfig.DEFAULTS.tier(t).capacity()).def();
+            var c = com.sack.rpgroll.utilities.recipe.RecipesConfig.load(
+                    com.sack.rpgroll.utilities.block.BlockFile.recipeSection(def, 1, 1), materials::has, id::equals, Set.of(),
+                    t -> EnergyConfig.DEFAULTS.tier(t).capacity(), m -> true);
+            assertEquals(List.of(), c.problems(), id);
+            assertEquals(1, c.recipes().size(), id);
+            assertTrue(canMake(c.recipes().get(0), made), id);
+        }
     }
 
     private static boolean canMake(UtilRecipe r, Set<String> made) {

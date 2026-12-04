@@ -1416,4 +1416,113 @@ class DeviceServiceTest {
         settle();
         assertEquals(0, repo.loadById(d.id).join().orElseThrow().inventory().size());
     }
+
+    // --- Fase 4B-2: fluidos ---
+
+    private void fluidType() {
+        when(type.tanks()).thenReturn(List.of(new com.sack.rpgroll.utilities.api.TankSpec(
+                com.sack.rpgroll.utilities.api.FluidRole.BUFFER, 8000)));
+        when(type.acceptsFluid(any(), anyInt(), any())).thenReturn(true);
+    }
+
+    private Map<Integer, DeviceRow.FluidAmount> storedFluids(Device d) {
+        return repo.loadById(d.id).join().orElseThrow().fluids();
+    }
+
+    /** Un repositorio cuyos primeros {@code failures} lotes fallan enteros. */
+    private DeviceRepository failing(int failures) {
+        DeviceRepository bad = spy(repo);
+        var boom = java.util.concurrent.CompletableFuture.<java.util.Map<UUID, Exception>>failedFuture(
+                new java.sql.SQLException("boom"));
+        var stub = org.mockito.Mockito.doReturn(boom);
+        for (int n = 1; n < failures; n++) stub = stub.doReturn(boom);
+        stub.doCallRealMethod().when(bad).saveBatch(any());
+        return bad;
+    }
+
+    @Test void pendingFluidsSurviveANewerRowWithoutThem() {
+        fluidType();
+        Device d = placed(DeviceState.OFF);
+        DeviceService s2 = spied(this, failing(1));
+        index.remove(d.id); // ya no está viva: lo que falle queda pendiente
+        d.fluids.fill("water", 700, false);
+        DeviceRow withFluids = d.toFlushRow();
+        d.fluids.setChanged(false);
+        s2.save(List.of(withFluids));
+        settle();
+        d.data("x", "1");
+        DeviceRow onlyData = d.toFlushRow();
+        assertNull(onlyData.fluids());
+        s2.save(List.of(onlyData));
+        settle();
+        assertEquals(Map.of(0, new DeviceRow.FluidAmount("water", 700)), storedFluids(d));
+        assertTrue(repo.loadById(d.id).join().orElseThrow().dataJson().contains("x"));
+    }
+
+    @Test void failedSaveMarksFluidsChangedAgain() {
+        fluidType();
+        Device d = placed(DeviceState.OFF);
+        DeviceService s2 = spied(this, failing(1));
+        d.fluids.fill("water", 700, false);
+        DeviceRow row = d.toFlushRow();
+        d.dirty = false;
+        d.fluids.setChanged(false);
+        s2.save(List.of(row));
+        settle();
+        assertTrue(d.fluids.changed());
+        assertTrue(d.dirty);
+    }
+
+    @Test void flushClearsTheFluidMark() {
+        fluidType();
+        Device d = placed(DeviceState.OFF);
+        d.fluids.fill("water", 300, false);
+        d.markDirty();
+        new com.sack.rpgroll.utilities.scheduler.Flusher(index, service).flush();
+        assertFalse(d.fluids.changed());
+        settle();
+        assertEquals(Map.of(0, new DeviceRow.FluidAmount("water", 300)), storedFluids(d));
+    }
+
+    @Test void unloadSavesChangedFluids() {
+        fluidType();
+        Device d = placed(DeviceState.OFF);
+        d.fluids.fill("lava", 250, false); // sin markDirty: basta con el cambio de fluidos
+        service.onChunkUnload(chunk);
+        settle();
+        assertEquals(Map.of(0, new DeviceRow.FluidAmount("lava", 250)), storedFluids(d));
+    }
+
+    @Test void movedPairSavesFluidsTogether() {
+        fluidType();
+        Device a = placed(DeviceState.OFF);
+        a.fluids.fill("water", 1000, false);
+        a.markDirty();
+        service.saveNow(a);
+        settle();
+        Device b = partner();
+        DeviceService s2 = spied(this, failing(1));
+        assertEquals(500, b.fluids.fill("water", a.fluids.drain(0, 500, false), false));
+        a.markDirty();
+        b.markDirty();
+        s2.moved(a, b);
+        s2.saveNow(b); // falla el lote entero: ninguno de los dos se guarda
+        settle();
+        assertEquals(Map.of(0, new DeviceRow.FluidAmount("water", 1000)), storedFluids(a));
+        assertEquals(Map.of(), storedFluids(b));
+        s2.saveNow(b);
+        settle();
+        assertEquals(Map.of(0, new DeviceRow.FluidAmount("water", 500)), storedFluids(a));
+        assertEquals(Map.of(0, new DeviceRow.FluidAmount("water", 500)), storedFluids(b));
+    }
+
+    @Test void reloadedDeviceKeepsItsFluids() {
+        fluidType();
+        Device d = placed(DeviceState.OFF);
+        d.fluids.fill("water", 450, false);
+        service.onChunkUnload(chunk);
+        settle();
+        load();
+        assertEquals(450, index.byId(d.id).orElseThrow().fluids.amount(0));
+    }
 }

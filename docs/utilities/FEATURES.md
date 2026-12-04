@@ -22,7 +22,7 @@ Plugin: RPGRoll-Utilities · 32 elementos
 | `core_device_registry` | Registro de bloques y dispositivos | — | Lib | En pruebas | — | — | — | — | Fase 1 | Unitarias + banco T13 3.1–3.8 | 26.1.2: banco con bots; 26.3: RCON | Pospuesto | Portador vanilla + ItemDisplay |
 | `core_energy_service` | Sistema energético universal (RE) | — | core | En pruebas | — | — | — | — | Fase 2 | Unitarias + Banco T12 (red de 200, partición, dueños, confianza, persistencia, carga) | 26.1.2: banco con bots; 26.3: solo carga | Pospuesto | Reparte cada 10 ticks; `reload` aplica intervalo y pérdida, pero la transferencia de los cables y las capacidades piden reiniciar |
 | `core_recipe_registry` | Registro de recetas | — | core | En pruebas | — | — | — | — | Fase 3 | Unitarias + banco F3 (A3, A11–A13, B4, C1–C5) | 26.1.2: banco con bots; 26.3: RCON y cliente | Pospuesto | `recipes.yml` (45 recetas) más la primera mesa y la compresión en la mesa vanilla. El control de ciclos no ve la compresión (aviso en `recipes.yml`). Desde la 4A una expansión añade las suyas con `registerRecipes` (un YAML propio) |
-| `core_blocks_yaml` | Bloques en YAML (`blocks/`, un archivo por bloque) | — | core_device_registry, core_recipe_registry | En pruebas | — | Genérico | Genérica | Fondo genérico | Fase 4B-1 | Unitarias + banco 4B-1 (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Solo `type: machine`. Nombre, aspecto y recetas con `/rpgu reload`; tipo, nivel y ranuras al reiniciar. Borrado no vuelve (`.copied`). Ranuras de menos: contenido escondido, no borrado |
+| `core_blocks_yaml` | Bloques en YAML (`blocks/`, un archivo por bloque) | — | core_device_registry, core_recipe_registry | En pruebas | — | Genérico | Genérica | Fondo genérico | Fase 4B-1 | Unitarias + banco 4B-1 (`QA.md`) | 26.1.2: banco con bots | Pospuesto | `type: machine` y, desde la 4B-2, `tank` y `pump`. Nombre, aspecto y recetas con `/rpgu reload`; tipo, nivel y ranuras al reiniciar. Borrado no vuelve (`.copied`). Ranuras de menos: contenido escondido, no borrado |
 | `core_research` | Sistema de investigación | — | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `core_progression` | Progresión T1–T5 | — | core_research | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `core_player_data` | Gestión de jugadores | — | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
@@ -37,7 +37,7 @@ Plugin: RPGRoll-Utilities · 32 elementos
 | `core_admin` | Administración (GUI y comandos) | — | core | En pruebas | — | — | — | Sí | Fase 1 | Banco T13 (machine list/recover/remove, backup, restore, audit) | 26.1.2: banco con bots; 26.3: RCON | Pospuesto | — |
 | `core_diagnostics` | Diagnóstico y rendimiento | — | core | En pruebas | — | — | — | — | Fase 1 | Banco T13 (inspect, performance, validate, integrations) | 26.1.2: banco con bots; 26.3: RCON | Pospuesto | — |
 | `core_upgrades` | Servicio universal de mejoras | — | core | En pruebas | — | — | — | — | Fase 4A | Unitarias + banco 4A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Solo en las máquinas de recetas: velocidad, eficiencia y paralelo, de un nivel. Los demás tipos, con las fases que los usen |
-| `core_fluids` | Fluidos virtuales (mB) | — | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | No son líquidos vanilla |
+| `core_fluids` | Fluidos virtuales (mB) | — | core | En pruebas | — | Icono | Sí | Iconos en los menús | Fase 4B-2 | Unitarias + banco 4B-2 (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | No son líquidos vanilla. `fluids.yml`: ocho fluidos, editable. Pasan por las mismas caras que los ítems. Un fluido sin cubo no se puede sacar a mano |
 | `core_multiblock` | Servicio de multibloques | — | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `core_offline_sim` | Simulación offline agregada | — | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Solo máquinas con OfflineSimulationProvider |
 | `core_audit` | Auditoría | — | core_persistence | En pruebas | — | — | — | — | Fase 1 | Banco T13 (copy-rejected, stale-row, admin.*) | 26.1.2: banco con bots; 26.3: RCON | Pospuesto | — |
@@ -59,9 +59,9 @@ Plugin: RPGRoll-Utilities (base; paquete energy) · 32 elementos
 | ID | Nombre | Nivel | Depende de | Estado | Receta | Modelo | Textura | GUI | Impl. | Pruebas | Java | Bedrock | Limitaciones |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `gen_coal` | Generador de carbón | T1 | core | Implementado | Mesa T1 | Sí | Sí | Sí | Fase 2 | Unitarias; modelo visto en el cliente 26.3; receta: banco F3 A3 | Sin verificar | Pospuesto | — |
-| `gen_combustion` | Generador de combustión | T2 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `gen_combustion` | Generador de combustión | T2 | core_fluids | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 4B-2 | Unitarias + banco 4B-2 (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | 100 RE/t y 1 mB de combustible por tick. En un servidor ya instalado su receta hay que añadirla a `recipes.yml` |
 | `gen_thermal` | Generador térmico | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Diferencia de temperatura por bloques vecinos (lava/hielo) |
-| `gen_lava` | Generador de lava | T1 | core | Implementado | Mesa T1 | Sí | Sí | Sí | Fase 2 | Unitarias; modelo visto en el cliente 26.3; receta: banco F3 A3 | Sin verificar | Pospuesto | Con cubos de lava (devuelve el cubo vacío) hasta que exista core_fluids |
+| `gen_lava` | Generador de lava | T1 | core | Implementado | Mesa T1 | Sí | Sí | Sí | Fase 2 | Unitarias; modelo visto en el cliente 26.3; receta: banco F3 A3 | Sin verificar | Pospuesto | Con cubos de lava (devuelve el cubo vacío) o, desde la 4B-2, con la lava de su depósito, que entra por las caras |
 | `gen_hydro` | Generador hidráulico | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Agua que fluye junto al bloque |
 | `gen_wind` | Generador eólico | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Altura y cielo abierto |
 | `solar_panel` | Panel solar | T1 | core | En pruebas | Mesa T1 | Sí | Sí | — | Fase 2 | Unitarias + Banco T12 (produce de día y reparte antes a consumidores que a almacenes); receta: banco F3 A3 | 26.1.2: banco con bots; 26.3: solo carga | Pospuesto | Necesita luz de cielo 15 encima, ninguna rejilla de cobre encerada en su columna y que no haya tormenta |
@@ -169,7 +169,7 @@ Plugin: RPGRoll-Utilities-Machines · 42 elementos
 
 | ID | Nombre | Nivel | Depende de | Estado | Receta | Modelo | Textura | GUI | Impl. | Pruebas | Java | Bedrock | Limitaciones |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `crusher` | Trituradora | T2 | energy, materials | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 4A | Unitarias + banco 4A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | 2 polvos por mineral. La doble salida con probabilidad llega con la 4B |
+| `crusher` | Trituradora | T2 | energy, materials | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 4A | Unitarias + banco 4A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | 2 polvos por mineral. Las salidas con probabilidad existen desde la 4B-2 (`extra`), pero la trituradora no las usa |
 | `pulverizer` | Pulverizadora | T2 | energy, materials | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `furnace_electric` | Horno eléctrico | T1 | energy, materials | En pruebas | Mesa T1 | Sí | Sí | Sí | Fase 4A | Unitarias + banco 4A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Además de sus recetas, las de horno del juego (solo las de `minecraft`), sin experiencia |
 | `furnace_industrial` | Horno industrial (multibloque) | T3 | core_multiblock | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
@@ -177,17 +177,17 @@ Plugin: RPGRoll-Utilities-Machines · 42 elementos
 | `compactor` | Compactadora | T2 | energy, materials | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 4A | Unitarias + banco 4A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Hace también los comprimidos. Restos de menos de 9 en las tres entradas la dejan parada hasta sacarlos a mano |
 | `decompactor` | Descompactadora | T2 | energy, materials | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `enricher` | Enriquecedora | T3 | energy, materials | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `ore_washer` | Lavadora de minerales | T3 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `purifier` | Purificadora | T4 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `ore_washer` | Lavadora de minerales | T3 | core_fluids | En pruebas | Mesa T3 | Sí | Sí | Sí | Fase 4B-2 | Unitarias + banco 4B-2 (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | 2,5 polvos de media por mineral y 1 000 mB de agua |
+| `purifier` | Purificadora | T3 | core_fluids | En pruebas | Mesa T3 | Sí | Sí | Sí | Fase 4B-2 | Unitarias + banco 4B-2 (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | 3 polvos por mineral y 1 000 mB de agua destilada. Prevista como T4; es T3 hasta que exista la T4 |
 | `separator` | Separadora | T3 | energy, materials | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `centrifuge` | Centrifugadora | T3 | energy, materials | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `press_industrial` | Prensa industrial | T2 | energy, materials | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 4A | Unitarias + banco 4A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Cada ingrediente va en una sola ranura |
 | `cutter` | Cortadora | T2 | energy, materials | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `extruder` | Extrusora | T2 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `crystallizer` | Cristalizadora | T3 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `refinery` | Refinadora | T3 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `liquefier` | Licuadora | T3 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `solidifier` | Solidificadora | T3 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `extruder` | Extrusora | T2 | core_fluids | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 4B-2 | Unitarias + banco 4B-2 (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | La receta se elige con el reloj de su menú y vale desde la operación siguiente |
+| `crystallizer` | Cristalizadora | T3 | core_fluids | En pruebas | Mesa T3 | Sí | Sí | Sí | Fase 4B-2 | Unitarias + banco 4B-2 (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | — |
+| `refinery` | Refinadora | T3 | core_fluids | En pruebas | Mesa T3 | Sí | Sí | Sí | Fase 4B-2 | Unitarias + banco 4B-2 (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Solo crudo → combustible |
+| `liquefier` | Licuadora | T3 | core_fluids | En pruebas | Mesa T3 | Sí | Sí | Sí | Fase 4B-2 | Unitarias + banco 4B-2 (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | El crudo sale del carbón, no de la biomasa |
+| `solidifier` | Solidificadora | T3 | core_fluids | En pruebas | Mesa T3 | Sí | Sí | Sí | Fase 4B-2 | Unitarias + banco 4B-2 (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | — |
 | `assembler` | Ensambladora | T3 | energy, materials | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `recycler` | Recicladora | T3 | energy, materials | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Solo recetas autorizadas; nunca devuelve más valor del que entra |
 | `molecular_fabricator` | Fabricadora molecular | T5 | energy, materials | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
@@ -198,7 +198,7 @@ Plugin: RPGRoll-Utilities-Machines · 42 elementos
 | `auto_enchanter` | Encantador automático | T3 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Solo encantamientos autorizados |
 | `disenchanter` | Desencantador | T3 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Solapa con el desencantador de RPGRoll-Enchantments: revisar |
 | `repairer` | Reparador | T2 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `distiller` | Destilador | T2 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `distiller` | Destilador | T2 | core_fluids | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 4B-2 | Unitarias + banco 4B-2 (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | — |
 | `brewery_auto` | Cervecería automática | T3 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `auto_fisher` | Pescador automático | T2 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Variante industrial; la Pescadora básica sigue en RPGRoll-Machines |
 | `item_collector` | Recolector de objetos | T1 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
@@ -257,7 +257,7 @@ Plugin: RPGRoll-Utilities-Storage · 41 elementos
 | `drawer_compacting` | Cajón compactador | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `drawer_controller` | Controlador de cajones | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `barrel_mass` | Barril de almacenamiento masivo | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `tank_fluid` | Tanque de fluidos | T1 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `tank_fluid` | Tanque de fluidos (`tank_basic`, `tank_industrial`, `tank_advanced`) | T1–T3 | core_fluids | En pruebas | Mesas T1–T3 | Sí | Sí | Sí | Fase 4B-2 | Unitarias + banco 4B-2 (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | 16 000, 64 000 y 256 000 mB, en `blocks/` de la base. Con líquido se ve encendido, del mismo color sea cual sea |
 | `tank_xp` | Tanque de experiencia | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `trash_item` | Papelera de objetos | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `trash_fluid` | Papelera de fluidos | T1 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
@@ -440,7 +440,7 @@ Plugin: RPGRoll-Utilities-World · 25 elementos
 | `illuminator_auto` | Iluminador automático | T2 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `light_invisible` | Bloque de luz invisible | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `sponge_industrial` | Esponja industrial | T2 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `pump_fluid` | Bomba de fluidos | T2 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Cambia bloques reales: respeta protecciones |
+| `pump_fluid` | Bomba de fluidos (`pump`) | T2 | core_fluids | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 4B-2 | Unitarias + banco 4B-2 (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Quita fuentes reales de agua y lava. Solo con su dueño conectado y donde él podría romper |
 | `pump_drain` | Bomba de drenaje | T3 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `region_scanner` | Escáner de regiones | T3 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `env_detector` | Detector ambiental | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |

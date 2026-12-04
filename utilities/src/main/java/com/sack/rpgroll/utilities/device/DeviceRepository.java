@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-/** Acceso a u_device y u_device_inv; todo corre en el hilo de la base. */
+/** Acceso a u_device, u_device_inv y u_device_fluid; todo corre en el hilo de la base. */
 public final class DeviceRepository {
     private static final String COLS = "id, type, world, x, y, z, owner, access, state, data, broken";
 
@@ -99,6 +99,7 @@ public final class DeviceRepository {
             ps.executeUpdate();
         }
         writeInventory(c, r);
+        writeFluids(c, r);
     }
 
     public CompletableFuture<List<DeviceRow>> loadChunk(ChunkKey k) {
@@ -160,14 +161,15 @@ public final class DeviceRepository {
                 return;
             }
         }
-        if (r.inventory() == null) {
-            return; // solo cambiaron datos, estado o acceso: el inventario guardado sigue valiendo
+        // null = solo cambiaron datos, estado o acceso: lo guardado sigue valiendo
+        if (r.inventory() != null) {
+            try (PreparedStatement del = c.prepareStatement("DELETE FROM u_device_inv WHERE device_id = ?")) {
+                del.setString(1, r.id().toString());
+                del.executeUpdate();
+            }
+            writeInventory(c, r);
         }
-        try (PreparedStatement del = c.prepareStatement("DELETE FROM u_device_inv WHERE device_id = ?")) {
-            del.setString(1, r.id().toString());
-            del.executeUpdate();
-        }
-        writeInventory(c, r);
+        writeFluids(c, r);
     }
 
     /** Solo si la fila sigue en {@code pos}: un re-ligado que llegó antes no hereda la marca de otra posición. */
@@ -207,6 +209,7 @@ public final class DeviceRepository {
             del.executeUpdate();
         }
         writeInventory(c, r);
+        writeFluids(c, r);
     }
 
     /**
@@ -396,6 +399,60 @@ public final class DeviceRepository {
         }
     }
 
+    /** Sustituye los fluidos guardados por los de la fila; con {@code fluids() == null} no los toca. */
+    private static void writeFluids(Connection c, DeviceRow r) throws SQLException {
+        if (r.fluids() == null) {
+            return;
+        }
+        try (PreparedStatement del = c.prepareStatement("DELETE FROM u_device_fluid WHERE device_id = ?")) {
+            del.setString(1, r.id().toString());
+            del.executeUpdate();
+        }
+        try (PreparedStatement ps = c.prepareStatement(
+                "INSERT INTO u_device_fluid(device_id, tank, fluid, amount) VALUES(?,?,?,?)")) {
+            for (var e : r.fluids().entrySet()) {
+                ps.setString(1, r.id().toString());
+                ps.setInt(2, e.getKey());
+                ps.setString(3, e.getValue().fluid());
+                ps.setLong(4, e.getValue().amount());
+                ps.executeUpdate();
+            }
+        }
+    }
+
+    private static Map<Integer, DeviceRow.FluidAmount> fluids(Connection c, UUID id) throws SQLException {
+        Map<Integer, DeviceRow.FluidAmount> out = new HashMap<>();
+        try (PreparedStatement ps = c.prepareStatement("SELECT tank, fluid, amount FROM u_device_fluid WHERE device_id = ?")) {
+            ps.setString(1, id.toString());
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.put(rs.getInt(1), new DeviceRow.FluidAmount(rs.getString(2), rs.getLong(3)));
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Dispositivos de ese tipo con líquido en alguno de esos depósitos (los escondidos). */
+    public CompletableFuture<Integer> countHiddenFluids(String type, java.util.Set<Integer> tanks) {
+        if (tanks.isEmpty()) {
+            return CompletableFuture.completedFuture(0);
+        }
+        return db.submit(c -> {
+            String in = String.join(",", java.util.Collections.nCopies(tanks.size(), "?"));
+            try (PreparedStatement ps = c.prepareStatement("SELECT COUNT(DISTINCT d.id) FROM u_device d JOIN u_device_fluid f"
+                    + " ON f.device_id = d.id WHERE d.type = ? AND f.tank IN (" + in + ")")) {
+                ps.setString(1, type);
+                int i = 2;
+                for (int t : tanks) ps.setInt(i++, t);
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    return rs.getInt(1);
+                }
+            }
+        });
+    }
+
     private static List<DeviceRow> query(Connection c, String where, Binder b) throws SQLException {
         List<DeviceRow> out = new ArrayList<>();
         try (PreparedStatement ps = c.prepareStatement("SELECT " + COLS + " FROM u_device WHERE " + where)) {
@@ -409,7 +466,7 @@ public final class DeviceRepository {
                                     : new BlockPos(world, rs.getInt("x"), rs.getInt("y"), rs.getInt("z")),
                             UUID.fromString(rs.getString("owner")), rs.getString("access"),
                             DeviceState.valueOf(rs.getString("state")), rs.getString("data"),
-                            rs.getInt("broken") != 0, inventory(c, id)));
+                            rs.getInt("broken") != 0, inventory(c, id), fluids(c, id)));
                 }
             }
         }

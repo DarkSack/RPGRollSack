@@ -44,6 +44,7 @@ import com.sack.rpgroll.utilities.energy.CableDisplays;
 import com.sack.rpgroll.utilities.energy.CableType;
 import com.sack.rpgroll.utilities.energy.generator.BiomassGenerator;
 import com.sack.rpgroll.utilities.energy.generator.CoalGenerator;
+import com.sack.rpgroll.utilities.energy.generator.CombustionGenerator;
 import com.sack.rpgroll.utilities.energy.generator.LavaGenerator;
 import com.sack.rpgroll.utilities.energy.generator.SolarPanel;
 import com.sack.rpgroll.utilities.energy.EnergyConfig;
@@ -53,6 +54,12 @@ import com.sack.rpgroll.utilities.energy.charge.ChargingStation;
 import com.sack.rpgroll.utilities.energy.charge.ItemEnergyRepository;
 import com.sack.rpgroll.utilities.energy.charge.PortableBattery;
 import com.sack.rpgroll.utilities.api.ChargeableItems;
+import com.sack.rpgroll.utilities.fluid.FluidPusher;
+import com.sack.rpgroll.utilities.fluid.FluidsConfig;
+import com.sack.rpgroll.utilities.fluid.OneTankType;
+import com.sack.rpgroll.utilities.fluid.PumpType;
+import com.sack.rpgroll.utilities.fluid.PumpWorld;
+import com.sack.rpgroll.utilities.fluid.TankType;
 import com.sack.rpgroll.utilities.materials.CompressionRecipes;
 import com.sack.rpgroll.utilities.materials.MaterialItems;
 import com.sack.rpgroll.utilities.materials.MaterialsConfig;
@@ -76,6 +83,8 @@ import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.utilities.gui.AdminDevicesMenu;
 import com.sack.rpgroll.utilities.gui.DeviceGui;
 import com.sack.rpgroll.utilities.gui.DeviceMenu;
+import com.sack.rpgroll.utilities.gui.FluidDeviceMenu;
+import com.sack.rpgroll.utilities.gui.FluidIcons;
 import com.sack.rpgroll.utilities.gui.MachineMenu;
 import com.sack.rpgroll.utilities.machine.ItemPusher;
 import com.sack.rpgroll.utilities.machine.MachineType;
@@ -124,6 +133,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private Expansions expansions;
     /** Crea el tipo de una máquina de una expansión. */
     private java.util.function.BiFunction<MachineSpec, Supplier<BlockLook>, DeviceType> machineTypes;
+    private FluidIcons fluidIcons;
+    /** Crea el tipo de un bloque de {@code blocks/}. */
+    private java.util.function.BiFunction<BlockDef, Supplier<BlockLook>, DeviceType> blockTypes;
     private BlockRegistry blocks;
     /** Los bloques cuyos cambios de la última recarga esperan al reinicio. */
     private List<String> restartPending = List.of();
@@ -144,6 +156,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private EnergyService energy;
     private ItemEnergyRepository itemEnergy;
     private CompressionRecipes compression;
+    /** Los fluidos de la última lectura buena de fluids.yml; las máquinas y las recetas lo leen cada vez. */
+    private FluidsConfig fluidsConfig = FluidsConfig.NONE;
     private RecipeLoader recipeLoader;
     private RecipeItems recipeItems;
     private UtilitiesRecipeSource recipeSource;
@@ -164,7 +178,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         Bukkit.getScheduler().runTaskTimer(this, main::drain, 1L, 1L);
         saveDefaultConfig();
         for (String file : List.of("storage.yml", "performance.yml", "security.yml", "command-words.yml",
-                "energy.yml", "materials.yml", "recipes.yml")) {
+                "energy.yml", "fluids.yml", "materials.yml", "recipes.yml")) {
             if (!new File(getDataFolder(), file).exists()) {
                 saveResource(file, false);
             }
@@ -175,7 +189,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 publishRecipes();
             }
         });
-        blocks = new BlockRegistry(getLogger());
+        EnergyConfig energyConfig = energyConfig(); // cambiar tiers pide reiniciar: los tipos se crean con estos
+        blocks = new BlockRegistry(getLogger(), tier -> energyConfig.tier(tier).capacity());
         expansions.blocks(blocks.texts());
         lang = new UtilitiesLang(this, expansions);
         lang.reload(locale());
@@ -223,7 +238,6 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 Bukkit.getPluginManager()::callEvent, this::closeMenusOf);
         devices.notifier((pl, key) -> lang.send(pl, key));
         this.devices = devices;
-        EnergyConfig energyConfig = energyConfig();
         energy = new EnergyService(energyConfig);
         energy.access((who, owner, access) -> DeviceListener.canAccess(who, owner, access, trust, true), trust::version);
         devices.lifecycle(energy::onActivate, energy::onDeactivate);
@@ -231,7 +245,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         PortableBattery battery = new PortableBattery(lang, energyConfig.tier(1).capacity());
         itemEnergy = new ItemEnergyRepository(database, main);
         itemEnergy.registerType(PortableBattery.ID, battery.capacity());
-        energyTypes(energyConfig, itemEnergy, battery::withCharge, energy::refreshRole)
+        energyTypes(energyConfig, itemEnergy, battery::withCharge, energy::refreshRole, () -> fluidsConfig, () -> recipeItems)
                 .forEach(t -> registry.register(this, t));
         TableType.all(energyConfig).forEach(t -> registry.register(this, t));
         scheduler.addSystemTask("energy", energyConfig.intervalTicks(), energy::cycle);
@@ -266,16 +280,26 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         devices.registerJournalHandlers(journal);
         BiPredicate<Player, Device> canUse = (p, d) -> DeviceListener.allowed(p, d, trust, true, "rpgutilities.machine.use");
         ItemPusher pusher = new ItemPusher(index, (a, b) -> DeviceListener.canAccess(a.owner, b.owner, b.access, trust, true)
-                && DeviceListener.canAccess(b.owner, a.owner, a.access, trust, true), devices::moved);
+                && DeviceListener.canAccess(b.owner, a.owner, a.access, trust, true), devices::moved,
+                new FluidPusher(() -> fluidsConfig, tier -> energyConfig.tier(tier).fluidTransfer())::move);
+        loadFluids();
         machineTypes = (spec, look) -> new MachineType(spec, energyConfig, () -> recipeLoader.machines(), () -> recipeItems,
-                pusher::push, look);
+                pusher::push, look, () -> fluidsConfig, java.util.random.RandomGenerator::getDefault);
+        blockTypes = (d, look) -> switch (d.type()) {
+            case "tank" -> new TankType(d, look, () -> fluidsConfig, () -> recipeItems, pusher::push);
+            case "pump" -> new PumpType(d, energyConfig, look, () -> fluidsConfig, () -> recipeItems, pusher::push, PumpWorld.BUKKIT);
+            default -> machineTypes.apply(new MachineSpec(d.id(), d.tier(), d.inputs(), d.outputs(), d.onePerIngredient(),
+                    d.tanks()), look);
+        };
+        fluidIcons = new FluidIcons(lang, () -> fluidsConfig, () -> recipeItems, Stacks.BUKKIT, this::locale);
         // recipeLoader y recipeItems se leen al abrir el menú: se crean más abajo, con los materiales.
         deviceListener = new DeviceListener(devices, index, items, registry, placementRules(), trust, lang,
                 (p, d) -> (switch (d.type) {
                     case TableType t -> new TableMenu(p, d, lang, index, trust, main, canUse, () -> recipeLoader.current(),
                             recipeItems, Stacks.BUKKIT, prompts, "");
-                    case MachineType t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon);
-                    default -> new DeviceMenu(p, d, lang, index, trust, main, canUse);
+                    case MachineType t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
+                    case OneTankType t -> new FluidDeviceMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
+                    default -> new DeviceMenu(p, d, lang, index, trust, main, canUse, fluidIcons);
                 }).open(),
                 Bukkit.getPluginManager()::callEvent);
         getServer().getPluginManager().registerEvents(deviceListener, this);
@@ -307,7 +331,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         var fixedIds = fixedRecipes.stream().map(UtilRecipe::id).collect(java.util.stream.Collectors.toSet());
         recipeLoader = new RecipeLoader(new File(getDataFolder(), "recipes.yml"), s -> RecipesConfig.load(s, materials::has,
                 id -> !DebugBufferType.ID.equals(id) && (registry.get(id).isPresent() || admin.extraItems().containsKey(id)),
-                fixedIds, this::tableCapacity, Material::isItem, this::recipeMachine, recipeImports(), fixedRecipes),
+                fixedIds, this::tableCapacity, Material::isItem, this::recipeMachine, recipeImports(), fixedRecipes,
+                id -> fluidsConfig.get(id) != null),
                 fixedRecipes, getLogger());
         getServer().getPluginManager().registerEvents(new VanillaGuardListener(materials, compression::accepts), this);
         var rpgu = new RpguCommand(lang, repo, trust, main, p -> new com.sack.rpgroll.utilities.gui.MainMenu(p, lang, registry).open(),
@@ -318,21 +343,25 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         // Cada llamada crea un ítem nuevo (una batería, con su propia reserva); un id desconocido da vacío.
         Function<String, Optional<ItemStack>> create = id -> extras.containsKey(id)
                 ? Optional.of(extras.get(id).get()) : registry.get(id).map(t -> items.create(t, 1));
-        recipeItems = new RecipeItems(create, materials::idOf, i -> items.idOf(i).isPresent(), ItemStack::new,
+        recipeItems = new RecipeItems(id -> id.startsWith(UtilRecipe.FLUID)
+                ? Optional.of(fluidIcons.item(id.substring(UtilRecipe.FLUID.length()))) : create.apply(id), materials::idOf, i -> items.idOf(i).isPresent(), ItemStack::new,
                 Stacks.BUKKIT);
         registry.registerSection(this, new MenuSection("recipes", 100,
                 new ItemBuilder(Material.KNOWLEDGE_BOOK).setName(lang.component("menu.main.recipes_name"))
                         .setLore(lang.component("menu.main.recipes_lore")).build(),
                 "rpgutilities.use", p -> openRecipes(p, "", prompts)));
         // La estación se pide en cada llamada: el nombre sigue al idioma de después de /rpgu reload.
-        recipeSource = new UtilitiesRecipeSource(recipeLoader::current, recipeItems, this::recipeStation, lang, getLogger());
+        recipeSource = new UtilitiesRecipeSource(recipeLoader::current, recipeItems, this::recipeStation, lang, getLogger(),
+                fluidIcons::notes);
         // /dar utilities:<id>
         Things.give(this, "utilities", () -> {
             var ids = new java.util.ArrayList<>(registry.ids());
             ids.addAll(extras.keySet());
             return ids;
         }, create);
-        getServer().getServicesManager().register(UtilitiesApi.class, new ApiImpl(), this, ServicePriority.Normal);
+        UtilitiesApi api = new ApiImpl();
+        api.registerBlocks(this); // el tanque y la bomba, y los que añada el dueño; antes que los de las expansiones
+        getServer().getServicesManager().register(UtilitiesApi.class, api, this, ServicePriority.Normal);
         getServer().getServicesManager().register(ChargeableItems.class, itemEnergy, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(this, this);
         // Los chunks ya cargados y el diario esperan a ServerLoadEvent: entonces ya registraron sus tipos todas las
@@ -345,7 +374,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
      */
     static List<DeviceType> energyTypes(EnergyConfig c, ChargeableItems charge,
             java.util.function.BiFunction<ItemStack, Long, ItemStack> relore,
-            java.util.function.Consumer<com.sack.rpgroll.utilities.device.Device> roleChanged) {
+            java.util.function.Consumer<com.sack.rpgroll.utilities.device.Device> roleChanged,
+            Supplier<FluidsConfig> fluids, Supplier<RecipeItems> items) {
         List<DeviceType> out = new java.util.ArrayList<>();
         for (int t = 1; t <= 3; t++) {
             out.add(new CableType(t, c));
@@ -354,6 +384,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         out.add(new SolarPanel(c));
         out.add(new LavaGenerator(c));
         out.add(new BiomassGenerator(c));
+        out.add(new CombustionGenerator(c, fluids, items));
         out.addAll(com.sack.rpgroll.utilities.energy.storage.BatteryType.all(c));
         out.add(new ChargingStation(c, charge, relore, roleChanged));
         return out;
@@ -368,6 +399,25 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         EnergyConfig c = EnergyConfig.load(YamlConfiguration.loadConfiguration(new File(getDataFolder(), "energy.yml")));
         c.problems().forEach(k -> getLogger().warning("energy.yml: '" + k + "' no es válido; se usa el valor por defecto."));
         return c;
+    }
+
+    /** Lee fluids.yml. Un fluido no válido se omite y queda en el log; si el YAML está roto, siguen los de antes. */
+    private void loadFluids() {
+        readFluids().ifPresent(c -> {
+            c.problems().forEach(k -> getLogger().warning("fluids.yml: '" + k + "' no es válido; se omite ese fluido."));
+            fluidsConfig = c;
+        });
+    }
+
+    private Optional<FluidsConfig> readFluids() {
+        YamlConfiguration y = new YamlConfiguration();
+        try {
+            y.load(new File(getDataFolder(), "fluids.yml"));
+        } catch (java.io.IOException | org.bukkit.configuration.InvalidConfigurationException e) {
+            getLogger().log(Level.WARNING, "No se pudo leer fluids.yml; los fluidos no cambian.", e);
+            return Optional.empty();
+        }
+        return Optional.of(FluidsConfig.load(y, Material::isItem, Material::isBlock));
     }
 
     private static DegradeLevel.Thresholds thresholds(YamlConfiguration perf) {
@@ -408,7 +458,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     }
 
     /**
-     * {@code /rpgu reload}: config, idioma, performance, security, energy, recetas y menús. No toca storage.yml (pide
+     * {@code /rpgu reload}: config, idioma, performance, security, energy, fluidos, recetas y menús. No toca storage.yml (pide
      * reinicio).
      */
     private void reloadAll() {
@@ -432,6 +482,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             getLogger().warning(lang.raw("rpgu.blocks.restart_pending", "ids", String.join(", ", restartPending)));
         }
         devices.redraw(changed.lookChanged());
+        loadFluids(); // antes que las recetas, que los nombran
         recipeLoader.reload(); // después del idioma
         publishRecipes(); // al final, aunque no se pudiera leer: los nombres de las entradas pueden haber cambiado de idioma
     }
@@ -458,7 +509,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     /** Una máquina registrada, como la ve un archivo de recetas. */
     private Optional<RecipesConfig.Machine> recipeMachine(String id) {
         return registry.get(id).filter(MachineType.class::isInstance).map(MachineType.class::cast)
-                .map(m -> new RecipesConfig.Machine(m.tier(), m.spec().inputSlots(), m.energy().capacity()));
+                .map(m -> new RecipesConfig.Machine(m.tier(), m.spec().inputSlots(), m.energy().capacity(),
+                        m.spec().tanks()));
     }
 
     /** La capacidad de la mesa ya registrada de ese nivel; la primera no usa energía. */
@@ -490,7 +542,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     /** Lo mismo desde {@code /rpgu recipes} y desde el menú: RPGRoll-Recipes si puede, y si no, el visor básico. */
     private void openRecipes(Player p, String text, ChatPromptManager prompts) {
         if (!openInRecipes(p, text)) {
-            new RecipeViewerMenu(p, lang, () -> recipeLoader.current(), recipeItems, this::stationIcon, prompts, text).open();
+            new RecipeViewerMenu(p, lang, () -> recipeLoader.current(), recipeItems, this::stationIcon, fluidIcons::notes, prompts, text).open();
         }
     }
 
@@ -574,6 +626,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         }
         EnergyConfig.load(YamlConfiguration.loadConfiguration(new File(getDataFolder(), "energy.yml"))).problems()
                 .forEach(k -> out.add(lang.raw("rpgu.validate.energy", "key", k)));
+        readFluids().ifPresentOrElse(c -> c.problems().forEach(k -> out.add(lang.raw("rpgu.validate.fluids", "key", k))),
+                () -> out.add(lang.raw("rpgu.validate.fluids", "key", "YAML")));
         out.addAll(validateRecipes());
         out.addAll(validateBlocks());
         for (String id : registry.ids()) {
@@ -585,11 +639,15 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         return out;
     }
 
-    /** Máquinas con menos ranuras que antes y algo dentro de las que sobran: se avisa, no se borra nada. */
+    /** Máquinas con menos ranuras o depósitos que antes y algo dentro de los que sobran: se avisa, no se borra nada. */
     private void warnHiddenContent() {
         var repo = new DeviceRepository(database);
         for (String id : registry.ids()) {
-            if (!(registry.get(id).orElse(null) instanceof MachineType m) || m.hiddenSlots().isEmpty()) continue;
+            if (!(registry.get(id).orElse(null) instanceof MachineType m)) continue;
+            repo.countHiddenFluids(id, m.hiddenTanks()).thenAccept(n -> {
+                if (n > 0) getLogger().warning(lang.raw("rpgu.blocks.hidden_fluids", "type", id, "count", n));
+            });
+            if (m.hiddenSlots().isEmpty()) continue;
             repo.countHidden(id, m.spec().inputSlots(), m.spec().outputSlots()).thenAccept(n -> {
                 if (n > 0) getLogger().warning(lang.raw("rpgu.blocks.hidden_content", "type", id, "count", n));
             });
@@ -717,9 +775,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             File folder = new File(owner.getDataFolder(), "blocks");
             for (BlockDef d : blocks.register(owner, folder, JarResources.of(owner),
                     owner.getConfig().getConfigurationSection("blocks"))) {
-                MachineSpec spec = new MachineSpec(d.id(), d.tier(), d.inputs(), d.outputs(), d.onePerIngredient());
                 try {
-                    registerDevice(owner, machineTypes.apply(spec, () -> blocks.look(d.id()).orElseGet(() -> BlockLook.of(d.id()))));
+                    registerDevice(owner, blockTypes.apply(d, () -> blocks.look(d.id()).orElseGet(() -> BlockLook.of(d.id()))));
                 } catch (IllegalArgumentException ex) { // otro tipo (de la base o de código) ya usa ese id
                     getLogger().severe(blocks.file(d.id()) + ": " + ex.getMessage() + "; el bloque se omite.");
                     continue;

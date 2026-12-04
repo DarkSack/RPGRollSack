@@ -10,6 +10,7 @@ import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.TrustRepository;
 import com.sack.rpgroll.utilities.machine.MachineJob;
 import com.sack.rpgroll.utilities.machine.MachineType;
+import com.sack.rpgroll.utilities.recipe.UtilRecipe;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
@@ -32,8 +33,10 @@ import java.util.function.Function;
 public final class MachineMenu extends InventoryGUI implements DeviceGui {
     public static final String ID = "machine";
 
-    /** La casilla de cada ranura del dispositivo, por su número: 6 entradas, 6 salidas y 4 mejoras. */
-    private static final int[] SLOTS = {10, 11, 12, 19, 20, 21, 14, 15, 16, 23, 24, 25, 37, 38, 39, 40};
+    /** La casilla de cada ranura del dispositivo, por su número: 6 entradas, 6 salidas, 4 mejoras y los 2 cubos. */
+    private static final int[] SLOTS = {10, 11, 12, 19, 20, 21, 14, 15, 16, 23, 24, 25, 37, 38, 39, 40, 42, 43};
+    /** La casilla de cada depósito: dos de entrada y dos de salida. */
+    private static final int[] TANKS = {28, 29, 33, 34};
     private static final int PROGRESS = 22;
     private static final int STATE = 45;
     private static final int OWNER = 47;
@@ -49,13 +52,14 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
     private final Executor main;
     private final BiPredicate<Player, Device> access;
     private final Function<String, ItemStack> icon;
+    private final FluidIcons fluids;
 
     /**
      * @param device uno de tipo {@link MachineType}
      * @param icon   un ítem nuevo de un tipo de dispositivo, o null si ya no existe; para las caras
      */
     public MachineMenu(Player player, Device device, LangManager lang, ChunkIndex index, TrustRepository trust,
-            Executor main, BiPredicate<Player, Device> access, Function<String, ItemStack> icon) {
+            Executor main, BiPredicate<Player, Device> access, Function<String, ItemStack> icon, FluidIcons fluids) {
         super(player, MenuSkin.get(MainMenu.MODULE).title(((MachineType) device.type).menu(), lang.component("menu.machine.title",
                 "type", UtilitiesItems.typeName(lang, device.type.id()))), 54);
         this.device = device;
@@ -66,6 +70,7 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
         this.main = main;
         this.access = access;
         this.icon = icon;
+        this.fluids = fluids;
     }
 
     @Override
@@ -83,8 +88,11 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
         return true;
     }
 
-    /** Falso en las entradas y salidas que esta máquina no usa (escondidas si tienen algo). */
+    /** Falso en las entradas, salidas y cubos que esta máquina no usa (escondidos si tienen algo). */
     private boolean used(int slot) {
+        if (slot >= MachineType.BUCKET_IN) {
+            return type.wet();
+        }
         return slot >= MachineType.UPGRADE || slot < type.spec().inputSlots()
                 || slot >= MachineType.OUTPUT && slot < MachineType.OUTPUT + type.spec().outputSlots();
     }
@@ -93,6 +101,16 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
     private int deviceSlot(int raw) {
         for (int i = 0; i < SLOTS.length; i++) {
             if (SLOTS[i] == raw && used(i)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** El depósito que se ve en esa casilla, o -1. */
+    private int tank(int raw) {
+        for (int i = 0; i < TANKS.length; i++) {
+            if (TANKS[i] == raw && device.fluids.capacity(i) > 0) {
                 return i;
             }
         }
@@ -123,6 +141,11 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
                 setItem(SLOTS[i], device.inventory.get(i));
             }
         }
+        for (int i = 0; i < TANKS.length; i++) {
+            if (device.fluids.capacity(i) > 0) {
+                setItem(TANKS[i], fluids.tank(device.fluids, i));
+            }
+        }
         setItem(PROGRESS, progressItem());
         setItem(STATE, DeviceMenu.stateItem(lang, device));
         setItem(INFO, DeviceMenu.infoItem(lang, device));
@@ -132,19 +155,23 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
         MachineJob job = MachineType.job(device);
         Component stopped = device.state == DeviceState.PROCESSING ? null
                 : lang.component("menu.machine.stopped", "state", lang.raw("state." + device.state.name()));
-        if (job == null) {
-            return new ItemBuilder(Material.CLOCK).setName(stopped != null ? stopped
-                    : lang.component("menu.machine.progress", "percent", 0)).build();
+        List<Component> lore = new ArrayList<>();
+        if (job != null) {
+            lore.add(lang.component("menu.machine.operations", "count", job.operations()));
+            lore.add(lang.component("menu.machine.power", "energy", UtilitiesItems.number(job.perTick())));
+            if (stopped != null) {
+                lore.add(stopped);
+            }
         }
-        List<Component> lore = new ArrayList<>(List.of(
-                lang.component("menu.machine.operations", "count", job.operations()),
-                lang.component("menu.machine.power", "energy", UtilitiesItems.number(job.perTick()))));
-        if (stopped != null) {
-            lore.add(stopped);
+        if (!type.free().isEmpty()) {
+            UtilRecipe pick = type.picked(device);
+            lore.add(lang.component("menu.machine.pick", "recipe",
+                    pick == null ? lang.component("menu.machine.pick_auto") : fluids.output(pick)));
+            lore.add(lang.component("menu.machine.pick_hint"));
         }
-        return new ItemBuilder(Material.CLOCK)
-                .setName(lang.component("menu.machine.progress", "percent", (int) (100L * job.progress() / job.duration())))
-                .setLore(lore).build();
+        ItemBuilder clock = new ItemBuilder(Material.CLOCK).setName(job == null && stopped != null ? stopped
+                : lang.component("menu.machine.progress", "percent", job == null ? 0 : (int) (100L * job.progress() / job.duration())));
+        return (lore.isEmpty() ? clock : clock.setLore(lore)).build();
     }
 
     /** La energía, las ranuras, el progreso y el estado: la máquina los cambia sola con el menú abierto. */
@@ -165,7 +192,7 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
         int slot = deviceSlot(raw);
         if (slot >= 0) {
             ItemStack cursor = event.getCursor();
-            boolean output = slot >= MachineType.OUTPUT && slot < MachineType.UPGRADE;
+            boolean output = slot >= MachineType.OUTPUT && slot < MachineType.UPGRADE || slot == MachineType.BUCKET_OUT;
             if (!output || cursor == null || cursor.isEmpty()) { // de la salida solo se retira
                 SlotClicks.device(event, player, device, slot);
                 repaint();
@@ -175,7 +202,19 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
         if (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT) { // isLeftClick incluye el doble clic
             return;
         }
-        Runnable back = () -> new MachineMenu(player, device, lang, index, trust, main, access, icon).open();
+        int tank = tank(raw);
+        if (tank >= 0) {
+            if (fluids.click(event, player, device, tank)) {
+                repaint();
+            }
+            return;
+        }
+        if (raw == PROGRESS && !type.free().isEmpty()) {
+            type.pickNext(device);
+            repaint();
+            return;
+        }
+        Runnable back = () -> new MachineMenu(player, device, lang, index, trust, main, access, icon, fluids).open();
         if (raw == FACES) {
             new FacesMenu(player, device, lang, index, access, icon, back).open();
         } else if (raw == ACCESS && AccessMenu.canChange(player, device)) {
@@ -186,7 +225,8 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
     /** Shift+clic: cada cosa a su sitio según el filtro de la máquina, entradas o mejoras. */
     @Override
     public void handlePlayerInventoryClick(InventoryClickEvent event) {
-        if (event.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY && !gone() && SlotClicks.player(event, device)) {
+        if (!SlotClicks.own(event) && event.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY && !gone()
+                && SlotClicks.player(event, device)) {
             repaint();
         }
     }

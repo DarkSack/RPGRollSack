@@ -46,17 +46,14 @@ public final class Flusher implements Runnable {
 
     private CompletableFuture<Void> flushDevices() {
         devices.unlinkAll();
-        List<Device> dirty = index.all().stream().filter(d -> d.dirty && !d.busy).toList();
+        List<Device> dirty = index.all().stream().filter(d -> d.unsaved() && !d.busy).toList();
         if (dirty.isEmpty()) {
             return devices.flushUnsaved();
         }
         List<DeviceRow> rows = dirty.stream().map(Device::toFlushRow).toList();
         // Se limpia ahora, no al confirmar: un cambio hecho mientras el guardado vuela debe seguir sucio. Si el
         // guardado falla, DeviceService.save vuelve a ensuciar los vivos.
-        dirty.forEach(d -> {
-            d.dirty = false;
-            d.inventory.setChanged(false);
-        });
+        dirty.forEach(Device::clearChanged);
         return devices.save(rows);
     }
 }

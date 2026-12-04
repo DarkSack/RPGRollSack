@@ -26,12 +26,13 @@ public final class RecipeRegistry {
         return recipes.stream().filter(r -> r.ticks() == 0 && r.tier() >= 1 && r.tier() <= tier).toList();
     }
 
+    /** @param key la de un ítem o {@link UtilRecipe#FLUID} y el id de un fluido, como en {@link #using} */
     public List<UtilRecipe> making(String key) {
-        return recipes.stream().filter(r -> r.output().key().equals(key)).toList();
+        return recipes.stream().filter(r -> r.shownOutputs().stream().anyMatch(p -> p.key().equals(key))).toList();
     }
 
     public List<UtilRecipe> using(String key) {
-        return recipes.stream().filter(r -> r.inputs().stream().anyMatch(p -> !p.equals(UtilRecipe.Part.EMPTY)
+        return recipes.stream().filter(r -> r.shownInputs().stream().anyMatch(p -> !p.equals(UtilRecipe.Part.EMPTY)
                 && p.key().equals(key))).toList();
     }
 

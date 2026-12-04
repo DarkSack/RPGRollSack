@@ -17,9 +17,16 @@ Los de las máquinas (machine_<id>) van al pack de RPGRoll-Utilities-Machines: l
 (MachineMenu) y una banda del color de cada una. machine_generic, con la banda gris, va en el de la base: es el fondo de
 un bloque de blocks/ que no trae el suyo (Fase 4B-1).
 
+Los de la 4B-2 llevan fluidos. Las máquinas tienen sus ranuras de serie, los depósitos que usan (con tubo y marco del
+color de la máquina) y los dos huecos de cubo, con la silueta de un cubo lleno y la de uno vacío: se ven mientras no hay
+nada encima. machine_generic_fluid es su respaldo. FluidDeviceMenu tiene el de los tanques (tank_generic), el de la bomba
+(pump_generic) y el del generador de combustión (fluid_device).
+
 Desde la raíz del repo y siempre después de fase2/construir.py, que borra todo el pack antes de escribirlo:
 
-    python -I utilities/art/fase3/fondos.py [ruta a sackito-network/infra/maquinas] [carpeta de la vista previa]
+    python -I utilities/art/fase3/fondos.py [ruta a sackito-network/infra/maquinas] [carpeta de las vistas previas]
+
+Las vistas previas son menus.png de fase4 y, con los de fluidos, el de fase4b2.
 """
 import json
 import sys
@@ -68,9 +75,24 @@ MACHINES = {'furnace_electric': (206, 92, 56), 'crusher': (74, 158, 88), 'alloy_
 # El de los bloques sin fondo propio: gris, como el hierro del modelo genérico (fase4b/generico.py).
 GENERIC = (128, 130, 136)
 
+INPUTS, OUTPUTS, UPGRADES = [10, 11, 12, 19, 20, 21], [14, 15, 16, 23, 24, 25], rng(37, 40)  # MachineMenu.SLOTS
+TANKS, BUCKETS = [28, 29, 33, 34], [42, 43]  # dos depósitos de entrada y dos de salida; cubo de entrada y de salida
+# id: (color, ranuras de entrada y de salida, depósitos que usa), como en utilities-machines/.../blocks/<id>.yml
+FLUID_MACHINES = {'ore_washer': ((52, 152, 142), 3, 6, [28]), 'purifier': ((206, 216, 224), 3, 6, [28]),
+                  'distiller': ((150, 96, 58), 1, 1, [28, 33]), 'extruder': ((164, 44, 34), 1, 6, [28, 29]),
+                  'liquefier': ((226, 190, 44), 3, 1, [33, 34]), 'solidifier': ((132, 206, 236), 1, 6, [28, 29]),
+                  'refinery': ((66, 84, 160), 1, 1, [28, 33]), 'crystallizer': ((206, 146, 226), 3, 6, [28])}
+# Un solo depósito (FluidDeviceMenu): cubo, depósito y cubo; estado, dueño, info, caras y acceso.
+FLUID_DEVICE = ('forja', 3, [11, 13, 15], {}, [18, 20, 22, 24, 26])
+FLUID_DEVICES = {'tank_generic': (96, 168, 204), 'pump_generic': (64, 130, 204), 'fluid_device': (226, 150, 40)}
 
-def machine(m, color, im):
-    """Encima del fondo: la banda de color, el filo del título y la flecha de las entradas a las salidas."""
+
+def fluid_machine(inputs, outputs, tanks):
+    return ('forja', 6, INPUTS[:inputs] + OUTPUTS[:outputs] + UPGRADES + tanks + BUCKETS, {}, [22, 45, 47, 49, 51, 53])
+
+
+def band(m, color, im):
+    """La banda de color de la primera fila y el filo del título."""
     from PIL import ImageDraw
     d = ImageDraw.Draw(im)
     d.rectangle([4, 17, m.W - 5, 33], fill=color, outline=m.OUT)
@@ -79,9 +101,70 @@ def machine(m, color, im):
     for x in (10, m.W - 11):
         m.bolt(d, x, 25, m.PLATE)
     d.rectangle([5, 5, 6, 14], fill=color)
-    x, y = m.center(13)
-    arrow = [(x - 7, y - 2), (x, y - 2), (x, y - 6), (x + 7, y), (x, y + 6), (x, y + 2), (x - 7, y + 2)]
-    d.polygon(arrow, fill=color, outline=m.OUT)
+    return d
+
+
+def arrow(m, d, slot, color):
+    x, y = m.center(slot)
+    d.polygon([(x - 7, y - 2), (x, y - 2), (x, y - 6), (x + 7, y), (x, y + 6), (x, y + 2), (x - 7, y + 2)], fill=color,
+              outline=m.OUT)
+
+
+def tank(m, d, slot, color):
+    """Marco de depósito, del color de la máquina."""
+    x, y = m.slot_xy(slot)
+    d.rectangle([x - 1, y - 1, x + 18, y + 18], outline=m.OUT)
+    d.rectangle([x, y, x + 17, y + 17], outline=color)
+    d.line([(x, y), (x + 17, y)], fill=m.mix(color, (255, 255, 255), 0.45))
+    d.line([(x, y + 17), (x + 17, y + 17)], fill=m.mix(color, m.INK, 0.4))
+
+
+def bucket(m, d, slot, full):
+    """La silueta de un cubo en el hueco; lleno, con agua en la boca."""
+    x, y = m.center(slot)
+    dim, rim = (72, 77, 84), (100, 106, 114)
+    d.polygon([(x - 6, y - 3), (x + 5, y - 3), (x + 2, y + 6), (x - 3, y + 6)], fill=dim, outline=rim)
+    d.rectangle([x - 6, y - 5, x + 5, y - 2], fill=(74, 108, 150) if full else (30, 32, 36), outline=rim)
+    if full:
+        d.line([(x - 4, y - 4), (x + 1, y - 4)], fill=(110, 150, 196))
+
+
+def wet(m, color, tanks, im):
+    """La máquina con sus depósitos y el tubo que los une a cada lado."""
+    machine(m, color, im)
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(im)
+    pipe, light = m.mix(color, m.INK, 0.45), m.mix(color, (255, 255, 255), 0.15)
+    runs = [(slot, 30) for slot in tanks if slot < 31] + [(slot, 32) for slot in tanks if slot > 31]
+    for slot, mid in runs:  # del depósito al centro, y de ahí al progreso
+        (x0, y), (x1, _) = m.center(slot), m.center(31)
+        a, b = sorted((x0, x1))
+        d.rectangle([a, y - 2, b, y + 1], fill=pipe, outline=m.OUT)
+        d.line([(a + 1, y - 1), (b - 1, y - 1)], fill=light)
+    x, y = m.center(31)
+    d.rectangle([x - 2, y - 8, x + 1, y + 1], fill=pipe, outline=m.OUT)
+    d.rectangle([x - 3, y - 3, x + 2, y + 2], fill=light, outline=m.OUT)
+    for slot in tanks:
+        sx, sy = m.slot_xy(slot)
+        d.rectangle([sx + 1, sy + 1, sx + 16, sy + 16], fill=m.SLOT_IN)
+        tank(m, d, slot, color)
+    bucket(m, d, 42, True)
+    bucket(m, d, 43, False)
+
+
+def one_tank(m, color, im):
+    """Un depósito entre sus dos cubos."""
+    d = band(m, color, im)
+    for slot in (12, 14):
+        arrow(m, d, slot, color)
+    tank(m, d, 13, color)
+    bucket(m, d, 11, True)
+    bucket(m, d, 15, False)
+
+
+def machine(m, color, im):
+    """Encima del fondo: la banda de color, el filo del título y la flecha de las entradas a las salidas."""
+    arrow(m, band(m, color, im), 13, color)
 
 
 def write_json(path, data):
@@ -97,6 +180,11 @@ def main(maquinas, preview_dir):
     menus = {k: (v, OUT, lambda im: None) for k, v in MENUS.items()}
     menus.update({f'machine_{k}': (MACHINE, OUT_MACHINES, partial(machine, m, color)) for k, color in MACHINES.items()})
     menus['machine_generic'] = (MACHINE, OUT, partial(machine, m, GENERIC))
+    fluids = {f'machine_{k}': (fluid_machine(i, o, tanks), OUT_MACHINES, partial(wet, m, color, tanks))
+              for k, (color, i, o, tanks) in FLUID_MACHINES.items()}
+    fluids['machine_generic_fluid'] = (fluid_machine(3, 6, TANKS), OUT, partial(wet, m, GENERIC, TANKS))
+    fluids.update({k: (FLUID_DEVICE, OUT, partial(one_tank, m, color)) for k, color in FLUID_DEVICES.items()})
+    menus.update(fluids)
     mj.MENUS_JUGADOR.update({k: v[0] for k, v in menus.items()})
     images = []
     for menu_id, ((_, rows, *_rest), out, finish) in menus.items():
@@ -120,7 +208,8 @@ def main(maquinas, preview_dir):
                {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/menus/invisible'}})
     write_json(OUT / 'items' / 'menus' / 'invisible.json',
                {'model': {'type': 'minecraft:model', 'model': f'{NS}:menus/invisible'}})
-    preview(images, Path(preview_dir) / 'menus.png')
+    for phase, own in (('fase4', False), ('fase4b2', True)):
+        preview([x for x in images if (x[0] in fluids) == own], Path(preview_dir) / phase / 'menus.png')
     print(f'fondos: {len(images)} menús e invisible en {OUT} y {OUT_MACHINES}')
 
 
@@ -144,4 +233,4 @@ def preview(images, out):
 
 if __name__ == '__main__':
     main(Path(sys.argv[1] if len(sys.argv) > 1 else 'E:/Dev/sackito-network/infra/maquinas'),
-         sys.argv[2] if len(sys.argv) > 2 else 'E:/Dev/RPGRoll/docs/utilities/arte/fase4')
+         sys.argv[2] if len(sys.argv) > 2 else 'E:/Dev/RPGRoll/docs/utilities/arte')

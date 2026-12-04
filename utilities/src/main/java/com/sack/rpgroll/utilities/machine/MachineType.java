@@ -5,11 +5,16 @@ import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.DeviceView;
 import com.sack.rpgroll.utilities.api.EnergyRole;
 import com.sack.rpgroll.utilities.api.EnergySpec;
+import com.sack.rpgroll.utilities.api.FluidRole;
 import com.sack.rpgroll.utilities.api.ItemHandler;
 import com.sack.rpgroll.utilities.api.MachineSpec;
+import com.sack.rpgroll.utilities.api.TankSpec;
 import com.sack.rpgroll.utilities.block.BlockLook;
 import com.sack.rpgroll.utilities.device.DeviceInventory;
 import com.sack.rpgroll.utilities.energy.EnergyConfig;
+import com.sack.rpgroll.utilities.fluid.Buckets;
+import com.sack.rpgroll.utilities.fluid.FluidTanks;
+import com.sack.rpgroll.utilities.fluid.FluidsConfig;
 import com.sack.rpgroll.utilities.recipe.MachineRecipes;
 import com.sack.rpgroll.utilities.recipe.RecipeItems;
 import com.sack.rpgroll.utilities.recipe.UtilRecipe;
@@ -17,12 +22,15 @@ import com.sack.rpgroll.utilities.recipe.UtilRecipe.Part;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.random.RandomGenerator;
 
 /**
  * Toda máquina de recetas. Los ingredientes se gastan al terminar, junto con la salida: en ningún momento hay ítems fuera
@@ -33,6 +41,11 @@ public final class MachineType implements DeviceType {
     public static final int OUTPUT = 6;
     public static final int UPGRADE = 12;
     public static final int UPGRADES = 4;
+    /** Ranuras de cubo: el que se vacía o se llena, y donde queda. */
+    public static final int BUCKET_IN = 16;
+    public static final int BUCKET_OUT = 17;
+    /** El id de la receta libre que eligió el dueño; sin él, la primera que se pueda hacer. */
+    public static final String PICK = "pick";
     static final String JOB = "job";
 
     private final MachineSpec spec;
@@ -41,6 +54,9 @@ public final class MachineType implements DeviceType {
     private final Supplier<RecipeItems> items;
     private final Consumer<DeviceView> push;
     private final Supplier<BlockLook> look;
+    private final Supplier<FluidsConfig> fluids;
+    private final Supplier<RandomGenerator> random;
+    private final boolean wet; // si tiene algún depósito que se vea
 
     /** Con el aspecto de la 4A: el arte con su id. */
     public MachineType(MachineSpec spec, EnergyConfig energy, Supplier<MachineRecipes> recipes, Supplier<RecipeItems> items,
@@ -54,6 +70,16 @@ public final class MachineType implements DeviceType {
      */
     public MachineType(MachineSpec spec, EnergyConfig energy, Supplier<MachineRecipes> recipes, Supplier<RecipeItems> items,
                        Consumer<DeviceView> push, Supplier<BlockLook> look) {
+        this(spec, energy, recipes, items, push, look, () -> FluidsConfig.NONE, RandomGenerator::getDefault);
+    }
+
+    /**
+     * @param fluids los de fluids.yml, para los cubos; se pide en cada uso
+     * @param random la suerte de las salidas extra
+     */
+    public MachineType(MachineSpec spec, EnergyConfig energy, Supplier<MachineRecipes> recipes, Supplier<RecipeItems> items,
+                       Consumer<DeviceView> push, Supplier<BlockLook> look, Supplier<FluidsConfig> fluids,
+                       Supplier<RandomGenerator> random) {
         EnergyConfig.Tier t = energy.tier(spec.tier());
         this.spec = spec;
         this.energy = new EnergySpec(t.capacity(), t.transfer(), 0, EnergyRole.CONSUMER, 0);
@@ -61,6 +87,9 @@ public final class MachineType implements DeviceType {
         this.items = items;
         this.push = push;
         this.look = look;
+        this.fluids = fluids;
+        this.wet = spec.tanks().stream().anyMatch(k -> k.capacity() > 0);
+        this.random = random;
     }
 
     public MachineSpec spec() { return spec; }
@@ -74,6 +103,13 @@ public final class MachineType implements DeviceType {
     @Override public int tickInterval() { return 10; }
     @Override public boolean essential() { return false; }
     @Override public EnergySpec energy() { return energy; }
+    @Override public List<TankSpec> tanks() { return spec.tanks(); }
+
+    /** Los de entrada, solo lo que pide alguna receta; los de salida los llena la máquina. */
+    @Override public boolean acceptsFluid(DeviceView d, int tank, String fluid) {
+        return spec.tanks().get(tank).role() != FluidRole.INPUT || recipes.get().fluids(id()).contains(fluid);
+    }
+
     @Override public String model(DeviceState s) {
         return s == DeviceState.PROCESSING ? look.get().modelOn() : null;
     }
@@ -90,12 +126,23 @@ public final class MachineType implements DeviceType {
         return out;
     }
 
+    /** Si tiene algún depósito que se vea: solo entonces sirven sus ranuras de cubo. */
+    public boolean wet() { return wet; }
+
+    /** Los depósitos que no tiene: su archivo pudo quitarlos con líquido dentro. */
+    public java.util.Set<Integer> hiddenTanks() {
+        java.util.Set<Integer> out = new java.util.TreeSet<>();
+        for (int i = 0; i < spec.tanks().size(); i++) if (spec.tanks().get(i).capacity() == 0) out.add(i);
+        return out;
+    }
+
     /** El fondo de su menú, sin el prefijo del módulo. */
     public String menu() { return look.get().menu(); }
 
     /** Entradas: lo que gasta alguna receta. Mejoras: solo mejoras. La salida la llena la máquina, sin este filtro. */
     @Override
     public boolean accepts(DeviceView d, int slot, ItemStack item) {
+        if (slot == BUCKET_IN) return wet && Buckets.accepts(d, item, fluids.get(), items.get()); // seca: sin mirar el ítem
         boolean upgrade = slot >= UPGRADE && slot < UPGRADE + UPGRADES;
         if (!upgrade && slot >= INPUT + spec.inputSlots()) return false; // antes de mirar el ítem: pasa por todas las ranuras
         String key = items.get().keyOf(item);
@@ -111,6 +158,7 @@ public final class MachineType implements DeviceType {
 
     @Override
     public void tick(DeviceView d, long elapsed) {
+        if (wet) Buckets.transfer(d, BUCKET_IN, BUCKET_OUT, fluids.get(), items.get());
         String before = d.data(JOB);
         MachineJob job = job(d);
         long stored = EnergySpec.stored(d);
@@ -169,18 +217,52 @@ public final class MachineType implements DeviceType {
             for (UtilRecipe r : recipes.get().of(id())) {
                 if (r.inputs().stream().noneMatch(p -> p.key().equals(key))) continue;
                 if (up == null) up = upgrades(d);
-                int wanted = affordable(d, r, up.operations());
-                if (wanted == 0) continue;
-                int operations = fitting(d, r, wanted);
-                if (operations == 0) {
-                    stop = DeviceState.OUTPUT_FULL;
-                    continue;
-                }
-                return new Start(new MachineJob(r.id(), operations, up.duration(r.ticks()),
-                        up.perTick(r.energy(), r.ticks()) * operations, 0), null);
+                Start s = attempt(d, r, up);
+                if (s.job != null) return s;
+                if (s.stop == DeviceState.OUTPUT_FULL) stop = s.stop;
             }
         }
+        for (UtilRecipe r : choices(d)) {
+            if (up == null) up = upgrades(d);
+            Start s = attempt(d, r, up);
+            if (s.job != null) return s;
+            if (s.stop == DeviceState.OUTPUT_FULL) stop = s.stop;
+        }
         return new Start(null, stop);
+    }
+
+    private Start attempt(DeviceView d, UtilRecipe r, Upgrades up) {
+        int wanted = affordable(d, r, up.operations());
+        if (wanted == 0) return new Start(null, DeviceState.NO_INPUT);
+        int operations = fitting(d, r, wanted);
+        if (operations == 0) return new Start(null, DeviceState.OUTPUT_FULL);
+        return new Start(new MachineJob(r.id(), operations, up.duration(r.ticks()),
+                up.perTick(r.energy(), r.ticks()) * operations, 0), null);
+    }
+
+    /** Las recetas sin ítems que puede empezar: la elegida por el dueño o, si no hay elección, todas en su orden. */
+    private List<UtilRecipe> choices(DeviceView d) {
+        List<UtilRecipe> free = recipes.get().free(id());
+        UtilRecipe pick = picked(d);
+        return pick == null ? free : List.of(pick);
+    }
+
+    /** La receta libre elegida; null = automática (sin elegir, o la elegida ya no existe). */
+    public UtilRecipe picked(DeviceView d) {
+        String id = d.data(PICK);
+        return id == null ? null
+                : recipes.get().free(id()).stream().filter(r -> r.id().equals(id)).findFirst().orElse(null);
+    }
+
+    /** Sus recetas sin ingredientes de ítem, en el orden en que se prueban. */
+    public List<UtilRecipe> free() { return recipes.get().free(id()); }
+
+    /** Automática, cada receta libre y otra vez automática; lo que ya está en marcha sigue. */
+    public void pickNext(DeviceView d) {
+        List<UtilRecipe> free = free();
+        UtilRecipe pick = picked(d);
+        int next = pick == null ? 0 : free.indexOf(pick) + 1;
+        d.data(PICK, next < free.size() ? free.get(next).id() : null);
     }
 
     private Upgrades upgrades(DeviceView d) {
@@ -200,6 +282,14 @@ public final class MachineType implements DeviceType {
             }
             out = Math.min(out, have / p.amount());
         }
+        FluidTanks tanks = fluids(d);
+        for (Map.Entry<String, Long> c : r.catalyst().entrySet()) {
+            if (tanks.inInputs(c.getKey()) < c.getValue()) return 0; // tiene que estar, pero no se gasta
+        }
+        for (Map.Entry<String, Long> f : r.fluidInputs().entrySet()) {
+            long have = tanks.inInputs(f.getKey()) - r.catalyst().getOrDefault(f.getKey(), 0L);
+            out = (int) Math.min(out, have / f.getValue());
+        }
         return out;
     }
 
@@ -211,20 +301,60 @@ public final class MachineType implements DeviceType {
         return n;
     }
 
+    /** Con todas las extras: si no cabe lo más que puede salir, no empieza, y así al acabar nunca se pierde nada. */
     private boolean fits(DeviceView d, UtilRecipe r, int operations) {
-        List<ItemStack> out = outputs(r, operations);
-        return !out.isEmpty() && inventory(d).insertAll(out, OUTPUT, OUTPUT + spec.outputSlots(), true);
+        List<Integer> most = r.extras().stream().map(e -> e.amount() * operations).toList();
+        List<ItemStack> out = outputs(r, operations, most);
+        return out != null && inventory(d).insertAll(out, OUTPUT, OUTPUT + spec.outputSlots(), true)
+                && fluids(d).fitsOutputs(fluidOutputs(r, operations));
     }
 
-    private List<ItemStack> outputs(UtilRecipe r, int operations) {
-        return items.get().outputs(new Part(r.output().key(), r.output().amount() * operations));
+    /**
+     * Las pilas que salen; null si alguna no se puede crear (un error de configuración).
+     *
+     * @param extras cuántas salen de cada {@link UtilRecipe#extras()}
+     */
+    private List<ItemStack> outputs(UtilRecipe r, int operations, List<Integer> extras) {
+        List<Part> parts = new ArrayList<>();
+        if (!r.output().equals(Part.EMPTY)) parts.add(new Part(r.output().key(), r.output().amount() * operations));
+        for (int i = 0; i < extras.size(); i++) {
+            if (extras.get(i) > 0) parts.add(new Part(r.extras().get(i).key(), extras.get(i)));
+        }
+        List<ItemStack> out = new ArrayList<>();
+        for (Part p : parts) {
+            List<ItemStack> made = items.get().outputs(p);
+            if (made.isEmpty()) return null;
+            out.addAll(made);
+        }
+        return out;
+    }
+
+    private static Map<String, Long> fluidOutputs(UtilRecipe r, int operations) {
+        Map<String, Long> out = new HashMap<>();
+        r.fluidOutputs().forEach((f, n) -> out.put(f, n * operations));
+        return out;
+    }
+
+    /** La suerte de cada extra, una tirada por operación. */
+    private List<Integer> roll(UtilRecipe r, int operations) {
+        List<Integer> out = new ArrayList<>();
+        for (UtilRecipe.Extra e : r.extras()) {
+            int n = 0;
+            for (int i = 0; i < operations; i++) if (random.get().nextDouble() < e.chance()) n += e.amount();
+            out.add(n);
+        }
+        return out;
     }
 
     /** Cambia las entradas por la salida; falso, sin tocar nada, si no cabe. */
     private boolean finish(DeviceView d, UtilRecipe r, int planned) {
         int operations = affordable(d, r, planned);
-        List<ItemStack> out = outputs(r, operations);
-        if (out.isEmpty() || !inventory(d).insertAll(out, OUTPUT, OUTPUT + spec.outputSlots(), false)) return false;
+        Map<String, Long> fluidOut = fluidOutputs(r, operations);
+        // Se mira el máximo antes de tirar la suerte: si solo cupiera una mala tirada, esperar daría la buena gratis
+        if (operations == 0 || !fits(d, r, operations)) return false;
+        List<ItemStack> out = outputs(r, operations, roll(r, operations));
+        if (out == null || !inventory(d).insertAll(out, OUTPUT, OUTPUT + spec.outputSlots(), false)) return false;
+        fluids(d).fillOutputs(fluidOut);
         ItemHandler inv = d.items();
         for (Part p : r.inputs()) {
             int left = p.amount() * operations;
@@ -232,8 +362,13 @@ public final class MachineType implements DeviceType {
                 if (p.key().equals(items.get().keyOf(inv.get(i)))) left -= inv.extract(i, left, false).getAmount();
             }
         }
+        r.fluidInputs().forEach((f, n) -> fluids(d).drainInputs(f, n * operations));
         d.markDirty();
         return true;
+    }
+
+    private static FluidTanks fluids(DeviceView d) {
+        return (FluidTanks) d.fluids();
     }
 
     private static DeviceInventory inventory(DeviceView d) {

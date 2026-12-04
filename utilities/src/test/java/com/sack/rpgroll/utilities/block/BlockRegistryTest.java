@@ -28,7 +28,7 @@ class BlockRegistryTest {
     @TempDir Path dir;
     @TempDir Path jars;
     private final Logger log = Logger.getAnonymousLogger();
-    private final BlockRegistry registry = new BlockRegistry(log);
+    private final BlockRegistry registry = new BlockRegistry(log, tier -> 100_000L);
     private final Plugin machines = plugin("Machines");
     private JarResources art;
     private JarResources empty;
@@ -203,5 +203,37 @@ class BlockRegistryTest {
         JarResources jar = new JarResources(JarResourcesTest.jar(jars, Map.of("blocks/crusher.yml", OK)));
         assertEquals(List.of("crusher"), ids(registry.register(machines, folder("m"), jar, null)));
         assertTrue(Files.exists(folder("m").toPath().resolve(".copied")));
+    }
+
+    @Test void genericLookByType() throws IOException {
+        write("m", "plain.yml", OK);
+        write("m", "wet.yml", OK + "fluids: [{role: input, capacity: 1000}]\n");
+        write("m", "my_tank.yml", "type: tank\ntier: 1\ncapacity: 1000\n");
+        write("m", "my_pump.yml", "type: pump\ntier: 2\n");
+        registry.register(machines, folder("m"), empty, null);
+        assertEquals(new BlockLook("rpgroll_utilities:machine_generic", "rpgroll_utilities:machine_generic_on",
+                "machine_generic"), registry.look("plain").orElseThrow());
+        assertEquals(new BlockLook("rpgroll_utilities:machine_generic", "rpgroll_utilities:machine_generic_on",
+                "machine_generic_fluid"), registry.look("wet").orElseThrow());
+        assertEquals(new BlockLook("rpgroll_utilities:tank_generic", "rpgroll_utilities:tank_generic_on", "tank_generic"),
+                registry.look("my_tank").orElseThrow());
+        assertEquals(new BlockLook("rpgroll_utilities:pump_generic", "rpgroll_utilities:pump_generic_on", "pump_generic"),
+                registry.look("my_pump").orElseThrow());
+    }
+
+    /** Los cuatro de la base, tal como van en el jar. */
+    @Test void baseBlocksRegister() throws IOException {
+        Map<String, String> files = new java.util.HashMap<>();
+        for (String id : List.of("tank_basic", "tank_industrial", "tank_advanced", "pump")) {
+            files.put("blocks/" + id + ".yml", Files.readString(Path.of("src/main/resources/blocks", id + ".yml")));
+        }
+        List<BlockDef> defs = registry.register(plugin("RPGRoll-Utilities"), folder("u"), new JarResources(JarResourcesTest.jar(jars, files)), null);
+        assertEquals(List.of(), registry.problems());
+        assertEquals(List.of("pump", "tank_advanced", "tank_basic", "tank_industrial"), ids(defs));
+        assertEquals(List.of("pump", "tank", "tank", "tank"), defs.stream().map(BlockDef::type).toList());
+        assertEquals(List.of(2, 3, 1, 2), defs.stream().map(BlockDef::tier).toList());
+        assertEquals(List.of(8_000L, 256_000L, 16_000L, 64_000L), defs.stream().map(d -> d.tanks().get(0).capacity()).toList());
+        defs.forEach(d -> assertEquals(Set.of("es", "en", "pt_BR"), d.names().keySet(), d.id()));
+        defs.forEach(d -> assertTrue(d.yaml().isConfigurationSection("craft"), d.id()));
     }
 }

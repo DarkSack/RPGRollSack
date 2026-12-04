@@ -5,7 +5,11 @@ import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.listener.GUIListener;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.utilities.api.DeviceState;
+import com.sack.rpgroll.utilities.api.DeviceType;
+import com.sack.rpgroll.utilities.api.FluidRole;
 import com.sack.rpgroll.utilities.api.MachineSpec;
+import com.sack.rpgroll.utilities.api.TankSpec;
+import com.sack.rpgroll.utilities.block.BlockLook;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.ChunkIndex;
 import com.sack.rpgroll.utilities.device.Device;
@@ -13,6 +17,8 @@ import com.sack.rpgroll.utilities.device.DeviceInventory;
 import com.sack.rpgroll.utilities.device.FakeStacks;
 import com.sack.rpgroll.utilities.device.TrustRepository;
 import com.sack.rpgroll.utilities.energy.EnergyConfig;
+import com.sack.rpgroll.utilities.fluid.FluidDef;
+import com.sack.rpgroll.utilities.fluid.FluidsConfig;
 import com.sack.rpgroll.utilities.machine.MachineType;
 import com.sack.rpgroll.utilities.machine.Upgrades;
 import com.sack.rpgroll.utilities.recipe.MachineRecipes;
@@ -45,6 +51,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.random.RandomGenerator;
 import java.util.stream.Collectors;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -58,7 +65,15 @@ abstract class MachineMenuFixture {
             s -> Optional.ofNullable(stacks.kind(s)).filter(k -> k.startsWith("PAPER#")).map(k -> k.substring(6)),
             s -> false, m -> stacks.of(m.name(), 1), stacks);
     final MachineRecipes recipes = new MachineRecipes(List.of(
-            new UtilRecipe("crusher/iron", "crusher", 2, 0, List.of(new Part("RAW_IRON", 1)), new Part("dust_iron", 2), 2000, 100)));
+            new UtilRecipe("crusher/iron", "crusher", 2, 0, List.of(new Part("RAW_IRON", 1)), new Part("dust_iron", 2), 2000, 100),
+            new UtilRecipe("extruder/cobble", "extruder", 2, 0, List.of(), new Part("COBBLESTONE", 1), 100, 20,
+                    Map.of(), Map.of(), Map.of("water", 1000L), List.of()),
+            new UtilRecipe("extruder/steam", "extruder", 2, 0, List.of(), Part.EMPTY, 100, 20,
+                    Map.of("water", 10L), Map.of("steam", 10L), Map.of(), List.of())));
+    final FluidsConfig fluids = new FluidsConfig(Map.of(
+            "water", new FluidDef("water", Map.of("es", "Agua", "en", "Water"), 0x3F76E4, Material.WATER_BUCKET, Material.WATER),
+            "lava", new FluidDef("lava", Map.of("es", "Lava"), 0xE85A12, Material.LAVA_BUCKET, Material.LAVA),
+            "steam", new FluidDef("steam", Map.of("es", "Vapor"), 0xFFFFFF, null, null)), List.of());
     final Map<Inventory, ItemStack[]> contents = new HashMap<>();
     final Map<ItemStack, Material> buttons = new HashMap<>();
     final Map<ItemStack, String> names = new HashMap<>();
@@ -71,6 +86,7 @@ abstract class MachineMenuFixture {
         case "component" -> Component.text(text(inv.getArguments()));
         default -> null;
     });
+    final FluidIcons fluidIcons = new FluidIcons(lang, () -> fluids, () -> items, stacks, () -> "es");
     /** Lo que se ve en el último menú abierto. */
     ItemStack[] top;
     Location location = new Location(null, 1.5, 2.5, 3.5); // el centro del bloque de la máquina
@@ -127,6 +143,7 @@ abstract class MachineMenuFixture {
             doAnswer(i -> lores.put(s, i.<List<Component>>getArgument(0).stream().map(MachineMenuFixture::plain).toList()))
                     .when(meta).lore(anyList());
             when(s.getItemMeta()).thenReturn(meta);
+            when(s.translationKey()).thenReturn("item." + k);
         };
         stacks.max = k -> k.startsWith("PAPER#upgrade_") ? 1 : 64;
         device = machine("crusher", 3, 1, player.getUniqueId());
@@ -168,9 +185,27 @@ abstract class MachineMenuFixture {
         return d;
     }
 
+    /** Una máquina con sus cuatro depósitos: entrada, entrada (escondida si {@code in2} es 0), salida y salida escondida. */
+    Device wetMachine(String id, long in1, long in2, long out) {
+        MachineType type = new MachineType(new MachineSpec(id, 2, 1, 1, false, List.of(new TankSpec(FluidRole.INPUT, in1),
+                new TankSpec(FluidRole.INPUT, in2), new TankSpec(FluidRole.OUTPUT, out), new TankSpec(FluidRole.OUTPUT, 0))),
+                EnergyConfig.DEFAULTS, () -> recipes, () -> items, d -> { }, () -> BlockLook.of(id), () -> fluids,
+                RandomGenerator::getDefault);
+        return put(type);
+    }
+
+    /** Un dispositivo nuevo en el sitio de {@link #device}. */
+    Device put(DeviceType type) {
+        index.remove(device.id);
+        Device d = new Device(UUID.randomUUID(), type, new BlockPos("w", 1, 2, 3), player.getUniqueId(), "PUBLIC",
+                DeviceState.NO_INPUT, new HashMap<>(), new DeviceInventory(type.inventorySize(), stacks));
+        index.put(d);
+        return device = d;
+    }
+
     MachineMenu machineMenu() {
         MachineMenu m = new MachineMenu(player, device, lang, index, trust, Runnable::run, (p, d) -> allowed,
-                id -> stacks.of("PAPER#" + id, 1));
+                id -> stacks.of("PAPER#" + id, 1), fluidIcons);
         m.open();
         return m;
     }
@@ -191,6 +226,24 @@ abstract class MachineMenuFixture {
         when(e.getCurrentItem()).thenReturn(stack);
         menu.handlePlayerInventoryClick(e);
         return e;
+    }
+
+    /** Un clic en el inventario del jugador; {@link com.sack.rpgroll.gui.listener.GUIListener} ya lo ha cancelado. */
+    InventoryClickEvent own(InventoryGUI menu, ClickType type, InventoryAction action) {
+        InventoryClickEvent e = mock(InventoryClickEvent.class);
+        when(e.getClick()).thenReturn(type);
+        when(e.getAction()).thenReturn(action);
+        menu.handlePlayerInventoryClick(e);
+        return e;
+    }
+
+    /** El cubo tiene que poder llegar al cursor: un clic sencillo en lo suyo es el del juego, y nada más. */
+    void ownInventoryKeepsSimpleClicks(InventoryGUI menu) {
+        verify(own(menu, ClickType.LEFT, InventoryAction.PICKUP_ALL)).setCancelled(false);
+        verify(own(menu, ClickType.RIGHT, InventoryAction.PLACE_ONE)).setCancelled(false);
+        verify(own(menu, ClickType.DOUBLE_CLICK, InventoryAction.COLLECT_TO_CURSOR), never()).setCancelled(false);
+        verify(own(menu, ClickType.NUMBER_KEY, InventoryAction.HOTBAR_SWAP), never()).setCancelled(false);
+        verify(own(menu, ClickType.SHIFT_LEFT, InventoryAction.MOVE_TO_OTHER_INVENTORY), never()).setCancelled(false);
     }
 
     /** Lo que hay en una ranura de la máquina, por ejemplo «RAW_IRON x5»; vacío si no hay nada. */

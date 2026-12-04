@@ -1,0 +1,76 @@
+# Purificadora (purifier) de RPGRoll-Utilities-Machines. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on, menu, craft, ticks, energy, import y recipes.
+#   Al reiniciar: crear o borrar archivos, enabled, type, tier, slots y fluids. /rpgu reload avisa si hay algo pendiente.
+#   Un model o un menu nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Las máquinas ya colocadas se quedan quietas con su contenido y un
+#   administrador las recupera con /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#   Bajar slots o fluids no borra nada: lo que quede fuera se guarda y vuelve si el tamaño vuelve (recover también lo entrega).
+#
+# Campos
+#   type        machine (máquina de recetas)
+#   enabled     false lo apaga sin borrar el archivo
+#   tier        1 a 3: búfer y transferencia de ese nivel en energy.yml de RPGRoll-Utilities
+#   name        nombre en es, en y pt_BR
+#   model, model_on, menu   opcionales: modelo apagado y encendido (item_model, "pack:modelo") y fondo del menú.
+#               Si faltan, los de este bloque o los genéricos de máquina
+#   slots       inputs y outputs de 1 a 6; one_per_ingredient: cada ingrediente en una sola ranura
+#   fluids      hasta dos depósitos de entrada (role: input) y dos de salida (role: output), de 1 a 1000000 mB; 1000 mB = un
+#               cubo. Cada uno lleva un solo fluido a la vez. Los fluidos y sus colores están en fluids.yml de RPGRoll-Utilities
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#   ticks       lo que tarda una operación, de 5 a 72000 (20 = 1 segundo)
+#   energy      RE de una operación; por tick, como mucho 1/20 del búfer de la máquina. Se cobra por tick y en enteros
+#               hacia arriba: si energy no es múltiplo de ticks, la operación gasta algo más de lo escrito
+#   import      además, recetas de otro sitio con esos ticks y esa energía: smelting (las de horno del juego) o
+#               compression (los comprimidos de Utilities). No salen en el recetario, y las de aquí mandan si gastan lo mismo
+#   recipes     ingredients, de 1 a 64 de cada uno y no más clases que inputs; output, que puede ser vanilla y si falta
+#               es el nombre de la receta; amount, 1 si falta. Cada receta puede llevar sus propios ticks y energy
+#               fluid_inputs    {fluido: mB} que gasta; uno por depósito de entrada
+#               fluid_outputs   {fluido: mB} que da; uno por depósito de salida. Sin output, la receta solo da fluidos
+#               catalyst        {fluido: mB} que tiene que haber dentro y no se gasta
+#               extra           salidas con suerte: [{item: dust_gold, amount: 1, chance: 0.1}]; chance, de 0 a 1
+#               Una receta puede no llevar ingredients si lleva fluid_inputs o catalyst. Si hay varias así, la máquina hace la
+#               primera que pueda; en su menú, un clic en el reloj elige cuál
+#   blocks.energy-multiplier y blocks.time-multiplier de config.yml multiplican energy y ticks de todos los bloques.
+#
+# Minúsculas = un id de Utilities (material, comprimido o dispositivo); MAYÚSCULAS = un material de Minecraft.
+#
+# Una receta que incumple una regla se omite y queda en el log con el primer motivo (/rpgu recipe validate):
+#   machine      import no es válido
+#   id, ingredients, output, amount, ticks, energy
+#   fluid        un fluido que no está en fluids.yml, o más mB o más fluidos de los que caben en los depósitos
+#   extra        extra no es válido
+#   yield        da más de max-yield-per-raw (4) por mineral bruto, contando las extra como si salieran siempre
+#   conflict     otra receta de esta máquina gasta las mismas cosas
+#   gain         con otras recetas daría vueltas sacando más de lo que se mete
+# Un archivo o un campo de bloque no válido omite el bloque entero (/rpgu blocks validate).
+#
+# Cuidado: "gain" conoce las recetas de Utilities y las de horno, pero no las de la mesa de crafteo del juego ni las de
+# otros plugins. Antes de bajar el coste de algo que se pueda deshacer en la mesa (bloques, pepitas), haz la cuenta.
+type: machine
+enabled: true
+tier: 3
+name:
+  es: "Purificadora"
+  en: "Purifier"
+  pt_BR: "Purificadora"
+slots: {inputs: 3, outputs: 6, one_per_ingredient: false}
+fluids: [{role: input, capacity: 8000}]
+craft: {tier: 3, ingredients: {casing_advanced: 2, crystal_energy: 1, GLASS: 4, circuit_advanced: 1}}
+ticks: 200
+energy: 10000
+recipes:
+  raw_iron: {ingredients: {RAW_IRON: 1}, fluid_inputs: {distilled_water: 1000}, output: dust_iron, amount: 3}
+  raw_gold: {ingredients: {RAW_GOLD: 1}, fluid_inputs: {distilled_water: 1000}, output: dust_gold, amount: 3}
+  raw_copper: {ingredients: {RAW_COPPER: 1}, fluid_inputs: {distilled_water: 1000}, output: dust_copper, amount: 3}
+  iron_ore: {ingredients: {IRON_ORE: 1}, fluid_inputs: {distilled_water: 1000}, output: dust_iron, amount: 3}
+  deepslate_iron_ore: {ingredients: {DEEPSLATE_IRON_ORE: 1}, fluid_inputs: {distilled_water: 1000}, output: dust_iron, amount: 3}
+  gold_ore: {ingredients: {GOLD_ORE: 1}, fluid_inputs: {distilled_water: 1000}, output: dust_gold, amount: 3}
+  deepslate_gold_ore: {ingredients: {DEEPSLATE_GOLD_ORE: 1}, fluid_inputs: {distilled_water: 1000}, output: dust_gold, amount: 3}
+  copper_ore: {ingredients: {COPPER_ORE: 1}, fluid_inputs: {distilled_water: 1000}, output: dust_copper, amount: 9}
+  deepslate_copper_ore: {ingredients: {DEEPSLATE_COPPER_ORE: 1}, fluid_inputs: {distilled_water: 1000}, output: dust_copper, amount: 9}

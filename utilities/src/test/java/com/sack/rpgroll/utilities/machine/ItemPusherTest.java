@@ -50,7 +50,7 @@ class ItemPusherTest {
     private final ItemPusher pusher = new ItemPusher(index,
             (a, b) -> DeviceListener.canAccess(a.owner, b.owner, b.access, trust, true)
                     && DeviceListener.canAccess(b.owner, a.owner, a.access, trust, true),
-            (a, b) -> moved.add(List.of(a, b)));
+            (a, b) -> moved.add(List.of(a, b)), (a, b) -> false);
     private final UUID owner = UUID.randomUUID();
     private final Device crusher = device(machine("crusher"), 0, owner);
     private final Device furnace = device(machine("furnace"), 1, owner);

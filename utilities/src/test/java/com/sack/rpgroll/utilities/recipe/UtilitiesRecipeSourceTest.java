@@ -9,6 +9,7 @@ import com.sack.rpgroll.utilities.materials.MaterialItems;
 import com.sack.rpgroll.utilities.materials.MaterialsConfig;
 import com.sack.rpgroll.utilities.recipe.UtilRecipe.Part;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -66,7 +67,7 @@ class UtilitiesRecipeSourceTest {
         },
                 new MaterialItems(null, new MaterialsConfig(Map.of(), List.of(), List.of()))::idOf,
                 i -> new UtilitiesItems(null).idOf(i).isPresent(), m -> stacks.of(m.name(), 1), stacks);
-        source = new UtilitiesRecipeSource(registry::get, items, this::station, lang, logger);
+        source = new UtilitiesRecipeSource(registry::get, items, this::station, lang, logger, r -> List.of(Component.text("nota de " + r.id())));
     }
 
     private RecipeStation station(String id) {
@@ -149,10 +150,26 @@ class UtilitiesRecipeSourceTest {
     @Test void machineRecipesShowTheirTimeAndNoTables() {
         List<RecipeEntry> entries = publish(machine("mill/a", 2, 2000, 100), machine("mill/b", 2, 0, 50));
 
-        assertEquals(List.of("menu.table.cost|energy|2,000", "recipe_viewer.time|seconds|5"), entries.get(0).notes());
-        assertEquals(List.of("recipe_viewer.time|seconds|2.5"), entries.get(1).notes());
+        assertEquals(List.of("menu.table.cost|energy|2,000", "recipe_viewer.time|seconds|5", "nota de mill/a"),
+                entries.get(0).notes());
+        assertEquals(List.of("recipe_viewer.time|seconds|2.5", "nota de mill/b"), entries.get(1).notes());
         assertEquals("utilities_mill", entries.get(0).station().id());
         assertEquals("rpgroll-utilities:mill/a", entries.get(0).id());
+    }
+
+    /** Un fluido va como un ítem más (su icono); así una receta que solo da líquido también se publica. */
+    @Test void fluidsAndExtrasAreShownAsItems() {
+        List<RecipeEntry> entries = publish(
+                new UtilRecipe("mill/wash", "mill", 3, 0, List.of(new Part("RAW_IRON", 1)), new Part("dust_iron", 2), 100, 20,
+                        Map.of("water", 1000L), Map.of("crude", 5L), Map.of("lava", 1000L),
+                        List.of(new UtilRecipe.Extra("dust_gold", 1, 0.1), new UtilRecipe.Extra("dust_iron", 1, 0.5))),
+                new UtilRecipe("mill/distill", "mill", 2, 0, List.of(), Part.EMPTY, 100, 20,
+                        Map.of("water", 1000L), Map.of("distilled", 1000L), Map.of(), List.of()));
+        assertEquals(List.of("RAW_IRON", "PAPER#fluid:lava", "PAPER#fluid:water"),
+                entries.get(0).inputs().stream().map(s -> stacks.kind(s.options().get(0))).toList());
+        assertEquals(List.of("PAPER#dust_iron", "PAPER#fluid:crude", "PAPER#dust_gold"),
+                entries.get(0).outputs().stream().map(stacks::kind).toList());
+        assertEquals(List.of("PAPER#fluid:distilled"), entries.get(1).outputs().stream().map(stacks::kind).toList());
     }
 
     private static UtilRecipe machine(String id, int tier, long energy, int ticks) {
@@ -204,14 +221,14 @@ class UtilitiesRecipeSourceTest {
 
         List<RecipeEntry> entries = publish(all.toArray(UtilRecipe[]::new));
 
-        assertEquals(106, entries.size());
-        assertEquals(106, entries.stream().map(RecipeEntry::id).distinct().count());
+        assertEquals(107, entries.size());
+        assertEquals(107, entries.stream().map(RecipeEntry::id).distinct().count());
         assertTrue(entries.stream().allMatch(e -> e.inputs().size() <= 9));
         assertEquals(List.of(), log);
     }
 
     @Test void aStationThatDoesNotExistSkipsItsRecipes() {
-        UtilitiesRecipeSource nobody = new UtilitiesRecipeSource(registry::get, items, id -> null, lang, logger);
+        UtilitiesRecipeSource nobody = new UtilitiesRecipeSource(registry::get, items, id -> null, lang, logger, r -> List.of());
         registry.set(new RecipeRegistry(List.of(table("a", 1, 0, new Part("IRON_INGOT", 1)))));
 
         assertEquals(List.of(), List.copyOf(nobody.recipes()));

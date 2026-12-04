@@ -53,7 +53,7 @@ primera venta espera a que estén las cinco.**
 | Parte | Máquinas | Contenido |
 |---|---:|---|
 | 4A | 5 | Motor de las máquinas, mejoras, caras y paso de ítems entre máquinas pegadas. Horno eléctrico, trituradora, fundidora, compactadora y prensa. Plan: `docs/superpowers/plans/2026-12-02-utilities-fase4a-maquinas.md` |
-| 4B | 8 | Fluidos (`core_fluids`) y las máquinas que los piden, con la lavadora y las salidas con probabilidad |
+| 4B | 8 | Fluidos (`core_fluids`) y las máquinas que los piden, con la lavadora y las salidas con probabilidad. Planes: `docs/superpowers/plans/2026-12-03-utilities-fase4b1-bloques-yaml.md` y `docs/superpowers/plans/2026-12-03-utilities-fase4b2-fluidos.md` |
 | 4C | 9 | El resto de máquinas de recetas |
 | 4D | 15 | Las que tocan el mundo, los ítems sueltos o las entidades |
 | 4E | 4 | Multibloques |

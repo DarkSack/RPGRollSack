@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class RecipesConfigTest {
     private static final Set<String> DEVICES = Set.of("energy_cable_t1", "energy_cable_t2", "energy_cable_t3",
-            "gen_coal", "gen_lava", "gen_biomass", "solar_panel", "energy_cell", "charging_station", "battery_bank",
+            "gen_coal", "gen_lava", "gen_biomass", "gen_combustion", "solar_panel", "energy_cell", "charging_station", "battery_bank",
             "accumulator_industrial", "station_industrial", "station_advanced", "battery_portable", "energy_meter");
     private static final Set<String> RESERVED = Set.of("station_tech_basic", "compress_dirt");
 
@@ -65,14 +65,14 @@ public class RecipesConfigTest {
     }
 
     @Test
-    void bundledFileHas45ValidRecipes() throws Exception {
+    void bundledFileHas46ValidRecipes() throws Exception {
         RecipesConfig c = bundled();
         assertEquals(List.of(), c.problems());
-        assertEquals(45, c.recipes().size());
+        assertEquals(46, c.recipes().size());
         for (int t = 1; t <= 3; t++) {
             int tier = t;
             List<UtilRecipe> of = c.recipes().stream().filter(r -> r.tier() == tier).toList();
-            assertEquals(t == 1 ? 22 : t == 2 ? 16 : 7, of.size());
+            assertEquals(t == 1 ? 22 : t == 2 ? 17 : 7, of.size());
             long energy = t == 1 ? 0 : t == 2 ? 1000 : 10000;
             assertTrue(of.stream().allMatch(r -> r.energy() == energy), "energía de T" + t);
         }

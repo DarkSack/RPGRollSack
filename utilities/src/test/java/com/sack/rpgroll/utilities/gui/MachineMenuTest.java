@@ -33,6 +33,10 @@ class MachineMenuTest extends MachineMenuFixture {
         }
     }
 
+    @Test void simpleClicksWorkInThePlayersInventory() {
+        ownInventoryKeepsSimpleClicks(machineMenu());
+    }
+
     @Test void unusedInputsAreFillerAndDoNothing() {
         MachineMenu menu = machineMenu(); // 3 entradas
         click(menu, 12, ClickType.LEFT, stacks.of("RAW_IRON", 5)); // la tercera sí
@@ -179,6 +183,78 @@ class MachineMenuTest extends MachineMenuFixture {
         click(menu, SLOTS[MachineType.OUTPUT + 3], ClickType.RIGHT, stacks.air());
         verify(player, never()).setItemOnCursor(any());
         assertEquals("PAPER#dust_iron x7", in(MachineType.OUTPUT + 3));
+        assertFalse(device.dirty);
+    }
+
+    @Test void onlyItsTanksAndBucketSlotsShow() {
+        machineMenu(); // una seca
+        for (int slot : new int[] {28, 29, 33, 34, 42, 43}) assertNull(top[slot], "casilla " + slot);
+
+        device = wetMachine("extruder", 8_000, 0, 4_000);
+        device.fluids.fill("water", 1_500, false);
+        fill(MachineType.BUCKET_OUT, "BUCKET", 3);
+        machineMenu();
+        assertEquals("menu.fluid.tank fluid Agua amount 1,500 capacity 8,000", names.get(top[28]));
+        assertNull(top[29]);
+        assertEquals("menu.fluid.tank fluid menu.fluid.empty amount 0 capacity 4,000", names.get(top[33]));
+        assertNull(top[34]);
+        assertEquals(3, top[43].getAmount());
+    }
+
+    @Test void bucketSlotsInAMachine() {
+        device = wetMachine("extruder", 8_000, 0, 0);
+        fill(MachineType.BUCKET_OUT, "BUCKET", 1);
+        MachineMenu menu = machineMenu();
+        click(menu, 42, ClickType.LEFT, stacks.of("WATER_BUCKET", 1));
+        assertEquals("WATER_BUCKET x1", in(MachineType.BUCKET_IN));
+        click(menu, 43, ClickType.LEFT, stacks.of("BUCKET", 1)); // de la salida solo se retira
+        assertEquals("BUCKET x1", in(MachineType.BUCKET_OUT));
+        clearInvocations(player);
+        click(menu, 43, ClickType.LEFT, stacks.air());
+        verify(player).setItemOnCursor(argThat(s -> "BUCKET".equals(stacks.kind(s))));
+        assertEquals("", in(MachineType.BUCKET_OUT));
+    }
+
+    @Test void bucketSlotsOfADryMachineDoNothing() {
+        fill(MachineType.BUCKET_OUT, "BUCKET", 1); // solo si antes tuvo depósitos
+        MachineMenu menu = machineMenu();
+        click(menu, 43, ClickType.LEFT, stacks.air());
+        verify(player, never()).setItemOnCursor(any());
+        assertEquals("BUCKET x1", in(MachineType.BUCKET_OUT));
+    }
+
+    @Test void bucketOnATankIconFillsIt() {
+        device = wetMachine("extruder", 8_000, 0, 0);
+        MachineMenu menu = machineMenu();
+        click(menu, 28, ClickType.SHIFT_LEFT, stacks.of("WATER_BUCKET", 1));
+        assertEquals(0, device.fluids.amount(0));
+        click(menu, 28, ClickType.LEFT, stacks.of("WATER_BUCKET", 1));
+        assertEquals(1_000, device.fluids.amount(0));
+        verify(player).setItemOnCursor(argThat(s -> "BUCKET".equals(stacks.kind(s))));
+        assertEquals("menu.fluid.tank fluid Agua amount 1,000 capacity 8,000", names.get(top[28]));
+    }
+
+    /** El reloj recorre «automática» y cada receta sin ingredientes. */
+    @Test void clockPicksAFreeRecipe() {
+        device = wetMachine("extruder", 8_000, 0, 1_000);
+        MachineMenu menu = machineMenu();
+        assertEquals(List.of("menu.machine.pick recipe menu.machine.pick_auto", "menu.machine.pick_hint"), lores.get(top[PROGRESS]));
+        click(menu, PROGRESS, ClickType.LEFT, stacks.air());
+        assertEquals("extruder/cobble", device.data(MachineType.PICK));
+        assertTrue(device.dirty);
+        assertEquals("menu.machine.pick recipe item.COBBLESTONE", lores.get(top[PROGRESS]).get(0));
+        click(menu, PROGRESS, ClickType.RIGHT, stacks.air());
+        assertEquals("extruder/steam", device.data(MachineType.PICK));
+        assertEquals("menu.machine.pick recipe item.PAPER#fluid:steam", lores.get(top[PROGRESS]).get(0)); // solo da un fluido
+        click(menu, PROGRESS, ClickType.LEFT, stacks.air());
+        assertNull(device.data(MachineType.PICK));
+    }
+
+    @Test void clockDoesNothingWithoutFreeRecipes() {
+        MachineMenu menu = machineMenu();
+        assertNull(lores.get(top[PROGRESS]));
+        click(menu, PROGRESS, ClickType.LEFT, stacks.air());
+        assertNull(device.data(MachineType.PICK));
         assertFalse(device.dirty);
     }
 }

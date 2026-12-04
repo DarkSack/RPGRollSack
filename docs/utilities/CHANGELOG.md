@@ -5,6 +5,47 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 
 ## Sin publicar
 
+### Fase 4B-2 (sin publicar): fluidos
+
+Líquidos virtuales en mB (1 000 = un cubo) para las máquinas, con tanques, bomba y ocho máquinas nuevas. Ninguno de los dos
+plugins está a la venta. Resultados en `QA.md`, «Fase 4B-2».
+
+**En la base**
+
+- `fluids.yml`: agua, lava, agua destilada, crudo, combustible y hierro, oro y cobre fundidos. Se pueden cambiar, quitar o
+  añadir, con `/rpgu reload`.
+- Tres tanques (16 000, 64 000 y 256 000 mB) y una bomba, como archivos de `plugins/RPGRoll-Utilities/blocks/`. Tipos nuevos de
+  bloque: `tank` y `pump`.
+- La bomba quita fuentes de agua y lava de su zona. Solo trabaja con su dueño conectado y donde él podría romper un bloque.
+- El líquido pasa por las mismas caras que los ítems. Cuánto pasa en cada empuje depende del nivel (`fluid-transfer` en
+  `energy.yml`).
+- Cubos: cada bloque con depósitos tiene una ranura para el cubo que entra y otra para el que sale. También vale un clic en el
+  icono del depósito con el cubo en la mano del menú.
+- Generador de combustión (T2): 100 RE/t. El generador de lava admite lava por las caras, además de cubos.
+- Con el menú de un dispositivo abierto ya se puede coger y dejar un ítem en el inventario propio con un clic simple. Antes se
+  cancelaba todo menos Mayús+clic.
+
+**En las máquinas**
+
+- Ocho nuevas: lavadora de minerales, purificadora, destilador, extrusora, licuadora, solidificadora, refinadora y
+  cristalizadora.
+- Campos nuevos en `blocks/*.yml`: `fluids` (los depósitos) y, en cada receta, `fluid_inputs`, `fluid_outputs`, `catalyst` (tiene
+  que estar, no se gasta) y `extra` (salidas con suerte). Una receta puede no llevar ítems: se elige con un clic en el reloj.
+- `max-yield-per-raw` en `recipes.yml` de la base: lo más que puede dar una receta por cada mineral bruto (4).
+- Los dos recetarios enseñan los fluidos, los catalizadores y la suerte de cada salida.
+- API: `FluidHandler`, `FluidRole` y `TankSpec`; `DeviceType.tanks()` y `acceptsFluid`, `DeviceView.fluids()` y los depósitos de
+  `MachineSpec`.
+
+**Nota de actualización**
+
+- La base de datos pasa sola a la versión 2 del núcleo (tabla `u_device_fluid`), con una copia previa en `backups/`
+  (solo SQLite). Un jar anterior no abre la base ya migrada: para volver atrás hay que restaurar esa copia.
+- Los archivos nuevos (`fluids.yml`, `blocks/` de la base y los ocho de Machines) se copian solos. Los `recipes.yml`,
+  `energy.yml` y `config.yml` que ya existan no se tocan. A `energy.yml` y a `max-yield-per-raw` les vale el valor de serie. La
+  receta del generador de combustión hay que añadirla a mano en `recipes.yml` de RPGRoll-Utilities, en `recipes:`:
+  `gen_combustion: {tier: 2, ingredients: {casing_industrial: 1, motor: 1, piston_industrial: 2, BUCKET: 1, circuit_advanced: 1}}`.
+- El paquete de recursos cambia: hay que volver a publicarlo (`/srp publish`).
+
 ### Fase 4B-1 (sin publicar): bloques en YAML
 
 Cada máquina de RPGRoll-Utilities-Machines es ahora un archivo de `plugins/RPGRoll-Utilities-Machines/blocks/` que el

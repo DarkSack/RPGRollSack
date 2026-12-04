@@ -20,3 +20,10 @@ menus:
 # Herramientas de diagnóstico para admins. test-devices registra el dispositivo debug_buffer (cuenta ticks; no usar en producción).
 debug:
   test-devices: false
+
+# Bloques de la carpeta blocks/ (uno por archivo). Se aplica con /rpgu reload.
+blocks:
+  # Multiplica la energía (energy) de las máquinas de blocks/ y de sus recetas; se redondea hacia arriba.
+  energy-multiplier: 1.0
+  # Multiplica el tiempo (ticks) de las máquinas de blocks/ y de sus recetas; se redondea al más cercano.
+  time-multiplier: 1.0

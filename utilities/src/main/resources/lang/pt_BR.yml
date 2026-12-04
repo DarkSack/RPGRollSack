@@ -28,6 +28,8 @@ device:
     name: "Gerador de lava"
   gen_biomass:
     name: "Gerador de biomassa"
+  gen_combustion:
+    name: "Gerador a combustão"
   energy_cell:
     name: "Célula de energia"
   battery_bank:
@@ -137,6 +139,15 @@ menu:
     stopped: "&cParada: &f{state}"
     faces: "&eFaces"
     faces_hint: "&7Clique para escolher por onde entra e por onde sai."
+    pick: "&7Receita: &f{recipe}"
+    pick_auto: "Automática"
+    pick_hint: "&7Clique para escolher outra."
+  fluid:
+    title: "{type}"
+    tank: "&b{fluid}: &f{amount} / {capacity} mB"
+    empty: "Vazio"
+    unknown: "?"
+    hint: "&7Clique com um balde no cursor para encher ou esvaziar."
   faces:
     title: "Faces da máquina"
     face: "&e{face}: &f{mode}"
@@ -195,7 +206,7 @@ rpgu:
   unknown_type: "&cTipo de dispositivo desconhecido: {type}"
   db_error: "&cErro do banco de dados; veja o console."
   reload:
-    done: "&aRecarregado (config, idioma, desempenho, segurança, receitas e menus). storage.yml exige reinício."
+    done: "&aRecarregado (config, idioma, desempenho, segurança, fluidos, receitas e menus). storage.yml exige reinício."
     error: "&cNão foi possível recarregar: {error}"
   debug:
     "on": "&eRegistro detalhado ativado."
@@ -226,6 +237,7 @@ rpgu:
     storage: "storage.yml type: '{value}' não é sqlite nem mysql."
     performance: "performance.yml: os orçamentos devem ser positivos e os limites crescentes."
     energy: "energy.yml: '{key}' não é válido; usa-se o valor padrão."
+    fluids: "fluids.yml: '{key}' não é válido; esse fluido é ignorado."
     lang_missing: "Falta o texto {key}."
     recipe:
       id: "{file}: '{recipe}' tem um id inválido ou reservado; ignorada."
@@ -239,13 +251,21 @@ rpgu:
       ticks: "{file}: '{recipe}' não tem um tempo inteiro de 5 a 72000 ticks; ignorada."
       conflict: "{file}: '{recipe}' usa os mesmos ingredientes que outra receita da sua máquina; ignorada."
       gain: "{file}: '{recipe}' fecha um ciclo de receitas que cria itens; ignorada."
+      fluid: "{file}: '{recipe}' tem um fluido que não existe, uma quantidade que não cabe no tanque ou mais fluidos que tanques; ignorada."
+      extra: "{file}: '{recipe}' tem saídas extras inválidas (quantidade de 1 a 64 e chance maior que 0 e no máximo 1, e devem caber nas saídas); ignorada."
+      yield: "{file}: '{recipe}' dá mais por minério bruto do que max-yield-per-raw (um inteiro a partir de 1) permite; ignorada."
       yaml: "{file}: não foi possível ler o arquivo ou falta a seção 'recipes' ou 'machines' (deve ser um mapa; {} se não houver receitas)."
     block:
       yaml: "{file}: o arquivo não pôde ser lido como YAML; o bloco '{id}' é ignorado."
       id: "{file}: '{id}' não é um id válido (minúsculas, números e _); ignorado."
-      type: "{file}: '{id}' não tem um type que exista (machine); ignorado."
+      type: "{file}: '{id}' não tem um type que exista (machine, tank, pump); ignorado."
       tier: "{file}: '{id}' não tem um tier inteiro de 1 a 3; ignorado."
       slots: "{file}: '{id}' precisa de slots.inputs, e inputs e outputs inteiros de 1 a 6; ignorado."
+      fluids: "{file}: '{id}' tem fluids inválidos (role input ou output, capacity de 1 a 1000000 e no máximo 2 de cada); ignorado."
+      capacity: "{file}: '{id}' não tem uma capacity inteira dentro dos limites do seu tipo; ignorado."
+      radius: "{file}: '{id}' tem um radius inválido (horizontal de 1 a 16 e down de 1 a 64); ignorado."
+      interval: "{file}: '{id}' não tem um interval inteiro de 1 a 1200; ignorado."
+      energy: "{file}: '{id}' não tem uma energy inteira de 0 ao buffer do seu nível; ignorado."
       name: "{file}: '{id}' tem um name que não é um mapa de textos (es, en, pt_BR); ignorado."
       model: "{file}: '{id}' tem um model ou model_on que não é uma chave como 'pack:modelo'; ignorado."
       menu: "{file}: '{id}' tem um menu inválido (minúsculas, números e _); ignorado."
@@ -255,6 +275,7 @@ rpgu:
   blocks:
     restart_pending: "{ids}: estas mudanças de blocks/ valem depois de reiniciar o servidor."
     hidden_content: "{type}: {count} máquinas têm itens em espaços que o arquivo não tem mais. Não são apagados: voltam se os espaços voltarem, e /rpgu machine recover os entrega."
+    hidden_fluids: "{type}: {count} máquinas têm líquido em tanques que o arquivo não tem mais. Não é apagado: volta se os tanques voltarem."
   backup:
     done: "&aCópia criada: &f{name}"
     failed: "&cNão foi possível copiar: {error}"
@@ -448,5 +469,10 @@ material:
   compressed_cobbled_deepslate_x5:
     name: "Pedregulho de ardósia compactado ×5"
 recipe_viewer:
+  fluid: "&b{fluid}"
+  fluid_in: "&7Gasta: &f{fluid} {amount} mB"
+  catalyst: "&7Precisa ter dentro, sem gastar: &f{fluid} {amount} mB"
+  fluid_out: "&7Dá: &f{fluid} {amount} mB"
+  extra: "&7+{amount} &f{item} &7({chance}% de chance)"
   time: "&7Tempo: &f{seconds} s"
   higher_tables: "&7Também nas mesas superiores"

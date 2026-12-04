@@ -1,8 +1,9 @@
 package com.sack.rpgroll.utilities.machine;
 
+import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.DeviceView;
 
-/** Qué hace cada cara de una máquina, en el orden de {@code BlockPos.neighbours()}: N, S, E, W, UP, DOWN. */
+/** Qué hace cada cara de una máquina o de un dispositivo con depósitos, en el orden de {@code BlockPos.neighbours()}: N, S, E, W, UP, DOWN. */
 public final class Faces {
     public enum Mode { IN, OUT, OFF }
 
@@ -11,6 +12,11 @@ public final class Faces {
     private static final String DEFAULT = "IIIIII";
 
     private Faces() {}
+
+    /** Si sus caras cuentan; las de los demás admiten siempre y no sacan nada. */
+    public static boolean has(DeviceType t) {
+        return t instanceof MachineType || !t.tanks().isEmpty();
+    }
 
     public static Mode mode(DeviceView d, int face) {
         return Mode.values()[LETTERS.indexOf(read(d).charAt(face))];

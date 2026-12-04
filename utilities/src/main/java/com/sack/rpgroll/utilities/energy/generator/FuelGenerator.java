@@ -28,6 +28,9 @@ abstract class FuelGenerator implements DeviceType {
     /** Ticks de quemado que da este ítem; 0 si no es combustible. */
     abstract long burnTicks(Material m);
 
+    /** Ticks de quemado de su depósito, cuando no queda ningún ítem; los quita de él. */
+    long drink(DeviceView d) { return 0; }
+
     /** Lo que sobra al consumir el ítem (el cubo vacío de la lava); null si nada. */
     Material leftover(Material m) { return null; }
 
@@ -57,7 +60,7 @@ abstract class FuelGenerator implements DeviceType {
         long left = elapsed;
         long produced = 0;
         while (left > 0 && space >= rate) {
-            if (burn <= 0 && (burn = consume(d)) <= 0) {
+            if (burn <= 0 && (burn = consume(d)) <= 0 && (burn = drink(d)) <= 0) {
                 burn = 0;
                 break;
             }

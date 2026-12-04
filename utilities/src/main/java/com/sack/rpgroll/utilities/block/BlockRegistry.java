@@ -20,6 +20,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.IntToLongFunction;
 import java.util.logging.Logger;
 
 /**
@@ -28,7 +29,6 @@ import java.util.logging.Logger;
  * su última versión buena. Solo hilo principal, menos {@link #look}.
  */
 public final class BlockRegistry {
-    private static final String GENERIC = "machine_generic";
     private static final String PACK = "resourcepack/assets/rpgroll_utilities/";
 
     /** Lo que deja una recarga: ids con cambios que piden reiniciar y con el aspecto cambiado. */
@@ -54,6 +54,7 @@ public final class BlockRegistry {
     }
 
     private final Logger log;
+    private final IntToLongFunction energy;
     private final Map<Plugin, Owner> owners = new LinkedHashMap<>();
     private final Map<String, Owner> claimed = new HashMap<>();
     private final Map<String, BlockDef> defs = new HashMap<>();
@@ -63,8 +64,10 @@ public final class BlockRegistry {
     private volatile Map<String, BlockLook> looks = Map.of();
     private volatile String locale = "es";
 
-    public BlockRegistry(Logger log) {
+    /** @param energy el búfer de un nivel */
+    public BlockRegistry(Logger log, IntToLongFunction energy) {
         this.log = log;
+        this.energy = energy;
     }
 
     /**
@@ -242,7 +245,7 @@ public final class BlockRegistry {
                 continue;
             }
             paths.put(f.id(), prefix + f.path());
-            BlockFile.Result r = BlockFile.parse(f.id(), y);
+            BlockFile.Result r = BlockFile.parse(f.id(), y, energy);
             if (r.def() == null) {
                 problems.add(new Problem(prefix + f.path(), f.id(), r.reason()));
                 bad.add(f.id());
@@ -256,12 +259,13 @@ public final class BlockRegistry {
 
     private static BlockLook look(Owner o, BlockDef d) {
         String id = d.id();
+        BlockLook generic = BlockLook.generic(d.type(), d.tanks().stream().anyMatch(t -> t.capacity() > 0));
         String model = Objects.requireNonNullElseGet(d.model(), () -> o.jar.has(PACK + "items/" + id + ".json")
-                ? "rpgroll_utilities:" + id : "rpgroll_utilities:" + GENERIC);
+                ? "rpgroll_utilities:" + id : generic.model());
         String on = Objects.requireNonNullElseGet(d.modelOn(), () -> o.jar.has(PACK + "items/" + id + "_on.json")
-                ? "rpgroll_utilities:" + id + "_on" : "rpgroll_utilities:" + GENERIC + "_on");
+                ? "rpgroll_utilities:" + id + "_on" : generic.modelOn());
         String menu = Objects.requireNonNullElseGet(d.menu(), () -> o.jar.has(PACK + "font/menus/machine_" + id + ".json")
-                ? "machine_" + id : GENERIC);
+                ? "machine_" + id : generic.menu());
         return new BlockLook(model, on, menu);
     }
 }

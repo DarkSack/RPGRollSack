@@ -40,7 +40,7 @@ class ResourcePackTest {
         Set<String> keys = new TreeSet<>();
         // DebugBufferType no entra: solo se registra si un admin activa debug.test-devices y no lleva arte.
         EnergyConfig energy = EnergyConfig.load(yaml("/energy.yml"));
-        for (DeviceType t : Stream.concat(UtilitiesPlugin.energyTypes(energy, null, null, null).stream(),
+        for (DeviceType t : Stream.concat(UtilitiesPlugin.energyTypes(energy, null, null, null, null, null).stream(),
                 TableType.all(energy).stream()).toList()) {
             keys.add(t.id());
             for (DeviceState s : DeviceState.values()) {
@@ -160,6 +160,37 @@ class ResourcePackTest {
         for (String f : List.of("items/" + id + ".json", "items/" + id + "_on.json", "font/menus/" + id + ".json")) {
             assertFalse(Files.exists(machines.resolve(f)), "el pack de Machines taparía " + f);
         }
+    }
+
+    /** Los bloques de fluidos de la base y los respaldos del tanque y la bomba, apagados y encendidos, distintos. */
+    @Test
+    void fluidBlocksHaveBothModels() throws IOException {
+        for (String id : List.of("tank_basic", "tank_industrial", "tank_advanced", "pump", "gen_combustion", "tank_generic",
+                "pump_generic")) {
+            for (String m : List.of(id, id + "_on")) {
+                assertTrue(Files.isRegularFile(ASSETS.resolve("items/" + m + ".json")), "falta items/" + m);
+                assertTrue(Files.isRegularFile(ASSETS.resolve("models/item/" + m + ".json")), "falta models/item/" + m);
+                assertTrue(Files.isRegularFile(ASSETS.resolve("textures/item/" + m + ".png")), "falta textures/item/" + m);
+            }
+            assertNotEquals(-1, Files.mismatch(ASSETS.resolve("textures/item/" + id + ".png"),
+                    ASSETS.resolve("textures/item/" + id + "_on.png")), id + ": los dos estados se ven iguales");
+        }
+    }
+
+    /** El icono de un fluido toma su color de custom_model_data (FluidIcons); el líquido es la capa 0, la única que se tiñe. */
+    @Test
+    void fluidIconIsTintedFromCustomModelData() throws IOException {
+        JsonObject model = read(ASSETS.resolve("items/fluid.json")).getAsJsonObject("model");
+        JsonArray tints = model.getAsJsonArray("tints");
+        assertEquals(1, tints.size());
+        JsonObject tint = tints.get(0).getAsJsonObject();
+        assertEquals("minecraft:custom_model_data", tint.get("type").getAsString());
+        assertEquals(0, tint.get("index").getAsInt());
+        assertTrue(tint.has("default"), "sin default, el cliente no carga el modelo");
+        JsonObject layers = read(ASSETS.resolve("models/" + path(model.get("model").getAsString()) + ".json"))
+                .getAsJsonObject("textures");
+        assertEquals(Set.of("layer0", "layer1"), layers.keySet());
+        assertFalse(read(ASSETS.resolve("items/fluid_empty.json")).getAsJsonObject("model").has("tints"));
     }
 
     private static void collectModels(JsonElement e, List<String> out) {

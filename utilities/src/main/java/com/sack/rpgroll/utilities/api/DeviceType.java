@@ -27,4 +27,8 @@ public interface DeviceType {
     default boolean accepts(DeviceView device, int slot, ItemStack item) { return accepts(slot, item); }
     default boolean plainDrop() { return false; }         // true = al romperlo sale create(type,1) y se borra la fila
     default float displayScale() { return 1.002f; }       // tamaño del display; 1.002 no parpadea contra el portador
+    /** Sus depósitos de fluido, con índices fijos; vacío = sin fluidos. */
+    default java.util.List<TankSpec> tanks() { return java.util.List.of(); }
+    /** Si un depósito admite ese fluido (además de su papel y su capacidad). */
+    default boolean acceptsFluid(DeviceView device, int tank, String fluid) { return true; }
 }

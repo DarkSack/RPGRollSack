@@ -15,6 +15,8 @@ import java.util.Set;
 /** Las recetas de cada máquina (las suyas y las importadas), listas para consultarse en cada tick. */
 public final class MachineRecipes {
     private final Map<String, List<UtilRecipe>> byMachine = new HashMap<>();
+    private final Map<String, List<UtilRecipe>> free = new HashMap<>();
+    private final Map<String, Set<String>> fluids = new HashMap<>();
     private final Map<String, Set<String>> ingredients = new HashMap<>();
     private final Map<String, UtilRecipe> byId = new HashMap<>();
 
@@ -22,7 +24,10 @@ public final class MachineRecipes {
     public MachineRecipes(List<UtilRecipe> all) {
         for (UtilRecipe r : all) {
             if (r.ticks() <= 0) continue;
-            byMachine.computeIfAbsent(r.station(), k -> new ArrayList<>()).add(r);
+            (r.free() ? free : byMachine).computeIfAbsent(r.station(), k -> new ArrayList<>()).add(r);
+            Set<String> f = fluids.computeIfAbsent(r.station(), k -> new HashSet<>());
+            f.addAll(r.fluidInputs().keySet());
+            f.addAll(r.catalyst().keySet());
             Set<String> keys = ingredients.computeIfAbsent(r.station(), k -> new HashSet<>());
             for (Part p : r.inputs()) keys.add(p.key());
             byId.put(r.id(), r);
@@ -31,9 +36,19 @@ public final class MachineRecipes {
         byMachine.values().forEach(l -> l.sort(Comparator.comparingInt(r -> -r.inputs().size())));
     }
 
-    /** Primero las que piden más ingredientes: con A y A + B, si hay B se hace la segunda. */
+    /** Las que piden ítems; primero las que piden más ingredientes: con A y A + B, si hay B se hace la segunda. */
     public List<UtilRecipe> of(String machine) {
         return Collections.unmodifiableList(byMachine.getOrDefault(machine, List.of()));
+    }
+
+    /** Las que no piden ítems (solo fluidos o catalizador), en el orden de carga. */
+    public List<UtilRecipe> free(String machine) {
+        return Collections.unmodifiableList(free.getOrDefault(machine, List.of()));
+    }
+
+    /** Los fluidos que pide alguna receta de la máquina, para gastar o como catalizador. */
+    public Set<String> fluids(String machine) {
+        return Collections.unmodifiableSet(fluids.getOrDefault(machine, Set.of()));
     }
 
     /** Todas las claves que gasta alguna receta de la máquina. */

@@ -37,6 +37,15 @@ class LangKeysTest {
         }
     }
 
+    @Test void everyGeneratorHasAName() throws Exception {
+        for (String locale : new String[] {"es", "en", "pt_BR"}) {
+            YamlConfiguration y = load(locale);
+            for (String id : List.of("gen_coal", "gen_lava", "gen_biomass", "gen_combustion", "solar_panel")) {
+                assertNotNull(y.getString("device." + id + ".name"), locale + " " + id);
+            }
+        }
+    }
+
     /** Las claves del menú de las mesas, con sus marcadores; el color de cada ingrediente dice si alcanza. */
     @Test void tableMenuTextsExistInAllLocales() throws Exception {
         Map<String, List<String>> keys = new LinkedHashMap<>();
@@ -103,11 +112,19 @@ class LangKeysTest {
     @Test void recipeTextsExistInAllLocales() throws Exception {
         Map<String, List<String>> keys = new LinkedHashMap<>();
         for (String reason : List.of("id", "tier", "ingredients", "output", "amount", "energy", "cycle", "machine",
-                "ticks", "conflict", "gain")) {
+                "ticks", "conflict", "gain", "fluid", "extra", "yield")) {
             keys.put("rpgu.validate.recipe." + reason, List.of("{file}", "{recipe}"));
         }
         keys.put("rpgu.validate.recipe.yaml", List.of("{file}"));
+        keys.put("rpgu.validate.fluids", List.of("{key}"));
+        for (String reason : List.of("yaml", "id", "type", "tier", "slots", "fluids", "capacity", "radius", "interval", "energy",
+                "name", "model", "menu", "craft", "enabled", "duplicate")) {
+            keys.put("rpgu.validate.block." + reason, List.of("{file}", "{id}"));
+        }
+        keys.put("rpgu.blocks.hidden_fluids", List.of("{type}", "{count}"));
         keys.put("recipe_viewer.time", List.of("{seconds}"));
+        for (String k : List.of("fluid_in", "catalyst", "fluid_out")) keys.put("recipe_viewer." + k, List.of("{fluid}", "{amount}"));
+        keys.put("recipe_viewer.extra", List.of("{item}", "{amount}", "{chance}"));
         for (String k : List.of("recipe_viewer.higher_tables", "rpgu.usage_recipe")) {
             keys.put(k, List.of());
         }
@@ -130,6 +147,13 @@ class LangKeysTest {
         keys.put("menu.machine.operations", List.of("{count}"));
         keys.put("menu.machine.power", List.of("{energy}"));
         keys.put("menu.machine.stopped", List.of("{state}"));
+        keys.put("menu.machine.pick", List.of("{recipe}"));
+        keys.put("menu.fluid.tank", List.of("{fluid}", "{amount}", "{capacity}"));
+        keys.put("menu.fluid.title", List.of("{type}"));
+        for (String k : List.of("menu.machine.pick_auto", "menu.machine.pick_hint", "menu.fluid.empty", "menu.fluid.unknown",
+                "menu.fluid.hint")) {
+            keys.put(k, List.of());
+        }
         keys.put("menu.faces.face", List.of("{face}", "{mode}"));
         keys.put("menu.faces.neighbour", List.of("{type}"));
         for (String k : List.of("menu.machine.faces", "menu.machine.faces_hint", "menu.faces.title", "menu.faces.nobody",

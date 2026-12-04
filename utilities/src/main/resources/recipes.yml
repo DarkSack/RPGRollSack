@@ -22,6 +22,11 @@ energy:
   2: 1000
   3: 10000
 
+# max-yield-per-raw: lo más que puede dar una receta de máquina por cada mineral bruto (RAW_IRON y los demás; un bloque
+# de mineral bruto cuenta como 9), sumando las salidas extra como si siempre salieran. Una receta que lo supera se omite
+# con el motivo "yield". Los bloques de mineral (IRON_ORE...) no cuentan: sueltan varios brutos.
+max-yield-per-raw: 4
+
 recipes:
   # Mesa tecnológica básica (T1), sin energía
   dust_iron: {tier: 1, ingredients: {IRON_INGOT: 1}}
@@ -63,6 +68,7 @@ recipes:
   casing_industrial: {tier: 2, ingredients: {casing_basic: 1, plate_industrial: 4, screw: 4}}
   energy_cable_t2: {tier: 2, ingredients: {wire: 4, alloy_conductive: 1, CLAY_BALL: 1}, amount: 4}
   battery_bank: {tier: 2, ingredients: {casing_industrial: 1, cell_component: 4, circuit_advanced: 1, alloy_conductive: 2}}
+  gen_combustion: {tier: 2, ingredients: {casing_industrial: 1, motor: 1, piston_industrial: 2, BUCKET: 1, circuit_advanced: 1}}
   station_advanced: {tier: 2, ingredients: {casing_industrial: 2, circuit_advanced: 2, motor: 2, piston_industrial: 2, alloy_reinforced: 2}}
 
   # Mesa avanzada (T3)

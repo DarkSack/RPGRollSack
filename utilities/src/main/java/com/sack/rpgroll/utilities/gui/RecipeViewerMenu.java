@@ -48,6 +48,7 @@ public final class RecipeViewerMenu extends InventoryGUI {
     private final Supplier<RecipeRegistry> recipes;
     private final RecipeItems items;
     private final Function<String, ItemStack> stationIcon;
+    private final Function<UtilRecipe, List<Component>> notes;
     private final ChatPromptManager prompts;
     private String query;
     private int page;
@@ -58,13 +59,15 @@ public final class RecipeViewerMenu extends InventoryGUI {
     private String detailKey;
     private boolean uses;
 
+    /** @param notes los fluidos y las salidas con suerte de una receta de máquina */
     public RecipeViewerMenu(Player player, LangManager lang, Supplier<RecipeRegistry> recipes, RecipeItems items,
-            Function<String, ItemStack> stationIcon, ChatPromptManager prompts, String query) {
+            Function<String, ItemStack> stationIcon, Function<UtilRecipe, List<Component>> notes, ChatPromptManager prompts, String query) {
         super(player, MenuSkin.get(MainMenu.MODULE).title(ID, lang.component("menu.recipes.title")), 54);
         this.lang = lang;
         this.recipes = recipes;
         this.items = items;
         this.stationIcon = stationIcon;
+        this.notes = notes;
         this.prompts = prompts;
         this.query = query == null ? "" : query.trim();
     }
@@ -136,11 +139,12 @@ public final class RecipeViewerMenu extends InventoryGUI {
     private Map<String, ItemStack> matching() {
         Map<String, ItemStack> out = new LinkedHashMap<>();
         for (UtilRecipe r : recipes.get().all()) {
-            String key = r.output().key();
+            Part main = r.shownOutputs().get(0);
+            String key = main.key();
             if (out.containsKey(key) || !r.allowed(player)) {
                 continue;
             }
-            ItemStack icon = items.icon(r.output());
+            ItemStack icon = items.icon(main);
             if (!STACKS.empty(icon) && RecipeRegistry.matches(query,
                     PlainTextComponentSerializer.plainText().serialize(TableMenu.name(STACKS, icon, key)), key)) {
                 out.put(key, icon);
@@ -158,13 +162,14 @@ public final class RecipeViewerMenu extends InventoryGUI {
         for (int slot : GRID) {
             setItem(slot, null); // vacías de verdad: el relleno parecería un ingrediente
         }
-        List<Part> inputs = drawn.inputs();
+        List<Part> inputs = drawn.shownInputs();
         // shortcut: una receta sin orden con más de 9 entradas enseña solo las 9 primeras; ampliar si llega alguna.
         for (int i = 0; i < Math.min(GRID.length, inputs.size()); i++) {
             Part p = inputs.get(i);
             content(GRID[i], p.key(), items.icon(p)); // un hueco o una clave que no se crea queda vacío
         }
-        content(OUTPUT, drawn.output().key(), items.icon(drawn.output()));
+        Part main = drawn.shownOutputs().get(0);
+        content(OUTPUT, main.key(), items.icon(main));
         setItem(STATION, station(pos + 1, options.size()));
         if (pos > 0) {
             setItem(PREV, arrow("menu.recipes.prev"));
@@ -195,6 +200,7 @@ public final class RecipeViewerMenu extends InventoryGUI {
             }
             if (drawn.ticks() > 0) {
                 lore.add(lang.component("recipe_viewer.time", "seconds", drawn.seconds()));
+                lore.addAll(notes.apply(drawn));
             }
         }
         lore.add(lang.component("menu.recipes.counter", "n", n, "total", total));
@@ -206,7 +212,7 @@ public final class RecipeViewerMenu extends InventoryGUI {
     private List<UtilRecipe> options(String key, boolean uses) {
         RecipeRegistry registry = recipes.get();
         return (uses ? registry.using(key) : registry.making(key)).stream()
-                .filter(r -> r.allowed(player) && !STACKS.empty(items.icon(r.output()))).toList();
+                .filter(r -> r.allowed(player) && !STACKS.empty(items.icon(r.shownOutputs().get(0)))).toList();
     }
 
     /** Dónde está la receta dibujada entre las de ahora; -1 si ya no existe, cambió o se negó. */

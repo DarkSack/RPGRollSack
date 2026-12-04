@@ -28,10 +28,24 @@ combustible del mismo nivel.
   nivel; los cables, su transferencia.
 - Carbón: 20 RE/t, 1600 ticks por carbón o carbón vegetal y 16 000 por bloque de carbón.
 - Solar: 4 RE/t de día (0–12 000), con luz de cielo 15 encima y sin tormenta.
-- Lava: 40 RE/t; un cubo da 20 000 RE (500 ticks) y devuelve el cubo vacío. Los mB llegarán con `core_fluids`.
+- Lava: 40 RE/t; un cubo da 20 000 RE (500 ticks) y devuelve el cubo vacío. Desde la 4B-2, 1 000 mB de su depósito dan lo mismo.
 - Biomasa: 10 RE/t, 200 ticks por ítem de la lista `biomass.items`.
 - Red: reparte cada 10 ticks (`network.interval-ticks`) y sin pérdida (`network.loss-percent: 0`).
 - Compresión: x1 = 9 bloques y cada nivel, 9 del anterior (x5 = 59 049). Descomprimir devuelve exactamente 9.
+
+**Generador de combustión T2 (4B-2).** 100 RE/t y 1 mB de `fuel` por tick: 1 000 mB dan 100 000 RE. La cuenta de la cadena, por
+carbón:
+
+| Paso | Entra | Sale | RE |
+|---|---|---|---:|
+| Licuadora | 1 carbón | 500 mB de crudo | −4 000 |
+| Refinadora | 500 mB de crudo | 500 mB de combustible | −4 000 |
+| Generador de combustión | 500 mB de combustible | — | +50 000 |
+| **Neto** | 1 carbón | — | **42 000** |
+
+El mismo carbón en el generador de carbón da 32 000 RE, así que la cadena rinde un 31 % más. Un bloque de carbón da 378 000 RE
+por la cadena y 320 000 quemado. La biomasa no da crudo: ninguna fuente renovable entra en esta cadena. Lo comprueba
+`MachinesYmlTest.chainBeatsCoal`.
 
 ## 2. Consumo de máquinas
 
@@ -48,6 +62,23 @@ Fórmula base: `consumo_por_tick × duración_ticks = energía_por_operación`.
 | Fundidora de aleaciones | T2 | 200 t | 4 000 | 20 |
 | Compactadora | T2 | 40 t | 400 | 10 |
 | Prensa industrial | T2 | 80 t | 1 600 | 20 |
+
+**Máquinas de la 4B-2, con fluidos.** Cada depósito es de 8 000 mB. Las recetas con otro tiempo u otro coste los llevan en su
+archivo.
+
+| Máquina | Nivel | Tiempo | RE por operación | RE/t | Qué hace |
+|---|---|---:|---:|---:|---|
+| Lavadora de minerales | T3 | 160 t | 6 400 | 40 | Mineral + 1 000 mB de agua → 2 polvos y un 50 % de un tercero |
+| Purificadora | T3 | 200 t | 10 000 | 50 | Mineral + 1 000 mB de agua destilada → 3 polvos |
+| Destilador | T2 | 100 t | 2 000 | 20 | 1 000 mB de agua → 1 000 mB de agua destilada |
+| Extrusora | T2 | 20–100 t | 200–2 000 | 10–20 | Adoquín, piedra y basalto sin gastar nada; la obsidiana gasta 1 000 mB de lava |
+| Licuadora | T3 | 40–400 t | 400–36 000 | 10–90 | Hielo, magma, metales (100 mB por lingote o polvo) y carbón → líquido |
+| Solidificadora | T3 | 40–200 t | 400–2 000 | 10 | Agua → hielo; 100 mB de metal → lingote; 900 mB → bloque |
+| Refinadora | T3 | 100 t | 4 000 | 40 | 500 mB de crudo → 500 mB de combustible |
+| Cristalizadora | T3 | 200–400 t | 4 000–20 000 | 20–50 | 4 de arena → cuarzo; polvo de diamante y 4 de piedra luminosa → cristal energético |
+
+Los tanques guardan 16 000, 64 000 y 256 000 mB (T1 a T3). La bomba T2 gasta 200 RE por fuente y quita una por segundo como
+mucho. Por cada cara de salida pasan hasta 250, 1 000 y 4 000 mB en cada empuje, según el nivel (`fluid-transfer`).
 
 El búfer y la transferencia son los de su nivel en `energy.yml`. Una receta no puede gastar por tick más de 1/20 del
 búfer de su máquina. Desde la 4B-1, `blocks.energy-multiplier` y `blocks.time-multiplier` del `config.yml` de Machines
@@ -89,16 +120,18 @@ eficiencia por debajo del 25 % del consumo base.
 |---|---|---|
 | Horno vanilla | 1 lingote | — |
 | Trituradora | 2 polvos → 2 lingotes | T2 |
-| Lavadora + trituradora | 2,5 de media | T3 |
-| Enriquecedora + purificadora | 3 | T4 |
+| Lavadora | 2,5 de media (2 o 3 polvos) | T3 |
+| Purificadora, con agua destilada | 3 | T3 (hasta que exista la T4) |
 
-Fortuna y procesamiento no se multiplican entre sí más allá de un tope (`max_yield_per_raw`, 4 por defecto).
+Fortuna y procesamiento no se multiplican entre sí más allá de un tope (`max-yield-per-raw` en `recipes.yml`, 4 por
+defecto). Cuenta lo máximo que puede salir, con las salidas de suerte incluidas. Se mide por mineral bruto; un bloque de mineral
+de cobre cuenta como los 3 brutos que suelta, y por eso da el triple que uno de hierro en la trituradora y en las dos de lavado.
 
 **Mesas de la fase 3 (`recipes.yml`).** Las mesas no multiplican minerales: un lingote da un polvo y dos polvos de
 hierro y dos de carbón dan un acero. Sirven para llegar a T3 solo con la base. Rendir más que el horno vanilla queda para
 las máquinas de Machines (tabla de arriba), que además lo automatizan.
 
-- 45 recetas: 22 en la mesa T1, 16 en la T2 y 7 en la T3. Una mesa hace también las recetas de las inferiores, y el
+- 46 recetas: 22 en la mesa T1, 17 en la T2 (una más desde la 4B-2: el generador de combustión) y 7 en la T3. Una mesa hace también las recetas de las inferiores, y el
   crafteo es instantáneo.
 - Coste en RE: las recetas T1 no gastan nada en ninguna mesa. Cada receta T2 gasta 1 000 RE y cada T3 10 000 RE
   (`energy.2` y `energy.3`; una receta puede fijar el suyo). Con un generador de carbón (20 RE/t) son 2,5 s y 25 s.
@@ -120,7 +153,7 @@ En el banco, la cadena completa (primera mesa, T2, 3 generadores de carbón, 12 
 **Máquinas de la 4A (`blocks/<id>.yml` de Machines).**
 
 - El máximo es de 2 polvos por mineral bruto, y cada polvo da un lingote. Un bloque de mineral (conseguido con toque de
-  seda) da lo mismo que su mineral bruto. La lavadora (2,5) llega con la 4B.
+  seda) da lo mismo que su mineral bruto. La lavadora (2,5) y la purificadora (3) son de la 4B-2.
 - La trituradora también deshace lingotes en un polvo, sin ganancia.
 - La fundidora da el doble que la mesa con los mismos ingredientes y la prensa gasta la mitad de metal en las placas.
 - El horno eléctrico hace además las recetas de horno del juego (solo las de `minecraft`), sin dar experiencia. La

@@ -28,6 +28,8 @@ device:
     name: "Generador de lava"
   gen_biomass:
     name: "Generador de biomasa"
+  gen_combustion:
+    name: "Generador de combustión"
   energy_cell:
     name: "Celda de energía"
   battery_bank:
@@ -137,6 +139,15 @@ menu:
     stopped: "&cParada: &f{state}"
     faces: "&eCaras"
     faces_hint: "&7Clic para elegir por dónde entra y por dónde sale."
+    pick: "&7Receta: &f{recipe}"
+    pick_auto: "Automática"
+    pick_hint: "&7Clic para elegir otra."
+  fluid:
+    title: "{type}"
+    tank: "&b{fluid}: &f{amount} / {capacity} mB"
+    empty: "Vacío"
+    unknown: "?"
+    hint: "&7Clic con un cubo en el cursor para llenar o vaciar."
   faces:
     title: "Caras de la máquina"
     face: "&e{face}: &f{mode}"
@@ -195,7 +206,7 @@ rpgu:
   unknown_type: "&cTipo de dispositivo desconocido: {type}"
   db_error: "&cError de la base de datos; mira la consola."
   reload:
-    done: "&aRecargado (config, idioma, rendimiento, seguridad, recetas y menús). storage.yml pide reinicio."
+    done: "&aRecargado (config, idioma, rendimiento, seguridad, fluidos, recetas y menús). storage.yml pide reinicio."
     error: "&cNo se pudo recargar: {error}"
   debug:
     "on": "&eRegistro detallado activado."
@@ -226,6 +237,7 @@ rpgu:
     storage: "storage.yml type: '{value}' no es sqlite ni mysql."
     performance: "performance.yml: los presupuestos deben ser positivos y los umbrales crecientes."
     energy: "energy.yml: '{key}' no es válido; se usa el valor por defecto."
+    fluids: "fluids.yml: '{key}' no es válido; se omite ese fluido."
     lang_missing: "Falta el texto {key}."
     recipe:
       id: "{file}: '{recipe}' tiene un id no válido o reservado; se omite."
@@ -239,13 +251,21 @@ rpgu:
       ticks: "{file}: '{recipe}' no tiene un tiempo entero de 5 a 72000 ticks; se omite."
       conflict: "{file}: '{recipe}' usa los mismos ingredientes que otra receta de su máquina; se omite."
       gain: "{file}: '{recipe}' cierra una vuelta de recetas que crea ítems; se omite."
+      fluid: "{file}: '{recipe}' tiene un fluido que no existe, una cantidad que no cabe en su depósito o más fluidos que depósitos; se omite."
+      extra: "{file}: '{recipe}' tiene unas salidas extra no válidas (cantidad de 1 a 64 y probabilidad mayor que 0 y como mucho 1, y que quepan en las salidas); se omite."
+      yield: "{file}: '{recipe}' da más por mineral bruto de lo que permite max-yield-per-raw (un entero de 1 en adelante); se omite."
       yaml: "{file}: el archivo no se pudo leer o le falta la sección 'recipes' o 'machines' (debe ser un mapa; {} si no hay recetas)."
     block:
       yaml: "{file}: el archivo no se pudo leer como YAML; el bloque '{id}' se omite."
       id: "{file}: '{id}' no es un id válido (minúsculas, números y _); se omite."
-      type: "{file}: '{id}' no tiene un type que exista (machine); se omite."
+      type: "{file}: '{id}' no tiene un type que exista (machine, tank, pump); se omite."
       tier: "{file}: '{id}' no tiene un tier entero de 1 a 3; se omite."
       slots: "{file}: '{id}' necesita slots.inputs, y inputs y outputs enteros de 1 a 6; se omite."
+      fluids: "{file}: '{id}' tiene unos fluids no válidos (role input u output, capacity de 1 a 1000000 y como mucho 2 de cada); se omite."
+      capacity: "{file}: '{id}' no tiene una capacity entera dentro de los límites de su tipo; se omite."
+      radius: "{file}: '{id}' tiene un radius no válido (horizontal de 1 a 16 y down de 1 a 64); se omite."
+      interval: "{file}: '{id}' no tiene un interval entero de 1 a 1200; se omite."
+      energy: "{file}: '{id}' no tiene una energy entera de 0 al búfer de su nivel; se omite."
       name: "{file}: '{id}' tiene un name que no es un mapa de textos (es, en, pt_BR); se omite."
       model: "{file}: '{id}' tiene un model o model_on que no es una clave como 'pack:modelo'; se omite."
       menu: "{file}: '{id}' tiene un menu no válido (minúsculas, números y _); se omite."
@@ -255,6 +275,7 @@ rpgu:
   blocks:
     restart_pending: "{ids}: estos cambios de blocks/ se aplican al reiniciar el servidor."
     hidden_content: "{type}: {count} máquinas tienen ítems en ranuras que su archivo ya no tiene. No se borran: vuelven si las ranuras vuelven, y /rpgu machine recover los entrega."
+    hidden_fluids: "{type}: {count} máquinas tienen líquido en depósitos que su archivo ya no tiene. No se borra: vuelve si los depósitos vuelven."
   backup:
     done: "&aCopia creada: &f{name}"
     failed: "&cNo se pudo copiar: {error}"
@@ -448,5 +469,10 @@ material:
   compressed_cobbled_deepslate_x5:
     name: "Pizarra abismal labrada comprimida ×5"
 recipe_viewer:
+  fluid: "&b{fluid}"
+  fluid_in: "&7Gasta: &f{fluid} {amount} mB"
+  catalyst: "&7Necesita dentro, sin gastarlo: &f{fluid} {amount} mB"
+  fluid_out: "&7Da: &f{fluid} {amount} mB"
+  extra: "&7+{amount} &f{item} &7({chance} % de probabilidad)"
   time: "&7Tiempo: &f{seconds} s"
   higher_tables: "&7También en las mesas superiores"

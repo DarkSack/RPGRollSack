@@ -264,4 +264,48 @@ class GeneratorsTest {
         assertEquals(32_000, c.generator("coal.re-per-tick") * c.generator("coal.ticks-per-item"));
         assertEquals(20_000, c.generator("lava.re-per-tick") * (c.generator("lava.re-per-bucket") / c.generator("lava.re-per-tick")));
     }
+
+    private static Device withLava(LavaGenerator t, long mB) {
+        Device d = device(t);
+        assertEquals(mB, d.fluids.fill("lava", mB, false));
+        return d;
+    }
+
+    /** 1 000 mB rinden lo mismo que un cubo: 20 000 RE en 500 ticks. */
+    @Test void lavaFromTankLikeABucket() {
+        LavaGenerator t = lava();
+        Device d = withLava(t, 1_000);
+        long total = 0;
+        for (int i = 0; i < 30; i++) {
+            t.tick(d, 20);
+            total += EnergySpec.stored(d);
+            drain(d);
+        }
+        assertEquals(20_000, total);
+        assertEquals(0, d.fluids.amount(0));
+        assertEquals(DeviceState.OFF, d.state);
+    }
+
+    @Test void lessThanABucketOfLavaStays() {
+        LavaGenerator t = lava();
+        Device d = withLava(t, 999);
+        t.tick(d, 20);
+        assertEquals(0, EnergySpec.stored(d));
+        assertEquals(999, d.fluids.amount(0));
+    }
+
+    @Test void bucketGoesFirst() {
+        LavaGenerator t = lava();
+        Device d = withLava(t, 1_000);
+        d.inventory.insert(ST.of(Material.LAVA_BUCKET, 1), false);
+        t.tick(d, 20);
+        assertEquals(Material.BUCKET, d.inventory.get(0).getType());
+        assertEquals(1_000, d.fluids.amount(0));
+    }
+
+    @Test void onlyLavaEntersTheLavaGenerator() {
+        Device d = device(lava());
+        assertEquals(0, d.fluids.fill("water", 1_000, false));
+        assertEquals(4_000, d.fluids.fill("lava", 9_000, false));
+    }
 }

@@ -1,0 +1,39 @@
+# Fluidos de RPGRoll Utilities.
+#
+# Cada fluido tiene:
+#   name:   su nombre en cada idioma (es, en, pt_BR).
+#   color:  "#RRGGBB", el color de su icono en los menús.
+#   bucket: el cubo que lo lleva (opcional). Sin cubo, solo se mueve por las caras.
+#   block:  el bloque del mundo que es (opcional). La bomba solo saca fluidos con bloque.
+#
+# Un fluido con algún campo mal se omite y sale en el log. Si borras un fluido que ya está en algún depósito, el líquido
+# se conserva pero no se usa hasta que vuelva.
+fluids:
+  water:
+    name: {es: Agua, en: Water, pt_BR: Água}
+    color: "#3F76E4"
+    bucket: WATER_BUCKET
+    block: WATER
+  lava:
+    name: {es: Lava, en: Lava, pt_BR: Lava}
+    color: "#E85A12"
+    bucket: LAVA_BUCKET
+    block: LAVA
+  distilled_water:
+    name: {es: Agua destilada, en: Distilled water, pt_BR: Água destilada}
+    color: "#9FD8F0"
+  crude_oil:
+    name: {es: Crudo, en: Crude oil, pt_BR: Petróleo bruto}
+    color: "#2B2118"
+  fuel:
+    name: {es: Combustible, en: Fuel, pt_BR: Combustível}
+    color: "#C9A227"
+  molten_iron:
+    name: {es: Hierro fundido, en: Molten iron, pt_BR: Ferro fundido}
+    color: "#D8D2CC"
+  molten_gold:
+    name: {es: Oro fundido, en: Molten gold, pt_BR: Ouro fundido}
+    color: "#F5C542"
+  molten_copper:
+    name: {es: Cobre fundido, en: Molten copper, pt_BR: Cobre fundido}
+    color: "#D9824B"

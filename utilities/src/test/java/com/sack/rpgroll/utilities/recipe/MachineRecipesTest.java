@@ -73,11 +73,11 @@ class MachineRecipesTest {
 
     @Test void tableRecipesKeepTheirBehaviour() throws Exception {
         List<UtilRecipe> all = new ArrayList<>(RecipesConfigTest.bundled().recipes());
-        assertEquals(45, all.size());
+        assertEquals(46, all.size());
         assertTrue(all.stream().allMatch(r -> r.ticks() == 0));
         all.add(new UtilRecipe("mill/a", "mill", 2, 0, List.of(new Part("COAL", 1)), new Part("a", 1), 100, 50));
         RecipeRegistry reg = new RecipeRegistry(all);
-        assertEquals(45, reg.forTable(3).size()); // una mesa no hace recetas de máquina
+        assertEquals(46, reg.forTable(3).size()); // una mesa no hace recetas de máquina
         assertTrue(reg.byId("mill/a").isPresent());
     }
 

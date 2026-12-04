@@ -15,12 +15,12 @@ import java.util.Set;
  * {@link #problems()} para el log y {@code /rpgu admin validate}. También trae el balance de los generadores.
  */
 public final class EnergyConfig {
-    /** Capacidad (RE) y transferencia (RE/t) de un nivel. */
-    public record Tier(long capacity, long transfer) {
+    /** Capacidad (RE), transferencia (RE/t) y caudal de fluidos por cara y empuje (mB) de un nivel. */
+    public record Tier(long capacity, long transfer, long fluidTransfer) {
     }
 
     private static final Tier[] DEFAULT_TIERS = {
-            new Tier(10_000, 100), new Tier(100_000, 500), new Tier(1_000_000, 2_000)};
+            new Tier(10_000, 100, 250), new Tier(100_000, 500, 1_000), new Tier(1_000_000, 2_000, 4_000)};
 
     /** Claves numéricas de los generadores con su valor por defecto (el de la tabla de balance). */
     private static final Map<String, Long> GEN_DEFAULTS = new LinkedHashMap<>();
@@ -31,6 +31,8 @@ public final class EnergyConfig {
         GEN_DEFAULTS.put("solar.re-per-tick", 4L);
         GEN_DEFAULTS.put("lava.re-per-tick", 40L);
         GEN_DEFAULTS.put("lava.re-per-bucket", 20000L);
+        GEN_DEFAULTS.put("combustion.re-per-tick", 100L);
+        GEN_DEFAULTS.put("combustion.mb-per-tick", 1L);
         GEN_DEFAULTS.put("biomass.re-per-tick", 10L);
         GEN_DEFAULTS.put("biomass.ticks-per-item", 200L);
     }
@@ -66,7 +68,8 @@ public final class EnergyConfig {
         for (int i = 0; i < tiers.length; i++) {
             String k = "tiers." + (i + 1) + ".";
             tiers[i] = new Tier(read(y, k + "capacity", DEFAULT_TIERS[i].capacity(), 1, Long.MAX_VALUE, problems),
-                    read(y, k + "transfer", DEFAULT_TIERS[i].transfer(), 1, Long.MAX_VALUE, problems));
+                    read(y, k + "transfer", DEFAULT_TIERS[i].transfer(), 1, Long.MAX_VALUE, problems),
+                    read(y, k + "fluid-transfer", DEFAULT_TIERS[i].fluidTransfer(), 1, Long.MAX_VALUE, problems));
         }
         Map<String, Long> gens = new LinkedHashMap<>();
         GEN_DEFAULTS.forEach((k, def) -> gens.put(k, read(y, k, def, 1, Long.MAX_VALUE, problems)));

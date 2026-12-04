@@ -7,6 +7,8 @@ import com.sack.rpgroll.common.recipe.RecipeSource;
 import com.sack.rpgroll.common.recipe.RecipeStation;
 import com.sack.rpgroll.utilities.recipe.UtilRecipe.Part;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -29,15 +31,21 @@ public final class UtilitiesRecipeSource implements RecipeSource {
     private final Function<String, RecipeStation> station;
     private final LangManager lang;
     private final Logger log;
+    private final Function<UtilRecipe, List<Component>> notes;
 
-    /** @param station la estación de cada {@link UtilRecipe#station()}; null si no se puede enseñar */
+    /**
+     * @param station la estación de cada {@link UtilRecipe#station()}; null si no se puede enseñar
+     * @param notes   los fluidos y las salidas con suerte de una receta de máquina
+     */
     public UtilitiesRecipeSource(Supplier<RecipeRegistry> recipes, RecipeItems items,
-                                 Function<String, RecipeStation> station, LangManager lang, Logger log) {
+                                 Function<String, RecipeStation> station, LangManager lang, Logger log,
+                                 Function<UtilRecipe, List<Component>> notes) {
         this.recipes = recipes;
         this.items = items;
         this.station = station;
         this.lang = lang;
         this.log = log;
+        this.notes = notes;
     }
 
     @Override
@@ -63,10 +71,10 @@ public final class UtilitiesRecipeSource implements RecipeSource {
     /** Null si no se puede enseñar entera (sin estación o sin icono en alguna parte): nunca a medias, o el visor falla. */
     private RecipeEntry entry(UtilRecipe r) {
         RecipeStation st = station.apply(r.station());
-        ItemStack out = items.icon(r.output());
-        if (st == null || out.isEmpty()) return null;
+        List<ItemStack> out = r.shownOutputs().stream().map(items::icon).toList();
+        if (st == null || out.stream().anyMatch(ItemStack::isEmpty)) return null;
         List<RecipeSlot> slots = new ArrayList<>();
-        for (Part p : r.inputs()) {
+        for (Part p : r.shownInputs()) {
             if (p.equals(Part.EMPTY)) {
                 slots.add(RecipeSlot.EMPTY); // un hueco de la rejilla
                 continue;
@@ -75,8 +83,9 @@ public final class UtilitiesRecipeSource implements RecipeSource {
             if (icon.isEmpty()) return null;
             slots.add(RecipeSlot.of(icon));
         }
-        RecipeEntry.Builder b = RecipeEntry.builder(UtilRecipe.KEY_NAMESPACE + ":" + r.id(), st).source(NAME).output(out)
+        RecipeEntry.Builder b = RecipeEntry.builder(UtilRecipe.KEY_NAMESPACE + ":" + r.id(), st).source(NAME)
                 .visibleTo(r::allowed);
+        out.forEach(b::output);
         if (r.width() > 0) {
             b.shaped(r.width(), slots);
         } else {
@@ -90,6 +99,8 @@ public final class UtilitiesRecipeSource implements RecipeSource {
         } else if (r.tier() == 1 || r.tier() == 2) {
             b.note(lang.raw("recipe_viewer.higher_tables"));
         }
+        // Las notas son texto; en MiniMessage, el nombre de un ítem vanilla sigue saliendo en el idioma de cada cliente
+        if (r.ticks() > 0) notes.apply(r).forEach(n -> b.note(MiniMessage.miniMessage().serialize(n)));
         return b.build();
     }
 }

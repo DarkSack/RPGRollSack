@@ -1,5 +1,8 @@
 package com.sack.rpgroll.utilities.recipe;
 
+import com.sack.rpgroll.utilities.api.FluidRole;
+import com.sack.rpgroll.utilities.api.TankSpec;
+
 import com.sack.rpgroll.utilities.math.SafeMath;
 import com.sack.rpgroll.utilities.recipe.UtilRecipe.Part;
 import org.bukkit.Material;
@@ -22,7 +25,7 @@ import java.util.regex.Pattern;
  * Las recetas de las mesas ({@code recipes:}) y de las máquinas ({@code machines:}) de recipes.yml y de los archivos de
  * las expansiones. Una que incumple una regla se omite y queda en {@link #problems()} con el primer motivo: id, tier,
  * ingredients, output, amount, energy y cycle en las mesas; machine, id, ingredients, output, amount, ticks, energy,
- * conflict y gain en las máquinas.
+ * fluid, extra, yield, conflict y gain en las máquinas.
  *
  * @param imported las que una máquina toma de otro sitio (horno, compresión): funcionan, pero no se enseñan
  */
@@ -40,8 +43,27 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
     /** Un archivo ya leído, con el nombre que sale en los avisos. */
     public record Source(String file, ConfigurationSection yaml) {}
 
-    /** Lo que una máquina registrada permite a sus recetas. */
-    public record Machine(int tier, int inputSlots, long capacity) {}
+    /** Lo que una máquina registrada permite a sus recetas; {@code tanks}, sus depósitos (los de capacidad 0, escondidos). */
+    public record Machine(int tier, int inputSlots, long capacity, List<TankSpec> tanks) {
+        public Machine {
+            tanks = List.copyOf(tanks);
+        }
+
+        /** Sin depósitos. */
+        public Machine(int tier, int inputSlots, long capacity) {
+            this(tier, inputSlots, capacity, List.of());
+        }
+
+        /** El depósito más grande de ese papel; 0 si no tiene. */
+        long biggest(FluidRole role) {
+            return tanks.stream().filter(t -> t.role() == role).mapToLong(TankSpec::capacity).max().orElse(0);
+        }
+
+        /** Cuántos depósitos de ese papel se usan (capacidad mayor que 0). */
+        long count(FluidRole role) {
+            return tanks.stream().filter(t -> t.role() == role && t.capacity() > 0).count();
+        }
+    }
 
     private static final Pattern ID = Pattern.compile("[a-z0-9_]+");
     // Material.isAir() necesita registros; sin servidor no hay
@@ -49,6 +71,8 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
     private static final long[] DEFAULT_ENERGY = {0, 0, 1000, 10000};
     private static final int MIN_TICKS = 5;
     private static final int MAX_TICKS = 72_000;
+    /** BALANCE: lo más que da un mineral bruto, contando las extras con suerte. Se cambia con max-yield-per-raw. */
+    private static final int DEFAULT_YIELD = 4;
 
     /** Solo recipes.yml, sin máquinas. */
     public static RecipesConfig load(ConfigurationSection y, Predicate<String> ingredient, Predicate<String> output,
@@ -72,7 +96,15 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
                                      Set<String> reservedIds, IntToLongFunction capacity, Predicate<Material> isItem,
                                      Function<String, Optional<Machine>> machine, Map<String, List<UtilRecipe>> imports,
                                      List<UtilRecipe> fixed) {
-        Loader l = new Loader(ingredient, output, reservedIds, capacity, isItem, machine, imports, fixed);
+        return load(sources, ingredient, output, reservedIds, capacity, isItem, machine, imports, fixed, f -> false);
+    }
+
+    /** @param fluid los ids de fluids.yml */
+    public static RecipesConfig load(List<Source> sources, Predicate<String> ingredient, Predicate<String> output,
+                                     Set<String> reservedIds, IntToLongFunction capacity, Predicate<Material> isItem,
+                                     Function<String, Optional<Machine>> machine, Map<String, List<UtilRecipe>> imports,
+                                     List<UtilRecipe> fixed, Predicate<String> fluid) {
+        Loader l = new Loader(ingredient, output, reservedIds, capacity, isItem, machine, imports, fixed, fluid);
         sources.stream().filter(s -> s.file().equals(BASE_FILE)).forEach(l::defaults);
         sources.forEach(l::tables); // antes que las máquinas: así una de mesa nunca se omite por una de máquina
         sources.forEach(l::machines);
@@ -95,7 +127,9 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
         private final Predicate<Material> isItem;
         private final Function<String, Optional<Machine>> machine;
         private final Map<String, List<UtilRecipe>> imports;
+        private final Predicate<String> fluid;
         private final long[] defaults = DEFAULT_ENERGY.clone();
+        private long maxYield = DEFAULT_YIELD;
         private final List<Problem> problems = new ArrayList<>();
         private final List<UtilRecipe> accepted = new ArrayList<>();
         private final List<UtilRecipe> imported = new ArrayList<>();
@@ -108,7 +142,8 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
 
         private Loader(Predicate<String> ingredient, Predicate<String> output, Set<String> reserved, IntToLongFunction capacity,
                        Predicate<Material> isItem, Function<String, Optional<Machine>> machine,
-                       Map<String, List<UtilRecipe>> imports, List<UtilRecipe> fixed) {
+                       Map<String, List<UtilRecipe>> imports, List<UtilRecipe> fixed, Predicate<String> fluid) {
+            this.fluid = fluid;
             this.ingredient = ingredient;
             this.output = output;
             this.reserved = reserved;
@@ -121,6 +156,14 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
         }
 
         private void defaults(Source s) {
+            if (s.yaml().contains("max-yield-per-raw")) {
+                Long y = whole(s.yaml().get("max-yield-per-raw"));
+                if (y != null && y >= 1) {
+                    maxYield = y;
+                } else {
+                    problems.add(new Problem(s.file(), "max-yield-per-raw", "yield"));
+                }
+            }
             for (int t = 2; t <= 3; t++) {
                 if (!s.yaml().contains("energy." + t)) continue; // ausente: el de por defecto, sin aviso
                 Long e = whole(s.yaml().get("energy." + t));
@@ -188,7 +231,7 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
                     try {
                         UtilRecipe r = machineRecipe(id, name, m, y, recipes.getConfigurationSection(name));
                         accept(r);
-                        machineKeys.computeIfAbsent(id, k -> new HashSet<>()).add(keys(r));
+                        if (!r.free()) machineKeys.computeIfAbsent(id, k -> new HashSet<>()).add(keys(r));
                     } catch (Skip e) {
                         problems.add(new Problem(s.file(), id + "/" + name, e.getMessage()));
                     }
@@ -204,14 +247,27 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
             String id = machineId + "/" + name;
             check(ID.matcher(name).matches() && !ids.contains(id), "id");
             check(r != null, "ingredients");
-            List<Part> inputs = inputs(r, m.inputSlots());
-            String out = outputKey(name, r);
-            check(ID.matcher(out).matches() ? output.test(out) : vanilla(out), "output");
-            int amount = amount(r);
+            boolean fluidsOrCatalyst = r.contains("fluid_inputs") || r.contains("catalyst");
+            List<Part> inputs = r.contains("ingredients") || !fluidsOrCatalyst ? inputs(r, m.inputSlots()) : List.of();
+            Part main = Part.EMPTY;
+            if (r.contains("output") || !r.contains("fluid_outputs")) {
+                String out = outputKey(name, r);
+                check(isOutput(out), "output");
+                main = new Part(out, amount(r));
+            }
+            Map<String, Long> fluidIn = fluids(r, "fluid_inputs", m.biggest(FluidRole.INPUT));
+            Map<String, Long> fluidOut = fluids(r, "fluid_outputs", m.biggest(FluidRole.OUTPUT));
+            Map<String, Long> catalyst = fluids(r, "catalyst", m.biggest(FluidRole.INPUT));
+            Set<String> distinct = new HashSet<>(fluidIn.keySet());
+            distinct.addAll(catalyst.keySet());
+            check(distinct.size() <= m.count(FluidRole.INPUT) && fluidOut.size() <= m.count(FluidRole.OUTPUT), "fluid");
+            List<UtilRecipe.Extra> extras = extras(r);
             int ticks = ticks(r.contains("ticks") ? r : defaults);
             long energy = machineEnergy(r.contains("energy") ? r : defaults, m, ticks);
-            UtilRecipe recipe = new UtilRecipe(id, machineId, m.tier(), 0, inputs, new Part(out, amount), energy, ticks);
-            check(!machineKeys.getOrDefault(machineId, Set.of()).contains(keys(recipe)), "conflict");
+            UtilRecipe recipe = new UtilRecipe(id, machineId, m.tier(), 0, inputs, main, energy, ticks, fluidIn, fluidOut,
+                    catalyst, extras);
+            check(!overYield(recipe), "yield");
+            check(recipe.free() || !machineKeys.getOrDefault(machineId, Set.of()).contains(keys(recipe)), "conflict");
             check(!GainCheck.gains(steps, recipe), "gain");
             return recipe;
         }
@@ -233,6 +289,58 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
                         r.output(), energy, ticks);
                 if (inputs.size() <= m.inputSlots() && ids.add(copy.id()) && used.add(keys(copy))) imported.add(copy);
             }
+        }
+
+        private boolean isOutput(String key) {
+            return ID.matcher(key).matches() ? output.test(key) : vanilla(key);
+        }
+
+        /** Un mapa {@code fluido: mB} de fluidos conocidos, cada uno de 1 al depósito más grande de su papel. */
+        private Map<String, Long> fluids(ConfigurationSection r, String path, long biggest) throws Skip {
+            if (!r.contains(path)) return Map.of();
+            ConfigurationSection f = r.getConfigurationSection(path);
+            check(f != null && !f.getKeys(false).isEmpty(), "fluid");
+            Map<String, Long> out = new java.util.LinkedHashMap<>();
+            for (String key : f.getKeys(false)) {
+                Long n = whole(f.get(key));
+                check(fluid.test(key) && n != null && n >= 1 && n <= biggest, "fluid");
+                out.put(key, n);
+            }
+            return out;
+        }
+
+        /** {@code extra: [{item, amount (1-64, 1 por defecto), chance (0 < chance <= 1)}]}. */
+        private List<UtilRecipe.Extra> extras(ConfigurationSection r) throws Skip {
+            if (!r.contains("extra")) return List.of();
+            check(r.get("extra") instanceof List<?>, "extra");
+            List<UtilRecipe.Extra> out = new ArrayList<>();
+            for (Object o : (List<?>) r.get("extra")) {
+                check(o instanceof Map<?, ?>, "extra");
+                Map<?, ?> e = (Map<?, ?>) o;
+                Object item = e.get("item");
+                Long amount = e.containsKey("amount") ? whole(e.get("amount")) : Long.valueOf(1);
+                Object chance = e.get("chance");
+                check(item instanceof String key && isOutput(key) && amount != null && amount >= 1 && amount <= 64
+                        && chance instanceof Number c && c.doubleValue() > 0 && c.doubleValue() <= 1, "extra");
+                out.add(new UtilRecipe.Extra((String) item, amount.intValue(), ((Number) chance).doubleValue()));
+            }
+            return List.copyOf(out);
+        }
+
+        /**
+         * Lo más que da por mineral bruto (cada ítem de salida, con sus extras) supera {@link #maxYield}. Cuentan los
+         * {@code RAW_*} (un {@code RAW_*_BLOCK} son 9); los bloques de mineral no, porque sueltan varios brutos.
+         */
+        private boolean overYield(UtilRecipe r) {
+            long raws = 0;
+            for (Part p : r.inputs()) {
+                if (p.key().startsWith("RAW_")) raws += (long) p.amount() * (p.key().endsWith("_BLOCK") ? 9 : 1);
+            }
+            if (raws == 0) return false;
+            for (Map.Entry<String, Long> o : GainCheck.outputs(r).entrySet()) {
+                if (!o.getKey().startsWith(GainCheck.FLUID) && o.getValue() > SafeMath.mul(maxYield, raws)) return true;
+            }
+            return false;
         }
 
         private static int ticks(ConfigurationSection r) throws Skip {
@@ -291,8 +399,11 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
         }
     }
 
+    /** Lo que hace que una receta empiece: ítems, fluidos que gasta y catalizador. */
     private static Set<String> keys(UtilRecipe r) {
-        return Set.copyOf(GainCheck.amounts(r).keySet());
+        Set<String> keys = new HashSet<>(GainCheck.spend(r).keySet());
+        r.catalyst().keySet().forEach(k -> keys.add("catalyst:" + k));
+        return Set.copyOf(keys);
     }
 
     /** Un entero de verdad: ni texto ni decimal. Un long fuera de rango lo rechaza el límite de cada regla. */

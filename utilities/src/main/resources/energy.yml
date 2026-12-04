@@ -6,16 +6,20 @@ network:
   loss-percent: 0       # pérdida por transferencia, 0..100
 
 # Capacidad (RE) y transferencia (RE por tick) de cada nivel: baterías, cables y búferes de los generadores.
+# fluid-transfer: lo más que pasa por una cara de salida en cada empuje (mB; 1000 = un cubo).
 tiers:
   1:
     capacity: 10000
     transfer: 100
+    fluid-transfer: 250
   2:
     capacity: 100000
     transfer: 500
+    fluid-transfer: 1000
   3:
     capacity: 1000000
     transfer: 2000
+    fluid-transfer: 4000
 
 # Generadores. Ningún renovable supera a uno de combustible del mismo nivel.
 coal:
@@ -26,7 +30,10 @@ solar:
   re-per-tick: 4            # de día, con luz de cielo 15 encima y sin tormenta
 lava:
   re-per-tick: 40
-  re-per-bucket: 20000      # 500 ticks; devuelve el cubo vacío
+  re-per-bucket: 20000      # 500 ticks; devuelve el cubo vacío. 1000 mB en su depósito dan lo mismo
+combustion:
+  re-per-tick: 100
+  mb-per-tick: 1            # combustible (fuel): 1000 mB dan 100000 RE
 biomass:
   re-per-tick: 10
   ticks-per-item: 200

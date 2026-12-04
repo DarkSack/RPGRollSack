@@ -158,4 +158,75 @@ class DeviceRepositoryTest {
         assertEquals(java.util.Set.of(0), repo.loadById(id).join().orElseThrow().inventory().keySet());
         assertEquals(Map.of(), repo.takeSlots(id, java.util.Set.of(3)).join()); // la segunda vez no hay nada
     }
+
+    // --- Fase 4B-2: fluidos ---
+
+    static DeviceRow withFluids(DeviceRow r, Map<Integer, DeviceRow.FluidAmount> fluids) {
+        return new DeviceRow(r.id(), r.type(), r.pos(), r.owner(), r.access(), r.state(), r.dataJson(), r.broken(),
+                r.inventory(), fluids);
+    }
+
+    @Test void fluidsRoundTrip() {
+        UUID id = UUID.randomUUID();
+        repo.insert(withFluids(row(id, 5, Map.of()), Map.of(0, new DeviceRow.FluidAmount("water", 500),
+                3, new DeviceRow.FluidAmount("lava", 20)))).join();
+        assertEquals(Map.of(0, new DeviceRow.FluidAmount("water", 500), 3, new DeviceRow.FluidAmount("lava", 20)),
+                repo.loadById(id).join().orElseThrow().fluids());
+        repo.saveBatch(List.of(withFluids(row(id, 5, null), Map.of(1, new DeviceRow.FluidAmount("fuel", 7))))).join();
+        assertEquals(Map.of(1, new DeviceRow.FluidAmount("fuel", 7)), repo.loadById(id).join().orElseThrow().fluids());
+        repo.saveBatch(List.of(row(id, 5, null))).join(); // sin fluidos: no se tocan
+        assertEquals(Map.of(1, new DeviceRow.FluidAmount("fuel", 7)), repo.loadById(id).join().orElseThrow().fluids());
+        assertEquals(Map.of(1, new DeviceRow.FluidAmount("fuel", 7)),
+                repo.loadChunk(new ChunkKey("w", 0, 0)).join().get(0).fluids());
+    }
+
+    @Test void fluidsTravelWithItemForm() {
+        UUID id = UUID.randomUUID();
+        repo.insert(withFluids(row(id, 5, Map.of()), Map.of(0, new DeviceRow.FluidAmount("water", 500)))).join();
+        DeviceRow broken = withFluids(row(id, 5, Map.of()), Map.of(0, new DeviceRow.FluidAmount("water", 900)));
+        db.transaction(c -> { DeviceRepository.toItemForm(c, broken); return null; }).join();
+        DeviceRow g = repo.loadById(id).join().orElseThrow();
+        assertNull(g.pos());
+        assertEquals(Map.of(0, new DeviceRow.FluidAmount("water", 900)), g.fluids());
+    }
+
+    @Test void hiddenTankSurvivesSaveAndLoad() {
+        com.sack.rpgroll.utilities.api.DeviceType tank = org.mockito.Mockito.mock(com.sack.rpgroll.utilities.api.DeviceType.class);
+        org.mockito.Mockito.when(tank.id()).thenReturn("furnace");
+        org.mockito.Mockito.when(tank.tanks()).thenReturn(List.of(
+                new com.sack.rpgroll.utilities.api.TankSpec(com.sack.rpgroll.utilities.api.FluidRole.BUFFER, 1000)));
+        UUID id = UUID.randomUUID();
+        repo.insert(withFluids(row(id, 5, Map.of()), Map.of(0, new DeviceRow.FluidAmount("water", 500),
+                3, new DeviceRow.FluidAmount("lava", 20)))).join();
+        Device d = Device.fromRow(repo.loadById(id).join().orElseThrow(), tank, new FakeStacks());
+        assertEquals(1, d.fluids.size());
+        d.fluids.drain(0, 100, false);
+        repo.saveBatch(List.of(d.toFlushRow())).join();
+        assertEquals(Map.of(0, new DeviceRow.FluidAmount("water", 400), 3, new DeviceRow.FluidAmount("lava", 20)),
+                repo.loadById(id).join().orElseThrow().fluids());
+    }
+
+    @Test void migrationV2CreatesFluidTable() {
+        int n = db.submit(c -> {
+            try (var ps = c.prepareStatement("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='u_device_fluid'");
+                 var rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }).join();
+        assertEquals(1, n);
+    }
+
+    @Test void deletingADeviceDeletesItsFluids() {
+        UUID id = UUID.randomUUID();
+        repo.insert(withFluids(row(id, 5, Map.of()), Map.of(0, new DeviceRow.FluidAmount("water", 500)))).join();
+        repo.delete(id).join();
+        int n = db.submit(c -> {
+            try (var ps = c.prepareStatement("SELECT COUNT(*) FROM u_device_fluid"); var rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }).join();
+        assertEquals(0, n);
+    }
 }

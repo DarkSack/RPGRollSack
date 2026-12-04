@@ -21,9 +21,9 @@ class EnergyConfigTest {
         assertEquals(List.of(), c.problems());
         assertEquals(10, c.intervalTicks());
         assertEquals(0, c.lossPercent());
-        assertEquals(new EnergyConfig.Tier(10_000, 100), c.tier(1));
-        assertEquals(new EnergyConfig.Tier(100_000, 500), c.tier(2));
-        assertEquals(new EnergyConfig.Tier(1_000_000, 2_000), c.tier(3));
+        assertEquals(new EnergyConfig.Tier(10_000, 100, 250), c.tier(1));
+        assertEquals(new EnergyConfig.Tier(100_000, 500, 1_000), c.tier(2));
+        assertEquals(new EnergyConfig.Tier(1_000_000, 2_000, 4_000), c.tier(3));
         assertEquals(EnergyConfig.DEFAULTS.tier(3), c.tier(3));
         assertFalse(bundled().getStringList("biomass.items").isEmpty());
     }
@@ -42,7 +42,7 @@ class EnergyConfigTest {
         EnergyConfig c = EnergyConfig.load(y);
         assertEquals(10, c.intervalTicks());
         assertEquals(0, c.lossPercent());
-        assertEquals(new EnergyConfig.Tier(100_000, 500), c.tier(2));
+        assertEquals(new EnergyConfig.Tier(100_000, 500, 1_000), c.tier(2));
         assertEquals(List.of("network.interval-ticks", "network.loss-percent", "tiers.2.capacity", "tiers.2.transfer"),
                 c.problems());
     }
@@ -60,8 +60,8 @@ class EnergyConfigTest {
         assertEquals(List.of(), c.problems());
         assertEquals(4, c.intervalTicks());
         assertEquals(5, c.lossPercent());
-        assertEquals(new EnergyConfig.Tier(20, 2), c.tier(1));
-        assertEquals(new EnergyConfig.Tier(100_000, 500), c.tier(2)); // lo que falta queda por defecto
+        assertEquals(new EnergyConfig.Tier(20, 2, 250), c.tier(1));
+        assertEquals(new EnergyConfig.Tier(100_000, 500, 1_000), c.tier(2)); // lo que falta queda por defecto
         assertThrows(IllegalArgumentException.class, () -> c.tier(4));
     }
 
@@ -71,6 +71,25 @@ class EnergyConfigTest {
         EnergyConfig c = EnergyConfig.load(y);
         assertEquals(List.of("network", "tiers"), c.problems());
         assertEquals(10, c.intervalTicks());
-        assertEquals(new EnergyConfig.Tier(10_000, 100), c.tier(1));
+        assertEquals(new EnergyConfig.Tier(10_000, 100, 250), c.tier(1));
+    }
+
+    @Test void fluidTransferDefaults() {
+        EnergyConfig c = EnergyConfig.load(bundled());
+        for (int tier = 1; tier <= 3; tier++) {
+            long expected = new long[] {250, 1_000, 4_000}[tier - 1];
+            assertEquals(expected, c.tier(tier).fluidTransfer());
+            assertEquals(expected, EnergyConfig.DEFAULTS.tier(tier).fluidTransfer());
+            assertTrue(bundled().contains("tiers." + tier + ".fluid-transfer"));
+        }
+    }
+
+    @Test void badFluidTransferFallsBack() throws Exception {
+        YamlConfiguration y = new YamlConfiguration();
+        y.loadFromString("tiers:\n  '1': {fluid-transfer: 0}\n  '2': {fluid-transfer: 500}\n");
+        EnergyConfig c = EnergyConfig.load(y);
+        assertEquals(250, c.tier(1).fluidTransfer());
+        assertEquals(500, c.tier(2).fluidTransfer());
+        assertEquals(List.of("tiers.1.fluid-transfer"), c.problems());
     }
 }

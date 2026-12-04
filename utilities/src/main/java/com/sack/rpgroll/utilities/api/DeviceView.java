@@ -10,5 +10,6 @@ public interface DeviceView {
     DeviceState state(); void setState(DeviceState s);
     String data(String key); void data(String key, String value);   // estado propio, persistido como JSON; null lo borra
     ItemHandler items();                                              // vacío si inventorySize() == 0
+    default FluidHandler fluids() { return FluidHandler.EMPTY; }      // vacío si tanks() está vacío
     void markDirty();
 }

@@ -1,5 +1,8 @@
 package com.sack.rpgroll.utilities.block;
 
+import com.sack.rpgroll.utilities.api.FluidRole;
+import com.sack.rpgroll.utilities.api.TankSpec;
+import com.sack.rpgroll.utilities.energy.EnergyConfig;
 import com.sack.rpgroll.utilities.recipe.RecipesConfig;
 import com.sack.rpgroll.utilities.recipe.RecipesConfig.Machine;
 import com.sack.rpgroll.utilities.recipe.RecipesConfig.Problem;
@@ -43,14 +46,18 @@ class BlockFileTest {
         return y;
     }
 
+    private static BlockFile.Result parse(String id, String text) {
+        return BlockFile.parse(id, yaml(text), tier -> EnergyConfig.DEFAULTS.tier(tier).capacity());
+    }
+
     private static String reason(String text) {
-        BlockFile.Result r = BlockFile.parse("x", yaml(text));
+        BlockFile.Result r = parse("x", text);
         assertNull(r.def(), text);
         return r.reason();
     }
 
     @Test void crusherFileParses() {
-        BlockFile.Result r = BlockFile.parse("crusher", yaml(CRUSHER));
+        BlockFile.Result r = parse("crusher", CRUSHER);
         assertNull(r.reason());
         BlockDef d = r.def();
         assertEquals("crusher", d.id());
@@ -65,10 +72,10 @@ class BlockFileTest {
 
     @Test void eachReasonInOrder() {
         String ok = "type: machine\ntier: 1\nslots: {inputs: 1}\n";
-        assertEquals("id", BlockFile.parse("Bad-Id", yaml(ok)).reason());
+        assertEquals("id", parse("Bad-Id", ok).reason());
         assertEquals("type", reason("tier: 1\nslots: {inputs: 1}\n"));
-        assertEquals("type", reason("type: tank\ntier: 2\nslots: {inputs: 1}\n"));
-        assertEquals("type", reason("type: tank\ntier: 9\n")); // el tipo va antes que el nivel
+        assertEquals("type", reason("type: quarry\ntier: 2\nslots: {inputs: 1}\n"));
+        assertEquals("type", reason("type: quarry\ntier: 9\n")); // el tipo va antes que el nivel
         assertEquals("tier", reason("type: machine\nslots: {inputs: 1}\n"));
         assertEquals("tier", reason("type: machine\ntier: 4\nslots: {inputs: 1}\n"));
         assertEquals("tier", reason("type: machine\ntier: 1.5\nslots: {inputs: 1}\n"));
@@ -84,18 +91,18 @@ class BlockFileTest {
         assertEquals("menu", reason(ok + "menu: 'machine-x'\n"));
         assertEquals("craft", reason(ok + "craft: 3\n"));
         assertEquals("enabled", reason(ok + "enabled: quizas\n"));
-        assertNotNull(BlockFile.parse("x", yaml(ok)).def());
+        assertNotNull(parse("x", ok).def());
     }
 
     @Test void missingOptionalFieldsAreNull() {
-        BlockDef d = BlockFile.parse("x", yaml("type: machine\ntier: 1\nslots: {inputs: 2}\n")).def();
+        BlockDef d = parse("x", "type: machine\ntier: 1\nslots: {inputs: 2}\n").def();
         assertNull(d.model());
         assertNull(d.modelOn());
         assertNull(d.menu());
         assertTrue(d.enabled());
         assertEquals(Map.of(), d.names());
-        BlockDef off = BlockFile.parse("x", yaml("type: machine\nenabled: false\ntier: 1\nslots: {inputs: 2}\n"
-                + "model: 'my_pack:thing'\nmodel_on: 'my_pack:thing/on'\nmenu: machine_crusher\n")).def();
+        BlockDef off = parse("x", "type: machine\nenabled: false\ntier: 1\nslots: {inputs: 2}\n"
+                + "model: 'my_pack:thing'\nmodel_on: 'my_pack:thing/on'\nmenu: machine_crusher\n").def();
         assertFalse(off.enabled());
         assertEquals("my_pack:thing", off.model());
         assertEquals("my_pack:thing/on", off.modelOn());
@@ -103,7 +110,7 @@ class BlockFileTest {
     }
 
     @Test void recipeSectionMatchesTheOldFormat() {
-        BlockDef d = BlockFile.parse("crusher", yaml(CRUSHER)).def();
+        BlockDef d = parse("crusher", CRUSHER).def();
         YamlConfiguration s = BlockFile.recipeSection(d, 1.0, 1.0);
         ConfigurationSection m = s.getConfigurationSection("machines.crusher");
         assertEquals(Set.of("ticks", "energy", "recipes"), m.getKeys(false));
@@ -116,15 +123,15 @@ class BlockFileTest {
         assertEquals(4, s.getInt("recipes.crusher.ingredients.gear"));
         assertEquals(2, s.getInt("recipes.crusher.tier"));
         // Sin craft no hay sección recipes; con import se copia
-        BlockDef bare = BlockFile.parse("f", yaml("type: machine\ntier: 1\nslots: {inputs: 1}\nticks: 100\nenergy: 1000\n"
-                + "import: smelting\n")).def();
+        BlockDef bare = parse("f", "type: machine\ntier: 1\nslots: {inputs: 1}\nticks: 100\nenergy: 1000\n"
+                + "import: smelting\n").def();
         YamlConfiguration b = BlockFile.recipeSection(bare, 1.0, 1.0);
         assertFalse(b.contains("recipes"));
         assertEquals("smelting", b.getString("machines.f.import"));
     }
 
     @Test void multipliersAreApplied() {
-        BlockDef d = BlockFile.parse("crusher", yaml(CRUSHER)).def();
+        BlockDef d = parse("crusher", CRUSHER).def();
         YamlConfiguration s = BlockFile.recipeSection(d, 0.75, 1.5);
         assertEquals(150, s.getInt("machines.crusher.ticks"));
         assertEquals(1500, s.getInt("machines.crusher.energy"));
@@ -133,12 +140,12 @@ class BlockFileTest {
         assertFalse(s.contains("machines.crusher.recipes.raw_iron.ticks"));
         assertEquals(667, BlockFile.recipeSection(d, 0.3333, 1.0).getInt("machines.crusher.energy"));
         // Un valor que no es número llega tal cual, para que RecipesConfig dé su motivo
-        BlockDef bad = BlockFile.parse("b", yaml("type: machine\ntier: 1\nslots: {inputs: 1}\nticks: mucho\n")).def();
+        BlockDef bad = parse("b", "type: machine\ntier: 1\nslots: {inputs: 1}\nticks: mucho\n").def();
         assertEquals("mucho", BlockFile.recipeSection(bad, 2.0, 2.0).getString("machines.b.ticks"));
     }
 
     @Test void multiplierOutOfRangeSkipsTheRecipe() {
-        BlockDef d = BlockFile.parse("crusher", yaml(CRUSHER)).def();
+        BlockDef d = parse("crusher", CRUSHER).def();
         YamlConfiguration s = BlockFile.recipeSection(d, 1.0, 0.01);
         Set<String> ids = Set.of("dust_iron", "dust_coal");
         RecipesConfig c = RecipesConfig.load(List.of(new Source("Machines/blocks/crusher.yml", s)), ids::contains,
@@ -158,5 +165,79 @@ class BlockFileTest {
         assertEquals(2.0, BlockFile.multiplier(2, warns::add));
         assertEquals(1.0, BlockFile.multiplier(null, warns::add)); // ausente: sin aviso
         assertEquals(List.of(), warns);
+    }
+
+    private static List<Long> capacities(BlockDef d) {
+        return d.tanks().stream().map(TankSpec::capacity).toList();
+    }
+
+    @Test void tankParses() {
+        BlockDef d = parse("tank_basic", "type: tank\ntier: 1\ncapacity: 16000\nslots: 3\nfluids: x\n"
+                + "craft: {tier: 1, ingredients: {GLASS: 4}}\n").def();
+        assertEquals("tank", d.type());
+        assertEquals(List.of(new TankSpec(FluidRole.BUFFER, 16_000)), d.tanks());
+        assertNull(d.pump());
+        // Solo su craft: no es una máquina de recetas
+        YamlConfiguration s = BlockFile.recipeSection(d, 1.0, 1.0);
+        assertEquals(Set.of("recipes"), s.getKeys(false));
+        assertEquals(4, s.getInt("recipes.tank_basic.ingredients.GLASS"));
+        // Sin craft, la sección existe y está vacía: si faltara, RecipeLoader lo daría por roto
+        BlockDef bare = parse("t", "type: tank\ntier: 1\ncapacity: 1\n").def();
+        assertTrue(BlockFile.recipeSection(bare, 1.0, 1.0).isConfigurationSection("recipes"));
+    }
+
+    @Test void pumpDefaults() {
+        BlockDef d = parse("pump", "type: pump\ntier: 2\n").def();
+        assertEquals(List.of(new TankSpec(FluidRole.OUTPUT, 8_000)), d.tanks());
+        assertEquals(new PumpSpec(8, 16, 20, 200), d.pump());
+        BlockDef own = parse("pump", "type: pump\ntier: 2\ncapacity: 4000\nradius: {horizontal: 2, down: 3}\n"
+                + "interval: 40\nenergy: 0\n").def();
+        assertEquals(List.of(new TankSpec(FluidRole.OUTPUT, 4_000)), own.tanks());
+        assertEquals(new PumpSpec(2, 3, 40, 0), own.pump());
+        assertEquals(new PumpSpec(8, 3, 20, 200), parse("pump", "type: pump\ntier: 2\nradius: {down: 3}\n").def().pump());
+    }
+
+    @Test void machineFluidsParse() {
+        String ok = "type: machine\ntier: 1\nslots: {inputs: 1}\n";
+        assertEquals(List.of(0L, 0L, 0L, 0L), capacities(parse("x", ok).def()));
+        BlockDef d = parse("x", ok + "fluids: [{role: input, capacity: 8000}, {role: output, capacity: 4000}]\n").def();
+        assertEquals(List.of(8_000L, 0L, 4_000L, 0L), capacities(d));
+        assertEquals(List.of(FluidRole.INPUT, FluidRole.INPUT, FluidRole.OUTPUT, FluidRole.OUTPUT),
+                d.tanks().stream().map(TankSpec::role).toList());
+        assertEquals(List.of(1L, 3L, 2L, 4L), capacities(parse("x", ok + "fluids: [{role: input, capacity: 1}, "
+                + "{role: output, capacity: 2}, {role: input, capacity: 3}, {role: output, capacity: 4}]\n").def()));
+    }
+
+    @Test void fluidBlockReasons() {
+        String m = "type: machine\ntier: 1\nslots: {inputs: 1}\n";
+        for (String bad : List.of("fluids: 3", "fluids: [3]", "fluids: [{role: input}]", "fluids: [{role: buffer, capacity: 5}]",
+                "fluids: [{role: input, capacity: 0}]", "fluids: [{role: input, capacity: 1000001}]",
+                "fluids: [{role: input, capacity: 1}, {role: input, capacity: 1}, {role: input, capacity: 1}]")) {
+            assertEquals("fluids", reason(m + bad + "\n"), bad);
+        }
+        String t = "type: tank\ntier: 1\n";
+        for (String bad : List.of("", "capacity: 0", "capacity: 10000001", "capacity: 1.5")) {
+            assertEquals("capacity", reason(t + bad + "\n"), bad);
+        }
+        String p = "type: pump\ntier: 2\n";
+        assertEquals("capacity", reason(p + "capacity: 999\n"));
+        assertEquals("capacity", reason(p + "capacity: 1000001\n"));
+        for (String bad : List.of("8", "{horizontal: 0}", "{horizontal: 17}", "{down: 0}", "{down: 65}", "{down: x}")) {
+            assertEquals("radius", reason(p + "radius: " + bad + "\n"), bad);
+        }
+        assertEquals("interval", reason(p + "interval: 0\n"));
+        assertEquals("interval", reason(p + "interval: 1201\n"));
+        assertEquals("energy", reason(p + "energy: -1\n"));
+        assertEquals("energy", reason(p + "energy: 100001\n")); // más que el búfer de su nivel
+        assertNotNull(parse("pump", p + "energy: 100000\n").def());
+    }
+
+    /** Un cambio en los depósitos o en la bomba pide reiniciar. */
+    @Test void tankFieldsAreRestartOnly() {
+        String t = "type: tank\ntier: 1\ncapacity: ";
+        assertNotEquals(parse("x", t + "5\n").def().restart(), parse("x", t + "6\n").def().restart());
+        assertEquals(parse("x", t + "5\n").def().restart(), parse("x", t + "5\nname: {es: Otro}\n").def().restart());
+        String p = "type: pump\ntier: 2\n";
+        assertNotEquals(parse("x", p).def().restart(), parse("x", p + "interval: 40\n").def().restart());
     }
 }

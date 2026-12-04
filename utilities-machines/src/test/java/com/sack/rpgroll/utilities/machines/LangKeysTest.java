@@ -27,7 +27,8 @@ class LangKeysTest {
             assertEquals(Set.of("device"), y.getKeys(false), locale); // lo demás lo pone la base
             assertEquals(Set.of(), y.getConfigurationSection("device").getKeys(false), locale);
         }
-        assertEquals(List.of("Horno eléctrico", "Trituradora", "Fundidora de aleaciones", "Compactadora", "Prensa industrial"),
+        assertEquals(List.of("Horno eléctrico", "Trituradora", "Fundidora de aleaciones", "Compactadora", "Prensa industrial",
+                        "Lavadora de minerales", "Purificadora", "Destilador", "Extrusora", "Licuadora", "Solidificadora", "Refinadora", "Cristalizadora"),
                 Blocks.IDS.stream().map(id -> Blocks.def(id).names().get("es")).toList());
     }
 }

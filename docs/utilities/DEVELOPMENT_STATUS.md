@@ -1,8 +1,48 @@
 # RPGRoll Utilities — Estado del desarrollo
 
-Última actualización: 2026-12-03.
+Última actualización: 2026-12-04.
 
-## Fase actual: 4B-1 · Bloques en YAML — probada en el banco y en el cliente; en main, sin push ni publicar
+## Fase actual: 4B-2 · Fluidos — probada en el banco y en el cliente; sin commit ni publicar
+
+Plan `docs/superpowers/plans/2026-12-03-utilities-fase4b2-fluidos.md` (diseño de la 4B, 5.2 a 5.4 y 8). Worktree
+`rpgroll-utilities-f4b2`. 798 pruebas unitarias en verde. Fluidos virtuales con su tabla, cubos, paso por las caras, tres
+tanques, una bomba, el generador de combustión, salidas con suerte y ocho máquinas. Sack aprobó el arte y la compilación de los
+jars de desarrollo el 2026-12-04. Detalle en `QA.md`, «Fase 4B-2».
+
+| Criterio | Estado |
+|---|---|
+| Una cadena bomba → tanque → destilador → purificadora da las cantidades exactas | Hecho con bots: 8 minerales, 24 polvos, 80 000 RE |
+| Líquido que no se pierde ni se duplica en una caída | Hecho: cuatro `docker kill` a medio paso, siempre 16 000 mB |
+| La bomba respeta las protecciones | Hecho con GriefPrevention |
+| El combustible rinde más que quemar el carbón, sin pasarse | Hecho: 42 000 RE netos por carbón frente a 32 000 |
+| 100 máquinas con menos de 1 ms de media | Hecho: +0,16 a +0,24 ms, con 20 bombas más (`perf/fase4b2.md`) |
+
+### Pendientes de la fase 4B-2
+- Revisión final hecha (revisor nuevo): sin críticos; el importante (el agua automática ocupaba los dos depósitos de la extrusora y
+  la lava ya no entraba) está arreglado con prueba y comprobado en el banco. Quedan los menores de la lista siguiente.
+- Menores de la revisión, sin tocar:
+  - `validate` dice que las salidas `extra` caben en las ranuras, pero no lo mira: con menos ranuras que ítems distintos, la receta
+    carga y la máquina se queda en `OUTPUT_FULL`.
+  - Con un menú de dispositivo abierto, los clics sencillos en el inventario propio se permiten aunque otro plugin los hubiera
+    cancelado antes (por ejemplo, la brújula bloqueada de RPGRoll-Extras se puede cambiar de sitio). No duplica nada.
+  - La cabecera de los ocho YAML con fluidos da a entender que `recover` entrega también el líquido escondido: solo da los ítems.
+  - Los generadores de lava y de combustión queman lo que tengan aunque ese fluido se haya borrado de `fluids.yml`.
+  - `fluids.yml` admite `bucket: BUCKET` y dos fluidos con el mismo cubo o bloque (gana el primero), sin avisar.
+  - Una caída entre el guardado del mundo y el de la base puede devolver una fuente que la bomba ya sacó.
+  - Al cargar un chunk hay una consulta de fluidos por dispositivo, también para los que no tienen depósitos.
+  - Cada tirada de suerte crea un generador aleatorio nuevo.
+  - Con dos depósitos de entrada de distinto tamaño, una receta que solo cabe en el grande se para si el fluido entró en el pequeño.
+    Los bloques que vienen de fábrica los tienen iguales.
+- Un servidor ya instalado no recibe la receta del generador de combustión: está en la nota de actualización (`CHANGELOG.md`).
+- Los fluidos sin cubo (agua destilada, crudo, combustible y metales) no se pueden sacar a mano, solo por una cara.
+- Los tanques llenos se ven igual lleven lo que lleven. Teñirlos con el color del líquido es un cambio pequeño aparte.
+- En RPGRoll-Recipes, los «usos» de un fluido que nadie gasta enseñan los de otros, porque comparten el ítem del icono.
+- Sin probar: MariaDB, jugadores a la vez y otras protecciones. Faltan jar de venta y tienda: no autorizados.
+
+### Siguiente
+Una parte pequeña para pasar a YAML los dispositivos de la base. Después, la 4C (`PROJECT_PLAN.md`).
+
+## Fase 4B-1 · Bloques en YAML — probada en el banco y en el cliente; en main y en GitHub, sin publicar
 
 Plan `docs/superpowers/plans/2026-12-03-utilities-fase4b1-bloques-yaml.md` (diseño de la 4B,
 `docs/superpowers/specs/2026-12-03-utilities-fase4b-fluidos-design.md`, 5.1 y 8). Worktree `rpgroll-utilities-f4b`.
@@ -15,15 +55,11 @@ un bloque nuevo y arte de la 4A, PASS). Sack aprobó el arte genérico ese día.
 - Revisión final hecha (revisor nuevo): sin críticos; los dos importantes (ítem perdido al colocar una máquina de un
   bloque quitado y duplicado con `recover` durante una rotura) arreglados con pruebas. Los jars del banco son de antes de
   esos arreglos. Doce menores anotados para después. En main el 2026-12-03 (76fcd07e, avance rápido desde el worktree);
-  641 pruebas en main. Sin push.
+  641 pruebas en main. En GitHub desde ese día.
 - Rendimiento: con 40 bloques, `/rpgu reload` tarda 640–870 ms y el arranque de Machines unos 470 ms; el objetivo era
   200 ms. Casi todo es `GainCheck` (4A). Arreglo de fondo propuesto como tarea aparte (`perf/fase4b1.md`).
 - Con un `blocks/*.yml` roto, el aviso de recetas habla de «la sección 'recipes' o 'machines'» (texto del formato viejo).
 - Sin probar: MariaDB y los avisos del dueño en 26.3.
-
-### Siguiente: 4B-2 · Fluidos
-`core_fluids`, la tabla, los cubos, el paso por caras, el tanque, la bomba, las salidas con probabilidad, las ocho
-máquinas, los dos generadores y el arte. Después, una parte pequeña para pasar a YAML los dispositivos de la base.
 
 ## Fase 4A · Primeras cinco máquinas — probada en el banco y en el cliente; en main y en GitHub, sin publicar
 
@@ -165,10 +201,15 @@ Módulos `utilities` y `utilities-machines` (0.1.0). Las máquinas se definen en
 
 ## Registro
 
+- 2026-12-03/04: fase 4B-2 (fluidos).
+  - Tareas 1–11 en el worktree `rpgroll-utilities-f4b2`; arte aprobado por Sack el 2026-12-04.
+  - Banco `utilities-qa-f4b2`: todo PASS en 26.1.2 con bots. Dos arreglos: el nombre del generador de combustión y los clics
+    simples en el inventario propio con un menú abierto.
+  - Cliente de Sack en 26.3: PASS en modelos, menús, cubos, reloj de la extrusora y bomba.
 - 2026-12-03: fase 4B-1 (bloques en YAML).
   - Tareas 1–7 en el worktree `rpgroll-utilities-f4b`; arte genérico aprobado por Sack.
   - Revisión final: dos importantes arreglados con pruebas (641 pruebas).
-  - En main el 2026-12-03 (76fcd07e); 641 pruebas en main; sin push.
+  - En main y en GitHub el 2026-12-03 (76fcd07e); 641 pruebas en main.
   - Banco `utilities-qa-f4b`: todo PASS en 26.1.2 con bots; arreglado `recover` con contenido escondido.
   - Cliente de Sack en 26.3: PASS en el arte genérico (apagada, encendida y menú) y en el arte de la 4A.
 - 2026-12-02/03: fase 4A (cinco máquinas).

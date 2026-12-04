@@ -151,10 +151,9 @@ public final class DeviceService {
     private List<DeviceRow> takeLinked() {
         List<DeviceRow> rows = new ArrayList<>();
         for (Device d : linked) {
-            if (d.dirty && !d.busy && index.byId(d.id).orElse(null) == d) {
+            if (d.unsaved() && !d.busy && index.byId(d.id).orElse(null) == d) {
                 rows.add(d.toFlushRow());
-                d.dirty = false;
-                d.inventory.setChanged(false);
+                d.clearChanged();
             }
         }
         linked.clear();
@@ -243,7 +242,7 @@ public final class DeviceService {
         if (boundId == null) {
             DeviceRow r = d.toRow();
             write = repo.placeNew(new DeviceRow(r.id(), r.type(), r.pos(), r.owner(), r.access(), DeviceState.OFF,
-                    r.dataJson(), r.broken(), r.inventory()));
+                    r.dataJson(), r.broken(), r.inventory(), r.fluids()));
         } else {
             write = repo.placeBound(boundId, pos, d.owner);
         }
@@ -681,7 +680,7 @@ public final class DeviceService {
      * {@code dirty}), como el volcado.
      */
     public void saveNow(Device d) {
-        if (!d.dirty && !linked.contains(d) || d.busy || index.byId(d.id).orElse(null) != d) {
+        if (!d.unsaved() && !linked.contains(d) || d.busy || index.byId(d.id).orElse(null) != d) {
             return;
         }
         linked.add(d);
@@ -738,10 +737,12 @@ public final class DeviceService {
         // ...salvo posición y dueño, que manda la base: un re-ligado de fila obsoleta pudo cambiarlos.
         DeviceRow src = u == null ? r : new DeviceRow(r.id(), r.type(), r.pos(), r.owner(), u.row().access(),
                 u.row().state(), u.row().dataJson(), r.broken(),
-                u.row().inventory() != null ? u.row().inventory() : r.inventory());
+                u.row().inventory() != null ? u.row().inventory() : r.inventory(),
+                u.row().fluids() != null ? u.row().fluids() : r.fluids());
         Device d = Device.fromRow(src, type, stacks);
         d.dirty = u != null;
         d.inventory.setChanged(u != null && u.row().inventory() != null);
+        d.fluids.setChanged(u != null && u.row().fluids() != null);
         if (r.broken()) { // volvió el portador: deja de contar como rota
             repo.setBroken(r.id(), r.pos(), false);
         }
@@ -813,7 +814,7 @@ public final class DeviceService {
         List<Device> leaving = index.in(key(chunk)).stream().filter(d -> !d.busy).toList();
         // Fila completa (con inventario): un dispositivo que sale del índice no restaura `changed` si falla un
         // volcado anterior suyo, así que esta instantánea debe cubrir el inventario pendiente.
-        List<DeviceRow> dirty = new ArrayList<>(leaving.stream().filter(d -> d.dirty || d.inventory.changed())
+        List<DeviceRow> dirty = new ArrayList<>(leaving.stream().filter(Device::unsaved)
                 .map(Device::toRow).toList());
         leaving.forEach(d -> {
             index.remove(d.id);
@@ -852,11 +853,11 @@ public final class DeviceService {
         unsaved.forEach((id, u) -> batch.put(id, u.row()));
         rows.forEach(r -> {
             DeviceRow old = batch.get(r.id());
-            // una fila nueva sin inventario no debe tapar el inventario pendiente de una anterior
-            batch.put(r.id(), r.inventory() == null && old != null && old.inventory() != null
-                    ? new DeviceRow(r.id(), r.type(), r.pos(), r.owner(), r.access(), r.state(), r.dataJson(),
-                            r.broken(), old.inventory())
-                    : r);
+            // una fila nueva sin inventario o sin fluidos no debe tapar los pendientes de una anterior
+            batch.put(r.id(), old == null ? r
+                    : new DeviceRow(r.id(), r.type(), r.pos(), r.owner(), r.access(), r.state(), r.dataJson(),
+                            r.broken(), r.inventory() != null ? r.inventory() : old.inventory(),
+                            r.fluids() != null ? r.fluids() : old.fluids()));
         });
         if (batch.isEmpty()) {
             return CompletableFuture.completedFuture(null);
@@ -887,6 +888,9 @@ public final class DeviceService {
                     linked.add(live); // pudo ir en el lote por un movimiento
                     if (e.getValue().inventory() != null) {
                         live.inventory.setChanged(true); // el inventario no llegó a la base
+                    }
+                    if (e.getValue().fluids() != null) {
+                        live.fluids.setChanged(true); // los fluidos tampoco
                     }
                 } else if (u == null || u.seq() < seq) {
                     unsaved.put(id, new Unsaved(e.getValue(), seq));

@@ -74,7 +74,7 @@ class RecipeLoaderTest {
         loader.reload();
 
         assertEquals(List.of(), loader.problems());
-        assertEquals(106, loader.current().all().size()); // 45 del archivo + 1 + 60
+        assertEquals(107, loader.current().all().size()); // 46 del archivo + 1 + 60
         assertTrue(loader.current().byId("station_tech_basic").isPresent());
         assertTrue(loader.current().byId("compress_dirt/x2").isPresent());
     }

@@ -529,3 +529,68 @@ ya no saca lo escondido de una máquina que se está rompiendo (lo duplicaba) y 
 
 **Sin probar:** MariaDB; jugadores reales; los avisos del dueño en 26.3 (en 26.3 solo se vio el arte y una operación); un
 bloque con `model` o `menu` propios en el archivo (lo cubren las unitarias).
+
+## Fase 4B-2 (tarea 12): fluidos
+
+Banco propio `utilities-qa-f4b2` (carpeta `E:\Dev\scratchpad\utilities-qa-f4b2-20261204`; puertos 25675 juego, 25676 RCON,
+25677 paquete y 25678 JMX), con copias de los volúmenes `utilities-qa-world-f4-2612` y `utilities-qa-db-f4-2612`: una base de la
+4A que se actualiza sola. Los bancos de la 4A y la 4B-1 no se tocaron. Paper 26.1.2-74. Jars de desarrollo del 2026-12-04
+(Utilities `dd000dee…` y Machines `2a0a6a29…`), compilados con permiso de Sack. Pasos:
+`NODE_PATH=E:/Dev/SackitoNetwork/e2e/bot/node_modules node scripts/qa4.js <paso>`; los de la 4B-2 están en `scripts/qa4b2.js`.
+
+| Paso | Resultado |
+|---|---|
+| `arranque` | PASS 19/19: el núcleo migra a la versión 2 (con su copia previa), aparecen `fluids.yml`, los cuatro archivos de `blocks/` de la base y los ocho de Machines, `validate` en orden con 33 tipos, y cada bloque se coloca con su modelo, su nombre y su menú con depósitos |
+| `operar`: una operación de lavadora, destilador, licuadora y solidificadora | PASS 5/5: 6 400, 2 000, 400 y 400 RE y lo que dice su receta |
+| `lavadora`: 100 operaciones | PASS 5/5: 245 polvos (200 fijos y 45 de 100 al 50 %) y 100 000 mB de agua justos. Una pasada anterior dio 248 |
+| `cadena`: bomba → tanque → destilador → purificadora | PASS 7/7: con las caras de fábrica no pasa nada; con las caras puestas, 8 minerales dan 24 polvos, 80 000 RE en la purificadora y 200 RE por cubo bombeado |
+| `combustible`: carbón → crudo → combustible → RE | PASS 7/7: un carbón da 500 mB y 50 000 RE exactos a unos 100 RE/t; licuadora y refinadora gastan 8 000. También metal fundido (5 lingotes y 4 polvos vuelven como 9 lingotes) y la cristalizadora |
+| `extrusor`: los cuatro productos con el reloj del menú | PASS 7/7: adoquín, piedra y basalto no gastan líquido; la obsidiana, un cubo de lava. La elección se guarda |
+| `cubos`: por la ranura, con Mayús+clic y con clic en el icono | PASS 14/14: no se mezclan fluidos, un cubo lleno no entra en un depósito de salida, uno renombrado no vale, y un tanque roto y recolocado conserva su líquido |
+| `proteccion`: la bomba y GriefPrevention | PASS 7/7: saca las tres fuentes de fuera y ninguna de dentro, sin avisos al dueño; con él desconectado, `LOCKED`; con `/trust` del terreno saca también las de dentro |
+| `caida`: cuatro `docker kill` con líquido pasando entre dos tanques | PASS 7/7: 250 + 15 750, 6 750 + 9 250, 13 500 + 2 500 y 8 750 + 7 250 mB en la base. Siempre 16 000 |
+| `reducir`: quitar el depósito de salida del destilador con agua dentro | PASS 7/7: `/rpgu reload` avisa y pide reiniciar; al reiniciar, el log avisa del líquido escondido, el depósito no se ve y su agua sigue en la base; al volver el depósito, vuelve |
+| `recetario` (RPGRoll-Recipes 1.1.9) | PASS: 228 recetas de RPGRoll-Utilities (172 de la 4B-1, 43 de las máquinas nuevas y 13 de fabricación), también tras `/rpgu reload`, sin errores |
+
+**Rendimiento** (`perf/fase4b2.md`): 100 máquinas con fluidos y 20 bombas suman entre 0,16 y 0,24 ms de media por tick;
+20 bombas buscando sin agua, entre 0,03 y 0,14 ms. El objetivo era menos de 1 ms.
+
+**Arreglado durante el banco** (con prueba unitaria antes):
+
+- El generador de combustión no tenía nombre en ningún idioma y salía su id.
+- Con el menú de un dispositivo abierto el jugador no podía coger nada de su inventario con un clic (desde la fase 1), así que el
+  clic con un cubo en el icono de un depósito era imposible. Ahora los clics simples en el inventario propio funcionan en los tres
+  menús de dispositivo.
+
+### Revisión final (2026-12-04)
+
+Un revisor nuevo leyó todo el cambio: sin críticos y un importante, arreglado. Con agua automática, la extrusora llenaba de agua
+sus dos depósitos y la lava ya no entraba. Pruebas: `fullTankDoesNotSpillIntoTheNextInput`,
+`clickedTankRefusesWhatAnotherInputAlreadyHas` y `automaticWaterLeavesRoomForLava`, vistas en rojo antes. En el banco
+(`scripts/aguaauto.js`, Paper 26.3-262, jar Utilities `8c87ebc5…`): un tanque con 16 000 mB de agua pegado a la extrusora deja
+8 000 en ella y 8 000 en el tanque; después, 4 000 mB de lava por la misma cara dan 4 obsidianas y gastan 8 000 RE. El resto de
+pasos, el rendimiento y el cliente se probaron con el jar anterior (`dd000dee…`) y no se repitieron.
+
+### Cliente (2026-12-04)
+
+Cliente Java 26.3 de Sack, con su permiso, hecho con computer-use, después de pasar el banco a 26.3-262 y hacer `srp publish`.
+Resultados y capturas en `resultados/f4b2-cliente/RESULTADO.md` de la carpeta del banco. Para ver la galería en marcha,
+`scripts/galeria.js` puso líquidos, ítems y energía en la base.
+
+- **PASS:** los trece bloques nuevos con su modelo, y en marcha las ocho máquinas, los tanques, la bomba y el generador; los menús
+  de la bomba, el tanque industrial, la cristalizadora, la licuadora y la extrusora, con su fondo y el depósito del color de su
+  líquido; un cubo lleno y uno vacío con clic en el depósito; el reloj de la extrusora; y la bomba vaciando cuatro charcos. Sin
+  errores en el log.
+- **Sin ver en el cliente:** Mayús+clic (como en la 4A, lo cubren los bots), el menú de los otros bloques nuevos y las recetas con
+  fluidos en los recetarios.
+
+**Sin probar:** MariaDB; jugadores reales a la vez; los bots en 26.3 (allí solo se vio con el cliente); una protección que no sea
+GriefPrevention.
+
+### Trampas nuevas de la fase 4B-2
+
+- El puerto JMX 25658 del anfitrión es el del banco de la 4A: `medir.js` ejecuta `TickTimes` dentro del contenedor.
+- Un guion que mide con un bot conectado no puede usar `execFileSync`: bloquea al bot y el servidor lo echa.
+- Para comparar dos menús hay que cortar antes el paso entre ellos: entre abrir uno y otro pasan empujes.
+- `recipes.yml` del banco se sustituyó por el del jar: en un servidor ya instalado no se toca, y le falta la receta del generador de
+  combustión.

@@ -3,6 +3,7 @@ package com.sack.rpgroll.utilities.gui;
 import com.sack.rpgroll.utilities.api.ItemHandler;
 import com.sack.rpgroll.utilities.device.Device;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
@@ -59,6 +60,18 @@ final class SlotClicks {
             }
             default -> { }
         }
+    }
+
+    /**
+     * Un clic sencillo en el inventario del jugador es el del juego: sin él nada llegaría al cursor. Los demás siguen
+     * cancelados (el doble clic recogería también del menú). Dice si lo era.
+     */
+    static boolean own(InventoryClickEvent event) {
+        boolean simple = event.getClick() == ClickType.LEFT || event.getClick() == ClickType.RIGHT;
+        if (simple) {
+            event.setCancelled(false);
+        }
+        return simple;
     }
 
     /** Shift+clic en el inventario del jugador: lo que cabe entra por {@link ItemHandler#insert}. Dice si entró algo. */

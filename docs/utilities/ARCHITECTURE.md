@@ -41,7 +41,7 @@ RPGRoll-Lib (gratis)
 | `DeviceStore` | Lectura y escritura por lotes de dispositivos y estado sucio. | Hilo de la base |
 | `Scheduler` | La tarea única por tick, presupuesto, cola round robin y escalones de degradación. | Principal |
 | `EnergyService` / `EnergyNetworkManager` | Grafos de red, reparto, pérdidas, enlaces inalámbricos y estadísticas. | Principal (cálculo dentro del presupuesto) |
-| `FluidService` | Tanques virtuales en mB, mezcla y redes de fluidos (las usa Transport). | Principal |
+| Fluidos (`…utilities.fluid`, fase 4B-2) | Depósitos virtuales en mB, cubos, paso por las caras, tanques y bomba. No hay un servicio aparte: cada dispositivo lleva sus depósitos (sección 6 quater). Las redes de fluidos llegan con Transport. | Principal |
 | `RecipeRegistry` + `CraftingService` | Tipos de receta, búsqueda por entrada, `RecipeSource` para RPGRoll-Recipes. **Fase 3** (paquete `…utilities.recipe`): `UtilRecipe` es el único modelo, para las mesas, el visor, el `RecipeSource` y las recetas de la mesa vanilla. `RecipeLoader` lee y valida `recipes.yml` y publica una foto inmutable `RecipeRegistry`; al recargar se construye otra y se sustituye, y si el archivo no se puede leer se conserva la anterior. `TableCrafter` es puro: simula el crafteo sobre una copia del inventario y el menú aplica el resultado de una vez. Desde la fase 4A lee también los archivos de las expansiones (`registerRecipes`), con las recetas de las máquinas en `MachineRecipes`. | Principal |
 | `ResearchService` / `ProgressionService` | Árbol, requisitos, temporizadores y desbloqueos. Ámbito jugador, equipo o global. | Principal + base |
 | `UpgradeService` | Ranuras, compatibilidad, rendimientos decrecientes y topes. En la fase 4A es `machine/Upgrades`, un record puro con los tres efectos. | Principal |
@@ -66,14 +66,16 @@ Interfaces en `com.sack.rpgroll.utilities.api`. Más adelante, las de energía p
   `maxInput()`, `maxOutput()`.
 - `EnergyProvider`, `EnergyConsumer` y `EnergyStorage` especializan `EnergyHolder`, con prioridad.
 - `DeviceType`: id, nivel, portador (tiene que dejar pasar la luz; por defecto, rejilla de cobre encerada), modelos por estado, intervalo de tick, `create(DeviceContext)`.
-- `MachineSpec` (fase 4A): lo que una expansión declara de una máquina de recetas: id, nivel, ranuras de entrada y si cada
-  ingrediente va en una sola. `UtilitiesApi.registerMachine` la registra y la base pone el proceso, el menú, las mejoras y
-  las caras. No hay interfaz pública de recetas: van en un YAML (`registerRecipes`). Las salidas con probabilidad llegan
-  con la 4B.
+- `MachineSpec` (fase 4A): lo que una expansión declara de una máquina de recetas: id, nivel, ranuras de entrada y salida, si
+  cada ingrediente va en una sola y, desde la 4B-2, sus cuatro depósitos (`TankSpec`). `UtilitiesApi.registerMachine` la registra y la base pone el proceso, el menú, las mejoras y
+  las caras. No hay interfaz pública de recetas: van en un YAML (`registerRecipes`). Las salidas con probabilidad
+  (`extra`) están en ese YAML desde la 4B-2.
 - `ExpansionTexts` (fase 4A): los textos de una expansión (`registerTexts`). La base los consulta cuando una clave no es
   suya, así que el nombre de una máquina sale en ítems, menús y comandos.
 - `TransportNode`: canales (`ITEM`, `ENERGY`, `FLUID`, `XP`, `SIGNAL`), lados, modo y filtro.
 - `ItemHandler` / `FluidHandler`: insertar y extraer con simulación. Es la única puerta a inventarios de dispositivos.
+  `FluidHandler` existe desde la 4B-2 (`DeviceView.fluids()`): un `DeviceType` declara sus depósitos en `tanks()` y filtra con
+  `acceptsFluid`. Un depósito es de entrada, de salida o de las dos cosas (`FluidRole`).
 - `StorageProvider`: lo implementan las redes digitales para exponer almacenamiento a autorizados.
 - `ResearchProvider`: los nodos de investigación de cada expansión.
 - `UpgradeProvider`: los tipos de mejora.
@@ -99,7 +101,7 @@ Eventos (Bukkit, cancelables donde tiene sentido). Todos se disparan en el hilo 
 | `u_device` | `id` UUID | tipo, mundo, x, y, z, dueño, expansión, estado (blob), versión, `broken` |
 | `u_device_inv` | (device, slot) | bytes del `ItemStack` |
 | `u_device_energy` | device | almacenada (long) |
-| `u_device_fluid` | (device, tanque) | fluido, mB |
+| `u_device_fluid` | (device, tanque) | fluido, mB (migración 2 del núcleo, fase 4B-2) |
 | `u_device_upgrade` | (device, ranura) | tipo y nivel |
 | `u_device_access` | (device, jugador) | rol (miembro, público) |
 | `u_research` | (ámbito, nodo) | estado, inicio, fin, materiales depositados |
@@ -170,7 +172,8 @@ Paquete `…utilities.block` de la base. Un plugin llama a `UtilitiesApi.registe
   archivo y no puede repetirse. Al arrancar se copian los de serie del jar (`BlockFolder.syncDefaults`) salvo los que ya
   están en `blocks/.copied`: así uno borrado no vuelve con las actualizaciones. Quitar su línea y reiniciar lo devuelve.
 - **Lectura:** `BlockFile.parse` da un `BlockDef` o el primer motivo (id, type, tier, slots, name, model, menu, craft,
-  enabled). Un archivo malo se omite entero y los demás cargan. En la 4B-1 solo existe `type: machine`.
+  enabled). Un archivo malo se omite entero y los demás cargan. Tipos: `machine` y, desde la 4B-2, `tank` y `pump`; la base
+  tiene también su carpeta `blocks/`, con los tres tanques y la bomba.
 - **Registro:** cada bloque activo pasa a un `MachineSpec` (tier, entradas, salidas y una ranura por ingrediente) y a
   `registerDevice`. Sus recetas (`craft` y `machines.<id>`) entran en `RecipeLoader` como una fuente más, con su última
   versión buena, y se escalan con `blocks.energy-multiplier` y `blocks.time-multiplier` del `config.yml` del plugin.
@@ -186,6 +189,32 @@ Paquete `…utilities.block` de la base. Un plugin llama a `UtilitiesApi.registe
   (`DeviceService.takeSlots`), o de la base antes de la máquina si está rota o en forma de ítem.
 - **Validación:** `/rpgu blocks validate` y `/rpgu reload` listan los problemas con archivo e id.
 
+## 6 quater. Fluidos (fase 4B-2)
+
+Paquete `…utilities.fluid` de la base. Los líquidos son cifras en mB (1 000 = un cubo), no bloques del mundo.
+
+- **Registro:** `fluids.yml` (`FluidsConfig`): id, nombre en tres idiomas, color del icono y, si los tiene, el cubo que lo lleva
+  y el bloque del mundo que es. Se relee con `/rpgu reload`. Un fluido que ya no está se conserva en su depósito, sin uso.
+- **Depósitos:** `FluidTanks`, uno por dispositivo, con los índices fijos de su tipo. Una máquina tiene siempre cuatro (0 y 1 de
+  entrada, 2 y 3 de salida); los que su archivo no declara tienen capacidad 0 y quedan escondidos, con lo que llevaran dentro.
+  Uno vacío solo admite lo que gasta alguna receta de esa máquina. Un fluido va al depósito de
+  entrada que ya lo tiene, aunque esté lleno: dos depósitos de entrada no se llenan del mismo. Las salidas sí se reparten.
+- **Guardado:** la tabla `u_device_fluid` se escribe en la misma transacción que los ítems y los datos del dispositivo, y viaja
+  con él al romperlo. Solo se reescribe si cambió.
+- **Caras:** las mismas que los ítems. `ItemPusher` busca el vecino, mira las caras y los permisos, y llama a `FluidPusher`,
+  que pasa como mucho `fluid-transfer` mB por cara en cada empuje. Origen y destino se guardan juntos.
+- **Cubos:** `Buckets` atiende las dos ranuras de cubo en cada tick (un cubo lleno a un depósito de entrada, uno vacío desde uno
+  de salida) y el clic en el icono de un depósito con un cubo en el cursor. Un cubo entra o sale entero o no se mueve.
+- **Recetas:** `fluid_inputs`, `fluid_outputs`, `catalyst` (tiene que estar, no se gasta) y `extra` (salidas con suerte). El
+  líquido se gasta al terminar, con los ítems. Una receta sin ítems se elige con el reloj del menú (`data["recipe"]`). El
+  control de ganancia (`GainCheck`) cuenta los fluidos y da por seguras las salidas con suerte; `max-yield-per-raw` limita lo
+  que da cada mineral bruto.
+- **Tanque, bomba y generador:** `TankType`, `PumpType` y `CombustionGenerator` heredan de `OneTankType` (un depósito y dos
+  ranuras de cubo) y comparten el menú `FluidDeviceMenu`.
+- **Bomba:** mira su zona de la fuente más cercana a la más lejana (`PumpScan`), con un cursor en memoria y topes por tick: 512
+  posiciones y 16 negativas de las protecciones. Solo quita fuentes de chunks cargados, con su dueño conectado y donde él
+  podría romper. Parada también atiende sus cubos y empuja.
+
 ## 7. Configuración en disco
 
 ```
@@ -193,7 +222,7 @@ plugins/RPGRoll-Utilities/
   config.yml  messages.yml (lang/)  gui.yml  storage.yml  energy.yml  progression.yml  research.yml
   integrations.yml  performance.yml  permissions.yml  security.yml  offline-simulation.yml
   resourcepack.yml  modules.yml
-  recipes.yml (fase 3: recetas de las mesas)
+  recipes.yml (fase 3: recetas de las mesas)  fluids.yml (fase 4B-2)  blocks/ (fase 4B-2: tanques y bomba)
   items/ blocks/ machines/ generators/ recipes/ materials/ fluids/ upgrades/ research/ tools/
   storage/ transport/ transmutation/ multiblocks/ resourcepack/ backups/ logs/
 plugins/RPGRoll-Utilities-<Expansión>/   (sus propios YAML; Machines: blocks/, recipes.yml, config.yml y lang/)

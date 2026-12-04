@@ -205,7 +205,7 @@ class RecipeViewerMenuTest {
 
     private RecipeViewerMenu open(String query) {
         RecipeViewerMenu menu = new RecipeViewerMenu(player, lang, () -> recipes, items, id -> stationIcon.apply(id),
-                prompts, query);
+                r -> r.ticks() > 0 ? List.of(Component.text("nota de " + r.id())) : List.of(), prompts, query);
         menu.open();
         return menu;
     }
@@ -531,7 +531,7 @@ class RecipeViewerMenuTest {
         click(menu, 0, ClickType.LEFT);
         assertEquals(List.of("mill"), stationAsks);
         assertEquals(List.of("menu.recipes.tier tier 2", "menu.table.cost energy 1,500", "recipe_viewer.time seconds 5",
-                "menu.recipes.counter n 1 total 1"), stationLore());
+                "nota de mill/a", "menu.recipes.counter n 1 total 1"), stationLore());
 
         click(menu, BACK, ClickType.LEFT);
         click(menu, 1, ClickType.LEFT);
@@ -730,5 +730,25 @@ class RecipeViewerMenuTest {
         searchCallback().accept("motor");
         assertSame(menu, GUIListener.getActiveGUI(player));
         assertEquals(List.of("motor"), shown());
+    }
+
+    // ---- fluidos ----
+
+    /** Lo que solo da un líquido sale en el catálogo con su icono, y desde él se llega a lo que lo gasta. */
+    @Test void fluidRecipesAreShown() {
+        UtilRecipe distill = new UtilRecipe("distiller/water", "distiller", 2, 0, List.of(), Part.EMPTY, 2000, 100,
+                Map.of("water", 1000L), Map.of("distilled_water", 1000L), Map.of(), List.of());
+        UtilRecipe purify = new UtilRecipe("purifier/iron", "purifier", 3, 0, List.of(new Part("RAW_IRON", 1)),
+                new Part("dust_iron", 3), 2000, 100, Map.of("distilled_water", 1000L), Map.of(), Map.of(), List.of());
+        recipes = new RecipeRegistry(List.of(distill, purify));
+        RecipeViewerMenu menu = open("");
+        assertEquals(List.of("fluid:distilled_water", "dust_iron"), shown());
+        click(menu, 0, ClickType.LEFT);
+        assertEquals("fluid:water", at(GRID[0]));
+        assertEquals("fluid:distilled_water", at(OUTPUT));
+        assertTrue(loreOfItem(top[STATION]).contains("nota de distiller/water"));
+        click(menu, OUTPUT, ClickType.RIGHT);
+        assertEquals(List.of("RAW_IRON", "fluid:distilled_water"), grid().subList(0, 2));
+        assertEquals("dust_iron", at(OUTPUT));
     }
 }
