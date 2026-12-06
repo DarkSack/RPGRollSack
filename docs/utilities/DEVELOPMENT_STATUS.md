@@ -20,10 +20,12 @@ Detalle en `QA.md`, «Dispositivos de la base en YAML».
 - Arreglados después de integrar (revisión final, M3 y M4, 828 pruebas; banco `cifras` 6/6): un combustible que deje de existir en
   Minecraft se salta con aviso y el generador sigue con los demás, y a un generador de serie al que le falte una cifra se le
   da la del jar. Una copia con otro nombre sigue necesitando sus cifras: no hay archivo de serie del que sacarlas.
-- En un servidor de la fase 3 o posterior, el `recipes.yml` instalado trae 13 de las 15 recetas: ganan esas, y en cada arranque
-  salen 13 avisos «se omite (id)» que `recipe validate` repite con el texto genérico «tiene un id no válido o reservado», aunque el
-  bloque carga bien. Lo decide Sack: un texto propio para ese caso, callarlo cuando la receta es igual a la del jar, o dejarlo así.
-- Sin probar: el líquido guardado de un generador de combustión colocado antes de actualizar; MariaDB; el cliente.
+- Arreglado (830 pruebas; banco con el jar `fb12dc34…`: 0 avisos en el arranque, antes 13): una receta cuyo id ya trajo un archivo leído antes
+  (el `recipes.yml` instalado va primero y gana) ya no sale como «id no válido o reservado». Si es la misma receta, no avisa;
+  si es otra, avisa con su propio texto (`duplicate`). Vale para mesas y máquinas.
+- El líquido de un generador de combustión colocado con la 4B-2 se conserva al actualizar y se quema entero (banco `liquido1`
+  y `liquido2`).
+- Sin probar: MariaDB (no hay imagen en el equipo; hace falta descargarla) y el cliente.
 
 ### Siguiente
 La 4C (`PROJECT_PLAN.md`).

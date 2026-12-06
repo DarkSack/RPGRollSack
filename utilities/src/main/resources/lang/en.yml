@@ -211,6 +211,7 @@ rpgu:
     lang_missing: "Missing text {key}."
     recipe:
       id: "{file}: '{recipe}' has an invalid or reserved id; skipped."
+      duplicate: "{file}: '{recipe}' already has a different recipe in a file read earlier (recipes.yml goes first); that one is used and this one is skipped. To use this file's recipe, delete the other one."
       tier: "{file}: '{recipe}' has no whole tier from 1 to 3; skipped."
       ingredients: "{file}: '{recipe}' has invalid ingredients (1 to 9, or the machine's inputs; amount 1 to 64, only materials, compressed or vanilla); skipped."
       output: "{file}: '{recipe}' has an output that does not exist; skipped."

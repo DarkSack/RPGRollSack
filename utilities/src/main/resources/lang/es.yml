@@ -211,6 +211,7 @@ rpgu:
     lang_missing: "Falta el texto {key}."
     recipe:
       id: "{file}: '{recipe}' tiene un id no válido o reservado; se omite."
+      duplicate: "{file}: '{recipe}' ya tiene otra receta en un archivo que se lee antes (recipes.yml va primero); se usa esa y esta se omite. Si quieres la de este archivo, borra la otra."
       tier: "{file}: '{recipe}' no tiene un tier entero de 1 a 3; se omite."
       ingredients: "{file}: '{recipe}' tiene ingredientes no válidos (1 a 9, o las entradas de la máquina; cantidad de 1 a 64, solo materiales, comprimidos o vanilla); se omite."
       output: "{file}: '{recipe}' tiene una salida que no existe; se omite."

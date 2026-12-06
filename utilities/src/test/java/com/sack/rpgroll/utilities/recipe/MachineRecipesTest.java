@@ -175,7 +175,24 @@ class MachineRecipesTest {
                         machines: {mill: {ticks: 9, energy: 1, recipes: {x: {ingredients: {SAND: 1}, output: a}}}}
                         """)));
         assertEquals(List.of("a", "mill/x"), ids(c.recipes()));
-        assertEquals(List.of(new Problem("two.yml", "a", "id"), new Problem("two.yml", "mill/x", "id")), c.problems());
+        assertEquals(List.of(new Problem("two.yml", "a", "duplicate"), new Problem("two.yml", "mill/x", "duplicate")), c.problems());
+    }
+
+    /** La misma receta en un archivo leído después (un craft igual al de recipes.yml) no avisa: no hay nada que decidir. */
+    @Test void sameRecipeInTwoFilesIsSilent() {
+        String table = "recipes: {a: {tier: 1, ingredients: {COAL: 1, SAND: 2}}}\n";
+        String mill = "machines: {mill: {ticks: 9, energy: 1, recipes: {x: {ingredients: {COAL: 1}, output: a}}}}\n";
+        RecipesConfig c = parse(List.of(source("recipes.yml", table + mill), source("two.yml", table + mill),
+                source("three.yml", "recipes: {a: {tier: 1, ingredients: {COAL: 1, SAND: 3}}}\n")));
+        assertEquals(List.of("a", "mill/x"), ids(c.recipes()));
+        assertEquals(List.of(new Problem("three.yml", "a", "duplicate")), c.problems());
+    }
+
+    /** Un id repetido y además roto también es «duplicate»: lo que hay que arreglar es que está en dos sitios. */
+    @Test void brokenRepeatedRecipeIsADuplicate() {
+        RecipesConfig c = parse(List.of(source("recipes.yml", "recipes: {a: {tier: 1, ingredients: {COAL: 1}}}"),
+                source("two.yml", "recipes: {a: {tier: 9, ingredients: {COAL: 1}}}")));
+        assertEquals(List.of(new Problem("two.yml", "a", "duplicate")), c.problems());
     }
 
     @Test void expansionTableRecipesUseTheDefaultsOfTheBase() {

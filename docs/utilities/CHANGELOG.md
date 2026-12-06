@@ -26,7 +26,8 @@ desde la 4B-1. Ninguno de los dos plugins está a la venta. Resultados en `QA.md
   copian los 15 archivos a `blocks/` con los valores de fábrica. El `energy.yml` y el `recipes.yml` ya instalados no se tocan:
   las secciones `coal`, `solar`, `lava`, `combustion` y `biomass` de `energy.yml` ya no se usan y el arranque avisa una vez
   por cada una (pasa tus cambios a `blocks/<id>.yml` y bórralas). Si `recipes.yml` trae la receta de uno de estos bloques,
-  gana esa y el `craft` del archivo se omite (`/rpgu recipe validate` lo enseña). Los nombres de estos 15 salen de `lang/` y pasan al
+  gana esa: si el `craft` es igual no se dice nada, y si es otro se omite con el aviso «ya tiene otra receta en un archivo
+  que se lee antes» (también en `/rpgu recipe validate`). Antes salía como «id no válido o reservado». Los nombres de estos 15 salen de `lang/` y pasan al
   campo `name` de cada archivo, que manda aunque un `lang/` editado aún los traiga.
 
 ### Fase 4B-2 (sin publicar): fluidos

@@ -183,6 +183,7 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
             for (String id : section.getKeys(false)) {
                 try {
                     UtilRecipe r = table(id, section.getConfigurationSection(id));
+                    if (r == null) continue; // la misma receta que ya trajo otro archivo
                     accept(r);
                     deps.computeIfAbsent(r.output().key(), k -> new ArrayList<>()).addAll(utilKeys(r));
                 } catch (Skip e) {
@@ -197,8 +198,21 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
             gain.add(r);
         }
 
+        /** null si otro archivo leído antes ya trae esta misma receta. */
         private UtilRecipe table(String id, ConfigurationSection r) throws Skip {
-            check(ID.matcher(id).matches() && !reserved.contains(id) && !ids.contains(id), "id");
+            check(ID.matcher(id).matches() && !reserved.contains(id), "id");
+            boolean repeated = ids.contains(id);
+            try {
+                UtilRecipe recipe = tableRecipe(id, r);
+                if (repeated) return same(recipe);
+                check(!closesCycle(recipe, deps), "cycle");
+                return recipe;
+            } catch (Skip e) {
+                throw repeated ? new Skip("duplicate") : e;
+            }
+        }
+
+        private UtilRecipe tableRecipe(String id, ConfigurationSection r) throws Skip {
             Long tier = r == null ? null : whole(r.get("tier"));
             check(tier != null && tier >= 1 && tier <= 3, "tier");
             int t = tier.intValue();
@@ -208,9 +222,16 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
             int amount = amount(r);
             Long energy = r.contains("energy") ? whole(r.get("energy")) : Long.valueOf(defaults[t]);
             check(energy != null && energy >= 0 && energy <= capacity.applyAsLong(t) && (t > 1 || energy == 0), "energy");
-            UtilRecipe recipe = new UtilRecipe(id, TableType.id(t), t, 0, inputs, new Part(out, amount), energy);
-            check(!closesCycle(recipe, deps), "cycle");
-            return recipe;
+            return new UtilRecipe(id, TableType.id(t), t, 0, inputs, new Part(out, amount), energy);
+        }
+
+        /**
+         * Un id que ya trajo otro archivo (recipes.yml va primero y gana): si la receta es la misma, null y sin aviso;
+         * si es otra, el motivo {@code duplicate}.
+         */
+        private UtilRecipe same(UtilRecipe r) throws Skip {
+            check(accepted.contains(r), "duplicate");
+            return null;
         }
 
         // ---- máquinas ----
@@ -230,6 +251,7 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
                 for (String name : recipes == null ? Set.<String>of() : recipes.getKeys(false)) {
                     try {
                         UtilRecipe r = machineRecipe(id, name, m, y, recipes.getConfigurationSection(name));
+                        if (r == null) continue; // la misma receta que ya trajo otro archivo
                         accept(r);
                         if (!r.free()) machineKeys.computeIfAbsent(id, k -> new HashSet<>()).add(keys(r));
                     } catch (Skip e) {
@@ -242,10 +264,27 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
             }
         }
 
+        /** null si otro archivo leído antes ya trae esta misma receta. */
         private UtilRecipe machineRecipe(String machineId, String name, Machine m, ConfigurationSection defaults,
                                          ConfigurationSection r) throws Skip {
             String id = machineId + "/" + name;
-            check(ID.matcher(name).matches() && !ids.contains(id), "id");
+            check(ID.matcher(name).matches(), "id");
+            if (!ids.contains(id)) {
+                UtilRecipe recipe = newMachineRecipe(id, machineId, name, m, defaults, r);
+                check(!overYield(recipe), "yield");
+                check(recipe.free() || !machineKeys.getOrDefault(machineId, Set.of()).contains(keys(recipe)), "conflict");
+                check(!gain.gains(recipe), "gain");
+                return recipe;
+            }
+            try {
+                return same(newMachineRecipe(id, machineId, name, m, defaults, r));
+            } catch (Skip e) {
+                throw new Skip("duplicate");
+            }
+        }
+
+        private UtilRecipe newMachineRecipe(String id, String machineId, String name, Machine m, ConfigurationSection defaults,
+                                            ConfigurationSection r) throws Skip {
             check(r != null, "ingredients");
             boolean fluidsOrCatalyst = r.contains("fluid_inputs") || r.contains("catalyst");
             List<Part> inputs = r.contains("ingredients") || !fluidsOrCatalyst ? inputs(r, m.inputSlots()) : List.of();
@@ -264,12 +303,7 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
             List<UtilRecipe.Extra> extras = extras(r);
             int ticks = ticks(r.contains("ticks") ? r : defaults);
             long energy = machineEnergy(r.contains("energy") ? r : defaults, m, ticks);
-            UtilRecipe recipe = new UtilRecipe(id, machineId, m.tier(), 0, inputs, main, energy, ticks, fluidIn, fluidOut,
-                    catalyst, extras);
-            check(!overYield(recipe), "yield");
-            check(recipe.free() || !machineKeys.getOrDefault(machineId, Set.of()).contains(keys(recipe)), "conflict");
-            check(!gain.gains(recipe), "gain");
-            return recipe;
+            return new UtilRecipe(id, machineId, m.tier(), 0, inputs, main, energy, ticks, fluidIn, fluidOut, catalyst, extras);
         }
 
         private void importAll(String file, String machineId, Machine m, ConfigurationSection y, List<UtilRecipe> from) {
