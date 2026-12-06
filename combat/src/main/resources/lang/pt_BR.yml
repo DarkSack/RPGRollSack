@@ -25,6 +25,11 @@ controls: |-
   &eCaindo do alto + clique &7ataque descendente
   &eDuas armas da mesma família &7uma em cada mão: combo duplo, se a família tiver
   &7Nem toda família tem todos os ataques: &e/rpgcombat weapons
+  &6Como se defender
+  &eSegure o clique direito &7guarda, com um escudo ou uma arma de duas mãos do Combat
+  &eGuarda na hora certa &7aparo: você não recebe dano e atordoa o atacante
+  &eToque duplo em A, D ou S &7esquiva para esse lado
+  &eAtaque depois de um aparo ou de uma esquiva perfeita &7contra-ataque
 
 weapons:
   header: "&6Famílias de armas"
@@ -41,6 +46,7 @@ family:
   special: "&7{kind}: {attack}"
   separator: " &8› "
   attack: "&f{damage}% &8({reach} m, {stamina} sta)"
+  guard: "&7Guarda: bloqueia &f{reduction} %&7 em {angle}° com uma arma (um escudo, tudo de frente); aparo em &f{parry}&7 ticks; stamina ×{stamina}"
 
 give:
   usage: "&eUso: /rpgcombat give <jogador> <arma> [quantidade]"
@@ -57,6 +63,13 @@ debug:
   "on": "&aVocê verá os números dos seus golpes."
   "off": "&7Você não verá mais os números dos seus golpes."
   hit: "&8{kind} {attack} → &7{target}&8: vanilla &f{vanilla}&8, com o ataque &f{raised}&8, final &f{dealt}"
+  guard: "&8{outcome} ← &7{damager}&8: dano &f{damage}&8, bloqueado &f{blocked}&8, stamina &f{cost}"
+
+defense:
+  parry: "&bAparo! &7Contra-ataque agora."
+  parried: "&cSeu golpe foi aparado!"
+  guard_broken: "&cGuarda quebrada!"
+  perfect_dodge: "&bEsquiva perfeita! &7Contra-ataque agora."
 
 stamina:
   bar: "&eStamina &f{current}&7/{max}"
@@ -72,3 +85,4 @@ enum:
     SPRINT: "Em corrida"
     JUMP: "De salto"
     PLUNGE: "Descendente"
+    COUNTER: "Contra-ataque"

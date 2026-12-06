@@ -13,9 +13,10 @@ import java.util.Map;
  * @param dual        el combo con un arma de la familia en cada mano; vacío = usa el normal
  * @param special     los ataques que dependen del movimiento; el que falte cae al combo
  * @param swing       cómo mueve el brazo el cliente con las armas propias de Combat, o null para lo vanilla
+ * @param guard       cómo bloquea, o null si no bloquea
  */
 public record Moveset(String id, String displayName, boolean twoHanded, int comboWindow, List<AttackDef> light,
-        List<AttackDef> dual, Map<AttackKind, AttackDef> special, Swing swing) implements RPGContent {
+        List<AttackDef> dual, Map<AttackKind, AttackDef> special, Swing swing, Guard guard) implements RPGContent {
 
     /** {@code type}: {@code whack} (corte) o {@code stab} (estocada). */
     public record Swing(String type, int duration) {
@@ -28,6 +29,12 @@ public record Moveset(String id, String displayName, boolean twoHanded, int comb
         if (light.isEmpty()) {
             throw new IllegalArgumentException("la familia " + id + " no tiene combo ligero");
         }
+    }
+
+    /** Sin guardia. */
+    public Moveset(String id, String displayName, boolean twoHanded, int comboWindow, List<AttackDef> light,
+                   List<AttackDef> dual, Map<AttackKind, AttackDef> special, Swing swing) {
+        this(id, displayName, twoHanded, comboWindow, light, dual, special, swing, null);
     }
 
     /** El combo que toca: el doble si lleva dos armas y la familia lo tiene. */

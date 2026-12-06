@@ -4,15 +4,20 @@ import com.sack.rpgroll.combat.damage.DamageRules;
 import com.sack.rpgroll.combat.engine.Fighter;
 
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.MemoryConfiguration;
 
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** Los ajustes de {@code config.yml}, {@code combat.yml}, {@code stamina.yml} y {@code pvp.yml}. */
+/**
+ * Los ajustes de {@code config.yml}, {@code combat.yml}, {@code stamina.yml}, {@code pvp.yml} y
+ * {@code defense.yml}.
+ */
 public record CombatSettings(Set<String> disabledWorlds, Fighter.Timing timing, double plungeMinFall,
         boolean attackOnBlockClick, double hitboxMargin, Interrupt interrupt, boolean hostileOnly,
-        boolean ignoreInvulnerability, DamageRules rules, boolean trail, boolean chargeCue, Stamina stamina, Pvp pvp) {
+        boolean ignoreInvulnerability, DamageRules rules, boolean trail, boolean chargeCue, Stamina stamina, Pvp pvp,
+        Defense defense) {
 
     public enum StaminaSource { AUTO, EXTRAS, INTERNAL, NONE }
 
@@ -28,8 +33,30 @@ public record CombatSettings(Set<String> disabledWorlds, Fighter.Timing timing, 
     public record Pvp(boolean enabled, boolean friendlyFire, double knockback) {
     }
 
+    /**
+     * {@code defense.yml}.
+     *
+     * @param guardDurability lo que se gasta un arma por golpe parado
+     * @param staggerTicks    lo que queda aturdido quien choca con un parry
+     */
+    public record Defense(boolean guardEnabled, double guardStaminaPerDamage, boolean guardProjectiles,
+            int guardDurability, int breakCooldownTicks, int breakSlownessTicks, boolean parryEnabled,
+            int parryRechargeTicks, int staggerTicks, int counterWindowTicks, double counterDamage, Dodge dodge) {
+    }
+
+    public record Dodge(boolean enabled, int doubleTapTicks, double strength, double lift, int invulnerableTicks,
+            double stamina, int cooldownTicks, boolean inAir, boolean cancelRecovery, boolean perfectCounter) {
+    }
+
+    /** Sin {@code defense.yml}: la defensa con sus valores de fábrica. */
     public static CombatSettings from(ConfigurationSection config, ConfigurationSection combat,
                                       ConfigurationSection stamina, ConfigurationSection pvp) {
+        return from(config, combat, stamina, pvp, new MemoryConfiguration());
+    }
+
+    public static CombatSettings from(ConfigurationSection config, ConfigurationSection combat,
+                                      ConfigurationSection stamina, ConfigurationSection pvp,
+                                      ConfigurationSection defense) {
 
         DamageRules rules = new DamageRules(
                 combat.getBoolean("damage.remove-vanilla-critical", true),
@@ -62,7 +89,37 @@ public record CombatSettings(Set<String> disabledWorlds, Fighter.Timing timing, 
                         atLeastZero(stamina, "internal.regen-per-second", 10),
                         Math.max(0, stamina.getInt("internal.regen-delay-ticks", 20))),
                 new Pvp(pvp.getBoolean("enabled", true), pvp.getBoolean("friendly-fire", false),
-                        pvp.getDouble("knockback", 1)));
+                        pvp.getDouble("knockback", 1)),
+                defense(defense));
+    }
+
+    private static Defense defense(ConfigurationSection d) {
+        return new Defense(
+                d.getBoolean("guard.enabled", true),
+                atLeastZero(d, "guard.stamina-per-damage", 1.5),
+                d.getBoolean("guard.projectiles", true),
+                ticks(d, "guard.durability", 1),
+                ticks(d, "guard.break.cooldown-ticks", 60),
+                ticks(d, "guard.break.slowness-ticks", 30),
+                d.getBoolean("parry.enabled", true),
+                ticks(d, "parry.recharge-ticks", 10),
+                ticks(d, "parry.stagger-ticks", 20),
+                ticks(d, "counter.window-ticks", 20),
+                atLeastZero(d, "counter.damage", 1.5),
+                new Dodge(d.getBoolean("dodge.enabled", true),
+                        Math.max(1, d.getInt("dodge.double-tap-ticks", 6)),
+                        atLeastZero(d, "dodge.strength", 0.9),
+                        atLeastZero(d, "dodge.lift", 0.2),
+                        ticks(d, "dodge.invulnerable-ticks", 6),
+                        atLeastZero(d, "dodge.stamina", 15),
+                        ticks(d, "dodge.cooldown-ticks", 16),
+                        d.getBoolean("dodge.in-air", false),
+                        d.getBoolean("dodge.cancel-recovery", true),
+                        d.getBoolean("dodge.perfect-counter", true)));
+    }
+
+    private static int ticks(ConfigurationSection c, String key, int fallback) {
+        return Math.max(0, c.getInt(key, fallback));
     }
 
     public boolean enabledIn(String world) {

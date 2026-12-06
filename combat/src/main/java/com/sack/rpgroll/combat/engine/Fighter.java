@@ -131,6 +131,24 @@ public final class Fighter {
         return true;
     }
 
+    /**
+     * Chocó con un parry: pierde lo que le quedara del ataque, en la fase que sea, y queda {@code lockTicks} sin
+     * poder atacar. También si no estaba atacando.
+     */
+    public void stagger(int lockTicks, long tick) {
+        phase = Phase.RECOVERY;
+        strikesLeft = 0;
+        end = tick + lockTicks;
+        buffered = false;
+        locked = true;
+        combo = 0;
+    }
+
+    /** En la recuperación de un ataque y sin castigo: lo que una esquiva puede cortar. */
+    public boolean inRecovery() {
+        return phase == Phase.RECOVERY && !locked;
+    }
+
     /** Deja de atacar sin castigo: cambio de arma, muerte, teletransporte. */
     public void cancel() {
         phase = Phase.IDLE;

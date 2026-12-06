@@ -1,0 +1,54 @@
+# Defensa: guardia, parry, contraataque y esquiva. Los tiempos van en ticks (20 = 1 segundo).
+# Cómo bloquea cada familia (si bloquea) está en combos/, en su sección «guard».
+
+guard:
+  # Mantener el clic derecho con un escudo, o con un arma propia de Combat cuya familia tenga guardia.
+  enabled: true
+  # Stamina por cada punto de daño parado. La familia y el ataque que se para lo multiplican.
+  stamina-per-damage: 1.5
+  # La guardia también para flechas y otros proyectiles que llegan de frente.
+  projectiles: true
+  # Lo que se gasta un arma (no un escudo) por cada golpe parado. Los escudos se gastan como en vanilla.
+  durability: 1
+  # Sin stamina para parar un golpe, la guardia se rompe: el golpe se para igual, pero el ítem no puede volver a
+  # bloquear en estos ticks y el jugador queda lento.
+  break:
+    cooldown-ticks: 60
+    slowness-ticks: 30
+
+parry:
+  # Un golpe que llega justo al levantar la guardia (en los ticks de «parry-window» de la familia) no hace daño,
+  # no cuesta stamina, aturde al atacante y abre el contraataque.
+  enabled: true
+  # Una guardia que se levanta antes de estos ticks desde la anterior no tiene parry: así no sirve subir y bajar
+  # la guardia sin parar.
+  recharge-ticks: 10
+  # Ticks que el atacante queda aturdido: lento y, si ataca con Combat, sin poder atacar.
+  stagger-ticks: 20
+
+counter:
+  # Ticks tras un parry o una esquiva perfecta en los que el siguiente ataque es un contraataque: usa el
+  # «counter» de la familia si lo tiene, es imparable y pega más.
+  window-ticks: 20
+  damage: 1.5
+
+dodge:
+  # Doble toque de izquierda, derecha o atrás con un arma de Combat en la mano. Doble toque de adelante no:
+  # en vanilla ya sirve para correr.
+  enabled: true
+  # Ticks como mucho entre los dos toques.
+  double-tap-ticks: 6
+  # Impulso hacia el lado y hacia arriba.
+  strength: 0.9
+  lift: 0.2
+  # Ticks en los que los golpes de criaturas, jugadores y proyectiles no hacen daño. Uno que llega en esos
+  # ticks es una esquiva perfecta.
+  invulnerable-ticks: 6
+  stamina: 15
+  cooldown-ticks: 16
+  # Esquivar también en el aire.
+  in-air: false
+  # Esquivar durante la recuperación de un ataque la corta. false = solo sin atacar.
+  cancel-recovery: true
+  # Una esquiva perfecta abre el contraataque.
+  perfect-counter: true

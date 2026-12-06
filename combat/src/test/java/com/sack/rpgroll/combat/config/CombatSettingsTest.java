@@ -20,9 +20,35 @@ class CombatSettingsTest {
     @Test
     void bundledFilesMatchTheDefaults() {
         YamlConfiguration none = new YamlConfiguration();
-        assertEquals(CombatSettings.from(none, none, none, none),
+        assertEquals(CombatSettings.from(none, none, none, none, none),
                 CombatSettings.from(bundled("config.yml"), bundled("combat.yml"), bundled("stamina.yml"),
-                        bundled("pvp.yml")));
+                        bundled("pvp.yml"), bundled("defense.yml")));
+    }
+
+    @Test
+    void readsTheDefense() {
+        YamlConfiguration none = new YamlConfiguration();
+        YamlConfiguration defense = new YamlConfiguration();
+        defense.set("guard.stamina-per-damage", 2.0);
+        defense.set("guard.projectiles", false);
+        defense.set("guard.break.cooldown-ticks", 80);
+        defense.set("parry.enabled", false);
+        defense.set("parry.stagger-ticks", 30);
+        defense.set("counter.damage", 1.8);
+        defense.set("dodge.double-tap-ticks", 4);
+        defense.set("dodge.invulnerable-ticks", -3);
+
+        CombatSettings.Defense d = CombatSettings.from(none, none, none, none, defense).defense();
+
+        assertEquals(2.0, d.guardStaminaPerDamage());
+        assertFalse(d.guardProjectiles());
+        assertEquals(80, d.breakCooldownTicks());
+        assertFalse(d.parryEnabled());
+        assertEquals(30, d.staggerTicks());
+        assertEquals(1.8, d.counterDamage());
+        assertEquals(4, d.dodge().doubleTapTicks());
+        assertEquals(0, d.dodge().invulnerableTicks(), "lo negativo cuenta como 0");
+        assertTrue(d.guardEnabled());
     }
 
     @Test

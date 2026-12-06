@@ -123,6 +123,11 @@ public final class CombatCommand implements CommandExecutor, TabCompleter {
                 lang.send(sender, "family.special", "kind", kind, "attack", summary(attack));
             }
         }
+        if (family.guard() != null) {
+            lang.send(sender, "family.guard", "reduction", Math.round(family.guard().reduction() * 100),
+                    "angle", Math.round(family.guard().angle()), "parry", family.guard().parryWindow(),
+                    "stamina", family.guard().stamina());
+        }
     }
 
     private void combo(CommandSender sender, String key, List<AttackDef> attacks) {

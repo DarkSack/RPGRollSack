@@ -135,3 +135,65 @@ Sack lo confirme.
 - **Lanzas vanilla (26.x).** Atacan por otro camino (perforación) sin evento de Paper previo. No están en
   el mapeo de fábrica.
 - **Lib e Items cambian.** Combat, Items y Lib se publican juntos.
+
+## 7. Entrega 0.2 — defensa (2026-12-05)
+
+Decisiones de Claude, con el mismo mandato de Sack («Empieza ya»).
+
+### 7.1 Señales
+
+| Acción | Señal del cliente vanilla |
+|---|---|
+| Guardia | Mantener el clic derecho con un escudo (en cualquier mano) o con un arma propia de Combat cuya familia tenga `guard` |
+| Parry | Que el golpe llegue en los primeros `parry-window` ticks de la guardia |
+| Contraataque | Atacar en `counter.window-ticks` tras un parry o una esquiva perfecta |
+| Esquiva | Doble toque de izquierda, derecha o atrás (A, D, S con las teclas de fábrica) |
+
+Sin mods, la única forma de que el cliente levante el ítem, camine despacio y el servidor sepa que bloquea
+(`isBlocking`) es el componente vanilla `blocks_attacks`. Mantener el clic derecho con una espada sin él no manda
+nada continuo. Doble toque de adelante no: vanilla ya lo usa para correr. `PlayerInputEvent` da las teclas de
+movimiento desde 1.21.2.
+
+### 7.2 Dos clases de guardia
+
+- **Escudo**: el ítem trae `blocks_attacks` con reducciones (el escudo vanilla, los de Items, los de Combat). Vanilla
+  bloquea, como siempre (todo de frente, retraso de 0,25 s, las hachas lo desactivan). Combat añade stamina, parry,
+  ruptura y contraataque. Se sabe que vanilla bloqueó por el modificador `BLOCKING` del evento, como ya hace Items.
+- **Arma**: solo las armas propias de Combat, que reciben `blocks_attacks` **sin reducciones**: vanilla no bloquea
+  nada y Combat quita `guard.reduction` del daño, en LOWEST, después de escalar su propio golpe.
+
+No se tocan los ítems de Items ni los vanilla: un arma de una mano con `blocks_attacks` se quedaría el clic derecho
+y no dejaría comer ni poner antorchas de la otra mano, y las de Items pueden tener habilidades en ese clic. Por eso
+la guardia de fábrica solo está en las familias a dos manos; las de una mano bloquean con un escudo.
+
+### 7.3 Reglas
+
+- **Ángulo.** El arma bloquea lo que llega dentro de `guard.angle` grados (total, como el `angle` de los ataques).
+  El escudo, lo que decida vanilla.
+- **Stamina.** Cada golpe parado cuesta `daño parado × guard.stamina-per-damage × guard.stamina de la familia ×
+  guard-damage del ataque`. Los pesados llevan `guard-damage` 2 o 3.
+- **Ruptura.** Si no alcanza la stamina, el golpe se para igual, pero la guardia cae: el ítem queda en recarga
+  `break.cooldown-ticks` y el jugador, lento. Sin fuente de stamina, la guardia no se rompe.
+- **Parry.** El golpe llega con la guardia efectiva desde hace `parry-window` ticks o menos: no hace daño ni cuesta
+  stamina, el atacante queda aturdido `parry.stagger-ticks` (un jugador de Combat pierde el ataque y no puede atacar;
+  cualquiera, lentitud y retroceso) y se abre el contraataque. Para que no se pesque el parry subiendo y bajando la
+  guardia, una guardia que empieza a menos de `parry.recharge-ticks` de la anterior no tiene ventana.
+- **Contraataque.** El siguiente ataque en la ventana usa el `counter` de la familia si lo tiene (si no, el que toque),
+  es imparable y hace `counter.damage` más.
+- **Esquiva.** Solo con un arma de Combat en la mano, en el suelo y sin estar atacando (o en la recuperación, que
+  se corta). Impulso `strength` hacia el lado, `invulnerable-ticks` sin daño de entidades ni proyectiles, coste y
+  recarga. Un golpe que se esquiva en esos ticks es una esquiva perfecta: abre el contraataque.
+
+### 7.4 Escudos como familias
+
+`light_shield` (el escudo vanilla, por material) y `heavy_shield` (arma propia): combo de golpes con el escudo
+cuando va en la mano principal, y guardia. El escudo pesado usa `blocks_attacks` con más retraso y que las hachas
+desactivan la mitad de tiempo; gasta menos stamina y su parry es más corto.
+
+### 7.5 Límites conocidos de la 0.2
+
+- Las armas de Items y las vanilla no se ponen en guardia (§7.2).
+- En primera persona el arma no cambia de postura al bloquear: el cliente solo levanta así los escudos. En tercera
+  persona sí se ve el brazo en guardia. Un modelo con `using_item` lo arreglaría en la entrega 0.5.
+- Bloquear con un escudo vanilla sigue teniendo los 0,25 s de retraso de vanilla; la ventana de parry cuenta
+  desde que el escudo bloquea.

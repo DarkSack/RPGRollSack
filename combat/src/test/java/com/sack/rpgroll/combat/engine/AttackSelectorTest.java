@@ -50,6 +50,19 @@ class AttackSelectorTest {
     }
 
     @Test
+    void counterWinsOverEverythingWhenTheFamilyHasOne() {
+        Moveset withCounter = new Moveset("katana", "Katana", true, 12, List.of(attack("l1")), List.of(),
+                Map.of(AttackKind.HEAVY, attack("h"), AttackKind.COUNTER, attack("c")), null);
+        var choice = AttackSelector.select(withCounter, new Stance(true, false, false, 0), false, 0, 1.5, true);
+        assertEquals(AttackKind.COUNTER, choice.kind());
+        assertEquals("c", choice.attack().id());
+        assertEquals("h", AttackSelector.select(withCounter, new Stance(true, false, false, 0), false, 0, 1.5, false)
+                .attack().id(), "sin ventana, el contraataque no sale");
+        assertEquals("h", AttackSelector.select(FULL, new Stance(true, false, false, 0), false, 0, 1.5, true)
+                .attack().id(), "sin counter en la familia, sale el que toque");
+    }
+
+    @Test
     void missingSpecialsFallBackToLight() {
         assertEquals("l1", pick(BARE, true, false, false, 0, false, 0));
         assertEquals("l1", pick(BARE, false, false, true, 9, false, 0));

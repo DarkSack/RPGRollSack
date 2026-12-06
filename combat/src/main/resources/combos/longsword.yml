@@ -47,6 +47,7 @@ heavy:
   charge-ticks: 24
   charge-damage: 1.4
   sound: entity.player.attack.sweep
+  guard-damage: 2
 
 sprint:
   shape: arc
@@ -78,6 +79,17 @@ plunge:
   stamina: 8
   max-targets: 4
   sound: entity.player.attack.strong
+  guard-damage: 1.5
+
+# Tras un parry o una esquiva perfecta (defense.yml: counter).
+counter:
+  shape: arc
+  reach: 3.6
+  angle: 140
+  windup: 3
+  recovery: 10
+  damage: 1.4
+  stamina: 5
 
 translations:
   en:

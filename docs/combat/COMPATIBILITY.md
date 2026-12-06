@@ -1,6 +1,6 @@
 # RPGRoll Combat — compatibilidad
 
-«Probado» quiere decir visto funcionar en un servidor. El 2026-12-04 se probó con bots de mineflayer en un banco
+«Probado» quiere decir visto funcionar en un servidor. El 2026-12-04 se probó con bots de mineflayer en un banco (la defensa de la 0.2, el 2026-12-05)
 local; el detalle está en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 ## Plataforma
@@ -20,6 +20,7 @@ local; el detalle está en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 |---|---|---|
 | Lib | Obligatoria. **Necesita la versión que trae `MeleeHit`** | Probado; también solo con Lib y Combat |
 | Items | Marca del ítem, bono de daño proporcional y durabilidad. **La Items nueva necesita la Lib nueva** | Probado: la durabilidad en área. El bono, solo en pruebas automáticas |
+| Items: escudos y disparador `SHIELD_BLOCK` | Sus escudos pelean como escudo ligero (por material). La guardia de un arma de Combat no lo dispara: vanilla no para nada con ella | Sin probar |
 | Extras | Su stamina | Probado |
 | Effects | Sus estados al golpear | Probado (sangrado) |
 | Guilds | Aliados, por reflexión | Probado con un team |
@@ -35,7 +36,7 @@ Lib, Items y Combat se publican juntos.
 | WorldGuard, GriefPrevention | Cancelan el golpe vanilla, así que protegen igual | Sin probar |
 | MythicMobs | Sus criaturas son entidades normales | Sin probar |
 | Citizens | Los NPC se golpean sin mirar PvP ni aliados | Sin probar |
-| GrimAC y otros anticheat | Los golpes los da el servidor, sin paquetes de alcance. El impulso de algunos ataques usa la velocidad normal de Bukkit | Sin probar |
+| GrimAC y otros anticheat | Los golpes los da el servidor, sin paquetes de alcance. El impulso de algunos ataques y la esquiva usan la velocidad normal de Bukkit | Sin probar |
 | ItemsAdder, Oraxen, Nexo | Sus armas pelean según el material | Sin adaptador propio |
 | LuckPerms | Permisos normales | — |
 
@@ -51,3 +52,10 @@ Lib, Items y Combat se publican juntos.
 - **Dragón del End.** Se golpea por partes y lo lleva vanilla.
 - **Stamina de Extras.** Si una habilidad te da stamina justo en el golpe, se pierde: Combat repone el valor de
   antes del impacto.
+- **Guardia con armas.** Solo las propias de Combat de familias a dos manos. Las de Items y las vanilla bloquean con
+  un escudo: ponerles el componente de bloqueo les quitaría el clic derecho.
+- **Postura al bloquear.** En primera persona, un arma en guardia no cambia de postura: el cliente solo levanta así
+  los escudos. En tercera persona se ve el brazo en guardia.
+- **Escudo vanilla.** Sigue tardando 0,25 s en bloquear; la ventana de parry empieza cuando ya bloquea.
+- **Esquiva.** Con las teclas de fábrica, A, D y S. Quien las cambie esquiva con las suyas: el servidor recibe la
+  dirección, no la tecla.

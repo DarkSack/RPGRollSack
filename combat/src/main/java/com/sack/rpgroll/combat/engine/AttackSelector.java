@@ -14,7 +14,16 @@ public final class AttackSelector {
     }
 
     public static Choice select(Moveset moveset, Stance stance, boolean dualWield, int combo, double plungeMinFall) {
+        return select(moveset, stance, dualWield, combo, plungeMinFall, false);
+    }
 
+    /** @param counter está abierta la ventana de contraataque: sale el de la familia, si tiene */
+    public static Choice select(Moveset moveset, Stance stance, boolean dualWield, int combo, double plungeMinFall,
+                                boolean counter) {
+
+        if (counter && has(moveset, AttackKind.COUNTER)) {
+            return special(moveset, AttackKind.COUNTER);
+        }
         if (stance.airborne() && stance.fallDistance() >= plungeMinFall && has(moveset, AttackKind.PLUNGE)) {
             return special(moveset, AttackKind.PLUNGE);
         }

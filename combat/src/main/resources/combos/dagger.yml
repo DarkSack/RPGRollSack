@@ -96,6 +96,7 @@ heavy:
   charge-ticks: 16
   charge-damage: 1.3
   sound: entity.player.attack.strong
+  guard-damage: 2
 
 sprint:
   shape: thrust
@@ -117,6 +118,17 @@ jump:
   windup: 2
   recovery: 7
   damage: 1.1
+  stamina: 3
+  backstab: 1.5
+
+# Tras un parry o una esquiva perfecta (defense.yml: counter).
+counter:
+  shape: thrust
+  reach: 2.6
+  radius: 0.35
+  windup: 1
+  recovery: 6
+  damage: 1.3
   stamina: 3
   backstab: 1.5
 

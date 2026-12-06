@@ -1,6 +1,6 @@
 # RPGRoll Combat — estado
 
-Actualizado: 2026-12-04. Diseño: [2026-12-04-rpgroll-combat-design.md](../superpowers/specs/2026-12-04-rpgroll-combat-design.md).
+Actualizado: 2026-12-05. Diseño: [2026-12-04-rpgroll-combat-design.md](../superpowers/specs/2026-12-04-rpgroll-combat-design.md).
 
 ## Fases del encargo
 
@@ -8,8 +8,8 @@ Actualizado: 2026-12-04. Diseño: [2026-12-04-rpgroll-combat-design.md](../super
 |---|---|
 | 1. Auditoría | Hecha, leyendo el código. Está en el diseño |
 | 2. Motor de ataques | Código, pruebas automáticas y banco con bots en Paper 26.1.2 (2026-12-04) |
-| 3. Familias y combos | 20 de 27, con un arma de hierro propia cada archivo. Faltan las de distancia, el báculo y los escudos |
-| 4. Defensa y stamina | Solo la stamina de los ataques |
+| 3. Familias y combos | 22 de 27, con un arma de hierro propia cada archivo. Faltan las de distancia y el báculo |
+| 4. Defensa y stamina | Entrega 0.2 (2026-12-05): guardia, parry, contraataque, ruptura y esquiva. Código, pruebas automáticas y banco con bots: 13 de 13 (2026-12-05) |
 | 5. Maestrías y habilidades | Sin empezar |
 | 6. Fabricación y modelos | Sin empezar |
 | 7. Integraciones | Items, Extras, Effects y Guilds probados en el banco |
@@ -28,6 +28,10 @@ Pruebas automáticas, sin servidor:
   ítems que nombra existen, y el daño por segundo de las armas de hierro está entre 7 y 12 (la espada vanilla
   da 9,6);
 - los tres idiomas tienen las mismas claves y el código no usa ninguna que falte;
+- defensa (0.2): parada con arma y con escudo, ángulo, retraso de la guardia, parry y su ventana, recarga del parry,
+  coste por familia y por ataque, ruptura, proyectiles; doble toque, recarga y ticks sin daño de la esquiva, esquiva
+  perfecta y lados según hacia dónde se mira; aturdimiento en cualquier fase; el contraataque elige el `counter` y
+  multiplica el daño; solo bloquean las familias a dos manos y los escudos;
 - permisos del comando;
 - en Items, el bono proporcional y la durabilidad en área.
 
@@ -56,6 +60,28 @@ los scripts están en `scripts/` y los resultados en `resultados/`.
 | Paper 26.3 | Arranque y RCON | Carga limpia de los seis plugins; `weapons`, `reload` y `/combate armas` |
 | Carga | 5 bots barriendo a 50 zombis durante 20 s | 475 golpes; mspt medio de 3,0 a 4,8 ms (máximo 44,8) |
 
+Defensa (0.2), mismo banco el 2026-12-05 con el jar de desarrollo de Combat 0.2.0 y dos bots (`Defensor` y
+`Atacante`); el atacante pega con el puño y Fuerza II (7 de vanilla, sin pasar por Combat), salvo donde se dice.
+13 de 13 comprobaciones pasan (`scripts/qadefensa.js`, `resultados/qadefensa.json`). La batería del motor de la 0.1
+(`qa1.js`) vuelve a pasar con la 0.2, y el paso del mundo desactivado se repitió aparte (`qamundo.js`) porque en la
+pasada completa la recarga se colgó en el disco (ver trampas).
+
+| Qué | Cómo | Resultado |
+|---|---|---|
+| Guardia de katana de frente | Guardia en alto 1 s, golpe de 7 | BLOCK: para 4,2 (60 %), cobra 6,3 de stamina; pierde 2,8 de vida |
+| Guardia por la espalda | El defensor mira hacia el otro lado | Sin guardia; pierde 7 |
+| Parry | Golpe 120 ms después de levantar la guardia | PARRY: sin daño; el atacante, lento y avisado («¡Te han parado el golpe!»); barra «¡Parada!» |
+| Contraataque tras el parry | El defensor baja la guardia y ataca | «Contraataque»: 7 → 12,6 (×1,8 = ataque 1,5 × bono de contraataque 1,5 × PvP 0,8) |
+| Recarga del parry | Bajar y subir la guardia en 100 ms y recibir el golpe | BLOCK, no PARRY |
+| Ruptura | Stamina 3 y golpe que cuesta 6,3 | BREAK; lentitud, barra «¡Guardia rota!», el arma no se puede volver a levantar y el golpe siguiente entra entero |
+| Pesado contra la guardia | Martillo de guerra: golpe normal y pesado | Coste por punto parado 1,5 y 4,5 (`guard-damage: 3`) |
+| Escudo vanilla | Guardia en alto 1 s | Vanilla lo para todo (7), Combat cobra 10,5 de stamina; vida intacta |
+| Escudo vanilla: parry | Golpe 400 ms después de levantarlo (tarda 5 ticks en subir) | PARRY |
+| Escudo pesado de Combat | Guardia en alto 1,2 s | Lo para todo (7) y cobra 6,3 (coste ×0,6) |
+| Flecha contra la guardia | `summon arrow` de frente con la katana en alto | BLOCK: para 3 de 5 |
+| Esquiva | Doble toque de A con `player_input` | El servidor manda 0,9 hacia el oeste (la izquierda mirando al norte) y 0,2 hacia arriba; cobra 15 de stamina más el gasto de Extras |
+| Esquiva perfecta | Golpe en plena esquiva | Sin daño; barra «¡Esquiva perfecta!» y contraataque (12,6) |
+
 Trampas del banco, para la próxima vez:
 
 - `team` lo cambia RPGRoll-Guilds: por RCON hay que escribir `minecraft:team`, y `join` acepta un solo nombre.
@@ -65,9 +91,28 @@ Trampas del banco, para la próxima vez:
 - mineflayer manda los ids viejos de `entity_action`: el sprint hay que mandarlo a mano (`actionId: 1`).
 - Un `swingArm` con la criatura dentro del alcance vanilla no ataca: el cliente real mandaría un paquete de
   ataque. Para probar el clic al aire, la criatura tiene que estar más lejos.
+- El jar del banco se compila con `./gradlew :combat:jar -Prpgroll.dev=true`; sin la propiedad, la licencia lo
+  deshabilita aunque el servidor arranque con `-Drpgroll.devmode=true`.
+- Norton revisa los archivos del montaje de Windows: el primer arranque tras reiniciar Docker se quedó minutos leyendo
+  `libraries/.../sqlite-jdbc` y una recarga tardó 65 s abriendo YAML (vigilancia de Paper, bots y RCON caídos). Al
+  repetir, la caché ya está caliente y la recarga tarda menos de 1 s.
+- En 26.1 la regla es `natural_health_regeneration`; con ella activa, la saturación cura entre golpe y golpe y la
+  vida no cuadra.
+- Paper manda la barra de acción con su propio paquete (`action_bar`), que mineflayer no lee: hay que escucharlo en
+  `bot._client`.
+- mineflayer no aplica a su propio jugador la velocidad que manda el servidor: la esquiva se comprueba con el paquete
+  `entity_velocity`, no con la posición.
+- mineflayer no sabe leer el componente `blocks_attacks` de los escudos de Combat («Chunk size … partial packet»).
+  Es un aviso del bot; el servidor no se queja.
+- Un contraataque puede matar al bot atacante, y al morir pierde la Fuerza: curarlo y dársela antes de cada golpe.
+- `/rpgcombat debug` alterna: un bot que ya lo tenía encendido de otra pasada lo apaga.
 
 ## Banco de pruebas pendiente
 
+0. **Defensa (0.2) con un cliente real.** Que el arma propia se levante con el clic derecho y se vea en guardia;
+   que la guardia rota baje sola; que la esquiva mueva al jugador (los bots no aplican la velocidad); el sonido y las
+   partículas. Con bots falta: el hacha que desarma el escudo (`axe-disable`), la durabilidad que gasta la guardia
+   del arma y un escudo en la mano izquierda.
 1. 26.3 con un cliente de verdad (los bots no entran en 26.3).
 2. Tirar un ítem con la tecla Q con un cliente real: el cliente también mueve el brazo. Con un arma de Combat en la
    mano no debería pasar nada: al tirarla, la mano queda vacía.

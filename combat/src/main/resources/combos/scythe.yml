@@ -54,6 +54,7 @@ heavy:
   charge-ticks: 26
   charge-damage: 1.3
   sound: entity.player.attack.sweep
+  guard-damage: 2
 
 sprint:
   shape: arc
@@ -66,6 +67,9 @@ sprint:
   lunge: 0.4
   max-targets: 7
   sound: entity.player.attack.sweep
+
+# Clic derecho mantenido, con el arma propia. Todos los campos: combos/_LEEME.txt
+guard: { reduction: 0.5, angle: 140, stamina: 1.2, parry-window: 4, raise-ticks: 3 }
 
 translations:
   en:

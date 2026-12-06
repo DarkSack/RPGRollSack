@@ -1,0 +1,65 @@
+# Escudo ligero (también el escudo vanilla). En la mano principal, golpes cortos que apartan; en alto, en
+# cualquier mano, guardia con parry largo.
+# Todos los campos de un ataque: combos/_LEEME.txt
+id: light_shield
+display-name: "Escudo ligero"
+two-handed: false
+combo-window: 12
+
+light:
+  - id: bash
+    shape: thrust
+    reach: 2.6
+    radius: 0.45
+    windup: 3
+    recovery: 9
+    damage: 0.8
+    knockback: 1.6
+    stamina: 4
+  - id: shove
+    shape: arc
+    reach: 2.6
+    angle: 100
+    windup: 4
+    recovery: 11
+    damage: 0.85
+    knockback: 2
+    stamina: 5
+
+heavy:
+  shape: thrust
+  reach: 3
+  radius: 0.5
+  windup: 8
+  recovery: 14
+  damage: 1.25
+  knockback: 2.4
+  launch: 0.1
+  stamina: 9
+  charge-ticks: 20
+  charge-damage: 1.3
+  sound: item.shield.block
+  guard-damage: 2
+
+# Tras un parry o una esquiva perfecta (defense.yml: counter).
+counter:
+  shape: thrust
+  reach: 2.8
+  radius: 0.5
+  windup: 2
+  recovery: 10
+  damage: 1.4
+  knockback: 2.2
+  stamina: 4
+  on-hit:
+    - { potion: slowness, ticks: 30, amplifier: 1 }
+
+# Un escudo para todo lo que le llega de frente, como en vanilla: «reduction» y «angle» no cuentan.
+# raise-ticks y axe-disable solo valen para los escudos propios; el vanilla tarda 5 ticks en subir.
+guard: { stamina: 1.0, parry-window: 6, raise-ticks: 3, axe-disable: 1.2 }
+
+translations:
+  en:
+    display-name: "Light shield"
+  pt_BR:
+    display-name: "Escudo leve"

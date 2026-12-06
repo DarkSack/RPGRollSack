@@ -1,0 +1,14 @@
+# Arma propia de Combat: /rpgcombat give <jugador> iron_heavy_shield
+id: iron_heavy_shield
+display-name: "Escudo pesado de hierro"
+family: heavy_shield
+item:
+  material: SHIELD
+  damage: 5.5
+  speed: 1.2
+
+translations:
+  en:
+    display-name: "Iron heavy shield"
+  pt_BR:
+    display-name: "Escudo pesado de ferro"

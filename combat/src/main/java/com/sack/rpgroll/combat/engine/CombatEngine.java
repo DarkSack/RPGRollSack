@@ -55,6 +55,8 @@ import java.util.UUID;
  */
 public final class CombatEngine {
 
+    private static final long NEVER = Long.MIN_VALUE / 2;
+
     private final WeaponResolver weapons;
     private final LangManager lang;
     private final NamespacedKey fullCharge;
@@ -66,6 +68,7 @@ public final class CombatEngine {
     private final Set<UUID> debugging = new HashSet<>();
     private long tick;
     private Strike current;
+    private AttackDef currentAttack;
 
     /** Lo que hay que recordar del ataque en curso, además de sus tiempos. */
     private static final class State {
@@ -77,6 +80,8 @@ public final class CombatEngine {
         private double charge;
         private boolean exhausted;
         private boolean firstStrike;
+        private boolean counter;
+        private long counterUntil = NEVER;
 
         private State(UUID id, Fighter fighter) {
             this.id = id;
@@ -113,6 +118,19 @@ public final class CombatEngine {
 
     public boolean toggleDebug(Player player) {
         return debugging.add(player.getUniqueId()) || !debugging.remove(player.getUniqueId());
+    }
+
+    public boolean debugging(Player player) {
+        return debugging.contains(player.getUniqueId());
+    }
+
+    public StaminaPort stamina() {
+        return stamina;
+    }
+
+    /** Lo que multiplica la stamina de parar el golpe que da ahora {@code damager}: 1 si no es de Combat. */
+    public double guardDamage(Entity damager) {
+        return current != null && current.attacker() == damager ? currentAttack.guardDamage() : 1;
     }
 
     // ============ Entrada ============
@@ -162,6 +180,35 @@ public final class CombatEngine {
         if (state != null) {
             state.fighter.cancel();
             state.charging.stop();
+        }
+    }
+
+    // ============ Defensa ============
+
+    /** Su siguiente ataque en {@code ticks} es un contraataque. */
+    public void openCounter(Player player, int ticks) {
+        state(player).counterUntil = tick + ticks;
+    }
+
+    /** Chocó con un parry: pierde el ataque y no puede atacar en {@code ticks}. */
+    public void stagger(Player player, int ticks) {
+        State state = state(player);
+        state.fighter.stagger(ticks, tick);
+        state.charging.stop();
+    }
+
+    /** Si puede esquivar: sin atacar o en la recuperación (si la config deja cortarla). */
+    public boolean freeToDodge(Player player) {
+        State state = states.get(player.getUniqueId());
+        return state == null || state.fighter.idle()
+                || settings.defense().dodge().cancelRecovery() && state.fighter.inRecovery();
+    }
+
+    /** Esquivó: la recuperación del ataque, si la había, se corta. */
+    public void dodged(Player player) {
+        State state = states.get(player.getUniqueId());
+        if (state != null && !state.fighter.idle()) {
+            state.fighter.cancel();
         }
     }
 
@@ -217,13 +264,20 @@ public final class CombatEngine {
         boolean dual = weapons.dualWields(player, weapon);
         List<AttackDef> combo = weapon.family().combo(dual);
         String id = weapon.def().id();
+        boolean counter = tick <= state.counterUntil;
         AttackSelector.Choice choice = AttackSelector.select(weapon.family(), stance(player), dual,
-                state.fighter.nextCombo(id, combo.size(), tick), settings.plungeMinFall());
+                state.fighter.nextCombo(id, combo.size(), tick), settings.plungeMinFall(), counter);
 
         if (!new CombatAttackEvent(player, id, weapon.family().id(), choice.kind(), choice.attack().id()).callEvent()) {
             return;
         }
 
+        state.counter = counter;
+        state.counterUntil = NEVER;
+        AttackDef attack = counter ? choice.attack().unstoppableCopy() : choice.attack();
+        if (counter) {
+            player.playSound(player, Sound.ENTITY_PLAYER_ATTACK_CRIT, SoundCategory.PLAYERS, 0.8f, 1.2f);
+        }
         state.weapon = weapon;
         state.kind = choice.kind();
         state.charge = choice.kind() == AttackKind.HEAVY
@@ -232,7 +286,7 @@ public final class CombatEngine {
         state.firstStrike = true;
         pay(player, state, choice.attack().stamina() * weapon.def().stamina() * settings.stamina().costMultiplier());
 
-        state.fighter.begin(weapon.tune(choice.attack()), id, choice.kind() == AttackKind.LIGHT, combo.size(),
+        state.fighter.begin(weapon.tune(attack), id, choice.kind() == AttackKind.LIGHT, combo.size(),
                 weapon.family().comboWindow(), tick);
 
         // El clic ya movió el brazo principal en el cliente; un ataque encadenado no tiene clic propio.
@@ -354,7 +408,7 @@ public final class CombatEngine {
         HitInput input = new HitInput(attack.damage(), state.weapon.def().damage(), state.charge,
                 behind ? attack.backstab() : 1,
                 state.weapon.family().twoHanded() && !player.getInventory().getItemInOffHand().isEmpty(),
-                state.exhausted, index, playerVictim);
+                state.exhausted, index, playerVictim, state.counter ? settings.defense().counterDamage() : 1);
 
         // Por encima del máximo no es la pausa entre golpes sino la protección de reaparecer: esa se respeta.
         if (settings.ignoreInvulnerability() && target.getNoDamageTicks() <= target.getMaximumNoDamageTicks()) {
@@ -364,11 +418,13 @@ public final class CombatEngine {
         Strike strike = new Strike(player, target, input, settings.rules(),
                 attack.knockback() * (playerVictim ? settings.pvp().knockback() : 1), attack.launch());
         current = strike;
+        currentAttack = attack;
         try {
             MeleeHit.during(player, target, DamagePipeline.scale(input, settings.rules()), strike.isExtraTarget(),
                     () -> player.attack(target));
         } finally {
             current = null;
+            currentAttack = null;
         }
 
         if (strike.landed() && strike.dealt() > 0 && !target.isDead()) {

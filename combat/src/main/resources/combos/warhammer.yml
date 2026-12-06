@@ -56,6 +56,7 @@ heavy:
   charge-ticks: 36
   charge-damage: 1.5
   sound: entity.player.attack.strong
+  guard-damage: 3
 
 plunge:
   shape: slam
@@ -69,6 +70,10 @@ plunge:
   launch: 0.12
   unstoppable: true
   sound: entity.player.attack.strong
+  guard-damage: 2.5
+
+# Clic derecho mantenido, con el arma propia. Todos los campos: combos/_LEEME.txt
+guard: { reduction: 0.75, angle: 160, stamina: 0.8, parry-window: 3, raise-ticks: 4 }
 
 translations:
   en:

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.sack.rpgroll.combat.config.MovesetParser;
 import com.sack.rpgroll.combat.config.WeaponParser;
 import com.sack.rpgroll.combat.model.AttackDef;
+import com.sack.rpgroll.combat.model.AttackKind;
 import com.sack.rpgroll.combat.model.Moveset;
 import com.sack.rpgroll.combat.model.OnHit;
 import com.sack.rpgroll.combat.weapon.WeaponCatalog;
@@ -29,7 +30,7 @@ class BundledContentTest {
     private static final Path RESOURCES = Path.of("src/main/resources");
     private static final Set<String> FAMILIES = Set.of("short_sword", "longsword", "greatsword", "dagger", "katana",
             "rapier", "saber", "spear", "halberd", "scythe", "sickle", "mace", "warhammer", "battle_axe", "gauntlets",
-            "claws", "staff", "whip");
+            "claws", "staff", "whip", "light_shield", "heavy_shield");
 
     private static List<Path> files(Path folder) throws Exception {
         try (Stream<Path> walk = Files.walk(folder)) {
@@ -110,12 +111,32 @@ class BundledContentTest {
                 int ticks = combo.stream()
                         .mapToInt(a -> a.windup() + (a.hits() - 1) * a.hitInterval() + a.recovery()).sum();
                 double dps = w.item().damage() * damage * 20 / ticks;
-                if (dps < 7 || dps > 12) {
+                // Los escudos pegan menos: su gracia es la guardia.
+                boolean shield = family.id().endsWith("_shield");
+                if (shield ? dps < 4.5 || dps > 7.5 : dps < 7 || dps > 12) {
                     off.add(w.id() + " hace " + Math.round(dps * 10) / 10.0);
                 }
             }
         }
         assertEquals(List.of(), off);
+    }
+
+    /**
+     * Bloquean las de dos manos y los escudos. Una de una mano con guardia se quedaría el clic derecho y no dejaría
+     * comer ni poner antorchas con la otra mano.
+     */
+    @Test
+    void onlyTwoHandedFamiliesAndShieldsGuard() throws Exception {
+        for (Moveset m : families()) {
+            assertEquals(m.twoHanded() || m.id().endsWith("_shield"), m.guard() != null, m.id());
+        }
+    }
+
+    @Test
+    void heavyAttacksPressTheGuardHarder() throws Exception {
+        for (Moveset m : families()) {
+            assertTrue(m.special().get(AttackKind.HEAVY).guardDamage() >= 2, m.id());
+        }
     }
 
     /** Se suma al empujón vanilla (0,4 en el suelo): con 0,45 el martillo subía al golpeado unos 4 bloques. */

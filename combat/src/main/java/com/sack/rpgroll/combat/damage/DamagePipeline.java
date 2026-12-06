@@ -14,7 +14,7 @@ public final class DamagePipeline {
     /** Por cuánto se multiplica este golpe. */
     public static double scale(HitInput hit, DamageRules rules) {
 
-        double scale = hit.attack() * hit.weapon() * hit.charge() * hit.backstab();
+        double scale = hit.attack() * hit.weapon() * hit.charge() * hit.backstab() * hit.counter();
 
         if (hit.busyOffHand()) {
             scale *= rules.busyOffHand();

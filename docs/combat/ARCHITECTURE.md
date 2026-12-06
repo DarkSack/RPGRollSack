@@ -14,6 +14,21 @@ core.
 5. Por cada objetivo sale `CombatHitEvent` y se llama a `player.attack(objetivo)` dentro de un `Strike`.
 6. `StrikeListener` le cambia a ese ataque vanilla el daño y el empujón.
 
+## Recorrido de un golpe que llega a alguien en guardia
+
+1. `DefenseListener` recibe el daño en LOWEST. Se registra después de `StrikeListener`, así que un golpe de Combat ya
+   llega escalado.
+2. `DefenseService` mira la esquiva (ticks sin daño) y luego la guardia: `isBlocking`, el ítem en alto, su familia y
+   su componente `blocks_attacks`.
+3. `GuardCheck` decide sin Bukkit: nada, parada, parry o ruptura, con lo parado y el coste.
+4. Sale `CombatGuardEvent`. Parry: se cancela el daño, se aturde al atacante (`Fighter.stagger`) y se abre el
+   contraataque. Parada con arma: se resta lo parado. Ruptura: al tick siguiente, recarga del ítem y lentitud.
+
+El escudo lo para vanilla: Combat lee cuánto con el modificador `BLOCKING`, como Items. El arma propia lleva
+`blocks_attacks` sin reducciones, para que el cliente la levante y vanilla no pare nada.
+
+La esquiva entra por `PlayerInputEvent`: `Defender` guarda las teclas y detecta el doble toque.
+
 ## Piezas
 
 | Nombre del encargo | Clase |
@@ -26,8 +41,9 @@ core.
 | StaminaService | `stamina/StaminaPort` (Extras, propia o ninguna) |
 | CombatInputAdapter | `listener/InputListener` |
 | CombatEffectService | `integration/HitEffects` |
+| DefenseService | `defense/DefenseService`, `GuardCheck` y `Defender` (sin Bukkit), `listener/DefenseListener` |
 | ProtectionAdapter | No hace falta: el golpe es vanilla y las protecciones lo cancelan como siempre. Aliados en `integration/Allies` |
-| DefenseService, MasteryService, AnimationAdapter | No existen todavía |
+| MasteryService, AnimationAdapter | No existen todavía |
 
 ## Por qué el golpe es `player.attack`
 
@@ -45,7 +61,8 @@ vanilla. Tres detalles lo hacen posible:
 
 1. Daño vanilla: atributo, encantamientos, caída de la maza.
 2. Se quita el ×1,5 vanilla de golpear cayendo (`remove-vanilla-critical`).
-3. Ataque × arma × carga × espalda × mano ocupada × agotamiento × objetivo secundario × PvP o PvE.
+3. Ataque × arma × carga × espalda × contraataque × mano ocupada × agotamiento × objetivo secundario × PvP o PvE.
+   Después, en LOWEST también, la guardia de un arma resta lo que para.
 4. Tope `max-hit`, si lo hay.
 5. El resto de módulos, como siempre: core (LOW), Items y Enchantments (NORMAL), etc. La armadura, al final.
 
@@ -67,5 +84,6 @@ Un archivo con errores se salta con un aviso en la consola; los demás cargan.
 
 ## Para otros plugins
 
-`com.sack.rpgroll.combat.api`: `CombatAttackEvent` (empieza un ataque) y `CombatHitEvent` (va a alcanzar a un
-objetivo). Los dos se pueden cancelar.
+`com.sack.rpgroll.combat.api`: `CombatAttackEvent` (empieza un ataque), `CombatHitEvent` (va a alcanzar a un
+objetivo), `CombatGuardEvent` (una guardia va a parar, hacer un parry o romperse) y `CombatDodgeEvent` (va a
+esquivar). Todos se pueden cancelar.

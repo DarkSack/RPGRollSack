@@ -25,6 +25,11 @@ controls: |-
   &eFalling from high + click &7plunging attack
   &eTwo weapons of the same family &7one in each hand: dual combo, if the family has one
   &7Not every family has every attack: &e/rpgcombat weapons
+  &6How to defend
+  &eHold right click &7guard, with a shield or a two-handed Combat weapon
+  &eGuard just in time &7parry: no damage, and the attacker is staggered
+  &eDouble tap A, D or S &7dodge to that side
+  &eAttack after a parry or a perfect dodge &7counterattack
 
 weapons:
   header: "&6Weapon families"
@@ -41,6 +46,7 @@ family:
   special: "&7{kind}: {attack}"
   separator: " &8› "
   attack: "&f{damage}% &8({reach} m, {stamina} sta)"
+  guard: "&7Guard: blocks &f{reduction} %&7 within {angle}° with a weapon (a shield, everything in front); parry within &f{parry}&7 ticks; stamina ×{stamina}"
 
 give:
   usage: "&eUsage: /rpgcombat give <player> <weapon> [amount]"
@@ -57,6 +63,13 @@ debug:
   "on": "&aYou will see the numbers of your hits."
   "off": "&7You will no longer see the numbers of your hits."
   hit: "&8{kind} {attack} → &7{target}&8: vanilla &f{vanilla}&8, with the attack &f{raised}&8, final &f{dealt}"
+  guard: "&8{outcome} ← &7{damager}&8: damage &f{damage}&8, blocked &f{blocked}&8, stamina &f{cost}"
+
+defense:
+  parry: "&bParry! &7Counterattack now."
+  parried: "&cYour attack was parried!"
+  guard_broken: "&cGuard broken!"
+  perfect_dodge: "&bPerfect dodge! &7Counterattack now."
 
 stamina:
   bar: "&eStamina &f{current}&7/{max}"
@@ -72,3 +85,4 @@ enum:
     SPRINT: "Running"
     JUMP: "Jump"
     PLUNGE: "Plunging"
+    COUNTER: "Counterattack"

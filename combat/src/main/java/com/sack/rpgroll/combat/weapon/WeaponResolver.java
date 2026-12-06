@@ -41,6 +41,12 @@ public final class WeaponResolver {
                 .filter(w -> w.family().id().equals(main.family().id())).isPresent();
     }
 
+    /** Si es un arma propia de Combat (de {@code /rpgcombat give}). */
+    public boolean isOwn(ItemStack item) {
+        return item != null && !item.isEmpty() && item.getPersistentDataContainer().has(mark,
+                PersistentDataType.STRING);
+    }
+
     NamespacedKey mark() {
         return mark;
     }

@@ -18,11 +18,12 @@ import java.util.List;
  * @param offHand      lo da la mano secundaria (solo cambia el brazo que se mueve)
  * @param chargeTicks  ticks agachado para la carga completa; 0 = no se carga
  * @param chargeDamage multiplicador con la carga completa
+ * @param guardDamage  multiplica la stamina que cuesta parar este ataque
  */
 public record AttackDef(String id, HitShape shape, int windup, int hits, int hitInterval, int recovery,
         double damage, double knockback, double launch, double lunge, double stamina, int maxTargets,
         double backstab, boolean unstoppable, boolean offHand, int chargeTicks, double chargeDamage,
-        List<OnHit> onHit, String sound) {
+        List<OnHit> onHit, String sound, double guardDamage) {
 
     public AttackDef {
         onHit = List.copyOf(onHit);
@@ -40,7 +41,13 @@ public record AttackDef(String id, HitShape shape, int windup, int hits, int hit
     public AttackDef tuned(double reach, double speed) {
         return new AttackDef(id, shape.scaled(reach), paced(windup, speed), hits, paced(hitInterval, speed),
                 paced(recovery, speed), damage, knockback, launch, lunge, stamina, maxTargets, backstab, unstoppable,
-                offHand, chargeTicks, chargeDamage, onHit, sound);
+                offHand, chargeTicks, chargeDamage, onHit, sound, guardDamage);
+    }
+
+    /** El mismo ataque, imparable: así sale un contraataque. */
+    public AttackDef unstoppableCopy() {
+        return new AttackDef(id, shape, windup, hits, hitInterval, recovery, damage, knockback, launch, lunge, stamina,
+                maxTargets, backstab, true, offHand, chargeTicks, chargeDamage, onHit, sound, guardDamage);
     }
 
     private static int paced(int ticks, double speed) {
@@ -73,6 +80,7 @@ public record AttackDef(String id, HitShape shape, int windup, int hits, int hit
         private double chargeDamage = 1;
         private List<OnHit> onHit = List.of();
         private String sound;
+        private double guardDamage = 1;
 
         private Builder(String id, HitShape shape) {
             this.id = id;
@@ -160,9 +168,15 @@ public record AttackDef(String id, HitShape shape, int windup, int hits, int hit
             return this;
         }
 
+        public Builder guardDamage(double v) {
+            guardDamage = v;
+            return this;
+        }
+
         public AttackDef build() {
             return new AttackDef(id, shape, windup, hits, hitInterval, recovery, damage, knockback, launch, lunge,
-                    stamina, maxTargets, backstab, unstoppable, offHand, chargeTicks, chargeDamage, onHit, sound);
+                    stamina, maxTargets, backstab, unstoppable, offHand, chargeTicks, chargeDamage, onHit, sound,
+                    guardDamage);
         }
     }
 }

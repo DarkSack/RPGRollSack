@@ -53,6 +53,7 @@ heavy:
   charge-ticks: 30
   charge-damage: 1.4
   sound: entity.player.attack.sweep
+  guard-damage: 2.5
 
 sprint:
   shape: thrust
@@ -64,6 +65,20 @@ sprint:
   stamina: 9
   lunge: 0.6
   max-targets: 3
+
+# Tras un parry o una esquiva perfecta (defense.yml: counter).
+counter:
+  shape: thrust
+  reach: 4.4
+  radius: 0.4
+  windup: 3
+  recovery: 11
+  damage: 1.4
+  knockback: 1.4
+  stamina: 5
+
+# Clic derecho mantenido, con el arma propia. Todos los campos: combos/_LEEME.txt
+guard: { reduction: 0.65, angle: 150, stamina: 1.0, parry-window: 4, raise-ticks: 3 }
 
 translations:
   en:

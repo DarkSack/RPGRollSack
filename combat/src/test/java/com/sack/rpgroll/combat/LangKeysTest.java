@@ -51,10 +51,10 @@ class LangKeysTest {
         Path root = Path.of("src/main/java/com/sack/rpgroll/combat");
         StringBuilder code = new StringBuilder();
         for (String file : List.of("CombatPlugin.java", "command/CombatCommand.java", "engine/CombatEngine.java",
-                "weapon/WeaponItems.java")) {
+                "weapon/WeaponItems.java", "defense/DefenseService.java")) {
             code.append(Files.readString(root.resolve(file)));
         }
-        Set<String> used = find("\"(general|usage|weapons|family|give|inspect|debug|stamina|item)\\.[a-z_]+\"",
+        Set<String> used = find("\"(general|usage|weapons|family|give|inspect|debug|stamina|item|defense)\\.[a-z_]+\"",
                 code.toString()).stream().map(k -> k.replace("\"", "")).filter(k -> !k.endsWith(".yml"))
                 .collect(Collectors.toCollection(TreeSet::new));
         used.add("controls");

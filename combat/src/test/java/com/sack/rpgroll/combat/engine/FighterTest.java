@@ -130,6 +130,34 @@ class FighterTest {
     }
 
     @Test
+    void staggerCutsAnyPhaseAndLocks() {
+        fighter.begin(FLURRY, "sword", true, 3, 12, 0);
+        run(1, 2);
+        assertEquals(Fighter.Phase.ACTIVE, fighter.phase());
+        fighter.stagger(10, 2);
+        assertEquals(Press.IGNORED, fighter.press(5));
+        assertEquals(List.of("12:FINISHED"), run(3, 30), "no salen los golpes que faltaban");
+        assertEquals(0, fighter.nextCombo("sword", 3, 13));
+        assertEquals(Press.START, fighter.press(31));
+    }
+
+    @Test
+    void staggerAlsoLocksSomeoneWhoWasNotAttacking() {
+        fighter.stagger(8, 100);
+        assertEquals(Press.IGNORED, fighter.press(103));
+        assertEquals(List.of("108:FINISHED"), run(101, 120));
+        assertEquals(Press.START, fighter.press(121));
+    }
+
+    @Test
+    void recoveryCanBeCutButNotTheWindup() {
+        light(0);
+        assertFalse(fighter.inRecovery());
+        run(1, 3);
+        assertTrue(fighter.inRecovery());
+    }
+
+    @Test
     void cancelLeavesItIdleWithoutCombo() {
         light(0);
         fighter.cancel();

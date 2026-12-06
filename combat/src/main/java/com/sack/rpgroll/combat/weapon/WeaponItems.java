@@ -1,10 +1,12 @@
 package com.sack.rpgroll.combat.weapon;
 
+import com.sack.rpgroll.combat.model.Guard;
 import com.sack.rpgroll.combat.model.Moveset;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.util.ComponentUtils;
 
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.BlocksAttacks;
 import io.papermc.paper.datacomponent.item.SwingAnimation;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -13,11 +15,14 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.ItemType;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
+import java.util.function.BooleanSupplier;
 
 /** Crea las armas propias de Combat. */
 @SuppressWarnings("UnstableApiUsage")
@@ -29,10 +34,13 @@ public final class WeaponItems {
 
     private final WeaponResolver resolver;
     private final LangManager lang;
+    private final BooleanSupplier guardEnabled;
 
-    public WeaponItems(WeaponResolver resolver, LangManager lang) {
+    /** @param guardEnabled si la guardia está activada en {@code defense.yml} */
+    public WeaponItems(WeaponResolver resolver, LangManager lang, BooleanSupplier guardEnabled) {
         this.resolver = resolver;
         this.lang = lang;
+        this.guardEnabled = guardEnabled;
     }
 
     /** @throws IllegalArgumentException si el arma solo reconoce ítems de otros */
@@ -66,7 +74,59 @@ public final class WeaponItems {
                     .type(SwingAnimation.Animation.valueOf(swing.type().toUpperCase(Locale.ROOT)))
                     .duration(swing.duration()));
         }
+        guard(item, weapon);
         return item;
+    }
+
+    /**
+     * Pone al día la guardia de un arma propia hecha antes (otra versión, otra config).
+     *
+     * @return si la cambió
+     */
+    public boolean sync(ItemStack item) {
+        if (item == null || item.isEmpty() || !resolver.isOwn(item)) {
+            return false;
+        }
+        Weapon weapon = resolver.find(item).orElse(null);
+        if (weapon == null || weapon.def().item() == null) {
+            return false;
+        }
+        BlocksAttacks before = item.getData(DataComponentTypes.BLOCKS_ATTACKS);
+        guard(item, weapon);
+        return !Objects.equals(before, item.getData(DataComponentTypes.BLOCKS_ATTACKS));
+    }
+
+    /**
+     * Con guardia, el clic derecho levanta el ítem. Un escudo para como siempre; un arma lleva el componente sin
+     * reducciones, así vanilla no para nada y la parte que para la pone Combat.
+     */
+    private void guard(ItemStack item, Weapon weapon) {
+
+        Guard guard = guardEnabled.getAsBoolean() ? weapon.family().guard() : null;
+        ItemType type = item.getType().asItemType();
+        BlocksAttacks shield = type == null ? null : type.getDefaultData(DataComponentTypes.BLOCKS_ATTACKS);
+        if (guard == null) {
+            item.resetData(DataComponentTypes.BLOCKS_ATTACKS);
+            return;
+        }
+        BlocksAttacks.Builder builder = BlocksAttacks.blocksAttacks()
+                .blockDelaySeconds(guard.raiseTicks() / 20f)
+                .disableCooldownScale((float) guard.axeDisable());
+        if (shield != null) {
+            builder.damageReductions(shield.damageReductions()).itemDamage(shield.itemDamage());
+            if (shield.bypassedBy() != null) {
+                builder.bypassedBy(shield.bypassedBy());
+            }
+            if (shield.blockSound() != null) {
+                builder.blockSound(shield.blockSound());
+            }
+            if (shield.disableSound() != null) {
+                builder.disableSound(shield.disableSound());
+            }
+        } else {
+            builder.damageReductions(List.of());
+        }
+        item.setData(DataComponentTypes.BLOCKS_ATTACKS, builder.build());
     }
 
     private List<Component> lore(Weapon weapon) {

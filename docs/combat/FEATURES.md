@@ -1,7 +1,8 @@
 # RPGRoll Combat — qué hace
 
-Versión 0.1.0. Lo de esta página está en el código, con pruebas automáticas, y se probó con bots en un servidor
-de pruebas el 2026-12-04. Lo que se probó y lo que falta está en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+Versión 0.2.0. Lo de esta página está en el código, con pruebas automáticas. Los ataques se probaron con bots en un
+servidor de pruebas el 2026-12-04, y la defensa (0.2) el 2026-12-05, sin cliente real todavía. Lo que se probó y lo
+que falta está en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 ## Ataques
 
@@ -22,9 +23,28 @@ Las formas de impacto son tres: corte en sector (hasta 360°), estocada en líne
 puede dar varios impactos, empujar, atraer, levantar, impulsar al atacante, pegar más por la espalda y dejar un
 estado o una poción.
 
+## Defensa
+
+| Cómo se hace | Qué sale |
+|---|---|
+| Clic derecho mantenido con un escudo (cualquier mano) | Guardia: para todo lo de frente, como en vanilla |
+| Clic derecho mantenido con un arma propia a dos manos | Guardia: para una parte (`reduction`) en su ángulo |
+| Guardia justo al recibir el golpe | Parry: sin daño ni coste; el atacante queda aturdido |
+| Atacar tras un parry o una esquiva perfecta | Contraataque: el `counter` de la familia, imparable y con más daño |
+| Doble toque de A, D o S con un arma de Combat | Esquiva hacia ese lado, con unos ticks sin daño |
+
+- **Stamina.** Cada golpe parado cuesta stamina según el daño, la familia y el ataque (los pesados cuestan el doble
+  o el triple). Sin stamina, la guardia se rompe: el ítem no puede bloquear un rato y el jugador queda lento.
+- **Parry.** Ventana de 3 a 6 ticks según la familia, desde que la guardia funciona. Subir y bajar la guardia sin
+  parar no sirve: la que se sube a menos de 10 ticks de la anterior no tiene parry. Aturde al atacante: lentitud,
+  un empujón y, si ataca con Combat, pierde su ataque y no puede atacar en 1 s. Una flecha parada no aturde.
+- **Esquiva.** En el suelo y sin estar atacando, o en la recuperación de un ataque, que se corta. Gasta stamina y
+  tiene recarga. Un golpe que llega en sus ticks sin daño es una esquiva perfecta.
+- Todo se ajusta en `defense.yml`, y la guardia de cada familia en su sección `guard`.
+
 ## Familias
 
-18 archivos en `combos/` que cubren 20 de las 27 familias pedidas: las dagas dobles y las hachas dobles son el
+20 archivos en `combos/` que cubren 22 de las 27 familias pedidas: las dagas dobles y las hachas dobles son el
 combo `dual` de su familia.
 
 | Familia | Manos | Qué la distingue |
@@ -47,14 +67,22 @@ combo `dual` de su familia.
 | Garras | 1 | Sangrado y ráfaga de tres |
 | Bastón | 2 | Aparta y cierra con molinete |
 | Látigo | 1 | 6 bloques de alcance, poco daño; arrastra |
+| Escudo ligero | 1 | El escudo vanilla. Empujones; guardia con el parry más largo |
+| Escudo pesado | 1 | Sube despacio y gasta poca stamina; golpe al suelo imparable |
 
-Faltan: báculo, chakram, arco largo, arco corto, ballesta pesada, escudo ligero y escudo pesado.
+Bloquean las familias a dos manos (espadón, katana, lanza, alabarda, guadaña, martillo y bastón) y los escudos. Las
+de una mano bloquean con un escudo en la otra mano. Tienen contraataque propio la katana, el espadón, el estoque, la
+espada larga, la daga, el bastón, la alabarda, la lanza y los dos escudos; las demás contraatacan con su ataque
+normal.
+
+Faltan: báculo, chakram, arco largo, arco corto y ballesta pesada.
 
 ## Armas
 
 - **Propias:** una de hierro por familia (`/rpgcombat give`, o `/dar arma:iron_katana`). Usan el aspecto de la
   espada, el hacha o la maza de hierro: todavía no tienen modelo ni receta.
-- **Vanilla:** espadas → espada corta; hachas → hacha de batalla; maza → maza; tridente → lanza.
+- **Vanilla:** espadas → espada corta; hachas → hacha de batalla; maza → maza; tridente → lanza; escudo → escudo
+  ligero.
 - **De RPGRoll-Items:** 21 armas de los packs tienen familia asignada (katana de plasma, sable del corsario,
   martillo de reactor…). Las demás pelean según su material.
 
@@ -86,6 +114,6 @@ También responde a `/combate` y `/combat`, con los subcomandos en español y po
 
 ## Lo que todavía no hace
 
-Bloqueo direccional, parry, contraataque, ruptura de guardia, esquivas, fijación de objetivo, maestrías,
+Guardia con las armas de RPGRoll-Items y las vanilla (solo con escudo), fijación de objetivo, maestrías,
 habilidades, armas especiales, forja, recetas, modelos propios, animaciones de cuerpo entero y menús. Van en las
 entregas siguientes del [diseño](../superpowers/specs/2026-12-04-rpgroll-combat-design.md).

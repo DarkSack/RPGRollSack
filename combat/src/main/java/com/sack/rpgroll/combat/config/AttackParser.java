@@ -41,6 +41,7 @@ final class AttackParser {
         ifSet(c, "damage", () -> b.damage(positive(where, c, "damage")));
         ifSet(c, "stamina", () -> b.stamina(positive(where, c, "stamina")));
         ifSet(c, "backstab", () -> b.backstab(positive(where, c, "backstab")));
+        ifSet(c, "guard-damage", () -> b.guardDamage(positive(where, c, "guard-damage")));
         ifSet(c, "knockback", () -> b.knockback(c.getDouble("knockback")));
         ifSet(c, "launch", () -> b.launch(c.getDouble("launch")));
         ifSet(c, "lunge", () -> b.lunge(c.getDouble("lunge")));

@@ -1,0 +1,14 @@
+# Arma propia de Combat: /rpgcombat give <jugador> iron_light_shield
+id: iron_light_shield
+display-name: "Escudo ligero de hierro"
+family: light_shield
+item:
+  material: SHIELD
+  damage: 4.5
+  speed: 1.6
+
+translations:
+  en:
+    display-name: "Iron light shield"
+  pt_BR:
+    display-name: "Escudo leve de ferro"

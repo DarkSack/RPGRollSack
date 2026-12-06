@@ -1,0 +1,67 @@
+# Escudo pesado. Lento en subir, pero aguanta mucho más con la misma stamina y las hachas lo desactivan la mitad.
+# El parry es corto. En la mano principal, embestidas lentas y un golpe al suelo.
+# Todos los campos de un ataque: combos/_LEEME.txt
+id: heavy_shield
+display-name: "Escudo pesado"
+two-handed: false
+combo-window: 14
+
+light:
+  - id: ram
+    shape: thrust
+    reach: 2.4
+    radius: 0.6
+    windup: 5
+    recovery: 12
+    damage: 1
+    knockback: 2.2
+    stamina: 6
+    guard-damage: 1.5
+  - id: edge
+    shape: slam
+    reach: 1.6
+    radius: 1.6
+    windup: 6
+    recovery: 13
+    damage: 1.1
+    knockback: 1.5
+    stamina: 7
+
+heavy:
+  shape: slam
+  reach: 1.8
+  radius: 2.4
+  windup: 12
+  recovery: 16
+  damage: 1.5
+  knockback: 2
+  launch: 0.12
+  stamina: 12
+  max-targets: 5
+  unstoppable: true
+  charge-ticks: 24
+  charge-damage: 1.3
+  sound: entity.player.attack.strong
+  guard-damage: 3
+
+# Tras un parry o una esquiva perfecta (defense.yml: counter).
+counter:
+  shape: thrust
+  reach: 2.6
+  radius: 0.6
+  windup: 3
+  recovery: 12
+  damage: 1.5
+  knockback: 2.8
+  stamina: 5
+  on-hit:
+    - { potion: slowness, ticks: 40, amplifier: 2 }
+
+# Un escudo para todo lo que le llega de frente, como en vanilla: «reduction» y «angle» no cuentan.
+guard: { stamina: 0.6, parry-window: 3, raise-ticks: 6, axe-disable: 0.5 }
+
+translations:
+  en:
+    display-name: "Heavy shield"
+  pt_BR:
+    display-name: "Escudo pesado"

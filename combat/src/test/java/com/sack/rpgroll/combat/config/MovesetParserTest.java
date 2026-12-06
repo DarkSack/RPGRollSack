@@ -1,11 +1,13 @@
 package com.sack.rpgroll.combat.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.sack.rpgroll.combat.model.AttackDef;
 import com.sack.rpgroll.combat.model.AttackKind;
+import com.sack.rpgroll.combat.model.Guard;
 import com.sack.rpgroll.combat.model.HitShape;
 import com.sack.rpgroll.combat.model.Moveset;
 import com.sack.rpgroll.combat.model.OnHit;
@@ -89,6 +91,41 @@ class MovesetParserTest {
         assertEquals(1.4, heavy.chargeAt(10), 1e-9);
         assertTrue(heavy.unstoppable());
         assertEquals("entity.player.attack.strong", heavy.sound());
+    }
+
+    @Test
+    void readsTheGuardTheCounterAndGuardDamage() throws Exception {
+        Moveset katana = parse("""
+                id: katana
+                light:
+                  - { id: cut, shape: arc, reach: 3 }
+                heavy: { shape: arc, reach: 3, guard-damage: 2.5 }
+                counter: { shape: thrust, reach: 4, damage: 1.6 }
+                guard: { reduction: 0.6, angle: 140, stamina: 0.8, parry-window: 6, raise-ticks: 1, axe-disable: 0.5 }
+                """);
+
+        assertEquals(new Guard(0.6, 140, 0.8, 6, 1, 0.5), katana.guard());
+        assertEquals(1, katana.light().get(0).guardDamage());
+        assertEquals(2.5, katana.special().get(AttackKind.HEAVY).guardDamage());
+        assertEquals("counter", katana.special().get(AttackKind.COUNTER).id());
+        assertEquals(1.6, katana.special().get(AttackKind.COUNTER).damage());
+    }
+
+    @Test
+    void aFamilyWithoutGuardCannotBlock() throws Exception {
+        assertNull(parse(SPEAR).guard());
+        Moveset defaults = parse("id: x\nlight:\n  - { id: a, shape: arc, reach: 3 }\nguard: {}");
+        assertEquals(new Guard(0.5, 180, 1, 5, 2, 1), defaults.guard());
+    }
+
+    @Test
+    void rejectsAGuardOutOfRange() {
+        String base = "id: x\nlight:\n  - { id: a, shape: arc, reach: 3 }\nguard: ";
+        assertThrows(IllegalArgumentException.class, () -> parse(base + "{ reduction: 1.5 }"));
+        assertThrows(IllegalArgumentException.class, () -> parse(base + "{ angle: 400 }"));
+        assertThrows(IllegalArgumentException.class, () -> parse(base + "{ parry-window: -1 }"));
+        Exception e = assertThrows(IllegalArgumentException.class, () -> parse(base + "{ stamina: -2 }"));
+        assertTrue(e.getMessage().contains("x/guard"), e.getMessage());
     }
 
     @Test

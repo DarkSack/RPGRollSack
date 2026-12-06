@@ -47,6 +47,7 @@ heavy:
   charge-ticks: 20
   charge-damage: 1.4
   sound: entity.player.attack.strong
+  guard-damage: 2
 
 sprint:
   shape: thrust
@@ -78,6 +79,7 @@ plunge:
   stamina: 6
   max-targets: 4
   sound: entity.player.attack.strong
+  guard-damage: 1.5
 
 translations:
   en:

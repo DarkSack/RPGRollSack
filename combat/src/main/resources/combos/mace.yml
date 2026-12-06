@@ -57,6 +57,7 @@ heavy:
   charge-ticks: 24
   charge-damage: 1.4
   sound: entity.player.attack.strong
+  guard-damage: 2.5
 
 plunge:
   shape: slam
@@ -67,6 +68,7 @@ plunge:
   damage: 1
   stamina: 8
   max-targets: 4
+  guard-damage: 1.5
 
 translations:
   en:

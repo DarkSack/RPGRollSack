@@ -1,0 +1,6 @@
+# El escudo de siempre: en alto, gana parry, contraataque y ruptura de guardia; en la mano principal, golpea.
+id: vanilla_shield
+display-name: "Escudo vanilla"
+family: light_shield
+materials:
+  - SHIELD

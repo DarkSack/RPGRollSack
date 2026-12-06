@@ -4,7 +4,9 @@ import com.sack.rpgroll.combat.command.CombatCommand;
 import com.sack.rpgroll.combat.config.CombatSettings;
 import com.sack.rpgroll.combat.config.MovesetParser;
 import com.sack.rpgroll.combat.config.WeaponParser;
+import com.sack.rpgroll.combat.defense.DefenseService;
 import com.sack.rpgroll.combat.engine.CombatEngine;
+import com.sack.rpgroll.combat.listener.DefenseListener;
 import com.sack.rpgroll.combat.listener.InputListener;
 import com.sack.rpgroll.combat.listener.StrikeListener;
 import com.sack.rpgroll.combat.model.Moveset;
@@ -49,7 +51,7 @@ public final class CombatPlugin extends JavaPlugin {
         }
 
         ResourceCopier copier = new ResourceCopier(this);
-        copier.copyFiles(Stream.of("config.yml", "combat.yml", "stamina.yml", "pvp.yml")
+        copier.copyFiles(Stream.of("config.yml", "combat.yml", "stamina.yml", "pvp.yml", "defense.yml")
                 .map(f -> new ResourceFile(f, f, true)).toList());
         copier.copyDirectories(List.of("combos", "weapons"));
 
@@ -61,12 +63,15 @@ public final class CombatPlugin extends JavaPlugin {
         };
 
         WeaponResolver resolver = new WeaponResolver(this, catalog);
-        WeaponItems items = new WeaponItems(resolver, lang);
         engine = new CombatEngine(this, resolver, lang, settings());
+        WeaponItems items = new WeaponItems(resolver, lang, () -> engine.settings().defense().guardEnabled());
         reload();
 
         getServer().getPluginManager().registerEvents(new InputListener(engine), this);
         getServer().getPluginManager().registerEvents(new StrikeListener(engine::current, engine::hurt), this);
+        // Después de StrikeListener: los dos van en LOWEST y la guardia tiene que ver el golpe ya escalado.
+        getServer().getPluginManager().registerEvents(
+                new DefenseListener(new DefenseService(this, engine, resolver, lang), items), this);
         getServer().getScheduler().runTaskTimer(this, engine::tick, 1, 1);
 
         CombatCommand command = new CombatCommand(families::getAll, catalog, resolver, items, engine, lang,
@@ -82,7 +87,7 @@ public final class CombatPlugin extends JavaPlugin {
 
     private CombatSettings settings() {
         return CombatSettings.from(yaml.loadConfig("config.yml"), yaml.loadConfig("combat.yml"),
-                yaml.loadConfig("stamina.yml"), yaml.loadConfig("pvp.yml"));
+                yaml.loadConfig("stamina.yml"), yaml.loadConfig("pvp.yml"), yaml.loadConfig("defense.yml"));
     }
 
     private void reload() {

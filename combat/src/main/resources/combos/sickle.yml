@@ -47,6 +47,7 @@ heavy:
   charge-ticks: 18
   charge-damage: 1.3
   sound: entity.player.attack.strong
+  guard-damage: 2
 
 sprint:
   shape: arc

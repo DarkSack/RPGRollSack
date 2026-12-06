@@ -38,6 +38,13 @@ class DamagePipelineTest {
     }
 
     @Test
+    void counterMultipliesToo() {
+        HitInput counter = new HitInput(1.2, 1, 1, 1, false, false, 0, false, 1.5);
+        assertEquals(1.8, DamagePipeline.scale(counter, RULES), EPS);
+        assertEquals(1, hit(1).counter(), "sin contraataque vale 1");
+    }
+
+    @Test
     void capLimitsTheHitWhenSet() {
         DamageRules capped = new DamageRules(true, 0.5, 0.6, 0.2, 0.4, 1.0, 0.8, 25);
         assertEquals(25, DamagePipeline.damage(100, false, hit(2), capped), EPS);
