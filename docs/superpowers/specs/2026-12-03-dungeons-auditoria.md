@@ -69,7 +69,8 @@ Rutas desde `dungeons/src/main/java/com/sack/rpgroll/dungeons/`.
 ### Estado (2026-12-04)
 
 Arreglados D01–D15 y D18–D24, con `/dungeonadmin validate [id]`. En `main` desde el 2026-12-05 (commit
-1e95cabf, rebasado sobre 43f6fe04), sin push, sin versión nueva ni jar de venta. 124 pruebas automáticas en verde,
+1e95cabf, rebasado sobre 43f6fe04). Publicados como **1.1.12** el 2026-12-05: tienda, docs y GitHub (ver
+`docs/dungeons/CHANGELOG.md`); sin desplegar en el servidor main. 124 pruebas automáticas en verde,
 repetidas tras el rebase. Banco con bots
 (`E:\Dev\scratchpad\dungeons-qa-20261204`, Paper 26.1.2, jars de desarrollo): 39 de 39, ver su `CONTINUAR.md`.
 Sin probar con el cliente real ni en 26.3.

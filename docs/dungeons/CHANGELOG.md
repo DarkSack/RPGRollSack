@@ -2,7 +2,7 @@
 
 Una sección por versión publicada. Cada una dice qué cambia para quien ya tiene mazmorras montadas.
 
-## 1.1.12 (sin publicar)
+## 1.1.12 (2026-12-05)
 
 Versión de corrección. Arregla lo que la 1.1.11 anunciaba y no hacía; el detalle de cada fallo (D01–D24) está en
 `docs/superpowers/specs/2026-12-03-dungeons-auditoria.md`. Necesita RPGRoll-Lib 1.1.14, RPGRoll-Mobs 1.1.13 y
