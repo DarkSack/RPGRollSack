@@ -1,6 +1,9 @@
 package com.sack.rpgroll.utilities.recipe;
 
+import com.sack.rpgroll.utilities.block.BlockFile;
+import com.sack.rpgroll.utilities.energy.EnergyConfig;
 import com.sack.rpgroll.utilities.materials.MaterialsConfig;
+import com.sack.rpgroll.utilities.recipe.RecipesConfig.Source;
 import com.sack.rpgroll.utilities.recipe.RecipesConfig.Problem;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -10,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -44,12 +48,42 @@ public class RecipesConfigTest {
                 t -> t == 1 ? 10_000 : t == 2 ? 100_000 : 1_000_000, m -> true);
     }
 
-    /** El recipes.yml del jar; también lo usa RecipeCoverageTest. */
+    /** El recipes.yml del jar, solo. */
     public static RecipesConfig bundled() throws Exception {
         Set<String> ing = ingredientIds();
         Set<String> out = new HashSet<>(ing);
         out.addAll(DEVICES);
         return load(resource("/recipes.yml"), ing, out);
+    }
+
+    /** Los dispositivos de la base con su receta en blocks/ (los tanques y la bomba nunca estuvieron en recipes.yml). */
+    public static final List<String> BASE_DEVICES = List.of("energy_cable_t1", "energy_cable_t2", "energy_cable_t3",
+            "gen_coal", "gen_biomass", "solar_panel", "gen_lava", "gen_combustion", "energy_cell", "battery_bank",
+            "accumulator_industrial", "charging_station", "station_tech_basic", "station_industrial", "station_advanced");
+
+    /** Un Source por archivo del jar, como el que la base registra para cada bloque. */
+    public static List<Source> baseDeviceSources() throws Exception {
+        List<Source> out = new ArrayList<>();
+        for (String id : BASE_DEVICES) {
+            BlockFile.Result r = BlockFile.parse(id, resource("/blocks/" + id + ".yml"),
+                    t -> EnergyConfig.DEFAULTS.tier(t).capacity());
+            assertNotNull(r.def(), id);
+            out.add(new Source("blocks/" + id + ".yml", BlockFile.recipeSection(r.def(), 1, 1)));
+        }
+        return out;
+    }
+
+    /** Lo que carga la base al arrancar: recipes.yml y el craft de los 15 dispositivos; también lo usa RecipeCoverageTest. */
+    public static RecipesConfig bundledWithDevices() throws Exception {
+        Set<String> ing = ingredientIds();
+        Set<String> out = new HashSet<>(ing);
+        out.addAll(DEVICES);
+        out.add("station_tech_basic");
+        List<Source> all = new ArrayList<>(List.of(new Source(RecipesConfig.BASE_FILE, resource("/recipes.yml"))));
+        all.addAll(baseDeviceSources());
+        return RecipesConfig.load(all, ing::contains, out::contains, RESERVED,
+                t -> t == 1 ? 10_000 : t == 2 ? 100_000 : 1_000_000, m -> true, id -> java.util.Optional.empty(),
+                java.util.Map.of(), List.of());
     }
 
     private static YamlConfiguration yaml(String text) throws Exception {
@@ -64,18 +98,37 @@ public class RecipesConfigTest {
         return load(yaml(text), ids, ids);
     }
 
+    /** Sus recetas están ahora en el craft de su archivo de blocks/. */
     @Test
-    void bundledFileHas46ValidRecipes() throws Exception {
+    void bundledFileHasNoBaseDevice() throws Exception {
+        Set<String> keys = resource("/recipes.yml").getConfigurationSection("recipes").getKeys(false);
+        assertEquals(List.of(), BASE_DEVICES.stream().filter(keys::contains).toList());
+    }
+
+    @Test
+    void bundledFileHas32ValidRecipes() throws Exception {
         RecipesConfig c = bundled();
         assertEquals(List.of(), c.problems());
-        assertEquals(46, c.recipes().size());
+        assertEquals(32, c.recipes().size());
         for (int t = 1; t <= 3; t++) {
             int tier = t;
             List<UtilRecipe> of = c.recipes().stream().filter(r -> r.tier() == tier).toList();
-            assertEquals(t == 1 ? 22 : t == 2 ? 17 : 7, of.size());
+            assertEquals(t == 1 ? 14 : t == 2 ? 13 : 5, of.size());
             long energy = t == 1 ? 0 : t == 2 ? 1000 : 10000;
             assertTrue(of.stream().allMatch(r -> r.energy() == energy), "energía de T" + t);
         }
+    }
+
+    /** Las recetas de los dispositivos de la base están en el craft de su archivo de blocks/. */
+    @Test
+    void bundledFileHasNoBaseDeviceRecipe() throws Exception {
+        List<String> ids = bundled().recipes().stream().map(UtilRecipe::id).toList();
+        for (String id : List.of("energy_cable_t1", "energy_cable_t2", "energy_cable_t3", "gen_coal", "gen_biomass",
+                "solar_panel", "gen_lava", "gen_combustion", "energy_cell", "battery_bank", "accumulator_industrial",
+                "charging_station", "station_tech_basic", "station_industrial", "station_advanced")) {
+            assertFalse(ids.contains(id), id);
+        }
+        assertTrue(ids.containsAll(List.of("battery_portable", "energy_meter")));
     }
 
     @Test

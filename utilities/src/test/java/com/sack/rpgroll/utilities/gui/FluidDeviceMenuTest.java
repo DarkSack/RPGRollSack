@@ -1,5 +1,7 @@
 package com.sack.rpgroll.utilities.gui;
 
+import com.sack.rpgroll.utilities.block.TestBlocks;
+import com.sack.rpgroll.utilities.block.BlockLook;
 import com.sack.rpgroll.gui.listener.GUIListener;
 import com.sack.rpgroll.utilities.api.EnergySpec;
 import com.sack.rpgroll.utilities.api.FluidRole;
@@ -124,7 +126,9 @@ class FluidDeviceMenuTest extends MachineMenuFixture {
     }
 
     @Test void combustionGeneratorUsesTheCommonBackground() {
-        CombustionGenerator type = new CombustionGenerator(EnergyConfig.DEFAULTS, () -> fluids, () -> items);
+        CombustionGenerator type = new CombustionGenerator(TestBlocks.def("gen_combustion",
+                "{type: generator_combustion, tier: 2, re-per-tick: 100, mb-per-tick: 1}"), EnergyConfig.DEFAULTS,
+                () -> BlockLook.generic("generator_combustion", 2, false), () -> fluids, () -> items);
         assertEquals("fluid_device", type.menu());
         put(type);
         EnergySpec.setStored(device, 1_234);
@@ -133,7 +137,8 @@ class FluidDeviceMenuTest extends MachineMenuFixture {
     }
 
     @Test void lavaGeneratorShowsItsTank() {
-        LavaGenerator type = new LavaGenerator(EnergyConfig.DEFAULTS);
+        LavaGenerator type = new LavaGenerator(TestBlocks.def("gen_lava", "{type: generator_lava, tier: 1, re-per-tick: 40, re-per-bucket: 20000}"),
+                EnergyConfig.DEFAULTS, () -> BlockLook.of("gen_lava"));
         put(type);
         DeviceMenu menu = new DeviceMenu(player, device, lang, index, trust, Runnable::run, (p, d) -> allowed, fluidIcons);
         menu.open();

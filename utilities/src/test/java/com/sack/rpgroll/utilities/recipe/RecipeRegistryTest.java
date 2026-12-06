@@ -32,7 +32,7 @@ class RecipeRegistryTest {
 
     @Test
     void bundledTablesIncludeLowerTiers() throws Exception {
-        RecipeRegistry bundled = new RecipeRegistry(RecipesConfigTest.bundled().recipes());
+        RecipeRegistry bundled = new RecipeRegistry(RecipesConfigTest.bundledWithDevices().recipes());
         assertEquals(22, bundled.forTable(1).size());
         assertEquals(39, bundled.forTable(2).size());
         assertEquals(46, bundled.forTable(3).size());
@@ -40,7 +40,7 @@ class RecipeRegistryTest {
 
     @Test
     void bundledMakingAndUsing() throws Exception {
-        RecipeRegistry bundled = new RecipeRegistry(RecipesConfigTest.bundled().recipes());
+        RecipeRegistry bundled = new RecipeRegistry(RecipesConfigTest.bundledWithDevices().recipes());
         assertEquals(List.of("gear"), ids(bundled.making("gear")));
         assertTrue(ids(bundled.using("gear")).containsAll(List.of("motor", "station_industrial")));
         assertEquals(List.of("dust_diamond"), ids(bundled.using("DIAMOND")));

@@ -240,4 +240,72 @@ class BlockFileTest {
         String p = "type: pump\ntier: 2\n";
         assertNotEquals(parse("x", p).def().restart(), parse("x", p + "interval: 40\n").def().restart());
     }
+
+    // ---- dispositivos de la base (tipos nuevos) ----
+
+    private static BlockDef def(String id, String text) {
+        BlockFile.Result r = parse(id, text);
+        assertNull(r.reason(), text);
+        return r.def();
+    }
+
+    @Test void cableReadsTransfer() {
+        assertEquals(Map.of("transfer", 8000L), def("cable_super", "{type: cable, tier: 2, transfer: 8000}").numbers());
+        assertEquals(Map.of(), def("cable_x", "{type: cable, tier: 2}").numbers());
+        assertEquals("transfer", reason("{type: cable, tier: 1, transfer: 0}"));
+    }
+
+    @Test void fuelGeneratorReadsItsFuels() {
+        BlockDef d = def("gen_coal", "{type: generator_fuel, tier: 1, re-per-tick: 20, fuels: {COAL: 1600, COAL_BLOCK: 16000}}");
+        assertEquals(Map.of("COAL", 1600L, "COAL_BLOCK", 16000L), d.fuels());
+        assertEquals(Map.of("re-per-tick", 20L), d.numbers());
+        assertEquals("re-per-tick", reason("{type: generator_fuel, tier: 1, fuels: {COAL: 1600}}"));
+    }
+
+    @Test void unknownFuelIsRejected() {
+        assertEquals("fuels", reason("{type: generator_fuel, tier: 1, re-per-tick: 20, fuels: {NOT_A_THING: 10}}"));
+        assertEquals("fuels", reason("{type: generator_fuel, tier: 1, re-per-tick: 20, fuels: {}}"));
+        assertEquals("fuels", reason("{type: generator_fuel, tier: 1, re-per-tick: 20}"));
+        assertEquals("fuels", reason("{type: generator_fuel, tier: 1, re-per-tick: 20, fuels: {COAL: 0}}"));
+    }
+
+    @Test void rateAboveTheBufferIsRejected() {
+        assertEquals("re-per-tick", reason("{type: generator_fuel, tier: 1, re-per-tick: 10001, fuels: {COAL: 1}}"));
+        assertEquals("re-per-tick", reason("{type: solar, tier: 1, re-per-tick: 10001}"));
+        assertEquals(Map.of("re-per-tick", 10000L), def("sun", "{type: solar, tier: 1, re-per-tick: 10000}").numbers());
+    }
+
+    @Test void lavaBucketMustBeAMultiple() {
+        assertEquals("re-per-bucket", reason("{type: generator_lava, tier: 1, re-per-tick: 40, re-per-bucket: 20001}"));
+        assertEquals(Map.of("re-per-tick", 40L, "re-per-bucket", 20000L),
+                def("gen_lava", "{type: generator_lava, tier: 1, re-per-tick: 40, re-per-bucket: 20000}").numbers());
+    }
+
+    @Test void combustionNeedsItsUse() {
+        assertEquals("mb-per-tick", reason("{type: generator_combustion, tier: 2, re-per-tick: 100, mb-per-tick: 8001}"));
+        assertEquals(Map.of("re-per-tick", 100L, "mb-per-tick", 1L),
+                def("gen_combustion", "{type: generator_combustion, tier: 2, re-per-tick: 100, mb-per-tick: 1}").numbers());
+    }
+
+    @Test void batteryKeepsTierDefaults() {
+        assertEquals(Map.of(), def("energy_cell", "{type: battery, tier: 1}").numbers());
+        assertEquals(Map.of("capacity", 50000L, "transfer", 10L),
+                def("cell_big", "{type: charging_station, tier: 1, capacity: 50000, transfer: 10}").numbers());
+        assertEquals("capacity", reason("{type: battery, tier: 1, capacity: 0}"));
+    }
+
+    @Test void tableOnlyForItsThreeIds() {
+        assertEquals(2, def("station_industrial", "{type: table, tier: 2}").tier());
+        assertEquals("id", parse("my_table", "{type: table, tier: 2}").reason());
+        assertEquals("id", parse("station_industrial", "{type: table, tier: 3}").reason());
+        assertEquals("enabled", parse("station_industrial", "{type: table, tier: 2, enabled: false}").reason());
+    }
+
+    @Test void numbersAndFuelsNeedARestart() {
+        String base = "{type: generator_fuel, tier: 1, name: {es: A}, re-per-tick: %d, fuels: {COAL: %d}}";
+        BlockDef a = def("g", base.formatted(20, 1600));
+        assertNotEquals(a.restart(), def("g", base.formatted(30, 1600)).restart());
+        assertNotEquals(a.restart(), def("g", base.formatted(20, 800)).restart());
+        assertEquals(a.restart(), def("g", base.replace("es: A", "es: B").formatted(20, 1600)).restart());
+    }
 }

@@ -214,9 +214,12 @@ class UtilitiesRecipeSourceTest {
         all.addAll(new CompressionRecipes(null, materials.bases(), null).recipes());
         Set<String> reserved = all.stream().map(UtilRecipe::id).collect(Collectors.toSet());
         try (var in = getClass().getResourceAsStream("/recipes.yml")) {
-            all.addAll(RecipesConfig.load(org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
-                    new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)),
-                    id -> true, id -> true, reserved, t -> 1_000_000L, m -> true).recipes());
+            List<RecipesConfig.Source> sources = new ArrayList<>(List.of(new RecipesConfig.Source(RecipesConfig.BASE_FILE,
+                    org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                            new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)))));
+            sources.addAll(RecipesConfigTest.baseDeviceSources());
+            all.addAll(RecipesConfig.load(sources, id -> true, id -> true, reserved, t -> 1_000_000L, m -> true,
+                    id -> java.util.Optional.empty(), java.util.Map.of(), List.of()).recipes());
         }
 
         List<RecipeEntry> entries = publish(all.toArray(UtilRecipe[]::new));

@@ -1,0 +1,28 @@
+# Mesa industrial (station_industrial) de RPGRoll-Utilities. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on, menu y craft.
+#   Al reiniciar: type y tier. /rpgu reload avisa si hay algo
+#   pendiente. Un model o un menu nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Las mesas no se quitan ni se copian
+#   Cada nivel de receta pide su mesa. Si este archivo falta, está roto o tiene enabled: false, se usa el del jar y
+#   el log avisa. Un archivo de type table con otro id no es válido.
+#
+# Campos
+#   type        table (mesa de recetas; solo station_tech_basic, station_industrial y station_advanced)
+#   tier        el de la mesa: 1, 2 o 3. Desde el 2, búfer y transferencia de ese nivel en energy.yml
+#   name        nombre en es, en y pt_BR
+#   model, model_on, menu   opcionales: modelo apagado y encendido (item_model, "pack:modelo") y fondo del menú.
+#               Si faltan, los de esta mesa; el fondo, table
+#   craft       su receta en las mesas, con el formato de recipes.yml. Sin craft, solo /rpgu give
+#
+# Un campo no válido omite el bloque entero (/rpgu blocks validate).
+type: table
+enabled: true
+tier: 2
+name:
+  es: "Mesa industrial"
+  en: "Industrial table"
+  pt_BR: "Mesa industrial"
+craft: {tier: 1, ingredients: {casing_basic: 2, circuit_basic: 2, gear: 4, coil: 2, SMITHING_TABLE: 1}}

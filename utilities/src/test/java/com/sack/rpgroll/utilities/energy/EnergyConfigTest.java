@@ -25,7 +25,28 @@ class EnergyConfigTest {
         assertEquals(new EnergyConfig.Tier(100_000, 500, 1_000), c.tier(2));
         assertEquals(new EnergyConfig.Tier(1_000_000, 2_000, 4_000), c.tier(3));
         assertEquals(EnergyConfig.DEFAULTS.tier(3), c.tier(3));
-        assertFalse(bundled().getStringList("biomass.items").isEmpty());
+        assertEquals(List.of(), c.legacy());
+        for (String old : List.of("coal", "solar", "lava", "combustion", "biomass")) {
+            assertFalse(bundled().contains(old), old + " ya está en blocks/");
+        }
+    }
+
+    /** Un energy.yml de antes con las secciones de los generadores: se avisa de cada una, sin dar problemas. */
+    @Test void oldGeneratorSectionsAreReported() throws Exception {
+        YamlConfiguration y = new YamlConfiguration();
+        y.loadFromString("""
+                coal:
+                  re-per-tick: 99
+                tiers:
+                  '1':
+                    capacity: 5000
+                biomass:
+                  items: [WHEAT]
+                """);
+        EnergyConfig c = EnergyConfig.load(y);
+        assertEquals(List.of("coal", "biomass"), c.legacy());
+        assertEquals(List.of(), c.problems());
+        assertEquals(5_000, c.tier(1).capacity());
     }
 
     @Test void invalidValuesAreReportedAndKeepTheDefault() throws Exception {

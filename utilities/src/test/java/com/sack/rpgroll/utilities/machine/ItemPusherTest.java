@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.machine;
 
+import com.sack.rpgroll.utilities.block.TestBlocks;
 import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.MachineSpec;
@@ -11,7 +12,6 @@ import com.sack.rpgroll.utilities.device.DeviceListener;
 import com.sack.rpgroll.utilities.device.FakeStacks;
 import com.sack.rpgroll.utilities.device.TrustRepository;
 import com.sack.rpgroll.utilities.energy.EnergyConfig;
-import com.sack.rpgroll.utilities.energy.generator.CoalGenerator;
 import com.sack.rpgroll.utilities.recipe.MachineRecipes;
 import com.sack.rpgroll.utilities.recipe.RecipeItems;
 import com.sack.rpgroll.utilities.recipe.UtilRecipe;
@@ -167,7 +167,7 @@ class ItemPusherTest {
     }
 
     @Test void filterOfAnyDeviceApplies() {
-        Device generator = device(new CoalGenerator(EnergyConfig.DEFAULTS), 1, owner);
+        Device generator = device(TestBlocks.coal(), 1, owner);
         made(DUST, 2);
         pusher.push(crusher);
         assertEquals(2, made());

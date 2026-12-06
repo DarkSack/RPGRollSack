@@ -7,9 +7,30 @@ public record BlockLook(String model, String modelOn, String menu) {
         return new BlockLook("rpgroll_utilities:" + id, "rpgroll_utilities:" + id + "_on", "machine_" + id);
     }
 
-    /** Para un bloque sin arte propio: el de su tipo. */
-    static BlockLook generic(String type, boolean fluids) {
-        String model = "rpgroll_utilities:" + type + "_generic";
-        return new BlockLook(model, model + "_on", type + (fluids && type.equals("machine") ? "_generic_fluid" : "_generic"));
+    /**
+     * Para un bloque sin arte propio: el de su tipo. Los dispositivos de energía y las mesas usan el de su bloque de
+     * serie; el menú solo cuenta en el generador de combustión y en las mesas.
+     */
+    public static BlockLook generic(String type, int tier, boolean fluids) {
+        return switch (type) {
+            case "cable" -> of("energy_cable_t" + tier);
+            case "battery" -> of(tier == 1 ? "energy_cell" : tier == 2 ? "battery_bank" : "accumulator_industrial");
+            case "generator_fuel" -> of("gen_coal");
+            case "solar" -> of("solar_panel");
+            case "generator_lava" -> of("gen_lava");
+            case "charging_station" -> of("charging_station");
+            case "generator_combustion" -> menu(of("gen_combustion"), "fluid_device");
+            case "table" -> menu(of(BlockFile.TABLES.entrySet().stream().filter(e -> e.getValue() == tier).findFirst()
+                    .orElseThrow().getKey()), "table");
+            default -> {
+                String model = "rpgroll_utilities:" + type + "_generic";
+                yield new BlockLook(model, model + "_on",
+                        type + (fluids && type.equals("machine") ? "_generic_fluid" : "_generic"));
+            }
+        };
+    }
+
+    private static BlockLook menu(BlockLook l, String menu) {
+        return new BlockLook(l.model(), l.modelOn(), menu);
     }
 }

@@ -1,6 +1,8 @@
 package com.sack.rpgroll.utilities.lang;
 
 import com.sack.rpgroll.utilities.api.DeviceState;
+import com.sack.rpgroll.utilities.block.TestBlocks;
+import com.sack.rpgroll.utilities.recipe.RecipesConfigTest;
 import com.sack.rpgroll.utilities.recipe.TableType;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
@@ -37,11 +39,15 @@ class LangKeysTest {
         }
     }
 
-    @Test void everyGeneratorHasAName() throws Exception {
+    /** Los nombres de los 15 dispositivos de la base salen de su archivo de blocks/, no de lang/. */
+    @Test void baseDeviceNamesComeFromBlockFiles() throws Exception {
         for (String locale : new String[] {"es", "en", "pt_BR"}) {
             YamlConfiguration y = load(locale);
-            for (String id : List.of("gen_coal", "gen_lava", "gen_biomass", "gen_combustion", "solar_panel")) {
-                assertNotNull(y.getString("device." + id + ".name"), locale + " " + id);
+            for (String id : RecipesConfigTest.BASE_DEVICES) {
+                assertNull(y.getString("device." + id + ".name"), locale + " " + id);
+                String name = TestBlocks.stock(id).names().get(locale);
+                assertNotNull(name, locale + " " + id);
+                assertFalse(name.isBlank(), locale + " " + id);
             }
         }
     }
@@ -58,7 +64,6 @@ class LangKeysTest {
                 "stop.ingredients", "stop.energy", "stop.space")) {
             keys.put("menu.table." + k, List.of());
         }
-        for (int tier = 1; tier <= 3; tier++) keys.put("device." + TableType.id(tier) + ".name", List.of());
         for (String locale : new String[] {"es", "en", "pt_BR"}) {
             YamlConfiguration y = load(locale);
             keys.forEach((key, placeholders) -> {
@@ -71,9 +76,9 @@ class LangKeysTest {
             assertTrue(y.getString("menu.table.missing").startsWith("&c"), locale);
         }
         YamlConfiguration es = load("es");
-        assertEquals("Mesa tecnológica básica", es.getString("device.station_tech_basic.name"));
-        assertEquals("Mesa industrial", es.getString("device.station_industrial.name"));
-        assertEquals("Mesa avanzada", es.getString("device.station_advanced.name"));
+        assertEquals("Mesa tecnológica básica", TestBlocks.stock(TableType.id(1)).names().get("es"));
+        assertEquals("Mesa industrial", TestBlocks.stock(TableType.id(2)).names().get("es"));
+        assertEquals("Mesa avanzada", TestBlocks.stock(TableType.id(3)).names().get("es"));
         assertTrue(es.getString("menu.table.hint").endsWith("Clic: hace 1 · Mayús+clic: hasta 64"));
         assertTrue(es.getString("menu.table.no_energy").endsWith("Sin energía"));
     }
@@ -118,7 +123,7 @@ class LangKeysTest {
         keys.put("rpgu.validate.recipe.yaml", List.of("{file}"));
         keys.put("rpgu.validate.fluids", List.of("{key}"));
         for (String reason : List.of("yaml", "id", "type", "tier", "slots", "fluids", "capacity", "radius", "interval", "energy",
-                "name", "model", "menu", "craft", "enabled", "duplicate")) {
+                "name", "model", "menu", "craft", "enabled", "duplicate", "required")) {
             keys.put("rpgu.validate.block." + reason, List.of("{file}", "{id}"));
         }
         keys.put("rpgu.blocks.hidden_fluids", List.of("{type}", "{count}"));

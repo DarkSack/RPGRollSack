@@ -594,3 +594,48 @@ GriefPrevention.
 - Para comparar dos menús hay que cortar antes el paso entre ellos: entre abrir uno y otro pasan empujes.
 - `recipes.yml` del banco se sustituyó por el del jar: en un servidor ya instalado no se toca, y le falta la receta del generador de
   combustión.
+
+## Dispositivos de la base en YAML
+
+Banco propio `utilities-qa-dy` (carpeta `E:\Dev\scratchpad\utilities-qa-dy-20261205`; puertos 25685 juego, 25686 RCON,
+25687 paquete y 25688 JMX), con copias de los volúmenes `utilities-qa-world-f4-2612` y `utilities-qa-db-f4-2612`. Paper
+26.1.2-74. Primero arrancó con los jars de la 4B-2 (Utilities `8c87ebc5…`, Machines `2a0a6a29…`) y `scripts/antes.js` guardó
+la foto de antes (`resultados/antes.json`): 2 873 dispositivos de los 15 tipos, con energía, estado, `data` e inventario;
+227 recetas de Utilities en RPGRoll-Recipes 1.1.9; 33 tipos. Después, los jars de desarrollo del 2026-12-05 (Utilities
+`1404a991…`, Machines `f125bc60…`), compilados con permiso de Sack. Pasos: `node scripts/qady.js <paso>`.
+
+| Paso | Resultado |
+|---|---|
+| `arranque` | PASS 6/6: se copian los 15 archivos a `blocks/` y a `.copied`; `blocks validate` en orden con 33 tipos; el `energy.yml` viejo avisa una vez por cada sección vieja que trae (`coal`, `solar`, `lava` y `biomass`); `recipe validate` omite justo los 13 `craft` que ya están en el `recipes.yml` instalado (decisión 6); el recetario pasa de 227 a 228 (el generador de combustión, que ese `recipes.yml` no traía) |
+| `energia` | PASS 2/2: con el servidor parado, los 2 873 dispositivos son idénticos a la foto de antes (energía, estado, `data` con `burn` e inventarios) |
+| `ritmos` | PASS 7/7: carbón 19,9 RE/t, solar entre 3,96 y 4,2 de día, lava 38,9; los cables entre un acumulador lleno y una mesa avanzada vacía pasan 99, 495 y 1 975 RE/t (100, 500 y 2 000) |
+| `combustion` (el paso `combustible` de la 4B-2) | PASS 7/7: un carbón da 500 mB y 50 000 RE exactos a 99,1 RE/t |
+| `copia`: `gen_coal_mk2` (`re-per-tick: 40`) y `cable_super` (nivel 3, `transfer: 8000`) | PASS 5/5 y `scripts/sonda-red.js` 1/1: 35 tipos, `/rpgu give` da las dos, el MK2 da 38,1 RE/t, dos supercables y un cable T3 forman una red con paso 2 000 RE/t (manda el más lento) y el supercable se ve como el T3 |
+| `recarga` | PASS 7/7 con el jar del arreglo: el `name` cambia en la mesa y en el ítem dado (`Generador QA`) sin reiniciar; receta en caliente (el `craft` de `gen_coal_mk2` pasa de 2 a 3 bobinas); `re-per-tick` deja en el log el aviso de reinicio; con los archivos como estaban ya no avisa y vuelve el nombre |
+| `primera`: reinicio en frío y, sin `/rpgu reload`, `recipe give` de `rpgroll-utilities:station_tech_basic` | PASS 2/2 con `e9e56542…` (`Unlocked 1 recipe`). Con `a25bc87d…` daba **FAIL** (`Unknown recipe`): la receta vanilla de la mesa T1 se registraba antes que la mesa (la halló la revisión final) |
+| `mesas`: sin `station_industrial.yml` y reinicio | PASS 5/5: el log y `blocks validate` avisan (`required`), la mesa colocada sigue y en ella se fabrica una trituradora (receta T2) |
+| `recetario` | PASS 2/2: 230 recetas de Utilities (las 227 de antes, la del generador de combustión y las de las dos copias) |
+
+Los arranques duran de 4 a 7 minutos: Paperclip revisa sus parches por el bind mount de Windows. Al entrar el primer bot tras
+arrancar, el watchdog de Paper salta leyendo disco (ficheros de región); el guion lo apunta aparte como aviso de entorno.
+
+**Arreglado durante el banco** (con prueba unitaria antes): el `name` de los 15 archivos no se veía nunca, ni con
+`/rpgu reload` ni al reiniciar, porque `lang/` de la base seguía trayendo sus nombres y se miraba antes. Ahora el `name` de
+`blocks/` manda (`ExpansionsTest.blockNamesWinOverBaseLang`) y los 15 nombres salen de `lang/` es, en y pt_BR.
+
+Repetido `recarga` el 2026-12-06 con el jar de Utilities `a25bc87d…` (Machines sin cambios, `f125bc60…`), compilado con permiso de Sack: PASS 7/7. El banco queda sin `blocks/station_industrial.yml` (lo quita el paso `mesas`): el log avisa en cada recarga y se usa la mesa del jar.
+
+Tras la revisión final, el 2026-12-06, con el jar de Utilities `e9e56542…` (arreglos C1, M1 y M2; Machines sin cambios, `f125bc60…`), compilado con permiso de Sack: `primera` PASS 2/2, `recarga` PASS 7/7 y `mesas` PASS 5/5.
+
+**Sin probar:** el líquido guardado de un generador de combustión colocado antes de actualizar (la base del banco no tenía
+ninguno); MariaDB; el cliente de Sack (el arte es el de siempre).
+
+### Trampas nuevas de los dispositivos en YAML
+
+- La energía sube en tandas cada 20 ticks: medir el ritmo con lecturas seguidas cada 1,4 s daba un 15 % menos. `qady.js` usa
+  dos lecturas separadas 15 s (6 s en los de 40 RE/t, que llenan su búfer de 10 000) y acepta tanda y media de error.
+- Una copia que se ve como la de serie engaña a `E.hold`, que elige el ítem por subcadena del componente: hay que vaciar el
+  inventario antes de colocar la de serie.
+- `docker exec` desde Windows estropea lo que no es ASCII en los argumentos: los `sed` del guion van sin acentos.
+- Las mesas de la base del banco son de `QaF4` con acceso TRUSTED: los pasos que las abren usan ese bot.
+- El log rota a medianoche UTC: un `Done` de antes queda en el `.gz`.

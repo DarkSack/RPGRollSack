@@ -1,5 +1,7 @@
 package com.sack.rpgroll.utilities.energy.charge;
 
+import com.sack.rpgroll.utilities.block.TestBlocks;
+import com.sack.rpgroll.utilities.block.BlockLook;
 import com.sack.rpgroll.utilities.MainQueue;
 import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.api.EnergyRole;
@@ -35,6 +37,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class ChargingStationTest {
+    static final com.sack.rpgroll.utilities.block.BlockDef STATION = TestBlocks.def("charging_station",
+            "{type: charging_station, tier: 1}");
     @TempDir Path dir;
     Database db;
     ItemEnergyRepository charge;
@@ -155,7 +159,7 @@ class ChargingStationTest {
     @Test void stationFillsAndDrainsWithinRate() throws Exception {
         List<Long> relored = new ArrayList<>();
         List<Device> roleChanges = new ArrayList<>();
-        ChargingStation t = new ChargingStation(EnergyConfig.DEFAULTS, charge,
+        ChargingStation t = new ChargingStation(STATION, EnergyConfig.DEFAULTS, () -> BlockLook.of("charging_station"), charge,
                 (item, stored) -> { relored.add(stored); return item; }, roleChanges::add);
         assertEquals(new EnergySpec(10_000, 100, 100, EnergyRole.CONSUMER, 0), t.energy());
         Device d = device(t);
@@ -191,7 +195,7 @@ class ChargingStationTest {
     }
 
     @Test void stationSkipsAnItemUntilItsReserveLoads() throws Exception {
-        ChargingStation t = new ChargingStation(EnergyConfig.DEFAULTS, charge, (item, stored) -> item, d -> { });
+        ChargingStation t = new ChargingStation(STATION, EnergyConfig.DEFAULTS, () -> BlockLook.of("charging_station"), charge, (item, stored) -> item, d -> { });
         assertEquals(org.bukkit.Material.WAXED_COPPER_GRATE, t.carrier()); // deja pasar la luz: F3
         Device d = device(t);
         EnergySpec.setStored(d, 10_000);
@@ -268,7 +272,7 @@ class ChargingStationTest {
     }
 
     @Test void stationRejectsNonChargeableItems() {
-        ChargingStation t = new ChargingStation(EnergyConfig.DEFAULTS, charge, (item, stored) -> item, d -> { });
+        ChargingStation t = new ChargingStation(STATION, EnergyConfig.DEFAULTS, () -> BlockLook.of("charging_station"), charge, (item, stored) -> item, d -> { });
         Device d = device(t);
         assertEquals(0, d.inventory.insert(plain(), false));
         assertTrue(t.accepts(0, battery(UUID.randomUUID())));

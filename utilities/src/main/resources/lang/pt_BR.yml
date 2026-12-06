@@ -14,36 +14,6 @@ place:
 device:
   debug_buffer:
     name: "Buffer de diagnóstico"
-  energy_cable_t1:
-    name: "Cabo de energia I"
-  energy_cable_t2:
-    name: "Cabo de energia II"
-  energy_cable_t3:
-    name: "Cabo de energia III"
-  gen_coal:
-    name: "Gerador a carvão"
-  solar_panel:
-    name: "Painel solar"
-  gen_lava:
-    name: "Gerador de lava"
-  gen_biomass:
-    name: "Gerador de biomassa"
-  gen_combustion:
-    name: "Gerador a combustão"
-  energy_cell:
-    name: "Célula de energia"
-  battery_bank:
-    name: "Banco de baterias"
-  accumulator_industrial:
-    name: "Acumulador industrial"
-  charging_station:
-    name: "Estação de carga"
-  station_tech_basic:
-    name: "Mesa tecnológica básica"
-  station_industrial:
-    name: "Mesa industrial"
-  station_advanced:
-    name: "Mesa avançada"
   access-denied: "&cVocê não tem acesso a este dispositivo."
   menu-unavailable: "&eO menu do dispositivo ainda não está disponível."
 prompt:
@@ -257,8 +227,8 @@ rpgu:
       yaml: "{file}: não foi possível ler o arquivo ou falta a seção 'recipes' ou 'machines' (deve ser um mapa; {} se não houver receitas)."
     block:
       yaml: "{file}: o arquivo não pôde ser lido como YAML; o bloco '{id}' é ignorado."
-      id: "{file}: '{id}' não é um id válido (minúsculas, números e _); ignorado."
-      type: "{file}: '{id}' não tem um type que exista (machine, tank, pump); ignorado."
+      id: "{file}: '{id}' não é um id válido (minúsculas, números e _; uma mesa só pode ser station_tech_basic, station_industrial ou station_advanced com o seu tier); ignorado."
+      type: "{file}: '{id}' não tem um type que exista (machine, tank, pump, cable, generator_fuel, solar, generator_lava, generator_combustion, battery, charging_station, table); ignorado."
       tier: "{file}: '{id}' não tem um tier inteiro de 1 a 3; ignorado."
       slots: "{file}: '{id}' precisa de slots.inputs, e inputs e outputs inteiros de 1 a 6; ignorado."
       fluids: "{file}: '{id}' tem fluids inválidos (role input ou output, capacity de 1 a 1000000 e no máximo 2 de cada); ignorado."
@@ -270,8 +240,14 @@ rpgu:
       model: "{file}: '{id}' tem um model ou model_on que não é uma chave como 'pack:modelo'; ignorado."
       menu: "{file}: '{id}' tem um menu inválido (minúsculas, números e _); ignorado."
       craft: "{file}: '{id}' tem um craft que não é um mapa; ignorado."
-      enabled: "{file}: '{id}' tem um enabled que não é true nem false; ignorado."
+      enabled: "{file}: '{id}' tem um enabled que não é true nem false (uma mesa não pode ser desligada); ignorado."
       duplicate: "{file}: '{id}' já existe em outro arquivo ou plugin; ignorado."
+      required: "{file}: '{id}' está faltando, quebrado ou desligado, e é uma mesa: usa-se o arquivo do jar."
+      transfer: "{file}: '{id}' não tem um transfer inteiro de 1 a 1000000000; ignorado."
+      re-per-tick: "{file}: '{id}' não tem um re-per-tick inteiro de 1 até o buffer do seu nível; ignorado."
+      re-per-bucket: "{file}: '{id}' não tem um re-per-bucket inteiro de 1 a 1000000000 e múltiplo de re-per-tick; ignorado."
+      mb-per-tick: "{file}: '{id}' não tem um mb-per-tick inteiro de 1 a 8000; ignorado."
+      fuels: "{file}: '{id}' precisa de fuels: de 1 a 64 materiais que existam, cada um com seus ticks (1 a 1000000); ignorado."
   blocks:
     restart_pending: "{ids}: estas mudanças de blocks/ valem depois de reiniciar o servidor."
     hidden_content: "{type}: {count} máquinas têm itens em espaços que o arquivo não tem mais. Não são apagados: voltam se os espaços voltarem, e /rpgu machine recover os entrega."

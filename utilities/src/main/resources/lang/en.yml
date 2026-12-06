@@ -14,36 +14,6 @@ place:
 device:
   debug_buffer:
     name: "Diagnostic buffer"
-  energy_cable_t1:
-    name: "Energy cable I"
-  energy_cable_t2:
-    name: "Energy cable II"
-  energy_cable_t3:
-    name: "Energy cable III"
-  gen_coal:
-    name: "Coal generator"
-  solar_panel:
-    name: "Solar panel"
-  gen_lava:
-    name: "Lava generator"
-  gen_biomass:
-    name: "Biomass generator"
-  gen_combustion:
-    name: "Combustion generator"
-  energy_cell:
-    name: "Energy cell"
-  battery_bank:
-    name: "Battery bank"
-  accumulator_industrial:
-    name: "Industrial accumulator"
-  charging_station:
-    name: "Charging station"
-  station_tech_basic:
-    name: "Basic tech table"
-  station_industrial:
-    name: "Industrial table"
-  station_advanced:
-    name: "Advanced table"
   access-denied: "&cYou do not have access to this device."
   menu-unavailable: "&eThe device menu is not available yet."
 prompt:
@@ -257,8 +227,8 @@ rpgu:
       yaml: "{file}: the file could not be read or its 'recipes' or 'machines' section is missing (it must be a map; {} when there are no recipes)."
     block:
       yaml: "{file}: the file could not be read as YAML; block '{id}' is skipped."
-      id: "{file}: '{id}' is not a valid id (lowercase, digits and _); skipped."
-      type: "{file}: '{id}' has no existing type (machine, tank, pump); skipped."
+      id: "{file}: '{id}' is not a valid id (lowercase, numbers and _; a table can only be station_tech_basic, station_industrial or station_advanced with its tier); skipped."
+      type: "{file}: '{id}' has no existing type (machine, tank, pump, cable, generator_fuel, solar, generator_lava, generator_combustion, battery, charging_station, table); skipped."
       tier: "{file}: '{id}' has no whole tier from 1 to 3; skipped."
       slots: "{file}: '{id}' needs slots.inputs, and inputs and outputs whole numbers from 1 to 6; skipped."
       fluids: "{file}: '{id}' has invalid fluids (role input or output, capacity 1 to 1000000 and at most 2 of each); skipped."
@@ -270,8 +240,14 @@ rpgu:
       model: "{file}: '{id}' has a model or model_on that is not a key like 'pack:model'; skipped."
       menu: "{file}: '{id}' has an invalid menu (lowercase, digits and _); skipped."
       craft: "{file}: '{id}' has a craft that is not a map; skipped."
-      enabled: "{file}: '{id}' has an enabled that is neither true nor false; skipped."
+      enabled: "{file}: '{id}' has an enabled that is neither true nor false (a table cannot be turned off); skipped."
       duplicate: "{file}: '{id}' already exists in another file or plugin; skipped."
+      required: "{file}: '{id}' is missing, broken or turned off, and it is a table: the jar's file is used."
+      transfer: "{file}: '{id}' has no whole transfer from 1 to 1000000000; skipped."
+      re-per-tick: "{file}: '{id}' has no whole re-per-tick from 1 to the buffer of its tier; skipped."
+      re-per-bucket: "{file}: '{id}' has no whole re-per-bucket from 1 to 1000000000 that is a multiple of re-per-tick; skipped."
+      mb-per-tick: "{file}: '{id}' has no whole mb-per-tick from 1 to 8000; skipped."
+      fuels: "{file}: '{id}' needs fuels: 1 to 64 existing materials, each with its ticks (1 to 1000000); skipped."
   blocks:
     restart_pending: "{ids}: these blocks/ changes apply after a server restart."
     hidden_content: "{type}: {count} machines have items in slots their file no longer has. They are kept: they come back if the slots do, and /rpgu machine recover hands them out."

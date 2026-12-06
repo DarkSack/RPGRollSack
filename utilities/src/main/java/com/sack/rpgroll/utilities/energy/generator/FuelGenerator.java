@@ -5,28 +5,42 @@ import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.DeviceView;
 import com.sack.rpgroll.utilities.api.EnergyRole;
 import com.sack.rpgroll.utilities.api.EnergySpec;
+import com.sack.rpgroll.utilities.block.BlockDef;
+import com.sack.rpgroll.utilities.block.BlockLook;
 import com.sack.rpgroll.utilities.energy.EnergyConfig;
 import com.sack.rpgroll.utilities.math.SafeMath;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.function.Supplier;
+
 /**
- * Base de los generadores T1 que queman ítems de su inventario. Los ticks de quemado que quedan viven en
+ * Generador que quema los ítems de su inventario (tipo {@code generator_fuel} de blocks/: {@code fuels} dice qué ítems
+ * y cuántos ticks dura cada uno). El de lava lo extiende. Los ticks de quemado que quedan viven en
  * {@code data["burn"]}; un ítem solo se consume cuando el quemado llega a 0 y el búfer admite al menos un tick.
  */
-abstract class FuelGenerator implements DeviceType {
+public class FuelGenerator implements DeviceType {
     static final String BURN = "burn";
+    private final BlockDef def;
+    private final Supplier<BlockLook> look;
     private final EnergySpec spec;
     private final long rate;
+    private final Map<Material, Long> fuels = new EnumMap<>(Material.class);
 
-    FuelGenerator(EnergyConfig config, long rate) {
-        EnergyConfig.Tier t = config.tier(1);
+    /** El búfer y la transferencia de su nivel; {@code re-per-tick} y {@code fuels} del archivo. */
+    public FuelGenerator(BlockDef def, EnergyConfig config, Supplier<BlockLook> look) {
+        EnergyConfig.Tier t = config.tier(def.tier());
+        this.def = def;
+        this.look = look;
         this.spec = new EnergySpec(t.capacity(), 0, t.transfer(), EnergyRole.PRODUCER, 0);
-        this.rate = rate;
+        this.rate = def.numbers().get("re-per-tick");
+        def.fuels().forEach((m, ticks) -> fuels.put(Material.getMaterial(m), ticks)); // BlockFile ya comprobó el nombre
     }
 
     /** Ticks de quemado que da este ítem; 0 si no es combustible. */
-    abstract long burnTicks(Material m);
+    long burnTicks(Material m) { return fuels.getOrDefault(m, 0L); }
 
     /** Ticks de quemado de su depósito, cuando no queda ningún ítem; los quita de él. */
     long drink(DeviceView d) { return 0; }
@@ -37,13 +51,13 @@ abstract class FuelGenerator implements DeviceType {
     /** Crea la pila sobrante; las pruebas la sustituyen porque sin servidor no se crean ItemStack. */
     ItemStack stackOf(Material m) { return new ItemStack(m); }
 
-    @Override public int tier() { return 1; }
+    @Override public String id() { return def.id(); }
+    @Override public int tier() { return def.tier(); }
     @Override public int inventorySize() { return 9; }
     @Override public int tickInterval() { return 20; }
     @Override public EnergySpec energy() { return spec; }
-    @Override public String model(DeviceState s) {
-        return s == DeviceState.ON ? "rpgroll_utilities:" + id() + "_on" : null;
-    }
+    @Override public String model(DeviceState s) { return s == DeviceState.ON ? look.get().modelOn() : null; }
+    @Override public String itemModel() { return look.get().model(); }
     @Override public boolean accepts(ItemStack item) { return plain(item) && burnTicks(item.getType()) > 0; }
 
     /** Un ítem personalizado (con claves PDC) con material de combustible no quema. */

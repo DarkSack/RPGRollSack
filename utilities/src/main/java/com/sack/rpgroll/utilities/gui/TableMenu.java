@@ -14,6 +14,7 @@ import com.sack.rpgroll.utilities.device.TrustRepository;
 import com.sack.rpgroll.utilities.recipe.RecipeItems;
 import com.sack.rpgroll.utilities.recipe.RecipeRegistry;
 import com.sack.rpgroll.utilities.recipe.TableCrafter;
+import com.sack.rpgroll.utilities.recipe.TableType;
 import com.sack.rpgroll.utilities.recipe.UtilRecipe;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import net.kyori.adventure.text.Component;
@@ -66,7 +67,7 @@ public final class TableMenu extends InventoryGUI implements DeviceGui {
     public TableMenu(Player player, Device device, LangManager lang, ChunkIndex index, TrustRepository trust,
             Executor main, BiPredicate<Player, Device> access, Supplier<RecipeRegistry> recipes, RecipeItems items,
             Stacks stacks, ChatPromptManager prompts, String query) {
-        super(player, MenuSkin.get(MainMenu.MODULE).title(ID, lang.component("menu.table.title", "type",
+        super(player, MenuSkin.get(MainMenu.MODULE).title(((TableType) device.type).menu(), lang.component("menu.table.title", "type",
                 UtilitiesItems.typeName(lang, device.type.id()))), 54);
         this.device = device;
         this.lang = lang;

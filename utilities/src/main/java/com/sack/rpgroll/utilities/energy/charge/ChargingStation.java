@@ -5,6 +5,8 @@ import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.DeviceView;
 import com.sack.rpgroll.utilities.api.EnergyRole;
 import com.sack.rpgroll.utilities.api.EnergySpec;
+import com.sack.rpgroll.utilities.block.BlockDef;
+import com.sack.rpgroll.utilities.block.BlockLook;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.energy.EnergyConfig;
 import com.sack.rpgroll.utilities.math.SafeMath;
@@ -14,6 +16,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * Estación de carga T1: mueve hasta la transferencia del nivel (RE/t) entre su búfer y el ítem cargable de la ranura
@@ -26,6 +29,8 @@ public final class ChargingStation implements DeviceType {
     private static final String FILL = "FILL";
     private static final String DRAIN = "DRAIN";
 
+    private final BlockDef def;
+    private final Supplier<BlockLook> look;
     private final EnergySpec spec;
     private final ChargeableItems charge;
     private final BiFunction<ItemStack, Long, ItemStack> relore;
@@ -35,17 +40,22 @@ public final class ChargingStation implements DeviceType {
      * {@code relore} devuelve el ítem con la lore de la carga dada; {@code roleChanged} se llama al cambiar de modo
      * para que la red vea el rol nuevo.
      */
-    public ChargingStation(EnergyConfig c, ChargeableItems charge, BiFunction<ItemStack, Long, ItemStack> relore,
-            Consumer<Device> roleChanged) {
-        EnergyConfig.Tier t = c.tier(1);
-        this.spec = new EnergySpec(t.capacity(), t.transfer(), t.transfer(), EnergyRole.CONSUMER, 0);
+    public ChargingStation(BlockDef def, EnergyConfig c, Supplier<BlockLook> look, ChargeableItems charge,
+            BiFunction<ItemStack, Long, ItemStack> relore, Consumer<Device> roleChanged) {
+        EnergyConfig.Tier t = c.tier(def.tier());
+        long transfer = def.numbers().getOrDefault("transfer", t.transfer());
+        this.def = def;
+        this.look = look;
+        this.spec = new EnergySpec(def.numbers().getOrDefault("capacity", t.capacity()), transfer, transfer,
+                EnergyRole.CONSUMER, 0);
         this.charge = charge;
         this.relore = relore;
         this.roleChanged = roleChanged;
     }
 
-    @Override public String id() { return "charging_station"; }
-    @Override public int tier() { return 1; }
+    @Override public String id() { return def.id(); }
+    @Override public int tier() { return def.tier(); }
+    @Override public String itemModel() { return look.get().model(); }
     @Override public int inventorySize() { return 9; }
     @Override public int tickInterval() { return 20; }
     @Override public EnergySpec energy() { return spec; }

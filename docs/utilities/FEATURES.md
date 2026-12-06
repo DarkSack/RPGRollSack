@@ -56,10 +56,12 @@ Plugin: RPGRoll-Utilities · 32 elementos
 
 Plugin: RPGRoll-Utilities (base; paquete energy) · 32 elementos
 
+Desde la parte «dispositivos de la base en YAML» (2026-12-05), los cables T1–T3, los cinco generadores hechos, las tres baterías, la estación de carga y las tres mesas salen de `blocks/<id>.yml`, con sus cifras, combustibles, nombres y receta: se cambian, se copian con otro id y se quitan como las máquinas. Las mesas no se copian ni se quitan.
+
 | ID | Nombre | Nivel | Depende de | Estado | Receta | Modelo | Textura | GUI | Impl. | Pruebas | Java | Bedrock | Limitaciones |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `gen_coal` | Generador de carbón | T1 | core | Implementado | Mesa T1 | Sí | Sí | Sí | Fase 2 | Unitarias; modelo visto en el cliente 26.3; receta: banco F3 A3 | Sin verificar | Pospuesto | — |
-| `gen_combustion` | Generador de combustión | T2 | core_fluids | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 4B-2 | Unitarias + banco 4B-2 (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | 100 RE/t y 1 mB de combustible por tick. En un servidor ya instalado su receta hay que añadirla a `recipes.yml` |
+| `gen_combustion` | Generador de combustión | T2 | core_fluids | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 4B-2 | Unitarias + banco 4B-2 (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | 100 RE/t y 1 mB de combustible por tick. Desde los dispositivos en YAML su receta viene en `blocks/gen_combustion.yml`, también en un servidor ya instalado |
 | `gen_thermal` | Generador térmico | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Diferencia de temperatura por bloques vecinos (lava/hielo) |
 | `gen_lava` | Generador de lava | T1 | core | Implementado | Mesa T1 | Sí | Sí | Sí | Fase 2 | Unitarias; modelo visto en el cliente 26.3; receta: banco F3 A3 | Sin verificar | Pospuesto | Con cubos de lava (devuelve el cubo vacío) o, desde la 4B-2, con la lava de su depósito, que entra por las caras |
 | `gen_hydro` | Generador hidráulico | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Agua que fluye junto al bloque |
@@ -70,7 +72,7 @@ Plugin: RPGRoll-Utilities (base; paquete energy) · 32 elementos
 | `gen_potion` | Generador de pociones | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `gen_xp` | Generador de experiencia | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `gen_redstone` | Generador de redstone | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `gen_biomass` | Generador de biomasa | T1 | core | Implementado | Mesa T1 | Sí | Sí | Sí | Fase 2 | Unitarias; modelo visto en el cliente 26.3; receta: banco F3 A3 | Sin verificar | Pospuesto | Ítems orgánicos de energy.yml (sin fluidos) |
+| `gen_biomass` | Generador de biomasa | T1 | core | Implementado | Mesa T1 | Sí | Sí | Sí | Fase 2 | Unitarias; modelo visto en el cliente 26.3; receta: banco F3 A3 | Sin verificar | Pospuesto | Ítems orgánicos de `fuels` en `blocks/gen_biomass.yml` (sin fluidos) |
 | `gen_ender` | Generador de Ender | T3 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `gen_explosive` | Generador explosivo | T3 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Sin explosión real en el mundo |
 | `gen_arcane` | Generador mágico | T3 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Lo aporta Arcane si está; si no, solo receta base |

@@ -6,6 +6,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.api.DeviceType;
+import com.sack.rpgroll.utilities.block.BlockFile;
+import com.sack.rpgroll.utilities.block.BlockLook;
 import com.sack.rpgroll.utilities.energy.EnergyConfig;
 import com.sack.rpgroll.utilities.energy.EnergyMeter;
 import com.sack.rpgroll.utilities.energy.charge.PortableBattery;
@@ -35,13 +37,34 @@ class ResourcePackTest {
     private static final String NS = "rpgroll_utilities";
     private static final Path ASSETS = Path.of("src/main/resources/resourcepack/assets", NS);
 
+    /** Los archivos de blocks/ que trae el jar de la base. */
+    static List<Path> baseFiles() {
+        try (Stream<Path> files = Files.list(Path.of("src/main/resources/blocks"))) {
+            return files.filter(p -> p.toString().endsWith(".yml")).sorted().toList();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** Los dispositivos de energía y las mesas de esos archivos, con el tipo que les da la base (sin tanques ni bomba). */
+    static List<DeviceType> baseTypes() {
+        EnergyConfig energy = EnergyConfig.load(yaml("/energy.yml"));
+        List<DeviceType> out = new ArrayList<>();
+        for (Path f : baseFiles()) {
+            String id = f.getFileName().toString().replace(".yml", "");
+            BlockFile.Result r = BlockFile.parse(id, YamlConfiguration.loadConfiguration(f.toFile()), t -> energy.tier(t).capacity());
+            assertNotNull(r.def(), id + ": " + r.reason());
+            DeviceType t = UtilitiesPlugin.energyType(r.def(), energy, () -> BlockLook.of(id), null, null, null, null, null);
+            if (t != null) out.add(t);
+        }
+        return out;
+    }
+
     /** Dispositivos con cada modelo de estado, ítems de mano, materiales y comprimidos, tal como se registran. */
     static Set<String> modelKeys() {
         Set<String> keys = new TreeSet<>();
         // DebugBufferType no entra: solo se registra si un admin activa debug.test-devices y no lleva arte.
-        EnergyConfig energy = EnergyConfig.load(yaml("/energy.yml"));
-        for (DeviceType t : Stream.concat(UtilitiesPlugin.energyTypes(energy, null, null, null, null, null).stream(),
-                TableType.all(energy).stream()).toList()) {
+        for (DeviceType t : baseTypes()) {
             keys.add(t.id());
             for (DeviceState s : DeviceState.values()) {
                 String m = t.model(s);
@@ -55,6 +78,24 @@ class ResourcePackTest {
         keys.add(EnergyMeter.ID);
         keys.addAll(new MaterialItems(null, MaterialsConfig.load(yaml("/materials.yml"), m -> true, id -> false)).ids());
         return keys;
+    }
+
+    /** Cada archivo de blocks/ de la base tiene su items/<id>.json, y el de encendido si su tipo se enciende. */
+    @Test
+    void everyStockBlockHasAModel() {
+        List<DeviceType> types = baseTypes();
+        assertEquals(15, types.size(), "dispositivos de energía y mesas en blocks/");
+        List<String> missing = new ArrayList<>();
+        for (DeviceType t : types) {
+            if (!Files.isRegularFile(ASSETS.resolve("items/" + t.id() + ".json"))) missing.add(t.id());
+            for (DeviceState s : DeviceState.values()) {
+                String m = t.model(s);
+                if (m != null && !Files.isRegularFile(ASSETS.resolve("items/" + m.substring(m.indexOf(':') + 1) + ".json"))) {
+                    missing.add(t.id() + " " + s + ": " + m);
+                }
+            }
+        }
+        assertEquals(List.of(), missing);
     }
 
     @Test

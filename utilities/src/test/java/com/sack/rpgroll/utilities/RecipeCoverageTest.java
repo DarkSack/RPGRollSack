@@ -31,7 +31,7 @@ class RecipeCoverageTest {
     private final MaterialItems materials = new MaterialItems(null, config);
 
     private static List<UtilRecipe> tableRecipes() throws Exception {
-        List<UtilRecipe> out = RecipesConfigTest.bundled().recipes();
+        List<UtilRecipe> out = RecipesConfigTest.bundledWithDevices().recipes();
         assertEquals(46, out.size());
         return out;
     }
@@ -55,13 +55,21 @@ class RecipeCoverageTest {
         missing.add(PortableBattery.ID);
         missing.add(EnergyMeter.ID);
         // DebugBufferType no entra: solo existe con debug.test-devices
-        for (DeviceType t : UtilitiesPlugin.energyTypes(EnergyConfig.DEFAULTS, null, null, null, null, null)) missing.add(t.id());
-        for (DeviceType t : TableType.all(EnergyConfig.DEFAULTS)) missing.add(t.id());
+        for (DeviceType t : ResourcePackTest.baseTypes()) missing.add(t.id());
         assertTrue(missing.containsAll(List.of("gear", "compressed_sand_x5", "gen_coal", "station_advanced")),
                 "faltan ids esperados en la lista: " + missing);
         missing.removeAll(Upgrades.IDS); // su receta viene con las expansiones: sin máquinas no sirven
         missing.removeAll(outputs(allRecipes()));
         assertEquals(Set.of(), missing, "ids sin receta");
+    }
+
+    /** Cada dispositivo de energía y mesa de blocks/ sale de alguna receta (la mesa básica, de la receta fija). */
+    @Test void everyStockBlockHasARecipe() throws Exception {
+        Set<String> ids = new TreeSet<>();
+        ResourcePackTest.baseTypes().forEach(t -> ids.add(t.id()));
+        assertEquals(new TreeSet<>(RecipesConfigTest.BASE_DEVICES), ids);
+        ids.removeAll(outputs(allRecipes()));
+        assertEquals(Set.of(), ids, "dispositivos sin receta");
     }
 
     @Test void tierThreeIsReachableWithTheBaseOnly() throws Exception {

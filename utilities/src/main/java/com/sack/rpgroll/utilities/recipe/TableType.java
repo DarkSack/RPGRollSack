@@ -3,27 +3,27 @@ package com.sack.rpgroll.utilities.recipe;
 import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.EnergyRole;
 import com.sack.rpgroll.utilities.api.EnergySpec;
+import com.sack.rpgroll.utilities.block.BlockDef;
+import com.sack.rpgroll.utilities.block.BlockLook;
 import com.sack.rpgroll.utilities.energy.EnergyConfig;
 
-import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * Mesa de recetas T1-T3: toma los ingredientes del jugador y nunca guarda ítems. La T1 no usa energía; las otras
  * tienen el búfer y la transferencia de su nivel.
  */
 public final class TableType implements DeviceType {
-    private final int tier;
+    private final BlockDef def;
+    private final Supplier<BlockLook> look;
     private final EnergySpec spec;
 
-    /** Un nivel fuera de 1..3 lanza IllegalArgumentException. */
-    public TableType(int tier, EnergyConfig c) {
-        EnergyConfig.Tier t = c.tier(tier);
-        this.tier = tier;
-        this.spec = tier == 1 ? null : new EnergySpec(t.capacity(), t.transfer(), 0, EnergyRole.CONSUMER, 0);
-    }
-
-    public static List<DeviceType> all(EnergyConfig c) {
-        return List.of(new TableType(1, c), new TableType(2, c), new TableType(3, c));
+    /** {@code BlockFile} ya comprobó que el id es el de la mesa de ese nivel. */
+    public TableType(BlockDef def, EnergyConfig c, Supplier<BlockLook> look) {
+        EnergyConfig.Tier t = c.tier(def.tier());
+        this.def = def;
+        this.look = look;
+        this.spec = def.tier() == 1 ? null : new EnergySpec(t.capacity(), t.transfer(), 0, EnergyRole.CONSUMER, 0);
     }
 
     /** El único sitio con los ids de las mesas. */
@@ -36,7 +36,11 @@ public final class TableType implements DeviceType {
         };
     }
 
-    @Override public String id() { return id(tier); }
-    @Override public int tier() { return tier; }
+    @Override public String id() { return def.id(); }
+    @Override public int tier() { return def.tier(); }
+    @Override public String itemModel() { return look.get().model(); }
+
+    /** El fondo de su menú. */
+    public String menu() { return look.get().menu(); }
     @Override public EnergySpec energy() { return spec; }
 }

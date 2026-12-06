@@ -221,6 +221,59 @@ class BlockRegistryTest {
                 registry.look("my_pump").orElseThrow());
     }
 
+    /** Una copia sin model se ve como el bloque de serie de su tipo; el menú solo cuenta en combustión y mesas. */
+    @Test void copiedCableLooksLikeItsTier() throws IOException {
+        write("m", "cable_super.yml", "type: cable\ntier: 3\ntransfer: 8000\n");
+        write("m", "gen_big.yml", "type: generator_fuel\ntier: 2\nre-per-tick: 40\nfuels: {COAL: 800}\n");
+        write("m", "burner.yml", "type: generator_combustion\ntier: 2\nre-per-tick: 100\nmb-per-tick: 1\n");
+        write("m", "big_cell.yml", "type: battery\ntier: 2\n");
+        write("m", "station_industrial.yml", "type: table\ntier: 2\n");
+        registry.register(machines, folder("m"), empty, null);
+        assertEquals("rpgroll_utilities:energy_cable_t3", registry.look("cable_super").orElseThrow().model());
+        assertEquals(new BlockLook("rpgroll_utilities:gen_coal", "rpgroll_utilities:gen_coal_on", "machine_gen_coal"),
+                registry.look("gen_big").orElseThrow());
+        assertEquals(new BlockLook("rpgroll_utilities:gen_combustion", "rpgroll_utilities:gen_combustion_on", "fluid_device"),
+                registry.look("burner").orElseThrow());
+        assertEquals("rpgroll_utilities:battery_bank", registry.look("big_cell").orElseThrow().model());
+        assertEquals(new BlockLook("rpgroll_utilities:station_industrial", "rpgroll_utilities:station_industrial_on", "table"),
+                registry.look("station_industrial").orElseThrow());
+    }
+
+    /** Una mesa que falta (y ya se entregó), está rota o apagada se lee del jar, con el problema required. */
+    @Test void missingTableComesFromTheJar() throws Exception {
+        String stock = Files.readString(Path.of("src/main/resources/blocks/station_industrial.yml")).replace("\r\n", "\n");
+        assertTrue(stock.contains("enabled: true\n"));
+        JarResources jar = new JarResources(JarResourcesTest.jar(jars, Map.of("blocks/station_industrial.yml", stock)));
+        Problem required = new Problem("RPGRoll-Utilities/blocks/station_industrial.yml", "station_industrial", "required");
+        Map<String, String> cases = new java.util.LinkedHashMap<>();
+        cases.put("falta", null);
+        cases.put("roto", "type: table\n  tier: [\n");
+        cases.put("apagado", stock.replace("enabled: true\n", "enabled: false\n"));
+        cases.put("otro tipo", Files.readString(Path.of("src/main/resources/blocks/energy_cable_t2.yml"))); // un cable válido
+        for (var c : cases.entrySet()) {
+            BlockRegistry r = new BlockRegistry(log, tier -> 100_000L);
+            write(c.getKey(), ".copied", "station_industrial\n");
+            if (c.getValue() != null) write(c.getKey(), "station_industrial.yml", c.getValue());
+            List<BlockDef> defs = r.register(plugin("RPGRoll-Utilities"), folder(c.getKey()), jar, null,
+                    Set.of("station_industrial"));
+            assertEquals(List.of("station_industrial"), ids(defs), c.getKey());
+            assertEquals(2, defs.get(0).tier(), c.getKey());
+            assertTrue(r.problems().contains(required), c.getKey() + ": " + r.problems());
+            assertTrue(r.check().contains(required), c.getKey());
+            assertTrue(r.recipes("station_industrial").read().isConfigurationSection("recipes.station_industrial"), c.getKey());
+            assertEquals(List.of(), r.reload().restartPending(), c.getKey());
+            assertTrue(r.problems().contains(required), c.getKey());
+        }
+    }
+
+    /** Un id que no es obligatorio y falta sigue sin registrarse: el respaldo es solo para las mesas. */
+    @Test void onlyRequiredIdsComeFromTheJar() throws Exception {
+        JarResources jar = new JarResources(JarResourcesTest.jar(jars, Map.of("blocks/crusher.yml", OK)));
+        write("m", ".copied", "crusher\n");
+        assertEquals(List.of(), registry.register(machines, folder("m"), jar, null));
+        assertEquals(List.of(), registry.problems());
+    }
+
     /** Los cuatro de la base, tal como van en el jar. */
     @Test void baseBlocksRegister() throws IOException {
         Map<String, String> files = new java.util.HashMap<>();

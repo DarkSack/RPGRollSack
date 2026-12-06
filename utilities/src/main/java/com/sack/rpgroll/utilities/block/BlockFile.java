@@ -20,7 +20,14 @@ import java.util.regex.Pattern;
  */
 public final class BlockFile {
     /** Los tipos que un archivo puede crear; los demás comportamientos son código. */
-    static final List<String> TYPES = List.of("machine", "tank", "pump");
+    static final List<String> TYPES = List.of("machine", "tank", "pump", "cable", "generator_fuel", "solar",
+            "generator_lava", "generator_combustion", "battery", "charging_station", "table");
+    /** Las tres mesas, con su nivel: el tipo {@code table} no admite otras. */
+    public static final Map<String, Integer> TABLES = Map.of("station_tech_basic", 1, "station_industrial", 2,
+            "station_advanced", 3);
+    private static final long MAX_TRANSFER = 1_000_000_000L;
+    private static final long MAX_CAPACITY = 1_000_000_000_000L;
+    private static final int MAX_FUELS = 64;
     private static final Pattern ID = Pattern.compile("[a-z0-9_]+");
     private static final Pattern MODEL = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
     private static final int MAX_SLOTS = 6;
@@ -48,9 +55,37 @@ public final class BlockFile {
             int inputs = 0;
             int outputs = 0;
             Object one = false;
-            List<TankSpec> tanks;
+            List<TankSpec> tanks = List.of();
             PumpSpec pump = null;
+            Map<String, Long> numbers = new HashMap<>();
+            Map<String, Long> fuels = Map.of();
+            long buffer = energy.applyAsLong(tier.intValue());
             switch ((String) type) {
+                case "cable" -> optional(y, numbers, "transfer", 1, MAX_TRANSFER);
+                case "battery", "charging_station" -> {
+                    optional(y, numbers, "capacity", 1, MAX_CAPACITY);
+                    optional(y, numbers, "transfer", 1, MAX_TRANSFER);
+                }
+                case "generator_fuel" -> {
+                    numbers.put("re-per-tick", number(y, "re-per-tick", null, 1, buffer, "re-per-tick"));
+                    fuels = fuels(y);
+                }
+                case "solar" -> numbers.put("re-per-tick", number(y, "re-per-tick", null, 1, buffer, "re-per-tick"));
+                case "generator_lava" -> {
+                    long rate = number(y, "re-per-tick", null, 1, buffer, "re-per-tick");
+                    long bucket = number(y, "re-per-bucket", null, 1, MAX_TRANSFER, "re-per-bucket");
+                    check(bucket % rate == 0, "re-per-bucket"); // el quemado sería fraccionario
+                    numbers.put("re-per-tick", rate);
+                    numbers.put("re-per-bucket", bucket);
+                }
+                case "generator_combustion" -> {
+                    numbers.put("re-per-tick", number(y, "re-per-tick", null, 1, buffer, "re-per-tick"));
+                    numbers.put("mb-per-tick", number(y, "mb-per-tick", null, 1, 8_000, "mb-per-tick"));
+                }
+                case "table" -> {
+                    check(tier.intValue() == TABLES.getOrDefault(id, 0), "id");
+                    check(Boolean.TRUE.equals(y.get("enabled", true)), "enabled");
+                }
                 case "tank" -> tanks = List.of(new TankSpec(FluidRole.BUFFER,
                         number(y, "capacity", null, 1, TankSpec.MAX, "capacity")));
                 case "pump" -> {
@@ -61,7 +96,7 @@ public final class BlockFile {
                             (int) number(y, "interval", 20L, 1, 1_200, "interval"),
                             number(y, "energy", 200L, 0, energy.applyAsLong(tier.intValue()), "energy"));
                 }
-                default -> {
+                case "machine" -> {
                     ConfigurationSection slots = y.getConfigurationSection("slots");
                     check(slots != null, "slots");
                     inputs = slot(slots.get("inputs"));
@@ -79,7 +114,7 @@ public final class BlockFile {
             Object enabled = y.get("enabled", true);
             check(enabled instanceof Boolean, "enabled");
             return new Result(new BlockDef(id, (String) type, (Boolean) enabled, tier.intValue(), names, model, modelOn,
-                    menu, inputs, outputs, (Boolean) one, tanks, pump, y), null);
+                    menu, inputs, outputs, (Boolean) one, tanks, pump, y, numbers, fuels), null);
         } catch (Skip e) {
             return new Result(null, e.getMessage());
         }
@@ -167,6 +202,24 @@ public final class BlockFile {
         in.forEach(n -> tanks.add(new TankSpec(FluidRole.INPUT, n)));
         out.forEach(n -> tanks.add(new TankSpec(FluidRole.OUTPUT, n)));
         return tanks;
+    }
+
+    /** Un número que, si falta, vale el de su nivel: solo entra en {@code numbers} si el archivo lo trae. */
+    private static void optional(ConfigurationSection y, Map<String, Long> numbers, String key, long min, long max) throws Skip {
+        if (y.contains(key)) numbers.put(key, number(y, key, null, min, max, key));
+    }
+
+    /** {@code fuels}: de 1 a 64 materiales que existan, cada uno con sus ticks de quemado (1 a 1000000). */
+    private static Map<String, Long> fuels(ConfigurationSection y) throws Skip {
+        ConfigurationSection f = y.getConfigurationSection("fuels");
+        check(f != null && !f.getKeys(false).isEmpty() && f.getKeys(false).size() <= MAX_FUELS, "fuels");
+        Map<String, Long> out = new LinkedHashMap<>();
+        for (String k : f.getKeys(false)) {
+            String name = k.trim().toUpperCase(java.util.Locale.ROOT);
+            check(org.bukkit.Material.getMaterial(name) != null, "fuels");
+            out.put(name, number(f, k, null, 1, 1_000_000, "fuels"));
+        }
+        return out;
     }
 
     /** Un entero en [min, max]; {@code def} si falta, y si {@code def} es null, obligatorio. */

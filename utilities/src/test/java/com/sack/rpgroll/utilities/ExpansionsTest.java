@@ -126,6 +126,26 @@ class ExpansionsTest {
         assertEquals("Trituradora en", UtilitiesItems.typeName(lang, "crusher")); // sin nombre en, el del lang
     }
 
+    /** Un lang/ editado de antes de los dispositivos en YAML trae sus nombres viejos: manda el name del archivo. */
+    @Test void blockNamesWinOverBaseLang() {
+        expansions.blocks(new ExpansionTexts() {
+            @Override public String raw(String key, Object... placeholderPairs) {
+                return key.equals("device.gen_coal.name") ? "Generador QA" : key;
+            }
+            @Override public void reload(String l) { }
+        });
+        assertEquals("Generador QA", UtilitiesItems.typeName(lang, "gen_coal"));
+        assertEquals("otra.clave", lang.raw("otra.clave"));
+    }
+
+    /** Un idioma que no se admite cae a es también para los nombres de blocks/ (los 15 ya no están en lang/). */
+    @Test void unsupportedLanguageFallsBackToSpanish() {
+        assertEquals("en", UtilitiesLang.supported("en"));
+        assertEquals("pt_BR", UtilitiesLang.supported("pt_BR"));
+        assertEquals("es", UtilitiesLang.supported("en_US"));
+        assertEquals("es", UtilitiesLang.supported(null));
+    }
+
     @Test void blockRecipeEntriesLoadAfterServerLoad() {
         expansions.serverLoaded();
         int before = reloads;

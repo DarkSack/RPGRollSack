@@ -42,14 +42,16 @@ public final class BlockRegistry {
         private final Plugin plugin;
         private final File folder;
         private final JarResources jar;
+        private final Set<String> required;
         private final Map<String, BlockDef.Restart> boot = new HashMap<>();
         private final Set<String> active = new HashSet<>();
         private final Map<String, String> paths = new HashMap<>();
 
-        private Owner(Plugin plugin, File folder, JarResources jar) {
+        private Owner(Plugin plugin, File folder, JarResources jar, Set<String> required) {
             this.plugin = plugin;
             this.folder = folder;
             this.jar = jar;
+            this.required = Set.copyOf(required);
         }
     }
 
@@ -77,7 +79,16 @@ public final class BlockRegistry {
      * @param config la sección {@code blocks} del config.yml del plugin, o null
      */
     public List<BlockDef> register(Plugin plugin, File folder, JarResources jar, ConfigurationSection config) {
-        Owner o = new Owner(plugin, folder, jar);
+        return register(plugin, folder, jar, config, Set.of());
+    }
+
+    /**
+     * Como el anterior; un id de {@code required} cuyo archivo falta, está roto o apagado se lee del jar y se registra
+     * igual, con el problema {@code required}. La base lo usa para las tres mesas: sin ellas no se fabrica nada.
+     */
+    public List<BlockDef> register(Plugin plugin, File folder, JarResources jar, ConfigurationSection config,
+                                   Set<String> required) {
+        Owner o = new Owner(plugin, folder, jar, required);
         owners.put(plugin, o);
         try {
             BlockFolder.syncDefaults(folder, jar);
@@ -207,7 +218,9 @@ public final class BlockRegistry {
         }
         o.paths.putAll(r.paths());
         problems.put(o.plugin, r.problems());
-        r.problems().forEach(p -> log.warning(p.file() + ": el bloque '" + p.recipe() + "' se omite (" + p.reason() + ")."));
+        r.problems().forEach(p -> log.warning(p.reason().equals("required")
+                ? p.file() + ": '" + p.recipe() + "' falta, está roto o apagado; se usa el del jar."
+                : p.file() + ": el bloque '" + p.recipe() + "' se omite (" + p.reason() + ")."));
     }
 
     private static ConfigurationSection config(Owner o) {
@@ -253,13 +266,36 @@ public final class BlockRegistry {
                 found.put(f.id(), r.def());
             }
         }
+        for (String id : new TreeSet<>(o.required)) {
+            BlockDef d = found.get(id);
+            BlockDef stock = stock(o, id);
+            if (stock == null || d != null && d.enabled() && d.type().equals(stock.type())) continue; // otro type no sería la mesa
+            found.put(id, stock);
+            bad.remove(id);
+            paths.put(id, prefix + id + ".yml");
+            problems.add(new Problem(prefix + id + ".yml", id, "required"));
+        }
         return new Read(found, paths, bad, List.copyOf(problems), multiplier(o, config, "energy-multiplier", warn),
                 multiplier(o, config, "time-multiplier", warn));
     }
 
+    /** El archivo de serie del jar; null si no está o no vale (un jar así es un fallo de empaquetado). */
+    private BlockDef stock(Owner o, String id) {
+        YamlConfiguration y = new YamlConfiguration();
+        try (var in = o.jar.open("blocks/" + id + ".yml")) {
+            y.load(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+        } catch (IOException | InvalidConfigurationException | RuntimeException e) {
+            log.severe(o.plugin.getName() + ": no se pudo leer blocks/" + id + ".yml del jar: " + e.getMessage());
+            return null;
+        }
+        BlockFile.Result r = BlockFile.parse(id, y, energy);
+        if (r.def() == null) log.severe(o.plugin.getName() + ": blocks/" + id + ".yml del jar no vale (" + r.reason() + ").");
+        return r.def();
+    }
+
     private static BlockLook look(Owner o, BlockDef d) {
         String id = d.id();
-        BlockLook generic = BlockLook.generic(d.type(), d.tanks().stream().anyMatch(t -> t.capacity() > 0));
+        BlockLook generic = BlockLook.generic(d.type(), d.tier(), d.tanks().stream().anyMatch(t -> t.capacity() > 0));
         String model = Objects.requireNonNullElseGet(d.model(), () -> o.jar.has(PACK + "items/" + id + ".json")
                 ? "rpgroll_utilities:" + id : generic.model());
         String on = Objects.requireNonNullElseGet(d.modelOn(), () -> o.jar.has(PACK + "items/" + id + "_on.json")

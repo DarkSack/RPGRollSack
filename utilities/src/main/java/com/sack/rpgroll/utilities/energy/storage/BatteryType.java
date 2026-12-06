@@ -3,30 +3,30 @@ package com.sack.rpgroll.utilities.energy.storage;
 import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.EnergyRole;
 import com.sack.rpgroll.utilities.api.EnergySpec;
+import com.sack.rpgroll.utilities.block.BlockDef;
+import com.sack.rpgroll.utilities.block.BlockLook;
 import com.sack.rpgroll.utilities.energy.EnergyConfig;
 
-import java.util.List;
+import java.util.function.Supplier;
 
-/** Batería T1-T3: solo almacena; capacidad y transferencia salen de la tabla de niveles. Sin inventario ni tick. */
+/** Batería (tipo {@code battery}): solo almacena. Sin inventario ni tick. */
 public final class BatteryType implements DeviceType {
-    private final String id;
-    private final int tier;
+    private final BlockDef def;
+    private final Supplier<BlockLook> look;
     private final EnergySpec spec;
 
-    private BatteryType(String id, int tier, EnergyConfig c) {
-        EnergyConfig.Tier t = c.tier(tier);
-        this.id = id;
-        this.tier = tier;
-        this.spec = new EnergySpec(t.capacity(), t.transfer(), t.transfer(), EnergyRole.STORAGE, 0);
+    /** {@code capacity} y {@code transfer} del archivo; los que falten, los de su nivel en {@code energy.yml}. */
+    public BatteryType(BlockDef def, EnergyConfig c, Supplier<BlockLook> look) {
+        EnergyConfig.Tier t = c.tier(def.tier());
+        long transfer = def.numbers().getOrDefault("transfer", t.transfer());
+        this.def = def;
+        this.look = look;
+        this.spec = new EnergySpec(def.numbers().getOrDefault("capacity", t.capacity()), transfer, transfer,
+                EnergyRole.STORAGE, 0);
     }
 
-    public static List<BatteryType> all(EnergyConfig c) {
-        return List.of(new BatteryType("energy_cell", 1, c),
-                new BatteryType("battery_bank", 2, c),
-                new BatteryType("accumulator_industrial", 3, c));
-    }
-
-    @Override public String id() { return id; }
-    @Override public int tier() { return tier; }
+    @Override public String id() { return def.id(); }
+    @Override public int tier() { return def.tier(); }
+    @Override public String itemModel() { return look.get().model(); }
     @Override public EnergySpec energy() { return spec; }
 }

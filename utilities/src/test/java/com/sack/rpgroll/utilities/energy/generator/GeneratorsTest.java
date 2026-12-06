@@ -5,6 +5,8 @@ import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.DeviceView;
 import com.sack.rpgroll.utilities.api.EnergyRole;
 import com.sack.rpgroll.utilities.api.EnergySpec;
+import com.sack.rpgroll.utilities.block.BlockLook;
+import com.sack.rpgroll.utilities.block.TestBlocks;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.DeviceInventory;
@@ -59,25 +61,44 @@ class GeneratorsTest {
                 DeviceState.OFF, new HashMap<>(), new DeviceInventory(t.inventorySize(), ST));
     }
 
-    static LavaGenerator lava() { return new LavaGenerator(CFG, m -> ST.of(m, 1)); }
+    /** Los de serie, con las cifras de hoy. */
+    static FuelGenerator coal() { return TestBlocks.coal(); }
+
+    static FuelGenerator biomass() {
+        return new FuelGenerator(TestBlocks.def("gen_biomass",
+                "{type: generator_fuel, tier: 1, re-per-tick: 10, fuels: {WHEAT: 200, CARROT: 200}}"),
+                CFG, () -> BlockLook.of("gen_biomass"));
+    }
+
+    static final String SOLAR = "{type: solar, tier: 1, re-per-tick: 4}";
+
+    static SolarPanel solar() {
+        return new SolarPanel(TestBlocks.def("solar_panel", SOLAR), CFG, () -> BlockLook.of("solar_panel"));
+    }
+
+    static LavaGenerator lava() {
+        return new LavaGenerator(TestBlocks.def("gen_lava", "{type: generator_lava, tier: 1, re-per-tick: 40, re-per-bucket: 20000}"),
+                CFG, () -> BlockLook.of("gen_lava"), m -> ST.of(m, 1));
+    }
 
     static void drain(Device d) { EnergySpec.setStored(d, 0); }
 
     @Test void specsAreT1Producers() {
-        for (DeviceType t : new DeviceType[] {new CoalGenerator(CFG), new SolarPanel(CFG), lava(), new BiomassGenerator(CFG)}) {
+        for (DeviceType t : new DeviceType[] {coal(), solar(), lava(), biomass()}) {
             assertEquals(1, t.tier());
             assertEquals(20, t.tickInterval());
             assertEquals(org.bukkit.Material.WAXED_COPPER_GRATE, t.carrier()); // deja pasar la luz: F3
             assertEquals(new EnergySpec(10_000, 0, 100, EnergyRole.PRODUCER, 0), t.energy());
             assertEquals("rpgroll_utilities:" + t.id() + "_on", t.model(DeviceState.ON));
             assertNull(t.model(DeviceState.OFF));
+            assertEquals("rpgroll_utilities:" + t.id(), t.itemModel());
         }
-        assertEquals(9, new CoalGenerator(CFG).inventorySize());
-        assertEquals(0, new SolarPanel(CFG).inventorySize());
+        assertEquals(9, coal().inventorySize());
+        assertEquals(0, solar().inventorySize());
     }
 
     @Test void coalBurnsAndProducesExactly() {
-        CoalGenerator t = new CoalGenerator(CFG);
+        FuelGenerator t = coal();
         Device d = device(t);
         d.inventory.insert(ST.of(Material.COAL, 1), false);
         long total = 0;
@@ -96,7 +117,7 @@ class GeneratorsTest {
     }
 
     @Test void largeElapsedConsumesSeveralItems() {
-        BiomassGenerator t = new BiomassGenerator(CFG);
+        FuelGenerator t = biomass();
         Device d = device(t);
         d.inventory.insert(ST.of(Material.WHEAT, 6), false);
         t.tick(d, 1000); // 5 ítems × 200 ticks × 10 RE = 10 000: llena el búfer exacto
@@ -108,9 +129,10 @@ class GeneratorsTest {
     @Test void customItemsWithFuelMaterialAreRejected() {
         var pdc = mock(org.bukkit.persistence.PersistentDataContainer.class);
         when(pdc.getKeys()).thenReturn(java.util.Set.of(new org.bukkit.NamespacedKey("rpgroll_utilities", "id")));
-        for (var t : new FuelGenerator[] {new CoalGenerator(CFG), new BiomassGenerator(CFG), lava()}) {
-            Material m = t instanceof CoalGenerator ? Material.COAL
-                    : t instanceof LavaGenerator ? Material.LAVA_BUCKET : Material.WHEAT;
+        var cases = java.util.Map.of(coal(), Material.COAL, biomass(), Material.WHEAT, lava(), Material.LAVA_BUCKET);
+        for (var e : cases.entrySet()) {
+            FuelGenerator t = e.getKey();
+            Material m = e.getValue();
             ItemStack custom = ST.of(m, 1);
             when(custom.getPersistentDataContainer()).thenReturn(pdc);
             Device d = device(t);
@@ -119,20 +141,8 @@ class GeneratorsTest {
         }
     }
 
-    @Test void inconsistentLavaValuesFallBackAndAreReported() throws Exception {
-        YamlConfiguration y = new YamlConfiguration();
-        y.loadFromString("""
-                lava:
-                  re-per-tick: 40
-                  re-per-bucket: 20001
-                """);
-        EnergyConfig c = EnergyConfig.load(y);
-        assertEquals(java.util.List.of("lava.re-per-bucket"), c.problems());
-        assertEquals(20_000, c.generator("lava.re-per-bucket"));
-    }
-
     @Test void coalBlockBurnsTenItemsWorth() {
-        CoalGenerator t = new CoalGenerator(CFG);
+        FuelGenerator t = coal();
         Device d = device(t);
         d.inventory.insert(ST.of(Material.COAL_BLOCK, 1), false);
         t.tick(d, 1);
@@ -142,7 +152,7 @@ class GeneratorsTest {
     }
 
     @Test void fullBufferPausesBurning() {
-        CoalGenerator t = new CoalGenerator(CFG);
+        FuelGenerator t = coal();
         Device d = device(t);
         d.inventory.insert(ST.of(Material.COAL, 2), false);
         t.tick(d, 500); // búfer lleno, quedan 1100 de quemado
@@ -185,7 +195,7 @@ class GeneratorsTest {
     }
 
     @Test void biomassRejectsNonOrganicItems() {
-        BiomassGenerator t = new BiomassGenerator(CFG);
+        FuelGenerator t = biomass();
         Device d = device(t);
         assertEquals(0, d.inventory.insert(ST.of(Material.COAL, 4), false));
         assertEquals(0, d.inventory.insert(ST.of(Material.DIAMOND, 4), false));
@@ -197,7 +207,7 @@ class GeneratorsTest {
 
     @Test void solarOnlyInDaylightOpenSky() {
         AtomicBoolean sun = new AtomicBoolean(true);
-        SolarPanel t = new SolarPanel(CFG, v -> sun.get());
+        SolarPanel t = new SolarPanel(TestBlocks.def("solar_panel", SOLAR), CFG, () -> BlockLook.of("solar_panel"), v -> sun.get());
         Device d = device(t);
         t.tick(d, 20);
         assertEquals(80, EnergySpec.stored(d));
@@ -256,13 +266,30 @@ class GeneratorsTest {
         assertTrue(SolarPanel.sunny(v));
     }
 
-    @Test void renewableNeverBeatsFuelOfSameTier() {
-        EnergyConfig c = bundled();
-        assertTrue(c.generator("solar.re-per-tick") <= c.generator("coal.re-per-tick"));
-        assertTrue(c.generator("biomass.re-per-tick") <= c.generator("coal.re-per-tick"));
-        assertTrue(c.generator("solar.re-per-tick") <= c.generator("lava.re-per-tick"));
-        assertEquals(32_000, c.generator("coal.re-per-tick") * c.generator("coal.ticks-per-item"));
-        assertEquals(20_000, c.generator("lava.re-per-tick") * (c.generator("lava.re-per-bucket") / c.generator("lava.re-per-tick")));
+    @Test void copiedCoalGeneratorUsesItsOwnNumbers() {
+        FuelGenerator t = new FuelGenerator(TestBlocks.def("gen_coal_mk2",
+                "{type: generator_fuel, tier: 1, re-per-tick: 40, fuels: {COAL: 800}}"), CFG, () -> BlockLook.of("gen_coal"));
+        assertEquals("gen_coal_mk2", t.id());
+        Device d = device(t);
+        d.inventory.insert(ST.of(Material.COAL, 1), false);
+        t.tick(d, 200);
+        assertEquals(8_000, EnergySpec.stored(d)); // 40 RE por tick
+        assertEquals("600", d.data("burn"));
+        drain(d);
+        t.tick(d, 600);
+        assertEquals(10_000, EnergySpec.stored(d)); // el búfer de nivel 1 se llena en 250 ticks
+        assertEquals("350", d.data("burn"));
+    }
+
+    @Test void biomassBurnsTheListedItems() {
+        FuelGenerator t = new FuelGenerator(TestBlocks.def("gen_biomass", "{type: generator_fuel, tier: 1, re-per-tick: 10, fuels: {WHEAT: 200}}"),
+                CFG, () -> BlockLook.of("gen_biomass"));
+        Device d = device(t);
+        assertEquals(0, d.inventory.insert(ST.of(Material.APPLE, 1), false));
+        assertEquals(1, d.inventory.insert(ST.of(Material.WHEAT, 1), false));
+        t.tick(d, 300);
+        assertEquals(2_000, EnergySpec.stored(d)); // 200 ticks × 10 RE
+        assertEquals(DeviceState.ON, d.state);
     }
 
     private static Device withLava(LavaGenerator t, long mB) {

@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.gui;
 
+import com.sack.rpgroll.utilities.block.TestBlocks;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.gui.listener.GUIListener;
@@ -191,7 +192,7 @@ class TableMenuTest {
     }
 
     private Device device(int tier, long stored) {
-        Device d = new Device(UUID.randomUUID(), new TableType(tier, EnergyConfig.DEFAULTS), new BlockPos("w", 1, 2, 3),
+        Device d = new Device(UUID.randomUUID(), TestBlocks.table(tier), new BlockPos("w", 1, 2, 3),
                 UUID.randomUUID(), "PUBLIC", DeviceState.OFF, new HashMap<>(), mock(DeviceInventory.class));
         if (stored > 0) d.data.put("energy", Long.toString(stored));
         index.put(d);

@@ -216,6 +216,28 @@ Paquete `…utilities.fluid` de la base. Los líquidos son cifras en mB (1 000 =
   posiciones y 16 negativas de las protecciones. Solo quita fuentes de chunks cargados, con su dueño conectado y donde él
   podría romper. Parada también atiende sus cubos y empuja.
 
+## 6 quinquies. Dispositivos de la base en YAML
+
+Los 15 dispositivos que la base registraba en código (tres cables, cinco generadores, tres baterías, la estación de carga y las
+tres mesas) son archivos de `utilities/src/main/resources/blocks/` y entran por `api.registerBlocks(this)`, como los tanques.
+
+- **Tipos:** `BlockFile` lee ocho más: `cable`, `generator_fuel`, `solar`, `generator_lava`, `generator_combustion`, `battery`,
+  `charging_station` y `table`. Sus cifras van a `BlockDef.numbers` y los combustibles a `BlockDef.fuels`; los dos entran en la
+  foto de reinicio. Un campo que el tipo no usa se ignora.
+- **Construcción:** `UtilitiesPlugin.energyType(def, …)` da la clase de cada tipo (`CableType`, `FuelGenerator`, `SolarPanel`,
+  `LavaGenerator`, `CombustionGenerator`, `BatteryType`, `ChargingStation`, `TableType`). Carbón y biomasa son el mismo
+  `FuelGenerator` con otros `fuels`.
+- **Cifras:** los generadores escriben `re-per-tick` y lo suyo. Cables, baterías y estación siguen a `tiers` de `energy.yml`
+  salvo que el archivo traiga `transfer` (y, en baterías y estación, `capacity`). `energy.yml` se queda con `network` y `tiers`; si uno instalado trae
+  `coal`, `solar`, `lava`, `combustion` o `biomass`, el arranque avisa una vez por sección y no las usa.
+- **Recetas:** el `craft` de cada archivo. Si un `recipes.yml` instalado ya trae la receta de ese id, gana `recipes.yml`
+  (la primera fuente gana) y el `craft` se omite con el motivo `id`.
+- **Mesas:** el tipo `table` solo admite `station_tech_basic`, `station_industrial` y `station_advanced`. La base pasa sus ids
+  a `BlockRegistry` como obligatorios: si el archivo falta, está roto o apagado, `BlockRegistry.read` usa el del jar, lo
+  apunta como problema `required` (lo enseñan `/rpgu validate` y el log) y no deja reinicio pendiente.
+- **Aspecto de una copia sin `model`:** el del bloque de serie de su tipo (`BlockLook`): un cable, el de su nivel; una batería,
+  la de su nivel; un generador de combustibles, `gen_coal`.
+
 ## 7. Configuración en disco
 
 ```
@@ -223,7 +245,7 @@ plugins/RPGRoll-Utilities/
   config.yml  messages.yml (lang/)  gui.yml  storage.yml  energy.yml  progression.yml  research.yml
   integrations.yml  performance.yml  permissions.yml  security.yml  offline-simulation.yml
   resourcepack.yml  modules.yml
-  recipes.yml (fase 3: recetas de las mesas)  fluids.yml (fase 4B-2)  blocks/ (fase 4B-2: tanques y bomba)
+  recipes.yml (fase 3: recetas de las mesas)  fluids.yml (fase 4B-2)  blocks/ (tanques, bomba y los 15 dispositivos de la base)
   items/ blocks/ machines/ generators/ recipes/ materials/ fluids/ upgrades/ research/ tools/
   storage/ transport/ transmutation/ multiblocks/ resourcepack/ backups/ logs/
 plugins/RPGRoll-Utilities-<Expansión>/   (sus propios YAML; Machines: blocks/, recipes.yml, config.yml y lang/)

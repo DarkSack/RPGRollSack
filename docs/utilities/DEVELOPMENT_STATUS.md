@@ -1,8 +1,35 @@
 # RPGRoll Utilities — Estado del desarrollo
 
-Última actualización: 2026-12-04.
+Última actualización: 2026-12-06.
 
-## Fase actual: 4B-2 · Fluidos — probada en el banco y en el cliente; en main y en GitHub, sin publicar
+## Fase actual: Dispositivos de la base en YAML — probada en el banco, sin commit
+
+Plan `docs/superpowers/plans/2026-12-04-utilities-dispositivos-yaml.md` (spec del mismo día, aprobada por Sack). Worktree
+`E:\Dev\scratchpad\rpgroll-utilities-dy`, sin commits (instantáneas de árbol en el ledger). 824 pruebas unitarias en verde. Los
+15 dispositivos que la base registraba en código salen de `blocks/<id>.yml`, con sus cifras, combustibles, nombres y receta.
+Detalle en `QA.md`, «Dispositivos de la base en YAML».
+
+| Criterio | Estado |
+|---|---|
+| Los 15 salen de `blocks/` con las cifras, recetas, nombres y arte de hoy | Hecho con bots; el nombre, con el jar del arreglo (`recarga` 7/7) |
+| Un generador o un cable copiados funcionan con sus propios números | Hecho: `gen_coal_mk2` da 40 RE/t; `cable_super` se une a los de serie y manda el más lento |
+| Nada colocado se pierde ni cambia al actualizar | Hecho: los 2 873 dispositivos de la base del banco, idénticos |
+| Las tres mesas existen siempre | Hecho: sin su archivo o con otro `type`, la del jar, con aviso; la receta de la T1 existe tras reiniciar (`primera`) |
+
+### Pendientes
+- Lo decide Sack (revisión final, M3 y M4): un combustible que deje de existir en Minecraft omite el generador entero (antes
+  solo se quitaba ese ítem), y las cifras de los generadores son obligatorias en su archivo (el spec decía que caían a las de
+  serie). Si falta o falla, el bloque se omite con aviso y sus piezas colocadas se quedan quietas, sin perder datos.
+- En un servidor de la fase 3 o posterior, el `recipes.yml` instalado trae 13 de las 15 recetas: ganan esas, y en cada arranque
+  salen 13 avisos «se omite (id)» que `recipe validate` repite con el texto genérico «tiene un id no válido o reservado», aunque el
+  bloque carga bien. Lo decide Sack: un texto propio para ese caso, callarlo cuando la receta es igual a la del jar, o dejarlo así.
+- Sin probar: el líquido guardado de un generador de combustión colocado antes de actualizar; MariaDB; el cliente.
+- Integrar en main (decide Sack).
+
+### Siguiente
+La 4C (`PROJECT_PLAN.md`).
+
+## Fase 4B-2 · Fluidos — probada en el banco y en el cliente; en main y en GitHub, sin publicar
 
 Plan `docs/superpowers/plans/2026-12-03-utilities-fase4b2-fluidos.md` (diseño de la 4B, 5.2 a 5.4 y 8). Worktree
 `rpgroll-utilities-f4b2`. 798 pruebas unitarias en verde. Fluidos virtuales con su tabla, cubos, paso por las caras, tres
@@ -34,14 +61,12 @@ a GitHub con su permiso. Detalle en `QA.md`, «Fase 4B-2».
   - Cada tirada de suerte crea un generador aleatorio nuevo.
   - Con dos depósitos de entrada de distinto tamaño, una receta que solo cabe en el grande se para si el fluido entró en el pequeño.
     Los bloques que vienen de fábrica los tienen iguales.
-- Un servidor ya instalado no recibe la receta del generador de combustión: está en la nota de actualización (`CHANGELOG.md`).
+- Un servidor ya instalado no recibía la receta del generador de combustión: desde los dispositivos en YAML viene en su archivo.
 - Los fluidos sin cubo (agua destilada, crudo, combustible y metales) no se pueden sacar a mano, solo por una cara.
 - Los tanques llenos se ven igual lleven lo que lleven. Teñirlos con el color del líquido es un cambio pequeño aparte.
 - En RPGRoll-Recipes, los «usos» de un fluido que nadie gasta enseñan los de otros, porque comparten el ítem del icono.
 - Sin probar: MariaDB, jugadores a la vez y otras protecciones. Faltan jar de venta y tienda: no autorizados.
 
-### Siguiente
-Una parte pequeña para pasar a YAML los dispositivos de la base. Después, la 4C (`PROJECT_PLAN.md`).
 
 ## Fase 4B-1 · Bloques en YAML — probada en el banco y en el cliente; en main y en GitHub, sin publicar
 

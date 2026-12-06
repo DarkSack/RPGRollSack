@@ -67,8 +67,9 @@ class RecipeLoaderTest {
         try (var in = getClass().getResourceAsStream("/recipes.yml")) {
             Files.copy(in, file.toPath());
         }
-        RecipeLoader loader = new RecipeLoader(file, s -> RecipesConfig.load(s.get(0).yaml(), id -> true, id -> true, Set.of(),
-                t -> 1_000_000L, x -> true), all, logger);
+        RecipeLoader loader = new RecipeLoader(file, s -> RecipesConfig.load(s, id -> true, id -> true, Set.of(),
+                t -> 1_000_000L, x -> true, id -> java.util.Optional.empty(), java.util.Map.of(), List.of()), all, logger);
+        for (RecipesConfig.Source b : RecipesConfigTest.baseDeviceSources()) loader.add(null, b.file(), b::yaml);
 
         assertEquals(61, loader.current().all().size()); // antes de leer el archivo: la primera mesa y la compresión
         loader.reload();

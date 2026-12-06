@@ -1,0 +1,34 @@
+# Acumulador industrial (accumulator_industrial) de RPGRoll-Utilities. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on, menu y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type, tier, capacity y transfer. /rpgu reload avisa si hay algo
+#   pendiente. Un model o un menu nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Los ya colocados se quedan quietos con su contenido y un administrador los
+#   recupera con /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#
+# Campos
+#   type        battery (solo guarda energía: la recibe y la da por todas las caras)
+#   enabled     false lo apaga sin borrar el archivo
+#   tier        1 a 3: si faltan capacity o transfer, los de ese nivel en energy.yml
+#   name        nombre en es, en y pt_BR
+#   model, model_on   opcionales: modelo apagado y encendido (item_model, "pack:modelo"). Si faltan, los de
+#               este bloque o los de serie de su tipo. Su menú elige el fondo por tamaño: menu no se usa
+#   capacity    opcional: RE que caben, de 1 a 1000000000000
+#   transfer    opcional: RE por tick que entran o salen, de 1 a 1000000000
+#   craft       su receta en las mesas, con el formato de recipes.yml. Sin craft, solo /rpgu give
+#
+# Para otro batería, copia este archivo con otro nombre, cambia lo que quieras y reinicia.
+# Un campo no válido omite el bloque entero (/rpgu blocks validate).
+type: battery
+enabled: true
+tier: 3
+name:
+  es: "Acumulador industrial"
+  en: "Industrial accumulator"
+  pt_BR: "Acumulador industrial"
+craft: {tier: 3, ingredients: {casing_advanced: 1, crystal_energy: 4, cell_component: 4, processor: 1}}

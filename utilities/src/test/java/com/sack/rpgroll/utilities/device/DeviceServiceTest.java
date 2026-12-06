@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.device;
 
+import com.sack.rpgroll.utilities.block.TestBlocks;
 import com.sack.rpgroll.utilities.MainQueue;
 import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.api.DeviceType;
@@ -1000,7 +1001,7 @@ class DeviceServiceTest {
 
     /** Un cable ya colocado en {@code pos}: en la base, el índice y el marcador. */
     private Device placedCable() {
-        CableType cable = new CableType(1, EnergyConfig.DEFAULTS);
+        CableType cable = TestBlocks.cable(1);
         when(registry.get(cable.id())).thenReturn(Optional.of(cable));
         when(block.getType()).thenReturn(Material.BARRIER);
         Device d = new Device(UUID.randomUUID(), cable, pos, UUID.randomUUID(), "PRIVATE", DeviceState.OFF,
@@ -1094,7 +1095,7 @@ class DeviceServiceTest {
         charge.flush();
         settle();
 
-        var type = new com.sack.rpgroll.utilities.energy.charge.ChargingStation(EnergyConfig.DEFAULTS, charge,
+        var type = new com.sack.rpgroll.utilities.energy.charge.ChargingStation(com.sack.rpgroll.utilities.block.TestBlocks.def("charging_station", "{type: charging_station, tier: 1}"), EnergyConfig.DEFAULTS, () -> com.sack.rpgroll.utilities.block.BlockLook.of("charging_station"), charge,
                 (item, stored) -> item, x -> { });
         Device d = new Device(UUID.randomUUID(), type, pos, UUID.randomUUID(), "PRIVATE", DeviceState.OFF,
                 new HashMap<>(), new DeviceInventory(type.inventorySize(), SAME));

@@ -1,0 +1,36 @@
+# Generador de combustión (gen_combustion) de RPGRoll-Utilities. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on, menu y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type, tier, re-per-tick y mb-per-tick. /rpgu reload avisa si hay algo
+#   pendiente. Un model o un menu nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Los ya colocados se quedan quietos con su contenido y un administrador los
+#   recupera con /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#
+# Campos
+#   type        generator_combustion (quema el fuel de fluids.yml de su depósito de 8000 mB)
+#   enabled     false lo apaga sin borrar el archivo
+#   tier        1 a 3: búfer y transferencia de ese nivel en energy.yml
+#   name        nombre en es, en y pt_BR
+#   model, model_on, menu   opcionales: modelo apagado y encendido (item_model, "pack:modelo") y fondo del menú.
+#               Si faltan, los de este bloque o los de serie de su tipo
+#   re-per-tick RE que produce cada tick mientras quema, de 1 al búfer de su nivel
+#   mb-per-tick mB de fuel que gasta cada tick, de 1 a 8000
+#   craft       su receta en las mesas, con el formato de recipes.yml. Sin craft, solo /rpgu give
+#
+# Para otro generador, copia este archivo con otro nombre, cambia lo que quieras y reinicia.
+# Un campo no válido omite el bloque entero (/rpgu blocks validate).
+type: generator_combustion
+enabled: true
+tier: 2
+name:
+  es: "Generador de combustión"
+  en: "Combustion generator"
+  pt_BR: "Gerador a combustão"
+re-per-tick: 100
+mb-per-tick: 1            # 1000 mB de fuel dan 100000 RE
+craft: {tier: 2, ingredients: {casing_industrial: 1, motor: 1, piston_industrial: 2, BUCKET: 1, circuit_advanced: 1}}

@@ -46,6 +46,13 @@ final class Expansions {
         blocks = t;
     }
 
+    /** El nombre que da un archivo de {@code blocks/} ({@code device.<id>.name}), o null si ninguno lo da. */
+    String blockName(String key) {
+        if (blocks == null) return null;
+        String s = blocks.raw(key);
+        return s.equals(key) ? null : s;
+    }
+
     /** El texto de la primera expansión que lo tenga, o la propia clave. */
     String raw(String key, Object... placeholderPairs) {
         if (blocks != null) {

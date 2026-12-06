@@ -21,52 +21,6 @@ tiers:
     transfer: 2000
     fluid-transfer: 4000
 
-# Generadores. Ningún renovable supera a uno de combustible del mismo nivel.
-coal:
-  re-per-tick: 20
-  ticks-per-item: 1600      # carbón y carbón vegetal
-  ticks-per-block: 16000    # bloque de carbón
-solar:
-  re-per-tick: 4            # de día, con luz de cielo 15 encima y sin tormenta
-lava:
-  re-per-tick: 40
-  re-per-bucket: 20000      # 500 ticks; devuelve el cubo vacío. 1000 mB en su depósito dan lo mismo
-combustion:
-  re-per-tick: 100
-  mb-per-tick: 1            # combustible (fuel): 1000 mB dan 100000 RE
-biomass:
-  re-per-tick: 10
-  ticks-per-item: 200
-  items:
-    - WHEAT
-    - WHEAT_SEEDS
-    - BEETROOT
-    - BEETROOT_SEEDS
-    - CARROT
-    - POTATO
-    - MELON_SLICE
-    - PUMPKIN
-    - SUGAR_CANE
-    - KELP
-    - BAMBOO
-    - CACTUS
-    - APPLE
-    - SWEET_BERRIES
-    - OAK_SAPLING
-    - SPRUCE_SAPLING
-    - BIRCH_SAPLING
-    - JUNGLE_SAPLING
-    - ACACIA_SAPLING
-    - DARK_OAK_SAPLING
-    - CHERRY_SAPLING
-    - MANGROVE_PROPAGULE
-    - OAK_LEAVES
-    - SPRUCE_LEAVES
-    - BIRCH_LEAVES
-    - JUNGLE_LEAVES
-    - ACACIA_LEAVES
-    - DARK_OAK_LEAVES
-    - SHORT_GRASS
-    - FERN
-    - VINE
-    - ROTTEN_FLESH
+# Los generadores, los cables, las baterías y la estación de carga tienen sus cifras en su archivo de blocks/
+# (gen_coal.yml, solar_panel.yml, gen_lava.yml, gen_combustion.yml y gen_biomass.yml para los generadores).
+# Las secciones coal, solar, lava, combustion y biomass de antes ya no se usan: si siguen aquí, el log lo avisa.

@@ -1,0 +1,36 @@
+# Generador de lava (gen_lava) de RPGRoll-Utilities. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on, menu y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type, tier, re-per-tick y re-per-bucket. /rpgu reload avisa si hay algo
+#   pendiente. Un model o un menu nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Los ya colocados se quedan quietos con su contenido y un administrador los
+#   recupera con /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#
+# Campos
+#   type        generator_lava (quema cubos de lava y devuelve el cubo vacío; también la lava de su depósito de 4000 mB)
+#   enabled     false lo apaga sin borrar el archivo
+#   tier        1 a 3: búfer y transferencia de ese nivel en energy.yml
+#   name        nombre en es, en y pt_BR
+#   model, model_on   opcionales: modelo apagado y encendido (item_model, "pack:modelo"). Si faltan, los de
+#               este bloque o los de serie de su tipo. Su menú elige el fondo por tamaño: menu no se usa
+#   re-per-tick   RE que produce cada tick mientras quema, de 1 al búfer de su nivel
+#   re-per-bucket RE de un cubo (o de 1000 mB del depósito); múltiplo de re-per-tick
+#   craft       su receta en las mesas, con el formato de recipes.yml. Sin craft, solo /rpgu give
+#
+# Para otro generador, copia este archivo con otro nombre, cambia lo que quieras y reinicia.
+# Un campo no válido omite el bloque entero (/rpgu blocks validate).
+type: generator_lava
+enabled: true
+tier: 1
+name:
+  es: "Generador de lava"
+  en: "Lava generator"
+  pt_BR: "Gerador de lava"
+re-per-tick: 40
+re-per-bucket: 20000      # 500 ticks
+craft: {tier: 1, ingredients: {casing_basic: 1, BUCKET: 1, BRICKS: 4, coil: 4, circuit_basic: 1}}

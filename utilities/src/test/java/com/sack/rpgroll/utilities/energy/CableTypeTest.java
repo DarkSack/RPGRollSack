@@ -1,5 +1,7 @@
 package com.sack.rpgroll.utilities.energy;
 
+import com.sack.rpgroll.utilities.block.BlockLook;
+import com.sack.rpgroll.utilities.block.TestBlocks;
 import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.EnergyRole;
@@ -30,16 +32,27 @@ class CableTypeTest {
         EnergyConfig config = EnergyConfig.load(y);
         long[] expected = {7, 70, 700};
         for (int t = 1; t <= 3; t++) {
-            CableType c = new CableType(t, config);
-            assertEquals("energy_cable_t" + t, c.id());
+            String id = "energy_cable_t" + t;
+            CableType c = new CableType(TestBlocks.def(id, "{type: cable, tier: " + t + "}"), config, () -> BlockLook.of(id));
+            assertEquals(id, c.id());
             assertEquals(t, c.tier());
+            assertEquals("rpgroll_utilities:" + id, c.itemModel());
             assertEquals(Material.BARRIER, c.carrier());
             assertTrue(c.plainDrop());
             assertEquals(0, c.inventorySize());
             assertEquals(1.0f, c.displayScale());
             assertEquals(new EnergySpec(0, expected[t - 1], expected[t - 1], EnergyRole.CABLE, 0), c.energy());
         }
-        assertThrows(IllegalArgumentException.class, () -> new CableType(4, config));
+    }
+
+    @Test void copiedCableUsesItsTransfer() {
+        CableType fast = new CableType(TestBlocks.def("cable_super", "{type: cable, tier: 3, transfer: 8000}"),
+                EnergyConfig.DEFAULTS, () -> BlockLook.of("energy_cable_t3"));
+        assertEquals("cable_super", fast.id());
+        assertEquals(new EnergySpec(0, 8_000, 8_000, EnergyRole.CABLE, 0), fast.energy());
+        CableType plain = new CableType(TestBlocks.def("cable_plain", "{type: cable, tier: 2}"),
+                EnergyConfig.DEFAULTS, () -> BlockLook.of("energy_cable_t2"));
+        assertEquals(500, plain.energy().maxIn()); // sin transfer, el del nivel 2
     }
 
     // --- brazos ---
@@ -47,7 +60,7 @@ class CableTypeTest {
     final ChunkIndex index = new ChunkIndex();
     final DeviceDisplays displays = mock(DeviceDisplays.class);
     final CableDisplays cables = new CableDisplays(index, displays, Runnable::run, LOG); // sin esperar al tick
-    static final CableType CABLE = new CableType(1, EnergyConfig.DEFAULTS);
+    static final CableType CABLE = TestBlocks.cable(1);
     static final java.util.logging.Logger LOG = java.util.logging.Logger.getAnonymousLogger();
 
     CableTypeTest() {

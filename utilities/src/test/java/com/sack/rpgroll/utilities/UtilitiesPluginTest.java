@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities;
 
+import com.sack.rpgroll.utilities.block.TestBlocks;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.listener.GUIListener;
@@ -62,7 +63,7 @@ class UtilitiesPluginTest {
     /** Otro jugador, con una mesa de verdad como menú activo. */
     private Player withTable() {
         Player p = player();
-        Device d = new Device(UUID.randomUUID(), new TableType(1, EnergyConfig.DEFAULTS), new BlockPos("w", 1, 2, 3),
+        Device d = new Device(UUID.randomUUID(), TestBlocks.table(1), new BlockPos("w", 1, 2, 3),
                 UUID.randomUUID(), "PUBLIC", DeviceState.OFF, new HashMap<>(), mock(DeviceInventory.class));
         try (var bukkit = mockStatic(Bukkit.class)) {
             GUIListener.registerGUI(p, new TableMenu(p, d, mock(LangManager.class), null, null, null, null, null, null,

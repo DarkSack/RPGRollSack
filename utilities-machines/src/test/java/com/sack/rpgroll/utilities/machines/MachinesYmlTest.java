@@ -66,6 +66,23 @@ class MachinesYmlTest {
         return YamlConfiguration.loadConfiguration(f);
     }
 
+    /** Los dispositivos de la base con su receta en blocks/ (los tanques y la bomba nunca estuvieron en recipes.yml). */
+    private static final List<String> BASE_DEVICES = List.of("energy_cable_t1", "energy_cable_t2", "energy_cable_t3",
+            "gen_coal", "gen_biomass", "solar_panel", "gen_lava", "gen_combustion", "energy_cell", "battery_bank",
+            "accumulator_industrial", "charging_station", "station_tech_basic", "station_industrial", "station_advanced");
+
+    /** Lo que registra la base para esos bloques: un Source por archivo. */
+    private static List<Source> baseDeviceSources() {
+        List<Source> out = new ArrayList<>();
+        for (String id : BASE_DEVICES) {
+            BlockFile.Result r = BlockFile.parse(id, file("../utilities/src/main/resources/blocks/" + id + ".yml"),
+                    t -> EnergyConfig.DEFAULTS.tier(t).capacity());
+            assertNotNull(r.def(), id);
+            out.add(new Source("blocks/" + id + ".yml", BlockFile.recipeSection(r.def(), 1.0, 1.0)));
+        }
+        return out;
+    }
+
     /** Lo que registra Machines hoy: un Source por bloque, más sus mejoras. */
     private static List<Source> sources() {
         return sources(Blocks.IDS);
@@ -92,7 +109,8 @@ class MachinesYmlTest {
                 "furnace", 0, 0, List.of(new Part(e.getKey(), 1)), new Part(e.getValue(), 1), 0)).toList();
         YamlConfiguration base = file("../utilities/src/main/resources/recipes.yml");
         Set<String> outputs = new HashSet<>(materials.ids());
-        outputs.addAll(base.getConfigurationSection("recipes").getKeys(false)); // los dispositivos de la base
+        outputs.addAll(base.getConfigurationSection("recipes").getKeys(false)); // batería portátil y medidor
+        outputs.addAll(BASE_DEVICES);
         outputs.addAll(Blocks.IDS);
         Map<String, Machine> machines = new HashMap<>();
         for (String id : Blocks.IDS) {
@@ -100,6 +118,7 @@ class MachinesYmlTest {
             machines.put(id, new Machine(d.tier(), d.inputs(), EnergyConfig.DEFAULTS.tier(d.tier()).capacity(), d.tanks()));
         }
         List<Source> all = new ArrayList<>(List.of(new Source("recipes.yml", base)));
+        all.addAll(baseDeviceSources());
         all.addAll(machinesSources);
         return RecipesConfig.load(all, materials::has, outputs::contains, Set.of(),
                 t -> t == 1 ? 0 : EnergyConfig.DEFAULTS.tier(t).capacity(), m -> true,
@@ -323,14 +342,22 @@ class MachinesYmlTest {
         assertEquals(Map.of("water", 1000L), obsidian.catalyst());
     }
 
+    /** Un dispositivo de serie de la base, tal como va en su jar. */
+    private static com.sack.rpgroll.utilities.block.BlockDef baseBlock(String id) {
+        var y = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                java.nio.file.Path.of("../utilities/src/main/resources/blocks", id + ".yml").toFile());
+        return com.sack.rpgroll.utilities.block.BlockFile.parse(id, y, t -> EnergyConfig.DEFAULTS.tier(t).capacity()).def();
+    }
+
     /** Carbón, crudo, combustible y energía rinde más que quemar el carbón, ya pagadas las dos máquinas. */
     @Test void chainBeatsCoal() {
         RecipesConfig c = load(List.of());
-        EnergyConfig energy = EnergyConfig.DEFAULTS;
+        var coalGen = baseBlock("gen_coal");
+        var burner = baseBlock("gen_combustion");
         UtilRecipe refine = byId(c, "refinery/fuel");
-        long perCoal = energy.generator("coal.re-per-tick") * energy.generator("coal.ticks-per-item");
-        long perCoalBlock = energy.generator("coal.re-per-tick") * energy.generator("coal.ticks-per-block");
-        long perFuel = energy.generator("combustion.re-per-tick") / energy.generator("combustion.mb-per-tick");
+        long perCoal = coalGen.numbers().get("re-per-tick") * coalGen.fuels().get("COAL");
+        long perCoalBlock = coalGen.numbers().get("re-per-tick") * coalGen.fuels().get("COAL_BLOCK");
+        long perFuel = burner.numbers().get("re-per-tick") / burner.numbers().get("mb-per-tick");
         for (String coal : List.of("coal", "coal_block")) {
             UtilRecipe melt = byId(c, "liquefier/" + coal);
             long crude = melt.fluidOutputs().get("crude_oil");

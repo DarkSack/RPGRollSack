@@ -72,7 +72,7 @@ class MachineRecipesTest {
     }
 
     @Test void tableRecipesKeepTheirBehaviour() throws Exception {
-        List<UtilRecipe> all = new ArrayList<>(RecipesConfigTest.bundled().recipes());
+        List<UtilRecipe> all = new ArrayList<>(RecipesConfigTest.bundledWithDevices().recipes());
         assertEquals(46, all.size());
         assertTrue(all.stream().allMatch(r -> r.ticks() == 0));
         all.add(new UtilRecipe("mill/a", "mill", 2, 0, List.of(new Part("COAL", 1)), new Part("a", 1), 100, 50));

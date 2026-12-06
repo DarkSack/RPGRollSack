@@ -1,4 +1,5 @@
 # Recetas de las mesas de RPGRoll-Utilities. Cada una se hace en la mesa de su nivel (tier 1, 2 o 3) y en las superiores.
+# Las recetas de los bloques (dispositivos, máquinas, tanques y bomba) están en el craft de su archivo de blocks/.
 # La clave es el id de la receta y, si no hay "output", también el de lo que fabrica.
 #
 # Minúsculas = un id de Utilities (material, comprimido o dispositivo); MAYÚSCULAS = un material de Minecraft.
@@ -41,16 +42,8 @@ recipes:
   coil: {tier: 1, ingredients: {wire: 4, rod: 1}}
   circuit_basic: {tier: 1, ingredients: {plate_metal: 1, wire: 2, REDSTONE: 2, dust_gold: 1}}
   casing_basic: {tier: 1, ingredients: {plate_metal: 4, screw: 4, COPPER_INGOT: 2}}
-  energy_cable_t1: {tier: 1, ingredients: {wire: 4, CLAY_BALL: 1}, amount: 4}
-  gen_coal: {tier: 1, ingredients: {casing_basic: 1, FURNACE: 1, coil: 2, gear: 2}}
-  solar_panel: {tier: 1, ingredients: {casing_basic: 1, GLASS: 3, LAPIS_LAZULI: 3, circuit_basic: 1}}
-  gen_lava: {tier: 1, ingredients: {casing_basic: 1, BUCKET: 1, BRICKS: 4, coil: 4, circuit_basic: 1}}
-  gen_biomass: {tier: 1, ingredients: {casing_basic: 1, COMPOSTER: 1, coil: 2, gear: 2}}
-  energy_cell: {tier: 1, ingredients: {casing_basic: 1, coil: 2, circuit_basic: 1, REDSTONE_BLOCK: 1}}
-  charging_station: {tier: 1, ingredients: {casing_basic: 1, plate_metal: 2, coil: 2, circuit_basic: 2}}
   battery_portable: {tier: 1, ingredients: {plate_metal: 2, coil: 1, circuit_basic: 1, REDSTONE: 4, dust_coal: 2}}
   energy_meter: {tier: 1, ingredients: {plate_metal: 1, wire: 2, circuit_basic: 1, GLASS_PANE: 1}}
-  station_industrial: {tier: 1, ingredients: {casing_basic: 2, circuit_basic: 2, gear: 4, coil: 2, SMITHING_TABLE: 1}}
 
   # Mesa industrial (T2)
   dust_diamond: {tier: 2, ingredients: {DIAMOND: 1}}
@@ -66,10 +59,6 @@ recipes:
   cell_component: {tier: 2, ingredients: {plate_metal: 1, alloy_conductive: 1, dust_coal: 2, REDSTONE_BLOCK: 1}}
   electronic_component: {tier: 2, ingredients: {circuit_basic: 1, wire: 4, QUARTZ: 1}}
   casing_industrial: {tier: 2, ingredients: {casing_basic: 1, plate_industrial: 4, screw: 4}}
-  energy_cable_t2: {tier: 2, ingredients: {wire: 4, alloy_conductive: 1, CLAY_BALL: 1}, amount: 4}
-  battery_bank: {tier: 2, ingredients: {casing_industrial: 1, cell_component: 4, circuit_advanced: 1, alloy_conductive: 2}}
-  gen_combustion: {tier: 2, ingredients: {casing_industrial: 1, motor: 1, piston_industrial: 2, BUCKET: 1, circuit_advanced: 1}}
-  station_advanced: {tier: 2, ingredients: {casing_industrial: 2, circuit_advanced: 2, motor: 2, piston_industrial: 2, alloy_reinforced: 2}}
 
   # Mesa avanzada (T3)
   crystal_energy: {tier: 3, ingredients: {AMETHYST_SHARD: 4, GLOWSTONE_DUST: 4, dust_diamond: 1, alloy_conductive: 2}}
@@ -77,5 +66,3 @@ recipes:
   processor: {tier: 3, ingredients: {circuit_advanced: 2, electronic_component: 2, dust_diamond: 1}}
   processor_advanced: {tier: 3, ingredients: {processor: 2, crystal_energy: 1, alloy_ender: 1}}
   casing_advanced: {tier: 3, ingredients: {casing_industrial: 1, alloy_reinforced: 4, crystal_energy: 1}}
-  energy_cable_t3: {tier: 3, ingredients: {crystal_energy: 1, alloy_conductive: 2, GLASS: 2}, amount: 4}
-  accumulator_industrial: {tier: 3, ingredients: {casing_advanced: 1, crystal_energy: 4, cell_component: 4, processor: 1}}

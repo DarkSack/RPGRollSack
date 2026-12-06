@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.device;
 
+import com.sack.rpgroll.utilities.block.TestBlocks;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.api.DeviceType;
@@ -302,7 +303,7 @@ class DeviceListenerTest {
         when(p.hasPermission("rpgutilities.bypass")).thenReturn(false);
         DeviceType furnace = mock(DeviceType.class);
         when(furnace.id()).thenReturn("furnace");
-        DeviceType cable = new CableType(1, EnergyConfig.DEFAULTS);
+        DeviceType cable = TestBlocks.cable(1);
         put(cable, 1, owner);
 
         verify(place(furnace, p, 5), never()).setCancelled(true); // el cable no gasta el límite de dispositivos

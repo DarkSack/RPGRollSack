@@ -57,7 +57,7 @@ class EnergyServiceTest {
     }
 
     @Test void stationModeChangeMovesItFromConsumerToProducer() {
-        var station = new com.sack.rpgroll.utilities.energy.charge.ChargingStation(EnergyConfig.DEFAULTS,
+        var station = new com.sack.rpgroll.utilities.energy.charge.ChargingStation(com.sack.rpgroll.utilities.block.TestBlocks.def("charging_station", "{type: charging_station, tier: 1}"), EnergyConfig.DEFAULTS, () -> com.sack.rpgroll.utilities.block.BlockLook.of("charging_station"),
                 org.mockito.Mockito.mock(com.sack.rpgroll.utilities.api.ChargeableItems.class), (i, s) -> i,
                 service::refreshRole);
         Device st = new Device(UUID.randomUUID(), station, new BlockPos("w", 0, 0, 0), UUID.randomUUID(), "PRIVATE",

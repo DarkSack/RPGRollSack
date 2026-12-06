@@ -1,5 +1,7 @@
 package com.sack.rpgroll.utilities.energy.generator;
 
+import com.sack.rpgroll.utilities.block.TestBlocks;
+import com.sack.rpgroll.utilities.block.BlockLook;
 import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.api.EnergyRole;
 import com.sack.rpgroll.utilities.api.EnergySpec;
@@ -31,7 +33,9 @@ class CombustionGeneratorTest {
     private final FluidsConfig fluids = new FluidsConfig(Map.of(
             "fuel", new FluidDef("fuel", Map.of(), 0xC9A227, Material.MILK_BUCKET, null),
             "water", new FluidDef("water", Map.of(), 0x3F76E4, Material.WATER_BUCKET, Material.WATER)), List.of());
-    private final CombustionGenerator type = new CombustionGenerator(GeneratorsTest.CFG, () -> fluids, () -> items);
+    private final CombustionGenerator type = new CombustionGenerator(TestBlocks.def("gen_combustion",
+            "{type: generator_combustion, tier: 2, re-per-tick: 100, mb-per-tick: 1}"), GeneratorsTest.CFG,
+            () -> BlockLook.generic("generator_combustion", 2, false), () -> fluids, () -> items);
     private final Device d = new Device(UUID.randomUUID(), type, new BlockPos("w", 0, 64, 0), UUID.randomUUID(), "PRIVATE",
             DeviceState.OFF, new HashMap<>(), new DeviceInventory(type.inventorySize(), stacks));
 
@@ -42,6 +46,8 @@ class CombustionGeneratorTest {
         assertEquals(List.of(new TankSpec(FluidRole.INPUT, 8_000)), type.tanks());
         assertEquals("rpgroll_utilities:gen_combustion_on", type.model(DeviceState.ON));
         assertNull(type.model(DeviceState.OFF));
+        assertEquals("rpgroll_utilities:gen_combustion", type.itemModel());
+        assertEquals("fluid_device", type.menu());
     }
 
     @Test void burnsFuelAtItsRate() {

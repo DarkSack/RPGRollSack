@@ -1,0 +1,36 @@
+# Cable de energía III (energy_cable_t3) de RPGRoll-Utilities. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on, menu y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type, tier y transfer. /rpgu reload avisa si hay algo
+#   pendiente. Un model o un menu nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Los ya colocados se quedan quietos con su contenido y un administrador los
+#   recupera con /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#
+# Campos
+#   type        cable (lleva energía entre generadores, baterías y máquinas; no guarda energía)
+#   enabled     false lo apaga sin borrar el archivo
+#   tier        1 a 3: si falta transfer, la transferencia (transfer) de ese nivel en energy.yml
+#   name        nombre en es, en y pt_BR
+#   model       opcional: modelo del cable (item_model, "pack:modelo"). Si falta, el cable de serie de su nivel.
+#               Un modelo propio sigue el formato de brazos: 6 indicadores de custom_model_data, en el orden
+#               N, S, E, W, UP y DOWN. Un cable no se enciende ni tiene menú: model_on y menu no se usan
+#   transfer    opcional: RE por tick que pasa, de 1 a 1000000000. Una red pasa como mucho lo de su cable
+#               más lento. Cables de archivos distintos se conectan entre sí
+#   craft       su receta en las mesas, con el formato de recipes.yml. Sin craft, solo /rpgu give
+#
+# Al romperlo sale un ítem normal que se apila.
+# Para otro cable, copia este archivo con otro nombre, cambia lo que quieras y reinicia.
+# Un campo no válido omite el bloque entero (/rpgu blocks validate).
+type: cable
+enabled: true
+tier: 3
+name:
+  es: "Cable de energía III"
+  en: "Energy cable III"
+  pt_BR: "Cabo de energia III"
+craft: {tier: 3, ingredients: {crystal_energy: 1, alloy_conductive: 2, GLASS: 2}, amount: 4}

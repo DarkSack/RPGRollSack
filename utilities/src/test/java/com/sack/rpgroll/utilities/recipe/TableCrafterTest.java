@@ -163,7 +163,7 @@ class TableCrafterTest {
     }
 
     @Test void tierOneCostsNothingAtAnyTable() throws Exception {
-        RecipeRegistry registry = new RecipeRegistry(RecipesConfigTest.bundled().recipes());
+        RecipeRegistry registry = new RecipeRegistry(RecipesConfigTest.bundledWithDevices().recipes());
         for (int table = 1; table <= 3; table++) {
             List<UtilRecipe> tierOne = registry.forTable(table).stream().filter(r -> r.tier() == 1).toList();
             assertEquals(22, tierOne.size());
