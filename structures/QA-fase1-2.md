@@ -430,4 +430,26 @@ Los únicos avisos de Structures fueron los ya conocidos (`mala.yml` y la granja
   - Tras una caída real durante una reparación, se puede superar lo pagado en lo escrito durante ~1 s.
   - Un bloque vanilla igual al de la mesa puede sustituirse si se quitó la mesa desde fuera y luego cambia `fallback-block` (anotado en el código).
 
-Sin probar: MySQL de Oracle (las pruebas «MySQL» son con MariaDB), un cambio de versión en el que el hash cambie de verdad, la descarga de un comprador y el jar de venta en la 26.3.
+Sin probar: un cambio de versión en el que el hash cambie de verdad, la descarga de un comprador y el jar de venta en la 26.3.
+
+### MySQL 8.4 de Oracle (2026-12-05)
+
+Imagen oficial `mysql:8.4` (8.4.13, sha `dda33f32…`) con la configuración de fábrica: usuario creado con `caching_sha2_password`, modo estricto y `utf8mb4_0900_ai_ci`. Contenedor `structures-oracle-db` en `127.0.0.1:3307` y Paper `structures-mysql` sobre copias del mundo y de la carpeta del plugin de `structures-qa`. Guiones en `E:\Dev\scratchpad\structures-20261123\copia-oracle` (`montar.sh`, `pasos.sh`, `pasos2.sh`, `m.sh`) y `qa10o.js`.
+
+**Fallo encontrado (1.3.2 y 1.3.3):** el plugin no conecta con un MySQL 8 recién arrancado. Al activarse se desactiva con `java.sql.SQLException: RSA public key is not available client side (option serverRsaPublicKeyFile not set)`. El driver de MariaDB va sin SSL y la URL no permitía pedir la clave pública, así que el primer inicio de sesión de ese usuario tras arrancar MySQL falla. Solo funciona si otro cliente ya inició sesión con ese usuario (MySQL guarda la validación en caché hasta que se reinicia). Con MariaDB no pasa: su método de contraseña por defecto es otro. Utilities arma la URL igual.
+
+**Arreglo (rama `fix-structures-mysql8`, sin commit):** `Database.mysqlUrl` añade `&allowPublicKeyRetrieval=true`. Prueba `DatabaseTest.mysqlUrlCarriesASocketTimeout` en rojo antes y en verde después; suite de Structures 569/569. Probado con la caché fría (jar de desarrollo 1.3.3 con el arreglo, sha256 `2a334290…`): tras `docker restart` de MySQL y sin ningún inicio de sesión previo de `qa`, el plugin se activa, abre la conexión (`qa` en `processlist`), `structuresadmin validate` responde y lee las obras de la base (rechaza confirmar una obra que se cruza con otra). Con la 1.3.2, en esa misma situación, se desactivaba.
+
+**Resto del flujo, con la caché de `qa` llenada antes de cada arranque (sesión con TLS): 47/47**, igual que con MariaDB.
+
+| Prueba | Resultado |
+|---|---|
+| La 1.3.2 crea el esquema en la base vacía | Versión 6, sin errores |
+| Datos v6 del banco cargados | Recuentos iguales a SQLite (28 mesas, 27 obras, 16 construcciones, 114 materiales, 936 movimientos) |
+| La 1.3.3 migra v6 → v7 | Las 27 obras y las 16 construcciones con 4790; `source_version` es `int` |
+| Obra, reparación y construcción nuevas; obra a medias al apagar | 11/11 y 3/3 |
+| 1.3.2 sobre la v7, hash falso y versión 4700 | Reproduce el fallo (12/12) |
+| 1.3.3, hash falso y versión 4790 | Sigue bloqueando (8/8) |
+| 1.3.3, hash falso y versión 4700 | La obra termina; la caseta se repara y se mejora (13/13) |
+
+El primer intento de `base` no cuenta: la 1.3.2 arrancó sobre la base vacía y quitó del chunk las 28 mesas del mundo copiado (la trampa ya conocida de cambiar de base). Se volvió a copiar el mundo y se repitió desde `base`.

@@ -42,9 +42,13 @@ public final class Database implements AutoCloseable {
         this.log = log;
     }
 
-    /** URL JDBC de MariaDB/MySQL con {@code socketTimeout}. */
+    /**
+     * URL JDBC de MariaDB/MySQL con {@code socketTimeout} y {@code allowPublicKeyRetrieval}: sin esta, MySQL 8 de
+     * fábrica (usuarios con caching_sha2_password y el driver sin SSL) rechaza el primer inicio de sesión tras arrancar.
+     */
     public static String mysqlUrl(String host, int port, String database) {
-        return "jdbc:mariadb://" + host + ":" + port + "/" + database + "?socketTimeout=" + MYSQL_SOCKET_TIMEOUT_MS;
+        return "jdbc:mariadb://" + host + ":" + port + "/" + database + "?socketTimeout=" + MYSQL_SOCKET_TIMEOUT_MS
+                + "&allowPublicKeyRetrieval=true";
     }
 
     /** {@link #open(Dialect, String, String, String, Logger, Integer)} sin saber la versión de Minecraft. */
