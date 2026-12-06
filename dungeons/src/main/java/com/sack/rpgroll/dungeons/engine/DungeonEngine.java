@@ -888,7 +888,9 @@ public class DungeonEngine {
 
     /** Por la Lib: nombrar aquí la clase Economy rompe el reparto en servidores sin Vault. */
     private void giveMoney(Player player, double amount) {
-        VaultEconomy.tryDeposit(player, amount);
+        if (VaultEconomy.isAvailable()) {
+            VaultDeposit.deposit(player, amount);
+        }
     }
 
     // ============ Triggers ============
