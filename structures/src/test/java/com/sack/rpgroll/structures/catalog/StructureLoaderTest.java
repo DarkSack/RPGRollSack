@@ -112,6 +112,19 @@ class StructureLoaderTest {
     }
 
     @Test
+    void missingMaterialsKeyIsAProblemButAnEmptyListIsFree() throws IOException {
+        schem("ok.nbt");
+        String sin = BASE.substring(0, BASE.indexOf("materials:"));
+        yml("typo", sin + "material:\n  - {item: oak_planks, amount: 8}\n"); // clave mal escrita
+        yml("gratis", sin + "materials: []\n");
+        var r = load();
+        assertEquals(List.of("gratis"), ids(r.valid()));
+        assertTrue(r.valid().getFirst().materials().isEmpty());
+        assertEquals(List.of(new Problem("typo.yml", "materials", "falta materials (pon [] si es gratis)")),
+                r.problems());
+    }
+
+    @Test
     void rotatedFitCountsAndTooBigInHeightFails() throws IOException {
         schem("long.nbt");
         schem("tall.nbt");

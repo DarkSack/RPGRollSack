@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 /** Une varias protecciones y elige las de las integraciones activas. */
 public final class AreaGuards {
 
-    static final String ERROR = "protect.error";
+    public static final String ERROR = "protect.error";
 
     private AreaGuards() {
     }

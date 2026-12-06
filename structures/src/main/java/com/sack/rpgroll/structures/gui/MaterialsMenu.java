@@ -208,7 +208,8 @@ public final class MaterialsMenu extends InventoryGUI {
             withdraw(p);
         } else if (slot == CONSTRUIR && p.state() == ProjectState.READY) {
             StartResult r = plugin.engine().start(player, p);
-            lang.send(player, r == StartResult.MODULE_DENIED && plugin.engine().deniedKey() != null
+            lang.send(player, (r == StartResult.MODULE_DENIED || r == StartResult.PROTECTED)
+                    && plugin.engine().deniedKey() != null
                     ? plugin.engine().deniedKey() : startKey(r));
             reopen();
         }

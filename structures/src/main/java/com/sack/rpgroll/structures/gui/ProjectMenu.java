@@ -6,6 +6,7 @@ import com.sack.rpgroll.structures.build.ConstructionEngine;
 import com.sack.rpgroll.structures.catalog.StructureDefinition;
 import com.sack.rpgroll.structures.project.Project;
 import com.sack.rpgroll.structures.project.ProjectState;
+import com.sack.rpgroll.structures.protect.AreaGuards;
 import com.sack.rpgroll.structures.storage.WorkbenchRecord;
 import com.sack.rpgroll.structures.workbench.WorkbenchService;
 import com.sack.rpgroll.structures.workbench.WorkbenchTier;
@@ -206,7 +207,7 @@ public final class ProjectMenu extends InventoryGUI {
                         player.hasPermission(WorkbenchService.PERM_BYPASS));
                 lang.send(player, switch (r) {
                     case STARTED -> "build.resumed";
-                    case PROTECTED -> "build.protected";
+                    case PROTECTED -> AreaGuards.ERROR.equals(p.error()) ? p.error() : "build.protected";
                     case CANCELLED -> "plugin.event-cancelled";
                     default -> "build.wrong-state";
                 });

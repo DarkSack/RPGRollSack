@@ -424,9 +424,10 @@ Los únicos avisos de Structures fueron los ya conocidos (`mala.yml` y la granja
 **Detalles menores diferidos.** Se contrastaron con el código los que podían afectar a objetos, archivos o avisos, no los ~80.
 
 - Ya corregidos: devolver la mesa en creativo o a un jugador desconectado, rutas `../` en `schematic`, romper una mesa cuya fila ya no existe, una colocación que no se pudo deshacer, los cambios de acceso fuera del hilo principal, el aviso al dar un acceso que ya existía, las migraciones a medias, el cierre de la base, la escritura de la clave secreta y las recargas a medias.
-- Siguen abiertos:
-  - Una estructura sin `materials` (por ejemplo, si la clave está mal escrita) se carga sin aviso; según el código, no pediría materiales (sin probar en el juego).
-  - Si falla la integración con el plugin de protección, la obra en pausa dice que la zona está protegida.
+- Corregidos el 2026-12-06 (rama `fix-structures-menores-135`, pruebas de unidad, sin probar en el juego):
+  - Una estructura sin la clave `materials` (por ejemplo, mal escrita) ya no se carga gratis sin aviso: sale como problema «falta materials (pon [] si es gratis)». `materials: []` sigue valiendo para una estructura gratis. La documentación ya decía que `materials` es obligatoria.
+  - Si falla la integración con el plugin de protección, la obra en pausa, el botón Construir, Reanudar y la mesa recolocada dicen `protect.error` («No se pudo comprobar la protección de la zona; avisa a un administrador»), no que la zona está protegida.
+- Siguen abiertos, a propósito (cuestan más de lo que arreglan):
   - Tras una caída real durante una reparación, se puede superar lo pagado en lo escrito durante ~1 s.
   - Un bloque vanilla igual al de la mesa puede sustituirse si se quitó la mesa desde fuera y luego cambia `fallback-block` (anotado en el código).
 

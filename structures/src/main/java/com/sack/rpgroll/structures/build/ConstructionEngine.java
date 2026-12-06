@@ -17,6 +17,7 @@ import com.sack.rpgroll.structures.project.ProjectKind;
 import com.sack.rpgroll.structures.project.ProjectService;
 import com.sack.rpgroll.structures.project.ProjectState;
 import com.sack.rpgroll.structures.protect.AreaGuard;
+import com.sack.rpgroll.structures.protect.AreaGuards;
 import com.sack.rpgroll.structures.storage.Box;
 import com.sack.rpgroll.structures.storage.BuildRecord;
 import com.sack.rpgroll.structures.storage.MaterialRow;
@@ -229,7 +230,9 @@ public final class ConstructionEngine {
             return StartResult.NO_PERMISSION;
         }
         boolean bypass = p.hasPermission(WorkbenchService.PERM_BYPASS);
-        if (!bypass && denied(project, def.get())) {
+        String why0 = bypass ? null : pauseKey(project, def.get());
+        if (why0 != null) {
+            deniedKey = AreaGuards.ERROR.equals(why0) ? why0 : null;
             return StartResult.PROTECTED;
         }
         // Una reparación va sobre una construcción con su módulo ya en marcha (p. ej. el terreno de la parcela).
@@ -266,7 +269,10 @@ public final class ConstructionEngine {
         return StartResult.STARTED;
     }
 
-    /** Clave de idioma del último {@link StartResult#MODULE_DENIED} (hilo principal: léase justo tras start). */
+    /**
+     * Clave de idioma del último {@link StartResult#MODULE_DENIED}, o del último {@link StartResult#PROTECTED} si la
+     * protección falló (null si la zona estaba protegida de verdad). Hilo principal: léase justo tras start.
+     */
     public String deniedKey() {
         return deniedKey;
     }
@@ -303,8 +309,9 @@ public final class ConstructionEngine {
         if (def.isEmpty()) {
             return StartResult.NOT_READY;
         }
-        if (!bypass && denied(project, def.get())) {
-            project.setError(PAUSED_PROTECTED);
+        String why = bypass ? null : pauseKey(project, def.get());
+        if (why != null) {
+            project.setError(why);
             save(project);
             return StartResult.PROTECTED;
         }
@@ -457,19 +464,25 @@ public final class ConstructionEngine {
         return run;
     }
 
-    /** ¿Niega la protección la zona entera al dueño de la obra? */
-    private boolean denied(Project p, StructureDefinition def) {
-        return guard.check(p.owner(), p.world(), box(p, def.blocks())).isPresent();
+    /**
+     * Motivo de pausa si la protección niega la zona entera al dueño de la obra: {@link #PAUSED_PROTECTED}, o
+     * {@code protect.error} si la integración falló (no es que la zona esté protegida). null si puede construir.
+     */
+    private String pauseKey(Project p, StructureDefinition def) {
+        return guard.check(p.owner(), p.world(), box(p, def.blocks()))
+                .map(d -> AreaGuards.ERROR.equals(d.langKey()) ? AreaGuards.ERROR : PAUSED_PROTECTED).orElse(null);
     }
 
     /** Sin bypass y con la zona protegida: PAUSED con {@link #PAUSED_PROTECTED}, guardada y aviso al dueño. */
     private boolean guarded(Project p, StructureDefinition def) {
-        if (bypassed.contains(p.id()) || !denied(p, def)) {
+        String why = bypassed.contains(p.id()) ? null : pauseKey(p, def);
+        if (why == null) {
             return false;
         }
-        log.info("La obra " + p.id() + " (" + p.structure() + ") se pausa: la zona está protegida para su dueño.");
+        log.info("La obra " + p.id() + " (" + p.structure() + ") se pausa: " + (PAUSED_PROTECTED.equals(why)
+                ? "la zona está protegida para su dueño." : "no se pudo comprobar la protección de la zona."));
         p.setState(ProjectState.PAUSED);
-        p.setError(PAUSED_PROTECTED);
+        p.setError(why);
         save(p);
         try {
             paused.accept(p);

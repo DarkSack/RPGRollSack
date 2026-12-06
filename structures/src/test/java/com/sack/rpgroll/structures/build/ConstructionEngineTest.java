@@ -445,6 +445,37 @@ class ConstructionEngineTest {
         assertEquals(1, calls.size(), "bypass se salta la comprobación");
     }
 
+    @Test void brokenProtectionIsReportedAsAnErrorNotAsAProtectedZone() {
+        boolean[] broken = {false};
+        guard = (owner, world, box) -> broken[0] ? Optional.of(new AreaGuard.Denial(
+                com.sack.rpgroll.structures.integration.Hook.WORLDGUARD, "protect.error")) : Optional.empty();
+        Project p = ready(def("casa", 10, 1, true, 0, 0));
+        Project other = ready(def("casa", 10, 1, true, 0, 0), UUID.randomUUID(), "world", Rotation.NONE);
+        ConstructionEngine e = engine(service);
+        assertEquals(ConstructionEngine.StartResult.STARTED, e.start(noBypass(p.owner()), p));
+        broken[0] = true; // la integración falla al instalar el plan
+        e.tick();
+        assertEquals(ProjectState.PAUSED, p.state());
+        assertEquals("protect.error", p.error());
+        assertEquals(ConstructionEngine.StartResult.PROTECTED, e.resume(p, false));
+        assertEquals("protect.error", p.error());
+        assertEquals(ConstructionEngine.StartResult.PROTECTED, e.start(noBypass(other.owner()), other));
+        assertEquals("protect.error", e.deniedKey());
+    }
+
+    @Test void realProtectionClearsAStaleDeniedKey() {
+        boolean[] broken = {true};
+        guard = (owner, world, box) -> Optional.of(new AreaGuard.Denial(
+                com.sack.rpgroll.structures.integration.Hook.WORLDGUARD,
+                broken[0] ? "protect.error" : "protect.worldguard"));
+        Project p = ready(def("casa", 10, 1, true, 0, 0));
+        ConstructionEngine e = engine(service);
+        e.start(noBypass(p.owner()), p);
+        broken[0] = false;
+        assertEquals(ConstructionEngine.StartResult.PROTECTED, e.start(noBypass(p.owner()), p));
+        assertNull(e.deniedKey(), "no repite el error de antes");
+    }
+
     @Test void sameBlockDataIsNotRewritten() {
         Project p = ready(def("casa", 5, 1, true, 0, 0));
         writer.blocks.put("world:" + FakeWriter.pos(102, 64, 200),

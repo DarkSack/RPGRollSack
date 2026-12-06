@@ -285,6 +285,10 @@ public final class StructureLoader {
     private static List<MaterialSpec> materials(YamlConfiguration y, String file, Predicate<String> exists,
                                                 List<Problem> out) {
         List<MaterialSpec> list = new ArrayList<>();
+        if (!y.contains("materials")) { // una clave mal escrita dejaría la estructura gratis sin avisar
+            out.add(new Problem(file, "materials", "falta materials (pon [] si es gratis)"));
+            return list;
+        }
         List<Map<?, ?>> raw = y.getMapList("materials");
         for (int i = 0; i < raw.size(); i++) {
             Map<?, ?> m = raw.get(i);

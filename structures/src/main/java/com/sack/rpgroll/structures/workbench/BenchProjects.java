@@ -82,7 +82,7 @@ public final class BenchProjects implements ProjectsView {
         StartResult r = engine.resume(found.get());
         String key = switch (r) {
             case STARTED -> "build.resumed";
-            case PROTECTED -> ConstructionEngine.PAUSED_PROTECTED;
+            case PROTECTED -> found.get().error(); // PAUSED_PROTECTED o protect.error
             default -> null; // ocupada o sin estructura: sigue en pausa y se reanuda a mano
         };
         if (key != null) {
