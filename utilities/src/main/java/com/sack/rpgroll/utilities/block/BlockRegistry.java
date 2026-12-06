@@ -258,7 +258,10 @@ public final class BlockRegistry {
                 continue;
             }
             paths.put(f.id(), prefix + f.path());
+            if (o.jar.has("blocks/" + f.id() + ".yml")) BlockFile.fillFromStock(y, jarFile(o, f.id()));
             BlockFile.Result r = BlockFile.parse(f.id(), y, energy);
+            if (warn) r.unknownFuels().forEach(m -> log.warning(prefix + f.path() + ": el combustible '" + m
+                    + "' no existe en esta versión de Minecraft; se ignora."));
             if (r.def() == null) {
                 problems.add(new Problem(prefix + f.path(), f.id(), r.reason()));
                 bad.add(f.id());
@@ -281,16 +284,23 @@ public final class BlockRegistry {
 
     /** El archivo de serie del jar; null si no está o no vale (un jar así es un fallo de empaquetado). */
     private BlockDef stock(Owner o, String id) {
+        YamlConfiguration y = jarFile(o, id);
+        if (y == null) return null;
+        BlockFile.Result r = BlockFile.parse(id, y, energy);
+        if (r.def() == null) log.severe(o.plugin.getName() + ": blocks/" + id + ".yml del jar no vale (" + r.reason() + ").");
+        return r.def();
+    }
+
+    /** {@code blocks/<id>.yml} del jar; null, con el error en el log, si no se puede leer. */
+    private YamlConfiguration jarFile(Owner o, String id) {
         YamlConfiguration y = new YamlConfiguration();
         try (var in = o.jar.open("blocks/" + id + ".yml")) {
             y.load(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+            return y;
         } catch (IOException | InvalidConfigurationException | RuntimeException e) {
             log.severe(o.plugin.getName() + ": no se pudo leer blocks/" + id + ".yml del jar: " + e.getMessage());
             return null;
         }
-        BlockFile.Result r = BlockFile.parse(id, y, energy);
-        if (r.def() == null) log.severe(o.plugin.getName() + ": blocks/" + id + ".yml del jar no vale (" + r.reason() + ").");
-        return r.def();
     }
 
     private static BlockLook look(Owner o, BlockDef d) {

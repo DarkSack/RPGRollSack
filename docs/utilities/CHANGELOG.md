@@ -17,7 +17,11 @@ desde la 4B-1. Ninguno de los dos plugins está a la venta. Resultados en `QA.md
 - Copiar un archivo con otro nombre crea otro generador, cable o batería con sus propios números. Sin `model`, usa el arte
   del de serie de su tipo.
 - Cables, baterías y estación siguen a `tiers` de `energy.yml` salvo que su archivo traiga `transfer` o `capacity`.
-- Las tres mesas no se pueden copiar ni quitar: si su archivo falta, está roto o apagado, se usa el del jar y el log avisa.
+- Las tres mesas no se pueden copiar ni quitar: si su archivo falta, está roto, apagado o con otro `type`, se usa el del jar
+  y el log avisa.
+- Si a un generador de serie le falta una cifra (`re-per-tick`, `re-per-bucket`, `mb-per-tick`), vale la del jar; a una
+  copia con otro nombre no, y se omite. Un ítem de `fuels` que la versión de Minecraft no tiene se salta con un aviso en el
+  log; el generador se omite solo si no le queda ninguno.
 - Nota de actualización: sin migraciones; lo colocado conserva su energía, su inventario y su combustible. Al arrancar se
   copian los 15 archivos a `blocks/` con los valores de fábrica. El `energy.yml` y el `recipes.yml` ya instalados no se tocan:
   las secciones `coal`, `solar`, `lava`, `combustion` y `biomass` de `energy.yml` ya no se usan y el arranque avisa una vez

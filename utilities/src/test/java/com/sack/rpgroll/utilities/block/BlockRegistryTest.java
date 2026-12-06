@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -264,6 +265,36 @@ class BlockRegistryTest {
             assertEquals(List.of(), r.reload().restartPending(), c.getKey());
             assertTrue(r.problems().contains(required), c.getKey());
         }
+    }
+
+    /**
+     * Una cifra borrada de un generador de serie vale la del jar; una copia sin ella se omite (no tiene de dónde sacarla).
+     * Un combustible que no existe se salta con aviso en el log.
+     */
+    @Test void stockGeneratorKeepsWorkingWithAMissingNumberOrFuel() throws Exception {
+        String coal = Files.readString(Path.of("src/main/resources/blocks/gen_coal.yml")).replace("\r\n", "\n");
+        assertTrue(coal.contains("re-per-tick: 20\n"));
+        JarResources jar = new JarResources(JarResourcesTest.jar(jars, Map.of("blocks/gen_coal.yml", coal)));
+        String edited = coal.replace("re-per-tick: 20\n", "").replace("COAL_BLOCK: 16000", "COAL_BLOCK: 16000\n  OLD_FUEL: 50");
+        assertTrue(edited.contains("OLD_FUEL"));
+        write("u", "gen_coal.yml", edited);
+        write("u", "gen_coal_mk2.yml", edited);
+        List<String> warnings = new ArrayList<>();
+        Logger l = Logger.getAnonymousLogger();
+        l.setUseParentHandlers(false);
+        l.addHandler(new java.util.logging.Handler() {
+            @Override public void publish(java.util.logging.LogRecord r) { warnings.add(r.getMessage()); }
+            @Override public void flush() { }
+            @Override public void close() { }
+        });
+        BlockRegistry r = new BlockRegistry(l, tier -> 100_000L);
+        List<BlockDef> defs = r.register(plugin("RPGRoll-Utilities"), folder("u"), jar, null);
+        assertEquals(List.of("gen_coal"), ids(defs));
+        assertEquals(20L, defs.get(0).numbers().get("re-per-tick"));
+        assertFalse(defs.get(0).fuels().containsKey("OLD_FUEL"));
+        assertEquals(List.of(new Problem("RPGRoll-Utilities/blocks/gen_coal_mk2.yml", "gen_coal_mk2", "re-per-tick")), r.problems());
+        assertTrue(warnings.contains("RPGRoll-Utilities/blocks/gen_coal.yml: el combustible 'OLD_FUEL' no existe en esta "
+                + "versión de Minecraft; se ignora."), warnings.toString());
     }
 
     /** Un id que no es obligatorio y falta sigue sin registrarse: el respaldo es solo para las mesas. */

@@ -262,11 +262,34 @@ class BlockFileTest {
         assertEquals("re-per-tick", reason("{type: generator_fuel, tier: 1, fuels: {COAL: 1600}}"));
     }
 
-    @Test void unknownFuelIsRejected() {
+    /** Un ítem que esta versión de Minecraft no tiene (renombrado, quitado) se salta; el generador sigue con los demás. */
+    @Test void unknownFuelIsSkipped() {
+        BlockFile.Result r = parse("gen_biomass", "{type: generator_fuel, tier: 1, re-per-tick: 4, fuels: {NOT_A_THING: 10, wheat: 200}}");
+        assertEquals(Map.of("WHEAT", 200L), r.def().fuels());
+        assertEquals(List.of("NOT_A_THING"), r.unknownFuels());
+        assertEquals(List.of(), parse("gen_coal", "{type: generator_fuel, tier: 1, re-per-tick: 20, fuels: {COAL: 1}}").unknownFuels());
+    }
+
+    @Test void fuelsWithoutAKnownItemAreRejected() {
         assertEquals("fuels", reason("{type: generator_fuel, tier: 1, re-per-tick: 20, fuels: {NOT_A_THING: 10}}"));
+        assertEquals("fuels", reason("{type: generator_fuel, tier: 1, re-per-tick: 20, fuels: {NOT_A_THING: 0}}"));
         assertEquals("fuels", reason("{type: generator_fuel, tier: 1, re-per-tick: 20, fuels: {}}"));
         assertEquals("fuels", reason("{type: generator_fuel, tier: 1, re-per-tick: 20}"));
         assertEquals("fuels", reason("{type: generator_fuel, tier: 1, re-per-tick: 20, fuels: {COAL: 0}}"));
+    }
+
+    /** Las cifras de un generador que el archivo no trae salen del archivo de serie, si es del mismo type. */
+    @Test void missingGeneratorNumbersComeFromTheStockFile() {
+        YamlConfiguration stock = yaml("{type: generator_lava, tier: 1, re-per-tick: 40, re-per-bucket: 20000, name: {es: Lava}}");
+        YamlConfiguration y = yaml("{type: generator_lava, tier: 1, re-per-bucket: 40000}");
+        BlockFile.fillFromStock(y, stock);
+        assertEquals(Map.of("re-per-tick", 40L, "re-per-bucket", 40000L),
+                BlockFile.parse("gen_lava", y, tier -> 100_000L).def().numbers());
+        assertFalse(y.contains("name"), "solo las cifras");
+        YamlConfiguration other = yaml("{type: solar, tier: 1}");
+        BlockFile.fillFromStock(other, stock);
+        assertFalse(other.contains("re-per-tick"), "otro type no toma nada");
+        BlockFile.fillFromStock(other, null);
     }
 
     @Test void rateAboveTheBufferIsRejected() {

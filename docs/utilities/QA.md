@@ -613,6 +613,7 @@ la foto de antes (`resultados/antes.json`): 2 873 dispositivos de los 15 tipos, 
 | `copia`: `gen_coal_mk2` (`re-per-tick: 40`) y `cable_super` (nivel 3, `transfer: 8000`) | PASS 5/5 y `scripts/sonda-red.js` 1/1: 35 tipos, `/rpgu give` da las dos, el MK2 da 38,1 RE/t, dos supercables y un cable T3 forman una red con paso 2 000 RE/t (manda el más lento) y el supercable se ve como el T3 |
 | `recarga` | PASS 7/7 con el jar del arreglo: el `name` cambia en la mesa y en el ítem dado (`Generador QA`) sin reiniciar; receta en caliente (el `craft` de `gen_coal_mk2` pasa de 2 a 3 bobinas); `re-per-tick` deja en el log el aviso de reinicio; con los archivos como estaban ya no avisa y vuelve el nombre |
 | `primera`: reinicio en frío y, sin `/rpgu reload`, `recipe give` de `rpgroll-utilities:station_tech_basic` | PASS 2/2 con `e9e56542…` (`Unlocked 1 recipe`). Con `a25bc87d…` daba **FAIL** (`Unknown recipe`): la receta vanilla de la mesa T1 se registraba antes que la mesa (la halló la revisión final) |
+| `cifras`: `gen_coal.yml` sin `re-per-tick` y con un combustible `OLD_FUEL`; `gen_coal_mk2.yml` sin `re-per-tick`; reinicio | PASS 6/6 con `871cacdd…`: el log avisa de `OLD_FUEL` y se ignora; `gen_coal` da 20,0 RE/t (la cifra del jar); `gen_coal_mk2` se omite (`re-per-tick`) y vuelve al dejar los archivos como estaban |
 | `mesas`: sin `station_industrial.yml` y reinicio | PASS 5/5: el log y `blocks validate` avisan (`required`), la mesa colocada sigue y en ella se fabrica una trituradora (receta T2) |
 | `recetario` | PASS 2/2: 230 recetas de Utilities (las 227 de antes, la del generador de combustión y las de las dos copias) |
 
@@ -626,6 +627,8 @@ arrancar, el watchdog de Paper salta leyendo disco (ficheros de región); el gui
 Repetido `recarga` el 2026-12-06 con el jar de Utilities `a25bc87d…` (Machines sin cambios, `f125bc60…`), compilado con permiso de Sack: PASS 7/7. El banco queda sin `blocks/station_industrial.yml` (lo quita el paso `mesas`): el log avisa en cada recarga y se usa la mesa del jar.
 
 Tras la revisión final, el 2026-12-06, con el jar de Utilities `e9e56542…` (arreglos C1, M1 y M2; Machines sin cambios, `f125bc60…`), compilado con permiso de Sack: `primera` PASS 2/2, `recarga` PASS 7/7 y `mesas` PASS 5/5.
+
+Con los arreglos de M3 y M4 (combustible desconocido y cifras que faltan), el 2026-12-06, jar de Utilities `871cacdd…` compilado con permiso de Sack: `cifras` PASS 6/6, `ritmos` PASS 7/7 y `primera` PASS 2/2.
 
 **Sin probar:** el líquido guardado de un generador de combustión colocado antes de actualizar (la base del banco no tenía
 ninguno); MariaDB; el cliente de Sack (el arte es el de siempre).

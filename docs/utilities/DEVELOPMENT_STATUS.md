@@ -17,14 +17,13 @@ Detalle en `QA.md`, «Dispositivos de la base en YAML».
 | Las tres mesas existen siempre | Hecho: sin su archivo o con otro `type`, la del jar, con aviso; la receta de la T1 existe tras reiniciar (`primera`) |
 
 ### Pendientes
-- Lo decide Sack (revisión final, M3 y M4): un combustible que deje de existir en Minecraft omite el generador entero (antes
-  solo se quitaba ese ítem), y las cifras de los generadores son obligatorias en su archivo (el spec decía que caían a las de
-  serie). Si falta o falla, el bloque se omite con aviso y sus piezas colocadas se quedan quietas, sin perder datos.
+- Arreglados después de integrar (revisión final, M3 y M4, 828 pruebas; banco `cifras` 6/6): un combustible que deje de existir en
+  Minecraft se salta con aviso y el generador sigue con los demás, y a un generador de serie al que le falte una cifra se le
+  da la del jar. Una copia con otro nombre sigue necesitando sus cifras: no hay archivo de serie del que sacarlas.
 - En un servidor de la fase 3 o posterior, el `recipes.yml` instalado trae 13 de las 15 recetas: ganan esas, y en cada arranque
   salen 13 avisos «se omite (id)» que `recipe validate` repite con el texto genérico «tiene un id no válido o reservado», aunque el
   bloque carga bien. Lo decide Sack: un texto propio para ese caso, callarlo cuando la receta es igual a la del jar, o dejarlo así.
 - Sin probar: el líquido guardado de un generador de combustión colocado antes de actualizar; MariaDB; el cliente.
-- Integrar en main (decide Sack).
 
 ### Siguiente
 La 4C (`PROJECT_PLAN.md`).

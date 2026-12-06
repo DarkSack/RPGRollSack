@@ -23,6 +23,7 @@
 #
 # Para otro panel, copia este archivo con otro nombre, cambia lo que quieras y reinicia.
 # Un campo no válido omite el bloque entero (/rpgu blocks validate).
+# Si a este archivo le falta re-per-tick, vale el de serie del jar; a una copia con otro nombre, no.
 type: solar
 enabled: true
 tier: 1

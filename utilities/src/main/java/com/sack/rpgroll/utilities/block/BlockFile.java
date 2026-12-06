@@ -33,8 +33,14 @@ public final class BlockFile {
     private static final int MAX_SLOTS = 6;
     private static final int MAX_MACHINE_TANK = 1_000_000;
 
-    /** El bloque, o el primer motivo por el que se omite; uno de los dos es null. */
-    public record Result(BlockDef def, String reason) {}
+    /**
+     * El bloque, o el primer motivo por el que se omite; uno de los dos es null. {@code unknownFuels}: los combustibles
+     * que esta versión de Minecraft no tiene y se saltaron.
+     */
+    public record Result(BlockDef def, String reason, List<String> unknownFuels) {}
+
+    /** Las cifras de un generador que, si faltan en un archivo de serie, salen del jar. */
+    private static final List<String> GENERATOR_NUMBERS = List.of("re-per-tick", "re-per-bucket", "mb-per-tick");
 
     private static final class Skip extends Exception {
         private Skip(String reason) {
@@ -59,6 +65,7 @@ public final class BlockFile {
             PumpSpec pump = null;
             Map<String, Long> numbers = new HashMap<>();
             Map<String, Long> fuels = Map.of();
+            List<String> unknownFuels = new ArrayList<>();
             long buffer = energy.applyAsLong(tier.intValue());
             switch ((String) type) {
                 case "cable" -> optional(y, numbers, "transfer", 1, MAX_TRANSFER);
@@ -68,7 +75,7 @@ public final class BlockFile {
                 }
                 case "generator_fuel" -> {
                     numbers.put("re-per-tick", number(y, "re-per-tick", null, 1, buffer, "re-per-tick"));
-                    fuels = fuels(y);
+                    fuels = fuels(y, unknownFuels);
                 }
                 case "solar" -> numbers.put("re-per-tick", number(y, "re-per-tick", null, 1, buffer, "re-per-tick"));
                 case "generator_lava" -> {
@@ -114,10 +121,19 @@ public final class BlockFile {
             Object enabled = y.get("enabled", true);
             check(enabled instanceof Boolean, "enabled");
             return new Result(new BlockDef(id, (String) type, (Boolean) enabled, tier.intValue(), names, model, modelOn,
-                    menu, inputs, outputs, (Boolean) one, tanks, pump, y, numbers, fuels), null);
+                    menu, inputs, outputs, (Boolean) one, tanks, pump, y, numbers, fuels), null, List.copyOf(unknownFuels));
         } catch (Skip e) {
-            return new Result(null, e.getMessage());
+            return new Result(null, e.getMessage(), List.of());
         }
+    }
+
+    /**
+     * Copia en {@code y} las cifras de generador que no trae desde {@code stock}, su archivo de serie del jar, si los dos
+     * son del mismo type. Solo las cifras: lo demás que falte sigue faltando.
+     */
+    public static void fillFromStock(ConfigurationSection y, ConfigurationSection stock) {
+        if (stock == null || !java.util.Objects.equals(y.get("type"), stock.get("type"))) return;
+        for (String k : GENERATOR_NUMBERS) if (!y.contains(k) && stock.contains(k)) y.set(k, stock.get(k));
     }
 
     /**
@@ -209,16 +225,21 @@ public final class BlockFile {
         if (y.contains(key)) numbers.put(key, number(y, key, null, min, max, key));
     }
 
-    /** {@code fuels}: de 1 a 64 materiales que existan, cada uno con sus ticks de quemado (1 a 1000000). */
-    private static Map<String, Long> fuels(ConfigurationSection y) throws Skip {
+    /**
+     * {@code fuels}: de 1 a 64 ítems, cada uno con sus ticks de quemado (1 a 1000000). Los que esta versión de Minecraft no
+     * tiene se saltan y van a {@code unknown}; si no queda ninguno, el bloque no vale.
+     */
+    private static Map<String, Long> fuels(ConfigurationSection y, List<String> unknown) throws Skip {
         ConfigurationSection f = y.getConfigurationSection("fuels");
         check(f != null && !f.getKeys(false).isEmpty() && f.getKeys(false).size() <= MAX_FUELS, "fuels");
         Map<String, Long> out = new LinkedHashMap<>();
         for (String k : f.getKeys(false)) {
             String name = k.trim().toUpperCase(java.util.Locale.ROOT);
-            check(org.bukkit.Material.getMaterial(name) != null, "fuels");
-            out.put(name, number(f, k, null, 1, 1_000_000, "fuels"));
+            long ticks = number(f, k, null, 1, 1_000_000, "fuels");
+            if (org.bukkit.Material.getMaterial(name) == null) unknown.add(name); // renombrado o quitado en otra versión
+            else out.put(name, ticks);
         }
+        check(!out.isEmpty(), "fuels");
         return out;
     }
 
