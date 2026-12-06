@@ -424,7 +424,7 @@ Los únicos avisos de Structures fueron los ya conocidos (`mala.yml` y la granja
 **Detalles menores diferidos.** Se contrastaron con el código los que podían afectar a objetos, archivos o avisos, no los ~80.
 
 - Ya corregidos: devolver la mesa en creativo o a un jugador desconectado, rutas `../` en `schematic`, romper una mesa cuya fila ya no existe, una colocación que no se pudo deshacer, los cambios de acceso fuera del hilo principal, el aviso al dar un acceso que ya existía, las migraciones a medias, el cierre de la base, la escritura de la clave secreta y las recargas a medias.
-- Corregidos el 2026-12-06 (rama `fix-structures-menores-135`, pruebas de unidad, sin probar en el juego):
+- Corregidos el 2026-12-06 en la 1.3.5 (rama `fix-structures-menores-135`, con pruebas de unidad; en el banco, ver «1.3.5 en el banco» más abajo):
   - Una estructura sin la clave `materials` (por ejemplo, mal escrita) ya no se carga gratis sin aviso: sale como problema «falta materials (pon [] si es gratis)». `materials: []` sigue valiendo para una estructura gratis. La documentación ya decía que `materials` es obligatoria.
   - Si falla la integración con el plugin de protección, la obra en pausa, el botón Construir, Reanudar y la mesa recolocada dicen `protect.error` («No se pudo comprobar la protección de la zona; avisa a un administrador»), no que la zona está protegida.
 - Siguen abiertos, a propósito (cuestan más de lo que arreglan):
@@ -432,6 +432,19 @@ Los únicos avisos de Structures fueron los ya conocidos (`mala.yml` y la granja
   - Un bloque vanilla igual al de la mesa puede sustituirse si se quitó la mesa desde fuera y luego cambia `fallback-block` (anotado en el código).
 
 Sin probar: un cambio de versión en el que el hash cambie de verdad, la descarga de un comprador y el jar de venta en la 26.3.
+
+### 1.3.5 en el banco (2026-12-06)
+
+Jar de desarrollo de `d89373ba` (`DEV_BUILD = true`, sha256 `b7de9c0b…`) en `structures-qa`, sobre la base v6 de la 1.3.2, que migró a la v7 al arrancar. Guiones en `E:\Dev\scratchpad\structures-20261123`: `qa135.js` (pasos `obra` y `gp`) y `copia-135/` (YAML de prueba y copia de antes).
+
+| Prueba | Resultado |
+|---|---|
+| `qa_sinmat.yml` con la clave mal escrita (`material:`) | Sale como problema: «falta materials (pon [] si es gratis)» |
+| `qa_gratis.yml` con `materials: []` | Carga sin problemas (12 estructuras, 2 con problemas: `qa_sinmat.yml` y la ya conocida `mala.yml`) |
+| Obra nueva de `caseta` y reparar 1 bloque | 9/9 |
+| Terreno de GriefPrevention de otro jugador puesto sobre una obra ya creada; el dueño, sin op, pulsa Construir | 5/5: dice «La zona de la obra está protegida para su dueño.», no el error de la integración, y la obra se queda en `READY` sin colocar bloques |
+
+El aviso `protect.error` no se pudo provocar en el banco, porque hace falta que falle el plugin de protección; lo cubren las pruebas de unidad. Después se devolvió el banco a la 1.3.2 con la base v6. En el mundo quedan la caseta en x 1502 y la mesa con su obra en x 1540, sin fila en la base.
 
 ### MySQL 8.4 de Oracle (2026-12-05)
 
