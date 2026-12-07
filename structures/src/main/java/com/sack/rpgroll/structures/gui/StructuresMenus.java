@@ -266,13 +266,31 @@ public final class StructuresMenus {
         return icon(plugin, id, null, name, lore);
     }
 
+    /** Como {@link #icon(StructuresPlugin, String, Component, List)}, con {@code amount} en la pila ({@link #stackAmount}). */
+    public static ItemStack icon(StructuresPlugin plugin, String id, Component name, List<Component> lore, int amount) {
+        return icon(plugin, id, null, name, lore, amount);
+    }
+
     /** Como {@link #icon(StructuresPlugin, String, Component, List)}; con {@code model} lleva ese modelo de ítem. */
     public static ItemStack icon(StructuresPlugin plugin, String id, String model, Component name,
                                  List<Component> lore) {
+        return icon(plugin, id, model, name, lore, 1);
+    }
+
+    /** Número que cabe en la pila de un icono: entre 1 y 99 (el texto lleva la cantidad exacta). */
+    public static int stackAmount(int n) {
+        return Math.max(1, Math.min(99, n));
+    }
+
+    private static ItemStack icon(StructuresPlugin plugin, String id, String model, Component name,
+                                  List<Component> lore, int amount) {
         ItemStack sample = id == null || id.isBlank() ? null : plugin.materials().sample(id).orElse(null);
         ItemStack out = sample == null || sample.isEmpty() ? item(Material.PAPER, name, lore) : sample.clone();
-        out.setAmount(1);
+        int n = stackAmount(amount);
         ItemMeta meta = out.getItemMeta();
+        if (n > 1) {
+            meta.setMaxStackSize(99); // una cama o una puerta no apilan: sin esto no se vería el número
+        }
         meta.displayName(plain(name));
         meta.lore(plain(lore));
         NamespacedKey key = itemModel(model, plugin.embeddedPack());
@@ -280,6 +298,7 @@ public final class StructuresMenus {
             meta.setItemModel(key);
         }
         out.setItemMeta(meta);
+        out.setAmount(n);
         return out;
     }
 

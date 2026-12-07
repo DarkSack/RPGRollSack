@@ -77,7 +77,7 @@ public final class DetailMenu extends InventoryGUI {
                 ml.add(lang.component("menu.detail.optional"));
             }
             put(MATERIALES.get(i), StructuresMenus.icon(plugin, spec.key(),
-                    StructuresMenus.materialName(plugin, spec.key()), ml));
+                    StructuresMenus.materialName(plugin, spec.key()), ml, spec.amount()));
         }
 
         if (benchId != null) {

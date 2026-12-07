@@ -58,6 +58,19 @@ class StructuresMenusTest {
                 UpgradeMenu.resultKey(new UpgradeRules.MissingItems(Map.of()), CONSTRUCTOR));
     }
 
+    @Test void stackAmountShowsTheCountUpTo99() {
+        assertEquals(74, StructuresMenus.stackAmount(74));
+        assertEquals(99, StructuresMenus.stackAmount(130));
+        assertEquals(1, StructuresMenus.stackAmount(0));
+        assertEquals(1, StructuresMenus.stackAmount(-3));
+    }
+
+    @Test void materialsIconCountsWhatIsStillMissing() {
+        assertEquals(2, MaterialsMenu.missing(0, 2));
+        assertEquals(56, MaterialsMenu.missing(74, 130));
+        assertEquals(0, MaterialsMenu.missing(3, 2));
+    }
+
     @Test void accessPaging() {
         assertEquals(1, AccessMenu.pageCount(0));
         assertEquals(1, AccessMenu.pageCount(45));

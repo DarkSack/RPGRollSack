@@ -50,6 +50,11 @@ public final class MaterialsMenu extends InventoryGUI {
         return have >= need ? Fill.FULL : have > 0 ? Fill.PARTIAL : Fill.NONE;
     }
 
+    /** Lo que aún falta de un material; es el número que lleva su icono. */
+    public static int missing(int have, int need) {
+        return Math.max(0, need - have);
+    }
+
     public static String depositKey(DepositResult r) {
         return switch (r) {
             case OK -> "deposit.done";
@@ -138,7 +143,8 @@ public final class MaterialsMenu extends InventoryGUI {
                 if (open && row.deposited() < row.required()) {
                     lore.add(lang.component("menu.materials.click"));
                 }
-                put(CONTENT.get(i), StructuresMenus.icon(plugin, key, StructuresMenus.materialName(plugin, key), lore));
+                put(CONTENT.get(i), StructuresMenus.icon(plugin, key, StructuresMenus.materialName(plugin, key), lore,
+                        missing(row.deposited(), row.required())));
             }
             if (p.state() == ProjectState.READY) {
                 put(CONSTRUIR, StructuresMenus.item(Material.IRON_PICKAXE, lang.component("menu.materials.build"),
