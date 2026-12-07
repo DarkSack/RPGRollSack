@@ -559,6 +559,45 @@ public final class ConstructionEngine {
         return failures <= 0 ? 0 : COMPLETE_BACKOFF_MS[Math.min(failures, COMPLETE_BACKOFF_MS.length) - 1];
     }
 
+    /** Propiedades con las que un panel, verja, muro o barrote se une a sus vecinos. */
+    private static final Set<String> CONNECTIONS = Set.of("north", "south", "east", "west", "up");
+
+    /**
+     * ¿Es el mismo bloque y solo cambian sus uniones ({@link #CONNECTIONS})? Pasa cuando se rompe el bloque de al
+     * lado: Minecraft suelta el panel o la verja, y al reponer el hueco sin físicas se quedaría suelto.
+     */
+    static boolean onlyConnectionsDiffer(String want, String now) {
+        if (want == null || now == null || want.equals(now)) {
+            return false;
+        }
+        int a = want.indexOf('['), b = now.indexOf('[');
+        if (a < 0 || b < 0 || !want.substring(0, a).equals(now.substring(0, b))) {
+            return false;
+        }
+        Map<String, String> x = props(want.substring(a + 1, want.length() - 1));
+        Map<String, String> y = props(now.substring(b + 1, now.length() - 1));
+        if (!x.keySet().equals(y.keySet())) {
+            return false;
+        }
+        for (Map.Entry<String, String> e : x.entrySet()) {
+            if (!e.getValue().equals(y.get(e.getKey())) && !CONNECTIONS.contains(e.getKey())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static Map<String, String> props(String list) {
+        Map<String, String> out = new HashMap<>();
+        for (String kv : list.split(",")) {
+            int eq = kv.indexOf('=');
+            if (eq > 0) {
+                out.put(kv.substring(0, eq), kv.substring(eq + 1));
+            }
+        }
+        return out;
+    }
+
     private void place(Project p, Run run, int n) {
         int cursor = p.cursor(), placed = p.placed(), skipped = p.skipped();
         int end = Math.min(run.plan.size(), cursor + n);
@@ -575,6 +614,10 @@ public final class ConstructionEngine {
                 BlockWriter.BlockInfo now = writer.read(p.world(), x, y, z);
                 if (b.data().equals(now.data())) {
                     placed += repair ? 0 : 1; // ya está (p. ej. al retomar tras una caída)
+                } else if (repair && now.data() != null
+                        && onlyConnectionsDiffer(b.data().getAsString(), now.data().getAsString())
+                        && !writer.keepsState(p.world(), x, y, z)) {
+                    writer.write(p.world(), x, y, z, b); // el vecino del hueco se une otra vez, sin gastar lo pagado
                 } else if (repair && placed >= p.repairBlocks()) {
                     skipped++; // hueco que no se pagó: nunca gratis
                 } else if (isAir(now.type()) || now.replaceable() || replace.contains(now.type())

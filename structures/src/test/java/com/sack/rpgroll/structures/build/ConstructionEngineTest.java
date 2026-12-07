@@ -1089,6 +1089,59 @@ class ConstructionEngineTest {
         assertEquals(2, dbConsumed(p));
     }
 
+    @Test void repairReconnectsANeighbourThatOnlyLostItsConnections() {
+        when(stone.getAsString()).thenReturn("minecraft:glass_pane[east=true,west=true]");
+        StructureDefinition d = def("casa", 4, 1, true, 0, 0);
+        var b = built(d);
+        writer.blocks.remove("world:" + FakeWriter.pos(103, 64, 200)); // se rompió y el panel de al lado se soltó
+        BlockData loose = data(Material.STONE);
+        when(loose.getAsString()).thenReturn("minecraft:glass_pane[east=false,west=true]");
+        writer.blocks.put("world:" + FakeWriter.pos(102, 64, 200), new BlockWriter.BlockInfo(Material.STONE, false, loose));
+        Project p = readyRepair(d, b);
+        assertEquals(1, p.repairBlocks(), "solo se cobra el hueco");
+        ConstructionEngine e = engine(service);
+        assertEquals(ConstructionEngine.StartResult.STARTED, e.start(player(p.owner()), p));
+        e.tick();
+        settle();
+        assertEquals(ProjectState.COMPLETED, p.state());
+        assertSame(stone, writer.blocks.get("world:" + FakeWriter.pos(102, 64, 200)).data(), "vuelve a unirse");
+        assertEquals(2, writer.writes);
+        assertEquals(1, p.placed(), "el vecino no gasta lo pagado");
+        assertEquals(0, p.skipped());
+    }
+
+    @Test void repairKeepsOtherStateChangesOfABlock() {
+        when(stone.getAsString()).thenReturn("minecraft:oak_door[open=false]");
+        StructureDefinition d = def("casa", 4, 1, true, 0, 0);
+        var b = built(d);
+        writer.blocks.remove("world:" + FakeWriter.pos(103, 64, 200));
+        BlockData open = data(Material.STONE);
+        when(open.getAsString()).thenReturn("minecraft:oak_door[open=true]");
+        BlockWriter.BlockInfo opened = new BlockWriter.BlockInfo(Material.STONE, false, open);
+        writer.blocks.put("world:" + FakeWriter.pos(102, 64, 200), opened);
+        Project p = readyRepair(d, b);
+        ConstructionEngine e = engine(service);
+        e.start(player(p.owner()), p);
+        e.tick();
+        settle();
+        assertEquals(ProjectState.COMPLETED, p.state());
+        assertSame(opened, writer.blocks.get("world:" + FakeWriter.pos(102, 64, 200)), "una puerta abierta se queda");
+        assertEquals(1, p.skipped());
+    }
+
+    @Test void onlyConnectionsDifferComparesTheBlockString() {
+        assertTrue(ConstructionEngine.onlyConnectionsDiffer("minecraft:glass_pane[east=true,west=true]",
+                "minecraft:glass_pane[east=false,west=true]"));
+        assertTrue(ConstructionEngine.onlyConnectionsDiffer("minecraft:cobblestone_wall[east=low,up=true]",
+                "minecraft:cobblestone_wall[east=none,up=false]"));
+        assertFalse(ConstructionEngine.onlyConnectionsDiffer("minecraft:glass_pane[east=true]",
+                "minecraft:iron_bars[east=false]"), "otro bloque");
+        assertFalse(ConstructionEngine.onlyConnectionsDiffer("minecraft:oak_fence[east=true,waterlogged=false]",
+                "minecraft:oak_fence[east=false,waterlogged=true]"), "con agua no es solo la unión");
+        assertFalse(ConstructionEngine.onlyConnectionsDiffer("minecraft:stone", "minecraft:stone"));
+        assertFalse(ConstructionEngine.onlyConnectionsDiffer(null, "minecraft:glass_pane[east=true]"));
+    }
+
     @Test void repairCompletionCreatesNoNewBuild() {
         StructureDefinition d = def("casa", 4, 1, true, 0, 0);
         var b = built(d);
