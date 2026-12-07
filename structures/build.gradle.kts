@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "1.3.5"
+version = "1.3.6"
 
 base.archivesName.set("RPGRoll-Structures")
 
