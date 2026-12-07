@@ -487,7 +487,19 @@ Al terminar se rompió la mesa, se borró la construcción con `/structuresadmin
 | Obra en BUILDING o PAUSED: nadie rompe, pone, usa cubos, abre ni pisa bloques de su caja, y las explosiones no le quitan bloques. `rpgrollstructures.bypass` se salta la regla. Mensaje `project.site-protected` | `SiteGuardTest` (5), `siteAtFindsOnlyProjectsUnderConstruction` |
 | Reparar vuelve a escribir, sin cobrar, los bloques de la obra que solo cambian sus uniones (north, south, east, west, up). Una puerta abierta u otro estado se respetan | `repairReconnectsANeighbourThatOnlyLostItsConnections`, `repairKeepsOtherStateChangesOfABlock`, `onlyConnectionsDifferComparesTheBlockString` |
 
-Suite de Structures: 583/583. Sin probar todavía en el juego. No cubre pistones, mobs que pisan cultivos ni bloques que caen dentro de la caja.
+Suite de Structures: 583/583. No cubre pistones, mobs que pisan cultivos ni bloques que caen dentro de la caja.
+
+**En el banco con bots (2026-12-06):** jar dev de 8d2e3c35 (sha256 `4aba459d…`) en `structures-qa` (Paper 26.1.2), con `qa136.js` (`copia-136/generar.py`).
+
+| Prueba | Resultado |
+|---|---|
+| Ficha de `casa_madera` | La pila enseña 74 tablones de roble, 81 de piedra, 25 losas, 12 troncos y 99 para los 130 de abeto; la cama, 1 |
+| Menú de materiales | Empieza con lo que falta (74, 99...); tras depositar 10 tablones pasa a 64; con todo depositado, cada icono enseña 1 |
+| Obra en marcha (96 de 337 puestos) | Otro jugador sin op no rompe el bloque de abajo ni pone encima: el bloque sigue y le sale «Esa obra está a medias…». Al terminar (337/337, 0 omitidos) ya lo rompe sin aviso |
+| Dueño rompiendo la obra en marcha | No se comprobó: la obra ya había terminado cuando lo intentó (en el banco tarda unos segundos). El código no distingue al dueño |
+| Reparar tablón, panel y tablón de la fachada | El panel vecino quedó con `east=false`. «3 bloques»; terminó con 3 colocados, 0 omitidos, y el panel volvió a `east=true` |
+
+Resultado: 16/17 y 8/8. Después se devolvió el banco a la 1.3.2 con su carpeta del plugin idéntica a la copia (`copia-136/antes`). La casa de prueba en 1602,-60,296 se quedó en el mundo del banco. Falta verlo con el cliente de Sack (iconos con número y el aviso en pantalla).
 
 ### MySQL 8.4 de Oracle (2026-12-05)
 
