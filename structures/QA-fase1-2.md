@@ -462,6 +462,33 @@ El aviso sin licencia dice «Si compraste en voxel.shop, descarga el jar desde t
 
 **Descarga de pago:** `POST /api/download` con la licencia interna y la versión 1.3.5 devuelve 200 y un enlace firmado de Supabase. El archivo baja como `RPGRoll-Structures-1.3.5.jar`, con 2415582 bytes y sha256 `63d4e17e…`, igual que el jar de venta compilado.
 
+### 1.3.5 en main con el cliente (2026-12-06)
+
+Jar de venta 1.3.5 con la licencia verificada, en Paper 26.1.2 con SQLite. Cliente de Minecraft 26.3 con la cuenta DarkSack, en `creativo` y en modo supervivencia. Antes se copiaron el jugador, la carpeta de plugins y la base (`/srv/sackito/backups/antes-prueba-cliente-structures-135-20261206-1821`) y el terreno (17 136 bloques, a y=100).
+
+| Prueba | Resultado |
+|---|---|
+| Mesa y menús | La mesa Constructor se ve con su modelo. La ayuda de la primera vez, el centro, el catálogo, la ficha, la vista previa, los materiales, «Mis construcciones» y la confirmación salen con su fondo |
+| Obra de la casa de madera | Cuatro flores bloqueaban el sitio y se quitaron. El depósito tomó los materiales exactos («¡Ya está todo!») y la obra terminó con 337 de 337 y 0 omitidos. La obra y la construcción guardan 4790 |
+| Reparar | Se quitaron por consola el tablón de 147, el panel de 148 y el tablón de 153 (y=-58, z=148): «Faltan 3 de 337 bloques». Pidió 2 tablones y 1 panel, los tres bloques volvieron y terminó en `COMPLETED`, con 3 colocados y **1 omitido** |
+| Romper la mesa | Suelta la mesa y no queda su fila en la base |
+
+**Fallo visual de la reparación (no es de la 1.3.5):** el omitido es el panel de 152. Al quitar el tablón de 153, Minecraft le cambió el estado a `east=false`. La reparación solo cuenta los huecos, escribe sin avisar a los vecinos y no pisa un bloque que ya no coincide. Así que el panel quedó sin unir a la pared y la ventana se ve abierta por ese lado. Pasa con cualquier panel, verja, muro o barrote junto a un bloque que se repara. Arreglo posible: tras reparar, volver a escribir los bloques de la obra que solo difieren en el estado (mismo material, sin contenido), sin cobrarlos.
+
+Sack también vio que los iconos de materiales no muestran la cantidad (solo sale en el texto al pasar el ratón) y que nada impide tocar una obra a medias. Los tres puntos se arreglan en la 1.3.6 (abajo).
+
+Al terminar se rompió la mesa, se borró la construcción con `/structuresadmin delete` y se restauró el terreno (idéntico a la copia, 17 136 bloques; las 4 entidades de la zona siguen). El jugador volvió al lobby en creativo, con el mismo inventario, cofre de ender, experiencia, vida y efectos, y sin logros ni recetas nuevos. En la base solo queda historial: 2 obras `COMPLETED` (una de reparación), 13 filas de materiales y 129 del ledger. Sin avisos ni errores nuevos en el registro, y TPS de 20,0.
+
+### 1.3.6: cantidades, obra protegida y paneles (2026-12-06)
+
+| Cambio | Pruebas |
+|---|---|
+| La ficha muestra en la pila de cada material lo que pide, y el menú de materiales lo que falta, hasta 99 (el texto sigue con la cantidad exacta). Las camas y puertas suben su tope a 99 para que se vea el número | `stackAmountShowsTheCountUpTo99`, `materialsIconCountsWhatIsStillMissing` |
+| Obra en BUILDING o PAUSED: nadie rompe, pone, usa cubos, abre ni pisa bloques de su caja, y las explosiones no le quitan bloques. `rpgrollstructures.bypass` se salta la regla. Mensaje `project.site-protected` | `SiteGuardTest` (5), `siteAtFindsOnlyProjectsUnderConstruction` |
+| Reparar vuelve a escribir, sin cobrar, los bloques de la obra que solo cambian sus uniones (north, south, east, west, up). Una puerta abierta u otro estado se respetan | `repairReconnectsANeighbourThatOnlyLostItsConnections`, `repairKeepsOtherStateChangesOfABlock`, `onlyConnectionsDifferComparesTheBlockString` |
+
+Suite de Structures: 583/583. Sin probar todavía en el juego. No cubre pistones, mobs que pisan cultivos ni bloques que caen dentro de la caja.
+
 ### MySQL 8.4 de Oracle (2026-12-05)
 
 Imagen oficial `mysql:8.4` (8.4.13, sha `dda33f32…`) con la configuración de fábrica: usuario creado con `caching_sha2_password`, modo estricto y `utf8mb4_0900_ai_ci`. Contenedor `structures-oracle-db` en `127.0.0.1:3307` y Paper `structures-mysql` sobre copias del mundo y de la carpeta del plugin de `structures-qa`. Guiones en `E:\Dev\scratchpad\structures-20261123\copia-oracle` (`montar.sh`, `pasos.sh`, `pasos2.sh`, `m.sh`) y `qa10o.js`.
