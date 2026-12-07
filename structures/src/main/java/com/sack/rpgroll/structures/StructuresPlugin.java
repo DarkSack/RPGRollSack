@@ -45,6 +45,7 @@ import com.sack.rpgroll.structures.protect.AreaGuards;
 import com.sack.rpgroll.structures.project.Project;
 import com.sack.rpgroll.structures.project.ProjectService;
 import com.sack.rpgroll.structures.project.RepairScans;
+import com.sack.rpgroll.structures.project.SiteGuard;
 import com.sack.rpgroll.structures.storage.ProjectRepository;
 import com.sack.rpgroll.structures.storage.WorkbenchRepository;
 import com.sack.rpgroll.structures.workbench.BenchOpener;
@@ -261,6 +262,7 @@ public class StructuresPlugin extends JavaPlugin {
         Bukkit.getScheduler().runTaskTimer(this, preview::scanTick, 1L, 1L);
         blocks = new WorkbenchBlocks(this, service, items, display, lang);
         getServer().getPluginManager().registerEvents(blocks, this);
+        getServer().getPluginManager().registerEvents(new SiteGuard(projects, lang), this);
         benchOpener((player, bench) -> new CenterMenu(player, this, bench).open());
         verifyLoadedChunks();
         // item:/mueble: solo existen cuando RPGRoll-Items/Furniture registran sus Things.Give: un módulo que se

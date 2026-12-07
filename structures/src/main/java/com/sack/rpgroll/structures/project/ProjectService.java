@@ -186,6 +186,21 @@ public final class ProjectService {
         return new ArrayList<>(byId.values());
     }
 
+    /** Hilo principal. La obra a medias (BUILDING o PAUSED) cuya caja tiene ese bloque, si hay una. */
+    public Optional<Project> siteAt(String world, int x, int y, int z) {
+        for (Map.Entry<UUID, Placed> e : boxes.entrySet()) {
+            Placed at = e.getValue();
+            if (!at.world().equals(world) || !at.box().contains(x, y, z)) {
+                continue;
+            }
+            Project p = byId.get(e.getKey());
+            if (p != null && (p.state() == ProjectState.BUILDING || p.state() == ProjectState.PAUSED)) {
+                return Optional.of(p);
+            }
+        }
+        return Optional.empty();
+    }
+
     public List<Project> ofPlayer(UUID owner) {
         return new ArrayList<>(byId.values().stream().filter(p -> p.owner().equals(owner)).toList());
     }

@@ -84,6 +84,21 @@ class ProjectServiceTest {
         assertEquals(List.of(p), service.ofPlayer(owner));
     }
 
+    @Test void siteAtFindsOnlyProjectsUnderConstruction() {
+        Project p = service.create(bench, def(), owner, origin, Rotation.NONE).join();
+        assertTrue(service.siteAt("world", 11, 64, 21).isEmpty(), "esperando materiales: aún no hay nada puesto");
+        p.setState(ProjectState.BUILDING);
+        assertEquals(p.id(), service.siteAt("world", 11, 64, 21).orElseThrow().id());
+        assertEquals(p.id(), service.siteAt("world", 13, 64, 22).orElseThrow().id(), "la esquina cuenta");
+        assertTrue(service.siteAt("world", 14, 64, 21).isEmpty());
+        assertTrue(service.siteAt("world", 11, 65, 21).isEmpty());
+        assertTrue(service.siteAt("otro", 11, 64, 21).isEmpty());
+        p.setState(ProjectState.PAUSED);
+        assertTrue(service.siteAt("world", 11, 64, 21).isPresent(), "en pausa sigue a medias");
+        p.setState(ProjectState.COMPLETED);
+        assertTrue(service.siteAt("world", 11, 64, 21).isEmpty());
+    }
+
     @Test void oneActiveProjectPerBench() {
         service.create(bench, def(), owner, origin, Rotation.NONE).join();
         assertThrows(IllegalStateException.class, () -> service.create(bench, def(), owner, origin, Rotation.NONE));

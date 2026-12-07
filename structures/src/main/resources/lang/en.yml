@@ -427,6 +427,7 @@ integrations:
     broken: "failed to talk to the plugin (see the console)"
     no-economy: "there is no economy provider"
 project:
+  site-protected: "&cThat build is not finished: it cannot be touched until it is done."
   paused:
     protected: "&eBuild paused: the area is protected for its owner. Press Resume once building there is allowed."
     bench: "&eBuild paused: its workbench is gone."

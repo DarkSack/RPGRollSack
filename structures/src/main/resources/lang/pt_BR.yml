@@ -427,6 +427,7 @@ integrations:
     broken: "falhou ao falar com o plugin (veja o console)"
     no-economy: "não há provedor de economia"
 project:
+  site-protected: "&cEssa obra está pela metade: não dá para mexer nela até terminar."
   paused:
     protected: "&eObra pausada: a área está protegida para o dono. Clique em Retomar quando der para construir lá."
     bench: "&eObra pausada: a mesa dela não existe mais."
