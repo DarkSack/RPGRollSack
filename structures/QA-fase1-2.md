@@ -431,7 +431,7 @@ Los únicos avisos de Structures fueron los ya conocidos (`mala.yml` y la granja
   - Tras una caída real durante una reparación, se puede superar lo pagado en lo escrito durante ~1 s.
   - Un bloque vanilla igual al de la mesa puede sustituirse si se quitó la mesa desde fuera y luego cambia `fallback-block` (anotado en el código).
 
-Sin probar: un cambio de versión en el que el hash cambie de verdad, la descarga de un comprador y el jar de venta en la 26.3.
+Probados el 2026-12-06, ver «Hash real, jar de venta en la 26.3 y descarga de pago» más abajo.
 
 ### 1.3.5 en el banco (2026-12-06)
 
@@ -445,6 +445,22 @@ Jar de desarrollo de `d89373ba` (`DEV_BUILD = true`, sha256 `b7de9c0b…`) en `s
 | Terreno de GriefPrevention de otro jugador puesto sobre una obra ya creada; el dueño, sin op, pulsa Construir | 5/5: dice «La zona de la obra está protegida para su dueño.», no el error de la integración, y la obra se queda en `READY` sin colocar bloques |
 
 El aviso `protect.error` no se pudo provocar en el banco, porque hace falta que falle el plugin de protección; lo cubren las pruebas de unidad. Después se devolvió el banco a la 1.3.2 con la base v6. En el mundo quedan la caseta en x 1502 y la mesa con su obra en x 1540, sin fila en la base.
+
+### Hash real, jar de venta en la 26.3 y descarga de pago (2026-12-06)
+
+**Hash real: no se puede provocar con las versiones que hay.** Se compararon los informes de bloques de vanilla (`--reports` de `mojang_26.1.2.jar` y `mojang_26.3.jar`; `E:\Dev\scratchpad\structures-20261123\hash-real\diff.py`). Ningún bloque cambia sus propiedades ni sus valores; la 26.3 solo añade 118 bloques. Como el hash usa `getAsString()`, ninguna estructura cambia de hash entre estas versiones. El arreglo de la 1.3.3 solo actuará con una versión futura que cambie algún bloque; sigue cubierto por la simulación.
+
+**Jar de venta 1.3.5 en Paper 26.3 (262):** banco `structures-venta263` (copia de `structures-qa`, `venta-263/preparar.sh`), sin `-Drpgroll.devmode`, sin los jars de desarrollo de Guilds y Traps y sin WorldEdit 7.4.5. La JVM confía en la raíz de Norton, que inspecciona TLS.
+
+| Prueba | Resultado |
+|---|---|
+| Sin `license.yml` | Arranca; Structures y SackResourcePack se desactivan con el aviso de licencia |
+| Con la licencia interna del autor | Verifica contra la tienda y se activa; migra la base v6 → v7; catálogo de 10 con solo el problema conocido de `mala.yml`; `structuresadmin validate` responde |
+| Tienda | La licencia pasa de 2 a 3 servidores (el banco queda registrado) |
+
+El aviso sin licencia dice «Si compraste en voxel.shop, descarga el jar desde tu panel de compras»: no sirve a quien compra en la tienda propia (texto del módulo de licencias, común a todos los plugins).
+
+**Descarga de pago:** `POST /api/download` con la licencia interna y la versión 1.3.5 devuelve 200 y un enlace firmado de Supabase. El archivo baja como `RPGRoll-Structures-1.3.5.jar`, con 2415582 bytes y sha256 `63d4e17e…`, igual que el jar de venta compilado.
 
 ### MySQL 8.4 de Oracle (2026-12-05)
 
