@@ -38,6 +38,7 @@ class DatapackContentTest {
         assertEquals(List.of(NBT_PATH, TAG, STRUCTURE, SET, POOL),
                 List.copyOf(DatapackContent.filesFor(Naturals.crypt(), true, NBT).keySet()));
         assertEquals(TAG, DatapackContent.biomeTagPath("forgotten_crypt"));
+        assertEquals(List.of(NBT_PATH, TAG, STRUCTURE, SET, POOL), DatapackContent.pathsFor("forgotten_crypt"));
     }
 
     @Test

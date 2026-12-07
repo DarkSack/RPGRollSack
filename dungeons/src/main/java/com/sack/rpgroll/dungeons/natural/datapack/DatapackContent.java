@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.regex.Pattern;
 
 /**
  * Los archivos del datapack de una ruina natural, con el mismo formato que se probó en 26.1.2 y 26.3 (diseño §9).
@@ -25,6 +26,9 @@ public final class DatapackContent {
             + "    \"description\": \"RPGRoll-Dungeons: ruinas naturales\",\n"
             + "    \"min_format\": [101, 0],\n    \"max_format\": [121, 0]\n  }\n}\n";
 
+    /** Ids que sirven como ruta de recurso y como clave del manifiesto: otro id impediría arrancar al servidor. */
+    public static final Pattern SAFE_ID = Pattern.compile("[a-z0-9_]{1,64}");
+
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final String DATA = "data/" + NAMESPACE + "/";
 
@@ -35,12 +39,33 @@ public final class DatapackContent {
     public static SortedMap<String, byte[]> filesFor(NaturalDefinition n, boolean active, byte[] template) {
         String id = n.id();
         SortedMap<String, byte[]> files = new TreeMap<>();
-        files.put(DATA + "structure/" + id + ".nbt", template);
+        files.put(nbtPath(id), template);
         files.put(biomeTagPath(id), biomeTag(active ? n.biomes() : List.of()));
-        files.put(DATA + "worldgen/template_pool/" + id + "/start.json", json(pool(id)));
-        files.put(DATA + "worldgen/structure/" + id + ".json", json(structure(n)));
-        files.put(DATA + "worldgen/structure_set/" + id + ".json", json(structureSet(n)));
+        files.put(poolPath(id), json(pool(id)));
+        files.put(structurePath(id), json(structure(n)));
+        files.put(structureSetPath(id), json(structureSet(n)));
         return files;
+    }
+
+    /** Las rutas de {@link #filesFor}, en el mismo orden. */
+    public static List<String> pathsFor(String id) {
+        return List.of(nbtPath(id), biomeTagPath(id), structurePath(id), structureSetPath(id), poolPath(id));
+    }
+
+    private static String nbtPath(String id) {
+        return DATA + "structure/" + id + ".nbt";
+    }
+
+    private static String poolPath(String id) {
+        return DATA + "worldgen/template_pool/" + id + "/start.json";
+    }
+
+    private static String structurePath(String id) {
+        return DATA + "worldgen/structure/" + id + ".json";
+    }
+
+    private static String structureSetPath(String id) {
+        return DATA + "worldgen/structure_set/" + id + ".json";
     }
 
     public static String biomeTagPath(String id) {
