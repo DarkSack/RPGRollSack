@@ -499,7 +499,20 @@ Suite de Structures: 583/583. No cubre pistones, mobs que pisan cultivos ni bloq
 | Dueño rompiendo la obra en marcha | No se comprobó: la obra ya había terminado cuando lo intentó (en el banco tarda unos segundos). El código no distingue al dueño |
 | Reparar tablón, panel y tablón de la fachada | El panel vecino quedó con `east=false`. «3 bloques»; terminó con 3 colocados, 0 omitidos, y el panel volvió a `east=true` |
 
-Resultado: 16/17 y 8/8. Después se devolvió el banco a la 1.3.2 con su carpeta del plugin idéntica a la copia (`copia-136/antes`). La casa de prueba en 1602,-60,296 se quedó en el mundo del banco. Falta verlo con el cliente de Sack (iconos con número y el aviso en pantalla).
+Resultado: 16/17 y 8/8. Después se devolvió el banco a la 1.3.2 con su carpeta del plugin idéntica a la copia (`copia-136/antes`). La casa de prueba en 1602,-60,296 se quedó en el mundo del banco.
+
+**Con el cliente de Sack (2026-12-06, Minecraft 26.3, DarkSack sin op y en supervivencia):** el mismo jar en `structures-qa`. Para tener tiempo de probar la obra en marcha, `casa_madera.yml` del banco se dejó a 2 bloques por ciclo de 20 ticks (`copia-136/casa_lenta.yml`).
+
+| Prueba | Resultado |
+|---|---|
+| Ficha de `casa_madera` | Se ven los números en las pilas: 99, 81, 74, 25, 12 y 8; el resto, sin número. El texto del abeto dice «Hacen falta: 130» |
+| Menú de materiales | Empieza con lo que falta (99, 81, 74, 25, 12, 8); tras «Depositar todo», cada icono queda sin número y sale «¡Ya está todo! Pulsa Construir» |
+| El dueño pica la obra en marcha (50 de 337 puestos) | El bloque no se rompe y sale «Esa obra está a medias: no se puede tocar hasta que termine.» Con el clic mantenido el aviso sale una vez por intento (dos líneas) |
+| El dueño pone piedra encima del suelo de la obra | No se pone (sigue con 4 en la mano) y sale el mismo aviso |
+| Obra terminada | 337 colocados, 0 omitidos |
+| Reparar tablón, panel y tablón de la fachada (quitados por rcon) | El panel vecino quedó con `east=false`. La mesa pide 2 tablones y 1 panel; terminó con 3 colocados, 0 omitidos, y el panel volvió a `east=true`. Las dos ventanas se ven unidas al marco |
+
+Resultado: todo como se esperaba. De paso se vio que «Terminada:» en «Mis construcciones» enseña la hora en UTC (05:53 en vez de las 23:53 locales); viene de antes de la 1.3.6. Después se devolvió el banco a la 1.3.2 (apagado) con su carpeta del plugin idéntica a `copia-136/antes` (se borró el respaldo `data-6-20261207-054717-886.db` que hizo la 1.3.6). La casa de prueba en 1676,-60,299 y la mesa en 1680,-60,297 se quedaron en el mundo del banco; DarkSack volvió a op y a creativo.
 
 ### MySQL 8.4 de Oracle (2026-12-05)
 
