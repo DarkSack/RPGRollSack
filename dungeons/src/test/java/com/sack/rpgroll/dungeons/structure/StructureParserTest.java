@@ -1,10 +1,10 @@
 package com.sack.rpgroll.dungeons.structure;
 
-import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -70,9 +70,7 @@ class StructureParserTest {
         assertEquals(2, def.height());
         assertEquals(2, def.depth());
         assertEquals(2, def.width());
-        assertEquals(Material.STONE, def.palette().get('S'));
-        assertEquals(Material.AIR, def.palette().get('.'));
-        assertEquals(Material.AIR, def.palette().get(' '));
+        assertEquals("minecraft:stone", def.palette().get('S'));
     }
 
     @Test
@@ -119,5 +117,43 @@ class StructureParserTest {
         assertEquals(1, def.anchorX());
         assertEquals(2, def.anchorY());
         assertEquals(3, def.anchorZ());
+    }
+
+    private StructureDefinition customWithPalette(String paletteLine) {
+        return parser.parse(load("id: crypt-room\nsource: CUSTOM\npalette:\n  " + paletteLine + "\n"));
+    }
+
+    @Test
+    void paletteAcceptsBlockState() {
+        StructureDefinition def = customWithPalette("S: \"minecraft:stone_brick_stairs[facing=north,half=bottom]\"");
+        assertEquals("minecraft:stone_brick_stairs[facing=north,half=bottom]", def.palette().get('S'));
+    }
+
+    @Test
+    void paletteMaterialNameIsNormalized() {
+        assertEquals("minecraft:glowstone", customWithPalette("G: GLOWSTONE").palette().get('G'));
+    }
+
+    @Test
+    void paletteStateWithoutNamespace() {
+        assertEquals("minecraft:chest[facing=south]",
+                customWithPalette("C: \"chest[facing=south]\"").palette().get('C'));
+    }
+
+    @Test
+    void paletteRejectsUnknownBlock() {
+        assertFalse(customWithPalette("X: NOT_A_BLOCK").palette().containsKey('X'));
+    }
+
+    @Test
+    void paletteRejectsOtherNamespace() {
+        assertFalse(customWithPalette("M: \"mymod:thing\"").palette().containsKey('M'));
+    }
+
+    @Test
+    void dotAndSpaceAreAir() {
+        StructureDefinition def = customWithPalette("S: STONE");
+        assertEquals("minecraft:air", def.palette().get('.'));
+        assertEquals("minecraft:air", def.palette().get(' '));
     }
 }

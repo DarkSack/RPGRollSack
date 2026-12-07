@@ -31,7 +31,11 @@ public record StructureDefinition(
         int anchorX,
         int anchorY,
         int anchorZ,
-        Map<Character, Material> palette,
+        /**
+         * Carácter → estado de bloque normalizado ({@code minecraft:<id>} o {@code minecraft:<id>[k=v,...]}).
+         * {@code '.'} y {@code ' '} son {@code minecraft:air}.
+         */
+        Map<Character, String> palette,
         /** {@code layers.get(y).get(z)} es una fila de texto, un carácter por bloque en X — piso primero (y=0). */
         List<List<String>> layers) implements RPGContent {
 }

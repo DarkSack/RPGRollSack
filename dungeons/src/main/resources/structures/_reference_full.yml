@@ -16,14 +16,16 @@ source: CUSTOM               # CUSTOM (paleta+capas, esta) o NATIVE (.nbt de Str
 # está al nivel del piso — es el caso normal.
 anchor: { x: 1, y: 0, z: 1 }
 
-# Un carácter → un Material. '.' y ' ' ya son AIR aunque no los declares aquí.
-# Evitá materiales con orientación (puertas, escaleras, antorchas de pared,
-# camas...) — el motor los pega con setType() plano, sin BlockData, así que
-# tú tienes que reponer la orientación a mano después de pegar si la necesitas.
+# Un carácter → un bloque. Vale un material (STONE_BRICKS) o un estado de bloque completo
+# ("minecraft:oak_stairs[facing=north,half=bottom]"), con o sin "minecraft:". Así una estructura
+# puede llevar escaleras, puertas o cofres orientados; al pegarla girada, el estado gira con ella.
+# '.' y ' ' ya son aire aunque no los declares aquí. En una ruina natural (naturals/), '.' vacía
+# el terreno y ' ' lo deja como esté.
 palette:
   '#': STONE_BRICKS
   '.': AIR
   'G': GLOWSTONE
+  'S': "minecraft:stone_brick_stairs[facing=north,half=bottom]"   # estado de bloque completo
 
 # layers[y] es una lista de filas (una por z), cada fila un string (un
 # carácter por bloque en x). El piso (y=0) va primero — el motor pega capa

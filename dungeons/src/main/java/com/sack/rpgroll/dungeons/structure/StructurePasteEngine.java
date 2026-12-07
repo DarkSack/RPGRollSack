@@ -2,9 +2,10 @@ package com.sack.rpgroll.dungeons.structure;
 
 import com.sack.rpgroll.dungeons.structure.schematic.SchematicBridge;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.block.structure.Mirror;
 import org.bukkit.block.structure.StructureRotation;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -14,7 +15,9 @@ import org.bukkit.util.BlockVector;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -53,6 +56,7 @@ public class StructurePasteEngine {
         int baseY = origin.getBlockY();
         int baseZ = origin.getBlockZ();
 
+        Map<Character, BlockData> blocks = blockDataFor(def, rotation, mirror);
         List<List<String>> layers = def.layers();
 
         for (int y = 0; y < layers.size(); y++) {
@@ -65,21 +69,45 @@ public class StructurePasteEngine {
 
                 for (int x = 0; x < row.length(); x++) {
 
-                    Material material = def.palette().get(row.charAt(x));
+                    BlockData data = blocks.get(row.charAt(x));
 
-                    if (material == null) {
+                    if (data == null) {
                         continue;
                     }
 
                     int[] rel = transform(x - def.anchorX(), z - def.anchorZ(), rotation, mirror);
 
                     world.getBlockAt(baseX + rel[0], baseY + (y - def.anchorY()), baseZ + rel[1])
-                            .setType(material, false);
+                            .setBlockData(data, false);
                 }
             }
         }
 
         return true;
+    }
+
+    /**
+     * Cada carácter de la paleta a su bloque, ya girado y en espejo. Un estado que Paper no acepta se salta, con
+     * un aviso por carácter.
+     */
+    private Map<Character, BlockData> blockDataFor(StructureDefinition def, StructureRotation rotation,
+            Mirror mirror) {
+
+        Map<Character, BlockData> blocks = new HashMap<>();
+
+        for (Map.Entry<Character, String> entry : def.palette().entrySet()) {
+            try {
+                BlockData data = Bukkit.createBlockData(entry.getValue());
+                data.mirror(mirror);
+                data.rotate(rotation);
+                blocks.put(entry.getKey(), data);
+            } catch (IllegalArgumentException e) {
+                dungeonsPlugin.getLogger().warning("✘ Estructura '" + def.id() + "': el bloque '" + entry.getValue()
+                        + "' (carácter '" + entry.getKey() + "') no es válido y no se pega.");
+            }
+        }
+
+        return blocks;
     }
 
     /** Rotación/espejo 2D sobre el plano X/Z, mismas convenciones que {@link StructureRotation}/{@link Mirror}. */
