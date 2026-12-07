@@ -1,0 +1,64 @@
+# Referencia completa de una ruina natural (naturals/<id>.yml). Este archivo no se carga: los que
+# empiezan por "_" se ignoran. Cópialo con otro nombre para crear una ruina.
+#
+# Una ruina natural es una estructura de structures/ que Minecraft coloca sola en chunks NUEVOS,
+# con un datapack que Dungeons escribe en <mundo principal>/datapacks/rpgroll-dungeons/. Los chunks
+# que ya existen no se tocan nunca. Minecraft lee el datapack al arrancar: cualquier cambio en este
+# archivo necesita un REINICIO del servidor (/dungeonadmin reload no basta para la generación).
+
+id: reference_full
+enabled: true                       # false: deja de salir y las ruinas que ya existen no despiertan
+display-name: "&7Ruina de ejemplo"
+
+# Estructura de structures/. Vale NATIVE (.nbt) o CUSTOM (paleta y capas). Una SCHEMATIC (.schem) no
+# vale: pégala con WorldEdit e impórtala a .nbt. En una CUSTOM, '.' vacía el terreno y ' ' lo deja.
+structure: reference_full
+
+# Biomas donde puede salir, o etiquetas de biomas con "#". También deciden la dimensión: un bioma del
+# Nether hace que salga en el Nether. Un bioma que no existe se ignora (y /dungeonadmin validate avisa).
+biomes:
+  - "#minecraft:is_forest"
+  - minecraft:plains
+
+# Rareza, en chunks (16 bloques). El mundo se divide en una rejilla de "spacing" × "spacing" chunks y
+# en cada casilla puede salir una. "separation" es la distancia mínima entre dos y tiene que ser menor
+# que "spacing". Por defecto: 32 y la mitad de spacing.
+spacing: 40
+separation: 16
+
+# Con la misma semilla de mundo, el mismo salt da las mismas ruinas en los mismos sitios. 0 = uno
+# derivado del id. Cambiarlo mueve todas las ruinas que aún no se han generado.
+salt: 0
+
+placement:
+  type: surface                     # surface: sobre el terreno | fixed-height: a una altura fija
+  sink: 0                           # surface: bloques que se hunde bajo la superficie
+  # min-y: 0                        # fixed-height: rango de altura donde empieza (por defecto 0 a 60)
+  # max-y: 60
+
+# Cómo se asienta en el terreno: none | beard_thin | beard_box | bury | encapsulate.
+# Por defecto beard_thin en superficie (rellena por debajo) y bury a altura fija (la entierra).
+terrain: beard_thin
+
+# Opcional: no salir a menos de "chunks" (1 a 16) de otro conjunto de estructuras.
+avoid:
+  structure-set: minecraft:villages
+  chunks: 6
+
+# Despiertan cuando un jugador entra en la ruina. Mientras vivan, los cofres de la ruina no se pueden
+# abrir, romper, vaciar con tolvas ni volar. Al morir el último, la ruina queda despejada.
+# Sin guardianes, la ruina no tiene cofres cerrados.
+guardians:
+  - entity: SKELETON                # una criatura vanilla (EntityType)
+    amount: 3
+  - mob: forest_goblin              # una criatura de RPGRoll-Mobs...
+    fallback: ZOMBIE                # ...y la vanilla que sale si no existe
+    amount: 2
+
+# Tabla de botín para los cofres y barriles de la ruina que estén vacíos. Vale cualquier tabla del
+# servidor (vanilla o de un datapack). Sin ella, los cofres quedan como vengan en la estructura.
+loot-table: minecraft:chests/simple_dungeon
+
+# never: una vez despejada, no vuelve a armarse. Una duración ("12h", "7d"): pasado ese tiempo,
+# vuelven los guardianes y los cofres vacíos se rellenan.
+respawn: never
