@@ -284,3 +284,42 @@ Para probar Nether y altura fija se usa una natural de prueba en el banco, no un
 - Cómo se generaliza `SpawnSpots` y cómo se reparte el trabajo por ticks para no causar lag.
 - Detalles del JSON del datapack que la prueba del paso 1 obligue a cambiar (formato, campos por versión).
 - El diseño fino de la Cripta dentro de lo descrito en §5.7.
+
+## 9. Resultado de la prueba del datapack (2026-12-06)
+
+Banco `E:\Dev\scratchpad\dungeons-fase2-qa` (contenedores `dungeons-fase2-qa` y `dungeons-fase2-qa263`), mundo normal
+con semilla 20261206, datapack escrito a mano con el JSON de la tarea 4 del plan. Plantillas de prueba: `spike_big`
+(64×16×64, superficie, `start_height` −4, `beard_thin`) y `spike_small` (9×5×9, altura fija 40–60, `bury`).
+
+| Comprobación | 26.1.2-74 | 26.3-262 |
+|---|---|---|
+| El datapack carga solo («Found new data pack … loading it automatically») | sí | sí |
+| `locate structure rpgroll_dungeons:<id>` | sí | sí |
+| La pieza de 64×64 sale entera en varios chunks | sí (x 16..79, z 0..63) | sí, en el mismo sitio |
+| Hundida: suelo de la pieza y=67, terreno al lado y=66 | sí | sí |
+| Altura fija: `spike_small` a y=50 | sí | sí |
+| Un bioma inexistente con `"required": false` no da error | sí | sí |
+| `location_check` con `structures` acierta dentro y falla fuera de la caja (también por altura) | sí | sí |
+| Borrar los cinco archivos de una estructura ya generada | avisos «Found reference to unknown structure … discarding» y un «Unknown structure start»; los bloques se quedan; el servidor arranca | igual |
+| Reponerla con la etiqueta de biomas vacía | sin avisos; no salen nuevas; `locate` ya no la encuentra | (mismo mecanismo; no repetido) |
+
+Lo que cambia el plan:
+
+- **Un archivo mal formado o una referencia rota en el datapack impiden arrancar el servidor** («Failed to load
+  datapacks, can't proceed with server load»). Pasó en 26.3 con un predicado escrito al estilo de 26.1 y con un
+  `structure_set` que apuntaba a una estructura borrada. Por eso:
+  - el instalador nunca borra archivos de un id, y los cinco archivos de un id se escriben siempre juntos;
+  - solo se escriben los tipos probados aquí: `worldgen/structure`, `worldgen/structure_set`,
+    `worldgen/template_pool`, `structure/*.nbt` y `tags/worldgen/biome`. Ni predicados ni otros registros.
+- **26.3 cambió el formato de los predicados** (`type` en vez de `condition`), pero no el de los cinco archivos de
+  arriba, que cargan igual en las dos versiones.
+- **`pack.mcmeta`:** 26.1.2 es el formato de datos 101.1 y 26.3 el 121.0. Un pack que declara
+  `"min_format":[101,0],"max_format":[101,1]` carga igual en 26.3, sin aviso. Se escribe
+  `"min_format":[101,0],"max_format":[121,0]`, el rango probado; la tarea 12 lo confirma en las dos versiones.
+- **Versión de datos de las plantillas:** 26.1.2 es 4790 y 26.3 es 5023. Una plantilla de 4790 carga en 26.3. El
+  plugin usa la del servidor en marcha.
+- **Misma semilla, mismos sitios** en 26.1.2 y 26.3.
+- **Borrar el datapack pierde las referencias** de los chunks que se cargan después: esas ruinas quedan como bloques
+  sueltos aunque el datapack vuelva. Va al CHANGELOG.
+- **`locate` devuelve la esquina del chunk de inicio**, que coincide con la esquina mínima de la pieza sin girar.
+- **El bot de mineflayer solo habla 26.1**: en 26.3 el banco se comprueba por RCON (`execute if block`, predicados).
