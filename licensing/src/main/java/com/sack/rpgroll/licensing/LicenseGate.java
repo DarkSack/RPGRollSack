@@ -66,7 +66,7 @@ public final class LicenseGate {
         plugin.getLogger().severe("  El plugin se va a deshabilitar.");
         plugin.getLogger().severe("  Si compraste en voxel.shop, descarga el jar desde tu panel de compras");
         plugin.getLogger().severe("  (la copia que baja de ahí ya trae tu clave incrustada).");
-        plugin.getLogger().severe("  Si fue una venta directa, revisa la clave en");
+        plugin.getLogger().severe("  Si compraste en shop.sackito.online, pon tu clave (RPGR-…) en");
         plugin.getLogger().severe("  plugins/" + name + "/license.yml");
         plugin.getLogger().severe("==================================");
 
