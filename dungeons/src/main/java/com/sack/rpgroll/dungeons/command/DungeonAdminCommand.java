@@ -292,13 +292,13 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        var sessionOpt = engine.getSession(definition.id());
-        if (sessionOpt.isEmpty()) {
+        var sessions = engine.sessionsOf(definition.id());
+        if (sessions.isEmpty()) {
             lang.send(sender, "command.dungeonadmin.forcestop.no_run");
             return;
         }
 
-        engine.abandon(sessionOpt.get(), definition);
+        sessions.forEach(session -> engine.abandon(session, definition));
         lang.send(sender, "command.dungeonadmin.forcestop.ok");
     }
 

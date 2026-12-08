@@ -85,7 +85,8 @@ public class DungeonCommand implements CommandExecutor, TabCompleter {
         lang.send(sender, "command.dungeon.list.header", "count", dungeons.size());
 
         for (DungeonDefinition definition : dungeons) {
-            boolean occupied = engine.getSession(definition.id()).isPresent();
+            // Una instanciada nunca está ocupada: cada grupo tiene su parcela, o hace cola si no quedan.
+            boolean occupied = !definition.instanced() && !engine.sessionsOf(definition.id()).isEmpty();
             sender.sendMessage(Component.text(" - " + definition.id() + " (", NamedTextColor.GRAY)
                     .append(ComponentUtils.parse(definition.displayName()))
                     .append(Component.text(") "))

@@ -1,6 +1,8 @@
 package com.sack.rpgroll.dungeons.engine;
 
 import com.sack.rpgroll.dungeons.core.DungeonAction;
+import com.sack.rpgroll.dungeons.core.DungeonBounds;
+import com.sack.rpgroll.dungeons.core.DungeonInstanceSpec;
 import com.sack.rpgroll.dungeons.core.DungeonDefinition;
 import com.sack.rpgroll.dungeons.core.DungeonLootEntry;
 import com.sack.rpgroll.dungeons.core.DungeonDifficulty;
@@ -26,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.never;
@@ -289,5 +292,74 @@ class DungeonEngineRoomsTest {
         assertNull(fx.session(def));
         assertEquals(500, player.getLocation().getX());
         verify(player).giveExp(100);
+    }
+
+    // ============ Instancias ============
+
+    private DungeonDefinition instancedDungeon(DungeonObjective... objectives) {
+        EngineFixture.Dungeon dungeon = fx.dungeon(room(DungeonRoomType.PUZZLE, null, List.of(objectives)));
+        dungeon.bounds = new DungeonBounds("world", -10, 60, -10, 10, 80, 10);
+        dungeon.instance = new DungeonInstanceSpec("instanced", "crypt.nbt", 0, 0);
+        return dungeon.build();
+    }
+
+    private DungeonSession startInPlot(DungeonDefinition def, int originX, Player... members) {
+        fx.engine.startInstanced(def, def.difficulties().get(0),
+                java.util.Arrays.stream(members).map(Player::getUniqueId).toList(),
+                InstancePlacement.of(fx.instanceWorld, def.bounds(), originX, 0), 0);
+        return fx.engine.findSessionByPlayer(members[0].getUniqueId()).orElseThrow();
+    }
+
+    @Test
+    void instancedSessionTeleportsIntoPlot() {
+        DungeonDefinition def = instancedDungeon(new DungeonObjective(DungeonObjectiveType.ACTIVATE_MECHANISM, "",
+                1, Map.of("x", "1", "y", "2", "z", "3")));
+
+        startInPlot(def, 2048, player);
+
+        assertSame(fx.instanceWorld, player.getLocation().getWorld());
+        assertEquals(2058, player.getLocation().getX());
+        assertEquals(64, player.getLocation().getY());
+        assertEquals(10, player.getLocation().getZ());
+    }
+
+    @Test
+    void twoRunsOfTheSameDungeonCanPlayAtOnce() {
+        DungeonDefinition def = instancedDungeon(new DungeonObjective(DungeonObjectiveType.ACTIVATE_MECHANISM, "",
+                1, Map.of("x", "1", "y", "2", "z", "3")));
+        Player other = fx.player();
+
+        DungeonSession first = startInPlot(def, 0, player);
+        DungeonSession second = startInPlot(def, 1024, other);
+
+        assertEquals(2, fx.engine.sessionsOf("crypt").size());
+        assertEquals(first, fx.engine.session(first.id()).orElseThrow());
+        assertEquals(1034, other.getLocation().getX());
+        assertEquals(second, fx.engine.findSessionByPlayer(other.getUniqueId()).orElseThrow());
+    }
+
+    @Test
+    void mechanismCoordinatesAreTranslated() {
+        DungeonDefinition def = instancedDungeon(new DungeonObjective(DungeonObjectiveType.ACTIVATE_MECHANISM, "",
+                1, Map.of("x", "1", "y", "2", "z", "3")));
+        DungeonSession session = startInPlot(def, 2048, player);
+
+        fx.engine.progressObjective(session, def, DungeonObjectiveType.ACTIVATE_MECHANISM,
+                Map.of("x", "1", "y", "2", "z", "3", "interactable", "true"), 1);
+        assertEquals(1, fx.engine.sessionsOf("crypt").size());
+
+        fx.engine.progressObjective(session, def, DungeonObjectiveType.ACTIVATE_MECHANISM,
+                Map.of("x", "2059", "y", "2", "z", "13", "interactable", "true"), 1);
+        assertTrue(fx.engine.sessionsOf("crypt").isEmpty());
+    }
+
+    @Test
+    void aFixedDungeonStillPlaysOneGroupAtATime() {
+        DungeonDefinition def = fx.dungeon(room(DungeonRoomType.COMBAT, null, List.of(), wave("goblin", 1, 0, 0)))
+                .build();
+
+        assertEquals(EnterResult.OK_STARTED, fx.enter(def, player));
+        assertEquals(EnterResult.OK_QUEUED, fx.enter(def, fx.player()));
+        assertEquals(1, fx.engine.sessionsOf("crypt").size());
     }
 }

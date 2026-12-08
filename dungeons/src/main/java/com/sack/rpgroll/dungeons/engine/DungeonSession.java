@@ -30,6 +30,8 @@ public class DungeonSession {
     private final List<UUID> partyMemberIds;
     private final Map<UUID, Location> returnLocations = new LinkedHashMap<>();
     private final long startedAtMillis;
+    /** Nula en sitio fijo. */
+    private final InstancePlacement placement;
 
     private DungeonSessionState state = DungeonSessionState.RUNNING;
     private int currentRoomIndex = 0;
@@ -63,6 +65,12 @@ public class DungeonSession {
 
     /** {@code clock} en milisegundos: las pruebas lo adelantan a mano. */
     DungeonSession(String dungeonId, DungeonDifficulty difficulty, List<UUID> partyMemberIds, LongSupplier clock) {
+        this(dungeonId, difficulty, partyMemberIds, clock, null);
+    }
+
+    DungeonSession(String dungeonId, DungeonDifficulty difficulty, List<UUID> partyMemberIds, LongSupplier clock,
+            InstancePlacement placement) {
+        this.placement = placement;
         this.clock = clock;
         this.dungeonId = dungeonId;
         this.difficulty = difficulty;
@@ -73,6 +81,10 @@ public class DungeonSession {
 
     public UUID id() {
         return id;
+    }
+
+    public InstancePlacement placement() {
+        return placement;
     }
 
     public String dungeonId() {
@@ -99,6 +111,10 @@ public class DungeonSession {
 
     public void rememberReturnLocation(Player player) {
         returnLocations.put(player.getUniqueId(), player.getLocation());
+    }
+
+    public void rememberReturnLocation(UUID playerId, Location location) {
+        returnLocations.put(playerId, location);
     }
 
     public Location returnLocation(UUID playerId) {

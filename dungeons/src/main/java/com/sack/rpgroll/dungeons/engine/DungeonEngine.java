@@ -3,6 +3,7 @@ package com.sack.rpgroll.dungeons.engine;
 import com.sack.rpgroll.common.integration.VaultEconomy;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.dungeons.core.DungeonAction;
+import com.sack.rpgroll.dungeons.core.DungeonBounds;
 import com.sack.rpgroll.dungeons.core.DungeonDefinition;
 import com.sack.rpgroll.dungeons.core.DungeonDifficulty;
 import com.sack.rpgroll.dungeons.core.DungeonLootEntry;
@@ -49,6 +50,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -74,7 +76,8 @@ public class DungeonEngine {
     private final LongSupplier clock;
 
     private final DungeonValidator validator;
-    private final Map<String, DungeonSession> activeSessions = new HashMap<>();
+    /** Por id de corrida: una de sitio fijo por mazmorra, varias si es instanciada. */
+    private final Map<UUID, DungeonSession> activeSessions = new LinkedHashMap<>();
     private final Map<String, Deque<QueueEntry>> waitingQueues = new HashMap<>();
 
     private record QueueEntry(Team team, String difficultyId) {
@@ -169,8 +172,23 @@ public class DungeonEngine {
         return rankingManager;
     }
 
-    public Optional<DungeonSession> getSession(String dungeonId) {
-        return Optional.ofNullable(activeSessions.get(dungeonId.toLowerCase()));
+    public List<DungeonSession> sessionsOf(String dungeonId) {
+        return activeSessions.values().stream().filter(s -> s.dungeonId().equalsIgnoreCase(dungeonId)).toList();
+    }
+
+    public Optional<DungeonSession> session(UUID sessionId) {
+        return Optional.ofNullable(activeSessions.get(sessionId));
+    }
+
+    /** Un punto del YAML en el mundo: tal cual en sitio fijo, movido a la parcela en una instanciada. */
+    public Location locate(DungeonSession session, DungeonPoint point) {
+        return session.placement() == null ? point.toLocation() : session.placement().at(point);
+    }
+
+    /** Los límites de la mazmorra donde se juega esta corrida. */
+    private DungeonBounds boxOf(DungeonSession session, DungeonDefinition definition) {
+        return session.placement() == null || definition.bounds().isEmpty() ? definition.bounds()
+                : session.placement().box(definition.bounds());
     }
 
     public Collection<DungeonSession> getActiveSessions() {
@@ -178,7 +196,7 @@ public class DungeonEngine {
     }
 
     private DungeonSession findSessionById(UUID sessionId) {
-        return activeSessions.values().stream().filter(s -> s.id().equals(sessionId)).findFirst().orElse(null);
+        return activeSessions.get(sessionId);
     }
 
     public Optional<DungeonSession> findSessionByEntity(UUID entityId) {
@@ -230,7 +248,7 @@ public class DungeonEngine {
             }
         }
 
-        if (activeSessions.containsKey(definition.id().toLowerCase())) {
+        if (!sessionsOf(definition.id()).isEmpty()) {
 
             if (findSessionByPlayer(team.leaderId()).isPresent()) {
                 return EnterResult.ALREADY_RUNNING;
@@ -255,7 +273,7 @@ public class DungeonEngine {
         // Solo quien está conectado: un miembro ausente contaba para el wipe sin poder morir.
         DungeonSession session = new DungeonSession(definition.id(), difficulty, team.members().stream()
                 .filter(memberId -> Bukkit.getPlayer(memberId) != null).toList(), clock);
-        activeSessions.put(definition.id().toLowerCase(), session);
+        activeSessions.put(session.id(), session);
 
         if (definition.checkpointPolicy().sharedLives() && !definition.checkpointPolicy().unlimitedRetries()) {
             session.setSharedLivesRemaining(definition.checkpointPolicy().maxRetries());
@@ -274,6 +292,60 @@ public class DungeonEngine {
         enterRoomAt(session, definition, 0);
     }
 
+    /**
+     * Arranca una corrida instanciada en una parcela ya construida. El grupo no pasa por el lobby: espera donde está
+     * mientras se pega la parcela, y el punto de vuelta se guardó antes de empezar a pegar.
+     *
+     * @param members   quienes juegan; los desconectados no cuentan
+     * @param roomIndex 0 al entrar; la sala del checkpoint al retomar
+     */
+    public DungeonSession startInstanced(DungeonDefinition definition, DungeonDifficulty difficulty,
+            List<UUID> members, InstancePlacement placement, int roomIndex) {
+
+        DungeonSession session = new DungeonSession(definition.id(), difficulty, members.stream()
+                .filter(memberId -> Bukkit.getPlayer(memberId) != null).toList(), clock, placement);
+        activeSessions.put(session.id(), session);
+
+        if (definition.checkpointPolicy().sharedLives() && !definition.checkpointPolicy().unlimitedRetries()) {
+            session.setSharedLivesRemaining(definition.checkpointPolicy().maxRetries());
+        }
+
+        for (UUID memberId : session.partyMemberIds()) {
+            Player player = Bukkit.getPlayer(memberId);
+            if (player != null && session.returnLocation(memberId) == null) {
+                Location back = ReturnPoint.pending(player);
+                session.rememberReturnLocation(memberId, back != null ? back : player.getLocation());
+            }
+        }
+
+        if (roomIndex == 0) {
+            fireDefinitionTrigger(definition, session, DungeonTrigger.DUNGEON_START, null, null);
+        }
+        enterRoomAt(session, definition, roomIndex);
+        return session;
+    }
+
+    /** Un clic en la parcela se compara con las coordenadas que escribió el YAML. */
+    private static Map<String, String> inYamlCoordinates(DungeonSession session, Map<String, String> params) {
+
+        if (session.placement() == null || !params.containsKey("x") || !params.containsKey("y")
+                || !params.containsKey("z")) {
+            return params;
+        }
+
+        try {
+            int[] yaml = session.placement().toYaml(Integer.parseInt(params.get("x")),
+                    Integer.parseInt(params.get("y")), Integer.parseInt(params.get("z")));
+            Map<String, String> out = new HashMap<>(params);
+            out.put("x", String.valueOf(yaml[0]));
+            out.put("y", String.valueOf(yaml[1]));
+            out.put("z", String.valueOf(yaml[2]));
+            return out;
+        } catch (NumberFormatException e) {
+            return params;
+        }
+    }
+
     // ============ Salas ============
 
     private void enterRoomAt(DungeonSession session, DungeonDefinition definition, int roomIndex) {
@@ -289,7 +361,7 @@ public class DungeonEngine {
         session.enterRoom(roomIndex);
         session.setCheckpointRoomIndex(roomIndex);
 
-        Location entryLocation = room.entryPoint().toLocation();
+        Location entryLocation = locate(session, room.entryPoint());
         for (Player player : onlinePartyMembers(session)) {
             player.teleport(entryLocation);
         }
@@ -311,7 +383,7 @@ public class DungeonEngine {
     /** @return false si el jefe no pudo aparecer: la corrida ya se cerró */
     private boolean spawnBoss(DungeonSession session, DungeonDefinition definition, DungeonRoom room) {
 
-        Optional<LivingEntity> boss = MobsIntegration.spawnMob(room.bossMobId(), spawnSpot(definition, room));
+        Optional<LivingEntity> boss = MobsIntegration.spawnMob(room.bossMobId(), spawnSpot(session, definition, room));
 
         if (boss.isEmpty()) {
             abortBroken(session, definition, room, "el jefe '" + room.bossMobId() + "'");
@@ -338,8 +410,9 @@ public class DungeonEngine {
         abandon(session, definition);
     }
 
-    private Location spawnSpot(DungeonDefinition definition, DungeonRoom room) {
-        return SpawnSpots.near(room.entryPoint().toLocation(), definition.bounds(), ThreadLocalRandom.current());
+    private Location spawnSpot(DungeonSession session, DungeonDefinition definition, DungeonRoom room) {
+        return SpawnSpots.near(locate(session, room.entryPoint()), boxOf(session, definition),
+                ThreadLocalRandom.current());
     }
 
     /** La oleada {@code waveIndex}, ya o cuando pase su {@code delay-before}. */
@@ -368,7 +441,7 @@ public class DungeonEngine {
             for (int i = 0; i < waveMob.amount(); i++) {
 
                 Optional<org.bukkit.entity.LivingEntity> entity = MobsIntegration.spawnMob(waveMob.mobId(),
-                        spawnSpot(definition, room));
+                        spawnSpot(session, definition, room));
 
                 if (entity.isPresent()) {
                     applyDifficultyHealth(entity.get(), session.difficulty());
@@ -466,6 +539,7 @@ public class DungeonEngine {
             return;
         }
 
+        eventParams = inYamlCoordinates(session, eventParams);
         DungeonRoom room = roomOpt.get();
         List<DungeonObjective> objectives = room.objectives();
 
@@ -571,7 +645,7 @@ public class DungeonEngine {
         if (target != null) {
             target.spigot().respawn();
             definition.roomAt(session.currentRoomIndex())
-                    .ifPresent(room -> target.teleport(room.entryPoint().toLocation()));
+                    .ifPresent(room -> target.teleport(locate(session, room.entryPoint())));
             fireDefinitionTrigger(definition, session, DungeonTrigger.PLAYER_REVIVE, null, target);
         }
 
@@ -732,7 +806,7 @@ public class DungeonEngine {
             }
         }
 
-        activeSessions.remove(definition.id().toLowerCase());
+        activeSessions.remove(session.id());
         promoteNextQueued(definition);
     }
 
@@ -904,7 +978,8 @@ public class DungeonEngine {
         }
 
         actionRegistry.executeAll(actions,
-                new DungeonActionContext(definition, session.id(), onlinePartyMembers(session), target, room));
+                new DungeonActionContext(definition, session.id(), onlinePartyMembers(session), target, room,
+                        room == null ? null : locate(session, room.entryPoint())));
     }
 
     private void fireRoomTrigger(DungeonDefinition definition, DungeonSession session, DungeonRoom room,
@@ -916,7 +991,8 @@ public class DungeonEngine {
         }
 
         actionRegistry.executeAll(actions,
-                new DungeonActionContext(definition, session.id(), onlinePartyMembers(session), target, room));
+                new DungeonActionContext(definition, session.id(), onlinePartyMembers(session), target, room,
+                        room == null ? null : locate(session, room.entryPoint())));
     }
 
     // ============ Helpers ============
@@ -1063,9 +1139,10 @@ public class DungeonEngine {
             return;
         }
 
+        DungeonBounds box = boxOf(session, definition);
         for (Player player : alivePartyMembers(session)) {
-            if (!definition.bounds().containsBlock(DungeonPoint.fromLocation(player.getLocation()))) {
-                player.teleport(room.entryPoint().toLocation());
+            if (!box.containsBlock(DungeonPoint.fromLocation(player.getLocation()))) {
+                player.teleport(locate(session, room.entryPoint()));
                 lang.send(player, "engine.out_of_bounds");
             }
         }

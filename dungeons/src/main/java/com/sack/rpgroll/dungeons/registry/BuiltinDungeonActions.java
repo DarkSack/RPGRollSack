@@ -157,6 +157,10 @@ public final class BuiltinDungeonActions {
             return ctx.targetPlayer().getLocation();
         }
 
+        if (ctx.roomEntry() != null) {
+            return ctx.roomEntry();
+        }
+
         if (ctx.room() != null) {
             return ctx.room().entryPoint().toLocation();
         }

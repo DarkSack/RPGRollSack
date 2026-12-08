@@ -68,7 +68,7 @@ public class DungeonsPlaceholders extends PlaceholderExpansion {
 
         if (key.startsWith("occupied_")) {
             String id = key.substring("occupied_".length());
-            return engine.getSession(id).isPresent() ? "si" : "no";
+            return engine.sessionsOf(id).isEmpty() ? "no" : "si";
         }
 
         if (player == null) {

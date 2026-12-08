@@ -3,6 +3,7 @@ package com.sack.rpgroll.dungeons.registry;
 import com.sack.rpgroll.dungeons.core.DungeonDefinition;
 import com.sack.rpgroll.dungeons.core.DungeonRoom;
 
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 import java.util.List;
@@ -19,7 +20,14 @@ public record DungeonActionContext(
         UUID sessionId,
         List<Player> players,
         Player targetPlayer,
-        DungeonRoom room) {
+        DungeonRoom room,
+        Location roomEntry) {
+
+    /** Sin la entrada ya resuelta: se usa la del YAML tal cual (sitio fijo). */
+    public DungeonActionContext(DungeonDefinition definition, UUID sessionId, List<Player> players, Player targetPlayer,
+            DungeonRoom room) {
+        this(definition, sessionId, players, targetPlayer, room, null);
+    }
 
     public Player anyPlayer() {
         return players.isEmpty() ? null : players.get(0);

@@ -4,6 +4,7 @@ import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.dungeons.core.DungeonAction;
 import com.sack.rpgroll.dungeons.core.DungeonBounds;
 import com.sack.rpgroll.dungeons.core.DungeonCheckpointPolicy;
+import com.sack.rpgroll.dungeons.core.DungeonInstanceSpec;
 import com.sack.rpgroll.dungeons.core.DungeonDefinition;
 import com.sack.rpgroll.dungeons.core.DungeonDifficulty;
 import com.sack.rpgroll.dungeons.core.DungeonLootEntry;
@@ -65,6 +66,8 @@ final class EngineFixture implements AutoCloseable {
             LootScope.PER_PLAYER);
 
     final World world = mock(World.class);
+    /** El mundo de las parcelas: mismo suelo que el principal. */
+    final World instanceWorld = mock(World.class);
     final ActionRegistry actions;
     final DungeonEngine engine;
     final DungeonManager manager = mock(DungeonManager.class);
@@ -88,6 +91,9 @@ final class EngineFixture implements AutoCloseable {
         when(air.isPassable()).thenReturn(true);
         Block stone = mock(Block.class);
         when(world.getBlockAt(anyInt(), anyInt(), anyInt())).thenAnswer(i -> i.<Integer>getArgument(1) >= 64 ? air : stone);
+        when(instanceWorld.getName()).thenReturn("rpgroll_instances");
+        when(instanceWorld.getBlockAt(anyInt(), anyInt(), anyInt()))
+                .thenAnswer(i -> i.<Integer>getArgument(1) >= 64 ? air : stone);
         bukkit.when(() -> Bukkit.getWorld("world")).thenReturn(world);
         bukkit.when(() -> Bukkit.getPlayer(any(UUID.class))).thenAnswer(i -> players.get(i.<UUID>getArgument(0)));
         bukkit.when(() -> Bukkit.getEntity(any(UUID.class))).thenAnswer(i -> spawned.values().stream()
@@ -174,7 +180,8 @@ final class EngineFixture implements AutoCloseable {
     }
 
     DungeonSession session(DungeonDefinition definition) {
-        return engine.getSession(definition.id()).orElse(null);
+        List<DungeonSession> sessions = engine.sessionsOf(definition.id());
+        return sessions.isEmpty() ? null : sessions.get(0);
     }
 
     /** Deja pasar {@code seconds} con el latido de un segundo que tiene el plugin. */
@@ -223,6 +230,7 @@ final class EngineFixture implements AutoCloseable {
         DungeonBounds bounds = DungeonBounds.none();
         DungeonReviveConfig revive = DungeonReviveConfig.none();
         List<DungeonLootEntry> loot = List.of(PRIZE);
+        DungeonInstanceSpec instance = null;
 
         private Dungeon(List<DungeonRoom> rooms) {
             this.rooms = rooms;
@@ -231,7 +239,7 @@ final class EngineFixture implements AutoCloseable {
         DungeonDefinition build() {
             DungeonDefinition definition = new DungeonDefinition("crypt", "misc", "Cripta", null, "", 1, 1, 1, 5, 0,
                     true, List.of(), at(0), bounds, rooms, List.of(difficulty),
-                    DungeonCheckpointPolicy.defaultPolicy(), revive, loot, Map.of());
+                    DungeonCheckpointPolicy.defaultPolicy(), revive, loot, Map.of(), instance);
             when(manager.get("crypt")).thenReturn(Optional.of(definition));
             return definition;
         }
