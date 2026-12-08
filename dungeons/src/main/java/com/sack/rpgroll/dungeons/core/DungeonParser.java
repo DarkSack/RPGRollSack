@@ -47,7 +47,19 @@ public class DungeonParser implements ContentParser<DungeonDefinition> {
 
         return new DungeonDefinition(id, category, displayName, icon, description, recommendedLevel,
                 estimatedMinutes, minPlayers, maxPlayers, cooldownMillis, repeatable, tags, lobbyPoint, bounds,
-                rooms, difficulties, checkpointPolicy, reviveConfig, loot, triggers);
+                rooms, difficulties, checkpointPolicy, reviveConfig, loot, triggers, parseInstance(id, config));
+    }
+
+    /** Sin {@code mode:} es de sitio fijo, como siempre. */
+    private DungeonInstanceSpec parseInstance(String id, ConfigurationSection config) {
+
+        String mode = config.getString("mode");
+        if (mode == null || mode.isBlank() || mode.trim().equalsIgnoreCase("fixed")) {
+            return null;
+        }
+
+        return new DungeonInstanceSpec(mode, config.getString("template", id + ".nbt"),
+                DurationParser.parseMillis(config.getString("time-limit", "")), config.getInt("max-instances", 0));
     }
 
     // ============ Helpers genéricos ============

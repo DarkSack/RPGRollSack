@@ -60,6 +60,12 @@ public record DungeonBounds(String world, double minX, double minY, double minZ,
         return Math.floor(value) >= Math.floor(min) && Math.floor(value) <= max;
     }
 
+    /** Bloques enteros que abarca en x, y, z: los del borde máximo cuentan. */
+    public int[] blockSize() {
+        return new int[] { (int) (Math.floor(maxX) - Math.floor(minX)) + 1,
+                (int) (Math.floor(maxY) - Math.floor(minY)) + 1, (int) (Math.floor(maxZ) - Math.floor(minZ)) + 1 };
+    }
+
     public DungeonPoint center() {
         return new DungeonPoint(world, (minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2, 0, 0);
     }

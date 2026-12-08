@@ -2,8 +2,14 @@ package com.sack.rpgroll.dungeons.core;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.File;
+import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -185,5 +191,67 @@ class DungeonParserTest {
                 rewards:
                   - {type: MONEY, amount-min: 5, amount-max: 9}
                 """)).loot().size());
+    }
+
+    @Test
+    void parsesInstancedMode() {
+        DungeonDefinition def = parser.parse(load("""
+                id: ash
+                mode: Instanced
+                template: a.nbt
+                time-limit: 40m
+                max-instances: 3
+                """));
+
+        assertTrue(def.instanced());
+        assertEquals("a.nbt", def.instance().template());
+        assertEquals(2_400_000, def.instance().timeLimitMillis());
+        assertEquals(3, def.instance().maxInstances());
+    }
+
+    @Test
+    void instancedWithoutTemplateUsesTheId() {
+        assertEquals("ash.nbt", parser.parse(load("id: ash\nmode: instanced")).instance().template());
+    }
+
+    @Test
+    void missingModeIsFixed() {
+        DungeonDefinition def = parser.parse(load("id: ash"));
+
+        assertNull(def.instance());
+        assertFalse(def.instanced());
+    }
+
+    @Test
+    void unknownModeIsKeptForTheValidator() {
+        DungeonDefinition def = parser.parse(load("id: ash\nmode: instanciada"));
+
+        assertEquals("instanciada", def.instance().mode());
+        assertFalse(def.instanced());
+    }
+
+    @Test
+    void writerRoundTripsInstance(@TempDir Path dir) throws Exception {
+        DungeonDefinition def = parser.parse(load("""
+                id: ash
+                mode: instanced
+                template: a.nbt
+                time-limit: 40m
+                max-instances: 3
+                """));
+        File file = dir.resolve("ash.yml").toFile();
+
+        new DungeonDefinitionWriter().save(def, file);
+
+        assertEquals(def.instance(), parser.parse(YamlConfiguration.loadConfiguration(file)).instance());
+    }
+
+    @Test
+    void writerLeavesFixedDungeonsWithoutMode(@TempDir Path dir) throws Exception {
+        File file = dir.resolve("den.yml").toFile();
+
+        new DungeonDefinitionWriter().save(parser.parse(load("id: den")), file);
+
+        assertFalse(YamlConfiguration.loadConfiguration(file).contains("mode"));
     }
 }

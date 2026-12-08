@@ -11,8 +11,8 @@ import java.util.Optional;
  * Define una mazmorra completa: metadata, dónde vive físicamente
  * (lobby + bounds), su secuencia de salas, sus modos de dificultad,
  * política de revivir/checkpoints y loot final. Solo hay una corrida
- * activa por dungeon a la vez (ver filosofía de instanciación en
- * {@code DungeonEngine}) — no hay clonado de estructura.
+ * activa por dungeon a la vez si es de sitio fijo; con {@code instance}
+ * instanciada, cada grupo juega en su parcela.
  */
 public record DungeonDefinition(
         String id,
@@ -34,7 +34,20 @@ public record DungeonDefinition(
         DungeonCheckpointPolicy checkpointPolicy,
         DungeonReviveConfig reviveConfig,
         List<DungeonLootEntry> loot,
-        Map<DungeonTrigger, List<DungeonAction>> triggers) implements RPGContent {
+        Map<DungeonTrigger, List<DungeonAction>> triggers,
+        DungeonInstanceSpec instance) implements RPGContent {
+
+    /** Sitio fijo, como antes de las instancias. */
+    public DungeonDefinition(String id, String category, String displayName, String icon, String description,
+            int recommendedLevel, int estimatedMinutes, int minPlayers, int maxPlayers, long cooldownMillis,
+            boolean repeatable, List<String> tags, DungeonPoint lobbyPoint, DungeonBounds bounds,
+            List<DungeonRoom> rooms, List<DungeonDifficulty> difficulties, DungeonCheckpointPolicy checkpointPolicy,
+            DungeonReviveConfig reviveConfig, List<DungeonLootEntry> loot,
+            Map<DungeonTrigger, List<DungeonAction>> triggers) {
+        this(id, category, displayName, icon, description, recommendedLevel, estimatedMinutes, minPlayers, maxPlayers,
+                cooldownMillis, repeatable, tags, lobbyPoint, bounds, rooms, difficulties, checkpointPolicy, reviveConfig,
+                loot, triggers, null);
+    }
 
     public DungeonDefinition {
         Objects.requireNonNull(id, "id no puede ser null");
@@ -61,6 +74,11 @@ public record DungeonDefinition(
         reviveConfig = reviveConfig == null ? DungeonReviveConfig.none() : reviveConfig;
         loot = loot == null ? List.of() : List.copyOf(loot);
         triggers = triggers == null ? Map.of() : Map.copyOf(triggers);
+    }
+
+    /** Con {@code mode: instanced}. Un modo mal escrito no cuenta: lo marca el validador. */
+    public boolean instanced() {
+        return instance != null && instance.instanced();
     }
 
     public List<DungeonAction> actionsFor(DungeonTrigger trigger) {

@@ -86,6 +86,78 @@ class DungeonValidatorTest {
         assertProblem(false, "unknown-action", dungeon(room("world", null, List.of(), "goblin")));
     }
 
+    // ============ Instanciadas ============
+
+    private static final DungeonBounds BOX = new DungeonBounds("world", 0, 60, 0, 9, 69, 9);
+    private int[] templateSize = { 10, 10, 10 };
+
+    private DungeonValidator instancedValidator(int plotSpacing) {
+        return new DungeonValidator(Set.of("goblin", "boss")::contains, "world"::equals, "BREAD"::equals,
+                "MESSAGE"::equals, def -> java.util.Optional.ofNullable(templateSize), plotSpacing);
+    }
+
+    private DungeonDefinition instanced(String mode, DungeonBounds box, double roomX) {
+        return new DungeonDefinition("ash", "misc", "Ceniza", null, "", 1, 1, 1, 5, 0, true, List.of(),
+                new DungeonPoint("world", 0, 64, 0, 0, 0), box,
+                List.of(new DungeonRoom("sala", DungeonRoomType.COMBAT, new DungeonPoint("world", roomX, 64, 5, 0, 0),
+                        List.of(), List.of(new DungeonWave("w", List.of(new DungeonWaveMob("goblin", 1)), 0, 0)),
+                        "boss", Map.of())),
+                List.of(DungeonDifficulty.defaultNormal()), DungeonCheckpointPolicy.defaultPolicy(), revive, loot,
+                triggers, new DungeonInstanceSpec(mode, "ash.nbt", 0, 0));
+    }
+
+    private void assertInstancedProblem(String key, DungeonDefinition definition, int plotSpacing) {
+        DungeonValidator v = instancedValidator(plotSpacing);
+        assertEquals(List.of(key), v.validate(definition).stream().map(DungeonValidator.Problem::key).toList());
+        assertTrue(v.validate(definition).get(0).blocking());
+        assertFalse(v.playable(definition));
+    }
+
+    @Test
+    void aGoodInstancedDungeonHasNoProblems() {
+        DungeonDefinition good = instanced("instanced", BOX, 5);
+        assertEquals(List.of(), instancedValidator(1024).validate(good));
+        assertTrue(instancedValidator(1024).playable(good));
+    }
+
+    @Test
+    void instancedNeedsBounds() {
+        assertInstancedProblem("instanced-no-bounds", instanced("instanced", DungeonBounds.none(), 5), 1024);
+    }
+
+    @Test
+    void instancedNeedsATemplate() {
+        templateSize = null;
+        assertInstancedProblem("instanced-no-template", instanced("instanced", BOX, 5), 1024);
+    }
+
+    @Test
+    void theTemplateMustMatchTheBounds() {
+        templateSize = new int[] { 10, 10, 11 };
+        assertInstancedProblem("instanced-template-size", instanced("instanced", BOX, 5), 1024);
+    }
+
+    @Test
+    void theTemplateMustFitThePlotWithMargin() {
+        assertInstancedProblem("instanced-template-too-big", instanced("instanced", BOX, 5), 41);
+        assertEquals(List.of(), instancedValidator(42).validate(instanced("instanced", BOX, 5)));
+    }
+
+    @Test
+    void aRoomOutsideTheBoundsBlocksAnInstancedDungeon() {
+        assertInstancedProblem("instanced-point-outside", instanced("instanced", BOX, 20), 1024);
+    }
+
+    @Test
+    void anUnknownModeBlocks() {
+        assertInstancedProblem("unknown-mode", instanced("instanciada", BOX, 5), 1024);
+    }
+
+    @Test
+    void boundsSizeCountsWholeBlocks() {
+        assertEquals(List.of(10, 10, 10), java.util.Arrays.stream(BOX.blockSize()).boxed().toList());
+    }
+
     @Test
     void theCentreOfTheLastBlockIsInside() {
         DungeonBounds box = new DungeonBounds("world", -5, 60, -5, 5, 70, 5);

@@ -30,6 +30,7 @@ public class DungeonDefinitionWriter {
         config.set("repeatable", definition.repeatable());
         config.set("tags", definition.tags());
 
+        writeInstance(config, definition.instance());
         writePoint(config, "lobby", definition.lobbyPoint());
         writeBounds(config, definition.bounds());
         writeRooms(config, definition.rooms());
@@ -54,6 +55,23 @@ public class DungeonDefinitionWriter {
         config.set(path + ".z", point.z());
         config.set(path + ".yaw", point.yaw());
         config.set(path + ".pitch", point.pitch());
+    }
+
+    /** Las de sitio fijo no escriben nada: sin {@code mode:} siguen siendo de sitio fijo. */
+    private void writeInstance(YamlConfiguration config, DungeonInstanceSpec instance) {
+
+        if (instance == null) {
+            return;
+        }
+
+        config.set("mode", instance.mode());
+        config.set("template", instance.template());
+        if (instance.timeLimitMillis() > 0) {
+            config.set("time-limit", (instance.timeLimitMillis() / 1000) + "s");
+        }
+        if (instance.maxInstances() > 0) {
+            config.set("max-instances", instance.maxInstances());
+        }
     }
 
     private void writeBounds(YamlConfiguration config, DungeonBounds bounds) {

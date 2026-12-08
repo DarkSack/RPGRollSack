@@ -5,7 +5,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -26,13 +28,28 @@ public final class DungeonValidator {
     private final Predicate<String> worldExists;
     private final Predicate<String> itemExists;
     private final Predicate<String> actionExists;
+    private final Function<DungeonDefinition, Optional<int[]>> templateSize;
+    private final int plotSpacing;
 
+    /** Sin plantillas: toda mazmorra instanciada sale sin plantilla. */
     public DungeonValidator(Predicate<String> mobExists, Predicate<String> worldExists, Predicate<String> itemExists,
             Predicate<String> actionExists) {
+        this(mobExists, worldExists, itemExists, actionExists, definition -> Optional.empty(), 1024);
+    }
+
+    /**
+     * @param templateSize ancho, alto y largo de la plantilla de una instanciada; vacío si no existe o no se lee
+     * @param plotSpacing  bloques entre parcelas: la plantilla más 32 de margen tiene que caber
+     */
+    public DungeonValidator(Predicate<String> mobExists, Predicate<String> worldExists, Predicate<String> itemExists,
+            Predicate<String> actionExists, Function<DungeonDefinition, Optional<int[]>> templateSize,
+            int plotSpacing) {
         this.mobExists = mobExists;
         this.worldExists = worldExists;
         this.itemExists = itemExists;
         this.actionExists = actionExists;
+        this.templateSize = templateSize;
+        this.plotSpacing = plotSpacing;
     }
 
     /** Solo lo que impide jugarla: es lo que se mira cada vez que un grupo quiere entrar. */
@@ -76,6 +93,7 @@ public final class DungeonValidator {
         if (definition.rooms().isEmpty()) {
             problems.add(new Problem(true, "no-rooms"));
         }
+        validateInstance(definition, problems);
 
         Set<String> ids = new HashSet<>();
         for (DungeonRoom room : definition.rooms()) {
@@ -92,7 +110,10 @@ public final class DungeonValidator {
             problems.add(new Problem(true, "room-world", "room", room.id(), "world", room.entryPoint().world()));
         }
         if (!definition.bounds().isEmpty() && !definition.bounds().containsBlock(room.entryPoint())) {
-            problems.add(new Problem(false, "room-outside", "room", room.id()));
+            // En una instanciada lo de fuera de bounds no se copia a la parcela: la sala no existiría.
+            problems.add(definition.instanced()
+                    ? new Problem(true, "instanced-point-outside", "room", room.id())
+                    : new Problem(false, "room-outside", "room", room.id()));
         }
         if (room.hasBoss() && !mobExists.test(room.bossMobId())) {
             problems.add(new Problem(true, "unknown-boss", "room", room.id(), "mob", room.bossMobId()));
@@ -117,6 +138,42 @@ public final class DungeonValidator {
                 problems.add(new Problem(false, "mechanism-anywhere", "room", room.id()));
             }
         }
+    }
+
+    private void validateInstance(DungeonDefinition definition, List<Problem> problems) {
+
+        DungeonInstanceSpec instance = definition.instance();
+        if (instance == null) {
+            return;
+        }
+        if (!instance.instanced()) {
+            problems.add(new Problem(true, "unknown-mode", "mode", instance.mode()));
+            return;
+        }
+        if (definition.bounds().isEmpty()) {
+            problems.add(new Problem(true, "instanced-no-bounds"));
+            return;
+        }
+
+        Optional<int[]> size = templateSize.apply(definition);
+        if (size.isEmpty()) {
+            problems.add(new Problem(true, "instanced-no-template", "template", instance.template()));
+            return;
+        }
+
+        int[] template = size.get();
+        int[] box = definition.bounds().blockSize();
+        if (!java.util.Arrays.equals(template, box)) {
+            problems.add(new Problem(true, "instanced-template-size", "template", sizeText(template),
+                    "bounds", sizeText(box)));
+        } else if (Math.max(template[0], template[2]) + 32 > plotSpacing) {
+            problems.add(new Problem(true, "instanced-template-too-big", "template", sizeText(template),
+                    "spacing", plotSpacing));
+        }
+    }
+
+    private static String sizeText(int[] size) {
+        return size[0] + "x" + size[1] + "x" + size[2];
     }
 
     private void validateActions(Map<DungeonTrigger, List<DungeonAction>> triggers, List<Problem> problems) {
