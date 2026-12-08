@@ -29,6 +29,7 @@ import com.sack.rpgroll.dungeons.natural.NaturalDefinition;
 import com.sack.rpgroll.dungeons.natural.NaturalService;
 import com.sack.rpgroll.dungeons.natural.NaturalStatus;
 import com.sack.rpgroll.dungeons.natural.datapack.DatapackContent;
+import com.sack.rpgroll.dungeons.natural.site.SiteStore;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -77,13 +78,15 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
     private final StructurePasteEngine structurePasteEngine;
     private final StructureImportService structureImportService;
     private final NaturalService naturalService;
+    private final SiteStore siteStore;
     private final LangManager lang;
 
     public DungeonAdminCommand(DungeonManager dungeonManager, DungeonEngine engine,
             ChatPromptManager chatPromptManager, Plugin plugin, StructureLibrary structureLibrary,
             StructurePasteEngine structurePasteEngine, StructureImportService structureImportService,
-            NaturalService naturalService) {
+            NaturalService naturalService, SiteStore siteStore) {
         this.naturalService = naturalService;
+        this.siteStore = siteStore;
         this.dungeonManager = dungeonManager;
         this.engine = engine;
         this.chatPromptManager = chatPromptManager;
@@ -228,10 +231,9 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
                 case PENDING_RESTART -> "command.dungeonadmin.natural.status.pending_restart";
                 case DISABLED -> "command.dungeonadmin.natural.status.disabled";
             });
-            // shortcut: despejadas siempre 0 hasta que exista el almacén de sitios (tarea 7)
             lang.send(sender, "command.dungeonadmin.natural.list.entry", "id", n.id(), "status", status,
                     "biomes", String.join(", ", n.biomes()), "spacing", n.spacing(), "separation", n.separation(),
-                    "cleared", 0);
+                    "cleared", siteStore.clearedCount(n.id()));
         }
     }
 

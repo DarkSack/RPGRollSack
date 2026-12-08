@@ -19,6 +19,7 @@ import com.sack.rpgroll.dungeons.natural.NaturalService;
 import com.sack.rpgroll.dungeons.natural.NaturalValidator;
 import com.sack.rpgroll.dungeons.natural.datapack.DatapackContent;
 import com.sack.rpgroll.dungeons.natural.datapack.DatapackInstaller;
+import com.sack.rpgroll.dungeons.natural.site.SiteStore;
 import com.sack.rpgroll.dungeons.listener.DungeonMobDeathListener;
 import com.sack.rpgroll.dungeons.listener.DungeonObjectiveListener;
 import com.sack.rpgroll.dungeons.listener.DungeonPlayerSessionListener;
@@ -63,6 +64,7 @@ public class DungeonsPlugin extends JavaPlugin {
     private StructureLibrary structureLibrary;
     private StructurePasteEngine structurePasteEngine;
     private NaturalLibrary naturalLibrary;
+    private SiteStore siteStore;
     private StructureImportService structureImportService;
     private LangManager langManager;
 
@@ -114,8 +116,10 @@ public class DungeonsPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, new DungeonSessionTask(engine), TICK_INTERVAL, TICK_INTERVAL);
 
         registerCommand("dungeon", new DungeonCommand(dungeonManager, teamManager, engine, langManager));
+        siteStore = new SiteStore(getDataFolder().toPath().resolve("data").resolve("naturals"),
+                task -> getServer().getScheduler().runTaskAsynchronously(this, task), getLogger());
         registerCommand("dungeonadmin", new DungeonAdminCommand(dungeonManager, engine, chatPromptManager, this,
-                structureLibrary, structurePasteEngine, structureImportService, createNaturalService()));
+                structureLibrary, structurePasteEngine, structureImportService, createNaturalService(), siteStore));
 
         registerPlaceholders();
 
@@ -131,6 +135,10 @@ public class DungeonsPlugin extends JavaPlugin {
 
         if (stateManager != null) {
             stateManager.saveAll();
+        }
+
+        if (siteStore != null) {
+            siteStore.flush();
         }
     }
 
