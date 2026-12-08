@@ -72,7 +72,7 @@ Sale como Dungeons 1.3.0.
 
 ---
 
-### Tarea 0: prueba desechable en el banco
+### Task 0: prueba desechable en el banco
 
 Sin TDD: es una prueba para decidir. **Antes de compilar el plugin desechable, pedir el sí de Sack.**
 
@@ -96,7 +96,7 @@ Esperado: `CONTINUAR.md` con tiempos, TPS y contenido de cofres en las dos versi
 
 ---
 
-### Tarea 1: `mode: instanced` en el YAML y en el validador
+### Task 1: `mode: instanced` en el YAML y en el validador
 
 **Archivos:**
 - Crear: `dungeons/src/main/java/com/sack/rpgroll/dungeons/core/DungeonInstanceSpec.java`
@@ -134,7 +134,7 @@ Esperado: `CONTINUAR.md` con tiempos, TPS y contenido de cofres en las dos versi
 
 ---
 
-### Tarea 2: corridas por id y traducción de coordenadas
+### Task 2: corridas por id y traducción de coordenadas
 
 **Archivos:**
 - Crear: `engine/InstancePlacement.java`
@@ -180,7 +180,7 @@ Esperado: `CONTINUAR.md` con tiempos, TPS y contenido de cofres en las dos versi
 
 ---
 
-### Tarea 3: configuración, mundo de instancias y parcelas
+### Task 3: configuración, mundo de instancias y parcelas
 
 **Archivos:**
 - Crear:
@@ -224,7 +224,7 @@ Esperado: `CONTINUAR.md` con tiempos, TPS y contenido de cofres en las dos versi
 
 ---
 
-### Tarea 4: pegado por tandas, captura y D16
+### Task 4: pegado por tandas, captura y D16
 
 **Archivos:**
 - Crear:
@@ -272,7 +272,7 @@ Esperado: `CONTINUAR.md` con tiempos, TPS y contenido de cofres en las dos versi
 
 ---
 
-### Tarea 5: entrar a una instancia
+### Task 5: entrar a una instancia
 
 **Archivos:**
 - Crear: `instance/InstanceManager.java`, `instance/PlotBuilder.java`.
@@ -320,7 +320,7 @@ Esperado: `CONTINUAR.md` con tiempos, TPS y contenido de cofres en las dos versi
 
 ---
 
-### Tarea 6: reconexión (D17)
+### Task 6: reconexión (D17)
 
 **Archivos:**
 - Modificar:
@@ -350,7 +350,7 @@ Esperado: `CONTINUAR.md` con tiempos, TPS y contenido de cofres en las dos versi
 
 ---
 
-### Tarea 7: suspender y retomar
+### Task 7: suspender y retomar
 
 **Archivos:**
 - Crear: `instance/SessionRecord.java`, `instance/SessionRecordStore.java`, `instance/SuspendedRuns.java`.
@@ -402,7 +402,7 @@ Esperado: `CONTINUAR.md` con tiempos, TPS y contenido de cofres en las dos versi
 
 ---
 
-### Tarea 8: temporizador, reinicio y comandos de administrador
+### Task 8: temporizador, reinicio y comandos de administrador
 
 **Archivos:**
 - Modificar:
@@ -432,7 +432,7 @@ Esperado: `CONTINUAR.md` con tiempos, TPS y contenido de cofres en las dos versi
 
 ---
 
-### Tarea 9: proteger el mundo de instancias, inventarios y limpieza
+### Task 9: proteger el mundo de instancias, inventarios y limpieza
 
 **Archivos:**
 - Crear: `instance/InstanceWorldListener.java`, `instance/PlotCleaner.java`.
@@ -463,7 +463,7 @@ Esperado: `CONTINUAR.md` con tiempos, TPS y contenido de cofres en las dos versi
 
 ---
 
-### Tarea 10: portal, NPC y menú de entrada
+### Task 10: portal, NPC y menú de entrada
 
 **Archivos:**
 - Crear:
@@ -505,7 +505,7 @@ Esperado: `CONTINUAR.md` con tiempos, TPS y contenido de cofres en las dos versi
 
 ---
 
-### Tarea 11: alias, versión y la mazmorra de ejemplo
+### Task 11: alias, versión y la mazmorra de ejemplo
 
 **Archivos:**
 - Crear: `tools/dungeons/ceniza.py`, que genera `dungeons/src/main/resources/instances/templates/trial_of_ash.nbt`
@@ -529,7 +529,7 @@ Esperado: `CONTINUAR.md` con tiempos, TPS y contenido de cofres en las dos versi
 
 ---
 
-### Tarea 12: banco completo
+### Task 12: banco completo
 
 Sin TDD. **Compilar el jar de desarrollo para el banco requiere el sí de Sack.**
 
@@ -563,7 +563,7 @@ probar.
 
 ---
 
-### Tarea 13: docs, CHANGELOG y notas de tienda
+### Task 13: docs, CHANGELOG y notas de tienda
 
 **Archivos:**
 - Modificar:
