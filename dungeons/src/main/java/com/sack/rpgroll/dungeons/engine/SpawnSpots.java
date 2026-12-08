@@ -6,9 +6,12 @@ import com.sack.rpgroll.dungeons.core.DungeonPoint;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.random.RandomGenerator;
 
 /**
@@ -16,7 +19,7 @@ import java.util.random.RandomGenerator;
  * vale un sitio que se vea desde la entrada y con suelo: una criatura al otro lado de la pared dejaría la sala
  * sin terminar. Si la sala es pequeña o rara, el punto de entrada de siempre.
  */
-final class SpawnSpots {
+public final class SpawnSpots {
 
     private static final int ATTEMPTS = 12;
     private static final double MIN_DISTANCE = 3;
@@ -60,6 +63,42 @@ final class SpawnSpots {
         }
 
         return entry;
+    }
+
+    /**
+     * Un sitio al azar dentro de la caja con suelo sólido y dos bloques de aire encima (los guardianes de una ruina
+     * natural), o null si no lo encuentra.
+     */
+    public static Location inBox(World world, BoundingBox box, RandomGenerator random) {
+
+        int minX = (int) Math.floor(box.getMinX());
+        int minY = (int) Math.floor(box.getMinY());
+        int minZ = (int) Math.floor(box.getMinZ());
+        int maxX = (int) Math.ceil(box.getMaxX()) - 1;
+        int maxY = (int) Math.ceil(box.getMaxY()) - 1;
+        int maxZ = (int) Math.ceil(box.getMaxZ()) - 1;
+
+        for (int i = 0; i < ATTEMPTS * 2; i++) {
+
+            int x = minX + random.nextInt(maxX - minX + 1);
+            int z = minZ + random.nextInt(maxZ - minZ + 1);
+            List<Integer> standing = new ArrayList<>();
+
+            // Toda la columna: en una ruina enterrada el primer hueco desde arriba sería la superficie.
+            for (int y = minY + 1; y < maxY; y++) {
+                if (!world.getBlockAt(x, y - 1, z).isPassable() && world.getBlockAt(x, y, z).isPassable()
+                        && world.getBlockAt(x, y + 1, z).isPassable()) {
+                    standing.add(y);
+                }
+            }
+
+            if (!standing.isEmpty()) {
+                int y = standing.get(random.nextInt(standing.size()));
+                return new Location(world, x + 0.5, y, z + 0.5);
+            }
+        }
+
+        return null;
     }
 
     /** Baja hasta el suelo, o null si no hay sitio para estar de pie o el suelo queda muy abajo. */

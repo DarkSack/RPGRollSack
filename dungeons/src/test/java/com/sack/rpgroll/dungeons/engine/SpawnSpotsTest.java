@@ -5,6 +5,7 @@ import com.sack.rpgroll.dungeons.core.DungeonBounds;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,7 @@ import java.util.Random;
 import java.util.function.IntPredicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -86,5 +88,22 @@ class SpawnSpotsTest {
     void mobsDoNotAppearOverAPit() {
         passableWhen(y -> true);
         assertEquals(entry, SpawnSpots.near(entry, DungeonBounds.none(), new Random(7)));
+    }
+
+    @Test
+    void inBoxFindsStandingSpotInsideBox() {
+        BoundingBox box = new BoundingBox(10, 60, 10, 20, 70, 20);
+        Random random = new Random(7);
+        for (int i = 0; i < 50; i++) {
+            Location spot = SpawnSpots.inBox(world, box, random);
+            assertEquals(64, spot.getY());
+            assertTrue(box.contains(spot.toVector()), spot::toString);
+        }
+    }
+
+    @Test
+    void inBoxReturnsNullWhenAllSolid() {
+        passableWhen(y -> false);
+        assertNull(SpawnSpots.inBox(world, new BoundingBox(10, 60, 10, 20, 70, 20), new Random(7)));
     }
 }

@@ -214,6 +214,10 @@ validate:
   natural-too-big: "mede {size}: mais de 64 de largura ou comprimento pode sair cortada"
   natural-pending-restart: "há mudanças não aplicadas: reinicie o servidor"
 
+natural:
+  wake: "&8Algo se agita na ruína…"
+  cleared: "&a✔ Os guardiões caíram: os baús já podem ser abertos."
+
 gui:
   common:
     previous: "&e« Anterior"

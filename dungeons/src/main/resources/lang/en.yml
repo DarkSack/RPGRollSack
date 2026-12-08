@@ -214,6 +214,10 @@ validate:
   natural-too-big: "it is {size}: wider or longer than 64 may be cut off"
   natural-pending-restart: "there are unapplied changes: restart the server"
 
+natural:
+  wake: "&8Something stirs in the ruin…"
+  cleared: "&a✔ The guardians have fallen: the chests can be opened now."
+
 gui:
   common:
     previous: "&e« Previous"
