@@ -1,0 +1,17 @@
+# Ballesta pesada. Carga como la vanilla; el virote pega mucho más y atraviesa a un enemigo.
+# Todos los campos de ranged: combos/_LEEME.txt
+id: heavy_crossbow
+display-name: "Ballesta pesada"
+two-handed: true
+
+ranged:
+  damage: 1.5
+  velocity: 1.1
+  pierce: 1
+  stamina: 8
+
+translations:
+  en:
+    display-name: "Heavy crossbow"
+  pt_BR:
+    display-name: "Besta pesada"

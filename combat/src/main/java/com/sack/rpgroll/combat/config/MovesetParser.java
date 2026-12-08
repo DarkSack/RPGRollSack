@@ -4,6 +4,7 @@ import com.sack.rpgroll.combat.model.AttackDef;
 import com.sack.rpgroll.combat.model.AttackKind;
 import com.sack.rpgroll.combat.model.Guard;
 import com.sack.rpgroll.combat.model.Moveset;
+import com.sack.rpgroll.combat.model.Ranged;
 import com.sack.rpgroll.common.content.ContentParser;
 
 import org.bukkit.configuration.ConfigurationSection;
@@ -37,7 +38,19 @@ public final class MovesetParser implements ContentParser<Moveset> {
                 AttackParser.list(id, config, "dual"), special, swing == null ? null
                         : new Moveset.Swing(swing.getString("type", "whack").toLowerCase(Locale.ROOT),
                                 Math.max(1, swing.getInt("duration", 6))),
-                guard(id, config.getConfigurationSection("guard")));
+                guard(id, config.getConfigurationSection("guard")), ranged(id, config.getConfigurationSection("ranged")));
+    }
+
+    private static Ranged ranged(String family, ConfigurationSection c) {
+        if (c == null) {
+            return null;
+        }
+        try {
+            return new Ranged(c.getInt("draw-ticks", 20), c.getDouble("damage", 1), c.getDouble("velocity", 1),
+                    c.getInt("pierce", 0), c.getDouble("stamina", 0));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(family + "/ranged: " + e.getMessage(), e);
+        }
     }
 
     private static Guard guard(String family, ConfigurationSection c) {

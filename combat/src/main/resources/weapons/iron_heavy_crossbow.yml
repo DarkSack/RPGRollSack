@@ -1,0 +1,15 @@
+# Arma propia de Combat: /rpgcombat give <jugador> iron_heavy_crossbow
+id: iron_heavy_crossbow
+display-name: "Ballesta pesada de hierro"
+family: heavy_crossbow
+item:
+  material: CROSSBOW
+  # Como la mano vacía: no cambia el golpe cuerpo a cuerpo.
+  damage: 1
+  speed: 4
+
+translations:
+  en:
+    display-name: "Iron heavy crossbow"
+  pt_BR:
+    display-name: "Besta pesada de ferro"

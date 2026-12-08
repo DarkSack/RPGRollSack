@@ -13,11 +13,15 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-/** Las armas cargadas y cómo se reconocen: marca propia, id de RPGRoll-Items y material, en ese orden. */
+/**
+ * Las armas cargadas y cómo se reconocen: marca propia, id de RPGRoll-Items, catalizador de RPGRoll-Magic y material,
+ * en ese orden.
+ */
 public final class WeaponCatalog {
 
     private final Map<String, Weapon> byId = new LinkedHashMap<>();
     private final Map<String, Weapon> byItem = new HashMap<>();
+    private final Map<String, Weapon> byCatalyst = new HashMap<>();
     private final Map<Material, Weapon> byMaterial = new EnumMap<>(Material.class);
 
     /** Reemplaza todo. Un arma cuya familia no existe se salta con un aviso. */
@@ -25,6 +29,7 @@ public final class WeaponCatalog {
 
         byId.clear();
         byItem.clear();
+        byCatalyst.clear();
         byMaterial.clear();
 
         Map<String, Moveset> known = new HashMap<>();
@@ -39,6 +44,7 @@ public final class WeaponCatalog {
             Weapon weapon = new Weapon(def, family);
             byId.put(def.id(), weapon);
             def.items().forEach(id -> claim(byItem, id, weapon, warn));
+            def.catalysts().forEach(id -> claim(byCatalyst, id, weapon, warn));
             def.materials().forEach(m -> claim(byMaterial, m, weapon, warn));
         }
     }
@@ -53,10 +59,18 @@ public final class WeaponCatalog {
 
     /** @param mark id de arma que Combat puso en el ítem; {@code itemsId} el de RPGRoll-Items; ambos pueden ser null */
     public Optional<Weapon> find(String mark, String itemsId, Material material) {
+        return find(mark, itemsId, null, material);
+    }
+
+    /** @param catalystId el catalizador de RPGRoll-Magic, o null */
+    public Optional<Weapon> find(String mark, String itemsId, String catalystId, Material material) {
 
         Weapon weapon = mark == null ? null : byId.get(mark);
         if (weapon == null && itemsId != null) {
             weapon = byItem.get(itemsId);
+        }
+        if (weapon == null && catalystId != null) {
+            weapon = byCatalyst.get(catalystId);
         }
         if (weapon == null && material != null) {
             weapon = byMaterial.get(material);

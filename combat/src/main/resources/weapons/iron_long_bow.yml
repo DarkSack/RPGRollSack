@@ -1,0 +1,15 @@
+# Arma propia de Combat: /rpgcombat give <jugador> iron_long_bow
+id: iron_long_bow
+display-name: "Arco largo de hierro"
+family: long_bow
+item:
+  material: BOW
+  # Como la mano vacía: no cambia el golpe cuerpo a cuerpo.
+  damage: 1
+  speed: 4
+
+translations:
+  en:
+    display-name: "Iron longbow"
+  pt_BR:
+    display-name: "Arco longo de ferro"

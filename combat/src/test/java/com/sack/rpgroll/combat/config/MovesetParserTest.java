@@ -11,6 +11,7 @@ import com.sack.rpgroll.combat.model.Guard;
 import com.sack.rpgroll.combat.model.HitShape;
 import com.sack.rpgroll.combat.model.Moveset;
 import com.sack.rpgroll.combat.model.OnHit;
+import com.sack.rpgroll.combat.model.Ranged;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
@@ -126,6 +127,34 @@ class MovesetParserTest {
         assertThrows(IllegalArgumentException.class, () -> parse(base + "{ parry-window: -1 }"));
         Exception e = assertThrows(IllegalArgumentException.class, () -> parse(base + "{ stamina: -2 }"));
         assertTrue(e.getMessage().contains("x/guard"), e.getMessage());
+    }
+
+    @Test
+    void readsARangedFamilyWithoutCombo() throws Exception {
+        Moveset bow = parse("""
+                id: long_bow
+                ranged: { draw-ticks: 30, damage: 1.15, velocity: 1.2, pierce: 1, stamina: 6 }
+                """);
+        assertTrue(bow.light().isEmpty());
+        assertEquals(new Ranged(30, 1.15, 1.2, 1, 6), bow.ranged());
+        assertEquals(null, parse(SPEAR).ranged());
+    }
+
+    @Test
+    void readsTheThrow() throws Exception {
+        Moveset chakram = parse(SPEAR + "throw: { shape: thrust, reach: 10, radius: 0.6, damage: 0.9, max-targets: 3 }");
+        AttackDef thrown = chakram.special().get(AttackKind.THROW);
+        assertEquals(10, thrown.shape().reach(), 1e-9);
+        assertEquals(3, thrown.maxTargets());
+    }
+
+    @Test
+    void rejectsAWrongRangedSection() {
+        Exception e = assertThrows(IllegalArgumentException.class, () -> parse("""
+                id: x
+                ranged: { draw-ticks: 0 }
+                """));
+        assertTrue(e.getMessage().contains("x/ranged"), e.getMessage());
     }
 
     @Test

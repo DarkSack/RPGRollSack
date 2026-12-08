@@ -1,0 +1,17 @@
+# Arco corto. Potencia completa en 0,6 s, pero la flecha es más lenta y pega menos.
+# Todos los campos de ranged: combos/_LEEME.txt
+id: short_bow
+display-name: "Arco corto"
+two-handed: true
+
+ranged:
+  draw-ticks: 12
+  damage: 0.7
+  velocity: 0.9
+  stamina: 3
+
+translations:
+  en:
+    display-name: "Shortbow"
+  pt_BR:
+    display-name: "Arco curto"

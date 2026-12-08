@@ -1,0 +1,14 @@
+# Arma propia de Combat: /rpgcombat give <jugador> iron_chakram
+id: iron_chakram
+display-name: "Chakram de hierro"
+family: chakram
+item:
+  material: IRON_NUGGET
+  damage: 5
+  speed: 2
+
+translations:
+  en:
+    display-name: "Iron chakram"
+  pt_BR:
+    display-name: "Chakram de ferro"

@@ -1,0 +1,15 @@
+# Arma propia de Combat: /rpgcombat give <jugador> iron_short_bow
+id: iron_short_bow
+display-name: "Arco corto de hierro"
+family: short_bow
+item:
+  material: BOW
+  # Como la mano vacía: no cambia el golpe cuerpo a cuerpo.
+  damage: 1
+  speed: 4
+
+translations:
+  en:
+    display-name: "Iron shortbow"
+  pt_BR:
+    display-name: "Arco curto de ferro"

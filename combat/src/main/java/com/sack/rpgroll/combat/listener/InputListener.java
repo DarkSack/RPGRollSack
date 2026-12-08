@@ -1,6 +1,7 @@
 package com.sack.rpgroll.combat.listener;
 
 import com.sack.rpgroll.combat.engine.CombatEngine;
+import com.sack.rpgroll.combat.integration.MagicBridge;
 
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import org.bukkit.entity.ArmorStand;
@@ -10,10 +11,13 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.Event;
+import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
+import org.bukkit.inventory.EquipmentSlot;
 
 /** Convierte los clics y el agacharse en ataques. */
 public final class InputListener implements Listener {
@@ -40,7 +44,11 @@ public final class InputListener implements Listener {
         engine.press(player);
     }
 
-    /** Sin {@code ignoreCancelled}: Paper lanza los clics al aire ya cancelados. */
+    /**
+     * Sin {@code ignoreCancelled}: Paper lanza los clics al aire ya cancelados. {@code isInteractable} está obsoleto
+     * por ser una lista fija, pero es justo lo que hace falta: no lanzar el chakram al abrir una puerta.
+     */
+    @SuppressWarnings("deprecation")
     @EventHandler(priority = EventPriority.HIGH)
     public void onClick(PlayerInteractEvent event) {
 
@@ -49,9 +57,21 @@ public final class InputListener implements Listener {
                 || event.getAction() == Action.LEFT_CLICK_BLOCK && engine.settings().attackOnBlockClick()
                 // Un arma que sirve para este bloque (un hacha en un tronco) lo pica, no ataca.
                 && event.getClickedBlock().getDestroySpeed(player.getInventory().getItemInMainHand()) <= 1;
-        if (click && engine.controls(player)) {
+        if (click && engine.controls(player) && !MagicBridge.castsOnLeftClick(player, event.getItem())) {
             engine.press(player);
+            return;
         }
+        // Clic derecho al aire o a un bloque que no se usa: lanza el arma, si se lanza.
+        boolean right = event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK
+                && (!event.getClickedBlock().getType().isInteractable() || player.isSneaking());
+        if (right && event.getHand() == EquipmentSlot.HAND && engine.throwHeld(player)) {
+            event.setUseItemInHand(Event.Result.DENY);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onShoot(EntityShootBowEvent event) {
+        engine.shoot(event);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

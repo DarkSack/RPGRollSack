@@ -30,6 +30,10 @@ controls: |-
   &eGuard just in time &7parry: no damage, and the attacker is staggered
   &eDouble tap A, D or S &7dodge to that side
   &eAttack after a parry or a perfect dodge &7counterattack
+  &6Ranged and magic
+  &eBows and crossbows &7draw as usual; each family has its own draw time
+  &eRight click with a chakram &7throws it: it hits on the way out and back
+  &eArcane staff &7right click, and left click if the spell asks for it, belong to RPGRoll-Magic
 
 weapons:
   header: "&6Weapon families"
@@ -47,6 +51,7 @@ family:
   separator: " &8› "
   attack: "&f{damage}% &8({reach} m, {stamina} sta)"
   guard: "&7Guard: blocks &f{reduction} %&7 within {angle}° with a weapon (a shield, everything in front); parry within &f{parry}&7 ticks; stamina ×{stamina}"
+  ranged: "&7Shot: full power in &f{draw}&7 ticks, damage ×{damage}, speed ×{velocity}, pierces {pierce}, stamina {stamina}"
 
 give:
   usage: "&eUsage: /rpgcombat give <player> <weapon> [amount]"
@@ -64,6 +69,7 @@ debug:
   "off": "&7You will no longer see the numbers of your hits."
   hit: "&8{kind} {attack} → &7{target}&8: vanilla &f{vanilla}&8, with the attack &f{raised}&8, final &f{dealt}"
   guard: "&8{outcome} ← &7{damager}&8: damage &f{damage}&8, blocked &f{blocked}&8, stamina &f{cost}"
+  shot: "&8Shot → power &f{power}&8, base damage &f{damage}&8, speed &f{speed}"
 
 defense:
   parry: "&bParry! &7Counterattack now."
@@ -86,3 +92,4 @@ enum:
     JUMP: "Jump"
     PLUNGE: "Plunging"
     COUNTER: "Counterattack"
+    THROW: "Throw"

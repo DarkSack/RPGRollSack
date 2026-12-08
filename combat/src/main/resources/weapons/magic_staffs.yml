@@ -1,0 +1,9 @@
+# Los báculos de RPGRoll-Magic pelean como báculo. Se reconocen por su catalizador; sin Magic, no hace nada.
+# Un catalizador nuevo de Magic que sea un báculo se añade a esta lista.
+id: magic_staffs
+display-name: "Báculos de Magic"
+family: arcane_staff
+catalysts:
+  - ember_staff
+# El catalizador es una vara de blaze, que pega como la mano vacía (1): esto lo deja cerca de un arma de hierro.
+damage: 4

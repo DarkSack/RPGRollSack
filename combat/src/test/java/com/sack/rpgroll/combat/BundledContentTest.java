@@ -30,7 +30,8 @@ class BundledContentTest {
     private static final Path RESOURCES = Path.of("src/main/resources");
     private static final Set<String> FAMILIES = Set.of("short_sword", "longsword", "greatsword", "dagger", "katana",
             "rapier", "saber", "spear", "halberd", "scythe", "sickle", "mace", "warhammer", "battle_axe", "gauntlets",
-            "claws", "staff", "whip", "light_shield", "heavy_shield");
+            "claws", "staff", "whip", "light_shield", "heavy_shield",
+            "long_bow", "short_bow", "heavy_crossbow", "chakram", "arcane_staff");
 
     private static List<Path> files(Path folder) throws Exception {
         try (Stream<Path> walk = Files.walk(folder)) {
@@ -69,17 +70,27 @@ class BundledContentTest {
         Map<String, Moveset> byId = families().stream().collect(Collectors.toMap(Moveset::id, m -> m));
         assertEquals(new TreeSet<>(FAMILIES), new TreeSet<>(byId.keySet()));
         byId.values().forEach(m -> {
+            if (m.ranged() != null) {
+                return;
+            }
             assertTrue(m.light().size() >= 2, m.id() + " necesita un combo");
             assertTrue(m.special().size() >= 2, m.id() + " necesita ataques especiales");
         });
         assertTrue(byId.get("dagger").dual().size() >= 2);
         assertTrue(byId.get("battle_axe").dual().size() >= 2);
+        for (String bow : List.of("long_bow", "short_bow", "heavy_crossbow")) {
+            assertTrue(byId.get(bow).ranged() != null && byId.get(bow).light().isEmpty(), bow);
+        }
+        assertTrue(byId.get("chakram").special().containsKey(AttackKind.THROW));
     }
 
     @Test
     void noTwoFamiliesFightTheSame() throws Exception {
         Set<String> seen = new TreeSet<>();
         for (Moveset m : families()) {
+            if (m.light().isEmpty()) {
+                continue;
+            }
             assertTrue(seen.add(m.light().stream().map(AttackDef::shape).toList().toString() + m.light().stream()
                     .map(a -> a.windup() + "/" + a.recovery()).toList()), m.id() + " repite los movimientos de otra");
         }
@@ -93,7 +104,10 @@ class BundledContentTest {
         assertEquals(List.of(), warnings);
         Set<String> withItem = catalog.all().stream().filter(w -> w.def().item() != null)
                 .map(w -> w.family().id()).collect(Collectors.toCollection(TreeSet::new));
-        assertEquals(new TreeSet<>(FAMILIES), withItem);
+        // El báculo pelea con los catalizadores de RPGRoll-Magic: sin Magic no sería más que un bastón.
+        Set<String> expected = new TreeSet<>(FAMILIES);
+        expected.remove("arcane_staff");
+        assertEquals(expected, withItem);
     }
 
     /** Daño por segundo a un solo objetivo con el combo entero: la espada de hierro vanilla da 9,6. */
@@ -106,6 +120,9 @@ class BundledContentTest {
                 continue;
             }
             Moveset family = byId.get(w.family());
+            if (family.light().isEmpty()) {
+                continue;
+            }
             for (List<AttackDef> combo : List.of(family.light(), family.combo(true))) {
                 double damage = combo.stream().mapToDouble(a -> a.damage() * a.hits()).sum();
                 int ticks = combo.stream()
@@ -123,18 +140,23 @@ class BundledContentTest {
 
     /**
      * Bloquean las de dos manos y los escudos. Una de una mano con guardia se quedaría el clic derecho y no dejaría
-     * comer ni poner antorchas con la otra mano.
+     * comer ni poner antorchas con la otra mano. El clic derecho de los arcos tensa y el del báculo es de Magic.
      */
     @Test
     void onlyTwoHandedFamiliesAndShieldsGuard() throws Exception {
         for (Moveset m : families()) {
-            assertEquals(m.twoHanded() || m.id().endsWith("_shield"), m.guard() != null, m.id());
+            boolean rightClickTaken = m.ranged() != null || m.id().equals("arcane_staff");
+            assertEquals((m.twoHanded() || m.id().endsWith("_shield")) && !rightClickTaken, m.guard() != null,
+                    m.id());
         }
     }
 
     @Test
     void heavyAttacksPressTheGuardHarder() throws Exception {
         for (Moveset m : families()) {
+            if (m.ranged() != null) {
+                continue;
+            }
             assertTrue(m.special().get(AttackKind.HEAVY).guardDamage() >= 2, m.id());
         }
     }
@@ -160,6 +182,21 @@ class BundledContentTest {
                 }
             }
         }
+    }
+
+    /** Los catalizadores de Magic que nombramos existen. */
+    @Test
+    void magicCatalystsExist() throws Exception {
+        Set<String> catalysts = new TreeSet<>();
+        for (Path p : files(Path.of("../magic/src/main/resources/catalysts"))) {
+            catalysts.add(yaml(p).getString("id"));
+        }
+        List<String> missing = new ArrayList<>();
+        for (WeaponDef w : weapons()) {
+            w.catalysts().stream().filter(c -> !catalysts.contains(c)).forEach(c -> missing.add(w.id() + ": " + c));
+        }
+        assertEquals(List.of(), missing);
+        assertTrue(weapons().stream().anyMatch(w -> !w.catalysts().isEmpty()));
     }
 
     /** Los ids de Items que nombramos existen en los packs: si uno se renombra, el arma perdería su familia. */

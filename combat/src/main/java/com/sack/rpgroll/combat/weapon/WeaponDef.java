@@ -11,11 +11,13 @@ import java.util.Set;
  * Qué ítem pelea como qué familia ({@code weapons/<id>.yml}).
  *
  * @param items     ids de RPGRoll-Items
+ * @param catalysts ids de catalizador de RPGRoll-Magic
  * @param materials materiales vanilla
  * @param reach     multiplica el alcance de la familia; {@code damage}, {@code speed} y {@code stamina}, igual
  * @param item      el arma propia que crea {@code /rpgcombat give}, o null si solo reconoce ítems de otros
  */
-public record WeaponDef(String id, String displayName, String family, Set<String> items, Set<Material> materials,
+public record WeaponDef(String id, String displayName, String family, Set<String> items, Set<String> catalysts,
+        Set<Material> materials,
         double reach, double damage, double speed, double stamina, Item item) implements RPGContent {
 
     /**
@@ -28,6 +30,7 @@ public record WeaponDef(String id, String displayName, String family, Set<String
 
     public WeaponDef {
         items = Set.copyOf(items);
+        catalysts = Set.copyOf(catalysts);
         materials = Set.copyOf(materials);
     }
 }

@@ -74,6 +74,8 @@ public final class WeaponItems {
                     .type(SwingAnimation.Animation.valueOf(swing.type().toUpperCase(Locale.ROOT)))
                     .duration(swing.duration()));
         }
+        // Una pepita de hierro hecha chakram no se apila: cada una lleva su propio vuelo y recarga.
+        item.setData(DataComponentTypes.MAX_STACK_SIZE, 1);
         guard(item, weapon);
         return item;
     }

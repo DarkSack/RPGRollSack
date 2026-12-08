@@ -30,6 +30,10 @@ controls: |-
   &eGuarda na hora certa &7aparo: você não recebe dano e atordoa o atacante
   &eToque duplo em A, D ou S &7esquiva para esse lado
   &eAtaque depois de um aparo ou de uma esquiva perfeita &7contra-ataque
+  &6Distância e magia
+  &eArcos e bestas &7puxam como sempre; cada família tem seu tempo de puxar
+  &eClique direito com um chakram &7arremessa: acerta na ida e na volta
+  &eCajado &7o clique direito, e o esquerdo se o feitiço pedir, são do RPGRoll-Magic
 
 weapons:
   header: "&6Famílias de armas"
@@ -47,6 +51,7 @@ family:
   separator: " &8› "
   attack: "&f{damage}% &8({reach} m, {stamina} sta)"
   guard: "&7Guarda: bloqueia &f{reduction} %&7 em {angle}° com uma arma (um escudo, tudo de frente); aparo em &f{parry}&7 ticks; stamina ×{stamina}"
+  ranged: "&7Disparo: força total em &f{draw}&7 ticks, dano ×{damage}, velocidade ×{velocity}, atravessa {pierce}, stamina {stamina}"
 
 give:
   usage: "&eUso: /rpgcombat give <jogador> <arma> [quantidade]"
@@ -64,6 +69,7 @@ debug:
   "off": "&7Você não verá mais os números dos seus golpes."
   hit: "&8{kind} {attack} → &7{target}&8: vanilla &f{vanilla}&8, com o ataque &f{raised}&8, final &f{dealt}"
   guard: "&8{outcome} ← &7{damager}&8: dano &f{damage}&8, bloqueado &f{blocked}&8, stamina &f{cost}"
+  shot: "&8Disparo → força &f{power}&8, dano base &f{damage}&8, velocidade &f{speed}"
 
 defense:
   parry: "&bAparo! &7Contra-ataque agora."
@@ -86,3 +92,4 @@ enum:
     JUMP: "De salto"
     PLUNGE: "Descendente"
     COUNTER: "Contra-ataque"
+    THROW: "Arremesso"

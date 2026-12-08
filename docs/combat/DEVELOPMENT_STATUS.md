@@ -1,6 +1,6 @@
 # RPGRoll Combat — estado
 
-Actualizado: 2026-12-05. Diseño: [2026-12-04-rpgroll-combat-design.md](../superpowers/specs/2026-12-04-rpgroll-combat-design.md).
+Actualizado: 2026-12-08. Diseño: [2026-12-04-rpgroll-combat-design.md](../superpowers/specs/2026-12-04-rpgroll-combat-design.md).
 
 ## Fases del encargo
 
@@ -8,7 +8,7 @@ Actualizado: 2026-12-05. Diseño: [2026-12-04-rpgroll-combat-design.md](../super
 |---|---|
 | 1. Auditoría | Hecha, leyendo el código. Está en el diseño |
 | 2. Motor de ataques | Código, pruebas automáticas y banco con bots en Paper 26.1.2 (2026-12-04) |
-| 3. Familias y combos | 22 de 27, con un arma de hierro propia cada archivo. Faltan las de distancia y el báculo |
+| 3. Familias y combos | 27 de 27. Las de distancia, el chakram y el báculo (entrega 0.3, 2026-12-08): código, pruebas automáticas y banco con bots: 11 de 11 (2026-12-08) |
 | 4. Defensa y stamina | Entrega 0.2 (2026-12-05): guardia, parry, contraataque, ruptura y esquiva. Código, pruebas automáticas y banco con bots: 13 de 13 (2026-12-05) |
 | 5. Maestrías y habilidades | Sin empezar |
 | 6. Fabricación y modelos | Sin empezar |
@@ -32,6 +32,9 @@ Pruebas automáticas, sin servidor:
   coste por familia y por ataque, ruptura, proyectiles; doble toque, recarga y ticks sin daño de la esquiva, esquiva
   perfecta y lados según hacia dónde se mira; aturdimiento en cualquier fase; el contraataque elige el `counter` y
   multiplica el daño; solo bloquean las familias a dos manos y los escudos;
+- distancia (0.3): curva de tensado y la sección `ranged`; trayectoria del chakram (ida, tope, choque, vuelta
+  siguiendo al jugador, rendirse) y un golpe por objetivo en cada sentido; catalizadores de Magic reconocidos
+  después de Items y antes del material, y que los catalizadores mapeados existen en Magic;
 - permisos del comando;
 - en Items, el bono proporcional y la durabilidad en área.
 
@@ -82,6 +85,27 @@ pasada completa la recarga se colgó en el disco (ver trampas).
 | Esquiva | Doble toque de A con `player_input` | El servidor manda 0,9 hacia el oeste (la izquierda mirando al norte) y 0,2 hacia arriba; cobra 15 de stamina más el gasto de Extras |
 | Esquiva perfecta | Golpe en plena esquiva | Sin daño; barra «¡Esquiva perfecta!» y contraataque (12,6) |
 
+Distancia y báculo (0.3), mismo banco el 2026-12-08 con el jar de desarrollo de Combat 0.3.0, y además core 1.1.11 y
+Magic 1.1.13 de desarrollo compilados del mismo árbol; un bot (`Arquero`). 11 de 11 comprobaciones pasan
+(`scripts/qa03.js`, `resultados/qa03.json`). `qa1.js` vuelve a pasar (salvo el aviso de red de Yggdrasil, del
+entorno). `qadefensa.js` da 13 de 13 sin core ni Magic; con el core instalado da 9 de 13: la guardia calcula lo
+mismo en el debug, pero el jugador pierde menos vida porque las defensas del core se aplican después, y la esquiva
+sale con su velocidad pero la regeneración de stamina tapa el cobro. No es un fallo de Combat; core y Magic quedan
+en `server/plugins-off/core-magic`.
+
+| Qué | Cómo | Resultado |
+|---|---|---|
+| Tensado propio del arco corto | Tensar 0,8 s y 0,3 s | Potencia 1 (daño base 1,4, velocidad 2,7) y 0,42–0,5: `getActiveItemUsedTime()` sirve al disparar |
+| Tensado propio del arco largo | Tensar 0,8 s y 1,7 s | 0,45 (vanilla ya estaría a tope) y 1 (daño 2,3, velocidad 3,6); cobra 6 de stamina |
+| Sin tensar | Soltar a los 100 ms | No dispara ni gasta la flecha |
+| Ballesta pesada | Dos zombis en fila | Daño base 3, potencia 1; la flecha hiere a los dos |
+| Multidisparo | Ballesta pesada con Multidisparo | Tres flechas, un cobro de 8 |
+| Chakram | Zombi a 6 bloques | Un `ItemDisplay` en vuelo; golpe a la ida (4,4) y a la vuelta (2,4, el segundo de un área); desaparece al volver |
+| Chakram contra un muro | Piedra a 3 bloques, zombi detrás | No golpea; vuelve en 0,3–0,4 s |
+| Chakram y cambio de ranura | Cambiar de ranura en pleno vuelo | El vuelo acaba al momento y se puede lanzar otra vez |
+| Báculo de Brasas con Magic | Grimorio, `/magic select fireball`, clic izquierdo al aire hacia un zombi a 3,6 bloques | Estocada `jab`: daño 4 × 0,8 = 3,2 |
+| Hechizo de clic izquierdo | `/magic select flame_dash` y el mismo clic | Sin golpe de Combat; Magic lanza la Embestida Ígnea (queda en recarga) |
+
 Trampas del banco, para la próxima vez:
 
 - `team` lo cambia RPGRoll-Guilds: por RCON hay que escribir `minecraft:team`, y `join` acepta un solo nombre.
@@ -106,9 +130,17 @@ Trampas del banco, para la próxima vez:
   Es un aviso del bot; el servidor no se queja.
 - Un contraataque puede matar al bot atacante, y al morir pierde la Fuerza: curarlo y dársela antes de cada golpe.
 - `/rpgcombat debug` alterna: un bot que ya lo tenía encendido de otra pasada lo apaga.
+- La stamina de Extras se regenera a golpes de +8: para medir un cobro hay que leerla justo antes y quedarse con lo
+  más bajo de los 300 ms siguientes.
+- Una ballesta cargada dispara al pulsar el clic derecho, no al soltarlo.
+- Con el báculo pasa como con el resto: un objetivo dentro del alcance vanilla (3) no deja clic al aire.
+- El core (RPGRoll) cambia la vida que se pierde: sus defensas van después de Combat. `qadefensa.js` espera un
+  servidor sin core.
 
 ## Banco de pruebas pendiente
 
+00. **Distancia y báculo (0.3) con un cliente real.** Cómo se ve el chakram girando en vuelo, que el clic derecho
+    en un bloque que se usa (una puerta) no lo lance, y la recarga del ítem en la barra.
 0. **Defensa (0.2) con un cliente real.** Que el arma propia se levante con el clic derecho y se vea en guardia;
    que la guardia rota baje sola; que la esquiva mueva al jugador (los bots no aplican la velocidad); el sonido y las
    partículas. Con bots falta: el hacha que desarma el escudo (`axe-disable`), la durabilidad que gasta la guardia

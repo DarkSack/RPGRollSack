@@ -13,6 +13,8 @@ public final class WeaponResolver {
 
     /** La marca que RPGRoll-Items pone en sus ítems. Se lee sin compilar contra Items. */
     private static final NamespacedKey ITEMS_ID = new NamespacedKey("rpgroll-items", "item-id");
+    /** La de los catalizadores de RPGRoll-Magic. */
+    private static final NamespacedKey CATALYST_ID = new NamespacedKey("rpgrollmagic", "catalyst-id");
 
     private final WeaponCatalog catalog;
     private final NamespacedKey mark;
@@ -28,7 +30,7 @@ public final class WeaponResolver {
         }
         var data = item.getPersistentDataContainer();
         return catalog.find(data.get(mark, PersistentDataType.STRING), data.get(ITEMS_ID, PersistentDataType.STRING),
-                item.getType());
+                data.get(CATALYST_ID, PersistentDataType.STRING), item.getType());
     }
 
     public Optional<Weapon> held(Player player) {

@@ -1,0 +1,18 @@
+# Arco largo. Se tensa despacio (1,5 s para la potencia completa) y la flecha sale más rápida y pega más.
+# Combat ajusta el disparo vanilla: el cliente sigue enseñando la animación de tensar del arco vanilla.
+# Todos los campos de ranged: combos/_LEEME.txt
+id: long_bow
+display-name: "Arco largo"
+two-handed: true
+
+ranged:
+  draw-ticks: 30
+  damage: 1.15
+  velocity: 1.2
+  stamina: 6
+
+translations:
+  en:
+    display-name: "Longbow"
+  pt_BR:
+    display-name: "Arco longo"

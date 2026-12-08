@@ -28,13 +28,14 @@ public final class WeaponParser implements ContentParser<WeaponDef> {
             materials.add(material(id, name));
         }
         Set<String> items = new LinkedHashSet<>(config.getStringList("items"));
+        Set<String> catalysts = new LinkedHashSet<>(config.getStringList("catalysts"));
         ConfigurationSection item = config.getConfigurationSection("item");
 
-        if (materials.isEmpty() && items.isEmpty() && item == null) {
-            throw new IllegalArgumentException("el arma " + id + " necesita materials, items o item");
+        if (materials.isEmpty() && items.isEmpty() && catalysts.isEmpty() && item == null) {
+            throw new IllegalArgumentException("el arma " + id + " necesita materials, items, catalysts o item");
         }
 
-        return new WeaponDef(id, config.getString("display-name", id), family, items, materials,
+        return new WeaponDef(id, config.getString("display-name", id), family, items, catalysts, materials,
                 factor(id, config, "reach"), factor(id, config, "damage"), factor(id, config, "speed"),
                 factor(id, config, "stamina"), item == null ? null : item(id, item));
     }

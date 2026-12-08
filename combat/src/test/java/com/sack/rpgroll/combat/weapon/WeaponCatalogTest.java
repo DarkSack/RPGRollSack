@@ -82,6 +82,17 @@ class WeaponCatalogTest {
     }
 
     @Test
+    void recognisesMagicCatalystsAfterItemsAndBeforeMaterial() throws Exception {
+        catalog.load(List.of(family("sword"), family("staff")), List.of(
+                weapon("{ id: vanilla_rod, family: sword, materials: [BLAZE_ROD] }"),
+                weapon("{ id: staffs, family: staff, catalysts: [ember_staff] }")), warnings::add);
+        assertEquals("staffs", catalog.find(null, null, "ember_staff", Material.BLAZE_ROD).map(w -> w.def().id())
+                .orElse(null));
+        assertEquals("vanilla_rod", catalog.find(null, null, "apprentice_wand", Material.BLAZE_ROD)
+                .map(w -> w.def().id()).orElse(null));
+    }
+
+    @Test
     void parserRejectsWhatCannotWork() {
         assertThrows(IllegalArgumentException.class, () -> weapon("id: x\nfamily: sword"), "sin nada que la reconozca");
         assertThrows(IllegalArgumentException.class, () -> weapon("id: x\nmaterials: [IRON_SWORD]"));

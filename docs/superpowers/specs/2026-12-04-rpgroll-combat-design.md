@@ -118,7 +118,7 @@ suficiente, el ataque sale debilitado.
 |---|---|---|
 | **0.1** | Motor, daño, 20 familias cuerpo a cuerpo, stamina por ataque, aliados, comandos | 1, 2 y parte de la 3 |
 | 0.2 | Bloqueo, parry, contraataque, ruptura de guardia, esquiva, escudos | 4 |
-| 0.3 | Arcos, ballesta, chakram y báculo con Magic | resto de la 3 |
+| **0.3** | Arcos, ballesta, chakram y báculo con Magic | resto de la 3 |
 | 0.4 | Maestrías, habilidades y armas especiales | 5 |
 | 0.5 | Modelos, animaciones, forja y recetas | 6 |
 | 0.6 | Menús, integraciones restantes y atributos (`attack_speed`, penetración) | 7 y §6 |
@@ -197,3 +197,55 @@ desactivan la mitad de tiempo; gasta menos stamina y su parry es más corto.
   persona sí se ve el brazo en guardia. Un modelo con `using_item` lo arreglaría en la entrega 0.5.
 - Bloquear con un escudo vanilla sigue teniendo los 0,25 s de retraso de vanilla; la ventana de parry cuenta
   desde que el escudo bloquea.
+
+## 8. Entrega 0.3 — distancia y báculo (2026-12-08)
+
+### 8.1 Arcos y ballesta: el disparo vanilla, ajustado
+
+No hay un segundo sistema de proyectiles. El arco y la ballesta siguen siendo los vanilla (tensado, munición,
+encantamientos, multidisparo); Combat escucha `EntityShootBowEvent` y ajusta la flecha según la sección `ranged`
+de la familia:
+
+- **Potencia.** La curva vanilla (`(f² + 2f) / 3`) con `f = ticks tensando / draw-ticks`. El arco largo
+  (`draw-ticks: 30`) tarda más en llegar a tope; el corto (12), menos. Por debajo de 0,1 no dispara. La ballesta,
+  siempre a tope.
+- **Velocidad.** Se corrige la de vanilla a la potencia propia y se multiplica por `velocity`. Como la flecha
+  vanilla pega según su velocidad, `velocity` también sube el daño.
+- **Daño base.** × `damage` × daño del arma × agotado. El crítico de arco, solo a potencia completa.
+- **Perforación** sumada a la de Perforación (encantamiento), con el tope de 127.
+- **Stamina:** una vez por tick, así el multidisparo cobra un disparo.
+
+Estas familias no tienen combo (`light` vacío): el motor no se queda su clic izquierdo. Los arcos y las ballestas
+vanilla no se mapean a ninguna familia y siguen siendo vanilla.
+
+Balance de partida, a potencia completa y sin encantar: arco largo ×1,38 por flecha y 1,5 s; arco corto ×0,63 y
+0,6 s; ballesta pesada ×1,65 y atraviesa uno más.
+
+### 8.2 Chakram: lanzar y volver
+
+Combo cuerpo a cuerpo y un ataque `throw` (clic derecho). El arma vuela a 1,2 bloques por tick (constante, para
+que se vea y no salte por encima de nadie) hasta `reach` o un bloque, y vuelve a la mano siguiendo al jugador.
+Lo que se ve es un `ItemDisplay` no persistente que gira; el ítem se queda en la mano con recarga. El golpe es el
+mismo `hit()` del cuerpo a cuerpo, con el ítem de la mano: si se cambia de arma, se muere o se cambia de mundo, el
+vuelo se acaba. En cada sentido golpea una vez a cada objetivo, hasta `max-targets`; el primero puede ser
+cualquiera y los demás, solo hostiles si `hostile-only`. La lógica de la trayectoria está en `Flight`, sin
+Bukkit, con pruebas.
+
+### 8.3 Báculo con RPGRoll-Magic
+
+`arcane_staff` es un combo de báculo para los catalizadores de Magic (`weapons/magic_staffs.yml`:
+`catalysts: [ember_staff]`). El catálogo reconoce el catalizador por su marca (`rpgrollmagic:catalyst-id`),
+después de las armas de Items y antes del material. No hay segundo motor de hechizos: Magic sigue lanzando los
+suyos. Para no pisarse:
+
+- el báculo no tiene guardia: el clic derecho es de Magic;
+- un clic izquierdo al aire no ataca si el hechizo elegido es de clic izquierdo (`MagicBridge`, que solo carga las
+  clases de Magic si el plugin está). Golpear a una criatura sí ataca: Magic no lanza con ese clic.
+
+### 8.4 Límites conocidos de la 0.3
+
+- Sin modelos: el chakram es una pepita de hierro y no se apila. El arco largo y el corto se ven como el arco.
+- El tensado propio se lee de `getActiveItemUsedTime()` en el momento del disparo (comprobado en el banco el
+  2026-12-08).
+- La flecha disparada con potencia propia no cambia lo que el cliente enseña al tensar: el arco se dibuja tenso a
+  los 20 ticks aunque el largo necesite 30.

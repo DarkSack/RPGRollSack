@@ -1,0 +1,69 @@
+# Chakram. De cerca, cortes rápidos; con clic derecho se lanza, golpea lo que cruza al ir y al volver, y regresa.
+# Todos los campos de un ataque: combos/_LEEME.txt
+id: chakram
+display-name: "Chakram"
+two-handed: false
+combo-window: 12
+swing: { type: whack, duration: 5 }
+
+light:
+  - id: slice
+    shape: arc
+    reach: 2.8
+    angle: 100
+    windup: 2
+    recovery: 6
+    damage: 0.8
+    stamina: 3
+  - id: spin
+    shape: arc
+    reach: 2.8
+    angle: 360
+    windup: 3
+    recovery: 8
+    damage: 0.9
+    stamina: 4
+    max-targets: 4
+    sound: entity.player.attack.sweep
+
+heavy:
+  shape: arc
+  reach: 3
+  angle: 360
+  windup: 7
+  recovery: 12
+  damage: 1.3
+  stamina: 9
+  max-targets: 6
+  charge-ticks: 16
+  charge-damage: 1.2
+  guard-damage: 2
+  sound: entity.player.attack.strong
+
+jump:
+  shape: arc
+  reach: 2.8
+  angle: 120
+  height: 3
+  windup: 2
+  recovery: 8
+  damage: 1
+  stamina: 4
+
+# Clic derecho. reach: hasta dónde llega antes de volver; radius: lo ancho de su paso; max-targets: a cuántos
+# golpea en cada sentido. Vuela a 1,2 bloques por tick.
+throw:
+  shape: thrust
+  reach: 10
+  radius: 0.6
+  damage: 0.9
+  stamina: 6
+  max-targets: 3
+  knockback: 0.5
+  sound: entity.player.attack.sweep
+
+translations:
+  en:
+    display-name: "Chakram"
+  pt_BR:
+    display-name: "Chakram"

@@ -113,7 +113,14 @@ public final class CombatCommand implements CommandExecutor, TabCompleter {
     private void describe(CommandSender sender, Moveset family) {
         lang.send(sender, family.twoHanded() ? "family.title_two_handed" : "family.title", "name",
                 family.displayName());
-        combo(sender, "family.combo", family.light());
+        if (!family.light().isEmpty()) {
+            combo(sender, "family.combo", family.light());
+        }
+        if (family.ranged() != null) {
+            var ranged = family.ranged();
+            lang.send(sender, "family.ranged", "draw", ranged.drawTicks(), "damage", ranged.damage(),
+                    "velocity", ranged.velocity(), "pierce", ranged.pierce(), "stamina", ranged.stamina());
+        }
         if (!family.dual().isEmpty()) {
             combo(sender, "family.dual", family.dual());
         }

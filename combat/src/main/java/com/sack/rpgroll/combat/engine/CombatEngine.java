@@ -11,6 +11,7 @@ import com.sack.rpgroll.combat.integration.HitEffects;
 import com.sack.rpgroll.combat.model.AttackDef;
 import com.sack.rpgroll.combat.model.AttackKind;
 import com.sack.rpgroll.combat.model.HitShape;
+import com.sack.rpgroll.combat.model.Ranged;
 import com.sack.rpgroll.combat.stamina.StaminaPort;
 import com.sack.rpgroll.combat.visual.Trail;
 import com.sack.rpgroll.combat.weapon.Weapon;
@@ -19,24 +20,31 @@ import com.sack.rpgroll.common.combat.MeleeHit;
 import com.sack.rpgroll.common.lang.LangManager;
 
 import org.bukkit.Bukkit;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.ComplexLivingEntity;
 import org.bukkit.entity.Enemy;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Tameable;
+import org.bukkit.event.entity.EntityShootBowEvent;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.BoundingBox;
+import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
@@ -70,6 +78,30 @@ public final class CombatEngine {
     private Strike current;
     private AttackDef currentAttack;
 
+    /** Bloques por tick de un arma lanzada: se ve volar y no salta por encima de nadie. */
+    private static final double THROW_SPEED = 1.2;
+    /** Recarga del ítem mientras vuela, de sobra; se quita al volver. */
+    private static final int THROW_COOLDOWN = 100;
+    private final Map<UUID, Thrown> flights = new HashMap<>();
+
+    /** Un arma lanzada en vuelo. */
+    private static final class Thrown {
+        private final Flight flight;
+        private final AttackDef attack;
+        private final String weapon;
+        private final ItemStack item;
+        private final ItemDisplay display;
+        private int hits;
+
+        private Thrown(Flight flight, AttackDef attack, String weapon, ItemStack item, ItemDisplay display) {
+            this.flight = flight;
+            this.attack = attack;
+            this.weapon = weapon;
+            this.item = item;
+            this.display = display;
+        }
+    }
+
     /** Lo que hay que recordar del ataque en curso, además de sus tiempos. */
     private static final class State {
         private final UUID id;
@@ -82,6 +114,7 @@ public final class CombatEngine {
         private boolean firstStrike;
         private boolean counter;
         private long counterUntil = NEVER;
+        private long shotAt = NEVER;
 
         private State(UUID id, Fighter fighter) {
             this.id = id;
@@ -101,6 +134,9 @@ public final class CombatEngine {
         settings = newSettings;
         stamina = newStamina;
         states.clear();
+        for (UUID id : List.copyOf(flights.keySet())) {
+            land(id);
+        }
     }
 
     public long now() {
@@ -137,14 +173,16 @@ public final class CombatEngine {
 
     /** Si los clics de este jugador los lleva Combat y no vanilla. */
     public boolean controls(Player player) {
+        // Los arcos y ballestas no tienen combo: su clic izquierdo es el vanilla.
         return player.getGameMode() != GameMode.SPECTATOR && settings.enabledIn(player.getWorld().getName())
-                && weapons.held(player).isPresent();
+                && weapons.held(player).filter(w -> !w.family().light().isEmpty()).isPresent();
     }
 
     public void press(Player player) {
 
         Optional<Weapon> weapon = weapons.held(player);
-        if (weapon.isEmpty() || !canAct(player)) {
+        // Con el arma en el aire no se pelea con ella.
+        if (weapon.isEmpty() || !canAct(player) || flights.containsKey(player.getUniqueId())) {
             return;
         }
         State state = state(player);
@@ -181,6 +219,7 @@ public final class CombatEngine {
             state.fighter.cancel();
             state.charging.stop();
         }
+        land(player.getUniqueId());
     }
 
     // ============ Defensa ============
@@ -213,6 +252,7 @@ public final class CombatEngine {
     }
 
     public void forget(Player player) {
+        land(player.getUniqueId());
         states.remove(player.getUniqueId());
         debugging.remove(player.getUniqueId());
         stamina.forget(player);
@@ -256,6 +296,162 @@ public final class CombatEngine {
                 case NONE -> {
                 }
             }
+        }
+        for (UUID id : List.copyOf(flights.keySet())) {
+            Player player = Bukkit.getPlayer(id);
+            Thrown thrown = flights.get(id);
+            if (thrown != null && (player == null || !fly(player, thrown))) {
+                land(id);
+            }
+        }
+    }
+
+    // ============ Armas lanzadas ============
+
+    /**
+     * Lanza el arma de la mano si su familia tiene {@code throw}.
+     *
+     * @return si la lanzó
+     */
+    public boolean throwHeld(Player player) {
+
+        Weapon weapon = weapons.held(player).orElse(null);
+        AttackDef attack = weapon == null ? null : weapon.family().special().get(AttackKind.THROW);
+        if (attack == null || !controls(player) || !canAct(player) || flights.containsKey(player.getUniqueId())) {
+            return false;
+        }
+        State state = state(player);
+        if (!state.fighter.idle()) {
+            return false;
+        }
+        attack = weapon.tune(attack);
+        state.weapon = weapon;
+        state.kind = AttackKind.THROW;
+        state.charge = 1;
+        state.counter = false;
+        pay(player, state, attack.stamina() * weapon.def().stamina() * settings.stamina().costMultiplier());
+
+        Location eye = player.getEyeLocation();
+        ItemStack item = player.getInventory().getItemInMainHand().asOne();
+        ItemDisplay display = player.getWorld().spawn(eye, ItemDisplay.class, d -> {
+            d.setItemStack(item);
+            d.setPersistent(false);
+            d.setTeleportDuration(1);
+        });
+        flights.put(player.getUniqueId(), new Thrown(new Flight(eye.toVector(), eye.getDirection(), THROW_SPEED,
+                attack.shape().reach(), attack.maxTargets()), attack, weapon.def().id(), item, display));
+        player.setCooldown(item, THROW_COOLDOWN);
+        player.swingMainHand();
+        if (attack.sound() != null) {
+            player.getWorld().playSound(eye, attack.sound(), SoundCategory.PLAYERS, 1, 1.4f);
+        }
+        return true;
+    }
+
+    /** Un tick de vuelo. @return si sigue volando */
+    private boolean fly(Player player, Thrown thrown) {
+
+        State state = states.get(player.getUniqueId());
+        // Cambiar de arma, morir o irse de mundo la deja caer: el golpe es el del ítem de la mano.
+        if (state == null || player.isDead() || !player.getWorld().equals(thrown.display.getWorld())
+                || weapons.held(player).filter(w -> w.def().id().equals(thrown.weapon)).isEmpty()) {
+            return false;
+        }
+        var world = player.getWorld();
+        Vector from = thrown.flight.position();
+        thrown.flight.step(player.getEyeLocation().toVector().subtract(new Vector(0, 0.4, 0)));
+        Vector to = thrown.flight.position();
+        Vector move = to.clone().subtract(from);
+        double length = move.length();
+        if (length > 1e-6) {
+            if (!thrown.flight.returning()) {
+                RayTraceResult wall = world.rayTraceBlocks(from.toLocation(world), move, length,
+                        FluidCollisionMode.NEVER, true);
+                if (wall != null) {
+                    length = wall.getHitPosition().distance(from);
+                    thrown.flight.turnBack();
+                }
+            }
+            strikeAlong(player, state, thrown, from, move.clone().normalize(), length);
+        }
+        Location at = to.toLocation(world);
+        at.setYaw((float) (thrown.display.getYaw() + 60));
+        thrown.display.teleport(at);
+        return !thrown.flight.done();
+    }
+
+    private void strikeAlong(Player player, State state, Thrown thrown, Vector from, Vector direction, double length) {
+
+        double reach = thrown.attack.shape().radius() + settings.hitboxMargin();
+        Vector to = from.clone().add(direction.clone().multiply(length));
+        for (Entity entity : player.getWorld().getNearbyEntities(BoundingBox.of(from, to).expand(reach),
+                e -> e instanceof LivingEntity)) {
+            LivingEntity living = (LivingEntity) entity;
+            BoundingBox box = living.getBoundingBox().expand(reach);
+            if (!(box.contains(from) || box.rayTrace(from, direction, length) != null) || !canTarget(player, living)
+                    // El primero vale siempre; los demás, como en un área.
+                    || thrown.hits > 0 && settings.hostileOnly() && !isHostile(living, player)
+                    || !thrown.flight.claim(living.getUniqueId())) {
+                continue;
+            }
+            hit(player, state, thrown.attack, living, thrown.hits++);
+            if (!player.isValid()) {
+                return;
+            }
+        }
+    }
+
+    /** Termina el vuelo: el arma vuelve a estar lista. */
+    private void land(UUID id) {
+        Thrown thrown = flights.remove(id);
+        if (thrown == null) {
+            return;
+        }
+        thrown.display.remove();
+        Player player = Bukkit.getPlayer(id);
+        if (player != null) {
+            player.setCooldown(thrown.item, 0);
+        }
+    }
+
+    // ============ Arcos y ballestas ============
+
+    /** Ajusta un disparo vanilla al de su familia: potencia según su tensado, daño, velocidad, perforación y stamina. */
+    public void shoot(EntityShootBowEvent event) {
+
+        if (!(event.getEntity() instanceof Player player) || !(event.getProjectile() instanceof AbstractArrow arrow)
+                || !settings.enabledIn(player.getWorld().getName())) {
+            return;
+        }
+        Weapon weapon = weapons.find(event.getBow()).orElse(null);
+        Ranged ranged = weapon == null ? null : weapon.family().ranged();
+        if (ranged == null) {
+            return;
+        }
+        boolean crossbow = event.getBow().getType() == Material.CROSSBOW;
+        double power = crossbow ? 1 : ranged.power(player.getActiveItemUsedTime());
+        if (power < 0.1) {
+            event.setCancelled(true);
+            return;
+        }
+        State state = state(player);
+        // Multidisparo: tres flechas en el mismo tick, un solo cobro.
+        if (state.shotAt != tick) {
+            state.shotAt = tick;
+            pay(player, state, ranged.stamina() * weapon.def().stamina() * settings.stamina().costMultiplier());
+        }
+        double vanilla = event.getForce();
+        double speed = (crossbow || vanilla <= 0 ? 1 : power / vanilla) * ranged.velocity();
+        arrow.setVelocity(arrow.getVelocity().multiply(speed));
+        arrow.setDamage(arrow.getDamage() * ranged.damage() * weapon.def().damage()
+                * (state.exhausted ? settings.rules().exhausted() : 1));
+        if (!crossbow) {
+            arrow.setCritical(power >= 1);
+        }
+        arrow.setPierceLevel(Math.min(127, arrow.getPierceLevel() + ranged.pierce()));
+        if (debugging.contains(player.getUniqueId())) {
+            lang.send(player, "debug.shot", "power", round(power), "damage", round(arrow.getDamage()),
+                    "speed", round(arrow.getVelocity().length()));
         }
     }
 

@@ -1,7 +1,8 @@
 # RPGRoll Combat — qué hace
 
-Versión 0.2.0. Lo de esta página está en el código, con pruebas automáticas. Los ataques se probaron con bots en un
-servidor de pruebas el 2026-12-04, y la defensa (0.2) el 2026-12-05, sin cliente real todavía. Lo que se probó y lo
+Versión 0.3.0. Lo de esta página está en el código, con pruebas automáticas. Los ataques se probaron con bots en un
+servidor de pruebas el 2026-12-04, y la defensa (0.2) el 2026-12-05, sin cliente real todavía. La distancia y el
+báculo (0.3), el 2026-12-08, con un bot y con RPGRoll-Magic instalado. Lo que se probó y lo
 que falta está en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 ## Ataques
@@ -14,6 +15,8 @@ que falta está en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 | En el aire + clic | Ataque de salto |
 | Cayendo más de 1,5 bloques + clic | Ataque descendente |
 | Un arma de la misma familia en cada mano | Combo doble (dagas y hachas) |
+| Clic derecho con un chakram | Lo lanza: golpea lo que cruza al ir y al volver |
+| Tensar un arco o disparar una ballesta de Combat | El disparo vanilla, con el tensado, el daño, la velocidad y la perforación de su familia |
 
 Cada ataque tiene preparación, impacto y recuperación, en ticks del servidor. Un clic al final de un ataque se
 guarda y encadena el siguiente. Recibir un golpe durante la preparación lo corta, salvo en los ataques
@@ -44,7 +47,7 @@ estado o una poción.
 
 ## Familias
 
-20 archivos en `combos/` que cubren 22 de las 27 familias pedidas: las dagas dobles y las hachas dobles son el
+25 archivos en `combos/` que cubren las 27 familias pedidas: las dagas dobles y las hachas dobles son el
 combo `dual` de su familia.
 
 | Familia | Manos | Qué la distingue |
@@ -69,20 +72,26 @@ combo `dual` de su familia.
 | Látigo | 1 | 6 bloques de alcance, poco daño; arrastra |
 | Escudo ligero | 1 | El escudo vanilla. Empujones; guardia con el parry más largo |
 | Escudo pesado | 1 | Sube despacio y gasta poca stamina; golpe al suelo imparable |
+| Chakram | 1 | Cortes rápidos; se lanza y vuelve |
+| Báculo | 2 | Para los catalizadores de RPGRoll-Magic: golpes de báculo sin quitarle los hechizos |
+| Arco largo | 2 | Tensado de 1,5 s; flecha más rápida y dañina |
+| Arco corto | 2 | Tensado de 0,6 s; flechas flojas y seguidas |
+| Ballesta pesada | 2 | Más daño y atraviesa a uno más |
 
 Bloquean las familias a dos manos (espadón, katana, lanza, alabarda, guadaña, martillo y bastón) y los escudos. Las
 de una mano bloquean con un escudo en la otra mano. Tienen contraataque propio la katana, el espadón, el estoque, la
 espada larga, la daga, el bastón, la alabarda, la lanza y los dos escudos; las demás contraatacan con su ataque
 normal.
 
-Faltan: báculo, chakram, arco largo, arco corto y ballesta pesada.
-
 ## Armas
 
-- **Propias:** una de hierro por familia (`/rpgcombat give`, o `/dar arma:iron_katana`). Usan el aspecto de la
-  espada, el hacha o la maza de hierro: todavía no tienen modelo ni receta.
+- **Propias:** una de hierro por familia salvo el báculo (`/rpgcombat give`, o `/dar arma:iron_katana`). Usan el
+  aspecto de la espada, el hacha, la maza, el arco o la ballesta de hierro, y el chakram el de una pepita: todavía
+  no tienen modelo ni receta.
+- **De RPGRoll-Magic:** el Báculo de Brasas (`ember_staff`) pelea como báculo. Otros catalizadores se añaden en
+  `weapons/magic_staffs.yml`.
 - **Vanilla:** espadas → espada corta; hachas → hacha de batalla; maza → maza; tridente → lanza; escudo → escudo
-  ligero.
+  ligero. El arco y la ballesta vanilla siguen siendo vanilla.
 - **De RPGRoll-Items:** 21 armas de los packs tienen familia asignada (katana de plasma, sable del corsario,
   martillo de reactor…). Las demás pelean según su material.
 

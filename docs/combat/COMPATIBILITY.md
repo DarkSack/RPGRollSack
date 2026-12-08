@@ -24,8 +24,9 @@ local; el detalle está en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 | Extras | Su stamina | Probado |
 | Effects | Sus estados al golpear | Probado (sangrado) |
 | Guilds | Aliados, por reflexión | Probado con un team |
-| Enchantments, Mobs, Dungeons, Ascension, core | Sin código propio: ven un golpe vanilla | Sin probar |
-| Magic | Nada todavía. Un arma con hechizo en el clic izquierdo haría las dos cosas | Sin probar |
+| Enchantments, Mobs, Dungeons, Ascension | Sin código propio: ven un golpe vanilla | Sin probar |
+| core | Sin código propio. Sus defensas reducen el daño después de la guardia de Combat | Arranca junto a Combat y Magic (2026-12-08); la guardia calcula igual |
+| Magic | Sus catalizadores mapeados pelean como báculo; el clic derecho y los hechizos de clic izquierdo al aire siguen siendo de Magic (§8.3 del diseño) | Probado con un bot (2026-12-08): estocada con `fireball` elegido y Embestida Ígnea sin golpe |
 
 Lib, Items y Combat se publican juntos.
 
