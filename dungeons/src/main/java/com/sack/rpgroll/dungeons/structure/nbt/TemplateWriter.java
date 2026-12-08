@@ -17,10 +17,16 @@ public final class TemplateWriter {
 
     private static final char KEEP_TERRAIN = ' ';
 
+    /**
+     * La versión del formato que escribe este archivo (Name/Properties, el de 26.1.2). Un servidor más nuevo ve una
+     * plantilla vieja y la convierte; con su propia versión no la convertiría y leería cada bloque como aire.
+     */
+    static final int FORMAT_DATA_VERSION = 4790;
+
     private TemplateWriter() {
     }
 
-    public static byte[] fromCustom(StructureDefinition def, int dataVersion) {
+    public static byte[] fromCustom(StructureDefinition def) {
 
         Map<String, Integer> stateIndex = new LinkedHashMap<>();
         List<Map<String, Object>> palette = new ArrayList<>();
@@ -52,7 +58,7 @@ public final class TemplateWriter {
         }
 
         Map<String, Object> root = new LinkedHashMap<>();
-        root.put("DataVersion", dataVersion);
+        root.put("DataVersion", FORMAT_DATA_VERSION);
         root.put("size", List.of(def.width(), def.height(), def.depth()));
         root.put("palette", palette);
         root.put("blocks", blocks);

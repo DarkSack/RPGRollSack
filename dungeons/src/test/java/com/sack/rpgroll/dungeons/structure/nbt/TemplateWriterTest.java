@@ -40,7 +40,7 @@ class TemplateWriterTest {
 
     @Test
     void sizeMatchesLayers() throws Exception {
-        Map<String, Object> root = NbtTestReader.read(TemplateWriter.fromCustom(cube(), 4790));
+        Map<String, Object> root = NbtTestReader.read(TemplateWriter.fromCustom(cube()));
 
         assertEquals(List.of(3, 3, 3), root.get("size"));
         assertEquals(27, list(root, "blocks").size());
@@ -50,7 +50,7 @@ class TemplateWriterTest {
     @Test
     void dotWritesAirSpaceWritesNothing() throws Exception {
         StructureDefinition def = custom(Map.of('#', "minecraft:stone"), List.of(List.of("#. ")));
-        Map<String, Object> root = NbtTestReader.read(TemplateWriter.fromCustom(def, 4790));
+        Map<String, Object> root = NbtTestReader.read(TemplateWriter.fromCustom(def));
 
         List<Map<String, Object>> palette = list(root, "palette");
         List<Map<String, Object>> blocks = list(root, "blocks");
@@ -64,7 +64,7 @@ class TemplateWriterTest {
     void blockStateSplitsNameAndProperties() throws Exception {
         StructureDefinition def = custom(Map.of('S', "minecraft:stone_brick_stairs[facing=north,half=bottom]"),
                 List.of(List.of("S")));
-        Map<String, Object> entry = list(NbtTestReader.read(TemplateWriter.fromCustom(def, 4790)), "palette").get(0);
+        Map<String, Object> entry = list(NbtTestReader.read(TemplateWriter.fromCustom(def)), "palette").get(0);
 
         assertEquals("minecraft:stone_brick_stairs", entry.get("Name"));
         assertEquals(Map.of("facing", "north", "half", "bottom"), entry.get("Properties"));
@@ -72,7 +72,7 @@ class TemplateWriterTest {
 
     @Test
     void paletteHasNoDuplicates() throws Exception {
-        Map<String, Object> root = NbtTestReader.read(TemplateWriter.fromCustom(cube(), 4790));
+        Map<String, Object> root = NbtTestReader.read(TemplateWriter.fromCustom(cube()));
 
         List<Object> names = list(root, "palette").stream().map(entry -> entry.get("Name")).toList();
         assertEquals(List.of("minecraft:stone_bricks", "minecraft:air", "minecraft:glowstone"), names);
@@ -80,7 +80,7 @@ class TemplateWriterTest {
 
     @Test
     void positionsIgnoreAnchor() throws Exception {
-        Map<String, Object> root = NbtTestReader.read(TemplateWriter.fromCustom(cube(), 4790));
+        Map<String, Object> root = NbtTestReader.read(TemplateWriter.fromCustom(cube()));
 
         assertEquals(List.of(0, 0, 0), list(root, "blocks").get(0).get("pos"));
         assertEquals(List.of(1, 2, 1), list(root, "blocks").stream()
@@ -88,7 +88,8 @@ class TemplateWriterTest {
     }
 
     @Test
-    void dataVersionIsWritten() throws Exception {
-        assertEquals(4321, NbtTestReader.read(TemplateWriter.fromCustom(cube(), 4321)).get("DataVersion"));
+    void writesTheVersionOfItsFormatSoNewerServersConvertIt() throws Exception {
+        // Name/Properties es el formato de 26.1 (4790); 26.3 usa id/properties y solo convierte si la versión es vieja.
+        assertEquals(4790, NbtTestReader.read(TemplateWriter.fromCustom(cube())).get("DataVersion"));
     }
 }

@@ -14,7 +14,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
-import java.util.function.IntSupplier;
 import java.util.function.Predicate;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -29,12 +28,11 @@ public final class NaturalService {
     private final Path structuresDir;
     private final Predicate<String> registered;
     private final BooleanSupplier globallyEnabled;
-    private final IntSupplier dataVersion;
     private final Logger logger;
 
     public NaturalService(NaturalLibrary naturals, StructureLibrary structures, NaturalValidator validator,
             DatapackInstaller installer, Path structuresDir, Predicate<String> registered,
-            BooleanSupplier globallyEnabled, IntSupplier dataVersion, Logger logger) {
+            BooleanSupplier globallyEnabled, Logger logger) {
         this.naturals = naturals;
         this.structures = structures;
         this.validator = validator;
@@ -42,7 +40,6 @@ public final class NaturalService {
         this.structuresDir = structuresDir;
         this.registered = registered;
         this.globallyEnabled = globallyEnabled;
-        this.dataVersion = dataVersion;
         this.logger = logger;
     }
 
@@ -94,7 +91,7 @@ public final class NaturalService {
             return null;
         }
         try {
-            return def.sourceType() == StructureSourceType.CUSTOM ? TemplateWriter.fromCustom(def, dataVersion.getAsInt())
+            return def.sourceType() == StructureSourceType.CUSTOM ? TemplateWriter.fromCustom(def)
                     : Files.readAllBytes(structuresDir.resolve(def.id() + ".nbt"));
         } catch (IOException | RuntimeException e) {
             logger.warning("✘ Ruina natural " + n.id() + ": no se pudo leer la estructura " + def.id() + ": "

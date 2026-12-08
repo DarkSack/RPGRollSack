@@ -200,8 +200,7 @@ public class DungeonsPlugin extends JavaPlugin {
                     NamespacedKey key = NamespacedKey.fromString(DatapackContent.NAMESPACE + ":" + id);
                     return key != null && Registry.STRUCTURE.get(key) != null;
                 },
-                () -> getConfig().getBoolean("naturals.enabled", true),
-                () -> Bukkit.getUnsafe().getDataVersion(), getLogger());
+                () -> getConfig().getBoolean("naturals.enabled", true), getLogger());
     }
 
     /** Escribe el datapack y avisa si hace falta reiniciar. */
