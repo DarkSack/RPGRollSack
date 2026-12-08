@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "1.1.12"
+version = "1.2.0"
 
 base.archivesName.set("RPGRoll-Dungeons")
 

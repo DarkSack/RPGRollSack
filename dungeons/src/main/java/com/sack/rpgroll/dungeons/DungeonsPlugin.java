@@ -19,6 +19,9 @@ import com.sack.rpgroll.dungeons.natural.NaturalService;
 import com.sack.rpgroll.dungeons.natural.NaturalValidator;
 import com.sack.rpgroll.dungeons.natural.datapack.DatapackContent;
 import com.sack.rpgroll.dungeons.natural.datapack.DatapackInstaller;
+import com.sack.rpgroll.dungeons.natural.site.NaturalSiteListener;
+import com.sack.rpgroll.dungeons.natural.site.NaturalSites;
+import com.sack.rpgroll.dungeons.natural.site.RuinLockListener;
 import com.sack.rpgroll.dungeons.natural.site.SiteStore;
 import com.sack.rpgroll.dungeons.listener.DungeonMobDeathListener;
 import com.sack.rpgroll.dungeons.listener.DungeonObjectiveListener;
@@ -48,10 +51,11 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.random.RandomGenerator;
 
 public class DungeonsPlugin extends JavaPlugin {
 
-    private static final List<String> DIRECTORIES = List.of("dungeons", "structures");
+    private static final List<String> DIRECTORIES = List.of("dungeons", "structures", "naturals");
     private static final long TICK_INTERVAL = 20L;
 
     private DungeonManager dungeonManager;
@@ -65,6 +69,9 @@ public class DungeonsPlugin extends JavaPlugin {
     private StructurePasteEngine structurePasteEngine;
     private NaturalLibrary naturalLibrary;
     private SiteStore siteStore;
+    private NaturalService naturalService;
+    private NaturalSites naturalSites;
+    private Path datapackDir;
     private StructureImportService structureImportService;
     private LangManager langManager;
 
@@ -115,11 +122,20 @@ public class DungeonsPlugin extends JavaPlugin {
 
         getServer().getScheduler().runTaskTimer(this, new DungeonSessionTask(engine), TICK_INTERVAL, TICK_INTERVAL);
 
-        registerCommand("dungeon", new DungeonCommand(dungeonManager, teamManager, engine, langManager));
         siteStore = new SiteStore(getDataFolder().toPath().resolve("data").resolve("naturals"),
                 task -> getServer().getScheduler().runTaskAsynchronously(this, task), getLogger());
+        naturalService = createNaturalService();
+        installNaturals();
+        naturalSites = new NaturalSites(this, naturalService, naturalLibrary, siteStore, langManager,
+                System::currentTimeMillis, RandomGenerator.getDefault());
+        getServer().getPluginManager().registerEvents(new NaturalSiteListener(naturalSites), this);
+        getServer().getPluginManager().registerEvents(new RuinLockListener(naturalSites, langManager), this);
+        getServer().getScheduler().runTaskTimer(this, naturalSites::tick, TICK_INTERVAL, TICK_INTERVAL);
+
+        registerCommand("dungeon", new DungeonCommand(dungeonManager, teamManager, engine, langManager));
         registerCommand("dungeonadmin", new DungeonAdminCommand(dungeonManager, engine, chatPromptManager, this,
-                structureLibrary, structurePasteEngine, structureImportService, createNaturalService(), siteStore));
+                structureLibrary, structurePasteEngine, structureImportService, naturalService, siteStore,
+                this::reloadNaturals));
 
         registerPlaceholders();
 
@@ -137,8 +153,8 @@ public class DungeonsPlugin extends JavaPlugin {
             stateManager.saveAll();
         }
 
-        if (siteStore != null) {
-            siteStore.flush();
+        if (naturalSites != null) {
+            naturalSites.shutdown();
         }
     }
 
@@ -176,16 +192,42 @@ public class DungeonsPlugin extends JavaPlugin {
                     }
                     case SCHEMATIC -> null;
                 });
-        Path datapack = getServer().getWorldContainer().toPath()
+        datapackDir = getServer().getWorldContainer().toPath()
                 .resolve(getServer().getWorlds().getFirst().getName()).resolve("datapacks").resolve("rpgroll-dungeons");
         return new NaturalService(naturalLibrary, structureLibrary, validator,
-                new DatapackInstaller(datapack, getLogger()), structuresDir,
+                new DatapackInstaller(datapackDir, getLogger()), structuresDir,
                 id -> {
                     NamespacedKey key = NamespacedKey.fromString(DatapackContent.NAMESPACE + ":" + id);
                     return key != null && Registry.STRUCTURE.get(key) != null;
                 },
                 () -> getConfig().getBoolean("naturals.enabled", true),
                 () -> Bukkit.getUnsafe().getDataVersion(), getLogger());
+    }
+
+    /** Escribe el datapack y avisa si hace falta reiniciar. */
+    private void installNaturals() {
+        DatapackInstaller.Result result = naturalService.install();
+        if (!result.changed()) {
+            return;
+        }
+        if (result.firstInstall()) {
+            getLogger().info("✔ Ruinas naturales escritas en " + datapackDir
+                    + ". Reinicia el servidor para que empiecen a salir.");
+            getLogger().info("• Si no quieres la Cripta olvidada, pon enabled: false en naturals/forgotten_crypt.yml"
+                    + " antes de reiniciar.");
+            return;
+        }
+        getLogger().warning("⚠ Cambiaron las ruinas naturales: reinicia el servidor para aplicarlas.");
+        getServer().getOnlinePlayers().stream().filter(p -> p.hasPermission("rpgrolldungeons.admin.*"))
+                .forEach(p -> langManager.send(p, "natural.restart_needed"));
+    }
+
+    /** {@code /dungeonadmin reload}: relee las naturales, reescribe el datapack y duerme las que ya no valen. */
+    private int reloadNaturals() {
+        naturalLibrary.reload();
+        installNaturals();
+        naturalSites.refreshLive();
+        return naturalLibrary.count();
     }
 
     /** {@code minecraft:plains} o {@code #minecraft:is_forest}; sin espacio de nombres vale minecraft. */

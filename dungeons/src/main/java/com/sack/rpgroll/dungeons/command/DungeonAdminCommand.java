@@ -56,6 +56,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.IntSupplier;
 
 /** /dungeonadmin create|reload|validate|forcestop|browser|editor|structure|natural */
 public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
@@ -79,12 +80,15 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
     private final StructureImportService structureImportService;
     private final NaturalService naturalService;
     private final SiteStore siteStore;
+    /** Relee las ruinas naturales y devuelve cuántas hay. */
+    private final IntSupplier reloadNaturals;
     private final LangManager lang;
 
     public DungeonAdminCommand(DungeonManager dungeonManager, DungeonEngine engine,
             ChatPromptManager chatPromptManager, Plugin plugin, StructureLibrary structureLibrary,
             StructurePasteEngine structurePasteEngine, StructureImportService structureImportService,
-            NaturalService naturalService, SiteStore siteStore) {
+            NaturalService naturalService, SiteStore siteStore, IntSupplier reloadNaturals) {
+        this.reloadNaturals = reloadNaturals;
         this.naturalService = naturalService;
         this.siteStore = siteStore;
         this.dungeonManager = dungeonManager;
@@ -161,9 +165,10 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
         plugin.reloadConfig();
         dungeonManager.reload();
         structureLibrary.reload();
+        int naturals = reloadNaturals.getAsInt();
         lang.reload(plugin.getConfig().getString("language", "es"));
         lang.send(sender, "command.dungeonadmin.reload.ok", "dungeons", dungeonManager.count(),
-                "structures", structureLibrary.count());
+                "structures", structureLibrary.count(), "naturals", naturals);
     }
 
     /** Sin id revisa todas las mazmorras y ruinas naturales; con id, la mazmorra o la natural con ese id. */

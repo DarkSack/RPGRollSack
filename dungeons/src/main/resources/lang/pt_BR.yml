@@ -100,7 +100,7 @@ command:
       id_taken: "&cJá existe uma masmorra com esse id."
       ok: "&a✔ Masmorra '{id}' criada — abra com /dungeonadmin editor {id} (ou /dungeonadmin browser) para configurá-la."
     reload:
-      ok: "&a✔ Recarregado: {dungeons} masmorra(s), {structures} estrutura(s)."
+      ok: "&a✔ Recarregado: {dungeons} masmorra(s), {structures} estrutura(s), {naturals} ruína(s) natural(is)."
     validate:
       header: "&6{id}: {count} aviso(s)"
       blocking: "&c ✘ Não dá para jogar: &f"
@@ -218,6 +218,7 @@ natural:
   wake: "&8Algo se agita na ruína…"
   cleared: "&a✔ Os guardiões caíram: os baús já podem ser abertos."
   locked: "&cOs guardiões vigiam este baú."
+  restart_needed: "&e⚠ As ruínas naturais mudaram: reinicie o servidor para aplicá-las."
 
 gui:
   common:

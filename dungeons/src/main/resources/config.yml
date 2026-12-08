@@ -9,3 +9,8 @@ language: es
 # de la sala (DESTROY_BLOCK o COLLECT_ITEM). En creativo no se aplica. Ponlo en false si ya lo
 # controlas con un plugin de regiones.
 protect-blocks: true
+
+# Ruinas naturales (naturals/*.yml): Minecraft las pone solo en chunks nuevos con un datapack que escribe este plugin.
+# Cualquier cambio aquí o en esos archivos necesita reiniciar el servidor; con false no sale ninguna nueva.
+naturals:
+  enabled: true

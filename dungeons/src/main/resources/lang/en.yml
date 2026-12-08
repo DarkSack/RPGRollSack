@@ -100,7 +100,7 @@ command:
       id_taken: "&cA dungeon with that id already exists."
       ok: "&a✔ Dungeon '{id}' created — open it with /dungeonadmin editor {id} (or /dungeonadmin browser) to set it up."
     reload:
-      ok: "&a✔ Reloaded: {dungeons} dungeon(s), {structures} structure(s)."
+      ok: "&a✔ Reloaded: {dungeons} dungeon(s), {structures} structure(s), {naturals} natural ruin(s)."
     validate:
       header: "&6{id}: {count} issue(s)"
       blocking: "&c ✘ Can't be played: &f"
@@ -218,6 +218,7 @@ natural:
   wake: "&8Something stirs in the ruin…"
   cleared: "&a✔ The guardians have fallen: the chests can be opened now."
   locked: "&cThe guardians are watching this chest."
+  restart_needed: "&e⚠ Natural ruins changed: restart the server to apply them."
 
 gui:
   common:
