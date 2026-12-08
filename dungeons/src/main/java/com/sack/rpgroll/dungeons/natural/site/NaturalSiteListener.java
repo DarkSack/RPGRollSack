@@ -1,8 +1,10 @@
 package com.sack.rpgroll.dungeons.natural.site;
 
+import org.bukkit.block.Container;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
@@ -20,6 +22,13 @@ public final class NaturalSiteListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onDeath(EntityDeathEvent event) {
         sites.onGuardianDeath(event.getEntity());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPlace(BlockPlaceEvent event) {
+        if (event.getBlockPlaced().getState(false) instanceof Container) {
+            sites.onContainerPlaced(event.getBlockPlaced());
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

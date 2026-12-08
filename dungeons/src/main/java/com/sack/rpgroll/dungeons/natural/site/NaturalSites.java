@@ -172,6 +172,27 @@ public final class NaturalSites {
         }
     }
 
+    /**
+     * Un contenedor que pone un jugador no es de la ruina, aunque la ruina no se haya escaneado aún: sin esto, el
+     * primer despertar lo tomaría por suyo y le daría botín en cada reaparición.
+     */
+    public void onContainerPlaced(Block block) {
+        World world = block.getWorld();
+        int cx = block.getX() >> 4;
+        int cz = block.getZ() >> 4;
+        for (Site site : sitesIn(world, cx, cz)) {
+            if (!site.box().contains(block.getX() + 0.5, block.getY() + 0.5, block.getZ() + 0.5)) {
+                continue;
+            }
+            SiteRecord record = store.getOrCreate(site.key(), site.naturalId());
+            if (!record.scannedChunks().contains(Chunk.getChunkKey(cx, cz))) {
+                scan(record, site, world.getChunkAt(cx, cz));
+            }
+            record.containers().remove(SiteRecord.pack(block.getX(), block.getY(), block.getZ()));
+            store.markDirty(site.key());
+        }
+    }
+
     public void onChunkUnload(Chunk chunk) {
         chunkCache.remove(new ChunkRef(chunk.getWorld().getUID(), Chunk.getChunkKey(chunk.getX(), chunk.getZ())));
     }

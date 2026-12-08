@@ -250,6 +250,21 @@ class NaturalSitesTest {
     }
 
     @Test
+    void playerChestPlacedBeforeTheFirstWakeIsNotTheRuins() {
+        chest(5, 64, 5);
+        NaturalSites sites = sites();
+        Chest placed = chest(7, 64, 7);
+        sites.onContainerPlaced(block(7, 64, 7));
+
+        player(GameMode.SURVIVAL, 6, 6);
+        sites.tick();
+
+        assertTrue(sites.isLockedContainer(block(5, 64, 5)));
+        assertFalse(sites.isLockedContainer(block(7, 64, 7)));
+        verify(placed, never()).setLootTable(any(), anyLong());
+    }
+
+    @Test
     void lastGuardianDeathClearsAndSaves() {
         Player ana = player(GameMode.SURVIVAL, 6, 6);
         chest(5, 64, 5);
