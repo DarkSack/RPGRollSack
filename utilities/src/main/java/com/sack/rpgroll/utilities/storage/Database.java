@@ -20,9 +20,9 @@ import java.util.logging.Logger;
  * Una conexión, un hilo («RPGRoll-Utilities-DB»): todo el trabajo pasa por {@link #submit} y nunca
  * corre en el hilo principal ni dos a la vez.
  * <p>
- * Con MySQL, antes de un trabajo tras más de {@link #IDLE_CHECK_NANOS} sin usar la conexión se comprueba con
- * {@code isValid} y, si el servidor la cortó, se reabre con la misma configuración. shortcut: una sola conexión sin
- * pool; subir a un pool si llega a hacer falta.
+ * Con MySQL, antes de cada trabajo se reabre la conexión si está cerrada, o si tras un error de conexión o más de
+ * {@link #IDLE_CHECK_NANOS} sin usarla {@code isValid} dice que no vale. shortcut: una sola conexión sin pool; subir a
+ * un pool si llega a hacer falta.
  */
 public final class Database implements AutoCloseable {
 
@@ -46,6 +46,10 @@ public final class Database implements AutoCloseable {
     /** Reloj de la inactividad; las pruebas lo cambian. */
     java.util.function.LongSupplier clock = System::nanoTime;
     private long lastUsed;
+    /** Hilo de la base: el último trabajo falló por la conexión; el siguiente la comprueba. */
+    private boolean suspect;
+    /** Hilo de la base: ya se avisó de la pérdida y aún no se ha reabierto (un aviso por caída, no por trabajo). */
+    private boolean reopening;
 
     /** Abre otra conexión con la misma configuración. */
     @FunctionalInterface
@@ -149,6 +153,7 @@ public final class Database implements AutoCloseable {
                 try {
                     return work.run(ready());
                 } catch (SQLException e) {
+                    if (isConnectionError(e)) suspect = true;
                     throw new CompletionException(e);
                 }
             }, executor);
@@ -158,23 +163,37 @@ public final class Database implements AutoCloseable {
     }
 
     /**
-     * Hilo de la base: la conexión lista para un trabajo. Con MySQL y más de {@link #IDLE_CHECK_NANOS} sin usarla,
-     * {@code isValid(2)}; si no es válida (el servidor la cortó por inactividad), se reabre. SQLite no cambia.
+     * Hilo de la base: la conexión lista para un trabajo. Con MySQL se reabre si está cerrada, y si tras un error de
+     * conexión o más de {@link #IDLE_CHECK_NANOS} sin usarla {@code isValid(2)} dice que no vale. Con el servidor
+     * caído la reapertura falla y falla el trabajo; el siguiente lo vuelve a intentar. SQLite no cambia.
      */
     Connection ready() throws SQLException {
         long now = clock.getAsLong();
-        if (reconnect != null && now - lastUsed > IDLE_CHECK_NANOS && !connection.isValid(2)) {
-            log.warning("La conexión con MySQL se perdió tras " + (now - lastUsed) / 1_000_000_000L
-                    + " s sin uso; se reabre con la misma configuración.");
+        if (reconnect != null && (connection.isClosed()
+                || (suspect || now - lastUsed > IDLE_CHECK_NANOS) && !connection.isValid(2))) {
+            if (!reopening) {
+                log.warning("La conexión con MySQL se perdió; se reabre con la misma configuración.");
+                reopening = true;
+            }
             try {
                 connection.close();
             } catch (SQLException ignored) {
                 // ya estaba rota; lo que importa es la nueva
             }
-            connection = reconnect.open();
+            connection = reconnect.open(); // si lanza, la vieja sigue cerrada y el próximo trabajo reintenta
+            log.info("Conexión con MySQL reabierta.");
+            reopening = false;
         }
+        suspect = false;
         lastUsed = now;
         return connection;
+    }
+
+    /** Errores que dejan en duda la conexión: SQLState de clase 08 o las excepciones de conexión de JDBC. */
+    static boolean isConnectionError(SQLException e) {
+        String state = e.getSQLState();
+        return e instanceof java.sql.SQLNonTransientConnectionException || e instanceof java.sql.SQLTransientConnectionException
+                || state != null && state.startsWith("08");
     }
 
     /** La base SQLite abierta (ruta absoluta); null con MySQL. */

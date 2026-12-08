@@ -644,3 +644,35 @@ ninguno); MariaDB; el cliente de Sack (el arte es el de siempre).
 - `docker exec` desde Windows estropea lo que no es ASCII en los argumentos: los `sed` del guion van sin acentos.
 - Las mesas de la base del banco son de `QaF4` con acceso TRUSTED: los pasos que las abren usan ese bot.
 - El log rota a medianoche UTC: un `Done` de antes queda en el `.gz`.
+
+## MariaDB y varios jugadores (2026-12-08)
+
+Banco `E:\Dev\scratchpad\utilities-qa-mdb-20261208`: Paper 26.1.2 con MariaDB 11.8 oficial en otro contenedor de la misma red
+(`storage.yml` en `type: mysql`, driver `org.mariadb.jdbc` de las `libraries` de `plugin.yml`), mundo plano nuevo. Guiones
+`qamdb.js <paso>`, `varios2.js`, `copia3.js` y `caida2.js`; `sql()` consulta MariaDB con `docker exec … mariadb`.
+
+| Paso | Resultado |
+|---|---|
+| Esquema: las 8 tablas y `u_schema` (core 2, energy 1) | PASS |
+| Energía de una celda guardada en el volcado de 30 s; máquina, tanque | PASS |
+| Reinicio: dispositivos, energía e inventarios iguales | PASS |
+| Copia de un ítem ligado: se rechaza (`device.copy-rejected`) y la fila sigue en su sitio | PASS |
+| 3 jugadores, cada uno en su trituradora a la vez: 8/8/8 polvos | PASS |
+| 2 jugadores (uno de confianza) en la misma compactadora: 18 lingotes, 2 bloques, sin duplicar | PASS |
+| Un tercero sin confianza no la abre | PASS |
+| Cada fila con posición tiene su ItemDisplay (18) | PASS |
+| MariaDB parada 40 s con la celda cambiada: el juego la guarda y llega a la base al volver | PASS 3/3 con el arreglo |
+| Colocar una celda con la base caída: se devuelve al jugador, sin bloque ni fila | PASS |
+
+**Arreglado durante el banco** (con pruebas unitarias antes): tras caerse MariaDB, `Database.ready()` solo comprobaba la
+conexión tras 60 s sin uso, así que con trabajo cada menos de 60 s no la reabría nunca. Ahora un error de conexión (SQLState
+`08…` o las excepciones de conexión de JDBC) la marca como sospechosa y el siguiente trabajo la valida y la reabre; si el
+servidor sigue caído, el trabajo siguiente lo vuelve a intentar. Un solo aviso por caída. Con el jar de banco: reabre 11 s
+después de volver la base y la fila llega en el siguiente volcado.
+
+**Sabido:** las entradas de auditoría de la caída se pierden (aviso «No se pudo anotar la auditoría»; no se reintentan).
+Un intento de copia aislado aceptó la colocación en el segundo sitio tras rechazar el primero; nunca hubo dos dispositivos y
+no se reprodujo.
+
+**Trampas:** el banco solo acepta jars compilados con `-Prpgroll.dev=true`. Abrir los menús de varios bots en paralelo
+cuelga a los bots (no al servidor): `varios2.js` los abre uno tras otro. La celda tiene tope 10 000 RE.

@@ -129,6 +129,63 @@ class DatabaseTest {
         }
     }
 
+    /** Banco con MariaDB (2026-12-08): con trabajo cada pocos segundos nunca pasaban 60 s, y la conexión cerrada seguía. */
+    @Test void mysqlReopensAClosedConnectionEvenWhenBusy() throws Exception {
+        Connection dead = org.mockito.Mockito.mock(Connection.class);
+        Connection fresh = org.mockito.Mockito.mock(Connection.class);
+        org.mockito.Mockito.when(dead.isClosed()).thenReturn(true);
+        var exec = java.util.concurrent.Executors.newSingleThreadExecutor();
+        Database db = new Database(exec, dead, Logger.getAnonymousLogger(), Dialect.MYSQL, null, () -> fresh, null);
+        db.clock = () -> 0; // siempre recién usada
+        try {
+            assertSame(fresh, db.submit(c -> c).join());
+        } finally {
+            exec.shutdownNow();
+        }
+    }
+
+    /** Un error de conexión deja la conexión en duda: el trabajo siguiente la comprueba aunque se acabe de usar. */
+    @Test void mysqlChecksTheConnectionAfterAConnectionError() throws Exception {
+        Connection dead = org.mockito.Mockito.mock(Connection.class);
+        Connection fresh = org.mockito.Mockito.mock(Connection.class);
+        org.mockito.Mockito.when(dead.isValid(2)).thenReturn(false);
+        var exec = java.util.concurrent.Executors.newSingleThreadExecutor();
+        Database db = new Database(exec, dead, Logger.getAnonymousLogger(), Dialect.MYSQL, null, () -> fresh, null);
+        db.clock = () -> 0;
+        try {
+            var failed = db.submit(c -> {
+                throw new java.sql.SQLNonTransientConnectionException("Socket error", "08000");
+            });
+            assertThrows(java.util.concurrent.CompletionException.class, failed::join);
+            assertSame(fresh, db.submit(c -> c).join());
+            assertSame(fresh, db.submit(c -> c).join()); // ya sana: no se vuelve a comprobar
+            org.mockito.Mockito.verify(fresh, org.mockito.Mockito.never()).isValid(org.mockito.ArgumentMatchers.anyInt());
+        } finally {
+            exec.shutdownNow();
+        }
+    }
+
+    /** Con el servidor caído cada trabajo falla, y en cuanto vuelve el siguiente reabre. */
+    @Test void mysqlKeepsTryingWhileTheServerIsDown() throws Exception {
+        Connection dead = org.mockito.Mockito.mock(Connection.class);
+        Connection fresh = org.mockito.Mockito.mock(Connection.class);
+        org.mockito.Mockito.when(dead.isClosed()).thenReturn(true);
+        int[] tries = {0};
+        var exec = java.util.concurrent.Executors.newSingleThreadExecutor();
+        Database db = new Database(exec, dead, Logger.getAnonymousLogger(), Dialect.MYSQL, null, () -> {
+            if (++tries[0] < 3) throw new java.sql.SQLNonTransientConnectionException("Connection refused", "08000");
+            return fresh;
+        }, null);
+        db.clock = () -> 0;
+        try {
+            assertThrows(java.util.concurrent.CompletionException.class, () -> db.submit(c -> c).join());
+            assertThrows(java.util.concurrent.CompletionException.class, () -> db.submit(c -> c).join());
+            assertSame(fresh, db.submit(c -> c).join());
+        } finally {
+            exec.shutdownNow();
+        }
+    }
+
     @Test void sqliteNeverChecksTheConnection() throws Exception {
         Connection c = org.mockito.Mockito.mock(Connection.class);
         var exec = java.util.concurrent.Executors.newSingleThreadExecutor();

@@ -1,8 +1,8 @@
 # RPGRoll Utilities — Estado del desarrollo
 
-Última actualización: 2026-12-06.
+Última actualización: 2026-12-08.
 
-## Fase actual: Dispositivos de la base en YAML — probada en el banco, sin commit
+## Fase actual: Dispositivos de la base en YAML — probada en el banco; en main y en GitHub
 
 Plan `docs/superpowers/plans/2026-12-04-utilities-dispositivos-yaml.md` (spec del mismo día, aprobada por Sack). Worktree
 `E:\Dev\scratchpad\rpgroll-utilities-dy`, sin commits (instantáneas de árbol en el ledger). 824 pruebas unitarias en verde. Los
@@ -25,7 +25,9 @@ Detalle en `QA.md`, «Dispositivos de la base en YAML».
   si es otra, avisa con su propio texto (`duplicate`). Vale para mesas y máquinas.
 - El líquido de un generador de combustión colocado con la 4B-2 se conserva al actualizar y se quema entero (banco `liquido1`
   y `liquido2`).
-- Sin probar: MariaDB (no hay imagen en el equipo; hace falta descargarla) y el cliente.
+- MariaDB 11.8 y varios jugadores a la vez probados en el banco el 2026-12-08 (`QA.md`, «MariaDB y varios jugadores»). Arreglado
+  allí: tras caerse la base, Utilities no reabría la conexión mientras hubiera trabajo cada menos de 60 s.
+- Sin probar: el cliente.
 
 ### Siguiente
 La 4C (`PROJECT_PLAN.md`).
