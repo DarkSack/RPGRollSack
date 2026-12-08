@@ -60,6 +60,7 @@ command:
       usage: "&eUso: /masmorra entrar <id> [dificuldade]"
       not_leader: "&cSó o líder do grupo pode iniciar a masmorra."
       queued: "&eA masmorra está ocupada — seu grupo entrou na fila."
+      building: "&aPreparando a masmorra para seu grupo. Espere aqui: vocês entram quando terminar."
       already_running: "&cSeu grupo já está em uma corrida."
       party_too_small: "&cSão necessários pelo menos {min} jogador(es)."
       party_too_large: "&cO grupo excede o máximo de {max} jogador(es)."
@@ -179,6 +180,8 @@ engine:
   broken: "&cA masmorra falhou e foi fechada: não conta como derrota nem deixa você em espera. Avise um administrador."
   stay: "&7A próxima sala abre em &f{seconds} s"
   out_of_bounds: "&cVocê não pode sair da masmorra andando. Para abandoná-la: /masmorra sair"
+  instance:
+    building: "Preparando a masmorra: {percent}%"
   queue:
     your_turn: "&aÉ a vez do seu grupo entrar em "
 

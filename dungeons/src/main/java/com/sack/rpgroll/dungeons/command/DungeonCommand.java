@@ -221,6 +221,12 @@ public class DungeonCommand implements CommandExecutor, TabCompleter {
         switch (result) {
             case OK_STARTED -> {
             }
+            case OK_BUILDING -> team.members().forEach(memberId -> {
+                Player member = Bukkit.getPlayer(memberId);
+                if (member != null) {
+                    lang.send(member, "command.dungeon.enter.building");
+                }
+            });
             case OK_QUEUED -> team.members().forEach(memberId -> {
                 Player member = Bukkit.getPlayer(memberId);
                 if (member != null) {

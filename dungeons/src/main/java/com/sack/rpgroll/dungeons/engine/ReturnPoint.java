@@ -18,7 +18,7 @@ public final class ReturnPoint {
     private ReturnPoint() {
     }
 
-    static void save(Player player) {
+    public static void save(Player player) {
         Location at = player.getLocation();
         player.getPersistentDataContainer().set(KEY, PersistentDataType.STRING, String.join(";",
                 at.getWorld().getName(), String.valueOf(at.getX()), String.valueOf(at.getY()),

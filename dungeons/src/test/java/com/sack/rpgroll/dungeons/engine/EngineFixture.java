@@ -71,6 +71,8 @@ final class EngineFixture implements AutoCloseable {
     final ActionRegistry actions;
     final DungeonEngine engine;
     final DungeonManager manager = mock(DungeonManager.class);
+    final Plugin plugin = mock(Plugin.class);
+    final LangManager lang = mock(LangManager.class);
 
     /** Ids que RPGRoll-Mobs conoce; los demás no aparecen nunca. */
     final Set<String> knownMobs = new HashSet<>(Set.of("goblin", "boss"));
@@ -113,7 +115,6 @@ final class EngineFixture implements AutoCloseable {
             return Optional.of(entity);
         });
 
-        Plugin plugin = mock(Plugin.class);
         when(plugin.getLogger()).thenReturn(Logger.getLogger("dungeons-test"));
         actions = new ActionRegistry(plugin);
         for (DungeonTrigger trigger : DungeonTrigger.values()) {
@@ -125,7 +126,6 @@ final class EngineFixture implements AutoCloseable {
         when(states.getOrLoad(any(UUID.class))).thenAnswer(i ->
                 byPlayer.computeIfAbsent(i.getArgument(0), DungeonPlayerState::new));
 
-        LangManager lang = mock(LangManager.class);
         when(lang.raw(anyString(), any(Object[].class))).thenReturn("");
         when(lang.component(anyString(), any(Object[].class))).thenReturn(Component.empty());
 
@@ -159,6 +159,11 @@ final class EngineFixture implements AutoCloseable {
         doAnswer(i -> values.remove(i.<NamespacedKey>getArgument(0))).when(container).remove(any(NamespacedKey.class));
         when(container.get(any(), any())).thenAnswer(i -> values.get(i.<NamespacedKey>getArgument(0)));
         return container;
+    }
+
+    /** Se desconecta: el servidor ya no lo encuentra. */
+    void quit(Player player) {
+        players.remove(player.getUniqueId());
     }
 
     /** Como en el servidor: a quien está en la pantalla de muerte no se le puede teletransportar. */

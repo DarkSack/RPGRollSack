@@ -83,9 +83,21 @@ public class DungeonEngine {
     private record QueueEntry(Team team, String difficultyId) {
     }
 
+    /** Quién decide la entrada a una mazmorra instanciada (parcela, cola y pegado). */
+    @FunctionalInterface
+    public interface InstanceGate {
+        EnterResult enter(Team team, DungeonDefinition definition, DungeonDifficulty difficulty);
+    }
+
+    private InstanceGate instanceGate;
+    private java.util.function.Consumer<DungeonSession> sessionEnded = session -> {
+    };
+
     public enum EnterResult {
         OK_STARTED,
         OK_QUEUED,
+        /** Instanciada: se está preparando su parcela; la corrida empieza al terminar. */
+        OK_BUILDING,
         ALREADY_RUNNING,
         PARTY_TOO_SMALL,
         PARTY_TOO_LARGE,
@@ -169,6 +181,16 @@ public class DungeonEngine {
                 world -> Bukkit.getWorld(world) != null, ItemsIntegration::exists, actionRegistry::knows,
                 def -> def.instance() == null ? java.util.Optional.empty() : sizeOf.apply(def.instance().template()),
                 plotSpacing);
+    }
+
+    /** La entrada a las instanciadas; sin ella, no se pueden jugar. */
+    public void useInstances(InstanceGate gate) {
+        this.instanceGate = gate;
+    }
+
+    /** Se avisa al cerrarse una corrida instanciada, ya fuera de las activas: libera su parcela. */
+    public void onSessionEnded(java.util.function.Consumer<DungeonSession> listener) {
+        this.sessionEnded = listener;
     }
 
     public DungeonValidator getValidator() {
@@ -257,6 +279,18 @@ public class DungeonEngine {
                     && now - completedAt < definition.cooldownMillis())) {
                 return EnterResult.ON_COOLDOWN;
             }
+        }
+
+        if (definition.instanced()) {
+            if (findSessionByPlayer(team.leaderId()).isPresent()) {
+                return EnterResult.ALREADY_RUNNING;
+            }
+            if (instanceGate == null) {
+                plugin.getLogger().warning("✘ La mazmorra '" + definition.id()
+                        + "' es instanciada y el mundo de instancias no está disponible.");
+                return EnterResult.NOT_READY;
+            }
+            return instanceGate.enter(team, definition, difficulty);
         }
 
         if (!sessionsOf(definition.id()).isEmpty()) {
@@ -818,7 +852,11 @@ public class DungeonEngine {
         }
 
         activeSessions.remove(session.id());
-        promoteNextQueued(definition);
+        if (session.placement() != null) {
+            sessionEnded.accept(session);
+        } else {
+            promoteNextQueued(definition);
+        }
     }
 
     /** Si no se puede mover (está en la pantalla de muerte), el punto guardado espera a que reaparezca. */

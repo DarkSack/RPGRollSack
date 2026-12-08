@@ -29,6 +29,8 @@ import com.sack.rpgroll.dungeons.core.DungeonDefinition;
 import com.sack.rpgroll.dungeons.instance.InstanceWorld;
 import com.sack.rpgroll.dungeons.instance.InstancesConfig;
 import com.sack.rpgroll.dungeons.instance.PlotRegistry;
+import com.sack.rpgroll.dungeons.instance.InstanceManager;
+import com.sack.rpgroll.dungeons.instance.TemplatePlotBuilder;
 import com.sack.rpgroll.dungeons.instance.TemplateStore;
 import com.sack.rpgroll.dungeons.listener.DungeonObjectiveListener;
 import com.sack.rpgroll.dungeons.listener.DungeonPlayerSessionListener;
@@ -87,6 +89,7 @@ public class DungeonsPlugin extends JavaPlugin {
     private InstancesConfig instancesConfig;
     private PlotRegistry plotRegistry;
     private TemplateStore templateStore;
+    private InstanceManager instanceManager;
     private World instanceWorld;
 
     @Override
@@ -124,6 +127,11 @@ public class DungeonsPlugin extends JavaPlugin {
 
         engine = new DungeonEngine(this, dungeonManager, stateManager, rankingManager, actionRegistry, langManager);
         engine.useTemplates(templateStore::size, instancesConfig.plotSpacing());
+        if (instanceWorld != null) {
+            instanceManager = new InstanceManager(this, engine, plotRegistry, new TemplatePlotBuilder(this,
+                    templateStore, plotRegistry, instanceWorld, instancesConfig), instancesConfig, instanceWorld,
+                    langManager);
+        }
 
         chatPromptManager = new ChatPromptManager(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
@@ -344,6 +352,15 @@ public class DungeonsPlugin extends JavaPlugin {
 
     public StructureLibrary getStructureLibrary() {
         return structureLibrary;
+    }
+
+    /** Nulo si ninguna mazmorra es instanciada o no se pudo crear el mundo de instancias. */
+    public InstanceManager getInstanceManager() {
+        return instanceManager;
+    }
+
+    public TemplateStore getTemplateStore() {
+        return templateStore;
     }
 
     public StructurePasteEngine getStructurePasteEngine() {
