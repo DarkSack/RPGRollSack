@@ -32,6 +32,7 @@ import org.bukkit.util.BoundingBox;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.ArgumentCaptor;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -47,6 +48,7 @@ import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -214,8 +216,23 @@ class NaturalSitesTest {
             verify(guardian.getPersistentDataContainer()).set(any(NamespacedKey.class), eq(PersistentDataType.STRING),
                     eq(key.asString()));
         }
-        verify(chest).setLootTable(lootTable, Objects.hash(key));
+        verify(chest).setLootTable(lootTable, Objects.hash(key, SiteRecord.pack(5, 64, 5)));
         verify(lang).send(ana, "natural.wake");
+    }
+
+    @Test
+    void eachChestGetsItsOwnLoot() {
+        player(GameMode.SURVIVAL, 6, 6);
+        Chest one = chest(5, 64, 5);
+        Chest two = chest(9, 64, 9);
+
+        sites().tick();
+
+        ArgumentCaptor<Long> first = ArgumentCaptor.forClass(Long.class);
+        ArgumentCaptor<Long> second = ArgumentCaptor.forClass(Long.class);
+        verify(one).setLootTable(eq(lootTable), first.capture());
+        verify(two).setLootTable(eq(lootTable), second.capture());
+        assertNotEquals(first.getValue(), second.getValue());
     }
 
     @Test

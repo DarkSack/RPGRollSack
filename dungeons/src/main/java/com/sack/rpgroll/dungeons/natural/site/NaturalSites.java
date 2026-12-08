@@ -342,7 +342,6 @@ public final class NaturalSites {
         if (table == null) {
             return;
         }
-        long seed = Objects.hash(site.key());
         for (long packed : record.containers()) {
             int x = SiteRecord.unpackX(packed);
             int y = SiteRecord.unpackY(packed);
@@ -353,7 +352,7 @@ public final class NaturalSites {
             if (world.getBlockAt(x, y, z).getState() instanceof Container container
                     && container instanceof Lootable lootable
                     && container.getInventory().isEmpty() && !lootable.hasLootTable()) {
-                lootable.setLootTable(table, seed);
+                lootable.setLootTable(table, Objects.hash(site.key(), packed)); // fija, distinta en cada cofre
                 container.update();
             }
         }
