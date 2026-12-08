@@ -122,7 +122,8 @@ class BundledContentTest {
         assertEquals(expected.biomes(), natural.biomes());
         assertEquals(List.of(expected.spacing(), expected.separation()), List.of(natural.spacing(), natural.separation()));
         assertEquals(expected.placement(), natural.placement());
-        assertEquals(expected.terrain(), natural.terrain());
+        // bury la cubre entera de tierra y la escalera acaba contra la roca; beard_thin la asienta sin taparla.
+        assertEquals(NaturalDefinition.Terrain.BEARD_THIN, natural.terrain());
         assertEquals(expected.avoid(), natural.avoid());
         assertEquals(expected.guardians(), natural.guardians());
         assertEquals(expected.lootTable(), natural.lootTable());

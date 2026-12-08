@@ -15,7 +15,7 @@ separation: 16
 placement:
   type: surface
   sink: 6
-terrain: bury
+terrain: beard_thin
 avoid:
   structure-set: minecraft:villages
   chunks: 6
