@@ -9,13 +9,19 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.net.URISyntaxException;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 
-/** Los archivos del jar de un plugin. La lista se lee una vez; el contenido, al abrirlo. */
+/**
+ * Los archivos del jar de un plugin. La lista se lee una vez; el contenido, la primera vez que se abre, y se guarda: cada
+ * {@code /rpgu reload} pide el archivo de serie de cada bloque, y el jar que corre no cambia hasta reiniciar.
+ */
 public final class JarResources {
     private final File jar;
     private final List<String> files;
+    private final Map<String, byte[]> read = new ConcurrentHashMap<>();
 
     public JarResources(File jar) {
         this.jar = jar;
@@ -45,12 +51,17 @@ public final class JarResources {
     }
 
     public InputStream open(String path) throws IOException {
-        try (JarFile j = new JarFile(jar)) {
-            JarEntry e = j.getJarEntry(path);
-            if (e == null || e.isDirectory()) throw new IOException(path + " no está en " + jar.getName());
-            try (InputStream in = j.getInputStream(e)) {
-                return new ByteArrayInputStream(in.readAllBytes());
+        byte[] bytes = read.get(path);
+        if (bytes == null) {
+            try (JarFile j = new JarFile(jar)) {
+                JarEntry e = j.getJarEntry(path);
+                if (e == null || e.isDirectory()) throw new IOException(path + " no está en " + jar.getName());
+                try (InputStream in = j.getInputStream(e)) {
+                    bytes = in.readAllBytes();
+                }
             }
+            read.put(path, bytes);
         }
+        return new ByteArrayInputStream(bytes);
     }
 }

@@ -598,6 +598,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 return UtilitiesPlugin.this.validateBlocks();
             }
 
+            @Override public List<String> blockProblems() {
+                return blocks.problems().stream().map(UtilitiesPlugin.this::blockProblem).toList();
+            }
+
             @Override public List<String> restartPending() {
                 return restartPending;
             }
@@ -665,8 +669,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
 
     /** Los problemas de las carpetas blocks/ tal como están ahora, sin aplicar nada. */
     private List<String> validateBlocks() {
-        return blocks.check().stream()
-                .map(p -> lang.raw("rpgu.validate.block." + p.reason(), "file", p.file(), "id", p.recipe())).toList();
+        return blocks.check().stream().map(this::blockProblem).toList();
+    }
+
+    private String blockProblem(com.sack.rpgroll.utilities.recipe.RecipesConfig.Problem p) {
+        return lang.raw("rpgu.validate.block." + p.reason(), "file", p.file(), "id", p.recipe());
     }
 
     /** Los problemas de los archivos de recetas tal como están ahora, sin tocar el registro. */

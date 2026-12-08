@@ -71,6 +71,9 @@ public final class RpguAdminCommands {
         /** Los problemas de las carpetas blocks/ tal como están ahora, ya redactados, sin aplicar nada. */
         default List<String> validateBlocks() { return List.of(); }
 
+        /** Los problemas de las carpetas blocks/ que dejó la última lectura (arranque o recarga), ya redactados. */
+        default List<String> blockProblems() { return List.of(); }
+
         /** Un ítem guardado en la base; aparte porque sin servidor no se puede crear. */
         default ItemStack item(byte[] bytes) { return ItemStack.deserializeBytes(bytes); }
 
@@ -302,7 +305,7 @@ public final class RpguAdminCommands {
         lang.send(s, "rpgu.reload.done");
         // Sin validate(): su «Todo en orden» no sería verdad, porque aquí solo se miran las recetas
         host.validateRecipes().forEach(p -> lang.send(s, "rpgu.validate.problem", "problem", p));
-        host.validateBlocks().forEach(p -> lang.send(s, "rpgu.validate.problem", "problem", p));
+        host.blockProblems().forEach(p -> lang.send(s, "rpgu.validate.problem", "problem", p)); // la recarga ya leyó blocks/
         List<String> pending = host.restartPending();
         if (!pending.isEmpty()) lang.send(s, "rpgu.blocks.restart_pending", "ids", String.join(", ", pending));
     }

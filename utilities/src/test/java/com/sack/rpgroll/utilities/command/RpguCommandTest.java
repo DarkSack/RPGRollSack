@@ -511,9 +511,24 @@ class RpguCommandTest {
         assertEquals(List.of("validate"), cmd.onTabComplete(sender(true), null, "rpgu", new String[]{"blocks", ""}));
     }
 
+    /** La recarga ya leyó las carpetas blocks/: sus problemas se enseñan sin leerlas otra vez. */
+    @Test void reloadShowsTheBlockProblemsItReadWithoutReadingAgain() {
+        when(host.validateRecipes()).thenReturn(List.of());
+        when(host.blockProblems()).thenReturn(List.of("bloque roto"));
+        CommandSender s = sender(true);
+
+        cmd.onCommand(s, null, "rpgu", new String[]{"reload"});
+
+        InOrder o = inOrder(host, lang);
+        o.verify(host).reload();
+        o.verify(lang).send(s, "rpgu.reload.done");
+        o.verify(lang).send(s, "rpgu.validate.problem", "problem", "bloque roto");
+        verify(host, never()).validateBlocks();
+    }
+
     @Test void restartPendingIsSent() {
         when(host.validateRecipes()).thenReturn(List.of());
-        when(host.validateBlocks()).thenReturn(List.of("bloque roto"));
+        when(host.blockProblems()).thenReturn(List.of("bloque roto"));
         when(host.restartPending()).thenReturn(List.of("crusher", "press"));
         CommandSender s = sender(true);
 

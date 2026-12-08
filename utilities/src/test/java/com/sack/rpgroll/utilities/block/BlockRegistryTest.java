@@ -170,6 +170,19 @@ class BlockRegistryTest {
         assertEquals("other.key", texts.raw("other.key"));
     }
 
+    /** /rpgu reload enseña problems() en vez de volver a leer con check(): tienen que decir lo mismo. */
+    @Test void problemsAfterReloadAreWhatCheckSays() throws IOException {
+        write("m", "crusher.yml", OK);
+        write("m", "press.yml", OK);
+        registry.register(machines, folder("m"), empty, null);
+        write("m", "crusher.yml", "type: machine\n  tier: [\n");
+        write("m", "press.yml", "type: machine\n");
+        write("m", "sub/crusher.yml", OK);
+        registry.reload();
+        assertFalse(registry.problems().isEmpty());
+        assertEquals(registry.check(), registry.problems());
+    }
+
     @Test void checkDoesNotApply() throws IOException {
         write("m", "crusher.yml", OK + "name: {es: A}\n");
         registry.register(machines, folder("m"), empty, null);

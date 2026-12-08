@@ -50,4 +50,18 @@ class JarResourcesTest {
             assertEquals("tier: 2", new String(in.readAllBytes(), StandardCharsets.UTF_8));
         }
     }
+
+    /** Cada recarga pedía el archivo de serie de cada bloque: abrir el jar una vez por archivo basta (y es el que corre). */
+    @Test void openReadsEachFileFromTheJarOnlyOnce() throws IOException {
+        File f = jar(dir, Map.of("blocks/crusher.yml", "tier: 2"));
+        JarResources r = new JarResources(f);
+        try (InputStream in = r.open("blocks/crusher.yml")) {
+            in.readAllBytes();
+        }
+        Files.copy(jar(dir, Map.of("blocks/crusher.yml", "tier: 3")).toPath(), f.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        try (InputStream in = r.open("blocks/crusher.yml")) {
+            assertEquals("tier: 2", new String(in.readAllBytes(), StandardCharsets.UTF_8));
+        }
+    }
 }
