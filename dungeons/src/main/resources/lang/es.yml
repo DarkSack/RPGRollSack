@@ -92,6 +92,7 @@ command:
       &7 • &dbrowser
       &7 • &6editor
       &7 • &9structure
+      &7 • &5natural
     players_only: "&cSolo un jugador puede abrir el editor."
     not_found: "&cNo existe la mazmorra '{id}'."
     create:
@@ -104,13 +105,31 @@ command:
       header: "&6{id}: {count} aviso(s)"
       blocking: "&c ✘ No se puede jugar: &f"
       warning: "&e ⚠ &f"
-      summary: "&7{clean} de {count} mazmorra(s) sin problemas."
+      summary: "&7{clean} de {count} revisada(s) sin problemas."
     forcestop:
       usage: "&eUso: /dungeonadmin forcestop <id>"
       no_run: "&cEsa mazmorra no tiene ninguna corrida activa."
       ok: "&a✔ Corrida detenida."
     editor:
       usage: "&eUso: /dungeonadmin editor <id>"
+    natural:
+      usage: |-
+        &eUso: /dungeonadmin natural
+        &7 • &blist
+        &7 • &alocate <id>
+      not_found: "&cNo existe la ruina natural '{id}'."
+      players_only: "&cSolo un jugador puede buscar una ruina."
+      status:
+        active: "activa"
+        pending_restart: "pendiente de reinicio"
+        disabled: "desactivada"
+      list:
+        header: "&6Ruinas naturales ({count}):"
+        entry: "&f• {id} &7({status}) — biomas: {biomes}, cada {spacing} chunks (mín. {separation}), despejadas: {cleared}"
+      locate:
+        pending: "&eEsa ruina aún no existe en el mundo: reinicia el servidor para aplicar el datapack."
+        none: "&cNo hay ninguna '{id}' cerca en este mundo."
+        ok: "&a✔ '{id}' más cercana en &f{x} {y} {z} &7(clic para ir)"
     structure:
       usage: |-
         &eUso: /dungeonadmin structure
@@ -178,6 +197,22 @@ validate:
   unknown-mob: "la criatura '{mob}' (sala '{room}', oleada '{wave}') no existe en RPGRoll-Mobs"
   mechanism-anywhere: "el mecanismo de la sala '{room}' no dice en qué bloque está (x, y, z): vale cualquiera que se accione"
   unknown-action: "no existe la acción '{action}' del evento {trigger}"
+  natural-structure-missing: "la estructura '{structure}' no existe en structures/"
+  natural-schematic: "la estructura es un schematic de WorldEdit: las ruinas naturales necesitan una CUSTOM o NATIVE"
+  natural-nbt-missing: "falta el archivo structures/{structure}.nbt"
+  natural-bad-state: "el bloque '{state}' de la paleta no es válido"
+  natural-spacing: "spacing ({spacing}) tiene que ser mayor que separation ({separation})"
+  natural-height: "min-y ({min}) es mayor que max-y ({max})"
+  natural-bad-id: "el id '{id}' solo puede llevar minúsculas, números y _ (hasta 64)"
+  natural-bad-biome: "'{biome}' no es un nombre de bioma válido (minúsculas, por ejemplo minecraft:plains o #minecraft:is_forest)"
+  natural-bad-avoid: "avoid usa '{set}', que no es un conjunto de estructuras vanilla (por ejemplo minecraft:villages)"
+  natural-no-biomes: "no tiene biomas: no saldrá en ningún sitio"
+  natural-unknown-biome: "el bioma o etiqueta '{biome}' no existe: se ignora"
+  natural-unknown-mob: "el guardián '{mob}' no existe en RPGRoll-Mobs y no tiene fallback"
+  natural-unknown-entity: "'{entity}' no es una criatura vanilla que pueda aparecer"
+  natural-unknown-loot: "la tabla de botín '{table}' no existe: los cofres quedan como vengan"
+  natural-too-big: "mide {size}: más de 64 de ancho o largo puede salir cortada"
+  natural-pending-restart: "hay cambios sin aplicar: reinicia el servidor"
 
 gui:
   common:

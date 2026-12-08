@@ -92,6 +92,7 @@ command:
       &7 • &dbrowser
       &7 • &6editor
       &7 • &9structure
+      &7 • &5natural
     players_only: "&cOnly a player can open the editor."
     not_found: "&cDungeon '{id}' doesn't exist."
     create:
@@ -104,13 +105,31 @@ command:
       header: "&6{id}: {count} issue(s)"
       blocking: "&c ✘ Can't be played: &f"
       warning: "&e ⚠ &f"
-      summary: "&7{clean} of {count} dungeon(s) without issues."
+      summary: "&7{clean} of {count} checked without issues."
     forcestop:
       usage: "&eUsage: /dungeonadmin forcestop <id>"
       no_run: "&cThat dungeon has no active run."
       ok: "&a✔ Run stopped."
     editor:
       usage: "&eUsage: /dungeonadmin editor <id>"
+    natural:
+      usage: |-
+        &eUsage: /dungeonadmin natural
+        &7 • &blist
+        &7 • &alocate <id>
+      not_found: "&cNatural ruin '{id}' doesn't exist."
+      players_only: "&cOnly a player can look for a ruin."
+      status:
+        active: "active"
+        pending_restart: "restart pending"
+        disabled: "disabled"
+      list:
+        header: "&6Natural ruins ({count}):"
+        entry: "&f• {id} &7({status}) — biomes: {biomes}, every {spacing} chunks (min. {separation}), cleared: {cleared}"
+      locate:
+        pending: "&eThat ruin doesn't exist in the world yet: restart the server to apply the datapack."
+        none: "&cNo '{id}' nearby in this world."
+        ok: "&a✔ Nearest '{id}' at &f{x} {y} {z} &7(click to go)"
     structure:
       usage: |-
         &eUsage: /dungeonadmin structure
@@ -178,6 +197,22 @@ validate:
   unknown-mob: "the mob '{mob}' (room '{room}', wave '{wave}') doesn't exist in RPGRoll-Mobs"
   mechanism-anywhere: "the mechanism of room '{room}' doesn't say which block it is (x, y, z): any interactive block counts"
   unknown-action: "the action '{action}' of event {trigger} doesn't exist"
+  natural-structure-missing: "structure '{structure}' doesn't exist in structures/"
+  natural-schematic: "the structure is a WorldEdit schematic: natural ruins need a CUSTOM or NATIVE one"
+  natural-nbt-missing: "file structures/{structure}.nbt is missing"
+  natural-bad-state: "palette block '{state}' is not valid"
+  natural-spacing: "spacing ({spacing}) must be greater than separation ({separation})"
+  natural-height: "min-y ({min}) is greater than max-y ({max})"
+  natural-bad-id: "id '{id}' may only use lowercase letters, digits and _ (up to 64)"
+  natural-bad-biome: "'{biome}' is not a valid biome name (lowercase, e.g. minecraft:plains or #minecraft:is_forest)"
+  natural-bad-avoid: "avoid uses '{set}', which is not a vanilla structure set (e.g. minecraft:villages)"
+  natural-no-biomes: "it has no biomes: it won't spawn anywhere"
+  natural-unknown-biome: "biome or tag '{biome}' doesn't exist: ignored"
+  natural-unknown-mob: "guardian '{mob}' doesn't exist in RPGRoll-Mobs and has no fallback"
+  natural-unknown-entity: "'{entity}' is not a vanilla creature that can spawn"
+  natural-unknown-loot: "loot table '{table}' doesn't exist: containers stay as they come"
+  natural-too-big: "it is {size}: wider or longer than 64 may be cut off"
+  natural-pending-restart: "there are unapplied changes: restart the server"
 
 gui:
   common:

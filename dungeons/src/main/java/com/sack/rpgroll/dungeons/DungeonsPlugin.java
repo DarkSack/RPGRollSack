@@ -12,7 +12,13 @@ import com.sack.rpgroll.dungeons.core.DungeonManager;
 import com.sack.rpgroll.dungeons.engine.DungeonEngine;
 import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.dungeons.integration.DungeonsPlaceholders;
+import com.sack.rpgroll.dungeons.integration.MobsIntegration;
 import com.sack.rpgroll.dungeons.listener.DungeonCombatListener;
+import com.sack.rpgroll.dungeons.natural.NaturalLibrary;
+import com.sack.rpgroll.dungeons.natural.NaturalService;
+import com.sack.rpgroll.dungeons.natural.NaturalValidator;
+import com.sack.rpgroll.dungeons.natural.datapack.DatapackContent;
+import com.sack.rpgroll.dungeons.natural.datapack.DatapackInstaller;
 import com.sack.rpgroll.dungeons.listener.DungeonMobDeathListener;
 import com.sack.rpgroll.dungeons.listener.DungeonObjectiveListener;
 import com.sack.rpgroll.dungeons.listener.DungeonPlayerSessionListener;
@@ -28,8 +34,18 @@ import com.sack.rpgroll.dungeons.structure.StructurePasteEngine;
 import com.sack.rpgroll.guilds.GuildsAPI;
 import com.sack.rpgroll.guilds.team.TeamManager;
 
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
+import io.papermc.paper.registry.tag.TagKey;
+
+import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
+import org.bukkit.entity.EntityType;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 public class DungeonsPlugin extends JavaPlugin {
@@ -46,6 +62,7 @@ public class DungeonsPlugin extends JavaPlugin {
     private ChatPromptManager chatPromptManager;
     private StructureLibrary structureLibrary;
     private StructurePasteEngine structurePasteEngine;
+    private NaturalLibrary naturalLibrary;
     private StructureImportService structureImportService;
     private LangManager langManager;
 
@@ -98,7 +115,7 @@ public class DungeonsPlugin extends JavaPlugin {
 
         registerCommand("dungeon", new DungeonCommand(dungeonManager, teamManager, engine, langManager));
         registerCommand("dungeonadmin", new DungeonAdminCommand(dungeonManager, engine, chatPromptManager, this,
-                structureLibrary, structurePasteEngine, structureImportService));
+                structureLibrary, structurePasteEngine, structureImportService, createNaturalService()));
 
         registerPlaceholders();
 
@@ -115,6 +132,63 @@ public class DungeonsPlugin extends JavaPlugin {
         if (stateManager != null) {
             stateManager.saveAll();
         }
+    }
+
+    /** Ruinas naturales: lo que consulta al servidor va aquí, el resto se prueba sin servidor. */
+    private NaturalService createNaturalService() {
+        naturalLibrary = new NaturalLibrary(this);
+        naturalLibrary.initialize();
+        Path structuresDir = getDataFolder().toPath().resolve("structures");
+        NaturalValidator validator = new NaturalValidator(structureLibrary::get,
+                id -> Files.isRegularFile(structuresDir.resolve(id + ".nbt")),
+                DungeonsPlugin::biomeOrTagExists,
+                state -> {
+                    try {
+                        Bukkit.createBlockData(state);
+                        return true;
+                    } catch (IllegalArgumentException e) {
+                        return false;
+                    }
+                },
+                mobId -> MobsIntegration.resolveMob(mobId).isPresent(),
+                name -> {
+                    NamespacedKey key = NamespacedKey.fromString(name.toLowerCase(java.util.Locale.ROOT));
+                    EntityType type = key == null ? null : Registry.ENTITY_TYPE.get(key);
+                    return type != null && type.isSpawnable() && type.isAlive();
+                },
+                table -> {
+                    NamespacedKey key = NamespacedKey.fromString(table);
+                    return key != null && Bukkit.getLootTable(key) != null;
+                },
+                def -> switch (def.sourceType()) {
+                    case CUSTOM -> new int[] { def.width(), def.height(), def.depth() };
+                    case NATIVE -> {
+                        var size = structurePasteEngine.nativeSize(def.id());
+                        yield size == null ? null : new int[] { size.getBlockX(), size.getBlockY(), size.getBlockZ() };
+                    }
+                    case SCHEMATIC -> null;
+                });
+        Path datapack = getServer().getWorldContainer().toPath()
+                .resolve(getServer().getWorlds().getFirst().getName()).resolve("datapacks").resolve("rpgroll-dungeons");
+        return new NaturalService(naturalLibrary, structureLibrary, validator,
+                new DatapackInstaller(datapack, getLogger()), structuresDir,
+                id -> {
+                    NamespacedKey key = NamespacedKey.fromString(DatapackContent.NAMESPACE + ":" + id);
+                    return key != null && Registry.STRUCTURE.get(key) != null;
+                },
+                () -> getConfig().getBoolean("naturals.enabled", true),
+                () -> Bukkit.getUnsafe().getDataVersion(), getLogger());
+    }
+
+    /** {@code minecraft:plains} o {@code #minecraft:is_forest}; sin espacio de nombres vale minecraft. */
+    private static boolean biomeOrTagExists(String biome) {
+        boolean tag = biome.startsWith("#");
+        NamespacedKey key = NamespacedKey.fromString(tag ? biome.substring(1) : biome);
+        if (key == null) {
+            return false;
+        }
+        var registry = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME);
+        return tag ? registry.hasTag(TagKey.create(RegistryKey.BIOME, key)) : registry.get(key) != null;
     }
 
     private void registerCommand(String name, org.bukkit.command.CommandExecutor executor) {

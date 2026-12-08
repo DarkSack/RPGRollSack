@@ -25,12 +25,22 @@ import com.sack.rpgroll.dungeons.structure.StructurePasteEngine;
 import com.sack.rpgroll.dungeons.structure.StructureSourceType;
 import com.sack.rpgroll.util.TabCompleteUtil;
 
+import com.sack.rpgroll.dungeons.natural.NaturalDefinition;
+import com.sack.rpgroll.dungeons.natural.NaturalService;
+import com.sack.rpgroll.dungeons.natural.NaturalStatus;
+import com.sack.rpgroll.dungeons.natural.datapack.DatapackContent;
+
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.World;
+import org.bukkit.generator.structure.Structure;
+import org.bukkit.util.StructureSearchResult;
 import org.bukkit.block.structure.Mirror;
 import org.bukkit.block.structure.StructureRotation;
 import org.bukkit.command.Command;
@@ -40,16 +50,22 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
-/** /dungeonadmin create|reload|validate|forcestop|browser|editor|structure */
+/** /dungeonadmin create|reload|validate|forcestop|browser|editor|structure|natural */
 public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
 
     private static final List<String> SUBCOMMANDS =
-            List.of("create", "reload", "validate", "forcestop", "browser", "editor", "structure");
+            List.of("create", "reload", "validate", "forcestop", "browser", "editor", "structure", "natural");
     private static final List<String> STRUCTURE_SUBCOMMANDS =
             List.of("list", "info", "paste", "import", "importschem", "browser");
+    private static final List<String> NATURAL_SUBCOMMANDS = List.of("list", "locate");
+    /** Radio de búsqueda de {@code natural locate}, en chunks. */
+    private static final int LOCATE_RADIUS = 100;
 
     private static final String PERMISSION = "rpgrolldungeons.admin.*";
 
@@ -60,11 +76,14 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
     private final StructureLibrary structureLibrary;
     private final StructurePasteEngine structurePasteEngine;
     private final StructureImportService structureImportService;
+    private final NaturalService naturalService;
     private final LangManager lang;
 
     public DungeonAdminCommand(DungeonManager dungeonManager, DungeonEngine engine,
             ChatPromptManager chatPromptManager, Plugin plugin, StructureLibrary structureLibrary,
-            StructurePasteEngine structurePasteEngine, StructureImportService structureImportService) {
+            StructurePasteEngine structurePasteEngine, StructureImportService structureImportService,
+            NaturalService naturalService) {
+        this.naturalService = naturalService;
         this.dungeonManager = dungeonManager;
         this.engine = engine;
         this.chatPromptManager = chatPromptManager;
@@ -96,6 +115,7 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
             case "browser" -> handleBrowser(sender);
             case "editor" -> handleEditor(sender, args);
             case "structure" -> handleStructure(sender, args);
+            case "natural" -> handleNatural(sender, args);
             default -> sendUsage(sender);
         }
 
@@ -143,12 +163,18 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
                 "structures", structureLibrary.count());
     }
 
-    /** Sin id las revisa todas. */
+    /** Sin id revisa todas las mazmorras y ruinas naturales; con id, la mazmorra o la natural con ese id. */
     private void handleValidate(CommandSender sender, String[] args) {
 
-        List<DungeonDefinition> targets = args.length < 2
-                ? dungeonManager.getAll().stream().sorted((a, b) -> a.id().compareToIgnoreCase(b.id())).toList()
-                : dungeonManager.get(args[1]).map(List::of).orElse(List.of());
+        Map<String, List<DungeonValidator.Problem>> targets = new LinkedHashMap<>();
+        dungeonManager.getAll().stream()
+                .filter(d -> args.length < 2 || d.id().equals(args[1]))
+                .sorted((a, b) -> a.id().compareToIgnoreCase(b.id()))
+                .forEach(d -> targets.put(d.id(), engine.getValidator().validate(d)));
+        naturalService.all().stream()
+                .filter(n -> args.length < 2 || n.id().equals(args[1]))
+                .sorted((a, b) -> a.id().compareToIgnoreCase(b.id()))
+                .forEach(n -> targets.put(n.id(), naturalProblems(n)));
 
         if (args.length >= 2 && targets.isEmpty()) {
             lang.send(sender, "command.dungeonadmin.not_found", "id", args[1]);
@@ -157,15 +183,15 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
 
         int clean = 0;
 
-        for (DungeonDefinition definition : targets) {
+        for (Map.Entry<String, List<DungeonValidator.Problem>> target : targets.entrySet()) {
 
-            List<DungeonValidator.Problem> problems = engine.getValidator().validate(definition);
+            List<DungeonValidator.Problem> problems = target.getValue();
             if (problems.isEmpty()) {
                 clean++;
                 continue;
             }
 
-            lang.send(sender, "command.dungeonadmin.validate.header", "id", definition.id(), "count", problems.size());
+            lang.send(sender, "command.dungeonadmin.validate.header", "id", target.getKey(), "count", problems.size());
             problems.forEach(problem -> sender.sendMessage(lang
                     .component(problem.blocking() ? "command.dungeonadmin.validate.blocking"
                             : "command.dungeonadmin.validate.warning")
@@ -173,6 +199,72 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
         }
 
         lang.send(sender, "command.dungeonadmin.validate.summary", "clean", clean, "count", targets.size());
+    }
+
+    private List<DungeonValidator.Problem> naturalProblems(NaturalDefinition natural) {
+        List<DungeonValidator.Problem> problems = new ArrayList<>(naturalService.validator().validate(natural));
+        if (naturalService.status(natural.id()) == NaturalStatus.PENDING_RESTART) {
+            problems.add(new DungeonValidator.Problem(false, "natural-pending-restart"));
+        }
+        return problems;
+    }
+
+    private void handleNatural(CommandSender sender, String[] args) {
+        String sub = args.length < 2 ? "" : args[1].toLowerCase(Locale.ROOT);
+        switch (sub) {
+            case "list" -> handleNaturalList(sender);
+            case "locate" -> handleNaturalLocate(sender, args);
+            default -> lang.send(sender, "command.dungeonadmin.natural.usage");
+        }
+    }
+
+    private void handleNaturalList(CommandSender sender) {
+        List<NaturalDefinition> naturals = naturalService.all().stream()
+                .sorted((a, b) -> a.id().compareToIgnoreCase(b.id())).toList();
+        lang.send(sender, "command.dungeonadmin.natural.list.header", "count", naturals.size());
+        for (NaturalDefinition n : naturals) {
+            String status = lang.raw(switch (naturalService.status(n.id())) {
+                case ACTIVE -> "command.dungeonadmin.natural.status.active";
+                case PENDING_RESTART -> "command.dungeonadmin.natural.status.pending_restart";
+                case DISABLED -> "command.dungeonadmin.natural.status.disabled";
+            });
+            // shortcut: despejadas siempre 0 hasta que exista el almacén de sitios (tarea 7)
+            lang.send(sender, "command.dungeonadmin.natural.list.entry", "id", n.id(), "status", status,
+                    "biomes", String.join(", ", n.biomes()), "spacing", n.spacing(), "separation", n.separation(),
+                    "cleared", 0);
+        }
+    }
+
+    private void handleNaturalLocate(CommandSender sender, String[] args) {
+        if (!(Senders.asPlayer(sender) instanceof Player player)) {
+            lang.send(sender, "command.dungeonadmin.natural.players_only");
+            return;
+        }
+        if (args.length < 3) {
+            lang.send(sender, "command.dungeonadmin.natural.usage");
+            return;
+        }
+        String id = args[2];
+        if (naturalService.all().stream().noneMatch(n -> n.id().equals(id))) {
+            lang.send(sender, "command.dungeonadmin.natural.not_found", "id", id);
+            return;
+        }
+        NamespacedKey key = NamespacedKey.fromString(DatapackContent.NAMESPACE + ":" + id);
+        Structure structure = key == null ? null : Registry.STRUCTURE.get(key);
+        if (structure == null) {
+            lang.send(sender, "command.dungeonadmin.natural.locate.pending");
+            return;
+        }
+        StructureSearchResult found = player.getWorld().locateNearestStructure(player.getLocation(), structure,
+                LOCATE_RADIUS, false);
+        if (found == null) {
+            lang.send(sender, "command.dungeonadmin.natural.locate.none", "id", id);
+            return;
+        }
+        Location at = found.getLocation();
+        sender.sendMessage(lang.component("command.dungeonadmin.natural.locate.ok", "id", id, "x", at.getBlockX(),
+                "y", at.getBlockY(), "z", at.getBlockZ())
+                .clickEvent(ClickEvent.runCommand("/tp " + at.getBlockX() + " " + at.getBlockY() + " " + at.getBlockZ())));
     }
 
     private void handleForceStop(CommandSender sender, String[] args) {
@@ -438,9 +530,25 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
 
         String sub = args[0].toLowerCase(Locale.ROOT);
 
-        if (args.length == 2 && List.of("validate", "forcestop", "editor").contains(sub)) {
+        if (args.length == 2 && sub.equals("validate")) {
+            List<String> ids = new ArrayList<>(dungeonManager.getAll().stream().map(DungeonDefinition::id).toList());
+            naturalService.all().forEach(n -> ids.add(n.id()));
+            return TabCompleteUtil.filter(args[1], ids);
+        }
+
+        if (args.length == 2 && List.of("forcestop", "editor").contains(sub)) {
             return TabCompleteUtil.filter(args[1],
                     dungeonManager.getAll().stream().map(DungeonDefinition::id).toList());
+        }
+
+        if (sub.equals("natural")) {
+            if (args.length == 2) {
+                return TabCompleteUtil.filter(args[1], NATURAL_SUBCOMMANDS);
+            }
+            if (args.length == 3 && args[1].equalsIgnoreCase("locate")) {
+                return TabCompleteUtil.filter(args[2], naturalService.all().stream().map(NaturalDefinition::id).toList());
+            }
+            return List.of();
         }
 
         if (sub.equals("structure")) {
