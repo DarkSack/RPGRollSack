@@ -22,6 +22,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.generator.structure.GeneratedStructure;
+import org.bukkit.generator.structure.StructurePiece;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.loot.LootTable;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -81,6 +82,7 @@ class NaturalSitesTest {
     private final Map<Long, Block> containerBlocks = new HashMap<>();
     private final Map<UUID, LivingEntity> spawned = new HashMap<>();
     private SiteStore store;
+    private boolean spawnsAllowed = true;
 
     NaturalSitesTest() {
         when(plugin.getName()).thenReturn("RPGRoll-Dungeons");
@@ -119,12 +121,17 @@ class NaturalSitesTest {
             when(entity.getUniqueId()).thenReturn(id);
             when(entity.getPersistentDataContainer()).thenReturn(mock(PersistentDataContainer.class));
             when(entity.getWorld()).thenReturn(world);
+            when(entity.isValid()).thenReturn(spawnsAllowed);
             spawned.put(id, entity);
             return entity;
         });
 
+        // Minecraft infla 12 bloques la caja de una estructura con adaptación al terreno: la ruina es la de sus piezas.
         GeneratedStructure generated = mock(GeneratedStructure.class);
-        when(generated.getBoundingBox()).thenReturn(box);
+        when(generated.getBoundingBox()).thenReturn(box.clone().expand(12));
+        StructurePiece piece = mock(StructurePiece.class);
+        when(piece.getBoundingBox()).thenReturn(box);
+        when(generated.getPieces()).thenReturn(List.of(piece));
         when(chunk.getX()).thenReturn(0);
         when(chunk.getZ()).thenReturn(0);
         when(chunk.getWorld()).thenReturn(world);
@@ -327,5 +334,47 @@ class NaturalSitesTest {
 
         spawned.values().forEach(guardian -> verify(guardian, atLeastOnce()).remove());
         assertFalse(store.get(key).orElseThrow().cleared());
+    }
+
+    @Test
+    void terrainMarginAroundTheRuinsIsNotTheRuins() {
+        player(GameMode.SURVIVAL, 14, 14); // mismo chunk, dentro de la caja inflada, fuera de la ruina
+
+        sites().tick();
+
+        verify(world, never()).spawnEntity(any(Location.class), any(EntityType.class));
+    }
+
+    @Test
+    void cancelledSpawnIsNotAGuardian() {
+        spawnsAllowed = false; // otro plugin cancela la aparición
+        Player ana = player(GameMode.SURVIVAL, 6, 6);
+        chest(5, 64, 5);
+
+        NaturalSites sites = sites();
+        sites.tick();
+
+        assertTrue(store.get(key).orElseThrow().cleared());
+        assertFalse(sites.isLockedContainer(block(5, 64, 5)));
+        verify(lang, never()).send(ana, "natural.wake");
+    }
+
+    @Test
+    void vanishedGuardianDoesNotLockTheChestsForever() {
+        Player ana = player(GameMode.SURVIVAL, 6, 6);
+        chest(5, 64, 5);
+        NaturalSites sites = sites();
+        sites.tick();
+
+        List<LivingEntity> guardians = List.copyOf(spawned.values());
+        spawned.remove(guardians.getFirst().getUniqueId()); // desaparece sin morir (otro plugin, conversión...)
+        for (int i = 1; i < guardians.size(); i++) {
+            sites.onGuardianDeath(guardians.get(i));
+        }
+        sites.tick();
+
+        assertFalse(sites.isLockedContainer(block(5, 64, 5)));
+        assertTrue(store.get(key).orElseThrow().cleared());
+        verify(lang).send(ana, "natural.cleared");
     }
 }

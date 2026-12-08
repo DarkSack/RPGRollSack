@@ -270,8 +270,13 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
         }
         Location at = found.getLocation();
         sender.sendMessage(lang.component("command.dungeonadmin.natural.locate.ok", "id", id, "x", at.getBlockX(),
-                "y", at.getBlockY(), "z", at.getBlockZ())
-                .clickEvent(ClickEvent.runCommand("/tp " + at.getBlockX() + " " + at.getBlockY() + " " + at.getBlockZ())));
+                "y", "~", "z", at.getBlockZ())
+                .clickEvent(ClickEvent.runCommand(locateTeleport(at))));
+    }
+
+    /** Minecraft da la ruina a y=0 (no sabe su altura): el clic va a su x/z sin cambiar de altura, como /locate. */
+    static String locateTeleport(Location at) {
+        return "/tp " + at.getBlockX() + " ~ " + at.getBlockZ();
     }
 
     private void handleForceStop(CommandSender sender, String[] args) {

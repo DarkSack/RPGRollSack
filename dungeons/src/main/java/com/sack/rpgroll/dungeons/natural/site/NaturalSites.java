@@ -27,6 +27,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.generator.structure.GeneratedStructure;
+import org.bukkit.generator.structure.StructurePiece;
 import org.bukkit.loot.LootTable;
 import org.bukkit.loot.Lootable;
 import org.bukkit.persistence.PersistentDataType;
@@ -130,6 +131,19 @@ public final class NaturalSites {
         }
 
         for (Awake state : List.copyOf(awake.values())) {
+            // Un guardián que desapareció sin morir (otro plugin, una conversión) no puede cerrar la ruina para siempre.
+            state.guardians.removeIf(id -> {
+                Entity entity = plugin.getServer().getEntity(id);
+                boolean gone = entity == null || !entity.isValid();
+                if (gone) {
+                    owners.remove(id);
+                }
+                return gone;
+            });
+            if (state.guardians.isEmpty()) {
+                clear(state);
+                continue;
+            }
             BoundingBox near = state.site.box().clone().expand(SiteLifecycle.NEARBY_MARGIN);
             boolean someone = players.stream().anyMatch(p -> p.getWorld().getUID().equals(state.site.key().world())
                     && near.contains(p.getLocation().toVector()));
@@ -169,9 +183,13 @@ public final class NaturalSites {
             return;
         }
         state.guardians.remove(entity.getUniqueId());
-        if (!state.guardians.isEmpty()) {
-            return;
+        if (state.guardians.isEmpty()) {
+            clear(state);
         }
+    }
+
+    private void clear(Awake state) {
+        SiteKey key = state.site.key();
         awake.remove(key);
         SiteRecord record = store.getOrCreate(key, state.site.naturalId());
         record.markCleared(clock.getAsLong());
@@ -240,7 +258,7 @@ public final class NaturalSites {
                     for (GeneratedStructure generated : world.getChunkAt(cx, cz).getStructures()) {
                         Key key = structureKey.apply(generated);
                         if (DatapackContent.NAMESPACE.equals(key.namespace()) && naturals.get(key.value()).isPresent()) {
-                            BoundingBox box = generated.getBoundingBox();
+                            BoundingBox box = piecesBox(generated);
                             found.add(new Site(SiteKey.of(ref.world(), box), box, key.value()));
                         }
                     }
@@ -363,10 +381,25 @@ public final class NaturalSites {
             }
             guardian = living;
         }
+        if (!guardian.isValid()) {
+            return null; // otro plugin canceló la aparición
+        }
         guardian.setPersistent(false);
         guardian.setRemoveWhenFarAway(false);
         guardian.getPersistentDataContainer().set(guardianKey, PersistentDataType.STRING, site.key().asString());
         return guardian;
+    }
+
+    /**
+     * La caja de las piezas: la de la estructura viene inflada 12 bloques cuando se adapta al terreno ({@code bury}...)
+     * y dejaría despertar la ruina desde fuera y salir guardianes en la superficie.
+     */
+    private static BoundingBox piecesBox(GeneratedStructure generated) {
+        BoundingBox box = null;
+        for (StructurePiece piece : generated.getPieces()) {
+            box = box == null ? piece.getBoundingBox().clone() : box.union(piece.getBoundingBox());
+        }
+        return box != null ? box : generated.getBoundingBox();
     }
 
     private static EntityType entityType(String name) {
