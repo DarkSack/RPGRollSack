@@ -75,10 +75,11 @@ repetidas tras el rebase. Banco con bots
 (`E:\Dev\scratchpad\dungeons-qa-20261204`, Paper 26.1.2, jars de desarrollo): 39 de 39, ver su `CONTINUAR.md`.
 Sin probar con el cliente real ni en 26.3.
 
-**Fase 2 (2026-12-08): ruinas naturales, versión 1.2.0, hecha y sin publicar.** En la rama `dungeons-fase2` (worktree
-`E:\Dev\scratchpad\rpgroll-dungeons-fase2`), sin unir a `main`. Diseño en
+**Fase 2 (2026-12-08): ruinas naturales, versión 1.2.0, publicada el 2026-12-08 en tienda, docs y GitHub; sin
+desplegar en el servidor main.** Hecha en la rama `dungeons-fase2` (worktree
+`E:\Dev\scratchpad\rpgroll-dungeons-fase2`) y unida a `main` en 1f42ab60. Diseño en
 `docs/superpowers/specs/2026-12-06-dungeons-fase2-naturales-design.md` y plan en
-`docs/superpowers/plans/2026-12-06-dungeons-fase2-naturales.md`. 227 pruebas automáticas en verde. Banco
+`docs/superpowers/plans/2026-12-06-dungeons-fase2-naturales.md`. 228 pruebas automáticas en verde. Banco
 (`E:\Dev\scratchpad\dungeons-fase2-qa`, jars de desarrollo): Paper 26.1.2 con bots y 26.3 por RCON, ver su
 `CONTINUAR.md`; encontró cuatro fallos que se arreglaron antes de cerrar. Falta compilar el jar de venta, publicar
 (tienda, docs, GitHub) y desplegar, solo con el sí de Sack. Sin probar con el cliente real.
