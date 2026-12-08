@@ -217,6 +217,7 @@ validate:
 natural:
   wake: "&8Something stirs in the ruin…"
   cleared: "&a✔ The guardians have fallen: the chests can be opened now."
+  locked: "&cThe guardians are watching this chest."
 
 gui:
   common:

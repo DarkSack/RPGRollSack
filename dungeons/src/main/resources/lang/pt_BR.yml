@@ -217,6 +217,7 @@ validate:
 natural:
   wake: "&8Algo se agita na ruína…"
   cleared: "&a✔ Os guardiões caíram: os baús já podem ser abertos."
+  locked: "&cOs guardiões vigiam este baú."
 
 gui:
   common:
