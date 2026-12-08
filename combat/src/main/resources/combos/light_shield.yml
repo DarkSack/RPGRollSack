@@ -58,6 +58,25 @@ counter:
 # raise-ticks y axe-disable solo valen para los escudos propios; el vanilla tarda 5 ticks en subir.
 guard: { stamina: 1.0, parry-window: 6, raise-ticks: 3, axe-disable: 1.2 }
 
+# Técnica (tecla F): pide maestría 5 en la familia y tiene su propia recarga (cooldown, en ticks).
+technique:
+  id: shield_rush
+  shape: thrust
+  reach: 3.5
+  radius: 0.8
+  windup: 4
+  recovery: 12
+  damage: 1.3
+  stamina: 12
+  max-targets: 3
+  knockback: 2
+  lunge: 0.8
+  on-hit:
+    - { potion: slowness, chance: 60, ticks: 30, amplifier: 1 }
+  mastery: 5
+  cooldown: 280
+  unstoppable: true
+
 translations:
   en:
     display-name: "Light shield"

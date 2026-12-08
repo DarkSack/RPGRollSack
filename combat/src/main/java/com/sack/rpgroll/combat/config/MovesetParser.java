@@ -27,7 +27,7 @@ public final class MovesetParser implements ContentParser<Moveset> {
             String key = kind.name().toLowerCase(Locale.ROOT);
             ConfigurationSection attack = kind == AttackKind.LIGHT ? null : config.getConfigurationSection(key);
             if (attack != null) {
-                special.put(kind, AttackParser.parse(id, key, attack));
+                special.put(kind, AttackParser.parse(id, attack.getString("id", key), attack));
             }
         }
 

@@ -12,6 +12,7 @@ import com.sack.rpgroll.common.lang.LangManager;
 import org.bukkit.command.CommandSender;
 import org.junit.jupiter.api.Test;
 
+import com.sack.rpgroll.combat.engine.CombatEngine;
 import java.util.List;
 
 class CombatCommandTest {
@@ -19,7 +20,7 @@ class CombatCommandTest {
     private final LangManager lang = mock(LangManager.class);
     private final Runnable reload = mock(Runnable.class);
     private final CommandSender sender = mock(CommandSender.class);
-    private final CombatCommand command = new CombatCommand(List::of, new WeaponCatalog(), null, null, null, lang,
+    private final CombatCommand command = new CombatCommand(List::of, new WeaponCatalog(), null, null, mock(CombatEngine.class), lang,
             reload);
 
     private void run(String... args) {
@@ -32,7 +33,7 @@ class CombatCommandTest {
         run("reload");
         verify(reload, never()).run();
         verify(lang).send(sender, "general.no_permission");
-        assertEquals(List.of("controls", "give", "weapons"),
+        assertEquals(List.of("controls", "give", "mastery", "weapons"),
                 command.onTabComplete(sender, null, "", new String[]{""}));
     }
 

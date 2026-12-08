@@ -10,6 +10,19 @@ ranged:
   velocity: 0.9
   stamina: 3
 
+# Técnica (tecla F): pide maestría 5 en la familia y tiene su propia recarga (cooldown, en ticks).
+technique:
+  # En arcos y ballestas no golpea: las próximas `hits` flechas salen con este damage y estos on-hit.
+  id: rapid_fire
+  hits: 5
+  damage: 1.15
+  stamina: 12
+  on-hit:
+    - { potion: slowness, chance: 40, ticks: 30, amplifier: 0 }
+  mastery: 5
+  cooldown: 300
+  sound: item.crossbow.loading_end
+
 translations:
   en:
     display-name: "Shortbow"

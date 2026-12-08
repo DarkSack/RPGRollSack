@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.sack.rpgroll.combat.config.WeaponParser;
 import com.sack.rpgroll.combat.model.AttackDef;
+import com.sack.rpgroll.combat.model.AttackKind;
 import com.sack.rpgroll.combat.model.HitShape;
 import com.sack.rpgroll.combat.model.Moveset;
 import org.bukkit.Material;
@@ -99,5 +100,26 @@ class WeaponCatalogTest {
         assertThrows(IllegalArgumentException.class, () -> weapon("id: x\nfamily: s\nmaterials: [NO_EXISTE]"));
         assertThrows(IllegalArgumentException.class,
                 () -> weapon("id: x\nfamily: s\nmaterials: [IRON_SWORD]\nspeed: 0"));
+    }
+
+    @Test
+    void aSpecialWeaponChangesItsFamilyAttacks() throws Exception {
+        catalog.load(List.of(family("sword")), List.of(weapon("""
+                id: fire_sword
+                family: sword
+                item: { material: IRON_SWORD }
+                attacks:
+                  technique: { shape: arc, angle: 180, cooldown: 160, on-hit: [ { effect: burning } ] }
+                """), weapon("{ id: plain, family: sword, materials: [IRON_SWORD] }")), warnings::add);
+        var fire = catalog.get("fire_sword").orElseThrow().family();
+        assertEquals(160, fire.special().get(AttackKind.TECHNIQUE).cooldown());
+        assertEquals("sword", fire.id(), "sigue siendo la misma familia para la maestría");
+        assertTrue(catalog.get("plain").orElseThrow().family().special().isEmpty());
+    }
+
+    @Test
+    void rejectsAnAttackKindThatDoesNotExist() {
+        assertThrows(IllegalArgumentException.class,
+                () -> weapon("{ id: x, family: sword, materials: [STICK], attacks: { finisher: { shape: arc } } }"));
     }
 }

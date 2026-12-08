@@ -85,6 +85,22 @@ counter:
   stamina: 4
   max-targets: 1
 
+# Técnica (tecla F): pide maestría 5 en la familia y tiene su propia recarga (cooldown, en ticks).
+technique:
+  id: riposte_storm
+  shape: thrust
+  reach: 4
+  radius: 0.35
+  windup: 3
+  hits: 5
+  hit-interval: 2
+  recovery: 12
+  damage: 0.55
+  stamina: 12
+  max-targets: 1
+  mastery: 5
+  cooldown: 240
+
 translations:
   en:
     display-name: "Rapier"

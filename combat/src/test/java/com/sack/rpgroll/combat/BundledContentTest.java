@@ -116,7 +116,8 @@ class BundledContentTest {
         Map<String, Moveset> byId = families().stream().collect(Collectors.toMap(Moveset::id, m -> m));
         List<String> off = new ArrayList<>();
         for (WeaponDef w : weapons()) {
-            if (w.item() == null) {
+            // Las especiales van un escalón por encima: las limita specialWeaponsAreModestlyStronger.
+            if (w.item() == null || !w.attacks().isEmpty()) {
                 continue;
             }
             Moveset family = byId.get(w.family());
@@ -161,6 +162,29 @@ class BundledContentTest {
         }
     }
 
+    /** Cada familia tiene técnica, y pide maestría y recarga: si no, sería un ataque más sin coste. */
+    @Test
+    void everyFamilyHasATechniqueBehindMasteryAndACooldown() throws Exception {
+        for (Moveset m : families()) {
+            AttackDef technique = m.special().get(AttackKind.TECHNIQUE);
+            assertTrue(technique != null && technique.mastery() > 0 && technique.cooldown() >= 200, m.id());
+        }
+    }
+
+    /** Las armas especiales: técnica o contraataque propios y, como mucho, un 25 % más de daño que la de hierro. */
+    @Test
+    void specialWeaponsAreModestlyStronger() throws Exception {
+        Map<String, WeaponDef> iron = weapons().stream().filter(w -> w.id().startsWith("iron_"))
+                .collect(Collectors.toMap(WeaponDef::family, w -> w));
+        List<WeaponDef> special = weapons().stream().filter(w -> !w.attacks().isEmpty()).toList();
+        assertEquals(10, special.size());
+        for (WeaponDef w : special) {
+            double ratio = w.item().damage() / iron.get(w.family()).item().damage();
+            assertTrue(ratio >= 1 && ratio <= 1.25, w.id() + " pega " + ratio + " veces la de hierro");
+            w.attacks().values().forEach(a -> assertTrue(a.launch() <= 0.15 && a.heal() <= 0.3, w.id()));
+        }
+    }
+
     /** Se suma al empujón vanilla (0,4 en el suelo): con 0,45 el martillo subía al golpeado unos 4 bloques. */
     @Test
     void nothingLaunchesHigherThanTwoBlocks() throws Exception {
@@ -181,6 +205,10 @@ class BundledContentTest {
                     assertTrue(hit.effect() == null || effects.contains(hit.effect()), m.id() + ": " + hit);
                 }
             }
+        }
+        for (WeaponDef w : weapons()) {
+            w.attacks().values().stream().flatMap(a -> a.onHit().stream())
+                    .forEach(hit -> assertTrue(hit.effect() == null || effects.contains(hit.effect()), w.id()));
         }
     }
 

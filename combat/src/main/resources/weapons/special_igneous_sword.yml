@@ -1,0 +1,42 @@
+# Arma especial de Combat: /rpgcombat give <jugador> igneous_sword
+# attacks: cambia los ataques especiales de su familia solo para esta arma (combos/_LEEME.txt).
+id: igneous_sword
+display-name: "Espada ígnea"
+family: longsword
+item:
+  material: DIAMOND_SWORD
+  damage: 8.5
+  speed: 1.5
+  lore:
+    - "&7Su técnica deja ardiendo a lo que corta."
+
+attacks:
+  technique:
+    id: flame_crescent
+    shape: arc
+    reach: 4
+    angle: 200
+    windup: 7
+    recovery: 14
+    damage: 2.1
+    stamina: 14
+    max-targets: 5
+    mastery: 5
+    cooldown: 300
+    unstoppable: true
+    guard-damage: 2
+    on-hit:
+      - { effect: burning, chance: 100 }
+    sound: item.firecharge.use
+
+translations:
+  en:
+    display-name: "Igneous sword"
+    item:
+      lore:
+        - "&7Its technique sets whatever it cuts on fire."
+  pt_BR:
+    display-name: "Espada ígnea"
+    item:
+      lore:
+        - "&7Sua técnica deixa em chamas o que corta."

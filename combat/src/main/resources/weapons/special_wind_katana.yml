@@ -1,0 +1,39 @@
+# Arma especial de Combat: /rpgcombat give <jugador> wind_katana
+# attacks: cambia los ataques especiales de su familia solo para esta arma (combos/_LEEME.txt).
+id: wind_katana
+display-name: "Katana del viento"
+family: katana
+item:
+  material: DIAMOND_SWORD
+  damage: 8.5
+  speed: 1.5
+  lore:
+    - "&7Su técnica cruza el campo de un tajo."
+
+attacks:
+  technique:
+    id: gale_draw
+    shape: thrust
+    reach: 7
+    radius: 0.8
+    windup: 8
+    recovery: 12
+    damage: 2.4
+    stamina: 15
+    max-targets: 5
+    lunge: 1.8
+    mastery: 5
+    cooldown: 320
+    sound: entity.breeze.wind_burst
+
+translations:
+  en:
+    display-name: "Wind katana"
+    item:
+      lore:
+        - "&7Its technique crosses the field in one cut."
+  pt_BR:
+    display-name: "Katana do vento"
+    item:
+      lore:
+        - "&7Sua técnica cruza o campo num corte."

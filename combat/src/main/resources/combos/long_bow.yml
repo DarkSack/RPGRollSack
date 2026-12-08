@@ -11,6 +11,17 @@ ranged:
   velocity: 1.2
   stamina: 6
 
+# Técnica (tecla F): pide maestría 5 en la familia y tiene su propia recarga (cooldown, en ticks).
+technique:
+  # En arcos y ballestas no golpea: las próximas `hits` flechas salen con este damage y estos on-hit.
+  id: piercing_volley
+  hits: 3
+  damage: 1.4
+  stamina: 12
+  mastery: 5
+  cooldown: 320
+  sound: item.crossbow.loading_end
+
 translations:
   en:
     display-name: "Longbow"

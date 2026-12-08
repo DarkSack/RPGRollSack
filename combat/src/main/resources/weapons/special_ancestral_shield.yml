@@ -1,0 +1,39 @@
+# Arma especial de Combat: /rpgcombat give <jugador> ancestral_shield
+# attacks: cambia los ataques especiales de su familia solo para esta arma (combos/_LEEME.txt).
+id: ancestral_shield
+display-name: "Escudo ancestral"
+family: heavy_shield
+item:
+  material: SHIELD
+  damage: 6.5
+  speed: 1.2
+  lore:
+    - "&7Tras un parry contesta con una onda que bendice al que lo lleva."
+
+attacks:
+  # Cambia el contraataque de la familia: tras un parry o una esquiva perfecta.
+  counter:
+    id: ancestral_wave
+    shape: slam
+    reach: 1
+    radius: 3.5
+    windup: 3
+    recovery: 12
+    damage: 1.6
+    stamina: 6
+    max-targets: 6
+    knockback: 2.2
+    heal: 0.25
+    sound: block.beacon.power_select
+
+translations:
+  en:
+    display-name: "Ancestral shield"
+    item:
+      lore:
+        - "&7After a parry it answers with a wave that blesses its bearer."
+  pt_BR:
+    display-name: "Escudo ancestral"
+    item:
+      lore:
+        - "&7Depois de um parry responde com uma onda que abençoa quem o leva."

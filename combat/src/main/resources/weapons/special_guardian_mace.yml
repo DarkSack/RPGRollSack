@@ -1,0 +1,43 @@
+# Arma especial de Combat: /rpgcombat give <jugador> guardian_mace
+# attacks: cambia los ataques especiales de su familia solo para esta arma (combos/_LEEME.txt).
+id: guardian_mace
+display-name: "Maza del guardián"
+family: mace
+item:
+  material: MACE
+  damage: 9.5
+  speed: 1.1
+  lore:
+    - "&7Su técnica rompe cualquier guardia y no se interrumpe."
+
+attacks:
+  technique:
+    id: guardbreaker
+    shape: arc
+    reach: 3.4
+    angle: 90
+    height: 3
+    windup: 9
+    recovery: 15
+    damage: 2.3
+    stamina: 15
+    max-targets: 3
+    mastery: 5
+    cooldown: 320
+    unstoppable: true
+    guard-damage: 6
+    on-hit:
+      - { potion: nausea, chance: 60, ticks: 60, amplifier: 0 }
+    sound: entity.player.attack.strong
+
+translations:
+  en:
+    display-name: "Guardian mace"
+    item:
+      lore:
+        - "&7Its technique breaks any guard and cannot be interrupted."
+  pt_BR:
+    display-name: "Maça do guardião"
+    item:
+      lore:
+        - "&7Sua técnica quebra qualquer guarda e não é interrompida."

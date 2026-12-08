@@ -132,6 +132,24 @@ counter:
   stamina: 3
   backstab: 1.5
 
+# Técnica (tecla F): pide maestría 5 en la familia y tiene su propia recarga (cooldown, en ticks).
+technique:
+  id: shadow_step
+  shape: thrust
+  reach: 4
+  radius: 0.5
+  windup: 3
+  recovery: 10
+  damage: 1.6
+  backstab: 2
+  stamina: 10
+  max-targets: 1
+  lunge: 0.9
+  on-hit:
+    - { effect: bleeding, chance: 60 }
+  mastery: 5
+  cooldown: 240
+
 translations:
   en:
     display-name: "Dagger"

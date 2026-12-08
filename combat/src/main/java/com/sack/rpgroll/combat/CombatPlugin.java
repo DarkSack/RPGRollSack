@@ -9,6 +9,9 @@ import com.sack.rpgroll.combat.engine.CombatEngine;
 import com.sack.rpgroll.combat.listener.DefenseListener;
 import com.sack.rpgroll.combat.listener.InputListener;
 import com.sack.rpgroll.combat.listener.StrikeListener;
+import com.sack.rpgroll.combat.mastery.MasterySettings;
+import com.sack.rpgroll.combat.mastery.MasteryService;
+import com.sack.rpgroll.combat.mastery.MasteryStore;
 import com.sack.rpgroll.combat.model.Moveset;
 import com.sack.rpgroll.combat.stamina.ExtrasStamina;
 import com.sack.rpgroll.combat.stamina.InternalStamina;
@@ -40,6 +43,7 @@ public final class CombatPlugin extends JavaPlugin {
     private ContentManager<Moveset> families;
     private ContentManager<WeaponDef> weapons;
     private CombatEngine engine;
+    private MasteryService mastery;
 
     @Override
     public void onEnable() {
@@ -51,7 +55,7 @@ public final class CombatPlugin extends JavaPlugin {
         }
 
         ResourceCopier copier = new ResourceCopier(this);
-        copier.copyFiles(Stream.of("config.yml", "combat.yml", "stamina.yml", "pvp.yml", "defense.yml")
+        copier.copyFiles(Stream.of("config.yml", "combat.yml", "stamina.yml", "pvp.yml", "defense.yml", "mastery.yml")
                 .map(f -> new ResourceFile(f, f, true)).toList());
         copier.copyDirectories(List.of("combos", "weapons"));
 
@@ -63,7 +67,9 @@ public final class CombatPlugin extends JavaPlugin {
         };
 
         WeaponResolver resolver = new WeaponResolver(this, catalog);
-        engine = new CombatEngine(this, resolver, lang, settings());
+        mastery = new MasteryService(this, lang, new MasteryStore(getDataFolder().toPath().resolve("mastery")),
+                id -> families.get(id).map(Moveset::displayName).orElse(id));
+        engine = new CombatEngine(this, resolver, lang, settings(), mastery);
         WeaponItems items = new WeaponItems(resolver, lang, () -> engine.settings().defense().guardEnabled());
         reload();
 
@@ -73,6 +79,9 @@ public final class CombatPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(
                 new DefenseListener(new DefenseService(this, engine, resolver, lang), items), this);
         getServer().getScheduler().runTaskTimer(this, engine::tick, 1, 1);
+        // Los que entraron antes (un /reload): sin cargar, empezarían de cero y lo pisarían al salir.
+        getServer().getOnlinePlayers().forEach(mastery::load);
+        getServer().getScheduler().runTaskTimer(this, () -> mastery.saveDirty(true), 6000, 6000);
 
         CombatCommand command = new CombatCommand(families::getAll, catalog, resolver, items, engine, lang,
                 this::reload);
@@ -83,6 +92,13 @@ public final class CombatPlugin extends JavaPlugin {
 
         getLogger().info("✔ RPGRoll-Combat habilitado. " + families.count() + " familia(s) y " + weapons.count()
                 + " arma(s).");
+    }
+
+    @Override
+    public void onDisable() {
+        if (mastery != null) {
+            mastery.saveDirty(false);
+        }
     }
 
     private CombatSettings settings() {
@@ -96,6 +112,7 @@ public final class CombatPlugin extends JavaPlugin {
         families.reload();
         weapons.reload();
         catalog.load(families.getAll(), weapons.getAll(), getLogger()::warning);
+        mastery.configure(MasterySettings.from(yaml.loadConfig("mastery.yml")));
         engine.configure(settings, stamina(settings.stamina()));
     }
 

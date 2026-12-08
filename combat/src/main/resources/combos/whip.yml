@@ -66,6 +66,23 @@ sprint:
   max-targets: 4
   sound: entity.player.attack.sweep
 
+# Técnica (tecla F): pide maestría 5 en la familia y tiene su propia recarga (cooldown, en ticks).
+technique:
+  id: lasso
+  shape: thrust
+  reach: 6
+  radius: 0.5
+  windup: 5
+  recovery: 12
+  damage: 1.4
+  stamina: 12
+  max-targets: 2
+  knockback: -1.8
+  on-hit:
+    - { potion: slowness, chance: 100, ticks: 40, amplifier: 1 }
+  mastery: 5
+  cooldown: 280
+
 translations:
   en:
     display-name: "Whip"

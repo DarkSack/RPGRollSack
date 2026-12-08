@@ -1,0 +1,40 @@
+# Arma especial de Combat: /rpgcombat give <jugador> spectral_scythe
+# attacks: cambia los ataques especiales de su familia solo para esta arma (combos/_LEEME.txt).
+id: spectral_scythe
+display-name: "Guadaña espectral"
+family: scythe
+item:
+  material: DIAMOND_SWORD
+  damage: 9.5
+  speed: 1.1
+  lore:
+    - "&7Su técnica te devuelve parte del daño como vida."
+
+attacks:
+  technique:
+    id: soul_harvest
+    shape: arc
+    reach: 4.2
+    angle: 300
+    windup: 8
+    recovery: 16
+    damage: 1.9
+    stamina: 15
+    max-targets: 6
+    knockback: -0.8
+    heal: 0.3
+    mastery: 5
+    cooldown: 340
+    sound: entity.wither.shoot
+
+translations:
+  en:
+    display-name: "Spectral scythe"
+    item:
+      lore:
+        - "&7Its technique heals you for part of the damage."
+  pt_BR:
+    display-name: "Foice espectral"
+    item:
+      lore:
+        - "&7Sua técnica devolve parte do dano como vida."

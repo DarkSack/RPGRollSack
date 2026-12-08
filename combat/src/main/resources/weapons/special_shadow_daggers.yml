@@ -1,0 +1,42 @@
+# Arma especial de Combat: /rpgcombat give <jugador> shadow_daggers
+# attacks: cambia los ataques especiales de su familia solo para esta arma (combos/_LEEME.txt).
+id: shadow_daggers
+display-name: "Dagas sombrías"
+family: dagger
+item:
+  material: DIAMOND_SWORD
+  damage: 5
+  speed: 2.6
+  lore:
+    - "&7Su técnica por la espalda es letal."
+
+attacks:
+  technique:
+    id: umbral_strike
+    shape: thrust
+    reach: 4.5
+    radius: 0.5
+    windup: 3
+    recovery: 10
+    damage: 1.6
+    backstab: 3
+    stamina: 10
+    max-targets: 1
+    lunge: 1.1
+    mastery: 5
+    cooldown: 260
+    on-hit:
+      - { potion: blindness, chance: 100, ticks: 40, amplifier: 0 }
+      - { effect: bleeding, chance: 60 }
+
+translations:
+  en:
+    display-name: "Shadow daggers"
+    item:
+      lore:
+        - "&7Its technique is lethal from behind."
+  pt_BR:
+    display-name: "Adagas sombrias"
+    item:
+      lore:
+        - "&7Sua técnica pelas costas é letal."

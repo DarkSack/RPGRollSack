@@ -70,6 +70,25 @@ plunge:
   max-targets: 4
   guard-damage: 1.5
 
+# Técnica (tecla F): pide maestría 5 en la familia y tiene su propia recarga (cooldown, en ticks).
+technique:
+  id: skull_crack
+  shape: arc
+  reach: 3.2
+  angle: 60
+  height: 3
+  windup: 9
+  recovery: 15
+  damage: 2.3
+  stamina: 15
+  max-targets: 2
+  on-hit:
+    - { potion: nausea, chance: 60, ticks: 60, amplifier: 0 }
+  mastery: 5
+  cooldown: 320
+  guard-damage: 3
+  sound: entity.player.attack.strong
+
 translations:
   en:
     display-name: "Mace"

@@ -52,6 +52,23 @@ sprint:
   lunge: 0.5
   max-targets: 2
 
+# Técnica (tecla F): pide maestría 5 en la familia y tiene su propia recarga (cooldown, en ticks).
+technique:
+  # Lanza frost_burst de RPGRoll-Magic (su coste y su recarga) y golpea alrededor. Sin Magic no sale.
+  id: arcane_nova
+  shape: slam
+  reach: 0.5
+  radius: 3.5
+  windup: 6
+  recovery: 16
+  damage: 1.2
+  stamina: 10
+  max-targets: 8
+  knockback: 1.8
+  spell: frost_burst
+  mastery: 5
+  cooldown: 300
+
 translations:
   en:
     display-name: "Arcane staff"

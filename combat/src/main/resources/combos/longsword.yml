@@ -91,6 +91,23 @@ counter:
   damage: 1.4
   stamina: 5
 
+# Técnica (tecla F): pide maestría 5 en la familia y tiene su propia recarga (cooldown, en ticks).
+technique:
+  id: crescent
+  shape: arc
+  reach: 4
+  angle: 200
+  windup: 7
+  recovery: 14
+  damage: 2.1
+  stamina: 14
+  max-targets: 5
+  mastery: 5
+  cooldown: 300
+  unstoppable: true
+  guard-damage: 2
+  sound: entity.player.attack.sweep
+
 translations:
   en:
     display-name: "Longsword"

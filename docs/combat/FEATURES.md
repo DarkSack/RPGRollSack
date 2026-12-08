@@ -1,8 +1,9 @@
 # RPGRoll Combat — qué hace
 
-Versión 0.3.0. Lo de esta página está en el código, con pruebas automáticas. Los ataques se probaron con bots en un
+Versión 0.4.0. Lo de esta página está en el código, con pruebas automáticas. Los ataques se probaron con bots en un
 servidor de pruebas el 2026-12-04, y la defensa (0.2) el 2026-12-05, sin cliente real todavía. La distancia y el
-báculo (0.3), el 2026-12-08, con un bot y con RPGRoll-Magic instalado. Lo que se probó y lo
+báculo (0.3), el 2026-12-08, con un bot y con RPGRoll-Magic instalado. Las maestrías, las técnicas y las armas
+especiales (0.4), el 2026-12-08, con un bot, core y Magic. Lo que se probó y lo
 que falta está en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 ## Ataques
@@ -17,6 +18,7 @@ que falta está en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 | Un arma de la misma familia en cada mano | Combo doble (dagas y hachas) |
 | Clic derecho con un chakram | Lo lanza: golpea lo que cruza al ir y al volver |
 | Tensar un arco o disparar una ballesta de Combat | El disparo vanilla, con el tensado, el daño, la velocidad y la perforación de su familia |
+| Tecla F (cambiar de mano) | La técnica de la familia, si la maestría llega. Agachado + F sigue cambiando de mano |
 
 Cada ataque tiene preparación, impacto y recuperación, en ticks del servidor. Un clic al final de un ataque se
 guarda y encadena el siguiente. Recibir un golpe durante la preparación lo corta, salvo en los ataques
@@ -44,6 +46,25 @@ estado o una poción.
 - **Esquiva.** En el suelo y sin estar atacando, o en la recuperación de un ataque, que se corta. Gasta stamina y
   tiene recarga. Un golpe que llega en sus ticks sin daño es una esquiva perfecta.
 - Todo se ajusta en `defense.yml`, y la guardia de cada familia en su sección `guard`.
+
+## Maestrías y técnicas
+
+- **Maestría por familia.** Pelear con un arma de Combat da experiencia en su familia: un punto por punto de daño,
+  sin pasar de la vida que le quedaba al objetivo, y medio punto por cada punto de vida máxima al matarlo. Nivel
+  máximo 30. Cada nivel da un 0,2 % de daño y un 0,5 % menos de stamina, y un punto para el árbol desde el 2.
+- **Contra las granjas.** Un mismo objetivo da como mucho 1,5 veces su vida máxima hasta que pasan 10 minutos
+  sin sacarle nada, y nadie gana más de 400 por minuto. Jugadores, soportes de armadura, mascotas y criaturas sin IA
+  no dan nada; las de spawner, un cuarto. Todo se ajusta en `mastery.yml`.
+- **Árbol.** El mismo para todas las familias, con tres ramas (ofensiva, defensa y movilidad): daño, coste de stamina,
+  coste de la guardia, ventana de parry, coste de la esquiva y recarga de las técnicas. Cada rama acaba en un remate y
+  solo se puede tener uno. Con todo el daño posible, el nivel 30 y el árbol no pasan de un 25 % más.
+- **Reiniciar el árbol** devuelve los puntos; se puede una vez cada 24 horas.
+- **Desbloqueos.** Cada paso del combo y cada ataque especial pueden pedir un nivel (`mastery`); si no llega, el combo
+  se corta ahí y el especial sale como el combo normal. Las técnicas de fábrica piden el nivel 5.
+- **Técnicas.** Una por familia, con su recarga (12 a 19 s). En arcos y ballestas no golpean: cargan las próximas
+  flechas con más daño y sus efectos. La del báculo lanza el hechizo `frost_burst` de RPGRoll-Magic.
+- Se guardan en `plugins/RPGRoll-Combat/mastery/<uuid>.yml`. Otros plugins pueden cambiar o cancelar la experiencia
+  con `CombatMasteryEvent`.
 
 ## Familias
 
@@ -88,6 +109,12 @@ normal.
 - **Propias:** una de hierro por familia salvo el báculo (`/rpgcombat give`, o `/dar arma:iron_katana`). Usan el
   aspecto de la espada, el hacha, la maza, el arco o la ballesta de hierro, y el chakram el de una pepita: todavía
   no tienen modelo ni receta.
+- **Especiales:** diez, con su propia técnica o contraataque y hasta un 25 % más de daño que la de hierro:
+  espada ígnea (quema), katana del viento (cruza el campo), guadaña espectral (cura un 30 % del daño), martillo
+  sísmico (sacude el suelo), lanza glaciar (congela), dagas sombrías (ciega y sangra, ×3 por la espalda), espadón
+  del vacío (atrae en 360°), maza del guardián (rompe guardias y no se interrumpe), arco tormentoso (tres flechas que
+  queman o congelan) y escudo ancestral (contraataque en onda que cura). Archivos `weapons/special_*.yml`;
+  `attacks:` cambia los ataques de la familia solo para esa arma.
 - **De RPGRoll-Magic:** el Báculo de Brasas (`ember_staff`) pelea como báculo. Otros catalizadores se añaden en
   `weapons/magic_staffs.yml`.
 - **Vanilla:** espadas → espada corta; hachas → hacha de batalla; maza → maza; tridente → lanza; escudo → escudo
@@ -114,6 +141,8 @@ ataque sale a la mitad de daño.
 | Comando | Permiso | Por defecto |
 |---|---|---|
 | `/rpgcombat weapons [familia]`, `controls` | `rpgcombat.use` | todos |
+| `/rpgcombat mastery [familia] [learn <nodo> \| reset]` | `rpgcombat.use` | todos |
+| `/rpgcombat mastery <familia> set <nivel> [jugador]`, `xp <cantidad> [jugador]` | `rpgcombat.admin.mastery` | op |
 | `/rpgcombat give <jugador> <arma> [cantidad]` | `rpgcombat.admin.give` | op |
 | `/rpgcombat inspect` | `rpgcombat.admin.inspect` | op |
 | `/rpgcombat debug` | `rpgcombat.admin.debug` | op |
@@ -123,6 +152,7 @@ También responde a `/combate` y `/combat`, con los subcomandos en español y po
 
 ## Lo que todavía no hace
 
-Guardia con las armas de RPGRoll-Items y las vanilla (solo con escudo), fijación de objetivo, maestrías,
-habilidades, armas especiales, forja, recetas, modelos propios, animaciones de cuerpo entero y menús. Van en las
+Guardia con las armas de RPGRoll-Items y las vanilla (solo con escudo), fijación de objetivo, forja, recetas,
+modelos propios (las armas especiales usan el aspecto vanilla), animaciones de cuerpo entero y menús (el árbol se
+maneja por comando). Van en las
 entregas siguientes del [diseño](../superpowers/specs/2026-12-04-rpgroll-combat-design.md).

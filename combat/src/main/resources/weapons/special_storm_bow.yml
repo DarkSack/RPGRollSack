@@ -1,0 +1,37 @@
+# Arma especial de Combat: /rpgcombat give <jugador> storm_bow
+# attacks: cambia los ataques especiales de su familia solo para esta arma (combos/_LEEME.txt).
+id: storm_bow
+display-name: "Arco tormentoso"
+family: long_bow
+item:
+  material: BOW
+  # Como la mano vacía: no cambia el golpe cuerpo a cuerpo.
+  damage: 1
+  lore:
+    - "&7Su técnica carga tres flechas que queman y congelan."
+
+attacks:
+  # En un arco la técnica no golpea: carga las próximas `hits` flechas.
+  technique:
+    id: tempest_arrows
+    hits: 3
+    damage: 1.5
+    stamina: 12
+    mastery: 5
+    cooldown: 320
+    on-hit:
+      - { effect: burning, chance: 50 }
+      - { effect: frozen, chance: 50 }
+    sound: entity.lightning_bolt.thunder
+
+translations:
+  en:
+    display-name: "Storm bow"
+    item:
+      lore:
+        - "&7Its technique charges three arrows that burn and freeze."
+  pt_BR:
+    display-name: "Arco tempestuoso"
+    item:
+      lore:
+        - "&7Sua técnica carrega três flechas que queimam e congelam."

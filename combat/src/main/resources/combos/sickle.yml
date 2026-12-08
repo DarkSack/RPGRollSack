@@ -59,6 +59,24 @@ sprint:
   stamina: 4
   lunge: 0.5
 
+# Técnica (tecla F): pide maestría 5 en la familia y tiene su propia recarga (cooldown, en ticks).
+technique:
+  id: hook_and_cut
+  shape: arc
+  reach: 3.2
+  angle: 120
+  windup: 4
+  hits: 3
+  hit-interval: 3
+  recovery: 12
+  damage: 0.7
+  stamina: 12
+  knockback: -0.5
+  on-hit:
+    - { effect: bleeding, chance: 40 }
+  mastery: 5
+  cooldown: 260
+
 translations:
   en:
     display-name: "Sickle"

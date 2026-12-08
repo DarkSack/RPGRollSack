@@ -41,7 +41,7 @@ public final class WeaponCatalog {
                 warn.accept("El arma «" + def.id() + "» se ignora: no existe la familia «" + def.family() + "».");
                 continue;
             }
-            Weapon weapon = new Weapon(def, family);
+            Weapon weapon = new Weapon(def, family.withSpecial(def.attacks()));
             byId.put(def.id(), weapon);
             def.items().forEach(id -> claim(byItem, id, weapon, warn));
             def.catalysts().forEach(id -> claim(byCatalyst, id, weapon, warn));

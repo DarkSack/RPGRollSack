@@ -29,7 +29,7 @@ import java.util.stream.Stream;
 /** {@code /rpgcombat}: guía para el jugador (weapons, controls) y herramientas de administración. */
 public final class CombatCommand implements CommandExecutor, TabCompleter {
 
-    private static final List<String> PLAYER = List.of("weapons", "controls");
+    private static final List<String> PLAYER = List.of("weapons", "controls", "mastery");
     private static final List<String> ADMIN = List.of("give", "inspect", "debug", "reload");
     private static final int MAX_AMOUNT = 64;
 
@@ -40,6 +40,7 @@ public final class CombatCommand implements CommandExecutor, TabCompleter {
     private final CombatEngine engine;
     private final LangManager lang;
     private final Runnable reload;
+    private final MasteryCommand mastery;
 
     public CombatCommand(Supplier<Collection<Moveset>> families, WeaponCatalog catalog, WeaponResolver resolver,
                          WeaponItems items, CombatEngine engine, LangManager lang, Runnable reload) {
@@ -50,6 +51,7 @@ public final class CombatCommand implements CommandExecutor, TabCompleter {
         this.engine = engine;
         this.lang = lang;
         this.reload = reload;
+        this.mastery = new MasteryCommand(families, engine.mastery(), lang);
     }
 
     @Override
@@ -63,6 +65,7 @@ public final class CombatCommand implements CommandExecutor, TabCompleter {
         switch (sub) {
             case "weapons" -> weapons(sender, args);
             case "controls" -> lang.send(sender, "controls");
+            case "mastery" -> mastery.run(sender, args);
             case "give" -> give(sender, args);
             case "inspect" -> asPlayer(sender, this::inspect);
             case "debug" -> asPlayer(sender, p -> lang.send(p, engine.toggleDebug(p) ? "debug.on" : "debug.off"));
@@ -210,6 +213,9 @@ public final class CombatCommand implements CommandExecutor, TabCompleter {
         String sub = args[0].toLowerCase(Locale.ROOT);
         if (sub.equals("weapons") && args.length == 2) {
             return TabCompleteUtil.filter(last, families.get().stream().map(Moveset::id).toList());
+        }
+        if (sub.equals("mastery")) {
+            return mastery.complete(sender, args);
         }
         if (sub.equals("give") && sender.hasPermission("rpgcombat.admin.give")) {
             return switch (args.length) {

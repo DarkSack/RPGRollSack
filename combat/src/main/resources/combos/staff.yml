@@ -90,6 +90,23 @@ counter:
 # Clic derecho mantenido, con el arma propia. Todos los campos: combos/_LEEME.txt
 guard: { reduction: 0.6, angle: 180, stamina: 1.0, parry-window: 6, raise-ticks: 1 }
 
+# Técnica (tecla F): pide maestría 5 en la familia y tiene su propia recarga (cooldown, en ticks).
+technique:
+  id: cyclone
+  shape: arc
+  reach: 3.6
+  angle: 360
+  windup: 5
+  hits: 3
+  hit-interval: 4
+  recovery: 14
+  damage: 0.75
+  stamina: 14
+  max-targets: 6
+  knockback: 1.6
+  mastery: 5
+  cooldown: 300
+
 translations:
   en:
     display-name: "Quarterstaff"

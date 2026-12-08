@@ -80,6 +80,23 @@ jump:
   damage: 1.05
   stamina: 4
 
+# Técnica (tecla F): pide maestría 5 en la familia y tiene su propia recarga (cooldown, en ticks).
+technique:
+  id: whirl
+  shape: arc
+  reach: 3.5
+  angle: 360
+  windup: 5
+  hits: 2
+  hit-interval: 4
+  recovery: 13
+  damage: 1.05
+  stamina: 13
+  max-targets: 5
+  mastery: 5
+  cooldown: 280
+  sound: entity.player.attack.sweep
+
 translations:
   en:
     display-name: "Saber"

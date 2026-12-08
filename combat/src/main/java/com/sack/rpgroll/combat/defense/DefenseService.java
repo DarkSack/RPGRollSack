@@ -6,6 +6,7 @@ import com.sack.rpgroll.combat.config.CombatSettings;
 import com.sack.rpgroll.combat.defense.GuardCheck.Outcome;
 import com.sack.rpgroll.combat.engine.CombatEngine;
 import com.sack.rpgroll.combat.engine.Facing;
+import com.sack.rpgroll.combat.mastery.Bonus;
 import com.sack.rpgroll.combat.model.Guard;
 import com.sack.rpgroll.combat.model.Moveset;
 import com.sack.rpgroll.combat.weapon.Weapon;
@@ -113,11 +114,13 @@ public final class DefenseService {
     private void guard(EntityDamageByEntityEvent event, Player victim, Defender defender) {
 
         ItemStack item = victim.getActiveItem();
-        Guard guard = guardOf(item).orElse(null);
+        Weapon weapon = weapons.find(item).filter(w -> w.family().guard() != null).orElse(null);
         BlocksAttacks blocks = item.getData(DataComponentTypes.BLOCKS_ATTACKS);
-        if (guard == null || blocks == null) {
+        if (weapon == null || blocks == null) {
             return;
         }
+        // Con los bonos de maestría del que bloquea: menos stamina por golpe y más ventana de parry.
+        Guard guard = engine.mastery().guard(victim, weapon.family().id(), weapon.family().guard());
 
         Entity source = event.getDamager();
         boolean shield = !blocks.damageReductions().isEmpty();
@@ -248,7 +251,9 @@ public final class DefenseService {
             return;
         }
         boolean free = player.getGameMode() == GameMode.CREATIVE;
-        if (!free && engine.stamina().value(player) < dodge.stamina()) {
+        double cost = dodge.stamina() * weapons.held(player)
+                .map(w -> engine.mastery().cost(player, w.family().id(), Bonus.DODGE)).orElse(1.0);
+        if (!free && engine.stamina().value(player) < cost) {
             player.playSound(player, Sound.ENTITY_PLAYER_BREATH, SoundCategory.PLAYERS, 0.6f, 0.8f);
             return;
         }
@@ -258,8 +263,8 @@ public final class DefenseService {
 
         engine.dodged(player);
         defender.dodge(engine.now(), dodge.cooldownTicks(), dodge.invulnerableTicks());
-        if (!free && dodge.stamina() > 0) {
-            engine.stamina().spend(player, dodge.stamina());
+        if (!free && cost > 0) {
+            engine.stamina().spend(player, cost);
         }
         player.setVelocity(side.direction(player.getYaw()).multiply(dodge.strength()).setY(dodge.lift()));
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_BREEZE_JUMP, SoundCategory.PLAYERS, 0.6f,

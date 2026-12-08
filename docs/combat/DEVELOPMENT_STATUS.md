@@ -10,7 +10,7 @@ Actualizado: 2026-12-08. Diseño: [2026-12-04-rpgroll-combat-design.md](../super
 | 2. Motor de ataques | Código, pruebas automáticas y banco con bots en Paper 26.1.2 (2026-12-04) |
 | 3. Familias y combos | 27 de 27. Las de distancia, el chakram y el báculo (entrega 0.3, 2026-12-08): código, pruebas automáticas y banco con bots: 11 de 11 (2026-12-08) |
 | 4. Defensa y stamina | Entrega 0.2 (2026-12-05): guardia, parry, contraataque, ruptura y esquiva. Código, pruebas automáticas y banco con bots: 13 de 13 (2026-12-05) |
-| 5. Maestrías y habilidades | Sin empezar |
+| 5. Maestrías y habilidades | Entrega 0.4 (2026-12-08): maestrías por familia, árbol, técnicas (tecla F) y 10 armas especiales. Código, pruebas automáticas y banco con bots: 12 de 12 (2026-12-08) |
 | 6. Fabricación y modelos | Sin empezar |
 | 7. Integraciones | Items, Extras, Effects y Guilds probados en el banco |
 | 8. Java y Bedrock | Java: bots de mineflayer en 26.1.2; 26.3 solo arranque y comandos. Bedrock, aplazado |
@@ -35,6 +35,11 @@ Pruebas automáticas, sin servidor:
 - distancia (0.3): curva de tensado y la sección `ranged`; trayectoria del chakram (ida, tope, choque, vuelta
   siguiendo al jugador, rendirse) y un golpe por objetivo en cada sentido; catalizadores de Magic reconocidos
   después de Items y antes del material, y que los catalizadores mapeados existen en Magic;
+- maestrías y técnicas (0.4): curva de nivel, árbol (requisitos, puntos por rama, un solo remate), tope de
+  experiencia por objetivo y por minuto, que la experiencia no pase de la vida que le quedaba al objetivo, que
+  jugadores, soportes, mascotas y criaturas sin IA no den nada y las de spawner den un cuarto, guardado atómico en
+  YAML, combos y especiales que se cortan donde la maestría no llega, la técnica de cada familia (con maestría y
+  recarga) y las 10 armas especiales (un 25 % más de daño que la de hierro como mucho);
 - permisos del comando;
 - en Items, el bono proporcional y la durabilidad en área.
 
@@ -106,6 +111,30 @@ en `server/plugins-off/core-magic`.
 | Báculo de Brasas con Magic | Grimorio, `/magic select fireball`, clic izquierdo al aire hacia un zombi a 3,6 bloques | Estocada `jab`: daño 4 × 0,8 = 3,2 |
 | Hechizo de clic izquierdo | `/magic select flame_dash` y el mismo clic | Sin golpe de Combat; Magic lanza la Embestida Ígnea (queda en recarga) |
 
+Maestrías y técnicas (0.4), mismo banco el 2026-12-08 con el jar de desarrollo de Combat 0.4.0, core 1.1.11 y
+Magic 1.1.13; un bot (`Maestro`). 12 de 12 comprobaciones pasan (`scripts/qa04.js`, `resultados/qa04.json`). `qa1.js`
+da 15 de 16 (solo falla el aviso de red de Yggdrasil, del entorno) y `qa03.js` 11 de 11. El banco tuvo que ir en una
+copia del contenedor, `combat-qa2` (puertos 25715 y 25716), porque `utilities-qa-mdb` tenía los de siempre; `lib.js`
+lee `CONT`, `GAME_PORT` y `RCON_PORT` del entorno.
+
+| Qué | Cómo | Resultado |
+|---|---|---|
+| Técnica bloqueada | Espada larga con maestría 1, tecla F (`block_dig` estado 6) | Aviso «pide maestría 5» y el arma sigue en la mano derecha |
+| Técnica y recarga | Maestría 5, F dos veces contra un zombi | `crescent` (7 → 14,6); la segunda, barra «Técnica lista en 13,8 s» y sin golpe |
+| Agachado + F | Agachado, F | El arma pasa a la mano izquierda |
+| Sin IA no da experiencia | Golpe a un zombi con `NoAI` | 0 de experiencia |
+| Tope por objetivo | 12 golpes a un zombi con IA de 40 de vida, curado entre golpe y golpe (89,5 de daño) | 60 de experiencia (1,5 × 40) |
+| Subida de nivel | `/rpgcombat mastery katana xp 150` | «¡Maestría de Katana: nivel 2! Puntos libres: 1» |
+| Árbol | `learn` ferocity, edge ×3, ferocity, bulwark con 4 puntos | Pide el nodo anterior, rangos 1–3, rango 1 y «No te quedan puntos» |
+| Reinicio | `reset` dos veces | Devuelve 4 puntos; el segundo, «No tienes puntos puestos» |
+| Guardado | Salir y volver a entrar | `mastery/<uuid>.yml` con las dos familias; nivel 7 al volver |
+| Arco tormentoso | F y cuatro disparos | Las tres primeras flechas con daño base 3,48 (×1,5) y brillo; la cuarta, 2,32 y sin brillo |
+| Guadaña espectral | F con 17,8 de vida | `soul_harvest` hace 17,9 y deja al jugador en 20 |
+| Báculo con Magic | F con el Báculo de Brasas | `arcane_nova` golpea a uno y Magic pone en recarga el Estallido de Escarcha |
+
+El banco encontró un fallo, ya arreglado: los ataques especiales se llamaban siempre como su clave (`technique`,
+`heavy`) aunque el YAML les diera `id`. Ahora se respeta el `id` (con prueba en MovesetParserTest).
+
 Trampas del banco, para la próxima vez:
 
 - `team` lo cambia RPGRoll-Guilds: por RCON hay que escribir `minecraft:team`, y `join` acepta un solo nombre.
@@ -134,11 +163,19 @@ Trampas del banco, para la próxima vez:
   más bajo de los 300 ms siguientes.
 - Una ballesta cargada dispara al pulsar el clic derecho, no al soltarlo.
 - Con el báculo pasa como con el resto: un objetivo dentro del alcance vanilla (3) no deja clic al aire.
+- El RCON contesta «Test passed. Count: 1» con mayúscula: las expresiones que buscan `count:` necesitan `/i`.
+- Las criaturas de prueba con IA necesitan `knockback_resistance` 1 y volver a su sitio antes de cada golpe: si no,
+  el empujón las saca del alcance.
 - El core (RPGRoll) cambia la vida que se pierde: sus defensas van después de Combat. `qadefensa.js` espera un
   servidor sin core.
 
 ## Banco de pruebas pendiente
 
+000. **Maestrías y técnicas (0.4) con un cliente real.** La tecla F de verdad (los bots mandan el paquete), el
+     sonido y la barra de la técnica, y la espera de 24 h del reinicio con puntos puestos. Con bots falta: el tope de
+     400 por minuto, las criaturas de spawner y las armas especiales que no se probaron (espada ígnea, katana del
+     viento, martillo sísmico, lanza glaciar, dagas sombrías, espadón del vacío, maza del guardián y el contraataque
+     del escudo ancestral).
 00. **Distancia y báculo (0.3) con un cliente real.** Cómo se ve el chakram girando en vuelo, que el clic derecho
     en un bloque que se usa (una puerta) no lo lance, y la recarga del ítem en la barra.
 0. **Defensa (0.2) con un cliente real.** Que el arma propia se levante con el clic derecho y se vea en guardia;

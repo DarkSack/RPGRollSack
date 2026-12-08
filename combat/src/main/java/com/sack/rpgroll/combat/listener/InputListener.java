@@ -12,10 +12,13 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.Event;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
@@ -75,6 +78,24 @@ public final class InputListener implements Listener {
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onArrow(EntityDamageByEntityEvent event) {
+        engine.arrowHit(event);
+    }
+
+    /** F: la técnica del arma. Agachado + F cambia de mano como siempre (para las armas dobles). */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onSwap(PlayerSwapHandItemsEvent event) {
+        if (!event.getPlayer().isSneaking() && engine.technique(event.getPlayer())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        engine.mastery().load(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onSneak(PlayerToggleSneakEvent event) {
         engine.sneak(event.getPlayer(), event.isSneaking());
     }
@@ -87,5 +108,6 @@ public final class InputListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         engine.forget(event.getPlayer());
+        engine.mastery().unload(event.getPlayer());
     }
 }

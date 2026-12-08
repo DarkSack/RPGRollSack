@@ -10,10 +10,12 @@ usage:
     &6Combate
     &e/rpgcombat weapons [familia] &7combos de cada familia
     &e/rpgcombat controls &7cómo se hace cada ataque
+    &e/rpgcombat mastery [familia] &7maestrías: nivel, bonos y árbol
   admin: |-
     &e/rpgcombat give <jugador> <arma> [cantidad]
     &e/rpgcombat inspect &7qué arma es la de tu mano
     &e/rpgcombat debug &7números de cada golpe tuyo
+    &e/rpgcombat mastery <familia> set <nivel> [jugador] &7| &exp <cantidad> [jugador]
     &e/rpgcombat reload
 
 controls: |-
@@ -34,6 +36,9 @@ controls: |-
   &eArcos y ballestas &7se tensan como siempre; cada familia tiene su tiempo de tensado
   &eClic derecho con un chakram &7lo lanzas: golpea al ir y al volver
   &eBáculo &7el clic derecho, y el izquierdo si el hechizo lo pide, son de RPGRoll-Magic
+  &6Técnicas y maestría
+  &eF &7la técnica de tu arma, si la familia tiene y tu maestría llega (agachado + F cambia de mano)
+  &ePelear &7sube la maestría de la familia: más nivel, puntos para el árbol y técnicas: &e/rpgcombat mastery
 
 weapons:
   header: "&6Familias de armas"
@@ -93,3 +98,64 @@ enum:
     PLUNGE: "Descendente"
     COUNTER: "Contraataque"
     THROW: "Lanzamiento"
+    TECHNIQUE: "Técnica"
+
+technique:
+  locked: "&cLa técnica de {family} pide maestría {level}: &e/rpgcombat mastery"
+  cooldown: "&7Técnica lista en &f{seconds}&7 s"
+  imbued: "&bTécnica: tus próximas &f{shots}&b flechas van cargadas"
+
+mastery:
+  disabled: "&cLas maestrías están desactivadas en este servidor."
+  usage: "&eUso: /rpgcombat mastery [familia] [learn <nodo> | reset]"
+  none: "&7Todavía no tienes maestría en ninguna familia: pelea con un arma de Combat."
+  header: "&6Tus maestrías"
+  line: "&7• &f{family} &8({id})&7: nivel &f{level}&7, {points} punto(s) libre(s)"
+  hint_family: "&7Árbol y bonos de una: &e/rpgcombat mastery <familia>"
+  unknown_family: "&cNo hay ninguna familia «{id}»."
+  detail: "&6{family} &7— nivel &f{level}&7/{max} · &f{xp}&7/{next} exp · &f{points}&7 punto(s) libre(s)"
+  bonuses: "&7Bonos: daño +{damage} %, stamina −{stamina} %, guardia −{guard} %, parry +{parry} ticks, esquiva −{dodge} %, técnicas −{technique} %"
+  branch: "&e{branch}"
+  node: "&7 {state} &f{name} &7{rank}/{max} · {bonus} &8({id}, {cost} pt)"
+  hint: "&7Sube un nodo: &e/rpgcombat mastery {family} learn <nodo>&7 · devuelve los puntos: &e/rpgcombat mastery {family} reset"
+  learned: "&a{name}: rango {rank}. &7Puntos libres: {points}."
+  level_up: "&6¡Maestría de {family}: nivel {level}! &7Puntos libres: {points} (&e/rpgcombat mastery&7)"
+  reset_done: "&aÁrbol de {family} reiniciado: {points} punto(s) libre(s)."
+  reset_disabled: "&cReiniciar el árbol está desactivado en este servidor."
+  reset_nothing: "&7No tienes puntos puestos en ese árbol."
+  reset_cooldown: "&cPodrás volver a reiniciarlo en {hours} h."
+  set: "&a{player}: {family} al nivel {level}."
+  xp_given: "&a{player}: +{xp} de experiencia en {family}."
+  check:
+    unknown: "&cNo hay ningún nodo «{id}»."
+    max_rank: "&7Ese nodo ya está al máximo."
+    no_points: "&cNo te quedan puntos suficientes."
+    missing_parent: "&cAntes necesitas el nodo que lo abre."
+    branch_points: "&cPon más puntos en esa rama antes."
+    other_capstone: "&cYa tienes el remate de otra rama: solo se puede uno."
+  state:
+    max: "&a■"
+    open: "&e□"
+    locked: "&8□"
+  branch_name:
+    offense: "Ofensiva"
+    defense: "Defensa"
+    mobility: "Movilidad"
+  node_name:
+    edge: "Filo"
+    ferocity: "Ferocidad"
+    berserk: "Furia"
+    bulwark: "Baluarte"
+    timing: "Reflejos"
+    fortress: "Fortaleza"
+    endurance: "Aguante"
+    evasion: "Evasión"
+    focus: "Concentración"
+    flow: "Fluidez"
+  bonus:
+    damage: "daño +{value} %"
+    stamina: "stamina −{value} %"
+    guard: "guardia −{value} %"
+    parry: "parry +{value} ticks"
+    dodge: "esquiva −{value} %"
+    technique: "recarga de técnicas −{value} %"

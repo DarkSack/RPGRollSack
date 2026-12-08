@@ -119,7 +119,7 @@ suficiente, el ataque sale debilitado.
 | **0.1** | Motor, daño, 20 familias cuerpo a cuerpo, stamina por ataque, aliados, comandos | 1, 2 y parte de la 3 |
 | 0.2 | Bloqueo, parry, contraataque, ruptura de guardia, esquiva, escudos | 4 |
 | **0.3** | Arcos, ballesta, chakram y báculo con Magic | resto de la 3 |
-| 0.4 | Maestrías, habilidades y armas especiales | 5 |
+| **0.4** | Maestrías, habilidades y armas especiales | 5 |
 | 0.5 | Modelos, animaciones, forja y recetas | 6 |
 | 0.6 | Menús, integraciones restantes y atributos (`attack_speed`, penetración) | 7 y §6 |
 | 1.0 | Balance, carga, seguridad y tienda | 9 |
@@ -249,3 +249,56 @@ suyos. Para no pisarse:
   2026-12-08).
 - La flecha disparada con potencia propia no cambia lo que el cliente enseña al tensar: el arco se dibuja tenso a
   los 20 ticks aunque el largo necesite 30.
+
+## 9. Entrega 0.4 — maestrías, técnicas y armas especiales (2026-12-08)
+
+### 9.1 Qué ya existía y qué no se duplica
+
+Habilidades hay en tres sitios: las skills de clase del core (maná y cooldown), las habilidades de los ítems de
+RPGRoll-Items (trigger, condiciones, acciones y cooldown) y los hechizos de RPGRoll-Magic. Combat no añade un cuarto
+motor. Sus habilidades activas son **técnicas**: un ataque más de la familia (`technique`), con el mismo motor que el
+resto (forma, tiempos, daño, estados, empujón, impulso), más un cooldown. Una técnica puede lanzar un hechizo de Magic
+(`spell`) por su API: Magic cobra su maná y aplica su recarga. Las habilidades de Items siguen siendo de Items.
+
+Maestrías por familia no había (Ascension tiene la de los oficios). Son nuevas y de Combat.
+
+### 9.2 Maestrías
+
+- **Experiencia** por daño real hecho con Combat (cuerpo a cuerpo, chakram y flechas de sus arcos), tope en la vida
+  que le quedaba al objetivo, más un extra al matar. Contra las granjas y el daño repetido:
+  - nada contra jugadores (configurable), soportes, mascotas, aliados ni criaturas sin IA;
+  - las de spawner dan una parte (`spawner: 0.25`);
+  - cada criatura da como mucho `per-target` de experiencia en total;
+  - tope por minuto y jugador.
+- **Niveles** de 1 a `max-level` (30) con una curva geométrica; un **punto** por nivel desde el 2.
+- **Bonos por nivel** pequeños (daño y stamina, hasta un +6 % y un −15 % al máximo).
+- **Árbol** común a todas las familias (`mastery.yml`), con tres ramas: ofensiva, defensa y movilidad. Cada nodo tiene
+  rangos, coste y requisitos (otro nodo o puntos ya puestos en la rama). Los bonos que existen: daño, stamina de los
+  ataques, stamina de la guardia, ventana de parry, stamina de la esquiva y recarga de las técnicas.
+- **Desbloqueos**: cualquier ataque puede pedir un nivel de maestría (`mastery: N`). Un paso del combo bloqueado
+  corta el combo ahí; un especial bloqueado cae al combo; una técnica bloqueada avisa.
+- **Reinicio**: devuelve los puntos; se configura si está permitido y cada cuánto.
+- Se guarda en `plugins/RPGRoll-Combat/mastery/<uuid>.yml`.
+- Evento `CombatMasteryEvent` (cancelable, se puede cambiar la experiencia) en cada ganancia.
+
+### 9.3 Técnicas
+
+Tecla F (cambiar de mano) con un arma de Combat en la mano: sale la técnica de la familia, si la tiene, está
+desbloqueada y no está en recarga. Agachado + F cambia de mano como siempre (dagas y hachas dobles). En arcos y
+ballestas la técnica no golpea: carga las próximas `hits` flechas con su daño y sus `on-hit` (flechas elementales).
+Campos nuevos de un ataque: `cooldown` (ticks), `heal` (parte del daño hecho que cura al atacante), `spell` (hechizo
+de Magic) y `mastery`.
+
+### 9.4 Armas especiales
+
+Un arma (`weapons/*.yml`) puede cambiar cualquier ataque especial de su familia con `attacks:` (la técnica, el pesado,
+el contraataque…). Así una arma especial es una familia más unos cambios, y vale igual para las propias de Combat que
+para las de Items asignadas a una familia. Se incluyen las diez del encargo (espada ígnea, katana del viento, guadaña
+espectral, martillo sísmico, lanza glaciar, dagas sombrías, espadón del vacío, maza del guardián, arco tormentoso y
+escudo ancestral), sin modelo ni receta hasta la 0.5.
+
+### 9.5 Límites de la 0.4
+
+- El árbol se ve y se usa con comandos; el menú llega con la 0.6.
+- La tecla F es la única libre sin mods; quien la tenga en otra tecla usa esa.
+- Las armas especiales tienen el aspecto del material hasta la 0.5.

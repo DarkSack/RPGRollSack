@@ -80,6 +80,24 @@ jump:
   max-targets: 2
   on-hit: [{ effect: bleeding, chance: 20 }]
 
+# Técnica (tecla F): pide maestría 5 en la familia y tiene su propia recarga (cooldown, en ticks).
+technique:
+  id: rend
+  shape: arc
+  reach: 3
+  angle: 120
+  windup: 3
+  hits: 4
+  hit-interval: 2
+  recovery: 12
+  damage: 0.55
+  stamina: 12
+  lunge: 0.6
+  on-hit:
+    - { effect: bleeding, chance: 35 }
+  mastery: 5
+  cooldown: 260
+
 translations:
   en:
     display-name: "Claws"

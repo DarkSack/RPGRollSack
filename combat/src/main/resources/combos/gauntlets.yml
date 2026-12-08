@@ -92,6 +92,23 @@ plunge:
   sound: entity.player.attack.strong
   guard-damage: 1.5
 
+# Técnica (tecla F): pide maestría 5 en la familia y tiene su propia recarga (cooldown, en ticks).
+technique:
+  id: hundred_fists
+  shape: thrust
+  reach: 2.8
+  radius: 0.6
+  windup: 3
+  hits: 6
+  hit-interval: 2
+  recovery: 12
+  damage: 0.45
+  stamina: 12
+  max-targets: 2
+  knockback: 0.3
+  mastery: 5
+  cooldown: 260
+
 translations:
   en:
     display-name: "Gauntlets"

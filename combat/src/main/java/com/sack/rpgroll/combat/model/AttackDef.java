@@ -19,14 +19,23 @@ import java.util.List;
  * @param chargeTicks  ticks agachado para la carga completa; 0 = no se carga
  * @param chargeDamage multiplicador con la carga completa
  * @param guardDamage  multiplica la stamina que cuesta parar este ataque
+ * @param mastery      nivel de maestría de la familia que pide; 0 = siempre
+ * @param cooldown     ticks hasta poder repetirlo; lo usan las técnicas
+ * @param heal         parte del daño hecho que cura al atacante, de 0 a 1
+ * @param spell        hechizo de RPGRoll-Magic que lanza al empezar, o null
  */
 public record AttackDef(String id, HitShape shape, int windup, int hits, int hitInterval, int recovery,
         double damage, double knockback, double launch, double lunge, double stamina, int maxTargets,
         double backstab, boolean unstoppable, boolean offHand, int chargeTicks, double chargeDamage,
-        List<OnHit> onHit, String sound, double guardDamage) {
+        List<OnHit> onHit, String sound, double guardDamage, int mastery, int cooldown, double heal, String spell) {
 
     public AttackDef {
         onHit = List.copyOf(onHit);
+    }
+
+    /** Si un jugador con este nivel de maestría puede hacerlo. */
+    public boolean unlockedAt(int level) {
+        return level >= mastery;
     }
 
     /** Multiplicador tras {@code ticks} agachado: sube en línea recta hasta {@code chargeDamage}. */
@@ -41,13 +50,14 @@ public record AttackDef(String id, HitShape shape, int windup, int hits, int hit
     public AttackDef tuned(double reach, double speed) {
         return new AttackDef(id, shape.scaled(reach), paced(windup, speed), hits, paced(hitInterval, speed),
                 paced(recovery, speed), damage, knockback, launch, lunge, stamina, maxTargets, backstab, unstoppable,
-                offHand, chargeTicks, chargeDamage, onHit, sound, guardDamage);
+                offHand, chargeTicks, chargeDamage, onHit, sound, guardDamage, mastery, cooldown, heal, spell);
     }
 
     /** El mismo ataque, imparable: así sale un contraataque. */
     public AttackDef unstoppableCopy() {
         return new AttackDef(id, shape, windup, hits, hitInterval, recovery, damage, knockback, launch, lunge, stamina,
-                maxTargets, backstab, true, offHand, chargeTicks, chargeDamage, onHit, sound, guardDamage);
+                maxTargets, backstab, true, offHand, chargeTicks, chargeDamage, onHit, sound, guardDamage, mastery, cooldown,
+                heal, spell);
     }
 
     private static int paced(int ticks, double speed) {
@@ -81,6 +91,10 @@ public record AttackDef(String id, HitShape shape, int windup, int hits, int hit
         private List<OnHit> onHit = List.of();
         private String sound;
         private double guardDamage = 1;
+        private int mastery;
+        private int cooldown;
+        private double heal;
+        private String spell;
 
         private Builder(String id, HitShape shape) {
             this.id = id;
@@ -173,10 +187,30 @@ public record AttackDef(String id, HitShape shape, int windup, int hits, int hit
             return this;
         }
 
+        public Builder mastery(int v) {
+            mastery = v;
+            return this;
+        }
+
+        public Builder cooldown(int v) {
+            cooldown = v;
+            return this;
+        }
+
+        public Builder heal(double v) {
+            heal = v;
+            return this;
+        }
+
+        public Builder spell(String v) {
+            spell = v;
+            return this;
+        }
+
         public AttackDef build() {
             return new AttackDef(id, shape, windup, hits, hitInterval, recovery, damage, knockback, launch, lunge,
                     stamina, maxTargets, backstab, unstoppable, offHand, chargeTicks, chargeDamage, onHit, sound,
-                    guardDamage);
+                    guardDamage, mastery, cooldown, heal, spell);
         }
     }
 }

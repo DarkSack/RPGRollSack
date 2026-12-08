@@ -98,6 +98,22 @@ counter:
 # Clic derecho mantenido, con el arma propia. Todos los campos: combos/_LEEME.txt
 guard: { reduction: 0.6, angle: 140, stamina: 1.0, parry-window: 6, raise-ticks: 1 }
 
+# Técnica (tecla F): pide maestría 5 en la familia y tiene su propia recarga (cooldown, en ticks).
+technique:
+  id: iaijutsu
+  shape: thrust
+  reach: 5
+  radius: 0.7
+  windup: 8
+  recovery: 12
+  damage: 2.4
+  stamina: 14
+  max-targets: 4
+  lunge: 1.1
+  mastery: 5
+  cooldown: 300
+  sound: entity.player.attack.sweep
+
 translations:
   en:
     display-name: "Katana"

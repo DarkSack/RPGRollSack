@@ -1,0 +1,42 @@
+# Arma especial de Combat: /rpgcombat give <jugador> glacial_spear
+# attacks: cambia los ataques especiales de su familia solo para esta arma (combos/_LEEME.txt).
+id: glacial_spear
+display-name: "Lanza glaciar"
+family: spear
+item:
+  material: DIAMOND_SWORD
+  damage: 8.5
+  speed: 1.4
+  lore:
+    - "&7Su técnica congela a lo que atraviesa."
+
+attacks:
+  technique:
+    id: frost_lance
+    shape: thrust
+    reach: 6
+    radius: 0.5
+    windup: 7
+    recovery: 14
+    damage: 2.1
+    stamina: 14
+    max-targets: 5
+    lunge: 1
+    mastery: 5
+    cooldown: 300
+    on-hit:
+      - { effect: frozen, chance: 70 }
+      - { potion: slowness, chance: 100, ticks: 60, amplifier: 2 }
+    sound: block.glass.break
+
+translations:
+  en:
+    display-name: "Glacial spear"
+    item:
+      lore:
+        - "&7Its technique freezes what it pierces."
+  pt_BR:
+    display-name: "Lança glacial"
+    item:
+      lore:
+        - "&7Sua técnica congela o que atravessa."

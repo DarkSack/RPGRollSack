@@ -49,4 +49,25 @@ public record Moveset(String id, String displayName, boolean twoHanded, int comb
     public List<AttackDef> combo(boolean dualWield) {
         return dualWield && !dual.isEmpty() ? dual : light;
     }
+
+    /** El combo hasta el primer paso que pide más maestría que {@code level}; el primero sale siempre. */
+    public List<AttackDef> combo(boolean dualWield, int level) {
+        List<AttackDef> all = combo(dualWield);
+        int open = 1;
+        while (open < all.size() && all.get(open).unlockedAt(level)) {
+            open++;
+        }
+        return all.subList(0, Math.min(open, all.size()));
+    }
+
+    /** La misma familia con estos ataques especiales cambiados (los de un arma especial). */
+    public Moveset withSpecial(Map<AttackKind, AttackDef> changes) {
+        if (changes.isEmpty()) {
+            return this;
+        }
+        Map<AttackKind, AttackDef> merged = new java.util.EnumMap<>(AttackKind.class);
+        merged.putAll(special);
+        merged.putAll(changes);
+        return new Moveset(id, displayName, twoHanded, comboWindow, light, dual, merged, swing, guard, ranged);
+    }
 }

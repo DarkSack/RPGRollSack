@@ -67,4 +67,27 @@ class AttackSelectorTest {
         assertEquals("l1", pick(BARE, true, false, false, 0, false, 0));
         assertEquals("l1", pick(BARE, false, false, true, 9, false, 0));
     }
+
+    private static AttackDef locked(String id, int level) {
+        return AttackDef.builder(id, HitShape.arc(3, 90, 1.5)).mastery(level).build();
+    }
+
+    @Test
+    void aLockedComboStepCutsTheComboThere() {
+        Moveset m = new Moveset("sword", "Espada", false, 12, List.of(attack("l1"), attack("l2"), locked("l3", 5),
+                attack("l4")), List.of(), Map.of(), null);
+        assertEquals(List.of("l1", "l2"), m.combo(false, 4).stream().map(AttackDef::id).toList());
+        assertEquals(4, m.combo(false, 5).size());
+        assertEquals(List.of("l1"), new Moveset("x", "X", false, 12, List.of(locked("l1", 9)), List.of(), Map.of(),
+                null).combo(false, 1).stream().map(AttackDef::id).toList(), "el primer paso sale siempre");
+    }
+
+    @Test
+    void aLockedSpecialFallsBackToTheCombo() {
+        Moveset m = new Moveset("sword", "Espada", false, 12, List.of(attack("l1")), List.of(),
+                Map.of(AttackKind.HEAVY, locked("h", 10)), null);
+        Stance sneaking = new Stance(true, false, false, 0);
+        assertEquals("l1", AttackSelector.select(m, sneaking, false, 0, 1.5, false, 9).attack().id());
+        assertEquals("h", AttackSelector.select(m, sneaking, false, 0, 1.5, false, 10).attack().id());
+    }
 }

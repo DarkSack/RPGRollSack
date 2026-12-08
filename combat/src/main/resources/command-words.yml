@@ -5,6 +5,7 @@ commands:
     subcommands:
       weapons: {es: armas, pt: armas}
       controls: {es: controles, pt: controles}
+      mastery: {es: maestria, pt: maestria}
       give: {es: dar, pt: dar}
       inspect: {es: inspeccionar, pt: inspecionar}
       debug: {es: depurar, pt: depurar}

@@ -1,5 +1,5 @@
 name: RPGRoll-Combat
-version: 0.3.0
+version: 0.4.0
 main: com.sack.rpgroll.combat.CombatPlugin
 api-version: "26.1.1"
 author: Sack
@@ -19,6 +19,7 @@ permissions:
       rpgcombat.admin.inspect: true
       rpgcombat.admin.debug: true
       rpgcombat.admin.reload: true
+      rpgcombat.admin.mastery: true
   rpgcombat.admin.give:
     description: Dar armas de Combat
     default: op
@@ -30,4 +31,7 @@ permissions:
     default: op
   rpgcombat.admin.reload:
     description: Recargar la configuración
+    default: op
+  rpgcombat.admin.mastery:
+    description: Poner el nivel o dar experiencia de maestría con /rpgcombat mastery <familia> set|xp
     default: op

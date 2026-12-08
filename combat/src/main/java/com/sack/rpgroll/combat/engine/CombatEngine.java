@@ -8,9 +8,13 @@ import com.sack.rpgroll.combat.damage.HitInput;
 import com.sack.rpgroll.combat.engine.TargetPicker.Candidate;
 import com.sack.rpgroll.combat.integration.Allies;
 import com.sack.rpgroll.combat.integration.HitEffects;
+import com.sack.rpgroll.combat.integration.MagicBridge;
+import com.sack.rpgroll.combat.mastery.Bonus;
+import com.sack.rpgroll.combat.mastery.MasteryService;
 import com.sack.rpgroll.combat.model.AttackDef;
 import com.sack.rpgroll.combat.model.AttackKind;
 import com.sack.rpgroll.combat.model.HitShape;
+import com.sack.rpgroll.combat.model.OnHit;
 import com.sack.rpgroll.combat.model.Ranged;
 import com.sack.rpgroll.combat.stamina.StaminaPort;
 import com.sack.rpgroll.combat.visual.Trail;
@@ -40,6 +44,8 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Tameable;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
@@ -67,7 +73,13 @@ public final class CombatEngine {
 
     private final WeaponResolver weapons;
     private final LangManager lang;
+    private final MasteryService mastery;
     private final NamespacedKey fullCharge;
+    /** Flechas de los arcos de Combat que siguen en el aire: dan maestría y, si van cargadas, sus efectos. */
+    private final Map<UUID, Shot> shots = new HashMap<>();
+
+    private record Shot(UUID shooter, String family, List<OnHit> onHit, long at) {
+    }
 
     private CombatSettings settings;
     private StaminaPort stamina = StaminaPort.NONE;
@@ -115,6 +127,11 @@ public final class CombatEngine {
         private boolean counter;
         private long counterUntil = NEVER;
         private long shotAt = NEVER;
+        /** Arma (id) → tick en que su técnica vuelve a estar lista. */
+        private final Map<String, Long> techniqueReady = new HashMap<>();
+        /** La técnica de arco que carga las próximas flechas, y cuántas quedan. */
+        private AttackDef imbue;
+        private int imbued;
 
         private State(UUID id, Fighter fighter) {
             this.id = id;
@@ -122,9 +139,11 @@ public final class CombatEngine {
         }
     }
 
-    public CombatEngine(Plugin plugin, WeaponResolver weapons, LangManager lang, CombatSettings settings) {
+    public CombatEngine(Plugin plugin, WeaponResolver weapons, LangManager lang, CombatSettings settings,
+                        MasteryService mastery) {
         this.weapons = weapons;
         this.lang = lang;
+        this.mastery = mastery;
         this.settings = settings;
         this.fullCharge = new NamespacedKey(plugin, "strike");
     }
@@ -162,6 +181,10 @@ public final class CombatEngine {
 
     public StaminaPort stamina() {
         return stamina;
+    }
+
+    public MasteryService mastery() {
+        return mastery;
     }
 
     /** Lo que multiplica la stamina de parar el golpe que da ahora {@code damager}: 1 si no es de Combat. */
@@ -253,6 +276,7 @@ public final class CombatEngine {
 
     public void forget(Player player) {
         land(player.getUniqueId());
+        shots.values().removeIf(shot -> shot.shooter().equals(player.getUniqueId()));
         states.remove(player.getUniqueId());
         debugging.remove(player.getUniqueId());
         stamina.forget(player);
@@ -297,6 +321,9 @@ public final class CombatEngine {
                 }
             }
         }
+        if (tick % 200 == 0) {
+            shots.values().removeIf(shot -> tick - shot.at() > 1200);
+        }
         for (UUID id : List.copyOf(flights.keySet())) {
             Player player = Bukkit.getPlayer(id);
             Thrown thrown = flights.get(id);
@@ -329,7 +356,8 @@ public final class CombatEngine {
         state.kind = AttackKind.THROW;
         state.charge = 1;
         state.counter = false;
-        pay(player, state, attack.stamina() * weapon.def().stamina() * settings.stamina().costMultiplier());
+        pay(player, state, attack.stamina() * weapon.def().stamina() * settings.stamina().costMultiplier()
+                * mastery.cost(player, weapon.family().id(), Bonus.STAMINA));
 
         Location eye = player.getEyeLocation();
         ItemStack item = player.getInventory().getItemInMainHand().asOne();
@@ -414,6 +442,85 @@ public final class CombatEngine {
         }
     }
 
+    // ============ Técnicas ============
+
+    /**
+     * La técnica de la familia (tecla F). En arcos y ballestas no golpea: carga las próximas flechas.
+     *
+     * @return si el arma tiene técnica: entonces la tecla es de Combat, salga o no
+     */
+    public boolean technique(Player player) {
+
+        Weapon weapon = player.getGameMode() == GameMode.SPECTATOR || !settings.enabledIn(player.getWorld().getName())
+                ? null : weapons.held(player).orElse(null);
+        AttackDef attack = weapon == null ? null : weapon.family().special().get(AttackKind.TECHNIQUE);
+        if (attack == null) {
+            return false;
+        }
+        String family = weapon.family().id();
+        if (!attack.unlockedAt(mastery.level(player, family))) {
+            lang.send(player, "technique.locked", "family", weapon.family().displayName(), "level", attack.mastery());
+            return true;
+        }
+        State state = state(player);
+        String key = weapon.def().id();
+        long left = state.techniqueReady.getOrDefault(key, NEVER) - tick;
+        if (left > 0) {
+            player.sendActionBar(lang.component("technique.cooldown", "seconds", Math.ceil(left / 2.0) / 10));
+            return true;
+        }
+        boolean ranged = weapon.family().light().isEmpty();
+        if (!canAct(player) || flights.containsKey(player.getUniqueId()) || !ranged && !state.fighter.idle()) {
+            return true;
+        }
+        if (!new CombatAttackEvent(player, key, family, AttackKind.TECHNIQUE, attack.id()).callEvent()
+                || attack.spell() != null && !MagicBridge.cast(player, attack.spell())) {
+            return true;
+        }
+
+        attack = weapon.tune(attack);
+        pay(player, state, attack.stamina() * weapon.def().stamina() * settings.stamina().costMultiplier()
+                * mastery.cost(player, family, Bonus.STAMINA));
+        state.techniqueReady.put(key, tick + Math.round(attack.cooldown() * mastery.cost(player, family,
+                Bonus.TECHNIQUE)));
+        if (ranged) {
+            state.imbue = attack;
+            state.imbued = attack.hits();
+            player.sendActionBar(lang.component("technique.imbued", "shots", attack.hits()));
+        } else {
+            state.weapon = weapon;
+            state.kind = AttackKind.TECHNIQUE;
+            state.charge = 1;
+            state.counter = false;
+            state.firstStrike = true;
+            state.fighter.begin(attack, key, false, 1, weapon.family().comboWindow(), tick);
+            player.swingMainHand();
+        }
+        if (attack.sound() != null) {
+            player.getWorld().playSound(player.getLocation(), attack.sound(), SoundCategory.PLAYERS, 1, 0.9f);
+        }
+        return true;
+    }
+
+    /** Una flecha de un arco de Combat llega: maestría y los efectos de la técnica que la cargó. */
+    public void arrowHit(EntityDamageByEntityEvent event) {
+
+        // get y no remove: una flecha que perfora da a varios; las viejas se limpian en tick().
+        Shot shot = shots.get(event.getDamager().getUniqueId());
+        if (shot == null || !(event.getEntity() instanceof LivingEntity target)) {
+            return;
+        }
+        Player player = Bukkit.getPlayer(shot.shooter());
+        if (player == null || target == player) {
+            return;
+        }
+        double dealt = event.getFinalDamage();
+        if (dealt > 0) {
+            HitEffects.apply(shot.onHit(), player, target);
+            mastery.award(player, shot.family(), target, target.getHealth(), dealt);
+        }
+    }
+
     // ============ Arcos y ballestas ============
 
     /** Ajusta un disparo vanilla al de su familia: potencia según su tensado, daño, velocidad, perforación y stamina. */
@@ -435,16 +542,27 @@ public final class CombatEngine {
             return;
         }
         State state = state(player);
-        // Multidisparo: tres flechas en el mismo tick, un solo cobro.
+        String family = weapon.family().id();
+        // Multidisparo: tres flechas en el mismo tick, un solo cobro y una sola flecha cargada de la técnica.
+        AttackDef imbue = state.imbued > 0 ? state.imbue : null;
         if (state.shotAt != tick) {
             state.shotAt = tick;
-            pay(player, state, ranged.stamina() * weapon.def().stamina() * settings.stamina().costMultiplier());
+            pay(player, state, ranged.stamina() * weapon.def().stamina() * settings.stamina().costMultiplier()
+                    * mastery.cost(player, family, Bonus.STAMINA));
+            if (imbue != null && --state.imbued == 0) {
+                state.imbue = null;
+            }
         }
         double vanilla = event.getForce();
         double speed = (crossbow || vanilla <= 0 ? 1 : power / vanilla) * ranged.velocity();
         arrow.setVelocity(arrow.getVelocity().multiply(speed));
-        arrow.setDamage(arrow.getDamage() * ranged.damage() * weapon.def().damage()
-                * (state.exhausted ? settings.rules().exhausted() : 1));
+        arrow.setDamage(arrow.getDamage() * ranged.damage() * weapon.def().damage() * mastery.damage(player, family)
+                * (imbue == null ? 1 : imbue.damage()) * (state.exhausted ? settings.rules().exhausted() : 1));
+        shots.put(arrow.getUniqueId(), new Shot(player.getUniqueId(), family,
+                imbue == null ? List.of() : imbue.onHit(), tick));
+        if (imbue != null) {
+            arrow.setGlowing(true);
+        }
         if (!crossbow) {
             arrow.setCritical(power >= 1);
         }
@@ -458,11 +576,13 @@ public final class CombatEngine {
     private void start(Player player, State state, Weapon weapon, boolean chained) {
 
         boolean dual = weapons.dualWields(player, weapon);
-        List<AttackDef> combo = weapon.family().combo(dual);
+        String family = weapon.family().id();
+        int level = mastery.level(player, family);
+        List<AttackDef> combo = weapon.family().combo(dual, level);
         String id = weapon.def().id();
         boolean counter = tick <= state.counterUntil;
         AttackSelector.Choice choice = AttackSelector.select(weapon.family(), stance(player), dual,
-                state.fighter.nextCombo(id, combo.size(), tick), settings.plungeMinFall(), counter);
+                state.fighter.nextCombo(id, combo.size(), tick), settings.plungeMinFall(), counter, level);
 
         if (!new CombatAttackEvent(player, id, weapon.family().id(), choice.kind(), choice.attack().id()).callEvent()) {
             return;
@@ -480,7 +600,8 @@ public final class CombatEngine {
                 ? choice.attack().chargeAt(state.charging.ticks(id, tick)) : 1;
         state.charging.stop();
         state.firstStrike = true;
-        pay(player, state, choice.attack().stamina() * weapon.def().stamina() * settings.stamina().costMultiplier());
+        pay(player, state, choice.attack().stamina() * weapon.def().stamina() * settings.stamina().costMultiplier()
+                * mastery.cost(player, family, Bonus.STAMINA));
 
         state.fighter.begin(weapon.tune(attack), id, choice.kind() == AttackKind.LIGHT, combo.size(),
                 weapon.family().comboWindow(), tick);
@@ -601,7 +722,10 @@ public final class CombatEngine {
         }
 
         boolean playerVictim = target instanceof Player;
-        HitInput input = new HitInput(attack.damage(), state.weapon.def().damage(), state.charge,
+        String family = state.weapon.family().id();
+        // La maestría va con el arma: es un multiplicador más de su daño.
+        HitInput input = new HitInput(attack.damage(), state.weapon.def().damage() * mastery.damage(player, family),
+                state.charge,
                 behind ? attack.backstab() : 1,
                 state.weapon.family().twoHanded() && !player.getInventory().getItemInOffHand().isEmpty(),
                 state.exhausted, index, playerVictim, state.counter ? settings.defense().counterDamage() : 1);
@@ -613,6 +737,7 @@ public final class CombatEngine {
 
         Strike strike = new Strike(player, target, input, settings.rules(),
                 attack.knockback() * (playerVictim ? settings.pvp().knockback() : 1), attack.launch());
+        double before = target.getHealth();
         current = strike;
         currentAttack = attack;
         try {
@@ -623,8 +748,14 @@ public final class CombatEngine {
             currentAttack = null;
         }
 
-        if (strike.landed() && strike.dealt() > 0 && !target.isDead()) {
-            HitEffects.apply(attack.onHit(), player, target);
+        if (strike.landed() && strike.dealt() > 0) {
+            if (!target.isDead()) {
+                HitEffects.apply(attack.onHit(), player, target);
+            }
+            if (attack.heal() > 0 && !player.isDead()) {
+                player.heal(strike.dealt() * attack.heal(), EntityRegainHealthEvent.RegainReason.CUSTOM);
+            }
+            mastery.award(player, family, target, before, strike.dealt());
         }
         if (debugging.contains(player.getUniqueId())) {
             lang.send(player, "debug.hit", "attack", attack.id(), "kind", state.kind, "target", target.name(),

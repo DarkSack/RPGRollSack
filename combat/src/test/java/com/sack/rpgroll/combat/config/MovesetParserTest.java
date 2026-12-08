@@ -173,4 +173,37 @@ class MovesetParserTest {
         assertThrows(IllegalArgumentException.class,
                 () -> parse("id: x\nlight:\n  - { id: fast, shape: arc, reach: 3, windup: 0 }"));
     }
+
+    @Test
+    void readsTheTechniqueAndItsNewFields() throws Exception {
+        Moveset m = parse("""
+                id: katana
+                light:
+                  - { id: cut, mastery: 3 }
+                technique:
+                  id: iaijutsu
+                  shape: thrust
+                  reach: 6
+                  cooldown: 200
+                  heal: 0.25
+                  spell: fireball
+                  mastery: 5
+                """);
+        AttackDef t = m.special().get(AttackKind.TECHNIQUE);
+        assertEquals(200, t.cooldown());
+        assertEquals(0.25, t.heal());
+        assertEquals("fireball", t.spell());
+        assertEquals(5, t.mastery());
+        assertEquals(3, m.light().getFirst().mastery());
+        // Un especial con id propio lo conserva (debug y CombatAttackEvent); sin id, el de su clave.
+        assertEquals("iaijutsu", t.id());
+    }
+
+    @Test
+    void rejectsAHealOutsideZeroToOne() {
+        assertThrows(IllegalArgumentException.class, () -> parse("""
+                id: scythe
+                light: [ { id: a, heal: 1.5 } ]
+                """));
+    }
 }

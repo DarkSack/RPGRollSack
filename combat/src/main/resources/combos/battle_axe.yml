@@ -115,6 +115,24 @@ plunge:
   sound: entity.player.attack.strong
   guard-damage: 1.5
 
+# Técnica (tecla F): pide maestría 5 en la familia y tiene su propia recarga (cooldown, en ticks).
+technique:
+  id: executioner
+  shape: arc
+  reach: 3.6
+  angle: 140
+  windup: 10
+  recovery: 16
+  damage: 2.4
+  stamina: 16
+  max-targets: 4
+  on-hit:
+    - { effect: bleeding, chance: 50 }
+  mastery: 5
+  cooldown: 320
+  guard-damage: 3
+  sound: entity.player.attack.strong
+
 translations:
   en:
     display-name: "Battle axe"

@@ -80,6 +80,22 @@ counter:
 # Clic derecho mantenido, con el arma propia. Todos los campos: combos/_LEEME.txt
 guard: { reduction: 0.5, angle: 120, stamina: 1.1, parry-window: 4, raise-ticks: 2 }
 
+# Técnica (tecla F): pide maestría 5 en la familia y tiene su propia recarga (cooldown, en ticks).
+technique:
+  id: piercing_lunge
+  shape: thrust
+  reach: 6
+  radius: 0.5
+  windup: 7
+  recovery: 14
+  damage: 2.1
+  stamina: 14
+  max-targets: 5
+  lunge: 1
+  knockback: 1.5
+  mastery: 5
+  cooldown: 300
+
 translations:
   en:
     display-name: "Spear"

@@ -1,0 +1,52 @@
+# Maestrías: cada familia de armas tiene su nivel, su experiencia y sus puntos en el árbol, por jugador.
+# Se recarga con /rpgcombat reload. Lo que gana cada jugador se guarda en mastery/<uuid>.yml.
+enabled: true
+
+max-level: 30
+# Experiencia para pasar del nivel 1 al 2; cada nivel pide growth veces más que el anterior.
+# Con 100 y 1,12, el nivel 30 pide unos 21 500 puntos (unos 700 zombis).
+base: 100
+growth: 1.12
+# Puntos del árbol por cada nivel por encima del 1.
+points-per-level: 1
+
+# Lo que da cada nivel por encima del 1. Al 30: +5,8 % de daño y −14,5 % de stamina en los ataques.
+per-level:
+  damage: 0.002
+  stamina: 0.005
+
+experience:
+  # Por cada punto de daño hecho, hasta la vida que le quedaba al objetivo.
+  per-damage: 1
+  # Al matar, por cada punto de vida máxima del objetivo.
+  kill: 0.5
+  # Lo más que da una misma criatura, por cada punto de su vida máxima. Pegarle sin parar a algo que se cura no sirve.
+  per-target: 1.5
+  # Tope por jugador y minuto.
+  per-minute: 400
+  # Multiplicador para las criaturas de spawner.
+  spawner: 0.25
+  # Multiplicador contra jugadores. 0: el PvP no da maestría.
+  players: 0
+  # Las criaturas sin IA (maniquíes, granjas) no dan nada salvo con true.
+  no-ai: false
+
+reset:
+  # /rpgcombat mastery reset <familia> devuelve los puntos del árbol; la experiencia y el nivel se quedan.
+  enabled: true
+  cooldown-hours: 24
+
+# El árbol, común a todas las familias. bonus: damage, stamina, guard, dodge y technique son fracciones por rango
+# (0,02 = 2 %); parry, ticks. requires: nodos con al menos un rango. branch-points: puntos ya puestos en la rama.
+# capstone: el remate de una rama; solo se puede tener uno. El nombre de cada nodo va en lang (mastery.node.<id>).
+tree:
+  edge:      { branch: offense, max-rank: 3, cost: 1, bonus: { damage: 0.015 } }
+  ferocity:  { branch: offense, max-rank: 2, cost: 1, requires: [edge], branch-points: 3, bonus: { damage: 0.025 } }
+  berserk:   { branch: offense, max-rank: 1, cost: 2, branch-points: 5, capstone: true, bonus: { damage: 0.04 } }
+  bulwark:   { branch: defense, max-rank: 3, cost: 1, bonus: { guard: 0.08 } }
+  timing:    { branch: defense, max-rank: 2, cost: 1, requires: [bulwark], branch-points: 2, bonus: { parry: 1 } }
+  fortress:  { branch: defense, max-rank: 1, cost: 2, branch-points: 5, capstone: true, bonus: { guard: 0.15, parry: 1 } }
+  endurance: { branch: mobility, max-rank: 3, cost: 1, bonus: { stamina: 0.05 } }
+  evasion:   { branch: mobility, max-rank: 2, cost: 1, requires: [endurance], branch-points: 2, bonus: { dodge: 0.1 } }
+  focus:     { branch: mobility, max-rank: 3, cost: 1, branch-points: 2, bonus: { technique: 0.08 } }
+  flow:      { branch: mobility, max-rank: 1, cost: 2, branch-points: 6, capstone: true, bonus: { stamina: 0.1, technique: 0.1 } }

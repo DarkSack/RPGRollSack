@@ -1,0 +1,43 @@
+# Arma especial de Combat: /rpgcombat give <jugador> seismic_hammer
+# attacks: cambia los ataques especiales de su familia solo para esta arma (combos/_LEEME.txt).
+id: seismic_hammer
+display-name: "Martillo sísmico"
+family: warhammer
+item:
+  material: DIAMOND_SWORD
+  damage: 13
+  speed: 0.8
+  lore:
+    - "&7Su técnica sacude el suelo alrededor."
+
+attacks:
+  technique:
+    id: tremor
+    shape: slam
+    reach: 1.5
+    radius: 5
+    windup: 14
+    recovery: 20
+    damage: 2.2
+    stamina: 18
+    max-targets: 10
+    launch: 0.15
+    mastery: 5
+    cooldown: 380
+    unstoppable: true
+    guard-damage: 3
+    on-hit:
+      - { potion: slowness, chance: 100, ticks: 40, amplifier: 1 }
+    sound: entity.generic.explode
+
+translations:
+  en:
+    display-name: "Seismic hammer"
+    item:
+      lore:
+        - "&7Its technique shakes the ground around you."
+  pt_BR:
+    display-name: "Martelo sísmico"
+    item:
+      lore:
+        - "&7Sua técnica sacode o chão ao redor."

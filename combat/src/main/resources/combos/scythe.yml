@@ -71,6 +71,23 @@ sprint:
 # Clic derecho mantenido, con el arma propia. Todos los campos: combos/_LEEME.txt
 guard: { reduction: 0.5, angle: 140, stamina: 1.2, parry-window: 4, raise-ticks: 3 }
 
+# Técnica (tecla F): pide maestría 5 en la familia y tiene su propia recarga (cooldown, en ticks).
+technique:
+  id: harvest
+  shape: arc
+  reach: 4.2
+  angle: 300
+  windup: 8
+  recovery: 16
+  damage: 1.9
+  stamina: 15
+  max-targets: 6
+  knockback: -0.8
+  heal: 0.1
+  mastery: 5
+  cooldown: 340
+  sound: entity.player.attack.sweep
+
 translations:
   en:
     display-name: "Scythe"

@@ -49,6 +49,16 @@ final class AttackParser {
         ifSet(c, "off-hand", () -> b.offHand(c.getBoolean("off-hand")));
         ifSet(c, "charge-ticks", () -> b.charge(atLeast(where, c, "charge-ticks", 1),
                 c.getDouble("charge-damage", 1.5)));
+        ifSet(c, "mastery", () -> b.mastery(atLeast(where, c, "mastery", 0)));
+        ifSet(c, "cooldown", () -> b.cooldown(atLeast(where, c, "cooldown", 0)));
+        ifSet(c, "heal", () -> {
+            double heal = c.getDouble("heal");
+            if (heal < 0 || heal > 1) {
+                throw new IllegalArgumentException(where + ": heal va de 0 a 1 (es " + heal + ")");
+            }
+            b.heal(heal);
+        });
+        b.spell(c.getString("spell"));
         b.sound(c.getString("sound"));
         b.onHit(sections(c, "on-hit").stream().map(h -> onHit(where, h)).toList());
 
