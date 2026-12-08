@@ -75,8 +75,17 @@ repetidas tras el rebase. Banco con bots
 (`E:\Dev\scratchpad\dungeons-qa-20261204`, Paper 26.1.2, jars de desarrollo): 39 de 39, ver su `CONTINUAR.md`.
 Sin probar con el cliente real ni en 26.3.
 
-- **D16 pasa a la fase 2.** Las estructuras propias son pequeñas, y las de Structure Block y WorldEdit no se pueden
-  trocear sin perder aire, entidades o espejo. La fase 2 rehace esa parte con los lectores de la Lib.
+**Fase 2 (2026-12-08): ruinas naturales, versión 1.2.0, hecha y sin publicar.** En la rama `dungeons-fase2` (worktree
+`E:\Dev\scratchpad\rpgroll-dungeons-fase2`), sin unir a `main`. Diseño en
+`docs/superpowers/specs/2026-12-06-dungeons-fase2-naturales-design.md` y plan en
+`docs/superpowers/plans/2026-12-06-dungeons-fase2-naturales.md`. 227 pruebas automáticas en verde. Banco
+(`E:\Dev\scratchpad\dungeons-fase2-qa`, jars de desarrollo): Paper 26.1.2 con bots y 26.3 por RCON, ver su
+`CONTINUAR.md`; encontró cuatro fallos que se arreglaron antes de cerrar. Falta compilar el jar de venta, publicar
+(tienda, docs, GitHub) y desplegar, solo con el sí de Sack. Sin probar con el cliente real.
+
+- **D16 pasa a la fase 3.** Las estructuras propias son pequeñas, y las de Structure Block y WorldEdit no se pueden
+  trocear sin perder aire, entidades o espejo. La fase 2 se dedicó a las ruinas naturales; pegar por tandas queda
+  para la fase 3, donde pegar estructuras es lo central.
 - **D17 sigue en la fase 3.** Lo que sí queda resuelto es volver al punto de partida tras una caída del servidor.
 
 Cambios de comportamiento que hay que contar a quien ya la compró:

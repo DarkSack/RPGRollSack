@@ -2,6 +2,51 @@
 
 Una sección por versión publicada. Cada una dice qué cambia para quien ya tiene mazmorras montadas.
 
+## 1.2.0 (2026-12-08)
+
+Ruinas naturales: estructuras que Minecraft coloca solas al generar el mundo, con guardianes que despiertan cuando
+entra un jugador y cofres que no se abren hasta que caen. Trae una, la Cripta olvidada. Necesita RPGRoll-Lib 1.1.14,
+RPGRoll-Mobs 1.1.13 y RPGRoll-Guilds 1.1.12, las mismas que la 1.1.12. Probada en Paper 26.1.2 y 26.3.
+
+**Nuevo**
+
+- Carpeta `naturals/`: cada `<id>.yml` es una ruina que apunta a una estructura de `structures/` (NATIVE `.nbt` o
+  CUSTOM; una `.schem` no vale, hay que pasarla a `.nbt`). Decide biomas (y con ellos la dimensión), rareza
+  (`spacing`, `separation`, `salt`), altura (`placement`), cómo se asienta (`terrain`), estructuras que evitar
+  (`avoid`), guardianes (`entity` vanilla o `mob` de RPGRoll-Mobs con `fallback`), `loot-table` y `respawn`. Todos los
+  campos, en `naturals/_reference_full.yml`.
+- La Cripta olvidada (`naturals/forgotten_crypt.yml`): una sala bajo tierra con tres nichos y un cofre en cada uno, en
+  bosques, taiga, llanuras y prados, lejos de aldeas. La guardan 3 esqueletos y 2 zombis.
+- Cuando un jugador entra en una ruina (en supervivencia o aventura), aparecen sus guardianes dentro y los cofres
+  reciben la tabla de botín, distinta en cada cofre. Mientras vivan, los cofres de la ruina no se abren, no se rompen,
+  las tolvas no los vacían y las explosiones no los vuelan. Al morir el último, la ruina queda despejada; con
+  `respawn: never` (lo normal) no vuelve a armarse. Si todos se van durante un minuto, los guardianes se retiran y la
+  ruina vuelve a dormir sin despejarse.
+- `/dungeonadmin natural list`: cada ruina con su estado (activa, pendiente de reinicio o desactivada) y cuántas hay
+  despejadas. `/dungeonadmin natural locate <id>`: la más cercana, con un clic para ir (como `/locate`, da `x ~ z`:
+  Minecraft no sabe la altura de una estructura sin generar).
+- `/dungeonadmin validate` revisa también las ruinas: estructura, biomas, rareza, altura, criaturas, tabla de botín y
+  si falta un reinicio. Una ruina con un error bloqueante no se escribe en el datapack; las demás sí.
+- `config.yml`: `naturals.enabled: false` apaga todas las ruinas nuevas.
+- Las estructuras CUSTOM aceptan estados de bloque en la paleta (`minecraft:chest[facing=east]`), también al pegarlas.
+
+**Al actualizar**
+
+- **Hacen falta dos reinicios.** En el primer arranque, Dungeons escribe un datapack en
+  `<mundo principal>/datapacks/rpgroll-dungeons/` y lo avisa en la consola; Minecraft solo lee los datapacks al
+  arrancar, así que las ruinas empiezan a salir a partir del segundo. Lo mismo cada vez que cambies algo en `naturals/`
+  o en la estructura de una ruina: `/dungeonadmin reload` lo recarga y avisa a los admins de que falta reiniciar.
+- **Si no quieres la Cripta**, pon `enabled: false` en `naturals/forgotten_crypt.yml` (o `naturals.enabled: false` en
+  `config.yml`) **antes del segundo arranque**. Si ya salió alguna, las que existen se quedan en el mundo, pero no
+  despiertan.
+- **Solo salen en chunks nuevos.** Lo ya explorado no cambia nunca: para verlas hay que ir a zonas sin generar.
+- **No borres la carpeta del datapack** a mano: los chunks que ya tienen una ruina darán avisos de «estructura
+  desconocida» en la consola al cargarse. Para dejar de generarlas, usa `enabled: false`.
+- Las criptas buscan un sitio llano, pero en una ladera empinada la salida de la escalera puede quedar bajo tierra.
+- Los textos nuevos salen del jar aunque tengas tu propia carpeta `lang/`. La línea de `natural` en la ayuda de
+  `/dungeonadmin` y el recuento de ruinas en el mensaje de `reload` no aparecen hasta que los añadas a tu
+  `lang/<idioma>.yml` (o borres el archivo para que se cree de nuevo).
+
 ## 1.1.12 (2026-12-05)
 
 Versión de corrección. Arregla lo que la 1.1.11 anunciaba y no hacía; el detalle de cada fallo (D01–D24) está en
