@@ -1,5 +1,8 @@
 package com.sack.rpgroll.dungeons.structure;
 
+import com.sack.rpgroll.dungeons.instance.BlockPaster;
+import com.sack.rpgroll.dungeons.instance.PastePlan;
+import com.sack.rpgroll.dungeons.instance.TemplateEntities;
 import com.sack.rpgroll.dungeons.structure.schematic.SchematicBridge;
 
 import org.bukkit.Bukkit;
@@ -15,25 +18,24 @@ import org.bukkit.util.BlockVector;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 import java.util.Random;
 
 /**
- * Pega una {@link StructureDefinition} en el mundo. Para CUSTOM recorre
- * paleta+capas bloque a bloque (con rotación/espejo propios); para NATIVE
- * delega enteramente en la API nativa de Structure Blocks de Paper
- * ({@link StructureManager}), que ya resuelve rotación/espejo/entidades;
- * para SCHEMATIC delega en {@link SchematicBridge} (WorldEdit), que a su
- * vez solo se toca si WorldEdit está instalado en el server.
+ * Pega una {@link StructureDefinition} en el mundo. CUSTOM y NATIVE se pegan
+ * repartidas entre ticks con {@link BlockPaster} (rotación/espejo propios
+ * para CUSTOM; NATIVE con espejo sigue usando el pegado de una vez de
+ * {@link StructureManager}); para SCHEMATIC delega en {@link SchematicBridge}
+ * (WorldEdit), que a su vez solo se toca si WorldEdit está instalado en el
+ * server. {@code place} devuelve en cuanto empieza el pegado.
  */
 public class StructurePasteEngine {
 
     private final JavaPlugin dungeonsPlugin;
+    private final BlockPaster paster;
 
-    public StructurePasteEngine(JavaPlugin dungeonsPlugin) {
+    public StructurePasteEngine(JavaPlugin dungeonsPlugin, int blocksPerTick) {
         this.dungeonsPlugin = dungeonsPlugin;
+        this.paster = new BlockPaster(dungeonsPlugin, blocksPerTick);
     }
 
     public boolean place(StructureDefinition definition, Location origin, StructureRotation rotation, Mirror mirror) {
@@ -51,81 +53,38 @@ public class StructurePasteEngine {
 
     private boolean placeCustom(StructureDefinition def, Location origin, StructureRotation rotation, Mirror mirror) {
 
-        World world = origin.getWorld();
-        int baseX = origin.getBlockX();
-        int baseY = origin.getBlockY();
-        int baseZ = origin.getBlockZ();
-
-        Map<Character, BlockData> blocks = blockDataFor(def, rotation, mirror);
-        List<List<String>> layers = def.layers();
-
-        for (int y = 0; y < layers.size(); y++) {
-
-            List<String> layer = layers.get(y);
-
-            for (int z = 0; z < layer.size(); z++) {
-
-                String row = layer.get(z);
-
-                for (int x = 0; x < row.length(); x++) {
-
-                    BlockData data = blocks.get(row.charAt(x));
-
-                    if (data == null) {
-                        continue;
-                    }
-
-                    int[] rel = transform(x - def.anchorX(), z - def.anchorZ(), rotation, mirror);
-
-                    world.getBlockAt(baseX + rel[0], baseY + (y - def.anchorY()), baseZ + rel[1])
-                            .setBlockData(data, false);
-                }
-            }
-        }
-
+        CustomBlockSource source = CustomBlockSource.of(def, rotation, mirror, state -> parse(def, state));
+        pasteInTicks(def, origin, source, null);
         return true;
     }
 
-    /**
-     * Cada carácter de la paleta a su bloque, ya girado y en espejo. Un estado que Paper no acepta se salta, con
-     * un aviso por carácter.
-     */
-    private Map<Character, BlockData> blockDataFor(StructureDefinition def, StructureRotation rotation,
-            Mirror mirror) {
-
-        Map<Character, BlockData> blocks = new HashMap<>();
-
-        for (Map.Entry<Character, String> entry : def.palette().entrySet()) {
-            try {
-                BlockData data = Bukkit.createBlockData(entry.getValue());
-                data.mirror(mirror);
-                data.rotate(rotation);
-                blocks.put(entry.getKey(), data);
-            } catch (IllegalArgumentException e) {
-                dungeonsPlugin.getLogger().warning("✘ Estructura '" + def.id() + "': el bloque '" + entry.getValue()
-                        + "' (carácter '" + entry.getKey() + "') no es válido y no se pega.");
-            }
+    /** Un estado de bloque que Paper no acepta se salta, con un aviso. */
+    private BlockData parse(StructureDefinition def, String state) {
+        try {
+            return Bukkit.createBlockData(state);
+        } catch (IllegalArgumentException e) {
+            dungeonsPlugin.getLogger().warning("✘ Estructura '" + def.id() + "': el bloque '" + state
+                    + "' no es válido y no se pega.");
+            return null;
         }
-
-        return blocks;
     }
 
-    /** Rotación/espejo 2D sobre el plano X/Z, mismas convenciones que {@link StructureRotation}/{@link Mirror}. */
-    private int[] transform(int relX, int relZ, StructureRotation rotation, Mirror mirror) {
+    /**
+     * Pega repartido entre ticks (sin aire alrededor) y, si hay plantilla, crea después sus entidades decorativas.
+     */
+    private void pasteInTicks(StructureDefinition def, Location origin, CustomBlockSource source,
+            Runnable afterBlocks) {
 
-        if (mirror == Mirror.LEFT_RIGHT) {
-            relX = -relX;
-        }
-        if (mirror == Mirror.FRONT_BACK) {
-            relZ = -relZ;
-        }
-
-        return switch (rotation) {
-            case CLOCKWISE_90 -> new int[] { -relZ, relX };
-            case CLOCKWISE_180 -> new int[] { -relX, -relZ };
-            case COUNTERCLOCKWISE_90 -> new int[] { relZ, -relX };
-            default -> new int[] { relX, relZ };
-        };
+        long start = System.currentTimeMillis();
+        paster.paste(origin.getWorld(), origin.getBlockX() + source.offsetX(), origin.getBlockY() + source.offsetY(),
+                origin.getBlockZ() + source.offsetZ(), new PastePlan(source, null), percent -> {
+                }, () -> {
+                    if (afterBlocks != null) {
+                        afterBlocks.run();
+                    }
+                    dungeonsPlugin.getLogger().info("✔ Estructura '" + def.id() + "' pegada: "
+                            + source.blocks().size() + " bloques en " + (System.currentTimeMillis() - start) + " ms.");
+                });
     }
 
     private boolean placeNative(StructureDefinition def, Location origin, StructureRotation rotation, Mirror mirror) {
@@ -136,7 +95,15 @@ public class StructurePasteEngine {
             return false;
         }
 
-        structure.place(origin, true, rotation, mirror, 0, 1.0f, new Random());
+        // Con espejo se queda el pegado de Minecraft (un tick): su espejo no usa la convención de las CUSTOM.
+        if (mirror != Mirror.NONE) {
+            structure.place(origin, true, rotation, mirror, 0, 1.0f, new Random());
+            return true;
+        }
+
+        World world = origin.getWorld();
+        pasteInTicks(def, origin, CustomBlockSource.ofNative(structure, rotation), () -> TemplateEntities.spawn(
+                structure, world, origin.getBlockX(), origin.getBlockY(), origin.getBlockZ(), rotation));
         return true;
     }
 

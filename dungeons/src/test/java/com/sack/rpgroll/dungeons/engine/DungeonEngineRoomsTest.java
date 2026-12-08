@@ -310,6 +310,22 @@ class DungeonEngineRoomsTest {
         return fx.engine.findSessionByPlayer(members[0].getUniqueId()).orElseThrow();
     }
 
+    private List<String> problemKeys(DungeonDefinition def) {
+        return fx.engine.getValidator().validate(def).stream().map(p -> p.key()).toList();
+    }
+
+    @Test
+    void templateSizeComesFromTheTemplates() {
+        DungeonDefinition def = instancedDungeon(new DungeonObjective(DungeonObjectiveType.ACTIVATE_MECHANISM, "",
+                1, Map.of("x", "1", "y", "2", "z", "3")));
+        assertTrue(problemKeys(def).contains("instanced-no-template"));
+
+        fx.engine.useTemplates(name -> "crypt.nbt".equals(name) ? java.util.Optional.of(new int[] { 21, 21, 21 })
+                : java.util.Optional.empty(), 1024);
+
+        assertFalse(problemKeys(def).stream().anyMatch(k -> k.startsWith("instanced")));
+    }
+
     @Test
     void instancedSessionTeleportsIntoPlot() {
         DungeonDefinition def = instancedDungeon(new DungeonObjective(DungeonObjectiveType.ACTIVATE_MECHANISM, "",

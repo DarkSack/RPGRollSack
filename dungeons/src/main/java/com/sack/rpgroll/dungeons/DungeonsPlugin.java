@@ -6,6 +6,7 @@ import com.sack.rpgroll.license.identity.LicenseIdentity;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.common.resource.DirectoryCreator;
 import com.sack.rpgroll.common.resource.ResourceCopier;
+import com.sack.rpgroll.common.structure.BlockSources;
 import com.sack.rpgroll.dungeons.command.DungeonAdminCommand;
 import com.sack.rpgroll.dungeons.command.DungeonCommand;
 import com.sack.rpgroll.dungeons.core.DungeonManager;
@@ -28,6 +29,7 @@ import com.sack.rpgroll.dungeons.core.DungeonDefinition;
 import com.sack.rpgroll.dungeons.instance.InstanceWorld;
 import com.sack.rpgroll.dungeons.instance.InstancesConfig;
 import com.sack.rpgroll.dungeons.instance.PlotRegistry;
+import com.sack.rpgroll.dungeons.instance.TemplateStore;
 import com.sack.rpgroll.dungeons.listener.DungeonObjectiveListener;
 import com.sack.rpgroll.dungeons.listener.DungeonPlayerSessionListener;
 import com.sack.rpgroll.dungeons.listener.DungeonProtectionListener;
@@ -84,6 +86,7 @@ public class DungeonsPlugin extends JavaPlugin {
     private LangManager langManager;
     private InstancesConfig instancesConfig;
     private PlotRegistry plotRegistry;
+    private TemplateStore templateStore;
     private World instanceWorld;
 
     @Override
@@ -109,7 +112,7 @@ public class DungeonsPlugin extends JavaPlugin {
 
         structureLibrary = new StructureLibrary(this);
         structureLibrary.initialize();
-        structurePasteEngine = new StructurePasteEngine(this);
+        structurePasteEngine = new StructurePasteEngine(this, instancesConfig.blocksPerTick());
         structureImportService = new StructureImportService(this, structureLibrary);
 
         teamManager = GuildsAPI.getTeamManager();
@@ -120,6 +123,7 @@ public class DungeonsPlugin extends JavaPlugin {
         BuiltinDungeonActions.registerAll(actionRegistry, this);
 
         engine = new DungeonEngine(this, dungeonManager, stateManager, rankingManager, actionRegistry, langManager);
+        engine.useTemplates(templateStore::size, instancesConfig.plotSpacing());
 
         chatPromptManager = new ChatPromptManager(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
@@ -168,6 +172,8 @@ public class DungeonsPlugin extends JavaPlugin {
         plotRegistry = new PlotRegistry(getDataFolder().toPath().resolve("instances").resolve("plots.yml"),
                 instancesConfig);
         plotRegistry.recoverAfterStart(Set.of());
+        templateStore = new TemplateStore(getDataFolder().toPath().resolve("instances").resolve("templates"),
+                BlockSources::read);
 
         if (dungeonManager.getAll().stream().anyMatch(DungeonDefinition::instanced)) {
             instanceWorld = InstanceWorld.ensure(getServer(), instancesConfig);

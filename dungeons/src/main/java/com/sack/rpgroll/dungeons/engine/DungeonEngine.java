@@ -75,7 +75,7 @@ public class DungeonEngine {
     private final LangManager lang;
     private final LongSupplier clock;
 
-    private final DungeonValidator validator;
+    private DungeonValidator validator;
     /** Por id de corrida: una de sitio fijo por mazmorra, varias si es instanciada. */
     private final Map<UUID, DungeonSession> activeSessions = new LinkedHashMap<>();
     private final Map<String, Deque<QueueEntry>> waitingQueues = new HashMap<>();
@@ -112,8 +112,7 @@ public class DungeonEngine {
         this.rankingManager = rankingManager;
         this.actionRegistry = actionRegistry;
         this.lang = lang;
-        this.validator = new DungeonValidator(mobId -> MobsIntegration.resolveMob(mobId).isPresent(),
-                world -> Bukkit.getWorld(world) != null, ItemsIntegration::exists, actionRegistry::knows);
+        useTemplates(name -> java.util.Optional.empty(), 1024);
 
         // Vive aquí y no con las demás acciones porque la criatura tiene que quedar apuntada en la corrida.
         actionRegistry.register("SPAWN_MOB", (action, ctx) -> {
@@ -158,6 +157,18 @@ public class DungeonEngine {
 
     public DungeonManager getDungeonManager() {
         return dungeonManager;
+    }
+
+    /**
+     * De dónde sale el tamaño de la plantilla de una mazmorra instanciada y cuánto mide una parcela: el validador
+     * los usa para rechazar plantillas que no casan con {@code bounds} o no caben.
+     */
+    public void useTemplates(java.util.function.Function<String, java.util.Optional<int[]>> sizeOf,
+            int plotSpacing) {
+        this.validator = new DungeonValidator(mobId -> MobsIntegration.resolveMob(mobId).isPresent(),
+                world -> Bukkit.getWorld(world) != null, ItemsIntegration::exists, actionRegistry::knows,
+                def -> def.instance() == null ? java.util.Optional.empty() : sizeOf.apply(def.instance().template()),
+                plotSpacing);
     }
 
     public DungeonValidator getValidator() {
