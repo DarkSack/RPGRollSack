@@ -90,6 +90,9 @@ public class DungeonEngine {
     }
 
     private InstanceGate instanceGate;
+    private java.util.function.IntSupplier reconnectSeconds = () -> 300;
+    private java.util.function.Consumer<DungeonSession> allAway = session -> {
+    };
     private java.util.function.Consumer<DungeonSession> sessionEnded = session -> {
     };
 
@@ -186,6 +189,16 @@ public class DungeonEngine {
     /** La entrada a las instanciadas; sin ella, no se pueden jugar. */
     public void useInstances(InstanceGate gate) {
         this.instanceGate = gate;
+    }
+
+    /** Segundos que un desconectado conserva su sitio ({@code reconnect-seconds} de instances.yml). */
+    public void useReconnectSeconds(java.util.function.IntSupplier seconds) {
+        this.reconnectSeconds = seconds;
+    }
+
+    /** Se avisa cuando se desconecta el último presente de una corrida instanciada (para suspenderla). */
+    public void onAllAway(java.util.function.Consumer<DungeonSession> listener) {
+        this.allAway = listener;
     }
 
     /** Se avisa al cerrarse una corrida instanciada, ya fuera de las activas: libera su parcela. */
@@ -791,11 +804,71 @@ public class DungeonEngine {
 
         sendBack(player, session);
         session.removeMember(player.getUniqueId());
+        afterSomeoneWent(session, definition);
+    }
 
-        if (onlinePartyMembers(session).isEmpty()) {
+    /** Quien se fue era el último que jugaba, o el único que seguía en pie. */
+    private void afterSomeoneWent(DungeonSession session, DungeonDefinition definition) {
+
+        if (session.partyMemberIds().isEmpty()) {
             abandon(session, definition);
+        } else if (session.allAway()) {
+            if (session.placement() != null) {
+                allAway.accept(session);
+            }
         } else if (session.isFullyWiped()) {
             handleWipe(session, definition);
+        }
+    }
+
+    // ============ Reconexión (D17) ============
+
+    /**
+     * Se desconecta: conserva su sitio {@code reconnect-seconds}. Con el último presente, una instanciada se
+     * suspende; una de sitio fijo espera el plazo y se abandona.
+     */
+    public void onQuit(Player player) {
+
+        DungeonSession session = findSessionByPlayer(player.getUniqueId()).orElse(null);
+        DungeonDefinition definition = session == null ? null : dungeonManager.get(session.dungeonId()).orElse(null);
+        if (session == null || definition == null) {
+            return;
+        }
+
+        session.markAway(player.getUniqueId(), clock.getAsLong());
+        afterSomeoneWent(session, definition);
+    }
+
+    /** Vuelve a tiempo: a la sala en curso, o a la del checkpoint si había caído. */
+    public void onRejoin(Player player) {
+
+        UUID playerId = player.getUniqueId();
+        DungeonSession session = findSessionByPlayer(playerId).orElse(null);
+        DungeonDefinition definition = session == null ? null : dungeonManager.get(session.dungeonId()).orElse(null);
+        if (session == null || definition == null || !session.isAway(playerId)) {
+            return;
+        }
+
+        session.markBack(playerId);
+        int roomIndex = session.currentRoomIndex();
+        if (session.deadPlayers().contains(playerId)) {
+            session.markRevived(playerId);
+            roomIndex = session.checkpointRoomIndex();
+        }
+        definition.roomAt(roomIndex).ifPresent(room -> player.teleport(locate(session, room.entryPoint())));
+    }
+
+    /** A quien se le acabó el plazo sale como con {@code leave}; su punto de vuelta le espera al entrar. */
+    private void tickAway(DungeonSession session, DungeonDefinition definition) {
+
+        long limit = reconnectSeconds.getAsInt() * 1000L;
+        for (UUID memberId : List.copyOf(session.partyMemberIds())) {
+            if (session.isAway(memberId) && clock.getAsLong() - session.awaySince(memberId) >= limit) {
+                session.removeMember(memberId);
+                if (session.state() == DungeonSessionState.RUNNING) {
+                    afterSomeoneWent(session, definition);
+                }
+            }
         }
     }
 
@@ -1050,7 +1123,7 @@ public class DungeonEngine {
 
         List<Player> players = new ArrayList<>();
 
-        for (UUID memberId : session.partyMemberIds()) {
+        for (UUID memberId : session.presentMembers()) {
             Player player = Bukkit.getPlayer(memberId);
             if (player != null) {
                 players.add(player);
@@ -1081,6 +1154,11 @@ public class DungeonEngine {
 
             DungeonRoom room = roomOpt.get();
 
+            tickAway(session, definition);
+            if (session.state() != DungeonSessionState.RUNNING) {
+                continue;
+            }
+
             // Cada paso puede cerrar la corrida o cambiar de sala: lo que sigue ya no vale para esta.
             int roomIndex = session.currentRoomIndex();
             List<Runnable> steps = List.of(
@@ -1106,7 +1184,7 @@ public class DungeonEngine {
                 .anyMatch(o -> o.type() == DungeonObjectiveType.SURVIVE_TIME
                         || o.type() == DungeonObjectiveType.RESIST_TIME);
 
-        if (!hasTimeObjective || session.deadPlayers().size() == session.partySize()) {
+        if (!hasTimeObjective || session.isFullyWiped() || session.presentMembers().isEmpty()) {
             return;
         }
 

@@ -79,6 +79,96 @@ class DungeonEngineMembersTest {
         assertEquals(0, ana.getLocation().getX());
     }
 
+    // ============ Reconexión (D17) ============
+
+    /** Como el servidor: el aviso de salida llega con el jugador aún conectado. */
+    private void disconnect(Player player) {
+        fx.engine.onQuit(player);
+        fx.quit(player);
+    }
+
+    @Test
+    void quitMarksAwayInsteadOfLeaving() {
+        DungeonDefinition def = combat().build();
+        fx.enter(def, ana, leo);
+
+        disconnect(leo);
+
+        assertEquals(java.util.Set.of(ana.getUniqueId(), leo.getUniqueId()),
+                java.util.Set.copyOf(fx.session(def).partyMemberIds()));
+        assertTrue(fx.session(def).isAway(leo.getUniqueId()));
+        assertEquals(List.of(ana.getUniqueId()), fx.session(def).presentMembers());
+    }
+
+    @Test
+    void rejoinWithinWindowTeleportsToCurrentRoom() {
+        DungeonDefinition def = combat().build();
+        fx.enter(def, ana, leo);
+        disconnect(leo);
+        fx.seconds(299);
+
+        fx.join(leo);
+        fx.engine.onRejoin(leo);
+
+        assertFalse(fx.session(def).isAway(leo.getUniqueId()));
+        assertEquals(0, leo.getLocation().getX());
+        fx.seconds(5);
+        assertTrue(fx.session(def).partyMemberIds().contains(leo.getUniqueId()));
+    }
+
+    @Test
+    void rejoinDeadGoesToCheckpoint() {
+        DungeonDefinition def = combat().build();
+        fx.enter(def, ana, leo);
+        fx.engine.onPlayerDeath(leo, fx.session(def), def);
+        disconnect(leo);
+
+        fx.join(leo);
+        fx.engine.onRejoin(leo);
+
+        assertEquals(0, leo.getLocation().getX());
+        assertFalse(fx.session(def).deadPlayers().contains(leo.getUniqueId()));
+    }
+
+    @Test
+    void awayExpiresIntoLeave() {
+        DungeonDefinition def = combat().build();
+        fx.enter(def, ana, leo);
+        disconnect(leo);
+
+        fx.seconds(300);
+
+        assertEquals(List.of(ana.getUniqueId()), fx.session(def).partyMemberIds());
+        assertFalse(fx.session(def).isAway(leo.getUniqueId()));
+    }
+
+    @Test
+    void allAwayFixedAbandonsAfterWindow() {
+        DungeonDefinition def = combat().build();
+        fx.enter(def, ana);
+        DungeonSession session = fx.session(def);
+        disconnect(ana);
+
+        fx.seconds(299);
+        assertNotNull(fx.session(def));
+        fx.seconds(1);
+
+        assertNull(fx.session(def));
+        assertEquals(DungeonSessionState.ABANDONED, session.state());
+    }
+
+    @Test
+    void allAwayInstancedCallsTheHook() {
+        DungeonDefinition def = combat().build();
+        List<DungeonSession> suspended = new java.util.ArrayList<>();
+        fx.engine.onAllAway(suspended::add);
+        fx.enter(def, ana);
+
+        disconnect(ana);
+
+        assertTrue(suspended.isEmpty(), "sitio fijo: espera el plazo");
+    }
+
     // ============ Revivir ============
 
     @Test

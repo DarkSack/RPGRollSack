@@ -18,8 +18,8 @@ import java.util.UUID;
 
 /**
  * Al desconectarse: sale del grupo temporal, guarda/descarga su estado
- * de cooldowns y sale de la corrida; si era el último conectado, la
- * corrida se abandona (evita corridas "fantasma" que nunca terminan).
+ * de cooldowns y queda ausente en la corrida (conserva su sitio unos
+ * minutos). Al volver a tiempo, el motor lo devuelve a la sala.
  */
 public class DungeonPlayerSessionListener implements Listener {
 
@@ -34,11 +34,12 @@ public class DungeonPlayerSessionListener implements Listener {
         this.stateManager = stateManager;
     }
 
-    /** El servidor se cayó con el jugador dentro: vuelve a donde estaba. */
+    /** Vuelve a tiempo a su corrida o, si el servidor se cayó con el jugador dentro, a donde estaba. */
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
 
         Player player = event.getPlayer();
+        engine.onRejoin(player);
         Location back = pendingReturn(player);
 
         // Si entra muerto, el punto espera a que reaparezca.
@@ -71,9 +72,7 @@ public class DungeonPlayerSessionListener implements Listener {
         teamManager.onQuit(playerId);
         stateManager.unload(playerId);
 
-        engine.findSessionByPlayer(playerId).ifPresent(session -> engine.getDungeonManager()
-                .get(session.dungeonId())
-                .ifPresent(definition -> engine.leave(event.getPlayer(), session, definition)));
+        engine.onQuit(event.getPlayer());
     }
 
 }

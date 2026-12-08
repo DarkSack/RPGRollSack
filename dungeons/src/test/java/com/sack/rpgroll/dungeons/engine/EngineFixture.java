@@ -161,6 +161,12 @@ final class EngineFixture implements AutoCloseable {
         return container;
     }
 
+    /** Vuelve a entrar: aparece donde el servidor lo deje (aquí, lejos de la mazmorra). */
+    void join(Player player) {
+        players.put(player.getUniqueId(), player);
+        player.teleport(new Location(world, 500, 70, 500));
+    }
+
     /** Se desconecta: el servidor ya no lo encuentra. */
     void quit(Player player) {
         players.remove(player.getUniqueId());

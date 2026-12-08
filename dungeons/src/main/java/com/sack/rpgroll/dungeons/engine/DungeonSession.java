@@ -54,6 +54,8 @@ public class DungeonSession {
     private final Map<UUID, Double> damageContribution = new HashMap<>();
     private final Set<UUID> deadPlayers = new HashSet<>();
     private final Map<UUID, Long> deathTimestamps = new HashMap<>();
+    /** Desconectados que conservan su sitio, con la hora en que se fueron. */
+    private final Map<UUID, Long> awaySince = new LinkedHashMap<>();
     private int deathCount = 0;
     private int sharedLivesRemaining = -1;
 
@@ -107,6 +109,37 @@ public class DungeonSession {
     public void removeMember(UUID playerId) {
         partyMemberIds.remove(playerId);
         markRevived(playerId);
+        awaySince.remove(playerId);
+    }
+
+    /** Se desconectó: conserva su sitio, pero no cuenta para la derrota hasta que vuelva. */
+    public void markAway(UUID playerId, long now) {
+        if (partyMemberIds.contains(playerId)) {
+            awaySince.putIfAbsent(playerId, now);
+        }
+    }
+
+    public boolean isAway(UUID playerId) {
+        return awaySince.containsKey(playerId);
+    }
+
+    public void markBack(UUID playerId) {
+        awaySince.remove(playerId);
+    }
+
+    /** Desde cuándo está ausente; 0 si no lo está. */
+    public long awaySince(UUID playerId) {
+        return awaySince.getOrDefault(playerId, 0L);
+    }
+
+    /** Los miembros que están jugando: el grupo sin los ausentes. */
+    public List<UUID> presentMembers() {
+        return partyMemberIds.stream().filter(id -> !awaySince.containsKey(id)).toList();
+    }
+
+    /** Queda alguien en el grupo y no hay nadie conectado. */
+    public boolean allAway() {
+        return !partyMemberIds.isEmpty() && presentMembers().isEmpty();
     }
 
     public void rememberReturnLocation(Player player) {
@@ -299,8 +332,10 @@ public class DungeonSession {
         return deathTimestamps.getOrDefault(playerId, 0L);
     }
 
+    /** Han caído todos los presentes; los ausentes no cuentan, y sin nadie presente no hay derrota. */
     public boolean isFullyWiped() {
-        return deadPlayers.size() >= partySize();
+        List<UUID> present = presentMembers();
+        return !present.isEmpty() && deadPlayers.containsAll(present);
     }
 
     public int deathCount() {

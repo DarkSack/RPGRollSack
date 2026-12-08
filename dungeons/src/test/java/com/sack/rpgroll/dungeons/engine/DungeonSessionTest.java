@@ -21,6 +21,28 @@ class DungeonSessionTest {
     }
 
     @Test
+    void awayMemberDoesNotCountForWipe() {
+        DungeonSession session = twoPlayerSession();
+        session.markAway(playerB, 1000);
+
+        session.markDead(playerA);
+
+        assertTrue(session.isFullyWiped());
+        assertFalse(session.allAway());
+    }
+
+    @Test
+    void withEveryoneAwayThereIsNoWipe() {
+        DungeonSession session = twoPlayerSession();
+        session.markDead(playerA);
+        session.markAway(playerA, 1000);
+        session.markAway(playerB, 1000);
+
+        assertFalse(session.isFullyWiped());
+        assertTrue(session.allAway());
+    }
+
+    @Test
     void aMemberWhoLeavesNoLongerBlocksTheWipe() {
         DungeonSession session = twoPlayerSession();
         session.markDead(playerA);

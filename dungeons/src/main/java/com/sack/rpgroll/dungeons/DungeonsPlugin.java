@@ -127,6 +127,7 @@ public class DungeonsPlugin extends JavaPlugin {
 
         engine = new DungeonEngine(this, dungeonManager, stateManager, rankingManager, actionRegistry, langManager);
         engine.useTemplates(templateStore::size, instancesConfig.plotSpacing());
+        engine.useReconnectSeconds(instancesConfig::reconnectSeconds);
         if (instanceWorld != null) {
             instanceManager = new InstanceManager(this, engine, plotRegistry, new TemplatePlotBuilder(this,
                     templateStore, plotRegistry, instanceWorld, instancesConfig), instancesConfig, instanceWorld,
