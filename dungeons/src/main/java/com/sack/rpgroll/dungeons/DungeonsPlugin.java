@@ -24,6 +24,10 @@ import com.sack.rpgroll.dungeons.natural.site.NaturalSites;
 import com.sack.rpgroll.dungeons.natural.site.RuinLockListener;
 import com.sack.rpgroll.dungeons.natural.site.SiteStore;
 import com.sack.rpgroll.dungeons.listener.DungeonMobDeathListener;
+import com.sack.rpgroll.dungeons.core.DungeonDefinition;
+import com.sack.rpgroll.dungeons.instance.InstanceWorld;
+import com.sack.rpgroll.dungeons.instance.InstancesConfig;
+import com.sack.rpgroll.dungeons.instance.PlotRegistry;
 import com.sack.rpgroll.dungeons.listener.DungeonObjectiveListener;
 import com.sack.rpgroll.dungeons.listener.DungeonPlayerSessionListener;
 import com.sack.rpgroll.dungeons.listener.DungeonProtectionListener;
@@ -44,13 +48,17 @@ import io.papermc.paper.registry.tag.TagKey;
 
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.Registry;
 import org.bukkit.entity.EntityType;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import java.util.random.RandomGenerator;
 
 public class DungeonsPlugin extends JavaPlugin {
@@ -74,6 +82,9 @@ public class DungeonsPlugin extends JavaPlugin {
     private Path datapackDir;
     private StructureImportService structureImportService;
     private LangManager langManager;
+    private InstancesConfig instancesConfig;
+    private PlotRegistry plotRegistry;
+    private World instanceWorld;
 
     @Override
     public void onEnable() {
@@ -94,6 +105,7 @@ public class DungeonsPlugin extends JavaPlugin {
 
         dungeonManager = new DungeonManager(this);
         dungeonManager.initialize();
+        loadInstances();
 
         structureLibrary = new StructureLibrary(this);
         structureLibrary.initialize();
@@ -140,6 +152,30 @@ public class DungeonsPlugin extends JavaPlugin {
         registerPlaceholders();
 
         getLogger().info("✔ RPGRoll-Dungeons habilitado. " + dungeonManager.count() + " mazmorra(s) cargadas.");
+    }
+
+    /**
+     * Configuración y parcelas de las instancias. El mundo vacío solo se crea si alguna mazmorra está instanciada:
+     * un servidor que no las usa no gana un mundo nuevo al actualizar.
+     */
+    private void loadInstances() {
+
+        File file = new File(getDataFolder(), "instances.yml");
+        if (!file.exists()) {
+            saveResource("instances.yml", false);
+        }
+        instancesConfig = InstancesConfig.from(YamlConfiguration.loadConfiguration(file));
+        plotRegistry = new PlotRegistry(getDataFolder().toPath().resolve("instances").resolve("plots.yml"),
+                instancesConfig);
+        plotRegistry.recoverAfterStart(Set.of());
+
+        if (dungeonManager.getAll().stream().anyMatch(DungeonDefinition::instanced)) {
+            instanceWorld = InstanceWorld.ensure(getServer(), instancesConfig);
+            if (instanceWorld == null) {
+                getLogger().warning("✘ No se pudo crear el mundo de instancias '" + instancesConfig.world()
+                        + "': las mazmorras instanciadas no se podrán jugar.");
+            }
+        }
     }
 
     @Override

@@ -1,0 +1,24 @@
+# Instancias de RPGRoll-Dungeons: mazmorras con `mode: instanced` en su YAML.
+# Cada grupo juega en su propia parcela de un mundo vacío, construida desde la plantilla de la mazmorra.
+# El mundo solo se crea si alguna mazmorra está instanciada.
+
+# Nombre del mundo de instancias.
+world: rpgroll_instances
+
+# Bloques entre parcelas. La plantilla más 32 bloques de margen tiene que caber.
+plot-spacing: 1024
+
+# Corridas instanciadas a la vez en todo el servidor. Si no quedan parcelas, el grupo hace cola.
+max-instances: 8
+
+# Bloques que se escriben por tick al construir una parcela. Más alto = construye antes y pesa más.
+blocks-per-tick: 20000
+
+# Segundos que tiene un jugador para volver tras desconectarse sin perder su sitio en la corrida.
+reconnect-seconds: 300
+
+# Minutos para retomar una corrida suspendida (todo el grupo fuera, o reinicio del servidor).
+resume-minutes: 30
+
+# Al morir en el mundo de instancias no se suelta el inventario ni la experiencia.
+keep-inventory: true
