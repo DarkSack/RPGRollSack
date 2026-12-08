@@ -6,6 +6,12 @@ import com.sack.rpgroll.dungeons.core.DungeonParser;
 import com.sack.rpgroll.dungeons.core.DungeonValidator;
 import com.sack.rpgroll.dungeons.core.LootType;
 import com.sack.rpgroll.dungeons.registry.BuiltinDungeonActions;
+import com.sack.rpgroll.dungeons.natural.NaturalDefinition;
+import com.sack.rpgroll.dungeons.natural.NaturalParser;
+import com.sack.rpgroll.dungeons.natural.NaturalValidator;
+import com.sack.rpgroll.dungeons.natural.Naturals;
+import com.sack.rpgroll.dungeons.structure.StructureDefinition;
+import com.sack.rpgroll.dungeons.structure.StructureParser;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
@@ -18,6 +24,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
@@ -93,5 +100,36 @@ class BundledContentTest {
         assertFalse(missing.isEmpty());
         missing.removeAll(known);
         assertEquals(Set.of(), missing);
+    }
+
+    /** La ruina natural de fábrica: la estructura, la natural que la usa y que pase su propia validación. */
+    @Test
+    void forgottenCryptIsComplete() {
+
+        StructureDefinition crypt = new StructureParser()
+                .parse(YamlConfiguration.loadConfiguration(new File("src/main/resources/structures/forgotten_crypt.yml")));
+        assertEquals(List.of(21, 12, 21), List.of(crypt.width(), crypt.height(), crypt.depth()));
+        assertFalse(crypt.palette().containsValue(null));
+        long chests = crypt.layers().stream().flatMap(List::stream).flatMapToInt(String::chars)
+                .mapToObj(c -> crypt.palette().get((char) c))
+                .filter(state -> state != null && state.startsWith("minecraft:chest[")).count();
+        assertEquals(3, chests);
+
+        NaturalDefinition natural = new NaturalParser()
+                .parse(YamlConfiguration.loadConfiguration(new File("src/main/resources/naturals/forgotten_crypt.yml")));
+        NaturalDefinition expected = Naturals.crypt();
+        assertEquals(crypt.id(), natural.structureId());
+        assertEquals(expected.biomes(), natural.biomes());
+        assertEquals(List.of(expected.spacing(), expected.separation()), List.of(natural.spacing(), natural.separation()));
+        assertEquals(expected.placement(), natural.placement());
+        assertEquals(expected.terrain(), natural.terrain());
+        assertEquals(expected.avoid(), natural.avoid());
+        assertEquals(expected.guardians(), natural.guardians());
+        assertEquals(expected.lootTable(), natural.lootTable());
+        assertEquals(-1, natural.respawnMillis());
+
+        NaturalValidator validator = new NaturalValidator(id -> Optional.of(crypt), s -> true, b -> true, s -> true,
+                m -> true, e -> true, l -> true, d -> new int[] { d.width(), d.height(), d.depth() });
+        assertEquals(List.of(), validator.validate(natural));
     }
 }

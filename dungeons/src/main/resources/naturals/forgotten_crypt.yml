@@ -1,0 +1,28 @@
+# Cripta olvidada: la ruina natural que trae RPGRoll-Dungeons.
+# Sale sola en chunks nuevos de bosques, taiga, llanuras y prados. Todos los campos, en _reference_full.yml.
+# Si no la quieres, pon enabled: false y reinicia el servidor.
+id: forgotten_crypt
+enabled: true
+display-name: "&7Cripta olvidada"
+structure: forgotten_crypt
+biomes:
+  - "#minecraft:is_forest"
+  - "#minecraft:is_taiga"
+  - minecraft:plains
+  - minecraft:meadow
+spacing: 40
+separation: 16
+placement:
+  type: surface
+  sink: 6
+terrain: bury
+avoid:
+  structure-set: minecraft:villages
+  chunks: 6
+guardians:
+  - entity: SKELETON
+    amount: 3
+  - entity: ZOMBIE
+    amount: 2
+loot-table: minecraft:chests/simple_dungeon
+respawn: never
