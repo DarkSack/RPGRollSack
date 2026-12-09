@@ -30,6 +30,7 @@ import com.sack.rpgroll.dungeons.instance.InstanceWorld;
 import com.sack.rpgroll.dungeons.instance.InstancesConfig;
 import com.sack.rpgroll.dungeons.instance.PlotRegistry;
 import com.sack.rpgroll.dungeons.instance.InstanceManager;
+import com.sack.rpgroll.dungeons.instance.InstanceWorldListener;
 import com.sack.rpgroll.dungeons.instance.SessionRecord;
 import com.sack.rpgroll.dungeons.instance.SessionRecordStore;
 import com.sack.rpgroll.dungeons.instance.TemplatePlotBuilder;
@@ -157,6 +158,7 @@ public class DungeonsPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, new DungeonSessionTask(engine), TICK_INTERVAL, TICK_INTERVAL);
         if (instanceManager != null) {
             getServer().getScheduler().runTaskTimer(this, instanceManager::tick, 20L, 20L);
+            getServer().getPluginManager().registerEvents(new InstanceWorldListener(instancesConfig, engine), this);
         }
 
         siteStore = new SiteStore(getDataFolder().toPath().resolve("data").resolve("naturals"),

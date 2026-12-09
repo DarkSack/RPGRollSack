@@ -65,6 +65,7 @@ public final class InstanceManager {
     private final Map<UUID, Integer> plotOfSession = new HashMap<>();
     private final SessionRecordStore records;
     private final SuspendedRuns suspended;
+    private final PlotCleaner cleaner;
 
     public InstanceManager(Plugin plugin, DungeonEngine engine, PlotRegistry plots, PlotBuilder builder,
             InstancesConfig config, World world, LangManager lang, SessionRecordStore records, LongSupplier clock) {
@@ -77,6 +78,7 @@ public final class InstanceManager {
         this.lang = lang;
         this.records = records;
         this.suspended = new SuspendedRuns(clock, config.resumeMinutes() * 60_000L);
+        this.cleaner = new PlotCleaner(config.keepInventory(), Bukkit::getPlayer);
         engine.useInstances(this::enter);
         engine.onSessionEnded(this::release);
         engine.onAllAway(engine::suspend);
@@ -293,7 +295,11 @@ public final class InstanceManager {
         Plot plot = plots.get(index).orElse(null);
         if (plot != null) {
             tickets(plot, false);
-            removeLeftovers(plot);
+            // Con alguien dentro (en la pantalla de muerte, sin poder salir) no se limpia: lo hará el próximo pegado.
+            if (!cleaner.clean(world, area(plot), session.partyMemberIds())) {
+                plugin.getLogger().info("Parcela " + index + ": queda alguien de la corrida dentro; se limpia al"
+                        + " volver a pegarla.");
+            }
         }
         engine.getDungeonManager().get(session.dungeonId())
                 .ifPresentOrElse(def -> free(index, def), () -> {
@@ -444,14 +450,15 @@ public final class InstanceManager {
         }
     }
 
-    /** Lo que quedó en la parcela (objetos tirados, flechas, mobs sueltos). */
-    private void removeLeftovers(Plot plot) {
-
+    private BoundingBox area(Plot plot) {
         int x0 = plot.originX(config.plotSpacing());
         int[] box = plot.box();
-        BoundingBox area = new BoundingBox(x0, box[3], plot.originZ(), x0 + box[0], box[3] + box[1],
-                plot.originZ() + box[2]);
-        for (Entity entity : world.getNearbyEntities(area)) {
+        return new BoundingBox(x0, box[3], plot.originZ(), x0 + box[0], box[3] + box[1], plot.originZ() + box[2]);
+    }
+
+    /** Al reiniciar, con el grupo dentro: fuera objetos tirados, flechas y mobs sueltos. */
+    private void removeLeftovers(Plot plot) {
+        for (Entity entity : world.getNearbyEntities(area(plot))) {
             if (!(entity instanceof Player)) {
                 entity.remove();
             }
