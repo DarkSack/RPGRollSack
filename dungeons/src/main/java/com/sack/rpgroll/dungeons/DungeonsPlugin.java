@@ -169,10 +169,14 @@ public class DungeonsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new RuinLockListener(naturalSites, langManager), this);
         getServer().getScheduler().runTaskTimer(this, naturalSites::tick, TICK_INTERVAL, TICK_INTERVAL);
 
-        registerCommand("dungeon", new DungeonCommand(dungeonManager, teamManager, engine, langManager));
-        registerCommand("dungeonadmin", new DungeonAdminCommand(dungeonManager, engine, chatPromptManager, this,
+        DungeonCommand dungeonCommand = new DungeonCommand(dungeonManager, teamManager, engine, langManager);
+        dungeonCommand.useInstances(instanceManager);
+        registerCommand("dungeon", dungeonCommand);
+        DungeonAdminCommand adminCommand = new DungeonAdminCommand(dungeonManager, engine, chatPromptManager, this,
                 structureLibrary, structurePasteEngine, structureImportService, naturalService, siteStore,
-                this::reloadNaturals));
+                this::reloadNaturals);
+        adminCommand.useInstances(instanceManager, templateStore);
+        registerCommand("dungeonadmin", adminCommand);
 
         registerPlaceholders();
 

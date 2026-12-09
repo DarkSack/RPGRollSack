@@ -36,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.verify;
 
 class InstanceManagerTest {
@@ -47,6 +48,7 @@ class InstanceManagerTest {
     private final Map<Integer, Runnable> pending = new HashMap<>();
     private final Map<Integer, IntConsumer> progress = new HashMap<>();
     private boolean instant = true;
+    private int builds;
     private PlotRegistry plots;
     private InstanceManager manager;
 
@@ -56,6 +58,7 @@ class InstanceManagerTest {
         InstancesConfig config = InstancesConfig.from(null);
         plots = new PlotRegistry(dir.resolve("plots.yml"), config);
         PlotBuilder builder = (plot, def, percent, done) -> {
+            builds++;
             progress.put(plot.index(), percent);
             if (instant) {
                 done.run();
@@ -73,10 +76,14 @@ class InstanceManagerTest {
     }
 
     private DungeonDefinition crypt(int maxInstances) {
+        return crypt(maxInstances, 0);
+    }
+
+    private DungeonDefinition crypt(int maxInstances, long timeLimitMillis) {
         EngineFixture.Dungeon dungeon = fx.dungeon(room(DungeonRoomType.PUZZLE, null, List.of(new DungeonObjective(
                 DungeonObjectiveType.ACTIVATE_MECHANISM, "", 1, Map.of("x", "1", "y", "2", "z", "3")))));
         dungeon.bounds = new DungeonBounds("world", -10, 60, -10, 10, 80, 10);
-        dungeon.instance = new DungeonInstanceSpec("instanced", "crypt.nbt", 0, maxInstances);
+        dungeon.instance = new DungeonInstanceSpec("instanced", "crypt.nbt", timeLimitMillis, maxInstances);
         return dungeon.build();
     }
 
@@ -304,5 +311,139 @@ class InstanceManagerTest {
         assertTrue(new SessionRecordStore(dir.resolve("sessions")).loadAll().isEmpty());
         fx.join(a);
         assertFalse(manager.tryResume(a));
+    }
+
+    // ============ Temporizador, reinicio y reset ============
+
+    @Test
+    void timeLimitFailsRun() {
+        DungeonDefinition def = crypt(0, 60_000);
+        Player a = fx.player();
+        fx.enter(def, a);
+        DungeonSession session = fx.session(def);
+
+        fx.seconds(59);
+        assertSame(session, fx.session(def));
+        fx.seconds(1);
+
+        assertNull(fx.session(def));
+        assertEquals(DungeonSessionState.FAILED, session.state());
+        assertEquals(PlotState.FREE, plots.get(0).orElseThrow().state());
+    }
+
+    @Test
+    void barShowsRemaining() {
+        DungeonDefinition def = crypt(0, 60_000);
+        Player a = fx.player();
+        fx.enter(def, a);
+
+        fx.seconds(15);
+
+        ArgumentCaptor<BossBar> bar = ArgumentCaptor.forClass(BossBar.class);
+        verify(a, atLeastOnce()).showBossBar(bar.capture());
+        assertEquals(0.75f, bar.getValue().progress(), 0.001f);
+    }
+
+    @Test
+    void restartByLeaderRebuildsAndGoesToRoomZero() {
+        DungeonDefinition def = twoRooms();
+        Player a = fx.player();
+        fx.enter(def, a);
+        DungeonSession session = fx.session(def);
+        fx.engine.progressObjective(session, def, DungeonObjectiveType.ACTIVATE_MECHANISM, Map.of(), 1);
+        assertEquals(1, session.currentRoomIndex());
+
+        assertEquals(InstanceManager.RestartResult.OK, manager.restart(a));
+
+        assertSame(session, fx.session(def));
+        assertEquals(0, session.currentRoomIndex());
+        assertEquals(0, session.retriesUsed());
+        assertEquals(2, builds);
+        assertEquals(PlotState.IN_USE, plots.get(0).orElseThrow().state());
+    }
+
+    @Test
+    void restartWaitsForTheRebuild() {
+        DungeonDefinition def = twoRooms();
+        Player a = fx.player();
+        fx.enter(def, a);
+        DungeonSession session = fx.session(def);
+        fx.engine.progressObjective(session, def, DungeonObjectiveType.ACTIVATE_MECHANISM, Map.of(), 1);
+        instant = false;
+
+        manager.restart(a);
+        assertEquals(PlotState.BUILDING, plots.get(0).orElseThrow().state());
+        assertEquals(InstanceManager.RestartResult.BUSY, manager.restart(a));
+        pending.get(0).run();
+
+        assertEquals(0, session.currentRoomIndex());
+    }
+
+    @Test
+    void restartByMemberRejected() {
+        DungeonDefinition def = crypt(0);
+        Player leader = fx.player();
+        Player member = fx.player();
+        fx.engine.tryEnter(fx.team(leader, member), def, def.difficulties().get(0).id());
+
+        assertEquals(InstanceManager.RestartResult.NOT_LEADER, manager.restart(member));
+        assertEquals(InstanceManager.RestartResult.NOT_IN_RUN, manager.restart(fx.player()));
+    }
+
+    @Test
+    void restartOfAFixedDungeonIsRejected() {
+        EngineFixture.Dungeon fixed = fx.dungeon(room(DungeonRoomType.PUZZLE, null, List.of(
+                new DungeonObjective(DungeonObjectiveType.ACTIVATE_MECHANISM, "", 1, Map.of()))));
+        fixed.id = "keep";
+        Player a = fx.player();
+        fx.enter(fixed.build(), a);
+
+        assertEquals(InstanceManager.RestartResult.NOT_INSTANCED, manager.restart(a));
+    }
+
+    @Test
+    void resetAllFreesPlotsAndReturnsPlayers() {
+        DungeonDefinition def = crypt(0);
+        Player a = fx.player();
+        Player b = fx.player();
+        fx.enter(def, a);
+        fx.enter(def, b);
+
+        assertEquals(2, manager.reset("all"));
+
+        assertTrue(fx.engine.sessionsOf("crypt").isEmpty());
+        assertTrue(plots.all().stream().allMatch(p -> p.state() == PlotState.FREE));
+        assertEquals(500, a.getLocation().getX());
+        assertEquals(500, b.getLocation().getX());
+    }
+
+    @Test
+    void resetAlsoDropsSuspendedRuns() {
+        DungeonDefinition def = crypt(0);
+        Player a = fx.player();
+        fx.enter(def, a);
+        disconnect(a);
+
+        assertEquals(1, manager.reset("crypt"));
+        assertEquals(0, manager.reset("crypt"));
+
+        assertEquals(PlotState.FREE, plots.get(0).orElseThrow().state());
+        fx.join(a);
+        assertFalse(manager.tryResume(a));
+    }
+
+    @Test
+    void resetBySessionId() {
+        DungeonDefinition def = crypt(0);
+        Player a = fx.player();
+        Player b = fx.player();
+        fx.enter(def, a);
+        fx.enter(def, b);
+        DungeonSession first = fx.engine.findSessionByPlayer(a.getUniqueId()).orElseThrow();
+
+        assertEquals(1, manager.reset(first.id().toString()));
+
+        assertEquals(1, fx.engine.sessionsOf("crypt").size());
+        assertTrue(fx.engine.findSessionByPlayer(b.getUniqueId()).isPresent());
     }
 }

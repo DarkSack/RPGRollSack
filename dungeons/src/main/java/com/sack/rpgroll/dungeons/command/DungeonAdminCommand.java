@@ -4,6 +4,10 @@ import com.sack.rpgroll.util.ComponentUtils;
 import com.sack.rpgroll.common.command.Senders;
 
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.dungeons.instance.InstanceManager;
+import com.sack.rpgroll.dungeons.instance.Plot;
+import com.sack.rpgroll.dungeons.instance.TemplateCapture;
+import com.sack.rpgroll.dungeons.instance.TemplateStore;
 import com.sack.rpgroll.dungeons.core.DungeonBounds;
 import com.sack.rpgroll.dungeons.core.DungeonCheckpointPolicy;
 import com.sack.rpgroll.dungeons.core.DungeonDefinition;
@@ -58,11 +62,13 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.IntSupplier;
 
-/** /dungeonadmin create|reload|validate|forcestop|browser|editor|structure|natural */
+/** /dungeonadmin create|reload|validate|forcestop|browser|editor|structure|natural|instance */
 public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
 
     private static final List<String> SUBCOMMANDS =
-            List.of("create", "reload", "validate", "forcestop", "browser", "editor", "structure", "natural");
+            List.of("create", "reload", "validate", "forcestop", "browser", "editor", "structure", "natural",
+                    "instance");
+    private static final List<String> INSTANCE_SUBCOMMANDS = List.of("capture", "list", "reset");
     private static final List<String> STRUCTURE_SUBCOMMANDS =
             List.of("list", "info", "paste", "import", "importschem", "browser");
     private static final List<String> NATURAL_SUBCOMMANDS = List.of("list", "locate");
@@ -83,6 +89,9 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
     /** Relee las ruinas naturales y devuelve cuántas hay. */
     private final IntSupplier reloadNaturals;
     private final LangManager lang;
+    /** Nulos sin mazmorras instanciadas. */
+    private InstanceManager instances;
+    private TemplateStore templates;
 
     public DungeonAdminCommand(DungeonManager dungeonManager, DungeonEngine engine,
             ChatPromptManager chatPromptManager, Plugin plugin, StructureLibrary structureLibrary,
@@ -123,10 +132,103 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
             case "editor" -> handleEditor(sender, args);
             case "structure" -> handleStructure(sender, args);
             case "natural" -> handleNatural(sender, args);
+            case "instance" -> handleInstance(sender, args);
             default -> sendUsage(sender);
         }
 
         return true;
+    }
+
+    public void useInstances(InstanceManager instances, TemplateStore templates) {
+        this.instances = instances;
+        this.templates = templates;
+    }
+
+    // ============ instance capture|list|reset ============
+
+    private void handleInstance(CommandSender sender, String[] args) {
+
+        String sub = args.length < 2 ? "" : args[1].toLowerCase(Locale.ROOT);
+        if (sub.equals("capture")) {
+            handleInstanceCapture(sender, args);
+            return;
+        }
+        if (!sub.equals("list") && !sub.equals("reset")) {
+            lang.send(sender, "command.dungeonadmin.instance.usage");
+            return;
+        }
+        if (instances == null) {
+            lang.send(sender, "command.dungeonadmin.instance.unavailable");
+            return;
+        }
+        if (sub.equals("list")) {
+            handleInstanceList(sender);
+        } else if (args.length < 3) {
+            lang.send(sender, "command.dungeonadmin.instance.reset_usage");
+        } else {
+            lang.send(sender, "command.dungeonadmin.instance.reset_ok", "count", instances.reset(args[2]));
+        }
+    }
+
+    /** Sin {@code confirm} solo avisa: capturar una región grande traba el servidor un momento. */
+    private void handleInstanceCapture(CommandSender sender, String[] args) {
+
+        if (args.length < 3) {
+            lang.send(sender, "command.dungeonadmin.instance.usage");
+            return;
+        }
+        DungeonDefinition definition = dungeonManager.get(args[2]).orElse(null);
+        if (definition == null) {
+            lang.send(sender, "command.dungeonadmin.not_found", "id", args[2]);
+            return;
+        }
+        if (definition.bounds().isEmpty()) {
+            lang.send(sender, "command.dungeonadmin.instance.capture_no_bounds", "id", definition.id());
+            return;
+        }
+
+        String name = definition.instance() != null ? definition.instance().template() : definition.id() + ".nbt";
+        java.nio.file.Path file = templates == null
+                ? plugin.getDataFolder().toPath().resolve("instances").resolve("templates").resolve(name)
+                : templates.file(name);
+        if (file == null) {
+            lang.send(sender, "command.dungeonadmin.instance.capture_failed", "id", definition.id(), "error", name);
+            return;
+        }
+        int[] size = definition.bounds().blockSize();
+        long blocks = (long) size[0] * size[1] * size[2];
+
+        if (args.length < 4 || !args[3].equalsIgnoreCase("confirm")) {
+            lang.send(sender, "command.dungeonadmin.instance.capture_warn", "id", definition.id(), "blocks", blocks,
+                    "file", name);
+            return;
+        }
+        try {
+            long ms = TemplateCapture.capture(definition.bounds(), file.toFile());
+            lang.send(sender, "command.dungeonadmin.instance.capture_ok", "file", name, "ms", ms);
+        } catch (java.io.IOException | RuntimeException e) {
+            lang.send(sender, "command.dungeonadmin.instance.capture_failed", "id", definition.id(), "error",
+                    String.valueOf(e.getMessage()));
+        }
+    }
+
+    private void handleInstanceList(CommandSender sender) {
+
+        List<Plot> plots = instances.plots();
+        if (plots.isEmpty()) {
+            lang.send(sender, "command.dungeonadmin.instance.list_empty");
+            return;
+        }
+        for (Plot plot : plots) {
+            var session = plot.sessionId() == null ? java.util.Optional.<com.sack.rpgroll.dungeons.engine.DungeonSession>empty()
+                    : engine.session(plot.sessionId());
+            String leader = session.map(s -> s.leaderId()).map(Bukkit::getOfflinePlayer)
+                    .map(p -> p.getName() == null ? p.getUniqueId().toString() : p.getName()).orElse("-");
+            String room = session.map(s -> String.valueOf(s.currentRoomIndex() + 1)).orElse("-");
+            lang.send(sender, "command.dungeonadmin.instance.list_entry", "index", plot.index(), "dungeon",
+                    plot.dungeonId(), "state", plot.state().name().toLowerCase(Locale.ROOT), "leader", leader,
+                    "room", room);
+        }
     }
 
     private void sendUsage(CommandSender sender) {
@@ -565,6 +667,25 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
 
         if (sub.equals("structure")) {
             return structureTabComplete(sender, args);
+        }
+
+        if (sub.equals("instance")) {
+            if (args.length == 2) {
+                return TabCompleteUtil.filter(args[1], INSTANCE_SUBCOMMANDS);
+            }
+            if (args.length == 3 && args[1].equalsIgnoreCase("capture")) {
+                return TabCompleteUtil.filter(args[2],
+                        dungeonManager.getAll().stream().map(DungeonDefinition::id).toList());
+            }
+            if (args.length == 3 && args[1].equalsIgnoreCase("reset")) {
+                List<String> targets = new ArrayList<>(List.of("all"));
+                dungeonManager.getAll().stream().filter(DungeonDefinition::instanced)
+                        .forEach(d -> targets.add(d.id()));
+                return TabCompleteUtil.filter(args[2], targets);
+            }
+            if (args.length == 4 && args[1].equalsIgnoreCase("capture")) {
+                return TabCompleteUtil.filter(args[3], List.of("confirm"));
+            }
         }
 
         return List.of();

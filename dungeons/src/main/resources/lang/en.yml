@@ -25,6 +25,7 @@ command:
       &7 • &fleave
       &7 • &5revive
       &7 • &2ranking
+      &7 • &3restart
     not_found: "&cDungeon '{id}' doesn't exist."
     player_not_found: "&cPlayer not found."
     not_in_run: "&cYou're not in any run."
@@ -70,6 +71,12 @@ command:
     leave:
       players_only: "&cOnly a player can leave a dungeon."
       ok: "&7You abandoned the dungeon."
+    restart:
+      players_only: "&cOnly a player can restart a run."
+      ok: "&eRestarting the dungeon: it is being prepared again and you will start in the first room."
+      not_leader: "&cOnly the party leader can restart the run."
+      not_instanced: "&cOnly instanced dungeons can be restarted."
+      busy: "&cThe dungeon is already being prepared. Wait for it to finish."
     revive:
       players_only: "&cOnly a player can revive a teammate."
       usage: "&eUsage: /dungeon revive <player>"
@@ -94,6 +101,7 @@ command:
       &7 • &6editor
       &7 • &9structure
       &7 • &5natural
+      &7 • &binstance
     players_only: "&cOnly a player can open the editor."
     not_found: "&cDungeon '{id}' doesn't exist."
     create:
@@ -107,6 +115,17 @@ command:
       blocking: "&c ✘ Can't be played: &f"
       warning: "&e ⚠ &f"
       summary: "&7{clean} of {count} checked without issues."
+    instance:
+      usage: "&eUsage: /dungeonadmin instance <capture <id> [confirm]|list|reset <run-id|dungeon|all>>"
+      unavailable: "&cNo instances: no dungeon is instanced or its world could not be created."
+      capture_no_bounds: "&cDungeon '{id}' has no bounds: there is no region to capture."
+      capture_warn: "&e{blocks} blocks of '{id}' will be captured into {file}. The server may freeze for a moment. To go on: &f/dungeonadmin instance capture {id} confirm"
+      capture_ok: "&a✔ Template {file} saved in {ms} ms."
+      capture_failed: "&cCould not capture '{id}': {error}"
+      list_empty: "&7There are no plots yet."
+      list_entry: "&7#{index} &f{dungeon} &7— {state} — leader: &f{leader}&7 — room: &f{room}"
+      reset_usage: "&eUsage: /dungeonadmin instance reset <run-id|dungeon|all>"
+      reset_ok: "&a✔ {count} run(s) closed."
     forcestop:
       usage: "&eUsage: /dungeonadmin forcestop <id>"
       no_run: "&cThat dungeon has no active run."
@@ -182,6 +201,7 @@ engine:
   out_of_bounds: "&cYou can't walk out of the dungeon. To abandon it: /dungeon leave"
   instance:
     building: "Preparing the dungeon: {percent}%"
+    time_left: "Time left: {time}"
   queue:
     your_turn: "&aIt's your party's turn to enter "
 

@@ -56,6 +56,9 @@ public class DungeonSession {
     private final Map<UUID, Long> deathTimestamps = new HashMap<>();
     /** Desconectados que conservan su sitio, con la hora en que se fueron. */
     private final Map<UUID, Long> awaySince = new LinkedHashMap<>();
+    private UUID leaderId;
+    /** Se está volviendo a pegar su parcela: el latido no la toca. */
+    private boolean paused;
     private int deathCount = 0;
     private int sharedLivesRemaining = -1;
 
@@ -110,6 +113,26 @@ public class DungeonSession {
         partyMemberIds.remove(playerId);
         markRevived(playerId);
         awaySince.remove(playerId);
+    }
+
+    /** Quien puede reiniciarla; si se fue del grupo, el primero que queda. */
+    public UUID leaderId() {
+        if (leaderId != null && partyMemberIds.contains(leaderId)) {
+            return leaderId;
+        }
+        return partyMemberIds.isEmpty() ? null : partyMemberIds.get(0);
+    }
+
+    public void setLeader(UUID leaderId) {
+        this.leaderId = leaderId;
+    }
+
+    public boolean paused() {
+        return paused;
+    }
+
+    public void setPaused(boolean paused) {
+        this.paused = paused;
     }
 
     /** Se desconectó: conserva su sitio, pero no cuenta para la derrota hasta que vuelva. */

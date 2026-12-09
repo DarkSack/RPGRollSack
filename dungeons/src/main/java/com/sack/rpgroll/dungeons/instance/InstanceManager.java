@@ -42,6 +42,15 @@ public final class InstanceManager {
     private record Waiting(Team team, DungeonDifficulty difficulty) {
     }
 
+    public enum RestartResult {
+        OK,
+        NOT_LEADER,
+        NOT_INSTANCED,
+        NOT_IN_RUN,
+        /** Ya se está volviendo a pegar. */
+        BUSY
+    }
+
     private final Plugin plugin;
     private final DungeonEngine engine;
     private final PlotRegistry plots;
@@ -126,7 +135,9 @@ public final class InstanceManager {
     }
 
     private void build(Plot plot, Team team, DungeonDefinition definition, DungeonDifficulty difficulty) {
-        List<UUID> members = List.copyOf(team.members());
+        // El líder primero: la corrida lo toma de ahí (para reiniciar) y el registro conserva el orden.
+        List<UUID> members = new java.util.ArrayList<>(List.of(team.leaderId()));
+        team.members().stream().filter(id -> !id.equals(team.leaderId())).forEach(members::add);
         // El punto de vuelta se guarda ya: si el servidor cae mientras se pega, al volver cada uno sale aquí.
         online(members).forEach(ReturnPoint::save);
         build(plot, members, definition,
@@ -291,6 +302,72 @@ public final class InstanceManager {
                 });
     }
 
+    /** {@code /dungeon restart}: solo el líder, solo instanciadas, y no mientras ya se pega. */
+    public RestartResult restart(Player leader) {
+
+        DungeonSession session = engine.findSessionByPlayer(leader.getUniqueId()).orElse(null);
+        if (session == null) {
+            return RestartResult.NOT_IN_RUN;
+        }
+        if (session.placement() == null) {
+            return RestartResult.NOT_INSTANCED;
+        }
+        if (!leader.getUniqueId().equals(session.leaderId())) {
+            return RestartResult.NOT_LEADER;
+        }
+        Integer index = plotOfSession.get(session.id());
+        if (index == null || session.paused()
+                || plots.get(index).map(p -> p.state() == PlotState.BUILDING).orElse(true)) {
+            return RestartResult.BUSY;
+        }
+
+        engine.pauseForRestart(session);
+        rebuild(session, () -> engine.restartFromStart(session));
+        return RestartResult.OK;
+    }
+
+    /**
+     * {@code /dungeonadmin instance reset}: abandona las corridas indicadas (vivas o suspendidas), con los jugadores a
+     * su punto de vuelta y las parcelas libres.
+     *
+     * @param target id de corrida, id de mazmorra o {@code all}
+     * @return cuántas corridas cerró
+     */
+    public int reset(String target) {
+
+        java.util.function.BiPredicate<UUID, String> matches = (sessionId, dungeonId) -> target.equalsIgnoreCase("all")
+                || target.equalsIgnoreCase(dungeonId) || target.equalsIgnoreCase(sessionId.toString());
+        int count = 0;
+
+        for (DungeonSession session : List.copyOf(engine.getActiveSessions())) {
+            if (session.placement() != null && matches.test(session.id(), session.dungeonId())) {
+                DungeonDefinition definition = engine.getDungeonManager().get(session.dungeonId()).orElse(null);
+                if (definition != null) {
+                    session.setPaused(false);
+                    engine.abandon(session, definition);
+                    count++;
+                }
+            }
+        }
+
+        for (SessionRecord record : suspended.removeIf(r -> matches.test(r.sessionId(), r.dungeonId()))) {
+            records.delete(record.sessionId());
+            plots.get(record.plotIndex()).filter(p -> record.sessionId().equals(p.sessionId()))
+                    .ifPresent(p -> engine.getDungeonManager().get(record.dungeonId()).ifPresentOrElse(
+                            def -> free(p.index(), def), () -> {
+                                plots.release(p.index());
+                                plots.save();
+                            }));
+            count++;
+        }
+        return count;
+    }
+
+    /** Las parcelas para {@code /dungeonadmin instance list}. */
+    public List<Plot> plots() {
+        return plots.all();
+    }
+
     /** Vuelve a pegar la parcela de una corrida en marcha (reinicio); {@code then} al terminar. */
     public void rebuild(DungeonSession session, Runnable then) {
 
@@ -306,8 +383,11 @@ public final class InstanceManager {
         removeLeftovers(plot);
         builder.build(plot, definition, percent -> {
         }, () -> {
-            plots.setState(index, PlotState.IN_USE, session.id());
-            plots.save();
+            // Pudo suspenderse o acabar mientras se pegaba: entonces la parcela ya tiene otro estado.
+            if (engine.session(session.id()).isPresent()) {
+                plots.setState(index, PlotState.IN_USE, session.id());
+                plots.save();
+            }
             then.run();
         });
     }

@@ -29,6 +29,7 @@ import com.sack.rpgroll.dungeons.registry.BuiltinDungeonActions;
 import com.sack.rpgroll.dungeons.registry.DungeonActionContext;
 import com.sack.rpgroll.util.ComponentUtils;
 
+import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
@@ -79,6 +80,7 @@ public class DungeonEngine {
     /** Por id de corrida: una de sitio fijo por mazmorra, varias si es instanciada. */
     private final Map<UUID, DungeonSession> activeSessions = new LinkedHashMap<>();
     private final Map<String, Deque<QueueEntry>> waitingQueues = new HashMap<>();
+    private final Map<UUID, BossBar> timeBars = new HashMap<>();
 
     private record QueueEntry(Team team, String difficultyId) {
     }
@@ -408,6 +410,9 @@ public class DungeonEngine {
 
         DungeonSession session = new DungeonSession(definition.id(), difficulty, members, clock, placement);
         activeSessions.put(session.id(), session);
+        if (!members.isEmpty()) {
+            session.setLeader(members.get(0));
+        }
 
         if (definition.checkpointPolicy().sharedLives() && !definition.checkpointPolicy().unlimitedRetries()) {
             session.setSharedLivesRemaining(definition.checkpointPolicy().maxRetries());
@@ -435,6 +440,7 @@ public class DungeonEngine {
             return;
         }
         session.setState(DungeonSessionState.SUSPENDED);
+        hideTimeBar(session);
         cleanupEntities(session);
         onlinePartyMembers(session).forEach(player -> sendBack(player, session));
         activeSessions.remove(session.id());
@@ -863,6 +869,10 @@ public class DungeonEngine {
     public void leave(Player player, DungeonSession session, DungeonDefinition definition) {
 
         sendBack(player, session);
+        BossBar bar = timeBars.get(session.id());
+        if (bar != null) {
+            player.hideBossBar(bar);
+        }
         session.removeMember(player.getUniqueId());
         afterSomeoneWent(session, definition);
     }
@@ -926,6 +936,70 @@ public class DungeonEngine {
         definition.roomAt(roomIndex).ifPresent(room -> player.teleport(locate(session, room.entryPoint())));
     }
 
+    // ============ Temporizador y reinicio ============
+
+    /** Con {@code time-limit}, al vencer la corrida es una derrota; mientras, la barra muestra lo que queda. */
+    private void tickTimeLimit(DungeonSession session, DungeonDefinition definition) {
+
+        long limit = definition.instance() == null ? 0 : definition.instance().timeLimitMillis();
+        if (limit <= 0 || session.placement() == null) {
+            return;
+        }
+
+        long remaining = limit - session.elapsedMillis();
+        if (remaining <= 0) {
+            completeSession(session, definition, DungeonSessionState.FAILED);
+            return;
+        }
+
+        long seconds = (remaining + 999) / 1000;
+        Component name = lang.component("engine.instance.time_left", "time",
+                String.format("%d:%02d", seconds / 60, seconds % 60));
+        float progress = Math.max(0f, Math.min(1f, (float) remaining / limit));
+        BossBar bar = timeBars.computeIfAbsent(session.id(),
+                id -> BossBar.bossBar(name, progress, BossBar.Color.YELLOW, BossBar.Overlay.PROGRESS));
+        bar.name(name);
+        bar.progress(progress);
+        onlinePartyMembers(session).forEach(player -> player.showBossBar(bar));
+    }
+
+    private void hideTimeBar(DungeonSession session) {
+        BossBar bar = timeBars.remove(session.id());
+        if (bar == null) {
+            return;
+        }
+        for (UUID memberId : session.partyMemberIds()) {
+            Player player = Bukkit.getPlayer(memberId);
+            if (player != null) {
+                player.hideBossBar(bar);
+            }
+        }
+    }
+
+    /** El líder reinicia: fuera las criaturas y quieta hasta que se vuelva a pegar la parcela. */
+    public void pauseForRestart(DungeonSession session) {
+        cleanupEntities(session);
+        session.setPaused(true);
+    }
+
+    /** Ya pegada: de vuelta a la primera sala, sin gastar reintentos, con los caídos en pie. */
+    public void restartFromStart(DungeonSession session) {
+
+        session.setPaused(false);
+        DungeonDefinition definition = dungeonManager.get(session.dungeonId()).orElse(null);
+        if (definition == null || session.state() != DungeonSessionState.RUNNING) {
+            return;
+        }
+        for (UUID deadId : List.copyOf(session.deadPlayers())) {
+            session.markRevived(deadId);
+            Player player = Bukkit.getPlayer(deadId);
+            if (player != null) {
+                player.spigot().respawn();
+            }
+        }
+        enterRoomAt(session, definition, 0);
+    }
+
     /** A quien se le acabó el plazo sale como con {@code leave}; su punto de vuelta le espera al entrar. */
     private void tickAway(DungeonSession session, DungeonDefinition definition) {
 
@@ -966,6 +1040,7 @@ public class DungeonEngine {
         }
 
         cleanupEntities(session);
+        hideTimeBar(session);
 
         if (result == DungeonSessionState.COMPLETED) {
             grantLoot(definition, session);
@@ -1228,8 +1303,12 @@ public class DungeonEngine {
             }
 
             DungeonRoom room = roomOpt.get();
+            if (session.paused()) {
+                continue;
+            }
 
             tickAway(session, definition);
+            tickTimeLimit(session, definition);
             if (session.state() != DungeonSessionState.RUNNING) {
                 continue;
             }

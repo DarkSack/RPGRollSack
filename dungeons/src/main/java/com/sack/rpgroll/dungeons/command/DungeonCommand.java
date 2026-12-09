@@ -6,6 +6,7 @@ import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.dungeons.core.DungeonDefinition;
 import com.sack.rpgroll.dungeons.core.DungeonManager;
 import com.sack.rpgroll.dungeons.engine.DungeonEngine;
+import com.sack.rpgroll.dungeons.instance.InstanceManager;
 import com.sack.rpgroll.dungeons.ranking.DungeonRunResult;
 import com.sack.rpgroll.dungeons.ranking.RankingPeriod;
 import com.sack.rpgroll.guilds.team.Team;
@@ -27,17 +28,19 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * /dungeon list|info|invite|accept|decline|leaveparty|enter|leave|revive|ranking
+ * /dungeon list|info|invite|accept|decline|leaveparty|enter|leave|revive|ranking|restart
  */
 public class DungeonCommand implements CommandExecutor, TabCompleter {
 
     private static final List<String> SUBCOMMANDS = List.of("list", "info", "invite", "accept", "decline",
-            "leaveparty", "enter", "leave", "revive", "ranking");
+            "leaveparty", "enter", "leave", "revive", "ranking", "restart");
 
     private final DungeonManager dungeonManager;
     private final TeamManager teamManager;
     private final DungeonEngine engine;
     private final LangManager lang;
+    /** Nulo sin mazmorras instanciadas. */
+    private InstanceManager instances;
 
     public DungeonCommand(DungeonManager dungeonManager, TeamManager teamManager, DungeonEngine engine,
             LangManager lang) {
@@ -66,6 +69,7 @@ public class DungeonCommand implements CommandExecutor, TabCompleter {
             case "leave" -> handleLeave(sender);
             case "revive" -> handleRevive(sender, args);
             case "ranking" -> handleRanking(sender, args);
+            case "restart" -> handleRestart(sender);
             default -> sendUsage(sender);
         }
 
@@ -248,6 +252,33 @@ public class DungeonCommand implements CommandExecutor, TabCompleter {
     /** No está en un grupo formado — se le arma uno de un solo integrante, sin registrarlo en el manager. */
     private Team soloTeam(Player player) {
         return new Team(player.getUniqueId());
+    }
+
+    public void useInstances(InstanceManager instances) {
+        this.instances = instances;
+    }
+
+    private void handleRestart(CommandSender sender) {
+
+        if (!(Senders.asPlayer(sender) instanceof Player player)) {
+            lang.send(sender, "command.dungeon.restart.players_only");
+            return;
+        }
+        if (instances == null) {
+            lang.send(player, engine.findSessionByPlayer(player.getUniqueId()).isPresent()
+                    ? "command.dungeon.restart.not_instanced" : "command.dungeon.not_in_run");
+            return;
+        }
+
+        switch (instances.restart(player)) {
+            case OK -> engine.findSessionByPlayer(player.getUniqueId()).ifPresent(session -> session
+                    .partyMemberIds().stream().map(Bukkit::getPlayer).filter(java.util.Objects::nonNull)
+                    .forEach(member -> lang.send(member, "command.dungeon.restart.ok")));
+            case NOT_IN_RUN -> lang.send(player, "command.dungeon.not_in_run");
+            case NOT_LEADER -> lang.send(player, "command.dungeon.restart.not_leader");
+            case NOT_INSTANCED -> lang.send(player, "command.dungeon.restart.not_instanced");
+            case BUSY -> lang.send(player, "command.dungeon.restart.busy");
+        }
     }
 
     private void handleLeave(CommandSender sender) {

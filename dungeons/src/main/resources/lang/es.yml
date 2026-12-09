@@ -25,6 +25,7 @@ command:
       &7 • &fsalir
       &7 • &5revivir
       &7 • &2ranking
+      &7 • &3reiniciar
     not_found: "&cNo existe la mazmorra '{id}'."
     player_not_found: "&cJugador no encontrado."
     not_in_run: "&cNo estás en ninguna corrida."
@@ -70,6 +71,12 @@ command:
     leave:
       players_only: "&cSolo un jugador puede salir de una mazmorra."
       ok: "&7Abandonaste la mazmorra."
+    restart:
+      players_only: "&cSolo un jugador puede reiniciar una corrida."
+      ok: "&eReiniciando la mazmorra: se vuelve a preparar y empezáis en la primera sala."
+      not_leader: "&cSolo el líder del grupo puede reiniciar la corrida."
+      not_instanced: "&cSolo se pueden reiniciar las mazmorras instanciadas."
+      busy: "&cLa mazmorra ya se está preparando. Espera a que termine."
     revive:
       players_only: "&cSolo un jugador puede revivir a un compañero."
       usage: "&eUso: /mazmorra revivir <jugador>"
@@ -94,6 +101,7 @@ command:
       &7 • &6editor
       &7 • &9structure
       &7 • &5natural
+      &7 • &binstance
     players_only: "&cSolo un jugador puede abrir el editor."
     not_found: "&cNo existe la mazmorra '{id}'."
     create:
@@ -107,6 +115,17 @@ command:
       blocking: "&c ✘ No se puede jugar: &f"
       warning: "&e ⚠ &f"
       summary: "&7{clean} de {count} revisada(s) sin problemas."
+    instance:
+      usage: "&eUso: /dungeonadmin instance <capture <id> [confirm]|list|reset <id-de-corrida|mazmorra|all>>"
+      unavailable: "&cNo hay instancias: ninguna mazmorra es instanciada o no se pudo crear su mundo."
+      capture_no_bounds: "&cLa mazmorra '{id}' no tiene bounds: no hay región que capturar."
+      capture_warn: "&eSe capturarán {blocks} bloques de '{id}' en {file}. El servidor puede trabarse un momento. Para seguir: &f/dungeonadmin instance capture {id} confirm"
+      capture_ok: "&a✔ Plantilla {file} guardada en {ms} ms."
+      capture_failed: "&cNo se pudo capturar '{id}': {error}"
+      list_empty: "&7No hay parcelas todavía."
+      list_entry: "&7#{index} &f{dungeon} &7— {state} — líder: &f{leader}&7 — sala: &f{room}"
+      reset_usage: "&eUso: /dungeonadmin instance reset <id-de-corrida|mazmorra|all>"
+      reset_ok: "&a✔ {count} corrida(s) cerradas."
     forcestop:
       usage: "&eUso: /dungeonadmin forcestop <id>"
       no_run: "&cEsa mazmorra no tiene ninguna corrida activa."
@@ -182,6 +201,7 @@ engine:
   out_of_bounds: "&cNo puedes salir de la mazmorra. Para abandonarla: /mazmorra salir"
   instance:
     building: "Preparando la mazmorra: {percent}%"
+    time_left: "Tiempo restante: {time}"
   queue:
     your_turn: "&a¡Es el turno de tu grupo para entrar a "
 

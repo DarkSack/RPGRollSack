@@ -25,6 +25,7 @@ command:
       &7 • &fsair
       &7 • &5reviver
       &7 • &2ranking
+      &7 • &3reiniciar
     not_found: "&cA masmorra '{id}' não existe."
     player_not_found: "&cJogador não encontrado."
     not_in_run: "&cVocê não está em nenhuma corrida."
@@ -70,6 +71,12 @@ command:
     leave:
       players_only: "&cSó um jogador pode sair de uma masmorra."
       ok: "&7Você abandonou a masmorra."
+    restart:
+      players_only: "&cSó um jogador pode reiniciar uma partida."
+      ok: "&eReiniciando a masmorra: ela está sendo preparada de novo e vocês começam na primeira sala."
+      not_leader: "&cSó o líder do grupo pode reiniciar a partida."
+      not_instanced: "&cSó masmorras instanciadas podem ser reiniciadas."
+      busy: "&cA masmorra já está sendo preparada. Espere terminar."
     revive:
       players_only: "&cSó um jogador pode reviver um companheiro."
       usage: "&eUso: /masmorra reviver <jogador>"
@@ -94,6 +101,7 @@ command:
       &7 • &6editor
       &7 • &9structure
       &7 • &5natural
+      &7 • &binstance
     players_only: "&cSó um jogador pode abrir o editor."
     not_found: "&cA masmorra '{id}' não existe."
     create:
@@ -107,6 +115,17 @@ command:
       blocking: "&c ✘ Não dá para jogar: &f"
       warning: "&e ⚠ &f"
       summary: "&7{clean} de {count} verificada(s) sem problemas."
+    instance:
+      usage: "&eUso: /dungeonadmin instance <capture <id> [confirm]|list|reset <id-da-partida|masmorra|all>>"
+      unavailable: "&cNão há instâncias: nenhuma masmorra é instanciada ou não foi possível criar o mundo."
+      capture_no_bounds: "&cA masmorra '{id}' não tem bounds: não há região para capturar."
+      capture_warn: "&eSerão capturados {blocks} blocos de '{id}' em {file}. O servidor pode travar um instante. Para seguir: &f/dungeonadmin instance capture {id} confirm"
+      capture_ok: "&a✔ Modelo {file} salvo em {ms} ms."
+      capture_failed: "&cNão foi possível capturar '{id}': {error}"
+      list_empty: "&7Ainda não há parcelas."
+      list_entry: "&7#{index} &f{dungeon} &7— {state} — líder: &f{leader}&7 — sala: &f{room}"
+      reset_usage: "&eUso: /dungeonadmin instance reset <id-da-partida|masmorra|all>"
+      reset_ok: "&a✔ {count} partida(s) encerradas."
     forcestop:
       usage: "&eUso: /dungeonadmin forcestop <id>"
       no_run: "&cEssa masmorra não tem nenhuma corrida ativa."
@@ -182,6 +201,7 @@ engine:
   out_of_bounds: "&cVocê não pode sair da masmorra andando. Para abandoná-la: /masmorra sair"
   instance:
     building: "Preparando a masmorra: {percent}%"
+    time_left: "Tempo restante: {time}"
   queue:
     your_turn: "&aÉ a vez do seu grupo entrar em "
 

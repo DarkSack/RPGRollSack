@@ -12,3 +12,4 @@ commands:
       enter: {es: entrar, pt: entrar}
       leave: {es: salir, pt: sair}
       revive: {es: revivir, pt: reviver}
+      restart: {es: reiniciar, pt: reiniciar}

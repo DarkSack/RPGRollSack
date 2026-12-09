@@ -58,6 +58,18 @@ public final class SuspendedRuns {
         return out;
     }
 
+    /** Quita y devuelve las que cumplan {@code which}, vencidas o no. */
+    public List<SessionRecord> removeIf(java.util.function.Predicate<SessionRecord> which) {
+        List<SessionRecord> out = new ArrayList<>();
+        for (SessionRecord record : List.copyOf(records.values())) {
+            if (which.test(record)) {
+                remove(record);
+                out.add(record);
+            }
+        }
+        return out;
+    }
+
     public boolean isEmpty() {
         return records.isEmpty();
     }
