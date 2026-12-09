@@ -111,11 +111,11 @@ final class CatalogGUI extends InventoryGUI {
     private ItemStack stationButton() {
 
         String value = lang.raw("gui.catalog.all");
-        Material icon = Material.CRAFTING_TABLE;
+        ItemStack icon = ItemStack.of(Material.CRAFTING_TABLE);
         for (RecipeStation s : index.stations()) {
             if (s.id().equals(station)) {
                 value = viewer.indexes().plainName(s);
-                icon = s.icon().getType();
+                icon = s.icon();
             }
         }
         return Buttons.of(lang, icon, "gui.catalog.station", "value", value);

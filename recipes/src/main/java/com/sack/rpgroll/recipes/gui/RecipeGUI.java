@@ -112,7 +112,7 @@ final class RecipeGUI extends InventoryGUI {
         if (player.hasPermission("rpgrollrecipes.admin")) {
             stationLore.addAll(Buttons.lines(lang.raw("gui.recipe.id", "value", recipe.id())));
         }
-        setItem(STATION, Buttons.of(recipe.station().icon().getType(),
+        setItem(STATION, Buttons.of(recipe.station().icon(),
                 viewer.indexes().displayName(recipe.station()).colorIfAbsent(NamedTextColor.GOLD)
                         .decoration(TextDecoration.ITALIC, false), stationLore));
 

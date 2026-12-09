@@ -22,14 +22,27 @@ final class Buttons {
 
     /** Botón con nombre {@code <key>.name} y lore {@code <key>.lore} (si existe) del idioma. */
     static ItemStack of(LangManager lang, Material material, String key, Object... placeholders) {
+        return of(lang, ItemStack.of(material), key, placeholders);
+    }
+
+    /** Igual, hecho de una copia del ítem (conserva su modelo). */
+    static ItemStack of(LangManager lang, ItemStack item, String key, Object... placeholders) {
         String loreKey = key + ".lore";
         String lore = lang.raw(loreKey, placeholders);
-        return of(material, text(lang.raw(key + ".name", placeholders)),
+        return of(item, text(lang.raw(key + ".name", placeholders)),
                 lore.equals(loreKey) ? List.of() : lines(lore));
     }
 
     static ItemStack of(Material material, Component name, List<Component> lore) {
-        ItemStack stack = ItemStack.of(material);
+        return of(ItemStack.of(material), name, lore);
+    }
+
+    /**
+     * Botón hecho de una copia del ítem: conserva sus componentes (el modelo de un ítem de otro plugin, que con solo
+     * su material se vería como el bloque o ítem portador) y le pone nombre, lore y oculta los detalles.
+     */
+    static ItemStack of(ItemStack item, Component name, List<Component> lore) {
+        ItemStack stack = item.clone();
         ItemMeta meta = stack.getItemMeta();
         meta.displayName(name);
         meta.lore(lore);
