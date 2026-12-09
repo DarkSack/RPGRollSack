@@ -7,6 +7,12 @@ import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.common.resource.DirectoryCreator;
 import com.sack.rpgroll.common.resource.ResourceCopier;
 import com.sack.rpgroll.common.structure.BlockSources;
+import com.sack.rpgroll.dungeons.access.EntryService;
+import com.sack.rpgroll.dungeons.access.NpcListener;
+import com.sack.rpgroll.dungeons.access.PortalListener;
+import com.sack.rpgroll.dungeons.access.PortalStore;
+import com.sack.rpgroll.dungeons.access.PortalWand;
+import com.sack.rpgroll.dungeons.gui.DungeonEntryGUI;
 import com.sack.rpgroll.dungeons.command.DungeonAdminCommand;
 import com.sack.rpgroll.dungeons.command.DungeonCommand;
 import com.sack.rpgroll.dungeons.core.DungeonManager;
@@ -53,6 +59,7 @@ import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.tag.TagKey;
 
+import org.bukkit.entity.Player;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
@@ -93,6 +100,8 @@ public class DungeonsPlugin extends JavaPlugin {
     private PlotRegistry plotRegistry;
     private TemplateStore templateStore;
     private InstanceManager instanceManager;
+    private PortalStore portalStore;
+    private PortalWand portalWand;
     private SessionRecordStore sessionRecords;
     private List<SessionRecord> savedRuns = List.of();
     private World instanceWorld;
@@ -171,6 +180,7 @@ public class DungeonsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new RuinLockListener(naturalSites, langManager), this);
         getServer().getScheduler().runTaskTimer(this, naturalSites::tick, TICK_INTERVAL, TICK_INTERVAL);
 
+        registerAccess();
         DungeonCommand dungeonCommand = new DungeonCommand(dungeonManager, teamManager, engine, langManager);
         dungeonCommand.useInstances(instanceManager);
         registerCommand("dungeon", dungeonCommand);
@@ -178,11 +188,33 @@ public class DungeonsPlugin extends JavaPlugin {
                 structureLibrary, structurePasteEngine, structureImportService, naturalService, siteStore,
                 this::reloadNaturals);
         adminCommand.useInstances(instanceManager, templateStore);
+        adminCommand.useAccess(portalStore, portalWand);
         registerCommand("dungeonadmin", adminCommand);
 
         registerPlaceholders();
 
         getLogger().info("✔ RPGRoll-Dungeons habilitado. " + dungeonManager.count() + " mazmorra(s) cargadas.");
+    }
+
+    /** Portales, NPC y la vara: abren el menú de entrada; valen para mazmorras fijas e instanciadas. */
+    private void registerAccess() {
+
+        portalStore = new PortalStore(getDataFolder().toPath().resolve("instances").resolve("portals.yml"));
+        portalWand = new PortalWand(langManager);
+        EntryService entry = new EntryService(dungeonManager, teamManager, engine, langManager);
+        java.util.function.BiConsumer<Player, String> open = (player, dungeonId) -> {
+            if (engine.findSessionByPlayer(player.getUniqueId()).isPresent() || !entry.mayChoose(player)) {
+                return;
+            }
+            dungeonManager.get(dungeonId).ifPresentOrElse(
+                    def -> DungeonEntryGUI.open(player, def, entry, langManager),
+                    () -> langManager.send(player, "command.dungeon.not_found", "id", dungeonId));
+        };
+        var plugins = getServer().getPluginManager();
+        plugins.registerEvents(new PortalListener(portalStore, (player, portal) -> open.accept(player,
+                portal.dungeonId())), this);
+        plugins.registerEvents(new NpcListener(open), this);
+        plugins.registerEvents(portalWand, this);
     }
 
     /**

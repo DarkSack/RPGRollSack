@@ -4,6 +4,10 @@ import com.sack.rpgroll.util.ComponentUtils;
 import com.sack.rpgroll.common.command.Senders;
 
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.dungeons.access.DungeonNpcs;
+import com.sack.rpgroll.dungeons.access.Portal;
+import com.sack.rpgroll.dungeons.access.PortalStore;
+import com.sack.rpgroll.dungeons.access.PortalWand;
 import com.sack.rpgroll.dungeons.instance.InstanceManager;
 import com.sack.rpgroll.dungeons.instance.Plot;
 import com.sack.rpgroll.dungeons.instance.TemplateCapture;
@@ -62,12 +66,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.IntSupplier;
 
-/** /dungeonadmin create|reload|validate|forcestop|browser|editor|structure|natural|instance */
+/** /dungeonadmin create|reload|validate|forcestop|browser|editor|structure|natural|instance|portal|npc */
 public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
 
     private static final List<String> SUBCOMMANDS =
             List.of("create", "reload", "validate", "forcestop", "browser", "editor", "structure", "natural",
-                    "instance");
+                    "instance", "portal", "npc");
+    private static final List<String> PORTAL_SUBCOMMANDS = List.of("wand", "set", "remove", "list");
+    private static final List<String> NPC_SUBCOMMANDS = List.of("create", "remove");
     private static final List<String> INSTANCE_SUBCOMMANDS = List.of("capture", "list", "reset");
     private static final List<String> STRUCTURE_SUBCOMMANDS =
             List.of("list", "info", "paste", "import", "importschem", "browser");
@@ -92,6 +98,8 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
     /** Nulos sin mazmorras instanciadas. */
     private InstanceManager instances;
     private TemplateStore templates;
+    private PortalStore portals;
+    private PortalWand wand;
 
     public DungeonAdminCommand(DungeonManager dungeonManager, DungeonEngine engine,
             ChatPromptManager chatPromptManager, Plugin plugin, StructureLibrary structureLibrary,
@@ -133,6 +141,8 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
             case "structure" -> handleStructure(sender, args);
             case "natural" -> handleNatural(sender, args);
             case "instance" -> handleInstance(sender, args);
+            case "portal" -> handlePortal(sender, args);
+            case "npc" -> handleNpc(sender, args);
             default -> sendUsage(sender);
         }
 
@@ -142,6 +152,89 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
     public void useInstances(InstanceManager instances, TemplateStore templates) {
         this.instances = instances;
         this.templates = templates;
+    }
+
+    public void useAccess(PortalStore portals, PortalWand wand) {
+        this.portals = portals;
+        this.wand = wand;
+    }
+
+    // ============ portal wand|set|remove|list, npc create|remove ============
+
+    private void handlePortal(CommandSender sender, String[] args) {
+
+        String sub = args.length < 2 ? "" : args[1].toLowerCase(Locale.ROOT);
+        switch (sub) {
+            case "list" -> {
+                if (portals.list().isEmpty()) {
+                    lang.send(sender, "command.dungeonadmin.portal.list_empty");
+                }
+                portals.list().forEach(p -> lang.send(sender, "command.dungeonadmin.portal.list_entry", "id", p.id(),
+                        "dungeon", p.dungeonId(), "world", p.world(), "min", p.minX() + " " + p.minY() + " " + p.minZ(),
+                        "max", p.maxX() + " " + p.maxY() + " " + p.maxZ()));
+            }
+            case "remove" -> {
+                if (args.length < 3) {
+                    lang.send(sender, "command.dungeonadmin.portal.usage");
+                } else {
+                    lang.send(sender, portals.remove(args[2]) ? "command.dungeonadmin.portal.removed"
+                            : "command.dungeonadmin.portal.not_found", "id", args[2]);
+                }
+            }
+            case "wand", "set" -> {
+                if (!(Senders.asPlayer(sender) instanceof Player player)) {
+                    lang.send(sender, "command.dungeonadmin.portal.players_only");
+                    return;
+                }
+                if (sub.equals("wand")) {
+                    wand.give(player);
+                    lang.send(player, "command.dungeonadmin.portal.wand");
+                    return;
+                }
+                if (args.length < 4) {
+                    lang.send(player, "command.dungeonadmin.portal.usage");
+                    return;
+                }
+                if (dungeonManager.get(args[3]).isEmpty()) {
+                    lang.send(player, "command.dungeonadmin.not_found", "id", args[3]);
+                    return;
+                }
+                int[][] corners = wand.selection(player).orElse(null);
+                if (corners == null) {
+                    lang.send(player, "command.dungeonadmin.portal.no_selection");
+                    return;
+                }
+                portals.add(new Portal(args[2], args[3], player.getWorld().getName(), corners[0][0], corners[0][1],
+                        corners[0][2], corners[1][0], corners[1][1], corners[1][2]));
+                lang.send(player, "command.dungeonadmin.portal.set", "id", args[2], "dungeon", args[3]);
+            }
+            default -> lang.send(sender, "command.dungeonadmin.portal.usage");
+        }
+    }
+
+    private void handleNpc(CommandSender sender, String[] args) {
+
+        if (!(Senders.asPlayer(sender) instanceof Player player)) {
+            lang.send(sender, "command.dungeonadmin.portal.players_only");
+            return;
+        }
+        String sub = args.length < 2 ? "" : args[1].toLowerCase(Locale.ROOT);
+        if (sub.equals("create") && args.length >= 3) {
+            DungeonDefinition definition = dungeonManager.get(args[2]).orElse(null);
+            if (definition == null) {
+                lang.send(player, "command.dungeonadmin.not_found", "id", args[2]);
+                return;
+            }
+            DungeonNpcs.create(player.getLocation(), definition);
+            lang.send(player, "command.dungeonadmin.npc.created", "id", definition.id());
+        } else if (sub.equals("remove")) {
+            DungeonNpcs.nearest(player.getLocation(), 4).ifPresentOrElse(npc -> {
+                npc.remove();
+                lang.send(player, "command.dungeonadmin.npc.removed");
+            }, () -> lang.send(player, "command.dungeonadmin.npc.none_near"));
+        } else {
+            lang.send(player, "command.dungeonadmin.npc.usage");
+        }
     }
 
     // ============ instance capture|list|reset ============
@@ -407,7 +500,7 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
     private void handleBrowser(CommandSender sender) {
 
         if (!(Senders.asPlayer(sender) instanceof Player player)) {
-            lang.send(sender, "command.dungeonadmin.players_only");
+            lang.send(sender, "command.dungeonadmin.portal.players_only");
             return;
         }
 
@@ -417,7 +510,7 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
     private void handleEditor(CommandSender sender, String[] args) {
 
         if (!(Senders.asPlayer(sender) instanceof Player player)) {
-            lang.send(sender, "command.dungeonadmin.players_only");
+            lang.send(sender, "command.dungeonadmin.portal.players_only");
             return;
         }
 
@@ -667,6 +760,31 @@ public class DungeonAdminCommand implements CommandExecutor, TabCompleter {
 
         if (sub.equals("structure")) {
             return structureTabComplete(sender, args);
+        }
+
+        if (sub.equals("portal")) {
+            if (args.length == 2) {
+                return TabCompleteUtil.filter(args[1], PORTAL_SUBCOMMANDS);
+            }
+            if (args.length == 3 && args[1].equalsIgnoreCase("remove")) {
+                return TabCompleteUtil.filter(args[2], portals.list().stream().map(Portal::id).toList());
+            }
+            if (args.length == 4 && args[1].equalsIgnoreCase("set")) {
+                return TabCompleteUtil.filter(args[3],
+                        dungeonManager.getAll().stream().map(DungeonDefinition::id).toList());
+            }
+            return List.of();
+        }
+
+        if (sub.equals("npc")) {
+            if (args.length == 2) {
+                return TabCompleteUtil.filter(args[1], NPC_SUBCOMMANDS);
+            }
+            if (args.length == 3 && args[1].equalsIgnoreCase("create")) {
+                return TabCompleteUtil.filter(args[2],
+                        dungeonManager.getAll().stream().map(DungeonDefinition::id).toList());
+            }
+            return List.of();
         }
 
         if (sub.equals("instance")) {

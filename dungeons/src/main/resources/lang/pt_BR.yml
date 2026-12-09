@@ -102,6 +102,8 @@ command:
       &7 • &9structure
       &7 • &5natural
       &7 • &binstance
+      &7 • &aportal
+      &7 • &enpc
     players_only: "&cSó um jogador pode abrir o editor."
     not_found: "&cA masmorra '{id}' não existe."
     create:
@@ -126,6 +128,21 @@ command:
       list_entry: "&7#{index} &f{dungeon} &7— {state} — líder: &f{leader}&7 — sala: &f{room}"
       reset_usage: "&eUso: /dungeonadmin instance reset <id-da-partida|masmorra|all>"
       reset_ok: "&a✔ {count} partida(s) encerradas."
+    portal:
+      usage: "&eUso: /dungeonadmin portal <wand|set <id> <masmorra>|remove <id>|list>"
+      players_only: "&cSó um jogador pode usar este comando."
+      wand: "&aVara de portal no seu inventário: clique esquerdo marca um canto e clique direito o outro."
+      no_selection: "&cMarque antes os dois cantos com a vara, neste mundo."
+      set: "&a✔ Portal '{id}' salvo: abre o menu de '{dungeon}'."
+      removed: "&a✔ Portal '{id}' removido."
+      not_found: "&cNão existe o portal '{id}'."
+      list_empty: "&7Não há portais."
+      list_entry: "&7• &f{id} &7→ {dungeon} &8({world} {min} — {max})"
+    npc:
+      usage: "&eUso: /dungeonadmin npc <create <masmorra>|remove>"
+      created: "&a✔ NPC de '{id}' criado onde você está."
+      removed: "&a✔ NPC removido."
+      none_near: "&cNão há nenhum NPC de masmorra a menos de 4 blocos."
     forcestop:
       usage: "&eUso: /dungeonadmin forcestop <id>"
       no_run: "&cEssa masmorra não tem nenhuma corrida ativa."
@@ -250,6 +267,12 @@ natural:
   restart_needed: "&e⚠ As ruínas naturais mudaram: reinicie o servidor para aplicá-las."
 
 gui:
+  entry:
+    title: "{name}"
+    info: |-
+      &7{min}-{max} jogadores · ~{minutes} min
+      &7Escolha a dificuldade:
+    click: "&eClique para entrar"
   common:
     previous: "&e« Anterior"
     next: "&eSeguinte »"
@@ -478,3 +501,10 @@ gui:
       level_players: "&7Nível {level} · {min}-{max} jogadores"
       rooms: "&7{rooms} sala(s)"
       click_to_edit: "&eClique para editar"
+access:
+  wait_leader: "&eEspere seu líder, &f{leader}&e: só ele ou ela escolhe a dificuldade."
+  wand:
+    name: "&6Vara de portal"
+    lore: "&7Esquerdo: primeiro canto · Direito: segundo"
+    first: "&aPrimeiro canto: {x} {y} {z}"
+    second: "&aSegundo canto: {x} {y} {z}"

@@ -3,13 +3,13 @@ package com.sack.rpgroll.dungeons.command;
 import com.sack.rpgroll.common.command.Senders;
 
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.dungeons.access.EntryService;
 import com.sack.rpgroll.dungeons.core.DungeonDefinition;
 import com.sack.rpgroll.dungeons.core.DungeonManager;
 import com.sack.rpgroll.dungeons.engine.DungeonEngine;
 import com.sack.rpgroll.dungeons.instance.InstanceManager;
 import com.sack.rpgroll.dungeons.ranking.DungeonRunResult;
 import com.sack.rpgroll.dungeons.ranking.RankingPeriod;
-import com.sack.rpgroll.guilds.team.Team;
 import com.sack.rpgroll.guilds.team.TeamManager;
 import com.sack.rpgroll.util.ComponentUtils;
 import com.sack.rpgroll.util.TabCompleteUtil;
@@ -39,6 +39,7 @@ public class DungeonCommand implements CommandExecutor, TabCompleter {
     private final TeamManager teamManager;
     private final DungeonEngine engine;
     private final LangManager lang;
+    private final EntryService entry;
     /** Nulo sin mazmorras instanciadas. */
     private InstanceManager instances;
 
@@ -48,6 +49,7 @@ public class DungeonCommand implements CommandExecutor, TabCompleter {
         this.teamManager = teamManager;
         this.engine = engine;
         this.lang = lang;
+        this.entry = new EntryService(dungeonManager, teamManager, engine, lang);
     }
 
     @Override
@@ -204,56 +206,10 @@ public class DungeonCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        DungeonDefinition definition = dungeonManager.get(args[1]).orElse(null);
-        if (definition == null) {
-            lang.send(player, "command.dungeon.not_found", "id", args[1]);
-            return;
-        }
-
-        String difficultyId = args.length >= 3 ? args[2] : definition.difficulties().get(0).id();
-
-        Team team = teamManager.getTeam(player.getUniqueId())
-                .orElseGet(() -> soloTeam(player));
-
-        if (!team.isLeader(player.getUniqueId())) {
-            lang.send(player, "command.dungeon.enter.not_leader");
-            return;
-        }
-
-        var result = engine.tryEnter(team, definition, difficultyId);
-
-        switch (result) {
-            case OK_STARTED -> {
-            }
-            case OK_BUILDING -> team.members().forEach(memberId -> {
-                Player member = Bukkit.getPlayer(memberId);
-                if (member != null) {
-                    lang.send(member, "command.dungeon.enter.building");
-                }
-            });
-            case OK_QUEUED -> team.members().forEach(memberId -> {
-                Player member = Bukkit.getPlayer(memberId);
-                if (member != null) {
-                    lang.send(member, "command.dungeon.enter.queued");
-                }
-            });
-            case ALREADY_RUNNING -> lang.send(player, "command.dungeon.enter.already_running");
-            case PARTY_TOO_SMALL -> lang.send(player, "command.dungeon.enter.party_too_small",
-                    "min", definition.minPlayers());
-            case PARTY_TOO_LARGE -> lang.send(player, "command.dungeon.enter.party_too_large",
-                    "max", definition.maxPlayers());
-            case ON_COOLDOWN -> lang.send(player, "command.dungeon.enter.on_cooldown");
-            case DIFFICULTY_NOT_FOUND -> lang.send(player, "command.dungeon.enter.difficulty_not_found",
-                    "difficulty", difficultyId);
-            case NOT_READY -> lang.send(player, "command.dungeon.enter.not_ready");
-        }
+        entry.enter(player, args[1], args.length >= 3 ? args[2] : null);
     }
 
     /** No está en un grupo formado — se le arma uno de un solo integrante, sin registrarlo en el manager. */
-    private Team soloTeam(Player player) {
-        return new Team(player.getUniqueId());
-    }
-
     public void useInstances(InstanceManager instances) {
         this.instances = instances;
     }

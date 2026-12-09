@@ -102,6 +102,8 @@ command:
       &7 • &9structure
       &7 • &5natural
       &7 • &binstance
+      &7 • &aportal
+      &7 • &enpc
     players_only: "&cOnly a player can open the editor."
     not_found: "&cDungeon '{id}' doesn't exist."
     create:
@@ -126,6 +128,21 @@ command:
       list_entry: "&7#{index} &f{dungeon} &7— {state} — leader: &f{leader}&7 — room: &f{room}"
       reset_usage: "&eUsage: /dungeonadmin instance reset <run-id|dungeon|all>"
       reset_ok: "&a✔ {count} run(s) closed."
+    portal:
+      usage: "&eUsage: /dungeonadmin portal <wand|set <id> <dungeon>|remove <id>|list>"
+      players_only: "&cOnly a player can use this command."
+      wand: "&aPortal wand in your inventory: left click marks one corner and right click the other."
+      no_selection: "&cMark both corners with the wand first, in this world."
+      set: "&a✔ Portal '{id}' saved: it opens the menu of '{dungeon}'."
+      removed: "&a✔ Portal '{id}' removed."
+      not_found: "&cThere is no portal '{id}'."
+      list_empty: "&7There are no portals."
+      list_entry: "&7• &f{id} &7→ {dungeon} &8({world} {min} — {max})"
+    npc:
+      usage: "&eUsage: /dungeonadmin npc <create <dungeon>|remove>"
+      created: "&a✔ NPC for '{id}' created where you stand."
+      removed: "&a✔ NPC removed."
+      none_near: "&cThere is no dungeon NPC within 4 blocks."
     forcestop:
       usage: "&eUsage: /dungeonadmin forcestop <id>"
       no_run: "&cThat dungeon has no active run."
@@ -250,6 +267,12 @@ natural:
   restart_needed: "&e⚠ Natural ruins changed: restart the server to apply them."
 
 gui:
+  entry:
+    title: "{name}"
+    info: |-
+      &7{min}-{max} players · ~{minutes} min
+      &7Choose the difficulty:
+    click: "&eClick to enter"
   common:
     previous: "&e« Previous"
     next: "&eNext »"
@@ -478,3 +501,10 @@ gui:
       level_players: "&7Level {level} · {min}-{max} players"
       rooms: "&7{rooms} room(s)"
       click_to_edit: "&eClick to edit"
+access:
+  wait_leader: "&eWait for your leader, &f{leader}&e: only they choose the difficulty."
+  wand:
+    name: "&6Portal wand"
+    lore: "&7Left: first corner · Right: second"
+    first: "&aFirst corner: {x} {y} {z}"
+    second: "&aSecond corner: {x} {y} {z}"
