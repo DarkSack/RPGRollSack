@@ -93,6 +93,10 @@ public class DungeonEngine {
     private java.util.function.IntSupplier reconnectSeconds = () -> 300;
     private java.util.function.Consumer<DungeonSession> allAway = session -> {
     };
+    private java.util.function.Consumer<DungeonSession> suspended = session -> {
+    };
+    private java.util.function.Consumer<DungeonSession> changed = session -> {
+    };
     private java.util.function.Consumer<DungeonSession> sessionEnded = session -> {
     };
 
@@ -199,6 +203,22 @@ public class DungeonEngine {
     /** Se avisa cuando se desconecta el último presente de una corrida instanciada (para suspenderla). */
     public void onAllAway(java.util.function.Consumer<DungeonSession> listener) {
         this.allAway = listener;
+    }
+
+    /** Se avisa al suspender una corrida instanciada, ya fuera de las activas: guarda su registro. */
+    public void onSuspended(java.util.function.Consumer<DungeonSession> listener) {
+        this.suspended = listener;
+    }
+
+    /** Se avisa cuando cambia lo que se guarda de una instanciada (checkpoint, miembros, reintentos, vidas). */
+    public void onSessionChanged(java.util.function.Consumer<DungeonSession> listener) {
+        this.changed = listener;
+    }
+
+    private void changed(DungeonSession session) {
+        if (session.placement() != null && session.state() == DungeonSessionState.RUNNING) {
+            changed.accept(session);
+        }
     }
 
     /** Se avisa al cerrarse una corrida instanciada, ya fuera de las activas: libera su parcela. */
@@ -360,27 +380,65 @@ public class DungeonEngine {
     public DungeonSession startInstanced(DungeonDefinition definition, DungeonDifficulty difficulty,
             List<UUID> members, InstancePlacement placement, int roomIndex) {
 
-        DungeonSession session = new DungeonSession(definition.id(), difficulty, members.stream()
-                .filter(memberId -> Bukkit.getPlayer(memberId) != null).toList(), clock, placement);
+        DungeonSession session = openInstanced(definition, difficulty, members, placement);
+        if (roomIndex == 0) {
+            fireDefinitionTrigger(definition, session, DungeonTrigger.DUNGEON_START, null, null);
+        }
+        enterRoomAt(session, definition, roomIndex);
+        return session;
+    }
+
+    /**
+     * Sigue una corrida suspendida en la sala del checkpoint, desde el principio de la sala, con los reintentos,
+     * vidas, daño y tiempo que se guardaron. No vuelve a lanzar {@code DUNGEON_START}.
+     */
+    public DungeonSession resumeInstanced(DungeonDefinition definition, DungeonDifficulty difficulty,
+            List<UUID> members, InstancePlacement placement, int roomIndex, int retriesUsed, int sharedLives,
+            long elapsedMillis, Map<UUID, Double> damage) {
+
+        DungeonSession session = openInstanced(definition, difficulty, members, placement);
+        session.restore(retriesUsed, sharedLives, damage, elapsedMillis);
+        enterRoomAt(session, definition, roomIndex);
+        return session;
+    }
+
+    /** Los desconectados entran como ausentes: se suman al volver, como en la reconexión. */
+    private DungeonSession openInstanced(DungeonDefinition definition, DungeonDifficulty difficulty,
+            List<UUID> members, InstancePlacement placement) {
+
+        DungeonSession session = new DungeonSession(definition.id(), difficulty, members, clock, placement);
         activeSessions.put(session.id(), session);
 
         if (definition.checkpointPolicy().sharedLives() && !definition.checkpointPolicy().unlimitedRetries()) {
             session.setSharedLivesRemaining(definition.checkpointPolicy().maxRetries());
         }
 
-        for (UUID memberId : session.partyMemberIds()) {
+        for (UUID memberId : members) {
             Player player = Bukkit.getPlayer(memberId);
-            if (player != null && session.returnLocation(memberId) == null) {
+            if (player == null) {
+                session.markAway(memberId, clock.getAsLong());
+            } else if (session.returnLocation(memberId) == null) {
                 Location back = ReturnPoint.pending(player);
                 session.rememberReturnLocation(memberId, back != null ? back : player.getLocation());
             }
         }
-
-        if (roomIndex == 0) {
-            fireDefinitionTrigger(definition, session, DungeonTrigger.DUNGEON_START, null, null);
-        }
-        enterRoomAt(session, definition, roomIndex);
         return session;
+    }
+
+    /**
+     * Guarda una instanciada para retomarla: fuera sus criaturas, los conectados a su punto de vuelta y deja de
+     * estar activa. No programa tareas: se usa también al apagar el servidor.
+     */
+    public void suspend(DungeonSession session) {
+
+        if (session.state() != DungeonSessionState.RUNNING || session.placement() == null) {
+            return;
+        }
+        session.setState(DungeonSessionState.SUSPENDED);
+        cleanupEntities(session);
+        onlinePartyMembers(session).forEach(player -> sendBack(player, session));
+        activeSessions.remove(session.id());
+        suspended.accept(session);
     }
 
     /** Un clic en la parcela se compara con las coordenadas que escribió el YAML. */
@@ -418,6 +476,7 @@ public class DungeonEngine {
         DungeonRoom room = roomOpt.get();
         session.enterRoom(roomIndex);
         session.setCheckpointRoomIndex(roomIndex);
+        changed(session);
 
         Location entryLocation = locate(session, room.entryPoint());
         for (Player player : onlinePartyMembers(session)) {
@@ -678,6 +737,7 @@ public class DungeonEngine {
         if (policy.sharedLives() && session.sharedLivesRemaining() >= 0) {
 
             session.decrementSharedLives();
+            changed(session);
 
             if (session.sharedLivesRemaining() <= 0) {
                 completeSession(session, definition, DungeonSessionState.FAILED);
@@ -810,6 +870,8 @@ public class DungeonEngine {
     /** Quien se fue era el último que jugaba, o el único que seguía en pie. */
     private void afterSomeoneWent(DungeonSession session, DungeonDefinition definition) {
 
+        changed(session);
+
         if (session.partyMemberIds().isEmpty()) {
             abandon(session, definition);
         } else if (session.allAway()) {
@@ -850,6 +912,12 @@ public class DungeonEngine {
         }
 
         session.markBack(playerId);
+        if (session.returnLocation(playerId) == null) {
+            Location back = ReturnPoint.pending(player);
+            if (back != null) {
+                session.rememberReturnLocation(playerId, back);
+            }
+        }
         int roomIndex = session.currentRoomIndex();
         if (session.deadPlayers().contains(playerId)) {
             session.markRevived(playerId);
@@ -890,7 +958,7 @@ public class DungeonEngine {
             case COMPLETED -> DungeonTrigger.DUNGEON_COMPLETE;
             case FAILED -> DungeonTrigger.DUNGEON_FAIL;
             case ABANDONED -> DungeonTrigger.DUNGEON_ABANDON;
-            case RUNNING -> null;
+            case RUNNING, SUSPENDED -> null;
         };
 
         if (trigger != null) {
@@ -940,6 +1008,9 @@ public class DungeonEngine {
         }
 
         Location returnLocation = session.returnLocation(player.getUniqueId());
+        if (returnLocation == null) {
+            returnLocation = ReturnPoint.pending(player);
+        }
         if (returnLocation != null && player.teleport(returnLocation)) {
             ReturnPoint.clear(player);
         }
@@ -953,7 +1024,11 @@ public class DungeonEngine {
 
         waitingQueues.clear();
 
-        for (DungeonSession session : activeSessions.values()) {
+        for (DungeonSession session : List.copyOf(activeSessions.values())) {
+            if (session.placement() != null) {
+                suspend(session);
+                continue;
+            }
             session.setState(DungeonSessionState.ABANDONED);
             cleanupEntities(session);
             onlinePartyMembers(session).forEach(player -> sendBack(player, session));

@@ -13,6 +13,7 @@ import com.sack.rpgroll.util.ComponentUtils;
 
 import net.kyori.adventure.bossbar.BossBar;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -29,6 +30,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.function.LongSupplier;
 
 /**
  * Las corridas instanciadas: cada grupo recibe una parcela del mundo de instancias, se pega allí la plantilla y,
@@ -51,9 +54,11 @@ public final class InstanceManager {
     private final Map<Integer, Set<UUID>> building = new HashMap<>();
     private final Map<String, Deque<Waiting>> queues = new HashMap<>();
     private final Map<UUID, Integer> plotOfSession = new HashMap<>();
+    private final SessionRecordStore records;
+    private final SuspendedRuns suspended;
 
     public InstanceManager(Plugin plugin, DungeonEngine engine, PlotRegistry plots, PlotBuilder builder,
-            InstancesConfig config, World world, LangManager lang) {
+            InstancesConfig config, World world, LangManager lang, SessionRecordStore records, LongSupplier clock) {
         this.plugin = plugin;
         this.engine = engine;
         this.plots = plots;
@@ -61,8 +66,30 @@ public final class InstanceManager {
         this.config = config;
         this.world = world;
         this.lang = lang;
+        this.records = records;
+        this.suspended = new SuspendedRuns(clock, config.resumeMinutes() * 60_000L);
         engine.useInstances(this::enter);
         engine.onSessionEnded(this::release);
+        engine.onAllAway(engine::suspend);
+        engine.onSuspended(this::suspended);
+        engine.onSessionChanged(this::changed);
+    }
+
+    /**
+     * Tras arrancar: las corridas guardadas cuya parcela quedó reservada esperan a su grupo; el resto no se puede
+     * retomar y se borra.
+     */
+    public void restore(List<SessionRecord> saved) {
+        for (SessionRecord record : saved) {
+            boolean reserved = plots.get(record.plotIndex())
+                    .filter(p -> p.state() == PlotState.RESERVED && record.sessionId().equals(p.sessionId()))
+                    .isPresent();
+            if (reserved) {
+                suspended.add(record);
+            } else {
+                records.delete(record.sessionId());
+            }
+        }
     }
 
     /** El motor ya comprobó tamaño del grupo, dificultad, cooldown y que la mazmorra se puede jugar. */
@@ -99,12 +126,22 @@ public final class InstanceManager {
     }
 
     private void build(Plot plot, Team team, DungeonDefinition definition, DungeonDifficulty difficulty) {
-
         List<UUID> members = List.copyOf(team.members());
-        building.put(plot.index(), new HashSet<>(members));
-
         // El punto de vuelta se guarda ya: si el servidor cae mientras se pega, al volver cada uno sale aquí.
         online(members).forEach(ReturnPoint::save);
+        build(plot, members, definition,
+                placement -> engine.startInstanced(definition, difficulty, members, placement, 0), () -> {
+                });
+    }
+
+    /**
+     * Pega la parcela con una barra de avance para el grupo y, al terminar, arranca la corrida con {@code starter}.
+     * Si para entonces no queda nadie conectado, o la corrida se cierra al empezar, la parcela queda libre.
+     */
+    private void build(Plot plot, List<UUID> members, DungeonDefinition definition,
+            Function<InstancePlacement, DungeonSession> starter, Runnable started) {
+
+        building.put(plot.index(), new HashSet<>(members));
 
         BossBar bar = BossBar.bossBar(lang.component("engine.instance.building", "percent", 0), 0f,
                 BossBar.Color.BLUE, BossBar.Overlay.PROGRESS);
@@ -116,11 +153,13 @@ public final class InstanceManager {
         }, () -> {
             building.remove(plot.index());
             online(members).forEach(player -> player.hideBossBar(bar));
-            start(plot, definition, difficulty, members);
+            start(plot, definition, members, starter);
+            started.run();
         });
     }
 
-    private void start(Plot plot, DungeonDefinition definition, DungeonDifficulty difficulty, List<UUID> members) {
+    private void start(Plot plot, DungeonDefinition definition, List<UUID> members,
+            Function<InstancePlacement, DungeonSession> starter) {
 
         if (online(members).isEmpty()) {
             free(plot.index(), definition);
@@ -129,7 +168,7 @@ public final class InstanceManager {
 
         InstancePlacement placement = InstancePlacement.of(world, definition.bounds(),
                 plot.originX(config.plotSpacing()), plot.originZ());
-        DungeonSession session = engine.startInstanced(definition, difficulty, members, placement, 0);
+        DungeonSession session = starter.apply(placement);
 
         // Una sala rota cierra la corrida dentro de startInstanced, antes de apuntar la parcela.
         if (engine.session(session.id()).isEmpty()) {
@@ -141,6 +180,95 @@ public final class InstanceManager {
         plots.save();
         plotOfSession.put(session.id(), plot.index());
         tickets(plot, true);
+        changed(session);
+    }
+
+    // ============ Suspender y retomar ============
+
+    /** Lo que se guarda cambió: el registro en disco sigue a la corrida por si el servidor cae. */
+    private void changed(DungeonSession session) {
+        Integer index = plotOfSession.get(session.id());
+        if (index != null) {
+            records.save(recordOf(session, index));
+        }
+    }
+
+    private static SessionRecord recordOf(DungeonSession session, int plotIndex) {
+        return new SessionRecord(session.id(), session.dungeonId(), session.difficulty().id(), plotIndex,
+                session.partyMemberIds(), session.checkpointRoomIndex(), session.retriesUsed(),
+                session.sharedLivesRemaining(), session.elapsedMillis(), session.damageContribution());
+    }
+
+    /** El motor ya la suspendió: la parcela queda reservada para el grupo. */
+    private void suspended(DungeonSession session) {
+
+        Integer index = plotOfSession.remove(session.id());
+        if (index == null) {
+            return;
+        }
+        plots.get(index).ifPresent(plot -> tickets(plot, false));
+        plots.setState(index, PlotState.RESERVED, session.id());
+        plots.save();
+        SessionRecord record = recordOf(session, index);
+        records.save(record);
+        suspended.add(record);
+    }
+
+    /** Entra un miembro de una corrida suspendida: se vuelve a pegar su parcela y sigue en el checkpoint. */
+    public boolean tryResume(Player who) {
+        Optional<SessionRecord> record = suspended.claim(who.getUniqueId());
+        record.ifPresent(r -> resume(who, r));
+        return record.isPresent();
+    }
+
+    public void resume(Player who, SessionRecord record) {
+
+        DungeonDefinition definition = engine.getDungeonManager().get(record.dungeonId())
+                .filter(DungeonDefinition::instanced).orElse(null);
+        Plot plot = plots.get(record.plotIndex()).filter(p -> record.sessionId().equals(p.sessionId())).orElse(null);
+        records.delete(record.sessionId());
+        if (definition == null || plot == null) {
+            if (plot != null) {
+                plots.release(plot.index());
+                plots.save();
+            }
+            return;
+        }
+        DungeonDifficulty difficulty = definition.difficulty(record.difficultyId())
+                .orElse(definition.difficulties().get(0));
+
+        // Si entró dentro del mundo de instancias, espera fuera mientras se pega.
+        if (world.equals(who.getWorld())) {
+            Location back = ReturnPoint.pending(who);
+            if (back != null) {
+                who.teleport(back);
+            }
+        }
+
+        plots.setState(plot.index(), PlotState.BUILDING, record.sessionId());
+        plots.save();
+        build(plot, record.members(), definition, placement -> engine.resumeInstanced(definition, difficulty,
+                record.members(), placement, record.checkpointRoomIndex(), record.retriesUsed(),
+                record.sharedLivesRemaining(), record.elapsedMillis(), record.damageContribution()), () -> {
+                });
+    }
+
+    /** Latido de un segundo: las suspendidas que vencieron se abandonan sin premio ni enfriamiento. */
+    public void tick() {
+        for (SessionRecord record : suspended.expire()) {
+            records.delete(record.sessionId());
+            Optional<Plot> plot = plots.get(record.plotIndex())
+                    .filter(p -> record.sessionId().equals(p.sessionId()));
+            if (plot.isPresent()) {
+                Optional<DungeonDefinition> definition = engine.getDungeonManager().get(record.dungeonId());
+                if (definition.isPresent()) {
+                    free(record.plotIndex(), definition.get());
+                } else {
+                    plots.release(record.plotIndex());
+                    plots.save();
+                }
+            }
+        }
     }
 
     /** La corrida terminó: la parcela queda libre y entra el siguiente de la cola. */
@@ -150,6 +278,7 @@ public final class InstanceManager {
         if (index == null) {
             return;
         }
+        records.delete(session.id());
         Plot plot = plots.get(index).orElse(null);
         if (plot != null) {
             tickets(plot, false);

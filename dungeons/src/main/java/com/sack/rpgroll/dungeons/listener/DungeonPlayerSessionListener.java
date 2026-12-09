@@ -2,6 +2,7 @@ package com.sack.rpgroll.dungeons.listener;
 
 import com.sack.rpgroll.dungeons.engine.DungeonEngine;
 import com.sack.rpgroll.dungeons.engine.ReturnPoint;
+import com.sack.rpgroll.dungeons.instance.InstanceManager;
 import com.sack.rpgroll.dungeons.player.DungeonPlayerStateManager;
 import com.sack.rpgroll.guilds.team.TeamManager;
 
@@ -26,12 +27,20 @@ public class DungeonPlayerSessionListener implements Listener {
     private final DungeonEngine engine;
     private final TeamManager teamManager;
     private final DungeonPlayerStateManager stateManager;
+    /** Nulo sin mazmorras instanciadas. */
+    private final InstanceManager instances;
 
     public DungeonPlayerSessionListener(DungeonEngine engine, TeamManager teamManager,
             DungeonPlayerStateManager stateManager) {
+        this(engine, teamManager, stateManager, null);
+    }
+
+    public DungeonPlayerSessionListener(DungeonEngine engine, TeamManager teamManager,
+            DungeonPlayerStateManager stateManager, InstanceManager instances) {
         this.engine = engine;
         this.teamManager = teamManager;
         this.stateManager = stateManager;
+        this.instances = instances;
     }
 
     /** Vuelve a tiempo a su corrida o, si el servidor se cayó con el jugador dentro, a donde estaba. */
@@ -40,6 +49,12 @@ public class DungeonPlayerSessionListener implements Listener {
 
         Player player = event.getPlayer();
         engine.onRejoin(player);
+
+        // Su corrida estaba suspendida: se retoma; mientras se pega, espera en su punto de vuelta.
+        if (instances != null && engine.findSessionByPlayer(player.getUniqueId()).isEmpty()
+                && instances.tryResume(player)) {
+            return;
+        }
         Location back = pendingReturn(player);
 
         // Si entra muerto, el punto espera a que reaparezca.

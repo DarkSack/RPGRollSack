@@ -242,16 +242,17 @@ final class EngineFixture implements AutoCloseable {
         DungeonReviveConfig revive = DungeonReviveConfig.none();
         List<DungeonLootEntry> loot = List.of(PRIZE);
         DungeonInstanceSpec instance = null;
+        String id = "crypt";
 
         private Dungeon(List<DungeonRoom> rooms) {
             this.rooms = rooms;
         }
 
         DungeonDefinition build() {
-            DungeonDefinition definition = new DungeonDefinition("crypt", "misc", "Cripta", null, "", 1, 1, 1, 5, 0,
+            DungeonDefinition definition = new DungeonDefinition(id, "misc", "Cripta", null, "", 1, 1, 1, 5, 0,
                     true, List.of(), at(0), bounds, rooms, List.of(difficulty),
                     DungeonCheckpointPolicy.defaultPolicy(), revive, loot, Map.of(), instance);
-            when(manager.get("crypt")).thenReturn(Optional.of(definition));
+            when(manager.get(id)).thenReturn(Optional.of(definition));
             return definition;
         }
     }

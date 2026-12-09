@@ -29,7 +29,7 @@ public class DungeonSession {
     private final DungeonDifficulty difficulty;
     private final List<UUID> partyMemberIds;
     private final Map<UUID, Location> returnLocations = new LinkedHashMap<>();
-    private final long startedAtMillis;
+    private long startedAtMillis;
     /** Nula en sitio fijo. */
     private final InstancePlacement placement;
 
@@ -156,6 +156,19 @@ public class DungeonSession {
 
     public long startedAtMillis() {
         return startedAtMillis;
+    }
+
+    /** Tiempo jugado; tras retomar incluye lo jugado antes de suspender, no el tiempo suspendida. */
+    public long elapsedMillis() {
+        return clock.getAsLong() - startedAtMillis;
+    }
+
+    /** Al retomar una corrida suspendida: lo que se guardó de ella. */
+    public void restore(int retries, int sharedLives, Map<UUID, Double> damage, long elapsedMillis) {
+        this.retriesUsed = retries;
+        this.sharedLivesRemaining = sharedLives;
+        this.damageContribution.putAll(damage);
+        this.startedAtMillis = clock.getAsLong() - elapsedMillis;
     }
 
     public DungeonSessionState state() {

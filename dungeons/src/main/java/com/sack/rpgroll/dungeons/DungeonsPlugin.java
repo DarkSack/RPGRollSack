@@ -30,6 +30,8 @@ import com.sack.rpgroll.dungeons.instance.InstanceWorld;
 import com.sack.rpgroll.dungeons.instance.InstancesConfig;
 import com.sack.rpgroll.dungeons.instance.PlotRegistry;
 import com.sack.rpgroll.dungeons.instance.InstanceManager;
+import com.sack.rpgroll.dungeons.instance.SessionRecord;
+import com.sack.rpgroll.dungeons.instance.SessionRecordStore;
 import com.sack.rpgroll.dungeons.instance.TemplatePlotBuilder;
 import com.sack.rpgroll.dungeons.instance.TemplateStore;
 import com.sack.rpgroll.dungeons.listener.DungeonObjectiveListener;
@@ -90,6 +92,8 @@ public class DungeonsPlugin extends JavaPlugin {
     private PlotRegistry plotRegistry;
     private TemplateStore templateStore;
     private InstanceManager instanceManager;
+    private SessionRecordStore sessionRecords;
+    private List<SessionRecord> savedRuns = List.of();
     private World instanceWorld;
 
     @Override
@@ -131,7 +135,12 @@ public class DungeonsPlugin extends JavaPlugin {
         if (instanceWorld != null) {
             instanceManager = new InstanceManager(this, engine, plotRegistry, new TemplatePlotBuilder(this,
                     templateStore, plotRegistry, instanceWorld, instancesConfig), instancesConfig, instanceWorld,
-                    langManager);
+                    langManager, sessionRecords, System::currentTimeMillis);
+            instanceManager.restore(savedRuns);
+            if (!savedRuns.isEmpty()) {
+                getLogger().info("✔ " + savedRuns.size() + " corrida(s) instanciada(s) esperan a su grupo para"
+                        + " retomarse.");
+            }
         }
 
         chatPromptManager = new ChatPromptManager(this, langManager);
@@ -143,9 +152,12 @@ public class DungeonsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(
                 new DungeonProtectionListener(engine, () -> getConfig().getBoolean("protect-blocks", true)), this);
         getServer().getPluginManager().registerEvents(
-                new DungeonPlayerSessionListener(engine, teamManager, stateManager), this);
+                new DungeonPlayerSessionListener(engine, teamManager, stateManager, instanceManager), this);
 
         getServer().getScheduler().runTaskTimer(this, new DungeonSessionTask(engine), TICK_INTERVAL, TICK_INTERVAL);
+        if (instanceManager != null) {
+            getServer().getScheduler().runTaskTimer(this, instanceManager::tick, 20L, 20L);
+        }
 
         siteStore = new SiteStore(getDataFolder().toPath().resolve("data").resolve("naturals"),
                 task -> getServer().getScheduler().runTaskAsynchronously(this, task), getLogger());
@@ -180,7 +192,10 @@ public class DungeonsPlugin extends JavaPlugin {
         instancesConfig = InstancesConfig.from(YamlConfiguration.loadConfiguration(file));
         plotRegistry = new PlotRegistry(getDataFolder().toPath().resolve("instances").resolve("plots.yml"),
                 instancesConfig);
-        plotRegistry.recoverAfterStart(Set.of());
+        sessionRecords = new SessionRecordStore(getDataFolder().toPath().resolve("instances").resolve("sessions"));
+        savedRuns = sessionRecords.loadAll();
+        plotRegistry.recoverAfterStart(savedRuns.stream().map(SessionRecord::sessionId)
+                .collect(java.util.stream.Collectors.toSet()));
         templateStore = new TemplateStore(getDataFolder().toPath().resolve("instances").resolve("templates"),
                 BlockSources::read);
 
