@@ -77,7 +77,8 @@ import java.util.random.RandomGenerator;
 
 public class DungeonsPlugin extends JavaPlugin {
 
-    private static final List<String> DIRECTORIES = List.of("dungeons", "structures", "naturals");
+    private static final List<String> DIRECTORIES = List.of("dungeons", "structures", "naturals",
+            "instances/templates");
     private static final long TICK_INTERVAL = 20L;
 
     private DungeonManager dungeonManager;
@@ -348,8 +349,11 @@ public class DungeonsPlugin extends JavaPlugin {
 
         String[] info = metaFor(name);
 
-        com.sack.rpgroll.common.command.BrigadierCommands.register(this, name, info[0],
-                info[1].isEmpty() ? null : info[1], executor);
+        // /rpgdungeons por si otro plugin ya ocupa /dungeon.
+        List<String> aliases = name.equals("dungeon") ? List.of("rpgdungeons") : List.of();
+        com.sack.rpgroll.common.command.BrigadierCommands.register(this, name, info[0], aliases, executor,
+                executor instanceof org.bukkit.command.TabCompleter completer ? completer : null,
+                info[1].isEmpty() ? null : info[1]);
     }
 
     /**

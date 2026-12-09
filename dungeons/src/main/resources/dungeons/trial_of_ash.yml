@@ -1,12 +1,17 @@
-# Ejemplo mínimo: solo "id" es obligatorio, todo lo demás usa sus valores
-# por defecto salvo lo que se especifique aquí. Compará con goblin_den.yml
-# (ejemplo completo con 3 salas, oleadas, jefe y loot) para ver el rango
-# de complejidad soportado.
+# Ejemplo de mazmorra instanciada: cada jugador juega en su propia copia, construida
+# desde instances/templates/trial_of_ash.nbt (generada por tools/dungeons/ceniza.py)
+# en el mundo de instancias. Las coordenadas de lobby, bounds y salas están escritas
+# en la construcción original: la esquina mínima de bounds es la (0, 0, 0) de la
+# plantilla. Compará con goblin_den.yml (de sitio fijo, con 3 salas, oleadas, jefe y
+# loot) para ver el rango de complejidad soportado.
 id: trial_of_ash
+mode: instanced
+time-limit: 15m
+max-instances: 3
 category: trial
 display-name: "&6Prueba de Ceniza"
 icon: NETHERRACK
-description: "Una prueba corta de una sola sala, pensada para un jugador."
+description: "Una prueba corta en una arena de piedra negra, pensada para un jugador."
 recommended-level: 5
 estimated-minutes: 5
 min-players: 1
@@ -17,29 +22,29 @@ tags: [trial, solo]
 
 lobby:
   world: world
-  x: 0
-  y: 64
-  z: 100
+  x: 0.5
+  y: 61
+  z: 85.5
   yaw: 0
   pitch: 0
 
 bounds:
   world: world
-  min-x: -15
-  min-y: 50
-  min-z: 85
-  max-x: 15
-  max-y: 80
-  max-z: 115
+  min-x: -12
+  min-y: 60
+  min-z: 80
+  max-x: 12
+  max-y: 71
+  max-z: 120
 
 rooms:
   - id: sala_unica
     type: COMBAT
     entry:
       world: world
-      x: 0
-      y: 64
-      z: 100
+      x: 0.5
+      y: 61
+      z: 104.5
     waves:
       - id: wave1
         mobs:

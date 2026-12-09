@@ -3,6 +3,7 @@ package com.sack.rpgroll.dungeons.engine;
 import com.sack.rpgroll.dungeons.core.DungeonDefinition;
 import com.sack.rpgroll.dungeons.core.DungeonLootEntry;
 import com.sack.rpgroll.dungeons.core.DungeonParser;
+import com.sack.rpgroll.dungeons.core.DungeonRoom;
 import com.sack.rpgroll.dungeons.core.DungeonValidator;
 import com.sack.rpgroll.dungeons.core.LootType;
 import com.sack.rpgroll.dungeons.registry.BuiltinDungeonActions;
@@ -33,6 +34,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
@@ -56,7 +58,7 @@ class BundledContentTest {
         try (EngineFixture fx = new EngineFixture()) {
             BuiltinDungeonActions.registerAll(fx.actions, mock(Plugin.class));
             DungeonValidator validator = new DungeonValidator(mob -> true, world -> true, item -> true,
-                    fx.actions::knows);
+                    fx.actions::knows, BundledContentTest::templateSize, 1024);
             assertEquals(List.of(), validator.validate(definition).stream()
                     .map(problem -> problem.key() + " " + List.of(problem.args())).toList());
         }
@@ -66,6 +68,59 @@ class BundledContentTest {
                 assertTrue(entry.reference().contains("{player}"), entry.reference());
             }
         }
+    }
+
+    /** Ancho, alto y largo de una plantilla de recursos, leídos de la lista {@code size} del .nbt. */
+    static Optional<int[]> templateSize(DungeonDefinition definition) {
+        Path file = Path.of("src/main/resources/instances/templates", definition.instance().template());
+        if (!Files.isRegularFile(file)) {
+            return Optional.empty();
+        }
+        try (var in = new java.util.zip.GZIPInputStream(Files.newInputStream(file))) {
+            byte[] nbt = in.readAllBytes();
+            byte[] marker = { 9, 0, 4, 's', 'i', 'z', 'e', 3, 0, 0, 0, 3 };
+            for (int i = 0; i + marker.length + 12 <= nbt.length; i++) {
+                if (java.util.Arrays.equals(nbt, i, i + marker.length, marker, 0, marker.length)) {
+                    var size = java.nio.ByteBuffer.wrap(nbt, i + marker.length, 12);
+                    return Optional.of(new int[] { size.getInt(), size.getInt(), size.getInt() });
+                }
+            }
+            return Optional.empty();
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    private static DungeonDefinition bundled(String id) {
+        return new DungeonParser().parse(YamlConfiguration.loadConfiguration(
+                new File("src/main/resources/dungeons/" + id + ".yml")));
+    }
+
+    @Test
+    void trialOfAshIsInstancedAndPlayable() {
+
+        DungeonDefinition definition = bundled("trial_of_ash");
+
+        assertTrue(definition.instanced());
+        assertEquals(Optional.of(List.of(25, 12, 41)),
+                templateSize(definition).map(size -> List.of(size[0], size[1], size[2])));
+        try (EngineFixture fx = new EngineFixture()) {
+            BuiltinDungeonActions.registerAll(fx.actions, mock(Plugin.class));
+            DungeonValidator validator = new DungeonValidator(mob -> true, world -> true, item -> true,
+                    fx.actions::knows, BundledContentTest::templateSize, 1024);
+            assertEquals(List.of(), validator.validate(definition).stream().filter(p -> p.blocking())
+                    .map(problem -> problem.key() + " " + List.of(problem.args())).toList());
+        }
+        for (DungeonRoom room : definition.rooms()) {
+            assertTrue(definition.bounds().containsBlock(room.entryPoint()), room.id());
+        }
+        assertTrue(definition.bounds().containsBlock(definition.lobbyPoint()));
+    }
+
+    @Test
+    void goblinDenStaysFixed() {
+        assertFalse(bundled("goblin_den").instanced());
+        assertNull(bundled("goblin_den").instance());
     }
 
     private static Set<String> keys(String locale) {
