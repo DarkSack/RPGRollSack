@@ -219,6 +219,7 @@ engine:
   instance:
     building: "Preparando a masmorra: {percent}%"
     time_left: "Tempo restante: {time}"
+    time_up: "&cO tempo acabou: a masmorra se fecha."
   queue:
     your_turn: "&aÉ a vez do seu grupo entrar em "
 

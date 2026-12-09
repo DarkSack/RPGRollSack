@@ -329,6 +329,8 @@ class InstanceManagerTest {
         assertNull(fx.session(def));
         assertEquals(DungeonSessionState.FAILED, session.state());
         assertEquals(PlotState.FREE, plots.get(0).orElseThrow().state());
+        // Banco: sin aviso, el jugador salía de la mazmorra sin saber por qué.
+        verify(fx.lang).send(a, "engine.instance.time_up");
     }
 
     @Test

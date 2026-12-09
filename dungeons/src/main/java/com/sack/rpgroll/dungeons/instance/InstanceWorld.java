@@ -12,13 +12,19 @@ public final class InstanceWorld {
     private InstanceWorld() {
     }
 
+    /** FLAT con los ajustes del preset «El vacío»: sin ellos el servidor registra «No key layers» al crearlo. */
+    static WorldCreator creator(String name) {
+        return new WorldCreator(name).generator(new VoidGenerator()).type(WorldType.FLAT).generateStructures(false)
+                .generatorSettings("{\"layers\":[{\"block\":\"minecraft:air\",\"height\":1}],"
+                        + "\"biome\":\"minecraft:the_void\"}");
+    }
+
     /** Lo carga, o lo crea vacío si no existe. Se llama en {@code onEnable}, antes de que entre nadie. */
     public static World ensure(Server server, InstancesConfig config) {
 
         World world = server.getWorld(config.world());
         if (world == null) {
-            world = server.createWorld(new WorldCreator(config.world()).generator(new VoidGenerator())
-                    .type(WorldType.FLAT).generateStructures(false));
+            world = server.createWorld(creator(config.world()));
         }
         if (world == null) {
             return null;

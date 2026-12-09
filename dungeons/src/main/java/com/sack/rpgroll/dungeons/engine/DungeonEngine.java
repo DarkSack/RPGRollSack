@@ -948,6 +948,7 @@ public class DungeonEngine {
 
         long remaining = limit - session.elapsedMillis();
         if (remaining <= 0) {
+            onlinePartyMembers(session).forEach(player -> lang.send(player, "engine.instance.time_up"));
             completeSession(session, definition, DungeonSessionState.FAILED);
             return;
         }

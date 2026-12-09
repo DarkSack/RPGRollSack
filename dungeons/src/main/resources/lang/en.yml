@@ -219,6 +219,7 @@ engine:
   instance:
     building: "Preparing the dungeon: {percent}%"
     time_left: "Time left: {time}"
+    time_up: "&cTime is up: the dungeon closes."
   queue:
     your_turn: "&aIt's your party's turn to enter "
 
