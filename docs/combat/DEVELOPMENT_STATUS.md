@@ -135,6 +135,60 @@ lee `CONT`, `GAME_PORT` y `RCON_PORT` del entorno.
 El banco encontró un fallo, ya arreglado: los ataques especiales se llamaban siempre como su clave (`technique`,
 `heavy`) aunque el YAML les diera `id`. Ahora se respeta el `id` (con prueba en MovesetParserTest).
 
+Segunda pasada el 2026-12-09, mismo banco y mismos jars; dos bots (`Maestro` ataca y `Diana` hace de blanco
+jugador). 10 de 10 comprobaciones pasan (`scripts/qa04b.js`, `resultados/qa04b.json`):
+
+| Qué | Cómo | Resultado |
+|---|---|---|
+| Tope por minuto | Mandoble con Fuerza V contra cuatro zombis con IA de 100 de vida (150 cada uno) en 34 s | 400,4 de experiencia |
+| Spawner | Zombi salido de un bloque generador, un golpe de 6,54 | 2 de experiencia (la cuenta redondea; sin el ×0,25 serían 7) |
+| Espada ígnea | F contra Diana | `flame_crescent` le pone Quemadura de Effects |
+| Lanza glaciar | F contra Diana | `frost_lance`: Lentitud III siempre y Congelación de Effects |
+| Katana del viento | F contra un zombi a 6 bloques | `gale_draw` lo alcanza y el servidor manda al jugador 1,8 hacia delante |
+| Dagas sombrías | F de frente y por la espalda | `umbral_strike` 8,06 y 24,19 (×3,00); el zombi queda ciego |
+| Martillo sísmico | Cuatro zombis alrededor, uno detrás a 4 bloques | `tremor` golpea a los cuatro y los deja lentos |
+| Espadón del vacío | Zombis con IA a 4 bloques delante y 3 detrás | `void_maelstrom` golpea a los dos y los acerca (de 64,5 a 61,9 y de 57,5 a 61,3) |
+| Maza del guardián | Diana en guardia con la katana | Un golpe normal: BLOCK (stamina 6,9); la técnica: BREAK (stamina 95,2) |
+| Escudo ancestral | Parry a un puñetazo de Diana y contraataque | `ancestral_wave` hace 11,24 y cura 2,91 (25 % = 2,81, con la vida del core) |
+
+Lo que quedaba de la 0.2 con bots, el mismo día (`scripts/qa02b.js`, `resultados/qa02b.json`), 4 de 4:
+
+| Qué | Cómo | Resultado |
+|---|---|---|
+| Hacha contra el escudo ligero | Hacha de hierro vanilla contra la guardia alta | Escudo desarmado 120 ticks (100 × 1,2) |
+| Hacha contra el escudo pesado | Igual | 50 ticks (100 × 0,5) |
+| Durabilidad de la guardia | Katana en guardia, un puñetazo parado | El daño del ítem pasa de 0 a 1 |
+| Escudo en la mano izquierda | Espada larga en la derecha y escudo vanilla en la izquierda | BLOCK con stamina 10,5 y, al subirlo justo, PARRY |
+
+No hizo falta cambiar código: los fallos de la primera pasada eran del banco (trampas de abajo). `qa04.js` repetido
+después: 12 de 12. Antes de borrar los archivos de maestría, su reinicio contestó «Podrás volver a reiniciarlo en
+7.8 h»: la espera de 24 h del día anterior sobrevivió al reinicio del servidor.
+
+Cliente real (Minecraft 26.3 de Sack, manejado por Claude con permiso de Sack), el 2026-12-09, con el banco en Paper
+26.3 build 262; antes se guardó una copia del mundo de 26.1.2 y después se restauró.
+
+**Fallo encontrado y arreglado:** en 26.3 ningún arma de Combat se podía crear (`/rpgcombat give` →
+`NoSuchFieldError: DataComponentTypes ... SWING_ANIMATION` en `WeaponItems.create`). 26.3 renombró el componente
+`swing_animation` a `attack_animation`, y Combat se compila contra la API de 26.1. Ahora `SwingComponent` lo busca
+por su clave en el registro (primero el nombre nuevo), con `SwingComponentTest`. Comprobado en los dos: la lanza lleva
+`attack_animation {stab, 8}` en 26.3 y `swing_animation {stab, 8}` en 26.1.2. La katana no enseña el componente en
+ninguno porque su `whack 6` es el valor por defecto del ítem. Con el jar nuevo, `qa04.js` en 26.1.2 da 12 de 12.
+
+| Qué | Cómo | Resultado |
+|---|---|---|
+| Tecla F real | Espada larga con maestría 5, F contra un zombi | Sale `crescent` (7,28 → 15,16), brazo y partículas de barrido; el arma sigue en la derecha |
+| Recarga en la barra | F otra vez enseguida | «Técnica lista en 9.4 s» |
+| Técnica bloqueada | Maestría 1, F | Aviso en el chat y el arma no se mueve |
+| Sonido | Subtítulos activados un momento (luego se dejaron como estaban) | «Ataque con barrido» al lanzar la técnica |
+| Esquiva | Doble toque de A con la katana | El jugador se mueve 3,9 bloques a la izquierda (un toque de andar: 0,2) |
+| Chakram en vuelo | Clic derecho al aire | El `ItemDisplay` gira (tres fotogramas con caras distintas) y la ranura enseña la recarga |
+| Chakram contra una puerta | Clic derecho mirando una puerta de roble | La puerta se abre y no sale ningún chakram |
+| Tecla Q | Espada larga en la mano, Q | El arma cae, la mano queda vacía y no sale ningún golpe |
+
+Sin probar con el cliente, porque la herramienta no puede mantener pulsado el clic derecho ni sostener Mayús mientras
+pulsa F: la guardia del arma a la vista, la guardia rota que baja sola, el parry con su sonido, y agachado + F.
+Detalle menor: la barra escribe «9.4 s» con punto, no con coma.
+
 Trampas del banco, para la próxima vez:
 
 - `team` lo cambia RPGRoll-Guilds: por RCON hay que escribir `minecraft:team`, y `join` acepta un solo nombre.
@@ -168,25 +222,23 @@ Trampas del banco, para la próxima vez:
   el empujón las saca del alcance.
 - El core (RPGRoll) cambia la vida que se pierde: sus defensas van después de Combat. `qadefensa.js` espera un
   servidor sin core.
+- El core da a los jugadores un 10 % de evasión: un golpe a un bot puede salir con daño 0 y la barra «¡Evadiste el
+  golpe!». Sin daño no hay efectos ni cura; las pruebas contra jugadores repiten el golpe.
+- RCON recorta el NBT largo con «...»: para leer la durabilidad hay que pedir el componente
+  (`SelectedItem.components."minecraft:damage"`).
+- Otro plugin del banco registra su propio `/item`, que solo acepta jugadores: por RCON hay que escribir
+  `minecraft:item replace`. Hasta el 2026-12-09, `c.js` no vaciaba la mano izquierda por esto.
+- `/rpgcombat mastery <familia>` enseña la experiencia redondeada a enteros.
+- La espera del reinicio del árbol se guarda en `mastery/<uuid>.yml`: `qa04.js` borra esa carpeta antes de entrar.
 
 ## Banco de pruebas pendiente
 
-000. **Maestrías y técnicas (0.4) con un cliente real.** La tecla F de verdad (los bots mandan el paquete), el
-     sonido y la barra de la técnica, y la espera de 24 h del reinicio con puntos puestos. Con bots falta: el tope de
-     400 por minuto, las criaturas de spawner y las armas especiales que no se probaron (espada ígnea, katana del
-     viento, martillo sísmico, lanza glaciar, dagas sombrías, espadón del vacío, maza del guardián y el contraataque
-     del escudo ancestral).
-00. **Distancia y báculo (0.3) con un cliente real.** Cómo se ve el chakram girando en vuelo, que el clic derecho
-    en un bloque que se usa (una puerta) no lo lance, y la recarga del ítem en la barra.
-0. **Defensa (0.2) con un cliente real.** Que el arma propia se levante con el clic derecho y se vea en guardia;
-   que la guardia rota baje sola; que la esquiva mueva al jugador (los bots no aplican la velocidad); el sonido y las
-   partículas. Con bots falta: el hacha que desarma el escudo (`axe-disable`), la durabilidad que gasta la guardia
-   del arma y un escudo en la mano izquierda.
-1. 26.3 con un cliente de verdad (los bots no entran en 26.3).
-2. Tirar un ítem con la tecla Q con un cliente real: el cliente también mueve el brazo. Con un arma de Combat en la
-   mano no debería pasar nada: al tirarla, la mano queda vacía.
-3. GrimAC y otros anticheat.
-4. Región protegida (WorldGuard), maza cayendo y que el arma se rompa en plena preparación.
+0. **Lo que una persona tiene que mirar en su cliente** (2026-12-09 se hizo el resto, ver arriba): agachado + F
+   cambia de mano; el arma propia se levanta con el clic derecho y se ve en guardia; la guardia rota baja sola; el
+   parry con su sonido y partículas; la espera de 24 h del reinicio del árbol vista desde el juego.
+1. 26.3 con bots (mineflayer no entra en 26.3): lo de arriba se probó en 26.3 solo con el cliente.
+2. GrimAC y otros anticheat.
+3. Región protegida (WorldGuard), maza cayendo y que el arma se rompa en plena preparación.
 
 ## Antes de vender
 

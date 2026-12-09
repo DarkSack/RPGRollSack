@@ -8,7 +8,7 @@ local; el detalle está en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 | Qué | Estado |
 |---|---|
 | Paper 26.1.x | Probado en 26.1.2 con bots |
-| Paper 26.3 | Arranque limpio y comandos por RCON. Falta jugar con un cliente |
+| Paper 26.3 | Arranque, comandos por RCON y cliente real el 2026-12-09 (técnica, esquiva, chakram, tecla Q). Desde ese día el movimiento del brazo se busca por clave: 26.3 lo llama `attack_animation` |
 | Java | 25 |
 | Folia, Spigot | No |
 | Cliente Java | Vanilla, sin mods. Probado con bots, no con un cliente real |

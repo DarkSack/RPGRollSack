@@ -69,8 +69,8 @@ public final class WeaponItems {
         });
 
         Moveset.Swing swing = weapon.family().swing();
-        if (swing != null) {
-            item.setData(DataComponentTypes.SWING_ANIMATION, SwingAnimation.swingAnimation()
+        if (swing != null && SwingComponent.type() != null) {
+            item.setData(SwingComponent.type(), SwingAnimation.swingAnimation()
                     .type(SwingAnimation.Animation.valueOf(swing.type().toUpperCase(Locale.ROOT)))
                     .duration(swing.duration()));
         }
