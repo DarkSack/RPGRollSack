@@ -70,24 +70,35 @@ Rutas desde `dungeons/src/main/java/com/sack/rpgroll/dungeons/`.
 
 Arreglados D01–D15 y D18–D24, con `/dungeonadmin validate [id]`. En `main` desde el 2026-12-05 (commit
 1e95cabf, rebasado sobre 43f6fe04). Publicados como **1.1.12** el 2026-12-05: tienda, docs y GitHub (ver
-`docs/dungeons/CHANGELOG.md`); sin desplegar en el servidor main. 124 pruebas automáticas en verde,
+`docs/dungeons/CHANGELOG.md`) y desplegados en el servidor main ese mismo día. 124 pruebas automáticas en verde,
 repetidas tras el rebase. Banco con bots
 (`E:\Dev\scratchpad\dungeons-qa-20261204`, Paper 26.1.2, jars de desarrollo): 39 de 39, ver su `CONTINUAR.md`.
 Sin probar con el cliente real ni en 26.3.
 
-**Fase 2 (2026-12-08): ruinas naturales, versión 1.2.0, publicada el 2026-12-08 en tienda, docs y GitHub; sin
-desplegar en el servidor main.** Hecha en la rama `dungeons-fase2` (worktree
+**Fase 2 (2026-12-08): ruinas naturales, versión 1.2.0, publicada el 2026-12-08 en tienda, docs y GitHub y
+desplegada en el servidor main ese mismo día.** Hecha en la rama `dungeons-fase2` (worktree
 `E:\Dev\scratchpad\rpgroll-dungeons-fase2`) y unida a `main` en 1f42ab60. Diseño en
 `docs/superpowers/specs/2026-12-06-dungeons-fase2-naturales-design.md` y plan en
 `docs/superpowers/plans/2026-12-06-dungeons-fase2-naturales.md`. 228 pruebas automáticas en verde. Banco
 (`E:\Dev\scratchpad\dungeons-fase2-qa`, jars de desarrollo): Paper 26.1.2 con bots y 26.3 por RCON, ver su
-`CONTINUAR.md`; encontró cuatro fallos que se arreglaron antes de cerrar. Falta compilar el jar de venta, publicar
-(tienda, docs, GitHub) y desplegar, solo con el sí de Sack. Sin probar con el cliente real.
+`CONTINUAR.md`; encontró cuatro fallos que se arreglaron antes de cerrar. Sin probar con el cliente real ni con
+jugadores en main: la Cripta solo sale en chunks nuevos.
 
-- **D16 pasa a la fase 3.** Las estructuras propias son pequeñas, y las de Structure Block y WorldEdit no se pueden
-  trocear sin perder aire, entidades o espejo. La fase 2 se dedicó a las ruinas naturales; pegar por tandas queda
-  para la fase 3, donde pegar estructuras es lo central.
-- **D17 sigue en la fase 3.** Lo que sí queda resuelto es volver al punto de partida tras una caída del servidor.
+**Fase 3 (2026-12-09): instancias, versión 1.3.0, sin publicar ni desplegar.** Hecha en la rama `dungeons-fase3`
+(worktree `E:\Dev\scratchpad\rpgroll-dungeons-fase3`), sin unir a `main`. Diseño en
+`docs/superpowers/specs/2026-12-08-dungeons-fase3-instancias-design.md` y plan en
+`docs/superpowers/plans/2026-12-08-dungeons-fase3-instancias.md`. 338 pruebas automáticas en verde. Banco
+(`E:\Dev\scratchpad\dungeons-fase3-qa`, jars
+de desarrollo): Paper 26.1.2 con bots y 26.3 por RCON, ver su `CONTINUAR.md`; encontró dos fallos que se arreglaron
+antes de cerrar. Falta compilar el jar de venta, publicar (tienda, docs, GitHub), desplegar y crear el mundo
+`rpgroll_instances` en main, solo con el sí de Sack. Sin probar con el cliente real ni con jugadores en 26.3.
+
+- **D16 resuelto en la fase 3.** `/dungeonadmin structure paste` (NATIVE y CUSTOM) y la construcción de parcelas
+  escriben por tandas, con `blocks-per-tick` de `instances.yml` como tope. Siguen de un tick una NATIVE con espejo
+  (el espejo de Minecraft no es el de las CUSTOM) y las `.schem`, que reparte WorldEdit.
+- **D17 resuelto en la fase 3.** Quien se desconecta conserva su sitio `reconnect-seconds` y vuelve a la sala del
+  grupo, en las dos modalidades. En las instanciadas, si se va todo el grupo o se reinicia el servidor, la corrida se
+  suspende y se retoma en el checkpoint.
 
 Cambios de comportamiento que hay que contar a quien ya la compró:
 
@@ -97,6 +108,8 @@ Cambios de comportamiento que hay que contar a quien ya la compró:
 - `/dungeon revive` solo funciona en `BY_TEAMMATE` y `WITH_ITEM`; sin `revive:` en el YAML, el modo es `NONE`.
 - `/dungeon leave` saca solo a quien lo escribe.
 - Las salas sin nada que hacer duran: 5 s la entrada, 10 s historia y cinemática, 20 s descanso y tesoro.
+- Desde la 1.3.0, quien se desconecta en mitad de una corrida no sale al momento: conserva su sitio 5 minutos
+  (`reconnect-seconds` en `instances.yml`).
 
 ## 3. Lo pedido frente a lo que hay
 

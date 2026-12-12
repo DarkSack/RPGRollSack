@@ -2,6 +2,75 @@
 
 Una sección por versión publicada. Cada una dice qué cambia para quien ya tiene mazmorras montadas.
 
+## 1.3.0 (sin publicar)
+
+Instancias: una mazmorra con `mode: instanced` se juega en una copia propia para cada grupo, en un mundo vacío
+aparte, así que varios grupos juegan la misma mazmorra a la vez. Además, quien se desconecta ya no pierde la corrida.
+Necesita RPGRoll-Lib 1.1.14, RPGRoll-Mobs 1.1.13 y RPGRoll-Guilds 1.1.12, las mismas que la 1.2.0. No necesita
+WorldEdit ni RPGRoll Structures. Probada en Paper 26.1.2 con jugadores y en 26.3 sin ellos (mundo, captura, pegado y
+caída del servidor).
+
+**Nuevo**
+
+- `mode: instanced` en el YAML de una mazmorra. Cada grupo juega en su parcela del mundo de instancias
+  (`rpgroll_instances`), construida desde la plantilla de la mazmorra: `instances/templates/<id>.nbt`, o el archivo que
+  diga `template:`. Las coordenadas de salas, mecanismos y jefes se siguen escribiendo en la construcción original;
+  la esquina mínima de `bounds` es el origen de la plantilla. Sin `mode`, la mazmorra sigue de sitio fijo, como hasta
+  ahora.
+- `instances.yml`: nombre del mundo, distancia entre parcelas, corridas a la vez en todo el servidor (8), bloques por
+  tick al construir (20 000), plazo para volver tras desconectarse (300 s), plazo para retomar (30 min) y
+  `keep-inventory`. Por mazmorra: `max-instances` y `time-limit`.
+- Al entrar, el grupo ve «Preparando la mazmorra» en una barra mientras se construye su parcela, y después aparece en
+  la primera sala. Si no quedan parcelas, hace cola como antes. Al terminar, cada uno vuelve a donde estaba y la
+  parcela se limpia para el siguiente grupo.
+- **Reconexión, en todas las mazmorras.** Quien se desconecta conserva su sitio durante `reconnect-seconds` y vuelve
+  a la sala en la que va el grupo. Mientras falta, no cuenta para la derrota del grupo.
+- **Retomar tras un reinicio o una caída (instanciadas).** Si el servidor se apaga o se cae con un grupo dentro, o si
+  se va todo el grupo, la corrida queda en pausa. Cuando vuelve un miembro antes de `resume-minutes`, se reconstruye
+  la parcela y la corrida sigue en la sala del último checkpoint. Pasado el plazo, se da por abandonada, sin
+  recompensa.
+- `time-limit`: la corrida acaba en derrota al vencer, con el tiempo restante en una barra. No corre mientras la
+  corrida está en pausa ni se reinicia con `/dungeon restart`.
+- `/dungeon restart`: el líder reconstruye la parcela y vuelve a empezar desde la primera sala, sin gastar
+  reintentos. Solo en instanciadas.
+- `/dungeonadmin instance capture <id>`: guarda la región `bounds` de la construcción en una plantilla `.nbt`, con
+  cofres y decoración. Pide `confirm` porque el servidor puede trabarse un momento. `instance list` muestra las
+  parcelas y quién las usa; `instance reset <id-de-corrida|mazmorra|all>` cierra corridas y devuelve a los jugadores.
+- Portales: `/dungeonadmin portal wand` da la vara para marcar dos esquinas, y `portal set <id> <mazmorra>` guarda la
+  región. Al pisarla, el líder ve el menú de entrada (dificultad y entrar); los demás, a quién esperar. `portal remove`
+  y `portal list` para gestionarlos.
+- NPC: `/dungeonadmin npc create <mazmorra>` pone un maniquí que abre el mismo menú con clic derecho; `npc remove`
+  quita el que estás mirando. Portales y NPC valen también para mazmorras de sitio fijo.
+- `/rpgdungeons`, otro nombre de `/dungeon`.
+- `/dungeonadmin validate` revisa las instanciadas: sin `bounds`, sin plantilla, plantilla de otro tamaño que
+  `bounds`, plantilla que no cabe en la parcela y salas fuera de `bounds`. Con un problema grave no se puede entrar.
+- Pegar una estructura con `/dungeonadmin structure paste` (NATIVE y CUSTOM) ya no escribe todo en un tick: va por
+  tandas, como las parcelas. Siguen de golpe una NATIVE con espejo y las `.schem` (WorldEdit reparte las suyas).
+- `trial_of_ash` pasa a instanciada, con su plantilla, 15 minutos de límite y 3 corridas a la vez.
+
+**Al actualizar**
+
+- **Tus mazmorras siguen de sitio fijo.** Lo único que cambia sin pedirlo es la reconexión: quien se desconecta ya
+  no sale al momento, sino a los 5 minutos (`reconnect-seconds` en `instances.yml`). En una mazmorra de sitio fijo,
+  si se desconecta todo el grupo, el sitio queda ocupado hasta que vence ese plazo.
+- **`trial_of_ash` se actualiza sola a instanciada si nunca editaste su YAML**, y entonces se crea el mundo
+  `rpgroll_instances` al arrancar (solo se crea si alguna mazmorra está instanciada). Si no lo quieres, cambia
+  cualquier cosa en `dungeons/trial_of_ash.yml` antes de poner el jar nuevo (una línea de comentario basta): un
+  archivo editado no se toca, y la versión nueva queda en `.rpgroll/actualizaciones/` para comparar.
+- **Pasar una mazmorra tuya a instanciada:**
+  1. Comprueba que su `bounds` abarca toda la construcción.
+  2. `/dungeonadmin instance capture <id>` y después `confirm`.
+  3. Pon `mode: instanced` en su YAML y `/dungeonadmin reload`.
+  4. `/dungeonadmin validate <id>`.
+  Si es la primera instanciada, reinicia el servidor para que se cree el mundo de instancias.
+- El mundo de instancias no es para jugar fuera de una corrida: quien entra sin corrida (por `/tp`, una cama o un
+  portal) vuelve fuera, salvo con `rpgrolldungeons.admin.*`. Con `keep-inventory: true` (lo normal), morir allí no
+  suelta nada.
+- Los textos nuevos salen del jar aunque tengas tu propia carpeta `lang/`. Las líneas de `instance`, `portal` y `npc`
+  en la ayuda de `/dungeonadmin` no aparecen hasta que las añadas a tu `lang/<idioma>.yml` (o borres el archivo para
+  que se cree de nuevo).
+- Sin probar con un cliente Bedrock: los menús nuevos son de inventario, como los de antes.
+
 ## 1.2.0 (2026-12-08)
 
 Ruinas naturales: estructuras que Minecraft coloca solas al generar el mundo, con guardianes que despiertan cuando
