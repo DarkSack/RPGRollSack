@@ -676,3 +676,20 @@ no se reprodujo.
 
 **Trampas:** el banco solo acepta jars compilados con `-Prpgroll.dev=true`. Abrir los menús de varios bots en paralelo
 cuelga a los bots (no al servidor): `varios2.js` los abre uno tras otro. La celda tiene tope 10 000 RE.
+
+## Cliente (2026-12-08)
+
+Cliente Java 26.3 de Sack (instalación «Banco 26.3» del launcher) en el banco `utilities-qa-f4b2` (Paper 26.3-262) con los jars
+de main 17481e6e (dev). Capturas y detalle en `E:\Dev\scratchpad\utilities-qa-f4b2-20261204\resultados\cliente-20261208`.
+
+| Comprobación | Resultado |
+|---|---|
+| Dispositivos de energía colocados con la 4B-2: modelo de siempre; su menú con el nombre de `blocks/` | PASS |
+| Ítems de `/rpgu give` con su modelo en el inventario | PASS |
+| Menús de la lavadora, purificadora, destilador, solidificadora, refinadora y generador de combustión | PASS |
+| `/rpgu recipes`: «Cómo se hace: Hielo» con el agua y el coste en mB | PASS |
+| Icono de la estación en RPGRoll-Recipes (receta y filtro del catálogo) | FALLO: salía la rejilla de cobre. Arreglado (f6ebe35b) y visto en el cliente con el modelo de la máquina |
+
+Encontrado y arreglado después, sin ver aún en el cliente: el título «Dispositivo: Generador de carbón» no cabía en la barra
+(ahora solo el nombre). Tampoco vistos en el juego: los usos de cada fluido en el recetario y `/rpgu trust` a un
+jugador que no ha entrado desde el arranque (solo pruebas unitarias). No probado: Mayús+clic (la herramienta no lo manda).

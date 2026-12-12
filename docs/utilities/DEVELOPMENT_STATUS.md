@@ -27,7 +27,9 @@ Detalle en `QA.md`, «Dispositivos de la base en YAML».
   y `liquido2`).
 - MariaDB 11.8 y varios jugadores a la vez probados en el banco el 2026-12-08 (`QA.md`, «MariaDB y varios jugadores»). Arreglado
   allí: tras caerse la base, Utilities no reabría la conexión mientras hubiera trabajo cada menos de 60 s.
-- Sin probar: el cliente.
+- Cliente 26.3 PASS el 2026-12-08 (`QA.md`): dispositivos en YAML, los seis menús de la 4B-2 y el recetario con fluidos.
+  Lo que encontró (icono de estación en RPGRoll-Recipes, títulos largos) está arreglado; los títulos y los usos de los
+  fluidos, sin ver aún en el cliente.
 
 ### Siguiente
 La 4C (`PROJECT_PLAN.md`).
@@ -67,7 +69,8 @@ a GitHub con su permiso. Detalle en `QA.md`, «Fase 4B-2».
 - Un servidor ya instalado no recibía la receta del generador de combustión: desde los dispositivos en YAML viene en su archivo.
 - Los fluidos sin cubo (agua destilada, crudo, combustible y metales) no se pueden sacar a mano, solo por una cara.
 - Los tanques llenos se ven igual lleven lo que lleven. Teñirlos con el color del líquido es un cambio pequeño aparte.
-- En RPGRoll-Recipes, los «usos» de un fluido que nadie gasta enseñan los de otros, porque comparten el ítem del icono.
+- Arreglado: en RPGRoll-Recipes, los «usos» de un fluido que nadie gasta enseñaban los de otros, porque comparten el ítem
+  del icono (la clave del modelo lleva ahora su tinte).
 - Sin probar: MariaDB, jugadores a la vez y otras protecciones. Faltan jar de venta y tienda: no autorizados.
 
 

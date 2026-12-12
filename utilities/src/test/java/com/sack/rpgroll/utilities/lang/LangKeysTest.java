@@ -53,6 +53,13 @@ class LangKeysTest {
     }
 
     /** Las claves del menú de las mesas, con sus marcadores; el color de cada ingrediente dice si alcanza. */
+    /** Sin prefijo: «Dispositivo: Acumulador industrial» no cabe en la barra del menú. Clave nueva porque el lang/ del disco manda. */
+    @Test void deviceMenuTitleIsJustTheName() throws Exception {
+        for (String locale : new String[] {"es", "en", "pt_BR"}) {
+            assertEquals("{type}", load(locale).getString("menu.device.header"), locale);
+        }
+    }
+
     @Test void tableMenuTextsExistInAllLocales() throws Exception {
         Map<String, List<String>> keys = new LinkedHashMap<>();
         keys.put("menu.table.title", List.of("{type}"));

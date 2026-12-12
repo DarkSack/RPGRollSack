@@ -5,6 +5,16 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 
 ## Sin publicar
 
+### Arreglos (sin publicar)
+
+- El menú de un dispositivo de energía se titula solo con su nombre: «Dispositivo: Generador de carbón» no cabía en la
+  barra. La clave es nueva (`menu.device.header`) porque un `lang/` ya instalado conserva la vieja, que deja de usarse.
+- `/rpgu trust`, `untrust` y `machine list` encuentran a un jugador que no ha entrado desde que arrancó el servidor (en
+  26.3 la caché de nombres no lo tiene), y aceptan su UUID.
+- En RPGRoll-Recipes, los fluidos ya no enseñan las recetas de otro fluido: sus iconos comparten modelo y solo cambia el
+  tinte, y el recetario los tomaba por el mismo ítem.
+- Nota de actualización: nada que migrar ni tocar.
+
 ### Dispositivos de la base en YAML (sin publicar)
 
 Los 15 dispositivos que la base tenía en código pasan a archivos de `plugins/RPGRoll-Utilities/blocks/`, como las máquinas

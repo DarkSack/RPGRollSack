@@ -15,6 +15,7 @@ import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
 import com.sack.rpgroll.utilities.scheduler.UtilitiesScheduler;
 import com.sack.rpgroll.utilities.storage.Database;
 import org.bukkit.command.CommandSender;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -99,6 +100,23 @@ class RpguCommandTest {
         assertEquals(3, new java.util.HashSet<>(made).size()); // tres baterías, cada una con su reserva
         for (ItemStack s : made) verify(inv).addItem(s);
         verify(audit).record("Sack", "item.admin.give", "battery_portable", "Ana x3");
+    }
+
+    @Test void trustFindsAPlayerOutOfTheNameCache() {
+        TrustRepository trust = mock(TrustRepository.class);
+        when(trust.trust(any(), any())).thenReturn(CompletableFuture.completedFuture(null));
+        cmd = new RpguCommand(lang, repo, trust, Runnable::run, p -> { }, (p, text) -> { }, admin);
+        Player me = (Player) sender(false);
+        when(me.getUniqueId()).thenReturn(owner);
+        OfflinePlayer ana = mock(OfflinePlayer.class);
+        UUID anaId = UUID.randomUUID();
+        when(ana.getName()).thenReturn("Ana");
+        when(ana.getUniqueId()).thenReturn(anaId);
+        try (var bukkit = mockStatic(org.bukkit.Bukkit.class)) {
+            bukkit.when(org.bukkit.Bukkit::getOfflinePlayers).thenReturn(new OfflinePlayer[] {ana});
+            cmd.onCommand(me, mock(org.bukkit.command.Command.class), "rpgu", new String[] {"trust", "Ana"});
+        }
+        verify(trust).trust(owner, anaId);
     }
 
     @Test void adminSubcommandsAreHiddenWithoutPermission() {

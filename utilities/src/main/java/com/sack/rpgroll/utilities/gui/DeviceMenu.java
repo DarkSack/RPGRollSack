@@ -52,7 +52,7 @@ public final class DeviceMenu extends InventoryGUI implements DeviceGui {
     public DeviceMenu(Player player, Device device, LangManager lang, ChunkIndex index, TrustRepository trust,
             Executor main, BiPredicate<Player, Device> access, FluidIcons fluids) {
         super(player, MenuSkin.get(MainMenu.MODULE).title(background(Math.min(device.inventory.size(), MAX_VIEW) + 9),
-                lang.component("menu.device.title", "type", UtilitiesItems.typeName(lang, device.type.id()))),
+                lang.component("menu.device.header", "type", UtilitiesItems.typeName(lang, device.type.id()))),
                 Math.min(device.inventory.size(), MAX_VIEW) + 9);
         this.device = device;
         this.lang = lang;

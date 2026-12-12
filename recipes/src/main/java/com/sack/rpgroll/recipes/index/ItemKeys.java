@@ -1,9 +1,11 @@
 package com.sack.rpgroll.recipes.index;
 
+import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.nio.charset.StandardCharsets;
@@ -58,7 +60,7 @@ public final class ItemKeys {
         }
 
         if (meta.hasItemModel()) {
-            keys.add("model:" + meta.getItemModel());
+            keys.add(modelKey(meta));
         }
 
         if (!hasIdentity(meta)) {
@@ -80,6 +82,23 @@ public final class ItemKeys {
 
     public static boolean isPlain(ItemStack stack) {
         return stack != null && stack.asOne().isSimilar(ItemStack.of(stack.getType()));
+    }
+
+    /**
+     * El modelo y, si lo tiene, lo que custom_model_data le pasa: los iconos de fluido de Utilities comparten modelo y
+     * solo cambia su tinte, y sin esto los usos de uno salían en los de otro.
+     */
+    static String modelKey(ItemMeta meta) {
+        String key = "model:" + meta.getItemModel();
+        if (!meta.hasCustomModelDataComponent()) {
+            return key;
+        }
+        CustomModelDataComponent data = meta.getCustomModelDataComponent();
+        List<Integer> colors = data.getColors().stream().map(Color::asARGB).toList();
+        if (data.getFloats().isEmpty() && data.getFlags().isEmpty() && data.getStrings().isEmpty() && colors.isEmpty()) {
+            return key;
+        }
+        return key + "|" + data.getFloats() + data.getFlags() + data.getStrings() + colors;
     }
 
     /** Nombre, modelo o datos de plugin: es un ítem propio, no una variante del vanilla. */

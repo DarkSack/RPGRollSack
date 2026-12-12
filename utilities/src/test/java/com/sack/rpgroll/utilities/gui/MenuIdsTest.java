@@ -41,7 +41,9 @@ class MenuIdsTest {
             var yml = YamlConfiguration.loadConfiguration(new InputStreamReader(
                     getClass().getResourceAsStream("/lang/" + locale + ".yml"), StandardCharsets.UTF_8));
             for (String id : IDS) {
-                assertNotNull(yml.getString("menu." + id + ".title"), locale + " sin menu." + id + ".title");
+                // El del dispositivo es header: un lang/ ya instalado conserva el «Dispositivo: {type}» que no cabe.
+                String key = "menu." + id + (id.equals("device") ? ".header" : ".title");
+                assertNotNull(yml.getString(key), locale + " sin " + key);
             }
         }
     }

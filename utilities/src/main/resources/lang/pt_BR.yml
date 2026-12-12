@@ -56,7 +56,7 @@ menu:
     recipes_name: "&6Livro de receitas"
     recipes_lore: "&7Veja como cada item de Utilidades é feito e para que serve."
   device:
-    title: "Dispositivo: {type}"
+    header: "{type}"
     state: "&eEstado: &f{state}"
     owner: "&eDono: &f{owner}"
     access: "&eAcesso: &f{access}"

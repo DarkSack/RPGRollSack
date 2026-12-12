@@ -121,7 +121,7 @@ public final class RpguCommand implements CommandExecutor, TabCompleter {
             lang.send(s, "rpgu.usage_trust");
             return;
         }
-        OfflinePlayer other = Bukkit.getOfflinePlayerIfCached(a[0]);
+        OfflinePlayer other = Players.find(a[0]);
         if (other == null) {
             lang.send(s, "rpgu.player_unknown", "player", a[0]);
             return;

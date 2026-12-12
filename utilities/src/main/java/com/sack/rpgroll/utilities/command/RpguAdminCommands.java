@@ -467,7 +467,7 @@ public final class RpguAdminCommands {
             lang.send(s, "rpgu.usage_machine");
             return;
         }
-        OfflinePlayer p = Bukkit.getOfflinePlayerIfCached(a[0]);
+        OfflinePlayer p = Players.find(a[0]);
         if (p == null) {
             lang.send(s, "rpgu.player_unknown", "player", a[0]);
             return;

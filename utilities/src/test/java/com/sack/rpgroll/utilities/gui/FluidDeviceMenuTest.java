@@ -22,6 +22,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /** El menú de los bloques con un solo depósito, y el icono del depósito en el del generador de lava. */
@@ -134,6 +135,14 @@ class FluidDeviceMenuTest extends MachineMenuFixture {
         EnergySpec.setStored(device, 1_234);
         menu();
         assertTrue(lores.get(top[22]).contains("menu.device.energy stored 1,234 capacity 100,000"));
+    }
+
+    @Test void deviceMenuTitleUsesTheShortKey() {
+        put(new LavaGenerator(TestBlocks.def("gen_lava", "{type: generator_lava, tier: 1, re-per-tick: 40, re-per-bucket: 20000}"),
+                EnergyConfig.DEFAULTS, () -> BlockLook.of("gen_lava")));
+        new DeviceMenu(player, device, lang, index, trust, Runnable::run, (p, d) -> allowed, fluidIcons).open();
+        verify(lang).component(eq("menu.device.header"), eq("type"), any());
+        verify(lang, never()).component(eq("menu.device.title"), any(), any());
     }
 
     @Test void lavaGeneratorShowsItsTank() {
