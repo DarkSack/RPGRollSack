@@ -2,7 +2,7 @@
 
 Una sección por versión publicada. Cada una dice qué cambia para quien ya tiene mazmorras montadas.
 
-## 1.3.0 (sin publicar)
+## 1.3.0 (2026-12-12)
 
 Instancias: una mazmorra con `mode: instanced` se juega en una copia propia para cada grupo, en un mundo vacío
 aparte, así que varios grupos juegan la misma mazmorra a la vez. Además, quien se desconecta ya no pierde la corrida.

@@ -84,13 +84,12 @@ desplegada en el servidor main ese mismo día.** Hecha en la rama `dungeons-fase
 `CONTINUAR.md`; encontró cuatro fallos que se arreglaron antes de cerrar. Sin probar con el cliente real ni con
 jugadores en main: la Cripta solo sale en chunks nuevos.
 
-**Fase 3 (2026-12-09): instancias, versión 1.3.0, sin publicar ni desplegar.** Hecha en la rama `dungeons-fase3`
-(worktree `E:\Dev\scratchpad\rpgroll-dungeons-fase3`), sin unir a `main`. Diseño en
+**Fase 3 (2026-12-09): instancias, versión 1.3.0, publicada el 2026-12-12 y sin desplegar.** Diseño en
 `docs/superpowers/specs/2026-12-08-dungeons-fase3-instancias-design.md` y plan en
-`docs/superpowers/plans/2026-12-08-dungeons-fase3-instancias.md`. 338 pruebas automáticas en verde. Banco
-(`E:\Dev\scratchpad\dungeons-fase3-qa`, jars
-de desarrollo): Paper 26.1.2 con bots y 26.3 por RCON, ver su `CONTINUAR.md`; encontró dos fallos que se arreglaron
-antes de cerrar. Falta compilar el jar de venta, publicar (tienda, docs, GitHub), desplegar y crear el mundo
+`docs/superpowers/plans/2026-12-08-dungeons-fase3-instancias.md`. Unida a `main` el 2026-12-12 (1b1b8bff, rebasada) y
+publicada ese día: tienda (jar de venta y notas), catálogo, docs y GitHub. 338 pruebas automáticas en verde. Banco
+(`E:\Dev\scratchpad\dungeons-fase3-qa`, jars de desarrollo): Paper 26.1.2 con bots y 26.3 por RCON, ver su
+`CONTINUAR.md`; encontró dos fallos que se arreglaron antes de cerrar. Falta desplegar y crear el mundo
 `rpgroll_instances` en main, solo con el sí de Sack. Sin probar con el cliente real ni con jugadores en 26.3.
 
 - **D16 resuelto en la fase 3.** `/dungeonadmin structure paste` (NATIVE y CUSTOM) y la construcción de parcelas
