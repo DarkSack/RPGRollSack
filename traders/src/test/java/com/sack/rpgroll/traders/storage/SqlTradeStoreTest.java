@@ -1,0 +1,101 @@
+package com.sack.rpgroll.traders.storage;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.List;
+import java.util.UUID;
+import java.util.logging.Logger;
+
+class SqlTradeStoreTest {
+
+    static final Logger LOG = Logger.getLogger("test");
+
+    @TempDir Path dir;
+    Database db;
+    SqlTradeStore store;
+    final UUID player = UUID.randomUUID();
+
+    Database open() throws Exception {
+        return Database.open(Dialect.SQLITE, "jdbc:sqlite:" + dir.resolve("data.db"), "", "", LOG);
+    }
+
+    @BeforeEach
+    void setUp() throws Exception {
+        db = open();
+        store = new SqlTradeStore(db, LOG);
+    }
+
+    @AfterEach
+    void tearDown() {
+        db.close();
+    }
+
+    JournalRow row(UUID tx, JournalState state, long at) {
+        return new JournalRow(tx, player, "cave_goblin", "cave_goblin_iron", state, new byte[]{1, 2}, new byte[]{3},
+                null, 0, 1000, at);
+    }
+
+    @Test
+    void journalUpsertKeepsLastState() {
+        UUID tx = UUID.randomUUID();
+        store.saveJournal(row(tx, JournalState.PENDING, 1000));
+        store.saveJournal(row(tx, JournalState.TAKEN, 1001));
+        store.saveJournal(row(tx, JournalState.COMMITTED, 1002));
+        store.flush();
+        JournalRow r = store.journal(tx).orElseThrow();
+        assertEquals(JournalState.COMMITTED, r.state());
+        assertEquals(1002, r.updatedAt());
+        assertArrayEquals(new byte[]{1, 2}, r.taken());
+        assertEquals(1, store.history(player, 10).size());
+    }
+
+    @Test
+    void openJournalListsOnlyPendingAndTaken() {
+        UUID a = UUID.randomUUID();
+        UUID b = UUID.randomUUID();
+        store.saveJournal(row(a, JournalState.PENDING, 1));
+        store.saveJournal(row(b, JournalState.TAKEN, 1));
+        store.saveJournal(row(UUID.randomUUID(), JournalState.COMMITTED, 1));
+        store.saveJournal(row(UUID.randomUUID(), JournalState.ROLLED_BACK, 1));
+        store.flush();
+        assertEquals(java.util.Set.of(a, b),
+                store.openJournal().stream().map(JournalRow::tx).collect(java.util.stream.Collectors.toSet()));
+    }
+
+    @Test
+    void mailRoundTrip() {
+        store.addMail(new MailRow(0, player, new byte[]{9, 8, 7}, "gold", 24.5, "entrega fallida", 5));
+        store.flush();
+        List<MailRow> mail = store.mail(player);
+        assertEquals(1, mail.size());
+        assertArrayEquals(new byte[]{9, 8, 7}, mail.get(0).items());
+        assertEquals("gold", mail.get(0).currency());
+        assertEquals(24.5, mail.get(0).money());
+        store.deleteMail(mail.get(0).id());
+        store.flush();
+        assertTrue(store.mail(player).isEmpty());
+    }
+
+    @Test
+    void usageSurvivesReopen() throws Exception {
+        UsageRow u = new UsageRow("player:" + player + ":cave_goblin", "cave_goblin_iron", 3, 123456789L);
+        store.saveUsage(u);
+        store.saveUsage(new UsageRow(u.scopeKey(), u.tradeId(), 4, u.windowStart()));
+        store.flush();
+        db.close();
+        db = open();
+        store = new SqlTradeStore(db, LOG);
+        assertEquals(List.of(new UsageRow(u.scopeKey(), u.tradeId(), 4, 123456789L)), store.allUsage());
+        store.deleteUsage(u.scopeKey(), u.tradeId());
+        store.flush();
+        assertTrue(store.allUsage().isEmpty());
+    }
+}
