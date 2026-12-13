@@ -5,6 +5,22 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 
 ## Sin publicar
 
+### Fase 4C-1 (sin publicar): niveles T4 y T5
+
+- Dos niveles más de energía: T4 (10 000 000 RE de búfer, 10 000 RE/t, 16 000 mB/t de fluidos) y T5 (100 000 000 RE,
+  50 000 RE/t, 64 000 mB/t). Bloques, materiales, energía y máquinas aceptan los niveles 1 a 5; las recetas de mesa, 1 a 4
+  (no hay mesa T5). Las cifras de T1 a T3 no cambian.
+- Cinco dispositivos nuevos: cables de energía IV y V, acumulador cuántico (T4), acumulador estabilizado (T5) y mesa
+  cuántica (T4). La mesa cuántica se fabrica en la mesa avanzada y hace las recetas T4 (100 000 RE por defecto, `energy.4`
+  en `recipes.yml`). Los otros cuatro, por ahora, solo con `/rpgu give`: su receta llega con las máquinas de la 4C-2.
+- 14 materiales nuevos de T3 a T5 (silicio, grafito, polvos enriquecidos, material de alta densidad, procesador cuántico,
+  material trascendental…), con nombre en español, inglés y portugués y arte propio. Sus recetas llegan en la 4C-2.
+- Permisos nuevos `rpgutilities.tier.4` y `rpgutilities.tier.5` (por defecto, todos).
+- Nota de actualización: nada colocado cambia. Los cinco archivos nuevos se copian solos a `blocks/`. `materials.yml` y
+  `recipes.yml` solo se copian si faltan: un servidor que ya los tenía no ve los materiales nuevos ni `energy.4` hasta
+  que los renueve a mano (bórralos y reinicia; se pierden los cambios propios). `energy.yml` no hace falta tocarlo: sin
+  `tiers.4` y `tiers.5` usa los valores de serie.
+
 ### Arreglos (sin publicar)
 
 - El menú de un dispositivo de energía se titula solo con su nombre: «Dispositivo: Generador de carbón» no cabía en la

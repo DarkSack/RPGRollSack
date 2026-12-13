@@ -24,7 +24,8 @@ import static org.junit.jupiter.api.Assertions.*;
 public class RecipesConfigTest {
     private static final Set<String> DEVICES = Set.of("energy_cable_t1", "energy_cable_t2", "energy_cable_t3",
             "gen_coal", "gen_lava", "gen_biomass", "gen_combustion", "solar_panel", "energy_cell", "charging_station", "battery_bank",
-            "accumulator_industrial", "station_industrial", "station_advanced", "battery_portable", "energy_meter");
+            "accumulator_industrial", "station_industrial", "station_advanced", "battery_portable", "energy_meter",
+            "energy_cable_t4", "energy_cable_t5", "accumulator_quantum", "accumulator_stabilized", "station_quantum");
     private static final Set<String> RESERVED = Set.of("station_tech_basic", "compress_dirt");
 
     private static YamlConfiguration resource(String path) throws Exception {
@@ -45,7 +46,7 @@ public class RecipesConfigTest {
 
     private static RecipesConfig load(ConfigurationSection y, Set<String> ingredients, Set<String> outputs) {
         return RecipesConfig.load(y, ingredients::contains, outputs::contains, RESERVED,
-                t -> t == 1 ? 10_000 : t == 2 ? 100_000 : 1_000_000, m -> true);
+                t -> EnergyConfig.DEFAULTS.tier(t).capacity(), m -> true);
     }
 
     /** El recipes.yml del jar, solo. */
@@ -59,7 +60,8 @@ public class RecipesConfigTest {
     /** Los dispositivos de la base con su receta en blocks/ (los tanques y la bomba nunca estuvieron en recipes.yml). */
     public static final List<String> BASE_DEVICES = List.of("energy_cable_t1", "energy_cable_t2", "energy_cable_t3",
             "gen_coal", "gen_biomass", "solar_panel", "gen_lava", "gen_combustion", "energy_cell", "battery_bank",
-            "accumulator_industrial", "charging_station", "station_tech_basic", "station_industrial", "station_advanced");
+            "accumulator_industrial", "charging_station", "station_tech_basic", "station_industrial", "station_advanced",
+            "energy_cable_t4", "energy_cable_t5", "accumulator_quantum", "accumulator_stabilized", "station_quantum");
 
     /** Un Source por archivo del jar, como el que la base registra para cada bloque. */
     public static List<Source> baseDeviceSources() throws Exception {
@@ -73,7 +75,7 @@ public class RecipesConfigTest {
         return out;
     }
 
-    /** Lo que carga la base al arrancar: recipes.yml y el craft de los 15 dispositivos; también lo usa RecipeCoverageTest. */
+    /** Lo que carga la base al arrancar: recipes.yml y el craft de los 20 dispositivos; también lo usa RecipeCoverageTest. */
     public static RecipesConfig bundledWithDevices() throws Exception {
         Set<String> ing = ingredientIds();
         Set<String> out = new HashSet<>(ing);
@@ -150,7 +152,8 @@ public class RecipesConfigTest {
                   Bad-Id: {tier: 1, ingredients: {COAL: 1}}
                   compress_dirt: {tier: 1, ingredients: {COAL: 1}}
                   tier_text: {tier: "1", ingredients: {COAL: 1}}
-                  tier_four: {tier: 4, ingredients: {COAL: 1}}
+                  tier_five: {tier: 5, ingredients: {COAL: 1}}
+                  tier_zero: {tier: 0, ingredients: {COAL: 1}}
                   tier_big: {tier: 5000000000, ingredients: {COAL: 1}}
                   tier_missing: {ingredients: {COAL: 1}}
                   not_a_section: 5
@@ -177,7 +180,7 @@ public class RecipesConfigTest {
         assertEquals(List.of("good"), c.recipes().stream().map(UtilRecipe::id).toList());
         assertEquals(List.of(
                 new Problem("Bad-Id", "id"), new Problem("compress_dirt", "id"),
-                new Problem("tier_text", "tier"), new Problem("tier_four", "tier"), new Problem("tier_big", "tier"),
+                new Problem("tier_text", "tier"), new Problem("tier_five", "tier"), new Problem("tier_zero", "tier"), new Problem("tier_big", "tier"),
                 new Problem("tier_missing", "tier"), new Problem("not_a_section", "tier"),
                 new Problem("no_ingredients", "ingredients"), new Problem("ing_list", "ingredients"),
                 new Problem("ing_ten", "ingredients"), new Problem("ing_zero", "ingredients"),
@@ -230,5 +233,41 @@ public class RecipesConfigTest {
                 """);
         assertEquals(List.of(1000L, 10000L), c.recipes().stream().map(UtilRecipe::energy).toList());
         assertEquals(List.of(new Problem("energy.2", "energy"), new Problem("energy.3", "energy")), c.problems());
+    }
+
+    /** La mesa cuántica: sin energy en la receta ni energy.4 en el archivo, 100 000 RE. */
+    @Test
+    void tier4TableRecipeUsesTheDefaultEnergy() throws Exception {
+        RecipesConfig c = small("""
+                recipes:
+                  a: {tier: 4, ingredients: {COAL: 1}}
+                """);
+        assertEquals(List.of(), c.problems());
+        UtilRecipe r = c.recipes().get(0);
+        assertEquals(4, r.tier());
+        assertEquals("station_quantum", r.station());
+        assertEquals(100_000, r.energy());
+    }
+
+    @Test
+    void energy4IsRead() throws Exception {
+        RecipesConfig ok = small("energy: {4: 250000}\nrecipes:\n  a: {tier: 4, ingredients: {COAL: 1}}\n");
+        assertEquals(250_000, ok.recipes().get(0).energy());
+        RecipesConfig bad = small("energy: {4: -1}\nrecipes:\n  a: {tier: 4, ingredients: {COAL: 1}}\n");
+        assertEquals(100_000, bad.recipes().get(0).energy());
+        assertEquals(List.of(new Problem("energy.4", "energy")), bad.problems());
+    }
+
+    /** No hay mesa T5: los materiales T5 los hace la fabricadora molecular. */
+    @Test
+    void tier5TableRecipeIsSkipped() throws Exception {
+        RecipesConfig c = small("recipes:\n  a: {tier: 5, ingredients: {COAL: 1}}\n");
+        assertEquals(List.of(), c.recipes());
+        assertEquals(List.of(new Problem("a", "tier")), c.problems());
+    }
+
+    @Test
+    void bundledFileHasTheTier4Energy() throws Exception {
+        assertEquals(100_000, resource("/recipes.yml").getLong("energy.4"));
     }
 }

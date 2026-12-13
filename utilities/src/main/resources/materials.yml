@@ -1,4 +1,4 @@
-# Materiales técnicos de RPGRoll-Utilities: id y nivel (1, 2 o 3). Un id o un nivel inválido, o un id que ya usa un
+# Materiales técnicos de RPGRoll-Utilities: id y nivel (1 a 5). Un id o un nivel inválido, o un id que ya usa un
 # dispositivo, se anota en el log y se omite. Los cambios aquí piden reiniciar el servidor.
 materials:
   # Polvos
@@ -39,6 +39,24 @@ materials:
   upgrade_speed: 2
   upgrade_efficiency: 2
   upgrade_parallel: 3
+  # Intermedios de la 4C (T2 y T3): salen de las máquinas de RPGRoll-Utilities-Machines. Hasta que llegue su receta,
+  # solo con /rpgu give.
+  silicon: 3
+  wafer_silicon: 3
+  graphite: 3
+  dust_enriched_iron: 3
+  dust_enriched_gold: 3
+  dust_enriched_copper: 3
+  scrap: 2
+  # T4 y T5. Lo de T5 solo lo hace la fabricadora molecular (no hay mesa T5). Hasta que llegue su receta, solo con
+  # /rpgu give.
+  material_dense: 4
+  circuit_quantum: 4
+  core_advanced: 4
+  processor_quantum: 4
+  component_dimensional: 4
+  crystal_stabilized: 5
+  material_transcendent: 5
 
 # Bloques que se comprimen de x1 a x5: x1 son 9 bloques y cada nivel, 9 del anterior (x5 = 59 049 bloques).
 # Cada base necesita sus nombres material.compressed_<base>_x<n>.name en lang/. Un nombre que no sea un bloque se omite.

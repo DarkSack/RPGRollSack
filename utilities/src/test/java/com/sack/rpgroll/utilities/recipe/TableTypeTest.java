@@ -47,8 +47,16 @@ class TableTypeTest {
                 EnergyConfig.DEFAULTS, () -> mine).menu());
     }
 
-    @Test void thereIsNoTableOutsideTheThreeTiers() {
+    @Test void idOfEachTier() {
+        assertEquals("station_tech_basic", TableType.id(1));
+        assertEquals("station_industrial", TableType.id(2));
+        assertEquals("station_advanced", TableType.id(3));
+        assertEquals("station_quantum", TableType.id(4));
+    }
+
+    /** No hay mesa T5: lo de nivel 5 lo hace la fabricadora molecular. */
+    @Test void thereIsNoTableOutsideTheFourTiers() {
         assertThrows(IllegalArgumentException.class, () -> TableType.id(0));
-        assertThrows(IllegalArgumentException.class, () -> TableType.id(4));
+        assertThrows(IllegalArgumentException.class, () -> TableType.id(5));
     }
 }

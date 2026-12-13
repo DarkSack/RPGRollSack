@@ -705,3 +705,53 @@ Jars de desarrollo con el código de 4825c977 (Utilities `448ae0ed…`, Recipes 
 | `/rpgu trust` y `untrust` a quien jugó aquí y no ha entrado desde el arranque, con otras mayúsculas o por UUID; a quien nunca jugó, «No conozco a…» | PASS (bot; en 26.3 por nombre) |
 | `/rpgu machine list` de un jugador que no ha entrado desde el arranque | PASS (también en 26.3) |
 | Recetas que hacen y gastan seis fluidos, contra lo que dicen los YAML | PASS 6/6. Con el Recipes anterior, Combustible enseñaba 33 usos de otros fluidos; ahora 0 (también en el cliente) |
+
+## Fase 4C-1: niveles T4 y T5 (2026-12-13)
+
+Banco propio `utilities-qa-4c1` (carpeta `E:\Dev\scratchpad\utilities-qa-4c1-20261213`; puertos 25705 juego, 25706 RCON,
+25707 paquete y 25708 JMX), con copias de los volúmenes del banco de dispositivos YAML (`utilities-qa-world-dy` y
+`utilities-qa-db-dy`) en `utilities-qa-world-4c1` y `utilities-qa-db-4c1`. Paper 26.1.2-74. Primero arrancó con los jars que
+tenía ese banco, de antes de la 4C (Utilities `071112a0…`, Machines `f125bc60…`, guardados en `jars-antes/`); después, los
+jars de desarrollo de la 4C-1 compilados con permiso de Sack el 2026-12-13 (Utilities `b6855d4e…`, Machines `021ebe93…`).
+Pasos: `node scripts/qa4c1.js <paso>`; la foto de todo lo colocado la hace `scripts/foto.py`.
+
+| Paso | Resultado |
+|---|---|
+| `antes` | PASS 2/2: foto con los jars viejos de 4 239 dispositivos, 1 depósito de fluido y 11 741 ranuras de inventario; 35 tipos. El mundo copiado no tenía fluidos: antes de la foto, `qady.js liquido1` dejó 500 mB de combustible en un generador de combustión |
+| `actualizar` | PASS 6/6: arranca sin errores; 40 tipos (cinco más) y ningún problema nuevo en `blocks validate`, `recipe validate` ni `validate`; los cinco archivos nuevos, `station_quantum.yml` incluido, se copian a `blocks/`; el `energy.yml` viejo, sin `tiers.4` ni `tiers.5`, no da avisos nuevos |
+| `conservado` | PASS 4/4: con el servidor parado, las filas de `u_device`, `u_device_fluid` y `u_device_inv` son idénticas a las de antes |
+| `nuevos` | PASS 4/4: sin `materials.yml` ni `recipes.yml`, se vuelven a copiar del jar con los 14 materiales; `/rpgu give` da los 14 materiales y los cinco dispositivos |
+| `t4` | PASS 7/7: generador de carbón → cable T4 → acumulador cuántico → mesa cuántica; el acumulador sube a 19,8 RE/t; capacidad 10 000 000 (cuántico) y 100 000 000 (estabilizado); una red con un cable T4 y uno T1 pasa 99 RE/t (paso 100); paso de red 10 000 con T5+T4 y 50 000 solo con T5 |
+| `mesa` | PASS 8/8: la mesa cuántica se fabrica en la avanzada por 10 000 RE y se coloca; con una receta T4 y otra T5 añadidas a `recipes.yml` y `/rpgu reload`, la T5 sale en `recipe validate` («no tiene un tier entero de 1 a 4; se omite»), la T4 sale en la mesa cuántica, cuesta 100 000 RE y no sale en la avanzada |
+| `permisos` | 3/5, **sin probar en el banco**: `permissions.yml` de Bukkit (un nodo `notop` con el hijo `rpgutilities.tier.4: false`) no le quita al bot el `default: true` de `plugin.yml`, así que colocó la mesa y el acumulador cuánticos. Sin plugin de permisos no se puede negar un permiso en el banco; LuckPerms está en disco pero descarga sus librerías al arrancar. La regla la cubre `PlacementRulesTest` (`place.denied.tier`), y `DeviceListener` pide `rpgutilities.tier.<nivel>` para cualquier nivel |
+
+`/rpgu admin validate` solo lo puede usar un jugador: el motivo `tier` se comprueba con `rpgu recipe validate`.
+
+### Cliente (2026-12-13)
+
+Cliente Java 26.3 de Sack (DarkSack), con su permiso, hecho con computer-use. Antes, los bots montaron en 26.1.2 una escena en
+x 6700–6712, z 6060–6070 (`scripts/escena4c1.js`); después, `a263.js` pasó el banco a Paper 26.3-262 e hizo `srp publish`.
+Resultados y capturas en `resultados/4c1-cliente/RESULTADO.md` de la carpeta del banco.
+
+| Comprobación | Resultado |
+|---|---|
+| Los cinco dispositivos colocados, con su modelo | PASS: cada uno el suyo; los dos acumuladores y la mesa no tienen modelo encendido (una sola pieza, como el acumulador industrial) |
+| Brazos de los cables IV y V, sueltos, en pareja y en una red (T4 con T5, con generador, acumulador y mesa) | PASS |
+| Generador de carbón encendido en una red con cables IV y V | PASS: la mesa cuántica de la red sube de 383 280 a 391 680 RE; el acumulador estabilizado se queda en 0 mientras la mesa no se llena |
+| Los 14 materiales y los cinco dispositivos en el inventario | PASS: los 19 iconos y su nombre en español |
+| Menú de la mesa cuántica | PASS: título, recetas y «Energía: 0 / 10,000,000 RE» |
+| Menú del acumulador estabilizado | PASS: «Nivel: 5», «Energía: 0 / 100,000,000 RE», dueño y estado |
+| Log del servidor | Sin errores |
+
+- **Trampa del banco:** la copia del banco `dy` traía en `plugins/SackResourcePack/config.yml` la `public-url` con su puerto
+  (25677). El cliente no bajó el paquete y todo salió como cubo morado y negro. Corregida a 25707; `srp reload` no la
+  aplica, hace falta reiniciar.
+- **Sin ver en el cliente:** el menú del acumulador cuántico (el mismo menú de batería que el estabilizado).
+
+### Trampas nuevas
+
+- `/rpgu admin network inspect` solo ve una red con dispositivos: un tramo de cables sueltos responde «No miras ningún
+  cable…». El guion pone un acumulador y una mesa en los extremos.
+- `E.nets` solo mira: el admin tiene que estar cerca (`vigilar`) antes de llamarlo.
+- El banco de origen tenía zonas con `forceload` de pasos anteriores; `antes` hace `forceload remove all` para que nada
+  trabaje entre la foto de antes y la de `conservado`.

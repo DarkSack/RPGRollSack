@@ -20,6 +20,14 @@ tiers:
     capacity: 1000000
     transfer: 2000
     fluid-transfer: 4000
+  4:
+    capacity: 10000000
+    transfer: 10000
+    fluid-transfer: 16000
+  5:
+    capacity: 100000000
+    transfer: 50000
+    fluid-transfer: 64000
 
 # Los generadores, los cables, las baterías y la estación de carga tienen sus cifras en su archivo de blocks/
 # (gen_coal.yml, solar_panel.yml, gen_lava.yml, gen_combustion.yml y gen_biomass.yml para los generadores).

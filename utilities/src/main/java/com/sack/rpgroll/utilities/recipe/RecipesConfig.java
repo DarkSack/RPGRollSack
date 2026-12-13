@@ -68,7 +68,7 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
     private static final Pattern ID = Pattern.compile("[a-z0-9_]+");
     // Material.isAir() necesita registros; sin servidor no hay
     private static final Set<Material> AIRS = Set.of(Material.AIR, Material.CAVE_AIR, Material.VOID_AIR);
-    private static final long[] DEFAULT_ENERGY = {0, 0, 1000, 10000};
+    private static final long[] DEFAULT_ENERGY = {0, 0, 1000, 10000, 100000};
     private static final int MIN_TICKS = 5;
     private static final int MAX_TICKS = 72_000;
     /** BALANCE: lo más que da un mineral bruto, contando las extras con suerte. Se cambia con max-yield-per-raw. */
@@ -164,7 +164,7 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
                     problems.add(new Problem(s.file(), "max-yield-per-raw", "yield"));
                 }
             }
-            for (int t = 2; t <= 3; t++) {
+            for (int t = 2; t <= 4; t++) {
                 if (!s.yaml().contains("energy." + t)) continue; // ausente: el de por defecto, sin aviso
                 Long e = whole(s.yaml().get("energy." + t));
                 if (e != null && e >= 0) {
@@ -214,7 +214,7 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
 
         private UtilRecipe tableRecipe(String id, ConfigurationSection r) throws Skip {
             Long tier = r == null ? null : whole(r.get("tier"));
-            check(tier != null && tier >= 1 && tier <= 3, "tier");
+            check(tier != null && tier >= 1 && tier <= 4, "tier"); // no hay mesa T5
             int t = tier.intValue();
             List<Part> inputs = inputs(r, 9);
             String out = outputKey(id, r);

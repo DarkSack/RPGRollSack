@@ -20,7 +20,8 @@ public final class EnergyConfig {
     }
 
     private static final Tier[] DEFAULT_TIERS = {
-            new Tier(10_000, 100, 250), new Tier(100_000, 500, 1_000), new Tier(1_000_000, 2_000, 4_000)};
+            new Tier(10_000, 100, 250), new Tier(100_000, 500, 1_000), new Tier(1_000_000, 2_000, 4_000),
+            new Tier(10_000_000, 10_000, 16_000), new Tier(100_000_000, 50_000, 64_000)};
 
     /** Las secciones de los generadores de antes, que ahora son archivos de blocks/. */
     private static final List<String> LEGACY = List.of("coal", "solar", "lava", "combustion", "biomass");
@@ -43,7 +44,7 @@ public final class EnergyConfig {
 
     public static EnergyConfig load(ConfigurationSection y) {
         List<String> problems = new ArrayList<>();
-        for (String section : List.of("network", "tiers", "tiers.1", "tiers.2", "tiers.3")) {
+        for (String section : List.of("network", "tiers", "tiers.1", "tiers.2", "tiers.3", "tiers.4", "tiers.5")) {
             if (y.contains(section) && !y.isConfigurationSection(section)) problems.add(section);
         }
         int interval = (int) read(y, "network.interval-ticks", 10, 1, Integer.MAX_VALUE, problems);
@@ -77,7 +78,7 @@ public final class EnergyConfig {
     /** Pérdida por transferencia, 0..100 ({@code network.loss-percent}). */
     public int lossPercent() { return lossPercent; }
 
-    /** Nivel 1..3. */
+    /** Nivel 1..5. */
     public Tier tier(int tier) {
         if (tier < 1 || tier > tiers.length) throw new IllegalArgumentException("nivel sin energía: " + tier);
         return tiers[tier - 1];

@@ -25,6 +25,9 @@ class EnergyConfigTest {
         assertEquals(new EnergyConfig.Tier(100_000, 500, 1_000), c.tier(2));
         assertEquals(new EnergyConfig.Tier(1_000_000, 2_000, 4_000), c.tier(3));
         assertEquals(EnergyConfig.DEFAULTS.tier(3), c.tier(3));
+        assertEquals(new EnergyConfig.Tier(10_000_000, 10_000, 16_000), c.tier(4));
+        assertEquals(new EnergyConfig.Tier(100_000_000, 50_000, 64_000), c.tier(5));
+        assertEquals(EnergyConfig.DEFAULTS.tier(5), c.tier(5));
         assertEquals(List.of(), c.legacy());
         for (String old : List.of("coal", "solar", "lava", "combustion", "biomass")) {
             assertFalse(bundled().contains(old), old + " ya está en blocks/");
@@ -83,7 +86,7 @@ class EnergyConfigTest {
         assertEquals(5, c.lossPercent());
         assertEquals(new EnergyConfig.Tier(20, 2, 250), c.tier(1));
         assertEquals(new EnergyConfig.Tier(100_000, 500, 1_000), c.tier(2)); // lo que falta queda por defecto
-        assertThrows(IllegalArgumentException.class, () -> c.tier(4));
+        assertThrows(IllegalArgumentException.class, () -> c.tier(6));
     }
 
     @Test void aSectionThatIsNotASectionIsReported() throws Exception {
@@ -112,5 +115,30 @@ class EnergyConfigTest {
         assertEquals(250, c.tier(1).fluidTransfer());
         assertEquals(500, c.tier(2).fluidTransfer());
         assertEquals(List.of("tiers.1.fluid-transfer"), c.problems());
+    }
+
+    /** Un energy.yml de antes de la 4C, sin los niveles 4 y 5: los de por defecto, sin avisar de nada. */
+    @Test void oldFileWithoutTiers4And5UsesTheDefaults() throws Exception {
+        YamlConfiguration y = new YamlConfiguration();
+        y.loadFromString("""
+                tiers:
+                  '1': {capacity: 10000, transfer: 100, fluid-transfer: 250}
+                  '2': {capacity: 100000, transfer: 500, fluid-transfer: 1000}
+                  '3': {capacity: 1000000, transfer: 2000, fluid-transfer: 4000}
+                """);
+        EnergyConfig c = EnergyConfig.load(y);
+        assertEquals(List.of(), c.problems());
+        assertEquals(EnergyConfig.DEFAULTS.tier(4), c.tier(4));
+        assertEquals(EnergyConfig.DEFAULTS.tier(5), c.tier(5));
+    }
+
+    @Test void tiersZeroAndSixAreRejected() throws Exception {
+        assertThrows(IllegalArgumentException.class, () -> EnergyConfig.DEFAULTS.tier(0));
+        assertThrows(IllegalArgumentException.class, () -> EnergyConfig.DEFAULTS.tier(6));
+        YamlConfiguration y = new YamlConfiguration();
+        y.loadFromString("tiers:\n  '4': 7\n  '5': {capacity: 0}\n");
+        EnergyConfig c = EnergyConfig.load(y);
+        assertEquals(List.of("tiers.4", "tiers.5.capacity"), c.problems());
+        assertEquals(EnergyConfig.DEFAULTS.tier(5), c.tier(5));
     }
 }

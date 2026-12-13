@@ -78,7 +78,8 @@ archivo.
 | Cristalizadora | T3 | 200–400 t | 4 000–20 000 | 20–50 | 4 de arena → cuarzo; polvo de diamante y 4 de piedra luminosa → cristal energético |
 
 Los tanques guardan 16 000, 64 000 y 256 000 mB (T1 a T3). La bomba T2 gasta 200 RE por fuente y quita una por segundo como
-mucho. Por cada cara de salida pasan hasta 250, 1 000 y 4 000 mB en cada empuje, según el nivel (`fluid-transfer`).
+mucho. Por cada cara de salida pasan hasta 250, 1 000 y 4 000 mB en cada empuje, según el nivel (`fluid-transfer`). Desde
+la 4C-1, T4 y T5 pasan 16 000 y 64 000 mB.
 
 El búfer y la transferencia son los de su nivel en `energy.yml`. Una receta no puede gastar por tick más de 1/20 del
 búfer de su máquina. Desde la 4B-1, `blocks.energy-multiplier` y `blocks.time-multiplier` del `config.yml` de Machines
@@ -131,11 +132,15 @@ de cobre cuenta como los 3 brutos que suelta, y por eso da el triple que uno de 
 hierro y dos de carbón dan un acero. Sirven para llegar a T3 solo con la base. Rendir más que el horno vanilla queda para
 las máquinas de Machines (tabla de arriba), que además lo automatizan.
 
-- 46 recetas: 22 en la mesa T1, 17 en la T2 (una más desde la 4B-2: el generador de combustión) y 7 en la T3. Una mesa hace también las recetas de las inferiores, y el
+- 47 recetas: 22 en la mesa T1, 17 en la T2 (una más desde la 4B-2: el generador de combustión) y 8 en la T3 (una más
+  desde la 4C-1: la mesa cuántica). Las recetas T4 se hacen en la mesa cuántica; de serie no hay ninguna hasta la 4C-2. Una mesa hace también las recetas de las inferiores, y el
   crafteo es instantáneo.
 - Coste en RE: las recetas T1 no gastan nada en ninguna mesa. Cada receta T2 gasta 1 000 RE y cada T3 10 000 RE
   (`energy.2` y `energy.3`; una receta puede fijar el suyo). Con un generador de carbón (20 RE/t) son 2,5 s y 25 s.
-- La T1 no tiene búfer. La T2 y la T3 usan el de su nivel en `energy.yml`: 100 000 RE y 1 000 000 RE.
+  Desde la 4C-1, cada receta T4 gasta 100 000 RE (`energy.4`). No hay mesa T5: una receta de mesa T5 se omite con el
+  motivo `tier`.
+- La T1 no tiene búfer. La T2, la T3 y la cuántica (T4) usan el de su nivel en `energy.yml`: 100 000, 1 000 000 y
+  10 000 000 RE.
 - `dust_diamond` y `dust_obsidian` pasan a T2 y ninguna receta T1 los pide.
 - La primera mesa se hace en la mesa de trabajo vanilla con 4 lingotes de cobre, 1 de hierro, 1 mesa de trabajo y 3
   piedras.

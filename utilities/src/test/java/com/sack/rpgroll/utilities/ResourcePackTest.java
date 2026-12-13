@@ -84,7 +84,7 @@ class ResourcePackTest {
     @Test
     void everyStockBlockHasAModel() {
         List<DeviceType> types = baseTypes();
-        assertEquals(15, types.size(), "dispositivos de energía y mesas en blocks/");
+        assertEquals(20, types.size(), "dispositivos de energía y mesas en blocks/");
         List<String> missing = new ArrayList<>();
         for (DeviceType t : types) {
             if (!Files.isRegularFile(ASSETS.resolve("items/" + t.id() + ".json"))) missing.add(t.id());
@@ -164,7 +164,7 @@ class ResourcePackTest {
     /** Un composite por cable: el núcleo y seis brazos con el flag 0..5 de custom_model_data (orden de CableDisplays). */
     @Test
     void cablesAreCompositesWithSixArms() throws IOException {
-        for (int t = 1; t <= 3; t++) {
+        for (int t = 1; t <= 5; t++) {
             JsonObject root = read(ASSETS.resolve("items/energy_cable_t" + t + ".json")).getAsJsonObject("model");
             assertEquals("minecraft:composite", root.get("type").getAsString());
             List<String> arms = new ArrayList<>();

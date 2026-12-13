@@ -101,7 +101,7 @@ class MachineTypeTest {
         assertEquals(new EnergySpec(100_000, 500, 0, EnergyRole.CONSUMER, 0), type.energy());
         assertEquals("rpgroll_utilities:crusher_on", type.model(DeviceState.PROCESSING));
         assertNull(type.model(DeviceState.NO_ENERGY));
-        assertThrows(IllegalArgumentException.class, () -> new MachineSpec("x", 4, 1, false));
+        assertThrows(IllegalArgumentException.class, () -> new MachineSpec("x", 6, 1, false));
         assertThrows(IllegalArgumentException.class, () -> new MachineSpec("x", 0, 1, false));
         assertThrows(IllegalArgumentException.class, () -> new MachineSpec("x", 1, 0, false));
         assertThrows(IllegalArgumentException.class, () -> new MachineSpec("x", 1, 7, false));
