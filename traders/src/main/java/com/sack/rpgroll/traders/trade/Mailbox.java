@@ -54,8 +54,15 @@ public final class Mailbox {
     public int deliver(UUID player, TradeInventory inventory) {
         int left = 0;
         for (MailRow row : store.mail(player)) {
+            List<ItemStack> leftover;
+            try {
+                leftover = inventory.give(codec.decode(row.items()));
+            } catch (RuntimeException e) {
+                // El envío se queda entero: mejor repetir el intento que perderlo.
+                left++;
+                continue;
+            }
             store.deleteMail(row.id());
-            List<ItemStack> leftover = inventory.give(codec.decode(row.items()));
             double money = row.money();
             if (money > 0 && currency.deposit(player, row.currency(), money, false,
                     "traders:mailbox:" + row.id()) == CurrencyResult.SUCCESS) {

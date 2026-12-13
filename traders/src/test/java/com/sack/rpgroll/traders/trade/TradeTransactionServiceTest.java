@@ -172,6 +172,15 @@ class TradeTransactionServiceTest {
     }
 
     @Test
+    void mailboxKeepsTheRowWhenGivingFails() {
+        inv.with("raw_iron", 8).failOnGive = new IllegalStateException("boom");
+        assertEquals(TradeOutcome.MAILED, trade(goblin, iron, 1, 0));
+        assertEquals(1, mailbox.deliver(player, inv));
+        assertEquals(1, store.mail(player).size());
+        assertEquals("EMERALDx2", FakeItems.describe(FakeItems.codec().decode(store.mail(player).get(0).items())));
+    }
+
+    @Test
     void buyFromPlayerDepositsMoney() {
         inv.with("wheat", 20);
         assertEquals(TradeOutcome.SUCCESS, trade(farmer, wheat, 1, 24));
