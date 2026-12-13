@@ -1,0 +1,64 @@
+package com.sack.rpgroll.traders.item;
+
+import com.sack.rpgroll.common.menu.PaymentItems;
+import com.sack.rpgroll.traders.model.ItemRef;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.util.Locale;
+import java.util.Optional;
+import java.util.function.Predicate;
+
+/**
+ * Reconoce lo que entrega el jugador. Vanilla: el material y nada más (sin nombre, encantamientos ni datos de
+ * plugin), así una gema de RPGRoll-Items hecha sobre esmeralda no paga como esmeralda. RPGRoll-Items: su marca.
+ * Otros tipos: igual que una muestra recién creada.
+ */
+public final class ItemMatcher {
+
+    static final NamespacedKey ITEMS_ID = new NamespacedKey("rpgroll-items", "item-id");
+
+    private final ItemFactory factory;
+
+    public ItemMatcher(ItemFactory factory) {
+        this.factory = factory;
+    }
+
+    public boolean matches(ItemStack stack, ItemRef ref) {
+        return predicate(ref).test(stack);
+    }
+
+    /** Para comparar muchas pilas con la misma referencia creando la muestra una sola vez. */
+    public Predicate<ItemStack> predicate(ItemRef ref) {
+        Predicate<ItemStack> p = switch (ref.type()) {
+            case "minecraft" -> {
+                Material m = Material.matchMaterial(ref.id().toUpperCase(Locale.ROOT));
+                yield m == null ? s -> false : s -> s.getType() == m && PaymentItems.isPlain(s);
+            }
+            case "item" -> s -> {
+                if (!s.hasItemMeta()) {
+                    return false;
+                }
+                ItemMeta meta = s.getItemMeta();
+                return ref.id().equals(meta.getPersistentDataContainer().get(ITEMS_ID, PersistentDataType.STRING));
+            };
+            default -> {
+                Optional<ItemStack> sample = factory.create(ref, 1);
+                yield sample.isEmpty() ? s -> false : s -> s.isSimilar(sample.get());
+            }
+        };
+        return s -> !isEmpty(s) && p.test(s);
+    }
+
+    /** Hueco vacío. Sin {@code Material.isAir()}, que consulta el registro del servidor. */
+    static boolean isEmpty(ItemStack s) {
+        if (s == null || s.getAmount() <= 0) {
+            return true;
+        }
+        Material m = s.getType();
+        return m == Material.AIR || m == Material.CAVE_AIR || m == Material.VOID_AIR;
+    }
+}
