@@ -1,0 +1,11 @@
+# Nombres de los comandos y sus subcomandos en cada idioma (lo lee BrigadierCommands de la Lib).
+commands:
+  rpgtraders:
+    names: {es: comerciantes, en: traders, pt: comerciantes}
+    subcommands:
+      menu: {es: menu, pt: menu}
+      history: {es: historial, pt: historico}
+      open: {es: abrir, pt: abrir}
+      restock: {es: reponer, pt: repor}
+      audit: {es: auditar, pt: auditar}
+      reload: {es: recargar, pt: recarregar}

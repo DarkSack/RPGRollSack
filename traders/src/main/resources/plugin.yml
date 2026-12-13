@@ -1,0 +1,36 @@
+name: RPGRoll-Traders
+version: 0.1.0
+main: com.sack.rpgroll.traders.TradersPlugin
+api-version: "26.1.1"
+author: Sack
+description: Comerciantes, intercambios con stock y buzón, de un clic
+depend: [RPGRoll-Lib]
+softdepend: [RPGRoll-Economy, Vault, RPGRoll-Items, RPGRoll-NPCs]
+# El driver de MariaDB solo se usa con storage.type: mysql; SQLite ya viene con Paper.
+libraries:
+  - "org.mariadb.jdbc:mariadb-java-client:3.5.11"
+
+permissions:
+  rpgtraders.use:
+    description: Usar los comerciantes, el buzón y el historial con /rpgtraders
+    default: true
+  rpgtraders.admin.*:
+    description: Todas las herramientas de administración
+    default: op
+    children:
+      rpgtraders.admin.open: true
+      rpgtraders.admin.restock: true
+      rpgtraders.admin.audit: true
+      rpgtraders.admin.reload: true
+  rpgtraders.admin.open:
+    description: Abrir un comerciante a un jugador (lo usan los NPC de RPGRoll-NPCs)
+    default: op
+  rpgtraders.admin.restock:
+    description: Reponer un comerciante o todos
+    default: op
+  rpgtraders.admin.audit:
+    description: Ver una transacción del diario
+    default: op
+  rpgtraders.admin.reload:
+    description: Recargar comerciantes, idioma y ajustes
+    default: op

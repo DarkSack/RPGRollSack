@@ -1,0 +1,24 @@
+# Ajustes de RPGRoll-Traders. /rpgtraders reload los vuelve a leer, salvo storage: cambiar de base pide reiniciar.
+
+# Idioma de los mensajes: es, en o pt_BR (archivos en lang/).
+language: es
+
+# Base de datos: sqlite (un archivo) o mysql (MySQL o MariaDB).
+# Una base por servidor; no compartirla entre servidores (con MySQL, un `database` distinto en cada uno).
+storage:
+  type: sqlite
+  sqlite:
+    file: data.db
+  mysql:
+    host: localhost
+    port: 3306
+    database: rpgrolltraders
+    user: root
+    password: ""
+
+# Segundos que vale el precio que ve el jugador al elegir la cantidad. Pasado ese tiempo hay que volver a elegir.
+quote-ttl-seconds: 30
+# Diferencia de precio que se acepta entre lo que vio el jugador y lo que cuesta al confirmar (0.0 = ninguna).
+quote-tolerance: 0.0
+# Segundos que se aparta el stock mientras el jugador tiene abierta la confirmación.
+reserve-seconds: 15
