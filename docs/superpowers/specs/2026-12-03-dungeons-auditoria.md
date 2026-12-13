@@ -103,7 +103,9 @@ entró, se retomó tras desconectar y se completó bien. Salieron dos fallos:
    la experiencia del premio se quedaba en ese mundo. Se arregla en la configuración del servidor y se avisa en el
    CHANGELOG y en las docs.
 
-Detalle en `E:\Dev\scratchpad\dungeons-130-cliente\RESULTADOS.md`.
+El arreglo del primer fallo se vio con el mismo cliente en el banco 26.3. La 1.3.1 se publicó el 2026-12-12 en la
+tienda (jar de venta y notas), el catálogo, las docs y GitHub. Falta desplegarla y meter `rpgroll_instances` en el
+grupo de Multiverse-Inventories de main. Detalle en `E:\Dev\scratchpad\dungeons-130-cliente\RESULTADOS.md`.
 
 - **D16 resuelto en la fase 3.** `/dungeonadmin structure paste` (NATIVE y CUSTOM) y la construcción de parcelas
   escriben por tandas, con `blocks-per-tick` de `instances.yml` como tope. Siguen de un tick una NATIVE con espejo
