@@ -1,0 +1,79 @@
+package com.sack.rpgroll.traders.fakes;
+
+import com.sack.rpgroll.traders.storage.JournalRow;
+import com.sack.rpgroll.traders.storage.JournalState;
+import com.sack.rpgroll.traders.storage.MailRow;
+import com.sack.rpgroll.traders.storage.TradeStore;
+import com.sack.rpgroll.traders.storage.UsageRow;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+/** TradeStore en memoria, con el mismo contrato que SqlTradeStore. */
+public final class MemoryTradeStore implements TradeStore {
+
+    public final Map<UUID, JournalRow> journal = new LinkedHashMap<>();
+    public final Map<Long, MailRow> mail = new LinkedHashMap<>();
+    public final Map<String, UsageRow> usage = new LinkedHashMap<>();
+    private long nextMail = 1;
+
+    @Override
+    public void saveJournal(JournalRow row) {
+        journal.put(row.tx(), row);
+    }
+
+    @Override
+    public List<JournalRow> openJournal() {
+        return journal.values().stream()
+                .filter(r -> r.state() == JournalState.PENDING || r.state() == JournalState.TAKEN).toList();
+    }
+
+    @Override
+    public Optional<JournalRow> journal(UUID tx) {
+        return Optional.ofNullable(journal.get(tx));
+    }
+
+    @Override
+    public List<JournalRow> history(UUID player, int limit) {
+        List<JournalRow> rows = new ArrayList<>(journal.values().stream().filter(r -> r.player().equals(player)).toList());
+        rows.sort(Comparator.comparingLong(JournalRow::createdAt).reversed());
+        return rows.subList(0, Math.min(limit, rows.size()));
+    }
+
+    @Override
+    public void addMail(MailRow row) {
+        long id = nextMail++;
+        mail.put(id, new MailRow(id, row.player(), row.items(), row.currency(), row.money(), row.reason(),
+                row.createdAt()));
+    }
+
+    @Override
+    public List<MailRow> mail(UUID player) {
+        return mail.values().stream().filter(m -> m.player().equals(player)).toList();
+    }
+
+    @Override
+    public void deleteMail(long id) {
+        mail.remove(id);
+    }
+
+    @Override
+    public void saveUsage(UsageRow row) {
+        usage.put(row.scopeKey() + "|" + row.tradeId(), row);
+    }
+
+    @Override
+    public List<UsageRow> allUsage() {
+        return List.copyOf(usage.values());
+    }
+
+    @Override
+    public void deleteUsage(String scopeKey, String tradeId) {
+        usage.remove(scopeKey + "|" + tradeId);
+    }
+}
