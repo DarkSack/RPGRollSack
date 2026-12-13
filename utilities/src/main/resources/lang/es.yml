@@ -212,7 +212,7 @@ rpgu:
     recipe:
       id: "{file}: '{recipe}' tiene un id no válido o reservado; se omite."
       duplicate: "{file}: '{recipe}' ya tiene otra receta en un archivo que se lee antes (recipes.yml va primero); se usa esa y esta se omite. Si quieres la de este archivo, borra la otra."
-      tier: "{file}: '{recipe}' no tiene un tier entero de 1 a 3; se omite."
+      tier: "{file}: '{recipe}' no tiene un tier entero de 1 a 4; se omite."
       ingredients: "{file}: '{recipe}' tiene ingredientes no válidos (1 a 9, o las entradas de la máquina; cantidad de 1 a 64, solo materiales, comprimidos o vanilla); se omite."
       output: "{file}: '{recipe}' tiene una salida que no existe; se omite."
       amount: "{file}: '{recipe}' no tiene una cantidad entera de 1 a 64; se omite."
@@ -228,9 +228,9 @@ rpgu:
       yaml: "{file}: el archivo no se pudo leer o le falta la sección 'recipes' o 'machines' (debe ser un mapa; {} si no hay recetas)."
     block:
       yaml: "{file}: el archivo no se pudo leer como YAML; el bloque '{id}' se omite."
-      id: "{file}: '{id}' no es un id válido (minúsculas, números y _; una mesa solo puede ser station_tech_basic, station_industrial o station_advanced con su tier); se omite."
+      id: "{file}: '{id}' no es un id válido (minúsculas, números y _; una mesa solo puede ser station_tech_basic, station_industrial, station_advanced o station_quantum con su tier); se omite."
       type: "{file}: '{id}' no tiene un type que exista (machine, tank, pump, cable, generator_fuel, solar, generator_lava, generator_combustion, battery, charging_station, table); se omite."
-      tier: "{file}: '{id}' no tiene un tier entero de 1 a 3; se omite."
+      tier: "{file}: '{id}' no tiene un tier entero de 1 a 5; se omite."
       slots: "{file}: '{id}' necesita slots.inputs, y inputs y outputs enteros de 1 a 6; se omite."
       fluids: "{file}: '{id}' tiene unos fluids no válidos (role input u output, capacity de 1 a 1000000 y como mucho 2 de cada); se omite."
       capacity: "{file}: '{id}' no tiene una capacity entera dentro de los límites de su tipo; se omite."
@@ -385,6 +385,34 @@ material:
     name: "Mejora de eficiencia"
   upgrade_parallel:
     name: "Mejora de paralelo"
+  silicon:
+    name: "Silicio"
+  wafer_silicon:
+    name: "Oblea de silicio"
+  graphite:
+    name: "Grafito"
+  dust_enriched_iron:
+    name: "Polvo de hierro enriquecido"
+  dust_enriched_gold:
+    name: "Polvo de oro enriquecido"
+  dust_enriched_copper:
+    name: "Polvo de cobre enriquecido"
+  scrap:
+    name: "Chatarra"
+  material_dense:
+    name: "Material de alta densidad"
+  circuit_quantum:
+    name: "Circuito cuántico"
+  core_advanced:
+    name: "Núcleo avanzado"
+  processor_quantum:
+    name: "Procesador cuántico"
+  component_dimensional:
+    name: "Componente dimensional"
+  crystal_stabilized:
+    name: "Cristal estabilizado"
+  material_transcendent:
+    name: "Material trascendental"
   compressed_cobblestone_x1:
     name: "Adoquín comprimido ×1"
   compressed_cobblestone_x2:

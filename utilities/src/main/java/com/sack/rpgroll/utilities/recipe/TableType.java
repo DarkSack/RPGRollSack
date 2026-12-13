@@ -10,7 +10,7 @@ import com.sack.rpgroll.utilities.energy.EnergyConfig;
 import java.util.function.Supplier;
 
 /**
- * Mesa de recetas T1-T3: toma los ingredientes del jugador y nunca guarda ítems. La T1 no usa energía; las otras
+ * Mesa de recetas T1-T4: toma los ingredientes del jugador y nunca guarda ítems. La T1 no usa energía; las otras
  * tienen el búfer y la transferencia de su nivel.
  */
 public final class TableType implements DeviceType {
@@ -32,6 +32,7 @@ public final class TableType implements DeviceType {
             case 1 -> "station_tech_basic";
             case 2 -> "station_industrial";
             case 3 -> "station_advanced";
+            case 4 -> "station_quantum";
             default -> throw new IllegalArgumentException("nivel sin mesa: " + tier);
         };
     }

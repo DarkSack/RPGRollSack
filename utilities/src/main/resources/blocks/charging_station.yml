@@ -14,7 +14,7 @@
 # Campos
 #   type        charging_station (carga o descarga los ítems con energía que se le meten)
 #   enabled     false lo apaga sin borrar el archivo
-#   tier        1 a 3: si faltan capacity o transfer, los de ese nivel en energy.yml
+#   tier        1 a 5: si faltan capacity o transfer, los de ese nivel en energy.yml
 #   name        nombre en es, en y pt_BR
 #   model, model_on   opcionales: modelo apagado y encendido (item_model, "pack:modelo"). Si faltan, los de
 #               este bloque o los de serie de su tipo. Su menú elige el fondo por tamaño: menu no se usa

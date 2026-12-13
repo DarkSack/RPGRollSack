@@ -8,6 +8,7 @@ import java.io.File;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -26,7 +27,7 @@ class BaseBlocksTest {
 
     private static final Map<String, Stock> STOCK = new LinkedHashMap<>();
     static {
-        for (int t = 1; t <= 3; t++) STOCK.put("energy_cable_t" + t, new Stock("cable", t, Map.of(), Map.of()));
+        for (int t = 1; t <= 5; t++) STOCK.put("energy_cable_t" + t, new Stock("cable", t, Map.of(), Map.of()));
         STOCK.put("gen_coal", new Stock("generator_fuel", 1, Map.of("re-per-tick", 20L),
                 Map.of("COAL", 1_600L, "CHARCOAL", 1_600L, "COAL_BLOCK", 16_000L)));
         STOCK.put("gen_biomass", new Stock("generator_fuel", 1, Map.of("re-per-tick", 10L),
@@ -38,10 +39,13 @@ class BaseBlocksTest {
         STOCK.put("energy_cell", new Stock("battery", 1, Map.of(), Map.of()));
         STOCK.put("battery_bank", new Stock("battery", 2, Map.of(), Map.of()));
         STOCK.put("accumulator_industrial", new Stock("battery", 3, Map.of(), Map.of()));
+        STOCK.put("accumulator_quantum", new Stock("battery", 4, Map.of(), Map.of()));
+        STOCK.put("accumulator_stabilized", new Stock("battery", 5, Map.of(), Map.of()));
         STOCK.put("charging_station", new Stock("charging_station", 1, Map.of(), Map.of()));
         STOCK.put("station_tech_basic", new Stock("table", 1, Map.of(), Map.of()));
         STOCK.put("station_industrial", new Stock("table", 2, Map.of(), Map.of()));
         STOCK.put("station_advanced", new Stock("table", 3, Map.of(), Map.of()));
+        STOCK.put("station_quantum", new Stock("table", 4, Map.of(), Map.of()));
     }
 
     /** Las recetas que traía recipes.yml antes de pasar a cada archivo. */
@@ -64,7 +68,13 @@ class BaseBlocksTest {
                     + " piston_industrial: 2, alloy_reinforced: 2}}"),
             Map.entry("energy_cable_t3", "{tier: 3, ingredients: {crystal_energy: 1, alloy_conductive: 2, GLASS: 2}, amount: 4}"),
             Map.entry("accumulator_industrial",
-                    "{tier: 3, ingredients: {casing_advanced: 1, crystal_energy: 4, cell_component: 4, processor: 1}}"));
+                    "{tier: 3, ingredients: {casing_advanced: 1, crystal_energy: 4, cell_component: 4, processor: 1}}"),
+            Map.entry("station_quantum",
+                    "{tier: 3, ingredients: {casing_advanced: 2, processor_advanced: 2, crystal_energy: 4, alloy_ender: 4}}"));
+
+    /** Los de la 4C-1 sin receta: su receta llega con las máquinas de la 4C-2. */
+    private static final Set<String> NO_CRAFT_YET = Set.of("energy_cable_t4", "energy_cable_t5", "accumulator_quantum",
+            "accumulator_stabilized");
 
     private static YamlConfiguration file(String id) {
         File f = new File("src/main/resources/blocks/" + id + ".yml");
@@ -105,6 +115,10 @@ class BaseBlocksTest {
     @Test void stockCraftsAreTodays() throws Exception {
         for (String id : STOCK.keySet()) {
             ConfigurationSection craft = file(id).getConfigurationSection("craft");
+            if (NO_CRAFT_YET.contains(id)) {
+                assertNull(craft, id);
+                continue;
+            }
             if (id.equals("station_tech_basic")) {
                 assertNull(craft, id); // su receta es la fija de la mesa de crafteo
                 continue;

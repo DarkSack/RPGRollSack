@@ -77,7 +77,8 @@ class BlockFileTest {
         assertEquals("type", reason("type: quarry\ntier: 2\nslots: {inputs: 1}\n"));
         assertEquals("type", reason("type: quarry\ntier: 9\n")); // el tipo va antes que el nivel
         assertEquals("tier", reason("type: machine\nslots: {inputs: 1}\n"));
-        assertEquals("tier", reason("type: machine\ntier: 4\nslots: {inputs: 1}\n"));
+        assertEquals("tier", reason("type: machine\ntier: 0\nslots: {inputs: 1}\n"));
+        assertEquals("tier", reason("type: machine\ntier: 6\nslots: {inputs: 1}\n"));
         assertEquals("tier", reason("type: machine\ntier: 1.5\nslots: {inputs: 1}\n"));
         assertEquals("slots", reason("type: machine\ntier: 1\n"));
         assertEquals("slots", reason("type: machine\ntier: 1\nslots: {outputs: 2}\n"));
@@ -317,10 +318,13 @@ class BlockFileTest {
         assertEquals("capacity", reason("{type: battery, tier: 1, capacity: 0}"));
     }
 
-    @Test void tableOnlyForItsThreeIds() {
+    @Test void tableOnlyForItsFourIds() {
         assertEquals(2, def("station_industrial", "{type: table, tier: 2}").tier());
         assertEquals("id", parse("my_table", "{type: table, tier: 2}").reason());
         assertEquals("id", parse("station_industrial", "{type: table, tier: 3}").reason());
+        assertEquals(4, def("station_quantum", "{type: table, tier: 4}").tier());
+        assertEquals("id", parse("station_mega", "{type: table, tier: 4}").reason());
+        assertEquals("id", parse("station_quantum", "{type: table, tier: 5}").reason());
         assertEquals("enabled", parse("station_industrial", "{type: table, tier: 2, enabled: false}").reason());
     }
 
@@ -330,5 +334,12 @@ class BlockFileTest {
         assertNotEquals(a.restart(), def("g", base.formatted(30, 1600)).restart());
         assertNotEquals(a.restart(), def("g", base.formatted(20, 800)).restart());
         assertEquals(a.restart(), def("g", base.replace("es: A", "es: B").formatted(20, 1600)).restart());
+    }
+
+    @Test void tiersFourAndFiveAreValid() {
+        BlockDef four = parse("x", "type: battery\ntier: 4\n").def();
+        BlockDef five = parse("y", "type: machine\ntier: 5\nslots: {inputs: 1}\n").def();
+        assertEquals(4, four.tier());
+        assertEquals(5, five.tier());
     }
 }

@@ -15,7 +15,7 @@
 # Campos
 #   type        machine (máquina de recetas)
 #   enabled     false lo apaga sin borrar el archivo
-#   tier        1 a 3: búfer y transferencia de ese nivel en energy.yml de RPGRoll-Utilities
+#   tier        1 a 5: búfer y transferencia de ese nivel en energy.yml de RPGRoll-Utilities
 #   name        nombre en es, en y pt_BR
 #   model, model_on, menu   opcionales: modelo apagado y encendido (item_model, "pack:modelo") y fondo del menú.
 #               Si faltan, los de este bloque o los genéricos de máquina

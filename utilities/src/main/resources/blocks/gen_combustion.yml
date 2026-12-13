@@ -14,7 +14,7 @@
 # Campos
 #   type        generator_combustion (quema el fuel de fluids.yml de su depósito de 8000 mB)
 #   enabled     false lo apaga sin borrar el archivo
-#   tier        1 a 3: búfer y transferencia de ese nivel en energy.yml
+#   tier        1 a 5: búfer y transferencia de ese nivel en energy.yml
 #   name        nombre en es, en y pt_BR
 #   model, model_on, menu   opcionales: modelo apagado y encendido (item_model, "pack:modelo") y fondo del menú.
 #               Si faltan, los de este bloque o los de serie de su tipo
