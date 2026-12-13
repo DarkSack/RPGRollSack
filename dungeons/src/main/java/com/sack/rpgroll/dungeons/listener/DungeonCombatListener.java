@@ -17,6 +17,7 @@ import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
  * Puentea el combate vanilla con {@link DungeonEngine}: registra
@@ -29,9 +30,12 @@ import java.util.Optional;
 public class DungeonCombatListener implements Listener {
 
     private final DungeonEngine engine;
+    private final Consumer<Runnable> nextTick;
 
-    public DungeonCombatListener(DungeonEngine engine) {
+    /** @param nextTick corre una tarea en el tick siguiente del hilo principal */
+    public DungeonCombatListener(DungeonEngine engine, Consumer<Runnable> nextTick) {
         this.engine = engine;
+        this.nextTick = nextTick;
     }
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
@@ -102,7 +106,14 @@ public class DungeonCombatListener implements Listener {
             event.getDrops().clear();
             event.setDroppedExp(0);
 
-            engine.onPlayerDeath(player, session, definition);
+            // La muerte se cuenta cuando ya ha pasado. Dentro del evento, si el grupo entero ha caído, el motor
+            // hace reaparecer y cura a todos; después al cliente le llegaba la pantalla de muerte con el
+            // jugador ya vivo en el servidor, y «Reaparecer» no respondía.
+            nextTick.accept(() -> {
+                if (engine.findSessionByPlayer(player.getUniqueId()).filter(run -> run == session).isPresent()) {
+                    engine.onPlayerDeath(player, session, definition);
+                }
+            });
         });
     }
 

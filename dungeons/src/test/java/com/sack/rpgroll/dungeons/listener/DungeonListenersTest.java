@@ -26,6 +26,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -35,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -48,6 +50,8 @@ class DungeonListenersTest {
     private final Player player = mock(Player.class);
     private final UUID id = UUID.randomUUID();
     private DungeonSession session;
+    /** Lo que el listener deja para el tick siguiente. */
+    private final List<Runnable> nextTick = new ArrayList<>();
 
     DungeonListenersTest() {
         when(player.getUniqueId()).thenReturn(id);
@@ -66,6 +70,16 @@ class DungeonListenersTest {
         session = new DungeonSession("crypt", new DungeonDifficulty("d", "", 1, 1, 1, modifiers), List.of(id));
         when(manager.get("crypt")).thenReturn(Optional.of(def));
         when(engine.findSessionByPlayer(id)).thenReturn(Optional.of(session));
+    }
+
+    private DungeonCombatListener listener() {
+        return new DungeonCombatListener(engine, nextTick::add);
+    }
+
+    private PlayerDeathEvent death() {
+        PlayerDeathEvent event = mock(PlayerDeathEvent.class);
+        when(event.getPlayer()).thenReturn(player);
+        return event;
     }
 
     private Block block(Material material) {
@@ -147,7 +161,7 @@ class DungeonListenersTest {
         EntityDamageEvent event = mock(EntityDamageEvent.class);
         when(event.getEntity()).thenReturn(player);
         when(event.getDamage()).thenReturn(4.0);
-        new DungeonCombatListener(engine).onAnyDamage(event);
+        listener().onAnyDamage(event);
         verify(event).setDamage(8.0);
     }
 
@@ -158,17 +172,43 @@ class DungeonListenersTest {
         session.markDead(id);
         EntityDamageEvent event = mock(EntityDamageEvent.class);
         when(event.getEntity()).thenReturn(player);
-        new DungeonCombatListener(engine).onAnyDamage(event);
+        listener().onAnyDamage(event);
         verify(event, never()).setDamage(anyDouble());
     }
 
     @Test
     void dyingAgainAtHomeIsNotAnotherDeathInTheDungeon() {
         session.markDead(id);
-        PlayerDeathEvent event = mock(PlayerDeathEvent.class);
-        when(event.getPlayer()).thenReturn(player);
-        new DungeonCombatListener(engine).onPlayerDeath(event);
+        PlayerDeathEvent event = death();
+        listener().onPlayerDeath(event);
+        nextTick.forEach(Runnable::run);
         verify(event, never()).setKeepInventory(anyBoolean());
+        verify(engine, never()).onPlayerDeath(any(), any(), any());
+    }
+
+    /**
+     * Dentro del evento la muerte aún no ha acabado: si el motor reaparece y cura al grupo ahí, al cliente le llega
+     * después la pantalla de muerte con el jugador ya vivo en el servidor, y «Reaparecer» no responde.
+     */
+    @Test
+    void theDeathCountsOnTheNextTick() {
+        PlayerDeathEvent event = death();
+
+        listener().onPlayerDeath(event);
+
+        verify(event).setKeepInventory(true);
+        verify(engine, never()).onPlayerDeath(any(), any(), any());
+        nextTick.forEach(Runnable::run);
+        verify(engine).onPlayerDeath(eq(player), eq(session), any());
+    }
+
+    @Test
+    void aRunThatEndedBeforeTheNextTickIsLeftAlone() {
+        listener().onPlayerDeath(death());
+        when(engine.findSessionByPlayer(id)).thenReturn(Optional.empty());
+
+        nextTick.forEach(Runnable::run);
+
         verify(engine, never()).onPlayerDeath(any(), any(), any());
     }
 
@@ -176,7 +216,7 @@ class DungeonListenersTest {
     void withoutTheModifierTheDamageIsTheSame() {
         EntityDamageEvent event = mock(EntityDamageEvent.class);
         when(event.getEntity()).thenReturn(player);
-        new DungeonCombatListener(engine).onAnyDamage(event);
+        listener().onAnyDamage(event);
         verify(event, never()).setDamage(anyDouble());
     }
 
@@ -193,7 +233,7 @@ class DungeonListenersTest {
         when(event.getEntity()).thenReturn(player);
         when(event.getDamage()).thenReturn(4.0);
 
-        new DungeonCombatListener(engine).onDamage(event);
+        listener().onDamage(event);
 
         verify(event).setDamage(6.0);
     }
@@ -211,7 +251,7 @@ class DungeonListenersTest {
         when(event.getEntity()).thenReturn(target);
         when(event.getFinalDamage()).thenReturn(7.0);
 
-        new DungeonCombatListener(engine).onDamage(event);
+        listener().onDamage(event);
 
         assertEquals(7.0, session.damageContribution().get(id));
     }

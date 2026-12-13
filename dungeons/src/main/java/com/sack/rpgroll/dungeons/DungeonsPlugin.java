@@ -158,7 +158,8 @@ public class DungeonsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
 
         getServer().getPluginManager().registerEvents(new DungeonMobDeathListener(engine), this);
-        getServer().getPluginManager().registerEvents(new DungeonCombatListener(engine), this);
+        getServer().getPluginManager().registerEvents(new DungeonCombatListener(engine,
+                task -> getServer().getScheduler().runTask(this, task)), this);
         getServer().getPluginManager().registerEvents(new DungeonObjectiveListener(engine), this);
         getServer().getPluginManager().registerEvents(
                 new DungeonProtectionListener(engine, () -> getConfig().getBoolean("protect-blocks", true)), this);
