@@ -1,0 +1,35 @@
+# Referencia completa de un comerciante. Los archivos que empiezan con "_" no se cargan como contenido:
+# copia este a otro nombre (por ejemplo mi_comerciante.yml) y cámbiale el id.
+# Se recarga con /rpgtraders reload.
+
+# Id único, en minúsculas. Es el que usa /rpgtraders open <id>.
+id: ejemplo_completo
+
+# Nombre que se ve en el menú. Admite colores con &.
+display-name: "&6Comerciante de ejemplo"
+
+# Para ordenar menús: goblin, oficio o especial.
+category: oficio
+
+# Facción a la que pertenece (opcional). La reputación llega en una versión posterior.
+faction: gremio_subterraneo
+
+# Nivel del comerciante, 1 o más.
+level: 1
+
+# Frases. {player} es el nombre del jugador.
+dialogue:
+  greet: ["&7Bienvenido, {player}."]
+  hostile: ["&cVete de aquí."]
+
+stock:
+  # PLAYER: cada jugador tiene sus propios usos con este comerciante.
+  # TRADER: todos los jugadores comparten los usos.
+  # GLOBAL: todavía funciona igual que TRADER.
+  scope: PLAYER
+  # Cada cuánto se reponen los usos, contando desde el primer uso: 30s, 120m, 2h, 1d.
+  # Sin esta línea no se reponen solos (solo con /rpgtraders restock).
+  restock: { every: 120m }
+
+# Intercambios que ofrece, por id de la carpeta trades/. Un id que no existe se salta con un aviso.
+trades: [cave_goblin_iron, blacksmith_pickaxe]

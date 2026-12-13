@@ -1,0 +1,11 @@
+id: cave_goblin_iron
+direction: SELL_TO_PLAYER
+costs:
+  - item: minecraft:raw_iron
+    amount: 8
+result:
+  - item: minecraft:emerald
+    amount: 2
+max-uses: 5
+rarity: common
+kind: REPEATABLE

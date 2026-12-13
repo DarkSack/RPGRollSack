@@ -1,0 +1,10 @@
+id: farmer
+display-name: "&eGranjero de surco"
+category: oficio
+level: 1
+dialogue:
+  greet: ["&7Si traes trigo, te lo pago bien."]
+stock:
+  scope: PLAYER
+  restock: { every: 1d }
+trades: [farmer_wheat]

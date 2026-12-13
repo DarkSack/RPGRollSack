@@ -1,0 +1,14 @@
+id: blacksmith_pickaxe
+direction: SELL_TO_PLAYER
+costs:
+  - item: minecraft:iron_ingot
+    amount: 3
+result:
+  - item: minecraft:iron_pickaxe
+    amount: 1
+max-uses: 3
+rarity: common
+price:
+  base: 120
+  min: 60
+  max: 240

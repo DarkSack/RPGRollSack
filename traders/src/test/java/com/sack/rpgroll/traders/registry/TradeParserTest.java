@@ -1,0 +1,72 @@
+package com.sack.rpgroll.traders.registry;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.sack.rpgroll.traders.model.Direction;
+import com.sack.rpgroll.traders.model.ItemRef;
+import com.sack.rpgroll.traders.model.ItemStackDef;
+import com.sack.rpgroll.traders.model.TradeDef;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+class TradeParserTest {
+
+    static final String OK = """
+            id: t
+            direction: SELL_TO_PLAYER
+            costs:
+              - {item: minecraft:iron_ingot, amount: 3}
+            result:
+              - {item: minecraft:iron_pickaxe, amount: 1}
+            price: {base: 120, min: 60, max: 240}
+            """;
+
+    @Test
+    void parsesCaveGoblinIron() throws Exception {
+        TradeDef t = new TradeParser().parse(TraderParserTest.yaml(
+                Files.readString(Path.of("src/main/resources/trades/cave_goblin_iron.yml"))));
+        assertEquals("cave_goblin_iron", t.id());
+        assertEquals(Direction.SELL_TO_PLAYER, t.direction());
+        assertEquals(List.of(new ItemStackDef(ItemRef.parse("minecraft:raw_iron"), 8)), t.costs());
+        assertEquals(List.of(new ItemStackDef(ItemRef.parse("minecraft:emerald"), 2)), t.result());
+        assertEquals(5, t.maxUses());
+        assertNull(t.price());
+    }
+
+    @Test
+    void validBaseParses() throws Exception {
+        TradeDef t = new TradeParser().parse(TraderParserTest.yaml(OK));
+        assertEquals(120, t.price().base());
+        assertNull(t.price().currency());
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "result|result:\\n  - \\{item: minecraft:iron_pickaxe, amount: 1}|result: []",
+            "amount|amount: 3|amount: 0",
+            "price.base|base: 120|base: .nan",
+            "price.min|min: 60|min: 300",
+            "direction|SELL_TO_PLAYER|SIDEWAYS",
+    })
+    void rejects(String field, String from, String to) {
+        String broken = OK.replaceFirst(from, to);
+        assertTrue(!broken.equals(OK), "la sustitución no cambió nada: " + from);
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> new TradeParser().parse(TraderParserTest.yaml(broken)));
+        assertTrue(e.getMessage().contains(field), e.getMessage());
+    }
+
+    @Test
+    void itemRefWithoutTypeIsVanilla() {
+        assertEquals(new ItemRef("minecraft", "raw_iron"), ItemRef.parse("RAW_IRON"));
+        assertEquals("item:gema_roja", ItemRef.parse("item:Gema_Roja").toString());
+    }
+}

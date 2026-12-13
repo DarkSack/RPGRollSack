@@ -1,0 +1,10 @@
+id: blacksmith
+display-name: "&7Herrera del yunque"
+category: oficio
+level: 1
+dialogue:
+  greet: ["&7Hierro bueno, filo bueno. ¿Qué necesitas, {player}?"]
+stock:
+  scope: TRADER
+  restock: { every: 60m }
+trades: [blacksmith_pickaxe]

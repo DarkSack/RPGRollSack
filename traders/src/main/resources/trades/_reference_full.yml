@@ -1,0 +1,40 @@
+# Referencia completa de un intercambio. Los archivos que empiezan con "_" no se cargan como contenido:
+# copia este a otro nombre y cámbiale el id. Se recarga con /rpgtraders reload.
+
+# Id único, en minúsculas. Lo nombran los comerciantes en su lista trades:.
+id: ejemplo_completo
+
+# SELL_TO_PLAYER: el jugador compra (entrega costs y paga price; recibe result).
+# BUY_FROM_PLAYER: el jugador vende (entrega costs; recibe result y cobra price).
+direction: SELL_TO_PLAYER
+
+# Lo que entrega el jugador. item es tipo:id del registro de la Lib:
+#   minecraft:raw_iron (o solo raw_iron), item:<id> de RPGRoll-Items, y los demás tipos que registren otros módulos.
+# Un ítem vanilla solo cuenta si está "limpio": sin nombre, lore ni datos de otro plugin.
+costs:
+  - item: minecraft:raw_iron
+    amount: 8
+
+# Lo que recibe el jugador.
+result:
+  - item: minecraft:emerald
+    amount: 2
+
+# Usos antes de agotarse (por jugador o por comerciante, según su stock.scope). 0 = sin límite.
+max-uses: 5
+
+# Rareza del producto (de momento solo informativa).
+rarity: common
+
+# REPEATABLE, UNIQUE, RANDOM o UNLOCKABLE. De momento todos funcionan como REPEATABLE.
+kind: REPEATABLE
+
+# Dinero, opcional. Con SELL_TO_PLAYER el jugador lo paga además de los costs; con BUY_FROM_PLAYER lo cobra.
+# Necesita RPGRoll-Economy o Vault con un plugin de economía; si no hay ninguno, el intercambio sale desactivado.
+price:
+  # Moneda de RPGRoll-Economy. Sin esta línea, la moneda por defecto. Con Vault se ignora.
+  currency: gold
+  base: 40
+  # El precio nunca baja de min ni sube de max.
+  min: 20
+  max: 80

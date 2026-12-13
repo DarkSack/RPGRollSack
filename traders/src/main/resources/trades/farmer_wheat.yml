@@ -1,0 +1,11 @@
+id: farmer_wheat
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:wheat
+    amount: 16
+max-uses: 10
+rarity: common
+price:
+  base: 24
+  min: 12
+  max: 48

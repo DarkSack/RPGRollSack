@@ -1,0 +1,12 @@
+id: cave_goblin
+display-name: "&2Goblin de veta"
+category: goblin
+faction: gremio_subterraneo
+level: 1
+dialogue:
+  greet: ["&7¿Brilla algo en tu mochila, {player}?"]
+  hostile: ["&cNo trato con ladrones."]
+stock:
+  scope: PLAYER
+  restock: { every: 120m }
+trades: [cave_goblin_iron]
