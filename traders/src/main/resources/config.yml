@@ -1,4 +1,5 @@
-# Ajustes de RPGRoll-Traders. /rpgtraders reload los vuelve a leer, salvo storage: cambiar de base pide reiniciar.
+# Ajustes de RPGRoll-Traders. /rpgtraders reload vuelve a leer el idioma, los comerciantes y los intercambios;
+# la base de datos y los tiempos de abajo piden reiniciar.
 
 # Idioma de los mensajes: es, en o pt_BR (archivos en lang/).
 language: es
@@ -16,6 +17,7 @@ storage:
     user: root
     password: ""
 
+# (Estos tres tiempos se leen al arrancar: cambiarlos pide reiniciar.)
 # Segundos que vale el precio que ve el jugador al elegir la cantidad. Pasado ese tiempo hay que volver a elegir.
 quote-ttl-seconds: 30
 # Diferencia de precio que se acepta entre lo que vio el jugador y lo que cuesta al confirmar (0.0 = ninguna).

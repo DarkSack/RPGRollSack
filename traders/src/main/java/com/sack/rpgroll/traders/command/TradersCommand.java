@@ -1,0 +1,194 @@
+package com.sack.rpgroll.traders.command;
+
+import com.sack.rpgroll.traders.gui.TradersServices;
+import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.storage.JournalRow;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabCompleter;
+import org.bukkit.entity.Player;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
+
+/**
+ * {@code /rpgtraders}: {@code menu} e {@code history} para el jugador; {@code open}, {@code restock}, {@code audit}
+ * y {@code reload} para admins. Lo de todos los días se hace desde el menú, no escribiendo.
+ */
+public final class TradersCommand implements CommandExecutor, TabCompleter {
+
+    /** Abrir menús (aparte para probar el comando sin servidor). */
+    public interface Menus {
+        void shop(Player player, TraderDef trader);
+
+        void hub(Player player);
+
+        void history(Player player);
+    }
+
+    private static final List<String> PLAYER = List.of("menu", "history");
+    private static final List<String> ADMIN = List.of("open", "restock", "audit", "reload");
+
+    private final TradersServices s;
+    private final Runnable reload;
+    private final Menus menus;
+    private final Function<String, Player> players;
+    private final Supplier<Collection<String>> playerNames;
+
+    public TradersCommand(TradersServices s, Runnable reload, Menus menus, Function<String, Player> players,
+                          Supplier<Collection<String>> playerNames) {
+        this.s = s;
+        this.reload = reload;
+        this.menus = menus;
+        this.players = players;
+        this.playerNames = playerNames;
+    }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
+        if (ADMIN.contains(sub) && !sender.hasPermission("rpgtraders.admin." + sub)) {
+            s.lang().send(sender, "general.no_permission");
+            return true;
+        }
+        switch (sub) {
+            case "menu" -> asPlayer(sender, menus::hub);
+            case "history" -> asPlayer(sender, menus::history);
+            case "open" -> open(sender, args);
+            case "restock" -> restock(sender, args);
+            case "audit" -> audit(sender, args);
+            case "reload" -> {
+                reload.run();
+                s.lang().send(sender, "general.reloaded", "traders", s.registry().traders().size());
+            }
+            default -> {
+                s.lang().send(sender, "usage.player");
+                if (ADMIN.stream().anyMatch(a -> sender.hasPermission("rpgtraders.admin." + a))) {
+                    s.lang().send(sender, "usage.admin");
+                }
+            }
+        }
+        return true;
+    }
+
+    private void asPlayer(CommandSender sender, Consumer<Player> action) {
+        if (sender instanceof Player player) {
+            action.accept(player);
+        } else {
+            s.lang().send(sender, "general.player_only");
+        }
+    }
+
+    private Optional<TraderDef> trader(CommandSender sender, String id) {
+        Optional<TraderDef> t = s.registry().trader(id.toLowerCase(Locale.ROOT));
+        if (t.isEmpty()) {
+            s.lang().send(sender, "general.unknown_trader", "trader", id);
+        }
+        return t;
+    }
+
+    /** {@code open <comerciante> [jugador]}: lo usan los NPC de RPGRoll-NPCs con {@code {player}}. */
+    private void open(CommandSender sender, String[] args) {
+        if (args.length < 2) {
+            s.lang().send(sender, "usage.admin");
+            return;
+        }
+        Optional<TraderDef> trader = trader(sender, args[1]);
+        if (trader.isEmpty()) {
+            return;
+        }
+        if (args.length >= 3) {
+            Player target = players.apply(args[2]);
+            if (target == null) {
+                s.lang().send(sender, "general.unknown_player", "player", args[2]);
+            } else {
+                menus.shop(target, trader.get());
+            }
+            return;
+        }
+        asPlayer(sender, p -> menus.shop(p, trader.get()));
+    }
+
+    private void restock(CommandSender sender, String[] args) {
+        if (args.length < 2) {
+            s.lang().send(sender, "usage.admin");
+            return;
+        }
+        if (args[1].equalsIgnoreCase("all")) {
+            s.registry().traders().forEach(t -> s.stock().restock(t.id()));
+            s.lang().send(sender, "admin.restocked_all");
+            return;
+        }
+        trader(sender, args[1]).ifPresent(t -> {
+            s.stock().restock(t.id());
+            s.lang().send(sender, "admin.restocked", "trader", t.displayName());
+        });
+    }
+
+    /** {@code audit tx <id>}: el estado de una fila del diario. */
+    private void audit(CommandSender sender, String[] args) {
+        if (args.length < 3 || !args[1].equalsIgnoreCase("tx")) {
+            s.lang().send(sender, "usage.admin");
+            return;
+        }
+        UUID tx;
+        try {
+            tx = UUID.fromString(args[2]);
+        } catch (IllegalArgumentException e) {
+            s.lang().send(sender, "admin.audit_bad_id", "tx", args[2]);
+            return;
+        }
+        Optional<JournalRow> row = s.store().journal(tx);
+        if (row.isEmpty()) {
+            s.lang().send(sender, "admin.audit_not_found", "tx", args[2]);
+            return;
+        }
+        JournalRow r = row.get();
+        s.lang().send(sender, "admin.audit_line", "tx", r.tx(), "state", r.state(), "player", r.player(),
+                "trader", r.trader(), "trade", r.trade(), "money", r.money(),
+                "time", Instant.ofEpochMilli(r.updatedAt()));
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length == 1) {
+            return filter(Stream.concat(PLAYER.stream(),
+                    ADMIN.stream().filter(a -> sender.hasPermission("rpgtraders.admin." + a))).toList(), args[0]);
+        }
+        String sub = args[0].toLowerCase(Locale.ROOT);
+        if (!ADMIN.contains(sub) || !sender.hasPermission("rpgtraders.admin." + sub)) {
+            return List.of();
+        }
+        List<String> ids = s.registry().traders().stream().map(TraderDef::id).toList();
+        if (args.length == 2 && sub.equals("open")) {
+            return filter(ids, args[1]);
+        }
+        if (args.length == 2 && sub.equals("restock")) {
+            List<String> all = new ArrayList<>(ids);
+            all.add("all");
+            return filter(all, args[1]);
+        }
+        if (args.length == 2 && sub.equals("audit")) {
+            return filter(List.of("tx"), args[1]);
+        }
+        if (args.length == 3 && sub.equals("open")) {
+            return filter(List.copyOf(playerNames.get()), args[2]);
+        }
+        return List.of();
+    }
+
+    private static List<String> filter(List<String> options, String typed) {
+        String t = typed.toLowerCase(Locale.ROOT);
+        return options.stream().filter(o -> o.toLowerCase(Locale.ROOT).startsWith(t)).toList();
+    }
+}

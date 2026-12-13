@@ -1,5 +1,17 @@
 # Mensajes de RPGRoll-Traders (en). Se recargan con /rpgtraders reload.
 
+admin:
+  audit_bad_id: "&c{tx} is not a transaction id."
+  audit_line: |-
+    &6{tx}
+    &7State: &f{state}
+    &7Player: &f{player}
+    &7Trader: &f{trader} &7trade &f{trade}
+    &7Money: &f{money}
+    &7Last change: &f{time}
+  audit_not_found: "&cThere is no transaction {tx}."
+  restocked: "&a{trader} restocked for everyone."
+  restocked_all: "&aAll traders restocked."
 confirm:
   amount: "&eI want {times}"
   cancel: "&cBack"
@@ -16,6 +28,12 @@ enum:
     PENDING: "pending"
     ROLLED_BACK: "refunded"
     TAKEN: "charged"
+general:
+  no_permission: "&cYou do not have permission for that."
+  player_only: "&cOnly a player can do that (or name the player)."
+  reloaded: "&aReloaded: {traders} traders."
+  unknown_player: "&c{player} is not online."
+  unknown_trader: "&cThere is no trader {trader}."
 history:
   empty: "&7You have not traded with anyone yet."
   header: "&6Your latest trades:"
@@ -61,3 +79,13 @@ shop:
   title: "{trader}"
   you_get: "&7You get:"
   you_give: "&7You give:"
+usage:
+  admin: |-
+    &e/rpgtraders open <trader> [player]
+    &e/rpgtraders restock <trader|all>
+    &e/rpgtraders audit tx <id>
+    &e/rpgtraders reload
+  player: |-
+    &6Traders
+    &e/rpgtraders menu &7mailbox and history
+    &e/rpgtraders history &7your latest trades

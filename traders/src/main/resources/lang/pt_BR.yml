@@ -1,5 +1,17 @@
 # Mensajes de RPGRoll-Traders (pt_BR). Se recargan con /rpgtraders reload.
 
+admin:
+  audit_bad_id: "&c{tx} não é um id de transação."
+  audit_line: |-
+    &6{tx}
+    &7Estado: &f{state}
+    &7Jogador: &f{player}
+    &7Comerciante: &f{trader} &7troca &f{trade}
+    &7Dinheiro: &f{money}
+    &7Última mudança: &f{time}
+  audit_not_found: "&cNão há nenhuma transação {tx}."
+  restocked: "&a{trader} reposto para todos."
+  restocked_all: "&aTodos os comerciantes repostos."
 confirm:
   amount: "&eQuero {times}"
   cancel: "&cVoltar"
@@ -16,6 +28,12 @@ enum:
     PENDING: "pendente"
     ROLLED_BACK: "devolvido"
     TAKEN: "cobrado"
+general:
+  no_permission: "&cVocê não tem permissão para isso."
+  player_only: "&cSó um jogador pode fazer isso (ou informe o jogador)."
+  reloaded: "&aRecarregado: {traders} comerciantes."
+  unknown_player: "&c{player} não está online."
+  unknown_trader: "&cNão existe o comerciante {trader}."
 history:
   empty: "&7Você ainda não negociou com ninguém."
   header: "&6Suas últimas trocas:"
@@ -61,3 +79,13 @@ shop:
   title: "{trader}"
   you_get: "&7Você recebe:"
   you_give: "&7Você entrega:"
+usage:
+  admin: |-
+    &e/rpgtraders open <comerciante> [jogador]
+    &e/rpgtraders restock <comerciante|all>
+    &e/rpgtraders audit tx <id>
+    &e/rpgtraders reload
+  player: |-
+    &6Comerciantes
+    &e/rpgtraders menu &7caixa de correio e histórico
+    &e/rpgtraders history &7suas últimas trocas
