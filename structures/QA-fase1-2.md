@@ -514,6 +514,25 @@ Resultado: 16/17 y 8/8. Después se devolvió el banco a la 1.3.2 con su carpeta
 
 Resultado: todo como se esperaba. De paso se vio que «Terminada:» en «Mis construcciones» enseña la hora en UTC (05:53 en vez de las 23:53 locales); viene de antes de la 1.3.6. Después se devolvió el banco a la 1.3.2 (apagado) con su carpeta del plugin idéntica a `copia-136/antes` (se borró el respaldo `data-6-20261207-054717-886.db` que hizo la 1.3.6). La casa de prueba en 1676,-60,299 y la mesa en 1680,-60,297 se quedaron en el mundo del banco; DarkSack volvió a op y a creativo.
 
+### 1.3.6 en main con el cliente (2026-12-12)
+
+Jar de venta 1.3.6 desplegado en main (Paper 26.1.2, SQLite). Cliente de Minecraft 26.3 con la cuenta DarkSack, en `creativo` y en supervivencia, con `rpgrollstructures.bypass` negado por 2 h con LuckPerms (hereda `*` del grupo admin). Copia previa del jugador, los plugins y la base en `/srv/sackito/backups/antes-prueba-cliente-structures-136-20261212-1817`; el terreno (140,-63,142 a 175,-50,175) se copió a y=100.
+
+| Prueba | Resultado |
+|---|---|
+| Ficha de `casa_madera` | Números en las pilas: 99, 81, 74, 25, 12 y 8 |
+| Vista previa y Confirmar | El fantasma sale delante de la mesa; Confirmar crea la obra («Obra de Casa de madera… deposita los materiales») |
+| Menú de materiales | Empieza con 99, 81, 74, 25, 12 y 8; tras «Depositar todo», sin números y «¡Ya está todo!» |
+| El dueño sin bypass pica la obra en marcha | El bloque (piedra de 147,-60,149) sigue y sale «Esa obra está a medias: no se puede tocar hasta que termine.» una vez por intento |
+| Obra terminada | 337 colocados, 0 omitidos; una sola construcción |
+| Reparar tablón, panel y tablón de la fachada (y=-58, z=149, quitados por consola) | El panel de 152 quedó con `east=false`. «Faltan 3 de 337 bloques»; pidió 2 tablones y 1 panel. Terminó en `COMPLETED` con 3 colocados y 0 omitidos; el panel volvió a `west=true,east=true` |
+
+Resultado: todo como se esperaba.
+
+**Trampa de la prueba (no es del plugin):** al principio Confirmar no hacía nada. La ventana de Claude estaba encima de la de Minecraft y tapaba la última columna del menú. Los clics de la columna 9 iban a la ventana de Claude; el cliente seguía enseñando el texto de Confirmar al pasar el ratón. Con JFR (`jdk.MethodTrace` sobre `GUIListener.onInventoryClick`) se vio que esos clics no llegaban al servidor. Se arregló con la ventana de Minecraft restaurada y movida a la izquierda.
+
+Al terminar se rompió la mesa (sin fila en la base), se borró la construcción con `/structuresadmin delete`, se devolvió el terreno (idéntico a la copia, 17 136 bloques), se vació la copia de y=100 y se quitó el forceload. Se quitó la negación del bypass. DarkSack volvió al lobby en creativo; comparado con la copia, inventario, cofre de ender, equipo, experiencia, vida, posición y efectos son iguales, sin logros nuevos (solo cambian el pase y los datos de sesión). Registro sin errores y 20 TPS. Se borraron las grabaciones JFR del contenedor.
+
 ### MySQL 8.4 de Oracle (2026-12-05)
 
 Imagen oficial `mysql:8.4` (8.4.13, sha `dda33f32…`) con la configuración de fábrica: usuario creado con `caching_sha2_password`, modo estricto y `utf8mb4_0900_ai_ci`. Contenedor `structures-oracle-db` en `127.0.0.1:3307` y Paper `structures-mysql` sobre copias del mundo y de la carpeta del plugin de `structures-qa`. Guiones en `E:\Dev\scratchpad\structures-20261123\copia-oracle` (`montar.sh`, `pasos.sh`, `pasos2.sh`, `m.sh`) y `qa10o.js`.
