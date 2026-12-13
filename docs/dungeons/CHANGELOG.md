@@ -6,7 +6,7 @@ Una sección por versión publicada. Cada una dice qué cambia para quien ya tie
 
 Arregla la pantalla de muerte de una corrida y avisa de Multiverse-Inventories, las dos cosas vistas al probar la
 1.3.0 con un cliente real. Mismos requisitos que la 1.3.0: RPGRoll-Lib 1.1.14, RPGRoll-Mobs 1.1.13 y RPGRoll-Guilds
-1.1.12.
+1.1.12. El arreglo está probado con un cliente real en Paper 26.3.
 
 **Arreglos**
 
