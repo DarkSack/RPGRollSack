@@ -1,0 +1,235 @@
+package com.sack.rpgroll.traders.trade;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.sack.rpgroll.traders.currency.CurrencyResult;
+import com.sack.rpgroll.traders.fakes.FakeCurrency;
+import com.sack.rpgroll.traders.fakes.FakeInventory;
+import com.sack.rpgroll.traders.fakes.FakeItems;
+import com.sack.rpgroll.traders.fakes.Fixtures;
+import com.sack.rpgroll.traders.fakes.MemoryTradeStore;
+import com.sack.rpgroll.traders.fakes.MutableClock;
+import com.sack.rpgroll.traders.model.TradeDef;
+import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.pricing.QuoteBook;
+import com.sack.rpgroll.traders.stock.StockKey;
+import com.sack.rpgroll.traders.stock.StockService;
+import com.sack.rpgroll.traders.storage.JournalRow;
+import com.sack.rpgroll.traders.storage.JournalState;
+import org.junit.jupiter.api.Test;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
+
+class TradeTransactionServiceTest {
+
+    final MutableClock clock = new MutableClock();
+    final MemoryTradeStore store = new MemoryTradeStore();
+    final StockService stock = new StockService(store, clock, Duration.ofSeconds(15));
+    final QuoteBook quotes = new QuoteBook(clock, Duration.ofSeconds(30));
+    final FakeCurrency money = new FakeCurrency();
+    final TradeTransactionService service = new TradeTransactionService(store, stock, quotes, money,
+            FakeItems.factory(), FakeItems.codec(), clock, 0.0);
+    final Mailbox mailbox = new Mailbox(store, money, FakeItems.codec(), clock);
+    final UUID player = UUID.randomUUID();
+    final FakeInventory inv = new FakeInventory();
+
+    final TraderDef goblin = Fixtures.trader("cave_goblin");
+    final TradeDef iron = Fixtures.trade("cave_goblin_iron");
+    final TraderDef smith = Fixtures.trader("blacksmith");
+    final TradeDef pickaxe = Fixtures.trade("blacksmith_pickaxe");
+    final TraderDef farmer = Fixtures.trader("farmer");
+    final TradeDef wheat = Fixtures.trade("farmer_wheat");
+
+    TradeOutcome trade(TraderDef trader, TradeDef trade, int times, double price) {
+        UUID q = quotes.issue(player, trader.id(), trade.id(), times, price).id();
+        return service.execute(new TradeRequest(player, trader, trade, q, inv));
+    }
+
+    int remaining(TraderDef trader, TradeDef trade) {
+        return stock.remaining(StockKey.of(trader.stock().scope(), trader.id(), player), trader, trade, player);
+    }
+
+    JournalRow onlyRow() {
+        assertEquals(1, store.journal.size(), store.journal.toString());
+        return store.journal.values().iterator().next();
+    }
+
+    @Test
+    void caveGoblinIronSucceeds() {
+        inv.with("raw_iron", 8);
+        assertEquals(5, remaining(goblin, iron));
+        assertEquals(TradeOutcome.SUCCESS, trade(goblin, iron, 1, 0));
+        assertEquals(0, inv.get("raw_iron"));
+        assertEquals(2, inv.get("emerald"));
+        assertEquals(4, remaining(goblin, iron));
+        assertEquals(JournalState.COMMITTED, onlyRow().state());
+        assertEquals("RAW_IRONx8", FakeItems.describe(FakeItems.codec().decode(onlyRow().taken())));
+        assertEquals("EMERALDx2", FakeItems.describe(FakeItems.codec().decode(onlyRow().results())));
+    }
+
+    @Test
+    void fullInventoryTakesNothing() {
+        inv.with("raw_iron", 8).full = true;
+        assertEquals(TradeOutcome.NO_SPACE, trade(goblin, iron, 1, 0));
+        assertEquals(8, inv.get("raw_iron"));
+        assertEquals(5, remaining(goblin, iron));
+        assertTrue(store.journal.isEmpty());
+    }
+
+    @Test
+    void missingItems() {
+        inv.with("raw_iron", 7);
+        assertEquals(TradeOutcome.MISSING_ITEMS, trade(goblin, iron, 1, 0));
+        assertEquals(7, inv.get("raw_iron"));
+    }
+
+    @Test
+    void economyUnavailableRestoresItems() {
+        inv.with("iron_ingot", 3);
+        money.balance.put(player, 500.0);
+        money.forced = CurrencyResult.UNAVAILABLE;
+        assertEquals(TradeOutcome.ECONOMY_UNAVAILABLE, trade(smith, pickaxe, 1, 120));
+        assertEquals(3, inv.get("iron_ingot"));
+        assertEquals(0, inv.get("iron_pickaxe"));
+        assertEquals(JournalState.ROLLED_BACK, onlyRow().state());
+        assertEquals(3, remaining(smith, pickaxe));
+    }
+
+    @Test
+    void insufficientFunds() {
+        inv.with("iron_ingot", 3);
+        money.balance.put(player, 119.0);
+        assertEquals(TradeOutcome.INSUFFICIENT_FUNDS, trade(smith, pickaxe, 1, 120));
+        assertEquals(3, inv.get("iron_ingot"));
+        assertEquals(119.0, money.of(player));
+        assertTrue(store.journal.isEmpty());
+    }
+
+    @Test
+    void blacksmithChargesMoneyAndItems() {
+        inv.with("iron_ingot", 3);
+        money.balance.put(player, 200.0);
+        assertEquals(TradeOutcome.SUCCESS, trade(smith, pickaxe, 1, 120));
+        assertEquals(80.0, money.of(player));
+        assertEquals(1, inv.get("iron_pickaxe"));
+        JournalRow row = onlyRow();
+        assertEquals(List.of("withdraw 120.0 buying=true traders:blacksmith:blacksmith_pickaxe:" + row.tx()),
+                money.calls);
+        assertEquals(120.0, row.money());
+    }
+
+    @Test
+    void noStock() {
+        inv.with("raw_iron", 64);
+        for (int i = 0; i < 5; i++) {
+            assertEquals(TradeOutcome.SUCCESS, trade(goblin, iron, 1, 0));
+        }
+        assertEquals(TradeOutcome.NO_STOCK, trade(goblin, iron, 1, 0));
+        assertEquals(64 - 40, inv.get("raw_iron"));
+    }
+
+    @Test
+    void sameQuoteTwiceTradesOnce() {
+        inv.with("raw_iron", 64);
+        UUID q = quotes.issue(player, goblin.id(), iron.id(), 1, 0).id();
+        assertEquals(TradeOutcome.SUCCESS, service.execute(new TradeRequest(player, goblin, iron, q, inv)));
+        assertEquals(TradeOutcome.QUOTE_INVALID, service.execute(new TradeRequest(player, goblin, iron, q, inv)));
+        assertEquals(2, inv.get("emerald"));
+    }
+
+    @Test
+    void quoteForAnotherTradeIsInvalid() {
+        inv.with("raw_iron", 64);
+        UUID q = quotes.issue(player, smith.id(), pickaxe.id(), 1, 120).id();
+        assertEquals(TradeOutcome.QUOTE_INVALID, service.execute(new TradeRequest(player, goblin, iron, q, inv)));
+    }
+
+    @Test
+    void priceChangedIsRejected() {
+        inv.with("iron_ingot", 3);
+        money.balance.put(player, 500.0);
+        assertEquals(TradeOutcome.PRICE_CHANGED, trade(smith, pickaxe, 1, 100));
+        assertEquals(500.0, money.of(player));
+        assertEquals(3, inv.get("iron_ingot"));
+    }
+
+    @Test
+    void failureWhileGivingGoesToMailbox() {
+        inv.with("raw_iron", 8).failOnGive = new IllegalStateException("boom");
+        assertEquals(TradeOutcome.MAILED, trade(goblin, iron, 1, 0));
+        assertEquals(JournalState.MAILED, onlyRow().state());
+        assertEquals(1, store.mail(player).size());
+        assertEquals("EMERALDx2", FakeItems.describe(FakeItems.codec().decode(store.mail(player).get(0).items())));
+        assertEquals(4, remaining(goblin, iron));
+        inv.failOnGive = null;
+        assertEquals(0, mailbox.deliver(player, inv));
+        assertEquals(2, inv.get("emerald"));
+        assertTrue(store.mail(player).isEmpty());
+    }
+
+    @Test
+    void buyFromPlayerDepositsMoney() {
+        inv.with("wheat", 20);
+        assertEquals(TradeOutcome.SUCCESS, trade(farmer, wheat, 1, 24));
+        assertEquals(24.0, money.of(player));
+        assertEquals(4, inv.get("wheat"));
+        JournalRow row = onlyRow();
+        assertEquals(List.of("deposit 24.0 buying=false traders:farmer:farmer_wheat:" + row.tx()), money.calls);
+        assertEquals(-24.0, row.money());
+    }
+
+    @Test
+    void buyFromPlayerWithEconomyDownKeepsWheat() {
+        inv.with("wheat", 16);
+        money.forced = CurrencyResult.UNAVAILABLE;
+        assertEquals(TradeOutcome.ECONOMY_UNAVAILABLE, trade(farmer, wheat, 1, 24));
+        assertEquals(16, inv.get("wheat"));
+        assertEquals(JournalState.ROLLED_BACK, onlyRow().state());
+    }
+
+    @Test
+    void timesStopsAtFirstFailure() {
+        inv.with("raw_iron", 64);
+        assertEquals(TradeOutcome.NO_STOCK, trade(goblin, iron, 8, 0));
+        assertEquals(10, inv.get("emerald"));
+        assertEquals(64 - 40, inv.get("raw_iron"));
+        assertEquals(0, remaining(goblin, iron));
+    }
+
+    @Test
+    void reentrantCallIsBusy() {
+        inv.with("raw_iron", 64);
+        UUID second = quotes.issue(player, goblin.id(), iron.id(), 1, 0).id();
+        AtomicReference<TradeOutcome> inner = new AtomicReference<>();
+        inv.onGive = () -> {
+            inv.onGive = null;
+            inner.set(service.execute(new TradeRequest(player, goblin, iron, second, inv)));
+        };
+        assertEquals(TradeOutcome.SUCCESS, trade(goblin, iron, 1, 0));
+        assertEquals(TradeOutcome.BUSY, inner.get());
+    }
+
+    @Test
+    void ownReservationIsReleasedAfterExecute() {
+        StockKey key = StockKey.of(smith.stock().scope(), smith.id(), player);
+        stock.reserve(key, smith, pickaxe, player, 3);
+        inv.with("iron_ingot", 3);
+        money.balance.put(player, 200.0);
+        assertEquals(TradeOutcome.SUCCESS, trade(smith, pickaxe, 1, 120));
+        assertEquals(2, stock.remaining(key, smith, pickaxe, UUID.randomUUID()));
+    }
+
+    @Test
+    void tradeWithoutCurrencyIsDisabled() {
+        TradeTransactionService noMoney = new TradeTransactionService(store, stock, quotes,
+                new com.sack.rpgroll.traders.currency.NoCurrency(), FakeItems.factory(), FakeItems.codec(), clock, 0.0);
+        inv.with("iron_ingot", 3);
+        UUID q = quotes.issue(player, smith.id(), pickaxe.id(), 1, 120).id();
+        assertEquals(TradeOutcome.DISABLED, noMoney.execute(new TradeRequest(player, smith, pickaxe, q, inv)));
+        assertEquals(3, inv.get("iron_ingot"));
+    }
+}
