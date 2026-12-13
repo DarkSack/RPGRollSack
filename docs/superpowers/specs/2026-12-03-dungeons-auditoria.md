@@ -92,6 +92,19 @@ publicada ese día: tienda (jar de venta y notas), catálogo, docs y GitHub. 338
 `CONTINUAR.md`; encontró dos fallos que se arreglaron antes de cerrar. En main, `trial_of_ash` pasó sola a
 instanciada y se creó `rpgroll_instances` (registro en sackito-network 9d8fbf8). Sin probar con el cliente real ni con jugadores en 26.3.
 
+**1.3.1 (2026-12-12): primera prueba con un cliente real.** En main, con el cliente 26.3 de Sack, `trial_of_ash`
+entró, se retomó tras desconectar y se completó bien. Salieron dos fallos:
+
+1. Con el grupo entero muerto, la pantalla de muerte se quedaba sin respuesta. `handleWipe` hacía reaparecer y curaba
+   dentro del `PlayerDeathEvent`, así que el servidor ya tenía vivo al jugador e ignoraba «Reaparecer». El código es
+   anterior a la 1.1.12, y el banco no lo vio porque mineflayer reaparece solo. Ahora la muerte se cuenta en el tick
+   siguiente.
+2. El Multiverse-Inventories de main no tenía `rpgroll_instances` en su grupo. Dentro, el inventario salía vacío, y
+   la experiencia del premio se quedaba en ese mundo. Se arregla en la configuración del servidor y se avisa en el
+   CHANGELOG y en las docs.
+
+Detalle en `E:\Dev\scratchpad\dungeons-130-cliente\RESULTADOS.md`.
+
 - **D16 resuelto en la fase 3.** `/dungeonadmin structure paste` (NATIVE y CUSTOM) y la construcción de parcelas
   escriben por tandas, con `blocks-per-tick` de `instances.yml` como tope. Siguen de un tick una NATIVE con espejo
   (el espejo de Minecraft no es el de las CUSTOM) y las `.schem`, que reparte WorldEdit.

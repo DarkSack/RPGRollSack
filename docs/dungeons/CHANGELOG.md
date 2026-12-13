@@ -2,6 +2,26 @@
 
 Una sección por versión publicada. Cada una dice qué cambia para quien ya tiene mazmorras montadas.
 
+## 1.3.1 (2026-12-12)
+
+Arregla la pantalla de muerte de una corrida y avisa de Multiverse-Inventories, las dos cosas vistas al probar la
+1.3.0 con un cliente real. Mismos requisitos que la 1.3.0: RPGRoll-Lib 1.1.14, RPGRoll-Mobs 1.1.13 y RPGRoll-Guilds
+1.1.12.
+
+**Arreglos**
+
+- **Pantalla de muerte bloqueada.** Cuando caía el grupo entero (o el único jugador), la pantalla de muerte se quedaba
+  con «Reaparecer» en gris y solo se salía desconectando. Pasaba en todas las mazmorras, también en las de sitio fijo
+  y en versiones anteriores: el grupo reaparecía y se curaba antes de que la muerte terminara, y el servidor ya no
+  aceptaba el botón. Ahora la muerte se cuenta un instante después y el grupo vuelve a la sala del checkpoint.
+
+**Al actualizar**
+
+- **Si usas Multiverse-Inventories** (u otro plugin que separe el inventario por mundo), añade el mundo de instancias
+  al grupo de tu mundo de juego: `/mvinv add-worlds default rpgroll_instances` (cambia `default` por tu grupo). Si
+  no, dentro de una mazmorra instanciada los jugadores no llevan su inventario, y la experiencia del premio se queda
+  en ese mundo.
+
 ## 1.3.0 (2026-12-12)
 
 Instancias: una mazmorra con `mode: instanced` se juega en una copia propia para cada grupo, en un mundo vacío
