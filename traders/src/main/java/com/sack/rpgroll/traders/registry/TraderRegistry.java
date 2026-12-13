@@ -32,7 +32,8 @@ public final class TraderRegistry {
                 managed(plugin, yaml, "trades", "intercambio", new TradeParser()), log);
     }
 
-    TraderRegistry(Supplier<Collection<TraderDef>> loadTraders, Supplier<Collection<TradeDef>> loadTrades,
+    /** Con orígenes propios (pruebas, o contenido que no viene de carpetas). */
+    public TraderRegistry(Supplier<Collection<TraderDef>> loadTraders, Supplier<Collection<TradeDef>> loadTrades,
                    Logger log) {
         this.loadTraders = loadTraders;
         this.loadTrades = loadTrades;

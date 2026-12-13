@@ -1,0 +1,97 @@
+package com.sack.rpgroll.traders.gui;
+
+import com.sack.rpgroll.gui.InventoryGUI;
+import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.trade.OfferState;
+import com.sack.rpgroll.traders.trade.OfferView;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Las ofertas de un comerciante, de 45 en 45. Clic en una disponible abre la confirmación. */
+public final class ShopMenu extends InventoryGUI {
+
+    static final int PAGE = 45;
+    static final int PREVIOUS = 45;
+    static final int CLOSE = 49;
+    static final int NEXT = 53;
+
+    private final TradersServices s;
+    private final TraderDef trader;
+    private final int page;
+    private List<OfferView> offers = List.of();
+
+    public ShopMenu(Player player, TradersServices s, TraderDef trader, int page) {
+        super(player, s.lang().component("shop.title", "trader", trader.displayName()), 54);
+        this.s = s;
+        this.trader = trader;
+        this.page = Math.max(0, page);
+    }
+
+    private int pages() {
+        return Math.max(1, (offers.size() + PAGE - 1) / PAGE);
+    }
+
+    @Override
+    public void build() {
+        clear();
+        offers = s.engine().offers(player.getUniqueId(), trader);
+        int from = Math.min(page, pages() - 1) * PAGE;
+        for (int i = 0; i < PAGE && from + i < offers.size(); i++) {
+            setItem(i, icon(offers.get(from + i)));
+        }
+        if (from > 0) {
+            setItem(PREVIOUS, MenuIcons.icon(Material.ARROW, s.lang().component("shop.previous"), List.of()));
+        }
+        if (from + PAGE < offers.size()) {
+            setItem(NEXT, MenuIcons.icon(Material.ARROW, s.lang().component("shop.next"), List.of()));
+        }
+        setItem(CLOSE, MenuIcons.icon(Material.BARRIER, s.lang().component("shop.back"), List.of()));
+    }
+
+    private ItemStack icon(OfferView offer) {
+        List<Component> lore = new ArrayList<>(MenuIcons.terms(s, offer, 1));
+        if (offer.trade().maxUses() > 0 && offer.state() == OfferState.AVAILABLE) {
+            lore.add(s.lang().component("shop.remaining", "count", offer.remaining()));
+        }
+        lore.add(switch (offer.state()) {
+            case AVAILABLE -> s.lang().component("shop.click");
+            case SOLD_OUT -> offer.restockAt().isPresent()
+                    ? s.lang().component("shop.sold_out", "time", MenuIcons.HOUR.format(offer.restockAt().get()))
+                    : s.lang().component("shop.sold_out_never");
+            case NO_CURRENCY -> s.lang().component("shop.no_currency");
+            case BROKEN -> s.lang().component("shop.broken");
+        });
+        ItemStack item = MenuIcons.offerItem(s, offer.trade());
+        if (offer.state() != OfferState.AVAILABLE) {
+            return MenuIcons.icon(Material.GRAY_DYE, item.effectiveName(), lore);
+        }
+        return MenuIcons.withLore(item, lore);
+    }
+
+    @Override
+    public void handleClick(InventoryClickEvent event) {
+        if (!MenuIcons.leftClick(event)) {
+            return;
+        }
+        int slot = event.getRawSlot();
+        int from = Math.min(page, pages() - 1) * PAGE;
+        if (slot >= 0 && slot < PAGE && from + slot < offers.size()) {
+            OfferView offer = offers.get(from + slot);
+            if (offer.state() == OfferState.AVAILABLE) {
+                new ConfirmMenu(player, s, trader, offer.trade()).open();
+            }
+        } else if (slot == PREVIOUS && from > 0) {
+            new ShopMenu(player, s, trader, page - 1).open();
+        } else if (slot == NEXT && from + PAGE < offers.size()) {
+            new ShopMenu(player, s, trader, page + 1).open();
+        } else if (slot == CLOSE) {
+            close();
+        }
+    }
+}

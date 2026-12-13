@@ -1,5 +1,9 @@
 package com.sack.rpgroll.traders;
 
+import com.sack.rpgroll.traders.storage.JournalState;
+import com.sack.rpgroll.traders.trade.TradeOutcome;
+
+import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -7,6 +11,15 @@ import java.util.TreeSet;
 final class LangKeysExtra {
 
     static final Set<String> KEYS = new TreeSet<>();
+
+    static {
+        for (TradeOutcome o : TradeOutcome.values()) {
+            KEYS.add("outcome." + o.name().toLowerCase(Locale.ROOT));
+        }
+        for (JournalState s : JournalState.values()) {
+            KEYS.add("enum.JournalState." + s.name());
+        }
+    }
 
     private LangKeysExtra() {
     }
