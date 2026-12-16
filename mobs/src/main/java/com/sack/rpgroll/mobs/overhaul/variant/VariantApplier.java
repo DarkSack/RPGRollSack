@@ -44,6 +44,10 @@ public final class VariantApplier {
     private Consumer<LivingEntity> stripHook = entity -> {
     };
 
+    /** Pone el modelo si toca (tope por jugador): lo decide {@link VariantRuntime}. */
+    private BiConsumer<LivingEntity, VariantDefinition> modelHook = (entity, variant) -> {
+    };
+
     public VariantApplier(Plugin plugin) {
         this.plugin = plugin;
         this.variantKey = new NamespacedKey(plugin, "variant");
@@ -58,6 +62,10 @@ public final class VariantApplier {
     /** Lo contrario de {@link #traitHook}: se llama al dejar la criatura vanilla. */
     public void stripHook(Consumer<LivingEntity> stripHook) {
         this.stripHook = stripHook;
+    }
+
+    public void modelHook(BiConsumer<LivingEntity, VariantDefinition> modelHook) {
+        this.modelHook = modelHook;
     }
 
     public NamespacedKey variantKey() {
@@ -80,7 +88,7 @@ public final class VariantApplier {
         entity.getPersistentDataContainer().set(variantKey, PersistentDataType.STRING, variant.id());
 
         Map<String, Double> base = new HashMap<>();
-        for (String name : StatPlan.cleanup()) {
+        for (String name : StatPlan.attributes(variant).values()) {
             AttributeInstance instance = instance(entity, name);
             if (instance != null) {
                 base.put(name, instance.getBaseValue());
@@ -114,8 +122,8 @@ public final class VariantApplier {
     /** Deja la criatura vanilla: sin modificadores, sin PDC, sin modelo ni skin. */
     public void strip(LivingEntity entity) {
 
-        for (String name : StatPlan.cleanup()) {
-            AttributeInstance instance = instance(entity, name);
+        for (Attribute attribute : Registry.ATTRIBUTE) {
+            AttributeInstance instance = entity.getAttribute(attribute);
             if (instance != null) {
                 instance.removeModifier(modifierKey);
             }
@@ -130,7 +138,7 @@ public final class VariantApplier {
         entity.getPersistentDataContainer().remove(variantKey);
         entity.getPersistentDataContainer().remove(skinKey);
         EntityReskinService.remove(entity);
-        ModelsIntegration.removeWithDeath(entity);
+        ModelsIntegration.remove(entity);
     }
 
     /**
@@ -144,7 +152,7 @@ public final class VariantApplier {
                 return;
             }
             EntityReskinService.ensureAttached(plugin, entity, activeReskin(entity, variant));
-            ModelsIntegration.ensureAttached(entity, variant.model().modelEngineId(), null);
+            modelHook.accept(entity, variant);
         };
 
         if (entity.isValid()) {
@@ -183,10 +191,20 @@ public final class VariantApplier {
         return skins.get(skins.size() - 1);
     }
 
-    @SuppressWarnings("deprecation")
-    static AttributeInstance instance(LivingEntity entity, String name) {
-        Attribute attribute = Registry.ATTRIBUTE.get(NamespacedKey.minecraft(name.toLowerCase(Locale.ROOT)));
+    public static boolean attributeExists(String name) {
+        return attribute(name) != null;
+    }
+
+    private static AttributeInstance instance(LivingEntity entity, String name) {
+        Attribute attribute = attribute(name);
         return attribute == null ? null : entity.getAttribute(attribute);
+    }
+
+    /** {@code null} si el nombre no es un atributo (o ni siquiera vale como clave). */
+    @SuppressWarnings("deprecation")
+    private static Attribute attribute(String name) {
+        NamespacedKey key = NamespacedKey.fromString(name.toLowerCase(Locale.ROOT));
+        return key == null ? null : Registry.ATTRIBUTE.get(key);
     }
 
 }

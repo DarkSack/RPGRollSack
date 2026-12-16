@@ -1,0 +1,29 @@
+# PLANTILLA: los archivos que empiezan por "_" no se cargan. Copia este a variants/skeleton/<tu_id>.yml.
+# Todas las claves están explicadas en _plantilla_zombi.yml; aquí, una habilidad escrita en la propia variante.
+
+id: mi_esqueleto_helado
+entity: SKELETON
+family: skeleton
+display-name: "&bEsqueleto helado"
+
+conditions:
+  max-temperature: 0.2
+
+spawn:
+  replacement_chance: 0.2
+  reasons: [NATURAL]
+
+traits: [freeze_immune]
+
+skills:
+  - id: golpe_helado
+    trigger: DAMAGED
+    chance: 30
+    cooldown: 5
+    actions:
+      - type: FREEZE_AREA
+        radius: 4
+        ticks: 120
+
+model:
+  fallback-particle: SNOWFLAKE

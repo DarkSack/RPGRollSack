@@ -46,7 +46,7 @@ class OverhaulValidatorTest {
 
     private static List<String> validate(VariantDefinition v, List<String> serverTypes) {
         return OverhaulValidator.validate(List.of(v), Set.of("poison_cloud"), Set.of("swamp_rewards"),
-                Set.of("EFFECT_CLOUD", "SOUND"), catalog(), serverTypes);
+                Set.of("EFFECT_CLOUD", "SOUND"), Set.of("burrow"), catalog(), serverTypes);
     }
 
     @Test
@@ -111,11 +111,28 @@ class OverhaulValidatorTest {
         VariantDefinition v = variant(BASE + """
                 conditions: {biomes: ["minecraft:swampp", "#minecraft:is_jungle"], nearby-blocks: [LAVAA]}
                 model: {fallback-particle: BLOCK}
+                stats: {max_health: 30, vidaa: 3, lanzamiento_multiplier: 2, explosion_radius: 0.5}
                 """);
-        List<String> problems = OverhaulValidator.validateReferences(List.of(v), "#minecraft:is_jungle"::equals);
-        assertEquals(3, problems.size(), problems.toString());
+        List<String> problems = OverhaulValidator.validateReferences(List.of(v), "#minecraft:is_jungle"::equals, "MAX_HEALTH"::equals);
+        assertEquals(5, problems.size(), problems.toString());
+        assertTrue(problems.stream().anyMatch(p -> p.contains("vidaa")));
+        assertTrue(problems.stream().anyMatch(p -> p.contains("lanzamiento")));
         assertTrue(problems.stream().anyMatch(p -> p.contains("minecraft:swampp")));
         assertTrue(problems.stream().anyMatch(p -> p.contains("LAVAA")));
         assertTrue(problems.stream().anyMatch(p -> p.contains("BLOCK")));
+    }
+
+    /** Un efecto, bloque o etiqueta mal escrito no falla al cargar: el rasgo no haría nada sin avisar. */
+    @Test
+    void traitsWithUnknownNamesReported() {
+        var trait = new com.sack.rpgroll.mobs.overhaul.behavior.TraitParser().parse(load("""
+                id: piedra
+                effects: [SPEED, VELOSIDAD]
+                hide: {on-blocks: [STONE, PIEDRAA, "#minecraft:sand", "#minecraft:arena"]}
+                """));
+        List<String> problems = OverhaulValidator.validateTraits(List.of(trait), "SPEED"::equals,
+                "#minecraft:sand"::equals);
+        assertEquals(3, problems.size(), problems.toString());
+        assertTrue(problems.stream().allMatch(p -> p.startsWith("rasgo piedra: ")));
     }
 }

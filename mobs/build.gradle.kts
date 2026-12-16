@@ -47,6 +47,10 @@ dependencies {
     compileOnly("com.magmaguy:FreeMinecraftModels:2.12.3") {
         isTransitive = false
     }
+    // Simular ModelsIntegration en las pruebas carga sus clases anidadas, que usan FMM.
+    testRuntimeOnly("com.magmaguy:FreeMinecraftModels:2.12.3") {
+        isTransitive = false
+    }
 }
 
 repositories {

@@ -10,10 +10,11 @@ spawn:
   reasons: [NATURAL, CHUNK_GEN]
 stats:
   follow_range: 24
-traits: [LEAP_OBSTACLE]
+traits: [leap_obstacle]
 abilities: [creeper_vines]
 loot-table: jungle_creeper_rewards
 model:
+  id: rpgroll_jungle_creeper
   fallback-particle: HAPPY_VILLAGER
 bestiary:
   rarity: uncommon

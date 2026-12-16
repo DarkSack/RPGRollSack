@@ -1,9 +1,12 @@
 package com.sack.rpgroll.mobs.overhaul.variant;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Stream;
 
 /**
  * Traduce los stats de una variante a modificadores {@code rpgroll-mobs:variant}.
@@ -18,19 +21,27 @@ public final class StatPlan {
     public static final String OP_ADD = "ADD_NUMBER";
     public static final String OP_MULTIPLY = "MULTIPLY_SCALAR_1";
 
-    private static final Map<String, String> ATTRIBUTES = new LinkedHashMap<>();
+    /** Nombres cortos; cualquier otra estadística se busca por el nombre de su atributo de Minecraft. */
+    private static final Map<String, String> SHORT_NAMES = Map.of("health", "MAX_HEALTH", "damage", "ATTACK_DAMAGE",
+            "movement", "MOVEMENT_SPEED");
 
-    static {
-        ATTRIBUTES.put("health", "MAX_HEALTH");
-        ATTRIBUTES.put("damage", "ATTACK_DAMAGE");
-        ATTRIBUTES.put("armor", "ARMOR");
-        ATTRIBUTES.put("knockback_resistance", "KNOCKBACK_RESISTANCE");
-        ATTRIBUTES.put("follow_range", "FOLLOW_RANGE");
-        ATTRIBUTES.put("scale", "SCALE");
-        ATTRIBUTES.put("movement", "MOVEMENT_SPEED");
-    }
+    /** Ajustes de explosión que van en {@code stats} y no son un atributo: los lee TraitEngine. */
+    public static final Set<String> EXPLOSION = Set.of("explosion_radius", "block_damage");
 
     private StatPlan() {
+    }
+
+    /** Estadística → atributo, de lo que la variante cambia. */
+    public static Map<String, String> attributes(VariantDefinition variant) {
+        Map<String, String> attributes = new TreeMap<>();
+        Stream.concat(variant.stats().keySet().stream(), variant.multipliers().keySet().stream())
+                .filter(stat -> !EXPLOSION.contains(stat))
+                .forEach(stat -> attributes.put(stat, attribute(stat)));
+        return attributes;
+    }
+
+    public static String attribute(String stat) {
+        return SHORT_NAMES.getOrDefault(stat, stat.toUpperCase(Locale.ROOT));
     }
 
     /**
@@ -41,7 +52,7 @@ public final class StatPlan {
 
         List<StatChange> changes = new ArrayList<>();
 
-        ATTRIBUTES.forEach((stat, attribute) -> {
+        attributes(variant).forEach((stat, attribute) -> {
 
             Double base = vanillaBase.get(attribute);
             if (base == null) {
@@ -61,11 +72,6 @@ public final class StatPlan {
         });
 
         return changes;
-    }
-
-    /** Atributos de los que quitar {@code rpgroll-mobs:variant} al retirar una variante. */
-    public static List<String> cleanup() {
-        return List.copyOf(ATTRIBUTES.values());
     }
 
 }

@@ -10,10 +10,11 @@ spawn:
   reasons: [NATURAL, CHUNK_GEN]
 stats:
   block_damage: 0
-traits: [WATER_BREATHING]
+traits: [water_breathing]
 abilities: [creeper_tide_burst]
 loot-table: ocean_creeper_rewards
 model:
+  id: rpgroll_ocean_creeper
   fallback-particle: DRIPPING_WATER
 bestiary:
   rarity: uncommon

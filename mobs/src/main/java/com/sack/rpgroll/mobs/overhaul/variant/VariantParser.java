@@ -22,6 +22,8 @@ import java.util.Set;
  */
 public class VariantParser implements ContentParser<VariantDefinition> {
 
+    private static final String MULTIPLIER = "_multiplier";
+
     private final MobParser mobParser = new MobParser();
 
     @Override
@@ -40,12 +42,15 @@ public class VariantParser implements ContentParser<VariantDefinition> {
 
         List<String> warnings = new ArrayList<>();
 
-        Map<String, Double> stats = new HashMap<>(mobParser.parseNumberMap(config.getConfigurationSection("stats")));
+        Map<String, Double> stats = new HashMap<>();
         Map<String, Double> multipliers = new HashMap<>();
-        Double movement = stats.remove("movement_multiplier");
-        if (movement != null) {
-            multipliers.put("movement", movement);
-        }
+        mobParser.parseNumberMap(config.getConfigurationSection("stats")).forEach((stat, value) -> {
+            if (stat.endsWith(MULTIPLIER)) {
+                multipliers.put(stat.substring(0, stat.length() - MULTIPLIER.length()), value);
+            } else {
+                stats.put(stat, value);
+            }
+        });
 
         ConfigurationSection modelSection = config.getConfigurationSection("model");
         MobModel model = mobParser.parseModel(modelSection, entity);

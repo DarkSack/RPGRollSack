@@ -350,10 +350,14 @@ Rutas desde `mobs/src/main/java/com/sack/rpgroll/mobs/` (main) y `mobs/src/test/
 
 Sin código de producto. **Antes de generar el jar de prueba, preguntar a Sack** (regla de compilación). Jar de desarrollo: nunca a producción.
 
-- [ ] **Step 1:** Banco Paper 26.1.2 aislado (como en Combat/Dungeons) con Lib + Mobs 1.2.0 de desarrollo, sin FMM; `/mobadmin overhaul validate` sin problemas.
-- [ ] **Step 2: Con bots**, por cada creeper (`/mobadmin spawn` y por aparición natural forzada en su bioma con `replacement_chance: 1` temporal): misma UUID que el vanilla, sin `customName`, barra de vida con su nombre, stats esperados, explosión con su efecto, bloques temporales que se van. Anotar en `E:\Dev\scratchpad\mobs-overhaul-qa\QA.md`.
-- [ ] **Step 3: Persistencia y topes:** descargar/recargar chunk y reiniciar (variante y modelo vuelven); alejarse 128 bloques (desaparece como vanilla); 3.ª variante en un chunk rechazada; spawner de creepers sin variantes.
-- [ ] **Step 4: Protecciones:** región con `mob-spawning` denegado (sin apariciones extra), con `creeper-explosion` denegado (sin bloques temporales; efectos sí), `mobGriefing false`.
-- [ ] **Step 5: Regresión:** `ash_colossus` cambia en fase 2 (M01); esqueleto propio no muerde (M02); una de las 18 criaturas naturales de producción copiada al banco aparece y desaparece bien (M03/M04); granja vanilla de creepers funciona.
-- [ ] **Step 6: Cliente de Sack 26.3:** ver y matar cada creeper; bestiario muestra las variantes; con `computer-use` y capturas.
-- [ ] **Step 7:** Actualizar `docs/mobs/catalogo.md` (`banco OK` / `cliente OK`) y la nota de memoria `rpgroll-mobs-overhaul`.
+- [x] **Step 1:** Banco Paper 26.1.2 aislado (como en Combat/Dungeons) con Lib + Mobs 1.2.0 de desarrollo, sin FMM; `/mobadmin overhaul validate` sin problemas.
+- [x] **Step 2: Con bots**, por cada creeper (`/mobadmin spawn` y por aparición natural forzada en su bioma con `replacement_chance: 1` temporal): misma UUID que el vanilla, sin `customName`, barra de vida con su nombre, stats esperados, explosión con su efecto, bloques temporales que se van. Anotar en `E:\Dev\scratchpad\mobs-overhaul-qa\QA.md`.
+- [x] **Step 3: Persistencia y topes:** descargar/recargar chunk y reiniciar (variante y modelo vuelven); alejarse 128 bloques (desaparece como vanilla); 3.ª variante en un chunk rechazada; spawner de creepers sin variantes.
+- [x] **Step 4: Protecciones:** región con `mob-spawning` denegado (sin apariciones extra), con `creeper-explosion` denegado (sin bloques temporales; efectos sí), `mobGriefing false`.
+- [x] **Step 5: Regresión:** `ash_colossus` cambia en fase 2 (M01); esqueleto propio no muerde (M02); una de las 18 criaturas naturales de producción copiada al banco aparece y desaparece bien (M03/M04); granja vanilla de creepers funciona.
+- [x] **Step 6: Cliente de Sack 26.3:** ver y matar cada creeper; bestiario muestra las variantes; con `computer-use` y capturas.
+- [x] **Step 7:** Actualizar `docs/mobs/catalogo.md` (`banco OK` / `cliente OK`) y la nota de memoria `rpgroll-mobs-overhaul`.
+
+**Añadido por Sack el 2026-12-16, hecho en la misma versión:** modelos propios de los 15 creepers y contenido todo en YAML
+(rasgos en `traits/`, cualquier atributo en `stats`, `models/`, API para otros plugins). El `enum Trait` de la tarea 11 ya
+no existe. Guía: `docs/mobs/crear-criaturas.md`.

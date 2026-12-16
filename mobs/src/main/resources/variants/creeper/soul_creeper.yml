@@ -14,6 +14,7 @@ resistances:
 abilities: [creeper_soul_flames]
 loot-table: soul_creeper_rewards
 model:
+  id: rpgroll_soul_creeper
   fallback-particle: SOUL
 bestiary:
   rarity: rare

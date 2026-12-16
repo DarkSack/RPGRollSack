@@ -12,10 +12,11 @@ spawn:
   reasons: [NATURAL, CHUNK_GEN]
 stats:
   block_damage: 0
-traits: [PROJECTILE_REFLECT]
+traits: [projectile_reflect]
 abilities: [creeper_shards]
 loot-table: crystal_creeper_rewards
 model:
+  id: rpgroll_crystal_creeper
   fallback-particle: WAX_OFF
 bestiary:
   rarity: rare

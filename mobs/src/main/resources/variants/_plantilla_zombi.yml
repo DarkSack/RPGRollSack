@@ -1,0 +1,38 @@
+# PLANTILLA: los archivos que empiezan por "_" no se cargan. Copia este a variants/zombie/<tu_id>.yml,
+# cámbialo y usa /mobadmin reload. /mobadmin overhaul validate dice qué está mal escrito.
+#
+# Sirve para cualquier criatura de vanilla-entities.yml: cambia "entity" (ZOMBIE, SKELETON, SPIDER, COW…).
+# Solo "id" y "entity" son obligatorios.
+
+id: mi_zombi_de_lava            # único; para traducir el nombre: overhaul.variant.<id>.name en lang/
+entity: ZOMBIE
+family: zombie                  # agrupa topes, transformaciones y bestiario
+display-name: "&6Zombi de lava"
+
+conditions:                     # dónde puede salir; todo es opcional y tiene que cumplirse a la vez
+  max-y: 0
+  nearby-blocks: [LAVA]
+  # biomes: ["#minecraft:is_nether", minecraft:desert]
+  # hour: 13000-23000
+  # weather: rain
+
+spawn:
+  replacement_chance: 0.15      # de 0 a 1: cuántos zombis vanilla de ahí se convierten en este
+  reasons: [NATURAL]
+
+stats:
+  max_health: 26                # valor final, no multiplicador
+  attack_damage: 4
+  movement_multiplier: 1.05
+
+traits: [fire_immune]           # archivos de traits/
+abilities: []                   # archivos de behaviors/
+# loot-table: mi_botin          # archivo de loot-tables/
+
+model:
+  # id: mi_zombi_de_lava        # models/mi_zombi_de_lava.bbmodel (Blockbench, con FreeMinecraftModels).
+                                # Animaciones que se usan solas: idle, walk, attack, death y, en creepers, fuse.
+  fallback-particle: FLAME      # sin modelo (o sin FreeMinecraftModels) se distingue por esta partícula
+
+bestiary:
+  rarity: rare

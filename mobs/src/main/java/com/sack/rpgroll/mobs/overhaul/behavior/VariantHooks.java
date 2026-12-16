@@ -9,6 +9,7 @@ import com.sack.rpgroll.mobs.core.MobWeakness;
 import com.sack.rpgroll.mobs.core.MobWeaknessType;
 import com.sack.rpgroll.mobs.engine.MobEngine;
 import com.sack.rpgroll.mobs.integration.ItemsIntegration;
+import com.sack.rpgroll.mobs.integration.ModelsIntegration;
 import com.sack.rpgroll.mobs.integration.MoneyIntegration;
 import com.sack.rpgroll.mobs.integration.QuestsIntegration;
 import com.sack.rpgroll.mobs.overhaul.action.ExplosionScope;
@@ -21,6 +22,7 @@ import com.sack.rpgroll.mobs.registry.ActionRegistry;
 import com.sack.rpgroll.mobs.registry.MobActionContext;
 
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -200,7 +202,13 @@ public final class VariantHooks implements Listener {
         LivingEntity attacker = attacker(event.getDamager());
 
         if (attacker != null && event.getEntity() instanceof LivingEntity victim) {
-            runtime.variantOf(attacker).ifPresent(variant -> run(MobTrigger.ATTACK, attacker, variant, victim));
+            runtime.variantOf(attacker).ifPresent(variant -> {
+                run(MobTrigger.ATTACK, attacker, variant, victim);
+                // La flecha ya animó al salir del arco.
+                if (!(event.getDamager() instanceof Arrow)) {
+                    ModelsIntegration.playAttack(attacker);
+                }
+            });
         }
 
         if (event.getEntity() instanceof LivingEntity victim) {
@@ -211,8 +219,11 @@ public final class VariantHooks implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onShoot(EntityShootBowEvent event) {
         LivingEntity shooter = event.getEntity();
-        runtime.variantOf(shooter).ifPresent(variant -> run(MobTrigger.SHOOT, shooter, variant,
-                shooter instanceof org.bukkit.entity.Mob mob ? mob.getTarget() : null));
+        runtime.variantOf(shooter).ifPresent(variant -> {
+            run(MobTrigger.SHOOT, shooter, variant,
+                    shooter instanceof org.bukkit.entity.Mob mob ? mob.getTarget() : null);
+            ModelsIntegration.playAttack(shooter);
+        });
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

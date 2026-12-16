@@ -10,10 +10,11 @@ spawn:
   reasons: [NATURAL, CHUNK_GEN]
 stats:
   block_damage: 0
-traits: [SPORE_TRAIL]
+traits: [spore_trail]
 abilities: [creeper_spores]
 loot-table: mushroom_creeper_rewards
 model:
+  id: rpgroll_mushroom_creeper
   fallback-particle: MYCELIUM
 bestiary:
   rarity: uncommon

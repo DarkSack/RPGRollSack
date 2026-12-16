@@ -1,0 +1,238 @@
+package com.sack.rpgroll.mobs.overhaul.behavior;
+
+import com.sack.rpgroll.mobs.engine.ScriptedDamage;
+import com.sack.rpgroll.mobs.overhaul.spawn.MobContextTags;
+import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
+import org.bukkit.Registry;
+import org.bukkit.Tag;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.entity.Creeper;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
+import org.bukkit.entity.Projectile;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.util.Vector;
+
+import java.util.EnumSet;
+import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
+
+/** Lo que hace en juego un {@link TraitDefinition}: cada parte presente, con los números de su archivo. */
+public final class YamlTrait implements TraitReactions {
+
+    static final NamespacedKey SILENCED = new NamespacedKey("rpgroll-mobs", "variant-silenced");
+
+    private final TraitDefinition trait;
+    private final MobContextTags contextTags;
+    private Set<Material> hideBlocks;
+
+    YamlTrait(TraitDefinition trait, MobContextTags contextTags) {
+        this.trait = trait;
+        this.contextTags = contextTags;
+    }
+
+    @Override
+    public boolean periodic() {
+        return trait.periodic();
+    }
+
+    /** Efectos permanentes (infinitos, de ambiente y sin partículas: así los reconoce TraitEngine) y silencio. */
+    @Override
+    public void onApply(LivingEntity entity, VariantDefinition variant) {
+
+        for (String effect : trait.effects()) {
+            PotionEffectType type = effect(effect);
+            if (type != null) {
+                entity.addPotionEffect(new PotionEffect(type, PotionEffect.INFINITE_DURATION, 0, true, false));
+            }
+        }
+        if (trait.silent() && !entity.isSilent()) {
+            entity.setSilent(true);
+            entity.getPersistentDataContainer().set(SILENCED, PersistentDataType.BOOLEAN, true);
+        }
+    }
+
+    @Override
+    public void onDamaged(LivingEntity victim, VariantDefinition variant, EntityDamageEvent event) {
+
+        if (trait.immuneTo().contains(event.getCause())) {
+            event.setCancelled(true);
+            if (event.getCause() == DamageCause.FREEZE) {
+                victim.setFreezeTicks(0);
+            } else if (trait.immuneTo().contains(DamageCause.FIRE_TICK)) {
+                victim.setFireTicks(0);
+            }
+            return;
+        }
+
+        if (!(event instanceof EntityDamageByEntityEvent byEntity)
+                || !(byEntity.getDamager() instanceof Projectile projectile)) {
+            return;
+        }
+
+        if (trait.reflectProjectiles() > 0 && projectile.getShooter() instanceof LivingEntity shooter
+                && !shooter.equals(victim)) {
+            double reflected = event.getDamage() * Math.min(1, trait.reflectProjectiles());
+            event.setDamage(event.getDamage() - reflected);
+            ScriptedDamage.run(() -> shooter.damage(reflected, victim));
+        }
+
+        if (trait.blink() != null) {
+            blink(victim, trait.blink());
+        }
+    }
+
+    @Override
+    public String animation(LivingEntity entity, VariantDefinition variant) {
+        return trait.hide() != null && hidden(entity) ? trait.hide().animation() : null;
+    }
+
+    @Override
+    public void onTick(LivingEntity entity, VariantDefinition variant) {
+
+        if (trait.hide() != null && hidden(entity)) {
+            // Al fijar objetivo deja de renovarse y sale en ≤ 2 s.
+            entity.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 40, 0, true, false));
+            show(entity, trait.hide().particle(), trait.hide().particleBlock(), 0, 3);
+        }
+
+        if (trait.leap() != null && entity instanceof Mob mob && mob.getTarget() != null && entity.isOnGround()) {
+            leapIfBlocked(entity, mob.getTarget(), trait.leap());
+        }
+
+        if (trait.fuseSound() != null && entity instanceof Creeper creeper && creeper.getFuseTicks() > 0
+                && creeper.getMaxFuseTicks() - creeper.getFuseTicks() <= trait.fuseSound().lastTicks()) {
+            entity.getWorld().playSound(entity.getLocation(), trait.fuseSound().sound(), trait.fuseSound().volume(),
+                    trait.fuseSound().pitch());
+        }
+
+        if (trait.regen() != null && regenDue(entity.getTicksLived()) && (trait.regen().tag() == null
+                || contextTags.tags(entity.getWorld(), entity.getLocation()).contains(trait.regen().tag()))) {
+            AttributeInstance max = entity.getAttribute(Attribute.MAX_HEALTH);
+            if (max != null && entity.getHealth() < max.getValue()) {
+                entity.setHealth(Math.min(max.getValue(), entity.getHealth() + trait.regen().healthPerSecond()));
+            }
+        }
+
+        if (trait.trail() != null && entity.getVelocity().lengthSquared() > 0.001) {
+            show(entity, trait.trail().particle(), null, 0.2, trait.trail().count());
+        }
+    }
+
+    /** Una cura por segundo: el ticker pasa cada 10 ticks y solo una de cada dos pasadas cae en la ventana. */
+    static boolean regenDue(int ticksLived) {
+        return ticksLived % 20 < 10;
+    }
+
+    // ============ Ayudantes ============
+
+    private static void show(LivingEntity entity, Particle particle, Material block, double height, int count) {
+        if (particle == null) {
+            return;
+        }
+        Location at = entity.getLocation().add(0, height, 0);
+        if (particle.getDataType() == Void.class) {
+            entity.getWorld().spawnParticle(particle, at, count, 0.3, 0.1, 0.3, 0);
+        } else if (block != null && particle.getDataType() == BlockData.class) {
+            entity.getWorld().spawnParticle(particle, at, count, 0.3, 0.05, 0.3, block.createBlockData());
+        }
+    }
+
+    private boolean hidden(LivingEntity entity) {
+        if (entity instanceof Mob mob && mob.getTarget() != null) {
+            return false;
+        }
+        if (hideBlocks == null) {
+            hideBlocks = resolve(trait.hide());
+        }
+        return hideBlocks.contains(entity.getLocation().getBlock().getRelative(0, -1, 0).getType());
+    }
+
+    /** {@code null} si no existe. */
+    @SuppressWarnings("deprecation")
+    public static PotionEffectType effect(String name) {
+        NamespacedKey key = NamespacedKey.fromString(name.trim().toLowerCase(Locale.ROOT));
+        return key == null ? null : Registry.EFFECT.get(key);
+    }
+
+    /** Etiqueta de bloques escrita con {@code #}; {@code null} si no existe. */
+    public static Tag<Material> tag(String name) {
+        NamespacedKey key = NamespacedKey.fromString(name.substring(1).toLowerCase(Locale.ROOT));
+        return key == null ? null : Bukkit.getTag(Tag.REGISTRY_BLOCKS, key, Material.class);
+    }
+
+    private static Set<Material> resolve(TraitDefinition.Hide hide) {
+        Set<Material> blocks = EnumSet.noneOf(Material.class);
+        for (String name : hide.onBlocks()) {
+            if (name.startsWith("#")) {
+                Tag<Material> tag = tag(name);
+                if (tag != null) {
+                    blocks.addAll(tag.getValues());
+                }
+            } else if (Material.matchMaterial(name) != null) {
+                blocks.add(Material.matchMaterial(name));
+            }
+        }
+        return blocks;
+    }
+
+    private static void leapIfBlocked(LivingEntity entity, LivingEntity target, TraitDefinition.Leap leap) {
+
+        Vector toward = target.getLocation().toVector().subtract(entity.getLocation().toVector()).setY(0);
+        if (toward.lengthSquared() < 4) {
+            return;
+        }
+        toward.normalize();
+
+        Block front = entity.getLocation().add(toward.clone().multiply(0.9)).getBlock();
+        boolean blocked = front.getType().isSolid();
+        boolean roomAbove = !front.getRelative(0, 1, 0).getType().isSolid()
+                || !front.getRelative(0, 2, 0).getType().isSolid();
+
+        if (blocked && roomAbove) {
+            entity.setVelocity(toward.multiply(leap.push()).setY(leap.height()));
+        }
+    }
+
+    private static void blink(LivingEntity entity, TraitDefinition.Blink blink) {
+
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        Location from = entity.getLocation();
+        int farthest = Math.max(blink.minDistance(), blink.maxDistance());
+
+        for (int attempt = 0; attempt < 8; attempt++) {
+            double angle = random.nextDouble(Math.PI * 2);
+            int distance = random.nextInt(blink.minDistance(), farthest + 1);
+            int x = from.getBlockX() + (int) Math.round(Math.cos(angle) * distance);
+            int z = from.getBlockZ() + (int) Math.round(Math.sin(angle) * distance);
+            for (int y = from.getBlockY() + 2; y >= from.getBlockY() - 3; y--) {
+                Block feet = from.getWorld().getBlockAt(x, y, z);
+                if (feet.getRelative(0, -1, 0).getType().isSolid() && feet.isPassable() && !feet.isLiquid()
+                        && feet.getRelative(0, 1, 0).isPassable()) {
+                    if (blink.particle() != null && blink.particle().getDataType() == Void.class) {
+                        from.getWorld().spawnParticle(blink.particle(), from, 20, 0.3, 0.6, 0.3, 0.1);
+                    }
+                    entity.teleport(new Location(from.getWorld(), x + 0.5, y, z + 0.5, from.getYaw(),
+                            from.getPitch()));
+                    return;
+                }
+            }
+        }
+    }
+
+}

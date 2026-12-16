@@ -1,0 +1,5 @@
+# Se cura en zonas con la etiqueta de contexto "corrupted". Sin "tag", se cura en cualquier sitio.
+id: regen_in_tag
+regen:
+  tag: corrupted
+  health-per-second: 1.0

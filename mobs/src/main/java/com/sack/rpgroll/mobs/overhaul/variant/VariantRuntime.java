@@ -2,6 +2,7 @@ package com.sack.rpgroll.mobs.overhaul.variant;
 
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
+import com.sack.rpgroll.mobs.integration.ModelsIntegration;
 import com.sack.rpgroll.mobs.overhaul.spawn.SpawnCaps;
 
 import org.bukkit.Bukkit;
@@ -31,6 +32,7 @@ public final class VariantRuntime implements Listener {
     private final VariantApplier applier;
     private final SpawnCaps caps;
     private final Set<UUID> loaded = new HashSet<>();
+    private final Set<UUID> modeled = new HashSet<>();
 
     public VariantRuntime(VariantManager variants, VariantApplier applier, SpawnCaps caps) {
         this.variants = variants;
@@ -47,6 +49,56 @@ public final class VariantRuntime implements Listener {
         return Collections.unmodifiableSet(loaded);
     }
 
+    /** UUID de las variantes con el modelo puesto (solo lectura). */
+    public Set<UUID> modeled() {
+        return Collections.unmodifiableSet(modeled);
+    }
+
+    /**
+     * Pone el modelo de la variante si hay un jugador a {@code active-radius} y ninguno tiene ya
+     * {@code max-modeled-near-player} alrededor. Si no, se ve la criatura vanilla con su partícula de
+     * respaldo, y el ticker lo vuelve a intentar (también si FMM aún estaba arrancando).
+     */
+    public void attachModel(LivingEntity entity, VariantDefinition variant) {
+
+        UUID id = entity.getUniqueId();
+        String model = variant.model().modelEngineId();
+
+        if (model != null && !modeled.contains(id) && !roomForModel(entity)) {
+            ModelsIntegration.reveal(entity);
+            return;
+        }
+        if (ModelsIntegration.ensureAttached(entity, model, null)) {
+            modeled.add(id);
+        } else {
+            modeled.remove(id);
+        }
+    }
+
+    private boolean roomForModel(LivingEntity entity) {
+
+        double radius = caps.settings().activeRadius();
+        boolean seen = false;
+
+        for (Player player : entity.getWorld().getPlayers()) {
+            if (!within(player.getLocation(), entity.getLocation(), radius)) {
+                continue;
+            }
+            seen = true;
+            long around = modeled.stream().map(Bukkit::getEntity).filter(LivingEntity.class::isInstance)
+                    .map(LivingEntity.class::cast).filter(ModelsIntegration::hasModel)
+                    .filter(other -> within(player.getLocation(), other.getLocation(), radius)).count();
+            if (around >= caps.settings().maxModeledNearPlayer()) {
+                return false;
+            }
+        }
+        return seen;
+    }
+
+    private static boolean within(Location a, Location b, double radius) {
+        return a.getWorld() == b.getWorld() && a.distanceSquared(b) <= radius * radius;
+    }
+
     @EventHandler(priority = EventPriority.MONITOR)
     public void onAdd(EntityAddToWorldEvent event) {
         if (event.getEntity() instanceof LivingEntity entity) {
@@ -57,6 +109,7 @@ public final class VariantRuntime implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onRemove(EntityRemoveFromWorldEvent event) {
         UUID id = event.getEntity().getUniqueId();
+        modeled.remove(id);
         if (loaded.remove(id)) {
             caps.remove(id);
         }
@@ -74,6 +127,7 @@ public final class VariantRuntime implements Listener {
         if (variant.isEmpty()) {
             applier.strip(entity);
             loaded.remove(entity.getUniqueId());
+            modeled.remove(entity.getUniqueId());
             caps.remove(entity.getUniqueId());
             return;
         }

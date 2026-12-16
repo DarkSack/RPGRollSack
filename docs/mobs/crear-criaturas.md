@@ -1,0 +1,114 @@
+# Crear criaturas en RPGRoll-Mobs
+
+Todo el contenido son archivos de `plugins/RPGRoll-Mobs/`. Para añadir un creeper, un zombi, un esqueleto, una araña o
+una vaca no hace falta tocar código: se crea un archivo y se usa `/mobadmin reload`.
+
+| Carpeta | Qué define |
+|---|---|
+| `variants/` | Variantes de criaturas vanilla: dónde salen, vida, rasgos, habilidades, modelo y botín |
+| `traits/` | Rasgos pasivos: inmunidades, efectos, enterrarse, saltar, curarse, reflejar proyectiles… |
+| `behaviors/` | Habilidades reutilizables: disparador, probabilidad, espera y acciones |
+| `loot-tables/` | Tablas de botín |
+| `spawn-rules/` | Apariciones extra en biomas donde la criatura vanilla no sale |
+| `models/` | Modelos `.bbmodel` de Blockbench, para FreeMinecraftModels |
+
+- Se leen también las subcarpetas (`variants/zombie/`, `variants/esqueletos/nieve/`…). El nombre del archivo da igual;
+  cuenta su `id`.
+- Los archivos que empiezan por `_` no se cargan: son plantillas.
+- Al actualizar el plugin, lo que hayas editado no se pisa; la versión nueva queda en `.rpgroll/actualizaciones/`.
+- `/mobadmin overhaul validate` dice qué está mal escrito: rasgos, habilidades, tablas, biomas, bloques, efectos,
+  partículas y estadísticas que no existen.
+
+## Una variante nueva
+
+1. Copia `variants/_plantilla_zombi.yml` (o `_plantilla_esqueleto.yml`) a, por ejemplo, `variants/zombie/mi_zombi.yml`.
+2. Cambia `id`, `entity` y lo que quieras. Solo `id` y `entity` son obligatorios.
+3. `/mobadmin reload`, `/mobadmin overhaul validate` y `/mobadmin spawn mi_zombi`.
+
+`entity` es cualquier criatura con `support: variants` en `vanilla-entities.yml`.
+
+`stats` acepta cualquier atributo de Minecraft por su nombre (`max_health`, `attack_damage`, `jump_strength`,
+`step_height`, `safe_fall_distance`…) con su valor final, y con `_multiplier` detrás para multiplicar el vanilla
+(`movement_speed_multiplier: 1.1`). `health`, `damage` y `movement` son nombres cortos. En las que explotan,
+`explosion_radius` multiplica el radio (máximo 1) y `block_damage: 0` evita que rompan bloques.
+
+`conditions` acepta `worlds`, `environments`, `biomes` (con `#` para etiquetas), `structures`, `regions`, `tags`,
+`not-tags`, `min-y`, `max-y`, `min-temperature`, `max-temperature`, `hour`, `moon-phases`, `weather`, `difficulties`,
+`sees-sky`, `nearby-blocks`, `min-player-level` y `max-player-level`.
+
+## Un rasgo nuevo
+
+Un archivo en `traits/`. Todo menos `id` es opcional y se combina:
+
+```yaml
+id: mi_rasgo
+immune-to: [FALL, FIRE]          # causas de daño de Bukkit (DamageCause)
+effects: [RESISTANCE]            # efectos permanentes sin partículas
+silent: true                     # no hace ruido
+reflect-projectiles: 0.2         # devuelve el 20 % del daño de los proyectiles
+blink: {min-distance: 4, max-distance: 8, particle: PORTAL}   # se teletransporta al recibir uno
+leap: {height: 0.62, push: 0.3}  # salta obstáculos al perseguir
+hide:                            # escondido mientras no tiene objetivo
+  on-blocks: ["#minecraft:sand", GRAVEL]
+  animation: burrow              # animación del modelo mientras está escondido
+  particle: FALLING_DUST
+  particle-block: SAND
+regen: {tag: corrupted, health-per-second: 1}   # sin "tag", se cura en cualquier sitio
+trail: {particle: SPORE_BLOSSOM_AIR, count: 4}  # partículas al moverse
+fuse-sound: {sound: entity.creeper.primed, volume: 1, pitch: 0.6, last-ticks: 20}   # solo creepers
+```
+
+Se usa con `traits: [mi_rasgo]` en la variante.
+
+## Un modelo
+
+1. Guarda el `.bbmodel` en `models/` y pon su nombre, sin extensión, en `model.id` de la variante.
+2. `/mobadmin reload` lo copia a FreeMinecraftModels. Después, `/fmm reload`. Si el paquete de recursos lo sirve
+   SackResourcePack, falta `srp publish`.
+
+Los nombres de hueso, la caja `hitbox` y los límites son los de FreeMinecraftModels. Animaciones que se usan solas:
+`idle`, `walk`, `attack` (al golpear, al disparar el arco y cuando acierta otro proyectil), `death` y, en los creepers,
+`fuse` (1,5 s, la mecha). Un rasgo puede pedir otra (`burrow`), y una habilidad también, con la acción `ANIMATION`.
+
+FreeMinecraftModels ilumina cada hueso según el bloque donde está su pivote: en una animación que hunde el modelo en el
+suelo, lo que asoma debe ser un hueso aparte con el pivote por encima del suelo, o se verá negro.
+
+Cambiar `model.id` no cambia el modelo de las criaturas que ya estaban vivas.
+
+Sin FreeMinecraftModels, o con más de `max-modeled-near-player` modelos cerca de un jugador (`performance.yml`), se ve la
+criatura vanilla con la partícula `fallback-particle`.
+
+Los modelos de los 15 creepers se generan con `tools/mobs/creepers.py`.
+
+## Desde otro plugin
+
+Con `depend: [RPGRoll-Mobs]` en tu `plugin.yml`:
+
+```java
+@Override
+public void onLoad() {
+    // Copia variants/, traits/, behaviors/, loot-tables/, spawn-rules/ y models/ de tu jar.
+    MobsOverhaul.installContent(this);
+}
+
+@Override
+public void onEnable() {
+    // Rasgo en código: se cita en traits: como los demás.
+    MobsOverhaul.get().registerTrait("espinas", new TraitReactions() {
+        @Override
+        public void onDamaged(LivingEntity victim, VariantDefinition variant, EntityDamageEvent event) {
+            if (event instanceof EntityDamageByEntityEvent hit && hit.getDamager() instanceof Player player) {
+                player.setFireTicks(40);
+            }
+        }
+    });
+    // Acción en código: se usa en behaviors/ con "type: LLUVIA_DE_LANA".
+    MobsOverhaul.get().registerAction("LLUVIA_DE_LANA", (action, context) ->
+            context.mob().getWorld().dropItem(context.mob().getLocation(), new ItemStack(Material.WHITE_WOOL)));
+}
+```
+
+Para traducir el nombre de una variante: `overhaul.variant.<id>.name` en los archivos de `lang/`.
+
+`MobsOverhaul.get()` también tiene `variantOf(entity)`, `spawnVariant(id, location)` y `contextTags()`. Es `null` si
+RPGRoll-Mobs está desactivado.

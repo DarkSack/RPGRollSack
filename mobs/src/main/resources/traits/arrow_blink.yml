@@ -1,0 +1,6 @@
+# Se teletransporta cerca al recibir un proyectil.
+id: arrow_blink
+blink:
+  min-distance: 4
+  max-distance: 8
+  particle: PORTAL

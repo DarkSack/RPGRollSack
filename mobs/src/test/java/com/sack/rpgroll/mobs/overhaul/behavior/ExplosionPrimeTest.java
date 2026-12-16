@@ -3,6 +3,7 @@ package com.sack.rpgroll.mobs.overhaul.behavior;
 import com.sack.rpgroll.mobs.condition.MobConditionEvaluator;
 import com.sack.rpgroll.mobs.core.MobSkill;
 import com.sack.rpgroll.mobs.core.MobTrigger;
+import com.sack.rpgroll.mobs.integration.ModelsIntegration;
 import com.sack.rpgroll.mobs.overhaul.action.ExplosionScope;
 import com.sack.rpgroll.mobs.overhaul.loot.LootTableManager;
 import com.sack.rpgroll.mobs.overhaul.spawn.MobContextTags;
@@ -13,6 +14,7 @@ import com.sack.rpgroll.mobs.registry.ActionRegistry;
 import org.bukkit.World;
 import org.bukkit.entity.Creeper;
 import org.bukkit.event.entity.ExplosionPrimeEvent;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.potion.PotionEffect;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,6 +48,7 @@ class ExplosionPrimeTest {
     void setUp() {
         when(creeper.getUniqueId()).thenReturn(UUID.randomUUID());
         when(creeper.getWorld()).thenReturn(world);
+        when(creeper.getPersistentDataContainer()).thenReturn(mock(PersistentDataContainer.class));
         when(runtime.variantOf(creeper)).thenReturn(Optional.of(variant));
     }
 
@@ -63,9 +66,19 @@ class ExplosionPrimeTest {
         List<PotionEffect> active = List.of(effect(true, true, false), effect(false, false, true));
         when(creeper.getActivePotionEffects()).thenReturn(active);
 
-        new TraitEngine(runtime, mock(MobContextTags.class)).onPrimed(prime);
+        new TraitEngine(runtime, mock(MobContextTags.class), mock(TraitManager.class)).onPrimed(prime);
 
         verify(creeper, times(1)).removePotionEffect(any());
+    }
+
+    /** Igual con la invisibilidad del modelo, también en un creeper con modelo de mobs/ (sin variante). */
+    @Test
+    void modelInvisibilityDoesNotReachTheCloud() {
+        when(runtime.variantOf(creeper)).thenReturn(Optional.empty());
+        try (MockedStatic<ModelsIntegration> models = mockStatic(ModelsIntegration.class)) {
+            new TraitEngine(runtime, mock(MobContextTags.class), mock(TraitManager.class)).onPrimed(prime);
+            models.verify(() -> ModelsIntegration.reveal(creeper));
+        }
     }
 
     private List<Boolean> blocksAllowedWhenRun(boolean griefing) {

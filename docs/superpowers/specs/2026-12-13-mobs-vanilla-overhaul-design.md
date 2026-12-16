@@ -404,7 +404,14 @@ Amplía `/bestiario` (un clic desde el menú del servidor, como hoy).
   (`bestiary.yml`: dinero, XP, ítems, título).
 - Los datos siguen en el PDC del jugador, con versión de formato para migrar.
 
-### 4.14 Modelos (fase 9)
+### 4.14 Modelos (fase 9; los 15 creepers, adelantados a la 1.2.0)
+
+**Hecho en la 1.2.0 (2026-12-16, pedido de Sack):** modelo propio de los 15 creepers (`models/rpgroll_<id>.bbmodel`,
+generados con `tools/mobs/creepers.py`) con `idle`, `walk`, `fuse`, `death` y `burrow` en el de las dunas. `models/` de
+RPGRoll-Mobs se copia a FreeMinecraftModels al arrancar y con `/mobadmin reload`. `max-modeled-near-player` se aplica al
+poner el modelo. La invisibilidad que esconde al mob lleva una marca propia y se quita al perder el modelo y antes de
+explotar (si no, la nube de la explosión la contagia). Probado con FMM 2.12.3 y 2.14.0. Bedrock, sin probar.
+
 
 - Motor: **FMM**, como hoy, más las skins de la Lib. BetterModel solo se usa en Emotes; no se mezcla aquí.
 - Cada modelo sale de la skill `minecraft-models` (geometría y texturas propias): animaciones `idle`, `walk`,
@@ -426,7 +433,7 @@ plugins/RPGRoll-Mobs/
   bestiary.yml  difficulty.yml  performance.yml
   variants/<familia>/*.yml   species/*.yml   elites/*.yml (+ _rules.yml)
   mutants/*.yml   bosses/*.yml   behaviors/*.yml   spawn-rules/*.yml
-  loot-tables/*.yml   models/   textures/
+  loot-tables/*.yml   traits/*.yml   models/*.bbmodel
   mobs/  regions/       # existentes, sin cambios
 ```
 
@@ -434,6 +441,9 @@ plugins/RPGRoll-Mobs/
   se copian los YAML nuevos sin activar las capas que cambian la aparición (`overhaul.replace-vanilla: false`)
   hasta que el admin las active. Así actualizar no cambia un servidor en marcha.
 - `spawn-rules/` agrupa reglas comunes (p. ej. `nether_extra.yml`) que las variantes referencian por id.
+- **Nada fijo en el código (Sack, 2026-12-16):** los rasgos, que eran un `enum`, son archivos de `traits/`; `stats`
+  acepta cualquier atributo de Minecraft; `models/` no tiene lista. Una criatura nueva de cualquier familia es un archivo
+  nuevo. Guía: `docs/mobs/crear-criaturas.md`.
 - `behaviors/` define habilidades reutilizables (como `poison_cloud`) con la sintaxis de `MobSkill`.
 
 ### 4.16 Comando
@@ -458,7 +468,8 @@ Se amplía `/mobadmin` (mismo permiso), con subcomando `overhaul` para no chocar
 
 - Firmas actuales de `MobsPlugin`, `MobManager`, `MobEngine.spawnMob`, `MobDefinition` y los eventos **no
   cambian**. Lo nuevo es aditivo: `MobsOverhaul.get()` con `variantOf(entity)`, `spawnVariant(id, location)`,
-  `contextTags()`, y eventos `MobVariantApplyEvent` (cancelable) y `MobBestiaryDiscoverEvent`.
+  `contextTags()`, `registerTrait`, `registerAction` e `installContent(plugin)` (copia las criaturas que trae el jar de
+  otro plugin), y eventos `MobVariantApplyEvent` (cancelable) y `MobBestiaryDiscoverEvent`.
 - Traders (otra sesión) usa los NPC de Mobs: no se toca `ARMED_MERCHANT` ni nada que use. Si Traders necesita algo
   nuevo, se añade a esta API.
 

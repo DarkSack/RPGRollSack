@@ -8,10 +8,11 @@ conditions:
 spawn:
   replacement_chance: 0.15
   reasons: [NATURAL, CHUNK_GEN]
-traits: [ARROW_BLINK]
+traits: [arrow_blink]
 abilities: [creeper_warp]
 loot-table: end_creeper_rewards
 model:
+  id: rpgroll_end_creeper
   fallback-particle: PORTAL
 bestiary:
   rarity: rare

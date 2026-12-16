@@ -10,10 +10,11 @@ spawn:
   reasons: [NATURAL, CHUNK_GEN]
 stats:
   explosion_radius: 0.8
-traits: [BURROW]
+traits: [burrow]
 abilities: [creeper_sand_cloud]
 loot-table: desert_creeper_rewards
 model:
+  id: rpgroll_desert_creeper
   fallback-particle: WHITE_ASH
 bestiary:
   rarity: uncommon

@@ -5,7 +5,8 @@ import com.sack.rpgroll.mobs.core.MobSkill;
 import com.sack.rpgroll.mobs.overhaul.action.OverhaulActions;
 import com.sack.rpgroll.mobs.overhaul.behavior.BehaviorDefinition;
 import com.sack.rpgroll.mobs.overhaul.behavior.BehaviorParser;
-import com.sack.rpgroll.mobs.overhaul.behavior.Traits;
+import com.sack.rpgroll.mobs.overhaul.behavior.TraitDefinition;
+import com.sack.rpgroll.mobs.overhaul.behavior.TraitParser;
 import com.sack.rpgroll.mobs.overhaul.loot.LootTable;
 import com.sack.rpgroll.mobs.overhaul.loot.LootTableParser;
 import com.sack.rpgroll.mobs.overhaul.spawn.ExtraSpawnRule;
@@ -14,6 +15,8 @@ import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantParser;
 import com.sack.rpgroll.mobs.registry.ActionRegistry;
 import com.sack.rpgroll.mobs.registry.BuiltinMobActions;
+
+import com.google.gson.JsonParser;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.BeforeAll;
@@ -41,6 +44,7 @@ class BundledContentTest {
     private static final List<VariantDefinition> VARIANTS = new ArrayList<>();
     private static final Map<String, BehaviorDefinition> BEHAVIORS = new HashMap<>();
     private static final Map<String, LootTable> LOOT = new HashMap<>();
+    private static final Map<String, TraitDefinition> TRAITS = new HashMap<>();
     private static final List<ExtraSpawnRule> RULES = new ArrayList<>();
 
     @BeforeAll
@@ -55,6 +59,10 @@ class BundledContentTest {
         for (YamlConfiguration yaml : yamls("loot-tables")) {
             LootTable table = new LootTableParser().parse(yaml);
             LOOT.put(table.id(), table);
+        }
+        for (YamlConfiguration yaml : yamls("traits")) {
+            TraitDefinition trait = new TraitParser().parse(yaml);
+            TRAITS.put(trait.id(), trait);
         }
         for (YamlConfiguration yaml : yamls("spawn-rules")) {
             RULES.add(new ExtraSpawnRuleParser().parse(yaml));
@@ -122,7 +130,9 @@ class BundledContentTest {
     @Test
     void traitsAreKnown() {
         for (VariantDefinition v : VARIANTS) {
-            assertEquals(v.traits().size(), Traits.parse(v.traits()).size(), v.id() + " tiene un rasgo desconocido");
+            for (String trait : v.traits()) {
+                assertTrue(TRAITS.containsKey(trait), v.id() + " cita el rasgo inexistente " + trait);
+            }
         }
     }
 
@@ -164,6 +174,47 @@ class BundledContentTest {
     @Test
     void particlesAndMaterialsExist() {
         assertEquals(List.of(), com.sack.rpgroll.mobs.overhaul.command.OverhaulValidator.validateReferences(
-                VARIANTS, biome -> true));
+                VARIANTS, biome -> true, attribute -> true));
+    }
+
+    /** Cada variante del jar trae su modelo, con las animaciones que pide el plugin. */
+    @Test
+    void modelsHaveTheirAnimations() throws Exception {
+        for (VariantDefinition v : VARIANTS) {
+            Path model = RESOURCES.resolve("models/" + v.model().modelEngineId() + ".bbmodel");
+            assertTrue(Files.isRegularFile(model), v.id() + " sin modelo: " + model);
+
+            Set<String> names = new HashSet<>();
+            JsonParser.parseString(Files.readString(model)).getAsJsonObject().getAsJsonArray("animations")
+                    .forEach(a -> names.add(a.getAsJsonObject().get("name").getAsString()));
+
+            Set<String> wanted = new HashSet<>(Set.of("idle", "walk", "death"));
+            if (v.entityType().equals("CREEPER")) {
+                wanted.add("fuse");
+            }
+            for (String trait : v.traits()) {
+                if (TRAITS.get(trait).hide() != null && TRAITS.get(trait).hide().animation() != null) {
+                    wanted.add(TRAITS.get(trait).hide().animation());
+                }
+            }
+            assertTrue(names.containsAll(wanted), v.id() + " pide " + wanted + " y su modelo trae " + names);
+        }
+    }
+
+    /** Las plantillas comentadas (zombi, esqueleto) se leen tal cual y citan cosas que existen. */
+    @Test
+    void templatesWork() throws Exception {
+        List<String> entities = new ArrayList<>();
+        for (Path file : List.of(RESOURCES.resolve("variants/_plantilla_zombi.yml"),
+                RESOURCES.resolve("variants/_plantilla_esqueleto.yml"))) {
+            YamlConfiguration yaml = new YamlConfiguration();
+            yaml.loadFromString(Files.readString(file));
+            VariantDefinition v = new VariantParser().parse(yaml);
+            entities.add(v.entityType());
+            assertEquals(List.of(), v.warnings());
+            assertTrue(TRAITS.keySet().containsAll(v.traits()), v.id() + ": " + v.traits());
+            assertTrue(BEHAVIORS.keySet().containsAll(v.abilities()), v.id() + ": " + v.abilities());
+        }
+        assertEquals(List.of("ZOMBIE", "SKELETON"), entities);
     }
 }

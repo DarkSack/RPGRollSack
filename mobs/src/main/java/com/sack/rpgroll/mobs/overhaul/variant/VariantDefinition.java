@@ -13,7 +13,7 @@ import java.util.Map;
  * sobre la misma entidad: PDC, modificadores de atributo y habilidades por
  * eventos. Sin nombre visible: {@code displayName} sale en la barra de vida
  * y en el bestiario. {@code stats} son valores absolutos (vida 24);
- * {@code multipliers} se multiplican ({@code movement} 1.05).
+ * {@code multipliers} se multiplican ({@code movement_multiplier: 1.05} en el YAML).
  * {@code warnings} = avisos del lector para el validador.
  */
 public record VariantDefinition(

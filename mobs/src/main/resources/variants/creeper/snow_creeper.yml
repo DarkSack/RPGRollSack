@@ -8,10 +8,11 @@ conditions:
 spawn:
   replacement_chance: 0.15
   reasons: [NATURAL, CHUNK_GEN]
-traits: [FREEZE_IMMUNE]
+traits: [freeze_immune]
 abilities: [creeper_snow_blanket]
 loot-table: snow_creeper_rewards
 model:
+  id: rpgroll_snow_creeper
   fallback-particle: SNOWFLAKE
 bestiary:
   rarity: uncommon

@@ -10,10 +10,11 @@ spawn:
   reasons: [NATURAL, CHUNK_GEN]
 stats:
   block_damage: 0
-traits: [FREEZE_IMMUNE]
+traits: [freeze_immune]
 abilities: [creeper_frost]
 loot-table: ice_creeper_rewards
 model:
+  id: rpgroll_ice_creeper
   fallback-particle: ITEM_SNOWBALL
 bestiary:
   rarity: uncommon

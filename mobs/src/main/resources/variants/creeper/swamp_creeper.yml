@@ -14,6 +14,7 @@ stats:
 abilities: [poison_cloud]
 loot-table: swamp_creeper_rewards
 model:
+  id: rpgroll_swamp_creeper
   fallback-particle: SPORE_BLOSSOM_AIR
 bestiary:
   rarity: uncommon

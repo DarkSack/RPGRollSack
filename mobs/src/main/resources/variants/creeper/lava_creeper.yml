@@ -9,10 +9,11 @@ conditions:
 spawn:
   replacement_chance: 0.15
   reasons: [NATURAL, CHUNK_GEN]
-traits: [FIRE_IMMUNE]
+traits: [fire_immune]
 abilities: [creeper_magma]
 loot-table: lava_creeper_rewards
 model:
+  id: rpgroll_lava_creeper
   fallback-particle: DRIPPING_LAVA
 bestiary:
   rarity: rare

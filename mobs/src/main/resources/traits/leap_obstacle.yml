@@ -1,0 +1,5 @@
+# Salta obstáculos de hasta 2 bloques al perseguir.
+id: leap_obstacle
+leap:
+  height: 0.62
+  push: 0.3

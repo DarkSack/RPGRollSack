@@ -10,10 +10,11 @@ spawn:
   reasons: [NATURAL, CHUNK_GEN]
 stats:
   movement_multiplier: 1.1
-traits: [LEAP_OBSTACLE]
+traits: [leap_obstacle]
 abilities: [creeper_bamboo_spikes]
 loot-table: bamboo_creeper_rewards
 model:
+  id: rpgroll_bamboo_creeper
   fallback-particle: COMPOSTER
 bestiary:
   rarity: uncommon

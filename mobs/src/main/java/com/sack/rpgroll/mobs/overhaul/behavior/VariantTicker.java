@@ -82,16 +82,21 @@ public final class VariantTicker implements Runnable {
         VariantDefinition v = variant.get();
         boolean periodicSkills = hooks.hasTrigger(v, MobTrigger.PERIODIC);
         boolean periodicTrait = periodicTraits.test(v);
-        boolean particle = v.fallbackParticle() != null
-                && (v.model().modelEngineId() == null || !ModelsIntegration.isAvailable());
+        boolean modeled = v.model().modelEngineId() != null && ModelsIntegration.hasModel(living);
+        boolean wantsModel = v.model().modelEngineId() != null && !modeled && ModelsIntegration.isAvailable();
+        boolean particle = v.fallbackParticle() != null && !modeled;
 
-        if (!periodicSkills && !periodicTrait && !particle) {
+        if (!periodicSkills && !periodicTrait && !particle && !wantsModel) {
             return;
         }
 
         Player near = nearestActive(living);
         if (near == null) {
             return;
+        }
+
+        if (wantsModel) {
+            runtime.attachModel(living, v);
         }
 
         if (periodicTrait) {

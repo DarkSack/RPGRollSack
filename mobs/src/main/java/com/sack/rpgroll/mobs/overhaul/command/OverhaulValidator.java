@@ -3,8 +3,9 @@ package com.sack.rpgroll.mobs.overhaul.command;
 import com.sack.rpgroll.mobs.core.MobAction;
 import com.sack.rpgroll.mobs.core.MobSkill;
 import com.sack.rpgroll.mobs.overhaul.behavior.BehaviorDefinition;
-import com.sack.rpgroll.mobs.overhaul.behavior.Traits;
+import com.sack.rpgroll.mobs.overhaul.behavior.TraitDefinition;
 import com.sack.rpgroll.mobs.overhaul.variant.EntitySupport;
+import com.sack.rpgroll.mobs.overhaul.variant.StatPlan;
 import com.sack.rpgroll.mobs.overhaul.variant.VanillaEntityCatalog;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 
@@ -30,7 +31,7 @@ public final class OverhaulValidator {
     }
 
     public static List<String> validate(Collection<VariantDefinition> variants, Set<String> behaviorIds,
-            Set<String> lootIds, Set<String> actionTypes, VanillaEntityCatalog catalog,
+            Set<String> lootIds, Set<String> actionTypes, Set<String> traitIds, VanillaEntityCatalog catalog,
             Collection<String> serverTypes) {
 
         List<String> problems = new ArrayList<>();
@@ -59,11 +60,10 @@ public final class OverhaulValidator {
 
             problems.addAll(skillProblems(at, v.skills(), actionTypes));
 
-            int known = Traits.parse(v.traits()).size();
-            if (known != v.traits().size()) {
-                List<String> unknown = v.traits().stream()
-                        .filter(t -> Traits.parse(List.of(t)).isEmpty()).toList();
-                problems.add(at + "rasgos desconocidos " + unknown);
+            List<String> unknown = v.traits().stream()
+                    .filter(t -> !traitIds.contains(t.trim().toLowerCase(Locale.ROOT))).toList();
+            if (!unknown.isEmpty()) {
+                problems.add(at + "rasgos desconocidos " + unknown + " (no están en traits/)");
             }
 
             Double radius = v.stats().get("explosion_radius");
@@ -85,11 +85,11 @@ public final class OverhaulValidator {
 
     /**
      * Nombres que el servidor no conoce: biomas (con {@code #} si son
-     * etiqueta), bloques cercanos y partícula de respaldo. Un nombre mal
+     * etiqueta), estadísticas, bloques cercanos y partícula de respaldo. Un nombre mal
      * escrito no falla al cargar, solo hace que la variante no salga nunca.
      */
     public static List<String> validateReferences(Collection<VariantDefinition> variants,
-            Predicate<String> biomeExists) {
+            Predicate<String> biomeExists, Predicate<String> attributeExists) {
 
         List<String> problems = new ArrayList<>();
 
@@ -102,6 +102,11 @@ public final class OverhaulValidator {
                     problems.add(at + "el bioma '" + biome + "' no existe en este servidor");
                 }
             }
+            StatPlan.attributes(v).forEach((stat, attribute) -> {
+                if (!attributeExists.test(attribute)) {
+                    problems.add(at + "la estadística '" + stat + "' no existe");
+                }
+            });
             for (String block : v.conditions().nearbyBlocks()) {
                 if (Material.matchMaterial(block) == null) {
                     problems.add(at + "el bloque cercano '" + block + "' no existe");
@@ -129,6 +134,27 @@ public final class OverhaulValidator {
         List<String> problems = new ArrayList<>();
         for (BehaviorDefinition behavior : behaviors) {
             problems.addAll(skillProblems("comportamiento " + behavior.id() + ": ", behavior.skills(), actionTypes));
+        }
+        return problems;
+    }
+
+    /** Efectos, bloques y etiquetas de bloque ({@code #…}) que el servidor no conoce, en {@code traits/}. */
+    public static List<String> validateTraits(Collection<TraitDefinition> traits, Predicate<String> effectExists,
+            Predicate<String> tagExists) {
+        List<String> problems = new ArrayList<>();
+        for (TraitDefinition trait : traits) {
+            String at = "rasgo " + trait.id() + ": ";
+            for (String effect : trait.effects()) {
+                if (!effectExists.test(effect)) {
+                    problems.add(at + "el efecto '" + effect + "' no existe");
+                }
+            }
+            List<String> blocks = trait.hide() == null ? List.of() : trait.hide().onBlocks();
+            for (String block : blocks) {
+                if (block.startsWith("#") ? !tagExists.test(block) : Material.matchMaterial(block) == null) {
+                    problems.add(at + "el bloque '" + block + "' no existe");
+                }
+            }
         }
         return problems;
     }

@@ -6,6 +6,9 @@ import com.sack.rpgroll.mobs.overhaul.Overhaul;
 import com.sack.rpgroll.mobs.overhaul.spawn.ConditionMatcher;
 import com.sack.rpgroll.mobs.overhaul.spawn.SpawnContext;
 import com.sack.rpgroll.mobs.overhaul.spawn.SpawnContextFactory;
+import com.sack.rpgroll.mobs.overhaul.behavior.YamlTrait;
+import com.sack.rpgroll.mobs.overhaul.variant.StatPlan;
+import com.sack.rpgroll.mobs.overhaul.variant.VariantApplier;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantConditions;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 import com.sack.rpgroll.util.TabCompleteUtil;
@@ -135,11 +138,13 @@ public final class OverhaulCommand {
                 .toList();
 
         List<String> problems = new ArrayList<>(OverhaulValidator.validate(overhaul.variants().getAll(), behaviorIds,
-                lootIds, actions, overhaul.catalog().get(), serverTypes));
+                lootIds, actions, overhaul.traits().ids(), overhaul.catalog().get(), serverTypes));
         problems.addAll(OverhaulValidator.validateBehaviors(overhaul.behaviors().getAll(), actions));
+        problems.addAll(OverhaulValidator.validateTraits(overhaul.traits().definitions(),
+                effect -> YamlTrait.effect(effect) != null, tag -> YamlTrait.tag(tag) != null));
 
         problems.addAll(OverhaulValidator.validateReferences(overhaul.variants().getAll(),
-                SpawnContextFactory::biomeExists));
+                SpawnContextFactory::biomeExists, VariantApplier::attributeExists));
 
         for (var rule : overhaul.extraSpawns().getAll()) {
             for (String biome : rule.biomes()) {
@@ -237,7 +242,8 @@ public final class OverhaulCommand {
             return;
         }
 
-        if (!SETTABLE_STATS.contains(stat) || !overhaul.variants().exists(id)) {
+        if (!StatPlan.EXPLOSION.contains(stat) && !VariantApplier.attributeExists(
+                StatPlan.attribute(stat.endsWith("_multiplier") ? stat.substring(0, stat.length() - 11) : stat)) || !overhaul.variants().exists(id)) {
             lang.send(sender, "overhaul.cmd.set_usage");
             return;
         }

@@ -41,10 +41,15 @@ class StatPlanTest {
         assertTrue(StatPlan.compute(Map.of("MAX_HEALTH", 20.0), variant(Map.of("damage", 5.0), null)).isEmpty());
     }
 
+    /** Sin lista cerrada: cualquier atributo de Minecraft por su nombre, además de los nombres cortos. */
     @Test
-    void cleanupListsAllAttributes() {
-        assertEquals(List.of("MAX_HEALTH", "ATTACK_DAMAGE", "ARMOR", "KNOCKBACK_RESISTANCE", "FOLLOW_RANGE", "SCALE",
-                "MOVEMENT_SPEED"), StatPlan.cleanup());
+    void anyMinecraftAttributeWorks() {
+        VariantDefinition v = variant(Map.of("jump_strength", 0.6, "explosion_radius", 0.8), Map.of("step_height", 2.0));
+        assertEquals(List.of(new StatChange("JUMP_STRENGTH", "ADD_NUMBER", 0.5),
+                new StatChange("STEP_HEIGHT", "MULTIPLY_SCALAR_1", 1.0)),
+                StatPlan.compute(Map.of("JUMP_STRENGTH", 0.1, "STEP_HEIGHT", 0.6), v));
+        assertEquals(java.util.Set.of("JUMP_STRENGTH", "STEP_HEIGHT"),
+                java.util.Set.copyOf(StatPlan.attributes(v).values()));
     }
 
     /** Un solo modificador por atributo: la clave es la misma y el segundo pisaba al primero. */

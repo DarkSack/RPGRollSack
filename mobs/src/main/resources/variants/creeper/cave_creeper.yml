@@ -9,10 +9,11 @@ conditions:
 spawn:
   replacement_chance: 0.15
   reasons: [NATURAL, CHUNK_GEN]
-traits: [SILENT_FUSE]
+traits: [silent_fuse]
 abilities: [creeper_cave_in]
 loot-table: cave_creeper_rewards
 model:
+  id: rpgroll_cave_creeper
   fallback-particle: ASH
 bestiary:
   rarity: uncommon

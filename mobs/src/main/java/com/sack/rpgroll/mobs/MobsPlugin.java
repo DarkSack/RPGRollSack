@@ -31,9 +31,8 @@ import java.util.List;
 
 public class MobsPlugin extends JavaPlugin {
 
-    private static final List<String> DIRECTORIES = List.of("mobs", "regions", "variants", "behaviors",
-            "loot-tables", "spawn-rules");
     private static final long OVERHAUL_TICK_INTERVAL = 10L;
+    private static final long ANIMATION_TICK_INTERVAL = 2L;
     private static final long AI_TICK_INTERVAL = 10L;
 
     private MobManager mobManager;
@@ -56,6 +55,26 @@ public class MobsPlugin extends JavaPlugin {
     private volatile boolean replaceVanilla;
     private volatile com.sack.rpgroll.mobs.size.RandomSizeSettings randomSize =
             com.sack.rpgroll.mobs.size.RandomSizeSettings.disabled();
+
+    /** Los modelos, antes de que FreeMinecraftModels (que se habilita en STARTUP) lea su carpeta. */
+    @Override
+    public void onLoad() {
+        new ResourceCopier(this).copyDirectories(List.of("models"));
+        syncModels();
+    }
+
+    /** Lo nuevo de {@code models/} pasa a FreeMinecraftModels; tras un reload falta {@code /fmm reload}. */
+    private void syncModels() {
+        try {
+            java.nio.file.Path data = getDataFolder().toPath();
+            int copied = com.sack.rpgroll.mobs.integration.ModelFolder.sync(data.resolve("models"), data.getParent());
+            if (copied > 0) {
+                getLogger().info("✔ " + copied + " modelo(s) copiados a FreeMinecraftModels/models.");
+            }
+        } catch (java.io.IOException e) {
+            getLogger().warning("✘ No se pudieron copiar los modelos a FreeMinecraftModels: " + e.getMessage());
+        }
+    }
 
     @Override
     public void onEnable() {
@@ -80,8 +99,11 @@ public class MobsPlugin extends JavaPlugin {
         com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.mobs.gui.MobMenus.MODULE,
                 com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
 
-        new DirectoryCreator(this).create(DIRECTORIES);
-        new ResourceCopier(this).copyDirectories(DIRECTORIES);
+        // Lo que traiga el jar a cada carpeta de contenido; models/ ya se copió en onLoad.
+        List<String> folders = com.sack.rpgroll.mobs.overhaul.ContentPack.FOLDERS.stream()
+                .filter(folder -> !folder.equals("models")).toList();
+        new DirectoryCreator(this).create(folders);
+        new ResourceCopier(this).copyDirectories(folders);
 
         mobManager = new MobManager(this);
         regionManager = new MobRegionManager(this);
@@ -189,13 +211,16 @@ public class MobsPlugin extends JavaPlugin {
                 runtime, caps, extraSpawns, contexts, instanceService, () -> replaceVanilla);
         var hooks = new com.sack.rpgroll.mobs.overhaul.behavior.VariantHooks(runtime, behaviors, lootTables,
                 actionRegistry, conditionEvaluator, langManager);
-        var traits = new com.sack.rpgroll.mobs.overhaul.behavior.TraitEngine(runtime, contextTags);
+        var traits = new com.sack.rpgroll.mobs.overhaul.behavior.TraitEngine(runtime, contextTags,
+                new com.sack.rpgroll.mobs.overhaul.behavior.TraitManager(this));
+        traits.reload();
         var ticker = new com.sack.rpgroll.mobs.overhaul.behavior.VariantTicker(runtime, hooks, caps);
 
         tempBlocks = new com.sack.rpgroll.mobs.overhaul.action.TempBlocks(this);
         com.sack.rpgroll.mobs.overhaul.action.OverhaulActions.registerAll(actionRegistry, tempBlocks);
         applier.traitHook(traits::onApply);
         applier.stripHook(traits::onStrip);
+        applier.modelHook(runtime::attachModel);
         hooks.traits(traits);
         ticker.traits(traits, traits::periodic);
 
@@ -211,6 +236,9 @@ public class MobsPlugin extends JavaPlugin {
         events.registerEvents(traits, this);
         events.registerEvents(tempBlocks, this);
         getServer().getScheduler().runTaskTimer(this, ticker, OVERHAUL_TICK_INTERVAL, OVERHAUL_TICK_INTERVAL);
+        getServer().getScheduler().runTaskTimer(this,
+                new com.sack.rpgroll.mobs.overhaul.behavior.VariantAnimator(runtime, traits),
+                ANIMATION_TICK_INTERVAL, ANIMATION_TICK_INTERVAL);
 
         // Barra de vida y bestiario: nombre de la variante desde lang (sin customName).
         var definitionName = healthBars.baseNameResolver();
@@ -260,11 +288,12 @@ public class MobsPlugin extends JavaPlugin {
             return;
         }
 
+        syncModels();
         overhaul.variants().reload();
         overhaul.behaviors().reload();
         overhaul.lootTables().reload();
         overhaul.extraSpawns().reload();
-        overhaul.traits().clearCache();
+        overhaul.traits().reload();
         reloadOverhaulSettings();
         overhaul.runtime().rescan();
     }
