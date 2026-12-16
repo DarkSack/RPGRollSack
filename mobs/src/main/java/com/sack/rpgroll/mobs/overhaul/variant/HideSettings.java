@@ -34,7 +34,8 @@ public record HideSettings(
         double particleHeight,
         double particleSpread,
         Reveal reveal,
-        double returnAfter) {
+        double returnAfter,
+        double settleSeconds) {
 
     /** En {@code on-blocks}: cualquier bloque sólido. */
     public static final String ANY = "ANY";
@@ -67,7 +68,7 @@ public record HideSettings(
 
     /** Lo que hacía {@code hide} en la 1.2.0. */
     public static final HideSettings LEGACY = new HideSettings(List.of(), false, false, false, false, true, false, 2,
-            null, null, null, 3, 0, 48, 0, 0.3, null, 10);
+            null, null, null, 3, 0, 48, 0, 0.3, null, 10, 0);
 
     public HideSettings {
         onBlocks = List.copyOf(onBlocks);
@@ -95,7 +96,8 @@ public record HideSettings(
                 s.getDouble("particle-spread", base.particleSpread()),
                 reveal == null ? base.reveal()
                         : Reveal.from(reveal, base.reveal() == null ? Reveal.DEFAULTS : base.reveal()),
-                s.getDouble("return-after", base.returnAfter()));
+                s.getDouble("return-after", base.returnAfter()),
+                s.getDouble("settle-seconds", base.settleSeconds()));
     }
 
     private static Particle particle(String name, String owner) {

@@ -15,15 +15,16 @@ import org.bukkit.Particle;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.entity.AbstractSkeleton;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
-import org.bukkit.entity.Zombie;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityCombustByBlockEvent;
+import org.bukkit.event.entity.EntityCombustByEntityEvent;
+import org.bukkit.event.entity.EntityCombustEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityTargetEvent;
@@ -61,7 +62,9 @@ public final class Hiding implements Listener, Runnable {
     static final NamespacedKey HIDDEN = new NamespacedKey("rpgroll-mobs", "hidden");
     private static final byte AWARE = 1;
     private static final byte SOUND = 2;
-    private static final byte SUNLIGHT = 4;
+    /** La busca ella, no se defiende. */
+    private static final Set<EntityTargetEvent.TargetReason> LOOKING = EnumSet.of(
+            EntityTargetEvent.TargetReason.CLOSEST_PLAYER, EntityTargetEvent.TargetReason.CLOSEST_ENTITY);
     /** Por debajo, está parada: a medio paso conservaría el impulso y se deslizaría ya disfrazada. */
     private static final double STILL_SPEED_SQUARED = 1e-4;
 
@@ -71,6 +74,7 @@ public final class Hiding implements Listener, Runnable {
     private final Map<UUID, Block> hidden = new HashMap<>();
     private final Map<UUID, Long> busySince = new HashMap<>();
     private final Map<UUID, Long> leavingUntil = new HashMap<>();
+    private final Map<UUID, Long> settlingUntil = new HashMap<>();
     private final Map<List<String>, Set<Material>> blocks = new HashMap<>();
     private Triggers triggers = (trigger, entity, variant, target) -> {
     };
@@ -167,10 +171,6 @@ public final class Hiding implements Listener, Runnable {
         if (hide.silent() && !mob.isSilent()) {
             mob.setSilent(true);
             changed |= SOUND;
-        }
-        if (!hide.burnsInDay() && burnsInDay(mob)) {
-            burnsInDay(mob, false);
-            changed |= SUNLIGHT;
         }
         mob.getPersistentDataContainer().set(HIDDEN, PersistentDataType.BYTE, changed);
         hidden.put(mob.getUniqueId(), mob.getLocation().getBlock());
@@ -310,6 +310,14 @@ public final class Hiding implements Listener, Runnable {
         });
     }
 
+    /** Entra al mundo, o se revisa tras un reload: despierta y con un margen para esconderse antes de cazar. */
+    public void enter(LivingEntity entity) {
+        recover(entity);
+        runtime.variantOf(entity).map(settings).filter(hide -> hide.reveal() != null && hide.settleSeconds() > 0)
+                .ifPresent(hide -> settlingUntil.put(entity.getUniqueId(),
+                        clock.getAsLong() + (long) (hide.settleSeconds() * 1000)));
+    }
+
     /** Deshace lo que se le cambió al esconderla, y solo eso. */
     public void recover(LivingEntity entity) {
 
@@ -323,13 +331,8 @@ public final class Hiding implements Listener, Runnable {
         if ((changed & SOUND) != 0) {
             entity.setSilent(false);
         }
-        if (entity instanceof Mob mob) {
-            if ((changed & AWARE) != 0) {
-                mob.setAware(true);
-            }
-            if ((changed & SUNLIGHT) != 0) {
-                burnsInDay(mob, true);
-            }
+        if ((changed & AWARE) != 0 && entity instanceof Mob mob) {
+            mob.setAware(true);
         }
     }
 
@@ -373,10 +376,30 @@ public final class Hiding implements Listener, Runnable {
 
     // ============ Eventos ============
 
-    /** Mientras espera no persigue a nadie: ni por otro plugin ni por venganza. */
+    /** Mientras espera no persigue a nadie: ni por otro plugin ni por venganza. Recién llegada, no busca presa. */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onTarget(EntityTargetEvent event) {
-        if (event.getTarget() != null && event.getEntity() instanceof LivingEntity entity && hidden(entity)) {
+        if (event.getTarget() != null && event.getEntity() instanceof LivingEntity entity
+                && (hidden(entity) || settling(entity) && LOOKING.contains(event.getReason()))) {
+            event.setCancelled(true);
+        }
+    }
+
+    private boolean settling(LivingEntity entity) {
+        Long until = settlingUntil.get(entity.getUniqueId());
+        if (until != null && clock.getAsLong() >= until) {
+            settlingUntil.remove(entity.getUniqueId());
+            return false;
+        }
+        return until != null;
+    }
+
+    /** El sol, por evento: en Paper 26.1 {@code Zombie#setShouldBurnInDay(false)} no evita que arda. */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onCombust(EntityCombustEvent event) {
+        if (!(event instanceof EntityCombustByBlockEvent) && !(event instanceof EntityCombustByEntityEvent)
+                && event.getEntity() instanceof LivingEntity entity && hidden(entity)
+                && runtime.variantOf(entity).map(settings).filter(hide -> !hide.burnsInDay()).isPresent()) {
             event.setCancelled(true);
         }
     }
@@ -420,6 +443,7 @@ public final class Hiding implements Listener, Runnable {
         hidden.remove(id);
         busySince.remove(id);
         leavingUntil.remove(id);
+        settlingUntil.remove(id);
     }
 
     // ============ Ayudantes ============
@@ -459,18 +483,5 @@ public final class Hiding implements Listener, Runnable {
             }
         }
         return blocks;
-    }
-
-    private static boolean burnsInDay(Mob mob) {
-        return mob instanceof Zombie zombie ? zombie.shouldBurnInDay()
-                : mob instanceof AbstractSkeleton skeleton && skeleton.shouldBurnInDay();
-    }
-
-    private static void burnsInDay(Mob mob, boolean burns) {
-        if (mob instanceof Zombie zombie) {
-            zombie.setShouldBurnInDay(burns);
-        } else if (mob instanceof AbstractSkeleton skeleton) {
-            skeleton.setShouldBurnInDay(burns);
-        }
     }
 }

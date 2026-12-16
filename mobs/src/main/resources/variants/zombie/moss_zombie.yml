@@ -18,7 +18,7 @@ skills:
     actions:
       - {type: SOUND, sound: BLOCK_MOSS_BREAK, volume: 1.2, pitch: 0.7}
       - {type: PARTICLE, particle: BLOCK, particle-block: MOSS_BLOCK, count: 40}
-      - {type: POTION_AREA, effect: SLOWNESS, amplifier: 1, duration: 40, radius: 3}
+      - {type: POTION_AREA, effect: SLOWNESS, amplifier: 1, duration: 40, radius: 4.5}
   - id: escondite
     trigger: HIDE
     actions:

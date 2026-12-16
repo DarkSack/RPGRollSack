@@ -142,24 +142,18 @@ public final class VariantApplier {
     }
 
     /**
-     * Skin y modelo. Fuera del mundo (dentro de un evento de aparición) se
-     * ponen al tick siguiente: los pasajeros necesitan la entidad ya añadida.
+     * Skin y modelo, al tick siguiente: al aparecer, los pasajeros necesitan la entidad ya añadida,
+     * y al cargar el chunk Paper no deja tocarla (ya es válida, pero suelta una traza en consola).
      */
     public void attachVisuals(LivingEntity entity, VariantDefinition variant) {
 
-        Runnable attach = () -> {
+        Bukkit.getScheduler().runTask(plugin, () -> {
             if (!entity.isValid()) {
                 return;
             }
             EntityReskinService.ensureAttached(plugin, entity, activeReskin(entity, variant));
             modelHook.accept(entity, variant);
-        };
-
-        if (entity.isValid()) {
-            attach.run();
-        } else {
-            Bukkit.getScheduler().runTask(plugin, attach);
-        }
+        });
     }
 
     private EntityReskin activeReskin(LivingEntity entity, VariantDefinition variant) {

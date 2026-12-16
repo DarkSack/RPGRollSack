@@ -221,7 +221,7 @@ public class MobsPlugin extends JavaPlugin {
         applier.traitHook(traits::onApply);
         applier.stripHook(traits::onStrip);
         applier.modelHook(runtime::attachModel);
-        runtime.trackHook(traits.hiding()::recover);
+        runtime.trackHook(traits.hiding()::enter);
         var hiddenEquipment = new com.sack.rpgroll.mobs.overhaul.variant.HiddenEquipment(runtime,
                 task -> getServer().getScheduler().runTask(this, task));
         runtime.modelHook(hiddenEquipment::onModel);

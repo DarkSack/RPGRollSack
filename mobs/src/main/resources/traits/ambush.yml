@@ -27,4 +27,5 @@ hide:
     attack: true                # ataca a quien la despertó
     animation: reveal
   return-after: 10              # segundos sin objetivo para volver a esconderse; 0 = nunca
+  settle-seconds: 3             # al aparecer no busca presa durante este rato: le da tiempo a esconderse
 forbid: [BABY, RIDER, PICK_UP_ITEMS, PICK_UP_BLOCKS]

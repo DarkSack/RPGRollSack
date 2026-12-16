@@ -76,6 +76,7 @@ que **solo cambia las claves que escribe**. `traits/ambush.yml` trae todas las c
 | `particle…` | La pista: partícula, bloque, cantidad, cada cuánto, a qué distancia, altura y anchura (`particle-spread`) | sin pista |
 | `reveal` | Cómo sale: `distance`, `sneaking-distance`, `line-of-sight`, `on-damage`, `on-click`, `attack`, `animation` | sale al fijar objetivo |
 | `return-after` | Segundos sin objetivo para volver a esconderse; `0` = nunca | `10` |
+| `settle-seconds` | Al aparecer no busca presa durante este rato, para que le dé tiempo a esconderse | `0` |
 
 Lo que pasa al salir y al esconderse son habilidades con los disparadores `REVEAL` y `HIDE`:
 

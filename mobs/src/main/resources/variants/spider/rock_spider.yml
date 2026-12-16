@@ -20,7 +20,7 @@ skills:
     actions:
       - {type: SOUND, sound: BLOCK_STONE_BREAK, volume: 1.2, pitch: 0.7}
       - {type: PARTICLE, particle: BLOCK, particle-block: STONE, count: 40}
-      - {type: PUSH_AREA, strength: 0.8, vertical: 0.3, radius: 3}
+      - {type: PUSH_AREA, strength: 0.8, vertical: 0.3, radius: 4.5}
   - id: escondite
     trigger: HIDE
     actions:

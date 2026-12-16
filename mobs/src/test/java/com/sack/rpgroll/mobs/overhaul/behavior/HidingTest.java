@@ -15,6 +15,8 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
+import org.bukkit.event.entity.EntityCombustByEntityEvent;
+import org.bukkit.event.entity.EntityCombustEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
@@ -110,13 +112,11 @@ class HidingTest {
         when(zombie.getPassengers()).thenReturn(List.of());
         when(zombie.isOnGround()).thenReturn(true);
         when(zombie.getVelocity()).thenReturn(new Vector());
-        boolean[] state = {true, false, true};
+        boolean[] state = {true, false};
         when(zombie.isAware()).thenAnswer(i -> state[0]);
         when(zombie.isSilent()).thenAnswer(i -> state[1]);
-        when(zombie.shouldBurnInDay()).thenAnswer(i -> state[2]);
         doAnswer(i -> state[0] = i.getArgument(0)).when(zombie).setAware(anyBoolean());
         doAnswer(i -> state[1] = i.getArgument(0)).when(zombie).setSilent(anyBoolean());
-        doAnswer(i -> state[2] = i.getArgument(0)).when(zombie).setShouldBurnInDay(anyBoolean());
 
         when(zombie.getLocation()).thenAnswer(i -> new Location(world, 0.5, 64, 0.5));
         when(world.getBlockAt(any(Location.class))).thenReturn(feet);
@@ -147,13 +147,33 @@ class HidingTest {
     }
 
     @Test
-    void staysStillSilentAndUnburntWhileHidden() {
+    void staysStillAndSilentWhileHidden() {
         hide();
         assertFalse(zombie.isAware());
         assertTrue(zombie.isSilent());
-        assertFalse(zombie.shouldBurnInDay());
         assertEquals("hide", hiding.animation(zombie, variant));
         assertFalse(hiding.once(zombie));
+    }
+
+    private boolean burns(EntityCombustEvent event) {
+        hiding.onCombust(event);
+        return !event.isCancelled();
+    }
+
+    /** Por evento: en Paper 26.1 el zombi arde igual con setShouldBurnInDay(false). */
+    @Test
+    void theSunDoesNotBurnItWhileHidden() {
+        assertTrue(burns(new EntityCombustEvent(zombie, 8f)));
+        hide();
+        assertFalse(burns(new EntityCombustEvent(zombie, 8f)));
+        assertTrue(burns(new EntityCombustByEntityEvent(player, zombie, 8f)));
+    }
+
+    @Test
+    void itBurnsIfTheYamlSaysSo() {
+        settings = settings(AMBUSH.replace("burns-in-day: false", "burns-in-day: true"));
+        hide();
+        assertTrue(burns(new EntityCombustEvent(zombie, 8f)));
     }
 
     @Test
@@ -168,7 +188,6 @@ class HidingTest {
         assertFalse(hiding.hidden(zombie));
         assertTrue(zombie.isAware());
         assertFalse(zombie.isSilent());
-        assertTrue(zombie.shouldBurnInDay());
         verify(zombie).setTarget(player);
     }
 
@@ -251,6 +270,29 @@ class HidingTest {
         EntityTargetEvent after = new EntityTargetEvent(zombie, player, EntityTargetEvent.TargetReason.CUSTOM);
         hiding.onTarget(after);
         assertFalse(after.isCancelled());
+    }
+
+    private boolean targets(EntityTargetEvent.TargetReason reason) {
+        EntityTargetEvent event = new EntityTargetEvent(zombie, player, reason);
+        hiding.onTarget(event);
+        return !event.isCancelled();
+    }
+
+    /** Un zombi ve a 35 bloques: sin este margen perseguiría al jugador antes de llegar a esconderse. */
+    @Test
+    void hasTimeToHideBeforeLookingForPrey() {
+        settings = settings(AMBUSH + "settle-seconds: 3\n");
+        hiding.enter(zombie);
+        assertFalse(targets(EntityTargetEvent.TargetReason.CLOSEST_PLAYER));
+        assertTrue(targets(EntityTargetEvent.TargetReason.TARGET_ATTACKED_ENTITY));
+        now += 3000;
+        assertTrue(targets(EntityTargetEvent.TargetReason.CLOSEST_PLAYER));
+    }
+
+    @Test
+    void withoutSettleSecondsItHuntsAtOnce() {
+        hiding.enter(zombie);
+        assertTrue(targets(EntityTargetEvent.TargetReason.CLOSEST_PLAYER));
     }
 
     @Test
@@ -348,7 +390,6 @@ class HidingTest {
         new Hiding(runtime, v -> settings, () -> now).recover(zombie);
         assertTrue(zombie.isAware());
         assertFalse(zombie.isSilent());
-        assertTrue(zombie.shouldBurnInDay());
     }
 
     @Test
