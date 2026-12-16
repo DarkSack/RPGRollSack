@@ -6,7 +6,7 @@ una vaca no hace falta tocar código: se crea un archivo y se usa `/mobadmin rel
 | Carpeta | Qué define |
 |---|---|
 | `variants/` | Variantes de criaturas vanilla: dónde salen, vida, rasgos, habilidades, modelo y botín |
-| `traits/` | Rasgos pasivos: inmunidades, efectos, enterrarse, saltar, curarse, reflejar proyectiles… |
+| `traits/` | Rasgos pasivos: inmunidades, efectos, esconderse, saltar, curarse, reflejar proyectiles… |
 | `behaviors/` | Habilidades reutilizables: disparador, probabilidad, espera y acciones |
 | `loot-tables/` | Tablas de botín |
 | `spawn-rules/` | Apariciones extra en biomas donde la criatura vanilla no sale |
@@ -21,7 +21,7 @@ una vaca no hace falta tocar código: se crea un archivo y se usa `/mobadmin rel
 
 ## Una variante nueva
 
-1. Copia `variants/_plantilla_zombi.yml` (o `_plantilla_esqueleto.yml`) a, por ejemplo, `variants/zombie/mi_zombi.yml`.
+1. Copia `variants/_plantilla_zombi.yml` (o `_plantilla_esqueleto.yml`, o `_plantilla_camuflado.yml` si embosca) a, por ejemplo, `variants/zombie/mi_zombi.yml`.
 2. Cambia `id`, `entity` y lo que quieras. Solo `id` y `entity` son obligatorios.
 3. `/mobadmin reload`, `/mobadmin overhaul validate` y `/mobadmin spawn mi_zombi`.
 
@@ -60,6 +60,54 @@ fuse-sound: {sound: entity.creeper.primed, volume: 1, pitch: 0.6, last-ticks: 20
 
 Se usa con `traits: [mi_rasgo]` en la variante.
 
+## Esconderse y emboscar
+
+`hide:` se escribe en un rasgo y vale para todas las variantes que lo citen. Una variante puede llevar su propio `hide:`,
+que **solo cambia las claves que escribe**. `traits/ambush.yml` trae todas las claves explicadas. Las principales:
+
+| Clave | Qué hace | Si falta |
+|---|---|---|
+| `on-blocks` | Suelos donde se esconde; `[ANY]` es cualquiera sólido | no se esconde |
+| `in-water` | Solo en el fondo del agua | `false` |
+| `needs-model` | Sin modelo no se esconde | `false` |
+| `still` | Se queda quieta y sin sentidos. Necesita `reveal` | `false` |
+| `burns-in-day` | Arde al sol escondida | `true` |
+| `align-to-block` | Se centra en el bloque y mira a un punto cardinal | `false` |
+| `particle…` | La pista: partícula, bloque, cantidad, cada cuánto, a qué distancia, altura y anchura (`particle-spread`) | sin pista |
+| `reveal` | Cómo sale: `distance`, `sneaking-distance`, `line-of-sight`, `on-damage`, `on-click`, `attack`, `animation` | sale al fijar objetivo |
+| `return-after` | Segundos sin objetivo para volver a esconderse; `0` = nunca | `10` |
+
+Lo que pasa al salir y al esconderse son habilidades con los disparadores `REVEAL` y `HIDE`:
+
+```yaml
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_MOSS_BREAK}
+      - {type: PARTICLE, particle: BLOCK, particle-block: MOSS_BLOCK, count: 30}
+      - {type: LEAP, strength: 1.0, vertical: 0.4}   # salta hacia quien la despertó
+```
+
+Nunca se queda congelada: al descargarse su zona o apagarse el plugin despierta, y en disco se guarda despierta.
+
+## Lo que tiene prohibido
+
+`forbid:` va en el rasgo, en la variante o en los dos (se suman). `allow:` en la variante quita una heredada.
+
+| Valor | Qué impide |
+|---|---|
+| `BABY`, `RIDER` | Que la variante le toque a una cría, o a quien monta o lleva jinete |
+| `PICK_UP_ITEMS`, `PICK_UP_BLOCKS` | Recoger objetos del suelo, llevarse bloques (enderman) |
+| `BREAK_DOORS` | Romper puertas |
+| `BURN_IN_DAY` | Arder al sol, escondida o no |
+| `TRANSFORM` | Convertirse en otra criatura (zombi en ahogado, esqueleto en glacial) |
+| `TELEPORT` | Teletransportarse |
+| `TARGET_NON_PLAYERS` | Atacar a aldeanos, gólems y demás |
+
+Qué criaturas no se tocan nunca está en `vanilla-entities.yml` (`protect: [TAMED, NAMED]`), y los límites generales, en
+`performance.yml`.
+
 ## Un modelo
 
 1. Guarda el `.bbmodel` en `models/` y pon su nombre, sin extensión, en `model.id` de la variante.
@@ -78,7 +126,19 @@ Cambiar `model.id` no cambia el modelo de las criaturas que ya estaban vivas.
 Sin FreeMinecraftModels, o con más de `max-modeled-near-player` modelos cerca de un jugador (`performance.yml`), se ve la
 criatura vanilla con la partícula `fallback-particle`.
 
-Los modelos de los 15 creepers se generan con `tools/mobs/creepers.py`.
+Con el modelo puesto no se ve lo que la criatura lleve en la mano ni puesto: flotaría sobre él. Lo sigue usando y lo
+suelta igual. `model.hide-equipment: false` lo deja a la vista. Los ojos de arañas y endermans no se pueden ocultar: el
+modelo tiene que taparlos, también escondido.
+
+Si una animación se llama de otra forma en tu archivo: `model.animations: {attack: golpe, fuse: mecha}`.
+
+Una criatura que embosca necesita `hide` (en bucle, escondida) y `reveal` (0,6 s, saliendo). FreeMinecraftModels no mezcla
+animaciones: si el disfraz es un hueso aparte, **todas** las demás tienen que encogerlo (escala 0,01).
+
+El modelo no sigue al atributo `scale`, así que ni el tamaño aleatorio ni las rarezas cambian el de una variante con modelo
+(salvo con `random-size.rpgroll-modeled: true`).
+
+Los modelos del plugin se generan con `tools/mobs/creepers.py` y `tools/mobs/camuflaje.py`.
 
 ## Desde otro plugin
 

@@ -412,6 +412,15 @@ overhaul:
     corrupted_creeper:
       name: "&5Creeper corrupto"
       hint: "Solo en tierras corruptas, donde se cura solo."
+    moss_zombie:
+      name: "&aZombi de musgo"
+      hint: "En las cuevas frondosas, algunas rocas con musgo sueltan polvo."
+    birch_skeleton:
+      name: "&fEsqueleto de abedul"
+      hint: "Un tronco de abedul sin copa que deja caer hojas."
+    rock_spider:
+      name: "&7Araña de roca"
+      hint: "En la montaña, desconfía de la roca de la que cae grava."
   material:
     mobs_ochre_fragment:
       name: "&fFragmento ocre"

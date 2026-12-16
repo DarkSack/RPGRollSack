@@ -212,15 +212,16 @@ public final class Hiding implements Listener, Runnable {
             return;
         }
         Location at = mob.getLocation().add(0, hide.particleHeight(), 0);
+        double spread = hide.particleSpread();
         for (Player player : mob.getWorld().getPlayers()) {
             if (player.getLocation().distanceSquared(at) > hide.particleDistance() * hide.particleDistance()) {
                 continue;
             }
             if (ofBlock) {
-                player.spawnParticle(particle, at, hide.particleCount(), 0.3, 0.05, 0.3,
+                player.spawnParticle(particle, at, hide.particleCount(), spread, 0.05, spread,
                         hide.particleBlock().createBlockData());
             } else {
-                player.spawnParticle(particle, at, hide.particleCount(), 0.3, 0.1, 0.3, 0);
+                player.spawnParticle(particle, at, hide.particleCount(), spread, 0.1, spread, 0);
             }
         }
     }

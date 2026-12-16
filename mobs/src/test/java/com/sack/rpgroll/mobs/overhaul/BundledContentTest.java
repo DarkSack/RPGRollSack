@@ -2,15 +2,18 @@ package com.sack.rpgroll.mobs.overhaul;
 
 import com.sack.rpgroll.mobs.core.MobAction;
 import com.sack.rpgroll.mobs.core.MobSkill;
+import com.sack.rpgroll.mobs.core.MobTrigger;
 import com.sack.rpgroll.mobs.overhaul.action.OverhaulActions;
 import com.sack.rpgroll.mobs.overhaul.behavior.BehaviorDefinition;
 import com.sack.rpgroll.mobs.overhaul.behavior.BehaviorParser;
 import com.sack.rpgroll.mobs.overhaul.behavior.TraitDefinition;
 import com.sack.rpgroll.mobs.overhaul.behavior.TraitParser;
+import com.sack.rpgroll.mobs.overhaul.command.OverhaulValidator;
 import com.sack.rpgroll.mobs.overhaul.loot.LootTable;
 import com.sack.rpgroll.mobs.overhaul.loot.LootTableParser;
 import com.sack.rpgroll.mobs.overhaul.spawn.ExtraSpawnRule;
 import com.sack.rpgroll.mobs.overhaul.spawn.ExtraSpawnRuleParser;
+import com.sack.rpgroll.mobs.overhaul.variant.HideSettings;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantParser;
 import com.sack.rpgroll.mobs.registry.ActionRegistry;
@@ -18,6 +21,9 @@ import com.sack.rpgroll.mobs.registry.BuiltinMobActions;
 
 import com.google.gson.JsonParser;
 
+import org.bukkit.Material;
+import org.bukkit.Particle;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -30,7 +36,9 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -87,9 +95,54 @@ class BundledContentTest {
     }
 
     @Test
-    void fifteenCreepers() {
-        assertEquals(15, VARIANTS.stream().filter(v -> v.family().equals("creeper")).count());
-        assertEquals(15, VARIANTS.stream().map(VariantDefinition::id).distinct().count());
+    void everyFamilyIsComplete() {
+        Map<String, Long> families = VARIANTS.stream()
+                .collect(Collectors.groupingBy(VariantDefinition::family, Collectors.counting()));
+        assertEquals(Map.of("creeper", 15L, "zombie", 1L, "skeleton", 1L, "spider", 1L), families);
+        assertEquals(VARIANTS.size(), VARIANTS.stream().map(VariantDefinition::id).distinct().count());
+    }
+
+    /** Lo que de verdad usa el plugin: el rasgo con lo que cambie la variante. */
+    private static HideSettings hide(VariantDefinition v) {
+        HideSettings base = v.traits().stream().map(trait -> TRAITS.get(trait).hide()).filter(Objects::nonNull)
+                .findFirst().orElse(null);
+        return v.rules().hide() == null ? base
+                : HideSettings.from(v.rules().hide(), base == null ? HideSettings.LEGACY : base, v.id());
+    }
+
+    @Test
+    void ambushersCanActuallyHide() {
+        List<VariantDefinition> ambushers = VARIANTS.stream().filter(v -> v.traits().contains("ambush")).toList();
+        assertEquals(3, ambushers.size());
+        for (VariantDefinition v : ambushers) {
+            HideSettings hide = hide(v);
+            assertTrue(hide.needsModel() && v.model().modelEngineId() != null, v.id() + " no tiene disfraz");
+            assertTrue(hide.particle() != null && hide.particleCount() > 0 && hide.particleEverySeconds() > 0
+                    && hide.particleDistance() > 0, v.id() + " no deja ninguna pista");
+            assertTrue(hide.reveal() != null && hide.returnAfter() > 0, v.id());
+            assertTrue(v.skills().stream().anyMatch(s -> s.trigger() == MobTrigger.REVEAL), v.id() + " sale en silencio");
+        }
+        assertEquals(List.of(), OverhaulValidator.validateHides(VARIANTS, BundledContentTest::hide, tag -> true));
+        assertEquals(List.of(), OverhaulValidator.validateTraits(TRAITS.values(), effect -> true, tag -> true));
+    }
+
+    /** Un sonido o partícula mal escritos solo se notan al lanzarse la habilidad. */
+    @Test
+    void soundsAndParticlesExist() throws Exception {
+        List<MobSkill> skills = new ArrayList<>();
+        BEHAVIORS.values().forEach(b -> skills.addAll(b.skills()));
+        VARIANTS.forEach(v -> skills.addAll(v.skills()));
+        for (MobSkill skill : skills) {
+            for (MobAction action : skill.actions()) {
+                if (action.type().equals("SOUND")) {
+                    org.bukkit.Sound.class.getField(action.param("sound", ""));
+                } else if (action.type().equals("PARTICLE")) {
+                    Class<?> data = Particle.valueOf(action.param("particle", "")).getDataType();
+                    assertTrue(data == Void.class || data == BlockData.class
+                            && Material.matchMaterial(action.param("particle-block", "")) != null, skill.id());
+                }
+            }
+        }
     }
 
     @Test
@@ -173,7 +226,7 @@ class BundledContentTest {
 
     @Test
     void particlesAndMaterialsExist() {
-        assertEquals(List.of(), com.sack.rpgroll.mobs.overhaul.command.OverhaulValidator.validateReferences(
+        assertEquals(List.of(), OverhaulValidator.validateReferences(
                 VARIANTS, biome -> true, attribute -> true));
     }
 
@@ -189,24 +242,25 @@ class BundledContentTest {
                     .forEach(a -> names.add(a.getAsJsonObject().get("name").getAsString()));
 
             Set<String> wanted = new HashSet<>(Set.of("idle", "walk", "death"));
-            if (v.entityType().equals("CREEPER")) {
-                wanted.add("fuse");
+            wanted.add(v.rules().animation(v.entityType().equals("CREEPER") ? "fuse" : "attack"));
+            HideSettings hide = hide(v);
+            if (hide != null && hide.animation() != null) {
+                wanted.add(hide.animation());
             }
-            for (String trait : v.traits()) {
-                if (TRAITS.get(trait).hide() != null && TRAITS.get(trait).hide().animation() != null) {
-                    wanted.add(TRAITS.get(trait).hide().animation());
-                }
+            if (hide != null && hide.reveal() != null && hide.reveal().animation() != null) {
+                wanted.add(hide.reveal().animation());
             }
             assertTrue(names.containsAll(wanted), v.id() + " pide " + wanted + " y su modelo trae " + names);
         }
     }
 
-    /** Las plantillas comentadas (zombi, esqueleto) se leen tal cual y citan cosas que existen. */
+    /** Las plantillas comentadas se leen tal cual y citan cosas que existen. */
     @Test
     void templatesWork() throws Exception {
         List<String> entities = new ArrayList<>();
         for (Path file : List.of(RESOURCES.resolve("variants/_plantilla_zombi.yml"),
-                RESOURCES.resolve("variants/_plantilla_esqueleto.yml"))) {
+                RESOURCES.resolve("variants/_plantilla_esqueleto.yml"),
+                RESOURCES.resolve("variants/_plantilla_camuflado.yml"))) {
             YamlConfiguration yaml = new YamlConfiguration();
             yaml.loadFromString(Files.readString(file));
             VariantDefinition v = new VariantParser().parse(yaml);
@@ -215,6 +269,6 @@ class BundledContentTest {
             assertTrue(TRAITS.keySet().containsAll(v.traits()), v.id() + ": " + v.traits());
             assertTrue(BEHAVIORS.keySet().containsAll(v.abilities()), v.id() + ": " + v.abilities());
         }
-        assertEquals(List.of("ZOMBIE", "SKELETON"), entities);
+        assertEquals(List.of("ZOMBIE", "SKELETON", "HUSK"), entities);
     }
 }

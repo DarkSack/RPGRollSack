@@ -410,6 +410,15 @@ overhaul:
     corrupted_creeper:
       name: "&5Creeper Corrompido"
       hint: "Só em terras corrompidas, onde se cura sozinho."
+    moss_zombie:
+      name: "&aZumbi de Musgo"
+      hint: "Nas cavernas exuberantes, algumas rochas com musgo soltam pó."
+    birch_skeleton:
+      name: "&fEsqueleto de Bétula"
+      hint: "Um tronco de bétula sem copa que deixa cair folhas."
+    rock_spider:
+      name: "&7Aranha de Rocha"
+      hint: "Na montanha, desconfie da rocha que solta cascalho."
   material:
     mobs_ochre_fragment:
       name: "&fFragmento Ocre"

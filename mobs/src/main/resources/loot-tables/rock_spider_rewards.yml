@@ -1,0 +1,7 @@
+id: rock_spider_rewards
+entries:
+  - type: ITEM
+    reference: COBBLESTONE
+    amount-min: 1
+    amount-max: 2
+    chance: 50

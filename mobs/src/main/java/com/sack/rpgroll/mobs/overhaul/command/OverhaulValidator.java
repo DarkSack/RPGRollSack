@@ -6,6 +6,7 @@ import com.sack.rpgroll.mobs.overhaul.behavior.BehaviorDefinition;
 import com.sack.rpgroll.mobs.overhaul.behavior.TraitDefinition;
 import com.sack.rpgroll.mobs.overhaul.spawn.PerformanceSettings;
 import com.sack.rpgroll.mobs.overhaul.variant.EntitySupport;
+import com.sack.rpgroll.mobs.overhaul.variant.HideSettings;
 import com.sack.rpgroll.mobs.overhaul.variant.StatPlan;
 import com.sack.rpgroll.mobs.overhaul.variant.VanillaEntityCatalog;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
@@ -18,6 +19,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -158,14 +160,41 @@ public final class OverhaulValidator {
                     problems.add(at + "el efecto '" + effect + "' no existe");
                 }
             }
-            List<String> blocks = trait.hide() == null ? List.of() : trait.hide().onBlocks();
-            for (String block : blocks) {
-                if (block.startsWith("#") ? !tagExists.test(block) : Material.matchMaterial(block) == null) {
-                    problems.add(at + "el bloque '" + block + "' no existe");
-                }
+            if (trait.hide() != null) {
+                problems.addAll(unknownBlocks(at, trait.hide(), tagExists));
             }
         }
         return problems;
+    }
+
+    /** Escondites que no funcionarían: bloques que no existen, sin disfraz, o quieta y sin forma de salir. */
+    public static List<String> validateHides(Collection<VariantDefinition> variants,
+            Function<VariantDefinition, HideSettings> hides, Predicate<String> tagExists) {
+        List<String> problems = new ArrayList<>();
+        for (VariantDefinition v : variants) {
+            HideSettings hide = hides.apply(v);
+            if (hide == null) {
+                continue;
+            }
+            String at = "variante " + v.id() + ": ";
+            // Los bloques que hereda ya los revisa validateTraits.
+            if (v.rules().hide() != null && v.rules().hide().isSet("on-blocks")) {
+                problems.addAll(unknownBlocks(at, hide, tagExists));
+            }
+            if (hide.still() && hide.reveal() == null) {
+                problems.add(at + "se esconde quieta (still) y sin 'reveal' no saldría nunca");
+            }
+            if (hide.needsModel() && v.model().modelEngineId() == null) {
+                problems.add(at + "no se esconderá: su escondite pide modelo (needs-model) y no tiene 'model.id'");
+            }
+        }
+        return problems;
+    }
+
+    private static List<String> unknownBlocks(String at, HideSettings hide, Predicate<String> tagExists) {
+        return hide.onBlocks().stream().filter(block -> !block.equalsIgnoreCase(HideSettings.ANY))
+                .filter(block -> block.startsWith("#") ? !tagExists.test(block) : Material.matchMaterial(block) == null)
+                .map(block -> at + "el bloque '" + block + "' no existe").toList();
     }
 
     private static List<String> skillProblems(String at, List<MobSkill> skills, Set<String> actionTypes) {

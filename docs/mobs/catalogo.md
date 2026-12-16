@@ -21,6 +21,12 @@ lista lo que hay cargado. Para añadir otras, `crear-criaturas.md`.
 | `snow_creeper` | creeper | variante | 3 | cliente OK, modelo | 15 %; rasgo `freeze_immune`; habilidad creeper_snow_blanket |
 | `soul_creeper` | creeper | variante | 3 | cliente OK, modelo | 15 %; rasgo —; habilidad creeper_soul_flames |
 | `swamp_creeper` | creeper | variante | 3 | cliente OK, modelo | 15 %; rasgo —; habilidad poison_cloud |
+| `moss_zombie` | zombie | variante | camuflaje | código, modelo | 15 %; cuevas frondosas; roca con musgo; al salir, lentitud de 2 s |
+| `birch_skeleton` | skeleton | variante | camuflaje | código, modelo | 15 %; bosques de abedul; tronco de abedul; al salir, lluvia de hojas |
+| `rock_spider` | spider | variante | camuflaje | código, modelo | 15 %; picos de piedra y colinas ventosas; roca con grava; al salir, empujón |
+
+Las de camuflaje (spec `docs/superpowers/specs/2026-12-16-mobs-camuflaje-design.md`) llevan el rasgo `ambush`: se quedan
+quietas haciéndose pasar por un bloque y atacan a quien se acerca, las golpea o las toca.
 
 Reglas extra (`spawn-rules/`): `nether_basalt_creeper` (ígneo en deltas de basalto), `soul_valley_creeper` (almas en el
 valle de arena de almas), `end_islands_creeper` (errante en las islas exteriores) y `mushroom_fields_creeper`

@@ -1,0 +1,30 @@
+# Emboscada: se queda quieta haciéndose pasar por un bloque y sale cuando alguien se acerca, la golpea o la toca.
+# Lo usan todas las camufladas. Cada variante puede llevar su propio "hide:", que solo cambia las claves que escribe.
+id: ambush
+hide:
+  on-blocks: [ANY]              # ANY = cualquier suelo sólido; o una lista: [STONE, "#minecraft:sand"]
+  in-water: false               # true = solo en el fondo del agua
+  needs-model: true             # sin FreeMinecraftModels (o sin hueco de modelo) no se esconde
+  still: true                   # quieta: ni pasea, ni mira, ni busca objetivo
+  silent: true
+  burns-in-day: false           # escondida no arde al sol
+  align-to-block: true          # se centra en el bloque y gira a 0, 90, 180 o 270 grados
+  invisible-seconds: 0
+  animation: hide               # la del modelo mientras está escondida
+  particle: FALLING_DUST        # la pista para quien se fije
+  particle-block: MOSS_BLOCK
+  particle-count: 2
+  particle-every-seconds: 4
+  particle-distance: 12         # a cuántos bloques se ve
+  particle-height: 1.3
+  particle-spread: 0.5
+  reveal:                       # sin esta sección solo saldría al fijar objetivo
+    distance: 4.0
+    sneaking-distance: 2.5      # agachado se puede pasar más cerca
+    line-of-sight: true
+    on-damage: true
+    on-click: true
+    attack: true                # ataca a quien la despertó
+    animation: reveal
+  return-after: 10              # segundos sin objetivo para volver a esconderse; 0 = nunca
+forbid: [BABY, RIDER, PICK_UP_ITEMS, PICK_UP_BLOCKS]

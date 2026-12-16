@@ -410,6 +410,15 @@ overhaul:
     corrupted_creeper:
       name: "&5Corrupted Creeper"
       hint: "Only in corrupted lands, where it heals itself."
+    moss_zombie:
+      name: "&aMoss Zombie"
+      hint: "In lush caves, some mossy rocks shed dust."
+    birch_skeleton:
+      name: "&fBirch Skeleton"
+      hint: "A birch trunk with no crown that still drops leaves."
+    rock_spider:
+      name: "&7Rock Spider"
+      hint: "In the mountains, beware of the rock that sheds gravel."
   material:
     mobs_ochre_fragment:
       name: "&fOchre Fragment"

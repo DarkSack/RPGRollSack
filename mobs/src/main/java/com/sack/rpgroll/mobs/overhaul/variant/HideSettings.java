@@ -32,6 +32,7 @@ public record HideSettings(
         double particleEverySeconds,
         double particleDistance,
         double particleHeight,
+        double particleSpread,
         Reveal reveal,
         double returnAfter) {
 
@@ -66,7 +67,7 @@ public record HideSettings(
 
     /** Lo que hacía {@code hide} en la 1.2.0. */
     public static final HideSettings LEGACY = new HideSettings(List.of(), false, false, false, false, true, false, 2,
-            null, null, null, 3, 0, 48, 0, null, 10);
+            null, null, null, 3, 0, 48, 0, 0.3, null, 10);
 
     public HideSettings {
         onBlocks = List.copyOf(onBlocks);
@@ -91,6 +92,7 @@ public record HideSettings(
                 s.getDouble("particle-every-seconds", base.particleEverySeconds()),
                 s.getDouble("particle-distance", base.particleDistance()),
                 s.getDouble("particle-height", base.particleHeight()),
+                s.getDouble("particle-spread", base.particleSpread()),
                 reveal == null ? base.reveal()
                         : Reveal.from(reveal, base.reveal() == null ? Reveal.DEFAULTS : base.reveal()),
                 s.getDouble("return-after", base.returnAfter()));

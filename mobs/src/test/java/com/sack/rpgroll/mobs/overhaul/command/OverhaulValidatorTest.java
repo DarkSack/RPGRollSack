@@ -135,4 +135,45 @@ class OverhaulValidatorTest {
         assertEquals(3, problems.size(), problems.toString());
         assertTrue(problems.stream().allMatch(p -> p.startsWith("rasgo piedra: ")));
     }
+
+    @Test
+    void anyBlockIsNotAnUnknownBlock() {
+        var trait = new com.sack.rpgroll.mobs.overhaul.behavior.TraitParser().parse(load("""
+                id: emboscada
+                hide: {on-blocks: [ANY]}
+                """));
+        assertEquals(List.of(), OverhaulValidator.validateTraits(List.of(trait), effect -> true, tag -> false));
+    }
+
+    private static List<String> hides(String yaml) {
+        return OverhaulValidator.validateHides(List.of(variant(BASE + yaml)),
+                v -> v.rules().hide() == null ? null : com.sack.rpgroll.mobs.overhaul.variant.HideSettings.from(
+                        v.rules().hide(), com.sack.rpgroll.mobs.overhaul.variant.HideSettings.LEGACY, v.id()),
+                "#minecraft:sand"::equals);
+    }
+
+    @Test
+    void unknownBlocksInTheVariantsOwnHideReported() {
+        List<String> problems = hides("hide: {on-blocks: [STONE, PIEDRAA, \"#minecraft:sand\", \"#minecraft:arena\"]}\n");
+        assertEquals(2, problems.size(), problems.toString());
+        assertTrue(problems.stream().anyMatch(p -> p.contains("PIEDRAA")));
+        assertTrue(problems.stream().anyMatch(p -> p.contains("#minecraft:arena")));
+    }
+
+    /** Quieta no busca objetivo, y sin reveal solo el objetivo la haría salir. */
+    @Test
+    void stillWithoutRevealReported() {
+        assertTrue(hides("hide: {on-blocks: [ANY], still: true}\n").get(0).contains("reveal"));
+        assertEquals(List.of(), hides("hide: {on-blocks: [ANY], still: true, reveal: {distance: 3}}\n"));
+    }
+
+    @Test
+    void hidingThatNeedsAMissingModelReported() {
+        assertTrue(hides("hide: {on-blocks: [ANY], needs-model: true}\n").get(0).contains("model.id"));
+    }
+
+    @Test
+    void variantsThatDoNotHideAreFine() {
+        assertEquals(List.of(), hides(""));
+    }
 }

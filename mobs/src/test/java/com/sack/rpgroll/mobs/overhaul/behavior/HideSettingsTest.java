@@ -159,4 +159,11 @@ class HideSettingsTest {
         assertTrue(variant.rules().hideEquipment());
         assertFalse(variant("model: {id: m, hide-equipment: false}").rules().hideEquipment());
     }
+
+    /** Una roca de bloque y medio taparía las partículas que cayeran en el centro. */
+    @Test
+    void theHintCanSpreadWider() {
+        assertEquals(0.3, HideSettings.LEGACY.particleSpread());
+        assertEquals(0.7, HideSettings.from(config("particle-spread: 0.7"), HideSettings.LEGACY, "v").particleSpread());
+    }
 }
