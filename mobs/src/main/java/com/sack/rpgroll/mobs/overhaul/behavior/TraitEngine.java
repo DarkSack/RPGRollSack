@@ -3,9 +3,12 @@ package com.sack.rpgroll.mobs.overhaul.behavior;
 import com.sack.rpgroll.mobs.integration.ModelsIntegration;
 import com.sack.rpgroll.mobs.overhaul.spawn.MobContextTags;
 import com.sack.rpgroll.mobs.overhaul.spawn.PerformanceSettings;
+import com.sack.rpgroll.mobs.overhaul.variant.Forbid;
+import com.sack.rpgroll.mobs.overhaul.variant.HideSettings;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime;
 
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -17,13 +20,16 @@ import org.bukkit.potion.PotionEffect;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * Reparte lo que pasa a los rasgos de cada variante, vengan de {@code traits/*.yml} o de otro
@@ -38,6 +44,8 @@ public class TraitEngine implements TraitReactions, Listener {
     private final TraitManager yaml;
     private final Map<String, TraitReactions> code = new HashMap<>();
     private final Map<String, List<TraitReactions>> cache = new HashMap<>();
+    private final Map<String, Optional<HideSettings>> hides = new HashMap<>();
+    private final Map<String, Set<Forbid>> forbidden = new HashMap<>();
     private double maxExplosionRadius = PerformanceSettings.DEFAULTS.maxExplosionRadius();
 
     public TraitEngine(VariantRuntime runtime, MobContextTags contextTags, TraitManager yaml) {
@@ -54,7 +62,7 @@ public class TraitEngine implements TraitReactions, Listener {
     /** Rasgo en código; si hay un archivo con el mismo id, manda el código. */
     public void register(String id, TraitReactions trait) {
         code.put(id.trim().toLowerCase(Locale.ROOT), trait);
-        cache.clear();
+        clearCache();
     }
 
     /** Ids que una variante puede citar, en minúsculas. */
@@ -77,6 +85,35 @@ public class TraitEngine implements TraitReactions, Listener {
     /** Tras un reload: los rasgos se vuelven a leer de las variantes nuevas. */
     public void clearCache() {
         cache.clear();
+        hides.clear();
+        forbidden.clear();
+    }
+
+    /** Cómo se esconde: lo del primer rasgo con {@code hide}, con las claves que cambie la variante; o {@code null}. */
+    public HideSettings hide(VariantDefinition variant) {
+        return hides.computeIfAbsent(variant.id(), id -> {
+            HideSettings base = files(variant).map(TraitDefinition::hide).filter(Objects::nonNull).findFirst()
+                    .orElse(null);
+            ConfigurationSection own = variant.rules().hide();
+            return Optional.ofNullable(own == null ? base
+                    : HideSettings.from(own, base == null ? HideSettings.LEGACY : base, "variante '" + id + "'"));
+        }).orElse(null);
+    }
+
+    /** Lo que prohíben sus rasgos y ella misma, menos lo que permite. */
+    public Set<Forbid> forbidden(VariantDefinition variant) {
+        return forbidden.computeIfAbsent(variant.id(), id -> {
+            Set<Forbid> result = EnumSet.noneOf(Forbid.class);
+            files(variant).forEach(trait -> result.addAll(trait.forbid()));
+            result.addAll(variant.rules().forbid());
+            result.removeAll(variant.rules().allow());
+            return result;
+        });
+    }
+
+    private Stream<TraitDefinition> files(VariantDefinition variant) {
+        return variant.traits().stream().map(raw -> raw.trim().toLowerCase(Locale.ROOT))
+                .filter(id -> !code.containsKey(id)).map(yaml::get).flatMap(Optional::stream);
     }
 
     /** Los desconocidos se ignoran (el validador avisa). */
@@ -98,7 +135,7 @@ public class TraitEngine implements TraitReactions, Listener {
     }
 
     public boolean periodic(VariantDefinition variant) {
-        return traitsOf(variant).stream().anyMatch(TraitReactions::periodic);
+        return hide(variant) != null || traitsOf(variant).stream().anyMatch(TraitReactions::periodic);
     }
 
     @Override

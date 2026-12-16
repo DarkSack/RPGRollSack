@@ -8,6 +8,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -64,6 +65,8 @@ public class VariantParser implements ContentParser<VariantDefinition> {
             fallbackParticle = modelSection.getString("fallback-particle");
         }
 
+        VariantRules rules = parseRules(config, modelSection, id, warnings);
+
         return new VariantDefinition(
                 id,
                 entity,
@@ -84,7 +87,36 @@ public class VariantParser implements ContentParser<VariantDefinition> {
                 mobParser.parseWeaknesses(config.getList("weaknesses")),
                 config.getBoolean("inherit-on-transform", true),
                 config.getString("bestiary.rarity", "common"),
-                warnings);
+                warnings,
+                rules);
+    }
+
+    private static VariantRules parseRules(YamlConfiguration config, ConfigurationSection model, String id,
+            List<String> warnings) {
+
+        ConfigurationSection hide = config.getConfigurationSection("hide");
+        if (hide != null) {
+            // Solo para que un nombre mal escrito falle al cargar: la mezcla con el rasgo la hace TraitEngine.
+            HideSettings.from(hide, HideSettings.LEGACY, "variante '" + id + "'");
+        }
+
+        Map<String, String> animations = new HashMap<>();
+        ConfigurationSection names = model == null ? null : model.getConfigurationSection("animations");
+        if (names != null) {
+            names.getKeys(false).forEach(key -> animations.put(key.toLowerCase(Locale.ROOT), names.getString(key)));
+        }
+
+        return new VariantRules(hide, forbid(config, "forbid", warnings), forbid(config, "allow", warnings),
+                model == null || model.getBoolean("hide-equipment", true), animations);
+    }
+
+    private static Set<Forbid> forbid(YamlConfiguration config, String key, List<String> warnings) {
+        Set<Forbid> result = EnumSet.noneOf(Forbid.class);
+        for (String name : config.getStringList(key)) {
+            Forbid.of(name).ifPresentOrElse(result::add,
+                    () -> warnings.add(key + ": no existe '" + name + "'; vale " + List.of(Forbid.values())));
+        }
+        return result;
     }
 
     private VariantSpawn parseSpawn(ConfigurationSection section, List<String> warnings) {

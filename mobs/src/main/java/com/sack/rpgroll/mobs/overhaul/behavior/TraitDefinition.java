@@ -2,7 +2,9 @@ package com.sack.rpgroll.mobs.overhaul.behavior;
 
 import com.sack.rpgroll.common.content.RPGContent;
 
-import org.bukkit.Material;
+import com.sack.rpgroll.mobs.overhaul.variant.Forbid;
+import com.sack.rpgroll.mobs.overhaul.variant.HideSettings;
+
 import org.bukkit.Particle;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 
@@ -21,11 +23,12 @@ public record TraitDefinition(
         boolean silent,
         FuseSound fuseSound,
         Leap leap,
-        Hide hide,
+        HideSettings hide,
         double reflectProjectiles,
         Blink blink,
         Regen regen,
-        Trail trail) implements RPGContent {
+        Trail trail,
+        Set<Forbid> forbid) implements RPGContent {
 
     /** Sonido propio en los últimos {@code lastTicks} de la mecha de un creeper. */
     public record FuseSound(String sound, float volume, float pitch, int lastTicks) {
@@ -33,10 +36,6 @@ public record TraitDefinition(
 
     /** Salta obstáculos al perseguir, mientras el objetivo esté a más de {@code minDistance} bloques. */
     public record Leap(double height, double push, double minDistance) {
-    }
-
-    /** Escondido sobre esos bloques (material o {@code #etiqueta}) mientras no tiene objetivo. */
-    public record Hide(List<String> onBlocks, String animation, Particle particle, Material particleBlock) {
     }
 
     /** Teletransporte corto al recibir un proyectil. */

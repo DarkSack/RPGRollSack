@@ -1,8 +1,9 @@
 package com.sack.rpgroll.mobs.overhaul.behavior;
 
 import com.sack.rpgroll.common.content.ContentParser;
+import com.sack.rpgroll.mobs.overhaul.variant.Forbid;
+import com.sack.rpgroll.mobs.overhaul.variant.HideSettings;
 
-import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -29,6 +30,13 @@ public class TraitParser implements ContentParser<TraitDefinition> {
             immuneTo.add(constant(DamageCause.class, cause, id));
         }
 
+        Set<Forbid> forbid = EnumSet.noneOf(Forbid.class);
+        for (String name : config.getStringList("forbid")) {
+            String trait = id;
+            forbid.add(Forbid.of(name).orElseThrow(() -> new IllegalArgumentException(
+                    "rasgo '" + trait + "': forbid no conoce '" + name + "'")));
+        }
+
         ConfigurationSection sound = config.getConfigurationSection("fuse-sound");
         ConfigurationSection leap = config.getConfigurationSection("leap");
         ConfigurationSection hide = config.getConfigurationSection("hide");
@@ -46,29 +54,20 @@ public class TraitParser implements ContentParser<TraitDefinition> {
                         (float) sound.getDouble("pitch", 1), sound.getInt("last-ticks", 20)),
                 leap == null ? null : new TraitDefinition.Leap(leap.getDouble("height", 0.62),
                         leap.getDouble("push", 0.3), leap.getDouble("min-distance", 2)),
-                hide == null ? null : new TraitDefinition.Hide(hide.getStringList("on-blocks"),
-                        hide.getString("animation"), particle(hide, id),
-                        hide.isSet("particle-block") ? material(hide.getString("particle-block"), id) : null),
+                hide == null ? null : HideSettings.from(hide, HideSettings.LEGACY, "rasgo '" + id + "'"),
                 config.getDouble("reflect-projectiles", 0),
                 blink == null ? null : new TraitDefinition.Blink(Math.max(1, blink.getInt("min-distance", 4)),
                         Math.max(1, blink.getInt("max-distance", 8)), particle(blink, id),
                         blink.getInt("particle-count", 20), blink.getInt("tries", 8)),
                 regen == null ? null : new TraitDefinition.Regen(regen.getString("tag"),
                         regen.getDouble("health-per-second", 1)),
-                trail == null ? null : new TraitDefinition.Trail(particle(trail, id), trail.getInt("count", 4)));
+                trail == null ? null : new TraitDefinition.Trail(particle(trail, id), trail.getInt("count", 4)),
+                forbid);
     }
 
     private static Particle particle(ConfigurationSection section, String id) {
         String name = section.getString("particle");
         return name == null || name.isBlank() ? null : constant(Particle.class, name, id);
-    }
-
-    private static Material material(String name, String id) {
-        Material material = Material.matchMaterial(name);
-        if (material == null) {
-            throw new IllegalArgumentException("rasgo '" + id + "': no existe el bloque '" + name + "'");
-        }
-        return material;
     }
 
     private static <E extends Enum<E>> E constant(Class<E> type, String name, String id) {

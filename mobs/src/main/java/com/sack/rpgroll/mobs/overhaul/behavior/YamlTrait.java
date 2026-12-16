@@ -2,6 +2,7 @@ package com.sack.rpgroll.mobs.overhaul.behavior;
 
 import com.sack.rpgroll.mobs.engine.ScriptedDamage;
 import com.sack.rpgroll.mobs.overhaul.spawn.MobContextTags;
+import com.sack.rpgroll.mobs.overhaul.variant.HideSettings;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 
 import org.bukkit.Bukkit;
@@ -176,7 +177,7 @@ public final class YamlTrait implements TraitReactions {
         return key == null ? null : Bukkit.getTag(Tag.REGISTRY_BLOCKS, key, Material.class);
     }
 
-    private static Set<Material> resolve(TraitDefinition.Hide hide) {
+    private static Set<Material> resolve(HideSettings hide) {
         Set<Material> blocks = EnumSet.noneOf(Material.class);
         for (String name : hide.onBlocks()) {
             if (name.startsWith("#")) {

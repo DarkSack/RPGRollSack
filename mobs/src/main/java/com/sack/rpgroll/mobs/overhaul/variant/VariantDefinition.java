@@ -36,7 +36,8 @@ public record VariantDefinition(
         List<MobWeakness> weaknesses,
         boolean inheritOnTransform,
         String bestiaryRarity,
-        List<String> warnings) implements RPGContent {
+        List<String> warnings,
+        VariantRules rules) implements RPGContent {
 
     public VariantDefinition {
         if (id == null || id.isBlank()) {
@@ -56,6 +57,18 @@ public record VariantDefinition(
         weaknesses = weaknesses == null ? List.of() : List.copyOf(weaknesses);
         bestiaryRarity = bestiaryRarity == null ? "common" : bestiaryRarity;
         warnings = warnings == null ? List.of() : List.copyOf(warnings);
+        rules = rules == null ? VariantRules.NONE : rules;
+    }
+
+    public VariantDefinition(String id, String entityType, String family, String displayName,
+            VariantConditions conditions, VariantSpawn spawn, Map<String, Double> stats,
+            Map<String, Double> multipliers, List<String> abilities, List<MobSkill> skills, List<String> traits,
+            String lootTable, boolean replaceVanillaLoot, MobModel model, String fallbackParticle,
+            Map<String, Double> resistances, List<MobWeakness> weaknesses, boolean inheritOnTransform,
+            String bestiaryRarity, List<String> warnings) {
+        this(id, entityType, family, displayName, conditions, spawn, stats, multipliers, abilities, skills, traits,
+                lootTable, replaceVanillaLoot, model, fallbackParticle, resistances, weaknesses, inheritOnTransform,
+                bestiaryRarity, warnings, VariantRules.NONE);
     }
 
     /** {@code block_damage: 0}: su explosión no rompe bloques. */

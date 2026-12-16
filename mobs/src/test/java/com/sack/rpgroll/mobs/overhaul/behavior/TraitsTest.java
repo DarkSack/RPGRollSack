@@ -2,6 +2,7 @@ package com.sack.rpgroll.mobs.overhaul.behavior;
 
 import com.sack.rpgroll.mobs.overhaul.spawn.MobContextTags;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
+import com.sack.rpgroll.mobs.overhaul.variant.VariantRules;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime;
 
 import org.bukkit.Location;
@@ -51,6 +52,7 @@ class TraitsTest {
         VariantDefinition variant = mock(VariantDefinition.class);
         when(variant.id()).thenReturn("prueba");
         when(variant.traits()).thenReturn(List.of(traits));
+        when(variant.rules()).thenReturn(VariantRules.NONE);
         return variant;
     }
 
