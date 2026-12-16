@@ -36,6 +36,10 @@ una vaca no hace falta tocar código: se crea un archivo y se usa `/mobadmin rel
 `not-tags`, `min-y`, `max-y`, `min-temperature`, `max-temperature`, `hour`, `moon-phases`, `weather`, `difficulties`,
 `sees-sky`, `nearby-blocks`, `min-player-level` y `max-player-level`.
 
+El bioma vale también bajo tierra. Para que una criatura de superficie no salga en las cuevas de su bioma, pide algo que
+solo haya arriba: `nearby-blocks: [GRASS_BLOCK, PODZOL]` mira los bloques a 2 de distancia o menos. Para una de cueva,
+`sees-sky: false` y la altura.
+
 ## Un rasgo nuevo
 
 Un archivo en `traits/`. Todo menos `id` es opcional y se combina:
@@ -83,6 +87,12 @@ que **solo cambia las claves que escribe**. `traits/ambush.yml` trae todas las c
 Los bloques de `disguise` son los del juego, dibujados solo mientras está escondida: cada jugador los ve con su paquete de
 texturas y no se pueden romper ni chocan. Usa los que no cambian de color con el bioma (la hierba y las hojas de roble
 saldrían con el color por defecto). Si empujan a la criatura fuera de su bloque, sale.
+
+El disfraz tiene que taparla entera. A las arañas y a los endermans les brillan los ojos aunque sean invisibles: a su altura
+pon un bloque lleno. Una araña normal no cabe en un bloque; con `stats: {scale: 0.7}` sí, y con `0.6` cabe en un cofre.
+
+Si se mete en un árbol de ramas bajas, como el abeto, las hojas le tapan la vista y no sale al acercarse: pon
+`reveal: {line-of-sight: false}`.
 
 Con `replace` busca cerca una columna de esos bloques y ocupa su sitio. Mientras espera no toca nada: el árbol está entero y
 se puede talar, lo que la despierta. Al salir, ese trozo desaparece y vuelve a los pocos segundos. Si no hay ninguna que

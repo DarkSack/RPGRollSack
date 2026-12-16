@@ -1,0 +1,35 @@
+id: flower_spider
+entity: SPIDER
+family: spider
+display-name: "&dAraña flor"
+conditions:
+  biomes: ["minecraft:flower_forest", "minecraft:meadow"]
+  nearby-blocks: [GRASS_BLOCK]  # el bioma vale también bajo tierra: ahí no pega
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+stats:
+  scale: 0.7                    # su modelo tapa así los ojos de la araña vanilla: no la agrandes
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  disguise: [GRASS_BLOCK, ALLIUM]
+  particle-block: MAGENTA_CONCRETE_POWDER
+  particle-height: 1.6
+  particle-spread: 0.7
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_GRASS_BREAK, volume: 1.2, pitch: 0.7}
+      - {type: PARTICLE, particle: BLOCK, particle-block: GRASS_BLOCK, count: 40}
+      - {type: POTION_AREA, effect: POISON, amplifier: 0, duration: 40, radius: 4.5}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: GRASS_BLOCK, count: 25}
+loot-table: flower_spider_rewards
+model:
+  id: rpgroll_flower_spider
+  fallback-particle: COMPOSTER
+bestiary:
+  rarity: uncommon

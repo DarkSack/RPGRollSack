@@ -1,0 +1,7 @@
+id: savanna_spider_rewards
+entries:
+  - type: ITEM
+    reference: PACKED_MUD
+    amount-min: 1
+    amount-max: 2
+    chance: 50

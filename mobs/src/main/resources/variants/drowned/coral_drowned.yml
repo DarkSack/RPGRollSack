@@ -1,0 +1,34 @@
+id: coral_drowned
+entity: DROWNED
+family: drowned
+display-name: "&dAhogado de coral"
+conditions:
+  biomes: ["minecraft:warm_ocean"]
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  in-water: true                # solo en el fondo
+  disguise: [BRAIN_CORAL_BLOCK, BRAIN_CORAL]
+  particle: BUBBLE_COLUMN_UP
+  particle-height: 1.6
+  particle-spread: 0.5
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_CORAL_BLOCK_BREAK, volume: 1.2, pitch: 0.7}
+      - {type: PARTICLE, particle: BLOCK, particle-block: BRAIN_CORAL_BLOCK, count: 40}
+      - {type: PARTICLE, particle: BUBBLE_POP, count: 40}
+      - {type: PUSH_AREA, strength: 0.8, vertical: 0.3, radius: 4.5}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: BRAIN_CORAL_BLOCK, count: 25}
+loot-table: coral_drowned_rewards
+model:
+  id: rpgroll_coral_drowned
+  fallback-particle: BUBBLE_POP
+bestiary:
+  rarity: uncommon

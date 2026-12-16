@@ -1,0 +1,39 @@
+id: warped_enderman
+entity: ENDERMAN
+family: enderman
+display-name: "&3Enderman distorsionado"
+conditions:
+  biomes: ["minecraft:warped_forest"]
+  nearby-blocks: [WARPED_NYLIUM]  # el bioma vale también bajo tierra: ahí no pega
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  replace:                      # se mete en el tallo de un hongo gigante
+    blocks: [WARPED_STEM]
+    height: 3
+    radius: 6
+    topped-by: [WARPED_WART_BLOCK, SHROOMLIGHT]
+    seconds: 10
+  disguise: [WARPED_STEM, WARPED_STEM, WARPED_WART_BLOCK]  # si no hay ninguno cerca
+  particle-block: WARPED_WART_BLOCK
+  particle-height: 3.2
+  particle-spread: 0.5
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_STEM_BREAK, volume: 1.2, pitch: 0.7}
+      - {type: PARTICLE, particle: BLOCK, particle-block: WARPED_WART_BLOCK, count: 60}
+      - {type: POTION_AREA, effect: NAUSEA, amplifier: 0, duration: 60, radius: 4.5}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: WARPED_WART_BLOCK, count: 25}
+loot-table: warped_enderman_rewards
+model:
+  id: rpgroll_warped_enderman
+  fallback-particle: WARPED_SPORE
+bestiary:
+  rarity: uncommon

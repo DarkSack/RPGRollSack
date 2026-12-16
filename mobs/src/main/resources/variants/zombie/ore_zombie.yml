@@ -1,0 +1,35 @@
+id: ore_zombie
+entity: ZOMBIE
+family: zombie
+display-name: "&7Zombi mineral"
+conditions:
+  environments: [NORMAL]
+  min-y: 0
+  max-y: 60
+  sees-sky: false
+spawn:
+  replacement_chance: 0.08
+  reasons: [NATURAL]
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  disguise: [STONE, IRON_ORE]
+  particle-block: RAW_IRON_BLOCK
+  particle-height: 2.2
+  particle-spread: 0.5
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_STONE_BREAK, volume: 1.2, pitch: 0.7}
+      - {type: PARTICLE, particle: BLOCK, particle-block: IRON_ORE, count: 40}
+      - {type: SHARDS, count: 4, damage: 2, spread: 40}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: IRON_ORE, count: 25}
+loot-table: ore_zombie_rewards
+model:
+  id: rpgroll_ore_zombie
+  fallback-particle: ASH
+bestiary:
+  rarity: rare

@@ -1,0 +1,33 @@
+id: cactus_skeleton
+entity: PARCHED
+family: skeleton
+display-name: "&2Esqueleto cactus"
+conditions:
+  biomes: ["minecraft:desert"]
+  nearby-blocks: [SAND]         # el bioma vale también bajo tierra: ahí no pega
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  disguise: [CACTUS, CACTUS, CACTUS_FLOWER]
+  particle-block: CACTUS
+  particle-height: 2.4
+  particle-spread: 0.5
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_WOOL_BREAK, volume: 1.2, pitch: 0.7}
+      - {type: PARTICLE, particle: BLOCK, particle-block: CACTUS, count: 40}
+      - {type: POTION_AREA, effect: SLOWNESS, amplifier: 0, duration: 20, radius: 2, damage: 2}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: CACTUS, count: 25}
+loot-table: cactus_skeleton_rewards
+model:
+  id: rpgroll_cactus_skeleton
+  fallback-particle: CRIT
+bestiary:
+  rarity: uncommon

@@ -1,0 +1,36 @@
+id: chorus_enderman
+entity: ENDERMAN
+family: enderman
+display-name: "&5Enderman de coro"
+conditions:
+  biomes: ["minecraft:end_highlands"]
+  nearby-blocks: [END_STONE]    # el bioma vale también bajo tierra: ahí no pega
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  disguise:
+    - "chorus_plant[down=true,up=true]"
+    - "chorus_plant[down=true,up=true]"
+    - CHORUS_FLOWER
+  particle: PORTAL
+  particle-height: 3.0
+  particle-spread: 0.5
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_CHORUS_FLOWER_DEATH, volume: 1.2, pitch: 0.7}
+      - {type: PARTICLE, particle: BLOCK, particle-block: CHORUS_FLOWER, count: 40}
+      - {type: TELEPORT_TARGETS, distance: 6, radius: 4.5}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: CHORUS_FLOWER, count: 25}
+loot-table: chorus_enderman_rewards
+model:
+  id: rpgroll_chorus_enderman
+  fallback-particle: PORTAL
+bestiary:
+  rarity: uncommon

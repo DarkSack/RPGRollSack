@@ -1,0 +1,37 @@
+id: mimic_spider
+entity: SPIDER
+family: spider
+display-name: "&6Cofre mímico"
+conditions:
+  environments: [NORMAL]
+  min-y: 0
+  max-y: 50
+  sees-sky: false
+spawn:
+  replacement_chance: 0.03
+  reasons: [NATURAL]
+stats:
+  scale: 0.6                    # así cabe entera en el cofre, que es más pequeño que un bloque
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  disguise: ["chest[facing=north]"]
+  particle-block: OAK_PLANKS
+  particle-height: 1.2
+  particle-spread: 0.7
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_CHEST_OPEN, volume: 1.2, pitch: 0.6}
+      - {type: PARTICLE, particle: BLOCK, particle-block: OAK_PLANKS, count: 40}
+      - {type: DAMAGE, amount: 4}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: OAK_PLANKS, count: 25}
+loot-table: mimic_spider_rewards
+model:
+  id: rpgroll_mimic_spider
+  fallback-particle: CRIT
+bestiary:
+  rarity: epic

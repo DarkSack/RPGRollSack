@@ -1,0 +1,7 @@
+id: dune_husk_rewards
+entries:
+  - type: ITEM
+    reference: SAND
+    amount-min: 1
+    amount-max: 3
+    chance: 50

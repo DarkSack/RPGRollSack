@@ -1,0 +1,7 @@
+id: mushroom_zombie_rewards
+entries:
+  - type: ITEM
+    reference: RED_MUSHROOM
+    amount-min: 1
+    amount-max: 3
+    chance: 50

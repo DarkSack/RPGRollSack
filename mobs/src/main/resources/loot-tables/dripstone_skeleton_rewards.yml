@@ -1,0 +1,7 @@
+id: dripstone_skeleton_rewards
+entries:
+  - type: ITEM
+    reference: POINTED_DRIPSTONE
+    amount-min: 1
+    amount-max: 3
+    chance: 50

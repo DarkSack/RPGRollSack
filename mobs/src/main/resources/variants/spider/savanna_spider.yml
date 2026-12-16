@@ -1,0 +1,35 @@
+id: savanna_spider
+entity: SPIDER
+family: spider
+display-name: "&6Araña de la sabana"
+conditions:
+  biomes: ["minecraft:savanna", "minecraft:savanna_plateau", "minecraft:windswept_savanna"]
+  nearby-blocks: [GRASS_BLOCK, COARSE_DIRT]  # el bioma vale también bajo tierra: ahí no pega
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+stats:
+  scale: 0.7                    # su modelo tapa así los ojos de la araña vanilla: no la agrandes
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  disguise: [PACKED_MUD, SHORT_DRY_GRASS]
+  particle-block: PACKED_MUD
+  particle-height: 1.6
+  particle-spread: 0.7
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_PACKED_MUD_BREAK, volume: 1.2, pitch: 0.7}
+      - {type: PARTICLE, particle: BLOCK, particle-block: PACKED_MUD, count: 40}
+      - {type: LEAP, strength: 1.0, vertical: 0.4}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: PACKED_MUD, count: 25}
+loot-table: savanna_spider_rewards
+model:
+  id: rpgroll_savanna_spider
+  fallback-particle: ASH
+bestiary:
+  rarity: uncommon

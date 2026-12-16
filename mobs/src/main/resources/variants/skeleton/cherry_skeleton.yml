@@ -1,0 +1,39 @@
+id: cherry_skeleton
+entity: SKELETON
+family: skeleton
+display-name: "&dEsqueleto de cerezo"
+conditions:
+  biomes: ["minecraft:cherry_grove"]
+  nearby-blocks: [GRASS_BLOCK, PODZOL]  # el bioma vale también bajo tierra: ahí no pega
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  replace:                      # se mete en un cerezo de verdad y, al salir, se lleva ese trozo de tronco un rato
+    blocks: [CHERRY_LOG]
+    height: 3
+    radius: 6
+    topped-by: [CHERRY_LEAVES]
+    seconds: 10
+  disguise: [CHERRY_LOG, CHERRY_LOG, CHERRY_LOG]  # si no hay ninguno cerca
+  particle: CHERRY_LEAVES
+  particle-height: 3.2
+  particle-spread: 0.5
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_CHERRY_WOOD_BREAK, volume: 1.2, pitch: 0.8}
+      - {type: PARTICLE, particle: BLOCK, particle-block: CHERRY_LEAVES, count: 40}
+      - {type: PARTICLE, particle: CHERRY_LEAVES, count: 60}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: CHERRY_LEAVES, count: 25}
+loot-table: cherry_skeleton_rewards
+model:
+  id: rpgroll_cherry_skeleton
+  fallback-particle: CHERRY_LEAVES
+bestiary:
+  rarity: uncommon

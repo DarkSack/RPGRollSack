@@ -1,0 +1,7 @@
+id: jungle_zombie_rewards
+entries:
+  - type: ITEM
+    reference: MELON_SLICE
+    amount-min: 2
+    amount-max: 4
+    chance: 50

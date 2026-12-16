@@ -1,0 +1,33 @@
+id: badlands_zombie
+entity: ZOMBIE
+family: zombie
+display-name: "&6Zombi de terracota"
+conditions:
+  biomes: ["minecraft:badlands", "minecraft:eroded_badlands", "minecraft:wooded_badlands"]
+  nearby-blocks: [RED_SAND, TERRACOTTA, ORANGE_TERRACOTTA, COARSE_DIRT, GRASS_BLOCK]  # el bioma vale también bajo tierra: ahí no pega
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  disguise: [TERRACOTTA, ORANGE_TERRACOTTA]
+  particle-block: RED_SAND
+  particle-height: 2.2
+  particle-spread: 0.5
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_STONE_BREAK, volume: 1.2, pitch: 0.6}
+      - {type: PARTICLE, particle: BLOCK, particle-block: TERRACOTTA, count: 40}
+      - {type: PUSH_AREA, strength: 0.8, vertical: 0.3, radius: 4.5}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: TERRACOTTA, count: 25}
+loot-table: badlands_zombie_rewards
+model:
+  id: rpgroll_badlands_zombie
+  fallback-particle: ASH
+bestiary:
+  rarity: uncommon

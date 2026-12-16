@@ -419,6 +419,87 @@ overhaul:
     rock_spider:
       name: "&7Aranha de Rocha"
       hint: "Na montanha, desconfie da rocha que solta cascalho."
+    forest_zombie:
+      name: "&2Zumbi de Folhagem"
+      hint: "Um arbusto de carvalho que solta folhas sem vento."
+    dune_husk:
+      name: "&eMúmia das Dunas"
+      hint: "Um monte de areia com um arbusto seco, no meio do deserto."
+    badlands_zombie:
+      name: "&6Zumbi de Terracota"
+      hint: "Nas badlands, uma pedra em camadas que não combina com as outras."
+    snow_zombie:
+      name: "&fZumbi de Neve"
+      hint: "Um monte de neve que solta flocos mesmo sem nevar."
+    swamp_zombie:
+      name: "&2Zumbi do Lodo"
+      hint: "No pântano, um monte de lama que pinga."
+    mushroom_zombie:
+      name: "&cZumbi Cogumelo"
+      hint: "Alguns cogumelos gigantes da floresta escura soltam esporos pelo caule."
+    hay_zombie:
+      name: "&eZumbi de Feno"
+      hint: "Um fardo de feno sozinho na planície, sem fazenda à vista."
+    ore_zombie:
+      name: "&7Zumbi Mineral"
+      hint: "Ferro sobre uma pedra solta, no meio da caverna. Fácil demais."
+    jungle_zombie:
+      name: "&aZumbi Melancia"
+      hint: "Uma melancia da selva que continua parecendo estranha."
+    spruce_skeleton:
+      name: "&2Esqueleto de Abeto"
+      hint: "Na taiga, um abeto que está perdendo as agulhas."
+    bamboo_skeleton:
+      name: "&aEsqueleto de Bambu"
+      hint: "Um bambu baixo, longe dos outros."
+    cactus_skeleton:
+      name: "&2Esqueleto Cacto"
+      hint: "Um cacto em flor. Alguns são de verdade; este também espeta de longe."
+    dripstone_skeleton:
+      name: "&6Esqueleto Estalagmite"
+      hint: "Uma estalagmite sem nada acima que a tenha formado."
+    ice_skeleton:
+      name: "&bEsqueleto de Gelo"
+      hint: "Uma ponta de gelo mais baixa que as outras."
+    mangrove_skeleton:
+      name: "&2Esqueleto do Manguezal"
+      hint: "No manguezal, raízes que soltam lama."
+    pale_skeleton:
+      name: "&7Esqueleto Pálido"
+      hint: "No jardim pálido, não são só os carvalhos que rangem."
+    cherry_skeleton:
+      name: "&dEsqueleto de Cerejeira"
+      hint: "Sob algumas cerejeiras caem pétalas demais."
+    fossil_skeleton:
+      name: "&fEsqueleto Fóssil"
+      hint: "No vale da areia das almas, um fóssil pequeno demais."
+    flower_spider:
+      name: "&dAranha Flor"
+      hint: "Uma flor que cresce um bloco acima do resto do prado."
+    savanna_spider:
+      name: "&6Aranha da Savana"
+      hint: "Um cupinzeiro na savana. Não são cupins."
+    abyssal_spider:
+      name: "&4Aranha Abissal"
+      hint: "No mais fundo, redstone intocada que solta pó."
+    mimic_spider:
+      name: "&6Baú Mímico"
+      hint: "Um baú sozinho numa caverna, sem masmorra em volta."
+    coral_drowned:
+      name: "&dAfogado de Coral"
+      hint: "Um coral que solta bolhas, no oceano quente."
+    kelp_drowned:
+      name: "&2Afogado de Algas"
+      hint: "Uma alga curta que solta bolhas no fundo."
+    stump_witch:
+      name: "&5Bruxa do Toco"
+      hint: "Um toco com um cogumelo em cima, onde ninguém cortou."
+    chorus_enderman:
+      name: "&5Enderman de Coro"
+      hint: "Uma planta do coro sem galhos, nas terras altas do End."
+    warped_enderman:
+      name: "&3Enderman Distorcido"
+      hint: "Na floresta distorcida, cuidado com os fungos gigantes que soltam esporos pelo caule."
   material:
     mobs_ochre_fragment:
       name: "&fFragmento Ocre"

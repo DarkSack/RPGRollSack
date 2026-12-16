@@ -1,0 +1,7 @@
+id: chorus_enderman_rewards
+entries:
+  - type: ITEM
+    reference: CHORUS_FRUIT
+    amount-min: 1
+    amount-max: 3
+    chance: 50

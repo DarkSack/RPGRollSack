@@ -232,8 +232,17 @@ salvo lo que diga su archivo. Botín: el vanilla más el bloque de su disfraz.
 | `chorus_enderman` | Enderman de coro | enderman | tierras altas del End | planta coral del End | teletransporta cerca a quien toque |
 | `warped_enderman` | Enderman distorsionado | enderman | bosque distorsionado | hongo distorsionado | náusea breve |
 
-Efectos «breves»: 2 s o menos, radio 3, y ninguno rompe bloques. El cofre mímico suma a su botín una tirada pequeña de
+Efectos «breves»: 2 s o menos, radio 4,5 (con 3 no alcanzaba a quien la despierta a 4 bloques), y ninguno rompe bloques. La
+náusea dura algo más, 3 y 5 s, porque el cliente tarda en mostrarla. El cofre mímico suma a su botín una tirada pequeña de
 objetos de mazmorra vanilla, solo si lo mata un jugador.
+
+Ajustes al hacerlas, sobre la tabla:
+
+- `mushroom_zombie`, `mangrove_skeleton`, `warped_enderman` y los esqueletos de abedul, abeto, cerezo y roble pálido se meten
+  en uno de verdad (`replace`) si lo hay cerca. El cactus no: el de verdad hace daño.
+- Las de superficie piden `nearby-blocks`: el bioma vale también bajo tierra y un melón en una cueva no engaña a nadie.
+- El montón de barro lleva un arbusto de luciérnagas en vez de hierba, que se vería con el color por defecto.
+- El cofre mímico da su botín extra solo si lo mata un jugador (`require-player-kill`), sin diamantes.
 
 Nombres propios en `lang/` (es, en, pt_BR). Rareza en el bestiario: `uncommon`, `rare` y `epic` según su probabilidad, como los creepers.
 

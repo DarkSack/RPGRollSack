@@ -1,0 +1,7 @@
+id: warped_enderman_rewards
+entries:
+  - type: ITEM
+    reference: WARPED_STEM
+    amount-min: 1
+    amount-max: 2
+    chance: 50

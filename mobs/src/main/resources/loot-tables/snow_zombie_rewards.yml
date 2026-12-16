@@ -1,0 +1,7 @@
+id: snow_zombie_rewards
+entries:
+  - type: ITEM
+    reference: SNOW_BLOCK
+    amount-min: 1
+    amount-max: 2
+    chance: 50

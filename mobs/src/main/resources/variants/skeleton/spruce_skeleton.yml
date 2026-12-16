@@ -1,0 +1,43 @@
+id: spruce_skeleton
+entity: SKELETON
+family: skeleton
+display-name: "&2Esqueleto de abeto"
+conditions:
+  biomes:
+    - "minecraft:taiga"
+    - "minecraft:snowy_taiga"
+    - "minecraft:old_growth_pine_taiga"
+    - "minecraft:old_growth_spruce_taiga"
+  nearby-blocks: [GRASS_BLOCK, PODZOL]  # el bioma vale también bajo tierra: ahí no pega
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  replace:                      # se mete en un abeto de verdad y, al salir, se lleva ese trozo de tronco un rato
+    blocks: [SPRUCE_LOG]
+    height: 3
+    radius: 6
+    topped-by: [SPRUCE_LEAVES]
+    seconds: 10
+  disguise: [SPRUCE_LOG, SPRUCE_LOG, SPRUCE_LOG]  # si no hay ninguno cerca
+  reveal: {line-of-sight: false}  # las ramas bajas del abeto le taparían la vista
+  particle-block: SPRUCE_LEAVES
+  particle-height: 3.2
+  particle-spread: 0.5
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_WOOD_BREAK, volume: 1.2, pitch: 0.7}
+      - {type: PARTICLE, particle: BLOCK, particle-block: SPRUCE_LEAVES, count: 60}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: SPRUCE_LEAVES, count: 25}
+loot-table: spruce_skeleton_rewards
+model:
+  id: rpgroll_spruce_skeleton
+  fallback-particle: COMPOSTER
+bestiary:
+  rarity: uncommon

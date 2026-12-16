@@ -1,0 +1,39 @@
+id: mushroom_zombie
+entity: ZOMBIE
+family: zombie
+display-name: "&cZombi seta"
+conditions:
+  biomes: ["minecraft:dark_forest"]
+  nearby-blocks: [GRASS_BLOCK, PODZOL]  # el bioma vale también bajo tierra: ahí no pega
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  replace:                      # se mete en el tallo de una seta gigante
+    blocks: [MUSHROOM_STEM]
+    height: 2
+    radius: 6
+    topped-by: [RED_MUSHROOM_BLOCK, BROWN_MUSHROOM_BLOCK]
+    seconds: 10
+  disguise: [MUSHROOM_STEM, RED_MUSHROOM_BLOCK]  # si no hay ninguna cerca
+  particle-block: MUSHROOM_STEM
+  particle-height: 1.6
+  particle-spread: 0.6
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_FUNGUS_BREAK, volume: 1.2, pitch: 0.7}
+      - {type: PARTICLE, particle: BLOCK, particle-block: RED_MUSHROOM_BLOCK, count: 40}
+      - {type: POTION_AREA, effect: NAUSEA, amplifier: 0, duration: 100, radius: 4.5}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: RED_MUSHROOM_BLOCK, count: 25}
+loot-table: mushroom_zombie_rewards
+model:
+  id: rpgroll_mushroom_zombie
+  fallback-particle: MYCELIUM
+bestiary:
+  rarity: uncommon

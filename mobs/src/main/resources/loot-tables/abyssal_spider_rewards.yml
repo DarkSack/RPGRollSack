@@ -1,0 +1,7 @@
+id: abyssal_spider_rewards
+entries:
+  - type: ITEM
+    reference: REDSTONE
+    amount-min: 2
+    amount-max: 4
+    chance: 50

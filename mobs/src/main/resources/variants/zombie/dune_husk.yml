@@ -1,0 +1,33 @@
+id: dune_husk
+entity: HUSK
+family: zombie
+display-name: "&eMomia de las dunas"
+conditions:
+  biomes: ["minecraft:desert"]
+  nearby-blocks: [SAND]         # el bioma vale también bajo tierra: ahí no pega
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  disguise: [SAND, DEAD_BUSH]
+  particle-block: SAND
+  particle-height: 1.6
+  particle-spread: 0.5
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_SAND_BREAK, volume: 1.2, pitch: 0.7}
+      - {type: PARTICLE, particle: BLOCK, particle-block: SAND, count: 50}
+      - {type: POTION_AREA, effect: BLINDNESS, amplifier: 0, duration: 20, radius: 4.5}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: SAND, count: 25}
+loot-table: dune_husk_rewards
+model:
+  id: rpgroll_dune_husk
+  fallback-particle: WHITE_ASH
+bestiary:
+  rarity: uncommon

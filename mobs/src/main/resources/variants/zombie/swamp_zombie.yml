@@ -1,0 +1,33 @@
+id: swamp_zombie
+entity: ZOMBIE
+family: zombie
+display-name: "&2Zombi del cieno"
+conditions:
+  biomes: ["minecraft:swamp", "minecraft:mangrove_swamp"]
+  nearby-blocks: [GRASS_BLOCK, MUD]  # el bioma vale también bajo tierra: ahí no pega
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  disguise: [MUD, FIREFLY_BUSH]
+  particle-block: MUD
+  particle-height: 1.6
+  particle-spread: 0.5
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_MUD_BREAK, volume: 1.2, pitch: 0.7}
+      - {type: PARTICLE, particle: BLOCK, particle-block: MUD, count: 40}
+      - {type: POTION_AREA, effect: SLOWNESS, amplifier: 1, duration: 40, radius: 4.5}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: MUD, count: 25}
+loot-table: swamp_zombie_rewards
+model:
+  id: rpgroll_swamp_zombie
+  fallback-particle: FALLING_SPORE_BLOSSOM
+bestiary:
+  rarity: uncommon

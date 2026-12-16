@@ -4,6 +4,7 @@ family: skeleton
 display-name: "&fEsqueleto de abedul"
 conditions:
   biomes: ["minecraft:birch_forest", "minecraft:old_growth_birch_forest"]
+  nearby-blocks: [GRASS_BLOCK, PODZOL]  # el bioma vale también bajo tierra: ahí no pega
 spawn:
   replacement_chance: 0.15
   reasons: [NATURAL]

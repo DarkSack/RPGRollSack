@@ -98,7 +98,8 @@ class BundledContentTest {
     void everyFamilyIsComplete() {
         Map<String, Long> families = VARIANTS.stream()
                 .collect(Collectors.groupingBy(VariantDefinition::family, Collectors.counting()));
-        assertEquals(Map.of("creeper", 15L, "zombie", 1L, "skeleton", 1L, "spider", 1L), families);
+        assertEquals(Map.of("creeper", 15L, "zombie", 10L, "skeleton", 10L, "spider", 5L, "drowned", 2L, "witch", 1L,
+                "enderman", 2L), families);
         assertEquals(VARIANTS.size(), VARIANTS.stream().map(VariantDefinition::id).distinct().count());
     }
 
@@ -113,7 +114,7 @@ class BundledContentTest {
     @Test
     void ambushersCanActuallyHide() {
         List<VariantDefinition> ambushers = VARIANTS.stream().filter(v -> v.traits().contains("ambush")).toList();
-        assertEquals(3, ambushers.size());
+        assertEquals(30, ambushers.size());
         for (VariantDefinition v : ambushers) {
             HideSettings hide = hide(v);
             assertTrue(hide.needsModel() && v.model().modelEngineId() != null, v.id() + " no tiene modelo");

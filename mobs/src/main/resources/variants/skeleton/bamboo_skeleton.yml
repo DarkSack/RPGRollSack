@@ -1,0 +1,33 @@
+id: bamboo_skeleton
+entity: SKELETON
+family: skeleton
+display-name: "&aEsqueleto de bambú"
+conditions:
+  biomes: ["minecraft:bamboo_jungle"]
+  nearby-blocks: [GRASS_BLOCK, PODZOL]  # el bioma vale también bajo tierra: ahí no pega
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  disguise: ["bamboo[age=1]", "bamboo[age=1,leaves=small]", "bamboo[age=1,leaves=large]"]
+  particle-block: BAMBOO_BLOCK
+  particle-height: 2.8
+  particle-spread: 0.5
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_BAMBOO_BREAK, volume: 1.2, pitch: 0.8}
+      - {type: PARTICLE, particle: BLOCK, particle-block: BAMBOO_BLOCK, count: 40}
+      - {type: SHARDS, count: 3, damage: 1.5, spread: 30}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: BAMBOO_BLOCK, count: 25}
+loot-table: bamboo_skeleton_rewards
+model:
+  id: rpgroll_bamboo_skeleton
+  fallback-particle: COMPOSTER
+bestiary:
+  rarity: uncommon

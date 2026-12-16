@@ -419,6 +419,87 @@ overhaul:
     rock_spider:
       name: "&7Rock Spider"
       hint: "In the mountains, beware of the rock that sheds gravel."
+    forest_zombie:
+      name: "&2Leafpile Zombie"
+      hint: "An oak bush that sheds leaves with no wind."
+    dune_husk:
+      name: "&eDune Mummy"
+      hint: "A heap of sand with a dead bush, out in the desert."
+    badlands_zombie:
+      name: "&6Terracotta Zombie"
+      hint: "In the badlands, a layered stone that does not match the rest."
+    snow_zombie:
+      name: "&fSnow Zombie"
+      hint: "A mound of snow that sheds flakes even in clear weather."
+    swamp_zombie:
+      name: "&2Mire Zombie"
+      hint: "In the swamp, a pile of mud that drips."
+    mushroom_zombie:
+      name: "&cMushroom Zombie"
+      hint: "Some huge mushrooms in the dark forest shed spores from the stem."
+    hay_zombie:
+      name: "&eHay Zombie"
+      hint: "A lone hay bale on the plains, with no farm in sight."
+    ore_zombie:
+      name: "&7Ore Zombie"
+      hint: "Iron on a loose stone, right in a cave. Too easy."
+    jungle_zombie:
+      name: "&aMelon Zombie"
+      hint: "A jungle melon that still looks wrong to you."
+    spruce_skeleton:
+      name: "&2Spruce Skeleton"
+      hint: "In the taiga, a spruce that is losing its needles."
+    bamboo_skeleton:
+      name: "&aBamboo Skeleton"
+      hint: "A short bamboo stalk, away from the grove."
+    cactus_skeleton:
+      name: "&2Cactus Skeleton"
+      hint: "A cactus in bloom. Some are real; this one also stings from afar."
+    dripstone_skeleton:
+      name: "&6Stalagmite Skeleton"
+      hint: "A stalagmite with nothing above that could have formed it."
+    ice_skeleton:
+      name: "&bIce Skeleton"
+      hint: "An ice spike shorter than the others."
+    mangrove_skeleton:
+      name: "&2Mangrove Skeleton"
+      hint: "In the mangroves, roots that drip mud."
+    pale_skeleton:
+      name: "&7Pale Skeleton"
+      hint: "In the pale garden, oaks are not the only thing that creaks."
+    cherry_skeleton:
+      name: "&dCherry Skeleton"
+      hint: "Under some cherry trees, a few too many petals fall."
+    fossil_skeleton:
+      name: "&fFossil Skeleton"
+      hint: "In the soul sand valley, a fossil that is far too small."
+    flower_spider:
+      name: "&dFlower Spider"
+      hint: "A flower growing one block higher than the rest of the meadow."
+    savanna_spider:
+      name: "&6Savanna Spider"
+      hint: "A termite mound in the savanna. Those are not termites."
+    abyssal_spider:
+      name: "&4Abyssal Spider"
+      hint: "In the deepest caves, untouched redstone that sheds dust."
+    mimic_spider:
+      name: "&6Mimic Chest"
+      hint: "A lone chest in a cave, with no dungeon around it."
+    coral_drowned:
+      name: "&dCoral Drowned"
+      hint: "A coral that lets out bubbles, in the warm ocean."
+    kelp_drowned:
+      name: "&2Kelp Drowned"
+      hint: "A short kelp that lets out bubbles on the bottom."
+    stump_witch:
+      name: "&5Stump Witch"
+      hint: "A stump with a mushroom on top, where no one has chopped."
+    chorus_enderman:
+      name: "&5Chorus Enderman"
+      hint: "A chorus plant with no branches, in the End highlands."
+    warped_enderman:
+      name: "&3Warped Enderman"
+      hint: "In the warped forest, beware of huge fungi that shed spores from the stem."
   material:
     mobs_ochre_fragment:
       name: "&fOchre Fragment"
