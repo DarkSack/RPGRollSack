@@ -6,17 +6,23 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class VanillaEntityCatalogTest {
 
     private static VanillaEntityCatalog catalog() {
+        return parse("""
+                creeper: {support: variants}
+                giant: {support: excluded, reason: "No aparece solo"}
+                wither: {support: cosmetic}
+                """);
+    }
+
+    private static VanillaEntityCatalog parse(String text) {
         YamlConfiguration config = new YamlConfiguration();
         try {
-            config.loadFromString("""
-                    creeper: {support: variants}
-                    giant: {support: excluded, reason: "No aparece solo"}
-                    wither: {support: cosmetic}
-                    """);
+            config.loadFromString(text);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -38,5 +44,24 @@ class VanillaEntityCatalogTest {
     @Test
     void readsReason() {
         assertEquals("No aparece solo", catalog().reason("GIANT"));
+    }
+
+    @Test
+    void protectDefaultsToTamedAndNamed() {
+        assertTrue(catalog().protects("TAMED"));
+        assertTrue(catalog().protects("NAMED"));
+        assertTrue(VanillaEntityCatalog.empty().protects("TAMED"));
+    }
+
+    @Test
+    void protectCanBeChanged() {
+        assertFalse(parse("protect: []").protects("TAMED"));
+        assertTrue(parse("protect: [named]").protects("NAMED"));
+        assertFalse(parse("protect: [named]").protects("TAMED"));
+    }
+
+    @Test
+    void protectIsNotAnEntityType() {
+        assertEquals(1, parse("protect: [TAMED]\ncow: {support: variants}").size());
     }
 }

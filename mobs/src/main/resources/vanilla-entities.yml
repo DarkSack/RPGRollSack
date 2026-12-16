@@ -1,7 +1,9 @@
 # Registro de tipos vanilla del Vanilla Overhaul (Paper 26.1.x).
 # support: variants (admite variantes) | cosmetic (solo aspecto y botín) | excluded (nada).
 # Un tipo que falte aquí cuenta como excluded y sale «sin clasificar» en /mobadmin overhaul validate.
-# Mascotas domadas y criaturas con nombre puesto por un jugador nunca cambian, sea cual sea su tipo.
+
+# Criaturas que nunca cambian, sea cual sea su tipo: mascotas domadas y con nombre puesto por un jugador.
+protect: [TAMED, NAMED]
 
 allay: {support: variants}
 armadillo: {support: variants}

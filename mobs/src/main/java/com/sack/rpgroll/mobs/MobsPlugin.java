@@ -268,6 +268,8 @@ public class MobsPlugin extends JavaPlugin {
         overhaul.caps().settings(com.sack.rpgroll.mobs.overhaul.spawn.PerformanceSettings.from(
                 org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
                         new java.io.File(getDataFolder(), "performance.yml"))));
+        overhaul.contexts().playerLevelRange(overhaul.caps().settings().playerLevelRange());
+        overhaul.traits().maxExplosionRadius(overhaul.caps().settings().maxExplosionRadius());
         replaceVanilla = getConfig().getBoolean("overhaul.replace-vanilla", false);
 
         java.util.Set<String> biomeTags = new java.util.HashSet<>();

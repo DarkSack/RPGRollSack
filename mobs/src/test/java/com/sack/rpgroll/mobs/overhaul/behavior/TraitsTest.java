@@ -162,4 +162,18 @@ class TraitsTest {
         }
         assertEquals(10, heals);
     }
+
+    /** Los números que estaban en el código siguen valiendo si el archivo no los escribe. */
+    @Test
+    void blinkAndLeapKeepTheOldDefaults() {
+        TraitDefinition before = parse("{id: a, blink: {min-distance: 4}, leap: {height: 0.5}}");
+        assertEquals(20, before.blink().particleCount());
+        assertEquals(8, before.blink().tries());
+        assertEquals(2, before.leap().minDistance());
+
+        TraitDefinition written = parse("{id: a, blink: {particle-count: 5, tries: 3}, leap: {min-distance: 6}}");
+        assertEquals(5, written.blink().particleCount());
+        assertEquals(3, written.blink().tries());
+        assertEquals(6, written.leap().minDistance());
+    }
 }

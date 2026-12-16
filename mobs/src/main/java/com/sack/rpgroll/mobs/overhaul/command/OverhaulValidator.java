@@ -4,6 +4,7 @@ import com.sack.rpgroll.mobs.core.MobAction;
 import com.sack.rpgroll.mobs.core.MobSkill;
 import com.sack.rpgroll.mobs.overhaul.behavior.BehaviorDefinition;
 import com.sack.rpgroll.mobs.overhaul.behavior.TraitDefinition;
+import com.sack.rpgroll.mobs.overhaul.spawn.PerformanceSettings;
 import com.sack.rpgroll.mobs.overhaul.variant.EntitySupport;
 import com.sack.rpgroll.mobs.overhaul.variant.StatPlan;
 import com.sack.rpgroll.mobs.overhaul.variant.VanillaEntityCatalog;
@@ -33,6 +34,13 @@ public final class OverhaulValidator {
     public static List<String> validate(Collection<VariantDefinition> variants, Set<String> behaviorIds,
             Set<String> lootIds, Set<String> actionTypes, Set<String> traitIds, VanillaEntityCatalog catalog,
             Collection<String> serverTypes) {
+        return validate(variants, behaviorIds, lootIds, actionTypes, traitIds, catalog, serverTypes,
+                PerformanceSettings.DEFAULTS.maxExplosionRadius());
+    }
+
+    public static List<String> validate(Collection<VariantDefinition> variants, Set<String> behaviorIds,
+            Set<String> lootIds, Set<String> actionTypes, Set<String> traitIds, VanillaEntityCatalog catalog,
+            Collection<String> serverTypes, double maxExplosionRadius) {
 
         List<String> problems = new ArrayList<>();
 
@@ -67,8 +75,9 @@ public final class OverhaulValidator {
             }
 
             Double radius = v.stats().get("explosion_radius");
-            if (radius != null && radius > 1) {
-                problems.add(at + "explosion_radius " + radius + " se recorta a 1 (nunca más que vanilla)");
+            if (radius != null && radius > maxExplosionRadius) {
+                problems.add(at + "explosion_radius " + radius + " se recorta a " + maxExplosionRadius
+                        + " (max-explosion-radius de performance.yml)");
             }
 
             for (String warning : v.warnings()) {

@@ -31,8 +31,8 @@ public record TraitDefinition(
     public record FuseSound(String sound, float volume, float pitch, int lastTicks) {
     }
 
-    /** Salta obstáculos al perseguir. */
-    public record Leap(double height, double push) {
+    /** Salta obstáculos al perseguir, mientras el objetivo esté a más de {@code minDistance} bloques. */
+    public record Leap(double height, double push, double minDistance) {
     }
 
     /** Escondido sobre esos bloques (material o {@code #etiqueta}) mientras no tiene objetivo. */
@@ -40,7 +40,7 @@ public record TraitDefinition(
     }
 
     /** Teletransporte corto al recibir un proyectil. */
-    public record Blink(int minDistance, int maxDistance, Particle particle) {
+    public record Blink(int minDistance, int maxDistance, Particle particle, int particleCount, int tries) {
     }
 
     /** Cura por segundo; con {@code tag}, solo en zonas con esa etiqueta de contexto. */

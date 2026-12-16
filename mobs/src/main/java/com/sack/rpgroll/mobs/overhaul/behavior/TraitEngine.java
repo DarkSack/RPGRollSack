@@ -2,6 +2,7 @@ package com.sack.rpgroll.mobs.overhaul.behavior;
 
 import com.sack.rpgroll.mobs.integration.ModelsIntegration;
 import com.sack.rpgroll.mobs.overhaul.spawn.MobContextTags;
+import com.sack.rpgroll.mobs.overhaul.spawn.PerformanceSettings;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime;
 
@@ -27,7 +28,7 @@ import java.util.Set;
 /**
  * Reparte lo que pasa a los rasgos de cada variante, vengan de {@code traits/*.yml} o de otro
  * plugin, y lleva dos ajustes de explosión que van en {@code stats}: {@code explosion_radius}
- * (multiplicador ≤ 1: ninguna variante explota más que la vanilla) y {@code block_damage: 0}
+ * (multiplicador, hasta {@code max-explosion-radius} de {@code performance.yml}) y {@code block_damage: 0}
  * (no rompe bloques).
  */
 public class TraitEngine implements TraitReactions, Listener {
@@ -37,11 +38,17 @@ public class TraitEngine implements TraitReactions, Listener {
     private final TraitManager yaml;
     private final Map<String, TraitReactions> code = new HashMap<>();
     private final Map<String, List<TraitReactions>> cache = new HashMap<>();
+    private double maxExplosionRadius = PerformanceSettings.DEFAULTS.maxExplosionRadius();
 
     public TraitEngine(VariantRuntime runtime, MobContextTags contextTags, TraitManager yaml) {
         this.runtime = runtime;
         this.contextTags = contextTags;
         this.yaml = yaml;
+    }
+
+    /** Tope de {@code explosion_radius} ({@code performance.yml}). */
+    public void maxExplosionRadius(double multiplier) {
+        this.maxExplosionRadius = multiplier;
     }
 
     /** Rasgo en código; si hay un archivo con el mismo id, manda el código. */
@@ -175,7 +182,7 @@ public class TraitEngine implements TraitReactions, Listener {
         runtime.variantOf(entity).ifPresent(variant -> {
             Double radius = variant.stats().get("explosion_radius");
             if (radius != null && radius > 0) {
-                event.setRadius(event.getRadius() * (float) Math.min(1.0, radius));
+                event.setRadius(event.getRadius() * (float) Math.min(maxExplosionRadius, radius));
             }
         });
     }

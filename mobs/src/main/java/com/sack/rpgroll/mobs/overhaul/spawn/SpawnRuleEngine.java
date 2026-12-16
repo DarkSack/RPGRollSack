@@ -40,7 +40,6 @@ import java.util.function.Supplier;
  */
 public final class SpawnRuleEngine implements Listener {
 
-    private static final int EXTRA_SPAWN_TRIES = 8;
 
     private final VariantManager variants;
     private final Supplier<VanillaEntityCatalog> catalog;
@@ -149,9 +148,11 @@ public final class SpawnRuleEngine implements Listener {
 
         boolean hasDefinition = instances.isRpgMob(entity);
         boolean hasVariant = applier.variantId(entity).isPresent();
-        boolean tamed = entity instanceof Tameable tameable && tameable.isTamed();
-        boolean playerNamed = VariantEligibility.playerNamed(entity.customName() != null, hasDefinition, hasVariant);
-        EntitySupport support = catalog.get().support(entity.getType().name());
+        VanillaEntityCatalog types = catalog.get();
+        boolean tamed = types.protects("TAMED") && entity instanceof Tameable tameable && tameable.isTamed();
+        boolean playerNamed = types.protects("NAMED")
+                && VariantEligibility.playerNamed(entity.customName() != null, hasDefinition, hasVariant);
+        EntitySupport support = types.support(entity.getType().name());
 
         return VariantEligibility.eligible(tamed, playerNamed, hasDefinition, hasVariant, support);
     }
@@ -233,12 +234,12 @@ public final class SpawnRuleEngine implements Listener {
         }
     }
 
-    private static Optional<Location> findSpot(Location near, int radius) {
+    private Optional<Location> findSpot(Location near, int radius) {
 
         World world = near.getWorld();
         ThreadLocalRandom random = ThreadLocalRandom.current();
 
-        for (int attempt = 0; attempt < EXTRA_SPAWN_TRIES; attempt++) {
+        for (int attempt = 0; attempt < caps.settings().extraSpawnTries(); attempt++) {
 
             int x = near.getBlockX() + random.nextInt(-radius, radius + 1);
             int z = near.getBlockZ() + random.nextInt(-radius, radius + 1);

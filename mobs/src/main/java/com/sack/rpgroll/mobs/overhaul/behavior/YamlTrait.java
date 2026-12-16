@@ -194,7 +194,7 @@ public final class YamlTrait implements TraitReactions {
     private static void leapIfBlocked(LivingEntity entity, LivingEntity target, TraitDefinition.Leap leap) {
 
         Vector toward = target.getLocation().toVector().subtract(entity.getLocation().toVector()).setY(0);
-        if (toward.lengthSquared() < 4) {
+        if (toward.lengthSquared() < leap.minDistance() * leap.minDistance()) {
             return;
         }
         toward.normalize();
@@ -215,7 +215,7 @@ public final class YamlTrait implements TraitReactions {
         Location from = entity.getLocation();
         int farthest = Math.max(blink.minDistance(), blink.maxDistance());
 
-        for (int attempt = 0; attempt < 8; attempt++) {
+        for (int attempt = 0; attempt < blink.tries(); attempt++) {
             double angle = random.nextDouble(Math.PI * 2);
             int distance = random.nextInt(blink.minDistance(), farthest + 1);
             int x = from.getBlockX() + (int) Math.round(Math.cos(angle) * distance);
@@ -225,7 +225,8 @@ public final class YamlTrait implements TraitReactions {
                 if (feet.getRelative(0, -1, 0).getType().isSolid() && feet.isPassable() && !feet.isLiquid()
                         && feet.getRelative(0, 1, 0).isPassable()) {
                     if (blink.particle() != null && blink.particle().getDataType() == Void.class) {
-                        from.getWorld().spawnParticle(blink.particle(), from, 20, 0.3, 0.6, 0.3, 0.1);
+                        from.getWorld().spawnParticle(blink.particle(), from, blink.particleCount(), 0.3, 0.6, 0.3,
+                                0.1);
                     }
                     entity.teleport(new Location(from.getWorld(), x + 0.5, y, z + 0.5, from.getYaw(),
                             from.getPitch()));

@@ -138,7 +138,8 @@ public final class OverhaulCommand {
                 .toList();
 
         List<String> problems = new ArrayList<>(OverhaulValidator.validate(overhaul.variants().getAll(), behaviorIds,
-                lootIds, actions, overhaul.traits().ids(), overhaul.catalog().get(), serverTypes));
+                lootIds, actions, overhaul.traits().ids(), overhaul.catalog().get(), serverTypes,
+                overhaul.caps().settings().maxExplosionRadius()));
         problems.addAll(OverhaulValidator.validateBehaviors(overhaul.behaviors().getAll(), actions));
         problems.addAll(OverhaulValidator.validateTraits(overhaul.traits().definitions(),
                 effect -> YamlTrait.effect(effect) != null, tag -> YamlTrait.tag(tag) != null));

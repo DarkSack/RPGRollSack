@@ -26,8 +26,6 @@ import java.util.function.Predicate;
  */
 public final class VariantTicker implements Runnable {
 
-    private static final long PERIODIC_INTERVAL_MILLIS = 3000;
-
     private final VariantRuntime runtime;
     private final VariantHooks hooks;
     private final SpawnCaps caps;
@@ -105,7 +103,7 @@ public final class VariantTicker implements Runnable {
 
         long now = System.currentTimeMillis();
         VariantState state = hooks.state(living);
-        if (state.periodicDue(PERIODIC_INTERVAL_MILLIS, now)) {
+        if (state.periodicDue((long) (caps.settings().periodicEverySeconds() * 1000), now)) {
             state.markPeriodic(now);
             if (periodicSkills) {
                 hooks.run(MobTrigger.PERIODIC, living, v, near);

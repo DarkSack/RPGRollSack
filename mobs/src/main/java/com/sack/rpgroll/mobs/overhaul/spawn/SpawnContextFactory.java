@@ -33,11 +33,10 @@ import java.util.function.Supplier;
  */
 public final class SpawnContextFactory {
 
-    private static final int PLAYER_LEVEL_RANGE = 64;
-
     private final MobContextTags contextTags;
     private Set<String> wantedBiomeTags = Set.of();
     private final Map<String, Set<String>> biomeTagCache = new HashMap<>();
+    private int playerLevelRange = PerformanceSettings.DEFAULTS.playerLevelRange();
 
     public SpawnContextFactory(MobContextTags contextTags) {
         this.contextTags = contextTags;
@@ -47,6 +46,11 @@ public final class SpawnContextFactory {
     public void wantedBiomeTags(Set<String> tags) {
         this.wantedBiomeTags = Set.copyOf(tags);
         biomeTagCache.clear();
+    }
+
+    /** Distancia (bloques) a la que cuenta el nivel del jugador más cercano. */
+    public void playerLevelRange(int blocks) {
+        this.playerLevelRange = blocks;
     }
 
     public SpawnContext of(String entityType, String reason, Location location) {
@@ -150,10 +154,10 @@ public final class SpawnContextFactory {
         return false;
     }
 
-    private static int playerLevel(Location location) {
+    private int playerLevel(Location location) {
 
         Player nearest = null;
-        double best = PLAYER_LEVEL_RANGE * PLAYER_LEVEL_RANGE;
+        double best = (double) playerLevelRange * playerLevelRange;
         for (Player player : location.getWorld().getPlayers()) {
             double d = player.getLocation().distanceSquared(location);
             if (d <= best) {

@@ -6,9 +6,11 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Registro de tipos vanilla leído de {@code vanilla-entities.yml}. Un tipo
@@ -20,21 +22,32 @@ public final class VanillaEntityCatalog {
     private record Entry(EntitySupport support, String reason) {
     }
 
-    private final Map<String, Entry> entries;
+    /** Clave del archivo que no es un tipo: qué criaturas no se tocan nunca. */
+    private static final String PROTECT = "protect";
+    private static final Set<String> PROTECTED_BY_DEFAULT = Set.of("TAMED", "NAMED");
 
-    private VanillaEntityCatalog(Map<String, Entry> entries) {
+    private final Map<String, Entry> entries;
+    private final Set<String> protect;
+
+    private VanillaEntityCatalog(Map<String, Entry> entries, Set<String> protect) {
         this.entries = Map.copyOf(entries);
+        this.protect = Set.copyOf(protect);
     }
 
     public static VanillaEntityCatalog empty() {
-        return new VanillaEntityCatalog(Map.of());
+        return new VanillaEntityCatalog(Map.of(), PROTECTED_BY_DEFAULT);
     }
 
     public static VanillaEntityCatalog parse(YamlConfiguration config) {
 
         Map<String, Entry> entries = new HashMap<>();
 
+        Set<String> protect = new HashSet<>();
+        config.getStringList(PROTECT).forEach(what -> protect.add(normalize(what)));
         for (String key : config.getKeys(false)) {
+            if (key.equals(PROTECT)) {
+                continue;
+            }
 
             ConfigurationSection section = config.getConfigurationSection(key);
             String rawSupport = section != null ? section.getString("support", "excluded") : config.getString(key);
@@ -50,7 +63,12 @@ public final class VanillaEntityCatalog {
             entries.put(normalize(key), new Entry(support, reason));
         }
 
-        return new VanillaEntityCatalog(entries);
+        return new VanillaEntityCatalog(entries, config.isSet(PROTECT) ? protect : PROTECTED_BY_DEFAULT);
+    }
+
+    /** {@code TAMED} (mascotas) y {@code NAMED} (con nombre puesto por un jugador): nunca reciben variante. */
+    public boolean protects(String what) {
+        return protect.contains(normalize(what));
     }
 
     public EntitySupport support(String type) {

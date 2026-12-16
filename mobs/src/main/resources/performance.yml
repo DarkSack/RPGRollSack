@@ -16,3 +16,12 @@ active-radius: 48
 max-mobs-per-tick: 40
 # Modelos FMM de variantes visibles como máximo cerca de un jugador; el resto usa el respaldo vanilla.
 max-modeled-near-player: 12
+
+# Las habilidades PERIODIC se intentan cada tantos segundos (su cooldown va aparte).
+periodic-every-seconds: 3
+# Sitios que prueba una aparición extra (spawn-rules/) antes de rendirse.
+extra-spawn-tries: 8
+# min-player-level y max-player-level miran al jugador más cercano dentro de esta distancia (bloques).
+player-level-range: 64
+# Tope de explosion_radius en las variantes: 1.0 = ninguna explota más que la vanilla.
+max-explosion-radius: 1.0
