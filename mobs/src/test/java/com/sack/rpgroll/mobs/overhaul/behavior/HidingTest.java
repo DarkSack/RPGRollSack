@@ -2,6 +2,7 @@ package com.sack.rpgroll.mobs.overhaul.behavior;
 
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import com.sack.rpgroll.mobs.core.MobTrigger;
+import com.sack.rpgroll.mobs.overhaul.action.TempBlocks;
 import com.sack.rpgroll.mobs.overhaul.variant.HideSettings;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime;
@@ -12,6 +13,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.BlockDisplay;
@@ -21,10 +23,12 @@ import org.bukkit.entity.Zombie;
 import org.bukkit.event.entity.EntityCombustByEntityEvent;
 import org.bukkit.event.entity.EntityCombustEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.world.EntitiesUnloadEvent;
 import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,7 +51,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -439,6 +445,192 @@ class HidingTest {
         hiding.run();
         assertFalse(hiding.hidden(zombie));
         verify(zombie, never()).setTarget(any());
+    }
+
+    // ============ Dentro de un bloque que ya estaba ============
+
+    private static final String TRUNK = AMBUSH.replace("[MOSS_BLOCK]", "[DIRT, GRASS_BLOCK]") + """
+            disguise: [BIRCH_LOG]
+            replace: {blocks: [BIRCH_LOG], height: 3, radius: 6, topped-by: [BIRCH_LEAVES], seconds: 10}
+            """;
+
+    private final TempBlocks temp = mock(TempBlocks.class);
+    private final Map<List<Integer>, Block> grid = new HashMap<>();
+
+    private Block at(int x, int y, int z) {
+        Block known = grid.get(List.of(x, y, z));
+        if (known != null) {
+            return known;
+        }
+        Block block = mock(Block.class);
+        grid.put(List.of(x, y, z), block);
+        when(block.getType()).thenReturn(y < 64 ? Material.GRASS_BLOCK : Material.AIR);
+        when(block.getLocation()).thenAnswer(i -> new Location(world, x, y, z));
+        when(block.getWorld()).thenReturn(world);
+        when(block.getRelative(anyInt(), anyInt(), anyInt())).thenAnswer(i ->
+                at(x + i.<Integer>getArgument(0), y + i.<Integer>getArgument(1), z + i.<Integer>getArgument(2)));
+        return block;
+    }
+
+    /** Un árbol de cuatro troncos, y la criatura en (0, 64, 0). */
+    private void trunkAt(int x, int z, Material top) {
+        for (int y = 64; y < 68; y++) {
+            when(at(x, y, z).getType()).thenReturn(Material.BIRCH_LOG);
+        }
+        when(at(x, 68, z).getType()).thenReturn(top);
+    }
+
+    private void forest() {
+        settings = settings(TRUNK);
+        hiding.tempBlocks(temp);
+        when(temp.mayTake(any(), any())).thenReturn(true);
+        when(world.isChunkLoaded(anyInt(), anyInt())).thenReturn(true);
+        exists("birch_log");
+        Location[] here = {new Location(world, 0.5, 64, 0.5)};
+        when(zombie.getLocation()).thenAnswer(i -> here[0].clone());
+        when(zombie.getEyeLocation()).thenAnswer(i -> here[0].clone().add(0, 1.7, 0));
+        when(zombie.teleport(any(Location.class))).thenAnswer(i -> {
+            here[0] = i.getArgument(0);
+            return true;
+        });
+        when(world.getBlockAt(any(Location.class))).thenAnswer(i -> {
+            Location l = i.getArgument(0);
+            return at(l.getBlockX(), l.getBlockY(), l.getBlockZ());
+        });
+        when(player.getEyeLocation()).thenAnswer(i -> player.getLocation().add(0, 1.6, 0));
+    }
+
+    private List<Block> trunk(int x, int z) {
+        return List.of(at(x, 64, z), at(x, 65, z), at(x, 66, z));
+    }
+
+    @Test
+    void itHidesInsideTheNearestTree() {
+        Map<Location, BlockDisplay> covers = covers();
+        forest();
+        trunkAt(5, 0, Material.BIRCH_LEAVES);
+        trunkAt(-3, 1, Material.BIRCH_LEAVES);
+        hide();
+        assertEquals(new Location(world, -2.5, 64, 1.5), zombie.getLocation());
+        assertEquals(Map.of(), covers);
+        verify(temp, never()).take(any(), anyLong());
+    }
+
+    @Test
+    void comingOutTakesThatPartOfTheTrunkAway() {
+        forest();
+        trunkAt(3, 0, Material.BIRCH_LEAVES);
+        hide();
+        hiding.reveal(zombie, player);
+        for (Block block : trunk(3, 0)) {
+            verify(temp).take(block, 200);
+        }
+        verify(temp, never()).take(eq(at(3, 67, 0)), anyLong());
+    }
+
+    /** El pilar de una casa no acaba en hojas. Sin árbol que valga, se tapa con lo suyo. */
+    @Test
+    void aPillarIsNotATree() {
+        Map<Location, BlockDisplay> covers = covers();
+        forest();
+        trunkAt(3, 0, Material.OAK_PLANKS);
+        hide();
+        assertEquals(0.5, zombie.getLocation().getX());
+        assertEquals(1, covers.size());
+    }
+
+    @Test
+    void aProtectedTreeIsLeftAlone() {
+        covers();
+        forest();
+        trunkAt(3, 0, Material.BIRCH_LEAVES);
+        when(temp.mayTake(any(), any())).thenReturn(false);
+        hide();
+        assertEquals(0.5, zombie.getLocation().getX());
+    }
+
+    @Test
+    void itDoesNotJumpIntoATreeNextToSomeone() {
+        covers();
+        forest();
+        trunkAt(5, 0, Material.BIRCH_LEAVES);
+        playerAt(7);
+        hide();
+        assertEquals(0.5, zombie.getLocation().getX());
+    }
+
+    @Test
+    void choppingItsTreeWakesIt() {
+        forest();
+        trunkAt(3, 0, Material.BIRCH_LEAVES);
+        hide();
+        when(at(3, 65, 0).getType()).thenReturn(Material.AIR);
+        hiding.run();
+        assertFalse(hiding.hidden(zombie));
+        verify(temp, never()).take(eq(at(3, 65, 0)), anyLong());
+        verify(temp).take(at(3, 64, 0), 200);
+    }
+
+    /** Desde dentro de un bloque no hay línea de visión: cuenta ver su tronco. */
+    @Test
+    void itNoticesWhoeverSeesItsTrunk() {
+        forest();
+        trunkAt(3, 0, Material.BIRCH_LEAVES);
+        hide();
+        when(zombie.hasLineOfSight(player)).thenReturn(false);
+        playerAt(6);
+        hiding.run();
+        assertTrue(hiding.hidden(zombie));
+
+        when(world.rayTraceBlocks(any(), any(), anyDouble(), any(), anyBoolean()))
+                .thenReturn(new RayTraceResult(new Vector(), at(3, 65, 0), BlockFace.EAST));
+        hiding.run();
+        assertFalse(hiding.hidden(zombie));
+    }
+
+    @Test
+    void itDoesNotSuffocateInThere() {
+        forest();
+        trunkAt(3, 0, Material.BIRCH_LEAVES);
+        hide();
+        EntityDamageEvent inside = suffocation();
+        hiding.onSuffocate(inside);
+        verify(inside).setCancelled(true);
+    }
+
+    /** Se guarda dentro del tronco: al cargar sale andando y lo roza con los ojos ya en el aire. */
+    @Test
+    void norWhileItWalksOutAfterARestart() {
+        forest();
+        assertEquals(Material.AIR, zombie.getEyeLocation().getBlock().getType());
+        EntityDamageEvent loading = suffocation();
+        hiding.onSuffocate(loading);
+        verify(loading).setCancelled(true);
+    }
+
+    @Test
+    void theOthersSuffocateAsUsual() {
+        EntityDamageEvent event = suffocation();
+        hiding.onSuffocate(event);
+        verify(event, never()).setCancelled(true);
+    }
+
+    @Test
+    void itDoesNotLoadChunksLookingForTrees() {
+        covers();
+        forest();
+        trunkAt(-3, 0, Material.BIRCH_LEAVES);
+        when(world.isChunkLoaded(-1, 0)).thenReturn(false);
+        hide();
+        assertEquals(0.5, zombie.getLocation().getX());
+        verify(at(-3, 64, 0), never()).getType();
+    }
+
+    private EntityDamageEvent suffocation() {
+        EntityDamageEvent event = mock(EntityDamageEvent.class);
+        when(event.getEntity()).thenReturn(zombie);
+        when(event.getCause()).thenReturn(EntityDamageEvent.DamageCause.SUFFOCATION);
+        return event;
     }
 
     /** Otro plugin la dejó sin IA: no es nuestra para despertarla después. */

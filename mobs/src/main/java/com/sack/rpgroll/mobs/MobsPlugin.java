@@ -226,6 +226,7 @@ public class MobsPlugin extends JavaPlugin {
                 task -> getServer().getScheduler().runTask(this, task));
         runtime.modelHook(hiddenEquipment::onModel);
         traits.hiding().triggers(hooks::run);
+        traits.hiding().tempBlocks(tempBlocks);
         spawns.filter((entity, variant) -> com.sack.rpgroll.mobs.overhaul.behavior.Restrictions.fits(entity,
                 traits.forbidden(variant)));
         hooks.traits(traits);
@@ -252,6 +253,7 @@ public class MobsPlugin extends JavaPlugin {
                 ANIMATION_TICK_INTERVAL, ANIMATION_TICK_INTERVAL);
         getServer().getScheduler().runTaskTimer(this, traits.hiding(), ANIMATION_TICK_INTERVAL,
                 ANIMATION_TICK_INTERVAL);
+        getServer().getScheduler().runTaskTimer(this, hiddenEquipment, 1L, 1L);
 
         // Barra de vida y bestiario: nombre de la variante desde lang (sin customName).
         var definitionName = healthBars.baseNameResolver();

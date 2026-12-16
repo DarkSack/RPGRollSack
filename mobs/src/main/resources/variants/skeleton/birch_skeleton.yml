@@ -9,7 +9,13 @@ spawn:
   reasons: [NATURAL]
 traits: [ambush]
 hide:                           # lo demás, en traits/ambush.yml
-  disguise: [BIRCH_LOG, BIRCH_LOG, BIRCH_LOG]
+  replace:                      # se mete en un abedul de verdad y, al salir, se lleva ese trozo de tronco un rato
+    blocks: [BIRCH_LOG]
+    height: 3
+    radius: 6                   # hasta dónde lo busca
+    topped-by: [BIRCH_LEAVES]   # solo árboles: un pilar de una casa no acaba en hojas
+    seconds: 10                 # lo que tarda en volver
+  disguise: [BIRCH_LOG, BIRCH_LOG, BIRCH_LOG]   # si no hay ninguno cerca
   particle-block: BIRCH_LEAVES
   particle-height: 3.2
   particle-spread: 0.5

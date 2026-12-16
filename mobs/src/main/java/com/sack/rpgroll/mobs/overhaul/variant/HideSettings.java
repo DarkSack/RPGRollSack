@@ -14,6 +14,7 @@ import java.util.Locale;
  *
  * @param onBlocks     materiales, {@code #etiquetas} o {@link #ANY}
  * @param disguise     bloques con los que se tapa, de abajo arriba, con sus estados: {@code snow[layers=3]}
+ * @param replace      o en vez de eso, dentro de bloques que ya estaban; {@code null} = no
  * @param needsModel   sin modelo 3D puesto no se esconde
  * @param returnAfter  segundos sin objetivo para volver a esconderse; 0 = no vuelve
  */
@@ -21,6 +22,7 @@ public record HideSettings(
         List<String> onBlocks,
         boolean inWater,
         List<String> disguise,
+        Replace replace,
         boolean needsModel,
         boolean still,
         boolean silent,
@@ -41,6 +43,34 @@ public record HideSettings(
 
     /** En {@code on-blocks}: cualquier bloque sólido. */
     public static final String ANY = "ANY";
+
+    /**
+     * Ocupa el sitio de una columna que ya estaba, como un tronco, y al salir se la lleva un rato.
+     *
+     * @param height   cuántos bloques, uno sobre otro
+     * @param radius   hasta dónde la busca
+     * @param toppedBy en qué tiene que acabar la columna (hojas: un árbol y no un pilar); vacío = en lo que sea
+     * @param seconds  lo que tardan en volver
+     */
+    public record Replace(List<String> blocks, int height, int radius, List<String> toppedBy, double seconds) {
+
+        static final Replace DEFAULTS = new Replace(List.of(), 1, 6, List.of(), 10);
+
+        public Replace {
+            blocks = List.copyOf(blocks);
+            toppedBy = List.copyOf(toppedBy);
+            radius = Math.min(radius, 12);
+        }
+
+        private static Replace from(ConfigurationSection s, Replace base) {
+            return new Replace(
+                    s.isSet("blocks") ? s.getStringList("blocks") : base.blocks(),
+                    Math.max(1, s.getInt("height", base.height())),
+                    s.getInt("radius", base.radius()),
+                    s.isSet("topped-by") ? s.getStringList("topped-by") : base.toppedBy(),
+                    s.getDouble("seconds", base.seconds()));
+        }
+    }
 
     /** Cómo sale de la emboscada. */
     public record Reveal(
@@ -69,7 +99,7 @@ public record HideSettings(
     }
 
     /** Lo que hacía {@code hide} en la 1.2.0. */
-    public static final HideSettings LEGACY = new HideSettings(List.of(), false, List.of(), false, false, false, true, false, 2,
+    public static final HideSettings LEGACY = new HideSettings(List.of(), false, List.of(), null, false, false, false, true, false, 2,
             null, null, null, 3, 0, 48, 0, 0.3, null, 10, 0);
 
     public HideSettings {
@@ -80,10 +110,13 @@ public record HideSettings(
     /** @param owner quién lo escribe ({@code rasgo 'burrow'}), para el mensaje de error */
     public static HideSettings from(ConfigurationSection s, HideSettings base, String owner) {
         ConfigurationSection reveal = s.getConfigurationSection("reveal");
+        ConfigurationSection replace = s.getConfigurationSection("replace");
         return new HideSettings(
                 s.isSet("on-blocks") ? s.getStringList("on-blocks") : base.onBlocks(),
                 s.getBoolean("in-water", base.inWater()),
                 s.isSet("disguise") ? s.getStringList("disguise") : base.disguise(),
+                replace == null ? base.replace()
+                        : Replace.from(replace, base.replace() == null ? Replace.DEFAULTS : base.replace()),
                 s.getBoolean("needs-model", base.needsModel()),
                 s.getBoolean("still", base.still()),
                 s.getBoolean("silent", base.silent()),

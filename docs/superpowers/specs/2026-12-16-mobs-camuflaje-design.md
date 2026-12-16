@@ -66,6 +66,7 @@ hide:
   on-blocks: [ANY]          # ANY = cualquier suelo sólido; o una lista, con etiquetas "#minecraft:sand"
   in-water: false           # true = solo en el fondo del agua
   disguise: []              # bloques del juego con los que se tapa, de abajo arriba
+  # replace: {blocks: [BIRCH_LOG], height: 3, radius: 6, topped-by: [BIRCH_LEAVES], seconds: 10}
   needs-model: true         # sin FreeMinecraftModels (o sin hueco de modelo) no se esconde
   still: true               # quieta: ni pasea, ni mira, ni busca objetivo
   silent: true
@@ -244,6 +245,9 @@ Nombres propios en `lang/` (es, en, pt_BR). Rareza en el bestiario: `uncommon`, 
 - El disfraz **no** es parte del modelo (cambio pedido por Sack al verlo en el cliente: «podrías usar las mismas texturas de
   los bloques vanilla»). Son bloques del juego dibujados por el plugin (`hide.disguise`), sin copiar archivos de Mojang. En
   `hide` el cuerpo se encoge dentro de ellos.
+- **`hide.replace`** (pedido por Sack: «que reemplazaran bloques, como el tronco de un árbol»). La criatura se mete en una
+  columna que ya estaba, sin tocarla. Solo al salir se lleva esos bloques, y vuelven a los segundos que diga el YAML. Así un
+  reinicio mientras espera no estropea ningún árbol.
 - Animaciones: `idle`, `walk`, `attack`, `hide`, `reveal`, `death`.
 - El bloque es idéntico a los de al lado con cualquier paquete de texturas, así que lo que hace justa la emboscada es la
   pista (partículas) y que el bloque esté donde no pega.

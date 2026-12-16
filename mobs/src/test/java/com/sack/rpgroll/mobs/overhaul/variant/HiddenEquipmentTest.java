@@ -3,6 +3,7 @@ package com.sack.rpgroll.mobs.overhaul.variant;
 import io.papermc.paper.event.entity.EntityEquipmentChangedEvent;
 import io.papermc.paper.event.player.PlayerTrackEntityEvent;
 
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Skeleton;
 import org.bukkit.inventory.EntityEquipment;
@@ -11,6 +12,7 @@ import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.MockedStatic;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -26,7 +28,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -96,6 +100,27 @@ class HiddenEquipmentTest {
         hidden.onChange(new EntityEquipmentChangedEvent(skeleton, Map.of()));
         nextTick();
         assertEmptyHands();
+    }
+
+    /** Desde 26.3, al tensar el arco el servidor lo vuelve a enseñar sin avisar con ningún evento. */
+    @Test
+    void emptyHandsEachTimeItDrawsItsBow() {
+        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(() -> Bukkit.getEntity(id)).thenReturn(skeleton);
+            hidden.run();
+            verify(player, never()).sendEquipmentChange(any(), anyMap());
+
+            when(skeleton.isHandRaised()).thenReturn(true);
+            hidden.run();
+            hidden.run();
+            assertEmptyHands();
+
+            when(skeleton.isHandRaised()).thenReturn(false);
+            hidden.run();
+            when(skeleton.isHandRaised()).thenReturn(true);
+            hidden.run();
+            verify(player, times(2)).sendEquipmentChange(eq(skeleton), anyMap());
+        }
     }
 
     @Test

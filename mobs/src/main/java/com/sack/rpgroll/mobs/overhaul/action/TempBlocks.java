@@ -2,9 +2,13 @@ package com.sack.rpgroll.mobs.overhaul.action;
 
 import com.destroystokyo.paper.event.block.BlockDestroyEvent;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.TileState;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -17,6 +21,7 @@ import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerHarvestBlockEvent;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.util.BoundingBox;
 
 import java.util.HashMap;
 import java.util.List;
@@ -25,12 +30,13 @@ import java.util.Map;
 /**
  * Bloques puestos por una habilidad durante unos segundos. Mientras existen no
  * dan objetos, no se mueven ni caen, y al apagar el servidor se retiran: nada
- * temporal se queda en el mundo.
+ * temporal se queda en el mundo. Y al revés: bloques que una criatura se lleva y vuelven.
  */
 public final class TempBlocks implements Listener {
 
     private final Plugin plugin;
     private final Map<Block, Material> placed = new HashMap<>();
+    private final Map<Block, BlockData> taken = new HashMap<>();
 
     public TempBlocks(Plugin plugin) {
         this.plugin = plugin;
@@ -53,12 +59,58 @@ public final class TempBlocks implements Listener {
 
     public void restoreAll() {
         List.copyOf(placed.keySet()).forEach(this::remove);
+        List.copyOf(taken.keySet()).forEach(this::giveBack);
     }
 
     private void remove(Block block) {
         Material material = placed.remove(block);
         if (material != null && block.getType() == material) {
             block.setType(Material.AIR, false);
+        }
+    }
+
+    // ============ Los que se llevan ============
+
+    /**
+     * Pregunta a los plugins de zonas protegidas; con {@code mob_griefing} apagado, nunca. Tampoco lo que guarda algo
+     * (cofres, colmenas): volvería vacío.
+     */
+    public boolean mayTake(Entity mob, Block block) {
+        if (!ExplosionScope.griefing(block.getWorld()) || block.getState(false) instanceof TileState) {
+            return false;
+        }
+        EntityChangeBlockEvent check = new EntityChangeBlockEvent(mob, block, Material.AIR.createBlockData());
+        Bukkit.getPluginManager().callEvent(check);
+        return !check.isCancelled();
+    }
+
+    /**
+     * Quita el bloque, sin soltar nada ni avisar a los de al lado, y lo devuelve a los {@code ticks}.
+     * shortcut: si el servidor se cae de golpe en esos segundos el hueco se queda; guardarlos en el chunk si molesta.
+     */
+    public void take(Block block, long ticks) {
+        taken.put(block, block.getBlockData());
+        block.setType(Material.AIR, false);
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> giveBackWhenFree(block), ticks);
+    }
+
+    /** Encima de alguien lo asfixiaría: espera a que se quite. */
+    private void giveBackWhenFree(Block block) {
+        if (!taken.containsKey(block)) {
+            return;
+        }
+        if (block.getWorld().getNearbyEntities(BoundingBox.of(block), LivingEntity.class::isInstance).isEmpty()) {
+            giveBack(block);
+        } else {
+            plugin.getServer().getScheduler().runTaskLater(plugin, () -> giveBackWhenFree(block), 20);
+        }
+    }
+
+    /** Lo que un jugador haya construido en el hueco se queda. */
+    private void giveBack(Block block) {
+        BlockData data = taken.remove(block);
+        if (data != null && block.isReplaceable()) {
+            block.setBlockData(data, false);
         }
     }
 

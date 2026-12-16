@@ -5,6 +5,8 @@ hide:
   on-blocks: [ANY]              # ANY = cualquier suelo sólido; o una lista: [STONE, "#minecraft:sand"]
   in-water: false               # true = solo en el fondo del agua
   disguise: []                  # bloques con los que se tapa, de abajo arriba: [BIRCH_LOG, BIRCH_LOG] o ["snow[layers=3]"]
+  # replace: {blocks: ["#minecraft:logs"], height: 3, radius: 6, topped-by: ["#minecraft:leaves"], seconds: 10}
+  #                           # se mete en bloques que ya estaban y, al salir, se los lleva un rato
   needs-model: true             # sin FreeMinecraftModels (o sin hueco de modelo) no se esconde
   still: true                   # quieta: ni pasea, ni mira, ni busca objetivo
   silent: true

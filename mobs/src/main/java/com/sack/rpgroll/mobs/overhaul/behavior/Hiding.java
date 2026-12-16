@@ -2,11 +2,13 @@ package com.sack.rpgroll.mobs.overhaul.behavior;
 
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import com.sack.rpgroll.mobs.core.MobTrigger;
+import com.sack.rpgroll.mobs.overhaul.action.TempBlocks;
 import com.sack.rpgroll.mobs.overhaul.variant.HideSettings;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime;
 
 import org.bukkit.Bukkit;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -34,9 +36,11 @@ import org.bukkit.event.world.EntitiesUnloadEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
@@ -75,12 +79,15 @@ public final class Hiding implements Listener, Runnable {
     private final LongSupplier clock;
     private final Map<UUID, Block> hidden = new HashMap<>();
     private final Map<UUID, List<BlockDisplay>> covers = new HashMap<>();
+    /** Las que están dentro de bloques que ya estaban, y cuáles. */
+    private final Map<UUID, List<Block>> inside = new HashMap<>();
     private final Map<UUID, Long> busySince = new HashMap<>();
     private final Map<UUID, Long> leavingUntil = new HashMap<>();
     private final Map<UUID, Long> settlingUntil = new HashMap<>();
     private final Map<List<String>, Set<Material>> blocks = new HashMap<>();
     private Triggers triggers = (trigger, entity, variant, target) -> {
     };
+    private TempBlocks temp;
     private boolean aligning;
 
     Hiding(VariantRuntime runtime, Function<VariantDefinition, HideSettings> settings, LongSupplier clock) {
@@ -91,6 +98,11 @@ public final class Hiding implements Listener, Runnable {
 
     public void triggers(Triggers triggers) {
         this.triggers = triggers;
+    }
+
+    /** Quien se lleva y devuelve los bloques de {@code replace}. */
+    public void tempBlocks(TempBlocks temp) {
+        this.temp = temp;
     }
 
     /** En emboscada ahora mismo. */
@@ -176,14 +188,75 @@ public final class Hiding implements Listener, Runnable {
             changed |= SOUND;
         }
         mob.getPersistentDataContainer().set(HIDDEN, PersistentDataType.BYTE, changed);
-        hidden.put(mob.getUniqueId(), mob.getLocation().getBlock());
         leavingUntil.remove(mob.getUniqueId());
 
-        if (hide.alignToBlock()) {
-            align(mob);
+        List<Block> column = column(mob, hide);
+        if (column != null) {
+            inside.put(mob.getUniqueId(), column);
+            align(mob, column.getFirst().getLocation());
+        } else {
+            if (hide.alignToBlock()) {
+                align(mob, mob.getLocation());
+            }
+            cover(mob, hide.disguise());
         }
-        cover(mob, hide.disguise());
+        hidden.put(mob.getUniqueId(), mob.getLocation().getBlock());
         triggers.run(MobTrigger.HIDE, mob, variant, null);
+    }
+
+    /** La columna más cercana cuyo sitio puede ocupar, de abajo arriba, o {@code null}. */
+    private List<Block> column(Mob mob, HideSettings hide) {
+
+        HideSettings.Replace replace = hide.replace();
+        if (replace == null || replace.blocks().isEmpty()) {
+            return null;
+        }
+
+        Block feet = mob.getLocation().getBlock();
+        int radius = replace.radius();
+        Map<List<Block>, Integer> columns = new HashMap<>();
+        for (int x = -radius; x <= radius; x++) {
+            for (int z = -radius; z <= radius; z++) {
+                if (x * x + z * z > radius * radius
+                        || !mob.getWorld().isChunkLoaded((feet.getX() + x) >> 4, (feet.getZ() + z) >> 4)) {
+                    continue;
+                }
+                for (int y = -2; y <= 2; y++) {
+                    List<Block> column = columnFrom(feet.getRelative(x, y, z), hide);
+                    if (column != null) {
+                        columns.put(column, x * x + y * y + z * z);
+                    }
+                }
+            }
+        }
+        return columns.entrySet().stream().sorted(Comparator.comparingInt(Map.Entry::getValue)).map(Map.Entry::getKey)
+                .filter(column -> !hidden.containsValue(column.getFirst())
+                        && nobodyNear(column.getFirst().getLocation().add(0.5, 0, 0.5), hide.reveal().distance())
+                        && column.stream().allMatch(block -> temp.mayTake(mob, block)))
+                .findFirst().orElse(null);
+    }
+
+    /** {@code base} es el pie de una columna entera, apoyada y acabada en lo que toca; si no, {@code null}. */
+    private List<Block> columnFrom(Block base, HideSettings hide) {
+
+        HideSettings.Replace replace = hide.replace();
+        Block below = base.getRelative(0, -1, 0);
+        if (!fits(base, replace.blocks()) || fits(below, replace.blocks()) || !fits(below, hide.onBlocks())) {
+            return null;
+        }
+        List<Block> column = new ArrayList<>();
+        Block top = base;
+        while (column.size() < 40 && fits(top, replace.blocks())) {
+            column.add(top);
+            top = top.getRelative(0, 1, 0);
+        }
+        return column.size() < replace.height() || !replace.toppedBy().isEmpty() && !fits(top, replace.toppedBy())
+                ? null : List.copyOf(column.subList(0, replace.height()));
+    }
+
+    private static boolean nobodyNear(Location at, double distance) {
+        return at.getWorld().getPlayers().stream().noneMatch(player -> attackable(player)
+                && player.getLocation().distanceSquared(at) <= distance * distance);
     }
 
     /** Bloques de verdad, uno sobre otro: cada jugador los ve con su paquete. No se guardan con el chunk. */
@@ -207,15 +280,15 @@ public final class Hiding implements Listener, Runnable {
     /** Ya no está escondida: ni ella ni sus bloques. */
     private void uncover(UUID id) {
         hidden.remove(id);
+        inside.remove(id);
         List<BlockDisplay> cover = covers.remove(id);
         if (cover != null) {
             cover.forEach(BlockDisplay::remove);
         }
     }
 
-    private void align(Mob mob) {
-        Location at = mob.getLocation();
-        float yaw = Math.round(at.getYaw() / 90) * 90f;
+    private void align(Mob mob, Location at) {
+        float yaw = Math.round(mob.getLocation().getYaw() / 90) * 90f;
         aligning = true;
         try {
             mob.teleport(new Location(at.getWorld(), at.getBlockX() + 0.5, at.getY(), at.getBlockZ() + 0.5, yaw, 0));
@@ -279,7 +352,8 @@ public final class Hiding implements Listener, Runnable {
             HideSettings hide = runtime.variantOf(mob).map(settings).orElse(null);
             if (hide == null || hide.reveal() == null) {
                 recover(mob);
-            } else if (!inPlace(mob, hide) || !mob.getLocation().getBlock().equals(hidden.get(id))) {
+            } else if (!inPlace(mob, hide) || !mob.getLocation().getBlock().equals(hidden.get(id))
+                    || !intact(id, hide)) {
                 reveal(mob, null);
             } else {
                 Player prey = prey(mob, hide.reveal());
@@ -290,8 +364,26 @@ public final class Hiding implements Listener, Runnable {
         }
     }
 
+    /** Nadie ha tocado los bloques en los que está metida. */
+    private boolean intact(UUID id, HideSettings hide) {
+        return inside.getOrDefault(id, List.of()).stream()
+                .allMatch(block -> hide.replace() != null && fits(block, hide.replace().blocks()));
+    }
+
+    /** Desde dentro de un bloque no hay línea de visión: cuenta que vea el bloque. */
+    private boolean sees(Mob mob, Player player) {
+        List<Block> column = inside.get(mob.getUniqueId());
+        if (column == null) {
+            return mob.hasLineOfSight(player);
+        }
+        Location eyes = player.getEyeLocation();
+        Vector toward = mob.getEyeLocation().toVector().subtract(eyes.toVector());
+        RayTraceResult hit = mob.getWorld().rayTraceBlocks(eyes, toward, toward.length(), FluidCollisionMode.NEVER, true);
+        return hit != null && column.contains(hit.getHitBlock());
+    }
+
     /** El jugador más cercano que la haría salir, o {@code null}. */
-    private static Player prey(Mob mob, HideSettings.Reveal reveal) {
+    private Player prey(Mob mob, HideSettings.Reveal reveal) {
 
         Player nearest = null;
         double best = Double.MAX_VALUE;
@@ -301,7 +393,7 @@ public final class Hiding implements Listener, Runnable {
             double reach = player.isSneaking() ? reveal.sneakingDistance() : reveal.distance();
             double distance = player.getLocation().distanceSquared(at);
             if (distance <= reach * reach && distance < best && attackable(player)
-                    && (!reveal.lineOfSight() || mob.hasLineOfSight(player))) {
+                    && (!reveal.lineOfSight() || sees(mob, player))) {
                 best = distance;
                 nearest = player;
             }
@@ -322,6 +414,7 @@ public final class Hiding implements Listener, Runnable {
         }
 
         UUID id = entity.getUniqueId();
+        List<Block> column = inside.getOrDefault(id, List.of());
         recover(entity);
         busySince.put(id, clock.getAsLong());
 
@@ -329,6 +422,10 @@ public final class Hiding implements Listener, Runnable {
             HideSettings hide = settings.apply(variant);
             if (hide == null || hide.reveal() == null) {
                 return;
+            }
+            if (hide.replace() != null) {
+                column.stream().filter(block -> fits(block, hide.replace().blocks()))
+                        .forEach(block -> temp.take(block, (long) (hide.replace().seconds() * 20)));
             }
             HideSettings.Reveal reveal = hide.reveal();
             if (reveal.animation() != null) {
@@ -435,6 +532,16 @@ public final class Hiding implements Listener, Runnable {
         }
     }
 
+    /** La que se mete en bloques no se asfixia nunca: tampoco recién cargada, saliendo a pie de su tronco. */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onSuffocate(EntityDamageEvent event) {
+        if (event.getCause() == EntityDamageEvent.DamageCause.SUFFOCATION
+                && event.getEntity() instanceof LivingEntity entity
+                && runtime.variantOf(entity).map(settings).map(HideSettings::replace).isPresent()) {
+            event.setCancelled(true);
+        }
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDamage(EntityDamageEvent event) {
 
@@ -493,12 +600,12 @@ public final class Hiding implements Listener, Runnable {
     /** El bloque de debajo, o el propio si se hunde en él (barro, arena de almas, nieve en capas). */
     private boolean onItsBlock(Mob mob, HideSettings hide) {
         Block feet = mob.getLocation().getBlock();
-        return fits(feet.getRelative(0, -1, 0), hide) || fits(feet, hide);
+        return fits(feet.getRelative(0, -1, 0), hide.onBlocks()) || fits(feet, hide.onBlocks());
     }
 
-    private boolean fits(Block block, HideSettings hide) {
-        return hide.onBlocks().contains(HideSettings.ANY) ? block.isSolid()
-                : blocks.computeIfAbsent(hide.onBlocks(), Hiding::resolve).contains(block.getType());
+    private boolean fits(Block block, List<String> names) {
+        return names.contains(HideSettings.ANY) ? block.isSolid()
+                : blocks.computeIfAbsent(names, Hiding::resolve).contains(block.getType());
     }
 
     private static Set<Material> resolve(List<String> names) {

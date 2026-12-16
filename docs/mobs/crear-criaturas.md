@@ -70,6 +70,7 @@ que **solo cambia las claves que escribe**. `traits/ambush.yml` trae todas las c
 | `on-blocks` | Suelos donde se esconde; `[ANY]` es cualquiera sólido | no se esconde |
 | `in-water` | Solo en el fondo del agua | `false` |
 | `disguise` | Bloques con los que se tapa, de abajo arriba: `[BIRCH_LOG, BIRCH_LOG]`, `["snow[layers=3]"]`. Necesita `reveal` | no se tapa |
+| `replace` | Se mete en bloques que ya estaban, como el tronco de un árbol. Necesita `reveal` | no |
 | `needs-model` | Sin modelo no se esconde | `false` |
 | `still` | Se queda quieta y sin sentidos. Necesita `reveal` | `false` |
 | `burns-in-day` | Arde al sol escondida | `true` |
@@ -82,6 +83,22 @@ que **solo cambia las claves que escribe**. `traits/ambush.yml` trae todas las c
 Los bloques de `disguise` son los del juego, dibujados solo mientras está escondida: cada jugador los ve con su paquete de
 texturas y no se pueden romper ni chocan. Usa los que no cambian de color con el bioma (la hierba y las hojas de roble
 saldrían con el color por defecto). Si empujan a la criatura fuera de su bloque, sale.
+
+Con `replace` busca cerca una columna de esos bloques y ocupa su sitio. Mientras espera no toca nada: el árbol está entero y
+se puede talar, lo que la despierta. Al salir, ese trozo desaparece y vuelve a los pocos segundos. Si no hay ninguna que
+valga, usa `disguise`.
+
+| Clave de `replace` | Qué hace | Por defecto |
+|---|---|---|
+| `blocks` | De qué bloques: nombres o etiquetas (`"#minecraft:logs"`) | obligatorio |
+| `height` | Cuántos, uno sobre otro. Que tape a la criatura entera | 1 |
+| `radius` | Hasta qué distancia busca (máximo 12) | 6 |
+| `topped-by` | En qué acaba la columna. Con hojas solo valen árboles, no los pilares de una casa | en lo que sea |
+| `seconds` | Lo que tarda en volver | 10 |
+
+Debajo de la columna tiene que haber un bloque de `on-blocks`. La criatura con `replace` no se asfixia. Respeta las zonas protegidas y `mob_griefing`, no coge nada
+que guarde objetos (cofres, colmenas), espera a que no haya nadie en el hueco para devolver los bloques y no pisa lo que un
+jugador construya ahí. Al apagar el servidor los devuelve todos; si se cae de golpe en esos segundos, el hueco se queda.
 
 Lo que pasa al salir y al esconderse son habilidades con los disparadores `REVEAL` y `HIDE`:
 

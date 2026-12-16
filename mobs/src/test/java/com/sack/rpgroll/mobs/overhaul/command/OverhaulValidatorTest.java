@@ -161,6 +161,15 @@ class OverhaulValidatorTest {
     }
 
     @Test
+    void aReplaceThatWouldNeverWorkReported() {
+        List<String> problems = hides("hide: {on-blocks: [ANY], replace: {blocks: [PIEDRAA], topped-by: [ARENAA]}}\n");
+        assertEquals(3, problems.size(), problems.toString());
+        assertTrue(problems.stream().anyMatch(p -> p.contains("PIEDRAA")));
+        assertTrue(problems.stream().anyMatch(p -> p.contains("ARENAA")));
+        assertTrue(problems.stream().anyMatch(p -> p.contains("'reveal'")));
+    }
+
+    @Test
     void unknownBlocksInTheVariantsOwnHideReported() {
         List<String> problems = hides("hide: {on-blocks: [STONE, PIEDRAA, \"#minecraft:sand\", \"#minecraft:arena\"]}\n");
         assertEquals(2, problems.size(), problems.toString());

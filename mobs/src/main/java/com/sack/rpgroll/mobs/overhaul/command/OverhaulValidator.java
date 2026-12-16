@@ -161,7 +161,7 @@ public final class OverhaulValidator {
                 }
             }
             if (trait.hide() != null) {
-                problems.addAll(unknownBlocks(at, trait.hide(), tagExists));
+                problems.addAll(unknownBlocks(at, trait.hide().onBlocks(), tagExists));
             }
         }
         return problems;
@@ -180,15 +180,19 @@ public final class OverhaulValidator {
             String at = "variante " + v.id() + ": ";
             // Los bloques que hereda ya los revisa validateTraits.
             if (v.rules().hide() != null && v.rules().hide().isSet("on-blocks")) {
-                problems.addAll(unknownBlocks(at, hide, tagExists));
+                problems.addAll(unknownBlocks(at, hide.onBlocks(), tagExists));
+            }
+            if (hide.replace() != null) {
+                problems.addAll(unknownBlocks(at, hide.replace().blocks(), tagExists));
+                problems.addAll(unknownBlocks(at, hide.replace().toppedBy(), tagExists));
             }
             if (hide.still() && hide.reveal() == null) {
                 problems.add(at + "se esconde quieta (still) y sin 'reveal' no saldría nunca");
             }
             hide.disguise().stream().filter(block -> !blockExists.test(block))
                     .forEach(block -> problems.add(at + "el bloque de su disfraz '" + block + "' no existe"));
-            if (!hide.disguise().isEmpty() && hide.reveal() == null) {
-                problems.add(at + "el disfraz ('disguise') solo se pone en una emboscada: falta 'reveal'");
+            if ((!hide.disguise().isEmpty() || hide.replace() != null) && hide.reveal() == null) {
+                problems.add(at + "'disguise' y 'replace' solo valen en una emboscada: falta 'reveal'");
             }
             if (hide.needsModel() && v.model().modelEngineId() == null) {
                 problems.add(at + "no se esconderá: su escondite pide modelo (needs-model) y no tiene 'model.id'");
@@ -197,8 +201,8 @@ public final class OverhaulValidator {
         return problems;
     }
 
-    private static List<String> unknownBlocks(String at, HideSettings hide, Predicate<String> tagExists) {
-        return hide.onBlocks().stream().filter(block -> !block.equalsIgnoreCase(HideSettings.ANY))
+    private static List<String> unknownBlocks(String at, List<String> blocks, Predicate<String> tagExists) {
+        return blocks.stream().filter(block -> !block.equalsIgnoreCase(HideSettings.ANY))
                 .filter(block -> block.startsWith("#") ? !tagExists.test(block) : Material.matchMaterial(block) == null)
                 .map(block -> at + "el bloque '" + block + "' no existe").toList();
     }
