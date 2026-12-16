@@ -2,7 +2,6 @@ package com.sack.rpgroll.mobs.overhaul.behavior;
 
 import com.sack.rpgroll.mobs.engine.ScriptedDamage;
 import com.sack.rpgroll.mobs.overhaul.spawn.MobContextTags;
-import com.sack.rpgroll.mobs.overhaul.variant.HideSettings;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 
 import org.bukkit.Bukkit;
@@ -15,7 +14,6 @@ import org.bukkit.Tag;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
-import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Creeper;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
@@ -28,9 +26,7 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
-import java.util.EnumSet;
 import java.util.Locale;
-import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** Lo que hace en juego un {@link TraitDefinition}: cada parte presente, con los números de su archivo. */
@@ -40,7 +36,6 @@ public final class YamlTrait implements TraitReactions {
 
     private final TraitDefinition trait;
     private final MobContextTags contextTags;
-    private Set<Material> hideBlocks;
 
     YamlTrait(TraitDefinition trait, MobContextTags contextTags) {
         this.trait = trait;
@@ -99,18 +94,7 @@ public final class YamlTrait implements TraitReactions {
     }
 
     @Override
-    public String animation(LivingEntity entity, VariantDefinition variant) {
-        return trait.hide() != null && hidden(entity) ? trait.hide().animation() : null;
-    }
-
-    @Override
     public void onTick(LivingEntity entity, VariantDefinition variant) {
-
-        if (trait.hide() != null && hidden(entity)) {
-            // Al fijar objetivo deja de renovarse y sale en ≤ 2 s.
-            entity.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 40, 0, true, false));
-            show(entity, trait.hide().particle(), trait.hide().particleBlock(), 0, 3);
-        }
 
         if (trait.leap() != null && entity instanceof Mob mob && mob.getTarget() != null && entity.isOnGround()) {
             leapIfBlocked(entity, mob.getTarget(), trait.leap());
@@ -131,7 +115,7 @@ public final class YamlTrait implements TraitReactions {
         }
 
         if (trait.trail() != null && entity.getVelocity().lengthSquared() > 0.001) {
-            show(entity, trait.trail().particle(), null, 0.2, trait.trail().count());
+            show(entity, trait.trail().particle(), 0.2, trait.trail().count());
         }
     }
 
@@ -142,26 +126,10 @@ public final class YamlTrait implements TraitReactions {
 
     // ============ Ayudantes ============
 
-    private static void show(LivingEntity entity, Particle particle, Material block, double height, int count) {
-        if (particle == null) {
-            return;
+    private static void show(LivingEntity entity, Particle particle, double height, int count) {
+        if (particle != null && particle.getDataType() == Void.class) {
+            entity.getWorld().spawnParticle(particle, entity.getLocation().add(0, height, 0), count, 0.3, 0.1, 0.3, 0);
         }
-        Location at = entity.getLocation().add(0, height, 0);
-        if (particle.getDataType() == Void.class) {
-            entity.getWorld().spawnParticle(particle, at, count, 0.3, 0.1, 0.3, 0);
-        } else if (block != null && particle.getDataType() == BlockData.class) {
-            entity.getWorld().spawnParticle(particle, at, count, 0.3, 0.05, 0.3, block.createBlockData());
-        }
-    }
-
-    private boolean hidden(LivingEntity entity) {
-        if (entity instanceof Mob mob && mob.getTarget() != null) {
-            return false;
-        }
-        if (hideBlocks == null) {
-            hideBlocks = resolve(trait.hide());
-        }
-        return hideBlocks.contains(entity.getLocation().getBlock().getRelative(0, -1, 0).getType());
     }
 
     /** {@code null} si no existe. */
@@ -175,21 +143,6 @@ public final class YamlTrait implements TraitReactions {
     public static Tag<Material> tag(String name) {
         NamespacedKey key = NamespacedKey.fromString(name.substring(1).toLowerCase(Locale.ROOT));
         return key == null ? null : Bukkit.getTag(Tag.REGISTRY_BLOCKS, key, Material.class);
-    }
-
-    private static Set<Material> resolve(HideSettings hide) {
-        Set<Material> blocks = EnumSet.noneOf(Material.class);
-        for (String name : hide.onBlocks()) {
-            if (name.startsWith("#")) {
-                Tag<Material> tag = tag(name);
-                if (tag != null) {
-                    blocks.addAll(tag.getValues());
-                }
-            } else if (Material.matchMaterial(name) != null) {
-                blocks.add(Material.matchMaterial(name));
-            }
-        }
-        return blocks;
     }
 
     private static void leapIfBlocked(LivingEntity entity, LivingEntity target, TraitDefinition.Leap leap) {

@@ -2,6 +2,7 @@ package com.sack.rpgroll.mobs.overhaul.behavior;
 
 import com.sack.rpgroll.mobs.integration.ModelsIntegration;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
+import com.sack.rpgroll.mobs.overhaul.variant.VariantRules;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime;
 
 import org.bukkit.Bukkit;
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -31,6 +33,7 @@ class VariantAnimatorTest {
     private final Creeper creeper = mock(Creeper.class);
     private final VariantRuntime runtime = mock(VariantRuntime.class);
     private final TraitEngine traits = mock(TraitEngine.class);
+    private final Hiding hiding = mock(Hiding.class);
     private final VariantDefinition variant = mock(VariantDefinition.class);
     private final VariantAnimator animator = new VariantAnimator(runtime, traits);
 
@@ -44,6 +47,8 @@ class VariantAnimatorTest {
         bukkit.when(() -> Bukkit.getEntity(id)).thenReturn(creeper);
         when(creeper.getUniqueId()).thenReturn(id);
         when(runtime.modeled()).thenReturn(Set.of(id));
+        when(variant.rules()).thenReturn(VariantRules.NONE);
+        when(traits.hiding()).thenReturn(hiding);
         when(runtime.variantOf(creeper)).thenReturn(Optional.of(variant));
         models.when(() -> ModelsIntegration.overlay(any(), anyString(), anyBoolean())).thenReturn(true);
     }
@@ -87,5 +92,21 @@ class VariantAnimatorTest {
         when(traits.animation(creeper, variant)).thenReturn("burrow");
         fuse(0, 2);
         models.verify(() -> ModelsIntegration.overlay(creeper, "fuse", false));
+    }
+
+    @Test
+    void theRevealAnimationDoesNotLoop() {
+        when(traits.animation(creeper, variant)).thenReturn("hide", "reveal", null);
+        when(hiding.once(creeper)).thenReturn(false, true);
+        fuse(0, 0, 0);
+        models.verify(() -> ModelsIntegration.overlay(creeper, "hide", true));
+        models.verify(() -> ModelsIntegration.overlay(creeper, "reveal", false));
+    }
+
+    @Test
+    void aModelCanNameItsFuseOtherwise() {
+        when(variant.rules()).thenReturn(new VariantRules(null, Set.of(), Set.of(), true, Map.of("fuse", "hinchar")));
+        fuse(0, 2);
+        models.verify(() -> ModelsIntegration.overlay(creeper, "hinchar", false));
     }
 }

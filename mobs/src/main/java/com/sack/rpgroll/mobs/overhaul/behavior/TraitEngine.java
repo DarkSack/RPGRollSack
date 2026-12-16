@@ -46,12 +46,19 @@ public class TraitEngine implements TraitReactions, Listener {
     private final Map<String, List<TraitReactions>> cache = new HashMap<>();
     private final Map<String, Optional<HideSettings>> hides = new HashMap<>();
     private final Map<String, Set<Forbid>> forbidden = new HashMap<>();
+    private final Hiding hiding;
     private double maxExplosionRadius = PerformanceSettings.DEFAULTS.maxExplosionRadius();
 
     public TraitEngine(VariantRuntime runtime, MobContextTags contextTags, TraitManager yaml) {
         this.runtime = runtime;
         this.contextTags = contextTags;
         this.yaml = yaml;
+        this.hiding = new Hiding(runtime, this::hide, System::currentTimeMillis);
+    }
+
+    /** Quién está escondido y cuándo sale. */
+    public Hiding hiding() {
+        return hiding;
     }
 
     /** Tope de {@code explosion_radius} ({@code performance.yml}). */
@@ -87,6 +94,7 @@ public class TraitEngine implements TraitReactions, Listener {
         cache.clear();
         hides.clear();
         forbidden.clear();
+        hiding.clearCache();
     }
 
     /** Cómo se esconde: lo del primer rasgo con {@code hide}, con las claves que cambie la variante; o {@code null}. */
@@ -146,6 +154,7 @@ public class TraitEngine implements TraitReactions, Listener {
     /** Al volver a vanilla: fuera los efectos permanentes de los rasgos y el silencio que pusimos nosotros. */
     public void onStrip(LivingEntity entity) {
 
+        hiding.recover(entity);
         clearPermanentEffects(entity);
         if (entity.getPersistentDataContainer().has(YamlTrait.SILENCED)) {
             entity.setSilent(false);
@@ -179,6 +188,7 @@ public class TraitEngine implements TraitReactions, Listener {
 
     @Override
     public void onTick(LivingEntity entity, VariantDefinition variant) {
+        hiding.tick(entity, variant);
         for (TraitReactions trait : traitsOf(variant)) {
             if (trait.periodic()) {
                 trait.onTick(entity, variant);
@@ -188,8 +198,9 @@ public class TraitEngine implements TraitReactions, Listener {
 
     @Override
     public String animation(LivingEntity entity, VariantDefinition variant) {
-        return traitsOf(variant).stream().map(trait -> trait.animation(entity, variant)).filter(Objects::nonNull)
-                .findFirst().orElse(null);
+        String hide = hiding.animation(entity, variant);
+        return hide != null ? hide : traitsOf(variant).stream().map(trait -> trait.animation(entity, variant))
+                .filter(Objects::nonNull).findFirst().orElse(null);
     }
 
     // ============ Explosiones ============

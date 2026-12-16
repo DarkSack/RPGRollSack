@@ -221,6 +221,8 @@ public class MobsPlugin extends JavaPlugin {
         applier.traitHook(traits::onApply);
         applier.stripHook(traits::onStrip);
         applier.modelHook(runtime::attachModel);
+        runtime.trackHook(traits.hiding()::recover);
+        traits.hiding().triggers(hooks::run);
         hooks.traits(traits);
         ticker.traits(traits, traits::periodic);
 
@@ -234,11 +236,14 @@ public class MobsPlugin extends JavaPlugin {
         events.registerEvents(spawns, this);
         events.registerEvents(hooks, this);
         events.registerEvents(traits, this);
+        events.registerEvents(traits.hiding(), this);
         events.registerEvents(tempBlocks, this);
         getServer().getScheduler().runTaskTimer(this, ticker, OVERHAUL_TICK_INTERVAL, OVERHAUL_TICK_INTERVAL);
         getServer().getScheduler().runTaskTimer(this,
                 new com.sack.rpgroll.mobs.overhaul.behavior.VariantAnimator(runtime, traits),
                 ANIMATION_TICK_INTERVAL, ANIMATION_TICK_INTERVAL);
+        getServer().getScheduler().runTaskTimer(this, traits.hiding(), ANIMATION_TICK_INTERVAL,
+                ANIMATION_TICK_INTERVAL);
 
         // Barra de vida y bestiario: nombre de la variante desde lang (sin customName).
         var definitionName = healthBars.baseNameResolver();
@@ -314,6 +319,9 @@ public class MobsPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         com.sack.rpgroll.mobs.overhaul.MobsOverhaul.install(null);
+        if (overhaul != null) {
+            overhaul.traits().hiding().recoverAll();
+        }
         if (tempBlocks != null) {
             tempBlocks.restoreAll();
         }

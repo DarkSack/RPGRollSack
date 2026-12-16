@@ -1,6 +1,7 @@
 package com.sack.rpgroll.mobs.overhaul.behavior;
 
 import com.sack.rpgroll.mobs.integration.ModelsIntegration;
+import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime;
 
 import org.bukkit.Bukkit;
@@ -40,8 +41,7 @@ public final class VariantAnimator implements Runnable {
 
         for (UUID id : List.copyOf(runtime.modeled())) {
             if (Bukkit.getEntity(id) instanceof LivingEntity entity && !entity.isDead()) {
-                runtime.variantOf(entity).ifPresent(variant ->
-                        show(entity, burning(entity) ? FUSE : traits.animation(entity, variant)));
+                runtime.variantOf(entity).ifPresent(variant -> show(entity, variant));
             }
         }
     }
@@ -56,8 +56,10 @@ public final class VariantAnimator implements Runnable {
         return now > 0 && (before == null || now >= before);
     }
 
-    private void show(LivingEntity entity, String wanted) {
+    private void show(LivingEntity entity, VariantDefinition variant) {
 
+        boolean fuse = burning(entity);
+        String wanted = fuse ? variant.rules().animation(FUSE) : traits.animation(entity, variant);
         String current = wanted == null ? playing.remove(entity.getUniqueId())
                 : playing.put(entity.getUniqueId(), wanted);
         if (Objects.equals(current, wanted)) {
@@ -67,7 +69,7 @@ public final class VariantAnimator implements Runnable {
             ModelsIntegration.stop(entity);
         }
         if (wanted != null) {
-            ModelsIntegration.overlay(entity, wanted, !wanted.equals(FUSE));
+            ModelsIntegration.overlay(entity, wanted, !fuse && !traits.hiding().once(entity));
         }
     }
 

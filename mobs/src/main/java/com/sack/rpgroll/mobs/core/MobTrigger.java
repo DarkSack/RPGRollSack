@@ -16,5 +16,9 @@ public enum MobTrigger {
     /** La criatura explota (creepers con variante). */
     EXPLODE,
     /** La criatura dispara un proyectil (arco, ballesta). */
-    SHOOT
+    SHOOT,
+    /** Sale de su escondite ({@code hide.reveal}). */
+    REVEAL,
+    /** Se esconde. */
+    HIDE
 }

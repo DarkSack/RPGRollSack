@@ -121,13 +121,17 @@ public final class ModelsIntegration {
         return played;
     }
 
-    /** La animación de golpe, salvo que el mob acabe de empezar una especial. */
     public static boolean playAttack(LivingEntity entity) {
+        return playAttack(entity, "attack");
+    }
+
+    /** La animación de golpe, salvo que el mob acabe de empezar una especial. */
+    public static boolean playAttack(LivingEntity entity, String animation) {
         Long started = SPECIAL_STARTED.get(entity.getUniqueId());
         if (started != null && System.currentTimeMillis() - started < SPECIAL_GRACE_MILLIS) {
             return false;
         }
-        return isAvailable() && Fmm.play(entity, "attack", false, false);
+        return isAvailable() && Fmm.play(entity, animation, false, false);
     }
 
     /** Cambia el nombre que enseña el modelo. Devuelve false si el mob no lleva modelo (el nombre va en el mob). */

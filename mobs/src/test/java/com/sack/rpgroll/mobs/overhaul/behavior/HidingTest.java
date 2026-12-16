@@ -1,0 +1,448 @@
+package com.sack.rpgroll.mobs.overhaul.behavior;
+
+import com.sack.rpgroll.mobs.core.MobTrigger;
+import com.sack.rpgroll.mobs.overhaul.variant.HideSettings;
+import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
+import com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime;
+
+import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Zombie;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityTargetEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.world.EntitiesUnloadEvent;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.util.Vector;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/** La emboscada: quieta y callada hasta que alguien se acerca, la golpea o la toca. */
+class HidingTest {
+
+    private static final String AMBUSH = """
+            on-blocks: [MOSS_BLOCK]
+            needs-model: true
+            still: true
+            silent: true
+            burns-in-day: false
+            invisible-seconds: 0
+            animation: hide
+            reveal: {distance: 4.0, sneaking-distance: 2.5, animation: reveal, animation-seconds: 0.6}
+            return-after: 10
+            """;
+
+    private final UUID id = UUID.randomUUID();
+    private final World world = mock(World.class);
+    private final Zombie zombie = mock(Zombie.class);
+    private final Block feet = mock(Block.class);
+    private final Block below = mock(Block.class);
+    private final Player player = mock(Player.class);
+    private final VariantDefinition variant = mock(VariantDefinition.class);
+    private final VariantRuntime runtime = mock(VariantRuntime.class);
+    private final Set<UUID> modeled = new HashSet<>(Set.of(id));
+    private final List<String> triggered = new ArrayList<>();
+
+    private HideSettings settings = settings(AMBUSH);
+    private long now = 1_000_000;
+    private final Hiding hiding = new Hiding(runtime, v -> settings, () -> now);
+    private MockedStatic<Bukkit> bukkit;
+
+    private static HideSettings settings(String text) {
+        YamlConfiguration config = new YamlConfiguration();
+        try {
+            config.loadFromString(text);
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+        return HideSettings.from(config, HideSettings.LEGACY, "prueba");
+    }
+
+    @BeforeEach
+    void setUp() {
+        bukkit = mockStatic(Bukkit.class);
+        bukkit.when(() -> Bukkit.getEntity(id)).thenReturn(zombie);
+        when(runtime.variantOf(zombie)).thenReturn(Optional.of(variant));
+        when(runtime.modeled()).thenReturn(modeled);
+
+        PersistentDataContainer pdc = mock(PersistentDataContainer.class);
+        Map<Object, Object> data = new HashMap<>();
+        when(pdc.has(any())).thenAnswer(i -> data.containsKey(i.getArgument(0)));
+        when(pdc.get(any(), any())).thenAnswer(i -> data.get(i.getArgument(0)));
+        doAnswer(i -> data.put(i.getArgument(0), i.getArgument(2))).when(pdc).set(any(), any(), any());
+        doAnswer(i -> data.remove(i.<Object>getArgument(0))).when(pdc).remove(any());
+
+        when(zombie.getUniqueId()).thenReturn(id);
+        when(zombie.getPersistentDataContainer()).thenReturn(pdc);
+        when(zombie.getWorld()).thenReturn(world);
+        when(zombie.getPassengers()).thenReturn(List.of());
+        when(zombie.isOnGround()).thenReturn(true);
+        when(zombie.getVelocity()).thenReturn(new Vector());
+        boolean[] state = {true, false, true};
+        when(zombie.isAware()).thenAnswer(i -> state[0]);
+        when(zombie.isSilent()).thenAnswer(i -> state[1]);
+        when(zombie.shouldBurnInDay()).thenAnswer(i -> state[2]);
+        doAnswer(i -> state[0] = i.getArgument(0)).when(zombie).setAware(anyBoolean());
+        doAnswer(i -> state[1] = i.getArgument(0)).when(zombie).setSilent(anyBoolean());
+        doAnswer(i -> state[2] = i.getArgument(0)).when(zombie).setShouldBurnInDay(anyBoolean());
+
+        when(zombie.getLocation()).thenAnswer(i -> new Location(world, 0.5, 64, 0.5));
+        when(world.getBlockAt(any(Location.class))).thenReturn(feet);
+        when(feet.getType()).thenReturn(Material.AIR);
+        when(feet.getRelative(anyInt(), anyInt(), anyInt())).thenReturn(below);
+        when(below.getType()).thenReturn(Material.MOSS_BLOCK);
+
+        when(player.getGameMode()).thenReturn(GameMode.SURVIVAL);
+        when(zombie.hasLineOfSight(player)).thenReturn(true);
+        when(world.getPlayers()).thenReturn(List.of(player));
+        playerAt(20);
+
+        hiding.triggers((trigger, entity, v, target) -> triggered.add(trigger + ":" + (target == player)));
+    }
+
+    @AfterEach
+    void tearDown() {
+        bukkit.close();
+    }
+
+    private void playerAt(double blocks) {
+        when(player.getLocation()).thenAnswer(i -> new Location(world, 0.5 + blocks, 64, 0.5));
+    }
+
+    private void hide() {
+        hiding.tick(zombie, variant);
+        assertTrue(hiding.hidden(zombie));
+    }
+
+    @Test
+    void staysStillSilentAndUnburntWhileHidden() {
+        hide();
+        assertFalse(zombie.isAware());
+        assertTrue(zombie.isSilent());
+        assertFalse(zombie.shouldBurnInDay());
+        assertEquals("hide", hiding.animation(zombie, variant));
+        assertFalse(hiding.once(zombie));
+    }
+
+    @Test
+    void wakesAtFourBlocksAndTargetsThePlayer() {
+        hide();
+        playerAt(4.1);
+        hiding.run();
+        assertTrue(hiding.hidden(zombie));
+
+        playerAt(3.9);
+        hiding.run();
+        assertFalse(hiding.hidden(zombie));
+        assertTrue(zombie.isAware());
+        assertFalse(zombie.isSilent());
+        assertTrue(zombie.shouldBurnInDay());
+        verify(zombie).setTarget(player);
+    }
+
+    @Test
+    void aSneakingPlayerGetsCloser() {
+        hide();
+        playerAt(3);
+        when(player.isSneaking()).thenReturn(true);
+        hiding.run();
+        assertTrue(hiding.hidden(zombie));
+
+        when(player.isSneaking()).thenReturn(false);
+        hiding.run();
+        assertFalse(hiding.hidden(zombie));
+    }
+
+    @Test
+    void noLineOfSightNoAmbush() {
+        hide();
+        playerAt(2);
+        when(zombie.hasLineOfSight(player)).thenReturn(false);
+        hiding.run();
+        assertTrue(hiding.hidden(zombie));
+    }
+
+    @Test
+    void creativeAndSpectatorDoNotWakeIt() {
+        hide();
+        playerAt(1);
+        for (GameMode mode : List.of(GameMode.CREATIVE, GameMode.SPECTATOR)) {
+            when(player.getGameMode()).thenReturn(mode);
+            hiding.run();
+            assertTrue(hiding.hidden(zombie), mode.name());
+        }
+    }
+
+    @Test
+    void aHitWakesItAgainstTheAttacker() {
+        hide();
+        EntityDamageByEntityEvent hit = mock(EntityDamageByEntityEvent.class);
+        when(hit.getEntity()).thenReturn(zombie);
+        when(hit.getDamager()).thenReturn(player);
+        when(zombie.getHealth()).thenReturn(20.0);
+        when(hit.getFinalDamage()).thenReturn(3.0);
+        hiding.onDamage(hit);
+        assertFalse(hiding.hidden(zombie));
+        verify(zombie).setTarget(player);
+    }
+
+    @Test
+    void aHitCanBeIgnoredFromYaml() {
+        settings = settings(AMBUSH.replace("reveal: {", "reveal: {on-damage: false, on-click: false, "));
+        hide();
+        EntityDamageByEntityEvent hit = mock(EntityDamageByEntityEvent.class);
+        when(hit.getEntity()).thenReturn(zombie);
+        when(hit.getDamager()).thenReturn(player);
+        when(zombie.getHealth()).thenReturn(20.0);
+        hiding.onDamage(hit);
+        hiding.onClick(new PlayerInteractEntityEvent(player, zombie));
+        assertTrue(hiding.hidden(zombie));
+    }
+
+    @Test
+    void aClickWakesIt() {
+        hide();
+        hiding.onClick(new PlayerInteractEntityEvent(player, zombie));
+        assertFalse(hiding.hidden(zombie));
+        verify(zombie).setTarget(player);
+    }
+
+    @Test
+    void noOtherTargetWhileHidden() {
+        hide();
+        EntityTargetEvent golem = new EntityTargetEvent(zombie, mock(LivingEntity.class),
+                EntityTargetEvent.TargetReason.CUSTOM);
+        hiding.onTarget(golem);
+        assertTrue(golem.isCancelled());
+
+        hiding.reveal(zombie, player);
+        EntityTargetEvent after = new EntityTargetEvent(zombie, player, EntityTargetEvent.TargetReason.CUSTOM);
+        hiding.onTarget(after);
+        assertFalse(after.isCancelled());
+    }
+
+    @Test
+    void losingTheBlockWakesItWithoutAttacking() {
+        hide();
+        when(below.getType()).thenReturn(Material.AIR);
+        hiding.run();
+        assertFalse(hiding.hidden(zombie));
+        assertTrue(zombie.isAware());
+        verify(zombie, never()).setTarget(any());
+    }
+
+    @Test
+    void hidesAgainOnlyAfterTenCalmSeconds() {
+        hide();
+        hiding.reveal(zombie, player);
+        when(zombie.getTarget()).thenReturn(player);
+        now += 60_000;
+        hiding.tick(zombie, variant);
+
+        when(zombie.getTarget()).thenReturn(null);
+        now += 9_000;
+        hiding.tick(zombie, variant);
+        assertFalse(hiding.hidden(zombie));
+        now += 1_500;
+        hiding.tick(zombie, variant);
+        assertTrue(hiding.hidden(zombie));
+    }
+
+    @Test
+    void returnAfterZeroMeansNever() {
+        settings = settings(AMBUSH.replace("return-after: 10", "return-after: 0"));
+        hide();
+        hiding.reveal(zombie, null);
+        now += 3_600_000;
+        hiding.tick(zombie, variant);
+        assertFalse(hiding.hidden(zombie));
+    }
+
+    @Test
+    void doesNotHideInFrontOfItsPrey() {
+        playerAt(3);
+        hiding.tick(zombie, variant);
+        assertFalse(hiding.hidden(zombie));
+    }
+
+    @Test
+    void withoutModelItDoesNotHide() {
+        modeled.clear();
+        hiding.tick(zombie, variant);
+        assertFalse(hiding.hidden(zombie));
+    }
+
+    @Test
+    void onlyOnItsBlocks() {
+        when(below.getType()).thenReturn(Material.STONE);
+        when(below.isSolid()).thenReturn(true);
+        hiding.tick(zombie, variant);
+        assertFalse(hiding.hidden(zombie));
+
+        settings = settings(AMBUSH.replace("[MOSS_BLOCK]", "[ANY]"));
+        hide();
+    }
+
+    /** Arena de almas y barro: la criatura se hunde y sus pies están dentro del propio bloque. */
+    @Test
+    void aSunkenFloorCounts() {
+        when(feet.getType()).thenReturn(Material.MOSS_BLOCK);
+        when(below.getType()).thenReturn(Material.DIRT);
+        hide();
+    }
+
+    /** Otro plugin la dejó sin IA: no es nuestra para despertarla después. */
+    @Test
+    void aMobAlreadyWithoutAiIsLeftAlone() {
+        zombie.setAware(false);
+        hiding.tick(zombie, variant);
+        assertFalse(hiding.hidden(zombie));
+    }
+
+    @Test
+    void recoverUndoesOnlyWhatItChanged() {
+        zombie.setSilent(true);
+        hide();
+        hiding.recover(zombie);
+        assertTrue(zombie.isAware());
+        assertTrue(zombie.isSilent());
+        assertFalse(hiding.hidden(zombie));
+    }
+
+    /** Reinicio: la marca va en la criatura, así que una instancia nueva la deja como estaba. */
+    @Test
+    void aRestartDoesNotLeaveItFrozen() {
+        hide();
+        new Hiding(runtime, v -> settings, () -> now).recover(zombie);
+        assertTrue(zombie.isAware());
+        assertFalse(zombie.isSilent());
+        assertTrue(zombie.shouldBurnInDay());
+    }
+
+    @Test
+    void shuttingDownWakesEveryone() {
+        hide();
+        hiding.recoverAll();
+        assertTrue(zombie.isAware());
+        assertEquals(List.of("HIDE:false"), triggered);
+    }
+
+    @Test
+    void aReloadWithoutHideWakesIt() {
+        hide();
+        settings = null;
+        hiding.run();
+        assertTrue(zombie.isAware());
+        assertFalse(hiding.hidden(zombie));
+    }
+
+    @Test
+    void revealAndHideRunTheirSkills() {
+        hide();
+        hiding.reveal(zombie, player);
+        assertEquals(List.of("HIDE:false", MobTrigger.REVEAL + ":true"), triggered);
+    }
+
+    @Test
+    void theRevealAnimationPlaysOnce() {
+        hide();
+        hiding.reveal(zombie, player);
+        assertEquals("reveal", hiding.animation(zombie, variant));
+        assertTrue(hiding.once(zombie));
+        now += 700;
+        assertNull(hiding.animation(zombie, variant));
+        assertFalse(hiding.once(zombie));
+    }
+
+    @Test
+    void alignsToItsBlock() {
+        settings = settings(AMBUSH + "align-to-block: true\n");
+        when(zombie.getLocation()).thenAnswer(i -> new Location(world, 10.9, 64, -3.2, 130, 0));
+        hide();
+        verify(zombie).teleport(new Location(world, 10.5, 64, -3.5, 90, 0));
+    }
+
+    /** A medio paso conservaría el impulso y se deslizaría ya disfrazada. */
+    @Test
+    void doesNotHideWhileWalking() {
+        when(zombie.getVelocity()).thenReturn(new Vector(0.06, 0, 0));
+        hiding.tick(zombie, variant);
+        assertFalse(hiding.hidden(zombie));
+    }
+
+    /** Se guarda despierta: si luego quitan el plugin, no queda una criatura congelada en el mundo. */
+    @Test
+    void anUnloadedChunkSavesItAwake() {
+        hide();
+        EntitiesUnloadEvent unload = mock(EntitiesUnloadEvent.class);
+        when(unload.getEntities()).thenReturn(List.of(zombie));
+        hiding.onUnload(unload);
+        assertTrue(zombie.isAware());
+        assertFalse(hiding.hidden(zombie));
+    }
+
+    /** Golpe mortal: suena la muerte, pero no hay salida ni habilidades. */
+    @Test
+    void aKillingBlowOnlyRestoresIt() {
+        hide();
+        EntityDamageByEntityEvent hit = mock(EntityDamageByEntityEvent.class);
+        when(hit.getEntity()).thenReturn(zombie);
+        when(hit.getDamager()).thenReturn(player);
+        when(zombie.getHealth()).thenReturn(2.0);
+        when(hit.getFinalDamage()).thenReturn(8.0);
+        hiding.onDamage(hit);
+        assertFalse(zombie.isSilent());
+        assertEquals(List.of("HIDE:false"), triggered);
+    }
+
+    @Test
+    void twoDoNotShareABlock() {
+        hide();
+        Zombie other = mock(Zombie.class);
+        UUID otherId = UUID.randomUUID();
+        modeled.add(otherId);
+        PersistentDataContainer empty = mock(PersistentDataContainer.class);
+        when(other.getUniqueId()).thenReturn(otherId);
+        when(other.getPersistentDataContainer()).thenReturn(empty);
+        when(other.getWorld()).thenReturn(world);
+        when(other.getPassengers()).thenReturn(List.of());
+        when(other.isOnGround()).thenReturn(true);
+        when(other.isAware()).thenReturn(true);
+        when(other.getVelocity()).thenReturn(new Vector());
+        when(other.getLocation()).thenAnswer(i -> new Location(world, 0.2, 64, 0.8));
+        hiding.tick(other, variant);
+        assertFalse(hiding.hidden(other));
+    }
+}

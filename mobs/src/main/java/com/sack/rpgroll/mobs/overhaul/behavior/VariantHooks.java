@@ -206,7 +206,7 @@ public final class VariantHooks implements Listener {
                 run(MobTrigger.ATTACK, attacker, variant, victim);
                 // La flecha ya animó al salir del arco.
                 if (!(event.getDamager() instanceof Arrow)) {
-                    ModelsIntegration.playAttack(attacker);
+                    ModelsIntegration.playAttack(attacker, variant.rules().animation("attack"));
                 }
             });
         }
@@ -222,7 +222,7 @@ public final class VariantHooks implements Listener {
         runtime.variantOf(shooter).ifPresent(variant -> {
             run(MobTrigger.SHOOT, shooter, variant,
                     shooter instanceof org.bukkit.entity.Mob mob ? mob.getTarget() : null);
-            ModelsIntegration.playAttack(shooter);
+            ModelsIntegration.playAttack(shooter, variant.rules().animation("attack"));
         });
     }
 

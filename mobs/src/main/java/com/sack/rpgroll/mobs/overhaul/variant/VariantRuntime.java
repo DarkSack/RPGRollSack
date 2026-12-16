@@ -19,6 +19,7 @@ import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * Mantiene las variantes vivas: al entrar una criatura al mundo (aparición,
@@ -33,11 +34,18 @@ public final class VariantRuntime implements Listener {
     private final SpawnCaps caps;
     private final Set<UUID> loaded = new HashSet<>();
     private final Set<UUID> modeled = new HashSet<>();
+    private Consumer<LivingEntity> trackHook = entity -> {
+    };
 
     public VariantRuntime(VariantManager variants, VariantApplier applier, SpawnCaps caps) {
         this.variants = variants;
         this.applier = applier;
         this.caps = caps;
+    }
+
+    /** Se llama con cada criatura con variante que entra al mundo o se revisa tras un reload. */
+    public void trackHook(Consumer<LivingEntity> hook) {
+        this.trackHook = hook;
     }
 
     public Optional<VariantDefinition> variantOf(LivingEntity entity) {
@@ -123,6 +131,7 @@ public final class VariantRuntime implements Listener {
             return;
         }
 
+        trackHook.accept(entity);
         Optional<VariantDefinition> variant = variants.get(id.get());
         if (variant.isEmpty()) {
             applier.strip(entity);

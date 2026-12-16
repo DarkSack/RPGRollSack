@@ -4,6 +4,7 @@ import com.sack.rpgroll.mobs.condition.MobConditionEvaluator;
 import com.sack.rpgroll.mobs.integration.ModelsIntegration;
 import com.sack.rpgroll.mobs.overhaul.loot.LootTableManager;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
+import com.sack.rpgroll.mobs.overhaul.variant.VariantRules;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime;
 import com.sack.rpgroll.mobs.registry.ActionRegistry;
 
@@ -41,6 +42,7 @@ class AttackAnimationTest {
         when(mob.getUniqueId()).thenReturn(UUID.randomUUID());
         when(runtime.variantOf(mob)).thenReturn(Optional.of(variant));
         when(variant.id()).thenReturn("mi_variante");
+        when(variant.rules()).thenReturn(VariantRules.NONE);
         return mob;
     }
 
@@ -58,7 +60,7 @@ class AttackAnimationTest {
         Zombie zombie = variantMob(Zombie.class);
         try (MockedStatic<ModelsIntegration> models = mockStatic(ModelsIntegration.class)) {
             hit(zombie);
-            models.verify(() -> ModelsIntegration.playAttack(zombie));
+            models.verify(() -> ModelsIntegration.playAttack(zombie, "attack"));
         }
     }
 
@@ -73,9 +75,9 @@ class AttackAnimationTest {
 
         try (MockedStatic<ModelsIntegration> models = mockStatic(ModelsIntegration.class)) {
             hit(arrow);
-            models.verify(() -> ModelsIntegration.playAttack(any()), never());
+            models.verify(() -> ModelsIntegration.playAttack(any(), any()), never());
             hooks.onShoot(shot);
-            models.verify(() -> ModelsIntegration.playAttack(skeleton));
+            models.verify(() -> ModelsIntegration.playAttack(skeleton, "attack"));
         }
     }
 
@@ -87,7 +89,7 @@ class AttackAnimationTest {
         when(ball.getShooter()).thenReturn(thrower);
         try (MockedStatic<ModelsIntegration> models = mockStatic(ModelsIntegration.class)) {
             hit(ball);
-            models.verify(() -> ModelsIntegration.playAttack(thrower));
+            models.verify(() -> ModelsIntegration.playAttack(thrower, "attack"));
         }
     }
 
