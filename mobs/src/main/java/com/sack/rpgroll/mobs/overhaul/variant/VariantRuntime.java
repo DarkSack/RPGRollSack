@@ -19,6 +19,7 @@ import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
@@ -36,11 +37,24 @@ public final class VariantRuntime implements Listener {
     private final Set<UUID> modeled = new HashSet<>();
     private Consumer<LivingEntity> trackHook = entity -> {
     };
+    private BiConsumer<LivingEntity, Boolean> modelHook = (entity, modeled) -> {
+    };
 
     public VariantRuntime(VariantManager variants, VariantApplier applier, SpawnCaps caps) {
         this.variants = variants;
         this.applier = applier;
         this.caps = caps;
+    }
+
+    /** Se llama al ponerle ({@code true}) o quitarle el modelo a una variante. */
+    public void modelHook(BiConsumer<LivingEntity, Boolean> hook) {
+        this.modelHook = hook;
+    }
+
+    private void modeled(LivingEntity entity, boolean now) {
+        if (now ? modeled.add(entity.getUniqueId()) : modeled.remove(entity.getUniqueId())) {
+            modelHook.accept(entity, now);
+        }
     }
 
     /** Se llama con cada criatura con variante que entra al mundo o se revisa tras un reload. */
@@ -76,11 +90,7 @@ public final class VariantRuntime implements Listener {
             ModelsIntegration.reveal(entity);
             return;
         }
-        if (ModelsIntegration.ensureAttached(entity, model, null)) {
-            modeled.add(id);
-        } else {
-            modeled.remove(id);
-        }
+        modeled(entity, ModelsIntegration.ensureAttached(entity, model, null));
     }
 
     private boolean roomForModel(LivingEntity entity) {
@@ -136,7 +146,7 @@ public final class VariantRuntime implements Listener {
         if (variant.isEmpty()) {
             applier.strip(entity);
             loaded.remove(entity.getUniqueId());
-            modeled.remove(entity.getUniqueId());
+            modeled(entity, false);
             caps.remove(entity.getUniqueId());
             return;
         }

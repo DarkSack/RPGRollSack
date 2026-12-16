@@ -25,6 +25,7 @@ import org.bukkit.plugin.Plugin;
 
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -56,12 +57,16 @@ public class RandomSizeListener implements Listener {
     private final NamespacedKey damageKey;
     private final NamespacedKey mobDefinitionKey;
     private final Supplier<RandomSizeSettings> settings;
+    private final Predicate<LivingEntity> keepsSize;
 
-    public RandomSizeListener(Plugin plugin, Supplier<RandomSizeSettings> settings) {
+    /** @param keepsSize variantes con modelo 3D, que no sigue al tamaño */
+    public RandomSizeListener(Plugin plugin, Supplier<RandomSizeSettings> settings,
+            Predicate<LivingEntity> keepsSize) {
         this.key = new NamespacedKey(plugin, "random-size");
         this.damageKey = new NamespacedKey(plugin, DAMAGE_KEY);
         this.mobDefinitionKey = new NamespacedKey(plugin, "mob-definition-id");
         this.settings = settings;
+        this.keepsSize = keepsSize;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -75,6 +80,7 @@ public class RandomSizeListener implements Listener {
                         entity.getType().getKey().getKey())
                 || entity.customName() != null
                 || (entity instanceof Tameable tameable && tameable.isTamed())
+                || keepsSize.test(entity)
                 || entity.getPersistentDataContainer().has(mobDefinitionKey)
                 || entity.getPersistentDataContainer().has(key)) {
             return;

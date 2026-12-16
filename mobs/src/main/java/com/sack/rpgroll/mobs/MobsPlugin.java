@@ -140,7 +140,7 @@ public class MobsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new MobReloadListener(engine), this);
 
         healthBars = new com.sack.rpgroll.mobs.healthbar.HealthBars(this);
-        rarities = new com.sack.rpgroll.mobs.rarity.MobRarities(this, langManager);
+        rarities = new com.sack.rpgroll.mobs.rarity.MobRarities(this, langManager, this::keepsSize);
         // Mobs de mobs/ adoptados sin nombre (M03): la barra muestra el de su definición.
         healthBars.baseName(mob -> instanceService.getDefinitionId(mob).flatMap(mobManager::get)
                 .map(def -> (net.kyori.adventure.text.Component) com.sack.rpgroll.util.ComponentUtils.parse(def.displayName()))
@@ -158,7 +158,7 @@ public class MobsPlugin extends JavaPlugin {
         reloadRandomSize();
         getServer().getPluginManager().registerEvents(healthBars, this);
         getServer().getPluginManager().registerEvents(
-                new com.sack.rpgroll.mobs.size.RandomSizeListener(this, () -> randomSize), this);
+                new com.sack.rpgroll.mobs.size.RandomSizeListener(this, () -> randomSize, this::keepsSize), this);
 
         MobAITask aiTask = new MobAITask(engine, instanceService, regionManager, mobManager);
         getServer().getScheduler().runTaskTimer(this, aiTask, AI_TICK_INTERVAL, AI_TICK_INTERVAL);
@@ -222,6 +222,9 @@ public class MobsPlugin extends JavaPlugin {
         applier.stripHook(traits::onStrip);
         applier.modelHook(runtime::attachModel);
         runtime.trackHook(traits.hiding()::recover);
+        var hiddenEquipment = new com.sack.rpgroll.mobs.overhaul.variant.HiddenEquipment(runtime,
+                task -> getServer().getScheduler().runTask(this, task));
+        runtime.modelHook(hiddenEquipment::onModel);
         traits.hiding().triggers(hooks::run);
         spawns.filter((entity, variant) -> com.sack.rpgroll.mobs.overhaul.behavior.Restrictions.fits(entity,
                 traits.forbidden(variant)));
@@ -239,6 +242,7 @@ public class MobsPlugin extends JavaPlugin {
         events.registerEvents(hooks, this);
         events.registerEvents(traits, this);
         events.registerEvents(traits.hiding(), this);
+        events.registerEvents(hiddenEquipment, this);
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.Restrictions(runtime, traits::forbidden,
                 traits.hiding()::aligning), this);
         events.registerEvents(tempBlocks, this);
@@ -307,6 +311,12 @@ public class MobsPlugin extends JavaPlugin {
         overhaul.traits().reload();
         reloadOverhaulSettings();
         overhaul.runtime().rescan();
+    }
+
+    /** Una variante con modelo conserva su tamaño (el modelo no lo sigue), salvo {@code random-size.rpgroll-modeled}. */
+    private boolean keepsSize(org.bukkit.entity.LivingEntity entity) {
+        return overhaul != null && !randomSize.rpgrollModeled() && overhaul.runtime().variantOf(entity)
+                .filter(variant -> variant.model().modelEngineId() != null).isPresent();
     }
 
     /** Relee {@code random-size} del config.yml (también desde /mobadmin reload). */

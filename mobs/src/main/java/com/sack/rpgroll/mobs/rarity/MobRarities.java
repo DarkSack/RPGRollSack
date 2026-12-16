@@ -37,6 +37,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Predicate;
 
 /**
  * Rarezas de los mobs vanilla: al aparecer de forma natural cada mob sale común, raro, legendario
@@ -67,8 +68,11 @@ public final class MobRarities implements Listener {
     private Set<String> reasons = Set.of();
     private Set<String> excluded = Set.of();
     private List<Tier> tiers = List.of();
+    private final Predicate<LivingEntity> keepsSize;
 
-    public MobRarities(Plugin plugin, LangManager lang) {
+    /** @param keepsSize variantes con modelo 3D, que no sigue al tamaño: la rareza les cambia todo menos eso */
+    public MobRarities(Plugin plugin, LangManager lang, Predicate<LivingEntity> keepsSize) {
+        this.keepsSize = keepsSize;
         this.plugin = plugin;
         this.lang = lang;
         this.key = new NamespacedKey(plugin, "rarity");
@@ -186,7 +190,9 @@ public final class MobRarities implements Listener {
         entity.getPersistentDataContainer().set(key, PersistentDataType.STRING, tier.id());
         multiply(entity, Attribute.MAX_HEALTH, tier.health());
         multiply(entity, Attribute.ATTACK_DAMAGE, tier.damage());
-        multiply(entity, Attribute.SCALE, tier.scale());
+        if (!keepsSize.test(entity)) {
+            multiply(entity, Attribute.SCALE, tier.scale());
+        }
         AttributeInstance max = entity.getAttribute(Attribute.MAX_HEALTH);
         if (max != null) {
             entity.setHealth(max.getValue());
