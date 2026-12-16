@@ -50,6 +50,7 @@ public class MobsPlugin extends JavaPlugin {
     private LangManager langManager;
     private com.sack.rpgroll.mobs.overhaul.Overhaul overhaul;
     private com.sack.rpgroll.mobs.overhaul.action.TempBlocks tempBlocks;
+    private com.sack.rpgroll.mobs.overhaul.action.ProtectedLand protectedLand;
     private volatile com.sack.rpgroll.mobs.overhaul.variant.VanillaEntityCatalog vanillaCatalog =
             com.sack.rpgroll.mobs.overhaul.variant.VanillaEntityCatalog.empty();
     private volatile boolean replaceVanilla;
@@ -216,7 +217,8 @@ public class MobsPlugin extends JavaPlugin {
         traits.reload();
         var ticker = new com.sack.rpgroll.mobs.overhaul.behavior.VariantTicker(runtime, hooks, caps);
 
-        tempBlocks = new com.sack.rpgroll.mobs.overhaul.action.TempBlocks(this);
+        protectedLand = new com.sack.rpgroll.mobs.overhaul.action.ProtectedLand(getLogger()::warning);
+        tempBlocks = new com.sack.rpgroll.mobs.overhaul.action.TempBlocks(this, protectedLand);
         com.sack.rpgroll.mobs.overhaul.action.OverhaulActions.registerAll(actionRegistry, tempBlocks);
         applier.traitHook(traits::onApply);
         applier.stripHook(traits::onStrip);
@@ -284,6 +286,7 @@ public class MobsPlugin extends JavaPlugin {
                 org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
                         new java.io.File(getDataFolder(), "performance.yml"))));
         overhaul.contexts().playerLevelRange(overhaul.caps().settings().playerLevelRange());
+        protectedLand.respect(overhaul.caps().settings().respectLand());
         overhaul.traits().maxExplosionRadius(overhaul.caps().settings().maxExplosionRadius());
         replaceVanilla = getConfig().getBoolean("overhaul.replace-vanilla", false);
 

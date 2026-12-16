@@ -5,7 +5,6 @@ import com.sack.rpgroll.mobs.engine.ScriptedDamage;
 import com.sack.rpgroll.mobs.registry.ActionRegistry;
 import com.sack.rpgroll.mobs.registry.MobActionContext;
 
-import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -24,7 +23,6 @@ import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -46,7 +44,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * variante: nubes de efecto, efectos (con fuego y daño opcionales) y empuje en área, bloques temporales,
  * esquirlas, teletransporte seguro, congelación, escudo de absorción y salto hacia el objetivo.
  * Los bloques respetan {@code mobGriefing}, las protecciones (un
- * {@link EntityChangeBlockEvent} por celda) y la explosión en curso.
+ * {@link TempBlocks#mayChange} por celda) y la explosión en curso.
  */
 public final class OverhaulActions {
 
@@ -219,10 +217,7 @@ public final class OverhaulActions {
         BlockData data = material.createBlockData();
         Set<Long> refused = new HashSet<>();
         for (int[] cell : candidates) {
-            EntityChangeBlockEvent check = new EntityChangeBlockEvent(mob, world.getBlockAt(cell[0], cell[1], cell[2]),
-                    data);
-            Bukkit.getPluginManager().callEvent(check);
-            if (check.isCancelled()) {
+            if (!temp.mayChange(mob, world.getBlockAt(cell[0], cell[1], cell[2]), data)) {
                 refused.add(TempBlockPlan.key(cell[0], cell[1], cell[2]));
             }
         }

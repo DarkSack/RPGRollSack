@@ -40,4 +40,14 @@ class PerformanceSettingsTest {
         assertEquals(10, s.playerLevelRange());
         assertEquals(1.5, s.maxExplosionRadius());
     }
+
+    /** Una lista vacía es una decisión; que falte la clave (archivo de una versión anterior), no. */
+    @Test
+    void protectedLandIsRespectedUnlessTheFileSaysOtherwise() throws Exception {
+        YamlConfiguration config = new YamlConfiguration();
+        assertEquals(java.util.List.of("GriefPrevention", "WorldGuard"), PerformanceSettings.from(config).respectLand());
+        config.loadFromString("respect-land: []");
+        assertEquals(java.util.List.of(), PerformanceSettings.from(config).respectLand());
+    }
+
 }

@@ -35,11 +35,13 @@ import java.util.Map;
 public final class TempBlocks implements Listener {
 
     private final Plugin plugin;
+    private final ProtectedLand land;
     private final Map<Block, Material> placed = new HashMap<>();
     private final Map<Block, BlockData> taken = new HashMap<>();
 
-    public TempBlocks(Plugin plugin) {
+    public TempBlocks(Plugin plugin, ProtectedLand land) {
         this.plugin = plugin;
+        this.land = land;
     }
 
     public void place(Block block, BlockData data, long ticks) {
@@ -71,6 +73,16 @@ public final class TempBlocks implements Listener {
 
     // ============ Los que se llevan ============
 
+    /** Ni en un terreno o región, ni donde otro plugin lo impida. */
+    public boolean mayChange(Entity mob, Block block, BlockData to) {
+        if (land.covers(block)) {
+            return false;
+        }
+        EntityChangeBlockEvent check = new EntityChangeBlockEvent(mob, block, to);
+        Bukkit.getPluginManager().callEvent(check);
+        return !check.isCancelled();
+    }
+
     /**
      * Pregunta a los plugins de zonas protegidas; con {@code mob_griefing} apagado, nunca. Tampoco lo que guarda algo
      * (cofres, colmenas): volvería vacío.
@@ -79,9 +91,7 @@ public final class TempBlocks implements Listener {
         if (!ExplosionScope.griefing(block.getWorld()) || block.getState(false) instanceof TileState) {
             return false;
         }
-        EntityChangeBlockEvent check = new EntityChangeBlockEvent(mob, block, Material.AIR.createBlockData());
-        Bukkit.getPluginManager().callEvent(check);
-        return !check.isCancelled();
+        return mayChange(mob, block, Material.AIR.createBlockData());
     }
 
     /**

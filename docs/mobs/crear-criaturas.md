@@ -106,7 +106,8 @@ valga, usa `disguise`.
 | `topped-by` | En qué acaba la columna. Con hojas solo valen árboles, no los pilares de una casa | en lo que sea |
 | `seconds` | Lo que tarda en volver | 10 |
 
-Debajo de la columna tiene que haber un bloque de `on-blocks`. La criatura con `replace` no se asfixia. Respeta las zonas protegidas y `mob_griefing`, no coge nada
+Debajo de la columna tiene que haber un bloque de `on-blocks`. La criatura con `replace` no se asfixia. No lo hace en los terrenos de
+GriefPrevention ni en las regiones de WorldGuard (`respect-land` de `performance.yml`), ni con `mob_griefing` en `false`; no coge nada
 que guarde objetos (cofres, colmenas), espera a que no haya nadie en el hueco para devolver los bloques y no pisa lo que un
 jugador construya ahí. Al apagar el servidor los devuelve todos; si se cae de golpe en esos segundos, el hueco se queda.
 

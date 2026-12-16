@@ -41,7 +41,8 @@ class TempBlocksTest {
 
     private final Plugin plugin = mock(Plugin.class);
     private final BukkitScheduler scheduler = mock(BukkitScheduler.class);
-    private final TempBlocks temp = new TempBlocks(plugin);
+    private final ProtectedLand land = mock(ProtectedLand.class);
+    private final TempBlocks temp = new TempBlocks(plugin, land);
     private final Block magma = mock(Block.class);
 
     @BeforeEach
@@ -193,6 +194,23 @@ class TempBlocksTest {
                 return null;
             }).when(events).callEvent(any());
             assertFalse(temp.mayTake(mock(Zombie.class), trunk));
+        }
+    }
+
+    /** GriefPrevention no cancela el evento de un zombi ni de un esqueleto: hay que preguntarle aparte. */
+    @Test
+    void claimedLandIsNeverTouchedEvenIfNobodyCancels() {
+        Block trunk = trunk();
+        BlockData snow = mock(BlockData.class);
+        PluginManager events = mock(PluginManager.class);
+        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class);
+                MockedStatic<ExplosionScope> scope = mockStatic(ExplosionScope.class)) {
+            bukkit.when(Bukkit::getPluginManager).thenReturn(events);
+            scope.when(() -> ExplosionScope.griefing(world)).thenReturn(true);
+            assertTrue(temp.mayChange(mock(Zombie.class), trunk, snow));
+            when(land.covers(trunk)).thenReturn(true);
+            assertFalse(temp.mayTake(mock(Zombie.class), trunk));
+            assertFalse(temp.mayChange(mock(Zombie.class), trunk, snow));
         }
     }
 
