@@ -7,9 +7,10 @@ import java.util.Optional;
 import java.util.function.DoubleSupplier;
 
 /**
- * Elige variante entre las que encajan: primera tirada por peso, segunda
- * contra su {@code replacement_chance}. Si la segunda falla, la criatura
- * queda vanilla.
+ * Elige variante entre las que encajan: cada una tira su
+ * {@code replacement_chance} y el peso solo desempata entre las que pasan, para
+ * que una variante rara sin bioma no quite apariciones a las demás. Si ninguna
+ * pasa, la criatura queda vanilla.
  */
 public final class VariantPicker {
 
@@ -18,23 +19,23 @@ public final class VariantPicker {
 
     public static Optional<VariantDefinition> pick(List<VariantDefinition> matching, DoubleSupplier rng) {
 
-        if (matching.isEmpty()) {
+        List<VariantDefinition> passed = matching.stream()
+                .filter(variant -> rng.getAsDouble() < variant.spawn().replacementChance())
+                .toList();
+
+        if (passed.isEmpty()) {
             return Optional.empty();
         }
 
-        double total = matching.stream().mapToDouble(v -> v.spawn().weight()).sum();
-        double roll = rng.getAsDouble() * total;
+        double roll = rng.getAsDouble() * passed.stream().mapToDouble(v -> v.spawn().weight()).sum();
 
-        VariantDefinition chosen = matching.get(matching.size() - 1);
-        for (VariantDefinition variant : matching) {
+        for (VariantDefinition variant : passed) {
             roll -= variant.spawn().weight();
             if (roll < 0) {
-                chosen = variant;
-                break;
+                return Optional.of(variant);
             }
         }
-
-        return rng.getAsDouble() < chosen.spawn().replacementChance() ? Optional.of(chosen) : Optional.empty();
+        return Optional.of(passed.get(passed.size() - 1));
     }
 
 }

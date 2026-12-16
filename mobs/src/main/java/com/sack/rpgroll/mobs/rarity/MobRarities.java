@@ -1,7 +1,7 @@
 package com.sack.rpgroll.mobs.rarity;
 
-import com.sack.rpgroll.common.integration.VaultEconomy;
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.mobs.integration.MoneyIntegration;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -254,11 +254,7 @@ public final class MobRarities implements Listener {
         }
         event.setDroppedExp((int) Math.round(event.getDroppedExp() * tier.xp()));
         if (tier.money() > 0) {
-            VaultEconomy.get().ifPresent(economy -> {
-                if (economy.depositPlayer(killer, tier.money()).transactionSuccess()) {
-                    killer.sendActionBar(lang.component("loot.money", "amount", economy.format(tier.money())));
-                }
-            });
+            MoneyIntegration.give(killer, tier.money(), lang);
         }
         if (tier.announce()) {
             Component mob = Component.translatable(entity.getType().translationKey());

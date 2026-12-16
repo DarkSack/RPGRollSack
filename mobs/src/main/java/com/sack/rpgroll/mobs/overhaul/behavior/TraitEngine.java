@@ -33,6 +33,7 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -92,19 +93,21 @@ public final class TraitEngine implements TraitReactions, Listener {
     }
 
     /** Al volver a vanilla: fuera los efectos permanentes de los rasgos y el silencio que pusimos nosotros. */
-    @SuppressWarnings("deprecation")
     public void onStrip(LivingEntity entity) {
 
-        for (String effect : Traits.permanentEffects(EnumSet.allOf(Trait.class))) {
-            PotionEffectType type = Registry.EFFECT.get(NamespacedKey.minecraft(effect.toLowerCase(Locale.ROOT)));
-            PotionEffect active = type == null ? null : entity.getPotionEffect(type);
-            if (active != null && active.isInfinite() && active.isAmbient() && !active.hasParticles()) {
-                entity.removePotionEffect(type);
-            }
-        }
+        clearPermanentEffects(entity);
         if (entity.getPersistentDataContainer().has(SILENCED)) {
             entity.setSilent(false);
             entity.getPersistentDataContainer().remove(SILENCED);
+        }
+    }
+
+    /** Solo los que pone {@link #onApply}: infinitos, de ambiente y sin partículas. */
+    private static void clearPermanentEffects(LivingEntity entity) {
+        for (PotionEffect active : List.copyOf(entity.getActivePotionEffects())) {
+            if (active.isInfinite() && active.isAmbient() && !active.hasParticles()) {
+                entity.removePotionEffect(active.getType());
+            }
         }
     }
 
@@ -171,6 +174,18 @@ public final class TraitEngine implements TraitReactions, Listener {
                 event.setRadius(event.getRadius() * (float) Math.min(1.0, radius));
             }
         });
+    }
+
+    /**
+     * La nube que la vanilla deja al explotar un creeper reparte los efectos
+     * que lleva puestos: los de un rasgo son infinitos y el jugador se los
+     * quedaría para siempre.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPrimed(ExplosionPrimeEvent event) {
+        if (event.getEntity() instanceof LivingEntity entity && runtime.variantOf(entity).isPresent()) {
+            clearPermanentEffects(entity);
+        }
     }
 
     @Override

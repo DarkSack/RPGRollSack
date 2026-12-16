@@ -1,7 +1,6 @@
 package com.sack.rpgroll.mobs.overhaul.behavior;
 
 import com.sack.rpgroll.common.lang.LangManager;
-import com.sack.rpgroll.common.integration.VaultEconomy;
 import com.sack.rpgroll.mobs.condition.MobConditionContext;
 import com.sack.rpgroll.mobs.condition.MobConditionEvaluator;
 import com.sack.rpgroll.mobs.core.MobSkill;
@@ -10,6 +9,7 @@ import com.sack.rpgroll.mobs.core.MobWeakness;
 import com.sack.rpgroll.mobs.core.MobWeaknessType;
 import com.sack.rpgroll.mobs.engine.MobEngine;
 import com.sack.rpgroll.mobs.integration.ItemsIntegration;
+import com.sack.rpgroll.mobs.integration.MoneyIntegration;
 import com.sack.rpgroll.mobs.integration.QuestsIntegration;
 import com.sack.rpgroll.mobs.overhaul.action.ExplosionScope;
 import com.sack.rpgroll.mobs.overhaul.loot.LootRoll;
@@ -33,6 +33,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.ExplosionPrimeEvent;
 import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 import org.bukkit.inventory.ItemStack;
@@ -160,6 +161,23 @@ public final class VariantHooks implements Listener {
             traits.onExplode(entity, variant.get(), event);
             run(MobTrigger.EXPLODE, entity, variant.get(), null);
         });
+    }
+
+    /**
+     * Con {@code mobGriefing} apagado el servidor no lanza
+     * {@link EntityExplodeEvent}: las habilidades de explosión salen aquí, sin
+     * tocar bloques.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPrimed(ExplosionPrimeEvent event) {
+
+        if (!(event.getEntity() instanceof LivingEntity entity)
+                || ExplosionScope.griefing(entity.getWorld())) {
+            return;
+        }
+
+        runtime.variantOf(entity).ifPresent(variant -> ExplosionScope.run(false,
+                () -> run(MobTrigger.EXPLODE, entity, variant, null)));
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -331,7 +349,7 @@ public final class VariantHooks implements Listener {
                 case EXPERIENCE -> event.setDroppedExp(event.getDroppedExp() + amount);
                 case MONEY -> {
                     if (killer != null) {
-                        VaultEconomy.get().ifPresent(economy -> economy.depositPlayer(killer, amount));
+                        MoneyIntegration.give(killer, amount, lang);
                     }
                 }
                 case COMMAND -> {

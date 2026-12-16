@@ -16,7 +16,6 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
 import org.bukkit.entity.Tameable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -28,7 +27,6 @@ import org.bukkit.event.entity.EntityTransformEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
@@ -133,7 +131,7 @@ public final class SpawnRuleEngine implements Listener {
 
         Location at = entity.getLocation();
         if (!caps.allows(VariantRuntime.chunkKey(at), at.getWorld().getName(), chosen.get().family(),
-                nearbyPlayers(at))) {
+                VariantRuntime.nearestPlayer(at))) {
             return Optional.empty();
         }
 
@@ -184,7 +182,7 @@ public final class SpawnRuleEngine implements Listener {
 
         Location at = spot.get();
         if (!caps.allows(VariantRuntime.chunkKey(at), at.getWorld().getName(), variant.get().family(),
-                nearbyPlayers(at))) {
+                VariantRuntime.nearestPlayer(at))) {
             return Optional.empty();
         }
 
@@ -265,19 +263,6 @@ public final class SpawnRuleEngine implements Listener {
         }
 
         return Optional.empty();
-    }
-
-    private List<UUID> nearbyPlayers(Location at) {
-
-        List<UUID> result = new ArrayList<>();
-        double radius = caps.settings().activeRadius();
-        double max = radius * radius;
-        for (Player player : at.getWorld().getPlayers()) {
-            if (player.getLocation().distanceSquared(at) <= max) {
-                result.add(player.getUniqueId());
-            }
-        }
-        return result;
     }
 
 }

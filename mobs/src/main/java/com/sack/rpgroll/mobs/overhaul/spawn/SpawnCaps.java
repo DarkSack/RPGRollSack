@@ -1,6 +1,5 @@
 package com.sack.rpgroll.mobs.overhaul.spawn;
 
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -37,12 +36,12 @@ public final class SpawnCaps {
         return settings;
     }
 
-    public boolean allows(long chunkKey, String world, String family, Collection<UUID> nearbyPlayers) {
+    public boolean allows(long chunkKey, String world, String family, UUID nearestPlayer) {
 
         boolean ok = perChunk.getOrDefault(chunk(world, chunkKey), 0) < settings.perChunk()
                 && perFamily.getOrDefault(family(world, family), 0) < settings.perFamilyPerWorld()
                 && perWorld.getOrDefault(world, 0) < settings.perWorld()
-                && nearbyPlayers.stream().allMatch(p -> perPlayer.getOrDefault(p, 0) < settings.perPlayer());
+                && (nearestPlayer == null || perPlayer.getOrDefault(nearestPlayer, 0) < settings.perPlayer());
 
         if (!ok) {
             rejected++;

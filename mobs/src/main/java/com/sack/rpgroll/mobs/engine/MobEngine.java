@@ -21,13 +21,13 @@ import com.sack.rpgroll.mobs.core.MobSkin;
 import com.sack.rpgroll.mobs.core.MobTrigger;
 import com.sack.rpgroll.mobs.instance.MobInstanceService;
 import com.sack.rpgroll.mobs.integration.ItemsIntegration;
+import com.sack.rpgroll.mobs.integration.MoneyIntegration;
 import com.sack.rpgroll.mobs.integration.ModelsIntegration;
 import com.sack.rpgroll.mobs.integration.QuestsIntegration;
 import com.sack.rpgroll.mobs.rarity.MobRarityResolver;
 import com.sack.rpgroll.mobs.registry.ActionRegistry;
 import com.sack.rpgroll.mobs.registry.MobActionContext;
 
-import com.sack.rpgroll.common.integration.VaultEconomy;
 
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
@@ -674,22 +674,12 @@ public class MobEngine {
 
         switch (entry.type()) {
             case ITEM -> ItemsIntegration.giveItem(player, entry.reference(), amount);
-            case MONEY -> giveMoney(player, amount);
+            case MONEY -> MoneyIntegration.give(player, amount, lang);
             case EXPERIENCE -> player.giveExp(amount);
             case COMMAND -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
                     entry.reference().replace("{player}", player.getName()));
             case QUEST -> QuestsIntegration.startQuest(player, entry.reference());
         }
-    }
-
-    private void giveMoney(Player player, double amount) {
-
-        VaultEconomy.get().ifPresent(economy -> {
-            if (economy.depositPlayer(player, amount).transactionSuccess() && lang != null) {
-                // Sin aviso el dinero llegaba sin que nadie se enterara: parecía que los mobs no daban nada.
-                player.sendActionBar(lang.component("loot.money", "amount", economy.format(amount)));
-            }
-        });
     }
 
     private com.sack.rpgroll.common.lang.LangManager lang;

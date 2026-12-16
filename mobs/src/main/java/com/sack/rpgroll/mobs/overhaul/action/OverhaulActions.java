@@ -8,7 +8,6 @@ import com.sack.rpgroll.mobs.registry.MobActionContext;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.GameMode;
-import org.bukkit.GameRule;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -195,7 +194,6 @@ public final class OverhaulActions {
             Material material) {
 
         World world = center.getWorld();
-        Boolean griefing = world.getGameRuleValue(GameRule.MOB_GRIEFING);
         int radius = integer(action, "radius", 3);
         int count = integer(action, "count", 8);
         int seconds = Math.max(3, Math.min(10, integer(action, "seconds", 5)));
@@ -215,7 +213,7 @@ public final class OverhaulActions {
             }
         }
 
-        List<int[]> cells = TempBlockPlan.cells(candidates, refused, griefing == null || griefing, onlyAir,
+        List<int[]> cells = TempBlockPlan.cells(candidates, refused, ExplosionScope.griefing(world), onlyAir,
                 cell -> world.getBlockAt(cell[0], cell[1], cell[2]).getType().isAir(), count);
 
         for (int[] cell : cells) {

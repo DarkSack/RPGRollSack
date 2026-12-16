@@ -188,7 +188,8 @@ Excepciones técnicas ya conocidas (la lista completa se escribe en la fase 2 co
 4. regiones de Mobs, estructura en el sitio (`World#getStructures` en el chunk, solo si la regla lo pide),
    mazmorra (marca de Dungeons en el mundo de instancias), evento activo, corrupción y elemento;
 5. nivel del jugador más cercano y factor de dificultad (§4.8);
-6. probabilidad (`replacement_chance`) y topes.
+6. probabilidad (`replacement_chance`) y topes. Cada variante que encaja tira la suya; `weight` solo desempata entre
+   las que pasan.
 
 «Evento», «corrupción» y «elemento» no existen hoy como sistema. Se definen como **etiquetas de contexto** que otros
 publican: una región puede llevar `tags: [corrupted, element:fire]`, un evento de Disasters o un comando

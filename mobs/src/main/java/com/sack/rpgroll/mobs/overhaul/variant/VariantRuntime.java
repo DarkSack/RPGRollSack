@@ -101,7 +101,8 @@ public final class VariantRuntime implements Listener {
         return (x & 0xffffffffL) | ((z & 0xffffffffL) << 32);
     }
 
-    private static UUID nearestPlayer(Location at) {
+    /** El jugador al que se le cuenta una variante, esté a la distancia que esté; {@code null} si no hay. */
+    public static UUID nearestPlayer(Location at) {
 
         UUID best = null;
         double bestDistance = Double.MAX_VALUE;

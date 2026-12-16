@@ -1,5 +1,8 @@
 package com.sack.rpgroll.mobs.overhaul.action;
 
+import org.bukkit.GameRule;
+import org.bukkit.World;
+
 /**
  * Lo que una acción necesita saber de la explosión en curso: si quedaron
  * bloques tras las protecciones. Fuera de una explosión, {@link #active()}
@@ -21,6 +24,11 @@ public final class ExplosionScope {
      */
     public static boolean allowsBlocks(int remainingBlocks, boolean cancelled, boolean breaksNothing) {
         return !cancelled && (breaksNothing || remainingBlocks > 0);
+    }
+
+    /** ¿Pueden las criaturas tocar bloques en este mundo? */
+    public static boolean griefing(World world) {
+        return !Boolean.FALSE.equals(world.getGameRuleValue(GameRule.MOB_GRIEFING));
     }
 
     /** {@code body} para ejecutar más tarde con la decisión de la explosión de ahora. */
