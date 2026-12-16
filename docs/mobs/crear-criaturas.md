@@ -107,7 +107,8 @@ valga, usa `disguise`.
 | `seconds` | Lo que tarda en volver | 10 |
 
 Debajo de la columna tiene que haber un bloque de `on-blocks`. La criatura con `replace` no se asfixia. No lo hace en los terrenos de
-GriefPrevention ni en las regiones de WorldGuard (`respect-land` de `performance.yml`), ni con `mob_griefing` en `false`; no coge nada
+GriefPrevention ni en las regiones de WorldGuard (`respect-land` de `performance.yml`; si tu archivo es de una versión anterior, la clave no está: se respetan los dos, y para
+cambiarlo la escribes tú), ni con `mob_griefing` en `false`; no coge nada
 que guarde objetos (cofres, colmenas), espera a que no haya nadie en el hueco para devolver los bloques y no pisa lo que un
 jugador construya ahí. Al apagar el servidor los devuelve todos; si se cae de golpe en esos segundos, el hueco se queda.
 
