@@ -274,17 +274,22 @@ public final class NaturalSites {
 
     /** Las ruinas que pasan por ese chunk, cacheadas hasta que se descargue. */
     private List<Site> sitesIn(World world, int cx, int cz) {
-        return chunkCache.computeIfAbsent(new ChunkRef(world.getUID(), Chunk.getChunkKey(cx, cz)), ref -> {
-                    List<Site> found = new ArrayList<>();
-                    for (GeneratedStructure generated : world.getChunkAt(cx, cz).getStructures()) {
-                        Key key = structureKey.apply(generated);
-                        if (DatapackContent.NAMESPACE.equals(key.namespace()) && naturals.get(key.value()).isPresent()) {
-                            BoundingBox box = piecesBox(generated);
-                            found.add(new Site(SiteKey.of(ref.world(), box), box, key.value()));
-                        }
-                    }
-                    return found;
-                });
+        ChunkRef ref = new ChunkRef(world.getUID(), Chunk.getChunkKey(cx, cz));
+        List<Site> cached = chunkCache.get(ref);
+        if (cached != null) {
+            return cached;
+        }
+        // Sin computeIfAbsent: getStructures puede cargar otros chunks, y su aviso vuelve a entrar aquí.
+        List<Site> found = new ArrayList<>();
+        for (GeneratedStructure generated : world.getChunkAt(cx, cz).getStructures()) {
+            Key key = structureKey.apply(generated);
+            if (DatapackContent.NAMESPACE.equals(key.namespace()) && naturals.get(key.value()).isPresent()) {
+                BoundingBox box = piecesBox(generated);
+                found.add(new Site(SiteKey.of(ref.world(), box), box, key.value()));
+            }
+        }
+        chunkCache.put(ref, found);
+        return found;
     }
 
     private void tryWake(World world, Site site, long now) {

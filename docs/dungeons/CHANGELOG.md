@@ -2,6 +2,12 @@
 
 Una sección por versión publicada. Cada una dice qué cambia para quien ya tiene mazmorras montadas.
 
+## 1.3.2 (2026-12-16)
+
+- Arreglado: al cargar zonas lejanas salía `ConcurrentModificationException` en consola (`Could not pass event
+  ChunkLoadEvent to RPGRoll-Dungeons`). Ese chunk se quedaba sin revisar, y una ruina ya despierta podía tener ahí
+  cofres sin botín y sin bloquear hasta su siguiente despertar. No hay que tocar nada: lo pendiente se revisa solo.
+
 ## 1.3.1 (2026-12-12)
 
 Arregla la pantalla de muerte de una corrida y avisa de Multiverse-Inventories, las dos cosas vistas al probar la

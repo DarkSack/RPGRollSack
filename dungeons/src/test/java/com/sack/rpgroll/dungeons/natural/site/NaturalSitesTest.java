@@ -249,6 +249,27 @@ class NaturalSitesTest {
         assertFalse(sites.isLockedContainer(block(7, 64, 7)));
     }
 
+    /** Leer las estructuras de un chunk carga el chunk donde empiezan, y eso avisa de otros antes de terminar. */
+    @Test
+    void chunksThatLoadWhileReadingStructuresDoNotBreakTheScan() {
+        NaturalSites sites = sites();
+        SiteRecord record = store.getOrCreate(key, "forgotten_crypt");
+        List<GeneratedStructure> structures = List.copyOf(chunk.getStructures());
+        when(chunk.getStructures()).thenAnswer(i -> {
+            for (int x = 1; x <= 3; x++) {
+                Chunk neighbour = mock(Chunk.class);
+                when(neighbour.getWorld()).thenReturn(world);
+                when(neighbour.getX()).thenReturn(x);
+                sites.onChunkLoad(neighbour);
+            }
+            return structures;
+        });
+
+        sites.onChunkLoad(chunk);
+
+        assertTrue(record.scannedChunks().contains(Chunk.getChunkKey(0, 0)));
+    }
+
     @Test
     void playerChestPlacedBeforeTheFirstWakeIsNotTheRuins() {
         chest(5, 64, 5);
