@@ -44,14 +44,14 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * Acciones nuevas del overhaul, pensadas para explosiones y habilidades de
  * variante: nubes de efecto, efectos (con fuego y daño opcionales) y empuje en área, bloques temporales,
- * esquirlas, teletransporte seguro, congelación y escudo de absorción.
+ * esquirlas, teletransporte seguro, congelación, escudo de absorción y salto hacia el objetivo.
  * Los bloques respetan {@code mobGriefing}, las protecciones (un
  * {@link EntityChangeBlockEvent} por celda) y la explosión en curso.
  */
 public final class OverhaulActions {
 
     public static final List<String> TYPES = List.of("EFFECT_CLOUD", "POTION_AREA", "PUSH_AREA", "TEMP_BLOCKS",
-            "SHARDS", "TELEPORT_TARGETS", "FREEZE_AREA", "ABSORPTION_SHIELD");
+            "SHARDS", "TELEPORT_TARGETS", "FREEZE_AREA", "ABSORPTION_SHIELD", "LEAP");
 
     private static final Set<Material> DANGEROUS = Set.of(Material.LAVA, Material.FIRE, Material.SOUL_FIRE,
             Material.MAGMA_BLOCK, Material.CACTUS, Material.POWDER_SNOW, Material.SWEET_BERRY_BUSH,
@@ -72,6 +72,7 @@ public final class OverhaulActions {
         registry.register("TELEPORT_TARGETS", (action, ctx) -> teleportTargets(action, ctx));
         registry.register("FREEZE_AREA", (action, ctx) -> freezeArea(action, ctx));
         registry.register("ABSORPTION_SHIELD", (action, ctx) -> absorptionShield(action, ctx));
+        registry.register("LEAP", (action, ctx) -> leap(action, ctx));
     }
 
     // ============ Efectos ============
@@ -134,6 +135,19 @@ public final class OverhaulActions {
             push = push.lengthSquared() < 1.0E-6 ? new Vector(0, 0, 0) : push.normalize().multiply(strength);
             target.setVelocity(target.getVelocity().add(push.setY(vertical)));
         }
+    }
+
+    /** La criatura salta hacia su objetivo; sin él, nada. */
+    private static void leap(MobAction action, MobActionContext ctx) {
+
+        if (ctx.target() == null) {
+            return;
+        }
+        Vector toward = ctx.target().getLocation().toVector().subtract(ctx.mob().getLocation().toVector()).setY(0);
+        if (toward.lengthSquared() > 1.0E-6) {
+            toward.normalize().multiply(decimal(action, "strength", 1.0));
+        }
+        ctx.mob().setVelocity(toward.setY(decimal(action, "vertical", 0.4)));
     }
 
     private static void freezeArea(MobAction action, MobActionContext ctx) {
