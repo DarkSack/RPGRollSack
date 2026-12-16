@@ -13,6 +13,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Ageable;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
@@ -28,6 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
@@ -51,6 +53,7 @@ public final class SpawnRuleEngine implements Listener {
     private final MobInstanceService instances;
     private final BooleanSupplier replaceVanilla;
 
+    private BiPredicate<LivingEntity, VariantDefinition> fits = (entity, variant) -> true;
     private long applied;
 
     public SpawnRuleEngine(VariantManager variants, Supplier<VanillaEntityCatalog> catalog, VariantApplier applier,
@@ -65,6 +68,11 @@ public final class SpawnRuleEngine implements Listener {
         this.contexts = contexts;
         this.instances = instances;
         this.replaceVanilla = replaceVanilla;
+    }
+
+    /** Qué criaturas admite cada variante ({@code forbid: [BABY, RIDER]}). */
+    public void filter(BiPredicate<LivingEntity, VariantDefinition> fits) {
+        this.fits = fits;
     }
 
     public long applied() {
@@ -112,7 +120,7 @@ public final class SpawnRuleEngine implements Listener {
 
         List<VariantDefinition> candidates = new ArrayList<>();
         for (VariantDefinition variant : variants.forType(entity.getType().name())) {
-            if (variant.spawn().reasons().contains(reason)) {
+            if (variant.spawn().reasons().contains(reason) && fits.test(entity, variant)) {
                 candidates.add(variant);
             }
         }
@@ -198,6 +206,14 @@ public final class SpawnRuleEngine implements Listener {
             return Optional.empty();
         }
 
+        if (!fits.test(living, variant)) {
+            // Aquí la variante se pide por su nombre: se adapta la criatura que salió al azar.
+            if (living instanceof Ageable ageable) {
+                ageable.setAdult();
+            }
+            living.leaveVehicle();
+            living.eject();
+        }
         if (!applier.apply(living, variant)) {
             return Optional.of(living);
         }

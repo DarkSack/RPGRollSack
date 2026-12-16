@@ -37,6 +37,7 @@ class PlayerCapDistanceTest {
     private final World world = mock(World.class);
     private final Player player = mock(Player.class);
     private final UUID playerId = UUID.randomUUID();
+    private boolean fits = true;
 
     private Optional<VariantDefinition> spawnFarFromThePlayer() {
 
@@ -65,9 +66,17 @@ class PlayerCapDistanceTest {
         SpawnContextFactory contexts = mock(SpawnContextFactory.class);
         when(contexts.of(any(), any(), any())).thenReturn(mock(SpawnContext.class));
 
-        return new SpawnRuleEngine(variants, () -> catalog, applier, mock(VariantRuntime.class), caps,
-                mock(ExtraSpawnManager.class), contexts, mock(MobInstanceService.class),
-                () -> true).tryApply(creeper, "NATURAL");
+        SpawnRuleEngine spawns = new SpawnRuleEngine(variants, () -> catalog, applier, mock(VariantRuntime.class), caps,
+                mock(ExtraSpawnManager.class), contexts, mock(MobInstanceService.class), () -> true);
+        spawns.filter((entity, candidate) -> fits);
+        return spawns.tryApply(creeper, "NATURAL");
+    }
+
+    /** Una cría, con una variante que no las admite, sigue siendo vanilla. */
+    @Test
+    void aMobThatDoesNotFitStaysVanilla() {
+        fits = false;
+        assertFalse(spawnFarFromThePlayer().isPresent());
     }
 
     @Test

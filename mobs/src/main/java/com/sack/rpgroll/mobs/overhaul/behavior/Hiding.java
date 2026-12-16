@@ -92,7 +92,7 @@ public final class Hiding implements Listener, Runnable {
     }
 
     /** Mientras la centra en su bloque: ese movimiento es nuestro. */
-    boolean aligning() {
+    public boolean aligning() {
         return aligning;
     }
 

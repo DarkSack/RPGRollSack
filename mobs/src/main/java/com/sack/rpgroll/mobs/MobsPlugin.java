@@ -223,6 +223,8 @@ public class MobsPlugin extends JavaPlugin {
         applier.modelHook(runtime::attachModel);
         runtime.trackHook(traits.hiding()::recover);
         traits.hiding().triggers(hooks::run);
+        spawns.filter((entity, variant) -> com.sack.rpgroll.mobs.overhaul.behavior.Restrictions.fits(entity,
+                traits.forbidden(variant)));
         hooks.traits(traits);
         ticker.traits(traits, traits::periodic);
 
@@ -237,6 +239,8 @@ public class MobsPlugin extends JavaPlugin {
         events.registerEvents(hooks, this);
         events.registerEvents(traits, this);
         events.registerEvents(traits.hiding(), this);
+        events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.Restrictions(runtime, traits::forbidden,
+                traits.hiding()::aligning), this);
         events.registerEvents(tempBlocks, this);
         getServer().getScheduler().runTaskTimer(this, ticker, OVERHAUL_TICK_INTERVAL, OVERHAUL_TICK_INTERVAL);
         getServer().getScheduler().runTaskTimer(this,
