@@ -42,6 +42,11 @@ public final class Traits {
         return effects;
     }
 
+    /** Una cura por segundo: el ticker pasa cada 10 ticks y solo una de cada dos pasadas cae en la ventana. */
+    public static boolean regenDue(int ticksLived) {
+        return ticksLived % 20 < 10;
+    }
+
     /** ¿Necesita pasar por el ticker? */
     public static boolean periodic(EnumSet<Trait> traits) {
         return traits.stream().anyMatch(PERIODIC::contains);

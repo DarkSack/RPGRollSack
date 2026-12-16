@@ -8,10 +8,15 @@ import com.sack.rpgroll.mobs.overhaul.variant.EntitySupport;
 import com.sack.rpgroll.mobs.overhaul.variant.VanillaEntityCatalog;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 
+import org.bukkit.Material;
+import org.bukkit.Particle;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Revisión de todo el contenido del overhaul para {@code /mobadmin overhaul
@@ -76,6 +81,47 @@ public final class OverhaulValidator {
         }
 
         return problems;
+    }
+
+    /**
+     * Nombres que el servidor no conoce: biomas (con {@code #} si son
+     * etiqueta), bloques cercanos y partícula de respaldo. Un nombre mal
+     * escrito no falla al cargar, solo hace que la variante no salga nunca.
+     */
+    public static List<String> validateReferences(Collection<VariantDefinition> variants,
+            Predicate<String> biomeExists) {
+
+        List<String> problems = new ArrayList<>();
+
+        for (VariantDefinition v : variants) {
+
+            String at = "variante " + v.id() + ": ";
+
+            for (String biome : v.conditions().biomes()) {
+                if (!biomeExists.test(biome)) {
+                    problems.add(at + "el bioma '" + biome + "' no existe en este servidor");
+                }
+            }
+            for (String block : v.conditions().nearbyBlocks()) {
+                if (Material.matchMaterial(block) == null) {
+                    problems.add(at + "el bloque cercano '" + block + "' no existe");
+                }
+            }
+            if (v.fallbackParticle() != null && !plainParticle(v.fallbackParticle())) {
+                problems.add(at + "la partícula de respaldo '" + v.fallbackParticle()
+                        + "' no existe o necesita datos: no se verá");
+            }
+        }
+
+        return problems;
+    }
+
+    private static boolean plainParticle(String name) {
+        try {
+            return Particle.valueOf(name.trim().toUpperCase(Locale.ROOT)).getDataType() == Void.class;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
     }
 
     /** Acciones desconocidas o disparadores inválidos en los comportamientos de {@code behaviors/}. */

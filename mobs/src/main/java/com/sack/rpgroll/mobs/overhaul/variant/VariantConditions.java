@@ -43,8 +43,9 @@ public record VariantConditions(
     }
 
     public static VariantConditions none() {
-        return new VariantConditions(null, null, null, -64, 320, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY,
-                -1, -1, null, null, null, null, null, null, null, null, null, -1, -1);
+        return new VariantConditions(null, null, null, Integer.MIN_VALUE, Integer.MAX_VALUE,
+                Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, -1, -1, null, null, null, null, null, null, null,
+                null, null, -1, -1);
     }
 
     public boolean hasHourRange() {

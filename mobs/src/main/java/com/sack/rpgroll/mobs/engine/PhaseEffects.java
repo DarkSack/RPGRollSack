@@ -1,8 +1,11 @@
 package com.sack.rpgroll.mobs.engine;
 
+import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 /**
  * Traduce los {@code stat-multipliers} de una fase a atributos de Bukkit
@@ -48,6 +51,23 @@ public final class PhaseEffects {
 
         Double value = statMultipliers.get("damage");
         return value == null ? 1.0 : value;
+    }
+
+    /**
+     * Índices de las fases por las que ya pasó un mob cuya fase guardada es
+     * {@code current}, de la primera a la actual. Vacío si no tenía fase o si
+     * el índice ya no existe en la definición.
+     */
+    public static List<Integer> reached(List<Double> thresholds, int current) {
+
+        if (current < 0 || current >= thresholds.size()) {
+            return List.of();
+        }
+
+        return IntStream.range(0, thresholds.size()).boxed()
+                .filter(i -> thresholds.get(i) >= thresholds.get(current))
+                .sorted(Comparator.comparing((Integer i) -> thresholds.get(i)).reversed())
+                .toList();
     }
 
     /** Rango de fase siguiente: nunca baja. {@code -1} = sin fase. */

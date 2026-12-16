@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 /**
  * Convierte una criatura vanilla en una variante sobre la misma entidad:
@@ -40,6 +41,9 @@ public final class VariantApplier {
     private BiConsumer<LivingEntity, VariantDefinition> traitHook = (entity, variant) -> {
     };
 
+    private Consumer<LivingEntity> stripHook = entity -> {
+    };
+
     public VariantApplier(Plugin plugin) {
         this.plugin = plugin;
         this.variantKey = new NamespacedKey(plugin, "variant");
@@ -49,6 +53,11 @@ public final class VariantApplier {
 
     public void traitHook(BiConsumer<LivingEntity, VariantDefinition> traitHook) {
         this.traitHook = traitHook;
+    }
+
+    /** Lo contrario de {@link #traitHook}: se llama al dejar la criatura vanilla. */
+    public void stripHook(Consumer<LivingEntity> stripHook) {
+        this.stripHook = stripHook;
     }
 
     public NamespacedKey variantKey() {
@@ -117,6 +126,7 @@ public final class VariantApplier {
             entity.setHealth(maxHealth.getValue());
         }
 
+        stripHook.accept(entity);
         entity.getPersistentDataContainer().remove(variantKey);
         entity.getPersistentDataContainer().remove(skinKey);
         EntityReskinService.remove(entity);

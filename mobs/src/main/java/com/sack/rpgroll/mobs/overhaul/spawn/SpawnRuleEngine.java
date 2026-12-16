@@ -81,10 +81,20 @@ public final class SpawnRuleEngine implements Listener {
             return;
         }
 
-        LivingEntity entity = event.getEntity();
-        String reason = event.getSpawnReason().name();
+        tryApply(event.getEntity(), event.getSpawnReason().name());
+    }
 
-        tryApply(entity, reason);
+    /** Con la aparición ya firme: la cuenta y cuelga de ella las extra (otro plugin pudo cancelarla en HIGHEST). */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onSpawned(CreatureSpawnEvent event) {
+
+        if (!replaceVanilla.getAsBoolean()) {
+            return;
+        }
+
+        if (applier.variantId(event.getEntity()).isPresent()) {
+            applied++;
+        }
 
         if (event.getSpawnReason() == SpawnReason.NATURAL) {
             Location at = event.getLocation();
@@ -131,7 +141,6 @@ public final class SpawnRuleEngine implements Listener {
             return Optional.empty();
         }
 
-        applied++;
         if (entity.isValid()) {
             runtime.track(entity);
         }

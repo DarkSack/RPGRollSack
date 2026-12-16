@@ -36,4 +36,13 @@ class PhaseEffectsTest {
         assertEquals(0, PhaseEffects.nextPhase(-1, 0));
         assertEquals(2, PhaseEffects.nextPhase(0, 2));
     }
+
+    /** Al recargar el chunk se recuperan la fase guardada y las anteriores, sin depender del orden del YAML. */
+    @Test
+    void reachedPhasesFollowDepthNotYamlOrder() {
+        assertEquals(java.util.List.of(2, 0), PhaseEffects.reached(java.util.List.of(50.0, 20.0, 80.0), 0));
+        assertEquals(java.util.List.of(2, 0, 1), PhaseEffects.reached(java.util.List.of(50.0, 20.0, 80.0), 1));
+        assertEquals(java.util.List.of(), PhaseEffects.reached(java.util.List.of(50.0), -1));
+        assertEquals(java.util.List.of(), PhaseEffects.reached(java.util.List.of(50.0), 3));
+    }
 }

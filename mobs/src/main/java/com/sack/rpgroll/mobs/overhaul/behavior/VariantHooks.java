@@ -41,9 +41,11 @@ import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -61,6 +63,7 @@ public final class VariantHooks implements Listener {
     private final MobConditionEvaluator conditions;
     private final LangManager lang;
     private final Map<UUID, VariantState> states = new HashMap<>();
+    private final Set<UUID> engaged = new HashSet<>();
 
     /** Rasgos (Task 11): reacciones a daño y explosión que no son habilidades. */
     private TraitReactions traits = TraitReactions.NONE;
@@ -117,9 +120,21 @@ public final class VariantHooks implements Listener {
                 continue;
             }
 
-            actions.executeAll(skill.actions(), new MobActionContext(entity, null, target, name));
-            state.markUsed(skill.id(), now);
+            if (!state.begin(skill.id())) {
+                continue;
+            }
+            try {
+                state.markUsed(skill.id(), now);
+                actions.executeAll(skill.actions(), new MobActionContext(entity, null, target, name));
+            } finally {
+                state.end(skill.id());
+            }
         }
+    }
+
+    /** Variantes que persiguen a un jugador ahora mismo. */
+    Set<UUID> engaged() {
+        return engaged;
     }
 
     VariantState state(LivingEntity entity) {
@@ -140,7 +155,8 @@ public final class VariantHooks implements Listener {
             return;
         }
 
-        ExplosionScope.run(event.blockList().size(), event.isCancelled(), () -> {
+        ExplosionScope.run(ExplosionScope.allowsBlocks(event.blockList().size(), event.isCancelled(),
+                variant.get().breaksNoBlocks()), () -> {
             traits.onExplode(entity, variant.get(), event);
             run(MobTrigger.EXPLODE, entity, variant.get(), null);
         });
@@ -183,13 +199,20 @@ public final class VariantHooks implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onTarget(EntityTargetLivingEntityEvent event) {
-        if (event.getEntity() instanceof LivingEntity entity && event.getTarget() instanceof Player player) {
-            runtime.variantOf(entity).ifPresent(variant -> run(MobTrigger.PLAYER_ENTER_RANGE, entity, variant,
-                    player));
+        if (!(event.getEntity() instanceof LivingEntity entity)) {
+            return;
         }
+        if (!(event.getTarget() instanceof Player player)) {
+            engaged.remove(entity.getUniqueId());
+            return;
+        }
+        runtime.variantOf(entity).ifPresent(variant -> {
+            engaged.add(entity.getUniqueId());
+            run(MobTrigger.PLAYER_ENTER_RANGE, entity, variant, player);
+        });
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDeath(EntityDeathEvent event) {
 
         LivingEntity entity = event.getEntity();
@@ -206,6 +229,7 @@ public final class VariantHooks implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onRemove(EntityRemoveFromWorldEvent event) {
+        engaged.remove(event.getEntity().getUniqueId());
         if (event.getEntity().isDead()) {
             states.remove(event.getEntity().getUniqueId());
         }

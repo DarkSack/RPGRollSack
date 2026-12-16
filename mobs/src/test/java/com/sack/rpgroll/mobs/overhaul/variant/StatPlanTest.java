@@ -46,4 +46,14 @@ class StatPlanTest {
         assertEquals(List.of("MAX_HEALTH", "ATTACK_DAMAGE", "ARMOR", "KNOCKBACK_RESISTANCE", "FOLLOW_RANGE", "SCALE",
                 "MOVEMENT_SPEED"), StatPlan.cleanup());
     }
+
+    /** Un solo modificador por atributo: la clave es la misma y el segundo pisaba al primero. */
+    @Test
+    void absoluteAndMultiplierMergeIntoOneChange() {
+        List<StatChange> plan = StatPlan.compute(Map.of("MOVEMENT_SPEED", 0.25),
+                variant(Map.of("movement", 0.3), Map.of("movement", 1.1)));
+        assertEquals(1, plan.size());
+        assertEquals("ADD_NUMBER", plan.get(0).operation());
+        assertEquals(0.08, plan.get(0).amount(), 1e-9);
+    }
 }

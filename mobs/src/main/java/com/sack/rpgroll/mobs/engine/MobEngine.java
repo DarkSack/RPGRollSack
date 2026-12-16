@@ -133,7 +133,33 @@ public class MobEngine {
             createBossBar(entity, definition);
         }
 
+        resumePhase(entity, definition, state);
+
         return Optional.of(state);
+    }
+
+    /**
+     * La fase guardada sigue: sus atributos viven en la entidad, pero el
+     * multiplicador de daño, las habilidades sumadas y la bossbar son memoria.
+     */
+    private void resumePhase(LivingEntity entity, MobDefinition definition, ActiveMobState state) {
+
+        List<MobPhase> phases = definition.phases();
+        int saved = instanceService.getPhaseIndex(entity);
+        List<Integer> reached = PhaseEffects.reached(
+                phases.stream().map(MobPhase::healthThresholdPercent).toList(), saved);
+        if (reached.isEmpty()) {
+            return;
+        }
+
+        MobPhase phase = phases.get(saved);
+        state.setPhaseIndex(saved);
+        reached.forEach(index -> state.addSkills(phases.get(index).skills()));
+        state.setStatMultipliers(Map.of("damage", PhaseEffects.damageMultiplier(phase.statMultipliers())));
+
+        if (phase.bossBarTitle() != null || phase.bossBarColor() != null) {
+            updateBossBarOverride(entity, phase);
+        }
     }
 
     public Optional<ActiveMobState> getState(UUID entityId) {

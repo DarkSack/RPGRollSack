@@ -1,5 +1,6 @@
 package com.sack.rpgroll.mobs.registry;
 
+import com.sack.rpgroll.mobs.engine.ScriptedDamage;
 import com.sack.rpgroll.util.ComponentUtils;
 
 import net.kyori.adventure.text.Component;
@@ -81,7 +82,7 @@ public final class BuiltinMobActions {
         registry.register("DAMAGE", (action, ctx) -> {
             if (ctx.target() != null) {
                 double amount = Double.parseDouble(action.param("amount", "1"));
-                ctx.target().damage(amount, ctx.mob());
+                ScriptedDamage.run(() -> ctx.target().damage(amount, ctx.mob()));
             }
         });
 

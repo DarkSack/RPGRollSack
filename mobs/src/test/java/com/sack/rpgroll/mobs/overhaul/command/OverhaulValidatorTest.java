@@ -105,4 +105,17 @@ class OverhaulValidatorTest {
         assertEquals(2, problems.size());
         assertTrue(problems.stream().anyMatch(p -> p.contains("FLYING_CHEESE")));
     }
+
+    @Test
+    void unknownReferencesReported() {
+        VariantDefinition v = variant(BASE + """
+                conditions: {biomes: ["minecraft:swampp", "#minecraft:is_jungle"], nearby-blocks: [LAVAA]}
+                model: {fallback-particle: BLOCK}
+                """);
+        List<String> problems = OverhaulValidator.validateReferences(List.of(v), "#minecraft:is_jungle"::equals);
+        assertEquals(3, problems.size(), problems.toString());
+        assertTrue(problems.stream().anyMatch(p -> p.contains("minecraft:swampp")));
+        assertTrue(problems.stream().anyMatch(p -> p.contains("LAVAA")));
+        assertTrue(problems.stream().anyMatch(p -> p.contains("BLOCK")));
+    }
 }

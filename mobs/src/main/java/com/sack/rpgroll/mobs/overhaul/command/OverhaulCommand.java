@@ -5,6 +5,8 @@ import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.mobs.overhaul.Overhaul;
 import com.sack.rpgroll.mobs.overhaul.spawn.ConditionMatcher;
 import com.sack.rpgroll.mobs.overhaul.spawn.SpawnContext;
+import com.sack.rpgroll.mobs.overhaul.spawn.SpawnContextFactory;
+import com.sack.rpgroll.mobs.overhaul.variant.VariantConditions;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 import com.sack.rpgroll.util.TabCompleteUtil;
 
@@ -136,7 +138,15 @@ public final class OverhaulCommand {
                 lootIds, actions, overhaul.catalog().get(), serverTypes));
         problems.addAll(OverhaulValidator.validateBehaviors(overhaul.behaviors().getAll(), actions));
 
+        problems.addAll(OverhaulValidator.validateReferences(overhaul.variants().getAll(),
+                SpawnContextFactory::biomeExists));
+
         for (var rule : overhaul.extraSpawns().getAll()) {
+            for (String biome : rule.biomes()) {
+                if (!SpawnContextFactory.biomeExists(biome)) {
+                    problems.add("regla " + rule.id() + ": el bioma '" + biome + "' no existe en este servidor");
+                }
+            }
             if (!overhaul.variants().exists(rule.variant())) {
                 problems.add("regla " + rule.id() + ": la variante '" + rule.variant() + "' no existe");
             }
@@ -219,6 +229,9 @@ public final class OverhaulCommand {
         double value;
         try {
             value = Double.parseDouble(args[4]);
+            if (!Double.isFinite(value)) {
+                throw new NumberFormatException(args[4]);
+            }
         } catch (NumberFormatException e) {
             lang.send(sender, "overhaul.cmd.set_bad_value", "value", args[4]);
             return;
@@ -357,22 +370,17 @@ public final class OverhaulCommand {
     }
 
     /** Condiciones con valor distinto del «sin condición», en orden del registro. */
-    static Map<String, String> describe(Record conditions) {
+    static Map<String, String> describe(VariantConditions conditions) {
 
         Map<String, String> result = new java.util.LinkedHashMap<>();
+        VariantConditions none = VariantConditions.none();
 
-        for (RecordComponent component : conditions.getClass().getRecordComponents()) {
+        for (RecordComponent component : VariantConditions.class.getRecordComponents()) {
             try {
                 Object value = component.getAccessor().invoke(conditions);
-                if (value == null || (value instanceof Collection<?> c && c.isEmpty())
-                        || (value instanceof Number n && (Double.isInfinite(n.doubleValue()) || n.intValue() == -1))) {
-                    continue;
+                if (!java.util.Objects.equals(value, component.getAccessor().invoke(none))) {
+                    result.put(component.getName(), value.toString());
                 }
-                if (component.getName().equals("minY") && ((Number) value).intValue() == -64
-                        || component.getName().equals("maxY") && ((Number) value).intValue() == 320) {
-                    continue;
-                }
-                result.put(component.getName(), value.toString());
             } catch (ReflectiveOperationException e) {
                 // Componente inaccesible: se omite.
             }

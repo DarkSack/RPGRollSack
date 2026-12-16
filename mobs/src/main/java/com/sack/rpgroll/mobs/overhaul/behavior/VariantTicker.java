@@ -13,8 +13,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -36,7 +34,7 @@ public final class VariantTicker implements Runnable {
     private Predicate<VariantDefinition> periodicTraits = variant -> false;
     private TraitReactions traits = TraitReactions.NONE;
 
-    private int cursor;
+    private final TickOrder order = new TickOrder();
     private long passes;
     private long totalNanos;
 
@@ -60,17 +58,7 @@ public final class VariantTicker implements Runnable {
     public void run() {
 
         long start = System.nanoTime();
-        List<UUID> loaded = new ArrayList<>(runtime.loaded());
-        int budget = Math.min(loaded.size(), caps.settings().maxMobsPerTick());
-
-        if (cursor >= loaded.size()) {
-            cursor = 0;
-        }
-
-        for (int i = 0; i < budget; i++) {
-            tick(loaded.get((cursor + i) % loaded.size()));
-        }
-        cursor = loaded.isEmpty() ? 0 : (cursor + budget) % loaded.size();
+        order.next(runtime.loaded(), hooks.engaged(), caps.settings().maxMobsPerTick()).forEach(this::tick);
 
         passes++;
         totalNanos += System.nanoTime() - start;

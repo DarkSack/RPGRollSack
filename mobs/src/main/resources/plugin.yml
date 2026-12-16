@@ -6,6 +6,8 @@ author: Sack
 description: Motor de mobs, jefes e invocaciones personalizados (componentes, fases, IA, loot) para RPGRoll
 depend: [RPGRoll-Lib]
 softdepend: [RPGRoll, Vault, RPGRoll-Items, RPGRoll-Quests, PlaceholderAPI, SackResourcePack, FreeMinecraftModels]
+# Combat decide la guardia con el daño del golpe: Mobs tiene que haberlo puesto antes.
+loadbefore: [RPGRoll-Combat]
 
 permissions:
   rpgrollmobs.admin.*:

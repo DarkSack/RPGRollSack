@@ -8,6 +8,7 @@ import io.papermc.paper.registry.tag.TagKey;
 
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.World;
 import org.bukkit.block.Biome;
@@ -67,6 +68,19 @@ public final class SpawnContextFactory {
                 biomeTags(biome, biomeKey), location.getBlockY(), block.getTemperature(), hour, moon, weather,
                 world.getDifficulty().name(), contextTags.regionIds(location), contextTags.tags(world, location),
                 seesSky, playerLevel(location), structures, nearby);
+    }
+
+    /** ¿Conoce el servidor este bioma, o esta etiqueta si empieza por {@code #}? */
+    public static boolean biomeExists(String name) {
+
+        Registry<Biome> registry = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME);
+        boolean tag = name.startsWith("#");
+        NamespacedKey key = NamespacedKey.fromString(tag ? name.substring(1) : name);
+
+        if (key == null) {
+            return false;
+        }
+        return tag ? registry.hasTag(TagKey.create(RegistryKey.BIOME, key)) : registry.get(key) != null;
     }
 
     @SuppressWarnings("deprecation")

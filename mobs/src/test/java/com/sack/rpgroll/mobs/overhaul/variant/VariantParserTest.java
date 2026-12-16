@@ -109,4 +109,16 @@ class VariantParserTest {
         assertEquals(19, v.conditions().hourMin());
         assertEquals(6, v.conditions().hourMax());
     }
+
+    /** Sin min-y/max-y la altura no filtra, tampoco en mundos más altos que el vanilla. */
+    @Test
+    void noHeightMeansAnyHeight() {
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("id", "v");
+        yaml.set("entity", "CREEPER");
+        yaml.set("conditions.worlds", java.util.List.of("alto"));
+        VariantConditions c = new VariantParser().parse(yaml).conditions();
+        assertTrue(c.minY() <= -512 && c.maxY() >= 1024, c.minY() + ".." + c.maxY());
+        assertTrue(VariantConditions.none().minY() <= -512 && VariantConditions.none().maxY() >= 1024);
+    }
 }

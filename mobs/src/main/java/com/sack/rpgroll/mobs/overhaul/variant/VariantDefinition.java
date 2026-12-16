@@ -58,4 +58,10 @@ public record VariantDefinition(
         warnings = warnings == null ? List.of() : List.copyOf(warnings);
     }
 
+    /** {@code block_damage: 0}: su explosión no rompe bloques. */
+    public boolean breaksNoBlocks() {
+        Double blockDamage = stats.get("block_damage");
+        return blockDamage != null && blockDamage <= 0;
+    }
+
 }

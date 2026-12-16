@@ -5,6 +5,7 @@ import com.sack.rpgroll.mobs.core.MobManager;
 import com.sack.rpgroll.mobs.core.MobTrigger;
 import com.sack.rpgroll.mobs.engine.ActiveMobState;
 import com.sack.rpgroll.mobs.engine.MobEngine;
+import com.sack.rpgroll.mobs.engine.ScriptedDamage;
 import com.sack.rpgroll.mobs.instance.MobInstanceService;
 import com.sack.rpgroll.mobs.region.MobRegionManager;
 
@@ -233,7 +234,7 @@ public class MobAITask implements Runnable {
 
                 double damage = engine.rollAttackDamage(definition, state) * instanceService.sizeDamageFactor(mob);
                 if (damage > 0) {
-                    target.damage(damage, mob);
+                    ScriptedDamage.run(() -> target.damage(damage, mob));
                 }
                 state.markMelee(now);
             }

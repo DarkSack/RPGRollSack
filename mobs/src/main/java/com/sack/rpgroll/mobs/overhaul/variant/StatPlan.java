@@ -9,8 +9,9 @@ import java.util.Map;
  * Traduce los stats de una variante a modificadores {@code rpgroll-mobs:variant}.
  * Un valor absoluto ({@code health: 24}) es {@code ADD_NUMBER} de la diferencia
  * con el valor vanilla; un multiplicador ({@code movement: 1.05}) es
- * {@code MULTIPLY_SCALAR_1} de {@code valor − 1}. Así rarezas, tamaño y
- * dificultad se suman encima y la variante se puede quitar.
+ * {@code MULTIPLY_SCALAR_1} de {@code valor − 1}; con los dos, un solo
+ * {@code ADD_NUMBER} (la clave es la misma). Así rarezas, tamaño y dificultad
+ * se suman encima y la variante se puede quitar.
  */
 public final class StatPlan {
 
@@ -40,18 +41,22 @@ public final class StatPlan {
 
         List<StatChange> changes = new ArrayList<>();
 
-        variant.stats().forEach((stat, value) -> {
-            String attribute = ATTRIBUTES.get(stat);
-            Double base = attribute == null ? null : vanillaBase.get(attribute);
-            if (base != null && value != null && value - base != 0) {
-                changes.add(new StatChange(attribute, OP_ADD, value - base));
-            }
-        });
+        ATTRIBUTES.forEach((stat, attribute) -> {
 
-        variant.multipliers().forEach((stat, value) -> {
-            String attribute = ATTRIBUTES.get(stat);
-            if (attribute != null && vanillaBase.containsKey(attribute) && value != null && value != 1.0) {
-                changes.add(new StatChange(attribute, OP_MULTIPLY, value - 1.0));
+            Double base = vanillaBase.get(attribute);
+            if (base == null) {
+                return;
+            }
+
+            Double absolute = variant.stats().get(stat);
+            double multiplier = variant.multipliers().getOrDefault(stat, 1.0);
+
+            if (absolute != null) {
+                if (absolute * multiplier != base) {
+                    changes.add(new StatChange(attribute, OP_ADD, absolute * multiplier - base));
+                }
+            } else if (multiplier != 1.0) {
+                changes.add(new StatChange(attribute, OP_MULTIPLY, multiplier - 1.0));
             }
         });
 

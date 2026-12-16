@@ -1,5 +1,6 @@
 package com.sack.rpgroll.mobs.overhaul.behavior;
 
+import com.sack.rpgroll.mobs.engine.ScriptedDamage;
 import com.sack.rpgroll.mobs.overhaul.spawn.MobContextTags;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime;
@@ -26,6 +27,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.ExplosionPrimeEvent;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
@@ -47,6 +49,8 @@ public final class TraitEngine implements TraitReactions, Listener {
 
     private static final Set<DamageCause> FIRE = EnumSet.of(DamageCause.FIRE, DamageCause.FIRE_TICK, DamageCause.LAVA,
             DamageCause.HOT_FLOOR);
+
+    private static final NamespacedKey SILENCED = new NamespacedKey("rpgroll-mobs", "variant-silenced");
 
     private final VariantRuntime runtime;
     private final MobContextTags contextTags;
@@ -81,8 +85,26 @@ public final class TraitEngine implements TraitReactions, Listener {
                 entity.addPotionEffect(new PotionEffect(type, PotionEffect.INFINITE_DURATION, 0, true, false));
             }
         }
-        if (traits.contains(Trait.SILENT_FUSE)) {
+        if (traits.contains(Trait.SILENT_FUSE) && !entity.isSilent()) {
             entity.setSilent(true);
+            entity.getPersistentDataContainer().set(SILENCED, PersistentDataType.BOOLEAN, true);
+        }
+    }
+
+    /** Al volver a vanilla: fuera los efectos permanentes de los rasgos y el silencio que pusimos nosotros. */
+    @SuppressWarnings("deprecation")
+    public void onStrip(LivingEntity entity) {
+
+        for (String effect : Traits.permanentEffects(EnumSet.allOf(Trait.class))) {
+            PotionEffectType type = Registry.EFFECT.get(NamespacedKey.minecraft(effect.toLowerCase(Locale.ROOT)));
+            PotionEffect active = type == null ? null : entity.getPotionEffect(type);
+            if (active != null && active.isInfinite() && active.isAmbient() && !active.hasParticles()) {
+                entity.removePotionEffect(type);
+            }
+        }
+        if (entity.getPersistentDataContainer().has(SILENCED)) {
+            entity.setSilent(false);
+            entity.getPersistentDataContainer().remove(SILENCED);
         }
     }
 
@@ -113,7 +135,7 @@ public final class TraitEngine implements TraitReactions, Listener {
                 && !shooter.equals(victim)) {
             double reflected = event.getDamage() * 0.2;
             event.setDamage(event.getDamage() - reflected);
-            shooter.damage(reflected, victim);
+            ScriptedDamage.run(() -> shooter.damage(reflected, victim));
         }
 
         if (traits.contains(Trait.ARROW_BLINK)) {
@@ -130,8 +152,7 @@ public final class TraitEngine implements TraitReactions, Listener {
         }
 
         runtime.variantOf(entity).ifPresent(variant -> {
-            Double blockDamage = variant.stats().get("block_damage");
-            if (blockDamage != null && blockDamage <= 0) {
+            if (variant.breaksNoBlocks()) {
                 event.blockList().clear();
             }
         });
@@ -176,7 +197,7 @@ public final class TraitEngine implements TraitReactions, Listener {
             }
         }
 
-        if (traits.contains(Trait.REGEN_IN_TAG)
+        if (traits.contains(Trait.REGEN_IN_TAG) && Traits.regenDue(entity.getTicksLived())
                 && contextTags.tags(entity.getWorld(), entity.getLocation()).contains("corrupted")) {
             AttributeInstance max = entity.getAttribute(Attribute.MAX_HEALTH);
             if (max != null && entity.getHealth() < max.getValue()) {

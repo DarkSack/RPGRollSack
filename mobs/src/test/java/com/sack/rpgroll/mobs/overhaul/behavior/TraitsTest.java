@@ -29,4 +29,14 @@ class TraitsTest {
         assertTrue(Traits.periodic(EnumSet.of(Trait.SILENT_FUSE)));
         assertFalse(Traits.periodic(EnumSet.of(Trait.FIRE_IMMUNE, Trait.ARROW_BLINK)));
     }
+
+    /** El ticker pasa cada 10 ticks: cura una vez por segundo, no en cada pasada. */
+    @Test
+    void regenOncePerSecond() {
+        int heals = 0;
+        for (int tick = 7; tick < 207; tick += 10) {
+            heals += Traits.regenDue(tick) ? 1 : 0;
+        }
+        assertEquals(10, heals);
+    }
 }

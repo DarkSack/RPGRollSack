@@ -1,6 +1,7 @@
 package com.sack.rpgroll.mobs.overhaul.action;
 
 import com.sack.rpgroll.mobs.core.MobAction;
+import com.sack.rpgroll.mobs.engine.ScriptedDamage;
 import com.sack.rpgroll.mobs.registry.ActionRegistry;
 import com.sack.rpgroll.mobs.registry.MobActionContext;
 
@@ -26,7 +27,6 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
@@ -63,12 +63,12 @@ public final class OverhaulActions {
     private OverhaulActions() {
     }
 
-    public static void registerAll(ActionRegistry registry, Plugin plugin) {
+    public static void registerAll(ActionRegistry registry, TempBlocks temp) {
 
         registry.register("EFFECT_CLOUD", (action, ctx) -> effectCloud(action, ctx));
         registry.register("POTION_AREA", (action, ctx) -> potionArea(action, ctx));
         registry.register("PUSH_AREA", (action, ctx) -> pushArea(action, ctx));
-        registry.register("TEMP_BLOCKS", (action, ctx) -> tempBlocks(plugin, action, ctx));
+        registry.register("TEMP_BLOCKS", (action, ctx) -> tempBlocks(temp, action, ctx));
         registry.register("SHARDS", (action, ctx) -> shards(action, ctx));
         registry.register("TELEPORT_TARGETS", (action, ctx) -> teleportTargets(action, ctx));
         registry.register("FREEZE_AREA", (action, ctx) -> freezeArea(action, ctx));
@@ -119,7 +119,7 @@ public final class OverhaulActions {
                 target.setFireTicks(Math.max(target.getFireTicks(), fireTicks));
             }
             if (damage > 0) {
-                target.damage(damage, ctx.mob());
+                ScriptedDamage.run(() -> target.damage(damage, ctx.mob()));
             }
         }
     }
@@ -172,7 +172,7 @@ public final class OverhaulActions {
 
     // ============ Bloques ============
 
-    private static void tempBlocks(Plugin plugin, MobAction action, MobActionContext ctx) {
+    private static void tempBlocks(TempBlocks temp, MobAction action, MobActionContext ctx) {
 
         Material material = Material.matchMaterial(action.param("block", "SNOW"));
         if (material == null || !material.isBlock()) {
@@ -180,14 +180,27 @@ public final class OverhaulActions {
         }
 
         LivingEntity mob = ctx.mob();
-        World world = mob.getWorld();
+        Location center = mob.getLocation();
+        Runnable place = () -> placeTempBlocks(temp, action, mob, center, material);
+
+        // El evento de explosión llega antes de que se rompan los bloques: puestos ya, quedarían sobre el cráter.
+        if (ExplosionScope.active()) {
+            temp.nextTick(ExplosionScope.later(place));
+        } else {
+            place.run();
+        }
+    }
+
+    private static void placeTempBlocks(TempBlocks temp, MobAction action, LivingEntity mob, Location center,
+            Material material) {
+
+        World world = center.getWorld();
         Boolean griefing = world.getGameRuleValue(GameRule.MOB_GRIEFING);
         int radius = integer(action, "radius", 3);
         int count = integer(action, "count", 8);
         int seconds = Math.max(3, Math.min(10, integer(action, "seconds", 5)));
         boolean onlyAir = Boolean.parseBoolean(action.param("only-air", "true"));
 
-        Location center = mob.getLocation();
         List<int[]> candidates = groundCells(world, center, radius);
         Collections.shuffle(candidates);
 
@@ -205,25 +218,12 @@ public final class OverhaulActions {
         List<int[]> cells = TempBlockPlan.cells(candidates, refused, griefing == null || griefing, onlyAir,
                 cell -> world.getBlockAt(cell[0], cell[1], cell[2]).getType().isAir(), count);
 
-        List<Block> placed = new ArrayList<>();
         for (int[] cell : cells) {
-            Block block = world.getBlockAt(cell[0], cell[1], cell[2]);
-            block.setBlockData(data, false);
-            placed.add(block);
-        }
-
-        if (!placed.isEmpty()) {
-            Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                for (Block block : placed) {
-                    if (block.getType() == material) {
-                        block.setType(Material.AIR, false);
-                    }
-                }
-            }, seconds * 20L);
+            temp.place(world.getBlockAt(cell[0], cell[1], cell[2]), data, seconds * 20L);
         }
     }
 
-    /** Celdas de aire con suelo sólido debajo, cerca de la altura del centro. */
+    /** Celdas de aire con suelo sólido debajo, cerca de la altura del centro (hasta el fondo de un cráter). */
     private static List<int[]> groundCells(World world, Location center, int radius) {
 
         List<int[]> cells = new ArrayList<>();
@@ -236,7 +236,7 @@ public final class OverhaulActions {
                 }
                 int x = center.getBlockX() + dx;
                 int z = center.getBlockZ() + dz;
-                for (int y = cy + 1; y >= cy - 2; y--) {
+                for (int y = cy + 1; y >= cy - 4; y--) {
                     Block block = world.getBlockAt(x, y, z);
                     if (block.getType().isAir() && block.getRelative(0, -1, 0).getType().isSolid()) {
                         cells.add(new int[]{x, y, z});
@@ -275,6 +275,7 @@ public final class OverhaulActions {
                     .normalize();
             mob.getWorld().spawn(origin, Arrow.class, arrow -> {
                 arrow.setShooter(mob);
+                arrow.addScoreboardTag(ScriptedDamage.PROJECTILE_TAG);
                 arrow.setDamage(damage);
                 arrow.setPickupStatus(AbstractArrow.PickupStatus.DISALLOWED);
                 arrow.setVelocity(direction.multiply(1.4));

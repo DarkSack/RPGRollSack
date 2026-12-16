@@ -1,5 +1,6 @@
 package com.sack.rpgroll.mobs.overhaul.action;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -46,5 +47,29 @@ class TempBlockPlanTest {
                 assertTrue(TempBlockPlan.cells(CANDIDATES, Set.of(), true, true, c -> true, 10).isEmpty()));
         ExplosionScope.run(5, false, () ->
                 assertEquals(4, TempBlockPlan.cells(CANDIDATES, Set.of(), true, true, c -> true, 10).size()));
+    }
+
+    /** Los bloques se ponen un tick después, con el cráter ya hecho: la decisión de la explosión viaja con ellos. */
+    @Test
+    void laterKeepsTheExplosionDecision() {
+        Runnable[] later = new Runnable[2];
+        int[] placed = new int[2];
+        ExplosionScope.run(0, false, () -> later[0] = ExplosionScope.later(() ->
+                placed[0] = TempBlockPlan.cells(CANDIDATES, Set.of(), true, true, c -> true, 10).size()));
+        ExplosionScope.run(5, false, () -> later[1] = ExplosionScope.later(() ->
+                placed[1] = TempBlockPlan.cells(CANDIDATES, Set.of(), true, true, c -> true, 10).size()));
+        later[0].run();
+        later[1].run();
+        assertEquals(0, placed[0]);
+        assertEquals(4, placed[1]);
+    }
+
+    /** Una variante que no rompe bloques vacía la lista ella misma: eso no es una protección. */
+    @Test
+    void ownHarmlessExplosionStillAllowsTempBlocks() {
+        assertTrue(ExplosionScope.allowsBlocks(0, false, true));
+        assertTrue(ExplosionScope.allowsBlocks(3, false, false));
+        assertFalse(ExplosionScope.allowsBlocks(0, false, false));
+        assertFalse(ExplosionScope.allowsBlocks(3, true, true));
     }
 }

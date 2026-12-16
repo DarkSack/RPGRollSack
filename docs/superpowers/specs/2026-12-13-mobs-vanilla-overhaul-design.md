@@ -308,6 +308,10 @@ los creepers. Después, el resto de familias vanilla según el registro.
   (§4.9).
 - El ataque cuerpo a cuerpo propio (M02) solo existe si el tipo base no tiene ataque, o si la definición lo pide,
   y con su propio tiempo de espera.
+- Si el tipo base ya ataca, su golpe vanilla (cuerpo a cuerpo, flecha, bola de fuego, poción, colmillos) lleva el
+  `damage` de la definición, con su puntería, su crítico, su fase y su tamaño, y la escala de dificultad de siempre
+  contra jugadores. El daño de las habilidades y las explosiones no cambia. Sin `damage`, el golpe es el vanilla
+  por el multiplicador de la fase.
 
 ### 4.8 Dificultad dinámica (`MobDifficultyService`)
 

@@ -50,6 +50,7 @@ public class MobsPlugin extends JavaPlugin {
     private ChatPromptManager chatPromptManager;
     private LangManager langManager;
     private com.sack.rpgroll.mobs.overhaul.Overhaul overhaul;
+    private com.sack.rpgroll.mobs.overhaul.action.TempBlocks tempBlocks;
     private volatile com.sack.rpgroll.mobs.overhaul.variant.VanillaEntityCatalog vanillaCatalog =
             com.sack.rpgroll.mobs.overhaul.variant.VanillaEntityCatalog.empty();
     private volatile boolean replaceVanilla;
@@ -191,8 +192,10 @@ public class MobsPlugin extends JavaPlugin {
         var traits = new com.sack.rpgroll.mobs.overhaul.behavior.TraitEngine(runtime, contextTags);
         var ticker = new com.sack.rpgroll.mobs.overhaul.behavior.VariantTicker(runtime, hooks, caps);
 
-        com.sack.rpgroll.mobs.overhaul.action.OverhaulActions.registerAll(actionRegistry, this);
+        tempBlocks = new com.sack.rpgroll.mobs.overhaul.action.TempBlocks(this);
+        com.sack.rpgroll.mobs.overhaul.action.OverhaulActions.registerAll(actionRegistry, tempBlocks);
         applier.traitHook(traits::onApply);
+        applier.stripHook(traits::onStrip);
         hooks.traits(traits);
         ticker.traits(traits, traits::periodic);
 
@@ -206,6 +209,7 @@ public class MobsPlugin extends JavaPlugin {
         events.registerEvents(spawns, this);
         events.registerEvents(hooks, this);
         events.registerEvents(traits, this);
+        events.registerEvents(tempBlocks, this);
         getServer().getScheduler().runTaskTimer(this, ticker, OVERHAUL_TICK_INTERVAL, OVERHAUL_TICK_INTERVAL);
 
         // Barra de vida y bestiario: nombre de la variante desde lang (sin customName).
@@ -279,6 +283,9 @@ public class MobsPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         com.sack.rpgroll.mobs.overhaul.MobsOverhaul.install(null);
+        if (tempBlocks != null) {
+            tempBlocks.restoreAll();
+        }
         if (healthBars != null) {
             healthBars.restoreAll();
         }

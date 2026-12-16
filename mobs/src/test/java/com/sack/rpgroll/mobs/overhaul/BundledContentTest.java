@@ -160,4 +160,10 @@ class BundledContentTest {
         }
         assertTrue(RULES.stream().anyMatch(r -> r.id().equals("mushroom_fields_creeper") && !r.enabled()));
     }
+
+    @Test
+    void particlesAndMaterialsExist() {
+        assertEquals(List.of(), com.sack.rpgroll.mobs.overhaul.command.OverhaulValidator.validateReferences(
+                VARIANTS, biome -> true));
+    }
 }

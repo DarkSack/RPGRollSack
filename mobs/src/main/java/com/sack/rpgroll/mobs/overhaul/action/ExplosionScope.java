@@ -14,12 +14,36 @@ public final class ExplosionScope {
     private ExplosionScope() {
     }
 
+    /**
+     * ¿Puede la explosión poner bloques? No si se canceló ni si las
+     * protecciones vaciaron su lista; una variante que no rompe nada la vacía
+     * ella misma, y entonces decide la comprobación de cada celda.
+     */
+    public static boolean allowsBlocks(int remainingBlocks, boolean cancelled, boolean breaksNothing) {
+        return !cancelled && (breaksNothing || remainingBlocks > 0);
+    }
+
+    /** {@code body} para ejecutar más tarde con la decisión de la explosión de ahora. */
+    public static Runnable later(Runnable body) {
+        boolean capturedActive = active;
+        boolean capturedAllowed = blocksAllowed;
+        return () -> within(capturedActive, capturedAllowed, body);
+    }
+
+    public static void run(boolean allowed, Runnable body) {
+        within(true, allowed, body);
+    }
+
     /** Ejecuta {@code body} dentro de una explosión con {@code allowedBlocks} bloques supervivientes. */
     public static void run(int allowedBlocks, boolean cancelled, Runnable body) {
+        run(allowsBlocks(allowedBlocks, cancelled, false), body);
+    }
+
+    private static void within(boolean scopeActive, boolean allowed, Runnable body) {
         boolean previousActive = active;
         boolean previousAllowed = blocksAllowed;
-        active = true;
-        blocksAllowed = !cancelled && allowedBlocks > 0;
+        active = scopeActive;
+        blocksAllowed = allowed;
         try {
             body.run();
         } finally {

@@ -35,6 +35,11 @@ dependencies {
         exclude(group = "org.bukkit", module = "bukkit")
     }
 
+    // Simular MobEngine en las pruebas carga sus firmas, y una usa Economy.
+    testImplementation("com.github.MilkBowl:VaultAPI:1.7.1") {
+        exclude(group = "org.bukkit", module = "bukkit")
+    }
+
     compileOnly("me.clip:placeholderapi:2.11.5")
 
     // FreeMinecraftModels (GPLv3, gratis): pinta modelos de Blockbench sobre el mob
