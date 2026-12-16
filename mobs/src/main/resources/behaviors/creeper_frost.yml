@@ -1,0 +1,14 @@
+id: creeper_frost
+skills:
+  - id: creeper_frost
+    display-name: "Escarcha"
+    trigger: EXPLODE
+    chance: 100
+    actions:
+      - type: FREEZE_AREA
+        ticks: 300
+        radius: 4
+      - type: PUSH_AREA
+        strength: 1.0
+        vertical: 0.4
+        radius: 4

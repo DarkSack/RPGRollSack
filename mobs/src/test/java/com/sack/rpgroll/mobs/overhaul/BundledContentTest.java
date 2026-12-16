@@ -1,0 +1,163 @@
+package com.sack.rpgroll.mobs.overhaul;
+
+import com.sack.rpgroll.mobs.core.MobAction;
+import com.sack.rpgroll.mobs.core.MobSkill;
+import com.sack.rpgroll.mobs.overhaul.action.OverhaulActions;
+import com.sack.rpgroll.mobs.overhaul.behavior.BehaviorDefinition;
+import com.sack.rpgroll.mobs.overhaul.behavior.BehaviorParser;
+import com.sack.rpgroll.mobs.overhaul.behavior.Traits;
+import com.sack.rpgroll.mobs.overhaul.loot.LootTable;
+import com.sack.rpgroll.mobs.overhaul.loot.LootTableParser;
+import com.sack.rpgroll.mobs.overhaul.spawn.ExtraSpawnRule;
+import com.sack.rpgroll.mobs.overhaul.spawn.ExtraSpawnRuleParser;
+import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
+import com.sack.rpgroll.mobs.overhaul.variant.VariantParser;
+import com.sack.rpgroll.mobs.registry.ActionRegistry;
+import com.sack.rpgroll.mobs.registry.BuiltinMobActions;
+
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** El contenido que trae el jar se carga con los lectores reales y es coherente. */
+class BundledContentTest {
+
+    private static final Path RESOURCES = Path.of("src/main/resources");
+
+    private static final List<VariantDefinition> VARIANTS = new ArrayList<>();
+    private static final Map<String, BehaviorDefinition> BEHAVIORS = new HashMap<>();
+    private static final Map<String, LootTable> LOOT = new HashMap<>();
+    private static final List<ExtraSpawnRule> RULES = new ArrayList<>();
+
+    @BeforeAll
+    static void load() throws Exception {
+        for (YamlConfiguration yaml : yamls("variants")) {
+            VARIANTS.add(new VariantParser().parse(yaml));
+        }
+        for (YamlConfiguration yaml : yamls("behaviors")) {
+            BehaviorDefinition behavior = new BehaviorParser().parse(yaml);
+            BEHAVIORS.put(behavior.id(), behavior);
+        }
+        for (YamlConfiguration yaml : yamls("loot-tables")) {
+            LootTable table = new LootTableParser().parse(yaml);
+            LOOT.put(table.id(), table);
+        }
+        for (YamlConfiguration yaml : yamls("spawn-rules")) {
+            RULES.add(new ExtraSpawnRuleParser().parse(yaml));
+        }
+    }
+
+    private static List<YamlConfiguration> yamls(String folder) throws IOException {
+        List<YamlConfiguration> result = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(RESOURCES.resolve(folder))) {
+            for (Path file : files.filter(p -> p.toString().endsWith(".yml"))
+                    .filter(p -> !p.getFileName().toString().startsWith("_")).toList()) {
+                YamlConfiguration yaml = new YamlConfiguration();
+                try {
+                    yaml.loadFromString(Files.readString(file));
+                } catch (Exception e) {
+                    throw new IllegalStateException(file + ": " + e.getMessage(), e);
+                }
+                result.add(yaml);
+            }
+        }
+        return result;
+    }
+
+    @Test
+    void fifteenCreepers() {
+        assertEquals(15, VARIANTS.stream().filter(v -> v.family().equals("creeper")).count());
+        assertEquals(15, VARIANTS.stream().map(VariantDefinition::id).distinct().count());
+    }
+
+    @Test
+    void abilitiesExist() {
+        for (VariantDefinition v : VARIANTS) {
+            for (String ability : v.abilities()) {
+                assertTrue(BEHAVIORS.containsKey(ability), v.id() + " cita la habilidad inexistente " + ability);
+            }
+        }
+    }
+
+    @Test
+    void lootTablesExist() {
+        for (VariantDefinition v : VARIANTS) {
+            assertTrue(v.lootTable() != null && LOOT.containsKey(v.lootTable()), v.id() + " sin tabla de botín");
+        }
+    }
+
+    @Test
+    void everyActionIsRegistered() {
+        ActionRegistry registry = new ActionRegistry(null);
+        BuiltinMobActions.registerAll(registry, null);
+        OverhaulActions.registerAll(registry, null);
+        Set<String> types = registry.types();
+
+        List<MobSkill> skills = new ArrayList<>();
+        BEHAVIORS.values().forEach(b -> skills.addAll(b.skills()));
+        VARIANTS.forEach(v -> skills.addAll(v.skills()));
+
+        for (MobSkill skill : skills) {
+            assertTrue(skill.trigger() != null, skill.id() + " sin trigger válido");
+            for (MobAction action : skill.actions()) {
+                assertTrue(types.contains(action.type()), skill.id() + " usa la acción desconocida " + action.type());
+            }
+        }
+    }
+
+    @Test
+    void traitsAreKnown() {
+        for (VariantDefinition v : VARIANTS) {
+            assertEquals(v.traits().size(), Traits.parse(v.traits()).size(), v.id() + " tiene un rasgo desconocido");
+        }
+    }
+
+    @Test
+    void namesInEveryLanguage() throws Exception {
+        for (String locale : List.of("es", "en", "pt_BR")) {
+            YamlConfiguration lang = new YamlConfiguration();
+            lang.loadFromString(Files.readString(RESOURCES.resolve("lang/" + locale + ".yml")));
+            for (VariantDefinition v : VARIANTS) {
+                assertTrue(lang.isString("overhaul.variant." + v.id() + ".name"), locale + ": falta name de " + v.id());
+                assertTrue(lang.isString("overhaul.variant." + v.id() + ".hint"), locale + ": falta hint de " + v.id());
+            }
+            for (LootTable table : LOOT.values()) {
+                table.fallbacks().keySet().forEach(ref -> assertTrue(
+                        lang.isString("overhaul.material." + ref + ".name"), locale + ": falta material " + ref));
+            }
+        }
+    }
+
+    @Test
+    void noPercentChances() {
+        for (VariantDefinition v : VARIANTS) {
+            assertTrue(v.warnings().isEmpty(), v.id() + ": " + v.warnings());
+            assertTrue(v.spawn().replacementChance() <= 1);
+        }
+    }
+
+    @Test
+    void extraRulesPointToVariants() {
+        Set<String> ids = new HashSet<>();
+        VARIANTS.forEach(v -> ids.add(v.id()));
+        assertEquals(4, RULES.size());
+        for (ExtraSpawnRule rule : RULES) {
+            assertTrue(ids.contains(rule.variant()), rule.id() + " cita la variante inexistente " + rule.variant());
+        }
+        assertTrue(RULES.stream().anyMatch(r -> r.id().equals("mushroom_fields_creeper") && !r.enabled()));
+    }
+}

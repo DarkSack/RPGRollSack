@@ -1,0 +1,9 @@
+id: ocean_creeper_rewards
+# Material propio: id de RPGRoll-Items; sin Items, se suelta el 'fallback' con nombre de lang.
+entries:
+  - type: ITEM
+    reference: mobs_sea_salt
+    fallback: SUGAR
+    amount-min: 1
+    amount-max: 2
+    chance: 35

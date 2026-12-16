@@ -12,6 +12,7 @@ import com.sack.rpgroll.mobs.gui.MobBrowserGUI;
 import com.sack.rpgroll.mobs.gui.editor.MobEditorHubGUI;
 import com.sack.rpgroll.mobs.gui.editor.MobEditorSession;
 import com.sack.rpgroll.mobs.core.MobCategory;
+import com.sack.rpgroll.mobs.overhaul.command.OverhaulCommand;
 import com.sack.rpgroll.mobs.registry.MobStatRegistry;
 import com.sack.rpgroll.util.TabCompleteUtil;
 
@@ -37,11 +38,14 @@ import java.util.UUID;
  * /mobadmin killall [id]
  * /mobadmin browser        — abre el navegador de mobs (GUI)
  * /mobadmin editor &lt;id&gt;  — abre el editor directo de un mob (GUI)
+ * /mobadmin variants [familia] — variantes del overhaul
+ * /mobadmin overhaul validate|rules|here|set|event
+ * /mobadmin perf           — rendimiento del overhaul
  */
 public class MobAdminCommand implements CommandExecutor, TabCompleter {
 
     private static final List<String> SUBCOMMANDS = List.of("spawn", "list", "info", "reload", "killall", "create",
-            "browser", "editor");
+            "browser", "editor", "variants", "overhaul", "perf");
 
     private static final String PERMISSION = "rpgrollmobs.admin.*";
 
@@ -51,6 +55,7 @@ public class MobAdminCommand implements CommandExecutor, TabCompleter {
     private final ChatPromptManager chatPromptManager;
     private final Plugin plugin;
     private final LangManager lang;
+    private OverhaulCommand overhaul;
 
     public MobAdminCommand(MobManager mobManager, MobEngine engine, MobStatRegistry statRegistry,
             ChatPromptManager chatPromptManager, Plugin plugin) {
@@ -60,6 +65,11 @@ public class MobAdminCommand implements CommandExecutor, TabCompleter {
         this.chatPromptManager = chatPromptManager;
         this.plugin = plugin;
         this.lang = chatPromptManager.lang();
+    }
+
+    /** El overhaul se monta después del comando; sin él, sus subcomandos muestran el uso. */
+    public void overhaul(OverhaulCommand overhaul) {
+        this.overhaul = overhaul;
     }
 
     @Override
@@ -84,6 +94,27 @@ public class MobAdminCommand implements CommandExecutor, TabCompleter {
             case "create" -> handleCreate(sender, args);
             case "browser" -> handleBrowser(sender);
             case "editor" -> handleEditor(sender, args);
+            case "variants" -> {
+                if (overhaul != null) {
+                    overhaul.variants(sender, args);
+                } else {
+                    sendUsage(sender);
+                }
+            }
+            case "overhaul" -> {
+                if (overhaul != null) {
+                    overhaul.overhaul(sender, args);
+                } else {
+                    sendUsage(sender);
+                }
+            }
+            case "perf" -> {
+                if (overhaul != null) {
+                    overhaul.perf(sender);
+                } else {
+                    sendUsage(sender);
+                }
+            }
             default -> sendUsage(sender);
         }
 
@@ -134,14 +165,18 @@ public class MobAdminCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        MobDefinition definition = mobManager.get(args[1]).orElse(null);
-        if (definition == null) {
-            lang.send(sender, "command.not_found", "id", args[1]);
-            return;
-        }
-
         Player target = args.length >= 3 ? Bukkit.getPlayerExact(args[2])
                 : (Senders.asPlayer(sender) instanceof Player player ? player : null);
+
+        MobDefinition definition = mobManager.get(args[1]).orElse(null);
+        if (definition == null) {
+            if (target != null && overhaul != null && overhaul.spawn(sender, args[1], target)) {
+                return;
+            }
+            lang.send(sender, target == null && overhaul != null && overhaul.variantIds().contains(args[1])
+                    ? "command.spawn_need_player" : "command.not_found", "id", args[1]);
+            return;
+        }
 
         if (target == null) {
             lang.send(sender, "command.spawn_need_player");
@@ -198,6 +233,7 @@ public class MobAdminCommand implements CommandExecutor, TabCompleter {
         plugin.reloadConfig();
         if (plugin instanceof com.sack.rpgroll.mobs.MobsPlugin mobs) {
             mobs.reloadRandomSize();
+            mobs.reloadOverhaul();
         }
         mobManager.reload();
         lang.reload(plugin.getConfig().getString("language", "es"));
@@ -274,9 +310,15 @@ public class MobAdminCommand implements CommandExecutor, TabCompleter {
 
         String sub = args[0].toLowerCase(Locale.ROOT);
 
+        if (sub.equals("overhaul")) {
+            return overhaul == null ? List.of() : overhaul.tabComplete(args);
+        }
+
         if (args.length == 2) {
             return switch (sub) {
-                case "spawn", "info", "editor", "killall" -> TabCompleteUtil.filter(args[1], mobIds());
+                case "spawn" -> TabCompleteUtil.filter(args[1], spawnIds());
+                case "variants" -> overhaul == null ? List.of() : TabCompleteUtil.filter(args[1], overhaul.families());
+                case "info", "editor", "killall" -> TabCompleteUtil.filter(args[1], mobIds());
                 case "list" -> TabCompleteUtil.filter(args[1],
                         java.util.Arrays.stream(MobCategory.values()).map(Enum::name).toList());
                 default -> List.of();
@@ -296,6 +338,14 @@ public class MobAdminCommand implements CommandExecutor, TabCompleter {
 
     private List<String> mobIds() {
         return mobManager.getAll().stream().map(MobDefinition::id).toList();
+    }
+
+    private List<String> spawnIds() {
+        List<String> ids = new java.util.ArrayList<>(mobIds());
+        if (overhaul != null) {
+            ids.addAll(overhaul.variantIds());
+        }
+        return ids;
     }
 
 }

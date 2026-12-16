@@ -17,6 +17,9 @@ command:
     &7 • &9create
     &7 • &cbrowser
     &7 • &feditor
+    &7 • &avariants
+    &7 • &6overhaul
+    &7 • &bperf
   create_player_only: "&cSolo un jugador puede crear un mob."
   create_usage: "&eUso: /mobadmin create <id> [tipo-entidad-base]"
   id_exists: "&cYa existe un mob con ese id."
@@ -361,3 +364,109 @@ bestiary:
   summary_hint: "&8Mata un mob para descubrirlo."
   previous: "&e« Anterior"
   next: "&eSiguiente » &7({page}/{pages})"
+# Vanilla Overhaul: variantes (barra de vida y bestiario) y materiales de respaldo
+overhaul:
+  variant:
+    desert_creeper:
+      name: "&6Creeper de las dunas"
+      hint: "Se entierra en la arena hasta que pasas cerca."
+    jungle_creeper:
+      name: "&aCreeper enredadera"
+      hint: "Te ve desde más lejos y trepa lo que le pongas delante."
+    bamboo_creeper:
+      name: "&2Creeper de caña"
+      hint: "Rápido y saltarín; deja púas al estallar."
+    snow_creeper:
+      name: "&fCreeper de ventisca"
+      hint: "Al estallar cubre el suelo de nieve que frena."
+    ice_creeper:
+      name: "&bCreeper glacial"
+      hint: "No rompe bloques, pero congela y empuja lejos."
+    swamp_creeper:
+      name: "&2Creeper del lodazal"
+      hint: "Se esconde entre los manglares."
+    mushroom_creeper:
+      name: "&dCreeper de esporas"
+      hint: "Va soltando esporas; su estallido marea pero no rompe."
+    cave_creeper:
+      name: "&8Creeper de grieta"
+      hint: "No hace ruido; solo lo oyes en el último segundo."
+    ocean_creeper:
+      name: "&3Creeper de marea"
+      hint: "Respira bajo el agua; su chorro te lanza lejos."
+    lava_creeper:
+      name: "&cCreeper ígneo"
+      hint: "Nace junto a la lava; prende fuego y deja magma."
+    soul_creeper:
+      name: "&3Creeper de almas"
+      hint: "Las flechas apenas le hacen daño; arde en llamas de alma."
+    end_creeper:
+      name: "&5Creeper errante"
+      hint: "Esquiva las flechas y te manda lejos de un salto."
+    crystal_creeper:
+      name: "&dCreeper de amatista"
+      hint: "Devuelve parte de tus flechas y estalla en esquirlas."
+    arcane_creeper:
+      name: "&9Creeper arcano"
+      hint: "Rara vez, de noche. Un escudo mágico lo protege."
+    corrupted_creeper:
+      name: "&5Creeper corrupto"
+      hint: "Solo en tierras corruptas, donde se cura solo."
+  material:
+    mobs_ochre_fragment:
+      name: "&fFragmento ocre"
+    mobs_liana_fiber:
+      name: "&fFibra de liana"
+    mobs_bamboo_splinter:
+      name: "&fAstilla de bambú"
+    mobs_eternal_snowflake:
+      name: "&fCopo eterno"
+    mobs_frost_shard:
+      name: "&fEsquirla gélida"
+    mobs_swamp_gland:
+      name: "&fGlándula del lodazal"
+    mobs_glowing_spore:
+      name: "&fEspora brillante"
+    mobs_hollow_stone:
+      name: "&fPiedra hueca"
+    mobs_sea_salt:
+      name: "&fSal marina"
+    mobs_igneous_core:
+      name: "&fNúcleo ígneo"
+    mobs_soul_ash:
+      name: "&fCeniza de alma"
+    mobs_broken_pearl:
+      name: "&fPerla rota"
+    mobs_geode_crystal:
+      name: "&fCristal de geoda"
+    mobs_arcane_dust:
+      name: "&fPolvo arcano"
+    mobs_corruption_crystal:
+      name: "&fCristal de corrupción"
+  cmd:
+    usage: "&eUso: /mobadmin overhaul validate | rules <id> | here | set <id> <stat> <valor> | event start|stop <id>"
+    player_only: "&cSolo un jugador puede usar esto."
+    variants_empty: "&7No hay variantes cargadas."
+    variants_header: "&6=== Variantes ({count}) ==="
+    variants_entry: "&7 - &f{id} &8({entity}, {family}) &7{chance} &8{rarity}"
+    spawn_success: "&aVariante {name}&a invocada."
+    validate_ok: "&a✔ Overhaul sin problemas ({variants} variantes, {behaviors} comportamientos, {loot} tablas)."
+    validate_header: "&c{count} problemas:"
+    validate_entry: "&7 - &f{problem}"
+    rules_usage: "&eUso: /mobadmin overhaul rules <id>"
+    rules_header: "&6=== Reglas de {id} ==="
+    rules_line: "&7{key}: &f{value}"
+    here_header: "&6=== Aquí: {biome}, y={y} ==="
+    here_could: "&a✔ {id} &7(podría, {chance})"
+    here_fail: "&c✘ {id}&7: falla {reason}"
+    set_usage: "&eUso: /mobadmin overhaul set <id> <health|damage|armor|knockback_resistance|follow_range|scale|movement_multiplier|explosion_radius|block_damage> <valor>"
+    set_bad_value: "&cValor no numérico: {value}"
+    set_no_file: "&cNo encontré el archivo de la variante {id} en variants/."
+    set_done: "&a✔ {id}: {stat} = {value} (guardado; vale para las nuevas apariciones)."
+    event_usage: "&eUso: /mobadmin overhaul event start|stop <id> [mundo]"
+    event_started: "&aEvento {id} activo en {world}."
+    event_stopped: "&7Evento {id} detenido en {world}."
+    perf_header: "&6=== Rendimiento del overhaul ==="
+    perf_family: "&7Variantes cargadas de {family}: &f{count}"
+    perf_ticker: "&7Tarea periódica: &f{ms} ms &7de media por pasada"
+    perf_caps: "&7Seguidas: &f{tracked}&7, rechazadas por tope: &f{rejected}&7, aplicadas: &f{applied}"

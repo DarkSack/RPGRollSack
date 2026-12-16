@@ -76,7 +76,7 @@ public class MobParser implements ContentParser<MobDefinition> {
         }
     }
 
-    private Map<String, Double> parseNumberMap(ConfigurationSection section) {
+    public Map<String, Double> parseNumberMap(ConfigurationSection section) {
 
         Map<String, Double> result = new HashMap<>();
 
@@ -129,7 +129,7 @@ public class MobParser implements ContentParser<MobDefinition> {
 
     // ============ Model ============
 
-    private MobModel parseModel(ConfigurationSection section, String baseEntityType) {
+    public MobModel parseModel(ConfigurationSection section, String baseEntityType) {
 
         if (section == null) {
             return MobModel.defaults(baseEntityType.toUpperCase(Locale.ROOT));
@@ -181,7 +181,7 @@ public class MobParser implements ContentParser<MobDefinition> {
 
     // ============ Weaknesses ============
 
-    private List<MobWeakness> parseWeaknesses(List<?> raw) {
+    public List<MobWeakness> parseWeaknesses(List<?> raw) {
 
         List<MobWeakness> weaknesses = new ArrayList<>();
 
@@ -224,13 +224,16 @@ public class MobParser implements ContentParser<MobDefinition> {
         double moveSpeed = section.getDouble("move-speed", 1.0);
         List<String> patrolPoints = section.getStringList("patrol-points");
         String guardRegionId = section.getString("guard-region");
+        Boolean melee = section.isSet("melee") ? section.getBoolean("melee") : null;
+        long meleeCooldown = DurationParser.parseMillis(section.getString("melee-cooldown", ""));
 
-        return new AIBehaviorDef(goals, aggroRange, fleeHealthPercent, moveSpeed, patrolPoints, guardRegionId);
+        return new AIBehaviorDef(goals, aggroRange, fleeHealthPercent, moveSpeed, patrolPoints, guardRegionId,
+                melee, meleeCooldown);
     }
 
     // ============ Skills / Triggers / Actions ============
 
-    private List<MobAction> parseActions(List<?> raw) {
+    public List<MobAction> parseActions(List<?> raw) {
 
         List<MobAction> actions = new ArrayList<>();
 
@@ -268,7 +271,7 @@ public class MobParser implements ContentParser<MobDefinition> {
         return actions;
     }
 
-    private List<MobSkill> parseSkills(List<?> raw) {
+    public List<MobSkill> parseSkills(List<?> raw) {
 
         List<MobSkill> skills = new ArrayList<>();
 
@@ -380,7 +383,7 @@ public class MobParser implements ContentParser<MobDefinition> {
 
     // ============ Loot ============
 
-    private List<MobLootEntry> parseLoot(List<?> raw) {
+    public List<MobLootEntry> parseLoot(List<?> raw) {
 
         List<MobLootEntry> loot = new ArrayList<>();
 

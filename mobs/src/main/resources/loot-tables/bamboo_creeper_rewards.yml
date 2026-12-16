@@ -1,0 +1,9 @@
+id: bamboo_creeper_rewards
+# Material propio: id de RPGRoll-Items; sin Items, se suelta el 'fallback' con nombre de lang.
+entries:
+  - type: ITEM
+    reference: mobs_bamboo_splinter
+    fallback: BAMBOO
+    amount-min: 1
+    amount-max: 2
+    chance: 35

@@ -218,7 +218,7 @@ public final class BuiltinMobActions {
 
     private static String applyPlaceholders(String raw, MobActionContext ctx) {
 
-        String result = raw.replace("{mob}", ctx.definition().displayName());
+        String result = raw.replace("{mob}", ctx.displayName());
 
         Player targetPlayer = ctx.targetPlayer();
         if (targetPlayer != null) {

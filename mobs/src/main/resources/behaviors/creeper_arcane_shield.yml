@@ -1,0 +1,10 @@
+id: creeper_arcane_shield
+skills:
+  - id: creeper_arcane_shield
+    display-name: "Escudo arcano"
+    trigger: PERIODIC
+    chance: 100
+    actions:
+      - type: ABSORPTION_SHIELD
+        amount: 4
+        recharge: 15

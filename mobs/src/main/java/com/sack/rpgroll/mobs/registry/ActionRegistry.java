@@ -26,6 +26,11 @@ public class ActionRegistry {
         handlers.put(type.trim().toUpperCase(Locale.ROOT), handler);
     }
 
+    /** Tipos registrados (en mayúsculas), para el validador del overhaul. */
+    public java.util.Set<String> types() {
+        return java.util.Set.copyOf(handlers.keySet());
+    }
+
     public void execute(MobAction action, MobActionContext context) {
 
         MobActionHandler handler = handlers.get(action.type());

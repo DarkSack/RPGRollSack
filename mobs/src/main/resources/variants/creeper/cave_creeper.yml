@@ -1,0 +1,18 @@
+# Variante de la fase 3 (spec §4.5). Generado; editable.
+id: cave_creeper
+entity: CREEPER
+family: creeper
+display-name: "&8Creeper de grieta"
+conditions:
+  max-y: 0
+  sees-sky: false
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL, CHUNK_GEN]
+traits: [SILENT_FUSE]
+abilities: [creeper_cave_in]
+loot-table: cave_creeper_rewards
+model:
+  fallback-particle: ASH
+bestiary:
+  rarity: uncommon

@@ -15,6 +15,9 @@ command:
     &7 • &9create
     &7 • &cbrowser
     &7 • &feditor
+    &7 • &avariants
+    &7 • &6overhaul
+    &7 • &bperf
   create_player_only: "&cOnly a player can create a mob."
   create_usage: "&eUsage: /mobadmin create <id> [base-entity-type]"
   id_exists: "&cA mob with that id already exists."
@@ -359,3 +362,109 @@ bestiary:
   summary_hint: "&8Kill a mob to discover it."
   previous: "&e« Previous"
   next: "&eNext » &7({page}/{pages})"
+# Vanilla Overhaul: variantes (barra de vida y bestiario) y materiales de respaldo
+overhaul:
+  variant:
+    desert_creeper:
+      name: "&6Dune Creeper"
+      hint: "Buries itself in the sand until you walk by."
+    jungle_creeper:
+      name: "&aVine Creeper"
+      hint: "Spots you from farther away and climbs whatever is in its way."
+    bamboo_creeper:
+      name: "&2Cane Creeper"
+      hint: "Quick and jumpy; leaves spikes behind when it blows."
+    snow_creeper:
+      name: "&fBlizzard Creeper"
+      hint: "Its blast blankets the ground in slowing snow."
+    ice_creeper:
+      name: "&bGlacial Creeper"
+      hint: "Breaks no blocks, but freezes you and throws you back."
+    swamp_creeper:
+      name: "&2Bog Creeper"
+      hint: "Hides among the mangroves."
+    mushroom_creeper:
+      name: "&dSpore Creeper"
+      hint: "Sheds spores as it walks; its blast makes you dizzy but breaks nothing."
+    cave_creeper:
+      name: "&8Rift Creeper"
+      hint: "Makes no sound; you only hear it in the last second."
+    ocean_creeper:
+      name: "&3Tide Creeper"
+      hint: "Breathes underwater; its burst of water flings you away."
+    lava_creeper:
+      name: "&cIgneous Creeper"
+      hint: "Born beside lava; sets you ablaze and leaves magma behind."
+    soul_creeper:
+      name: "&3Soul Creeper"
+      hint: "Arrows barely hurt it; it burns with soul fire."
+    end_creeper:
+      name: "&5Wandering Creeper"
+      hint: "Dodges arrows and sends you away in a blink."
+    crystal_creeper:
+      name: "&dAmethyst Creeper"
+      hint: "Returns part of your arrows and bursts into shards."
+    arcane_creeper:
+      name: "&9Arcane Creeper"
+      hint: "Rare, at night. A magic shield protects it."
+    corrupted_creeper:
+      name: "&5Corrupted Creeper"
+      hint: "Only in corrupted lands, where it heals itself."
+  material:
+    mobs_ochre_fragment:
+      name: "&fOchre Fragment"
+    mobs_liana_fiber:
+      name: "&fLiana Fiber"
+    mobs_bamboo_splinter:
+      name: "&fBamboo Splinter"
+    mobs_eternal_snowflake:
+      name: "&fEternal Snowflake"
+    mobs_frost_shard:
+      name: "&fFrost Shard"
+    mobs_swamp_gland:
+      name: "&fBog Gland"
+    mobs_glowing_spore:
+      name: "&fGlowing Spore"
+    mobs_hollow_stone:
+      name: "&fHollow Stone"
+    mobs_sea_salt:
+      name: "&fSea Salt"
+    mobs_igneous_core:
+      name: "&fIgneous Core"
+    mobs_soul_ash:
+      name: "&fSoul Ash"
+    mobs_broken_pearl:
+      name: "&fBroken Pearl"
+    mobs_geode_crystal:
+      name: "&fGeode Crystal"
+    mobs_arcane_dust:
+      name: "&fArcane Dust"
+    mobs_corruption_crystal:
+      name: "&fCorruption Crystal"
+  cmd:
+    usage: "&eUsage: /mobadmin overhaul validate | rules <id> | here | set <id> <stat> <value> | event start|stop <id>"
+    player_only: "&cOnly a player can use this."
+    variants_empty: "&7No variants loaded."
+    variants_header: "&6=== Variants ({count}) ==="
+    variants_entry: "&7 - &f{id} &8({entity}, {family}) &7{chance} &8{rarity}"
+    spawn_success: "&aVariant {name}&a summoned."
+    validate_ok: "&a✔ Overhaul has no problems ({variants} variants, {behaviors} behaviors, {loot} tables)."
+    validate_header: "&c{count} problems:"
+    validate_entry: "&7 - &f{problem}"
+    rules_usage: "&eUsage: /mobadmin overhaul rules <id>"
+    rules_header: "&6=== Rules of {id} ==="
+    rules_line: "&7{key}: &f{value}"
+    here_header: "&6=== Here: {biome}, y={y} ==="
+    here_could: "&a✔ {id} &7(could, {chance})"
+    here_fail: "&c✘ {id}&7: fails {reason}"
+    set_usage: "&eUsage: /mobadmin overhaul set <id> <health|damage|armor|knockback_resistance|follow_range|scale|movement_multiplier|explosion_radius|block_damage> <value>"
+    set_bad_value: "&cNot a number: {value}"
+    set_no_file: "&cCould not find the file of variant {id} in variants/."
+    set_done: "&a✔ {id}: {stat} = {value} (saved; applies to new spawns)."
+    event_usage: "&eUsage: /mobadmin overhaul event start|stop <id> [world]"
+    event_started: "&aEvent {id} active in {world}."
+    event_stopped: "&7Event {id} stopped in {world}."
+    perf_header: "&6=== Overhaul performance ==="
+    perf_family: "&7Loaded {family} variants: &f{count}"
+    perf_ticker: "&7Periodic task: &f{ms} ms &7average per pass"
+    perf_caps: "&7Tracked: &f{tracked}&7, rejected by caps: &f{rejected}&7, applied: &f{applied}"

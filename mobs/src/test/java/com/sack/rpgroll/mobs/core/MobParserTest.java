@@ -213,4 +213,32 @@ class MobParserTest {
 
         assertFalse(parser.parse(config).spawnRules().hasTimeRange());
     }
+
+    @Test
+    void meleeSettingsParsed() {
+        MobDefinition def = parser.parse(load("""
+                id: goblin
+                base-entity-type: zombie
+                ai:
+                  melee: true
+                  melee-cooldown: 2s
+                """));
+
+        assertEquals(Boolean.TRUE, def.ai().melee());
+        assertEquals(2000L, def.ai().meleeCooldownMillis());
+    }
+
+    @Test
+    void meleeSettingsDefault() {
+        MobDefinition def = parser.parse(load("""
+                id: goblin
+                base-entity-type: zombie
+                ai:
+                  aggro-range: 10
+                """));
+
+        assertEquals(null, def.ai().melee());
+        assertEquals(1000L, def.ai().meleeCooldownMillis());
+    }
+
 }

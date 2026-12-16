@@ -1,0 +1,17 @@
+# Variante de la fase 3 (spec §4.5). Generado; editable.
+id: corrupted_creeper
+entity: CREEPER
+family: creeper
+display-name: "&5Creeper corrupto"
+conditions:
+  tags: ["corrupted"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL, CHUNK_GEN]
+traits: [REGEN_IN_TAG]
+abilities: [creeper_corruption]
+loot-table: corrupted_creeper_rewards
+model:
+  fallback-particle: SCULK_SOUL
+bestiary:
+  rarity: epic

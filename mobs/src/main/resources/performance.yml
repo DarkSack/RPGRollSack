@@ -1,0 +1,18 @@
+# Rendimiento del Vanilla Overhaul. Valores por defecto pensados para un servidor de 20-40 jugadores.
+
+caps:
+  # Variantes vivas como máximo en un mismo chunk.
+  per-chunk: 2
+  # Variantes vivas cuyo jugador más cercano es el mismo.
+  per-player: 12
+  # Variantes vivas de una misma familia (creeper, zombie…) en un mundo.
+  per-family-per-world: 120
+  # Variantes vivas en total en un mundo.
+  per-world: 400
+
+# Una variante solo usa habilidades periódicas con un jugador a esta distancia (bloques).
+active-radius: 48
+# Criaturas que la tarea de habilidades periódicas procesa como máximo cada pasada (cada 10 ticks).
+max-mobs-per-tick: 40
+# Modelos FMM de variantes visibles como máximo cerca de un jugador; el resto usa el respaldo vanilla.
+max-modeled-near-player: 12

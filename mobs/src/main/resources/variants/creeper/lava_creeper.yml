@@ -1,0 +1,18 @@
+# Variante de la fase 3 (spec §4.5). Generado; editable.
+id: lava_creeper
+entity: CREEPER
+family: creeper
+display-name: "&cCreeper ígneo"
+conditions:
+  max-y: -30
+  nearby-blocks: ["LAVA"]
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL, CHUNK_GEN]
+traits: [FIRE_IMMUNE]
+abilities: [creeper_magma]
+loot-table: lava_creeper_rewards
+model:
+  fallback-particle: DRIPPING_LAVA
+bestiary:
+  rarity: rare

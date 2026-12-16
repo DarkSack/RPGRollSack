@@ -1,0 +1,9 @@
+id: lava_creeper_rewards
+# Material propio: id de RPGRoll-Items; sin Items, se suelta el 'fallback' con nombre de lang.
+entries:
+  - type: ITEM
+    reference: mobs_igneous_core
+    fallback: MAGMA_CREAM
+    amount-min: 1
+    amount-max: 2
+    chance: 35

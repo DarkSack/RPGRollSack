@@ -1,0 +1,12 @@
+id: creeper_arcane_burst
+skills:
+  - id: creeper_arcane_burst
+    display-name: "Estallido arcano"
+    trigger: EXPLODE
+    chance: 100
+    actions:
+      - type: POTION_AREA
+        effect: GLOWING
+        duration: 100
+        damage: 4
+        radius: 4

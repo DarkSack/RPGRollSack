@@ -1,0 +1,19 @@
+# Variante de la fase 3 (spec §4.5). Generado; editable.
+id: ocean_creeper
+entity: CREEPER
+family: creeper
+display-name: "&3Creeper de marea"
+conditions:
+  biomes: ["minecraft:beach", "minecraft:stony_shore", "#minecraft:is_ocean"]
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL, CHUNK_GEN]
+stats:
+  block_damage: 0
+traits: [WATER_BREATHING]
+abilities: [creeper_tide_burst]
+loot-table: ocean_creeper_rewards
+model:
+  fallback-particle: DRIPPING_WATER
+bestiary:
+  rarity: uncommon

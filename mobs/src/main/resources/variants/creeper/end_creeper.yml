@@ -1,0 +1,17 @@
+# Variante de la fase 3 (spec §4.5). Generado; editable.
+id: end_creeper
+entity: CREEPER
+family: creeper
+display-name: "&5Creeper errante"
+conditions:
+  environments: ["THE_END"]
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL, CHUNK_GEN]
+traits: [ARROW_BLINK]
+abilities: [creeper_warp]
+loot-table: end_creeper_rewards
+model:
+  fallback-particle: PORTAL
+bestiary:
+  rarity: rare

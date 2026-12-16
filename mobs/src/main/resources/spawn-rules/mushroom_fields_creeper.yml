@@ -1,0 +1,7 @@
+id: mushroom_fields_creeper
+environment: NORMAL
+biomes: ["mushroom_fields"]
+chance: 0.05
+variant: mushroom_creeper
+radius: 16
+enabled: false

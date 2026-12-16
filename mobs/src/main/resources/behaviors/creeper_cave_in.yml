@@ -1,0 +1,17 @@
+id: creeper_cave_in
+skills:
+  - id: creeper_cave_in
+    display-name: "Derrumbe"
+    trigger: EXPLODE
+    chance: 100
+    actions:
+      - type: TEMP_BLOCKS
+        block: GRAVEL
+        count: 6
+        radius: 3
+        seconds: 6
+      - type: POTION_AREA
+        effect: MINING_FATIGUE
+        amplifier: 1
+        duration: 200
+        radius: 4

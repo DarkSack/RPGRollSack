@@ -1,0 +1,112 @@
+package com.sack.rpgroll.mobs.overhaul.variant;
+
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class VariantParserTest {
+
+    private static final String SWAMP = """
+            id: swamp_creeper
+            entity: CREEPER
+            family: creeper
+            display-name: "&2Creeper del lodazal"
+            conditions:
+              biomes: ["minecraft:swamp", "minecraft:mangrove_swamp"]
+            spawn:
+              replacement_chance: 0.15
+              reasons: [NATURAL]
+            stats:
+              health: 24
+              movement_multiplier: 1.05
+            abilities: [poison_cloud]
+            loot-table: swamp_creeper_rewards
+            model:
+              id: rpgroll_swamp_creeper
+              fallback-particle: SPORE_BLOSSOM_AIR
+            bestiary:
+              rarity: uncommon
+            """;
+
+    private final VariantParser parser = new VariantParser();
+
+    private static YamlConfiguration load(String yaml) {
+        YamlConfiguration config = new YamlConfiguration();
+        try {
+            config.loadFromString(yaml);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        return config;
+    }
+
+    @Test
+    void parsesSwampCreeperExample() {
+        VariantDefinition v = parser.parse(load(SWAMP));
+
+        assertEquals("swamp_creeper", v.id());
+        assertEquals("CREEPER", v.entityType());
+        assertEquals("creeper", v.family());
+        assertTrue(v.conditions().biomes().contains("minecraft:swamp"));
+        assertEquals(0.15, v.spawn().replacementChance(), 1e-9);
+        assertEquals(Set.of("NATURAL"), v.spawn().reasons());
+        assertEquals(24.0, v.stats().get("health"), 1e-9);
+        assertEquals(1.05, v.multipliers().get("movement"), 1e-9);
+        assertEquals(List.of("poison_cloud"), v.abilities());
+        assertEquals("swamp_creeper_rewards", v.lootTable());
+        assertEquals("rpgroll_swamp_creeper", v.model().modelEngineId());
+        assertEquals("SPORE_BLOSSOM_AIR", v.fallbackParticle());
+        assertEquals("uncommon", v.bestiaryRarity());
+        assertTrue(v.warnings().isEmpty());
+    }
+
+    @Test
+    void missingEntityThrows() {
+        assertThrows(IllegalArgumentException.class, () -> parser.parse(load("id: x")));
+    }
+
+    @Test
+    void missingIdThrows() {
+        assertThrows(IllegalArgumentException.class, () -> parser.parse(load("entity: CREEPER")));
+    }
+
+    @Test
+    void percentChanceIsClampedAndWarned() {
+        VariantDefinition v = parser.parse(load("""
+                id: x
+                entity: CREEPER
+                spawn:
+                  replacement_chance: 15
+                """));
+
+        assertEquals(1.0, v.spawn().replacementChance(), 1e-9);
+        assertTrue(v.warnings().stream().anyMatch(w -> w.contains("replacement_chance")));
+    }
+
+    @Test
+    void defaultReasons() {
+        VariantDefinition v = parser.parse(load("id: x\nentity: creeper"));
+
+        assertEquals(Set.of("NATURAL", "CHUNK_GEN", "PATROL", "RAID", "REINFORCEMENTS"), v.spawn().reasons());
+        assertEquals("CREEPER", v.entityType());
+    }
+
+    @Test
+    void hourRangeParsed() {
+        VariantDefinition v = parser.parse(load("""
+                id: x
+                entity: CREEPER
+                conditions:
+                  hour: "19-6"
+                """));
+
+        assertEquals(19, v.conditions().hourMin());
+        assertEquals(6, v.conditions().hourMax());
+    }
+}

@@ -1,0 +1,19 @@
+# Variante de la fase 3 (spec §4.5). Generado; editable.
+id: bamboo_creeper
+entity: CREEPER
+family: creeper
+display-name: "&2Creeper de caña"
+conditions:
+  biomes: ["minecraft:bamboo_jungle"]
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL, CHUNK_GEN]
+stats:
+  movement_multiplier: 1.1
+traits: [LEAP_OBSTACLE]
+abilities: [creeper_bamboo_spikes]
+loot-table: bamboo_creeper_rewards
+model:
+  fallback-particle: COMPOSTER
+bestiary:
+  rarity: uncommon

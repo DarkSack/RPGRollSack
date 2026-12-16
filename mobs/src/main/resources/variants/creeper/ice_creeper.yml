@@ -1,0 +1,19 @@
+# Variante de la fase 3 (spec §4.5). Generado; editable.
+id: ice_creeper
+entity: CREEPER
+family: creeper
+display-name: "&bCreeper glacial"
+conditions:
+  biomes: ["minecraft:frozen_peaks", "minecraft:jagged_peaks", "minecraft:ice_spikes", "minecraft:frozen_ocean", "minecraft:deep_frozen_ocean"]
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL, CHUNK_GEN]
+stats:
+  block_damage: 0
+traits: [FREEZE_IMMUNE]
+abilities: [creeper_frost]
+loot-table: ice_creeper_rewards
+model:
+  fallback-particle: ITEM_SNOWBALL
+bestiary:
+  rarity: uncommon

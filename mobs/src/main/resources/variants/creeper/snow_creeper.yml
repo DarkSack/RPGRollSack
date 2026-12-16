@@ -1,0 +1,17 @@
+# Variante de la fase 3 (spec §4.5). Generado; editable.
+id: snow_creeper
+entity: CREEPER
+family: creeper
+display-name: "&fCreeper de ventisca"
+conditions:
+  biomes: ["minecraft:snowy_plains", "minecraft:snowy_taiga", "minecraft:snowy_slopes", "minecraft:grove", "minecraft:snowy_beach"]
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL, CHUNK_GEN]
+traits: [FREEZE_IMMUNE]
+abilities: [creeper_snow_blanket]
+loot-table: snow_creeper_rewards
+model:
+  fallback-particle: SNOWFLAKE
+bestiary:
+  rarity: uncommon

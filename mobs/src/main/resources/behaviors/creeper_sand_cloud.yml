@@ -1,0 +1,13 @@
+id: creeper_sand_cloud
+skills:
+  - id: creeper_sand_cloud
+    display-name: "Nube de arena"
+    trigger: EXPLODE
+    chance: 100
+    actions:
+      - type: EFFECT_CLOUD
+        effect: BLINDNESS
+        duration: 60
+        radius: 3
+        cloud-duration: 60
+        color: "D9C38A"

@@ -1,0 +1,14 @@
+id: creeper_tide_burst
+skills:
+  - id: creeper_tide_burst
+    display-name: "Chorro de marea"
+    trigger: EXPLODE
+    chance: 100
+    actions:
+      - type: PUSH_AREA
+        strength: 2.2
+        vertical: 0.6
+        radius: 5
+      - type: PARTICLE
+        particle: SPLASH
+        count: 60

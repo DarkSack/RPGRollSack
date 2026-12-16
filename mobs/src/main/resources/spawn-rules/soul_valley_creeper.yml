@@ -1,0 +1,7 @@
+id: soul_valley_creeper
+environment: NETHER
+biomes: ["soul_sand_valley"]
+chance: 0.05
+variant: soul_creeper
+radius: 16
+enabled: true

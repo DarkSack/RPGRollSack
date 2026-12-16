@@ -2,6 +2,7 @@ package com.sack.rpgroll.mobs.bestiary;
 
 import com.sack.rpgroll.mobs.core.MobDefinition;
 import com.sack.rpgroll.mobs.core.MobManager;
+import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 import com.sack.rpgroll.mobs.rarity.MobRarities;
 import com.sack.rpgroll.util.ComponentUtils;
 
@@ -22,9 +23,12 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * El bestiario («pokédex» de mobs): cuántos de cada especie ha matado cada jugador y de qué rareza.
@@ -42,6 +46,9 @@ public final class Bestiary implements Listener {
     private final MobRarities rarities;
     private final NamespacedKey root;
     private final NamespacedKey definitionKey;
+    private final NamespacedKey variantKey;
+    private Supplier<Collection<VariantDefinition>> variants = List::of;
+    private Function<VariantDefinition, Component> variantName = v -> ComponentUtils.parse(v.displayName());
 
     public Bestiary(Plugin plugin, MobManager mobs, MobRarities rarities) {
         this.plugin = plugin;
@@ -49,20 +56,42 @@ public final class Bestiary implements Listener {
         this.rarities = rarities;
         this.root = new NamespacedKey(plugin, "bestiary");
         this.definitionKey = new NamespacedKey(plugin, "mob-definition-id");
+        this.variantKey = new NamespacedKey(plugin, "variant");
+    }
+
+    /** Variantes del overhaul y su nombre visible (lang); sin llamar a esto, el bestiario no las lista. */
+    public void variants(Supplier<Collection<VariantDefinition>> variants, Function<VariantDefinition, Component> name) {
+        this.variants = variants;
+        this.variantName = name;
     }
 
     public MobRarities rarities() {
         return rarities;
     }
 
-    /** Clave de especie: {@code zombie}, o {@code rpgroll.<id>} para los mobs de RPGRoll-Mobs. */
+    /**
+     * Clave de especie: {@code variant.<id>} para una variante del overhaul,
+     * {@code rpgroll.<id>} para los mobs de RPGRoll-Mobs y {@code zombie} para el resto.
+     */
     public String speciesOf(LivingEntity entity) {
+        String variant = entity.getPersistentDataContainer().get(variantKey, PersistentDataType.STRING);
+        if (variant != null) {
+            return variantKey(variant);
+        }
         String definition = entity.getPersistentDataContainer().get(definitionKey, PersistentDataType.STRING);
         return definition != null ? rpgrollKey(definition) : entity.getType().getKey().getKey();
     }
 
     static String rpgrollKey(String definitionId) {
-        return "rpgroll." + definitionId.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_.-]", "_");
+        return "rpgroll." + sanitize(definitionId);
+    }
+
+    public static String variantKey(String variantId) {
+        return "variant." + sanitize(variantId);
+    }
+
+    private static String sanitize(String id) {
+        return id.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_.-]", "_");
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -112,13 +141,19 @@ public final class Bestiary implements Listener {
         return sum;
     }
 
-    /** Todas las especies: primero las de RPGRoll-Mobs, luego las hostiles vanilla y luego el resto. */
+    /**
+     * Todas las especies: primero las de RPGRoll-Mobs, luego las variantes del
+     * overhaul por familia, luego las hostiles vanilla y luego el resto.
+     */
     public List<Species> species() {
         List<Species> out = new ArrayList<>();
         for (MobDefinition definition : mobs.getAll()) {
             out.add(new Species(rpgrollKey(definition.id()), ComponentUtils.parse(definition.displayName()),
                     egg(definition.model().baseEntityType()), true));
         }
+        variants.get().stream()
+                .sorted(Comparator.comparing(VariantDefinition::family).thenComparing(VariantDefinition::id))
+                .forEach(v -> out.add(new Species(variantKey(v.id()), variantName.apply(v), egg(v.entityType()), true)));
         List<Species> vanilla = new ArrayList<>();
         for (EntityType type : EntityType.values()) {
             Material egg = Material.matchMaterial(type.name() + "_SPAWN_EGG");

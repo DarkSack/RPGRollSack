@@ -1,0 +1,12 @@
+id: creeper_bamboo_spikes
+skills:
+  - id: creeper_bamboo_spikes
+    display-name: "Púas de bambú"
+    trigger: EXPLODE
+    chance: 100
+    actions:
+      - type: TEMP_BLOCKS
+        block: SWEET_BERRY_BUSH
+        count: 8
+        radius: 3
+        seconds: 3

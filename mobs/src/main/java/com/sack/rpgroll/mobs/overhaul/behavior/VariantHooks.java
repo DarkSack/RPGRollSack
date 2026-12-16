@@ -1,0 +1,328 @@
+package com.sack.rpgroll.mobs.overhaul.behavior;
+
+import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.common.integration.VaultEconomy;
+import com.sack.rpgroll.mobs.condition.MobConditionContext;
+import com.sack.rpgroll.mobs.condition.MobConditionEvaluator;
+import com.sack.rpgroll.mobs.core.MobSkill;
+import com.sack.rpgroll.mobs.core.MobTrigger;
+import com.sack.rpgroll.mobs.core.MobWeakness;
+import com.sack.rpgroll.mobs.core.MobWeaknessType;
+import com.sack.rpgroll.mobs.engine.MobEngine;
+import com.sack.rpgroll.mobs.integration.ItemsIntegration;
+import com.sack.rpgroll.mobs.integration.QuestsIntegration;
+import com.sack.rpgroll.mobs.overhaul.action.ExplosionScope;
+import com.sack.rpgroll.mobs.overhaul.loot.LootRoll;
+import com.sack.rpgroll.mobs.overhaul.loot.LootTable;
+import com.sack.rpgroll.mobs.overhaul.loot.LootTableManager;
+import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
+import com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime;
+import com.sack.rpgroll.mobs.registry.ActionRegistry;
+import com.sack.rpgroll.mobs.registry.MobActionContext;
+
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.EntityShootBowEvent;
+import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
+import org.bukkit.inventory.ItemStack;
+
+import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * Habilidades de variante disparadas por eventos de Bukkit (no por una
+ * tarea por criatura): golpear, recibir daño, explotar, disparar, morir y
+ * fijar a un jugador. También resistencias/debilidades y el botín propio.
+ */
+public final class VariantHooks implements Listener {
+
+    private final VariantRuntime runtime;
+    private final BehaviorManager behaviors;
+    private final LootTableManager lootTables;
+    private final ActionRegistry actions;
+    private final MobConditionEvaluator conditions;
+    private final LangManager lang;
+    private final Map<UUID, VariantState> states = new HashMap<>();
+
+    /** Rasgos (Task 11): reacciones a daño y explosión que no son habilidades. */
+    private TraitReactions traits = TraitReactions.NONE;
+
+    public VariantHooks(VariantRuntime runtime, BehaviorManager behaviors, LootTableManager lootTables,
+            ActionRegistry actions, MobConditionEvaluator conditions, LangManager lang) {
+        this.runtime = runtime;
+        this.behaviors = behaviors;
+        this.lootTables = lootTables;
+        this.actions = actions;
+        this.conditions = conditions;
+        this.lang = lang;
+    }
+
+    public void traits(TraitReactions traits) {
+        this.traits = traits;
+    }
+
+    /** Nombre visible de la variante (lang {@code overhaul.variant.<id>.name}, si no su display-name). */
+    public String displayName(VariantDefinition variant) {
+        String key = "overhaul.variant." + variant.id() + ".name";
+        String translated = lang == null ? key : lang.raw(key);
+        return translated.equals(key) ? variant.displayName() : translated;
+    }
+
+    /** Habilidades de la variante: las propias y las de cada {@code ability} de {@code behaviors/}. */
+    public List<MobSkill> skillsOf(VariantDefinition variant) {
+        List<MobSkill> skills = new ArrayList<>(variant.skills());
+        for (String ability : variant.abilities()) {
+            behaviors.get(ability).ifPresent(behavior -> skills.addAll(behavior.skills()));
+        }
+        return skills;
+    }
+
+    public boolean hasTrigger(VariantDefinition variant, MobTrigger trigger) {
+        return skillsOf(variant).stream().anyMatch(skill -> skill.trigger() == trigger);
+    }
+
+    public void run(MobTrigger trigger, LivingEntity entity, VariantDefinition variant, LivingEntity target) {
+
+        long now = System.currentTimeMillis();
+        VariantState state = state(entity);
+        String name = displayName(variant);
+
+        for (MobSkill skill : skillsOf(variant)) {
+
+            if (skill.trigger() != trigger || state.onCooldown(skill.id(), skill.cooldownMillis(), now)) {
+                continue;
+            }
+            if (ThreadLocalRandom.current().nextDouble(100) >= skill.chance()) {
+                continue;
+            }
+            if (!conditions.evaluateAll(skill.conditions(), new MobConditionContext(entity, target))) {
+                continue;
+            }
+
+            actions.executeAll(skill.actions(), new MobActionContext(entity, null, target, name));
+            state.markUsed(skill.id(), now);
+        }
+    }
+
+    VariantState state(LivingEntity entity) {
+        return states.computeIfAbsent(entity.getUniqueId(), id -> new VariantState());
+    }
+
+    // ============ Eventos ============
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onExplode(EntityExplodeEvent event) {
+
+        if (!(event.getEntity() instanceof LivingEntity entity)) {
+            return;
+        }
+
+        Optional<VariantDefinition> variant = runtime.variantOf(entity);
+        if (variant.isEmpty()) {
+            return;
+        }
+
+        ExplosionScope.run(event.blockList().size(), event.isCancelled(), () -> {
+            traits.onExplode(entity, variant.get(), event);
+            run(MobTrigger.EXPLODE, entity, variant.get(), null);
+        });
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onDamage(EntityDamageEvent event) {
+
+        if (!(event.getEntity() instanceof LivingEntity victim)) {
+            return;
+        }
+
+        runtime.variantOf(victim).ifPresent(variant -> {
+            double damage = resisted(variant, event.getDamage(), MobEngine.mapCauseToElement(event.getCause()));
+            event.setDamage(damage);
+            traits.onDamaged(victim, variant, event);
+        });
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onDamageByEntity(EntityDamageByEntityEvent event) {
+
+        LivingEntity attacker = attacker(event.getDamager());
+
+        if (attacker != null && event.getEntity() instanceof LivingEntity victim) {
+            runtime.variantOf(attacker).ifPresent(variant -> run(MobTrigger.ATTACK, attacker, variant, victim));
+        }
+
+        if (event.getEntity() instanceof LivingEntity victim) {
+            runtime.variantOf(victim).ifPresent(variant -> run(MobTrigger.DAMAGED, victim, variant, attacker));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onShoot(EntityShootBowEvent event) {
+        LivingEntity shooter = event.getEntity();
+        runtime.variantOf(shooter).ifPresent(variant -> run(MobTrigger.SHOOT, shooter, variant,
+                shooter instanceof org.bukkit.entity.Mob mob ? mob.getTarget() : null));
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onTarget(EntityTargetLivingEntityEvent event) {
+        if (event.getEntity() instanceof LivingEntity entity && event.getTarget() instanceof Player player) {
+            runtime.variantOf(entity).ifPresent(variant -> run(MobTrigger.PLAYER_ENTER_RANGE, entity, variant,
+                    player));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onDeath(EntityDeathEvent event) {
+
+        LivingEntity entity = event.getEntity();
+        Optional<VariantDefinition> variant = runtime.variantOf(entity);
+        if (variant.isEmpty()) {
+            return;
+        }
+
+        Player killer = entity.getKiller();
+        run(MobTrigger.DEATH, entity, variant.get(), killer);
+        dropLoot(event, variant.get(), killer);
+        states.remove(entity.getUniqueId());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onRemove(EntityRemoveFromWorldEvent event) {
+        if (event.getEntity().isDead()) {
+            states.remove(event.getEntity().getUniqueId());
+        }
+    }
+
+    // ============ Daño ============
+
+    /** Resistencias en % (0-100) y debilidades de elemento, con la tabla de elementos del motor. */
+    public static double resisted(VariantDefinition variant, double damage, String element) {
+
+        double result = damage;
+
+        Double resistance = variant.resistances().get(element);
+        if (resistance != null) {
+            result *= 1 - Math.min(1.0, resistance / 100.0);
+        }
+
+        for (MobWeakness weakness : variant.weaknesses()) {
+            if (weakness.type() == MobWeaknessType.ELEMENT && weakness.key().equalsIgnoreCase(element)) {
+                result *= 1 + weakness.extraDamagePercent() / 100.0;
+            }
+        }
+
+        return Math.max(0, result);
+    }
+
+    private static LivingEntity attacker(Entity damager) {
+        if (damager instanceof LivingEntity living) {
+            return living;
+        }
+        if (damager instanceof Projectile projectile && projectile.getShooter() instanceof LivingEntity shooter) {
+            return shooter;
+        }
+        return null;
+    }
+
+    // ============ Botín ============
+
+    /** Material vanilla con el nombre del material del overhaul, si Items no lo tiene. */
+    private ItemStack fallbackItem(String reference, String material) {
+
+        if (material == null) {
+            return null;
+        }
+        org.bukkit.Material type = org.bukkit.Material.matchMaterial(material);
+        if (type == null || !type.isItem()) {
+            return null;
+        }
+
+        ItemStack item = new ItemStack(type);
+        String key = "overhaul.material." + reference + ".name";
+        if (lang != null && !lang.raw(key).equals(key)) {
+            item.editMeta(meta -> meta.itemName(lang.component(key)));
+        }
+        return item;
+    }
+
+    private void dropLoot(EntityDeathEvent event, VariantDefinition variant, Player killer) {
+
+        if (variant.lootTable() == null) {
+            return;
+        }
+
+        Optional<LootTable> table = lootTables.get(variant.lootTable());
+        if (table.isEmpty()) {
+            return;
+        }
+
+        LivingEntity entity = event.getEntity();
+        SpawnReason origin = entity.getEntitySpawnReason();
+        boolean fromSpawner = origin == SpawnReason.SPAWNER || origin == SpawnReason.TRIAL_SPAWNER;
+
+        if ((table.get().requirePlayerKill() && killer == null) || (fromSpawner && !table.get().allowSpawner())) {
+            return;
+        }
+
+        if (variant.replaceVanillaLoot()) {
+            event.getDrops().clear();
+        }
+
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        for (LootRoll.Rolled rolled : LootRoll.roll(table.get(), random::nextDouble,
+                (min, max) -> min >= max ? min : random.nextInt(min, max + 1))) {
+
+            String reference = rolled.entry().reference();
+            int amount = rolled.amount();
+
+            switch (rolled.entry().type()) {
+                case ITEM -> {
+                    ItemStack item = ItemsIntegration.resolveItemStack(reference);
+                    if (item == null) {
+                        item = fallbackItem(reference, table.get().fallbacks().get(reference));
+                    }
+                    if (item != null) {
+                        item.setAmount(amount);
+                        event.getDrops().add(item);
+                    }
+                }
+                case EXPERIENCE -> event.setDroppedExp(event.getDroppedExp() + amount);
+                case MONEY -> {
+                    if (killer != null) {
+                        VaultEconomy.get().ifPresent(economy -> economy.depositPlayer(killer, amount));
+                    }
+                }
+                case COMMAND -> {
+                    if (killer != null) {
+                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), reference.replace("{player}",
+                                killer.getName()));
+                    }
+                }
+                case QUEST -> {
+                    if (killer != null) {
+                        QuestsIntegration.startQuest(killer, reference);
+                    }
+                }
+            }
+        }
+    }
+
+}

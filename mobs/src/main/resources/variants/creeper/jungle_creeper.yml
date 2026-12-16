@@ -1,0 +1,19 @@
+# Variante de la fase 3 (spec §4.5). Generado; editable.
+id: jungle_creeper
+entity: CREEPER
+family: creeper
+display-name: "&aCreeper enredadera"
+conditions:
+  biomes: ["minecraft:jungle", "minecraft:sparse_jungle"]
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL, CHUNK_GEN]
+stats:
+  follow_range: 24
+traits: [LEAP_OBSTACLE]
+abilities: [creeper_vines]
+loot-table: jungle_creeper_rewards
+model:
+  fallback-particle: HAPPY_VILLAGER
+bestiary:
+  rarity: uncommon

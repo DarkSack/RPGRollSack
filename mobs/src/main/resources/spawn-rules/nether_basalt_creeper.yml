@@ -1,0 +1,7 @@
+id: nether_basalt_creeper
+environment: NETHER
+biomes: ["basalt_deltas"]
+chance: 0.05
+variant: lava_creeper
+radius: 16
+enabled: true

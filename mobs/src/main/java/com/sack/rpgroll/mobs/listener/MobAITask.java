@@ -56,12 +56,27 @@ public class MobAITask implements Runnable {
         this.mobManager = mobManager;
     }
 
+    /** Instantáneas por mundo de esta pasada (M06): todos los jugadores y solo los objetivos válidos. */
+    private final java.util.Map<String, PlayerSnapshot> everyone = new java.util.HashMap<>();
+    private final java.util.Map<String, PlayerSnapshot> targets = new java.util.HashMap<>();
+
     @Override
     public void run() {
+
+        everyone.clear();
+        targets.clear();
 
         for (UUID entityId : List.copyOf(engine.getActiveMobs().keySet())) {
             tickMob(entityId);
         }
+    }
+
+    private PlayerSnapshot everyone(org.bukkit.World world) {
+        return everyone.computeIfAbsent(world.getName(), name -> PlayerSnapshot.capture(world, false));
+    }
+
+    private PlayerSnapshot targets(org.bukkit.World world) {
+        return targets.computeIfAbsent(world.getName(), name -> PlayerSnapshot.capture(world, true));
     }
 
     private void tickMob(UUID entityId) {
@@ -100,24 +115,51 @@ public class MobAITask implements Runnable {
 
         state.markPeriodicFired();
         engine.runSkillsFor(MobTrigger.PERIODIC, mob, definition, state, findNearestTarget(mob, definition));
-        engine.runSkillsFor(MobTrigger.HEALTH_THRESHOLD, mob, definition, state, findNearestTarget(mob, definition));
+        spawnPhaseParticle(mob, definition, state);
+    }
+
+    /** Aura de la fase actual (M01): 12 partículas alrededor del mob cada pasada periódica. */
+    private void spawnPhaseParticle(LivingEntity mob, MobDefinition definition, ActiveMobState state) {
+
+        int index = state.phaseIndex();
+        if (index < 0 || index >= definition.phases().size()) {
+            return;
+        }
+
+        String raw = definition.phases().get(index).particleEffect();
+        if (raw == null || raw.isBlank()) {
+            return;
+        }
+
+        try {
+            org.bukkit.Particle particle = org.bukkit.Particle.valueOf(raw.trim().toUpperCase(Locale.ROOT));
+            if (particle.getDataType() != Void.class) {
+                return;
+            }
+            mob.getWorld().spawnParticle(particle, mob.getLocation().add(0, mob.getHeight() / 2, 0),
+                    12, 0.6, mob.getHeight() / 2, 0.6, 0.01);
+        } catch (IllegalArgumentException ignored) {
+            // Partícula desconocida en el YAML: se ignora, como el resto de valores de texto libres.
+        }
     }
 
     private void tickPlayerRange(LivingEntity mob, MobDefinition definition, ActiveMobState state) {
 
         double range = definition.ai().aggroRange();
 
-        List<Player> nearby = mob.getWorld().getPlayers().stream()
-                .filter(player -> player.getLocation().distanceSquared(mob.getLocation()) <= range * range)
-                .toList();
+        Location at = mob.getLocation();
+        List<UUID> nearby = everyone(mob.getWorld()).within(at.getX(), at.getY(), at.getZ(), range);
 
-        for (Player player : nearby) {
-            if (state.playersInRange().add(player.getUniqueId())) {
-                engine.runSkillsFor(MobTrigger.PLAYER_ENTER_RANGE, mob, definition, state, player);
+        for (UUID id : nearby) {
+            if (state.playersInRange().add(id)) {
+                Player player = Bukkit.getPlayer(id);
+                if (player != null) {
+                    engine.runSkillsFor(MobTrigger.PLAYER_ENTER_RANGE, mob, definition, state, player);
+                }
             }
         }
 
-        state.playersInRange().removeIf(id -> nearby.stream().noneMatch(p -> p.getUniqueId().equals(id)));
+        state.playersInRange().retainAll(nearby);
     }
 
     private void tickGoals(LivingEntity mob, Mob bukkitMob, MobDefinition definition, ActiveMobState state) {
@@ -185,9 +227,15 @@ public class MobAITask implements Runnable {
 
         if (distanceSquared <= MELEE_RANGE * MELEE_RANGE) {
 
-            double damage = engine.rollAttackDamage(definition) * instanceService.sizeDamageFactor(mob);
-            if (damage > 0) {
-                target.damage(damage, mob);
+            long now = System.currentTimeMillis();
+            if (MeleePolicy.shouldMelee(hasNativeAttack(mob), definition.ai().melee())
+                    && MeleePolicy.ready(state.lastMeleeMillis(), now, definition.ai().meleeCooldownMillis())) {
+
+                double damage = engine.rollAttackDamage(definition, state) * instanceService.sizeDamageFactor(mob);
+                if (damage > 0) {
+                    target.damage(damage, mob);
+                }
+                state.markMelee(now);
             }
 
             engine.runSkillsFor(MobTrigger.ATTACK, mob, definition, state, target);
@@ -286,17 +334,25 @@ public class MobAITask implements Runnable {
         }
     }
 
+    private static final java.util.Set<org.bukkit.entity.EntityType> NATIVE_ATTACKERS = java.util.EnumSet.of(
+            org.bukkit.entity.EntityType.WOLF, org.bukkit.entity.EntityType.IRON_GOLEM,
+            org.bukkit.entity.EntityType.POLAR_BEAR, org.bukkit.entity.EntityType.PANDA,
+            org.bukkit.entity.EntityType.BEE, org.bukkit.entity.EntityType.LLAMA,
+            org.bukkit.entity.EntityType.TRADER_LLAMA, org.bukkit.entity.EntityType.DOLPHIN,
+            org.bukkit.entity.EntityType.GOAT, org.bukkit.entity.EntityType.FOX);
+
+    /** El tipo base ya tiene ataque vanilla propio (M02). */
+    private static boolean hasNativeAttack(LivingEntity mob) {
+        return mob instanceof org.bukkit.entity.Enemy || NATIVE_ATTACKERS.contains(mob.getType());
+    }
+
     private LivingEntity findNearestTarget(LivingEntity mob, MobDefinition definition) {
 
         double range = definition.ai().aggroRange();
+        Location at = mob.getLocation();
 
-        return mob.getWorld().getPlayers().stream()
-                .filter(player -> player.getGameMode() == org.bukkit.GameMode.SURVIVAL
-                        || player.getGameMode() == org.bukkit.GameMode.ADVENTURE)
-                .filter(player -> player.getLocation().distanceSquared(mob.getLocation()) <= range * range)
-                .min((a, b) -> Double.compare(
-                        a.getLocation().distanceSquared(mob.getLocation()),
-                        b.getLocation().distanceSquared(mob.getLocation())))
+        return targets(mob.getWorld()).nearest(at.getX(), at.getY(), at.getZ(), range)
+                .map(Bukkit::getPlayer)
                 .map(LivingEntity.class::cast)
                 .orElse(null);
     }

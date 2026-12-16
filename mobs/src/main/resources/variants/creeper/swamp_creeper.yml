@@ -1,0 +1,19 @@
+# Variante de la fase 3 (spec §4.5). Generado; editable.
+id: swamp_creeper
+entity: CREEPER
+family: creeper
+display-name: "&2Creeper del lodazal"
+conditions:
+  biomes: ["minecraft:swamp", "minecraft:mangrove_swamp"]
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL, CHUNK_GEN]
+stats:
+  health: 24
+  movement_multiplier: 1.05
+abilities: [poison_cloud]
+loot-table: swamp_creeper_rewards
+model:
+  fallback-particle: SPORE_BLOSSOM_AIR
+bestiary:
+  rarity: uncommon

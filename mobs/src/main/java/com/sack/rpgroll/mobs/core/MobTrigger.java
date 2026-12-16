@@ -12,5 +12,9 @@ public enum MobTrigger {
     PLAYER_ENTER_RANGE,
     BLOCK_BREAK,
     PERIODIC,
-    HEALTH_THRESHOLD
+    HEALTH_THRESHOLD,
+    /** La criatura explota (creepers con variante). */
+    EXPLODE,
+    /** La criatura dispara un proyectil (arco, ballesta). */
+    SHOOT
 }

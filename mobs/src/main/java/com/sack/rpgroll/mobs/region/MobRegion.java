@@ -8,12 +8,20 @@ import java.util.Objects;
 
 /**
  * Región cuboide simple (sin dependencia de WorldGuard) usada por reglas
- * de spawn y por la IA de "proteger región"/"guardián".
+ * de spawn y por la IA de "proteger región"/"guardián". {@code tags}:
+ * etiquetas de contexto para las variantes ({@code corrupted},
+ * {@code element:fire}…).
  */
 public record MobRegion(String id, String world, double minX, double minY, double minZ,
-        double maxX, double maxY, double maxZ) implements RPGContent {
+        double maxX, double maxY, double maxZ, java.util.List<String> tags) implements RPGContent {
+
+    public MobRegion(String id, String world, double minX, double minY, double minZ,
+            double maxX, double maxY, double maxZ) {
+        this(id, world, minX, minY, minZ, maxX, maxY, maxZ, java.util.List.of());
+    }
 
     public MobRegion {
+        tags = tags == null ? java.util.List.of() : java.util.List.copyOf(tags);
         Objects.requireNonNull(id, "id no puede ser null");
         Objects.requireNonNull(world, "world no puede ser null");
 

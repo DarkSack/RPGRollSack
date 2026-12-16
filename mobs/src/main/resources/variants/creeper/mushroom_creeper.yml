@@ -1,0 +1,19 @@
+# Variante de la fase 3 (spec §4.5). Generado; editable.
+id: mushroom_creeper
+entity: CREEPER
+family: creeper
+display-name: "&dCreeper de esporas"
+conditions:
+  biomes: ["minecraft:dark_forest"]
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL, CHUNK_GEN]
+stats:
+  block_damage: 0
+traits: [SPORE_TRAIL]
+abilities: [creeper_spores]
+loot-table: mushroom_creeper_rewards
+model:
+  fallback-particle: MYCELIUM
+bestiary:
+  rarity: uncommon
