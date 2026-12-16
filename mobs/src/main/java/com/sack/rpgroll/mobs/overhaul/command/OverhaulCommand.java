@@ -144,7 +144,7 @@ public final class OverhaulCommand {
         problems.addAll(OverhaulValidator.validateTraits(overhaul.traits().definitions(),
                 effect -> YamlTrait.effect(effect) != null, tag -> YamlTrait.tag(tag) != null));
         problems.addAll(OverhaulValidator.validateHides(overhaul.variants().getAll(), overhaul.traits()::hide,
-                tag -> YamlTrait.tag(tag) != null));
+                tag -> YamlTrait.tag(tag) != null, block -> YamlTrait.block(block) != null));
 
         problems.addAll(OverhaulValidator.validateReferences(overhaul.variants().getAll(),
                 SpawnContextFactory::biomeExists, VariantApplier::attributeExists));

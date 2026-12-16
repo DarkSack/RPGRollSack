@@ -169,7 +169,8 @@ public final class OverhaulValidator {
 
     /** Escondites que no funcionarían: bloques que no existen, sin disfraz, o quieta y sin forma de salir. */
     public static List<String> validateHides(Collection<VariantDefinition> variants,
-            Function<VariantDefinition, HideSettings> hides, Predicate<String> tagExists) {
+            Function<VariantDefinition, HideSettings> hides, Predicate<String> tagExists,
+            Predicate<String> blockExists) {
         List<String> problems = new ArrayList<>();
         for (VariantDefinition v : variants) {
             HideSettings hide = hides.apply(v);
@@ -183,6 +184,11 @@ public final class OverhaulValidator {
             }
             if (hide.still() && hide.reveal() == null) {
                 problems.add(at + "se esconde quieta (still) y sin 'reveal' no saldría nunca");
+            }
+            hide.disguise().stream().filter(block -> !blockExists.test(block))
+                    .forEach(block -> problems.add(at + "el bloque de su disfraz '" + block + "' no existe"));
+            if (!hide.disguise().isEmpty() && hide.reveal() == null) {
+                problems.add(at + "el disfraz ('disguise') solo se pone en una emboscada: falta 'reveal'");
             }
             if (hide.needsModel() && v.model().modelEngineId() == null) {
                 problems.add(at + "no se esconderá: su escondite pide modelo (needs-model) y no tiene 'model.id'");

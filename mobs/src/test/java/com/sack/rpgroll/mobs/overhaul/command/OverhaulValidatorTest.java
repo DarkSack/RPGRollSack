@@ -149,7 +149,15 @@ class OverhaulValidatorTest {
         return OverhaulValidator.validateHides(List.of(variant(BASE + yaml)),
                 v -> v.rules().hide() == null ? null : com.sack.rpgroll.mobs.overhaul.variant.HideSettings.from(
                         v.rules().hide(), com.sack.rpgroll.mobs.overhaul.variant.HideSettings.LEGACY, v.id()),
-                "#minecraft:sand"::equals);
+                "#minecraft:sand"::equals, "stone"::equals);
+    }
+
+    @Test
+    void aDisguiseThatWouldNotShowReported() {
+        assertTrue(hides("hide: {on-blocks: [ANY], disguise: [stone, piedraa], reveal: {distance: 3}}\n").get(0)
+                .contains("piedraa"));
+        assertTrue(hides("hide: {on-blocks: [ANY], disguise: [stone]}\n").get(0).contains("reveal"));
+        assertEquals(List.of(), hides("hide: {on-blocks: [ANY], disguise: [stone], reveal: {distance: 3}}\n"));
     }
 
     @Test

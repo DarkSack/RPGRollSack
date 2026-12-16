@@ -18,6 +18,7 @@ traits: [ambush]
 
 hide:
   on-blocks: ["#minecraft:sand", SANDSTONE]   # solo se esconde sobre estos bloques
+  disguise: [SANDSTONE, SANDSTONE_SLAB]       # con qué se tapa, de abajo arriba
   particle-block: SANDSTONE
   reveal:
     distance: 3                               # hay que acercarse más que a las otras

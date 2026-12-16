@@ -4,6 +4,7 @@ id: ambush
 hide:
   on-blocks: [ANY]              # ANY = cualquier suelo sólido; o una lista: [STONE, "#minecraft:sand"]
   in-water: false               # true = solo en el fondo del agua
+  disguise: []                  # bloques con los que se tapa, de abajo arriba: [BIRCH_LOG, BIRCH_LOG] o ["snow[layers=3]"]
   needs-model: true             # sin FreeMinecraftModels (o sin hueco de modelo) no se esconde
   still: true                   # quieta: ni pasea, ni mira, ni busca objetivo
   silent: true

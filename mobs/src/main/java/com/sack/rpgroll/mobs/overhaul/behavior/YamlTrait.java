@@ -14,6 +14,7 @@ import org.bukkit.Tag;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Creeper;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
@@ -143,6 +144,15 @@ public final class YamlTrait implements TraitReactions {
     public static Tag<Material> tag(String name) {
         NamespacedKey key = NamespacedKey.fromString(name.substring(1).toLowerCase(Locale.ROOT));
         return key == null ? null : Bukkit.getTag(Tag.REGISTRY_BLOCKS, key, Material.class);
+    }
+
+    /** Bloque con sus estados, como en {@code /setblock}; {@code null} si no existe. */
+    public static BlockData block(String name) {
+        try {
+            return Bukkit.createBlockData(name.trim().toLowerCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     private static void leapIfBlocked(LivingEntity entity, LivingEntity target, TraitDefinition.Leap leap) {

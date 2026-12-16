@@ -1,5 +1,6 @@
 package com.sack.rpgroll.mobs.overhaul.behavior;
 
+import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import com.sack.rpgroll.mobs.core.MobTrigger;
 import com.sack.rpgroll.mobs.overhaul.variant.HideSettings;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
@@ -11,7 +12,9 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
@@ -36,6 +39,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -44,6 +48,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -363,6 +368,77 @@ class HidingTest {
         when(feet.getType()).thenReturn(Material.MOSS_BLOCK);
         when(below.getType()).thenReturn(Material.DIRT);
         hide();
+    }
+
+    /** Los bloques de verdad con los que se tapa, por la altura a la que están. */
+    private Map<Location, BlockDisplay> covers() {
+        Map<Location, BlockDisplay> covers = new HashMap<>();
+        when(world.spawn(any(Location.class), eq(BlockDisplay.class), any(Consumer.class))).thenAnswer(i -> {
+            BlockDisplay display = mock(BlockDisplay.class);
+            i.<Consumer<BlockDisplay>>getArgument(2).accept(display);
+            covers.put(i.getArgument(0), display);
+            return display;
+        });
+        return covers;
+    }
+
+    private BlockData exists(String block) {
+        BlockData data = mock(BlockData.class);
+        bukkit.when(() -> Bukkit.createBlockData(block)).thenReturn(data);
+        return data;
+    }
+
+    @Test
+    void itIsCoveredByRealBlocksFromTheGroundUp() {
+        Map<Location, BlockDisplay> covers = covers();
+        BlockData stone = exists("stone");
+        BlockData snow = exists("snow[layers=2]");
+        settings = settings(AMBUSH + "disguise: [STONE, 'snow[layers=2]']\n");
+        when(zombie.getLocation()).thenAnswer(i -> new Location(world, 10.5, 64, -3.5, 90, 0));
+        hide();
+
+        assertEquals(Set.of(new Location(world, 10, 64, -4), new Location(world, 10, 65, -4)), covers.keySet());
+        verify(covers.get(new Location(world, 10, 64, -4))).setBlock(stone);
+        verify(covers.get(new Location(world, 10, 65, -4))).setBlock(snow);
+        covers.values().forEach(display -> verify(display).setPersistent(false));
+
+        hiding.reveal(zombie, player);
+        covers.values().forEach(display -> verify(display).remove());
+    }
+
+    /** Un /kill no pasa por la salida: el bloque no puede quedarse ahí solo. */
+    @Test
+    void theBlocksGoAwayWithIt() {
+        Map<Location, BlockDisplay> covers = covers();
+        exists("stone");
+        settings = settings(AMBUSH + "disguise: [STONE]\n");
+        hide();
+        hiding.onRemove(new EntityRemoveFromWorldEvent(zombie, world));
+        covers.values().forEach(display -> verify(display).remove());
+        assertEquals(1, covers.size());
+    }
+
+    /** Lo avisa validate; en el juego, sin ese bloque y sin llenar la consola. */
+    @Test
+    void aBlockThatDoesNotExistIsSkipped() {
+        Map<Location, BlockDisplay> covers = covers();
+        bukkit.when(() -> Bukkit.createBlockData("piedraa")).thenThrow(new IllegalArgumentException());
+        settings = settings(AMBUSH + "disguise: [piedraa]\n");
+        hide();
+        assertEquals(Map.of(), covers);
+    }
+
+    /** Los bloques no la siguen: si la empujan fuera, se le acabó el escondite. */
+    @Test
+    void beingPushedOutOfItsBlockWakesIt() {
+        hide();
+        Block next = mock(Block.class);
+        when(next.getType()).thenReturn(Material.AIR);
+        when(next.getRelative(anyInt(), anyInt(), anyInt())).thenReturn(below);
+        when(world.getBlockAt(any(Location.class))).thenReturn(next);
+        hiding.run();
+        assertFalse(hiding.hidden(zombie));
+        verify(zombie, never()).setTarget(any());
     }
 
     /** Otro plugin la dejó sin IA: no es nuestra para despertarla después. */

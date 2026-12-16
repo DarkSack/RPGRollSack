@@ -11,6 +11,7 @@ stats:
   scale: 0.7                    # su modelo tapa así los ojos de la araña vanilla: no la agrandes
 traits: [ambush]
 hide:                           # lo demás, en traits/ambush.yml
+  disguise: [STONE, STONE_SLAB]
   particle-block: GRAVEL
   particle-height: 1.6
   particle-spread: 0.7

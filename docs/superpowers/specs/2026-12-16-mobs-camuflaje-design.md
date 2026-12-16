@@ -20,7 +20,7 @@ familias hostiles»). Base: Mobs 1.2.0 (`c4772616`). Rama `mobs-camuflaje`.
 
 **No objetivos**
 - Posturas colgadas del techo o pegadas a la pared: piden quitar la gravedad. Solo suelo y fondo del agua.
-- Que el disfraz cambie de textura según el bloque de debajo: FMM fija la textura por modelo.
+- Que el disfraz cambie según el bloque de debajo.
 - Slimes y cubos de magma: tienen tres tamaños y el modelo, uno.
 - Materiales nuevos de botín, fauna, élites y jefes (fases 5 a 8).
 - Bedrock: sin probar, como en la 1.2.0.
@@ -65,6 +65,7 @@ id: ambush
 hide:
   on-blocks: [ANY]          # ANY = cualquier suelo sólido; o una lista, con etiquetas "#minecraft:sand"
   in-water: false           # true = solo en el fondo del agua
+  disguise: []              # bloques del juego con los que se tapa, de abajo arriba
   needs-model: true         # sin FreeMinecraftModels (o sin hueco de modelo) no se esconde
   still: true               # quieta: ni pasea, ni mira, ni busca objetivo
   silent: true
@@ -239,12 +240,13 @@ Nombres propios en `lang/` (es, en, pt_BR). Rareza en el bestiario: `uncommon`, 
 
 - 30 `.bbmodel` propios, generados con código como los creepers: `tools/mobs/camuflaje.py`, sobre una base común que sale
   de `creepers.py` (texturas y piezas). Nada copiado de Mojang.
-- Cuatro cuerpos: humanoide (zombi, esqueleto, ahogado, bruja), araña, enderman y las piezas del disfraz.
-- Cada uno lleva un hueso `disguise`. Andando es un adorno a la espalda o en la cabeza. En `hide`, el cuerpo se pliega
-  dentro y el disfraz crece hasta su tamaño de bloque. Así la silueta escondida es limpia, sin un brazo asomando.
+- Tres cuerpos: humanoide (zombi, esqueleto, ahogado, bruja), araña y enderman.
+- El disfraz **no** es parte del modelo (cambio pedido por Sack al verlo en el cliente: «podrías usar las mismas texturas de
+  los bloques vanilla»). Son bloques del juego dibujados por el plugin (`hide.disguise`), sin copiar archivos de Mojang. En
+  `hide` el cuerpo se encoge dentro de ellos.
 - Animaciones: `idle`, `walk`, `attack`, `hide`, `reveal`, `death`.
-- **Límite honesto:** la textura es propia, así que de lejos cuela y de cerca se nota que no es el bloque vanilla, más aún
-  con otro paquete de texturas. Con la pista, es lo que hace justa la emboscada.
+- El bloque es idéntico a los de al lado con cualquier paquete de texturas, así que lo que hace justa la emboscada es la
+  pista (partículas) y que el bloque esté donde no pega.
 
 ## 8. Orden de trabajo
 

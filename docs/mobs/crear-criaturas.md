@@ -69,6 +69,7 @@ que **solo cambia las claves que escribe**. `traits/ambush.yml` trae todas las c
 |---|---|---|
 | `on-blocks` | Suelos donde se esconde; `[ANY]` es cualquiera sólido | no se esconde |
 | `in-water` | Solo en el fondo del agua | `false` |
+| `disguise` | Bloques con los que se tapa, de abajo arriba: `[BIRCH_LOG, BIRCH_LOG]`, `["snow[layers=3]"]`. Necesita `reveal` | no se tapa |
 | `needs-model` | Sin modelo no se esconde | `false` |
 | `still` | Se queda quieta y sin sentidos. Necesita `reveal` | `false` |
 | `burns-in-day` | Arde al sol escondida | `true` |
@@ -77,6 +78,10 @@ que **solo cambia las claves que escribe**. `traits/ambush.yml` trae todas las c
 | `reveal` | Cómo sale: `distance`, `sneaking-distance`, `line-of-sight`, `on-damage`, `on-click`, `attack`, `animation` | sale al fijar objetivo |
 | `return-after` | Segundos sin objetivo para volver a esconderse; `0` = nunca | `10` |
 | `settle-seconds` | Al aparecer no busca presa durante este rato, para que le dé tiempo a esconderse | `0` |
+
+Los bloques de `disguise` son los del juego, dibujados solo mientras está escondida: cada jugador los ve con su paquete de
+texturas y no se pueden romper ni chocan. Usa los que no cambian de color con el bioma (la hierba y las hojas de roble
+saldrían con el color por defecto). Si empujan a la criatura fuera de su bloque, sale.
 
 Lo que pasa al salir y al esconderse son habilidades con los disparadores `REVEAL` y `HIDE`:
 
@@ -133,8 +138,9 @@ modelo tiene que taparlos, también escondido.
 
 Si una animación se llama de otra forma en tu archivo: `model.animations: {attack: golpe, fuse: mecha}`.
 
-Una criatura que embosca necesita `hide` (en bucle, escondida) y `reveal` (0,6 s, saliendo). FreeMinecraftModels no mezcla
-animaciones: si el disfraz es un hueso aparte, **todas** las demás tienen que encogerlo (escala 0,01).
+Una criatura que embosca necesita `hide` (en bucle, encogida a escala 0,01 para caber dentro de su `disguise`) y `reveal`
+(0,6 s, creciendo). Desde FreeMinecraftModels 2.14 esas animaciones van encima de `idle` y `walk`, multiplicando escalas: lo
+que `idle` encoge no lo agranda `hide`, salvo con la opción **Override** de Blockbench.
 
 El modelo no sigue al atributo `scale`, así que ni el tamaño aleatorio ni las rarezas cambian el de una variante con modelo
 (salvo con `random-size.rpgroll-modeled: true`).

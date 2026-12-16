@@ -116,13 +116,15 @@ class BundledContentTest {
         assertEquals(3, ambushers.size());
         for (VariantDefinition v : ambushers) {
             HideSettings hide = hide(v);
-            assertTrue(hide.needsModel() && v.model().modelEngineId() != null, v.id() + " no tiene disfraz");
+            assertTrue(hide.needsModel() && v.model().modelEngineId() != null, v.id() + " no tiene modelo");
+            assertTrue(!hide.disguise().isEmpty(), v.id() + " no tiene disfraz");
             assertTrue(hide.particle() != null && hide.particleCount() > 0 && hide.particleEverySeconds() > 0
                     && hide.particleDistance() > 0, v.id() + " no deja ninguna pista");
             assertTrue(hide.reveal() != null && hide.returnAfter() > 0, v.id());
             assertTrue(v.skills().stream().anyMatch(s -> s.trigger() == MobTrigger.REVEAL), v.id() + " sale en silencio");
         }
-        assertEquals(List.of(), OverhaulValidator.validateHides(VARIANTS, BundledContentTest::hide, tag -> true));
+        assertEquals(List.of(), OverhaulValidator.validateHides(VARIANTS, BundledContentTest::hide, tag -> true,
+                block -> Material.matchMaterial(block.replaceAll("\\[.*", "")) != null));
         assertEquals(List.of(), OverhaulValidator.validateTraits(TRAITS.values(), effect -> true, tag -> true));
     }
 

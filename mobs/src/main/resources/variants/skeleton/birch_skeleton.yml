@@ -9,6 +9,7 @@ spawn:
   reasons: [NATURAL]
 traits: [ambush]
 hide:                           # lo demás, en traits/ambush.yml
+  disguise: [BIRCH_LOG, BIRCH_LOG, BIRCH_LOG]
   particle-block: BIRCH_LEAVES
   particle-height: 3.2
   particle-spread: 0.5

@@ -15,6 +15,7 @@ import org.bukkit.Particle;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
@@ -35,6 +36,7 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
@@ -72,6 +74,7 @@ public final class Hiding implements Listener, Runnable {
     private final Function<VariantDefinition, HideSettings> settings;
     private final LongSupplier clock;
     private final Map<UUID, Block> hidden = new HashMap<>();
+    private final Map<UUID, List<BlockDisplay>> covers = new HashMap<>();
     private final Map<UUID, Long> busySince = new HashMap<>();
     private final Map<UUID, Long> leavingUntil = new HashMap<>();
     private final Map<UUID, Long> settlingUntil = new HashMap<>();
@@ -179,7 +182,35 @@ public final class Hiding implements Listener, Runnable {
         if (hide.alignToBlock()) {
             align(mob);
         }
+        cover(mob, hide.disguise());
         triggers.run(MobTrigger.HIDE, mob, variant, null);
+    }
+
+    /** Bloques de verdad, uno sobre otro: cada jugador los ve con su paquete. No se guardan con el chunk. */
+    private void cover(Mob mob, List<String> blocks) {
+        Location at = mob.getLocation();
+        List<BlockDisplay> cover = new ArrayList<>();
+        for (int i = 0; i < blocks.size(); i++) {
+            BlockData block = YamlTrait.block(blocks.get(i));
+            if (block != null) {
+                cover.add(at.getWorld().spawn(
+                        new Location(at.getWorld(), at.getX() - 0.5, at.getY() + i, at.getZ() - 0.5),
+                        BlockDisplay.class, display -> {
+                            display.setBlock(block);
+                            display.setPersistent(false);
+                        }));
+            }
+        }
+        covers.put(mob.getUniqueId(), cover);
+    }
+
+    /** Ya no está escondida: ni ella ni sus bloques. */
+    private void uncover(UUID id) {
+        hidden.remove(id);
+        List<BlockDisplay> cover = covers.remove(id);
+        if (cover != null) {
+            cover.forEach(BlockDisplay::remove);
+        }
     }
 
     private void align(Mob mob) {
@@ -241,14 +272,14 @@ public final class Hiding implements Listener, Runnable {
         for (UUID id : List.copyOf(hidden.keySet())) {
 
             if (!(Bukkit.getEntity(id) instanceof Mob mob) || mob.isDead()) {
-                hidden.remove(id);
+                uncover(id);
                 continue;
             }
 
             HideSettings hide = runtime.variantOf(mob).map(settings).orElse(null);
             if (hide == null || hide.reveal() == null) {
                 recover(mob);
-            } else if (!inPlace(mob, hide)) {
+            } else if (!inPlace(mob, hide) || !mob.getLocation().getBlock().equals(hidden.get(id))) {
                 reveal(mob, null);
             } else {
                 Player prey = prey(mob, hide.reveal());
@@ -321,7 +352,7 @@ public final class Hiding implements Listener, Runnable {
     /** Deshace lo que se le cambió al esconderla, y solo eso. */
     public void recover(LivingEntity entity) {
 
-        hidden.remove(entity.getUniqueId());
+        uncover(entity.getUniqueId());
         Byte changed = entity.getPersistentDataContainer().get(HIDDEN, PersistentDataType.BYTE);
         if (changed == null) {
             return;
@@ -342,8 +373,8 @@ public final class Hiding implements Listener, Runnable {
             if (Bukkit.getEntity(id) instanceof LivingEntity entity) {
                 recover(entity);
             }
+            uncover(id);
         }
-        hidden.clear();
     }
 
     // ============ Animación ============
@@ -440,7 +471,7 @@ public final class Hiding implements Listener, Runnable {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onRemove(EntityRemoveFromWorldEvent event) {
         UUID id = event.getEntity().getUniqueId();
-        hidden.remove(id);
+        uncover(id);
         busySince.remove(id);
         leavingUntil.remove(id);
         settlingUntil.remove(id);

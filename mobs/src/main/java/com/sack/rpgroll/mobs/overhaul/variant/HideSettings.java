@@ -13,12 +13,14 @@ import java.util.Locale;
  * {@code reveal} es una emboscada. Las claves sin escribir valen lo de {@link #LEGACY}.
  *
  * @param onBlocks     materiales, {@code #etiquetas} o {@link #ANY}
+ * @param disguise     bloques con los que se tapa, de abajo arriba, con sus estados: {@code snow[layers=3]}
  * @param needsModel   sin modelo 3D puesto no se esconde
  * @param returnAfter  segundos sin objetivo para volver a esconderse; 0 = no vuelve
  */
 public record HideSettings(
         List<String> onBlocks,
         boolean inWater,
+        List<String> disguise,
         boolean needsModel,
         boolean still,
         boolean silent,
@@ -67,11 +69,12 @@ public record HideSettings(
     }
 
     /** Lo que hacía {@code hide} en la 1.2.0. */
-    public static final HideSettings LEGACY = new HideSettings(List.of(), false, false, false, false, true, false, 2,
+    public static final HideSettings LEGACY = new HideSettings(List.of(), false, List.of(), false, false, false, true, false, 2,
             null, null, null, 3, 0, 48, 0, 0.3, null, 10, 0);
 
     public HideSettings {
         onBlocks = List.copyOf(onBlocks);
+        disguise = List.copyOf(disguise);
     }
 
     /** @param owner quién lo escribe ({@code rasgo 'burrow'}), para el mensaje de error */
@@ -80,6 +83,7 @@ public record HideSettings(
         return new HideSettings(
                 s.isSet("on-blocks") ? s.getStringList("on-blocks") : base.onBlocks(),
                 s.getBoolean("in-water", base.inWater()),
+                s.isSet("disguise") ? s.getStringList("disguise") : base.disguise(),
                 s.getBoolean("needs-model", base.needsModel()),
                 s.getBoolean("still", base.still()),
                 s.getBoolean("silent", base.silent()),
