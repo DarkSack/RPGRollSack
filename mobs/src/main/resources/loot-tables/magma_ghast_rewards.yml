@@ -1,0 +1,7 @@
+id: magma_ghast_rewards
+entries:
+  - type: ITEM
+    reference: MAGMA_CREAM
+    amount-min: 1
+    amount-max: 2
+    chance: 60

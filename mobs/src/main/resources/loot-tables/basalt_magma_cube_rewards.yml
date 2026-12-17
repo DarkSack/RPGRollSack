@@ -1,0 +1,7 @@
+id: basalt_magma_cube_rewards
+entries:
+  - type: ITEM
+    reference: BASALT
+    amount-min: 1
+    amount-max: 2
+    chance: 40

@@ -1,5 +1,6 @@
 package com.sack.rpgroll.mobs.listener;
 
+import com.sack.rpgroll.mobs.core.MobCategory;
 import com.sack.rpgroll.mobs.core.MobDefinition;
 import com.sack.rpgroll.mobs.core.MobManager;
 import com.sack.rpgroll.mobs.core.SpawnRules;
@@ -19,8 +20,9 @@ import java.util.Locale;
  * Intercepta spawns naturales vanilla y, si alguna definición con
  * {@code spawnRules.naturalSpawn: true} calza con el tipo de entidad y el
  * contexto (bioma/mundo/región/altura/hora/clima/distancia a jugadores),
- * cancela el spawn vanilla y crea el mob RPGRoll en su lugar (elegido por
- * peso entre las definiciones candidatas).
+ * convierte esa misma criatura en el mob RPGRoll (elegido por peso entre las
+ * candidatas), sin nombre visible: así conserva el tope y la desaparición
+ * vanilla (M03/M04). Los jefes siguen cancelando y creando uno nuevo.
  */
 public class NaturalSpawnListener implements Listener {
 
@@ -41,9 +43,7 @@ public class NaturalSpawnListener implements Listener {
             return;
         }
 
-        List<MobDefinition> candidates = mobManager.getAll().stream()
-                .filter(def -> def.spawnRules().naturalSpawn())
-                .filter(def -> def.model().baseEntityType().equalsIgnoreCase(event.getEntityType().name()))
+        List<MobDefinition> candidates = mobManager.naturalFor(event.getEntityType().name()).stream()
                 .filter(def -> matches(def.spawnRules(), event.getLocation()))
                 .toList();
 
@@ -58,8 +58,17 @@ public class NaturalSpawnListener implements Listener {
             return;
         }
 
+        if (adoptsInPlace(chosen.category())) {
+            engine.adopt(event.getEntity(), chosen, false);
+            return;
+        }
+
         event.setCancelled(true);
         engine.spawnMob(chosen, event.getLocation());
+    }
+
+    private static boolean adoptsInPlace(MobCategory category) {
+        return category == MobCategory.NORMAL || category == MobCategory.ELITE || category == MobCategory.NEUTRAL;
     }
 
     private boolean matches(SpawnRules rules, Location location) {

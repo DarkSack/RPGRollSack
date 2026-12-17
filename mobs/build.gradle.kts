@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "1.1.13"
+version = "1.4.0"
 
 base.archivesName.set("RPGRoll-Mobs")
 
@@ -35,11 +35,20 @@ dependencies {
         exclude(group = "org.bukkit", module = "bukkit")
     }
 
+    // Simular MobEngine en las pruebas carga sus firmas, y una usa Economy.
+    testImplementation("com.github.MilkBowl:VaultAPI:1.7.1") {
+        exclude(group = "org.bukkit", module = "bukkit")
+    }
+
     compileOnly("me.clip:placeholderapi:2.11.5")
 
     // FreeMinecraftModels (GPLv3, gratis): pinta modelos de Blockbench sobre el mob
     // (model.id en el YAML). Integración blanda: sin el plugin, el mob se ve vanilla.
     compileOnly("com.magmaguy:FreeMinecraftModels:2.12.3") {
+        isTransitive = false
+    }
+    // Simular ModelsIntegration en las pruebas carga sus clases anidadas, que usan FMM.
+    testRuntimeOnly("com.magmaguy:FreeMinecraftModels:2.12.3") {
         isTransitive = false
     }
 }

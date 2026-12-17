@@ -129,6 +129,13 @@ public class MobDefinitionWriter {
         config.set("ai.move-speed", ai.moveSpeed());
         config.set("ai.patrol-points", ai.patrolPoints());
 
+        if (ai.melee() != null) {
+            config.set("ai.melee", ai.melee());
+        }
+        if (ai.meleeCooldownMillis() != 1000) {
+            config.set("ai.melee-cooldown", (ai.meleeCooldownMillis() / 1000.0) + "s");
+        }
+
         if (ai.guardRegionId() != null) {
             config.set("ai.guard-region", ai.guardRegionId());
         }

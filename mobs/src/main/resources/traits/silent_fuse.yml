@@ -1,0 +1,8 @@
+# No hace ruido; sisea solo en el último segundo de la mecha (solo creepers).
+id: silent_fuse
+silent: true
+fuse-sound:
+  sound: entity.creeper.primed
+  volume: 1.0
+  pitch: 0.6
+  last-ticks: 20

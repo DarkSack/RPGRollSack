@@ -1,0 +1,7 @@
+id: cactus_skeleton_rewards
+entries:
+  - type: ITEM
+    reference: CACTUS
+    amount-min: 1
+    amount-max: 2
+    chance: 50

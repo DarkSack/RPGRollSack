@@ -1,0 +1,13 @@
+id: frozen_drowned_rewards
+entries:
+  - type: ITEM
+    reference: mobs_frost_shard
+    fallback: PRISMARINE_SHARD
+    amount-min: 1
+    amount-max: 1
+    chance: 35
+  - type: ITEM
+    reference: ICE
+    amount-min: 1
+    amount-max: 2
+    chance: 40

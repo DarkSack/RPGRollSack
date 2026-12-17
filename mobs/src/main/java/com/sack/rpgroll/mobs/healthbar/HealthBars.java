@@ -61,6 +61,22 @@ public final class HealthBars implements Listener {
     }
 
     /** Lo que va delante del nombre (la rareza del mob), o null. */
+    private java.util.function.Function<LivingEntity, Component> baseName = mob -> null;
+
+    /**
+     * Nombre de la criatura cuando no tiene {@code customName}: los mobs
+     * adoptados y las variantes no llevan nombre visible, pero la barra sí
+     * debe decir qué son. {@code null} = el tipo traducido de siempre.
+     */
+    public void baseName(java.util.function.Function<LivingEntity, Component> baseName) {
+        this.baseName = baseName;
+    }
+
+    /** El resolver actual, para encadenar otro delante (variantes antes que mobs adoptados). */
+    public java.util.function.Function<LivingEntity, Component> baseNameResolver() {
+        return baseName;
+    }
+
     public void prefix(java.util.function.Function<LivingEntity, Component> prefix) {
         this.prefix = prefix;
     }
@@ -128,6 +144,9 @@ public final class HealthBars implements Listener {
         }
 
         Component base = original(data);
+        if (base == null) {
+            base = baseName.apply(mob);
+        }
         if (base == null) {
             base = Component.translatable(mob.getType().translationKey(), NamedTextColor.WHITE);
         }

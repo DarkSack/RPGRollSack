@@ -1,0 +1,11 @@
+id: creeper_shards
+skills:
+  - id: creeper_shards
+    display-name: "Esquirlas"
+    trigger: EXPLODE
+    chance: 100
+    actions:
+      - type: SHARDS
+        count: 8
+        damage: 3
+        spread: 70

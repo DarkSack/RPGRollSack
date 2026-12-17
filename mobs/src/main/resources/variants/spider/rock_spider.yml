@@ -1,0 +1,34 @@
+id: rock_spider
+entity: SPIDER
+family: spider
+display-name: "&7Araña de roca"
+conditions:
+  biomes: ["minecraft:stony_peaks", "minecraft:windswept_hills", "minecraft:windswept_gravelly_hills"]
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+stats:
+  scale: 0.7                    # así cabe en el bloque con el que se tapa
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  disguise: [STONE, STONE_SLAB]
+  particle-block: GRAVEL
+  particle-height: 1.6
+  particle-spread: 0.7
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_STONE_BREAK, volume: 1.2, pitch: 0.7}
+      - {type: PARTICLE, particle: BLOCK, particle-block: STONE, count: 40}
+      - {type: PUSH_AREA, strength: 0.8, vertical: 0.3, radius: 4.5}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: STONE, count: 25}
+loot-table: rock_spider_rewards
+model:
+  id: rpgroll_rock_spider
+  fallback-particle: ASH
+bestiary:
+  rarity: uncommon

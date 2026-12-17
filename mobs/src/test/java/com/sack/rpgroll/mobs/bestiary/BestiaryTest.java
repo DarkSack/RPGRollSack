@@ -21,4 +21,15 @@ class BestiaryTest {
         assertEquals("rpgroll.rey_goblin", Bestiary.rpgrollKey("Rey Goblin".replace(' ', '_')));
         assertEquals("rpgroll.boss_x_1", Bestiary.rpgrollKey("boss:X 1"));
     }
+
+    @Test
+    void variantKeySanitized() {
+        assertEquals("variant.swamp_creeper_", Bestiary.variantKey("Swamp Creeper!"));
+    }
+
+    @Test
+    void variantKeyDiffersFromRpgrollKey() {
+        org.junit.jupiter.api.Assertions.assertNotEquals(Bestiary.rpgrollKey("swamp_creeper"),
+                Bestiary.variantKey("swamp_creeper"));
+    }
 }

@@ -1,0 +1,21 @@
+id: chorus_shulker
+entity: SHULKER
+family: shulker
+display-name: "&dShulker de coro"
+conditions:
+  environments: ["THE_END"]
+spawn:
+  replacement_chance: 0.2
+  reasons: [CHUNK_GEN]  # nace con la estructura
+skills:
+  - id: bala
+    trigger: ATTACK
+    actions:
+      - {type: PULL, strength: 1.6}
+      - {type: PARTICLE, particle: PORTAL, count: 30}
+loot-table: chorus_shulker_rewards
+model:
+  id: rpgroll_chorus_shulker
+  fallback-particle: PORTAL
+bestiary:
+  rarity: uncommon

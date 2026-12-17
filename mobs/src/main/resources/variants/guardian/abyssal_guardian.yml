@@ -1,0 +1,19 @@
+id: abyssal_guardian
+entity: GUARDIAN
+family: guardian
+display-name: "&1Guardián abisal"
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+skills:
+  - id: rayo
+    trigger: ATTACK
+    actions:
+      - {type: POTION, effect: DARKNESS, duration: 80, amplifier: 0}
+      - {type: PARTICLE, particle: SQUID_INK, count: 20}
+loot-table: abyssal_guardian_rewards
+model:
+  id: rpgroll_abyssal_guardian
+  fallback-particle: SQUID_INK
+bestiary:
+  rarity: uncommon

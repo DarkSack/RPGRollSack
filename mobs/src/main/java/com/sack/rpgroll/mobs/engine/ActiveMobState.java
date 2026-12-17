@@ -26,6 +26,8 @@ public class ActiveMobState {
     private int patrolIndex = 0;
     private int phaseIndex = -1;
     private long lastPeriodicMillis = 0;
+    private long lastMeleeMillis = 0;
+    private Map<String, Double> statMultipliers = Map.of();
 
     private final Map<UUID, Double> damageContribution = new HashMap<>();
     private final Map<String, Long> skillCooldowns = new HashMap<>();
@@ -97,6 +99,24 @@ public class ActiveMobState {
 
     public void addSkills(List<MobSkill> skills) {
         activeSkills.addAll(skills);
+    }
+
+    /** Multiplicador de la fase actual para {@code key} (p. ej. {@code damage}); 1.0 si no hay. */
+    public double statMultiplier(String key) {
+        Double value = statMultipliers.get(key);
+        return value == null ? 1.0 : value;
+    }
+
+    public void setStatMultipliers(Map<String, Double> statMultipliers) {
+        this.statMultipliers = statMultipliers == null ? Map.of() : Map.copyOf(statMultipliers);
+    }
+
+    public long lastMeleeMillis() {
+        return lastMeleeMillis;
+    }
+
+    public void markMelee(long nowMillis) {
+        lastMeleeMillis = nowMillis;
     }
 
 }

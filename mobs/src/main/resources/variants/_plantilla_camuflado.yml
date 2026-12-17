@@ -1,0 +1,44 @@
+# PLANTILLA: los archivos que empiezan por "_" no se cargan. Copia este a variants/<lo que sea>/<tu_id>.yml.
+# Una criatura que se hace pasar por un bloque y embosca. Las claves generales están en _plantilla_zombi.yml y todas
+# las de "hide" en traits/ambush.yml; aquí se escriben solo las que quieras cambiar para esta criatura.
+
+id: mi_momia_de_piedra
+entity: HUSK
+family: zombie
+display-name: "&6Momia de piedra"
+
+conditions:
+  biomes: [minecraft:desert]
+
+spawn:
+  replacement_chance: 0.1
+  reasons: [NATURAL]
+
+traits: [ambush]
+
+hide:
+  on-blocks: ["#minecraft:sand", SANDSTONE]   # solo se esconde sobre estos bloques
+  disguise: [SANDSTONE, SANDSTONE_SLAB]       # con qué se tapa, de abajo arriba
+  # replace: {blocks: [SANDSTONE], height: 2}   # o se mete en uno que ya estaba y, al salir, se lo lleva unos segundos
+  particle-block: SANDSTONE
+  reveal:
+    distance: 3                               # hay que acercarse más que a las otras
+  # return-after: 0                           # una vez fuera, no vuelve a esconderse
+
+# Además de lo que prohíbe el rasgo. Vale: BABY, RIDER, PICK_UP_ITEMS, PICK_UP_BLOCKS, BREAK_DOORS, BURN_IN_DAY,
+# TRANSFORM, TELEPORT y TARGET_NON_PLAYERS. Con "allow: [RIDER]" se quita una que venga del rasgo.
+forbid: [TRANSFORM]
+
+skills:
+  - id: salida
+    trigger: REVEAL                           # al salir; al esconderse es HIDE
+    actions:
+      - {type: SOUND, sound: BLOCK_STONE_BREAK}
+      - {type: PARTICLE, particle: BLOCK, particle-block: SANDSTONE, count: 30}
+      - {type: LEAP, strength: 0.9, vertical: 0.35}   # salta hacia quien la despertó
+
+model:
+  id: rpgroll_moss_zombie                     # cámbialo por el tuyo: necesita las animaciones hide y reveal
+  hide-equipment: true                        # lo que lleve en la mano o puesto no flota sobre el modelo
+  # animations: {attack: golpe}               # si en tu .bbmodel una animación se llama de otra forma
+  fallback-particle: ASH

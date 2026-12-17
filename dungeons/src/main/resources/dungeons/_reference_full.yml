@@ -221,6 +221,9 @@ checkpoints:
   mode: REVIVE_AT_CHECKPOINT # REVIVE_AT_CHECKPOINT | RESTART_ROOM | RESTART_DUNGEON
   shared-lives: true # true = el grupo comparte un pool de vidas, false = cada jugador tiene las suyas
   max-retries: 3 # -1 = ilimitado
+  # Al caer el grupo entero, lo que espera en la entrada antes de que la sala vuelva a empezar: mientras, ni criaturas,
+  # ni acciones ROOM_ENTER, ni tiempos de la sala. Sin esta línea son 5s; 0s = empieza al momento.
+  retry-delay: "5s"
 
 # NONE: quien cae espera a que acabe la corrida o caiga el grupo. AUTO: vuelve enseguida. AFTER_TIMER: vuelve
 # solo al pasar "timer". BY_TEAMMATE: lo levanta un compañero vivo con /mazmorra revivir. WITH_ITEM: igual, y

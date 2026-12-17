@@ -18,7 +18,8 @@ public class MobRegionParser implements ContentParser<MobRegion> {
 
         return new MobRegion(id, world,
                 config.getDouble("min.x"), config.getDouble("min.y"), config.getDouble("min.z"),
-                config.getDouble("max.x"), config.getDouble("max.y"), config.getDouble("max.z"));
+                config.getDouble("max.x"), config.getDouble("max.y"), config.getDouble("max.z"),
+                config.getStringList("tags"));
     }
 
 }

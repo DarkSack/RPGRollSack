@@ -1,0 +1,7 @@
+id: fossil_skeleton_rewards
+entries:
+  - type: ITEM
+    reference: BONE_BLOCK
+    amount-min: 1
+    amount-max: 1
+    chance: 50

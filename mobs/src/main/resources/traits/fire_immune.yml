@@ -1,0 +1,4 @@
+# Inmune al fuego y la lava. "immune-to" admite cualquier causa de daño de Bukkit (DamageCause).
+id: fire_immune
+immune-to: [FIRE, FIRE_TICK, LAVA, HOT_FLOOR]
+effects: [FIRE_RESISTANCE]

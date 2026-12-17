@@ -1,0 +1,7 @@
+# Se entierra en la arena mientras no tiene objetivo. "animation" es la del modelo mientras está escondido.
+id: burrow
+hide:
+  on-blocks: ["#minecraft:sand", SANDSTONE, RED_SANDSTONE]
+  animation: burrow
+  particle: FALLING_DUST
+  particle-block: SAND

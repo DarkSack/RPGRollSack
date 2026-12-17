@@ -8,13 +8,17 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Slime;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 import java.lang.reflect.Proxy;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -44,6 +48,9 @@ public final class ModelsIntegration {
     private static final long SPECIAL_GRACE_MILLIS = 1500;
     private static final Map<UUID, Long> SPECIAL_STARTED = new ConcurrentHashMap<>();
 
+    /** Marca de que la invisibilidad del mob la puso {@link Fmm#ensure}, para quitar solo esa. */
+    private static final NamespacedKey MODELED = new NamespacedKey("rpgroll-mobs", "modeled");
+
     private ModelsIntegration() {
     }
 
@@ -56,31 +63,81 @@ public final class ModelsIntegration {
      * Pone el modelo si no lo lleva ya (al aparecer, y en cada pasada de IA: así vuelve
      * tras un reinicio o una recarga de chunk, porque FMM no lo guarda con la entidad).
      *
-     * @return true si el mob queda con el modelo puesto
+     * @return true si el mob queda con el modelo puesto; si no, vuelve a verse el mob
      */
     public static boolean ensureAttached(LivingEntity entity, String modelId, Component name) {
-        if (modelId == null || modelId.isBlank() || !isAvailable() || entity.isDead()) {
+        if (entity.isDead()) {
             return false;
         }
-        return Fmm.ensure(entity, modelId, name == null ? null : NAME.serialize(name));
+        boolean attached = modelId != null && !modelId.isBlank() && isAvailable()
+                && Fmm.ensure(entity, modelId, name == null ? null : NAME.serialize(name));
+        if (!attached) {
+            reveal(entity);
+        }
+        return attached;
+    }
+
+    /** Los modelos de slime y cubo de magma se dibujan al tamaño 2 (un bloque); los demás, al suyo. */
+    static double sizeFactor(Entity entity) {
+        return entity instanceof Slime slime ? slime.getSize() / 2.0 : 1;
+    }
+
+    public static boolean hasModel(LivingEntity entity) {
+        return isAvailable() && Fmm.has(entity);
+    }
+
+    /** Quita la invisibilidad infinita que esconde al mob bajo su modelo; la que tenga por otra causa se queda. */
+    public static void reveal(LivingEntity entity) {
+        if (entity.getPersistentDataContainer().has(MODELED)) {
+            entity.getPersistentDataContainer().remove(MODELED);
+            for (PotionEffect active : List.copyOf(entity.getActivePotionEffects())) {
+                if (active.isInfinite() && active.getType().getKey().getKey().equals("invisibility")) {
+                    entity.removePotionEffect(active.getType());
+                }
+            }
+        }
+    }
+
+    /** Quita el modelo sin animación de muerte: el mob sigue vivo y se vuelve a ver. */
+    public static void remove(LivingEntity entity) {
+        if (isAvailable()) {
+            Fmm.remove(entity);
+        }
+        reveal(entity);
+    }
+
+    /** Animación por encima de reposo y andar (solo mueve los huesos que trae), hasta {@link #stop}. */
+    public static boolean overlay(LivingEntity entity, String animation, boolean loop) {
+        return isAvailable() && Fmm.play(entity, animation, true, loop);
+    }
+
+    public static void stop(LivingEntity entity) {
+        if (isAvailable()) {
+            Fmm.stop(entity);
+        }
     }
 
     /** Lanza una animación del modelo del mob. Devuelve false si no tiene modelo o esa animación. */
     public static boolean play(LivingEntity entity, String animation, boolean loop) {
-        boolean played = isAvailable() && animation != null && !animation.isBlank() && Fmm.play(entity, animation, loop);
+        boolean played = isAvailable() && animation != null && !animation.isBlank()
+                && Fmm.play(entity, animation, false, loop);
         if (played) {
             SPECIAL_STARTED.put(entity.getUniqueId(), System.currentTimeMillis());
         }
         return played;
     }
 
-    /** La animación de golpe, salvo que el mob acabe de empezar una especial. */
     public static boolean playAttack(LivingEntity entity) {
+        return playAttack(entity, "attack");
+    }
+
+    /** La animación de golpe, salvo que el mob acabe de empezar una especial. */
+    public static boolean playAttack(LivingEntity entity, String animation) {
         Long started = SPECIAL_STARTED.get(entity.getUniqueId());
         if (started != null && System.currentTimeMillis() - started < SPECIAL_GRACE_MILLIS) {
             return false;
         }
-        return isAvailable() && Fmm.play(entity, "attack", false);
+        return isAvailable() && Fmm.play(entity, animation, false, false);
     }
 
     /** Cambia el nombre que enseña el modelo. Devuelve false si el mob no lleva modelo (el nombre va en el mob). */
@@ -115,6 +172,7 @@ public final class ModelsIntegration {
             DynamicEntity model = new MobModel(modelId, entity);
             model.spawn(entity);
             entity.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, -1, 0, false, false));
+            entity.getPersistentDataContainer().set(MODELED, PersistentDataType.BOOLEAN, true);
             if (name != null) {
                 // El nombre va en el modelo (a la altura del hueso tag_ o encima), no en el
                 // mob invisible, que en los modelos grandes quedaría dentro del cuerpo.
@@ -125,14 +183,38 @@ public final class ModelsIntegration {
             return true;
         }
 
-        static boolean play(LivingEntity entity, String animation, boolean loop) {
+        /** El modelo vivo del mob, o null. */
+        private static DynamicEntity model(LivingEntity entity) {
             DynamicEntity model = DynamicEntity.getDynamicEntity(entity);
-            return model != null && !model.isRemoved() && !model.isDying() && model.playAnimation(animation, false, loop);
+            return model == null || model.isRemoved() || model.isDying() ? null : model;
+        }
+
+        static boolean has(LivingEntity entity) {
+            return model(entity) != null;
+        }
+
+        static boolean play(LivingEntity entity, String animation, boolean blend, boolean loop) {
+            DynamicEntity model = model(entity);
+            return model != null && model.playAnimation(animation, blend, loop);
+        }
+
+        static void stop(LivingEntity entity) {
+            DynamicEntity model = model(entity);
+            if (model != null) {
+                model.stopCurrentAnimations();
+            }
+        }
+
+        static void remove(LivingEntity entity) {
+            DynamicEntity model = model(entity);
+            if (model != null) {
+                model.remove();
+            }
         }
 
         static boolean rename(LivingEntity entity, String name) {
-            DynamicEntity model = DynamicEntity.getDynamicEntity(entity);
-            if (model == null || model.isRemoved() || model.isDying()) {
+            DynamicEntity model = model(entity);
+            if (model == null) {
                 return false;
             }
             model.setDisplayName(name == null ? "" : name);
@@ -141,8 +223,8 @@ public final class ModelsIntegration {
         }
 
         static void removeWithDeath(LivingEntity entity) {
-            DynamicEntity model = DynamicEntity.getDynamicEntity(entity);
-            if (model != null && !model.isRemoved() && !model.isDying()) {
+            DynamicEntity model = model(entity);
+            if (model != null) {
                 model.removeWithDeathAnimation();
             }
         }
@@ -158,6 +240,11 @@ public final class ModelsIntegration {
 
         MobModel(String modelId, LivingEntity entity) {
             super(modelId, entity.getLocation());
+        }
+
+        @Override
+        public double getScaleModifier() {
+            return super.getScaleModifier() * sizeFactor(underlyingEntity);
         }
 
         @Override

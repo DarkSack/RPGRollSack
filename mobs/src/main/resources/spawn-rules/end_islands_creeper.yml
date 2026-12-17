@@ -1,0 +1,7 @@
+id: end_islands_creeper
+environment: THE_END
+biomes: ["end_highlands", "end_midlands", "small_end_islands", "end_barrens"]
+chance: 0.03
+variant: end_creeper
+radius: 16
+enabled: true

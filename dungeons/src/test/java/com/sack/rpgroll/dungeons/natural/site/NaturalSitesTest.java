@@ -1,6 +1,7 @@
 package com.sack.rpgroll.dungeons.natural.site;
 
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.dungeons.natural.GuardianSpec;
 import com.sack.rpgroll.dungeons.natural.NaturalDefinition;
 import com.sack.rpgroll.dungeons.natural.NaturalLibrary;
 import com.sack.rpgroll.dungeons.natural.NaturalService;
@@ -21,6 +22,12 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.event.entity.EntityCombustByBlockEvent;
+import org.bukkit.event.entity.EntityCombustByEntityEvent;
+import org.bukkit.event.entity.EntityCombustEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityTransformEvent;
 import org.bukkit.generator.structure.GeneratedStructure;
 import org.bukkit.generator.structure.StructurePiece;
 import org.bukkit.inventory.Inventory;
@@ -37,6 +44,7 @@ import org.mockito.ArgumentCaptor;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -55,7 +63,9 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -82,7 +92,7 @@ class NaturalSitesTest {
     private final List<Player> online = new ArrayList<>();
     private final List<BlockState> tiles = new ArrayList<>();
     private final Map<Long, Block> containerBlocks = new HashMap<>();
-    private final Map<UUID, LivingEntity> spawned = new HashMap<>();
+    private final Map<UUID, LivingEntity> spawned = new LinkedHashMap<>();
     private SiteStore store;
     private boolean spawnsAllowed = true;
 
@@ -121,7 +131,11 @@ class NaturalSitesTest {
             LivingEntity entity = mock(LivingEntity.class);
             UUID id = UUID.randomUUID();
             when(entity.getUniqueId()).thenReturn(id);
-            when(entity.getPersistentDataContainer()).thenReturn(mock(PersistentDataContainer.class));
+            PersistentDataContainer data = mock(PersistentDataContainer.class);
+            Map<Object, Object> saved = new HashMap<>();
+            doAnswer(s -> saved.put(s.getArgument(0), s.getArgument(2))).when(data).set(any(), any(), any());
+            when(data.has(any(NamespacedKey.class))).thenAnswer(h -> saved.containsKey(h.<Object>getArgument(0)));
+            when(entity.getPersistentDataContainer()).thenReturn(data);
             when(entity.getWorld()).thenReturn(world);
             when(entity.isValid()).thenReturn(spawnsAllowed);
             spawned.put(id, entity);
@@ -247,6 +261,27 @@ class NaturalSitesTest {
 
         assertTrue(sites.isLockedContainer(block(5, 64, 5)));
         assertFalse(sites.isLockedContainer(block(7, 64, 7)));
+    }
+
+    /** Leer las estructuras de un chunk carga el chunk donde empiezan, y eso avisa de otros antes de terminar. */
+    @Test
+    void chunksThatLoadWhileReadingStructuresDoNotBreakTheScan() {
+        NaturalSites sites = sites();
+        SiteRecord record = store.getOrCreate(key, "forgotten_crypt");
+        List<GeneratedStructure> structures = List.copyOf(chunk.getStructures());
+        when(chunk.getStructures()).thenAnswer(i -> {
+            for (int x = 1; x <= 3; x++) {
+                Chunk neighbour = mock(Chunk.class);
+                when(neighbour.getWorld()).thenReturn(world);
+                when(neighbour.getX()).thenReturn(x);
+                sites.onChunkLoad(neighbour);
+            }
+            return structures;
+        });
+
+        sites.onChunkLoad(chunk);
+
+        assertTrue(record.scannedChunks().contains(Chunk.getChunkKey(0, 0)));
     }
 
     @Test
@@ -408,5 +443,84 @@ class NaturalSitesTest {
         assertFalse(sites.isLockedContainer(block(5, 64, 5)));
         assertTrue(store.get(key).orElseThrow().cleared());
         verify(lang).send(ana, "natural.cleared");
+    }
+
+    // ============ Guardianes que se perdían solos ============
+
+    @Test
+    void guardiansDoNotBurnInTheSunUnlessTheYamlSaysSo() {
+        natural(Naturals.withGuardians(Naturals.crypt(), List.of(new GuardianSpec(null, "ZOMBIE", null, 1),
+                new GuardianSpec(null, "HUSK", null, 1, true))));
+        NaturalSites sites = awakeRuins();
+        List<LivingEntity> guardians = List.copyOf(spawned.values());
+
+        assertTrue(burnCancelled(sites, EntityCombustEvent.class, guardians.get(0)));
+        assertFalse(burnCancelled(sites, EntityCombustEvent.class, guardians.get(1)));
+        assertFalse(burnCancelled(sites, EntityCombustEvent.class, mock(LivingEntity.class)));
+        assertFalse(burnCancelled(sites, EntityCombustByEntityEvent.class, guardians.get(0)), "una espada ígnea sí prende");
+        assertFalse(burnCancelled(sites, EntityCombustByBlockEvent.class, guardians.get(0)), "la lava también");
+    }
+
+    private static boolean burnCancelled(NaturalSites sites, Class<? extends EntityCombustEvent> type, Entity entity) {
+        EntityCombustEvent event = mock(type);
+        when(event.getEntity()).thenReturn(entity);
+        new NaturalSiteListener(sites).onCombust(event);
+        return setCancelled(event);
+    }
+
+    @Test
+    void aGuardianDoesNotTurnIntoAnotherCreature() {
+        NaturalSites sites = awakeRuins();
+
+        EntityTransformEvent guardian = transform(anyGuardian());
+        new NaturalSiteListener(sites).onTransform(guardian);
+        verify(guardian).setCancelled(true);
+
+        EntityTransformEvent other = transform(mock(LivingEntity.class));
+        new NaturalSiteListener(sites).onTransform(other);
+        verify(other, never()).setCancelled(true);
+    }
+
+    @Test
+    void guardiansDoNotHurtEachOther() {
+        NaturalSites sites = awakeRuins();
+        List<LivingEntity> guardians = List.copyOf(spawned.values());
+        Projectile arrow = mock(Projectile.class);
+        when(arrow.getShooter()).thenReturn(guardians.get(0));
+
+        assertTrue(cancelled(sites, arrow, guardians.get(1)));
+        assertTrue(cancelled(sites, guardians.get(0), guardians.get(1)));
+        assertFalse(cancelled(sites, online.get(0), guardians.get(1)));
+        assertFalse(cancelled(sites, arrow, online.get(0)));
+    }
+
+    private NaturalSites awakeRuins() {
+        player(GameMode.SURVIVAL, 6, 6);
+        NaturalSites sites = sites();
+        sites.tick();
+        return sites;
+    }
+
+    private LivingEntity anyGuardian() {
+        return spawned.values().iterator().next();
+    }
+
+    private static EntityTransformEvent transform(Entity entity) {
+        EntityTransformEvent event = mock(EntityTransformEvent.class);
+        when(event.getEntity()).thenReturn(entity);
+        return event;
+    }
+
+    private static boolean cancelled(NaturalSites sites, Entity damager, Entity victim) {
+        EntityDamageByEntityEvent event = mock(EntityDamageByEntityEvent.class);
+        when(event.getDamager()).thenReturn(damager);
+        when(event.getEntity()).thenReturn(victim);
+        new NaturalSiteListener(sites).onDamage(event);
+        return setCancelled(event);
+    }
+
+    private static boolean setCancelled(Object event) {
+        return mockingDetails(event).getInvocations().stream()
+                .anyMatch(i -> i.getMethod().getName().equals("setCancelled"));
     }
 }

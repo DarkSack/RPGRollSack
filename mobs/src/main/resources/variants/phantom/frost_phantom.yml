@@ -1,0 +1,22 @@
+id: frost_phantom
+entity: PHANTOM
+family: phantom
+display-name: "&bPhantom de escarcha"
+conditions:
+  biomes: ["minecraft:snowy_plains", "minecraft:snowy_taiga", "minecraft:ice_spikes", "minecraft:grove", "minecraft:snowy_slopes", "minecraft:frozen_peaks", "minecraft:jagged_peaks"]
+spawn:
+  replacement_chance: 0.4
+  reasons: [NATURAL]
+traits: [freeze_immune]
+skills:
+  - id: picado
+    trigger: ATTACK
+    actions:
+      - {type: FREEZE, duration-ticks: 60, amplifier: 1}
+      - {type: SOUND, sound: BLOCK_GLASS_BREAK, volume: 1.0, pitch: 1.4}
+loot-table: frost_phantom_rewards
+model:
+  id: rpgroll_frost_phantom
+  fallback-particle: SNOWFLAKE
+bestiary:
+  rarity: uncommon

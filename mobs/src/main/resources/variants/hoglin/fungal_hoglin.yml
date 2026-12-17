@@ -1,0 +1,21 @@
+id: fungal_hoglin
+entity: HOGLIN
+family: hoglin
+display-name: "&cHoglin fúngico"
+conditions:
+  biomes: ["minecraft:crimson_forest"]
+spawn:
+  replacement_chance: 0.2
+  reasons: [NATURAL]
+skills:
+  - id: embestida
+    trigger: ATTACK
+    actions:
+      - {type: POTION, effect: NAUSEA, duration: 100, amplifier: 0}
+      - {type: PARTICLE, particle: CRIMSON_SPORE, count: 30}
+loot-table: fungal_hoglin_rewards
+model:
+  id: rpgroll_fungal_hoglin
+  fallback-particle: CRIMSON_SPORE
+bestiary:
+  rarity: uncommon

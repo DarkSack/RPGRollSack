@@ -1,0 +1,38 @@
+id: stump_witch
+entity: WITCH
+family: witch
+display-name: "&5Bruja del tocón"
+conditions:
+  biomes:
+    - "minecraft:taiga"
+    - "minecraft:snowy_taiga"
+    - "minecraft:old_growth_pine_taiga"
+    - "minecraft:old_growth_spruce_taiga"
+    - "minecraft:dark_forest"
+  nearby-blocks: [GRASS_BLOCK, PODZOL]  # el bioma vale también bajo tierra: ahí no pega
+spawn:
+  replacement_chance: 0.08
+  reasons: [NATURAL]
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  disguise: [SPRUCE_LOG, BROWN_MUSHROOM]
+  particle-block: BROWN_MUSHROOM_BLOCK
+  particle-height: 1.6
+  particle-spread: 0.5
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_WOOD_BREAK, volume: 1.2, pitch: 0.6}
+      - {type: PARTICLE, particle: BLOCK, particle-block: SPRUCE_LOG, count: 40}
+      - {type: EFFECT_CLOUD, effect: POISON, duration: 40, radius: 4.5, cloud-duration: 60}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: SPRUCE_LOG, count: 25}
+loot-table: stump_witch_rewards
+model:
+  id: rpgroll_stump_witch
+  fallback-particle: WITCH
+bestiary:
+  rarity: rare

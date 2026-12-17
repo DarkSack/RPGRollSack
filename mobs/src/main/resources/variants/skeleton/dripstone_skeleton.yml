@@ -1,0 +1,36 @@
+id: dripstone_skeleton
+entity: SKELETON
+family: skeleton
+display-name: "&6Esqueleto estalagmita"
+conditions:
+  biomes: ["minecraft:dripstone_caves"]
+  nearby-blocks: [DRIPSTONE_BLOCK, POINTED_DRIPSTONE]  # el bioma vale también bajo tierra: ahí no pega
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  disguise:
+    - "pointed_dripstone[thickness=base,vertical_direction=up]"
+    - "pointed_dripstone[thickness=middle,vertical_direction=up]"
+    - "pointed_dripstone[thickness=tip,vertical_direction=up]"
+  particle-block: DRIPSTONE_BLOCK
+  particle-height: 2.8
+  particle-spread: 0.4
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_POINTED_DRIPSTONE_BREAK, volume: 1.2, pitch: 0.7}
+      - {type: PARTICLE, particle: BLOCK, particle-block: DRIPSTONE_BLOCK, count: 40}
+      - {type: SHARDS, count: 4, damage: 2, spread: 40}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: DRIPSTONE_BLOCK, count: 25}
+loot-table: dripstone_skeleton_rewards
+model:
+  id: rpgroll_dripstone_skeleton
+  fallback-particle: ASH
+bestiary:
+  rarity: uncommon

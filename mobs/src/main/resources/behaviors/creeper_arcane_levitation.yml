@@ -1,0 +1,11 @@
+id: creeper_arcane_levitation
+skills:
+  - id: creeper_arcane_levitation
+    display-name: "Levitación arcana"
+    trigger: EXPLODE
+    chance: 34
+    actions:
+      - type: POTION_AREA
+        effect: LEVITATION
+        duration: 40
+        radius: 4

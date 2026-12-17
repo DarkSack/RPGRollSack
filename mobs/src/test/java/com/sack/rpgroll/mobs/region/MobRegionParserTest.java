@@ -68,4 +68,15 @@ class MobRegionParserTest {
         assertEquals(-5.0, region.minX());
         assertEquals(100.0, region.maxY());
     }
+
+    @Test
+    void tagsParsed() {
+        YamlConfiguration config = load("""
+                id: ruinas
+                tags: [corrupted, "element:fire"]
+                """);
+
+        assertEquals(java.util.List.of("corrupted", "element:fire"), parser.parse(config).tags());
+    }
+
 }

@@ -1,0 +1,7 @@
+id: bamboo_skeleton_rewards
+entries:
+  - type: ITEM
+    reference: BAMBOO
+    amount-min: 1
+    amount-max: 3
+    chance: 50

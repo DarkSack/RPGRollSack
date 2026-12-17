@@ -1,0 +1,5 @@
+# Deja esporas al andar.
+id: spore_trail
+trail:
+  particle: SPORE_BLOSSOM_AIR
+  count: 4

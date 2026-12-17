@@ -1,0 +1,11 @@
+id: creeper_spores
+skills:
+  - id: creeper_spores
+    display-name: "Esporas"
+    trigger: EXPLODE
+    chance: 100
+    actions:
+      - type: POTION_AREA
+        effect: NAUSEA
+        duration: 120
+        radius: 4

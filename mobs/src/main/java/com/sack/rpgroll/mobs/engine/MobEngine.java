@@ -21,13 +21,13 @@ import com.sack.rpgroll.mobs.core.MobSkin;
 import com.sack.rpgroll.mobs.core.MobTrigger;
 import com.sack.rpgroll.mobs.instance.MobInstanceService;
 import com.sack.rpgroll.mobs.integration.ItemsIntegration;
+import com.sack.rpgroll.mobs.integration.MoneyIntegration;
 import com.sack.rpgroll.mobs.integration.ModelsIntegration;
 import com.sack.rpgroll.mobs.integration.QuestsIntegration;
 import com.sack.rpgroll.mobs.rarity.MobRarityResolver;
 import com.sack.rpgroll.mobs.registry.ActionRegistry;
 import com.sack.rpgroll.mobs.registry.MobActionContext;
 
-import com.sack.rpgroll.common.integration.VaultEconomy;
 
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
@@ -37,8 +37,10 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -131,7 +133,33 @@ public class MobEngine {
             createBossBar(entity, definition);
         }
 
+        resumePhase(entity, definition, state);
+
         return Optional.of(state);
+    }
+
+    /**
+     * La fase guardada sigue: sus atributos viven en la entidad, pero el
+     * multiplicador de daño, las habilidades sumadas y la bossbar son memoria.
+     */
+    private void resumePhase(LivingEntity entity, MobDefinition definition, ActiveMobState state) {
+
+        List<MobPhase> phases = definition.phases();
+        int saved = instanceService.getPhaseIndex(entity);
+        List<Integer> reached = PhaseEffects.reached(
+                phases.stream().map(MobPhase::healthThresholdPercent).toList(), saved);
+        if (reached.isEmpty()) {
+            return;
+        }
+
+        MobPhase phase = phases.get(saved);
+        state.setPhaseIndex(saved);
+        reached.forEach(index -> state.addSkills(phases.get(index).skills()));
+        state.setStatMultipliers(Map.of("damage", PhaseEffects.damageMultiplier(phase.statMultipliers())));
+
+        if (phase.bossBarTitle() != null || phase.bossBarColor() != null) {
+            updateBossBarOverride(entity, phase);
+        }
     }
 
     public Optional<ActiveMobState> getState(UUID entityId) {
@@ -197,10 +225,22 @@ public class MobEngine {
             return Optional.empty();
         }
 
+        return Optional.of(adopt(entity, definition, true));
+    }
+
+    /**
+     * Convierte una entidad que ya existe en el mob de {@code definition}
+     * (M03/M04): la sustitución natural transforma la misma criatura en vez
+     * de cancelarla y crear otra, así conserva el tope y la desaparición
+     * vanilla. Con {@code showName=false} no se pone nombre: el nombre sale
+     * en la barra de vida.
+     */
+    public LivingEntity adopt(LivingEntity entity, MobDefinition definition, boolean showName) {
+
         instanceService.setDefinitionId(entity, definition.id());
         instanceService.setPhaseIndex(entity, -1);
 
-        applyModel(entity, definition);
+        applyModel(entity, definition, showName);
         applyStats(entity, definition);
         applyEquipment(entity, definition);
 
@@ -216,10 +256,10 @@ public class MobEngine {
 
         Bukkit.getPluginManager().callEvent(new MobSpawnEvent(entity, definition));
 
-        return Optional.of(entity);
+        return entity;
     }
 
-    private void applyModel(LivingEntity entity, MobDefinition definition) {
+    private void applyModel(LivingEntity entity, MobDefinition definition, boolean showName) {
 
         var model = definition.model();
 
@@ -239,11 +279,25 @@ public class MobEngine {
                 .append(ComponentUtils.parse(definition.displayName()))
                 .build();
 
-        entity.customName(nameComponent);
-        entity.setCustomNameVisible(true);
+        Component shownName = showName ? nameComponent : null;
+        if (showName) {
+            entity.customName(nameComponent);
+            entity.setCustomNameVisible(true);
+        }
 
-        applyRandomSkin(entity, model);
-        ModelsIntegration.ensureAttached(entity, model.modelEngineId(), nameComponent);
+        // Dentro de un CreatureSpawnEvent la entidad aún no está en el mundo:
+        // pasajeros de reskin y modelo se ponen al tick siguiente.
+        if (entity.isValid()) {
+            applyRandomSkin(entity, model);
+            ModelsIntegration.ensureAttached(entity, model.modelEngineId(), shownName);
+        } else {
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (entity.isValid()) {
+                    applyRandomSkin(entity, model);
+                    ModelsIntegration.ensureAttached(entity, model.modelEngineId(), shownName);
+                }
+            });
+        }
     }
 
     private void applyRandomSkin(LivingEntity entity, MobModel model) {
@@ -367,7 +421,8 @@ public class MobEngine {
         return damage;
     }
 
-    private String mapCauseToElement(org.bukkit.event.entity.EntityDamageEvent.DamageCause cause) {
+    /** Elemento de una causa de daño, la misma tabla para mobs y variantes. */
+    public static String mapCauseToElement(org.bukkit.event.entity.EntityDamageEvent.DamageCause cause) {
 
         if (cause == null) {
             return "";
@@ -395,6 +450,11 @@ public class MobEngine {
     public boolean rollDodge(MobDefinition definition) {
         double dodge = definition.stat("dodge");
         return dodge > 0 && Math.random() * 100 < dodge;
+    }
+
+    /** Como {@link #rollAttackDamage(MobDefinition)} pero con el multiplicador de daño de la fase actual. */
+    public double rollAttackDamage(MobDefinition definition, ActiveMobState state) {
+        return rollAttackDamage(definition) * (state == null ? 1.0 : state.statMultiplier("damage"));
     }
 
     /** Daño del propio ataque del mob, tras aplicar su accuracy (chance de fallar) y critical. */
@@ -444,16 +504,26 @@ public class MobEngine {
             return;
         }
 
-        MobPhase phase = phaseOpt.get();
-        int newIndex = definition.phases().indexOf(phase);
+        // Rango = profundidad (umbral más bajo = más avanzada), así el orden del YAML no importa.
+        List<MobPhase> byDepth = definition.phases().stream()
+                .sorted(java.util.Comparator.comparingDouble(MobPhase::healthThresholdPercent).reversed())
+                .toList();
 
-        if (newIndex == state.phaseIndex()) {
+        MobPhase phase = phaseOpt.get();
+        int currentRank = state.phaseIndex() < 0 || state.phaseIndex() >= definition.phases().size()
+                ? -1 : byDepth.indexOf(definition.phases().get(state.phaseIndex()));
+        int candidateRank = byDepth.indexOf(phase);
+
+        if (PhaseEffects.nextPhase(currentRank, candidateRank) == currentRank) {
             return;
         }
+
+        int newIndex = definition.phases().indexOf(phase);
 
         state.setPhaseIndex(newIndex);
         instanceService.setPhaseIndex(entity, newIndex);
         state.addSkills(phase.skills());
+        applyPhaseStats(entity, state, phase);
 
         if (phase.bossBarTitle() != null || phase.bossBarColor() != null) {
             updateBossBarOverride(entity, phase);
@@ -465,6 +535,51 @@ public class MobEngine {
 
         actionRegistry.executeAll(definition.actionsFor(MobTrigger.PHASE_CHANGE),
                 new MobActionContext(entity, definition, attacker));
+
+        // Una vez por fase alcanzada (antes era cada 3 s sin umbral propio, M07).
+        runSkillsFor(MobTrigger.HEALTH_THRESHOLD, entity, definition, state, attacker);
+    }
+
+    /** Pone los multiplicadores de la fase como modificadores {@code rpgroll-mobs:phase} (M01). */
+    private void applyPhaseStats(LivingEntity entity, ActiveMobState state, MobPhase phase) {
+
+        NamespacedKey key = new NamespacedKey(plugin, "phase");
+        double healthRatio = entity.getHealth() / Math.max(1e-6, entity.getAttribute(Attribute.MAX_HEALTH) != null
+                ? entity.getAttribute(Attribute.MAX_HEALTH).getValue() : 20.0);
+
+        for (String name : PHASE_ATTRIBUTES) {
+            AttributeInstance instance = entity.getAttribute(attribute(name));
+            if (instance != null) {
+                instance.removeModifier(key);
+            }
+        }
+
+        PhaseEffects.attributeMultipliers(phase.statMultipliers()).forEach((name, multiplier) -> {
+            AttributeInstance instance = entity.getAttribute(attribute(name));
+            if (instance != null && multiplier != 1.0) {
+                instance.addModifier(new AttributeModifier(key, multiplier - 1.0,
+                        AttributeModifier.Operation.MULTIPLY_SCALAR_1));
+            }
+        });
+
+        AttributeInstance maxHealth = entity.getAttribute(Attribute.MAX_HEALTH);
+        if (maxHealth != null) {
+            entity.setHealth(Math.max(0.5, Math.min(maxHealth.getValue(), healthRatio * maxHealth.getValue())));
+        }
+
+        state.setStatMultipliers(Map.of("damage", PhaseEffects.damageMultiplier(phase.statMultipliers())));
+    }
+
+    private static final List<String> PHASE_ATTRIBUTES =
+            List.of("MAX_HEALTH", "MOVEMENT_SPEED", "ARMOR", "KNOCKBACK_RESISTANCE");
+
+    private static Attribute attribute(String name) {
+        return switch (name) {
+            case "MAX_HEALTH" -> Attribute.MAX_HEALTH;
+            case "MOVEMENT_SPEED" -> Attribute.MOVEMENT_SPEED;
+            case "ARMOR" -> Attribute.ARMOR;
+            default -> Attribute.KNOCKBACK_RESISTANCE;
+        };
     }
 
     private void broadcastNearby(LivingEntity entity, String text) {
@@ -559,22 +674,12 @@ public class MobEngine {
 
         switch (entry.type()) {
             case ITEM -> ItemsIntegration.giveItem(player, entry.reference(), amount);
-            case MONEY -> giveMoney(player, amount);
+            case MONEY -> MoneyIntegration.give(player, amount, lang);
             case EXPERIENCE -> player.giveExp(amount);
             case COMMAND -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
                     entry.reference().replace("{player}", player.getName()));
             case QUEST -> QuestsIntegration.startQuest(player, entry.reference());
         }
-    }
-
-    private void giveMoney(Player player, double amount) {
-
-        VaultEconomy.get().ifPresent(economy -> {
-            if (economy.depositPlayer(player, amount).transactionSuccess() && lang != null) {
-                // Sin aviso el dinero llegaba sin que nadie se enterara: parecía que los mobs no daban nada.
-                player.sendActionBar(lang.component("loot.money", "amount", economy.format(amount)));
-            }
-        });
     }
 
     private com.sack.rpgroll.common.lang.LangManager lang;

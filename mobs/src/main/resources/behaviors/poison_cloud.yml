@@ -1,0 +1,13 @@
+id: poison_cloud
+skills:
+  - id: poison_cloud
+    display-name: "Nube de veneno"
+    trigger: EXPLODE
+    chance: 100
+    actions:
+      - type: EFFECT_CLOUD
+        effect: POISON
+        duration: 100
+        radius: 3
+        cloud-duration: 120
+        color: "4E7F2E"

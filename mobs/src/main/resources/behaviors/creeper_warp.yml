@@ -1,0 +1,10 @@
+id: creeper_warp
+skills:
+  - id: creeper_warp
+    display-name: "Desplazamiento"
+    trigger: EXPLODE
+    chance: 100
+    actions:
+      - type: TELEPORT_TARGETS
+        distance: 8
+        radius: 4

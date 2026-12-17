@@ -1,0 +1,39 @@
+id: pale_skeleton
+entity: SKELETON
+family: skeleton
+display-name: "&7Esqueleto pálido"
+conditions:
+  biomes: ["minecraft:pale_garden"]
+  nearby-blocks: [PALE_MOSS_BLOCK, GRASS_BLOCK]  # el bioma vale también bajo tierra: ahí no pega
+spawn:
+  replacement_chance: 0.08
+  reasons: [NATURAL]
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  replace:                      # se mete en un roble pálido de verdad y, al salir, se lleva ese trozo de tronco un rato
+    blocks: [PALE_OAK_LOG]
+    height: 3
+    radius: 6
+    topped-by: [PALE_OAK_LEAVES]
+    seconds: 10
+  disguise: [PALE_OAK_LOG, PALE_OAK_LOG, PALE_OAK_LOG]  # si no hay ninguno cerca
+  particle: PALE_OAK_LEAVES
+  particle-height: 3.2
+  particle-spread: 0.5
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_WOOD_BREAK, volume: 1.2, pitch: 0.5}
+      - {type: PARTICLE, particle: BLOCK, particle-block: PALE_OAK_LEAVES, count: 40}
+      - {type: POTION_AREA, effect: DARKNESS, amplifier: 0, duration: 40, radius: 4.5}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: PALE_OAK_LEAVES, count: 25}
+loot-table: pale_skeleton_rewards
+model:
+  id: rpgroll_pale_skeleton
+  fallback-particle: PALE_OAK_LEAVES
+bestiary:
+  rarity: rare

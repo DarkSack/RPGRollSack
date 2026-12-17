@@ -17,6 +17,7 @@ import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Arrow;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Skeleton;
 import org.bukkit.event.block.BlockBreakEvent;
@@ -24,6 +25,8 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.event.entity.EntityTransformEvent;
+import org.bukkit.event.entity.EntityTransformEvent.TransformReason;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -92,6 +95,24 @@ class DungeonListenersTest {
         BlockBreakEvent event = new BlockBreakEvent(block(material), player);
         new DungeonProtectionListener(engine, () -> true).onBreak(event);
         return !event.isCancelled();
+    }
+
+    /** Un zombi ahogado pasaba a ser otra criatura: su muerte no contaba y la sala no acababa nunca. */
+    @Test
+    void aCreatureOfTheRunDoesNotTurnIntoAnother() {
+        assertEquals(true, transformCancelled(true, TransformReason.DROWNED));
+        assertEquals(false, transformCancelled(true, TransformReason.SPLIT));
+        assertEquals(false, transformCancelled(false, TransformReason.DROWNED));
+    }
+
+    private boolean transformCancelled(boolean ofTheRun, TransformReason reason) {
+        LivingEntity creature = mock(LivingEntity.class);
+        UUID creatureId = UUID.randomUUID();
+        when(creature.getUniqueId()).thenReturn(creatureId);
+        when(engine.findSessionByEntity(creatureId)).thenReturn(ofTheRun ? Optional.of(session) : Optional.empty());
+        EntityTransformEvent event = new EntityTransformEvent(creature, List.of(creature), reason);
+        new DungeonMobDeathListener(engine).onTransform(event);
+        return event.isCancelled();
     }
 
     // ============ Bloques ============

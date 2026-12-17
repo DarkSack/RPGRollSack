@@ -1,0 +1,24 @@
+id: moss_slime
+entity: SLIME
+family: slime
+display-name: "&aSlime musgoso"
+conditions:
+  biomes: ["minecraft:lush_caves"]
+spawn:
+  replacement_chance: 0.3
+  reasons: [NATURAL]
+stats:
+  health_multiplier: 1.5
+skills:
+  - id: brotes
+    trigger: PERIODIC
+    chance: 50
+    actions:
+      - {type: HEAL, amount: 1}
+      - {type: PARTICLE, particle: HAPPY_VILLAGER, count: 6}
+loot-table: moss_slime_rewards
+model:
+  id: rpgroll_moss_slime
+  fallback-particle: SPORE_BLOSSOM_AIR
+bestiary:
+  rarity: uncommon

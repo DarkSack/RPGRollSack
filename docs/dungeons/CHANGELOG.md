@@ -2,6 +2,35 @@
 
 Una sección por versión publicada. Cada una dice qué cambia para quien ya tiene mazmorras montadas.
 
+## 1.3.3 (2026-12-16)
+
+**Respiro tras caer el grupo**
+
+- Al caer el grupo entero, la sala tarda 5 segundos en volver a empezar: el grupo espera en la entrada con la cuenta
+  atrás en pantalla, sin criaturas, sin acciones `ROOM_ENTER` y sin que cuenten los tiempos de la sala. Antes empezaba al
+  momento, con los enemigos encima. El `time-limit` de una instanciada sí sigue corriendo.
+- Se ajusta en cada mazmorra con `checkpoints.retry-delay` (o en el editor, en Checkpoints/Revivir). **Las que no lo
+  escriben pasan a esperar 5 s**; con `retry-delay: 0s` vuelve a ser como antes.
+
+**Guardianes de las ruinas**
+
+- Ya no arden al sol: subían por la escalera y la ruina se iba despejando sola. Para que ardan, `burns-in-day: true` en
+  esa entrada de `guardians`.
+- Un zombi que cae al agua ya no pasa a ahogado. La ruina lo perdía de vista: quedaba suelto y no hacía falta matarlo
+  para abrir los cofres. Los que ya quedaron sueltos siguen en el mundo: hay que matarlos a mano.
+- Ya no se hacen daño entre ellos.
+
+**Salas que no acababan**
+
+- Un zombi de una oleada que se ahogaba pasaba a ser otra criatura, su muerte no contaba y el grupo se quedaba encerrado.
+  Las criaturas de una corrida ya no se transforman (los slimes sí se dividen; sus trozos no hace falta matarlos).
+
+## 1.3.2 (2026-12-16)
+
+- Arreglado: al cargar zonas lejanas salía `ConcurrentModificationException` en consola (`Could not pass event
+  ChunkLoadEvent to RPGRoll-Dungeons`). Ese chunk se quedaba sin revisar, y una ruina ya despierta podía tener ahí
+  cofres sin botín y sin bloquear hasta su siguiente despertar. No hay que tocar nada: lo pendiente se revisa solo.
+
 ## 1.3.1 (2026-12-12)
 
 Arregla la pantalla de muerte de una corrida y avisa de Multiverse-Inventories, las dos cosas vistas al probar la

@@ -1,0 +1,33 @@
+id: ice_skeleton
+entity: STRAY
+family: skeleton
+display-name: "&bEsqueleto de hielo"
+conditions:
+  biomes: ["minecraft:ice_spikes", "minecraft:snowy_plains"]
+  nearby-blocks: [SNOW, SNOW_BLOCK, PACKED_ICE, POWDER_SNOW]  # el bioma vale también bajo tierra: ahí no pega
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  disguise: [PACKED_ICE, PACKED_ICE]
+  particle: SNOWFLAKE
+  particle-height: 2.2
+  particle-spread: 0.5
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_GLASS_BREAK, volume: 1.2, pitch: 0.7}
+      - {type: PARTICLE, particle: BLOCK, particle-block: PACKED_ICE, count: 40}
+      - {type: FREEZE_AREA, ticks: 100, radius: 4.5}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: PACKED_ICE, count: 25}
+loot-table: ice_skeleton_rewards
+model:
+  id: rpgroll_ice_skeleton
+  fallback-particle: SNOWFLAKE
+bestiary:
+  rarity: uncommon

@@ -1,0 +1,17 @@
+id: creeper_magma
+skills:
+  - id: creeper_magma
+    display-name: "Magma"
+    trigger: EXPLODE
+    chance: 100
+    actions:
+      - type: POTION_AREA
+        effect: SLOWNESS
+        duration: 40
+        fire-ticks: 100
+        radius: 4
+      - type: TEMP_BLOCKS
+        block: MAGMA_BLOCK
+        count: 4
+        radius: 3
+        seconds: 5

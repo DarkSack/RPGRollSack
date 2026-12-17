@@ -215,6 +215,7 @@ command:
 engine:
   broken: "&cA masmorra falhou e foi fechada: não conta como derrota nem deixa você em espera. Avise um administrador."
   stay: "&7A próxima sala abre em &f{seconds} s"
+  retry: "&eA sala recomeça em &f{seconds} s"
   out_of_bounds: "&cVocê não pode sair da masmorra andando. Para abandoná-la: /masmorra sair"
   instance:
     building: "Preparando a masmorra: {percent}%"
@@ -452,6 +453,10 @@ gui:
         label: "&eTentativas máximas: {value}"
         hint: "&7Clique: +1 · Direito: -1 (abaixo de 0 = ilimitado)"
       unlimited: "ilimitadas"
+      retry_delay:
+        label: "&eRespiro após o grupo cair: {seconds}s"
+        hint1: "&7Quanto a sala demora para recomeçar (0 = na hora)"
+        hint2: "&7Clique: +1s · Shift-clique: +5s · Direito: -1s/-5s"
       revive_mode: "&eReviver: {value}"
       revive_timer:
         label: "&eTemporizador: {seconds}s"

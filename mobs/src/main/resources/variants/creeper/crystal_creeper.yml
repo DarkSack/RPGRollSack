@@ -1,0 +1,22 @@
+# Variante de la fase 3 (spec §4.5). Generado; editable.
+id: crystal_creeper
+entity: CREEPER
+family: creeper
+display-name: "&dCreeper de amatista"
+conditions:
+  max-y: 30
+  sees-sky: false
+  nearby-blocks: ["AMETHYST_BLOCK", "BUDDING_AMETHYST"]
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL, CHUNK_GEN]
+stats:
+  block_damage: 0
+traits: [projectile_reflect]
+abilities: [creeper_shards]
+loot-table: crystal_creeper_rewards
+model:
+  id: rpgroll_crystal_creeper
+  fallback-particle: WAX_OFF
+bestiary:
+  rarity: rare

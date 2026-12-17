@@ -1,0 +1,20 @@
+# Variante de la fase 3 (spec §4.5). Generado; editable.
+id: soul_creeper
+entity: CREEPER
+family: creeper
+display-name: "&3Creeper de almas"
+conditions:
+  environments: ["NETHER"]
+  biomes: ["minecraft:soul_sand_valley"]
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL, CHUNK_GEN]
+resistances:
+  arrow: 50
+abilities: [creeper_soul_flames]
+loot-table: soul_creeper_rewards
+model:
+  id: rpgroll_soul_creeper
+  fallback-particle: SOUL
+bestiary:
+  rarity: rare

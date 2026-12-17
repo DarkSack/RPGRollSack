@@ -1,0 +1,22 @@
+id: soul_ghast
+entity: GHAST
+family: ghast
+display-name: "&3Ghast de almas"
+conditions:
+  biomes: ["minecraft:soul_sand_valley"]
+spawn:
+  replacement_chance: 0.2
+  reasons: [NATURAL]
+skills:
+  - id: golpe
+    trigger: ATTACK
+    actions:
+      - {type: POTION, effect: BLINDNESS, duration: 40, amplifier: 0}
+      - {type: POTION, effect: SLOWNESS, duration: 60, amplifier: 0}
+      - {type: PARTICLE, particle: SOUL, count: 30}
+loot-table: soul_ghast_rewards
+model:
+  id: rpgroll_soul_ghast
+  fallback-particle: SOUL
+bestiary:
+  rarity: uncommon

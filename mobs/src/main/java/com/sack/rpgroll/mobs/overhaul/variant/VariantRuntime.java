@@ -1,0 +1,194 @@
+package com.sack.rpgroll.mobs.overhaul.variant;
+
+import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
+import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
+import com.sack.rpgroll.mobs.integration.ModelsIntegration;
+import com.sack.rpgroll.mobs.overhaul.spawn.SpawnCaps;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+
+/**
+ * Mantiene las variantes vivas: al entrar una criatura al mundo (aparición,
+ * carga de chunk, reinicio) relee su id del PDC, vuelve a poner el modelo y
+ * la cuenta en los topes; si su variante ya no existe tras un reload, la deja
+ * vanilla. Al salir, libera su hueco.
+ */
+public final class VariantRuntime implements Listener {
+
+    private final VariantManager variants;
+    private final VariantApplier applier;
+    private final SpawnCaps caps;
+    private final Set<UUID> loaded = new HashSet<>();
+    private final Set<UUID> modeled = new HashSet<>();
+    private Consumer<LivingEntity> trackHook = entity -> {
+    };
+    private BiConsumer<LivingEntity, Boolean> modelHook = (entity, modeled) -> {
+    };
+
+    public VariantRuntime(VariantManager variants, VariantApplier applier, SpawnCaps caps) {
+        this.variants = variants;
+        this.applier = applier;
+        this.caps = caps;
+    }
+
+    /** Se llama al ponerle ({@code true}) o quitarle el modelo a una variante. */
+    public void modelHook(BiConsumer<LivingEntity, Boolean> hook) {
+        this.modelHook = hook;
+    }
+
+    private void modeled(LivingEntity entity, boolean now) {
+        if (now ? modeled.add(entity.getUniqueId()) : modeled.remove(entity.getUniqueId())) {
+            modelHook.accept(entity, now);
+        }
+    }
+
+    /** Se llama con cada criatura con variante que entra al mundo o se revisa tras un reload. */
+    public void trackHook(Consumer<LivingEntity> hook) {
+        this.trackHook = hook;
+    }
+
+    public Optional<VariantDefinition> variantOf(LivingEntity entity) {
+        return applier.variantId(entity).flatMap(variants::get);
+    }
+
+    /** UUID de las variantes cargadas ahora mismo (solo lectura). */
+    public Set<UUID> loaded() {
+        return Collections.unmodifiableSet(loaded);
+    }
+
+    /** UUID de las variantes con el modelo puesto (solo lectura). */
+    public Set<UUID> modeled() {
+        return Collections.unmodifiableSet(modeled);
+    }
+
+    /**
+     * Pone el modelo de la variante si hay un jugador a {@code active-radius} y ninguno tiene ya
+     * {@code max-modeled-near-player} alrededor. Si no, se ve la criatura vanilla con su partícula de
+     * respaldo, y el ticker lo vuelve a intentar (también si FMM aún estaba arrancando).
+     */
+    public void attachModel(LivingEntity entity, VariantDefinition variant) {
+
+        UUID id = entity.getUniqueId();
+        String model = variant.model().modelEngineId();
+
+        if (model != null && !modeled.contains(id) && !roomForModel(entity)) {
+            ModelsIntegration.reveal(entity);
+            return;
+        }
+        modeled(entity, ModelsIntegration.ensureAttached(entity, model, null));
+    }
+
+    private boolean roomForModel(LivingEntity entity) {
+
+        double radius = caps.settings().activeRadius();
+        boolean seen = false;
+
+        for (Player player : entity.getWorld().getPlayers()) {
+            if (!within(player.getLocation(), entity.getLocation(), radius)) {
+                continue;
+            }
+            seen = true;
+            long around = modeled.stream().map(Bukkit::getEntity).filter(LivingEntity.class::isInstance)
+                    .map(LivingEntity.class::cast).filter(ModelsIntegration::hasModel)
+                    .filter(other -> within(player.getLocation(), other.getLocation(), radius)).count();
+            if (around >= caps.settings().maxModeledNearPlayer()) {
+                return false;
+            }
+        }
+        return seen;
+    }
+
+    private static boolean within(Location a, Location b, double radius) {
+        return a.getWorld() == b.getWorld() && a.distanceSquared(b) <= radius * radius;
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onAdd(EntityAddToWorldEvent event) {
+        if (event.getEntity() instanceof LivingEntity entity) {
+            track(entity);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onRemove(EntityRemoveFromWorldEvent event) {
+        UUID id = event.getEntity().getUniqueId();
+        modeled.remove(id);
+        if (loaded.remove(id)) {
+            caps.remove(id);
+        }
+    }
+
+    /** Registra (o retira, si su variante desapareció) una criatura con PDC de variante. */
+    public void track(LivingEntity entity) {
+
+        Optional<String> id = applier.variantId(entity);
+        if (id.isEmpty()) {
+            return;
+        }
+
+        trackHook.accept(entity);
+        Optional<VariantDefinition> variant = variants.get(id.get());
+        if (variant.isEmpty()) {
+            applier.strip(entity);
+            loaded.remove(entity.getUniqueId());
+            modeled(entity, false);
+            caps.remove(entity.getUniqueId());
+            return;
+        }
+
+        applier.attachVisuals(entity, variant.get());
+        loaded.add(entity.getUniqueId());
+
+        Location at = entity.getLocation();
+        caps.add(entity.getUniqueId(), chunkKey(at), at.getWorld().getName(), variant.get().family(),
+                nearestPlayer(at));
+    }
+
+    /** Tras {@code /mobadmin reload}: revisa todas las variantes cargadas contra el contenido nuevo. */
+    public void rescan() {
+        for (World world : Bukkit.getWorlds()) {
+            for (LivingEntity entity : world.getLivingEntities()) {
+                track(entity);
+            }
+        }
+    }
+
+    public static long chunkKey(Location location) {
+        long x = location.getBlockX() >> 4;
+        long z = location.getBlockZ() >> 4;
+        return (x & 0xffffffffL) | ((z & 0xffffffffL) << 32);
+    }
+
+    /** El jugador al que se le cuenta una variante, esté a la distancia que esté; {@code null} si no hay. */
+    public static UUID nearestPlayer(Location at) {
+
+        UUID best = null;
+        double bestDistance = Double.MAX_VALUE;
+
+        for (Player player : at.getWorld().getPlayers()) {
+            double d = player.getLocation().distanceSquared(at);
+            if (d < bestDistance) {
+                bestDistance = d;
+                best = player.getUniqueId();
+            }
+        }
+
+        return best;
+    }
+
+}

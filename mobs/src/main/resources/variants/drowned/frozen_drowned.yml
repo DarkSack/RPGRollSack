@@ -1,0 +1,21 @@
+id: frozen_drowned
+entity: DROWNED
+family: drowned
+display-name: "&bAhogado congelado"
+conditions:
+  biomes: ["minecraft:frozen_river", "minecraft:frozen_ocean", "minecraft:deep_frozen_ocean"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL]
+traits: [freeze_immune]
+skills:
+  - id: golpe
+    trigger: ATTACK
+    actions:
+      - {type: FREEZE, duration-ticks: 60, amplifier: 1}
+loot-table: frozen_drowned_rewards
+model:
+  id: rpgroll_frozen_drowned
+  fallback-particle: SNOWFLAKE
+bestiary:
+  rarity: uncommon

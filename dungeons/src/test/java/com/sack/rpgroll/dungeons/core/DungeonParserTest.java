@@ -151,6 +151,22 @@ class DungeonParserTest {
     }
 
     @Test
+    void retryDelayIsFiveSecondsUnlessTheYamlSaysOtherwise(@TempDir Path dir) throws Exception {
+        assertEquals(5_000, retryDelay("id: a\n"));
+        assertEquals(5_000, retryDelay("id: a\ncheckpoints:\n  max-retries: 3\n"));
+        assertEquals(0, retryDelay("id: a\ncheckpoints:\n  retry-delay: 0s\n"));
+
+        DungeonDefinition def = parser.parse(load("id: a\ncheckpoints:\n  retry-delay: 1500ms\n"));
+        File file = dir.resolve("a.yml").toFile();
+        new DungeonDefinitionWriter().save(def, file);
+        assertEquals(1_500, parser.parse(YamlConfiguration.loadConfiguration(file)).checkpointPolicy().retryDelayMillis());
+    }
+
+    private long retryDelay(String yaml) {
+        return parser.parse(load(yaml)).checkpointPolicy().retryDelayMillis();
+    }
+
+    @Test
     void parsesLootDefaultingAmountMaxAndSkippingInvalidType() {
         YamlConfiguration config = load("""
                 id: crypt

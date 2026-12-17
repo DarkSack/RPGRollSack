@@ -1,5 +1,6 @@
 package com.sack.rpgroll.mobs.registry;
 
+import com.sack.rpgroll.mobs.engine.ScriptedDamage;
 import com.sack.rpgroll.util.ComponentUtils;
 
 import net.kyori.adventure.text.Component;
@@ -8,9 +9,11 @@ import net.kyori.adventure.title.Title;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
@@ -72,7 +75,17 @@ public final class BuiltinMobActions {
                 Particle particle = Particle.valueOf(action.param("particle", "FLAME").toUpperCase(Locale.ROOT));
                 int count = Integer.parseInt(action.param("count", "20"));
                 Location location = ctx.mob().getLocation().add(0, 1, 0);
-                location.getWorld().spawnParticle(particle, location, count, 0.5, 0.5, 0.5, 0.02);
+                if (particle.getDataType() != BlockData.class) {
+                    location.getWorld().spawnParticle(particle, location, count, 0.5, 0.5, 0.5, 0.02);
+                    return;
+                }
+                Material block = Material.matchMaterial(action.param("particle-block", ""));
+                if (block == null) {
+                    plugin.getLogger().warning("✘ PARTICLE " + particle + " necesita un particle-block que exista");
+                    return;
+                }
+                location.getWorld().spawnParticle(particle, location, count, 0.5, 0.5, 0.5, 0.02,
+                        block.createBlockData());
             } catch (IllegalArgumentException e) {
                 plugin.getLogger().warning("✘ PARTICLE inválida en acción de mob: " + action.param("particle", ""));
             }
@@ -81,7 +94,7 @@ public final class BuiltinMobActions {
         registry.register("DAMAGE", (action, ctx) -> {
             if (ctx.target() != null) {
                 double amount = Double.parseDouble(action.param("amount", "1"));
-                ctx.target().damage(amount, ctx.mob());
+                ScriptedDamage.run(() -> ctx.target().damage(amount, ctx.mob()));
             }
         });
 
@@ -218,7 +231,7 @@ public final class BuiltinMobActions {
 
     private static String applyPlaceholders(String raw, MobActionContext ctx) {
 
-        String result = raw.replace("{mob}", ctx.definition().displayName());
+        String result = raw.replace("{mob}", ctx.displayName());
 
         Player targetPlayer = ctx.targetPlayer();
         if (targetPlayer != null) {

@@ -215,6 +215,7 @@ command:
 engine:
   broken: "&cThe dungeon broke and was closed: it doesn't count as a defeat or start a cooldown. Please tell an admin."
   stay: "&7The next room opens in &f{seconds}s"
+  retry: "&eThe room starts again in &f{seconds}s"
   out_of_bounds: "&cYou can't walk out of the dungeon. To abandon it: /dungeon leave"
   instance:
     building: "Preparing the dungeon: {percent}%"
@@ -452,6 +453,10 @@ gui:
         label: "&eMax retries: {value}"
         hint: "&7Click: +1 · Right-click: -1 (below 0 = unlimited)"
       unlimited: "unlimited"
+      retry_delay:
+        label: "&eRespite after a party wipe: {seconds}s"
+        hint1: "&7How long the room takes to start again (0 = at once)"
+        hint2: "&7Click: +1s · Shift-click: +5s · Right-click: -1s/-5s"
       revive_mode: "&eRevive: {value}"
       revive_timer:
         label: "&eTimer: {seconds}s"

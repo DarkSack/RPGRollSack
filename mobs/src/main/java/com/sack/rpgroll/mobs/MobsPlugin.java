@@ -17,6 +17,7 @@ import com.sack.rpgroll.mobs.integration.MobsPlaceholders;
 import com.sack.rpgroll.mobs.listener.MobAITask;
 import com.sack.rpgroll.mobs.listener.MobCombatListener;
 import com.sack.rpgroll.mobs.listener.MobReloadListener;
+import com.sack.rpgroll.mobs.listener.OwnMobTransformListener;
 import com.sack.rpgroll.mobs.listener.NaturalSpawnListener;
 import com.sack.rpgroll.mobs.rarity.MobRarityResolver;
 import com.sack.rpgroll.mobs.region.MobRegionManager;
@@ -31,7 +32,8 @@ import java.util.List;
 
 public class MobsPlugin extends JavaPlugin {
 
-    private static final List<String> DIRECTORIES = List.of("mobs", "regions");
+    private static final long OVERHAUL_TICK_INTERVAL = 10L;
+    private static final long ANIMATION_TICK_INTERVAL = 2L;
     private static final long AI_TICK_INTERVAL = 10L;
 
     private MobManager mobManager;
@@ -47,8 +49,34 @@ public class MobsPlugin extends JavaPlugin {
     private com.sack.rpgroll.mobs.rarity.MobRarities rarities;
     private ChatPromptManager chatPromptManager;
     private LangManager langManager;
+    private com.sack.rpgroll.mobs.overhaul.Overhaul overhaul;
+    private com.sack.rpgroll.mobs.overhaul.action.TempBlocks tempBlocks;
+    private com.sack.rpgroll.mobs.overhaul.action.ProtectedLand protectedLand;
+    private volatile com.sack.rpgroll.mobs.overhaul.variant.VanillaEntityCatalog vanillaCatalog =
+            com.sack.rpgroll.mobs.overhaul.variant.VanillaEntityCatalog.empty();
+    private volatile boolean replaceVanilla;
     private volatile com.sack.rpgroll.mobs.size.RandomSizeSettings randomSize =
             com.sack.rpgroll.mobs.size.RandomSizeSettings.disabled();
+
+    /** Los modelos, antes de que FreeMinecraftModels (que se habilita en STARTUP) lea su carpeta. */
+    @Override
+    public void onLoad() {
+        new ResourceCopier(this).copyDirectories(List.of("models"));
+        syncModels();
+    }
+
+    /** Lo nuevo de {@code models/} pasa a FreeMinecraftModels; tras un reload falta {@code /fmm reload}. */
+    private void syncModels() {
+        try {
+            java.nio.file.Path data = getDataFolder().toPath();
+            int copied = com.sack.rpgroll.mobs.integration.ModelFolder.sync(data.resolve("models"), data.getParent());
+            if (copied > 0) {
+                getLogger().info("✔ " + copied + " modelo(s) copiados a FreeMinecraftModels/models.");
+            }
+        } catch (java.io.IOException e) {
+            getLogger().warning("✘ No se pudieron copiar los modelos a FreeMinecraftModels: " + e.getMessage());
+        }
+    }
 
     @Override
     public void onEnable() {
@@ -59,15 +87,25 @@ public class MobsPlugin extends JavaPlugin {
         }
 
 
+        boolean configExisted = new java.io.File(getDataFolder(), "config.yml").exists();
         saveDefaultConfig();
+        // Actualizar no cambia de golpe un servidor en marcha: sin la clave, false.
+        if (!getConfig().isSet("overhaul.replace-vanilla")) {
+            getConfig().set("overhaul.replace-vanilla",
+                    com.sack.rpgroll.mobs.overhaul.OverhaulConfig.firstInstall(configExisted, null));
+            saveConfig();
+        }
 
         langManager = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         langManager.reload(getConfig().getString("language", "es"));
         com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.mobs.gui.MobMenus.MODULE,
                 com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
 
-        new DirectoryCreator(this).create(DIRECTORIES);
-        new ResourceCopier(this).copyDirectories(DIRECTORIES);
+        // Lo que traiga el jar a cada carpeta de contenido; models/ ya se copió en onLoad.
+        List<String> folders = com.sack.rpgroll.mobs.overhaul.ContentPack.FOLDERS.stream()
+                .filter(folder -> !folder.equals("models")).toList();
+        new DirectoryCreator(this).create(folders);
+        new ResourceCopier(this).copyDirectories(folders);
 
         mobManager = new MobManager(this);
         regionManager = new MobRegionManager(this);
@@ -102,9 +140,14 @@ public class MobsPlugin extends JavaPlugin {
         // vuelve sin estado de runtime: deja de cambiar de fase y de repartir
         // loot por contribución.
         getServer().getPluginManager().registerEvents(new MobReloadListener(engine), this);
+        getServer().getPluginManager().registerEvents(new OwnMobTransformListener(instanceService, mobManager), this);
 
         healthBars = new com.sack.rpgroll.mobs.healthbar.HealthBars(this);
-        rarities = new com.sack.rpgroll.mobs.rarity.MobRarities(this, langManager);
+        rarities = new com.sack.rpgroll.mobs.rarity.MobRarities(this, langManager, this::keepsSize);
+        // Mobs de mobs/ adoptados sin nombre (M03): la barra muestra el de su definición.
+        healthBars.baseName(mob -> instanceService.getDefinitionId(mob).flatMap(mobManager::get)
+                .map(def -> (net.kyori.adventure.text.Component) com.sack.rpgroll.util.ComponentUtils.parse(def.displayName()))
+                .orElse(null));
         healthBars.prefix(mob -> {
             var tier = rarities.tierOf(mob);
             return tier == null ? null : tier.name();
@@ -118,13 +161,17 @@ public class MobsPlugin extends JavaPlugin {
         reloadRandomSize();
         getServer().getPluginManager().registerEvents(healthBars, this);
         getServer().getPluginManager().registerEvents(
-                new com.sack.rpgroll.mobs.size.RandomSizeListener(this, () -> randomSize), this);
+                new com.sack.rpgroll.mobs.size.RandomSizeListener(this, () -> randomSize, this::keepsSize), this);
 
         MobAITask aiTask = new MobAITask(engine, instanceService, regionManager, mobManager);
         getServer().getScheduler().runTaskTimer(this, aiTask, AI_TICK_INTERVAL, AI_TICK_INTERVAL);
 
-        registerCommand("mobadmin",
-                new MobAdminCommand(mobManager, engine, statRegistry, chatPromptManager, this));
+        MobAdminCommand adminCommand = new MobAdminCommand(mobManager, engine, statRegistry, chatPromptManager, this);
+        registerCommand("mobadmin", adminCommand);
+
+        if (getConfig().getBoolean("overhaul.enabled", true)) {
+            enableOverhaul(bestiary, adminCommand);
+        }
 
         registerPlaceholders();
 
@@ -134,6 +181,151 @@ public class MobsPlugin extends JavaPlugin {
 
         getLogger().info("✔ RPGRoll-Mobs habilitado. " + mobManager.count() + " mob(s), "
                 + regionManager.count() + " región(es) cargadas.");
+    }
+
+    // ============ Vanilla Overhaul ============
+
+    /** Monta variantes, habilidades, botín, reglas extra, rasgos y ticker. Con overhaul.enabled: false no se llama. */
+    private void enableOverhaul(com.sack.rpgroll.mobs.bestiary.Bestiary bestiary, MobAdminCommand adminCommand) {
+
+        // saveResource(…, false) avisa con WARN si ya existe: solo la primera vez.
+        for (String file : List.of("vanilla-entities.yml", "performance.yml")) {
+            if (!new java.io.File(getDataFolder(), file).exists()) {
+                saveResource(file, false);
+            }
+        }
+
+        var variants = new com.sack.rpgroll.mobs.overhaul.variant.VariantManager(this);
+        var behaviors = new com.sack.rpgroll.mobs.overhaul.behavior.BehaviorManager(this);
+        var lootTables = new com.sack.rpgroll.mobs.overhaul.loot.LootTableManager(this);
+        var extraSpawns = new com.sack.rpgroll.mobs.overhaul.spawn.ExtraSpawnManager(this);
+        variants.initialize();
+        behaviors.initialize();
+        lootTables.initialize();
+        extraSpawns.initialize();
+
+        var caps = new com.sack.rpgroll.mobs.overhaul.spawn.SpawnCaps(
+                com.sack.rpgroll.mobs.overhaul.spawn.PerformanceSettings.DEFAULTS);
+        var applier = new com.sack.rpgroll.mobs.overhaul.variant.VariantApplier(this);
+        var runtime = new com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime(variants, applier, caps);
+        var contextTags = new com.sack.rpgroll.mobs.overhaul.spawn.MobContextTags(regionManager);
+        var contexts = new com.sack.rpgroll.mobs.overhaul.spawn.SpawnContextFactory(contextTags);
+        var spawns = new com.sack.rpgroll.mobs.overhaul.spawn.SpawnRuleEngine(variants, () -> vanillaCatalog, applier,
+                runtime, caps, extraSpawns, contexts, instanceService, () -> replaceVanilla);
+        var hooks = new com.sack.rpgroll.mobs.overhaul.behavior.VariantHooks(runtime, behaviors, lootTables,
+                actionRegistry, conditionEvaluator, langManager);
+        var traits = new com.sack.rpgroll.mobs.overhaul.behavior.TraitEngine(runtime, contextTags,
+                new com.sack.rpgroll.mobs.overhaul.behavior.TraitManager(this));
+        traits.reload();
+        var ticker = new com.sack.rpgroll.mobs.overhaul.behavior.VariantTicker(runtime, hooks, caps);
+
+        protectedLand = new com.sack.rpgroll.mobs.overhaul.action.ProtectedLand(getLogger()::warning);
+        tempBlocks = new com.sack.rpgroll.mobs.overhaul.action.TempBlocks(this, protectedLand);
+        com.sack.rpgroll.mobs.overhaul.action.OverhaulActions.registerAll(actionRegistry, tempBlocks);
+        applier.traitHook(traits::onApply);
+        applier.stripHook(traits::onStrip);
+        applier.modelHook(runtime::attachModel);
+        runtime.trackHook(traits.hiding()::enter);
+        var hiddenEquipment = new com.sack.rpgroll.mobs.overhaul.variant.HiddenEquipment(runtime,
+                task -> getServer().getScheduler().runTask(this, task));
+        runtime.modelHook(hiddenEquipment::onModel);
+        traits.hiding().triggers(hooks::run);
+        traits.hiding().tempBlocks(tempBlocks);
+        spawns.filter((entity, variant) -> com.sack.rpgroll.mobs.overhaul.behavior.Restrictions.fits(entity,
+                traits.forbidden(variant)));
+        hooks.traits(traits);
+        ticker.traits(traits, traits::periodic);
+
+        overhaul = new com.sack.rpgroll.mobs.overhaul.Overhaul(this, variants, behaviors, lootTables, extraSpawns,
+                () -> vanillaCatalog, applier, runtime, caps, contexts, contextTags, spawns, hooks, ticker, traits,
+                actionRegistry);
+        reloadOverhaulSettings();
+
+        var events = getServer().getPluginManager();
+        events.registerEvents(runtime, this);
+        events.registerEvents(spawns, this);
+        events.registerEvents(new com.sack.rpgroll.mobs.overhaul.spawn.GeneratedMobs(spawns,
+                task -> getServer().getScheduler().runTask(this, task)), this);
+        events.registerEvents(hooks, this);
+        events.registerEvents(traits, this);
+        events.registerEvents(traits.hiding(), this);
+        events.registerEvents(hiddenEquipment, this);
+        events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.Restrictions(runtime, traits::forbidden,
+                traits.hiding()::aligning), this);
+        events.registerEvents(tempBlocks, this);
+        getServer().getScheduler().runTaskTimer(this, ticker, OVERHAUL_TICK_INTERVAL, OVERHAUL_TICK_INTERVAL);
+        getServer().getScheduler().runTaskTimer(this,
+                new com.sack.rpgroll.mobs.overhaul.behavior.VariantAnimator(runtime, traits),
+                ANIMATION_TICK_INTERVAL, ANIMATION_TICK_INTERVAL);
+        getServer().getScheduler().runTaskTimer(this, traits.hiding(), ANIMATION_TICK_INTERVAL,
+                ANIMATION_TICK_INTERVAL);
+        getServer().getScheduler().runTaskTimer(this, hiddenEquipment, 1L, 1L);
+
+        // Barra de vida y bestiario: nombre de la variante desde lang (sin customName).
+        var definitionName = healthBars.baseNameResolver();
+        healthBars.baseName(mob -> runtime.variantOf(mob)
+                .map(v -> (net.kyori.adventure.text.Component) com.sack.rpgroll.util.ComponentUtils.parse(
+                        hooks.displayName(v)))
+                .orElseGet(() -> definitionName.apply(mob)));
+        bestiary.variants(variants::getAll, v -> com.sack.rpgroll.util.ComponentUtils.parse(hooks.displayName(v)));
+
+        adminCommand.overhaul(new com.sack.rpgroll.mobs.overhaul.command.OverhaulCommand(overhaul, langManager));
+        com.sack.rpgroll.mobs.overhaul.MobsOverhaul.install(overhaul);
+
+        // Criaturas que ya estaban cargadas antes de registrar los oyentes (recarga en caliente).
+        runtime.rescan();
+
+        getLogger().info("✔ Overhaul: " + variants.count() + " variante(s), " + behaviors.count()
+                + " comportamiento(s), " + lootTables.count() + " tabla(s) de botín, " + extraSpawns.count()
+                + " regla(s) extra; sustituir vanilla: " + replaceVanilla + ".");
+    }
+
+    /** Relee catálogo, performance.yml y replace-vanilla, y las etiquetas de bioma que piden las variantes. */
+    private void reloadOverhaulSettings() {
+
+        vanillaCatalog = com.sack.rpgroll.mobs.overhaul.variant.VanillaEntityCatalog.parse(
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                        new java.io.File(getDataFolder(), "vanilla-entities.yml")));
+        overhaul.caps().settings(com.sack.rpgroll.mobs.overhaul.spawn.PerformanceSettings.from(
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                        new java.io.File(getDataFolder(), "performance.yml"))));
+        overhaul.contexts().playerLevelRange(overhaul.caps().settings().playerLevelRange());
+        protectedLand.respect(overhaul.caps().settings().respectLand());
+        overhaul.traits().maxExplosionRadius(overhaul.caps().settings().maxExplosionRadius());
+        replaceVanilla = getConfig().getBoolean("overhaul.replace-vanilla", false);
+
+        java.util.Set<String> biomeTags = new java.util.HashSet<>();
+        for (var variant : overhaul.variants().getAll()) {
+            for (String biome : variant.conditions().biomes()) {
+                if (biome.startsWith("#")) {
+                    biomeTags.add(biome.substring(1));
+                }
+            }
+        }
+        overhaul.contexts().wantedBiomeTags(biomeTags);
+    }
+
+    /** {@code /mobadmin reload}: variantes, comportamientos, botín, reglas extra y ajustes del overhaul. */
+    public void reloadOverhaul() {
+
+        if (overhaul == null) {
+            return;
+        }
+
+        syncModels();
+        overhaul.variants().reload();
+        overhaul.behaviors().reload();
+        overhaul.lootTables().reload();
+        overhaul.extraSpawns().reload();
+        overhaul.traits().reload();
+        reloadOverhaulSettings();
+        overhaul.runtime().rescan();
+    }
+
+    /** Una variante con modelo conserva su tamaño, salvo {@code random-size.rpgroll-modeled}. */
+    private boolean keepsSize(org.bukkit.entity.LivingEntity entity) {
+        return overhaul != null && !randomSize.rpgrollModeled() && overhaul.runtime().variantOf(entity)
+                .filter(variant -> variant.model().modelEngineId() != null).isPresent();
     }
 
     /** Relee {@code random-size} del config.yml (también desde /mobadmin reload). */
@@ -149,6 +341,13 @@ public class MobsPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        com.sack.rpgroll.mobs.overhaul.MobsOverhaul.install(null);
+        if (overhaul != null) {
+            overhaul.traits().hiding().recoverAll();
+        }
+        if (tempBlocks != null) {
+            tempBlocks.restoreAll();
+        }
         if (healthBars != null) {
             healthBars.restoreAll();
         }

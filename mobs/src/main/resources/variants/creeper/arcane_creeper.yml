@@ -1,0 +1,17 @@
+# Variante de la fase 3 (spec §4.5). Generado; editable.
+id: arcane_creeper
+entity: CREEPER
+family: creeper
+display-name: "&9Creeper arcano"
+conditions:
+  hour: "19-6"
+spawn:
+  replacement_chance: 0.02
+  reasons: [NATURAL, CHUNK_GEN]
+abilities: [creeper_arcane_shield, creeper_arcane_burst, creeper_arcane_levitation, creeper_arcane_weakness]
+loot-table: arcane_creeper_rewards
+model:
+  id: rpgroll_arcane_creeper
+  fallback-particle: ENCHANT
+bestiary:
+  rarity: epic

@@ -1,0 +1,7 @@
+id: birch_skeleton_rewards
+entries:
+  - type: ITEM
+    reference: BIRCH_LOG
+    amount-min: 1
+    amount-max: 2
+    chance: 50

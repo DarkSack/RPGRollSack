@@ -1,0 +1,12 @@
+id: gilded_piglin_rewards
+entries:
+  - type: ITEM
+    reference: GOLD_NUGGET
+    amount-min: 3
+    amount-max: 8
+    chance: 80
+  - type: ITEM
+    reference: GOLD_INGOT
+    amount-min: 1
+    amount-max: 1
+    chance: 15

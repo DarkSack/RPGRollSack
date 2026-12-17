@@ -1,0 +1,8 @@
+id: frost_phantom_rewards
+entries:
+  - type: ITEM
+    reference: mobs_frost_shard
+    fallback: PRISMARINE_SHARD
+    amount-min: 1
+    amount-max: 1
+    chance: 35

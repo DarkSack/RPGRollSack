@@ -97,21 +97,24 @@ for root in ROOTS:
         if d.get('meta', {}).get('model_format') != 'free':
             continue
         es = {e['uuid']: e for e in d.get('elements', [])}
+        # Blockbench 5 guarda el nombre de cada hueso en 'groups' y no en 'outliner'.
+        names = {g['uuid']: g['name'] for g in d.get('groups', [])}
         groups = set()
         def walk(g):
             if not isinstance(g, dict):
                 return
             groups.add(g['uuid'])
+            name = g.get('name') or names[g['uuid']]
             vs = []
             for c in g.get('children', []):
                 if isinstance(c, dict):
                     walk(c)
                 elif c in es:
                     vs.extend(vertices(es[c]))
-            if vs and g['name'] != 'hitbox':
+            if vs and name != 'hitbox':
                 extent = max(max(v[i] for v in vs) - min(v[i] for v in vs) for i in range(3))
                 if extent > 48.01:
-                    issue('wide_creature_bone', p, dict(bone=g['name'], extent=round(extent, 3)))
+                    issue('wide_creature_bone', p, dict(bone=name, extent=round(extent, 3)))
         for g in d.get('outliner', []):
             walk(g)
         for a in d.get('animations', []):

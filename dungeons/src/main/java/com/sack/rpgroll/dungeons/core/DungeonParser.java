@@ -302,7 +302,11 @@ public class DungeonParser implements ContentParser<DungeonDefinition> {
         boolean sharedLives = section.getBoolean("shared-lives", false);
         int maxRetries = section.getInt("max-retries", -1);
 
-        return new DungeonCheckpointPolicy(mode, sharedLives, maxRetries);
+        long retryDelayMillis = section.contains("retry-delay")
+                ? DurationParser.parseMillis(section.getString("retry-delay"))
+                : DungeonCheckpointPolicy.DEFAULT_RETRY_DELAY_MILLIS;
+
+        return new DungeonCheckpointPolicy(mode, sharedLives, maxRetries, retryDelayMillis);
     }
 
     private DungeonReviveConfig parseRevive(ConfigurationSection section) {

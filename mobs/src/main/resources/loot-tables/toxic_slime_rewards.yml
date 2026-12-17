@@ -1,0 +1,8 @@
+id: toxic_slime_rewards
+entries:
+  - type: ITEM
+    reference: mobs_swamp_gland
+    fallback: SLIME_BALL
+    amount-min: 1
+    amount-max: 1
+    chance: 15

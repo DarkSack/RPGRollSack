@@ -1,0 +1,17 @@
+id: creeper_snow_blanket
+skills:
+  - id: creeper_snow_blanket
+    display-name: "Manto de nieve"
+    trigger: EXPLODE
+    chance: 100
+    actions:
+      - type: TEMP_BLOCKS
+        block: SNOW
+        count: 10
+        radius: 3
+        seconds: 8
+      - type: POTION_AREA
+        effect: SLOWNESS
+        amplifier: 1
+        duration: 80
+        radius: 4

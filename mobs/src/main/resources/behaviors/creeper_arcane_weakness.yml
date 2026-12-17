@@ -1,0 +1,11 @@
+id: creeper_arcane_weakness
+skills:
+  - id: creeper_arcane_weakness
+    display-name: "Debilidad arcana"
+    trigger: EXPLODE
+    chance: 34
+    actions:
+      - type: POTION_AREA
+        effect: WEAKNESS
+        duration: 160
+        radius: 4

@@ -85,6 +85,7 @@ public final class NaturalSites {
     private final LongSupplier clock;
     private final RandomGenerator random;
     private final NamespacedKey guardianKey;
+    private final NamespacedKey burnsKey;
     private final Function<GeneratedStructure, Key> structureKey;
 
     private final Map<ChunkRef, List<Site>> chunkCache = new HashMap<>();
@@ -109,6 +110,7 @@ public final class NaturalSites {
         this.clock = clock;
         this.random = random;
         this.guardianKey = new NamespacedKey(plugin, GUARDIAN_KEY);
+        this.burnsKey = new NamespacedKey(plugin, "burns_in_day");
     }
 
     /** Cada 20 ticks. */
@@ -197,6 +199,16 @@ public final class NaturalSites {
         chunkCache.remove(new ChunkRef(chunk.getWorld().getUID(), Chunk.getChunkKey(chunk.getX(), chunk.getZ())));
     }
 
+    /** Un guardián de una ruina despierta. */
+    boolean isGuardian(Entity entity) {
+        return owners.containsKey(entity.getUniqueId());
+    }
+
+    /** Si no, subían por la escalera y el sol despejaba la ruina por el jugador. */
+    boolean isSunproof(Entity entity) {
+        return isGuardian(entity) && !entity.getPersistentDataContainer().has(burnsKey);
+    }
+
     public void onGuardianDeath(LivingEntity entity) {
         SiteKey key = owners.remove(entity.getUniqueId());
         Awake state = key == null ? null : awake.get(key);
@@ -274,17 +286,22 @@ public final class NaturalSites {
 
     /** Las ruinas que pasan por ese chunk, cacheadas hasta que se descargue. */
     private List<Site> sitesIn(World world, int cx, int cz) {
-        return chunkCache.computeIfAbsent(new ChunkRef(world.getUID(), Chunk.getChunkKey(cx, cz)), ref -> {
-                    List<Site> found = new ArrayList<>();
-                    for (GeneratedStructure generated : world.getChunkAt(cx, cz).getStructures()) {
-                        Key key = structureKey.apply(generated);
-                        if (DatapackContent.NAMESPACE.equals(key.namespace()) && naturals.get(key.value()).isPresent()) {
-                            BoundingBox box = piecesBox(generated);
-                            found.add(new Site(SiteKey.of(ref.world(), box), box, key.value()));
-                        }
-                    }
-                    return found;
-                });
+        ChunkRef ref = new ChunkRef(world.getUID(), Chunk.getChunkKey(cx, cz));
+        List<Site> cached = chunkCache.get(ref);
+        if (cached != null) {
+            return cached;
+        }
+        // Sin computeIfAbsent: getStructures puede cargar otros chunks, y su aviso vuelve a entrar aquí.
+        List<Site> found = new ArrayList<>();
+        for (GeneratedStructure generated : world.getChunkAt(cx, cz).getStructures()) {
+            Key key = structureKey.apply(generated);
+            if (DatapackContent.NAMESPACE.equals(key.namespace()) && naturals.get(key.value()).isPresent()) {
+                BoundingBox box = piecesBox(generated);
+                found.add(new Site(SiteKey.of(ref.world(), box), box, key.value()));
+            }
+        }
+        chunkCache.put(ref, found);
+        return found;
     }
 
     private void tryWake(World world, Site site, long now) {
@@ -406,6 +423,9 @@ public final class NaturalSites {
         }
         guardian.setPersistent(false);
         guardian.setRemoveWhenFarAway(false);
+        if (spec.burnsInDay()) {
+            guardian.getPersistentDataContainer().set(burnsKey, PersistentDataType.BOOLEAN, true);
+        }
         guardian.getPersistentDataContainer().set(guardianKey, PersistentDataType.STRING, site.key().asString());
         return guardian;
     }

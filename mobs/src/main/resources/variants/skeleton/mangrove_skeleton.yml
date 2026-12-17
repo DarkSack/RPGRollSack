@@ -1,0 +1,39 @@
+id: mangrove_skeleton
+entity: BOGGED
+family: skeleton
+display-name: "&2Esqueleto de manglar"
+conditions:
+  biomes: ["minecraft:mangrove_swamp"]
+  nearby-blocks: [MUD, MANGROVE_ROOTS, MUDDY_MANGROVE_ROOTS, GRASS_BLOCK]  # el bioma vale también bajo tierra: ahí no pega
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  replace:                      # se mete en las raíces de un mangle
+    blocks: [MANGROVE_ROOTS]
+    height: 2
+    radius: 6
+    topped-by: [MANGROVE_LOG]
+    seconds: 10
+  disguise: [MANGROVE_ROOTS, MANGROVE_ROOTS]  # si no hay ninguno cerca
+  particle-block: MUD
+  particle-height: 2.2
+  particle-spread: 0.5
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_MANGROVE_ROOTS_BREAK, volume: 1.2, pitch: 0.7}
+      - {type: PARTICLE, particle: BLOCK, particle-block: MANGROVE_ROOTS, count: 40}
+      - {type: POTION_AREA, effect: POISON, amplifier: 0, duration: 40, radius: 4.5}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: MANGROVE_ROOTS, count: 25}
+loot-table: mangrove_skeleton_rewards
+model:
+  id: rpgroll_mangrove_skeleton
+  fallback-particle: FALLING_SPORE_BLOSSOM
+bestiary:
+  rarity: uncommon

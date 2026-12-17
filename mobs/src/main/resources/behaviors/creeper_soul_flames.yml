@@ -1,0 +1,15 @@
+id: creeper_soul_flames
+skills:
+  - id: creeper_soul_flames
+    display-name: "Llamas de alma"
+    trigger: EXPLODE
+    chance: 100
+    actions:
+      - type: POTION_AREA
+        effect: WITHER
+        duration: 60
+        fire-ticks: 60
+        radius: 4
+      - type: PARTICLE
+        particle: SOUL_FIRE_FLAME
+        count: 40

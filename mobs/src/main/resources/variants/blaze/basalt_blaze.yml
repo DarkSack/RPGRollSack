@@ -1,0 +1,26 @@
+id: basalt_blaze
+entity: BLAZE
+family: blaze
+display-name: "&8Blaze de basalto"
+conditions:
+  biomes: ["minecraft:nether_wastes", "minecraft:basalt_deltas"]
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+stats:
+  armor: 8
+  movement_multiplier: 0.9
+skills:
+  - id: coraza
+    trigger: DAMAGED
+    chance: 30
+    actions:
+      - {type: PUSH_AREA, radius: 3, strength: 1.1}
+      - {type: PARTICLE, particle: BLOCK, particle-block: BASALT, count: 30}
+      - {type: SOUND, sound: BLOCK_BASALT_BREAK, volume: 1.2, pitch: 0.7}
+loot-table: basalt_blaze_rewards
+model:
+  id: rpgroll_basalt_blaze
+  fallback-particle: ASH
+bestiary:
+  rarity: uncommon

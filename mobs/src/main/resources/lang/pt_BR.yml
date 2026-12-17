@@ -15,6 +15,9 @@ command:
     &7 • &9create
     &7 • &cbrowser
     &7 • &feditor
+    &7 • &avariants
+    &7 • &6overhaul
+    &7 • &bperf
   create_player_only: "&cSó um jogador pode criar um mob."
   create_usage: "&eUso: /mobadmin create <id> [tipo-entidade-base]"
   id_exists: "&cJá existe um mob com esse id."
@@ -359,3 +362,265 @@ bestiary:
   summary_hint: "&8Mate um mob para descobri-lo."
   previous: "&e« Anterior"
   next: "&ePróxima » &7({page}/{pages})"
+# Vanilla Overhaul: variantes (barra de vida y bestiario) y materiales de respaldo
+overhaul:
+  variant:
+    desert_creeper:
+      name: "&6Creeper das Dunas"
+      hint: "Enterra-se na areia até você passar perto."
+    jungle_creeper:
+      name: "&aCreeper Trepadeira"
+      hint: "Vê você de mais longe e escala o que estiver no caminho."
+    bamboo_creeper:
+      name: "&2Creeper de Bambu"
+      hint: "Rápido e saltitante; deixa espinhos ao explodir."
+    snow_creeper:
+      name: "&fCreeper da Nevasca"
+      hint: "Ao explodir cobre o chão de neve que atrasa."
+    ice_creeper:
+      name: "&bCreeper Glacial"
+      hint: "Não quebra blocos, mas congela e empurra para longe."
+    swamp_creeper:
+      name: "&2Creeper do Lodaçal"
+      hint: "Esconde-se entre os manguezais."
+    mushroom_creeper:
+      name: "&dCreeper de Esporos"
+      hint: "Solta esporos ao andar; a explosão deixa tonto mas não quebra nada."
+    cave_creeper:
+      name: "&8Creeper da Fenda"
+      hint: "Não faz barulho; você só ouve no último segundo."
+    ocean_creeper:
+      name: "&3Creeper da Maré"
+      hint: "Respira debaixo d'água; o jato arremessa você para longe."
+    lava_creeper:
+      name: "&cCreeper Ígneo"
+      hint: "Nasce perto da lava; incendeia e deixa magma."
+    soul_creeper:
+      name: "&3Creeper das Almas"
+      hint: "Flechas mal o ferem; arde em chamas de alma."
+    end_creeper:
+      name: "&5Creeper Errante"
+      hint: "Desvia de flechas e manda você para longe num piscar."
+    crystal_creeper:
+      name: "&dCreeper de Ametista"
+      hint: "Devolve parte das suas flechas e explode em estilhaços."
+    arcane_creeper:
+      name: "&9Creeper Arcano"
+      hint: "Raro, à noite. Um escudo mágico o protege."
+    corrupted_creeper:
+      name: "&5Creeper Corrompido"
+      hint: "Só em terras corrompidas, onde se cura sozinho."
+    moss_zombie:
+      name: "&aZumbi de Musgo"
+      hint: "Nas cavernas exuberantes, algumas rochas com musgo soltam pó."
+    birch_skeleton:
+      name: "&fEsqueleto de Bétula"
+      hint: "Um tronco de bétula sem copa que deixa cair folhas."
+    rock_spider:
+      name: "&7Aranha de Rocha"
+      hint: "Na montanha, desconfie da rocha que solta cascalho."
+    forest_zombie:
+      name: "&2Zumbi de Folhagem"
+      hint: "Um arbusto de carvalho que solta folhas sem vento."
+    dune_husk:
+      name: "&eMúmia das Dunas"
+      hint: "Um monte de areia com um arbusto seco, no meio do deserto."
+    badlands_zombie:
+      name: "&6Zumbi de Terracota"
+      hint: "Nas badlands, uma pedra em camadas que não combina com as outras."
+    snow_zombie:
+      name: "&fZumbi de Neve"
+      hint: "Um monte de neve que solta flocos mesmo sem nevar."
+    swamp_zombie:
+      name: "&2Zumbi do Lodo"
+      hint: "No pântano, um monte de lama que pinga."
+    mushroom_zombie:
+      name: "&cZumbi Cogumelo"
+      hint: "Alguns cogumelos gigantes da floresta escura soltam esporos pelo caule."
+    hay_zombie:
+      name: "&eZumbi de Feno"
+      hint: "Um fardo de feno sozinho na planície, sem fazenda à vista."
+    ore_zombie:
+      name: "&7Zumbi Mineral"
+      hint: "Ferro sobre uma pedra solta, no meio da caverna. Fácil demais."
+    jungle_zombie:
+      name: "&aZumbi Melancia"
+      hint: "Uma melancia da selva que continua parecendo estranha."
+    spruce_skeleton:
+      name: "&2Esqueleto de Abeto"
+      hint: "Na taiga, um abeto que está perdendo as agulhas."
+    bamboo_skeleton:
+      name: "&aEsqueleto de Bambu"
+      hint: "Um bambu baixo, longe dos outros."
+    cactus_skeleton:
+      name: "&2Esqueleto Cacto"
+      hint: "Um cacto em flor. Alguns são de verdade; este também espeta de longe."
+    dripstone_skeleton:
+      name: "&6Esqueleto Estalagmite"
+      hint: "Uma estalagmite sem nada acima que a tenha formado."
+    ice_skeleton:
+      name: "&bEsqueleto de Gelo"
+      hint: "Uma ponta de gelo mais baixa que as outras."
+    mangrove_skeleton:
+      name: "&2Esqueleto do Manguezal"
+      hint: "No manguezal, raízes que soltam lama."
+    pale_skeleton:
+      name: "&7Esqueleto Pálido"
+      hint: "No jardim pálido, não são só os carvalhos que rangem."
+    cherry_skeleton:
+      name: "&dEsqueleto de Cerejeira"
+      hint: "Sob algumas cerejeiras caem pétalas demais."
+    fossil_skeleton:
+      name: "&fEsqueleto Fóssil"
+      hint: "No vale da areia das almas, um fóssil pequeno demais."
+    flower_spider:
+      name: "&dAranha Flor"
+      hint: "Uma flor que cresce um bloco acima do resto do prado."
+    savanna_spider:
+      name: "&6Aranha da Savana"
+      hint: "Um cupinzeiro na savana. Não são cupins."
+    abyssal_spider:
+      name: "&4Aranha Abissal"
+      hint: "No mais fundo, redstone intocada que solta pó."
+    mimic_spider:
+      name: "&6Baú Mímico"
+      hint: "Um baú sozinho numa caverna, sem masmorra em volta."
+    coral_drowned:
+      name: "&dAfogado de Coral"
+      hint: "Um coral que solta bolhas, no oceano quente."
+    kelp_drowned:
+      name: "&2Afogado de Algas"
+      hint: "Uma alga curta que solta bolhas no fundo."
+    stump_witch:
+      name: "&5Bruxa do Toco"
+      hint: "Um toco com um cogumelo em cima, onde ninguém cortou."
+    chorus_enderman:
+      name: "&5Enderman de Coro"
+      hint: "Uma planta do coro sem galhos, nas terras altas do End."
+    warped_enderman:
+      name: "&3Enderman Distorcido"
+      hint: "Na floresta distorcida, cuidado com os fungos gigantes que soltam esporos pelo caule."
+    soul_blaze:
+      name: "&3Blaze das almas"
+      hint: "Nas fortalezas do vale das almas; suas bolas de fogo definham."
+    basalt_blaze:
+      name: "&8Blaze de basalto"
+      hint: "Sua couraça de basalto empurra quem chega perto para bater."
+    soul_ghast:
+      name: "&3Ghast das almas"
+      hint: "Flutua sobre o vale das almas; seu fogo deixa você no escuro."
+    magma_ghast:
+      name: "&6Ghast ígneo"
+      hint: "Nos deltas de basalto; quando acerta, você queima por mais tempo."
+    toxic_slime:
+      name: "&2Slime tóxico"
+      hint: "Nos pântanos; às vezes estoura em uma poça de veneno."
+    moss_slime:
+      name: "&aSlime musgoso"
+      hint: "Nas cavernas exuberantes; se você o deixa pela metade, ele se cura."
+    basalt_magma_cube:
+      name: "&8Cubo de basalto"
+      hint: "Nos deltas de basalto; bate como uma rocha e arremessa você."
+    storm_phantom:
+      name: "&ePhantom da tempestade"
+      hint: "Só em tempestades com raios; seu mergulho atordoa."
+    frost_phantom:
+      name: "&bPhantom da geada"
+      hint: "Em noites longas sobre a neve; seu mergulho entorpece."
+    abyssal_guardian:
+      name: "&1Guardião abissal"
+      hint: "Nos monumentos oceânicos; seu raio apaga a luz."
+    chorus_shulker:
+      name: "&dShulker de coro"
+      hint: "Nas cidades do End; seus projéteis puxam você até ele."
+    resonant_warden:
+      name: "&5Warden ressonante"
+      hint: "Às vezes o que responde ao grito soa como cristal."
+    headsman_vindicator:
+      name: "&4Vingador carrasco"
+      hint: "Nas mansões da floresta; mantém o rosto coberto."
+    storm_evoker:
+      name: "&eInvocador de tempestades"
+      hint: "Nas mansões da floresta; cada feitiço o protege."
+    hunter_pillager:
+      name: "&6Saqueador caçador"
+      hint: "Em postos e patrulhas; às vezes dispara três virotes."
+    gilded_piglin:
+      name: "&6Piglin dourado"
+      hint: "Coberto de ouro; ainda negocia se você também usar."
+    molten_brute:
+      name: "&cBruto fundido"
+      hint: "Nos bastiões; seu machado saiu da forja."
+    fungal_hoglin:
+      name: "&cHoglin fúngico"
+      hint: "Na floresta carmesim; sua investida solta esporos que enjoam."
+    jungle_spider:
+      name: "&2Aranha da selva"
+      hint: "Na selva; salta de galho em galho e morde com veneno."
+    frozen_drowned:
+      name: "&bAfogado congelado"
+      hint: "Sob o gelo dos oceanos congelados; seu tridente entorpece."
+    swamp_witch:
+      name: "&2Bruxa do pântano"
+      hint: "Nos pântanos; suas poções deixam uma poça aos seus pés."
+    soul_enderman:
+      name: "&3Enderman das almas"
+      hint: "No vale das almas; não olhe em seus olhos azuis."
+  material:
+    mobs_ochre_fragment:
+      name: "&fFragmento Ocre"
+    mobs_liana_fiber:
+      name: "&fFibra de Cipó"
+    mobs_bamboo_splinter:
+      name: "&fLasca de Bambu"
+    mobs_eternal_snowflake:
+      name: "&fFloco Eterno"
+    mobs_frost_shard:
+      name: "&fEstilhaço Gélido"
+    mobs_swamp_gland:
+      name: "&fGlândula do Lodaçal"
+    mobs_glowing_spore:
+      name: "&fEsporo Brilhante"
+    mobs_hollow_stone:
+      name: "&fPedra Oca"
+    mobs_sea_salt:
+      name: "&fSal Marinho"
+    mobs_igneous_core:
+      name: "&fNúcleo Ígneo"
+    mobs_soul_ash:
+      name: "&fCinza de Alma"
+    mobs_broken_pearl:
+      name: "&fPérola Quebrada"
+    mobs_geode_crystal:
+      name: "&fCristal de Geodo"
+    mobs_arcane_dust:
+      name: "&fPó Arcano"
+    mobs_corruption_crystal:
+      name: "&fCristal de Corrupção"
+  cmd:
+    usage: "&eUso: /mobadmin overhaul validate | rules <id> | here | set <id> <stat> <valor> | event start|stop <id>"
+    player_only: "&cSó um jogador pode usar isto."
+    variants_empty: "&7Nenhuma variante carregada."
+    variants_header: "&6=== Variantes ({count}) ==="
+    variants_entry: "&7 - &f{id} &8({entity}, {family}) &7{chance} &8{rarity}"
+    spawn_success: "&aVariante {name}&a invocada."
+    validate_ok: "&a✔ Overhaul sem problemas ({variants} variantes, {behaviors} comportamentos, {loot} tabelas)."
+    validate_header: "&c{count} problemas:"
+    validate_entry: "&7 - &f{problem}"
+    rules_usage: "&eUso: /mobadmin overhaul rules <id>"
+    rules_header: "&6=== Regras de {id} ==="
+    rules_line: "&7{key}: &f{value}"
+    here_header: "&6=== Aqui: {biome}, y={y} ==="
+    here_could: "&a✔ {id} &7(poderia, {chance})"
+    here_fail: "&c✘ {id}&7: falha {reason}"
+    set_usage: "&eUso: /mobadmin overhaul set <id> <health|damage|armor|knockback_resistance|follow_range|scale|movement_multiplier|explosion_radius|block_damage> <valor>"
+    set_bad_value: "&cValor não numérico: {value}"
+    set_no_file: "&cNão encontrei o arquivo da variante {id} em variants/."
+    set_done: "&a✔ {id}: {stat} = {value} (salvo; vale para os novos surgimentos)."
+    event_usage: "&eUso: /mobadmin overhaul event start|stop <id> [mundo]"
+    event_started: "&aEvento {id} ativo em {world}."
+    event_stopped: "&7Evento {id} parado em {world}."
+    perf_header: "&6=== Desempenho do overhaul ==="
+    perf_family: "&7Variantes de {family} carregadas: &f{count}"
+    perf_ticker: "&7Tarefa periódica: &f{ms} ms &7de média por passada"
+    perf_caps: "&7Seguidas: &f{tracked}&7, rejeitadas por limite: &f{rejected}&7, aplicadas: &f{applied}"

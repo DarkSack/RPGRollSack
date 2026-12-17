@@ -1,0 +1,33 @@
+id: fossil_skeleton
+entity: SKELETON
+family: skeleton
+display-name: "&fEsqueleto fósil"
+conditions:
+  biomes: ["minecraft:soul_sand_valley"]
+  nearby-blocks: [SOUL_SAND, SOUL_SOIL]  # el bioma vale también bajo tierra: ahí no pega
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  disguise: [BONE_BLOCK, BONE_BLOCK]
+  particle: SOUL
+  particle-height: 2.2
+  particle-spread: 0.5
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_BONE_BLOCK_BREAK, volume: 1.2, pitch: 0.7}
+      - {type: PARTICLE, particle: BLOCK, particle-block: BONE_BLOCK, count: 40}
+      - {type: POTION_AREA, effect: WITHER, amplifier: 0, duration: 40, radius: 4.5}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: BONE_BLOCK, count: 25}
+loot-table: fossil_skeleton_rewards
+model:
+  id: rpgroll_fossil_skeleton
+  fallback-particle: SOUL
+bestiary:
+  rarity: uncommon

@@ -101,7 +101,8 @@ public final class NaturalParser implements ContentParser<NaturalDefinition> {
                 continue;
             }
             int amount = entry.get("amount") instanceof Number number ? Math.max(1, number.intValue()) : 1;
-            guardians.add(new GuardianSpec(mob, mob == null ? entity : null, text(entry.get("fallback")), amount));
+            guardians.add(new GuardianSpec(mob, mob == null ? entity : null, text(entry.get("fallback")), amount,
+                    Boolean.TRUE.equals(entry.get("burns-in-day"))));
         }
 
         return List.copyOf(guardians);

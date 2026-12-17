@@ -1,0 +1,20 @@
+id: molten_brute
+entity: PIGLIN_BRUTE
+family: piglin
+display-name: "&cBruto fundido"
+spawn:
+  replacement_chance: 0.3
+  reasons: [CHUNK_GEN]  # nace con la estructura
+traits: [fire_immune]
+skills:
+  - id: hacha
+    trigger: ATTACK
+    actions:
+      - {type: FIRE, ticks: 80}
+      - {type: PARTICLE, particle: LAVA, count: 10}
+loot-table: molten_brute_rewards
+model:
+  id: rpgroll_molten_brute
+  fallback-particle: LAVA
+bestiary:
+  rarity: rare

@@ -1,0 +1,7 @@
+id: swamp_zombie_rewards
+entries:
+  - type: ITEM
+    reference: MUD
+    amount-min: 1
+    amount-max: 2
+    chance: 50

@@ -21,6 +21,7 @@ import java.util.Optional;
 public class MobManager extends ContentManager<MobDefinition> {
 
     private final Map<String, MobDefinition> apiMobs = new LinkedHashMap<>();
+    private final DefinitionIndex index = new DefinitionIndex();
 
     public MobManager(JavaPlugin mobsPlugin) {
         super(owningPlugin(), new YamlLoader(mobsPlugin), "mobs", "mob", new MobParser(), true);
@@ -28,6 +29,18 @@ public class MobManager extends ContentManager<MobDefinition> {
 
     public void register(MobDefinition mob) {
         apiMobs.put(mob.id(), mob);
+        index.rebuild(getAll());
+    }
+
+    @Override
+    public void initialize() {
+        super.initialize();
+        index.rebuild(getAll());
+    }
+
+    /** Definiciones con aparición natural del tipo dado (M05). */
+    public List<MobDefinition> naturalFor(String entityType) {
+        return index.naturalFor(entityType);
     }
 
     @Override

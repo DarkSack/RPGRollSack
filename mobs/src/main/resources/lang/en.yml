@@ -15,6 +15,9 @@ command:
     &7 • &9create
     &7 • &cbrowser
     &7 • &feditor
+    &7 • &avariants
+    &7 • &6overhaul
+    &7 • &bperf
   create_player_only: "&cOnly a player can create a mob."
   create_usage: "&eUsage: /mobadmin create <id> [base-entity-type]"
   id_exists: "&cA mob with that id already exists."
@@ -359,3 +362,265 @@ bestiary:
   summary_hint: "&8Kill a mob to discover it."
   previous: "&e« Previous"
   next: "&eNext » &7({page}/{pages})"
+# Vanilla Overhaul: variantes (barra de vida y bestiario) y materiales de respaldo
+overhaul:
+  variant:
+    desert_creeper:
+      name: "&6Dune Creeper"
+      hint: "Buries itself in the sand until you walk by."
+    jungle_creeper:
+      name: "&aVine Creeper"
+      hint: "Spots you from farther away and climbs whatever is in its way."
+    bamboo_creeper:
+      name: "&2Cane Creeper"
+      hint: "Quick and jumpy; leaves spikes behind when it blows."
+    snow_creeper:
+      name: "&fBlizzard Creeper"
+      hint: "Its blast blankets the ground in slowing snow."
+    ice_creeper:
+      name: "&bGlacial Creeper"
+      hint: "Breaks no blocks, but freezes you and throws you back."
+    swamp_creeper:
+      name: "&2Bog Creeper"
+      hint: "Hides among the mangroves."
+    mushroom_creeper:
+      name: "&dSpore Creeper"
+      hint: "Sheds spores as it walks; its blast makes you dizzy but breaks nothing."
+    cave_creeper:
+      name: "&8Rift Creeper"
+      hint: "Makes no sound; you only hear it in the last second."
+    ocean_creeper:
+      name: "&3Tide Creeper"
+      hint: "Breathes underwater; its burst of water flings you away."
+    lava_creeper:
+      name: "&cIgneous Creeper"
+      hint: "Born beside lava; sets you ablaze and leaves magma behind."
+    soul_creeper:
+      name: "&3Soul Creeper"
+      hint: "Arrows barely hurt it; it burns with soul fire."
+    end_creeper:
+      name: "&5Wandering Creeper"
+      hint: "Dodges arrows and sends you away in a blink."
+    crystal_creeper:
+      name: "&dAmethyst Creeper"
+      hint: "Returns part of your arrows and bursts into shards."
+    arcane_creeper:
+      name: "&9Arcane Creeper"
+      hint: "Rare, at night. A magic shield protects it."
+    corrupted_creeper:
+      name: "&5Corrupted Creeper"
+      hint: "Only in corrupted lands, where it heals itself."
+    moss_zombie:
+      name: "&aMoss Zombie"
+      hint: "In lush caves, some mossy rocks shed dust."
+    birch_skeleton:
+      name: "&fBirch Skeleton"
+      hint: "A birch trunk with no crown that still drops leaves."
+    rock_spider:
+      name: "&7Rock Spider"
+      hint: "In the mountains, beware of the rock that sheds gravel."
+    forest_zombie:
+      name: "&2Leafpile Zombie"
+      hint: "An oak bush that sheds leaves with no wind."
+    dune_husk:
+      name: "&eDune Mummy"
+      hint: "A heap of sand with a dead bush, out in the desert."
+    badlands_zombie:
+      name: "&6Terracotta Zombie"
+      hint: "In the badlands, a layered stone that does not match the rest."
+    snow_zombie:
+      name: "&fSnow Zombie"
+      hint: "A mound of snow that sheds flakes even in clear weather."
+    swamp_zombie:
+      name: "&2Mire Zombie"
+      hint: "In the swamp, a pile of mud that drips."
+    mushroom_zombie:
+      name: "&cMushroom Zombie"
+      hint: "Some huge mushrooms in the dark forest shed spores from the stem."
+    hay_zombie:
+      name: "&eHay Zombie"
+      hint: "A lone hay bale on the plains, with no farm in sight."
+    ore_zombie:
+      name: "&7Ore Zombie"
+      hint: "Iron on a loose stone, right in a cave. Too easy."
+    jungle_zombie:
+      name: "&aMelon Zombie"
+      hint: "A jungle melon that still looks wrong to you."
+    spruce_skeleton:
+      name: "&2Spruce Skeleton"
+      hint: "In the taiga, a spruce that is losing its needles."
+    bamboo_skeleton:
+      name: "&aBamboo Skeleton"
+      hint: "A short bamboo stalk, away from the grove."
+    cactus_skeleton:
+      name: "&2Cactus Skeleton"
+      hint: "A cactus in bloom. Some are real; this one also stings from afar."
+    dripstone_skeleton:
+      name: "&6Stalagmite Skeleton"
+      hint: "A stalagmite with nothing above that could have formed it."
+    ice_skeleton:
+      name: "&bIce Skeleton"
+      hint: "An ice spike shorter than the others."
+    mangrove_skeleton:
+      name: "&2Mangrove Skeleton"
+      hint: "In the mangroves, roots that drip mud."
+    pale_skeleton:
+      name: "&7Pale Skeleton"
+      hint: "In the pale garden, oaks are not the only thing that creaks."
+    cherry_skeleton:
+      name: "&dCherry Skeleton"
+      hint: "Under some cherry trees, a few too many petals fall."
+    fossil_skeleton:
+      name: "&fFossil Skeleton"
+      hint: "In the soul sand valley, a fossil that is far too small."
+    flower_spider:
+      name: "&dFlower Spider"
+      hint: "A flower growing one block higher than the rest of the meadow."
+    savanna_spider:
+      name: "&6Savanna Spider"
+      hint: "A termite mound in the savanna. Those are not termites."
+    abyssal_spider:
+      name: "&4Abyssal Spider"
+      hint: "In the deepest caves, untouched redstone that sheds dust."
+    mimic_spider:
+      name: "&6Mimic Chest"
+      hint: "A lone chest in a cave, with no dungeon around it."
+    coral_drowned:
+      name: "&dCoral Drowned"
+      hint: "A coral that lets out bubbles, in the warm ocean."
+    kelp_drowned:
+      name: "&2Kelp Drowned"
+      hint: "A short kelp that lets out bubbles on the bottom."
+    stump_witch:
+      name: "&5Stump Witch"
+      hint: "A stump with a mushroom on top, where no one has chopped."
+    chorus_enderman:
+      name: "&5Chorus Enderman"
+      hint: "A chorus plant with no branches, in the End highlands."
+    warped_enderman:
+      name: "&3Warped Enderman"
+      hint: "In the warped forest, beware of huge fungi that shed spores from the stem."
+    soul_blaze:
+      name: "&3Soul Blaze"
+      hint: "In soul sand valley fortresses; its fireballs wither you."
+    basalt_blaze:
+      name: "&8Basalt Blaze"
+      hint: "Its basalt shell shoves you back when you hit it up close."
+    soul_ghast:
+      name: "&3Soul Ghast"
+      hint: "Drifts over the soul sand valley; its fire leaves you in the dark."
+    magma_ghast:
+      name: "&6Magma Ghast"
+      hint: "In the basalt deltas; when it hits, you burn for longer."
+    toxic_slime:
+      name: "&2Toxic Slime"
+      hint: "In swamps; sometimes bursts into a poison puddle."
+    moss_slime:
+      name: "&aMoss Slime"
+      hint: "In lush caves; leave it half dead and it heals."
+    basalt_magma_cube:
+      name: "&8Basalt Cube"
+      hint: "In the basalt deltas; hits like a boulder and sends you flying."
+    storm_phantom:
+      name: "&eStorm Phantom"
+      hint: "Only during thunderstorms; its dive stuns you."
+    frost_phantom:
+      name: "&bFrost Phantom"
+      hint: "On long nights over the snow; its dive numbs you."
+    abyssal_guardian:
+      name: "&1Abyssal Guardian"
+      hint: "In ocean monuments; its beam puts out the light."
+    chorus_shulker:
+      name: "&dChorus Shulker"
+      hint: "In End cities; its bullets pull you towards it."
+    resonant_warden:
+      name: "&5Resonant Warden"
+      hint: "Sometimes what answers the shrieker rings like crystal."
+    headsman_vindicator:
+      name: "&4Headsman Vindicator"
+      hint: "In woodland mansions; keeps its face covered."
+    storm_evoker:
+      name: "&eStorm Evoker"
+      hint: "In woodland mansions; every spell shields it."
+    hunter_pillager:
+      name: "&6Hunter Pillager"
+      hint: "In outposts and patrols; sometimes fires three bolts."
+    gilded_piglin:
+      name: "&6Gilded Piglin"
+      hint: "Covered in gold; still barters if you wear some too."
+    molten_brute:
+      name: "&cMolten Brute"
+      hint: "In bastions; its axe is fresh from the forge."
+    fungal_hoglin:
+      name: "&cFungal Hoglin"
+      hint: "In the crimson forest; its charge releases dizzying spores."
+    jungle_spider:
+      name: "&2Jungle Spider"
+      hint: "In the jungle; leaps from branch to branch with a venomous bite."
+    frozen_drowned:
+      name: "&bFrozen Drowned"
+      hint: "Under the ice of frozen oceans; its trident numbs you."
+    swamp_witch:
+      name: "&2Swamp Witch"
+      hint: "In swamps; its potions leave a puddle at your feet."
+    soul_enderman:
+      name: "&3Soul Enderman"
+      hint: "In the soul sand valley; do not look into its blue eyes."
+  material:
+    mobs_ochre_fragment:
+      name: "&fOchre Fragment"
+    mobs_liana_fiber:
+      name: "&fLiana Fiber"
+    mobs_bamboo_splinter:
+      name: "&fBamboo Splinter"
+    mobs_eternal_snowflake:
+      name: "&fEternal Snowflake"
+    mobs_frost_shard:
+      name: "&fFrost Shard"
+    mobs_swamp_gland:
+      name: "&fBog Gland"
+    mobs_glowing_spore:
+      name: "&fGlowing Spore"
+    mobs_hollow_stone:
+      name: "&fHollow Stone"
+    mobs_sea_salt:
+      name: "&fSea Salt"
+    mobs_igneous_core:
+      name: "&fIgneous Core"
+    mobs_soul_ash:
+      name: "&fSoul Ash"
+    mobs_broken_pearl:
+      name: "&fBroken Pearl"
+    mobs_geode_crystal:
+      name: "&fGeode Crystal"
+    mobs_arcane_dust:
+      name: "&fArcane Dust"
+    mobs_corruption_crystal:
+      name: "&fCorruption Crystal"
+  cmd:
+    usage: "&eUsage: /mobadmin overhaul validate | rules <id> | here | set <id> <stat> <value> | event start|stop <id>"
+    player_only: "&cOnly a player can use this."
+    variants_empty: "&7No variants loaded."
+    variants_header: "&6=== Variants ({count}) ==="
+    variants_entry: "&7 - &f{id} &8({entity}, {family}) &7{chance} &8{rarity}"
+    spawn_success: "&aVariant {name}&a summoned."
+    validate_ok: "&a✔ Overhaul has no problems ({variants} variants, {behaviors} behaviors, {loot} tables)."
+    validate_header: "&c{count} problems:"
+    validate_entry: "&7 - &f{problem}"
+    rules_usage: "&eUsage: /mobadmin overhaul rules <id>"
+    rules_header: "&6=== Rules of {id} ==="
+    rules_line: "&7{key}: &f{value}"
+    here_header: "&6=== Here: {biome}, y={y} ==="
+    here_could: "&a✔ {id} &7(could, {chance})"
+    here_fail: "&c✘ {id}&7: fails {reason}"
+    set_usage: "&eUsage: /mobadmin overhaul set <id> <health|damage|armor|knockback_resistance|follow_range|scale|movement_multiplier|explosion_radius|block_damage> <value>"
+    set_bad_value: "&cNot a number: {value}"
+    set_no_file: "&cCould not find the file of variant {id} in variants/."
+    set_done: "&a✔ {id}: {stat} = {value} (saved; applies to new spawns)."
+    event_usage: "&eUsage: /mobadmin overhaul event start|stop <id> [world]"
+    event_started: "&aEvent {id} active in {world}."
+    event_stopped: "&7Event {id} stopped in {world}."
+    perf_header: "&6=== Overhaul performance ==="
+    perf_family: "&7Loaded {family} variants: &f{count}"
+    perf_ticker: "&7Periodic task: &f{ms} ms &7average per pass"
+    perf_caps: "&7Tracked: &f{tracked}&7, rejected by caps: &f{rejected}&7, applied: &f{applied}"

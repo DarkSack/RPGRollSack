@@ -1,0 +1,7 @@
+id: kelp_drowned_rewards
+entries:
+  - type: ITEM
+    reference: KELP
+    amount-min: 1
+    amount-max: 3
+    chance: 50

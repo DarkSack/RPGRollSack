@@ -1,0 +1,22 @@
+id: storm_phantom
+entity: PHANTOM
+family: phantom
+display-name: "&ePhantom de tormenta"
+conditions:
+  weather: thunder
+spawn:
+  replacement_chance: 0.5
+  reasons: [NATURAL]
+skills:
+  - id: picado
+    trigger: ATTACK
+    actions:
+      - {type: LIGHTNING, damage: false}
+      - {type: POTION, effect: SLOWNESS, duration: 40, amplifier: 1}
+      - {type: PARTICLE, particle: ELECTRIC_SPARK, count: 30}
+loot-table: storm_phantom_rewards
+model:
+  id: rpgroll_storm_phantom
+  fallback-particle: ELECTRIC_SPARK
+bestiary:
+  rarity: rare

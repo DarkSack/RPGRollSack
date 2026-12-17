@@ -1,0 +1,236 @@
+# Crear criaturas en RPGRoll-Mobs
+
+Todo el contenido son archivos de `plugins/RPGRoll-Mobs/`. Para añadir un creeper, un zombi, un esqueleto, una araña o
+una vaca no hace falta tocar código: se crea un archivo y se usa `/mobadmin reload`.
+
+| Carpeta | Qué define |
+|---|---|
+| `variants/` | Variantes de criaturas vanilla: dónde salen, vida, rasgos, habilidades, modelo y botín |
+| `traits/` | Rasgos pasivos: inmunidades, efectos, esconderse, saltar, curarse, reflejar proyectiles… |
+| `behaviors/` | Habilidades reutilizables: disparador, probabilidad, espera y acciones |
+| `loot-tables/` | Tablas de botín |
+| `spawn-rules/` | Apariciones extra en biomas donde la criatura vanilla no sale |
+| `models/` | Modelos `.bbmodel` de Blockbench, para FreeMinecraftModels |
+
+- Se leen también las subcarpetas (`variants/zombie/`, `variants/esqueletos/nieve/`…). El nombre del archivo da igual;
+  cuenta su `id`.
+- Los archivos que empiezan por `_` no se cargan: son plantillas.
+- Al actualizar el plugin, lo que hayas editado no se pisa; la versión nueva queda en `.rpgroll/actualizaciones/`.
+- `/mobadmin overhaul validate` dice qué está mal escrito: rasgos, habilidades, tablas, biomas, bloques, efectos,
+  partículas y estadísticas que no existen.
+
+## Una variante nueva
+
+1. Copia `variants/_plantilla_zombi.yml` (o `_plantilla_esqueleto.yml`, o `_plantilla_camuflado.yml` si embosca) a, por ejemplo, `variants/zombie/mi_zombi.yml`.
+2. Cambia `id`, `entity` y lo que quieras. Solo `id` y `entity` son obligatorios.
+3. `/mobadmin reload`, `/mobadmin overhaul validate` y `/mobadmin spawn mi_zombi`.
+
+`entity` es cualquier criatura con `support: variants` en `vanilla-entities.yml`.
+
+`stats` acepta cualquier atributo de Minecraft por su nombre (`max_health`, `attack_damage`, `jump_strength`,
+`step_height`, `safe_fall_distance`…) con su valor final, y con `_multiplier` detrás para multiplicar el vanilla
+(`movement_speed_multiplier: 1.1`). `health`, `damage` y `movement` son nombres cortos. En las que explotan,
+`explosion_radius` multiplica el radio (máximo 1) y `block_damage: 0` evita que rompan bloques.
+
+`conditions` acepta `worlds`, `environments`, `biomes` (con `#` para etiquetas), `structures`, `regions`, `tags`,
+`not-tags`, `min-y`, `max-y`, `min-temperature`, `max-temperature`, `hour`, `moon-phases`, `weather`, `difficulties`,
+`sees-sky`, `nearby-blocks`, `min-player-level` y `max-player-level`.
+
+El bioma vale también bajo tierra. Para que una criatura de superficie no salga en las cuevas de su bioma, pide algo que
+solo haya arriba: `nearby-blocks: [GRASS_BLOCK, PODZOL]` mira los bloques a 2 de distancia o menos. Para una de cueva,
+`sees-sky: false` y la altura.
+
+## Un rasgo nuevo
+
+Un archivo en `traits/`. Todo menos `id` es opcional y se combina:
+
+```yaml
+id: mi_rasgo
+immune-to: [FALL, FIRE]          # causas de daño de Bukkit (DamageCause)
+effects: [RESISTANCE]            # efectos permanentes sin partículas
+silent: true                     # no hace ruido
+reflect-projectiles: 0.2         # devuelve el 20 % del daño de los proyectiles
+blink: {min-distance: 4, max-distance: 8, particle: PORTAL}   # se teletransporta al recibir uno
+leap: {height: 0.62, push: 0.3}  # salta obstáculos al perseguir
+hide:                            # escondido mientras no tiene objetivo
+  on-blocks: ["#minecraft:sand", GRAVEL]
+  animation: burrow              # animación del modelo mientras está escondido
+  particle: FALLING_DUST
+  particle-block: SAND
+regen: {tag: corrupted, health-per-second: 1}   # sin "tag", se cura en cualquier sitio
+trail: {particle: SPORE_BLOSSOM_AIR, count: 4}  # partículas al moverse
+fuse-sound: {sound: entity.creeper.primed, volume: 1, pitch: 0.6, last-ticks: 20}   # solo creepers
+```
+
+Se usa con `traits: [mi_rasgo]` en la variante.
+
+## Esconderse y emboscar
+
+`hide:` se escribe en un rasgo y vale para todas las variantes que lo citen. Una variante puede llevar su propio `hide:`,
+que **solo cambia las claves que escribe**. `traits/ambush.yml` trae todas las claves explicadas. Las principales:
+
+| Clave | Qué hace | Si falta |
+|---|---|---|
+| `on-blocks` | Suelos donde se esconde; `[ANY]` es cualquiera sólido | no se esconde |
+| `in-water` | Solo en el fondo del agua | `false` |
+| `disguise` | Bloques con los que se tapa, de abajo arriba: `[BIRCH_LOG, BIRCH_LOG]`, `["snow[layers=3]"]`. Necesita `reveal` | no se tapa |
+| `replace` | Se mete en bloques que ya estaban, como el tronco de un árbol. Necesita `reveal` | no |
+| `needs-model` | Sin modelo no se esconde | `false` |
+| `still` | Se queda quieta y sin sentidos. Necesita `reveal` | `false` |
+| `burns-in-day` | Arde al sol escondida | `true` |
+| `align-to-block` | Se centra en el bloque y mira a un punto cardinal | `false` |
+| `particle…` | La pista: partícula, bloque, cantidad, cada cuánto, a qué distancia, altura y anchura (`particle-spread`) | sin pista |
+| `reveal` | Cómo sale: `distance`, `sneaking-distance`, `line-of-sight`, `on-damage`, `on-click`, `attack`, `animation` | sale al fijar objetivo |
+| `return-after` | Segundos sin objetivo para volver a esconderse; `0` = nunca | `10` |
+| `settle-seconds` | Al aparecer no busca presa durante este rato, para que le dé tiempo a esconderse | `0` |
+
+Los bloques de `disguise` son los del juego, dibujados solo mientras está escondida: cada jugador los ve con su paquete de
+texturas y no se pueden romper ni chocan. Usa los que no cambian de color con el bioma (la hierba y las hojas de roble
+saldrían con el color por defecto). Si empujan a la criatura fuera de su bloque, sale.
+
+El disfraz tiene que taparla entera. A las arañas y a los endermans les brillan los ojos aunque sean invisibles: a su altura
+pon un bloque lleno. Una araña normal no cabe en un bloque; con `stats: {scale: 0.7}` sí, y con `0.6` cabe en un cofre.
+
+Si se mete en un árbol de ramas bajas, como el abeto, las hojas le tapan la vista y no sale al acercarse: pon
+`reveal: {line-of-sight: false}`.
+
+Con `replace` busca cerca una columna de esos bloques y ocupa su sitio. Mientras espera no toca nada: el árbol está entero y
+se puede talar, lo que la despierta. Al salir, ese trozo desaparece y vuelve a los pocos segundos. Si no hay ninguna que
+valga, usa `disguise`.
+
+| Clave de `replace` | Qué hace | Por defecto |
+|---|---|---|
+| `blocks` | De qué bloques: nombres o etiquetas (`"#minecraft:logs"`) | obligatorio |
+| `height` | Cuántos, uno sobre otro. Que tape a la criatura entera | 1 |
+| `radius` | Hasta qué distancia busca (máximo 12) | 6 |
+| `topped-by` | En qué acaba la columna. Con hojas solo valen árboles, no los pilares de una casa | en lo que sea |
+| `seconds` | Lo que tarda en volver | 10 |
+
+Debajo de la columna tiene que haber un bloque de `on-blocks`. La criatura con `replace` no se asfixia. No lo hace en los terrenos de
+GriefPrevention ni en las regiones de WorldGuard (`respect-land` de `performance.yml`; si tu archivo es de una versión anterior, la clave no está: se respetan los dos, y para
+cambiarlo la escribes tú), ni con `mob_griefing` en `false`; no coge nada
+que guarde objetos (cofres, colmenas), espera a que no haya nadie en el hueco para devolver los bloques y no pisa lo que un
+jugador construya ahí. Al apagar el servidor los devuelve todos; si se cae de golpe en esos segundos, el hueco se queda.
+
+Lo que pasa al salir y al esconderse son habilidades con los disparadores `REVEAL` y `HIDE`:
+
+```yaml
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_MOSS_BREAK}
+      - {type: PARTICLE, particle: BLOCK, particle-block: MOSS_BLOCK, count: 30}
+      - {type: LEAP, strength: 1.0, vertical: 0.4}   # salta hacia quien la despertó
+```
+
+Nunca se queda congelada: al descargarse su zona o apagarse el plugin despierta, y en disco se guarda despierta.
+
+## Lo que tiene prohibido
+
+`forbid:` va en el rasgo, en la variante o en los dos (se suman). `allow:` en la variante quita una heredada.
+
+| Valor | Qué impide |
+|---|---|
+| `BABY`, `RIDER` | Que la variante le toque a una cría, o a quien monta o lleva jinete |
+| `PICK_UP_ITEMS`, `PICK_UP_BLOCKS` | Recoger objetos del suelo, llevarse bloques (enderman) |
+| `BREAK_DOORS` | Romper puertas |
+| `BURN_IN_DAY` | Arder al sol, escondida o no |
+| `TRANSFORM` | Convertirse en otra criatura (zombi en ahogado, esqueleto en glacial) |
+| `TELEPORT` | Teletransportarse |
+| `TARGET_NON_PLAYERS` | Atacar a aldeanos, gólems y demás |
+
+Qué criaturas no se tocan nunca está en `vanilla-entities.yml` (`protect: [TAMED, NAMED]`), y los límites generales, en
+`performance.yml`.
+
+Una criatura de `mobs/` (no una variante) no se convierte en otra vanilla: un zombi propio no se ahoga ni un esqueleto
+propio se congela. Para permitirlo, en su archivo:
+
+```yaml
+custom-data:
+  can-transform: true   # al convertirse deja de ser de RPGRoll: pierde su botín y su barra
+```
+
+## Cuándo salta una habilidad
+
+`SHOOT` vale para el arco y para todo lo que la criatura lanza (bola de fuego, bala de shulker, tridente, poción); `CAST`,
+para los hechizos del invocador; `ATTACK`, para el golpe, también el de un proyectil o el de los colmillos. Los demás:
+`SPAWN`, `DEATH`, `DAMAGED`, `PLAYER_ENTER_RANGE`, `PERIODIC`, `EXPLODE`, `HIDE` y `REVEAL`.
+
+Quien dispara está lejos de su presa, y las acciones de área (`POTION_AREA`, `PUSH_AREA`…) se miden desde la criatura. Para
+la presa hay dos: `POTION` (`effect`, `duration`, `amplifier`) le pone el efecto esté donde esté, y `EFFECT_CLOUD` con
+`at: target` deja la nube a sus pies.
+
+## Las que nacen con una estructura
+
+Los shulkers, los illagers de las mansiones o los piglins de los bastiones no aparecen: ya están en el terreno al
+generarse. Les toca variante con `reasons: [CHUNK_GEN]`, una sola vez y solo en terreno nuevo.
+
+## Un modelo
+
+1. Guarda el `.bbmodel` en `models/` y pon su nombre, sin extensión, en `model.id` de la variante.
+2. `/mobadmin reload` lo copia a FreeMinecraftModels. Después, `/fmm reload`. Si el paquete de recursos lo sirve
+   SackResourcePack, falta `srp publish`.
+
+Los nombres de hueso, la caja `hitbox` y los límites son los de FreeMinecraftModels. Animaciones que se usan solas:
+`idle`, `walk`, `attack` (al golpear, al disparar el arco y cuando acierta otro proyectil), `death` y, en los creepers,
+`fuse` (1,5 s, la mecha). Un rasgo puede pedir otra (`burrow`), y una habilidad también, con la acción `ANIMATION`.
+
+FreeMinecraftModels ilumina cada hueso según el bloque donde está su pivote: en una animación que hunde el modelo en el
+suelo, lo que asoma debe ser un hueso aparte con el pivote por encima del suelo, o se verá negro.
+
+Cambiar `model.id` no cambia el modelo de las criaturas que ya estaban vivas.
+
+Sin FreeMinecraftModels, o con más de `max-modeled-near-player` modelos cerca de un jugador (`performance.yml`), se ve la
+criatura vanilla con la partícula `fallback-particle`.
+
+Con el modelo puesto no se ve lo que la criatura lleve en la mano ni puesto: flotaría sobre él. Lo sigue usando y lo
+suelta igual. `model.hide-equipment: false` lo deja a la vista. Los ojos de arañas y endermans no se pueden ocultar: el
+modelo tiene que taparlos, también escondido.
+
+Si una animación se llama de otra forma en tu archivo: `model.animations: {attack: golpe, fuse: mecha}`.
+
+Una criatura que embosca necesita `hide` (en bucle, encogida a escala 0,01 para caber dentro de su `disguise`) y `reveal`
+(0,6 s, creciendo). Desde FreeMinecraftModels 2.14 esas animaciones van encima de `idle` y `walk`, multiplicando escalas: lo
+que `idle` encoge no lo agranda `hide`, salvo con la opción **Override** de Blockbench.
+
+El modelo crece y encoge con el atributo `scale`: con `stats: {scale: 0.7}` se ve a 0,7 de como lo dibujaste. El tamaño
+aleatorio y las rarezas no tocan el de una variante con modelo, salvo con `random-size.rpgroll-modeled: true`.
+
+El de un slime o un cubo de magma se dibuja al tamaño 2 (un bloque): el plugin lo agranda o encoge con el de la criatura.
+Un shulker se pega a paredes y techos y su modelo no se da la vuelta: hazlo igual por arriba que por abajo.
+
+Los modelos del plugin se generan con `tools/mobs/creepers.py`, `tools/mobs/camuflaje.py` y `tools/mobs/familias.py`.
+
+## Desde otro plugin
+
+Con `depend: [RPGRoll-Mobs]` en tu `plugin.yml`:
+
+```java
+@Override
+public void onLoad() {
+    // Copia variants/, traits/, behaviors/, loot-tables/, spawn-rules/ y models/ de tu jar.
+    MobsOverhaul.installContent(this);
+}
+
+@Override
+public void onEnable() {
+    // Rasgo en código: se cita en traits: como los demás.
+    MobsOverhaul.get().registerTrait("espinas", new TraitReactions() {
+        @Override
+        public void onDamaged(LivingEntity victim, VariantDefinition variant, EntityDamageEvent event) {
+            if (event instanceof EntityDamageByEntityEvent hit && hit.getDamager() instanceof Player player) {
+                player.setFireTicks(40);
+            }
+        }
+    });
+    // Acción en código: se usa en behaviors/ con "type: LLUVIA_DE_LANA".
+    MobsOverhaul.get().registerAction("LLUVIA_DE_LANA", (action, context) ->
+            context.mob().getWorld().dropItem(context.mob().getLocation(), new ItemStack(Material.WHITE_WOOL)));
+}
+```
+
+Para traducir el nombre de una variante: `overhaul.variant.<id>.name` en los archivos de `lang/`.
+
+`MobsOverhaul.get()` también tiene `variantOf(entity)`, `spawnVariant(id, location)` y `contextTags()`. Es `null` si
+RPGRoll-Mobs está desactivado.

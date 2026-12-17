@@ -1,0 +1,99 @@
+# Registro de tipos vanilla del Vanilla Overhaul (Paper 26.1.x).
+# support: variants (admite variantes) | cosmetic (solo aspecto y botín) | excluded (nada).
+# Un tipo que falte aquí cuenta como excluded y sale «sin clasificar» en /mobadmin overhaul validate.
+
+# Criaturas que nunca cambian, sea cual sea su tipo: mascotas domadas y con nombre puesto por un jugador.
+protect: [TAMED, NAMED]
+
+allay: {support: variants}
+armadillo: {support: variants}
+armor_stand: {support: excluded, reason: "No es una criatura."}
+axolotl: {support: variants}
+bat: {support: variants}
+bee: {support: variants}
+blaze: {support: variants}
+bogged: {support: variants}
+breeze: {support: variants}
+camel: {support: variants}
+camel_husk: {support: variants}
+cat: {support: variants}
+cave_spider: {support: variants}
+chicken: {support: variants}
+cod: {support: variants}
+copper_golem: {support: excluded, reason: "Lo construye el jugador."}
+cow: {support: variants}
+creaking: {support: variants}
+creeper: {support: variants}
+dolphin: {support: variants}
+donkey: {support: variants}
+drowned: {support: variants}
+elder_guardian: {support: variants, reason: "Solo al generar el monumento (CHUNK_GEN)."}
+ender_dragon: {support: cosmetic, reason: "IA y fases propias del juego; tocarlas rompe la pelea vanilla."}
+enderman: {support: variants}
+endermite: {support: variants}
+evoker: {support: variants}
+fox: {support: variants}
+frog: {support: variants}
+ghast: {support: variants}
+giant: {support: excluded, reason: "No aparece solo y no tiene IA útil."}
+glow_squid: {support: variants}
+goat: {support: variants}
+guardian: {support: variants}
+happy_ghast: {support: variants}
+hoglin: {support: variants}
+horse: {support: variants}
+husk: {support: variants}
+illusioner: {support: excluded, reason: "No aparece solo en supervivencia."}
+iron_golem: {support: variants}
+llama: {support: variants}
+magma_cube: {support: variants, reason: "Al dividirse heredan la variante."}
+mannequin: {support: excluded, reason: "Maniquí decorativo, no es una criatura."}
+mooshroom: {support: variants}
+mule: {support: variants}
+nautilus: {support: variants}
+ocelot: {support: variants}
+panda: {support: variants}
+parched: {support: variants}
+parrot: {support: variants}
+phantom: {support: variants}
+pig: {support: variants}
+piglin: {support: variants}
+piglin_brute: {support: variants}
+pillager: {support: variants}
+player: {support: excluded, reason: "Es un jugador."}
+polar_bear: {support: variants}
+pufferfish: {support: variants}
+rabbit: {support: variants}
+ravager: {support: variants}
+salmon: {support: variants}
+sheep: {support: variants}
+shulker: {support: variants}
+silverfish: {support: variants}
+skeleton: {support: variants}
+skeleton_horse: {support: variants}
+slime: {support: variants, reason: "Al dividirse heredan la variante."}
+sniffer: {support: variants}
+snow_golem: {support: excluded, reason: "Lo construye el jugador."}
+spider: {support: variants}
+squid: {support: variants}
+stray: {support: variants}
+strider: {support: variants}
+tadpole: {support: variants}
+trader_llama: {support: variants}
+tropical_fish: {support: variants}
+turtle: {support: variants}
+vex: {support: variants}
+villager: {support: excluded, reason: "Comercio: Traders y otros plugins dependen de sus datos."}
+vindicator: {support: variants}
+wandering_trader: {support: excluded, reason: "Comercio: Traders y otros plugins dependen de sus datos."}
+warden: {support: variants, reason: "Aparece por chillido (motivo propio): tope 1 por zona en fase 4."}
+witch: {support: variants}
+wither: {support: cosmetic, reason: "IA y fases propias del juego; tocarlas rompe la pelea vanilla."}
+wither_skeleton: {support: variants}
+wolf: {support: variants}
+zoglin: {support: variants}
+zombie: {support: variants}
+zombie_horse: {support: variants}
+zombie_nautilus: {support: variants}
+zombie_villager: {support: variants}
+zombified_piglin: {support: variants}

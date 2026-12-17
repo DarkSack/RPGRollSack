@@ -1,0 +1,3 @@
+# Inmune a la congelación.
+id: freeze_immune
+immune-to: [FREEZE]

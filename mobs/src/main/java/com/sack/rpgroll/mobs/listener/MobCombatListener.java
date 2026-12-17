@@ -2,12 +2,16 @@ package com.sack.rpgroll.mobs.listener;
 
 import com.sack.rpgroll.mobs.core.MobDefinition;
 import com.sack.rpgroll.mobs.core.MobManager;
+import com.sack.rpgroll.mobs.engine.ActiveMobState;
 import com.sack.rpgroll.mobs.engine.MobEngine;
+import com.sack.rpgroll.mobs.engine.ScriptedDamage;
 import com.sack.rpgroll.mobs.instance.MobInstanceService;
 import com.sack.rpgroll.mobs.integration.ModelsIntegration;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Difficulty;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.EvokerFangs;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -77,6 +81,68 @@ public class MobCombatListener implements Listener {
         });
     }
 
+    /**
+     * El golpe vanilla de un mob propio lleva el {@code damage} de su
+     * definición, con su puntería, su crítico, su fase y su tamaño. En LOWEST,
+     * para que armaduras, guardias y mazmorras partan de la cifra buena.
+     */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onNativeAttack(EntityDamageByEntityEvent event) {
+
+        if (ScriptedDamage.active() || event.getDamager() instanceof Player || !isOwnAttack(event)) {
+            return;
+        }
+
+        LivingEntity attacker = resolveAttacker(event);
+        MobDefinition definition = attacker == null ? null : resolveDefinition(attacker);
+        if (definition == null) {
+            return;
+        }
+
+        ActiveMobState state = engine.getState(attacker.getUniqueId()).orElse(null);
+
+        if (definition.stat("damage") <= 0) {
+            double phase = state == null ? 1.0 : state.statMultiplier("damage");
+            if (phase != 1.0) {
+                event.setDamage(event.getDamage() * phase);
+            }
+            return;
+        }
+
+        double damage = engine.rollAttackDamage(definition, state) * instanceService.sizeDamageFactor(attacker);
+        if (damage <= 0) {
+            event.setCancelled(true);
+            return;
+        }
+
+        event.setDamage(event.getEntity() instanceof Player player
+                ? scaledByDifficulty(damage, player.getWorld().getDifficulty()) : damage);
+    }
+
+    /** Cuerpo a cuerpo, disparo, poción lanzada o colmillos; explosiones, espinas y efectos se quedan como están. */
+    private static boolean isOwnAttack(EntityDamageByEntityEvent event) {
+
+        Entity damager = event.getDamager();
+        if (damager.getScoreboardTags().contains(ScriptedDamage.PROJECTILE_TAG)) {
+            return false;
+        }
+
+        return switch (event.getCause()) {
+            case ENTITY_ATTACK, ENTITY_SWEEP_ATTACK, PROJECTILE -> true;
+            case MAGIC -> damager instanceof Projectile || damager instanceof EvokerFangs;
+            default -> false;
+        };
+    }
+
+    /** La misma escala que aplica el juego a un jugador golpeado por una criatura. */
+    private static double scaledByDifficulty(double damage, Difficulty difficulty) {
+        return switch (difficulty) {
+            case EASY -> Math.min(damage / 2 + 1, damage);
+            case HARD -> damage * 1.5;
+            default -> damage;
+        };
+    }
+
     /** Un mob con modelo 3D que golpea (o dispara) hace su animación de ataque. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMobAttack(EntityDamageByEntityEvent event) {
@@ -124,6 +190,10 @@ public class MobCombatListener implements Listener {
 
         if (damager instanceof Projectile projectile && projectile.getShooter() instanceof LivingEntity shooter) {
             return shooter;
+        }
+
+        if (damager instanceof EvokerFangs fangs) {
+            return fangs.getOwner();
         }
 
         return damager instanceof LivingEntity livingDamager ? livingDamager : null;

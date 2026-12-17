@@ -1,0 +1,38 @@
+id: birch_skeleton
+entity: SKELETON
+family: skeleton
+display-name: "&fEsqueleto de abedul"
+conditions:
+  biomes: ["minecraft:birch_forest", "minecraft:old_growth_birch_forest"]
+  nearby-blocks: [GRASS_BLOCK, PODZOL]  # el bioma vale también bajo tierra: ahí no pega
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  replace:                      # se mete en un abedul de verdad y, al salir, se lleva ese trozo de tronco un rato
+    blocks: [BIRCH_LOG]
+    height: 3
+    radius: 6                   # hasta dónde lo busca
+    topped-by: [BIRCH_LEAVES]   # solo árboles: un pilar de una casa no acaba en hojas
+    seconds: 10                 # lo que tarda en volver
+  disguise: [BIRCH_LOG, BIRCH_LOG, BIRCH_LOG]   # si no hay ninguno cerca
+  particle-block: BIRCH_LEAVES
+  particle-height: 3.2
+  particle-spread: 0.5
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_WOOD_BREAK, volume: 1.2, pitch: 0.8}
+      - {type: PARTICLE, particle: BLOCK, particle-block: BIRCH_LEAVES, count: 60}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: BIRCH_LOG, count: 25}
+loot-table: birch_skeleton_rewards
+model:
+  id: rpgroll_birch_skeleton
+  fallback-particle: PALE_OAK_LEAVES
+bestiary:
+  rarity: uncommon

@@ -1,0 +1,40 @@
+id: kelp_drowned
+entity: DROWNED
+family: drowned
+display-name: "&2Ahogado de algas"
+conditions:
+  biomes:
+    - "minecraft:river"
+    - "minecraft:ocean"
+    - "minecraft:deep_ocean"
+    - "minecraft:cold_ocean"
+    - "minecraft:deep_cold_ocean"
+    - "minecraft:lukewarm_ocean"
+    - "minecraft:deep_lukewarm_ocean"
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+traits: [ambush]
+hide:                           # lo demás, en traits/ambush.yml
+  in-water: true                # solo en el fondo
+  disguise: [KELP_PLANT, KELP]
+  particle: BUBBLE_COLUMN_UP
+  particle-height: 1.8
+  particle-spread: 0.5
+skills:
+  - id: salida
+    trigger: REVEAL
+    actions:
+      - {type: SOUND, sound: BLOCK_WET_GRASS_BREAK, volume: 1.2, pitch: 0.7}
+      - {type: PARTICLE, particle: BLOCK, particle-block: DRIED_KELP_BLOCK, count: 40}
+      - {type: POTION_AREA, effect: SLOWNESS, amplifier: 1, duration: 40, radius: 4.5}
+  - id: escondite
+    trigger: HIDE
+    actions:
+      - {type: PARTICLE, particle: BLOCK, particle-block: DRIED_KELP_BLOCK, count: 25}
+loot-table: kelp_drowned_rewards
+model:
+  id: rpgroll_kelp_drowned
+  fallback-particle: BUBBLE_POP
+bestiary:
+  rarity: uncommon
