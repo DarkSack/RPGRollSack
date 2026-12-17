@@ -2,6 +2,7 @@ package com.sack.rpgroll.traders.item;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
@@ -24,10 +25,11 @@ import java.util.Optional;
 class PlayerTradeInventoryTest {
 
     final ItemStack[] slots = new ItemStack[36];
+    final Player player = mock(Player.class);
     final PlayerTradeInventory inv;
 
     PlayerTradeInventoryTest() {
-        Player player = mock(Player.class);
+        when(player.isConnected()).thenReturn(true);
         PlayerInventory pi = mock(PlayerInventory.class);
         when(player.getInventory()).thenReturn(pi);
         when(pi.getStorageContents()).thenAnswer(i -> slots.clone());
@@ -43,6 +45,16 @@ class PlayerTradeInventoryTest {
         for (int i = 0; i < slots.length; i++) {
             slots[i] = Stacks.plain(Material.STONE, 64);
         }
+    }
+
+    @Test
+    void neverGivesToSomeoneWhoLeftOrIsDead() {
+        List<ItemStack> emerald = List.of(Stacks.plain(Material.EMERALD, 1));
+        when(player.isDead()).thenReturn(true);
+        assertThrows(IllegalStateException.class, () -> inv.give(emerald));
+        when(player.isDead()).thenReturn(false);
+        when(player.isConnected()).thenReturn(false);
+        assertThrows(IllegalStateException.class, () -> inv.give(emerald));
     }
 
     @Test

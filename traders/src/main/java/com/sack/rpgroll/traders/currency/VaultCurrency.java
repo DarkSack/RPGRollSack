@@ -25,12 +25,15 @@ public final class VaultCurrency implements CurrencyAdapter {
     }
 
     @Override
-    public boolean has(UUID player, String currency, double amount) {
+    public CurrencyResult check(UUID player, String currency, double amount) {
         try {
             Optional<Economy> e = VaultEconomy.get();
-            return Double.isFinite(amount) && e.isPresent() && e.get().has(player(player), amount);
+            if (e.isEmpty() || !Double.isFinite(amount)) {
+                return CurrencyResult.UNAVAILABLE;
+            }
+            return e.get().has(player(player), amount) ? CurrencyResult.SUCCESS : CurrencyResult.INSUFFICIENT_FUNDS;
         } catch (RuntimeException ex) {
-            return false;
+            return CurrencyResult.UNAVAILABLE;
         }
     }
 

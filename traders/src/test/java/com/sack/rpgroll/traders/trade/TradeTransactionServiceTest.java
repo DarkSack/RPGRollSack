@@ -10,6 +10,7 @@ import com.sack.rpgroll.traders.fakes.FakeItems;
 import com.sack.rpgroll.traders.fakes.Fixtures;
 import com.sack.rpgroll.traders.fakes.MemoryTradeStore;
 import com.sack.rpgroll.traders.fakes.MutableClock;
+import com.sack.rpgroll.traders.model.PriceDef;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.pricing.QuoteBook;
@@ -162,22 +163,22 @@ class TradeTransactionServiceTest {
         inv.with("raw_iron", 8).failOnGive = new IllegalStateException("boom");
         assertEquals(TradeOutcome.MAILED, trade(goblin, iron, 1, 0));
         assertEquals(JournalState.MAILED, onlyRow().state());
-        assertEquals(1, store.mail(player).size());
-        assertEquals("EMERALDx2", FakeItems.describe(FakeItems.codec().decode(store.mail(player).get(0).items())));
+        assertEquals(1, store.mail(player).join().size());
+        assertEquals("EMERALDx2", FakeItems.describe(FakeItems.codec().decode(store.mail(player).join().get(0).items())));
         assertEquals(4, remaining(goblin, iron));
         inv.failOnGive = null;
-        assertEquals(0, mailbox.deliver(player, inv));
+        assertEquals(new Mailbox.Delivery(1, 0), mailbox.deliver(player, inv, Runnable::run).join());
         assertEquals(2, inv.get("emerald"));
-        assertTrue(store.mail(player).isEmpty());
+        assertTrue(store.mail(player).join().isEmpty());
     }
 
     @Test
     void mailboxKeepsTheRowWhenGivingFails() {
         inv.with("raw_iron", 8).failOnGive = new IllegalStateException("boom");
         assertEquals(TradeOutcome.MAILED, trade(goblin, iron, 1, 0));
-        assertEquals(1, mailbox.deliver(player, inv));
-        assertEquals(1, store.mail(player).size());
-        assertEquals("EMERALDx2", FakeItems.describe(FakeItems.codec().decode(store.mail(player).get(0).items())));
+        assertEquals(new Mailbox.Delivery(0, 1), mailbox.deliver(player, inv, Runnable::run).join());
+        assertEquals(1, store.mail(player).join().size());
+        assertEquals("EMERALDx2", FakeItems.describe(FakeItems.codec().decode(store.mail(player).join().get(0).items())));
     }
 
     @Test
@@ -240,5 +241,29 @@ class TradeTransactionServiceTest {
         UUID q = quotes.issue(player, smith.id(), pickaxe.id(), 1, 120).id();
         assertEquals(TradeOutcome.DISABLED, noMoney.execute(new TradeRequest(player, smith, pickaxe, q, inv)));
         assertEquals(3, inv.get("iron_ingot"));
+    }
+
+    static TradeDef free(TradeDef t) {
+        return new TradeDef(t.id(), t.direction(), t.costs(), t.result(), t.maxUses(), t.rarity(), t.kind(),
+                new PriceDef(null, 0, 0, 10));
+    }
+
+    @Test
+    void zeroPriceNeverTouchesTheCurrency() {
+        inv.with("iron_ingot", 3).with("wheat", 16);
+        assertEquals(TradeOutcome.SUCCESS, trade(smith, free(pickaxe), 1, 0));
+        assertEquals(1, inv.get("iron_pickaxe"));
+        assertEquals(TradeOutcome.SUCCESS, trade(farmer, free(wheat), 1, 0));
+        assertEquals(0, inv.get("wheat"));
+        assertEquals(List.of(), money.calls);
+        assertEquals(List.of(0.0, 0.0), store.journal.values().stream().map(JournalRow::money).toList());
+    }
+
+    @Test
+    void zeroPriceWorksWithoutCurrency() {
+        service.currency(new com.sack.rpgroll.traders.currency.NoCurrency());
+        inv.with("iron_ingot", 3);
+        assertEquals(TradeOutcome.SUCCESS, trade(smith, free(pickaxe), 1, 0));
+        assertEquals(1, inv.get("iron_pickaxe"));
     }
 }

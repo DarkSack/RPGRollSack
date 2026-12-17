@@ -10,7 +10,11 @@ import org.bukkit.inventory.ItemStack;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executor;
 
 /** Lo que no se pudo entregar en el momento: ítems y dinero que esperan a su jugador. */
 public final class Mailbox {
@@ -19,6 +23,7 @@ public final class Mailbox {
     private CurrencyAdapter currency;
     private final ItemCodec codec;
     private final Clock clock;
+    private final Set<UUID> delivering = ConcurrentHashMap.newKeySet();
 
     public Mailbox(TradeStore store, CurrencyAdapter currency, ItemCodec codec, Clock clock) {
         this.store = store;
@@ -40,20 +45,31 @@ public final class Mailbox {
         store.addMail(new MailRow(0, player, items, currencyId, money, reason, clock.millis()));
     }
 
-    /** Envíos pendientes del jugador (lectura que espera a la base de datos). */
-    public List<MailRow> pending(UUID player) {
+    /** Envíos pendientes del jugador; el futuro se completa fuera del hilo principal. */
+    public CompletableFuture<List<MailRow>> pending(UUID player) {
         return store.mail(player);
     }
 
+    /** Envíos entregados del todo y envíos que siguen esperando. */
+    public record Delivery(int delivered, int left) {
+    }
+
     /**
-     * Entrega lo que cabe; lo que no, se queda en el buzón.
-     *
-     * @return cuántos envíos siguen pendientes
+     * Lee el buzón y, ya en {@code main} (el hilo principal), entrega lo que cabe; lo que no, se queda. Si ya hay una
+     * entrega en curso para el jugador no hace nada: dos lecturas de las mismas filas duplicarían los ítems.
      */
-    // shortcut: lee la base en el hilo principal (al entrar y desde el menú); pasar a asíncrono si pesa con MySQL.
-    public int deliver(UUID player, TradeInventory inventory) {
+    public CompletableFuture<Delivery> deliver(UUID player, TradeInventory inventory, Executor main) {
+        if (!delivering.add(player)) {
+            return CompletableFuture.completedFuture(new Delivery(0, 0));
+        }
+        return store.mail(player)
+                .thenApplyAsync(rows -> give(player, rows, inventory), main)
+                .whenComplete((delivery, error) -> delivering.remove(player));
+    }
+
+    private Delivery give(UUID player, List<MailRow> rows, TradeInventory inventory) {
         int left = 0;
-        for (MailRow row : store.mail(player)) {
+        for (MailRow row : rows) {
             List<ItemStack> leftover;
             try {
                 leftover = inventory.give(codec.decode(row.items()));
@@ -73,6 +89,6 @@ public final class Mailbox {
                 left++;
             }
         }
-        return left;
+        return new Delivery(rows.size() - left, left);
     }
 }

@@ -96,7 +96,8 @@ public final class TradersPlugin extends JavaPlugin {
         reload();
 
         TradersServices services = new TradersServices(registry, engine, stock, quotes, transactions,
-                transactions.mailbox(), matcher, items, lang, store, () -> currency);
+                transactions.mailbox(), matcher, items, lang, store, () -> currency,
+                task -> getServer().getScheduler().runTask(this, task));
 
         // Economy y Vault registran sus servicios en su propio onEnable: se elige la moneda un tick después.
         getServer().getScheduler().runTask(this, () -> {

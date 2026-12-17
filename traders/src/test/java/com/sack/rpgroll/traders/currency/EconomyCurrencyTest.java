@@ -1,7 +1,6 @@
 package com.sack.rpgroll.traders.currency;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -10,14 +9,27 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.sack.rpgroll.economy.api.WalletBackend;
 import com.sack.rpgroll.economy.currency.Currency;
 import com.sack.rpgroll.economy.currency.CurrencyManager;
 import com.sack.rpgroll.economy.ledger.TransactionType;
 import com.sack.rpgroll.economy.wallet.EconomyResult;
 import com.sack.rpgroll.economy.wallet.WalletService;
+import com.sack.rpgroll.traders.fakes.FakeInventory;
+import com.sack.rpgroll.traders.fakes.FakeItems;
+import com.sack.rpgroll.traders.fakes.Fixtures;
+import com.sack.rpgroll.traders.fakes.MemoryTradeStore;
+import com.sack.rpgroll.traders.fakes.MutableClock;
+import com.sack.rpgroll.traders.pricing.QuoteBook;
+import com.sack.rpgroll.traders.stock.StockService;
+import com.sack.rpgroll.traders.trade.TradeOutcome;
+import com.sack.rpgroll.traders.trade.TradeRequest;
+import com.sack.rpgroll.traders.trade.TradeTransactionService;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 class EconomyCurrencyTest {
@@ -27,8 +39,9 @@ class EconomyCurrencyTest {
     final EconomyCurrency economy = new EconomyCurrency(() -> wallet, () -> currencies);
     final UUID player = UUID.randomUUID();
 
+    final Currency gold = new Currency("gold", "Oro", "G", 2, "GOLD_INGOT", "&6", 0, 1e9, null, 1, true);
+
     EconomyCurrencyTest() {
-        Currency gold = new Currency("gold", "Oro", "G", 2, "GOLD_INGOT", "&6", 0, 1e9, null, 1, true);
         when(currencies.defaultCurrency()).thenReturn(gold);
     }
 
@@ -65,9 +78,9 @@ class EconomyCurrencyTest {
     @Test
     void nanBalanceIsNotEnough() {
         when(wallet.has(eq(player), eq("gold"), anyDouble())).thenReturn(true);
-        assertFalse(economy.has(player, null, Double.NaN));
+        assertEquals(CurrencyResult.UNAVAILABLE, economy.check(player, null, Double.NaN));
         when(wallet.has(eq(player), eq("gold"), anyDouble())).thenReturn(false);
-        assertFalse(economy.has(player, "gold", 5));
+        assertEquals(CurrencyResult.UNKNOWN_CURRENCY, economy.check(player, "gold", 5));
     }
 
     @Test
@@ -79,6 +92,35 @@ class EconomyCurrencyTest {
             throw new IllegalStateException("RPGRoll-Economy todavía no está listo.");
         }, () -> currencies);
         assertEquals(CurrencyResult.UNAVAILABLE, notReady.withdraw(player, "gold", 5, true, "d"));
-        assertFalse(notReady.has(player, "gold", 1));
+        assertEquals(CurrencyResult.UNAVAILABLE, notReady.check(player, "gold", 1));
+    }
+
+    /** Comprar el pico del herrero con esta moneda, llevando el hierro encima. */
+    TradeOutcome buyPickaxe(EconomyCurrency currency) {
+        MutableClock clock = new MutableClock();
+        MemoryTradeStore store = new MemoryTradeStore();
+        QuoteBook quotes = new QuoteBook(clock, Duration.ofSeconds(30));
+        TradeTransactionService service = new TradeTransactionService(store,
+                new StockService(store, clock, Duration.ofSeconds(15)), quotes, currency, FakeItems.factory(),
+                FakeItems.codec(), clock, 0.0);
+        UUID quote = quotes.issue(player, "blacksmith", "blacksmith_pickaxe", 1, 120).id();
+        return service.execute(new TradeRequest(player, Fixtures.trader("blacksmith"),
+                Fixtures.trade("blacksmith_pickaxe"), quote, new FakeInventory().with("iron_ingot", 3)));
+    }
+
+    @Test
+    void buyingWithEconomyDownSaysSoInsteadOfNotEnoughMoney() {
+        assertEquals(TradeOutcome.ECONOMY_UNAVAILABLE, buyPickaxe(new EconomyCurrency(() -> {
+            throw new IllegalStateException("RPGRoll-Economy todavía no está listo.");
+        }, () -> currencies)));
+        // Dinero compartido de la network caído: Economy responde que no tiene, pero el almacén dice NaN.
+        when(currencies.get("gold")).thenReturn(Optional.of(gold));
+        WalletBackend backend = mock(WalletBackend.class);
+        when(backend.handles("gold")).thenReturn(true);
+        when(backend.balance(player, "gold")).thenReturn(Double.NaN);
+        when(wallet.backend()).thenReturn(backend);
+        assertEquals(TradeOutcome.ECONOMY_UNAVAILABLE, buyPickaxe(economy));
+        when(backend.balance(player, "gold")).thenReturn(5.0);
+        assertEquals(TradeOutcome.INSUFFICIENT_FUNDS, buyPickaxe(economy));
     }
 }

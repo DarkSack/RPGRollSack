@@ -2,7 +2,6 @@ package com.sack.rpgroll.traders.listener;
 
 import com.sack.rpgroll.traders.gui.ConfirmMenu;
 import com.sack.rpgroll.traders.gui.TradersServices;
-import com.sack.rpgroll.traders.item.PlayerTradeInventory;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -27,19 +26,8 @@ public final class SessionListener implements Listener {
         Player player = event.getPlayer();
         // Un segundo después: otros plugins (inventarios por mundo) aún están cargando el inventario al entrar.
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-            if (!player.isOnline()) {
-                return;
-            }
-            int before = s.mailbox().pending(player.getUniqueId()).size();
-            if (before == 0) {
-                return;
-            }
-            int left = s.mailbox().deliver(player.getUniqueId(), new PlayerTradeInventory(player, s.matcher()));
-            if (left < before) {
-                s.lang().send(player, "mailbox.collected");
-            }
-            if (left > 0) {
-                s.lang().send(player, "mailbox.waiting", "count", left);
+            if (player.isConnected()) {
+                s.collectMail(player, () -> { });
             }
         }, 20L);
     }

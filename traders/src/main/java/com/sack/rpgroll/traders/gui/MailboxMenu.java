@@ -1,11 +1,11 @@
 package com.sack.rpgroll.traders.gui;
 
 import com.sack.rpgroll.gui.InventoryGUI;
-import com.sack.rpgroll.traders.item.PlayerTradeInventory;
 import com.sack.rpgroll.traders.storage.MailRow;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 
@@ -25,20 +25,26 @@ public final class MailboxMenu extends InventoryGUI {
     @Override
     public void build() {
         clear();
-        List<MailRow> rows = s.mailbox().pending(player.getUniqueId());
+        setItem(BACK, MenuIcons.icon(Material.ARROW, s.lang().component("hub.back"), List.of()));
+        setItem(COLLECT, MenuIcons.icon(Material.HOPPER, s.lang().component("mailbox.collect"), List.of()));
+        s.whenLoaded(s.mailbox().pending(player.getUniqueId()), player, this::show);
+    }
+
+    private void show(List<MailRow> rows) {
+        for (int i = 0; i < 45; i++) {
+            setItem(i, i < rows.size() ? entry(rows.get(i)) : null);
+        }
         if (rows.isEmpty()) {
             setItem(22, MenuIcons.icon(Material.GLASS_PANE, s.lang().component("mailbox.empty"), List.of()));
         }
-        for (int i = 0; i < Math.min(45, rows.size()); i++) {
-            MailRow r = rows.get(i);
-            setItem(i, MenuIcons.icon(Material.CHEST, s.lang().component("mailbox.entry", "reason",
-                    r.reason() == null ? "" : r.reason()), r.money() > 0
-                    ? List.of(s.lang().component("mailbox.money", "money",
-                    s.currency().get().format(r.currency(), r.money())))
-                    : List.of()));
-        }
-        setItem(BACK, MenuIcons.icon(Material.ARROW, s.lang().component("hub.back"), List.of()));
-        setItem(COLLECT, MenuIcons.icon(Material.HOPPER, s.lang().component("mailbox.collect"), List.of()));
+    }
+
+    private ItemStack entry(MailRow r) {
+        return MenuIcons.icon(Material.CHEST, s.lang().component("mailbox.entry", "reason",
+                r.reason() == null ? "" : r.reason()), r.money() > 0
+                ? List.of(s.lang().component("mailbox.money", "money",
+                s.currency().get().format(r.currency(), r.money())))
+                : List.of());
     }
 
     @Override
@@ -47,9 +53,7 @@ public final class MailboxMenu extends InventoryGUI {
             return;
         }
         if (event.getRawSlot() == COLLECT) {
-            int left = s.mailbox().deliver(player.getUniqueId(), new PlayerTradeInventory(player, s.matcher()));
-            s.lang().send(player, left == 0 ? "mailbox.collected" : "mailbox.waiting", "count", left);
-            build();
+            s.collectMail(player, this::build);
         } else if (event.getRawSlot() == BACK) {
             new HubMenu(player, s).open();
         }

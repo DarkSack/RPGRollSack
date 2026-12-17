@@ -1,6 +1,7 @@
 package com.sack.rpgroll.traders.currency;
 
 import com.sack.rpgroll.economy.api.EconomyAPI;
+import com.sack.rpgroll.economy.api.WalletBackend;
 import com.sack.rpgroll.economy.currency.CurrencyManager;
 import com.sack.rpgroll.economy.ledger.TransactionType;
 import com.sack.rpgroll.economy.wallet.EconomyResult;
@@ -39,11 +40,25 @@ public final class EconomyCurrency implements CurrencyAdapter {
     }
 
     @Override
-    public boolean has(UUID player, String currency, double amount) {
+    public CurrencyResult check(UUID player, String currency, double amount) {
         try {
-            return Double.isFinite(amount) && wallet.get().has(player, id(currency), amount);
+            String id = id(currency);
+            WalletService w = wallet.get();
+            if (!Double.isFinite(amount)) {
+                return CurrencyResult.UNAVAILABLE;
+            }
+            if (w.has(player, id, amount)) {
+                return CurrencyResult.SUCCESS;
+            }
+            if (currencies.get().get(id).isEmpty()) {
+                return CurrencyResult.UNKNOWN_CURRENCY;
+            }
+            // has() también dice que no con el almacén compartido caído: solo su saldo NaN lo distingue.
+            WalletBackend backend = w.backend();
+            return backend != null && backend.handles(id) && !Double.isFinite(backend.balance(player, id))
+                    ? CurrencyResult.UNAVAILABLE : CurrencyResult.INSUFFICIENT_FUNDS;
         } catch (RuntimeException e) {
-            return false;
+            return CurrencyResult.UNAVAILABLE;
         }
     }
 

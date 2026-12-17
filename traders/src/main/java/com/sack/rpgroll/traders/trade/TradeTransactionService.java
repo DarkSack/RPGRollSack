@@ -92,7 +92,7 @@ public final class TradeTransactionService {
             double price = 0;
             if (req.trade().price() != null) {
                 OptionalDouble p = PriceCalculator.price(req.trade());
-                if (p.isEmpty() || !currency.available()) {
+                if (p.isEmpty() || p.getAsDouble() > 0 && !currency.available()) {
                     return TradeOutcome.DISABLED;
                 }
                 price = p.getAsDouble();
@@ -118,7 +118,8 @@ public final class TradeTransactionService {
         TradeDef trade = req.trade();
         TradeInventory inv = req.inventory();
         boolean buying = trade.direction() == Direction.SELL_TO_PLAYER;
-        boolean hasMoney = trade.price() != null;
+        // Un precio 0 es gratis: no se llama a la moneda (Economy rechaza mover 0).
+        boolean hasMoney = trade.price() != null && price > 0;
         String currencyId = hasMoney ? trade.price().currency() : null;
 
         // 2. Comprobar sin tocar nada.
@@ -134,8 +135,11 @@ public final class TradeTransactionService {
                 return TradeOutcome.MISSING_ITEMS;
             }
         }
-        if (hasMoney && buying && !currency.has(player, currencyId, price)) {
-            return TradeOutcome.INSUFFICIENT_FUNDS;
+        if (hasMoney && buying) {
+            CurrencyResult funds = currency.check(player, currencyId, price);
+            if (funds != CurrencyResult.SUCCESS) {
+                return unpaid(funds);
+            }
         }
         List<ItemStack> results = new ArrayList<>();
         for (ItemStackDef r : trade.result()) {
@@ -171,8 +175,7 @@ public final class TradeTransactionService {
                 if (paid != CurrencyResult.SUCCESS) {
                     giveBack(player, inv, taken, "devolución: falló el cobro de " + tx);
                     store.saveJournal(row.withState(JournalState.ROLLED_BACK, clock.millis()));
-                    return paid == CurrencyResult.INSUFFICIENT_FUNDS
-                            ? TradeOutcome.INSUFFICIENT_FUNDS : TradeOutcome.ECONOMY_UNAVAILABLE;
+                    return unpaid(paid);
                 }
             }
         } catch (RuntimeException e) {
@@ -200,6 +203,11 @@ public final class TradeTransactionService {
         }
         store.saveJournal(row.withState(JournalState.COMMITTED, clock.millis()));
         return TradeOutcome.SUCCESS;
+    }
+
+    private static TradeOutcome unpaid(CurrencyResult why) {
+        return why == CurrencyResult.INSUFFICIENT_FUNDS
+                ? TradeOutcome.INSUFFICIENT_FUNDS : TradeOutcome.ECONOMY_UNAVAILABLE;
     }
 
     /** Devuelve lo quitado; lo que no quepa (o si devolver falla) va al buzón. */

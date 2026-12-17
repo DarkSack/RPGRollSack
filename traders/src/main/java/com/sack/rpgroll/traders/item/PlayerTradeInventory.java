@@ -115,6 +115,10 @@ public final class PlayerTradeInventory implements TradeInventory {
         if (stacks.isEmpty()) {
             return List.of();
         }
+        // Darle algo a quien ya salió, o a quien murió y aún no reaparece, es perderlo.
+        if (!player.isConnected() || player.isDead()) {
+            throw new IllegalStateException(player.getName() + " no puede recibir ítems ahora");
+        }
         return new ArrayList<>(inventory().addItem(stacks.toArray(ItemStack[]::new)).values());
     }
 }

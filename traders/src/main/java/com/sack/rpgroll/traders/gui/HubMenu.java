@@ -43,7 +43,10 @@ public final class HubMenu extends InventoryGUI {
 
     /** Las últimas 10 transacciones del jugador, en el chat. */
     public static void history(Player player, TradersServices s) {
-        List<JournalRow> rows = s.store().history(player.getUniqueId(), 10);
+        s.whenLoaded(s.store().history(player.getUniqueId(), 10), player, rows -> showHistory(player, s, rows));
+    }
+
+    private static void showHistory(Player player, TradersServices s, List<JournalRow> rows) {
         if (rows.isEmpty()) {
             s.lang().send(player, "history.empty");
             return;

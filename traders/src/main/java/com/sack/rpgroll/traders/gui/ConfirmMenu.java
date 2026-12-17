@@ -1,6 +1,7 @@
 package com.sack.rpgroll.traders.gui;
 
 import com.sack.rpgroll.gui.InventoryGUI;
+import com.sack.rpgroll.traders.currency.CurrencyResult;
 import com.sack.rpgroll.traders.item.PlayerTradeInventory;
 import com.sack.rpgroll.traders.item.TradeInventory;
 import com.sack.rpgroll.traders.model.Direction;
@@ -99,8 +100,12 @@ public final class ConfirmMenu extends InventoryGUI {
         OptionalDouble price = PriceCalculator.price(trade);
         if (trade.direction() == Direction.SELL_TO_PLAYER && price.isPresent() && price.getAsDouble() > 0) {
             for (long n = max; n > 0; n--) {
-                if (s.currency().get().has(id, trade.price().currency(), price.getAsDouble() * n)) {
+                CurrencyResult funds = s.currency().get().check(id, trade.price().currency(), price.getAsDouble() * n);
+                if (funds == CurrencyResult.SUCCESS) {
                     return (int) n;
+                }
+                if (funds != CurrencyResult.INSUFFICIENT_FUNDS) {
+                    break;
                 }
             }
             return 1;

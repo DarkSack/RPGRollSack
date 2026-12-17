@@ -148,9 +148,12 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
             s.lang().send(sender, "admin.audit_bad_id", "tx", args[2]);
             return;
         }
-        Optional<JournalRow> row = s.store().journal(tx);
+        s.whenLoaded(s.store().journal(tx), sender, row -> showAudit(sender, tx, row));
+    }
+
+    private void showAudit(CommandSender sender, UUID tx, Optional<JournalRow> row) {
         if (row.isEmpty()) {
-            s.lang().send(sender, "admin.audit_not_found", "tx", args[2]);
+            s.lang().send(sender, "admin.audit_not_found", "tx", tx);
             return;
         }
         JournalRow r = row.get();

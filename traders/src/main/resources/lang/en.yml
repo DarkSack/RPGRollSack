@@ -32,6 +32,7 @@ general:
   no_permission: "&cYou do not have permission for that."
   player_only: "&cOnly a player can do that (or name the player)."
   reloaded: "&aReloaded: {traders} traders."
+  storage_error: "&cThe database is not responding; tell an admin."
   unknown_player: "&c{player} is not online."
   unknown_trader: "&cThere is no trader {trader}."
 history:

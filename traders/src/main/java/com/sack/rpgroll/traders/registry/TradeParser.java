@@ -82,6 +82,9 @@ public final class TradeParser implements ContentParser<TradeDef> {
         double base = finite(s, "base", Double.NaN, id);
         double min = finite(s, "min", 0, id);
         double max = finite(s, "max", Double.MAX_VALUE, id);
+        if (base < 0) {
+            throw new IllegalArgumentException(id + ": price.base negativo");
+        }
         if (min < 0) {
             throw new IllegalArgumentException(id + ": price.min negativo");
         }

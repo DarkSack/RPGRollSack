@@ -38,7 +38,7 @@ class TradersCommandTest {
             () -> List.of(Fixtures.trade("cave_goblin_iron"), Fixtures.trade("blacksmith_pickaxe"),
                     Fixtures.trade("farmer_wheat")), Logger.getAnonymousLogger());
     final TradersServices services = new TradersServices(registry, null, stock, null, null, null, null, null, lang,
-            store, null);
+            store, null, Runnable::run);
     final TradersCommand.Menus menus = mock(TradersCommand.Menus.class);
     final Player bob = mock(Player.class);
     final TradersCommand command = new TradersCommand(services, () -> { }, menus,
@@ -119,6 +119,14 @@ class TradersCommandTest {
         verify(lang).send(admin, "admin.audit_bad_id", "tx", "no-es-un-uuid");
         run(admin, "audit", "tx", UUID.randomUUID().toString());
         verify(lang).send(eq(admin), eq("admin.audit_not_found"), any(Object[].class));
+    }
+
+    @Test
+    void auditSaysWhenTheDatabaseFails() {
+        store.reads = java.util.concurrent.CompletableFuture.failedFuture(new IllegalStateException("base caída"));
+        CommandSender admin = admin();
+        run(admin, "audit", "tx", UUID.randomUUID().toString());
+        verify(lang).send(admin, "general.storage_error");
     }
 
     @Test

@@ -35,9 +35,9 @@ class ReconcilerTest {
         store.saveJournal(taken);
         assertEquals(1, reconciler.reconcile());
         assertEquals(0, reconciler.reconcile());
-        assertEquals(1, store.mail(player).size());
-        assertEquals("EMERALDx2", FakeItems.describe(FakeItems.codec().decode(store.mail(player).get(0).items())));
-        assertEquals(JournalState.MAILED, store.journal(taken.tx()).orElseThrow().state());
+        assertEquals(1, store.mail(player).join().size());
+        assertEquals("EMERALDx2", FakeItems.describe(FakeItems.codec().decode(store.mail(player).join().get(0).items())));
+        assertEquals(JournalState.MAILED, store.journal(taken.tx()).join().orElseThrow().state());
     }
 
     @Test
@@ -45,7 +45,7 @@ class ReconcilerTest {
         JournalRow pending = row(JournalState.PENDING);
         store.saveJournal(pending);
         assertEquals(1, reconciler.reconcile());
-        assertEquals(JournalState.ABANDONED, store.journal(pending.tx()).orElseThrow().state());
-        assertEquals(0, store.mail(player).size());
+        assertEquals(JournalState.ABANDONED, store.journal(pending.tx()).join().orElseThrow().state());
+        assertEquals(0, store.mail(player).join().size());
     }
 }

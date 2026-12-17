@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 /** TradeStore en memoria, con el mismo contrato que SqlTradeStore. */
 public final class MemoryTradeStore implements TradeStore {
@@ -20,7 +21,14 @@ public final class MemoryTradeStore implements TradeStore {
     public final Map<UUID, JournalRow> journal = new LinkedHashMap<>();
     public final Map<Long, MailRow> mail = new LinkedHashMap<>();
     public final Map<String, UsageRow> usage = new LinkedHashMap<>();
+    /** Cuándo responden las lecturas; sin completar = base de datos lenta. */
+    public CompletableFuture<Void> reads = CompletableFuture.completedFuture(null);
     private long nextMail = 1;
+
+    /** La lectura ve lo que había al pedirla, como la cola de SqlTradeStore. */
+    private <T> CompletableFuture<T> read(T value) {
+        return reads.thenApply(v -> value);
+    }
 
     @Override
     public void saveJournal(JournalRow row) {
@@ -34,15 +42,15 @@ public final class MemoryTradeStore implements TradeStore {
     }
 
     @Override
-    public Optional<JournalRow> journal(UUID tx) {
-        return Optional.ofNullable(journal.get(tx));
+    public CompletableFuture<Optional<JournalRow>> journal(UUID tx) {
+        return read(Optional.ofNullable(journal.get(tx)));
     }
 
     @Override
-    public List<JournalRow> history(UUID player, int limit) {
+    public CompletableFuture<List<JournalRow>> history(UUID player, int limit) {
         List<JournalRow> rows = new ArrayList<>(journal.values().stream().filter(r -> r.player().equals(player)).toList());
         rows.sort(Comparator.comparingLong(JournalRow::createdAt).reversed());
-        return rows.subList(0, Math.min(limit, rows.size()));
+        return read(rows.subList(0, Math.min(limit, rows.size())));
     }
 
     @Override
@@ -53,8 +61,8 @@ public final class MemoryTradeStore implements TradeStore {
     }
 
     @Override
-    public List<MailRow> mail(UUID player) {
-        return mail.values().stream().filter(m -> m.player().equals(player)).toList();
+    public CompletableFuture<List<MailRow>> mail(UUID player) {
+        return read(mail.values().stream().filter(m -> m.player().equals(player)).toList());
     }
 
     @Override

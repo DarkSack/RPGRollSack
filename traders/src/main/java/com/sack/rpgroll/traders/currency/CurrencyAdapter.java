@@ -10,7 +10,8 @@ public interface CurrencyAdapter {
 
     String name();
 
-    boolean has(UUID player, String currency, double amount);
+    /** ¿Puede pagar {@code amount}? SUCCESS si sí; si no, por qué no (sin dinero no es lo mismo que sin respuesta). */
+    CurrencyResult check(UUID player, String currency, double amount);
 
     CurrencyResult withdraw(UUID player, String currency, double amount, boolean buying, String description);
 

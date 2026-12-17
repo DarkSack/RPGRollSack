@@ -48,7 +48,7 @@ public final class TradeEngine {
             OfferState state;
             if (broken(trade) || trade.price() != null && price.isEmpty()) {
                 state = OfferState.BROKEN;
-            } else if (trade.price() != null && !currency.get().available()) {
+            } else if (price.orElse(0) > 0 && !currency.get().available()) {
                 state = OfferState.NO_CURRENCY;
             } else if (remaining < 1) {
                 state = OfferState.SOLD_OUT;

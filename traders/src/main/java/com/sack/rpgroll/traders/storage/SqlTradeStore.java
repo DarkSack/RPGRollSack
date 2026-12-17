@@ -8,12 +8,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
  * TradeStore sobre la cola de un hilo de {@link Database}. Las escrituras salen en orden y sin esperar; un fallo se
- * apunta en consola. Las lecturas esperan ({@code join}): solo al arrancar, en comandos y en el buzón.
+ * apunta en consola. Las dos lecturas del arranque esperan ({@code join}); las demás devuelven el futuro.
  */
 public final class SqlTradeStore implements TradeStore {
 
@@ -91,14 +92,14 @@ public final class SqlTradeStore implements TradeStore {
     }
 
     @Override
-    public Optional<JournalRow> journal(UUID tx) {
-        return read(c -> journalQuery(c, "SELECT " + JOURNAL_COLUMNS + " FROM tx_journal WHERE tx = ?",
-                ps -> ps.setString(1, tx.toString()))).stream().findFirst();
+    public CompletableFuture<Optional<JournalRow>> journal(UUID tx) {
+        return db.submit(c -> journalQuery(c, "SELECT " + JOURNAL_COLUMNS + " FROM tx_journal WHERE tx = ?",
+                ps -> ps.setString(1, tx.toString())).stream().findFirst());
     }
 
     @Override
-    public List<JournalRow> history(UUID player, int limit) {
-        return read(c -> journalQuery(c, "SELECT " + JOURNAL_COLUMNS
+    public CompletableFuture<List<JournalRow>> history(UUID player, int limit) {
+        return db.submit(c -> journalQuery(c, "SELECT " + JOURNAL_COLUMNS
                 + " FROM tx_journal WHERE player = ? ORDER BY created_at DESC, updated_at DESC LIMIT ?", ps -> {
             ps.setString(1, player.toString());
             ps.setInt(2, limit);
@@ -142,8 +143,8 @@ public final class SqlTradeStore implements TradeStore {
     }
 
     @Override
-    public List<MailRow> mail(UUID player) {
-        return read(c -> {
+    public CompletableFuture<List<MailRow>> mail(UUID player) {
+        return db.submit(c -> {
             List<MailRow> out = new ArrayList<>();
             try (PreparedStatement ps = c.prepareStatement("SELECT id, items, currency, money, reason, created_at"
                     + " FROM mailbox WHERE player = ? ORDER BY id")) {

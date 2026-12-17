@@ -50,11 +50,11 @@ class SqlTradeStoreTest {
         store.saveJournal(row(tx, JournalState.TAKEN, 1001));
         store.saveJournal(row(tx, JournalState.COMMITTED, 1002));
         store.flush();
-        JournalRow r = store.journal(tx).orElseThrow();
+        JournalRow r = store.journal(tx).join().orElseThrow();
         assertEquals(JournalState.COMMITTED, r.state());
         assertEquals(1002, r.updatedAt());
         assertArrayEquals(new byte[]{1, 2}, r.taken());
-        assertEquals(1, store.history(player, 10).size());
+        assertEquals(1, store.history(player, 10).join().size());
     }
 
     @Test
@@ -74,14 +74,14 @@ class SqlTradeStoreTest {
     void mailRoundTrip() {
         store.addMail(new MailRow(0, player, new byte[]{9, 8, 7}, "gold", 24.5, "entrega fallida", 5));
         store.flush();
-        List<MailRow> mail = store.mail(player);
+        List<MailRow> mail = store.mail(player).join();
         assertEquals(1, mail.size());
         assertArrayEquals(new byte[]{9, 8, 7}, mail.get(0).items());
         assertEquals("gold", mail.get(0).currency());
         assertEquals(24.5, mail.get(0).money());
         store.deleteMail(mail.get(0).id());
         store.flush();
-        assertTrue(store.mail(player).isEmpty());
+        assertTrue(store.mail(player).join().isEmpty());
     }
 
     @Test

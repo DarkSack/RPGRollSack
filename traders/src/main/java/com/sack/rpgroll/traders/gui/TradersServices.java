@@ -4,6 +4,7 @@ import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.item.ItemMatcher;
+import com.sack.rpgroll.traders.item.PlayerTradeInventory;
 import com.sack.rpgroll.traders.pricing.QuoteBook;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
 import com.sack.rpgroll.traders.stock.StockService;
@@ -11,12 +12,46 @@ import com.sack.rpgroll.traders.storage.TradeStore;
 import com.sack.rpgroll.traders.trade.Mailbox;
 import com.sack.rpgroll.traders.trade.TradeEngine;
 import com.sack.rpgroll.traders.trade.TradeTransactionService;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
-/** Lo que necesitan los menús y el comando. */
+/** Lo que necesitan los menús y el comando. {@code main} ejecuta en el hilo principal. */
 public record TradersServices(TraderRegistry registry, TradeEngine engine, StockService stock, QuoteBook quotes,
                               TradeTransactionService transactions, Mailbox mailbox, ItemMatcher matcher,
                               ItemFactory items, LangManager lang, TradeStore store,
-                              Supplier<CurrencyAdapter> currency) {
+                              Supplier<CurrencyAdapter> currency, Executor main) {
+
+    private static final Logger LOG = Logger.getLogger("RPGRoll-Traders");
+
+    /** Cuando responda la base de datos, sigue en el hilo principal; si falla, lo apunta y avisa a {@code who}. */
+    public <T> void whenLoaded(CompletableFuture<T> read, CommandSender who, Consumer<T> then) {
+        read.whenComplete((value, error) -> main.execute(() -> {
+            if (error != null) {
+                LOG.log(Level.SEVERE, "No se pudo leer la base de datos", error);
+                lang.send(who, "general.storage_error");
+            } else {
+                then.accept(value);
+            }
+        }));
+    }
+
+    /** Entrega el buzón, lo dice en el chat si hubo algo y llama a {@code after}. */
+    public void collectMail(Player player, Runnable after) {
+        whenLoaded(mailbox.deliver(player.getUniqueId(), new PlayerTradeInventory(player, matcher), main), player, d -> {
+            if (d.delivered() > 0) {
+                lang.send(player, "mailbox.collected");
+            }
+            if (d.left() > 0) {
+                lang.send(player, "mailbox.waiting", "count", d.left());
+            }
+            after.run();
+        });
+    }
 }

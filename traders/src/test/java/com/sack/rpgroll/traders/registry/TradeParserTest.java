@@ -53,6 +53,7 @@ class TradeParserTest {
             "result|result:\\n  - \\{item: minecraft:iron_pickaxe, amount: 1}|result: []",
             "amount|amount: 3|amount: 0",
             "price.base|base: 120|base: .nan",
+            "price.base|base: 120|base: -120",
             "price.min|min: 60|min: 300",
             "direction|SELL_TO_PLAYER|SIDEWAYS",
     })

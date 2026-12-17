@@ -9,7 +9,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Una sola moneda en memoria; {@code forced} hace fallar cobros y pagos con ese resultado. */
+/**
+ * Una sola moneda en memoria; {@code forced} hace fallar cobros y pagos con ese resultado. Como Economy, rechaza
+ * mover 0 o menos.
+ */
 public final class FakeCurrency implements CurrencyAdapter {
 
     public final Map<UUID, Double> balance = new HashMap<>();
@@ -26,8 +29,8 @@ public final class FakeCurrency implements CurrencyAdapter {
     }
 
     @Override
-    public boolean has(UUID player, String currency, double amount) {
-        return Double.isFinite(amount) && of(player) >= amount;
+    public CurrencyResult check(UUID player, String currency, double amount) {
+        return of(player) >= amount ? CurrencyResult.SUCCESS : CurrencyResult.INSUFFICIENT_FUNDS;
     }
 
     @Override
@@ -35,6 +38,9 @@ public final class FakeCurrency implements CurrencyAdapter {
         calls.add("withdraw " + amount + " buying=" + buying + " " + description);
         if (forced != null) {
             return forced;
+        }
+        if (amount <= 0) {
+            return CurrencyResult.UNAVAILABLE;
         }
         if (of(player) < amount) {
             return CurrencyResult.INSUFFICIENT_FUNDS;
@@ -48,6 +54,9 @@ public final class FakeCurrency implements CurrencyAdapter {
         calls.add("deposit " + amount + " buying=" + buying + " " + description);
         if (forced != null) {
             return forced;
+        }
+        if (amount <= 0) {
+            return CurrencyResult.UNAVAILABLE;
         }
         balance.put(player, of(player) + amount);
         return CurrencyResult.SUCCESS;

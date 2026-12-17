@@ -12,6 +12,7 @@ import com.sack.rpgroll.traders.fakes.MutableClock;
 import com.sack.rpgroll.traders.model.Direction;
 import com.sack.rpgroll.traders.model.ItemRef;
 import com.sack.rpgroll.traders.model.ItemStackDef;
+import com.sack.rpgroll.traders.model.PriceDef;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TradeKind;
 import com.sack.rpgroll.traders.model.TraderDef;
@@ -76,5 +77,17 @@ class TradeEngineTest {
                 java.util.Map.of()));
         TradeEngine engine = engine(new FakeCurrency());
         assertEquals(OfferState.BROKEN, engine.offers(player, registry.trader("x").orElseThrow()).get(0).state());
+    }
+
+    @Test
+    void zeroPriceWithoutCurrencyIsAvailable() {
+        TradeDef t = Fixtures.trade("blacksmith_pickaxe");
+        TradeDef free = new TradeDef(t.id(), t.direction(), t.costs(), t.result(), t.maxUses(), t.rarity(), t.kind(),
+                new PriceDef(null, 0, 0, 10));
+        TraderRegistry one = new TraderRegistry(() -> traders, () -> List.of(free), Logger.getAnonymousLogger());
+        one.reload();
+        TradeEngine engine = new TradeEngine(one, stock, NoCurrency::new, FakeItems.factory(),
+                Logger.getAnonymousLogger());
+        assertEquals(OfferState.AVAILABLE, engine.offers(player, one.trader("blacksmith").orElseThrow()).get(0).state());
     }
 }

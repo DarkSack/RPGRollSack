@@ -32,6 +32,7 @@ general:
   no_permission: "&cNo tienes permiso para eso."
   player_only: "&cSolo un jugador puede hacer eso (o indica el jugador)."
   reloaded: "&aRecargado: {traders} comerciantes."
+  storage_error: "&cLa base de datos no responde; avisa a un admin."
   unknown_player: "&c{player} no está conectado."
   unknown_trader: "&cNo existe el comerciante {trader}."
 history:

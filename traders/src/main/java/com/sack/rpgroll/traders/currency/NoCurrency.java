@@ -12,8 +12,8 @@ public final class NoCurrency implements CurrencyAdapter {
     }
 
     @Override
-    public boolean has(UUID player, String currency, double amount) {
-        return false;
+    public CurrencyResult check(UUID player, String currency, double amount) {
+        return CurrencyResult.UNAVAILABLE;
     }
 
     @Override
