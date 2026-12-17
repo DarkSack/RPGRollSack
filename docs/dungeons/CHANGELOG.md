@@ -2,6 +2,24 @@
 
 Una sección por versión publicada. Cada una dice qué cambia para quien ya tiene mazmorras montadas.
 
+## 1.3.3 (sin publicar)
+
+**Respiro tras caer el grupo**
+
+- Al caer el grupo entero, la sala tarda 5 segundos en volver a empezar: el grupo espera en la entrada con la cuenta
+  atrás en pantalla, sin criaturas, sin acciones `ROOM_ENTER` y sin que cuenten los tiempos de la sala. Antes empezaba al
+  momento, con los enemigos encima. El `time-limit` de una instanciada sí sigue corriendo.
+- Se ajusta en cada mazmorra con `checkpoints.retry-delay` (o en el editor, en Checkpoints/Revivir). **Las que no lo
+  escriben pasan a esperar 5 s**; con `retry-delay: 0s` vuelve a ser como antes.
+
+**Guardianes de las ruinas**
+
+- Ya no arden al sol: subían por la escalera y la ruina se iba despejando sola. Para que ardan, `burns-in-day: true` en
+  esa entrada de `guardians`.
+- Un zombi que cae al agua ya no pasa a ahogado. La ruina lo perdía de vista: quedaba suelto y no hacía falta matarlo
+  para abrir los cofres.
+- Ya no se hacen daño entre ellos.
+
 ## 1.3.2 (2026-12-16)
 
 - Arreglado: al cargar zonas lejanas salía `ConcurrentModificationException` en consola (`Could not pass event

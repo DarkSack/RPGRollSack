@@ -25,6 +25,7 @@ public class CheckpointsReviveEditorGUI extends InventoryGUI {
     private static final int CHECKPOINT_MODE_SLOT = 9;
     private static final int SHARED_LIVES_SLOT = 10;
     private static final int MAX_RETRIES_SLOT = 11;
+    private static final int RETRY_DELAY_SLOT = 12;
 
     private static final int REVIVE_MODE_SLOT = 14;
     private static final int REVIVE_TIMER_SLOT = 15;
@@ -75,6 +76,13 @@ public class CheckpointsReviveEditorGUI extends InventoryGUI {
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.checkpointsrevive.max_retries.hint")))
                 .build());
 
+        setItem(RETRY_DELAY_SLOT, new ItemBuilder(Material.CLOCK)
+                .setName(ComponentUtils.parse(lang.raw("gui.editor.checkpointsrevive.retry_delay.label",
+                        "seconds", policy.retryDelayMillis() / 1000)))
+                .setLore(ComponentUtils.parse(lang.raw("gui.editor.checkpointsrevive.retry_delay.hint1")),
+                        ComponentUtils.parse(lang.raw("gui.editor.checkpointsrevive.retry_delay.hint2")))
+                .build());
+
         setItem(REVIVE_MODE_SLOT, new ItemBuilder(Material.GOLDEN_APPLE)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.checkpointsrevive.revive_mode",
                         "value", revive.mode())))
@@ -110,21 +118,30 @@ public class CheckpointsReviveEditorGUI extends InventoryGUI {
 
         if (slot == CHECKPOINT_MODE_SLOT) {
             session.checkpointPolicy = new DungeonCheckpointPolicy(nextEnum(CheckpointMode.values(), policy.mode()),
-                    policy.sharedLives(), policy.maxRetries());
+                    policy.sharedLives(), policy.maxRetries(), policy.retryDelayMillis());
             build();
             return;
         }
 
         if (slot == SHARED_LIVES_SLOT) {
             session.checkpointPolicy = new DungeonCheckpointPolicy(policy.mode(), !policy.sharedLives(),
-                    policy.maxRetries());
+                    policy.maxRetries(), policy.retryDelayMillis());
             build();
             return;
         }
 
         if (slot == MAX_RETRIES_SLOT) {
             int updated = policy.maxRetries() + (int) delta(event.getClick(), 1, 1);
-            session.checkpointPolicy = new DungeonCheckpointPolicy(policy.mode(), policy.sharedLives(), updated);
+            session.checkpointPolicy = new DungeonCheckpointPolicy(policy.mode(), policy.sharedLives(), updated,
+                    policy.retryDelayMillis());
+            build();
+            return;
+        }
+
+        if (slot == RETRY_DELAY_SLOT) {
+            long updated = policy.retryDelayMillis() + (long) delta(event.getClick(), 1, 5) * 1000L;
+            session.checkpointPolicy = new DungeonCheckpointPolicy(policy.mode(), policy.sharedLives(),
+                    policy.maxRetries(), updated);
             build();
             return;
         }

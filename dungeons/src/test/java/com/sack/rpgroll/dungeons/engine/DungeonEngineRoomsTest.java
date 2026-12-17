@@ -1,7 +1,9 @@
 package com.sack.rpgroll.dungeons.engine;
 
+import com.sack.rpgroll.dungeons.core.CheckpointMode;
 import com.sack.rpgroll.dungeons.core.DungeonAction;
 import com.sack.rpgroll.dungeons.core.DungeonBounds;
+import com.sack.rpgroll.dungeons.core.DungeonCheckpointPolicy;
 import com.sack.rpgroll.dungeons.core.DungeonInstanceSpec;
 import com.sack.rpgroll.dungeons.core.DungeonDefinition;
 import com.sack.rpgroll.dungeons.core.DungeonLootEntry;
@@ -377,5 +379,102 @@ class DungeonEngineRoomsTest {
         assertEquals(EnterResult.OK_STARTED, fx.enter(def, player));
         assertEquals(EnterResult.OK_QUEUED, fx.enter(def, fx.player()));
         assertEquals(1, fx.engine.sessionsOf("crypt").size());
+    }
+
+    // ============ Respiro tras caer el grupo ============
+
+    @Test
+    void afterAWipeTheRoomWaitsBeforeItsCreaturesComeBack() {
+        DungeonDefinition def = fx.dungeon(room(DungeonRoomType.BOSS, "boss", List.of(),
+                wave("goblin", 1, 0, 0))).build();
+        Player leo = fx.player();
+        fx.enter(def, leo);
+        fx.fired.clear();
+
+        fx.engine.onPlayerDeath(leo, fx.session(def), def);
+
+        assertEquals(0, leo.getLocation().getX(), 1, "vuelve a la entrada en el momento");
+        fx.seconds(4);
+        assertEquals(1, fx.count("goblin"));
+        assertEquals(1, fx.count("boss"));
+        assertFalse(fx.fired.contains("ROOM_ENTER"));
+
+        fx.seconds(1);
+        assertEquals(2, fx.count("goblin"));
+        assertEquals(2, fx.count("boss"));
+        assertTrue(fx.fired.contains("ROOM_ENTER"));
+
+        fx.seconds(10);
+        assertEquals(2, fx.count("goblin"), "la sala empieza una sola vez");
+    }
+
+    @Test
+    void theRoomCannotBeClearedDuringTheRespite() {
+        DungeonObjective mechanism = new DungeonObjective(DungeonObjectiveType.ACTIVATE_MECHANISM, "", 1, Map.of());
+        DungeonDefinition def = fx.dungeon(room(DungeonRoomType.PUZZLE, null, List.of(mechanism))).build();
+        Player leo = fx.player();
+        fx.enter(def, leo);
+        DungeonSession session = fx.session(def);
+        fx.engine.onPlayerDeath(leo, session, def);
+
+        fx.engine.progressObjective(session, def, DungeonObjectiveType.ACTIVATE_MECHANISM, Map.of(), 1);
+
+        assertEquals(DungeonSessionState.RUNNING, session.state());
+        fx.seconds(5);
+        assertEquals(DungeonSessionState.COMPLETED, session.state());
+    }
+
+    @Test
+    void timeObjectivesDoNotCountDuringTheRespite() {
+        DungeonObjective survive = new DungeonObjective(DungeonObjectiveType.SURVIVE_TIME, "", 3, Map.of());
+        DungeonDefinition def = fx.dungeon(room(DungeonRoomType.EVENT, null, List.of(survive))).build();
+        Player leo = fx.player();
+        fx.enter(def, leo);
+        DungeonSession session = fx.session(def);
+        fx.engine.onPlayerDeath(leo, session, def);
+
+        fx.seconds(4);
+
+        assertEquals(0, session.getObjectiveProgress(0));
+    }
+
+    @Test
+    void withZeroDelayTheRoomStartsAtOnce() {
+        EngineFixture.Dungeon dungeon = fx.dungeon(room(DungeonRoomType.COMBAT, null, List.of(), wave("goblin", 1, 0, 0)));
+        dungeon.policy = new DungeonCheckpointPolicy(CheckpointMode.RESTART_ROOM, false, -1, 0);
+        DungeonDefinition def = dungeon.build();
+        fx.enter(def, player);
+
+        fx.engine.onPlayerDeath(player, fx.session(def), def);
+
+        assertEquals(2, fx.count("goblin"));
+    }
+
+    @Test
+    void dyingAgainDuringTheRespiteStartsItOver() {
+        DungeonDefinition def = fx.dungeon(room(DungeonRoomType.COMBAT, null, List.of(), wave("goblin", 1, 0, 0))).build();
+        fx.enter(def, player);
+        fx.engine.onPlayerDeath(player, fx.session(def), def);
+        fx.seconds(3);
+
+        fx.engine.onPlayerDeath(player, fx.session(def), def);
+
+        fx.seconds(4);
+        assertEquals(1, fx.count("goblin"));
+        fx.seconds(1);
+        assertEquals(2, fx.count("goblin"));
+    }
+
+    @Test
+    void theStayOfARestRoomCountsFromTheEndOfTheRespite() {
+        DungeonDefinition def = fx.dungeon(room(DungeonRoomType.REST, null, List.of())).build();
+        fx.enter(def, player);
+        DungeonSession session = fx.session(def);
+        fx.engine.onPlayerDeath(player, session, def);
+
+        fx.seconds(24);
+        assertEquals(DungeonSessionState.RUNNING, session.state());
+        fx.seconds(1);
+        assertEquals(DungeonSessionState.COMPLETED, session.state());
     }
 }

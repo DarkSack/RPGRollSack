@@ -471,6 +471,11 @@ public class DungeonEngine {
     // ============ Salas ============
 
     private void enterRoomAt(DungeonSession session, DungeonDefinition definition, int roomIndex) {
+        enterRoomAt(session, definition, roomIndex, 0);
+    }
+
+    /** @param delayMillis lo que espera el grupo en la entrada antes de que empiece la sala */
+    private void enterRoomAt(DungeonSession session, DungeonDefinition definition, int roomIndex, long delayMillis) {
 
         Optional<DungeonRoom> roomOpt = definition.roomAt(roomIndex);
 
@@ -488,6 +493,17 @@ public class DungeonEngine {
         for (Player player : onlinePartyMembers(session)) {
             player.teleport(entryLocation);
         }
+
+        if (delayMillis > 0) {
+            session.delayRoomStart(clock.getAsLong() + delayMillis);
+            showRetryCountdown(session);
+        } else {
+            startRoom(session, definition, room);
+        }
+    }
+
+    /** Acciones de entrada, jefe y primera oleada. */
+    private void startRoom(DungeonSession session, DungeonDefinition definition, DungeonRoom room) {
 
         fireDefinitionTrigger(definition, session, DungeonTrigger.ROOM_ENTER, room, null);
         fireRoomTrigger(definition, session, room, DungeonTrigger.ROOM_ENTER, null);
@@ -708,7 +724,7 @@ public class DungeonEngine {
 
     private void checkRoomCompletion(DungeonSession session, DungeonDefinition definition, DungeonRoom room) {
 
-        if (!session.currentRoomEntityIds().isEmpty() || session.pendingWaveIndex() >= 0
+        if (session.waitingToStart() || !session.currentRoomEntityIds().isEmpty() || session.pendingWaveIndex() >= 0
                 || clock.getAsLong() - session.roomEnteredAtMillis() < room.stayMillis()) {
             return;
         }
@@ -857,7 +873,7 @@ public class DungeonEngine {
 
         // Los mobs del intento anterior se van: si no, se sumaban a los del nuevo en cada reintento.
         cleanupEntities(session);
-        enterRoomAt(session, definition, targetRoomIndex);
+        enterRoomAt(session, definition, targetRoomIndex, policy.retryDelayMillis());
     }
 
     // ============ Cierre ============
@@ -1316,6 +1332,7 @@ public class DungeonEngine {
 
             // Cada paso puede cerrar la corrida o cambiar de sala: lo que sigue ya no vale para esta.
             int roomIndex = session.currentRoomIndex();
+            tickRetryDelay(session, definition, room);
             List<Runnable> steps = List.of(
                     () -> tickTimeObjectives(session, definition, room),
                     () -> tickStay(session, definition, room),
@@ -1333,13 +1350,35 @@ public class DungeonEngine {
         }
     }
 
+    /** Tras caer el grupo: avisa de cuánto queda y, al acabar el respiro, la sala vuelve a empezar. */
+    private void tickRetryDelay(DungeonSession session, DungeonDefinition definition, DungeonRoom room) {
+
+        if (!session.waitingToStart()) {
+            return;
+        }
+
+        if (clock.getAsLong() < session.roomStartsAtMillis()) {
+            showRetryCountdown(session);
+            return;
+        }
+
+        session.markRoomStarted();
+        startRoom(session, definition, room);
+    }
+
+    private void showRetryCountdown(DungeonSession session) {
+        long left = session.roomStartsAtMillis() - clock.getAsLong();
+        Component notice = lang.component("engine.retry", "seconds", (left + 999) / 1000);
+        onlinePartyMembers(session).forEach(player -> player.sendActionBar(notice));
+    }
+
     private void tickTimeObjectives(DungeonSession session, DungeonDefinition definition, DungeonRoom room) {
 
         boolean hasTimeObjective = room.objectives().stream()
                 .anyMatch(o -> o.type() == DungeonObjectiveType.SURVIVE_TIME
                         || o.type() == DungeonObjectiveType.RESIST_TIME);
 
-        if (!hasTimeObjective || session.isFullyWiped() || session.presentMembers().isEmpty()) {
+        if (session.waitingToStart() || !hasTimeObjective || session.isFullyWiped() || session.presentMembers().isEmpty()) {
             return;
         }
 
@@ -1350,7 +1389,7 @@ public class DungeonEngine {
     /** Salas sin nada que hacer (descanso, tesoro...): avisa de cuánto queda y pasa a la siguiente. */
     private void tickStay(DungeonSession session, DungeonDefinition definition, DungeonRoom room) {
 
-        if (room.stayMillis() <= 0) {
+        if (session.waitingToStart() || room.stayMillis() <= 0) {
             return;
         }
 

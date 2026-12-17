@@ -22,10 +22,12 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Container;
+import org.bukkit.entity.AbstractSkeleton;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Zombie;
 import org.bukkit.generator.structure.GeneratedStructure;
 import org.bukkit.generator.structure.StructurePiece;
 import org.bukkit.loot.LootTable;
@@ -195,6 +197,11 @@ public final class NaturalSites {
 
     public void onChunkUnload(Chunk chunk) {
         chunkCache.remove(new ChunkRef(chunk.getWorld().getUID(), Chunk.getChunkKey(chunk.getX(), chunk.getZ())));
+    }
+
+    /** Un guardián de una ruina despierta. */
+    boolean isGuardian(Entity entity) {
+        return owners.containsKey(entity.getUniqueId());
     }
 
     public void onGuardianDeath(LivingEntity entity) {
@@ -411,6 +418,14 @@ public final class NaturalSites {
         }
         guardian.setPersistent(false);
         guardian.setRemoveWhenFarAway(false);
+        // Si no, subían por la escalera y el sol despejaba la ruina por el jugador.
+        if (!spec.burnsInDay()) {
+            if (guardian instanceof Zombie zombie) {
+                zombie.setShouldBurnInDay(false);
+            } else if (guardian instanceof AbstractSkeleton skeleton) {
+                skeleton.setShouldBurnInDay(false);
+            }
+        }
         guardian.getPersistentDataContainer().set(guardianKey, PersistentDataType.STRING, site.key().asString());
         return guardian;
     }

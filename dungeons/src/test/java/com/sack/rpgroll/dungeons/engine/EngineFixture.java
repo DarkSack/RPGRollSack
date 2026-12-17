@@ -28,12 +28,16 @@ import com.sack.rpgroll.guilds.team.Team;
 import com.sack.rpgroll.guilds.team.TeamRole;
 import com.sack.rpgroll.mobs.core.MobDefinition;
 
+import io.papermc.paper.registry.RegistryAccess;
+
 import net.kyori.adventure.text.Component;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -51,6 +55,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Logger;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -61,6 +66,16 @@ import static org.mockito.Mockito.when;
 
 /** Motor real con el servidor y RPGRoll-Mobs simulados. Se cierra al acabar cada prueba. */
 final class EngineFixture implements AutoCloseable {
+
+    static {
+        // Attribute pide sus constantes al registro del servidor una sola vez, al cargarse la clase.
+        try (MockedStatic<RegistryAccess> access = mockStatic(RegistryAccess.class)) {
+            RegistryAccess registries = mock(RegistryAccess.class, i -> mock(Registry.class,
+                    call -> call.getMethod().getName().startsWith("getOrThrow") ? mock(Attribute.class) : null));
+            access.when(RegistryAccess::registryAccess).thenReturn(registries);
+            assertNotNull(Attribute.MAX_HEALTH);
+        }
+    }
 
     static final DungeonLootEntry PRIZE = new DungeonLootEntry(LootType.EXPERIENCE, null, 100, 100, 100,
             LootScope.PER_PLAYER);
@@ -240,6 +255,7 @@ final class EngineFixture implements AutoCloseable {
         DungeonDifficulty difficulty = DungeonDifficulty.defaultNormal();
         DungeonBounds bounds = DungeonBounds.none();
         DungeonReviveConfig revive = DungeonReviveConfig.none();
+        DungeonCheckpointPolicy policy = DungeonCheckpointPolicy.defaultPolicy();
         List<DungeonLootEntry> loot = List.of(PRIZE);
         DungeonInstanceSpec instance = null;
         String id = "crypt";
@@ -251,7 +267,7 @@ final class EngineFixture implements AutoCloseable {
         DungeonDefinition build() {
             DungeonDefinition definition = new DungeonDefinition(id, "misc", "Cripta", null, "", 1, 1, 1, 5, 0,
                     true, List.of(), at(0), bounds, rooms, List.of(difficulty),
-                    DungeonCheckpointPolicy.defaultPolicy(), revive, loot, Map.of(), instance);
+                    policy, revive, loot, Map.of(), instance);
             when(manager.get(id)).thenReturn(Optional.of(definition));
             return definition;
         }

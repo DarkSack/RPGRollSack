@@ -48,9 +48,11 @@ avoid:
 # Despiertan cuando un jugador entra en la ruina. Mientras vivan, los cofres de la ruina no se pueden
 # abrir, romper, vaciar con tolvas ni volar. Al morir el último, la ruina queda despejada.
 # Sin guardianes, la ruina no tiene cofres cerrados.
+# Los guardianes no se transforman (un zombi que cae al agua no pasa a ahogado) ni se hacen daño entre ellos.
 guardians:
   - entity: SKELETON                # una criatura vanilla (EntityType)
     amount: 3
+    burns-in-day: false             # true: arde al sol. Sin esta línea, no arde (zombis y esqueletos)
   - mob: forest_goblin              # una criatura de RPGRoll-Mobs...
     fallback: ZOMBIE                # ...y la vanilla que sale si no existe
     amount: 2

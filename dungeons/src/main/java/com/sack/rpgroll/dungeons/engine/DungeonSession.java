@@ -43,6 +43,9 @@ public class DungeonSession {
     private long waveStartedAtMillis;
     private int waveMobsRemaining = 0;
 
+    /** Cuándo vuelve a empezar la sala tras caer el grupo; 0 = ya empezó. */
+    private long roomStartsAtMillis;
+
     private int pendingWaveIndex = -1;
     private long pendingWaveAtMillis;
     private final Set<UUID> waveEntityIds = new HashSet<>();
@@ -208,6 +211,7 @@ public class DungeonSession {
 
     public void enterRoom(int roomIndex) {
         this.currentRoomIndex = roomIndex;
+        this.roomStartsAtMillis = 0;
         this.roomEnteredAtMillis = clock.getAsLong();
         this.activeWaveIndex = -1;
         this.waveMobsRemaining = 0;
@@ -216,6 +220,27 @@ public class DungeonSession {
         this.bossEntityId = null;
         this.objectiveProgress.clear();
         this.currentRoomEntityIds.clear();
+    }
+
+    // ============ Respiro tras caer el grupo (retry-delay) ============
+
+    public void delayRoomStart(long untilMillis) {
+        this.roomStartsAtMillis = untilMillis;
+    }
+
+    /** La sala aún no ha vuelto a empezar: sin criaturas, sin tiempo que cuente y sin poder superarse. */
+    public boolean waitingToStart() {
+        return roomStartsAtMillis > 0;
+    }
+
+    public long roomStartsAtMillis() {
+        return roomStartsAtMillis;
+    }
+
+    /** La sala empieza ahora: sus tiempos cuentan desde aquí. */
+    public void markRoomStarted() {
+        this.roomStartsAtMillis = 0;
+        this.roomEnteredAtMillis = clock.getAsLong();
     }
 
     // ============ Oleada en espera (delay-before) ============

@@ -191,6 +191,7 @@ public class DungeonDefinitionWriter {
         config.set("checkpoints.mode", policy.mode().name());
         config.set("checkpoints.shared-lives", policy.sharedLives());
         config.set("checkpoints.max-retries", policy.maxRetries());
+        config.set("checkpoints.retry-delay", policy.retryDelayMillis() + "ms");
     }
 
     private void writeRevive(YamlConfiguration config, DungeonReviveConfig revive) {

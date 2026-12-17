@@ -186,10 +186,11 @@ class NaturalParserTest {
                     fallback: ZOMBIE
                     amount: 2
                   - entity: SKELETON
+                    burns-in-day: true
                 """);
 
         assertEquals(List.of(new GuardianSpec("forest_goblin", null, "ZOMBIE", 2),
-                new GuardianSpec(null, "SKELETON", null, 1)), n.guardians());
+                new GuardianSpec(null, "SKELETON", null, 1, true)), n.guardians());
     }
 
     @Test
