@@ -17,6 +17,7 @@ import org.bukkit.entity.SmallFireball;
 import org.bukkit.entity.Zombie;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityShootBowEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
@@ -81,14 +82,18 @@ class AttackAnimationTest {
         }
     }
 
-    /** Los demás proyectiles no avisan al salir: se anima al acertar, como en los mobs de mobs/. */
+    /** Los demás proyectiles también avisan al salir: animar otra vez al acertar lo repetiría. */
     @Test
-    void otherProjectilesPlayItOnImpact() {
+    void otherProjectilesPlayItWhenLaunchedAndNotOnImpact() {
         Skeleton thrower = variantMob(Skeleton.class);
         SmallFireball ball = mock(SmallFireball.class);
         when(ball.getShooter()).thenReturn(thrower);
         try (MockedStatic<ModelsIntegration> models = mockStatic(ModelsIntegration.class)) {
             hit(ball);
+            models.verify(() -> ModelsIntegration.playAttack(any(), any()), never());
+            ProjectileLaunchEvent launch = mock(ProjectileLaunchEvent.class);
+            when(launch.getEntity()).thenReturn(ball);
+            hooks.onLaunch(launch);
             models.verify(() -> ModelsIntegration.playAttack(thrower, "attack"));
         }
     }

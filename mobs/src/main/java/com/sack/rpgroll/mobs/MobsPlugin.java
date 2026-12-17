@@ -17,6 +17,7 @@ import com.sack.rpgroll.mobs.integration.MobsPlaceholders;
 import com.sack.rpgroll.mobs.listener.MobAITask;
 import com.sack.rpgroll.mobs.listener.MobCombatListener;
 import com.sack.rpgroll.mobs.listener.MobReloadListener;
+import com.sack.rpgroll.mobs.listener.OwnMobTransformListener;
 import com.sack.rpgroll.mobs.listener.NaturalSpawnListener;
 import com.sack.rpgroll.mobs.rarity.MobRarityResolver;
 import com.sack.rpgroll.mobs.region.MobRegionManager;
@@ -139,6 +140,7 @@ public class MobsPlugin extends JavaPlugin {
         // vuelve sin estado de runtime: deja de cambiar de fase y de repartir
         // loot por contribución.
         getServer().getPluginManager().registerEvents(new MobReloadListener(engine), this);
+        getServer().getPluginManager().registerEvents(new OwnMobTransformListener(instanceService, mobManager), this);
 
         healthBars = new com.sack.rpgroll.mobs.healthbar.HealthBars(this);
         rarities = new com.sack.rpgroll.mobs.rarity.MobRarities(this, langManager, this::keepsSize);

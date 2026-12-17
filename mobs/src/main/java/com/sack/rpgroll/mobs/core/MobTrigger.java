@@ -15,8 +15,10 @@ public enum MobTrigger {
     HEALTH_THRESHOLD,
     /** La criatura explota (creepers con variante). */
     EXPLODE,
-    /** La criatura dispara un proyectil (arco, ballesta). */
+    /** La criatura dispara un proyectil (arco, ballesta, bola de fuego, tridente, poción…). */
     SHOOT,
+    /** Lanza un hechizo (invocador). */
+    CAST,
     /** Sale de su escondite ({@code hide.reveal}). */
     REVEAL,
     /** Se esconde. */

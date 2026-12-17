@@ -143,6 +143,20 @@ Nunca se queda congelada: al descargarse su zona o apagarse el plugin despierta,
 Qué criaturas no se tocan nunca está en `vanilla-entities.yml` (`protect: [TAMED, NAMED]`), y los límites generales, en
 `performance.yml`.
 
+Una criatura de `mobs/` (no una variante) no se convierte en otra vanilla: un zombi propio no se ahoga ni un esqueleto
+propio se congela. Para permitirlo, en su archivo:
+
+```yaml
+custom-data:
+  can-transform: true   # al convertirse deja de ser de RPGRoll: pierde su botín y su barra
+```
+
+## Cuándo salta una habilidad
+
+`SHOOT` vale para el arco y para todo lo que la criatura lanza (bola de fuego, bala de shulker, tridente, poción); `CAST`,
+para los hechizos del invocador; `ATTACK`, para el golpe, también el de un proyectil o el de los colmillos. Los demás:
+`SPAWN`, `DEATH`, `DAMAGED`, `PLAYER_ENTER_RANGE`, `PERIODIC`, `EXPLODE`, `HIDE` y `REVEAL`.
+
 ## Un modelo
 
 1. Guarda el `.bbmodel` en `models/` y pon su nombre, sin extensión, en `model.id` de la variante.

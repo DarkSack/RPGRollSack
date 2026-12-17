@@ -8,6 +8,7 @@ import com.sack.rpgroll.mobs.core.MobTrigger;
 import com.sack.rpgroll.mobs.core.MobWeakness;
 import com.sack.rpgroll.mobs.core.MobWeaknessType;
 import com.sack.rpgroll.mobs.engine.MobEngine;
+import com.sack.rpgroll.mobs.engine.ScriptedDamage;
 import com.sack.rpgroll.mobs.integration.ItemsIntegration;
 import com.sack.rpgroll.mobs.integration.ModelsIntegration;
 import com.sack.rpgroll.mobs.integration.MoneyIntegration;
@@ -24,6 +25,7 @@ import com.sack.rpgroll.mobs.registry.MobActionContext;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.EvokerFangs;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -37,7 +39,9 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.ExplosionPrimeEvent;
 import org.bukkit.event.entity.EntityShootBowEvent;
+import org.bukkit.event.entity.EntitySpellCastEvent;
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.inventory.ItemStack;
 
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
@@ -204,8 +208,8 @@ public final class VariantHooks implements Listener {
         if (attacker != null && event.getEntity() instanceof LivingEntity victim) {
             runtime.variantOf(attacker).ifPresent(variant -> {
                 run(MobTrigger.ATTACK, attacker, variant, victim);
-                // La flecha ya animó al salir del arco.
-                if (!(event.getDamager() instanceof Arrow)) {
+                // Los proyectiles y los colmillos ya animaron al salir.
+                if (event.getDamager() == attacker) {
                     ModelsIntegration.playAttack(attacker, variant.rules().animation("attack"));
                 }
             });
@@ -218,12 +222,29 @@ public final class VariantHooks implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onShoot(EntityShootBowEvent event) {
-        LivingEntity shooter = event.getEntity();
-        runtime.variantOf(shooter).ifPresent(variant -> {
-            run(MobTrigger.SHOOT, shooter, variant,
-                    shooter instanceof org.bukkit.entity.Mob mob ? mob.getTarget() : null);
-            ModelsIntegration.playAttack(shooter, variant.rules().animation("attack"));
+        release(MobTrigger.SHOOT, event.getEntity());
+    }
+
+    private void release(MobTrigger trigger, LivingEntity mob) {
+        runtime.variantOf(mob).ifPresent(variant -> {
+            run(trigger, mob, variant, mob instanceof org.bukkit.entity.Mob m ? m.getTarget() : null);
+            ModelsIntegration.playAttack(mob, variant.rules().animation("attack"));
         });
+    }
+
+    /** Lo que sale sin arco: bolas de fuego, balas de shulker, tridentes, pociones. Las flechas, en {@link #onShoot}. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onLaunch(ProjectileLaunchEvent event) {
+        Projectile projectile = event.getEntity();
+        if (!(projectile instanceof Arrow) && projectile.getShooter() instanceof LivingEntity shooter
+                && !projectile.getScoreboardTags().contains(ScriptedDamage.PROJECTILE_TAG)) {
+            release(MobTrigger.SHOOT, shooter);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onCast(EntitySpellCastEvent event) {
+        release(MobTrigger.CAST, event.getEntity());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -291,6 +312,9 @@ public final class VariantHooks implements Listener {
         }
         if (damager instanceof Projectile projectile && projectile.getShooter() instanceof LivingEntity shooter) {
             return shooter;
+        }
+        if (damager instanceof EvokerFangs fangs) {
+            return fangs.getOwner();
         }
         return null;
     }
