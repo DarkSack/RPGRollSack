@@ -3,6 +3,9 @@ package com.sack.rpgroll.traders;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sack.rpgroll.mobs.core.MobDefinition;
+import com.sack.rpgroll.mobs.core.MobParser;
+import com.sack.rpgroll.traders.model.BodyDef;
 import com.sack.rpgroll.traders.registry.TradeParser;
 import com.sack.rpgroll.traders.registry.TraderParser;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -34,6 +37,15 @@ class BundledContentTest {
 
     @Test
     void everyFileParsesAndReferencesExist() throws Exception {
+        Set<String> bodies = new HashSet<>();
+        for (Path p : files("bodies")) {
+            MobDefinition body = new MobParser().parse(yaml(p));
+            if (!p.getFileName().toString().startsWith("_")) {
+                bodies.add(body.id());
+                String model = body.model().modelEngineId();
+                assertTrue(Files.isRegularFile(RESOURCES.resolve("models/" + model + ".bbmodel")), model);
+            }
+        }
         Set<String> trades = new HashSet<>();
         for (Path p : files("trades")) {
             String id = new TradeParser().parse(yaml(p)).id();
@@ -47,6 +59,9 @@ class BundledContentTest {
             var t = new TraderParser().parse(yaml(p));
             if (!p.getFileName().toString().startsWith("_")) {
                 assertEquals(p.getFileName().toString(), t.id() + ".yml");
+                if (t.body().kind() == BodyDef.Kind.MOBS) {
+                    assertTrue(bodies.contains(t.body().value()), t.id() + " " + t.body());
+                }
                 assertTrue(trades.containsAll(t.tradeIds()), t.id() + " " + t.tradeIds());
             }
         }

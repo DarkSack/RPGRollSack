@@ -2,11 +2,17 @@ package com.sack.rpgroll.traders;
 
 import com.sack.rpgroll.common.command.BrigadierCommands;
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.common.quick.Things;
 import com.sack.rpgroll.common.resource.ResourceCopier;
 import com.sack.rpgroll.common.resource.ResourceFile;
 import com.sack.rpgroll.common.yaml.YamlLoader;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 import com.sack.rpgroll.licensing.LicenseGate;
+import com.sack.rpgroll.traders.body.Bodies;
+import com.sack.rpgroll.traders.body.Body;
+import com.sack.rpgroll.traders.body.MobsBody;
+import com.sack.rpgroll.traders.body.SkinBody;
+import com.sack.rpgroll.traders.body.VillagerBody;
 import com.sack.rpgroll.traders.command.TradersCommand;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.currency.Currencies;
@@ -18,9 +24,15 @@ import com.sack.rpgroll.traders.item.ItemCodec;
 import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.item.ItemMatcher;
 import com.sack.rpgroll.traders.listener.SessionListener;
+import com.sack.rpgroll.traders.listener.SummonListener;
+import com.sack.rpgroll.traders.listener.TraderBodyListener;
+import com.sack.rpgroll.traders.model.BodyDef;
 import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.pricing.QuoteBook;
+import com.sack.rpgroll.traders.registry.SpawnSettings;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
+import com.sack.rpgroll.traders.spawn.BukkitSpawnWorld;
+import com.sack.rpgroll.traders.spawn.TraderSpawnService;
 import com.sack.rpgroll.traders.stock.StockService;
 import com.sack.rpgroll.traders.storage.Database;
 import com.sack.rpgroll.traders.storage.Dialect;
@@ -34,11 +46,15 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.io.IOException;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Random;
 import java.util.logging.Level;
 
 public final class TradersPlugin extends JavaPlugin {
@@ -51,6 +67,8 @@ public final class TradersPlugin extends JavaPlugin {
     private TraderRegistry registry;
     private TradeEngine engine;
     private TradeTransactionService transactions;
+    private Bodies bodies;
+    private TraderSpawnService spawns;
     private volatile CurrencyAdapter currency = new NoCurrency();
 
     @Override
@@ -62,8 +80,9 @@ public final class TradersPlugin extends JavaPlugin {
         }
 
         ResourceCopier copier = new ResourceCopier(this);
-        copier.copyFiles(List.of(new ResourceFile("config.yml", "config.yml", true)));
-        copier.copyDirectories(List.of("traders", "trades"));
+        copier.copyFiles(List.of(new ResourceFile("config.yml", "config.yml", true),
+                new ResourceFile("spawn.yml", "spawn.yml", true)));
+        copier.copyDirectories(List.of("traders", "trades", "bodies", "models"));
         yaml = new YamlLoader(this);
         lang = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         YamlConfiguration config = yaml.loadConfig("config.yml");
@@ -93,10 +112,14 @@ public final class TradersPlugin extends JavaPlugin {
 
         registry = new TraderRegistry(this, yaml, getLogger());
         engine = new TradeEngine(registry, stock, () -> currency, items, getLogger());
+        SpawnSettings settings = spawnSettings();
+        bodies = createBodies();
+        spawns = new TraderSpawnService(registry, store, new BukkitSpawnWorld(bodies, lang), settings, clock,
+                new Random(), getLogger());
         reload();
 
         TradersServices services = new TradersServices(registry, engine, stock, quotes, transactions,
-                transactions.mailbox(), matcher, items, lang, store, () -> currency,
+                transactions.mailbox(), matcher, items, lang, store, () -> currency, spawns,
                 task -> getServer().getScheduler().runTask(this, task));
 
         // Economy y Vault registran sus servicios en su propio onEnable: se elige la moneda un tick después.
@@ -104,12 +127,24 @@ public final class TradersPlugin extends JavaPlugin {
             currency = Currencies.select(getServer().getPluginManager());
             transactions.currency(currency);
             getLogger().info("Moneda: " + currency.name() + ".");
+
+            // También un tick después: los cuerpos usan otros plugins y los mundos ya tienen que estar cargados.
+            spawns.load();
+            getServer().getScheduler().runTaskTimer(this, spawns::tick, 20L, 20L);
+            long every = settings.checkEvery().toSeconds() * 20;
+            getServer().getScheduler().runTaskTimer(this, spawns::naturalPass, every, every);
         });
 
         // Con la base caída, reconectar y guardar lo pendiente aunque nadie comercie.
         getServer().getScheduler().runTaskTimer(this, store::available, 600L, 600L);
 
         getServer().getPluginManager().registerEvents(new SessionListener(this, services), this);
+        getServer().getPluginManager().registerEvents(new TraderBodyListener(spawns,
+                (player, trader) -> new ShopMenu(player, services, trader, 0).open(), lang, clock), this);
+        getServer().getPluginManager().registerEvents(
+                new SummonListener(spawns, registry, matcher, lang, clock), this);
+        Things.summon(this, "comerciante", () -> registry.traders().stream().map(TraderDef::id).toList(),
+                (id, at) -> registry.trader(id).flatMap(t -> spawns.summon(t, at)).isPresent());
         TradersCommand command = new TradersCommand(services, this::reload, new TradersCommand.Menus() {
             @Override
             public void shop(Player player, TraderDef trader) {
@@ -133,11 +168,49 @@ public final class TradersPlugin extends JavaPlugin {
         getLogger().info("✔ RPGRoll-Traders habilitado. " + registry.traders().size() + " comerciante(s).");
     }
 
-    /** Registro e idioma. Base de datos, presupuestos y reservas se leen solo al arrancar. */
+    /** Los modelos, antes de que FreeMinecraftModels (que se habilita en STARTUP) lea su carpeta. */
+    @Override
+    public void onLoad() {
+        new ResourceCopier(this).copyDirectories(List.of("models"));
+        if (getServer().getPluginManager().getPlugin("RPGRoll-Mobs") == null) {
+            return;
+        }
+        try {
+            MobsBody.syncModels(new File(getDataFolder(), "models").toPath(), getDataFolder().toPath().getParent());
+        } catch (IOException | LinkageError e) {
+            getLogger().log(Level.WARNING, "✘ No se pudieron copiar los modelos a FreeMinecraftModels", e);
+        }
+    }
+
+    private Bodies createBodies() {
+        Map<BodyDef.Kind, Body> kinds = new EnumMap<>(BodyDef.Kind.class);
+        kinds.put(BodyDef.Kind.VILLAGER, new VillagerBody());
+        kinds.put(BodyDef.Kind.WANDERING, VillagerBody.WANDERING);
+        kinds.put(BodyDef.Kind.SKIN, new SkinBody(new File(getDataFolder(), "models/skins").toPath()));
+        if (getServer().getPluginManager().isPluginEnabled("RPGRoll-Mobs")) {
+            kinds.put(BodyDef.Kind.MOBS, MobsBody.create(getServer().getPluginManager().getPlugin("RPGRoll-Mobs"),
+                    new File(getDataFolder(), "bodies").toPath(), getLogger()));
+        }
+        return new Bodies(kinds, getLogger());
+    }
+
+    /** Un spawn.yml roto no tumba el plugin: se usan los valores de fábrica y se avisa. */
+    private SpawnSettings spawnSettings() {
+        try {
+            return SpawnSettings.parse(yaml.loadConfig("spawn.yml"));
+        } catch (IllegalArgumentException e) {
+            getLogger().warning("✘ " + e.getMessage() + ": se usan los valores de fábrica.");
+            return SpawnSettings.parse(new YamlConfiguration());
+        }
+    }
+
+    /** Registro, idioma y aparición. Base de datos, presupuestos y reservas se leen solo al arrancar. */
     private void reload() {
         lang.reload(yaml.loadConfig("config.yml").getString("language", "es"));
         registry.reload();
         engine.forgetWarnings();
+        bodies.reload();
+        spawns.reload(spawnSettings());
     }
 
     private Database openDatabase(ConfigurationSection storage) throws SQLException {
@@ -156,6 +229,9 @@ public final class TradersPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (spawns != null) {
+            spawns.shutdown();
+        }
         if (stock != null) {
             stock.releaseAll();
         }

@@ -19,11 +19,15 @@ permissions:
     default: op
     children:
       rpgtraders.admin.open: true
+      rpgtraders.admin.spawn: true
       rpgtraders.admin.restock: true
       rpgtraders.admin.audit: true
       rpgtraders.admin.reload: true
   rpgtraders.admin.open:
     description: Abrir un comerciante a un jugador (lo usan los NPC de RPGRoll-NPCs)
+    default: op
+  rpgtraders.admin.spawn:
+    description: Poner y quitar comerciantes en el mundo
     default: op
   rpgtraders.admin.restock:
     description: Reponer un comerciante o todos

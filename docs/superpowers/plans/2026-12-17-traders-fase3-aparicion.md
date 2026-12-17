@@ -232,3 +232,10 @@ comerciante ya no existe se queda en la base sin cuerpo, con aviso, y vuelve si 
 
 **Hecho cuando:** las pruebas pasan; en el banco un comerciante aparece solo, se abre con un clic, se va al caducar y
 tras un cierre en seco hay exactamente un cuerpo por permanente; y el goblin se ve con su modelo en el cliente.
+
+## Cambios al ejecutarlo (tareas 1 a 9)
+
+- Sin `ChunkLoadEvent`: `tick` ya repone cada segundo los cuerpos que falten en chunks cargados.
+- El clic izquierdo usa `PrePlayerAttackEntityEvent`: con un cuerpo invulnerable no llega a haber evento de daño.
+- Un cofre u otro contenedor se abre con normalidad aunque se lleve en la mano el ítem de un `SUMMONED`.
+- El goblin lleva el pico en la mano y no al hombro: ahí lo tapaba la oreja.

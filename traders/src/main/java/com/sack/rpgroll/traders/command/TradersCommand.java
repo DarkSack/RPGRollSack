@@ -22,8 +22,8 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
- * {@code /rpgtraders}: {@code menu} e {@code history} para el jugador; {@code open}, {@code restock}, {@code audit}
- * y {@code reload} para admins. Lo de todos los días se hace desde el menú, no escribiendo.
+ * {@code /rpgtraders}: {@code menu} e {@code history} para el jugador; {@code open}, {@code spawn},
+ * {@code despawn}, {@code restock}, {@code audit} y {@code reload} para admins. Lo de todos los días se hace desde el menú, no escribiendo.
  */
 public final class TradersCommand implements CommandExecutor, TabCompleter {
 
@@ -37,7 +37,9 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
     }
 
     private static final List<String> PLAYER = List.of("menu", "history");
-    private static final List<String> ADMIN = List.of("open", "restock", "audit", "reload");
+    private static final List<String> ADMIN = List.of("open", "spawn", "despawn", "restock", "audit", "reload");
+
+    private static final double DESPAWN_RADIUS = 5;
 
     private final TradersServices s;
     private final Runnable reload;
@@ -57,7 +59,7 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
-        if (ADMIN.contains(sub) && !sender.hasPermission("rpgtraders.admin." + sub)) {
+        if (ADMIN.contains(sub) && !sender.hasPermission(permission(sub))) {
             s.lang().send(sender, "general.no_permission");
             return true;
         }
@@ -65,6 +67,8 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
             case "menu" -> asPlayer(sender, menus::hub);
             case "history" -> asPlayer(sender, menus::history);
             case "open" -> open(sender, args);
+            case "spawn" -> spawn(sender, args);
+            case "despawn" -> asPlayer(sender, this::despawn);
             case "restock" -> restock(sender, args);
             case "audit" -> audit(sender, args);
             case "reload" -> {
@@ -73,12 +77,17 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
             }
             default -> {
                 s.lang().send(sender, "usage.player");
-                if (ADMIN.stream().anyMatch(a -> sender.hasPermission("rpgtraders.admin." + a))) {
+                if (ADMIN.stream().anyMatch(a -> sender.hasPermission(permission(a)))) {
                     s.lang().send(sender, "usage.admin");
                 }
             }
         }
         return true;
+    }
+
+    /** Quien puede poner comerciantes puede quitarlos. */
+    private static String permission(String sub) {
+        return "rpgtraders.admin." + (sub.equals("despawn") ? "spawn" : sub);
     }
 
     private void asPlayer(CommandSender sender, Consumer<Player> action) {
@@ -117,6 +126,29 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
             return;
         }
         asPlayer(sender, p -> menus.shop(p, trader.get()));
+    }
+
+    /** {@code spawn <comerciante> [temp]}: donde está el admin y mirando como él. */
+    private void spawn(CommandSender sender, String[] args) {
+        if (args.length < 2) {
+            s.lang().send(sender, "usage.admin");
+            return;
+        }
+        boolean temp = args.length >= 3 && args[2].equalsIgnoreCase("temp");
+        trader(sender, args[1]).ifPresent(t -> asPlayer(sender, p -> {
+            boolean placed = (temp ? s.spawns().summon(t, p.getLocation()) : s.spawns().place(t, p.getLocation()))
+                    .isPresent();
+            s.lang().send(p, !placed ? "admin.spawn_failed" : temp ? "admin.spawned_temp" : "admin.spawned",
+                    "trader", t.displayName());
+        }));
+    }
+
+    private void despawn(Player player) {
+        s.spawns().nearest(player.getLocation(), DESPAWN_RADIUS).ifPresentOrElse(i -> {
+            s.spawns().despawn(i.id());
+            s.lang().send(player, "admin.despawned", "trader",
+                    s.registry().trader(i.traderId()).map(TraderDef::displayName).orElse(i.traderId()));
+        }, () -> s.lang().send(player, "admin.despawn_none"));
     }
 
     private void restock(CommandSender sender, String[] args) {
@@ -166,14 +198,14 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 1) {
             return filter(Stream.concat(PLAYER.stream(),
-                    ADMIN.stream().filter(a -> sender.hasPermission("rpgtraders.admin." + a))).toList(), args[0]);
+                    ADMIN.stream().filter(a -> sender.hasPermission(permission(a)))).toList(), args[0]);
         }
         String sub = args[0].toLowerCase(Locale.ROOT);
-        if (!ADMIN.contains(sub) || !sender.hasPermission("rpgtraders.admin." + sub)) {
+        if (!ADMIN.contains(sub) || !sender.hasPermission(permission(sub))) {
             return List.of();
         }
         List<String> ids = s.registry().traders().stream().map(TraderDef::id).toList();
-        if (args.length == 2 && sub.equals("open")) {
+        if (args.length == 2 && (sub.equals("open") || sub.equals("spawn"))) {
             return filter(ids, args[1]);
         }
         if (args.length == 2 && sub.equals("restock")) {
@@ -183,6 +215,9 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 2 && sub.equals("audit")) {
             return filter(List.of("tx"), args[1]);
+        }
+        if (args.length == 3 && sub.equals("spawn")) {
+            return filter(List.of("temp"), args[2]);
         }
         if (args.length == 3 && sub.equals("open")) {
             return filter(List.copyOf(playerNames.get()), args[2]);

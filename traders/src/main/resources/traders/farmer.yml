@@ -8,3 +8,9 @@ stock:
   scope: PLAYER
   restock: { every: 1d }
 trades: [farmer_wheat]
+body: "villager:farmer"
+spawn:
+  type: BIOME
+  biomes: [plains, sunflower_plains, meadow]
+  hours: "06:00-18:00"
+  rarity: common

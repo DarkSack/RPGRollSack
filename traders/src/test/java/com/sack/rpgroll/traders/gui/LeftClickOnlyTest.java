@@ -44,7 +44,8 @@ class LeftClickOnlyTest {
         MutableClock clock = new MutableClock();
         TradersServices services = new TradersServices(null, null,
                 new StockService(new MemoryTradeStore(), clock, Duration.ofSeconds(15)),
-                new QuoteBook(clock, Duration.ofSeconds(30)), transactions, null, null, null, lang, null, null, Runnable::run);
+                new QuoteBook(clock, Duration.ofSeconds(30)), transactions, null, null, null, lang, null, null, null,
+                Runnable::run);
         try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
             bukkit.when(() -> Bukkit.createInventory(any(InventoryHolder.class), anyInt(), any(Component.class)))
                     .thenReturn(mock(Inventory.class));

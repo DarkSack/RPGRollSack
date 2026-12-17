@@ -13,6 +13,8 @@ import com.sack.rpgroll.traders.fakes.Fixtures;
 import com.sack.rpgroll.traders.fakes.MemoryTradeStore;
 import com.sack.rpgroll.traders.gui.TradersServices;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
+import com.sack.rpgroll.traders.spawn.TraderInstance;
+import com.sack.rpgroll.traders.spawn.TraderSpawnService;
 import com.sack.rpgroll.traders.stock.StockService;
 import com.sack.rpgroll.traders.storage.JournalRow;
 import com.sack.rpgroll.traders.storage.JournalState;
@@ -25,6 +27,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.logging.Logger;
 
@@ -32,13 +35,14 @@ class TradersCommandTest {
 
     final LangManager lang = mock(LangManager.class);
     final StockService stock = mock(StockService.class);
+    final TraderSpawnService spawns = mock(TraderSpawnService.class);
     final MemoryTradeStore store = new MemoryTradeStore();
     final TraderRegistry registry = new TraderRegistry(
             () -> List.of(Fixtures.trader("cave_goblin"), Fixtures.trader("blacksmith"), Fixtures.trader("farmer")),
             () -> List.of(Fixtures.trade("cave_goblin_iron"), Fixtures.trade("blacksmith_pickaxe"),
                     Fixtures.trade("farmer_wheat")), Logger.getAnonymousLogger());
     final TradersServices services = new TradersServices(registry, null, stock, null, null, null, null, null, lang,
-            store, null, Runnable::run);
+            store, null, spawns, Runnable::run);
     final TradersCommand.Menus menus = mock(TradersCommand.Menus.class);
     final Player bob = mock(Player.class);
     final TradersCommand command = new TradersCommand(services, () -> { }, menus,
@@ -97,7 +101,7 @@ class TradersCommandTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"open", "restock", "audit", "reload"})
+    @ValueSource(strings = {"open", "spawn", "despawn", "restock", "audit", "reload"})
     void subcommandsNeedTheirPermission(String sub) {
         Player player = mock(Player.class);
         when(player.hasPermission("rpgtraders.use")).thenReturn(true);
@@ -127,6 +131,52 @@ class TradersCommandTest {
         CommandSender admin = admin();
         run(admin, "audit", "tx", UUID.randomUUID().toString());
         verify(lang).send(admin, "general.storage_error");
+    }
+
+    final TraderInstance placed = new TraderInstance(UUID.randomUUID(), "farmer", "world", 0, 64, 0, 0, 0, 0);
+
+    Player adminPlayer() {
+        Player player = mock(Player.class);
+        when(player.hasPermission(anyString())).thenReturn(true);
+        return player;
+    }
+
+    @Test
+    void spawnNeedsAPlayerAndAKnownTrader() {
+        CommandSender admin = admin();
+        run(admin, "spawn", "farmer");
+        verify(lang).send(admin, "general.player_only");
+        run(admin, "spawn", "nope");
+        verify(lang).send(admin, "general.unknown_trader", "trader", "nope");
+        verify(spawns, never()).place(any(), any());
+    }
+
+    @Test
+    void spawnPermanentTemporaryOrFails() {
+        var farmer = registry.trader("farmer").orElseThrow();
+        Player player = adminPlayer();
+        when(spawns.place(any(), any())).thenReturn(Optional.of(placed));
+        when(spawns.summon(any(), any())).thenReturn(Optional.of(placed));
+        run(player, "spawn", "farmer");
+        verify(lang).send(player, "admin.spawned", "trader", farmer.displayName());
+        run(player, "spawn", "farmer", "temp");
+        verify(lang).send(player, "admin.spawned_temp", "trader", farmer.displayName());
+        when(spawns.place(any(), any())).thenReturn(Optional.empty());
+        run(player, "spawn", "farmer");
+        verify(lang).send(player, "admin.spawn_failed", "trader", farmer.displayName());
+    }
+
+    @Test
+    void despawnSaysWhichOrThatThereIsNone() {
+        Player player = adminPlayer();
+        when(spawns.nearest(any(), org.mockito.ArgumentMatchers.anyDouble())).thenReturn(Optional.empty());
+        run(player, "despawn");
+        verify(lang).send(player, "admin.despawn_none");
+        when(spawns.nearest(any(), org.mockito.ArgumentMatchers.anyDouble())).thenReturn(Optional.of(placed));
+        run(player, "despawn");
+        verify(spawns).despawn(placed.id());
+        verify(lang).send(player, "admin.despawned", "trader",
+                registry.trader("farmer").orElseThrow().displayName());
     }
 
     @Test

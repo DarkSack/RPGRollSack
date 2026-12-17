@@ -10,3 +10,12 @@ stock:
   scope: PLAYER
   restock: { every: 120m }
 trades: [cave_goblin_iron]
+body: "mobs:goblin_veta"
+fallback-body: "villager:mason"
+spawn:
+  type: UNDERGROUND
+  environments: [NORMAL]
+  y-min: -40
+  y-max: 30
+  rarity: uncommon
+  lifetime: 20m

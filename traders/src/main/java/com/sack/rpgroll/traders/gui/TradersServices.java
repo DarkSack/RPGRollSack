@@ -7,6 +7,7 @@ import com.sack.rpgroll.traders.item.ItemMatcher;
 import com.sack.rpgroll.traders.item.PlayerTradeInventory;
 import com.sack.rpgroll.traders.pricing.QuoteBook;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
+import com.sack.rpgroll.traders.spawn.TraderSpawnService;
 import com.sack.rpgroll.traders.stock.StockService;
 import com.sack.rpgroll.traders.storage.TradeStore;
 import com.sack.rpgroll.traders.trade.Mailbox;
@@ -26,7 +27,7 @@ import java.util.logging.Logger;
 public record TradersServices(TraderRegistry registry, TradeEngine engine, StockService stock, QuoteBook quotes,
                               TradeTransactionService transactions, Mailbox mailbox, ItemMatcher matcher,
                               ItemFactory items, LangManager lang, TradeStore store,
-                              Supplier<CurrencyAdapter> currency, Executor main) {
+                              Supplier<CurrencyAdapter> currency, TraderSpawnService spawns, Executor main) {
 
     private static final Logger LOG = Logger.getLogger("RPGRoll-Traders");
 

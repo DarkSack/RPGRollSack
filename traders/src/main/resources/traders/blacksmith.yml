@@ -8,3 +8,6 @@ stock:
   scope: TRADER
   restock: { every: 60m }
 trades: [blacksmith_pickaxe]
+body: "villager:toolsmith"
+spawn:
+  type: PERMANENT

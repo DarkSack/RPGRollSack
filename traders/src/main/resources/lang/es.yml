@@ -10,8 +10,13 @@ admin:
     &7Dinero: &f{money}
     &7Último cambio: &f{time}
   audit_not_found: "&cNo hay ninguna transacción {tx}."
+  despawn_none: "&cNo hay ningún comerciante a 5 bloques."
+  despawned: "&a{trader} quitado."
   restocked: "&a{trader} repuesto para todos."
   restocked_all: "&aTodos los comerciantes repuestos."
+  spawn_failed: "&cNo se pudo poner {trader}: lo impide otro plugin, o su cuerpo lo pone un NPC."
+  spawned: "&a{trader} puesto aquí. Para quitarlo: /rpgtraders despawn"
+  spawned_temp: "&a{trader} puesto aquí por un rato."
 confirm:
   amount: "&eQuiero {times}"
   cancel: "&cVolver"
@@ -81,9 +86,17 @@ shop:
   title: "{trader}"
   you_get: "&7Recibes:"
   you_give: "&7Entregas:"
+trader:
+  appeared: "&7Ha llegado {trader}&7 cerca de aquí."
+  left: "{trader}&7 se ha ido."
+  says: "{trader}&8: &f{line}"
+  summon_cooldown: "&c{trader}&c no vendrá otra vez tan pronto. Faltan {minutes} min."
+  summon_not_here: "&c{trader}&c no puede venir aquí o ahora."
 usage:
   admin: |-
     &e/rpgtraders open <comerciante> [jugador]
+    &e/rpgtraders spawn <comerciante> [temp]
+    &e/rpgtraders despawn
     &e/rpgtraders restock <comerciante|all>
     &e/rpgtraders audit tx <id>
     &e/rpgtraders reload
