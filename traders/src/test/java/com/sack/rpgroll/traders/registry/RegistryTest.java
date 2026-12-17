@@ -3,6 +3,7 @@ package com.sack.rpgroll.traders.registry;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sack.rpgroll.traders.model.BodyDef;
 import com.sack.rpgroll.traders.model.Direction;
 import com.sack.rpgroll.traders.model.ItemRef;
 import com.sack.rpgroll.traders.model.ItemStackDef;
@@ -29,7 +30,8 @@ class RegistryTest {
     }
 
     static TraderDef trader(String id, List<String> trades) {
-        return new TraderDef(id, id, "oficio", null, 1, new StockRule(StockScope.PLAYER, null), trades, Map.of());
+        return new TraderDef(id, id, "oficio", null, 1, new StockRule(StockScope.PLAYER, null), trades, Map.of(),
+                BodyDef.PLAIN, BodyDef.PLAIN, null);
     }
 
     @Test

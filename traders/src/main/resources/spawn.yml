@@ -1,0 +1,44 @@
+# Aparición de los comerciantes: lo común a todos. Lo de cada uno va en el bloque spawn: de su archivo de traders/.
+# Se recarga con /rpgtraders reload (check-every pide reiniciar).
+
+# false = ninguno aparece solo. Los puestos con /rpgtraders spawn y los invocados siguen funcionando.
+enabled: true
+
+# Cada cuánto se intenta, y qué probabilidad tiene cada jugador conectado en cada intento (0.0 a 1.0).
+check-every: 60s
+chance: 0.10
+
+# A cuántos bloques del jugador aparece. Nunca carga ni genera terreno para buscarle sitio.
+distance: { min: 16, max: 48 }
+# Cuántos sitios al azar se prueban en cada intento.
+attempts: 12
+
+# Cuánto se queda un comerciante que no dice su propio lifetime.
+default-lifetime: 20m
+# Tras aparecerle uno a un jugador, cuánto tarda en poder aparecerle otro.
+player-cooldown: 20m
+
+# Máximo de comerciantes de paso a la vez. Los puestos por un admin no cuentan.
+limits:
+  global: 20
+  per-world: 8
+  # Como mucho `in-radius` en `radius` bloques a la redonda.
+  radius: 128
+  in-radius: 1
+
+# Peso de cada rareza: con 100 y 40, sale el común dos veces y media más que el poco común. 0 = nunca sale.
+# Puedes añadir las tuyas y usarlas en spawn.rarity.
+rarities:
+  common: 100
+  uncommon: 40
+  rare: 12
+  epic: 3
+  legendary: 1
+
+# Avisa en el chat a los jugadores que estén a estos bloques cuando llega o se va uno de paso. 0 = sin aviso.
+announce-radius: 48
+
+# Sonido y partícula al llegar y al irse (nombres de Minecraft). Vacío = nada.
+effects:
+  appear: { sound: entity.wandering_trader.yes, particle: happy_villager }
+  leave: { sound: entity.wandering_trader.disappeared, particle: cloud }

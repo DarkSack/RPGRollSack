@@ -1,6 +1,7 @@
 package com.sack.rpgroll.traders.registry;
 
 import com.sack.rpgroll.common.content.ContentParser;
+import com.sack.rpgroll.traders.model.BodyDef;
 import com.sack.rpgroll.traders.model.StockRule;
 import com.sack.rpgroll.traders.model.StockScope;
 import com.sack.rpgroll.traders.model.TraderDef;
@@ -15,7 +16,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Lee {@code traders/<id>.yml}. Lo que la fase 2 no usa (body, spawn, services) se ignora. */
+/** Lee {@code traders/<id>.yml}. Lo que todavía no se usa (services) se ignora. */
 public final class TraderParser implements ContentParser<TraderDef> {
 
     private static final Pattern DURATION = Pattern.compile("(\\d+)\\s*([smhd])");
@@ -42,9 +43,21 @@ public final class TraderParser implements ContentParser<TraderDef> {
                 dialogue.put(key, d.getStringList(key));
             }
         }
+        BodyDef fallback = body(c, "fallback-body", BodyDef.PLAIN, id);
+        ConfigurationSection spawn = c.getConfigurationSection("spawn");
         return new TraderDef(id, c.getString("display-name", id), c.getString("category", "oficio"),
                 c.getString("faction"), level, new StockRule(scope, restock),
-                c.getStringList("trades").stream().map(s -> s.toLowerCase(Locale.ROOT)).toList(), dialogue);
+                c.getStringList("trades").stream().map(s -> s.toLowerCase(Locale.ROOT)).toList(), dialogue,
+                body(c, "body", fallback, id), fallback, spawn == null ? null : SpawnParser.parse(id, spawn));
+    }
+
+    private static BodyDef body(YamlConfiguration c, String field, BodyDef fallback, String id) {
+        String raw = c.getString(field);
+        try {
+            return raw == null ? fallback : BodyDef.parse(raw);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(id + ": " + field + " " + e.getMessage(), e);
+        }
     }
 
     /** {@code 30s}, {@code 120m}, {@code 2h}, {@code 1d}; mayor que cero. */

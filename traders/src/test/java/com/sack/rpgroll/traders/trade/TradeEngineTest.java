@@ -74,7 +74,8 @@ class TradeEngineTest {
     @Test
     void unknownItemRefIsBroken() {
         traders.add(new TraderDef("x", "x", "oficio", null, 1, Fixtures.trader("farmer").stock(), List.of("broken"),
-                java.util.Map.of()));
+                java.util.Map.of(), com.sack.rpgroll.traders.model.BodyDef.PLAIN,
+                com.sack.rpgroll.traders.model.BodyDef.PLAIN, null));
         TradeEngine engine = engine(new FakeCurrency());
         assertEquals(OfferState.BROKEN, engine.offers(player, registry.trader("x").orElseThrow()).get(0).state());
     }

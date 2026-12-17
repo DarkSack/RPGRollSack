@@ -33,3 +33,51 @@ stock:
 
 # Intercambios que ofrece, por id de la carpeta trades/. Un id que no existe se salta con un aviso.
 trades: [cave_goblin_iron, blacksmith_pickaxe]
+
+# Cómo se ve en el mundo:
+#   villager:<profesión>  un aldeano (none, farmer, toolsmith, mason, librarian...)
+#   wandering             el comerciante errante
+#   skin:<archivo>        un maniquí con la skin de models/skins/<archivo>.yml
+#   mobs:<id>             un mob de RPGRoll-Mobs, o de la carpeta bodies/ de este plugin (necesita RPGRoll-Mobs;
+#                         el modelo, además, FreeMinecraftModels)
+#   npc:<id>              nada: lo abre un NPC de RPGRoll-NPCs con COMMAND: rpgtraders open <id> {player}
+body: "skin:ejemplo"
+# El que se usa si el de arriba no se puede poner. Sin esta línea, un aldeano sin oficio.
+fallback-body: "villager:toolsmith"
+
+# Cómo aparece. Sin este bloque solo se abre con /rpgtraders open o con /rpgtraders spawn.
+spawn:
+  # PERMANENT    solo donde lo ponga un admin con /rpgtraders spawn
+  # WANDERING    en superficie, cerca de un jugador
+  # BIOME        igual, pero pide biomes
+  # DIMENSION    igual, pero pide environments
+  # UNDERGROUND  en cuevas, a oscuras o no según max-light
+  # STRUCTURE    dentro de una estructura de Minecraft; pide structures
+  # TEMPORARY    solo con /rpgtraders spawn <id> temp o /invocar comerciante:<id>
+  # SUMMONED     al usar un ítem; pide summon.item
+  # DUNGEON, EVENT y PLAYER_RUN todavía no aparecen solos.
+  type: WANDERING
+
+  # Rareza: su peso está en spawn.yml.
+  rarity: uncommon
+  # Cuánto se queda. Sin esta línea, default-lifetime de spawn.yml.
+  lifetime: 20m
+
+  # Condiciones. Todas son opcionales y sirven con cualquier tipo; tienen que cumplirse todas.
+  worlds: [world]
+  environments: [NORMAL]              # NORMAL, NETHER, THE_END
+  biomes: [plains, minecraft:meadow]
+  structures: [village_plains]
+  y-min: 50
+  y-max: 200
+  max-light: 15                       # 0 a 15; 15 = cualquier luz
+  hours: "06:00-18:00"                # hora del juego; puede cruzar la medianoche
+  days: [FRIDAY, SATURDAY]            # día real, del reloj del servidor
+  weather: [CLEAR]                    # CLEAR, RAIN, THUNDER
+  permission: mi.permiso              # lo tiene que tener el jugador al que se le aparece
+  min-players: 1                      # jugadores conectados
+
+  # Solo con type SUMMONED: el ítem que lo llama (se gasta) y cada cuánto puede usarlo cada jugador.
+  summon:
+    item: minecraft:emerald_block
+    cooldown: 1h
