@@ -26,7 +26,7 @@ def fixed(value, length):
     return [(0, value), (length, value)]
 
 
-def ambusher(name, bones, mats, hitbox, idle, walk, attack, pose=None):
+def ambusher(name, bones, mats, hitbox, idle, walk, attack, pose=None, scale=1.0):
     """idle, walk y attack: (segundos, pistas). pose: giros que el cuerpo lleva siempre, también al salir y al morir."""
     pose = pose or {}
 
@@ -37,7 +37,7 @@ def ambusher(name, bones, mats, hitbox, idle, walk, attack, pose=None):
         return Anim(length, loop, full, smooth=smooth)
 
     root = Bone('root', (0, 0, 0), [], [Bone('frame', (0, 6, 0), [], bones)])
-    return Creature(f'rpgroll_{name}', [root], mats, hitbox=hitbox, density=1.0, anims={
+    return Creature(f'rpgroll_{name}', [root], mats, hitbox=hitbox, density=1.0, scale=scale, anims={
         'idle': anim(idle[0], 'loop', idle[1]),
         'walk': anim(walk[0], 'loop', walk[1]),
         'attack': anim(attack[0], 'once', attack[1]),
@@ -151,7 +151,8 @@ def skeleton(name, mats, head=(), body=(), arm=None, leg=None, size=(0.6, 1.99))
 def spider(name, mats, head=(), abdomen=(), thorax=(), moving=(), bite=None):
     """Materiales: shell, dark, joint y eyes. moving: huesos que cuelgan del abdomen; bite: sus pistas al morder."""
     mats = {'fang': material('bone', ramp('#5a5248', '#a89c88', '#e0d6c0')), **mats}
-    # La cabeza tapa entera la de la araña vanilla a escala 0,7: sus ojos se dibujan aunque sea invisible.
+    # Dibujada para una araña a 0,7 y agrandada al final: FMM encoge el modelo con la criatura, y la cabeza tiene que
+    # tapar la vanilla a cualquier escala, porque sus ojos se ven aunque sea invisible.
     skull = [cube('skull', (0, 6.4, -5.2), (7.6, 7, 7.4), 'shell'), cube('brow', (0, 9.8, -6), (8.2, 1.6, 5.6), 'dark'),
              *twin(cube('eye', (1.7, 7.4, -9), (1.7, 1.7, 0.5), 'eyes')), *twin(cube('eye', (3.2, 8.4, -8.9), (1, 1, 0.5), 'eyes')),
              *twin(cube('eye', (0.8, 5.6, -9), (0.9, 0.9, 0.5), 'eyes')),
@@ -178,7 +179,7 @@ def spider(name, mats, head=(), abdomen=(), thorax=(), moving=(), bite=None):
             out[bone] = {'rot': [(t, (0, turn + r[1], max(0, l[2]) * s)) for (t, r), (_, l) in zip(turns, lifts)]}
         return out
 
-    return ambusher(name, bones, mats, (1.0, 0.65), pose=pose,
+    return ambusher(name, bones, mats, (1.0, 0.65), pose=pose, scale=1 / 0.7,
                     idle=(2.6, {'body': {'pos': wave(2.6, (0, 0.35, 0))}, 'abdomen': {'rot': wave(2.6, (3, 0, 0))}}),
                     walk=(0.6, {**gait(0.6, 16, 12), 'body': {'pos': wave(0.6, (0, 0.3, 0), times=2)},
                                 'abdomen': {'rot': wave(0.6, (2, 4, 0))}}),

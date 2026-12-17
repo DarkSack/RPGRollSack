@@ -68,7 +68,7 @@ random-size:
   # Los mobs de RPGRoll también (salvo jefes y los que tengan custom-data random-size: "false").
   # Su tamaño se multiplica sobre el scale de su modelo, y su daño propio sigue a stats.damage.
   rpgroll-mobs: true
-  # Los que llevan modelo 3D (FreeMinecraftModels) no cambian: el modelo no sigue al tamaño.
+  # Los que llevan modelo 3D (FreeMinecraftModels) no cambian, aunque el modelo sí puede seguir al tamaño.
   rpgroll-modeled: false
   # Mundos donde no se aplica (por nombre).
   disabled-worlds: [lobby, creativo, arena]

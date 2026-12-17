@@ -194,8 +194,8 @@ Una criatura que embosca necesita `hide` (en bucle, encogida a escala 0,01 para 
 (0,6 s, creciendo). Desde FreeMinecraftModels 2.14 esas animaciones van encima de `idle` y `walk`, multiplicando escalas: lo
 que `idle` encoge no lo agranda `hide`, salvo con la opción **Override** de Blockbench.
 
-El modelo no sigue al atributo `scale`, así que ni el tamaño aleatorio ni las rarezas cambian el de una variante con modelo
-(salvo con `random-size.rpgroll-modeled: true`).
+El modelo crece y encoge con el atributo `scale`: con `stats: {scale: 0.7}` se ve a 0,7 de como lo dibujaste. El tamaño
+aleatorio y las rarezas no tocan el de una variante con modelo, salvo con `random-size.rpgroll-modeled: true`.
 
 El de un slime o un cubo de magma se dibuja al tamaño 2 (un bloque): el plugin lo agranda o encoge con el de la criatura.
 Un shulker se pega a paredes y techos y su modelo no se da la vuelta: hazlo igual por arriba que por abajo.

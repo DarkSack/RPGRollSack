@@ -10,7 +10,7 @@ spawn:
   replacement_chance: 0.08
   reasons: [NATURAL]
 stats:
-  scale: 0.7                    # su modelo tapa así los ojos de la araña vanilla: no la agrandes
+  scale: 0.7                    # así cabe en el bloque con el que se tapa
 traits: [ambush]
 hide:                           # lo demás, en traits/ambush.yml
   disguise: [DEEPSLATE_REDSTONE_ORE]

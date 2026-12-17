@@ -322,7 +322,7 @@ public class MobsPlugin extends JavaPlugin {
         overhaul.runtime().rescan();
     }
 
-    /** Una variante con modelo conserva su tamaño (el modelo no lo sigue), salvo {@code random-size.rpgroll-modeled}. */
+    /** Una variante con modelo conserva su tamaño, salvo {@code random-size.rpgroll-modeled}. */
     private boolean keepsSize(org.bukkit.entity.LivingEntity entity) {
         return overhaul != null && !randomSize.rpgrollModeled() && overhaul.runtime().variantOf(entity)
                 .filter(variant -> variant.model().modelEngineId() != null).isPresent();

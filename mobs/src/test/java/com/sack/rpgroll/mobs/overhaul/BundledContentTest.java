@@ -260,6 +260,27 @@ class BundledContentTest {
         }
     }
 
+    /** Los ojos de la araña vanilla brillan aunque sea invisible: la cabeza del modelo tiene que tapar la suya entera. */
+    @Test
+    void spiderHeadsCoverTheVanillaEyes() throws Exception {
+        for (VariantDefinition v : VARIANTS) {
+            if (!v.entityType().endsWith("SPIDER")) {
+                continue;
+            }
+            Path model = RESOURCES.resolve("models/" + v.model().modelEngineId() + ".bbmodel");
+            boolean covered = false;
+            for (var element : JsonParser.parseString(Files.readString(model)).getAsJsonObject().getAsJsonArray("elements")) {
+                var from = element.getAsJsonObject().getAsJsonArray("from");
+                var to = element.getAsJsonObject().getAsJsonArray("to");
+                covered |= element.getAsJsonObject().get("name").getAsString().startsWith("skull")
+                        && from.get(0).getAsDouble() < -4 && to.get(0).getAsDouble() > 4
+                        && from.get(1).getAsDouble() < 5 && to.get(1).getAsDouble() > 13
+                        && from.get(2).getAsDouble() < -11 && to.get(2).getAsDouble() > -3;
+            }
+            assertTrue(covered, v.id() + " enseña los ojos de la araña vanilla");
+        }
+    }
+
     /** Las plantillas comentadas se leen tal cual y citan cosas que existen. */
     @Test
     void templatesWork() throws Exception {

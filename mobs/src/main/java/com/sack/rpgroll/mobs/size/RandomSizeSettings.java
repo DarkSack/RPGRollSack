@@ -23,7 +23,7 @@ import java.util.random.RandomGenerator;
  * Vale para los mobs vanilla y para los de RPGRoll ({@code rpgroll-mobs}); a
  * estos se les puede dar rango propio en {@code types} como
  * {@code "rpgroll:<id>"}. Los jefes y los que llevan modelo 3D no cambian
- * (el modelo no sigue al tamaño), salvo {@code rpgroll-modeled: true}.
+ * salvo {@code rpgroll-modeled: true}.
  */
 public record RandomSizeSettings(
         boolean enabled,
