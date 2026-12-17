@@ -10,16 +10,13 @@ import org.bukkit.entity.Player;
  * los objetivos TALK_TO_NPC y DELIVER_ITEM. Hasta ahora nadie disparaba el
  * evento, así que esos objetivos no se podían completar.
  * <p>
- * Esta es la única clase que toca RPGRoll-Quests: llamarla solo tras
- * comprobar {@link #isAvailable()}, o fallaría al cargar la clase del evento.
+ * Esta es la única clase que toca RPGRoll-Quests: usarla solo si el plugin
+ * está habilitado. La comprobación no puede vivir aquí: la JVM carga el evento
+ * al verificar esta clase, antes de ejecutar ningún método.
  */
 public final class QuestsIntegration {
 
     private QuestsIntegration() {
-    }
-
-    public static boolean isAvailable() {
-        return Bukkit.getPluginManager().isPluginEnabled("RPGRoll-Quests");
     }
 
     public static void fireTalk(Player player, String npcId) {
