@@ -25,7 +25,8 @@ public final class TradeParser implements ContentParser<TradeDef> {
                 "direction", id);
         List<ItemStackDef> costs = items(c, "costs", id);
         List<ItemStackDef> result = items(c, "result", id);
-        PriceDef price = price(c.getConfigurationSection("price"), id);
+        PriceDef price = price(c.getConfigurationSection("price"), id,
+                direction == Direction.SELL_TO_PLAYER ? result : costs);
 
         if (direction == Direction.SELL_TO_PLAYER) {
             if (result.isEmpty()) {
@@ -49,7 +50,9 @@ public final class TradeParser implements ContentParser<TradeDef> {
         }
         TradeKind kind = TraderParser.enumOf(TradeKind.class, c.getString("kind", "REPEATABLE"), "kind", id);
         return new TradeDef(id, direction, costs, result, maxUses,
-                c.getString("rarity", "common").toLowerCase(Locale.ROOT), kind, price);
+                c.getString("rarity", "common").toLowerCase(Locale.ROOT), kind, price,
+                StockParser.tradeStock(c.getConfigurationSection("stock"), id),
+                StockParser.special(c.getConfigurationSection("special"), id));
     }
 
     private static List<ItemStackDef> items(YamlConfiguration c, String field, String id) {
@@ -75,7 +78,7 @@ public final class TradeParser implements ContentParser<TradeDef> {
         return out;
     }
 
-    private static PriceDef price(ConfigurationSection s, String id) {
+    private static PriceDef price(ConfigurationSection s, String id, List<ItemStackDef> goods) {
         if (s == null) {
             return null;
         }
@@ -92,7 +95,16 @@ public final class TradeParser implements ContentParser<TradeDef> {
             throw new IllegalArgumentException(id + ": price.min (" + min + ") mayor que price.max (" + max + ")");
         }
         String currency = s.getString("currency");
-        return new PriceDef(currency == null || currency.isBlank() ? null : currency, base, min, max);
+        String market = s.getString("market");
+        int units = 0;
+        if (market != null) {
+            units = s.getInt("market-units", goods.size() == 1 ? goods.getFirst().amount() : 0);
+            if (units < 1) {
+                throw StockParser.bad(id, "price.market-units",
+                        "falta (hace falta con varios ítems) o no es 1 o más");
+            }
+        }
+        return new PriceDef(currency == null || currency.isBlank() ? null : currency, base, min, max, market, units);
     }
 
     private static double finite(ConfigurationSection s, String key, double def, String id) {

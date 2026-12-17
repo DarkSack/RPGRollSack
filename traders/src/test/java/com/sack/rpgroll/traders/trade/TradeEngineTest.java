@@ -34,7 +34,8 @@ class TradeEngineTest {
     final UUID player = UUID.randomUUID();
     final TradeDef broken = new TradeDef("broken", Direction.SELL_TO_PLAYER,
             List.of(new ItemStackDef(ItemRef.parse("dirt"), 1)),
-            List.of(new ItemStackDef(ItemRef.parse("mueble:no_existe"), 1)), 0, "common", TradeKind.REPEATABLE, null);
+            List.of(new ItemStackDef(ItemRef.parse("mueble:no_existe"), 1)), 0, "common", TradeKind.REPEATABLE, null,
+            null, null);
     final List<TraderDef> traders = new ArrayList<>(List.of(Fixtures.trader("cave_goblin"), Fixtures.trader("blacksmith")));
     final TraderRegistry registry = new TraderRegistry(() -> traders,
             () -> List.of(Fixtures.trade("cave_goblin_iron"), Fixtures.trade("blacksmith_pickaxe"), broken),
@@ -73,7 +74,7 @@ class TradeEngineTest {
 
     @Test
     void unknownItemRefIsBroken() {
-        traders.add(new TraderDef("x", "x", "oficio", null, 1, Fixtures.trader("farmer").stock(), List.of("broken"),
+        traders.add(new TraderDef("x", "x", "oficio", null, 1, Fixtures.trader("farmer").stock(), List.of("broken"), null,
                 java.util.Map.of(), com.sack.rpgroll.traders.model.BodyDef.PLAIN,
                 com.sack.rpgroll.traders.model.BodyDef.PLAIN, null));
         TradeEngine engine = engine(new FakeCurrency());
@@ -84,7 +85,7 @@ class TradeEngineTest {
     void zeroPriceWithoutCurrencyIsAvailable() {
         TradeDef t = Fixtures.trade("blacksmith_pickaxe");
         TradeDef free = new TradeDef(t.id(), t.direction(), t.costs(), t.result(), t.maxUses(), t.rarity(), t.kind(),
-                new PriceDef(null, 0, 0, 10));
+                new PriceDef(null, 0, 0, 10, null, 0), null, null);
         TraderRegistry one = new TraderRegistry(() -> traders, () -> List.of(free), Logger.getAnonymousLogger());
         one.reload();
         TradeEngine engine = new TradeEngine(one, stock, NoCurrency::new, FakeItems.factory(),

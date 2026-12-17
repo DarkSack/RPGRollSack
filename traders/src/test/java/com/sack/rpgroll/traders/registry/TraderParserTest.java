@@ -27,7 +27,7 @@ class TraderParserTest {
                 yaml(Files.readString(Path.of("src/main/resources/traders/cave_goblin.yml"))));
         assertEquals("cave_goblin", t.id());
         assertEquals(StockScope.PLAYER, t.stock().scope());
-        assertEquals(Duration.ofMinutes(120), t.stock().restockEvery());
+        assertEquals(Duration.ofMinutes(120), t.stock().restock().every());
         assertEquals(List.of("cave_goblin_iron"), t.tradeIds());
     }
 

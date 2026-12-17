@@ -1,0 +1,48 @@
+# Cómo se mueven los precios de los comerciantes. Se recarga con /rpgtraders reload.
+# Los porcentajes van como fracción: 0.10 = 10 %.
+
+# Ningún precio pasa de aquí, diga lo que diga el intercambio.
+max-price: 1000000
+
+# Tope de todos los descuentos juntos (carisma del jugador y ofertas).
+max-discount: 0.40
+
+# Si un comerciante vende y compra el mismo ítem, paga al menos esto menos de lo que cobra.
+# Es lo que impide comprarle y revenderle con ganancia. Con 0 se podría comprar y vender al mismo precio.
+min-spread: 0.10
+
+# Cuánto cambia el precio al agotarse el stock: con 0.25, la última unidad cuesta hasta un 25 % más (y si el
+# comerciante compra, paga hasta un 25 % menos). Solo en intercambios con max-uses.
+stock-factor: 0.25
+
+# Demanda: cada intercambio encarece lo que el jugador compra y abarata lo que vende. Se va pasando solo.
+# Los intercambios con price.market usan el mercado de RPGRoll-Economy en lugar de esto.
+demand:
+  enabled: true
+  # Lo que mueve cada intercambio hecho.
+  per-trade: 0.01
+  # Lo más que puede mover el precio en total.
+  max: 0.50
+  # En cuánto tiempo se queda en la mitad.
+  half-life: 6h
+  # Lo más que puede subir en una hora.
+  max-change-per-hour: 0.10
+
+# Multiplicador según la rareza del intercambio (rarity:). Una rareza sin línea vale 1.
+rarities:
+  common: 1.0
+  uncommon: 1.0
+  rare: 1.0
+  epic: 1.0
+  legendary: 1.0
+
+# Multiplicador según el nivel del comerciante (level:). Un nivel sin línea usa el inferior más cercano.
+levels:
+  1: 1.0
+
+# Busca vueltas de intercambios, recetas y tiendas que dejen ganancia sin fin.
+arbitrage:
+  # Al arrancar y en cada reload. A mano: /rpgtraders audit arbitrage
+  on-start: true
+  # warn: solo avisa en consola. disable: además desactiva el intercambio más rentable de cada vuelta.
+  on-cycle: warn

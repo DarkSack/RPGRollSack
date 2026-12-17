@@ -245,7 +245,7 @@ class TradeTransactionServiceTest {
 
     static TradeDef free(TradeDef t) {
         return new TradeDef(t.id(), t.direction(), t.costs(), t.result(), t.maxUses(), t.rarity(), t.kind(),
-                new PriceDef(null, 0, 0, 10));
+                new PriceDef(null, 0, 0, 10, null, 0), null, null);
     }
 
     @Test

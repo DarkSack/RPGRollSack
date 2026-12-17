@@ -1,4 +1,4 @@
 package com.sack.rpgroll.traders.model;
 
-/** GLOBAL se acepta, pero en la fase 2 cuenta como TRADER (el registro avisa). */
+/** PLAYER: cada jugador, los suyos. TRADER: cada comerciante puesto en el mundo. GLOBAL: todo el servidor. */
 public enum StockScope { PLAYER, TRADER, GLOBAL }

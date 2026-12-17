@@ -7,9 +7,12 @@ import java.util.List;
 /**
  * @param maxUses 0 = sin límite
  * @param price   null = sin dinero; con SELL_TO_PLAYER lo paga el jugador, con BUY_FROM_PLAYER lo cobra
+ * @param stock   null = el del comerciante
+ * @param special null = nunca sale de oferta
  */
 public record TradeDef(String id, Direction direction, List<ItemStackDef> costs, List<ItemStackDef> result,
-                       int maxUses, String rarity, TradeKind kind, PriceDef price) implements RPGContent {
+                       int maxUses, String rarity, TradeKind kind, PriceDef price, StockRule stock,
+                       SpecialDef special) implements RPGContent {
 
     public TradeDef {
         costs = List.copyOf(costs);

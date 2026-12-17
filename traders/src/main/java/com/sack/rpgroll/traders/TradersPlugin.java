@@ -81,7 +81,8 @@ public final class TradersPlugin extends JavaPlugin {
 
         ResourceCopier copier = new ResourceCopier(this);
         copier.copyFiles(List.of(new ResourceFile("config.yml", "config.yml", true),
-                new ResourceFile("spawn.yml", "spawn.yml", true)));
+                new ResourceFile("spawn.yml", "spawn.yml", true),
+                new ResourceFile("economy.yml", "economy.yml", true)));
         copier.copyDirectories(List.of("traders", "trades", "bodies", "models"));
         yaml = new YamlLoader(this);
         lang = new LangManager(this, List.of("es", "en", "pt_BR"), "es");

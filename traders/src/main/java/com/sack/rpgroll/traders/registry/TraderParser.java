@@ -2,8 +2,6 @@ package com.sack.rpgroll.traders.registry;
 
 import com.sack.rpgroll.common.content.ContentParser;
 import com.sack.rpgroll.traders.model.BodyDef;
-import com.sack.rpgroll.traders.model.StockRule;
-import com.sack.rpgroll.traders.model.StockScope;
 import com.sack.rpgroll.traders.model.TraderDef;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -28,14 +26,6 @@ public final class TraderParser implements ContentParser<TraderDef> {
         if (level < 1) {
             throw new IllegalArgumentException(id + ": level debe ser 1 o más");
         }
-        StockScope scope = enumOf(StockScope.class, c.getString("stock.scope", "PLAYER"), "stock.scope", id);
-        String every = c.getString("stock.restock.every");
-        Duration restock;
-        try {
-            restock = every == null ? null : duration(every);
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException(id + ": stock.restock.every " + e.getMessage(), e);
-        }
         Map<String, List<String>> dialogue = new LinkedHashMap<>();
         ConfigurationSection d = c.getConfigurationSection("dialogue");
         if (d != null) {
@@ -46,8 +36,9 @@ public final class TraderParser implements ContentParser<TraderDef> {
         BodyDef fallback = body(c, "fallback-body", BodyDef.PLAIN, id);
         ConfigurationSection spawn = c.getConfigurationSection("spawn");
         return new TraderDef(id, c.getString("display-name", id), c.getString("category", "oficio"),
-                c.getString("faction"), level, new StockRule(scope, restock),
-                c.getStringList("trades").stream().map(s -> s.toLowerCase(Locale.ROOT)).toList(), dialogue,
+                c.getString("faction"), level, StockParser.stock(c.getConfigurationSection("stock"), id),
+                c.getStringList("trades").stream().map(s -> s.toLowerCase(Locale.ROOT)).toList(),
+                StockParser.rotation(c.getConfigurationSection("rotation"), id), dialogue,
                 body(c, "body", fallback, id), fallback, spawn == null ? null : SpawnParser.parse(id, spawn));
     }
 

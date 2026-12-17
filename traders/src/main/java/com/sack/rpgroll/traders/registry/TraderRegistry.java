@@ -11,9 +11,12 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
 
@@ -26,6 +29,7 @@ public final class TraderRegistry {
     private volatile Map<String, TraderDef> traders = Map.of();
     private volatile Map<String, TradeDef> trades = Map.of();
     private volatile Map<String, List<TradeDef>> tradesOf = Map.of();
+    private volatile Map<String, List<TradeDef>> poolOf = Map.of();
 
     public TraderRegistry(JavaPlugin plugin, YamlLoader yaml, Logger log) {
         this(managed(plugin, yaml, "traders", "comerciante", new TraderParser()),
@@ -59,25 +63,51 @@ public final class TraderRegistry {
         }
         Map<String, TraderDef> newTraders = new LinkedHashMap<>();
         Map<String, List<TradeDef>> links = new HashMap<>();
+        Map<String, List<TradeDef>> pools = new HashMap<>();
         for (TraderDef trader : loadTraders.get()) {
-            List<TradeDef> list = new ArrayList<>();
-            for (String id : trader.tradeIds()) {
-                TradeDef t = newTrades.get(id);
-                if (t == null) {
-                    log.warning("✘ Comerciante " + trader.id() + ": el intercambio " + id + " no existe; se salta.");
-                } else {
-                    list.add(t);
-                }
-            }
-            if (trader.stock().scope() == StockScope.GLOBAL) {
-                log.warning("• Comerciante " + trader.id() + ": stock GLOBAL todavía cuenta como TRADER.");
-            }
             newTraders.put(trader.id(), trader);
-            links.put(trader.id(), List.copyOf(list));
+            links.put(trader.id(), resolve(trader, trader.tradeIds(), newTrades));
+            pools.put(trader.id(), trader.rotation() == null ? List.of()
+                    : resolve(trader, trader.rotation().pool(), newTrades));
         }
+        warnAboutSharedStock(newTraders.values(), links, pools);
         trades = Map.copyOf(newTrades);
         traders = java.util.Collections.unmodifiableMap(newTraders);
         tradesOf = Map.copyOf(links);
+        poolOf = Map.copyOf(pools);
+    }
+
+    private List<TradeDef> resolve(TraderDef trader, List<String> ids, Map<String, TradeDef> trades) {
+        List<TradeDef> list = new ArrayList<>();
+        for (String id : ids) {
+            TradeDef t = trades.get(id);
+            if (t == null) {
+                log.warning("✘ Comerciante " + trader.id() + ": el intercambio " + id + " no existe; se salta.");
+            } else {
+                list.add(t);
+            }
+        }
+        return List.copyOf(list);
+    }
+
+    /** Un intercambio GLOBAL tiene una sola cuenta: si dos comerciantes la reponen distinto, manda el que se abra. */
+    private void warnAboutSharedStock(Collection<TraderDef> traders, Map<String, List<TradeDef>> links,
+                                      Map<String, List<TradeDef>> pools) {
+        Map<String, TraderDef> first = new HashMap<>();
+        for (TraderDef trader : traders) {
+            if (trader.stock().scope() != StockScope.GLOBAL) {
+                continue;
+            }
+            Set<TradeDef> all = new LinkedHashSet<>(links.get(trader.id()));
+            all.addAll(pools.get(trader.id()));
+            for (TradeDef t : all) {
+                TraderDef other = t.stock() != null ? null : first.putIfAbsent(t.id(), trader);
+                if (other != null && !Objects.equals(other.stock().restock(), trader.stock().restock())) {
+                    log.warning("• Intercambio " + t.id() + ": es GLOBAL, pero " + other.id() + " y " + trader.id()
+                            + " lo reponen a ritmos distintos. Ponle su propio bloque stock.");
+                }
+            }
+        }
     }
 
     public Optional<TraderDef> trader(String id) {
@@ -86,6 +116,11 @@ public final class TraderRegistry {
 
     public List<TradeDef> tradesOf(TraderDef trader) {
         return tradesOf.getOrDefault(trader.id(), List.of());
+    }
+
+    /** Los que pueden salir en su rotación, salgan ahora o no. */
+    public List<TradeDef> poolOf(TraderDef trader) {
+        return poolOf.getOrDefault(trader.id(), List.of());
     }
 
     public Optional<TradeDef> trade(String id) {

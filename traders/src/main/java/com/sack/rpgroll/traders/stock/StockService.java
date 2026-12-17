@@ -50,7 +50,7 @@ public final class StockService {
         if (r == null) {
             return Optional.empty();
         }
-        Duration every = trader.stock().restockEvery();
+        Duration every = trader.stock().restock() == null ? null : trader.stock().restock().every();
         if (every != null && !Instant.ofEpochMilli(r.windowStart()).plus(every).isAfter(clock.instant())) {
             return Optional.empty();
         }
@@ -75,7 +75,7 @@ public final class StockService {
 
     /** Cuándo se repone, si hay usos contando y el comerciante se repone solo. */
     public Optional<Instant> restockAt(StockKey key, TraderDef trader, TradeDef trade) {
-        Duration every = trader.stock().restockEvery();
+        Duration every = trader.stock().restock() == null ? null : trader.stock().restock().every();
         if (every == null) {
             return Optional.empty();
         }
