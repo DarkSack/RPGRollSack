@@ -20,6 +20,10 @@ public interface Body {
     default void refresh(LivingEntity entity, String value) {
     }
 
+    /** La entidad se va: quitar lo que la acompañe. */
+    default void removed(LivingEntity entity) {
+    }
+
     /** Al recargar el contenido. */
     default void reload() {
     }

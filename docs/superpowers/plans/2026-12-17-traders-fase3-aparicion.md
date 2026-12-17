@@ -239,3 +239,4 @@ tras un cierre en seco hay exactamente un cuerpo por permanente; y el goblin se 
 - El clic izquierdo usa `PrePlayerAttackEntityEvent`: con un cuerpo invulnerable no llega a haber evento de daño.
 - Un cofre u otro contenedor se abre con normalidad aunque se lleve en la mano el ítem de un `SUMMONED`.
 - El goblin lleva el pico en la mano y no al hombro: ahí lo tapaba la oreja.
+- Los cuerpos con modelo llevan una caja `Interaction` para los clics (lo descubrió el banco: ver `docs/traders/QA-fase3.md`).

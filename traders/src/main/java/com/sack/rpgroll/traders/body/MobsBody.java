@@ -11,6 +11,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Interaction;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.plugin.Plugin;
 
@@ -22,6 +23,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.logging.Logger;
@@ -43,6 +45,8 @@ public final class MobsBody implements Body {
     private final Path folder;
     private final Logger log;
     private final Map<String, MobDefinition> own = new HashMap<>();
+    /** Cuerpo → su caja de clic. */
+    private final Map<UUID, Interaction> clickBoxes = new HashMap<>();
 
     MobsBody(MobEngine engine, Function<String, Optional<MobDefinition>> registered, Path folder, Logger log) {
         this.engine = engine;
@@ -120,13 +124,43 @@ public final class MobsBody implements Body {
         e.getPersistentDataContainer().remove(DEFINITION);
         e.customName(name);
         ModelsIntegration.rename(e, name);
+        clickBox(e, ModelsIntegration.hasModel(e));
         return Optional.of(e);
     }
 
     /** FreeMinecraftModels puede no estar listo al arrancar, o perder el modelo al recargar. */
     @Override
     public void refresh(LivingEntity entity, String value) {
-        definition(value).ifPresent(d -> ModelsIntegration.ensureAttached(entity, d.model().modelEngineId(),
-                entity.customName()));
+        definition(value).ifPresent(d -> clickBox(entity, ModelsIntegration.ensureAttached(entity,
+                d.model().modelEngineId(), entity.customName())));
+    }
+
+    /**
+     * FreeMinecraftModels esconde la entidad al cliente, y sin nada que tocar un clic derecho con la mano vacía no
+     * llega al servidor: una caja invisible del tamaño del cuerpo recibe los clics.
+     */
+    private void clickBox(LivingEntity entity, boolean model) {
+        Interaction box = clickBoxes.get(entity.getUniqueId());
+        if (!model) {
+            removed(entity);
+        } else if (box == null || !box.isValid()) {
+            removed(entity);
+            clickBoxes.put(entity.getUniqueId(), entity.getWorld().spawn(entity.getLocation(), Interaction.class,
+                    false, b -> {
+                        BodyMark.copy(entity, b);
+                        b.setPersistent(false);
+                        b.setResponsive(true);
+                        b.setInteractionWidth((float) entity.getWidth() + 0.2f);
+                        b.setInteractionHeight((float) entity.getHeight());
+                    }));
+        }
+    }
+
+    @Override
+    public void removed(LivingEntity entity) {
+        Interaction box = clickBoxes.remove(entity.getUniqueId());
+        if (box != null) {
+            box.remove();
+        }
     }
 }

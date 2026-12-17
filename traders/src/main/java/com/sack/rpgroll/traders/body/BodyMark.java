@@ -24,6 +24,11 @@ public final class BodyMark {
         pdc.set(BODY, PersistentDataType.STRING, body.toString());
     }
 
+    /** Para lo que acompaña al cuerpo y cuenta como él. */
+    static void copy(Entity from, Entity to) {
+        of(from).ifPresent(id -> to.getPersistentDataContainer().set(TRADER, PersistentDataType.STRING, id.toString()));
+    }
+
     /** El ejemplar, o vacío si la entidad no es un comerciante. */
     public static Optional<UUID> of(Entity entity) {
         return Optional.ofNullable(entity.getPersistentDataContainer().get(TRADER, PersistentDataType.STRING))

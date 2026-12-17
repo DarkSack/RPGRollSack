@@ -66,6 +66,11 @@ public final class Bodies {
         e.setBodyYaw(at.getYaw());
     }
 
+    public void remove(LivingEntity entity) {
+        kinds.values().forEach(b -> b.removed(entity));
+        entity.remove();
+    }
+
     public void refresh(LivingEntity entity) {
         BodyMark.body(entity).ifPresent(def -> {
             Body body = kinds.get(def.kind());

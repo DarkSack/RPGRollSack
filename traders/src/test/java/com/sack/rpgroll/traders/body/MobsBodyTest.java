@@ -22,6 +22,7 @@ import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Interaction;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Zombie;
 import org.bukkit.persistence.PersistentDataType;
@@ -81,6 +82,37 @@ class MobsBodyTest {
         }
         assertTrue(active.isEmpty());
         assertFalse(zombie.getPersistentDataContainer().has(DEFINITION));
+    }
+
+    @Test
+    void modeledBodyHasOneClickBoxWhileItHasItsModel() throws Exception {
+        MobDefinition d = mob("model: {model-engine-id: goblin}\n");
+        Interaction box = Pdc.on(mock(Interaction.class));
+        when(box.isValid()).thenReturn(true);
+        when(zombie.getWorld()).thenReturn(world);
+        when(zombie.getLocation()).thenReturn(at);
+        MobsBody body = body(id -> Optional.of(d));
+        java.util.List<Interaction> spawned = new java.util.ArrayList<>();
+        when(world.spawn(any(Location.class), eq(Interaction.class), anyBoolean(), any(Consumer.class)))
+                .thenAnswer(i -> {
+                    i.<Consumer<Interaction>>getArgument(3).accept(box);
+                    spawned.add(box);
+                    return box;
+                });
+        UUID instance = UUID.randomUUID();
+        try (MockedStatic<ModelsIntegration> models = mockStatic(ModelsIntegration.class)) {
+            // FMM tarda en arrancar: al principio no hay modelo ni caja.
+            body.spawn(at, "ogro", e -> BodyMark.set(e, instance, com.sack.rpgroll.traders.model.BodyDef.PLAIN));
+            assertTrue(spawned.isEmpty());
+            models.when(() -> ModelsIntegration.ensureAttached(any(), any(), any())).thenReturn(true);
+            body.refresh(zombie, "ogro");
+            body.refresh(zombie, "ogro");
+            assertEquals(1, spawned.size());
+            assertEquals(Optional.of(instance), BodyMark.of(box));
+            verify(box).setPersistent(false);
+            body.removed(zombie);
+            verify(box).remove();
+        }
     }
 
     @Test

@@ -65,7 +65,7 @@ public final class BukkitSpawnWorld implements SpawnWorld {
     public void remove(UUID entity) {
         LivingEntity e = entities.remove(entity);
         if (e != null) {
-            e.remove();
+            bodies.remove(e);
         }
     }
 
