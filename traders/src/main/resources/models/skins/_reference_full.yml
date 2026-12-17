@@ -1,0 +1,9 @@
+# Skin para un comerciante con body: "skin:<nombre de este archivo sin .yml>".
+# Los archivos que empiezan con "_" son solo de ejemplo: copia este a otro nombre (minúsculas, números, _ y -).
+#
+# value y signature salen de https://mineskin.org: se sube la imagen una vez y se copian «Texture Value» y
+# «Texture Signature». El servidor no llama a internet para esto.
+value: ""
+signature: ""
+# STANDING, SNEAKING, SLEEPING, SWIMMING o FALL_FLYING.
+pose: STANDING

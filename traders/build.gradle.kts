@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "0.1.0"
+version = "0.2.0"
 
 base.archivesName.set("RPGRoll-Traders")
 
@@ -16,7 +16,22 @@ dependencies {
         exclude(group = "org.bukkit", module = "bukkit")
     }
 
+    // Cuerpos con el aspecto de un mob (softdepend); solo los toca body/MobsBody.
+    compileOnly(project(":mobs"))
+    testImplementation(project(":mobs"))
+    // Simular MobEngine y ModelsIntegration en las pruebas carga sus firmas, que usan Vault y FreeMinecraftModels.
+    testImplementation("com.github.MilkBowl:VaultAPI:1.7.1") {
+        exclude(group = "org.bukkit", module = "bukkit")
+    }
+    testRuntimeOnly("com.magmaguy:FreeMinecraftModels:2.12.3") {
+        isTransitive = false
+    }
+
     // SQLite y MariaDB solo en pruebas: en el servidor SQLite viene con Paper y MariaDB llega por `libraries:`.
     testImplementation("org.xerial:sqlite-jdbc:3.49.1.0")
     testImplementation("org.mariadb.jdbc:mariadb-java-client:3.5.11")
+}
+
+repositories {
+    maven("https://repo.magmaguy.com/releases")
 }

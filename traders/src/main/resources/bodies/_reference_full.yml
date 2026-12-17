@@ -1,0 +1,18 @@
+# Cuerpo de mob para un comerciante con body: "mobs:<id>". Necesita RPGRoll-Mobs.
+# Tiene el mismo formato que un mob de RPGRoll-Mobs, pero aquí solo cuenta el aspecto: el comerciante no se mueve, no
+# ataca, no recibe daño y no da botín. También sirve cualquier mob que ya tengas en RPGRoll-Mobs, salvo los que llevan
+# barra de jefe. Los archivos que empiezan con "_" son solo de ejemplo.
+id: ejemplo_cuerpo
+# Entidad de Minecraft de base; sin FreeMinecraftModels es lo que se ve.
+base-entity-type: VILLAGER
+# El nombre que se ve es el del comerciante (display-name de traders/).
+display-name: "Ejemplo"
+
+model:
+  scale: 1.0
+  # Modelo de FreeMinecraftModels: el nombre del .bbmodel de la carpeta models/ de este plugin, sin la extensión.
+  # Tras añadir uno, reinicia y vuelve a publicar el paquete de recursos.
+  model-engine-id: mi_modelo
+  # Lo que lleva puesto: hand, off_hand, head, chest, legs, feet.
+  equipment:
+    hand: IRON_PICKAXE
