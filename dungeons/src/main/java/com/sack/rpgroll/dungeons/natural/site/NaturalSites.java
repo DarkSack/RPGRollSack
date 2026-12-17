@@ -22,12 +22,10 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Container;
-import org.bukkit.entity.AbstractSkeleton;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Zombie;
 import org.bukkit.generator.structure.GeneratedStructure;
 import org.bukkit.generator.structure.StructurePiece;
 import org.bukkit.loot.LootTable;
@@ -87,6 +85,7 @@ public final class NaturalSites {
     private final LongSupplier clock;
     private final RandomGenerator random;
     private final NamespacedKey guardianKey;
+    private final NamespacedKey burnsKey;
     private final Function<GeneratedStructure, Key> structureKey;
 
     private final Map<ChunkRef, List<Site>> chunkCache = new HashMap<>();
@@ -111,6 +110,7 @@ public final class NaturalSites {
         this.clock = clock;
         this.random = random;
         this.guardianKey = new NamespacedKey(plugin, GUARDIAN_KEY);
+        this.burnsKey = new NamespacedKey(plugin, "burns_in_day");
     }
 
     /** Cada 20 ticks. */
@@ -202,6 +202,11 @@ public final class NaturalSites {
     /** Un guardián de una ruina despierta. */
     boolean isGuardian(Entity entity) {
         return owners.containsKey(entity.getUniqueId());
+    }
+
+    /** Si no, subían por la escalera y el sol despejaba la ruina por el jugador. */
+    boolean isSunproof(Entity entity) {
+        return isGuardian(entity) && !entity.getPersistentDataContainer().has(burnsKey);
     }
 
     public void onGuardianDeath(LivingEntity entity) {
@@ -418,13 +423,8 @@ public final class NaturalSites {
         }
         guardian.setPersistent(false);
         guardian.setRemoveWhenFarAway(false);
-        // Si no, subían por la escalera y el sol despejaba la ruina por el jugador.
-        if (!spec.burnsInDay()) {
-            if (guardian instanceof Zombie zombie) {
-                zombie.setShouldBurnInDay(false);
-            } else if (guardian instanceof AbstractSkeleton skeleton) {
-                skeleton.setShouldBurnInDay(false);
-            }
+        if (spec.burnsInDay()) {
+            guardian.getPersistentDataContainer().set(burnsKey, PersistentDataType.BOOLEAN, true);
         }
         guardian.getPersistentDataContainer().set(guardianKey, PersistentDataType.STRING, site.key().asString());
         return guardian;

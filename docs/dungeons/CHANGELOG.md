@@ -17,8 +17,13 @@ Una sección por versión publicada. Cada una dice qué cambia para quien ya tie
 - Ya no arden al sol: subían por la escalera y la ruina se iba despejando sola. Para que ardan, `burns-in-day: true` en
   esa entrada de `guardians`.
 - Un zombi que cae al agua ya no pasa a ahogado. La ruina lo perdía de vista: quedaba suelto y no hacía falta matarlo
-  para abrir los cofres.
+  para abrir los cofres. Los que ya quedaron sueltos siguen en el mundo: hay que matarlos a mano.
 - Ya no se hacen daño entre ellos.
+
+**Salas que no acababan**
+
+- Un zombi de una oleada que se ahogaba pasaba a ser otra criatura, su muerte no contaba y el grupo se quedaba encerrado.
+  Las criaturas de una corrida ya no se transforman (los slimes sí se dividen; sus trozos no hace falta matarlos).
 
 ## 1.3.2 (2026-12-16)
 

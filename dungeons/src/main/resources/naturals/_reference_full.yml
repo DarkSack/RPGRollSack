@@ -52,7 +52,7 @@ avoid:
 guardians:
   - entity: SKELETON                # una criatura vanilla (EntityType)
     amount: 3
-    burns-in-day: false             # true: arde al sol. Sin esta línea, no arde (zombis y esqueletos)
+    burns-in-day: false             # true: arde al sol. Sin esta línea, no arde
   - mob: forest_goblin              # una criatura de RPGRoll-Mobs...
     fallback: ZOMBIE                # ...y la vanilla que sale si no existe
     amount: 2

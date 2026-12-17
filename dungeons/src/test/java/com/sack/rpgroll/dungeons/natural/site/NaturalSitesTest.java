@@ -23,7 +23,9 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
-import org.bukkit.entity.Zombie;
+import org.bukkit.event.entity.EntityCombustByBlockEvent;
+import org.bukkit.event.entity.EntityCombustByEntityEvent;
+import org.bukkit.event.entity.EntityCombustEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityTransformEvent;
 import org.bukkit.generator.structure.GeneratedStructure;
@@ -61,6 +63,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.never;
@@ -90,7 +93,6 @@ class NaturalSitesTest {
     private final List<BlockState> tiles = new ArrayList<>();
     private final Map<Long, Block> containerBlocks = new HashMap<>();
     private final Map<UUID, LivingEntity> spawned = new LinkedHashMap<>();
-    private Class<? extends LivingEntity> guardianClass = LivingEntity.class;
     private SiteStore store;
     private boolean spawnsAllowed = true;
 
@@ -126,10 +128,14 @@ class NaturalSitesTest {
             return container != null ? container : y >= 64 ? air : stone;
         });
         when(world.spawnEntity(any(Location.class), any(EntityType.class))).thenAnswer(i -> {
-            LivingEntity entity = mock(guardianClass);
+            LivingEntity entity = mock(LivingEntity.class);
             UUID id = UUID.randomUUID();
             when(entity.getUniqueId()).thenReturn(id);
-            when(entity.getPersistentDataContainer()).thenReturn(mock(PersistentDataContainer.class));
+            PersistentDataContainer data = mock(PersistentDataContainer.class);
+            Map<Object, Object> saved = new HashMap<>();
+            doAnswer(s -> saved.put(s.getArgument(0), s.getArgument(2))).when(data).set(any(), any(), any());
+            when(data.has(any(NamespacedKey.class))).thenAnswer(h -> saved.containsKey(h.<Object>getArgument(0)));
+            when(entity.getPersistentDataContainer()).thenReturn(data);
             when(entity.getWorld()).thenReturn(world);
             when(entity.isValid()).thenReturn(spawnsAllowed);
             spawned.put(id, entity);
@@ -443,16 +449,23 @@ class NaturalSitesTest {
 
     @Test
     void guardiansDoNotBurnInTheSunUnlessTheYamlSaysSo() {
-        guardianClass = Zombie.class;
-        player(GameMode.SURVIVAL, 6, 6);
         natural(Naturals.withGuardians(Naturals.crypt(), List.of(new GuardianSpec(null, "ZOMBIE", null, 1),
                 new GuardianSpec(null, "HUSK", null, 1, true))));
-
-        sites().tick();
-
+        NaturalSites sites = awakeRuins();
         List<LivingEntity> guardians = List.copyOf(spawned.values());
-        verify((Zombie) guardians.get(0)).setShouldBurnInDay(false);
-        verify((Zombie) guardians.get(1), never()).setShouldBurnInDay(false);
+
+        assertTrue(burnCancelled(sites, EntityCombustEvent.class, guardians.get(0)));
+        assertFalse(burnCancelled(sites, EntityCombustEvent.class, guardians.get(1)));
+        assertFalse(burnCancelled(sites, EntityCombustEvent.class, mock(LivingEntity.class)));
+        assertFalse(burnCancelled(sites, EntityCombustByEntityEvent.class, guardians.get(0)), "una espada ígnea sí prende");
+        assertFalse(burnCancelled(sites, EntityCombustByBlockEvent.class, guardians.get(0)), "la lava también");
+    }
+
+    private static boolean burnCancelled(NaturalSites sites, Class<? extends EntityCombustEvent> type, Entity entity) {
+        EntityCombustEvent event = mock(type);
+        when(event.getEntity()).thenReturn(entity);
+        new NaturalSiteListener(sites).onCombust(event);
+        return setCancelled(event);
     }
 
     @Test
@@ -503,6 +516,10 @@ class NaturalSitesTest {
         when(event.getDamager()).thenReturn(damager);
         when(event.getEntity()).thenReturn(victim);
         new NaturalSiteListener(sites).onDamage(event);
+        return setCancelled(event);
+    }
+
+    private static boolean setCancelled(Object event) {
         return mockingDetails(event).getInvocations().stream()
                 .anyMatch(i -> i.getMethod().getName().equals("setCancelled"));
     }
