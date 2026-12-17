@@ -1,0 +1,8 @@
+id: jungle_spider_rewards
+entries:
+  - type: ITEM
+    reference: mobs_liana_fiber
+    fallback: VINE
+    amount-min: 1
+    amount-max: 1
+    chance: 35

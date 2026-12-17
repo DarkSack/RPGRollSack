@@ -1,0 +1,12 @@
+id: molten_brute_rewards
+entries:
+  - type: ITEM
+    reference: MAGMA_BLOCK
+    amount-min: 1
+    amount-max: 2
+    chance: 60
+  - type: ITEM
+    reference: GOLD_INGOT
+    amount-min: 1
+    amount-max: 2
+    chance: 40

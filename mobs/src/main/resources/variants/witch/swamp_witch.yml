@@ -1,0 +1,22 @@
+id: swamp_witch
+entity: WITCH
+family: witch
+display-name: "&2Bruja del pantano"
+conditions:
+  biomes: ["minecraft:swamp", "minecraft:mangrove_swamp"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL]
+skills:
+  - id: pocion
+    trigger: SHOOT
+    chance: 35
+    actions:
+      - {type: EFFECT_CLOUD, at: target, effect: POISON, duration: 40, radius: 2, cloud-duration: 50}
+      - {type: SOUND, sound: ENTITY_FROG_AMBIENT, volume: 1.0, pitch: 0.6}
+loot-table: swamp_witch_rewards
+model:
+  id: rpgroll_swamp_witch
+  fallback-particle: WITCH
+bestiary:
+  rarity: uncommon

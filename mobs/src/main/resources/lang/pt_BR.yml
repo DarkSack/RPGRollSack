@@ -500,6 +500,72 @@ overhaul:
     warped_enderman:
       name: "&3Enderman Distorcido"
       hint: "Na floresta distorcida, cuidado com os fungos gigantes que soltam esporos pelo caule."
+    soul_blaze:
+      name: "&3Blaze das almas"
+      hint: "Nas fortalezas do vale das almas; suas bolas de fogo definham."
+    basalt_blaze:
+      name: "&8Blaze de basalto"
+      hint: "Sua couraça de basalto empurra quem chega perto para bater."
+    soul_ghast:
+      name: "&3Ghast das almas"
+      hint: "Flutua sobre o vale das almas; seu fogo deixa você no escuro."
+    magma_ghast:
+      name: "&6Ghast ígneo"
+      hint: "Nos deltas de basalto; quando acerta, você queima por mais tempo."
+    toxic_slime:
+      name: "&2Slime tóxico"
+      hint: "Nos pântanos; às vezes estoura em uma poça de veneno."
+    moss_slime:
+      name: "&aSlime musgoso"
+      hint: "Nas cavernas exuberantes; se você o deixa pela metade, ele se cura."
+    basalt_magma_cube:
+      name: "&8Cubo de basalto"
+      hint: "Nos deltas de basalto; bate como uma rocha e arremessa você."
+    storm_phantom:
+      name: "&ePhantom da tempestade"
+      hint: "Só em tempestades com raios; seu mergulho atordoa."
+    frost_phantom:
+      name: "&bPhantom da geada"
+      hint: "Em noites longas sobre a neve; seu mergulho entorpece."
+    abyssal_guardian:
+      name: "&1Guardião abissal"
+      hint: "Nos monumentos oceânicos; seu raio apaga a luz."
+    chorus_shulker:
+      name: "&dShulker de coro"
+      hint: "Nas cidades do End; seus projéteis puxam você até ele."
+    resonant_warden:
+      name: "&5Warden ressonante"
+      hint: "Às vezes o que responde ao grito soa como cristal."
+    headsman_vindicator:
+      name: "&4Vingador carrasco"
+      hint: "Nas mansões da floresta; mantém o rosto coberto."
+    storm_evoker:
+      name: "&eInvocador de tempestades"
+      hint: "Nas mansões da floresta; cada feitiço o protege."
+    hunter_pillager:
+      name: "&6Saqueador caçador"
+      hint: "Em postos e patrulhas; às vezes dispara três virotes."
+    gilded_piglin:
+      name: "&6Piglin dourado"
+      hint: "Coberto de ouro; ainda negocia se você também usar."
+    molten_brute:
+      name: "&cBruto fundido"
+      hint: "Nos bastiões; seu machado saiu da forja."
+    fungal_hoglin:
+      name: "&cHoglin fúngico"
+      hint: "Na floresta carmesim; sua investida solta esporos que enjoam."
+    jungle_spider:
+      name: "&2Aranha da selva"
+      hint: "Na selva; salta de galho em galho e morde com veneno."
+    frozen_drowned:
+      name: "&bAfogado congelado"
+      hint: "Sob o gelo dos oceanos congelados; seu tridente entorpece."
+    swamp_witch:
+      name: "&2Bruxa do pântano"
+      hint: "Nos pântanos; suas poções deixam uma poça aos seus pés."
+    soul_enderman:
+      name: "&3Enderman das almas"
+      hint: "No vale das almas; não olhe em seus olhos azuis."
   material:
     mobs_ochre_fragment:
       name: "&fFragmento Ocre"

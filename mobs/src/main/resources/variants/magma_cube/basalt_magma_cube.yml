@@ -1,0 +1,23 @@
+id: basalt_magma_cube
+entity: MAGMA_CUBE
+family: magma_cube
+display-name: "&8Cubo de basalto"
+conditions:
+  biomes: ["minecraft:basalt_deltas"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL]
+stats:
+  health_multiplier: 1.4
+skills:
+  - id: golpe
+    trigger: ATTACK
+    actions:
+      - {type: PUSH, strength: 1.3}
+      - {type: PARTICLE, particle: BLOCK, particle-block: BASALT, count: 20}
+loot-table: basalt_magma_cube_rewards
+model:
+  id: rpgroll_basalt_magma_cube
+  fallback-particle: ASH
+bestiary:
+  rarity: common

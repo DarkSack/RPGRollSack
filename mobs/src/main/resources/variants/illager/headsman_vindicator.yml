@@ -1,0 +1,23 @@
+id: headsman_vindicator
+entity: VINDICATOR
+family: illager
+display-name: "&4Vindicador verdugo"
+spawn:
+  replacement_chance: 0.25
+  reasons: [CHUNK_GEN]  # nace con la estructura
+stats:
+  health: 30
+skills:
+  - id: tajo
+    trigger: ATTACK
+    chance: 35
+    actions:
+      - {type: POTION, effect: SLOWNESS, duration: 40, amplifier: 1}
+      - {type: POTION, effect: WEAKNESS, duration: 60, amplifier: 0}
+      - {type: PARTICLE, particle: DAMAGE_INDICATOR, count: 8}
+loot-table: headsman_vindicator_rewards
+model:
+  id: rpgroll_headsman_vindicator
+  fallback-particle: DAMAGE_INDICATOR
+bestiary:
+  rarity: uncommon

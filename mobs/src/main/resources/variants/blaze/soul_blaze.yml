@@ -1,0 +1,27 @@
+id: soul_blaze
+entity: BLAZE
+family: blaze
+display-name: "&3Blaze de almas"
+conditions:
+  biomes: ["minecraft:soul_sand_valley"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL]
+resistances:
+  arrow: 25
+skills:
+  - id: golpe
+    trigger: ATTACK
+    actions:
+      - {type: POTION, effect: WITHER, duration: 60, amplifier: 0}
+      - {type: PARTICLE, particle: SOUL_FIRE_FLAME, count: 25}
+  - id: disparo
+    trigger: SHOOT
+    actions:
+      - {type: PARTICLE, particle: SOUL, count: 8}
+loot-table: soul_blaze_rewards
+model:
+  id: rpgroll_soul_blaze
+  fallback-particle: SOUL_FIRE_FLAME
+bestiary:
+  rarity: rare

@@ -42,14 +42,14 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * Acciones nuevas del overhaul, pensadas para explosiones y habilidades de
  * variante: nubes de efecto, efectos (con fuego y daño opcionales) y empuje en área, bloques temporales,
- * esquirlas, teletransporte seguro, congelación, escudo de absorción y salto hacia el objetivo.
+ * esquirlas, teletransporte seguro, congelación, escudo de absorción, salto hacia el objetivo y efecto al objetivo.
  * Los bloques respetan {@code mobGriefing}, las protecciones (un
  * {@link TempBlocks#mayChange} por celda) y la explosión en curso.
  */
 public final class OverhaulActions {
 
     public static final List<String> TYPES = List.of("EFFECT_CLOUD", "POTION_AREA", "PUSH_AREA", "TEMP_BLOCKS",
-            "SHARDS", "TELEPORT_TARGETS", "FREEZE_AREA", "ABSORPTION_SHIELD", "LEAP");
+            "SHARDS", "TELEPORT_TARGETS", "FREEZE_AREA", "ABSORPTION_SHIELD", "LEAP", "POTION");
 
     private static final Set<Material> DANGEROUS = Set.of(Material.LAVA, Material.FIRE, Material.SOUL_FIRE,
             Material.MAGMA_BLOCK, Material.CACTUS, Material.POWDER_SNOW, Material.SWEET_BERRY_BUSH,
@@ -71,6 +71,7 @@ public final class OverhaulActions {
         registry.register("FREEZE_AREA", (action, ctx) -> freezeArea(action, ctx));
         registry.register("ABSORPTION_SHIELD", (action, ctx) -> absorptionShield(action, ctx));
         registry.register("LEAP", (action, ctx) -> leap(action, ctx));
+        registry.register("POTION", (action, ctx) -> potion(action, ctx));
     }
 
     // ============ Efectos ============
@@ -88,7 +89,7 @@ public final class OverhaulActions {
         int cloudDuration = integer(action, "cloud-duration", 120);
         Color color = color(action.param("color", ""));
 
-        Location at = ctx.mob().getLocation();
+        Location at = center(action, ctx);
         at.getWorld().spawn(at, AreaEffectCloud.class, cloud -> {
             cloud.setRadius(radius);
             cloud.setDuration(cloudDuration);
@@ -98,6 +99,22 @@ public final class OverhaulActions {
                 cloud.setColor(color);
             }
         });
+    }
+
+    /** Dónde cae la acción: en la criatura o, con {@code at: target}, en su objetivo si lo tiene. */
+    static Location center(MobAction action, MobActionContext ctx) {
+        boolean onTarget = "target".equalsIgnoreCase(action.param("at", "self")) && ctx.target() != null;
+        return (onTarget ? ctx.target() : ctx.mob()).getLocation();
+    }
+
+    /** Efecto solo al objetivo, esté a la distancia que esté. */
+    private static void potion(MobAction action, MobActionContext ctx) {
+
+        PotionEffectType type = effect(action.param("effect", "SLOWNESS"));
+        if (type != null && ctx.target() != null) {
+            ctx.target().addPotionEffect(
+                    new PotionEffect(type, integer(action, "duration", 80), integer(action, "amplifier", 0)));
+        }
     }
 
     private static void potionArea(MobAction action, MobActionContext ctx) {

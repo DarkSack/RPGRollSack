@@ -98,8 +98,11 @@ class BundledContentTest {
     void everyFamilyIsComplete() {
         Map<String, Long> families = VARIANTS.stream()
                 .collect(Collectors.groupingBy(VariantDefinition::family, Collectors.counting()));
-        assertEquals(Map.of("creeper", 15L, "zombie", 10L, "skeleton", 10L, "spider", 5L, "drowned", 2L, "witch", 1L,
-                "enderman", 2L), families);
+        assertEquals(Map.ofEntries(Map.entry("creeper", 15L), Map.entry("zombie", 10L), Map.entry("skeleton", 10L),
+                Map.entry("spider", 6L), Map.entry("drowned", 3L), Map.entry("witch", 2L), Map.entry("enderman", 3L),
+                Map.entry("blaze", 2L), Map.entry("ghast", 2L), Map.entry("slime", 2L), Map.entry("magma_cube", 1L),
+                Map.entry("phantom", 2L), Map.entry("guardian", 1L), Map.entry("shulker", 1L), Map.entry("warden", 1L),
+                Map.entry("illager", 3L), Map.entry("piglin", 2L), Map.entry("hoglin", 1L)), families);
         assertEquals(VARIANTS.size(), VARIANTS.stream().map(VariantDefinition::id).distinct().count());
     }
 

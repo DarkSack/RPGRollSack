@@ -244,6 +244,8 @@ public class MobsPlugin extends JavaPlugin {
         var events = getServer().getPluginManager();
         events.registerEvents(runtime, this);
         events.registerEvents(spawns, this);
+        events.registerEvents(new com.sack.rpgroll.mobs.overhaul.spawn.GeneratedMobs(spawns,
+                task -> getServer().getScheduler().runTask(this, task)), this);
         events.registerEvents(hooks, this);
         events.registerEvents(traits, this);
         events.registerEvents(traits.hiding(), this);

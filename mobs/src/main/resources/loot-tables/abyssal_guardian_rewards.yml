@@ -1,0 +1,12 @@
+id: abyssal_guardian_rewards
+entries:
+  - type: ITEM
+    reference: PRISMARINE_CRYSTALS
+    amount-min: 1
+    amount-max: 2
+    chance: 40
+  - type: ITEM
+    reference: INK_SAC
+    amount-min: 1
+    amount-max: 1
+    chance: 30

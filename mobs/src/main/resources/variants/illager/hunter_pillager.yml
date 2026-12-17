@@ -1,0 +1,19 @@
+id: hunter_pillager
+entity: PILLAGER
+family: illager
+display-name: "&6Saqueador cazador"
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL, PATROL]
+skills:
+  - id: andanada
+    trigger: SHOOT
+    chance: 35
+    actions:
+      - {type: SHARDS, count: 2, spread: 14, damage: 2}
+loot-table: hunter_pillager_rewards
+model:
+  id: rpgroll_hunter_pillager
+  fallback-particle: CRIT
+bestiary:
+  rarity: uncommon

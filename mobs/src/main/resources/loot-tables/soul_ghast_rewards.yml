@@ -1,0 +1,8 @@
+id: soul_ghast_rewards
+entries:
+  - type: ITEM
+    reference: mobs_soul_ash
+    fallback: CHARCOAL
+    amount-min: 1
+    amount-max: 3
+    chance: 60

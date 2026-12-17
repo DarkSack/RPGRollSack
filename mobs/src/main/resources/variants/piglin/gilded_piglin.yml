@@ -1,0 +1,22 @@
+id: gilded_piglin
+entity: PIGLIN
+family: piglin
+display-name: "&6Piglin dorado"
+spawn:
+  replacement_chance: 0.12
+  reasons: [NATURAL, CHUNK_GEN]  # también los de los bastiones
+stats:
+  armor: 6
+skills:
+  - id: oro
+    trigger: DAMAGED
+    chance: 30
+    actions:
+      - {type: ABSORPTION_SHIELD, amount: 4, recharge: 20}
+      - {type: SOUND, sound: ITEM_ARMOR_EQUIP_GOLD, volume: 1.0, pitch: 1.0}
+loot-table: gilded_piglin_rewards
+model:
+  id: rpgroll_gilded_piglin
+  fallback-particle: WAX_ON
+bestiary:
+  rarity: uncommon

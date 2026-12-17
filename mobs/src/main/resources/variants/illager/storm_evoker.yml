@@ -1,0 +1,25 @@
+id: storm_evoker
+entity: EVOKER
+family: illager
+display-name: "&eInvocador de tormentas"
+spawn:
+  replacement_chance: 0.35
+  reasons: [CHUNK_GEN]  # nace con la estructura
+skills:
+  - id: hechizo
+    trigger: CAST
+    actions:
+      - {type: ABSORPTION_SHIELD, amount: 6, recharge: 12}
+      - {type: PARTICLE, particle: ELECTRIC_SPARK, count: 40}
+      - {type: SOUND, sound: ENTITY_LIGHTNING_BOLT_IMPACT, volume: 0.6, pitch: 1.6}
+  - id: colmillos
+    trigger: ATTACK
+    actions:
+      - {type: LIGHTNING, damage: false}
+      - {type: POTION, effect: SLOWNESS, duration: 60, amplifier: 1}
+loot-table: storm_evoker_rewards
+model:
+  id: rpgroll_storm_evoker
+  fallback-particle: ELECTRIC_SPARK
+bestiary:
+  rarity: rare

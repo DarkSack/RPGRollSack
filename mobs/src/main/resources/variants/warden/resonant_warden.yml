@@ -1,0 +1,20 @@
+id: resonant_warden
+entity: WARDEN
+family: warden
+display-name: "&5Warden resonante"
+spawn:
+  replacement_chance: 0.2
+  reasons: [NATURAL]
+skills:
+  - id: golpe
+    trigger: ATTACK
+    actions:
+      - {type: PUSH_AREA, radius: 5, strength: 1.4}
+      - {type: PARTICLE, particle: SCULK_SOUL, count: 30}
+      - {type: SOUND, sound: BLOCK_AMETHYST_BLOCK_RESONATE, volume: 1.5, pitch: 0.6}
+loot-table: resonant_warden_rewards
+model:
+  id: rpgroll_resonant_warden
+  fallback-particle: SCULK_SOUL
+bestiary:
+  rarity: legendary

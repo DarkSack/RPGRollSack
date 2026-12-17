@@ -11,6 +11,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Slime;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionEffect;
@@ -74,6 +75,11 @@ public final class ModelsIntegration {
             reveal(entity);
         }
         return attached;
+    }
+
+    /** Los modelos de slime y cubo de magma se dibujan al tamaño 2 (un bloque); los demás, al suyo. */
+    static double sizeFactor(Entity entity) {
+        return entity instanceof Slime slime ? slime.getSize() / 2.0 : 1;
     }
 
     public static boolean hasModel(LivingEntity entity) {
@@ -234,6 +240,11 @@ public final class ModelsIntegration {
 
         MobModel(String modelId, LivingEntity entity) {
             super(modelId, entity.getLocation());
+        }
+
+        @Override
+        public double getScaleModifier() {
+            return super.getScaleModifier() * sizeFactor(underlyingEntity);
         }
 
         @Override

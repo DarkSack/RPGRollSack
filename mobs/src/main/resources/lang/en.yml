@@ -500,6 +500,72 @@ overhaul:
     warped_enderman:
       name: "&3Warped Enderman"
       hint: "In the warped forest, beware of huge fungi that shed spores from the stem."
+    soul_blaze:
+      name: "&3Soul Blaze"
+      hint: "In soul sand valley fortresses; its fireballs wither you."
+    basalt_blaze:
+      name: "&8Basalt Blaze"
+      hint: "Its basalt shell shoves you back when you hit it up close."
+    soul_ghast:
+      name: "&3Soul Ghast"
+      hint: "Drifts over the soul sand valley; its fire leaves you in the dark."
+    magma_ghast:
+      name: "&6Magma Ghast"
+      hint: "In the basalt deltas; when it hits, you burn for longer."
+    toxic_slime:
+      name: "&2Toxic Slime"
+      hint: "In swamps; sometimes bursts into a poison puddle."
+    moss_slime:
+      name: "&aMoss Slime"
+      hint: "In lush caves; leave it half dead and it heals."
+    basalt_magma_cube:
+      name: "&8Basalt Cube"
+      hint: "In the basalt deltas; hits like a boulder and sends you flying."
+    storm_phantom:
+      name: "&eStorm Phantom"
+      hint: "Only during thunderstorms; its dive stuns you."
+    frost_phantom:
+      name: "&bFrost Phantom"
+      hint: "On long nights over the snow; its dive numbs you."
+    abyssal_guardian:
+      name: "&1Abyssal Guardian"
+      hint: "In ocean monuments; its beam puts out the light."
+    chorus_shulker:
+      name: "&dChorus Shulker"
+      hint: "In End cities; its bullets pull you towards it."
+    resonant_warden:
+      name: "&5Resonant Warden"
+      hint: "Sometimes what answers the shrieker rings like crystal."
+    headsman_vindicator:
+      name: "&4Headsman Vindicator"
+      hint: "In woodland mansions; keeps its face covered."
+    storm_evoker:
+      name: "&eStorm Evoker"
+      hint: "In woodland mansions; every spell shields it."
+    hunter_pillager:
+      name: "&6Hunter Pillager"
+      hint: "In outposts and patrols; sometimes fires three bolts."
+    gilded_piglin:
+      name: "&6Gilded Piglin"
+      hint: "Covered in gold; still barters if you wear some too."
+    molten_brute:
+      name: "&cMolten Brute"
+      hint: "In bastions; its axe is fresh from the forge."
+    fungal_hoglin:
+      name: "&cFungal Hoglin"
+      hint: "In the crimson forest; its charge releases dizzying spores."
+    jungle_spider:
+      name: "&2Jungle Spider"
+      hint: "In the jungle; leaps from branch to branch with a venomous bite."
+    frozen_drowned:
+      name: "&bFrozen Drowned"
+      hint: "Under the ice of frozen oceans; its trident numbs you."
+    swamp_witch:
+      name: "&2Swamp Witch"
+      hint: "In swamps; its potions leave a puddle at your feet."
+    soul_enderman:
+      name: "&3Soul Enderman"
+      hint: "In the soul sand valley; do not look into its blue eyes."
   material:
     mobs_ochre_fragment:
       name: "&fOchre Fragment"

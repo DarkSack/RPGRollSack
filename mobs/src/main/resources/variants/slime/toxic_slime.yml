@@ -1,0 +1,25 @@
+id: toxic_slime
+entity: SLIME
+family: slime
+display-name: "&2Slime tóxico"
+conditions:
+  biomes: ["minecraft:swamp", "minecraft:mangrove_swamp"]
+spawn:
+  replacement_chance: 0.2
+  reasons: [NATURAL]
+skills:
+  - id: golpe
+    trigger: ATTACK
+    actions:
+      - {type: POTION, effect: POISON, duration: 60, amplifier: 0}
+  - id: charco
+    trigger: DEATH
+    chance: 25
+    actions:
+      - {type: EFFECT_CLOUD, effect: POISON, duration: 40, radius: 1.5, cloud-duration: 60}
+loot-table: toxic_slime_rewards
+model:
+  id: rpgroll_toxic_slime
+  fallback-particle: ITEM_SLIME
+bestiary:
+  rarity: uncommon

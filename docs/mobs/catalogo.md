@@ -51,6 +51,28 @@ lista lo que hay cargado. Para añadir otras, `crear-criaturas.md`.
 | `stump_witch` | witch | variante | camuflaje | cliente OK, modelo | 8 %; taigas y bosque oscuro; tocón con una seta; al salir, nube de veneno de 3 s |
 | `chorus_enderman` | enderman | variante | camuflaje | cliente OK, modelo | 15 %; tierras altas del End; planta coral; al salir, teletransporta cerca a quien tenga al lado |
 | `warped_enderman` | enderman | variante | camuflaje | cliente OK, modelo | 15 %; bosque distorsionado; hongo gigante (de verdad si hay uno cerca); al salir, náusea de 3 s |
+| `soul_blaze` | blaze | variante | 4 | código, modelo | 25 %, NATURAL; En las fortalezas del valle de almas; sus bolas de fuego marchitan |
+| `basalt_blaze` | blaze | variante | 4 | código, modelo | 15 %, NATURAL; Su coraza de basalto te empuja si te acercas a golpearlo |
+| `soul_ghast` | ghast | variante | 4 | código, modelo | 20 %, NATURAL; Flota sobre el valle de almas; su fuego te deja a oscuras |
+| `magma_ghast` | ghast | variante | 4 | código, modelo | 25 %, NATURAL; En los deltas de basalto; cuando acierta, ardes más rato |
+| `toxic_slime` | slime | variante | 4 | código, modelo | 20 %, NATURAL; En los pantanos; al reventar a veces deja un charco de veneno |
+| `moss_slime` | slime | variante | 4 | código, modelo | 30 %, NATURAL; En las cuevas frondosas; si lo dejas a medias, se cura |
+| `basalt_magma_cube` | magma_cube | variante | 4 | código, modelo | 25 %, NATURAL; En los deltas de basalto; pega como una roca y te lanza |
+| `storm_phantom` | phantom | variante | 4 | código, modelo | 50 %, NATURAL; Solo con tormenta eléctrica; su picado aturde |
+| `frost_phantom` | phantom | variante | 4 | código, modelo | 40 %, NATURAL; En noches largas sobre la nieve; su picado te entumece |
+| `abyssal_guardian` | guardian | variante | 4 | código, modelo | 15 %, NATURAL; En los monumentos oceánicos; su rayo apaga la luz |
+| `chorus_shulker` | shulker | variante | 4 | código, modelo | 20 %, CHUNK_GEN; En las ciudades del End; sus balas tiran de ti hacia él |
+| `resonant_warden` | warden | variante | 4 | código, modelo | 20 %, NATURAL; A veces lo que responde al chillido suena a cristal |
+| `headsman_vindicator` | illager | variante | 4 | código, modelo | 25 %, CHUNK_GEN; En las mansiones del bosque; lleva la cara tapada |
+| `storm_evoker` | illager | variante | 4 | código, modelo | 35 %, CHUNK_GEN; En las mansiones del bosque; cada hechizo lo escuda |
+| `hunter_pillager` | illager | variante | 4 | código, modelo | 15 %, NATURAL, PATROL; En puestos y patrullas; a veces dispara tres virotes |
+| `gilded_piglin` | piglin | variante | 4 | código, modelo | 12 %, NATURAL, CHUNK_GEN; Cubierto de oro; sigue comerciando si tú también llevas |
+| `molten_brute` | piglin | variante | 4 | código, modelo | 30 %, CHUNK_GEN; En los bastiones; su hacha sale de la fragua |
+| `fungal_hoglin` | hoglin | variante | 4 | código, modelo | 20 %, NATURAL; En el bosque carmesí; su embestida suelta esporas que marean |
+| `jungle_spider` | spider | variante | 4 | código, modelo | 15 %, NATURAL; En la jungla; salta de rama en rama y muerde con veneno |
+| `frozen_drowned` | drowned | variante | 4 | código, modelo | 25 %, NATURAL; Bajo el hielo de los océanos helados; su tridente entumece |
+| `swamp_witch` | witch | variante | 4 | código, modelo | 25 %, NATURAL; En los pantanos; sus pociones dejan un charco a tus pies |
+| `soul_enderman` | enderman | variante | 4 | código, modelo | 20 %, NATURAL; En el valle de almas; no mires sus ojos azules |
 
 Las de camuflaje (spec `docs/superpowers/specs/2026-12-16-mobs-camuflaje-design.md`) llevan el rasgo `ambush`: se quedan
 quietas haciéndose pasar por un bloque y atacan a quien se acerca, las golpea o las toca.

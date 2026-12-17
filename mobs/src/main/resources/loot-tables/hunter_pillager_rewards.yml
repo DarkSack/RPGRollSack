@@ -1,0 +1,12 @@
+id: hunter_pillager_rewards
+entries:
+  - type: ITEM
+    reference: ARROW
+    amount-min: 3
+    amount-max: 6
+    chance: 70
+  - type: ITEM
+    reference: LEATHER
+    amount-min: 1
+    amount-max: 2
+    chance: 40

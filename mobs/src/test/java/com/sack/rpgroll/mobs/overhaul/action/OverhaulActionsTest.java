@@ -22,6 +22,7 @@ import org.mockito.MockedStatic;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -76,8 +77,21 @@ class OverhaulActionsTest {
     }
 
     @Test
-    void leapIsAKnownAction() {
-        assertTrue(OverhaulActions.TYPES.contains("LEAP"));
+    void everyActionOfTheOverhaulIsListed() {
+        ActionRegistry own = new ActionRegistry(mock(Plugin.class));
+        OverhaulActions.registerAll(own, mock(TempBlocks.class));
+        assertEquals(own.types(), Set.copyOf(OverhaulActions.TYPES));
+        assertTrue(own.types().containsAll(List.of("LEAP", "POTION")));
+    }
+
+    /** Una bruja lanza de lejos: su nube va a los pies de la presa, no a los suyos. */
+    @Test
+    void aCloudCanBePutOnTheTarget() {
+        MobActionContext context = new MobActionContext(spider, null, player, "");
+        assertEquals(70, OverhaulActions.center(new MobAction("EFFECT_CLOUD", Map.of("at", "target")), context).getY());
+        assertEquals(64, OverhaulActions.center(new MobAction("EFFECT_CLOUD", Map.of()), context).getY());
+        MobActionContext alone = new MobActionContext(spider, null, null, "");
+        assertEquals(64, OverhaulActions.center(new MobAction("EFFECT_CLOUD", Map.of("at", "target")), alone).getY());
     }
 
     @Test

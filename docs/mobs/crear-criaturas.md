@@ -157,6 +157,15 @@ custom-data:
 para los hechizos del invocador; `ATTACK`, para el golpe, también el de un proyectil o el de los colmillos. Los demás:
 `SPAWN`, `DEATH`, `DAMAGED`, `PLAYER_ENTER_RANGE`, `PERIODIC`, `EXPLODE`, `HIDE` y `REVEAL`.
 
+Quien dispara está lejos de su presa, y las acciones de área (`POTION_AREA`, `PUSH_AREA`…) se miden desde la criatura. Para
+la presa hay dos: `POTION` (`effect`, `duration`, `amplifier`) le pone el efecto esté donde esté, y `EFFECT_CLOUD` con
+`at: target` deja la nube a sus pies.
+
+## Las que nacen con una estructura
+
+Los shulkers, los illagers de las mansiones o los piglins de los bastiones no aparecen: ya están en el terreno al
+generarse. Les toca variante con `reasons: [CHUNK_GEN]`, una sola vez y solo en terreno nuevo.
+
 ## Un modelo
 
 1. Guarda el `.bbmodel` en `models/` y pon su nombre, sin extensión, en `model.id` de la variante.
@@ -188,7 +197,10 @@ que `idle` encoge no lo agranda `hide`, salvo con la opción **Override** de Blo
 El modelo no sigue al atributo `scale`, así que ni el tamaño aleatorio ni las rarezas cambian el de una variante con modelo
 (salvo con `random-size.rpgroll-modeled: true`).
 
-Los modelos del plugin se generan con `tools/mobs/creepers.py` y `tools/mobs/camuflaje.py`.
+El de un slime o un cubo de magma se dibuja al tamaño 2 (un bloque): el plugin lo agranda o encoge con el de la criatura.
+Un shulker se pega a paredes y techos y su modelo no se da la vuelta: hazlo igual por arriba que por abajo.
+
+Los modelos del plugin se generan con `tools/mobs/creepers.py`, `tools/mobs/camuflaje.py` y `tools/mobs/familias.py`.
 
 ## Desde otro plugin
 

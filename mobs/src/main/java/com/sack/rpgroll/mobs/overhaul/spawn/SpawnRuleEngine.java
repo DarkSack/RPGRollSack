@@ -111,6 +111,13 @@ public final class SpawnRuleEngine implements Listener {
         }
     }
 
+    /** Una criatura que nació con el terreno: ver {@link GeneratedMobs}. */
+    public void onGenerated(LivingEntity entity) {
+        if (replaceVanilla.getAsBoolean() && tryApply(entity, SpawnReason.CHUNK_GEN.name()).isPresent()) {
+            applied++;
+        }
+    }
+
     /** Elige y aplica variante si toca. Devuelve la variante puesta, si alguna. */
     public Optional<VariantDefinition> tryApply(LivingEntity entity, String reason) {
 

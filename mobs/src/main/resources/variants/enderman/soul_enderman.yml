@@ -1,0 +1,21 @@
+id: soul_enderman
+entity: ENDERMAN
+family: enderman
+display-name: "&3Enderman de almas"
+conditions:
+  biomes: ["minecraft:soul_sand_valley"]
+spawn:
+  replacement_chance: 0.2
+  reasons: [NATURAL]
+skills:
+  - id: golpe
+    trigger: ATTACK
+    actions:
+      - {type: POTION, effect: WITHER, duration: 60, amplifier: 0}
+      - {type: PARTICLE, particle: SOUL, count: 20}
+loot-table: soul_enderman_rewards
+model:
+  id: rpgroll_soul_enderman
+  fallback-particle: SOUL
+bestiary:
+  rarity: uncommon

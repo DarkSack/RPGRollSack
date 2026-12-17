@@ -1,0 +1,22 @@
+id: jungle_spider
+entity: SPIDER
+family: spider
+display-name: "&2Araña de la selva"
+conditions:
+  biomes: ["minecraft:jungle", "minecraft:sparse_jungle", "minecraft:bamboo_jungle"]
+spawn:
+  replacement_chance: 0.15
+  reasons: [NATURAL]
+traits: [leap_obstacle]
+skills:
+  - id: mordida
+    trigger: ATTACK
+    chance: 50
+    actions:
+      - {type: POTION, effect: POISON, duration: 50, amplifier: 0}
+loot-table: jungle_spider_rewards
+model:
+  id: rpgroll_jungle_spider
+  fallback-particle: SPORE_BLOSSOM_AIR
+bestiary:
+  rarity: uncommon

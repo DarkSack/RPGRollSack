@@ -1,0 +1,23 @@
+id: magma_ghast
+entity: GHAST
+family: ghast
+display-name: "&6Ghast ígneo"
+conditions:
+  biomes: ["minecraft:basalt_deltas"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL]
+stats:
+  health: 16
+skills:
+  - id: golpe
+    trigger: ATTACK
+    actions:
+      - {type: FIRE, ticks: 100}
+      - {type: PARTICLE, particle: LAVA, count: 20}
+loot-table: magma_ghast_rewards
+model:
+  id: rpgroll_magma_ghast
+  fallback-particle: LAVA
+bestiary:
+  rarity: uncommon
