@@ -1,0 +1,191 @@
+package com.sack.rpgroll.traders.spawn;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import com.sack.rpgroll.traders.fakes.FakeSpawnWorld;
+import com.sack.rpgroll.traders.fakes.MemoryTradeStore;
+import com.sack.rpgroll.traders.fakes.MutableClock;
+import com.sack.rpgroll.traders.fakes.Spawns;
+import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.registry.SpawnSettings;
+import com.sack.rpgroll.traders.registry.TraderRegistry;
+import com.sack.rpgroll.traders.spawn.SpawnWorld.Near;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Random;
+import java.util.UUID;
+import java.util.logging.Logger;
+
+class TraderSpawnServiceTest {
+
+    static final String ALWAYS = "chance: 1\nplayer-cooldown: 10m\ndefault-lifetime: 20m\n"
+            + "limits: {global: 5, per-world: 5, radius: 1000, in-radius: 2}\n";
+
+    final List<TraderDef> defs = new ArrayList<>(List.of(Spawns.trader("goblin", "type: WANDERING, lifetime: 5m")));
+    final TraderRegistry registry = new TraderRegistry(() -> defs, List::of, Logger.getAnonymousLogger());
+    final MemoryTradeStore store = new MemoryTradeStore();
+    final FakeSpawnWorld world = new FakeSpawnWorld();
+    final MutableClock clock = new MutableClock();
+    final World overworld = mock(World.class);
+    final Location here = new Location(overworld, 10.5, 64, 10.5, 90, 0);
+    TraderSpawnService service;
+
+    @BeforeEach
+    void setUp() {
+        when(overworld.getName()).thenReturn("world");
+        registry.reload();
+        world.context = SpawnRulesTest.HERE;
+        service = service(Spawns.settings(ALWAYS));
+    }
+
+    TraderSpawnService service(SpawnSettings settings) {
+        return new TraderSpawnService(registry, store, world, settings, clock, new Random(1),
+                Logger.getAnonymousLogger());
+    }
+
+    TraderDef goblin() {
+        return registry.trader("goblin").orElseThrow();
+    }
+
+    Near player() {
+        return new Near(UUID.randomUUID(), "world", 0, 64, 0, () -> world.context, new SpotFinderTest.Flat());
+    }
+
+    @Test
+    void permanentIsSavedAndComesBackAfterRestart() {
+        TraderInstance i = service.place(goblin(), here).orElseThrow();
+        assertEquals(List.of(i), store.allInstances());
+        service.shutdown();
+        assertTrue(world.entities.isEmpty());
+        service = service(Spawns.settings(ALWAYS));
+        service.load();
+        assertEquals(1, world.entities.size());
+        assertEquals(Optional.of(goblin()), service.traderOf(i.id()));
+        assertTrue(service.permanent(i.id()));
+    }
+
+    @Test
+    void temporaryIsNeverSaved() {
+        TraderInstance i = service.summon(goblin(), here).orElseThrow();
+        assertTrue(store.allInstances().isEmpty());
+        assertFalse(service.permanent(i.id()));
+        assertEquals(clock.millis() + Duration.ofMinutes(5).toMillis(), i.expiresAt());
+        assertEquals(List.of("+goblin"), world.announced);
+    }
+
+    @Test
+    void oneBodyHoweverManyTicks() {
+        service.place(goblin(), here);
+        service.tick();
+        service.tick();
+        assertEquals(1, world.entities.size());
+    }
+
+    @Test
+    void lostBodyComesBackOnlyWithItsChunk() {
+        service.place(goblin(), here);
+        world.entities.clear();
+        world.loaded = false;
+        service.tick();
+        assertTrue(world.entities.isEmpty());
+        world.loaded = true;
+        service.tick();
+        assertEquals(1, world.entities.size());
+    }
+
+    @Test
+    void expiredInAnUnloadedChunkIsGone() {
+        service.summon(goblin(), here);
+        clock.advance(Duration.ofMinutes(4));
+        service.tick();
+        assertEquals(1, world.entities.size());
+        clock.advance(Duration.ofMinutes(1));
+        world.loaded = false;
+        service.tick();
+        assertTrue(world.entities.isEmpty());
+        assertTrue(service.nearest(here, 5).isEmpty());
+        assertEquals(List.of("+goblin", "-goblin"), world.announced);
+    }
+
+    @Test
+    void naturalSpawnRespectsCooldownAndLimits() {
+        world.players.add(player());
+        service.naturalPass();
+        assertEquals(1, world.entities.size());
+        service.naturalPass();
+        assertEquals(1, world.entities.size(), "enfriamiento del jugador");
+        world.players.add(player());
+        world.players.add(player());
+        service.naturalPass();
+        assertEquals(2, world.entities.size(), "límite por zona");
+    }
+
+    @Test
+    void naturalSpawnRespectsChanceAndTheSwitch() {
+        world.players.add(player());
+        service(Spawns.settings("chance: 0")).naturalPass();
+        service(Spawns.settings("enabled: false\nchance: 1")).naturalPass();
+        assertTrue(world.entities.isEmpty());
+    }
+
+    @Test
+    void cancelledBodyLeavesNothing() {
+        world.players.add(player());
+        world.cancel = true;
+        assertTrue(service.place(goblin(), here).isEmpty());
+        service.naturalPass();
+        assertTrue(store.allInstances().isEmpty());
+        assertTrue(world.announced.isEmpty());
+        world.cancel = false;
+        service.tick();
+        assertTrue(world.entities.isEmpty());
+        service.naturalPass();
+        assertEquals(1, world.entities.size(), "el jugador no quedó en enfriamiento");
+    }
+
+    @Test
+    void reloadChangesTheBodyAndUnknownTraderKeepsItsRow() {
+        service.place(goblin(), here);
+        defs.clear();
+        registry.reload();
+        service.reload(Spawns.settings(ALWAYS));
+        assertTrue(world.entities.isEmpty());
+        assertEquals(1, store.allInstances().size());
+        defs.add(Spawns.trader("goblin", "type: WANDERING}\nbody: wandering\nx: {"));
+        registry.reload();
+        service.reload(Spawns.settings(ALWAYS));
+        assertEquals(List.of("wandering"), List.copyOf(world.entities.values()));
+    }
+
+    @Test
+    void missingWorldIsSkipped() {
+        store.saveInstance(new TraderInstance(UUID.randomUUID(), "goblin", "borrado", 0, 64, 0, 0, 1, 0));
+        service.load();
+        assertTrue(world.entities.isEmpty());
+        assertEquals(1, store.allInstances().size());
+    }
+
+    @Test
+    void despawnNearest() {
+        service.place(goblin(), here);
+        TraderInstance close = service.place(goblin(), here.clone().add(3, 0, 0)).orElseThrow();
+        Location admin = here.clone().add(4, 0, 0);
+        assertEquals(close, service.nearest(admin, 5).orElseThrow());
+        assertTrue(service.despawn(close.id()));
+        assertFalse(service.despawn(close.id()));
+        assertEquals(1, store.allInstances().size());
+        assertEquals(1, world.entities.size());
+        assertTrue(service.nearest(here.clone().add(50, 0, 0), 5).isEmpty());
+    }
+}
