@@ -4,9 +4,12 @@ import com.sack.rpgroll.traders.model.Direction;
 import com.sack.rpgroll.traders.model.ItemRef;
 import com.sack.rpgroll.traders.model.ItemStackDef;
 import com.sack.rpgroll.traders.model.TradeDef;
+import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.trade.OfferView;
+import com.sack.rpgroll.util.ComponentUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -33,6 +36,15 @@ final class MenuIcons {
     static boolean leftClick(InventoryClickEvent event) {
         event.setCancelled(true);
         return event.getClick() == ClickType.LEFT;
+    }
+
+    static Component title(TradersServices s, String key, TraderDef trader) {
+        return s.lang().component(key, "trader", trader.displayName(), "name", plainName(trader.displayName()));
+    }
+
+    /** El nombre sin sus colores. */
+    static String plainName(String name) {
+        return PlainTextComponentSerializer.plainText().serialize(ComponentUtils.parse(name));
     }
 
     static Component plain(Component c) {

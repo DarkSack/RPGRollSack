@@ -1,6 +1,6 @@
 # RPGRoll-Traders 0.2.0 — pruebas de la fase 3 (aparición y cuerpos)
 
-2026-12-17. Banco Docker con Paper 26.1.2 y bots; jar de desarrollo. 208 pruebas unitarias, 0 fallos.
+2026-12-17. Banco Docker con Paper 26.1.2 y bots; jar de desarrollo. 214 pruebas unitarias, 0 fallos.
 
 | Qué | Resultado |
 |---|---|
@@ -26,8 +26,9 @@ Cliente de verdad (Java 26.3, Paper 26.3, FreeMinecraftModels 2.14.0, Mobs 1.4.0
 con su modelo y su nombre; clic derecho con la mano vacía e izquierdo abren el menú; un trueque de 8 de hierro en bruto
 por 2 esmeraldas entrega bien. PASS.
 
-Detalle visto en el cliente: el título del menú usa el color del nombre, y el gris de la herrera (`&7`) casi no se lee
-sobre el fondo gris del inventario; el amarillo del granjero, poco.
+Arreglado tras verlo en el cliente: el título del menú usaba el color del nombre y el gris de la herrera casi no se leía.
+Ahora sale en gris oscuro (`shop.title` y `confirm.title` en `lang/`; `{name}` es el nombre sin colores y `{trader}` con
+ellos). Comprobado en el banco con un bot, no en el cliente.
 
 Sin probar: comprar o vender con dinero en el cliente, WorldGuard, la skin firmada de un maniquí y varios jugadores a la vez.
 

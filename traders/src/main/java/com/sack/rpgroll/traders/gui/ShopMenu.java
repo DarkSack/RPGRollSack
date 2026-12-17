@@ -27,7 +27,7 @@ public final class ShopMenu extends InventoryGUI {
     private List<OfferView> offers = List.of();
 
     public ShopMenu(Player player, TradersServices s, TraderDef trader, int page) {
-        super(player, s.lang().component("shop.title", "trader", trader.displayName()), 54);
+        super(player, MenuIcons.title(s, "shop.title", trader), 54);
         this.s = s;
         this.trader = trader;
         this.page = Math.max(0, page);

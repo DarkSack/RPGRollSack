@@ -55,7 +55,7 @@ public final class ConfirmMenu extends InventoryGUI {
     private boolean reserved;
 
     public ConfirmMenu(Player player, TradersServices s, TraderDef trader, TradeDef trade) {
-        super(player, s.lang().component("confirm.title", "trader", trader.displayName()), 27);
+        super(player, MenuIcons.title(s, "confirm.title", trader), 27);
         this.s = s;
         this.trader = trader;
         this.trade = trade;

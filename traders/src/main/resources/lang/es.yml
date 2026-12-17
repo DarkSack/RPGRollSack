@@ -24,7 +24,8 @@ confirm:
   max: "&eTodo lo que pueda"
   no_stock: "&cNo quedan tantos: baja la cantidad."
   times: "&7Veces: &f{times}"
-  title: "{trader}"
+  # {name}: el nombre sin colores, para que se lea sobre el fondo gris. {trader}: el nombre con los suyos.
+  title: "&8{name}"
 enum:
   JournalState:
     ABANDONED: "cancelado"
@@ -83,7 +84,8 @@ shop:
   remaining: "&7Quedan: &f{count}"
   sold_out: "&cAgotado. &7Repone a las &f{time}"
   sold_out_never: "&cAgotado."
-  title: "{trader}"
+  # {name}: el nombre sin colores, para que se lea sobre el fondo gris. {trader}: el nombre con los suyos.
+  title: "&8{name}"
   you_get: "&7Recibes:"
   you_give: "&7Entregas:"
 trader:
