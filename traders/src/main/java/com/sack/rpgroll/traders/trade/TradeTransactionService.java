@@ -10,10 +10,10 @@ import com.sack.rpgroll.traders.model.ItemRef;
 import com.sack.rpgroll.traders.model.ItemStackDef;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.model.TraderVisit;
 import com.sack.rpgroll.traders.pricing.PriceCalculator;
 import com.sack.rpgroll.traders.pricing.Quote;
 import com.sack.rpgroll.traders.pricing.QuoteBook;
-import com.sack.rpgroll.traders.stock.StockKey;
 import com.sack.rpgroll.traders.stock.StockService;
 import com.sack.rpgroll.traders.storage.JournalRow;
 import com.sack.rpgroll.traders.storage.JournalState;
@@ -103,10 +103,10 @@ public final class TradeTransactionService {
                     return TradeOutcome.PRICE_CHANGED;
                 }
             }
-            StockKey key = StockKey.of(req.trader().stock().scope(), req.trader().id(), player);
+            TraderVisit visit = new TraderVisit(req.trader(), null);
             TradeOutcome outcome = TradeOutcome.SUCCESS;
             for (int i = 0; i < quote.get().times() && outcome == TradeOutcome.SUCCESS; i++) {
-                outcome = once(req, key, price);
+                outcome = once(req, visit, price);
             }
             return outcome;
         } finally {
@@ -115,7 +115,7 @@ public final class TradeTransactionService {
         }
     }
 
-    private TradeOutcome once(TradeRequest req, StockKey key, double price) {
+    private TradeOutcome once(TradeRequest req, TraderVisit visit, double price) {
         UUID player = req.player();
         TraderDef trader = req.trader();
         TradeDef trade = req.trade();
@@ -126,7 +126,7 @@ public final class TradeTransactionService {
         String currencyId = hasMoney ? trade.price().currency() : null;
 
         // 2. Comprobar sin tocar nada.
-        if (stock.remaining(key, trader, trade, player) < 1) {
+        if (stock.remaining(visit, trade, player) < 1) {
             return TradeOutcome.NO_STOCK;
         }
         Map<ItemRef, Integer> costs = new LinkedHashMap<>();
@@ -191,7 +191,7 @@ public final class TradeTransactionService {
         store.saveJournal(row);
 
         // 5. Entregar y descontar usos.
-        stock.consume(key, trader, trade, 1);
+        stock.consume(visit, trade, player, 1);
         List<ItemStack> leftover;
         try {
             leftover = inv.give(results);

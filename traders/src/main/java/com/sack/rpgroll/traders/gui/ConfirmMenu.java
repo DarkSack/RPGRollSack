@@ -8,9 +8,9 @@ import com.sack.rpgroll.traders.model.Direction;
 import com.sack.rpgroll.traders.model.ItemStackDef;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.model.TraderVisit;
 import com.sack.rpgroll.traders.pricing.PriceCalculator;
 import com.sack.rpgroll.traders.pricing.Quote;
-import com.sack.rpgroll.traders.stock.StockKey;
 import com.sack.rpgroll.traders.trade.OfferState;
 import com.sack.rpgroll.traders.trade.OfferView;
 import com.sack.rpgroll.traders.trade.TradeOutcome;
@@ -77,8 +77,8 @@ public final class ConfirmMenu extends InventoryGUI {
         OPEN.put(player.getUniqueId(), inventory);
     }
 
-    private StockKey key() {
-        return StockKey.of(trader.stock().scope(), trader.id(), player.getUniqueId());
+    private TraderVisit visit() {
+        return new TraderVisit(trader, null);
     }
 
     /** Elige cuántas veces: nuevo presupuesto y nueva reserva. */
@@ -86,13 +86,13 @@ public final class ConfirmMenu extends InventoryGUI {
         times = Math.max(1, wanted);
         OptionalDouble price = PriceCalculator.price(trade);
         quote = s.quotes().issue(player.getUniqueId(), trader.id(), trade.id(), times, price.orElse(0));
-        reserved = s.stock().reserve(key(), trader, trade, player.getUniqueId(), times).isPresent();
+        reserved = s.stock().reserve(visit(), trade, player.getUniqueId(), times).isPresent();
     }
 
     /** Cuántas veces se puede: lo que queda, lo que lleva encima y el dinero, hasta 64. */
     private int maxTimes() {
         UUID id = player.getUniqueId();
-        long max = Math.min(64, s.stock().remaining(key(), trader, trade, id));
+        long max = Math.min(64, s.stock().remaining(visit(), trade, id));
         TradeInventory inv = new PlayerTradeInventory(player, s.matcher());
         for (ItemStackDef c : trade.costs()) {
             max = Math.min(max, inv.count(c.ref()) / c.amount());

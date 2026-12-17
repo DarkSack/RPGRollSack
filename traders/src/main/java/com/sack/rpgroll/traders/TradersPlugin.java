@@ -50,6 +50,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.ZoneId;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -97,7 +98,8 @@ public final class TradersPlugin extends JavaPlugin {
         }
         Clock clock = Clock.systemUTC();
         store = new SqlTradeStore(database, getLogger());
-        stock = new StockService(store, clock, Duration.ofSeconds(Math.max(1, config.getInt("reserve-seconds", 15))));
+        stock = new StockService(store, clock, Duration.ofSeconds(Math.max(1, config.getInt("reserve-seconds", 15))),
+                ZoneId.systemDefault());
         stock.load();
 
         ItemFactory items = new ItemFactory();
@@ -115,7 +117,7 @@ public final class TradersPlugin extends JavaPlugin {
         engine = new TradeEngine(registry, stock, () -> currency, items, getLogger());
         SpawnSettings settings = spawnSettings();
         bodies = createBodies();
-        spawns = new TraderSpawnService(registry, store, new BukkitSpawnWorld(bodies, lang), settings, clock,
+        spawns = new TraderSpawnService(registry, store, stock, new BukkitSpawnWorld(bodies, lang), settings, clock,
                 new Random(), getLogger());
         reload();
 

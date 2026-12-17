@@ -16,8 +16,8 @@ import com.sack.rpgroll.traders.model.PriceDef;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TradeKind;
 import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.model.TraderVisit;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
-import com.sack.rpgroll.traders.stock.StockKey;
 import com.sack.rpgroll.traders.stock.StockService;
 import org.junit.jupiter.api.Test;
 
@@ -30,7 +30,7 @@ import java.util.logging.Logger;
 class TradeEngineTest {
 
     final MutableClock clock = new MutableClock();
-    final StockService stock = new StockService(new MemoryTradeStore(), clock, Duration.ofSeconds(15));
+    final StockService stock = new StockService(new MemoryTradeStore(), clock, Duration.ofSeconds(15), java.time.ZoneOffset.UTC);
     final UUID player = UUID.randomUUID();
     final TradeDef broken = new TradeDef("broken", Direction.SELL_TO_PLAYER,
             List.of(new ItemStackDef(ItemRef.parse("dirt"), 1)),
@@ -50,8 +50,7 @@ class TradeEngineTest {
     void soldOutShowsRestockTime() {
         TraderDef goblin = Fixtures.trader("cave_goblin");
         TradeEngine engine = engine(new FakeCurrency());
-        stock.consume(StockKey.of(goblin.stock().scope(), goblin.id(), player), goblin,
-                Fixtures.trade("cave_goblin_iron"), 5);
+        stock.consume(new TraderVisit(goblin, null), Fixtures.trade("cave_goblin_iron"), player, 5);
         OfferView offer = engine.offers(player, registry.trader("cave_goblin").orElseThrow()).get(0);
         assertEquals(OfferState.SOLD_OUT, offer.state());
         assertEquals(0, offer.remaining());

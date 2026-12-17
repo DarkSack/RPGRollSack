@@ -1,6 +1,7 @@
 package com.sack.rpgroll.traders.command;
 
 import com.sack.rpgroll.traders.gui.TradersServices;
+import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.storage.JournalRow;
 import org.bukkit.command.Command;
@@ -157,14 +158,20 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
             return;
         }
         if (args[1].equalsIgnoreCase("all")) {
-            s.registry().traders().forEach(t -> s.stock().restock(t.id()));
+            s.registry().traders().forEach(this::restock);
             s.lang().send(sender, "admin.restocked_all");
             return;
         }
         trader(sender, args[1]).ifPresent(t -> {
-            s.stock().restock(t.id());
+            restock(t);
             s.lang().send(sender, "admin.restocked", "trader", t.displayName());
         });
+    }
+
+    private void restock(TraderDef trader) {
+        List<TradeDef> trades = new ArrayList<>(s.registry().tradesOf(trader));
+        trades.addAll(s.registry().poolOf(trader));
+        s.stock().restock(trader.id(), trades);
     }
 
     /** {@code audit tx <id>}: el estado de una fila del diario. */

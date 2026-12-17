@@ -13,8 +13,8 @@ import com.sack.rpgroll.traders.fakes.MutableClock;
 import com.sack.rpgroll.traders.model.PriceDef;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.model.TraderVisit;
 import com.sack.rpgroll.traders.pricing.QuoteBook;
-import com.sack.rpgroll.traders.stock.StockKey;
 import com.sack.rpgroll.traders.stock.StockService;
 import com.sack.rpgroll.traders.storage.JournalRow;
 import com.sack.rpgroll.traders.storage.JournalState;
@@ -29,7 +29,7 @@ class TradeTransactionServiceTest {
 
     final MutableClock clock = new MutableClock();
     final MemoryTradeStore store = new MemoryTradeStore();
-    final StockService stock = new StockService(store, clock, Duration.ofSeconds(15));
+    final StockService stock = new StockService(store, clock, Duration.ofSeconds(15), java.time.ZoneOffset.UTC);
     final QuoteBook quotes = new QuoteBook(clock, Duration.ofSeconds(30));
     final FakeCurrency money = new FakeCurrency();
     final TradeTransactionService service = new TradeTransactionService(store, stock, quotes, money,
@@ -51,7 +51,7 @@ class TradeTransactionServiceTest {
     }
 
     int remaining(TraderDef trader, TradeDef trade) {
-        return stock.remaining(StockKey.of(trader.stock().scope(), trader.id(), player), trader, trade, player);
+        return stock.remaining(new TraderVisit(trader, null), trade, player);
     }
 
     JournalRow onlyRow() {
@@ -225,12 +225,11 @@ class TradeTransactionServiceTest {
 
     @Test
     void ownReservationIsReleasedAfterExecute() {
-        StockKey key = StockKey.of(smith.stock().scope(), smith.id(), player);
-        stock.reserve(key, smith, pickaxe, player, 3);
+        stock.reserve(new TraderVisit(smith, null), pickaxe, player, 3);
         inv.with("iron_ingot", 3);
         money.balance.put(player, 200.0);
         assertEquals(TradeOutcome.SUCCESS, trade(smith, pickaxe, 1, 120));
-        assertEquals(2, stock.remaining(key, smith, pickaxe, UUID.randomUUID()));
+        assertEquals(2, stock.remaining(new TraderVisit(smith, null), pickaxe, UUID.randomUUID()));
     }
 
     @Test

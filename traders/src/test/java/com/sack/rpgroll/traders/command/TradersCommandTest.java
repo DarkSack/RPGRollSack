@@ -86,9 +86,9 @@ class TradersCommandTest {
     void restockAllClearsUsage() {
         CommandSender admin = admin();
         run(admin, "restock", "all");
-        verify(stock).restock("cave_goblin");
-        verify(stock).restock("blacksmith");
-        verify(stock).restock("farmer");
+        verify(stock).restock("cave_goblin", List.of(Fixtures.trade("cave_goblin_iron")));
+        verify(stock).restock(eq("blacksmith"), any());
+        verify(stock).restock(eq("farmer"), any());
         verify(lang).send(admin, "admin.restocked_all");
     }
 
@@ -96,8 +96,8 @@ class TradersCommandTest {
     void restockOne() {
         CommandSender admin = admin();
         run(admin, "restock", "farmer");
-        verify(stock).restock("farmer");
-        verify(stock, never()).restock("cave_goblin");
+        verify(stock).restock(eq("farmer"), any());
+        verify(stock, never()).restock(eq("cave_goblin"), any());
     }
 
     @ParameterizedTest
@@ -108,7 +108,7 @@ class TradersCommandTest {
         run(player, sub, "cave_goblin", "Bob");
         verify(lang).send(player, "general.no_permission");
         verify(menus, never()).shop(any(), any());
-        verify(stock, never()).restock(anyString());
+        verify(stock, never()).restock(anyString(), any());
     }
 
     @Test

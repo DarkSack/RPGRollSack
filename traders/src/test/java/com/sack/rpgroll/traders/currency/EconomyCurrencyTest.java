@@ -101,7 +101,7 @@ class EconomyCurrencyTest {
         MemoryTradeStore store = new MemoryTradeStore();
         QuoteBook quotes = new QuoteBook(clock, Duration.ofSeconds(30));
         TradeTransactionService service = new TradeTransactionService(store,
-                new StockService(store, clock, Duration.ofSeconds(15)), quotes, currency, FakeItems.factory(),
+                new StockService(store, clock, Duration.ofSeconds(15), java.time.ZoneOffset.UTC), quotes, currency, FakeItems.factory(),
                 FakeItems.codec(), clock, 0.0);
         UUID quote = quotes.issue(player, "blacksmith", "blacksmith_pickaxe", 1, 120).id();
         return service.execute(new TradeRequest(player, Fixtures.trader("blacksmith"),

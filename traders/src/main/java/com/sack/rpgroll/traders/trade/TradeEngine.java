@@ -5,9 +5,9 @@ import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.model.ItemStackDef;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.model.TraderVisit;
 import com.sack.rpgroll.traders.pricing.PriceCalculator;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
-import com.sack.rpgroll.traders.stock.StockKey;
 import com.sack.rpgroll.traders.stock.StockService;
 
 import java.util.ArrayList;
@@ -41,9 +41,9 @@ public final class TradeEngine {
 
     public List<OfferView> offers(UUID player, TraderDef trader) {
         List<OfferView> out = new ArrayList<>();
-        StockKey key = StockKey.of(trader.stock().scope(), trader.id(), player);
+        TraderVisit visit = new TraderVisit(trader, null);
         for (TradeDef trade : registry.tradesOf(trader)) {
-            int remaining = stock.remaining(key, trader, trade, player);
+            int remaining = stock.remaining(visit, trade, player);
             OptionalDouble price = PriceCalculator.price(trade);
             OfferState state;
             if (broken(trade) || trade.price() != null && price.isEmpty()) {
@@ -55,7 +55,7 @@ public final class TradeEngine {
             } else {
                 state = OfferState.AVAILABLE;
             }
-            out.add(new OfferView(trade, state, price, remaining, stock.restockAt(key, trader, trade)));
+            out.add(new OfferView(trade, state, price, remaining, stock.restockAt(visit, trade, player)));
         }
         return out;
     }
