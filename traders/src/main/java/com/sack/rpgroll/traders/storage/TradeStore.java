@@ -9,7 +9,8 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Diario, buzón y usos. Las escrituras no esperan. Las lecturas con jugadores dentro devuelven un futuro que se
- * completa fuera del hilo principal; {@link #openJournal}, {@link #allUsage} y {@link #allInstances} esperan, y solo se usan al arrancar.
+ * completa fuera del hilo principal; {@link #openJournal} y las que
+ * empiezan por {@code all} esperan, y solo se usan al arrancar.
  */
 public interface TradeStore {
 
@@ -44,4 +45,8 @@ public interface TradeStore {
     void deleteInstance(UUID id);
 
     List<TraderInstance> allInstances();
+
+    void saveDemand(DemandRow row);
+
+    List<DemandRow> allDemand();
 }

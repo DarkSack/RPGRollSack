@@ -114,4 +114,16 @@ class SqlTradeStoreTest {
         store = new SqlTradeStore(db, LOG);
         assertEquals(List.of(kept), store.allInstances());
     }
+
+    @Test
+    void demandSurvivesReopen() throws Exception {
+        store.saveDemand(new DemandRow("farmer", "farmer_wheat", 0.05, 1, 1, 0.05));
+        DemandRow last = new DemandRow("farmer", "farmer_wheat", 0.06, 2, 1, 0.06);
+        store.saveDemand(last);
+        store.flush();
+        db.close();
+        db = open();
+        store = new SqlTradeStore(db, LOG);
+        assertEquals(List.of(last), store.allDemand());
+    }
 }

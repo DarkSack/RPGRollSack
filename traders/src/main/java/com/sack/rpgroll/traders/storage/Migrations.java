@@ -18,7 +18,7 @@ import java.util.logging.Logger;
  */
 final class Migrations {
 
-    static final int LATEST = 2;
+    static final int LATEST = 3;
 
     private Migrations() {
     }
@@ -50,6 +50,13 @@ final class Migrations {
                 + " yaw DOUBLE NOT NULL, created_at BIGINT NOT NULL)");
     }
 
+    static List<String> v3(Dialect d) {
+        String t = d.shortText();
+        return List.of("CREATE TABLE IF NOT EXISTS price_demand(trader " + t + " NOT NULL, trade " + t + " NOT NULL,"
+                + " value DOUBLE NOT NULL, updated_at BIGINT NOT NULL, window_start BIGINT NOT NULL,"
+                + " window_change DOUBLE NOT NULL, PRIMARY KEY(trader, trade))");
+    }
+
     /** @param backups carpeta de copias (solo SQLite; null en MySQL) */
     static void run(Connection c, Dialect d, Path backups, Logger log) throws SQLException {
         int current = currentVersion(c, d);
@@ -76,6 +83,11 @@ final class Migrations {
             }
             if (current < 2) {
                 for (String sql : v2(d)) {
+                    s.execute(sql);
+                }
+            }
+            if (current < 3) {
+                for (String sql : v3(d)) {
                     s.execute(sql);
                 }
             }
