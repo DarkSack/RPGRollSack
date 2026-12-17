@@ -2,7 +2,7 @@
 
 Una sección por versión publicada. Cada una dice qué cambia para quien ya tiene mazmorras montadas.
 
-## 1.3.3 (sin publicar)
+## 1.3.3 (2026-12-16)
 
 **Respiro tras caer el grupo**
 
