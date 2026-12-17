@@ -1,0 +1,17 @@
+package com.sack.rpgroll.traders.spawn;
+
+import com.sack.rpgroll.traders.model.SpawnConditions.Weather;
+
+import java.time.DayOfWeek;
+import java.util.Set;
+import java.util.function.Predicate;
+
+/**
+ * Cómo está el mundo alrededor de un jugador.
+ *
+ * @param structures las que hay cerca, en lo ya cargado
+ * @param worldTick  0 a 23999; 0 = 06:00
+ */
+public record SpawnContext(String world, String environment, String biome, Set<String> structures, int worldTick,
+                           DayOfWeek day, Weather weather, int onlinePlayers, Predicate<String> hasPermission) {
+}
