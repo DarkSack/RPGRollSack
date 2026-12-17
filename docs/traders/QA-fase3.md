@@ -22,6 +22,13 @@
 Arreglado durante las pruebas: con modelo, FreeMinecraftModels esconde la entidad al cliente y un clic derecho con la
 mano vacía no llegaba al servidor. Los cuerpos con modelo llevan ahora una caja de clic invisible (`Interaction`).
 
-Sin probar: un cliente de verdad, WorldGuard, la skin firmada de un maniquí y varios jugadores a la vez.
+Cliente de verdad (Java 26.3, Paper 26.3, FreeMinecraftModels 2.14.0, Mobs 1.4.0): los tres comerciantes se ven, el goblin
+con su modelo y su nombre; clic derecho con la mano vacía e izquierdo abren el menú; un trueque de 8 de hierro en bruto
+por 2 esmeraldas entrega bien. PASS.
+
+Detalle visto en el cliente: el título del menú usa el color del nombre, y el gris de la herrera (`&7`) casi no se lee
+sobre el fondo gris del inventario; el amarillo del granjero, poco.
+
+Sin probar: comprar o vender con dinero en el cliente, WorldGuard, la skin firmada de un maniquí y varios jugadores a la vez.
 
 FreeMinecraftModels tarda unos dos minutos en arrancar en el banco. Hasta entonces el goblin se ve como un aldeano.
