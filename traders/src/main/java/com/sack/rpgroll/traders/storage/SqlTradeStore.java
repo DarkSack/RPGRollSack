@@ -1,5 +1,7 @@
 package com.sack.rpgroll.traders.storage;
 
+import com.sack.rpgroll.traders.spawn.TraderInstance;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -283,6 +285,58 @@ public final class SqlTradeStore implements TradeStore {
                 ps.executeUpdate();
             }
             return null;
+        });
+    }
+
+    @Override
+    public void saveInstance(TraderInstance i) {
+        write("el comerciante " + i.traderId() + " de " + i.world(), c -> {
+            // Primero se borra: la cola puede repetir la escritura si la conexión se cortó justo después de guardarla.
+            deleteInstance(c, i.id());
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO"
+                    + " trader_instance(id, trader, world, x, y, z, yaw, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")) {
+                ps.setString(1, i.id().toString());
+                ps.setString(2, i.traderId());
+                ps.setString(3, i.world());
+                ps.setDouble(4, i.x());
+                ps.setDouble(5, i.y());
+                ps.setDouble(6, i.z());
+                ps.setDouble(7, i.yaw());
+                ps.setLong(8, i.createdAt());
+                ps.executeUpdate();
+            }
+            return null;
+        });
+    }
+
+    @Override
+    public void deleteInstance(UUID id) {
+        write("un comerciante quitado", c -> {
+            deleteInstance(c, id);
+            return null;
+        });
+    }
+
+    private static void deleteInstance(Connection c, UUID id) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("DELETE FROM trader_instance WHERE id = ?")) {
+            ps.setString(1, id.toString());
+            ps.executeUpdate();
+        }
+    }
+
+    @Override
+    public List<TraderInstance> allInstances() {
+        return read(c -> {
+            List<TraderInstance> out = new ArrayList<>();
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT id, trader, world, x, y, z, yaw, created_at FROM trader_instance ORDER BY created_at");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(new TraderInstance(UUID.fromString(rs.getString(1)), rs.getString(2), rs.getString(3),
+                            rs.getDouble(4), rs.getDouble(5), rs.getDouble(6), rs.getFloat(7), rs.getLong(8), 0));
+                }
+            }
+            return out;
         });
     }
 }

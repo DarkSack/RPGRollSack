@@ -1,5 +1,6 @@
 package com.sack.rpgroll.traders.storage;
 
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -126,7 +127,9 @@ public final class Database implements AutoCloseable {
                     s.execute("PRAGMA foreign_keys = ON");
                 }
             }
-            Migrations.run(c, dialect, log);
+            Path backups = dialect == Dialect.SQLITE
+                    ? Path.of(url.substring("jdbc:sqlite:".length())).toAbsolutePath().resolveSibling("backups") : null;
+            Migrations.run(c, dialect, backups, log);
             return c;
         } catch (SQLException | RuntimeException e) {
             try {

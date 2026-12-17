@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sack.rpgroll.traders.spawn.TraderInstance;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -97,5 +98,20 @@ class SqlTradeStoreTest {
         store.deleteUsage(u.scopeKey(), u.tradeId());
         store.flush();
         assertTrue(store.allUsage().isEmpty());
+    }
+
+    @Test
+    void instancesSurviveReopen() throws Exception {
+        TraderInstance kept = new TraderInstance(UUID.randomUUID(), "blacksmith", "world", 10.5, 64, -3.5, 90f, 5, 0);
+        TraderInstance gone = new TraderInstance(UUID.randomUUID(), "farmer", "world", 0, 70, 0, 0f, 6, 0);
+        store.saveInstance(kept);
+        store.saveInstance(kept);
+        store.saveInstance(gone);
+        store.deleteInstance(gone.id());
+        store.flush();
+        db.close();
+        db = open();
+        store = new SqlTradeStore(db, LOG);
+        assertEquals(List.of(kept), store.allInstances());
     }
 }

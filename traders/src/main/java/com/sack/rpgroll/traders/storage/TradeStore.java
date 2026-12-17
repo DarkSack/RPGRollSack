@@ -1,5 +1,7 @@
 package com.sack.rpgroll.traders.storage;
 
+import com.sack.rpgroll.traders.spawn.TraderInstance;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -7,7 +9,7 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Diario, buzón y usos. Las escrituras no esperan. Las lecturas con jugadores dentro devuelven un futuro que se
- * completa fuera del hilo principal; {@link #openJournal} y {@link #allUsage} esperan, y solo se usan al arrancar.
+ * completa fuera del hilo principal; {@link #openJournal}, {@link #allUsage} y {@link #allInstances} esperan, y solo se usan al arrancar.
  */
 public interface TradeStore {
 
@@ -35,4 +37,11 @@ public interface TradeStore {
     List<UsageRow> allUsage();
 
     void deleteUsage(String scopeKey, String tradeId);
+
+    /** Solo comerciantes permanentes; no cambian después de guardarse. */
+    void saveInstance(TraderInstance instance);
+
+    void deleteInstance(UUID id);
+
+    List<TraderInstance> allInstances();
 }

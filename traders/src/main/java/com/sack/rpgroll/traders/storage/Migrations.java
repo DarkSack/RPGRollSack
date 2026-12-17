@@ -1,20 +1,24 @@
 package com.sack.rpgroll.traders.storage;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.logging.Logger;
 
 /**
  * Migraciones numeradas. Una que ya salió no se edita: se añade otra. Cada sentencia se puede repetir (el DDL de
- * MySQL no es transaccional). El camino de MySQL no tiene prueba contra un servidor real.
+ * MySQL no es transaccional). Antes de migrar una base SQLite con datos se guarda una copia en backups/.
  */
-// shortcut: sin copia de seguridad antes de migrar (Structures la hace); añadirla con la primera v2.
 final class Migrations {
 
-    static final int LATEST = 1;
+    static final int LATEST = 2;
 
     private Migrations() {
     }
@@ -38,10 +42,22 @@ final class Migrations {
                         + " used INTEGER NOT NULL, window_start BIGINT NOT NULL, PRIMARY KEY(scope_key, trade))");
     }
 
-    static void run(Connection c, Dialect d, Logger log) throws SQLException {
+    /** Los comerciantes permanentes. */
+    static List<String> v2(Dialect d) {
+        String t = d.shortText();
+        return List.of("CREATE TABLE IF NOT EXISTS trader_instance(id " + t + " PRIMARY KEY, trader " + t + " NOT NULL,"
+                + " world " + t + " NOT NULL, x DOUBLE NOT NULL, y DOUBLE NOT NULL, z DOUBLE NOT NULL,"
+                + " yaw DOUBLE NOT NULL, created_at BIGINT NOT NULL)");
+    }
+
+    /** @param backups carpeta de copias (solo SQLite; null en MySQL) */
+    static void run(Connection c, Dialect d, Path backups, Logger log) throws SQLException {
         int current = currentVersion(c, d);
         if (current >= LATEST) {
             return;
+        }
+        if (backups != null && current > 0) {
+            backup(c, backups, current, log);
         }
         c.setAutoCommit(false);
         try (Statement s = c.createStatement()) {
@@ -58,6 +74,11 @@ final class Migrations {
                     }
                 }
             }
+            if (current < 2) {
+                for (String sql : v2(d)) {
+                    s.execute(sql);
+                }
+            }
             s.execute("DELETE FROM schema_version");
             s.execute("INSERT INTO schema_version(version) VALUES (" + LATEST + ")");
             c.commit();
@@ -68,6 +89,21 @@ final class Migrations {
             c.setAutoCommit(true);
         }
         log.info("Base de datos migrada a la versión " + LATEST + ".");
+    }
+
+    /** VACUUM INTO da una copia consistente aunque el archivo esté en modo WAL. */
+    private static void backup(Connection c, Path dir, int version, Logger log) throws SQLException {
+        try {
+            Files.createDirectories(dir);
+        } catch (IOException e) {
+            throw new SQLException("No se pudo crear " + dir, e);
+        }
+        String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS"));
+        Path target = dir.resolve("data-" + version + "-" + stamp + ".db");
+        try (Statement s = c.createStatement()) {
+            s.execute("VACUUM INTO '" + target.toString().replace("'", "''") + "'");
+        }
+        log.info("Copia de la base de datos anterior: " + target);
     }
 
     static int currentVersion(Connection c, Dialect d) throws SQLException {
