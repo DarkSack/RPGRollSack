@@ -5,6 +5,7 @@ import com.sack.rpgroll.npcs.core.NpcManager;
 import com.sack.rpgroll.npcs.core.NpcSpawnManager;
 import com.sack.rpgroll.npcs.integration.QuestsIntegration;
 
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -112,7 +113,7 @@ public class NpcEntityListener implements Listener {
                 .ifPresent(npc -> {
                     // Primero la quest (entregas, "vuelve a hablar con..."),
                     // luego las acciones del NPC (que pueden abrir un menú).
-                    if (QuestsIntegration.isAvailable()) {
+                    if (Bukkit.getPluginManager().isPluginEnabled("RPGRoll-Quests")) {
                         QuestsIntegration.fireTalk(player, npc.id());
                     }
                     actionExecutor.execute(player, npc);
