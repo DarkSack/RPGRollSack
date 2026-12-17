@@ -266,4 +266,13 @@ class TradeTransactionServiceTest {
         assertEquals(TradeOutcome.SUCCESS, trade(smith, free(pickaxe), 1, 0));
         assertEquals(1, inv.get("iron_pickaxe"));
     }
+
+    @Test
+    void noTradingWhileTheDatabaseIsDown() {
+        inv.with("raw_iron", 8);
+        store.down = true;
+        assertEquals(TradeOutcome.STORAGE_UNAVAILABLE, trade(goblin, iron, 1, 0));
+        assertEquals(8, inv.get("raw_iron"));
+        assertTrue(store.journal.isEmpty());
+    }
 }

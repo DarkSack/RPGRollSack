@@ -11,6 +11,9 @@ import java.util.concurrent.CompletableFuture;
  */
 public interface TradeStore {
 
+    /** ¿Responde la base? Si no, pide reconectar en segundo plano y guardar lo que quedó esperando. */
+    boolean available();
+
     void saveJournal(JournalRow row);
 
     /** Filas PENDING y TAKEN. */

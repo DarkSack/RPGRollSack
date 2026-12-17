@@ -63,6 +63,7 @@ outcome:
   no_stock: "&cNone left."
   price_changed: "&cThe price changed: check it and confirm again."
   quote_invalid: "&cThat price expired: choose the amount again."
+  storage_unavailable: "&cThe database is not responding; nothing was moved. Try again in a moment."
   success: "&aDone."
 shop:
   back: "&cClose"

@@ -80,6 +80,9 @@ public final class TradeTransactionService {
     /** Hace el intercambio {@code times} veces (las del presupuesto); para en el primer fallo y lo devuelve. */
     public TradeOutcome execute(TradeRequest req) {
         UUID player = req.player();
+        if (!store.available()) {
+            return TradeOutcome.STORAGE_UNAVAILABLE; // sin diario ni buzón no se cobra nada
+        }
         if (!inFlight.add(player)) {
             return TradeOutcome.BUSY;
         }

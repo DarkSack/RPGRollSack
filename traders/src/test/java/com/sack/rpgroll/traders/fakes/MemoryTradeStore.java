@@ -23,11 +23,17 @@ public final class MemoryTradeStore implements TradeStore {
     public final Map<String, UsageRow> usage = new LinkedHashMap<>();
     /** Cuándo responden las lecturas; sin completar = base de datos lenta. */
     public CompletableFuture<Void> reads = CompletableFuture.completedFuture(null);
+    public boolean down;
     private long nextMail = 1;
 
     /** La lectura ve lo que había al pedirla, como la cola de SqlTradeStore. */
     private <T> CompletableFuture<T> read(T value) {
         return reads.thenApply(v -> value);
+    }
+
+    @Override
+    public boolean available() {
+        return !down;
     }
 
     @Override

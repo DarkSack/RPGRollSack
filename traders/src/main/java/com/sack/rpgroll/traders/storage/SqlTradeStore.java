@@ -7,14 +7,19 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Queue;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
  * TradeStore sobre la cola de un hilo de {@link Database}. Las escrituras salen en orden y sin esperar; un fallo se
  * apunta en consola. Las dos lecturas del arranque esperan ({@code join}); las demás devuelven el futuro.
+ * <p>
+ * Con la base caída lo escrito espera en memoria, en orden, y se guarda antes que nada en cuanto vuelve a responder.
  */
 public final class SqlTradeStore implements TradeStore {
 
@@ -23,29 +28,74 @@ public final class SqlTradeStore implements TradeStore {
 
     private final Database db;
     private final Logger log;
+    private final Queue<Write> waiting = new ConcurrentLinkedQueue<>();
+    private final AtomicBoolean retrying = new AtomicBoolean();
 
     public SqlTradeStore(Database db, Logger log) {
         this.db = db;
         this.log = log;
     }
 
+    private record Write(String what, SqlWork<?> work) {
+    }
+
     private void write(String what, SqlWork<?> work) {
-        db.submit(work).exceptionally(e -> {
-            log.log(Level.SEVERE, "No se pudo guardar " + what, e);
+        waiting.add(new Write(what, work));
+        retry();
+    }
+
+    /** Guarda lo que espera. Si la base está caída sigue esperando: Database ya avisó de la caída. */
+    private CompletableFuture<Object> retry() {
+        return db.submit(c -> {
+            drain(c);
             return null;
         });
     }
 
+    /** Hilo de la base. Un error de conexión deja la escritura en la cola; cualquier otro la descarta con aviso. */
+    private void drain(Connection c) throws SQLException {
+        for (Write w = waiting.peek(); w != null; w = waiting.peek()) {
+            try {
+                w.work().run(c);
+            } catch (SQLException | RuntimeException e) {
+                if (e instanceof SQLException sql && Database.isConnectionError(sql, c)) {
+                    throw sql;
+                }
+                log.log(Level.SEVERE, "No se pudo guardar " + w.what(), e);
+            }
+            waiting.poll();
+        }
+    }
+
+    /** Una lectura ve siempre todo lo escrito antes. */
+    private <T> CompletableFuture<T> query(SqlWork<T> work) {
+        return db.submit(c -> {
+            drain(c);
+            return work.run(c);
+        });
+    }
+
     private <T> T read(SqlWork<T> work) {
-        return db.submit(work).join();
+        return query(work).join();
+    }
+
+    @Override
+    public boolean available() {
+        if (!db.down()) {
+            return true;
+        }
+        if (retrying.compareAndSet(false, true)) {
+            retry().whenComplete((ok, error) -> retrying.set(false));
+        }
+        return false;
     }
 
     /** Espera a que salgan todas las escrituras en cola. */
     public void flush() {
         try {
-            db.submit(c -> null).join();
+            retry().join();
         } catch (RuntimeException e) {
-            log.log(Level.WARNING, "No se pudo vaciar la cola de la base de datos", e);
+            log.log(Level.SEVERE, "La base de datos no responde: se pierden " + waiting.size() + " escrituras", e);
         }
     }
 
@@ -93,13 +143,13 @@ public final class SqlTradeStore implements TradeStore {
 
     @Override
     public CompletableFuture<Optional<JournalRow>> journal(UUID tx) {
-        return db.submit(c -> journalQuery(c, "SELECT " + JOURNAL_COLUMNS + " FROM tx_journal WHERE tx = ?",
+        return query(c -> journalQuery(c, "SELECT " + JOURNAL_COLUMNS + " FROM tx_journal WHERE tx = ?",
                 ps -> ps.setString(1, tx.toString())).stream().findFirst());
     }
 
     @Override
     public CompletableFuture<List<JournalRow>> history(UUID player, int limit) {
-        return db.submit(c -> journalQuery(c, "SELECT " + JOURNAL_COLUMNS
+        return query(c -> journalQuery(c, "SELECT " + JOURNAL_COLUMNS
                 + " FROM tx_journal WHERE player = ? ORDER BY created_at DESC, updated_at DESC LIMIT ?", ps -> {
             ps.setString(1, player.toString());
             ps.setInt(2, limit);
@@ -128,6 +178,19 @@ public final class SqlTradeStore implements TradeStore {
     @Override
     public void addMail(MailRow r) {
         write("el buzón de " + r.player(), c -> {
+            // Si la conexión se cortó justo después de guardarlo, se repite la escritura: que no salga dos veces.
+            try (PreparedStatement ps = c.prepareStatement("SELECT 1 FROM mailbox WHERE player = ? AND reason = ?"
+                    + " AND created_at = ? AND money = ?")) {
+                ps.setString(1, r.player().toString());
+                ps.setString(2, r.reason());
+                ps.setLong(3, r.createdAt());
+                ps.setDouble(4, r.money());
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return null;
+                    }
+                }
+            }
             try (PreparedStatement ps = c.prepareStatement("INSERT INTO mailbox(player, items, currency, money,"
                     + " reason, created_at) VALUES (?, ?, ?, ?, ?, ?)")) {
                 ps.setString(1, r.player().toString());
@@ -144,7 +207,7 @@ public final class SqlTradeStore implements TradeStore {
 
     @Override
     public CompletableFuture<List<MailRow>> mail(UUID player) {
-        return db.submit(c -> {
+        return query(c -> {
             List<MailRow> out = new ArrayList<>();
             try (PreparedStatement ps = c.prepareStatement("SELECT id, items, currency, money, reason, created_at"
                     + " FROM mailbox WHERE player = ? ORDER BY id")) {

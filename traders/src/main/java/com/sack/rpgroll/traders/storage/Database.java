@@ -3,6 +3,8 @@ package com.sack.rpgroll.traders.storage;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.SQLNonTransientConnectionException;
+import java.sql.SQLTransientConnectionException;
 import java.sql.Statement;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -11,6 +13,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.function.LongSupplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -20,13 +23,17 @@ import java.util.logging.Logger;
  * Una conexión, un hilo («RPGRoll-Traders-DB»): todo el trabajo pasa por {@link #submit} y nunca
  * corre en el hilo principal ni dos a la vez.
  * <p>
- * shortcut: sin reconexión automática (si MySQL corta la conexión hay que reiniciar el plugin);
- * subir a un pool si llega a hacer falta.
+ * Con MySQL, antes de cada trabajo se reabre la conexión si está cerrada, o si tras un error de conexión o más de
+ * {@link #IDLE_CHECK_NANOS} sin usarla {@code isValid} dice que no vale (como en Utilities). shortcut: una sola
+ * conexión sin pool; subir a un pool si llega a hacer falta.
  */
 public final class Database implements AutoCloseable {
 
     private final ExecutorService executor;
-    private final Connection connection;
+    /** Solo la toca el hilo de la base (y el cierre, cuando ese hilo ya terminó). */
+    private volatile Connection connection;
+    /** Reabre la conexión de MySQL; null en SQLite, que no se reconecta. */
+    private final Reconnect reconnect;
     private final Logger log;
     /**
      * Espera de {@link #close} en cada una de sus dos fases (como mucho 10 s de apagado en total); las pruebas la
@@ -37,10 +44,31 @@ public final class Database implements AutoCloseable {
     /** Plazo de lectura del socket de MySQL/MariaDB: sin él, una consulta a un servidor mudo cuelga el hilo. */
     static final int MYSQL_SOCKET_TIMEOUT_MS = 30_000;
 
-    private Database(ExecutorService executor, Connection connection, Logger log) {
+    /** Inactividad tras la que se comprueba la conexión de MySQL antes de usarla. */
+    static final long IDLE_CHECK_NANOS = 60_000_000_000L;
+    /** Reloj de la inactividad; las pruebas lo cambian. */
+    LongSupplier clock = System::nanoTime;
+    private long lastUsed;
+    /** El último trabajo falló por la conexión: el siguiente la comprueba antes de usarla. */
+    private volatile boolean down;
+
+    /** Abre otra conexión con la misma configuración. */
+    @FunctionalInterface
+    interface Reconnect {
+        Connection open() throws SQLException;
+    }
+
+    Database(ExecutorService executor, Connection connection, Logger log, Reconnect reconnect) {
         this.executor = executor;
         this.connection = connection;
         this.log = log;
+        this.reconnect = reconnect;
+        this.lastUsed = clock.getAsLong();
+    }
+
+    /** ¿Falló el último trabajo por la conexión? */
+    boolean down() {
+        return down;
     }
 
     /**
@@ -49,7 +77,7 @@ public final class Database implements AutoCloseable {
      */
     public static String mysqlUrl(String host, int port, String database) {
         return "jdbc:mariadb://" + host + ":" + port + "/" + database + "?socketTimeout=" + MYSQL_SOCKET_TIMEOUT_MS
-                + "&allowPublicKeyRetrieval=true";
+                + "&connectTimeout=5000&allowPublicKeyRetrieval=true";
     }
 
     /** Abre, migra y devuelve la base. Bloquea: llamar al arrancar, antes de que haya jugadores. */
@@ -62,7 +90,8 @@ public final class Database implements AutoCloseable {
         });
         try {
             Connection c = executor.submit(() -> connect(dialect, url, user, password, log)).get();
-            return new Database(executor, c, log);
+            return new Database(executor, c, log,
+                    dialect == Dialect.MYSQL ? () -> DriverManager.getConnection(url, user, password) : null);
         } catch (InterruptedException e) {
             executor.shutdownNow();
             Thread.currentThread().interrupt();
@@ -114,14 +143,51 @@ public final class Database implements AutoCloseable {
         try {
             return CompletableFuture.supplyAsync(() -> {
                 try {
-                    return work.run(connection);
+                    return work.run(ready());
                 } catch (SQLException e) {
+                    if (isConnectionError(e, connection)) {
+                        if (!down) {
+                            log.warning("Se perdió la conexión con MySQL; se reabrirá en cuanto responda.");
+                        }
+                        down = true;
+                    }
                     throw new CompletionException(e);
                 }
             }, executor);
         } catch (RejectedExecutionException e) {
             return CompletableFuture.failedFuture(new SQLException("La base de datos ya está cerrada", e));
         }
+    }
+
+    /** Hilo de la base: la conexión lista para un trabajo. SQLite no cambia. */
+    private Connection ready() throws SQLException {
+        long now = clock.getAsLong();
+        if (reconnect != null && (connection.isClosed()
+                || (down || now - lastUsed > IDLE_CHECK_NANOS) && !connection.isValid(2))) {
+            try {
+                connection.close();
+            } catch (SQLException ignored) {
+                // ya estaba rota; lo que importa es la nueva
+            }
+            connection = reconnect.open(); // si lanza, el próximo trabajo reintenta
+            log.info("Conexión con MySQL reabierta.");
+        }
+        down = false;
+        lastUsed = now;
+        return connection;
+    }
+
+    /** Errores que dejan en duda la conexión: la dejan cerrada, SQLState de clase 08 o excepciones de conexión. */
+    static boolean isConnectionError(SQLException e, Connection c) {
+        try {
+            if (c.isClosed()) {
+                return true;
+            }
+        } catch (SQLException broken) {
+            return true;
+        }
+        return e instanceof SQLNonTransientConnectionException || e instanceof SQLTransientConnectionException
+                || e.getSQLState() != null && e.getSQLState().startsWith("08");
     }
 
     /**

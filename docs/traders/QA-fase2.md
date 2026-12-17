@@ -25,13 +25,19 @@ El intercambio a medias y los envíos del buzón se metieron en la base con el s
 
 ## Hallazgos
 
-1. **MySQL/MariaDB cortado en marcha (pendiente).** El servidor no se congela y el historial avisa, pero se puede seguir
-   comerciando sin que se guarden el diario, los usos ni el buzón: un envío de buzón en ese rato se perdería. Además no
-   reconecta: hay que reiniciar el servidor. Con SQLite no aplica.
-2. **RPGRoll-NPCs sin RPGRoll-Quests (fallo de NPCs, pendiente).** Al pulsar un NPC salta `NoClassDefFoundError:
-   NpcTalkEvent` y no se ejecutan sus acciones. `QuestsIntegration.isAvailable()` está en la misma clase que usa el evento
-   y la JVM lo carga al verificarla. Visto en 1.1.8; el código de 1.1.9 es el mismo. El banco llevó Quests para seguir.
+1. **MySQL/MariaDB cortado en marcha (arreglado).** Se podía seguir comerciando sin guardar el diario, los usos ni el
+   buzón, y no reconectaba. Ahora lo escrito espera en memoria y en orden, no se comercia mientras la base no responda, y
+   reconecta sola (cada 30 s como mucho). Probado parando MariaDB: el intercambio hecho justo antes de notar la caída se
+   guardó al volver, con sus usos; después se comerció sin reiniciar. El aviso del historial puede tardar hasta 5 s con
+   la base caída. Si el servidor se apaga o se cae antes de que vuelva la base, lo que esperaba se pierde (al apagar lo
+   dice en la consola).
+2. **RPGRoll-NPCs sin RPGRoll-Quests (arreglado en NPCs 1.1.10, rama `npcs-1110`, sin publicar).** Al pulsar un NPC saltaba
+   `NoClassDefFoundError: NpcTalkEvent` y no se ejecutaban sus acciones: la JVM carga el evento al verificar
+   `QuestsIntegration`, que también tenía la comprobación. Probado en el banco sin Quests. Las clases de integración de
+   los demás módulos cargan bien sin el otro plugin.
 3. `audit` responde un instante después: en el juego se ve, pero por RCON la respuesta llega vacía.
+
+Segunda pasada tras los arreglos, con Economy, MariaDB y NPCs 1.1.10 sin Quests: todo bien.
 
 ## Sin probar
 

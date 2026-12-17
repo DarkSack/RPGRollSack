@@ -63,6 +63,7 @@ outcome:
   no_stock: "&cNo quedan más."
   price_changed: "&cEl precio cambió: revísalo y confirma otra vez."
   quote_invalid: "&cEse precio ya caducó: vuelve a elegir la cantidad."
+  storage_unavailable: "&cLa base de datos no responde; no se movió nada. Prueba en un momento."
   success: "&aHecho."
 shop:
   back: "&cCerrar"

@@ -106,6 +106,9 @@ public final class TradersPlugin extends JavaPlugin {
             getLogger().info("Moneda: " + currency.name() + ".");
         });
 
+        // Con la base caída, reconectar y guardar lo pendiente aunque nadie comercie.
+        getServer().getScheduler().runTaskTimer(this, store::available, 600L, 600L);
+
         getServer().getPluginManager().registerEvents(new SessionListener(this, services), this);
         TradersCommand command = new TradersCommand(services, this::reload, new TradersCommand.Menus() {
             @Override
