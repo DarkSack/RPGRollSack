@@ -53,7 +53,7 @@ public final class HubMenu extends InventoryGUI {
         }
         s.lang().send(player, "history.header");
         for (JournalRow r : rows) {
-            s.lang().send(player, "history.line", "time", MenuIcons.HOUR.format(Instant.ofEpochMilli(r.createdAt())),
+            s.lang().send(player, "history.line", "time", MenuIcons.time(Instant.ofEpochMilli(r.createdAt())),
                     "trader", s.registry().trader(r.trader()).map(t -> t.displayName()).orElse(r.trader()),
                     "trade", r.trade(), "state", r.state());
         }

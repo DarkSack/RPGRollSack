@@ -12,6 +12,7 @@ import com.sack.rpgroll.traders.stock.StockService;
 import com.sack.rpgroll.traders.trade.OfferSchedule;
 import org.bukkit.Location;
 
+import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
@@ -29,6 +30,9 @@ public final class PricingService {
     /** De dónde sale el precio de referencia: el mercado de Economy o {@code price.base} con la demanda propia. */
     public interface References {
         Reference of(TraderDef trader, TradeDef trade, Location at);
+
+        /** Se hizo {@code times} veces: mueve la demanda. */
+        void record(TraderDef trader, TradeDef trade, int times);
     }
 
     private final Supplier<EconomySettings> settings;
@@ -62,6 +66,19 @@ public final class PricingService {
         return trade.direction() == Direction.SELL_TO_PLAYER
                 ? buy(trader, trade, worst(r, true), scarcity, discount)
                 : sell(trader, trade, worst(r, false), scarcity, discount, customer.at());
+    }
+
+    /** Para apuntar lo vendido o comprado; un intercambio sin dinero no mueve nada. */
+    public void record(TraderDef trader, TradeDef trade, int times) {
+        if (trade.price() != null && times > 0) {
+            references.record(trader, trade, times);
+        }
+    }
+
+    /** La oferta activa, con su descuento ya recortado a {@code max-discount}. */
+    public Optional<OfferSchedule.Special> special(TraderDef trader, TradeDef trade) {
+        return schedule.special(trader, trade)
+                .map(s -> new OfferSchedule.Special(limited(s.discount()), s.until()));
     }
 
     /** Lo menos que puede costar: descuento completo, sin demanda y con el stock lleno. */

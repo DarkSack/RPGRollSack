@@ -6,7 +6,10 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.OptionalDouble;
 
-/** Lo que ve un jugador de un intercambio. {@code remaining} = Integer.MAX_VALUE si no tiene límite. */
+/**
+ * Lo que ve un jugador de un intercambio. {@code remaining} = Integer.MAX_VALUE si no tiene límite;
+ * {@code unitPrice} ya lleva el descuento de {@code special}.
+ */
 public record OfferView(TradeDef trade, OfferState state, OptionalDouble unitPrice, int remaining,
-                        Optional<Instant> restockAt) {
+                        Optional<Instant> restockAt, Optional<OfferSchedule.Special> special) {
 }

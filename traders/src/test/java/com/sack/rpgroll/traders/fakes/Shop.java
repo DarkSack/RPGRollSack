@@ -1,0 +1,71 @@
+package com.sack.rpgroll.traders.fakes;
+
+import com.sack.rpgroll.traders.currency.CurrencyAdapter;
+import com.sack.rpgroll.traders.model.TradeDef;
+import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.pricing.DemandService;
+import com.sack.rpgroll.traders.pricing.PriceSources;
+import com.sack.rpgroll.traders.pricing.PricingService;
+import com.sack.rpgroll.traders.pricing.QuoteBook;
+import com.sack.rpgroll.traders.registry.EconomySettings;
+import com.sack.rpgroll.traders.registry.TraderRegistry;
+import com.sack.rpgroll.traders.stock.StockService;
+import com.sack.rpgroll.traders.trade.OfferSchedule;
+import com.sack.rpgroll.traders.trade.TradeEngine;
+import com.sack.rpgroll.traders.trade.TradeTransactionService;
+
+import java.time.Duration;
+import java.time.ZoneOffset;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.logging.Logger;
+
+/** Los servicios de verdad, montados como en TradersPlugin, con el contenido de fábrica y la base en memoria. */
+public final class Shop {
+
+    public final MutableClock clock = new MutableClock();
+    public final MemoryTradeStore store = new MemoryTradeStore();
+    public final StockService stock = new StockService(store, clock, Duration.ofSeconds(15), ZoneOffset.UTC);
+    public final QuoteBook quotes = new QuoteBook(clock, Duration.ofSeconds(30));
+    public EconomySettings settings = Settings.economy("");
+    private final Map<String, TraderDef> traders = new LinkedHashMap<>();
+    private final Map<String, TradeDef> trades = new LinkedHashMap<>();
+    public final TraderRegistry registry = new TraderRegistry(traders::values, trades::values,
+            Logger.getAnonymousLogger());
+    public final DemandService demand = new DemandService(store, clock, () -> settings);
+    public final PriceSources prices = new PriceSources(demand);
+    public final OfferSchedule schedule = new OfferSchedule(registry, clock, ZoneOffset.UTC);
+    public final PricingService pricing = new PricingService(() -> settings, registry, stock, schedule, prices,
+            c -> "");
+
+    public Shop() {
+        List.of("cave_goblin", "blacksmith", "farmer").forEach(id -> traders.put(id, Fixtures.trader(id)));
+        List.of("cave_goblin_iron", "blacksmith_pickaxe", "farmer_wheat")
+                .forEach(id -> trades.put(id, Fixtures.trade(id)));
+        registry.reload();
+    }
+
+    /** Añade o sustituye. */
+    public Shop put(TradeDef trade) {
+        trades.put(trade.id(), trade);
+        registry.reload();
+        return this;
+    }
+
+    public Shop put(TraderDef trader) {
+        traders.put(trader.id(), trader);
+        registry.reload();
+        return this;
+    }
+
+    public TradeEngine engine(CurrencyAdapter currency) {
+        return new TradeEngine(schedule, pricing, stock, () -> currency, FakeItems.factory(),
+                Logger.getAnonymousLogger());
+    }
+
+    public TradeTransactionService transactions(CurrencyAdapter currency, double tolerance) {
+        return new TradeTransactionService(store, stock, engine(currency), pricing, quotes, currency,
+                FakeItems.factory(), FakeItems.codec(), clock, tolerance);
+    }
+}

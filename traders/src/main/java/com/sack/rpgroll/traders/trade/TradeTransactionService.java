@@ -11,7 +11,7 @@ import com.sack.rpgroll.traders.model.ItemStackDef;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.model.TraderVisit;
-import com.sack.rpgroll.traders.pricing.PriceCalculator;
+import com.sack.rpgroll.traders.pricing.PricingService;
 import com.sack.rpgroll.traders.pricing.Quote;
 import com.sack.rpgroll.traders.pricing.QuoteBook;
 import com.sack.rpgroll.traders.stock.StockService;
@@ -44,6 +44,8 @@ public final class TradeTransactionService {
 
     private final TradeStore store;
     private final StockService stock;
+    private final TradeEngine engine;
+    private final PricingService pricing;
     private final QuoteBook quotes;
     private CurrencyAdapter currency;
     private final ItemFactory items;
@@ -53,10 +55,14 @@ public final class TradeTransactionService {
     private final Mailbox mailbox;
     private final Set<UUID> inFlight = new HashSet<>();
 
-    public TradeTransactionService(TradeStore store, StockService stock, QuoteBook quotes, CurrencyAdapter currency,
-                                   ItemFactory items, ItemCodec codec, Clock clock, double quoteTolerance) {
+    /** @param quoteTolerance cuánto puede moverse el precio desde que se vio, en fracción (0.02 = 2 %) */
+    public TradeTransactionService(TradeStore store, StockService stock, TradeEngine engine, PricingService pricing,
+                                   QuoteBook quotes, CurrencyAdapter currency, ItemFactory items, ItemCodec codec,
+                                   Clock clock, double quoteTolerance) {
         this.store = store;
         this.stock = stock;
+        this.engine = engine;
+        this.pricing = pricing;
         this.quotes = quotes;
         this.currency = currency;
         this.items = items;
@@ -79,7 +85,7 @@ public final class TradeTransactionService {
 
     /** Hace el intercambio {@code times} veces (las del presupuesto); para en el primer fallo y lo devuelve. */
     public TradeOutcome execute(TradeRequest req) {
-        UUID player = req.player();
+        UUID player = req.customer().id();
         if (!store.available()) {
             return TradeOutcome.STORAGE_UNAVAILABLE; // sin diario ni buzón no se cobra nada
         }
@@ -88,26 +94,31 @@ public final class TradeTransactionService {
         }
         try {
             Optional<Quote> quote = quotes.consume(req.quoteId(), player);
-            if (quote.isEmpty() || !quote.get().traderId().equals(req.trader().id())
+            if (quote.isEmpty() || !quote.get().traderId().equals(req.visit().trader().id())
                     || !quote.get().tradeId().equals(req.trade().id()) || quote.get().times() < 1) {
                 return TradeOutcome.QUOTE_INVALID;
             }
-            double price = 0;
+            if (!engine.offered(req.visit(), req.trade())) {
+                return TradeOutcome.NOT_OFFERED;
+            }
+            // Se cobra lo que vio el jugador; el precio de ahora solo dice si sigue valiendo.
+            double price = quote.get().unitPrice();
             if (req.trade().price() != null) {
-                OptionalDouble p = PriceCalculator.price(req.trade());
+                OptionalDouble p = pricing.price(req.visit(), req.trade(), req.customer());
                 if (p.isEmpty() || p.getAsDouble() > 0 && !currency.available()) {
                     return TradeOutcome.DISABLED;
                 }
-                price = p.getAsDouble();
-                if (Math.abs(price - quote.get().unitPrice()) > quoteTolerance) {
+                if (Math.abs(p.getAsDouble() - price) > quoteTolerance * price) {
                     return TradeOutcome.PRICE_CHANGED;
                 }
             }
-            TraderVisit visit = new TraderVisit(req.trader(), null);
             TradeOutcome outcome = TradeOutcome.SUCCESS;
+            int done = 0;
             for (int i = 0; i < quote.get().times() && outcome == TradeOutcome.SUCCESS; i++) {
-                outcome = once(req, visit, price);
+                outcome = once(req, price);
+                done += outcome == TradeOutcome.SUCCESS || outcome == TradeOutcome.MAILED ? 1 : 0;
             }
+            record(req, done);
             return outcome;
         } finally {
             inFlight.remove(player);
@@ -115,9 +126,19 @@ public final class TradeTransactionService {
         }
     }
 
-    private TradeOutcome once(TradeRequest req, TraderVisit visit, double price) {
-        UUID player = req.player();
-        TraderDef trader = req.trader();
+    /** La demanda, una vez por operación. Lo cobrado y entregado ya está: si esto falla, no se toca. */
+    private void record(TradeRequest req, int done) {
+        try {
+            pricing.record(req.visit().trader(), req.trade(), done);
+        } catch (RuntimeException e) {
+            LOG.log(Level.WARNING, "No se pudo apuntar la demanda de " + req.trade().id(), e);
+        }
+    }
+
+    private TradeOutcome once(TradeRequest req, double price) {
+        UUID player = req.customer().id();
+        TraderVisit visit = req.visit();
+        TraderDef trader = visit.trader();
         TradeDef trade = req.trade();
         TradeInventory inv = req.inventory();
         boolean buying = trade.direction() == Direction.SELL_TO_PLAYER;

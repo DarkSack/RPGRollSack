@@ -28,7 +28,12 @@ import com.sack.rpgroll.traders.listener.SummonListener;
 import com.sack.rpgroll.traders.listener.TraderBodyListener;
 import com.sack.rpgroll.traders.model.BodyDef;
 import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.model.TraderVisit;
+import com.sack.rpgroll.traders.pricing.DemandService;
+import com.sack.rpgroll.traders.pricing.PriceSources;
+import com.sack.rpgroll.traders.pricing.PricingService;
 import com.sack.rpgroll.traders.pricing.QuoteBook;
+import com.sack.rpgroll.traders.registry.EconomySettings;
 import com.sack.rpgroll.traders.registry.SpawnSettings;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
 import com.sack.rpgroll.traders.spawn.BukkitSpawnWorld;
@@ -37,6 +42,7 @@ import com.sack.rpgroll.traders.stock.StockService;
 import com.sack.rpgroll.traders.storage.Database;
 import com.sack.rpgroll.traders.storage.Dialect;
 import com.sack.rpgroll.traders.storage.SqlTradeStore;
+import com.sack.rpgroll.traders.trade.OfferSchedule;
 import com.sack.rpgroll.traders.trade.Reconciler;
 import com.sack.rpgroll.traders.trade.TradeEngine;
 import com.sack.rpgroll.traders.trade.TradeTransactionService;
@@ -66,6 +72,8 @@ public final class TradersPlugin extends JavaPlugin {
     private SqlTradeStore store;
     private StockService stock;
     private TraderRegistry registry;
+    private PriceSources prices;
+    private EconomySettings economy = EconomySettings.parse(new YamlConfiguration());
     private TradeEngine engine;
     private TradeTransactionService transactions;
     private Bodies bodies;
@@ -105,30 +113,37 @@ public final class TradersPlugin extends JavaPlugin {
         ItemFactory items = new ItemFactory();
         ItemMatcher matcher = new ItemMatcher(items);
         QuoteBook quotes = new QuoteBook(clock, Duration.ofSeconds(Math.max(5, config.getInt("quote-ttl-seconds", 30))));
-        transactions = new TradeTransactionService(store, stock, quotes, currency, items, new ItemCodec(), clock,
-                Math.max(0, config.getDouble("quote-tolerance", 0.0)));
+        registry = new TraderRegistry(this, yaml, getLogger());
+        DemandService demand = new DemandService(store, clock, () -> economy);
+        demand.load();
+        prices = new PriceSources(demand);
+        OfferSchedule schedule = new OfferSchedule(registry, clock, ZoneId.systemDefault());
+        PricingService pricing = new PricingService(() -> economy, registry, stock, schedule, prices,
+                id -> currency.id(id));
+        engine = new TradeEngine(schedule, pricing, stock, () -> currency, items, getLogger());
+        transactions = new TradeTransactionService(store, stock, engine, pricing, quotes, currency, items,
+                new ItemCodec(), clock, Math.max(0, config.getDouble("quote-tolerance", 0.02)));
         int closed = new Reconciler(store, transactions.mailbox(), clock).reconcile();
         if (closed > 0) {
             getLogger().warning("• " + closed + " intercambio(s) a medias del último apagado: cerrados (lo cobrado"
                     + " y no entregado está en el buzón de cada jugador).");
         }
 
-        registry = new TraderRegistry(this, yaml, getLogger());
-        engine = new TradeEngine(registry, stock, () -> currency, items, getLogger());
         SpawnSettings settings = spawnSettings();
         bodies = createBodies();
         spawns = new TraderSpawnService(registry, store, stock, new BukkitSpawnWorld(bodies, lang), settings, clock,
                 new Random(), getLogger());
         reload();
 
-        TradersServices services = new TradersServices(registry, engine, stock, quotes, transactions,
-                transactions.mailbox(), matcher, items, lang, store, () -> currency, spawns,
+        TradersServices services = new TradersServices(registry, engine, schedule, pricing, stock, quotes,
+                transactions, transactions.mailbox(), matcher, items, lang, store, () -> currency, spawns,
                 task -> getServer().getScheduler().runTask(this, task));
 
         // Economy y Vault registran sus servicios en su propio onEnable: se elige la moneda un tick después.
         getServer().getScheduler().runTask(this, () -> {
             currency = Currencies.select(getServer().getPluginManager());
             transactions.currency(currency);
+            prices.market(Currencies.market(currency, getLogger()::warning));
             getLogger().info("Moneda: " + currency.name() + ".");
 
             // También un tick después: los cuerpos usan otros plugins y los mundos ya tienen que estar cargados.
@@ -143,7 +158,7 @@ public final class TradersPlugin extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new SessionListener(this, services), this);
         getServer().getPluginManager().registerEvents(new TraderBodyListener(spawns,
-                (player, trader) -> new ShopMenu(player, services, trader, 0).open(), lang, clock), this);
+                (player, visit) -> new ShopMenu(player, services, visit, 0).open(), lang, clock), this);
         getServer().getPluginManager().registerEvents(
                 new SummonListener(spawns, registry, matcher, lang, clock), this);
         Things.summon(this, "comerciante", () -> registry.traders().stream().map(TraderDef::id).toList(),
@@ -151,7 +166,7 @@ public final class TradersPlugin extends JavaPlugin {
         TradersCommand command = new TradersCommand(services, this::reload, new TradersCommand.Menus() {
             @Override
             public void shop(Player player, TraderDef trader) {
-                new ShopMenu(player, services, trader, 0).open();
+                new ShopMenu(player, services, new TraderVisit(trader, null), 0).open();
             }
 
             @Override
@@ -207,9 +222,20 @@ public final class TradersPlugin extends JavaPlugin {
         }
     }
 
-    /** Registro, idioma y aparición. Base de datos, presupuestos y reservas se leen solo al arrancar. */
+    /** Con economy.yml roto siguen los valores que ya había (al arrancar, los de fábrica). */
+    private EconomySettings economySettings() {
+        try {
+            return EconomySettings.parse(yaml.loadConfig("economy.yml"));
+        } catch (IllegalArgumentException e) {
+            getLogger().warning("✘ " + e.getMessage() + ": se quedan los valores anteriores.");
+            return economy;
+        }
+    }
+
+    /** Registro, idioma, precios y aparición. Base de datos, presupuestos y reservas se leen solo al arrancar. */
     private void reload() {
         lang.reload(yaml.loadConfig("config.yml").getString("language", "es"));
+        economy = economySettings();
         registry.reload();
         engine.forgetWarnings();
         bodies.reload();

@@ -20,6 +20,7 @@ import com.sack.rpgroll.traders.registry.EconomySettings;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
 import com.sack.rpgroll.traders.stock.StockService;
 import com.sack.rpgroll.traders.trade.OfferSchedule;
+import org.bukkit.Location;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -80,8 +81,17 @@ class PricingServiceTest {
         registry.reload();
         visit = new TraderVisit(trader, null);
         pricing = new PricingService(() -> settings, registry, stock, schedule,
-                (who, what, at) -> new Reference(what.price().base(),
-                        current.getOrDefault(what.id(), what.price().base())), c -> c == null ? "gold" : c);
+                new PricingService.References() {
+                    @Override
+                    public Reference of(TraderDef who, TradeDef what, Location at) {
+                        return new Reference(what.price().base(),
+                                current.getOrDefault(what.id(), what.price().base()));
+                    }
+
+                    @Override
+                    public void record(TraderDef who, TradeDef what, int times) {
+                    }
+                }, c -> c == null ? "gold" : c);
         return pricing.price(visit, trade, new Customer(UUID.randomUUID(), discount, null));
     }
 

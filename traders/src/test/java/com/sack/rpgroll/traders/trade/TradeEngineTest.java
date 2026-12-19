@@ -1,94 +1,120 @@
 package com.sack.rpgroll.traders.trade;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.currency.NoCurrency;
 import com.sack.rpgroll.traders.fakes.FakeCurrency;
-import com.sack.rpgroll.traders.fakes.FakeItems;
 import com.sack.rpgroll.traders.fakes.Fixtures;
-import com.sack.rpgroll.traders.fakes.MemoryTradeStore;
-import com.sack.rpgroll.traders.fakes.MutableClock;
+import com.sack.rpgroll.traders.fakes.Shop;
+import com.sack.rpgroll.traders.model.BodyDef;
 import com.sack.rpgroll.traders.model.Direction;
 import com.sack.rpgroll.traders.model.ItemRef;
 import com.sack.rpgroll.traders.model.ItemStackDef;
 import com.sack.rpgroll.traders.model.PriceDef;
+import com.sack.rpgroll.traders.model.RotationDef;
+import com.sack.rpgroll.traders.model.SpecialDef;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TradeKind;
 import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.model.TraderVisit;
-import com.sack.rpgroll.traders.registry.TraderRegistry;
-import com.sack.rpgroll.traders.stock.StockService;
+import com.sack.rpgroll.traders.pricing.Customer;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
-import java.util.logging.Logger;
 
 class TradeEngineTest {
 
-    final MutableClock clock = new MutableClock();
-    final StockService stock = new StockService(new MemoryTradeStore(), clock, Duration.ofSeconds(15), java.time.ZoneOffset.UTC);
+    final Shop shop = new Shop();
     final UUID player = UUID.randomUUID();
-    final TradeDef broken = new TradeDef("broken", Direction.SELL_TO_PLAYER,
-            List.of(new ItemStackDef(ItemRef.parse("dirt"), 1)),
-            List.of(new ItemStackDef(ItemRef.parse("mueble:no_existe"), 1)), 0, "common", TradeKind.REPEATABLE, null,
-            null, null);
-    final List<TraderDef> traders = new ArrayList<>(List.of(Fixtures.trader("cave_goblin"), Fixtures.trader("blacksmith")));
-    final TraderRegistry registry = new TraderRegistry(() -> traders,
-            () -> List.of(Fixtures.trade("cave_goblin_iron"), Fixtures.trade("blacksmith_pickaxe"), broken),
-            Logger.getAnonymousLogger());
+    final Customer customer = new Customer(player, 0, null);
 
-    TradeEngine engine(CurrencyAdapter currency) {
-        registry.reload();
-        return new TradeEngine(registry, stock, () -> currency, FakeItems.factory(), Logger.getAnonymousLogger());
+    List<OfferView> offers(CurrencyAdapter currency, String trader) {
+        return shop.engine(currency).offers(customer, visit(trader));
+    }
+
+    TraderVisit visit(String trader) {
+        return new TraderVisit(shop.registry.trader(trader).orElseThrow(), null);
+    }
+
+    static TradeDef with(TradeDef t, PriceDef price, SpecialDef special) {
+        return new TradeDef(t.id(), t.direction(), t.costs(), t.result(), t.maxUses(), t.rarity(), t.kind(), price,
+                null, special);
+    }
+
+    static TraderDef rotating(TradeDef... pool) {
+        TraderDef t = Fixtures.trader("farmer");
+        return new TraderDef("x", "x", "oficio", null, 1, t.stock(), List.of(),
+                new RotationDef(java.util.Arrays.stream(pool).map(TradeDef::id).toList(), 1, Duration.ofHours(1)),
+                Map.of(), BodyDef.PLAIN, BodyDef.PLAIN, null);
     }
 
     @Test
     void soldOutShowsRestockTime() {
-        TraderDef goblin = Fixtures.trader("cave_goblin");
-        TradeEngine engine = engine(new FakeCurrency());
-        stock.consume(new TraderVisit(goblin, null), Fixtures.trade("cave_goblin_iron"), player, 5);
-        OfferView offer = engine.offers(player, registry.trader("cave_goblin").orElseThrow()).get(0);
+        shop.stock.consume(visit("cave_goblin"), Fixtures.trade("cave_goblin_iron"), player, 5);
+        OfferView offer = offers(new FakeCurrency(), "cave_goblin").get(0);
         assertEquals(OfferState.SOLD_OUT, offer.state());
         assertEquals(0, offer.remaining());
-        assertEquals(clock.now.plus(Duration.ofMinutes(120)), offer.restockAt().orElseThrow());
+        assertEquals(shop.clock.now.plus(Duration.ofMinutes(120)), offer.restockAt().orElseThrow());
     }
 
     @Test
     void availableOffer() {
-        OfferView offer = engine(new FakeCurrency()).offers(player, registry.trader("blacksmith").orElseThrow()).get(0);
+        OfferView offer = offers(new FakeCurrency(), "blacksmith").get(0);
         assertEquals(OfferState.AVAILABLE, offer.state());
         assertEquals(120.0, offer.unitPrice().getAsDouble());
         assertEquals(3, offer.remaining());
+        assertTrue(offer.special().isEmpty());
     }
 
     @Test
     void priceWithoutCurrencyIsNoCurrency() {
-        OfferView offer = engine(new NoCurrency()).offers(player, registry.trader("blacksmith").orElseThrow()).get(0);
-        assertEquals(OfferState.NO_CURRENCY, offer.state());
+        assertEquals(OfferState.NO_CURRENCY, offers(new NoCurrency(), "blacksmith").get(0).state());
     }
 
     @Test
     void unknownItemRefIsBroken() {
-        traders.add(new TraderDef("x", "x", "oficio", null, 1, Fixtures.trader("farmer").stock(), List.of("broken"), null,
-                java.util.Map.of(), com.sack.rpgroll.traders.model.BodyDef.PLAIN,
-                com.sack.rpgroll.traders.model.BodyDef.PLAIN, null));
-        TradeEngine engine = engine(new FakeCurrency());
-        assertEquals(OfferState.BROKEN, engine.offers(player, registry.trader("x").orElseThrow()).get(0).state());
+        TradeDef broken = new TradeDef("broken", Direction.SELL_TO_PLAYER,
+                List.of(new ItemStackDef(ItemRef.parse("dirt"), 1)),
+                List.of(new ItemStackDef(ItemRef.parse("mueble:no_existe"), 1)), 0, "common", TradeKind.REPEATABLE,
+                null, null, null);
+        shop.put(broken).put(rotating(broken));
+        assertEquals(OfferState.BROKEN, offers(new FakeCurrency(), "x").get(0).state());
     }
 
     @Test
     void zeroPriceWithoutCurrencyIsAvailable() {
+        shop.put(with(Fixtures.trade("blacksmith_pickaxe"), new PriceDef(null, 0, 0, 10, null, 0), null));
+        assertEquals(OfferState.AVAILABLE, offers(new NoCurrency(), "blacksmith").get(0).state());
+    }
+
+    @Test
+    void theOfferAndItsPriceAreTheOnesOfPricing() {
         TradeDef t = Fixtures.trade("blacksmith_pickaxe");
-        TradeDef free = new TradeDef(t.id(), t.direction(), t.costs(), t.result(), t.maxUses(), t.rarity(), t.kind(),
-                new PriceDef(null, 0, 0, 10, null, 0), null, null);
-        TraderRegistry one = new TraderRegistry(() -> traders, () -> List.of(free), Logger.getAnonymousLogger());
-        one.reload();
-        TradeEngine engine = new TradeEngine(one, stock, NoCurrency::new, FakeItems.factory(),
-                Logger.getAnonymousLogger());
-        assertEquals(OfferState.AVAILABLE, engine.offers(player, one.trader("blacksmith").orElseThrow()).get(0).state());
+        shop.put(with(t, new PriceDef(null, 100, 0, 1000, null, 0), new SpecialDef(1, 0.9, Duration.ofHours(6))));
+        OfferView offer = offers(new FakeCurrency(), "blacksmith").get(0);
+        assertEquals(60.0, offer.unitPrice().getAsDouble());
+        assertEquals(0.4, offer.special().orElseThrow().discount()); // se enseña lo que de verdad descuenta
+    }
+
+    @Test
+    void onlyWhatTheRotationShows() {
+        TradeDef wheat = Fixtures.trade("farmer_wheat");
+        TradeDef pickaxe = Fixtures.trade("blacksmith_pickaxe");
+        shop.put(rotating(wheat, pickaxe));
+        TradeEngine engine = shop.engine(new FakeCurrency());
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (int i = 0; i < 30; i++) {
+            List<OfferView> offers = engine.offers(customer, visit("x"));
+            assertEquals(1, offers.size());
+            seen.add(offers.get(0).trade().id());
+            assertEquals(offers.get(0).trade().equals(wheat), engine.offered(visit("x"), wheat));
+            shop.clock.advance(Duration.ofHours(1));
+        }
+        assertEquals(2, seen.size());
     }
 }

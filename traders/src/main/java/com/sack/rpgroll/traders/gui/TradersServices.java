@@ -1,16 +1,20 @@
 package com.sack.rpgroll.traders.gui;
 
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.common.price.Prices;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.item.ItemMatcher;
 import com.sack.rpgroll.traders.item.PlayerTradeInventory;
+import com.sack.rpgroll.traders.pricing.Customer;
+import com.sack.rpgroll.traders.pricing.PricingService;
 import com.sack.rpgroll.traders.pricing.QuoteBook;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
 import com.sack.rpgroll.traders.spawn.TraderSpawnService;
 import com.sack.rpgroll.traders.stock.StockService;
 import com.sack.rpgroll.traders.storage.TradeStore;
 import com.sack.rpgroll.traders.trade.Mailbox;
+import com.sack.rpgroll.traders.trade.OfferSchedule;
 import com.sack.rpgroll.traders.trade.TradeEngine;
 import com.sack.rpgroll.traders.trade.TradeTransactionService;
 import org.bukkit.command.CommandSender;
@@ -24,12 +28,18 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /** Lo que necesitan los menús y el comando. {@code main} ejecuta en el hilo principal. */
-public record TradersServices(TraderRegistry registry, TradeEngine engine, StockService stock, QuoteBook quotes,
+public record TradersServices(TraderRegistry registry, TradeEngine engine, OfferSchedule schedule,
+                              PricingService pricing, StockService stock, QuoteBook quotes,
                               TradeTransactionService transactions, Mailbox mailbox, ItemMatcher matcher,
                               ItemFactory items, LangManager lang, TradeStore store,
                               Supplier<CurrencyAdapter> currency, TraderSpawnService spawns, Executor main) {
 
     private static final Logger LOG = Logger.getLogger("RPGRoll-Traders");
+
+    /** El jugador, con su descuento (carisma) y el sitio donde está. */
+    public static Customer customer(Player player) {
+        return new Customer(player.getUniqueId(), Prices.discount(player, null), player.getLocation());
+    }
 
     /** Cuando responda la base de datos, sigue en el hilo principal; si falla, lo apunta y avisa a {@code who}. */
     public <T> void whenLoaded(CompletableFuture<T> read, CommandSender who, Consumer<T> then) {

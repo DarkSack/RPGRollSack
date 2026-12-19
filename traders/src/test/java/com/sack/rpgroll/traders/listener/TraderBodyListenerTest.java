@@ -15,6 +15,7 @@ import com.sack.rpgroll.traders.fakes.Fixtures;
 import com.sack.rpgroll.traders.fakes.MutableClock;
 import com.sack.rpgroll.traders.fakes.Pdc;
 import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.model.TraderVisit;
 import com.sack.rpgroll.traders.spawn.TraderSpawnService;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import org.bukkit.NamespacedKey;
@@ -46,12 +47,12 @@ class TraderBodyListenerTest {
     final TraderSpawnService spawns = mock(TraderSpawnService.class);
     final LangManager lang = mock(LangManager.class);
     final MutableClock clock = new MutableClock();
-    final List<String> opened = new ArrayList<>();
+    final List<TraderVisit> opened = new ArrayList<>();
     final Player player = mock(Player.class);
     final Villager body = Pdc.on(mock(Villager.class));
     final Villager other = Pdc.on(mock(Villager.class));
     final TraderBodyListener listener =
-            new TraderBodyListener(spawns, (p, t) -> opened.add(t.id()), lang, clock);
+            new TraderBodyListener(spawns, (p, visit) -> opened.add(visit), lang, clock);
 
     @BeforeEach
     void setUp() {
@@ -75,7 +76,7 @@ class TraderBodyListenerTest {
         PrePlayerAttackEntityEvent hit = new PrePlayerAttackEntityEvent(player, body, true);
         listener.onAttack(hit);
         assertTrue(hit.isCancelled());
-        assertEquals(List.of("cave_goblin", "cave_goblin"), opened);
+        assertEquals(List.of(new TraderVisit(goblin, instance), new TraderVisit(goblin, instance)), opened);
         verify(lang, org.mockito.Mockito.times(2)).send(player, "trader.says", "trader", goblin.displayName(), "line",
                 "&7¿Brilla algo en tu mochila, Bob?");
     }

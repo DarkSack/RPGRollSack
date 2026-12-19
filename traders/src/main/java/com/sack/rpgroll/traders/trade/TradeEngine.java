@@ -4,10 +4,9 @@ import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.model.ItemStackDef;
 import com.sack.rpgroll.traders.model.TradeDef;
-import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.model.TraderVisit;
-import com.sack.rpgroll.traders.pricing.PriceCalculator;
-import com.sack.rpgroll.traders.registry.TraderRegistry;
+import com.sack.rpgroll.traders.pricing.Customer;
+import com.sack.rpgroll.traders.pricing.PricingService;
 import com.sack.rpgroll.traders.stock.StockService;
 
 import java.util.ArrayList;
@@ -15,7 +14,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.OptionalDouble;
 import java.util.Set;
-import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
@@ -23,28 +21,29 @@ import java.util.stream.Stream;
 /** Arma la oferta de un comerciante para un jugador: qué intercambios, a qué precio y con cuánto stock. */
 public final class TradeEngine {
 
-    private final TraderRegistry registry;
+    private final OfferSchedule schedule;
+    private final PricingService pricing;
     private final StockService stock;
     private final Supplier<CurrencyAdapter> currency;
     private final ItemFactory items;
     private final Logger log;
     private final Set<String> warned = new HashSet<>();
 
-    public TradeEngine(TraderRegistry registry, StockService stock, Supplier<CurrencyAdapter> currency,
-                       ItemFactory items, Logger log) {
-        this.registry = registry;
+    public TradeEngine(OfferSchedule schedule, PricingService pricing, StockService stock,
+                       Supplier<CurrencyAdapter> currency, ItemFactory items, Logger log) {
+        this.schedule = schedule;
+        this.pricing = pricing;
         this.stock = stock;
         this.currency = currency;
         this.items = items;
         this.log = log;
     }
 
-    public List<OfferView> offers(UUID player, TraderDef trader) {
+    public List<OfferView> offers(Customer customer, TraderVisit visit) {
         List<OfferView> out = new ArrayList<>();
-        TraderVisit visit = new TraderVisit(trader, null);
-        for (TradeDef trade : registry.tradesOf(trader)) {
-            int remaining = stock.remaining(visit, trade, player);
-            OptionalDouble price = PriceCalculator.price(trade);
+        for (TradeDef trade : schedule.trades(visit.trader())) {
+            int remaining = stock.remaining(visit, trade, customer.id());
+            OptionalDouble price = pricing.price(visit, trade, customer);
             OfferState state;
             if (broken(trade) || trade.price() != null && price.isEmpty()) {
                 state = OfferState.BROKEN;
@@ -55,9 +54,15 @@ public final class TradeEngine {
             } else {
                 state = OfferState.AVAILABLE;
             }
-            out.add(new OfferView(trade, state, price, remaining, stock.restockAt(visit, trade, player)));
+            out.add(new OfferView(trade, state, price, remaining,
+                    stock.restockAt(visit, trade, customer.id()), pricing.special(visit.trader(), trade)));
         }
         return out;
+    }
+
+    /** ¿Sigue ese comerciante ofreciendo ese intercambio, tal cual? No, si la rotación cambió o se recargó el YAML. */
+    public boolean offered(TraderVisit visit, TradeDef trade) {
+        return schedule.trades(visit.trader()).contains(trade);
     }
 
     /** Una sola vez por intercambio: avisar en cada apertura del menú llenaría la consola. */

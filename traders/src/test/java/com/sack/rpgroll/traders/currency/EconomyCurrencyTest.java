@@ -16,18 +16,14 @@ import com.sack.rpgroll.economy.ledger.TransactionType;
 import com.sack.rpgroll.economy.wallet.EconomyResult;
 import com.sack.rpgroll.economy.wallet.WalletService;
 import com.sack.rpgroll.traders.fakes.FakeInventory;
-import com.sack.rpgroll.traders.fakes.FakeItems;
 import com.sack.rpgroll.traders.fakes.Fixtures;
-import com.sack.rpgroll.traders.fakes.MemoryTradeStore;
-import com.sack.rpgroll.traders.fakes.MutableClock;
-import com.sack.rpgroll.traders.pricing.QuoteBook;
-import com.sack.rpgroll.traders.stock.StockService;
+import com.sack.rpgroll.traders.fakes.Shop;
+import com.sack.rpgroll.traders.model.TraderVisit;
+import com.sack.rpgroll.traders.pricing.Customer;
 import com.sack.rpgroll.traders.trade.TradeOutcome;
 import com.sack.rpgroll.traders.trade.TradeRequest;
-import com.sack.rpgroll.traders.trade.TradeTransactionService;
 import org.junit.jupiter.api.Test;
 
-import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -97,15 +93,11 @@ class EconomyCurrencyTest {
 
     /** Comprar el pico del herrero con esta moneda, llevando el hierro encima. */
     TradeOutcome buyPickaxe(EconomyCurrency currency) {
-        MutableClock clock = new MutableClock();
-        MemoryTradeStore store = new MemoryTradeStore();
-        QuoteBook quotes = new QuoteBook(clock, Duration.ofSeconds(30));
-        TradeTransactionService service = new TradeTransactionService(store,
-                new StockService(store, clock, Duration.ofSeconds(15), java.time.ZoneOffset.UTC), quotes, currency, FakeItems.factory(),
-                FakeItems.codec(), clock, 0.0);
-        UUID quote = quotes.issue(player, "blacksmith", "blacksmith_pickaxe", 1, 120).id();
-        return service.execute(new TradeRequest(player, Fixtures.trader("blacksmith"),
-                Fixtures.trade("blacksmith_pickaxe"), quote, new FakeInventory().with("iron_ingot", 3)));
+        Shop shop = new Shop();
+        UUID quote = shop.quotes.issue(player, "blacksmith", "blacksmith_pickaxe", 1, 120).id();
+        return shop.transactions(currency, 0).execute(new TradeRequest(
+                new TraderVisit(Fixtures.trader("blacksmith"), null), Fixtures.trade("blacksmith_pickaxe"),
+                new Customer(player, 0, null), quote, new FakeInventory().with("iron_ingot", 3)));
     }
 
     @Test

@@ -2,7 +2,7 @@ package com.sack.rpgroll.traders.listener;
 
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.traders.body.BodyMark;
-import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.model.TraderVisit;
 import com.sack.rpgroll.traders.spawn.TraderSpawnService;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import org.bukkit.entity.Entity;
@@ -39,12 +39,12 @@ public final class TraderBodyListener implements Listener {
     private static final long CLICK_MILLIS = 300;
 
     private final TraderSpawnService spawns;
-    private final BiConsumer<Player, TraderDef> open;
+    private final BiConsumer<Player, TraderVisit> open;
     private final LangManager lang;
     private final Clock clock;
     private final Map<UUID, Long> lastClick = new HashMap<>();
 
-    public TraderBodyListener(TraderSpawnService spawns, BiConsumer<Player, TraderDef> open, LangManager lang,
+    public TraderBodyListener(TraderSpawnService spawns, BiConsumer<Player, TraderVisit> open, LangManager lang,
                               Clock clock) {
         this.spawns = spawns;
         this.open = open;
@@ -143,14 +143,15 @@ public final class TraderBodyListener implements Listener {
             return;
         }
         lastClick.put(player.getUniqueId(), now);
-        BodyMark.of(body).flatMap(spawns::traderOf).ifPresent(trader -> {
+        UUID instance = BodyMark.of(body).orElseThrow();
+        spawns.traderOf(instance).ifPresent(trader -> {
             List<String> greet = trader.dialogue().getOrDefault("greet", List.of());
             if (!greet.isEmpty()) {
                 lang.send(player, "trader.says", "trader", trader.displayName(), "line",
                         greet.get(ThreadLocalRandom.current().nextInt(greet.size()))
                                 .replace("{player}", player.getName()));
             }
-            open.accept(player, trader);
+            open.accept(player, new TraderVisit(trader, instance));
         });
     }
 }

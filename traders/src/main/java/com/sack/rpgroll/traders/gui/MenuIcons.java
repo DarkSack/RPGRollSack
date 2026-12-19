@@ -16,7 +16,10 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,9 +27,16 @@ import java.util.List;
 /** Iconos y textos compartidos por los menús. */
 final class MenuIcons {
 
-    static final DateTimeFormatter HOUR = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault());
+    private static final DateTimeFormatter HOUR = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM HH:mm");
 
     private MenuIcons() {
+    }
+
+    /** La hora; con el día, si no es hoy. */
+    static String time(Instant when) {
+        ZonedDateTime at = when.atZone(ZoneId.systemDefault());
+        return (at.toLocalDate().equals(LocalDate.now(at.getZone())) ? HOUR : DAY).format(at);
     }
 
     /**
@@ -90,6 +100,9 @@ final class MenuIcons {
         if (money && trade.direction() == Direction.BUY_FROM_PLAYER) {
             lore.add(s.lang().component("shop.price_get", "price", price));
         }
+        offer.special().ifPresent(special -> lore.add(s.lang().component(
+                trade.direction() == Direction.SELL_TO_PLAYER ? "shop.special" : "shop.special_sell",
+                "percent", Math.round(special.discount() * 100), "time", time(special.until()))));
         return lore;
     }
 
