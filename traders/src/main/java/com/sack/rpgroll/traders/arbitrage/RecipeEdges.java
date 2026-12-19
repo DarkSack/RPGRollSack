@@ -86,7 +86,7 @@ public final class RecipeEdges {
         }
         List<List<ItemStackDef>> options = new ArrayList<>();
         for (RecipeChoice slot : slots) {
-            if (slot != null) {
+            if (slot != null && slot != RecipeChoice.empty()) {
                 options.add(options(slot));
             }
         }

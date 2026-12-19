@@ -43,6 +43,20 @@ class RecipeEdgesTest {
                 RecipeEdges.of(r));
     }
 
+    /** Paper puede marcar un hueco de la forma con null o con la opción vacía. */
+    @Test
+    void emptyCellsAreNotIngredients() {
+        ShapedRecipe r = mock(ShapedRecipe.class);
+        when(r.getKey()).thenReturn(new NamespacedKey("minecraft", "bucket"));
+        when(r.getShape()).thenReturn(new String[]{"# #", "a# "});
+        RecipeChoice iron = choice(Material.IRON_INGOT);
+        when(r.getChoiceMap()).thenReturn(Map.of('#', iron, 'a', RecipeChoice.empty()));
+        ItemStack result = Stacks.plain(Material.BUCKET, 1);
+        when(r.getResult()).thenReturn(result);
+        assertEquals(List.of(recipe("minecraft:bucket", Map.of("minecraft:iron_ingot", 3.0), "minecraft:bucket", 1)),
+                RecipeEdges.of(r));
+    }
+
     /** «Cualquiera de estos» es un nodo propio: cada opción da una unidad de él. */
     @Test
     void anyOfSeveralMaterials() {
