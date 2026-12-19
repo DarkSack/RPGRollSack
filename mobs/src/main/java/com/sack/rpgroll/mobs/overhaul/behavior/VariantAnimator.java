@@ -7,6 +7,7 @@ import com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Creeper;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Sheep;
 
 import java.util.HashMap;
 import java.util.List;
@@ -16,12 +17,13 @@ import java.util.UUID;
 
 /**
  * Cada 2 ticks, solo para variantes con modelo puesto: la criatura es invisible, así que su
- * mecha no se ve y la enseña el modelo con su animación {@code fuse}; y los rasgos pueden pedir
- * la suya. Un modelo que no trae la animación sigue con reposo y andar.
+ * mecha no se ve y la enseña el modelo con su animación {@code fuse}; una oveja esquilada, con
+ * {@code sheared}; y los rasgos pueden pedir la suya. Un modelo que no trae la animación sigue con reposo y andar.
  */
 public final class VariantAnimator implements Runnable {
 
     static final String FUSE = "fuse";
+    static final String SHEARED = "sheared";
 
     private final VariantRuntime runtime;
     private final TraitEngine traits;
@@ -60,6 +62,9 @@ public final class VariantAnimator implements Runnable {
 
         boolean fuse = burning(entity);
         String wanted = fuse ? variant.rules().animation(FUSE) : traits.animation(entity, variant);
+        if (wanted == null && entity instanceof Sheep sheep && sheep.isSheared()) {
+            wanted = variant.rules().animation(SHEARED);
+        }
         String current = wanted == null ? playing.remove(entity.getUniqueId())
                 : playing.put(entity.getUniqueId(), wanted);
         if (Objects.equals(current, wanted)) {

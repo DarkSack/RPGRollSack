@@ -4,6 +4,7 @@ import org.bukkit.configuration.ConfigurationSection;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Bloque {@code overhaul.fauna} de config.yml: qué pueden cambiar las variantes de un animal vanilla
@@ -33,7 +34,7 @@ public record FaunaSettings(boolean replace, boolean stats, boolean skills, bool
 
         VariantRules r = v.rules();
         VariantRules rules = new VariantRules(skills ? r.hide() : null, r.forbid(), r.allow(), r.hideEquipment(),
-                r.animations());
+                r.animations(), r.inherit(), food ? r.food() : Set.of());
 
         return new VariantDefinition(v.id(), v.entityType(), v.family(), v.displayName(), v.conditions(), v.spawn(),
                 stats ? v.stats() : Map.of(), stats ? v.multipliers() : Map.of(),

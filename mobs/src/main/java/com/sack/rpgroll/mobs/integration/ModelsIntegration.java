@@ -9,6 +9,8 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Ageable;
+import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Slime;
@@ -77,9 +79,15 @@ public final class ModelsIntegration {
         return attached;
     }
 
-    /** Los modelos de slime y cubo de magma se dibujan al tamaño 2 (un bloque); los demás, al suyo. */
+    /**
+     * Los modelos de slime y cubo de magma se dibujan al tamaño 2 (un bloque); el de un animal, a la mitad mientras
+     * es cría; los demás, al suyo. FMM lo pide al mover cada hueso, así que el modelo crece con el animal.
+     */
     static double sizeFactor(Entity entity) {
-        return entity instanceof Slime slime ? slime.getSize() / 2.0 : 1;
+        if (entity instanceof Slime slime) {
+            return slime.getSize() / 2.0;
+        }
+        return entity instanceof Ageable ageable && !(entity instanceof Enemy) && !ageable.isAdult() ? 0.5 : 1;
     }
 
     public static boolean hasModel(LivingEntity entity) {

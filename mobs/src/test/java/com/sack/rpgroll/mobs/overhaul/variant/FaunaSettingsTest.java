@@ -1,5 +1,6 @@
 package com.sack.rpgroll.mobs.overhaul.variant;
 
+import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
@@ -87,6 +88,14 @@ class FaunaSettingsTest {
         assertEquals(List.of("poison_cloud"), skills.abilities());
         assertEquals(List.of("ambush"), skills.traits());
         assertTrue(skills.rules().hide() != null);
+    }
+
+    @Test
+    void ownFoodNeedsItsSwitch() throws Exception {
+        VariantDefinition cow = new VariantParser().parse(yaml("{id: v, entity: COW, food: [APPLE], inherit: false}"));
+        assertEquals(Set.of(), FaunaSettings.OFF.apply(cow).rules().food());
+        assertFalse(FaunaSettings.OFF.apply(cow).rules().inherit());
+        assertEquals(Set.of(Material.APPLE), new FaunaSettings(false, false, false, true).apply(cow).rules().food());
     }
 
     @Test

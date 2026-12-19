@@ -117,6 +117,22 @@ class VariantParserTest {
         assertTrue(v.warnings().stream().anyMatch(w -> w.contains("roll")), v.warnings().toString());
     }
 
+    /** Los hoglins con variante de la 1.4.0 siguen teniendo crías vanilla. */
+    @Test
+    void onlyAnimalsInheritByDefault() {
+        assertTrue(parser.parse(load("id: x\nentity: COW")).rules().inherit());
+        assertFalse(parser.parse(load("id: x\nentity: COW\ninherit: false")).rules().inherit());
+        assertFalse(parser.parse(load("id: x\nentity: HOGLIN")).rules().inherit());
+        assertTrue(parser.parse(load("id: x\nentity: HOGLIN\ninherit: true")).rules().inherit());
+    }
+
+    @Test
+    void foodIsAListOfItems() {
+        VariantDefinition v = parser.parse(load("id: x\nentity: COW\nfood: [sweet_berries, TRIGO]"));
+        assertEquals(Set.of(org.bukkit.Material.SWEET_BERRIES), v.rules().food());
+        assertTrue(v.warnings().stream().anyMatch(w -> w.contains("TRIGO")), v.warnings().toString());
+    }
+
     @Test
     void hourRangeParsed() {
         VariantDefinition v = parser.parse(load("""

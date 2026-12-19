@@ -7,6 +7,7 @@ import com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Creeper;
+import org.bukkit.entity.Sheep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -101,6 +102,25 @@ class VariantAnimatorTest {
         fuse(0, 0, 0);
         models.verify(() -> ModelsIntegration.overlay(creeper, "hide", true));
         models.verify(() -> ModelsIntegration.overlay(creeper, "reveal", false));
+    }
+
+    @Test
+    void aShearedSheepLosesItsWoolUntilItGrowsBack() {
+        Sheep sheep = mock(Sheep.class);
+        when(sheep.getUniqueId()).thenReturn(id);
+        when(runtime.variantOf(sheep)).thenReturn(Optional.of(variant));
+        bukkit.when(() -> Bukkit.getEntity(id)).thenReturn(sheep);
+        animator.run();
+        models.verify(() -> ModelsIntegration.overlay(any(), anyString(), anyBoolean()), never());
+
+        when(sheep.isSheared()).thenReturn(true);
+        animator.run();
+        animator.run();
+        models.verify(() -> ModelsIntegration.overlay(sheep, "sheared", true), times(1));
+
+        when(sheep.isSheared()).thenReturn(false);
+        animator.run();
+        models.verify(() -> ModelsIntegration.stop(sheep), times(1));
     }
 
     @Test

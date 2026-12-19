@@ -235,8 +235,10 @@ public class MobsPlugin extends JavaPlugin {
         runtime.modelHook(hiddenEquipment::onModel);
         traits.hiding().triggers(hooks::run);
         traits.hiding().tempBlocks(tempBlocks);
-        spawns.filter((entity, variant) -> com.sack.rpgroll.mobs.overhaul.behavior.Restrictions.fits(entity,
-                traits.forbidden(variant)));
+        java.util.function.BiPredicate<org.bukkit.entity.LivingEntity,
+                com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition> fits = (entity, variant) ->
+                        com.sack.rpgroll.mobs.overhaul.behavior.Restrictions.fits(entity, traits.forbidden(variant));
+        spawns.filter(fits);
         hooks.traits(traits);
         ticker.traits(traits, traits::periodic);
 
@@ -257,6 +259,8 @@ public class MobsPlugin extends JavaPlugin {
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.Restrictions(runtime, traits::forbidden,
                 traits.hiding()::aligning), this);
         events.registerEvents(tempBlocks, this);
+        events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.Offspring(runtime, applier, fits,
+                () -> java.util.concurrent.ThreadLocalRandom.current().nextBoolean()), this);
         getServer().getScheduler().runTaskTimer(this, ticker, OVERHAUL_TICK_INTERVAL, OVERHAUL_TICK_INTERVAL);
         getServer().getScheduler().runTaskTimer(this,
                 new com.sack.rpgroll.mobs.overhaul.behavior.VariantAnimator(runtime, traits),

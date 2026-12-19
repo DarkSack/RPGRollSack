@@ -4,6 +4,7 @@ import com.sack.rpgroll.common.content.ContentParser;
 import com.sack.rpgroll.mobs.core.MobModel;
 import com.sack.rpgroll.mobs.core.MobParser;
 
+import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -65,7 +66,7 @@ public class VariantParser implements ContentParser<VariantDefinition> {
             fallbackParticle = modelSection.getString("fallback-particle");
         }
 
-        VariantRules rules = parseRules(config, modelSection, id, warnings);
+        VariantRules rules = parseRules(config, modelSection, id, VariantDefinition.fauna(entity), warnings);
 
         return new VariantDefinition(
                 id,
@@ -92,7 +93,7 @@ public class VariantParser implements ContentParser<VariantDefinition> {
     }
 
     private static VariantRules parseRules(YamlConfiguration config, ConfigurationSection model, String id,
-            List<String> warnings) {
+            boolean fauna, List<String> warnings) {
 
         ConfigurationSection hide = config.getConfigurationSection("hide");
         if (hide != null) {
@@ -106,8 +107,19 @@ public class VariantParser implements ContentParser<VariantDefinition> {
             names.getKeys(false).forEach(key -> animations.put(key.toLowerCase(Locale.ROOT), names.getString(key)));
         }
 
+        Set<Material> food = EnumSet.noneOf(Material.class);
+        for (String name : config.getStringList("food")) {
+            Material item = Material.matchMaterial(name.trim());
+            if (item == null) {
+                warnings.add("food: no existe el objeto '" + name + "'");
+            } else {
+                food.add(item);
+            }
+        }
+
         return new VariantRules(hide, forbid(config, "forbid", warnings), forbid(config, "allow", warnings),
-                model == null || model.getBoolean("hide-equipment", true), animations);
+                model == null || model.getBoolean("hide-equipment", true), animations,
+                config.getBoolean("inherit", fauna), food);
     }
 
     private static Set<Forbid> forbid(YamlConfiguration config, String key, List<String> warnings) {
