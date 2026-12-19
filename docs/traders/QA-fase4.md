@@ -36,7 +36,32 @@ Pasa una vez al arrancar, en cada `reload` y al pedirlo a mano. `/tick query` no
 El detector encontró por su cuenta una vuelta cierta en los comerciantes de prueba: `/tienda comida` vende 32 galletas por 32
 y uno de ellos pagaba 5.4 por cada una.
 
-Sin probar: el cliente de verdad (menús, oferta y rotación), comprar y vender con dinero en él, Vault sin Economy en esta
-versión, WorldGuard y `quote-tolerance` con un cambio de precio a mitad de la confirmación.
+## En el cliente de Sack (Java 26.3), 2026-12-19
 
-Guion: `E:\Dev\scratchpad\traders-qa\scripts\qa4.js`.
+Banco propio `traders-qa263` (Paper 26.3, SQLite, RPGRoll-Economy), con el jar de desarrollo 0.3.0. PASS:
+
+| Menú | Qué se vio |
+|---|---|
+| Tienda | Título en gris oscuro, legible. Precio, existencias y oferta en cada objeto; lo agotado sale en gris, dice «Agotado.» y no se puede pulsar |
+| Confirmación | Botones 1, 8, 64 y «Todo lo que pueda»: con 3 unidades calcula 3 y su total (32.22) |
+| Principal | Buzón e historial |
+| Buzón | Vacío y con envíos. Con el inventario lleno no entrega nada y avisa; con sitio lo entrega todo; la flecha vuelve al principal |
+
+- Oferta: 80 en vez de 100, con «Oferta: -20 % hasta 20/12 00:00», y cobra 80.
+- El precio sube: 10.00, 10.74 tras comprar una y 13.00 con la galleta agotada.
+- Dinero: de 1000 a 883.18 después de comprar una manzana y cuatro galletas y vender una. Coincide con el libro de Economy.
+- Sin dinero suficiente: «No te alcanza el dinero.» y no quita los lingotes.
+- Rotación cada 60 s: cobre, pepita de oro y otra vez cobre. Puede repetir la misma oferta en ventanas seguidas.
+- Sin errores en la consola.
+
+Para pulir con los menús de la fase 7:
+
+- Un envío del buzón solo dice el motivo, no qué objetos trae.
+- El historial sale en el chat, con el id interno del intercambio (`qa_dem`) en vez de un nombre. La spec (§11.3) lo pide en
+  cofre.
+- Las horas son las del servidor (UTC en este banco), no las del jugador.
+
+Sin probar: Vault sin Economy en esta versión, WorldGuard y `quote-tolerance` con un cambio de precio a mitad de la
+confirmación.
+
+Guiones: `E:\Dev\scratchpad\traders-qa\scripts\qa4.js` y, para el cliente, `cliente4.js`.

@@ -8,15 +8,19 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-19. Si algo de a
 |---|---|---|
 | 2, comercio | 0.1.0 | Hecha (`docs/traders/QA-fase2.md`) |
 | 3, aparición y cuerpos | 0.2.0 | Hecha, en `main` y GitHub (`f2f237da`); banco y cliente bien (`docs/traders/QA-fase3.md`) |
-| **4, stock, precios y arbitraje** | 0.3.0 | **Programada y probada en el banco** (`docs/traders/QA-fase4.md`); falta el cliente. Commits locales en `traders`, sin push |
+| **4, stock, precios y arbitraje** | 0.3.0 | **Programada y probada en el banco y en el cliente** (`docs/traders/QA-fase4.md`). Commits locales en `traders`, sin push |
 | 5 a 9 | 0.4 a 1.0 | Solo en la spec (§17) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
 
 ## Siguiente paso
 
-Lo que queda de la fase 4, cada cosa con el OK de Sack: verla en su cliente (oferta, rotación, precio que sube, comprar y
-vender con dinero), subir los commits a `github/traders` y unir a `main`. Después, el plan de la fase 5 (reputación).
+Lo que queda de la fase 4, cada cosa con el OK de Sack: subir los commits a `github/traders` y unir a `main`. Después, el
+plan de la fase 5 (reputación).
+
+**Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Hoy hay cuatro: tienda, confirmación, principal y buzón. De la
+lista de la spec (§11.3) faltan comparación de precios, reputación (fase 5), contratos (fase 6), historial en cofre,
+desbloqueados, diálogo, editor de admin y monitor económico (fase 7). Detalles por pulir: final de `QA-fase4.md`.
 
 Que exista este archivo no es permiso para compilar ni subir nada.
 
@@ -79,8 +83,13 @@ docker stop traders-qa-maria
 - Las claves están en `rcon.txt`, `maria.txt` y la configuración: no mostrarlas ni subirlas.
 - `spark profiler` sube el perfil a una web pública. Para medir, `/tick query`.
 
-**Cliente de Sack (Java 26.3):** banco `E:\Dev\scratchpad\mobs-overhaul-qa`, contenedor `mobs-overhaul-qa263`, en
-`127.0.0.1:25733`.
+**Cliente de Sack (Java 26.3), sin modelos:** contenedor propio `traders-qa263`, en `127.0.0.1:25753` (carpeta
+`traders-qa\server263`, parado). Con el entorno de arriba más
+`CONT=traders-qa263 GAME_PORT=25753 RCON_PORT=25754 SERVIDOR=server263`, arrancarlo con `lib.js` y montar la escena con
+`node scripts/cliente4.js escena` cuando Sack esté dentro. En el launcher, perfil «Banco 26.3».
+
+**Con modelos de FreeMinecraftModels:** banco `E:\Dev\scratchpad\mobs-overhaul-qa`, contenedor `mobs-overhaul-qa263`, en
+`127.0.0.1:25733`. Lo usa la sesión de Mobs: si está encendido, no tocarlo.
 
 - Los jars de Traders, Economy y Vault están apartados en su `no-usados/traders/`. Copiarlos a `server263/plugins/`
   (Traders, recién compilado) y devolverlos al acabar.
@@ -98,5 +107,4 @@ docker stop traders-qa-maria
 
 ## Sin probar de la fase 3
 
-Comprar y vender con dinero en un cliente real, el color nuevo de los títulos en el cliente, WorldGuard, un maniquí con skin
-firmada y varios jugadores a la vez.
+WorldGuard, un maniquí con skin firmada y varios jugadores a la vez.

@@ -400,7 +400,7 @@ Set<String> disabled()                   // claves "comerciante/intercambio"
 - [x] **Step 5:** `audit arbitrage` con los módulos del banco: cuánto tarda, que no para el servidor (`/tick query`) y un
   ciclo plantado que se detecta y se apaga con `disable`.
 - [x] **Step 6:** repetir `qa.js` (fase 2) y `qa3.js` (fase 3).
-- [ ] **Step 7:** con el OK de Sack, su cliente: oferta, rotación y precio que sube. Aprovechar para lo que quedó de la fase
+- [x] **Step 7:** con el OK de Sack, su cliente: oferta, rotación y precio que sube. Aprovechar para lo que quedó de la fase
   3: comprar y vender con dinero, y el color de los títulos.
 - [x] **Step 8:** `docs/traders/QA-fase4.md`, spec al día (§6, §7 y §13 según las decisiones), `CONTINUAR.md` y commit.
 
