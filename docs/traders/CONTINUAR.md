@@ -24,7 +24,7 @@ desbloqueados, diálogo, editor de admin y monitor económico (fase 7). Detalles
 «Hacer» una GUI incluye dibujar su fondo. Los cuatro menús lo tienen desde el 2026-12-19 (vista previa en
 `docs/traders/arte/menus.png`): los genera `tools/traders/menus.py`, viajan en el jar (`resourcepack/`, namespace
 `rpgroll_traders`) y `menus.pack: auto` los usa si está SackResourcePack. Cada menú nuevo necesita su entrada en
-`MENUS`, su `ID` y su línea en `MenuArtTest`, que compara las casillas pintadas con las de Java. Falta verlos en el juego.
+`MENUS`, su `ID` y su línea en `MenuArtTest`, que compara las casillas pintadas con las de Java. Vistos en el cliente 26.3 el mismo día (`QA-fase4.md`).
 
 Que exista este archivo no es permiso para compilar ni subir nada.
 

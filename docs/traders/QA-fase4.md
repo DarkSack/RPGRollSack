@@ -61,6 +61,19 @@ Para pulir con los menús de la fase 7:
   cofre.
 - Las horas son las del servidor (UTC en este banco), no las del jugador.
 
+## Menús dibujados (2026-12-19)
+
+Jar de desarrollo de `6d0e96ab` con SackResourcePack 1.1.10. `menus.pack: auto` se añade solo al `config.yml` que ya existía,
+los fondos se registran al arrancar y el pack servido trae los 11 archivos de `rpgroll_traders`. Con un bot en el banco
+26.1.2, los cuatro menús mandan la fuente de su fondo en el título y sus botones pintados llevan el modelo `invisible`;
+las ofertas, la oferta elegida y el aviso de buzón vacío siguen visibles. Guion: `scripts/menus4.js`.
+
+En el cliente 26.3 (capturas en `arte/menus-cliente.png`): los dibujos encajan con las casillas en los cuatro menús, los títulos
+se leen y los botones pintados enseñan su nombre y responden. Vistos: 50 ofertas en dos páginas, cantidad 8 con su total (80),
+compra con el inventario lleno (avisa), buzón vacío y con dos envíos. Sin errores en la consola.
+
+Por pulir: las flechas de página son el ítem `arrow`, en diagonal y la misma para los dos lados.
+
 Sin probar: Vault sin Economy en esta versión, WorldGuard y `quote-tolerance` con un cambio de precio a mitad de la
 confirmación.
 
