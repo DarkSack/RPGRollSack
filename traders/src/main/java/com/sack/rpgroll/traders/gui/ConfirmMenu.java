@@ -34,6 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class ConfirmMenu extends InventoryGUI {
 
+    static final String ID = "confirm";
     static final int OFFER = 4;
     static final int ONE = 10;
     static final int EIGHT = 11;
@@ -54,7 +55,7 @@ public final class ConfirmMenu extends InventoryGUI {
     private boolean reserved;
 
     public ConfirmMenu(Player player, TradersServices s, TraderVisit visit, TradeDef trade) {
-        super(player, MenuIcons.title(s, "confirm.title", visit.trader()), 27);
+        super(player, TradersMenus.skin().title(ID, MenuIcons.title(s, "confirm.title", visit.trader())), 27);
         this.s = s;
         this.visit = visit;
         this.trade = trade;
@@ -118,13 +119,17 @@ public final class ConfirmMenu extends InventoryGUI {
             lore.add(s.lang().component("confirm.no_stock"));
         }
         setItem(OFFER, MenuIcons.withLore(MenuIcons.offerItem(s, trade), lore));
-        setItem(ONE, MenuIcons.icon(Material.PAPER, s.lang().component("confirm.amount", "times", 1), List.of()));
-        setItem(EIGHT, MenuIcons.icon(Material.PAPER, s.lang().component("confirm.amount", "times", 8), List.of()));
-        setItem(SIXTY_FOUR, MenuIcons.icon(Material.PAPER, s.lang().component("confirm.amount", "times", 64),
-                List.of()));
-        setItem(MAX, MenuIcons.icon(Material.BOOK, s.lang().component("confirm.max"), List.of()));
-        setItem(CONFIRM, MenuIcons.icon(Material.LIME_CONCRETE, s.lang().component("confirm.confirm"), List.of()));
-        setItem(CANCEL, MenuIcons.icon(Material.RED_CONCRETE, s.lang().component("confirm.cancel"), List.of()));
+        button(ONE, Material.PAPER, s.lang().component("confirm.amount", "times", 1));
+        button(EIGHT, Material.PAPER, s.lang().component("confirm.amount", "times", 8));
+        button(SIXTY_FOUR, Material.PAPER, s.lang().component("confirm.amount", "times", 64));
+        button(MAX, Material.BOOK, s.lang().component("confirm.max"));
+        button(CONFIRM, Material.LIME_CONCRETE, s.lang().component("confirm.confirm"));
+        button(CANCEL, Material.RED_CONCRETE, s.lang().component("confirm.cancel"));
+    }
+
+    /** Botón que ya está pintado en el fondo, si lo hay. */
+    private void button(int slot, Material material, Component name) {
+        setItem(slot, TradersMenus.skin().button(MenuIcons.icon(material, name, List.of())));
     }
 
     @Override

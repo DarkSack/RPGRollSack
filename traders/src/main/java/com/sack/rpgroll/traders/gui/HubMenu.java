@@ -12,20 +12,23 @@ import java.util.List;
 /** Menú principal del jugador: buzón e historial. */
 public final class HubMenu extends InventoryGUI {
 
+    static final String ID = "hub";
     static final int MAILBOX = 11;
     static final int HISTORY = 15;
 
     private final TradersServices s;
 
     public HubMenu(Player player, TradersServices s) {
-        super(player, s.lang().component("hub.title"), 27);
+        super(player, TradersMenus.skin().title(ID, s.lang().component("hub.title")), 27);
         this.s = s;
     }
 
     @Override
     public void build() {
-        setItem(MAILBOX, MenuIcons.icon(Material.CHEST, s.lang().component("hub.mailbox"), List.of()));
-        setItem(HISTORY, MenuIcons.icon(Material.WRITABLE_BOOK, s.lang().component("hub.history"), List.of()));
+        setItem(MAILBOX, TradersMenus.skin().button(
+                MenuIcons.icon(Material.CHEST, s.lang().component("hub.mailbox"), List.of())));
+        setItem(HISTORY, TradersMenus.skin().button(
+                MenuIcons.icon(Material.WRITABLE_BOOK, s.lang().component("hub.history"), List.of())));
     }
 
     @Override

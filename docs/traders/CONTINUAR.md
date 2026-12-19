@@ -21,6 +21,11 @@ El plan de la fase 5 (reputación y facciones, 0.4.0), que Sack tiene que aproba
 lista de la spec (§11.3) faltan comparación de precios, reputación (fase 5), contratos (fase 6), historial en cofre,
 desbloqueados, diálogo, editor de admin y monitor económico (fase 7). Detalles por pulir: final de `QA-fase4.md`.
 
+«Hacer» una GUI incluye dibujar su fondo. Los cuatro menús lo tienen desde el 2026-12-19 (vista previa en
+`docs/traders/arte/menus.png`): los genera `tools/traders/menus.py`, viajan en el jar (`resourcepack/`, namespace
+`rpgroll_traders`) y `menus.pack: auto` los usa si está SackResourcePack. Cada menú nuevo necesita su entrada en
+`MENUS`, su `ID` y su línea en `MenuArtTest`, que compara las casillas pintadas con las de Java. Falta verlos en el juego.
+
 Que exista este archivo no es permiso para compilar ni subir nada.
 
 ## Fase 4: lo que se decidió al programar

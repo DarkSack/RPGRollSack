@@ -16,6 +16,7 @@ import java.util.List;
 /** Las ofertas de un comerciante, de 45 en 45. Clic en una disponible abre la confirmación. */
 public final class ShopMenu extends InventoryGUI {
 
+    static final String ID = "shop";
     static final int PAGE = 45;
     static final int PREVIOUS = 45;
     static final int CLOSE = 49;
@@ -27,7 +28,7 @@ public final class ShopMenu extends InventoryGUI {
     private List<OfferView> offers = List.of();
 
     public ShopMenu(Player player, TradersServices s, TraderVisit visit, int page) {
-        super(player, MenuIcons.title(s, "shop.title", visit.trader()), 54);
+        super(player, TradersMenus.skin().title(ID, MenuIcons.title(s, "shop.title", visit.trader())), 54);
         this.s = s;
         this.visit = visit;
         this.page = Math.max(0, page);
@@ -51,10 +52,10 @@ public final class ShopMenu extends InventoryGUI {
         if (from + PAGE < offers.size()) {
             setItem(NEXT, MenuIcons.icon(Material.ARROW, s.lang().component("shop.next"), List.of()));
         }
-        setItem(CLOSE, MenuIcons.icon(Material.BARRIER, s.lang().component("shop.back"),
+        setItem(CLOSE, TradersMenus.skin().button(MenuIcons.icon(Material.BARRIER, s.lang().component("shop.back"),
                 s.schedule().rotatesAt(visit.trader())
                         .map(at -> List.of(s.lang().component("shop.rotates", "time", MenuIcons.time(at))))
-                        .orElse(List.of())));
+                        .orElse(List.of()))));
     }
 
     private ItemStack icon(OfferView offer) {

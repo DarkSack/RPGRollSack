@@ -1,5 +1,6 @@
 package com.sack.rpgroll.traders;
 
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
 import com.sack.rpgroll.common.command.BrigadierCommands;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.common.quick.Things;
@@ -25,6 +26,7 @@ import com.sack.rpgroll.traders.currency.Currencies;
 import com.sack.rpgroll.traders.currency.NoCurrency;
 import com.sack.rpgroll.traders.gui.HubMenu;
 import com.sack.rpgroll.traders.gui.ShopMenu;
+import com.sack.rpgroll.traders.gui.TradersMenus;
 import com.sack.rpgroll.traders.gui.TradersServices;
 import com.sack.rpgroll.traders.item.ItemCodec;
 import com.sack.rpgroll.traders.item.ItemFactory;
@@ -89,6 +91,7 @@ public final class TradersPlugin extends JavaPlugin {
     private Bodies bodies;
     private TraderSpawnService spawns;
     private volatile CurrencyAdapter currency = new NoCurrency();
+    private boolean menusServed; // SackResourcePack tiene los fondos del jar
     private boolean ready; // moneda elegida, un tick después de arrancar
 
     @Override
@@ -107,6 +110,11 @@ public final class TradersPlugin extends JavaPlugin {
         yaml = new YamlLoader(this);
         lang = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         YamlConfiguration config = yaml.loadConfig("config.yml");
+
+        menusServed = ModuleAssetSync.registerEmbeddedPack(this);
+        if (menusServed) {
+            getLogger().info("✔ Menús registrados en SackResourcePack (aplica con /srp publish).");
+        }
 
         try {
             database = openDatabase(config.getConfigurationSection("storage"));
@@ -253,7 +261,9 @@ public final class TradersPlugin extends JavaPlugin {
 
     /** Registro, idioma, precios y aparición. Base de datos, presupuestos y reservas se leen solo al arrancar. */
     private void reload() {
-        lang.reload(yaml.loadConfig("config.yml").getString("language", "es"));
+        YamlConfiguration config = yaml.loadConfig("config.yml");
+        lang.reload(config.getString("language", "es"));
+        TradersMenus.register(config.getString("menus.pack", "auto"), menusServed);
         economy = economySettings();
         registry.reload();
         engine.forgetWarnings();

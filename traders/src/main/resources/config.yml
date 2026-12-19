@@ -1,8 +1,14 @@
-# Ajustes de RPGRoll-Traders. /rpgtraders reload vuelve a leer el idioma, los comerciantes y los intercambios;
+# Ajustes de RPGRoll-Traders. /rpgtraders reload vuelve a leer el idioma, los menús, los comerciantes y los intercambios;
 # los precios (economy.yml) y la aparición; la base de datos y los valores de abajo piden reiniciar.
 
 # Idioma de los mensajes: es, en o pt_BR (archivos en lang/).
 language: es
+
+# Menús dibujados del paquete de recursos.
+# auto = los fondos que trae el jar, si SackResourcePack está instalado (si no, menús de cofre normales).
+# "" = menús de cofre normales. Otro valor = el prefijo de otro paquete (por ejemplo "sackito:menus").
+menus:
+  pack: auto
 
 # Base de datos: sqlite (un archivo) o mysql (MySQL o MariaDB).
 # Una base por servidor; no compartirla entre servidores (con MySQL, un `database` distinto en cada uno).
