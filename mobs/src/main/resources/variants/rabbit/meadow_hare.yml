@@ -1,0 +1,16 @@
+id: meadow_hare
+entity: RABBIT
+family: rabbit
+display-name: "&6Liebre de pradera"
+conditions:
+  biomes: ["minecraft:meadow", "minecraft:flower_forest"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL, CHUNK_GEN]
+loot-table: meadow_hare_rewards
+replace-vanilla-loot: false
+model:
+  id: rpgroll_meadow_hare
+  fallback-particle: WHITE_ASH
+bestiary:
+  rarity: uncommon

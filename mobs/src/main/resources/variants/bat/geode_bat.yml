@@ -1,0 +1,16 @@
+id: geode_bat
+entity: BAT
+family: bat
+display-name: "&dMurciélago de geoda"
+conditions:
+  nearby-blocks: [AMETHYST_BLOCK, BUDDING_AMETHYST, CALCITE]
+spawn:
+  replacement_chance: 0.2
+  reasons: [NATURAL, CHUNK_GEN]
+loot-table: geode_bat_rewards
+replace-vanilla-loot: false
+model:
+  id: rpgroll_geode_bat
+  fallback-particle: WITCH
+bestiary:
+  rarity: uncommon

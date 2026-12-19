@@ -1,0 +1,8 @@
+id: iceberg_bear_rewards
+entries:
+  - type: ITEM
+    reference: mobs_floe_shard
+    fallback: PACKED_ICE
+    amount-min: 1
+    amount-max: 1
+    chance: 25

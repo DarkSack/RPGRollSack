@@ -1,0 +1,16 @@
+id: ash_fox
+entity: FOX
+family: fox
+display-name: "&7Zorro ceniciento"
+conditions:
+  biomes: ["minecraft:grove", "minecraft:snowy_taiga"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL, CHUNK_GEN]
+loot-table: ash_fox_rewards
+replace-vanilla-loot: false
+model:
+  id: rpgroll_ash_fox
+  fallback-particle: ASH
+bestiary:
+  rarity: uncommon

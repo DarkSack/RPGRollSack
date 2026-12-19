@@ -1,0 +1,16 @@
+id: reef_dolphin
+entity: DOLPHIN
+family: dolphin
+display-name: "&3Delfín de arrecife"
+conditions:
+  biomes: ["minecraft:warm_ocean", "minecraft:lukewarm_ocean", "minecraft:deep_lukewarm_ocean"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL, CHUNK_GEN]
+loot-table: reef_dolphin_rewards
+replace-vanilla-loot: false
+model:
+  id: rpgroll_reef_dolphin
+  fallback-particle: BUBBLE_POP
+bestiary:
+  rarity: uncommon

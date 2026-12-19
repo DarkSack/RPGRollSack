@@ -1,0 +1,8 @@
+id: zebu_cow_rewards
+entries:
+  - type: ITEM
+    reference: mobs_zebu_hide
+    fallback: LEATHER
+    amount-min: 1
+    amount-max: 1
+    chance: 25

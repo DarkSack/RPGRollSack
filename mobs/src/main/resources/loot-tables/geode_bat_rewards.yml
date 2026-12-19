@@ -1,0 +1,8 @@
+id: geode_bat_rewards
+entries:
+  - type: ITEM
+    reference: mobs_wing_crystal
+    fallback: AMETHYST_SHARD
+    amount-min: 1
+    amount-max: 1
+    chance: 25

@@ -76,6 +76,24 @@ lista lo que hay cargado. Para añadir otras, `crear-criaturas.md`.
 | `highland_cow` | cow | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En la taiga y las colinas ventosas; pelo hasta las pezuñas y cuernos anchos |
 | `mountain_ram` | sheep | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En las colinas ventosas y los prados de altura; cuernos en espiral |
 | `snow_grouse` | chicken | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En la taiga nevada; plumón blanco hasta en las patas |
+| `zebu_cow` | cow | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En las sabanas; lleva la joroba como una corona |
+| `glow_mooshroom` | mooshroom | variante | 5 | código, modelo | 20 %, NATURAL, CHUNK_GEN; En los campos de champiñones; sus setas se ven de noche |
+| `mud_pig` | pig | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En los pantanos; tanto barro encima que le crecen juncos |
+| `truffle_pig` | pig | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En el bosque oscuro; su hocico largo encuentra lo que nadie ve |
+| `blossom_sheep` | sheep | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; Entre cerezos y flores; los pétalos se le quedan en la lana |
+| `jungle_fowl` | chicken | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En las junglas; su cola larga asoma entre las hojas |
+| `ice_goat` | goat | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En los picos y laderas nevados; sus cuernos son de hielo |
+| `dune_jerboa` | rabbit | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En el desierto; todo orejas y una cola con borla |
+| `meadow_hare` | rabbit | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En prados y bosques de flores; las patas más largas del campo |
+| `iceberg_bear` | polar_bear | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En los océanos helados y los picos de hielo; lleva un témpano a cuestas |
+| `reef_turtle` | turtle | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En las playas; en su caparazón crece un arrecife |
+| `ember_frog` | frog | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En los manglares; la garganta le arde al croar |
+| `geode_bat` | bat | variante | 5 | código, modelo | 20 %, NATURAL, CHUNK_GEN; Bajo tierra, junto a la amatista; sus alas son de cristal |
+| `abyssal_squid` | squid | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En los océanos profundos; dos brazos mucho más largos que el resto |
+| `lantern_squid` | glow_squid | variante | 5 | código, modelo | 20 %, NATURAL, CHUNK_GEN; En las cuevas con agua; trae su propio farol |
+| `reef_dolphin` | dolphin | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En los océanos templados; motas naranjas en el lomo |
+| `terracotta_armadillo` | armadillo | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En las badlands; su coraza tiene las mismas capas que la tierra |
+| `ash_fox` | fox | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En arboledas y taigas nevadas; antifaz oscuro y pelaje de ceniza |
 
 Las de camuflaje (spec `docs/superpowers/specs/2026-12-16-mobs-camuflaje-design.md`) llevan el rasgo `ambush`: se quedan
 quietas haciéndose pasar por un bloque y atacan a quien se acerca, las golpea o las toca.

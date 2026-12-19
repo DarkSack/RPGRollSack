@@ -1,0 +1,8 @@
+id: dune_jerboa_rewards
+entries:
+  - type: ITEM
+    reference: mobs_tail_tuft
+    fallback: RABBIT_HIDE
+    amount-min: 1
+    amount-max: 1
+    chance: 25

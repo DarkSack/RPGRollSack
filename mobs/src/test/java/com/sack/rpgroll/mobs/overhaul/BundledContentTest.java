@@ -102,15 +102,19 @@ class BundledContentTest {
                 Map.entry("spider", 6L), Map.entry("drowned", 3L), Map.entry("witch", 2L), Map.entry("enderman", 3L),
                 Map.entry("blaze", 2L), Map.entry("ghast", 2L), Map.entry("slime", 2L), Map.entry("magma_cube", 1L),
                 Map.entry("phantom", 2L), Map.entry("guardian", 1L), Map.entry("shulker", 1L), Map.entry("warden", 1L),
-                Map.entry("illager", 3L), Map.entry("piglin", 2L), Map.entry("hoglin", 1L), Map.entry("cow", 1L),
-                Map.entry("sheep", 1L), Map.entry("chicken", 1L)), families);
+                Map.entry("illager", 3L), Map.entry("piglin", 2L), Map.entry("hoglin", 1L), Map.entry("cow", 2L),
+                Map.entry("sheep", 2L), Map.entry("chicken", 2L), Map.entry("pig", 2L), Map.entry("goat", 1L),
+                Map.entry("rabbit", 2L), Map.entry("mooshroom", 1L), Map.entry("polar_bear", 1L), Map.entry("turtle", 1L),
+                Map.entry("frog", 1L), Map.entry("bat", 1L), Map.entry("squid", 1L), Map.entry("glow_squid", 1L),
+                Map.entry("dolphin", 1L), Map.entry("armadillo", 1L), Map.entry("fox", 1L)), families);
         assertEquals(VARIANTS.size(), VARIANTS.stream().map(VariantDefinition::id).distinct().count());
     }
 
     /** Si un hostil contara como animal, perdería sus habilidades al actualizar. */
     @Test
     void noHostileOfTheJarCountsAsFauna() {
-        Set<String> animals = Set.of("cow", "sheep", "chicken");
+        Set<String> animals = Set.of("cow", "sheep", "chicken", "pig", "goat", "rabbit", "mooshroom", "polar_bear", "turtle",
+                "frog", "bat", "squid", "glow_squid", "dolphin", "armadillo", "fox");
         assertEquals(animals, VARIANTS.stream().filter(VariantDefinition::fauna).map(VariantDefinition::family)
                 .collect(Collectors.toSet()));
     }
@@ -125,6 +129,25 @@ class BundledContentTest {
                     assertTrue(!yaml.contains(key), yaml.getString("id") + " trae " + key);
                 }
                 assertTrue(!yaml.getBoolean("replace-vanilla-loot"), yaml.getString("id") + " quita la carne");
+            }
+        }
+    }
+
+    /** Sin bioma saldría en medio mundo; las de cueva dependen de la altura y de lo que tengan al lado. */
+    @Test
+    void everyLandAnimalHasItsBiome() {
+        for (VariantDefinition v : VARIANTS) {
+            if (v.fauna()) {
+                assertEquals(Set.of("geode_bat", "lantern_squid").contains(v.id()), v.conditions().biomes().isEmpty(), v.id());
+            }
+        }
+    }
+
+    @Test
+    void armadilloModelsCanRollUp() throws Exception {
+        for (VariantDefinition v : VARIANTS) {
+            if (v.entityType().equals("ARMADILLO")) {
+                assertTrue(animations(v).contains(v.rules().animation("rolled")), v.id() + " no se enrolla");
             }
         }
     }

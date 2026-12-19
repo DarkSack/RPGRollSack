@@ -1,0 +1,16 @@
+id: terracotta_armadillo
+entity: ARMADILLO
+family: armadillo
+display-name: "&6Armadillo de terracota"
+conditions:
+  biomes: ["minecraft:badlands", "minecraft:eroded_badlands", "minecraft:wooded_badlands"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL, CHUNK_GEN]
+loot-table: terracotta_armadillo_rewards
+replace-vanilla-loot: false
+model:
+  id: rpgroll_terracotta_armadillo
+  fallback-particle: ASH
+bestiary:
+  rarity: uncommon

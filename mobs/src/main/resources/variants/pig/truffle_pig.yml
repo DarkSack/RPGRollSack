@@ -1,0 +1,16 @@
+id: truffle_pig
+entity: PIG
+family: pig
+display-name: "&6Cerdo trufero"
+conditions:
+  biomes: ["minecraft:dark_forest"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL, CHUNK_GEN]
+loot-table: truffle_pig_rewards
+replace-vanilla-loot: false
+model:
+  id: rpgroll_truffle_pig
+  fallback-particle: MYCELIUM
+bestiary:
+  rarity: uncommon

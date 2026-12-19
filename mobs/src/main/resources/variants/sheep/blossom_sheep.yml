@@ -1,0 +1,17 @@
+id: blossom_sheep
+entity: SHEEP
+family: sheep
+display-name: "&dOveja en flor"
+conditions:
+  biomes: ["minecraft:cherry_grove", "minecraft:flower_forest"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL, CHUNK_GEN]
+loot-table: blossom_sheep_rewards
+replace-vanilla-loot: false
+model:
+  id: rpgroll_blossom_sheep
+  wool-bones: [wool, wool_neck]
+  fallback-particle: CHERRY_LEAVES
+bestiary:
+  rarity: uncommon

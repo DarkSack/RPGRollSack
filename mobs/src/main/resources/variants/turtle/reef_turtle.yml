@@ -1,0 +1,17 @@
+id: reef_turtle
+entity: TURTLE
+family: turtle
+display-name: "&3Tortuga de arrecife"
+conditions:
+  biomes: ["minecraft:beach"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL, CHUNK_GEN]
+loot-table: reef_turtle_rewards
+replace-vanilla-loot: false
+model:
+  id: rpgroll_reef_turtle
+  baby-scale: 0.3    # la cría de tortuga vanilla también nace diminuta
+  fallback-particle: BUBBLE_POP
+bestiary:
+  rarity: uncommon
