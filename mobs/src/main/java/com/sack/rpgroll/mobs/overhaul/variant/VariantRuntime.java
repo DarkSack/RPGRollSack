@@ -101,7 +101,8 @@ public final class VariantRuntime implements Listener {
             ModelsIntegration.reveal(entity);
             return;
         }
-        modeled(entity, ModelsIntegration.ensureAttached(entity, model, null), variant.fauna());
+        modeled(entity, ModelsIntegration.ensureAttached(entity, model,
+                variant.fauna() ? entity.customName() : null), variant.fauna());
     }
 
     private boolean roomForModel(LivingEntity entity, boolean fauna) {

@@ -261,6 +261,8 @@ public class MobsPlugin extends JavaPlugin {
         events.registerEvents(tempBlocks, this);
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.Offspring(runtime, applier, fits,
                 () -> java.util.concurrent.ThreadLocalRandom.current().nextBoolean()), this);
+        events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.ModelClicks(runtime,
+                org.bukkit.inventory.ItemStack::of), this);
         getServer().getScheduler().runTaskTimer(this, ticker, OVERHAUL_TICK_INTERVAL, OVERHAUL_TICK_INTERVAL);
         getServer().getScheduler().runTaskTimer(this,
                 new com.sack.rpgroll.mobs.overhaul.behavior.VariantAnimator(runtime, traits),

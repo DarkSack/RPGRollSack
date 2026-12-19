@@ -79,6 +79,17 @@ class ModelCapTest {
         models.verify(() -> ModelsIntegration.ensureAttached(third, "mi_zombi", null), never());
     }
 
+    /** Al volver a cargar el chunk, la vaca con etiqueta sigue llamándose igual. */
+    @Test
+    void aNamedAnimalKeepsItsNameOnTheModel() {
+        Zombie cow = zombie(1);
+        net.kyori.adventure.text.Component name = net.kyori.adventure.text.Component.text("Lola");
+        when(cow.customName()).thenReturn(name);
+        when(variant.fauna()).thenReturn(true);
+        runtime.attachModel(cow, variant);
+        models.verify(() -> ModelsIntegration.ensureAttached(cow, "mi_zombi", name));
+    }
+
     /** Cuatro vacas alrededor no dejan sin modelo al zombi que viene de noche, ni al revés. */
     @Test
     void animalModelsDoNotUseTheHostileOnes() {
