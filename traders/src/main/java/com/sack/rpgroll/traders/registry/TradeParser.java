@@ -5,18 +5,22 @@ import com.sack.rpgroll.traders.model.Direction;
 import com.sack.rpgroll.traders.model.ItemRef;
 import com.sack.rpgroll.traders.model.ItemStackDef;
 import com.sack.rpgroll.traders.model.PriceDef;
+import com.sack.rpgroll.traders.model.Requirement;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TradeKind;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 /** Lee {@code trades/<id>.yml}. Cualquier campo inválido lanza IllegalArgumentException con su nombre. */
 public final class TradeParser implements ContentParser<TradeDef> {
+
+    private static final List<String> REQUIREMENTS = List.of("reputation", "faction-reputation", "permission");
 
     @Override
     public TradeDef parse(YamlConfiguration c) {
@@ -52,7 +56,48 @@ public final class TradeParser implements ContentParser<TradeDef> {
         return new TradeDef(id, direction, costs, result, maxUses,
                 c.getString("rarity", "common").toLowerCase(Locale.ROOT), kind, price,
                 StockParser.tradeStock(c.getConfigurationSection("stock"), id),
-                StockParser.special(c.getConfigurationSection("special"), id));
+                StockParser.special(c.getConfigurationSection("special"), id), requires(c, id), reputation(c, id));
+    }
+
+    private static Requirement requires(YamlConfiguration c, String id) {
+        if (!c.isSet("requires")) {
+            return Requirement.NONE;
+        }
+        ConfigurationSection s = c.getConfigurationSection("requires");
+        if (s == null) {
+            throw StockParser.bad(id, "requires", "se escribe como { reputation: neutral }");
+        }
+        for (String key : s.getKeys(false)) {
+            if (!REQUIREMENTS.contains(key)) { // pasarlo por alto dejaría el intercambio abierto a todos
+                throw StockParser.bad(id, "requires." + key, "no existe; puede ser " + String.join(", ", REQUIREMENTS));
+            }
+            if (s.getString(key, "").isBlank()) {
+                throw StockParser.bad(id, "requires." + key, "está vacío");
+            }
+        }
+        return new Requirement(level(s, "reputation"), level(s, "faction-reputation"), s.getString("permission"));
+    }
+
+    private static String level(ConfigurationSection s, String key) {
+        return s.isSet(key) ? s.getString(key).trim().toLowerCase(Locale.ROOT) : null;
+    }
+
+    private static Map<String, Double> reputation(YamlConfiguration c, String id) {
+        if (!c.isSet("reputation")) {
+            return Map.of();
+        }
+        ConfigurationSection s = c.getConfigurationSection("reputation");
+        if (s == null) {
+            throw StockParser.bad(id, "reputation", "se escribe como { <comerciante o facción>: <puntos> }");
+        }
+        Map<String, Double> out = new HashMap<>();
+        for (String key : s.getKeys(false)) {
+            if (!(s.get(key) instanceof Number n) || !Double.isFinite(n.doubleValue())) {
+                throw StockParser.bad(id, "reputation." + key, "no es un número válido");
+            }
+            out.put(key.toLowerCase(Locale.ROOT), n.doubleValue());
+        }
+        return out;
     }
 
     private static List<ItemStackDef> items(YamlConfiguration c, String field, String id) {

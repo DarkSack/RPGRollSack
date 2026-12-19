@@ -10,10 +10,15 @@ import java.util.Set;
  * @param maxLight   luz máxima del sitio; 15 = da igual
  * @param days       días reales, del reloj del servidor
  * @param permission la tiene que tener el jugador cerca del que aparece
+ * @param factionNeed trato que tiene que tener ese jugador con la facción del comerciante
  */
 public record SpawnConditions(Set<String> worlds, Set<String> biomes, Set<String> environments,
                               Set<String> structures, Integer yMin, Integer yMax, int maxLight, HourRange hours,
-                              Set<DayOfWeek> days, Set<Weather> weather, String permission, int minPlayers) {
+                              Set<DayOfWeek> days, Set<Weather> weather, String permission, int minPlayers, FactionNeed factionNeed) {
+
+    /** @param level id del nivel de reputación, o uno mejor */
+    public record FactionNeed(String faction, String level) {
+    }
 
     public enum Weather { CLEAR, RAIN, THUNDER }
 

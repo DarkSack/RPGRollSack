@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Map;
+import com.sack.rpgroll.traders.model.Requirement;
 import com.sack.rpgroll.traders.model.Direction;
 import com.sack.rpgroll.traders.model.ItemRef;
 import com.sack.rpgroll.traders.model.ItemStackDef;
@@ -69,5 +71,32 @@ class TradeParserTest {
     void itemRefWithoutTypeIsVanilla() {
         assertEquals(new ItemRef("minecraft", "raw_iron"), ItemRef.parse("RAW_IRON"));
         assertEquals("item:gema_roja", ItemRef.parse("item:Gema_Roja").toString());
+    }
+
+    @Test
+    void requirementsAndReputation() throws Exception {
+        TradeDef t = new TradeParser().parse(TraderParserTest.yaml(OK + """
+                requires: { reputation: Neutral, faction-reputation: known, permission: Vip.x }
+                reputation: { Gremio: -3, otro: 1.5 }
+                """));
+        assertEquals(new Requirement("neutral", "known", "Vip.x"), t.requires());
+        assertEquals(Map.of("gremio", -3.0, "otro", 1.5), t.reputation());
+        TradeDef plain = new TradeParser().parse(TraderParserTest.yaml(OK));
+        assertEquals(Requirement.NONE, plain.requires());
+        assertEquals(Map.of(), plain.reputation());
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "requires: {season: winter}     | requires.season",
+            "requires: neutral              | requires",
+            "requires: {reputation: ''}     | requires.reputation",
+            "reputation: {x: abc}           | reputation.x",
+            "reputation: {x: .inf}          | reputation.x",
+            "reputation: 5                  | reputation"})
+    void rejectsBadReputation(String extra, String field) {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> new TradeParser().parse(TraderParserTest.yaml(OK + extra + "\n")));
+        assertTrue(e.getMessage().startsWith("t: " + field + " "), e.getMessage());
     }
 }

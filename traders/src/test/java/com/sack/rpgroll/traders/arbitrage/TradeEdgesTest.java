@@ -3,6 +3,7 @@ package com.sack.rpgroll.traders.arbitrage;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sack.rpgroll.traders.model.Requirement;
 import com.sack.rpgroll.traders.currency.NoCurrency;
 import com.sack.rpgroll.traders.fakes.FakeCurrency;
 import com.sack.rpgroll.traders.fakes.Shop;
@@ -35,7 +36,7 @@ class TradeEdgesTest {
         List<ItemStackDef> items = List.of(new ItemStackDef(ItemRef.parse(item), amount));
         boolean buying = direction == Direction.SELL_TO_PLAYER;
         return new TradeDef(id, direction, buying ? List.of() : items, buying ? items : List.of(), 7, "common", kind,
-                new PriceDef(null, price, 0, 1000, null, 1), null, null);
+                new PriceDef(null, price, 0, 1000, null, 1), null, null, Requirement.NONE, Map.of());
     }
 
     static TradeDef sells(String id, String item, int amount, double price) {
@@ -71,7 +72,7 @@ class TradeEdgesTest {
         ItemStackDef iron = new ItemStackDef(ItemRef.parse("iron_ingot"), 2);
         shop.put(new TradeDef("b", Direction.SELL_TO_PLAYER, List.of(iron, iron),
                 List.of(new ItemStackDef(ItemRef.parse("item:gem"), 1), new ItemStackDef(ItemRef.parse("dirt"), 3)), 0,
-                "common", TradeKind.REPEATABLE, null, null, null)).put(trader("x", List.of("b"), List.of()));
+                "common", TradeKind.REPEATABLE, null, null, null, Requirement.NONE, Map.of())).put(trader("x", List.of("b"), List.of()));
         List<Edge> edges = TradeEdges.of(shop.registry, shop.pricing, new NoCurrency()).stream()
                 .filter(e -> e.tradeKey().equals("x/b")).toList();
         assertEquals(List.of(new Edge("x/b", "x/b", 0, Map.of("minecraft:iron_ingot", 4.0), "item:gem", 1),

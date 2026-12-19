@@ -3,6 +3,7 @@ package com.sack.rpgroll.traders.stock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Map;
 import com.sack.rpgroll.traders.fakes.Fixtures;
 import com.sack.rpgroll.traders.fakes.MemoryTradeStore;
 import com.sack.rpgroll.traders.fakes.MutableClock;
@@ -38,7 +39,7 @@ class StockServiceTest {
 
     static TradeDef with(TradeDef t, TradeKind kind, int maxUses, StockRule rule) {
         return new TradeDef(t.id(), t.direction(), t.costs(), t.result(), maxUses, t.rarity(), kind, t.price(), rule,
-                null);
+                null, t.requires(), t.reputation());
     }
 
     @Test

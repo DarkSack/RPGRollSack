@@ -42,6 +42,7 @@ import com.sack.rpgroll.traders.pricing.PriceSources;
 import com.sack.rpgroll.traders.pricing.PricingService;
 import com.sack.rpgroll.traders.pricing.QuoteBook;
 import com.sack.rpgroll.traders.registry.EconomySettings;
+import com.sack.rpgroll.traders.registry.ReputationSettings;
 import com.sack.rpgroll.traders.registry.SpawnSettings;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
 import com.sack.rpgroll.traders.spawn.BukkitSpawnWorld;
@@ -85,6 +86,7 @@ public final class TradersPlugin extends JavaPlugin {
     private TraderRegistry registry;
     private PriceSources prices;
     private EconomySettings economy = EconomySettings.parse(new YamlConfiguration());
+    private ReputationSettings reputation = ReputationSettings.bundled();
     private ArbitrageAudit audit;
     private TradeEngine engine;
     private TradeTransactionService transactions;
@@ -105,8 +107,9 @@ public final class TradersPlugin extends JavaPlugin {
         ResourceCopier copier = new ResourceCopier(this);
         copier.copyFiles(List.of(new ResourceFile("config.yml", "config.yml", true),
                 new ResourceFile("spawn.yml", "spawn.yml", true),
-                new ResourceFile("economy.yml", "economy.yml", true)));
-        copier.copyDirectories(List.of("traders", "trades", "bodies", "models"));
+                new ResourceFile("economy.yml", "economy.yml", true),
+                new ResourceFile("reputation.yml", "reputation.yml", true)));
+        copier.copyDirectories(List.of("traders", "trades", "factions", "bodies", "models"));
         yaml = new YamlLoader(this);
         lang = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         YamlConfiguration config = yaml.loadConfig("config.yml");
@@ -259,13 +262,25 @@ public final class TradersPlugin extends JavaPlugin {
         }
     }
 
-    /** Registro, idioma, precios y aparición. Base de datos, presupuestos y reservas se leen solo al arrancar. */
+    /** Con reputation.yml roto siguen los valores que ya había (al arrancar, los de fábrica). */
+    private ReputationSettings reputationSettings() {
+        try {
+            return ReputationSettings.parse(yaml.loadConfig("reputation.yml"));
+        } catch (IllegalArgumentException e) {
+            getLogger().warning("✘ " + e.getMessage() + ": se quedan los valores anteriores.");
+            return reputation;
+        }
+    }
+
+    /** Registro, idioma, precios, reputación y aparición. Base de datos, presupuestos y reservas se leen solo al arrancar. */
     private void reload() {
         YamlConfiguration config = yaml.loadConfig("config.yml");
         lang.reload(config.getString("language", "es"));
         TradersMenus.register(config.getString("menus.pack", "auto"), menusServed);
         economy = economySettings();
+        reputation = reputationSettings();
         registry.reload();
+        registry.reputationProblems(reputation).forEach(p -> getLogger().warning("✘ " + p));
         engine.forgetWarnings();
         bodies.reload();
         spawns.reload(spawnSettings());

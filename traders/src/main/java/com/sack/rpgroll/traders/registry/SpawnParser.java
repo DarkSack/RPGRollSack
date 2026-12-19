@@ -29,8 +29,11 @@ final class SpawnParser {
     private SpawnParser() {
     }
 
-    static SpawnDef parse(String id, ConfigurationSection s) {
+    /** @param faction la del comerciante; null = ninguna */
+    static SpawnDef parse(String id, String faction, ConfigurationSection s) {
         SpawnType type = TraderParser.enumOf(SpawnType.class, s.getString("type", ""), "spawn.type", id);
+        String level = s.getString("faction-reputation");
+        check(level == null || faction != null, id, "faction-reputation necesita que el comerciante tenga faction");
         SpawnConditions c = new SpawnConditions(
                 Set.copyOf(s.getStringList("worlds")),
                 set(s, "biomes", SpawnParser::key),
@@ -44,7 +47,8 @@ final class SpawnParser {
                 set(s, "days", d -> TraderParser.enumOf(DayOfWeek.class, d, "spawn.days", id)),
                 set(s, "weather", w -> TraderParser.enumOf(Weather.class, w, "spawn.weather", id)),
                 s.getString("permission"),
-                Math.max(0, s.getInt("min-players", 0)));
+                Math.max(0, s.getInt("min-players", 0)),
+                level == null ? null : new SpawnConditions.FactionNeed(faction, level.trim().toLowerCase(Locale.ROOT)));
 
         check(c.yMin() == null || c.yMax() == null || c.yMin() <= c.yMax(), id, "y-min es mayor que y-max");
         check(c.maxLight() >= 0 && c.maxLight() <= 15, id, "max-light va de 0 a 15");

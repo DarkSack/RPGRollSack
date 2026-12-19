@@ -52,7 +52,8 @@ class TradersCommandTest {
     final TraderRegistry registry = new TraderRegistry(
             () -> List.of(Fixtures.trader("cave_goblin"), Fixtures.trader("blacksmith"), Fixtures.trader("farmer")),
             () -> List.of(Fixtures.trade("cave_goblin_iron"), Fixtures.trade("blacksmith_pickaxe"),
-                    Fixtures.trade("farmer_wheat")), Logger.getAnonymousLogger());
+                    Fixtures.trade("farmer_wheat")), () -> List.of(Fixtures.faction("gremio_subterraneo")),
+            Logger.getAnonymousLogger());
     final TradersServices services = new TradersServices(registry, null, null, null, stock, null, null, null, null, null, lang,
             store, null, spawns, audit, Runnable::run);
     final TradersCommand.Menus menus = mock(TradersCommand.Menus.class);

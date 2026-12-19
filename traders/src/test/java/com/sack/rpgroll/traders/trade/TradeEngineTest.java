@@ -3,6 +3,7 @@ package com.sack.rpgroll.traders.trade;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sack.rpgroll.traders.model.Requirement;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.currency.NoCurrency;
 import com.sack.rpgroll.traders.fakes.FakeCurrency;
@@ -43,7 +44,7 @@ class TradeEngineTest {
 
     static TradeDef with(TradeDef t, PriceDef price, SpecialDef special) {
         return new TradeDef(t.id(), t.direction(), t.costs(), t.result(), t.maxUses(), t.rarity(), t.kind(), price,
-                null, special);
+                null, special, t.requires(), t.reputation());
     }
 
     static TraderDef rotating(TradeDef... pool) {
@@ -81,7 +82,7 @@ class TradeEngineTest {
         TradeDef broken = new TradeDef("broken", Direction.SELL_TO_PLAYER,
                 List.of(new ItemStackDef(ItemRef.parse("dirt"), 1)),
                 List.of(new ItemStackDef(ItemRef.parse("mueble:no_existe"), 1)), 0, "common", TradeKind.REPEATABLE,
-                null, null, null);
+                null, null, null, Requirement.NONE, Map.of());
         shop.put(broken).put(rotating(broken));
         assertEquals(OfferState.BROKEN, offers(new FakeCurrency(), "x").get(0).state());
     }

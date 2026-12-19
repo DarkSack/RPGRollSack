@@ -3,6 +3,9 @@ package com.sack.rpgroll.traders.registry;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sack.rpgroll.traders.model.SpawnDef;
+import com.sack.rpgroll.traders.model.FactionDef;
+import com.sack.rpgroll.traders.model.Requirement;
 import com.sack.rpgroll.traders.model.BodyDef;
 import com.sack.rpgroll.traders.model.Direction;
 import com.sack.rpgroll.traders.model.ItemRef;
@@ -29,7 +32,7 @@ class RegistryTest {
     static TradeDef trade(String id) {
         ItemStackDef one = new ItemStackDef(ItemRef.parse("dirt"), 1);
         return new TradeDef(id, Direction.SELL_TO_PLAYER, List.of(one), List.of(one), 0, "common",
-                TradeKind.REPEATABLE, null, null, null);
+                TradeKind.REPEATABLE, null, null, null, Requirement.NONE, Map.of());
     }
 
     static TraderDef trader(String id, List<String> trades) {
@@ -44,6 +47,10 @@ class RegistryTest {
     final List<String> warnings = new ArrayList<>();
 
     TraderRegistry registry(List<TraderDef> traders, List<TradeDef> trades) {
+        return registry(traders, trades, List.of());
+    }
+
+    TraderRegistry registry(List<TraderDef> traders, List<TradeDef> trades, List<FactionDef> factions) {
         Logger log = Logger.getAnonymousLogger();
         log.setUseParentHandlers(false);
         log.addHandler(new Handler() {
@@ -60,7 +67,8 @@ class RegistryTest {
             public void close() {
             }
         });
-        TraderRegistry registry = new TraderRegistry(() -> List.copyOf(traders), () -> List.copyOf(trades), log);
+        TraderRegistry registry = new TraderRegistry(() -> List.copyOf(traders), () -> List.copyOf(trades),
+                () -> List.copyOf(factions), log);
         registry.reload();
         return registry;
     }
@@ -96,5 +104,59 @@ class RegistryTest {
         assertTrue(warnings.stream().anyMatch(w -> w.contains("nope")), warnings.toString());
         assertTrue(registry.trade("ok").isPresent());
         assertEquals(1, registry.traders().size());
+    }
+
+    static TraderDef inFaction(String id, String faction, SpawnDef spawn, List<String> trades) {
+        return new TraderDef(id, id, "oficio", faction, 1, new StockRule(StockScope.PLAYER, null, 0), trades, null,
+                Map.of(), BodyDef.PLAIN, BodyDef.PLAIN, spawn);
+    }
+
+    static TradeDef trade(String id, Requirement requires, Map<String, Double> reputation) {
+        TradeDef t = trade(id);
+        return new TradeDef(id, t.direction(), t.costs(), t.result(), 0, "common", t.kind(), null, null, null, requires,
+                reputation);
+    }
+
+    /** Viene de la 0.3.0, donde faction: no hacía nada: el comerciante sigue igual. */
+    @Test
+    void aTraderWhoseFactionHasNoFileStillLoads() {
+        TraderRegistry r = registry(List.of(inFaction("x", "vieja", null, List.of("a")),
+                inFaction("y", "gremio", null, List.of("a"))), List.of(trade("a")),
+                List.of(new FactionDef("gremio", "Gremio", null)));
+        TraderDef x = r.trader("x").orElseThrow();
+        assertTrue(r.factionOf(x).isEmpty());
+        assertEquals(1, r.tradesOf(x).size());
+        assertEquals("gremio", r.factionOf(r.trader("y").orElseThrow()).orElseThrow().id());
+        assertEquals(1, warnings.size(), warnings.toString());
+        assertTrue(warnings.getFirst().contains("vieja") && warnings.getFirst().contains("x"), warnings.toString());
+    }
+
+    @Test
+    void aFactionCannotShareItsIdWithATrader() {
+        TraderRegistry r = registry(List.of(trader("x", List.of())), List.of(),
+                List.of(new FactionDef("x", "X", null), new FactionDef("y", "Y", null)));
+        assertTrue(r.faction("x").isEmpty());
+        assertEquals(List.of("y"), r.factions().stream().map(FactionDef::id).toList());
+        assertTrue(warnings.getFirst().contains("x"), warnings.toString());
+    }
+
+    @Test
+    void reputationProblemsNameEveryLooseEnd() throws Exception {
+        var conditions = SpawnParserTest.trader("faction: gremio\nspawn: {type: WANDERING, faction-reputation: nivel_c}\n");
+        TraderRegistry r = registry(
+                List.of(inFaction("suelto", null, null, List.of("a", "b")),
+                        inFaction("miembro", "gremio", conditions.spawn(), List.of("b"))),
+                List.of(trade("a", new Requirement("nivel_a", null, null), Map.of("nadie", 1.0, "suelto", 1.0)),
+                        trade("b", new Requirement(null, "good", null), Map.of("gremio", -1.0))),
+                List.of(new FactionDef("gremio", "Gremio", null)));
+        ReputationSettings s = ReputationSettingsTest.parse(ReputationSettingsTest.OK
+                + "sources: {quests: [{quest: q, target: fantasma, points: 1}, {quest: q, target: gremio, points: 1}]}\n");
+        List<String> problems = r.reputationProblems(s);
+        assertEquals(5, problems.size(), problems.toString());
+        assertTrue(problems.stream().anyMatch(p -> p.contains("a:") && p.contains("nivel_a")), problems.toString());
+        assertTrue(problems.stream().anyMatch(p -> p.contains("a:") && p.contains("nadie")), problems.toString());
+        assertTrue(problems.stream().anyMatch(p -> p.contains("b:") && p.contains("suelto")), problems.toString());
+        assertTrue(problems.stream().anyMatch(p -> p.contains("miembro") && p.contains("nivel_c")), problems.toString());
+        assertTrue(problems.stream().anyMatch(p -> p.contains("fantasma")), problems.toString());
     }
 }

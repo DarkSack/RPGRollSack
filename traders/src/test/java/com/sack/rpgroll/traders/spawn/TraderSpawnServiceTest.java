@@ -36,7 +36,7 @@ class TraderSpawnServiceTest {
             + "limits: {global: 5, per-world: 5, radius: 1000, in-radius: 2}\n";
 
     final List<TraderDef> defs = new ArrayList<>(List.of(Spawns.trader("goblin", "type: WANDERING, lifetime: 5m")));
-    final TraderRegistry registry = new TraderRegistry(() -> defs, List::of, Logger.getAnonymousLogger());
+    final TraderRegistry registry = new TraderRegistry(() -> defs, List::of, List::of, Logger.getAnonymousLogger());
     final MemoryTradeStore store = new MemoryTradeStore();
     final StockService stock = new StockService(store, new MutableClock(), Duration.ofSeconds(15), ZoneOffset.UTC);
     final FakeSpawnWorld world = new FakeSpawnWorld();

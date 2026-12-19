@@ -28,7 +28,8 @@ class OfferScheduleTest {
 
     static TradeDef trade(String id, SpecialDef special) {
         TradeDef t = Fixtures.trade("blacksmith_pickaxe");
-        return new TradeDef(id, t.direction(), t.costs(), t.result(), 0, "common", t.kind(), t.price(), null, special);
+        return new TradeDef(id, t.direction(), t.costs(), t.result(), 0, "common", t.kind(), t.price(), null, special,
+                t.requires(), t.reputation());
     }
 
     static TraderDef trader(int show, Duration every) {
@@ -40,7 +41,7 @@ class OfferScheduleTest {
 
     OfferSchedule schedule(TraderDef trader) {
         TraderRegistry registry = new TraderRegistry(() -> List.of(trader),
-                () -> Stream.of("fijo", "a", "b", "c", "d", "e", "f").map(id -> trade(id, null)).toList(),
+                () -> Stream.of("fijo", "a", "b", "c", "d", "e", "f").map(id -> trade(id, null)).toList(), List::of,
                 Logger.getAnonymousLogger());
         registry.reload();
         return new OfferSchedule(registry, clock, MEXICO);

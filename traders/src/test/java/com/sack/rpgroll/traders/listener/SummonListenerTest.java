@@ -43,7 +43,7 @@ class SummonListenerTest {
 
     final TraderRegistry registry = new TraderRegistry(() -> List.of(Spawns.trader("genio",
             "type: SUMMONED, y-max: 100, summon: {item: emerald, cooldown: 1h}")), List::of,
-            Logger.getAnonymousLogger());
+            List::of, Logger.getAnonymousLogger());
     final TraderSpawnService spawns = mock(TraderSpawnService.class);
     final LangManager lang = mock(LangManager.class);
     final MutableClock clock = new MutableClock();

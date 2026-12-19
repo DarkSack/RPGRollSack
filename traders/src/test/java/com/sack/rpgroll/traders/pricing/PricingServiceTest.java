@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.sack.rpgroll.traders.model.Requirement;
 import com.sack.rpgroll.traders.fakes.Fixtures;
 import com.sack.rpgroll.traders.fakes.Settings;
 import com.sack.rpgroll.traders.model.Direction;
@@ -57,7 +58,8 @@ class PricingServiceTest {
         List<ItemStackDef> item = List.of(new ItemStackDef(ItemRef.parse("bread"), amount));
         boolean buys = direction == Direction.SELL_TO_PLAYER;
         return new TradeDef(buys ? "compra" : "venta", direction, buys ? List.of() : item, buys ? item : List.of(), 0,
-                "common", TradeKind.REPEATABLE, new PriceDef(buys ? null : "gold", base, min, max, null, 0), null, null);
+                "common", TradeKind.REPEATABLE, new PriceDef(buys ? null : "gold", base, min, max, null, 0), null, null,
+                Requirement.NONE, Map.of());
     }
 
     static TradeDef buy(double base) {
@@ -77,7 +79,7 @@ class PricingServiceTest {
         TraderDef t = Fixtures.trader("farmer");
         TraderDef trader = new TraderDef("x", "x", "oficio", null, 1, t.stock(),
                 all.stream().map(TradeDef::id).toList(), null, Map.of(), t.body(), t.fallbackBody(), null);
-        TraderRegistry registry = new TraderRegistry(() -> List.of(trader), () -> all, Logger.getAnonymousLogger());
+        TraderRegistry registry = new TraderRegistry(() -> List.of(trader), () -> all, List::of, Logger.getAnonymousLogger());
         registry.reload();
         visit = new TraderVisit(trader, null);
         pricing = new PricingService(() -> settings, registry, stock, schedule,

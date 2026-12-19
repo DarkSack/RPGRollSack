@@ -1,5 +1,7 @@
 package com.sack.rpgroll.traders.fakes;
 
+import com.sack.rpgroll.traders.registry.FactionParser;
+import com.sack.rpgroll.traders.model.FactionDef;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.registry.TradeParser;
@@ -31,5 +33,9 @@ public final class Fixtures {
 
     public static TradeDef trade(String id) {
         return new TradeParser().parse(yaml("trades/" + id + ".yml"));
+    }
+
+    public static FactionDef faction(String id) {
+        return new FactionParser().parse(yaml("factions/" + id + ".yml"));
     }
 }

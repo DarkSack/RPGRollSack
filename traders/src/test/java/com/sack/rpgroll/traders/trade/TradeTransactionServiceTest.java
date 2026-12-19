@@ -3,6 +3,8 @@ package com.sack.rpgroll.traders.trade;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Map;
+import com.sack.rpgroll.traders.model.Requirement;
 import com.sack.rpgroll.traders.currency.CurrencyResult;
 import com.sack.rpgroll.traders.fakes.FakeCurrency;
 import com.sack.rpgroll.traders.fakes.FakeInventory;
@@ -252,7 +254,7 @@ class TradeTransactionServiceTest {
 
     TradeDef free(TradeDef t) {
         TradeDef free = new TradeDef(t.id(), t.direction(), t.costs(), t.result(), t.maxUses(), t.rarity(), t.kind(),
-                new PriceDef(null, 0, 0, 10, null, 0), null, null);
+                new PriceDef(null, 0, 0, 10, null, 0), null, null, t.requires(), t.reputation());
         shop.put(free);
         return free;
     }
@@ -309,7 +311,7 @@ class TradeTransactionServiceTest {
     /** El mismo pico, a ese precio y sin límite de usos. */
     TradeDef pickaxeAt(double base) {
         TradeDef t = new TradeDef(pickaxe.id(), pickaxe.direction(), List.of(), pickaxe.result(), 0, pickaxe.rarity(),
-                pickaxe.kind(), new PriceDef(null, base, 0, 1000, null, 0), null, null);
+                pickaxe.kind(), new PriceDef(null, base, 0, 1000, null, 0), null, null, Requirement.NONE, Map.of());
         shop.put(t);
         return t;
     }

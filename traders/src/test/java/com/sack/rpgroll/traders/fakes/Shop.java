@@ -1,5 +1,6 @@
 package com.sack.rpgroll.traders.fakes;
 
+import com.sack.rpgroll.traders.model.FactionDef;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderDef;
@@ -33,8 +34,9 @@ public final class Shop {
     public EconomySettings settings = Settings.economy("");
     private final Map<String, TraderDef> traders = new LinkedHashMap<>();
     private final Map<String, TradeDef> trades = new LinkedHashMap<>();
+    private final Map<String, FactionDef> factions = new LinkedHashMap<>();
     public final TraderRegistry registry = new TraderRegistry(traders::values, trades::values,
-            Logger.getAnonymousLogger());
+            factions::values, Logger.getAnonymousLogger());
     public final DemandService demand = new DemandService(store, clock, () -> settings);
     public final PriceSources prices = new PriceSources(demand);
     public final OfferSchedule schedule = new OfferSchedule(registry, clock, ZoneOffset.UTC);
@@ -45,6 +47,7 @@ public final class Shop {
         List.of("cave_goblin", "blacksmith", "farmer").forEach(id -> traders.put(id, Fixtures.trader(id)));
         List.of("cave_goblin_iron", "blacksmith_pickaxe", "farmer_wheat", "farmer_carrot", "farmer_potato",
                 "farmer_beetroot", "farmer_bread").forEach(id -> trades.put(id, Fixtures.trade(id)));
+        factions.put("gremio_subterraneo", Fixtures.faction("gremio_subterraneo"));
         registry.reload();
     }
 
@@ -57,6 +60,12 @@ public final class Shop {
 
     public Shop put(TraderDef trader) {
         traders.put(trader.id(), trader);
+        registry.reload();
+        return this;
+    }
+
+    public Shop put(FactionDef faction) {
+        factions.put(faction.id(), faction);
         registry.reload();
         return this;
     }
