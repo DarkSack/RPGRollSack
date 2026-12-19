@@ -140,12 +140,13 @@ public final class SpawnRuleEngine implements Listener {
         SpawnContext context = contexts.of(entity.getType().name(), reason, entity.getLocation());
         candidates.removeIf(variant -> !ConditionMatcher.matches(variant.conditions(), context));
 
-        Optional<VariantDefinition> chosen = VariantPicker.pick(candidates, ThreadLocalRandom.current()::nextDouble);
+        Location at = entity.getLocation();
+        Optional<VariantDefinition> chosen = VariantPicker.pick(candidates, v -> roll(v.spawn().herd(), at, v.id()),
+                () -> roll(candidates.stream().allMatch(v -> v.spawn().herd()), at, entity.getType().name()));
         if (chosen.isEmpty()) {
             return Optional.empty();
         }
 
-        Location at = entity.getLocation();
         if (!caps.allows(chosen.get().fauna(), VariantRuntime.chunkKey(at), at.getWorld().getName(),
                 chosen.get().family(), VariantRuntime.nearestPlayer(at))) {
             return Optional.empty();
@@ -159,6 +160,11 @@ public final class SpawnRuleEngine implements Listener {
             runtime.track(entity);
         }
         return chosen;
+    }
+
+    private static double roll(boolean herd, Location at, String salt) {
+        return herd ? HerdRoll.value(at.getWorld().getSeed(), at.getBlockX() >> 4, at.getBlockZ() >> 4, salt)
+                : ThreadLocalRandom.current().nextDouble();
     }
 
     private boolean eligible(LivingEntity entity) {

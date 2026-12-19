@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -95,6 +96,25 @@ class VariantParserTest {
 
         assertEquals(Set.of("NATURAL", "CHUNK_GEN", "PATROL", "RAID", "REINFORCEMENTS"), v.spawn().reasons());
         assertEquals("CREEPER", v.entityType());
+    }
+
+    private VariantDefinition rolling(String entity, String roll) {
+        return parser.parse(load("id: x\nentity: " + entity + "\nspawn: {replacement_chance: 0.1" + roll + "}"));
+    }
+
+    @Test
+    void rollDefaultsToHerdForAnimals() {
+        assertTrue(rolling("COW", "").spawn().herd());
+        assertFalse(rolling("CREEPER", "").spawn().herd());
+        assertFalse(rolling("COW", ", roll: each").spawn().herd());
+        assertTrue(rolling("CREEPER", ", roll: HERD").spawn().herd());
+    }
+
+    @Test
+    void unknownRollWarns() {
+        VariantDefinition v = rolling("COW", ", roll: manada");
+        assertTrue(v.spawn().herd());
+        assertTrue(v.warnings().stream().anyMatch(w -> w.contains("roll")), v.warnings().toString());
     }
 
     @Test

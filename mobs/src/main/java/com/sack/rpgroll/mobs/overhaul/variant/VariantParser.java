@@ -73,7 +73,7 @@ public class VariantParser implements ContentParser<VariantDefinition> {
                 config.getString("family"),
                 config.getString("display-name", id),
                 parseConditions(config.getConfigurationSection("conditions")),
-                parseSpawn(config.getConfigurationSection("spawn"), warnings),
+                parseSpawn(config.getConfigurationSection("spawn"), VariantDefinition.fauna(entity), warnings),
                 stats,
                 multipliers,
                 config.getStringList("abilities"),
@@ -119,7 +119,7 @@ public class VariantParser implements ContentParser<VariantDefinition> {
         return result;
     }
 
-    private VariantSpawn parseSpawn(ConfigurationSection section, List<String> warnings) {
+    private VariantSpawn parseSpawn(ConfigurationSection section, boolean fauna, List<String> warnings) {
 
         if (section == null) {
             return new VariantSpawn(0, null, 1, null);
@@ -135,7 +135,14 @@ public class VariantParser implements ContentParser<VariantDefinition> {
             reasons.add(reason.trim().toUpperCase(Locale.ROOT));
         }
 
-        return new VariantSpawn(chance, reasons, section.getDouble("weight", 1), section.getStringList("extra"));
+        String roll = section.getString("roll", fauna ? "herd" : "each").trim().toLowerCase(Locale.ROOT);
+        if (!roll.equals("herd") && !roll.equals("each")) {
+            warnings.add("spawn.roll: no existe '" + roll + "'; vale herd (la manada entera) o each (cada una)");
+            roll = fauna ? "herd" : "each";
+        }
+
+        return new VariantSpawn(chance, reasons, section.getDouble("weight", 1), section.getStringList("extra"),
+                roll.equals("herd"));
     }
 
     private VariantConditions parseConditions(ConfigurationSection section) {
