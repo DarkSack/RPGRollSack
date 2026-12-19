@@ -8,15 +8,14 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-19. Si algo de a
 |---|---|---|
 | 2, comercio | 0.1.0 | Hecha (`docs/traders/QA-fase2.md`) |
 | 3, aparición y cuerpos | 0.2.0 | Hecha, en `main` y GitHub (`f2f237da`); banco y cliente bien (`docs/traders/QA-fase3.md`) |
-| **4, stock, precios y arbitraje** | 0.3.0 | **Programada y probada en el banco y en el cliente** (`docs/traders/QA-fase4.md`). Commits locales en `traders`, sin push |
+| 4, stock, precios y arbitraje | 0.3.0 | Hecha, en `main` y GitHub; banco y cliente bien (`docs/traders/QA-fase4.md`) |
 | 5 a 9 | 0.4 a 1.0 | Solo en la spec (§17) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
 
 ## Siguiente paso
 
-Lo que queda de la fase 4, cada cosa con el OK de Sack: subir los commits a `github/traders` y unir a `main`. Después, el
-plan de la fase 5 (reputación).
+El plan de la fase 5 (reputación y facciones, 0.4.0), que Sack tiene que aprobar antes de programar.
 
 **Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Hoy hay cuatro: tienda, confirmación, principal y buzón. De la
 lista de la spec (§11.3) faltan comparación de precios, reputación (fase 5), contratos (fase 6), historial en cofre,
