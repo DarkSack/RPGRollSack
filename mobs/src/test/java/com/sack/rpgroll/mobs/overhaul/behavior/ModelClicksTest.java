@@ -42,8 +42,10 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.SuspiciousStewMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.plugin.PluginManager;
+import org.bukkit.potion.PotionEffect;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -76,7 +78,9 @@ class ModelClicksTest {
 
     private final VariantRuntime runtime = mock(VariantRuntime.class);
     private final Map<Material, ItemStack> made = new HashMap<>();
-    private final ModelClicks clicks = new ModelClicks(runtime, this::item);
+    /** Lo que sale en la mesa de trabajo con cada flor; con lo demás, nada. */
+    private final Map<Material, ItemStack> stews = new HashMap<>();
+    private final ModelClicks clicks = new ModelClicks(runtime, this::item, flower -> stews.get(flower.getType()));
     private final World world = mock(World.class);
     private final Player player = mock(Player.class);
     private final PlayerInventory inventory = mock(PlayerInventory.class);
@@ -235,6 +239,71 @@ class ModelClicksTest {
         verify(inventory).addItem(item(Material.MUSHROOM_STEW));
     }
 
+    private static final PotionEffect EFFECT = mock(PotionEffect.class);
+
+    private MushroomCow brown() {
+        SuspiciousStewMeta meta = mock(SuspiciousStewMeta.class);
+        when(meta.getCustomEffects()).thenReturn(List.of(EFFECT));
+        ItemStack stew = mock(ItemStack.class);
+        when(stew.getItemMeta()).thenReturn(meta);
+        stews.put(Material.ALLIUM, stew);
+        MushroomCow cow = animal(MushroomCow.class, "MOOSHROOM");
+        when(cow.getVariant()).thenReturn(MushroomCow.Variant.BROWN);
+        return cow;
+    }
+
+    @Test
+    void aFlowerGivesABrownMooshroomItsEffect() {
+        holding(Material.ALLIUM, 2);
+        MushroomCow cow = brown();
+        click(cow, true);
+        verify(cow).addEffectToNextStew(EFFECT, true);
+        spent();
+    }
+
+    @Test
+    void theSecondFlowerIsNotWasted() {
+        holding(Material.ALLIUM, 2);
+        MushroomCow cow = brown();
+        when(cow.hasEffectsForNextStew()).thenReturn(true);
+        PlayerInteractEntityEvent event = click(cow, true);
+        verify(cow, never()).addEffectToNextStew(any(PotionEffect.class), anyBoolean());
+        notSpent();
+        verify(event).setCancelled(true);
+    }
+
+    @Test
+    void redMooshroomsCalvesAndOtherPlantsTakeNoFlower() {
+        holding(Material.ALLIUM, 2);
+        MushroomCow red = brown();
+        when(red.getVariant()).thenReturn(MushroomCow.Variant.RED);
+        click(red, true);
+        MushroomCow calf = brown();
+        when(calf.isAdult()).thenReturn(false);
+        click(calf, true);
+        notSpent();
+
+        holding(Material.SUNFLOWER, 2);
+        click(brown(), true);
+        notSpent();
+    }
+
+    @Test
+    void theNextBowlIsSuspiciousAndOnlyThatOne() {
+        SuspiciousStewMeta meta = mock(SuspiciousStewMeta.class);
+        when(item(Material.SUSPICIOUS_STEW).getItemMeta()).thenReturn(meta);
+        holding(Material.BOWL, 2);
+        MushroomCow cow = brown();
+        when(cow.hasEffectsForNextStew()).thenReturn(true);
+        when(cow.getEffectsForNextStew()).thenReturn(List.of(EFFECT));
+        click(cow, true);
+        verify(meta).addCustomEffect(EFFECT, true);
+        verify(item(Material.SUSPICIOUS_STEW)).setItemMeta(meta);
+        verify(inventory).addItem(item(Material.SUSPICIOUS_STEW));
+        verify(cow).clearEffectsForNextStew();
+        spent();
+    }
+
     @Test
     void creativeSpendsNothing() {
         when(player.getGameMode()).thenReturn(GameMode.CREATIVE);
@@ -295,15 +364,71 @@ class ModelClicksTest {
         notSpent();
     }
 
-    /** Montado no puede llevar modelo: con silla, el cerdo vuelve a ser vanilla. */
     @Test
-    void aSaddledPigGoesBackToVanilla() {
+    void aSaddledPigKeepsItsModel() {
         holding(Material.SADDLE, 1);
         Pig pig = animal(Pig.class, "PIG");
         click(pig, true);
-        verify(runtime).release(pig);
+        verify(runtime, never()).release(pig);
         verify(pig).setSaddle(true);
         spent();
+    }
+
+    private Pig saddled() {
+        Pig pig = animal(Pig.class, "PIG");
+        when(pig.hasSaddle()).thenReturn(true);
+        return pig;
+    }
+
+    @Test
+    void aSaddledPigIsRidden() {
+        holding(Material.CARROT_ON_A_STICK, 1);
+        Pig pig = saddled();
+        verify(click(pig, true)).setCancelled(true);
+        verify(pig).addPassenger(player);
+    }
+
+    @Test
+    void itIsNotRiddenWhenVanillaWouldNot() {
+        holding(Material.AIR, 0);
+        Pig bare = animal(Pig.class, "PIG");
+        click(bare, true);
+        verify(bare, never()).addPassenger(any());
+
+        Pig busy = saddled();
+        when(busy.getPassengers()).thenReturn(List.of(mock(Player.class)));
+        click(busy, true);
+        verify(busy, never()).addPassenger(any());
+
+        holding(Material.CARROT, 2);
+        Pig hungry = saddled();
+        when(hungry.isBreedItem(hand)).thenReturn(true);
+        when(hungry.canBreed()).thenReturn(true);
+        click(hungry, true);
+        verify(hungry, never()).addPassenger(any());
+        verify(hungry).setLoveModeTicks(600);
+
+        when(player.isSneaking()).thenReturn(true);
+        holding(Material.AIR, 0);
+        Pig sneaked = saddled();
+        click(sneaked, true);
+        verify(sneaked, never()).addPassenger(any());
+    }
+
+    @Test
+    void shearsTakeTheSaddleOff() {
+        holding(Material.SHEARS, 1);
+        Pig pig = saddled();
+        click(pig, true);
+        verify(pig).setSaddle(false);
+        verify(world).dropItemNaturally(any(), eq(item(Material.SADDLE)));
+        verify(player).damageItemStack(EquipmentSlot.HAND, 1);
+        verify(pig, never()).addPassenger(any());
+
+        forbidden = PlayerShearEntityEvent.class;
+        Pig fenced = saddled();
+        click(fenced, true);
+        verify(fenced, never()).setSaddle(false);
     }
 
     @Test

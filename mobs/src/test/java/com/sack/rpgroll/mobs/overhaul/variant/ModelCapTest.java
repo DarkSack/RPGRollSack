@@ -20,6 +20,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
@@ -43,6 +44,7 @@ class ModelCapTest {
         MobModel model = mock(MobModel.class);
         when(model.modelEngineId()).thenReturn("mi_zombi");
         when(variant.model()).thenReturn(model);
+        when(variant.rules()).thenReturn(VariantRules.NONE);
         Player player = mock(Player.class);
         when(player.getLocation()).thenReturn(new Location(world, 0, 64, 0));
         when(world.getPlayers()).thenReturn(List.of(player));
@@ -61,7 +63,7 @@ class ModelCapTest {
         when(zombie.getWorld()).thenReturn(world);
         when(zombie.getLocation()).thenReturn(new Location(world, x, 64, 0));
         bukkit.when(() -> Bukkit.getEntity(id)).thenReturn(zombie);
-        models.when(() -> ModelsIntegration.ensureAttached(zombie, "mi_zombi", null)).thenAnswer(call -> {
+        models.when(() -> ModelsIntegration.ensureAttached(zombie, "mi_zombi", null, 0.5)).thenAnswer(call -> {
             models.when(() -> ModelsIntegration.hasModel(zombie)).thenReturn(true);
             return true;
         });
@@ -76,7 +78,7 @@ class ModelCapTest {
         runtime.attachModel(third, variant);
 
         assertEquals(2, runtime.modeled().size());
-        models.verify(() -> ModelsIntegration.ensureAttached(third, "mi_zombi", null), never());
+        models.verify(() -> ModelsIntegration.ensureAttached(third, "mi_zombi", null, 0.5), never());
     }
 
     /** Al volver a cargar el chunk, la vaca con etiqueta sigue llamándose igual. */
@@ -87,7 +89,7 @@ class ModelCapTest {
         when(cow.customName()).thenReturn(name);
         when(variant.fauna()).thenReturn(true);
         runtime.attachModel(cow, variant);
-        models.verify(() -> ModelsIntegration.ensureAttached(cow, "mi_zombi", name));
+        models.verify(() -> ModelsIntegration.ensureAttached(cow, "mi_zombi", name, 0.5));
     }
 
     /** Cuatro vacas alrededor no dejan sin modelo al zombi que viene de noche, ni al revés. */
@@ -97,6 +99,7 @@ class ModelCapTest {
         MobModel model = mock(MobModel.class);
         when(model.modelEngineId()).thenReturn("mi_zombi");
         when(cow.model()).thenReturn(model);
+        when(cow.rules()).thenReturn(VariantRules.NONE);
         when(cow.fauna()).thenReturn(true);
         runtime.attachModel(zombie(1), cow);
         runtime.attachModel(zombie(2), cow);
@@ -113,6 +116,6 @@ class ModelCapTest {
         runtime.attachModel(far, variant);
         // Guardado con su modelo puesto, vuelve del disco invisible: sin modelo se tiene que ver.
         models.verify(() -> ModelsIntegration.reveal(far));
-        models.verify(() -> ModelsIntegration.ensureAttached(any(), any(), any()), never());
+        models.verify(() -> ModelsIntegration.ensureAttached(any(), any(), any(), anyDouble()), never());
     }
 }

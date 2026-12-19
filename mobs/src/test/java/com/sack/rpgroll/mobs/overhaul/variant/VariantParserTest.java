@@ -127,6 +127,24 @@ class VariantParserTest {
     }
 
     @Test
+    void theModelSaysItsBabyScaleAndItsWool() {
+        VariantRules plain = parser.parse(load("id: x\nentity: SHEEP")).rules();
+        assertEquals(0.5, plain.babyScale());
+        assertEquals(Set.of(), plain.woolBones());
+
+        VariantDefinition v = parser.parse(load(
+                "id: x\nentity: SHEEP\nmodel: {baby-scale: 0.7, wool-bones: [wool, wool_neck]}"));
+        assertEquals(0.7, v.rules().babyScale());
+        assertEquals(Set.of("wool", "wool_neck"), v.rules().woolBones());
+        assertEquals(v.rules().woolBones(), FaunaSettings.OFF.apply(v).rules().woolBones());
+        assertEquals(0.7, FaunaSettings.OFF.apply(v).rules().babyScale());
+
+        VariantDefinition wrong = parser.parse(load("id: x\nentity: SHEEP\nmodel: {baby-scale: 0}"));
+        assertEquals(0.5, wrong.rules().babyScale());
+        assertEquals(1, wrong.warnings().size());
+    }
+
+    @Test
     void foodIsAListOfItems() {
         VariantDefinition v = parser.parse(load("id: x\nentity: COW\nfood: [sweet_berries, TRIGO]"));
         assertEquals(Set.of(org.bukkit.Material.SWEET_BERRIES), v.rules().food());

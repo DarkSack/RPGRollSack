@@ -11,6 +11,7 @@ loot-table: mountain_ram_rewards
 replace-vanilla-loot: false
 model:
   id: rpgroll_mountain_ram
+  wool-bones: [wool, wool_neck]
   fallback-particle: WHITE_ASH
 bestiary:
   rarity: uncommon

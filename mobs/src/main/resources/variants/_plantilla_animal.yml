@@ -30,8 +30,10 @@ abilities: []                   # (skills: true) archivos de behaviors/
 replace-vanilla-loot: false     # false = suelta también la carne, el cuero y lo de siempre
 
 model:
-  # id: mi_vaca                 # models/mi_vaca.bbmodel, dibujada adulta: la cría se ve a la mitad.
+  # id: mi_vaca                 # models/mi_vaca.bbmodel, dibujada adulta: la cría se ve a baby-scale.
                                 # Animaciones que se usan solas: idle, walk, attack, death y, en ovejas, sheared.
+  baby-scale: 0.5               # tamaño de la cría sobre el de la adulta
+  # wool-bones: [wool]          # solo ovejas: huesos del modelo que toman el color de la lana
   fallback-particle: WHITE_ASH  # sin modelo (o sin FreeMinecraftModels) se distingue por esta partícula
 
 bestiary:

@@ -117,9 +117,18 @@ public class VariantParser implements ContentParser<VariantDefinition> {
             }
         }
 
+        double babyScale = model == null ? VariantRules.BABY_SCALE
+                : model.getDouble("baby-scale", VariantRules.BABY_SCALE);
+        if (babyScale <= 0) {
+            warnings.add("model.baby-scale " + babyScale + " tiene que ser mayor que 0: se usa "
+                    + VariantRules.BABY_SCALE);
+            babyScale = VariantRules.BABY_SCALE;
+        }
+
         return new VariantRules(hide, forbid(config, "forbid", warnings), forbid(config, "allow", warnings),
                 model == null || model.getBoolean("hide-equipment", true), animations,
-                config.getBoolean("inherit", fauna), food);
+                config.getBoolean("inherit", fauna), food, babyScale,
+                model == null ? Set.of() : Set.copyOf(model.getStringList("wool-bones")));
     }
 
     private static Set<Forbid> forbid(YamlConfiguration config, String key, List<String> warnings) {

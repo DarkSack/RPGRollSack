@@ -262,7 +262,13 @@ public class MobsPlugin extends JavaPlugin {
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.Offspring(runtime, applier, fits,
                 () -> java.util.concurrent.ThreadLocalRandom.current().nextBoolean()), this);
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.ModelClicks(runtime,
-                org.bukkit.inventory.ItemStack::of), this);
+                org.bukkit.inventory.ItemStack::of, flower -> org.bukkit.Bukkit.craftItem(
+                        new org.bukkit.inventory.ItemStack[] {
+                                org.bukkit.inventory.ItemStack.of(org.bukkit.Material.BOWL),
+                                org.bukkit.inventory.ItemStack.of(org.bukkit.Material.BROWN_MUSHROOM),
+                                org.bukkit.inventory.ItemStack.of(org.bukkit.Material.RED_MUSHROOM),
+                                flower.asOne(), null, null, null, null, null},
+                        getServer().getWorlds().getFirst())), this);
         getServer().getScheduler().runTaskTimer(this, ticker, OVERHAUL_TICK_INTERVAL, OVERHAUL_TICK_INTERVAL);
         getServer().getScheduler().runTaskTimer(this,
                 new com.sack.rpgroll.mobs.overhaul.behavior.VariantAnimator(runtime, traits),

@@ -295,6 +295,18 @@ class BundledContentTest {
         }
     }
 
+    /** Sin {@code wool-bones} el tinte no se vería; y un hueso mal escrito no avisa. */
+    @Test
+    void sheepModelsTakeTheDye() throws Exception {
+        for (VariantDefinition v : VARIANTS) {
+            if (v.entityType().equals("SHEEP")) {
+                String model = Files.readString(RESOURCES.resolve("models/" + v.model().modelEngineId() + ".bbmodel"));
+                assertTrue(!v.rules().woolBones().isEmpty() && v.rules().woolBones().stream()
+                        .allMatch(bone -> model.contains("\"name\": \"" + bone + "\"")), v.id());
+            }
+        }
+    }
+
     /** Los ojos de la araña vanilla brillan aunque sea invisible: la cabeza del modelo tiene que tapar la suya entera. */
     @Test
     void spiderHeadsCoverTheVanillaEyes() throws Exception {

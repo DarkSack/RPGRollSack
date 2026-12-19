@@ -8,20 +8,27 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Ageable;
-import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.entity.Slime;
+import org.bukkit.entity.Steerable;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
+import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -68,11 +75,16 @@ public final class ModelsIntegration {
      * @return true si el mob queda con el modelo puesto; si no, vuelve a verse el mob
      */
     public static boolean ensureAttached(LivingEntity entity, String modelId, Component name) {
+        return ensureAttached(entity, modelId, name, 1);
+    }
+
+    /** @param babyScale tamaño del modelo mientras la criatura es cría */
+    public static boolean ensureAttached(LivingEntity entity, String modelId, Component name, double babyScale) {
         if (entity.isDead()) {
             return false;
         }
         boolean attached = modelId != null && !modelId.isBlank() && isAvailable()
-                && Fmm.ensure(entity, modelId, name == null ? null : NAME.serialize(name));
+                && Fmm.ensure(entity, modelId, name == null ? null : NAME.serialize(name), babyScale);
         if (!attached) {
             reveal(entity);
         }
@@ -80,14 +92,14 @@ public final class ModelsIntegration {
     }
 
     /**
-     * Los modelos de slime y cubo de magma se dibujan al tamaño 2 (un bloque); el de un animal, a la mitad mientras
-     * es cría; los demás, al suyo. FMM lo pide al mover cada hueso, así que el modelo crece con el animal.
+     * Los modelos de slime y cubo de magma se dibujan al tamaño 2 (un bloque); los demás, adultos, y la cría encoge a
+     * {@code babyScale}. FMM lo pide al mover cada hueso, así que el modelo crece con la criatura.
      */
-    static double sizeFactor(Entity entity) {
+    static double sizeFactor(Entity entity, double babyScale) {
         if (entity instanceof Slime slime) {
             return slime.getSize() / 2.0;
         }
-        return entity instanceof Ageable ageable && !(entity instanceof Enemy) && !ageable.isAdult() ? 0.5 : 1;
+        return entity instanceof Ageable ageable && !ageable.isAdult() ? babyScale : 1;
     }
 
     public static boolean hasModel(LivingEntity entity) {
@@ -122,6 +134,23 @@ public final class ModelsIntegration {
     public static void stop(LivingEntity entity) {
         if (isAvailable()) {
             Fmm.stop(entity);
+        }
+    }
+
+    /** Multiplica por {@code color} la textura de esos huesos, hasta el próximo golpe (FMM lo borra con su destello). */
+    public static void paint(LivingEntity entity, Set<String> bones, Color color) {
+        if (isAvailable()) {
+            Fmm.paint(entity, bones, color);
+        }
+    }
+
+    /**
+     * FMM esconde al cliente la criatura que lleva el modelo, o le quita el equipo. Un cerdo con silla solo se deja
+     * montar y guiar si el cliente sabe que está ahí y que la lleva; sigue invisible, y la silla se ve sobre el modelo.
+     */
+    public static void showMount(Steerable mount) {
+        if (isAvailable()) {
+            Fmm.showMount(mount);
         }
     }
 
@@ -163,7 +192,7 @@ public final class ModelsIntegration {
 
     private static final class Fmm {
 
-        static boolean ensure(LivingEntity entity, String modelId, String name) {
+        static boolean ensure(LivingEntity entity, String modelId, String name, double babyScale) {
             // FMM habilita el plugin antes de terminar su inicialización asíncrona.
             // No crear un modelo parcial: la siguiente pasada de IA lo reintentará.
             if (NMSManager.getAdapter() == null) {
@@ -177,7 +206,7 @@ public final class ModelsIntegration {
                 return false;
             }
             // Lo mismo que DynamicEntity.createWithInvisibility, con un modelo que no se lleva al mob.
-            DynamicEntity model = new MobModel(modelId, entity);
+            DynamicEntity model = new MobModel(modelId, entity, babyScale);
             model.spawn(entity);
             entity.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, -1, 0, false, false));
             entity.getPersistentDataContainer().set(MODELED, PersistentDataType.BOOLEAN, true);
@@ -195,6 +224,29 @@ public final class ModelsIntegration {
         private static DynamicEntity model(LivingEntity entity) {
             DynamicEntity model = DynamicEntity.getDynamicEntity(entity);
             return model == null || model.isRemoved() || model.isDying() ? null : model;
+        }
+
+        static void paint(LivingEntity entity, Set<String> bones, Color color) {
+            DynamicEntity model = model(entity);
+            if (model != null) {
+                model.getSkeleton().getBoneMap().forEach((name, bone) -> {
+                    if (bones.contains(name)) {
+                        bone.setHorseLeatherArmorColor(color);
+                    }
+                });
+            }
+        }
+
+        static void showMount(Steerable mount) {
+            Plugin fmm = Bukkit.getPluginManager().getPlugin("FreeMinecraftModels");
+            for (Player player : mount.getWorld().getPlayers()) {
+                player.showEntity(fmm, mount);
+            }
+            for (Player player : mount.getTrackedBy()) {
+                if (Veil.lift(player.getUniqueId(), mount.getEntityId())) {
+                    player.sendEquipmentChange(mount, EquipmentSlot.SADDLE, ItemStack.of(Material.SADDLE));
+                }
+            }
         }
 
         static boolean has(LivingEntity entity) {
@@ -238,6 +290,44 @@ public final class ModelsIntegration {
         }
     }
 
+    /** Desde la 2.14, FMM enseña la criatura invisible sin equipo. La 2.12 no tiene esta clase: la esconde entera. */
+    private static final class Veil {
+
+        private static final Method IS_VEILED;
+        private static final Method UNVEIL;
+
+        static {
+            Method isVeiled = null;
+            Method unveil = null;
+            try {
+                Class<?> veil = Class.forName(
+                        "com.magmaguy.freeminecraftmodels.easyminecraftgoals.internal.PacketEquipmentVeil");
+                isVeiled = veil.getMethod("isVeiled", UUID.class, int.class);
+                unveil = veil.getMethod("unveil", UUID.class, int.class);
+            } catch (ReflectiveOperationException e) {
+                isVeiled = null;
+            }
+            IS_VEILED = isVeiled;
+            UNVEIL = unveil;
+        }
+
+        /** @return si hasta ahora se le quitaba el equipo */
+        static boolean lift(UUID viewer, int entityId) {
+            if (UNVEIL == null) {
+                return false;
+            }
+            try {
+                if (!(boolean) IS_VEILED.invoke(null, viewer, entityId)) {
+                    return false;
+                }
+                UNVEIL.invoke(null, viewer, entityId);
+                return true;
+            } catch (ReflectiveOperationException e) {
+                return false;
+            }
+        }
+    }
+
     /**
      * FMM, al quitar un modelo, borra también la entidad que lo lleva; y lo quita solo cuando el
      * chunk se descarga, así que un jefe con modelo desaparecía al alejarse. El mob tiene que
@@ -246,13 +336,16 @@ public final class ModelsIntegration {
      */
     private static final class MobModel extends DynamicEntity {
 
-        MobModel(String modelId, LivingEntity entity) {
+        private final double babyScale;
+
+        MobModel(String modelId, LivingEntity entity, double babyScale) {
             super(modelId, entity.getLocation());
+            this.babyScale = babyScale;
         }
 
         @Override
         public double getScaleModifier() {
-            return super.getScaleModifier() * sizeFactor(underlyingEntity);
+            return super.getScaleModifier() * sizeFactor(underlyingEntity, babyScale);
         }
 
         @Override

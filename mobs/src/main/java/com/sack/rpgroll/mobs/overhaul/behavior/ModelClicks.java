@@ -25,9 +25,9 @@ import org.bukkit.entity.Dolphin;
 import org.bukkit.entity.Goat;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.MushroomCow;
-import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Sheep;
+import org.bukkit.entity.Steerable;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
@@ -44,8 +44,11 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.SuspiciousStewMeta;
+import org.bukkit.potion.PotionEffect;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -67,10 +70,14 @@ public final class ModelClicks implements Listener {
 
     private final VariantRuntime runtime;
     private final Function<Material, ItemStack> items;
+    private final Function<ItemStack, ItemStack> stews;
 
-    public ModelClicks(VariantRuntime runtime, Function<Material, ItemStack> items) {
+    /** @param stews el estofado sospechoso que sale de una flor; otra cosa, o {@code null}, si no es una flor */
+    public ModelClicks(VariantRuntime runtime, Function<Material, ItemStack> items,
+            Function<ItemStack, ItemStack> stews) {
         this.runtime = runtime;
         this.items = items;
+        this.stews = stews;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -115,6 +122,15 @@ public final class ModelClicks implements Listener {
             }
             return true;
         }
+        if (animal instanceof Steerable mount && mount.hasSaddle() && mount.getPassengers().isEmpty()) {
+            if (held == Material.SHEARS) {
+                return unsaddle(player, mount, hand);
+            }
+            if (!player.isSneaking() && !isFood(mount, variant, hand)) {
+                mount.addPassenger(player);
+                return true;
+            }
+        }
         if (animal instanceof Sheep sheep && held.name().endsWith("_DYE")) {
             return dye(player, sheep, hand);
         }
@@ -123,17 +139,13 @@ public final class ModelClicks implements Listener {
         if (adult && held == Material.BUCKET && (animal instanceof AbstractCow || animal instanceof Goat)) {
             return milk(player, animal, hand);
         }
-        if (adult && held == Material.BOWL && animal instanceof MushroomCow) {
-            // shortcut: siempre el estofado normal; el sospechoso pide darle antes una flor, y eso no pasa por aquí.
-            give(player, hand, items.apply(Material.MUSHROOM_STEW));
-            sound(animal, "entity.mooshroom.milk");
+        if (adult && animal instanceof MushroomCow cow && (held == Material.BOWL ? stew(player, cow, hand)
+                : cow.getVariant() == MushroomCow.Variant.BROWN && flower(player, cow, hand))) {
             return true;
         }
-        if (adult && held == Material.SADDLE && animal instanceof Pig pig && !pig.hasSaddle()) {
-            // Montado no puede llevar modelo.
-            runtime.release(pig);
-            pig.setSaddle(true);
-            sound(pig, "entity.pig.saddle");
+        if (adult && held == Material.SADDLE && animal instanceof Steerable mount && !mount.hasSaddle()) {
+            mount.setSaddle(true);
+            sound(mount, "entity." + variant.entityType().toLowerCase(Locale.ROOT) + ".saddle");
             spend(player, hand);
             return true;
         }
@@ -231,7 +243,7 @@ public final class ModelClicks implements Listener {
         return true;
     }
 
-    // ============ Cubo y tinte ============
+    // ============ Cubo, cuenco, silla y tinte ============
 
     private boolean milk(Player player, LivingEntity animal, ItemStack hand) {
         Location at = animal.getLocation();
@@ -240,6 +252,48 @@ public final class ModelClicks implements Listener {
         if (allowed(event)) {
             sound(animal, animal instanceof Goat ? "entity.goat.milk" : "entity.cow.milk");
             give(player, hand, event.getItemStack());
+        }
+        return true;
+    }
+
+    private boolean stew(Player player, MushroomCow cow, ItemStack hand) {
+        boolean suspicious = cow.hasEffectsForNextStew();
+        ItemStack stew = items.apply(suspicious ? Material.SUSPICIOUS_STEW : Material.MUSHROOM_STEW);
+        if (suspicious && stew.getItemMeta() instanceof SuspiciousStewMeta meta) {
+            cow.getEffectsForNextStew().forEach(effect -> meta.addCustomEffect(effect, true));
+            stew.setItemMeta(meta);
+            cow.clearEffectsForNextStew();
+        }
+        sound(cow, suspicious ? "entity.mooshroom.suspicious_milk" : "entity.mooshroom.milk");
+        give(player, hand, stew);
+        return true;
+    }
+
+    /** Qué da cada flor lo dice la receta del estofado, también las de un datapack. */
+    private boolean flower(Player player, MushroomCow cow, ItemStack hand) {
+        ItemStack stew = stews.apply(hand);
+        if (stew == null || !(stew.getItemMeta() instanceof SuspiciousStewMeta meta)) {
+            return false;
+        }
+        if (cow.hasEffectsForNextStew()) {
+            particles(cow, Particle.SMOKE);
+            return true;
+        }
+        for (PotionEffect effect : meta.getCustomEffects()) {
+            cow.addEffectToNextStew(effect, true);
+        }
+        particles(cow, Particle.HAPPY_VILLAGER);
+        sound(cow, "entity.mooshroom.eat");
+        spend(player, hand);
+        return true;
+    }
+
+    private boolean unsaddle(Player player, Steerable mount, ItemStack shears) {
+        if (allowed(new PlayerShearEntityEvent(player, mount, shears, EquipmentSlot.HAND, List.of()))) {
+            mount.setSaddle(false);
+            mount.getWorld().dropItemNaturally(mount.getLocation(), items.apply(Material.SADDLE));
+            sound(mount, "item.saddle.unequip");
+            wear(player, 1);
         }
         return true;
     }

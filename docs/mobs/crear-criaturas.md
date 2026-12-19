@@ -56,8 +56,13 @@ Los animales de RPGRoll-Ranching nunca reciben variante (`vanilla-entities.yml` 
 `spawn.roll: herd` hace la tirada una vez por chunk: o toda la manada sale de la misma variante, o ninguna. Con `each`, el
 valor de siempre, cada animal tira por su cuenta.
 
-Con modelo se ordeñan, esquilan, tiñen, crían, atan y nombran como siempre. Lo que cambia: el tinte colorea la lana que
-sueltan, no el modelo; el champiñón vacuno siempre da estofado normal; y un cerdo, al ponerle la silla, vuelve a ser vanilla.
+Con modelo se ordeñan, esquilan, tiñen, crían, atan, nombran, ensillan y montan como siempre.
+
+- `model.wool-bones: [wool]` dice qué huesos del modelo de una oveja toman el color de su lana. Dibuja la lana clara: el
+  tinte la multiplica.
+- `model.baby-scale: 0.5` es el tamaño del modelo de la cría sobre el del adulto. Vale también para los hostiles con crías
+  (piglin, hoglin, ahogado, zombi).
+- La silla que se ve es la vanilla: deja el lomo del modelo a la altura del animal vanilla.
 
 ## Un rasgo nuevo
 
