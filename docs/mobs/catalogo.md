@@ -73,6 +73,9 @@ lista lo que hay cargado. Para añadir otras, `crear-criaturas.md`.
 | `frozen_drowned` | drowned | variante | 4 | código, modelo | 25 %, NATURAL; Bajo el hielo de los océanos helados; su tridente entumece |
 | `swamp_witch` | witch | variante | 4 | código, modelo | 25 %, NATURAL; En los pantanos; sus pociones dejan un charco a tus pies |
 | `soul_enderman` | enderman | variante | 4 | código, modelo | 20 %, NATURAL; En el valle de almas; no mires sus ojos azules |
+| `highland_cow` | cow | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En la taiga y las colinas ventosas; pelo hasta las pezuñas y cuernos anchos |
+| `mountain_ram` | sheep | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En las colinas ventosas y los prados de altura; cuernos en espiral |
+| `snow_grouse` | chicken | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En la taiga nevada; plumón blanco hasta en las patas |
 
 Las de camuflaje (spec `docs/superpowers/specs/2026-12-16-mobs-camuflaje-design.md`) llevan el rasgo `ambush`: se quedan
 quietas haciéndose pasar por un bloque y atacan a quien se acerca, las golpea o las toca.

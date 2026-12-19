@@ -1,0 +1,16 @@
+id: highland_cow
+entity: COW
+family: cow
+display-name: "&6Vaca de las cumbres"
+conditions:
+  biomes: ["minecraft:taiga", "minecraft:windswept_hills", "minecraft:windswept_forest", "minecraft:windswept_gravelly_hills"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL, CHUNK_GEN]
+loot-table: highland_cow_rewards
+replace-vanilla-loot: false
+model:
+  id: rpgroll_highland_cow
+  fallback-particle: WHITE_ASH
+bestiary:
+  rarity: uncommon

@@ -566,7 +566,22 @@ overhaul:
     soul_enderman:
       name: "&3Soul Enderman"
       hint: "In the soul sand valley; do not look into its blue eyes."
+    highland_cow:
+      name: "&6Highland Cow"
+      hint: "In taigas and windswept hills; hair down to its hooves and wide horns."
+    mountain_ram:
+      name: "&7Mountain Ram"
+      hint: "In windswept hills and high meadows; spiral horns."
+    snow_grouse:
+      name: "&fSnow Grouse"
+      hint: "In snowy taigas; white down even on its feet."
   material:
+    mobs_long_hair:
+      name: "&fLong Hair"
+    mobs_spiral_horn:
+      name: "&fSpiral Horn"
+    mobs_snow_down:
+      name: "&fSnow Down"
     mobs_ochre_fragment:
       name: "&fOchre Fragment"
     mobs_liana_fiber:

@@ -102,16 +102,40 @@ class BundledContentTest {
                 Map.entry("spider", 6L), Map.entry("drowned", 3L), Map.entry("witch", 2L), Map.entry("enderman", 3L),
                 Map.entry("blaze", 2L), Map.entry("ghast", 2L), Map.entry("slime", 2L), Map.entry("magma_cube", 1L),
                 Map.entry("phantom", 2L), Map.entry("guardian", 1L), Map.entry("shulker", 1L), Map.entry("warden", 1L),
-                Map.entry("illager", 3L), Map.entry("piglin", 2L), Map.entry("hoglin", 1L)), families);
+                Map.entry("illager", 3L), Map.entry("piglin", 2L), Map.entry("hoglin", 1L), Map.entry("cow", 1L),
+                Map.entry("sheep", 1L), Map.entry("chicken", 1L)), families);
         assertEquals(VARIANTS.size(), VARIANTS.stream().map(VariantDefinition::id).distinct().count());
     }
 
     /** Si un hostil contara como animal, perdería sus habilidades al actualizar. */
     @Test
     void noHostileOfTheJarCountsAsFauna() {
-        Set<String> animals = Set.of();
+        Set<String> animals = Set.of("cow", "sheep", "chicken");
         assertEquals(animals, VARIANTS.stream().filter(VariantDefinition::fauna).map(VariantDefinition::family)
                 .collect(Collectors.toSet()));
+    }
+
+    /** Los stats y las habilidades de los animales vienen apagados: lo del jar no puede prometer lo que no hará. */
+    @Test
+    void faunaDoesNotPromiseMechanicsItDoesNotHave() throws Exception {
+        for (YamlConfiguration yaml : yamls("variants")) {
+            if (new VariantParser().parse(yaml).fauna()) {
+                for (String key : List.of("stats", "resistances", "weaknesses", "abilities", "skills", "traits", "hide",
+                        "food")) {
+                    assertTrue(!yaml.contains(key), yaml.getString("id") + " trae " + key);
+                }
+                assertTrue(!yaml.getBoolean("replace-vanilla-loot"), yaml.getString("id") + " quita la carne");
+            }
+        }
+    }
+
+    @Test
+    void sheepModelsCanBeSheared() throws Exception {
+        for (VariantDefinition v : VARIANTS) {
+            if (v.entityType().equals("SHEEP")) {
+                assertTrue(animations(v).contains(v.rules().animation("sheared")), v.id() + " no pierde la lana");
+            }
+        }
     }
 
     /** Lo que de verdad usa el plugin: el rasgo con lo que cambie la variante. */
@@ -244,17 +268,20 @@ class BundledContentTest {
                 VARIANTS, biome -> true, attribute -> true));
     }
 
+    private static Set<String> animations(VariantDefinition v) throws IOException {
+        Path model = RESOURCES.resolve("models/" + v.model().modelEngineId() + ".bbmodel");
+        assertTrue(Files.isRegularFile(model), v.id() + " sin modelo: " + model);
+        Set<String> names = new HashSet<>();
+        JsonParser.parseString(Files.readString(model)).getAsJsonObject().getAsJsonArray("animations")
+                .forEach(a -> names.add(a.getAsJsonObject().get("name").getAsString()));
+        return names;
+    }
+
     /** Cada variante del jar trae su modelo, con las animaciones que pide el plugin. */
     @Test
     void modelsHaveTheirAnimations() throws Exception {
         for (VariantDefinition v : VARIANTS) {
-            Path model = RESOURCES.resolve("models/" + v.model().modelEngineId() + ".bbmodel");
-            assertTrue(Files.isRegularFile(model), v.id() + " sin modelo: " + model);
-
-            Set<String> names = new HashSet<>();
-            JsonParser.parseString(Files.readString(model)).getAsJsonObject().getAsJsonArray("animations")
-                    .forEach(a -> names.add(a.getAsJsonObject().get("name").getAsString()));
-
+            Set<String> names = animations(v);
             Set<String> wanted = new HashSet<>(Set.of("idle", "walk", "death"));
             wanted.add(v.rules().animation(v.entityType().equals("CREEPER") ? "fuse" : "attack"));
             HideSettings hide = hide(v);
@@ -295,7 +322,8 @@ class BundledContentTest {
         List<String> entities = new ArrayList<>();
         for (Path file : List.of(RESOURCES.resolve("variants/_plantilla_zombi.yml"),
                 RESOURCES.resolve("variants/_plantilla_esqueleto.yml"),
-                RESOURCES.resolve("variants/_plantilla_camuflado.yml"))) {
+                RESOURCES.resolve("variants/_plantilla_camuflado.yml"),
+                RESOURCES.resolve("variants/_plantilla_animal.yml"))) {
             YamlConfiguration yaml = new YamlConfiguration();
             yaml.loadFromString(Files.readString(file));
             VariantDefinition v = new VariantParser().parse(yaml);
@@ -304,6 +332,6 @@ class BundledContentTest {
             assertTrue(TRAITS.keySet().containsAll(v.traits()), v.id() + ": " + v.traits());
             assertTrue(BEHAVIORS.keySet().containsAll(v.abilities()), v.id() + ": " + v.abilities());
         }
-        assertEquals(List.of("ZOMBIE", "SKELETON", "HUSK"), entities);
+        assertEquals(List.of("ZOMBIE", "SKELETON", "HUSK", "COW"), entities);
     }
 }

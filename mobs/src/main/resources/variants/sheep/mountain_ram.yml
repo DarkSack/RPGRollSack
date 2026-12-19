@@ -1,0 +1,16 @@
+id: mountain_ram
+entity: SHEEP
+family: sheep
+display-name: "&7Carnero montés"
+conditions:
+  biomes: ["minecraft:windswept_hills", "minecraft:windswept_forest", "minecraft:windswept_gravelly_hills", "minecraft:meadow"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL, CHUNK_GEN]
+loot-table: mountain_ram_rewards
+replace-vanilla-loot: false
+model:
+  id: rpgroll_mountain_ram
+  fallback-particle: WHITE_ASH
+bestiary:
+  rarity: uncommon

@@ -568,7 +568,22 @@ overhaul:
     soul_enderman:
       name: "&3Enderman de almas"
       hint: "En el valle de almas; no mires sus ojos azules."
+    highland_cow:
+      name: "&6Vaca de las cumbres"
+      hint: "En la taiga y las colinas ventosas; pelo hasta las pezuñas y cuernos anchos."
+    mountain_ram:
+      name: "&7Carnero montés"
+      hint: "En las colinas ventosas y los prados de altura; cuernos en espiral."
+    snow_grouse:
+      name: "&fUrogallo de nieve"
+      hint: "En la taiga nevada; plumón blanco hasta en las patas."
   material:
+    mobs_long_hair:
+      name: "&fPelo largo"
+    mobs_spiral_horn:
+      name: "&fCuerno en espiral"
+    mobs_snow_down:
+      name: "&fPlumón de nieve"
     mobs_ochre_fragment:
       name: "&fFragmento ocre"
     mobs_liana_fiber:
