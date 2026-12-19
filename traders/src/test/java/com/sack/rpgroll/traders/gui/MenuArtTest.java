@@ -2,7 +2,16 @@ package com.sack.rpgroll.traders.gui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+import org.bukkit.NamespacedKey;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -10,6 +19,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.util.List;
 
 /** Los fondos dibujados viajan en el jar (tools/traders/menus.py) y solo se usan si SackResourcePack los sirve. */
 class MenuArtTest {
@@ -46,11 +56,33 @@ class MenuArtTest {
     }
 
     @Test
-    void theInvisibleButtonAndThePackDescriptorAreInTheJar() {
-        assertNotNull(getClass().getResource(BASE + "items/menus/invisible.json"));
-        assertNotNull(getClass().getResource(BASE + "models/menus/invisible.json"));
-        assertNotNull(getClass().getResource(BASE + "textures/item/menus/invisible.png"));
+    void theButtonModelsAndThePackDescriptorAreInTheJar() {
+        for (String model : List.of("invisible", TradersMenus.PREVIOUS, TradersMenus.NEXT)) {
+            assertNotNull(getClass().getResource(BASE + "items/menus/" + model + ".json"), model);
+            assertNotNull(getClass().getResource(BASE + "models/menus/" + model + ".json"), model);
+            assertNotNull(getClass().getResource(BASE + "textures/item/menus/" + model + ".png"), model);
+        }
         assertNotNull(getClass().getResource("/resourcepack/pack.yml"));
+    }
+
+    /** El ítem arrow apunta en diagonal y es el mismo para los dos lados: con fondos, cada flecha lleva su modelo. */
+    @Test
+    void theArrowsUseTheirOwnModelOnlyWithDrawnMenus() {
+        ItemStack item = mock(ItemStack.class);
+        ItemMeta meta = mock(ItemMeta.class);
+        when(item.getItemMeta()).thenReturn(meta);
+        try {
+            TradersMenus.register("", true);
+            assertSame(item, TradersMenus.arrow(item, TradersMenus.NEXT));
+            verify(meta, never()).setItemModel(any());
+
+            TradersMenus.register("auto", true);
+            TradersMenus.arrow(item, TradersMenus.NEXT);
+            verify(meta).setItemModel(new NamespacedKey("rpgroll_traders", "menus/next"));
+            verify(item).setItemMeta(meta);
+        } finally {
+            TradersMenus.register("", false);
+        }
     }
 
     /** Sin el paquete el jugador vería «▯» y botones invisibles: auto se apaga solo. */

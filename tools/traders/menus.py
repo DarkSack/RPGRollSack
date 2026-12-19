@@ -5,7 +5,8 @@ una familia propia, «caravana»: tablones oscuros, lona turquesa con flecos, he
 primera fila libre, un campamento al atardecer. `menus.pack: auto` los usa en cualquier servidor con SackResourcePack.
 
 Formato: una fuente por menú (font/menus/<id>.json) con el glifo U+E000 y dos espacios (U+F801 lleva el dibujo al borde
-del menú, U+F802 devuelve el cursor al título), y el ítem invisible items/menus/invisible.json para los botones pintados.
+del menú, U+F802 devuelve el cursor al título), el ítem invisible items/menus/invisible.json para los botones pintados y
+las flechas de página items/menus/previous.json y next.json.
 
 Por menú: contenido (huecos; el ítem real va encima), iconos (placa con su dibujo; en Java el ítem pasa a «invisible» con
 skin.button y conserva nombre y lore) y huecos (placa sin icono; el ítem se ve: cambia o no siempre sale). Los ids y las
@@ -173,11 +174,22 @@ def write_json(path, data):
     path.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8', newline='\n')
 
 
+def flat_item(name, image):
+    """Modelo plano de un ítem. Su textura va en textures/item/: es la carpeta que junta el atlas de ítems."""
+    tex = OUT / 'textures' / 'item' / 'menus' / f'{name}.png'
+    tex.parent.mkdir(parents=True, exist_ok=True)
+    image.save(tex)
+    write_json(OUT / 'models' / 'menus' / f'{name}.json',
+               {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/menus/{name}'}})
+    write_json(OUT / 'items' / 'menus' / f'{name}.json',
+               {'model': {'type': 'minecraft:model', 'model': f'{NS}:menus/{name}'}})
+
+
 def main(maquinas, preview_file):
     sys.path.insert(0, str(maquinas))
     import menus as m
     import menus_jugador as mj
-    from PIL import Image
+    from PIL import Image, ImageDraw
     caravan(m, mj)
     mj.MENUS_JUGADOR.update(MENUS)
     images = []
@@ -193,14 +205,12 @@ def main(maquinas, preview_file):
             {'type': 'space', 'advances': {'\uf801': m.SHIFT_LEFT, '\uf802': m.SHIFT_BACK}},
         ]})
         images.append((menu_id, im))
-    # Ítem invisible: textura bajo textures/item/ (las de ítem pasan por el atlas de bloques e ítems).
-    inv = OUT / 'textures' / 'item' / 'menus' / 'invisible.png'
-    inv.parent.mkdir(parents=True, exist_ok=True)
-    Image.new('RGBA', (16, 16), (0, 0, 0, 0)).save(inv)
-    write_json(OUT / 'models' / 'menus' / 'invisible.json',
-               {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/menus/invisible'}})
-    write_json(OUT / 'items' / 'menus' / 'invisible.json',
-               {'model': {'type': 'minecraft:model', 'model': f'{NS}:menus/invisible'}})
+    # Ítems: el invisible de los botones pintados y las flechas de página, con el mismo trazo que las del fondo.
+    for name, draw in (('invisible', None), ('previous', m.icon_back), ('next', m.icon_next)):
+        item = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+        if draw:
+            draw(ImageDraw.Draw(item), 8, 8)
+        flat_item(name, item)
     preview(images, Path(preview_file))
     print(f'fondos: {len(images)} menús en {OUT}\nvista previa: {preview_file}')
 

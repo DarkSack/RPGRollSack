@@ -47,10 +47,12 @@ public final class ShopMenu extends InventoryGUI {
             setItem(i, icon(offers.get(from + i)));
         }
         if (from > 0) {
-            setItem(PREVIOUS, MenuIcons.icon(Material.ARROW, s.lang().component("shop.previous"), List.of()));
+            setItem(PREVIOUS, TradersMenus.arrow(
+                    MenuIcons.icon(Material.ARROW, s.lang().component("shop.previous"), List.of()), TradersMenus.PREVIOUS));
         }
         if (from + PAGE < offers.size()) {
-            setItem(NEXT, MenuIcons.icon(Material.ARROW, s.lang().component("shop.next"), List.of()));
+            setItem(NEXT, TradersMenus.arrow(
+                    MenuIcons.icon(Material.ARROW, s.lang().component("shop.next"), List.of()), TradersMenus.NEXT));
         }
         setItem(CLOSE, TradersMenus.skin().button(MenuIcons.icon(Material.BARRIER, s.lang().component("shop.back"),
                 s.schedule().rotatesAt(visit.trader())

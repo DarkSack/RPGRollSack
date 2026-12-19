@@ -72,7 +72,8 @@ En el cliente 26.3 (capturas en `arte/menus-cliente.png`): los dibujos encajan c
 se leen y los botones pintados enseñan su nombre y responden. Vistos: 50 ofertas en dos páginas, cantidad 8 con su total (80),
 compra con el inventario lleno (avisa), buzón vacío y con dos envíos. Sin errores en la consola.
 
-Por pulir: las flechas de página son el ítem `arrow`, en diagonal y la misma para los dos lados.
+Las flechas de página eran el ítem `arrow`, en diagonal y la misma para los dos lados. Desde ese mismo día cada una tiene su
+modelo (`items/menus/previous.json` y `next.json`), sin ver todavía en el cliente.
 
 Sin probar: Vault sin Economy en esta versión, WorldGuard y `quote-tolerance` con un cambio de precio a mitad de la
 confirmación.
