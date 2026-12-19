@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Set;
 import com.sack.rpgroll.traders.spawn.TraderInstance;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -125,5 +126,21 @@ class SqlTradeStoreTest {
         db = open();
         store = new SqlTradeStore(db, LOG);
         assertEquals(List.of(last), store.allDemand());
+    }
+
+    @Test
+    void reputationSurvivesReopenAndKeepsOneRowPerTarget() throws Exception {
+        UUID ana = new UUID(0, 1);
+        store.saveReputation(new ReputationRow(ana, "trader:farmer", 3, 1, 20_000, 3, 20_000));
+        ReputationRow last = new ReputationRow(ana, "trader:farmer", -4.5, 2, 20_001, 1, Long.MIN_VALUE);
+        ReputationRow other = new ReputationRow(ana, "faction:gremio", 1, 2, 20_001, 0, 0);
+        store.saveReputation(last);
+        store.saveReputation(other);
+        store.flush();
+        db.close();
+        db = open();
+        store = new SqlTradeStore(db, LOG);
+        assertEquals(Set.of(last, other), Set.copyOf(store.allReputation()));
+        assertEquals(2, store.allReputation().size());
     }
 }

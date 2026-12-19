@@ -49,4 +49,8 @@ public interface TradeStore {
     void saveDemand(DemandRow row);
 
     List<DemandRow> allDemand();
+
+    void saveReputation(ReputationRow row);
+
+    List<ReputationRow> allReputation();
 }

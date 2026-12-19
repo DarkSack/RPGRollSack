@@ -377,4 +377,43 @@ public final class SqlTradeStore implements TradeStore {
             return out;
         });
     }
+
+    @Override
+    public void saveReputation(ReputationRow r) {
+        write("la reputación de " + r.player() + " con " + r.target(), c -> {
+            try (PreparedStatement ps = c.prepareStatement("DELETE FROM reputation WHERE player = ? AND target = ?")) {
+                ps.setString(1, r.player().toString());
+                ps.setString(2, r.target());
+                ps.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO reputation(player, target, points, updated_at,"
+                    + " day, day_gain, greeted_day) VALUES (?, ?, ?, ?, ?, ?, ?)")) {
+                ps.setString(1, r.player().toString());
+                ps.setString(2, r.target());
+                ps.setDouble(3, r.points());
+                ps.setLong(4, r.updatedAt());
+                ps.setLong(5, r.day());
+                ps.setDouble(6, r.dayGain());
+                ps.setLong(7, r.greetedDay());
+                ps.executeUpdate();
+            }
+            return null;
+        });
+    }
+
+    @Override
+    public List<ReputationRow> allReputation() {
+        return read(c -> {
+            List<ReputationRow> out = new ArrayList<>();
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT player, target, points, updated_at, day, day_gain, greeted_day FROM reputation");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(new ReputationRow(UUID.fromString(rs.getString(1)), rs.getString(2), rs.getDouble(3),
+                            rs.getLong(4), rs.getLong(5), rs.getDouble(6), rs.getLong(7)));
+                }
+            }
+            return out;
+        });
+    }
 }

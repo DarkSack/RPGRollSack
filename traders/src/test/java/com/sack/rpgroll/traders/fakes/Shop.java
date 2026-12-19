@@ -1,5 +1,8 @@
 package com.sack.rpgroll.traders.fakes;
 
+import java.util.ArrayList;
+import com.sack.rpgroll.traders.reputation.ReputationService;
+import com.sack.rpgroll.traders.registry.ReputationSettings;
 import com.sack.rpgroll.traders.model.FactionDef;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.model.TradeDef;
@@ -40,6 +43,9 @@ public final class Shop {
     public final DemandService demand = new DemandService(store, clock, () -> settings);
     public final PriceSources prices = new PriceSources(demand);
     public final OfferSchedule schedule = new OfferSchedule(registry, clock, ZoneOffset.UTC);
+    public ReputationSettings reputationSettings = ReputationSettings.bundled();
+    public final List<ReputationService.Change> levelChanges = new ArrayList<>();
+    public final ReputationService reputation = newReputation();
     public final PricingService pricing = new PricingService(() -> settings, registry, stock, schedule, prices,
             c -> "");
 
@@ -49,6 +55,11 @@ public final class Shop {
                 "farmer_beetroot", "farmer_bread").forEach(id -> trades.put(id, Fixtures.trade(id)));
         factions.put("gremio_subterraneo", Fixtures.faction("gremio_subterraneo"));
         registry.reload();
+    }
+
+    /** Otro con la misma base, como tras reiniciar. */
+    public ReputationService newReputation() {
+        return new ReputationService(store, clock, ZoneOffset.UTC, () -> reputationSettings, registry, levelChanges::add);
     }
 
     /** Añade o sustituye. */

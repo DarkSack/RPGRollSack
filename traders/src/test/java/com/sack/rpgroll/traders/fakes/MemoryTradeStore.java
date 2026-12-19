@@ -1,5 +1,6 @@
 package com.sack.rpgroll.traders.fakes;
 
+import com.sack.rpgroll.traders.storage.ReputationRow;
 import com.sack.rpgroll.traders.spawn.TraderInstance;
 import com.sack.rpgroll.traders.storage.DemandRow;
 import com.sack.rpgroll.traders.storage.JournalRow;
@@ -27,6 +28,7 @@ public final class MemoryTradeStore implements TradeStore {
     public CompletableFuture<Void> reads = CompletableFuture.completedFuture(null);
     public final Map<UUID, TraderInstance> instances = new java.util.LinkedHashMap<>();
     public final Map<String, DemandRow> demand = new LinkedHashMap<>();
+    public final Map<String, ReputationRow> reputation = new LinkedHashMap<>();
     public boolean down;
     private long nextMail = 1;
 
@@ -118,5 +120,15 @@ public final class MemoryTradeStore implements TradeStore {
     @Override
     public List<DemandRow> allDemand() {
         return List.copyOf(demand.values());
+    }
+
+    @Override
+    public void saveReputation(ReputationRow row) {
+        reputation.put(row.player() + "|" + row.target(), row);
+    }
+
+    @Override
+    public List<ReputationRow> allReputation() {
+        return List.copyOf(reputation.values());
     }
 }
