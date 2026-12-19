@@ -15,7 +15,8 @@ No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción.
 
 ## Siguiente paso
 
-El plan de la fase 5 (reputación y facciones, 0.4.0), que Sack tiene que aprobar antes de programar.
+Que Sack apruebe el plan de la fase 5 (reputación y facciones, 0.4.0):
+`docs/superpowers/plans/2026-12-19-traders-fase5-reputacion.md`. Escrito el 2026-12-19; sin aprobar no se programa.
 
 **Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Hoy hay cuatro: tienda, confirmación, principal y buzón. De la
 lista de la spec (§11.3) faltan comparación de precios, reputación (fase 5), contratos (fase 6), historial en cofre,
