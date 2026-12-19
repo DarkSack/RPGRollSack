@@ -2,8 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Estado:** aprobado por Sack el 2026-12-17 para las tareas 1 a 9 (commits locales, sin jar). Hechas el 2026-12-19. La
-tarea 10 pide su propio OK. Para retomar el trabajo, empezar por `docs/traders/CONTINUAR.md`.
+**Estado:** aprobado por Sack el 2026-12-17 para las tareas 1 a 9 (commits locales, sin jar). Hechas el 2026-12-19. De
+la tarea 10 está hecho el banco (`docs/traders/QA-fase4.md`); falta el cliente. Para retomar el trabajo, empezar por `docs/traders/CONTINUAR.md`.
 
 **Goal:** Cada comerciante tiene su propio stock, ofertas que rotan y precios que se mueven con la demanda, y el plugin
 avisa si la suma de intercambios, recetas y tiendas permite ganar dinero sin fin.
@@ -388,21 +388,21 @@ Set<String> disabled()                   // claves "comerciante/intercambio"
 
 ### Task 10: Banco y cliente (con OK de Sack)
 
-- [ ] **Step 1:** pedir el OK para el jar de desarrollo. Sin él, parar aquí. Cómo se enciende el banco:
+- [x] **Step 1:** pedir el OK para el jar de desarrollo. Sin él, parar aquí. Cómo se enciende el banco:
   `docs/traders/CONTINUAR.md`.
-- [ ] **Step 2:** con la base de la 0.2.0 que ya tiene: migra a la v3, deja copia (SQLite) y conserva diario, usos y
+- [x] **Step 2:** con la base de la 0.2.0 que ya tiene: migra a la v3, deja copia (SQLite) y conserva diario, usos y
   ejemplares. Repetir con MariaDB.
-- [ ] **Step 3:** guion nuevo `qa4.js`: dos herreras puestas no comparten stock; `GLOBAL` con una unidad y dos bots;
+- [x] **Step 3:** guion nuevo `qa4.js`: dos herreras puestas no comparten stock; `GLOBAL` con una unidad y dos bots;
   `per-day`; `UNIQUE` tras reiniciar; rotación con `every: 1m` que cambia con la confirmación abierta; oferta con
   `chance: 1`.
-- [ ] **Step 4:** precios con Economy y sin él: 10 compras suben el precio, se cobra siempre lo que enseñó el menú, y comprar
+- [x] **Step 4:** precios con Economy y sin él: 10 compras suben el precio, se cobra siempre lo que enseñó el menú, y comprar
   64 y vender 64 no deja ganancia. Quitar el producto del mercado y recargar Economy: no se rompe.
-- [ ] **Step 5:** `audit arbitrage` con los módulos del banco: cuánto tarda, que no para el servidor (`/tick query`) y un
+- [x] **Step 5:** `audit arbitrage` con los módulos del banco: cuánto tarda, que no para el servidor (`/tick query`) y un
   ciclo plantado que se detecta y se apaga con `disable`.
-- [ ] **Step 6:** repetir `qa.js` (fase 2) y `qa3.js` (fase 3).
+- [x] **Step 6:** repetir `qa.js` (fase 2) y `qa3.js` (fase 3).
 - [ ] **Step 7:** con el OK de Sack, su cliente: oferta, rotación y precio que sube. Aprovechar para lo que quedó de la fase
   3: comprar y vender con dinero, y el color de los títulos.
-- [ ] **Step 8:** `docs/traders/QA-fase4.md`, spec al día (§6, §7 y §13 según las decisiones), `CONTINUAR.md` y commit.
+- [x] **Step 8:** `docs/traders/QA-fase4.md`, spec al día (§6, §7 y §13 según las decisiones), `CONTINUAR.md` y commit.
 
 **Hecho cuando:** las pruebas pasan; en el banco el stock, la rotación y los precios sobreviven a un reinicio, comprar y
 vender al mismo comerciante nunca da ganancia, y un ciclo plantado se detecta y se apaga.

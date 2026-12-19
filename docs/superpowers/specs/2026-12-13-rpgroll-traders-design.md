@@ -175,7 +175,8 @@ el descuento de stock de esas compras, nunca ítems ni dinero, porque esos los g
 ## 6. Stock
 
 - **Ámbitos**: `GLOBAL` (todo el servidor), `TRADER` (cada comerciante en el mundo), `PLAYER` (cada jugador
-  con cada comerciante). Se elige por comerciante y se puede pisar por intercambio.
+  con cada comerciante). Se elige por comerciante; el bloque `stock` de un intercambio lo sustituye entero y tiene que
+  decir su `scope`.
 - **Reposición**: cada `every` minutos, a una hora del día (`at: "06:00"`) o al azar entre `min` y `max`.
   Repone del todo o `amount` unidades.
 - **Rotación**: `rotation: { pool: [...], show: 4, every: 1d }`. La selección usa una semilla
@@ -185,6 +186,7 @@ el descuento de stock de esas compras, nunca ítems ni dinero, porque esos los g
 - **Reservas**: al abrir la confirmación, se aparta el stock `reserve-seconds` (15 s). Si el jugador cierra
   o se desconecta, se suelta.
 - **Ofertas especiales**: un intercambio puede tener `special: { chance, discount, duration }`.
+- **`UNIQUE`**: una vez por jugador para siempre, con cualquier comerciante. Ni `restock` ni un reinicio lo devuelven.
 
 ## 7. Precios
 
@@ -196,31 +198,37 @@ precio = base × stock × rareza × nivel × región × estación × evento × (
 ```
 
 - `stock` = `1 + k·(1 − stock/máximo)` para compras; el inverso para ventas. Sin stock limitado, 1.
-- `rareza`, `nivel`, `estación` y `evento`: tablas de `economy.yml`.
+- `rareza` y `nivel`: tablas de `economy.yml`. `estación` y `evento` valen 1 hasta la fase 8; si el precio sale del
+  mercado de Economy, su región y su estación ya cuentan.
 - `región`: la del mercado de Economy cuando el precio sale de ahí; si no, 1.
 - `descuento`: el del nivel de reputación (§8) más `Prices.discount(player, faction)` (carisma del core,
   facción de Ascension), con un tope total (`max-discount`, 40 %).
 - **Oferta y demanda**: si el producto cotiza en Economy, cada unidad comprada o vendida se apunta en su
   `MarketEngine` y el precio sale de ahí. Si no cotiza, Traders lleva una presión propia por comerciante con
   el mismo modelo (acumulador que decae) **[Claude]**: así no hay un segundo mercado global.
+- **La demanda nunca favorece al jugador**: solo encarece lo que compra y solo abarata lo que vende. Si no, podría subir él
+  mismo un precio y vender más caro.
+- **Se cobra el precio que el jugador vio.** Si cambió más de `quote-tolerance` (0.02 = 2 %), se le enseña el nuevo.
 
 ### 7.2 Frenos
 
 - `min` y `max` por intercambio, y un tope global en `economy.yml`.
-- Variación máxima por ciclo (`max-change-per-cycle`, 10 % por hora) y suavizado exponencial (`smoothing`).
+- Variación máxima por hora de la demanda propia (`demand.max-change-per-hour`, 10 %). Sin suavizado: un precio que se
+  retrasa reabre la trampa anterior. El mercado de Economy tiene sus propios frenos.
 - **Diferencial**: para el mismo ítem en el mismo comerciante, la venta del jugador nunca paga más que
-  `compra × (1 − min-spread)`.
+  `compra × (1 − min-spread)`, contando como compra lo más barato que cualquiera podría pagar (con `max-discount`).
 
 ### 7.3 Arbitraje
 
 `ArbitrageDetector` arma un grafo: nodos = ítems y monedas; aristas = intercambios de todos los
-comerciantes (con el mejor precio posible para el jugador: descuento máximo, precio mínimo), compra y venta
+comerciantes (con el descuento máximo y sin demanda; lo que cotiza en Economy, a su precio base), compra y venta
 de la tienda de Economy, y recetas de todos los módulos vía `RecipeSource` (compresión de Utilities,
 Crafting, Furniture, vanilla). Busca ciclos con ganancia (Bellman-Ford sobre −log de la tasa).
 
 - Corre al arrancar, al recargar y con `/rpgtraders audit arbitrage`.
-- Informa del ciclo paso a paso. Con `on-cycle: disable` desactiva el intercambio de Traders más rentable
-  del ciclo; por defecto, `warn` **[Claude]**.
+- Informa del ciclo paso a paso. Con `on-cycle: disable` desactiva el último intercambio de Traders del ciclo, el que
+  paga; por defecto, `warn` **[Claude]**.
+- No mira los `UNIQUE`, los regalos ni las ganancias que piden vender a la vez varias cosas de un mismo intercambio.
 - Segunda línea en juego: los límites diarios y el diferencial de §7.2.
 
 ## 8. Reputación
@@ -361,7 +369,7 @@ Cada cambio necesita el OK de Sack para su propio commit y su propia versión.
 ## 13. Configuración
 
 `config.yml` (almacenamiento, idioma, tiempos), `economy.yml` (multiplicadores, frenos, arbitraje),
-`reputation.yml`, `stock.yml` (valores por defecto), `contracts.yml` (plantillas y tableros), `spawn.yml`
+`reputation.yml`, `contracts.yml` (plantillas y tableros), `spawn.yml`
 (rarezas, límites globales), `gui.yml`, `integrations.yml` (activar o apagar cada puente). Carpetas:
 `traders/`, `trades/`, `factions/`, `currencies/`, `models/`, `lang/` (es, en, pt_BR, como el resto de
 módulos) **[Claude: `lang/` en vez de `locales/`, por coherencia con los demás]**. Cada carpeta trae un

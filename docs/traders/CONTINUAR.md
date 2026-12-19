@@ -8,15 +8,15 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-19. Si algo de a
 |---|---|---|
 | 2, comercio | 0.1.0 | Hecha (`docs/traders/QA-fase2.md`) |
 | 3, aparición y cuerpos | 0.2.0 | Hecha, en `main` y GitHub (`f2f237da`); banco y cliente bien (`docs/traders/QA-fase3.md`) |
-| **4, stock, precios y arbitraje** | 0.3.0 | **Programada (tareas 1 a 9), sin probar en un servidor.** Commits locales en `traders`, sin push |
+| **4, stock, precios y arbitraje** | 0.3.0 | **Programada y probada en el banco** (`docs/traders/QA-fase4.md`); falta el cliente. Commits locales en `traders`, sin push |
 | 5 a 9 | 0.4 a 1.0 | Solo en la spec (§17) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
 
 ## Siguiente paso
 
-Tarea 10 de `docs/superpowers/plans/2026-12-17-traders-fase4-stock-precios.md`: pedir a Sack el OK para el jar de desarrollo
-y, con él, probar en el banco. Subir los commits a `github/traders` pide otro OK.
+Lo que queda de la fase 4, cada cosa con el OK de Sack: verla en su cliente (oferta, rotación, precio que sube, comprar y
+vender con dinero), subir los commits a `github/traders` y unir a `main`. Después, el plan de la fase 5 (reputación).
 
 Que exista este archivo no es permiso para compilar ni subir nada.
 
@@ -32,8 +32,7 @@ Además de las decisiones del plan:
 - La búsqueda no mira los `UNIQUE`, los regalos, el combustible, el dinero que pida una estación de Crafting ni los
   recipientes que devuelve una receta.
 
-Por comprobar en el banco: que las recetas de verdad no den avisos falsos, cuánto tarda en leerlas el hilo principal y la
-migración de una base de la 0.2.0 (esquema 2 a 3).
+Buscar arbitraje ocupa el hilo principal unos 100 ms al arrancar y en cada `reload`.
 
 ## Documentos
 
@@ -67,13 +66,16 @@ docker start traders-qa-maria; sleep 8
 node -e "require('./scripts/lib').start().then(()=>process.exit(0))"
 MODO=eco node scripts/qa.js goblin dinero       # fase 2; la moneda activa es Economy
 node scripts/qa3.js poner modelo                # fase 3
+node scripts/qa4.js pon global rotacion quita   # fase 4
 node -e "require('./scripts/lib').stopClean().then(()=>process.exit(0))"
 docker stop traders-qa-maria
 ```
 
 - La configuración activa es la de MariaDB. Las dos están en `no-usados/config-{maria,sqlite}.yml`; con SQLite, quitar
   `SQL=maria`.
-- El jar se copia a `server/plugins/`. Los YAML y `lang/` ya extraídos no se actualizan solos: apartarlos si cambian.
+- Los guiones de las fases 2 y 3 esperan precios fijos: en `economy.yml`, `stock-factor: 0` y `demand.enabled: false`.
+- `qa4.js limites` solo pasa una vez al día por base: los límites diarios y los `UNIQUE` se guardan.
+- El jar se copia a `server/plugins/`. Los YAML y `lang/` extraídos se actualizan solos si nadie los ha tocado.
 - Las claves están en `rcon.txt`, `maria.txt` y la configuración: no mostrarlas ni subirlas.
 - `spark profiler` sube el perfil a una web pública. Para medir, `/tick query`.
 
