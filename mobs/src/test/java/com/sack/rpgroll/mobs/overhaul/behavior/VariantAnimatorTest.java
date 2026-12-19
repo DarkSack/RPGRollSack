@@ -7,6 +7,7 @@ import com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime;
 
 import org.bukkit.Bukkit;
 import org.bukkit.DyeColor;
+import org.bukkit.entity.Armadillo;
 import org.bukkit.entity.Creeper;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Pig;
@@ -113,6 +114,18 @@ class VariantAnimatorTest {
         when(runtime.variantOf(animal)).thenReturn(Optional.of(variant));
         bukkit.when(() -> Bukkit.getEntity(id)).thenReturn(animal);
         return animal;
+    }
+
+    @Test
+    void aScaredArmadilloRollsUpUntilItCalmsDown() {
+        Armadillo armadillo = instead(Armadillo.class);
+        when(armadillo.getState()).thenReturn(Armadillo.State.IDLE, Armadillo.State.ROLLING, Armadillo.State.SCARED,
+                Armadillo.State.IDLE);
+        for (int i = 0; i < 4; i++) {
+            animator.run();
+        }
+        models.verify(() -> ModelsIntegration.overlay(armadillo, "rolled", true), times(1));
+        models.verify(() -> ModelsIntegration.stop(armadillo), times(1));
     }
 
     private void woolBones(String... bones) {

@@ -6,6 +6,7 @@ import com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime;
 
 import org.bukkit.Bukkit;
 import org.bukkit.DyeColor;
+import org.bukkit.entity.Armadillo;
 import org.bukkit.entity.Creeper;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Sheep;
@@ -20,13 +21,15 @@ import java.util.UUID;
 /**
  * Cada 2 ticks, solo para variantes con modelo puesto: la criatura es invisible, así que su
  * mecha no se ve y la enseña el modelo con su animación {@code fuse}; una oveja esquilada, con
- * {@code sheared}; y los rasgos pueden pedir la suya. Un modelo que no trae la animación sigue con reposo y andar.
+ * {@code sheared}; un armadillo asustado, con {@code rolled}; y los rasgos pueden pedir la suya. Un
+ * modelo que no trae la animación sigue con reposo y andar.
  * También pinta la lana del color de la oveja y enseña al cliente el animal con silla, para poder montarlo.
  */
 public final class VariantAnimator implements Runnable {
 
     static final String FUSE = "fuse";
     static final String SHEARED = "sheared";
+    static final String ROLLED = "rolled";
     /** Un golpe da 20 ticks de gracia y FMM usa los primeros 11 para su destello rojo, que borra el tinte. */
     private static final int FLASH_OVER = 8;
 
@@ -90,6 +93,9 @@ public final class VariantAnimator implements Runnable {
         String wanted = fuse ? variant.rules().animation(FUSE) : traits.animation(entity, variant);
         if (wanted == null && entity instanceof Sheep sheep && sheep.isSheared()) {
             wanted = variant.rules().animation(SHEARED);
+        }
+        if (wanted == null && entity instanceof Armadillo armadillo && armadillo.getState() != Armadillo.State.IDLE) {
+            wanted = variant.rules().animation(ROLLED);
         }
         String current = wanted == null ? playing.remove(entity.getUniqueId())
                 : playing.put(entity.getUniqueId(), wanted);

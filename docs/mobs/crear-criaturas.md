@@ -198,7 +198,9 @@ generarse. Les toca variante con `reasons: [CHUNK_GEN]`, una sola vez y solo en 
 
 Los nombres de hueso, la caja `hitbox` y los límites son los de FreeMinecraftModels. Animaciones que se usan solas:
 `idle`, `walk`, `attack` (al golpear, al disparar el arco y cuando acierta otro proyectil), `death` y, en los creepers,
-`fuse` (1,5 s, la mecha). La de una oveja necesita además `sheared`: un bucle con la lana a escala 0,01. Un rasgo puede pedir otra (`burrow`), y una habilidad también, con la acción `ANIMATION`.
+`fuse` (1,5 s, la mecha). La de una oveja necesita además `sheared`: un bucle con la lana a escala 0,01. La de un
+armadillo, `rolled`: el bucle que se ve mientras está asustado. Un murciélago solo está quieto cuando cuelga, así que su
+`idle` es el modelo cabeza abajo. Un rasgo puede pedir otra (`burrow`), y una habilidad también, con la acción `ANIMATION`.
 
 FreeMinecraftModels ilumina cada hueso según el bloque donde está su pivote: en una animación que hunde el modelo en el
 suelo, lo que asoma debe ser un hueso aparte con el pivote por encima del suelo, o se verá negro.
