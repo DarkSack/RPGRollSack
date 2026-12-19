@@ -144,6 +144,11 @@ public final class ModelsIntegration {
         }
     }
 
+    /** FMM los guarda como {@code freeminecraftmodels:modelo/hueso}. */
+    static boolean isBone(String fmmName, Set<String> bones) {
+        return bones.contains(fmmName.substring(fmmName.lastIndexOf('/') + 1));
+    }
+
     /**
      * FMM esconde al cliente la criatura que lleva el modelo, o le quita el equipo. Un cerdo con silla solo se deja
      * montar y guiar si el cliente sabe que está ahí y que la lleva; sigue invisible, y la silla se ve sobre el modelo.
@@ -230,7 +235,7 @@ public final class ModelsIntegration {
             DynamicEntity model = model(entity);
             if (model != null) {
                 model.getSkeleton().getBoneMap().forEach((name, bone) -> {
-                    if (bones.contains(name)) {
+                    if (isBone(name, bones)) {
                         bone.setHorseLeatherArmorColor(color);
                     }
                 });
