@@ -106,6 +106,14 @@ class BundledContentTest {
         assertEquals(VARIANTS.size(), VARIANTS.stream().map(VariantDefinition::id).distinct().count());
     }
 
+    /** Si un hostil contara como animal, perdería sus habilidades al actualizar. */
+    @Test
+    void noHostileOfTheJarCountsAsFauna() {
+        Set<String> animals = Set.of();
+        assertEquals(animals, VARIANTS.stream().filter(VariantDefinition::fauna).map(VariantDefinition::family)
+                .collect(Collectors.toSet()));
+    }
+
     /** Lo que de verdad usa el plugin: el rasgo con lo que cambie la variante. */
     private static HideSettings hide(VariantDefinition v) {
         HideSettings base = v.traits().stream().map(trait -> TRAITS.get(trait).hide()).filter(Objects::nonNull)

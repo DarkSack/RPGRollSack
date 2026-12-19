@@ -137,7 +137,7 @@ public final class OverhaulCommand {
                 .map(type -> type.getKey().getKey().toUpperCase(Locale.ROOT))
                 .toList();
 
-        List<String> problems = new ArrayList<>(OverhaulValidator.validate(overhaul.variants().getAll(), behaviorIds,
+        List<String> problems = new ArrayList<>(OverhaulValidator.validate(overhaul.variants().written(), behaviorIds,
                 lootIds, actions, overhaul.traits().ids(), overhaul.catalog().get(), serverTypes,
                 overhaul.caps().settings().maxExplosionRadius()));
         problems.addAll(OverhaulValidator.validateBehaviors(overhaul.behaviors().getAll(), actions));
@@ -146,7 +146,7 @@ public final class OverhaulCommand {
         problems.addAll(OverhaulValidator.validateHides(overhaul.variants().getAll(), overhaul.traits()::hide,
                 tag -> YamlTrait.tag(tag) != null, block -> YamlTrait.block(block) != null));
 
-        problems.addAll(OverhaulValidator.validateReferences(overhaul.variants().getAll(),
+        problems.addAll(OverhaulValidator.validateReferences(overhaul.variants().written(),
                 SpawnContextFactory::biomeExists, VariantApplier::attributeExists));
 
         for (var rule : overhaul.extraSpawns().getAll()) {

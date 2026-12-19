@@ -67,7 +67,7 @@ class PlayerCapDistanceTest {
         when(contexts.of(any(), any(), any())).thenReturn(mock(SpawnContext.class));
 
         SpawnRuleEngine spawns = new SpawnRuleEngine(variants, () -> catalog, applier, mock(VariantRuntime.class), caps,
-                mock(ExtraSpawnManager.class), contexts, mock(MobInstanceService.class), () -> true);
+                mock(ExtraSpawnManager.class), contexts, mock(MobInstanceService.class), type -> true);
         spawns.filter((entity, candidate) -> fits);
         return spawns.tryApply(creeper, "NATURAL");
     }

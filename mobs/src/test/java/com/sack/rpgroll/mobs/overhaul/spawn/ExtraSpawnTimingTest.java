@@ -36,7 +36,7 @@ class ExtraSpawnTimingTest {
     private final SpawnRuleEngine engine = new SpawnRuleEngine(mock(VariantManager.class),
             VanillaEntityCatalog::empty, mock(VariantApplier.class), mock(VariantRuntime.class),
             new SpawnCaps(PerformanceSettings.DEFAULTS), extras, mock(SpawnContextFactory.class), instances,
-            () -> true);
+            type -> true);
 
     private CreatureSpawnEvent natural() {
         Creeper creeper = mock(Creeper.class);
