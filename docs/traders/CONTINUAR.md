@@ -51,7 +51,7 @@ Buscar arbitraje ocupa el hilo principal unos 100 ms al arrancar y en cada `relo
 ## Dónde y cómo trabajar
 
 - Worktree `E:\Dev\scratchpad\rpgroll-traders`, rama `traders`. Nunca en `E:\Dev\RPGRoll` (es `main`).
-- Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-19: 336 del módulo y 4581 de todo el repositorio.
+- Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-19: 343 del módulo y 4588 de todo el repositorio.
 - Jar de desarrollo, con OK: `./gradlew :traders:assemble -Prpgroll.dev=true --offline -q`. Sale en `traders/build/libs/`.
   Se salta la licencia: nunca a producción ni a la tienda.
 - Todo en español. Sin subagentes. Sin líneas de atribución en los commits.
@@ -90,7 +90,7 @@ docker stop traders-qa-maria
 **Cliente de Sack (Java 26.3), sin modelos:** contenedor propio `traders-qa263`, en `127.0.0.1:25753` (carpeta
 `traders-qa\server263`, parado). Con el entorno de arriba más
 `CONT=traders-qa263 GAME_PORT=25753 RCON_PORT=25754 SERVIDOR=server263`, arrancarlo con `lib.js` y montar la escena con
-`node scripts/cliente4.js escena` cuando Sack esté dentro. En el launcher, perfil «Banco 26.3».
+`node scripts/cliente4.js escena` cuando Sack esté dentro. Lleva SackResourcePack con el paquete en el puerto 25755. En el launcher, perfil «Banco 26.3».
 
 **Con modelos de FreeMinecraftModels:** banco `E:\Dev\scratchpad\mobs-overhaul-qa`, contenedor `mobs-overhaul-qa263`, en
 `127.0.0.1:25733`. Lo usa la sesión de Mobs: si está encendido, no tocarlo.
