@@ -5,7 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.sack.rpgroll.mobs.core.MobDefinition;
 import com.sack.rpgroll.mobs.core.MobParser;
+import com.sack.rpgroll.traders.fakes.Shop;
 import com.sack.rpgroll.traders.model.BodyDef;
+import com.sack.rpgroll.traders.model.Direction;
+import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.registry.TradeParser;
 import com.sack.rpgroll.traders.registry.TraderParser;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -33,6 +36,44 @@ class BundledContentTest {
         YamlConfiguration c = new YamlConfiguration();
         c.loadFromString(Files.readString(file));
         return c;
+    }
+
+    /** Los ids de Shop son los de fábrica: que sus pruebas (y la de arbitraje) miren todo lo que se instala. */
+    @Test
+    void theTestShopHasEverything() throws Exception {
+        Shop shop = new Shop();
+        Set<String> expected = new HashSet<>();
+        for (String folder : List.of("traders", "trades")) {
+            for (Path p : files(folder)) {
+                String name = p.getFileName().toString().replace(".yml", "");
+                if (!name.startsWith("_")) {
+                    expected.add(name);
+                }
+            }
+        }
+        Set<String> loaded = new HashSet<>();
+        shop.registry.traders().forEach(t -> {
+            loaded.add(t.id());
+            shop.registry.tradesOf(t).forEach(x -> loaded.add(x.id()));
+            shop.registry.poolOf(t).forEach(x -> loaded.add(x.id()));
+        });
+        assertEquals(expected, loaded);
+    }
+
+    @Test
+    void theFarmerBuysCropsAndSellsBread() {
+        Shop shop = new Shop();
+        var farmer = shop.registry.trader("farmer").orElseThrow();
+        assertEquals(3, shop.schedule.trades(farmer).size()); // el trigo y dos de la rotación
+        assertEquals(List.of("farmer_bread"), shop.registry.poolOf(farmer).stream()
+                .filter(t -> t.direction() == Direction.SELL_TO_PLAYER).map(TradeDef::id).toList());
+    }
+
+    /** La misma versión en los dos sitios. */
+    @Test
+    void versionMatches() throws Exception {
+        String version = yaml(RESOURCES.resolve("plugin.yml")).getString("version");
+        assertTrue(Files.readString(Path.of("build.gradle.kts")).contains("version = \"" + version + "\""), version);
     }
 
     @Test
@@ -63,6 +104,9 @@ class BundledContentTest {
                     assertTrue(bodies.contains(t.body().value()), t.id() + " " + t.body());
                 }
                 assertTrue(trades.containsAll(t.tradeIds()), t.id() + " " + t.tradeIds());
+                if (t.rotation() != null) {
+                    assertTrue(trades.containsAll(t.rotation().pool()), t.id() + " " + t.rotation());
+                }
             }
         }
     }

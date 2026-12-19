@@ -20,21 +20,41 @@ result:
   - item: minecraft:emerald
     amount: 2
 
-# Usos antes de agotarse (por jugador o por comerciante, según su stock.scope). 0 = sin límite.
+# Usos antes de agotarse (por jugador, por comerciante o en todo el servidor, según stock.scope). 0 = sin límite.
 max-uses: 5
 
-# Rareza del producto (de momento solo informativa).
+# Rareza del producto. Su multiplicador de precios está en economy.yml (rarities).
 rarity: common
 
-# REPEATABLE, UNIQUE, RANDOM o UNLOCKABLE. De momento todos funcionan como REPEATABLE.
+# REPEATABLE: tantas veces como deje el stock.
+# UNIQUE: una sola vez por jugador, para siempre y con cualquier comerciante que lo ofrezca.
+# RANDOM y UNLOCKABLE todavía funcionan como REPEATABLE (para que salga solo a veces, usa rotation en el comerciante).
 kind: REPEATABLE
+
+# Stock propio de este intercambio (opcional). Sustituye entero al del comerciante, así que scope es obligatorio. Las
+# claves son las mismas que en stock de traders/_reference_full.yml; aquí per-day cuenta solo este intercambio.
+stock:
+  scope: GLOBAL
+  restock: { at: "06:00", amount: 2 }
+  per-day: 1
 
 # Dinero, opcional. Con SELL_TO_PLAYER el jugador lo paga además de los costs; con BUY_FROM_PLAYER lo cobra.
 # Necesita RPGRoll-Economy o Vault con un plugin de economía; si no hay ninguno, el intercambio sale desactivado.
 price:
   # Moneda de RPGRoll-Economy. Sin esta línea, la moneda por defecto. Con Vault se ignora.
   currency: gold
+  # Precio de partida. Sobre él cuentan la rareza, el nivel, la demanda, el stock que queda, el carisma del jugador y las
+  # ofertas (economy.yml). Nunca paga por algo más de lo que cobra él mismo por venderlo.
   base: 40
   # El precio nunca baja de min ni sube de max.
   min: 20
   max: 80
+  # Producto del mercado de RPGRoll-Economy que da el precio en lugar de base (opcional). Si no existe o Economy no está,
+  # se usa base. market-units: cuántas unidades de ese producto vale un intercambio; con un solo ítem, sin esta línea es
+  # su cantidad.
+  market: DIAMOND
+  market-units: 2
+
+# Oferta, opcional y solo con price: cada duration hay chance (0 a 1) de que salga con discount (0.20 = 20 % a favor del
+# jugador: más barato si compra, mejor pagado si vende).
+special: { chance: 0.15, discount: 0.20, duration: 6h }

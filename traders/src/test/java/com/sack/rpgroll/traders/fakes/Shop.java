@@ -43,8 +43,8 @@ public final class Shop {
 
     public Shop() {
         List.of("cave_goblin", "blacksmith", "farmer").forEach(id -> traders.put(id, Fixtures.trader(id)));
-        List.of("cave_goblin_iron", "blacksmith_pickaxe", "farmer_wheat")
-                .forEach(id -> trades.put(id, Fixtures.trade(id)));
+        List.of("cave_goblin_iron", "blacksmith_pickaxe", "farmer_wheat", "farmer_carrot", "farmer_potato",
+                "farmer_beetroot", "farmer_bread").forEach(id -> trades.put(id, Fixtures.trade(id)));
         registry.reload();
     }
 

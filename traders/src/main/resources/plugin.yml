@@ -1,5 +1,5 @@
 name: RPGRoll-Traders
-version: 0.2.0
+version: 0.3.0
 main: com.sack.rpgroll.traders.TradersPlugin
 api-version: "26.1.1"
 author: Sack
@@ -33,7 +33,7 @@ permissions:
     description: Reponer un comerciante o todos
     default: op
   rpgtraders.admin.audit:
-    description: Ver una transacción del diario
+    description: Ver una transacción del diario y buscar vueltas con ganancia
     default: op
   rpgtraders.admin.reload:
     description: Recargar comerciantes, idioma y ajustes

@@ -98,6 +98,13 @@ class ArbitrageAuditTest {
     void factoryContentIsClean() {
         assertTrue(factoryShop().size() > 100);
         assertEquals(List.of(), run());
+        // Con lo que se fabrica con las cosechas. Las demás recetas se miran en el servidor.
+        List<Edge> all = new ArrayList<>(TradeEdges.of(shop.registry, shop.pricing, currency));
+        assertTrue(all.stream().anyMatch(e -> "farmer/farmer_bread".equals(e.tradeKey())));
+        all.addAll(factoryShop());
+        all.add(new Edge("bread", null, 0, Map.of("minecraft:wheat", 3.0), "minecraft:bread", 1));
+        all.add(new Edge("wheat", null, 0, Map.of("minecraft:hay_block", 1.0), "minecraft:wheat", 9));
+        assertEquals(List.of(), ArbitrageDetector.find(all));
     }
 
     @Test
