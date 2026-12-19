@@ -19,6 +19,8 @@ import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Supplier;
 import java.util.logging.Logger;
 
 /** Los servicios de verdad, montados como en TradersPlugin, con el contenido de fábrica y la base en memoria. */
@@ -60,7 +62,12 @@ public final class Shop {
     }
 
     public TradeEngine engine(CurrencyAdapter currency) {
-        return new TradeEngine(schedule, pricing, stock, () -> currency, FakeItems.factory(),
+        return engine(currency, Set::of);
+    }
+
+    /** @param disabled claves {@code comerciante/intercambio} que cortó la auditoría */
+    public TradeEngine engine(CurrencyAdapter currency, Supplier<Set<String>> disabled) {
+        return new TradeEngine(schedule, pricing, stock, () -> currency, FakeItems.factory(), disabled,
                 Logger.getAnonymousLogger());
     }
 

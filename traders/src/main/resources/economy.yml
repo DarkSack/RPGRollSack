@@ -44,5 +44,6 @@ levels:
 arbitrage:
   # Al arrancar y en cada reload. A mano: /rpgtraders audit arbitrage
   on-start: true
-  # warn: solo avisa en consola. disable: además desactiva el intercambio más rentable de cada vuelta.
+  # warn: solo avisa en consola. disable: además desactiva de cada vuelta el último intercambio, el que paga,
+  # hasta que se corrija y se haga reload.
   on-cycle: warn

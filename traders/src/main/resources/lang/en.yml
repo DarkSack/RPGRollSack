@@ -1,6 +1,14 @@
 # Mensajes de RPGRoll-Traders (en). Se recargan con /rpgtraders reload.
 
 admin:
+  arbitrage_cycle: "&cProfitable loop: &f+{gain} %"
+  arbitrage_disabled: "&eDisabled: &f{trades}"
+  arbitrage_laps: "&7It runs out after &f{laps} &7rounds."
+  arbitrage_more: "&7And {count} more loops."
+  arbitrage_none: "&aNo loop of trades, recipes and shops makes a profit."
+  arbitrage_note: "&8Economy market products are checked at their base price; if the market crashes there can be profit until the uses run out."
+  arbitrage_running: "&7Looking for profitable loops..."
+  arbitrage_step: "&8- &7{step}"
   audit_bad_id: "&c{tx} is not a transaction id."
   audit_line: |-
     &6{tx}
@@ -104,6 +112,7 @@ usage:
     &e/rpgtraders spawn <trader> [temp]
     &e/rpgtraders despawn
     &e/rpgtraders restock <trader|all>
+    &e/rpgtraders audit arbitrage
     &e/rpgtraders audit tx <id>
     &e/rpgtraders reload
   player: |-

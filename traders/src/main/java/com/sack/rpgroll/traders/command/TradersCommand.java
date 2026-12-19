@@ -1,5 +1,8 @@
 package com.sack.rpgroll.traders.command;
 
+import com.sack.rpgroll.traders.arbitrage.ArbitrageAudit;
+import com.sack.rpgroll.traders.arbitrage.Cycle;
+import com.sack.rpgroll.traders.arbitrage.CycleText;
 import com.sack.rpgroll.traders.gui.TradersServices;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderDef;
@@ -174,8 +177,13 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
         s.stock().restock(trader.id(), trades);
     }
 
-    /** {@code audit tx <id>}: el estado de una fila del diario. */
+    /** {@code audit tx <id>}: el estado de una fila del diario. {@code audit arbitrage}: vueltas con ganancia. */
     private void audit(CommandSender sender, String[] args) {
+        if (args.length == 2 && args[1].equalsIgnoreCase("arbitrage")) {
+            s.lang().send(sender, "admin.arbitrage_running");
+            s.audit().run(cycles -> showCycles(sender, cycles));
+            return;
+        }
         if (args.length < 3 || !args[1].equalsIgnoreCase("tx")) {
             s.lang().send(sender, "usage.admin");
             return;
@@ -188,6 +196,25 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
             return;
         }
         s.whenLoaded(s.store().journal(tx), sender, row -> showAudit(sender, tx, row));
+    }
+
+    private void showCycles(CommandSender sender, List<Cycle> cycles) {
+        if (cycles.isEmpty()) {
+            s.lang().send(sender, "admin.arbitrage_none");
+        }
+        for (Cycle c : cycles.subList(0, Math.min(cycles.size(), ArbitrageAudit.SHOWN))) {
+            s.lang().send(sender, "admin.arbitrage_cycle", "gain", CycleText.percent(c));
+            CycleText.steps(c).forEach(step -> s.lang().send(sender, "admin.arbitrage_step", "step", step));
+            c.laps().ifPresent(n -> s.lang().send(sender, "admin.arbitrage_laps", "laps", n));
+        }
+        if (cycles.size() > ArbitrageAudit.SHOWN) {
+            s.lang().send(sender, "admin.arbitrage_more", "count", cycles.size() - ArbitrageAudit.SHOWN);
+        }
+        if (!s.audit().disabled().isEmpty()) {
+            s.lang().send(sender, "admin.arbitrage_disabled", "trades",
+                    String.join(", ", s.audit().disabled().stream().sorted().toList()));
+        }
+        s.lang().send(sender, "admin.arbitrage_note");
     }
 
     private void showAudit(CommandSender sender, UUID tx, Optional<JournalRow> row) {
@@ -221,7 +248,7 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
             return filter(all, args[1]);
         }
         if (args.length == 2 && sub.equals("audit")) {
-            return filter(List.of("tx"), args[1]);
+            return filter(List.of("arbitrage", "tx"), args[1]);
         }
         if (args.length == 3 && sub.equals("spawn")) {
             return filter(List.of("temp"), args[2]);

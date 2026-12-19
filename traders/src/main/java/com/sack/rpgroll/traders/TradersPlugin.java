@@ -3,11 +3,17 @@ package com.sack.rpgroll.traders;
 import com.sack.rpgroll.common.command.BrigadierCommands;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.common.quick.Things;
+import com.sack.rpgroll.common.recipe.RecipeSource;
 import com.sack.rpgroll.common.resource.ResourceCopier;
 import com.sack.rpgroll.common.resource.ResourceFile;
 import com.sack.rpgroll.common.yaml.YamlLoader;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 import com.sack.rpgroll.licensing.LicenseGate;
+import com.sack.rpgroll.traders.arbitrage.ArbitrageAudit;
+import com.sack.rpgroll.traders.arbitrage.Edge;
+import com.sack.rpgroll.traders.arbitrage.RecipeEdges;
+import com.sack.rpgroll.traders.arbitrage.ServerShopEdges;
+import com.sack.rpgroll.traders.arbitrage.TradeEdges;
 import com.sack.rpgroll.traders.body.Bodies;
 import com.sack.rpgroll.traders.body.Body;
 import com.sack.rpgroll.traders.body.MobsBody;
@@ -49,6 +55,8 @@ import com.sack.rpgroll.traders.trade.TradeTransactionService;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
@@ -57,6 +65,7 @@ import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -74,11 +83,13 @@ public final class TradersPlugin extends JavaPlugin {
     private TraderRegistry registry;
     private PriceSources prices;
     private EconomySettings economy = EconomySettings.parse(new YamlConfiguration());
+    private ArbitrageAudit audit;
     private TradeEngine engine;
     private TradeTransactionService transactions;
     private Bodies bodies;
     private TraderSpawnService spawns;
     private volatile CurrencyAdapter currency = new NoCurrency();
+    private boolean ready; // moneda elegida, un tick después de arrancar
 
     @Override
     public void onEnable() {
@@ -120,7 +131,13 @@ public final class TradersPlugin extends JavaPlugin {
         OfferSchedule schedule = new OfferSchedule(registry, clock, ZoneId.systemDefault());
         PricingService pricing = new PricingService(() -> economy, registry, stock, schedule, prices,
                 id -> currency.id(id));
-        engine = new TradeEngine(schedule, pricing, stock, () -> currency, items, getLogger());
+        audit = new ArbitrageAudit(() -> edges(pricing),
+                task -> getServer().getScheduler().runTaskAsynchronously(this, task), task -> {
+                    if (isEnabled()) { // el servidor se puede apagar con la búsqueda a medias
+                        getServer().getScheduler().runTask(this, task);
+                    }
+                }, () -> economy, getLogger());
+        engine = new TradeEngine(schedule, pricing, stock, () -> currency, items, audit::disabled, getLogger());
         transactions = new TradeTransactionService(store, stock, engine, pricing, quotes, currency, items,
                 new ItemCodec(), clock, Math.max(0, config.getDouble("quote-tolerance", 0.02)));
         int closed = new Reconciler(store, transactions.mailbox(), clock).reconcile();
@@ -136,7 +153,7 @@ public final class TradersPlugin extends JavaPlugin {
         reload();
 
         TradersServices services = new TradersServices(registry, engine, schedule, pricing, stock, quotes,
-                transactions, transactions.mailbox(), matcher, items, lang, store, () -> currency, spawns,
+                transactions, transactions.mailbox(), matcher, items, lang, store, () -> currency, spawns, audit,
                 task -> getServer().getScheduler().runTask(this, task));
 
         // Economy y Vault registran sus servicios en su propio onEnable: se elige la moneda un tick después.
@@ -145,6 +162,8 @@ public final class TradersPlugin extends JavaPlugin {
             transactions.currency(currency);
             prices.market(Currencies.market(currency, getLogger()::warning));
             getLogger().info("Moneda: " + currency.name() + ".");
+            ready = true;
+            auditArbitrage(); // aquí y no antes: ya están la moneda, la tienda y las recetas de los demás
 
             // También un tick después: los cuerpos usan otros plugins y los mundos ya tienen que estar cargados.
             spawns.load();
@@ -240,6 +259,31 @@ public final class TradersPlugin extends JavaPlugin {
         engine.forgetWarnings();
         bodies.reload();
         spawns.reload(spawnSettings());
+        if (ready) {
+            auditArbitrage();
+        }
+    }
+
+    /** Sin búsqueda automática, un intercambio cortado a mano vuelve con el reload. */
+    private void auditArbitrage() {
+        if (economy.auditOnStart()) {
+            audit.run(audit::warn);
+        } else {
+            audit.clear();
+        }
+    }
+
+    /** Todo lo que convierte unas cosas en otras: intercambios, recetas y la tienda de Economy. */
+    private List<Edge> edges(PricingService pricing) {
+        List<Edge> all = new ArrayList<>(TradeEdges.of(registry, pricing, currency));
+        all.addAll(RecipeEdges.read(getServer().recipeIterator(),
+                getServer().getServicesManager().getRegistrations(RecipeSource.class).stream()
+                        .map(RegisteredServiceProvider::getProvider).toList(), getLogger()::warning));
+        Plugin shops = getServer().getPluginManager().getPlugin("RPGRoll-Economy");
+        if (shops != null && shops.isEnabled()) {
+            all.addAll(ServerShopEdges.read(shops, currency::id));
+        }
+        return all;
     }
 
     private Database openDatabase(ConfigurationSection storage) throws SQLException {

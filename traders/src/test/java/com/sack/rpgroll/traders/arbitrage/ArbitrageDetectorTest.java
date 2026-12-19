@@ -15,11 +15,11 @@ import java.util.Random;
 class ArbitrageDetectorTest {
 
     static Edge trade(String key, Map<String, Double> inputs, String output, double amount) {
-        return new Edge(key, key, inputs, output, amount);
+        return new Edge(key, key, 0, inputs, output, amount);
     }
 
     static Edge recipe(String label, Map<String, Double> inputs, String output, double amount) {
-        return new Edge(label, null, inputs, output, amount);
+        return new Edge(label, null, 0, inputs, output, amount);
     }
 
     static List<String> labels(Cycle c) {
@@ -124,6 +124,16 @@ class ArbitrageDetectorTest {
                 trade("b/sell", Map.of("bread", 1.0), "money:gold", 5))));
     }
 
+    /** Cuántas veces se puede dar la vuelta antes de que se agote el intercambio más corto. */
+    @Test
+    void lapsAreLimitedByTheScarcestTrade() {
+        Edge buy = new Edge("a/buy", "a/buy", 10, Map.of("money:gold", 10.0), "bread", 16);
+        Edge sell = new Edge("b/sell", "b/sell", 0, Map.of("bread", 32.0), "money:gold", 30);
+        assertEquals(5, ArbitrageDetector.find(List.of(buy, sell)).getFirst().laps().orElseThrow());
+        assertTrue(ArbitrageDetector.find(List.of(trade("a/buy", Map.of("money:gold", 10.0), "bread", 16), sell))
+                .getFirst().laps().isEmpty());
+    }
+
     @Test
     void aBigRandomGraphEnds() {
         Random r = new Random(7);
@@ -134,7 +144,7 @@ class ArbitrageDetectorTest {
                 in.put("n" + r.nextInt(800), 1.0 + r.nextInt(9));
             }
             String out = "n" + r.nextInt(800);
-            edges.add(new Edge("e" + i, i % 30 == 0 ? "t/" + i : null, in, out, 1 + r.nextInt(4)));
+            edges.add(new Edge("e" + i, i % 30 == 0 ? "t/" + i : null, 0, in, out, 1 + r.nextInt(4)));
         }
         List<Cycle> found = assertTimeoutPreemptively(Duration.ofSeconds(5), () -> ArbitrageDetector.find(edges));
         for (Cycle c : found) {

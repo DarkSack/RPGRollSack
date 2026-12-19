@@ -1,14 +1,20 @@
 package com.sack.rpgroll.traders.command;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.traders.arbitrage.ArbitrageAudit;
+import com.sack.rpgroll.traders.arbitrage.Cycle;
+import com.sack.rpgroll.traders.arbitrage.Edge;
 import com.sack.rpgroll.traders.fakes.Fixtures;
 import com.sack.rpgroll.traders.fakes.MemoryTradeStore;
 import com.sack.rpgroll.traders.gui.TradersServices;
@@ -26,9 +32,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.logging.Logger;
 
 class TradersCommandTest {
@@ -36,13 +47,14 @@ class TradersCommandTest {
     final LangManager lang = mock(LangManager.class);
     final StockService stock = mock(StockService.class);
     final TraderSpawnService spawns = mock(TraderSpawnService.class);
+    final ArbitrageAudit audit = mock(ArbitrageAudit.class);
     final MemoryTradeStore store = new MemoryTradeStore();
     final TraderRegistry registry = new TraderRegistry(
             () -> List.of(Fixtures.trader("cave_goblin"), Fixtures.trader("blacksmith"), Fixtures.trader("farmer")),
             () -> List.of(Fixtures.trade("cave_goblin_iron"), Fixtures.trade("blacksmith_pickaxe"),
                     Fixtures.trade("farmer_wheat")), Logger.getAnonymousLogger());
     final TradersServices services = new TradersServices(registry, null, null, null, stock, null, null, null, null, null, lang,
-            store, null, spawns, Runnable::run);
+            store, null, spawns, audit, Runnable::run);
     final TradersCommand.Menus menus = mock(TradersCommand.Menus.class);
     final Player bob = mock(Player.class);
     final TradersCommand command = new TradersCommand(services, () -> { }, menus,
@@ -123,6 +135,30 @@ class TradersCommandTest {
         verify(lang).send(admin, "admin.audit_bad_id", "tx", "no-es-un-uuid");
         run(admin, "audit", "tx", UUID.randomUUID().toString());
         verify(lang).send(eq(admin), eq("admin.audit_not_found"), any(Object[].class));
+    }
+
+    @Test
+    void auditArbitrageShowsTheSteps() {
+        Edge edge = new Edge("a/x", "a/x", 4, Map.of("minecraft:bread", 1.0), "minecraft:bread", 2);
+        Cycle cycle = new Cycle("minecraft:bread", 2, List.of(new Cycle.Step(edge, 1)));
+        List<Cycle> found = new ArrayList<>();
+        doAnswer(i -> {
+            i.<Consumer<List<Cycle>>>getArgument(0).accept(found);
+            return null;
+        }).when(audit).run(any());
+        CommandSender admin = admin();
+        run(admin, "audit", "arbitrage");
+        verify(lang).send(admin, "admin.arbitrage_none");
+        found.addAll(Collections.nCopies(12, cycle));
+        when(audit.disabled()).thenReturn(Set.of("b/y", "a/x"));
+        run(admin, "audit", "arbitrage");
+        verify(lang, times(10)).send(admin, "admin.arbitrage_cycle", "gain", "100");
+        verify(lang, times(10)).send(admin, "admin.arbitrage_step", "step", "a/x: 1 bread → 2 bread");
+        verify(lang, times(10)).send(admin, "admin.arbitrage_laps", "laps", 4);
+        verify(lang).send(admin, "admin.arbitrage_more", "count", 2);
+        verify(lang).send(admin, "admin.arbitrage_disabled", "trades", "a/x, b/y");
+        assertEquals(List.of("arbitrage"), command.onTabComplete(admin, mock(Command.class), "rpgtraders",
+                new String[]{"audit", "ar"}));
     }
 
     @Test

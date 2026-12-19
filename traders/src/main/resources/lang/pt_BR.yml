@@ -1,6 +1,14 @@
 # Mensajes de RPGRoll-Traders (pt_BR). Se recargan con /rpgtraders reload.
 
 admin:
+  arbitrage_cycle: "&cVolta com lucro: &f+{gain} %"
+  arbitrage_disabled: "&eDesativados: &f{trades}"
+  arbitrage_laps: "&7Esgota depois de repetir &f{laps} &7vezes."
+  arbitrage_more: "&7E mais {count} voltas."
+  arbitrage_none: "&aNenhuma volta de trocas, receitas e lojas dá lucro."
+  arbitrage_note: "&8Os produtos do mercado do Economy são vistos pelo preço base; com o mercado em baixa pode haver lucro até acabarem os usos."
+  arbitrage_running: "&7Procurando voltas com lucro..."
+  arbitrage_step: "&8- &7{step}"
   audit_bad_id: "&c{tx} não é um id de transação."
   audit_line: |-
     &6{tx}
@@ -104,6 +112,7 @@ usage:
     &e/rpgtraders spawn <comerciante> [temp]
     &e/rpgtraders despawn
     &e/rpgtraders restock <comerciante|all>
+    &e/rpgtraders audit arbitrage
     &e/rpgtraders audit tx <id>
     &e/rpgtraders reload
   player: |-

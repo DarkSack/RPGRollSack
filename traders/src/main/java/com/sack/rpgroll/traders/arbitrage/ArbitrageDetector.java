@@ -1,6 +1,8 @@
 package com.sack.rpgroll.traders.arbitrage;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.BitSet;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -10,7 +12,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
+import java.util.TreeMap;
 
 /**
  * Busca vueltas de intercambios, recetas y tiendas que dejan ganancia. Puro: se puede usar fuera del hilo principal.
@@ -27,32 +29,43 @@ public final class ArbitrageDetector {
     private static final int MAX_ROUNDS = 64;
     private static final double EPSILON = 1e-6;
 
-    private ArbitrageDetector() {
+    /** Una arista con los nodos numerados: con miles de recetas, buscar por texto es lo que más tarda. */
+    private record Step(Edge edge, int[] inputs, double[] amounts, int output, double amount) {
+    }
+
+    private final List<Step> steps = new ArrayList<>();
+    private final List<String> names = new ArrayList<>();
+    private final Map<String, Integer> ids = new HashMap<>();
+
+    private ArbitrageDetector(Collection<Edge> edges) {
+        for (Edge e : new LinkedHashSet<>(edges)) {
+            Step s = step(e);
+            if (s != null) {
+                steps.add(s);
+            }
+        }
     }
 
     /** De más a menos ganancia. Solo las que usan algún intercambio de Traders, y cada una una vez. */
     public static List<Cycle> find(Collection<Edge> edges) {
-        List<Edge> usable = new ArrayList<>();
-        Map<Edge, Edge> original = new HashMap<>();
-        for (Edge e : new LinkedHashSet<>(edges)) {
-            Edge net = net(e);
-            if (net != null) {
-                usable.add(net);
-                original.put(net, e);
+        return new ArbitrageDetector(edges).find();
+    }
+
+    private List<Cycle> find() {
+        BitSet touched = new BitSet();
+        for (Step s : steps) {
+            if (s.edge().tradeKey() != null) {
+                Arrays.stream(s.inputs()).forEach(touched::set);
+                touched.set(s.output());
             }
         }
         // El dinero primero: así el último paso de la vuelta es el que lo paga.
-        Set<String> starts = new TreeSet<>(Comparator.comparing((String n) -> !n.startsWith("money:"))
-                .thenComparing(Comparator.naturalOrder()));
-        for (Edge e : usable) {
-            if (e.tradeKey() != null) {
-                starts.addAll(e.inputs().keySet());
-                starts.add(e.output());
-            }
-        }
+        List<Integer> starts = touched.stream().boxed()
+                .sorted(Comparator.comparing((Integer n) -> !names.get(n).startsWith(Edge.MONEY))
+                        .thenComparing(names::get)).toList();
         Map<Set<Edge>, Cycle> found = new LinkedHashMap<>();
-        for (String start : starts) {
-            for (Cycle c : from(start, usable, original)) {
+        for (int start : starts) {
+            for (Cycle c : from(start)) {
                 Set<Edge> key = new HashSet<>();
                 c.steps().forEach(s -> key.add(s.edge()));
                 found.putIfAbsent(key, c);
@@ -61,50 +74,57 @@ public final class ArbitrageDetector {
         return found.values().stream().sorted(Comparator.comparingDouble(Cycle::gain).reversed()).toList();
     }
 
+    private int id(String node) {
+        return ids.computeIfAbsent(node, n -> {
+            names.add(n);
+            return names.size() - 1;
+        });
+    }
+
     /**
      * Lo que pide y también devuelve no se gasta (las plantillas de herrería). Null si no deja nada, o si no pide
      * nada: un regalo no es una vuelta.
      */
-    private static Edge net(Edge e) {
+    private Step step(Edge e) {
         if (e.inputs().isEmpty() || !(e.amount() > 0)) {
             return null;
         }
-        Double same = e.inputs().get(e.output());
-        if (same == null || e.inputs().size() == 1) {
-            return e;
+        Map<String, Double> inputs = new TreeMap<>(e.inputs());
+        double amount = e.amount();
+        if (inputs.size() > 1 && inputs.containsKey(e.output())) {
+            amount -= inputs.remove(e.output());
+            if (!(amount > 0)) {
+                return null;
+            }
         }
-        if (same >= e.amount()) {
-            return null;
-        }
-        Map<String, Double> rest = new HashMap<>(e.inputs());
-        rest.remove(e.output());
-        return new Edge(e.label(), e.tradeKey(), rest, e.output(), e.amount() - same);
+        return new Step(e, inputs.keySet().stream().mapToInt(this::id).toArray(),
+                inputs.values().stream().mapToDouble(d -> d).toArray(), id(e.output()), amount);
     }
 
-    private static List<Cycle> from(String start, List<Edge> edges, Map<Edge, Edge> original) {
-        Map<String, Double> cost = new HashMap<>();
-        Map<String, Edge> best = new HashMap<>();
-        cost.put(start, 1.0);
+    private List<Cycle> from(int start) {
+        double[] cost = new double[names.size()];
+        Arrays.fill(cost, Double.POSITIVE_INFINITY);
+        cost[start] = 1;
+        Step[] best = new Step[names.size()];
         boolean changed = true;
         for (int round = 0; round < MAX_ROUNDS && changed; round++) {
             changed = false;
-            for (Edge e : edges) {
-                if (e.output().equals(start)) {
+            for (Step s : steps) {
+                if (s.output() == start) {
                     continue;
                 }
-                double c = cost(e, cost);
-                if (c < cost.getOrDefault(e.output(), Double.POSITIVE_INFINITY) * (1 - EPSILON)
-                        && !needs(e, e.output(), best)) {
-                    cost.put(e.output(), c);
-                    best.put(e.output(), e);
+                double c = cost(s, cost);
+                if (c < cost[s.output()] * (1 - EPSILON) && !needs(s, s.output(), best)) {
+                    cost[s.output()] = c;
+                    best[s.output()] = s;
                     changed = true;
                 }
             }
         }
         List<Cycle> out = new ArrayList<>();
-        for (Edge last : edges) {
-            if (last.output().equals(start) && cost(last, cost) < 1 - EPSILON) {
-                Cycle c = cycle(start, last, best, original);
+        for (Step last : steps) {
+            if (last.output() == start && cost(last, cost) < 1 - EPSILON) {
+                Cycle c = cycle(start, last, best);
                 if (c.steps().stream().anyMatch(s -> s.edge().tradeKey() != null)) {
                     out.add(c);
                 }
@@ -114,59 +134,61 @@ public final class ArbitrageDetector {
     }
 
     /** Lo que cuesta una unidad de lo que da; infinito si algo de lo que pide no se puede conseguir. */
-    private static double cost(Edge e, Map<String, Double> cost) {
+    private static double cost(Step s, double[] cost) {
         double total = 0;
-        for (Map.Entry<String, Double> in : e.inputs().entrySet()) {
-            total += cost.getOrDefault(in.getKey(), Double.POSITIVE_INFINITY) * in.getValue();
+        for (int i = 0; i < s.inputs().length; i++) {
+            total += cost[s.inputs()[i]] * s.amounts()[i];
         }
-        return total / e.amount();
+        return total / s.amount();
     }
 
     /**
      * ¿Se fabrica alguno de los ingredientes a partir de {@code node}? Entonces sería una vuelta que no pasa por el
      * inicio: sale al empezar desde ella, y aquí bajaría los costes sin fin.
      */
-    private static boolean needs(Edge e, String node, Map<String, Edge> best) {
-        List<String> pending = new ArrayList<>(e.inputs().keySet());
-        Set<String> seen = new HashSet<>();
+    private static boolean needs(Step s, int node, Step[] best) {
+        List<Step> pending = new ArrayList<>(List.of(s));
+        BitSet seen = new BitSet();
         while (!pending.isEmpty()) {
-            String n = pending.removeLast();
-            if (n.equals(node)) {
-                return true;
-            }
-            Edge by = best.get(n);
-            if (by != null && seen.add(n)) {
-                pending.addAll(by.inputs().keySet());
+            for (int in : pending.removeLast().inputs()) {
+                if (in == node) {
+                    return true;
+                }
+                if (best[in] != null && !seen.get(in)) {
+                    seen.set(in);
+                    pending.add(best[in]);
+                }
             }
         }
         return false;
     }
 
-    private static Cycle cycle(String start, Edge last, Map<String, Edge> best, Map<Edge, Edge> original) {
-        Set<Edge> order = new LinkedHashSet<>();
+    private Cycle cycle(int start, Step last, Step[] best) {
+        Set<Step> order = new LinkedHashSet<>();
         collect(last, start, best, order);
-        List<Edge> edges = new ArrayList<>(order);
         // Hacia atrás: cuánto hace falta de cada cosa para hacer una vez el último paso.
-        Map<String, Double> need = new HashMap<>();
-        List<Cycle.Step> steps = new ArrayList<>();
-        for (Edge e : edges.reversed()) {
-            double times = e == last ? 1 : need.get(e.output()) / e.amount();
-            e.inputs().forEach((in, n) -> need.merge(in, n * times, Double::sum));
-            steps.addFirst(new Cycle.Step(original.get(e), times));
+        double[] need = new double[names.size()];
+        List<Cycle.Step> out = new ArrayList<>();
+        for (Step s : new ArrayList<>(order).reversed()) {
+            double times = s == last ? 1 : need[s.output()] / s.amount();
+            for (int i = 0; i < s.inputs().length; i++) {
+                need[s.inputs()[i]] += s.amounts()[i] * times;
+            }
+            out.addFirst(new Cycle.Step(s.edge(), times));
         }
-        return new Cycle(start, last.amount() / need.get(start), steps);
+        return new Cycle(names.get(start), last.amount() / need[start], out);
     }
 
     /** Lo que hace falta antes de cada paso va delante. {@link #needs} garantiza que esto no da vueltas. */
-    private static void collect(Edge e, String start, Map<String, Edge> best, Set<Edge> order) {
-        if (order.contains(e)) {
+    private static void collect(Step s, int start, Step[] best, Set<Step> order) {
+        if (order.contains(s)) {
             return;
         }
-        for (String in : new TreeSet<>(e.inputs().keySet())) {
-            if (!in.equals(start)) {
-                collect(best.get(in), start, best, order);
+        for (int in : s.inputs()) {
+            if (in != start) {
+                collect(best[in], start, best, order);
             }
         }
-        order.add(e);
+        order.add(s);
     }
 }

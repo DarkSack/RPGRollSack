@@ -1,6 +1,7 @@
 package com.sack.rpgroll.traders.arbitrage;
 
 import java.util.List;
+import java.util.OptionalInt;
 
 /**
  * Una vuelta que deja más de lo que cuesta.
@@ -17,5 +18,11 @@ public record Cycle(String node, double gain, List<Step> steps) {
 
     public Cycle {
         steps = List.copyOf(steps);
+    }
+
+    /** Cuántas veces se puede hacer el último paso antes de que se agote algún intercambio; vacío = sin límite. */
+    public OptionalInt laps() {
+        return steps.stream().filter(s -> s.edge().maxUses() > 0)
+                .mapToInt(s -> (int) Math.floor(s.edge().maxUses() / s.times() + 1e-9)).min();
     }
 }

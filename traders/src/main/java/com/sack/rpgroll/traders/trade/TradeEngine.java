@@ -1,5 +1,6 @@
 package com.sack.rpgroll.traders.trade;
 
+import com.sack.rpgroll.traders.arbitrage.TradeEdges;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.model.ItemStackDef;
@@ -26,16 +27,20 @@ public final class TradeEngine {
     private final StockService stock;
     private final Supplier<CurrencyAdapter> currency;
     private final ItemFactory items;
+    private final Supplier<Set<String>> disabled;
     private final Logger log;
     private final Set<String> warned = new HashSet<>();
 
+    /** @param disabled claves {@code comerciante/intercambio} que cortó la auditoría de arbitraje */
     public TradeEngine(OfferSchedule schedule, PricingService pricing, StockService stock,
-                       Supplier<CurrencyAdapter> currency, ItemFactory items, Logger log) {
+                       Supplier<CurrencyAdapter> currency, ItemFactory items, Supplier<Set<String>> disabled,
+                       Logger log) {
         this.schedule = schedule;
         this.pricing = pricing;
         this.stock = stock;
         this.currency = currency;
         this.items = items;
+        this.disabled = disabled;
         this.log = log;
     }
 
@@ -45,7 +50,7 @@ public final class TradeEngine {
             int remaining = stock.remaining(visit, trade, customer.id());
             OptionalDouble price = pricing.price(visit, trade, customer);
             OfferState state;
-            if (broken(trade) || trade.price() != null && price.isEmpty()) {
+            if (disabled(visit, trade) || broken(trade) || trade.price() != null && price.isEmpty()) {
                 state = OfferState.BROKEN;
             } else if (price.orElse(0) > 0 && !currency.get().available()) {
                 state = OfferState.NO_CURRENCY;
@@ -60,9 +65,13 @@ public final class TradeEngine {
         return out;
     }
 
-    /** ¿Sigue ese comerciante ofreciendo ese intercambio, tal cual? No, si la rotación cambió o se recargó el YAML. */
+    /** ¿Sigue ese comerciante ofreciendo ese intercambio, tal cual? No, si la rotación cambió, se recargó el YAML o se cortó. */
     public boolean offered(TraderVisit visit, TradeDef trade) {
-        return schedule.trades(visit.trader()).contains(trade);
+        return schedule.trades(visit.trader()).contains(trade) && !disabled(visit, trade);
+    }
+
+    private boolean disabled(TraderVisit visit, TradeDef trade) {
+        return disabled.get().contains(TradeEdges.key(visit.trader(), trade));
     }
 
     /** Una sola vez por intercambio: avisar en cada apertura del menú llenaría la consola. */
