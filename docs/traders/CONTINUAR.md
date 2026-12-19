@@ -1,6 +1,6 @@
 # RPGRoll-Traders: cómo retomar el trabajo
 
-Punto de entrada para una sesión nueva. Actualizado el 2026-12-17. Si algo de aquí no cuadra con `git log`, manda git.
+Punto de entrada para una sesión nueva. Actualizado el 2026-12-19. Si algo de aquí no cuadra con `git log`, manda git.
 
 ## Dónde está
 
@@ -8,19 +8,32 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-17. Si algo de a
 |---|---|---|
 | 2, comercio | 0.1.0 | Hecha (`docs/traders/QA-fase2.md`) |
 | 3, aparición y cuerpos | 0.2.0 | Hecha, en `main` y GitHub (`f2f237da`); banco y cliente bien (`docs/traders/QA-fase3.md`) |
-| **4, stock, precios y arbitraje** | 0.3.0 | **Plan escrito, sin aprobar.** Nada programado |
+| **4, stock, precios y arbitraje** | 0.3.0 | **Programada (tareas 1 a 9), sin probar en un servidor.** Commits locales en `traders`, sin push |
 | 5 a 9 | 0.4 a 1.0 | Solo en la spec (§17) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
 
 ## Siguiente paso
 
-1. Preguntar a Sack si aprueba `docs/superpowers/plans/2026-12-17-traders-fase4-stock-precios.md`, sobre todo su lista de
-   decisiones.
-2. Con su OK, ejecutar las tareas 1 a 9 en orden, con la prueba primero y un commit local por tarea.
-3. Parar antes de la tarea 10 y pedir el OK para el jar de desarrollo.
+Tarea 10 de `docs/superpowers/plans/2026-12-17-traders-fase4-stock-precios.md`: pedir a Sack el OK para el jar de desarrollo
+y, con él, probar en el banco. Subir los commits a `github/traders` pide otro OK.
 
-Que exista este archivo no es permiso para programar, compilar ni subir nada.
+Que exista este archivo no es permiso para compilar ni subir nada.
+
+## Fase 4: lo que se decidió al programar
+
+Además de las decisiones del plan:
+
+- El bloque `stock` de un intercambio sustituye entero al del comerciante y tiene que decir su `scope`.
+- El tope de reventa usa siempre `max-discount`, no el descuento de cada jugador: si no, uno con carisma compraría barato para
+  que otro revendiera. Revender al mismo comerciante paga como mucho el 54 % del precio base.
+- Con `on-cycle: disable` se corta el último intercambio de cada vuelta, el que paga. Cada búsqueda parte de cero, así que
+  corregir el YAML y hacer `reload` lo devuelve. Las vueltas cortadas se siguen enseñando.
+- La búsqueda no mira los `UNIQUE`, los regalos, el combustible, el dinero que pida una estación de Crafting ni los
+  recipientes que devuelve una receta.
+
+Por comprobar en el banco: que las recetas de verdad no den avisos falsos, cuánto tarda en leerlas el hilo principal y la
+migración de una base de la 0.2.0 (esquema 2 a 3).
 
 ## Documentos
 
@@ -31,7 +44,7 @@ Que exista este archivo no es permiso para programar, compilar ni subir nada.
 ## Dónde y cómo trabajar
 
 - Worktree `E:\Dev\scratchpad\rpgroll-traders`, rama `traders`. Nunca en `E:\Dev\RPGRoll` (es `main`).
-- Pruebas: `./gradlew :traders:test --offline -q`. Al cerrar la fase 3: 214 del módulo y 4459 de todo el repositorio.
+- Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-19: 336 del módulo y 4581 de todo el repositorio.
 - Jar de desarrollo, con OK: `./gradlew :traders:assemble -Prpgroll.dev=true --offline -q`. Sale en `traders/build/libs/`.
   Se salta la licencia: nunca a producción ni a la tienda.
 - Todo en español. Sin subagentes. Sin líneas de atribución en los commits.

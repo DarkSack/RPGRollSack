@@ -2,8 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Estado:** escrito el 2026-12-17. **Pendiente de que Sack lo apruebe.** No programar antes. Para retomar el trabajo,
-empezar por `docs/traders/CONTINUAR.md`.
+**Estado:** aprobado por Sack el 2026-12-17 para las tareas 1 a 9 (commits locales, sin jar). Hechas el 2026-12-19. La
+tarea 10 pide su propio OK. Para retomar el trabajo, empezar por `docs/traders/CONTINUAR.md`.
 
 **Goal:** Cada comerciante tiene su propio stock, ofertas que rotan y precios que se mueven con la demanda, y el plugin
 avisa si la suma de intercambios, recetas y tiendas permite ganar dinero sin fin.
