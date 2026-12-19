@@ -10,11 +10,20 @@ caps:
   # Variantes vivas en total en un mundo.
   per-world: 400
 
+# Los mismos topes para las variantes de animales, aparte: no desaparecen solos y, contados juntos, una granja
+# dejaría la zona sin variantes hostiles. Las crías que heredan variante no miran el tope, pero sí cuentan.
+fauna:
+  per-chunk: 8
+  per-player: 24
+  per-family-per-world: 120
+  per-world: 400
+  max-modeled-near-player: 8
+
 # Una variante solo usa habilidades periódicas con un jugador a esta distancia (bloques).
 active-radius: 48
 # Criaturas que la tarea de habilidades periódicas procesa como máximo cada pasada (cada 10 ticks).
 max-mobs-per-tick: 40
-# Modelos FMM de variantes visibles como máximo cerca de un jugador; el resto usa el respaldo vanilla.
+# Modelos FMM de variantes hostiles visibles como máximo cerca de un jugador; el resto usa el respaldo vanilla.
 max-modeled-near-player: 12
 
 # Las habilidades PERIODIC se intentan cada tantos segundos (su cooldown va aparte).

@@ -56,7 +56,7 @@ public final class SpawnRuleEngine implements Listener {
     private BiPredicate<LivingEntity, VariantDefinition> fits = (entity, variant) -> true;
     private long applied;
 
-    /** @param replaces si una criatura de ese tipo puede salir como variante ({@code replace-vanilla} y {@code fauna}) */
+    /** @param replaces si una criatura de ese tipo puede salir como variante */
     public SpawnRuleEngine(VariantManager variants, Supplier<VanillaEntityCatalog> catalog, VariantApplier applier,
             VariantRuntime runtime, SpawnCaps caps, ExtraSpawnManager extraSpawns, SpawnContextFactory contexts,
             MobInstanceService instances, Predicate<String> replaces) {
@@ -146,8 +146,8 @@ public final class SpawnRuleEngine implements Listener {
         }
 
         Location at = entity.getLocation();
-        if (!caps.allows(VariantRuntime.chunkKey(at), at.getWorld().getName(), chosen.get().family(),
-                VariantRuntime.nearestPlayer(at))) {
+        if (!caps.allows(chosen.get().fauna(), VariantRuntime.chunkKey(at), at.getWorld().getName(),
+                chosen.get().family(), VariantRuntime.nearestPlayer(at))) {
             return Optional.empty();
         }
 
@@ -199,8 +199,8 @@ public final class SpawnRuleEngine implements Listener {
         }
 
         Location at = spot.get();
-        if (!caps.allows(VariantRuntime.chunkKey(at), at.getWorld().getName(), variant.get().family(),
-                VariantRuntime.nearestPlayer(at))) {
+        if (!caps.allows(variant.get().fauna(), VariantRuntime.chunkKey(at), at.getWorld().getName(),
+                variant.get().family(), VariantRuntime.nearestPlayer(at))) {
             return Optional.empty();
         }
 

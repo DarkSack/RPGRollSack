@@ -22,6 +22,17 @@ class PerformanceSettingsTest {
         assertEquals(12, s.perPlayer());
     }
 
+    @Test
+    void faunaHasItsOwnLimits() throws Exception {
+        assertEquals(new PerformanceSettings.Limits(8, 24, 120, 400, 8), PerformanceSettings.from(null).fauna());
+
+        YamlConfiguration config = new YamlConfiguration();
+        config.loadFromString("caps: {per-chunk: 3}\nfauna: {per-chunk: 5, max-modeled-near-player: 2}");
+        PerformanceSettings s = PerformanceSettings.from(config);
+        assertEquals(new PerformanceSettings.Limits(5, 24, 120, 400, 2), s.limits(true));
+        assertEquals(new PerformanceSettings.Limits(3, 12, 120, 400, 12), s.limits(false));
+    }
+
     /** Lo que antes estaba fijo en el código, con el mismo valor. */
     @Test
     void readsTheBehaviourLimits() throws Exception {

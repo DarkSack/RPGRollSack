@@ -79,6 +79,23 @@ class ModelCapTest {
         models.verify(() -> ModelsIntegration.ensureAttached(third, "mi_zombi", null), never());
     }
 
+    /** Cuatro vacas alrededor no dejan sin modelo al zombi que viene de noche, ni al revés. */
+    @Test
+    void animalModelsDoNotUseTheHostileOnes() {
+        VariantDefinition cow = mock(VariantDefinition.class);
+        MobModel model = mock(MobModel.class);
+        when(model.modelEngineId()).thenReturn("mi_zombi");
+        when(cow.model()).thenReturn(model);
+        when(cow.fauna()).thenReturn(true);
+        runtime.attachModel(zombie(1), cow);
+        runtime.attachModel(zombie(2), cow);
+        runtime.attachModel(zombie(10), variant);
+        runtime.attachModel(zombie(11), variant);
+        runtime.attachModel(zombie(12), variant);
+        runtime.attachModel(zombie(3), cow);
+        assertEquals(5, runtime.modeled().size());
+    }
+
     @Test
     void farFromPlayersThereIsNoModel() {
         Zombie far = zombie(200);

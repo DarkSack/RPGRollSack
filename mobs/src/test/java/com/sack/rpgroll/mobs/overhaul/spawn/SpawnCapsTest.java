@@ -36,6 +36,46 @@ class SpawnCapsTest {
         assertEquals(0, caps.count("world", "creeper"));
     }
 
+    /** Los animales no desaparecen solos: si contaran juntos, una granja dejaría el chunk sin hostiles. */
+    @Test
+    void aFullHerdLeavesRoomForHostiles() {
+        SpawnCaps caps = new SpawnCaps(PerformanceSettings.DEFAULTS);
+        UUID player = UUID.randomUUID();
+        for (int i = 0; i < 8; i++) {
+            assertTrue(caps.allows(true, 5L, "world", "cow", player));
+            caps.add(UUID.randomUUID(), true, 5L, "world", "cow", player);
+        }
+        assertFalse(caps.allows(true, 5L, "world", "cow", player));
+        assertTrue(caps.allows(false, 5L, "world", "creeper", player));
+        assertEquals(8, caps.count("world", "cow"));
+    }
+
+    @Test
+    void removeFreesTheRightGroup() {
+        SpawnCaps caps = new SpawnCaps(settings(1, 12));
+        UUID cow = UUID.randomUUID();
+        UUID creeper = UUID.randomUUID();
+        caps.add(cow, true, 5L, "world", "cow", null);
+        caps.add(creeper, false, 5L, "world", "creeper", null);
+        caps.remove(cow);
+        assertFalse(caps.allows(false, 5L, "world", "creeper", null));
+        caps.remove(creeper);
+        assertTrue(caps.allows(false, 5L, "world", "creeper", null));
+    }
+
+    @Test
+    void moveChunkKeepsTheGroup() {
+        SpawnCaps caps = new SpawnCaps(settings(1, 12));
+        UUID cow = UUID.randomUUID();
+        caps.add(cow, true, 5L, "world", "cow", null);
+        caps.moveChunk(cow, 6L);
+        assertTrue(caps.allows(false, 6L, "world", "creeper", null));
+        for (int i = 0; i < 7; i++) {
+            caps.add(UUID.randomUUID(), true, 6L, "world", "cow", null);
+        }
+        assertFalse(caps.allows(true, 6L, "world", "cow", null));
+    }
+
     @Test
     void perPlayerCountsNearest() {
         SpawnCaps caps = new SpawnCaps(settings(10, 1));
