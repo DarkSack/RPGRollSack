@@ -177,7 +177,8 @@ public final class SpawnRuleEngine implements Listener {
                 && VariantEligibility.playerNamed(entity.customName() != null, hasDefinition, hasVariant);
         EntitySupport support = types.support(entity.getType().name());
 
-        return VariantEligibility.eligible(tamed, playerNamed, hasDefinition, hasVariant, support);
+        return VariantEligibility.eligible(tamed, playerNamed, hasDefinition, hasVariant, support)
+                && !(types.protectRanching() && VariantEligibility.ranched(entity));
     }
 
     /**

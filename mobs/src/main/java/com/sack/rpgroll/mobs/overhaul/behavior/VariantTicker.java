@@ -73,7 +73,7 @@ public final class VariantTicker implements Runnable {
         caps.moveChunk(id, VariantRuntime.chunkKey(at));
 
         Optional<VariantDefinition> variant = runtime.variantOf(living);
-        if (variant.isEmpty()) {
+        if (variant.isEmpty() || runtime.releaseRanched(living)) {
             return;
         }
 

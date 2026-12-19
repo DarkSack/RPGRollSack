@@ -225,6 +225,7 @@ public class MobsPlugin extends JavaPlugin {
         protectedLand = new com.sack.rpgroll.mobs.overhaul.action.ProtectedLand(getLogger()::warning);
         tempBlocks = new com.sack.rpgroll.mobs.overhaul.action.TempBlocks(this, protectedLand);
         com.sack.rpgroll.mobs.overhaul.action.OverhaulActions.registerAll(actionRegistry, tempBlocks);
+        runtime.protectRanching(() -> vanillaCatalog.protectRanching());
         applier.traitHook(traits::onApply);
         applier.stripHook(traits::onStrip);
         applier.modelHook(runtime::attachModel);

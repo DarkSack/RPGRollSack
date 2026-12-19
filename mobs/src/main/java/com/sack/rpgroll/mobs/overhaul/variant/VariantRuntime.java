@@ -22,6 +22,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
@@ -38,6 +39,7 @@ public final class VariantRuntime implements Listener {
     private final Set<UUID> loaded = new HashSet<>();
     /** Con el modelo puesto, y si es de un animal. */
     private final Map<UUID, Boolean> modeled = new HashMap<>();
+    private BooleanSupplier protectRanching = () -> true;
     private Consumer<LivingEntity> trackHook = entity -> {
     };
     private BiConsumer<LivingEntity, Boolean> modelHook = (entity, modeled) -> {
@@ -47,6 +49,11 @@ public final class VariantRuntime implements Listener {
         this.variants = variants;
         this.applier = applier;
         this.caps = caps;
+    }
+
+    /** {@code protect-ranching} de vanilla-entities.yml. */
+    public void protectRanching(BooleanSupplier protectRanching) {
+        this.protectRanching = protectRanching;
     }
 
     /** Se llama al ponerle ({@code true}) o quitarle el modelo a una variante. */
@@ -146,13 +153,14 @@ public final class VariantRuntime implements Listener {
             return;
         }
 
+        if (releaseRanched(entity)) {
+            return;
+        }
+
         trackHook.accept(entity);
         Optional<VariantDefinition> variant = variants.get(id.get());
         if (variant.isEmpty()) {
-            applier.strip(entity);
-            loaded.remove(entity.getUniqueId());
-            modeled(entity, false, false);
-            caps.remove(entity.getUniqueId());
+            release(entity);
             return;
         }
 
@@ -162,6 +170,26 @@ public final class VariantRuntime implements Listener {
         Location at = entity.getLocation();
         caps.add(entity.getUniqueId(), variant.get().fauna(), chunkKey(at), at.getWorld().getName(),
                 variant.get().family(), nearestPlayer(at));
+    }
+
+    /**
+     * Un animal que pasó a ser de RPGRoll-Ranching deja de ser variante. Si ya llevaba el modelo de su raza,
+     * Ranching se lo vuelve a poner en su siguiente pasada.
+     */
+    public boolean releaseRanched(LivingEntity entity) {
+        if (!protectRanching.getAsBoolean() || !VariantEligibility.ranched(entity)) {
+            return false;
+        }
+        release(entity);
+        return true;
+    }
+
+    /** La deja vanilla y libera su hueco. */
+    public void release(LivingEntity entity) {
+        applier.strip(entity);
+        loaded.remove(entity.getUniqueId());
+        modeled(entity, false, false);
+        caps.remove(entity.getUniqueId());
     }
 
     /** Tras {@code /mobadmin reload}: revisa todas las variantes cargadas contra el contenido nuevo. */
