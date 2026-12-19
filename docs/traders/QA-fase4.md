@@ -73,7 +73,8 @@ se leen y los botones pintados enseñan su nombre y responden. Vistos: 50 oferta
 compra con el inventario lleno (avisa), buzón vacío y con dos envíos. Sin errores en la consola.
 
 Las flechas de página eran el ítem `arrow`, en diagonal y la misma para los dos lados. Desde ese mismo día cada una tiene su
-modelo (`items/menus/previous.json` y `next.json`), sin ver todavía en el cliente.
+modelo (`items/menus/previous.json` y `next.json`). Vistas en el cliente 26.3: cada una sale solo si hay página a ese lado y
+cambia de página al pulsarla.
 
 Sin probar: Vault sin Economy en esta versión, WorldGuard y `quote-tolerance` con un cambio de precio a mitad de la
 confirmación.
