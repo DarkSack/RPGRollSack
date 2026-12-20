@@ -396,7 +396,7 @@ def ember_frog():
 
 
 def geode_bat():
-    """En reposo cuelga cabeza abajo: un murciélago despierto no para quieto."""
+    """En reposo cuelga cabeza abajo: un murciélago despierto no para quieto. La cabeza no es un hueso h_: FMM lo orienta por su cuenta."""
     mats = {'fur': fur('#241838', '#4c3470', '#8464b0'), 'rock': skin('#343038', '#5c5864', '#8c8898'), 'arm': skin('#1c1428', '#3c2c54', '#644c84'), 'glass': material('crystal', ramp('#6c2cb4', '#b478f0', '#f8e8ff'), glow=8), 'ear': skin('#8c58a8', '#c894dc', '#f0d4fc'), 'eyes': eyes('#a03cf0', '#f4d0ff', glow=12)}
     head = [cube('skull', (0, 11, -0.6), (4.4, 3.8, 4), 'fur'), cube('snout', (0, 10.2, -2.9), (2, 1.6, 1), 'ear'), *twin(cube('eye', (1.2, 11.6, -2.7), (1, 1, 0.4), 'eyes')), *twin(cube('ear', (1.8, 14.2, -0.4), (2, 3.8, 0.9), 'fur', axis='z', angle=-16)), *twin(cube('ear_in', (1.8, 14, -0.9), (1.1, 2.6, 0.4), 'ear', axis='z', angle=-16))]
     body = [cube('chest', (0, 6.8, 0), (3.8, 5.4, 3), 'fur'), cube('geode', (0, 7, 1.6), (3.2, 4.2, 1.4), 'rock'), *spike('crystal', (0, 8, 2), 3, 1.4, 'glass', 'x', 62), *spike('crystal', (0.8, 6, 2), 2.2, 1.1, 'glass', 'x', 80),
@@ -406,13 +406,13 @@ def geode_bat():
     for m, s in sides:
         tip = Bone(f'tip_{m}', (7 * s, 9.6, 0.4), [cube('finger', (10 * s, 9.6, 0.4), (6.4, 0.9, 0.9), 'arm'), cube('pane', (9.4 * s, 7.2, 0.5), (4.6, 4.2, 0.5), 'glass'), cube('pane', (12 * s, 8, 0.5), (1.8, 2.6, 0.5), 'glass')])
         wings.append(Bone(f'wing_{m}', (1.8 * s, 9.2, 0.4), [cube('arm', (4.4 * s, 9.6, 0.4), (5.4, 1, 1), 'arm'), cube('pane', (4.4 * s, 6.6, 0.5), (5.2, 5.4, 0.5), 'glass'), cube('strut', (6.8 * s, 6.8, 0.5), (0.7, 5.4, 0.8), 'arm')], [tip]))
-    bones = [Bone('body', (0, 7.2, 0), body, [Bone('h_head', (0, 9.4, 0), head), *wings, Bone('tag_name', (0, 20, 0))])]
+    bones = [Bone('body', (0, 7.2, 0), body, [Bone('head', (0, 9.4, 0), head), *wings, Bone('tag_name', (0, 20, 0))])]
     beat = 0.4
     flight = {'body': {'pos': wave(beat, (0, 1, 0)), 'rot': fixed((24, 0, 0), beat)}, **{f'wing_{m}': {'rot': wave(beat, (0, 0, 48 * s))} for m, s in sides},
               **{f'tip_{m}': {'rot': wave(beat, (0, 0, 34 * s), phase=0.2)} for m, s in sides}}
-    roost = {'body': {'rot': wave(4.0, (2, 0, 2), base=(0, 0, 180))}, 'h_head': {'rot': wave(4.0, (0, 12, 0))},
+    roost = {'body': {'rot': wave(4.0, (2, 0, 2), base=(0, 0, 180))}, 'head': {'rot': wave(4.0, (0, 12, 0))},
              **{f'wing_{m}': {'rot': fixed((0, -82 * s, 0), 4.0), 'pos': fixed((0, 0, 2.4), 4.0)} for m, s in sides}, **{f'tip_{m}': {'rot': fixed((0, -158 * s, 0), 4.0)} for m, s in sides}}
-    return mob('geode_bat', bones, mats, (0.5, 0.9), density=2.0, idle=(4.0, roost), walk=(beat, flight), attack=(0.4, {'h_head': {'rot': [(0, (0, 0, 0)), (0.15, (30, 0, 0)), (0.4, (0, 0, 0))]}}))
+    return mob('geode_bat', bones, mats, (0.5, 0.9), density=2.0, idle=(4.0, roost), walk=(beat, flight), attack=(0.4, {'head': {'rot': [(0, (0, 0, 0)), (0.15, (30, 0, 0)), (0.4, (0, 0, 0))]}}))
 
 
 def squid(name, mats, mantle, arm, extra=(), tracks=None, idle=3.0, swim=1.2):

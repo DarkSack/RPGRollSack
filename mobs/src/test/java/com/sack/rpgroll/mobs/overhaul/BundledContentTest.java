@@ -42,6 +42,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** El contenido que trae el jar se carga con los lectores reales y es coherente. */
@@ -148,6 +149,17 @@ class BundledContentTest {
         for (VariantDefinition v : VARIANTS) {
             if (v.entityType().equals("ARMADILLO")) {
                 assertTrue(animations(v).contains(v.rules().animation("rolled")), v.id() + " no se enrolla");
+            }
+        }
+    }
+
+    /** FreeMinecraftModels orienta los huesos {@code h_} con la mirada: colgado, la cabeza se quedaba derecha. */
+    @Test
+    void hangingBatsTurnTheirHeadToo() throws Exception {
+        for (VariantDefinition v : VARIANTS) {
+            if (v.entityType().equals("BAT")) {
+                String model = Files.readString(RESOURCES.resolve("models/" + v.model().modelEngineId() + ".bbmodel"));
+                assertFalse(model.contains("\"name\": \"h_") || model.contains("\"name\":\"h_"), v.id());
             }
         }
     }
