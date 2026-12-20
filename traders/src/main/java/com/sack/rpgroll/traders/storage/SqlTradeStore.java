@@ -416,4 +416,79 @@ public final class SqlTradeStore implements TradeStore {
             return out;
         });
     }
+
+    @Override
+    public void saveContract(ContractRow r) {
+        write("el contrato " + r.contract() + " de " + r.player(), c -> {
+            try (PreparedStatement ps = c.prepareStatement(
+                    "DELETE FROM player_contract WHERE player = ? AND contract = ?")) {
+                ps.setString(1, r.player().toString());
+                ps.setString(2, r.contract());
+                ps.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO player_contract(player, contract, board, state,"
+                    + " accepted_at, deadline, closed_at) VALUES (?, ?, ?, ?, ?, ?, ?)")) {
+                ps.setString(1, r.player().toString());
+                ps.setString(2, r.contract());
+                ps.setString(3, r.board());
+                ps.setString(4, r.state().name());
+                ps.setLong(5, r.acceptedAt());
+                ps.setLong(6, r.deadline());
+                ps.setLong(7, r.closedAt());
+                ps.executeUpdate();
+            }
+            return null;
+        });
+    }
+
+    @Override
+    public List<ContractRow> allContracts() {
+        return read(c -> {
+            List<ContractRow> out = new ArrayList<>();
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT player, contract, board, state, accepted_at, deadline, closed_at FROM player_contract");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(new ContractRow(UUID.fromString(rs.getString(1)), rs.getString(2), rs.getString(3),
+                            ContractState.valueOf(rs.getString(4)), rs.getLong(5), rs.getLong(6), rs.getLong(7)));
+                }
+            }
+            return out;
+        });
+    }
+
+    @Override
+    public void saveReroll(RerollRow r) {
+        write("el sorteo de " + r.player() + " en " + r.board(), c -> {
+            try (PreparedStatement ps = c.prepareStatement("DELETE FROM board_reroll WHERE player = ? AND board = ?")) {
+                ps.setString(1, r.player().toString());
+                ps.setString(2, r.board());
+                ps.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement(
+                    "INSERT INTO board_reroll(player, board, day, times) VALUES (?, ?, ?, ?)")) {
+                ps.setString(1, r.player().toString());
+                ps.setString(2, r.board());
+                ps.setLong(3, r.day());
+                ps.setInt(4, r.count());
+                ps.executeUpdate();
+            }
+            return null;
+        });
+    }
+
+    @Override
+    public List<RerollRow> allRerolls() {
+        return read(c -> {
+            List<RerollRow> out = new ArrayList<>();
+            try (PreparedStatement ps = c.prepareStatement("SELECT player, board, day, times FROM board_reroll");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(new RerollRow(UUID.fromString(rs.getString(1)), rs.getString(2), rs.getLong(3),
+                            rs.getInt(4)));
+                }
+            }
+            return out;
+        });
+    }
 }

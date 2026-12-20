@@ -143,4 +143,27 @@ class SqlTradeStoreTest {
         assertEquals(Set.of(last, other), Set.copyOf(store.allReputation()));
         assertEquals(2, store.allReputation().size());
     }
+
+    @Test
+    void contractsAndRerollsSurviveReopenAndKeepOneRowEach() throws Exception {
+        UUID ana = new UUID(0, 1);
+        UUID bob = new UUID(0, 2);
+        store.saveContract(new ContractRow(ana, "saco_trigo_32", "campo", ContractState.ACTIVE, 1, 2, 0));
+        ContractRow done = new ContractRow(ana, "saco_trigo_32", "campo", ContractState.DONE, 1, 2, 3);
+        ContractRow other = new ContractRow(ana, "carga_pan_16", "mina", ContractState.ACTIVE, 1, 2, 0);
+        ContractRow bobs = new ContractRow(bob, "saco_trigo_32", "campo", ContractState.FAILED, 1, 2, 3);
+        store.saveContract(done);
+        store.saveContract(other);
+        store.saveContract(bobs);
+        store.saveReroll(new RerollRow(ana, "campo", 20_000, 1));
+        RerollRow second = new RerollRow(ana, "campo", 20_000, 2);
+        store.saveReroll(second);
+        store.flush();
+        db.close();
+        db = open();
+        store = new SqlTradeStore(db, LOG);
+        assertEquals(Set.of(done, other, bobs), Set.copyOf(store.allContracts()));
+        assertEquals(3, store.allContracts().size());
+        assertEquals(List.of(second), store.allRerolls());
+    }
 }

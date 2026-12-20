@@ -1,6 +1,8 @@
 package com.sack.rpgroll.traders.fakes;
 
+import com.sack.rpgroll.traders.storage.ContractRow;
 import com.sack.rpgroll.traders.storage.ReputationRow;
+import com.sack.rpgroll.traders.storage.RerollRow;
 import com.sack.rpgroll.traders.spawn.TraderInstance;
 import com.sack.rpgroll.traders.storage.DemandRow;
 import com.sack.rpgroll.traders.storage.JournalRow;
@@ -29,6 +31,8 @@ public final class MemoryTradeStore implements TradeStore {
     public final Map<UUID, TraderInstance> instances = new java.util.LinkedHashMap<>();
     public final Map<String, DemandRow> demand = new LinkedHashMap<>();
     public final Map<String, ReputationRow> reputation = new LinkedHashMap<>();
+    public final Map<String, ContractRow> contracts = new LinkedHashMap<>();
+    public final Map<String, RerollRow> rerolls = new LinkedHashMap<>();
     public boolean down;
     private long nextMail = 1;
 
@@ -130,5 +134,25 @@ public final class MemoryTradeStore implements TradeStore {
     @Override
     public List<ReputationRow> allReputation() {
         return List.copyOf(reputation.values());
+    }
+
+    @Override
+    public void saveContract(ContractRow row) {
+        contracts.put(row.player() + "|" + row.contract(), row);
+    }
+
+    @Override
+    public List<ContractRow> allContracts() {
+        return List.copyOf(contracts.values());
+    }
+
+    @Override
+    public void saveReroll(RerollRow row) {
+        rerolls.put(row.player() + "|" + row.board(), row);
+    }
+
+    @Override
+    public List<RerollRow> allRerolls() {
+        return List.copyOf(rerolls.values());
     }
 }

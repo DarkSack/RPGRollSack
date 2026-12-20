@@ -16,8 +16,6 @@ import com.sack.rpgroll.traders.pricing.Quote;
 import com.sack.rpgroll.traders.pricing.QuoteBook;
 import com.sack.rpgroll.traders.reputation.ReputationService;
 import com.sack.rpgroll.traders.stock.StockService;
-import com.sack.rpgroll.traders.storage.JournalRow;
-import com.sack.rpgroll.traders.storage.JournalState;
 import com.sack.rpgroll.traders.storage.TradeStore;
 import org.bukkit.inventory.ItemStack;
 
@@ -36,8 +34,7 @@ import java.util.logging.Logger;
 
 /**
  * Ejecuta un intercambio de forma atómica (§5 de la spec), todo en el hilo principal y en la misma llamada:
- * presupuesto → comprobar → diario PENDING → cobrar ítems y dinero → TAKEN → entregar → COMMITTED. Si el dinero
- * falla se devuelven los ítems (ROLLED_BACK); si la entrega falla, el resultado va al buzón (MAILED).
+ * presupuesto → comprobar → {@link Exchange} (diario, cobrar y entregar).
  */
 public final class TradeTransactionService {
 
@@ -51,10 +48,9 @@ public final class TradeTransactionService {
     private final QuoteBook quotes;
     private CurrencyAdapter currency;
     private final ItemFactory items;
-    private final ItemCodec codec;
-    private final Clock clock;
     private final double quoteTolerance;
     private final Mailbox mailbox;
+    private final Exchange exchange;
     private final Set<UUID> inFlight = new HashSet<>();
 
     /** @param quoteTolerance cuánto puede moverse el precio desde que se vio, en fracción (0.02 = 2 %) */
@@ -70,16 +66,21 @@ public final class TradeTransactionService {
         this.quotes = quotes;
         this.currency = currency;
         this.items = items;
-        this.codec = codec;
-        this.clock = clock;
         this.quoteTolerance = quoteTolerance;
         this.mailbox = new Mailbox(store, currency, codec, clock);
+        this.exchange = new Exchange(store, mailbox, currency, codec, clock);
     }
 
     /** La moneda se elige un tick después de arrancar. */
     public void currency(CurrencyAdapter currency) {
         this.currency = currency;
         this.mailbox.currency(currency);
+        this.exchange.currency(currency);
+    }
+
+    /** Cobrar y entregar, para los contratos. */
+    public Exchange exchange() {
+        return exchange;
     }
 
     /** El buzón que usa este servicio (el plugin lo comparte con el menú y el reconciliador). */
@@ -177,7 +178,7 @@ public final class TradeTransactionService {
         if (hasMoney && buying) {
             CurrencyResult funds = currency.check(player, currencyId, price);
             if (funds != CurrencyResult.SUCCESS) {
-                return unpaid(funds);
+                return Exchange.unpaid(funds);
             }
         }
         List<ItemStack> results = new ArrayList<>();
@@ -192,76 +193,7 @@ public final class TradeTransactionService {
             return TradeOutcome.NO_SPACE;
         }
 
-        // 3. Diario.
-        UUID tx = UUID.randomUUID();
-        long now = clock.millis();
-        String description = "traders:" + trader.id() + ":" + trade.id() + ":" + tx;
-        JournalRow row = new JournalRow(tx, player, trader.id(), trade.id(), JournalState.PENDING, new byte[0],
-                codec.encode(results), currencyId, hasMoney ? (buying ? price : -price) : 0, now, now);
-        store.saveJournal(row);
-
-        // 4. Cobrar: primero los ítems (apuntando las pilas exactas), luego el dinero.
-        List<ItemStack> taken = new ArrayList<>();
-        try {
-            for (Map.Entry<ItemRef, Integer> c : costs.entrySet()) {
-                taken.addAll(inv.take(c.getKey(), c.getValue()));
-            }
-            row = row.withTaken(codec.encode(taken), clock.millis());
-            if (hasMoney) {
-                CurrencyResult paid = buying
-                        ? currency.withdraw(player, currencyId, price, true, description)
-                        : currency.deposit(player, currencyId, price, false, description);
-                if (paid != CurrencyResult.SUCCESS) {
-                    giveBack(player, inv, taken, "devolución: falló el cobro de " + tx);
-                    store.saveJournal(row.withState(JournalState.ROLLED_BACK, clock.millis()));
-                    return unpaid(paid);
-                }
-            }
-        } catch (RuntimeException e) {
-            LOG.log(Level.SEVERE, "Fallo al cobrar el intercambio " + tx + "; se devuelve lo quitado", e);
-            giveBack(player, inv, taken, "devolución: error al cobrar " + tx);
-            store.saveJournal(row.withState(JournalState.ROLLED_BACK, clock.millis()));
-            return TradeOutcome.DISABLED;
-        }
-        row = row.withState(JournalState.TAKEN, clock.millis());
-        store.saveJournal(row);
-
-        // 5. Entregar y descontar usos.
-        stock.consume(visit, trade, player, 1);
-        List<ItemStack> leftover;
-        try {
-            leftover = inv.give(results);
-        } catch (RuntimeException e) {
-            LOG.log(Level.SEVERE, "Fallo al entregar el intercambio " + tx + "; va al buzón", e);
-            leftover = results;
-        }
-        if (!leftover.isEmpty()) {
-            mailbox.post(player, leftover, null, 0, "entrega pendiente de " + tx);
-            store.saveJournal(row.withState(JournalState.MAILED, clock.millis()));
-            return TradeOutcome.MAILED;
-        }
-        store.saveJournal(row.withState(JournalState.COMMITTED, clock.millis()));
-        return TradeOutcome.SUCCESS;
-    }
-
-    private static TradeOutcome unpaid(CurrencyResult why) {
-        return why == CurrencyResult.INSUFFICIENT_FUNDS
-                ? TradeOutcome.INSUFFICIENT_FUNDS : TradeOutcome.ECONOMY_UNAVAILABLE;
-    }
-
-    /** Devuelve lo quitado; lo que no quepa (o si devolver falla) va al buzón. */
-    private void giveBack(UUID player, TradeInventory inv, List<ItemStack> taken, String reason) {
-        if (taken.isEmpty()) {
-            return;
-        }
-        List<ItemStack> leftover;
-        try {
-            leftover = inv.give(taken);
-        } catch (RuntimeException e) {
-            leftover = taken;
-        }
-        if (!leftover.isEmpty()) {
-            mailbox.post(player, leftover, null, 0, reason);
-        }
+        return exchange.run(new Exchange.Deal(player, trader.id(), trade.id(), costs, results, currencyId,
+                hasMoney ? (buying ? price : -price) : 0), inv, () -> stock.consume(visit, trade, player, 1));
     }
 }

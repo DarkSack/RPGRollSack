@@ -53,4 +53,14 @@ public interface TradeStore {
     void saveReputation(ReputationRow row);
 
     List<ReputationRow> allReputation();
+
+    /** Una fila por jugador y encargo: la de la última vez que lo aceptó. */
+    void saveContract(ContractRow row);
+
+    List<ContractRow> allContracts();
+
+    /** Una fila por jugador y tablero: la del último día que sorteó. */
+    void saveReroll(RerollRow row);
+
+    List<RerollRow> allRerolls();
 }
