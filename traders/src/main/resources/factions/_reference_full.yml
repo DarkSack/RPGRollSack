@@ -1,0 +1,13 @@
+# Referencia completa de una facción. Los archivos que empiezan con "_" no se cargan como contenido: copia este a otro
+# nombre y cámbiale el id. Se recarga con /rpgtraders reload. Los niveles y cómo se ganan puntos están en reputation.yml.
+
+# Id único, en minúsculas. Es el que ponen los comerciantes en faction:. No puede ser el id de un comerciante.
+id: ejemplo_completo
+
+# Nombre que se ve en el menú de reputación. Admite colores con &.
+display-name: "&6Facción de ejemplo"
+
+# Facción de RPGRoll-Ascension a la que pertenece (opcional): es el id de dentro de su archivo (el Reino es kingdom). Lo
+# que se gana aquí se suma también allí; al revés no. El descuento de la facción lo pone entonces Ascension, con el
+# price-discount de sus rangos. Sin RPGRoll-Ascension, o si no existe allí, cuenta el de reputation.yml.
+ascension-faction: kingdom

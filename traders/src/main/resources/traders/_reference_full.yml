@@ -11,28 +11,46 @@ display-name: "&6Comerciante de ejemplo"
 # Para ordenar menús: goblin, oficio o especial.
 category: oficio
 
-# Facción a la que pertenece (opcional). La reputación llega en una versión posterior.
+# Facción a la que pertenece (opcional): el id de un archivo de factions/. Parte de los puntos que se ganan o se pierden
+# con este comerciante cuentan también para ella, su descuento se suma, y si el jugador es hostil para la facción, este
+# comerciante tampoco trata con él. Los niveles están en reputation.yml.
 faction: gremio_subterraneo
 
-# Nivel del comerciante, 1 o más.
+# Nivel del comerciante, 1 o más. Su multiplicador de precios está en economy.yml (levels).
 level: 1
 
-# Frases. {player} es el nombre del jugador.
+# Frases. {player} es el nombre del jugador. greet: al abrir la tienda. hostile: en lugar de abrirla, a quien tiene un nivel
+# cerrado con él o con su facción.
 dialogue:
   greet: ["&7Bienvenido, {player}."]
   hostile: ["&cVete de aquí."]
 
 stock:
   # PLAYER: cada jugador tiene sus propios usos con este comerciante.
-  # TRADER: todos los jugadores comparten los usos.
-  # GLOBAL: todavía funciona igual que TRADER.
+  # TRADER: los jugadores comparten los usos, y cada comerciante puesto en el mundo tiene los suyos.
+  # GLOBAL: los usos de cada intercambio son uno solo para todo el servidor, lo ofrezca quien lo ofrezca.
   scope: PLAYER
-  # Cada cuánto se reponen los usos, contando desde el primer uso: 30s, 120m, 2h, 1d.
-  # Sin esta línea no se reponen solos (solo con /rpgtraders restock).
-  restock: { every: 120m }
+  # Cuándo se reponen los usos. Solo una de estas formas:
+  #   every: 120m            cada tanto, contando desde el primer uso (30s, 120m, 2h, 1d)
+  #   at: "06:00"            a esa hora del reloj del servidor
+  #   min: 2h, max: 6h       tras un rato al azar entre los dos
+  # amount: cuántos usos vuelven cada vez. Sin él, o con 0, todos.
+  # Sin restock no se reponen solos (solo con /rpgtraders restock).
+  restock: { every: 120m, amount: 0 }
+  # Intercambios al día que puede hacer cada jugador con este comerciante, sumándolos todos. 0 = sin límite.
+  per-day: 0
 
 # Intercambios que ofrece, por id de la carpeta trades/. Un id que no existe se salta con un aviso.
 trades: [cave_goblin_iron, blacksmith_pickaxe]
+
+# Además de los de arriba, unos cuantos de esta lista que van cambiando (opcional). Todos los jugadores ven los mismos, y
+# no cambian al reiniciar.
+rotation:
+  pool: [farmer_carrot, farmer_potato, farmer_beetroot, farmer_bread]
+  # Cuántos se ofrecen a la vez.
+  show: 2
+  # Cada cuánto cambian. Con 1d, a medianoche del reloj del servidor.
+  every: 1d
 
 # Cómo se ve en el mundo:
 #   villager:<profesión>  un aldeano (none, farmer, toolsmith, mason, librarian...)
@@ -76,6 +94,7 @@ spawn:
   weather: [CLEAR]                    # CLEAR, RAIN, THUNDER
   permission: mi.permiso              # lo tiene que tener el jugador al que se le aparece
   min-players: 1                      # jugadores conectados
+  faction-reputation: known           # nivel mínimo con la facción del comerciante (necesita faction)
 
   # Solo con type SUMMONED: el ítem que lo llama (se gasta) y cada cuánto puede usarlo cada jugador.
   summon:

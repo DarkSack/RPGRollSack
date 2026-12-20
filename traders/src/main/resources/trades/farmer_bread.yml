@@ -1,0 +1,12 @@
+id: farmer_bread
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:bread
+    amount: 16
+max-uses: 4
+rarity: common
+price:
+  base: 40
+  min: 24
+  max: 80
+special: { chance: 0.15, discount: 0.20, duration: 6h }

@@ -1,21 +1,32 @@
 package com.sack.rpgroll.traders.gui;
 
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.common.price.Prices;
+import com.sack.rpgroll.traders.arbitrage.ArbitrageAudit;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.item.ItemMatcher;
 import com.sack.rpgroll.traders.item.PlayerTradeInventory;
+import com.sack.rpgroll.traders.model.FactionDef;
+import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.pricing.Customer;
+import com.sack.rpgroll.traders.pricing.PricingService;
 import com.sack.rpgroll.traders.pricing.QuoteBook;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
+import com.sack.rpgroll.traders.reputation.ReputationService;
+import com.sack.rpgroll.traders.reputation.Target;
 import com.sack.rpgroll.traders.spawn.TraderSpawnService;
 import com.sack.rpgroll.traders.stock.StockService;
 import com.sack.rpgroll.traders.storage.TradeStore;
 import com.sack.rpgroll.traders.trade.Mailbox;
+import com.sack.rpgroll.traders.trade.OfferSchedule;
 import com.sack.rpgroll.traders.trade.TradeEngine;
 import com.sack.rpgroll.traders.trade.TradeTransactionService;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
@@ -24,12 +35,31 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /** Lo que necesitan los menús y el comando. {@code main} ejecuta en el hilo principal. */
-public record TradersServices(TraderRegistry registry, TradeEngine engine, StockService stock, QuoteBook quotes,
+public record TradersServices(TraderRegistry registry, TradeEngine engine, OfferSchedule schedule,
+                              PricingService pricing, StockService stock, QuoteBook quotes,
                               TradeTransactionService transactions, Mailbox mailbox, ItemMatcher matcher,
                               ItemFactory items, LangManager lang, TradeStore store,
-                              Supplier<CurrencyAdapter> currency, TraderSpawnService spawns, Executor main) {
+                              Supplier<CurrencyAdapter> currency, TraderSpawnService spawns, ArbitrageAudit audit,
+                              ReputationService reputation, Executor main) {
 
     private static final Logger LOG = Logger.getLogger("RPGRoll-Traders");
+
+    /** El jugador, con su descuento (trato con el comerciante y con su facción, y carisma) y el sitio donde está. */
+    public Customer customer(Player player, TraderDef trader) {
+        return new Customer(player.getUniqueId(), reputation.discount(player.getUniqueId(), trader)
+                + Prices.discount(player, reputation.priceFaction(trader)), player.getLocation());
+    }
+
+    /** Con un decimal como mucho, y sin él si sobra. */
+    public static String number(double n) {
+        return BigDecimal.valueOf(n).setScale(1, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+    }
+
+    /** El nombre con sus colores; el id si ya no existe. */
+    public String name(Target target) {
+        return (target.kind() == Target.Kind.TRADER ? registry.trader(target.id()).map(TraderDef::displayName)
+                : registry.faction(target.id()).map(FactionDef::displayName)).orElse(target.id());
+    }
 
     /** Cuando responda la base de datos, sigue en el hilo principal; si falla, lo apunta y avisa a {@code who}. */
     public <T> void whenLoaded(CompletableFuture<T> read, CommandSender who, Consumer<T> then) {

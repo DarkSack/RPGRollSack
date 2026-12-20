@@ -20,21 +20,54 @@ result:
   - item: minecraft:emerald
     amount: 2
 
-# Usos antes de agotarse (por jugador o por comerciante, según su stock.scope). 0 = sin límite.
+# Usos antes de agotarse (por jugador, por comerciante o en todo el servidor, según stock.scope). 0 = sin límite.
 max-uses: 5
 
-# Rareza del producto (de momento solo informativa).
+# Rareza del producto. Su multiplicador de precios está en economy.yml (rarities).
 rarity: common
 
-# REPEATABLE, UNIQUE, RANDOM o UNLOCKABLE. De momento todos funcionan como REPEATABLE.
+# REPEATABLE: tantas veces como deje el stock.
+# UNIQUE: una sola vez por jugador, para siempre y con cualquier comerciante que lo ofrezca.
+# UNLOCKABLE: como REPEATABLE, pero ni siquiera se ve hasta cumplir lo que pide requires. Con los demás tipos, lo bloqueado
+# sale en gris y dice qué falta.
+# RANDOM todavía funciona como REPEATABLE (para que salga solo a veces, usa rotation en el comerciante).
 kind: REPEATABLE
+
+# Lo que hace falta para poder hacerlo (opcional); tienen que cumplirse todas las que pongas.
+#   reputation          nivel mínimo con el comerciante (los ids están en reputation.yml)
+#   faction-reputation  nivel mínimo con la facción del comerciante
+#   permission          un permiso
+requires: { reputation: neutral, faction-reputation: known, permission: mi.permiso }
+
+# Puntos de reputación que da o quita cada vez, además de los normales de reputation.yml (opcional). Cada clave es un
+# comerciante o una facción: aquí, a la herrera le sienta mal que compres esto.
+reputation: { blacksmith: -2 }
+
+# Stock propio de este intercambio (opcional). Sustituye entero al del comerciante, así que scope es obligatorio. Las
+# claves son las mismas que en stock de traders/_reference_full.yml; aquí per-day cuenta solo este intercambio.
+stock:
+  scope: GLOBAL
+  restock: { at: "06:00", amount: 2 }
+  per-day: 1
 
 # Dinero, opcional. Con SELL_TO_PLAYER el jugador lo paga además de los costs; con BUY_FROM_PLAYER lo cobra.
 # Necesita RPGRoll-Economy o Vault con un plugin de economía; si no hay ninguno, el intercambio sale desactivado.
 price:
   # Moneda de RPGRoll-Economy. Sin esta línea, la moneda por defecto. Con Vault se ignora.
   currency: gold
+  # Precio de partida. Sobre él cuentan la rareza, el nivel, la demanda, el stock que queda, el trato con el comerciante y
+  # su facción (reputation.yml), el carisma del jugador y las ofertas (economy.yml). Nunca paga por algo más de lo que cobra
+  # él mismo por venderlo.
   base: 40
   # El precio nunca baja de min ni sube de max.
   min: 20
   max: 80
+  # Producto del mercado de RPGRoll-Economy que da el precio en lugar de base (opcional). Si no existe o Economy no está,
+  # se usa base. market-units: cuántas unidades de ese producto vale un intercambio; con un solo ítem, sin esta línea es
+  # su cantidad.
+  market: DIAMOND
+  market-units: 2
+
+# Oferta, opcional y solo con price: cada duration hay chance (0 a 1) de que salga con discount (0.20 = 20 % a favor del
+# jugador: más barato si compra, mejor pagado si vende).
+special: { chance: 0.15, discount: 0.20, duration: 6h }

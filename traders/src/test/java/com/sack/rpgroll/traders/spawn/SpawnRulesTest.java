@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sack.rpgroll.traders.model.SpawnConditions;
 import com.sack.rpgroll.traders.fakes.Spawns;
 import com.sack.rpgroll.traders.model.SpawnConditions.HourRange;
 import com.sack.rpgroll.traders.model.SpawnConditions.Weather;
@@ -22,7 +23,8 @@ import java.util.UUID;
 class SpawnRulesTest {
 
     static final SpawnContext HERE = new SpawnContext("world", "NORMAL", "minecraft:plains",
-            Set.of("minecraft:village_plains"), 1000, DayOfWeek.MONDAY, Weather.CLEAR, 2, "vip"::equals);
+            Set.of("minecraft:village_plains"), 1000, DayOfWeek.MONDAY, Weather.CLEAR, 2, "vip"::equals,
+            (faction, level) -> faction.equals("gremio") && level.equals("known"));
 
     static boolean allowed(String conditions) {
         return SpawnRules.allowed(Spawns.trader("a", "type: WANDERING, " + conditions).spawn().conditions(), HERE);
@@ -88,5 +90,14 @@ class SpawnRulesTest {
         assertTrue(SpawnRules.withinLimits(List.of(at("other", 0, 9)), s, "world", 0, 0));
         assertFalse(SpawnRules.withinLimits(List.of(at("world", 500, 9), at("world", 900, 9)), s, "world", 0, 0));
         assertFalse(SpawnRules.withinLimits(List.of(at("o", 0, 9), at("p", 0, 9), at("q", 0, 9)), s, "world", 0, 0));
+    }
+
+    @Test
+    void theFactionHasToKnowThePlayer() {
+        for (String level : List.of("known", "allied")) {
+            SpawnConditions c = new SpawnConditions(Set.of(), Set.of(), Set.of(), Set.of(), null, null, 15, null,
+                    Set.of(), Set.of(), null, 0, new SpawnConditions.FactionNeed("gremio", level));
+            assertEquals(level.equals("known"), SpawnRules.allowed(c, HERE), level);
+        }
     }
 }

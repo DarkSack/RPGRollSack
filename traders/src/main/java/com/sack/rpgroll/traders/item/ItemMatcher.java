@@ -53,6 +53,22 @@ public final class ItemMatcher {
         return s -> !isEmpty(s) && p.test(s);
     }
 
+    /** Qué es esa pila, con las mismas reglas; vacío si lleva datos que aquí no se saben leer. */
+    public static Optional<ItemRef> ref(ItemStack stack) {
+        if (isEmpty(stack)) {
+            return Optional.empty();
+        }
+        if (PaymentItems.isPlain(stack)) {
+            return Optional.of(vanilla(stack.getType()));
+        }
+        return Optional.ofNullable(stack.getItemMeta().getPersistentDataContainer()
+                .get(ITEMS_ID, PersistentDataType.STRING)).map(id -> new ItemRef("item", id));
+    }
+
+    public static ItemRef vanilla(Material material) {
+        return new ItemRef("minecraft", material.name().toLowerCase(Locale.ROOT));
+    }
+
     /** Hueco vacío. Sin {@code Material.isAir()}, que consulta el registro del servidor. */
     static boolean isEmpty(ItemStack s) {
         if (s == null || s.getAmount() <= 0) {

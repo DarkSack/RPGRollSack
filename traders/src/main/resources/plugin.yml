@@ -1,18 +1,19 @@
 name: RPGRoll-Traders
-version: 0.2.0
+version: 0.4.0
 main: com.sack.rpgroll.traders.TradersPlugin
 api-version: "26.1.1"
 author: Sack
 description: Comerciantes, intercambios con stock y buzón, de un clic
 depend: [RPGRoll-Lib]
-softdepend: [RPGRoll-Economy, Vault, RPGRoll-Items, RPGRoll-NPCs, RPGRoll-Mobs, FreeMinecraftModels]
+softdepend: [SackResourcePack, RPGRoll-Economy, Vault, RPGRoll-Items, RPGRoll-NPCs, RPGRoll-Mobs, RPGRoll-Ascension, RPGRoll-Quests,
+  FreeMinecraftModels]
 # El driver de MariaDB solo se usa con storage.type: mysql; SQLite ya viene con Paper.
 libraries:
   - "org.mariadb.jdbc:mariadb-java-client:3.5.11"
 
 permissions:
   rpgtraders.use:
-    description: Usar los comerciantes, el buzón y el historial con /rpgtraders
+    description: Usar los comerciantes, el buzón, la reputación y el historial con /rpgtraders
     default: true
   rpgtraders.admin.*:
     description: Todas las herramientas de administración
@@ -22,6 +23,7 @@ permissions:
       rpgtraders.admin.spawn: true
       rpgtraders.admin.restock: true
       rpgtraders.admin.audit: true
+      rpgtraders.admin.setreputation: true
       rpgtraders.admin.reload: true
   rpgtraders.admin.open:
     description: Abrir un comerciante a un jugador (lo usan los NPC de RPGRoll-NPCs)
@@ -33,7 +35,10 @@ permissions:
     description: Reponer un comerciante o todos
     default: op
   rpgtraders.admin.audit:
-    description: Ver una transacción del diario
+    description: Ver una transacción del diario y buscar vueltas con ganancia
+    default: op
+  rpgtraders.admin.setreputation:
+    description: Cambiar la reputación de un jugador con un comerciante o una facción
     default: op
   rpgtraders.admin.reload:
     description: Recargar comerciantes, idioma y ajustes

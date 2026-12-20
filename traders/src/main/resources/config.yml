@@ -1,8 +1,14 @@
-# Ajustes de RPGRoll-Traders. /rpgtraders reload vuelve a leer el idioma, los comerciantes y los intercambios;
-# la base de datos y los tiempos de abajo piden reiniciar.
+# Ajustes de RPGRoll-Traders. /rpgtraders reload vuelve a leer el idioma, los menús, los comerciantes y los intercambios;
+# los precios (economy.yml) y la aparición; la base de datos y los valores de abajo piden reiniciar.
 
 # Idioma de los mensajes: es, en o pt_BR (archivos en lang/).
 language: es
+
+# Menús dibujados del paquete de recursos.
+# auto = los fondos que trae el jar, si SackResourcePack está instalado (si no, menús de cofre normales).
+# "" = menús de cofre normales. Otro valor = el prefijo de otro paquete (por ejemplo "sackito:menus").
+menus:
+  pack: auto
 
 # Base de datos: sqlite (un archivo) o mysql (MySQL o MariaDB).
 # Una base por servidor; no compartirla entre servidores (con MySQL, un `database` distinto en cada uno).
@@ -17,10 +23,11 @@ storage:
     user: root
     password: ""
 
-# (Estos tres tiempos se leen al arrancar: cambiarlos pide reiniciar.)
+# (Estos tres valores se leen al arrancar: cambiarlos pide reiniciar.)
 # Segundos que vale el precio que ve el jugador al elegir la cantidad. Pasado ese tiempo hay que volver a elegir.
 quote-ttl-seconds: 30
-# Diferencia de precio que se acepta entre lo que vio el jugador y lo que cuesta al confirmar (0.0 = ninguna).
-quote-tolerance: 0.0
+# Cuánto puede haber cambiado el precio entre que el jugador lo ve y confirma, en fracción: 0.02 = 2 %. Se cobra
+# siempre el que vio. Si cambió más, se le enseña el nuevo. Con 0.0, cualquier cambio obliga a confirmar otra vez.
+quote-tolerance: 0.02
 # Segundos que se aparta el stock mientras el jugador tiene abierta la confirmación.
 reserve-seconds: 15

@@ -12,21 +12,24 @@ import java.util.List;
 /** Lo que espera en el buzón y un botón para recogerlo todo. */
 public final class MailboxMenu extends InventoryGUI {
 
+    static final String ID = "mailbox";
     static final int BACK = 45;
     static final int COLLECT = 49;
 
     private final TradersServices s;
 
     public MailboxMenu(Player player, TradersServices s) {
-        super(player, s.lang().component("mailbox.title"), 54);
+        super(player, TradersMenus.skin().title(ID, s.lang().component("mailbox.title")), 54);
         this.s = s;
     }
 
     @Override
     public void build() {
         clear();
-        setItem(BACK, MenuIcons.icon(Material.ARROW, s.lang().component("hub.back"), List.of()));
-        setItem(COLLECT, MenuIcons.icon(Material.HOPPER, s.lang().component("mailbox.collect"), List.of()));
+        setItem(BACK, TradersMenus.skin().button(
+                MenuIcons.icon(Material.ARROW, s.lang().component("hub.back"), List.of())));
+        setItem(COLLECT, TradersMenus.skin().button(
+                MenuIcons.icon(Material.HOPPER, s.lang().component("mailbox.collect"), List.of())));
         s.whenLoaded(s.mailbox().pending(player.getUniqueId()), player, this::show);
     }
 

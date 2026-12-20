@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sack.rpgroll.traders.model.SpawnConditions;
 import com.sack.rpgroll.traders.model.BodyDef;
 import com.sack.rpgroll.traders.model.SpawnConditions.HourRange;
 import com.sack.rpgroll.traders.model.SpawnConditions.Weather;
@@ -117,5 +118,16 @@ class SpawnParserTest {
         assertTrue(SpawnType.UNDERGROUND.natural());
         assertFalse(SpawnType.TEMPORARY.natural());
         assertFalse(SpawnType.DUNGEON.supported());
+    }
+
+    @Test
+    void factionReputationNeedsAFaction() throws Exception {
+        String spawn = "spawn: {type: WANDERING, faction-reputation: Known}\n";
+        assertEquals(new SpawnConditions.FactionNeed("gremio", "known"),
+                trader("faction: Gremio\n" + spawn).spawn().conditions().factionNeed());
+        assertEquals("gremio", trader("faction: Gremio\n").faction());
+        assertNull(trader("faction: gremio\nspawn: {type: WANDERING}\n").spawn().conditions().factionNeed());
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> trader(spawn));
+        assertTrue(e.getMessage().startsWith("x:") && e.getMessage().contains("faction-reputation"), e.getMessage());
     }
 }

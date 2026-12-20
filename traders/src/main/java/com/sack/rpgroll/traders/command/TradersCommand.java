@@ -1,7 +1,14 @@
 package com.sack.rpgroll.traders.command;
 
+import com.sack.rpgroll.traders.arbitrage.ArbitrageAudit;
+import com.sack.rpgroll.traders.arbitrage.Cycle;
+import com.sack.rpgroll.traders.arbitrage.CycleText;
 import com.sack.rpgroll.traders.gui.TradersServices;
+import com.sack.rpgroll.traders.model.FactionDef;
+import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.registry.ReputationSettings;
+import com.sack.rpgroll.traders.reputation.Target;
 import com.sack.rpgroll.traders.storage.JournalRow;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -22,8 +29,9 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
- * {@code /rpgtraders}: {@code menu} e {@code history} para el jugador; {@code open}, {@code spawn},
- * {@code despawn}, {@code restock}, {@code audit} y {@code reload} para admins. Lo de todos los días se hace desde el menú, no escribiendo.
+ * {@code /rpgtraders}: {@code menu}, {@code reputation} e {@code history} para el jugador; {@code open}, {@code spawn},
+ * {@code despawn}, {@code restock}, {@code audit}, {@code setreputation} y {@code reload} para admins. Lo de todos los
+ * días se hace desde el menú, no escribiendo.
  */
 public final class TradersCommand implements CommandExecutor, TabCompleter {
 
@@ -33,11 +41,14 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
 
         void hub(Player player);
 
+        void reputation(Player player);
+
         void history(Player player);
     }
 
-    private static final List<String> PLAYER = List.of("menu", "history");
-    private static final List<String> ADMIN = List.of("open", "spawn", "despawn", "restock", "audit", "reload");
+    private static final List<String> PLAYER = List.of("menu", "reputation", "history");
+    private static final List<String> ADMIN = List.of("open", "spawn", "despawn", "restock", "audit",
+            "setreputation", "reload");
 
     private static final double DESPAWN_RADIUS = 5;
 
@@ -65,12 +76,14 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
         }
         switch (sub) {
             case "menu" -> asPlayer(sender, menus::hub);
+            case "reputation" -> asPlayer(sender, menus::reputation);
             case "history" -> asPlayer(sender, menus::history);
             case "open" -> open(sender, args);
             case "spawn" -> spawn(sender, args);
             case "despawn" -> asPlayer(sender, this::despawn);
             case "restock" -> restock(sender, args);
             case "audit" -> audit(sender, args);
+            case "setreputation" -> setReputation(sender, args);
             case "reload" -> {
                 reload.run();
                 s.lang().send(sender, "general.reloaded", "traders", s.registry().traders().size());
@@ -157,18 +170,29 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
             return;
         }
         if (args[1].equalsIgnoreCase("all")) {
-            s.registry().traders().forEach(t -> s.stock().restock(t.id()));
+            s.registry().traders().forEach(this::restock);
             s.lang().send(sender, "admin.restocked_all");
             return;
         }
         trader(sender, args[1]).ifPresent(t -> {
-            s.stock().restock(t.id());
+            restock(t);
             s.lang().send(sender, "admin.restocked", "trader", t.displayName());
         });
     }
 
-    /** {@code audit tx <id>}: el estado de una fila del diario. */
+    private void restock(TraderDef trader) {
+        List<TradeDef> trades = new ArrayList<>(s.registry().tradesOf(trader));
+        trades.addAll(s.registry().poolOf(trader));
+        s.stock().restock(trader.id(), trades);
+    }
+
+    /** {@code audit tx <id>}: el estado de una fila del diario. {@code audit arbitrage}: vueltas con ganancia. */
     private void audit(CommandSender sender, String[] args) {
+        if (args.length == 2 && args[1].equalsIgnoreCase("arbitrage")) {
+            s.lang().send(sender, "admin.arbitrage_running");
+            s.audit().run(cycles -> showCycles(sender, cycles));
+            return;
+        }
         if (args.length < 3 || !args[1].equalsIgnoreCase("tx")) {
             s.lang().send(sender, "usage.admin");
             return;
@@ -181,6 +205,62 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
             return;
         }
         s.whenLoaded(s.store().journal(tx), sender, row -> showAudit(sender, tx, row));
+    }
+
+    /** {@code setreputation <jugador> <comerciante|facción> <puntos>}. */
+    private void setReputation(CommandSender sender, String[] args) {
+        if (args.length < 4) {
+            s.lang().send(sender, "usage.admin");
+            return;
+        }
+        Player player = players.apply(args[1]);
+        if (player == null) {
+            s.lang().send(sender, "general.unknown_player", "player", args[1]);
+            return;
+        }
+        Optional<Target> target = s.reputation().target(args[2].toLowerCase(Locale.ROOT));
+        if (target.isEmpty()) {
+            s.lang().send(sender, "admin.unknown_target", "target", args[2]);
+            return;
+        }
+        ReputationSettings settings = s.reputation().settings();
+        double points = number(args[3]);
+        if (!(points >= settings.min() && points <= settings.max())) {
+            s.lang().send(sender, "admin.bad_points", "value", args[3], "min",
+                    TradersServices.number(settings.min()), "max", TradersServices.number(settings.max()));
+            return;
+        }
+        s.reputation().set(player.getUniqueId(), target.get(), points);
+        s.lang().send(sender, "admin.reputation_set", "player", player.getName(), "target", s.name(target.get()),
+                "points", TradersServices.number(points), "level", s.reputation().level(player.getUniqueId(), target.get()).name());
+    }
+
+    /** NaN si no es un número: no entra en ningún rango. */
+    private static double number(String text) {
+        try {
+            return Double.parseDouble(text);
+        } catch (NumberFormatException e) {
+            return Double.NaN;
+        }
+    }
+
+    private void showCycles(CommandSender sender, List<Cycle> cycles) {
+        if (cycles.isEmpty()) {
+            s.lang().send(sender, "admin.arbitrage_none");
+        }
+        for (Cycle c : cycles.subList(0, Math.min(cycles.size(), ArbitrageAudit.SHOWN))) {
+            s.lang().send(sender, "admin.arbitrage_cycle", "gain", CycleText.percent(c));
+            CycleText.steps(c).forEach(step -> s.lang().send(sender, "admin.arbitrage_step", "step", step));
+            c.laps().ifPresent(n -> s.lang().send(sender, "admin.arbitrage_laps", "laps", n));
+        }
+        if (cycles.size() > ArbitrageAudit.SHOWN) {
+            s.lang().send(sender, "admin.arbitrage_more", "count", cycles.size() - ArbitrageAudit.SHOWN);
+        }
+        if (!s.audit().disabled().isEmpty()) {
+            s.lang().send(sender, "admin.arbitrage_disabled", "trades",
+                    String.join(", ", s.audit().disabled().stream().sorted().toList()));
+        }
+        s.lang().send(sender, "admin.arbitrage_note");
     }
 
     private void showAudit(CommandSender sender, UUID tx, Optional<JournalRow> row) {
@@ -208,13 +288,23 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
         if (args.length == 2 && (sub.equals("open") || sub.equals("spawn"))) {
             return filter(ids, args[1]);
         }
+        if (sub.equals("setreputation")) {
+            return switch (args.length) {
+                case 2 -> filter(List.copyOf(playerNames.get()), args[1]);
+                case 3 -> filter(Stream.concat(ids.stream(), s.registry().factions().stream().map(FactionDef::id))
+                        .toList(), args[2]);
+                case 4 -> filter(s.reputation().settings().levels().stream().filter(l -> !Double.isInfinite(l.from()))
+                        .map(l -> String.valueOf(Math.round(l.from()))).toList(), args[3]);
+                default -> List.of();
+            };
+        }
         if (args.length == 2 && sub.equals("restock")) {
             List<String> all = new ArrayList<>(ids);
             all.add("all");
             return filter(all, args[1]);
         }
         if (args.length == 2 && sub.equals("audit")) {
-            return filter(List.of("tx"), args[1]);
+            return filter(List.of("arbitrage", "tx"), args[1]);
         }
         if (args.length == 3 && sub.equals("spawn")) {
             return filter(List.of("temp"), args[2]);

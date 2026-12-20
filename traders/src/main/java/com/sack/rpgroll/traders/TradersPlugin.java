@@ -1,13 +1,21 @@
 package com.sack.rpgroll.traders;
 
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
 import com.sack.rpgroll.common.command.BrigadierCommands;
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.common.price.Prices;
 import com.sack.rpgroll.common.quick.Things;
+import com.sack.rpgroll.common.recipe.RecipeSource;
 import com.sack.rpgroll.common.resource.ResourceCopier;
 import com.sack.rpgroll.common.resource.ResourceFile;
 import com.sack.rpgroll.common.yaml.YamlLoader;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 import com.sack.rpgroll.licensing.LicenseGate;
+import com.sack.rpgroll.traders.arbitrage.ArbitrageAudit;
+import com.sack.rpgroll.traders.arbitrage.Edge;
+import com.sack.rpgroll.traders.arbitrage.RecipeEdges;
+import com.sack.rpgroll.traders.arbitrage.ServerShopEdges;
+import com.sack.rpgroll.traders.arbitrage.TradeEdges;
 import com.sack.rpgroll.traders.body.Bodies;
 import com.sack.rpgroll.traders.body.Body;
 import com.sack.rpgroll.traders.body.MobsBody;
@@ -18,31 +26,47 @@ import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.currency.Currencies;
 import com.sack.rpgroll.traders.currency.NoCurrency;
 import com.sack.rpgroll.traders.gui.HubMenu;
+import com.sack.rpgroll.traders.gui.ReputationMenu;
+import com.sack.rpgroll.traders.gui.ShopDoor;
 import com.sack.rpgroll.traders.gui.ShopMenu;
+import com.sack.rpgroll.traders.gui.TradersMenus;
 import com.sack.rpgroll.traders.gui.TradersServices;
 import com.sack.rpgroll.traders.item.ItemCodec;
 import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.item.ItemMatcher;
+import com.sack.rpgroll.traders.listener.QuestReputationListener;
 import com.sack.rpgroll.traders.listener.SessionListener;
 import com.sack.rpgroll.traders.listener.SummonListener;
 import com.sack.rpgroll.traders.listener.TraderBodyListener;
 import com.sack.rpgroll.traders.model.BodyDef;
 import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.model.TraderVisit;
+import com.sack.rpgroll.traders.pricing.DemandService;
+import com.sack.rpgroll.traders.pricing.PriceSources;
+import com.sack.rpgroll.traders.pricing.PricingService;
 import com.sack.rpgroll.traders.pricing.QuoteBook;
+import com.sack.rpgroll.traders.registry.EconomySettings;
+import com.sack.rpgroll.traders.registry.ReputationSettings;
 import com.sack.rpgroll.traders.registry.SpawnSettings;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
+import com.sack.rpgroll.traders.reputation.AscensionLink;
+import com.sack.rpgroll.traders.reputation.FactionLink;
+import com.sack.rpgroll.traders.reputation.ReputationService;
 import com.sack.rpgroll.traders.spawn.BukkitSpawnWorld;
 import com.sack.rpgroll.traders.spawn.TraderSpawnService;
 import com.sack.rpgroll.traders.stock.StockService;
 import com.sack.rpgroll.traders.storage.Database;
 import com.sack.rpgroll.traders.storage.Dialect;
 import com.sack.rpgroll.traders.storage.SqlTradeStore;
+import com.sack.rpgroll.traders.trade.OfferSchedule;
 import com.sack.rpgroll.traders.trade.Reconciler;
 import com.sack.rpgroll.traders.trade.TradeEngine;
 import com.sack.rpgroll.traders.trade.TradeTransactionService;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
@@ -50,6 +74,8 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -65,11 +91,19 @@ public final class TradersPlugin extends JavaPlugin {
     private SqlTradeStore store;
     private StockService stock;
     private TraderRegistry registry;
+    private PriceSources prices;
+    private EconomySettings economy = EconomySettings.parse(new YamlConfiguration());
+    private ReputationSettings reputation = ReputationSettings.bundled();
+    private ArbitrageAudit audit;
     private TradeEngine engine;
     private TradeTransactionService transactions;
     private Bodies bodies;
     private TraderSpawnService spawns;
     private volatile CurrencyAdapter currency = new NoCurrency();
+    private TradersServices services;
+    private ReputationService standing;
+    private boolean menusServed; // SackResourcePack tiene los fondos del jar
+    private boolean ready; // moneda elegida, un tick después de arrancar
 
     @Override
     public void onEnable() {
@@ -81,11 +115,18 @@ public final class TradersPlugin extends JavaPlugin {
 
         ResourceCopier copier = new ResourceCopier(this);
         copier.copyFiles(List.of(new ResourceFile("config.yml", "config.yml", true),
-                new ResourceFile("spawn.yml", "spawn.yml", true)));
-        copier.copyDirectories(List.of("traders", "trades", "bodies", "models"));
+                new ResourceFile("spawn.yml", "spawn.yml", true),
+                new ResourceFile("economy.yml", "economy.yml", true),
+                new ResourceFile("reputation.yml", "reputation.yml", true)));
+        copier.copyDirectories(List.of("traders", "trades", "factions", "bodies", "models"));
         yaml = new YamlLoader(this);
         lang = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         YamlConfiguration config = yaml.loadConfig("config.yml");
+
+        menusServed = ModuleAssetSync.registerEmbeddedPack(this);
+        if (menusServed) {
+            getLogger().info("✔ Menús registrados en SackResourcePack (aplica con /srp publish).");
+        }
 
         try {
             database = openDatabase(config.getConfigurationSection("storage"));
@@ -96,37 +137,70 @@ public final class TradersPlugin extends JavaPlugin {
         }
         Clock clock = Clock.systemUTC();
         store = new SqlTradeStore(database, getLogger());
-        stock = new StockService(store, clock, Duration.ofSeconds(Math.max(1, config.getInt("reserve-seconds", 15))));
+        stock = new StockService(store, clock, Duration.ofSeconds(Math.max(1, config.getInt("reserve-seconds", 15))),
+                ZoneId.systemDefault());
         stock.load();
 
         ItemFactory items = new ItemFactory();
         ItemMatcher matcher = new ItemMatcher(items);
         QuoteBook quotes = new QuoteBook(clock, Duration.ofSeconds(Math.max(5, config.getInt("quote-ttl-seconds", 30))));
-        transactions = new TradeTransactionService(store, stock, quotes, currency, items, new ItemCodec(), clock,
-                Math.max(0, config.getDouble("quote-tolerance", 0.0)));
+        registry = new TraderRegistry(this, yaml, getLogger());
+        DemandService demand = new DemandService(store, clock, () -> economy);
+        demand.load();
+        prices = new PriceSources(demand);
+        standing = new ReputationService(store, clock, ZoneId.systemDefault(), () -> reputation,
+                registry, this::levelChanged);
+        standing.load();
+        Prices.register(this, (player, faction) -> faction == null ? 0
+                : standing.factionDiscount(player.getUniqueId(), faction));
+        if (getServer().getPluginManager().isPluginEnabled("RPGRoll-Quests")) {
+            getServer().getPluginManager().registerEvents(new QuestReputationListener(standing), this);
+        }
+        OfferSchedule schedule = new OfferSchedule(registry, clock, ZoneId.systemDefault());
+        PricingService pricing = new PricingService(() -> economy, registry, stock, schedule, prices,
+                id -> currency.id(id));
+        audit = new ArbitrageAudit(() -> edges(pricing),
+                task -> getServer().getScheduler().runTaskAsynchronously(this, task), task -> {
+                    if (isEnabled()) { // el servidor se puede apagar con la búsqueda a medias
+                        getServer().getScheduler().runTask(this, task);
+                    }
+                }, () -> economy, getLogger());
+        engine = new TradeEngine(schedule, pricing, stock, () -> currency, items, audit::disabled, standing,
+                (id, permission) -> {
+                    Player player = getServer().getPlayer(id);
+                    return player != null && player.hasPermission(permission);
+                }, getLogger());
+        transactions = new TradeTransactionService(store, stock, engine, pricing, standing, quotes, currency,
+                items, new ItemCodec(), clock, Math.max(0, config.getDouble("quote-tolerance", 0.02)));
         int closed = new Reconciler(store, transactions.mailbox(), clock).reconcile();
         if (closed > 0) {
             getLogger().warning("• " + closed + " intercambio(s) a medias del último apagado: cerrados (lo cobrado"
                     + " y no entregado está en el buzón de cada jugador).");
         }
 
-        registry = new TraderRegistry(this, yaml, getLogger());
-        engine = new TradeEngine(registry, stock, () -> currency, items, getLogger());
         SpawnSettings settings = spawnSettings();
         bodies = createBodies();
-        spawns = new TraderSpawnService(registry, store, new BukkitSpawnWorld(bodies, lang), settings, clock,
-                new Random(), getLogger());
+        spawns = new TraderSpawnService(registry, store, stock, new BukkitSpawnWorld(bodies, lang, standing), settings,
+                clock, new Random(), getLogger());
         reload();
 
-        TradersServices services = new TradersServices(registry, engine, stock, quotes, transactions,
-                transactions.mailbox(), matcher, items, lang, store, () -> currency, spawns,
-                task -> getServer().getScheduler().runTask(this, task));
+        services = new TradersServices(registry, engine, schedule, pricing, stock, quotes,
+                transactions, transactions.mailbox(), matcher, items, lang, store, () -> currency, spawns, audit,
+                standing, task -> getServer().getScheduler().runTask(this, task));
 
         // Economy y Vault registran sus servicios en su propio onEnable: se elige la moneda un tick después.
         getServer().getScheduler().runTask(this, () -> {
             currency = Currencies.select(getServer().getPluginManager());
             transactions.currency(currency);
+            prices.market(Currencies.market(currency, getLogger()::warning));
             getLogger().info("Moneda: " + currency.name() + ".");
+            if (getServer().getPluginManager().isPluginEnabled("RPGRoll-Ascension")) {
+                standing.link(FactionLink.orNone(() -> AscensionLink.of(
+                        getServer().getPluginManager().getPlugin("RPGRoll-Ascension")), getLogger()::warning));
+            }
+            warnLinks();
+            ready = true;
+            auditArbitrage(); // aquí y no antes: ya están la moneda, la tienda y las recetas de los demás
 
             // También un tick después: los cuerpos usan otros plugins y los mundos ya tienen que estar cargados.
             spawns.load();
@@ -139,21 +213,26 @@ public final class TradersPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, store::available, 600L, 600L);
 
         getServer().getPluginManager().registerEvents(new SessionListener(this, services), this);
-        getServer().getPluginManager().registerEvents(new TraderBodyListener(spawns,
-                (player, trader) -> new ShopMenu(player, services, trader, 0).open(), lang, clock), this);
+        ShopDoor door = new ShopDoor(standing, lang, (player, visit) -> new ShopMenu(player, services, visit, 0).open());
+        getServer().getPluginManager().registerEvents(new TraderBodyListener(spawns, door::enter, clock), this);
         getServer().getPluginManager().registerEvents(
-                new SummonListener(spawns, registry, matcher, lang, clock), this);
+                new SummonListener(spawns, registry, matcher, door::refuses, lang, clock), this);
         Things.summon(this, "comerciante", () -> registry.traders().stream().map(TraderDef::id).toList(),
                 (id, at) -> registry.trader(id).flatMap(t -> spawns.summon(t, at)).isPresent());
         TradersCommand command = new TradersCommand(services, this::reload, new TradersCommand.Menus() {
             @Override
             public void shop(Player player, TraderDef trader) {
-                new ShopMenu(player, services, trader, 0).open();
+                door.enter(player, new TraderVisit(trader, null));
             }
 
             @Override
             public void hub(Player player) {
                 new HubMenu(player, services).open();
+            }
+
+            @Override
+            public void reputation(Player player) {
+                new ReputationMenu(player, services, 0).open();
             }
 
             @Override
@@ -166,6 +245,14 @@ public final class TradersPlugin extends JavaPlugin {
                 "rpgtraders.use");
 
         getLogger().info("✔ RPGRoll-Traders habilitado. " + registry.traders().size() + " comerciante(s).");
+    }
+
+    private void levelChanged(ReputationService.Change change) {
+        Player player = getServer().getPlayer(change.player());
+        if (player != null) {
+            lang.send(player, change.to().from() > change.from().from() ? "reputation.level_up" : "reputation.level_down",
+                    "target", services.name(change.target()), "level", change.to().name());
+        }
     }
 
     /** Los modelos, antes de que FreeMinecraftModels (que se habilita en STARTUP) lea su carpeta. */
@@ -204,13 +291,68 @@ public final class TradersPlugin extends JavaPlugin {
         }
     }
 
-    /** Registro, idioma y aparición. Base de datos, presupuestos y reservas se leen solo al arrancar. */
+    /** Con economy.yml roto siguen los valores que ya había (al arrancar, los de fábrica). */
+    private EconomySettings economySettings() {
+        try {
+            return EconomySettings.parse(yaml.loadConfig("economy.yml"));
+        } catch (IllegalArgumentException e) {
+            getLogger().warning("✘ " + e.getMessage() + ": se quedan los valores anteriores.");
+            return economy;
+        }
+    }
+
+    /** Con reputation.yml roto siguen los valores que ya había (al arrancar, los de fábrica). */
+    private ReputationSettings reputationSettings() {
+        try {
+            return ReputationSettings.parse(yaml.loadConfig("reputation.yml"));
+        } catch (IllegalArgumentException e) {
+            getLogger().warning("✘ " + e.getMessage() + ": se quedan los valores anteriores.");
+            return reputation;
+        }
+    }
+
+    /** Registro, idioma, precios, reputación y aparición. Base de datos, presupuestos y reservas se leen solo al arrancar. */
     private void reload() {
-        lang.reload(yaml.loadConfig("config.yml").getString("language", "es"));
+        YamlConfiguration config = yaml.loadConfig("config.yml");
+        lang.reload(config.getString("language", "es"));
+        TradersMenus.register(config.getString("menus.pack", "auto"), menusServed);
+        economy = economySettings();
+        reputation = reputationSettings();
         registry.reload();
+        registry.reputationProblems(reputation).forEach(p -> getLogger().warning("✘ " + p));
         engine.forgetWarnings();
         bodies.reload();
         spawns.reload(spawnSettings());
+        if (ready) {
+            warnLinks();
+            auditArbitrage();
+        }
+    }
+
+    private void warnLinks() {
+        standing.linkProblems().forEach(p -> getLogger().warning("✘ " + p));
+    }
+
+    /** Sin búsqueda automática, un intercambio cortado a mano vuelve con el reload. */
+    private void auditArbitrage() {
+        if (economy.auditOnStart()) {
+            audit.run(audit::warn);
+        } else {
+            audit.clear();
+        }
+    }
+
+    /** Todo lo que convierte unas cosas en otras: intercambios, recetas y la tienda de Economy. */
+    private List<Edge> edges(PricingService pricing) {
+        List<Edge> all = new ArrayList<>(TradeEdges.of(registry, pricing, currency));
+        all.addAll(RecipeEdges.read(getServer().recipeIterator(),
+                getServer().getServicesManager().getRegistrations(RecipeSource.class).stream()
+                        .map(RegisteredServiceProvider::getProvider).toList(), getLogger()::warning));
+        Plugin shops = getServer().getPluginManager().getPlugin("RPGRoll-Economy");
+        if (shops != null && shops.isEnabled()) {
+            all.addAll(ServerShopEdges.read(shops, currency::id));
+        }
+        return all;
     }
 
     private Database openDatabase(ConfigurationSection storage) throws SQLException {

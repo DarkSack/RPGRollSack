@@ -4,6 +4,7 @@ import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.registry.SpawnSettings;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
 import com.sack.rpgroll.traders.spawn.SpawnWorld.Near;
+import com.sack.rpgroll.traders.stock.StockService;
 import com.sack.rpgroll.traders.storage.TradeStore;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -32,6 +33,7 @@ public final class TraderSpawnService {
 
     private final TraderRegistry registry;
     private final TradeStore store;
+    private final StockService stock;
     private final SpawnWorld world;
     private final Clock clock;
     private final RandomGenerator random;
@@ -45,10 +47,11 @@ public final class TraderSpawnService {
     private final Map<UUID, Long> cooldowns = new HashMap<>();
     private final Set<String> missing = new HashSet<>();
 
-    public TraderSpawnService(TraderRegistry registry, TradeStore store, SpawnWorld world, SpawnSettings settings,
-                              Clock clock, RandomGenerator random, Logger log) {
+    public TraderSpawnService(TraderRegistry registry, TradeStore store, StockService stock, SpawnWorld world,
+                              SpawnSettings settings, Clock clock, RandomGenerator random, Logger log) {
         this.registry = registry;
         this.store = store;
+        this.stock = stock;
         this.world = world;
         this.settings = settings;
         this.clock = clock;
@@ -59,6 +62,7 @@ public final class TraderSpawnService {
     /** Los permanentes guardados. */
     public void load() {
         store.allInstances().forEach(i -> instances.put(i.id(), i));
+        stock.keepOnly(instances.keySet());
         tick();
     }
 
@@ -119,6 +123,7 @@ public final class TraderSpawnService {
             return false;
         }
         removeBody(instance);
+        stock.forget(instance);
         if (i.permanent()) {
             store.deleteInstance(instance);
         }

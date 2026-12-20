@@ -35,14 +35,23 @@ public final class EconomyCurrency implements CurrencyAdapter {
         return "RPGRoll-Economy";
     }
 
-    private String id(String currency) {
+    private String realId(String currency) {
         return currency != null ? currency : currencies.get().defaultCurrency().id();
+    }
+
+    @Override
+    public String id(String currency) {
+        try {
+            return realId(currency);
+        } catch (RuntimeException e) {
+            return ""; // Economy recargando: sin moneda no se cobra ni se paga nada
+        }
     }
 
     @Override
     public CurrencyResult check(UUID player, String currency, double amount) {
         try {
-            String id = id(currency);
+            String id = realId(currency);
             WalletService w = wallet.get();
             if (!Double.isFinite(amount)) {
                 return CurrencyResult.UNAVAILABLE;
@@ -65,7 +74,7 @@ public final class EconomyCurrency implements CurrencyAdapter {
     @Override
     public CurrencyResult withdraw(UUID player, String currency, double amount, boolean buying, String description) {
         try {
-            return map(wallet.get().withdraw(player, id(currency), amount, type(buying), description));
+            return map(wallet.get().withdraw(player, realId(currency), amount, type(buying), description));
         } catch (RuntimeException e) {
             return CurrencyResult.UNAVAILABLE;
         }
@@ -74,7 +83,7 @@ public final class EconomyCurrency implements CurrencyAdapter {
     @Override
     public CurrencyResult deposit(UUID player, String currency, double amount, boolean buying, String description) {
         try {
-            return map(wallet.get().deposit(player, id(currency), amount, type(buying), description));
+            return map(wallet.get().deposit(player, realId(currency), amount, type(buying), description));
         } catch (RuntimeException e) {
             return CurrencyResult.UNAVAILABLE;
         }
@@ -83,7 +92,7 @@ public final class EconomyCurrency implements CurrencyAdapter {
     @Override
     public String format(String currency, double amount) {
         try {
-            String id = id(currency);
+            String id = realId(currency);
             return currencies.get().get(id).map(c -> c.format(amount))
                     .orElseGet(() -> String.format(Locale.ROOT, "%.2f %s", amount, id));
         } catch (RuntimeException e) {

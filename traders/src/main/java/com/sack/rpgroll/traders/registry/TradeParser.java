@@ -5,18 +5,22 @@ import com.sack.rpgroll.traders.model.Direction;
 import com.sack.rpgroll.traders.model.ItemRef;
 import com.sack.rpgroll.traders.model.ItemStackDef;
 import com.sack.rpgroll.traders.model.PriceDef;
+import com.sack.rpgroll.traders.model.Requirement;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TradeKind;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 /** Lee {@code trades/<id>.yml}. Cualquier campo inválido lanza IllegalArgumentException con su nombre. */
 public final class TradeParser implements ContentParser<TradeDef> {
+
+    private static final List<String> REQUIREMENTS = List.of("reputation", "faction-reputation", "permission");
 
     @Override
     public TradeDef parse(YamlConfiguration c) {
@@ -25,7 +29,8 @@ public final class TradeParser implements ContentParser<TradeDef> {
                 "direction", id);
         List<ItemStackDef> costs = items(c, "costs", id);
         List<ItemStackDef> result = items(c, "result", id);
-        PriceDef price = price(c.getConfigurationSection("price"), id);
+        PriceDef price = price(c.getConfigurationSection("price"), id,
+                direction == Direction.SELL_TO_PLAYER ? result : costs);
 
         if (direction == Direction.SELL_TO_PLAYER) {
             if (result.isEmpty()) {
@@ -49,7 +54,50 @@ public final class TradeParser implements ContentParser<TradeDef> {
         }
         TradeKind kind = TraderParser.enumOf(TradeKind.class, c.getString("kind", "REPEATABLE"), "kind", id);
         return new TradeDef(id, direction, costs, result, maxUses,
-                c.getString("rarity", "common").toLowerCase(Locale.ROOT), kind, price);
+                c.getString("rarity", "common").toLowerCase(Locale.ROOT), kind, price,
+                StockParser.tradeStock(c.getConfigurationSection("stock"), id),
+                StockParser.special(c.getConfigurationSection("special"), id), requires(c, id), reputation(c, id));
+    }
+
+    private static Requirement requires(YamlConfiguration c, String id) {
+        if (!c.isSet("requires")) {
+            return Requirement.NONE;
+        }
+        ConfigurationSection s = c.getConfigurationSection("requires");
+        if (s == null) {
+            throw StockParser.bad(id, "requires", "se escribe como { reputation: neutral }");
+        }
+        for (String key : s.getKeys(false)) {
+            if (!REQUIREMENTS.contains(key)) { // pasarlo por alto dejaría el intercambio abierto a todos
+                throw StockParser.bad(id, "requires." + key, "no existe; puede ser " + String.join(", ", REQUIREMENTS));
+            }
+            if (s.getString(key, "").isBlank()) {
+                throw StockParser.bad(id, "requires." + key, "está vacío");
+            }
+        }
+        return new Requirement(level(s, "reputation"), level(s, "faction-reputation"), s.getString("permission"));
+    }
+
+    private static String level(ConfigurationSection s, String key) {
+        return s.isSet(key) ? s.getString(key).trim().toLowerCase(Locale.ROOT) : null;
+    }
+
+    private static Map<String, Double> reputation(YamlConfiguration c, String id) {
+        if (!c.isSet("reputation")) {
+            return Map.of();
+        }
+        ConfigurationSection s = c.getConfigurationSection("reputation");
+        if (s == null) {
+            throw StockParser.bad(id, "reputation", "se escribe como { <comerciante o facción>: <puntos> }");
+        }
+        Map<String, Double> out = new HashMap<>();
+        for (String key : s.getKeys(false)) {
+            if (!(s.get(key) instanceof Number n) || !Double.isFinite(n.doubleValue())) {
+                throw StockParser.bad(id, "reputation." + key, "no es un número válido");
+            }
+            out.put(key.toLowerCase(Locale.ROOT), n.doubleValue());
+        }
+        return out;
     }
 
     private static List<ItemStackDef> items(YamlConfiguration c, String field, String id) {
@@ -75,7 +123,7 @@ public final class TradeParser implements ContentParser<TradeDef> {
         return out;
     }
 
-    private static PriceDef price(ConfigurationSection s, String id) {
+    private static PriceDef price(ConfigurationSection s, String id, List<ItemStackDef> goods) {
         if (s == null) {
             return null;
         }
@@ -92,7 +140,16 @@ public final class TradeParser implements ContentParser<TradeDef> {
             throw new IllegalArgumentException(id + ": price.min (" + min + ") mayor que price.max (" + max + ")");
         }
         String currency = s.getString("currency");
-        return new PriceDef(currency == null || currency.isBlank() ? null : currency, base, min, max);
+        String market = s.getString("market");
+        int units = 0;
+        if (market != null) {
+            units = s.getInt("market-units", goods.size() == 1 ? goods.getFirst().amount() : 0);
+            if (units < 1) {
+                throw StockParser.bad(id, "price.market-units",
+                        "falta (hace falta con varios ítems) o no es 1 o más");
+            }
+        }
+        return new PriceDef(currency == null || currency.isBlank() ? null : currency, base, min, max, market, units);
     }
 
     private static double finite(ConfigurationSection s, String key, double def, String id) {

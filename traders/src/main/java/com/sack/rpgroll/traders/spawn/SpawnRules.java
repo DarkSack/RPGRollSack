@@ -29,7 +29,9 @@ public final class SpawnRules {
                 && (c.hours() == null || c.hours().contains(at.worldTick()))
                 && in(c.days(), at.day()) && in(c.weather(), at.weather())
                 && (c.permission() == null || at.hasPermission().test(c.permission()))
-                && at.onlinePlayers() >= c.minPlayers();
+                && at.onlinePlayers() >= c.minPlayers()
+                && (c.factionNeed() == null
+                || at.factionAtLeast().test(c.factionNeed().faction(), c.factionNeed().level()));
     }
 
     /** Sorteo por rareza entre los que aparecen solos y cumplen. */

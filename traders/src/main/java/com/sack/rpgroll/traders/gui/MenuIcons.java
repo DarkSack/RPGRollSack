@@ -5,7 +5,9 @@ import com.sack.rpgroll.traders.model.ItemRef;
 import com.sack.rpgroll.traders.model.ItemStackDef;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.reputation.Target;
 import com.sack.rpgroll.traders.trade.OfferView;
+import com.sack.rpgroll.traders.trade.TradeNeed;
 import com.sack.rpgroll.util.ComponentUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -16,7 +18,10 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,9 +29,16 @@ import java.util.List;
 /** Iconos y textos compartidos por los menús. */
 final class MenuIcons {
 
-    static final DateTimeFormatter HOUR = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault());
+    private static final DateTimeFormatter HOUR = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM HH:mm");
 
     private MenuIcons() {
+    }
+
+    /** La hora; con el día, si no es hoy. */
+    static String time(Instant when) {
+        ZonedDateTime at = when.atZone(ZoneId.systemDefault());
+        return (at.toLocalDate().equals(LocalDate.now(at.getZone())) ? HOUR : DAY).format(at);
     }
 
     /**
@@ -52,7 +64,8 @@ final class MenuIcons {
     }
 
     static ItemStack icon(Material material, Component name, List<Component> lore) {
-        ItemStack item = ItemStack.of(material);
+        // El icono de un nivel lo escribe el admin, y hay materiales sin ítem (agua, fuego).
+        ItemStack item = ItemStack.of(material.isItem() ? material : Material.PAPER);
         ItemMeta meta = item.getItemMeta();
         meta.displayName(plain(name));
         meta.lore(lore.stream().map(MenuIcons::plain).toList());
@@ -90,7 +103,28 @@ final class MenuIcons {
         if (money && trade.direction() == Direction.BUY_FROM_PLAYER) {
             lore.add(s.lang().component("shop.price_get", "price", price));
         }
+        offer.special().ifPresent(special -> lore.add(s.lang().component(
+                trade.direction() == Direction.SELL_TO_PLAYER ? "shop.special" : "shop.special_sell",
+                "percent", Math.round(special.discount() * 100), "time", time(special.until()))));
         return lore;
+    }
+
+    /** Lo que le falta al jugador, dicho para él. */
+    static Component need(TradersServices s, TraderDef trader, TradeNeed need) {
+        return switch (need.kind()) {
+            case REPUTATION -> level(s, Target.trader(trader.id()), need.detail());
+            case FACTION_REPUTATION -> s.registry().factionOf(trader)
+                    .map(f -> level(s, Target.faction(f.id()), need.detail()))
+                    .orElseGet(() -> s.lang().component("shop.broken"));
+            case PERMISSION -> s.lang().component("shop.needs_permission");
+            case CLOSED -> s.lang().component("shop.hostile");
+        };
+    }
+
+    /** Un nivel que no existe no lo puede cumplir nadie: es cosa del admin, no del jugador. */
+    private static Component level(TradersServices s, Target target, String id) {
+        return s.reputation().named(id).map(l -> s.lang().component("shop.needs_reputation", "level", l.name(),
+                "target", s.name(target))).orElseGet(() -> s.lang().component("shop.broken"));
     }
 
     /** Añade líneas tras el lore que ya tenga el ítem (la rareza de RPGRoll-Items, por ejemplo). */

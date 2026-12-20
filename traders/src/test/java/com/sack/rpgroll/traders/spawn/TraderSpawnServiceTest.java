@@ -14,12 +14,15 @@ import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.registry.SpawnSettings;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
 import com.sack.rpgroll.traders.spawn.SpawnWorld.Near;
+import com.sack.rpgroll.traders.stock.StockService;
+import com.sack.rpgroll.traders.storage.UsageRow;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -33,8 +36,9 @@ class TraderSpawnServiceTest {
             + "limits: {global: 5, per-world: 5, radius: 1000, in-radius: 2}\n";
 
     final List<TraderDef> defs = new ArrayList<>(List.of(Spawns.trader("goblin", "type: WANDERING, lifetime: 5m")));
-    final TraderRegistry registry = new TraderRegistry(() -> defs, List::of, Logger.getAnonymousLogger());
+    final TraderRegistry registry = new TraderRegistry(() -> defs, List::of, List::of, Logger.getAnonymousLogger());
     final MemoryTradeStore store = new MemoryTradeStore();
+    final StockService stock = new StockService(store, new MutableClock(), Duration.ofSeconds(15), ZoneOffset.UTC);
     final FakeSpawnWorld world = new FakeSpawnWorld();
     final MutableClock clock = new MutableClock();
     final World overworld = mock(World.class);
@@ -50,7 +54,7 @@ class TraderSpawnServiceTest {
     }
 
     TraderSpawnService service(SpawnSettings settings) {
-        return new TraderSpawnService(registry, store, world, settings, clock, new Random(1),
+        return new TraderSpawnService(registry, store, stock, world, settings, clock, new Random(1),
                 Logger.getAnonymousLogger());
     }
 
@@ -82,6 +86,25 @@ class TraderSpawnServiceTest {
         assertFalse(service.permanent(i.id()));
         assertEquals(clock.millis() + Duration.ofMinutes(5).toMillis(), i.expiresAt());
         assertEquals(List.of("+goblin"), world.announced);
+    }
+
+    @Test
+    void theStockOfOneThatLeavesIsForgotten() {
+        TraderInstance stays = service.place(goblin(), here).orElseThrow();
+        TraderInstance leaves = service.summon(goblin(), here).orElseThrow();
+        UUID fromLastRun = UUID.randomUUID();
+        for (UUID id : List.of(stays.id(), leaves.id(), fromLastRun)) {
+            store.saveUsage(new UsageRow("trader:goblin:" + id, "x", 1, 0));
+        }
+        stock.load();
+        clock.advance(Duration.ofMinutes(5));
+        service.tick();
+        assertEquals(2, store.allUsage().size());
+        service.shutdown();
+        service = service(Spawns.settings(ALWAYS));
+        service.load();
+        assertEquals(List.of("trader:goblin:" + stays.id()),
+                store.allUsage().stream().map(UsageRow::scopeKey).toList());
     }
 
     @Test

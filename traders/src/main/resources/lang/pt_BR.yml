@@ -1,6 +1,14 @@
 # Mensajes de RPGRoll-Traders (pt_BR). Se recargan con /rpgtraders reload.
 
 admin:
+  arbitrage_cycle: "&cVolta com lucro: &f+{gain} %"
+  arbitrage_disabled: "&eDesativados: &f{trades}"
+  arbitrage_laps: "&7Esgota depois de repetir &f{laps} &7vezes."
+  arbitrage_more: "&7E mais {count} voltas."
+  arbitrage_none: "&aNenhuma volta de trocas, receitas e lojas dá lucro."
+  arbitrage_note: "&8Os produtos do mercado do Economy são vistos pelo preço base; com o mercado em baixa pode haver lucro até acabarem os usos."
+  arbitrage_running: "&7Procurando voltas com lucro..."
+  arbitrage_step: "&8- &7{step}"
   audit_bad_id: "&c{tx} não é um id de transação."
   audit_line: |-
     &6{tx}
@@ -10,13 +18,16 @@ admin:
     &7Dinheiro: &f{money}
     &7Última mudança: &f{time}
   audit_not_found: "&cNão há nenhuma transação {tx}."
+  bad_points: "&c{value} não é um número entre {min} e {max}."
   despawn_none: "&cNão há nenhum comerciante a 5 blocos."
   despawned: "&a{trader} removido."
+  reputation_set: "&aRelação de &f{player}&a com {target}&a: &f{points}&a pontos, {level}&a."
   restocked: "&a{trader} reposto para todos."
   restocked_all: "&aTodos os comerciantes repostos."
   spawn_failed: "&cNão foi possível colocar {trader}: outro plugin impede, ou o corpo é de um NPC."
   spawned: "&a{trader} colocado aqui. Para remover: /rpgtraders despawn"
   spawned_temp: "&a{trader} colocado aqui por um tempo."
+  unknown_target: "&cNão existe nenhum comerciante nem facção {target}."
 confirm:
   amount: "&eQuero {times}"
   cancel: "&cVoltar"
@@ -49,6 +60,7 @@ hub:
   back: "&eVoltar"
   history: "&eHistórico"
   mailbox: "&eCaixa de correio"
+  reputation: "&eReputação"
   title: "Comerciantes"
 mailbox:
   collect: "&aPegar tudo"
@@ -63,33 +75,56 @@ outcome:
   disabled: "&cEsta troca não está disponível."
   economy_unavailable: "&cA economia não responde; nada foi movido."
   insufficient_funds: "&cO dinheiro não é suficiente."
+  locked: "&cVocê ainda não pode fazer essa troca."
   mailed: "&eFeito, mas nem tudo coube: está na sua caixa de correio."
   missing_items: "&cVocê não tem o que é pedido."
   no_space: "&cVocê não tem espaço no inventário."
   no_stock: "&cNão restam mais."
+  not_offered: "&cEssa troca não está mais disponível."
   price_changed: "&cO preço mudou: confira e confirme de novo."
   quote_invalid: "&cEsse preço expirou: escolha a quantidade de novo."
   storage_unavailable: "&cO banco de dados não responde; nada foi movido. Tente daqui a pouco."
   success: "&aFeito."
+reputation:
+  ascension: "&7Desconto: &fo do seu nível nessa facção."
+  discount: "&7Desconto: &a{percent} %"
+  empty: "&7Ninguém conhece você ainda: negocie ou visite alguém."
+  entry: "{target}"
+  level: "&7Relação: {level}"
+  level_down: "&cSua relação com {target}&c piorou: {level}&c."
+  level_up: "&aSua relação com {target}&a melhorou: {level}&a."
+  next: "&7Para ser {level}&7 faltam &f{points}&7 pontos."
+  points: "&7Pontos: &f{points}"
+  recovers: "&7Vai passando: &f{points}&7 pontos por dia."
+  surcharge: "&7Acréscimo: &c{percent} %"
+  title: "Reputação"
 shop:
   back: "&cFechar"
   broken: "&cIndisponível (avise um admin)."
   click: "&aClique para escolher a quantidade"
+  hostile: "&cNão quer negócios com você."
   line: "&f- {amount} × {item}"
+  needs_permission: "&cVocê precisa de uma permissão especial."
+  needs_reputation: "&cVocê precisa ser {level}&c com {target}&c."
   next: "&ePróxima página"
   no_currency: "&cO servidor não tem economia para cobrar isto."
   previous: "&ePágina anterior"
   price_get: "&f- &6{price}"
   price_pay: "&f- &6{price}"
   remaining: "&7Restam: &f{count}"
-  sold_out: "&cEsgotado. &7Repõe às &f{time}"
+  reputation: "&7Sua relação: {level}"
+  rotates: "&7Novas ofertas: &f{time}"
+  sold_out: "&cEsgotado. &7Repõe: &f{time}"
   sold_out_never: "&cEsgotado."
+  special: "&6Oferta: -{percent} % &7até &f{time}"
+  special_sell: "&6Oferta: paga +{percent} % &7até &f{time}"
   # {name}: o nome sem cores, legível sobre o fundo cinza. {trader}: o nome com as suas cores.
   title: "&8{name}"
   you_get: "&7Você recebe:"
   you_give: "&7Você entrega:"
 trader:
   appeared: "&7{trader}&7 chegou aqui perto."
+  hostile: "{trader}&c não quer negócios com você."
   left: "{trader}&7 foi embora."
   says: "{trader}&8: &f{line}"
   summon_cooldown: "&c{trader}&c não voltará tão cedo. Faltam {minutes} min."
@@ -100,9 +135,12 @@ usage:
     &e/rpgtraders spawn <comerciante> [temp]
     &e/rpgtraders despawn
     &e/rpgtraders restock <comerciante|all>
+    &e/rpgtraders audit arbitrage
     &e/rpgtraders audit tx <id>
+    &e/rpgtraders setreputation <jogador> <comerciante|facção> <pontos>
     &e/rpgtraders reload
   player: |-
     &6Comerciantes
-    &e/rpgtraders menu &7caixa de correio e histórico
+    &e/rpgtraders menu &7caixa de correio, reputação e histórico
+    &e/rpgtraders reputation &7sua relação com cada um
     &e/rpgtraders history &7suas últimas trocas

@@ -1,0 +1,8 @@
+# Fondos de los menús de RPGRoll-Traders, generados con tools/traders/menus.py.
+id: rpgroll-traders
+name: rpgroll-traders
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_traders
+priority: 25
+description: 'Menús de RPGRoll-Traders'

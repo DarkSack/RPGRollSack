@@ -5,9 +5,13 @@ import com.sack.rpgroll.common.content.RPGContent;
 import java.util.List;
 import java.util.Map;
 
-/** @param spawn null = no aparece en el mundo (solo con {@code /rpgtraders}) */
+/**
+ * @param rotation null = siempre ofrece lo mismo
+ * @param spawn    null = no aparece en el mundo (solo con {@code /rpgtraders})
+ */
 public record TraderDef(String id, String displayName, String category, String faction, int level,
-                        StockRule stock, List<String> tradeIds, Map<String, List<String>> dialogue,
+                        StockRule stock, List<String> tradeIds, RotationDef rotation,
+                        Map<String, List<String>> dialogue,
                         BodyDef body, BodyDef fallbackBody, SpawnDef spawn)
         implements RPGContent {
 

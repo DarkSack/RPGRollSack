@@ -64,7 +64,7 @@ class MigrationsTest {
                 s.execute("INSERT INTO mailbox(player, money, reason, created_at) VALUES ('p', 0, 'r', 1)");
             }
             run(c);
-            assertEquals(2, Migrations.currentVersion(c, Dialect.SQLITE));
+            assertEquals(4, Migrations.currentVersion(c, Dialect.SQLITE));
             assertEquals(1, count(c, "mailbox"));
             assertEquals(0, count(c, "trader_instance"));
         }
@@ -80,8 +80,63 @@ class MigrationsTest {
         try (Connection c = open(dir.resolve("data.db"))) {
             run(c);
             run(c);
-            assertEquals(2, Migrations.currentVersion(c, Dialect.SQLITE));
+            assertEquals(4, Migrations.currentVersion(c, Dialect.SQLITE));
         }
         assertFalse(Files.exists(backups));
+    }
+
+    @Test
+    void v2DatabaseKeepsItsDataAndIsBackedUp() throws Exception {
+        try (Connection c = open(dir.resolve("data.db"))) {
+            try (Statement s = c.createStatement()) {
+                for (String sql : Stream.concat(Migrations.v1(Dialect.SQLITE).stream(),
+                        Migrations.v2(Dialect.SQLITE).stream()).toList()) {
+                    s.execute(sql);
+                }
+                s.execute("CREATE TABLE schema_version(version INTEGER NOT NULL)");
+                s.execute("INSERT INTO schema_version VALUES (2)");
+                s.execute("INSERT INTO tx_journal(tx, player, trader, trade, state, money, created_at, updated_at)"
+                        + " VALUES ('a', 'p', 't', 't', 'COMMITTED', 0, 1, 1)");
+                s.execute("INSERT INTO stock_usage(scope_key, trade, used, window_start) VALUES ('k', 't', 1, 1)");
+                s.execute("INSERT INTO trader_instance VALUES ('a', 't', 'w', 0, 0, 0, 0, 1)");
+            }
+            run(c);
+            assertEquals(4, Migrations.currentVersion(c, Dialect.SQLITE));
+            for (String table : List.of("tx_journal", "stock_usage", "trader_instance")) {
+                assertEquals(1, count(c, table), table);
+            }
+            assertEquals(0, count(c, "price_demand"));
+        }
+        assertEquals(1, copies().size());
+        assertEquals(true, copies().get(0).getFileName().toString().startsWith("data-2-"));
+    }
+
+    /** La de un servidor con la 0.3.0. */
+    @Test
+    void v3DatabaseKeepsItsDataAndIsBackedUp() throws Exception {
+        try (Connection c = open(dir.resolve("data.db"))) {
+            try (Statement s = c.createStatement()) {
+                for (String sql : Stream.of(Migrations.v1(Dialect.SQLITE), Migrations.v2(Dialect.SQLITE),
+                        Migrations.v3(Dialect.SQLITE)).flatMap(List::stream).toList()) {
+                    s.execute(sql);
+                }
+                s.execute("CREATE TABLE schema_version(version INTEGER NOT NULL)");
+                s.execute("INSERT INTO schema_version VALUES (3)");
+                s.execute("INSERT INTO tx_journal(tx, player, trader, trade, state, money, created_at, updated_at)"
+                        + " VALUES ('a', 'p', 't', 't', 'COMMITTED', 0, 1, 1)");
+                s.execute("INSERT INTO stock_usage(scope_key, trade, used, window_start) VALUES ('k', 't', 1, 1)");
+                s.execute("INSERT INTO trader_instance VALUES ('a', 't', 'w', 0, 0, 0, 0, 1)");
+                s.execute("INSERT INTO price_demand VALUES ('t', 't', 0.1, 1, 1, 0.1)");
+            }
+            run(c);
+            run(c);
+            assertEquals(4, Migrations.currentVersion(c, Dialect.SQLITE));
+            for (String table : List.of("tx_journal", "stock_usage", "trader_instance", "price_demand")) {
+                assertEquals(1, count(c, table), table);
+            }
+            assertEquals(0, count(c, "reputation"));
+        }
+        assertEquals(1, copies().size());
+        assertEquals(true, copies().get(0).getFileName().toString().startsWith("data-3-"));
     }
 }

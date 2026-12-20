@@ -1,0 +1,134 @@
+# RPGRoll-Traders: cómo retomar el trabajo
+
+Punto de entrada para una sesión nueva. Actualizado el 2026-12-19. Si algo de aquí no cuadra con `git log`, manda git.
+
+## Dónde está
+
+| Fase | Versión | Estado |
+|---|---|---|
+| 2, comercio | 0.1.0 | Hecha (`docs/traders/QA-fase2.md`) |
+| 3, aparición y cuerpos | 0.2.0 | Hecha, en `main` y GitHub (`f2f237da`); banco y cliente bien (`docs/traders/QA-fase3.md`) |
+| 4, stock, precios y arbitraje | 0.3.0 | Hecha, en `main` y GitHub; banco y cliente bien (`docs/traders/QA-fase4.md`) |
+| 5, reputación y facciones | 0.4.0 | Hecha, en `main` y GitHub; banco bien (`docs/traders/QA-fase5.md`), falta el cliente |
+| 6 a 9 | 0.5 a 1.0 | Solo en la spec (§17) |
+
+No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
+
+## Siguiente paso
+
+Dos cosas, cada una con su OK de Sack:
+
+- Probar la 0.4.0 en su cliente: menú de reputación, botón en el principal, intercambio bloqueado, aviso de nivel y tienda
+  cerrada.
+- La fase 6, contratos y tableros (spec §9): su plan va en `docs/superpowers/plans/` y Sack lo aprueba antes de programar.
+
+**Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Hoy hay cinco: tienda, confirmación, principal, buzón y
+reputación. De la lista de la spec (§11.3) faltan comparación de precios, contratos (fase 6), historial en cofre,
+desbloqueados, diálogo, editor de admin y monitor económico (fase 7). Detalles por pulir: final de `QA-fase4.md`.
+
+«Hacer» una GUI incluye dibujar su fondo. Los cinco menús lo tienen desde el 2026-12-19 (vista previa en
+`docs/traders/arte/menus.png`): los genera `tools/traders/menus.py`, viajan en el jar (`resourcepack/`, namespace
+`rpgroll_traders`) y `menus.pack: auto` los usa si está SackResourcePack. Cada menú nuevo necesita su entrada en
+`MENUS`, su `ID` y su línea en `MenuArtTest`, que compara las casillas pintadas con las de Java. Vistos en
+el cliente 26.3 el mismo día (`QA-fase4.md`), menos el de reputación y su botón en el principal.
+
+Que exista este archivo no es permiso para compilar ni subir nada.
+
+## Fase 5: lo que se decidió al programar
+
+Además de las decisiones del plan:
+
+- `closed` solo vale en los niveles más bajos y seguidos: así hay un único punto al que se vuelve al recuperarse.
+- La recuperación de un nivel cerrado cuenta fracciones de día y se calcula al mirar los puntos; no hay ninguna tarea.
+- El reloj del servidor puede ir hacia atrás: ni el tope diario ni la visita diaria vuelven a empezar.
+- El Reino de RPGRoll-Ascension se llama `kingdom` por dentro, no `reino`; `ascension-faction` respeta las mayúsculas.
+- Toda entrada a una tienda (clic, comando o NPC) pasa por `ShopDoor`, que saluda, cuenta la visita o echa al hostil.
+- Solo `AscensionLink` y `QuestReputationListener` nombran clases de Ascension y Quests; una prueba lo vigila.
+
+## Fase 4: lo que se decidió al programar
+
+Además de las decisiones del plan:
+
+- El bloque `stock` de un intercambio sustituye entero al del comerciante y tiene que decir su `scope`.
+- El tope de reventa usa siempre `max-discount`, no el descuento de cada jugador: si no, uno con carisma compraría barato para
+  que otro revendiera. Revender al mismo comerciante paga como mucho el 54 % del precio base.
+- Con `on-cycle: disable` se corta el último intercambio de cada vuelta, el que paga. Cada búsqueda parte de cero, así que
+  corregir el YAML y hacer `reload` lo devuelve. Las vueltas cortadas se siguen enseñando.
+- La búsqueda no mira los `UNIQUE`, los regalos, el combustible, el dinero que pida una estación de Crafting ni los
+  recipientes que devuelve una receta.
+
+Buscar arbitraje ocupa el hilo principal unos 100 ms al arrancar y en cada `reload`.
+
+## Documentos
+
+- Diseño: `docs/superpowers/specs/2026-12-13-rpgroll-traders-design.md`. Manda sobre los planes.
+- Auditoría de lo que ya había: `docs/superpowers/specs/2026-12-13-traders-auditoria.md`.
+- Planes: `docs/superpowers/plans/*traders*`.
+
+## Dónde y cómo trabajar
+
+- Worktree `E:\Dev\scratchpad\rpgroll-traders`, rama `traders`. Nunca en `E:\Dev\RPGRoll` (es `main`).
+- Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-19: 444 del módulo y 4689 de todo el repositorio.
+- Jar de desarrollo, con OK: `./gradlew :traders:assemble -Prpgroll.dev=true --offline -q`. Sale en `traders/build/libs/`.
+  Se salta la licencia: nunca a producción ni a la tienda.
+- Todo en español. Sin subagentes. Sin líneas de atribución en los commits.
+
+**Cada cosa pide su propio OK de Sack:** compilar un jar, push, unir a `main`, jar de venta, tienda, docs, desplegar, y
+usar su cliente de Minecraft. Los tests y los commits locales, no.
+
+**Al unir a `main`:** otras sesiones también lo mueven. Comprobar antes que `main` y `github/main` siguen donde se esperaba,
+correr toda la suite después de unir, y no encadenar el push tras un `| tail`. Modelo:
+`E:\Dev\scratchpad\traders-qa\subir-main.sh` (lleva un commit fijo en `ESP`: cambiarlo).
+
+## Banco de pruebas
+
+`E:\Dev\scratchpad\traders-qa`, contenedores `traders-qa` (Paper 26.1.2) y `traders-qa-maria`. Están parados. Desde Git Bash:
+
+```bash
+cd /e/Dev/scratchpad/traders-qa
+export NODE_PATH=E:/Dev/SackitoNetwork/e2e/bot/node_modules QUIET=1 SQL=maria
+docker start traders-qa-maria; sleep 8
+node -e "require('./scripts/lib').start().then(()=>process.exit(0))"
+MODO=eco node scripts/qa.js goblin dinero       # fase 2; la moneda activa es Economy
+node scripts/qa3.js poner modelo                # fase 3
+node scripts/qa4.js pon global rotacion quita   # fase 4
+node scripts/qa5.js pon precios hostil quita    # fase 5; `enlace` pide RPGRoll, Ascension y Quests
+node -e "require('./scripts/lib').stopClean().then(()=>process.exit(0))"
+docker stop traders-qa-maria
+```
+
+- La configuración activa es la de MariaDB. Las dos están en `no-usados/config-{maria,sqlite}.yml`; con SQLite, quitar
+  `SQL=maria`.
+- Los guiones de las fases 2 y 3 esperan precios fijos: en `economy.yml`, `stock-factor: 0` y `demand.enabled: false`.
+- RPGRoll, Ascension y Quests están apartados en `no-usados/nucleo5/`. Con ellos, a un jugador nuevo se le abre la pantalla
+  de crear personaje encima de cualquier menú: los pasos de menús, sin ellos. `scripts/tanda5.sh` es la tanda completa.
+- `qa4.js limites` solo pasa una vez al día por base: los límites diarios y los `UNIQUE` se guardan.
+- El jar se copia a `server/plugins/`. Los YAML y `lang/` extraídos se actualizan solos si nadie los ha tocado.
+- Las claves están en `rcon.txt`, `maria.txt` y la configuración: no mostrarlas ni subirlas.
+- `spark profiler` sube el perfil a una web pública. Para medir, `/tick query`.
+
+**Cliente de Sack (Java 26.3), sin modelos:** contenedor propio `traders-qa263`, en `127.0.0.1:25753` (carpeta
+`traders-qa\server263`, parado). Con el entorno de arriba más
+`CONT=traders-qa263 GAME_PORT=25753 RCON_PORT=25754 SERVIDOR=server263`, arrancarlo con `lib.js` y montar la escena con
+`node scripts/cliente4.js escena` cuando Sack esté dentro. Lleva SackResourcePack con el paquete en el puerto 25755. En el launcher, perfil «Banco 26.3».
+
+**Con modelos de FreeMinecraftModels:** banco `E:\Dev\scratchpad\mobs-overhaul-qa`, contenedor `mobs-overhaul-qa263`, en
+`127.0.0.1:25733`. Lo usa la sesión de Mobs: si está encendido, no tocarlo.
+
+- Los jars de Traders, Economy y Vault están apartados en su `no-usados/traders/`. Copiarlos a `server263/plugins/`
+  (Traders, recién compilado) y devolverlos al acabar.
+- Escena: `scripts/clientetraders.js`, con `CONT=mobs-overhaul-qa263 RCON_PORT=25734 GAME_PORT=25733`.
+- Para que se vean los modelos, servir `paquete/` con `python -m http.server 25790 --bind 127.0.0.1`.
+
+## Trampas ya pagadas
+
+- FreeMinecraftModels tarda unos dos minutos en arrancar: esperar a «Fully initialized!» en el log.
+- FreeMinecraftModels esconde la entidad al cliente. Los cuerpos con modelo llevan una caja `Interaction` para los clics.
+- Un cuerpo invulnerable no genera evento de daño: el clic izquierdo entra por `PrePlayerAttackEntityEvent`.
+- La comprobación «¿está el otro plugin?» no puede vivir en la clase que usa sus tipos: la JVM los carga al verificarla.
+- Las escrituras SQL pueden repetirse tras un corte: deben dar el mismo resultado dos veces.
+- El fondo de los menús es gris claro: títulos oscuros (`{name}` es el nombre sin colores).
+
+## Sin probar de la fase 3
+
+WorldGuard, un maniquí con skin firmada y varios jugadores a la vez.

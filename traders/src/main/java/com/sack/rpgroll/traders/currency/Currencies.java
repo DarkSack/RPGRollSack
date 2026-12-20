@@ -1,7 +1,11 @@
 package com.sack.rpgroll.traders.currency;
 
 import com.sack.rpgroll.common.integration.VaultEconomy;
+import com.sack.rpgroll.traders.pricing.EconomyMarket;
+import com.sack.rpgroll.traders.pricing.MarketAdapter;
 import org.bukkit.plugin.PluginManager;
+
+import java.util.function.Consumer;
 
 /** Elige la moneda: RPGRoll-Economy, si no Vault con un proveedor, si no ninguna. */
 public final class Currencies {
@@ -13,6 +17,11 @@ public final class Currencies {
     public static CurrencyAdapter select(PluginManager plugins) {
         boolean economy = plugins.isPluginEnabled("RPGRoll-Economy") && economyReady();
         return select(economy, !economy && VaultEconomy.isAvailable());
+    }
+
+    /** El mercado que va con esa moneda: solo Economy tiene uno. */
+    public static MarketAdapter market(CurrencyAdapter chosen, Consumer<String> warn) {
+        return chosen instanceof EconomyCurrency ? new EconomyMarket(chosen::id, warn) : MarketAdapter.NONE;
     }
 
     /** Aparte para no cargar clases de Economy si no está instalada. */

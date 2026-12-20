@@ -7,10 +7,8 @@ import com.sack.rpgroll.traders.item.TradeInventory;
 import com.sack.rpgroll.traders.model.Direction;
 import com.sack.rpgroll.traders.model.ItemStackDef;
 import com.sack.rpgroll.traders.model.TradeDef;
-import com.sack.rpgroll.traders.model.TraderDef;
-import com.sack.rpgroll.traders.pricing.PriceCalculator;
+import com.sack.rpgroll.traders.model.TraderVisit;
 import com.sack.rpgroll.traders.pricing.Quote;
-import com.sack.rpgroll.traders.stock.StockKey;
 import com.sack.rpgroll.traders.trade.OfferState;
 import com.sack.rpgroll.traders.trade.OfferView;
 import com.sack.rpgroll.traders.trade.TradeOutcome;
@@ -36,6 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class ConfirmMenu extends InventoryGUI {
 
+    static final String ID = "confirm";
     static final int OFFER = 4;
     static final int ONE = 10;
     static final int EIGHT = 11;
@@ -48,16 +47,17 @@ public final class ConfirmMenu extends InventoryGUI {
     private static final Map<UUID, Inventory> OPEN = new ConcurrentHashMap<>();
 
     private final TradersServices s;
-    private final TraderDef trader;
+    private final TraderVisit visit;
     private final TradeDef trade;
     private int times = 1;
+    private OptionalDouble price = OptionalDouble.empty();
     private Quote quote;
     private boolean reserved;
 
-    public ConfirmMenu(Player player, TradersServices s, TraderDef trader, TradeDef trade) {
-        super(player, MenuIcons.title(s, "confirm.title", trader), 27);
+    public ConfirmMenu(Player player, TradersServices s, TraderVisit visit, TradeDef trade) {
+        super(player, TradersMenus.skin().title(ID, MenuIcons.title(s, "confirm.title", visit.trader())), 27);
         this.s = s;
-        this.trader = trader;
+        this.visit = visit;
         this.trade = trade;
     }
 
@@ -77,27 +77,22 @@ public final class ConfirmMenu extends InventoryGUI {
         OPEN.put(player.getUniqueId(), inventory);
     }
 
-    private StockKey key() {
-        return StockKey.of(trader.stock().scope(), trader.id(), player.getUniqueId());
-    }
-
     /** Elige cuántas veces: nuevo presupuesto y nueva reserva. */
     void select(int wanted) {
         times = Math.max(1, wanted);
-        OptionalDouble price = PriceCalculator.price(trade);
-        quote = s.quotes().issue(player.getUniqueId(), trader.id(), trade.id(), times, price.orElse(0));
-        reserved = s.stock().reserve(key(), trader, trade, player.getUniqueId(), times).isPresent();
+        price = s.pricing().price(visit, trade, s.customer(player, visit.trader()));
+        quote = s.quotes().issue(player.getUniqueId(), visit.trader().id(), trade.id(), times, price.orElse(0));
+        reserved = s.stock().reserve(visit, trade, player.getUniqueId(), times).isPresent();
     }
 
     /** Cuántas veces se puede: lo que queda, lo que lleva encima y el dinero, hasta 64. */
     private int maxTimes() {
         UUID id = player.getUniqueId();
-        long max = Math.min(64, s.stock().remaining(key(), trader, trade, id));
+        long max = Math.min(64, s.stock().remaining(visit, trade, id));
         TradeInventory inv = new PlayerTradeInventory(player, s.matcher());
         for (ItemStackDef c : trade.costs()) {
             max = Math.min(max, inv.count(c.ref()) / c.amount());
         }
-        OptionalDouble price = PriceCalculator.price(trade);
         if (trade.direction() == Direction.SELL_TO_PLAYER && price.isPresent() && price.getAsDouble() > 0) {
             for (long n = max; n > 0; n--) {
                 CurrencyResult funds = s.currency().get().check(id, trade.price().currency(), price.getAsDouble() * n);
@@ -116,20 +111,25 @@ public final class ConfirmMenu extends InventoryGUI {
     @Override
     public void build() {
         clear();
-        OfferView offer = new OfferView(trade, OfferState.AVAILABLE, PriceCalculator.price(trade), 0, Optional.empty());
+        OfferView offer = new OfferView(trade, OfferState.AVAILABLE, price, 0, Optional.empty(),
+                s.pricing().special(visit.trader(), trade), List.of());
         List<Component> lore = new ArrayList<>(MenuIcons.terms(s, offer, times));
         lore.add(s.lang().component("confirm.times", "times", times));
         if (!reserved) {
             lore.add(s.lang().component("confirm.no_stock"));
         }
         setItem(OFFER, MenuIcons.withLore(MenuIcons.offerItem(s, trade), lore));
-        setItem(ONE, MenuIcons.icon(Material.PAPER, s.lang().component("confirm.amount", "times", 1), List.of()));
-        setItem(EIGHT, MenuIcons.icon(Material.PAPER, s.lang().component("confirm.amount", "times", 8), List.of()));
-        setItem(SIXTY_FOUR, MenuIcons.icon(Material.PAPER, s.lang().component("confirm.amount", "times", 64),
-                List.of()));
-        setItem(MAX, MenuIcons.icon(Material.BOOK, s.lang().component("confirm.max"), List.of()));
-        setItem(CONFIRM, MenuIcons.icon(Material.LIME_CONCRETE, s.lang().component("confirm.confirm"), List.of()));
-        setItem(CANCEL, MenuIcons.icon(Material.RED_CONCRETE, s.lang().component("confirm.cancel"), List.of()));
+        button(ONE, Material.PAPER, s.lang().component("confirm.amount", "times", 1));
+        button(EIGHT, Material.PAPER, s.lang().component("confirm.amount", "times", 8));
+        button(SIXTY_FOUR, Material.PAPER, s.lang().component("confirm.amount", "times", 64));
+        button(MAX, Material.BOOK, s.lang().component("confirm.max"));
+        button(CONFIRM, Material.LIME_CONCRETE, s.lang().component("confirm.confirm"));
+        button(CANCEL, Material.RED_CONCRETE, s.lang().component("confirm.cancel"));
+    }
+
+    /** Botón que ya está pintado en el fondo, si lo hay. */
+    private void button(int slot, Material material, Component name) {
+        setItem(slot, TradersMenus.skin().button(MenuIcons.icon(material, name, List.of())));
     }
 
     @Override
@@ -160,8 +160,8 @@ public final class ConfirmMenu extends InventoryGUI {
         }
         UUID id = quote.id();
         quote = null;
-        TradeOutcome outcome = s.transactions().execute(new TradeRequest(player.getUniqueId(), trader, trade, id,
-                new PlayerTradeInventory(player, s.matcher())));
+        TradeOutcome outcome = s.transactions().execute(new TradeRequest(visit, trade,
+                s.customer(player, visit.trader()), id, new PlayerTradeInventory(player, s.matcher())));
         s.lang().send(player, "outcome." + outcome.name().toLowerCase(Locale.ROOT));
         if (outcome == TradeOutcome.PRICE_CHANGED || outcome == TradeOutcome.QUOTE_INVALID) {
             rebuild(times);
@@ -173,6 +173,10 @@ public final class ConfirmMenu extends InventoryGUI {
     private void back() {
         OPEN.remove(player.getUniqueId());
         s.stock().release(player.getUniqueId());
-        new ShopMenu(player, s, trader, 0).open();
+        if (s.reputation().closed(player.getUniqueId(), visit.trader())) {
+            close(); // se volvió hostil con el menú abierto
+            return;
+        }
+        new ShopMenu(player, s, visit, 0).open();
     }
 }

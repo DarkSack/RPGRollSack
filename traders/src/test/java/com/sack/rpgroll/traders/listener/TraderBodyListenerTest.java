@@ -2,7 +2,6 @@ package com.sack.rpgroll.traders.listener;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
@@ -10,11 +9,11 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.traders.fakes.Fixtures;
 import com.sack.rpgroll.traders.fakes.MutableClock;
 import com.sack.rpgroll.traders.fakes.Pdc;
 import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.model.TraderVisit;
 import com.sack.rpgroll.traders.spawn.TraderSpawnService;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import org.bukkit.NamespacedKey;
@@ -44,19 +43,17 @@ class TraderBodyListenerTest {
     final UUID instance = UUID.randomUUID();
     final TraderDef goblin = Fixtures.trader("cave_goblin");
     final TraderSpawnService spawns = mock(TraderSpawnService.class);
-    final LangManager lang = mock(LangManager.class);
     final MutableClock clock = new MutableClock();
-    final List<String> opened = new ArrayList<>();
+    final List<TraderVisit> opened = new ArrayList<>();
     final Player player = mock(Player.class);
     final Villager body = Pdc.on(mock(Villager.class));
     final Villager other = Pdc.on(mock(Villager.class));
     final TraderBodyListener listener =
-            new TraderBodyListener(spawns, (p, t) -> opened.add(t.id()), lang, clock);
+            new TraderBodyListener(spawns, (p, visit) -> opened.add(visit), clock);
 
     @BeforeEach
     void setUp() {
         when(player.getUniqueId()).thenReturn(UUID.randomUUID());
-        when(player.getName()).thenReturn("Bob");
         when(spawns.traderOf(instance)).thenReturn(Optional.of(goblin));
         body.getPersistentDataContainer().set(new NamespacedKey("rpgroll-traders", "trader"),
                 PersistentDataType.STRING, instance.toString());
@@ -75,9 +72,7 @@ class TraderBodyListenerTest {
         PrePlayerAttackEntityEvent hit = new PrePlayerAttackEntityEvent(player, body, true);
         listener.onAttack(hit);
         assertTrue(hit.isCancelled());
-        assertEquals(List.of("cave_goblin", "cave_goblin"), opened);
-        verify(lang, org.mockito.Mockito.times(2)).send(player, "trader.says", "trader", goblin.displayName(), "line",
-                "&7¿Brilla algo en tu mochila, Bob?");
+        assertEquals(List.of(new TraderVisit(goblin, instance), new TraderVisit(goblin, instance)), opened);
     }
 
     @Test
@@ -133,7 +128,6 @@ class TraderBodyListenerTest {
         listener.onDeath(death);
         verify(death, never()).setDroppedExp(anyInt());
         assertTrue(opened.isEmpty());
-        verify(lang, never()).send(any(), any(), any(Object[].class));
     }
 
     EntitySpawnEvent cancelledSpawn(Entity entity) {

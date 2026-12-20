@@ -19,7 +19,7 @@ import java.util.logging.Logger;
 
 /**
  * TradeStore sobre la cola de un hilo de {@link Database}. Las escrituras salen en orden y sin esperar; un fallo se
- * apunta en consola. Las dos lecturas del arranque esperan ({@code join}); las demás devuelven el futuro.
+ * apunta en consola. Las lecturas del arranque esperan ({@code join}); las demás devuelven el futuro.
  * <p>
  * Con la base caída lo escrito espera en memoria, en orden, y se guarda antes que nada en cuanto vuelve a responder.
  */
@@ -334,6 +334,83 @@ public final class SqlTradeStore implements TradeStore {
                 while (rs.next()) {
                     out.add(new TraderInstance(UUID.fromString(rs.getString(1)), rs.getString(2), rs.getString(3),
                             rs.getDouble(4), rs.getDouble(5), rs.getDouble(6), rs.getFloat(7), rs.getLong(8), 0));
+                }
+            }
+            return out;
+        });
+    }
+
+    @Override
+    public void saveDemand(DemandRow r) {
+        write("la demanda de " + r.trade(), c -> {
+            try (PreparedStatement ps = c.prepareStatement("DELETE FROM price_demand WHERE trader = ? AND trade = ?")) {
+                ps.setString(1, r.trader());
+                ps.setString(2, r.trade());
+                ps.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO price_demand(trader, trade, value, updated_at,"
+                    + " window_start, window_change) VALUES (?, ?, ?, ?, ?, ?)")) {
+                ps.setString(1, r.trader());
+                ps.setString(2, r.trade());
+                ps.setDouble(3, r.value());
+                ps.setLong(4, r.updatedAt());
+                ps.setLong(5, r.windowStart());
+                ps.setDouble(6, r.windowChange());
+                ps.executeUpdate();
+            }
+            return null;
+        });
+    }
+
+    @Override
+    public List<DemandRow> allDemand() {
+        return read(c -> {
+            List<DemandRow> out = new ArrayList<>();
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT trader, trade, value, updated_at, window_start, window_change FROM price_demand");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(new DemandRow(rs.getString(1), rs.getString(2), rs.getDouble(3), rs.getLong(4),
+                            rs.getLong(5), rs.getDouble(6)));
+                }
+            }
+            return out;
+        });
+    }
+
+    @Override
+    public void saveReputation(ReputationRow r) {
+        write("la reputación de " + r.player() + " con " + r.target(), c -> {
+            try (PreparedStatement ps = c.prepareStatement("DELETE FROM reputation WHERE player = ? AND target = ?")) {
+                ps.setString(1, r.player().toString());
+                ps.setString(2, r.target());
+                ps.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO reputation(player, target, points, updated_at,"
+                    + " day, day_gain, greeted_day) VALUES (?, ?, ?, ?, ?, ?, ?)")) {
+                ps.setString(1, r.player().toString());
+                ps.setString(2, r.target());
+                ps.setDouble(3, r.points());
+                ps.setLong(4, r.updatedAt());
+                ps.setLong(5, r.day());
+                ps.setDouble(6, r.dayGain());
+                ps.setLong(7, r.greetedDay());
+                ps.executeUpdate();
+            }
+            return null;
+        });
+    }
+
+    @Override
+    public List<ReputationRow> allReputation() {
+        return read(c -> {
+            List<ReputationRow> out = new ArrayList<>();
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT player, target, points, updated_at, day, day_gain, greeted_day FROM reputation");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(new ReputationRow(UUID.fromString(rs.getString(1)), rs.getString(2), rs.getDouble(3),
+                            rs.getLong(4), rs.getLong(5), rs.getDouble(6), rs.getLong(7)));
                 }
             }
             return out;

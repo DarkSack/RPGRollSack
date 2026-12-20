@@ -1,0 +1,41 @@
+# Reputación: cómo le cae cada jugador a cada comerciante y a su facción. Se recarga con /rpgtraders reload.
+# Cada comerciante lleva su cuenta (por tipo: todos los goblins de veta comparten la suya) y cada facción de factions/ la
+# suya. Lo que se gana o se pierde con un comerciante pasa en parte a su facción.
+
+# Niveles, del peor al mejor. El id (neutral, known...) es el que piden los intercambios en requires; el nombre es el que
+# se ve. Puedes cambiarlos, quitar o añadir los tuyos. Todos empiezan con 0 puntos.
+#   from      puntos desde los que vale. El primero no lo lleva: es todo lo que quede por debajo del segundo.
+#   discount  descuento en fracción: 0.02 = 2 %. Negativo = más caro. Los del comerciante, su facción, el carisma y las
+#             ofertas se suman, y entre todos no pasan de max-discount de economy.yml.
+#   icon      ítem de Minecraft con el que sale en el menú.
+#   closed    true = en ese nivel no le venden ni le compran nada. Solo puede llevarlo el nivel más bajo (o los más bajos).
+levels:
+  hostile: { name: "&4Hostil", discount: 0, icon: WITHER_ROSE, closed: true }
+  unknown: { name: "&7Desconocido", from: -100, discount: 0, icon: GRAY_DYE }
+  neutral: { name: "&fNeutral", from: 50, discount: 0.02, icon: PAPER }
+  known: { name: "&aConocido", from: 200, discount: 0.04, icon: COPPER_INGOT }
+  respected: { name: "&bRespetado", from: 600, discount: 0.07, icon: IRON_INGOT }
+  allied: { name: "&6Aliado", from: 1500, discount: 0.10, icon: GOLD_INGOT }
+  legendary: { name: "&dLegendario", from: 4000, discount: 0.15, icon: NETHER_STAR }
+
+# Nadie tiene menos ni más puntos que estos.
+range: { min: -500, max: 10000 }
+
+# Qué parte de lo que se gana (o se pierde) con un comerciante cuenta también para su facción. 0.50 = la mitad.
+faction-share: 0.50
+
+# Con la tienda cerrada no hay forma de recuperarse comerciando: cada día vuelven estos puntos, hasta salir del nivel
+# cerrado. 0 = nunca.
+recovery-per-day: 10
+
+# Cómo se ganan puntos. Además, un intercambio puede dar o quitar los suyos con reputation: (trades/_reference_full.yml).
+sources:
+  # Por cada intercambio: per-trade puntos fijos más per-money por cada moneda de su precio. daily-cap: lo más que se gana
+  # comerciando en un día con cada comerciante.
+  trade: { per-trade: 1, per-money: 0.02, daily-cap: 40 }
+  # La primera visita del día a cada comerciante.
+  daily-greeting: 2
+  # Al completar una misión de RPGRoll-Quests. quest admite * (todas las que encajen). target: un comerciante o una
+  # facción. points puede ser negativo.
+  #   - { quest: "mineria_*", target: gremio_subterraneo, points: 25 }
+  quests: []

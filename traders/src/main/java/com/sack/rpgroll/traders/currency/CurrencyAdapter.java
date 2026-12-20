@@ -19,6 +19,11 @@ public interface CurrencyAdapter {
 
     String format(String currency, double amount);
 
+    /** Con qué comparar dos monedas: el id real de {@code currency}. Sin Economy solo hay una. */
+    default String id(String currency) {
+        return "";
+    }
+
     /** ¿Se puede cobrar o pagar algo? NoCurrency dice que no. */
     default boolean available() {
         return true;

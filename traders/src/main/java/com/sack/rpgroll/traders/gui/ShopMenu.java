@@ -1,7 +1,8 @@
 package com.sack.rpgroll.traders.gui;
 
 import com.sack.rpgroll.gui.InventoryGUI;
-import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.model.TraderVisit;
+import com.sack.rpgroll.traders.reputation.Target;
 import com.sack.rpgroll.traders.trade.OfferState;
 import com.sack.rpgroll.traders.trade.OfferView;
 import net.kyori.adventure.text.Component;
@@ -16,20 +17,21 @@ import java.util.List;
 /** Las ofertas de un comerciante, de 45 en 45. Clic en una disponible abre la confirmación. */
 public final class ShopMenu extends InventoryGUI {
 
+    static final String ID = "shop";
     static final int PAGE = 45;
     static final int PREVIOUS = 45;
     static final int CLOSE = 49;
     static final int NEXT = 53;
 
     private final TradersServices s;
-    private final TraderDef trader;
+    private final TraderVisit visit;
     private final int page;
     private List<OfferView> offers = List.of();
 
-    public ShopMenu(Player player, TradersServices s, TraderDef trader, int page) {
-        super(player, MenuIcons.title(s, "shop.title", trader), 54);
+    public ShopMenu(Player player, TradersServices s, TraderVisit visit, int page) {
+        super(player, TradersMenus.skin().title(ID, MenuIcons.title(s, "shop.title", visit.trader())), 54);
         this.s = s;
-        this.trader = trader;
+        this.visit = visit;
         this.page = Math.max(0, page);
     }
 
@@ -40,33 +42,42 @@ public final class ShopMenu extends InventoryGUI {
     @Override
     public void build() {
         clear();
-        offers = s.engine().offers(player.getUniqueId(), trader);
+        offers = s.engine().offers(s.customer(player, visit.trader()), visit);
         int from = Math.min(page, pages() - 1) * PAGE;
         for (int i = 0; i < PAGE && from + i < offers.size(); i++) {
             setItem(i, icon(offers.get(from + i)));
         }
         if (from > 0) {
-            setItem(PREVIOUS, MenuIcons.icon(Material.ARROW, s.lang().component("shop.previous"), List.of()));
+            setItem(PREVIOUS, TradersMenus.arrow(
+                    MenuIcons.icon(Material.ARROW, s.lang().component("shop.previous"), List.of()), TradersMenus.PREVIOUS));
         }
         if (from + PAGE < offers.size()) {
-            setItem(NEXT, MenuIcons.icon(Material.ARROW, s.lang().component("shop.next"), List.of()));
+            setItem(NEXT, TradersMenus.arrow(
+                    MenuIcons.icon(Material.ARROW, s.lang().component("shop.next"), List.of()), TradersMenus.NEXT));
         }
-        setItem(CLOSE, MenuIcons.icon(Material.BARRIER, s.lang().component("shop.back"), List.of()));
+        List<Component> about = new ArrayList<>();
+        about.add(s.lang().component("shop.reputation", "level", s.reputation().level(player.getUniqueId(),
+                Target.trader(visit.trader().id())).name()));
+        s.schedule().rotatesAt(visit.trader()).ifPresent(at ->
+                about.add(s.lang().component("shop.rotates", "time", MenuIcons.time(at))));
+        setItem(CLOSE, TradersMenus.skin().button(
+                MenuIcons.icon(Material.BARRIER, s.lang().component("shop.back"), about)));
     }
 
     private ItemStack icon(OfferView offer) {
         List<Component> lore = new ArrayList<>(MenuIcons.terms(s, offer, 1));
-        if (offer.trade().maxUses() > 0 && offer.state() == OfferState.AVAILABLE) {
+        if (offer.remaining() < Integer.MAX_VALUE && offer.state() == OfferState.AVAILABLE) {
             lore.add(s.lang().component("shop.remaining", "count", offer.remaining()));
         }
-        lore.add(switch (offer.state()) {
-            case AVAILABLE -> s.lang().component("shop.click");
-            case SOLD_OUT -> offer.restockAt().isPresent()
-                    ? s.lang().component("shop.sold_out", "time", MenuIcons.HOUR.format(offer.restockAt().get()))
-                    : s.lang().component("shop.sold_out_never");
-            case NO_CURRENCY -> s.lang().component("shop.no_currency");
-            case BROKEN -> s.lang().component("shop.broken");
-        });
+        switch (offer.state()) {
+            case AVAILABLE -> lore.add(s.lang().component("shop.click"));
+            case SOLD_OUT -> lore.add(offer.restockAt().isPresent()
+                    ? s.lang().component("shop.sold_out", "time", MenuIcons.time(offer.restockAt().get()))
+                    : s.lang().component("shop.sold_out_never"));
+            case NO_CURRENCY -> lore.add(s.lang().component("shop.no_currency"));
+            case LOCKED -> offer.missing().forEach(need -> lore.add(MenuIcons.need(s, visit.trader(), need)));
+            case BROKEN -> lore.add(s.lang().component("shop.broken"));
+        }
         ItemStack item = MenuIcons.offerItem(s, offer.trade());
         if (offer.state() != OfferState.AVAILABLE) {
             return MenuIcons.icon(Material.GRAY_DYE, item.effectiveName(), lore);
@@ -84,12 +95,12 @@ public final class ShopMenu extends InventoryGUI {
         if (slot >= 0 && slot < PAGE && from + slot < offers.size()) {
             OfferView offer = offers.get(from + slot);
             if (offer.state() == OfferState.AVAILABLE) {
-                new ConfirmMenu(player, s, trader, offer.trade()).open();
+                new ConfirmMenu(player, s, visit, offer.trade()).open();
             }
         } else if (slot == PREVIOUS && from > 0) {
-            new ShopMenu(player, s, trader, page - 1).open();
+            new ShopMenu(player, s, visit, page - 1).open();
         } else if (slot == NEXT && from + PAGE < offers.size()) {
-            new ShopMenu(player, s, trader, page + 1).open();
+            new ShopMenu(player, s, visit, page + 1).open();
         } else if (slot == CLOSE) {
             close();
         }

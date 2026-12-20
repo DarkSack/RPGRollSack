@@ -43,7 +43,7 @@ class SummonListenerTest {
 
     final TraderRegistry registry = new TraderRegistry(() -> List.of(Spawns.trader("genio",
             "type: SUMMONED, y-max: 100, summon: {item: emerald, cooldown: 1h}")), List::of,
-            Logger.getAnonymousLogger());
+            List::of, Logger.getAnonymousLogger());
     final TraderSpawnService spawns = mock(TraderSpawnService.class);
     final LangManager lang = mock(LangManager.class);
     final MutableClock clock = new MutableClock();
@@ -51,8 +51,10 @@ class SummonListenerTest {
     final Block ground = mock(Block.class);
     final Block feet = mock(Block.class);
     final ItemStack emeralds = Stacks.plain(Material.EMERALD, 3);
+    boolean refuses;
     final SummonListener listener =
-            new SummonListener(spawns, registry, new ItemMatcher(new ItemFactory()), lang, clock);
+            new SummonListener(spawns, registry, new ItemMatcher(new ItemFactory()), (p, trader) -> refuses,
+                    lang, clock);
 
     @BeforeEach
     void setUp() {
@@ -107,6 +109,18 @@ class SummonListenerTest {
         use(emeralds);
         verify(spawns, never()).summon(any(), any());
         assertEquals(3, emeralds.getAmount());
+    }
+
+    /** Vendría, se negaría a comerciar y el ítem ya estaría gastado. */
+    @Test
+    void whoRefusesToTradeDoesNotCome() {
+        refuses = true;
+        verify(use(emeralds)).setCancelled(true);
+        verify(spawns, never()).summon(any(), any());
+        assertEquals(3, emeralds.getAmount());
+        refuses = false;
+        use(emeralds);
+        assertEquals(2, emeralds.getAmount());
     }
 
     @Test
