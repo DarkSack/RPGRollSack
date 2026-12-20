@@ -9,15 +9,18 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-19. Si algo de a
 | 2, comercio | 0.1.0 | Hecha (`docs/traders/QA-fase2.md`) |
 | 3, aparición y cuerpos | 0.2.0 | Hecha, en `main` y GitHub (`f2f237da`); banco y cliente bien (`docs/traders/QA-fase3.md`) |
 | 4, stock, precios y arbitraje | 0.3.0 | Hecha, en `main` y GitHub; banco y cliente bien (`docs/traders/QA-fase4.md`) |
-| 5, reputación y facciones | 0.4.0 | Programada y con pruebas, en commits locales de la rama `traders`; falta el banco y el cliente |
+| 5, reputación y facciones | 0.4.0 | Hecha, en `main` y GitHub; banco bien (`docs/traders/QA-fase5.md`), falta el cliente |
 | 6 a 9 | 0.5 a 1.0 | Solo en la spec (§17) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
 
 ## Siguiente paso
 
-La tarea 7 de `docs/superpowers/plans/2026-12-19-traders-fase5-reputacion.md`: compilar el jar de desarrollo 0.4.0 y probarlo
-en el banco y en el cliente. Sack aprobó el plan el 2026-12-19 para programar (tareas 1 a 6, hechas); el jar pide otro OK.
+Dos cosas, cada una con su OK de Sack:
+
+- Probar la 0.4.0 en su cliente: menú de reputación, botón en el principal, intercambio bloqueado, aviso de nivel y tienda
+  cerrada.
+- La fase 6, contratos y tableros (spec §9): su plan va en `docs/superpowers/plans/` y Sack lo aprueba antes de programar.
 
 **Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Hoy hay cinco: tienda, confirmación, principal, buzón y
 reputación. De la lista de la spec (§11.3) faltan comparación de precios, contratos (fase 6), historial en cofre,
@@ -89,6 +92,7 @@ node -e "require('./scripts/lib').start().then(()=>process.exit(0))"
 MODO=eco node scripts/qa.js goblin dinero       # fase 2; la moneda activa es Economy
 node scripts/qa3.js poner modelo                # fase 3
 node scripts/qa4.js pon global rotacion quita   # fase 4
+node scripts/qa5.js pon precios hostil quita    # fase 5; `enlace` pide RPGRoll, Ascension y Quests
 node -e "require('./scripts/lib').stopClean().then(()=>process.exit(0))"
 docker stop traders-qa-maria
 ```
@@ -96,6 +100,8 @@ docker stop traders-qa-maria
 - La configuración activa es la de MariaDB. Las dos están en `no-usados/config-{maria,sqlite}.yml`; con SQLite, quitar
   `SQL=maria`.
 - Los guiones de las fases 2 y 3 esperan precios fijos: en `economy.yml`, `stock-factor: 0` y `demand.enabled: false`.
+- RPGRoll, Ascension y Quests están apartados en `no-usados/nucleo5/`. Con ellos, a un jugador nuevo se le abre la pantalla
+  de crear personaje encima de cualquier menú: los pasos de menús, sin ellos. `scripts/tanda5.sh` es la tanda completa.
 - `qa4.js limites` solo pasa una vez al día por base: los límites diarios y los `UNIQUE` se guardan.
 - El jar se copia a `server/plugins/`. Los YAML y `lang/` extraídos se actualizan solos si nadie los ha tocado.
 - Las claves están en `rcon.txt`, `maria.txt` y la configuración: no mostrarlas ni subirlas.

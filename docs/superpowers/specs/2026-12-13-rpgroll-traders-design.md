@@ -233,20 +233,26 @@ Crafting, Furniture, vanilla). Busca ciclos con ganancia (Bellman-Ford sobre −
 
 ## 8. Reputación
 
-- **Niveles** en `reputation.yml`, con umbral, descuento, color e icono: Hostil (< −100), Desconocido (0,
+- **Niveles** en `reputation.yml`, con umbral, descuento, nombre, color e icono: Hostil (< −100), Desconocido (0,
   inicio), Neutral (50), Conocido (200), Respetado (600), Aliado (1500), Legendario (4000) **[Claude:
   umbrales]**. Desconocido es el punto de partida; Hostil solo se alcanza con acciones negativas.
 - **Ámbitos**: con cada comerciante (por tipo, no por ejemplar) y con cada facción (`factions/<id>.yml`).
   Lo ganado con un comerciante suma `faction-share` (50 %) a su facción.
-- **Fuentes** (`reputation.yml`): compras y ventas (por valor, con tope diario), contratos, misiones de
-  Quests (`QuestCompleteEvent`, por id o comodín), eventos, saludo diario, y negativas: pegar o matar a un
-  comerciante, abandonar o dejar caducar un contrato, romper un cofre comercial ajeno.
-- **Desbloqueos**: descuento por nivel, intercambios y servicios con `requires.reputation`, comerciantes
-  que solo aparecen desde un nivel, y menú bloqueado en Hostil.
-- **Ascension**: una facción puede llevar `ascension-faction: reino`. Lo que se gane se suma también allí
-  (`FactionEngine.addReputation`). Traders registra un `PriceSource` para sus facciones (así `/tienda`
-  aplica su descuento a las secciones con `faction:`), pero devuelve 0 en las enlazadas con Ascension para no
-  contar dos veces.
+- **Fuentes** (`reputation.yml`): compras y ventas (por valor, con tope diario), saludo diario, misiones de
+  Quests (`QuestCompleteEvent`, por id o comodín) y lo que diga cada intercambio en `reputation:`, que puede
+  restar. Con los contratos (fase 6), cumplirlos, abandonarlos o dejarlos caducar; con los cofres (fase 7),
+  romper uno ajeno. Pegar a un comerciante no resta: el clic izquierdo abre la tienda.
+- **Hostil**: no le venden ni le compran, ni el comerciante ni los demás de su facción si es la facción la
+  que le es hostil. Se recuperan `recovery-per-day` puntos al día hasta salir de ahí.
+- **Desbloqueos**: descuento por nivel, intercambios con `requires` (`reputation`, `faction-reputation`,
+  `permission`; `season` y `hour` en la fase 8) y comerciantes que solo aparecen desde un nivel con su
+  facción. Un intercambio bloqueado se ve con lo que falta; con `kind: UNLOCKABLE` no se ve hasta cumplirlo.
+- **Descuentos**: el del comerciante, el de su facción, el carisma y la oferta se suman, y entre todos no
+  pasan de `max-discount`.
+- **Ascension**: una facción puede llevar `ascension-faction: kingdom` (el id, no el nombre). Lo que se gane
+  se suma también allí (`FactionEngine.addReputation`); al revés, no. Traders registra un `PriceSource` para
+  sus facciones (así `/tienda` aplica su descuento a las secciones con `faction:`), pero devuelve 0 en las
+  enlazadas con Ascension para no contar dos veces.
 
 ## 9. Contratos
 
