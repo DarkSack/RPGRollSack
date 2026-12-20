@@ -1,5 +1,6 @@
 package com.sack.rpgroll.mobs.overhaul.behavior;
 
+import com.sack.rpgroll.mobs.overhaul.variant.Originals;
 import com.sack.rpgroll.mobs.integration.ModelsIntegration;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantEligibility;
@@ -90,18 +91,34 @@ public final class ModelClicks implements Listener {
                 || animal.isDead() || event.getPlayer().getGameMode() == GameMode.SPECTATOR) {
             return;
         }
-        VariantDefinition variant = runtime.variantOf(animal).filter(VariantDefinition::fauna).orElse(null);
+        VariantDefinition variant = runtime.variantOf(animal)
+                .filter(found -> found.fauna() || found.original()).orElse(null);
         if (variant == null || VariantEligibility.ranched(animal)) {
             return;
         }
 
         Player player = event.getPlayer();
         ItemStack hand = player.getInventory().getItemInMainHand();
+        if (variant.original()) {
+            if (nameOrLeash(player, animal) && act(player, animal, variant, hand)
+                    && (animal.isLeashed() || hand.getType() == Material.NAME_TAG && animal.customName() != null)) {
+                Originals.keep(animal);
+            }
+            event.setCancelled(true);
+            return;
+        }
         boolean done = FMM_EVENT.equals(event.getClass().getName()) ? act(player, animal, variant, hand)
                 : ownFood(player, animal, variant, hand);
         if (done) {
             event.setCancelled(true);
         }
+    }
+
+    /** Lo único que se le puede hacer a una original. Soltarla, solo quien la lleva. */
+    static boolean nameOrLeash(Player player, LivingEntity animal) {
+        Material held = player.getInventory().getItemInMainHand().getType();
+        return held == Material.NAME_TAG || held == Material.LEAD
+                || animal.isLeashed() && player.equals(animal.getLeashHolder());
     }
 
     /** @return si el clic ya está resuelto, también cuando otro plugin lo impidió */

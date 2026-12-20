@@ -1,5 +1,10 @@
 package com.sack.rpgroll.mobs.overhaul.behavior;
 
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.entity.EntityTameEvent;
+import org.bukkit.event.entity.EntityMountEvent;
+import org.bukkit.event.entity.EntityBreedEvent;
 import com.sack.rpgroll.mobs.overhaul.variant.Originals;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime;
@@ -23,6 +28,39 @@ public final class OriginalCare implements Listener {
     private boolean original(Entity entity) {
         return entity instanceof LivingEntity living
                 && runtime.variantOf(living).filter(VariantDefinition::original).isPresent();
+    }
+
+    /**
+     * Antes que nadie: ni el juego ni Ranching la ordeñan, la doman o la hacen suya. La etiqueta y la correa siguen, para
+     * que un plugin de terrenos pueda impedirlas, y las resuelve {@link ModelClicks}.
+     */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onClick(PlayerInteractEntityEvent event) {
+        if (original(event.getRightClicked()) && !(event.getHand() == EquipmentSlot.HAND
+                && ModelClicks.nameOrLeash(event.getPlayer(), (LivingEntity) event.getRightClicked()))) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onTame(EntityTameEvent event) {
+        if (original(event.getEntity())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onBreed(EntityBreedEvent event) {
+        if (original(event.getMother()) || original(event.getFather())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onMount(EntityMountEvent event) {
+        if (original(event.getMount())) {
+            event.setCancelled(true);
+        }
     }
 
     /** Lleva algo que puede ser de un jugador: ya no se va al descargarse el chunk. */

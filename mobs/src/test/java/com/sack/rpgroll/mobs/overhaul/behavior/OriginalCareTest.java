@@ -1,5 +1,14 @@
 package com.sack.rpgroll.mobs.overhaul.behavior;
 
+import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.entity.EntityTameEvent;
+import org.bukkit.event.entity.EntityMountEvent;
+import org.bukkit.event.entity.EntityBreedEvent;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.EventHandler;
+import org.bukkit.entity.Player;
+import org.bukkit.Material;
 import com.sack.rpgroll.mobs.condition.MobConditionEvaluator;
 import com.sack.rpgroll.mobs.registry.ActionRegistry;
 import com.sack.rpgroll.mobs.overhaul.loot.LootTableManager;
@@ -24,6 +33,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -35,6 +46,7 @@ class OriginalCareTest {
 
     private final VariantRuntime runtime = mock(VariantRuntime.class);
     private final OriginalCare care = new OriginalCare(runtime);
+    private final Player player = mock(Player.class);
     private final ItemStack diamond = mock(ItemStack.class);
     private final ItemStack leather = mock(ItemStack.class);
 
@@ -95,5 +107,74 @@ class OriginalCareTest {
     @Test
     void othersKeepReplacingEverything() throws Exception {
         assertEquals(List.of(), deathDrops(", loot-table: t, replace-vanilla-loot: true"));
+    }
+
+    private PlayerInteractEntityEvent click(Fox animal, Material held, EquipmentSlot slot) {
+        PlayerInventory inventory = mock(PlayerInventory.class);
+        ItemStack item = mock(ItemStack.class);
+        when(item.getType()).thenReturn(held);
+        when(player.getInventory()).thenReturn(inventory);
+        when(inventory.getItemInMainHand()).thenReturn(item);
+        PlayerInteractEntityEvent event = new PlayerInteractEntityEvent(player, animal, slot);
+        care.onClick(event);
+        return event;
+    }
+
+    /** Antes que Ranching o el juego: ni la ordeñan, ni la doman, ni la hacen suya. */
+    @Test
+    void theClickNeverReachesItsBase() throws Exception {
+        variant(", original: true");
+        Fox raccoon = mock(Fox.class);
+        assertTrue(click(raccoon, Material.BUCKET, EquipmentSlot.HAND).isCancelled());
+        assertTrue(click(raccoon, Material.NAME_TAG, EquipmentSlot.OFF_HAND).isCancelled());
+        assertEquals(EventPriority.LOWEST, OriginalCare.class.getMethod("onClick", PlayerInteractEntityEvent.class)
+                .getAnnotation(EventHandler.class).priority());
+    }
+
+    /** Los resuelve ModelClicks, después de los plugins de terrenos. */
+    @Test
+    void nameAndLeashGoOn() throws Exception {
+        variant(", original: true");
+        Fox raccoon = mock(Fox.class);
+        assertFalse(click(raccoon, Material.NAME_TAG, EquipmentSlot.HAND).isCancelled());
+        assertFalse(click(raccoon, Material.LEAD, EquipmentSlot.HAND).isCancelled());
+        when(raccoon.isLeashed()).thenReturn(true);
+        when(raccoon.getLeashHolder()).thenReturn(mock(Player.class));
+        assertTrue(click(raccoon, Material.AIR, EquipmentSlot.HAND).isCancelled());
+        when(raccoon.getLeashHolder()).thenReturn(player);
+        assertFalse(click(raccoon, Material.AIR, EquipmentSlot.HAND).isCancelled());
+    }
+
+    @Test
+    void othersAreLeftAlone() throws Exception {
+        variant("");
+        assertFalse(click(mock(Fox.class), Material.BUCKET, EquipmentSlot.HAND).isCancelled());
+    }
+
+    @Test
+    void isNotTamedBredNorMounted() throws Exception {
+        Fox raccoon = mock(Fox.class);
+        EntityTameEvent tame = mock(EntityTameEvent.class);
+        when(tame.getEntity()).thenReturn(raccoon);
+        EntityBreedEvent breed = mock(EntityBreedEvent.class);
+        when(breed.getMother()).thenReturn(raccoon);
+        EntityMountEvent mount = mock(EntityMountEvent.class);
+        when(mount.getMount()).thenReturn(raccoon);
+
+        variant("");
+        care.onTame(tame);
+        care.onBreed(breed);
+        care.onMount(mount);
+        verify(tame, never()).setCancelled(true);
+        verify(breed, never()).setCancelled(true);
+        verify(mount, never()).setCancelled(true);
+
+        variant(", original: true");
+        care.onTame(tame);
+        care.onBreed(breed);
+        care.onMount(mount);
+        verify(tame).setCancelled(true);
+        verify(breed).setCancelled(true);
+        verify(mount).setCancelled(true);
     }
 }
