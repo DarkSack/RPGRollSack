@@ -10,7 +10,7 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-20. Si algo de a
 | 3, aparición y cuerpos | 0.2.0 | Hecha, en `main` y GitHub (`f2f237da`); banco y cliente bien (`docs/traders/QA-fase3.md`) |
 | 4, stock, precios y arbitraje | 0.3.0 | Hecha, en `main` y GitHub; banco y cliente bien (`docs/traders/QA-fase4.md`) |
 | 5, reputación y facciones | 0.4.0 | Hecha, en `main` y GitHub; banco bien (`docs/traders/QA-fase5.md`), falta el cliente |
-| 6, contratos y tableros | 0.5.0 | Programada en commits locales de la rama `traders`; sin jar, banco, cliente ni push |
+| 6, contratos y tableros | 0.5.0 | Programada y probada en el banco (`docs/traders/QA-fase6.md`), en commits locales; falta push, `main` y cliente |
 | 7 a 9 | 0.6 a 1.0 | Solo en la spec (§17) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
@@ -19,9 +19,6 @@ No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción.
 
 Cada cosa con su OK de Sack:
 
-- Compilar el jar de desarrollo 0.5.0 y probar la fase 6 en el banco (tarea 7 del plan
-  `docs/superpowers/plans/2026-12-19-traders-fase6-contratos.md`). Falta escribir `scripts/qa6.js`. Necesita Quests, que
-  está apartado en `no-usados/nucleo5/`. Mirar, además de lo del plan: que la misión siga tras `/questadmin reload`.
 - Subir la rama y unirla a `main`. Los commits locales empiezan en `b3650852`.
 - Probar en su cliente la 0.4.0 (menú de reputación, botón en el principal, intercambio bloqueado, aviso de nivel y tienda
   cerrada) y los tres menús de la 0.5.0.
@@ -90,7 +87,7 @@ Buscar arbitraje ocupa el hilo principal unos 100 ms al arrancar y en cada `relo
 ## Dónde y cómo trabajar
 
 - Worktree `E:\Dev\scratchpad\rpgroll-traders`, rama `traders`. Nunca en `E:\Dev\RPGRoll` (es `main`).
-- Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-20: 631 del módulo y 4876 de todo el repositorio.
+- Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-20: 634 del módulo y 4879 de todo el repositorio.
 - Jar de desarrollo, con OK: `./gradlew :traders:assemble -Prpgroll.dev=true --offline -q`. Sale en `traders/build/libs/`.
   Se salta la licencia: nunca a producción ni a la tienda.
 - Todo en español. Sin subagentes. Sin líneas de atribución en los commits.
@@ -115,6 +112,7 @@ MODO=eco node scripts/qa.js goblin dinero       # fase 2; la moneda activa es Ec
 node scripts/qa3.js poner modelo                # fase 3
 node scripts/qa4.js pon global rotacion quita   # fase 4
 node scripts/qa5.js pon precios hostil quita    # fase 5; `enlace` pide RPGRoll, Ascension y Quests
+node scripts/qa6.js pon cumple+lleno quita      # fase 6; pide Quests (sin el núcleo). `a+b` = a la vez
 node -e "require('./scripts/lib').stopClean().then(()=>process.exit(0))"
 docker stop traders-qa-maria
 ```
@@ -122,8 +120,10 @@ docker stop traders-qa-maria
 - La configuración activa es la de MariaDB. Las dos están en `no-usados/config-{maria,sqlite}.yml`; con SQLite, quitar
   `SQL=maria`.
 - Los guiones de las fases 2 y 3 esperan precios fijos: en `economy.yml`, `stock-factor: 0` y `demand.enabled: false`.
-- RPGRoll, Ascension y Quests están apartados en `no-usados/nucleo5/`. Con ellos, a un jugador nuevo se le abre la pantalla
-  de crear personaje encima de cualquier menú: los pasos de menús, sin ellos. `scripts/tanda5.sh` es la tanda completa.
+- RPGRoll, Ascension y Quests están apartados en `no-usados/nucleo5/`. Con los tres, a un jugador nuevo se le abre la
+  pantalla de crear personaje encima de cualquier menú. Para la fase 6 basta copiar Quests solo a `server/plugins/`.
+- `scripts/tanda6.sh` es la tanda completa; empieza con MariaDB, Quests puesto y `qa6.js pon` hecho. Antes de `qa5.js gana`
+  hay que vaciar `reputation`, o la jugadora no empieza de cero.
 - `qa4.js limites` solo pasa una vez al día por base: los límites diarios y los `UNIQUE` se guardan.
 - El jar se copia a `server/plugins/`. Los YAML y `lang/` extraídos se actualizan solos si nadie los ha tocado.
 - Las claves están en `rcon.txt`, `maria.txt` y la configuración: no mostrarlas ni subirlas.

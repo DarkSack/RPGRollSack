@@ -258,30 +258,31 @@ Crafting, Furniture, vanilla). Busca ciclos con ganancia (Bellman-Ford sobre −
 
 ### 9.1 Modelo
 
-- **Plantillas** en `contracts.yml`: tipo (`DELIVERY`, `HUNT`, `EXPLORE`, `CRAFT`, `FARM`, `COOK`, `DUNGEON`,
-  `GATHER`), rareza, duración, requisitos, recompensa (dinero, ítems, reputación) y **variantes** (cantidad y
-  objetivo concretos: `32 trigo`, `64 trigo`, `10 zombis`…).
-- Cada variante es **una misión de Quests creada por código** al arrancar, con id fijo
-  `traders_<plantilla>_<variante>`, `repeatable: true` y sus objetivos. Como el id no cambia entre
-  arranques, el progreso que guarda Quests sobrevive a un reinicio **[Claude; se prueba en la fase 6]**.
-- **Tableros** (`boards:` en `contracts.yml`): cuántas ofertas diarias, semanales y especiales, qué
-  plantillas y con qué peso por rareza. La oferta de cada periodo usa semilla (tablero + periodo) y se
-  guarda.
-- **Aceptar** = `QuestEngine.startQuest`. Traders guarda el plazo; al vencer llama a `failQuest` y resta
-  reputación. **Completar** = `QuestCompleteEvent` con prefijo `traders_`: Traders paga la reputación; el
-  dinero y los ítems van en las recompensas de la propia misión.
-- **Entregas**: objetivo `DELIVER_ITEM` con `npc: <id del comerciante o del tablero>`. El botón «Entregar»
-  del menú dispara `NpcTalkEvent` con ese id.
+- **Plantillas** en `contracts.yml`: tipo (`DELIVERY`, `HUNT`, `EXPLORE`, `CRAFT`, `FARM`, `COOK`, `GATHER`; con
+  Dungeons, en la fase 8, `DUNGEON`), rareza, plazo, requisitos, recompensa (dinero, ítems, reputación) y
+  **variantes** (cantidad y objetivo concretos: `32 trigo`, `64 trigo`, `10 zombis`…).
+- **Traders lleva los contratos**: plazos, pagos, castigos y quién tiene cada uno (tabla `player_contract`). Quests solo
+  cuenta el progreso. Cada variante que no sea una entrega es una misión suya creada por código al arrancar, con id fijo
+  `traders_<plantilla>_<variante>`; como el id no cambia, el progreso sobrevive a un reinicio.
+- **Tableros** (`boards:` en `contracts.yml`): cuántas ofertas diarias y semanales, la probabilidad de la especial y qué
+  plantillas. La oferta de cada periodo sale de una semilla (tablero + periodo) y no se guarda. Todos ven las mismas hasta
+  que alguien paga por volver a sortear las diarias; cada oferta se cobra una vez por periodo.
+- **Al tablero se llega** por un comerciante (`board: <id>` en su archivo pone un botón en su tienda) o con
+  `/rpgtraders board <tablero> [jugador]`.
+- **Aceptar** = `QuestEngine.forceStartQuest`: la misión pide un permiso que nadie tiene, así que `/quest start` no sirve.
+  **Completar** = `QuestCompleteEvent` con prefijo `traders_`: Traders guarda el contrato como hecho y después paga, por el
+  mismo camino que un intercambio (diario y buzón).
+- **Fallar, abandonar o dejar vencer** resta una parte de la reputación que se habría ganado (`failure-share`). El plazo
+  corre también con el jugador desconectado. Lo que se cancela por el servidor (se borró la plantilla, falta Quests) no resta.
+- **Entregas**: las lleva Traders entero, con Quests o sin él, y admiten ítems de RPGRoll-Items. Se hacen en el tablero
+  donde se aceptaron.
 - **Tipos de objetivo nuevos** que Traders registra en Quests y alimenta con sus listeners: `CRAFT_ITEM`
-  (crafteo y estaciones de Crafting), `COOK_ITEM` (horno, ahumador, fogata), `HARVEST_CROP` (cultivo
-  maduro), `TRADE_WITH` (intercambios de Traders), `CLEAR_DUNGEON` (necesita el gancho de Dungeons, §12).
-  Caza, exploración y recolección usan los que Quests ya tiene.
-- **Límites**: contratos activos por jugador, enfriamiento por plantilla y precio por volver a sortear el
-  tablero personal.
-- **Sin Quests** solo funcionan los `DELIVERY`: el tablero comprueba el inventario al entregar, sin
-  seguimiento **[Claude]**.
-- El contrato aceptado se puede dar como **papel físico** (`give-paper: true`), solo para verlo y
-  entregarlo; el estado vive en Quests.
+  (crafteo y estaciones de Crafting), `COOK_ITEM` (horno, ahumador, alto horno y estaciones; las fogatas no, porque
+  Bukkit no dice quién cocinó), `HARVEST_CROP` (cultivo maduro), `KILL_RPG_MOB`, `TRADE_WITH` (intercambios de Traders) y
+  `CLEAR_DUNGEON` (fase 8, §12). Caza, exploración y recolección usan los que Quests ya tiene.
+- **Límites**: contratos activos por jugador, enfriamiento por plantilla, precio y veces al día para volver a sortear.
+- **Sin Quests** solo funcionan las entregas.
+- El contrato en **papel físico** (`give-paper: true`) va con los demás objetos, en la fase 7.
 
 ## 10. Aparición y cuerpos
 
@@ -324,12 +325,12 @@ pone un cuerpo de comerciante delante de una tienda de Economy y abre la suya. F
 
 | Objeto | Para qué | Cómo se consigue |
 |---|---|---|
-| Tablero de contratos (bloque) | Abre el tablero de su zona | Receta (madera + papel + tinta) |
+| Tablero de contratos (bloque, fase 7) | Abre el tablero de su zona | Receta (madera + papel + tinta) |
 | Puesto comercial (bloque) | Punto fijo donde aparece un comerciante permanente o un puesto de jugador | Receta; opcional como plano de Structures |
 | Campamento (bloque) | Atrae ambulantes cerca (sube su probabilidad) | Receta (fogata + lana + cofre) |
 | Monedas físicas (cobre, plata, oro) | Pago alternativo; se cambian por saldo | Ventas a comerciantes, botín |
 | Bolsa de mercancía | Paquete sorpresa de un comerciante | Se compra |
-| Contrato | Papel del encargo aceptado | Al aceptar |
+| Contrato (fase 7) | Papel del encargo aceptado | Al aceptar |
 | Sello y licencia | Desbloquean intercambios o el puesto de jugador | Contratos raros, comerciantes |
 | Cupón | Descuento de un solo uso | Contratos, eventos |
 | Mapa comercial | Marca dónde está un comerciante raro | Cartógrafo |
@@ -358,7 +359,7 @@ ponerlos, con un modelo propio en el ítem, como la mesa de Structures. Recetas 
 ### 11.3 Menús
 
 Tienda, confirmación, compra y venta, comparación de precios (mismo producto en los comerciantes
-descubiertos), reputación, contratos, historial, desbloqueados, diálogo, editor de admin y monitor
+descubiertos), reputación, tablero, contratos (la lista y cada uno), historial, desbloqueados, diálogo, editor de admin y monitor
 económico. Todos en cofre, con la Lib (`InventoryGUI`, `MenuSkin`), y con **solo clic izquierdo**: las
 cantidades se eligen con botones (1, 8, 64, todo), nunca con Mayús + clic. Diseño en `gui.yml`. Formularios
 de Floodgate: fuera de alcance por ahora; el cofre ya es la versión apta para Bedrock **[Claude]**.
@@ -390,6 +391,7 @@ módulos) **[Claude: `lang/` en vez de `locales/`, por coherencia con los demás
 | `menu` | jugador | Menú principal (reputación, contratos, historial, catálogo) |
 | `reputation`, `contracts`, `history` | jugador | Abren su menú |
 | `open <comerciante> [jugador]` | admin | Abre un comerciante sin cuerpo (lo usan los NPC de RPGRoll-NPCs) |
+| `board <tablero> [jugador]` | admin | Abre un tablero de contratos, también desde un NPC |
 | `admin` | admin | Editor y monitor |
 | `create`, `edit`, `remove` | admin | Comerciantes |
 | `spawn <comerciante> [aquí]` | admin | Pone un ejemplar |
