@@ -10,7 +10,7 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-20. Si algo de a
 | 3, aparición y cuerpos | 0.2.0 | Hecha, en `main` y GitHub (`f2f237da`); banco y cliente bien (`docs/traders/QA-fase3.md`) |
 | 4, stock, precios y arbitraje | 0.3.0 | Hecha, en `main` y GitHub; banco y cliente bien (`docs/traders/QA-fase4.md`) |
 | 5, reputación y facciones | 0.4.0 | Hecha, en `main` y GitHub; banco bien (`docs/traders/QA-fase5.md`), falta el cliente |
-| 6, contratos y tableros | 0.5.0 | Programada y probada en el banco (`docs/traders/QA-fase6.md`), en commits locales; falta push, `main` y cliente |
+| 6, contratos y tableros | 0.5.0 | Hecha, en `main` y GitHub (`a77d7c33`); banco bien (`docs/traders/QA-fase6.md`), falta el cliente |
 | 7 a 9 | 0.6 a 1.0 | Solo en la spec (§17) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
@@ -19,7 +19,6 @@ No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción.
 
 Cada cosa con su OK de Sack:
 
-- Subir la rama y unirla a `main`. Los commits locales empiezan en `b3650852`.
 - Probar en su cliente la 0.4.0 (menú de reputación, botón en el principal, intercambio bloqueado, aviso de nivel y tienda
   cerrada) y los tres menús de la 0.5.0.
 
@@ -87,7 +86,7 @@ Buscar arbitraje ocupa el hilo principal unos 100 ms al arrancar y en cada `relo
 ## Dónde y cómo trabajar
 
 - Worktree `E:\Dev\scratchpad\rpgroll-traders`, rama `traders`. Nunca en `E:\Dev\RPGRoll` (es `main`).
-- Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-20: 634 del módulo y 4879 de todo el repositorio.
+- Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-20: 634 del módulo y 4972 de todo el repositorio.
 - Jar de desarrollo, con OK: `./gradlew :traders:assemble -Prpgroll.dev=true --offline -q`. Sale en `traders/build/libs/`.
   Se salta la licencia: nunca a producción ni a la tienda.
 - Todo en español. Sin subagentes. Sin líneas de atribución en los commits.
