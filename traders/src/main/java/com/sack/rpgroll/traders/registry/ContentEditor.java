@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -126,7 +127,10 @@ public final class ContentEditor {
     }
 
     private Optional<Path> search(Folder folder, String id) throws IOException {
-        for (Path f : files(folder)) {
+        // Casi siempre se llama como su id: ese primero, y no hay que leer los demás.
+        List<Path> files = files(folder).stream().sorted(Comparator.comparing(
+                (Path f) -> !f.getFileName().toString().equalsIgnoreCase(id + ".yml"))).toList();
+        for (Path f : files) {
             try {
                 if (id.equalsIgnoreCase(load(f).getString("id"))) {
                     return Optional.of(f);

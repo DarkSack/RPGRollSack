@@ -238,6 +238,19 @@ mailbox:
   more: "&7Y {count} más"
   title: "Buzón"
   waiting: "&eTe quedan {count} envíos en el buzón: haz sitio y recógelos desde /rpgtraders menu."
+monitor:
+  base: "&7Precio base: &f{money}"
+  charged: "&7Pagaron los jugadores: &f{money}"
+  deals: "&7Operaciones: &f{count}"
+  empty: "&7Nadie ha comerciado estos días"
+  open: "&6Monitor económico"
+  open_lore: "&7Qué intercambios mueven más dinero."
+  paid: "&7Cobraron los jugadores: &f{money}"
+  pressure: "&7La demanda lo mueve un &f{percent} %"
+  price: "&7Precio de ahora: &f{money}"
+  summary: "&6En total"
+  summary_line: "&7Pagaron &f{charged}&7, cobraron &f{paid}&7. Sale de la economía: &f{difference}"
+  title: "&8Monitor: últimos {days} días"
 outcome:
   busy: "&cEspera a que termine el intercambio anterior."
   disabled: "&cEste intercambio no está disponible."
@@ -318,6 +331,7 @@ usage:
     &e/rpgtraders despawn
     &e/rpgtraders restock <comerciante|all>
     &e/rpgtraders audit arbitrage
+    &e/rpgtraders audit player <jugador> &7los intercambios de alguien, en un menú
     &e/rpgtraders audit tx <id>
     &e/rpgtraders setreputation <jugador> <comerciante|facción> <puntos>
     &e/rpgtraders admin &7el editor, en un menú

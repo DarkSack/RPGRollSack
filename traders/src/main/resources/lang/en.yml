@@ -238,6 +238,19 @@ mailbox:
   more: "&7And {count} more"
   title: "Mailbox"
   waiting: "&eYou have {count} deliveries waiting: make room and collect them from /rpgtraders menu."
+monitor:
+  base: "&7Base price: &f{money}"
+  charged: "&7Players paid: &f{money}"
+  deals: "&7Deals: &f{count}"
+  empty: "&7Nobody has traded lately"
+  open: "&6Economy monitor"
+  open_lore: "&7Which trades move the most money."
+  paid: "&7Players earned: &f{money}"
+  pressure: "&7Demand moves it by &f{percent}%"
+  price: "&7Price now: &f{money}"
+  summary: "&6In total"
+  summary_line: "&7They paid &f{charged}&7, earned &f{paid}&7. Leaves the economy: &f{difference}"
+  title: "&8Monitor: last {days} days"
 outcome:
   busy: "&cWait for the previous trade to finish."
   disabled: "&cThis trade is not available."
@@ -318,6 +331,7 @@ usage:
     &e/rpgtraders despawn
     &e/rpgtraders restock <trader|all>
     &e/rpgtraders audit arbitrage
+    &e/rpgtraders audit player <player> &7someone's trades, in a menu
     &e/rpgtraders audit tx <id>
     &e/rpgtraders setreputation <player> <trader|faction> <points>
     &e/rpgtraders admin &7the editor, in a menu

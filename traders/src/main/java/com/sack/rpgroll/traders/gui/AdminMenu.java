@@ -14,6 +14,7 @@ public final class AdminMenu extends PagedMenu<TraderDef> {
 
     static final String ID = "admin";
     static final int CREATE = 47;
+    static final int MONITOR = 51;
 
     public AdminMenu(Player player, TradersServices s, int page) {
         super(player, s, ID, s.lang().component("editor.title"), page);
@@ -49,6 +50,8 @@ public final class AdminMenu extends PagedMenu<TraderDef> {
     void extras() {
         setItem(CREATE, Edits.button(Material.WRITABLE_BOOK, s.lang().component("editor.create"),
                 s.lang().component("editor.create_lore"), s.lang().component("editor.click_write")));
+        setItem(MONITOR, Edits.button(Material.SPYGLASS, s.lang().component("monitor.open"),
+                s.lang().component("monitor.open_lore")));
     }
 
     @Override
@@ -62,6 +65,8 @@ public final class AdminMenu extends PagedMenu<TraderDef> {
                     new AdminMenu(player, s, 0).open();
                 }
             });
+        } else if (slot == MONITOR) {
+            MonitorMenu.show(player, s);
         }
     }
 }

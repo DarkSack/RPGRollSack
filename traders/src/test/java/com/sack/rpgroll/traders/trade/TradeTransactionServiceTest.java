@@ -289,6 +289,18 @@ class TradeTransactionServiceTest {
         assertTrue(store.journal.isEmpty());
     }
 
+    /** Apagado desde el editor con su tienda abierta: el menú guarda el comerciante de antes. */
+    @Test
+    void aTraderTurnedOffStopsSelling() {
+        inv.with("iron_ingot", 3);
+        money.balance.put(player, 500.0);
+        shop.put(new TraderDef(smith.id(), smith.displayName(), smith.category(), smith.faction(), smith.level(), smith.stock(),
+                smith.tradeIds(), smith.rotation(), smith.dialogue(), smith.body(), smith.fallbackBody(), smith.spawn(),
+                smith.board(), smith.talk(), smith.biomeBodies(), false));
+        assertEquals(TradeOutcome.NOT_OFFERED, trade(smith, pickaxe, 1, 120));
+        assertEquals(500.0, money.of(player));
+    }
+
     @Test
     void whatRotatedAwayIsNotSold() {
         TraderDef only = new TraderDef("x", "x", "oficio", null, 1, smith.stock(), List.of(),

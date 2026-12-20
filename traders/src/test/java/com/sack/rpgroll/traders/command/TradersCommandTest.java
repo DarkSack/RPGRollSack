@@ -68,12 +68,13 @@ class TradersCommandTest {
             Logger.getAnonymousLogger());
     final ReputationService reputation = new ReputationService(store, new MutableClock(), ZoneOffset.UTC,
             ReputationSettings::bundled, registry, change -> { });
-    final TradersServices services = new TradersServices(registry, null, null, null, stock, null, null, null, null, null, null, lang,
+    final TradersServices services = new TradersServices(registry, null, null, null, null, stock, null, null, null, null, null, null, lang,
             store, null, spawns, audit, reputation, contracts, null, editor, null, Runnable::run);
     final TradersCommand.Menus menus = mock(TradersCommand.Menus.class);
     final Player bob = mock(Player.class);
     final TradersCommand command = new TradersCommand(services, () -> { }, menus,
-            name -> name.equals("Bob") ? bob : null, () -> List.of("Bob"));
+            name -> name.equals("Bob") ? bob : null,
+            name -> name.equals("Ausente") ? new UUID(0, 9) : null, () -> List.of("Bob"));
 
     TradersCommandTest() {
         registry.reload();
@@ -243,6 +244,24 @@ class TradersCommandTest {
         verify(lang).send(admin, "admin.arbitrage_disabled", "trades", "a/x, b/y");
         assertEquals(List.of("arbitrage"), command.onTabComplete(admin, mock(Command.class), "rpgtraders",
                 new String[]{"audit", "ar"}));
+    }
+
+    /** También la de alguien que no está conectado. */
+    @Test
+    void auditPlayerOpensTheirHistory() {
+        when(bob.hasPermission("rpgtraders.admin.audit")).thenReturn(true);
+        when(bob.getUniqueId()).thenReturn(new UUID(0, 1));
+        run(bob, "audit", "player", "Bob");
+        verify(menus).history(bob, new UUID(0, 1));
+        run(bob, "audit", "player", "Ausente");
+        verify(menus).history(bob, new UUID(0, 9));
+        run(bob, "audit", "player", "Nadie");
+        verify(lang).send(bob, "general.unknown_player", "player", "Nadie");
+        CommandSender console = admin();
+        run(console, "audit", "player", "Bob");
+        verify(lang).send(console, "general.player_only");
+        assertEquals(List.of("player"), complete(bob, "audit", "pl"));
+        assertEquals(List.of("Bob"), complete(bob, "audit", "player", "b"));
     }
 
     @Test

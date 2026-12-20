@@ -101,7 +101,7 @@ final class Screen {
                 FakeItems.factory(), () -> money, id -> inventory, notices::add);
         contracts.link(quests);
         TradeTransactionService transactions = shop.transactions(money, 0);
-        services = new TradersServices(shop.registry, shop.engine(money), shop.schedule, shop.pricing, shop.stock, shop.quotes,
+        services = new TradersServices(shop.registry, shop.engine(money), shop.schedule, shop.pricing, shop.demand, shop.stock, shop.quotes,
                 transactions, transactions.mailbox(), new ItemMatcher(FakeItems.factory()), FakeItems.factory(), FakeItems.codec(), lang, shop.store, () -> money,
                 spawns, null, shop.reputation, contracts, new OwnItems(() -> own, lang, id -> false, Stacks::blank), editor(data), prompts(),
                 Runnable::run);

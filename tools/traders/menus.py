@@ -43,7 +43,8 @@ MENUS = {
     'board': ('caravana', 6, [*range(10, 17), *range(19, 26), 31], {47: 'contratos', 49: 'volver', 51: 'sortear'}, []),
     'contracts': ('caravana', 3, list(range(10, 17)), {22: 'volver'}, []),
     'contract': ('caravana', 3, [], {15: 'volver'}, [4, 11, 13]),
-    'admin': ('caravana', 6, list(range(45)), {47: 'nuevo', 49: 'volver'}, [45, 53]),
+    'admin': ('caravana', 6, list(range(45)), {47: 'nuevo', 49: 'volver', 51: 'monitor'}, [45, 53]),
+    'monitor': ('caravana', 6, list(range(45)), {47: 'dinero', 49: 'volver'}, [45, 53]),
     'admin_trader': ('caravana', 3, [], {10: 'nombre', 11: 'faccion', 12: 'contratos', 13: 'intercambios', 14: 'poner',
                                          15: 'reponer', 22: 'volver'}, [4, 16]),
     'admin_trades': ('caravana', 6, list(range(45)), {47: 'anadir', 49: 'volver', 51: 'nuevo'}, [45, 53]),
@@ -369,11 +370,17 @@ def caravan(m, mj):
         for y in (cy - 8, cy + 6):
             d.rectangle([cx - 6, y, cx + 6, y + 2], fill=(168, 112, 62), outline=ink)
 
+    def chart(d, cx, cy):
+        """Barras que suben."""
+        d.line([(cx - 8, cy - 7), (cx - 8, cy + 7), (cx + 8, cy + 7)], fill=cream, width=2)
+        for x, top, color in ((-5, 2, red), (-1, -2, brass), (3, -6, (96, 224, 120))):
+            d.rectangle([cx + x, cy + top, cx + x + 3, cy + 5], fill=color, outline=ink)
+
     mj.FAMILIES['caravana'] = Caravana()
     mj.ICONS.update(uno=number('1'), ocho=number('8'), sesenta_y_cuatro=number('64'), todo=sack, buzon=envelope,
                     historial=ledger, reputacion=medal, contratos=scroll, sortear=die, catalogo=guide, desbloqueados=key, comparar=scales,
                     nuevo=quill, nombre=tag, faccion=flag, intercambios=swap, sentido=swap, poner=pin, reponer=crate, anadir=plus,
-                    quitar=abandon, dinero=coins, usos=hourglass)
+                    quitar=abandon, dinero=coins, usos=hourglass, monitor=chart)
     return {'board': board, 'accept': accept, 'deliver': deliver, 'abandon': abandon, 'talk': speech, 'coupon': coupon}
 
 

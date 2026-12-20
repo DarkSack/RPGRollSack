@@ -61,7 +61,7 @@ public final class HistoryMenu extends InventoryGUI {
         List<ItemStack> taken = s.stacks(r.taken());
         List<ItemStack> results = s.stacks(r.results());
         List<Component> lore = new ArrayList<>();
-        lore.add(s.lang().component("history.with", "trader", with(r.trader())));
+        lore.add(s.lang().component("history.with", "trader", with(s, r.trader())));
         if (r.money() > 0) {
             lore.add(s.lang().component("history.paid", "money", s.currency().get().format(r.currency(), r.money())));
         }
@@ -73,7 +73,7 @@ public final class HistoryMenu extends InventoryGUI {
         lore.add(s.lang().component("history.ago", "time", MenuIcons.ago(r.createdAt())));
         lore.add(s.lang().component("history.state", "state", r.state()));
         if (r.trader().startsWith(ContractService.JOURNAL_PREFIX)) {
-            return contract(r, lore);
+            return contract(s, r.trade(), lore);
         }
         ItemStack shown = !results.isEmpty() ? results.get(0) : taken.isEmpty() ? null : taken.get(0);
         return shown == null ? MenuIcons.icon(Material.PAPER, trade(r.trade()), lore) : MenuIcons.withLore(shown, lore);
@@ -86,19 +86,21 @@ public final class HistoryMenu extends InventoryGUI {
         }
     }
 
-    private ItemStack contract(JournalRow r, List<Component> lore) {
-        if (r.trade().equals(ContractService.REROLL)) {
+    /** Un encargo cumplido o un sorteo de tablero. */
+    static ItemStack contract(TradersServices s, String id, List<Component> lore) {
+        if (id.equals(ContractService.REROLL)) {
             return MenuIcons.icon(Material.ENDER_EYE, s.lang().component("history.reroll"), lore);
         }
-        Optional<ContractDef> contract = s.contracts().settings().contract(r.trade());
+        Optional<ContractDef> contract = s.contracts().settings().contract(id);
         return MenuIcons.icon(contract.map(ContractDef::icon).orElse(Material.PAPER),
-                ComponentUtils.parse(contract.map(ContractDef::name).orElse(r.trade())), lore);
+                ComponentUtils.parse(contract.map(ContractDef::name).orElse(id)), lore);
     }
 
-    private String with(String id) {
+    /** El nombre de aquel con quien fue: un comerciante, aunque esté apagado, o un tablero. */
+    static String with(TradersServices s, String id) {
         return id.startsWith(ContractService.JOURNAL_PREFIX)
                 ? ContractIcons.board(s, id.substring(ContractService.JOURNAL_PREFIX.length()))
-                : s.registry().trader(id).map(TraderDef::displayName).orElse(id);
+                : s.registry().any(id).map(TraderDef::displayName).orElse(id);
     }
 
     /** Sin ítems que enseñar, lo que se comerciaba; el id si ya no existe. */

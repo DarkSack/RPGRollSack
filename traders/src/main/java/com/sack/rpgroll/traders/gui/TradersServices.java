@@ -17,6 +17,7 @@ import com.sack.rpgroll.traders.model.FactionDef;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.pricing.Customer;
+import com.sack.rpgroll.traders.pricing.DemandService;
 import com.sack.rpgroll.traders.pricing.PricingService;
 import com.sack.rpgroll.traders.pricing.QuoteBook;
 import com.sack.rpgroll.traders.registry.ContentEditor;
@@ -50,7 +51,7 @@ import java.util.logging.Logger;
 
 /** Lo que necesitan los menús y el comando. {@code main} ejecuta en el hilo principal. */
 public record TradersServices(TraderRegistry registry, TradeEngine engine, OfferSchedule schedule,
-                              PricingService pricing, StockService stock, QuoteBook quotes,
+                              PricingService pricing, DemandService demand, StockService stock, QuoteBook quotes,
                               TradeTransactionService transactions, Mailbox mailbox, ItemMatcher matcher,
                               ItemFactory items, ItemCodec codec, LangManager lang, TradeStore store,
                               Supplier<CurrencyAdapter> currency, TraderSpawnService spawns, ArbitrageAudit audit,

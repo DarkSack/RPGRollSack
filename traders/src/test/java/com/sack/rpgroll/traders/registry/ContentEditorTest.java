@@ -16,6 +16,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
@@ -54,6 +56,29 @@ class ContentEditorTest {
         try (Stream<Path> files = Files.list(data.resolve("traders"))) {
             assertTrue(files.allMatch(f -> f.toString().endsWith(".yml")), "quedó un temporal");
         }
+    }
+
+    /** Con cada archivo de fábrica: guardar no se come ninguna explicación. */
+    @Test
+    void noBundledFileLosesAComment() throws Exception {
+        for (Folder folder : Folder.values()) {
+            Path dir = data.resolve(folder.name().toLowerCase(Locale.ROOT));
+            List<Path> files;
+            try (Stream<Path> all = Files.list(dir)) {
+                files = all.filter(f -> !f.getFileName().toString().startsWith("_")).toList();
+            }
+            for (Path f : files) {
+                List<String> before = comments(f);
+                String id = YamlConfiguration.loadConfiguration(f.toFile()).getString("id");
+                assertEquals(Optional.empty(), editor.edit(folder, id, c -> c.set("level", null)), id);
+                assertEquals(before, comments(f), id);
+            }
+        }
+    }
+
+    private static List<String> comments(Path file) throws IOException {
+        return Files.readAllLines(file).stream().filter(l -> l.contains("#")).map(l -> l.substring(l.indexOf('#')).strip())
+                .toList();
     }
 
     /** El archivo puede llamarse de otra forma que su id. */

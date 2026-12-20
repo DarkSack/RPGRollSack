@@ -63,6 +63,11 @@ public final class FakeCurrency implements CurrencyAdapter {
     }
 
     @Override
+    public String id(String currency) {
+        return currency == null ? "" : currency;
+    }
+
+    @Override
     public String format(String currency, double amount) {
         return amount + "$";
     }

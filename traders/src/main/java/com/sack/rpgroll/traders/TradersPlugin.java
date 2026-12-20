@@ -90,6 +90,7 @@ import com.sack.rpgroll.traders.trade.TradeTransactionService;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.RegisteredServiceProvider;
@@ -240,7 +241,7 @@ public final class TradersPlugin extends JavaPlugin {
 
         ChatPromptManager prompts = new ChatPromptManager(this, lang);
         getServer().getPluginManager().registerEvents(prompts, this);
-        services = new TradersServices(registry, engine, schedule, pricing, stock, quotes,
+        services = new TradersServices(registry, engine, schedule, pricing, demand, stock, quotes,
                 transactions, transactions.mailbox(), matcher, items, codec, lang, store, () -> currency, spawns, audit,
                 standing, contractors, own, new ContentEditor(getDataFolder().toPath(), this::contentEdited),
                 prompts, task -> getServer().getScheduler().runTask(this, task));
@@ -311,7 +312,12 @@ public final class TradersPlugin extends JavaPlugin {
 
             @Override
             public void history(Player player) {
-                new HistoryMenu(player, services, player.getUniqueId()).open();
+                history(player, player.getUniqueId());
+            }
+
+            @Override
+            public void history(Player player, UUID of) {
+                new HistoryMenu(player, services, of).open();
             }
 
             @Override
@@ -328,7 +334,10 @@ public final class TradersPlugin extends JavaPlugin {
             public void edit(Player player, String trader) {
                 new AdminTraderMenu(player, services, trader).open();
             }
-        }, name -> getServer().getPlayerExact(name),
+        }, name -> getServer().getPlayerExact(name), name -> {
+                    OfflinePlayer known = getServer().getOfflinePlayerIfCached(name);
+                    return known == null ? null : known.getUniqueId();
+                },
                 () -> getServer().getOnlinePlayers().stream().map(Player::getName).toList());
         BrigadierCommands.register(this, "rpgtraders", "Comerciantes de RPGRoll", List.of(), command, command,
                 "rpgtraders.use");

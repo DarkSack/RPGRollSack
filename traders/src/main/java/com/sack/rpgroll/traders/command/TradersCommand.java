@@ -49,6 +49,9 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
 
         void history(Player player);
 
+        /** La de otro, para un admin. */
+        void history(Player player, UUID of);
+
         void catalog(Player player);
 
         void admin(Player player);
@@ -66,14 +69,17 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
     private final Runnable reload;
     private final Menus menus;
     private final Function<String, Player> players;
+    private final Function<String, UUID> known;
     private final Supplier<Collection<String>> playerNames;
 
+    /** @param known el id de quien haya entrado alguna vez; null si el servidor no lo conoce */
     public TradersCommand(TradersServices s, Runnable reload, Menus menus, Function<String, Player> players,
-                          Supplier<Collection<String>> playerNames) {
+                          Function<String, UUID> known, Supplier<Collection<String>> playerNames) {
         this.s = s;
         this.reload = reload;
         this.menus = menus;
         this.players = players;
+        this.known = known;
         this.playerNames = playerNames;
     }
 
@@ -244,10 +250,24 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
     }
 
     /** {@code audit tx <id>}: el estado de una fila del diario. {@code audit arbitrage}: vueltas con ganancia. */
+    private void historyOf(Player viewer, String name) {
+        Player online = players.apply(name);
+        UUID id = online != null ? online.getUniqueId() : known.apply(name);
+        if (id == null) {
+            s.lang().send(viewer, "general.unknown_player", "player", name);
+        } else {
+            menus.history(viewer, id);
+        }
+    }
+
     private void audit(CommandSender sender, String[] args) {
         if (args.length == 2 && args[1].equalsIgnoreCase("arbitrage")) {
             s.lang().send(sender, "admin.arbitrage_running");
             s.audit().run(cycles -> showCycles(sender, cycles));
+            return;
+        }
+        if (args.length == 3 && args[1].equalsIgnoreCase("player")) {
+            asPlayer(sender, viewer -> historyOf(viewer, args[2]));
             return;
         }
         if (args.length < 3 || !args[1].equalsIgnoreCase("tx")) {
@@ -367,12 +387,13 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
             return filter(all, args[1]);
         }
         if (args.length == 2 && sub.equals("audit")) {
-            return filter(List.of("arbitrage", "tx"), args[1]);
+            return filter(List.of("arbitrage", "player", "tx"), args[1]);
         }
         if (args.length == 3 && sub.equals("spawn")) {
             return filter(List.of("temp"), args[2]);
         }
-        if (args.length == 3 && (sub.equals("open") || sub.equals("board"))) {
+        if (args.length == 3 && (sub.equals("open") || sub.equals("board")
+                || sub.equals("audit") && args[1].equalsIgnoreCase("player"))) {
             return filter(List.copyOf(playerNames.get()), args[2]);
         }
         return List.of();

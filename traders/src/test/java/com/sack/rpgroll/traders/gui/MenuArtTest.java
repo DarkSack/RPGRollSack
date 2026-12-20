@@ -32,7 +32,7 @@ class MenuArtTest {
             ReputationMenu.ID + ",6", BoardMenu.ID + ",6", ContractsMenu.ID + ",3", ContractMenu.ID + ",3",
             HistoryMenu.ID + ",6", CatalogMenu.ID + ",6", OffersMenu.ID + ",6", CompareMenu.ID + ",6",
             UnlockedMenu.ID + ",6", TalkMenu.ID + ",3", AdminMenu.ID + ",6", AdminTraderMenu.ID + ",3",
-            AdminTradesMenu.ID + ",6", AdminTradeMenu.ID + ",6"})
+            AdminTradesMenu.ID + ",6", AdminTradeMenu.ID + ",6", MonitorMenu.ID + ",6"})
     void everyMenuIsDrawnAtItsSize(String id, int rows) throws IOException {
         assertNotNull(getClass().getResource(BASE + "font/menus/" + id + ".json"), id + ": falta su fuente");
         assertNotNull(getClass().getResource(BASE + "textures/menus/" + id + ".png"), id + ": falta su dibujo");
@@ -52,7 +52,9 @@ class MenuArtTest {
         for (String id : List.of(CatalogMenu.ID, OffersMenu.ID, CompareMenu.ID, UnlockedMenu.ID)) {
             assertDrawn(id, PagedMenu.PREVIOUS, PagedMenu.BACK, PagedMenu.NEXT);
         }
-        assertDrawn(AdminMenu.ID, PagedMenu.PREVIOUS, AdminMenu.CREATE, PagedMenu.BACK, PagedMenu.NEXT);
+        assertDrawn(AdminMenu.ID, PagedMenu.PREVIOUS, AdminMenu.CREATE, PagedMenu.BACK, AdminMenu.MONITOR,
+                PagedMenu.NEXT);
+        assertDrawn(MonitorMenu.ID, PagedMenu.PREVIOUS, MonitorMenu.SUMMARY, PagedMenu.BACK, PagedMenu.NEXT);
         assertDrawn(AdminTraderMenu.ID, AdminTraderMenu.INFO, AdminTraderMenu.NAME, AdminTraderMenu.FACTION,
                 AdminTraderMenu.BOARD, AdminTraderMenu.TRADES, AdminTraderMenu.PLACE, AdminTraderMenu.RESTOCK,
                 AdminTraderMenu.ENABLED, AdminTraderMenu.BACK);
