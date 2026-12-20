@@ -43,6 +43,12 @@ MENUS = {
     'board': ('caravana', 6, [*range(10, 17), *range(19, 26), 31], {47: 'contratos', 49: 'volver', 51: 'sortear'}, []),
     'contracts': ('caravana', 3, list(range(10, 17)), {22: 'volver'}, []),
     'contract': ('caravana', 3, [], {15: 'volver'}, [4, 11, 13]),
+    'admin': ('caravana', 6, list(range(45)), {47: 'nuevo', 49: 'volver'}, [45, 53]),
+    'admin_trader': ('caravana', 3, [], {10: 'nombre', 11: 'faccion', 12: 'contratos', 13: 'intercambios', 14: 'poner',
+                                         15: 'reponer', 22: 'volver'}, [4, 16]),
+    'admin_trades': ('caravana', 6, list(range(45)), {47: 'anadir', 49: 'volver', 51: 'nuevo'}, [45, 53]),
+    'admin_trade': ('caravana', 6, [*range(10, 13), *range(14, 17)], {28: 'dinero', 30: 'usos', 32: 'sentido',
+                                                                     34: 'quitar', 49: 'volver'}, [4]),
 }
 
 
@@ -292,9 +298,82 @@ def caravan(m, mj):
         d.line([(cx - 2, cy + 2), (cx + 2, cy - 2)], fill=red)
         d.point([(cx - 2, cy - 2), (cx - 1, cy - 2), (cx + 2, cy + 1), (cx + 1, cy + 1)], fill=red)
 
+    def quill(d, cx, cy):
+        """Hoja en blanco y pluma: crear algo."""
+        note(d, cx - 7, cy - 6, cx + 2, cy + 7, 3)
+        for off, color in ((1, ink), (0, teal_light)):
+            d.line([(cx - 1 + off, cy + 4 + off), (cx + 6 + off, cy - 6 + off)], fill=color, width=3)
+        d.line([(cx - 1, cy + 4), (cx + 6, cy - 6)], fill=white)
+        d.point((cx - 2, cy + 5), fill=ink)
+
+    def tag(d, cx, cy):
+        """Etiqueta con un cordel."""
+        d.polygon([(cx - 8, cy), (cx - 4, cy - 5), (cx + 7, cy - 5), (cx + 7, cy + 5), (cx - 4, cy + 5)], fill=cream, outline=ink)
+        d.ellipse([cx - 5, cy - 1, cx - 3, cy + 1], fill=ink)
+        for y in (cy - 2, cy + 1):
+            d.line([(cx, y), (cx + 4, y)], fill=ink_brown)
+        d.line([(cx - 5, cy), (cx - 8, cy - 6)], fill=red)
+
+    def flag(d, cx, cy):
+        """Estandarte."""
+        d.line([(cx - 5, cy - 7), (cx - 5, cy + 8)], fill=brass, width=2)
+        d.polygon([(cx - 3, cy - 7), (cx + 7, cy - 7), (cx + 4, cy - 2), (cx + 7, cy + 3), (cx - 3, cy + 3)], fill=red, outline=ink)
+        d.ellipse([cx - 1, cy - 4, cx + 2, cy - 1], fill=cream)
+
+    def swap(d, cx, cy):
+        """Dos flechas enfrentadas: lo que se da por lo que se recibe."""
+        for dy, way, color in ((-4, 1, (96, 224, 120)), (4, -1, brass)):
+            y = cy + dy
+            d.polygon([(cx + 7 * way, y), (cx + 2 * way, y - 4), (cx + 2 * way, y - 1), (cx - 6 * way, y - 1),
+                       (cx - 6 * way, y + 1), (cx + 2 * way, y + 1), (cx + 2 * way, y + 4)], fill=color, outline=ink)
+
+    def pin(d, cx, cy):
+        """Marca en el suelo: aquí."""
+        d.ellipse([cx - 7, cy + 3, cx + 7, cy + 8], fill=(188, 126, 84), outline=ink)
+        d.polygon([(cx - 5, cy - 2), (cx + 5, cy - 2), (cx, cy + 6)], fill=red, outline=ink)
+        d.ellipse([cx - 5, cy - 8, cx + 5, cy + 1], fill=red, outline=ink)
+        d.rectangle([cx - 4, cy - 2, cx + 4, cy], fill=red)
+        d.ellipse([cx - 2, cy - 5, cx + 2, cy - 1], fill=cream, outline=ink)
+
+    def crate(d, cx, cy):
+        """Caja llena con una flecha hacia arriba."""
+        wood = (168, 112, 62)
+        d.rectangle([cx - 8, cy - 1, cx + 2, cy + 7], fill=wood, outline=ink)
+        d.line([(cx - 7, cy + 3), (cx + 1, cy + 3)], fill=mix(wood, ink, 0.4))
+        for x in (cx - 7, cx - 4, cx - 1):
+            d.ellipse([x, cy - 5, x + 3, cy - 1], fill=brass, outline=ink)
+        d.polygon([(cx + 5, cy - 7), (cx + 1, cy - 2), (cx + 4, cy - 2), (cx + 4, cy + 6), (cx + 6, cy + 6), (cx + 6, cy - 2),
+                   (cx + 9, cy - 2)], fill=(96, 224, 120), outline=ink)
+
+    def plus(d, cx, cy):
+        """Encargo con un más."""
+        note(d, cx - 7, cy - 7, cx + 3, cy + 6, 5)
+        d.rectangle([cx, cy + 1, cx + 8, cy + 5], fill=ink)
+        d.rectangle([cx + 2, cy - 1, cx + 6, cy + 7], fill=ink)
+        d.rectangle([cx + 1, cy + 2, cx + 7, cy + 4], fill=(96, 224, 120))
+        d.rectangle([cx + 3, cy, cx + 5, cy + 6], fill=(96, 224, 120))
+
+    def coins(d, cx, cy):
+        """Pila de monedas."""
+        for x, ys in ((cx - 4, (5, 2, -1, -4)), (cx + 4, (5, 2))):
+            for dy in ys:
+                d.ellipse([x - 4, cy + dy - 2, x + 4, cy + dy + 2], fill=brass, outline=ink)
+                d.line([(x - 2, cy + dy - 1), (x + 1, cy + dy - 1)], fill=mix(brass, white, 0.6))
+
+    def hourglass(d, cx, cy):
+        """Reloj de arena: los usos que quedan."""
+        d.polygon([(cx - 5, cy - 6), (cx + 5, cy - 6), (cx, cy), ], fill=white, outline=ink)
+        d.polygon([(cx - 5, cy + 6), (cx + 5, cy + 6), (cx, cy)], fill=white, outline=ink)
+        d.polygon([(cx - 3, cy - 4), (cx + 3, cy - 4), (cx, cy - 1)], fill=brass)
+        d.polygon([(cx - 4, cy + 5), (cx + 4, cy + 5), (cx, cy + 2)], fill=brass)
+        for y in (cy - 8, cy + 6):
+            d.rectangle([cx - 6, y, cx + 6, y + 2], fill=(168, 112, 62), outline=ink)
+
     mj.FAMILIES['caravana'] = Caravana()
     mj.ICONS.update(uno=number('1'), ocho=number('8'), sesenta_y_cuatro=number('64'), todo=sack, buzon=envelope,
-                    historial=ledger, reputacion=medal, contratos=scroll, sortear=die, catalogo=guide, desbloqueados=key, comparar=scales)
+                    historial=ledger, reputacion=medal, contratos=scroll, sortear=die, catalogo=guide, desbloqueados=key, comparar=scales,
+                    nuevo=quill, nombre=tag, faccion=flag, intercambios=swap, sentido=swap, poner=pin, reponer=crate, anadir=plus,
+                    quitar=abandon, dinero=coins, usos=hourglass)
     return {'board': board, 'accept': accept, 'deliver': deliver, 'abandon': abandon, 'talk': speech, 'coupon': coupon}
 
 

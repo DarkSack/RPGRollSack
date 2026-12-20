@@ -45,7 +45,7 @@ public final class TraderParser implements ContentParser<TraderDef> {
                 c.getStringList("trades").stream().map(s -> s.toLowerCase(Locale.ROOT)).toList(),
                 StockParser.rotation(c.getConfigurationSection("rotation"), id), dialogue,
                 body(c, "body", fallback, id), fallback, spawn == null ? null : SpawnParser.parse(id, faction, spawn),
-                optionalId(c, "board"), talk(c, id), biomeBodies(c, id));
+                optionalId(c, "board"), talk(c, id), biomeBodies(c, id), enabled(c, id));
     }
 
     /** Las preguntas caben en una fila del menú: 7. */
@@ -90,6 +90,13 @@ public final class TraderParser implements ContentParser<TraderDef> {
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException(id + ": " + field + " " + e.getMessage(), e);
         }
+    }
+
+    private static boolean enabled(YamlConfiguration c, String id) {
+        if (c.isSet("enabled") && !c.isBoolean("enabled")) {
+            throw StockParser.bad(id, "enabled", "debe ser true o false");
+        }
+        return c.getBoolean("enabled", true);
     }
 
     private static Map<String, BodyDef> biomeBodies(YamlConfiguration c, String id) {

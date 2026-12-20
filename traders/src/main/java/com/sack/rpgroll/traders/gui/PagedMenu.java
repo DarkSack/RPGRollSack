@@ -38,7 +38,7 @@ abstract class PagedMenu<T> extends InventoryGUI {
 
     abstract void back();
 
-    /** Más botones en la fila de abajo. */
+    /** Más botones en la fila de abajo (los del editor). */
     void extras() {
     }
 

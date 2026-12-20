@@ -2,6 +2,7 @@ package com.sack.rpgroll.traders.gui;
 
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.common.price.Prices;
+import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.traders.arbitrage.ArbitrageAudit;
 import com.sack.rpgroll.traders.contract.ContractService;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
@@ -13,10 +14,12 @@ import com.sack.rpgroll.traders.item.OwnItems;
 import com.sack.rpgroll.traders.item.OwnKind;
 import com.sack.rpgroll.traders.item.PlayerTradeInventory;
 import com.sack.rpgroll.traders.model.FactionDef;
+import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.pricing.Customer;
 import com.sack.rpgroll.traders.pricing.PricingService;
 import com.sack.rpgroll.traders.pricing.QuoteBook;
+import com.sack.rpgroll.traders.registry.ContentEditor;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
 import com.sack.rpgroll.traders.reputation.ReputationService;
 import com.sack.rpgroll.traders.reputation.Target;
@@ -33,6 +36,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -51,7 +55,7 @@ public record TradersServices(TraderRegistry registry, TradeEngine engine, Offer
                               ItemFactory items, ItemCodec codec, LangManager lang, TradeStore store,
                               Supplier<CurrencyAdapter> currency, TraderSpawnService spawns, ArbitrageAudit audit,
                               ReputationService reputation, ContractService contracts, OwnItems own,
-                              Executor main) {
+                              ContentEditor editor, ChatPromptManager prompts, Executor main) {
 
     private static final Logger LOG = Logger.getLogger("RPGRoll-Traders");
 
@@ -71,6 +75,13 @@ public record TradersServices(TraderRegistry registry, TradeEngine engine, Offer
     public OwnItemDef coupon(Player player) {
         return Arrays.stream(player.getInventory().getStorageContents()).flatMap(i -> own.of(i).stream())
                 .filter(d -> d.kind() == OwnKind.COUPON).max(Comparator.comparingDouble(OwnItemDef::discount)).orElse(null);
+    }
+
+    /** Repone todo lo suyo, también lo de su rotación. */
+    public void restock(TraderDef trader) {
+        List<TradeDef> trades = new ArrayList<>(registry.tradesOf(trader));
+        trades.addAll(registry.poolOf(trader));
+        stock.restock(trader.id(), trades);
     }
 
     /** Los comerciantes que conoce, por nombre. */

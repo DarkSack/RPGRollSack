@@ -177,7 +177,7 @@ public final class TraderSpawnService {
                 continue;
             }
             if (trader == null) {
-                if (missing.add(i.traderId())) {
+                if (registry.any(i.traderId()).isEmpty() && missing.add(i.traderId())) {
                     log.warning("• Hay comerciantes puestos de " + i.traderId() + ", que ya no existe: no se ven"
                             + " hasta que vuelva su archivo.");
                 }

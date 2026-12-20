@@ -28,6 +28,7 @@ permissions:
       rpgtraders.admin.restock: true
       rpgtraders.admin.audit: true
       rpgtraders.admin.setreputation: true
+      rpgtraders.admin.edit: true
       rpgtraders.admin.reload: true
   rpgtraders.admin.open:
     description: Abrir un comerciante a un jugador (lo usan los NPC de RPGRoll-NPCs)
@@ -46,6 +47,9 @@ permissions:
     default: op
   rpgtraders.admin.setreputation:
     description: Cambiar la reputación de un jugador con un comerciante o una facción
+    default: op
+  rpgtraders.admin.edit:
+    description: Crear, cambiar y apagar comerciantes e intercambios desde el juego
     default: op
   rpgtraders.admin.reload:
     description: Recargar comerciantes, idioma y ajustes

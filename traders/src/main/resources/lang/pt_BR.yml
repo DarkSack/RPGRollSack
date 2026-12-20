@@ -103,6 +103,80 @@ contract:
   reward: "&7Recompensa:"
   task: "&7{type}: &f{name}"
   title: "Encomendas"
+editor:
+  add: "&6Adicionar uma que já existe"
+  add_lore: "&7Vários comerciantes podem ter a mesma."
+  adding_empty: "&7Já tem todas"
+  adding_title: "&8Adicionar a {id}"
+  ask_id: "&eEscreva o id: minúsculas sem acento, números, _ e -"
+  ask_name: "&eEscreva o nome. Aceita cores com &."
+  ask_price: "&eEscreva quanto dinheiro. 0 = sem dinheiro."
+  ask_uses: "&eEscreva quantos usos. 0 = sem limite."
+  bad_number: "&c{value} não é um número."
+  board: "&6Quadro de encomendas"
+  buys: "&7O comerciante compra: o jogador recebe"
+  click_add: "&eClique: adicionar"
+  click_edit: "&eClique: editar"
+  click_empty_hand: "&eClique com a mão vazia: remover"
+  click_hand: "&eClique com algo na mão: pôr uma cópia"
+  click_next: "&eClique: próxima opção"
+  click_swap: "&eClique: inverter"
+  click_write: "&eClique: escrever no chat"
+  cost: "&7O que o jogador entrega"
+  create: "&6Novo comerciante"
+  create_lore: "&7Começa sem trocas."
+  created: "&a{id} criado. Para alterar: /rpgtraders edit {id}"
+  direction: "&6Sentido"
+  empty: "&7Não há nenhum comerciante"
+  empty_hand: "&cSegure na mão o que ele vai vender."
+  faction: "&6Facção"
+  failed: "&cNão foi salvo: &f{error}"
+  file: "&7Arquivo: &f{file}"
+  file_only: |-
+    &7O corpo, onde aparece, quando repõe
+    &7e o que diz ficam no arquivo.
+  id: "&8{id}"
+  is_off: "&cEstá desligado: ligue primeiro."
+  name: "&6Nome"
+  new: "&6Nova troca"
+  new_lore: |-
+    &7Vende por 100 o que você tem na mão.
+    &7Depois mude o resto.
+  none: "&7Agora: &8nenhum"
+  now: "&7Agora: &f{value}"
+  switched_off: "&cDesligado"
+  switched_on: "&aLigado"
+  own: "&6Voltar às dele"
+  place: "&6Colocar aqui"
+  place_lore: "&7Onde você está, olhando como você."
+  price: "&6Dinheiro"
+  price_market: "&7Definido pelo mercado do Economy: &f{product}"
+  price_range: "&7Entre &f{min} &7e &f{max}"
+  remove: "&cTirar deste comerciante"
+  remove_lore: "&7A troca não é apagada: dá para adicionar de novo."
+  restock: "&6Repor"
+  restock_lore: "&7Para todos os jogadores."
+  result: "&7O que o jogador recebe"
+  rotating: "&7Sai na rotação dele"
+  sells: "&7O comerciante vende: o jogador paga"
+  shared: "&7Oferecido por: &f{traders}"
+  sure: "&cClique de novo para desligar. Nada é apagado."
+  title: "&8Editor de comerciantes"
+  trade_file_only: |-
+    &7Os requisitos, a oferta, os limites do preço
+    &7e a reputação ficam no arquivo.
+  trade_title: "&8{id}"
+  trader_title: "&8Editar: {id}"
+  trades: "&6Trocas"
+  trades_count: "&7Tem &f{count}"
+  trades_empty: "&7Ainda não tem nenhuma"
+  trades_title: "&8Trocas: {id}"
+  turn_off: "&eClique: desligar"
+  turn_on: "&eClique: ligar"
+  turned_off: "&a{trader} &adesligado; o arquivo continua lá. Para ligar: /rpgtraders edit {id}"
+  unknown_item: "&cO Traders não sabe guardar esse item: tem encantamentos, nome ou outros dados. Use um vanilla sem mudanças, do RPGRoll-Items ou do items.yml."
+  unlimited: "&7Agora: &fsem limite"
+  uses: "&6Usos por reposição"
 enum:
   ContractType:
     COOK: "Cozinhar"
@@ -179,6 +253,10 @@ outcome:
   quote_invalid: "&cEsse preço expirou: escolha a quantidade de novo."
   storage_unavailable: "&cO banco de dados não responde; nada foi movido. Tente daqui a pouco."
   success: "&aFeito."
+prompt:
+  cancel_keyword: "cancelar"
+  cancelled: "&7Cancelado."
+  footer: "&7Digite no chat, ou \"{keyword}\" para parar."
 reputation:
   ascension: "&7Desconto: &fo do seu nível nessa facção."
   discount: "&7Desconto: &a{percent} %"
@@ -242,6 +320,10 @@ usage:
     &e/rpgtraders audit arbitrage
     &e/rpgtraders audit tx <id>
     &e/rpgtraders setreputation <jogador> <comerciante|facção> <pontos>
+    &e/rpgtraders admin &7o editor, em um menu
+    &e/rpgtraders create <id> &7cria um comerciante
+    &e/rpgtraders edit <id> &7abre no editor
+    &e/rpgtraders remove <id> &7desliga sem apagar nada
     &e/rpgtraders reload
   player: |-
     &6Comerciantes

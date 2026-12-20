@@ -1,5 +1,6 @@
 package com.sack.rpgroll.traders.registry;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -94,5 +95,12 @@ class TraderParserTest {
         }
         assertThrows(IllegalArgumentException.class,
                 () -> new TraderParser().parse(yaml("id: x\nbody-by-biome: mobs:x\n")));
+    }
+
+    @Test
+    void enabledUnlessItSaysNo() throws Exception {
+        assertTrue(new TraderParser().parse(yaml("id: x\n")).enabled());
+        assertFalse(new TraderParser().parse(yaml("id: x\nenabled: false\n")).enabled());
+        assertThrows(IllegalArgumentException.class, () -> new TraderParser().parse(yaml("id: x\nenabled: quizás\n")));
     }
 }

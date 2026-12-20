@@ -103,6 +103,80 @@ contract:
   reward: "&7Reward:"
   task: "&7{type}: &f{name}"
   title: "Contracts"
+editor:
+  add: "&6Add an existing one"
+  add_lore: "&7Several traders can share one."
+  adding_empty: "&7It already has them all"
+  adding_title: "&8Add to {id}"
+  ask_id: "&eType its id: plain lowercase letters, numbers, _ and -"
+  ask_name: "&eType its name. Colours with & work."
+  ask_price: "&eType how much money. 0 = no money."
+  ask_uses: "&eType how many uses. 0 = unlimited."
+  bad_number: "&c{value} is not a number."
+  board: "&6Contract board"
+  buys: "&7The trader buys: the player is paid"
+  click_add: "&eClick: add it"
+  click_edit: "&eClick: edit"
+  click_empty_hand: "&eClick with an empty hand: remove it"
+  click_hand: "&eClick holding something: put a copy"
+  click_next: "&eClick: next option"
+  click_swap: "&eClick: turn it around"
+  click_write: "&eClick: type it in chat"
+  cost: "&7What the player gives"
+  create: "&6New trader"
+  create_lore: "&7It starts with no trades."
+  created: "&a{id} created. To change it: /rpgtraders edit {id}"
+  direction: "&6Direction"
+  empty: "&7There are no traders"
+  empty_hand: "&cHold what it is going to sell."
+  faction: "&6Faction"
+  failed: "&cNot saved: &f{error}"
+  file: "&7File: &f{file}"
+  file_only: |-
+    &7Its body, where it appears, how often it
+    &7restocks and what it says are in the file.
+  id: "&8{id}"
+  is_off: "&cIt is off: turn it on first."
+  name: "&6Name"
+  new: "&6New trade"
+  new_lore: |-
+    &7Sells what you are holding for 100.
+    &7Then change the rest.
+  none: "&7Now: &8none"
+  now: "&7Now: &f{value}"
+  switched_off: "&cOff"
+  switched_on: "&aOn"
+  own: "&6Back to its own"
+  place: "&6Place it here"
+  place_lore: "&7Where you stand, facing like you."
+  price: "&6Money"
+  price_market: "&7Set by the Economy market: &f{product}"
+  price_range: "&7Between &f{min} &7and &f{max}"
+  remove: "&cRemove it from this trader"
+  remove_lore: "&7The trade is not deleted: you can add it again."
+  restock: "&6Restock it"
+  restock_lore: "&7For every player."
+  result: "&7What the player gets"
+  rotating: "&7Part of its rotation"
+  sells: "&7The trader sells: the player pays"
+  shared: "&7Offered by: &f{traders}"
+  sure: "&cClick again to turn it off. Nothing is deleted."
+  title: "&8Trader editor"
+  trade_file_only: |-
+    &7Requirements, special offers, price limits
+    &7and reputation are in the file.
+  trade_title: "&8{id}"
+  trader_title: "&8Edit: {id}"
+  trades: "&6Trades"
+  trades_count: "&7It has &f{count}"
+  trades_empty: "&7It has none yet"
+  trades_title: "&8Trades: {id}"
+  turn_off: "&eClick: turn it off"
+  turn_on: "&eClick: turn it on"
+  turned_off: "&a{trader} &ais off; its file is still there. To turn it on: /rpgtraders edit {id}"
+  unknown_item: "&cTraders cannot save that item: it has enchantments, a name or other data. Use a plain vanilla one, one from RPGRoll-Items or one from items.yml."
+  unlimited: "&7Now: &funlimited"
+  uses: "&6Uses per restock"
 enum:
   ContractType:
     COOK: "Cook"
@@ -179,6 +253,10 @@ outcome:
   quote_invalid: "&cThat price expired: choose the amount again."
   storage_unavailable: "&cThe database is not responding; nothing was moved. Try again in a moment."
   success: "&aDone."
+prompt:
+  cancel_keyword: "cancel"
+  cancelled: "&7Cancelled."
+  footer: "&7Type in chat, or \"{keyword}\" to stop."
 reputation:
   ascension: "&7Discount: &fthat of your rank in that faction."
   discount: "&7Discount: &a{percent} %"
@@ -242,6 +320,10 @@ usage:
     &e/rpgtraders audit arbitrage
     &e/rpgtraders audit tx <id>
     &e/rpgtraders setreputation <player> <trader|faction> <points>
+    &e/rpgtraders admin &7the editor, in a menu
+    &e/rpgtraders create <id> &7creates a trader
+    &e/rpgtraders edit <id> &7opens it in the editor
+    &e/rpgtraders remove <id> &7turns it off without deleting anything
     &e/rpgtraders reload
   player: |-
     &6Traders

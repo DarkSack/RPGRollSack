@@ -22,6 +22,7 @@ import com.sack.rpgroll.traders.fakes.Fixtures;
 import com.sack.rpgroll.traders.fakes.MemoryTradeStore;
 import com.sack.rpgroll.traders.fakes.MutableClock;
 import com.sack.rpgroll.traders.gui.TradersServices;
+import com.sack.rpgroll.traders.registry.ContentEditor;
 import com.sack.rpgroll.traders.registry.ContractSettings;
 import com.sack.rpgroll.traders.registry.ReputationSettings;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
@@ -58,6 +59,7 @@ class TradersCommandTest {
     final TraderSpawnService spawns = mock(TraderSpawnService.class);
     final ArbitrageAudit audit = mock(ArbitrageAudit.class);
     final ContractService contracts = mock(ContractService.class);
+    final ContentEditor editor = mock(ContentEditor.class);
     final MemoryTradeStore store = new MemoryTradeStore();
     final TraderRegistry registry = new TraderRegistry(
             () -> List.of(Fixtures.trader("cave_goblin"), Fixtures.trader("blacksmith"), Fixtures.trader("farmer")),
@@ -67,7 +69,7 @@ class TradersCommandTest {
     final ReputationService reputation = new ReputationService(store, new MutableClock(), ZoneOffset.UTC,
             ReputationSettings::bundled, registry, change -> { });
     final TradersServices services = new TradersServices(registry, null, null, null, stock, null, null, null, null, null, null, lang,
-            store, null, spawns, audit, reputation, contracts, null, Runnable::run);
+            store, null, spawns, audit, reputation, contracts, null, editor, null, Runnable::run);
     final TradersCommand.Menus menus = mock(TradersCommand.Menus.class);
     final Player bob = mock(Player.class);
     final TradersCommand command = new TradersCommand(services, () -> { }, menus,
@@ -127,6 +129,45 @@ class TradersCommandTest {
         assertEquals(List.of("campo"), complete(admin, "board", "ca"));
         assertEquals(List.of("Bob"), complete(admin, "board", "campo", "b"));
         assertEquals(List.of(), complete(mock(Player.class), "board", "ca"));
+    }
+
+    @Test
+    void theEditorCommands() {
+        when(bob.hasPermission("rpgtraders.admin.edit")).thenReturn(true);
+        run(bob, "admin");
+        verify(menus).admin(bob);
+        run(bob, "edit", "Farmer");
+        verify(menus).edit(bob, "farmer");
+        run(bob, "edit", "nope");
+        verify(lang).send(bob, "general.unknown_trader", "trader", "nope");
+
+        when(editor.createTrader("nuevo")).thenReturn(Optional.empty());
+        when(editor.createTrader("farmer")).thenReturn(Optional.of("repetido"));
+        run(bob, "create", "Nuevo");
+        verify(menus).edit(bob, "nuevo");
+        run(bob, "create", "farmer");
+        verify(lang).send(bob, "editor.failed", "error", "repetido");
+        CommandSender console = admin();
+        run(console, "create", "nuevo");
+        verify(lang).send(console, "editor.created", "id", "nuevo");
+        run(console, "edit", "farmer");
+        verify(lang).send(console, "general.player_only");
+
+        when(editor.enable("farmer", false)).thenReturn(Optional.empty());
+        run(console, "remove", "farmer");
+        verify(editor).enable("farmer", false);
+        run(console, "remove");
+        verify(lang).send(console, "usage.admin");
+        assertEquals(List.of("farmer"), complete(bob, "edit", "fa"));
+        assertEquals(List.of("farmer"), complete(bob, "remove", "fa"));
+
+        Player eve = mock(Player.class);
+        for (String sub : List.of("admin", "edit", "create", "remove")) {
+            run(eve, sub, "farmer");
+        }
+        verify(lang, times(4)).send(eve, "general.no_permission");
+        verify(editor, times(1)).enable(anyString(), org.mockito.ArgumentMatchers.anyBoolean());
+        assertEquals(List.of(), complete(eve, "remove", "fa"));
     }
 
     @Test

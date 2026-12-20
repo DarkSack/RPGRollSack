@@ -11,12 +11,13 @@ import java.util.Map;
  * @param board    su tablero de encargos, de {@code contracts.yml}; null = no tiene
  * @param talk     lo que se le puede preguntar; vacía = no tiene conversación
  * @param biomeBodies el cuerpo que lleva en ciertos biomas, por su clave; en los demás, {@code body}
+ * @param enabled  falso = apagado desde el editor: ni atiende ni aparece, pero conserva su archivo
  */
 public record TraderDef(String id, String displayName, String category, String faction, int level,
                         StockRule stock, List<String> tradeIds, RotationDef rotation,
                         Map<String, List<String>> dialogue,
                         BodyDef body, BodyDef fallbackBody, SpawnDef spawn, String board,
-                        List<TalkDef> talk, Map<String, BodyDef> biomeBodies)
+                        List<TalkDef> talk, Map<String, BodyDef> biomeBodies, boolean enabled)
         implements RPGContent {
 
     public TraderDef {
@@ -26,12 +27,12 @@ public record TraderDef(String id, String displayName, String category, String f
         biomeBodies = Map.copyOf(biomeBodies);
     }
 
-    /** Uno sin conversación ni cuerpos por bioma. */
+    /** Uno encendido, sin conversación ni cuerpos por bioma. */
     public TraderDef(String id, String displayName, String category, String faction, int level, StockRule stock,
                      List<String> tradeIds, RotationDef rotation, Map<String, List<String>> dialogue, BodyDef body,
                      BodyDef fallbackBody, SpawnDef spawn, String board) {
         this(id, displayName, category, faction, level, stock, tradeIds, rotation, dialogue, body, fallbackBody, spawn, board,
-                List.of(), Map.of());
+                List.of(), Map.of(), true);
     }
 
     /** @param biome {@code minecraft:desert} */

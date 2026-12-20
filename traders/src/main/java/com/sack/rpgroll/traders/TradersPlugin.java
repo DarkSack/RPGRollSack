@@ -9,6 +9,7 @@ import com.sack.rpgroll.common.recipe.RecipeSource;
 import com.sack.rpgroll.common.resource.ResourceCopier;
 import com.sack.rpgroll.common.resource.ResourceFile;
 import com.sack.rpgroll.common.yaml.YamlLoader;
+import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.traders.arbitrage.ArbitrageAudit;
@@ -30,6 +31,8 @@ import com.sack.rpgroll.traders.contract.QuestContracts;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.currency.Currencies;
 import com.sack.rpgroll.traders.currency.NoCurrency;
+import com.sack.rpgroll.traders.gui.AdminMenu;
+import com.sack.rpgroll.traders.gui.AdminTraderMenu;
 import com.sack.rpgroll.traders.gui.BoardMenu;
 import com.sack.rpgroll.traders.gui.CatalogMenu;
 import com.sack.rpgroll.traders.gui.ContractsMenu;
@@ -63,6 +66,7 @@ import com.sack.rpgroll.traders.pricing.DemandService;
 import com.sack.rpgroll.traders.pricing.PriceSources;
 import com.sack.rpgroll.traders.pricing.PricingService;
 import com.sack.rpgroll.traders.pricing.QuoteBook;
+import com.sack.rpgroll.traders.registry.ContentEditor;
 import com.sack.rpgroll.traders.registry.ContractSettings;
 import com.sack.rpgroll.traders.registry.EconomySettings;
 import com.sack.rpgroll.traders.registry.OwnItemSettings;
@@ -90,6 +94,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.io.IOException;
@@ -108,6 +113,8 @@ import java.util.function.BiPredicate;
 import java.util.logging.Level;
 
 public final class TradersPlugin extends JavaPlugin {
+
+    private static final long AUDIT_AFTER_EDIT = 600L; // 30 s
 
     private YamlLoader yaml;
     private LangManager lang;
@@ -131,6 +138,7 @@ public final class TradersPlugin extends JavaPlugin {
     private TradersServices services;
     private ReputationService standing;
     private ContractService contractors;
+    private BukkitTask pendingAudit;
     private boolean menusServed; // SackResourcePack tiene los fondos del jar
     private boolean ready; // moneda elegida, un tick después de arrancar
 
@@ -230,9 +238,12 @@ public final class TradersPlugin extends JavaPlugin {
             linkQuests(getServer().getPluginManager().getPlugin("RPGRoll-Quests"));
         }
 
+        ChatPromptManager prompts = new ChatPromptManager(this, lang);
+        getServer().getPluginManager().registerEvents(prompts, this);
         services = new TradersServices(registry, engine, schedule, pricing, stock, quotes,
                 transactions, transactions.mailbox(), matcher, items, codec, lang, store, () -> currency, spawns, audit,
-                standing, contractors, own, task -> getServer().getScheduler().runTask(this, task));
+                standing, contractors, own, new ContentEditor(getDataFolder().toPath(), this::contentEdited),
+                prompts, task -> getServer().getScheduler().runTask(this, task));
 
         // Economy y Vault registran sus servicios en su propio onEnable: se elige la moneda un tick después.
         getServer().getScheduler().runTask(this, () -> {
@@ -306,6 +317,16 @@ public final class TradersPlugin extends JavaPlugin {
             @Override
             public void catalog(Player player) {
                 new CatalogMenu(player, services, 0).open();
+            }
+
+            @Override
+            public void admin(Player player) {
+                new AdminMenu(player, services, 0).open();
+            }
+
+            @Override
+            public void edit(Player player, String trader) {
+                new AdminTraderMenu(player, services, trader).open();
             }
         }, name -> getServer().getPlayerExact(name),
                 () -> getServer().getOnlinePlayers().stream().map(Player::getName).toList());
@@ -444,16 +465,30 @@ public final class TradersPlugin extends JavaPlugin {
         ownItems = OwnItemSettings.parse(yaml.loadConfig("items.yml"), Material::isItem, Material::isBlock,
                 p -> getLogger().warning("✘ " + p));
         own.recipes(getServer());
+        loadTraders();
+        if (ready) {
+            warnLinks();
+            auditArbitrage();
+        }
+    }
+
+    /** Comerciantes, intercambios, facciones y cuerpos. */
+    private void loadTraders() {
         registry.reload();
         registry.reputationProblems(reputation).forEach(p -> getLogger().warning("✘ " + p));
         registry.contractProblems(contracts, reputation).forEach(p -> getLogger().warning("✘ " + p));
         engine.forgetWarnings();
         bodies.reload();
         spawns.reload(spawnSettings());
-        if (ready) {
-            warnLinks();
-            auditArbitrage();
+    }
+
+    /** Tras cada cambio en el editor. La búsqueda de arbitraje es lo caro: una sola, cuando se deja de tocar. */
+    private void contentEdited() {
+        loadTraders();
+        if (pendingAudit != null) {
+            pendingAudit.cancel();
         }
+        pendingAudit = getServer().getScheduler().runTaskLater(this, this::auditArbitrage, AUDIT_AFTER_EDIT);
     }
 
     private void warnLinks() {

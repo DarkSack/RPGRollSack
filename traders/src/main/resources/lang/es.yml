@@ -103,6 +103,80 @@ contract:
   reward: "&7Recompensa:"
   task: "&7{type}: &f{name}"
   title: "Encargos"
+editor:
+  add: "&6Añadir uno que ya existe"
+  add_lore: "&7Varios comerciantes pueden tener el mismo."
+  adding_empty: "&7Ya los tiene todos"
+  adding_title: "&8Añadir a {id}"
+  ask_id: "&eEscribe su id: minúsculas sin acentos, números, _ y -"
+  ask_name: "&eEscribe su nombre. Admite colores con &."
+  ask_price: "&eEscribe cuánto dinero. 0 = sin dinero."
+  ask_uses: "&eEscribe cuántos usos. 0 = sin límite."
+  bad_number: "&c{value} no es un número."
+  board: "&6Tablero de encargos"
+  buys: "&7El comerciante compra: el jugador cobra"
+  click_add: "&eClic: añadirlo"
+  click_edit: "&eClic: cambiarlo"
+  click_empty_hand: "&eClic con la mano vacía: quitarlo"
+  click_hand: "&eClic con algo en la mano: poner una copia"
+  click_next: "&eClic: la siguiente opción"
+  click_swap: "&eClic: darle la vuelta"
+  click_write: "&eClic: escribirlo en el chat"
+  cost: "&7Lo que entrega el jugador"
+  create: "&6Nuevo comerciante"
+  create_lore: "&7Empieza sin intercambios."
+  created: "&a{id} creado. Para cambiarlo: /rpgtraders edit {id}"
+  direction: "&6Sentido"
+  empty: "&7No hay ningún comerciante"
+  empty_hand: "&cLleva en la mano lo que va a vender."
+  faction: "&6Facción"
+  failed: "&cNo se ha guardado: &f{error}"
+  file: "&7Archivo: &f{file}"
+  file_only: |-
+    &7El cuerpo, dónde aparece, cada cuánto
+    &7repone y lo que dice van en el archivo.
+  id: "&8{id}"
+  is_off: "&cEstá apagado: enciéndelo primero."
+  name: "&6Nombre"
+  new: "&6Intercambio nuevo"
+  new_lore: |-
+    &7Vende por 100 lo que llevas en la mano.
+    &7Luego cambias lo demás.
+  none: "&7Ahora: &8ninguno"
+  now: "&7Ahora: &f{value}"
+  switched_off: "&cApagado"
+  switched_on: "&aEncendido"
+  own: "&6Volver a los suyos"
+  place: "&6Ponerlo aquí"
+  place_lore: "&7Donde estás, mirando como tú."
+  price: "&6Dinero"
+  price_market: "&7Manda el mercado de Economy: &f{product}"
+  price_range: "&7Entre &f{min} &7y &f{max}"
+  remove: "&cQuitárselo a este comerciante"
+  remove_lore: "&7El intercambio no se borra: se puede volver a añadir."
+  restock: "&6Reponerlo"
+  restock_lore: "&7Para todos los jugadores."
+  result: "&7Lo que recibe el jugador"
+  rotating: "&7Sale en su rotación"
+  sells: "&7El comerciante vende: el jugador paga"
+  shared: "&7Lo ofrecen: &f{traders}"
+  sure: "&cOtro clic para apagarlo. No se borra nada."
+  title: "&8Editor de comerciantes"
+  trade_file_only: |-
+    &7Los requisitos, la oferta, los límites del precio
+    &7y la reputación van en el archivo.
+  trade_title: "&8{id}"
+  trader_title: "&8Editar: {id}"
+  trades: "&6Intercambios"
+  trades_count: "&7Tiene &f{count}"
+  trades_empty: "&7Todavía no tiene ninguno"
+  trades_title: "&8Intercambios: {id}"
+  turn_off: "&eClic: apagarlo"
+  turn_on: "&eClic: encenderlo"
+  turned_off: "&a{trader} &aapagado; su archivo sigue ahí. Para encenderlo: /rpgtraders edit {id}"
+  unknown_item: "&cTraders no sabe guardar ese objeto: lleva encantamientos, nombre u otros datos. Usa uno de vanilla sin cambios, de RPGRoll-Items o de items.yml."
+  unlimited: "&7Ahora: &fsin límite"
+  uses: "&6Usos por reposición"
 enum:
   ContractType:
     COOK: "Cocinar"
@@ -179,6 +253,10 @@ outcome:
   quote_invalid: "&cEse precio ya caducó: vuelve a elegir la cantidad."
   storage_unavailable: "&cLa base de datos no responde; no se movió nada. Prueba en un momento."
   success: "&aHecho."
+prompt:
+  cancel_keyword: "cancelar"
+  cancelled: "&7Cancelado."
+  footer: "&7Escribe en el chat, o «{keyword}» para dejarlo."
 reputation:
   ascension: "&7Descuento: &fel de tu rango en esa facción."
   discount: "&7Descuento: &a{percent} %"
@@ -242,6 +320,10 @@ usage:
     &e/rpgtraders audit arbitrage
     &e/rpgtraders audit tx <id>
     &e/rpgtraders setreputation <jugador> <comerciante|facción> <puntos>
+    &e/rpgtraders admin &7el editor, en un menú
+    &e/rpgtraders create <id> &7crea un comerciante
+    &e/rpgtraders edit <id> &7lo abre en el editor
+    &e/rpgtraders remove <id> &7lo apaga sin borrar nada
     &e/rpgtraders reload
   player: |-
     &6Comerciantes

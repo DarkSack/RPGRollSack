@@ -5,6 +5,10 @@
 # Id único, en minúsculas. Es el que usa /rpgtraders open <id>.
 id: ejemplo_completo
 
+# false = apagado: ni atiende ni aparece, y los que haya puestos dejan de verse (opcional). Es lo que hacen el botón de apagar
+# de /rpgtraders admin y /rpgtraders remove <id>.
+enabled: true
+
 # Nombre que se ve en el menú. Admite colores con &.
 display-name: "&6Comerciante de ejemplo"
 

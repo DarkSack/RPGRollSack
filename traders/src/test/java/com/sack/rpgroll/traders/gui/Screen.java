@@ -1,5 +1,6 @@
 package com.sack.rpgroll.traders.gui;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doAnswer;
@@ -16,6 +17,7 @@ import java.util.HashMap;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.PlayerInventory;
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.listener.GUIListener;
 import com.sack.rpgroll.traders.contract.BoardDef;
@@ -29,6 +31,7 @@ import com.sack.rpgroll.traders.fakes.Fixtures;
 import com.sack.rpgroll.traders.fakes.Settings;
 import com.sack.rpgroll.traders.fakes.Shop;
 import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.registry.ContentEditor;
 import com.sack.rpgroll.traders.registry.ContractSettings;
 import com.sack.rpgroll.traders.trade.TradeTransactionService;
 import net.kyori.adventure.text.Component;
@@ -45,6 +48,7 @@ import org.mockito.ArgumentMatchers;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
+import java.nio.file.Path;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -52,6 +56,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /** Un jugador mirando los menús de los contratos, sin servidor: qué hay en cada casilla y qué pasa al pulsarla. */
@@ -80,7 +85,16 @@ final class Screen {
     /** Casilla → material, nombre y líneas de lo que hay en el último menú abierto. */
     Map<Integer, String> shown = new TreeMap<>();
 
+    /** Lo que espera a que el jugador escriba: la pregunta y qué hacer con la respuesta. */
+    private String question;
+    private Consumer<String> waiting;
+
     Screen(String contractsYaml) {
+        this(contractsYaml, null);
+    }
+
+    /** @param data carpeta donde copiar comerciantes e intercambios para que el editor los cambie; null = sin editor */
+    Screen(String contractsYaml, Path data) {
         settings = Settings.contracts(contractsYaml);
         contracts = new ContractService(shop.store, shop.clock, ZoneOffset.UTC, () -> settings, shop.reputation,
                 (id, permission) -> shop.permissions.contains(permission), shop.transactions(money, 0).exchange(),
@@ -89,7 +103,7 @@ final class Screen {
         TradeTransactionService transactions = shop.transactions(money, 0);
         services = new TradersServices(shop.registry, shop.engine(money), shop.schedule, shop.pricing, shop.stock, shop.quotes,
                 transactions, transactions.mailbox(), new ItemMatcher(FakeItems.factory()), FakeItems.factory(), FakeItems.codec(), lang, shop.store, () -> money,
-                spawns, null, shop.reputation, contracts, new OwnItems(() -> own, lang, id -> false, Stacks::blank),
+                spawns, null, shop.reputation, contracts, new OwnItems(() -> own, lang, id -> false, Stacks::blank), editor(data), prompts(),
                 Runnable::run);
         when(player.getUniqueId()).thenReturn(ANA);
         Location here = mock(Location.class);
@@ -100,9 +114,36 @@ final class Screen {
         TradersMenus.register("", false);
     }
 
+    private ContentEditor editor(Path data) {
+        if (data == null) {
+            return null;
+        }
+        shop.copyTo(data);
+        shop.load(data);
+        return new ContentEditor(data, () -> shop.load(data));
+    }
+
+    private ChatPromptManager prompts() {
+        return mock(ChatPromptManager.class, i -> {
+            if (i.getMethod().getName().equals("promptKey")) {
+                question = i.getArgument(1);
+                waiting = i.getArgument(2);
+            }
+            return null;
+        });
+    }
+
+    /** Escribe en el chat la respuesta a {@code key}. */
+    void answer(String key, String text) {
+        assertEquals(key, question);
+        question = null;
+        withServer(() -> waiting.accept(text));
+    }
+
     private PlayerInventory carried() {
         PlayerInventory inv = mock(PlayerInventory.class);
         when(inv.getStorageContents()).thenAnswer(i -> bag.clone());
+        when(inv.getItemInMainHand()).thenAnswer(i -> bag[0]);
         when(inv.getContents()).thenAnswer(i -> bag.clone());
         doAnswer(i -> {
             System.arraycopy(i.<ItemStack[]>getArgument(0), 0, bag, 0, bag.length);

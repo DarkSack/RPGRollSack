@@ -15,4 +15,8 @@ commands:
       restock: {es: reponer, pt: repor}
       audit: {es: auditar, pt: auditar}
       setreputation: {es: ponerreputacion, pt: definirreputacao}
+      admin: {es: administrar, pt: administrar}
+      create: {es: crear, pt: criar}
+      edit: {es: editar, pt: editar}
+      remove: {es: apagar, pt: desligar}
       reload: {es: recargar, pt: recarregar}
