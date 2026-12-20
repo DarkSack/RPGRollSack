@@ -4,7 +4,7 @@
 # Ningún precio pasa de aquí, diga lo que diga el intercambio.
 max-price: 1000000
 
-# Tope de todos los descuentos juntos (carisma del jugador y ofertas).
+# Tope de todos los descuentos juntos (trato con el comerciante y su facción, carisma del jugador y ofertas).
 max-discount: 0.40
 
 # Si un comerciante vende y compra el mismo ítem, paga al menos esto menos de lo que cobra.

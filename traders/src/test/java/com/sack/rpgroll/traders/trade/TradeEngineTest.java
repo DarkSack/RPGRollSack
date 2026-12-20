@@ -1,6 +1,7 @@
 package com.sack.rpgroll.traders.trade;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.sack.rpgroll.traders.reputation.Target;
@@ -163,15 +164,19 @@ class TradeEngineTest {
         assertEquals(OfferState.LOCKED, offers(new FakeCurrency(), "cave_goblin").get(0).state());
     }
 
+    boolean offersIron() {
+        return offers(new FakeCurrency(), "cave_goblin").stream().anyMatch(o -> o.trade().id().equals("cave_goblin_iron"));
+    }
+
     @Test
     void unlockableIsHiddenUntilItIsMet() {
         shop.put(asking(new Requirement("neutral", null, null), TradeKind.UNLOCKABLE));
-        assertEquals(List.of(), offers(new FakeCurrency(), "cave_goblin"));
+        assertFalse(offersIron());
         shop.reputation.set(player, GOBLIN, 50);
-        assertEquals(1, offers(new FakeCurrency(), "cave_goblin").size());
+        assertTrue(offersIron());
         shop.put(asking(Requirement.NONE, TradeKind.UNLOCKABLE));
         shop.reputation.set(player, GOBLIN, 0);
-        assertEquals(1, offers(new FakeCurrency(), "cave_goblin").size());
+        assertTrue(offersIron());
     }
 
     @Test

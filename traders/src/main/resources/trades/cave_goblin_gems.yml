@@ -1,0 +1,13 @@
+id: cave_goblin_gems
+direction: SELL_TO_PLAYER
+costs:
+  - item: minecraft:emerald
+    amount: 16
+result:
+  - item: minecraft:diamond
+    amount: 1
+max-uses: 1
+rarity: rare
+kind: REPEATABLE
+# Solo se lo ofrece a quien ya conoce: los niveles están en reputation.yml.
+requires: { reputation: neutral }

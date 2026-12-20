@@ -8,7 +8,11 @@ import com.sack.rpgroll.mobs.core.MobParser;
 import com.sack.rpgroll.traders.fakes.Shop;
 import com.sack.rpgroll.traders.model.BodyDef;
 import com.sack.rpgroll.traders.model.Direction;
+import com.sack.rpgroll.traders.model.Requirement;
+import com.sack.rpgroll.traders.model.SpawnConditions;
 import com.sack.rpgroll.traders.model.TradeDef;
+import com.sack.rpgroll.traders.registry.FactionParser;
+import com.sack.rpgroll.traders.registry.ReputationSettings;
 import com.sack.rpgroll.traders.registry.TradeParser;
 import com.sack.rpgroll.traders.registry.TraderParser;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -18,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -109,5 +114,42 @@ class BundledContentTest {
                 }
             }
         }
+    }
+
+    /** Un nivel, una facción o un comerciante mal escrito bloquearía el intercambio para todos. */
+    @Test
+    void reputationReferencesExist() throws Exception {
+        Shop shop = new Shop();
+        assertEquals(List.of(), shop.registry.reputationProblems(ReputationSettings.bundled()));
+        Set<String> factions = new HashSet<>();
+        for (Path p : files("factions")) {
+            String id = new FactionParser().parse(yaml(p)).id();
+            if (!p.getFileName().toString().startsWith("_")) {
+                assertEquals(p.getFileName().toString(), id + ".yml");
+                factions.add(id);
+            }
+        }
+        assertEquals(Set.of("gremio_subterraneo"), factions);
+        for (Path p : files("traders")) {
+            String faction = new TraderParser().parse(yaml(p)).faction();
+            assertTrue(faction == null || factions.contains(faction), p + " " + faction);
+        }
+    }
+
+    @Test
+    void theGoblinKeepsItsGemsForAcquaintances() {
+        TradeDef gems = new Shop().registry.trade("cave_goblin_gems").orElseThrow();
+        assertEquals("neutral", gems.requires().reputation());
+        assertEquals(1, gems.maxUses());
+    }
+
+    /** El ejemplo de cada clave nueva tiene que leerse como se explica. */
+    @Test
+    void theReferencesShowReputation() throws Exception {
+        TradeDef trade = new TradeParser().parse(yaml(RESOURCES.resolve("trades/_reference_full.yml")));
+        assertEquals(new Requirement("neutral", "known", "mi.permiso"), trade.requires());
+        assertEquals(Map.of("blacksmith", -2.0), trade.reputation());
+        assertEquals(new SpawnConditions.FactionNeed("gremio_subterraneo", "known"), new TraderParser()
+                .parse(yaml(RESOURCES.resolve("traders/_reference_full.yml"))).spawn().conditions().factionNeed());
     }
 }

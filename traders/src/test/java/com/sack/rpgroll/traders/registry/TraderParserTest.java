@@ -28,7 +28,7 @@ class TraderParserTest {
         assertEquals("cave_goblin", t.id());
         assertEquals(StockScope.PLAYER, t.stock().scope());
         assertEquals(Duration.ofMinutes(120), t.stock().restock().every());
-        assertEquals(List.of("cave_goblin_iron"), t.tradeIds());
+        assertEquals(List.of("cave_goblin_iron", "cave_goblin_gems"), t.tradeIds());
     }
 
     @Test

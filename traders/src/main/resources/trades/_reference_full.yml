@@ -28,8 +28,20 @@ rarity: common
 
 # REPEATABLE: tantas veces como deje el stock.
 # UNIQUE: una sola vez por jugador, para siempre y con cualquier comerciante que lo ofrezca.
-# RANDOM y UNLOCKABLE todavía funcionan como REPEATABLE (para que salga solo a veces, usa rotation en el comerciante).
+# UNLOCKABLE: como REPEATABLE, pero ni siquiera se ve hasta cumplir lo que pide requires. Con los demás tipos, lo bloqueado
+# sale en gris y dice qué falta.
+# RANDOM todavía funciona como REPEATABLE (para que salga solo a veces, usa rotation en el comerciante).
 kind: REPEATABLE
+
+# Lo que hace falta para poder hacerlo (opcional); tienen que cumplirse todas las que pongas.
+#   reputation          nivel mínimo con el comerciante (los ids están en reputation.yml)
+#   faction-reputation  nivel mínimo con la facción del comerciante
+#   permission          un permiso
+requires: { reputation: neutral, faction-reputation: known, permission: mi.permiso }
+
+# Puntos de reputación que da o quita cada vez, además de los normales de reputation.yml (opcional). Cada clave es un
+# comerciante o una facción: aquí, a la herrera le sienta mal que compres esto.
+reputation: { blacksmith: -2 }
 
 # Stock propio de este intercambio (opcional). Sustituye entero al del comerciante, así que scope es obligatorio. Las
 # claves son las mismas que en stock de traders/_reference_full.yml; aquí per-day cuenta solo este intercambio.
@@ -43,8 +55,9 @@ stock:
 price:
   # Moneda de RPGRoll-Economy. Sin esta línea, la moneda por defecto. Con Vault se ignora.
   currency: gold
-  # Precio de partida. Sobre él cuentan la rareza, el nivel, la demanda, el stock que queda, el carisma del jugador y las
-  # ofertas (economy.yml). Nunca paga por algo más de lo que cobra él mismo por venderlo.
+  # Precio de partida. Sobre él cuentan la rareza, el nivel, la demanda, el stock que queda, el trato con el comerciante y
+  # su facción (reputation.yml), el carisma del jugador y las ofertas (economy.yml). Nunca paga por algo más de lo que cobra
+  # él mismo por venderlo.
   base: 40
   # El precio nunca baja de min ni sube de max.
   min: 20
