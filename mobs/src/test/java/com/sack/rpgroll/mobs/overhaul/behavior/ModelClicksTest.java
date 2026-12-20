@@ -19,14 +19,17 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Armadillo;
+import org.bukkit.entity.Bat;
 import org.bukkit.entity.Cow;
 import org.bukkit.entity.Dolphin;
 import org.bukkit.entity.Goat;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.MushroomCow;
+import org.bukkit.entity.Panda;
 import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Sheep;
+import org.bukkit.entity.Turtle;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
@@ -38,6 +41,7 @@ import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerShearEntityEvent;
 import org.bukkit.event.player.PlayerUnleashEntityEvent;
+import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -49,6 +53,7 @@ import org.bukkit.potion.PotionEffect;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 import org.mockito.MockedStatic;
 
 import java.util.ArrayList;
@@ -65,6 +70,7 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
@@ -142,6 +148,7 @@ class ModelClicksTest {
         when(at.add(0, 0, 0)).thenReturn(at);
         when(animal.getLocation()).thenReturn(at);
         when(animal.getPersistentDataContainer()).thenReturn(mock(PersistentDataContainer.class));
+        when(animal.getEquipment()).thenReturn(mock(EntityEquipment.class));
         if (animal instanceof org.bukkit.entity.Ageable ageable) {
             when(ageable.isAdult()).thenReturn(true);
         }
@@ -374,9 +381,25 @@ class ModelClicksTest {
         spent();
     }
 
+    /** La del juego cae siempre al morir el cerdo y es la misma que se puso, con su nombre. */
+    @Test
+    void theSaddleIsNotLost() {
+        holding(Material.SADDLE, 1);
+        ItemStack named = mock(ItemStack.class);
+        when(hand.asOne()).thenReturn(named);
+        Pig pig = animal(Pig.class, "PIG");
+        click(pig, true);
+        InOrder order = inOrder(pig, pig.getEquipment());
+        order.verify(pig).setSaddle(true);
+        order.verify(pig.getEquipment()).setItem(EquipmentSlot.SADDLE, named);
+        order.verify(pig.getEquipment()).setDropChance(EquipmentSlot.SADDLE, 2f);
+    }
+
     private Pig saddled() {
         Pig pig = animal(Pig.class, "PIG");
         when(pig.hasSaddle()).thenReturn(true);
+        ItemStack saddle = item(Material.SADDLE);
+        when(pig.getEquipment().getItem(EquipmentSlot.SADDLE)).thenReturn(saddle);
         return pig;
     }
 
@@ -419,9 +442,11 @@ class ModelClicksTest {
     void shearsTakeTheSaddleOff() {
         holding(Material.SHEARS, 1);
         Pig pig = saddled();
+        ItemStack named = mock(ItemStack.class);
+        when(pig.getEquipment().getItem(EquipmentSlot.SADDLE)).thenReturn(named);
         click(pig, true);
         verify(pig).setSaddle(false);
-        verify(world).dropItemNaturally(any(), eq(item(Material.SADDLE)));
+        verify(world).dropItemNaturally(any(), eq(named));
         verify(player).damageItemStack(EquipmentSlot.HAND, 1);
         verify(pig, never()).addPassenger(any());
 
@@ -429,6 +454,27 @@ class ModelClicksTest {
         Pig fenced = saddled();
         click(fenced, true);
         verify(fenced, never()).setSaddle(false);
+    }
+
+    @Test
+    void whatVanillaDoesNotLeashIsNotLeashed() {
+        holding(Material.LEAD, 2);
+        for (LivingEntity animal : List.of(animal(Turtle.class, "TURTLE"), animal(Bat.class, "BAT"),
+                animal(Panda.class, "PANDA"))) {
+            click(animal, true);
+            verify(animal, never()).setLeashHolder(any());
+        }
+        notSpent();
+    }
+
+    @Test
+    void aSpectatorOnlyLooks() {
+        when(player.getGameMode()).thenReturn(GameMode.SPECTATOR);
+        holding(Material.SHEARS, 1);
+        Sheep sheep = animal(Sheep.class, "SHEEP");
+        when(sheep.readyToBeSheared()).thenReturn(true);
+        click(sheep, true);
+        verify(sheep, never()).shear();
     }
 
     @Test

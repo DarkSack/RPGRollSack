@@ -19,15 +19,18 @@ import org.bukkit.Particle;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.AbstractCow;
 import org.bukkit.entity.Ageable;
+import org.bukkit.entity.Ambient;
 import org.bukkit.entity.Animals;
 import org.bukkit.entity.Armadillo;
 import org.bukkit.entity.Dolphin;
 import org.bukkit.entity.Goat;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.MushroomCow;
+import org.bukkit.entity.Panda;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Sheep;
 import org.bukkit.entity.Steerable;
+import org.bukkit.entity.Turtle;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
@@ -84,7 +87,7 @@ public final class ModelClicks implements Listener {
     public void onClick(PlayerInteractEntityEvent event) {
 
         if (event.getHand() != EquipmentSlot.HAND || !(event.getRightClicked() instanceof LivingEntity animal)
-                || animal.isDead()) {
+                || animal.isDead() || event.getPlayer().getGameMode() == GameMode.SPECTATOR) {
             return;
         }
         VariantDefinition variant = runtime.variantOf(animal).filter(VariantDefinition::fauna).orElse(null);
@@ -112,7 +115,9 @@ public final class ModelClicks implements Listener {
         if (animal.isLeashed() && player.equals(animal.getLeashHolder())) {
             return untie(player, animal);
         }
-        if (held == Material.LEAD) {
+        // Los que el juego no deja atar; la API no lo pregunta.
+        if (held == Material.LEAD
+                && !(animal instanceof Turtle || animal instanceof Panda || animal instanceof Ambient)) {
             return tie(player, animal, hand);
         }
         if (held == Material.SHEARS && animal instanceof Shearable shearable && shearable.readyToBeSheared()) {
@@ -145,6 +150,9 @@ public final class ModelClicks implements Listener {
         }
         if (adult && held == Material.SADDLE && animal instanceof Steerable mount && !mount.hasSaddle()) {
             mount.setSaddle(true);
+            // La misma que se puso, con su nombre, y que caiga siempre al morir (2, como en vanilla).
+            mount.getEquipment().setItem(EquipmentSlot.SADDLE, hand.asOne());
+            mount.getEquipment().setDropChance(EquipmentSlot.SADDLE, 2f);
             sound(mount, "entity." + variant.entityType().toLowerCase(Locale.ROOT) + ".saddle");
             spend(player, hand);
             return true;
@@ -290,8 +298,9 @@ public final class ModelClicks implements Listener {
 
     private boolean unsaddle(Player player, Steerable mount, ItemStack shears) {
         if (allowed(new PlayerShearEntityEvent(player, mount, shears, EquipmentSlot.HAND, List.of()))) {
+            ItemStack saddle = mount.getEquipment().getItem(EquipmentSlot.SADDLE);
             mount.setSaddle(false);
-            mount.getWorld().dropItemNaturally(mount.getLocation(), items.apply(Material.SADDLE));
+            mount.getWorld().dropItemNaturally(mount.getLocation(), saddle);
             sound(mount, "item.saddle.unequip");
             wear(player, 1);
         }
