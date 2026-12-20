@@ -10,7 +10,7 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-20. Si algo de a
 | 3, aparición y cuerpos | 0.2.0 | Hecha, en `main` y GitHub (`f2f237da`); banco y cliente bien (`docs/traders/QA-fase3.md`) |
 | 4, stock, precios y arbitraje | 0.3.0 | Hecha, en `main` y GitHub; banco y cliente bien (`docs/traders/QA-fase4.md`) |
 | 5, reputación y facciones | 0.4.0 | Hecha, en `main` y GitHub; banco (`docs/traders/QA-fase5.md`) y cliente bien |
-| 6, contratos y tableros | 0.5.0 | Hecha, en `main` y GitHub (`a77d7c33`); banco y cliente bien (`docs/traders/QA-fase6.md`); los dos arreglos del cliente (`94912b29`, `4f36f754`), solo en la rama `traders` |
+| 6, contratos y tableros | 0.5.0 | Hecha, en `main` y GitHub (`a77d7c33`; arreglos del cliente, `4f36f754`); banco y cliente bien (`docs/traders/QA-fase6.md`) |
 | 7 a 9 | 0.6 a 1.0 | Solo en la spec (§17) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
@@ -19,7 +19,6 @@ No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción.
 
 Cada cosa con su OK de Sack:
 
-- Subir la rama y unir a `main` los dos arreglos que salieron al probar en el cliente.
 - Escribir el plan de la fase 7 (spec, §17).
 
 **Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Hoy hay ocho: tienda, confirmación, principal, buzón,
