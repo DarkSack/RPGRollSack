@@ -26,6 +26,7 @@ import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.currency.Currencies;
 import com.sack.rpgroll.traders.currency.NoCurrency;
 import com.sack.rpgroll.traders.gui.HubMenu;
+import com.sack.rpgroll.traders.gui.ReputationMenu;
 import com.sack.rpgroll.traders.gui.ShopDoor;
 import com.sack.rpgroll.traders.gui.ShopMenu;
 import com.sack.rpgroll.traders.gui.TradersMenus;
@@ -225,6 +226,11 @@ public final class TradersPlugin extends JavaPlugin {
             @Override
             public void hub(Player player) {
                 new HubMenu(player, services).open();
+            }
+
+            @Override
+            public void reputation(Player player) {
+                new ReputationMenu(player, services, 0).open();
             }
 
             @Override

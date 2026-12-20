@@ -13,6 +13,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +39,10 @@ public final class ReputationService {
     public record Standing(Target target, double points, Level level) {
     }
 
+    private static final Comparator<Standing> ORDER = Comparator
+            .comparing((Standing s) -> s.target().kind() != Target.Kind.FACTION)
+            .thenComparing(Comparator.comparingDouble(Standing::points).reversed()).thenComparing(s -> s.target().id());
+
     private final TradeStore store;
     private final Clock clock;
     private final ZoneId zone;
@@ -55,6 +60,11 @@ public final class ReputationService {
         this.settings = settings;
         this.registry = registry;
         this.onLevel = onLevel;
+    }
+
+    /** Los ajustes de ahora: cambian con el reload. */
+    public ReputationSettings settings() {
+        return settings.get();
     }
 
     public void load() {
@@ -120,11 +130,12 @@ public final class ReputationService {
         return settings.get().level(id);
     }
 
-    /** Todos los que conoce, menos los que ya no están en el contenido. */
+    /** Los que conoce y siguen en el contenido: primero las facciones, y en cada grupo del mejor trato al peor. */
     public List<Standing> standings(UUID player) {
         return rows.getOrDefault(player, Map.of()).keySet().stream()
                 .filter(this::exists)
-                .map(t -> new Standing(t, points(player, t), level(player, t))).toList();
+                .map(t -> new Standing(t, points(player, t), level(player, t)))
+                .sorted(ORDER).toList();
     }
 
     /** ¿Se niega a comerciar con él? Por el propio comerciante o por su facción. */

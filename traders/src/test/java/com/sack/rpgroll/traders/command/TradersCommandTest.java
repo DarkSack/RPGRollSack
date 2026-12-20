@@ -1,6 +1,7 @@
 package com.sack.rpgroll.traders.command;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -17,8 +18,12 @@ import com.sack.rpgroll.traders.arbitrage.Cycle;
 import com.sack.rpgroll.traders.arbitrage.Edge;
 import com.sack.rpgroll.traders.fakes.Fixtures;
 import com.sack.rpgroll.traders.fakes.MemoryTradeStore;
+import com.sack.rpgroll.traders.fakes.MutableClock;
 import com.sack.rpgroll.traders.gui.TradersServices;
+import com.sack.rpgroll.traders.registry.ReputationSettings;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
+import com.sack.rpgroll.traders.reputation.ReputationService;
+import com.sack.rpgroll.traders.reputation.Target;
 import com.sack.rpgroll.traders.spawn.TraderInstance;
 import com.sack.rpgroll.traders.spawn.TraderSpawnService;
 import com.sack.rpgroll.traders.stock.StockService;
@@ -32,6 +37,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -54,8 +60,10 @@ class TradersCommandTest {
             () -> List.of(Fixtures.trade("cave_goblin_iron"), Fixtures.trade("blacksmith_pickaxe"),
                     Fixtures.trade("farmer_wheat")), () -> List.of(Fixtures.faction("gremio_subterraneo")),
             Logger.getAnonymousLogger());
+    final ReputationService reputation = new ReputationService(store, new MutableClock(), ZoneOffset.UTC,
+            ReputationSettings::bundled, registry, change -> { });
     final TradersServices services = new TradersServices(registry, null, null, null, stock, null, null, null, null, null, lang,
-            store, null, spawns, audit, null, Runnable::run);
+            store, null, spawns, audit, reputation, Runnable::run);
     final TradersCommand.Menus menus = mock(TradersCommand.Menus.class);
     final Player bob = mock(Player.class);
     final TradersCommand command = new TradersCommand(services, () -> { }, menus,
@@ -114,7 +122,7 @@ class TradersCommandTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"open", "spawn", "despawn", "restock", "audit", "reload"})
+    @ValueSource(strings = {"open", "spawn", "despawn", "restock", "audit", "setreputation", "reload"})
     void subcommandsNeedTheirPermission(String sub) {
         Player player = mock(Player.class);
         when(player.hasPermission("rpgtraders.use")).thenReturn(true);
@@ -227,5 +235,53 @@ class TradersCommandTest {
         verify(menus).hub(player);
         run(player, "history");
         verify(menus).history(player);
+        run(player, "reputation");
+        verify(menus).reputation(player);
+    }
+
+    static final UUID BOB = new UUID(0, 7);
+
+    @Test
+    void setReputationOfATraderOrAFaction() {
+        when(bob.getUniqueId()).thenReturn(BOB);
+        when(bob.getName()).thenReturn("Bob");
+        CommandSender admin = admin();
+        run(admin, "setreputation", "Bob", "cave_goblin", "600");
+        assertEquals(600, reputation.points(BOB, Target.trader("cave_goblin")));
+        verify(lang).send(admin, "admin.reputation_set", "player", "Bob", "target",
+                registry.trader("cave_goblin").orElseThrow().displayName(), "points", 600.0, "level", "&bRespetado");
+        run(admin, "setreputation", "Bob", "Gremio_Subterraneo", "-200");
+        assertEquals(-200, reputation.points(BOB, Target.faction("gremio_subterraneo")));
+    }
+
+    @Test
+    void setReputationRejectsWhatItCannotDo() {
+        when(bob.getUniqueId()).thenReturn(BOB);
+        CommandSender admin = admin();
+        run(admin, "setreputation", "Bob", "cave_goblin");
+        verify(lang).send(admin, "usage.admin");
+        run(admin, "setreputation", "Nadie", "cave_goblin", "1");
+        verify(lang).send(admin, "general.unknown_player", "player", "Nadie");
+        run(admin, "setreputation", "Bob", "fantasma", "1");
+        verify(lang).send(admin, "admin.unknown_target", "target", "fantasma");
+        for (String value : List.of("mucho", "NaN", "10001", "-501")) {
+            run(admin, "setreputation", "Bob", "cave_goblin", value);
+            verify(lang).send(admin, "admin.bad_points", "value", value, "min", -500.0, "max", 10_000.0);
+        }
+        assertTrue(store.reputation.isEmpty());
+    }
+
+    @Test
+    void setReputationCompletesItsThreeArguments() {
+        CommandSender admin = admin();
+        assertEquals(List.of("Bob"), complete(admin, "setreputation", "b"));
+        assertEquals(List.of("cave_goblin"), complete(admin, "setreputation", "Bob", "cave"));
+        assertEquals(List.of("gremio_subterraneo"), complete(admin, "setreputation", "Bob", "grem"));
+        assertEquals(List.of("50"), complete(admin, "setreputation", "Bob", "cave_goblin", "5"));
+        assertEquals(List.of(), complete(mock(Player.class), "setreputation", "b"));
+    }
+
+    List<String> complete(CommandSender sender, String... args) {
+        return command.onTabComplete(sender, mock(Command.class), "rpgtraders", args);
     }
 }

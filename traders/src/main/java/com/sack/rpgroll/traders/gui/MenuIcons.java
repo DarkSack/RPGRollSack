@@ -64,7 +64,8 @@ final class MenuIcons {
     }
 
     static ItemStack icon(Material material, Component name, List<Component> lore) {
-        ItemStack item = ItemStack.of(material);
+        // El icono de un nivel lo escribe el admin, y hay materiales sin ítem (agua, fuego).
+        ItemStack item = ItemStack.of(material.isItem() ? material : Material.PAPER);
         ItemMeta meta = item.getItemMeta();
         meta.displayName(plain(name));
         meta.lore(lore.stream().map(MenuIcons::plain).toList());

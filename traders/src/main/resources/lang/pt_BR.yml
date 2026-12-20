@@ -18,13 +18,16 @@ admin:
     &7Dinheiro: &f{money}
     &7Última mudança: &f{time}
   audit_not_found: "&cNão há nenhuma transação {tx}."
+  bad_points: "&c{value} não é um número entre {min} e {max}."
   despawn_none: "&cNão há nenhum comerciante a 5 blocos."
   despawned: "&a{trader} removido."
+  reputation_set: "&aRelação de &f{player}&a com {target}&a: &f{points}&a pontos, {level}&a."
   restocked: "&a{trader} reposto para todos."
   restocked_all: "&aTodos os comerciantes repostos."
   spawn_failed: "&cNão foi possível colocar {trader}: outro plugin impede, ou o corpo é de um NPC."
   spawned: "&a{trader} colocado aqui. Para remover: /rpgtraders despawn"
   spawned_temp: "&a{trader} colocado aqui por um tempo."
+  unknown_target: "&cNão existe nenhum comerciante nem facção {target}."
 confirm:
   amount: "&eQuero {times}"
   cancel: "&cVoltar"
@@ -57,6 +60,7 @@ hub:
   back: "&eVoltar"
   history: "&eHistórico"
   mailbox: "&eCaixa de correio"
+  reputation: "&eReputação"
   title: "Comerciantes"
 mailbox:
   collect: "&aPegar tudo"
@@ -82,8 +86,18 @@ outcome:
   storage_unavailable: "&cO banco de dados não responde; nada foi movido. Tente daqui a pouco."
   success: "&aFeito."
 reputation:
+  ascension: "&7Desconto: &fo do seu nível nessa facção."
+  discount: "&7Desconto: &a{percent} %"
+  empty: "&7Ninguém conhece você ainda: negocie ou visite alguém."
+  entry: "{target}"
+  level: "&7Relação: {level}"
   level_down: "&cSua relação com {target}&c piorou: {level}&c."
   level_up: "&aSua relação com {target}&a melhorou: {level}&a."
+  next: "&7Para ser {level}&7 faltam &f{points}&7 pontos."
+  points: "&7Pontos: &f{points}"
+  recovers: "&7Vai passando: &f{points}&7 pontos por dia."
+  surcharge: "&7Acréscimo: &c{percent} %"
+  title: "Reputação"
 shop:
   back: "&cFechar"
   broken: "&cIndisponível (avise um admin)."
@@ -123,8 +137,10 @@ usage:
     &e/rpgtraders restock <comerciante|all>
     &e/rpgtraders audit arbitrage
     &e/rpgtraders audit tx <id>
+    &e/rpgtraders setreputation <jogador> <comerciante|facção> <pontos>
     &e/rpgtraders reload
   player: |-
     &6Comerciantes
-    &e/rpgtraders menu &7caixa de correio e histórico
+    &e/rpgtraders menu &7caixa de correio, reputação e histórico
+    &e/rpgtraders reputation &7sua relação com cada um
     &e/rpgtraders history &7suas últimas trocas

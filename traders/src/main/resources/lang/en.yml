@@ -18,13 +18,16 @@ admin:
     &7Money: &f{money}
     &7Last change: &f{time}
   audit_not_found: "&cThere is no transaction {tx}."
+  bad_points: "&c{value} is not a number between {min} and {max}."
   despawn_none: "&cThere is no trader within 5 blocks."
   despawned: "&a{trader} removed."
+  reputation_set: "&aStanding of &f{player}&a with {target}&a: &f{points}&a points, {level}&a."
   restocked: "&a{trader} restocked for everyone."
   restocked_all: "&aAll traders restocked."
   spawn_failed: "&cCould not place {trader}: another plugin prevents it, or an NPC provides its body."
   spawned: "&a{trader} placed here. To remove it: /rpgtraders despawn"
   spawned_temp: "&a{trader} placed here for a while."
+  unknown_target: "&cThere is no trader or faction {target}."
 confirm:
   amount: "&eI want {times}"
   cancel: "&cBack"
@@ -57,6 +60,7 @@ hub:
   back: "&eBack"
   history: "&eHistory"
   mailbox: "&eMailbox"
+  reputation: "&eReputation"
   title: "Traders"
 mailbox:
   collect: "&aCollect everything"
@@ -82,8 +86,18 @@ outcome:
   storage_unavailable: "&cThe database is not responding; nothing was moved. Try again in a moment."
   success: "&aDone."
 reputation:
+  ascension: "&7Discount: &fthat of your rank in that faction."
+  discount: "&7Discount: &a{percent} %"
+  empty: "&7Nobody knows you yet: trade or visit someone."
+  entry: "{target}"
+  level: "&7Standing: {level}"
   level_down: "&cYour standing with {target}&c has worsened: {level}&c."
   level_up: "&aYour standing with {target}&a has improved: {level}&a."
+  next: "&7You need &f{points}&7 more points to be {level}&7."
+  points: "&7Points: &f{points}"
+  recovers: "&7It fades with time: &f{points}&7 points a day."
+  surcharge: "&7Surcharge: &c{percent} %"
+  title: "Reputation"
 shop:
   back: "&cClose"
   broken: "&cUnavailable (tell an admin)."
@@ -123,8 +137,10 @@ usage:
     &e/rpgtraders restock <trader|all>
     &e/rpgtraders audit arbitrage
     &e/rpgtraders audit tx <id>
+    &e/rpgtraders setreputation <player> <trader|faction> <points>
     &e/rpgtraders reload
   player: |-
     &6Traders
-    &e/rpgtraders menu &7mailbox and history
+    &e/rpgtraders menu &7mailbox, reputation and history
+    &e/rpgtraders reputation &7your standing with each of them
     &e/rpgtraders history &7your latest trades

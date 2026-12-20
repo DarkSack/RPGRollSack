@@ -10,7 +10,8 @@ las flechas de página items/menus/previous.json y next.json.
 
 Por menú: contenido (huecos; el ítem real va encima), iconos (placa con su dibujo; en Java el ítem pasa a «invisible» con
 skin.button y conserva nombre y lore) y huecos (placa sin icono; el ítem se ve: cambia o no siempre sale). Los ids y las
-casillas son los de ShopMenu, ConfirmMenu, HubMenu y MailboxMenu: si cambias uno aquí, cámbialo también allí.
+casillas son los de ShopMenu, ConfirmMenu, HubMenu, MailboxMenu y
+ReputationMenu: si cambias uno aquí, cámbialo también allí.
 
 Desde la raíz del repo:
 
@@ -28,8 +29,9 @@ OUT = ROOT / 'traders' / 'src' / 'main' / 'resources' / 'resourcepack' / 'assets
 MENUS = {
     'shop': ('caravana', 6, list(range(45)), {49: 'cerrar'}, [45, 53]),
     'confirm': ('caravana', 3, [], {10: 'uno', 11: 'ocho', 12: 'sesenta_y_cuatro', 13: 'todo', 15: 'si', 16: 'volver'}, [4]),
-    'hub': ('caravana', 3, [], {11: 'buzon', 15: 'historial'}, []),
+    'hub': ('caravana', 3, [], {11: 'buzon', 13: 'reputacion', 15: 'historial'}, []),
     'mailbox': ('caravana', 6, list(range(45)), {45: 'volver', 49: 'recuperar'}, []),
+    'reputation': ('caravana', 6, list(range(45)), {49: 'volver'}, [45, 53]),
 }
 
 
@@ -164,9 +166,20 @@ def caravan(m, mj):
             d.point((x1 - 1, cy + 1), fill=brass)
         d.line([(cx, cy - 5), (cx, cy + 5)], fill=ink)
 
+    def medal(d, cx, cy):
+        """Insignia de latón con una estrella, colgada de una cinta."""
+        red = (176, 62, 58)
+        d.polygon([(cx - 6, cy - 7), (cx - 2, cy - 7), (cx + 2, cy), (cx - 2, cy)], fill=teal, outline=ink)
+        d.polygon([(cx + 2, cy - 7), (cx + 6, cy - 7), (cx + 2, cy), (cx - 2, cy)], fill=red, outline=ink)
+        d.ellipse([cx - 5, cy - 2, cx + 5, cy + 8], fill=brass, outline=ink)
+        d.arc([cx - 4, cy - 1, cx + 4, cy + 7], 180, 300, fill=mix(brass, white, 0.6))
+        d.line([(cx, cy + 1), (cx, cy + 5)], fill=cream)
+        d.line([(cx - 2, cy + 3), (cx + 2, cy + 3)], fill=cream)
+        d.rectangle([cx - 1, cy + 2, cx + 1, cy + 4], fill=cream)
+
     mj.FAMILIES['caravana'] = Caravana()
     mj.ICONS.update(uno=number('1'), ocho=number('8'), sesenta_y_cuatro=number('64'), todo=sack, buzon=envelope,
-                    historial=ledger)
+                    historial=ledger, reputacion=medal)
 
 
 def write_json(path, data):
@@ -221,11 +234,11 @@ def preview(images, out, scale=3, pad=18):
     cols = 2
     cell_w, cell_h = max(i.width for _, i in images) * scale + pad, max(i.height for _, i in images) * scale + pad
     order = sorted(images, key=lambda x: -x[1].height)
-    heights = [order[0][1].height * scale + pad, order[2][1].height * scale + pad]
+    heights = [im.height * scale + pad for _, im in order[::cols]]
     sheet = Image.new('RGBA', (cols * cell_w + pad, sum(heights) + pad), (40, 40, 44, 255))
     for n, (_, im) in enumerate(order):
         sheet.alpha_composite(im.resize((im.width * scale, im.height * scale), Image.NEAREST),
-                              (pad + (n % cols) * cell_w, pad + (heights[0] if n >= cols else 0)))
+                              (pad + (n % cols) * cell_w, pad + sum(heights[:n // cols])))
     out.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out)
 

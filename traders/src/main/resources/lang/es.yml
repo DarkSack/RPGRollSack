@@ -18,13 +18,16 @@ admin:
     &7Dinero: &f{money}
     &7Último cambio: &f{time}
   audit_not_found: "&cNo hay ninguna transacción {tx}."
+  bad_points: "&c{value} no es un número entre {min} y {max}."
   despawn_none: "&cNo hay ningún comerciante a 5 bloques."
   despawned: "&a{trader} quitado."
+  reputation_set: "&aTrato de &f{player}&a con {target}&a: &f{points}&a puntos, {level}&a."
   restocked: "&a{trader} repuesto para todos."
   restocked_all: "&aTodos los comerciantes repuestos."
   spawn_failed: "&cNo se pudo poner {trader}: lo impide otro plugin, o su cuerpo lo pone un NPC."
   spawned: "&a{trader} puesto aquí. Para quitarlo: /rpgtraders despawn"
   spawned_temp: "&a{trader} puesto aquí por un rato."
+  unknown_target: "&cNo existe ningún comerciante ni facción {target}."
 confirm:
   amount: "&eQuiero {times}"
   cancel: "&cVolver"
@@ -57,6 +60,7 @@ hub:
   back: "&eVolver"
   history: "&eHistorial"
   mailbox: "&eBuzón"
+  reputation: "&eReputación"
   title: "Comerciantes"
 mailbox:
   collect: "&aRecoger todo"
@@ -82,8 +86,18 @@ outcome:
   storage_unavailable: "&cLa base de datos no responde; no se movió nada. Prueba en un momento."
   success: "&aHecho."
 reputation:
+  ascension: "&7Descuento: &fel de tu rango en esa facción."
+  discount: "&7Descuento: &a{percent} %"
+  empty: "&7Todavía no te conoce nadie: comercia o visita a alguno."
+  entry: "{target}"
+  level: "&7Trato: {level}"
   level_down: "&cTu trato con {target}&c ha empeorado: {level}&c."
   level_up: "&aTu trato con {target}&a ha mejorado: {level}&a."
+  next: "&7Para ser {level}&7 te faltan &f{points}&7 puntos."
+  points: "&7Puntos: &f{points}"
+  recovers: "&7Se le va pasando: &f{points}&7 puntos al día."
+  surcharge: "&7Recargo: &c{percent} %"
+  title: "Reputación"
 shop:
   back: "&cCerrar"
   broken: "&cNo disponible (avisa a un admin)."
@@ -123,8 +137,10 @@ usage:
     &e/rpgtraders restock <comerciante|all>
     &e/rpgtraders audit arbitrage
     &e/rpgtraders audit tx <id>
+    &e/rpgtraders setreputation <jugador> <comerciante|facción> <puntos>
     &e/rpgtraders reload
   player: |-
     &6Comerciantes
-    &e/rpgtraders menu &7buzón e historial
+    &e/rpgtraders menu &7buzón, reputación e historial
+    &e/rpgtraders reputation &7cómo le caes a cada uno
     &e/rpgtraders history &7tus últimos intercambios

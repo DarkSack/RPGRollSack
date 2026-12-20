@@ -28,7 +28,8 @@ class MenuArtTest {
 
     /** Un alto que no es el del menú descuadra el dibujo con las casillas. */
     @ParameterizedTest
-    @CsvSource({ShopMenu.ID + ",6", ConfirmMenu.ID + ",3", HubMenu.ID + ",3", MailboxMenu.ID + ",6"})
+    @CsvSource({ShopMenu.ID + ",6", ConfirmMenu.ID + ",3", HubMenu.ID + ",3", MailboxMenu.ID + ",6",
+            ReputationMenu.ID + ",6"})
     void everyMenuIsDrawnAtItsSize(String id, int rows) throws IOException {
         assertNotNull(getClass().getResource(BASE + "font/menus/" + id + ".json"), id + ": falta su fuente");
         assertNotNull(getClass().getResource(BASE + "textures/menus/" + id + ".png"), id + ": falta su dibujo");
@@ -43,8 +44,9 @@ class MenuArtTest {
         assertDrawn(ShopMenu.ID, ShopMenu.PREVIOUS, ShopMenu.CLOSE, ShopMenu.NEXT);
         assertDrawn(ConfirmMenu.ID, ConfirmMenu.OFFER, ConfirmMenu.ONE, ConfirmMenu.EIGHT, ConfirmMenu.SIXTY_FOUR,
                 ConfirmMenu.MAX, ConfirmMenu.CONFIRM, ConfirmMenu.CANCEL);
-        assertDrawn(HubMenu.ID, HubMenu.MAILBOX, HubMenu.HISTORY);
+        assertDrawn(HubMenu.ID, HubMenu.MAILBOX, HubMenu.REPUTATION, HubMenu.HISTORY);
         assertDrawn(MailboxMenu.ID, MailboxMenu.BACK, MailboxMenu.COLLECT);
+        assertDrawn(ReputationMenu.ID, ReputationMenu.PREVIOUS, ReputationMenu.BACK, ReputationMenu.NEXT);
     }
 
     /** El marco de latón de cada placa, a media altura de su borde izquierdo. */
