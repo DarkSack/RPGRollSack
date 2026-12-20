@@ -226,12 +226,13 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
         ReputationSettings settings = s.reputation().settings();
         double points = number(args[3]);
         if (!(points >= settings.min() && points <= settings.max())) {
-            s.lang().send(sender, "admin.bad_points", "value", args[3], "min", settings.min(), "max", settings.max());
+            s.lang().send(sender, "admin.bad_points", "value", args[3], "min",
+                    TradersServices.number(settings.min()), "max", TradersServices.number(settings.max()));
             return;
         }
         s.reputation().set(player.getUniqueId(), target.get(), points);
         s.lang().send(sender, "admin.reputation_set", "player", player.getName(), "target", s.name(target.get()),
-                "points", points, "level", s.reputation().level(player.getUniqueId(), target.get()).name());
+                "points", TradersServices.number(points), "level", s.reputation().level(player.getUniqueId(), target.get()).name());
     }
 
     /** NaN si no es un número: no entra en ningún rango. */

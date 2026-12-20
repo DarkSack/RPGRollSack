@@ -24,6 +24,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BiPredicate;
 
 /** Clic derecho en el suelo con el ítem de un comerciante SUMMONED: lo llama y gasta uno. */
 public final class SummonListener implements Listener {
@@ -34,16 +35,19 @@ public final class SummonListener implements Listener {
     private final TraderSpawnService spawns;
     private final TraderRegistry registry;
     private final ItemMatcher matcher;
+    private final BiPredicate<Player, TraderDef> refuses;
     private final LangManager lang;
     private final Clock clock;
     /** Hasta cuándo no puede volver a llamarlo. */
     private final Map<Use, Long> cooldowns = new HashMap<>();
 
-    public SummonListener(TraderSpawnService spawns, TraderRegistry registry, ItemMatcher matcher, LangManager lang,
-                          Clock clock) {
+    /** @param refuses ¿se niega a comerciar con él? Se lo dice y no viene */
+    public SummonListener(TraderSpawnService spawns, TraderRegistry registry, ItemMatcher matcher,
+                          BiPredicate<Player, TraderDef> refuses, LangManager lang, Clock clock) {
         this.spawns = spawns;
         this.registry = registry;
         this.matcher = matcher;
+        this.refuses = refuses;
         this.lang = lang;
         this.clock = clock;
     }
@@ -63,6 +67,9 @@ public final class SummonListener implements Listener {
         event.setCancelled(true);
 
         Player player = event.getPlayer();
+        if (refuses.test(player, trader)) {
+            return;
+        }
         long now = clock.millis();
         cooldowns.values().removeIf(until -> until <= now);
         Use use = new Use(player.getUniqueId(), trader.id());

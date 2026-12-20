@@ -25,6 +25,8 @@ import com.sack.rpgroll.traders.trade.TradeTransactionService;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
@@ -46,6 +48,11 @@ public record TradersServices(TraderRegistry registry, TradeEngine engine, Offer
     public Customer customer(Player player, TraderDef trader) {
         return new Customer(player.getUniqueId(), reputation.discount(player.getUniqueId(), trader)
                 + Prices.discount(player, reputation.priceFaction(trader)), player.getLocation());
+    }
+
+    /** Con un decimal como mucho, y sin él si sobra. */
+    public static String number(double n) {
+        return BigDecimal.valueOf(n).setScale(1, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
     }
 
     /** El nombre con sus colores; el id si ya no existe. */

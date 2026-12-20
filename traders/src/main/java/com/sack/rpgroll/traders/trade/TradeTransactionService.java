@@ -59,7 +59,8 @@ public final class TradeTransactionService {
 
     /** @param quoteTolerance cuánto puede moverse el precio desde que se vio, en fracción (0.02 = 2 %) */
     public TradeTransactionService(TradeStore store, StockService stock, TradeEngine engine, PricingService pricing,
-                                   ReputationService reputation, QuoteBook quotes, CurrencyAdapter currency, ItemFactory items, ItemCodec codec,
+                                   ReputationService reputation, QuoteBook quotes, CurrencyAdapter currency,
+                                   ItemFactory items, ItemCodec codec,
                                    Clock clock, double quoteTolerance) {
         this.store = store;
         this.stock = stock;

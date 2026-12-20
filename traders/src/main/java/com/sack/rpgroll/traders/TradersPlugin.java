@@ -50,6 +50,7 @@ import com.sack.rpgroll.traders.registry.ReputationSettings;
 import com.sack.rpgroll.traders.registry.SpawnSettings;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
 import com.sack.rpgroll.traders.reputation.AscensionLink;
+import com.sack.rpgroll.traders.reputation.FactionLink;
 import com.sack.rpgroll.traders.reputation.ReputationService;
 import com.sack.rpgroll.traders.spawn.BukkitSpawnWorld;
 import com.sack.rpgroll.traders.spawn.TraderSpawnService;
@@ -194,7 +195,8 @@ public final class TradersPlugin extends JavaPlugin {
             prices.market(Currencies.market(currency, getLogger()::warning));
             getLogger().info("Moneda: " + currency.name() + ".");
             if (getServer().getPluginManager().isPluginEnabled("RPGRoll-Ascension")) {
-                standing.link(AscensionLink.of(getServer().getPluginManager().getPlugin("RPGRoll-Ascension")));
+                standing.link(FactionLink.orNone(() -> AscensionLink.of(
+                        getServer().getPluginManager().getPlugin("RPGRoll-Ascension")), getLogger()::warning));
             }
             warnLinks();
             ready = true;
@@ -214,7 +216,7 @@ public final class TradersPlugin extends JavaPlugin {
         ShopDoor door = new ShopDoor(standing, lang, (player, visit) -> new ShopMenu(player, services, visit, 0).open());
         getServer().getPluginManager().registerEvents(new TraderBodyListener(spawns, door::enter, clock), this);
         getServer().getPluginManager().registerEvents(
-                new SummonListener(spawns, registry, matcher, lang, clock), this);
+                new SummonListener(spawns, registry, matcher, door::refuses, lang, clock), this);
         Things.summon(this, "comerciante", () -> registry.traders().stream().map(TraderDef::id).toList(),
                 (id, at) -> registry.trader(id).flatMap(t -> spawns.summon(t, at)).isPresent());
         TradersCommand command = new TradersCommand(services, this::reload, new TradersCommand.Menus() {

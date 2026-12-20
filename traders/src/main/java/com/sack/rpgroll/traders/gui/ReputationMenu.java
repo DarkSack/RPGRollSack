@@ -11,8 +11,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -74,12 +72,13 @@ public final class ReputationMenu extends InventoryGUI {
             lore.add(s.lang().component("reputation.ascension"));
         } else if (level.discount() != 0) {
             lore.add(s.lang().component(level.discount() > 0 ? "reputation.discount" : "reputation.surcharge", "percent",
-                    number(Math.abs(level.discount()) * 100)));
+                    TradersServices.number(Math.abs(level.discount()) * 100)));
         }
         if (level.closed()) {
             lore.add(s.lang().component("shop.hostile"));
             if (settings.recoveryPerDay() > 0) {
-                lore.add(s.lang().component("reputation.recovers", "points", number(settings.recoveryPerDay())));
+                lore.add(s.lang().component("reputation.recovers", "points",
+                        TradersServices.number(settings.recoveryPerDay())));
             }
         }
         return MenuIcons.icon(level.icon(), s.lang().component("reputation.entry", "target",
@@ -89,10 +88,6 @@ public final class ReputationMenu extends InventoryGUI {
     private boolean linked(Target target) {
         return target.kind() == Target.Kind.FACTION
                 && s.registry().faction(target.id()).filter(s.reputation()::linked).isPresent();
-    }
-
-    private static String number(double n) {
-        return BigDecimal.valueOf(n).setScale(1, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
     }
 
     @Override

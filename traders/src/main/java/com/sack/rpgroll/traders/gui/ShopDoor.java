@@ -28,15 +28,23 @@ public final class ShopDoor {
 
     public void enter(Player player, TraderVisit visit) {
         TraderDef trader = visit.trader();
-        if (reputation.closed(player.getUniqueId(), trader)) {
-            if (!say(player, trader, "hostile")) {
-                lang.send(player, "trader.hostile", "trader", trader.displayName());
-            }
+        if (refuses(player, trader)) {
             return;
         }
         say(player, trader, "greet");
         reputation.greeted(player.getUniqueId(), trader);
         open.accept(player, visit);
+    }
+
+    /** ¿Se niega a comerciar con él? Si se niega, se lo dice. */
+    public boolean refuses(Player player, TraderDef trader) {
+        if (!reputation.closed(player.getUniqueId(), trader)) {
+            return false;
+        }
+        if (!say(player, trader, "hostile")) {
+            lang.send(player, "trader.hostile", "trader", trader.displayName());
+        }
+        return true;
     }
 
     /** Una frase suya al azar; falso si no tiene ninguna de esas. */

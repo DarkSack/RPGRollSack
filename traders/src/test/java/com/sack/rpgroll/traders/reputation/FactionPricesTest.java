@@ -98,4 +98,16 @@ class FactionPricesTest {
         guildIn("kingdom");
         assertEquals(1, service.linkProblems().size());
     }
+
+    /** Un Ascension de otra versión no puede dejar a Traders sin arrancar. */
+    @Test
+    void anAscensionThatDoesNotFitIsNotLinked() {
+        List<String> warnings = new java.util.ArrayList<>();
+        assertEquals(FactionLink.NONE, FactionLink.orNone(() -> {
+            throw new NoSuchMethodError("factions()");
+        }, warnings::add));
+        assertEquals(1, warnings.size());
+        assertEquals(ASCENSION, FactionLink.orNone(() -> ASCENSION, warnings::add));
+        assertEquals(1, warnings.size());
+    }
 }

@@ -249,7 +249,7 @@ class TradersCommandTest {
         run(admin, "setreputation", "Bob", "cave_goblin", "600");
         assertEquals(600, reputation.points(BOB, Target.trader("cave_goblin")));
         verify(lang).send(admin, "admin.reputation_set", "player", "Bob", "target",
-                registry.trader("cave_goblin").orElseThrow().displayName(), "points", 600.0, "level", "&bRespetado");
+                registry.trader("cave_goblin").orElseThrow().displayName(), "points", "600", "level", "&bRespetado");
         run(admin, "setreputation", "Bob", "Gremio_Subterraneo", "-200");
         assertEquals(-200, reputation.points(BOB, Target.faction("gremio_subterraneo")));
     }
@@ -266,7 +266,7 @@ class TradersCommandTest {
         verify(lang).send(admin, "admin.unknown_target", "target", "fantasma");
         for (String value : List.of("mucho", "NaN", "10001", "-501")) {
             run(admin, "setreputation", "Bob", "cave_goblin", value);
-            verify(lang).send(admin, "admin.bad_points", "value", value, "min", -500.0, "max", 10_000.0);
+            verify(lang).send(admin, "admin.bad_points", "value", value, "min", "-500", "max", "10000");
         }
         assertTrue(store.reputation.isEmpty());
     }

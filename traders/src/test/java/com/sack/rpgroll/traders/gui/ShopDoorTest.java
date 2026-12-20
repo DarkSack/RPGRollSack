@@ -58,6 +58,14 @@ class ShopDoorTest {
     }
 
     @Test
+    void onlyTheHostileAreRefused() {
+        assertEquals(false, door.refuses(player, goblin));
+        verify(lang, never()).send(any(), any(), any(Object[].class));
+        shop.reputation.set(id, Target.trader("cave_goblin"), -200);
+        assertEquals(true, door.refuses(player, goblin));
+    }
+
+    @Test
     void withoutAHostileLineThereIsAMessage() {
         TraderDef smith = shop.registry.trader("blacksmith").orElseThrow();
         shop.reputation.set(id, Target.trader("blacksmith"), -200);

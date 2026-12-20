@@ -14,7 +14,8 @@ import java.util.Set;
  */
 public record SpawnConditions(Set<String> worlds, Set<String> biomes, Set<String> environments,
                               Set<String> structures, Integer yMin, Integer yMax, int maxLight, HourRange hours,
-                              Set<DayOfWeek> days, Set<Weather> weather, String permission, int minPlayers, FactionNeed factionNeed) {
+                              Set<DayOfWeek> days, Set<Weather> weather, String permission, int minPlayers,
+                              FactionNeed factionNeed) {
 
     /** @param level id del nivel de reputación, o uno mejor */
     public record FactionNeed(String faction, String level) {
