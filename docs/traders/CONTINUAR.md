@@ -1,6 +1,6 @@
 # RPGRoll-Traders: cómo retomar el trabajo
 
-Punto de entrada para una sesión nueva. Actualizado el 2026-12-19. Si algo de aquí no cuadra con `git log`, manda git.
+Punto de entrada para una sesión nueva. Actualizado el 2026-12-20. Si algo de aquí no cuadra con `git log`, manda git.
 
 ## Dónde está
 
@@ -10,30 +10,51 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-19. Si algo de a
 | 3, aparición y cuerpos | 0.2.0 | Hecha, en `main` y GitHub (`f2f237da`); banco y cliente bien (`docs/traders/QA-fase3.md`) |
 | 4, stock, precios y arbitraje | 0.3.0 | Hecha, en `main` y GitHub; banco y cliente bien (`docs/traders/QA-fase4.md`) |
 | 5, reputación y facciones | 0.4.0 | Hecha, en `main` y GitHub; banco bien (`docs/traders/QA-fase5.md`), falta el cliente |
-| 6 a 9 | 0.5 a 1.0 | Solo en la spec (§17) |
+| 6, contratos y tableros | 0.5.0 | Programada en commits locales de la rama `traders`; sin jar, banco, cliente ni push |
+| 7 a 9 | 0.6 a 1.0 | Solo en la spec (§17) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
 
 ## Siguiente paso
 
-Dos cosas, cada una con su OK de Sack:
+Cada cosa con su OK de Sack:
 
-- Probar la 0.4.0 en su cliente: menú de reputación, botón en el principal, intercambio bloqueado, aviso de nivel y tienda
-  cerrada.
-- La fase 6, contratos y tableros: el plan está en `docs/superpowers/plans/2026-12-19-traders-fase6-contratos.md` y espera
-  su aprobación. No hay nada programado.
+- Compilar el jar de desarrollo 0.5.0 y probar la fase 6 en el banco (tarea 7 del plan
+  `docs/superpowers/plans/2026-12-19-traders-fase6-contratos.md`). Falta escribir `scripts/qa6.js`. Necesita Quests, que
+  está apartado en `no-usados/nucleo5/`. Mirar, además de lo del plan: que la misión siga tras `/questadmin reload`.
+- Subir la rama y unirla a `main`. Los commits locales empiezan en `b3650852`.
+- Probar en su cliente la 0.4.0 (menú de reputación, botón en el principal, intercambio bloqueado, aviso de nivel y tienda
+  cerrada) y los tres menús de la 0.5.0.
 
-**Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Hoy hay cinco: tienda, confirmación, principal, buzón y
-reputación. De la lista de la spec (§11.3) faltan comparación de precios, contratos (fase 6), historial en cofre,
+**Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Hoy hay ocho: tienda, confirmación, principal, buzón,
+reputación, tablero, encargos y encargo. De la lista de la spec (§11.3) faltan comparación de precios, historial en cofre,
 desbloqueados, diálogo, editor de admin y monitor económico (fase 7). Detalles por pulir: final de `QA-fase4.md`.
 
-«Hacer» una GUI incluye dibujar su fondo. Los cinco menús lo tienen desde el 2026-12-19 (vista previa en
+«Hacer» una GUI incluye dibujar su fondo. Los ocho menús lo tienen (vista previa en
 `docs/traders/arte/menus.png`): los genera `tools/traders/menus.py`, viajan en el jar (`resourcepack/`, namespace
 `rpgroll_traders`) y `menus.pack: auto` los usa si está SackResourcePack. Cada menú nuevo necesita su entrada en
 `MENUS`, su `ID` y su línea en `MenuArtTest`, que compara las casillas pintadas con las de Java. Vistos en
-el cliente 26.3 el mismo día (`QA-fase4.md`), menos el de reputación y su botón en el principal.
+el cliente 26.3 el mismo día (`QA-fase4.md`), menos el de reputación y los tres de encargos.
 
 Que exista este archivo no es permiso para compilar ni subir nada.
+
+## Fase 6: lo que se decidió al programar
+
+Además de las decisiones del plan:
+
+- Traders lleva los plazos y los pagos; las misiones de Quests (`traders_<encargo>`) solo cuentan el progreso. Sin Quests, los
+  tableros solo ofrecen entregas.
+- Antes de pagar una misión se guarda como hecha: ante un corte se puede perder un pago, pero nunca se paga dos veces.
+- Un contrato cancelado (se borró del YAML, o falta Quests) no castiga ni cuenta como hecho.
+- Una entrega se hace en el tablero donde se aceptó, aunque ese día ya no salga: desde el tablero, botón «Encargos».
+- Quests no sabe quitar una misión: la de un encargo borrado queda hasta reiniciar, y `/quest list` enseña todas las de los
+  contratos. Nadie puede empezarlas con `/quest start`, porque piden `rpgtraders.internal.contract`.
+- Cosechar cuenta una lista fija de cultivos (`GoalListener`): uno nuevo de Minecraft hay que añadirlo.
+- Traders añade a Quests cinco objetivos que no trae: `HARVEST_CROP`, `CRAFT_ITEM`, `COOK_ITEM`, `KILL_RPG_MOB` y
+  `TRADE_WITH`. Sirven también en las misiones del admin.
+- Una entrega o misión terminada entre el vencimiento y la revisión de cada minuto se paga.
+- El goblin aparece al azar y se va. Para que su tablero no dependa de encontrarlo, un NPC con
+  `rpgtraders board mina {player}`.
 
 ## Fase 5: lo que se decidió al programar
 
@@ -69,7 +90,7 @@ Buscar arbitraje ocupa el hilo principal unos 100 ms al arrancar y en cada `relo
 ## Dónde y cómo trabajar
 
 - Worktree `E:\Dev\scratchpad\rpgroll-traders`, rama `traders`. Nunca en `E:\Dev\RPGRoll` (es `main`).
-- Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-19: 444 del módulo y 4689 de todo el repositorio.
+- Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-20: 631 del módulo y 4876 de todo el repositorio.
 - Jar de desarrollo, con OK: `./gradlew :traders:assemble -Prpgroll.dev=true --offline -q`. Sale en `traders/build/libs/`.
   Se salta la licencia: nunca a producción ni a la tienda.
 - Todo en español. Sin subagentes. Sin líneas de atribución en los commits.
