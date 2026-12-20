@@ -131,7 +131,8 @@ public class VariantParser implements ContentParser<VariantDefinition> {
                 model == null || model.getBoolean("hide-equipment", true), animations,
                 config.getBoolean("inherit", fauna), food, babyScale,
                 model == null ? Set.of() : Set.copyOf(model.getStringList("wool-bones")),
-                config.getBoolean("original"));
+                config.getBoolean("original"), Set.copyOf(lower(config.getStringList("remove-goals"))),
+                VariantSounds.from(config.getConfigurationSection("sounds")));
     }
 
     private static Set<Forbid> forbid(YamlConfiguration config, String key, List<String> warnings) {

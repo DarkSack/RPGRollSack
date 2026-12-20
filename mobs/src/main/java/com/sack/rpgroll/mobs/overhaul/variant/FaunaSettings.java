@@ -35,7 +35,7 @@ public record FaunaSettings(boolean replace, boolean stats, boolean skills, bool
         VariantRules r = v.rules();
         VariantRules rules = new VariantRules(skills ? r.hide() : null, r.forbid(), r.allow(), r.hideEquipment(),
                 r.animations(), r.inherit(), food ? r.food() : Set.of(), r.babyScale(),
-                r.woolBones());
+                r.woolBones(), false, r.removeGoals(), r.sounds());
 
         return new VariantDefinition(v.id(), v.entityType(), v.family(), v.displayName(), v.conditions(), v.spawn(),
                 stats ? v.stats() : Map.of(), stats ? v.multipliers() : Map.of(),

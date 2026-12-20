@@ -1,5 +1,6 @@
 package com.sack.rpgroll.mobs.overhaul.behavior;
 
+import java.util.concurrent.ThreadLocalRandom;
 import com.sack.rpgroll.mobs.core.MobTrigger;
 import com.sack.rpgroll.mobs.integration.ModelsIntegration;
 import com.sack.rpgroll.mobs.overhaul.spawn.SpawnCaps;
@@ -82,9 +83,10 @@ public final class VariantTicker implements Runnable {
         boolean periodicTrait = periodicTraits.test(v);
         boolean modeled = v.model().modelEngineId() != null && ModelsIntegration.hasModel(living);
         boolean wantsModel = v.model().modelEngineId() != null && !modeled && ModelsIntegration.isAvailable();
+        boolean ambient = v.rules().sounds() != null && v.rules().sounds().ambient() != null;
         boolean particle = v.fallbackParticle() != null && !modeled;
 
-        if (!periodicSkills && !periodicTrait && !particle && !wantsModel) {
+        if (!periodicSkills && !periodicTrait && !particle && !wantsModel && !ambient) {
             return;
         }
 
@@ -103,6 +105,10 @@ public final class VariantTicker implements Runnable {
 
         long now = System.currentTimeMillis();
         VariantState state = hooks.state(living);
+        if (ambient && state.ambientDue((long) (v.rules().sounds().every() * 1000), now,
+                ThreadLocalRandom.current().nextDouble())) {
+            OwnSounds.ambient(living, v);
+        }
         if (state.periodicDue((long) (caps.settings().periodicEverySeconds() * 1000), now)) {
             state.markPeriodic(now);
             if (periodicSkills) {

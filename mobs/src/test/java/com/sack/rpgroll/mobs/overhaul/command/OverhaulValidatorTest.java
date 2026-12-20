@@ -226,4 +226,21 @@ class OverhaulValidatorTest {
         assertEquals(1, problems.size());
         assertTrue(problems.get(0).contains("spawn-rules"));
     }
+
+    @Test
+    void unknownGoalWarns() {
+        List<String> problems = originals(DEER + "model: {id: m}\nremove-goals: [tempt, bailar]", "deer");
+        assertEquals(1, problems.size());
+        assertTrue(problems.get(0).contains("bailar"));
+        assertEquals(1, originals(BASE + "remove-goals: [tempt]").size());
+    }
+
+    @Test
+    void unknownSoundWarns() {
+        VariantDefinition deer = variant(DEER + "sounds: {ambient: entity.goat.ambient, hurt: entity.ciervo.ay, "
+                + "death: \"mi_pack:ciervo\"}");
+        List<String> problems = OverhaulValidator.validateSounds(List.of(deer), "entity.goat.ambient"::equals);
+        assertEquals(1, problems.size());
+        assertTrue(problems.get(0).contains("entity.ciervo.ay"));
+    }
 }

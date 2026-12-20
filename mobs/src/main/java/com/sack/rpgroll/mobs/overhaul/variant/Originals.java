@@ -31,6 +31,10 @@ public final class Originals {
         if (entity instanceof Ageable ageable) {
             ageable.setAdult();
         }
+        // Lo que lleve después lo habrá recogido.
+        if (entity.getEquipment() != null) {
+            entity.getEquipment().clear();
+        }
         entity.leaveVehicle();
         entity.eject();
         ModelsIntegration.conceal(entity);

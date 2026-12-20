@@ -1,5 +1,8 @@
 package com.sack.rpgroll.mobs.overhaul.behavior;
 
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.EntityEquipment;
+import java.util.Arrays;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.mobs.condition.MobConditionContext;
 import com.sack.rpgroll.mobs.condition.MobConditionEvaluator;
@@ -340,7 +343,19 @@ public final class VariantHooks implements Listener {
         return item;
     }
 
+    /** A una original se le quita el equipo al nacer: lo que lleve lo recogió, y puede ser de un jugador. */
+    private static boolean holds(LivingEntity entity, ItemStack drop) {
+        EntityEquipment equipment = entity.getEquipment();
+        return equipment != null && Arrays.stream(EquipmentSlot.values()).filter(entity::canUseEquipmentSlot)
+                .map(equipment::getItem).anyMatch(held -> held != null && held.isSimilar(drop));
+    }
+
     private void dropLoot(EntityDeathEvent event, VariantDefinition variant, Player killer) {
+
+        // Nunca el de su base: ni sin tabla, ni si no la mató un jugador.
+        if (variant.original() && variant.replaceVanillaLoot()) {
+            event.getDrops().removeIf(drop -> !holds(event.getEntity(), drop));
+        }
 
         if (variant.lootTable() == null) {
             return;
@@ -359,7 +374,7 @@ public final class VariantHooks implements Listener {
             return;
         }
 
-        if (variant.replaceVanillaLoot()) {
+        if (variant.replaceVanillaLoot() && !variant.original()) {
             event.getDrops().clear();
         }
 

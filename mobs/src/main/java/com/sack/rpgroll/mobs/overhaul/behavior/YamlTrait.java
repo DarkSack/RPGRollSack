@@ -1,5 +1,7 @@
 package com.sack.rpgroll.mobs.overhaul.behavior;
 
+import org.bukkit.GameMode;
+import org.bukkit.entity.Player;
 import com.sack.rpgroll.mobs.engine.ScriptedDamage;
 import com.sack.rpgroll.mobs.overhaul.spawn.MobContextTags;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
@@ -35,6 +37,9 @@ public final class YamlTrait implements TraitReactions {
 
     static final NamespacedKey SILENCED = new NamespacedKey("rpgroll-mobs", "variant-silenced");
 
+    /** Hasta dónde corre de cada vez. */
+    private static final double FLEE_BLOCKS = 10;
+
     private final TraitDefinition trait;
     private final MobContextTags contextTags;
 
@@ -58,7 +63,14 @@ public final class YamlTrait implements TraitReactions {
                 entity.addPotionEffect(new PotionEffect(type, PotionEffect.INFINITE_DURATION, 0, true, false));
             }
         }
-        if (trait.silent() && !entity.isSilent()) {
+        if (trait.silent()) {
+            silence(entity);
+        }
+    }
+
+    /** Con la marca, para devolverle la voz solo si se la quitamos nosotros. */
+    static void silence(LivingEntity entity) {
+        if (!entity.isSilent()) {
             entity.setSilent(true);
             entity.getPersistentDataContainer().set(SILENCED, PersistentDataType.BOOLEAN, true);
         }
@@ -115,6 +127,10 @@ public final class YamlTrait implements TraitReactions {
             }
         }
 
+        if (trait.flee() != null && entity instanceof Mob mob && !mob.isLeashed()) {
+            flee(mob, trait.flee());
+        }
+
         if (trait.trail() != null && entity.getVelocity().lengthSquared() > 0.001) {
             show(entity, trait.trail().particle(), 0.2, trait.trail().count());
         }
@@ -126,6 +142,39 @@ public final class YamlTrait implements TraitReactions {
     }
 
     // ============ Ayudantes ============
+
+    private static void flee(Mob mob, TraitDefinition.Flee flee) {
+
+        Location from = mob.getLocation();
+        Vector away = null;
+        double nearest = Double.MAX_VALUE;
+        for (Player player : mob.getWorld().getPlayers()) {
+            if (player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.ADVENTURE) {
+                continue;
+            }
+            Vector apart = from.toVector().subtract(player.getLocation().toVector());
+            double scare = player.isSneaking() ? flee.sneakingDistance() : flee.distance();
+            if (apart.length() < scare && apart.length() < nearest) {
+                nearest = apart.length();
+                away = apart;
+            }
+        }
+        if (away == null) {
+            return;
+        }
+        away.setY(0);
+        if (away.lengthSquared() < 0.01) {
+            away = new Vector(1, 0, 0);
+        }
+        away.normalize().multiply(FLEE_BLOCKS);
+
+        for (double angle : new double[] {0, Math.PI / 4, -Math.PI / 4}) {
+            Location to = from.clone().add(away.clone().rotateAroundY(angle)).add(0, flee.up(), 0);
+            if (mob.getPathfinder().moveTo(to, flee.speed())) {
+                return;
+            }
+        }
+    }
 
     private static void show(LivingEntity entity, Particle particle, double height, int count) {
         if (particle != null && particle.getDataType() == Void.class) {

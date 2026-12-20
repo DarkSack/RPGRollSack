@@ -17,11 +17,13 @@ import java.util.Set;
  * @param food          con qué se cría en vez de la comida de siempre; vacía, la de siempre
  * @param babyScale     tamaño del modelo mientras es cría, sobre el del adulto
  * @param woolBones     huesos del modelo que toman el color de la lana de la oveja
+ * @param removeGoals   objetivos de la IA de su base que no tiene, por su nombre de Paper; solo en las originales
+ * @param sounds        los suyos en vez de los de su base, o {@code null}
  * @param original      criatura propia: no sustituye a la vanilla que le pone la IA
  */
 public record VariantRules(ConfigurationSection hide, Set<Forbid> forbid, Set<Forbid> allow, boolean hideEquipment,
         Map<String, String> animations, boolean inherit, Set<Material> food, double babyScale,
-        Set<String> woolBones, boolean original) {
+        Set<String> woolBones, boolean original, Set<String> removeGoals, VariantSounds sounds) {
 
     /** Como las crías vanilla. */
     static final double BABY_SCALE = 0.5;
@@ -34,6 +36,7 @@ public record VariantRules(ConfigurationSection hide, Set<Forbid> forbid, Set<Fo
         animations = Map.copyOf(animations);
         food = Set.copyOf(food);
         woolBones = Set.copyOf(woolBones);
+        removeGoals = Set.copyOf(removeGoals);
     }
 
     public VariantRules(ConfigurationSection hide, Set<Forbid> forbid, Set<Forbid> allow, boolean hideEquipment,
@@ -44,7 +47,8 @@ public record VariantRules(ConfigurationSection hide, Set<Forbid> forbid, Set<Fo
     public VariantRules(ConfigurationSection hide, Set<Forbid> forbid, Set<Forbid> allow, boolean hideEquipment,
             Map<String, String> animations, boolean inherit, Set<Material> food, double babyScale,
             Set<String> woolBones) {
-        this(hide, forbid, allow, hideEquipment, animations, inherit, food, babyScale, woolBones, false);
+        this(hide, forbid, allow, hideEquipment, animations, inherit, food, babyScale, woolBones, false, Set.of(),
+                null);
     }
 
     /** Cómo se llama en este modelo la animación {@code id}. */

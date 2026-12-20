@@ -230,7 +230,11 @@ public class MobsPlugin extends JavaPlugin {
         applier.traitHook(traits::onApply);
         applier.stripHook(traits::onStrip);
         applier.modelHook(runtime::attachModel);
-        runtime.trackHook(traits.hiding()::enter);
+        runtime.trackHook(entity -> {
+            traits.hiding().enter(entity);
+            runtime.variantOf(entity).ifPresent(variant ->
+                    com.sack.rpgroll.mobs.overhaul.behavior.Goals.strip(entity, variant));
+        });
         var hiddenEquipment = new com.sack.rpgroll.mobs.overhaul.variant.HiddenEquipment(runtime,
                 task -> getServer().getScheduler().runTask(this, task));
         runtime.modelHook(hiddenEquipment::onModel);
@@ -261,6 +265,8 @@ public class MobsPlugin extends JavaPlugin {
         events.registerEvents(hiddenEquipment, this);
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.Restrictions(runtime, traits::forbidden,
                 traits.hiding()::aligning), this);
+        events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.OwnSounds(runtime), this);
+        events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.OriginalCare(runtime), this);
         events.registerEvents(tempBlocks, this);
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.Offspring(runtime, applier, fits,
                 () -> java.util.concurrent.ThreadLocalRandom.current().nextBoolean()), this);

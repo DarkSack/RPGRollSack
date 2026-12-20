@@ -148,6 +148,9 @@ public class TraitEngine implements TraitReactions, Listener {
 
     @Override
     public void onApply(LivingEntity entity, VariantDefinition variant) {
+        if (variant.rules().sounds() != null) {
+            YamlTrait.silence(entity);
+        }
         traitsOf(variant).forEach(trait -> trait.onApply(entity, variant));
     }
 

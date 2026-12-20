@@ -1,5 +1,6 @@
 package com.sack.rpgroll.mobs.overhaul.command;
 
+import com.sack.rpgroll.mobs.overhaul.behavior.Goals;
 import com.sack.rpgroll.mobs.core.MobAction;
 import com.sack.rpgroll.mobs.core.MobSkill;
 import com.sack.rpgroll.mobs.overhaul.behavior.BehaviorDefinition;
@@ -136,10 +137,15 @@ public final class OverhaulValidator {
     public static List<String> validateOriginals(Collection<VariantDefinition> variants, Set<String> usedByRules) {
         List<String> problems = new ArrayList<>();
         for (VariantDefinition v : variants) {
+            String at = "variante " + v.id() + ": ";
             if (!v.original()) {
+                if (!v.rules().removeGoals().isEmpty()) {
+                    problems.add(at + "'remove-goals' solo vale en una original");
+                }
                 continue;
             }
-            String at = "variante " + v.id() + ": ";
+            v.rules().removeGoals().stream().filter(goal -> !Goals.known().contains(goal))
+                    .forEach(goal -> problems.add(at + "remove-goals: no existe '" + goal + "'"));
             if (v.model().modelEngineId() == null) {
                 problems.add(at + "es original y no tiene 'model.id': no aparecerá");
             }
@@ -151,6 +157,14 @@ public final class OverhaulValidator {
             }
         }
         return problems;
+    }
+
+    /** Los de otro espacio de nombres son de un paquete de recursos y aquí no se pueden comprobar. */
+    public static List<String> validateSounds(Collection<VariantDefinition> variants, Predicate<String> soundExists) {
+        return variants.stream().filter(v -> v.rules().sounds() != null).flatMap(v -> v.rules().sounds().names()
+                .filter(sound -> !sound.contains(":") || sound.startsWith("minecraft:"))
+                .filter(sound -> !soundExists.test(sound))
+                .map(sound -> "variante " + v.id() + ": el sonido '" + sound + "' no existe")).toList();
     }
 
     private static boolean plainParticle(String name) {

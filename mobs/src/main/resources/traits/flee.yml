@@ -1,0 +1,7 @@
+# Huye de los jugadores que se acercan, en supervivencia o aventura. Agachado se llega más cerca; atada no huye.
+id: flee
+flee:
+  distance: 10
+  sneaking-distance: 4
+  speed: 1.4      # veces su velocidad normal
+  up: 0           # bloques que sube al huir (aves)

@@ -150,6 +150,10 @@ public final class OverhaulCommand {
         problems.addAll(OverhaulValidator.validateReferences(overhaul.variants().written(),
                 SpawnContextFactory::biomeExists, VariantApplier::attributeExists));
 
+        problems.addAll(OverhaulValidator.validateSounds(overhaul.variants().written(), sound -> {
+            NamespacedKey key = NamespacedKey.fromString(sound);
+            return key != null && Registry.SOUNDS.get(key) != null;
+        }));
         problems.addAll(OverhaulValidator.validateOriginals(overhaul.variants().written(),
                 ids(overhaul.extraSpawns().getAll().stream().map(rule -> rule.variant()))));
 
