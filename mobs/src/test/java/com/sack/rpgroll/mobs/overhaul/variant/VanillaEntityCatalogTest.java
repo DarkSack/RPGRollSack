@@ -61,6 +61,14 @@ class VanillaEntityCatalogTest {
     }
 
     @Test
+    void ranchingIsProtectedUnlessTheFileSaysOtherwise() {
+        assertTrue(catalog().protectRanching());
+        assertTrue(VanillaEntityCatalog.empty().protectRanching());
+        assertFalse(parse("protect-ranching: false").protectRanching());
+        assertEquals(1, parse("protect-ranching: true\ncow: {support: variants}").size());
+    }
+
+    @Test
     void protectIsNotAnEntityType() {
         assertEquals(1, parse("protect: [TAMED]\ncow: {support: variants}").size());
     }

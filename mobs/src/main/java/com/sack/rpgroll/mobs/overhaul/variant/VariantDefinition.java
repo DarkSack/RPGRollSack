@@ -5,6 +5,11 @@ import com.sack.rpgroll.mobs.core.MobModel;
 import com.sack.rpgroll.mobs.core.MobSkill;
 import com.sack.rpgroll.mobs.core.MobWeakness;
 
+import org.bukkit.entity.Enemy;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.LivingEntity;
+
 import java.util.List;
 import java.util.Map;
 
@@ -69,6 +74,21 @@ public record VariantDefinition(
         this(id, entityType, family, displayName, conditions, spawn, stats, multipliers, abilities, skills, traits,
                 lootTable, replaceVanillaLoot, model, fallbackParticle, resistances, weaknesses, inheritOnTransform,
                 bestiaryRarity, warnings, VariantRules.NONE);
+    }
+
+    /** De un animal u otra criatura pacífica: la gobierna {@code overhaul.fauna} y gasta sus propios topes. */
+    public boolean fauna() {
+        return fauna(entityType);
+    }
+
+    /** Todo lo vivo que el juego no cuenta como enemigo; un tipo desconocido, no. */
+    public static boolean fauna(String entityType) {
+        try {
+            Class<? extends Entity> kind = EntityType.valueOf(entityType).getEntityClass();
+            return kind != null && LivingEntity.class.isAssignableFrom(kind) && !Enemy.class.isAssignableFrom(kind);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
     }
 
     /** {@code block_damage: 0}: su explosión no rompe bloques. */

@@ -1,0 +1,16 @@
+id: abyssal_squid
+entity: SQUID
+family: squid
+display-name: "&5Calamar abisal"
+conditions:
+  biomes: ["minecraft:deep_ocean", "minecraft:deep_cold_ocean", "minecraft:deep_lukewarm_ocean", "minecraft:deep_frozen_ocean"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL, CHUNK_GEN]
+loot-table: abyssal_squid_rewards
+replace-vanilla-loot: false
+model:
+  id: rpgroll_abyssal_squid
+  fallback-particle: BUBBLE_POP
+bestiary:
+  rarity: uncommon

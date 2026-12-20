@@ -1,0 +1,16 @@
+id: ice_goat
+entity: GOAT
+family: goat
+display-name: "&bCabra glacial"
+conditions:
+  biomes: ["minecraft:snowy_slopes", "minecraft:frozen_peaks", "minecraft:jagged_peaks"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL, CHUNK_GEN]
+loot-table: ice_goat_rewards
+replace-vanilla-loot: false
+model:
+  id: rpgroll_ice_goat
+  fallback-particle: SNOWFLAKE
+bestiary:
+  rarity: uncommon

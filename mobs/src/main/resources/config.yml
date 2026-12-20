@@ -108,7 +108,7 @@ random-size:
 menus:
   pack: ""
 
-# Vanilla Overhaul: variantes regionales de las criaturas vanilla (por ahora, 15 creepers).
+# Vanilla Overhaul: variantes regionales de las criaturas vanilla.
 # Viven en variants/, behaviors/, loot-tables/ y spawn-rules/ de esta carpeta; los tipos que
 # admiten variantes, en vanilla-entities.yml; los topes de rendimiento, en performance.yml.
 # Las variantes no llevan nombre: se ven en la barra de vida y en el bestiario.
@@ -118,3 +118,14 @@ overhaul:
   # true: las apariciones naturales pueden salir como variante. Al ACTUALIZAR el plugin se escribe
   # false para no cambiar de golpe un servidor en marcha: ponlo en true y /mobadmin reload.
   replace-vanilla: true
+  # Animales y demás criaturas pacíficas. Aparte porque no desaparecen solas y hay granjas de por medio.
+  fauna:
+    # true: también ellos pueden aparecer como variante (hace falta replace-vanilla). Al ACTUALIZAR se escribe
+    # false. No cambia a los animales que ya existen ni a los de RPGRoll-Ranching.
+    replace: true
+    # Lo que sus variantes escriban en stats, resistances y weaknesses (vida, velocidad, daño).
+    stats: false
+    # Lo que escriban en abilities, skills, traits y hide.
+    skills: false
+    # Su comida de cría propia (food). En false se crían con la de siempre.
+    food: false

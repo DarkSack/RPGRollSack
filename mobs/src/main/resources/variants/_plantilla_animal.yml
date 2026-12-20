@@ -1,0 +1,40 @@
+# PLANTILLA: los archivos que empiezan por "_" no se cargan. Copia este a variants/cow/<tu_id>.yml,
+# cámbialo y usa /mobadmin reload. /mobadmin overhaul validate dice qué está mal escrito.
+#
+# Para animales y demás criaturas pacíficas (COW, SHEEP, CHICKEN, PIG, GOAT…). Se comportan como el animal vanilla:
+# se ordeñan, esquilan, crían, atan y nombran igual, también con modelo.
+
+id: mi_vaca                     # único; para traducir el nombre: overhaul.variant.<id>.name en lang/
+entity: COW
+family: cow
+display-name: "&6Mi vaca"
+
+conditions:
+  biomes: [minecraft:meadow]
+
+spawn:
+  replacement_chance: 0.25      # de 0 a 1: cuántas vacas vanilla de ahí se convierten en esta
+  reasons: [NATURAL, CHUNK_GEN] # los animales nacen sobre todo con el terreno: CHUNK_GEN
+  roll: each                    # herd = toda la manada igual
+
+inherit: true                   # la cría sale como uno de sus padres, al azar; false = siempre vanilla
+
+# Lo siguiente solo cuenta si lo enciendes en config.yml → overhaul.fauna:
+food: [APPLE]                   # (food: true) con qué se cría, en vez de su comida de siempre
+stats:                          # (stats: true) valor final, no multiplicador
+  max_health: 14
+traits: []                      # (skills: true) archivos de traits/
+abilities: []                   # (skills: true) archivos de behaviors/
+
+# loot-table: mi_botin          # archivo de loot-tables/
+replace-vanilla-loot: false     # false = suelta también la carne, el cuero y lo de siempre
+
+model:
+  # id: mi_vaca                 # models/mi_vaca.bbmodel, dibujada adulta: la cría se ve a baby-scale.
+                                # Animaciones que se usan solas: idle, walk, attack, death y, en ovejas, sheared.
+  baby-scale: 0.5               # tamaño de la cría sobre el de la adulta
+  # wool-bones: [wool]          # solo ovejas: huesos del modelo que toman el color de la lana
+  fallback-particle: WHITE_ASH  # sin modelo (o sin FreeMinecraftModels) se distingue por esta partícula
+
+bestiary:
+  rarity: uncommon

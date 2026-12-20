@@ -2,9 +2,11 @@ package com.sack.rpgroll.mobs.listener;
 
 import com.sack.rpgroll.mobs.core.MobManager;
 import com.sack.rpgroll.mobs.instance.MobInstanceService;
+import com.sack.rpgroll.mobs.integration.ModelsIntegration;
 
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityTransformEvent;
 import org.bukkit.event.entity.EntityTransformEvent.TransformReason;
@@ -32,5 +34,13 @@ public class OwnMobTransformListener implements Listener {
         }
         instances.getDefinitionId(mob).ifPresent(id -> event.setCancelled(mobs.get(id)
                 .map(definition -> !Boolean.parseBoolean(definition.customData().get(KEY))).orElse(true)));
+    }
+
+    /** Cualquier criatura con modelo. Si el resultado lleva el suyo, vuelve a esconderse al ponérselo. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onConverted(EntityTransformEvent event) {
+        if (event.getEntity() instanceof LivingEntity from) {
+            ModelsIntegration.revealConverted(from, event.getTransformedEntities());
+        }
     }
 }

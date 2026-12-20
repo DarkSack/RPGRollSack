@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiPredicate;
-import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -51,14 +51,15 @@ public final class SpawnRuleEngine implements Listener {
     private final ExtraSpawnManager extraSpawns;
     private final SpawnContextFactory contexts;
     private final MobInstanceService instances;
-    private final BooleanSupplier replaceVanilla;
+    private final Predicate<String> replaces;
 
     private BiPredicate<LivingEntity, VariantDefinition> fits = (entity, variant) -> true;
     private long applied;
 
+    /** @param replaces si una criatura de ese tipo puede salir como variante */
     public SpawnRuleEngine(VariantManager variants, Supplier<VanillaEntityCatalog> catalog, VariantApplier applier,
             VariantRuntime runtime, SpawnCaps caps, ExtraSpawnManager extraSpawns, SpawnContextFactory contexts,
-            MobInstanceService instances, BooleanSupplier replaceVanilla) {
+            MobInstanceService instances, Predicate<String> replaces) {
         this.variants = variants;
         this.catalog = catalog;
         this.applier = applier;
@@ -67,7 +68,7 @@ public final class SpawnRuleEngine implements Listener {
         this.extraSpawns = extraSpawns;
         this.contexts = contexts;
         this.instances = instances;
-        this.replaceVanilla = replaceVanilla;
+        this.replaces = replaces;
     }
 
     /** Qué criaturas admite cada variante ({@code forbid: [BABY, RIDER]}). */
@@ -82,22 +83,16 @@ public final class SpawnRuleEngine implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onSpawn(CreatureSpawnEvent event) {
 
-        if (!replaceVanilla.getAsBoolean()) {
-            return;
+        if (replaces(event.getEntity())) {
+            tryApply(event.getEntity(), event.getSpawnReason().name());
         }
-
-        tryApply(event.getEntity(), event.getSpawnReason().name());
     }
 
     /** Con la aparición ya firme: la cuenta y cuelga de ella las extra (otro plugin pudo cancelarla en HIGHEST). */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onSpawned(CreatureSpawnEvent event) {
 
-        if (!replaceVanilla.getAsBoolean()) {
-            return;
-        }
-
-        if (applier.variantId(event.getEntity()).isPresent()) {
+        if (replaces(event.getEntity()) && applier.variantId(event.getEntity()).isPresent()) {
             applied++;
         }
 
@@ -106,14 +101,21 @@ public final class SpawnRuleEngine implements Listener {
             for (ExtraSpawnRule rule : extraSpawns.onNaturalSpawn(at.getWorld().getName(),
                     at.getWorld().getEnvironment().name(), SpawnContextFactory.biomeKey(at.getBlock().getBiome()),
                     ThreadLocalRandom.current()::nextDouble)) {
-                spawnExtra(rule, at);
+                // Cuenta lo que trae la regla, no el animal del que cuelga.
+                if (variants.get(rule.variant()).filter(v -> replaces.test(v.entityType())).isPresent()) {
+                    spawnExtra(rule, at);
+                }
             }
         }
     }
 
+    private boolean replaces(LivingEntity entity) {
+        return replaces.test(entity.getType().name());
+    }
+
     /** Una criatura que nació con el terreno: ver {@link GeneratedMobs}. */
     public void onGenerated(LivingEntity entity) {
-        if (replaceVanilla.getAsBoolean() && tryApply(entity, SpawnReason.CHUNK_GEN.name()).isPresent()) {
+        if (replaces(entity) && tryApply(entity, SpawnReason.CHUNK_GEN.name()).isPresent()) {
             applied++;
         }
     }
@@ -138,14 +140,15 @@ public final class SpawnRuleEngine implements Listener {
         SpawnContext context = contexts.of(entity.getType().name(), reason, entity.getLocation());
         candidates.removeIf(variant -> !ConditionMatcher.matches(variant.conditions(), context));
 
-        Optional<VariantDefinition> chosen = VariantPicker.pick(candidates, ThreadLocalRandom.current()::nextDouble);
+        Location at = entity.getLocation();
+        Optional<VariantDefinition> chosen = VariantPicker.pick(candidates, v -> roll(v.spawn().herd(), at, v.id()),
+                () -> roll(candidates.stream().allMatch(v -> v.spawn().herd()), at, entity.getType().name()));
         if (chosen.isEmpty()) {
             return Optional.empty();
         }
 
-        Location at = entity.getLocation();
-        if (!caps.allows(VariantRuntime.chunkKey(at), at.getWorld().getName(), chosen.get().family(),
-                VariantRuntime.nearestPlayer(at))) {
+        if (!caps.allows(chosen.get().fauna(), VariantRuntime.chunkKey(at), at.getWorld().getName(),
+                chosen.get().family(), VariantRuntime.nearestPlayer(at))) {
             return Optional.empty();
         }
 
@@ -159,6 +162,11 @@ public final class SpawnRuleEngine implements Listener {
         return chosen;
     }
 
+    private static double roll(boolean herd, Location at, String salt) {
+        return herd ? HerdRoll.value(at.getWorld().getSeed(), at.getBlockX() >> 4, at.getBlockZ() >> 4, salt)
+                : ThreadLocalRandom.current().nextDouble();
+    }
+
     private boolean eligible(LivingEntity entity) {
 
         boolean hasDefinition = instances.isRpgMob(entity);
@@ -169,7 +177,8 @@ public final class SpawnRuleEngine implements Listener {
                 && VariantEligibility.playerNamed(entity.customName() != null, hasDefinition, hasVariant);
         EntitySupport support = types.support(entity.getType().name());
 
-        return VariantEligibility.eligible(tamed, playerNamed, hasDefinition, hasVariant, support);
+        return VariantEligibility.eligible(tamed, playerNamed, hasDefinition, hasVariant, support)
+                && !(types.protectRanching() && VariantEligibility.ranched(entity));
     }
 
     /**
@@ -197,8 +206,8 @@ public final class SpawnRuleEngine implements Listener {
         }
 
         Location at = spot.get();
-        if (!caps.allows(VariantRuntime.chunkKey(at), at.getWorld().getName(), variant.get().family(),
-                VariantRuntime.nearestPlayer(at))) {
+        if (!caps.allows(variant.get().fauna(), VariantRuntime.chunkKey(at), at.getWorld().getName(),
+                variant.get().family(), VariantRuntime.nearestPlayer(at))) {
             return Optional.empty();
         }
 

@@ -1,0 +1,8 @@
+id: mountain_ram_rewards
+entries:
+  - type: ITEM
+    reference: mobs_spiral_horn
+    fallback: BONE
+    amount-min: 1
+    amount-max: 1
+    chance: 25

@@ -1,0 +1,16 @@
+id: snow_grouse
+entity: CHICKEN
+family: chicken
+display-name: "&fUrogallo de nieve"
+conditions:
+  biomes: ["minecraft:snowy_taiga"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL, CHUNK_GEN]
+loot-table: snow_grouse_rewards
+replace-vanilla-loot: false
+model:
+  id: rpgroll_snow_grouse
+  fallback-particle: SNOWFLAKE
+bestiary:
+  rarity: uncommon

@@ -60,4 +60,23 @@ class ModelInvisibilityTest {
         assertFalse(ensureWithoutFmm());
         verify(mob, never()).getActivePotionEffects();
     }
+
+    /** Minecraft copia los efectos al convertir, pero no la marca: la vaca de una champivaca esquilada no se veía. */
+    @Test
+    void whatItTurnsIntoIsVisible() {
+        marked(true);
+        Zombie result = mock(Zombie.class);
+        when(result.getActivePotionEffects()).thenReturn(List.of());
+        ModelsIntegration.revealConverted(mob, List.of(result, mob));
+        verify(result).getActivePotionEffects();
+        verify(mob, never()).getActivePotionEffects();
+    }
+
+    @Test
+    void whatWasAlreadyInvisibleStaysSo() {
+        marked(false);
+        Zombie result = mock(Zombie.class);
+        ModelsIntegration.revealConverted(mob, List.of(result));
+        verify(result, never()).getActivePotionEffects();
+    }
 }

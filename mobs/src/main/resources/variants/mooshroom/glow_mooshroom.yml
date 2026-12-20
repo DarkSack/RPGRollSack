@@ -1,0 +1,16 @@
+id: glow_mooshroom
+entity: MOOSHROOM
+family: mooshroom
+display-name: "&bChampivaca luminosa"
+conditions:
+  biomes: ["minecraft:mushroom_fields"]
+spawn:
+  replacement_chance: 0.2
+  reasons: [NATURAL, CHUNK_GEN]
+loot-table: glow_mooshroom_rewards
+replace-vanilla-loot: false
+model:
+  id: rpgroll_glow_mooshroom
+  fallback-particle: GLOW
+bestiary:
+  rarity: uncommon

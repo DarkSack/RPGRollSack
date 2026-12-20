@@ -4,6 +4,8 @@
 
 # Criaturas que nunca cambian, sea cual sea su tipo: mascotas domadas y con nombre puesto por un jugador.
 protect: [TAMED, NAMED]
+# Los animales de RPGRoll-Ranching tampoco: tienen su raza y su modelo. Si uno con variante pasa a ser suyo, la pierde.
+protect-ranching: true
 
 allay: {support: variants}
 armadillo: {support: variants}

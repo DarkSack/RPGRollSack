@@ -21,7 +21,7 @@ una vaca no hace falta tocar código: se crea un archivo y se usa `/mobadmin rel
 
 ## Una variante nueva
 
-1. Copia `variants/_plantilla_zombi.yml` (o `_plantilla_esqueleto.yml`, o `_plantilla_camuflado.yml` si embosca) a, por ejemplo, `variants/zombie/mi_zombi.yml`.
+1. Copia `variants/_plantilla_zombi.yml` (o `_plantilla_esqueleto.yml`, `_plantilla_camuflado.yml` si embosca, o `_plantilla_animal.yml` para un animal) a, por ejemplo, `variants/zombie/mi_zombi.yml`.
 2. Cambia `id`, `entity` y lo que quieras. Solo `id` y `entity` son obligatorios.
 3. `/mobadmin reload`, `/mobadmin overhaul validate` y `/mobadmin spawn mi_zombi`.
 
@@ -39,6 +39,32 @@ una vaca no hace falta tocar código: se crea un archivo y se usa `/mobadmin rel
 El bioma vale también bajo tierra. Para que una criatura de superficie no salga en las cuevas de su bioma, pide algo que
 solo haya arriba: `nearby-blocks: [GRASS_BLOCK, PODZOL]` mira los bloques a 2 de distancia o menos. Para una de cueva,
 `sees-sky: false` y la altura.
+
+## Un animal
+
+Vacas, ovejas, gallinas y demás criaturas pacíficas siguen las mismas reglas, con cuatro diferencias:
+
+- `config.yml` → `overhaul.fauna` manda sobre ellas: `replace` (si aparecen), `stats`, `skills` y `food`. Las tres últimas
+  vienen en `false`: hasta que las enciendas, una vaca con variante solo cambia de aspecto y de botín.
+- Tienen sus propios topes en `performance.yml` → `fauna`, para no quitarle sitio a los hostiles.
+- `inherit: false` hace que sus crías salgan vanilla. Sin ponerlo, cada cría sale como uno de sus padres, al azar. Las que
+  nacen de un huevo (tortugas, ranas) no heredan.
+- `food: [APPLE]` cambia con qué se crían (con `overhaul.fauna.food: true`).
+
+Los animales de RPGRoll-Ranching nunca reciben variante (`vanilla-entities.yml` → `protect-ranching`).
+
+`spawn.roll: herd`, lo normal en un animal, hace la tirada una vez por zona fija de 2×2 chunks: lo que nace en ella sale
+de la misma variante, o vanilla. Con `each`, lo normal en los hostiles, cada uno tira por su cuenta. Un animal
+atado a un sitio pequeño (`nearby-blocks`, como la geoda) va con `each`: la zona siempre saca lo mismo.
+
+Con modelo se ordeñan, esquilan, tiñen, crían, atan, nombran, ensillan y montan como siempre. Los caballos, burros, llamas,
+camellos y nautilos, no: con modelo no se pueden montar ni abrir.
+
+- `model.wool-bones: [wool]` dice qué huesos del modelo de una oveja toman el color de su lana. Dibuja la lana clara: el
+  tinte la multiplica.
+- `model.baby-scale: 0.5` es el tamaño del modelo de la cría sobre el del adulto. Vale también para los hostiles con crías
+  (piglin, hoglin, ahogado, zombi).
+- La silla que se ve es la vanilla: deja el lomo del modelo a la altura del animal vanilla.
 
 ## Un rasgo nuevo
 
@@ -174,7 +200,9 @@ generarse. Les toca variante con `reasons: [CHUNK_GEN]`, una sola vez y solo en 
 
 Los nombres de hueso, la caja `hitbox` y los límites son los de FreeMinecraftModels. Animaciones que se usan solas:
 `idle`, `walk`, `attack` (al golpear, al disparar el arco y cuando acierta otro proyectil), `death` y, en los creepers,
-`fuse` (1,5 s, la mecha). Un rasgo puede pedir otra (`burrow`), y una habilidad también, con la acción `ANIMATION`.
+`fuse` (1,5 s, la mecha). La de una oveja necesita además `sheared`: un bucle con la lana a escala 0,01. La de un
+armadillo, `rolled`: el bucle que se ve mientras está asustado. Un murciélago solo está quieto cuando cuelga, así que su
+`idle` es el modelo cabeza abajo, con la cabeza en un hueso sin `h_`: los `h_` siguen la mirada y no dan la vuelta. Un rasgo puede pedir otra (`burrow`), y una habilidad también, con la acción `ANIMATION`.
 
 FreeMinecraftModels ilumina cada hueso según el bloque donde está su pivote: en una animación que hunde el modelo en el
 suelo, lo que asoma debe ser un hueso aparte con el pivote por encima del suelo, o se verá negro.
@@ -198,9 +226,11 @@ El modelo crece y encoge con el atributo `scale`: con `stats: {scale: 0.7}` se v
 aleatorio y las rarezas no tocan el de una variante con modelo, salvo con `random-size.rpgroll-modeled: true`.
 
 El de un slime o un cubo de magma se dibuja al tamaño 2 (un bloque): el plugin lo agranda o encoge con el de la criatura.
+El de un animal se dibuja adulto y se ve a la mitad mientras es cría.
 Un shulker se pega a paredes y techos y su modelo no se da la vuelta: hazlo igual por arriba que por abajo.
 
-Los modelos del plugin se generan con `tools/mobs/creepers.py`, `tools/mobs/camuflaje.py` y `tools/mobs/familias.py`.
+Los modelos del plugin se generan con `tools/mobs/creepers.py`, `tools/mobs/camuflaje.py`, `tools/mobs/familias.py` y
+`tools/mobs/fauna.py`.
 
 ## Desde otro plugin
 

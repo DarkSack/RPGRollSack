@@ -1,0 +1,8 @@
+id: terracotta_armadillo_rewards
+entries:
+  - type: ITEM
+    reference: mobs_layered_scute
+    fallback: ARMADILLO_SCUTE
+    amount-min: 1
+    amount-max: 1
+    chance: 25

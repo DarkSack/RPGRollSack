@@ -55,6 +55,8 @@ public class MobsPlugin extends JavaPlugin {
     private volatile com.sack.rpgroll.mobs.overhaul.variant.VanillaEntityCatalog vanillaCatalog =
             com.sack.rpgroll.mobs.overhaul.variant.VanillaEntityCatalog.empty();
     private volatile boolean replaceVanilla;
+    private volatile com.sack.rpgroll.mobs.overhaul.variant.FaunaSettings fauna =
+            com.sack.rpgroll.mobs.overhaul.variant.FaunaSettings.OFF;
     private volatile com.sack.rpgroll.mobs.size.RandomSizeSettings randomSize =
             com.sack.rpgroll.mobs.size.RandomSizeSettings.disabled();
 
@@ -90,10 +92,11 @@ public class MobsPlugin extends JavaPlugin {
         boolean configExisted = new java.io.File(getDataFolder(), "config.yml").exists();
         saveDefaultConfig();
         // Actualizar no cambia de golpe un servidor en marcha: sin la clave, false.
-        if (!getConfig().isSet("overhaul.replace-vanilla")) {
-            getConfig().set("overhaul.replace-vanilla",
-                    com.sack.rpgroll.mobs.overhaul.OverhaulConfig.firstInstall(configExisted, null));
-            saveConfig();
+        for (String key : List.of("overhaul.replace-vanilla", "overhaul.fauna.replace")) {
+            if (!getConfig().isSet(key)) {
+                getConfig().set(key, com.sack.rpgroll.mobs.overhaul.OverhaulConfig.firstInstall(configExisted, null));
+                saveConfig();
+            }
         }
 
         langManager = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
@@ -211,7 +214,7 @@ public class MobsPlugin extends JavaPlugin {
         var contextTags = new com.sack.rpgroll.mobs.overhaul.spawn.MobContextTags(regionManager);
         var contexts = new com.sack.rpgroll.mobs.overhaul.spawn.SpawnContextFactory(contextTags);
         var spawns = new com.sack.rpgroll.mobs.overhaul.spawn.SpawnRuleEngine(variants, () -> vanillaCatalog, applier,
-                runtime, caps, extraSpawns, contexts, instanceService, () -> replaceVanilla);
+                runtime, caps, extraSpawns, contexts, instanceService, this::replaces);
         var hooks = new com.sack.rpgroll.mobs.overhaul.behavior.VariantHooks(runtime, behaviors, lootTables,
                 actionRegistry, conditionEvaluator, langManager);
         var traits = new com.sack.rpgroll.mobs.overhaul.behavior.TraitEngine(runtime, contextTags,
@@ -222,6 +225,7 @@ public class MobsPlugin extends JavaPlugin {
         protectedLand = new com.sack.rpgroll.mobs.overhaul.action.ProtectedLand(getLogger()::warning);
         tempBlocks = new com.sack.rpgroll.mobs.overhaul.action.TempBlocks(this, protectedLand);
         com.sack.rpgroll.mobs.overhaul.action.OverhaulActions.registerAll(actionRegistry, tempBlocks);
+        runtime.protectRanching(() -> vanillaCatalog.protectRanching());
         applier.traitHook(traits::onApply);
         applier.stripHook(traits::onStrip);
         applier.modelHook(runtime::attachModel);
@@ -231,8 +235,10 @@ public class MobsPlugin extends JavaPlugin {
         runtime.modelHook(hiddenEquipment::onModel);
         traits.hiding().triggers(hooks::run);
         traits.hiding().tempBlocks(tempBlocks);
-        spawns.filter((entity, variant) -> com.sack.rpgroll.mobs.overhaul.behavior.Restrictions.fits(entity,
-                traits.forbidden(variant)));
+        java.util.function.BiPredicate<org.bukkit.entity.LivingEntity,
+                com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition> fits = (entity, variant) ->
+                        com.sack.rpgroll.mobs.overhaul.behavior.Restrictions.fits(entity, traits.forbidden(variant));
+        spawns.filter(fits);
         hooks.traits(traits);
         ticker.traits(traits, traits::periodic);
 
@@ -253,6 +259,16 @@ public class MobsPlugin extends JavaPlugin {
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.Restrictions(runtime, traits::forbidden,
                 traits.hiding()::aligning), this);
         events.registerEvents(tempBlocks, this);
+        events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.Offspring(runtime, applier, fits,
+                () -> java.util.concurrent.ThreadLocalRandom.current().nextBoolean()), this);
+        events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.ModelClicks(runtime,
+                org.bukkit.inventory.ItemStack::of, flower -> org.bukkit.Bukkit.craftItem(
+                        new org.bukkit.inventory.ItemStack[] {
+                                org.bukkit.inventory.ItemStack.of(org.bukkit.Material.BOWL),
+                                org.bukkit.inventory.ItemStack.of(org.bukkit.Material.BROWN_MUSHROOM),
+                                org.bukkit.inventory.ItemStack.of(org.bukkit.Material.RED_MUSHROOM),
+                                flower.asOne(), null, null, null, null, null},
+                        getServer().getWorlds().getFirst())), this);
         getServer().getScheduler().runTaskTimer(this, ticker, OVERHAUL_TICK_INTERVAL, OVERHAUL_TICK_INTERVAL);
         getServer().getScheduler().runTaskTimer(this,
                 new com.sack.rpgroll.mobs.overhaul.behavior.VariantAnimator(runtime, traits),
@@ -277,7 +293,7 @@ public class MobsPlugin extends JavaPlugin {
 
         getLogger().info("✔ Overhaul: " + variants.count() + " variante(s), " + behaviors.count()
                 + " comportamiento(s), " + lootTables.count() + " tabla(s) de botín, " + extraSpawns.count()
-                + " regla(s) extra; sustituir vanilla: " + replaceVanilla + ".");
+                + " regla(s) extra; sustituir vanilla: " + replaceVanilla + " (animales: " + replaces("COW") + ").");
     }
 
     /** Relee catálogo, performance.yml y replace-vanilla, y las etiquetas de bioma que piden las variantes. */
@@ -293,6 +309,10 @@ public class MobsPlugin extends JavaPlugin {
         protectedLand.respect(overhaul.caps().settings().respectLand());
         overhaul.traits().maxExplosionRadius(overhaul.caps().settings().maxExplosionRadius());
         replaceVanilla = getConfig().getBoolean("overhaul.replace-vanilla", false);
+        fauna = com.sack.rpgroll.mobs.overhaul.variant.FaunaSettings.from(
+                getConfig().getConfigurationSection("overhaul.fauna"));
+        overhaul.variants().fauna(fauna);
+        overhaul.traits().clearCache();
 
         java.util.Set<String> biomeTags = new java.util.HashSet<>();
         for (var variant : overhaul.variants().getAll()) {
@@ -320,6 +340,12 @@ public class MobsPlugin extends JavaPlugin {
         overhaul.traits().reload();
         reloadOverhaulSettings();
         overhaul.runtime().rescan();
+    }
+
+    /** Los hostiles, con replace-vanilla; los animales, además con fauna.replace. */
+    private boolean replaces(String entityType) {
+        return replaceVanilla
+                && (fauna.replace() || !com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition.fauna(entityType));
     }
 
     /** Una variante con modelo conserva su tamaño, salvo {@code random-size.rpgroll-modeled}. */

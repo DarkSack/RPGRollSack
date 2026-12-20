@@ -1,0 +1,16 @@
+id: ember_frog
+entity: FROG
+family: frog
+display-name: "&cRana de brasa"
+conditions:
+  biomes: ["minecraft:mangrove_swamp"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL, CHUNK_GEN]
+loot-table: ember_frog_rewards
+replace-vanilla-loot: false
+model:
+  id: rpgroll_ember_frog
+  fallback-particle: ASH
+bestiary:
+  rarity: uncommon

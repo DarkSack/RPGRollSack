@@ -1,0 +1,14 @@
+id: lantern_squid
+entity: GLOW_SQUID
+family: glow_squid
+display-name: "&bCalamar farol"
+spawn:
+  replacement_chance: 0.2
+  reasons: [NATURAL, CHUNK_GEN]
+loot-table: lantern_squid_rewards
+replace-vanilla-loot: false
+model:
+  id: rpgroll_lantern_squid
+  fallback-particle: GLOW
+bestiary:
+  rarity: uncommon

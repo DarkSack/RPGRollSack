@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -95,6 +96,59 @@ class VariantParserTest {
 
         assertEquals(Set.of("NATURAL", "CHUNK_GEN", "PATROL", "RAID", "REINFORCEMENTS"), v.spawn().reasons());
         assertEquals("CREEPER", v.entityType());
+    }
+
+    private VariantDefinition rolling(String entity, String roll) {
+        return parser.parse(load("id: x\nentity: " + entity + "\nspawn: {replacement_chance: 0.1" + roll + "}"));
+    }
+
+    @Test
+    void rollDefaultsToHerdForAnimals() {
+        assertTrue(rolling("COW", "").spawn().herd());
+        assertFalse(rolling("CREEPER", "").spawn().herd());
+        assertFalse(rolling("COW", ", roll: each").spawn().herd());
+        assertTrue(rolling("CREEPER", ", roll: HERD").spawn().herd());
+    }
+
+    @Test
+    void unknownRollWarns() {
+        VariantDefinition v = rolling("COW", ", roll: manada");
+        assertTrue(v.spawn().herd());
+        assertTrue(v.warnings().stream().anyMatch(w -> w.contains("roll")), v.warnings().toString());
+    }
+
+    /** Los hoglins con variante de la 1.4.0 siguen teniendo crías vanilla. */
+    @Test
+    void onlyAnimalsInheritByDefault() {
+        assertTrue(parser.parse(load("id: x\nentity: COW")).rules().inherit());
+        assertFalse(parser.parse(load("id: x\nentity: COW\ninherit: false")).rules().inherit());
+        assertFalse(parser.parse(load("id: x\nentity: HOGLIN")).rules().inherit());
+        assertTrue(parser.parse(load("id: x\nentity: HOGLIN\ninherit: true")).rules().inherit());
+    }
+
+    @Test
+    void theModelSaysItsBabyScaleAndItsWool() {
+        VariantRules plain = parser.parse(load("id: x\nentity: SHEEP")).rules();
+        assertEquals(0.5, plain.babyScale());
+        assertEquals(Set.of(), plain.woolBones());
+
+        VariantDefinition v = parser.parse(load(
+                "id: x\nentity: SHEEP\nmodel: {baby-scale: 0.7, wool-bones: [wool, wool_neck]}"));
+        assertEquals(0.7, v.rules().babyScale());
+        assertEquals(Set.of("wool", "wool_neck"), v.rules().woolBones());
+        assertEquals(v.rules().woolBones(), FaunaSettings.OFF.apply(v).rules().woolBones());
+        assertEquals(0.7, FaunaSettings.OFF.apply(v).rules().babyScale());
+
+        VariantDefinition wrong = parser.parse(load("id: x\nentity: SHEEP\nmodel: {baby-scale: 0}"));
+        assertEquals(0.5, wrong.rules().babyScale());
+        assertEquals(1, wrong.warnings().size());
+    }
+
+    @Test
+    void foodIsAListOfItems() {
+        VariantDefinition v = parser.parse(load("id: x\nentity: COW\nfood: [sweet_berries, TRIGO]"));
+        assertEquals(Set.of(org.bukkit.Material.SWEET_BERRIES), v.rules().food());
+        assertTrue(v.warnings().stream().anyMatch(w -> w.contains("TRIGO")), v.warnings().toString());
     }
 
     @Test

@@ -568,7 +568,112 @@ overhaul:
     soul_enderman:
       name: "&3Enderman de almas"
       hint: "En el valle de almas; no mires sus ojos azules."
+    highland_cow:
+      name: "&6Vaca de las cumbres"
+      hint: "En la taiga y las colinas ventosas; pelo hasta las pezuñas y cuernos anchos."
+    mountain_ram:
+      name: "&7Carnero montés"
+      hint: "En las colinas ventosas y los prados de altura; cuernos en espiral."
+    snow_grouse:
+      name: "&fUrogallo de nieve"
+      hint: "En la taiga nevada; plumón blanco hasta en las patas."
+    zebu_cow:
+      name: "&eCebú de sabana"
+      hint: "En las sabanas; lleva la joroba como una corona."
+    glow_mooshroom:
+      name: "&bChampivaca luminosa"
+      hint: "En los campos de champiñones; sus setas se ven de noche."
+    mud_pig:
+      name: "&6Cerdo de lodazal"
+      hint: "En los pantanos; tanto barro encima que le crecen juncos."
+    truffle_pig:
+      name: "&6Cerdo trufero"
+      hint: "En el bosque oscuro; su hocico largo encuentra lo que nadie ve."
+    blossom_sheep:
+      name: "&dOveja en flor"
+      hint: "Entre cerezos y flores; los pétalos se le quedan en la lana."
+    jungle_fowl:
+      name: "&aGallo de selva"
+      hint: "En las junglas; su cola larga asoma entre las hojas."
+    ice_goat:
+      name: "&bCabra glacial"
+      hint: "En los picos y laderas nevados; sus cuernos son de hielo."
+    dune_jerboa:
+      name: "&eJerbo de las dunas"
+      hint: "En el desierto; todo orejas y una cola con borla."
+    meadow_hare:
+      name: "&6Liebre de pradera"
+      hint: "En prados y bosques de flores; las patas más largas del campo."
+    iceberg_bear:
+      name: "&bOso de banquisa"
+      hint: "En los océanos helados y los picos de hielo; lleva un témpano a cuestas."
+    reef_turtle:
+      name: "&3Tortuga de arrecife"
+      hint: "En las playas; en su caparazón crece un arrecife."
+    ember_frog:
+      name: "&cRana de brasa"
+      hint: "En los manglares; la garganta le arde al croar."
+    geode_bat:
+      name: "&dMurciélago de geoda"
+      hint: "Bajo tierra, junto a la amatista; sus alas son de cristal."
+    abyssal_squid:
+      name: "&5Calamar abisal"
+      hint: "En los océanos profundos; dos brazos mucho más largos que el resto."
+    lantern_squid:
+      name: "&bCalamar farol"
+      hint: "En las cuevas con agua; trae su propio farol."
+    reef_dolphin:
+      name: "&3Delfín de arrecife"
+      hint: "En los océanos templados; motas naranjas en el lomo."
+    terracotta_armadillo:
+      name: "&6Armadillo de terracota"
+      hint: "En las badlands; su coraza tiene las mismas capas que la tierra."
+    ash_fox:
+      name: "&7Zorro ceniciento"
+      hint: "En arboledas y taigas nevadas; antifaz oscuro y pelaje de ceniza."
   material:
+    mobs_long_hair:
+      name: "&fPelo largo"
+    mobs_spiral_horn:
+      name: "&fCuerno en espiral"
+    mobs_snow_down:
+      name: "&fPlumón de nieve"
+    mobs_zebu_hide:
+      name: "&fCuero de cebú"
+    mobs_glow_cap:
+      name: "&fSombrero luminoso"
+    mobs_dried_mud:
+      name: "&fCostra de barro"
+    mobs_black_truffle:
+      name: "&fTrufa negra"
+    mobs_wool_petal:
+      name: "&fPétalo enredado"
+    mobs_tail_plume:
+      name: "&fPluma de cola"
+    mobs_ice_horn:
+      name: "&fCuerno de hielo"
+    mobs_tail_tuft:
+      name: "&fBorla de jerbo"
+    mobs_hare_sinew:
+      name: "&fTendón de liebre"
+    mobs_floe_shard:
+      name: "&fEsquirla de banquisa"
+    mobs_shell_coral:
+      name: "&fCoral de caparazón"
+    mobs_warm_mucus:
+      name: "&fBaba tibia"
+    mobs_wing_crystal:
+      name: "&fCristal de ala"
+    mobs_abyssal_ink:
+      name: "&fTinta abisal"
+    mobs_lantern_gland:
+      name: "&fGlándula de farol"
+    mobs_reef_scale:
+      name: "&fEscama de arrecife"
+    mobs_layered_scute:
+      name: "&fEscudo a capas"
+    mobs_ash_pelt:
+      name: "&fPiel cenicienta"
     mobs_ochre_fragment:
       name: "&fFragmento ocre"
     mobs_liana_fiber:

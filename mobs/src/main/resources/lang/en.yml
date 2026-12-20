@@ -566,7 +566,112 @@ overhaul:
     soul_enderman:
       name: "&3Soul Enderman"
       hint: "In the soul sand valley; do not look into its blue eyes."
+    highland_cow:
+      name: "&6Highland Cow"
+      hint: "In taigas and windswept hills; hair down to its hooves and wide horns."
+    mountain_ram:
+      name: "&7Mountain Ram"
+      hint: "In windswept hills and high meadows; spiral horns."
+    snow_grouse:
+      name: "&fSnow Grouse"
+      hint: "In snowy taigas; white down even on its feet."
+    zebu_cow:
+      name: "&eSavanna Zebu"
+      hint: "In savannas; it wears its hump like a crown."
+    glow_mooshroom:
+      name: "&bGlowing Mooshroom"
+      hint: "In mushroom fields; its caps show in the dark."
+    mud_pig:
+      name: "&6Mire Pig"
+      hint: "In swamps; caked in so much mud that reeds grow on it."
+    truffle_pig:
+      name: "&6Truffle Pig"
+      hint: "In dark forests; its long snout finds what nobody sees."
+    blossom_sheep:
+      name: "&dBlossom Sheep"
+      hint: "Among cherry trees and flowers; petals stick to its wool."
+    jungle_fowl:
+      name: "&aJungle Fowl"
+      hint: "In jungles; its long tail shows through the leaves."
+    ice_goat:
+      name: "&bGlacial Goat"
+      hint: "On snowy peaks and slopes; its horns are made of ice."
+    dune_jerboa:
+      name: "&eDune Jerboa"
+      hint: "In the desert; all ears and a tufted tail."
+    meadow_hare:
+      name: "&6Meadow Hare"
+      hint: "In meadows and flower forests; the longest legs around."
+    iceberg_bear:
+      name: "&bFloe Bear"
+      hint: "On frozen oceans and ice spikes; it carries an iceberg on its back."
+    reef_turtle:
+      name: "&3Reef Turtle"
+      hint: "On beaches; a reef grows on its shell."
+    ember_frog:
+      name: "&cEmber Frog"
+      hint: "In mangrove swamps; its throat glows as it croaks."
+    geode_bat:
+      name: "&dGeode Bat"
+      hint: "Underground, near amethyst; its wings are crystal."
+    abyssal_squid:
+      name: "&5Abyssal Squid"
+      hint: "In deep oceans; two arms far longer than the rest."
+    lantern_squid:
+      name: "&bLantern Squid"
+      hint: "In flooded caves; it brings its own lantern."
+    reef_dolphin:
+      name: "&3Reef Dolphin"
+      hint: "In warm oceans; orange flecks along its back."
+    terracotta_armadillo:
+      name: "&6Terracotta Armadillo"
+      hint: "In badlands; its shell has the same layers as the land."
+    ash_fox:
+      name: "&7Ashen Fox"
+      hint: "In groves and snowy taigas; dark mask and ashen coat."
   material:
+    mobs_long_hair:
+      name: "&fLong Hair"
+    mobs_spiral_horn:
+      name: "&fSpiral Horn"
+    mobs_snow_down:
+      name: "&fSnow Down"
+    mobs_zebu_hide:
+      name: "&fZebu Hide"
+    mobs_glow_cap:
+      name: "&fGlowing Cap"
+    mobs_dried_mud:
+      name: "&fMud Crust"
+    mobs_black_truffle:
+      name: "&fBlack Truffle"
+    mobs_wool_petal:
+      name: "&fTangled Petal"
+    mobs_tail_plume:
+      name: "&fTail Plume"
+    mobs_ice_horn:
+      name: "&fIce Horn"
+    mobs_tail_tuft:
+      name: "&fJerboa Tuft"
+    mobs_hare_sinew:
+      name: "&fHare Sinew"
+    mobs_floe_shard:
+      name: "&fFloe Shard"
+    mobs_shell_coral:
+      name: "&fShell Coral"
+    mobs_warm_mucus:
+      name: "&fWarm Mucus"
+    mobs_wing_crystal:
+      name: "&fWing Crystal"
+    mobs_abyssal_ink:
+      name: "&fAbyssal Ink"
+    mobs_lantern_gland:
+      name: "&fLantern Gland"
+    mobs_reef_scale:
+      name: "&fReef Scale"
+    mobs_layered_scute:
+      name: "&fLayered Scute"
+    mobs_ash_pelt:
+      name: "&fAshen Pelt"
     mobs_ochre_fragment:
       name: "&fOchre Fragment"
     mobs_liana_fiber:

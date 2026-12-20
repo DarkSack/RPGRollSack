@@ -15,11 +15,14 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
@@ -34,7 +37,9 @@ public final class VariantRuntime implements Listener {
     private final VariantApplier applier;
     private final SpawnCaps caps;
     private final Set<UUID> loaded = new HashSet<>();
-    private final Set<UUID> modeled = new HashSet<>();
+    /** Con el modelo puesto, y si es de un animal. */
+    private final Map<UUID, Boolean> modeled = new HashMap<>();
+    private BooleanSupplier protectRanching = () -> true;
     private Consumer<LivingEntity> trackHook = entity -> {
     };
     private BiConsumer<LivingEntity, Boolean> modelHook = (entity, modeled) -> {
@@ -46,13 +51,19 @@ public final class VariantRuntime implements Listener {
         this.caps = caps;
     }
 
+    /** {@code protect-ranching} de vanilla-entities.yml. */
+    public void protectRanching(BooleanSupplier protectRanching) {
+        this.protectRanching = protectRanching;
+    }
+
     /** Se llama al ponerle ({@code true}) o quitarle el modelo a una variante. */
     public void modelHook(BiConsumer<LivingEntity, Boolean> hook) {
         this.modelHook = hook;
     }
 
-    private void modeled(LivingEntity entity, boolean now) {
-        if (now ? modeled.add(entity.getUniqueId()) : modeled.remove(entity.getUniqueId())) {
+    private void modeled(LivingEntity entity, boolean now, boolean fauna) {
+        UUID id = entity.getUniqueId();
+        if (now ? modeled.put(id, fauna) == null : modeled.remove(id) != null) {
             modelHook.accept(entity, now);
         }
     }
@@ -73,27 +84,28 @@ public final class VariantRuntime implements Listener {
 
     /** UUID de las variantes con el modelo puesto (solo lectura). */
     public Set<UUID> modeled() {
-        return Collections.unmodifiableSet(modeled);
+        return Collections.unmodifiableSet(modeled.keySet());
     }
 
     /**
      * Pone el modelo de la variante si hay un jugador a {@code active-radius} y ninguno tiene ya
-     * {@code max-modeled-near-player} alrededor. Si no, se ve la criatura vanilla con su partícula de
-     * respaldo, y el ticker lo vuelve a intentar (también si FMM aún estaba arrancando).
+     * {@code max-modeled-near-player} alrededor (los animales tienen el suyo). Si no, se ve la criatura
+     * vanilla con su partícula de respaldo, y el ticker lo vuelve a intentar (también si FMM aún estaba arrancando).
      */
     public void attachModel(LivingEntity entity, VariantDefinition variant) {
 
         UUID id = entity.getUniqueId();
         String model = variant.model().modelEngineId();
 
-        if (model != null && !modeled.contains(id) && !roomForModel(entity)) {
+        if (model != null && !modeled.containsKey(id) && !roomForModel(entity, variant.fauna())) {
             ModelsIntegration.reveal(entity);
             return;
         }
-        modeled(entity, ModelsIntegration.ensureAttached(entity, model, null));
+        modeled(entity, ModelsIntegration.ensureAttached(entity, model,
+                variant.fauna() ? entity.customName() : null, variant.rules().babyScale()), variant.fauna());
     }
 
-    private boolean roomForModel(LivingEntity entity) {
+    private boolean roomForModel(LivingEntity entity, boolean fauna) {
 
         double radius = caps.settings().activeRadius();
         boolean seen = false;
@@ -103,10 +115,11 @@ public final class VariantRuntime implements Listener {
                 continue;
             }
             seen = true;
-            long around = modeled.stream().map(Bukkit::getEntity).filter(LivingEntity.class::isInstance)
+            long around = modeled.entrySet().stream().filter(e -> e.getValue() == fauna)
+                    .map(e -> Bukkit.getEntity(e.getKey())).filter(LivingEntity.class::isInstance)
                     .map(LivingEntity.class::cast).filter(ModelsIntegration::hasModel)
                     .filter(other -> within(player.getLocation(), other.getLocation(), radius)).count();
-            if (around >= caps.settings().maxModeledNearPlayer()) {
+            if (around >= caps.settings().limits(fauna).maxModeledNearPlayer()) {
                 return false;
             }
         }
@@ -141,13 +154,14 @@ public final class VariantRuntime implements Listener {
             return;
         }
 
+        if (releaseRanched(entity)) {
+            return;
+        }
+
         trackHook.accept(entity);
         Optional<VariantDefinition> variant = variants.get(id.get());
         if (variant.isEmpty()) {
-            applier.strip(entity);
-            loaded.remove(entity.getUniqueId());
-            modeled(entity, false);
-            caps.remove(entity.getUniqueId());
+            release(entity);
             return;
         }
 
@@ -155,8 +169,28 @@ public final class VariantRuntime implements Listener {
         loaded.add(entity.getUniqueId());
 
         Location at = entity.getLocation();
-        caps.add(entity.getUniqueId(), chunkKey(at), at.getWorld().getName(), variant.get().family(),
-                nearestPlayer(at));
+        caps.add(entity.getUniqueId(), variant.get().fauna(), chunkKey(at), at.getWorld().getName(),
+                variant.get().family(), nearestPlayer(at));
+    }
+
+    /**
+     * Un animal que pasó a ser de RPGRoll-Ranching deja de ser variante. Si ya llevaba el modelo de su raza,
+     * Ranching se lo vuelve a poner en su siguiente pasada.
+     */
+    public boolean releaseRanched(LivingEntity entity) {
+        if (!protectRanching.getAsBoolean() || !VariantEligibility.ranched(entity)) {
+            return false;
+        }
+        release(entity);
+        return true;
+    }
+
+    /** La deja vanilla y libera su hueco. */
+    public void release(LivingEntity entity) {
+        applier.strip(entity);
+        loaded.remove(entity.getUniqueId());
+        modeled(entity, false, false);
+        caps.remove(entity.getUniqueId());
     }
 
     /** Tras {@code /mobadmin reload}: revisa todas las variantes cargadas contra el contenido nuevo. */

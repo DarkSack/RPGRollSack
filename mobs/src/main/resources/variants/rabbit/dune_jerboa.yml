@@ -1,0 +1,16 @@
+id: dune_jerboa
+entity: RABBIT
+family: rabbit
+display-name: "&eJerbo de las dunas"
+conditions:
+  biomes: ["minecraft:desert"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL, CHUNK_GEN]
+loot-table: dune_jerboa_rewards
+replace-vanilla-loot: false
+model:
+  id: rpgroll_dune_jerboa
+  fallback-particle: WHITE_ASH
+bestiary:
+  rarity: uncommon

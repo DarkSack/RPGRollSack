@@ -1,0 +1,16 @@
+id: mud_pig
+entity: PIG
+family: pig
+display-name: "&6Cerdo de lodazal"
+conditions:
+  biomes: ["minecraft:swamp"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL, CHUNK_GEN]
+loot-table: mud_pig_rewards
+replace-vanilla-loot: false
+model:
+  id: rpgroll_mud_pig
+  fallback-particle: ASH
+bestiary:
+  rarity: uncommon

@@ -1,0 +1,16 @@
+id: jungle_fowl
+entity: CHICKEN
+family: chicken
+display-name: "&aGallo de selva"
+conditions:
+  biomes: ["minecraft:jungle", "minecraft:bamboo_jungle", "minecraft:sparse_jungle"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL, CHUNK_GEN]
+loot-table: jungle_fowl_rewards
+replace-vanilla-loot: false
+model:
+  id: rpgroll_jungle_fowl
+  fallback-particle: COMPOSTER
+bestiary:
+  rarity: uncommon

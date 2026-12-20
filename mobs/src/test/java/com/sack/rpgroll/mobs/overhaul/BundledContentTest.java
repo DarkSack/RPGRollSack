@@ -42,6 +42,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** El contenido que trae el jar se carga con los lectores reales y es coherente. */
@@ -102,8 +103,84 @@ class BundledContentTest {
                 Map.entry("spider", 6L), Map.entry("drowned", 3L), Map.entry("witch", 2L), Map.entry("enderman", 3L),
                 Map.entry("blaze", 2L), Map.entry("ghast", 2L), Map.entry("slime", 2L), Map.entry("magma_cube", 1L),
                 Map.entry("phantom", 2L), Map.entry("guardian", 1L), Map.entry("shulker", 1L), Map.entry("warden", 1L),
-                Map.entry("illager", 3L), Map.entry("piglin", 2L), Map.entry("hoglin", 1L)), families);
+                Map.entry("illager", 3L), Map.entry("piglin", 2L), Map.entry("hoglin", 1L), Map.entry("cow", 2L),
+                Map.entry("sheep", 2L), Map.entry("chicken", 2L), Map.entry("pig", 2L), Map.entry("goat", 1L),
+                Map.entry("rabbit", 2L), Map.entry("mooshroom", 1L), Map.entry("polar_bear", 1L), Map.entry("turtle", 1L),
+                Map.entry("frog", 1L), Map.entry("bat", 1L), Map.entry("squid", 1L), Map.entry("glow_squid", 1L),
+                Map.entry("dolphin", 1L), Map.entry("armadillo", 1L), Map.entry("fox", 1L)), families);
         assertEquals(VARIANTS.size(), VARIANTS.stream().map(VariantDefinition::id).distinct().count());
+    }
+
+    /** Si un hostil contara como animal, perdería sus habilidades al actualizar. */
+    @Test
+    void noHostileOfTheJarCountsAsFauna() {
+        Set<String> animals = Set.of("cow", "sheep", "chicken", "pig", "goat", "rabbit", "mooshroom", "polar_bear", "turtle",
+                "frog", "bat", "squid", "glow_squid", "dolphin", "armadillo", "fox");
+        assertEquals(animals, VARIANTS.stream().filter(VariantDefinition::fauna).map(VariantDefinition::family)
+                .collect(Collectors.toSet()));
+    }
+
+    /** Los stats y las habilidades de los animales vienen apagados: lo del jar no puede prometer lo que no hará. */
+    @Test
+    void faunaDoesNotPromiseMechanicsItDoesNotHave() throws Exception {
+        for (YamlConfiguration yaml : yamls("variants")) {
+            if (new VariantParser().parse(yaml).fauna()) {
+                for (String key : List.of("stats", "resistances", "weaknesses", "abilities", "skills", "traits", "hide",
+                        "food")) {
+                    assertTrue(!yaml.contains(key), yaml.getString("id") + " trae " + key);
+                }
+                assertTrue(!yaml.getBoolean("replace-vanilla-loot"), yaml.getString("id") + " quita la carne");
+            }
+        }
+    }
+
+    /** Sin bioma saldría en medio mundo; las de cueva dependen de la altura y de lo que tengan al lado. */
+    @Test
+    void everyLandAnimalHasItsBiome() {
+        for (VariantDefinition v : VARIANTS) {
+            if (v.fauna()) {
+                assertEquals(Set.of("geode_bat", "lantern_squid").contains(v.id()), v.conditions().biomes().isEmpty(), v.id());
+            }
+        }
+    }
+
+    @Test
+    void armadilloModelsCanRollUp() throws Exception {
+        for (VariantDefinition v : VARIANTS) {
+            if (v.entityType().equals("ARMADILLO")) {
+                assertTrue(animations(v).contains(v.rules().animation("rolled")), v.id() + " no se enrolla");
+            }
+        }
+    }
+
+    /** FreeMinecraftModels orienta los huesos {@code h_} con la mirada: colgado, la cabeza se quedaba derecha. */
+    @Test
+    void hangingBatsTurnTheirHeadToo() throws Exception {
+        for (VariantDefinition v : VARIANTS) {
+            if (v.entityType().equals("BAT")) {
+                String model = Files.readString(RESOURCES.resolve("models/" + v.model().modelEngineId() + ".bbmodel"));
+                assertFalse(model.contains("\"name\": \"h_") || model.contains("\"name\":\"h_"), v.id());
+            }
+        }
+    }
+
+    /** Una geoda cabe en una zona del sorteo por manada: cuatro de cada cinco no tendrían nunca su animal. */
+    @Test
+    void animalsTiedToABlockRollOneByOne() {
+        for (VariantDefinition v : VARIANTS) {
+            if (v.fauna() && !v.conditions().nearbyBlocks().isEmpty()) {
+                assertFalse(v.spawn().herd(), v.id() + " se sortea por zona");
+            }
+        }
+    }
+
+    @Test
+    void sheepModelsCanBeSheared() throws Exception {
+        for (VariantDefinition v : VARIANTS) {
+            if (v.entityType().equals("SHEEP")) {
+                assertTrue(animations(v).contains(v.rules().animation("sheared")), v.id() + " no pierde la lana");
+            }
+        }
     }
 
     /** Lo que de verdad usa el plugin: el rasgo con lo que cambie la variante. */
@@ -236,17 +313,20 @@ class BundledContentTest {
                 VARIANTS, biome -> true, attribute -> true));
     }
 
+    private static Set<String> animations(VariantDefinition v) throws IOException {
+        Path model = RESOURCES.resolve("models/" + v.model().modelEngineId() + ".bbmodel");
+        assertTrue(Files.isRegularFile(model), v.id() + " sin modelo: " + model);
+        Set<String> names = new HashSet<>();
+        JsonParser.parseString(Files.readString(model)).getAsJsonObject().getAsJsonArray("animations")
+                .forEach(a -> names.add(a.getAsJsonObject().get("name").getAsString()));
+        return names;
+    }
+
     /** Cada variante del jar trae su modelo, con las animaciones que pide el plugin. */
     @Test
     void modelsHaveTheirAnimations() throws Exception {
         for (VariantDefinition v : VARIANTS) {
-            Path model = RESOURCES.resolve("models/" + v.model().modelEngineId() + ".bbmodel");
-            assertTrue(Files.isRegularFile(model), v.id() + " sin modelo: " + model);
-
-            Set<String> names = new HashSet<>();
-            JsonParser.parseString(Files.readString(model)).getAsJsonObject().getAsJsonArray("animations")
-                    .forEach(a -> names.add(a.getAsJsonObject().get("name").getAsString()));
-
+            Set<String> names = animations(v);
             Set<String> wanted = new HashSet<>(Set.of("idle", "walk", "death"));
             wanted.add(v.rules().animation(v.entityType().equals("CREEPER") ? "fuse" : "attack"));
             HideSettings hide = hide(v);
@@ -257,6 +337,18 @@ class BundledContentTest {
                 wanted.add(hide.reveal().animation());
             }
             assertTrue(names.containsAll(wanted), v.id() + " pide " + wanted + " y su modelo trae " + names);
+        }
+    }
+
+    /** Sin {@code wool-bones} el tinte no se vería; y un hueso mal escrito no avisa. */
+    @Test
+    void sheepModelsTakeTheDye() throws Exception {
+        for (VariantDefinition v : VARIANTS) {
+            if (v.entityType().equals("SHEEP")) {
+                String model = Files.readString(RESOURCES.resolve("models/" + v.model().modelEngineId() + ".bbmodel"));
+                assertTrue(!v.rules().woolBones().isEmpty() && v.rules().woolBones().stream()
+                        .allMatch(bone -> model.contains("\"name\": \"" + bone + "\"")), v.id());
+            }
         }
     }
 
@@ -287,7 +379,8 @@ class BundledContentTest {
         List<String> entities = new ArrayList<>();
         for (Path file : List.of(RESOURCES.resolve("variants/_plantilla_zombi.yml"),
                 RESOURCES.resolve("variants/_plantilla_esqueleto.yml"),
-                RESOURCES.resolve("variants/_plantilla_camuflado.yml"))) {
+                RESOURCES.resolve("variants/_plantilla_camuflado.yml"),
+                RESOURCES.resolve("variants/_plantilla_animal.yml"))) {
             YamlConfiguration yaml = new YamlConfiguration();
             yaml.loadFromString(Files.readString(file));
             VariantDefinition v = new VariantParser().parse(yaml);
@@ -296,6 +389,6 @@ class BundledContentTest {
             assertTrue(TRAITS.keySet().containsAll(v.traits()), v.id() + ": " + v.traits());
             assertTrue(BEHAVIORS.keySet().containsAll(v.abilities()), v.id() + ": " + v.abilities());
         }
-        assertEquals(List.of("ZOMBIE", "SKELETON", "HUSK"), entities);
+        assertEquals(List.of("ZOMBIE", "SKELETON", "HUSK", "COW"), entities);
     }
 }

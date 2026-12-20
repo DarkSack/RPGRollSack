@@ -1,0 +1,16 @@
+id: iceberg_bear
+entity: POLAR_BEAR
+family: polar_bear
+display-name: "&bOso de banquisa"
+conditions:
+  biomes: ["minecraft:frozen_ocean", "minecraft:deep_frozen_ocean", "minecraft:ice_spikes"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL, CHUNK_GEN]
+loot-table: iceberg_bear_rewards
+replace-vanilla-loot: false
+model:
+  id: rpgroll_iceberg_bear
+  fallback-particle: SNOWFLAKE
+bestiary:
+  rarity: uncommon

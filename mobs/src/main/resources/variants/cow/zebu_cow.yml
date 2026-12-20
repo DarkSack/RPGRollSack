@@ -1,0 +1,16 @@
+id: zebu_cow
+entity: COW
+family: cow
+display-name: "&eCebú de sabana"
+conditions:
+  biomes: ["minecraft:savanna", "minecraft:savanna_plateau", "minecraft:windswept_savanna"]
+spawn:
+  replacement_chance: 0.25
+  reasons: [NATURAL, CHUNK_GEN]
+loot-table: zebu_cow_rewards
+replace-vanilla-loot: false
+model:
+  id: rpgroll_zebu_cow
+  fallback-particle: WHITE_ASH
+bestiary:
+  rarity: uncommon
