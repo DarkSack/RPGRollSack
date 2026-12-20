@@ -8,6 +8,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.sack.rpgroll.traders.fakes.Shop;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.traders.fakes.Fixtures;
 import com.sack.rpgroll.traders.trade.TradeTransactionService;
@@ -47,7 +48,7 @@ class LeftClickOnlyTest {
         TradersServices services = new TradersServices(null, null, null, mock(PricingService.class),
                 new StockService(new MemoryTradeStore(), clock, Duration.ofSeconds(15), java.time.ZoneOffset.UTC),
                 new QuoteBook(clock, Duration.ofSeconds(30)), transactions, null, null, null, lang, null, null, null, null,
-                Runnable::run);
+                new Shop().reputation, Runnable::run);
         try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
             bukkit.when(() -> Bukkit.createInventory(any(InventoryHolder.class), anyInt(), any(Component.class)))
                     .thenReturn(mock(Inventory.class));

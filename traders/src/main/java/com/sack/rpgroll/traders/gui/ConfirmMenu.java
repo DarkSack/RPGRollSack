@@ -80,7 +80,7 @@ public final class ConfirmMenu extends InventoryGUI {
     /** Elige cuántas veces: nuevo presupuesto y nueva reserva. */
     void select(int wanted) {
         times = Math.max(1, wanted);
-        price = s.pricing().price(visit, trade, TradersServices.customer(player));
+        price = s.pricing().price(visit, trade, s.customer(player, visit.trader()));
         quote = s.quotes().issue(player.getUniqueId(), visit.trader().id(), trade.id(), times, price.orElse(0));
         reserved = s.stock().reserve(visit, trade, player.getUniqueId(), times).isPresent();
     }
@@ -112,7 +112,7 @@ public final class ConfirmMenu extends InventoryGUI {
     public void build() {
         clear();
         OfferView offer = new OfferView(trade, OfferState.AVAILABLE, price, 0, Optional.empty(),
-                s.pricing().special(visit.trader(), trade));
+                s.pricing().special(visit.trader(), trade), List.of());
         List<Component> lore = new ArrayList<>(MenuIcons.terms(s, offer, times));
         lore.add(s.lang().component("confirm.times", "times", times));
         if (!reserved) {
@@ -161,7 +161,7 @@ public final class ConfirmMenu extends InventoryGUI {
         UUID id = quote.id();
         quote = null;
         TradeOutcome outcome = s.transactions().execute(new TradeRequest(visit, trade,
-                TradersServices.customer(player), id, new PlayerTradeInventory(player, s.matcher())));
+                s.customer(player, visit.trader()), id, new PlayerTradeInventory(player, s.matcher())));
         s.lang().send(player, "outcome." + outcome.name().toLowerCase(Locale.ROOT));
         if (outcome == TradeOutcome.PRICE_CHANGED || outcome == TradeOutcome.QUOTE_INVALID) {
             rebuild(times);
@@ -173,6 +173,10 @@ public final class ConfirmMenu extends InventoryGUI {
     private void back() {
         OPEN.remove(player.getUniqueId());
         s.stock().release(player.getUniqueId());
+        if (s.reputation().closed(player.getUniqueId(), visit.trader())) {
+            close(); // se volvió hostil con el menú abierto
+            return;
+        }
         new ShopMenu(player, s, visit, 0).open();
     }
 }

@@ -5,7 +5,9 @@ import com.sack.rpgroll.traders.model.ItemRef;
 import com.sack.rpgroll.traders.model.ItemStackDef;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.reputation.Target;
 import com.sack.rpgroll.traders.trade.OfferView;
+import com.sack.rpgroll.traders.trade.TradeNeed;
 import com.sack.rpgroll.util.ComponentUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -104,6 +106,24 @@ final class MenuIcons {
                 trade.direction() == Direction.SELL_TO_PLAYER ? "shop.special" : "shop.special_sell",
                 "percent", Math.round(special.discount() * 100), "time", time(special.until()))));
         return lore;
+    }
+
+    /** Lo que le falta al jugador, dicho para él. */
+    static Component need(TradersServices s, TraderDef trader, TradeNeed need) {
+        return switch (need.kind()) {
+            case REPUTATION -> level(s, Target.trader(trader.id()), need.detail());
+            case FACTION_REPUTATION -> s.registry().factionOf(trader)
+                    .map(f -> level(s, Target.faction(f.id()), need.detail()))
+                    .orElseGet(() -> s.lang().component("shop.broken"));
+            case PERMISSION -> s.lang().component("shop.needs_permission");
+            case CLOSED -> s.lang().component("shop.hostile");
+        };
+    }
+
+    /** Un nivel que no existe no lo puede cumplir nadie: es cosa del admin, no del jugador. */
+    private static Component level(TradersServices s, Target target, String id) {
+        return s.reputation().named(id).map(l -> s.lang().component("shop.needs_reputation", "level", l.name(),
+                "target", s.name(target))).orElseGet(() -> s.lang().component("shop.broken"));
     }
 
     /** Añade líneas tras el lore que ya tenga el ítem (la rareza de RPGRoll-Items, por ejemplo). */

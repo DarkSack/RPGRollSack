@@ -55,7 +55,7 @@ class TradersCommandTest {
                     Fixtures.trade("farmer_wheat")), () -> List.of(Fixtures.faction("gremio_subterraneo")),
             Logger.getAnonymousLogger());
     final TradersServices services = new TradersServices(registry, null, null, null, stock, null, null, null, null, null, lang,
-            store, null, spawns, audit, Runnable::run);
+            store, null, spawns, audit, null, Runnable::run);
     final TradersCommand.Menus menus = mock(TradersCommand.Menus.class);
     final Player bob = mock(Player.class);
     final TradersCommand command = new TradersCommand(services, () -> { }, menus,

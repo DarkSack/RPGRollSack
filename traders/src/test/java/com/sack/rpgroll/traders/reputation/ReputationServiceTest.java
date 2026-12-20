@@ -225,4 +225,13 @@ class ReputationServiceTest {
         assertEquals(GUILD, service.target("gremio_subterraneo").orElseThrow());
         assertTrue(service.target("nadie").isEmpty());
     }
+
+    @Test
+    void theLevelWithTheTraderGivesItsDiscount() {
+        assertEquals(0, service.discount(ANA, goblin));
+        service.set(ANA, GUILD, 600);
+        assertEquals(0, service.discount(ANA, goblin)); // el de la facción va aparte
+        service.set(ANA, GOBLIN, 200);
+        assertEquals(0.04, service.discount(ANA, goblin));
+    }
 }

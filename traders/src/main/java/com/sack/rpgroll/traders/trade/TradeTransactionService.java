@@ -14,6 +14,7 @@ import com.sack.rpgroll.traders.model.TraderVisit;
 import com.sack.rpgroll.traders.pricing.PricingService;
 import com.sack.rpgroll.traders.pricing.Quote;
 import com.sack.rpgroll.traders.pricing.QuoteBook;
+import com.sack.rpgroll.traders.reputation.ReputationService;
 import com.sack.rpgroll.traders.stock.StockService;
 import com.sack.rpgroll.traders.storage.JournalRow;
 import com.sack.rpgroll.traders.storage.JournalState;
@@ -46,6 +47,7 @@ public final class TradeTransactionService {
     private final StockService stock;
     private final TradeEngine engine;
     private final PricingService pricing;
+    private final ReputationService reputation;
     private final QuoteBook quotes;
     private CurrencyAdapter currency;
     private final ItemFactory items;
@@ -57,12 +59,13 @@ public final class TradeTransactionService {
 
     /** @param quoteTolerance cuánto puede moverse el precio desde que se vio, en fracción (0.02 = 2 %) */
     public TradeTransactionService(TradeStore store, StockService stock, TradeEngine engine, PricingService pricing,
-                                   QuoteBook quotes, CurrencyAdapter currency, ItemFactory items, ItemCodec codec,
+                                   ReputationService reputation, QuoteBook quotes, CurrencyAdapter currency, ItemFactory items, ItemCodec codec,
                                    Clock clock, double quoteTolerance) {
         this.store = store;
         this.stock = stock;
         this.engine = engine;
         this.pricing = pricing;
+        this.reputation = reputation;
         this.quotes = quotes;
         this.currency = currency;
         this.items = items;
@@ -101,6 +104,9 @@ public final class TradeTransactionService {
             if (!engine.offered(req.visit(), req.trade())) {
                 return TradeOutcome.NOT_OFFERED;
             }
+            if (!engine.missing(req.visit(), req.trade(), player).isEmpty()) {
+                return TradeOutcome.LOCKED;
+            }
             // Se cobra lo que vio el jugador; el precio de ahora solo dice si sigue valiendo.
             double price = quote.get().unitPrice();
             if (req.trade().price() != null) {
@@ -118,7 +124,7 @@ public final class TradeTransactionService {
                 outcome = once(req, price);
                 done += outcome == TradeOutcome.SUCCESS || outcome == TradeOutcome.MAILED ? 1 : 0;
             }
-            record(req, done);
+            record(req, price, done);
             return outcome;
         } finally {
             inFlight.remove(player);
@@ -126,12 +132,20 @@ public final class TradeTransactionService {
         }
     }
 
-    /** La demanda, una vez por operación. Lo cobrado y entregado ya está: si esto falla, no se toca. */
-    private void record(TradeRequest req, int done) {
+    /** La demanda y la reputación, una vez por operación. Lo cobrado y entregado ya está: si esto falla, no se toca. */
+    private void record(TradeRequest req, double price, int done) {
+        if (done == 0) {
+            return;
+        }
         try {
             pricing.record(req.visit().trader(), req.trade(), done);
         } catch (RuntimeException e) {
             LOG.log(Level.WARNING, "No se pudo apuntar la demanda de " + req.trade().id(), e);
+        }
+        try {
+            reputation.traded(req.customer().id(), req.visit().trader(), req.trade(), price, done);
+        } catch (RuntimeException e) {
+            LOG.log(Level.WARNING, "No se pudo apuntar la reputación de " + req.trade().id(), e);
         }
     }
 

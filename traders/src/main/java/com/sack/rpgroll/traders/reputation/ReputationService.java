@@ -100,10 +100,29 @@ public final class ReputationService {
         return settings.get().levelAt(points(player, target));
     }
 
+    /** ¿Tiene ese nivel o uno mejor? Con algo que no existe (el nivel, el comerciante o la facción), nunca. */
+    public boolean atLeast(UUID player, Target target, String level) {
+        return exists(target) && settings.get().atLeast(points(player, target), level);
+    }
+
+    private boolean exists(Target target) {
+        return target(target.id()).filter(target::equals).isPresent();
+    }
+
+    /** El de su nivel con el comerciante, sin contar a la facción. */
+    public double discount(UUID player, TraderDef trader) {
+        return level(player, Target.trader(trader.id())).discount();
+    }
+
+    /** El nivel con ese id. */
+    public Optional<Level> named(String id) {
+        return settings.get().level(id);
+    }
+
     /** Todos los que conoce, menos los que ya no están en el contenido. */
     public List<Standing> standings(UUID player) {
         return rows.getOrDefault(player, Map.of()).keySet().stream()
-                .filter(t -> target(t.id()).filter(t::equals).isPresent())
+                .filter(this::exists)
                 .map(t -> new Standing(t, points(player, t), level(player, t))).toList();
     }
 

@@ -7,10 +7,14 @@ import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.item.ItemMatcher;
 import com.sack.rpgroll.traders.item.PlayerTradeInventory;
+import com.sack.rpgroll.traders.model.FactionDef;
+import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.pricing.Customer;
 import com.sack.rpgroll.traders.pricing.PricingService;
 import com.sack.rpgroll.traders.pricing.QuoteBook;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
+import com.sack.rpgroll.traders.reputation.ReputationService;
+import com.sack.rpgroll.traders.reputation.Target;
 import com.sack.rpgroll.traders.spawn.TraderSpawnService;
 import com.sack.rpgroll.traders.stock.StockService;
 import com.sack.rpgroll.traders.storage.TradeStore;
@@ -34,13 +38,20 @@ public record TradersServices(TraderRegistry registry, TradeEngine engine, Offer
                               TradeTransactionService transactions, Mailbox mailbox, ItemMatcher matcher,
                               ItemFactory items, LangManager lang, TradeStore store,
                               Supplier<CurrencyAdapter> currency, TraderSpawnService spawns, ArbitrageAudit audit,
-                              Executor main) {
+                              ReputationService reputation, Executor main) {
 
     private static final Logger LOG = Logger.getLogger("RPGRoll-Traders");
 
-    /** El jugador, con su descuento (carisma) y el sitio donde está. */
-    public static Customer customer(Player player) {
-        return new Customer(player.getUniqueId(), Prices.discount(player, null), player.getLocation());
+    /** El jugador, con su descuento (trato con el comerciante y carisma) y el sitio donde está. */
+    public Customer customer(Player player, TraderDef trader) {
+        return new Customer(player.getUniqueId(), reputation.discount(player.getUniqueId(), trader)
+                + Prices.discount(player, null), player.getLocation());
+    }
+
+    /** El nombre con sus colores; el id si ya no existe. */
+    public String name(Target target) {
+        return (target.kind() == Target.Kind.TRADER ? registry.trader(target.id()).map(TraderDef::displayName)
+                : registry.faction(target.id()).map(FactionDef::displayName)).orElse(target.id());
     }
 
     /** Cuando responda la base de datos, sigue en el hilo principal; si falla, lo apunta y avisa a {@code who}. */

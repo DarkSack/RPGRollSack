@@ -3,6 +3,7 @@ package com.sack.rpgroll.traders.trade;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sack.rpgroll.traders.reputation.Target;
 import com.sack.rpgroll.traders.model.Requirement;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.currency.NoCurrency;
@@ -117,5 +118,84 @@ class TradeEngineTest {
             shop.clock.advance(Duration.ofHours(1));
         }
         assertEquals(2, seen.size());
+    }
+
+    static TradeDef asking(Requirement requires, TradeKind kind) {
+        TradeDef t = Fixtures.trade("cave_goblin_iron");
+        return new TradeDef(t.id(), t.direction(), t.costs(), t.result(), t.maxUses(), t.rarity(), kind, null, null,
+                null, requires, Map.of());
+    }
+
+    static final Target GOBLIN = Target.trader("cave_goblin");
+    static final Target GUILD = Target.faction("gremio_subterraneo");
+
+    @Test
+    void aLevelOpensATrade() {
+        shop.put(asking(new Requirement("neutral", null, null), TradeKind.REPEATABLE));
+        OfferView offer = offers(new FakeCurrency(), "cave_goblin").get(0);
+        assertEquals(OfferState.LOCKED, offer.state());
+        assertEquals(List.of(new TradeNeed(TradeNeed.Kind.REPUTATION, "neutral")), offer.missing());
+        shop.reputation.set(player, GOBLIN, 50);
+        offer = offers(new FakeCurrency(), "cave_goblin").get(0);
+        assertEquals(OfferState.AVAILABLE, offer.state());
+        assertEquals(List.of(), offer.missing());
+    }
+
+    @Test
+    void theFactionAndThePermissionCountToo() {
+        TradeDef t = asking(new Requirement(null, "known", "vip"), TradeKind.REPEATABLE);
+        shop.put(t);
+        assertEquals(List.of(new TradeNeed(TradeNeed.Kind.FACTION_REPUTATION, "known"),
+                        new TradeNeed(TradeNeed.Kind.PERMISSION, "vip")),
+                shop.engine(new FakeCurrency()).missing(visit("cave_goblin"), t, player));
+        shop.permissions.add("vip");
+        shop.reputation.set(player, GUILD, 200);
+        assertEquals(List.of(), shop.engine(new FakeCurrency()).missing(visit("cave_goblin"), t, player));
+        // La herrera no tiene facción: nadie puede cumplirlo con ella.
+        assertEquals(1, shop.engine(new FakeCurrency()).missing(visit("blacksmith"), t, player).size());
+    }
+
+    /** Borrar un nivel de reputation.yml no abre a todos lo que lo pedía. */
+    @Test
+    void aLevelThatDoesNotExistLocksForEveryone() {
+        shop.put(asking(new Requirement("borrado", null, null), TradeKind.REPEATABLE));
+        shop.reputation.set(player, GOBLIN, 10_000);
+        assertEquals(OfferState.LOCKED, offers(new FakeCurrency(), "cave_goblin").get(0).state());
+    }
+
+    @Test
+    void unlockableIsHiddenUntilItIsMet() {
+        shop.put(asking(new Requirement("neutral", null, null), TradeKind.UNLOCKABLE));
+        assertEquals(List.of(), offers(new FakeCurrency(), "cave_goblin"));
+        shop.reputation.set(player, GOBLIN, 50);
+        assertEquals(1, offers(new FakeCurrency(), "cave_goblin").size());
+        shop.put(asking(Requirement.NONE, TradeKind.UNLOCKABLE));
+        shop.reputation.set(player, GOBLIN, 0);
+        assertEquals(1, offers(new FakeCurrency(), "cave_goblin").size());
+    }
+
+    @Test
+    void lockedBeatsSoldOut() {
+        shop.put(asking(new Requirement("neutral", null, null), TradeKind.REPEATABLE));
+        shop.stock.consume(visit("cave_goblin"), shop.registry.trade("cave_goblin_iron").orElseThrow(), player, 5);
+        assertEquals(OfferState.LOCKED, offers(new FakeCurrency(), "cave_goblin").get(0).state());
+    }
+
+    @Test
+    void brokenBeatsLocked() {
+        TradeDef broken = new TradeDef("broken", Direction.SELL_TO_PLAYER,
+                List.of(new ItemStackDef(ItemRef.parse("dirt"), 1)),
+                List.of(new ItemStackDef(ItemRef.parse("mueble:no_existe"), 1)), 0, "common", TradeKind.REPEATABLE,
+                null, null, null, new Requirement("neutral", null, null), Map.of());
+        shop.put(broken).put(rotating(broken));
+        assertEquals(OfferState.BROKEN, offers(new FakeCurrency(), "x").get(0).state());
+    }
+
+    @Test
+    void hostileLocksEverything() {
+        shop.reputation.set(player, GUILD, -200);
+        assertEquals(List.of(new TradeNeed(TradeNeed.Kind.CLOSED, "")),
+                offers(new FakeCurrency(), "cave_goblin").get(0).missing());
+        assertEquals(OfferState.AVAILABLE, offers(new FakeCurrency(), "blacksmith").get(0).state());
     }
 }

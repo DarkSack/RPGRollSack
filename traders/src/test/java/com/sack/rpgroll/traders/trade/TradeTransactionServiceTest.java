@@ -3,6 +3,7 @@ package com.sack.rpgroll.traders.trade;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sack.rpgroll.traders.reputation.Target;
 import java.util.Map;
 import com.sack.rpgroll.traders.model.Requirement;
 import com.sack.rpgroll.traders.currency.CurrencyResult;
@@ -367,5 +368,61 @@ class TradeTransactionServiceTest {
         assertEquals(940.0, money.of(player));
         assertEquals(2, inv.get("iron_pickaxe"));
         org.mockito.Mockito.verify(broken).record(pickaxeAt(30).price(), pickaxe.direction(), 2);
+    }
+
+    static final Target GOBLIN = Target.trader("cave_goblin");
+    static final Target SMITH = Target.trader("blacksmith");
+
+    /** El menú estaba abierto cuando dejó de cumplirlo: no se cobra nada y la reserva se suelta. */
+    @Test
+    void losingTheLevelBeforeConfirmingChargesNothing() {
+        TradeDef asking = new TradeDef(iron.id(), iron.direction(), iron.costs(), iron.result(), 5, iron.rarity(),
+                iron.kind(), null, null, null, new Requirement("neutral", null, null), Map.of());
+        shop.put(asking);
+        inv.with("raw_iron", 8);
+        shop.reputation.set(player, GOBLIN, 50);
+        stock.reserve(new TraderVisit(goblin, null), asking, player, 1);
+        UUID q = quotes.issue(player, goblin.id(), asking.id(), 1, 0).id();
+        shop.reputation.set(player, GOBLIN, 49);
+        assertEquals(TradeOutcome.LOCKED, service.execute(request(goblin, asking, q)));
+        assertEquals(8, inv.get("raw_iron"));
+        assertTrue(store.journal.isEmpty());
+        shop.reputation.set(player, GOBLIN, 50);
+        assertEquals(TradeOutcome.SUCCESS, trade(goblin, asking, 1, 0));
+    }
+
+    @Test
+    void theHostileDoNotTrade() {
+        inv.with("raw_iron", 16);
+        shop.reputation.set(player, GOBLIN, -101);
+        assertEquals(TradeOutcome.LOCKED, trade(goblin, iron, 1, 0));
+        shop.reputation.set(player, GOBLIN, 0);
+        shop.reputation.set(player, Target.faction("gremio_subterraneo"), -101);
+        assertEquals(TradeOutcome.LOCKED, trade(goblin, iron, 1, 0));
+        assertEquals(16, inv.get("raw_iron"));
+    }
+
+    @Test
+    void whatWasDoneGivesReputation() {
+        money.balance.put(player, 100.0);
+        assertEquals(TradeOutcome.INSUFFICIENT_FUNDS, trade(smith, pickaxeAt(30), 5, 30));
+        assertEquals(3 * 1.6, shop.reputation.points(player, SMITH), 1e-9); // las tres que se hicieron
+        assertEquals(1, store.reputation.size());
+        store.demand.clear(); // si no, el precio ya sería otro
+        shop.demand.load();
+        money.balance.put(player, 100.0);
+        money.forced = CurrencyResult.UNAVAILABLE;
+        assertEquals(TradeOutcome.ECONOMY_UNAVAILABLE, trade(smith, pickaxeAt(30), 1, 30));
+        assertEquals(3 * 1.6, shop.reputation.points(player, SMITH), 1e-9);
+    }
+
+    @Test
+    void failingToRecordReputationDoesNotBreakTheSale() {
+        inv.with("raw_iron", 8);
+        shop.reputation.set(player, GOBLIN, 49.5);
+        shop.levelChanges = List.of(); // avisar del cambio de nivel lanzará una excepción
+        assertEquals(TradeOutcome.SUCCESS, trade(goblin, iron, 1, 0));
+        assertEquals(JournalState.COMMITTED, onlyRow().state());
+        assertEquals(2, inv.get("emerald"));
     }
 }

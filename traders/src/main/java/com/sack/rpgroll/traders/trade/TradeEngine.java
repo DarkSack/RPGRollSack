@@ -4,10 +4,15 @@ import com.sack.rpgroll.traders.arbitrage.TradeEdges;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.model.ItemStackDef;
+import com.sack.rpgroll.traders.model.Requirement;
 import com.sack.rpgroll.traders.model.TradeDef;
+import com.sack.rpgroll.traders.model.TradeKind;
+import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.model.TraderVisit;
 import com.sack.rpgroll.traders.pricing.Customer;
 import com.sack.rpgroll.traders.pricing.PricingService;
+import com.sack.rpgroll.traders.reputation.ReputationService;
+import com.sack.rpgroll.traders.reputation.Target;
 import com.sack.rpgroll.traders.stock.StockService;
 
 import java.util.ArrayList;
@@ -15,6 +20,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.OptionalDouble;
 import java.util.Set;
+import java.util.UUID;
+import java.util.function.BiPredicate;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
@@ -28,19 +35,26 @@ public final class TradeEngine {
     private final Supplier<CurrencyAdapter> currency;
     private final ItemFactory items;
     private final Supplier<Set<String>> disabled;
+    private final ReputationService reputation;
+    private final BiPredicate<UUID, String> permission;
     private final Logger log;
     private final Set<String> warned = new HashSet<>();
 
-    /** @param disabled claves {@code comerciante/intercambio} que cortó la auditoría de arbitraje */
+    /**
+     * @param disabled claves {@code comerciante/intercambio} que cortó la auditoría de arbitraje
+     * @param permission ¿tiene el jugador ese permiso?
+     */
     public TradeEngine(OfferSchedule schedule, PricingService pricing, StockService stock,
                        Supplier<CurrencyAdapter> currency, ItemFactory items, Supplier<Set<String>> disabled,
-                       Logger log) {
+                       ReputationService reputation, BiPredicate<UUID, String> permission, Logger log) {
         this.schedule = schedule;
         this.pricing = pricing;
         this.stock = stock;
         this.currency = currency;
         this.items = items;
         this.disabled = disabled;
+        this.reputation = reputation;
+        this.permission = permission;
         this.log = log;
     }
 
@@ -49,9 +63,15 @@ public final class TradeEngine {
         for (TradeDef trade : schedule.trades(visit.trader())) {
             int remaining = stock.remaining(visit, trade, customer.id());
             OptionalDouble price = pricing.price(visit, trade, customer);
+            List<TradeNeed> missing = missing(visit, trade, customer.id());
+            if (trade.kind() == TradeKind.UNLOCKABLE && !missing.isEmpty()) {
+                continue;
+            }
             OfferState state;
             if (disabled(visit, trade) || broken(trade) || trade.price() != null && price.isEmpty()) {
                 state = OfferState.BROKEN;
+            } else if (!missing.isEmpty()) {
+                state = OfferState.LOCKED;
             } else if (price.orElse(0) > 0 && !currency.get().available()) {
                 state = OfferState.NO_CURRENCY;
             } else if (remaining < 1) {
@@ -60,7 +80,7 @@ public final class TradeEngine {
                 state = OfferState.AVAILABLE;
             }
             out.add(new OfferView(trade, state, price, remaining,
-                    stock.restockAt(visit, trade, customer.id()), pricing.special(visit.trader(), trade)));
+                    stock.restockAt(visit, trade, customer.id()), pricing.special(visit.trader(), trade), missing));
         }
         return out;
     }
@@ -68,6 +88,27 @@ public final class TradeEngine {
     /** ¿Sigue ese comerciante ofreciendo ese intercambio, tal cual? No, si la rotación cambió, se recargó el YAML o se cortó. */
     public boolean offered(TraderVisit visit, TradeDef trade) {
         return schedule.trades(visit.trader()).contains(trade) && !disabled(visit, trade);
+    }
+
+    /** Lo que le falta al jugador para este intercambio; vacía = puede. Un nivel que no existe le falta a todos. */
+    public List<TradeNeed> missing(TraderVisit visit, TradeDef trade, UUID player) {
+        TraderDef trader = visit.trader();
+        if (reputation.closed(player, trader)) {
+            return List.of(new TradeNeed(TradeNeed.Kind.CLOSED, ""));
+        }
+        Requirement r = trade.requires();
+        List<TradeNeed> out = new ArrayList<>();
+        if (r.reputation() != null && !reputation.atLeast(player, Target.trader(trader.id()), r.reputation())) {
+            out.add(new TradeNeed(TradeNeed.Kind.REPUTATION, r.reputation()));
+        }
+        if (r.factionReputation() != null && (trader.faction() == null
+                || !reputation.atLeast(player, Target.faction(trader.faction()), r.factionReputation()))) {
+            out.add(new TradeNeed(TradeNeed.Kind.FACTION_REPUTATION, r.factionReputation()));
+        }
+        if (r.permission() != null && !permission.test(player, r.permission())) {
+            out.add(new TradeNeed(TradeNeed.Kind.PERMISSION, r.permission()));
+        }
+        return out;
     }
 
     private boolean disabled(TraderVisit visit, TradeDef trade) {

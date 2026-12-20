@@ -1,6 +1,5 @@
 package com.sack.rpgroll.traders.listener;
 
-import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.traders.body.BodyMark;
 import com.sack.rpgroll.traders.model.TraderVisit;
 import com.sack.rpgroll.traders.spawn.TraderSpawnService;
@@ -26,13 +25,11 @@ import org.bukkit.inventory.EquipmentSlot;
 
 import java.time.Clock;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
 
-/** Un clic en el cuerpo, izquierdo o derecho, abre la tienda; y al cuerpo no le pasa nada más. */
+/** Un clic en el cuerpo, izquierdo o derecho, es entrar en la tienda; y al cuerpo no le pasa nada más. */
 public final class TraderBodyListener implements Listener {
 
     /** Un clic puede llegar por varios eventos (las dos manos, el modelo y su entidad). */
@@ -40,15 +37,12 @@ public final class TraderBodyListener implements Listener {
 
     private final TraderSpawnService spawns;
     private final BiConsumer<Player, TraderVisit> open;
-    private final LangManager lang;
     private final Clock clock;
     private final Map<UUID, Long> lastClick = new HashMap<>();
 
-    public TraderBodyListener(TraderSpawnService spawns, BiConsumer<Player, TraderVisit> open, LangManager lang,
-                              Clock clock) {
+    public TraderBodyListener(TraderSpawnService spawns, BiConsumer<Player, TraderVisit> open, Clock clock) {
         this.spawns = spawns;
         this.open = open;
-        this.lang = lang;
         this.clock = clock;
     }
 
@@ -144,14 +138,6 @@ public final class TraderBodyListener implements Listener {
         }
         lastClick.put(player.getUniqueId(), now);
         UUID instance = BodyMark.of(body).orElseThrow();
-        spawns.traderOf(instance).ifPresent(trader -> {
-            List<String> greet = trader.dialogue().getOrDefault("greet", List.of());
-            if (!greet.isEmpty()) {
-                lang.send(player, "trader.says", "trader", trader.displayName(), "line",
-                        greet.get(ThreadLocalRandom.current().nextInt(greet.size()))
-                                .replace("{player}", player.getName()));
-            }
-            open.accept(player, new TraderVisit(trader, instance));
-        });
+        spawns.traderOf(instance).ifPresent(trader -> open.accept(player, new TraderVisit(trader, instance)));
     }
 }

@@ -1,5 +1,6 @@
 package com.sack.rpgroll.traders.fakes;
 
+import java.util.HashSet;
 import java.util.ArrayList;
 import com.sack.rpgroll.traders.reputation.ReputationService;
 import com.sack.rpgroll.traders.registry.ReputationSettings;
@@ -44,7 +45,9 @@ public final class Shop {
     public final PriceSources prices = new PriceSources(demand);
     public final OfferSchedule schedule = new OfferSchedule(registry, clock, ZoneOffset.UTC);
     public ReputationSettings reputationSettings = ReputationSettings.bundled();
-    public final List<ReputationService.Change> levelChanges = new ArrayList<>();
+    public List<ReputationService.Change> levelChanges = new ArrayList<>();
+    /** Los que tienen todos los jugadores. */
+    public final Set<String> permissions = new HashSet<>();
     public final ReputationService reputation = newReputation();
     public final PricingService pricing = new PricingService(() -> settings, registry, stock, schedule, prices,
             c -> "");
@@ -59,7 +62,8 @@ public final class Shop {
 
     /** Otro con la misma base, como tras reiniciar. */
     public ReputationService newReputation() {
-        return new ReputationService(store, clock, ZoneOffset.UTC, () -> reputationSettings, registry, levelChanges::add);
+        return new ReputationService(store, clock, ZoneOffset.UTC, () -> reputationSettings, registry,
+                change -> levelChanges.add(change));
     }
 
     /** Añade o sustituye. */
@@ -88,11 +92,11 @@ public final class Shop {
     /** @param disabled claves {@code comerciante/intercambio} que cortó la auditoría */
     public TradeEngine engine(CurrencyAdapter currency, Supplier<Set<String>> disabled) {
         return new TradeEngine(schedule, pricing, stock, () -> currency, FakeItems.factory(), disabled,
-                Logger.getAnonymousLogger());
+                reputation, (player, permission) -> permissions.contains(permission), Logger.getAnonymousLogger());
     }
 
     public TradeTransactionService transactions(CurrencyAdapter currency, double tolerance) {
-        return new TradeTransactionService(store, stock, engine(currency), pricing, quotes, currency,
+        return new TradeTransactionService(store, stock, engine(currency), pricing, reputation, quotes, currency,
                 FakeItems.factory(), FakeItems.codec(), clock, tolerance);
     }
 }

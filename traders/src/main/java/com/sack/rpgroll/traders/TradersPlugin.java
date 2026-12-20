@@ -25,6 +25,7 @@ import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.currency.Currencies;
 import com.sack.rpgroll.traders.currency.NoCurrency;
 import com.sack.rpgroll.traders.gui.HubMenu;
+import com.sack.rpgroll.traders.gui.ShopDoor;
 import com.sack.rpgroll.traders.gui.ShopMenu;
 import com.sack.rpgroll.traders.gui.TradersMenus;
 import com.sack.rpgroll.traders.gui.TradersServices;
@@ -45,6 +46,7 @@ import com.sack.rpgroll.traders.registry.EconomySettings;
 import com.sack.rpgroll.traders.registry.ReputationSettings;
 import com.sack.rpgroll.traders.registry.SpawnSettings;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
+import com.sack.rpgroll.traders.reputation.ReputationService;
 import com.sack.rpgroll.traders.spawn.BukkitSpawnWorld;
 import com.sack.rpgroll.traders.spawn.TraderSpawnService;
 import com.sack.rpgroll.traders.stock.StockService;
@@ -93,6 +95,7 @@ public final class TradersPlugin extends JavaPlugin {
     private Bodies bodies;
     private TraderSpawnService spawns;
     private volatile CurrencyAdapter currency = new NoCurrency();
+    private TradersServices services;
     private boolean menusServed; // SackResourcePack tiene los fondos del jar
     private boolean ready; // moneda elegida, un tick después de arrancar
 
@@ -139,6 +142,9 @@ public final class TradersPlugin extends JavaPlugin {
         DemandService demand = new DemandService(store, clock, () -> economy);
         demand.load();
         prices = new PriceSources(demand);
+        ReputationService standing = new ReputationService(store, clock, ZoneId.systemDefault(), () -> reputation,
+                registry, this::levelChanged);
+        standing.load();
         OfferSchedule schedule = new OfferSchedule(registry, clock, ZoneId.systemDefault());
         PricingService pricing = new PricingService(() -> economy, registry, stock, schedule, prices,
                 id -> currency.id(id));
@@ -148,9 +154,13 @@ public final class TradersPlugin extends JavaPlugin {
                         getServer().getScheduler().runTask(this, task);
                     }
                 }, () -> economy, getLogger());
-        engine = new TradeEngine(schedule, pricing, stock, () -> currency, items, audit::disabled, getLogger());
-        transactions = new TradeTransactionService(store, stock, engine, pricing, quotes, currency, items,
-                new ItemCodec(), clock, Math.max(0, config.getDouble("quote-tolerance", 0.02)));
+        engine = new TradeEngine(schedule, pricing, stock, () -> currency, items, audit::disabled, standing,
+                (id, permission) -> {
+                    Player player = getServer().getPlayer(id);
+                    return player != null && player.hasPermission(permission);
+                }, getLogger());
+        transactions = new TradeTransactionService(store, stock, engine, pricing, standing, quotes, currency,
+                items, new ItemCodec(), clock, Math.max(0, config.getDouble("quote-tolerance", 0.02)));
         int closed = new Reconciler(store, transactions.mailbox(), clock).reconcile();
         if (closed > 0) {
             getLogger().warning("• " + closed + " intercambio(s) a medias del último apagado: cerrados (lo cobrado"
@@ -159,13 +169,13 @@ public final class TradersPlugin extends JavaPlugin {
 
         SpawnSettings settings = spawnSettings();
         bodies = createBodies();
-        spawns = new TraderSpawnService(registry, store, stock, new BukkitSpawnWorld(bodies, lang), settings, clock,
-                new Random(), getLogger());
+        spawns = new TraderSpawnService(registry, store, stock, new BukkitSpawnWorld(bodies, lang, standing), settings,
+                clock, new Random(), getLogger());
         reload();
 
-        TradersServices services = new TradersServices(registry, engine, schedule, pricing, stock, quotes,
+        services = new TradersServices(registry, engine, schedule, pricing, stock, quotes,
                 transactions, transactions.mailbox(), matcher, items, lang, store, () -> currency, spawns, audit,
-                task -> getServer().getScheduler().runTask(this, task));
+                standing, task -> getServer().getScheduler().runTask(this, task));
 
         // Economy y Vault registran sus servicios en su propio onEnable: se elige la moneda un tick después.
         getServer().getScheduler().runTask(this, () -> {
@@ -187,8 +197,8 @@ public final class TradersPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, store::available, 600L, 600L);
 
         getServer().getPluginManager().registerEvents(new SessionListener(this, services), this);
-        getServer().getPluginManager().registerEvents(new TraderBodyListener(spawns,
-                (player, visit) -> new ShopMenu(player, services, visit, 0).open(), lang, clock), this);
+        ShopDoor door = new ShopDoor(standing, lang, (player, visit) -> new ShopMenu(player, services, visit, 0).open());
+        getServer().getPluginManager().registerEvents(new TraderBodyListener(spawns, door::enter, clock), this);
         getServer().getPluginManager().registerEvents(
                 new SummonListener(spawns, registry, matcher, lang, clock), this);
         Things.summon(this, "comerciante", () -> registry.traders().stream().map(TraderDef::id).toList(),
@@ -196,7 +206,7 @@ public final class TradersPlugin extends JavaPlugin {
         TradersCommand command = new TradersCommand(services, this::reload, new TradersCommand.Menus() {
             @Override
             public void shop(Player player, TraderDef trader) {
-                new ShopMenu(player, services, new TraderVisit(trader, null), 0).open();
+                door.enter(player, new TraderVisit(trader, null));
             }
 
             @Override
@@ -214,6 +224,14 @@ public final class TradersPlugin extends JavaPlugin {
                 "rpgtraders.use");
 
         getLogger().info("✔ RPGRoll-Traders habilitado. " + registry.traders().size() + " comerciante(s).");
+    }
+
+    private void levelChanged(ReputationService.Change change) {
+        Player player = getServer().getPlayer(change.player());
+        if (player != null) {
+            lang.send(player, change.to().from() > change.from().from() ? "reputation.level_up" : "reputation.level_down",
+                    "target", services.name(change.target()), "level", change.to().name());
+        }
     }
 
     /** Los modelos, antes de que FreeMinecraftModels (que se habilita en STARTUP) lea su carpeta. */
