@@ -103,4 +103,15 @@ class FaunaSettingsTest {
         VariantDefinition zombie = variant("ZOMBIE");
         assertSame(zombie, FaunaSettings.OFF.apply(zombie));
     }
+
+    /** Una original no es un animal vanilla: sin sus stats y habilidades no es nada. */
+    @Test
+    void faunaSwitchesDoNotTouchOriginals() throws Exception {
+        VariantDefinition deer = new VariantParser().parse(yaml("""
+                {id: deer, entity: COW, original: true, stats: {health: 14}, traits: [flee], model: {id: rpgroll_deer}}
+                """));
+        assertFalse(deer.fauna());
+        assertEquals(VariantGroup.ORIGINAL, deer.group());
+        assertSame(deer, FaunaSettings.OFF.apply(deer));
+    }
 }

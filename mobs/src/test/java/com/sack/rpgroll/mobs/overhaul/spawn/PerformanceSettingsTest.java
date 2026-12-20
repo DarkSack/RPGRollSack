@@ -1,5 +1,7 @@
 package com.sack.rpgroll.mobs.overhaul.spawn;
 
+import com.sack.rpgroll.mobs.overhaul.variant.VariantGroup;
+
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
@@ -29,8 +31,8 @@ class PerformanceSettingsTest {
         YamlConfiguration config = new YamlConfiguration();
         config.loadFromString("caps: {per-chunk: 3}\nfauna: {per-chunk: 5, max-modeled-near-player: 2}");
         PerformanceSettings s = PerformanceSettings.from(config);
-        assertEquals(new PerformanceSettings.Limits(5, 24, 120, 400, 2), s.limits(true));
-        assertEquals(new PerformanceSettings.Limits(3, 12, 120, 400, 12), s.limits(false));
+        assertEquals(new PerformanceSettings.Limits(5, 24, 120, 400, 2), s.limits(VariantGroup.FAUNA));
+        assertEquals(new PerformanceSettings.Limits(3, 12, 120, 400, 12), s.limits(VariantGroup.HOSTILE));
     }
 
     /** Lo que antes estaba fijo en el código, con el mismo valor. */
@@ -61,4 +63,15 @@ class PerformanceSettingsTest {
         assertEquals(java.util.List.of(), PerformanceSettings.from(config).respectLand());
     }
 
+    /** Van siempre con modelo: lo que las limita es cuántas nacen, así que las dos cifras son la misma. */
+    @Test
+    void originalsHaveTheirOwnLimits() throws Exception {
+        assertEquals(new PerformanceSettings.Limits(4, 6, 40, 120, 6),
+                PerformanceSettings.from(null).limits(VariantGroup.ORIGINAL));
+
+        YamlConfiguration config = new YamlConfiguration();
+        config.loadFromString("originals: {per-chunk: 1, per-player: 9}");
+        assertEquals(new PerformanceSettings.Limits(1, 9, 40, 120, 9),
+                PerformanceSettings.from(config).limits(VariantGroup.ORIGINAL));
+    }
 }

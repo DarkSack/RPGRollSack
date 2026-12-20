@@ -193,4 +193,37 @@ class OverhaulValidatorTest {
     void variantsThatDoNotHideAreFine() {
         assertEquals(List.of(), hides(""));
     }
+
+    private static final String DEER = "id: deer\nentity: COW\noriginal: true\n";
+
+    private static List<String> originals(String yaml, String... usedByRules) {
+        return OverhaulValidator.validateOriginals(List.of(variant(yaml)), Set.of(usedByRules));
+    }
+
+    @Test
+    void aCompleteOriginalIsFine() {
+        assertEquals(List.of(), originals(DEER + "model: {id: rpgroll_deer}", "deer"));
+        assertEquals(List.of(), originals(BASE));
+    }
+
+    @Test
+    void anOriginalWithoutModelNeverAppears() {
+        List<String> problems = originals(DEER, "deer");
+        assertEquals(1, problems.size());
+        assertTrue(problems.get(0).contains("model.id"));
+    }
+
+    @Test
+    void anOriginalDoesNotReplace() {
+        List<String> problems = originals(DEER + "model: {id: m}\nspawn: {replacement_chance: 0.2}", "deer");
+        assertEquals(1, problems.size());
+        assertTrue(problems.get(0).contains("replacement_chance"));
+    }
+
+    @Test
+    void anOriginalNeedsARule() {
+        List<String> problems = originals(DEER + "model: {id: m}");
+        assertEquals(1, problems.size());
+        assertTrue(problems.get(0).contains("spawn-rules"));
+    }
 }

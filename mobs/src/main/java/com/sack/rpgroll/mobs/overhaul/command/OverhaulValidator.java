@@ -132,6 +132,27 @@ public final class OverhaulValidator {
         return problems;
     }
 
+    /** Originales que no saldrían nunca, o que piden algo que no hacen. {@code usedByRules}: las variantes de spawn-rules/. */
+    public static List<String> validateOriginals(Collection<VariantDefinition> variants, Set<String> usedByRules) {
+        List<String> problems = new ArrayList<>();
+        for (VariantDefinition v : variants) {
+            if (!v.original()) {
+                continue;
+            }
+            String at = "variante " + v.id() + ": ";
+            if (v.model().modelEngineId() == null) {
+                problems.add(at + "es original y no tiene 'model.id': no aparecerá");
+            }
+            if (v.spawn().replacementChance() > 0) {
+                problems.add(at + "es original y no sustituye a nadie: 'replacement_chance' no hace nada");
+            }
+            if (!usedByRules.contains(v.id())) {
+                problems.add(at + "es original y ninguna regla de spawn-rules/ la usa: no saldrá sola");
+            }
+        }
+        return problems;
+    }
+
     private static boolean plainParticle(String name) {
         try {
             return Particle.valueOf(name.trim().toUpperCase(Locale.ROOT)).getDataType() == Void.class;

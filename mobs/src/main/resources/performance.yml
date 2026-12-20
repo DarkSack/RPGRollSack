@@ -19,6 +19,14 @@ fauna:
   per-world: 400
   max-modeled-near-player: 8
 
+# Los de las criaturas originales (original: true). Van siempre con modelo, así que per-player es también cuántos
+# modelos suyos ve un jugador. Se van al descargarse su chunk.
+originals:
+  per-chunk: 4
+  per-player: 6
+  per-family-per-world: 40
+  per-world: 120
+
 # Una variante solo usa habilidades periódicas con un jugador a esta distancia (bloques).
 active-radius: 48
 # Criaturas que la tarea de habilidades periódicas procesa como máximo cada pasada (cada 10 ticks).

@@ -37,8 +37,8 @@ public final class VariantRuntime implements Listener {
     private final VariantApplier applier;
     private final SpawnCaps caps;
     private final Set<UUID> loaded = new HashSet<>();
-    /** Con el modelo puesto, y si es de un animal. */
-    private final Map<UUID, Boolean> modeled = new HashMap<>();
+    /** Con el modelo puesto, y de qué grupo es. */
+    private final Map<UUID, VariantGroup> modeled = new HashMap<>();
     private BooleanSupplier protectRanching = () -> true;
     private Consumer<LivingEntity> trackHook = entity -> {
     };
@@ -61,9 +61,9 @@ public final class VariantRuntime implements Listener {
         this.modelHook = hook;
     }
 
-    private void modeled(LivingEntity entity, boolean now, boolean fauna) {
+    private void modeled(LivingEntity entity, boolean now, VariantGroup group) {
         UUID id = entity.getUniqueId();
-        if (now ? modeled.put(id, fauna) == null : modeled.remove(id) != null) {
+        if (now ? modeled.put(id, group) == null : modeled.remove(id) != null) {
             modelHook.accept(entity, now);
         }
     }
@@ -97,15 +97,16 @@ public final class VariantRuntime implements Listener {
         UUID id = entity.getUniqueId();
         String model = variant.model().modelEngineId();
 
-        if (model != null && !modeled.containsKey(id) && !roomForModel(entity, variant.fauna())) {
+        if (model != null && !modeled.containsKey(id) && !roomForModel(entity, variant.group())) {
             ModelsIntegration.reveal(entity);
             return;
         }
         modeled(entity, ModelsIntegration.ensureAttached(entity, model,
-                variant.fauna() ? entity.customName() : null, variant.rules().babyScale()), variant.fauna());
+                variant.group() == VariantGroup.HOSTILE ? null : entity.customName(), variant.rules().babyScale()),
+                variant.group());
     }
 
-    private boolean roomForModel(LivingEntity entity, boolean fauna) {
+    private boolean roomForModel(LivingEntity entity, VariantGroup group) {
 
         double radius = caps.settings().activeRadius();
         boolean seen = false;
@@ -115,11 +116,11 @@ public final class VariantRuntime implements Listener {
                 continue;
             }
             seen = true;
-            long around = modeled.entrySet().stream().filter(e -> e.getValue() == fauna)
+            long around = modeled.entrySet().stream().filter(e -> e.getValue() == group)
                     .map(e -> Bukkit.getEntity(e.getKey())).filter(LivingEntity.class::isInstance)
                     .map(LivingEntity.class::cast).filter(ModelsIntegration::hasModel)
                     .filter(other -> within(player.getLocation(), other.getLocation(), radius)).count();
-            if (around >= caps.settings().limits(fauna).maxModeledNearPlayer()) {
+            if (around >= caps.settings().limits(group).maxModeledNearPlayer()) {
                 return false;
             }
         }
@@ -169,7 +170,7 @@ public final class VariantRuntime implements Listener {
         loaded.add(entity.getUniqueId());
 
         Location at = entity.getLocation();
-        caps.add(entity.getUniqueId(), variant.get().fauna(), chunkKey(at), at.getWorld().getName(),
+        caps.add(entity.getUniqueId(), variant.get().group(), chunkKey(at), at.getWorld().getName(),
                 variant.get().family(), nearestPlayer(at));
     }
 
@@ -189,7 +190,7 @@ public final class VariantRuntime implements Listener {
     public void release(LivingEntity entity) {
         applier.strip(entity);
         loaded.remove(entity.getUniqueId());
-        modeled(entity, false, false);
+        modeled(entity, false, null);
         caps.remove(entity.getUniqueId());
     }
 

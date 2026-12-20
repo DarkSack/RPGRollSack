@@ -17,10 +17,11 @@ import java.util.Set;
  * @param food          con qué se cría en vez de la comida de siempre; vacía, la de siempre
  * @param babyScale     tamaño del modelo mientras es cría, sobre el del adulto
  * @param woolBones     huesos del modelo que toman el color de la lana de la oveja
+ * @param original      criatura propia: no sustituye a la vanilla que le pone la IA
  */
 public record VariantRules(ConfigurationSection hide, Set<Forbid> forbid, Set<Forbid> allow, boolean hideEquipment,
         Map<String, String> animations, boolean inherit, Set<Material> food, double babyScale,
-        Set<String> woolBones) {
+        Set<String> woolBones, boolean original) {
 
     /** Como las crías vanilla. */
     static final double BABY_SCALE = 0.5;
@@ -38,6 +39,12 @@ public record VariantRules(ConfigurationSection hide, Set<Forbid> forbid, Set<Fo
     public VariantRules(ConfigurationSection hide, Set<Forbid> forbid, Set<Forbid> allow, boolean hideEquipment,
             Map<String, String> animations) {
         this(hide, forbid, allow, hideEquipment, animations, true, Set.of(), BABY_SCALE, Set.of());
+    }
+
+    public VariantRules(ConfigurationSection hide, Set<Forbid> forbid, Set<Forbid> allow, boolean hideEquipment,
+            Map<String, String> animations, boolean inherit, Set<Material> food, double babyScale,
+            Set<String> woolBones) {
+        this(hide, forbid, allow, hideEquipment, animations, inherit, food, babyScale, woolBones, false);
     }
 
     /** Cómo se llama en este modelo la animación {@code id}. */

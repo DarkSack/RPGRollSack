@@ -147,7 +147,7 @@ public final class SpawnRuleEngine implements Listener {
             return Optional.empty();
         }
 
-        if (!caps.allows(chosen.get().fauna(), VariantRuntime.chunkKey(at), at.getWorld().getName(),
+        if (!caps.allows(chosen.get().group(), VariantRuntime.chunkKey(at), at.getWorld().getName(),
                 chosen.get().family(), VariantRuntime.nearestPlayer(at))) {
             return Optional.empty();
         }
@@ -206,7 +206,7 @@ public final class SpawnRuleEngine implements Listener {
         }
 
         Location at = spot.get();
-        if (!caps.allows(variant.get().fauna(), VariantRuntime.chunkKey(at), at.getWorld().getName(),
+        if (!caps.allows(variant.get().group(), VariantRuntime.chunkKey(at), at.getWorld().getName(),
                 variant.get().family(), VariantRuntime.nearestPlayer(at))) {
             return Optional.empty();
         }

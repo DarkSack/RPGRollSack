@@ -44,6 +44,7 @@ class ModelCapTest {
         MobModel model = mock(MobModel.class);
         when(model.modelEngineId()).thenReturn("mi_zombi");
         when(variant.model()).thenReturn(model);
+        when(variant.group()).thenReturn(VariantGroup.HOSTILE);
         when(variant.rules()).thenReturn(VariantRules.NONE);
         Player player = mock(Player.class);
         when(player.getLocation()).thenReturn(new Location(world, 0, 64, 0));
@@ -87,7 +88,7 @@ class ModelCapTest {
         Zombie cow = zombie(1);
         net.kyori.adventure.text.Component name = net.kyori.adventure.text.Component.text("Lola");
         when(cow.customName()).thenReturn(name);
-        when(variant.fauna()).thenReturn(true);
+        when(variant.group()).thenReturn(VariantGroup.FAUNA);
         runtime.attachModel(cow, variant);
         models.verify(() -> ModelsIntegration.ensureAttached(cow, "mi_zombi", name, 0.5));
     }
@@ -100,7 +101,7 @@ class ModelCapTest {
         when(model.modelEngineId()).thenReturn("mi_zombi");
         when(cow.model()).thenReturn(model);
         when(cow.rules()).thenReturn(VariantRules.NONE);
-        when(cow.fauna()).thenReturn(true);
+        when(cow.group()).thenReturn(VariantGroup.FAUNA);
         runtime.attachModel(zombie(1), cow);
         runtime.attachModel(zombie(2), cow);
         runtime.attachModel(zombie(10), variant);

@@ -175,4 +175,32 @@ class VariantParserTest {
         assertTrue(c.minY() <= -512 && c.maxY() >= 1024, c.minY() + ".." + c.maxY());
         assertTrue(VariantConditions.none().minY() <= -512 && VariantConditions.none().maxY() >= 1024);
     }
+
+    private VariantDefinition deer(String more) {
+        return parser.parse(load("{id: deer, entity: COW, original: true, model: {id: rpgroll_deer}" + more + "}"));
+    }
+
+    @Test
+    void anOriginalIsNotFauna() {
+        assertTrue(deer("").original());
+        assertFalse(deer("").fauna());
+        assertEquals(VariantGroup.ORIGINAL, deer("").group());
+        assertEquals(VariantGroup.FAUNA, parser.parse(load("{id: v, entity: COW}")).group());
+        assertEquals(VariantGroup.HOSTILE, parser.parse(load(SWAMP)).group());
+    }
+
+    /** Un ciervo no suelta cuero de vaca además de lo suyo. */
+    @Test
+    void originalLootReplacesByDefault() {
+        assertTrue(deer("").replaceVanillaLoot());
+        assertFalse(deer(", replace-vanilla-loot: false").replaceVanillaLoot());
+        assertFalse(parser.parse(load(SWAMP)).replaceVanillaLoot());
+    }
+
+    /** Ni una vaca sale ciervo ni un zombi que se ahoga sale cocodrilo. */
+    @Test
+    void originalsNeverReplace() {
+        VariantDefinition swamp = parser.parse(load(SWAMP));
+        assertEquals(java.util.Map.of("CREEPER", List.of(swamp)), VariantManager.index(List.of(swamp, deer(""))));
+    }
 }
