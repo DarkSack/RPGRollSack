@@ -10,6 +10,7 @@ stock:
   scope: PLAYER
   restock: { every: 120m }
 trades: [cave_goblin_iron, cave_goblin_gems]
+board: mina
 body: "mobs:goblin_veta"
 fallback-body: "villager:mason"
 spawn:

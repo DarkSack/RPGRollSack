@@ -52,6 +52,10 @@ rotation:
   # Cada cuánto cambian. Con 1d, a medianoche del reloj del servidor.
   every: 1d
 
+# Su tablero de encargos (opcional): uno de los boards de contracts.yml. Añade un botón a su tienda. Varios comerciantes
+# pueden compartir el mismo, y las entregas de un tablero se hacen en ese tablero, lo abra quien lo abra.
+board: campo
+
 # Cómo se ve en el mundo:
 #   villager:<profesión>  un aldeano (none, farmer, toolsmith, mason, librarian...)
 #   wandering             el comerciante errante

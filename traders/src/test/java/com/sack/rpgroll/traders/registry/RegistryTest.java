@@ -3,6 +3,7 @@ package com.sack.rpgroll.traders.registry;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sack.rpgroll.traders.fakes.Settings;
 import com.sack.rpgroll.traders.model.SpawnDef;
 import com.sack.rpgroll.traders.model.FactionDef;
 import com.sack.rpgroll.traders.model.Requirement;
@@ -158,5 +159,25 @@ class RegistryTest {
         assertTrue(problems.stream().anyMatch(p -> p.contains("b:") && p.contains("suelto")), problems.toString());
         assertTrue(problems.stream().anyMatch(p -> p.contains("miembro") && p.contains("nivel_c")), problems.toString());
         assertTrue(problems.stream().anyMatch(p -> p.contains("fantasma")), problems.toString());
+    }
+
+    @Test
+    void contractProblemsNameEveryLooseEnd() throws Exception {
+        TraderDef lost = SpawnParserTest.trader("board: perdido\n");
+        TraderRegistry r = registry(List.of(lost), List.of(), List.of(new FactionDef("gremio", "Gremio", null)));
+        ContractSettings c = Settings.contracts("""
+                boards: { campo: { daily: 1, weekly: 0, templates: [bien, mal] } }
+                templates:
+                  bien: { type: DELIVERY, duration: 1h, requires: { reputation: { gremio: good } },
+                    variants: { v: { name: B, item: wheat, amount: 1, reward: { reputation: { gremio: 1 } } } } }
+                  mal: { type: DELIVERY, duration: 1h, requires: { reputation: { gremio: nivel_x, nadie: good } },
+                    variants: { v: { name: M, item: wheat, amount: 1, reward: { reputation: { fantasma: 1 } } } } }
+                """);
+        List<String> problems = r.contractProblems(c, ReputationSettingsTest.parse(ReputationSettingsTest.OK));
+        assertEquals(4, problems.size(), problems.toString());
+        assertTrue(problems.stream().anyMatch(p -> p.contains(lost.id()) && p.contains("perdido")), problems.toString());
+        for (String unknown : List.of("nivel_x", "nadie", "fantasma")) {
+            assertTrue(problems.stream().anyMatch(p -> p.contains("mal_v") && p.contains(unknown)), unknown + problems);
+        }
     }
 }

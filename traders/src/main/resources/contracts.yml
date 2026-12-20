@@ -128,9 +128,9 @@ templates:
     rarity: common
     duration: 24h
     variants:
-      hierro_32: { name: "Recoger 32 de hierro en bruto", item: raw_iron, amount: 32, reward: { money: 25, reputation: { cave_goblin: 8 } } }
-      cobre_64: { name: "Recoger 64 de cobre en bruto", item: raw_copper, amount: 64, reward: { money: 20, reputation: { cave_goblin: 8 } } }
-      carbon_64: { name: "Recoger 64 de carbón", item: coal, amount: 64, reward: { money: 20, reputation: { cave_goblin: 8 } } }
+      hierro_32: { name: "32 de hierro en bruto", item: raw_iron, amount: 32, reward: { money: 25, reputation: { cave_goblin: 8 } } }
+      cobre_64: { name: "64 de cobre en bruto", item: raw_copper, amount: 64, reward: { money: 20, reputation: { cave_goblin: 8 } } }
+      carbon_64: { name: "64 de carbón", item: coal, amount: 64, reward: { money: 20, reputation: { cave_goblin: 8 } } }
   limpieza:
     type: HUNT
     title: "&cLimpiar los túneles"

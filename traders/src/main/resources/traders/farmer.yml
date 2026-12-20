@@ -8,6 +8,7 @@ stock:
   scope: PLAYER
   restock: { every: 1d }
 trades: [farmer_wheat]
+board: campo
 rotation:
   pool: [farmer_carrot, farmer_potato, farmer_beetroot, farmer_bread]
   show: 2

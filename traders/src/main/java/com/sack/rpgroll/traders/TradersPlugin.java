@@ -412,6 +412,7 @@ public final class TradersPlugin extends JavaPlugin {
         contractors.publish();
         registry.reload();
         registry.reputationProblems(reputation).forEach(p -> getLogger().warning("✘ " + p));
+        registry.contractProblems(contracts, reputation).forEach(p -> getLogger().warning("✘ " + p));
         engine.forgetWarnings();
         bodies.reload();
         spawns.reload(spawnSettings());

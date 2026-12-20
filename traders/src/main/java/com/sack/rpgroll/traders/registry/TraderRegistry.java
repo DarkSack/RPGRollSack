@@ -2,6 +2,7 @@ package com.sack.rpgroll.traders.registry;
 
 import com.sack.rpgroll.common.content.ContentManager;
 import com.sack.rpgroll.common.yaml.YamlLoader;
+import com.sack.rpgroll.traders.contract.ContractDef;
 import com.sack.rpgroll.traders.model.FactionDef;
 import com.sack.rpgroll.traders.model.SpawnConditions;
 import com.sack.rpgroll.traders.model.StockScope;
@@ -202,6 +203,29 @@ public final class TraderRegistry {
                 out.add("reputation.yml: la misión " + q.quest() + " da reputación con " + q.target()
                         + ", que no es un comerciante ni una facción. No cuenta.");
             }
+        }
+        return out;
+    }
+
+    /** Lo que nombran los contratos y no existe, y los comerciantes con un tablero que no está: textos para la consola. */
+    public List<String> contractProblems(ContractSettings contracts, ReputationSettings s) {
+        List<String> out = new ArrayList<>();
+        for (TraderDef t : traders.values()) {
+            if (t.board() != null && !contracts.boards().containsKey(t.board())) {
+                out.add("Comerciante " + t.id() + ": su tablero " + t.board()
+                        + " no está en contracts.yml. Su tienda sale sin él.");
+            }
+        }
+        for (ContractDef c : contracts.contracts()) {
+            c.levels().forEach((id, level) -> {
+                if (!known(id) || s.level(level).isEmpty()) {
+                    out.add("Encargo " + c.id() + ": pide el nivel " + level + " con " + id
+                            + ", y uno de los dos no existe. Queda bloqueado para todos.");
+                }
+            });
+            c.reward().reputation().keySet().stream().filter(id -> !known(id)).forEach(id ->
+                    out.add("Encargo " + c.id() + ": da reputación con " + id
+                            + ", que no es un comerciante ni una facción. No cuenta."));
         }
         return out;
     }

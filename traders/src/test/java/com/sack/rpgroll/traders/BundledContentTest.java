@@ -5,12 +5,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.sack.rpgroll.mobs.core.MobDefinition;
 import com.sack.rpgroll.mobs.core.MobParser;
+import com.sack.rpgroll.traders.contract.BoardDef;
+import com.sack.rpgroll.traders.contract.ContractDef;
+import com.sack.rpgroll.traders.contract.Slot;
 import com.sack.rpgroll.traders.fakes.Shop;
 import com.sack.rpgroll.traders.model.BodyDef;
 import com.sack.rpgroll.traders.model.Direction;
 import com.sack.rpgroll.traders.model.Requirement;
 import com.sack.rpgroll.traders.model.SpawnConditions;
 import com.sack.rpgroll.traders.model.TradeDef;
+import com.sack.rpgroll.traders.registry.ContractSettings;
 import com.sack.rpgroll.traders.registry.FactionParser;
 import com.sack.rpgroll.traders.registry.ReputationSettings;
 import com.sack.rpgroll.traders.registry.TradeParser;
@@ -134,6 +138,59 @@ class BundledContentTest {
             String faction = new TraderParser().parse(yaml(p)).faction();
             assertTrue(faction == null || factions.contains(faction), p + " " + faction);
         }
+    }
+
+    private static ContractSettings contracts() throws Exception {
+        return ContractSettings.parse(yaml(RESOURCES.resolve("contracts.yml")), problem -> {
+            throw new IllegalArgumentException(problem);
+        });
+    }
+
+    @Test
+    void theBoardsLoadAndTheirTradersExist() throws Exception {
+        ContractSettings contracts = contracts();
+        Shop shop = new Shop();
+        assertEquals(List.of(), shop.registry.contractProblems(contracts, ReputationSettings.bundled()));
+        assertEquals(Set.of("campo", "mina"), contracts.boards().keySet());
+        assertEquals("campo", shop.registry.trader("farmer").orElseThrow().board());
+        assertEquals("mina", shop.registry.trader("cave_goblin").orElseThrow().board());
+        assertEquals("campo", new TraderParser().parse(yaml(RESOURCES.resolve("traders/_reference_full.yml"))).board());
+        for (BoardDef board : contracts.boards().values()) {
+            for (Slot slot : List.of(Slot.DAILY, Slot.WEEKLY, Slot.SPECIAL)) {
+                assertTrue(of(contracts, board).anyMatch(c -> c.slot() == slot), board.id() + " " + slot);
+            }
+            assertTrue(of(contracts, board).anyMatch(ContractDef::delivery), board.id() + ": sin Quests no sale nada");
+        }
+    }
+
+    private static Stream<ContractDef> of(ContractSettings contracts, BoardDef board) {
+        return contracts.contracts().stream().filter(c -> board.templates().contains(c.template()));
+    }
+
+    /** Si no, el tablero sería la forma de vender, y el comerciante sobraría. */
+    @Test
+    void aDeliveryPaysAtMostTwiceWhatSellingTheSamePays() throws Exception {
+        ContractSettings contracts = contracts();
+        Shop shop = new Shop();
+        int compared = 0;
+        for (var trader : shop.registry.traders()) {
+            BoardDef board = trader.board() == null ? null : contracts.boards().get(trader.board());
+            if (board == null) {
+                continue;
+            }
+            for (ContractDef c : of(contracts, board).filter(ContractDef::delivery).toList()) {
+                for (TradeDef t : Stream.concat(shop.registry.tradesOf(trader).stream(),
+                        shop.registry.poolOf(trader).stream()).toList()) {
+                    if (t.direction() == Direction.BUY_FROM_PLAYER && t.price() != null
+                            && t.costs().getFirst().ref().equals(c.goal().item())) {
+                        double sold = t.price().base() / t.costs().getFirst().amount() * c.goal().amount();
+                        assertTrue(c.reward().money() <= 2 * sold, c.id() + " paga " + c.reward().money() + " y vender, " + sold);
+                        compared++;
+                    }
+                }
+            }
+        }
+        assertTrue(compared >= 3, "solo se compararon " + compared);
     }
 
     @Test
