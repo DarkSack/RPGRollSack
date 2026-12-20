@@ -136,6 +136,15 @@ public final class TraderSpawnService {
                 .min(Comparator.comparingDouble(i -> distance(i, at)));
     }
 
+    /** El de paso más cercano en ese mundo. @param rarities vacío = cualquiera */
+    public Optional<TraderInstance> nearest(Location at, Set<String> rarities) {
+        String name = at.getWorld().getName();
+        return instances.values().stream().filter(i -> !i.permanent() && i.world().equals(name))
+                .filter(i -> rarities.isEmpty() || registry.trader(i.traderId()).map(TraderDef::spawn)
+                        .filter(s -> rarities.contains(s.rarity())).isPresent())
+                .min(Comparator.comparingDouble(i -> distance(i, at)));
+    }
+
     private static double distance(TraderInstance i, Location at) {
         return Math.hypot(Math.hypot(i.x() - at.getX(), i.y() - at.getY()), i.z() - at.getZ());
     }

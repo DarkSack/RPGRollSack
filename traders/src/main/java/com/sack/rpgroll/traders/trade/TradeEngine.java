@@ -3,6 +3,7 @@ package com.sack.rpgroll.traders.trade;
 import com.sack.rpgroll.traders.arbitrage.TradeEdges;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.item.ItemFactory;
+import com.sack.rpgroll.traders.model.ItemRef;
 import com.sack.rpgroll.traders.model.ItemStackDef;
 import com.sack.rpgroll.traders.model.Requirement;
 import com.sack.rpgroll.traders.model.TradeDef;
@@ -37,6 +38,7 @@ public final class TradeEngine {
     private final Supplier<Set<String>> disabled;
     private final ReputationService reputation;
     private final BiPredicate<UUID, String> permission;
+    private final BiPredicate<UUID, ItemRef> carries;
     private final Logger log;
     private final Set<String> warned = new HashSet<>();
 
@@ -46,7 +48,8 @@ public final class TradeEngine {
      */
     public TradeEngine(OfferSchedule schedule, PricingService pricing, StockService stock,
                        Supplier<CurrencyAdapter> currency, ItemFactory items, Supplier<Set<String>> disabled,
-                       ReputationService reputation, BiPredicate<UUID, String> permission, Logger log) {
+                       ReputationService reputation, BiPredicate<UUID, String> permission,
+                       BiPredicate<UUID, ItemRef> carries, Logger log) {
         this.schedule = schedule;
         this.pricing = pricing;
         this.stock = stock;
@@ -55,6 +58,7 @@ public final class TradeEngine {
         this.disabled = disabled;
         this.reputation = reputation;
         this.permission = permission;
+        this.carries = carries;
         this.log = log;
     }
 
@@ -108,6 +112,9 @@ public final class TradeEngine {
         if (r.permission() != null && !permission.test(player, r.permission())) {
             out.add(new TradeNeed(TradeNeed.Kind.PERMISSION, r.permission()));
         }
+        if (r.item() != null && (!exists(r.item(), trade, "Nadie puede hacerlo") || !carries.test(player, r.item()))) {
+            out.add(new TradeNeed(TradeNeed.Kind.ITEM, r.item().toString()));
+        }
         return out;
     }
 
@@ -115,16 +122,23 @@ public final class TradeEngine {
         return disabled.get().contains(TradeEdges.key(visit.trader(), trade));
     }
 
-    /** Una sola vez por intercambio: avisar en cada apertura del menú llenaría la consola. */
     private boolean broken(TradeDef trade) {
         for (ItemStackDef d : Stream.concat(trade.costs().stream(), trade.result().stream()).toList()) {
-            if (items.create(d.ref(), 1).isEmpty()) {
-                if (warned.add(trade.id())) {
-                    log.warning("✘ Intercambio " + trade.id() + ": no se puede crear " + d.ref()
-                            + " (¿falta el módulo o el id?). Sale desactivado.");
-                }
+            if (!exists(d.ref(), trade, "Sale desactivado")) {
                 return true;
             }
+        }
+        return false;
+    }
+
+    /** Avisa una sola vez por intercambio: hacerlo en cada apertura del menú llenaría la consola. */
+    private boolean exists(ItemRef ref, TradeDef trade, String otherwise) {
+        if (items.create(ref, 1).isPresent()) {
+            return true;
+        }
+        if (warned.add(trade.id())) {
+            log.warning("✘ Intercambio " + trade.id() + ": no se puede crear " + ref + " (¿falta el módulo o el id?). "
+                    + otherwise + ".");
         }
         return false;
     }

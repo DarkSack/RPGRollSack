@@ -76,10 +76,10 @@ class TradeParserTest {
     @Test
     void requirementsAndReputation() throws Exception {
         TradeDef t = new TradeParser().parse(TraderParserTest.yaml(OK + """
-                requires: { reputation: Neutral, faction-reputation: known, permission: Vip.x }
+                requires: { reputation: Neutral, faction-reputation: known, permission: Vip.x, item: "traders:Sello" }
                 reputation: { Gremio: -3, otro: 1.5 }
                 """));
-        assertEquals(new Requirement("neutral", "known", "Vip.x"), t.requires());
+        assertEquals(new Requirement("neutral", "known", "Vip.x", ItemRef.parse("traders:sello")), t.requires());
         assertEquals(Map.of("gremio", -3.0, "otro", 1.5), t.reputation());
         TradeDef plain = new TradeParser().parse(TraderParserTest.yaml(OK));
         assertEquals(Requirement.NONE, plain.requires());

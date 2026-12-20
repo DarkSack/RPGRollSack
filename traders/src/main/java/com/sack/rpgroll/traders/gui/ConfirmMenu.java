@@ -2,12 +2,14 @@ package com.sack.rpgroll.traders.gui;
 
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.traders.currency.CurrencyResult;
+import com.sack.rpgroll.traders.item.OwnItemDef;
 import com.sack.rpgroll.traders.item.PlayerTradeInventory;
 import com.sack.rpgroll.traders.item.TradeInventory;
 import com.sack.rpgroll.traders.model.Direction;
 import com.sack.rpgroll.traders.model.ItemStackDef;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderVisit;
+import com.sack.rpgroll.traders.pricing.Customer;
 import com.sack.rpgroll.traders.pricing.Quote;
 import com.sack.rpgroll.traders.trade.OfferState;
 import com.sack.rpgroll.traders.trade.OfferView;
@@ -19,6 +21,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,6 +46,7 @@ public final class ConfirmMenu extends InventoryGUI {
     static final int MAX = 13;
     static final int CONFIRM = 15;
     static final int CANCEL = 16;
+    static final int COUPON = 20;
     static final int COMPARE = 24;
 
     /** Inventario de la confirmación abierta de cada jugador, para soltar la reserva solo al cerrar esta. */
@@ -55,6 +59,8 @@ public final class ConfirmMenu extends InventoryGUI {
     private OptionalDouble price = OptionalDouble.empty();
     private Quote quote;
     private boolean reserved;
+    private OwnItemDef coupon;  // el mejor que lleva; null = ninguno que valga aquí
+    private boolean useCoupon;
 
     public ConfirmMenu(Player player, TradersServices s, TraderVisit visit, TradeDef trade) {
         super(player, TradersMenus.skin().title(ID, MenuIcons.title(s, "confirm.title", visit.trader())), 27);
@@ -82,9 +88,15 @@ public final class ConfirmMenu extends InventoryGUI {
     /** Elige cuántas veces: nuevo presupuesto y nueva reserva. */
     void select(int wanted) {
         times = Math.max(1, wanted);
-        price = s.pricing().price(visit, trade, s.customer(player, visit.trader()));
+        coupon = trade.price() != null && trade.direction() == Direction.SELL_TO_PLAYER ? s.coupon(player) : null;
+        useCoupon &= coupon != null;
+        price = s.pricing().price(visit, trade, customer());
         quote = s.quotes().issue(player.getUniqueId(), visit.trader().id(), trade.id(), times, price.orElse(0));
         reserved = s.stock().reserve(visit, trade, player.getUniqueId(), times).isPresent();
+    }
+
+    private Customer customer() {
+        return s.customer(player, visit.trader(), useCoupon ? coupon : null);
     }
 
     /** Cuántas veces se puede: lo que queda, lo que lleva encima y el dinero, hasta 64. */
@@ -127,6 +139,12 @@ public final class ConfirmMenu extends InventoryGUI {
         button(MAX, Material.BOOK, s.lang().component("confirm.max"));
         button(CONFIRM, Material.LIME_CONCRETE, s.lang().component("confirm.confirm"));
         button(CANCEL, Material.RED_CONCRETE, s.lang().component("confirm.cancel"));
+        if (coupon != null) {
+            ItemStack icon = TradersMenus.arrow(MenuIcons.icon(Material.PAPER, s.lang().component("confirm.coupon", "percent",
+                    Math.round(coupon.discount() * 100)), List.of(s.lang().component(useCoupon ? "confirm.coupon_used"
+                    : "confirm.coupon_use"))), TradersMenus.COUPON);
+            setItem(COUPON, useCoupon ? MenuIcons.glow(icon) : icon);
+        }
         button(COMPARE, Material.SPYGLASS, s.lang().component("confirm.compare"));
     }
 
@@ -147,6 +165,10 @@ public final class ConfirmMenu extends InventoryGUI {
             case MAX -> rebuild(maxTimes());
             case CONFIRM -> confirm();
             case CANCEL -> back();
+            case COUPON -> {
+                useCoupon = !useCoupon;
+                rebuild(times);
+            }
             case COMPARE -> compare();
             default -> {
             }
@@ -165,7 +187,7 @@ public final class ConfirmMenu extends InventoryGUI {
         UUID id = quote.id();
         quote = null;
         TradeOutcome outcome = s.transactions().execute(new TradeRequest(visit, trade,
-                s.customer(player, visit.trader()), id, new PlayerTradeInventory(player, s.matcher())));
+                customer(), id, new PlayerTradeInventory(player, s.matcher()), useCoupon ? coupon.ref() : null));
         s.lang().send(player, "outcome." + outcome.name().toLowerCase(Locale.ROOT));
         if (outcome == TradeOutcome.PRICE_CHANGED || outcome == TradeOutcome.QUOTE_INVALID) {
             rebuild(times);

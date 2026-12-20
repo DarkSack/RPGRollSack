@@ -199,6 +199,24 @@ class TraderSpawnServiceTest {
         assertEquals(1, store.allInstances().size());
     }
 
+    /** El mapa: solo los de paso, de esas rarezas y de ese mundo. */
+    @Test
+    void nearestOfARarity() {
+        TraderDef rare = Spawns.trader("raro", "type: WANDERING, rarity: rare, lifetime: 5m");
+        defs.add(rare);
+        registry.reload();
+        service.place(rare, here.clone().add(1, 0, 0));
+        service.summon(goblin(), here.clone().add(2, 0, 0));
+        assertTrue(service.nearest(here, java.util.Set.of("rare")).isEmpty());
+        service.summon(rare, here.clone().add(50, 0, 0));
+        TraderInstance close = service.summon(rare, here.clone().add(20, 0, 0)).orElseThrow();
+        assertEquals(close, service.nearest(here, java.util.Set.of("rare")).orElseThrow());
+        World nether = mock(World.class);
+        when(nether.getName()).thenReturn("nether");
+        assertTrue(service.nearest(new Location(nether, 10, 64, 10), java.util.Set.of("rare")).isEmpty());
+        assertTrue(service.nearest(here, java.util.Set.of("epic")).isEmpty());
+    }
+
     @Test
     void despawnNearest() {
         service.place(goblin(), here);

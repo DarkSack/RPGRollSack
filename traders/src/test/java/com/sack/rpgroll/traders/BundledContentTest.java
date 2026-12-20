@@ -11,6 +11,8 @@ import com.sack.rpgroll.traders.contract.Slot;
 import com.sack.rpgroll.traders.fakes.Shop;
 import com.sack.rpgroll.traders.model.BodyDef;
 import com.sack.rpgroll.traders.model.Direction;
+import com.sack.rpgroll.traders.item.OwnItems;
+import com.sack.rpgroll.traders.model.ItemRef;
 import com.sack.rpgroll.traders.model.Requirement;
 import com.sack.rpgroll.traders.model.SpawnConditions;
 import com.sack.rpgroll.traders.model.TradeDef;
@@ -204,9 +206,23 @@ class BundledContentTest {
     @Test
     void theReferencesShowReputation() throws Exception {
         TradeDef trade = new TradeParser().parse(yaml(RESOURCES.resolve("trades/_reference_full.yml")));
-        assertEquals(new Requirement("neutral", "known", "mi.permiso"), trade.requires());
+        assertEquals(new Requirement("neutral", "known", "mi.permiso",
+                ItemRef.parse("traders:sello_gremio")), trade.requires());
         assertEquals(Map.of("blacksmith", -2.0), trade.reputation());
         assertEquals(new SpawnConditions.FactionNeed("gremio_subterraneo", "known"), new TraderParser()
                 .parse(yaml(RESOURCES.resolve("traders/_reference_full.yml"))).spawn().conditions().factionNeed());
+    }
+
+    /** Sin su dibujo, un objeto propio se vería como el material del que está hecho. */
+    @Test
+    void everyOwnItemIsDrawn() throws Exception {
+        Set<String> ids = new HashSet<>(yaml(RESOURCES.resolve("items.yml")).getConfigurationSection("items").getKeys(false));
+        ids.add(OwnItems.CONTRACT_ID);
+        Path pack = RESOURCES.resolve("resourcepack/assets/rpgroll_traders");
+        for (String id : ids) {
+            assertTrue(Files.exists(pack.resolve("items/" + id + ".json")), id);
+            assertTrue(Files.exists(pack.resolve("models/" + id + ".json")), id);
+            assertTrue(Files.exists(pack.resolve("textures/item/" + id + ".png")), id);
+        }
     }
 }

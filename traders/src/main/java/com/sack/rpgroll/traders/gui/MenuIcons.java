@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /** Iconos y textos compartidos por los menús. */
-final class MenuIcons {
+public final class MenuIcons {
 
     private MenuIcons() {
     }
@@ -46,7 +46,7 @@ final class MenuIcons {
     }
 
     /** Cuánto falta. No la hora: la del servidor no es la del jugador. */
-    static String until(Instant when) {
+    public static String until(Instant when) {
         return span(Duration.between(Instant.now(), when));
     }
 
@@ -72,7 +72,7 @@ final class MenuIcons {
         return PlainTextComponentSerializer.plainText().serialize(ComponentUtils.parse(name));
     }
 
-    static Component plain(Component c) {
+    public static Component plain(Component c) {
         return c.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
     }
 
@@ -185,6 +185,7 @@ final class MenuIcons {
                     .map(f -> level(s, Target.faction(f.id()), need.detail()))
                     .orElseGet(() -> s.lang().component("shop.broken"));
             case PERMISSION -> s.lang().component("shop.needs_permission");
+            case ITEM -> s.lang().component("shop.needs_item", "item", name(s, ItemRef.parse(need.detail())));
             case CLOSED -> s.lang().component("shop.hostile");
         };
     }

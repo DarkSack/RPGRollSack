@@ -1,6 +1,7 @@
 package com.sack.rpgroll.traders.fakes;
 
 import com.sack.rpgroll.traders.registry.ContractSettings;
+import com.sack.rpgroll.traders.registry.OwnItemSettings;
 import com.sack.rpgroll.traders.registry.ReputationSettings;
 import com.sack.rpgroll.traders.registry.EconomySettings;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -26,6 +27,13 @@ public final class Settings {
     /** contracts.yml; algo roto hace fallar la prueba. */
     public static ContractSettings contracts(String yaml) {
         return ContractSettings.parse(yaml(yaml), problem -> {
+            throw new IllegalArgumentException(problem);
+        });
+    }
+
+    /** items.yml; algo roto hace fallar la prueba. */
+    public static OwnItemSettings items(String yaml) {
+        return OwnItemSettings.parse(yaml(yaml), m -> true, m -> true, problem -> {
             throw new IllegalArgumentException(problem);
         });
     }

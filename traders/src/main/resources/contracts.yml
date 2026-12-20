@@ -9,6 +9,9 @@ max-active: 3
 # Al fallar o abandonar uno se resta esta parte de la reputación que se habría ganado. 0.5 = la mitad, 0 = nada.
 failure-share: 0.5
 
+# Al aceptar un encargo se da un papel que lo abre con clic derecho, si cabe en el inventario. Desaparece al cerrarse.
+give-paper: true
+
 # Volver a sortear los encargos diarios: lo que cuesta y cuántas veces al día en cada tablero. per-day: 0 = no se puede.
 # currency es opcional, como en los intercambios.
 reroll: { price: 50, per-day: 2 }

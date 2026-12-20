@@ -134,7 +134,7 @@ public final class TradeTransactionService {
             TradeOutcome outcome = TradeOutcome.SUCCESS;
             int done = 0;
             for (int i = 0; i < quote.get().times() && outcome == TradeOutcome.SUCCESS; i++) {
-                outcome = once(req, price);
+                outcome = once(req, price, i == 0 ? req.coupon() : null);
                 done += outcome == TradeOutcome.SUCCESS || outcome == TradeOutcome.MAILED ? 1 : 0;
             }
             record(req, price, done);
@@ -167,7 +167,7 @@ public final class TradeTransactionService {
         }
     }
 
-    private TradeOutcome once(TradeRequest req, double price) {
+    private TradeOutcome once(TradeRequest req, double price, ItemRef coupon) {
         UUID player = req.customer().id();
         TraderVisit visit = req.visit();
         TraderDef trader = visit.trader();
@@ -185,6 +185,9 @@ public final class TradeTransactionService {
         Map<ItemRef, Integer> costs = new LinkedHashMap<>();
         for (ItemStackDef c : trade.costs()) {
             costs.merge(c.ref(), c.amount(), Integer::sum);
+        }
+        if (coupon != null) {
+            costs.merge(coupon, 1, Integer::sum);
         }
         for (Map.Entry<ItemRef, Integer> c : costs.entrySet()) {
             if (inv.count(c.getKey()) < c.getValue()) {

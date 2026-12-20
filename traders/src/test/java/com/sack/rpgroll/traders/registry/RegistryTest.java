@@ -147,8 +147,8 @@ class RegistryTest {
         TraderRegistry r = registry(
                 List.of(inFaction("suelto", null, null, List.of("a", "b")),
                         inFaction("miembro", "gremio", conditions.spawn(), List.of("b"))),
-                List.of(trade("a", new Requirement("nivel_a", null, null), Map.of("nadie", 1.0, "suelto", 1.0)),
-                        trade("b", new Requirement(null, "good", null), Map.of("gremio", -1.0))),
+                List.of(trade("a", new Requirement("nivel_a", null, null, null), Map.of("nadie", 1.0, "suelto", 1.0)),
+                        trade("b", new Requirement(null, "good", null, null), Map.of("gremio", -1.0))),
                 List.of(new FactionDef("gremio", "Gremio", null)));
         ReputationSettings s = ReputationSettingsTest.parse(ReputationSettingsTest.OK
                 + "sources: {quests: [{quest: q, target: fantasma, points: 1}, {quest: q, target: gremio, points: 1}]}\n");

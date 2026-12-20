@@ -5,8 +5,9 @@ package com.sack.rpgroll.traders.model;
  *
  * @param reputation        nivel con el comerciante
  * @param factionReputation nivel con su facción
+ * @param item              lo que hay que llevar encima; no se gasta
  */
-public record Requirement(String reputation, String factionReputation, String permission) {
+public record Requirement(String reputation, String factionReputation, String permission, ItemRef item) {
 
-    public static final Requirement NONE = new Requirement(null, null, null);
+    public static final Requirement NONE = new Requirement(null, null, null, null);
 }

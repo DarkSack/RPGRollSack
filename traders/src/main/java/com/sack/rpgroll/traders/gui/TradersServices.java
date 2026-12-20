@@ -8,6 +8,9 @@ import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.item.ItemCodec;
 import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.item.ItemMatcher;
+import com.sack.rpgroll.traders.item.OwnItemDef;
+import com.sack.rpgroll.traders.item.OwnItems;
+import com.sack.rpgroll.traders.item.OwnKind;
 import com.sack.rpgroll.traders.item.PlayerTradeInventory;
 import com.sack.rpgroll.traders.model.FactionDef;
 import com.sack.rpgroll.traders.model.TraderDef;
@@ -30,6 +33,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
@@ -46,14 +50,27 @@ public record TradersServices(TraderRegistry registry, TradeEngine engine, Offer
                               TradeTransactionService transactions, Mailbox mailbox, ItemMatcher matcher,
                               ItemFactory items, ItemCodec codec, LangManager lang, TradeStore store,
                               Supplier<CurrencyAdapter> currency, TraderSpawnService spawns, ArbitrageAudit audit,
-                              ReputationService reputation, ContractService contracts, Executor main) {
+                              ReputationService reputation, ContractService contracts, OwnItems own,
+                              Executor main) {
 
     private static final Logger LOG = Logger.getLogger("RPGRoll-Traders");
 
     /** El jugador, con su descuento (trato con el comerciante y con su facción, y carisma) y el sitio donde está. */
     public Customer customer(Player player, TraderDef trader) {
+        return customer(player, trader, null);
+    }
+
+    /** Suma lo que rebaja {@code coupon}; null = sin cupón. */
+    public Customer customer(Player player, TraderDef trader, OwnItemDef coupon) {
         return new Customer(player.getUniqueId(), reputation.discount(player.getUniqueId(), trader)
-                + Prices.discount(player, reputation.priceFaction(trader)), player.getLocation());
+                + Prices.discount(player, reputation.priceFaction(trader)) + (coupon == null ? 0 : coupon.discount()),
+                player.getLocation());
+    }
+
+    /** El mejor cupón que lleva encima; null si ninguno. */
+    public OwnItemDef coupon(Player player) {
+        return Arrays.stream(player.getInventory().getStorageContents()).flatMap(i -> own.of(i).stream())
+                .filter(d -> d.kind() == OwnKind.COUPON).max(Comparator.comparingDouble(OwnItemDef::discount)).orElse(null);
     }
 
     /** Los comerciantes que conoce, por nombre. */

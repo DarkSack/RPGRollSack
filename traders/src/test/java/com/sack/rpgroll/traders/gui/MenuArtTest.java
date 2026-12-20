@@ -71,7 +71,7 @@ class MenuArtTest {
     @Test
     void theButtonModelsAndThePackDescriptorAreInTheJar() {
         for (String model : List.of("invisible", TradersMenus.PREVIOUS, TradersMenus.NEXT, TradersMenus.BOARD,
-                TradersMenus.ACCEPT, TradersMenus.DELIVER, TradersMenus.ABANDON, TradersMenus.TALK)) {
+                TradersMenus.ACCEPT, TradersMenus.DELIVER, TradersMenus.ABANDON, TradersMenus.TALK, TradersMenus.COUPON)) {
             assertNotNull(getClass().getResource(BASE + "items/menus/" + model + ".json"), model);
             assertNotNull(getClass().getResource(BASE + "models/menus/" + model + ".json"), model);
             assertNotNull(getClass().getResource(BASE + "textures/item/menus/" + model + ".png"), model);

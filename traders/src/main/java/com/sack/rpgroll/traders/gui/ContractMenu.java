@@ -7,11 +7,14 @@ import com.sack.rpgroll.traders.contract.ContractOutcome;
 import com.sack.rpgroll.traders.contract.ContractService.Active;
 import com.sack.rpgroll.traders.contract.ContractService.BoardOffer;
 import com.sack.rpgroll.traders.contract.ContractService.Status;
+import com.sack.rpgroll.traders.item.PlayerTradeInventory;
+import com.sack.rpgroll.traders.item.TradeInventory;
 import com.sack.rpgroll.traders.model.TraderVisit;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 
@@ -125,6 +128,13 @@ public final class ContractMenu extends InventoryGUI {
         if (outcome == ContractOutcome.SUCCESS) {
             s.lang().send(player, "contract.accepted", "contract", def.name(), "time",
                     ContractIcons.duration(def.duration()));
+            if (s.contracts().settings().givePaper()) {
+                List<ItemStack> paper = List.of(s.own().paper(def));
+                TradeInventory inventory = new PlayerTradeInventory(player, s.matcher());
+                if (inventory.canFit(paper, List.of())) {
+                    inventory.give(paper);
+                }
+            }
         }
         done(outcome);
     }

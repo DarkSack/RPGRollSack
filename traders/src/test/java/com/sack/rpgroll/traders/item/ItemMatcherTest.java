@@ -1,5 +1,6 @@
 package com.sack.rpgroll.traders.item;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -35,6 +36,18 @@ class ItemMatcherTest {
         assertTrue(matcher.matches(Stacks.rpgItem(Material.EMERALD, "gema_verde", 1), ItemRef.parse("item:gema_verde")));
         assertFalse(matcher.matches(Stacks.rpgItem(Material.EMERALD, "gema_roja", 1), ItemRef.parse("item:gema_verde")));
         assertFalse(matcher.matches(Stacks.plain(Material.EMERALD, 1), ItemRef.parse("item:gema_verde")));
+    }
+
+    /** La marca manda: cambiar su nombre, su material o su dibujo en items.yml no deja sin valor los ya repartidos. */
+    @Test
+    void ownItemsMatchByTheirMark() {
+        ItemRef gold = ItemRef.parse("traders:moneda_oro");
+        assertTrue(matcher.matches(Stacks.own(Material.GOLD_NUGGET, "moneda_oro", 1), gold));
+        assertTrue(matcher.matches(Stacks.own(Material.SUNFLOWER, "moneda_oro", 1), gold));
+        assertFalse(matcher.matches(Stacks.own(Material.GOLD_NUGGET, "moneda_cobre", 1), gold));
+        assertFalse(matcher.matches(Stacks.plain(Material.GOLD_NUGGET, 1), gold));
+        assertFalse(matcher.matches(Stacks.own(Material.GOLD_NUGGET, "moneda_oro", 1), ItemRef.parse("gold_nugget")));
+        assertEquals(Optional.of(gold), ItemMatcher.ref(Stacks.own(Material.GOLD_NUGGET, "moneda_oro", 1)));
     }
 
     @Test

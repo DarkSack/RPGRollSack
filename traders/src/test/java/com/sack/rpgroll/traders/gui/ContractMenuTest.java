@@ -59,6 +59,18 @@ class ContractMenuTest {
     }
 
     @Test
+    void acceptingGivesItsPaperUnlessTurnedOff() {
+        open("saco_v", "campo");
+        screen.click(ContractMenu.ACTION);
+        assertEquals(java.util.Optional.of("saco_v"), com.sack.rpgroll.traders.item.OwnItems.contract(screen.bag[0]));
+        screen.settings = Settings.contracts("give-paper: false\n" + BoardMenuTest.YAML);
+        open("gran_v", "campo");
+        screen.click(ContractMenu.ACTION);
+        assertEquals(ContractState.ACTIVE, state("gran_v"));
+        org.junit.jupiter.api.Assertions.assertNull(screen.bag[1]);
+    }
+
+    @Test
     void whatCannotBeAcceptedSaysWhy() {
         open("gran_v", "campo");
         screen.settings = Settings.contracts("max-active: 1\n" + BoardMenuTest.YAML);

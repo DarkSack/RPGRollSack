@@ -21,7 +21,7 @@ import java.util.function.Consumer;
  */
 public record ContractSettings(int maxActive, double failureShare, double rerollPrice, String rerollCurrency,
                                int rerollsPerDay, Map<String, Integer> weights, List<ContractDef> contracts,
-                               Map<String, BoardDef> boards) {
+                               Map<String, BoardDef> boards, boolean givePaper) {
 
     /** Las casillas de una fila de los menús. */
     public static final int ROW = 7;
@@ -52,7 +52,7 @@ public record ContractSettings(int maxActive, double failureShare, double reroll
         contracts.stream().map(ContractDef::rarity).distinct().filter(r -> !weights.containsKey(r))
                 .forEach(r -> problems.accept("contracts.yml: la rareza " + r + " no está en weights; pesa 1."));
         return new ContractSettings(maxActive, share, price, c.getString("reroll.currency"), perDay, weights, contracts,
-                boards(c.getConfigurationSection("boards"), contracts, problems));
+                boards(c.getConfigurationSection("boards"), contracts, problems), c.getBoolean("give-paper", true));
     }
 
     private static Map<String, Integer> weights(ConfigurationSection s) {

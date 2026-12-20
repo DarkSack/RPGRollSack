@@ -37,7 +37,7 @@ class UnlockedMenuTest {
     }
 
     static Requirement known() {
-        return new Requirement("known", null, null);
+        return new Requirement("known", null, null, null);
     }
 
     @Test

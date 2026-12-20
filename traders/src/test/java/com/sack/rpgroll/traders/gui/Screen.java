@@ -2,10 +2,19 @@ package com.sack.rpgroll.traders.gui;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
+import com.sack.rpgroll.traders.fakes.Stacks;
+import com.sack.rpgroll.traders.item.ItemMatcher;
+import com.sack.rpgroll.traders.item.OwnItems;
+import com.sack.rpgroll.traders.registry.OwnItemSettings;
+import com.sack.rpgroll.traders.spawn.TraderSpawnService;
+import java.util.HashMap;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.PlayerInventory;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.listener.GUIListener;
@@ -62,6 +71,10 @@ final class Screen {
             ? Arrays.toString(Arrays.stream(o).map(Screen::plain).toArray()) : String.valueOf(a))
             .reduce((a, b) -> a + " " + b).orElse("")));
     ContractSettings settings;
+    OwnItemSettings own = Settings.items("");
+    /** El inventario del jugador, para los menús que lo miran. */
+    final ItemStack[] bag = new ItemStack[36];
+    final TraderSpawnService spawns = mock(TraderSpawnService.class);
     final ContractService contracts;
     final TradersServices services;
     /** Casilla → material, nombre y líneas de lo que hay en el último menú abierto. */
@@ -75,12 +88,44 @@ final class Screen {
         contracts.link(quests);
         TradeTransactionService transactions = shop.transactions(money, 0);
         services = new TradersServices(shop.registry, shop.engine(money), shop.schedule, shop.pricing, shop.stock, shop.quotes,
-                transactions, transactions.mailbox(), null, FakeItems.factory(), FakeItems.codec(), lang, shop.store, () -> money,
-                null, null, shop.reputation, contracts, Runnable::run);
+                transactions, transactions.mailbox(), new ItemMatcher(FakeItems.factory()), FakeItems.factory(), FakeItems.codec(), lang, shop.store, () -> money,
+                spawns, null, shop.reputation, contracts, new OwnItems(() -> own, lang, id -> false, Stacks::blank),
+                Runnable::run);
         when(player.getUniqueId()).thenReturn(ANA);
         Location here = mock(Location.class);
         when(player.getLocation()).thenReturn(here);
+        when(player.isConnected()).thenReturn(true);
+        PlayerInventory carried = carried();
+        when(player.getInventory()).thenReturn(carried);
         TradersMenus.register("", false);
+    }
+
+    private PlayerInventory carried() {
+        PlayerInventory inv = mock(PlayerInventory.class);
+        when(inv.getStorageContents()).thenAnswer(i -> bag.clone());
+        when(inv.getContents()).thenAnswer(i -> bag.clone());
+        doAnswer(i -> {
+            System.arraycopy(i.<ItemStack[]>getArgument(0), 0, bag, 0, bag.length);
+            return null;
+        }).when(inv).setStorageContents(any());
+        doAnswer(i -> bag[i.<Integer>getArgument(0)] = i.getArgument(1)).when(inv).setItem(anyInt(), any());
+        doAnswer(i -> bag[0] = i.getArgument(1)).when(inv).setItem(any(EquipmentSlot.class), any());
+        when(inv.addItem(any(ItemStack[].class))).thenAnswer(i -> {
+            HashMap<Integer, ItemStack> left = new HashMap<>();
+            for (Object o : i.getArguments()) {
+                int free = 0;
+                while (free < bag.length && bag[free] != null && bag[free].getAmount() > 0) {
+                    free++;
+                }
+                if (free < bag.length) {
+                    bag[free] = (ItemStack) o;
+                } else {
+                    left.put(left.size(), (ItemStack) o);
+                }
+            }
+            return left;
+        });
+        return inv;
     }
 
     private static Object plain(Object value) {
@@ -98,7 +143,7 @@ final class Screen {
                 t.rotation(), t.dialogue(), t.body(), t.fallbackBody(), t.spawn(), board);
     }
 
-    private void withServer(Runnable action) {
+    void withServer(Runnable action) {
         try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class);
              MockedStatic<MenuIcons> icons = mockStatic(MenuIcons.class, Mockito.CALLS_REAL_METHODS)) {
             bukkit.when(() -> Bukkit.createInventory(ArgumentMatchers.<InventoryHolder>any(), anyInt(),

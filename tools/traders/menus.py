@@ -7,7 +7,7 @@ primera fila libre, un campamento al atardecer. `menus.pack: auto` los usa en cu
 Formato: una fuente por menú (font/menus/<id>.json) con el glifo U+E000 y dos espacios (U+F801 lleva el dibujo al borde
 del menú, U+F802 devuelve el cursor al título), el ítem invisible items/menus/invisible.json para los botones pintados y
 los botones que no siempre salen: las flechas de página (previous, next), el tablero de la tienda (board) y aceptar,
-entregar y abandonar un encargo (accept, deliver, abandon) y hablar con un comerciante (talk).
+entregar y abandonar un encargo (accept, deliver, abandon), hablar con un comerciante (talk) y usar un cupón (coupon).
 
 Por menú: contenido (huecos; el ítem real va encima), iconos (placa con su dibujo; en Java el ítem pasa a «invisible» con
 skin.button y conserva nombre y lore) y huecos (placa sin icono; el ítem se ve: cambia o no siempre sale). Los ids y las
@@ -283,10 +283,19 @@ def caravan(m, mj):
         for x in (cx - 3, cx, cx + 3):
             d.point([(x, cy - 1), (x - 1, cy - 1)], fill=ink)
 
+    def coupon(d, cx, cy):
+        """Vale con su tanto por ciento. Llena la casilla: solo sale si se lleva uno."""
+        d.rectangle([cx - 8, cy - 8, cx + 7, cy + 7], fill=brass, outline=ink)
+        d.rectangle([cx - 6, cy - 6, cx + 5, cy + 5], fill=teal_dark, outline=mix(brass, ink, 0.6))
+        d.rectangle([cx - 5, cy - 4, cx + 4, cy + 3], fill=cream)
+        d.line([(cx - 5, cy - 4), (cx - 5, cy + 3)], fill=(96, 184, 100))
+        d.line([(cx - 2, cy + 2), (cx + 2, cy - 2)], fill=red)
+        d.point([(cx - 2, cy - 2), (cx - 1, cy - 2), (cx + 2, cy + 1), (cx + 1, cy + 1)], fill=red)
+
     mj.FAMILIES['caravana'] = Caravana()
     mj.ICONS.update(uno=number('1'), ocho=number('8'), sesenta_y_cuatro=number('64'), todo=sack, buzon=envelope,
                     historial=ledger, reputacion=medal, contratos=scroll, sortear=die, catalogo=guide, desbloqueados=key, comparar=scales)
-    return {'board': board, 'accept': accept, 'deliver': deliver, 'abandon': abandon, 'talk': speech}
+    return {'board': board, 'accept': accept, 'deliver': deliver, 'abandon': abandon, 'talk': speech, 'coupon': coupon}
 
 
 def write_json(path, data):

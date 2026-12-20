@@ -48,6 +48,8 @@ public final class Shop {
     public List<ReputationService.Change> levelChanges = new ArrayList<>();
     /** Los que tienen todos los jugadores. */
     public final Set<String> permissions = new HashSet<>();
+    /** Lo que llevan encima todos los jugadores, para los intercambios que lo piden. */
+    public final Set<String> carried = new HashSet<>();
     public final ReputationService reputation = newReputation();
     public final PricingService pricing = new PricingService(() -> settings, registry, stock, schedule, prices,
             c -> "");
@@ -92,7 +94,8 @@ public final class Shop {
     /** @param disabled claves {@code comerciante/intercambio} que cortó la auditoría */
     public TradeEngine engine(CurrencyAdapter currency, Supplier<Set<String>> disabled) {
         return new TradeEngine(schedule, pricing, stock, () -> currency, FakeItems.factory(), disabled,
-                reputation, (player, permission) -> permissions.contains(permission), Logger.getAnonymousLogger());
+                reputation, (player, permission) -> permissions.contains(permission),
+                (player, item) -> carried.contains(item.toString()), Logger.getAnonymousLogger());
     }
 
     public TradeTransactionService transactions(CurrencyAdapter currency, double tolerance) {
