@@ -15,6 +15,7 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
@@ -69,6 +70,7 @@ final class MenuIcons {
         ItemMeta meta = item.getItemMeta();
         meta.displayName(plain(name));
         meta.lore(lore.stream().map(MenuIcons::plain).toList());
+        meta.addItemFlags(ItemFlag.values()); // el daño de una espada, lo vacío de un saco…
         item.setItemMeta(meta);
         return item;
     }
