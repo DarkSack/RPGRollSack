@@ -1,0 +1,23 @@
+id: deer
+original: true                  # criatura propia: no sustituye a ninguna vaca y no es una vaca. Sale por spawn-rules/deer.yml
+entity: COW                     # la que le presta la IA
+family: deer
+display-name: "&6Ciervo"
+conditions:
+  nearby-blocks: [GRASS_BLOCK, PODZOL, COARSE_DIRT, SNOW_BLOCK]   # en el campo, no en un tejado
+stats:
+  max_health: 14
+traits: [flee]
+remove-goals: [tempt, breed, follow_parent]
+sounds:
+  ambient: entity.goat.ambient
+  hurt: entity.goat.hurt
+  death: entity.goat.death
+  every: 25
+  volume: 0.8
+  pitch: 0.7
+loot-table: deer_rewards
+model:
+  id: rpgroll_deer
+bestiary:
+  rarity: common

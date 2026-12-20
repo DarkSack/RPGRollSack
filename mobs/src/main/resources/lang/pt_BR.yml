@@ -629,7 +629,26 @@ overhaul:
     ash_fox:
       name: "&7Raposa-cinza"
       hint: "Em bosques e taigas nevadas; máscara escura e pelagem de cinza."
+    deer:
+      name: "&6Cervo"
+      hint: "Em florestas e taigas, em grupo; se te vê de pé, foge."
+    crocodile:
+      name: "&2Crocodilo"
+      hint: "Em pântanos e manguezais, debaixo d’água; cuidado na margem."
+    owl:
+      name: "&6Coruja"
+      hint: "À noite na taiga e na floresta escura; se pia agudo, há algo por perto."
   material:
+    mobs_venison:
+      name: "&fCarne de cervo crua"
+    mobs_antler:
+      name: "&fGalhada de cervo"
+    mobs_crocodile_hide:
+      name: "&fCouro de crocodilo"
+    mobs_crocodile_tooth:
+      name: "&fDente de crocodilo"
+    mobs_owl_feather:
+      name: "&fPena de coruja"
     mobs_long_hair:
       name: "&fPelo longo"
     mobs_spiral_horn:

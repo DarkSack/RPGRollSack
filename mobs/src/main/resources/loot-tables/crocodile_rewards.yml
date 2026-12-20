@@ -1,0 +1,14 @@
+id: crocodile_rewards
+entries:
+  - type: ITEM
+    reference: mobs_crocodile_hide
+    fallback: LEATHER
+    amount-min: 1
+    amount-max: 2
+    chance: 75
+  - type: ITEM
+    reference: mobs_crocodile_tooth
+    fallback: BONE
+    amount-min: 1
+    amount-max: 2
+    chance: 40

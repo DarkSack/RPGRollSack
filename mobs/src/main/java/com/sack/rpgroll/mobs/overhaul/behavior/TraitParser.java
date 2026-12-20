@@ -43,6 +43,7 @@ public class TraitParser implements ContentParser<TraitDefinition> {
         ConfigurationSection blink = config.getConfigurationSection("blink");
         ConfigurationSection regen = config.getConfigurationSection("regen");
         ConfigurationSection flee = config.getConfigurationSection("flee");
+        ConfigurationSection alarm = config.getConfigurationSection("alarm");
         ConfigurationSection trail = config.getConfigurationSection("trail");
 
         return new TraitDefinition(
@@ -66,6 +67,9 @@ public class TraitParser implements ContentParser<TraitDefinition> {
                 flee == null ? null : new TraitDefinition.Flee(flee.getDouble("distance", 10),
                         flee.getDouble("sneaking-distance", 4), flee.getDouble("speed", 1.4),
                         flee.getDouble("up", 0)),
+                alarm == null ? null : new TraitDefinition.Alarm(alarm.getDouble("distance", 16),
+                        Math.max(1, alarm.getInt("every-seconds", 6)), alarm.getString("sound", "block.note_block.bell"),
+                        (float) alarm.getDouble("volume", 1), (float) alarm.getDouble("pitch", 1)),
                 forbid);
     }
 

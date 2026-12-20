@@ -631,7 +631,26 @@ overhaul:
     ash_fox:
       name: "&7Zorro ceniciento"
       hint: "En arboledas y taigas nevadas; antifaz oscuro y pelaje de ceniza."
+    deer:
+      name: "&6Ciervo"
+      hint: "En bosques y taigas, en grupo; si te ve de pie, huye."
+    crocodile:
+      name: "&2Cocodrilo"
+      hint: "En pantanos y manglares, bajo el agua; no sueltes la orilla."
+    owl:
+      name: "&6Búho"
+      hint: "De noche en la taiga y el bosque oscuro; si ulula agudo, hay algo cerca."
   material:
+    mobs_venison:
+      name: "&fVenado crudo"
+    mobs_antler:
+      name: "&fAsta de ciervo"
+    mobs_crocodile_hide:
+      name: "&fPiel de cocodrilo"
+    mobs_crocodile_tooth:
+      name: "&fDiente de cocodrilo"
+    mobs_owl_feather:
+      name: "&fPluma de búho"
     mobs_long_hair:
       name: "&fPelo largo"
     mobs_spiral_horn:

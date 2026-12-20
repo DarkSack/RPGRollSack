@@ -94,6 +94,12 @@ lista lo que hay cargado. Para añadir otras, `crear-criaturas.md`.
 | `reef_dolphin` | dolphin | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En los océanos templados; motas naranjas en el lomo |
 | `terracotta_armadillo` | armadillo | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En las badlands; su coraza tiene las mismas capas que la tierra |
 | `ash_fox` | fox | variante | 5 | código, modelo | 25 %, NATURAL, CHUNK_GEN; En arboledas y taigas nevadas; antifaz oscuro y pelaje de ceniza |
+| `deer` | deer | original | 5 | código, modelo | superficie, grupos de 2 a 4; bosques y taigas; huye; base vaca |
+| `crocodile` | crocodile | original | 5 | código, modelo | en el agua; pantano y manglar; muerde y frena; base ahogado |
+| `owl` | owl | original | 5 | código, modelo | en el aire, de 18 a 5 h; bosque oscuro y taigas; avisa de los hostiles; base loro |
+
+Las `original` (spec `docs/superpowers/specs/2026-12-19-mobs-fase5-fauna-design.md`) son criaturas propias: no sustituyen a
+ninguna vanilla, salen por su regla de `spawn-rules/` y se apagan con `overhaul.originals` en `config.yml`.
 
 Las de camuflaje (spec `docs/superpowers/specs/2026-12-16-mobs-camuflaje-design.md`) llevan el rasgo `ambush`: se quedan
 quietas haciéndose pasar por un bloque y atacan a quien se acerca, las golpea o las toca.

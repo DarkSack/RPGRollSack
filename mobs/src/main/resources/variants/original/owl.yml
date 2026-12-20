@@ -1,0 +1,23 @@
+id: owl
+original: true                  # criatura propia: no es un loro, no se doma. Sale por spawn-rules/owl.yml
+entity: PARROT                  # la que le presta la IA
+family: owl
+display-name: "&6Búho"
+conditions:
+  hour: 18-5
+stats:
+  max_health: 8
+traits: [fly_away, night_watch]
+remove-goals: [follow_mob, follow_owner, parrot_land_on_owners_shoulder]
+sounds:
+  ambient: block.note_block.flute
+  hurt: entity.parrot.hurt
+  death: entity.parrot.death
+  every: 12
+  volume: 0.7
+  pitch: 0.6
+loot-table: owl_rewards
+model:
+  id: rpgroll_owl
+bestiary:
+  rarity: uncommon

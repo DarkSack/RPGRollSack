@@ -66,6 +66,36 @@ camellos y nautilos, no: con modelo no se pueden montar ni abrir.
   (piglin, hoglin, ahogado, zombi).
 - La silla que se ve es la vanilla: deja el lomo del modelo a la altura del animal vanilla.
 
+## Una criatura propia
+
+Con `original: true` la variante deja de ser una versión de su `entity`: solo toma su IA. `variants/_plantilla_original.yml`
+trae un ejemplo completo, con su regla de aparición.
+
+- **No sustituye a nadie.** Sale solo por una regla de `spawn-rules/`, con `/mobadmin spawn` o desde otro plugin. `stats`,
+  `skills` y `traits` funcionan siempre: `overhaul.fauna` no manda sobre ella. `overhaul.originals: false` apaga sus reglas.
+- **Sin su modelo no aparece**, y si FreeMinecraftModels no está, tampoco.
+- **No se guarda.** Se va al descargarse su zona, salvo que le pongas nombre, la ates o haya recogido un objeto.
+- **No es su base.** Ni se ordeña, ni se cría, ni se doma, ni se monta; la correa y la etiqueta sí valen. No suelta el botín
+  de su base, aunque no tenga `loot-table`; lo que haya recogido del suelo, sí.
+- Tiene sus propios topes en `performance.yml` → `originals`.
+
+| Clave | Qué hace |
+|---|---|
+| `remove-goals` | Lo que su base haría y ella no: `[tempt, breed, follow_mob]`. Los nombres son los de `VanillaGoal` de Paper |
+| `sounds` | `ambient`, `hurt`, `death`, `every` (segundos, de media), `volume` y `pitch`. Su base calla. Vale en cualquier variante |
+
+En su regla de `spawn-rules/`:
+
+| Clave | Qué hace | Por defecto |
+|---|---|---|
+| `chance` | Probabilidad, de 0 a 1, por cada aparición natural de ese mundo | obligatorio |
+| `place` | Dónde nace: `SURFACE` (en el suelo, a cielo abierto o bajo las hojas), `CAVE` (con techo), `WATER` (bajo el agua) o `AIR`. El bioma y las `conditions` de la variante se miran ahí | al lado de la aparición vanilla |
+| `group` | Cuántas nacen juntas: `3` o `[2, 4]` | 1 |
+| `radius` | Hasta qué distancia de la aparición vanilla busca sitio | 16 |
+| `min-player-distance` | A menos bloques de un jugador no nace | 24 con `place`, 0 sin él |
+
+En `SURFACE`, `nearby-blocks: [GRASS_BLOCK]` en la variante evita que nazca en un tejado.
+
 ## Un rasgo nuevo
 
 Un archivo en `traits/`. Todo menos `id` es opcional y se combina:
@@ -85,6 +115,8 @@ hide:                            # escondido mientras no tiene objetivo
   particle-block: SAND
 regen: {tag: corrupted, health-per-second: 1}   # sin "tag", se cura en cualquier sitio
 trail: {particle: SPORE_BLOSSOM_AIR, count: 4}  # partículas al moverse
+flee: {distance: 10, sneaking-distance: 4, speed: 1.4, up: 0}   # huye del jugador; "up", bloques que sube (aves)
+alarm: {distance: 16, every-seconds: 6, sound: block.note_block.bell}   # suena si hay un hostil cerca
 fuse-sound: {sound: entity.creeper.primed, volume: 1, pitch: 0.6, last-ticks: 20}   # solo creepers
 ```
 
@@ -229,8 +261,8 @@ El de un slime o un cubo de magma se dibuja al tamaño 2 (un bloque): el plugin 
 El de un animal se dibuja adulto y se ve a la mitad mientras es cría.
 Un shulker se pega a paredes y techos y su modelo no se da la vuelta: hazlo igual por arriba que por abajo.
 
-Los modelos del plugin se generan con `tools/mobs/creepers.py`, `tools/mobs/camuflaje.py`, `tools/mobs/familias.py` y
-`tools/mobs/fauna.py`.
+Los modelos del plugin se generan con `tools/mobs/creepers.py`, `tools/mobs/camuflaje.py`, `tools/mobs/familias.py`,
+`tools/mobs/fauna.py` y `tools/mobs/originales.py`.
 
 ## Desde otro plugin
 

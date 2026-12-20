@@ -1,5 +1,6 @@
 package com.sack.rpgroll.mobs.overhaul;
 
+import com.sack.rpgroll.mobs.overhaul.spawn.SpawnPlace;
 import com.sack.rpgroll.mobs.core.MobAction;
 import com.sack.rpgroll.mobs.core.MobSkill;
 import com.sack.rpgroll.mobs.core.MobTrigger;
@@ -107,7 +108,8 @@ class BundledContentTest {
                 Map.entry("sheep", 2L), Map.entry("chicken", 2L), Map.entry("pig", 2L), Map.entry("goat", 1L),
                 Map.entry("rabbit", 2L), Map.entry("mooshroom", 1L), Map.entry("polar_bear", 1L), Map.entry("turtle", 1L),
                 Map.entry("frog", 1L), Map.entry("bat", 1L), Map.entry("squid", 1L), Map.entry("glow_squid", 1L),
-                Map.entry("dolphin", 1L), Map.entry("armadillo", 1L), Map.entry("fox", 1L)), families);
+                Map.entry("dolphin", 1L), Map.entry("armadillo", 1L), Map.entry("fox", 1L), Map.entry("deer", 1L), Map.entry("crocodile", 1L),
+                Map.entry("owl", 1L)), families);
         assertEquals(VARIANTS.size(), VARIANTS.stream().map(VariantDefinition::id).distinct().count());
     }
 
@@ -300,7 +302,7 @@ class BundledContentTest {
     void extraRulesPointToVariants() {
         Set<String> ids = new HashSet<>();
         VARIANTS.forEach(v -> ids.add(v.id()));
-        assertEquals(4, RULES.size());
+        assertEquals(4, RULES.stream().filter(rule -> rule.place() == null).count());
         for (ExtraSpawnRule rule : RULES) {
             assertTrue(ids.contains(rule.variant()), rule.id() + " cita la variante inexistente " + rule.variant());
         }
@@ -380,7 +382,8 @@ class BundledContentTest {
         for (Path file : List.of(RESOURCES.resolve("variants/_plantilla_zombi.yml"),
                 RESOURCES.resolve("variants/_plantilla_esqueleto.yml"),
                 RESOURCES.resolve("variants/_plantilla_camuflado.yml"),
-                RESOURCES.resolve("variants/_plantilla_animal.yml"))) {
+                RESOURCES.resolve("variants/_plantilla_animal.yml"),
+                RESOURCES.resolve("variants/_plantilla_original.yml"))) {
             YamlConfiguration yaml = new YamlConfiguration();
             yaml.loadFromString(Files.readString(file));
             VariantDefinition v = new VariantParser().parse(yaml);
@@ -389,6 +392,46 @@ class BundledContentTest {
             assertTrue(TRAITS.keySet().containsAll(v.traits()), v.id() + ": " + v.traits());
             assertTrue(BEHAVIORS.keySet().containsAll(v.abilities()), v.id() + ": " + v.abilities());
         }
-        assertEquals(List.of("ZOMBIE", "SKELETON", "HUSK", "COW"), entities);
+        assertEquals(List.of("ZOMBIE", "SKELETON", "HUSK", "COW", "GOAT"), entities);
+    }
+
+    // ============ Originales ============
+
+    private static List<VariantDefinition> originals() {
+        return VARIANTS.stream().filter(VariantDefinition::original).toList();
+    }
+
+    /** Cada una, con su modelo y su regla: sin ellos no saldría nunca. Y ninguna a destiempo o en un tejado. */
+    @Test
+    void everyOriginalIsComplete() {
+        assertEquals(Set.of("deer", "crocodile", "owl"), originals().stream().map(VariantDefinition::id)
+                .collect(Collectors.toSet()));
+        assertEquals(List.of(), OverhaulValidator.validateOriginals(VARIANTS,
+                RULES.stream().map(ExtraSpawnRule::variant).collect(Collectors.toSet())));
+        for (VariantDefinition v : originals()) {
+            assertTrue(v.replaceVanillaLoot(), v.id() + " suelta el botín de su base");
+            assertTrue(v.rules().sounds() != null, v.id() + " suena como su base");
+            List<ExtraSpawnRule> rules = RULES.stream().filter(rule -> rule.variant().equals(v.id())).toList();
+            assertEquals(1, rules.size(), v.id());
+            ExtraSpawnRule rule = rules.getFirst();
+            assertTrue(rule.place() != null && rule.enabled() && !rule.biomes().isEmpty()
+                    && rule.minPlayerDistance() >= 24, v.id());
+            assertTrue(rule.place() != SpawnPlace.SURFACE || !v.conditions().nearbyBlocks().isEmpty(),
+                    v.id() + " puede nacer en un tejado");
+        }
+    }
+
+    @Test
+    void theirSoundsExist() throws Exception {
+        Set<String> known = new HashSet<>();
+        for (var field : org.bukkit.Sound.class.getFields()) {
+            known.add(field.getName());
+        }
+        assertEquals(List.of(), OverhaulValidator.validateSounds(VARIANTS,
+                sound -> known.contains(sound.replace('.', '_').toUpperCase(java.util.Locale.ROOT))));
+        for (TraitDefinition trait : TRAITS.values()) {
+            assertTrue(trait.alarm() == null || known.contains(
+                    trait.alarm().sound().replace('.', '_').toUpperCase(java.util.Locale.ROOT)), trait.id());
+        }
     }
 }

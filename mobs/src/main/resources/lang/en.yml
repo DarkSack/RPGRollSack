@@ -629,7 +629,26 @@ overhaul:
     ash_fox:
       name: "&7Ashen Fox"
       hint: "In groves and snowy taigas; dark mask and ashen coat."
+    deer:
+      name: "&6Deer"
+      hint: "In forests and taigas, in small herds; it runs if it sees you standing."
+    crocodile:
+      name: "&2Crocodile"
+      hint: "In swamps and mangroves, underwater; mind the shore."
+    owl:
+      name: "&6Owl"
+      hint: "At night in taigas and dark forests; a high hoot means something is near."
   material:
+    mobs_venison:
+      name: "&fRaw Venison"
+    mobs_antler:
+      name: "&fDeer Antler"
+    mobs_crocodile_hide:
+      name: "&fCrocodile Hide"
+    mobs_crocodile_tooth:
+      name: "&fCrocodile Tooth"
+    mobs_owl_feather:
+      name: "&fOwl Feather"
     mobs_long_hair:
       name: "&fLong Hair"
     mobs_spiral_horn:

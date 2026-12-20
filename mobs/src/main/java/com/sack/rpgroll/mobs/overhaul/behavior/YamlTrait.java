@@ -1,5 +1,7 @@
 package com.sack.rpgroll.mobs.overhaul.behavior;
 
+import org.bukkit.entity.Enemy;
+import org.bukkit.SoundCategory;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import com.sack.rpgroll.mobs.engine.ScriptedDamage;
@@ -129,6 +131,14 @@ public final class YamlTrait implements TraitReactions {
 
         if (trait.flee() != null && entity instanceof Mob mob && !mob.isLeashed()) {
             flee(mob, trait.flee());
+        }
+
+        if (trait.alarm() != null && entity.getTicksLived() % (trait.alarm().everySeconds() * 20) < 10) {
+            double near = trait.alarm().distance();
+            if (entity.getNearbyEntities(near, near, near).stream().anyMatch(Enemy.class::isInstance)) {
+                entity.getWorld().playSound(entity.getLocation(), trait.alarm().sound(), SoundCategory.NEUTRAL,
+                        trait.alarm().volume(), trait.alarm().pitch());
+            }
         }
 
         if (trait.trail() != null && entity.getVelocity().lengthSquared() > 0.001) {
