@@ -23,19 +23,25 @@ public class CraftedTest {
         CraftItemEvent event = mock(CraftItemEvent.class);
         CraftingInventory grid = mock(CraftingInventory.class);
         HumanEntity who = mock(org.bukkit.entity.Player.class);
-        PlayerInventory inventory = mock(PlayerInventory.class);
-        ItemStack[] slots = new ItemStack[36];
-        Arrays.setAll(slots, i -> i < free ? null : Stacks.plain(Material.STONE, 64));
+        PlayerInventory inventory = inventory(free);
         ItemStack[] wheat = Arrays.stream(matrix).map(n -> n == 0 ? null : Stacks.plain(Material.WHEAT, n))
                 .toArray(ItemStack[]::new);
         when(event.getAction()).thenReturn(action);
         when(event.getInventory()).thenReturn(grid);
         when(event.getWhoClicked()).thenReturn(who);
         when(who.getInventory()).thenReturn(inventory);
-        when(inventory.getStorageContents()).thenReturn(slots);
         when(grid.getMatrix()).thenReturn(wheat);
         when(grid.getResult()).thenReturn(result);
         return event;
+    }
+
+    /** @param free huecos vacíos; los demás están llenos de piedra */
+    public static PlayerInventory inventory(int free) {
+        PlayerInventory inventory = mock(PlayerInventory.class);
+        ItemStack[] slots = new ItemStack[36];
+        Arrays.setAll(slots, i -> i < free ? null : Stacks.plain(Material.STONE, 64));
+        when(inventory.getStorageContents()).thenReturn(slots);
+        return inventory;
     }
 
     static int shift(int yield, int free, Integer... matrix) {

@@ -20,10 +20,14 @@ import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
-import org.bukkit.event.inventory.FurnaceExtractEvent;
 import org.bukkit.event.inventory.InventoryAction;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryType.SlotType;
 import org.bukkit.event.player.PlayerHarvestBlockEvent;
+import org.bukkit.inventory.CraftingInventory;
+import org.bukkit.inventory.FurnaceInventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;
@@ -79,12 +83,61 @@ class GoalListenerTest {
 
     @Test
     void takingFromTheFurnace() {
-        FurnaceExtractEvent event = mock(FurnaceExtractEvent.class);
-        when(event.getPlayer()).thenReturn(ana);
-        when(event.getItemType()).thenReturn(Material.BAKED_POTATO);
-        when(event.getItemAmount()).thenReturn(12);
-        listener.onCook(event);
+        listener.onCook(furnace(InventoryAction.PICKUP_ALL, Stacks.plain(Material.BAKED_POTATO, 12), SlotType.RESULT, 36));
         assertEquals(List.of("COOK_ITEM {item=minecraft:baked_potato} 12"), progress);
+    }
+
+    /** FurnaceExtractEvent solo contaría la primera vez: después olvida las recetas. */
+    @Test
+    void takingFromTheFurnaceInParts() {
+        ItemStack potatoes = Stacks.plain(Material.BAKED_POTATO, 9);
+        listener.onCook(furnace(InventoryAction.PICKUP_HALF, potatoes, SlotType.RESULT, 36));
+        listener.onCook(furnace(InventoryAction.DROP_ONE_SLOT, potatoes, SlotType.RESULT, 36));
+        listener.onCook(furnace(InventoryAction.DROP_ALL_SLOT, potatoes, SlotType.RESULT, 36));
+        listener.onCook(furnace(InventoryAction.HOTBAR_SWAP, potatoes, SlotType.RESULT, 36));
+        listener.onCook(furnace(InventoryAction.MOVE_TO_OTHER_INVENTORY, potatoes, SlotType.RESULT, 36));
+        assertEquals(List.of(5, 1, 9, 9, 9), amounts());
+    }
+
+    @Test
+    void shiftOnTheFurnaceStopsWhenThereIsNoRoom() {
+        InventoryClickEvent event = furnace(InventoryAction.MOVE_TO_OTHER_INVENTORY,
+                Stacks.plain(Material.BAKED_POTATO, 9), SlotType.RESULT, 0);
+        listener.onCook(event);
+        event.getWhoClicked().getInventory().getStorageContents()[5] = Stacks.plain(Material.BAKED_POTATO, 60);
+        listener.onCook(event);
+        assertEquals(List.of(4), amounts());
+    }
+
+    @Test
+    void whatIsNotTakenFromTheFurnaceDoesNotCount() {
+        listener.onCook(furnace(InventoryAction.NOTHING, Stacks.plain(Material.BAKED_POTATO, 9), SlotType.RESULT, 36));
+        listener.onCook(furnace(InventoryAction.PICKUP_ALL, null, SlotType.RESULT, 36));
+        listener.onCook(furnace(InventoryAction.PICKUP_ALL, Stacks.plain(Material.BAKED_POTATO, 9), SlotType.FUEL, 36));
+        InventoryClickEvent table = furnace(InventoryAction.PICKUP_ALL, Stacks.plain(Material.BAKED_POTATO, 9),
+                SlotType.RESULT, 36);
+        CraftingInventory grid = mock(CraftingInventory.class);
+        when(table.getClickedInventory()).thenReturn(grid);
+        listener.onCook(table);
+        assertEquals(List.of(), progress);
+    }
+
+    private List<Integer> amounts() {
+        return progress.stream().map(p -> Integer.parseInt(p.substring(p.lastIndexOf(' ') + 1))).toList();
+    }
+
+    /** @param free huecos vacíos del inventario; los demás están llenos de piedra */
+    private InventoryClickEvent furnace(InventoryAction action, ItemStack item, SlotType slot, int free) {
+        InventoryClickEvent event = mock(InventoryClickEvent.class);
+        FurnaceInventory furnace = mock(FurnaceInventory.class);
+        PlayerInventory inventory = CraftedTest.inventory(free);
+        when(ana.getInventory()).thenReturn(inventory);
+        when(event.getAction()).thenReturn(action);
+        when(event.getClickedInventory()).thenReturn(furnace);
+        when(event.getSlotType()).thenReturn(slot);
+        when(event.getCurrentItem()).thenReturn(item);
+        when(event.getWhoClicked()).thenReturn(ana);
+        return event;
     }
 
     @Test

@@ -12,7 +12,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
-import org.bukkit.event.inventory.FurnaceExtractEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerHarvestBlockEvent;
 
 import java.util.Map;
@@ -56,10 +56,13 @@ public final class GoalListener implements Listener {
         progress.add(player, "HARVEST_CROP", Map.of("crop", block.getType().name()), 1);
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void onCook(FurnaceExtractEvent event) {
-        progress.add(event.getPlayer(), "COOK_ITEM",
-                Map.of("item", ItemMatcher.vanilla(event.getItemType()).toString()), event.getItemAmount());
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onCook(InventoryClickEvent event) {
+        int amount = Crafted.cooked(event);
+        if (amount > 0 && event.getWhoClicked() instanceof Player player) {
+            ItemMatcher.ref(event.getCurrentItem()).ifPresent(item ->
+                    progress.add(player, "COOK_ITEM", Map.of("item", item.toString()), amount));
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
