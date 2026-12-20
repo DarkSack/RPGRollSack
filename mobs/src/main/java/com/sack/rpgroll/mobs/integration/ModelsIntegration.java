@@ -110,10 +110,25 @@ public final class ModelsIntegration {
     public static void reveal(LivingEntity entity) {
         if (entity.getPersistentDataContainer().has(MODELED)) {
             entity.getPersistentDataContainer().remove(MODELED);
-            for (PotionEffect active : List.copyOf(entity.getActivePotionEffects())) {
-                if (active.isInfinite() && active.getType().getKey().getKey().equals("invisibility")) {
-                    entity.removePotionEffect(active.getType());
+            clearInvisibility(entity);
+        }
+    }
+
+    /** Al convertirse en otra criatura, Minecraft copia los efectos pero no la marca: sin esto queda invisible. */
+    public static void revealConverted(LivingEntity from, List<? extends Entity> results) {
+        if (from.getPersistentDataContainer().has(MODELED)) {
+            for (Entity result : results) {
+                if (result != from && result instanceof LivingEntity living) {
+                    clearInvisibility(living);
                 }
+            }
+        }
+    }
+
+    private static void clearInvisibility(LivingEntity entity) {
+        for (PotionEffect active : List.copyOf(entity.getActivePotionEffects())) {
+            if (active.isInfinite() && active.getType().getKey().getKey().equals("invisibility")) {
+                entity.removePotionEffect(active.getType());
             }
         }
     }
