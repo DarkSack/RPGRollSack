@@ -7,8 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import com.sack.rpgroll.traders.fakes.Fixtures;
 import com.sack.rpgroll.traders.fakes.Settings;
 import com.sack.rpgroll.traders.fakes.Stacks;
+import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderVisit;
+import com.sack.rpgroll.traders.registry.TradeParser;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.bukkit.Material;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
 /** El cupón en la confirmación: se pone y se quita, y el precio que se ve es el que se paga. */
@@ -61,6 +66,23 @@ class CouponTest {
         assertFalse(screen.shown.containsKey(ConfirmMenu.COUPON));
         screen.click(ConfirmMenu.COUPON);
         assertFalse(screen.shown.containsKey(ConfirmMenu.COUPON));
+    }
+
+    /** Con min igual a max el precio no baja: el cupón se gastaría por nada (banco de la fase 7). */
+    @Test
+    void notOfferedWhereItLowersNothing() throws Exception {
+        screen.bag[1] = Stacks.own(Material.PAPER, "veinte", 1);
+        YamlConfiguration c = new YamlConfiguration();
+        c.loadFromString(Files.readString(Path.of("src/main/resources/trades/blacksmith_pickaxe.yml")));
+        c.set("price.min", c.getDouble("price.base"));
+        c.set("price.max", c.getDouble("price.base"));
+        TradeDef fixed = new TradeParser().parse(c);
+        screen.open(() -> new ConfirmMenu(screen.player, screen.services,
+                new TraderVisit(screen.shop.registry.trader("blacksmith").orElseThrow(), null), fixed));
+        assertFalse(screen.shown.containsKey(ConfirmMenu.COUPON));
+        screen.click(ConfirmMenu.COUPON);
+        screen.click(ConfirmMenu.CONFIRM);
+        assertEquals(1, screen.bag[1].getAmount());
     }
 
     /** Se usó o se soltó con el menú abierto. */

@@ -89,6 +89,11 @@ public final class ConfirmMenu extends InventoryGUI {
     void select(int wanted) {
         times = Math.max(1, wanted);
         coupon = trade.price() != null && trade.direction() == Direction.SELL_TO_PLAYER ? s.coupon(player) : null;
+        // Si el precio no baja (min igual a max, o ya en su mínimo), el cupón se gastaría por nada: no se ofrece.
+        if (coupon != null && s.pricing().price(visit, trade, s.customer(player, visit.trader(), coupon)).orElse(0)
+                >= s.pricing().price(visit, trade, s.customer(player, visit.trader(), null)).orElse(0)) {
+            coupon = null;
+        }
         useCoupon &= coupon != null;
         price = s.pricing().price(visit, trade, customer());
         quote = s.quotes().issue(player.getUniqueId(), visit.trader().id(), trade.id(), times, price.orElse(0));
