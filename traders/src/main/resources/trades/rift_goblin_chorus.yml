@@ -1,0 +1,11 @@
+id: rift_goblin_chorus
+direction: SELL_TO_PLAYER
+costs:
+  - item: minecraft:chorus_fruit
+    amount: 64
+result:
+  - item: "traders:moneda_plata"
+    amount: 4
+max-uses: 3
+rarity: common
+kind: REPEATABLE

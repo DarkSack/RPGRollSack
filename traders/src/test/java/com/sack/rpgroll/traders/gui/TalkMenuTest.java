@@ -23,7 +23,7 @@ class TalkMenuTest {
     static TraderVisit talker(TalkDef... talk) {
         TraderDef t = Fixtures.trader("farmer");
         return new TraderVisit(new TraderDef(t.id(), t.displayName(), t.category(), t.faction(), t.level(), t.stock(),
-                t.tradeIds(), t.rotation(), t.dialogue(), t.body(), t.fallbackBody(), t.spawn(), null, List.of(talk)), null);
+                t.tradeIds(), t.rotation(), t.dialogue(), t.body(), t.fallbackBody(), t.spawn(), null, List.of(talk), java.util.Map.of()), null);
     }
 
     void shop(TraderVisit visit) {

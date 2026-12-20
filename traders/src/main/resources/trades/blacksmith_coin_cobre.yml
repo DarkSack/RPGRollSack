@@ -1,0 +1,12 @@
+# Cambio de moneda: base, min y max iguales, para que valga siempre lo mismo.
+id: blacksmith_coin_cobre
+direction: BUY_FROM_PLAYER
+costs:
+  - item: "traders:moneda_cobre"
+    amount: 1
+max-uses: 0
+rarity: common
+price:
+  base: 1
+  min: 1
+  max: 1

@@ -150,7 +150,7 @@ hub:
 item:
   bag_empty: "&cThe bag has nothing to give right now."
   map_left: "&7They had &f{time}&7 left."
-  map_none: "&cThere is no rare trader in this world right now."
+  map_none: "&cThere is no one to point to in this world right now."
   map_trader: "&7It points to {trader}&7."
   paper: "&fContract: {contract}"
   paper_closed: "&7That contract is already closed."

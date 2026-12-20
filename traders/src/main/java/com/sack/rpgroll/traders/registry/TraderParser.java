@@ -4,6 +4,7 @@ import com.sack.rpgroll.common.content.ContentParser;
 import com.sack.rpgroll.traders.model.BodyDef;
 import com.sack.rpgroll.traders.model.TalkDef;
 import com.sack.rpgroll.traders.model.TraderDef;
+import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -44,7 +45,7 @@ public final class TraderParser implements ContentParser<TraderDef> {
                 c.getStringList("trades").stream().map(s -> s.toLowerCase(Locale.ROOT)).toList(),
                 StockParser.rotation(c.getConfigurationSection("rotation"), id), dialogue,
                 body(c, "body", fallback, id), fallback, spawn == null ? null : SpawnParser.parse(id, faction, spawn),
-                optionalId(c, "board"), talk(c, id));
+                optionalId(c, "board"), talk(c, id), biomeBodies(c, id));
     }
 
     /** Las preguntas caben en una fila del menú: 7. */
@@ -89,6 +90,30 @@ public final class TraderParser implements ContentParser<TraderDef> {
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException(id + ": " + field + " " + e.getMessage(), e);
         }
+    }
+
+    private static Map<String, BodyDef> biomeBodies(YamlConfiguration c, String id) {
+        ConfigurationSection s = c.getConfigurationSection("body-by-biome");
+        if (s == null) {
+            if (c.isSet("body-by-biome")) {
+                throw StockParser.bad(id, "body-by-biome", "debe tener un cuerpo por bioma");
+            }
+            return Map.of();
+        }
+        Map<String, BodyDef> out = new LinkedHashMap<>();
+        for (String raw : s.getKeys(false)) {
+            String field = "body-by-biome." + raw;
+            NamespacedKey biome = NamespacedKey.fromString(raw.toLowerCase(Locale.ROOT));
+            BodyDef body = body(c, field, null, id);
+            if (biome == null || body == null) {
+                throw StockParser.bad(id, field, biome == null ? "no es un bioma" : "no dice qué cuerpo");
+            }
+            if (body.kind() == BodyDef.Kind.NPC) {
+                throw StockParser.bad(id, field, "no puede ser un npc: ese ya está puesto en su sitio");
+            }
+            out.put(biome.toString(), body);
+        }
+        return out;
     }
 
     /** {@code 30s}, {@code 120m}, {@code 2h}, {@code 1d}; mayor que cero. */

@@ -37,8 +37,9 @@ items:
     kind: COMPASS
     material: COMPASS
     name: "&dRumbo mercante"
-    lore: ["&7Clic derecho: señala al comerciante raro", "&7más cercano de este mundo."]
-    rarities: [rare, epic, legendary]
+    lore: ["&7Clic derecho: señala al goblin de paso", "&7más cercano de este mundo."]
+    # Con common señalaría también al granjero.
+    rarities: [uncommon, rare, epic, legendary]
   bolsa:
     kind: BAG
     material: RABBIT_HIDE

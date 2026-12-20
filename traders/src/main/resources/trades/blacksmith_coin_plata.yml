@@ -1,0 +1,12 @@
+# Cambio de moneda: base, min y max iguales, para que valga siempre lo mismo.
+id: blacksmith_coin_plata
+direction: BUY_FROM_PLAYER
+costs:
+  - item: "traders:moneda_plata"
+    amount: 1
+max-uses: 0
+rarity: common
+price:
+  base: 10
+  min: 10
+  max: 10

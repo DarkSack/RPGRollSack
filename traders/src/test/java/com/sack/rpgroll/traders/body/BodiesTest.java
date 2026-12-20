@@ -67,8 +67,12 @@ class BodiesTest {
     }
 
     static TraderDef trader(String body, String fallback) throws Exception {
+        return trader(body, fallback, "{}");
+    }
+
+    static TraderDef trader(String body, String fallback, String byBiome) throws Exception {
         YamlConfiguration c = new YamlConfiguration();
-        c.loadFromString("id: x\ntrades: []\nbody: '" + body + "'\nfallback-body: '" + fallback + "'\n");
+        c.loadFromString("id: x\ntrades: []\nbody: '" + body + "'\nfallback-body: '" + fallback + "'\nbody-by-biome: " + byBiome + "\n");
         return new TraderParser().parse(c);
     }
 
@@ -87,6 +91,17 @@ class BodiesTest {
         Bodies bodies = new Bodies(Map.of(Kind.VILLAGER, body("villager")), log());
         assertTrue(bodies.spawn(trader("skin:x", "villager:falla"), UUID.randomUUID(), at).isPresent());
         assertEquals(List.of("villager:falla", "villager:none"), tried);
+    }
+
+    /** Sin cuerpo de ese bioma, el suyo; si no se puede poner, el de reserva. */
+    @Test
+    void theBodyDependsOnTheBiome() throws Exception {
+        Bodies bodies = new Bodies(Map.of(Kind.VILLAGER, body("villager"), Kind.MOBS, body("mobs")),
+                where -> "minecraft:desert", log());
+        bodies.spawn(trader("mobs:veta", "villager:mason", "{ desert: 'mobs:arena' }"), UUID.randomUUID(), at);
+        bodies.spawn(trader("mobs:veta", "villager:mason", "{ plains: 'mobs:arena' }"), UUID.randomUUID(), at);
+        bodies.spawn(trader("mobs:veta", "villager:mason", "{ desert: 'mobs:falla' }"), UUID.randomUUID(), at);
+        assertEquals(List.of("mobs:arena", "mobs:veta", "mobs:falla", "villager:mason"), tried);
     }
 
     @Test

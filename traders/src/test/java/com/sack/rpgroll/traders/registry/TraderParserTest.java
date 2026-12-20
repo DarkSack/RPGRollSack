@@ -1,8 +1,10 @@
 package com.sack.rpgroll.traders.registry;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.sack.rpgroll.traders.model.BodyDef;
 import com.sack.rpgroll.traders.model.StockScope;
 import com.sack.rpgroll.traders.model.TalkDef;
 import com.sack.rpgroll.traders.model.TraderDef;
@@ -29,7 +31,7 @@ class TraderParserTest {
         assertEquals("cave_goblin", t.id());
         assertEquals(StockScope.PLAYER, t.stock().scope());
         assertEquals(Duration.ofMinutes(120), t.stock().restock().every());
-        assertEquals(List.of("cave_goblin_iron", "cave_goblin_gems"), t.tradeIds());
+        assertEquals(List.of("cave_goblin_iron", "cave_goblin_gems", "cave_goblin_scrap"), t.tradeIds());
     }
 
     @Test
@@ -71,5 +73,26 @@ class TraderParserTest {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
                 () -> new TraderParser().parse(yaml("display-name: x\ntrades: [a]\n")));
         assertEquals(true, e.getMessage().contains("id"));
+    }
+
+    @Test
+    void bodyByBiome() throws Exception {
+        TraderDef t = new TraderParser().parse(yaml("""
+                id: x
+                body: "mobs:veta"
+                body-by-biome:
+                  Desert: "mobs:arena"
+                  "otro:selva": "villager:mason"
+                """));
+        assertEquals(new BodyDef(BodyDef.Kind.MOBS, "arena"), t.bodyAt("minecraft:desert"));
+        assertEquals(new BodyDef(BodyDef.Kind.VILLAGER, "mason"), t.bodyAt("otro:selva"));
+        assertEquals(new BodyDef(BodyDef.Kind.MOBS, "veta"), t.bodyAt("minecraft:plains"));
+        for (String bad : List.of("desert: nada", "desert: 'npc:juan'", "'de sierto': 'mobs:x'")) {
+            IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                    () -> new TraderParser().parse(yaml("id: x\nbody-by-biome: { " + bad + " }\n")), bad);
+            assertTrue(e.getMessage().contains("body-by-biome.de"), e.getMessage());
+        }
+        assertThrows(IllegalArgumentException.class,
+                () -> new TraderParser().parse(yaml("id: x\nbody-by-biome: mobs:x\n")));
     }
 }

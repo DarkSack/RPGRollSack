@@ -39,7 +39,7 @@ class OwnItemSettingsTest {
         assertTrue(items.keySet().containsAll(Set.of("moneda_cobre", "moneda_plata", "moneda_oro", "sello_gremio", "cupon",
                 "mapa", "bolsa", "catalogo")), items.keySet().toString());
         assertEquals(0.20, items.get("cupon").discount());
-        assertEquals(Set.of("rare", "epic", "legendary"), items.get("mapa").rarities());
+        assertEquals(Set.of("uncommon", "rare", "epic", "legendary"), items.get("mapa").rarities());
         OwnItemDef bag = items.get("bolsa");
         assertEquals(2, bag.rolls());
         assertEquals(new Loot(ItemRef.parse("experience_bottle"), 2, 4, 40), bag.loot().getFirst());

@@ -1,0 +1,26 @@
+id: ember_goblin
+display-name: "&6Goblin de brasas"
+category: goblin
+faction: gremio_subterraneo
+level: 1
+dialogue:
+  greet: ["&7Acércate, {player}, que el fuego no muerde. Casi.", "&7¿Cuarzo, polvo de luz, oro? Todo se funde."]
+  hostile: ["&cVuelve cuando hayas hecho las paces con el gremio."]
+stock:
+  scope: PLAYER
+  restock: { every: 120m }
+trades: [ember_goblin_quartz, ember_goblin_glowstone, ember_goblin_gold]
+talk:
+  - ask: "¿Qué haces con todo ese cuarzo?"
+    say: ["&7Lentes para las gafas. Las anteriores se derritieron.", "&7Se lo vendo a los de arriba. Ellos sabrán."]
+  - ask: "¿Para qué sirven tus monedas?"
+    say: ["&7La herrera del yunque te las cambia por dinero: 1 la de cobre, 10 la de plata y 100 la de oro."]
+  - ask: "¿No te quemas?"
+    say: ["&7Solo los martes.", "&7La piel roja no es de nacimiento, {player}."]
+body: "mobs:goblin_brasas"
+fallback-body: "villager:weaponsmith"
+spawn:
+  type: DIMENSION
+  environments: [NETHER]
+  rarity: uncommon
+  lifetime: 20m

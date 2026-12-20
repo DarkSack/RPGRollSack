@@ -150,7 +150,7 @@ hub:
 item:
   bag_empty: "&cA bolsa não tem nada para dar agora."
   map_left: "&7Restavam &f{time}&7 a ele."
-  map_none: "&cNão há nenhum comerciante raro neste mundo agora."
+  map_none: "&cNão há ninguém para apontar neste mundo agora."
   map_trader: "&7Aponta para {trader}&7."
   paper: "&fEncomenda: {contract}"
   paper_closed: "&7Essa encomenda já foi encerrada."

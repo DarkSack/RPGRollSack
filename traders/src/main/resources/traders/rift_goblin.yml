@@ -1,0 +1,26 @@
+id: rift_goblin
+display-name: "&5Goblin de la grieta"
+category: goblin
+faction: gremio_subterraneo
+level: 1
+dialogue:
+  greet: ["&7He cruzado tres vacíos para estar aquí, {player}.", "&7No mires a los altos a los ojos. Mírame a mí."]
+  hostile: ["&cEl gremio me ha hablado de ti. Aléjate del borde."]
+stock:
+  scope: PLAYER
+  restock: { every: 120m }
+trades: [rift_goblin_pearl, rift_goblin_chorus, rift_goblin_bag, rift_goblin_map]
+talk:
+  - ask: "¿Qué hay en la bolsa?"
+    say: ["&7Si lo supiera, no la vendería.", "&7Cosas que otros perdieron por el camino."]
+  - ask: "¿A quién señala el mapa?"
+    say: ["&7A otro de los nuestros que ande por el mundo donde lo uses. No a los que tienen puesto fijo."]
+  - ask: "¿Cómo has llegado aquí?"
+    say: ["&7Tirando una perla. Y luego otra. Y otra.", "&7Me caí. Desde entonces le he cogido el gusto."]
+body: "mobs:goblin_grieta"
+fallback-body: "villager:cartographer"
+spawn:
+  type: DIMENSION
+  environments: [THE_END]
+  rarity: rare
+  lifetime: 20m

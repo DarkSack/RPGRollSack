@@ -55,9 +55,14 @@ public final class Shop {
             c -> "");
 
     public Shop() {
-        List.of("cave_goblin", "blacksmith", "farmer").forEach(id -> traders.put(id, Fixtures.trader(id)));
-        List.of("cave_goblin_iron", "cave_goblin_gems", "blacksmith_pickaxe", "farmer_wheat", "farmer_carrot", "farmer_potato",
-                "farmer_beetroot", "farmer_bread").forEach(id -> trades.put(id, Fixtures.trade(id)));
+        List.of("cave_goblin", "blacksmith", "farmer", "ember_goblin", "rift_goblin")
+                .forEach(id -> traders.put(id, Fixtures.trader(id)));
+        List.of("cave_goblin_iron", "cave_goblin_gems", "blacksmith_pickaxe", "farmer_wheat", "farmer_carrot",
+                "farmer_potato", "farmer_beetroot", "farmer_bread", "blacksmith_coin_cobre", "blacksmith_coin_oro",
+                "blacksmith_coin_plata", "cave_goblin_scrap", "ember_goblin_glowstone", "ember_goblin_gold",
+                "ember_goblin_quartz", "rift_goblin_bag", "rift_goblin_chorus", "rift_goblin_map",
+                "rift_goblin_pearl")
+                .forEach(id -> trades.put(id, Fixtures.trade(id)));
         factions.put("gremio_subterraneo", Fixtures.faction("gremio_subterraneo"));
         registry.reload();
     }

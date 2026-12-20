@@ -70,6 +70,10 @@ talk:
 #                         el modelo, además, FreeMinecraftModels)
 #   npc:<id>              nada: lo abre un NPC de RPGRoll-NPCs con COMMAND: rpgtraders open <id> {player}
 body: "skin:ejemplo"
+# Otro cuerpo si aparece en ciertos biomas (opcional). Vale todo lo de arriba menos npc:.
+body-by-biome:
+  desert: "villager:mason"
+  minecraft:snowy_plains: "villager:fisherman"
 # El que se usa si el de arriba no se puede poner. Sin esta línea, un aldeano sin oficio.
 fallback-body: "villager:toolsmith"
 

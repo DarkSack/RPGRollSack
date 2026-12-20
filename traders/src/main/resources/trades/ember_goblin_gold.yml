@@ -1,0 +1,11 @@
+id: ember_goblin_gold
+direction: SELL_TO_PLAYER
+costs:
+  - item: minecraft:gold_ingot
+    amount: 8
+result:
+  - item: "traders:moneda_plata"
+    amount: 3
+max-uses: 5
+rarity: uncommon
+kind: REPEATABLE

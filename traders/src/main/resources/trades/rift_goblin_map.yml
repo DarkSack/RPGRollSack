@@ -1,0 +1,11 @@
+id: rift_goblin_map
+direction: SELL_TO_PLAYER
+costs:
+  - item: "traders:moneda_plata"
+    amount: 5
+result:
+  - item: "traders:mapa"
+    amount: 1
+max-uses: 1
+rarity: rare
+kind: REPEATABLE

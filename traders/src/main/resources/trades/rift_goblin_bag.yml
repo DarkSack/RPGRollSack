@@ -1,0 +1,11 @@
+id: rift_goblin_bag
+direction: SELL_TO_PLAYER
+costs:
+  - item: "traders:moneda_plata"
+    amount: 8
+result:
+  - item: "traders:bolsa"
+    amount: 1
+max-uses: 2
+rarity: rare
+kind: REPEATABLE

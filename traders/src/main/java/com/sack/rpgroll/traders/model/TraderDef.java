@@ -10,25 +10,32 @@ import java.util.Map;
  * @param spawn    null = no aparece en el mundo (solo con {@code /rpgtraders})
  * @param board    su tablero de encargos, de {@code contracts.yml}; null = no tiene
  * @param talk     lo que se le puede preguntar; vacía = no tiene conversación
+ * @param biomeBodies el cuerpo que lleva en ciertos biomas, por su clave; en los demás, {@code body}
  */
 public record TraderDef(String id, String displayName, String category, String faction, int level,
                         StockRule stock, List<String> tradeIds, RotationDef rotation,
                         Map<String, List<String>> dialogue,
                         BodyDef body, BodyDef fallbackBody, SpawnDef spawn, String board,
-                        List<TalkDef> talk)
+                        List<TalkDef> talk, Map<String, BodyDef> biomeBodies)
         implements RPGContent {
 
     public TraderDef {
         tradeIds = List.copyOf(tradeIds);
         dialogue = Map.copyOf(dialogue);
         talk = List.copyOf(talk);
+        biomeBodies = Map.copyOf(biomeBodies);
     }
 
-    /** Uno sin conversación. */
+    /** Uno sin conversación ni cuerpos por bioma. */
     public TraderDef(String id, String displayName, String category, String faction, int level, StockRule stock,
                      List<String> tradeIds, RotationDef rotation, Map<String, List<String>> dialogue, BodyDef body,
                      BodyDef fallbackBody, SpawnDef spawn, String board) {
         this(id, displayName, category, faction, level, stock, tradeIds, rotation, dialogue, body, fallbackBody, spawn, board,
-                List.of());
+                List.of(), Map.of());
+    }
+
+    /** @param biome {@code minecraft:desert} */
+    public BodyDef bodyAt(String biome) {
+        return biomeBodies.getOrDefault(biome, body);
     }
 }
