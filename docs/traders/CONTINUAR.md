@@ -9,25 +9,38 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-19. Si algo de a
 | 2, comercio | 0.1.0 | Hecha (`docs/traders/QA-fase2.md`) |
 | 3, aparición y cuerpos | 0.2.0 | Hecha, en `main` y GitHub (`f2f237da`); banco y cliente bien (`docs/traders/QA-fase3.md`) |
 | 4, stock, precios y arbitraje | 0.3.0 | Hecha, en `main` y GitHub; banco y cliente bien (`docs/traders/QA-fase4.md`) |
-| 5 a 9 | 0.4 a 1.0 | Solo en la spec (§17) |
+| 5, reputación y facciones | 0.4.0 | Programada y con pruebas, en commits locales de la rama `traders`; falta el banco y el cliente |
+| 6 a 9 | 0.5 a 1.0 | Solo en la spec (§17) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
 
 ## Siguiente paso
 
-Que Sack apruebe el plan de la fase 5 (reputación y facciones, 0.4.0):
-`docs/superpowers/plans/2026-12-19-traders-fase5-reputacion.md`. Escrito el 2026-12-19; sin aprobar no se programa.
+La tarea 7 de `docs/superpowers/plans/2026-12-19-traders-fase5-reputacion.md`: compilar el jar de desarrollo 0.4.0 y probarlo
+en el banco y en el cliente. Sack aprobó el plan el 2026-12-19 para programar (tareas 1 a 6, hechas); el jar pide otro OK.
 
-**Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Hoy hay cuatro: tienda, confirmación, principal y buzón. De la
-lista de la spec (§11.3) faltan comparación de precios, reputación (fase 5), contratos (fase 6), historial en cofre,
+**Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Hoy hay cinco: tienda, confirmación, principal, buzón y
+reputación. De la lista de la spec (§11.3) faltan comparación de precios, contratos (fase 6), historial en cofre,
 desbloqueados, diálogo, editor de admin y monitor económico (fase 7). Detalles por pulir: final de `QA-fase4.md`.
 
-«Hacer» una GUI incluye dibujar su fondo. Los cuatro menús lo tienen desde el 2026-12-19 (vista previa en
+«Hacer» una GUI incluye dibujar su fondo. Los cinco menús lo tienen desde el 2026-12-19 (vista previa en
 `docs/traders/arte/menus.png`): los genera `tools/traders/menus.py`, viajan en el jar (`resourcepack/`, namespace
 `rpgroll_traders`) y `menus.pack: auto` los usa si está SackResourcePack. Cada menú nuevo necesita su entrada en
-`MENUS`, su `ID` y su línea en `MenuArtTest`, que compara las casillas pintadas con las de Java. Vistos en el cliente 26.3 el mismo día (`QA-fase4.md`).
+`MENUS`, su `ID` y su línea en `MenuArtTest`, que compara las casillas pintadas con las de Java. Vistos en
+el cliente 26.3 el mismo día (`QA-fase4.md`), menos el de reputación y su botón en el principal.
 
 Que exista este archivo no es permiso para compilar ni subir nada.
+
+## Fase 5: lo que se decidió al programar
+
+Además de las decisiones del plan:
+
+- `closed` solo vale en los niveles más bajos y seguidos: así hay un único punto al que se vuelve al recuperarse.
+- La recuperación de un nivel cerrado cuenta fracciones de día y se calcula al mirar los puntos; no hay ninguna tarea.
+- El reloj del servidor puede ir hacia atrás: ni el tope diario ni la visita diaria vuelven a empezar.
+- El Reino de RPGRoll-Ascension se llama `kingdom` por dentro, no `reino`; `ascension-faction` respeta las mayúsculas.
+- Toda entrada a una tienda (clic, comando o NPC) pasa por `ShopDoor`, que saluda, cuenta la visita o echa al hostil.
+- Solo `AscensionLink` y `QuestReputationListener` nombran clases de Ascension y Quests; una prueba lo vigila.
 
 ## Fase 4: lo que se decidió al programar
 
