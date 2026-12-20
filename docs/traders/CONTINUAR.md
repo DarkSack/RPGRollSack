@@ -11,7 +11,7 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-20. Si algo de a
 | 4, stock, precios y arbitraje | 0.3.0 | Hecha, en `main` y GitHub; banco y cliente bien (`docs/traders/QA-fase4.md`) |
 | 5, reputación y facciones | 0.4.0 | Hecha, en `main` y GitHub; banco (`docs/traders/QA-fase5.md`) y cliente bien |
 | 6, contratos y tableros | 0.5.0 | Hecha, en `main` y GitHub (`a77d7c33`; arreglos del cliente, `4f36f754`); banco y cliente bien (`docs/traders/QA-fase6.md`) |
-| 7, objetos, modelos y menús | 0.6.0 y 0.6.1 | Plan escrito, sin aprobar ni programar (`docs/superpowers/plans/2026-12-20-traders-fase7-objetos-menus.md`) |
+| 7, objetos, modelos y menús | 0.6.0 y 0.6.1 | Programada entera en commits locales de la rama `traders` (`ecd8bb77` a `c855c17f`), sin subir. **Sin probar en un servidor**: ni banco ni cliente |
 | 8 y 9 | 0.7 a 1.0 | Solo en la spec (§17) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
@@ -20,20 +20,39 @@ No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción.
 
 Cada cosa con su OK de Sack:
 
-- Aprobar el plan de la fase 7 (`docs/superpowers/plans/2026-12-20-traders-fase7-objetos-menus.md`). Trae 15 decisiones para Sack. Sin su OK no se
-  programa nada; con él, empezar por la tarea 1.
+- Jar de desarrollo de la 0.6.1 y banco: tareas 7 y 10 del plan de la fase 7
+  (`docs/superpowers/plans/2026-12-20-traders-fase7-objetos-menus.md`), que dicen qué probar. Con un solo jar valen las dos tandas.
+  Después, el cliente de Sack, `QA-fase7.md`, push y unir a `main`.
 
-**Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Hoy hay ocho: tienda, confirmación, principal, buzón,
-reputación, tablero, encargos y encargo. De la lista de la spec (§11.3) faltan comparación de precios, historial en cofre,
-desbloqueados, diálogo, editor de admin y monitor económico (fase 7). Detalles por pulir: final de `QA-fase4.md`.
+**Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Están todas las de la spec (§11.3). Detalles por pulir: final de
+`QA-fase4.md`.
 
-«Hacer» una GUI incluye dibujar su fondo. Los ocho menús lo tienen (vista previa en
+«Hacer» una GUI incluye dibujar su fondo. Los diecinueve menús lo tienen (vista previa en
 `docs/traders/arte/menus.png`): los genera `tools/traders/menus.py`, viajan en el jar (`resourcepack/`, namespace
 `rpgroll_traders`) y `menus.pack: auto` los usa si está SackResourcePack. Cada menú nuevo necesita su entrada en
 `MENUS`, su `ID` y su línea en `MenuArtTest`, que compara las casillas pintadas con las de Java. Vistos en
-el cliente 26.3: los cuatro primeros en `QA-fase4.md`; el de reputación y los tres de encargos, en `QA-fase6.md`.
+el cliente 26.3: los cuatro primeros en `QA-fase4.md`; el de reputación y los tres de encargos, en `QA-fase6.md`. Los de la
+fase 7 aún no.
 
 Que exista este archivo no es permiso para compilar ni subir nada.
+
+## Fase 7: lo que se decidió al programar
+
+Además de las quince decisiones del plan:
+
+- Un objeto propio lleva su marca en el PDC: cambiar su nombre, material o modelo en `items.yml` no estropea los repartidos.
+- Un intercambio que pide un objeto que no existe avisa la primera vez que se mira, no al cargar: otros módulos registran sus
+  ítems después.
+- El tablero de bloque se abre aunque una protección niegue el clic. Los demás objetos hechos de un bloque no se pueden poner.
+- El mapa señala también a los «uncommon»: de fábrica no hay ninguno más raro en el mundo normal.
+- El editor guarda con el mismo parser que carga: si algo no vale, no toca el archivo y dice qué es. Conserva los comentarios.
+  Recarga solo comerciantes, intercambios y facciones, y busca arbitraje 30 s después del último cambio.
+- Cambiar un precio ensancha sus límites si se sale; uno fijo (mínimo igual a máximo) sigue fijo. 0 quita el dinero.
+- Un comerciante apagado no se ve, no aparece y deja de vender en las tiendas que ya estén abiertas.
+- El monitor suma todo el diario de los últimos 7 días sin índice propio: mirar cuánto tarda con 100 000 filas.
+- En los `lang/`, `on` y `off` no valen como clave: YAML los lee como verdadero y falso.
+
+Por pulir: cada cambio del editor rehace los cuerpos de todos los comerciantes puestos, que parpadean un instante.
 
 ## Fase 6: lo que se decidió al programar
 
@@ -87,7 +106,7 @@ Buscar arbitraje ocupa el hilo principal unos 100 ms al arrancar y en cada `relo
 ## Dónde y cómo trabajar
 
 - Worktree `E:\Dev\scratchpad\rpgroll-traders`, rama `traders`. Nunca en `E:\Dev\RPGRoll` (es `main`).
-- Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-20: 637 del módulo y 4975 de todo el repositorio.
+- Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-20: 836 del módulo y 5174 de todo el repositorio.
 - Jar de desarrollo, con OK: `./gradlew :traders:assemble -Prpgroll.dev=true --offline -q`. Sale en `traders/build/libs/`.
   Se salta la licencia: nunca a producción ni a la tienda.
 - Todo en español. Sin subagentes. Sin líneas de atribución en los commits.
