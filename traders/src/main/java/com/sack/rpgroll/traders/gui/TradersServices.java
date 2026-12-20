@@ -42,10 +42,10 @@ public record TradersServices(TraderRegistry registry, TradeEngine engine, Offer
 
     private static final Logger LOG = Logger.getLogger("RPGRoll-Traders");
 
-    /** El jugador, con su descuento (trato con el comerciante y carisma) y el sitio donde está. */
+    /** El jugador, con su descuento (trato con el comerciante y con su facción, y carisma) y el sitio donde está. */
     public Customer customer(Player player, TraderDef trader) {
         return new Customer(player.getUniqueId(), reputation.discount(player.getUniqueId(), trader)
-                + Prices.discount(player, null), player.getLocation());
+                + Prices.discount(player, reputation.priceFaction(trader)), player.getLocation());
     }
 
     /** El nombre con sus colores; el id si ya no existe. */

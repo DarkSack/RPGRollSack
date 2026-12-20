@@ -3,6 +3,7 @@ package com.sack.rpgroll.traders;
 import com.sack.rpgroll.common.assets.ModuleAssetSync;
 import com.sack.rpgroll.common.command.BrigadierCommands;
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.common.price.Prices;
 import com.sack.rpgroll.common.quick.Things;
 import com.sack.rpgroll.common.recipe.RecipeSource;
 import com.sack.rpgroll.common.resource.ResourceCopier;
@@ -32,6 +33,7 @@ import com.sack.rpgroll.traders.gui.TradersServices;
 import com.sack.rpgroll.traders.item.ItemCodec;
 import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.item.ItemMatcher;
+import com.sack.rpgroll.traders.listener.QuestReputationListener;
 import com.sack.rpgroll.traders.listener.SessionListener;
 import com.sack.rpgroll.traders.listener.SummonListener;
 import com.sack.rpgroll.traders.listener.TraderBodyListener;
@@ -46,6 +48,7 @@ import com.sack.rpgroll.traders.registry.EconomySettings;
 import com.sack.rpgroll.traders.registry.ReputationSettings;
 import com.sack.rpgroll.traders.registry.SpawnSettings;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
+import com.sack.rpgroll.traders.reputation.AscensionLink;
 import com.sack.rpgroll.traders.reputation.ReputationService;
 import com.sack.rpgroll.traders.spawn.BukkitSpawnWorld;
 import com.sack.rpgroll.traders.spawn.TraderSpawnService;
@@ -96,6 +99,7 @@ public final class TradersPlugin extends JavaPlugin {
     private TraderSpawnService spawns;
     private volatile CurrencyAdapter currency = new NoCurrency();
     private TradersServices services;
+    private ReputationService standing;
     private boolean menusServed; // SackResourcePack tiene los fondos del jar
     private boolean ready; // moneda elegida, un tick después de arrancar
 
@@ -142,9 +146,14 @@ public final class TradersPlugin extends JavaPlugin {
         DemandService demand = new DemandService(store, clock, () -> economy);
         demand.load();
         prices = new PriceSources(demand);
-        ReputationService standing = new ReputationService(store, clock, ZoneId.systemDefault(), () -> reputation,
+        standing = new ReputationService(store, clock, ZoneId.systemDefault(), () -> reputation,
                 registry, this::levelChanged);
         standing.load();
+        Prices.register(this, (player, faction) -> faction == null ? 0
+                : standing.factionDiscount(player.getUniqueId(), faction));
+        if (getServer().getPluginManager().isPluginEnabled("RPGRoll-Quests")) {
+            getServer().getPluginManager().registerEvents(new QuestReputationListener(standing), this);
+        }
         OfferSchedule schedule = new OfferSchedule(registry, clock, ZoneId.systemDefault());
         PricingService pricing = new PricingService(() -> economy, registry, stock, schedule, prices,
                 id -> currency.id(id));
@@ -183,6 +192,10 @@ public final class TradersPlugin extends JavaPlugin {
             transactions.currency(currency);
             prices.market(Currencies.market(currency, getLogger()::warning));
             getLogger().info("Moneda: " + currency.name() + ".");
+            if (getServer().getPluginManager().isPluginEnabled("RPGRoll-Ascension")) {
+                standing.link(AscensionLink.of(getServer().getPluginManager().getPlugin("RPGRoll-Ascension")));
+            }
+            warnLinks();
             ready = true;
             auditArbitrage(); // aquí y no antes: ya están la moneda, la tienda y las recetas de los demás
 
@@ -303,8 +316,13 @@ public final class TradersPlugin extends JavaPlugin {
         bodies.reload();
         spawns.reload(spawnSettings());
         if (ready) {
+            warnLinks();
             auditArbitrage();
         }
+    }
+
+    private void warnLinks() {
+        standing.linkProblems().forEach(p -> getLogger().warning("✘ " + p));
     }
 
     /** Sin búsqueda automática, un intercambio cortado a mano vuelve con el reload. */

@@ -19,6 +19,13 @@ dependencies {
     // Cuerpos con el aspecto de un mob (softdepend); solo los toca body/MobsBody.
     compileOnly(project(":mobs"))
     testImplementation(project(":mobs"))
+
+    // Facciones y misiones (softdepend); solo las tocan reputation/AscensionLink y listener/QuestReputationListener.
+    compileOnly(project(":ascension"))
+    testImplementation(project(":ascension"))
+    compileOnly(project(":quests"))
+    testImplementation(project(":quests"))
+
     // Simular MobEngine y ModelsIntegration en las pruebas carga sus firmas, que usan Vault y FreeMinecraftModels.
     testImplementation("com.github.MilkBowl:VaultAPI:1.7.1") {
         exclude(group = "org.bukkit", module = "bukkit")

@@ -16,6 +16,7 @@ import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -109,7 +110,7 @@ public final class ReputationService {
         return target(target.id()).filter(target::equals).isPresent();
     }
 
-    /** El de su nivel con el comerciante, sin contar a la facción. */
+    /** El de su nivel con el comerciante, sin contar a la facción ({@link #factionDiscount}). */
     public double discount(UUID player, TraderDef trader) {
         return level(player, Target.trader(trader.id())).discount();
     }
@@ -210,6 +211,30 @@ public final class ReputationService {
     /** ¿Está en Ascension? Entonces el descuento de la facción lo pone Ascension. */
     public boolean linked(FactionDef faction) {
         return faction.ascension() != null && link.exists(faction.ascension());
+    }
+
+    /** El de una facción de Traders; 0 si no es de Traders o si lo pone Ascension. */
+    public double factionDiscount(UUID player, String faction) {
+        return registry.faction(faction).filter(f -> !linked(f))
+                .map(f -> level(player, Target.faction(f.id())).discount()).orElse(0.0);
+    }
+
+    /** Con qué facción preguntar a {@code Prices} por este comerciante; null si no tiene. */
+    public String priceFaction(TraderDef trader) {
+        return registry.factionOf(trader).map(f -> linked(f) ? f.ascension() : f.id()).orElse(null);
+    }
+
+    /** Facciones mal enlazadas, para avisar al admin. Sin Ascension no hay nada que enlazar. */
+    public List<String> linkProblems() {
+        if (link == FactionLink.NONE) {
+            return List.of();
+        }
+        return registry.factions().stream().filter(f -> !linked(f)).map(f -> f.ascension() != null
+                ? "factions/" + f.id() + ": en RPGRoll-Ascension no hay ninguna facción '" + f.ascension()
+                        + "'; usa su propio descuento."
+                : link.exists(f.id()) ? "factions/" + f.id() + ": RPGRoll-Ascension tiene otra con el mismo id y se"
+                        + " sumarían los dos descuentos: enlázala con ascension-faction: " + f.id()
+                        + " o cámbiale el id." : null).filter(Objects::nonNull).toList();
     }
 
     private void save(Target target, ReputationRow before, double points, double dayGain) {
