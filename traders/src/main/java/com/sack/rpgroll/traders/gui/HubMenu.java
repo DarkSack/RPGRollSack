@@ -7,7 +7,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.List;
 
-/** Menú principal del jugador: buzón, reputación, encargos e historial. */
+/** Menú principal del jugador: buzón, reputación, encargos, historial, catálogo y desbloqueados. */
 public final class HubMenu extends InventoryGUI {
 
     static final String ID = "hub";
@@ -15,6 +15,8 @@ public final class HubMenu extends InventoryGUI {
     static final int REPUTATION = 12;
     static final int CONTRACTS = 14;
     static final int HISTORY = 16;
+    static final int CATALOG = 20;
+    static final int UNLOCKED = 24;
 
     private final TradersServices s;
 
@@ -25,14 +27,16 @@ public final class HubMenu extends InventoryGUI {
 
     @Override
     public void build() {
-        setItem(MAILBOX, TradersMenus.skin().button(
-                MenuIcons.icon(Material.CHEST, s.lang().component("hub.mailbox"), List.of())));
-        setItem(REPUTATION, TradersMenus.skin().button(
-                MenuIcons.icon(Material.NETHER_STAR, s.lang().component("hub.reputation"), List.of())));
-        setItem(CONTRACTS, TradersMenus.skin().button(
-                MenuIcons.icon(Material.PAPER, s.lang().component("hub.contracts"), List.of())));
-        setItem(HISTORY, TradersMenus.skin().button(
-                MenuIcons.icon(Material.WRITABLE_BOOK, s.lang().component("hub.history"), List.of())));
+        button(MAILBOX, Material.CHEST, "hub.mailbox");
+        button(REPUTATION, Material.NETHER_STAR, "hub.reputation");
+        button(CONTRACTS, Material.PAPER, "hub.contracts");
+        button(HISTORY, Material.WRITABLE_BOOK, "hub.history");
+        button(CATALOG, Material.BOOK, "hub.catalog");
+        button(UNLOCKED, Material.TRIPWIRE_HOOK, "hub.unlocked");
+    }
+
+    private void button(int slot, Material material, String key) {
+        setItem(slot, TradersMenus.skin().button(MenuIcons.icon(material, s.lang().component(key), List.of())));
     }
 
     @Override
@@ -40,14 +44,15 @@ public final class HubMenu extends InventoryGUI {
         if (!MenuIcons.leftClick(event)) {
             return;
         }
-        if (event.getRawSlot() == MAILBOX) {
-            new MailboxMenu(player, s).open();
-        } else if (event.getRawSlot() == REPUTATION) {
-            new ReputationMenu(player, s, 0).open();
-        } else if (event.getRawSlot() == CONTRACTS) {
-            new ContractsMenu(player, s, null, null).open();
-        } else if (event.getRawSlot() == HISTORY) {
-            new HistoryMenu(player, s, player.getUniqueId()).open();
+        switch (event.getRawSlot()) {
+            case MAILBOX -> new MailboxMenu(player, s).open();
+            case REPUTATION -> new ReputationMenu(player, s, 0).open();
+            case CONTRACTS -> new ContractsMenu(player, s, null, null).open();
+            case HISTORY -> new HistoryMenu(player, s, player.getUniqueId()).open();
+            case CATALOG -> new CatalogMenu(player, s, 0).open();
+            case UNLOCKED -> new UnlockedMenu(player, s, 0).open();
+            default -> {
+            }
         }
     }
 }

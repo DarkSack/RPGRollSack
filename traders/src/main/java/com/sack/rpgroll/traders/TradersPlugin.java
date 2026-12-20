@@ -30,6 +30,7 @@ import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.currency.Currencies;
 import com.sack.rpgroll.traders.currency.NoCurrency;
 import com.sack.rpgroll.traders.gui.BoardMenu;
+import com.sack.rpgroll.traders.gui.CatalogMenu;
 import com.sack.rpgroll.traders.gui.ContractsMenu;
 import com.sack.rpgroll.traders.gui.HistoryMenu;
 import com.sack.rpgroll.traders.gui.HubMenu;
@@ -278,6 +279,11 @@ public final class TradersPlugin extends JavaPlugin {
             @Override
             public void history(Player player) {
                 new HistoryMenu(player, services, player.getUniqueId()).open();
+            }
+
+            @Override
+            public void catalog(Player player) {
+                new CatalogMenu(player, services, 0).open();
             }
         }, name -> getServer().getPlayerExact(name),
                 () -> getServer().getOnlinePlayers().stream().map(Player::getName).toList());

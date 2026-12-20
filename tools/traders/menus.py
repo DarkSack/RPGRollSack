@@ -7,12 +7,11 @@ primera fila libre, un campamento al atardecer. `menus.pack: auto` los usa en cu
 Formato: una fuente por menú (font/menus/<id>.json) con el glifo U+E000 y dos espacios (U+F801 lleva el dibujo al borde
 del menú, U+F802 devuelve el cursor al título), el ítem invisible items/menus/invisible.json para los botones pintados y
 los botones que no siempre salen: las flechas de página (previous, next), el tablero de la tienda (board) y aceptar,
-entregar y abandonar un encargo (accept, deliver, abandon).
+entregar y abandonar un encargo (accept, deliver, abandon) y hablar con un comerciante (talk).
 
 Por menú: contenido (huecos; el ítem real va encima), iconos (placa con su dibujo; en Java el ítem pasa a «invisible» con
 skin.button y conserva nombre y lore) y huecos (placa sin icono; el ítem se ve: cambia o no siempre sale). Los ids y las
-casillas son los de ShopMenu, ConfirmMenu, HubMenu, MailboxMenu, ReputationMenu, BoardMenu, ContractsMenu y ContractMenu:
-si cambias uno aquí, cámbialo también allí.
+casillas son los de las clases *Menu del paquete gui (cada una con su ID): si cambias uno aquí, cámbialo también allí.
 
 Desde la raíz del repo:
 
@@ -29,10 +28,17 @@ OUT = ROOT / 'traders' / 'src' / 'main' / 'resources' / 'resourcepack' / 'assets
 # id: (familia, filas, contenido, {casilla: icono}, huecos), como MENUS_JUGADOR.
 MENUS = {
     'shop': ('caravana', 6, list(range(45)), {49: 'cerrar'}, [45, 53]),
-    'confirm': ('caravana', 3, [], {10: 'uno', 11: 'ocho', 12: 'sesenta_y_cuatro', 13: 'todo', 15: 'si', 16: 'volver'}, [4]),
-    'hub': ('caravana', 3, [], {10: 'buzon', 12: 'reputacion', 14: 'contratos', 16: 'historial'}, []),
+    'confirm': ('caravana', 3, [], {10: 'uno', 11: 'ocho', 12: 'sesenta_y_cuatro', 13: 'todo', 15: 'si', 16: 'volver',
+                                    24: 'comparar'}, [4]),
+    'hub': ('caravana', 3, [], {10: 'buzon', 12: 'reputacion', 14: 'contratos', 16: 'historial', 20: 'catalogo',
+                                24: 'desbloqueados'}, []),
     'mailbox': ('caravana', 6, list(range(45)), {45: 'volver', 49: 'recuperar'}, []),
     'history': ('caravana', 6, list(range(45)), {49: 'volver'}, []),
+    'catalog': ('caravana', 6, list(range(45)), {49: 'volver'}, [45, 53]),
+    'offers': ('caravana', 6, list(range(45)), {49: 'volver'}, [45, 53]),
+    'compare': ('caravana', 6, list(range(45)), {49: 'volver'}, [45, 53]),
+    'unlocked': ('caravana', 6, list(range(45)), {49: 'volver'}, [45, 53]),
+    'talk': ('caravana', 3, list(range(10, 17)), {22: 'volver'}, [4]),
     'reputation': ('caravana', 6, list(range(45)), {49: 'volver'}, [45, 53]),
     'board': ('caravana', 6, [*range(10, 17), *range(19, 26), 31], {47: 'contratos', 49: 'volver', 51: 'sortear'}, []),
     'contracts': ('caravana', 3, list(range(10, 17)), {22: 'volver'}, []),
@@ -240,10 +246,47 @@ def caravan(m, mj):
             d.line([(x0 + 1, y0 + 2), (x1 - 1, y0 + 2)], fill=ink_brown)
             d.point(((x0 + x1) // 2, y0), fill=pin)
 
+    def guide(d, cx, cy):
+        """Guía de comerciantes: libro cerrado con una tienda en la tapa."""
+        d.rectangle([cx - 6, cy - 7, cx + 6, cy + 7], fill=teal, outline=ink)
+        d.rectangle([cx - 6, cy - 7, cx - 4, cy + 7], fill=teal_dark, outline=ink)
+        d.line([(cx - 3, cy + 6), (cx + 5, cy + 6)], fill=cream)
+        d.polygon([(cx + 1, cy - 4), (cx - 3, cy + 2), (cx + 5, cy + 2)], fill=cream, outline=ink)
+        d.line([(cx + 1, cy - 2), (cx + 1, cy + 1)], fill=red)
+        d.rectangle([cx - 3, cy + 4, cx + 5, cy + 4], fill=brass)
+
+    def key(d, cx, cy):
+        """Llave de latón: lo que ya se abre."""
+        for off, color in ((1, ink), (0, brass)):
+            d.ellipse([cx - 7 + off, cy - 6 + off, cx + off, cy + 1 + off], outline=color, width=2)
+            d.line([(cx - 1 + off, cy + off), (cx + 6 + off, cy + 6 + off)], fill=color, width=2)
+            d.line([(cx + 3 + off, cy + 4 + off), (cx + 1 + off, cy + 6 + off)], fill=color, width=1)
+            d.line([(cx + 5 + off, cy + 6 + off), (cx + 3 + off, cy + 7 + off)], fill=color, width=1)
+        d.point((cx - 5, cy - 4), fill=white)
+
+    def scales(d, cx, cy):
+        """Balanza: comparar precios."""
+        d.line([(cx, cy - 6), (cx, cy + 5)], fill=brass, width=2)
+        d.rectangle([cx - 3, cy + 5, cx + 4, cy + 7], fill=brass, outline=ink)
+        d.line([(cx - 6, cy - 3), (cx + 7, cy - 6)], fill=cream, width=2)
+        for x, y in ((cx - 6, cy - 2), (cx + 6, cy - 5)):
+            d.line([(x, y), (x - 2, y + 4)], fill=ink_brown)
+            d.line([(x, y), (x + 2, y + 4)], fill=ink_brown)
+            d.pieslice([x - 3, y + 1, x + 3, y + 7], 0, 180, fill=teal_light, outline=ink)
+
+    def speech(d, cx, cy):
+        """Bocadillo. Llena la casilla: en la tienda no tiene placa debajo."""
+        d.rectangle([cx - 8, cy - 8, cx + 7, cy + 7], fill=brass, outline=ink)
+        d.rectangle([cx - 6, cy - 6, cx + 5, cy + 5], fill=teal_dark, outline=mix(brass, ink, 0.6))
+        d.rectangle([cx - 5, cy - 4, cx + 4, cy + 1], fill=cream)
+        d.polygon([(cx - 3, cy + 1), (cx, cy + 1), (cx - 3, cy + 4)], fill=cream)
+        for x in (cx - 3, cx, cx + 3):
+            d.point([(x, cy - 1), (x - 1, cy - 1)], fill=ink)
+
     mj.FAMILIES['caravana'] = Caravana()
     mj.ICONS.update(uno=number('1'), ocho=number('8'), sesenta_y_cuatro=number('64'), todo=sack, buzon=envelope,
-                    historial=ledger, reputacion=medal, contratos=scroll, sortear=die)
-    return {'board': board, 'accept': accept, 'deliver': deliver, 'abandon': abandon}
+                    historial=ledger, reputacion=medal, contratos=scroll, sortear=die, catalogo=guide, desbloqueados=key, comparar=scales)
+    return {'board': board, 'accept': accept, 'deliver': deliver, 'abandon': abandon, 'talk': speech}
 
 
 def write_json(path, data):

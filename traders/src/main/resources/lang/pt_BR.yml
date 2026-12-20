@@ -44,9 +44,20 @@ board:
   # {name}: o nome sem cores, para que se leia sobre o fundo cinza.
   title: "&8{name}"
   until: "&7Fica no quadro por: &f{time}"
+catalog:
+  click: "&aClique para ver o que oferece"
+  empty: "&7Você ainda não conhece nenhum comerciante: entre na loja dele."
+  no_offers: "&7Agora não oferece nada."
+  title: "Catálogo"
+compare:
+  click: "&aClique para comparar preços"
+  empty: "&7Ninguém que você conhece o oferece agora."
+  per_unit: "&7Por unidade: &6{price}"
+  title: "Comparar preços"
 confirm:
   amount: "&eQuero {times}"
   cancel: "&cVoltar"
+  compare: "&eComparar preços"
   confirm: "&aConfirmar"
   max: "&eO máximo que eu puder"
   no_stock: "&cNão restam tantos: diminua a quantidade."
@@ -126,11 +137,13 @@ history:
   with: "&7Com: &f{trader}"
 hub:
   back: "&eVoltar"
+  catalog: "&eCatálogo"
   contracts: "&eEncomendas"
   history: "&eHistórico"
   mailbox: "&eCaixa de correio"
   reputation: "&eReputação"
   title: "Comerciantes"
+  unlocked: "&eDesbloqueados"
 mailbox:
   collect: "&aPegar tudo"
   collected: "&aVocê pegou o que havia na caixa."
@@ -189,10 +202,13 @@ shop:
   sold_out_never: "&cEsgotado."
   special: "&6Oferta: -{percent} % &7por &f{time}"
   special_sell: "&6Oferta: paga +{percent} % &7por &f{time}"
+  talk: "&eConversar"
   # {name}: o nome sem cores, legível sobre o fundo cinza. {trader}: o nome com as suas cores.
   title: "&8{name}"
   you_get: "&7Você recebe:"
   you_give: "&7Você entrega:"
+talk:
+  click: "&aClique para perguntar"
 trader:
   appeared: "&7{trader}&7 chegou aqui perto."
   hostile: "{trader}&c não quer negócios com você."
@@ -200,6 +216,10 @@ trader:
   says: "{trader}&8: &f{line}"
   summon_cooldown: "&c{trader}&c não voltará tão cedo. Faltam {minutes} min."
   summon_not_here: "&c{trader}&c não pode vir aqui ou agora."
+unlocked:
+  empty: "&7Nenhum dos que você conhece pede algo especial."
+  open: "&aDesbloqueado"
+  title: "Desbloqueados"
 usage:
   admin: |-
     &e/rpgtraders open <comerciante> [jogador]
@@ -213,7 +233,8 @@ usage:
     &e/rpgtraders reload
   player: |-
     &6Comerciantes
-    &e/rpgtraders menu &7caixa de correio, reputação, encomendas e histórico
+    &e/rpgtraders menu &7correio, reputação, encomendas, histórico, catálogo e desbloqueados
     &e/rpgtraders reputation &7sua relação com cada um
     &e/rpgtraders contracts &7as encomendas que você tem
     &e/rpgtraders history &7suas últimas trocas
+    &e/rpgtraders catalog &7os comerciantes que você conhece

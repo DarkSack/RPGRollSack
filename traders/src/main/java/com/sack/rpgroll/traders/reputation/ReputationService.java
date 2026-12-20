@@ -151,13 +151,22 @@ public final class ReputationService {
         trade.reputation().forEach((id, points) -> target(id).ifPresent(t -> add(player, t, points * times, true)));
     }
 
-    /** La visita; solo cuenta la primera del día. */
+    /** Los comerciantes a cuya tienda ha entrado y siguen en el contenido. */
+    public List<TraderDef> known(UUID player) {
+        Map<Target, ReputationRow> mine = rows.getOrDefault(player, Map.of());
+        return registry.traders().stream().filter(t -> {
+            ReputationRow r = mine.get(Target.trader(t.id()));
+            return r != null && r.greetedDay() != Long.MIN_VALUE;
+        }).toList();
+    }
+
+    /** La visita; solo cuenta la primera del día. Se apunta aunque no dé puntos: así sale en su catálogo. */
     public void greeted(UUID player, TraderDef trader) {
         Target target = Target.trader(trader.id());
         double points = settings.get().dailyGreeting();
         ReputationRow r = current(player, target);
         long today = today();
-        if (points == 0 || r.greetedDay() >= today) {
+        if (r.greetedDay() >= today) {
             return;
         }
         put(target, new ReputationRow(player, r.target(), r.points(), r.updatedAt(), r.day(), r.dayGain(), today));

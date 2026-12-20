@@ -30,7 +30,7 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
- * {@code /rpgtraders}: {@code menu}, {@code reputation}, {@code contracts} e {@code history} para el jugador;
+ * {@code /rpgtraders}: {@code menu}, {@code reputation}, {@code contracts}, {@code history} y {@code catalog} para el jugador;
  * {@code open}, {@code board}, {@code spawn}, {@code despawn}, {@code restock}, {@code audit}, {@code setreputation} y
  * {@code reload} para admins. Lo de todos los días se hace desde el menú, no escribiendo.
  */
@@ -49,9 +49,11 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
         void board(Player player, BoardDef board);
 
         void history(Player player);
+
+        void catalog(Player player);
     }
 
-    private static final List<String> PLAYER = List.of("menu", "reputation", "contracts", "history");
+    private static final List<String> PLAYER = List.of("menu", "reputation", "contracts", "history", "catalog");
     private static final List<String> ADMIN = List.of("open", "board", "spawn", "despawn", "restock", "audit",
             "setreputation", "reload");
 
@@ -84,6 +86,7 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
             case "reputation" -> asPlayer(sender, menus::reputation);
             case "contracts" -> asPlayer(sender, menus::contracts);
             case "history" -> asPlayer(sender, menus::history);
+            case "catalog" -> asPlayer(sender, menus::catalog);
             case "open" -> trader(sender, args).ifPresent(t -> show(sender, args, p -> menus.shop(p, t)));
             case "board" -> board(sender, args).ifPresent(b -> show(sender, args, p -> menus.board(p, b)));
             case "spawn" -> spawn(sender, args);

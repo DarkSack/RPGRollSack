@@ -11,6 +11,7 @@ import com.sack.rpgroll.traders.model.TraderVisit;
 import com.sack.rpgroll.traders.pricing.Quote;
 import com.sack.rpgroll.traders.trade.OfferState;
 import com.sack.rpgroll.traders.trade.OfferView;
+import com.sack.rpgroll.traders.trade.PriceCompare;
 import com.sack.rpgroll.traders.trade.TradeOutcome;
 import com.sack.rpgroll.traders.trade.TradeRequest;
 import net.kyori.adventure.text.Component;
@@ -42,6 +43,7 @@ public final class ConfirmMenu extends InventoryGUI {
     static final int MAX = 13;
     static final int CONFIRM = 15;
     static final int CANCEL = 16;
+    static final int COMPARE = 24;
 
     /** Inventario de la confirmación abierta de cada jugador, para soltar la reserva solo al cerrar esta. */
     private static final Map<UUID, Inventory> OPEN = new ConcurrentHashMap<>();
@@ -125,6 +127,7 @@ public final class ConfirmMenu extends InventoryGUI {
         button(MAX, Material.BOOK, s.lang().component("confirm.max"));
         button(CONFIRM, Material.LIME_CONCRETE, s.lang().component("confirm.confirm"));
         button(CANCEL, Material.RED_CONCRETE, s.lang().component("confirm.cancel"));
+        button(COMPARE, Material.SPYGLASS, s.lang().component("confirm.compare"));
     }
 
     /** Botón que ya está pintado en el fondo, si lo hay. */
@@ -144,6 +147,7 @@ public final class ConfirmMenu extends InventoryGUI {
             case MAX -> rebuild(maxTimes());
             case CONFIRM -> confirm();
             case CANCEL -> back();
+            case COMPARE -> compare();
             default -> {
             }
         }
@@ -170,9 +174,21 @@ public final class ConfirmMenu extends InventoryGUI {
         }
     }
 
-    private void back() {
+    private void compare() {
+        PriceCompare.product(trade).ifPresent(product -> {
+            leave();
+            new CompareMenu(player, s, product, trade.direction(), visit,
+                    () -> new ConfirmMenu(player, s, visit, trade).open()).open();
+        });
+    }
+
+    private void leave() {
         OPEN.remove(player.getUniqueId());
         s.stock().release(player.getUniqueId());
+    }
+
+    private void back() {
+        leave();
         if (s.reputation().closed(player.getUniqueId(), visit.trader())) {
             close(); // se volvió hostil con el menú abierto
             return;

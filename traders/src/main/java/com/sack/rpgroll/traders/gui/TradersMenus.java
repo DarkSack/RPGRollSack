@@ -17,6 +17,7 @@ public final class TradersMenus {
     static final String ACCEPT = "accept";
     static final String DELIVER = "deliver";
     static final String ABANDON = "abandon";
+    static final String TALK = "talk";
 
     private TradersMenus() {
     }

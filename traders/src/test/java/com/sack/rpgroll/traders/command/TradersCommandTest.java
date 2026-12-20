@@ -271,6 +271,8 @@ class TradersCommandTest {
         verify(menus).history(player);
         run(player, "reputation");
         verify(menus).reputation(player);
+        run(player, "catalog");
+        verify(menus).catalog(player);
     }
 
     static final UUID BOB = new UUID(0, 7);

@@ -30,7 +30,9 @@ import org.bukkit.inventory.ItemStack;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
@@ -52,6 +54,12 @@ public record TradersServices(TraderRegistry registry, TradeEngine engine, Offer
     public Customer customer(Player player, TraderDef trader) {
         return new Customer(player.getUniqueId(), reputation.discount(player.getUniqueId(), trader)
                 + Prices.discount(player, reputation.priceFaction(trader)), player.getLocation());
+    }
+
+    /** Los comerciantes que conoce, por nombre. */
+    public List<TraderDef> known(UUID player) {
+        return reputation.known(player).stream()
+                .sorted(Comparator.comparing(t -> MenuIcons.plainName(t.displayName()), String.CASE_INSENSITIVE_ORDER)).toList();
     }
 
     /** Las pilas guardadas en el diario o el buzón; ninguna si ya no se pueden leer. */

@@ -107,6 +107,8 @@ final class Screen {
                     + plain(i.getArgument(1)) + " " + i.<List<Component>>getArgument(2).stream().map(Screen::plain).toList()));
             icons.when(() -> MenuIcons.withLore(any(), any())).thenAnswer(i -> item(i.getArgument(0) + " "
                     + i.<List<Component>>getArgument(1).stream().map(Screen::plain).toList()));
+            icons.when(() -> MenuIcons.named(any(), any(), any())).thenAnswer(i -> item(i.getArgument(0) + " "
+                    + plain(i.getArgument(1)) + " " + i.<List<Component>>getArgument(2).stream().map(Screen::plain).toList()));
             icons.when(() -> MenuIcons.glow(any())).thenAnswer(i -> item(i.getArgument(0) + " (brilla)"));
             action.run();
         }

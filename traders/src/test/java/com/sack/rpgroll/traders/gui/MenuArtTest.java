@@ -30,7 +30,8 @@ class MenuArtTest {
     @ParameterizedTest
     @CsvSource({ShopMenu.ID + ",6", ConfirmMenu.ID + ",3", HubMenu.ID + ",3", MailboxMenu.ID + ",6",
             ReputationMenu.ID + ",6", BoardMenu.ID + ",6", ContractsMenu.ID + ",3", ContractMenu.ID + ",3",
-            HistoryMenu.ID + ",6"})
+            HistoryMenu.ID + ",6", CatalogMenu.ID + ",6", OffersMenu.ID + ",6", CompareMenu.ID + ",6",
+            UnlockedMenu.ID + ",6", TalkMenu.ID + ",3"})
     void everyMenuIsDrawnAtItsSize(String id, int rows) throws IOException {
         assertNotNull(getClass().getResource(BASE + "font/menus/" + id + ".json"), id + ": falta su fuente");
         assertNotNull(getClass().getResource(BASE + "textures/menus/" + id + ".png"), id + ": falta su dibujo");
@@ -44,8 +45,13 @@ class MenuArtTest {
     void theButtonsAreDrawnWhereTheMenusPutThem() throws IOException {
         assertDrawn(ShopMenu.ID, ShopMenu.PREVIOUS, ShopMenu.CLOSE, ShopMenu.NEXT);
         assertDrawn(ConfirmMenu.ID, ConfirmMenu.OFFER, ConfirmMenu.ONE, ConfirmMenu.EIGHT, ConfirmMenu.SIXTY_FOUR,
-                ConfirmMenu.MAX, ConfirmMenu.CONFIRM, ConfirmMenu.CANCEL);
-        assertDrawn(HubMenu.ID, HubMenu.MAILBOX, HubMenu.REPUTATION, HubMenu.CONTRACTS, HubMenu.HISTORY);
+                ConfirmMenu.MAX, ConfirmMenu.CONFIRM, ConfirmMenu.CANCEL, ConfirmMenu.COMPARE);
+        assertDrawn(HubMenu.ID, HubMenu.MAILBOX, HubMenu.REPUTATION, HubMenu.CONTRACTS, HubMenu.HISTORY,
+                HubMenu.CATALOG, HubMenu.UNLOCKED);
+        for (String id : List.of(CatalogMenu.ID, OffersMenu.ID, CompareMenu.ID, UnlockedMenu.ID)) {
+            assertDrawn(id, PagedMenu.PREVIOUS, PagedMenu.BACK, PagedMenu.NEXT);
+        }
+        assertDrawn(TalkMenu.ID, TalkMenu.SPEAKER, TalkMenu.BACK);
         assertDrawn(MailboxMenu.ID, MailboxMenu.BACK, MailboxMenu.COLLECT);
         assertDrawn(HistoryMenu.ID, HistoryMenu.BACK);
         assertDrawn(ReputationMenu.ID, ReputationMenu.PREVIOUS, ReputationMenu.BACK, ReputationMenu.NEXT);
@@ -65,7 +71,7 @@ class MenuArtTest {
     @Test
     void theButtonModelsAndThePackDescriptorAreInTheJar() {
         for (String model : List.of("invisible", TradersMenus.PREVIOUS, TradersMenus.NEXT, TradersMenus.BOARD,
-                TradersMenus.ACCEPT, TradersMenus.DELIVER, TradersMenus.ABANDON)) {
+                TradersMenus.ACCEPT, TradersMenus.DELIVER, TradersMenus.ABANDON, TradersMenus.TALK)) {
             assertNotNull(getClass().getResource(BASE + "items/menus/" + model + ".json"), model);
             assertNotNull(getClass().getResource(BASE + "models/menus/" + model + ".json"), model);
             assertNotNull(getClass().getResource(BASE + "textures/item/menus/" + model + ".png"), model);

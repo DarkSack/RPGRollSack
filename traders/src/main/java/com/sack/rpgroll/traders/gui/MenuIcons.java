@@ -6,6 +6,7 @@ import com.sack.rpgroll.traders.model.ItemStackDef;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.reputation.Target;
+import com.sack.rpgroll.traders.trade.OfferState;
 import com.sack.rpgroll.traders.trade.OfferView;
 import com.sack.rpgroll.traders.trade.TradeNeed;
 import com.sack.rpgroll.util.ComponentUtils;
@@ -23,6 +24,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 /** Iconos y textos compartidos por los menús. */
 final class MenuIcons {
@@ -76,7 +78,11 @@ final class MenuIcons {
 
     static ItemStack icon(Material material, Component name, List<Component> lore) {
         // El icono de un nivel lo escribe el admin, y hay materiales sin ítem (agua, fuego).
-        ItemStack item = ItemStack.of(material.isItem() ? material : Material.PAPER);
+        return named(ItemStack.of(material.isItem() ? material : Material.PAPER), name, lore);
+    }
+
+    /** {@code item} con otro nombre y otro lore. */
+    static ItemStack named(ItemStack item, Component name, List<Component> lore) {
         ItemMeta meta = item.getItemMeta();
         meta.displayName(plain(name));
         meta.lore(lore.stream().map(MenuIcons::plain).toList());
@@ -93,6 +99,56 @@ final class MenuIcons {
     static ItemStack offerItem(TradersServices s, TradeDef trade) {
         ItemStackDef shown = !trade.result().isEmpty() ? trade.result().get(0) : trade.costs().get(0);
         return s.items().create(shown.ref(), shown.amount()).orElseGet(() -> ItemStack.of(Material.BARRIER));
+    }
+
+    static Component name(TraderDef trader) {
+        return ComponentUtils.parse(trader.displayName());
+    }
+
+    /** Un comerciante en una lista: se le reconoce por lo primero que ofrece. */
+    static ItemStack trader(TradersServices s, TraderDef trader, List<Component> lore) {
+        ItemStack item = Stream.concat(s.registry().tradesOf(trader).stream(), s.registry().poolOf(trader).stream())
+                .findFirst().map(t -> offerItem(s, t)).orElse(null);
+        if (item == null) {
+            return icon(Material.PAPER, name(trader), lore);
+        }
+        item.setAmount(1);
+        return named(item, name(trader), lore);
+    }
+
+    /**
+     * Una oferta de {@code trader}, en gris si no se puede hacer.
+     *
+     * @param shop en su tienda: dice lo que queda y se puede pulsar para comprar; si no, para comparar
+     */
+    static ItemStack offer(TradersServices s, TraderDef trader, OfferView offer, boolean shop) {
+        List<Component> lore = new ArrayList<>(terms(s, offer, 1));
+        if (shop && offer.remaining() < Integer.MAX_VALUE && offer.state() == OfferState.AVAILABLE) {
+            lore.add(s.lang().component("shop.remaining", "count", offer.remaining()));
+        }
+        state(s, trader, offer, lore);
+        if (!shop) {
+            lore.add(s.lang().component("compare.click"));
+        } else if (offer.state() == OfferState.AVAILABLE) {
+            lore.add(s.lang().component("shop.click"));
+        }
+        ItemStack item = offerItem(s, offer.trade());
+        return offer.state() == OfferState.AVAILABLE ? withLore(item, lore)
+                : icon(Material.GRAY_DYE, item.effectiveName(), lore);
+    }
+
+    /** Por qué no se puede hacer ahora; nada si se puede. */
+    static void state(TradersServices s, TraderDef trader, OfferView offer, List<Component> lore) {
+        switch (offer.state()) {
+            case AVAILABLE -> {
+            }
+            case SOLD_OUT -> lore.add(offer.restockAt().isPresent()
+                    ? s.lang().component("shop.sold_out", "time", until(offer.restockAt().get()))
+                    : s.lang().component("shop.sold_out_never"));
+            case NO_CURRENCY -> lore.add(s.lang().component("shop.no_currency"));
+            case LOCKED -> offer.missing().forEach(need -> lore.add(need(s, trader, need)));
+            case BROKEN -> lore.add(s.lang().component("shop.broken"));
+        }
     }
 
     /** Qué se da, qué se recibe y el dinero, multiplicado por {@code times}. */

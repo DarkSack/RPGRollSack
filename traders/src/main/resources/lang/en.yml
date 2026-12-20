@@ -44,9 +44,20 @@ board:
   # {name}: the name without colours, so it can be read on the grey background.
   title: "&8{name}"
   until: "&7Stays on the board for: &f{time}"
+catalog:
+  click: "&aClick to see what they offer"
+  empty: "&7You do not know any trader yet: visit their shop."
+  no_offers: "&7Nothing on offer right now."
+  title: "Catalogue"
+compare:
+  click: "&aClick to compare prices"
+  empty: "&7No trader you know offers it right now."
+  per_unit: "&7Per unit: &6{price}"
+  title: "Compare prices"
 confirm:
   amount: "&eI want {times}"
   cancel: "&cBack"
+  compare: "&eCompare prices"
   confirm: "&aConfirm"
   max: "&eAs many as I can"
   no_stock: "&cNot that many left: lower the amount."
@@ -126,11 +137,13 @@ history:
   with: "&7With: &f{trader}"
 hub:
   back: "&eBack"
+  catalog: "&eCatalogue"
   contracts: "&eContracts"
   history: "&eHistory"
   mailbox: "&eMailbox"
   reputation: "&eReputation"
   title: "Traders"
+  unlocked: "&eUnlocked"
 mailbox:
   collect: "&aCollect everything"
   collected: "&aYou collected your mailbox."
@@ -189,10 +202,13 @@ shop:
   sold_out_never: "&cSold out."
   special: "&6Deal: -{percent}% &7for &f{time}"
   special_sell: "&6Deal: pays you +{percent}% &7for &f{time}"
+  talk: "&eTalk"
   # {name}: the name without colors, readable on the gray background. {trader}: the name with its own colors.
   title: "&8{name}"
   you_get: "&7You get:"
   you_give: "&7You give:"
+talk:
+  click: "&aClick to ask"
 trader:
   appeared: "&7{trader}&7 has arrived nearby."
   hostile: "{trader}&c refuses to deal with you."
@@ -200,6 +216,10 @@ trader:
   says: "{trader}&8: &f{line}"
   summon_cooldown: "&c{trader}&c will not come back so soon. {minutes} min left."
   summon_not_here: "&c{trader}&c cannot come here or now."
+unlocked:
+  empty: "&7No trader you know asks for anything special."
+  open: "&aUnlocked"
+  title: "Unlocked"
 usage:
   admin: |-
     &e/rpgtraders open <trader> [player]
@@ -213,7 +233,8 @@ usage:
     &e/rpgtraders reload
   player: |-
     &6Traders
-    &e/rpgtraders menu &7mailbox, reputation, contracts and history
+    &e/rpgtraders menu &7mailbox, reputation, contracts, history, catalogue and unlocked
     &e/rpgtraders reputation &7your standing with each of them
     &e/rpgtraders contracts &7the contracts you have
     &e/rpgtraders history &7your latest trades
+    &e/rpgtraders catalog &7the traders you know

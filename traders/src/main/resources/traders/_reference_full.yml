@@ -56,6 +56,12 @@ rotation:
 # pueden compartir el mismo, y las entregas de un tablero se hacen en ese tablero, lo abra quien lo abra.
 board: campo
 
+# Lo que se le puede preguntar (opcional), hasta 7 cosas. Añade el botón «Hablar» a su tienda. Contesta una de las frases de
+# say, al azar; {player} es el nombre del jugador. Para partir una respuesta en varias líneas, usa | de YAML.
+talk:
+  - ask: "¿De dónde sacas el mineral?"
+    say: ["&7De donde no llega la luz, {player}.", "&7Si te lo digo, tengo que enterrarte."]
+
 # Cómo se ve en el mundo:
 #   villager:<profesión>  un aldeano (none, farmer, toolsmith, mason, librarian...)
 #   wandering             el comerciante errante

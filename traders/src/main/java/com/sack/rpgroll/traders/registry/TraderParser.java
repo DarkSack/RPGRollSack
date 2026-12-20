@@ -2,11 +2,13 @@ package com.sack.rpgroll.traders.registry;
 
 import com.sack.rpgroll.common.content.ContentParser;
 import com.sack.rpgroll.traders.model.BodyDef;
+import com.sack.rpgroll.traders.model.TalkDef;
 import com.sack.rpgroll.traders.model.TraderDef;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -17,6 +19,7 @@ import java.util.regex.Pattern;
 /** Lee {@code traders/<id>.yml}. Lo que todavía no se usa (services) se ignora. */
 public final class TraderParser implements ContentParser<TraderDef> {
 
+    private static final int TALKS = 7;
     private static final Pattern DURATION = Pattern.compile("(\\d+)\\s*([smhd])");
 
     @Override
@@ -41,7 +44,37 @@ public final class TraderParser implements ContentParser<TraderDef> {
                 c.getStringList("trades").stream().map(s -> s.toLowerCase(Locale.ROOT)).toList(),
                 StockParser.rotation(c.getConfigurationSection("rotation"), id), dialogue,
                 body(c, "body", fallback, id), fallback, spawn == null ? null : SpawnParser.parse(id, faction, spawn),
-                optionalId(c, "board"));
+                optionalId(c, "board"), talk(c, id));
+    }
+
+    /** Las preguntas caben en una fila del menú: 7. */
+    private static List<TalkDef> talk(YamlConfiguration c, String id) {
+        if (!c.isSet("talk")) {
+            return List.of();
+        }
+        List<?> raw = c.getList("talk", List.of());
+        if (!c.isList("talk") || raw.size() > TALKS) {
+            throw StockParser.bad(id, "talk", "debe ser una lista de hasta " + TALKS + " preguntas");
+        }
+        List<TalkDef> out = new ArrayList<>();
+        for (Object entry : raw) {
+            String field = "talk[" + (out.size() + 1) + "]";
+            if (!(entry instanceof Map<?, ?> m)) {
+                throw StockParser.bad(id, field, "debe tener ask y say");
+            }
+            String ask = m.get("ask") == null ? "" : m.get("ask").toString();
+            Object say = m.get("say");
+            List<String> lines = (say instanceof List<?> l ? l : say == null ? List.of() : List.of(say)).stream()
+                    .map(String::valueOf).toList();
+            if (ask.isBlank()) {
+                throw StockParser.bad(id, field + ".ask", "falta");
+            }
+            if (lines.isEmpty()) {
+                throw StockParser.bad(id, field + ".say", "falta");
+            }
+            out.add(new TalkDef(ask, lines));
+        }
+        return out;
     }
 
     private static String optionalId(YamlConfiguration c, String field) {

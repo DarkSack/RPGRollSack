@@ -5,6 +5,7 @@ commands:
     subcommands:
       menu: {es: menu, pt: menu}
       history: {es: historial, pt: historico}
+      catalog: {es: catalogo, pt: catalogo}
       contracts: {es: encargos, pt: encomendas}
       reputation: {es: reputacion, pt: reputacao}
       open: {es: abrir, pt: abrir}
