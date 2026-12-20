@@ -22,12 +22,15 @@ import com.sack.rpgroll.traders.body.MobsBody;
 import com.sack.rpgroll.traders.body.SkinBody;
 import com.sack.rpgroll.traders.body.VillagerBody;
 import com.sack.rpgroll.traders.command.TradersCommand;
+import com.sack.rpgroll.traders.contract.BoardDef;
 import com.sack.rpgroll.traders.contract.ContractQuests;
 import com.sack.rpgroll.traders.contract.ContractService;
 import com.sack.rpgroll.traders.contract.QuestContracts;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.currency.Currencies;
 import com.sack.rpgroll.traders.currency.NoCurrency;
+import com.sack.rpgroll.traders.gui.BoardMenu;
+import com.sack.rpgroll.traders.gui.ContractsMenu;
 import com.sack.rpgroll.traders.gui.HubMenu;
 import com.sack.rpgroll.traders.gui.ReputationMenu;
 import com.sack.rpgroll.traders.gui.ShopDoor;
@@ -258,6 +261,16 @@ public final class TradersPlugin extends JavaPlugin {
             @Override
             public void reputation(Player player) {
                 new ReputationMenu(player, services, 0).open();
+            }
+
+            @Override
+            public void contracts(Player player) {
+                new ContractsMenu(player, services).open();
+            }
+
+            @Override
+            public void board(Player player, BoardDef board) {
+                new BoardMenu(player, services, board, null).open();
             }
 
             @Override

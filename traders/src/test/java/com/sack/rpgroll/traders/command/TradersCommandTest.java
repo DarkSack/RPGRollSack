@@ -16,10 +16,13 @@ import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.traders.arbitrage.ArbitrageAudit;
 import com.sack.rpgroll.traders.arbitrage.Cycle;
 import com.sack.rpgroll.traders.arbitrage.Edge;
+import com.sack.rpgroll.traders.contract.BoardDef;
+import com.sack.rpgroll.traders.contract.ContractService;
 import com.sack.rpgroll.traders.fakes.Fixtures;
 import com.sack.rpgroll.traders.fakes.MemoryTradeStore;
 import com.sack.rpgroll.traders.fakes.MutableClock;
 import com.sack.rpgroll.traders.gui.TradersServices;
+import com.sack.rpgroll.traders.registry.ContractSettings;
 import com.sack.rpgroll.traders.registry.ReputationSettings;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
 import com.sack.rpgroll.traders.reputation.ReputationService;
@@ -54,6 +57,7 @@ class TradersCommandTest {
     final StockService stock = mock(StockService.class);
     final TraderSpawnService spawns = mock(TraderSpawnService.class);
     final ArbitrageAudit audit = mock(ArbitrageAudit.class);
+    final ContractService contracts = mock(ContractService.class);
     final MemoryTradeStore store = new MemoryTradeStore();
     final TraderRegistry registry = new TraderRegistry(
             () -> List.of(Fixtures.trader("cave_goblin"), Fixtures.trader("blacksmith"), Fixtures.trader("farmer")),
@@ -63,7 +67,7 @@ class TradersCommandTest {
     final ReputationService reputation = new ReputationService(store, new MutableClock(), ZoneOffset.UTC,
             ReputationSettings::bundled, registry, change -> { });
     final TradersServices services = new TradersServices(registry, null, null, null, stock, null, null, null, null, null, lang,
-            store, null, spawns, audit, reputation, null, Runnable::run);
+            store, null, spawns, audit, reputation, contracts, Runnable::run);
     final TradersCommand.Menus menus = mock(TradersCommand.Menus.class);
     final Player bob = mock(Player.class);
     final TradersCommand command = new TradersCommand(services, () -> { }, menus,
@@ -104,6 +108,36 @@ class TradersCommandTest {
     }
 
     @Test
+    void boardOpensLikeATrader() {
+        BoardDef campo = new BoardDef("campo", "Campo", 1, 0, 0, List.of());
+        when(contracts.settings()).thenReturn(new ContractSettings(3, 0.5, 0, null, 2, Map.of(), List.of(),
+                Map.of("campo", campo)));
+        CommandSender admin = admin();
+        run(admin, "board", "nope", "Bob");
+        verify(lang).send(admin, "general.unknown_board", "board", "nope");
+        run(admin, "board", "campo");
+        verify(lang).send(admin, "general.player_only");
+        run(admin, "board", "campo", "Nadie");
+        verify(lang).send(admin, "general.unknown_player", "player", "Nadie");
+        run(admin, "board");
+        verify(lang).send(admin, "usage.admin");
+        verify(menus, never()).board(any(), any());
+        run(admin, "board", "Campo", "Bob");
+        verify(menus).board(bob, campo);
+        assertEquals(List.of("campo"), complete(admin, "board", "ca"));
+        assertEquals(List.of("Bob"), complete(admin, "board", "campo", "b"));
+        assertEquals(List.of(), complete(mock(Player.class), "board", "ca"));
+    }
+
+    @Test
+    void contractsIsForPlayers() {
+        Player player = mock(Player.class);
+        run(player, "contracts");
+        verify(menus).contracts(player);
+        assertEquals(List.of("contracts"), complete(player, "con"));
+    }
+
+    @Test
     void restockAllClearsUsage() {
         CommandSender admin = admin();
         run(admin, "restock", "all");
@@ -122,7 +156,7 @@ class TradersCommandTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"open", "spawn", "despawn", "restock", "audit", "setreputation", "reload"})
+    @ValueSource(strings = {"open", "board", "spawn", "despawn", "restock", "audit", "setreputation", "reload"})
     void subcommandsNeedTheirPermission(String sub) {
         Player player = mock(Player.class);
         when(player.hasPermission("rpgtraders.use")).thenReturn(true);

@@ -5,8 +5,10 @@ commands:
     subcommands:
       menu: {es: menu, pt: menu}
       history: {es: historial, pt: historico}
+      contracts: {es: encargos, pt: encomendas}
       reputation: {es: reputacion, pt: reputacao}
       open: {es: abrir, pt: abrir}
+      board: {es: tablero, pt: quadro}
       spawn: {es: poner, pt: colocar}
       despawn: {es: quitar, pt: remover}
       restock: {es: reponer, pt: repor}

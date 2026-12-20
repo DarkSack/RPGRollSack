@@ -1,0 +1,154 @@
+package com.sack.rpgroll.traders.gui;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
+
+import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.gui.InventoryGUI;
+import com.sack.rpgroll.gui.listener.GUIListener;
+import com.sack.rpgroll.traders.contract.BoardDef;
+import com.sack.rpgroll.traders.contract.ContractService;
+import com.sack.rpgroll.traders.contract.ContractService.Notice;
+import com.sack.rpgroll.traders.fakes.FakeCurrency;
+import com.sack.rpgroll.traders.fakes.FakeInventory;
+import com.sack.rpgroll.traders.fakes.FakeItems;
+import com.sack.rpgroll.traders.fakes.FakeQuests;
+import com.sack.rpgroll.traders.fakes.Fixtures;
+import com.sack.rpgroll.traders.fakes.Settings;
+import com.sack.rpgroll.traders.fakes.Shop;
+import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.registry.ContractSettings;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
+import org.mockito.ArgumentMatchers;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.UUID;
+import java.util.function.Supplier;
+
+/** Un jugador mirando los menús de los contratos, sin servidor: qué hay en cada casilla y qué pasa al pulsarla. */
+final class Screen {
+
+    static final UUID ANA = new UUID(0, 1);
+
+    final Shop shop = new Shop();
+    final FakeCurrency money = new FakeCurrency();
+    final FakeInventory inventory = new FakeInventory();
+    final FakeQuests quests = new FakeQuests();
+    final List<Notice> notices = new ArrayList<>();
+    final Player player = mock(Player.class);
+    /** Cada mensaje es su clave con sus datos: «reputation.points [points, 3]». */
+    final LangManager lang = mock(LangManager.class, i -> i.getMethod().getReturnType() != Component.class ? null
+            : Component.text(Arrays.stream(i.getRawArguments()).map(a -> a instanceof Object[] o
+            ? Arrays.toString(Arrays.stream(o).map(Screen::plain).toArray()) : String.valueOf(a))
+            .reduce((a, b) -> a + " " + b).orElse("")));
+    ContractSettings settings;
+    final ContractService contracts;
+    final TradersServices services;
+    /** Casilla → material, nombre y líneas de lo que hay en el último menú abierto. */
+    Map<Integer, String> shown = new TreeMap<>();
+
+    Screen(String contractsYaml) {
+        settings = Settings.contracts(contractsYaml);
+        contracts = new ContractService(shop.store, shop.clock, ZoneOffset.UTC, () -> settings, shop.reputation,
+                (id, permission) -> shop.permissions.contains(permission), shop.transactions(money, 0).exchange(),
+                FakeItems.factory(), () -> money, id -> inventory, notices::add);
+        contracts.link(quests);
+        services = new TradersServices(shop.registry, shop.engine(money), shop.schedule, shop.pricing, shop.stock, shop.quotes,
+                null, null, null, FakeItems.factory(), lang, shop.store, () -> money, null, null, shop.reputation, contracts,
+                Runnable::run);
+        when(player.getUniqueId()).thenReturn(ANA);
+        Location here = mock(Location.class);
+        when(player.getLocation()).thenReturn(here);
+        TradersMenus.register("", false);
+    }
+
+    private static Object plain(Object value) {
+        return value instanceof Component c ? PlainTextComponentSerializer.plainText().serialize(c) : value;
+    }
+
+    BoardDef board(String id) {
+        return settings.boards().get(id);
+    }
+
+    /** El granjero de fábrica, con ese tablero. */
+    static TraderDef farmer(String board) {
+        TraderDef t = Fixtures.trader("farmer");
+        return new TraderDef(t.id(), t.displayName(), t.category(), t.faction(), t.level(), t.stock(), t.tradeIds(),
+                t.rotation(), t.dialogue(), t.body(), t.fallbackBody(), t.spawn(), board);
+    }
+
+    private void withServer(Runnable action) {
+        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class);
+             MockedStatic<MenuIcons> icons = mockStatic(MenuIcons.class, Mockito.CALLS_REAL_METHODS)) {
+            bukkit.when(() -> Bukkit.createInventory(ArgumentMatchers.<InventoryHolder>any(), anyInt(),
+                    any(Component.class))).thenAnswer(i -> inventory());
+            icons.when(() -> MenuIcons.icon(any(), any(), any())).thenAnswer(i -> item(i.getArgument(0) + " "
+                    + plain(i.getArgument(1)) + " " + i.<List<Component>>getArgument(2).stream().map(Screen::plain).toList()));
+            icons.when(() -> MenuIcons.withLore(any(), any())).thenAnswer(i -> i.getArgument(0));
+            action.run();
+        }
+    }
+
+    private static ItemStack item(String text) {
+        ItemStack item = mock(ItemStack.class);
+        when(item.toString()).thenReturn(text);
+        return item;
+    }
+
+    private Inventory inventory() {
+        Map<Integer, String> slots = new TreeMap<>();
+        shown = slots;
+        return mock(Inventory.class, i -> {
+            if (i.getMethod().getName().equals("clear")) {
+                slots.clear();
+            } else if (i.getMethod().getName().equals("setItem") && i.getArgument(1) != null) {
+                slots.put(i.getArgument(0), i.getArgument(1).toString());
+            }
+            return null;
+        });
+    }
+
+    void open(Supplier<InventoryGUI> menu) {
+        withServer(() -> menu.get().open());
+    }
+
+    InventoryGUI current() {
+        return GUIListener.getActiveGUI(player);
+    }
+
+    void click(int slot) {
+        click(slot, ClickType.LEFT);
+    }
+
+    void click(int slot, ClickType type) {
+        InventoryClickEvent event = mock(InventoryClickEvent.class);
+        when(event.getClick()).thenReturn(type);
+        when(event.getRawSlot()).thenReturn(slot);
+        withServer(() -> current().handleClick(event));
+        Mockito.verify(event).setCancelled(true);
+    }
+
+    /** Lo que hay en una casilla; vacío si no hay nada. */
+    String at(int slot) {
+        return shown.getOrDefault(slot, "");
+    }
+}

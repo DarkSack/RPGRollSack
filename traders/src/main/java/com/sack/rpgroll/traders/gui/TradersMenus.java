@@ -13,6 +13,10 @@ public final class TradersMenus {
 
     static final String PREVIOUS = "previous";
     static final String NEXT = "next";
+    static final String BOARD = "board";
+    static final String ACCEPT = "accept";
+    static final String DELIVER = "deliver";
+    static final String ABANDON = "abandon";
 
     private TradersMenus() {
     }
@@ -21,7 +25,7 @@ public final class TradersMenus {
         return MenuSkin.get(MODULE);
     }
 
-    /** Flecha de página: no siempre sale, así que no va en el fondo, sino en un modelo propio del mismo paquete. */
+    /** Flechas de página y otros botones que no siempre salen: no van en el fondo, sino en un modelo del paquete. */
     static ItemStack arrow(ItemStack item, String model) {
         if (skin().drawn()) {
             ItemMeta meta = item.getItemMeta();

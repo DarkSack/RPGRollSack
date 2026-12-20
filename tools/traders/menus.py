@@ -6,12 +6,13 @@ primera fila libre, un campamento al atardecer. `menus.pack: auto` los usa en cu
 
 Formato: una fuente por menú (font/menus/<id>.json) con el glifo U+E000 y dos espacios (U+F801 lleva el dibujo al borde
 del menú, U+F802 devuelve el cursor al título), el ítem invisible items/menus/invisible.json para los botones pintados y
-las flechas de página items/menus/previous.json y next.json.
+los botones que no siempre salen: las flechas de página (previous, next), el tablero de la tienda (board) y aceptar,
+entregar y abandonar un encargo (accept, deliver, abandon).
 
 Por menú: contenido (huecos; el ítem real va encima), iconos (placa con su dibujo; en Java el ítem pasa a «invisible» con
 skin.button y conserva nombre y lore) y huecos (placa sin icono; el ítem se ve: cambia o no siempre sale). Los ids y las
-casillas son los de ShopMenu, ConfirmMenu, HubMenu, MailboxMenu y
-ReputationMenu: si cambias uno aquí, cámbialo también allí.
+casillas son los de ShopMenu, ConfirmMenu, HubMenu, MailboxMenu, ReputationMenu, BoardMenu, ContractsMenu y ContractMenu:
+si cambias uno aquí, cámbialo también allí.
 
 Desde la raíz del repo:
 
@@ -29,9 +30,12 @@ OUT = ROOT / 'traders' / 'src' / 'main' / 'resources' / 'resourcepack' / 'assets
 MENUS = {
     'shop': ('caravana', 6, list(range(45)), {49: 'cerrar'}, [45, 53]),
     'confirm': ('caravana', 3, [], {10: 'uno', 11: 'ocho', 12: 'sesenta_y_cuatro', 13: 'todo', 15: 'si', 16: 'volver'}, [4]),
-    'hub': ('caravana', 3, [], {11: 'buzon', 13: 'reputacion', 15: 'historial'}, []),
+    'hub': ('caravana', 3, [], {10: 'buzon', 12: 'reputacion', 14: 'contratos', 16: 'historial'}, []),
     'mailbox': ('caravana', 6, list(range(45)), {45: 'volver', 49: 'recuperar'}, []),
     'reputation': ('caravana', 6, list(range(45)), {49: 'volver'}, [45, 53]),
+    'board': ('caravana', 6, [*range(10, 17), *range(19, 26), 31], {47: 'contratos', 49: 'volver', 51: 'sortear'}, []),
+    'contracts': ('caravana', 3, list(range(10, 17)), {22: 'volver'}, []),
+    'contract': ('caravana', 3, [], {15: 'volver'}, [4, 11, 13]),
 }
 
 
@@ -177,9 +181,68 @@ def caravan(m, mj):
         d.line([(cx - 2, cy + 3), (cx + 2, cy + 3)], fill=cream)
         d.rectangle([cx - 1, cy + 2, cx + 1, cy + 4], fill=cream)
 
+    red, ink_brown = (176, 62, 58), (150, 116, 78)
+
+    def note(d, x0, y0, x1, y1, lines):
+        """Hoja de papel con renglones."""
+        d.rectangle([x0, y0, x1, y1], fill=cream, outline=ink)
+        for y in range(y0 + 2, y0 + 2 + lines * 2, 2):
+            d.line([(x0 + 2, y), (x1 - 2, y)], fill=ink_brown)
+
+    def scroll(d, cx, cy):
+        """Encargo: pergamino con lacre."""
+        note(d, cx - 5, cy - 6, cx + 5, cy + 6, 4)
+        for y in (cy - 7, cy + 5):
+            d.rectangle([cx - 7, y, cx + 7, y + 2], fill=(212, 184, 136), outline=ink)
+        d.ellipse([cx + 1, cy, cx + 5, cy + 4], fill=red, outline=mix(red, ink, 0.5))
+
+    def die(d, cx, cy):
+        """Dado en perspectiva: volver a sortear."""
+        d.polygon([(cx, cy - 7), (cx + 7, cy - 4), (cx, cy), (cx - 7, cy - 4)], fill=white, outline=ink)
+        d.polygon([(cx - 7, cy - 4), (cx, cy), (cx, cy + 7), (cx - 7, cy + 4)], fill=cream, outline=ink)
+        d.polygon([(cx + 7, cy - 4), (cx, cy), (cx, cy + 7), (cx + 7, cy + 4)], fill=(204, 184, 144), outline=ink)
+        d.rectangle([cx - 1, cy - 4, cx, cy - 4], fill=red)
+        for x, y in ((cx - 5, cy - 1), (cx - 3, cy + 4), (cx + 2, cy + 4), (cx + 4, cy + 1), (cx + 6, cy - 1)):
+            d.rectangle([x, y, x, y + 1], fill=ink)
+
+    def accept(d, cx, cy):
+        """Encargo con la marca de aceptado."""
+        note(d, cx - 6, cy - 7, cx + 4, cy + 6, 5)
+        check = [(cx - 3, cy + 1), (cx, cy + 5), (cx + 6, cy - 3)]
+        d.line(check, fill=ink, width=4)
+        d.line(check, fill=(96, 224, 120), width=2)
+
+    def deliver(d, cx, cy):
+        """Caja abierta con una flecha que entra."""
+        wood = (168, 112, 62)
+        d.rectangle([cx - 7, cy, cx + 6, cy + 7], fill=wood, outline=ink)
+        d.line([(cx - 6, cy + 4), (cx + 5, cy + 4)], fill=mix(wood, ink, 0.4))
+        d.rectangle([cx - 5, cy, cx + 4, cy + 1], fill=ink)
+        d.polygon([(cx - 2, cy - 7), (cx + 1, cy - 7), (cx + 1, cy - 4), (cx + 4, cy - 4), (cx, cy), (cx - 1, cy),
+                   (cx - 5, cy - 4), (cx - 2, cy - 4)], fill=(96, 224, 120), outline=ink)
+
+    def abandon(d, cx, cy):
+        """Encargo tachado."""
+        note(d, cx - 6, cy - 7, cx + 4, cy + 6, 5)
+        for a, b in (((cx - 2, cy - 2), (cx + 6, cy + 6)), ((cx + 6, cy - 2), (cx - 2, cy + 6))):
+            d.line([a, b], fill=ink, width=4)
+        for a, b in (((cx - 2, cy - 2), (cx + 6, cy + 6)), ((cx + 6, cy - 2), (cx - 2, cy + 6))):
+            d.line([a, b], fill=(232, 72, 64), width=2)
+
+    def board(d, cx, cy):
+        """Tablón con notas clavadas. Llena la casilla: en la tienda no tiene placa debajo."""
+        d.rectangle([cx - 8, cy - 8, cx + 7, cy + 7], fill=brass, outline=ink)
+        d.rectangle([cx - 6, cy - 6, cx + 5, cy + 5], fill=(150, 98, 60), outline=mix(brass, ink, 0.6))
+        for x0, y0, x1, y1, pin in ((cx - 5, cy - 5, cx - 2, cy, red), (cx, cy - 4, cx + 4, cy + 1, teal_light),
+                                    (cx - 4, cy + 2, cx, cy + 4, brass)):
+            d.rectangle([x0, y0, x1, y1], fill=cream)
+            d.line([(x0 + 1, y0 + 2), (x1 - 1, y0 + 2)], fill=ink_brown)
+            d.point(((x0 + x1) // 2, y0), fill=pin)
+
     mj.FAMILIES['caravana'] = Caravana()
     mj.ICONS.update(uno=number('1'), ocho=number('8'), sesenta_y_cuatro=number('64'), todo=sack, buzon=envelope,
-                    historial=ledger, reputacion=medal)
+                    historial=ledger, reputacion=medal, contratos=scroll, sortear=die)
+    return {'board': board, 'accept': accept, 'deliver': deliver, 'abandon': abandon}
 
 
 def write_json(path, data):
@@ -203,7 +266,7 @@ def main(maquinas, preview_file):
     import menus as m
     import menus_jugador as mj
     from PIL import Image, ImageDraw
-    caravan(m, mj)
+    buttons = caravan(m, mj)
     mj.MENUS_JUGADOR.update(MENUS)
     images = []
     for menu_id, (_, rows, *_rest) in MENUS.items():
@@ -218,13 +281,18 @@ def main(maquinas, preview_file):
             {'type': 'space', 'advances': {'\uf801': m.SHIFT_LEFT, '\uf802': m.SHIFT_BACK}},
         ]})
         images.append((menu_id, im))
-    # Ítems: el invisible de los botones pintados y las flechas de página, con el mismo trazo que las del fondo.
-    for name, draw in (('invisible', None), ('previous', m.icon_back), ('next', m.icon_next)):
+    # Ítems: el invisible de los botones pintados y los que no siempre salen, con el mismo trazo que los del fondo.
+    loose = []
+    for name, draw in (('invisible', None), ('previous', m.icon_back), ('next', m.icon_next), *buttons.items()):
         item = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
         if draw:
             draw(ImageDraw.Draw(item), 8, 8)
         flat_item(name, item)
-    preview(images, Path(preview_file))
+        loose.append(item)
+    strip = Image.new('RGBA', (m.W, 24), (54, 37, 32, 255))
+    for n, item in enumerate(loose[1:]):
+        strip.alpha_composite(item, (6 + n * 24, 4))
+    preview([*images, ('sueltos', strip)], Path(preview_file))
     print(f'fondos: {len(images)} menús en {OUT}\nvista previa: {preview_file}')
 
 

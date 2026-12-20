@@ -122,7 +122,7 @@ final class MenuIcons {
     }
 
     /** Un nivel que no existe no lo puede cumplir nadie: es cosa del admin, no del jugador. */
-    private static Component level(TradersServices s, Target target, String id) {
+    static Component level(TradersServices s, Target target, String id) {
         return s.reputation().named(id).map(l -> s.lang().component("shop.needs_reputation", "level", l.name(),
                 "target", s.name(target))).orElseGet(() -> s.lang().component("shop.broken"));
     }

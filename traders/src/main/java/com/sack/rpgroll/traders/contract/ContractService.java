@@ -49,6 +49,9 @@ public final class ContractService {
     /** Con esto delante se apunta un tablero donde el diario lleva el comerciante. */
     public static final String JOURNAL_PREFIX = "board:";
 
+    /** Lo que se apunta en vez del encargo al volver a sortear. Ningún encargo se llama así: todos llevan un _. */
+    public static final String REROLL = "reroll";
+
     private static final Logger LOG = Logger.getLogger("RPGRoll-Traders");
 
     /**
@@ -295,7 +298,7 @@ public final class ContractService {
             return funds == CurrencyResult.INSUFFICIENT_FUNDS
                     ? ContractOutcome.INSUFFICIENT_FUNDS : ContractOutcome.UNAVAILABLE;
         }
-        return outcome(exchange.run(new Exchange.Deal(player, JOURNAL_PREFIX + board.id(), "reroll", Map.of(), List.of(), id,
+        return outcome(exchange.run(new Exchange.Deal(player, JOURNAL_PREFIX + board.id(), REROLL, Map.of(), List.of(), id,
                 price), inventories.apply(player), done));
     }
 

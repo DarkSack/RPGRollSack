@@ -1,6 +1,7 @@
 package com.sack.rpgroll.traders.gui;
 
 import com.sack.rpgroll.gui.InventoryGUI;
+import com.sack.rpgroll.traders.contract.BoardDef;
 import com.sack.rpgroll.traders.model.TraderVisit;
 import com.sack.rpgroll.traders.reputation.Target;
 import com.sack.rpgroll.traders.trade.OfferState;
@@ -20,12 +21,14 @@ public final class ShopMenu extends InventoryGUI {
     static final String ID = "shop";
     static final int PAGE = 45;
     static final int PREVIOUS = 45;
+    static final int BOARD = 47;
     static final int CLOSE = 49;
     static final int NEXT = 53;
 
     private final TradersServices s;
     private final TraderVisit visit;
     private final int page;
+    private final BoardDef board; // null = este comerciante no tiene tablero
     private List<OfferView> offers = List.of();
 
     public ShopMenu(Player player, TradersServices s, TraderVisit visit, int page) {
@@ -33,6 +36,8 @@ public final class ShopMenu extends InventoryGUI {
         this.s = s;
         this.visit = visit;
         this.page = Math.max(0, page);
+        this.board = visit.trader().board() == null ? null
+                : s.contracts().settings().boards().get(visit.trader().board());
     }
 
     private int pages() {
@@ -54,6 +59,10 @@ public final class ShopMenu extends InventoryGUI {
         if (from + PAGE < offers.size()) {
             setItem(NEXT, TradersMenus.arrow(
                     MenuIcons.icon(Material.ARROW, s.lang().component("shop.next"), List.of()), TradersMenus.NEXT));
+        }
+        if (board != null) {
+            setItem(BOARD, TradersMenus.arrow(MenuIcons.icon(Material.PAPER,
+                    s.lang().component("shop.board", "board", board.name()), List.of()), TradersMenus.BOARD));
         }
         List<Component> about = new ArrayList<>();
         about.add(s.lang().component("shop.reputation", "level", s.reputation().level(player.getUniqueId(),
@@ -101,6 +110,8 @@ public final class ShopMenu extends InventoryGUI {
             new ShopMenu(player, s, visit, page - 1).open();
         } else if (slot == NEXT && from + PAGE < offers.size()) {
             new ShopMenu(player, s, visit, page + 1).open();
+        } else if (slot == BOARD && board != null) {
+            new BoardMenu(player, s, board, visit).open();
         } else if (slot == CLOSE) {
             close();
         }

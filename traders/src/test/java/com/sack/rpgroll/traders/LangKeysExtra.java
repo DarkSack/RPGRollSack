@@ -1,6 +1,7 @@
 package com.sack.rpgroll.traders;
 
 import com.sack.rpgroll.traders.contract.ContractOutcome;
+import com.sack.rpgroll.traders.contract.ContractType;
 import com.sack.rpgroll.traders.storage.ContractState;
 import com.sack.rpgroll.traders.storage.JournalState;
 import com.sack.rpgroll.traders.trade.TradeOutcome;
@@ -25,6 +26,9 @@ final class LangKeysExtra {
             if (s != ContractState.ACTIVE) {
                 KEYS.add("contract.closed." + s.name().toLowerCase(Locale.ROOT));
             }
+        }
+        for (ContractType t : ContractType.values()) {
+            KEYS.add("enum.ContractType." + t.name());
         }
         for (JournalState s : JournalState.values()) {
             KEYS.add("enum.JournalState." + s.name());

@@ -3,6 +3,7 @@ package com.sack.rpgroll.traders.command;
 import com.sack.rpgroll.traders.arbitrage.ArbitrageAudit;
 import com.sack.rpgroll.traders.arbitrage.Cycle;
 import com.sack.rpgroll.traders.arbitrage.CycleText;
+import com.sack.rpgroll.traders.contract.BoardDef;
 import com.sack.rpgroll.traders.gui.TradersServices;
 import com.sack.rpgroll.traders.model.FactionDef;
 import com.sack.rpgroll.traders.model.TradeDef;
@@ -29,9 +30,9 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
- * {@code /rpgtraders}: {@code menu}, {@code reputation} e {@code history} para el jugador; {@code open}, {@code spawn},
- * {@code despawn}, {@code restock}, {@code audit}, {@code setreputation} y {@code reload} para admins. Lo de todos los
- * días se hace desde el menú, no escribiendo.
+ * {@code /rpgtraders}: {@code menu}, {@code reputation}, {@code contracts} e {@code history} para el jugador;
+ * {@code open}, {@code board}, {@code spawn}, {@code despawn}, {@code restock}, {@code audit}, {@code setreputation} y
+ * {@code reload} para admins. Lo de todos los días se hace desde el menú, no escribiendo.
  */
 public final class TradersCommand implements CommandExecutor, TabCompleter {
 
@@ -43,11 +44,15 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
 
         void reputation(Player player);
 
+        void contracts(Player player);
+
+        void board(Player player, BoardDef board);
+
         void history(Player player);
     }
 
-    private static final List<String> PLAYER = List.of("menu", "reputation", "history");
-    private static final List<String> ADMIN = List.of("open", "spawn", "despawn", "restock", "audit",
+    private static final List<String> PLAYER = List.of("menu", "reputation", "contracts", "history");
+    private static final List<String> ADMIN = List.of("open", "board", "spawn", "despawn", "restock", "audit",
             "setreputation", "reload");
 
     private static final double DESPAWN_RADIUS = 5;
@@ -77,8 +82,10 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
         switch (sub) {
             case "menu" -> asPlayer(sender, menus::hub);
             case "reputation" -> asPlayer(sender, menus::reputation);
+            case "contracts" -> asPlayer(sender, menus::contracts);
             case "history" -> asPlayer(sender, menus::history);
-            case "open" -> open(sender, args);
+            case "open" -> trader(sender, args).ifPresent(t -> show(sender, args, p -> menus.shop(p, t)));
+            case "board" -> board(sender, args).ifPresent(b -> show(sender, args, p -> menus.board(p, b)));
             case "spawn" -> spawn(sender, args);
             case "despawn" -> asPlayer(sender, this::despawn);
             case "restock" -> restock(sender, args);
@@ -119,26 +126,39 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
         return t;
     }
 
-    /** {@code open <comerciante> [jugador]}: lo usan los NPC de RPGRoll-NPCs con {@code {player}}. */
-    private void open(CommandSender sender, String[] args) {
+    private Optional<TraderDef> trader(CommandSender sender, String[] args) {
         if (args.length < 2) {
             s.lang().send(sender, "usage.admin");
+            return Optional.empty();
+        }
+        return trader(sender, args[1]);
+    }
+
+    private Optional<BoardDef> board(CommandSender sender, String[] args) {
+        if (args.length < 2) {
+            s.lang().send(sender, "usage.admin");
+            return Optional.empty();
+        }
+        Optional<BoardDef> board = Optional.ofNullable(
+                s.contracts().settings().boards().get(args[1].toLowerCase(Locale.ROOT)));
+        if (board.isEmpty()) {
+            s.lang().send(sender, "general.unknown_board", "board", args[1]);
+        }
+        return board;
+    }
+
+    /** {@code open <comerciante> [jugador]} y {@code board <tablero> [jugador]}: los NPC los usan con {@code {player}}. */
+    private void show(CommandSender sender, String[] args, Consumer<Player> menu) {
+        if (args.length < 3) {
+            asPlayer(sender, menu);
             return;
         }
-        Optional<TraderDef> trader = trader(sender, args[1]);
-        if (trader.isEmpty()) {
-            return;
+        Player target = players.apply(args[2]);
+        if (target == null) {
+            s.lang().send(sender, "general.unknown_player", "player", args[2]);
+        } else {
+            menu.accept(target);
         }
-        if (args.length >= 3) {
-            Player target = players.apply(args[2]);
-            if (target == null) {
-                s.lang().send(sender, "general.unknown_player", "player", args[2]);
-            } else {
-                menus.shop(target, trader.get());
-            }
-            return;
-        }
-        asPlayer(sender, p -> menus.shop(p, trader.get()));
     }
 
     /** {@code spawn <comerciante> [temp]}: donde está el admin y mirando como él. */
@@ -288,6 +308,9 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
         if (args.length == 2 && (sub.equals("open") || sub.equals("spawn"))) {
             return filter(ids, args[1]);
         }
+        if (args.length == 2 && sub.equals("board")) {
+            return filter(s.contracts().settings().boards().keySet().stream().sorted().toList(), args[1]);
+        }
         if (sub.equals("setreputation")) {
             return switch (args.length) {
                 case 2 -> filter(List.copyOf(playerNames.get()), args[1]);
@@ -309,7 +332,7 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
         if (args.length == 3 && sub.equals("spawn")) {
             return filter(List.of("temp"), args[2]);
         }
-        if (args.length == 3 && sub.equals("open")) {
+        if (args.length == 3 && (sub.equals("open") || sub.equals("board"))) {
             return filter(List.copyOf(playerNames.get()), args[2]);
         }
         return List.of();

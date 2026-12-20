@@ -28,6 +28,21 @@ admin:
   spawned: "&a{trader} puesto aquí. Para quitarlo: /rpgtraders despawn"
   spawned_temp: "&a{trader} puesto aquí por un rato."
   unknown_target: "&cNo existe ningún comerciante ni facción {target}."
+board:
+  active: "&aLo tienes en marcha: clic para verlo"
+  busy: "&cYa tienes otro encargo de esta clase."
+  click: "&aClic para verlo"
+  cooldown: "&cPodrás hacer otro así: &f{time}"
+  done: "&cEste ya lo hiciste; espera al siguiente."
+  empty: "&7Ahora no hay encargos: vuelve más tarde."
+  reroll: "&eCambiar los encargos diarios"
+  reroll_confirm: "&ePulsa otra vez para pagar &6{price}"
+  reroll_left: "&7Veces que te quedan hoy: &f{count}"
+  reroll_price: "&7Cuesta: &6{price}"
+  rerolled: "&aTienes encargos diarios nuevos."
+  # {name}: el nombre sin colores, para que se lea sobre el fondo gris.
+  title: "&8{name}"
+  until: "&7En el tablero hasta: &f{time}"
 confirm:
   amount: "&eQuiero {times}"
   cancel: "&cVolver"
@@ -38,11 +53,20 @@ confirm:
   # {name}: el nombre sin colores, para que se lea sobre el fondo gris. {trader}: el nombre con los suyos.
   title: "&8{name}"
 contract:
+  abandon: "&cAbandonar"
+  abandon_confirm: "&cPulsa otra vez para abandonarlo"
+  accept: "&aAceptar"
+  accepted: "&aEncargo aceptado: &f{contract}&a. Tienes &f{time}&a."
   closed:
     abandoned: "&eEncargo abandonado: &f{contract}"
     cancelled: "&7El encargo &f{contract}&7 ya no está disponible. No pierdes nada."
     done: "&aEncargo cumplido: &f{contract}"
     failed: "&cSe acabó el plazo del encargo: &f{contract}"
+  deadline: "&7Se acaba: &f{time}"
+  deliver: "&aEntregar"
+  deliver_at: "&7Se entrega en: {board}"
+  duration: "&7Plazo: &f{time}"
+  empty: "&7No tienes ningún encargo: búscalos en los tableros."
   mailed: "&eParte de la recompensa te espera en el buzón: recógela desde /rpgtraders menu."
   outcome:
     already: "&cEse encargo, o uno parecido, ya lo tienes o ya lo hiciste."
@@ -59,7 +83,20 @@ contract:
     too_many: "&cYa tienes demasiados encargos: termina o abandona alguno."
     unavailable: "&cAhora no se puede; no se movió nada."
     wrong_board: "&cEse encargo se entrega en el tablero donde lo aceptaste."
+  points: "&f- {points}&7 puntos con {target}"
+  progress: "&7Llevas: &f{have}&7 de &f{amount}"
+  reward: "&7Recompensa:"
+  task: "&7{type}: &f{name}"
+  title: "Encargos"
 enum:
+  ContractType:
+    COOK: "Cocinar"
+    CRAFT: "Fabricar"
+    DELIVERY: "Entregar"
+    EXPLORE: "Llegar a"
+    FARM: "Cosechar"
+    GATHER: "Recoger del suelo"
+    HUNT: "Matar"
   JournalState:
     ABANDONED: "cancelado"
     COMMITTED: "hecho"
@@ -72,14 +109,17 @@ general:
   player_only: "&cSolo un jugador puede hacer eso (o indica el jugador)."
   reloaded: "&aRecargado: {traders} comerciantes."
   storage_error: "&cLa base de datos no responde; avisa a un admin."
+  unknown_board: "&cNo existe el tablero {board}."
   unknown_player: "&c{player} no está conectado."
   unknown_trader: "&cNo existe el comerciante {trader}."
 history:
   empty: "&7Todavía no has comerciado con nadie."
   header: "&6Tus últimos intercambios:"
   line: "&7{time} &f{trader} &7{trade} &8- &f{state}"
+  reroll: "cambio de encargos"
 hub:
   back: "&eVolver"
+  contracts: "&eEncargos"
   history: "&eHistorial"
   mailbox: "&eBuzón"
   reputation: "&eReputación"
@@ -122,6 +162,7 @@ reputation:
   title: "Reputación"
 shop:
   back: "&cCerrar"
+  board: "{board}"
   broken: "&cNo disponible (avisa a un admin)."
   click: "&aClic para elegir cantidad"
   hostile: "&cNo quiere tratos contigo."
@@ -154,6 +195,7 @@ trader:
 usage:
   admin: |-
     &e/rpgtraders open <comerciante> [jugador]
+    &e/rpgtraders board <tablero> [jugador]
     &e/rpgtraders spawn <comerciante> [temp]
     &e/rpgtraders despawn
     &e/rpgtraders restock <comerciante|all>
@@ -163,6 +205,7 @@ usage:
     &e/rpgtraders reload
   player: |-
     &6Comerciantes
-    &e/rpgtraders menu &7buzón, reputación e historial
+    &e/rpgtraders menu &7buzón, reputación, encargos e historial
     &e/rpgtraders reputation &7cómo le caes a cada uno
+    &e/rpgtraders contracts &7los encargos que tienes
     &e/rpgtraders history &7tus últimos intercambios

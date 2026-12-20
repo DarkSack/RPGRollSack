@@ -28,6 +28,21 @@ admin:
   spawned: "&a{trader} placed here. To remove it: /rpgtraders despawn"
   spawned_temp: "&a{trader} placed here for a while."
   unknown_target: "&cThere is no trader or faction {target}."
+board:
+  active: "&aYou are on it: click to see it"
+  busy: "&cYou already have another contract of this kind."
+  click: "&aClick to see it"
+  cooldown: "&cYou can take another like this: &f{time}"
+  done: "&cYou already did this one; wait for the next."
+  empty: "&7There are no contracts right now: come back later."
+  reroll: "&eChange the daily contracts"
+  reroll_confirm: "&eClick again to pay &6{price}"
+  reroll_left: "&7Times left today: &f{count}"
+  reroll_price: "&7Costs: &6{price}"
+  rerolled: "&aYou have new daily contracts."
+  # {name}: the name without colours, so it can be read on the grey background.
+  title: "&8{name}"
+  until: "&7On the board until: &f{time}"
 confirm:
   amount: "&eI want {times}"
   cancel: "&cBack"
@@ -38,11 +53,20 @@ confirm:
   # {name}: the name without colors, readable on the gray background. {trader}: the name with its own colors.
   title: "&8{name}"
 contract:
+  abandon: "&cAbandon"
+  abandon_confirm: "&cClick again to abandon it"
+  accept: "&aAccept"
+  accepted: "&aContract accepted: &f{contract}&a. You have &f{time}&a."
   closed:
     abandoned: "&eContract abandoned: &f{contract}"
     cancelled: "&7The contract &f{contract}&7 is no longer available. You lose nothing."
     done: "&aContract completed: &f{contract}"
     failed: "&cYou ran out of time for the contract: &f{contract}"
+  deadline: "&7Ends: &f{time}"
+  deliver: "&aDeliver"
+  deliver_at: "&7Deliver it at: {board}"
+  duration: "&7Time limit: &f{time}"
+  empty: "&7You have no contracts: look for them on the boards."
   mailed: "&ePart of the reward is waiting in your mailbox: collect it from /rpgtraders menu."
   outcome:
     already: "&cYou already have that contract or a similar one, or you already did it."
@@ -59,7 +83,20 @@ contract:
     too_many: "&cYou already have too many contracts: finish or abandon one."
     unavailable: "&cThat is not possible right now; nothing was moved."
     wrong_board: "&cThat contract is delivered at the board where you accepted it."
+  points: "&f- {points}&7 points with {target}"
+  progress: "&7Progress: &f{have}&7 of &f{amount}"
+  reward: "&7Reward:"
+  task: "&7{type}: &f{name}"
+  title: "Contracts"
 enum:
+  ContractType:
+    COOK: "Cook"
+    CRAFT: "Craft"
+    DELIVERY: "Deliver"
+    EXPLORE: "Reach"
+    FARM: "Harvest"
+    GATHER: "Pick up from the ground"
+    HUNT: "Kill"
   JournalState:
     ABANDONED: "cancelled"
     COMMITTED: "done"
@@ -72,14 +109,17 @@ general:
   player_only: "&cOnly a player can do that (or name the player)."
   reloaded: "&aReloaded: {traders} traders."
   storage_error: "&cThe database is not responding; tell an admin."
+  unknown_board: "&cThere is no board {board}."
   unknown_player: "&c{player} is not online."
   unknown_trader: "&cThere is no trader {trader}."
 history:
   empty: "&7You have not traded with anyone yet."
   header: "&6Your latest trades:"
   line: "&7{time} &f{trader} &7{trade} &8- &f{state}"
+  reroll: "contract change"
 hub:
   back: "&eBack"
+  contracts: "&eContracts"
   history: "&eHistory"
   mailbox: "&eMailbox"
   reputation: "&eReputation"
@@ -122,6 +162,7 @@ reputation:
   title: "Reputation"
 shop:
   back: "&cClose"
+  board: "{board}"
   broken: "&cUnavailable (tell an admin)."
   click: "&aClick to choose the amount"
   hostile: "&cThey refuse to deal with you."
@@ -154,6 +195,7 @@ trader:
 usage:
   admin: |-
     &e/rpgtraders open <trader> [player]
+    &e/rpgtraders board <board> [player]
     &e/rpgtraders spawn <trader> [temp]
     &e/rpgtraders despawn
     &e/rpgtraders restock <trader|all>
@@ -163,6 +205,7 @@ usage:
     &e/rpgtraders reload
   player: |-
     &6Traders
-    &e/rpgtraders menu &7mailbox, reputation and history
+    &e/rpgtraders menu &7mailbox, reputation, contracts and history
     &e/rpgtraders reputation &7your standing with each of them
+    &e/rpgtraders contracts &7the contracts you have
     &e/rpgtraders history &7your latest trades

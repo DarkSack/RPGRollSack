@@ -13,7 +13,7 @@ libraries:
 
 permissions:
   rpgtraders.use:
-    description: Usar los comerciantes, el buzón, la reputación y el historial con /rpgtraders
+    description: Usar los comerciantes, los encargos, el buzón, la reputación y el historial con /rpgtraders
     default: true
   rpgtraders.internal.contract:
     description: No se lo des a nadie. Lo piden las misiones de los contratos para que no se empiecen con /quest start
@@ -23,6 +23,7 @@ permissions:
     default: op
     children:
       rpgtraders.admin.open: true
+      rpgtraders.admin.board: true
       rpgtraders.admin.spawn: true
       rpgtraders.admin.restock: true
       rpgtraders.admin.audit: true
@@ -30,6 +31,9 @@ permissions:
       rpgtraders.admin.reload: true
   rpgtraders.admin.open:
     description: Abrir un comerciante a un jugador (lo usan los NPC de RPGRoll-NPCs)
+    default: op
+  rpgtraders.admin.board:
+    description: Abrir un tablero de encargos a un jugador (para los NPC de RPGRoll-NPCs)
     default: op
   rpgtraders.admin.spawn:
     description: Poner y quitar comerciantes en el mundo
