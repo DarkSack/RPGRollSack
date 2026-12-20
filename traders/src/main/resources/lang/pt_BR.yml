@@ -37,6 +37,28 @@ confirm:
   times: "&7Vezes: &f{times}"
   # {name}: o nome sem cores, legível sobre o fundo cinza. {trader}: o nome com as suas cores.
   title: "&8{name}"
+contract:
+  closed:
+    abandoned: "&eEncomenda abandonada: &f{contract}"
+    cancelled: "&7A encomenda &f{contract}&7 não está mais disponível. Você não perde nada."
+    done: "&aEncomenda cumprida: &f{contract}"
+    failed: "&cAcabou o prazo da encomenda: &f{contract}"
+  mailed: "&eParte da recompensa espera na sua caixa de correio: recolha em /rpgtraders menu."
+  outcome:
+    already: "&cVocê já tem essa encomenda ou uma parecida, ou já a fez."
+    already_there: "&cVocê já está nesse lugar: afaste-se e aceite depois."
+    cooldown: "&cVocê ainda precisa esperar por outra encomenda assim."
+    insufficient_funds: "&cVocê não tem dinheiro suficiente."
+    locked: "&cVocê ainda não pode pegar essa encomenda."
+    missing_items: "&cVocê não tem o que ela pede."
+    no_rerolls: "&cVocê não pode sortear de novo hoje."
+    no_space: "&cVocê não tem espaço no inventário para a recompensa."
+    not_offered: "&cEssa encomenda não está mais aqui."
+    storage_unavailable: "&cO banco de dados não responde; nada foi movido. Tente daqui a pouco."
+    success: "&aFeito."
+    too_many: "&cVocê já tem encomendas demais: termine ou abandone alguma."
+    unavailable: "&cAgora não é possível; nada foi movido."
+    wrong_board: "&cEssa encomenda é entregue no quadro onde você a aceitou."
 enum:
   JournalState:
     ABANDONED: "cancelado"

@@ -190,6 +190,15 @@ class ReputationServiceTest {
         assertEquals(2, sent.size());
     }
 
+    /** Lo de los contratos: ni tiene tope diario ni gasta el de comerciar. */
+    @Test
+    void grantedPointsSpreadButDoNotUseTheDailyCap() {
+        service.grant(ANA, GOBLIN, 100);
+        assertEquals(100, service.points(ANA, GOBLIN));
+        assertEquals(50, service.points(ANA, GUILD));
+        assertEquals(0, shop.store.reputation.get(ANA + "|trader:cave_goblin").dayGain());
+    }
+
     @Test
     void settingDoesNotSpreadToTheFaction() {
         service.set(ANA, GOBLIN, 300);

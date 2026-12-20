@@ -109,6 +109,19 @@ public final class Exchange {
         return TradeOutcome.SUCCESS;
     }
 
+    /**
+     * Paga algo ya ganado, sin cobrar nada: lo que no salga ahora (no cabe, o la economía no responde) va al buzón.
+     *
+     * @return si hubo que usar el buzón
+     */
+    public boolean pay(Deal deal, TradeInventory inv, String what) {
+        TradeOutcome outcome = run(deal, inv, () -> { });
+        if (outcome != TradeOutcome.SUCCESS && outcome != TradeOutcome.MAILED) {
+            mailbox.post(deal.player(), deal.results(), deal.currency(), -deal.money(), what);
+        }
+        return outcome != TradeOutcome.SUCCESS;
+    }
+
     static TradeOutcome unpaid(CurrencyResult why) {
         return why == CurrencyResult.INSUFFICIENT_FUNDS
                 ? TradeOutcome.INSUFFICIENT_FUNDS : TradeOutcome.ECONOMY_UNAVAILABLE;

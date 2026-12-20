@@ -37,6 +37,28 @@ confirm:
   times: "&7Times: &f{times}"
   # {name}: the name without colors, readable on the gray background. {trader}: the name with its own colors.
   title: "&8{name}"
+contract:
+  closed:
+    abandoned: "&eContract abandoned: &f{contract}"
+    cancelled: "&7The contract &f{contract}&7 is no longer available. You lose nothing."
+    done: "&aContract completed: &f{contract}"
+    failed: "&cYou ran out of time for the contract: &f{contract}"
+  mailed: "&ePart of the reward is waiting in your mailbox: collect it from /rpgtraders menu."
+  outcome:
+    already: "&cYou already have that contract or a similar one, or you already did it."
+    already_there: "&cYou are already at that place: move away and accept it later."
+    cooldown: "&cYou still have to wait for another contract like this."
+    insufficient_funds: "&cYou do not have enough money."
+    locked: "&cYou cannot take that contract yet."
+    missing_items: "&cYou are not carrying what it asks for."
+    no_rerolls: "&cYou cannot reroll again today."
+    no_space: "&cYou have no room in your inventory for the reward."
+    not_offered: "&cThat contract is gone."
+    storage_unavailable: "&cThe database is not responding; nothing was moved. Try again in a moment."
+    success: "&aDone."
+    too_many: "&cYou already have too many contracts: finish or abandon one."
+    unavailable: "&cThat is not possible right now; nothing was moved."
+    wrong_board: "&cThat contract is delivered at the board where you accepted it."
 enum:
   JournalState:
     ABANDONED: "cancelled"

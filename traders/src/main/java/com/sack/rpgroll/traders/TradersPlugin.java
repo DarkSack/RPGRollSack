@@ -22,6 +22,7 @@ import com.sack.rpgroll.traders.body.MobsBody;
 import com.sack.rpgroll.traders.body.SkinBody;
 import com.sack.rpgroll.traders.body.VillagerBody;
 import com.sack.rpgroll.traders.command.TradersCommand;
+import com.sack.rpgroll.traders.contract.ContractService;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.currency.Currencies;
 import com.sack.rpgroll.traders.currency.NoCurrency;
@@ -34,6 +35,7 @@ import com.sack.rpgroll.traders.gui.TradersServices;
 import com.sack.rpgroll.traders.item.ItemCodec;
 import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.item.ItemMatcher;
+import com.sack.rpgroll.traders.item.PlayerTradeInventory;
 import com.sack.rpgroll.traders.listener.QuestReputationListener;
 import com.sack.rpgroll.traders.listener.SessionListener;
 import com.sack.rpgroll.traders.listener.SummonListener;
@@ -56,6 +58,7 @@ import com.sack.rpgroll.traders.reputation.ReputationService;
 import com.sack.rpgroll.traders.spawn.BukkitSpawnWorld;
 import com.sack.rpgroll.traders.spawn.TraderSpawnService;
 import com.sack.rpgroll.traders.stock.StockService;
+import com.sack.rpgroll.traders.storage.ContractState;
 import com.sack.rpgroll.traders.storage.Database;
 import com.sack.rpgroll.traders.storage.Dialect;
 import com.sack.rpgroll.traders.storage.SqlTradeStore;
@@ -82,6 +85,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
+import java.util.UUID;
+import java.util.function.BiPredicate;
 import java.util.logging.Level;
 
 public final class TradersPlugin extends JavaPlugin {
@@ -104,6 +109,7 @@ public final class TradersPlugin extends JavaPlugin {
     private volatile CurrencyAdapter currency = new NoCurrency();
     private TradersServices services;
     private ReputationService standing;
+    private ContractService contractors;
     private boolean menusServed; // SackResourcePack tiene los fondos del jar
     private boolean ready; // moneda elegida, un tick después de arrancar
 
@@ -168,11 +174,12 @@ public final class TradersPlugin extends JavaPlugin {
                         getServer().getScheduler().runTask(this, task);
                     }
                 }, () -> economy, getLogger());
+        BiPredicate<UUID, String> permitted = (id, permission) -> {
+            Player player = getServer().getPlayer(id);
+            return player != null && player.hasPermission(permission);
+        };
         engine = new TradeEngine(schedule, pricing, stock, () -> currency, items, audit::disabled, standing,
-                (id, permission) -> {
-                    Player player = getServer().getPlayer(id);
-                    return player != null && player.hasPermission(permission);
-                }, getLogger());
+                permitted, getLogger());
         transactions = new TradeTransactionService(store, stock, engine, pricing, standing, quotes, currency,
                 items, new ItemCodec(), clock, Math.max(0, config.getDouble("quote-tolerance", 0.02)));
         int closed = new Reconciler(store, transactions.mailbox(), clock).reconcile();
@@ -180,6 +187,11 @@ public final class TradersPlugin extends JavaPlugin {
             getLogger().warning("• " + closed + " intercambio(s) a medias del último apagado: cerrados (lo cobrado"
                     + " y no entregado está en el buzón de cada jugador).");
         }
+
+        contractors = new ContractService(store, clock, ZoneId.systemDefault(), () -> contracts, standing, permitted,
+                transactions.exchange(), items, () -> currency,
+                id -> new PlayerTradeInventory(getServer().getPlayer(id), matcher), this::contractClosed);
+        contractors.load();
 
         SpawnSettings settings = spawnSettings();
         bodies = createBodies();
@@ -189,7 +201,7 @@ public final class TradersPlugin extends JavaPlugin {
 
         services = new TradersServices(registry, engine, schedule, pricing, stock, quotes,
                 transactions, transactions.mailbox(), matcher, items, lang, store, () -> currency, spawns, audit,
-                standing, task -> getServer().getScheduler().runTask(this, task));
+                standing, contractors, task -> getServer().getScheduler().runTask(this, task));
 
         // Economy y Vault registran sus servicios en su propio onEnable: se elige la moneda un tick después.
         getServer().getScheduler().runTask(this, () -> {
@@ -210,6 +222,9 @@ public final class TradersPlugin extends JavaPlugin {
             getServer().getScheduler().runTaskTimer(this, spawns::tick, 20L, 20L);
             long every = settings.checkEvery().toSeconds() * 20;
             getServer().getScheduler().runTaskTimer(this, spawns::naturalPass, every, every);
+
+            getServer().getOnlinePlayers().forEach(p -> contractors.joined(p.getUniqueId())); // tras un /reload
+            getServer().getScheduler().runTaskTimer(this, contractors::tick, 1200L, 1200L);
         });
 
         // Con la base caída, reconectar y guardar lo pendiente aunque nadie comercie.
@@ -255,6 +270,19 @@ public final class TradersPlugin extends JavaPlugin {
         if (player != null) {
             lang.send(player, change.to().from() > change.from().from() ? "reputation.level_up" : "reputation.level_down",
                     "target", services.name(change.target()), "level", change.to().name());
+        }
+    }
+
+    private void contractClosed(ContractService.Notice notice) {
+        Player player = getServer().getPlayer(notice.row().player());
+        if (player == null) {
+            return;
+        }
+        ContractState state = notice.row().state();
+        lang.send(player, "contract.closed." + state.name().toLowerCase(Locale.ROOT), "contract",
+                notice.contract() == null ? notice.row().contract() : notice.contract().name());
+        if (notice.mailed()) {
+            lang.send(player, "contract.mailed");
         }
     }
 
@@ -332,6 +360,7 @@ public final class TradersPlugin extends JavaPlugin {
         economy = economySettings();
         reputation = reputationSettings();
         contracts = contractSettings();
+        contractors.publish();
         registry.reload();
         registry.reputationProblems(reputation).forEach(p -> getLogger().warning("✘ " + p));
         engine.forgetWarnings();

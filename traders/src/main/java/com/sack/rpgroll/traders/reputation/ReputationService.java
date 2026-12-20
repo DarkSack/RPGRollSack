@@ -172,6 +172,11 @@ public final class ReputationService {
         }
     }
 
+    /** Lo que da o quita un contrato: no cuenta para el tope de comerciar. */
+    public void grant(UUID player, Target target, double points) {
+        add(player, target, points, false);
+    }
+
     /** Lo pone un admin: ni reparte a la facción ni toca Ascension. */
     public void set(UUID player, Target target, double points) {
         ReputationRow r = current(player, target);

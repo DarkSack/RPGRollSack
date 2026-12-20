@@ -10,7 +10,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
 
-/** Buzón al entrar; reservas sueltas al salir o al cerrar la confirmación. */
+/** Buzón y contratos al entrar; reservas sueltas al salir o al cerrar la confirmación. */
 public final class SessionListener implements Listener {
 
     private final Plugin plugin;
@@ -27,6 +27,7 @@ public final class SessionListener implements Listener {
         // Un segundo después: otros plugins (inventarios por mundo) aún están cargando el inventario al entrar.
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
             if (player.isConnected()) {
+                s.contracts().joined(player.getUniqueId());
                 s.collectMail(player, () -> { });
             }
         }, 20L);
@@ -35,6 +36,7 @@ public final class SessionListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         s.stock().release(event.getPlayer().getUniqueId());
+        s.contracts().left(event.getPlayer().getUniqueId());
         ConfirmMenu.forget(event.getPlayer().getUniqueId());
     }
 

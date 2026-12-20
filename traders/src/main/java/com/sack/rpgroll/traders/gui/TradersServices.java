@@ -3,6 +3,7 @@ package com.sack.rpgroll.traders.gui;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.common.price.Prices;
 import com.sack.rpgroll.traders.arbitrage.ArbitrageAudit;
+import com.sack.rpgroll.traders.contract.ContractService;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.item.ItemMatcher;
@@ -40,7 +41,7 @@ public record TradersServices(TraderRegistry registry, TradeEngine engine, Offer
                               TradeTransactionService transactions, Mailbox mailbox, ItemMatcher matcher,
                               ItemFactory items, LangManager lang, TradeStore store,
                               Supplier<CurrencyAdapter> currency, TraderSpawnService spawns, ArbitrageAudit audit,
-                              ReputationService reputation, Executor main) {
+                              ReputationService reputation, ContractService contracts, Executor main) {
 
     private static final Logger LOG = Logger.getLogger("RPGRoll-Traders");
 

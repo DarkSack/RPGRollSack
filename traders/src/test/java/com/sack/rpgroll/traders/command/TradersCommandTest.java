@@ -63,7 +63,7 @@ class TradersCommandTest {
     final ReputationService reputation = new ReputationService(store, new MutableClock(), ZoneOffset.UTC,
             ReputationSettings::bundled, registry, change -> { });
     final TradersServices services = new TradersServices(registry, null, null, null, stock, null, null, null, null, null, lang,
-            store, null, spawns, audit, reputation, Runnable::run);
+            store, null, spawns, audit, reputation, null, Runnable::run);
     final TradersCommand.Menus menus = mock(TradersCommand.Menus.class);
     final Player bob = mock(Player.class);
     final TradersCommand command = new TradersCommand(services, () -> { }, menus,
