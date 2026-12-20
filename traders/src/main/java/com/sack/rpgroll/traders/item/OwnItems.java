@@ -73,7 +73,11 @@ public final class OwnItems {
     }
 
     public Optional<OwnItemDef> of(ItemStack stack) {
-        return id(stack).map(settings.get().items()::get);
+        return id(stack).flatMap(this::def);
+    }
+
+    public Optional<OwnItemDef> def(String id) {
+        return Optional.ofNullable(settings.get().items().get(id));
     }
 
     public Collection<String> ids() {
@@ -81,7 +85,7 @@ public final class OwnItems {
     }
 
     public Optional<ItemStack> create(String id) {
-        return Optional.ofNullable(settings.get().items().get(id)).map(def -> stamp(id, def.material(),
+        return def(id).map(def -> stamp(id, def.material(),
                 ComponentUtils.parse(def.name()), def.lore().stream().map(ComponentUtils::parse).toList()));
     }
 

@@ -44,6 +44,7 @@ class TraderSpawnServiceTest {
     final World overworld = mock(World.class);
     final Location here = new Location(overworld, 10.5, 64, 10.5, 90, 0);
     TraderSpawnService service;
+    boolean camp;
 
     @BeforeEach
     void setUp() {
@@ -63,7 +64,7 @@ class TraderSpawnServiceTest {
     }
 
     Near player() {
-        return new Near(UUID.randomUUID(), "world", 0, 64, 0, () -> world.context, new SpotFinderTest.Flat());
+        return new Near(UUID.randomUUID(), "world", 0, 64, 0, () -> world.context, new SpotFinderTest.Flat(), r -> camp);
     }
 
     @Test
@@ -197,6 +198,34 @@ class TraderSpawnServiceTest {
         service.load();
         assertTrue(world.entities.isEmpty());
         assertEquals(1, store.allInstances().size());
+    }
+
+    /** ¿Aparece alguien si el sorteo de la probabilidad saca {@code roll}? */
+    boolean comes(String yaml, double roll) {
+        world.entities.clear();
+        world.players.clear();
+        world.players.add(player());
+        TraderSpawnService service = new TraderSpawnService(registry, store, stock, world, Spawns.settings(yaml), clock,
+                new Random(1) {
+                    @Override
+                    public double nextDouble() {
+                        return roll;
+                    }
+                }, Logger.getAnonymousLogger());
+        service.naturalPass();
+        return !world.entities.isEmpty();
+    }
+
+    @Test
+    void aCampBringsThemMoreOften() {
+        String yaml = "chance: 0.10\ncamp: { radius: 48, chance-multiplier: 2.0 }\n";
+        assertTrue(comes(yaml, 0.05));
+        assertFalse(comes(yaml, 0.15));
+        camp = true;
+        assertTrue(comes(yaml, 0.15));
+        assertFalse(comes(yaml, 0.25));
+        assertFalse(comes(yaml + "limits: { global: 0 }\n", 0.15));
+        assertFalse(comes("chance: 0\n", 0.0));
     }
 
     /** El mapa: solo los de paso, de esas rarezas y de ese mundo. */

@@ -10,6 +10,9 @@
 #     COMPASS   clic derecho: señala al comerciante de paso más cercano de esas rarities, en ese mundo. Sin la línea, a
 #               cualquiera. Su material tiene que ser COMPASS
 #     CATALOG   clic derecho: abre el catálogo de comerciantes
+#     BOARD     se pone como bloque, y con clic derecho abre el tablero board de contracts.yml
+#     CAMP      se pone como bloque, y encendido atrae más comerciantes de paso (camp en spawn.yml)
+#               Los dos solo los rompe un jugador, y devuelven su objeto. Los demás objetos no se pueden poner
 #   material  de qué está hecho. Con SackResourcePack, los de fábrica llevan su propio dibujo
 #   recipe    cómo se hace en la mesa de trabajo (opcional): hasta 3 filas de 3, solo con materiales de Minecraft. amount es
 #             cuántos salen
@@ -52,3 +55,23 @@ items:
     name: "&bCatálogo de comerciantes"
     lore: ["&7Clic derecho: los que conoces y lo que ofrecen."]
     recipe: { shape: ["TP", "PB"], keys: { T: INK_SAC, P: PAPER, B: BOOK } }
+  tablero_campo:
+    kind: BOARD
+    material: LECTERN
+    board: campo
+    name: "&6Tablero del campo"
+    lore: ["&7Ponlo y haz clic derecho: encargos", "&7del campo."]
+    recipe: { shape: ["WPW", "PIP", "WTW"], keys: { W: OAK_PLANKS, P: PAPER, I: INK_SAC, T: WHEAT } }
+  tablero_mina:
+    kind: BOARD
+    material: LECTERN
+    board: mina
+    name: "&6Tablero de la mina"
+    lore: ["&7Ponlo y haz clic derecho: encargos", "&7de la mina."]
+    recipe: { shape: ["WPW", "PIP", "WTW"], keys: { W: OAK_PLANKS, P: PAPER, I: INK_SAC, T: RAW_IRON } }
+  campamento:
+    kind: CAMP
+    material: CAMPFIRE
+    name: "&6Campamento mercante"
+    lore: ["&7Encendido, atrae a más comerciantes", "&7de paso."]
+    recipe: { shape: ["LLL", "LFL", " C "], keys: { L: WHITE_WOOL, F: CAMPFIRE, C: CHEST } }

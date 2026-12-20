@@ -204,7 +204,13 @@ public final class TraderSpawnService {
         long now = clock.millis();
         cooldowns.values().removeIf(until -> until <= now);
         for (Near p : world.players(settings.maxDistance())) {
-            if (cooldowns.containsKey(p.player()) || random.nextDouble() >= settings.chance()) {
+            if (cooldowns.containsKey(p.player())) {
+                continue;
+            }
+            double roll = random.nextDouble();
+            // Buscar el campamento cuesta más que sortear: solo se mira si decide algo.
+            if (roll >= settings.chance()
+                    && (roll >= settings.chance() * settings.campBoost() || !p.camp().test(settings.campRadius()))) {
                 continue;
             }
             TraderDef trader = SpawnRules.pick(registry.traders(), p.context().get(), settings, random).orElse(null);

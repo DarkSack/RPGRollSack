@@ -45,6 +45,11 @@ class OwnItemSettingsTest {
         assertEquals(new Loot(ItemRef.parse("experience_bottle"), 2, 4, 40), bag.loot().getFirst());
         assertEquals(new RecipeDef(List.of("TP", "PB"),
                 Map.of('T', Material.INK_SAC, 'P', Material.PAPER, 'B', Material.BOOK), 1), items.get("catalogo").recipe());
+        Set<String> boards = YamlConfiguration.loadConfiguration(new File("src/main/resources/contracts.yml"))
+                .getConfigurationSection("boards").getKeys(false);
+        assertEquals(boards, items.values().stream().filter(d -> d.kind() == OwnKind.BOARD).map(OwnItemDef::board)
+                .collect(java.util.stream.Collectors.toSet()));
+        assertEquals(Material.CAMPFIRE, items.get("campamento").material());
         assertEquals(OwnKind.PLAIN, items.get("moneda_oro").kind());
         assertNull(items.get("moneda_oro").recipe());
     }

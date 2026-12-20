@@ -7,11 +7,15 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/** {@code spawn.yml}: lo común a todos los comerciantes que aparecen solos. */
+/**
+ * {@code spawn.yml}: lo común a todos los comerciantes que aparecen solos.
+ *
+ * @param campBoost por cuánto se multiplica {@code chance} con un campamento encendido a {@code campRadius} bloques
+ */
 public record SpawnSettings(boolean enabled, Duration checkEvery, double chance, int minDistance, int maxDistance,
                             int attempts, Duration defaultLifetime, Duration playerCooldown, int maxGlobal,
                             int maxPerWorld, int limitRadius, int maxInRadius, Map<String, Double> rarities,
-                            int announceRadius, Effect appear, Effect leave) {
+                            int announceRadius, Effect appear, Effect leave, int campRadius, double campBoost) {
 
     /** Claves de Minecraft; vacías = nada. */
     public record Effect(String sound, String particle) {
@@ -32,13 +36,15 @@ public record SpawnSettings(boolean enabled, Duration checkEvery, double chance,
             }
         }
         double chance = c.getDouble("chance", 0.10);
+        double boost = c.getDouble("camp.chance-multiplier", 2.0);
         return new SpawnSettings(c.getBoolean("enabled", true), duration(c, "check-every", "60s"),
                 Double.isNaN(chance) ? 0 : Math.clamp(chance, 0, 1), Math.min(a, b), Math.max(a, b),
                 Math.max(1, c.getInt("attempts", 12)), duration(c, "default-lifetime", "20m"),
                 duration(c, "player-cooldown", "20m"), Math.max(0, c.getInt("limits.global", 20)),
                 Math.max(0, c.getInt("limits.per-world", 8)), Math.max(0, c.getInt("limits.radius", 128)),
                 Math.max(0, c.getInt("limits.in-radius", 1)), r == null ? RARITIES : Map.copyOf(rarities),
-                Math.max(0, c.getInt("announce-radius", 48)), effect(c, "effects.appear"), effect(c, "effects.leave"));
+                Math.max(0, c.getInt("announce-radius", 48)), effect(c, "effects.appear"), effect(c, "effects.leave"),
+                Math.clamp(c.getInt("camp.radius", 48), 0, 128), Double.isNaN(boost) ? 1 : Math.clamp(boost, 1, 10));
     }
 
     private static Effect effect(ConfigurationSection c, String path) {

@@ -32,6 +32,8 @@ class SpawnSettingsTest {
         assertEquals(Map.of("common", 100.0, "uncommon", 40.0, "rare", 12.0, "epic", 3.0, "legendary", 1.0),
                 s.rarities());
         assertEquals(48, s.announceRadius());
+        assertEquals(48, s.campRadius());
+        assertEquals(2.0, s.campBoost());
         assertTrue(!s.appear().sound().isEmpty() && !s.leave().particle().isEmpty());
         // El archivo de fábrica y los valores por defecto del código dicen lo mismo, salvo los efectos.
         SpawnSettings d = SpawnSettings.parse(TraderParserTest.yaml(""));
@@ -47,6 +49,10 @@ class SpawnSettingsTest {
         assertEquals(20, s.minDistance());
         assertEquals(60, s.maxDistance());
         assertEquals(Map.of("common", 0.0, "raro", 2.0), s.rarities());
+        assertEquals(1.0, SpawnSettings.parse(TraderParserTest.yaml("camp: {chance-multiplier: 0}")).campBoost());
+        assertEquals(10.0, SpawnSettings.parse(TraderParserTest.yaml("camp: {chance-multiplier: 50}")).campBoost());
+        assertEquals(1.0, SpawnSettings.parse(TraderParserTest.yaml("camp: {chance-multiplier: .nan}")).campBoost());
+        assertEquals(128, SpawnSettings.parse(TraderParserTest.yaml("camp: {radius: 5000}")).campRadius());
         assertThrows(IllegalArgumentException.class,
                 () -> SpawnSettings.parse(TraderParserTest.yaml("check-every: 0s\n")));
     }

@@ -16,6 +16,7 @@ import com.sack.rpgroll.traders.arbitrage.Edge;
 import com.sack.rpgroll.traders.arbitrage.RecipeEdges;
 import com.sack.rpgroll.traders.arbitrage.ServerShopEdges;
 import com.sack.rpgroll.traders.arbitrage.TradeEdges;
+import com.sack.rpgroll.traders.block.PlacedBlocks;
 import com.sack.rpgroll.traders.body.Bodies;
 import com.sack.rpgroll.traders.body.Body;
 import com.sack.rpgroll.traders.body.MobsBody;
@@ -44,6 +45,7 @@ import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.item.ItemMatcher;
 import com.sack.rpgroll.traders.item.OwnItems;
 import com.sack.rpgroll.traders.item.PlayerTradeInventory;
+import com.sack.rpgroll.traders.listener.BlockListener;
 import com.sack.rpgroll.traders.listener.ContractQuestListener;
 import com.sack.rpgroll.traders.listener.CraftingGoalListener;
 import com.sack.rpgroll.traders.listener.GoalListener;
@@ -119,6 +121,7 @@ public final class TradersPlugin extends JavaPlugin {
     private ContractSettings contracts = ContractSettings.parse(new YamlConfiguration(), problem -> { });
     private OwnItemSettings ownItems = new OwnItemSettings(Map.of());
     private OwnItems own;
+    private BlockListener blocks;
     private ArbitrageAudit audit;
     private TradeEngine engine;
     private TradeTransactionService transactions;
@@ -218,7 +221,8 @@ public final class TradersPlugin extends JavaPlugin {
 
         SpawnSettings settings = spawnSettings();
         bodies = createBodies();
-        spawns = new TraderSpawnService(registry, store, stock, new BukkitSpawnWorld(bodies, lang, standing), settings,
+        spawns = new TraderSpawnService(registry, store, stock, new BukkitSpawnWorld(bodies, lang, standing,
+                (at, radius) -> blocks.camp(at, radius)), settings,
                 clock, new Random(), getLogger());
         reload();
 
@@ -262,6 +266,8 @@ public final class TradersPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new TraderBodyListener(spawns, door::enter, clock), this);
         getServer().getPluginManager().registerEvents(
                 new SummonListener(spawns, registry, matcher, door::refuses, lang, clock), this);
+        blocks = new BlockListener(services, new PlacedBlocks());
+        getServer().getPluginManager().registerEvents(blocks, this);
         getServer().getPluginManager().registerEvents(new OwnItemGuard(), this);
         getServer().getPluginManager().registerEvents(new OwnItemListener(services, new Random()), this);
         Things.summon(this, "comerciante", () -> registry.traders().stream().map(TraderDef::id).toList(),
