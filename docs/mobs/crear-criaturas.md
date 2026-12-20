@@ -53,8 +53,9 @@ Vacas, ovejas, gallinas y demás criaturas pacíficas siguen las mismas reglas, 
 
 Los animales de RPGRoll-Ranching nunca reciben variante (`vanilla-entities.yml` → `protect-ranching`).
 
-`spawn.roll: herd` hace la tirada una vez por chunk: o toda la manada sale de la misma variante, o ninguna. Con `each`, el
+`spawn.roll: herd` hace la tirada una vez por zona fija de 2×2 chunks: o toda la manada sale de la misma variante, o ninguna. Con `each`, el
 valor de siempre, cada animal tira por su cuenta.
+Un animal atado a un sitio pequeño (`nearby-blocks`, como la geoda) va con `each`: la zona siempre saca lo mismo.
 
 Con modelo se ordeñan, esquilan, tiñen, crían, atan, nombran, ensillan y montan como siempre.
 

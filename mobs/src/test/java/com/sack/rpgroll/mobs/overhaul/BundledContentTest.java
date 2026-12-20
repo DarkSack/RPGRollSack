@@ -164,6 +164,16 @@ class BundledContentTest {
         }
     }
 
+    /** Una geoda cabe en una zona del sorteo por manada: cuatro de cada cinco no tendrían nunca su animal. */
+    @Test
+    void animalsTiedToABlockRollOneByOne() {
+        for (VariantDefinition v : VARIANTS) {
+            if (v.fauna() && !v.conditions().nearbyBlocks().isEmpty()) {
+                assertFalse(v.spawn().herd(), v.id() + " se sortea por zona");
+            }
+        }
+    }
+
     @Test
     void sheepModelsCanBeSheared() throws Exception {
         for (VariantDefinition v : VARIANTS) {

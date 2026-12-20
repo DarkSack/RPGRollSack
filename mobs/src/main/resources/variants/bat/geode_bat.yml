@@ -6,6 +6,7 @@ conditions:
   nearby-blocks: [AMETHYST_BLOCK, BUDDING_AMETHYST, CALCITE]
 spawn:
   replacement_chance: 0.2
+  roll: each   # una geoda cabe en una zona: por manada, la mayoría no tendría nunca
   reasons: [NATURAL, CHUNK_GEN]
 loot-table: geode_bat_rewards
 replace-vanilla-loot: false
