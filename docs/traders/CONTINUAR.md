@@ -11,7 +11,8 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-20. Si algo de a
 | 4, stock, precios y arbitraje | 0.3.0 | Hecha, en `main` y GitHub; banco y cliente bien (`docs/traders/QA-fase4.md`) |
 | 5, reputación y facciones | 0.4.0 | Hecha, en `main` y GitHub; banco (`docs/traders/QA-fase5.md`) y cliente bien |
 | 6, contratos y tableros | 0.5.0 | Hecha, en `main` y GitHub (`a77d7c33`; arreglos del cliente, `4f36f754`); banco y cliente bien (`docs/traders/QA-fase6.md`) |
-| 7 a 9 | 0.6 a 1.0 | Solo en la spec (§17) |
+| 7, objetos, modelos y menús | 0.6.0 y 0.6.1 | Plan escrito, sin aprobar ni programar (`docs/superpowers/plans/2026-12-20-traders-fase7-objetos-menus.md`) |
+| 8 y 9 | 0.7 a 1.0 | Solo en la spec (§17) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
 
@@ -19,7 +20,8 @@ No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción.
 
 Cada cosa con su OK de Sack:
 
-- Escribir el plan de la fase 7 (spec, §17).
+- Aprobar el plan de la fase 7 (`docs/superpowers/plans/2026-12-20-traders-fase7-objetos-menus.md`). Trae 15 decisiones para Sack. Sin su OK no se
+  programa nada; con él, empezar por la tarea 1.
 
 **Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Hoy hay ocho: tienda, confirmación, principal, buzón,
 reputación, tablero, encargos y encargo. De la lista de la spec (§11.3) faltan comparación de precios, historial en cofre,
