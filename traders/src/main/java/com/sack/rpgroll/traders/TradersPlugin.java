@@ -265,7 +265,7 @@ public final class TradersPlugin extends JavaPlugin {
 
             @Override
             public void contracts(Player player) {
-                new ContractsMenu(player, services).open();
+                new ContractsMenu(player, services, null, null).open();
             }
 
             @Override

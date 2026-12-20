@@ -1,7 +1,9 @@
 package com.sack.rpgroll.traders.gui;
 
 import com.sack.rpgroll.gui.InventoryGUI;
+import com.sack.rpgroll.traders.contract.BoardDef;
 import com.sack.rpgroll.traders.contract.ContractService.Active;
+import com.sack.rpgroll.traders.model.TraderVisit;
 import com.sack.rpgroll.traders.registry.ContractSettings;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -17,11 +19,19 @@ public final class ContractsMenu extends InventoryGUI {
     static final int BACK = 22;
 
     private final TradersServices s;
+    private final BoardDef board;
+    private final TraderVisit from;
     private List<Active> active = List.of();
 
-    public ContractsMenu(Player player, TradersServices s) {
+    /**
+     * @param board el tablero desde el que se abrió, donde se puede entregar lo suyo; null = desde el menú principal
+     * @param from  el comerciante de ese tablero; null = ninguno
+     */
+    public ContractsMenu(Player player, TradersServices s, BoardDef board, TraderVisit from) {
         super(player, TradersMenus.skin().title(ID, s.lang().component("contract.title")), 27);
         this.s = s;
+        this.board = board;
+        this.from = from;
     }
 
     @Override
@@ -46,9 +56,13 @@ public final class ContractsMenu extends InventoryGUI {
         }
         int i = event.getRawSlot() - FIRST;
         if (event.getRawSlot() == BACK) {
-            new HubMenu(player, s).open();
+            if (board == null) {
+                new HubMenu(player, s).open();
+            } else {
+                new BoardMenu(player, s, board, from).open();
+            }
         } else if (i >= 0 && i < Math.min(active.size(), ContractSettings.ROW)) {
-            new ContractMenu(player, s, active.get(i).contract().id(), null, null).open();
+            new ContractMenu(player, s, active.get(i).contract().id(), board, from).open();
         }
     }
 }

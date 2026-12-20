@@ -50,7 +50,7 @@ public final class HubMenu extends InventoryGUI {
         } else if (event.getRawSlot() == REPUTATION) {
             new ReputationMenu(player, s, 0).open();
         } else if (event.getRawSlot() == CONTRACTS) {
-            new ContractsMenu(player, s).open();
+            new ContractsMenu(player, s, null, null).open();
         } else if (event.getRawSlot() == HISTORY) {
             close();
             history(player, s);

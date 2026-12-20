@@ -140,7 +140,7 @@ public final class ContractMenu extends InventoryGUI {
 
     private void back() {
         if (board == null) {
-            new ContractsMenu(player, s).open();
+            new ContractsMenu(player, s, null, null).open();
         } else {
             new BoardMenu(player, s, board, from).open();
         }

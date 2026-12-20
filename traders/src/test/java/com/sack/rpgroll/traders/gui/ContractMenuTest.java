@@ -100,6 +100,27 @@ class ContractMenuTest {
         }
     }
 
+    /** Al día siguiente, o tras volver a sortear, el tablero ya no lo ofrece. */
+    @Test
+    void aDeliveryThatLeftTheBoardIsStillHandedOverThere() {
+        accept("saco_v");
+        screen.inventory.with("wheat", 32);
+        screen.settings = Settings.contracts(BoardMenuTest.YAML.replace("templates: [saco, caza, gran, raro]",
+                "templates: [caza, gran, raro]"));
+        screen.open(() -> new BoardMenu(screen.player, screen.services, screen.board("campo"), null));
+        assertFalse(screen.shown.toString().contains("Un saco"), screen.shown.toString());
+        assertShows(screen.at(BoardMenu.CONTRACTS), "board.deliver_here [count, 1]");
+        screen.click(BoardMenu.CONTRACTS);
+        screen.click(10);
+        screen.click(ContractMenu.ACTION);
+        assertEquals(ContractState.DONE, state("saco_v"));
+        assertInstanceOf(BoardMenu.class, screen.current());
+        assertFalse(screen.at(BoardMenu.CONTRACTS).contains("board.deliver_here"));
+        screen.click(BoardMenu.CONTRACTS);
+        screen.click(ContractsMenu.BACK);
+        assertInstanceOf(BoardMenu.class, screen.current());
+    }
+
     @Test
     void aMissionIsNotDelivered() {
         accept("gran_v");
@@ -156,7 +177,7 @@ class ContractMenuTest {
         screen.shop.clock.advance(Duration.ofMinutes(1));
         accept("gran_v");
         screen.inventory.with("wheat", 40);
-        screen.open(() -> new ContractsMenu(screen.player, screen.services));
+        screen.open(() -> new ContractsMenu(screen.player, screen.services, null, null));
         assertShows(screen.at(10), "BUNDLE", "Un saco", "contract.progress [have, 32, amount, 32]", "contract.deadline",
                 "contract.deliver_at [board, &6Campo]", "board.click");
         assertShows(screen.at(11), "Gran caza", "contract.progress [have, 0, amount, 99]");
@@ -167,7 +188,7 @@ class ContractMenuTest {
 
     @Test
     void withNoneItSaysSoAndGoesBackToTheHub() {
-        screen.open(() -> new ContractsMenu(screen.player, screen.services));
+        screen.open(() -> new ContractsMenu(screen.player, screen.services, null, null));
         assertShows(screen.at(13), "contract.empty");
         screen.click(13);
         assertInstanceOf(ContractsMenu.class, screen.current());
@@ -190,7 +211,7 @@ class ContractMenuTest {
         screen.click(ContractMenu.BACK, click);
         assertEquals(ContractState.ACTIVE, state("gran_v"));
         assertInstanceOf(ContractMenu.class, screen.current());
-        screen.open(() -> new ContractsMenu(screen.player, screen.services));
+        screen.open(() -> new ContractsMenu(screen.player, screen.services, null, null));
         screen.click(10, click);
         screen.click(ContractsMenu.BACK, click);
         assertInstanceOf(ContractsMenu.class, screen.current());

@@ -56,11 +56,18 @@ public final class BoardMenu extends InventoryGUI {
             setItem(22, MenuIcons.icon(Material.GLASS_PANE, s.lang().component("board.empty"), List.of()));
         }
         setItem(CONTRACTS, TradersMenus.skin().button(
-                MenuIcons.icon(Material.WRITABLE_BOOK, s.lang().component("hub.contracts"), List.of())));
+                MenuIcons.icon(Material.WRITABLE_BOOK, s.lang().component("hub.contracts"), toDeliver())));
         setItem(BACK, TradersMenus.skin().button(MenuIcons.icon(Material.BARRIER,
                 s.lang().component(from == null ? "shop.back" : "hub.back"), List.of())));
         setItem(REROLL, TradersMenus.skin().button(
                 MenuIcons.icon(Material.ENDER_EYE, s.lang().component("board.reroll"), reroll())));
+    }
+
+    /** Uno aceptado ayer, o antes de volver a sortear, ya no está entre las ofertas, pero se entrega aquí. */
+    private List<Component> toDeliver() {
+        long count = s.contracts().active(player.getUniqueId()).stream()
+                .filter(a -> a.contract().delivery() && a.row().board().equals(board.id())).count();
+        return count == 0 ? List.of() : List.of(s.lang().component("board.deliver_here", "count", count));
     }
 
     private List<Component> reroll() {
@@ -90,7 +97,7 @@ public final class BoardMenu extends InventoryGUI {
             return;
         }
         switch (event.getRawSlot()) {
-            case CONTRACTS -> new ContractsMenu(player, s).open();
+            case CONTRACTS -> new ContractsMenu(player, s, board, from).open();
             case REROLL -> rerollClicked();
             case BACK -> back();
             default -> {
