@@ -9,8 +9,8 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-20. Si algo de a
 | 2, comercio | 0.1.0 | Hecha (`docs/traders/QA-fase2.md`) |
 | 3, aparición y cuerpos | 0.2.0 | Hecha, en `main` y GitHub (`f2f237da`); banco y cliente bien (`docs/traders/QA-fase3.md`) |
 | 4, stock, precios y arbitraje | 0.3.0 | Hecha, en `main` y GitHub; banco y cliente bien (`docs/traders/QA-fase4.md`) |
-| 5, reputación y facciones | 0.4.0 | Hecha, en `main` y GitHub; banco bien (`docs/traders/QA-fase5.md`), falta el cliente |
-| 6, contratos y tableros | 0.5.0 | Hecha, en `main` y GitHub (`a77d7c33`); banco bien (`docs/traders/QA-fase6.md`), falta el cliente |
+| 5, reputación y facciones | 0.4.0 | Hecha, en `main` y GitHub; banco (`docs/traders/QA-fase5.md`) y cliente bien |
+| 6, contratos y tableros | 0.5.0 | Hecha, en `main` y GitHub (`a77d7c33`); banco y cliente bien (`docs/traders/QA-fase6.md`); los dos arreglos del cliente (`94912b29`, `4f36f754`), solo en la rama `traders` |
 | 7 a 9 | 0.6 a 1.0 | Solo en la spec (§17) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
@@ -19,8 +19,8 @@ No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción.
 
 Cada cosa con su OK de Sack:
 
-- Probar en su cliente la 0.4.0 (menú de reputación, botón en el principal, intercambio bloqueado, aviso de nivel y tienda
-  cerrada) y los tres menús de la 0.5.0.
+- Subir la rama y unir a `main` los dos arreglos que salieron al probar en el cliente.
+- Escribir el plan de la fase 7 (spec, §17).
 
 **Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Hoy hay ocho: tienda, confirmación, principal, buzón,
 reputación, tablero, encargos y encargo. De la lista de la spec (§11.3) faltan comparación de precios, historial en cofre,
@@ -30,7 +30,7 @@ desbloqueados, diálogo, editor de admin y monitor económico (fase 7). Detalles
 `docs/traders/arte/menus.png`): los genera `tools/traders/menus.py`, viajan en el jar (`resourcepack/`, namespace
 `rpgroll_traders`) y `menus.pack: auto` los usa si está SackResourcePack. Cada menú nuevo necesita su entrada en
 `MENUS`, su `ID` y su línea en `MenuArtTest`, que compara las casillas pintadas con las de Java. Vistos en
-el cliente 26.3 el mismo día (`QA-fase4.md`), menos el de reputación y los tres de encargos.
+el cliente 26.3: los cuatro primeros en `QA-fase4.md`; el de reputación y los tres de encargos, en `QA-fase6.md`.
 
 Que exista este archivo no es permiso para compilar ni subir nada.
 
@@ -86,7 +86,7 @@ Buscar arbitraje ocupa el hilo principal unos 100 ms al arrancar y en cada `relo
 ## Dónde y cómo trabajar
 
 - Worktree `E:\Dev\scratchpad\rpgroll-traders`, rama `traders`. Nunca en `E:\Dev\RPGRoll` (es `main`).
-- Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-20: 634 del módulo y 4972 de todo el repositorio.
+- Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-20: 637 del módulo y 4975 de todo el repositorio.
 - Jar de desarrollo, con OK: `./gradlew :traders:assemble -Prpgroll.dev=true --offline -q`. Sale en `traders/build/libs/`.
   Se salta la licencia: nunca a producción ni a la tienda.
 - Todo en español. Sin subagentes. Sin líneas de atribución en los commits.
@@ -131,7 +131,8 @@ docker stop traders-qa-maria
 **Cliente de Sack (Java 26.3), sin modelos:** contenedor propio `traders-qa263`, en `127.0.0.1:25753` (carpeta
 `traders-qa\server263`, parado). Con el entorno de arriba más
 `CONT=traders-qa263 GAME_PORT=25753 RCON_PORT=25754 SERVIDOR=server263`, arrancarlo con `lib.js` y montar la escena con
-`node scripts/cliente4.js escena` cuando Sack esté dentro. Lleva SackResourcePack con el paquete en el puerto 25755. En el launcher, perfil «Banco 26.3».
+`node scripts/cliente4.js escena` cuando Sack esté dentro. Para las fases 5 y 6, `scripts/cliente6.js`: `prepara` con el
+servidor parado, y `mundo` y `jugador` después; `bash scripts/r6.sh "orden"` manda órdenes sueltas. Ya lleva Quests. Lleva SackResourcePack con el paquete en el puerto 25755. En el launcher, perfil «Banco 26.3».
 
 **Con modelos de FreeMinecraftModels:** banco `E:\Dev\scratchpad\mobs-overhaul-qa`, contenedor `mobs-overhaul-qa263`, en
 `127.0.0.1:25733`. Lo usa la sesión de Mobs: si está encendido, no tocarlo.

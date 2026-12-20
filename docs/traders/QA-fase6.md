@@ -1,7 +1,7 @@
 # RPGRoll-Traders 0.5.0 — pruebas de la fase 6 (contratos y tableros)
 
 2026-12-20. Banco Docker con Paper 26.1.2, RPGRoll-Economy 1.1.10, RPGRoll-Quests 1.1.11, RPGRoll-Mobs 1.4.0 y bots; jar de
-desarrollo. 634 pruebas unitarias del módulo y 4879 de todo el repositorio, 0 fallos. Guion: `qa6.js`; la tanda entera,
+desarrollo. 637 pruebas unitarias del módulo y 4975 de todo el repositorio, 0 fallos. Guion: `qa6.js`; la tanda entera,
 `tanda6.sh`.
 
 | Qué | SQLite | MariaDB |
@@ -46,7 +46,29 @@ no cobró nada. El banco lleva `quote-tolerance: 0.0`; de fábrica es 0.02 y un 
 (4) `gana` y `precios` piden una jugadora sin reputación, y en la tanda conservaba la de la fase 5. Repetidos con la tabla
 vacía, 47 de 47; `guarda`, `reinicio` y `guardado` pasaron ya en la tanda.
 
+## En el cliente
+
+El mismo día, Java 26.3 contra el banco `traders-qa263` (Paper 26.3, SQLite, SackResourcePack, sin RPGRoll-Mobs). Todo PASS:
+
+| Qué | Visto |
+|---|---|
+| Entrar | Carga el paquete; avisa del buzón con envíos y del trato que empeoró |
+| Menús con su fondo | Tienda con botón de tablero, tablero, encargo, encargos, principal con cuatro botones, reputación y buzón: cada icono en su casilla |
+| Encargos | Aceptar, entregar, cazar y fabricar; paga, avisa y la oferta se pone gris. El cuarto a la vez se rechaza |
+| Plazo de un minuto | Vence solo y avisa |
+| Abandonar | Enseña los puntos que se pierden y pide dos clics |
+| Volver a sortear | Enseña precio y veces, pide dos clics; a la tercera, «Hoy ya no puedes volver a sortear» |
+| Tableros de fábrica | El del campo y el de la mina |
+| Reputación (0.4.0) | Puntos, lo que falta para el siguiente nivel y descuento; suben con lo hecho |
+| Bloqueados (0.4.0) | Se abre el de nivel Neutral al llegar; el de facción sigue gris y dice qué falta |
+| Tienda cerrada (0.4.0) | El hostil suelta su frase y no abre |
+| Historial | Intercambios, encargos y sorteos |
+
 ## Arreglado en el banco
+
+- **Volver a sortear podía devolver lo mismo.** Cobró 50 y ofreció otra vez el encargo que el jugador acababa de abandonar.
+  Ahora cada sorteo deja fuera lo que ya vio ese día, y solo repite si no queda otra cosa. Con prueba, y visto en el cliente.
+- **Los iconos enseñaban datos de su material**: el daño de la espada, el saco vacío. Ya no. Con prueba, y visto en el cliente.
 
 - **Cocinar contaba mal.** Paper lanza `FurnaceExtractEvent` una vez por receta usada y luego las olvida: al sacar el horno en
   dos veces solo contaba la primera, y lo que salía de dos recetas (hierro de mena y en bruto) contaba doble. Ahora se cuenta
@@ -58,10 +80,13 @@ Los demás fallos fueron del guion: varias órdenes RCON a la vez se perdían. `
 
 - Al terminar una misión salen dos avisos: el de Traders y el de Quests («✔ Misión completada: q6_caza»).
 - `/quest list` enseña a los jugadores las misiones de los contratos, aunque no puedan empezarlas.
+- Con un encargo aceptado, los demás de su plantilla salen grises también tras volver a sortear: «Ya tienes otro encargo de
+  esta clase». Al terminarlo se pueden aceptar.
+- En el tablero, un encargo aceptado solo se distingue al pasar el ratón: «Lo tienes en marcha».
 - Al fabricar con Ctrl + Q se cuenta una vez la receta, aunque el juego las haga todas.
 
 ## Sin probar
 
-El cliente de Sack: los tres menús nuevos, el principal con cuatro botones y el botón del tablero en la tienda, además de lo
-pendiente de la 0.4.0. Tampoco las estaciones de RPGRoll-Crafting en un servidor (solo en pruebas unitarias), ni una base con
-muchos contratos (se cargan todos en memoria al arrancar).
+En el cliente: cosechar, cocinar, recoger y llegar a un sitio (en el banco, con bots), y el encargo especial hasta el final.
+Tampoco las estaciones de RPGRoll-Crafting en un servidor (solo en pruebas unitarias), ni una base con muchos contratos (se
+cargan todos en memoria al arrancar).
