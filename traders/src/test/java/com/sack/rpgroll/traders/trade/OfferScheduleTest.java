@@ -36,7 +36,7 @@ class OfferScheduleTest {
         TraderDef t = Fixtures.trader("blacksmith");
         return new TraderDef("x", "x", "oficio", null, 1, t.stock(), List.of("fijo", "a"),
                 new RotationDef(List.of("a", "b", "c", "d", "e", "f"), show, every), t.dialogue(), t.body(),
-                t.fallbackBody(), null);
+                t.fallbackBody(), null, null);
     }
 
     OfferSchedule schedule(TraderDef trader) {

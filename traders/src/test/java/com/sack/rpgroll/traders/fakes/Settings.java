@@ -1,5 +1,6 @@
 package com.sack.rpgroll.traders.fakes;
 
+import com.sack.rpgroll.traders.registry.ContractSettings;
 import com.sack.rpgroll.traders.registry.ReputationSettings;
 import com.sack.rpgroll.traders.registry.EconomySettings;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -20,6 +21,13 @@ public final class Settings {
         c.set("levels", YamlConfiguration.loadConfiguration(new java.io.File("src/main/resources/reputation.yml"))
                 .getConfigurationSection("levels"));
         return ReputationSettings.parse(c);
+    }
+
+    /** contracts.yml; algo roto hace fallar la prueba. */
+    public static ContractSettings contracts(String yaml) {
+        return ContractSettings.parse(yaml(yaml), problem -> {
+            throw new IllegalArgumentException(problem);
+        });
     }
 
     private static YamlConfiguration yaml(String yaml) {

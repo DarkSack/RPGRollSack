@@ -82,7 +82,7 @@ public final class TradeParser implements ContentParser<TradeDef> {
         return s.isSet(key) ? s.getString(key).trim().toLowerCase(Locale.ROOT) : null;
     }
 
-    private static Map<String, Double> reputation(YamlConfiguration c, String id) {
+    static Map<String, Double> reputation(ConfigurationSection c, String id) {
         if (!c.isSet("reputation")) {
             return Map.of();
         }
@@ -100,7 +100,7 @@ public final class TradeParser implements ContentParser<TradeDef> {
         return out;
     }
 
-    private static List<ItemStackDef> items(YamlConfiguration c, String field, String id) {
+    static List<ItemStackDef> items(ConfigurationSection c, String field, String id) {
         List<ItemStackDef> out = new ArrayList<>();
         List<Map<?, ?>> list = c.getMapList(field);
         for (int i = 0; i < list.size(); i++) {

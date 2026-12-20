@@ -78,7 +78,7 @@ class ShopDoorTest {
     @Test
     void withoutGreetingItJustOpens() {
         TraderDef quiet = new TraderDef("mudo", "Mudo", "oficio", null, 1, goblin.stock(), List.of(), null, Map.of(),
-                goblin.body(), goblin.fallbackBody(), null);
+                goblin.body(), goblin.fallbackBody(), null, null);
         shop.put(quiet);
         door.enter(player, new TraderVisit(quiet, null));
         assertEquals(1, opened.size());

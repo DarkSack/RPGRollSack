@@ -42,6 +42,13 @@ class TraderParserTest {
     }
 
     @Test
+    void theBoard() throws Exception {
+        assertEquals("campo", new TraderParser().parse(yaml("id: x\nboard: Campo\n")).board());
+        assertEquals(null, new TraderParser().parse(yaml("id: x\nboard: ''\n")).board());
+        assertEquals(null, new TraderParser().parse(yaml("id: x\n")).board());
+    }
+
+    @Test
     void missingIdIsRejected() {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
                 () -> new TraderParser().parse(yaml("display-name: x\ntrades: [a]\n")));

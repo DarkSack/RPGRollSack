@@ -8,11 +8,12 @@ import java.util.Map;
 /**
  * @param rotation null = siempre ofrece lo mismo
  * @param spawn    null = no aparece en el mundo (solo con {@code /rpgtraders})
+ * @param board    su tablero de encargos, de {@code contracts.yml}; null = no tiene
  */
 public record TraderDef(String id, String displayName, String category, String faction, int level,
                         StockRule stock, List<String> tradeIds, RotationDef rotation,
                         Map<String, List<String>> dialogue,
-                        BodyDef body, BodyDef fallbackBody, SpawnDef spawn)
+                        BodyDef body, BodyDef fallbackBody, SpawnDef spawn, String board)
         implements RPGContent {
 
     public TraderDef {

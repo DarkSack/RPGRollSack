@@ -35,13 +35,18 @@ public final class TraderParser implements ContentParser<TraderDef> {
         }
         BodyDef fallback = body(c, "fallback-body", BodyDef.PLAIN, id);
         ConfigurationSection spawn = c.getConfigurationSection("spawn");
-        String faction = c.getString("faction", "").trim().toLowerCase(Locale.ROOT);
-        faction = faction.isEmpty() ? null : faction;
+        String faction = optionalId(c, "faction");
         return new TraderDef(id, c.getString("display-name", id), c.getString("category", "oficio"),
                 faction, level, StockParser.stock(c.getConfigurationSection("stock"), id),
                 c.getStringList("trades").stream().map(s -> s.toLowerCase(Locale.ROOT)).toList(),
                 StockParser.rotation(c.getConfigurationSection("rotation"), id), dialogue,
-                body(c, "body", fallback, id), fallback, spawn == null ? null : SpawnParser.parse(id, faction, spawn));
+                body(c, "body", fallback, id), fallback, spawn == null ? null : SpawnParser.parse(id, faction, spawn),
+                optionalId(c, "board"));
+    }
+
+    private static String optionalId(YamlConfiguration c, String field) {
+        String id = c.getString(field, "").trim().toLowerCase(Locale.ROOT);
+        return id.isEmpty() ? null : id;
     }
 
     private static BodyDef body(YamlConfiguration c, String field, BodyDef fallback, String id) {

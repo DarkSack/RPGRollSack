@@ -1,0 +1,184 @@
+# Contratos: los encargos que salen en los tableros. Se recarga con /rpgtraders reload.
+# Un comerciante tiene tablero si su archivo lleva board: <id del tablero>. También se abre con
+# /rpgtraders board <tablero> [jugador], por ejemplo desde un NPC.
+# Sin RPGRoll-Quests solo salen las entregas (DELIVERY): los demás necesitan que Quests cuente el progreso.
+
+# Cuántos contratos puede tener a la vez cada jugador, de 1 a 7.
+max-active: 3
+
+# Al fallar o abandonar uno se resta esta parte de la reputación que se habría ganado. 0.5 = la mitad, 0 = nada.
+failure-share: 0.5
+
+# Volver a sortear los encargos diarios: lo que cuesta y cuántas veces al día en cada tablero. per-day: 0 = no se puede.
+# currency es opcional, como en los intercambios.
+reroll: { price: 50, per-day: 2 }
+
+# Cuánto sale cada rareza. Con 60 y 10, la primera sale seis veces por cada vez de la segunda. 0 = nunca.
+weights: { common: 60, uncommon: 25, rare: 10, epic: 4, legendary: 1 }
+
+# Los encargos son los mismos para todos. Los diarios cambian a medianoche y los semanales el lunes; el especial sale
+# algunos días, con la probabilidad de special-chance (0.15 = 15 %). Como mucho, 7 diarios y 7 semanales.
+boards:
+  campo:
+    name: "&6Tablero del campo"
+    daily: 2
+    weekly: 1
+    special-chance: 0.15
+    templates: [cosecha, saco, horno, gran_cosecha, banquete]
+  mina:
+    name: "&6Tablero de la mina"
+    daily: 2
+    weekly: 1
+    special-chance: 0.15
+    templates: [veta, limpieza, carga, gran_carga, pedido_del_gremio]
+
+# Cada plantilla es una clase de encargo, y cada variante, un encargo concreto. Los ids llevan minúsculas, números, _ y -.
+#
+#   type       qué hay que hacer, y qué lleva cada variante además de name, amount y reward:
+#     DELIVERY   entregar ítems en el tablero        item: minecraft:wheat (o de otro plugin: item:gema)
+#     HUNT       matar                               entity: ZOMBIE  (de Minecraft)  o  mob: rata  (de RPGRoll-Mobs)
+#     FARM       cosechar maduro                     crop: WHEAT     (el bloque: CARROTS, POTATOES, BEETROOTS, NETHER_WART...)
+#     GATHER     recoger del suelo                   item: raw_iron  (solo de Minecraft). Cuenta también lo que suelta un
+#                                                    cofre roto: que pague poco.
+#     CRAFT      fabricar                            item: bread
+#     COOK       sacar del horno, ahumador...        item: baked_potato
+#     EXPLORE    llegar a un sitio (sin amount)      region: ruinas  (de RPGRoll-Quests)
+#                                                    o  world: world, x: 100, y: 70, z: -300, radius: 12
+#   slot       daily, weekly o special
+#   duration   plazo desde que se acepta: 30m, 24h, 7d. Corre también con el jugador desconectado.
+#   cooldown   opcional: cuánto esperar para aceptar otro de esta plantilla. cooldown: 3d
+#   requires   opcional: requires: { reputation: { gremio_subterraneo: neutral }, permission: mi.permiso }
+#   reward     money (y currency), items: [{ item: emerald, amount: 2 }] y reputation: { <comerciante o facción>: puntos }.
+#              En la plantilla vale para las variantes que no lleven la suya. Lo que no cabe va al buzón.
+#
+# Cambiar un encargo cambia también los que ya están aceptados (menos su plazo). Si se borra, se cancela sin castigo.
+templates:
+
+  # --- campo ---
+  cosecha:
+    type: FARM
+    title: "&aCosecha"
+    icon: WHEAT
+    slot: daily
+    rarity: common
+    duration: 24h
+    variants:
+      trigo_32: { name: "32 de trigo", crop: WHEAT, amount: 32, reward: { money: 30, reputation: { farmer: 8 } } }
+      trigo_64: { name: "64 de trigo", crop: WHEAT, amount: 64, reward: { money: 55, reputation: { farmer: 14 } } }
+      zanahoria_48: { name: "48 plantas de zanahoria", crop: CARROTS, amount: 48, reward: { money: 40, reputation: { farmer: 10 } } }
+      patata_48: { name: "48 plantas de patata", crop: POTATOES, amount: 48, reward: { money: 40, reputation: { farmer: 10 } } }
+  saco:
+    type: DELIVERY
+    title: "&aUn saco lleno"
+    icon: BUNDLE
+    slot: daily
+    rarity: common
+    duration: 24h
+    variants:
+      trigo_32: { name: "32 de trigo", item: wheat, amount: 32, reward: { money: 65, reputation: { farmer: 8 } } }
+      zanahoria_64: { name: "64 zanahorias", item: carrot, amount: 64, reward: { money: 55, reputation: { farmer: 10 } } }
+      remolacha_64: { name: "64 remolachas", item: beetroot, amount: 64, reward: { money: 55, reputation: { farmer: 10 } } }
+  horno:
+    type: COOK
+    title: "&eHorno encendido"
+    icon: FURNACE
+    slot: daily
+    rarity: uncommon
+    duration: 24h
+    variants:
+      patata_32: { name: "32 patatas asadas", item: baked_potato, amount: 32, reward: { money: 35, reputation: { farmer: 10 } } }
+      filete_16: { name: "16 filetes", item: cooked_beef, amount: 16, reward: { money: 45, reputation: { farmer: 12 } } }
+      pollo_16: { name: "16 pollos asados", item: cooked_chicken, amount: 16, reward: { money: 40, reputation: { farmer: 12 } } }
+  gran_cosecha:
+    type: FARM
+    title: "&6La gran cosecha"
+    icon: HAY_BLOCK
+    slot: weekly
+    rarity: common
+    duration: 7d
+    variants:
+      trigo_512:
+        name: "512 de trigo"
+        crop: WHEAT
+        amount: 512
+        reward: { money: 350, items: [{ item: golden_carrot, amount: 16 }], reputation: { farmer: 60 } }
+      patata_512:
+        name: "512 plantas de patata"
+        crop: POTATOES
+        amount: 512
+        reward: { money: 350, items: [{ item: golden_carrot, amount: 16 }], reputation: { farmer: 60 } }
+  banquete:
+    type: COOK
+    title: "&dBanquete"
+    icon: CAKE
+    slot: special
+    rarity: rare
+    duration: 24h
+    reward: { money: 180, items: [{ item: golden_apple, amount: 2 }], reputation: { farmer: 30 } }
+    variants:
+      filete_48: { name: "48 filetes", item: cooked_beef, amount: 48 }
+      cerdo_48: { name: "48 chuletas de cerdo", item: cooked_porkchop, amount: 48 }
+
+  # --- mina ---
+  veta:
+    type: GATHER
+    title: "&7Seguir la veta"
+    icon: IRON_PICKAXE
+    slot: daily
+    rarity: common
+    duration: 24h
+    variants:
+      hierro_32: { name: "Recoger 32 de hierro en bruto", item: raw_iron, amount: 32, reward: { money: 25, reputation: { cave_goblin: 8 } } }
+      cobre_64: { name: "Recoger 64 de cobre en bruto", item: raw_copper, amount: 64, reward: { money: 20, reputation: { cave_goblin: 8 } } }
+      carbon_64: { name: "Recoger 64 de carbón", item: coal, amount: 64, reward: { money: 20, reputation: { cave_goblin: 8 } } }
+  limpieza:
+    type: HUNT
+    title: "&cLimpiar los túneles"
+    icon: IRON_SWORD
+    slot: daily
+    rarity: common
+    duration: 24h
+    variants:
+      zombis_15: { name: "15 zombis", entity: ZOMBIE, amount: 15, reward: { money: 45, reputation: { cave_goblin: 10 } } }
+      esqueletos_12: { name: "12 esqueletos", entity: SKELETON, amount: 12, reward: { money: 50, reputation: { cave_goblin: 10 } } }
+      aranas_12: { name: "12 arañas", entity: SPIDER, amount: 12, reward: { money: 45, reputation: { cave_goblin: 10 } } }
+  carga:
+    type: DELIVERY
+    title: "&7Una carga para abajo"
+    icon: CHEST_MINECART
+    slot: daily
+    rarity: common
+    duration: 24h
+    variants:
+      antorchas_64: { name: "64 antorchas", item: torch, amount: 64, reward: { money: 30, reputation: { cave_goblin: 8 } } }
+      pan_16: { name: "16 panes", item: bread, amount: 16, reward: { money: 40, reputation: { cave_goblin: 10 } } }
+      redstone_64: { name: "64 de redstone", item: redstone, amount: 64, reward: { money: 45, reputation: { cave_goblin: 10 } } }
+  gran_carga:
+    type: DELIVERY
+    title: "&6La gran carga"
+    icon: BARREL
+    slot: weekly
+    rarity: common
+    duration: 7d
+    variants:
+      hierro_128:
+        name: "128 lingotes de hierro"
+        item: iron_ingot
+        amount: 128
+        reward: { money: 300, items: [{ item: emerald, amount: 8 }], reputation: { cave_goblin: 60 } }
+      carbon_256:
+        name: "256 de carbón"
+        item: coal
+        amount: 256
+        reward: { money: 250, items: [{ item: emerald, amount: 8 }], reputation: { cave_goblin: 50 } }
+  pedido_del_gremio:
+    type: DELIVERY
+    title: "&dPedido del gremio"
+    icon: AMETHYST_SHARD
+    slot: special
+    rarity: rare
+    duration: 24h
+    requires: { reputation: { gremio_subterraneo: neutral } }
+    variants:
+      amatista_48: { name: "48 de amatista", item: amethyst_shard, amount: 48, reward: { money: 200, reputation: { gremio_subterraneo: 30 } } }
+      lapislazuli_64: { name: "64 de lapislázuli", item: lapis_lazuli, amount: 64, reward: { money: 180, reputation: { gremio_subterraneo: 30 } } }

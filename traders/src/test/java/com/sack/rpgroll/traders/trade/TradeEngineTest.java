@@ -53,7 +53,7 @@ class TradeEngineTest {
         TraderDef t = Fixtures.trader("farmer");
         return new TraderDef("x", "x", "oficio", null, 1, t.stock(), List.of(),
                 new RotationDef(java.util.Arrays.stream(pool).map(TradeDef::id).toList(), 1, Duration.ofHours(1)),
-                Map.of(), BodyDef.PLAIN, BodyDef.PLAIN, null);
+                Map.of(), BodyDef.PLAIN, BodyDef.PLAIN, null, null);
     }
 
     @Test

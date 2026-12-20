@@ -78,7 +78,7 @@ class PricingServiceTest {
         List<TradeDef> all = trades.isEmpty() ? List.of(trade) : trades;
         TraderDef t = Fixtures.trader("farmer");
         TraderDef trader = new TraderDef("x", "x", "oficio", null, 1, t.stock(),
-                all.stream().map(TradeDef::id).toList(), null, Map.of(), t.body(), t.fallbackBody(), null);
+                all.stream().map(TradeDef::id).toList(), null, Map.of(), t.body(), t.fallbackBody(), null, null);
         TraderRegistry registry = new TraderRegistry(() -> List.of(trader), () -> all, List::of, Logger.getAnonymousLogger());
         registry.reload();
         visit = new TraderVisit(trader, null);

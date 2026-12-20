@@ -292,7 +292,7 @@ class TradeTransactionServiceTest {
     void whatRotatedAwayIsNotSold() {
         TraderDef only = new TraderDef("x", "x", "oficio", null, 1, smith.stock(), List.of(),
                 new com.sack.rpgroll.traders.model.RotationDef(List.of(pickaxe.id(), wheat.id()), 1,
-                        Duration.ofSeconds(10)), java.util.Map.of(), smith.body(), smith.fallbackBody(), null);
+                        Duration.ofSeconds(10)), java.util.Map.of(), smith.body(), smith.fallbackBody(), null, null);
         shop.put(only);
         inv.with("iron_ingot", 3);
         money.balance.put(player, 500.0);

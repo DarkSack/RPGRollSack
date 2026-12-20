@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Estado:** pendiente de que Sack lo apruebe. No hay nada programado.
+**Estado:** aprobado por Sack el 2026-12-19 para programar (tareas 1 a 6). El jar, el banco y el cliente piden otro OK.
 
 **Goal:** Un comerciante puede tener un tablero de encargos: el jugador acepta uno, lo cumple antes del plazo y cobra dinero,
 ítems y reputación.

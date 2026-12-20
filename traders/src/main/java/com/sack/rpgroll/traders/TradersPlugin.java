@@ -45,6 +45,7 @@ import com.sack.rpgroll.traders.pricing.DemandService;
 import com.sack.rpgroll.traders.pricing.PriceSources;
 import com.sack.rpgroll.traders.pricing.PricingService;
 import com.sack.rpgroll.traders.pricing.QuoteBook;
+import com.sack.rpgroll.traders.registry.ContractSettings;
 import com.sack.rpgroll.traders.registry.EconomySettings;
 import com.sack.rpgroll.traders.registry.ReputationSettings;
 import com.sack.rpgroll.traders.registry.SpawnSettings;
@@ -94,6 +95,7 @@ public final class TradersPlugin extends JavaPlugin {
     private PriceSources prices;
     private EconomySettings economy = EconomySettings.parse(new YamlConfiguration());
     private ReputationSettings reputation = ReputationSettings.bundled();
+    private ContractSettings contracts = ContractSettings.parse(new YamlConfiguration(), problem -> { });
     private ArbitrageAudit audit;
     private TradeEngine engine;
     private TradeTransactionService transactions;
@@ -117,7 +119,8 @@ public final class TradersPlugin extends JavaPlugin {
         copier.copyFiles(List.of(new ResourceFile("config.yml", "config.yml", true),
                 new ResourceFile("spawn.yml", "spawn.yml", true),
                 new ResourceFile("economy.yml", "economy.yml", true),
-                new ResourceFile("reputation.yml", "reputation.yml", true)));
+                new ResourceFile("reputation.yml", "reputation.yml", true),
+                new ResourceFile("contracts.yml", "contracts.yml", true)));
         copier.copyDirectories(List.of("traders", "trades", "factions", "bodies", "models"));
         yaml = new YamlLoader(this);
         lang = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
@@ -311,6 +314,16 @@ public final class TradersPlugin extends JavaPlugin {
         }
     }
 
+    /** Con un ajuste general de contracts.yml roto siguen los tableros que ya había (al arrancar, ninguno). */
+    private ContractSettings contractSettings() {
+        try {
+            return ContractSettings.parse(yaml.loadConfig("contracts.yml"), p -> getLogger().warning("✘ " + p));
+        } catch (IllegalArgumentException e) {
+            getLogger().warning("✘ " + e.getMessage() + ": se quedan los valores anteriores.");
+            return contracts;
+        }
+    }
+
     /** Registro, idioma, precios, reputación y aparición. Base de datos, presupuestos y reservas se leen solo al arrancar. */
     private void reload() {
         YamlConfiguration config = yaml.loadConfig("config.yml");
@@ -318,6 +331,7 @@ public final class TradersPlugin extends JavaPlugin {
         TradersMenus.register(config.getString("menus.pack", "auto"), menusServed);
         economy = economySettings();
         reputation = reputationSettings();
+        contracts = contractSettings();
         registry.reload();
         registry.reputationProblems(reputation).forEach(p -> getLogger().warning("✘ " + p));
         engine.forgetWarnings();

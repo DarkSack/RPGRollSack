@@ -203,7 +203,7 @@ class StockServiceTest {
     @Test
     void dailyLimitOfTheWholeTrader() {
         TraderDef strict = new TraderDef("strict", "x", "oficio", null, 1, new StockRule(StockScope.PLAYER, null, 3),
-                List.of(), null, java.util.Map.of(), goblin.body(), goblin.fallbackBody(), null);
+                List.of(), null, java.util.Map.of(), goblin.body(), goblin.fallbackBody(), null, null);
         TraderVisit visit = new TraderVisit(strict, null);
         stock.consume(visit, iron, alice, 1);
         stock.consume(visit, pickaxe, alice, 1);

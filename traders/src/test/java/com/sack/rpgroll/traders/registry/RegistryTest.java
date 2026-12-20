@@ -41,7 +41,7 @@ class RegistryTest {
 
     static TraderDef trader(String id, StockRule stock, List<String> trades, RotationDef rotation) {
         return new TraderDef(id, id, "oficio", null, 1, stock, trades, rotation, Map.of(), BodyDef.PLAIN,
-                BodyDef.PLAIN, null);
+                BodyDef.PLAIN, null, null);
     }
 
     final List<String> warnings = new ArrayList<>();
@@ -108,7 +108,7 @@ class RegistryTest {
 
     static TraderDef inFaction(String id, String faction, SpawnDef spawn, List<String> trades) {
         return new TraderDef(id, id, "oficio", faction, 1, new StockRule(StockScope.PLAYER, null, 0), trades, null,
-                Map.of(), BodyDef.PLAIN, BodyDef.PLAIN, spawn);
+                Map.of(), BodyDef.PLAIN, BodyDef.PLAIN, spawn, null);
     }
 
     static TradeDef trade(String id, Requirement requires, Map<String, Double> reputation) {

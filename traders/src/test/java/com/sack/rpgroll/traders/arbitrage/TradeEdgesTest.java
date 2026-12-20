@@ -29,7 +29,7 @@ class TradeEdgesTest {
     static TraderDef trader(String id, List<String> trades, List<String> pool) {
         return new TraderDef(id, id, "oficio", null, 1, new StockRule(StockScope.PLAYER, null, 0), trades,
                 pool.isEmpty() ? null : new RotationDef(pool, 1, Duration.ofHours(1)), Map.of(), BodyDef.PLAIN,
-                BodyDef.PLAIN, null);
+                BodyDef.PLAIN, null, null);
     }
 
     static TradeDef money(String id, Direction direction, String item, int amount, double price, TradeKind kind) {
