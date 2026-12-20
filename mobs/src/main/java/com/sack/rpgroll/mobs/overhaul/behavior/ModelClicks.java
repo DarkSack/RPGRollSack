@@ -100,8 +100,10 @@ public final class ModelClicks implements Listener {
         Player player = event.getPlayer();
         ItemStack hand = player.getInventory().getItemInMainHand();
         if (variant.original()) {
+            // Antes de actuar: gastar la última etiqueta deja la mano vacía.
+            boolean naming = hand.getType() == Material.NAME_TAG;
             if (nameOrLeash(player, animal) && act(player, animal, variant, hand)
-                    && (animal.isLeashed() || hand.getType() == Material.NAME_TAG && animal.customName() != null)) {
+                    && (animal.isLeashed() || naming && animal.customName() != null)) {
                 Originals.keep(animal);
             }
             event.setCancelled(true);

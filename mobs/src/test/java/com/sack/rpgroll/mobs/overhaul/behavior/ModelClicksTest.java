@@ -705,9 +705,11 @@ class ModelClicksTest {
         }
     }
 
+    /** También con la última etiqueta: al gastarla, la mano queda vacía. */
     @Test
     void anOriginalCanBeNamedAndStays() {
-        holding(Material.NAME_TAG, 3);
+        holding(Material.NAME_TAG, 1);
+        doAnswer(call -> when(hand.getType()).thenReturn(Material.AIR)).when(hand).setAmount(0);
         org.bukkit.inventory.meta.ItemMeta meta = mock(org.bukkit.inventory.meta.ItemMeta.class);
         net.kyori.adventure.text.Component bambi = net.kyori.adventure.text.Component.text("Bambi");
         when(meta.displayName()).thenReturn(bambi);
