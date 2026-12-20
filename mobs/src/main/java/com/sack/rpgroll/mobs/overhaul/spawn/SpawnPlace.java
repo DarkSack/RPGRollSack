@@ -17,8 +17,8 @@ public enum SpawnPlace {
         @Override
         Optional<Location> find(World world, int x, int z, int nearY) {
             int ground = world.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
-            return stands(world, x, ground + 1, z)
-                    && !world.getBlockAt(x, ground, z).getType().name().endsWith("_LOG") ? spot(world, x, ground + 1, z) : Optional.empty();
+            boolean trunk = world.getBlockAt(x, ground, z).getType().name().endsWith("_LOG");
+            return !trunk && stands(world, x, ground + 1, z) ? spot(world, x, ground + 1, z) : Optional.empty();
         }
     },
 
