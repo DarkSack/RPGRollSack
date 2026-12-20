@@ -1,0 +1,124 @@
+package com.sack.rpgroll.traders.gui;
+
+import com.sack.rpgroll.gui.InventoryGUI;
+import com.sack.rpgroll.traders.contract.ContractDef;
+import com.sack.rpgroll.traders.contract.ContractService;
+import com.sack.rpgroll.traders.model.ItemStackDef;
+import com.sack.rpgroll.traders.model.TradeDef;
+import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.storage.JournalRow;
+import com.sack.rpgroll.util.ComponentUtils;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/** Las últimas operaciones de un jugador: qué dio, qué recibió, con quién y cuándo. */
+public final class HistoryMenu extends InventoryGUI {
+
+    static final String ID = "history";
+    static final int PAGE = 45;
+    static final int BACK = 49;
+
+    private final TradersServices s;
+    private final UUID of;
+
+    /** @param of de quién; si no es quien mira, lo abrió un admin */
+    public HistoryMenu(Player player, TradersServices s, UUID of) {
+        super(player, TradersMenus.skin().title(ID, s.lang().component("history.title")), 54);
+        this.s = s;
+        this.of = of;
+    }
+
+    private boolean own() {
+        return of.equals(player.getUniqueId());
+    }
+
+    @Override
+    public void build() {
+        clear();
+        setItem(BACK, TradersMenus.skin().button(MenuIcons.icon(own() ? Material.ARROW : Material.BARRIER,
+                s.lang().component(own() ? "hub.back" : "shop.back"), List.of())));
+        s.whenLoaded(s.store().history(of, PAGE), player, this::show);
+    }
+
+    private void show(List<JournalRow> rows) {
+        for (int i = 0; i < rows.size(); i++) {
+            setItem(i, icon(rows.get(i)));
+        }
+        if (rows.isEmpty()) {
+            setItem(22, MenuIcons.icon(Material.GLASS_PANE, s.lang().component("history.empty"), List.of()));
+        }
+    }
+
+    private ItemStack icon(JournalRow r) {
+        List<ItemStack> taken = s.stacks(r.taken());
+        List<ItemStack> results = s.stacks(r.results());
+        List<Component> lore = new ArrayList<>();
+        lore.add(s.lang().component("history.with", "trader", with(r.trader())));
+        if (r.money() > 0) {
+            lore.add(s.lang().component("history.paid", "money", s.currency().get().format(r.currency(), r.money())));
+        }
+        list(lore, "history.gave", taken);
+        if (r.money() < 0) {
+            lore.add(s.lang().component("history.earned", "money", s.currency().get().format(r.currency(), -r.money())));
+        }
+        list(lore, "history.received", results);
+        lore.add(s.lang().component("history.ago", "time", MenuIcons.ago(r.createdAt())));
+        lore.add(s.lang().component("history.state", "state", r.state()));
+        if (r.trader().startsWith(ContractService.JOURNAL_PREFIX)) {
+            return contract(r, lore);
+        }
+        ItemStack shown = !results.isEmpty() ? results.get(0) : taken.isEmpty() ? null : taken.get(0);
+        return shown == null ? MenuIcons.icon(Material.PAPER, trade(r.trade()), lore) : MenuIcons.withLore(shown, lore);
+    }
+
+    private void list(List<Component> lore, String title, List<ItemStack> stacks) {
+        if (!stacks.isEmpty()) {
+            lore.add(s.lang().component(title));
+            stacks.forEach(i -> lore.add(MenuIcons.line(s, i)));
+        }
+    }
+
+    private ItemStack contract(JournalRow r, List<Component> lore) {
+        if (r.trade().equals(ContractService.REROLL)) {
+            return MenuIcons.icon(Material.ENDER_EYE, s.lang().component("history.reroll"), lore);
+        }
+        Optional<ContractDef> contract = s.contracts().settings().contract(r.trade());
+        return MenuIcons.icon(contract.map(ContractDef::icon).orElse(Material.PAPER),
+                ComponentUtils.parse(contract.map(ContractDef::name).orElse(r.trade())), lore);
+    }
+
+    private String with(String id) {
+        return id.startsWith(ContractService.JOURNAL_PREFIX)
+                ? ContractIcons.board(s, id.substring(ContractService.JOURNAL_PREFIX.length()))
+                : s.registry().trader(id).map(TraderDef::displayName).orElse(id);
+    }
+
+    /** Sin ítems que enseñar, lo que se comerciaba; el id si ya no existe. */
+    private Component trade(String id) {
+        return s.registry().trade(id).flatMap(HistoryMenu::shown).map(ref -> MenuIcons.name(s, ref.ref()))
+                .orElseGet(() -> Component.text(id));
+    }
+
+    private static Optional<ItemStackDef> shown(TradeDef trade) {
+        return trade.result().stream().findFirst().or(() -> trade.costs().stream().findFirst());
+    }
+
+    @Override
+    public void handleClick(InventoryClickEvent event) {
+        if (MenuIcons.leftClick(event) && event.getRawSlot() == BACK) {
+            if (own()) {
+                new HubMenu(player, s).open();
+            } else {
+                close();
+            }
+        }
+    }
+}

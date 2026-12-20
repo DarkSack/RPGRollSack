@@ -68,7 +68,7 @@ public final class ShopMenu extends InventoryGUI {
         about.add(s.lang().component("shop.reputation", "level", s.reputation().level(player.getUniqueId(),
                 Target.trader(visit.trader().id())).name()));
         s.schedule().rotatesAt(visit.trader()).ifPresent(at ->
-                about.add(s.lang().component("shop.rotates", "time", MenuIcons.time(at))));
+                about.add(s.lang().component("shop.rotates", "time", MenuIcons.until(at))));
         setItem(CLOSE, TradersMenus.skin().button(
                 MenuIcons.icon(Material.BARRIER, s.lang().component("shop.back"), about)));
     }
@@ -81,7 +81,7 @@ public final class ShopMenu extends InventoryGUI {
         switch (offer.state()) {
             case AVAILABLE -> lore.add(s.lang().component("shop.click"));
             case SOLD_OUT -> lore.add(offer.restockAt().isPresent()
-                    ? s.lang().component("shop.sold_out", "time", MenuIcons.time(offer.restockAt().get()))
+                    ? s.lang().component("shop.sold_out", "time", MenuIcons.until(offer.restockAt().get()))
                     : s.lang().component("shop.sold_out_never"));
             case NO_CURRENCY -> lore.add(s.lang().component("shop.no_currency"));
             case LOCKED -> offer.missing().forEach(need -> lore.add(MenuIcons.need(s, visit.trader(), need)));

@@ -21,6 +21,7 @@ import com.sack.rpgroll.traders.fakes.Settings;
 import com.sack.rpgroll.traders.fakes.Shop;
 import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.registry.ContractSettings;
+import com.sack.rpgroll.traders.trade.TradeTransactionService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
@@ -72,9 +73,10 @@ final class Screen {
                 (id, permission) -> shop.permissions.contains(permission), shop.transactions(money, 0).exchange(),
                 FakeItems.factory(), () -> money, id -> inventory, notices::add);
         contracts.link(quests);
+        TradeTransactionService transactions = shop.transactions(money, 0);
         services = new TradersServices(shop.registry, shop.engine(money), shop.schedule, shop.pricing, shop.stock, shop.quotes,
-                null, null, null, FakeItems.factory(), lang, shop.store, () -> money, null, null, shop.reputation, contracts,
-                Runnable::run);
+                transactions, transactions.mailbox(), null, FakeItems.factory(), FakeItems.codec(), lang, shop.store, () -> money,
+                null, null, shop.reputation, contracts, Runnable::run);
         when(player.getUniqueId()).thenReturn(ANA);
         Location here = mock(Location.class);
         when(player.getLocation()).thenReturn(here);
@@ -103,7 +105,9 @@ final class Screen {
                     any(Component.class))).thenAnswer(i -> inventory());
             icons.when(() -> MenuIcons.icon(any(), any(), any())).thenAnswer(i -> item(i.getArgument(0) + " "
                     + plain(i.getArgument(1)) + " " + i.<List<Component>>getArgument(2).stream().map(Screen::plain).toList()));
-            icons.when(() -> MenuIcons.withLore(any(), any())).thenAnswer(i -> i.getArgument(0));
+            icons.when(() -> MenuIcons.withLore(any(), any())).thenAnswer(i -> item(i.getArgument(0) + " "
+                    + i.<List<Component>>getArgument(1).stream().map(Screen::plain).toList()));
+            icons.when(() -> MenuIcons.glow(any())).thenAnswer(i -> item(i.getArgument(0) + " (brilla)"));
             action.run();
         }
     }

@@ -66,7 +66,7 @@ class TradersCommandTest {
             Logger.getAnonymousLogger());
     final ReputationService reputation = new ReputationService(store, new MutableClock(), ZoneOffset.UTC,
             ReputationSettings::bundled, registry, change -> { });
-    final TradersServices services = new TradersServices(registry, null, null, null, stock, null, null, null, null, null, lang,
+    final TradersServices services = new TradersServices(registry, null, null, null, stock, null, null, null, null, null, null, lang,
             store, null, spawns, audit, reputation, contracts, Runnable::run);
     final TradersCommand.Menus menus = mock(TradersCommand.Menus.class);
     final Player bob = mock(Player.class);

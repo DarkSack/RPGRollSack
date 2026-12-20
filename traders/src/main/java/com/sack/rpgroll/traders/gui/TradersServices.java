@@ -5,6 +5,7 @@ import com.sack.rpgroll.common.price.Prices;
 import com.sack.rpgroll.traders.arbitrage.ArbitrageAudit;
 import com.sack.rpgroll.traders.contract.ContractService;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
+import com.sack.rpgroll.traders.item.ItemCodec;
 import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.item.ItemMatcher;
 import com.sack.rpgroll.traders.item.PlayerTradeInventory;
@@ -25,9 +26,11 @@ import com.sack.rpgroll.traders.trade.TradeEngine;
 import com.sack.rpgroll.traders.trade.TradeTransactionService;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
@@ -39,7 +42,7 @@ import java.util.logging.Logger;
 public record TradersServices(TraderRegistry registry, TradeEngine engine, OfferSchedule schedule,
                               PricingService pricing, StockService stock, QuoteBook quotes,
                               TradeTransactionService transactions, Mailbox mailbox, ItemMatcher matcher,
-                              ItemFactory items, LangManager lang, TradeStore store,
+                              ItemFactory items, ItemCodec codec, LangManager lang, TradeStore store,
                               Supplier<CurrencyAdapter> currency, TraderSpawnService spawns, ArbitrageAudit audit,
                               ReputationService reputation, ContractService contracts, Executor main) {
 
@@ -49,6 +52,15 @@ public record TradersServices(TraderRegistry registry, TradeEngine engine, Offer
     public Customer customer(Player player, TraderDef trader) {
         return new Customer(player.getUniqueId(), reputation.discount(player.getUniqueId(), trader)
                 + Prices.discount(player, reputation.priceFaction(trader)), player.getLocation());
+    }
+
+    /** Las pilas guardadas en el diario o el buzón; ninguna si ya no se pueden leer. */
+    public List<ItemStack> stacks(byte[] bytes) {
+        try {
+            return codec.decode(bytes);
+        } catch (RuntimeException e) {
+            return List.of();
+        }
     }
 
     /** Con un decimal como mucho, y sin él si sobra. */

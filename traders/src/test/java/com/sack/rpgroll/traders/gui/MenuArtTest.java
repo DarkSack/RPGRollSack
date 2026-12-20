@@ -29,7 +29,8 @@ class MenuArtTest {
     /** Un alto que no es el del menú descuadra el dibujo con las casillas. */
     @ParameterizedTest
     @CsvSource({ShopMenu.ID + ",6", ConfirmMenu.ID + ",3", HubMenu.ID + ",3", MailboxMenu.ID + ",6",
-            ReputationMenu.ID + ",6", BoardMenu.ID + ",6", ContractsMenu.ID + ",3", ContractMenu.ID + ",3"})
+            ReputationMenu.ID + ",6", BoardMenu.ID + ",6", ContractsMenu.ID + ",3", ContractMenu.ID + ",3",
+            HistoryMenu.ID + ",6"})
     void everyMenuIsDrawnAtItsSize(String id, int rows) throws IOException {
         assertNotNull(getClass().getResource(BASE + "font/menus/" + id + ".json"), id + ": falta su fuente");
         assertNotNull(getClass().getResource(BASE + "textures/menus/" + id + ".png"), id + ": falta su dibujo");
@@ -46,6 +47,7 @@ class MenuArtTest {
                 ConfirmMenu.MAX, ConfirmMenu.CONFIRM, ConfirmMenu.CANCEL);
         assertDrawn(HubMenu.ID, HubMenu.MAILBOX, HubMenu.REPUTATION, HubMenu.CONTRACTS, HubMenu.HISTORY);
         assertDrawn(MailboxMenu.ID, MailboxMenu.BACK, MailboxMenu.COLLECT);
+        assertDrawn(HistoryMenu.ID, HistoryMenu.BACK);
         assertDrawn(ReputationMenu.ID, ReputationMenu.PREVIOUS, ReputationMenu.BACK, ReputationMenu.NEXT);
         assertDrawn(BoardMenu.ID, BoardMenu.CONTRACTS, BoardMenu.BACK, BoardMenu.REROLL);
         assertDrawn(ContractsMenu.ID, ContractsMenu.BACK);

@@ -26,21 +26,22 @@ final class ContractIcons {
     private ContractIcons() {
     }
 
-    /** Uno del tablero; en gris si no se puede aceptar. */
+    /** Uno del tablero; en gris si no se puede aceptar, y con brillo si ya lo tiene. */
     static ItemStack offer(TradersServices s, BoardOffer offer) {
         ContractDef contract = offer.offer().contract();
         List<Component> lore = terms(s, contract);
-        lore.add(s.lang().component("board.until", "time", MenuIcons.time(offer.offer().until())));
+        lore.add(s.lang().component("board.until", "time", MenuIcons.until(offer.offer().until())));
         switch (offer.status()) {
             case AVAILABLE -> lore.add(s.lang().component("board.click"));
             case ACTIVE -> lore.add(s.lang().component("board.active"));
             case BUSY -> lore.add(s.lang().component("board.busy"));
             case DONE -> lore.add(s.lang().component("board.done"));
-            case COOLDOWN -> lore.add(s.lang().component("board.cooldown", "time", MenuIcons.time(offer.readyAt())));
+            case COOLDOWN -> lore.add(s.lang().component("board.cooldown", "time", MenuIcons.until(offer.readyAt())));
             case UNAVAILABLE -> lore.add(s.lang().component("shop.broken"));
             case LOCKED -> offer.missing().forEach(need -> lore.add(need(s, need)));
         }
-        return icon(contract, open(offer) ? contract.icon() : Material.GRAY_DYE, lore);
+        ItemStack icon = icon(contract, open(offer) ? contract.icon() : Material.GRAY_DYE, lore);
+        return offer.status() == Status.ACTIVE ? MenuIcons.glow(icon) : icon;
     }
 
     /** ¿Hay algo que hacer con él? */
@@ -54,7 +55,7 @@ final class ContractIcons {
         List<Component> lore = terms(s, contract);
         lore.add(s.lang().component("contract.progress", "have", active.progress(), "amount", contract.goal().amount()));
         lore.add(s.lang().component("contract.deadline", "time",
-                MenuIcons.time(Instant.ofEpochMilli(active.row().deadline()))));
+                MenuIcons.until(Instant.ofEpochMilli(active.row().deadline()))));
         if (contract.delivery()) {
             lore.add(s.lang().component("contract.deliver_at", "board", board(s, active.row().board())));
         }

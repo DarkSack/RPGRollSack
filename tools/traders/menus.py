@@ -32,6 +32,7 @@ MENUS = {
     'confirm': ('caravana', 3, [], {10: 'uno', 11: 'ocho', 12: 'sesenta_y_cuatro', 13: 'todo', 15: 'si', 16: 'volver'}, [4]),
     'hub': ('caravana', 3, [], {10: 'buzon', 12: 'reputacion', 14: 'contratos', 16: 'historial'}, []),
     'mailbox': ('caravana', 6, list(range(45)), {45: 'volver', 49: 'recuperar'}, []),
+    'history': ('caravana', 6, list(range(45)), {49: 'volver'}, []),
     'reputation': ('caravana', 6, list(range(45)), {49: 'volver'}, [45, 53]),
     'board': ('caravana', 6, [*range(10, 17), *range(19, 26), 31], {47: 'contratos', 49: 'volver', 51: 'sortear'}, []),
     'contracts': ('caravana', 3, list(range(10, 17)), {22: 'volver'}, []),

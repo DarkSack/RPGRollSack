@@ -31,6 +31,7 @@ import com.sack.rpgroll.traders.currency.Currencies;
 import com.sack.rpgroll.traders.currency.NoCurrency;
 import com.sack.rpgroll.traders.gui.BoardMenu;
 import com.sack.rpgroll.traders.gui.ContractsMenu;
+import com.sack.rpgroll.traders.gui.HistoryMenu;
 import com.sack.rpgroll.traders.gui.HubMenu;
 import com.sack.rpgroll.traders.gui.ReputationMenu;
 import com.sack.rpgroll.traders.gui.ShopDoor;
@@ -160,6 +161,7 @@ public final class TradersPlugin extends JavaPlugin {
         stock.load();
 
         ItemFactory items = new ItemFactory();
+        ItemCodec codec = new ItemCodec();
         ItemMatcher matcher = new ItemMatcher(items);
         QuoteBook quotes = new QuoteBook(clock, Duration.ofSeconds(Math.max(5, config.getInt("quote-ttl-seconds", 30))));
         registry = new TraderRegistry(this, yaml, getLogger());
@@ -187,7 +189,7 @@ public final class TradersPlugin extends JavaPlugin {
         engine = new TradeEngine(schedule, pricing, stock, () -> currency, items, audit::disabled, standing,
                 permitted, getLogger());
         transactions = new TradeTransactionService(store, stock, engine, pricing, standing, quotes, currency,
-                items, new ItemCodec(), clock, Math.max(0, config.getDouble("quote-tolerance", 0.02)));
+                items, codec, clock, Math.max(0, config.getDouble("quote-tolerance", 0.02)));
         int closed = new Reconciler(store, transactions.mailbox(), clock).reconcile();
         if (closed > 0) {
             getLogger().warning("• " + closed + " intercambio(s) a medias del último apagado: cerrados (lo cobrado"
@@ -210,7 +212,7 @@ public final class TradersPlugin extends JavaPlugin {
         }
 
         services = new TradersServices(registry, engine, schedule, pricing, stock, quotes,
-                transactions, transactions.mailbox(), matcher, items, lang, store, () -> currency, spawns, audit,
+                transactions, transactions.mailbox(), matcher, items, codec, lang, store, () -> currency, spawns, audit,
                 standing, contractors, task -> getServer().getScheduler().runTask(this, task));
 
         // Economy y Vault registran sus servicios en su propio onEnable: se elige la moneda un tick después.
@@ -275,7 +277,7 @@ public final class TradersPlugin extends JavaPlugin {
 
             @Override
             public void history(Player player) {
-                HubMenu.history(player, services);
+                new HistoryMenu(player, services, player.getUniqueId()).open();
             }
         }, name -> getServer().getPlayerExact(name),
                 () -> getServer().getOnlinePlayers().stream().map(Player::getName).toList());

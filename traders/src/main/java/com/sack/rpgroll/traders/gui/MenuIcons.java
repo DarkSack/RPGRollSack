@@ -19,27 +19,37 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 /** Iconos y textos compartidos por los menús. */
 final class MenuIcons {
 
-    private static final DateTimeFormatter HOUR = DateTimeFormatter.ofPattern("HH:mm");
-    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM HH:mm");
-
     private MenuIcons() {
     }
 
-    /** La hora; con el día, si no es hoy. */
-    static String time(Instant when) {
-        ZonedDateTime at = when.atZone(ZoneId.systemDefault());
-        return (at.toLocalDate().equals(LocalDate.now(at.getZone())) ? HOUR : DAY).format(at);
+    /** «1 d 2 h», «3 h 20 min», «5 min» o «<1 min», hacia arriba: igual en los tres idiomas. */
+    static String span(Duration d) {
+        if (d.toSeconds() < 60) {
+            return "<1 min";
+        }
+        long minutes = (d.toSeconds() + 59) / 60;
+        long days = minutes / 1440;
+        long hours = minutes / 60 % 24;
+        String out = (days > 0 ? days + " d " : "") + (hours > 0 ? hours + " h " : "")
+                + (days == 0 && minutes % 60 > 0 ? minutes % 60 + " min" : "");
+        return out.trim();
+    }
+
+    /** Cuánto falta. No la hora: la del servidor no es la del jugador. */
+    static String until(Instant when) {
+        return span(Duration.between(Instant.now(), when));
+    }
+
+    static String ago(long millis) {
+        return span(Duration.ofMillis(System.currentTimeMillis() - millis));
     }
 
     /**
@@ -107,7 +117,7 @@ final class MenuIcons {
         }
         offer.special().ifPresent(special -> lore.add(s.lang().component(
                 trade.direction() == Direction.SELL_TO_PLAYER ? "shop.special" : "shop.special_sell",
-                "percent", Math.round(special.discount() * 100), "time", time(special.until()))));
+                "percent", Math.round(special.discount() * 100), "time", until(special.until()))));
         return lore;
     }
 
@@ -127,6 +137,20 @@ final class MenuIcons {
     static Component level(TradersServices s, Target target, String id) {
         return s.reputation().named(id).map(l -> s.lang().component("shop.needs_reputation", "level", l.name(),
                 "target", s.name(target))).orElseGet(() -> s.lang().component("shop.broken"));
+    }
+
+    /** Una línea por pila: «- 16 × Pan». */
+    static Component line(TradersServices s, ItemStack stack) {
+        Component name = stack.effectiveName();
+        return s.lang().component("shop.line", "amount", stack.getAmount(), "item",
+                name == null ? stack.getType().name() : name);
+    }
+
+    static ItemStack glow(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        meta.setEnchantmentGlintOverride(true);
+        item.setItemMeta(meta);
+        return item;
     }
 
     /** Añade líneas tras el lore que ya tenga el ítem (la rareza de RPGRoll-Items, por ejemplo). */

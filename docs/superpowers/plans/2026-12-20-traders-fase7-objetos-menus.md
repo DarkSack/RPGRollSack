@@ -2,7 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Estado:** escrito el 2026-12-20. Pendiente de que Sack lo apruebe; hasta entonces no se programa nada.
+**Estado:** aprobado por Sack el 2026-12-20 para programar las tareas 1 a 6, 8 y 9, con todos los menús dibujados. El
+jar, el banco y el cliente (tareas 7 y 10) piden otro OK.
 
 **Goal:** El jugador tiene catálogo, comparador, historial, desbloqueados y diálogo, objetos propios (monedas, bolsa, cupón, sello,
 mapa, contrato en papel) y dos bloques (tablero y campamento); el admin crea y vigila comerciantes sin abrir un archivo.
