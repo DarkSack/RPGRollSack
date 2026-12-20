@@ -13,9 +13,7 @@ import com.sack.rpgroll.mobs.overhaul.variant.VariantManager;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime;
 
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.block.Block;
 import org.bukkit.entity.Ageable;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -45,6 +43,8 @@ import java.util.function.Supplier;
  */
 public final class SpawnRuleEngine implements Listener {
 
+    /** A cuánto nacen de la primera las demás de su grupo. */
+    private static final int GROUP_RADIUS = 4;
 
     private final VariantManager variants;
     private final Supplier<VanillaEntityCatalog> catalog;
@@ -209,18 +209,29 @@ public final class SpawnRuleEngine implements Listener {
             return Optional.empty();
         }
 
-        Optional<Location> spot = findSpot(near, rule.radius());
-        if (spot.isEmpty()) {
-            return Optional.empty();
+        Optional<LivingEntity> first = Optional.empty();
+        Location around = near;
+        int count = ThreadLocalRandom.current().nextInt(rule.groupMin(), rule.groupMax() + 1);
+        for (int i = 0; i < count; i++) {
+            Optional<Location> spot = findSpot(rule, variant.get(), around, i == 0 ? rule.radius() : GROUP_RADIUS);
+            if (spot.isEmpty()) {
+                break;
+            }
+            Location at = spot.get();
+            if (!caps.allows(variant.get().group(), VariantRuntime.chunkKey(at), at.getWorld().getName(),
+                    variant.get().family(), VariantRuntime.nearestPlayer(at))) {
+                break;
+            }
+            Optional<LivingEntity> member = spawnVariant(variant.get(), type, at);
+            if (member.isEmpty()) {
+                break;
+            }
+            if (i == 0) {
+                first = member;
+                around = at;
+            }
         }
-
-        Location at = spot.get();
-        if (!caps.allows(variant.get().group(), VariantRuntime.chunkKey(at), at.getWorld().getName(),
-                variant.get().family(), VariantRuntime.nearestPlayer(at))) {
-            return Optional.empty();
-        }
-
-        return spawnVariant(variant.get(), type, at);
+        return first;
     }
 
     /** Crea la variante en el sitio exacto (comando, API). Respeta la cancelación del spawn. */
@@ -303,7 +314,7 @@ public final class SpawnRuleEngine implements Listener {
         }
     }
 
-    private Optional<Location> findSpot(Location near, int radius) {
+    private Optional<Location> findSpot(ExtraSpawnRule rule, VariantDefinition variant, Location near, int radius) {
 
         World world = near.getWorld();
         ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -317,22 +328,38 @@ public final class SpawnRuleEngine implements Listener {
                 continue;
             }
 
-            for (int dy = -6; dy <= 6; dy++) {
-                int y = near.getBlockY() + dy;
-                if (y <= world.getMinHeight() || y + 2 >= world.getMaxHeight()) {
-                    continue;
-                }
-                Block below = world.getBlockAt(x, y - 1, z);
-                Block feet = world.getBlockAt(x, y, z);
-                Block head = world.getBlockAt(x, y + 1, z);
-                if (below.getType().isSolid() && below.getType() != Material.BEDROCK
-                        && feet.isPassable() && !feet.isLiquid() && head.isPassable() && !head.isLiquid()) {
-                    return Optional.of(new Location(world, x + 0.5, y, z + 0.5));
-                }
+            Optional<Location> spot = rule.place() == null ? beside(world, x, near.getBlockY(), z)
+                    : rule.place().find(world, x, z, near.getBlockY()).filter(at -> suits(rule, variant, at));
+            if (spot.isPresent() && farFromPlayers(spot.get(), rule.minPlayerDistance())) {
+                return spot;
             }
         }
 
         return Optional.empty();
+    }
+
+    /** Sin {@code place}: el primer suelo libre a la altura del spawn del que cuelga. */
+    private static Optional<Location> beside(World world, int x, int nearY, int z) {
+        for (int y = nearY - 6; y <= nearY + 6; y++) {
+            if (SpawnPlace.stands(world, x, y, z)) {
+                return Optional.of(new Location(world, x + 0.5, y, z + 0.5));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** El bioma de la regla y las condiciones de la variante, donde va a nacer. */
+    private boolean suits(ExtraSpawnRule rule, VariantDefinition variant, Location at) {
+        World world = at.getWorld();
+        return rule.matches(world.getName(), world.getEnvironment().name(),
+                SpawnContextFactory.biomeKey(at.getBlock().getBiome()))
+                && ConditionMatcher.matches(variant.conditions(),
+                        contexts.of(variant.entityType(), SpawnReason.CUSTOM.name(), at));
+    }
+
+    private static boolean farFromPlayers(Location at, int distance) {
+        return distance <= 0 || at.getWorld().getPlayers().stream().noneMatch(
+                player -> player.getLocation().distanceSquared(at) < (double) distance * distance);
     }
 
 }

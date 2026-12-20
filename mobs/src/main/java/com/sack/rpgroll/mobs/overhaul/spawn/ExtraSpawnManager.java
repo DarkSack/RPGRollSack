@@ -22,7 +22,7 @@ public class ExtraSpawnManager extends ContentManager<ExtraSpawnRule> {
         return true;
     }
 
-    /** Reglas que encajan con el sitio y superan su probabilidad. */
+    /** Reglas que pueden colgar de un spawn de ese sitio y superan su probabilidad. */
     public List<ExtraSpawnRule> onNaturalSpawn(String world, String environment, String biome, DoubleSupplier rng) {
         return select(getAll(), world, environment, biome, rng);
     }
@@ -33,7 +33,7 @@ public class ExtraSpawnManager extends ContentManager<ExtraSpawnRule> {
         List<ExtraSpawnRule> result = new ArrayList<>();
 
         for (ExtraSpawnRule rule : rules) {
-            if (rule.matches(world, environment, biome) && rng.getAsDouble() < rule.chance()) {
+            if (rule.hangsFrom(world, environment, biome) && rng.getAsDouble() < rule.chance()) {
                 result.add(rule);
             }
         }
