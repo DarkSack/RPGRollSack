@@ -20,7 +20,8 @@ Dos cosas, cada una con su OK de Sack:
 
 - Probar la 0.4.0 en su cliente: menú de reputación, botón en el principal, intercambio bloqueado, aviso de nivel y tienda
   cerrada.
-- La fase 6, contratos y tableros (spec §9): su plan va en `docs/superpowers/plans/` y Sack lo aprueba antes de programar.
+- La fase 6, contratos y tableros: el plan está en `docs/superpowers/plans/2026-12-19-traders-fase6-contratos.md` y espera
+  su aprobación. No hay nada programado.
 
 **Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Hoy hay cinco: tienda, confirmación, principal, buzón y
 reputación. De la lista de la spec (§11.3) faltan comparación de precios, contratos (fase 6), historial en cofre,
