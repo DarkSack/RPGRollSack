@@ -52,15 +52,21 @@ class AscensionLinkTest {
         assertFalse(link.exists("reino"));
     }
 
-    /** Sin Ascension ni Quests instalados, cargar cualquier otra clase que los nombre rompería el arranque. */
+    /** Sin el otro plugin instalado, cargar cualquier otra clase que lo nombre rompería el arranque. */
     @Test
     void onlyTheBridgesNameTheOtherPlugins() throws IOException {
+        assertEquals(List.of("AscensionLink.java"), naming("ascension"));
+        assertEquals(List.of("ContractQuestListener.java", "QuestContracts.java", "QuestReputationListener.java"),
+                naming("quests"));
+        assertEquals(List.of("CraftingGoalListener.java"), naming("crafting"));
+        assertEquals(List.of("MobsBody.java", "MobsGoalListener.java"), naming("mobs"));
+    }
+
+    private static List<String> naming(String module) throws IOException {
         try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
-            assertEquals(List.of("AscensionLink.java", "QuestReputationListener.java"),
-                    files.filter(f -> f.toString().endsWith(".java")).filter(f -> {
-                        String code = read(f);
-                        return code.contains("com.sack.rpgroll.ascension.") || code.contains("com.sack.rpgroll.quests.");
-                    }).map(f -> f.getFileName().toString()).sorted().toList());
+            return files.filter(f -> f.toString().endsWith(".java"))
+                    .filter(f -> read(f).contains("com.sack.rpgroll." + module + "."))
+                    .map(f -> f.getFileName().toString()).sorted().toList();
         }
     }
 

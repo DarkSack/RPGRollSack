@@ -122,13 +122,12 @@ public final class ContractService {
         store.allRerolls().forEach(r -> rerolls.computeIfAbsent(r.player(), p -> new HashMap<>()).put(r.board(), r));
     }
 
-    /** Con Quests ya arrancado. */
+    /** Con Quests ya arrancado y los contratos ya publicados. */
     public void link(ContractQuests quests) {
         this.quests = quests;
-        publish();
     }
 
-    /** Al enlazar y cada vez que cambien los ajustes. */
+    /** Cada vez que cambien los ajustes. */
     public void publish() {
         quests.publish(settings.get().contracts());
     }

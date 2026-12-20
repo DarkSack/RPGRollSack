@@ -6,7 +6,7 @@ author: Sack
 description: Comerciantes, intercambios con stock y buzón, de un clic
 depend: [RPGRoll-Lib]
 softdepend: [SackResourcePack, RPGRoll-Economy, Vault, RPGRoll-Items, RPGRoll-NPCs, RPGRoll-Mobs, RPGRoll-Ascension, RPGRoll-Quests,
-  FreeMinecraftModels]
+  RPGRoll-Crafting, FreeMinecraftModels]
 # El driver de MariaDB solo se usa con storage.type: mysql; SQLite ya viene con Paper.
 libraries:
   - "org.mariadb.jdbc:mariadb-java-client:3.5.11"
@@ -15,6 +15,9 @@ permissions:
   rpgtraders.use:
     description: Usar los comerciantes, el buzón, la reputación y el historial con /rpgtraders
     default: true
+  rpgtraders.internal.contract:
+    description: No se lo des a nadie. Lo piden las misiones de los contratos para que no se empiecen con /quest start
+    default: false
   rpgtraders.admin.*:
     description: Todas las herramientas de administración
     default: op

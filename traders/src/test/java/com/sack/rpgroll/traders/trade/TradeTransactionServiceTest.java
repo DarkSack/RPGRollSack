@@ -425,4 +425,15 @@ class TradeTransactionServiceTest {
         assertEquals(JournalState.COMMITTED, onlyRow().state());
         assertEquals(2, inv.get("emerald"));
     }
+
+    @Test
+    void tellsHowManyTimesItWasDone() {
+        List<String> told = new java.util.ArrayList<>();
+        service.onTraded((who, trader, times) -> told.add(trader + " " + times));
+        inv.with("raw_iron", 40);
+        trade(goblin, iron, 2, 0);
+        inv.full = true;
+        trade(goblin, iron, 1, 0);
+        assertEquals(List.of("cave_goblin 2"), told);
+    }
 }

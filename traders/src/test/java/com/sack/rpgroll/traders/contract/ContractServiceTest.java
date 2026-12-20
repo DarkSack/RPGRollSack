@@ -497,7 +497,8 @@ class ContractServiceTest {
     }
 
     @Test
-    void missionsArePublishedWhenLinkedAndAfterAReload() {
+    void missionsArePublishedAfterAReload() {
+        service.publish();
         assertTrue(quests.published.contains("caza_v"));
         settings = Settings.contracts("boards: { campo: { templates: [] } }");
         service.publish();

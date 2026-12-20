@@ -22,7 +22,9 @@ import com.sack.rpgroll.traders.body.MobsBody;
 import com.sack.rpgroll.traders.body.SkinBody;
 import com.sack.rpgroll.traders.body.VillagerBody;
 import com.sack.rpgroll.traders.command.TradersCommand;
+import com.sack.rpgroll.traders.contract.ContractQuests;
 import com.sack.rpgroll.traders.contract.ContractService;
+import com.sack.rpgroll.traders.contract.QuestContracts;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.currency.Currencies;
 import com.sack.rpgroll.traders.currency.NoCurrency;
@@ -36,6 +38,10 @@ import com.sack.rpgroll.traders.item.ItemCodec;
 import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.item.ItemMatcher;
 import com.sack.rpgroll.traders.item.PlayerTradeInventory;
+import com.sack.rpgroll.traders.listener.ContractQuestListener;
+import com.sack.rpgroll.traders.listener.CraftingGoalListener;
+import com.sack.rpgroll.traders.listener.GoalListener;
+import com.sack.rpgroll.traders.listener.MobsGoalListener;
 import com.sack.rpgroll.traders.listener.QuestReputationListener;
 import com.sack.rpgroll.traders.listener.SessionListener;
 import com.sack.rpgroll.traders.listener.SummonListener;
@@ -162,9 +168,6 @@ public final class TradersPlugin extends JavaPlugin {
         standing.load();
         Prices.register(this, (player, faction) -> faction == null ? 0
                 : standing.factionDiscount(player.getUniqueId(), faction));
-        if (getServer().getPluginManager().isPluginEnabled("RPGRoll-Quests")) {
-            getServer().getPluginManager().registerEvents(new QuestReputationListener(standing), this);
-        }
         OfferSchedule schedule = new OfferSchedule(registry, clock, ZoneId.systemDefault());
         PricingService pricing = new PricingService(() -> economy, registry, stock, schedule, prices,
                 id -> currency.id(id));
@@ -198,6 +201,10 @@ public final class TradersPlugin extends JavaPlugin {
         spawns = new TraderSpawnService(registry, store, stock, new BukkitSpawnWorld(bodies, lang, standing), settings,
                 clock, new Random(), getLogger());
         reload();
+
+        if (getServer().getPluginManager().isPluginEnabled("RPGRoll-Quests")) {
+            linkQuests(getServer().getPluginManager().getPlugin("RPGRoll-Quests"));
+        }
 
         services = new TradersServices(registry, engine, schedule, pricing, stock, quotes,
                 transactions, transactions.mailbox(), matcher, items, lang, store, () -> currency, spawns, audit,
@@ -271,6 +278,35 @@ public final class TradersPlugin extends JavaPlugin {
             lang.send(player, change.to().from() > change.from().from() ? "reputation.level_up" : "reputation.level_down",
                     "target", services.name(change.target()), "level", change.to().name());
         }
+    }
+
+    /** Las misiones dan reputación y cuentan el progreso de los contratos, y Traders les avisa de lo que no ven. */
+    private void linkQuests(Plugin quests) {
+        getServer().getPluginManager().registerEvents(new QuestReputationListener(standing), this);
+        ContractQuests link = ContractQuests.orNone(() -> {
+            ContractQuests q = QuestContracts.of(quests);
+            q.publish(contracts.contracts());
+            return q;
+        }, getLogger()::warning);
+        if (!link.available()) {
+            return;
+        }
+        contractors.link(link);
+        getServer().getPluginManager().registerEvents(new ContractQuestListener(contractors), this);
+        GoalListener.Progress progress = QuestContracts.progress(quests);
+        getServer().getPluginManager().registerEvents(new GoalListener(progress), this);
+        if (getServer().getPluginManager().isPluginEnabled("RPGRoll-Crafting")) {
+            getServer().getPluginManager().registerEvents(new CraftingGoalListener(progress), this);
+        }
+        if (getServer().getPluginManager().isPluginEnabled("RPGRoll-Mobs")) {
+            getServer().getPluginManager().registerEvents(new MobsGoalListener(progress), this);
+        }
+        transactions.onTraded((id, trader, times) -> {
+            Player player = getServer().getPlayer(id);
+            if (player != null) {
+                progress.add(player, "TRADE_WITH", Map.of("trader", trader), times);
+            }
+        });
     }
 
     private void contractClosed(ContractService.Notice notice) {

@@ -51,6 +51,7 @@ public final class TradeTransactionService {
     private final double quoteTolerance;
     private final Mailbox mailbox;
     private final Exchange exchange;
+    private Traded traded = (player, trader, times) -> { };
     private final Set<UUID> inFlight = new HashSet<>();
 
     /** @param quoteTolerance cuánto puede moverse el precio desde que se vio, en fracción (0.02 = 2 %) */
@@ -76,6 +77,16 @@ public final class TradeTransactionService {
         this.currency = currency;
         this.mailbox.currency(currency);
         this.exchange.currency(currency);
+    }
+
+    /** Un intercambio hecho {@code times} veces con un comerciante. */
+    public interface Traded {
+        void done(UUID player, String trader, int times);
+    }
+
+    /** Quién quiere enterarse de cada operación hecha. */
+    public void onTraded(Traded traded) {
+        this.traded = traded;
     }
 
     /** Cobrar y entregar, para los contratos. */
@@ -134,7 +145,7 @@ public final class TradeTransactionService {
         }
     }
 
-    /** La demanda y la reputación, una vez por operación. Lo cobrado y entregado ya está: si esto falla, no se toca. */
+    /** La demanda, la reputación y los avisos, una vez por operación. Lo cobrado y entregado ya está: si esto falla, no se toca. */
     private void record(TradeRequest req, double price, int done) {
         if (done == 0) {
             return;
@@ -148,6 +159,11 @@ public final class TradeTransactionService {
             reputation.traded(req.customer().id(), req.visit().trader(), req.trade(), price, done);
         } catch (RuntimeException e) {
             LOG.log(Level.WARNING, "No se pudo apuntar la reputación de " + req.trade().id(), e);
+        }
+        try {
+            traded.done(req.customer().id(), req.visit().trader().id(), done);
+        } catch (RuntimeException e) {
+            LOG.log(Level.WARNING, "No se pudo avisar del intercambio " + req.trade().id(), e);
         }
     }
 

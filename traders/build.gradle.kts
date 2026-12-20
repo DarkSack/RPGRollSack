@@ -20,11 +20,16 @@ dependencies {
     compileOnly(project(":mobs"))
     testImplementation(project(":mobs"))
 
-    // Facciones y misiones (softdepend); solo las tocan reputation/AscensionLink y listener/QuestReputationListener.
+    // Facciones y misiones (softdepend); solo las tocan reputation/AscensionLink, contract/QuestContracts,
+    // listener/ContractQuestListener y listener/QuestReputationListener.
     compileOnly(project(":ascension"))
     testImplementation(project(":ascension"))
     compileOnly(project(":quests"))
     testImplementation(project(":quests"))
+
+    // Estaciones de fabricar y cocinar (softdepend); solo las toca listener/CraftingGoalListener.
+    compileOnly(project(":crafting"))
+    testImplementation(project(":crafting"))
 
     // Simular MobEngine y ModelsIntegration en las pruebas carga sus firmas, que usan Vault y FreeMinecraftModels.
     testImplementation("com.github.MilkBowl:VaultAPI:1.7.1") {

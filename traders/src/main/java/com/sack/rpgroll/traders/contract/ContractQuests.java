@@ -5,6 +5,8 @@ import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /** Lo que se le pide a RPGRoll-Quests: contar el progreso de los contratos que no son entregas. */
 public interface ContractQuests {
@@ -48,6 +50,16 @@ public interface ContractQuests {
             return false;
         }
     };
+
+    /** Con un Quests de otra versión, solo entregas: no puede dejar a Traders a medio arrancar. */
+    static ContractQuests orNone(Supplier<ContractQuests> source, Consumer<String> warn) {
+        try {
+            return source.get();
+        } catch (RuntimeException | LinkageError e) {
+            warn.accept("✘ No se pudo enlazar con RPGRoll-Quests; en los tableros solo saldrán entregas: " + e);
+            return NONE;
+        }
+    }
 
     boolean available();
 
