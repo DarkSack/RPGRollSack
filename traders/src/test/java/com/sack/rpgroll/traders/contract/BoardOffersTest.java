@@ -106,6 +106,34 @@ class BoardOffersTest {
         assertEquals(before, offers(s, BOB, 0));
     }
 
+    /** Volver a sortear se paga: no puede devolver lo mismo que ya había. */
+    @Test
+    void aRerollNeverBringsBackWhatThePlayerAlreadySaw() {
+        ContractSettings s = settings("daily: 5, weekly: 0, special-chance: 0");
+        for (int day = 0; day < 100; day++) {
+            Set<String> seen = new HashSet<>();
+            for (int rerolls = 0; rerolls < 2; rerolls++) {
+                List<String> now = ids(offers(s, ALICE, rerolls), Slot.DAILY);
+                assertEquals(5, now.size());
+                for (String id : now) {
+                    assertTrue(seen.add(id), id + " otra vez, día " + day);
+                }
+            }
+            clock.advance(Duration.ofDays(1));
+        }
+    }
+
+    /** Si ya se vio todo se repite, que es mejor que pagar por un tablero vacío; y nunca dos de la misma plantilla. */
+    @Test
+    void whenEverythingWasSeenItRepeats() {
+        ContractSettings s = settings("daily: 7, weekly: 0, special-chance: 0");
+        for (int rerolls = 0; rerolls < 6; rerolls++) {
+            List<Offer> now = offers(s, ALICE, rerolls);
+            assertEquals(7, now.size());
+            assertEquals(7, now.stream().map(o -> o.contract().template()).distinct().count());
+        }
+    }
+
     @Test
     void fewerTemplatesThanPlaces() {
         ContractSettings s = settings("daily: 2, weekly: 7, special-chance: 0");

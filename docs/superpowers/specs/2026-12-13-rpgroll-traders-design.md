@@ -281,6 +281,7 @@ Crafting, Furniture, vanilla). Busca ciclos con ganancia (Bellman-Ford sobre −
   Bukkit no dice quién cocinó), `HARVEST_CROP` (cultivo maduro), `KILL_RPG_MOB`, `TRADE_WITH` (intercambios de Traders) y
   `CLEAR_DUNGEON` (fase 8, §12). Caza, exploración y recolección usan los que Quests ya tiene.
 - **Límites**: contratos activos por jugador, enfriamiento por plantilla, precio y veces al día para volver a sortear.
+  Volver a sortear no repite lo que el jugador ya vio ese día mientras quede otra cosa.
 - **Sin Quests** solo funcionan las entregas.
 - El contrato en **papel físico** (`give-paper: true`) va con los demás objetos, en la fase 7.
 

@@ -6,10 +6,13 @@ import com.sack.rpgroll.traders.util.Seeds;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /** Qué encargos hay ahora en un tablero. Sale de la hora: no hay nada que guardar. */
 public final class BoardOffers {
@@ -32,10 +35,8 @@ public final class BoardOffers {
      */
     public List<Offer> offers(BoardDef board, ContractSettings settings, UUID player, int rerolls,
                               Predicate<ContractDef> usable) {
-        String today = board.id() + "|" + Slot.DAILY + "|" + periods.day();
         List<Offer> out = new ArrayList<>();
-        draw(board, settings, Slot.DAILY, board.daily(), new Random(Seeds.of(
-                rerolls > 0 ? today + "|" + player + "|" + rerolls : today)), usable)
+        daily(board, settings, player, rerolls, usable)
                 .forEach(c -> out.add(new Offer(c, periods.dayStart(), periods.dayEnd())));
         draw(board, settings, Slot.WEEKLY, board.weekly(),
                 new Random(Seeds.of(board.id() + "|" + Slot.WEEKLY + "|" + periods.week())), usable)
@@ -44,6 +45,25 @@ public final class BoardOffers {
         if (special.nextDouble() < board.specialChance()) {
             draw(board, settings, Slot.SPECIAL, 1, special, usable)
                     .forEach(c -> out.add(new Offer(c, periods.dayStart(), periods.dayEnd())));
+        }
+        return out;
+    }
+
+    /** Cada sorteo deja fuera lo que el jugador ya vio hoy: lo paga. Si no queda bastante, completa con lo repetido. */
+    private List<ContractDef> daily(BoardDef board, ContractSettings settings, UUID player, int rerolls,
+                                    Predicate<ContractDef> usable) {
+        String today = board.id() + "|" + Slot.DAILY + "|" + periods.day();
+        Set<ContractDef> seen = new HashSet<>();
+        List<ContractDef> out = List.of();
+        for (int i = 0; i <= rerolls; i++) {
+            Random random = new Random(Seeds.of(i > 0 ? today + "|" + player + "|" + i : today));
+            List<ContractDef> now = draw(board, settings, Slot.DAILY, board.daily(), random,
+                    usable.and(c -> !seen.contains(c)));
+            Set<String> templates = now.stream().map(ContractDef::template).collect(Collectors.toSet());
+            now.addAll(draw(board, settings, Slot.DAILY, board.daily() - now.size(), random,
+                    usable.and(c -> !templates.contains(c.template()))));
+            seen.addAll(now);
+            out = now;
         }
         return out;
     }
