@@ -129,3 +129,7 @@ overhaul:
     skills: false
     # Su comida de cría propia (food). En false se crían con la de siempre.
     food: false
+  # true: aparecen las criaturas originales de spawn-rules/ (ciervos, cocodrilos, búhos…). No sustituyen a nadie y no
+  # dependen de replace-vanilla. Al ACTUALIZAR se escribe false. Al apagarlo y recargar se van, menos las que tengan
+  # nombre o correa.
+  originals: true

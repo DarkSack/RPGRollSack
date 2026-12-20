@@ -137,6 +137,7 @@ public final class VariantApplier {
         stripHook.accept(entity);
         entity.getPersistentDataContainer().remove(variantKey);
         entity.getPersistentDataContainer().remove(skinKey);
+        Originals.forget(entity);
         EntityReskinService.remove(entity);
         ModelsIntegration.remove(entity);
     }

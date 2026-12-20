@@ -17,6 +17,14 @@ class OverhaulConfigTest {
         assertTrue(OverhaulConfig.firstInstall(false, null));
     }
 
+    /** Sin esto, al actualizar aparecerían osos y cocodrilos en un servidor en marcha. */
+    @Test
+    void updatingAServerKeepsThemOff() {
+        assertTrue(OverhaulConfig.SWITCHES.contains("overhaul.originals"));
+        assertTrue(org.bukkit.configuration.file.YamlConfiguration
+                .loadConfiguration(new java.io.File("src/main/resources/config.yml")).getBoolean("overhaul.originals"));
+    }
+
     @Test
     void explicitValueKept() {
         assertTrue(OverhaulConfig.firstInstall(true, true));

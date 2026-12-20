@@ -1,5 +1,8 @@
 package com.sack.rpgroll.mobs.overhaul.spawn;
 
+import java.util.function.BooleanSupplier;
+import com.sack.rpgroll.mobs.overhaul.variant.Originals;
+import com.sack.rpgroll.mobs.integration.ModelsIntegration;
 import com.sack.rpgroll.mobs.instance.MobInstanceService;
 import com.sack.rpgroll.mobs.overhaul.variant.EntitySupport;
 import com.sack.rpgroll.mobs.overhaul.variant.VanillaEntityCatalog;
@@ -54,6 +57,7 @@ public final class SpawnRuleEngine implements Listener {
     private final Predicate<String> replaces;
 
     private BiPredicate<LivingEntity, VariantDefinition> fits = (entity, variant) -> true;
+    private BooleanSupplier originals = () -> true;
     private long applied;
 
     /** @param replaces si una criatura de ese tipo puede salir como variante */
@@ -74,6 +78,11 @@ public final class SpawnRuleEngine implements Listener {
     /** Qué criaturas admite cada variante ({@code forbid: [BABY, RIDER]}). */
     public void filter(BiPredicate<LivingEntity, VariantDefinition> fits) {
         this.fits = fits;
+    }
+
+    /** {@code overhaul.originals}: si sus reglas valen. */
+    public void originals(BooleanSupplier originals) {
+        this.originals = originals;
     }
 
     public long applied() {
@@ -102,7 +111,7 @@ public final class SpawnRuleEngine implements Listener {
                     at.getWorld().getEnvironment().name(), SpawnContextFactory.biomeKey(at.getBlock().getBiome()),
                     ThreadLocalRandom.current()::nextDouble)) {
                 // Cuenta lo que trae la regla, no el animal del que cuelga.
-                if (variants.get(rule.variant()).filter(v -> replaces.test(v.entityType())).isPresent()) {
+                if (variants.get(rule.variant()).filter(v -> v.original() ? originals.getAsBoolean() : replaces.test(v.entityType())).isPresent()) {
                     spawnExtra(rule, at);
                 }
             }
@@ -217,6 +226,10 @@ public final class SpawnRuleEngine implements Listener {
     /** Crea la variante en el sitio exacto (comando, API). Respeta la cancelación del spawn. */
     public Optional<LivingEntity> spawnVariant(VariantDefinition variant, EntityType type, Location at) {
 
+        if (variant.original()) {
+            return spawnOriginal(variant, type, at);
+        }
+
         Entity spawned = at.getWorld().spawnEntity(at, type, SpawnReason.CUSTOM);
         if (!(spawned instanceof LivingEntity living) || !living.isValid()) {
             return Optional.empty();
@@ -232,6 +245,30 @@ public final class SpawnRuleEngine implements Listener {
         }
         if (!applier.apply(living, variant)) {
             return Optional.of(living);
+        }
+        applied++;
+        runtime.track(living);
+        return Optional.of(living);
+    }
+
+    /** O sale entera y con su modelo, o no queda nada: su base a medias sería una vaca donde tenía que haber un ciervo. */
+    private Optional<LivingEntity> spawnOriginal(VariantDefinition variant, EntityType type, Location at) {
+
+        if (!ModelsIntegration.canShow(variant.model().modelEngineId())) {
+            return Optional.empty();
+        }
+
+        Entity spawned = at.getWorld().spawnEntity(at, type, SpawnReason.CUSTOM, entity -> {
+            if (entity instanceof LivingEntity living) {
+                Originals.born(living, applier.variantKey(), variant.id());
+            }
+        });
+        if (!(spawned instanceof LivingEntity living) || !living.isValid()) {
+            return Optional.empty();
+        }
+        if (!applier.apply(living, variant)) {
+            living.remove();
+            return Optional.empty();
         }
         applied++;
         runtime.track(living);

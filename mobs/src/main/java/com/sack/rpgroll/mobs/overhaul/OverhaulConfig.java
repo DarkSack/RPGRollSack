@@ -1,13 +1,19 @@
 package com.sack.rpgroll.mobs.overhaul;
 
+import java.util.List;
+
 /** Reglas del bloque {@code overhaul:} de config.yml que no son leer un valor. */
 public final class OverhaulConfig {
+
+    /** Los que deciden si aparecen criaturas nuevas: cada uno lleva {@link #firstInstall} si falta. */
+    public static final List<String> SWITCHES = List.of("overhaul.replace-vanilla", "overhaul.fauna.replace",
+            "overhaul.originals");
 
     private OverhaulConfig() {
     }
 
     /**
-     * Valor de {@code overhaul.replace-vanilla}: el escrito si lo hay; si no,
+     * Valor de cada uno de {@link #SWITCHES}: el escrito si lo hay; si no,
      * {@code true} en una instalación nueva y {@code false} al actualizar
      * (config.yml ya existía), para no cambiar de golpe un servidor en marcha.
      */

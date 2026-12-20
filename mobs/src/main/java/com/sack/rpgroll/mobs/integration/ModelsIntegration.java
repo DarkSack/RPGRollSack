@@ -106,6 +106,17 @@ public final class ModelsIntegration {
         return isAvailable() && Fmm.has(entity);
     }
 
+    /** ¿Se le puede poner ese modelo ahora mismo? Falso también mientras FreeMinecraftModels arranca. */
+    public static boolean canShow(String modelId) {
+        return modelId != null && isAvailable() && Fmm.canShow(modelId);
+    }
+
+    /** Esconde a la criatura como lo hace su modelo, antes de tenerlo. Lo deshace {@link #reveal}. */
+    public static void conceal(LivingEntity entity) {
+        entity.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, -1, 0, false, false));
+        entity.getPersistentDataContainer().set(MODELED, PersistentDataType.BOOLEAN, true);
+    }
+
     /** Quita la invisibilidad infinita que esconde al mob bajo su modelo; la que tenga por otra causa se queda. */
     public static void reveal(LivingEntity entity) {
         if (entity.getPersistentDataContainer().has(MODELED)) {
@@ -212,6 +223,10 @@ public final class ModelsIntegration {
 
     private static final class Fmm {
 
+        static boolean canShow(String modelId) {
+            return NMSManager.getAdapter() != null && ModeledEntityManager.modelExists(modelId);
+        }
+
         static boolean ensure(LivingEntity entity, String modelId, String name, double babyScale) {
             // FMM habilita el plugin antes de terminar su inicialización asíncrona.
             // No crear un modelo parcial: la siguiente pasada de IA lo reintentará.
@@ -228,8 +243,7 @@ public final class ModelsIntegration {
             // Lo mismo que DynamicEntity.createWithInvisibility, con un modelo que no se lleva al mob.
             DynamicEntity model = new MobModel(modelId, entity, babyScale);
             model.spawn(entity);
-            entity.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, -1, 0, false, false));
-            entity.getPersistentDataContainer().set(MODELED, PersistentDataType.BOOLEAN, true);
+            conceal(entity);
             if (name != null) {
                 // El nombre va en el modelo (a la altura del hueso tag_ o encima), no en el
                 // mob invisible, que en los modelos grandes quedaría dentro del cuerpo.

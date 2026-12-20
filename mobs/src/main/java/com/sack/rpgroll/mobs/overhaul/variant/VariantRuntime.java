@@ -40,6 +40,7 @@ public final class VariantRuntime implements Listener {
     /** Con el modelo puesto, y de qué grupo es. */
     private final Map<UUID, VariantGroup> modeled = new HashMap<>();
     private BooleanSupplier protectRanching = () -> true;
+    private BooleanSupplier originals = () -> true;
     private Consumer<LivingEntity> trackHook = entity -> {
     };
     private BiConsumer<LivingEntity, Boolean> modelHook = (entity, modeled) -> {
@@ -54,6 +55,11 @@ public final class VariantRuntime implements Listener {
     /** {@code protect-ranching} de vanilla-entities.yml. */
     public void protectRanching(BooleanSupplier protectRanching) {
         this.protectRanching = protectRanching;
+    }
+
+    /** {@code overhaul.originals}: con él apagado, las que no son de nadie se van al recargar. */
+    public void originals(BooleanSupplier originals) {
+        this.originals = originals;
     }
 
     /** Se llama al ponerle ({@code true}) o quitarle el modelo a una variante. */
@@ -91,13 +97,24 @@ public final class VariantRuntime implements Listener {
      * Pone el modelo de la variante si hay un jugador a {@code active-radius} y ninguno tiene ya
      * {@code max-modeled-near-player} alrededor (los animales tienen el suyo). Si no, se ve la criatura
      * vanilla con su partícula de respaldo, y el ticker lo vuelve a intentar (también si FMM aún estaba arrancando).
+     * Las originales lo llevan siempre: las limita cuántas nacen.
      */
     public void attachModel(LivingEntity entity, VariantDefinition variant) {
 
         UUID id = entity.getUniqueId();
         String model = variant.model().modelEngineId();
 
-        if (model != null && !modeled.containsKey(id) && !roomForModel(entity, variant.group())) {
+        if (variant.original() && !ModelsIntegration.canShow(model)) {
+            if (Originals.leaves(entity)) {
+                entity.remove();
+            } else if (ModelsIntegration.isAvailable()) {
+                ModelsIntegration.conceal(entity);
+            } else {
+                ModelsIntegration.reveal(entity);
+            }
+            return;
+        }
+        if (!variant.original() && model != null && !modeled.containsKey(id) && !roomForModel(entity, variant.group())) {
             ModelsIntegration.reveal(entity);
             return;
         }
@@ -198,7 +215,12 @@ public final class VariantRuntime implements Listener {
     public void rescan() {
         for (World world : Bukkit.getWorlds()) {
             for (LivingEntity entity : world.getLivingEntities()) {
-                track(entity);
+                if (Originals.is(entity) && Originals.leaves(entity) && (!originals.getAsBoolean()
+                        || variantOf(entity).filter(VariantDefinition::original).isEmpty())) {
+                    entity.remove();
+                } else {
+                    track(entity);
+                }
             }
         }
     }
