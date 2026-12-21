@@ -1,0 +1,43 @@
+# La segunda llamada va antes que la primera: si de un golpe baja de 70 a menos de 35, no salen los cuatro a la vez.
+id: elite_summoner
+skills:
+  - id: elite_summoner_2
+    display-name: "Invocador"
+    trigger: PERIODIC
+    chance: 100
+    conditions:
+      - "mob.health < 35%"
+      - "mob.summons == 1"
+      - "target.health > 0"
+    actions:
+      - type: SOUND
+        sound: ENTITY_EVOKER_PREPARE_SUMMON
+        volume: 1.0
+        pitch: 1.0
+      # max-uses es lo que hace que mob.summons lleve la cuenta.
+      - type: SUMMON
+        entity: SELF
+        amount: 2
+        minions: true
+        seconds: 30
+        max-uses: 2
+  - id: elite_summoner_1
+    display-name: "Invocador"
+    trigger: PERIODIC
+    chance: 100
+    conditions:
+      - "mob.health < 70%"
+      - "mob.summons == 0"
+      - "target.health > 0"
+    actions:
+      - type: SOUND
+        sound: ENTITY_EVOKER_PREPARE_SUMMON
+        volume: 1.0
+        pitch: 1.0
+      # max-uses es lo que hace que mob.summons lleve la cuenta.
+      - type: SUMMON
+        entity: SELF
+        amount: 2
+        minions: true
+        seconds: 30
+        max-uses: 2

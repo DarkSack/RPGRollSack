@@ -1,0 +1,8 @@
+# Corrupto: sus golpes marchitan y al morir deja una nube que también.
+id: corrupted
+name: "&8Corrupto"
+weight: 10
+# El esqueleto wither ya marchita.
+exclude-entities: [CREEPER, WITHER_SKELETON]
+abilities: [elite_corrupted]
+particle: SMOKE

@@ -690,12 +690,38 @@ overhaul:
       name: "&5Void Moth"
       hint: "On the outer End islands; it leaves a trail of violet dust."
   elite:
+    swift:
+      name: "&bSwift"
+    armored:
+      name: "&7Armored"
+    regenerating:
+      name: "&aRegenerating"
+    berserker:
+      name: "&4Berserker"
     vampiric:
       name: "&cVampiric"
+    fiery:
+      name: "&6Fiery"
+    glacial:
+      name: "&bGlacial"
+    venomous:
+      name: "&2Venomous"
     volatile:
       name: "&6Volatile"
+    spectral:
+      name: "&fSpectral"
+    summoner:
+      name: "&5Summoner"
+    protector:
+      name: "&9Protector"
+    blinking:
+      name: "&dBlinking"
     giant:
       name: "&eGiant"
+    corrupted:
+      name: "&8Corrupted"
+    arcane:
+      name: "&5Arcane"
   material:
     mobs_venison:
       name: "&fRaw Venison"

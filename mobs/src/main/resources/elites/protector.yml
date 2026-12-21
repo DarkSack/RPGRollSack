@@ -1,0 +1,6 @@
+# Protector: los hostiles que tiene cerca reciben menos daño; él no.
+id: protector
+name: "&9Protector"
+weight: 10
+abilities: [elite_protector]
+particle: ENCHANTED_HIT

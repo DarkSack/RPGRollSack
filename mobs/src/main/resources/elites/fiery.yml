@@ -1,0 +1,11 @@
+# Ígneo: casi no le hace nada el fuego y sus golpes queman.
+id: fiery
+name: "&6Ígneo"
+weight: 10
+exclude-entities: [CREEPER]
+resistances:
+  fire: 80
+  hot_floor: 80
+  campfire: 80
+abilities: [elite_fiery]
+particle: FLAME

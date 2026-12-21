@@ -1,0 +1,8 @@
+# Venenoso: sus golpes envenenan.
+id: venomous
+name: "&2Venenoso"
+weight: 10
+# La araña de cueva ya envenena.
+exclude-entities: [CREEPER, CAVE_SPIDER]
+abilities: [elite_venomous]
+particle: ITEM_SLIME

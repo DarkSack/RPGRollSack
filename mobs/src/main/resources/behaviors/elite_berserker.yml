@@ -1,0 +1,17 @@
+id: elite_berserker
+skills:
+  - id: elite_berserker
+    display-name: "Berserker"
+    trigger: PERIODIC
+    chance: 100
+    conditions:
+      - "mob.health < 40%"
+    actions:
+      - type: POTION
+        effect: SPEED
+        duration: 100
+        apply-to: self
+      - type: POTION
+        effect: STRENGTH
+        duration: 100
+        apply-to: self

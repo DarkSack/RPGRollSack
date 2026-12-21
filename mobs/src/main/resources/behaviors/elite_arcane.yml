@@ -1,0 +1,10 @@
+id: elite_arcane
+skills:
+  - id: elite_arcane
+    display-name: "Arcano"
+    trigger: PERIODIC
+    chance: 100
+    actions:
+      - type: ABSORPTION_SHIELD
+        amount: 4
+        recharge: 15

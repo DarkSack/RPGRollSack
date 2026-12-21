@@ -1,0 +1,14 @@
+id: elite_protector
+skills:
+  - id: elite_protector
+    display-name: "Protector"
+    trigger: PERIODIC
+    chance: 100
+    actions:
+      # Resistencia I: un 20 % menos. Quien la da no la recibe.
+      - type: POTION_AREA
+        allies: true
+        effect: RESISTANCE
+        duration: 100
+        amplifier: 0
+        radius: 8

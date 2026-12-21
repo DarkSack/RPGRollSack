@@ -26,6 +26,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
@@ -153,6 +154,23 @@ class EliteFightTest {
         when(arrow.getShooter()).thenReturn(zombie.entity);
         hit(arrow, player, DamageCause.PROJECTILE);
         assertTrue(done.isEmpty());
+    }
+
+    /** Parado con el escudo no llega; tapado por corazones dorados, sí. */
+    @Test
+    @SuppressWarnings("deprecation")
+    void aBlockedHitDoesNotBite() {
+        elite("vampiric");
+        EntityDamageByEntityEvent event = mock(EntityDamageByEntityEvent.class);
+        when(event.getDamager()).thenReturn(zombie.entity);
+        when(event.getEntity()).thenReturn(player);
+        when(event.getFinalDamage()).thenReturn(0.0);
+        when(event.getDamage(EntityDamageEvent.DamageModifier.BLOCKING)).thenReturn(-10.0);
+        combat.afterHit(event);
+        assertTrue(done.isEmpty());
+        when(event.getDamage(EntityDamageEvent.DamageModifier.BLOCKING)).thenReturn(0.0);
+        combat.afterHit(event);
+        assertEquals(List.of("bite"), done);
     }
 
     /** Lo que hace una habilidad no es un golpe suyo: si no, se dispararían unas a otras. */

@@ -482,9 +482,30 @@ class BundledContentTest {
                 .getConfigurationSection("rarities.tiers").getKeys(false);
         assertFalse(elites().isEmpty());
         assertEquals(List.of(), OverhaulValidator.validateElites(elites(), rules, rarities, BEHAVIORS.values(),
-                TRAITS.keySet(), LOOT.keySet(), BundledContentTest::attribute).stream()
-                // Los que faltan de los 16 llegan después de los tres piloto.
-                .filter(problem -> !problem.contains("forbidden")).toList());
+                TRAITS.keySet(), LOOT.keySet(), BundledContentTest::attribute));
+    }
+
+    @Test
+    void theSixteenAreThere() throws IOException {
+        assertEquals(Set.of("swift", "armored", "regenerating", "berserker", "vampiric", "fiery", "glacial", "venomous",
+                "volatile", "spectral", "summoner", "protector", "blinking", "giant", "corrupted", "arcane"),
+                elites().stream().map(EliteDefinition::id).collect(Collectors.toSet()));
+    }
+
+    /** Un efecto mal escrito no hace nada y no avisa. */
+    @Test
+    void eliteEffectsExist() throws Exception {
+        for (EliteDefinition elite : elites()) {
+            for (String ability : elite.behavior().abilities()) {
+                for (MobSkill skill : BEHAVIORS.get(ability).skills()) {
+                    for (MobAction action : skill.actions()) {
+                        if (!action.param("effect", "").isEmpty()) {
+                            org.bukkit.potion.PotionEffectType.class.getField(action.param("effect", ""));
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private static boolean attribute(String name) {

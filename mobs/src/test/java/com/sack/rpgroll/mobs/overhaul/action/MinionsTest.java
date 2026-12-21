@@ -109,6 +109,19 @@ class MinionsTest {
         assertEquals(2, born.size());
     }
 
+    /** Para que una habilidad sepa si le toca la primera llamada o la segunda. */
+    @Test
+    void conditionsKnowHowManyTimesItCalled() {
+        com.sack.rpgroll.mobs.condition.MobConditionEvaluator evaluator =
+                new com.sack.rpgroll.mobs.condition.MobConditionEvaluator(
+                        new com.sack.rpgroll.mobs.registry.ConditionRegistry());
+        com.sack.rpgroll.mobs.condition.MobConditionContext context =
+                new com.sack.rpgroll.mobs.condition.MobConditionContext(summoner.entity, null);
+        assertTrue(evaluator.evaluateAll(java.util.List.of("mob.summons == 0"), context));
+        summon(Map.of("entity", "SELF", "minions", "true", "max-uses", "2"));
+        assertTrue(evaluator.evaluateAll(java.util.List.of("mob.summons == 1"), context));
+    }
+
     /** Si no, llamarían a otros que llamarían a otros. */
     @Test
     void aMinionDoesNotSummon() {

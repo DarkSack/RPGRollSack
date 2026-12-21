@@ -109,11 +109,17 @@ public final class EliteCombat implements Listener {
             return;
         }
         LivingEntity attacker = VariantHooks.attacker(event.getDamager());
-        if (attacker != null && !attacker.isDead() && !ScriptedDamage.active()
+        if (attacker != null && !attacker.isDead() && !blocked(event) && !ScriptedDamage.active()
                 && !event.getDamager().getScoreboardTags().contains(ScriptedDamage.PROJECTILE_TAG)) {
             run(MobTrigger.ATTACK, attacker, victim);
         }
         run(MobTrigger.DAMAGED, victim, attacker);
+    }
+
+    /** Parado del todo con un escudo; el evento llega igual, sin cancelar. */
+    @SuppressWarnings("deprecation")
+    private static boolean blocked(EntityDamageByEntityEvent event) {
+        return event.getFinalDamage() <= 0 && event.getDamage(EntityDamageEvent.DamageModifier.BLOCKING) < 0;
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

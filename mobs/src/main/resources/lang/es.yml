@@ -692,12 +692,38 @@ overhaul:
       name: "&5Polilla del vacío"
       hint: "En las islas exteriores del End; deja tras de sí un polvo violeta."
   elite:
+    swift:
+      name: "&bVeloz"
+    armored:
+      name: "&7Acorazado"
+    regenerating:
+      name: "&aRegenerador"
+    berserker:
+      name: "&4Berserker"
     vampiric:
       name: "&cVampírico"
+    fiery:
+      name: "&6Ígneo"
+    glacial:
+      name: "&bGlaciar"
+    venomous:
+      name: "&2Venenoso"
     volatile:
       name: "&6Explosivo"
+    spectral:
+      name: "&fEspectral"
+    summoner:
+      name: "&5Invocador"
+    protector:
+      name: "&9Protector"
+    blinking:
+      name: "&dTeletransportador"
     giant:
       name: "&eGigante"
+    corrupted:
+      name: "&8Corrupto"
+    arcane:
+      name: "&5Arcano"
   material:
     mobs_venison:
       name: "&fVenado crudo"

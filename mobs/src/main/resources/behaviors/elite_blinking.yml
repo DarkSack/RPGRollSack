@@ -1,0 +1,15 @@
+id: elite_blinking
+skills:
+  - id: elite_blinking
+    display-name: "Teletransportador"
+    trigger: PERIODIC
+    chance: 100
+    cooldown: 8s
+    conditions:
+      - "target.health > 0"
+    actions:
+      # Suena donde está y medio segundo después aparece.
+      - type: BLINK_NEAR
+        min-distance: 3
+        max-distance: 5
+        warn-ticks: 10

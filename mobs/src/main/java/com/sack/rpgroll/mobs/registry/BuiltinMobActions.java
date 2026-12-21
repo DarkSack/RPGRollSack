@@ -11,7 +11,6 @@ import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
-import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -132,12 +131,11 @@ public final class BuiltinMobActions {
                 Location location = ctx.mob().getLocation();
 
                 if (maxUses > 0) {
-                    PersistentDataContainer data = ctx.mob().getPersistentDataContainer();
-                    Integer used = data.get(SUMMONS, PersistentDataType.INTEGER);
-                    if (used != null && used >= maxUses) {
+                    int used = summons(ctx.mob());
+                    if (used >= maxUses) {
                         return;
                     }
-                    data.set(SUMMONS, PersistentDataType.INTEGER, used == null ? 1 : used + 1);
+                    ctx.mob().getPersistentDataContainer().set(SUMMONS, PersistentDataType.INTEGER, used + 1);
                 }
 
                 for (int i = 0; i < amount; i++) {
@@ -251,6 +249,12 @@ public final class BuiltinMobActions {
 
         Vector direction = to.clone().subtract(from);
         return direction.lengthSquared() < 1.0E-6 ? direction.zero() : direction.normalize().multiply(strength);
+    }
+
+    /** Llamadas {@code SUMMON} con {@code max-uses} que lleva hechas. */
+    public static int summons(LivingEntity mob) {
+        Integer used = mob.getPersistentDataContainer().get(SUMMONS, PersistentDataType.INTEGER);
+        return used == null ? 0 : used;
     }
 
     private static String applyPlaceholders(String raw, MobActionContext ctx) {
