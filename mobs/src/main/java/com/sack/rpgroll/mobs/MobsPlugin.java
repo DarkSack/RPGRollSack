@@ -133,7 +133,9 @@ public class MobsPlugin extends JavaPlugin {
         rarityResolver = new MobRarityResolver();
 
         actionRegistry = new ActionRegistry(this);
-        BuiltinMobActions.registerAll(actionRegistry, this);
+        var minions = new com.sack.rpgroll.mobs.overhaul.action.Minions(this);
+        getServer().getPluginManager().registerEvents(minions, this);
+        BuiltinMobActions.registerAll(actionRegistry, this, minions);
 
         engine = new MobEngine(this, mobManager, instanceService, actionRegistry, conditionEvaluator, rarityResolver);
         engine.lang(langManager);

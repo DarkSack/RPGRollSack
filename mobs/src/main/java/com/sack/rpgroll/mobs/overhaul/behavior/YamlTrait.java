@@ -6,6 +6,7 @@ import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import com.sack.rpgroll.mobs.engine.ScriptedDamage;
 import com.sack.rpgroll.mobs.overhaul.spawn.MobContextTags;
+import com.sack.rpgroll.mobs.overhaul.variant.VariantApplier;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 
 import org.bukkit.Bukkit;
@@ -15,7 +16,6 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Registry;
 import org.bukkit.Tag;
-import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
@@ -32,6 +32,8 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
 import java.util.Locale;
+import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** Lo que hace en juego un {@link TraitDefinition}: cada parte presente, con los números de su archivo. */
@@ -44,6 +46,8 @@ public final class YamlTrait implements TraitReactions {
 
     private final TraitDefinition trait;
     private final MobContextTags contextTags;
+    /** Cuándo la hirieron por última vez, en su edad en ticks; solo si su cura espera. */
+    private final Map<LivingEntity, Integer> lastHit = new WeakHashMap<>();
 
     YamlTrait(TraitDefinition trait, MobContextTags contextTags) {
         this.trait = trait;
@@ -91,6 +95,10 @@ public final class YamlTrait implements TraitReactions {
             return;
         }
 
+        if (trait.regen() != null && trait.regen().afterDamageSeconds() > 0) {
+            lastHit.put(victim, victim.getTicksLived());
+        }
+
         if (!(event instanceof EntityDamageByEntityEvent byEntity)
                 || !(byEntity.getDamager() instanceof Projectile projectile)) {
             return;
@@ -121,9 +129,9 @@ public final class YamlTrait implements TraitReactions {
                     trait.fuseSound().pitch());
         }
 
-        if (trait.regen() != null && regenDue(entity.getTicksLived()) && (trait.regen().tag() == null
+        if (trait.regen() != null && regenDue(entity.getTicksLived()) && rested(entity) && (trait.regen().tag() == null
                 || contextTags.tags(entity.getWorld(), entity.getLocation()).contains(trait.regen().tag()))) {
-            AttributeInstance max = entity.getAttribute(Attribute.MAX_HEALTH);
+            AttributeInstance max = VariantApplier.instance(entity, "max_health");
             if (max != null && entity.getHealth() < max.getValue()) {
                 entity.setHealth(Math.min(max.getValue(), entity.getHealth() + trait.regen().healthPerSecond()));
             }
@@ -144,6 +152,11 @@ public final class YamlTrait implements TraitReactions {
         if (trait.trail() != null && entity.getVelocity().lengthSquared() > 0.001) {
             show(entity, trait.trail().particle(), 0.2, trait.trail().count());
         }
+    }
+
+    private boolean rested(LivingEntity entity) {
+        Integer hit = lastHit.get(entity);
+        return hit == null || entity.getTicksLived() - hit >= trait.regen().afterDamageSeconds() * 20;
     }
 
     /** Una cura por segundo: el ticker pasa cada 10 ticks y solo una de cada dos pasadas cae en la ventana. */

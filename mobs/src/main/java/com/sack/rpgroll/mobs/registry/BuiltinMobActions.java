@@ -1,6 +1,7 @@
 package com.sack.rpgroll.mobs.registry;
 
 import com.sack.rpgroll.mobs.engine.ScriptedDamage;
+import com.sack.rpgroll.mobs.overhaul.action.Minions;
 import com.sack.rpgroll.util.ComponentUtils;
 
 import net.kyori.adventure.text.Component;
@@ -9,6 +10,9 @@ import net.kyori.adventure.title.Title;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -36,10 +40,13 @@ import java.util.Locale;
 public final class BuiltinMobActions {
 
 
+    /** Llamadas que lleva hechas, para {@code max-uses}. */
+    private static final NamespacedKey SUMMONS = new NamespacedKey("rpgroll-mobs", "summons");
+
     private BuiltinMobActions() {
     }
 
-    public static void registerAll(ActionRegistry registry, Plugin plugin) {
+    public static void registerAll(ActionRegistry registry, Plugin plugin, Minions minions) {
 
         registry.register("MESSAGE", (action, ctx) -> {
             Player target = ctx.targetPlayer();
@@ -116,12 +123,29 @@ public final class BuiltinMobActions {
         registry.register("SUMMON", (action, ctx) -> {
 
             try {
-                EntityType type = EntityType.valueOf(action.param("entity", "ZOMBIE").toUpperCase(Locale.ROOT));
+                String entity = action.param("entity", "ZOMBIE").toUpperCase(Locale.ROOT);
+                EntityType type = entity.equals("SELF") ? ctx.mob().getType() : EntityType.valueOf(entity);
                 int amount = Integer.parseInt(action.param("amount", "1"));
+                boolean minion = Boolean.parseBoolean(action.param("minions", "false"));
+                int seconds = Integer.parseInt(action.param("seconds", "30"));
+                int maxUses = Integer.parseInt(action.param("max-uses", "0"));
                 Location location = ctx.mob().getLocation();
 
+                if (maxUses > 0) {
+                    PersistentDataContainer data = ctx.mob().getPersistentDataContainer();
+                    Integer used = data.get(SUMMONS, PersistentDataType.INTEGER);
+                    if (used != null && used >= maxUses) {
+                        return;
+                    }
+                    data.set(SUMMONS, PersistentDataType.INTEGER, used == null ? 1 : used + 1);
+                }
+
                 for (int i = 0; i < amount; i++) {
-                    location.getWorld().spawnEntity(location, type);
+                    if (minion) {
+                        minions.summon(ctx.mob(), type, seconds);
+                    } else {
+                        location.getWorld().spawnEntity(location, type);
+                    }
                 }
             } catch (IllegalArgumentException e) {
                 plugin.getLogger().warning("✘ SUMMON inválido en acción de mob: " + action.param("entity", ""));

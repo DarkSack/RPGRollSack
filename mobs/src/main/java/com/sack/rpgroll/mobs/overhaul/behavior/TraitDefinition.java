@@ -44,8 +44,11 @@ public record TraitDefinition(
     public record Blink(int minDistance, int maxDistance, Particle particle, int particleCount, int tries) {
     }
 
-    /** Cura por segundo; con {@code tag}, solo en zonas con esa etiqueta de contexto. */
-    public record Regen(String tag, double healthPerSecond) {
+    /**
+     * Cura por segundo; con {@code tag}, solo en zonas con esa etiqueta de contexto; con {@code afterDamageSeconds},
+     * solo si lleva ese tiempo sin recibir daño.
+     */
+    public record Regen(String tag, double healthPerSecond, int afterDamageSeconds) {
     }
 
     /** Partículas al moverse. */

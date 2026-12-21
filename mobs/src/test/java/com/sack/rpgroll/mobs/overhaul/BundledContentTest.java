@@ -255,7 +255,7 @@ class BundledContentTest {
     @Test
     void everyActionIsRegistered() {
         ActionRegistry registry = new ActionRegistry(null);
-        BuiltinMobActions.registerAll(registry, null);
+        BuiltinMobActions.registerAll(registry, null, null);
         OverhaulActions.registerAll(registry, null);
         Set<String> types = registry.types();
 

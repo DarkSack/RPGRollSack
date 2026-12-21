@@ -55,6 +55,11 @@ public final class TempBlocks implements Listener {
         plugin.getServer().getScheduler().runTask(plugin, action);
     }
 
+    /** Para lo que avisa antes de hacer daño. */
+    public void later(Runnable action, long ticks) {
+        plugin.getServer().getScheduler().runTaskLater(plugin, action, ticks);
+    }
+
     public boolean isTemp(Block block) {
         return placed.containsKey(block);
     }

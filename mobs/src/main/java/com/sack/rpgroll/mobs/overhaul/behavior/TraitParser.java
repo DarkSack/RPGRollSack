@@ -62,7 +62,7 @@ public class TraitParser implements ContentParser<TraitDefinition> {
                         Math.max(1, blink.getInt("max-distance", 8)), particle(blink, id),
                         blink.getInt("particle-count", 20), blink.getInt("tries", 8)),
                 regen == null ? null : new TraitDefinition.Regen(regen.getString("tag"),
-                        regen.getDouble("health-per-second", 1)),
+                        regen.getDouble("health-per-second", 1), regen.getInt("after-damage-seconds", 0)),
                 trail == null ? null : new TraitDefinition.Trail(particle(trail, id), trail.getInt("count", 4)),
                 flee == null ? null : new TraitDefinition.Flee(flee.getDouble("distance", 10),
                         flee.getDouble("sneaking-distance", 4), flee.getDouble("speed", 1.4),

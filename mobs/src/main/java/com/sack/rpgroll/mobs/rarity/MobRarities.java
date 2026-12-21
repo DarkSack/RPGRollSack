@@ -2,6 +2,7 @@ package com.sack.rpgroll.mobs.rarity;
 
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.mobs.integration.MoneyIntegration;
+import com.sack.rpgroll.mobs.overhaul.action.Minions;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -187,7 +188,8 @@ public final class MobRarities implements Listener {
                 && !excluded.contains(entity.getType().getKey().getKey())
                 && entity.customName() == null
                 && !(entity instanceof Tameable tameable && tameable.isTamed())
-                && !entity.getPersistentDataContainer().has(definitionKey);
+                && !entity.getPersistentDataContainer().has(definitionKey)
+                && !Minions.is(entity);
     }
 
     /** Pone la rareza a un mob (también desde /mobadmin, para probar). */
