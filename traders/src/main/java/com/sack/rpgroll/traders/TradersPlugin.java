@@ -43,6 +43,8 @@ import com.sack.rpgroll.traders.gui.ShopDoor;
 import com.sack.rpgroll.traders.gui.ShopMenu;
 import com.sack.rpgroll.traders.gui.TradersMenus;
 import com.sack.rpgroll.traders.gui.TradersServices;
+import com.sack.rpgroll.traders.integration.Integrations;
+import com.sack.rpgroll.traders.integration.TradersPlaceholders;
 import com.sack.rpgroll.traders.item.ItemCodec;
 import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.item.ItemMatcher;
@@ -129,6 +131,7 @@ public final class TradersPlugin extends JavaPlugin {
     private ContractSettings contracts = ContractSettings.parse(new YamlConfiguration(), problem -> { });
     private OwnItemSettings ownItems = new OwnItemSettings(Map.of());
     private OwnItems own;
+    private Integrations integrations;
     private BlockListener blocks;
     private ArbitrageAudit audit;
     private TradeEngine engine;
@@ -157,11 +160,14 @@ public final class TradersPlugin extends JavaPlugin {
                 new ResourceFile("economy.yml", "economy.yml", true),
                 new ResourceFile("reputation.yml", "reputation.yml", true),
                 new ResourceFile("contracts.yml", "contracts.yml", true),
-                new ResourceFile("items.yml", "items.yml", true)));
+                new ResourceFile("items.yml", "items.yml", true),
+                new ResourceFile("integrations.yml", "integrations.yml", true)));
         copier.copyDirectories(List.of("traders", "trades", "factions", "bodies", "models"));
         yaml = new YamlLoader(this);
         lang = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         YamlConfiguration config = yaml.loadConfig("config.yml");
+        integrations = new Integrations(yaml.loadConfig("integrations.yml"),
+                getServer().getPluginManager()::isPluginEnabled, p -> getLogger().warning("✘ " + p));
 
         menusServed = ModuleAssetSync.registerEmbeddedPack(this);
         if (menusServed) {
@@ -235,8 +241,12 @@ public final class TradersPlugin extends JavaPlugin {
                 clock, new Random(), getLogger());
         reload();
 
-        if (getServer().getPluginManager().isPluginEnabled("RPGRoll-Quests")) {
+        if (integrations.on("RPGRoll-Quests")) {
             linkQuests(getServer().getPluginManager().getPlugin("RPGRoll-Quests"));
+        }
+
+        if (integrations.on("PlaceholderAPI")) {
+            new TradersPlaceholders(getPluginMeta().getVersion(), standing, contractors).register();
         }
 
         ChatPromptManager prompts = new ChatPromptManager(this, lang);
@@ -252,7 +262,7 @@ public final class TradersPlugin extends JavaPlugin {
             transactions.currency(currency);
             prices.market(Currencies.market(currency, getLogger()::warning));
             getLogger().info("Moneda: " + currency.name() + ".");
-            if (getServer().getPluginManager().isPluginEnabled("RPGRoll-Ascension")) {
+            if (integrations.on("RPGRoll-Ascension")) {
                 standing.link(FactionLink.orNone(() -> AscensionLink.of(
                         getServer().getPluginManager().getPlugin("RPGRoll-Ascension")), getLogger()::warning));
             }
@@ -368,10 +378,10 @@ public final class TradersPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new ContractQuestListener(contractors), this);
         GoalListener.Progress progress = QuestContracts.progress(quests);
         getServer().getPluginManager().registerEvents(new GoalListener(progress), this);
-        if (getServer().getPluginManager().isPluginEnabled("RPGRoll-Crafting")) {
+        if (integrations.on("RPGRoll-Crafting")) {
             getServer().getPluginManager().registerEvents(new CraftingGoalListener(progress), this);
         }
-        if (getServer().getPluginManager().isPluginEnabled("RPGRoll-Mobs")) {
+        if (integrations.on("RPGRoll-Mobs")) {
             getServer().getPluginManager().registerEvents(new MobsGoalListener(progress), this);
         }
         transactions.onTraded((id, trader, times) -> {
@@ -415,7 +425,7 @@ public final class TradersPlugin extends JavaPlugin {
         kinds.put(BodyDef.Kind.VILLAGER, new VillagerBody());
         kinds.put(BodyDef.Kind.WANDERING, VillagerBody.WANDERING);
         kinds.put(BodyDef.Kind.SKIN, new SkinBody(new File(getDataFolder(), "models/skins").toPath()));
-        if (getServer().getPluginManager().isPluginEnabled("RPGRoll-Mobs")) {
+        if (integrations.on("RPGRoll-Mobs")) {
             kinds.put(BodyDef.Kind.MOBS, MobsBody.create(getServer().getPluginManager().getPlugin("RPGRoll-Mobs"),
                     new File(getDataFolder(), "bodies").toPath(), getLogger()));
         }

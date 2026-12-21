@@ -31,6 +31,10 @@ dependencies {
     compileOnly(project(":crafting"))
     testImplementation(project(":crafting"))
 
+    // Datos para otros plugins (softdepend); solo lo toca integration/TradersPlaceholders.
+    compileOnly("me.clip:placeholderapi:2.11.5")
+    testImplementation("me.clip:placeholderapi:2.11.5")
+
     // Simular MobEngine y ModelsIntegration en las pruebas carga sus firmas, que usan Vault y FreeMinecraftModels.
     testImplementation("com.github.MilkBowl:VaultAPI:1.7.1") {
         exclude(group = "org.bukkit", module = "bukkit")
