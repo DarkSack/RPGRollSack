@@ -487,7 +487,7 @@ public final class OverhaulActions {
     }
 
     /** {@code null} si no existe o necesita más datos que su nombre. */
-    private static Particle particle(String name) {
+    public static Particle particle(String name) {
         try {
             Particle particle = Particle.valueOf(name.trim().toUpperCase(Locale.ROOT));
             return particle.getDataType() == Void.class ? particle : null;

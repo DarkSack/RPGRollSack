@@ -275,6 +275,9 @@ public class MobsPlugin extends JavaPlugin {
                 elites, eliteApplier, eliteCaps, mob -> runtime.variantOf(mob)
                         .filter(variant -> variant.model().modelEngineId() != null).isPresent(),
                 () -> java.util.concurrent.ThreadLocalRandom.current().nextDouble());
+        var eliteCombat = new com.sack.rpgroll.mobs.overhaul.elite.EliteCombat(eliteRuntime, hooks, traits, difficulty,
+                () -> eliteRules.limits());
+        ticker.elites(eliteCombat);
 
         overhaul = new com.sack.rpgroll.mobs.overhaul.Overhaul(this, variants, behaviors, lootTables, extraSpawns,
                 () -> vanillaCatalog, applier, runtime, caps, contexts, contextTags, spawns, hooks, ticker, traits,
@@ -299,6 +302,7 @@ public class MobsPlugin extends JavaPlugin {
         events.registerEvents(difficulty, this);
         events.registerEvents(eliteSpawner, this);
         events.registerEvents(eliteRuntime, this);
+        events.registerEvents(eliteCombat, this);
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.Offspring(runtime, applier, fits,
                 () -> java.util.concurrent.ThreadLocalRandom.current().nextBoolean()), this);
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.ModelClicks(runtime,

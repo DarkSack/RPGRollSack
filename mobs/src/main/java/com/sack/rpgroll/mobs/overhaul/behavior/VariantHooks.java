@@ -113,6 +113,12 @@ public final class VariantHooks implements Listener {
     }
 
     public void run(MobTrigger trigger, LivingEntity entity, VariantDefinition variant, LivingEntity target) {
+        run(trigger, entity, variant, target, "");
+    }
+
+    /** @param scope va delante del id en las esperas: la misma habilidad en la variante y en una élite no las comparte */
+    public void run(MobTrigger trigger, LivingEntity entity, VariantDefinition variant, LivingEntity target,
+            String scope) {
 
         long now = System.currentTimeMillis();
         VariantState state = state(entity);
@@ -120,7 +126,8 @@ public final class VariantHooks implements Listener {
 
         for (MobSkill skill : skillsOf(variant)) {
 
-            if (skill.trigger() != trigger || state.onCooldown(skill.id(), skill.cooldownMillis(), now)) {
+            String id = scope + skill.id();
+            if (skill.trigger() != trigger || state.onCooldown(id, skill.cooldownMillis(), now)) {
                 continue;
             }
             if (ThreadLocalRandom.current().nextDouble(100) >= skill.chance()) {
@@ -130,14 +137,14 @@ public final class VariantHooks implements Listener {
                 continue;
             }
 
-            if (!state.begin(skill.id())) {
+            if (!state.begin(id)) {
                 continue;
             }
             try {
-                state.markUsed(skill.id(), now);
+                state.markUsed(id, now);
                 actions.executeAll(skill.actions(), new MobActionContext(entity, null, target, name));
             } finally {
-                state.end(skill.id());
+                state.end(id);
             }
         }
     }
@@ -145,6 +152,11 @@ public final class VariantHooks implements Listener {
     /** Variantes que persiguen a un jugador ahora mismo. */
     Set<UUID> engaged() {
         return engaged;
+    }
+
+    /** Desde ahora va entre las primeras del ticker, hasta que deje de perseguir. */
+    public void engage(LivingEntity entity) {
+        engaged.add(entity.getUniqueId());
     }
 
     VariantState state(LivingEntity entity) {
@@ -309,7 +321,8 @@ public final class VariantHooks implements Listener {
         return Math.max(0, result);
     }
 
-    private static LivingEntity attacker(Entity damager) {
+    /** Quien está detrás del golpe: él, quien disparó o quien sacó los colmillos. */
+    public static LivingEntity attacker(Entity damager) {
         if (damager instanceof LivingEntity living) {
             return living;
         }

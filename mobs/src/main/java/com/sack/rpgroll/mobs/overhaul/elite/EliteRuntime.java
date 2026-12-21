@@ -71,6 +71,11 @@ public final class EliteRuntime implements Listener {
         }
     }
 
+    /** Sigue contando en el chunk donde está. */
+    void moved(LivingEntity entity) {
+        caps.moveChunk(entity.getUniqueId(), VariantRuntime.chunkKey(entity.getLocation()));
+    }
+
     /** La apunta si lleva modificadores; con alguno que ya no vale, la limpia y le vuelve a poner los demás. */
     public void track(LivingEntity entity) {
 
