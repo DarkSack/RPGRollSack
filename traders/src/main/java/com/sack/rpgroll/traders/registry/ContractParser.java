@@ -76,11 +76,7 @@ final class ContractParser {
         private Template(String id, String path, ConfigurationSection c) {
             this.id = id;
             this.yaml = c;
-            String raw = c.getString("type", "");
-            if (raw.equalsIgnoreCase("DUNGEON")) {
-                throw bad(path + ".type", "llega en la 0.7");
-            }
-            type = enumOf(ContractType.class, raw, path + ".type");
+            type = enumOf(ContractType.class, c.getString("type", ""), path + ".type");
             icon = material(c.getString("icon", "PAPER"), path + ".icon");
             slot = enumOf(Slot.class, c.getString("slot", "daily"), path + ".slot");
             duration = duration(c, "duration", path);
@@ -149,6 +145,11 @@ final class ContractParser {
                             : new Goal("KILL_ENTITY", Map.of("entity",
                                     enumOf(EntityType.class, text(v, "entity", path), path + ".entity").name()),
                                     null, amount);
+                }
+                case DUNGEON -> {
+                    String dungeon = text(v, "dungeon", path).toLowerCase(Locale.ROOT);
+                    yield new Goal("CLEAR_DUNGEON", dungeon.equals("any") ? Map.of() : Map.of("dungeon", dungeon), null,
+                            amount);
                 }
                 case EXPLORE -> {
                     if (v.isSet("region") == v.isSet("world")) {

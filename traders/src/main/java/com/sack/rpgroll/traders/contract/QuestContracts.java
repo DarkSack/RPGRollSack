@@ -41,7 +41,7 @@ public final class QuestContracts implements ContractQuests {
         this.engine = engine;
         this.regions = regions;
         this.online = online;
-        List.of("HARVEST_CROP", "CRAFT_ITEM", "COOK_ITEM", "KILL_RPG_MOB", "TRADE_WITH").forEach(types::register);
+        List.of("HARVEST_CROP", "CRAFT_ITEM", "COOK_ITEM", "KILL_RPG_MOB", "TRADE_WITH", "CLEAR_DUNGEON").forEach(types::register);
     }
 
     public static QuestContracts of(Plugin quests) {

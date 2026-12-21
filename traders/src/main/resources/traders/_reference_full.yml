@@ -91,7 +91,9 @@ spawn:
   # STRUCTURE    dentro de una estructura de Minecraft; pide structures
   # TEMPORARY    solo con /rpgtraders spawn <id> temp o /invocar comerciante:<id>
   # SUMMONED     al usar un ítem; pide summon.item
-  # DUNGEON, EVENT y PLAYER_RUN todavía no aparecen solos.
+  # EVENT        mientras dura un evento del mundo; pide event
+  # DUNGEON      en una partida de RPGRoll-Dungeons, si una de sus salas lo trae
+  # PLAYER_RUN   todavía no hace nada
   type: WANDERING
 
   # Rareza: su peso está en spawn.yml.
@@ -114,6 +116,17 @@ spawn:
   permission: mi.permiso              # lo tiene que tener el jugador al que se le aparece
   min-players: 1                      # jugadores conectados
   faction-reputation: known           # nivel mínimo con la facción del comerciante (necesita faction)
+
+  # Con type DUNGEON no lleva nada más aquí: lo trae una sala de RPGRoll-Dungeons, uno por partida, y se va con ella (o
+  # antes, si lifetime es más corta). En el archivo de la mazmorra:
+  #   triggers:
+  #     ROOM_CLEAR:
+  #       - type: TRADER
+  #         trader: ermitano
+  #         x: 12          # opcional: el sitio, como los demás puntos de ese archivo; sin él, donde pasó la acción
+  #         y: 65
+  #         z: -8
+  #         yaw: 90
 
   # Solo con type EVENT: el evento del mundo que lo trae. Aparece uno cerca de algún jugador al empezar y se va al acabar.
   # Un evento empieza con /rpgtraders event <mundo> <evento> [duración], y termina antes con stop. Para que lo haga un

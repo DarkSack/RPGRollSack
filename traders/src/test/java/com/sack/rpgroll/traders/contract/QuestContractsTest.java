@@ -181,4 +181,23 @@ class QuestContractsTest {
         assertEquals(1, warnings.size());
         assertSame(link, ContractQuests.orNone(() -> link, warnings::add));
     }
+
+    /** El objetivo de mazmorra existe para Quests, y vale con la que pide o con cualquiera. */
+    @Test
+    void clearingADungeonCounts() {
+        assertTrue(types.isKnown("CLEAR_DUNGEON"));
+        ContractSettings s = Settings.contracts("""
+                templates:
+                  m: { type: DUNGEON, duration: 24h, variants: {
+                    una: { name: n, dungeon: cripta, amount: 2, reward: { money: 1 } },
+                    todas: { name: n, dungeon: any, amount: 2, reward: { money: 1 } } } }
+                """);
+        link.publish(s.contracts());
+        QuestObjective one = quests.get("traders_m_una").stages().getFirst().objectives().getFirst();
+        QuestObjective any = quests.get("traders_m_todas").stages().getFirst().objectives().getFirst();
+        assertEquals("CLEAR_DUNGEON", one.type());
+        assertTrue(one.matches(Map.of("dungeon", "cripta")));
+        assertFalse(one.matches(Map.of("dungeon", "mina")));
+        assertTrue(any.matches(Map.of("dungeon", "mina")));
+    }
 }

@@ -27,6 +27,7 @@ import com.sack.rpgroll.traders.command.TradersCommand;
 import com.sack.rpgroll.traders.contract.BoardDef;
 import com.sack.rpgroll.traders.contract.ContractQuests;
 import com.sack.rpgroll.traders.contract.ContractService;
+import com.sack.rpgroll.traders.contract.ContractType;
 import com.sack.rpgroll.traders.contract.QuestContracts;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.currency.Currencies;
@@ -43,6 +44,8 @@ import com.sack.rpgroll.traders.gui.ShopDoor;
 import com.sack.rpgroll.traders.gui.ShopMenu;
 import com.sack.rpgroll.traders.gui.TradersMenus;
 import com.sack.rpgroll.traders.gui.TradersServices;
+import com.sack.rpgroll.traders.integration.DungeonClears;
+import com.sack.rpgroll.traders.integration.DungeonLink;
 import com.sack.rpgroll.traders.integration.Integrations;
 import com.sack.rpgroll.traders.integration.Moments;
 import com.sack.rpgroll.traders.integration.SeasonsLink;
@@ -260,6 +263,12 @@ public final class TradersPlugin extends JavaPlugin {
             new TradersPlaceholders(getPluginMeta().getVersion(), standing, contractors).register();
         }
 
+        if (integrations.on("RPGRoll-Dungeons")) {
+            DungeonLink dungeons = DungeonLink.of(getServer().getPluginManager().getPlugin("RPGRoll-Dungeons"), spawns,
+                    registry, getLogger());
+            getServer().getScheduler().runTaskTimer(this, dungeons::tick, 20L, 20L);
+        }
+
         ChatPromptManager prompts = new ChatPromptManager(this, lang);
         getServer().getPluginManager().registerEvents(prompts, this);
         services = new TradersServices(registry, engine, schedule, pricing, demand, stock, quotes,
@@ -412,6 +421,10 @@ public final class TradersPlugin extends JavaPlugin {
         if (integrations.on("RPGRoll-Mobs")) {
             getServer().getPluginManager().registerEvents(new MobsGoalListener(progress), this);
         }
+        if (integrations.on("RPGRoll-Dungeons")) {
+            DungeonClears clears = DungeonLink.clears(getServer().getPluginManager().getPlugin("RPGRoll-Dungeons"), progress);
+            getServer().getScheduler().runTaskTimer(this, () -> clears.tick(getServer().getOnlinePlayers()), 20L, 20L);
+        }
         transactions.onTraded((id, trader, times) -> {
             Player player = getServer().getPlayer(id);
             if (player != null) {
@@ -539,6 +552,11 @@ public final class TradersPlugin extends JavaPlugin {
     }
 
     private void warnLinks() {
+        if (!integrations.on("RPGRoll-Dungeons")
+                && contracts.contracts().stream().anyMatch(c -> c.type() == ContractType.DUNGEON)) {
+            getLogger().warning("✘ contracts.yml tiene encargos DUNGEON, pero RPGRoll-Dungeons no está o está apagado en"
+                    + " integrations.yml: no se podrán completar.");
+        }
         standing.linkProblems().forEach(p -> getLogger().warning("✘ " + p));
     }
 

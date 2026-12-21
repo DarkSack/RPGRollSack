@@ -182,6 +182,7 @@ enum:
     COOK: "Cook"
     CRAFT: "Craft"
     DELIVERY: "Deliver"
+    DUNGEON: "Clear the dungeon"
     EXPLORE: "Reach"
     FARM: "Harvest"
     GATHER: "Pick up from the ground"

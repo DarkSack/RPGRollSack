@@ -182,6 +182,7 @@ enum:
     COOK: "Cocinar"
     CRAFT: "Fabricar"
     DELIVERY: "Entregar"
+    DUNGEON: "Completar la mazmorra"
     EXPLORE: "Llegar a"
     FARM: "Cosechar"
     GATHER: "Recoger del suelo"

@@ -114,6 +114,8 @@ class ContractSettingsTest {
             "COOK    | item: 'item:guiso'                         | COOK_ITEM       | {item=item:guiso}",
             "FARM    | crop: carrots                              | HARVEST_CROP    | {crop=CARROTS}",
             "GATHER  | item: raw_iron                             | COLLECT_ITEM    | {material=RAW_IRON}",
+            "DUNGEON | dungeon: Cripta                            | CLEAR_DUNGEON   | {dungeon=cripta}",
+            "DUNGEON | dungeon: any                               | CLEAR_DUNGEON   | {}",
             "EXPLORE | region: ruinas                             | DISCOVER_REGION | {region=ruinas}"})
     void goals(String type, String keys, String objective, String params) throws Exception {
         Goal g = one("type: " + type + ", duration: 1h", "name: n, amount: 4, reward: { money: 1 }, " + keys).goal();
@@ -133,7 +135,6 @@ class ContractSettingsTest {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
-            "type: DUNGEON, duration: 1h      | name: n, amount: 1, reward: {money: 1}                            | templates.t.type llega en la 0.7",
             "type: NADA, duration: 1h         | name: n, amount: 1, reward: {money: 1}                            | templates.t.type",
             "duration: 1h                     | name: n, amount: 1, item: wheat, reward: {money: 1}               | templates.t.type",
             "type: DELIVERY                   | name: n, amount: 1, item: wheat, reward: {money: 1}               | templates.t.duration",
@@ -151,6 +152,7 @@ class ContractSettingsTest {
             "type: HUNT, duration: 1h         | name: n, amount: 1, reward: {money: 1}                            | templates.t.variants.v",
             "type: HUNT, duration: 1h         | name: n, amount: 1, entity: zombi, reward: {money: 1}             | templates.t.variants.v.entity",
             "type: FARM, duration: 1h         | name: n, amount: 1, crop: trigo, reward: {money: 1}               | templates.t.variants.v.crop",
+            "type: DUNGEON, duration: 1h      | name: n, amount: 1, reward: {money: 1}                            | templates.t.variants.v.dungeon",
             "type: GATHER, duration: 1h       | name: n, amount: 1, item: 'item:gema', reward: {money: 1}         | templates.t.variants.v.item",
             "type: EXPLORE, duration: 1h      | name: n, reward: {money: 1}, world: w, x: 1, y: 2, z: 3           | templates.t.variants.v.radius",
             "type: EXPLORE, duration: 1h      | name: n, reward: {money: 1}, region: r, world: w                  | templates.t.variants.v",

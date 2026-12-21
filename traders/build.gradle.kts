@@ -31,6 +31,10 @@ dependencies {
     compileOnly(project(":crafting"))
     testImplementation(project(":crafting"))
 
+    // Comerciantes y contratos de mazmorra (softdepend); solo la toca integration/DungeonLink.
+    compileOnly(project(":dungeons"))
+    testImplementation(project(":dungeons"))
+
     // La estación (softdepend); solo la toca integration/SeasonsLink.
     compileOnly(project(":seasons"))
     testImplementation(project(":seasons"))

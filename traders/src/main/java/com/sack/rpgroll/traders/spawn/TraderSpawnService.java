@@ -81,6 +81,11 @@ public final class TraderSpawnService {
         return summon(trader, at.getWorld().getName(), at.getX(), at.getY(), at.getZ(), at.getYaw(), lifeOf(trader));
     }
 
+    /** Con otra duración que la suya. */
+    public Optional<TraderInstance> summon(TraderDef trader, Location at, Duration life) {
+        return summon(trader, at.getWorld().getName(), at.getX(), at.getY(), at.getZ(), at.getYaw(), life);
+    }
+
     private Duration lifeOf(TraderDef trader) {
         return trader.spawn() == null || trader.spawn().lifetime() == null
                 ? settings.defaultLifetime() : trader.spawn().lifetime();
