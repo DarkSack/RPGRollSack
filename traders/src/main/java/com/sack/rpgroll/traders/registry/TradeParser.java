@@ -155,7 +155,26 @@ public final class TradeParser implements ContentParser<TradeDef> {
                         "falta (hace falta con varios ítems) o no es 1 o más");
             }
         }
-        return new PriceDef(currency == null || currency.isBlank() ? null : currency, base, min, max, market, units);
+        return new PriceDef(currency == null || currency.isBlank() ? null : currency, base, min, max, market, units,
+                multipliers(s, "seasons", id), multipliers(s, "events", id));
+    }
+
+    private static Map<String, Double> multipliers(ConfigurationSection price, String key, String id) {
+        if (!price.isSet(key)) {
+            return Map.of();
+        }
+        ConfigurationSection s = price.getConfigurationSection(key);
+        if (s == null) {
+            throw StockParser.bad(id, "price." + key, "se escribe como { <id>: <multiplicador> }");
+        }
+        Map<String, Double> out = new HashMap<>();
+        for (String each : s.getKeys(false)) {
+            if (!(s.get(each) instanceof Number n) || !Double.isFinite(n.doubleValue()) || n.doubleValue() <= 0) {
+                throw StockParser.bad(id, "price." + key + "." + each, "no es un número mayor que 0 (1.2 = un 20 % más)");
+            }
+            out.put(each.toLowerCase(Locale.ROOT), n.doubleValue());
+        }
+        return out;
     }
 
     private static double finite(ConfigurationSection s, String key, double def, String id) {

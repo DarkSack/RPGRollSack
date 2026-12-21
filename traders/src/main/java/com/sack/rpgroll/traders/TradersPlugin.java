@@ -44,6 +44,8 @@ import com.sack.rpgroll.traders.gui.ShopMenu;
 import com.sack.rpgroll.traders.gui.TradersMenus;
 import com.sack.rpgroll.traders.gui.TradersServices;
 import com.sack.rpgroll.traders.integration.Integrations;
+import com.sack.rpgroll.traders.integration.Moments;
+import com.sack.rpgroll.traders.integration.SeasonsLink;
 import com.sack.rpgroll.traders.integration.TradersPlaceholders;
 import com.sack.rpgroll.traders.item.ExternalItems;
 import com.sack.rpgroll.traders.item.ItemCodec;
@@ -114,7 +116,9 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiPredicate;
 import java.util.logging.Level;
@@ -209,8 +213,10 @@ public final class TradersPlugin extends JavaPlugin {
         Prices.register(this, (player, faction) -> faction == null ? 0
                 : standing.factionDiscount(player.getUniqueId(), faction));
         OfferSchedule schedule = new OfferSchedule(registry, clock, ZoneId.systemDefault());
+        Moments moments = Moments.of(integrations.on("RPGRoll-Seasons") ? SeasonsLink::season : at -> Optional.empty(),
+                world -> Set.of());
         PricingService pricing = new PricingService(() -> economy, registry, stock, schedule, prices,
-                id -> currency.id(id));
+                id -> currency.id(id), moments);
         audit = new ArbitrageAudit(() -> edges(pricing),
                 task -> getServer().getScheduler().runTaskAsynchronously(this, task), task -> {
                     if (isEnabled()) { // el servidor se puede apagar con la búsqueda a medias
@@ -242,7 +248,7 @@ public final class TradersPlugin extends JavaPlugin {
         SpawnSettings settings = spawnSettings();
         bodies = createBodies();
         spawns = new TraderSpawnService(registry, store, stock, new BukkitSpawnWorld(bodies, lang, standing,
-                (at, radius) -> blocks.camp(at, radius)), settings,
+                (at, radius) -> blocks.camp(at, radius), moments), settings,
                 clock, new Random(), getLogger());
         reload();
 

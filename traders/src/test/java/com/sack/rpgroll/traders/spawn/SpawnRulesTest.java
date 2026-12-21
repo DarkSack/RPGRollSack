@@ -24,7 +24,20 @@ class SpawnRulesTest {
 
     static final SpawnContext HERE = new SpawnContext("world", "NORMAL", "minecraft:plains",
             Set.of("minecraft:village_plains"), 1000, DayOfWeek.MONDAY, Weather.CLEAR, 2, "vip"::equals,
-            (faction, level) -> faction.equals("gremio") && level.equals("known"));
+            (faction, level) -> faction.equals("gremio") && level.equals("known"), "winter");
+
+    @Test
+    void onlyInItsSeason() {
+        assertTrue(allowed("seasons: [winter, autumn]"));
+        assertTrue(allowed("seasons: [Winter]"));
+        assertFalse(allowed("seasons: [summer]"));
+        SpawnContext withoutSeasons = new SpawnContext(HERE.world(), HERE.environment(), HERE.biome(), HERE.structures(),
+                HERE.worldTick(), HERE.day(), HERE.weather(), HERE.onlinePlayers(), HERE.hasPermission(),
+                HERE.factionAtLeast(), null);
+        SpawnConditions winter = Spawns.trader("a", "type: WANDERING, seasons: [winter]").spawn().conditions();
+        assertFalse(SpawnRules.allowed(winter, withoutSeasons));
+        assertTrue(SpawnRules.allowed(Spawns.trader("a", "type: WANDERING").spawn().conditions(), withoutSeasons));
+    }
 
     static boolean allowed(String conditions) {
         return SpawnRules.allowed(Spawns.trader("a", "type: WANDERING, " + conditions).spawn().conditions(), HERE);
@@ -96,7 +109,7 @@ class SpawnRulesTest {
     void theFactionHasToKnowThePlayer() {
         for (String level : List.of("known", "allied")) {
             SpawnConditions c = new SpawnConditions(Set.of(), Set.of(), Set.of(), Set.of(), null, null, 15, null,
-                    Set.of(), Set.of(), null, 0, new SpawnConditions.FactionNeed("gremio", level));
+                    Set.of(), Set.of(), null, 0, new SpawnConditions.FactionNeed("gremio", level), Set.of());
             assertEquals(level.equals("known"), SpawnRules.allowed(c, HERE), level);
         }
     }

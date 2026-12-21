@@ -48,7 +48,8 @@ final class SpawnParser {
                 set(s, "weather", w -> TraderParser.enumOf(Weather.class, w, "spawn.weather", id)),
                 s.getString("permission"),
                 Math.max(0, s.getInt("min-players", 0)),
-                level == null ? null : new SpawnConditions.FactionNeed(faction, level.trim().toLowerCase(Locale.ROOT)));
+                level == null ? null : new SpawnConditions.FactionNeed(faction, level.trim().toLowerCase(Locale.ROOT)),
+                set(s, "seasons", x -> x.trim().toLowerCase(Locale.ROOT)));
 
         check(c.yMin() == null || c.yMax() == null || c.yMin() <= c.yMax(), id, "y-min es mayor que y-max");
         check(c.maxLight() >= 0 && c.maxLight() <= 15, id, "max-light va de 0 a 15");

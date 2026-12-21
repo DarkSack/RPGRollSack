@@ -6,7 +6,7 @@ author: Sack
 description: Comerciantes, intercambios con stock, encargos y buzón, de un clic
 depend: [RPGRoll-Lib]
 softdepend: [SackResourcePack, RPGRoll-Economy, Vault, RPGRoll-Items, RPGRoll-NPCs, RPGRoll-Mobs, RPGRoll-Ascension, RPGRoll-Quests,
-  RPGRoll-Crafting, FreeMinecraftModels, PlaceholderAPI, ItemsAdder, Oraxen, Nexo]
+  RPGRoll-Crafting, RPGRoll-Seasons, FreeMinecraftModels, PlaceholderAPI, ItemsAdder, Oraxen, Nexo]
 # El driver de MariaDB solo se usa con storage.type: mysql; SQLite ya viene con Paper.
 libraries:
   - "org.mariadb.jdbc:mariadb-java-client:3.5.11"

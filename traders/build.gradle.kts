@@ -31,6 +31,10 @@ dependencies {
     compileOnly(project(":crafting"))
     testImplementation(project(":crafting"))
 
+    // La estación (softdepend); solo la toca integration/SeasonsLink.
+    compileOnly(project(":seasons"))
+    testImplementation(project(":seasons"))
+
     // Datos para otros plugins (softdepend); solo lo toca integration/TradersPlaceholders.
     compileOnly("me.clip:placeholderapi:2.11.5")
     testImplementation("me.clip:placeholderapi:2.11.5")

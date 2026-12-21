@@ -2,6 +2,7 @@ package com.sack.rpgroll.traders.spawn;
 
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.traders.body.Bodies;
+import com.sack.rpgroll.traders.integration.Moments;
 import com.sack.rpgroll.traders.model.SpawnConditions.Weather;
 import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.registry.SpawnSettings;
@@ -34,15 +35,18 @@ public final class BukkitSpawnWorld implements SpawnWorld {
     private final LangManager lang;
     private final ReputationService reputation;
     private final BiPredicate<Location, Integer> camp;
+    private final Moments moments;
     /** Por referencia y no por {@code Bukkit.getEntity}, que no encuentra las de chunks a medio descargar. */
     private final Map<UUID, LivingEntity> entities = new HashMap<>();
 
     /** @param camp ¿hay un campamento encendido a esos bloques de ahí? */
-    public BukkitSpawnWorld(Bodies bodies, LangManager lang, ReputationService reputation, BiPredicate<Location, Integer> camp) {
+    public BukkitSpawnWorld(Bodies bodies, LangManager lang, ReputationService reputation, BiPredicate<Location, Integer> camp,
+                            Moments moments) {
         this.bodies = bodies;
         this.lang = lang;
         this.reputation = reputation;
         this.camp = camp;
+        this.moments = moments;
     }
 
     @Override
@@ -109,7 +113,8 @@ public final class BukkitSpawnWorld implements SpawnWorld {
                 new WorldTerrain(w).structuresNear(at.getBlockX(), at.getBlockZ(), radius),
                 (int) Math.floorMod(w.getTime(), 24000L), LocalDate.now().getDayOfWeek(), weather,
                 Bukkit.getOnlinePlayers().size(), p::hasPermission,
-                (faction, level) -> reputation.atLeast(p.getUniqueId(), Target.faction(faction), level));
+                (faction, level) -> reputation.atLeast(p.getUniqueId(), Target.faction(faction), level),
+                moments.season(at).orElse(null));
     }
 
     @Override

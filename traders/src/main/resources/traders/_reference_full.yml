@@ -110,6 +110,7 @@ spawn:
   hours: "06:00-18:00"                # hora del juego; puede cruzar la medianoche
   days: [FRIDAY, SATURDAY]            # día real, del reloj del servidor
   weather: [CLEAR]                    # CLEAR, RAIN, THUNDER
+  seasons: [spring, summer]           # ids de RPGRoll-Seasons; sin ese plugin no aparece
   permission: mi.permiso              # lo tiene que tener el jugador al que se le aparece
   min-players: 1                      # jugadores conectados
   faction-reputation: known           # nivel mínimo con la facción del comerciante (necesita faction)

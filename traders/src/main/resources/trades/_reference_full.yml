@@ -69,6 +69,12 @@ price:
   # su cantidad.
   market: DIAMOND
   market-units: 2
+  # Por cuánto se multiplica en cada estación de RPGRoll-Seasons (opcional): 1.4 = un 40 % más caro. La que no está aquí no
+  # lo cambia. Con market no cuenta: el mercado de Economy ya tiene sus propias estaciones.
+  # Lo que un comerciante paga se compara con lo más barato que él mismo lo vende en cualquier estación o evento.
+  seasons: { winter: 1.4, summer: 0.8 }
+  # Lo mismo mientras dura un evento del mundo (/rpgtraders event).
+  events: { feria: 0.8 }
 
 # Oferta, opcional y solo con price: cada duration hay chance (0 a 1) de que salga con discount (0.20 = 20 % a favor del
 # jugador: más barato si compra, mejor pagado si vende).

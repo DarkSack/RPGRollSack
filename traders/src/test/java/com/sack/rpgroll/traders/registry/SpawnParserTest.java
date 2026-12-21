@@ -73,6 +73,7 @@ class SpawnParserTest {
                   weather: [rain, THUNDER]
                   permission: vip.trader
                   min-players: 3
+                  seasons: [Winter, autumn]
                 """).spawn().conditions();
         assertEquals(Set.of("minecraft:plains", "terralith:moor"), c.biomes());
         assertEquals(Set.of("NORMAL"), c.environments());
@@ -83,6 +84,7 @@ class SpawnParserTest {
         assertEquals(Set.of(Weather.RAIN, Weather.THUNDER), c.weather());
         assertEquals("vip.trader", c.permission());
         assertEquals(3, c.minPlayers());
+        assertEquals(Set.of("winter", "autumn"), c.seasons());
     }
 
     @Test
