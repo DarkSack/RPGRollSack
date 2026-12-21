@@ -5,6 +5,7 @@ import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.util.ComponentUtils;
 import com.sack.rpgroll.dungeons.core.DungeonDifficulty;
+import com.sack.rpgroll.dungeons.gui.DungeonsMenus;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -19,17 +20,18 @@ import java.util.List;
 /** Lista de modos de dificultad — click abre el editor de ese modo, shift-click lo elimina. */
 public class DifficultiesEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
-    private static final int ADD_SLOT = 22;
-    private static final int BACK_SLOT = 26;
+    static final String ID = "difficulties";
+    static final int SIZE = 27;
+    static final int ADD_SLOT = 22;
+    static final int BACK_SLOT = 26;
 
     private final DungeonEditorSession session;
     private final Runnable onBack;
     private final LangManager lang;
 
     public DifficultiesEditorGUI(Player player, DungeonEditorSession session, Runnable onBack) {
-        super(player, ComponentUtils.parse(session.chatPromptManager.lang()
-                .raw("gui.editor.difficulties.title", "id", session.original.id())), SIZE);
+        super(player, DungeonsMenus.title(ID, ComponentUtils.parse(session.chatPromptManager.lang()
+                .raw("gui.editor.difficulties.title", "id", session.original.id()))), SIZE);
         this.session = session;
         this.onBack = onBack;
         this.lang = session.chatPromptManager.lang();
@@ -41,7 +43,7 @@ public class DifficultiesEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, DungeonsMenus.filler());
         }
 
         List<DungeonDifficulty> difficulties = session.difficulties;
@@ -62,11 +64,11 @@ public class DifficultiesEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, DungeonsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.difficulties.add")))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, DungeonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override

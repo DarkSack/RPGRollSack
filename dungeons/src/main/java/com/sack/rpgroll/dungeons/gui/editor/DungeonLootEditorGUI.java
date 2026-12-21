@@ -7,6 +7,7 @@ import com.sack.rpgroll.util.ComponentUtils;
 import com.sack.rpgroll.dungeons.core.DungeonLootEntry;
 import com.sack.rpgroll.dungeons.core.LootScope;
 import com.sack.rpgroll.dungeons.core.LootType;
+import com.sack.rpgroll.dungeons.gui.DungeonsMenus;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -26,17 +27,18 @@ import java.util.Locale;
  */
 public class DungeonLootEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int ADD_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "loot";
+    static final int SIZE = 45;
+    static final int ADD_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final DungeonEditorSession session;
     private final Runnable onBack;
     private final LangManager lang;
 
     public DungeonLootEditorGUI(Player player, DungeonEditorSession session, Runnable onBack) {
-        super(player, ComponentUtils.parse(session.chatPromptManager.lang()
-                .raw("gui.editor.loot.title", "id", session.original.id())), SIZE);
+        super(player, DungeonsMenus.title(ID, ComponentUtils.parse(session.chatPromptManager.lang()
+                .raw("gui.editor.loot.title", "id", session.original.id()))), SIZE);
         this.session = session;
         this.onBack = onBack;
         this.lang = session.chatPromptManager.lang();
@@ -48,7 +50,7 @@ public class DungeonLootEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, DungeonsMenus.filler());
         }
 
         List<DungeonLootEntry> loot = session.loot;
@@ -69,12 +71,12 @@ public class DungeonLootEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, DungeonsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.loot.add")))
                 .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.editor.loot.format_hint_short"), NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, DungeonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     private Material iconFor(LootType type) {

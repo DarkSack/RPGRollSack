@@ -1,6 +1,7 @@
 package com.sack.rpgroll.dungeons.gui.editor;
 
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.dungeons.gui.DungeonsMenus;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.util.ComponentUtils;
@@ -19,30 +20,31 @@ import java.util.List;
 /** Editor de metadata general: nombre, categoría, ícono, descripción, nivel, jugadores, cooldown, tags. */
 public class InfoEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 36;
+    static final String ID = "info";
+    static final int SIZE = 36;
 
-    private static final int NAME_SLOT = 9;
-    private static final int CATEGORY_SLOT = 10;
-    private static final int ICON_SLOT = 11;
-    private static final int DESCRIPTION_SLOT = 12;
-    private static final int LEVEL_SLOT = 13;
-    private static final int MIN_PLAYERS_SLOT = 14;
-    private static final int MAX_PLAYERS_SLOT = 15;
-    private static final int ESTIMATED_MINUTES_SLOT = 16;
-    private static final int COOLDOWN_SLOT = 17;
-    private static final int REPEATABLE_SLOT = 18;
+    static final int NAME_SLOT = 9;
+    static final int CATEGORY_SLOT = 10;
+    static final int ICON_SLOT = 11;
+    static final int DESCRIPTION_SLOT = 12;
+    static final int LEVEL_SLOT = 13;
+    static final int MIN_PLAYERS_SLOT = 14;
+    static final int MAX_PLAYERS_SLOT = 15;
+    static final int ESTIMATED_MINUTES_SLOT = 16;
+    static final int COOLDOWN_SLOT = 17;
+    static final int REPEATABLE_SLOT = 18;
 
-    private static final int TAGS_START_SLOT = 20;
-    private static final int ADD_TAG_SLOT = 26;
-    private static final int BACK_SLOT = 31;
+    static final int TAGS_START_SLOT = 20;
+    static final int ADD_TAG_SLOT = 26;
+    static final int BACK_SLOT = 31;
 
     private final DungeonEditorSession session;
     private final Runnable onBack;
     private final LangManager lang;
 
     public InfoEditorGUI(Player player, DungeonEditorSession session, Runnable onBack) {
-        super(player, ComponentUtils.parse(session.chatPromptManager.lang()
-                .raw("gui.editor.info.title", "id", session.original.id())), SIZE);
+        super(player, DungeonsMenus.title(ID, ComponentUtils.parse(session.chatPromptManager.lang()
+                .raw("gui.editor.info.title", "id", session.original.id()))), SIZE);
         this.session = session;
         this.onBack = onBack;
         this.lang = session.chatPromptManager.lang();
@@ -54,57 +56,57 @@ public class InfoEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, DungeonsMenus.filler());
         }
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(NAME_SLOT, DungeonsMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.info.name", "value", session.displayName)))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.info.click_to_write")))
-                .build());
+                .build()));
 
-        setItem(CATEGORY_SLOT, new ItemBuilder(Material.CHEST)
+        setItem(CATEGORY_SLOT, DungeonsMenus.button(new ItemBuilder(Material.CHEST)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.info.category", "value", session.category)))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.info.click_to_write_new")))
-                .build());
+                .build()));
 
-        setItem(ICON_SLOT, new ItemBuilder(Material.ITEM_FRAME)
+        setItem(ICON_SLOT, DungeonsMenus.button(new ItemBuilder(Material.ITEM_FRAME)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.info.icon.label", "value", session.icon)))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.info.icon.hint")))
-                .build());
+                .build()));
 
-        setItem(DESCRIPTION_SLOT, new ItemBuilder(Material.BOOK)
+        setItem(DESCRIPTION_SLOT, DungeonsMenus.button(new ItemBuilder(Material.BOOK)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.info.description.label")))
                 .setLore(ComponentUtils.parseWithDefault(session.description.isBlank()
                         ? lang.raw("gui.editor.info.description.empty") : session.description, NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(LEVEL_SLOT, new ItemBuilder(Material.EXPERIENCE_BOTTLE)
+        setItem(LEVEL_SLOT, DungeonsMenus.button(new ItemBuilder(Material.EXPERIENCE_BOTTLE)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.info.level.label",
                         "value", session.recommendedLevel)))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.info.level.hint")))
-                .build());
+                .build()));
 
-        setItem(MIN_PLAYERS_SLOT, new ItemBuilder(Material.IRON_INGOT)
+        setItem(MIN_PLAYERS_SLOT, DungeonsMenus.button(new ItemBuilder(Material.IRON_INGOT)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.info.min_players", "value", session.minPlayers)))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.info.click_updown_hint")))
-                .build());
+                .build()));
 
-        setItem(MAX_PLAYERS_SLOT, new ItemBuilder(Material.GOLD_INGOT)
+        setItem(MAX_PLAYERS_SLOT, DungeonsMenus.button(new ItemBuilder(Material.GOLD_INGOT)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.info.max_players", "value", session.maxPlayers)))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.info.click_updown_hint")))
-                .build());
+                .build()));
 
-        setItem(ESTIMATED_MINUTES_SLOT, new ItemBuilder(Material.CLOCK)
+        setItem(ESTIMATED_MINUTES_SLOT, DungeonsMenus.button(new ItemBuilder(Material.CLOCK)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.info.estimated_minutes.label",
                         "value", session.estimatedMinutes)))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.info.estimated_minutes.hint")))
-                .build());
+                .build()));
 
-        setItem(COOLDOWN_SLOT, new ItemBuilder(Material.HOPPER)
+        setItem(COOLDOWN_SLOT, DungeonsMenus.button(new ItemBuilder(Material.HOPPER)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.info.cooldown.label",
                         "value", session.cooldownMillis / 60000)))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.info.cooldown.hint")))
-                .build());
+                .build()));
 
         setItem(REPEATABLE_SLOT, new ItemBuilder(session.repeatable ? Material.LIME_DYE : Material.GRAY_DYE)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.info.repeatable", "value", session.repeatable)))
@@ -118,11 +120,11 @@ public class InfoEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_TAG_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_TAG_SLOT, DungeonsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.info.tag.add")))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, DungeonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     private double delta(ClickType click, double small, double large) {

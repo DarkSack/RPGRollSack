@@ -25,13 +25,14 @@ import org.bukkit.event.inventory.InventoryClickEvent;
  */
 public class StructurePasteConfirmGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
+    static final String ID = "paste";
+    static final int SIZE = 27;
 
-    private static final int INFO_SLOT = 4;
-    private static final int ROTATION_SLOT = 11;
-    private static final int MIRROR_SLOT = 13;
-    private static final int CONFIRM_SLOT = 15;
-    private static final int BACK_SLOT = 22;
+    static final int INFO_SLOT = 4;
+    static final int ROTATION_SLOT = 11;
+    static final int MIRROR_SLOT = 13;
+    static final int CONFIRM_SLOT = 15;
+    static final int BACK_SLOT = 22;
 
     private final StructureDefinition definition;
     private final StructurePasteEngine pasteEngine;
@@ -43,7 +44,8 @@ public class StructurePasteConfirmGUI extends InventoryGUI {
 
     public StructurePasteConfirmGUI(Player player, StructureDefinition definition, StructurePasteEngine pasteEngine,
             LangManager lang, Runnable onBack) {
-        super(player, ComponentUtils.parse(lang.raw("gui.pasteconfirm.title", "id", definition.id())), SIZE);
+        super(player, DungeonsMenus.title(ID, ComponentUtils.parse(lang.raw("gui.pasteconfirm.title", "id", definition.id()))),
+                SIZE);
         this.definition = definition;
         this.pasteEngine = pasteEngine;
         this.lang = lang;
@@ -56,7 +58,7 @@ public class StructurePasteConfirmGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, DungeonsMenus.filler());
         }
 
         setItem(INFO_SLOT, new ItemBuilder(definition.icon())
@@ -66,18 +68,19 @@ public class StructurePasteConfirmGUI extends InventoryGUI {
                         ComponentUtils.parse(lang.raw("gui.pasteconfirm.centered_on_you")))
                 .build());
 
-        setItem(ROTATION_SLOT, new ItemBuilder(Material.COMPASS)
+        setItem(ROTATION_SLOT, DungeonsMenus.button(new ItemBuilder(Material.COMPASS)
                 .setName(ComponentUtils.parse(lang.raw("gui.pasteconfirm.rotation", "value", rotationLabel(rotation))))
                 .setLore(ComponentUtils.parse(lang.raw("gui.pasteconfirm.rotate_hint")))
-                .build());
+                .build()));
 
-        setItem(MIRROR_SLOT, new ItemBuilder(Material.GLASS_PANE)
+        setItem(MIRROR_SLOT, DungeonsMenus.button(new ItemBuilder(Material.GLASS_PANE)
                 .setName(ComponentUtils.parse(lang.raw("gui.pasteconfirm.mirror_label", "value", mirrorLabel(mirror))))
                 .setLore(ComponentUtils.parse(lang.raw("gui.common.click_to_change")))
-                .build());
+                .build()));
 
-        setItem(CONFIRM_SLOT, ItemBuilder.createConfirmButton(lang.raw("gui.pasteconfirm.confirm")));
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(CONFIRM_SLOT, DungeonsMenus.button(
+                ItemBuilder.createConfirmButton(lang.raw("gui.pasteconfirm.confirm"))));
+        setItem(BACK_SLOT, DungeonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     private String rotationLabel(StructureRotation rotation) {

@@ -6,6 +6,7 @@ import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.util.ComponentUtils;
 import com.sack.rpgroll.dungeons.core.DungeonDifficulty;
 import com.sack.rpgroll.dungeons.core.DungeonModifierType;
+import com.sack.rpgroll.dungeons.gui.DungeonsMenus;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -21,15 +22,16 @@ import java.util.List;
 /** Edita una {@link DungeonDifficulty} puntual dentro de {@code session.difficulties.get(index)}. */
 public class DifficultyEditGUI extends InventoryGUI {
 
-    private static final int SIZE = 36;
+    static final String ID = "difficulty";
+    static final int SIZE = 36;
 
-    private static final int NAME_SLOT = 9;
-    private static final int HEALTH_SLOT = 10;
-    private static final int DAMAGE_SLOT = 11;
-    private static final int LOOT_SLOT = 12;
+    static final int NAME_SLOT = 9;
+    static final int HEALTH_SLOT = 10;
+    static final int DAMAGE_SLOT = 11;
+    static final int LOOT_SLOT = 12;
 
-    private static final int MODIFIERS_START_SLOT = 18;
-    private static final int BACK_SLOT = 31;
+    static final int MODIFIERS_START_SLOT = 18;
+    static final int BACK_SLOT = 31;
 
     private final DungeonEditorSession session;
     private final int index;
@@ -38,8 +40,8 @@ public class DifficultyEditGUI extends InventoryGUI {
     private final LangManager lang;
 
     public DifficultyEditGUI(Player player, DungeonEditorSession session, int index, Runnable onBack) {
-        super(player, ComponentUtils.parse(session.chatPromptManager.lang()
-                .raw("gui.editor.difficultyedit.title", "id", session.difficulties.get(index).id())), SIZE);
+        super(player, DungeonsMenus.title(ID, ComponentUtils.parse(session.chatPromptManager.lang()
+                .raw("gui.editor.difficultyedit.title", "id", session.difficulties.get(index).id()))), SIZE);
         this.session = session;
         this.index = index;
         this.onBack = onBack;
@@ -62,33 +64,33 @@ public class DifficultyEditGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, DungeonsMenus.filler());
         }
 
         DungeonDifficulty difficulty = difficulty();
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(NAME_SLOT, DungeonsMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.info.name", "value", difficulty.displayName())))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.info.click_to_write")))
-                .build());
+                .build()));
 
-        setItem(HEALTH_SLOT, new ItemBuilder(Material.REDSTONE)
+        setItem(HEALTH_SLOT, DungeonsMenus.button(new ItemBuilder(Material.REDSTONE)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.difficultyedit.health",
                         "value", round(difficulty.healthMultiplier()))))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.difficultyedit.multiplier_hint")))
-                .build());
+                .build()));
 
-        setItem(DAMAGE_SLOT, new ItemBuilder(Material.IRON_SWORD)
+        setItem(DAMAGE_SLOT, DungeonsMenus.button(new ItemBuilder(Material.IRON_SWORD)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.difficultyedit.damage",
                         "value", round(difficulty.damageMultiplier()))))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.difficultyedit.multiplier_hint")))
-                .build());
+                .build()));
 
-        setItem(LOOT_SLOT, new ItemBuilder(Material.GOLD_NUGGET)
+        setItem(LOOT_SLOT, DungeonsMenus.button(new ItemBuilder(Material.GOLD_NUGGET)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.difficultyedit.loot",
                         "value", round(difficulty.lootMultiplier()))))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.difficultyedit.multiplier_hint")))
-                .build());
+                .build()));
 
         for (int i = 0; i < allModifiers.size(); i++) {
 
@@ -101,7 +103,7 @@ public class DifficultyEditGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, DungeonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     private double round(double value) {

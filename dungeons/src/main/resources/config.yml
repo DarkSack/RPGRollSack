@@ -5,6 +5,12 @@
 # puedes editarlos ahí directamente. Tras cambiar esto, /dungeonadmin reload.
 language: es
 
+# Menús dibujados del paquete de recursos.
+# auto = los fondos que trae el jar, si SackResourcePack está instalado (si no, menús de cofre normales).
+# "" = menús de cofre normales. Otro valor = el prefijo de otro paquete (por ejemplo "sackito:menus").
+menus:
+  pack: auto
+
 # Quien está jugando una mazmorra no puede romper ni colocar bloques, salvo los que pida un objetivo
 # de la sala (DESTROY_BLOCK o COLLECT_ITEM). En creativo no se aplica. Ponlo en false si ya lo
 # controlas con un plugin de regiones.

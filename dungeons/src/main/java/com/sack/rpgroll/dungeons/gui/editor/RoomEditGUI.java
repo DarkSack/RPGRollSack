@@ -11,6 +11,7 @@ import com.sack.rpgroll.dungeons.core.DungeonRoom;
 import com.sack.rpgroll.dungeons.core.DungeonRoomType;
 import com.sack.rpgroll.dungeons.core.DungeonTrigger;
 import com.sack.rpgroll.dungeons.core.DungeonWave;
+import com.sack.rpgroll.dungeons.gui.DungeonsMenus;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -27,16 +28,17 @@ import java.util.Map;
 /** Edita una {@link DungeonRoom} puntual dentro de {@code session.rooms.get(index)}. */
 public class RoomEditGUI extends InventoryGUI {
 
-    private static final int SIZE = 36;
+    static final String ID = "room";
+    static final int SIZE = 36;
 
-    private static final int ID_SLOT = 10;
-    private static final int TYPE_SLOT = 11;
-    private static final int ENTRY_POINT_SLOT = 12;
-    private static final int BOSS_SLOT = 13;
-    private static final int OBJECTIVES_SLOT = 19;
-    private static final int WAVES_SLOT = 20;
-    private static final int EVENTS_SLOT = 21;
-    private static final int BACK_SLOT = 31;
+    static final int ID_SLOT = 10;
+    static final int TYPE_SLOT = 11;
+    static final int ENTRY_POINT_SLOT = 12;
+    static final int BOSS_SLOT = 13;
+    static final int OBJECTIVES_SLOT = 19;
+    static final int WAVES_SLOT = 20;
+    static final int EVENTS_SLOT = 21;
+    static final int BACK_SLOT = 31;
 
     private final DungeonEditorSession session;
     private final int index;
@@ -44,8 +46,8 @@ public class RoomEditGUI extends InventoryGUI {
     private final LangManager lang;
 
     public RoomEditGUI(Player player, DungeonEditorSession session, int index, Runnable onBack) {
-        super(player, ComponentUtils.parse(session.chatPromptManager.lang()
-                .raw("gui.editor.roomedit.title", "id", session.rooms.get(index).id())), SIZE);
+        super(player, DungeonsMenus.title(ID, ComponentUtils.parse(session.chatPromptManager.lang()
+                .raw("gui.editor.roomedit.title", "id", session.rooms.get(index).id()))), SIZE);
         this.session = session;
         this.index = index;
         this.onBack = onBack;
@@ -68,49 +70,56 @@ public class RoomEditGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, DungeonsMenus.filler());
         }
 
         DungeonRoom room = room();
 
-        setItem(ID_SLOT, new ItemBuilder(Material.PAPER)
+        setItem(ID_SLOT, DungeonsMenus.button(new ItemBuilder(Material.PAPER)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.roomedit.id", "value", room.id())))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.info.click_to_write")))
-                .build());
+                .build()));
 
-        setItem(TYPE_SLOT, new ItemBuilder(Material.COMPARATOR)
+        setItem(TYPE_SLOT, DungeonsMenus.button(new ItemBuilder(Material.COMPARATOR)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.roomedit.type.label", "value", room.type())))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.roomedit.type.hint")))
-                .build());
+                .build()));
 
-        setItem(ENTRY_POINT_SLOT, new ItemBuilder(Material.MAP)
+        setItem(ENTRY_POINT_SLOT, DungeonsMenus.button(new ItemBuilder(Material.MAP)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.roomedit.entry_point.label")))
                 .setLore(Component.text(pointText(room.entryPoint()), NamedTextColor.GRAY),
                         ComponentUtils.parse(lang.raw("gui.editor.roomedit.entry_point.hint")))
-                .build());
+                .build()));
 
-        setItem(BOSS_SLOT, new ItemBuilder(Material.WITHER_SKELETON_SKULL)
+        setItem(BOSS_SLOT, DungeonsMenus.button(new ItemBuilder(Material.WITHER_SKELETON_SKULL)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.roomedit.boss.label", "value",
                         room.hasBoss() ? room.bossMobId() : lang.raw("gui.editor.roomedit.boss.none"))))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.roomedit.boss.hint")),
                         ComponentUtils.parse(lang.raw("gui.editor.roomedit.boss.click_hint")))
-                .build());
+                .build()));
 
-        setItem(OBJECTIVES_SLOT, new ItemBuilder(Material.TARGET)
+        setItem(OBJECTIVES_SLOT, DungeonsMenus.button(new ItemBuilder(Material.TARGET)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.roomedit.objectives",
                         "value", room.objectives().size())))
-                .build());
+                .build()));
 
-        setItem(WAVES_SLOT, new ItemBuilder(Material.SPAWNER)
+        setItem(WAVES_SLOT, DungeonsMenus.button(new ItemBuilder(Material.SPAWNER)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.roomedit.waves", "value", room.waves().size())))
-                .build());
+                .build()));
 
-        setItem(EVENTS_SLOT, new ItemBuilder(Material.REDSTONE_TORCH)
+        setItem(EVENTS_SLOT, DungeonsMenus.button(new ItemBuilder(Material.REDSTONE_TORCH)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.roomedit.events.label")))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.roomedit.events.hint")))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, DungeonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
+    }
+
+    /** Copia para el sub-editor. El constructor de {@link EnumMap} que recibe un mapa no admite uno vacío. */
+    static Map<DungeonTrigger, List<DungeonAction>> editable(Map<DungeonTrigger, List<DungeonAction>> events) {
+        Map<DungeonTrigger, List<DungeonAction>> copy = new EnumMap<>(DungeonTrigger.class);
+        copy.putAll(events);
+        return copy;
     }
 
     private String pointText(DungeonPoint point) {
@@ -176,7 +185,7 @@ public class RoomEditGUI extends InventoryGUI {
         }
 
         if (slot == EVENTS_SLOT) {
-            Map<DungeonTrigger, List<DungeonAction>> events = new EnumMap<>(room().events());
+            Map<DungeonTrigger, List<DungeonAction>> events = editable(room().events());
             new RoomEventsEditorGUI(player, session, events, () -> {
                 replace(withEvents(room(), events));
                 syncAndReopen();
