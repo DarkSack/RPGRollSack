@@ -12,3 +12,7 @@ RPGRoll-Mobs: true
 RPGRoll-Crafting: true
 # %rpgtraders_rep_<comerciante o facción>%, %rpgtraders_level_<comerciante o facción>% y %rpgtraders_contracts_active%
 PlaceholderAPI: true
+# Sus ítems en intercambios, contratos y bolsas: itemsadder:<espacio>:<id>, oraxen:<id> y nexo:<id>.
+ItemsAdder: true
+Oraxen: true
+Nexo: true

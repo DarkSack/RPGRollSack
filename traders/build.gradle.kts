@@ -35,6 +35,12 @@ dependencies {
     compileOnly("me.clip:placeholderapi:2.11.5")
     testImplementation("me.clip:placeholderapi:2.11.5")
 
+    // Ítems de otros plugins (softdepend); solo los tocan item/ItemsAdderBridge, item/OraxenBridge e item/NexoBridge.
+    listOf("com.github.LoneDev6:API-ItemsAdder:3.6.3-beta-14", "io.th0rgal:oraxen:1.222.1", "com.nexomc:nexo:1.31.0").forEach {
+        compileOnly(it) { isTransitive = false }
+        testImplementation(it) { isTransitive = false }
+    }
+
     // Simular MobEngine y ModelsIntegration en las pruebas carga sus firmas, que usan Vault y FreeMinecraftModels.
     testImplementation("com.github.MilkBowl:VaultAPI:1.7.1") {
         exclude(group = "org.bukkit", module = "bukkit")
@@ -50,4 +56,6 @@ dependencies {
 
 repositories {
     maven("https://repo.magmaguy.com/releases")
+    maven("https://repo.oraxen.com/releases") { content { includeGroup("io.th0rgal") } }
+    maven("https://repo.nexomc.com/releases") { content { includeGroup("com.nexomc") } }
 }

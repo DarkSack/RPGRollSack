@@ -9,8 +9,8 @@ id: ejemplo_completo
 direction: SELL_TO_PLAYER
 
 # Lo que entrega el jugador. item es tipo:id del registro de la Lib:
-#   minecraft:raw_iron (o solo raw_iron), item:<id> de RPGRoll-Items, traders:<id> de items.yml, y los
-#   demás tipos que registren otros módulos.
+#   minecraft:raw_iron (o solo raw_iron), item:<id> de RPGRoll-Items, traders:<id> de items.yml,
+#   itemsadder:<espacio>:<id>, oraxen:<id>, nexo:<id>, y los demás tipos que registren otros módulos.
 # Un ítem vanilla solo cuenta si está "limpio": sin nombre, lore ni datos de otro plugin.
 costs:
   - item: minecraft:raw_iron

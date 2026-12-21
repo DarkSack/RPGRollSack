@@ -45,9 +45,13 @@ import com.sack.rpgroll.traders.gui.TradersMenus;
 import com.sack.rpgroll.traders.gui.TradersServices;
 import com.sack.rpgroll.traders.integration.Integrations;
 import com.sack.rpgroll.traders.integration.TradersPlaceholders;
+import com.sack.rpgroll.traders.item.ExternalItems;
 import com.sack.rpgroll.traders.item.ItemCodec;
 import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.item.ItemMatcher;
+import com.sack.rpgroll.traders.item.ItemsAdderBridge;
+import com.sack.rpgroll.traders.item.NexoBridge;
+import com.sack.rpgroll.traders.item.OraxenBridge;
 import com.sack.rpgroll.traders.item.OwnItems;
 import com.sack.rpgroll.traders.item.PlayerTradeInventory;
 import com.sack.rpgroll.traders.listener.BlockListener;
@@ -190,6 +194,7 @@ public final class TradersPlugin extends JavaPlugin {
         own = new OwnItems(() -> ownItems, lang, id -> menusServed
                 && getResource("resourcepack/assets/rpgroll_traders/items/" + id + ".json") != null);
         Things.give(this, OwnItems.TYPE, own::ids, own::create);
+        externalItems();
         ItemFactory items = new ItemFactory();
         ItemCodec codec = new ItemCodec();
         ItemMatcher matcher = new ItemMatcher(items);
@@ -353,6 +358,22 @@ public final class TradersPlugin extends JavaPlugin {
                 "rpgtraders.use");
 
         getLogger().info("✔ RPGRoll-Traders habilitado. " + registry.traders().size() + " comerciante(s).");
+    }
+
+    /** Los ítems de ItemsAdder, Oraxen y Nexo, para cobrar, dar y {@code /dar}. */
+    private void externalItems() {
+        List<ExternalItems> found = new ArrayList<>();
+        if (integrations.on("ItemsAdder")) {
+            found.add(ItemsAdderBridge.open());
+        }
+        if (integrations.on("Oraxen")) {
+            found.add(OraxenBridge.open());
+        }
+        if (integrations.on("Nexo")) {
+            found.add(NexoBridge.open());
+        }
+        ExternalItems.install(found);
+        found.forEach(e -> Things.register(this, e));
     }
 
     private void levelChanged(ReputationService.Change change) {
