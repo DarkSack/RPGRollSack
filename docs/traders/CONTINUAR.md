@@ -11,16 +11,18 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-21. Si algo de a
 | 4, stock, precios y arbitraje | 0.3.0 | Hecha, en `main` y GitHub; banco y cliente bien (`docs/traders/QA-fase4.md`) |
 | 5, reputación y facciones | 0.4.0 | Hecha, en `main` y GitHub; banco (`docs/traders/QA-fase5.md`) y cliente bien |
 | 6, contratos y tableros | 0.5.0 | Hecha, en `main` y GitHub (`a77d7c33`; arreglos del cliente, `4f36f754`); banco y cliente bien (`docs/traders/QA-fase6.md`) |
-| 7, objetos, modelos y menús | 0.6.0 y 0.6.1 | Hecha (`ecd8bb77` a `07ffe185`); banco y cliente bien (`docs/traders/QA-fase7.md`) |
-| 8 y 9 | 0.7 a 1.0 | Solo en la spec (§17) |
+| 7, objetos, modelos y menús | 0.6.0 y 0.6.1 | Hecha, en `main` y GitHub (`236a7447`); banco y cliente bien (`docs/traders/QA-fase7.md`) |
+| 8, integraciones y puestos | 0.7.0 y 0.7.1 | Plan escrito, sin aprobar ni programar |
+| 9 | 1.0 | Solo en la spec (§17) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
 
 ## Siguiente paso
 
 La fase 8 (0.7.0, spec §17): Dungeons, Structures, Seasons, PlaceholderAPI, ItemsAdder/Oraxen/Nexo y puestos de jugador, con
-los tres objetos que quedaron para ella (puesto comercial, cofre comercial y licencia). Sack la pidió el 2026-12-21. Falta su
-plan. El evento de Dungeons (§12) toca otro módulo: su commit y su versión piden su propio OK.
+los tres objetos que quedaron para ella (puesto comercial, cofre comercial y licencia). Sack la pidió el 2026-12-21. Su plan:
+`docs/superpowers/plans/2026-12-21-traders-fase8-integraciones-puestos.md`; espera el OK de Sack a sus decisiones. No toca
+ningún otro módulo: Dungeons ya deja registrar acciones y leer lo completado.
 
 **Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Están todas las de la spec (§11.3). Detalles por pulir: final de
 `QA-fase4.md`.
