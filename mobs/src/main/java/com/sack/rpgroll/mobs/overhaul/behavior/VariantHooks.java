@@ -390,9 +390,14 @@ public final class VariantHooks implements Listener {
         if (variant.replaceVanillaLoot() && !variant.original()) {
             event.getDrops().clear();
         }
+        grant(event, table.get(), killer);
+    }
+
+    /** Una tirada de la tabla: objetos y experiencia al suelo; lo demás, a {@code killer} si lo hay. */
+    public void grant(EntityDeathEvent event, LootTable table, Player killer) {
 
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        for (LootRoll.Rolled rolled : LootRoll.roll(table.get(), random::nextDouble,
+        for (LootRoll.Rolled rolled : LootRoll.roll(table, random::nextDouble,
                 (min, max) -> min >= max ? min : random.nextInt(min, max + 1))) {
 
             String reference = rolled.entry().reference();
@@ -402,7 +407,7 @@ public final class VariantHooks implements Listener {
                 case ITEM -> {
                     ItemStack item = ItemsIntegration.resolveItemStack(reference);
                     if (item == null) {
-                        item = fallbackItem(reference, table.get().fallbacks().get(reference));
+                        item = fallbackItem(reference, table.fallbacks().get(reference));
                     }
                     if (item != null) {
                         item.setAmount(amount);

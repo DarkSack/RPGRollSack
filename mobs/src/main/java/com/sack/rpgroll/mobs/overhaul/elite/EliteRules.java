@@ -14,8 +14,12 @@ import java.util.stream.Collectors;
  * {@code elites/_rules.yml}: cuántos modificadores trae cada rareza, cuáles no van juntos y los límites.
  *
  * @param forbidden nunca todos los de un grupo a la vez
+ * @param lootTable una tirada de esta tabla por modificador
  */
-public record EliteRules(Map<String, Tier> tiers, List<Set<String>> forbidden, Limits limits) {
+public record EliteRules(Map<String, Tier> tiers, List<Set<String>> forbidden, Limits limits,
+        String lootTable) {
+
+    private static final String LOOT_TABLE = "elite_rewards";
 
     /** @param chance de 0 a 100; si toca, entre {@code min} y {@code max} modificadores */
     public record Tier(double chance, int min, int max) {
@@ -31,7 +35,7 @@ public record EliteRules(Map<String, Tier> tiers, List<Set<String>> forbidden, L
     public static EliteRules from(ConfigurationSection file) {
 
         if (file == null) {
-            return new EliteRules(Map.of(), List.of(), Limits.DEFAULTS);
+            return new EliteRules(Map.of(), List.of(), Limits.DEFAULTS, LOOT_TABLE);
         }
 
         Map<String, Tier> tiers = new HashMap<>();
@@ -58,7 +62,7 @@ public record EliteRules(Map<String, Tier> tiers, List<Set<String>> forbidden, L
                 positive(file, "hit", d.hit()), positive(file, "hits-per-second", d.hitsPerSecond()),
                 positive(file, "max-seconds", d.maxSeconds()),
                 positive(file, "max-damage-multiplier", d.maxDamageMultiplier()),
-                positive(file, "max-scale", d.maxScale())));
+                positive(file, "max-scale", d.maxScale())), file.getString("loot-table", LOOT_TABLE));
     }
 
     /** {@code count} es un número o un rango: 2-3. Mal escrito, 1. */

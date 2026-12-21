@@ -21,6 +21,9 @@ forbidden:
   - [armored, giant]
   - [swift, blinking]
 
+# Tabla de loot-tables/ de la que se tira una vez por modificador.
+loot-table: elite_rewards
+
 # Que siempre se pueda matar: se calcula lo que aguanta con todo junto (rareza, dificultad, armadura, resistencias y lo que
 # se cura) y, si se pasa, se sortea otro modificador.
 limits:

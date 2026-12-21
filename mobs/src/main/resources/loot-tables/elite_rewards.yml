@@ -1,0 +1,33 @@
+# Premio de élite: una tirada por cada modificador que llevara (elites/_rules.yml, loot-table). Solo si la mata un jugador
+# y menos de la mitad de su vida se la quitó algo que no era un jugador ni su mascota. La rareza no lo multiplica.
+id: elite_rewards
+entries:
+  - type: EXPERIENCE
+    amount-min: 8
+    amount-max: 15
+    chance: 100
+  - type: ITEM
+    reference: IRON_INGOT
+    amount-min: 1
+    amount-max: 3
+    chance: 30
+  - type: ITEM
+    reference: GOLD_INGOT
+    amount-min: 1
+    amount-max: 2
+    chance: 20
+  - type: ITEM
+    reference: EMERALD
+    amount-min: 1
+    amount-max: 2
+    chance: 12
+  - type: ITEM
+    reference: ENDER_PEARL
+    amount-min: 1
+    amount-max: 1
+    chance: 8
+  - type: ITEM
+    reference: GOLDEN_APPLE
+    amount-min: 1
+    amount-max: 1
+    chance: 2

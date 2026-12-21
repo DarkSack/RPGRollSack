@@ -303,6 +303,8 @@ public class MobsPlugin extends JavaPlugin {
         events.registerEvents(eliteSpawner, this);
         events.registerEvents(eliteRuntime, this);
         events.registerEvents(eliteCombat, this);
+        events.registerEvents(new com.sack.rpgroll.mobs.overhaul.elite.EliteLoot(eliteRuntime, () -> eliteRules,
+                lootTables, hooks::grant), this);
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.Offspring(runtime, applier, fits,
                 () -> java.util.concurrent.ThreadLocalRandom.current().nextBoolean()), this);
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.ModelClicks(runtime,
@@ -327,6 +329,11 @@ public class MobsPlugin extends JavaPlugin {
                 .map(v -> (net.kyori.adventure.text.Component) com.sack.rpgroll.util.ComponentUtils.parse(
                         hooks.displayName(v)))
                 .orElseGet(() -> definitionName.apply(mob)));
+        var eliteNames = new com.sack.rpgroll.mobs.overhaul.elite.EliteNames(langManager);
+        healthBars.prefix(mob -> {
+            var tier = rarities.tierOf(mob);
+            return eliteNames.prefix(tier == null ? null : tier.name(), eliteRuntime.of(mob));
+        });
         bestiary.variants(variants::getAll, v -> com.sack.rpgroll.util.ComponentUtils.parse(hooks.displayName(v)));
 
         adminCommand.overhaul(new com.sack.rpgroll.mobs.overhaul.command.OverhaulCommand(overhaul, langManager));
