@@ -1,0 +1,12 @@
+id: elite_vampiric
+skills:
+  - id: elite_vampiric
+    display-name: "Vampírico"
+    trigger: ATTACK
+    chance: 100
+    actions:
+      - type: HEAL
+        amount: 3
+      - type: PARTICLE
+        particle: HEART
+        count: 3

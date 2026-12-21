@@ -1,0 +1,14 @@
+# Gigante: más grande, más vida y más empuje, pero más lento. Solo sale donde cabe.
+id: giant
+name: "&eGigante"
+weight: 10
+# Los que vuelan, nadan o cambian de tamaño por su cuenta.
+exclude-entities: [BLAZE, GHAST, PHANTOM, VEX, BREEZE, GUARDIAN, ELDER_GUARDIAN, SLIME, MAGMA_CUBE, SHULKER]
+# Un modelo 3D no sigue al tamaño.
+no-model: true
+add:
+  attack_knockback: 1
+multipliers:
+  scale: 1.4
+  health: 1.5
+  movement: 0.85

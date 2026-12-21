@@ -691,6 +691,13 @@ overhaul:
     void_moth:
       name: "&5Polilla del vacío"
       hint: "En las islas exteriores del End; deja tras de sí un polvo violeta."
+  elite:
+    vampiric:
+      name: "&cVampírico"
+    volatile:
+      name: "&6Explosivo"
+    giant:
+      name: "&eGigante"
   material:
     mobs_venison:
       name: "&fVenado crudo"

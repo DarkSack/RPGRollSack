@@ -689,6 +689,13 @@ overhaul:
     void_moth:
       name: "&5Mariposa do vazio"
       hint: "Nas ilhas externas do End; deixa um rastro de pó violeta."
+  elite:
+    vampiric:
+      name: "&cVampírico"
+    volatile:
+      name: "&6Explosivo"
+    giant:
+      name: "&eGigante"
   material:
     mobs_venison:
       name: "&fCarne de cervo crua"

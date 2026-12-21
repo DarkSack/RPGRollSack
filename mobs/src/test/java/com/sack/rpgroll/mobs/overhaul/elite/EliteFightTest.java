@@ -144,6 +144,17 @@ class EliteFightTest {
         assertEquals(1, done.size());
     }
 
+    /** Su flecha puede llegar cuando ya cayó: curarla entonces dejaría un muerto en pie. */
+    @Test
+    void aDeadOneDoesNotBite() {
+        elite("vampiric");
+        when(zombie.entity.isDead()).thenReturn(true);
+        Arrow arrow = mock(Arrow.class);
+        when(arrow.getShooter()).thenReturn(zombie.entity);
+        hit(arrow, player, DamageCause.PROJECTILE);
+        assertTrue(done.isEmpty());
+    }
+
     /** Lo que hace una habilidad no es un golpe suyo: si no, se dispararían unas a otras. */
     @Test
     void aSkillIsNotAHit() {

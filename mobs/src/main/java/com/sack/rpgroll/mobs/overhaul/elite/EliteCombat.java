@@ -109,7 +109,7 @@ public final class EliteCombat implements Listener {
             return;
         }
         LivingEntity attacker = VariantHooks.attacker(event.getDamager());
-        if (attacker != null && !ScriptedDamage.active()
+        if (attacker != null && !attacker.isDead() && !ScriptedDamage.active()
                 && !event.getDamager().getScoreboardTags().contains(ScriptedDamage.PROJECTILE_TAG)) {
             run(MobTrigger.ATTACK, attacker, victim);
         }

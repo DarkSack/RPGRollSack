@@ -689,6 +689,13 @@ overhaul:
     void_moth:
       name: "&5Void Moth"
       hint: "On the outer End islands; it leaves a trail of violet dust."
+  elite:
+    vampiric:
+      name: "&cVampiric"
+    volatile:
+      name: "&6Volatile"
+    giant:
+      name: "&eGiant"
   material:
     mobs_venison:
       name: "&fRaw Venison"

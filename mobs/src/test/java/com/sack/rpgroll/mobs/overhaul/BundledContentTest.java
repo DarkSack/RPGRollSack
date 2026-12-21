@@ -1,5 +1,8 @@
 package com.sack.rpgroll.mobs.overhaul;
 
+import com.sack.rpgroll.mobs.overhaul.elite.EliteRules;
+import com.sack.rpgroll.mobs.overhaul.elite.EliteParser;
+import com.sack.rpgroll.mobs.overhaul.elite.EliteDefinition;
 import com.sack.rpgroll.mobs.overhaul.variant.Forbid;
 import com.sack.rpgroll.mobs.overhaul.spawn.SpawnPlace;
 import com.sack.rpgroll.mobs.core.MobAction;
@@ -462,6 +465,61 @@ class BundledContentTest {
         for (TraitDefinition trait : TRAITS.values()) {
             assertTrue(trait.alarm() == null || known.contains(
                     trait.alarm().sound().replace('.', '_').toUpperCase(java.util.Locale.ROOT)), trait.id());
+        }
+    }
+
+    // ============ Élites ============
+
+    private static List<EliteDefinition> elites() throws IOException {
+        return yamls("elites").stream().map(new EliteParser()::parse).toList();
+    }
+
+    @Test
+    void everyEliteNamesWhatExists() throws IOException {
+        EliteRules rules = EliteRules.from(YamlConfiguration.loadConfiguration(
+                RESOURCES.resolve("elites/_rules.yml").toFile()));
+        Set<String> rarities = YamlConfiguration.loadConfiguration(RESOURCES.resolve("config.yml").toFile())
+                .getConfigurationSection("rarities.tiers").getKeys(false);
+        assertFalse(elites().isEmpty());
+        assertEquals(List.of(), OverhaulValidator.validateElites(elites(), rules, rarities, BEHAVIORS.values(),
+                TRAITS.keySet(), LOOT.keySet(), BundledContentTest::attribute).stream()
+                // Los que faltan de los 16 llegan después de los tres piloto.
+                .filter(problem -> !problem.contains("forbidden")).toList());
+    }
+
+    private static boolean attribute(String name) {
+        try {
+            org.bukkit.attribute.Attribute.class.getField(name);
+            return true;
+        } catch (NoSuchFieldException e) {
+            return false;
+        }
+    }
+
+    @Test
+    void everyEliteHasItsNameInThreeLanguages() throws IOException {
+        for (String locale : List.of("es", "en", "pt_BR")) {
+            YamlConfiguration lang = YamlConfiguration.loadConfiguration(
+                    RESOURCES.resolve("lang/" + locale + ".yml").toFile());
+            for (EliteDefinition elite : elites()) {
+                assertTrue(lang.isString("overhaul.elite." + elite.id() + ".name"), locale + ": falta " + elite.id());
+            }
+        }
+    }
+
+    /** Nada mata sin avisar: lo que hace daño alrededor dibuja antes su círculo. */
+    @Test
+    void eliteAreaDamageWarnsFirst() throws IOException {
+        for (EliteDefinition elite : elites()) {
+            for (String ability : elite.behavior().abilities()) {
+                for (MobSkill skill : BEHAVIORS.get(ability).skills()) {
+                    for (MobAction action : skill.actions()) {
+                        assertFalse(action.type().equals("EXPLOSION"), elite.id());
+                        assertTrue(!action.type().equals("BLAST")
+                                || Integer.parseInt(action.param("fuse-ticks", "30")) >= 20, elite.id());
+                    }
+                }
+            }
         }
     }
 }
