@@ -8,7 +8,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -20,6 +19,8 @@ import java.util.Optional;
 public class DungeonManager extends ContentManager<DungeonDefinition> {
 
     private final Map<String, DungeonDefinition> apiDungeons = new LinkedHashMap<>();
+    /** Lo guardado con el editor desde la última carga: ya está en su archivo, así que al recargar manda el disco. */
+    private final Map<String, DungeonDefinition> edited = new LinkedHashMap<>();
 
     public DungeonManager(JavaPlugin dungeonsPlugin) {
         super(owningPlugin(), new YamlLoader(dungeonsPlugin), "dungeons", "dungeon", new DungeonParser(), true);
@@ -29,29 +30,38 @@ public class DungeonManager extends ContentManager<DungeonDefinition> {
         apiDungeons.put(dungeon.id(), dungeon);
     }
 
+    /** Pone en uso una mazmorra que el editor acaba de escribir en su archivo, sin esperar a recargar. */
+    public void saved(DungeonDefinition dungeon) {
+        apiDungeons.remove(dungeon.id());
+        edited.put(dungeon.id(), dungeon);
+    }
+
+    @Override
+    public void initialize() {
+        super.initialize();
+        edited.clear();
+    }
+
     @Override
     public Optional<DungeonDefinition> get(String id) {
-        Optional<DungeonDefinition> fromApi = Optional.ofNullable(apiDungeons.get(id));
-        return fromApi.isPresent() ? fromApi : super.get(id);
+        DungeonDefinition inMemory = edited.getOrDefault(id, apiDungeons.get(id));
+        return inMemory != null ? Optional.of(inMemory) : super.get(id);
     }
 
     @Override
     public boolean exists(String id) {
-        return apiDungeons.containsKey(id) || super.exists(id);
+        return edited.containsKey(id) || apiDungeons.containsKey(id) || super.exists(id);
     }
 
     @Override
     public Collection<DungeonDefinition> getAll() {
 
-        List<DungeonDefinition> combined = new ArrayList<>(super.getAll());
+        Map<String, DungeonDefinition> combined = new LinkedHashMap<>();
+        super.getAll().forEach(dungeon -> combined.put(dungeon.id(), dungeon));
+        combined.putAll(apiDungeons);
+        combined.putAll(edited);
 
-        for (DungeonDefinition dungeon : apiDungeons.values()) {
-            if (!super.exists(dungeon.id())) {
-                combined.add(dungeon);
-            }
-        }
-
-        return combined;
+        return new ArrayList<>(combined.values());
     }
 
     @Override

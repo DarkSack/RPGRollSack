@@ -14,6 +14,7 @@ import com.sack.rpgroll.dungeons.core.DungeonRoom;
 import com.sack.rpgroll.dungeons.core.DungeonTrigger;
 import com.sack.rpgroll.gui.ChatPromptManager;
 
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 
 import java.io.File;
@@ -22,6 +23,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -90,16 +92,43 @@ public class DungeonEditorSession {
         return new DungeonDefinition(
                 original.id(), category, displayName, icon, description, recommendedLevel, estimatedMinutes,
                 minPlayers, maxPlayers, cooldownMillis, repeatable, tags, lobbyPoint, bounds, rooms, difficulties,
-                checkpointPolicy, reviveConfig, loot, triggers);
+                checkpointPolicy, reviveConfig, loot, triggers, original.instance());
     }
 
     public void save() throws IOException {
 
         DungeonDefinition updated = buildDefinition();
-        dungeonManager.register(updated);
+        File folder = new File(plugin.getDataFolder(), "dungeons");
+        File source = sourceOf(updated.id(), folder);
+        new DungeonDefinitionWriter().save(updated, source != null ? source
+                : new File(folder, updated.category() + "/" + updated.id() + ".yml"));
+        dungeonManager.saved(updated);
+    }
 
-        File file = new File(plugin.getDataFolder(), "dungeons/" + updated.category() + "/" + updated.id() + ".yml");
-        new DungeonDefinitionWriter().save(updated, file);
+    /**
+     * El archivo del que se cargó, o null si aún no tiene. Guardar en otro dejaba dos con el mismo id. Recorre la
+     * carpeta en el mismo orden que YamlLoader: con un id ya repetido, da el que se carga y no el que se ignora.
+     */
+    private static File sourceOf(String id, File folder) {
+
+        File[] files = folder.listFiles();
+        if (files == null) {
+            return null;
+        }
+
+        for (File file : files) {
+            if (file.isDirectory()) {
+                File nested = sourceOf(id, file);
+                if (nested != null) {
+                    return nested;
+                }
+            } else if (file.getName().toLowerCase(Locale.ROOT).endsWith(".yml") && !file.getName().startsWith("_")
+                    && id.equals(YamlConfiguration.loadConfiguration(file).getString("id"))) {
+                return file;
+            }
+        }
+
+        return null;
     }
 
 }

@@ -1,6 +1,6 @@
 package com.sack.rpgroll.dungeons.core;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -45,7 +45,7 @@ public class DungeonDefinitionWriter {
             parent.mkdirs();
         }
 
-        YamlSaver.save(config, file);
+        ContentLoader.save(config, file);
     }
 
     private void writePoint(YamlConfiguration config, String path, DungeonPoint point) {
