@@ -131,5 +131,5 @@ overhaul:
     food: false
   # true: aparecen las criaturas originales de spawn-rules/ (ciervos, cocodrilos, búhos…). No sustituyen a nadie y no
   # dependen de replace-vanilla. Al ACTUALIZAR se escribe false. Al apagarlo y recargar se van, menos las que tengan
-  # nombre o correa.
+  # nombre o correa. Necesitan FreeMinecraftModels: sin él no aparece ninguna.
   originals: true

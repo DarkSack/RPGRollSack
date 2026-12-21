@@ -203,4 +203,12 @@ class VariantParserTest {
         VariantDefinition swamp = parser.parse(load(SWAMP));
         assertEquals(java.util.Map.of("CREEPER", List.of(swamp)), VariantManager.index(List.of(swamp, deer(""))));
     }
+
+    /** Con la de su base gastaría el tope por especie de las vacas, y ellas el suyo. */
+    @Test
+    void anOriginalIsItsOwnFamily() {
+        assertEquals("deer", deer("").family());
+        assertEquals("cervid", deer(", family: cervid").family());
+        assertEquals("cow", parser.parse(load("{id: v, entity: COW}")).family());
+    }
 }

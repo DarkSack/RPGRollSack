@@ -178,7 +178,7 @@ class SpawnPlaceTest {
         doAnswer(call -> {
             Location at = call.getArgument(0);
             born.add(at);
-            caps.add(UUID.randomUUID(), VariantGroup.ORIGINAL, VariantRuntime.chunkKey(at), "world", "cow", null);
+            caps.add(UUID.randomUUID(), VariantGroup.ORIGINAL, VariantRuntime.chunkKey(at), "world", "deer", null);
             Cow cow = mock(Cow.class);
             when(cow.getPersistentDataContainer()).thenReturn(mock(PersistentDataContainer.class));
             when(cow.isValid()).thenReturn(true);

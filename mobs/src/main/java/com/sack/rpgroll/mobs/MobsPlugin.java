@@ -319,6 +319,9 @@ public class MobsPlugin extends JavaPlugin {
         overhaul.traits().maxExplosionRadius(overhaul.caps().settings().maxExplosionRadius());
         replaceVanilla = getConfig().getBoolean("overhaul.replace-vanilla", false);
         originals = getConfig().getBoolean("overhaul.originals", false);
+        if (originals && !com.sack.rpgroll.mobs.integration.ModelsIntegration.isAvailable()) {
+            getLogger().warning("⚠ overhaul.originals está encendido, pero falta FreeMinecraftModels: no aparecerá ninguna original.");
+        }
         fauna = com.sack.rpgroll.mobs.overhaul.variant.FaunaSettings.from(
                 getConfig().getConfigurationSection("overhaul.fauna"));
         overhaul.variants().fauna(fauna);

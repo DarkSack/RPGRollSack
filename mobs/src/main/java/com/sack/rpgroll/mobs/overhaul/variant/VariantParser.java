@@ -73,7 +73,7 @@ public class VariantParser implements ContentParser<VariantDefinition> {
         return new VariantDefinition(
                 id,
                 entity,
-                config.getString("family"),
+                config.getString("family", original ? id : null),
                 config.getString("display-name", id),
                 parseConditions(config.getConfigurationSection("conditions")),
                 parseSpawn(config.getConfigurationSection("spawn"), fauna, warnings),

@@ -3,6 +3,7 @@ package com.sack.rpgroll.mobs.overhaul.command;
 import com.sack.rpgroll.mobs.overhaul.spawn.ExtraSpawnRule;
 import com.sack.rpgroll.common.command.Senders;
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.mobs.integration.ModelsIntegration;
 import com.sack.rpgroll.mobs.overhaul.Overhaul;
 import com.sack.rpgroll.mobs.overhaul.spawn.ConditionMatcher;
 import com.sack.rpgroll.mobs.overhaul.spawn.SpawnContext;
@@ -101,7 +102,7 @@ public final class OverhaulCommand {
         overhaul.spawns().spawnVariant(variant.get(), type, target.getLocation()).ifPresentOrElse(
                 entity -> lang.send(sender, "overhaul.cmd.spawn_success", "name",
                         overhaul.hooks().displayName(variant.get())),
-                () -> lang.send(sender, "command.spawn_failed"));
+                () -> lang.send(sender, whyNot(variant.get()), "id", id));
         return true;
     }
 
@@ -383,6 +384,12 @@ public final class OverhaulCommand {
 
     private void line(CommandSender sender, String key, String value) {
         lang.send(sender, "overhaul.cmd.rules_line", "key", key, "value", value);
+    }
+
+    /** Por qué no se pudo invocar: una original, casi siempre porque falta su modelo. */
+    static String whyNot(VariantDefinition v) {
+        return v.original() && !ModelsIntegration.canShow(v.model().modelEngineId())
+                ? "overhaul.cmd.spawn_needs_model" : "command.spawn_failed";
     }
 
     /** Lo que sale al listar: una original no sustituye a nadie, su probabilidad está en sus reglas. */

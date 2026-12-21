@@ -436,6 +436,7 @@ class BundledContentTest {
             Set<Forbid> forbid = v.rules().forbid();
             if (v.entityType().equals("DROWNED")) {
                 assertTrue(forbid.contains(Forbid.BURN_IN_DAY), v.id() + " arde de día");
+                assertEquals(0.0, v.stats().get("spawn_reinforcements"), v.id() + " llama a ahogados al golpearlo");
             }
             if (Set.of("DROWNED", "PIG").contains(v.entityType())) {
                 assertTrue(forbid.contains(Forbid.TRANSFORM), v.id() + " se convierte en otra cosa");

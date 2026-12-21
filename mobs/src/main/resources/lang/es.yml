@@ -831,6 +831,7 @@ overhaul:
     variants_header: "&6=== Variantes ({count}) ==="
     variants_entry: "&7 - &f{id} &8({entity}, {family}) &7{chance} &8{rarity}"
     spawn_success: "&aVariante {name}&a invocada."
+    spawn_needs_model: "&cNo se pudo invocar {id}: le falta su modelo. Revisa que FreeMinecraftModels esté instalado y haya terminado de arrancar."
     validate_ok: "&a✔ Overhaul sin problemas ({variants} variantes, {behaviors} comportamientos, {loot} tablas)."
     validate_header: "&c{count} problemas:"
     validate_entry: "&7 - &f{problem}"

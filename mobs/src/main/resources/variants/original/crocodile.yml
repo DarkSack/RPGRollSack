@@ -6,6 +6,7 @@ display-name: "&2Cocodrilo"
 stats:
   max_health: 30
   attack_damage: 6
+  spawn_reinforcements: 0       # el ahogado, golpeado en difícil, llama a otros
 forbid: [PICK_UP_ITEMS, BURN_IN_DAY, TRANSFORM, BREAK_DOORS, TARGET_NON_PLAYERS]
 remove-goals: [zombie_attack_turtle_egg]
 sounds:
