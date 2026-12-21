@@ -49,12 +49,21 @@ public class VariantManager extends ContentManager<VariantDefinition> {
         }
         active = Collections.unmodifiableMap(all);
 
+        byType = index(getAll());
+    }
+
+    /** Las que pueden sustituir a una criatura vanilla, por tipo: las originales no están. */
+    static Map<String, List<VariantDefinition>> index(Collection<VariantDefinition> variants) {
+
         Map<String, List<VariantDefinition>> index = new HashMap<>();
-        for (VariantDefinition variant : getAll()) {
+        for (VariantDefinition variant : variants) {
+            if (variant.original()) {
+                continue;
+            }
             index.computeIfAbsent(variant.entityType(), key -> new ArrayList<>()).add(variant);
         }
         index.replaceAll((key, list) -> List.copyOf(list));
-        byType = Map.copyOf(index);
+        return Map.copyOf(index);
     }
 
     @Override

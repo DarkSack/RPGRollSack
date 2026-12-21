@@ -1,0 +1,27 @@
+id: ember_lizard
+original: true                  # criatura propia. Sale por spawn-rules/ember_lizard.yml
+entity: STRIDER                 # la que le presta la IA, pero no es un strider: anda por la lava, no se monta
+family: ember_lizard
+display-name: "&6Lagarto de ascuas"
+stats:
+  max_health: 20
+  scale: 0.8
+remove-goals: [tempt, breed, follow_parent]
+sounds:
+  ambient: entity.blaze.ambient
+  hurt: entity.strider.hurt
+  death: entity.strider.death
+  every: 18
+  volume: 0.5
+  pitch: 1.4
+skills:
+  - id: chispas
+    trigger: DAMAGED
+    cooldown: 2
+    actions:
+      - {type: PARTICLE, particle: FLAME, count: 20}
+loot-table: ember_lizard_rewards
+model:
+  id: rpgroll_ember_lizard
+bestiary:
+  rarity: rare

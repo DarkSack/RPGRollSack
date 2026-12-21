@@ -1,0 +1,14 @@
+id: shark_rewards
+entries:
+  - type: ITEM
+    reference: mobs_shark_tooth
+    fallback: BONE
+    amount-min: 1
+    amount-max: 3
+    chance: 75
+  - type: ITEM
+    reference: mobs_shark_fin
+    fallback: COD
+    amount-min: 1
+    amount-max: 2
+    chance: 75

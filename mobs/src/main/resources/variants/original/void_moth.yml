@@ -1,0 +1,21 @@
+id: void_moth
+original: true                  # criatura propia. Sale por spawn-rules/void_moth.yml
+entity: ALLAY                   # la que le presta la IA, pero no es un allay: no recoge nada
+family: void_moth
+display-name: "&5Polilla del vacío"
+stats:
+  max_health: 12
+traits: [void_dust]
+forbid: [PICK_UP_ITEMS]
+sounds:
+  ambient: entity.allay.ambient_without_item
+  hurt: entity.allay.hurt
+  death: entity.allay.death
+  every: 16
+  volume: 0.8
+  pitch: 0.5
+loot-table: void_moth_rewards
+model:
+  id: rpgroll_void_moth
+bestiary:
+  rarity: rare

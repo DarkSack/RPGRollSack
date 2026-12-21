@@ -1,0 +1,5 @@
+# Deja polvo violeta al volar.
+id: void_dust
+trail:
+  particle: REVERSE_PORTAL
+  count: 3

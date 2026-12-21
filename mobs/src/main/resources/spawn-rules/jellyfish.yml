@@ -1,0 +1,10 @@
+id: jellyfish
+environment: NORMAL
+biomes: [warm_ocean, lukewarm_ocean, deep_lukewarm_ocean, ocean]
+chance: 0.03                    # por cada aparición natural de ese mundo
+variant: jellyfish
+place: WATER                   # SURFACE, CAVE, WATER o AIR; el bioma se mira donde nace
+group: [2, 4]
+radius: 24
+min-player-distance: 24
+enabled: true

@@ -6,6 +6,7 @@ import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.util.ComponentUtils;
 import com.sack.rpgroll.dungeons.core.DungeonBounds;
 import com.sack.rpgroll.dungeons.core.DungeonPoint;
+import com.sack.rpgroll.dungeons.gui.DungeonsMenus;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -22,12 +23,13 @@ import org.bukkit.event.inventory.InventoryClickEvent;
  */
 public class RegionEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
+    static final String ID = "region";
+    static final int SIZE = 27;
 
-    private static final int CORNER1_SLOT = 10;
-    private static final int CORNER2_SLOT = 12;
-    private static final int LOBBY_SLOT = 14;
-    private static final int BACK_SLOT = 22;
+    static final int CORNER1_SLOT = 10;
+    static final int CORNER2_SLOT = 12;
+    static final int LOBBY_SLOT = 14;
+    static final int BACK_SLOT = 22;
 
     private final DungeonEditorSession session;
     private final Runnable onBack;
@@ -37,8 +39,8 @@ public class RegionEditorGUI extends InventoryGUI {
     private Location corner2;
 
     public RegionEditorGUI(Player player, DungeonEditorSession session, Runnable onBack) {
-        super(player, ComponentUtils.parse(session.chatPromptManager.lang()
-                .raw("gui.editor.region.title", "id", session.original.id())), SIZE);
+        super(player, DungeonsMenus.title(ID, ComponentUtils.parse(session.chatPromptManager.lang()
+                .raw("gui.editor.region.title", "id", session.original.id()))), SIZE);
         this.session = session;
         this.onBack = onBack;
         this.lang = session.chatPromptManager.lang();
@@ -58,28 +60,28 @@ public class RegionEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, DungeonsMenus.filler());
         }
 
         DungeonBounds bounds = session.bounds;
 
-        setItem(CORNER1_SLOT, new ItemBuilder(Material.RED_WOOL)
+        setItem(CORNER1_SLOT, DungeonsMenus.button(new ItemBuilder(Material.RED_WOOL)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.region.corner1", "value", coordText(corner1))))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.region.corner.hint")))
-                .build());
+                .build()));
 
-        setItem(CORNER2_SLOT, new ItemBuilder(Material.BLUE_WOOL)
+        setItem(CORNER2_SLOT, DungeonsMenus.button(new ItemBuilder(Material.BLUE_WOOL)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.region.corner2", "value", coordText(corner2))))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.region.corner.hint")))
-                .build());
+                .build()));
 
-        setItem(LOBBY_SLOT, new ItemBuilder(Material.BEACON)
+        setItem(LOBBY_SLOT, DungeonsMenus.button(new ItemBuilder(Material.BEACON)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.region.lobby.label",
                         "value", pointText(session.lobbyPoint))))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.region.lobby.hint")))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, DungeonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     private String coordText(Location location) {

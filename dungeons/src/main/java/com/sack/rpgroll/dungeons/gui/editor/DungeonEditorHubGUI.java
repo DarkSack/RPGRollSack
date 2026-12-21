@@ -1,5 +1,6 @@
 package com.sack.rpgroll.dungeons.gui.editor;
 
+import com.sack.rpgroll.dungeons.gui.DungeonsMenus;
 import com.sack.rpgroll.util.ComponentUtils;
 
 import com.sack.rpgroll.gui.InventoryGUI;
@@ -23,25 +24,26 @@ import java.util.Locale;
  */
 public class DungeonEditorHubGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int PREVIEW_SLOT = 4;
+    static final String ID = "hub";
+    static final int SIZE = 45;
+    static final int PREVIEW_SLOT = 4;
 
-    private static final int INFO_SLOT = 10;
-    private static final int REGION_SLOT = 11;
-    private static final int ROOMS_SLOT = 12;
-    private static final int DIFFICULTIES_SLOT = 13;
-    private static final int LOOT_SLOT = 14;
-    private static final int TRIGGERS_SLOT = 15;
-    private static final int CHECKPOINTS_SLOT = 16;
+    static final int INFO_SLOT = 10;
+    static final int REGION_SLOT = 11;
+    static final int ROOMS_SLOT = 12;
+    static final int DIFFICULTIES_SLOT = 13;
+    static final int LOOT_SLOT = 14;
+    static final int TRIGGERS_SLOT = 15;
+    static final int CHECKPOINTS_SLOT = 16;
 
-    private static final int SAVE_SLOT = 39;
-    private static final int CANCEL_SLOT = 41;
+    static final int SAVE_SLOT = 39;
+    static final int CANCEL_SLOT = 41;
 
     private final DungeonEditorSession session;
 
     public DungeonEditorHubGUI(Player player, DungeonEditorSession session) {
-        super(player, ComponentUtils.parse(session.chatPromptManager.lang()
-                .raw("gui.editor.hub.title", "id", session.original.id())), SIZE);
+        super(player, DungeonsMenus.title(ID, ComponentUtils.parse(session.chatPromptManager.lang()
+                .raw("gui.editor.hub.title", "id", session.original.id()))), SIZE);
         this.session = session;
     }
 
@@ -51,30 +53,30 @@ public class DungeonEditorHubGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, DungeonsMenus.filler());
         }
 
         setItem(PREVIEW_SLOT, previewIcon());
 
         var lang = session.chatPromptManager.lang();
 
-        setItem(INFO_SLOT, categoryButton(Material.NAME_TAG, lang.raw("gui.editor.hub.info.name"),
-                lang.raw("gui.editor.hub.info.description")));
-        setItem(REGION_SLOT, categoryButton(Material.MAP, lang.raw("gui.editor.hub.region.name"),
-                lang.raw("gui.editor.hub.region.description")));
-        setItem(ROOMS_SLOT, categoryButton(Material.OAK_DOOR, lang.raw("gui.editor.hub.rooms.name"),
-                lang.raw("gui.editor.hub.rooms.description")));
-        setItem(DIFFICULTIES_SLOT, categoryButton(Material.NETHER_STAR, lang.raw("gui.editor.hub.difficulties.name"),
-                lang.raw("gui.editor.hub.difficulties.description")));
-        setItem(LOOT_SLOT, categoryButton(Material.CHEST, lang.raw("gui.editor.hub.loot.name"),
-                lang.raw("gui.editor.hub.loot.description")));
-        setItem(TRIGGERS_SLOT, categoryButton(Material.COMPARATOR, lang.raw("gui.editor.hub.triggers.name"),
-                lang.raw("gui.editor.hub.triggers.description")));
-        setItem(CHECKPOINTS_SLOT, categoryButton(Material.RESPAWN_ANCHOR, lang.raw("gui.editor.hub.checkpoints.name"),
-                lang.raw("gui.editor.hub.checkpoints.description")));
+        setItem(INFO_SLOT, DungeonsMenus.button(categoryButton(Material.NAME_TAG,
+                lang.raw("gui.editor.hub.info.name"), lang.raw("gui.editor.hub.info.description"))));
+        setItem(REGION_SLOT, DungeonsMenus.button(categoryButton(Material.MAP,
+                lang.raw("gui.editor.hub.region.name"), lang.raw("gui.editor.hub.region.description"))));
+        setItem(ROOMS_SLOT, DungeonsMenus.button(categoryButton(Material.OAK_DOOR,
+                lang.raw("gui.editor.hub.rooms.name"), lang.raw("gui.editor.hub.rooms.description"))));
+        setItem(DIFFICULTIES_SLOT, DungeonsMenus.button(categoryButton(Material.NETHER_STAR,
+                lang.raw("gui.editor.hub.difficulties.name"), lang.raw("gui.editor.hub.difficulties.description"))));
+        setItem(LOOT_SLOT, DungeonsMenus.button(categoryButton(Material.CHEST,
+                lang.raw("gui.editor.hub.loot.name"), lang.raw("gui.editor.hub.loot.description"))));
+        setItem(TRIGGERS_SLOT, DungeonsMenus.button(categoryButton(Material.COMPARATOR,
+                lang.raw("gui.editor.hub.triggers.name"), lang.raw("gui.editor.hub.triggers.description"))));
+        setItem(CHECKPOINTS_SLOT, DungeonsMenus.button(categoryButton(Material.RESPAWN_ANCHOR,
+                lang.raw("gui.editor.hub.checkpoints.name"), lang.raw("gui.editor.hub.checkpoints.description"))));
 
-        setItem(SAVE_SLOT, ItemBuilder.createConfirmButton(lang.raw("gui.common.save")));
-        setItem(CANCEL_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.cancel")));
+        setItem(SAVE_SLOT, DungeonsMenus.button(ItemBuilder.createConfirmButton(lang.raw("gui.common.save"))));
+        setItem(CANCEL_SLOT, DungeonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.cancel"))));
     }
 
     private ItemStack previewIcon() {

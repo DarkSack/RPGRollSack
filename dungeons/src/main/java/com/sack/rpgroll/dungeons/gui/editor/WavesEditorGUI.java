@@ -6,6 +6,7 @@ import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.util.ComponentUtils;
 import com.sack.rpgroll.dungeons.core.DungeonWave;
 import com.sack.rpgroll.dungeons.core.DungeonWaveMob;
+import com.sack.rpgroll.dungeons.gui.DungeonsMenus;
 import com.sack.rpgroll.util.DurationParser;
 
 import net.kyori.adventure.text.Component;
@@ -27,9 +28,10 @@ import java.util.List;
  */
 public class WavesEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int ADD_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "waves";
+    static final int SIZE = 45;
+    static final int ADD_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final DungeonEditorSession session;
     private final List<DungeonWave> waves;
@@ -37,7 +39,8 @@ public class WavesEditorGUI extends InventoryGUI {
     private final LangManager lang;
 
     public WavesEditorGUI(Player player, DungeonEditorSession session, List<DungeonWave> waves, Runnable onBack) {
-        super(player, ComponentUtils.parse(session.chatPromptManager.lang().raw("gui.editor.waves.title")), SIZE);
+        super(player, DungeonsMenus.title(ID, ComponentUtils.parse(session.chatPromptManager.lang()
+                .raw("gui.editor.waves.title"))), SIZE);
         this.session = session;
         this.waves = waves;
         this.onBack = onBack;
@@ -50,7 +53,7 @@ public class WavesEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, DungeonsMenus.filler());
         }
 
         for (int i = 0; i < waves.size() && i < 36; i++) {
@@ -72,12 +75,12 @@ public class WavesEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, DungeonsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.waves.add")))
                 .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.editor.waves.format_hint"), NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, DungeonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override

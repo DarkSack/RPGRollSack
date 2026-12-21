@@ -1,0 +1,10 @@
+id: boar
+environment: NORMAL
+biomes: [forest, birch_forest, old_growth_birch_forest, dark_forest]
+chance: 0.03                    # por cada aparición natural de ese mundo
+variant: boar
+place: SURFACE                 # SURFACE, CAVE, WATER o AIR; el bioma se mira donde nace
+group: [1, 3]
+radius: 24
+min-player-distance: 24
+enabled: true

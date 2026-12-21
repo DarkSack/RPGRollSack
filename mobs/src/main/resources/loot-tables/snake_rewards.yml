@@ -1,0 +1,14 @@
+id: snake_rewards
+entries:
+  - type: ITEM
+    reference: mobs_snake_skin
+    fallback: LEATHER
+    amount-min: 1
+    amount-max: 1
+    chance: 60
+  - type: ITEM
+    reference: mobs_venom_gland
+    fallback: SPIDER_EYE
+    amount-min: 1
+    amount-max: 1
+    chance: 40

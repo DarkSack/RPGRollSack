@@ -111,8 +111,8 @@ class FaunaReplaceTest {
         try (MockedStatic<SpawnContextFactory> biomes = mockStatic(SpawnContextFactory.class)) {
             engine.onSpawned(event);
         }
-        // El radio solo se mira al buscar sitio.
-        verify(hostile).radius();
-        verify(animal, never()).radius();
+        // Cuántas nacen solo se mira al crearlas.
+        verify(hostile).groupMin();
+        verify(animal, never()).groupMin();
     }
 }

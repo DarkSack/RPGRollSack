@@ -1,0 +1,10 @@
+id: snake
+environment: NORMAL
+biomes: [jungle, sparse_jungle, bamboo_jungle, swamp, desert]
+chance: 0.02                    # por cada aparición natural de ese mundo
+variant: snake
+place: SURFACE                 # SURFACE, CAVE, WATER o AIR; el bioma se mira donde nace
+group: 1
+radius: 24
+min-player-distance: 24
+enabled: true

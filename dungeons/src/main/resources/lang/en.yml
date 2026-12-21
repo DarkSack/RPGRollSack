@@ -444,7 +444,7 @@ gui:
     triggers:
       title: "&6Triggers: {id}"
     checkpointsrevive:
-      title: "&6Checkpoints/Revive: {id}"
+      title: "&6Checkpoints: {id}"
       mode: "&eOn party wipe: {value}"
       shared_lives:
         label: "&eShared life pool: {value}"

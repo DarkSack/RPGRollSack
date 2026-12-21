@@ -1,5 +1,6 @@
 package com.sack.rpgroll.mobs.overhaul.behavior;
 
+import com.destroystokyo.paper.event.entity.EntityZapEvent;
 import com.sack.rpgroll.mobs.overhaul.variant.Forbid;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime;
@@ -91,6 +92,12 @@ public final class Restrictions implements Listener {
         if (event.getTransformReason() != TransformReason.SPLIT) {
             cut(event.getEntity(), Forbid.TRANSFORM, event);
         }
+    }
+
+    /** El rayo sobre un cerdo o un aldeano: hereda del anterior, pero con su propia lista de oyentes. */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onZap(EntityZapEvent event) {
+        cut(event.getEntity(), Forbid.TRANSFORM, event);
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)

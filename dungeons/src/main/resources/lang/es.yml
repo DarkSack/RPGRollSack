@@ -444,7 +444,7 @@ gui:
     triggers:
       title: "&6Triggers: {id}"
     checkpointsrevive:
-      title: "&6Checkpoints/Revivir: {id}"
+      title: "&6Checkpoints: {id}"
       mode: "&eAl perder el grupo: {value}"
       shared_lives:
         label: "&eVida compartida: {value}"

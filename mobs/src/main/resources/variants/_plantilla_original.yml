@@ -1,0 +1,50 @@
+# PLANTILLA: los archivos que empiezan por "_" no se cargan. Copia este a variants/original/<tu_id>.yml, cámbialo y usa
+# /mobadmin reload. /mobadmin overhaul validate dice qué está mal escrito.
+#
+# Una criatura propia: usa la IA de una vanilla, pero no la sustituye ni se comporta como ella. Tiene que llevar modelo
+# (sin FreeMinecraftModels no aparece) y una regla en spawn-rules/ que diga dónde sale.
+
+id: mi_ibice                    # único; para traducir el nombre: overhaul.variant.<id>.name en lang/
+original: true
+entity: GOAT                    # la que le presta la IA: cómo anda, nada o vuela, y si ataca
+family: mi_ibice                # cuenta aparte en el tope por especie (performance.yml → originals)
+display-name: "&6Íbice"
+
+conditions:                     # se miran donde va a nacer
+  hour: 6-18
+  nearby-blocks: [STONE, GRAVEL]
+
+stats:
+  max_health: 12
+traits: [flee]                  # traits/: flee y fly_away huyen; night_watch avisa de los hostiles
+remove-goals: [tempt, breed]    # lo que su base haría y ella no; nombres de VanillaGoal de Paper
+forbid: []                      # PICK_UP_ITEMS, BURN_IN_DAY, TRANSFORM, TARGET_NON_PLAYERS…
+abilities: []                   # archivos de behaviors/
+
+sounds:                         # los suyos; su base calla. El que falte no suena
+  ambient: entity.goat.ambient
+  hurt: entity.goat.hurt
+  death: entity.goat.death
+  every: 20                     # cada cuántos segundos, de media, suena ambient
+  volume: 1
+  pitch: 0.8
+
+# loot-table: mi_botin          # archivo de loot-tables/. El de su base no lo suelta nunca
+
+model:
+  id: mi_ibice                  # models/mi_ibice.bbmodel, con idle, walk, attack y death
+
+bestiary:
+  rarity: uncommon
+
+# Y en spawn-rules/mi_ibice.yml:
+#
+#   id: mi_ibice
+#   environment: NORMAL
+#   biomes: [windswept_hills]
+#   chance: 0.03                # por cada aparición natural de ese mundo
+#   variant: mi_ibice
+#   place: SURFACE              # SURFACE, CAVE, WATER o AIR
+#   group: [2, 4]
+#   radius: 24
+#   min-player-distance: 24

@@ -12,6 +12,7 @@ final class VariantState {
     private final Set<String> running = new HashSet<>();
     private long lastPeriodic;
     private long lastShield;
+    private long nextAmbient;
 
     boolean onCooldown(String skillId, long cooldownMillis, long now) {
         Long last = cooldowns.get(skillId);
@@ -37,6 +38,15 @@ final class VariantState {
 
     void markPeriodic(long now) {
         lastPeriodic = now;
+    }
+
+    /** ¿Toca el sonido de ambiente? El siguiente, entre la mitad y vez y media de {@code everyMillis}. */
+    boolean ambientDue(long everyMillis, long now, double roll) {
+        boolean due = nextAmbient != 0 && now >= nextAmbient;
+        if (due || nextAmbient == 0) {
+            nextAmbient = now + (long) (everyMillis * (0.5 + roll));
+        }
+        return due;
     }
 
     long lastShield() {

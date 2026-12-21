@@ -76,9 +76,18 @@ public record VariantDefinition(
                 bestiaryRarity, warnings, VariantRules.NONE);
     }
 
+    /** Criatura propia, que no sustituye a ninguna. */
+    public boolean original() {
+        return rules.original();
+    }
+
+    public VariantGroup group() {
+        return original() ? VariantGroup.ORIGINAL : fauna(entityType) ? VariantGroup.FAUNA : VariantGroup.HOSTILE;
+    }
+
     /** De un animal u otra criatura pacífica: la gobierna {@code overhaul.fauna} y gasta sus propios topes. */
     public boolean fauna() {
-        return fauna(entityType);
+        return group() == VariantGroup.FAUNA;
     }
 
     /** Todo lo vivo que el juego no cuenta como enemigo; un tipo desconocido, no. */

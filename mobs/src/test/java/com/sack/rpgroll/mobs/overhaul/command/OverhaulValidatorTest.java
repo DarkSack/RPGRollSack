@@ -193,4 +193,56 @@ class OverhaulValidatorTest {
     void variantsThatDoNotHideAreFine() {
         assertEquals(List.of(), hides(""));
     }
+
+    private static final String DEER = "id: deer\nentity: COW\noriginal: true\n";
+
+    private static List<String> originals(String yaml, String... usedByRules) {
+        return OverhaulValidator.validateOriginals(List.of(variant(yaml)), Set.of(usedByRules));
+    }
+
+    @Test
+    void aCompleteOriginalIsFine() {
+        assertEquals(List.of(), originals(DEER + "model: {id: rpgroll_deer}", "deer"));
+        assertEquals(List.of(), originals(BASE));
+    }
+
+    @Test
+    void anOriginalWithoutModelNeverAppears() {
+        List<String> problems = originals(DEER, "deer");
+        assertEquals(1, problems.size());
+        assertTrue(problems.get(0).contains("model.id"));
+    }
+
+    @Test
+    void anOriginalDoesNotReplace() {
+        List<String> problems = originals(DEER + "model: {id: m}\nspawn: {replacement_chance: 0.2}", "deer");
+        assertEquals(1, problems.size());
+        assertTrue(problems.get(0).contains("replacement_chance"));
+    }
+
+    @Test
+    void anOriginalNeedsARule() {
+        List<String> problems = originals(DEER + "model: {id: m}");
+        assertEquals(1, problems.size());
+        assertTrue(problems.get(0).contains("spawn-rules"));
+    }
+
+    @Test
+    void unknownGoalWarns() {
+        List<String> problems = originals(DEER + "model: {id: m}\nremove-goals: [tempt, bailar]", "deer");
+        assertEquals(1, problems.size());
+        assertTrue(problems.get(0).contains("bailar"));
+        assertEquals(1, originals(BASE + "remove-goals: [tempt]").size());
+        assertEquals(1, originals(DEER + "model: {id: m}\nlast-goals: [random_swimming, bailar]", "deer").size());
+        assertEquals(1, originals(BASE + "last-goals: [random_swimming]").size());
+    }
+
+    @Test
+    void unknownSoundWarns() {
+        VariantDefinition deer = variant(DEER + "sounds: {ambient: entity.goat.ambient, hurt: entity.ciervo.ay, "
+                + "death: \"mi_pack:ciervo\"}");
+        List<String> problems = OverhaulValidator.validateSounds(List.of(deer), "entity.goat.ambient"::equals);
+        assertEquals(1, problems.size());
+        assertTrue(problems.get(0).contains("entity.ciervo.ay"));
+    }
 }

@@ -1,0 +1,24 @@
+id: raccoon
+original: true                  # criatura propia. Sale por spawn-rules/raccoon.yml
+entity: FOX                     # la que le presta la IA, pero no es un zorro
+family: raccoon
+display-name: "&7Mapache"
+conditions:
+  hour: 18-5
+  nearby-blocks: [GRASS_BLOCK, PODZOL, COARSE_DIRT]
+stats:
+  max_health: 10
+forbid: [TARGET_NON_PLAYERS]          # no va a por las gallinas; recoger del suelo, sí
+remove-goals: [nearest_attackable, fox_breed, fox_follow_parent, fox_defend_trusted]
+sounds:
+  ambient: entity.fox.sniff
+  hurt: entity.fox.hurt
+  death: entity.fox.death
+  every: 14
+  volume: 0.9
+  pitch: 1.2
+loot-table: raccoon_rewards
+model:
+  id: rpgroll_raccoon
+bestiary:
+  rarity: common

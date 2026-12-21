@@ -1,0 +1,10 @@
+id: void_moth
+environment: THE_END
+biomes: [end_highlands, end_midlands, end_barrens, small_end_islands]
+chance: 0.02                    # por cada aparición natural de ese mundo
+variant: void_moth
+place: AIR                     # SURFACE, CAVE, WATER o AIR; el bioma se mira donde nace
+group: [1, 2]
+radius: 24
+min-player-distance: 24
+enabled: true

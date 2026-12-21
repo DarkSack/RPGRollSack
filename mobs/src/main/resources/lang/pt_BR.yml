@@ -629,7 +629,127 @@ overhaul:
     ash_fox:
       name: "&7Raposa-cinza"
       hint: "Em bosques e taigas nevadas; máscara escura e pelagem de cinza."
+    deer:
+      name: "&6Cervo"
+      hint: "Em florestas e taigas, em grupo; se te vê de pé, foge."
+    crocodile:
+      name: "&2Crocodilo"
+      hint: "Em pântanos e manguezais, debaixo d’água; cuidado na margem."
+    owl:
+      name: "&6Coruja"
+      hint: "À noite na taiga e na floresta escura; se pia agudo, há algo por perto."
+    boar:
+      name: "&6Javali"
+      hint: "Nas florestas, sozinho ou em vara; não encoste ou ele investe."
+    raccoon:
+      name: "&7Guaxinim"
+      hint: "À noite nas florestas; leva o que você deixa no chão e solta ao morrer."
+    crow:
+      name: "&8Corvo"
+      hint: "Nas planícies e no jardim pálido, em bando; levanta voo se você chega perto."
+    eagle:
+      name: "&6Águia"
+      hint: "De dia sobre as montanhas; suas penas são as maiores."
+    bear:
+      name: "&6Urso-pardo"
+      hint: "Em taigas e florestas; não procura briga, mas ninguém bate mais forte."
+    puma:
+      name: "&6Puma"
+      hint: "Em savanas e colinas ventosas; caça ovelhas e coelhos sem dono, e você só se encostar nela."
+    snake:
+      name: "&2Serpente"
+      hint: "Em selvas, pântanos e desertos; pouca vida, mas a picada envenena."
+    scorpion:
+      name: "&eEscorpião"
+      hint: "À noite em desertos e terras áridas; o ferrão envenena e deixa lento."
+    shark:
+      name: "&3Tubarão"
+      hint: "Nos oceanos profundos; ignora você até levar um golpe."
+    jellyfish:
+      name: "&dÁgua-viva"
+      hint: "Nos oceanos temperados; queima quem a golpeia de perto."
+    crab:
+      name: "&cCaranguejo"
+      hint: "Nas praias; pouca coisa, mas boa comida."
+    butterfly:
+      name: "&6Borboleta"
+      hint: "De dia entre as flores de prados, cerejeiras e florestas floridas."
+    firefly:
+      name: "&eVaga-lumes"
+      hint: "À noite em pântanos e manguezais; um enxame de luzes que não ilumina o chão."
+    beetle:
+      name: "&aBesouro"
+      hint: "Em florestas e selvas, pelo chão; sua carapaça furta-cor serve de ingrediente."
+    moss_stag:
+      name: "&aCervo de musgo"
+      hint: "Nas cavernas exuberantes, bem de vez em quando; bagas luminosas crescem na galhada."
+    ember_lizard:
+      name: "&6Lagarto de brasas"
+      hint: "Nos deltas de basalto; anda sobre a lava como você sobre a grama."
+    void_moth:
+      name: "&5Mariposa do vazio"
+      hint: "Nas ilhas externas do End; deixa um rastro de pó violeta."
   material:
+    mobs_venison:
+      name: "&fCarne de cervo crua"
+    mobs_antler:
+      name: "&fGalhada de cervo"
+    mobs_crocodile_hide:
+      name: "&fCouro de crocodilo"
+    mobs_crocodile_tooth:
+      name: "&fDente de crocodilo"
+    mobs_owl_feather:
+      name: "&fPena de coruja"
+    mobs_boar_meat:
+      name: "&fCarne de javali crua"
+    mobs_boar_tusk:
+      name: "&fPresa de javali"
+    mobs_raccoon_tail:
+      name: "&fCauda de guaxinim"
+    mobs_crow_feather:
+      name: "&fPena de corvo"
+    mobs_eagle_feather:
+      name: "&fPena de águia"
+    mobs_bear_pelt:
+      name: "&fPele de urso"
+    mobs_bear_claw:
+      name: "&fGarra de urso"
+    mobs_puma_pelt:
+      name: "&fPele de puma"
+    mobs_puma_fang:
+      name: "&fPresa de puma"
+    mobs_snake_skin:
+      name: "&fPele de serpente"
+    mobs_venom_gland:
+      name: "&fGlândula de veneno"
+    mobs_scorpion_sting:
+      name: "&fFerrão de escorpião"
+    mobs_chitin:
+      name: "&fQuitina"
+    mobs_shark_tooth:
+      name: "&fDente de tubarão"
+    mobs_shark_fin:
+      name: "&fBarbatana de tubarão"
+    mobs_jellyfish_gel:
+      name: "&fGelatina de água-viva"
+    mobs_crab_meat:
+      name: "&fCarne de caranguejo"
+    mobs_crab_shell:
+      name: "&fCasca de caranguejo"
+    mobs_butterfly_wing:
+      name: "&fAsa de borboleta"
+    mobs_firefly_lantern:
+      name: "&fLuz de vaga-lume"
+    mobs_beetle_shell:
+      name: "&fÉlitro furta-cor"
+    mobs_moss_antler:
+      name: "&fGalhada de musgo"
+    mobs_glowing_berry:
+      name: "&fBaga da galhada"
+    mobs_ember_scale:
+      name: "&fEscama de brasas"
+    mobs_end_dust:
+      name: "&fPó do End"
     mobs_long_hair:
       name: "&fPelo longo"
     mobs_spiral_horn:
@@ -709,6 +829,7 @@ overhaul:
     variants_header: "&6=== Variantes ({count}) ==="
     variants_entry: "&7 - &f{id} &8({entity}, {family}) &7{chance} &8{rarity}"
     spawn_success: "&aVariante {name}&a invocada."
+    spawn_needs_model: "&cNão foi possível invocar {id}: falta o modelo. Verifique se o FreeMinecraftModels está instalado e terminou de iniciar."
     validate_ok: "&a✔ Overhaul sem problemas ({variants} variantes, {behaviors} comportamentos, {loot} tabelas)."
     validate_header: "&c{count} problemas:"
     validate_entry: "&7 - &f{problem}"

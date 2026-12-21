@@ -1,0 +1,26 @@
+id: jellyfish
+original: true                  # criatura propia. Sale por spawn-rules/jellyfish.yml
+entity: SQUID                   # la que le presta la IA, pero no es un calamar
+family: jellyfish
+display-name: "&dMedusa"
+stats:
+  max_health: 8
+  scale: 0.9
+remove-goals: [squid_flee]
+sounds:
+  hurt: block.honey_block.hit
+  death: block.honey_block.break
+  volume: 1.0
+  pitch: 1.2
+skills:
+  - id: urticaria
+    trigger: DAMAGED
+    cooldown: 1
+    actions:
+      - {type: SOUND, sound: ENTITY_PUFFER_FISH_STING, volume: 1.0, pitch: 1.4}
+      - {type: POTION_AREA, effect: POISON, amplifier: 0, duration: 60, radius: 3}
+loot-table: jellyfish_rewards
+model:
+  id: rpgroll_jellyfish
+bestiary:
+  rarity: common

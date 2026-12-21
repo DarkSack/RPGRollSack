@@ -629,7 +629,127 @@ overhaul:
     ash_fox:
       name: "&7Ashen Fox"
       hint: "In groves and snowy taigas; dark mask and ashen coat."
+    deer:
+      name: "&6Deer"
+      hint: "In forests and taigas, in small herds; it runs if it sees you standing."
+    crocodile:
+      name: "&2Crocodile"
+      hint: "In swamps and mangroves, underwater; mind the shore."
+    owl:
+      name: "&6Owl"
+      hint: "At night in taigas and dark forests; a high hoot means something is near."
+    boar:
+      name: "&6Boar"
+      hint: "In forests, alone or in a sounder; leave it alone or it will charge."
+    raccoon:
+      name: "&7Raccoon"
+      hint: "At night in forests; it takes what you leave on the ground and drops it when it dies."
+    crow:
+      name: "&8Crow"
+      hint: "On plains and in pale gardens, in flocks; it takes off if you come close."
+    eagle:
+      name: "&6Eagle"
+      hint: "By day above the mountains; its feathers are the largest."
+    bear:
+      name: "&6Brown Bear"
+      hint: "In taigas and forests; it does not look for a fight, but nothing hits harder."
+    puma:
+      name: "&6Puma"
+      hint: "In savannas and windswept hills; it hunts wild sheep and rabbits, and you only if you touch it."
+    snake:
+      name: "&2Snake"
+      hint: "In jungles, swamps and deserts; little health, but its bite is venomous."
+    scorpion:
+      name: "&eScorpion"
+      hint: "At night in deserts and badlands; its sting poisons and slows you."
+    shark:
+      name: "&3Shark"
+      hint: "In deep oceans; it ignores you until you hit it."
+    jellyfish:
+      name: "&dJellyfish"
+      hint: "In warm and temperate oceans; it stings whoever hits it up close."
+    crab:
+      name: "&cCrab"
+      hint: "On beaches; not much of it, but good food."
+    butterfly:
+      name: "&6Butterfly"
+      hint: "By day among the flowers of meadows, cherry groves and flower forests."
+    firefly:
+      name: "&eFireflies"
+      hint: "At night in swamps and mangroves; a swarm of lights that does not light the ground."
+    beetle:
+      name: "&aBeetle"
+      hint: "In forests and jungles, on the ground; its iridescent shell is an ingredient."
+    moss_stag:
+      name: "&aMoss Stag"
+      hint: "In lush caves, once in a long while; glow berries grow on its antlers."
+    ember_lizard:
+      name: "&6Ember Lizard"
+      hint: "In basalt deltas; it walks on lava as you walk on grass."
+    void_moth:
+      name: "&5Void Moth"
+      hint: "On the outer End islands; it leaves a trail of violet dust."
   material:
+    mobs_venison:
+      name: "&fRaw Venison"
+    mobs_antler:
+      name: "&fDeer Antler"
+    mobs_crocodile_hide:
+      name: "&fCrocodile Hide"
+    mobs_crocodile_tooth:
+      name: "&fCrocodile Tooth"
+    mobs_owl_feather:
+      name: "&fOwl Feather"
+    mobs_boar_meat:
+      name: "&fRaw Boar Meat"
+    mobs_boar_tusk:
+      name: "&fBoar Tusk"
+    mobs_raccoon_tail:
+      name: "&fRaccoon Tail"
+    mobs_crow_feather:
+      name: "&fCrow Feather"
+    mobs_eagle_feather:
+      name: "&fEagle Feather"
+    mobs_bear_pelt:
+      name: "&fBear Pelt"
+    mobs_bear_claw:
+      name: "&fBear Claw"
+    mobs_puma_pelt:
+      name: "&fPuma Pelt"
+    mobs_puma_fang:
+      name: "&fPuma Fang"
+    mobs_snake_skin:
+      name: "&fSnake Skin"
+    mobs_venom_gland:
+      name: "&fVenom Gland"
+    mobs_scorpion_sting:
+      name: "&fScorpion Sting"
+    mobs_chitin:
+      name: "&fChitin"
+    mobs_shark_tooth:
+      name: "&fShark Tooth"
+    mobs_shark_fin:
+      name: "&fShark Fin"
+    mobs_jellyfish_gel:
+      name: "&fJellyfish Gel"
+    mobs_crab_meat:
+      name: "&fCrab Meat"
+    mobs_crab_shell:
+      name: "&fCrab Shell"
+    mobs_butterfly_wing:
+      name: "&fButterfly Wing"
+    mobs_firefly_lantern:
+      name: "&fFirefly Light"
+    mobs_beetle_shell:
+      name: "&fIridescent Wing Case"
+    mobs_moss_antler:
+      name: "&fMoss Antler"
+    mobs_glowing_berry:
+      name: "&fAntler Berry"
+    mobs_ember_scale:
+      name: "&fEmber Scale"
+    mobs_end_dust:
+      name: "&fEnd Dust"
     mobs_long_hair:
       name: "&fLong Hair"
     mobs_spiral_horn:
@@ -709,6 +829,7 @@ overhaul:
     variants_header: "&6=== Variants ({count}) ==="
     variants_entry: "&7 - &f{id} &8({entity}, {family}) &7{chance} &8{rarity}"
     spawn_success: "&aVariant {name}&a summoned."
+    spawn_needs_model: "&cCouldn't summon {id}: its model is missing. Check that FreeMinecraftModels is installed and has finished starting up."
     validate_ok: "&a✔ Overhaul has no problems ({variants} variants, {behaviors} behaviors, {loot} tables)."
     validate_header: "&c{count} problems:"
     validate_entry: "&7 - &f{problem}"

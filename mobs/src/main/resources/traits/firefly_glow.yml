@@ -1,0 +1,5 @@
+# Deja lucecitas al volar.
+id: firefly_glow
+trail:
+  particle: FIREFLY
+  count: 2

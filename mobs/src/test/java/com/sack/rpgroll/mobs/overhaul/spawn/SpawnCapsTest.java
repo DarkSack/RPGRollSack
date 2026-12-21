@@ -1,5 +1,7 @@
 package com.sack.rpgroll.mobs.overhaul.spawn;
 
+import com.sack.rpgroll.mobs.overhaul.variant.VariantGroup;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
@@ -42,11 +44,11 @@ class SpawnCapsTest {
         SpawnCaps caps = new SpawnCaps(PerformanceSettings.DEFAULTS);
         UUID player = UUID.randomUUID();
         for (int i = 0; i < 8; i++) {
-            assertTrue(caps.allows(true, 5L, "world", "cow", player));
-            caps.add(UUID.randomUUID(), true, 5L, "world", "cow", player);
+            assertTrue(caps.allows(VariantGroup.FAUNA, 5L, "world", "cow", player));
+            caps.add(UUID.randomUUID(), VariantGroup.FAUNA, 5L, "world", "cow", player);
         }
-        assertFalse(caps.allows(true, 5L, "world", "cow", player));
-        assertTrue(caps.allows(false, 5L, "world", "creeper", player));
+        assertFalse(caps.allows(VariantGroup.FAUNA, 5L, "world", "cow", player));
+        assertTrue(caps.allows(VariantGroup.HOSTILE, 5L, "world", "creeper", player));
         assertEquals(8, caps.count("world", "cow"));
     }
 
@@ -55,25 +57,25 @@ class SpawnCapsTest {
         SpawnCaps caps = new SpawnCaps(settings(1, 12));
         UUID cow = UUID.randomUUID();
         UUID creeper = UUID.randomUUID();
-        caps.add(cow, true, 5L, "world", "cow", null);
-        caps.add(creeper, false, 5L, "world", "creeper", null);
+        caps.add(cow, VariantGroup.FAUNA, 5L, "world", "cow", null);
+        caps.add(creeper, VariantGroup.HOSTILE, 5L, "world", "creeper", null);
         caps.remove(cow);
-        assertFalse(caps.allows(false, 5L, "world", "creeper", null));
+        assertFalse(caps.allows(VariantGroup.HOSTILE, 5L, "world", "creeper", null));
         caps.remove(creeper);
-        assertTrue(caps.allows(false, 5L, "world", "creeper", null));
+        assertTrue(caps.allows(VariantGroup.HOSTILE, 5L, "world", "creeper", null));
     }
 
     @Test
     void moveChunkKeepsTheGroup() {
         SpawnCaps caps = new SpawnCaps(settings(1, 12));
         UUID cow = UUID.randomUUID();
-        caps.add(cow, true, 5L, "world", "cow", null);
+        caps.add(cow, VariantGroup.FAUNA, 5L, "world", "cow", null);
         caps.moveChunk(cow, 6L);
-        assertTrue(caps.allows(false, 6L, "world", "creeper", null));
+        assertTrue(caps.allows(VariantGroup.HOSTILE, 6L, "world", "creeper", null));
         for (int i = 0; i < 7; i++) {
-            caps.add(UUID.randomUUID(), true, 6L, "world", "cow", null);
+            caps.add(UUID.randomUUID(), VariantGroup.FAUNA, 6L, "world", "cow", null);
         }
-        assertFalse(caps.allows(true, 6L, "world", "cow", null));
+        assertFalse(caps.allows(VariantGroup.FAUNA, 6L, "world", "cow", null));
     }
 
     @Test
@@ -94,5 +96,18 @@ class SpawnCapsTest {
         caps.moveChunk(id, 6L);
         assertTrue(caps.allows(5L, "world", "creeper", null));
         assertFalse(caps.allows(6L, "world", "creeper", null));
+    }
+
+    @Test
+    void aFullHerdOfOriginalsLeavesRoomForTheRest() {
+        SpawnCaps caps = new SpawnCaps(PerformanceSettings.DEFAULTS);
+        UUID player = UUID.randomUUID();
+        for (int i = 0; i < 4; i++) {
+            assertTrue(caps.allows(VariantGroup.ORIGINAL, 5L, "world", "deer", player));
+            caps.add(UUID.randomUUID(), VariantGroup.ORIGINAL, 5L, "world", "deer", player);
+        }
+        assertFalse(caps.allows(VariantGroup.ORIGINAL, 5L, "world", "deer", player));
+        assertTrue(caps.allows(VariantGroup.FAUNA, 5L, "world", "cow", player));
+        assertTrue(caps.allows(VariantGroup.HOSTILE, 5L, "world", "creeper", player));
     }
 }

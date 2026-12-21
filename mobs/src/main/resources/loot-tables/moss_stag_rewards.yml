@@ -1,0 +1,14 @@
+id: moss_stag_rewards
+entries:
+  - type: ITEM
+    reference: mobs_moss_antler
+    fallback: MOSS_BLOCK
+    amount-min: 1
+    amount-max: 2
+    chance: 100
+  - type: ITEM
+    reference: mobs_glowing_berry
+    fallback: GLOW_BERRIES
+    amount-min: 1
+    amount-max: 3
+    chance: 75

@@ -137,6 +137,7 @@ public final class VariantApplier {
         stripHook.accept(entity);
         entity.getPersistentDataContainer().remove(variantKey);
         entity.getPersistentDataContainer().remove(skinKey);
+        Originals.forget(entity);
         EntityReskinService.remove(entity);
         ModelsIntegration.remove(entity);
     }
@@ -189,7 +190,7 @@ public final class VariantApplier {
         return attribute(name) != null;
     }
 
-    private static AttributeInstance instance(LivingEntity entity, String name) {
+    static AttributeInstance instance(LivingEntity entity, String name) {
         Attribute attribute = attribute(name);
         return attribute == null ? null : entity.getAttribute(attribute);
     }

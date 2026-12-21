@@ -1,0 +1,21 @@
+id: crow
+original: true                  # criatura propia. Sale por spawn-rules/crow.yml
+entity: PARROT                  # la que le presta la IA, pero no es un loro: no se doma
+family: crow
+display-name: "&8Cuervo"
+stats:
+  max_health: 6
+traits: [fly_away]
+remove-goals: [follow_mob, follow_owner, parrot_land_on_owners_shoulder]
+sounds:
+  ambient: entity.parrot.ambient
+  hurt: entity.parrot.hurt
+  death: entity.parrot.death
+  every: 14
+  volume: 0.8
+  pitch: 0.5
+loot-table: crow_rewards
+model:
+  id: rpgroll_crow
+bestiary:
+  rarity: common

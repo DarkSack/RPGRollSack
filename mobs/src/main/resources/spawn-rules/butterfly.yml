@@ -1,0 +1,10 @@
+id: butterfly
+environment: NORMAL
+biomes: [meadow, flower_forest, cherry_grove, sunflower_plains]
+chance: 0.03                    # por cada aparición natural de ese mundo
+variant: butterfly
+place: AIR                     # SURFACE, CAVE, WATER o AIR; el bioma se mira donde nace
+group: [2, 4]
+radius: 24
+min-player-distance: 24
+enabled: true

@@ -1,0 +1,8 @@
+# Vigía: si hay un hostil cerca, avisa.
+id: night_watch
+alarm:
+  distance: 16
+  every-seconds: 6
+  sound: block.note_block.flute
+  volume: 1.5
+  pitch: 1.3

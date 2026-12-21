@@ -6,6 +6,7 @@ import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.util.ComponentUtils;
 import com.sack.rpgroll.dungeons.core.DungeonAction;
 import com.sack.rpgroll.dungeons.core.DungeonTrigger;
+import com.sack.rpgroll.dungeons.gui.DungeonsMenus;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -20,8 +21,9 @@ import java.util.List;
 /** Un botón por {@link DungeonTrigger}, abre la lista de acciones para ese evento (a nivel de toda la dungeon). */
 public class DungeonTriggersEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
-    private static final int BACK_SLOT = 26;
+    static final String ID = "triggers";
+    static final int SIZE = 27;
+    static final int BACK_SLOT = 26;
 
     private final DungeonEditorSession session;
     private final Runnable onBack;
@@ -29,8 +31,8 @@ public class DungeonTriggersEditorGUI extends InventoryGUI {
     private final LangManager lang;
 
     public DungeonTriggersEditorGUI(Player player, DungeonEditorSession session, Runnable onBack) {
-        super(player, ComponentUtils.parse(session.chatPromptManager.lang()
-                .raw("gui.editor.triggers.title", "id", session.original.id())), SIZE);
+        super(player, DungeonsMenus.title(ID, ComponentUtils.parse(session.chatPromptManager.lang()
+                .raw("gui.editor.triggers.title", "id", session.original.id()))), SIZE);
         this.session = session;
         this.onBack = onBack;
         this.triggers = List.of(DungeonTrigger.values());
@@ -43,7 +45,7 @@ public class DungeonTriggersEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, DungeonsMenus.filler());
         }
 
         for (int i = 0; i < triggers.size(); i++) {
@@ -57,7 +59,7 @@ public class DungeonTriggersEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, DungeonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override

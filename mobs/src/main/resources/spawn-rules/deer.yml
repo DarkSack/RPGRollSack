@@ -1,0 +1,10 @@
+id: deer
+environment: NORMAL
+biomes: [forest, flower_forest, birch_forest, old_growth_birch_forest, taiga, old_growth_pine_taiga, old_growth_spruce_taiga]
+chance: 0.03                    # por cada aparición natural de ese mundo
+variant: deer
+place: SURFACE                  # SURFACE, CAVE, WATER o AIR; el bioma se mira donde nace
+group: [2, 4]
+radius: 24
+min-player-distance: 24
+enabled: true

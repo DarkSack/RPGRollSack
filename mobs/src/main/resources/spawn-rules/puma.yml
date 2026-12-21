@@ -1,0 +1,10 @@
+id: puma
+environment: NORMAL
+biomes: [savanna, savanna_plateau, windswept_savanna, windswept_hills, windswept_forest]
+chance: 0.015                   # por cada aparición natural de ese mundo
+variant: puma
+place: SURFACE                 # SURFACE, CAVE, WATER o AIR; el bioma se mira donde nace
+group: 1
+radius: 24
+min-player-distance: 24
+enabled: true

@@ -1,7 +1,9 @@
 package com.sack.rpgroll.mobs.overhaul.command;
 
+import com.sack.rpgroll.mobs.overhaul.spawn.ExtraSpawnRule;
 import com.sack.rpgroll.common.command.Senders;
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.mobs.integration.ModelsIntegration;
 import com.sack.rpgroll.mobs.overhaul.Overhaul;
 import com.sack.rpgroll.mobs.overhaul.spawn.ConditionMatcher;
 import com.sack.rpgroll.mobs.overhaul.spawn.SpawnContext;
@@ -74,7 +76,7 @@ public final class OverhaulCommand {
         lang.send(sender, "overhaul.cmd.variants_header", "count", list.size());
         for (VariantDefinition v : list) {
             lang.send(sender, "overhaul.cmd.variants_entry", "id", v.id(), "entity", v.entityType(),
-                    "family", v.family(), "chance", percent(v.spawn().replacementChance()),
+                    "family", v.family(), "chance", percent(chance(v, overhaul.extraSpawns().getAll())),
                     "rarity", v.bestiaryRarity());
         }
     }
@@ -100,7 +102,7 @@ public final class OverhaulCommand {
         overhaul.spawns().spawnVariant(variant.get(), type, target.getLocation()).ifPresentOrElse(
                 entity -> lang.send(sender, "overhaul.cmd.spawn_success", "name",
                         overhaul.hooks().displayName(variant.get())),
-                () -> lang.send(sender, "command.spawn_failed"));
+                () -> lang.send(sender, whyNot(variant.get()), "id", id));
         return true;
     }
 
@@ -149,6 +151,13 @@ public final class OverhaulCommand {
         problems.addAll(OverhaulValidator.validateReferences(overhaul.variants().written(),
                 SpawnContextFactory::biomeExists, VariantApplier::attributeExists));
 
+        problems.addAll(OverhaulValidator.validateSounds(overhaul.variants().written(), sound -> {
+            NamespacedKey key = NamespacedKey.fromString(sound);
+            return key != null && Registry.SOUNDS.get(key) != null;
+        }));
+        problems.addAll(OverhaulValidator.validateOriginals(overhaul.variants().written(),
+                ids(overhaul.extraSpawns().getAll().stream().map(rule -> rule.variant()))));
+
         for (var rule : overhaul.extraSpawns().getAll()) {
             for (String biome : rule.biomes()) {
                 if (!SpawnContextFactory.biomeExists(biome)) {
@@ -186,7 +195,7 @@ public final class OverhaulCommand {
         VariantDefinition v = found.get();
         lang.send(sender, "overhaul.cmd.rules_header", "id", v.id());
         line(sender, "entity", v.entityType() + " (" + v.family() + ")");
-        line(sender, "replacement_chance", percent(v.spawn().replacementChance()));
+        line(sender, "replacement_chance", percent(chance(v, overhaul.extraSpawns().getAll())));
         line(sender, "reasons", v.spawn().reasons().toString());
         describe(v.conditions()).forEach((key, value) -> line(sender, key, value));
         line(sender, "abilities", v.abilities().toString());
@@ -204,7 +213,11 @@ public final class OverhaulCommand {
         Location at = player.getLocation();
         boolean header = false;
 
-        for (Map.Entry<String, List<VariantDefinition>> entry : overhaul.variants().byType().entrySet()) {
+        Collection<ExtraSpawnRule> rules = overhaul.extraSpawns().getAll();
+        Map<String, List<VariantDefinition>> byType = overhaul.variants().getAll().stream()
+                .collect(Collectors.groupingBy(VariantDefinition::entityType));
+
+        for (Map.Entry<String, List<VariantDefinition>> entry : byType.entrySet()) {
 
             SpawnContext ctx = overhaul.contexts().of(entry.getKey(), "NATURAL", at);
             if (!header) {
@@ -213,10 +226,13 @@ public final class OverhaulCommand {
             }
 
             for (VariantDefinition v : entry.getValue()) {
-                ConditionMatcher.firstFailure(v.conditions(), ctx).ifPresentOrElse(
+                boolean noRule = v.original() && rules.stream().noneMatch(rule -> rule.variant().equals(v.id())
+                        && rule.matches(ctx.world(), ctx.environment(), ctx.biome()));
+                (noRule ? Optional.of("spawn-rules") : ConditionMatcher.firstFailure(v.conditions(), ctx))
+                        .ifPresentOrElse(
                         reason -> lang.send(sender, "overhaul.cmd.here_fail", "id", v.id(), "reason", reason),
                         () -> lang.send(sender, "overhaul.cmd.here_could", "id", v.id(),
-                                "chance", percent(v.spawn().replacementChance())));
+                                "chance", percent(chance(v, rules))));
             }
         }
 
@@ -368,6 +384,19 @@ public final class OverhaulCommand {
 
     private void line(CommandSender sender, String key, String value) {
         lang.send(sender, "overhaul.cmd.rules_line", "key", key, "value", value);
+    }
+
+    /** Por qué no se pudo invocar: una original, casi siempre porque falta su modelo. */
+    static String whyNot(VariantDefinition v) {
+        return v.original() && !ModelsIntegration.canShow(v.model().modelEngineId())
+                ? "overhaul.cmd.spawn_needs_model" : "command.spawn_failed";
+    }
+
+    /** Lo que sale al listar: una original no sustituye a nadie, su probabilidad está en sus reglas. */
+    static double chance(VariantDefinition v, Collection<ExtraSpawnRule> rules) {
+        return !v.original() ? v.spawn().replacementChance() : rules.stream()
+                .filter(rule -> rule.enabled() && rule.variant().equals(v.id()))
+                .mapToDouble(ExtraSpawnRule::chance).max().orElse(0);
     }
 
     private static String percent(double chance) {

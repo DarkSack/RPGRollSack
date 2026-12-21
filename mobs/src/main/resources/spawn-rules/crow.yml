@@ -1,0 +1,10 @@
+id: crow
+environment: NORMAL
+biomes: [plains, sunflower_plains, pale_garden]
+chance: 0.02                    # por cada aparición natural de ese mundo
+variant: crow
+place: AIR                     # SURFACE, CAVE, WATER o AIR; el bioma se mira donde nace
+group: [2, 4]
+radius: 24
+min-player-distance: 24
+enabled: true

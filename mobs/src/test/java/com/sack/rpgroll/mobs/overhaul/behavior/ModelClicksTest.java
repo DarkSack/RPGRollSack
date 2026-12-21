@@ -670,4 +670,67 @@ class ModelClicksTest {
         click(animal(Cow.class, "COW"), true);
         notSpent();
     }
+
+    // ============ Originales ============
+
+    /** Da igual que el clic llegue por el modelo o por la criatura que lo lleva. */
+    @Test
+    void anOriginalIsNotItsBase() {
+        for (Material held : List.of(Material.BUCKET, Material.WHEAT, Material.SADDLE, Material.SHEARS)) {
+            for (boolean onModel : new boolean[] {true, false}) {
+                holding(held, 3);
+                Cow deer = animal(Cow.class, "COW\noriginal: true");
+                when(deer.isBreedItem(hand)).thenReturn(true);
+                PlayerInteractEntityEvent event = click(deer, onModel);
+                notSpent();
+                verify(event).setCancelled(true);
+                verify(deer, never()).setPersistent(true);
+            }
+        }
+        assertEquals(List.of(), called);
+    }
+
+    @Test
+    void anOriginalCanBeLeashedAndStays() {
+        for (boolean onModel : new boolean[] {true, false}) {
+            holding(Material.LEAD, 3);
+            Cow deer = animal(Cow.class, "COW\noriginal: true");
+            when(deer.setLeashHolder(player)).then(call -> {
+                when(deer.isLeashed()).thenReturn(true);
+                return true;
+            });
+            PlayerInteractEntityEvent event = click(deer, onModel);
+            verify(deer).setPersistent(true);
+            verify(event).setCancelled(true);
+        }
+    }
+
+    /** También con la última etiqueta: al gastarla, la mano queda vacía. */
+    @Test
+    void anOriginalCanBeNamedAndStays() {
+        holding(Material.NAME_TAG, 1);
+        doAnswer(call -> when(hand.getType()).thenReturn(Material.AIR)).when(hand).setAmount(0);
+        org.bukkit.inventory.meta.ItemMeta meta = mock(org.bukkit.inventory.meta.ItemMeta.class);
+        net.kyori.adventure.text.Component bambi = net.kyori.adventure.text.Component.text("Bambi");
+        when(meta.displayName()).thenReturn(bambi);
+        when(hand.getItemMeta()).thenReturn(meta);
+        Cow deer = animal(Cow.class, "COW\noriginal: true");
+        doAnswer(call -> {
+            when(deer.customName()).thenReturn(bambi);
+            return null;
+        }).when(deer).customName(bambi);
+        click(deer, true);
+        verify(deer, org.mockito.Mockito.atLeastOnce()).customName(bambi);
+        verify(deer).setPersistent(true);
+    }
+
+    /** Si un plugin de terrenos no deja atarla, no se queda en el mundo. */
+    @Test
+    void aForbiddenLeashDoesNotKeepIt() {
+        forbidden = org.bukkit.event.entity.PlayerLeashEntityEvent.class;
+        holding(Material.LEAD, 3);
+        Cow deer = animal(Cow.class, "COW\noriginal: true");
+        click(deer, true);
+        verify(deer, never()).setPersistent(true);
+    }
 }

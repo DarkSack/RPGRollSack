@@ -1,0 +1,23 @@
+id: bear
+original: true                  # criatura propia. Sale por spawn-rules/bear.yml
+entity: POLAR_BEAR              # la que le presta la IA, pero no es un oso polar
+family: bear
+display-name: "&6Oso pardo"
+conditions:
+  nearby-blocks: [GRASS_BLOCK, PODZOL, COARSE_DIRT, SNOW_BLOCK]
+stats:
+  max_health: 40
+  attack_damage: 8
+remove-goals: [nearest_attackable, polar_bear_attack_players, follow_parent]
+sounds:
+  ambient: entity.polar_bear.ambient
+  hurt: entity.polar_bear.hurt
+  death: entity.polar_bear.death
+  every: 22
+  volume: 1.0
+  pitch: 0.75
+loot-table: bear_rewards
+model:
+  id: rpgroll_bear
+bestiary:
+  rarity: uncommon

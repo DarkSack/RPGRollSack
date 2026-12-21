@@ -8,6 +8,7 @@ import com.sack.rpgroll.dungeons.core.CheckpointMode;
 import com.sack.rpgroll.dungeons.core.DungeonCheckpointPolicy;
 import com.sack.rpgroll.dungeons.core.DungeonReviveConfig;
 import com.sack.rpgroll.dungeons.core.ReviveMode;
+import com.sack.rpgroll.dungeons.gui.DungeonsMenus;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -20,26 +21,27 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 /** Política de checkpoints (qué pasa al perder el grupo entero) y configuración de revivir individual. */
 public class CheckpointsReviveEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
+    static final String ID = "checkpoints";
+    static final int SIZE = 27;
 
-    private static final int CHECKPOINT_MODE_SLOT = 9;
-    private static final int SHARED_LIVES_SLOT = 10;
-    private static final int MAX_RETRIES_SLOT = 11;
-    private static final int RETRY_DELAY_SLOT = 12;
+    static final int CHECKPOINT_MODE_SLOT = 9;
+    static final int SHARED_LIVES_SLOT = 10;
+    static final int MAX_RETRIES_SLOT = 11;
+    static final int RETRY_DELAY_SLOT = 12;
 
-    private static final int REVIVE_MODE_SLOT = 14;
-    private static final int REVIVE_TIMER_SLOT = 15;
-    private static final int REVIVE_ITEM_SLOT = 16;
+    static final int REVIVE_MODE_SLOT = 14;
+    static final int REVIVE_TIMER_SLOT = 15;
+    static final int REVIVE_ITEM_SLOT = 16;
 
-    private static final int BACK_SLOT = 22;
+    static final int BACK_SLOT = 22;
 
     private final DungeonEditorSession session;
     private final Runnable onBack;
     private final LangManager lang;
 
     public CheckpointsReviveEditorGUI(Player player, DungeonEditorSession session, Runnable onBack) {
-        super(player, ComponentUtils.parse(session.chatPromptManager.lang()
-                .raw("gui.editor.checkpointsrevive.title", "id", session.original.id())), SIZE);
+        super(player, DungeonsMenus.title(ID, ComponentUtils.parse(session.chatPromptManager.lang()
+                .raw("gui.editor.checkpointsrevive.title", "id", session.original.id()))), SIZE);
         this.session = session;
         this.onBack = onBack;
         this.lang = session.chatPromptManager.lang();
@@ -51,16 +53,16 @@ public class CheckpointsReviveEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, DungeonsMenus.filler());
         }
 
         DungeonCheckpointPolicy policy = session.checkpointPolicy;
         DungeonReviveConfig revive = session.reviveConfig;
 
-        setItem(CHECKPOINT_MODE_SLOT, new ItemBuilder(Material.RESPAWN_ANCHOR)
+        setItem(CHECKPOINT_MODE_SLOT, DungeonsMenus.button(new ItemBuilder(Material.RESPAWN_ANCHOR)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.checkpointsrevive.mode", "value", policy.mode())))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.roomedit.type.hint")))
-                .build());
+                .build()));
 
         setItem(SHARED_LIVES_SLOT, new ItemBuilder(policy.sharedLives() ? Material.TOTEM_OF_UNDYING : Material.BONE)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.checkpointsrevive.shared_lives.label",
@@ -69,42 +71,42 @@ public class CheckpointsReviveEditorGUI extends InventoryGUI {
                         ComponentUtils.parse(lang.raw("gui.editor.info.click_to_toggle")))
                 .build());
 
-        setItem(MAX_RETRIES_SLOT, new ItemBuilder(Material.CLOCK)
+        setItem(MAX_RETRIES_SLOT, DungeonsMenus.button(new ItemBuilder(Material.CLOCK)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.checkpointsrevive.max_retries.label", "value",
                         policy.unlimitedRetries() ? lang.raw("gui.editor.checkpointsrevive.unlimited")
                                 : String.valueOf(policy.maxRetries()))))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.checkpointsrevive.max_retries.hint")))
-                .build());
+                .build()));
 
-        setItem(RETRY_DELAY_SLOT, new ItemBuilder(Material.CLOCK)
+        setItem(RETRY_DELAY_SLOT, DungeonsMenus.button(new ItemBuilder(Material.CLOCK)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.checkpointsrevive.retry_delay.label",
                         "seconds", policy.retryDelayMillis() / 1000)))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.checkpointsrevive.retry_delay.hint1")),
                         ComponentUtils.parse(lang.raw("gui.editor.checkpointsrevive.retry_delay.hint2")))
-                .build());
+                .build()));
 
-        setItem(REVIVE_MODE_SLOT, new ItemBuilder(Material.GOLDEN_APPLE)
+        setItem(REVIVE_MODE_SLOT, DungeonsMenus.button(new ItemBuilder(Material.GOLDEN_APPLE)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.checkpointsrevive.revive_mode",
                         "value", revive.mode())))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.roomedit.type.hint")))
-                .build());
+                .build()));
 
-        setItem(REVIVE_TIMER_SLOT, new ItemBuilder(Material.CLOCK)
+        setItem(REVIVE_TIMER_SLOT, DungeonsMenus.button(new ItemBuilder(Material.CLOCK)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.checkpointsrevive.revive_timer.label",
                         "seconds", revive.reviveTimerMillis() / 1000)))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.checkpointsrevive.revive_timer.hint1")),
                         ComponentUtils.parse(lang.raw("gui.editor.checkpointsrevive.revive_timer.hint2")))
-                .build());
+                .build()));
 
-        setItem(REVIVE_ITEM_SLOT, new ItemBuilder(Material.TOTEM_OF_UNDYING)
+        setItem(REVIVE_ITEM_SLOT, DungeonsMenus.button(new ItemBuilder(Material.TOTEM_OF_UNDYING)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.checkpointsrevive.revive_item.label", "value",
                         revive.itemMaterial() != null ? revive.itemMaterial()
                                 : lang.raw("gui.editor.roomedit.boss.none"))))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.checkpointsrevive.revive_item.hint1")),
                         ComponentUtils.parse(lang.raw("gui.editor.roomedit.boss.click_hint")))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, DungeonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override

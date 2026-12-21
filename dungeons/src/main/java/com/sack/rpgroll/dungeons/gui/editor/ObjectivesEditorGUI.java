@@ -6,6 +6,7 @@ import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.util.ComponentUtils;
 import com.sack.rpgroll.dungeons.core.DungeonObjective;
 import com.sack.rpgroll.dungeons.core.DungeonObjectiveType;
+import com.sack.rpgroll.dungeons.gui.DungeonsMenus;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -28,9 +29,10 @@ import java.util.Map;
  */
 public class ObjectivesEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int ADD_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "objectives";
+    static final int SIZE = 45;
+    static final int ADD_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final DungeonEditorSession session;
     private final List<DungeonObjective> objectives;
@@ -39,8 +41,8 @@ public class ObjectivesEditorGUI extends InventoryGUI {
 
     public ObjectivesEditorGUI(Player player, DungeonEditorSession session, List<DungeonObjective> objectives,
             Runnable onBack) {
-        super(player, ComponentUtils.parse(session.chatPromptManager.lang().raw("gui.editor.objectives.title")),
-                SIZE);
+        super(player, DungeonsMenus.title(ID, ComponentUtils.parse(session.chatPromptManager.lang()
+                .raw("gui.editor.objectives.title"))), SIZE);
         this.session = session;
         this.objectives = objectives;
         this.onBack = onBack;
@@ -53,7 +55,7 @@ public class ObjectivesEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, DungeonsMenus.filler());
         }
 
         for (int i = 0; i < objectives.size() && i < 36; i++) {
@@ -69,12 +71,12 @@ public class ObjectivesEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, DungeonsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.objectives.add")))
                 .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.editor.objectives.format_hint"), NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, DungeonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override

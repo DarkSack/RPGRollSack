@@ -1,0 +1,29 @@
+id: crocodile
+original: true                  # criatura propia: no sustituye a ningún ahogado. Sale por spawn-rules/crocodile.yml
+entity: DROWNED                 # la que le presta la IA
+family: crocodile
+display-name: "&2Cocodrilo"
+stats:
+  max_health: 30
+  attack_damage: 6
+  spawn_reinforcements: 0       # el ahogado, golpeado en difícil, llama a otros
+forbid: [PICK_UP_ITEMS, BURN_IN_DAY, TRANSFORM, BREAK_DOORS, TARGET_NON_PLAYERS]
+remove-goals: [zombie_attack_turtle_egg]
+sounds:
+  ambient: entity.hoglin.ambient
+  hurt: entity.hoglin.hurt
+  death: entity.hoglin.death
+  every: 14
+  pitch: 0.6
+skills:
+  - id: mordisco
+    trigger: ATTACK
+    cooldown: 4
+    actions:
+      - {type: SOUND, sound: ENTITY_HOGLIN_ATTACK, volume: 1.0, pitch: 0.7}
+      - {type: POTION, effect: SLOWNESS, amplifier: 2, duration: 40}
+loot-table: crocodile_rewards
+model:
+  id: rpgroll_crocodile
+bestiary:
+  rarity: uncommon

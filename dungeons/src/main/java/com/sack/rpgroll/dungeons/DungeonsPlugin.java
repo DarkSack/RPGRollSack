@@ -1,5 +1,6 @@
 package com.sack.rpgroll.dungeons;
 
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 
@@ -32,6 +33,8 @@ import com.sack.rpgroll.dungeons.natural.site.RuinLockListener;
 import com.sack.rpgroll.dungeons.natural.site.SiteStore;
 import com.sack.rpgroll.dungeons.listener.DungeonMobDeathListener;
 import com.sack.rpgroll.dungeons.core.DungeonDefinition;
+import com.sack.rpgroll.dungeons.gui.DungeonsMenus;
+import com.sack.rpgroll.dungeons.gui.MenuPrompts;
 import com.sack.rpgroll.dungeons.instance.InstanceWorld;
 import com.sack.rpgroll.dungeons.instance.InstancesConfig;
 import com.sack.rpgroll.dungeons.instance.PlotRegistry;
@@ -106,6 +109,7 @@ public class DungeonsPlugin extends JavaPlugin {
     private SessionRecordStore sessionRecords;
     private List<SessionRecord> savedRuns = List.of();
     private World instanceWorld;
+    private boolean menusServed; // SackResourcePack tiene los fondos del jar
 
     @Override
     public void onEnable() {
@@ -120,6 +124,12 @@ public class DungeonsPlugin extends JavaPlugin {
 
         langManager = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         langManager.reload(getConfig().getString("language", "es"));
+
+        menusServed = ModuleAssetSync.registerEmbeddedPack(this);
+        if (menusServed) {
+            getLogger().info("✔ Menús registrados en SackResourcePack (aplica con /srp publish).");
+        }
+        DungeonsMenus.register(getConfig().getString("menus.pack"), menusServed);
 
         new DirectoryCreator(this).create(DIRECTORIES);
         new ResourceCopier(this).copyDirectories(DIRECTORIES);
@@ -154,7 +164,7 @@ public class DungeonsPlugin extends JavaPlugin {
             }
         }
 
-        chatPromptManager = new ChatPromptManager(this, langManager);
+        chatPromptManager = new MenuPrompts(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
 
         getServer().getPluginManager().registerEvents(new DungeonMobDeathListener(engine), this);
@@ -327,8 +337,9 @@ public class DungeonsPlugin extends JavaPlugin {
                 .forEach(p -> langManager.send(p, "natural.restart_needed"));
     }
 
-    /** {@code /dungeonadmin reload}: relee las naturales, reescribe el datapack y duerme las que ya no valen. */
+    /** {@code /dungeonadmin reload}: relee los menús y las naturales, reescribe el datapack y duerme las que no valen. */
     private int reloadNaturals() {
+        DungeonsMenus.register(getConfig().getString("menus.pack"), menusServed);
         naturalLibrary.reload();
         installNaturals();
         naturalSites.refreshLive();

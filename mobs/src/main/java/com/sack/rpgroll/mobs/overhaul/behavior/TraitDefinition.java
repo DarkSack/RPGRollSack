@@ -28,6 +28,8 @@ public record TraitDefinition(
         Blink blink,
         Regen regen,
         Trail trail,
+        Flee flee,
+        Alarm alarm,
         Set<Forbid> forbid) implements RPGContent {
 
     /** Sonido propio en los últimos {@code lastTicks} de la mecha de un creeper. */
@@ -50,9 +52,20 @@ public record TraitDefinition(
     public record Trail(Particle particle, int count) {
     }
 
+    /**
+     * Se aparta de un jugador en supervivencia o aventura a menos de {@code distance} bloques (agachado,
+     * {@code sneakingDistance}), subiendo {@code up}: las aves.
+     */
+    public record Flee(double distance, double sneakingDistance, double speed, double up) {
+    }
+
+    /** Con un hostil a {@code distance} bloques, suena cada tantos segundos: un vigía. */
+    public record Alarm(double distance, int everySeconds, String sound, float volume, float pitch) {
+    }
+
     /** ¿Necesita pasar por el ticker? */
     public boolean periodic() {
-        return fuseSound != null || leap != null || hide != null || regen != null || trail != null;
+        return fuseSound != null || leap != null || hide != null || regen != null || trail != null || flee != null || alarm != null;
     }
 
 }

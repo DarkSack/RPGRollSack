@@ -66,22 +66,24 @@ public class VariantParser implements ContentParser<VariantDefinition> {
             fallbackParticle = modelSection.getString("fallback-particle");
         }
 
-        VariantRules rules = parseRules(config, modelSection, id, VariantDefinition.fauna(entity), warnings);
+        boolean original = config.getBoolean("original");
+        boolean fauna = !original && VariantDefinition.fauna(entity);
+        VariantRules rules = parseRules(config, modelSection, id, fauna, warnings);
 
         return new VariantDefinition(
                 id,
                 entity,
-                config.getString("family"),
+                config.getString("family", original ? id : null),
                 config.getString("display-name", id),
                 parseConditions(config.getConfigurationSection("conditions")),
-                parseSpawn(config.getConfigurationSection("spawn"), VariantDefinition.fauna(entity), warnings),
+                parseSpawn(config.getConfigurationSection("spawn"), fauna, warnings),
                 stats,
                 multipliers,
                 config.getStringList("abilities"),
                 mobParser.parseSkills(config.getList("skills")),
                 config.getStringList("traits"),
                 config.getString("loot-table"),
-                config.getBoolean("replace-vanilla-loot", false),
+                config.getBoolean("replace-vanilla-loot", original),
                 model,
                 fallbackParticle,
                 mobParser.parseNumberMap(config.getConfigurationSection("resistances")),
@@ -128,7 +130,10 @@ public class VariantParser implements ContentParser<VariantDefinition> {
         return new VariantRules(hide, forbid(config, "forbid", warnings), forbid(config, "allow", warnings),
                 model == null || model.getBoolean("hide-equipment", true), animations,
                 config.getBoolean("inherit", fauna), food, babyScale,
-                model == null ? Set.of() : Set.copyOf(model.getStringList("wool-bones")));
+                model == null ? Set.of() : Set.copyOf(model.getStringList("wool-bones")),
+                config.getBoolean("original"), Set.copyOf(lower(config.getStringList("remove-goals"))),
+                Set.copyOf(lower(config.getStringList("last-goals"))),
+                VariantSounds.from(config.getConfigurationSection("sounds")));
     }
 
     private static Set<Forbid> forbid(YamlConfiguration config, String key, List<String> warnings) {
