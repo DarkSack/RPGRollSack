@@ -148,7 +148,7 @@ def boar():
 def raccoon():
     mats = {'coat': fur('#3c3a3a', '#6c6866', '#a09a94'), 'back': fur('#242222', '#464342', '#6c6866'), 'mask': fur('#0c0a0c', '#201c20', '#3c363c'), 'white': fur('#a4a09a', '#e0dcd4', '#ffffff'), 'nose': skin('#08080a', '#1c1a1e', '#38343a'), 'eyes': eyes('#0c0808', '#d8a040', glow=4)}
     head = [cube('skull', (0, 9.6, -7.4), (7.8, 6, 5.2), 'coat'), *twin(cube('cheek', (3.9, 8, -7.4), (1.4, 3.4, 3.6), 'white')), *twin(cube('mask', (2.3, 9.2, -10.2), (3.4, 2.2, 0.5), 'mask')), *twin(cube('brow', (2.4, 10.9, -10.2), (3, 0.9, 0.5), 'white')), cube('stripe', (0, 10.8, -10.2), (1.2, 3, 0.5), 'mask'),
-            cube('snout', (0, 7.9, -11.4), (2.8, 2.2, 2.8), 'white'), cube('bridge', (0, 9.1, -11.2), (1.4, 0.6, 2.6), 'mask'), cube('nose', (0, 8.8, -12.9), (1.3, 1, 0.5), 'nose'), *twin(cube('eye', (2, 9.4, -10.5), (1.1, 1.1, 0.3), 'eyes')),
+            cube('snout', (0, 7.8, -10.9), (3.2, 2.4, 1.8), 'white'), cube('bridge', (0, 9.1, -10.8), (1.6, 0.6, 1.6), 'mask'), cube('nose', (0, 8.7, -11.9), (1.4, 1, 0.5), 'nose'), *twin(cube('eye', (2, 9.4, -10.5), (1.1, 1.1, 0.3), 'eyes')),
             *twin(cube('ear', (2.9, 13, -6.8), (2.4, 2.4, 1.1), 'back')), *twin(cube('ear_in', (2.9, 13, -7.5), (1.4, 1.5, 0.3), 'white'))]
     body = [cube('barrel', (0, 7.6, 0), (6.6, 6.2, 10), 'coat'), cube('rump', (0, 8, 4), (7.6, 7, 5.4), 'coat'), cube('back', (0, 11.2, 2), (4, 1, 8.4), 'back'), cube('chest', (0, 6.8, -4.8), (5, 4.4, 1.6), 'white'), cube('belly', (0, 4.4, 1), (5.2, 0.8, 8.6), 'back')]
     rings = [Bone('brush', (0, 8.4, 11), [cube('ring', (0, 8.2, 12 + 2.1 * i), (w, w, 2.2), m) for i, (w, m) in enumerate(((4.4, 'coat'), (4.4, 'mask'), (4, 'coat'), (3, 'mask')))])]
@@ -443,6 +443,21 @@ def ember_lizard():
     return crawler('ember_lizard', mats, (1.0, 0.9), body, head, jaw, tail, leg, neck=(0, 6.6, -7), hips=(4, 5.4), rows=(-4.4, 4.2), step=0.8, extra=[crest], tracks={'crest': {'scale': wave(5.0, (0.04, 0.14, 0.04), base=(1, 1, 1), times=5)}})
 
 
-MODELS = [make() for make in (
+def lit(creature):
+    """FMM lee light_emission de cada cubo, y el exportador de criaturas no lo escribe: sin esto nada brilla de noche."""
+    plain = creature.bbmodel
+
+    def bbmodel():
+        out = plain()
+        for element, (part, _) in zip(out['elements'], creature.cubes):
+            if part.light:
+                element['light_emission'] = part.light
+        return out
+
+    creature.bbmodel = bbmodel
+    return creature
+
+
+MODELS = [lit(make()) for make in (
     deer, crocodile, owl, boar, raccoon, crow, eagle, bear, puma, snake, scorpion, shark, jellyfish, crab, butterfly, firefly, beetle, moss_stag,
     ember_lizard, void_moth)]

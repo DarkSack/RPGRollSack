@@ -2421,7 +2421,8 @@
     }
    },
    "type": "cube",
-   "uuid": "c6a31f47-9e48-51a2-bebb-3ba7db929267"
+   "uuid": "c6a31f47-9e48-51a2-bebb-3ba7db929267",
+   "light_emission": 6
   },
   {
    "name": "eye",
@@ -2510,7 +2511,8 @@
     }
    },
    "type": "cube",
-   "uuid": "737f343a-2838-5838-8440-94a959107947"
+   "uuid": "737f343a-2838-5838-8440-94a959107947",
+   "light_emission": 6
   },
   {
    "name": "tooth",

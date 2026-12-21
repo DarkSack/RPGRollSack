@@ -107,7 +107,8 @@
     }
    },
    "type": "cube",
-   "uuid": "0ded04d1-bb1c-5fd3-b37b-98ae344156e8"
+   "uuid": "0ded04d1-bb1c-5fd3-b37b-98ae344156e8",
+   "light_emission": 4
   },
   {
    "name": "thread",
@@ -196,7 +197,8 @@
     }
    },
    "type": "cube",
-   "uuid": "ce84a8ce-ccc1-59aa-8dca-a0efad640d6a"
+   "uuid": "ce84a8ce-ccc1-59aa-8dca-a0efad640d6a",
+   "light_emission": 4
   },
   {
    "name": "sting",
@@ -285,7 +287,8 @@
     }
    },
    "type": "cube",
-   "uuid": "05115870-27db-5f73-bb30-9e2fa362225e"
+   "uuid": "05115870-27db-5f73-bb30-9e2fa362225e",
+   "light_emission": 12
   },
   {
    "name": "thread",
@@ -374,7 +377,8 @@
     }
    },
    "type": "cube",
-   "uuid": "847d6fa8-e9a7-5275-bfa1-802503e8b2bd"
+   "uuid": "847d6fa8-e9a7-5275-bfa1-802503e8b2bd",
+   "light_emission": 4
   },
   {
    "name": "thread",
@@ -463,7 +467,8 @@
     }
    },
    "type": "cube",
-   "uuid": "17888f0a-6024-5830-b8a9-0b16292b8db8"
+   "uuid": "17888f0a-6024-5830-b8a9-0b16292b8db8",
+   "light_emission": 4
   },
   {
    "name": "sting",
@@ -552,7 +557,8 @@
     }
    },
    "type": "cube",
-   "uuid": "94096eb4-8f88-53f7-95a3-be4a8519be1b"
+   "uuid": "94096eb4-8f88-53f7-95a3-be4a8519be1b",
+   "light_emission": 12
   },
   {
    "name": "thread",
@@ -641,7 +647,8 @@
     }
    },
    "type": "cube",
-   "uuid": "a99ad1de-1bda-592f-b8b2-babca4f432fc"
+   "uuid": "a99ad1de-1bda-592f-b8b2-babca4f432fc",
+   "light_emission": 4
   },
   {
    "name": "thread",
@@ -730,7 +737,8 @@
     }
    },
    "type": "cube",
-   "uuid": "176f2b81-3200-555d-8b60-2f96b60313c6"
+   "uuid": "176f2b81-3200-555d-8b60-2f96b60313c6",
+   "light_emission": 4
   },
   {
    "name": "sting",
@@ -819,7 +827,8 @@
     }
    },
    "type": "cube",
-   "uuid": "6011837c-ff18-567c-b54d-8d266a99a895"
+   "uuid": "6011837c-ff18-567c-b54d-8d266a99a895",
+   "light_emission": 12
   },
   {
    "name": "thread",
@@ -908,7 +917,8 @@
     }
    },
    "type": "cube",
-   "uuid": "78ecaa03-e55a-527b-be26-afcdfd94dc19"
+   "uuid": "78ecaa03-e55a-527b-be26-afcdfd94dc19",
+   "light_emission": 4
   },
   {
    "name": "thread",
@@ -997,7 +1007,8 @@
     }
    },
    "type": "cube",
-   "uuid": "dce942d2-5618-55e9-992d-9396fed0ca23"
+   "uuid": "dce942d2-5618-55e9-992d-9396fed0ca23",
+   "light_emission": 4
   },
   {
    "name": "sting",
@@ -1086,7 +1097,8 @@
     }
    },
    "type": "cube",
-   "uuid": "c7c9b6fb-759d-537a-9b72-e6bcab76e2a8"
+   "uuid": "c7c9b6fb-759d-537a-9b72-e6bcab76e2a8",
+   "light_emission": 12
   },
   {
    "name": "thread",
@@ -1175,7 +1187,8 @@
     }
    },
    "type": "cube",
-   "uuid": "144233b7-93d2-5122-9ee7-5f03ffcfed0d"
+   "uuid": "144233b7-93d2-5122-9ee7-5f03ffcfed0d",
+   "light_emission": 4
   },
   {
    "name": "thread",
@@ -1264,7 +1277,8 @@
     }
    },
    "type": "cube",
-   "uuid": "b0213f6f-648f-533d-a122-19698ebb53bf"
+   "uuid": "b0213f6f-648f-533d-a122-19698ebb53bf",
+   "light_emission": 4
   },
   {
    "name": "sting",
@@ -1353,7 +1367,8 @@
     }
    },
    "type": "cube",
-   "uuid": "f6854bb5-ce67-541d-a58d-e6aec1056855"
+   "uuid": "f6854bb5-ce67-541d-a58d-e6aec1056855",
+   "light_emission": 12
   },
   {
    "name": "thread",
@@ -1442,7 +1457,8 @@
     }
    },
    "type": "cube",
-   "uuid": "85020e16-1fb1-5c2e-9dfe-3b01e9ca2e40"
+   "uuid": "85020e16-1fb1-5c2e-9dfe-3b01e9ca2e40",
+   "light_emission": 4
   },
   {
    "name": "thread",
@@ -1531,7 +1547,8 @@
     }
    },
    "type": "cube",
-   "uuid": "6bba0b40-a1c6-52c0-80b9-526d1673bae4"
+   "uuid": "6bba0b40-a1c6-52c0-80b9-526d1673bae4",
+   "light_emission": 4
   },
   {
    "name": "sting",
@@ -1620,7 +1637,8 @@
     }
    },
    "type": "cube",
-   "uuid": "e34ba4b1-fe2e-5f40-a9d8-5574f29ebe4a"
+   "uuid": "e34ba4b1-fe2e-5f40-a9d8-5574f29ebe4a",
+   "light_emission": 12
   },
   {
    "name": "thread",
@@ -1709,7 +1727,8 @@
     }
    },
    "type": "cube",
-   "uuid": "d8cc6c34-dc47-5bf1-a629-826622bf24cc"
+   "uuid": "d8cc6c34-dc47-5bf1-a629-826622bf24cc",
+   "light_emission": 4
   },
   {
    "name": "thread",
@@ -1798,7 +1817,8 @@
     }
    },
    "type": "cube",
-   "uuid": "a769ca55-8012-57f8-ab14-6047ee7238a5"
+   "uuid": "a769ca55-8012-57f8-ab14-6047ee7238a5",
+   "light_emission": 4
   },
   {
    "name": "sting",
@@ -1887,7 +1907,8 @@
     }
    },
    "type": "cube",
-   "uuid": "ed776367-e65a-5cdc-9e64-4217a67d4386"
+   "uuid": "ed776367-e65a-5cdc-9e64-4217a67d4386",
+   "light_emission": 12
   },
   {
    "name": "thread",
@@ -1976,7 +1997,8 @@
     }
    },
    "type": "cube",
-   "uuid": "b44bf97e-c915-59fd-8e4f-2660ac8e1580"
+   "uuid": "b44bf97e-c915-59fd-8e4f-2660ac8e1580",
+   "light_emission": 4
   },
   {
    "name": "thread",
@@ -2065,7 +2087,8 @@
     }
    },
    "type": "cube",
-   "uuid": "bc0a59e8-b431-5cd4-9078-d35e011b9a46"
+   "uuid": "bc0a59e8-b431-5cd4-9078-d35e011b9a46",
+   "light_emission": 4
   },
   {
    "name": "sting",
@@ -2154,7 +2177,8 @@
     }
    },
    "type": "cube",
-   "uuid": "e27c764d-ff5e-56e1-87e4-609a363713e6"
+   "uuid": "e27c764d-ff5e-56e1-87e4-609a363713e6",
+   "light_emission": 12
   },
   {
    "name": "bell",
@@ -2243,7 +2267,8 @@
     }
    },
    "type": "cube",
-   "uuid": "c7fe2705-938b-518b-ae91-1d9f9fc73589"
+   "uuid": "c7fe2705-938b-518b-ae91-1d9f9fc73589",
+   "light_emission": 5
   },
   {
    "name": "dome",
@@ -2332,7 +2357,8 @@
     }
    },
    "type": "cube",
-   "uuid": "40b09cd3-0aa1-5828-a257-84dbb704853d"
+   "uuid": "40b09cd3-0aa1-5828-a257-84dbb704853d",
+   "light_emission": 5
   },
   {
    "name": "crown",
@@ -2421,7 +2447,8 @@
     }
    },
    "type": "cube",
-   "uuid": "b135c612-fc9f-5572-bd1d-a441e5a3cc5b"
+   "uuid": "b135c612-fc9f-5572-bd1d-a441e5a3cc5b",
+   "light_emission": 5
   },
   {
    "name": "lobe",
@@ -2510,7 +2537,8 @@
     }
    },
    "type": "cube",
-   "uuid": "7ac45d80-c550-580f-bb1c-0ebee6aa6ea2"
+   "uuid": "7ac45d80-c550-580f-bb1c-0ebee6aa6ea2",
+   "light_emission": 12
   },
   {
    "name": "lobe",
@@ -2599,7 +2627,8 @@
     }
    },
    "type": "cube",
-   "uuid": "eb0cbef3-8988-5295-be27-d9258fe94f3d"
+   "uuid": "eb0cbef3-8988-5295-be27-d9258fe94f3d",
+   "light_emission": 12
   },
   {
    "name": "lobe",
@@ -2688,7 +2717,8 @@
     }
    },
    "type": "cube",
-   "uuid": "4616b379-e580-5f12-b026-c577a3e112fc"
+   "uuid": "4616b379-e580-5f12-b026-c577a3e112fc",
+   "light_emission": 12
   },
   {
    "name": "lobe",
@@ -2777,7 +2807,8 @@
     }
    },
    "type": "cube",
-   "uuid": "9b4ff8b7-f973-5aba-b531-3d1ecee2c6ea"
+   "uuid": "9b4ff8b7-f973-5aba-b531-3d1ecee2c6ea",
+   "light_emission": 12
   },
   {
    "name": "rim",
@@ -2866,7 +2897,8 @@
     }
    },
    "type": "cube",
-   "uuid": "406ee68f-3b36-5e9f-9c33-8dbb6633ebd9"
+   "uuid": "406ee68f-3b36-5e9f-9c33-8dbb6633ebd9",
+   "light_emission": 6
   },
   {
    "name": "rim",
@@ -2955,7 +2987,8 @@
     }
    },
    "type": "cube",
-   "uuid": "a4178d91-e249-528d-ab8c-77dbd22a3138"
+   "uuid": "a4178d91-e249-528d-ab8c-77dbd22a3138",
+   "light_emission": 6
   },
   {
    "name": "rim",
@@ -3044,7 +3077,8 @@
     }
    },
    "type": "cube",
-   "uuid": "9488a95a-6a7b-5d2c-b8dc-d8096632b276"
+   "uuid": "9488a95a-6a7b-5d2c-b8dc-d8096632b276",
+   "light_emission": 6
   },
   {
    "name": "rim",
@@ -3133,7 +3167,8 @@
     }
    },
    "type": "cube",
-   "uuid": "b5d273de-c2d8-506b-b138-84237748bafa"
+   "uuid": "b5d273de-c2d8-506b-b138-84237748bafa",
+   "light_emission": 6
   },
   {
    "name": "spot",
@@ -3222,7 +3257,8 @@
     }
    },
    "type": "cube",
-   "uuid": "1e414959-43a6-5335-878e-827bf2d4e85c"
+   "uuid": "1e414959-43a6-5335-878e-827bf2d4e85c",
+   "light_emission": 12
   },
   {
    "name": "spot",
@@ -3311,7 +3347,8 @@
     }
    },
    "type": "cube",
-   "uuid": "9b858bca-e2d1-526e-8871-f43ee4a4ca67"
+   "uuid": "9b858bca-e2d1-526e-8871-f43ee4a4ca67",
+   "light_emission": 12
   },
   {
    "name": "spot",
@@ -3400,7 +3437,8 @@
     }
    },
    "type": "cube",
-   "uuid": "9fc7c83c-fcc1-5e6a-ac50-022f1eeee4db"
+   "uuid": "9fc7c83c-fcc1-5e6a-ac50-022f1eeee4db",
+   "light_emission": 12
   },
   {
    "name": "spot",
@@ -3489,7 +3527,8 @@
     }
    },
    "type": "cube",
-   "uuid": "a2e0a8d9-846c-5381-a04c-e5cc7fa47bbd"
+   "uuid": "a2e0a8d9-846c-5381-a04c-e5cc7fa47bbd",
+   "light_emission": 12
   },
   {
    "name": "spot",
@@ -3578,7 +3617,8 @@
     }
    },
    "type": "cube",
-   "uuid": "810ce41c-e0d7-52e1-af33-829427a56448"
+   "uuid": "810ce41c-e0d7-52e1-af33-829427a56448",
+   "light_emission": 12
   },
   {
    "name": "spot",
@@ -3667,7 +3707,8 @@
     }
    },
    "type": "cube",
-   "uuid": "36ece8fa-860a-53f8-8cb5-0e0ecf9d5f55"
+   "uuid": "36ece8fa-860a-53f8-8cb5-0e0ecf9d5f55",
+   "light_emission": 12
   },
   {
    "name": "spot",
@@ -3756,7 +3797,8 @@
     }
    },
    "type": "cube",
-   "uuid": "e036584b-8ac6-5384-b5ad-03fef9fa7d01"
+   "uuid": "e036584b-8ac6-5384-b5ad-03fef9fa7d01",
+   "light_emission": 12
   },
   {
    "name": "spot",
@@ -3845,7 +3887,8 @@
     }
    },
    "type": "cube",
-   "uuid": "16c0c9e0-e59a-5495-8490-4b37dea24977"
+   "uuid": "16c0c9e0-e59a-5495-8490-4b37dea24977",
+   "light_emission": 12
   },
   {
    "name": "frill",
@@ -3934,7 +3977,8 @@
     }
    },
    "type": "cube",
-   "uuid": "4f0df81e-c1e0-571e-92d4-6f1c805c88c3"
+   "uuid": "4f0df81e-c1e0-571e-92d4-6f1c805c88c3",
+   "light_emission": 5
   },
   {
    "name": "frill",
@@ -4023,7 +4067,8 @@
     }
    },
    "type": "cube",
-   "uuid": "d816d9c2-8b1d-59f4-a86c-9463f9c84663"
+   "uuid": "d816d9c2-8b1d-59f4-a86c-9463f9c84663",
+   "light_emission": 5
   },
   {
    "name": "frill",
@@ -4112,7 +4157,8 @@
     }
    },
    "type": "cube",
-   "uuid": "575523c6-5b83-57c6-a8c5-bfe25448eb7e"
+   "uuid": "575523c6-5b83-57c6-a8c5-bfe25448eb7e",
+   "light_emission": 5
   },
   {
    "name": "frill",
@@ -4201,7 +4247,8 @@
     }
    },
    "type": "cube",
-   "uuid": "a7b9d6b8-122d-5786-9b96-0465fb8d61fd"
+   "uuid": "a7b9d6b8-122d-5786-9b96-0465fb8d61fd",
+   "light_emission": 5
   },
   {
    "name": "hitbox",

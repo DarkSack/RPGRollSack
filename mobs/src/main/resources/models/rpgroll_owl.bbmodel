@@ -1620,7 +1620,8 @@
     }
    },
    "type": "cube",
-   "uuid": "19ac0194-97be-5c21-8a33-51d47c1c8b88"
+   "uuid": "19ac0194-97be-5c21-8a33-51d47c1c8b88",
+   "light_emission": 9
   },
   {
    "name": "eye",
@@ -1709,7 +1710,8 @@
     }
    },
    "type": "cube",
-   "uuid": "6715b2ca-e543-5f3d-a2d4-7b3766bbe76b"
+   "uuid": "6715b2ca-e543-5f3d-a2d4-7b3766bbe76b",
+   "light_emission": 9
   },
   {
    "name": "pupil",

@@ -142,10 +142,15 @@ public final class OverhaulValidator {
                 if (!v.rules().removeGoals().isEmpty()) {
                     problems.add(at + "'remove-goals' solo vale en una original");
                 }
+                if (!v.rules().lastGoals().isEmpty()) {
+                    problems.add(at + "'last-goals' solo vale en una original");
+                }
                 continue;
             }
             v.rules().removeGoals().stream().filter(goal -> !Goals.known().contains(goal))
                     .forEach(goal -> problems.add(at + "remove-goals: no existe '" + goal + "'"));
+            v.rules().lastGoals().stream().filter(goal -> !Goals.known().contains(goal))
+                    .forEach(goal -> problems.add(at + "last-goals: no existe '" + goal + "'"));
             if (v.model().modelEngineId() == null) {
                 problems.add(at + "es original y no tiene 'model.id': no aparecerá");
             }

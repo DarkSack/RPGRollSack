@@ -440,6 +440,9 @@ class BundledContentTest {
             if (Set.of("DROWNED", "PIG").contains(v.entityType())) {
                 assertTrue(forbid.contains(Forbid.TRANSFORM), v.id() + " se convierte en otra cosa");
             }
+            if (v.entityType().equals("DOLPHIN")) {
+                assertEquals(Set.of("random_swimming"), v.rules().lastGoals(), v.id() + " pasea en vez de morder");
+            }
             if (v.entityType().equals("SILVERFISH")) {
                 assertTrue(v.rules().removeGoals().containsAll(
                         Set.of("silverfish_merge_with_stone", "silverfish_wake_up_friends")), v.id() + " es una lepisma");

@@ -196,7 +196,8 @@
     }
    },
    "type": "cube",
-   "uuid": "bb2e51d4-2174-53df-abf6-25ae2b0fd492"
+   "uuid": "bb2e51d4-2174-53df-abf6-25ae2b0fd492",
+   "light_emission": 15
   },
   {
    "name": "wing",
@@ -552,7 +553,8 @@
     }
    },
    "type": "cube",
-   "uuid": "fc17b2ae-b088-5cbc-8541-c740b1e45a9b"
+   "uuid": "fc17b2ae-b088-5cbc-8541-c740b1e45a9b",
+   "light_emission": 15
   },
   {
    "name": "wing",
@@ -908,7 +910,8 @@
     }
    },
    "type": "cube",
-   "uuid": "7612cc91-0db9-5108-bd3b-80ee5f5dd186"
+   "uuid": "7612cc91-0db9-5108-bd3b-80ee5f5dd186",
+   "light_emission": 15
   },
   {
    "name": "wing",
@@ -1264,7 +1267,8 @@
     }
    },
    "type": "cube",
-   "uuid": "100b7c1e-1c6f-596e-bd87-d2755f1fe512"
+   "uuid": "100b7c1e-1c6f-596e-bd87-d2755f1fe512",
+   "light_emission": 15
   },
   {
    "name": "wing",
@@ -1620,7 +1624,8 @@
     }
    },
    "type": "cube",
-   "uuid": "54ce5951-1014-543c-96b9-94f2ed106cbe"
+   "uuid": "54ce5951-1014-543c-96b9-94f2ed106cbe",
+   "light_emission": 15
   },
   {
    "name": "wing",
@@ -1976,7 +1981,8 @@
     }
    },
    "type": "cube",
-   "uuid": "4b9268cf-9903-544c-8f59-39819e070649"
+   "uuid": "4b9268cf-9903-544c-8f59-39819e070649",
+   "light_emission": 15
   },
   {
    "name": "wing",
@@ -2332,7 +2338,8 @@
     }
    },
    "type": "cube",
-   "uuid": "1751df4e-6c52-5982-94bf-cacc2e458446"
+   "uuid": "1751df4e-6c52-5982-94bf-cacc2e458446",
+   "light_emission": 15
   },
   {
    "name": "wing",
@@ -2688,7 +2695,8 @@
     }
    },
    "type": "cube",
-   "uuid": "9eb75aaf-c144-5c90-9722-fd09d9b63960"
+   "uuid": "9eb75aaf-c144-5c90-9722-fd09d9b63960",
+   "light_emission": 15
   },
   {
    "name": "wing",
@@ -3044,7 +3052,8 @@
     }
    },
    "type": "cube",
-   "uuid": "790be266-024a-57c4-beb4-5fecc656c9f5"
+   "uuid": "790be266-024a-57c4-beb4-5fecc656c9f5",
+   "light_emission": 15
   },
   {
    "name": "wing",

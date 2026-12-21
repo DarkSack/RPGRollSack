@@ -1,5 +1,6 @@
 package com.sack.rpgroll.mobs.overhaul.behavior;
 
+import com.destroystokyo.paper.event.entity.EntityZapEvent;
 import com.sack.rpgroll.mobs.overhaul.variant.Forbid;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime;
@@ -12,6 +13,9 @@ import org.bukkit.entity.Enderman;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.LightningStrike;
+import org.bukkit.entity.Pig;
+import org.bukkit.entity.PigZombie;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Sheep;
 import org.bukkit.entity.Skeleton;
@@ -126,6 +130,17 @@ class RestrictionsTest {
     @Test
     void transforming() {
         onlyCutBy(Forbid.TRANSFORM, () -> transform(TransformReason.DROWNED));
+    }
+
+    /** El rayo sobre un cerdo o un aldeano avisa por otro evento, con su propia lista de oyentes. */
+    @Test
+    void lightningDoesNotTransformItEither() {
+        onlyCutBy(Forbid.TRANSFORM, () -> {
+            EntityZapEvent event = new EntityZapEvent(mock(Pig.class), mock(LightningStrike.class),
+                    mock(PigZombie.class));
+            restrictions.onZap(event);
+            return event;
+        });
     }
 
     /** Un slime que se divide no se convierte en otra criatura. */

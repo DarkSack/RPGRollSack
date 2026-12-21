@@ -1353,7 +1353,8 @@
     }
    },
    "type": "cube",
-   "uuid": "4062bc2a-545d-5d5d-be75-994eb5d0933e"
+   "uuid": "4062bc2a-545d-5d5d-be75-994eb5d0933e",
+   "light_emission": 9
   },
   {
    "name": "barb",

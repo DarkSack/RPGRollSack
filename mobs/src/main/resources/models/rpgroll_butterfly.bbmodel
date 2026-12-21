@@ -1620,7 +1620,8 @@
     }
    },
    "type": "cube",
-   "uuid": "686d523f-6589-585b-a5ec-76e7a2d6fc64"
+   "uuid": "686d523f-6589-585b-a5ec-76e7a2d6fc64",
+   "light_emission": 3
   },
   {
    "name": "tail",
@@ -2777,7 +2778,8 @@
     }
    },
    "type": "cube",
-   "uuid": "020f7f7b-6ff9-5285-acfd-9a78abe59888"
+   "uuid": "020f7f7b-6ff9-5285-acfd-9a78abe59888",
+   "light_emission": 3
   },
   {
    "name": "tail",

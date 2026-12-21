@@ -9,6 +9,7 @@ stats:
   scale: 1.6
 forbid: [PICK_UP_ITEMS]
 remove-goals: [dolphin_swim_with_player, dolphin_swim_to_treasure, dolphin_play_with_items, dolphin_jump, follow_player_ridden_entity, avoid_entity]
+last-goals: [random_swimming]     # el delfín pasea antes que atacar
 sounds:
   hurt: entity.dolphin.hurt
   death: entity.dolphin.death

@@ -18,12 +18,14 @@ import java.util.Set;
  * @param babyScale     tamaño del modelo mientras es cría, sobre el del adulto
  * @param woolBones     huesos del modelo que toman el color de la lana de la oveja
  * @param removeGoals   objetivos de la IA de su base que no tiene, por su nombre de Paper; solo en las originales
+ * @param lastGoals     los que solo sigue si no tiene otra cosa que hacer (pasear, por detrás de atacar)
  * @param sounds        los suyos en vez de los de su base, o {@code null}
  * @param original      criatura propia: no sustituye a la vanilla que le pone la IA
  */
 public record VariantRules(ConfigurationSection hide, Set<Forbid> forbid, Set<Forbid> allow, boolean hideEquipment,
         Map<String, String> animations, boolean inherit, Set<Material> food, double babyScale,
-        Set<String> woolBones, boolean original, Set<String> removeGoals, VariantSounds sounds) {
+        Set<String> woolBones, boolean original, Set<String> removeGoals, Set<String> lastGoals,
+        VariantSounds sounds) {
 
     /** Como las crías vanilla. */
     static final double BABY_SCALE = 0.5;
@@ -37,6 +39,7 @@ public record VariantRules(ConfigurationSection hide, Set<Forbid> forbid, Set<Fo
         food = Set.copyOf(food);
         woolBones = Set.copyOf(woolBones);
         removeGoals = Set.copyOf(removeGoals);
+        lastGoals = Set.copyOf(lastGoals);
     }
 
     public VariantRules(ConfigurationSection hide, Set<Forbid> forbid, Set<Forbid> allow, boolean hideEquipment,
@@ -48,7 +51,7 @@ public record VariantRules(ConfigurationSection hide, Set<Forbid> forbid, Set<Fo
             Map<String, String> animations, boolean inherit, Set<Material> food, double babyScale,
             Set<String> woolBones) {
         this(hide, forbid, allow, hideEquipment, animations, inherit, food, babyScale, woolBones, false, Set.of(),
-                null);
+                Set.of(), null);
     }
 
     /** Cómo se llama en este modelo la animación {@code id}. */

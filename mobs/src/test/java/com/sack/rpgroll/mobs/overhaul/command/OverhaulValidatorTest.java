@@ -233,6 +233,8 @@ class OverhaulValidatorTest {
         assertEquals(1, problems.size());
         assertTrue(problems.get(0).contains("bailar"));
         assertEquals(1, originals(BASE + "remove-goals: [tempt]").size());
+        assertEquals(1, originals(DEER + "model: {id: m}\nlast-goals: [random_swimming, bailar]", "deer").size());
+        assertEquals(1, originals(BASE + "last-goals: [random_swimming]").size());
     }
 
     @Test

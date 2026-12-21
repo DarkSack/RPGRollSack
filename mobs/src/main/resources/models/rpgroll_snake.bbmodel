@@ -908,7 +908,8 @@
     }
    },
    "type": "cube",
-   "uuid": "3cdf5ca7-f2b6-56b0-955f-e307d3a4795f"
+   "uuid": "3cdf5ca7-f2b6-56b0-955f-e307d3a4795f",
+   "light_emission": 8
   },
   {
    "name": "eye",
@@ -997,7 +998,8 @@
     }
    },
    "type": "cube",
-   "uuid": "5f82ad00-e9ba-5bb1-8d30-680b1d833808"
+   "uuid": "5f82ad00-e9ba-5bb1-8d30-680b1d833808",
+   "light_emission": 8
   },
   {
    "name": "tongue",

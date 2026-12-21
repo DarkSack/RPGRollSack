@@ -1175,7 +1175,8 @@
     }
    },
    "type": "cube",
-   "uuid": "98273619-e57d-5924-9ec3-c06fabef92fe"
+   "uuid": "98273619-e57d-5924-9ec3-c06fabef92fe",
+   "light_emission": 3
   },
   {
    "name": "bloom",
@@ -1264,7 +1265,8 @@
     }
    },
    "type": "cube",
-   "uuid": "11be4a24-4105-552a-952b-21b1c7eee389"
+   "uuid": "11be4a24-4105-552a-952b-21b1c7eee389",
+   "light_emission": 3
   },
   {
    "name": "vine",
@@ -1531,7 +1533,8 @@
     }
    },
    "type": "cube",
-   "uuid": "d25985c1-c33e-5b03-b58e-ab9f49090577"
+   "uuid": "d25985c1-c33e-5b03-b58e-ab9f49090577",
+   "light_emission": 13
   },
   {
    "name": "berry",
@@ -1620,7 +1623,8 @@
     }
    },
    "type": "cube",
-   "uuid": "4a4a3b59-0580-553f-af79-f6c02e794cb8"
+   "uuid": "4a4a3b59-0580-553f-af79-f6c02e794cb8",
+   "light_emission": 13
   },
   {
    "name": "neck",
@@ -2332,7 +2336,8 @@
     }
    },
    "type": "cube",
-   "uuid": "51bb157c-926b-5859-9ff4-5a36bfe461c6"
+   "uuid": "51bb157c-926b-5859-9ff4-5a36bfe461c6",
+   "light_emission": 11
   },
   {
    "name": "eye",
@@ -2421,7 +2426,8 @@
     }
    },
    "type": "cube",
-   "uuid": "412c02f8-9d5d-5cb6-928e-6523002bf6dd"
+   "uuid": "412c02f8-9d5d-5cb6-928e-6523002bf6dd",
+   "light_emission": 11
   },
   {
    "name": "ear",
@@ -4290,7 +4296,8 @@
     }
    },
    "type": "cube",
-   "uuid": "69daf44a-65be-51af-b2ef-b593ae3f2077"
+   "uuid": "69daf44a-65be-51af-b2ef-b593ae3f2077",
+   "light_emission": 3
   },
   {
    "name": "bloom",
@@ -4379,7 +4386,8 @@
     }
    },
    "type": "cube",
-   "uuid": "231758e8-bb03-5ce9-ae24-a87d28740e44"
+   "uuid": "231758e8-bb03-5ce9-ae24-a87d28740e44",
+   "light_emission": 3
   },
   {
    "name": "bloom",
@@ -4468,7 +4476,8 @@
     }
    },
    "type": "cube",
-   "uuid": "514d7eed-b905-5266-a59b-b41a26fdf050"
+   "uuid": "514d7eed-b905-5266-a59b-b41a26fdf050",
+   "light_emission": 3
   },
   {
    "name": "bloom",
@@ -4557,7 +4566,8 @@
     }
    },
    "type": "cube",
-   "uuid": "177f2fe0-d49a-549b-8e58-7851504dfc17"
+   "uuid": "177f2fe0-d49a-549b-8e58-7851504dfc17",
+   "light_emission": 3
   },
   {
    "name": "vine",
@@ -4824,7 +4834,8 @@
     }
    },
    "type": "cube",
-   "uuid": "ef0cccee-bb9f-597c-82cf-a7e07a4f94f7"
+   "uuid": "ef0cccee-bb9f-597c-82cf-a7e07a4f94f7",
+   "light_emission": 13
   },
   {
    "name": "berry",
@@ -4913,7 +4924,8 @@
     }
    },
    "type": "cube",
-   "uuid": "09ee8f81-51d2-5b3f-a090-eeb4821073f1"
+   "uuid": "09ee8f81-51d2-5b3f-a090-eeb4821073f1",
+   "light_emission": 13
   },
   {
    "name": "beard",

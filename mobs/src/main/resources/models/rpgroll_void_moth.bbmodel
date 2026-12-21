@@ -1264,7 +1264,8 @@
     }
    },
    "type": "cube",
-   "uuid": "d2ffbf07-d813-51ea-a8f6-090cc0171b10"
+   "uuid": "d2ffbf07-d813-51ea-a8f6-090cc0171b10",
+   "light_emission": 14
   },
   {
    "name": "eye",
@@ -1353,7 +1354,8 @@
     }
    },
    "type": "cube",
-   "uuid": "4a72368a-4ae1-57ff-89a2-ddbcf5a34fe8"
+   "uuid": "4a72368a-4ae1-57ff-89a2-ddbcf5a34fe8",
+   "light_emission": 14
   },
   {
    "name": "feather",
@@ -1442,7 +1444,8 @@
     }
    },
    "type": "cube",
-   "uuid": "330f7c76-5561-5aad-8bf0-df0760f994fa"
+   "uuid": "330f7c76-5561-5aad-8bf0-df0760f994fa",
+   "light_emission": 8
   },
   {
    "name": "feather",
@@ -1531,7 +1534,8 @@
     }
    },
    "type": "cube",
-   "uuid": "71f631c7-fb06-5fe6-8b52-54c5c77ec8c6"
+   "uuid": "71f631c7-fb06-5fe6-8b52-54c5c77ec8c6",
+   "light_emission": 8
   },
   {
    "name": "feather",
@@ -1620,7 +1624,8 @@
     }
    },
    "type": "cube",
-   "uuid": "d01ac140-bc96-54aa-87be-2114bb5db2f0"
+   "uuid": "d01ac140-bc96-54aa-87be-2114bb5db2f0",
+   "light_emission": 8
   },
   {
    "name": "feather",
@@ -1709,7 +1714,8 @@
     }
    },
    "type": "cube",
-   "uuid": "97875a52-963a-5612-8192-d320da4ef326"
+   "uuid": "97875a52-963a-5612-8192-d320da4ef326",
+   "light_emission": 8
   },
   {
    "name": "feather",
@@ -1798,7 +1804,8 @@
     }
    },
    "type": "cube",
-   "uuid": "d53d7ce5-3dc7-5c58-a06d-9937af6b34ef"
+   "uuid": "d53d7ce5-3dc7-5c58-a06d-9937af6b34ef",
+   "light_emission": 8
   },
   {
    "name": "feather",
@@ -1887,7 +1894,8 @@
     }
    },
    "type": "cube",
-   "uuid": "de3faa4f-ffe3-5f15-aa6b-18b0e3810109"
+   "uuid": "de3faa4f-ffe3-5f15-aa6b-18b0e3810109",
+   "light_emission": 8
   },
   {
    "name": "feather",
@@ -1976,7 +1984,8 @@
     }
    },
    "type": "cube",
-   "uuid": "61d03a18-a4cc-50ce-9f4f-e99d36815bc4"
+   "uuid": "61d03a18-a4cc-50ce-9f4f-e99d36815bc4",
+   "light_emission": 8
   },
   {
    "name": "feather",
@@ -2065,7 +2074,8 @@
     }
    },
    "type": "cube",
-   "uuid": "be8b4770-f3f2-5b6e-b9f4-b48490763216"
+   "uuid": "be8b4770-f3f2-5b6e-b9f4-b48490763216",
+   "light_emission": 8
   },
   {
    "name": "fore",
@@ -2510,7 +2520,8 @@
     }
    },
    "type": "cube",
-   "uuid": "6d5699bd-f337-519c-99db-7d6f487bb6f8"
+   "uuid": "6d5699bd-f337-519c-99db-7d6f487bb6f8",
+   "light_emission": 8
   },
   {
    "name": "spot",
@@ -2599,7 +2610,8 @@
     }
    },
    "type": "cube",
-   "uuid": "09f842a5-18bd-5995-bc95-375a8f72ec2e"
+   "uuid": "09f842a5-18bd-5995-bc95-375a8f72ec2e",
+   "light_emission": 13
   },
   {
    "name": "hind",
@@ -2955,7 +2967,8 @@
     }
    },
    "type": "cube",
-   "uuid": "25562fd1-a1eb-5632-b2cd-6b2343952774"
+   "uuid": "25562fd1-a1eb-5632-b2cd-6b2343952774",
+   "light_emission": 8
   },
   {
    "name": "spot",
@@ -3044,7 +3057,8 @@
     }
    },
    "type": "cube",
-   "uuid": "48b0c6d3-a071-5ced-87e2-052e59959a3b"
+   "uuid": "48b0c6d3-a071-5ced-87e2-052e59959a3b",
+   "light_emission": 13
   },
   {
    "name": "mote",
@@ -3133,7 +3147,8 @@
     }
    },
    "type": "cube",
-   "uuid": "558cf566-4a39-50fd-82bf-7d6cb5733d6f"
+   "uuid": "558cf566-4a39-50fd-82bf-7d6cb5733d6f",
+   "light_emission": 13
   },
   {
    "name": "mote",
@@ -3222,7 +3237,8 @@
     }
    },
    "type": "cube",
-   "uuid": "be352dd6-4cbe-53e0-83c8-59c80cfca335"
+   "uuid": "be352dd6-4cbe-53e0-83c8-59c80cfca335",
+   "light_emission": 13
   },
   {
    "name": "mote",
@@ -3311,7 +3327,8 @@
     }
    },
    "type": "cube",
-   "uuid": "4d63743a-1118-50bb-a062-43a7152b9330"
+   "uuid": "4d63743a-1118-50bb-a062-43a7152b9330",
+   "light_emission": 13
   },
   {
    "name": "fore",
@@ -3756,7 +3773,8 @@
     }
    },
    "type": "cube",
-   "uuid": "7d1913a4-f489-568b-9837-ad6174c44fcc"
+   "uuid": "7d1913a4-f489-568b-9837-ad6174c44fcc",
+   "light_emission": 8
   },
   {
    "name": "spot",
@@ -3845,7 +3863,8 @@
     }
    },
    "type": "cube",
-   "uuid": "f1dcc792-4c03-56d9-aad7-e1c4f93ac21a"
+   "uuid": "f1dcc792-4c03-56d9-aad7-e1c4f93ac21a",
+   "light_emission": 13
   },
   {
    "name": "hind",
@@ -4201,7 +4220,8 @@
     }
    },
    "type": "cube",
-   "uuid": "336587b6-d32e-579a-aec7-d017fb55ed06"
+   "uuid": "336587b6-d32e-579a-aec7-d017fb55ed06",
+   "light_emission": 8
   },
   {
    "name": "spot",
@@ -4290,7 +4310,8 @@
     }
    },
    "type": "cube",
-   "uuid": "a136f4ee-73b5-5a71-b138-a06bff9de818"
+   "uuid": "a136f4ee-73b5-5a71-b138-a06bff9de818",
+   "light_emission": 13
   },
   {
    "name": "mote",
@@ -4379,7 +4400,8 @@
     }
    },
    "type": "cube",
-   "uuid": "b83c2c9c-6c92-58ca-9342-ddee80f4bf93"
+   "uuid": "b83c2c9c-6c92-58ca-9342-ddee80f4bf93",
+   "light_emission": 13
   },
   {
    "name": "mote",
@@ -4468,7 +4490,8 @@
     }
    },
    "type": "cube",
-   "uuid": "be0dca69-2803-53d9-a305-03859827a14d"
+   "uuid": "be0dca69-2803-53d9-a305-03859827a14d",
+   "light_emission": 13
   },
   {
    "name": "mote",
@@ -4557,7 +4580,8 @@
     }
    },
    "type": "cube",
-   "uuid": "a3b1e603-ba03-5aaa-84bf-21bc076aa1cf"
+   "uuid": "a3b1e603-ba03-5aaa-84bf-21bc076aa1cf",
+   "light_emission": 13
   },
   {
    "name": "hitbox",

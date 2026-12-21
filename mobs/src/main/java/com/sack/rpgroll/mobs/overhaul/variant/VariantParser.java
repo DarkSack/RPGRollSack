@@ -132,6 +132,7 @@ public class VariantParser implements ContentParser<VariantDefinition> {
                 config.getBoolean("inherit", fauna), food, babyScale,
                 model == null ? Set.of() : Set.copyOf(model.getStringList("wool-bones")),
                 config.getBoolean("original"), Set.copyOf(lower(config.getStringList("remove-goals"))),
+                Set.copyOf(lower(config.getStringList("last-goals"))),
                 VariantSounds.from(config.getConfigurationSection("sounds")));
     }
 

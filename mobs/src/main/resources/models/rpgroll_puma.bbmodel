@@ -1353,7 +1353,8 @@
     }
    },
    "type": "cube",
-   "uuid": "1ff569b0-cde3-59cc-9f10-921f6d4ea739"
+   "uuid": "1ff569b0-cde3-59cc-9f10-921f6d4ea739",
+   "light_emission": 5
   },
   {
    "name": "eye",
@@ -1442,7 +1443,8 @@
     }
    },
    "type": "cube",
-   "uuid": "c5030d46-9d91-5174-a2b6-c541214425ed"
+   "uuid": "c5030d46-9d91-5174-a2b6-c541214425ed",
+   "light_emission": 5
   },
   {
    "name": "tear",

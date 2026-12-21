@@ -1086,7 +1086,8 @@
     }
    },
    "type": "cube",
-   "uuid": "4a0b3c82-5e24-54aa-81f3-e3c23ba7ce8d"
+   "uuid": "4a0b3c82-5e24-54aa-81f3-e3c23ba7ce8d",
+   "light_emission": 6
   },
   {
    "name": "eye",
@@ -1175,7 +1176,8 @@
     }
    },
    "type": "cube",
-   "uuid": "96ef45c3-09d9-527d-8839-de22256532ad"
+   "uuid": "96ef45c3-09d9-527d-8839-de22256532ad",
+   "light_emission": 6
   },
   {
    "name": "crest",

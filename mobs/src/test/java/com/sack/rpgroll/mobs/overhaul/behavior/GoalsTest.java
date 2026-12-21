@@ -11,11 +11,13 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Cow;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 import org.mockito.MockedStatic;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
@@ -52,6 +54,22 @@ class GoalsTest {
         }
         verify(goals).removeGoal(cow, tempt);
         verify(goals, never()).removeGoal(cow, panic);
+    }
+
+    /** El delfín pasea antes que atacar: al tiburón se le deja para lo último y así persigue. */
+    @Test
+    void lastGoalsGoBehindTheRest() throws Exception {
+        Goal<Cow> stroll = goal("random_swimming");
+        Goal<Cow> bite = goal("melee_attack");
+        when(goals.getAllGoals(cow)).thenReturn(List.of(stroll, bite));
+        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(Bukkit::getMobGoals).thenReturn(goals);
+            Goals.strip(cow, variant("{id: d, entity: COW, original: true, last-goals: [random_swimming]}"));
+        }
+        InOrder order = inOrder(goals);
+        order.verify(goals).removeGoal(cow, stroll);
+        order.verify(goals).addGoal(cow, Goals.LAST, stroll);
+        verify(goals, never()).removeGoal(cow, bite);
     }
 
     /** Una vaca que deja de ser variante tiene que volver a seguir al trigo. */

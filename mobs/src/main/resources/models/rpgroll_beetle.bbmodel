@@ -552,7 +552,8 @@
     }
    },
    "type": "cube",
-   "uuid": "2e88ade3-d7a3-540d-bb7d-3c3cd74ab234"
+   "uuid": "2e88ade3-d7a3-540d-bb7d-3c3cd74ab234",
+   "light_emission": 4
   },
   {
    "name": "eye",
@@ -641,7 +642,8 @@
     }
    },
    "type": "cube",
-   "uuid": "de66f239-9f3f-5492-bcad-d4939438666c"
+   "uuid": "de66f239-9f3f-5492-bcad-d4939438666c",
+   "light_emission": 4
   },
   {
    "name": "horn",

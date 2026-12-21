@@ -85,6 +85,7 @@ trae un ejemplo completo, con su regla de aparición.
 | Clave | Qué hace |
 |---|---|
 | `remove-goals` | Lo que su base haría y ella no: `[tempt, breed, follow_mob]`. Los nombres son los de `VanillaGoal` de Paper |
+| `last-goals` | Lo que solo hace si no tiene otra cosa: con `[random_swimming]` un delfín deja de pasear para morder |
 | `sounds` | `ambient`, `hurt`, `death`, `every` (segundos, de media), `volume` y `pitch`. Su base calla. Vale en cualquier variante |
 
 En su regla de `spawn-rules/`:
@@ -232,6 +233,9 @@ generarse. Les toca variante con `reasons: [CHUNK_GEN]`, una sola vez y solo en 
 1. Guarda el `.bbmodel` en `models/` y pon su nombre, sin extensión, en `model.id` de la variante.
 2. `/mobadmin reload` lo copia a FreeMinecraftModels. Después, `/fmm reload`. Si el paquete de recursos lo sirve
    SackResourcePack, falta `srp publish`.
+
+Si una parte tiene que brillar de noche (ojos, luciérnagas, brasas), pon `light_emission` (0 a 15) en ese cubo del
+`.bbmodel`. Hace falta FreeMinecraftModels 2.14 o posterior; la 2.12 lo ignora y esa parte se ve con la luz del sitio.
 
 Los nombres de hueso, la caja `hitbox` y los límites son los de FreeMinecraftModels. Animaciones que se usan solas:
 `idle`, `walk`, `attack` (al golpear, al disparar el arco y cuando acierta otro proyectil), `death` y, en los creepers,
