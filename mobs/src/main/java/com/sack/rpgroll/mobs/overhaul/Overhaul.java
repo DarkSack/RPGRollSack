@@ -4,6 +4,7 @@ import com.sack.rpgroll.mobs.overhaul.behavior.BehaviorManager;
 import com.sack.rpgroll.mobs.overhaul.behavior.TraitEngine;
 import com.sack.rpgroll.mobs.overhaul.behavior.VariantHooks;
 import com.sack.rpgroll.mobs.overhaul.behavior.VariantTicker;
+import com.sack.rpgroll.mobs.overhaul.difficulty.DifficultyService;
 import com.sack.rpgroll.mobs.overhaul.loot.LootTableManager;
 import com.sack.rpgroll.mobs.overhaul.spawn.ExtraSpawnManager;
 import com.sack.rpgroll.mobs.overhaul.spawn.MobContextTags;
@@ -37,5 +38,6 @@ public record Overhaul(
         VariantHooks hooks,
         VariantTicker ticker,
         TraitEngine traits,
-        ActionRegistry actions) {
+        ActionRegistry actions,
+        DifficultyService difficulty) {
 }

@@ -58,6 +58,8 @@ public class MobsPlugin extends JavaPlugin {
     private volatile boolean originals;
     private volatile com.sack.rpgroll.mobs.overhaul.variant.FaunaSettings fauna =
             com.sack.rpgroll.mobs.overhaul.variant.FaunaSettings.OFF;
+    private com.sack.rpgroll.mobs.overhaul.difficulty.DifficultySettings difficultySettings;
+    private com.sack.rpgroll.mobs.overhaul.elite.EliteRules eliteRules;
     private volatile com.sack.rpgroll.mobs.size.RandomSizeSettings randomSize =
             com.sack.rpgroll.mobs.size.RandomSizeSettings.disabled();
 
@@ -96,6 +98,13 @@ public class MobsPlugin extends JavaPlugin {
         for (String key : com.sack.rpgroll.mobs.overhaul.OverhaulConfig.SWITCHES) {
             if (!getConfig().isSet(key)) {
                 getConfig().set(key, com.sack.rpgroll.mobs.overhaul.OverhaulConfig.firstInstall(configExisted, null));
+                saveConfig();
+            }
+        }
+
+        for (String key : com.sack.rpgroll.mobs.overhaul.OverhaulConfig.OFF_AT_FIRST) {
+            if (!getConfig().isSet(key)) {
+                getConfig().set(key, false);
                 saveConfig();
             }
         }
@@ -193,7 +202,7 @@ public class MobsPlugin extends JavaPlugin {
     private void enableOverhaul(com.sack.rpgroll.mobs.bestiary.Bestiary bestiary, MobAdminCommand adminCommand) {
 
         // saveResource(…, false) avisa con WARN si ya existe: solo la primera vez.
-        for (String file : List.of("vanilla-entities.yml", "performance.yml")) {
+        for (String file : List.of("vanilla-entities.yml", "performance.yml", "difficulty.yml")) {
             if (!new java.io.File(getDataFolder(), file).exists()) {
                 saveResource(file, false);
             }
@@ -249,9 +258,13 @@ public class MobsPlugin extends JavaPlugin {
         hooks.traits(traits);
         ticker.traits(traits, traits::periodic);
 
+        var difficulty = new com.sack.rpgroll.mobs.overhaul.difficulty.DifficultyService(
+                () -> getConfig().getBoolean("overhaul.difficulty", false), () -> difficultySettings,
+                () -> eliteRules.limits(), rarities, contextTags::regionIds, MobsPlugin::characterLevel);
+
         overhaul = new com.sack.rpgroll.mobs.overhaul.Overhaul(this, variants, behaviors, lootTables, extraSpawns,
                 () -> vanillaCatalog, applier, runtime, caps, contexts, contextTags, spawns, hooks, ticker, traits,
-                actionRegistry);
+                actionRegistry, difficulty);
         reloadOverhaulSettings();
 
         var events = getServer().getPluginManager();
@@ -268,6 +281,8 @@ public class MobsPlugin extends JavaPlugin {
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.OwnSounds(runtime), this);
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.OriginalCare(runtime), this);
         events.registerEvents(tempBlocks, this);
+        // Después de las rarezas, que se registraron antes con la misma prioridad.
+        events.registerEvents(difficulty, this);
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.Offspring(runtime, applier, fits,
                 () -> java.util.concurrent.ThreadLocalRandom.current().nextBoolean()), this);
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.ModelClicks(runtime,
@@ -314,6 +329,12 @@ public class MobsPlugin extends JavaPlugin {
         overhaul.caps().settings(com.sack.rpgroll.mobs.overhaul.spawn.PerformanceSettings.from(
                 org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
                         new java.io.File(getDataFolder(), "performance.yml"))));
+        difficultySettings = com.sack.rpgroll.mobs.overhaul.difficulty.DifficultySettings.from(
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                        new java.io.File(getDataFolder(), "difficulty.yml")));
+        eliteRules = com.sack.rpgroll.mobs.overhaul.elite.EliteRules.from(
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                        new java.io.File(getDataFolder(), "elites/_rules.yml")));
         overhaul.contexts().playerLevelRange(overhaul.caps().settings().playerLevelRange());
         protectedLand.respect(overhaul.caps().settings().respectLand());
         overhaul.traits().maxExplosionRadius(overhaul.caps().settings().maxExplosionRadius());
@@ -336,6 +357,14 @@ public class MobsPlugin extends JavaPlugin {
             }
         }
         overhaul.contexts().wantedBiomeTags(biomeTags);
+    }
+
+    /** Nivel de personaje; sin el core, vacío: el de experiencia vanilla no mide lo mismo. */
+    private static java.util.OptionalInt characterLevel(org.bukkit.entity.Player player) {
+        return com.sack.rpgroll.common.character.Characters.get()
+                .map(characters -> java.util.OptionalInt.of(characters.hasCharacter(player.getUniqueId())
+                        ? characters.level(player.getUniqueId()) : 1))
+                .orElseGet(java.util.OptionalInt::empty);
     }
 
     /** {@code /mobadmin reload}: variantes, comportamientos, botín, reglas extra y ajustes del overhaul. */

@@ -1,0 +1,36 @@
+# Dificultad por contexto (overhaul.difficulty en config.yml; al instalar viene apagada).
+# factor = mundo o dimensión x región x grupo, entre min y max. Se fija al aparecer la criatura y ya no cambia.
+# Afecta a los hostiles vanilla (y a sus variantes) que aparecen por rarities.spawn-reasons y a las originales hostiles.
+# No a los de spawner, a los de mobs/, a los jefes vanilla ni a los animales. Se recarga con /mobadmin reload.
+min: 0.75
+max: 2.5
+
+# Parte del factor que va al daño. Con 0.5, un factor de 1.6 es +60 % de vida y +30 % de daño.
+damage-share: 0.5
+
+# true: la experiencia sube (o baja) con el factor.
+experience: true
+
+# Por tipo de mundo. Lo que no esté aquí vale 1.
+dimensions:
+  NORMAL: 1.0
+  NETHER: 1.1
+  THE_END: 1.2
+
+# Por nombre de mundo; manda sobre la dimensión. Ejemplo: {arena: 1.5}
+worlds: {}
+
+# Por id de una región de regions/. Si se cruzan varias, la más alta. Ejemplo: {cripta: 1.3}
+regions: {}
+
+# Nivel de los jugadores cercanos (en supervivencia o aventura). Cuenta la mediana, y con un número par la más baja de las
+# dos centrales: un veterano no castiga a sus amigos novatos. Sin jugadores cerca o sin RPGRoll (el core), 1.
+group:
+  # Bloques a la redonda.
+  radius: 48
+  # Por debajo de este nivel no suma nada.
+  from-level: 10
+  # Sube de cinco en cinco niveles, per-step cada vez, hasta max.
+  step: 5
+  per-step: 0.10
+  max: 1.6

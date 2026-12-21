@@ -9,6 +9,9 @@ public final class OverhaulConfig {
     public static final List<String> SWITCHES = List.of("overhaul.replace-vanilla", "overhaul.fauna.replace",
             "overhaul.originals");
 
+    /** Los que empiezan apagados también en una instalación nueva: se escriben para que se vean. */
+    public static final List<String> OFF_AT_FIRST = List.of("overhaul.difficulty");
+
     private OverhaulConfig() {
     }
 

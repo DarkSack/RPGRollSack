@@ -168,13 +168,7 @@ public final class MobRarities implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onSpawn(CreatureSpawnEvent event) {
         LivingEntity entity = event.getEntity();
-        if (!enabled || tiers.size() < 2 || !(entity instanceof Mob)
-                || (hostileOnly && !(entity instanceof Enemy))
-                || (!reasons.isEmpty() && !reasons.contains(event.getSpawnReason().name()))
-                || excluded.contains(entity.getType().getKey().getKey())
-                || entity.customName() != null
-                || (entity instanceof Tameable tameable && tameable.isTamed())
-                || entity.getPersistentDataContainer().has(definitionKey)
+        if (!enabled || tiers.size() < 2 || !eligible(entity, event.getSpawnReason())
                 || entity.getPersistentDataContainer().has(key)) {
             return;
         }
@@ -183,6 +177,17 @@ public final class MobRarities implements Listener {
             return;
         }
         apply(entity, tier);
+    }
+
+    /** ¿Le toca lo que se reparte al aparecer? También a la dificultad, con las rarezas apagadas. */
+    public boolean eligible(LivingEntity entity, CreatureSpawnEvent.SpawnReason reason) {
+        return entity instanceof Mob
+                && !(hostileOnly && !(entity instanceof Enemy))
+                && (reasons.isEmpty() || reasons.contains(reason.name()))
+                && !excluded.contains(entity.getType().getKey().getKey())
+                && entity.customName() == null
+                && !(entity instanceof Tameable tameable && tameable.isTamed())
+                && !entity.getPersistentDataContainer().has(definitionKey);
     }
 
     /** Pone la rareza a un mob (también desde /mobadmin, para probar). */
