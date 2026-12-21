@@ -97,6 +97,23 @@ lista lo que hay cargado. Para añadir otras, `crear-criaturas.md`.
 | `deer` | deer | original | 5 | código, modelo | superficie, grupos de 2 a 4; bosques y taigas; huye; base vaca |
 | `crocodile` | crocodile | original | 5 | código, modelo | en el agua; pantano y manglar; muerde y frena; base ahogado |
 | `owl` | owl | original | 5 | código, modelo | en el aire, de 18 a 5 h; bosque oscuro y taigas; avisa de los hostiles; base loro |
+| `boar` | boar | original | 5 | código, modelo | superficie, de 1 a 3; bosques; embiste si lo atacan; base oso polar a 0,7 |
+| `raccoon` | raccoon | original | 5 | código, modelo | superficie, de 1 a 2, de 18 a 5 h; bosques y taiga; recoge objetos y los suelta al morir; base zorro |
+| `crow` | crow | original | 5 | código, modelo | en el aire, de 2 a 4; llanuras y jardín pálido; ambiente; base loro |
+| `eagle` | eagle | original | 5 | código, modelo | en el aire, sola, de 6 a 18 h; montañas; ambiente y plumas; base loro a 1,4 |
+| `bear` | bear | original | 5 | código, modelo | superficie, solo; taigas y bosque; fuerte si lo atacan; base oso polar |
+| `puma` | puma | original | 5 | código, modelo | superficie, solo; sabanas y colinas ventosas; caza ovejas y conejos sin nombre, correa ni Ranching; base lobo a 1,25 |
+| `snake` | snake | original | 5 | código, modelo | superficie, sola; junglas, pantano y desierto; ataca y envenena; base lepisma a 1,5 |
+| `scorpion` | scorpion | original | 5 | código, modelo | superficie, solo, de 19 a 5 h; desierto y badlands; ataca, envenena y frena; base lepisma a 1,4 |
+| `shark` | shark | original | 5 | código, modelo | en el agua, solo; océanos profundos; muerde si lo atacan; base delfín a 1,6 |
+| `jellyfish` | jellyfish | original | 5 | código, modelo | en el agua, de 2 a 4; océanos templados; envenena a 3 bloques si la golpean; base calamar a 0,9 |
+| `crab` | crab | original | 5 | código, modelo | superficie, de 1 a 3; playas; comida; base tortuga a 0,5 |
+| `butterfly` | butterfly | original | 5 | código, modelo | en el aire, de 2 a 4, de 6 a 17 h; prado, flores y cerezos; ambiente; base allay a 0,5 |
+| `firefly` | firefly | original | 5 | código, modelo | en el aire, de 1 a 3 enjambres, de 19 a 4 h; pantano y manglar; brilla sin iluminar bloques; base murciélago |
+| `beetle` | beetle | original | 5 | código, modelo | superficie, de 1 a 2; bosques y junglas; ingrediente; base cerdo a 0,4 |
+| `moss_stag` | moss_stag | original | 5 | código, modelo | bajo techo, solo; cuevas frondosas; huye, rara; base vaca |
+| `ember_lizard` | ember_lizard | original | 5 | código, modelo | bajo techo, solo; deltas de basalto; anda por la lava; base strider a 0,8 |
+| `void_moth` | void_moth | original | 5 | código, modelo | en el aire, de 1 a 2; islas del End; deja polvo del End; base allay |
 
 Las `original` (spec `docs/superpowers/specs/2026-12-19-mobs-fase5-fauna-design.md`) son criaturas propias: no sustituyen a
 ninguna vanilla, salen por su regla de `spawn-rules/` y se apagan con `overhaul.originals` en `config.yml`.

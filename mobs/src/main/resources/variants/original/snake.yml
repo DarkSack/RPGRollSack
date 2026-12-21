@@ -1,0 +1,31 @@
+id: snake
+original: true                  # criatura propia. Sale por spawn-rules/snake.yml
+entity: SILVERFISH              # la que le presta la IA, pero no es una lepisma: no se mete en la piedra
+family: snake
+display-name: "&2Serpiente"
+conditions:
+  nearby-blocks: [GRASS_BLOCK, PODZOL, MUD, SAND]
+stats:
+  max_health: 10
+  attack_damage: 2
+  scale: 1.5
+remove-goals: [silverfish_merge_with_stone, silverfish_wake_up_friends]
+sounds:
+  ambient: entity.cat.hiss
+  hurt: entity.silverfish.hurt
+  death: entity.silverfish.death
+  every: 12
+  volume: 0.7
+  pitch: 0.8
+skills:
+  - id: mordedura
+    trigger: ATTACK
+    cooldown: 3
+    actions:
+      - {type: SOUND, sound: ENTITY_CAT_HISS, volume: 1.0, pitch: 1.4}
+      - {type: POTION, effect: POISON, amplifier: 0, duration: 60}
+loot-table: snake_rewards
+model:
+  id: rpgroll_snake
+bestiary:
+  rarity: common

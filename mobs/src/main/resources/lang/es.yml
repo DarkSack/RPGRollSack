@@ -640,6 +640,57 @@ overhaul:
     owl:
       name: "&6Búho"
       hint: "De noche en la taiga y el bosque oscuro; si ulula agudo, hay algo cerca."
+    boar:
+      name: "&6Jabalí"
+      hint: "En los bosques, solo o en piara; no lo toques si no quieres que te embista."
+    raccoon:
+      name: "&7Mapache"
+      hint: "De noche en los bosques; lo que dejes en el suelo se lo lleva, y lo suelta al morir."
+    crow:
+      name: "&8Cuervo"
+      hint: "En las llanuras y el jardín pálido, en bandada; levanta el vuelo si te acercas."
+    eagle:
+      name: "&6Águila"
+      hint: "De día sobre las montañas; sus plumas son las más grandes."
+    bear:
+      name: "&6Oso pardo"
+      hint: "En taigas y bosques; no busca pelea, pero pega más que nadie."
+    puma:
+      name: "&6Puma"
+      hint: "En sabanas y colinas ventosas; caza ovejas y conejos sin dueño, y a ti solo si la tocas."
+    snake:
+      name: "&2Serpiente"
+      hint: "En selvas, pantanos y desiertos; poca vida, pero su mordedura envenena."
+    scorpion:
+      name: "&eEscorpión"
+      hint: "De noche en desiertos y tierras baldías; su aguijón envenena y frena."
+    shark:
+      name: "&3Tiburón"
+      hint: "En los océanos profundos; te ignora hasta que lo golpeas."
+    jellyfish:
+      name: "&dMedusa"
+      hint: "En los océanos templados; pica a quien la golpea de cerca."
+    crab:
+      name: "&cCangrejo"
+      hint: "En las playas; poca cosa, pero buena comida."
+    butterfly:
+      name: "&6Mariposa"
+      hint: "De día entre las flores de prados, cerezos y bosques floridos."
+    firefly:
+      name: "&eLuciérnagas"
+      hint: "De noche en pantanos y manglares; un enjambre de luces que no alumbra el suelo."
+    beetle:
+      name: "&aEscarabajo"
+      hint: "En bosques y selvas, por el suelo; su caparazón tornasolado sirve de ingrediente."
+    moss_stag:
+      name: "&aCiervo de musgo"
+      hint: "En las cuevas frondosas, muy de vez en cuando; en sus astas crecen bayas luminosas."
+    ember_lizard:
+      name: "&6Lagarto de ascuas"
+      hint: "En los deltas de basalto; anda sobre la lava como tú sobre la hierba."
+    void_moth:
+      name: "&5Polilla del vacío"
+      hint: "En las islas exteriores del End; deja tras de sí un polvo violeta."
   material:
     mobs_venison:
       name: "&fVenado crudo"
@@ -651,6 +702,56 @@ overhaul:
       name: "&fDiente de cocodrilo"
     mobs_owl_feather:
       name: "&fPluma de búho"
+    mobs_boar_meat:
+      name: "&fCarne de jabalí cruda"
+    mobs_boar_tusk:
+      name: "&fColmillo de jabalí"
+    mobs_raccoon_tail:
+      name: "&fCola de mapache"
+    mobs_crow_feather:
+      name: "&fPluma de cuervo"
+    mobs_eagle_feather:
+      name: "&fPluma de águila"
+    mobs_bear_pelt:
+      name: "&fPiel de oso"
+    mobs_bear_claw:
+      name: "&fGarra de oso"
+    mobs_puma_pelt:
+      name: "&fPiel de puma"
+    mobs_puma_fang:
+      name: "&fColmillo de puma"
+    mobs_snake_skin:
+      name: "&fMuda de serpiente"
+    mobs_venom_gland:
+      name: "&fGlándula de veneno"
+    mobs_scorpion_sting:
+      name: "&fAguijón de escorpión"
+    mobs_chitin:
+      name: "&fQuitina"
+    mobs_shark_tooth:
+      name: "&fDiente de tiburón"
+    mobs_shark_fin:
+      name: "&fAleta de tiburón"
+    mobs_jellyfish_gel:
+      name: "&fGelatina de medusa"
+    mobs_crab_meat:
+      name: "&fCarne de cangrejo"
+    mobs_crab_shell:
+      name: "&fCaparazón de cangrejo"
+    mobs_butterfly_wing:
+      name: "&fAla de mariposa"
+    mobs_firefly_lantern:
+      name: "&fLuz de luciérnaga"
+    mobs_beetle_shell:
+      name: "&fÉlitro tornasolado"
+    mobs_moss_antler:
+      name: "&fAsta de musgo"
+    mobs_glowing_berry:
+      name: "&fBaya de asta"
+    mobs_ember_scale:
+      name: "&fEscama de ascuas"
+    mobs_end_dust:
+      name: "&fPolvo del End"
     mobs_long_hair:
       name: "&fPelo largo"
     mobs_spiral_horn:

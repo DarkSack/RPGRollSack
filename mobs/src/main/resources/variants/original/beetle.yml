@@ -1,0 +1,24 @@
+id: beetle
+original: true                  # criatura propia. Sale por spawn-rules/beetle.yml
+entity: PIG                     # la que le presta la IA, pero no es un cerdo: ni silla ni rayo que lo cambie
+family: beetle
+display-name: "&aEscarabajo"
+conditions:
+  nearby-blocks: [GRASS_BLOCK, PODZOL, COARSE_DIRT]
+stats:
+  max_health: 6
+  scale: 0.4
+forbid: [TRANSFORM]
+remove-goals: [tempt, breed, follow_parent]
+sounds:
+  ambient: entity.endermite.ambient
+  hurt: entity.silverfish.hurt
+  death: entity.silverfish.death
+  every: 18
+  volume: 0.4
+  pitch: 0.7
+loot-table: beetle_rewards
+model:
+  id: rpgroll_beetle
+bestiary:
+  rarity: common

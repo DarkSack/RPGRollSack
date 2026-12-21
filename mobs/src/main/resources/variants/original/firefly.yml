@@ -1,0 +1,21 @@
+id: firefly
+original: true                  # criatura propia. Sale por spawn-rules/firefly.yml
+entity: BAT                     # la que le presta la IA, pero no es un murciélago
+family: firefly
+display-name: "&eLuciérnagas"
+conditions:
+  hour: 19-4
+stats:
+  max_health: 3
+traits: [firefly_glow]
+sounds:
+  ambient: block.firefly_bush.idle
+  hurt: block.amethyst_block.hit
+  every: 10
+  volume: 0.6
+  pitch: 1.2
+loot-table: firefly_rewards
+model:
+  id: rpgroll_firefly
+bestiary:
+  rarity: common

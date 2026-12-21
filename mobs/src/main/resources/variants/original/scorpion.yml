@@ -1,0 +1,33 @@
+id: scorpion
+original: true                  # criatura propia. Sale por spawn-rules/scorpion.yml
+entity: SILVERFISH              # la que le presta la IA, pero no es una lepisma: no se mete en la piedra
+family: scorpion
+display-name: "&eEscorpión"
+conditions:
+  hour: 19-5
+  nearby-blocks: [SAND, RED_SAND, TERRACOTTA]
+stats:
+  max_health: 12
+  attack_damage: 3
+  scale: 1.4
+remove-goals: [silverfish_merge_with_stone, silverfish_wake_up_friends]
+sounds:
+  ambient: entity.spider.ambient
+  hurt: entity.spider.hurt
+  death: entity.spider.death
+  every: 14
+  volume: 0.6
+  pitch: 1.6
+skills:
+  - id: aguijon
+    trigger: ATTACK
+    cooldown: 4
+    actions:
+      - {type: SOUND, sound: ENTITY_BEE_STING, volume: 1.0, pitch: 0.7}
+      - {type: POTION, effect: POISON, amplifier: 0, duration: 80}
+      - {type: POTION, effect: SLOWNESS, amplifier: 1, duration: 60}
+loot-table: scorpion_rewards
+model:
+  id: rpgroll_scorpion
+bestiary:
+  rarity: uncommon

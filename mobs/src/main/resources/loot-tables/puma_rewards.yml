@@ -1,0 +1,14 @@
+id: puma_rewards
+entries:
+  - type: ITEM
+    reference: mobs_puma_pelt
+    fallback: LEATHER
+    amount-min: 1
+    amount-max: 2
+    chance: 90
+  - type: ITEM
+    reference: mobs_puma_fang
+    fallback: BONE
+    amount-min: 1
+    amount-max: 2
+    chance: 40

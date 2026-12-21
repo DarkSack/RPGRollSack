@@ -1,5 +1,9 @@
 package com.sack.rpgroll.mobs.overhaul.behavior;
 
+import com.sack.rpgroll.mobs.overhaul.variant.VariantEligibility;
+import org.bukkit.event.entity.EntityTargetEvent.TargetReason;
+import org.bukkit.entity.Player;
+import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.entity.EntityTameEvent;
@@ -68,6 +72,17 @@ public final class OriginalCare implements Listener {
     public void onPickup(EntityPickupItemEvent event) {
         if (original(event.getEntity())) {
             Originals.keep(event.getEntity());
+        }
+    }
+
+    /** La que caza, caza lo salvaje: lo que lleva nombre o correa, o es de Ranching, es de alguien. Defenderse sí puede. */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onTarget(EntityTargetLivingEntityEvent event) {
+        LivingEntity prey = event.getTarget();
+        if (prey != null && !(prey instanceof Player) && event.getReason() != TargetReason.TARGET_ATTACKED_ENTITY
+                && (prey.customName() != null || prey.isLeashed() || VariantEligibility.ranched(prey))
+                && original(event.getEntity())) {
+            event.setCancelled(true);
         }
     }
 }

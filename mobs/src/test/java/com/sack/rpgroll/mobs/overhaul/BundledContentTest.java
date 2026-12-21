@@ -1,5 +1,6 @@
 package com.sack.rpgroll.mobs.overhaul;
 
+import com.sack.rpgroll.mobs.overhaul.variant.Forbid;
 import com.sack.rpgroll.mobs.overhaul.spawn.SpawnPlace;
 import com.sack.rpgroll.mobs.core.MobAction;
 import com.sack.rpgroll.mobs.core.MobSkill;
@@ -109,7 +110,12 @@ class BundledContentTest {
                 Map.entry("rabbit", 2L), Map.entry("mooshroom", 1L), Map.entry("polar_bear", 1L), Map.entry("turtle", 1L),
                 Map.entry("frog", 1L), Map.entry("bat", 1L), Map.entry("squid", 1L), Map.entry("glow_squid", 1L),
                 Map.entry("dolphin", 1L), Map.entry("armadillo", 1L), Map.entry("fox", 1L), Map.entry("deer", 1L), Map.entry("crocodile", 1L),
-                Map.entry("owl", 1L)), families);
+                Map.entry("owl", 1L),
+                Map.entry("boar", 1L), Map.entry("raccoon", 1L), Map.entry("crow", 1L), Map.entry("eagle", 1L),
+                Map.entry("bear", 1L), Map.entry("puma", 1L), Map.entry("snake", 1L), Map.entry("scorpion", 1L),
+                Map.entry("shark", 1L), Map.entry("jellyfish", 1L), Map.entry("crab", 1L), Map.entry("butterfly", 1L),
+                Map.entry("firefly", 1L), Map.entry("beetle", 1L), Map.entry("moss_stag", 1L), Map.entry("ember_lizard", 1L),
+                Map.entry("void_moth", 1L)), families);
         assertEquals(VARIANTS.size(), VARIANTS.stream().map(VariantDefinition::id).distinct().count());
     }
 
@@ -404,7 +410,9 @@ class BundledContentTest {
     /** Cada una, con su modelo y su regla: sin ellos no saldría nunca. Y ninguna a destiempo o en un tejado. */
     @Test
     void everyOriginalIsComplete() {
-        assertEquals(Set.of("deer", "crocodile", "owl"), originals().stream().map(VariantDefinition::id)
+        assertEquals(Set.of("deer", "boar", "raccoon", "owl", "crow", "eagle", "bear",
+                "puma", "snake", "scorpion", "crocodile", "shark", "jellyfish", "crab",
+                "butterfly", "firefly", "beetle", "moss_stag", "ember_lizard", "void_moth"), originals().stream().map(VariantDefinition::id)
                 .collect(Collectors.toSet()));
         assertEquals(List.of(), OverhaulValidator.validateOriginals(VARIANTS,
                 RULES.stream().map(ExtraSpawnRule::variant).collect(Collectors.toSet())));
@@ -418,6 +426,24 @@ class BundledContentTest {
                     && rule.minPlayerDistance() >= 24, v.id());
             assertTrue(rule.place() != SpawnPlace.SURFACE || !v.conditions().nearbyBlocks().isEmpty(),
                     v.id() + " puede nacer en un tejado");
+        }
+    }
+
+    /** Lo que su base haría sola y a ellas las delataría: arder al sol, meterse en la piedra o acabar siendo otra cosa. */
+    @Test
+    void noneBurnsHidesOrTransforms() {
+        for (VariantDefinition v : originals()) {
+            Set<Forbid> forbid = v.rules().forbid();
+            if (v.entityType().equals("DROWNED")) {
+                assertTrue(forbid.contains(Forbid.BURN_IN_DAY), v.id() + " arde de día");
+            }
+            if (Set.of("DROWNED", "PIG").contains(v.entityType())) {
+                assertTrue(forbid.contains(Forbid.TRANSFORM), v.id() + " se convierte en otra cosa");
+            }
+            if (v.entityType().equals("SILVERFISH")) {
+                assertTrue(v.rules().removeGoals().containsAll(
+                        Set.of("silverfish_merge_with_stone", "silverfish_wake_up_friends")), v.id() + " es una lepisma");
+            }
         }
     }
 

@@ -78,6 +78,9 @@ trae un ejemplo completo, con su regla de aparición.
 - **No es su base.** Ni se ordeña, ni se cría, ni se doma, ni se monta; la correa y la etiqueta sí valen. No suelta el botín
   de su base, aunque no tenga `loot-table`; lo que haya recogido del suelo, sí.
 - Tiene sus propios topes en `performance.yml` → `originals`.
+- **Respeta lo ajeno.** Si su base caza (un lobo, por ejemplo), no elige presas con nombre, atadas o de RPGRoll-Ranching.
+  Con `forbid: [TARGET_NON_PLAYERS]` no caza nada.
+- El tamaño va en `stats.scale`, y el modelo lo sigue: dibújalo a la escala de su base.
 
 | Clave | Qué hace |
 |---|---|

@@ -1,0 +1,14 @@
+id: crab_rewards
+entries:
+  - type: ITEM
+    reference: mobs_crab_meat
+    fallback: COD
+    amount-min: 1
+    amount-max: 2
+    chance: 100
+  - type: ITEM
+    reference: mobs_crab_shell
+    fallback: FLINT
+    amount-min: 1
+    amount-max: 1
+    chance: 25

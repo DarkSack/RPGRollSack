@@ -1,0 +1,21 @@
+id: butterfly
+original: true                  # criatura propia. Sale por spawn-rules/butterfly.yml
+entity: ALLAY                   # la que le presta la IA, pero no es un allay: no recoge nada
+family: butterfly
+display-name: "&6Mariposa"
+conditions:
+  hour: 6-17
+stats:
+  max_health: 2
+  scale: 0.5
+forbid: [PICK_UP_ITEMS]
+sounds:
+  hurt: entity.bee.hurt
+  death: entity.bee.death
+  volume: 0.3
+  pitch: 1.8
+loot-table: butterfly_rewards
+model:
+  id: rpgroll_butterfly
+bestiary:
+  rarity: common

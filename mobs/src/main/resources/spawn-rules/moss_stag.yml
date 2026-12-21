@@ -1,0 +1,10 @@
+id: moss_stag
+environment: NORMAL
+biomes: [lush_caves]
+chance: 0.01                    # por cada aparición natural de ese mundo
+variant: moss_stag
+place: CAVE                    # SURFACE, CAVE, WATER o AIR; el bioma se mira donde nace
+group: 1
+radius: 24
+min-player-distance: 24
+enabled: true

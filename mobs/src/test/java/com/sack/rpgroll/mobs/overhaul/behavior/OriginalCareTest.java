@@ -1,5 +1,12 @@
 package com.sack.rpgroll.mobs.overhaul.behavior;
 
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
+import org.bukkit.event.entity.EntityTargetEvent;
+import org.bukkit.entity.Wolf;
+import org.bukkit.entity.Sheep;
+import net.kyori.adventure.text.Component;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.entity.EntityTameEvent;
@@ -176,5 +183,39 @@ class OriginalCareTest {
         verify(tame).setCancelled(true);
         verify(breed).setCancelled(true);
         verify(mount).setCancelled(true);
+    }
+
+    private boolean hunts(Sheep prey) {
+        EntityTargetLivingEntityEvent event = new EntityTargetLivingEntityEvent(mock(Wolf.class), prey,
+                EntityTargetEvent.TargetReason.CLOSEST_ENTITY);
+        care.onTarget(event);
+        return !event.isCancelled();
+    }
+
+    /** Caza lo salvaje. Lo que tiene nombre, correa o es de Ranching, es de alguien. */
+    @Test
+    void thePumaLeavesFarmsAlone() throws Exception {
+        PersistentDataContainer wild = mock(PersistentDataContainer.class);
+        PersistentDataContainer farm = mock(PersistentDataContainer.class);
+        when(farm.has(new NamespacedKey("rpgrollranching", "tracked"))).thenReturn(true);
+        Sheep prey = mock(Sheep.class);
+        when(prey.getPersistentDataContainer()).thenReturn(wild);
+        Sheep ranched = mock(Sheep.class);
+        when(ranched.getPersistentDataContainer()).thenReturn(farm);
+        Sheep named = mock(Sheep.class);
+        when(named.getPersistentDataContainer()).thenReturn(wild);
+        when(named.customName()).thenReturn(Component.text("Dolly"));
+        Sheep leashed = mock(Sheep.class);
+        when(leashed.getPersistentDataContainer()).thenReturn(wild);
+        when(leashed.isLeashed()).thenReturn(true);
+
+        variant(", original: true");
+        assertTrue(hunts(prey));
+        assertFalse(hunts(ranched));
+        assertFalse(hunts(named));
+        assertFalse(hunts(leashed));
+
+        variant("");
+        assertTrue(hunts(named), "un lobo con variante caza como siempre");
     }
 }

@@ -1,0 +1,14 @@
+id: bear_rewards
+entries:
+  - type: ITEM
+    reference: mobs_bear_pelt
+    fallback: LEATHER
+    amount-min: 2
+    amount-max: 3
+    chance: 100
+  - type: ITEM
+    reference: mobs_bear_claw
+    fallback: BONE
+    amount-min: 1
+    amount-max: 2
+    chance: 50

@@ -1,0 +1,27 @@
+id: shark
+original: true                  # criatura propia. Sale por spawn-rules/shark.yml
+entity: DOLPHIN                 # la que le presta la IA, pero no es un delfín
+family: shark
+display-name: "&3Tiburón"
+stats:
+  max_health: 30
+  attack_damage: 6
+  scale: 1.6
+forbid: [PICK_UP_ITEMS]
+remove-goals: [dolphin_swim_with_player, dolphin_swim_to_treasure, dolphin_play_with_items, dolphin_jump, follow_player_ridden_entity, avoid_entity]
+sounds:
+  hurt: entity.dolphin.hurt
+  death: entity.dolphin.death
+  volume: 1.0
+  pitch: 0.5
+skills:
+  - id: dentellada
+    trigger: ATTACK
+    cooldown: 3
+    actions:
+      - {type: SOUND, sound: ENTITY_HOGLIN_ATTACK, volume: 1.0, pitch: 0.6}
+loot-table: shark_rewards
+model:
+  id: rpgroll_shark
+bestiary:
+  rarity: uncommon

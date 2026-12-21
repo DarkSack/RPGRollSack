@@ -1,0 +1,14 @@
+id: boar_rewards
+entries:
+  - type: ITEM
+    reference: mobs_boar_meat
+    fallback: PORKCHOP
+    amount-min: 1
+    amount-max: 3
+    chance: 100
+  - type: ITEM
+    reference: mobs_boar_tusk
+    fallback: BONE
+    amount-min: 1
+    amount-max: 2
+    chance: 50

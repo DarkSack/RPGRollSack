@@ -1,0 +1,24 @@
+id: puma
+original: true                  # criatura propia. Sale por spawn-rules/puma.yml
+entity: WOLF                    # la que le presta la IA, pero no es un lobo: no se doma
+family: puma
+display-name: "&6Puma"
+conditions:
+  nearby-blocks: [GRASS_BLOCK, COARSE_DIRT, STONE]
+stats:
+  max_health: 20
+  attack_damage: 5
+  scale: 1.25
+remove-goals: [nearest_attackable, breed, wolf_beg, wolf_avoid_entity, follow_owner, sit_when_ordered_to, owner_hurt, owner_hurt_by]
+sounds:
+  ambient: entity.ocelot.ambient
+  hurt: entity.ocelot.hurt
+  death: entity.ocelot.death
+  every: 20
+  volume: 1.0
+  pitch: 0.6
+loot-table: puma_rewards
+model:
+  id: rpgroll_puma
+bestiary:
+  rarity: uncommon

@@ -1,0 +1,31 @@
+id: boar
+original: true                  # criatura propia. Sale por spawn-rules/boar.yml
+entity: POLAR_BEAR              # la que le presta la IA, pero no es un oso polar
+family: boar
+display-name: "&6Jabalí"
+conditions:
+  nearby-blocks: [GRASS_BLOCK, PODZOL, COARSE_DIRT]
+stats:
+  max_health: 16
+  attack_damage: 4
+  scale: 0.7
+remove-goals: [nearest_attackable, polar_bear_attack_players, follow_parent]
+sounds:
+  ambient: entity.pig.ambient
+  hurt: entity.hoglin.hurt
+  death: entity.hoglin.death
+  every: 18
+  volume: 0.9
+  pitch: 0.7
+skills:
+  - id: embestida
+    trigger: PLAYER_ENTER_RANGE
+    cooldown: 6
+    actions:
+      - {type: SOUND, sound: ENTITY_HOGLIN_ANGRY, volume: 1.0, pitch: 1.2}
+      - {type: LEAP, strength: 0.9, vertical: 0.35}
+loot-table: boar_rewards
+model:
+  id: rpgroll_boar
+bestiary:
+  rarity: common
