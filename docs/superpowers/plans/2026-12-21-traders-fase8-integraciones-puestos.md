@@ -2,7 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Estado:** pendiente de que Sack lo apruebe. El jar, el banco y el cliente (tareas 7 y 11) piden otro OK.
+**Estado:** aprobado por Sack el 2026-12-21, con sus 13 decisiones. En marcha la 0.7.0 (tareas 1 a 6). El jar, el banco y el
+cliente (tareas 7 y 11) piden otro OK.
 
 **Goal:** Comerciantes de temporada, de evento, de mazmorra y de estructuras de jugadores; precios que cambian con la estación;
 contratos de mazmorra; ítems de ItemsAdder, Oraxen y Nexo; datos para PlaceholderAPI; y puestos donde un jugador vende con un
