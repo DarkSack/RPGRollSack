@@ -281,7 +281,8 @@ public class MobsPlugin extends JavaPlugin {
 
         overhaul = new com.sack.rpgroll.mobs.overhaul.Overhaul(this, variants, behaviors, lootTables, extraSpawns,
                 () -> vanillaCatalog, applier, runtime, caps, contexts, contextTags, spawns, hooks, ticker, traits,
-                actionRegistry, difficulty, elites, eliteApplier, eliteRuntime, eliteCaps, () -> eliteRules);
+                actionRegistry, difficulty, elites, eliteApplier, eliteRuntime, eliteCaps, () -> eliteRules,
+                rarities);
         reloadOverhaulSettings();
 
         var events = getServer().getPluginManager();

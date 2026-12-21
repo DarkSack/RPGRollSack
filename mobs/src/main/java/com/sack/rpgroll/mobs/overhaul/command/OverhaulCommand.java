@@ -9,10 +9,14 @@ import com.sack.rpgroll.mobs.overhaul.spawn.ConditionMatcher;
 import com.sack.rpgroll.mobs.overhaul.spawn.SpawnContext;
 import com.sack.rpgroll.mobs.overhaul.spawn.SpawnContextFactory;
 import com.sack.rpgroll.mobs.overhaul.behavior.YamlTrait;
+import com.sack.rpgroll.mobs.overhaul.difficulty.DifficultyService;
+import com.sack.rpgroll.mobs.overhaul.elite.EliteDefinition;
+import com.sack.rpgroll.mobs.overhaul.elite.EliteNames;
 import com.sack.rpgroll.mobs.overhaul.variant.StatPlan;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantApplier;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantConditions;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
+import com.sack.rpgroll.mobs.rarity.MobRarities;
 import com.sack.rpgroll.util.TabCompleteUtil;
 
 import org.bukkit.Location;
@@ -21,6 +25,7 @@ import org.bukkit.Registry;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
 import java.io.File;
@@ -29,6 +34,7 @@ import java.lang.reflect.RecordComponent;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -42,20 +48,27 @@ import java.util.stream.Stream;
 /**
  * Subcomandos del overhaul dentro de {@code /mobadmin} (fases 2-3):
  * {@code variants [familia]}, {@code spawn <variante> [jugador]},
- * {@code overhaul validate|rules|here|set|event} y {@code perf}.
+ * {@code overhaul validate|rules|here|elites|elite|set|event} y {@code perf}.
  */
 public final class OverhaulCommand {
 
-    private static final List<String> OVERHAUL_SUBCOMMANDS = List.of("validate", "rules", "here", "set", "event");
+    private static final List<String> OVERHAUL_SUBCOMMANDS = List.of("validate", "rules", "here", "elites", "elite",
+            "set", "event");
+    private static final int LOOK_BLOCKS = 20;
     private static final List<String> SETTABLE_STATS = List.of("health", "damage", "armor", "knockback_resistance",
             "follow_range", "scale", "movement_multiplier", "explosion_radius", "block_damage");
 
+    /** En {@code elite}: que no lleve ninguno. */
+    private static final String NONE = "none";
+
     private final Overhaul overhaul;
     private final LangManager lang;
+    private final EliteNames names;
 
     public OverhaulCommand(Overhaul overhaul, LangManager lang) {
         this.overhaul = overhaul;
         this.lang = lang;
+        this.names = new EliteNames(lang);
     }
 
     // ============ variants ============
@@ -123,6 +136,8 @@ public final class OverhaulCommand {
             case "validate" -> validate(sender);
             case "rules" -> rules(sender, args);
             case "here" -> here(sender);
+            case "elites" -> elites(sender);
+            case "elite" -> elite(sender, args);
             case "set" -> set(sender, args);
             case "event" -> event(sender, args);
             default -> lang.send(sender, "overhaul.cmd.usage");
@@ -157,6 +172,11 @@ public final class OverhaulCommand {
         }));
         problems.addAll(OverhaulValidator.validateOriginals(overhaul.variants().written(),
                 ids(overhaul.extraSpawns().getAll().stream().map(rule -> rule.variant()))));
+        problems.addAll(OverhaulValidator.validateElites(overhaul.elites().getAll(), overhaul.eliteRules().get(),
+                ids(overhaul.rarities().tiers().stream().map(MobRarities.Tier::id)), overhaul.behaviors().getAll(),
+                overhaul.traits().ids(), lootIds, VariantApplier::attributeExists));
+        problems.addAll(OverhaulValidator.validateDifficulty(overhaul.difficulty().settings(),
+                overhaul.contextTags().allRegionIds()));
 
         for (var rule : overhaul.extraSpawns().getAll()) {
             for (String biome : rule.biomes()) {
@@ -239,6 +259,78 @@ public final class OverhaulCommand {
         if (!header) {
             lang.send(sender, "overhaul.cmd.variants_empty");
         }
+
+        if (overhaul.difficulty().enabled()) {
+            DifficultyService.Breakdown d = overhaul.difficulty().at(at);
+            lang.send(sender, "overhaul.cmd.here_difficulty", "factor", decimal(d.factor()), "place", decimal(d.place()),
+                    "region", decimal(d.region()), "group", decimal(d.group()), "players", d.players());
+        } else {
+            lang.send(sender, "overhaul.cmd.here_difficulty_off");
+        }
+    }
+
+    // ============ Élites ============
+
+    private void elites(CommandSender sender) {
+        lang.send(sender, "overhaul.cmd.elites_header", "count", overhaul.elites().count());
+        overhaul.elites().getAll().stream().sorted(Comparator.comparing(EliteDefinition::id)).forEach(elite -> {
+            List<String> not = new ArrayList<>(elite.excludeEntities().stream().sorted().toList());
+            if (elite.noModel()) {
+                not.add("no-model");
+            }
+            lang.send(sender, "overhaul.cmd.elites_entry", "id", elite.id(), "name", names.name(elite), "weight",
+                    decimal(elite.weight()), "not", not.isEmpty() ? "—" : String.join(", ", not));
+        });
+    }
+
+    /** A la criatura mirada, justo los que se piden: sin sorteo y aunque no quepan. */
+    private void elite(CommandSender sender, String[] args) {
+
+        if (!(Senders.asPlayer(sender) instanceof Player player)) {
+            lang.send(sender, "overhaul.cmd.player_only");
+            return;
+        }
+        if (args.length < 3) {
+            lang.send(sender, "overhaul.cmd.elite_usage");
+            return;
+        }
+        if (!overhaul.eliteRuntime().enabled()) {
+            lang.send(sender, "overhaul.cmd.elite_off");
+            return;
+        }
+        if (!(player.getTargetEntity(LOOK_BLOCKS) instanceof LivingEntity entity) || entity instanceof Player) {
+            lang.send(sender, "overhaul.cmd.elite_no_target", "blocks", LOOK_BLOCKS);
+            return;
+        }
+
+        List<EliteDefinition> chosen = new ArrayList<>();
+        for (String id : eliteIds(args)) {
+            Optional<EliteDefinition> elite = overhaul.elites().get(id);
+            if (elite.isEmpty()) {
+                lang.send(sender, "overhaul.cmd.elite_unknown", "id", id);
+                return;
+            }
+            chosen.add(elite.get());
+        }
+
+        overhaul.eliteRuntime().set(entity, List.of());
+        boolean fits = overhaul.eliteApplier().fits(entity, chosen, overhaul.eliteRules().get().limits());
+        overhaul.eliteRuntime().set(entity, chosen);
+        if (chosen.isEmpty()) {
+            lang.send(sender, "overhaul.cmd.elite_cleared");
+            return;
+        }
+        lang.send(sender, "overhaul.cmd.elite_done", "names",
+                chosen.stream().map(names::name).collect(Collectors.joining("&7, ")));
+        if (!fits) {
+            lang.send(sender, "overhaul.cmd.elite_no_fit");
+        }
+    }
+
+    /** Separados por espacios o comas; {@code none}, ninguno. */
+    static List<String> eliteIds(String[] args) {
+        return Arrays.stream(args).skip(2).flatMap(arg -> Arrays.stream(arg.toLowerCase(Locale.ROOT).split(",")))
+                .filter(id -> !id.isBlank() && !id.equals(NONE)).distinct().toList();
     }
 
     private void set(CommandSender sender, String[] args) {
@@ -364,9 +456,14 @@ public final class OverhaulCommand {
         if (args.length == 3) {
             return switch (sub) {
                 case "rules", "set" -> TabCompleteUtil.filter(args[2], List.copyOf(variantIds()));
+                case "elite" -> TabCompleteUtil.filter(args[2], eliteOptions());
                 case "event" -> TabCompleteUtil.filter(args[2], List.of("start", "stop"));
                 default -> List.of();
             };
+        }
+
+        if (sub.equals("elite")) {
+            return TabCompleteUtil.filter(args[args.length - 1], eliteOptions());
         }
 
         if (args.length == 4 && sub.equals("set")) {
@@ -374,6 +471,11 @@ public final class OverhaulCommand {
         }
 
         return List.of();
+    }
+
+    private List<String> eliteOptions() {
+        return Stream.concat(overhaul.elites().getAll().stream().map(EliteDefinition::id).sorted(), Stream.of(NONE))
+                .toList();
     }
 
     public List<String> families() {
@@ -397,6 +499,10 @@ public final class OverhaulCommand {
         return !v.original() ? v.spawn().replacementChance() : rules.stream()
                 .filter(rule -> rule.enabled() && rule.variant().equals(v.id()))
                 .mapToDouble(ExtraSpawnRule::chance).max().orElse(0);
+    }
+
+    private static String decimal(double value) {
+        return String.format(Locale.ROOT, "%.2f", value);
     }
 
     private static String percent(double chance) {

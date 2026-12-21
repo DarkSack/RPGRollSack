@@ -105,4 +105,25 @@ class EliteRuntimeTest {
         assertEquals(List.of(), w.runtime.of(zombie.entity));
     }
 
+    // ============ /mobadmin overhaul elite ============
+
+    @Test
+    void theCommandReplacesThePrevious() {
+        w.runtime.set(zombie.entity, w.all("giant"));
+        w.runtime.set(zombie.entity, w.all("armored"));
+        assertEquals(List.of("armored"), w.applier.ids(zombie.entity));
+        assertEquals(w.all("armored"), w.runtime.of(zombie.entity));
+        assertEquals(20, zombie.value("max_health"));
+        assertEquals(8, zombie.value("armor"));
+        assertEquals(1, w.caps.tracked());
+    }
+
+    @Test
+    void noneCleans() {
+        w.runtime.set(zombie.entity, w.all("giant"));
+        w.runtime.set(zombie.entity, List.of());
+        assertTrue(zombie.data.isEmpty());
+        assertEquals(20, zombie.value("max_health"));
+        assertTrue(w.runtime.loaded().isEmpty());
+    }
 }

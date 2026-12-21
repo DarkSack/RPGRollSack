@@ -34,6 +34,10 @@ import java.util.function.Supplier;
  */
 public final class EliteCombat implements Listener {
 
+    /** Los únicos disparadores que una élite lanza. */
+    public static final Set<MobTrigger> TRIGGERS = Set.of(MobTrigger.ATTACK, MobTrigger.DAMAGED, MobTrigger.DEATH,
+            MobTrigger.PERIODIC);
+
     private static final int PARTICLES = 2;
 
     private final EliteRuntime elites;

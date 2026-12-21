@@ -825,7 +825,7 @@ overhaul:
     mobs_corruption_crystal:
       name: "&fCristal de corrupción"
   cmd:
-    usage: "&eUso: /mobadmin overhaul validate | rules <id> | here | set <id> <stat> <valor> | event start|stop <id>"
+    usage: "&eUso: /mobadmin overhaul validate | rules <id> | here | elites | elite <ids…|none> | set <id> <stat> <valor> | event start|stop <id>"
     player_only: "&cSolo un jugador puede usar esto."
     variants_empty: "&7No hay variantes cargadas."
     variants_header: "&6=== Variantes ({count}) ==="
@@ -852,3 +852,14 @@ overhaul:
     perf_family: "&7Variantes cargadas de {family}: &f{count}"
     perf_ticker: "&7Tarea periódica: &f{ms} ms &7de media por pasada"
     perf_caps: "&7Seguidas: &f{tracked}&7, rechazadas por tope: &f{rejected}&7, aplicadas: &f{applied}"
+    elites_header: "&6=== Modificadores de élite ({count}) ==="
+    elites_entry: "&7 - &f{id} &8({name}&8) &7peso {weight}, no sale en: &8{not}"
+    elite_usage: "&eUso: /mobadmin overhaul elite <ids…|none>, mirando a una criatura"
+    elite_off: "&cLas élites están apagadas: pon overhaul.elites en true en config.yml y /mobadmin reload."
+    elite_no_target: "&cMira a una criatura a menos de {blocks} bloques."
+    elite_unknown: "&cNo existe el modificador '{id}'. Míralos con /mobadmin overhaul elites."
+    elite_done: "&aAhora lleva: {names}&a."
+    elite_cleared: "&aYa no lleva ningún modificador."
+    elite_no_fit: "&eSola no saldría así: aguantaría demasiado o no cabe ahí (limits de elites/_rules.yml)."
+    here_difficulty: "&7Dificultad: &f{factor} &8(lugar {place} × región {region} × grupo {group}, {players} jugadores)"
+    here_difficulty_off: "&7Dificultad: &8apagada (overhaul.difficulty)"

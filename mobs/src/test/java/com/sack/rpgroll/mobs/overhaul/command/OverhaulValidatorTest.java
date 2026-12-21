@@ -1,5 +1,11 @@
 package com.sack.rpgroll.mobs.overhaul.command;
 
+import com.sack.rpgroll.mobs.overhaul.elite.EliteRules;
+import com.sack.rpgroll.mobs.overhaul.elite.EliteParser;
+import com.sack.rpgroll.mobs.overhaul.elite.EliteDefinition;
+import com.sack.rpgroll.mobs.overhaul.difficulty.DifficultySettings;
+import com.sack.rpgroll.mobs.overhaul.behavior.BehaviorParser;
+import com.sack.rpgroll.mobs.overhaul.behavior.BehaviorDefinition;
 import com.sack.rpgroll.mobs.overhaul.variant.VanillaEntityCatalog;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantParser;
@@ -244,5 +250,86 @@ class OverhaulValidatorTest {
         List<String> problems = OverhaulValidator.validateSounds(List.of(deer), "entity.goat.ambient"::equals);
         assertEquals(1, problems.size());
         assertTrue(problems.get(0).contains("entity.ciervo.ay"));
+    }
+
+    // ============ Élites y dificultad ============
+
+    private static final java.util.Set<String> RARITIES = Set.of("comun", "raro", "legendario", "galactico");
+
+    private static List<String> validateElites(String elite, String rules, String trigger) {
+        BehaviorDefinition bite = new BehaviorParser().parse(
+                load("{id: bite, skills: [{id: bite, trigger: " + trigger + "}]}"));
+        return OverhaulValidator.validateElites(List.of(new EliteParser().parse(load(elite))),
+                EliteRules.from(load(rules)), RARITIES, List.of(bite), Set.of("regen"), Set.of("elite_rewards"),
+                attribute -> !attribute.equals("SWAGGER"));
+    }
+
+    private static void one(List<String> problems, String mentions) {
+        assertEquals(1, problems.size(), problems::toString);
+        assertTrue(problems.getFirst().contains(mentions), problems::toString);
+    }
+
+    @Test
+    void aGoodEliteHasNoProblems() {
+        assertEquals(List.of(), validateElites("""
+                {id: a, add: {armor: 6}, multipliers: {movement: 1.2}, abilities: [bite], traits: [regen],
+                 particle: PORTAL, exclude-entities: [CREEPER]}
+                """, "tiers: {raro: {chance: 5}}", "ATTACK"));
+    }
+
+    @Test
+    void eachMistakeInAnEliteIsReported() {
+        one(validateElites("{id: a, abilities: [ghost]}", "", "ATTACK"), "ghost");
+        one(validateElites("{id: a, traits: [flying]}", "", "ATTACK"), "flying");
+        one(validateElites("{id: a, add: {swagger: 2}}", "", "ATTACK"), "swagger");
+        one(validateElites("{id: a, multipliers: {swagger: 2}}", "", "ATTACK"), "swagger");
+        one(validateElites("{id: a, particle: GLITTER}", "", "ATTACK"), "GLITTER");
+        one(validateElites("{id: a, particle: BLOCK}", "", "ATTACK"), "BLOCK");
+        one(validateElites("{id: a, exclude-entities: [CREPER]}", "", "ATTACK"), "CREPER");
+        one(validateElites("{id: a, resistances: {fire: 95}}", "", "ATTACK"), "95");
+    }
+
+    /** Una élite solo golpea, recibe, muere y actúa cada pocos segundos. */
+    @Test
+    void aTriggerThatNeverComesIsReported() {
+        one(validateElites("{id: a, abilities: [bite]}", "", "EXPLODE"), "EXPLODE");
+    }
+
+    @Test
+    void eachMistakeInTheRulesIsReported() {
+        one(validateElites("{id: a}", "tiers: {epico: {chance: 5}}", "ATTACK"), "epico");
+        one(validateElites("{id: a}", "forbidden: [[a, b]]", "ATTACK"), "'b'");
+        one(validateElites("{id: a}", "loot-table: nada", "ATTACK"), "nada");
+    }
+
+    @Test
+    void oneThatNeverFitsAGalacticZombieIsReported() {
+        one(validateElites("{id: wall, multipliers: {health: 8}}", "", "ATTACK"), "galáctico");
+        one(validateElites("{id: wall, resistances: {entity_attack: 80}, add: {armor: 18}}", "", "ATTACK"), "galáctico");
+        one(validateElites("{id: wall, heals-per-second: 12}", "", "ATTACK"), "galáctico");
+    }
+
+    @Test
+    void theBundledRulesAreClean() {
+        EliteRules rules = EliteRules.from(YamlConfiguration.loadConfiguration(
+                new java.io.File("src/main/resources/elites/_rules.yml")));
+        List<EliteDefinition> named = rules.forbidden().stream().flatMap(java.util.Set::stream).distinct()
+                .map(id -> new EliteParser().parse(load("{id: " + id + "}"))).toList();
+        java.util.Set<String> rarities = YamlConfiguration.loadConfiguration(
+                new java.io.File("src/main/resources/config.yml")).getConfigurationSection("rarities.tiers")
+                .getKeys(false);
+        assertEquals(List.of(), OverhaulValidator.validateElites(named, rules, rarities, List.of(), Set.of(),
+                Set.of("elite_rewards"), attribute -> true));
+        assertEquals(List.of(), OverhaulValidator.validateDifficulty(DifficultySettings.from(
+                YamlConfiguration.loadConfiguration(new java.io.File("src/main/resources/difficulty.yml"))), Set.of()));
+    }
+
+    @Test
+    void eachMistakeInTheDifficultyIsReported() {
+        one(OverhaulValidator.validateDifficulty(DifficultySettings.from(load("regions: {cripta: 1.3}")),
+                Set.of("mina")), "cripta");
+        one(OverhaulValidator.validateDifficulty(DifficultySettings.from(load("dimensions: {INFIERNO: 1.3}")),
+                Set.of()), "INFIERNO");
+        one(OverhaulValidator.validateDifficulty(DifficultySettings.from(load("{min: 3, max: 2}")), Set.of()), "min");
     }
 }

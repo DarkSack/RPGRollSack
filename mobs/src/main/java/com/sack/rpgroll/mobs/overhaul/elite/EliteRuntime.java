@@ -43,6 +43,20 @@ public final class EliteRuntime implements Listener {
         this.enabled = enabled;
     }
 
+    /** ¿Está encendido {@code overhaul.elites}? */
+    public boolean enabled() {
+        return enabled.getAsBoolean();
+    }
+
+    /** Estos y no los que llevara; vacía, ninguno. Sin sorteo ni topes: es para el comando. */
+    public void set(LivingEntity entity, List<EliteDefinition> chosen) {
+        applier.strip(entity);
+        if (!chosen.isEmpty()) {
+            applier.apply(entity, chosen);
+        }
+        track(entity);
+    }
+
     /** UUID de las élites cargadas (solo lectura). */
     public Set<UUID> loaded() {
         return Collections.unmodifiableSet(loaded.keySet());

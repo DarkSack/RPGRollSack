@@ -19,6 +19,7 @@ import com.sack.rpgroll.mobs.overhaul.variant.VanillaEntityCatalog;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantApplier;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantManager;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime;
+import com.sack.rpgroll.mobs.rarity.MobRarities;
 import com.sack.rpgroll.mobs.registry.ActionRegistry;
 
 import org.bukkit.plugin.java.JavaPlugin;
@@ -48,5 +49,6 @@ public record Overhaul(
         EliteApplier eliteApplier,
         EliteRuntime eliteRuntime,
         SpawnCaps eliteCaps,
-        Supplier<EliteRules> eliteRules) {
+        Supplier<EliteRules> eliteRules,
+        MobRarities rarities) {
 }

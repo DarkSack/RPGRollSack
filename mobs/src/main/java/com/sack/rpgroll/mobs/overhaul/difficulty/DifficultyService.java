@@ -67,6 +67,15 @@ public final class DifficultyService implements Listener {
         this.level = level;
     }
 
+    /** ¿Está encendido {@code overhaul.difficulty}? */
+    public boolean enabled() {
+        return enabled.getAsBoolean();
+    }
+
+    public DifficultySettings settings() {
+        return settings.get();
+    }
+
     /** El factor con el que apareció; 1 si no lleva. */
     public double of(LivingEntity entity) {
         Double factor = entity.getPersistentDataContainer().get(KEY, PersistentDataType.DOUBLE);

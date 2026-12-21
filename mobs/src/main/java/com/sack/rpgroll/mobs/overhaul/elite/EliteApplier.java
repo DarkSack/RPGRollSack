@@ -14,7 +14,6 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.BoundingBox;
 
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -104,10 +103,11 @@ public final class EliteApplier {
         double taken = 1;
         double heals = 0;
         for (EliteDefinition elite : elites) {
-            taken *= 1 - resistance(elite.behavior().resistances());
+            taken *= 1 - EliteDefinition.meleeResistance(elite.behavior().resistances());
             heals += elite.healsPerSecond();
         }
-        taken *= 1 - variants.variantOf(entity).map(variant -> resistance(variant.resistances())).orElse(0.0);
+        taken *= 1 - variants.variantOf(entity).map(variant -> EliteDefinition.meleeResistance(variant.resistances()))
+                .orElse(0.0);
 
         if (Endurance.seconds(with(entity, "MAX_HEALTH", elites), with(entity, "ARMOR", elites),
                 with(entity, "ARMOR_TOUGHNESS", elites), (1 - taken) * 100, heals, limits) > limits.maxSeconds()) {
@@ -117,11 +117,6 @@ public final class EliteApplier {
         double scale = with(entity, "SCALE", elites);
         return scale <= with(entity, "SCALE", List.of())
                 || scale <= limits.maxScale() + 1e-6 && !entity.getWorld().hasCollisionsIn(grown(entity, scale));
-    }
-
-    /** De 0 a 1, contra un golpe cuerpo a cuerpo. */
-    private static double resistance(Map<String, Double> resistances) {
-        return Math.min(1, resistances.getOrDefault("entity_attack", 0.0) / 100);
     }
 
     /** Lo que valdría un atributo si llevara además {@code elites}. */
@@ -142,15 +137,10 @@ public final class EliteApplier {
             }
         }
         for (EliteDefinition elite : elites) {
-            sum += of(elite.add(), attribute, 0);
-            product *= of(elite.multipliers(), attribute, 1);
+            sum += elite.added(attribute);
+            product *= elite.multiplied(attribute);
         }
         return sum * scalar * product;
-    }
-
-    private static double of(Map<String, Double> stats, String attribute, double missing) {
-        return stats.entrySet().stream().filter(stat -> StatPlan.attribute(stat.getKey()).equals(attribute))
-                .map(Map.Entry::getValue).findFirst().orElse(missing);
     }
 
     /** Al aparecer, su caja todavía no cuenta el tamaño que le dio la rareza: se agranda por el tamaño entero. */
