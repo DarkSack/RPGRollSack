@@ -28,8 +28,8 @@ Detalle en `QA.md`, «Dispositivos de la base en YAML».
 - MariaDB 11.8 y varios jugadores a la vez probados en el banco el 2026-12-08 (`QA.md`, «MariaDB y varios jugadores»). Arreglado
   allí: tras caerse la base, Utilities no reabría la conexión mientras hubiera trabajo cada menos de 60 s.
 - Cliente 26.3 PASS el 2026-12-08 (`QA.md`): dispositivos en YAML, los seis menús de la 4B-2 y el recetario con fluidos.
-  Lo que encontró (icono de estación en RPGRoll-Recipes, títulos largos) está arreglado; los títulos y los usos de los
-  fluidos, sin ver aún en el cliente.
+  Lo que encontró (icono de estación en RPGRoll-Recipes, títulos largos) está arreglado y visto en el cliente, igual que los
+  usos de los fluidos y `/rpgu trust` sin caché (2026-12-21).
 
 ### Siguiente
 La 4C (`PROJECT_PLAN.md`).

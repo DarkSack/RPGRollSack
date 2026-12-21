@@ -690,6 +690,18 @@ de main 17481e6e (dev). Capturas y detalle en `E:\Dev\scratchpad\utilities-qa-f4
 | `/rpgu recipes`: «Cómo se hace: Hielo» con el agua y el coste en mB | PASS |
 | Icono de la estación en RPGRoll-Recipes (receta y filtro del catálogo) | FALLO: salía la rejilla de cobre. Arreglado (f6ebe35b) y visto en el cliente con el modelo de la máquina |
 
-Encontrado y arreglado después, sin ver aún en el cliente: el título «Dispositivo: Generador de carbón» no cabía en la barra
-(ahora solo el nombre). Tampoco vistos en el juego: los usos de cada fluido en el recetario y `/rpgu trust` a un
-jugador que no ha entrado desde el arranque (solo pruebas unitarias). No probado: Mayús+clic (la herramienta no lo manda).
+Encontrado y arreglado después (4825c977): el título «Dispositivo: Generador de carbón» no cabía en la barra (ahora solo el
+nombre). No probado: Mayús+clic (la herramienta no lo manda).
+
+### Arreglos de 4825c977 (2026-12-21)
+
+Jars de desarrollo con el código de 4825c977 (Utilities `448ae0ed…`, Recipes `d3b7e0da…`). Bots en `utilities-qa-mdb` (26.1.2;
+`scripts/arreglos.js` y `scripts/fluidos-recetario.js`) y cliente 26.3 en `utilities-qa-f4b2`. Capturas en
+`E:\Dev\scratchpad\utilities-qa-f4b2-20261204\resultados\cliente-20261221`.
+
+| Comprobación | Resultado |
+|---|---|
+| Título del menú: «Generador de carbón» y «Acumulador industrial» caben en la barra | PASS (bot y cliente) |
+| `/rpgu trust` y `untrust` a quien jugó aquí y no ha entrado desde el arranque, con otras mayúsculas o por UUID; a quien nunca jugó, «No conozco a…» | PASS (bot; en 26.3 por nombre) |
+| `/rpgu machine list` de un jugador que no ha entrado desde el arranque | PASS (también en 26.3) |
+| Recetas que hacen y gastan seis fluidos, contra lo que dicen los YAML | PASS 6/6. Con el Recipes anterior, Combustible enseñaba 33 usos de otros fluidos; ahora 0 (también en el cliente) |
