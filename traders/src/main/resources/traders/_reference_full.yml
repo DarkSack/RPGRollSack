@@ -115,6 +115,13 @@ spawn:
   min-players: 1                      # jugadores conectados
   faction-reputation: known           # nivel mínimo con la facción del comerciante (necesita faction)
 
+  # Solo con type EVENT: el evento del mundo que lo trae. Aparece uno cerca de algún jugador al empezar y se va al acabar.
+  # Un evento empieza con /rpgtraders event <mundo> <evento> [duración], y termina antes con stop. Para que lo haga un
+  # evento de RPGRoll-Seasons, añade a los components: de su archivo de events/:
+  #   - type: COMMAND
+  #     command: "rpgtraders event %world% feria 20m"
+  event: feria
+
   # Solo con type SUMMONED: el ítem que lo llama (se gasta) y cada cuánto puede usarlo cada jugador.
   summon:
     item: minecraft:emerald_block

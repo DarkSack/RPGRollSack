@@ -64,8 +64,11 @@ final class SpawnParser {
             summon = new SummonDef(ItemRef.parse(item), s.isSet("summon.cooldown")
                     ? duration(id, "summon.cooldown", s.getString("summon.cooldown", "")) : Duration.ZERO);
         }
+        String event = s.getString("event", "").trim().toLowerCase(Locale.ROOT);
+        check(type != SpawnType.EVENT || !event.isEmpty(), id, "type EVENT necesita event");
         return new SpawnDef(type, c, s.getString("rarity", "common").toLowerCase(Locale.ROOT),
-                s.isSet("lifetime") ? duration(id, "lifetime", s.getString("lifetime", "")) : null, summon);
+                s.isSet("lifetime") ? duration(id, "lifetime", s.getString("lifetime", "")) : null, summon,
+                type == SpawnType.EVENT ? event : null);
     }
 
     private static void check(boolean ok, String id, String message) {

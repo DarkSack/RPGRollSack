@@ -71,7 +71,7 @@ class SpawnRulesTest {
     void onlyNaturalTypesWithWeightArePicked() {
         SpawnSettings s = Spawns.settings("rarities: {common: 100, never: 0}");
         List<TraderDef> none = List.of(Spawns.trader("a", "type: PERMANENT"), Spawns.trader("b", "type: TEMPORARY"),
-                Spawns.trader("c", "type: EVENT"), Spawns.trader("d", "type: WANDERING, rarity: never"),
+                Spawns.trader("c", "type: EVENT, event: feria"), Spawns.trader("d", "type: WANDERING, rarity: never"),
                 Spawns.trader("e", "type: WANDERING, rarity: inventada"), Spawns.trader("f", null));
         assertTrue(SpawnRules.pick(none, HERE, s, new Random(1)).isEmpty());
     }

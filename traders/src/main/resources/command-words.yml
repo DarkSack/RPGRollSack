@@ -15,6 +15,7 @@ commands:
       restock: {es: reponer, pt: repor}
       audit: {es: auditar, pt: auditar}
       setreputation: {es: ponerreputacion, pt: definirreputacao}
+      event: {es: evento, pt: evento}
       admin: {es: administrar, pt: administrar}
       create: {es: crear, pt: criar}
       edit: {es: editar, pt: editar}

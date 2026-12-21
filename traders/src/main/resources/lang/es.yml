@@ -193,6 +193,12 @@ enum:
     PENDING: "pendiente"
     ROLLED_BACK: "devuelto"
     TAKEN: "cobrado"
+event:
+  bad_duration: "&c{error}"
+  not_running: "&cEl evento {event} no está en marcha en {world}."
+  started: "&aEvento {event}&a en marcha en &f{world}&a durante {time}. Comerciantes que han aparecido: &f{traders}&a."
+  stopped: "&aEvento {event} terminado en &f{world}&a."
+  unknown_world: "&cNo hay ningún mundo {world}."
 general:
   no_permission: "&cNo tienes permiso para eso."
   player_only: "&cSolo un jugador puede hacer eso (o indica el jugador)."
@@ -334,6 +340,7 @@ usage:
     &e/rpgtraders audit player <jugador> &7los intercambios de alguien, en un menú
     &e/rpgtraders audit tx <id>
     &e/rpgtraders setreputation <jugador> <comerciante|facción> <puntos>
+    &e/rpgtraders event <mundo> <evento> [duración|stop]
     &e/rpgtraders admin &7el editor, en un menú
     &e/rpgtraders create <id> &7crea un comerciante
     &e/rpgtraders edit <id> &7lo abre en el editor

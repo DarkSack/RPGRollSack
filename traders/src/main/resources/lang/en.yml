@@ -193,6 +193,12 @@ enum:
     PENDING: "pending"
     ROLLED_BACK: "refunded"
     TAKEN: "charged"
+event:
+  bad_duration: "&c{error}"
+  not_running: "&cEvent {event} is not running in {world}."
+  started: "&aEvent {event}&a running in &f{world}&a for {time}. Traders that appeared: &f{traders}&a."
+  stopped: "&aEvent {event} ended in &f{world}&a."
+  unknown_world: "&cThere is no world {world}."
 general:
   no_permission: "&cYou do not have permission for that."
   player_only: "&cOnly a player can do that (or name the player)."
@@ -334,6 +340,7 @@ usage:
     &e/rpgtraders audit player <player> &7someone's trades, in a menu
     &e/rpgtraders audit tx <id>
     &e/rpgtraders setreputation <player> <trader|faction> <points>
+    &e/rpgtraders event <world> <event> [duration|stop]
     &e/rpgtraders admin &7the editor, in a menu
     &e/rpgtraders create <id> &7creates a trader
     &e/rpgtraders edit <id> &7opens it in the editor

@@ -123,8 +123,12 @@ public final class TraderParser implements ContentParser<TraderDef> {
         return out;
     }
 
-    /** {@code 30s}, {@code 120m}, {@code 2h}, {@code 1d}; mayor que cero. */
-    static Duration duration(String raw) {
+    /**
+     * {@code 30s}, {@code 120m}, {@code 2h}, {@code 1d}.
+     *
+     * @throws IllegalArgumentException si está mal escrita o no es mayor que cero
+     */
+    public static Duration duration(String raw) {
         Matcher m = DURATION.matcher(raw.trim().toLowerCase(Locale.ROOT));
         if (!m.matches()) {
             throw new IllegalArgumentException("duración mal escrita: " + raw + " (ej. 30s, 120m, 2h, 1d)");

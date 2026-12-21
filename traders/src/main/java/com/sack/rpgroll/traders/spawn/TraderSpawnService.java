@@ -12,6 +12,7 @@ import org.bukkit.entity.Player;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -46,6 +47,7 @@ public final class TraderSpawnService {
     /** Jugador → cuándo puede volver a aparecerle uno. */
     private final Map<UUID, Long> cooldowns = new HashMap<>();
     private final Set<String> missing = new HashSet<>();
+    private final WorldEvents events;
 
     public TraderSpawnService(TraderRegistry registry, TradeStore store, StockService stock, SpawnWorld world,
                               SpawnSettings settings, Clock clock, RandomGenerator random, Logger log) {
@@ -57,6 +59,7 @@ public final class TraderSpawnService {
         this.clock = clock;
         this.random = random;
         this.log = log;
+        this.events = new WorldEvents(clock);
     }
 
     /** Los permanentes guardados. */
@@ -75,13 +78,20 @@ public final class TraderSpawnService {
 
     /** Pone uno de paso, con la duración de su YAML o la de spawn.yml. */
     public Optional<TraderInstance> summon(TraderDef trader, Location at) {
-        return summon(trader, at.getWorld().getName(), at.getX(), at.getY(), at.getZ(), at.getYaw());
+        return summon(trader, at.getWorld().getName(), at.getX(), at.getY(), at.getZ(), at.getYaw(), lifeOf(trader));
+    }
+
+    private Duration lifeOf(TraderDef trader) {
+        return trader.spawn() == null || trader.spawn().lifetime() == null
+                ? settings.defaultLifetime() : trader.spawn().lifetime();
+    }
+
+    public Duration defaultLifetime() {
+        return settings.defaultLifetime();
     }
 
     private Optional<TraderInstance> summon(TraderDef trader, String worldName, double x, double y, double z,
-                                            float yaw) {
-        Duration life = trader.spawn() == null || trader.spawn().lifetime() == null
-                ? settings.defaultLifetime() : trader.spawn().lifetime();
+                                            float yaw, Duration life) {
         Optional<TraderInstance> made = add(trader, worldName, x, y, z, yaw, clock.millis() + life.toMillis());
         made.ifPresent(i -> world.announce(trader, i, true, settings));
         return made;
@@ -217,17 +227,77 @@ public final class TraderSpawnService {
             if (trader == null) {
                 continue;
             }
-            Spot spot = SpotFinder.find(p.terrain(), trader.spawn(), settings, p.x(), p.y(), p.z(), random)
-                    .orElse(null);
-            if (spot == null || !SpawnRules.withinLimits(new ArrayList<>(instances.values()), settings, p.world(),
-                    spot.x(), spot.z())) {
-                continue;
-            }
-            float towardsPlayer = (float) Math.toDegrees(Math.atan2(spot.x() - p.x(), p.z() - spot.z()));
-            if (summon(trader, p.world(), spot.x() + 0.5, spot.y(), spot.z() + 0.5, towardsPlayer).isPresent()) {
+            if (appear(trader, p, lifeOf(trader))) {
                 cooldowns.put(p.player(), now + settings.playerCooldown().toMillis());
             }
         }
+    }
+
+    /** Cerca de ese jugador, si hay un sitio bueno y cabe uno más. */
+    private boolean appear(TraderDef trader, Near p, Duration life) {
+        Spot spot = SpotFinder.find(p.terrain(), trader.spawn(), settings, p.x(), p.y(), p.z(), random).orElse(null);
+        if (spot == null || !SpawnRules.withinLimits(new ArrayList<>(instances.values()), settings, p.world(), spot.x(),
+                spot.z())) {
+            return false;
+        }
+        float towardsPlayer = (float) Math.toDegrees(Math.atan2(spot.x() - p.x(), p.z() - spot.z()));
+        return summon(trader, p.world(), spot.x() + 0.5, spot.y(), spot.z() + 0.5, towardsPlayer, life).isPresent();
+    }
+
+    // ---- eventos del mundo
+
+    /** Los que están en marcha ahí. */
+    public Set<String> events(String worldName) {
+        return events.active(worldName);
+    }
+
+    /**
+     * Empieza un evento o alarga el que ya está en marcha. Cada comerciante suyo que no esté ahí aparece cerca de algún
+     * jugador, y se va con el evento o antes, si su {@code lifetime} es más corta.
+     *
+     * @return cuántos han aparecido
+     */
+    public int event(String worldName, String event, Duration d) {
+        events.start(worldName, event, d);
+        List<Near> near = new ArrayList<>(world.players(settings.maxDistance()));
+        near.removeIf(p -> !p.world().equals(worldName));
+        Collections.shuffle(near, random);
+        int appeared = 0;
+        for (TraderDef trader : registry.traders()) {
+            if (!broughtBy(trader, event)) {
+                continue;
+            }
+            Duration own = trader.spawn().lifetime();
+            Duration life = own == null || own.compareTo(d) > 0 ? d : own;
+            TraderInstance here = instances.values().stream().filter(i -> !i.permanent()
+                    && i.world().equals(worldName) && i.traderId().equals(trader.id())).findFirst().orElse(null);
+            if (here != null) {
+                instances.put(here.id(), here.until(Math.max(here.expiresAt(), clock.millis() + life.toMillis())));
+            } else if (near.stream().anyMatch(p -> SpawnRules.allowed(trader.spawn().conditions(), p.context().get())
+                    && appear(trader, p, life))) {
+                appeared++;
+            }
+        }
+        return appeared;
+    }
+
+    /** Lo termina ya, y se van los suyos. @return ¿estaba en marcha? */
+    public boolean endEvent(String worldName, String event) {
+        if (!events.stop(worldName, event)) {
+            return false;
+        }
+        for (TraderInstance i : List.copyOf(instances.values())) {
+            TraderDef trader = registry.trader(i.traderId()).orElse(null);
+            if (!i.permanent() && i.world().equals(worldName) && trader != null && broughtBy(trader, event)) {
+                despawn(i.id());
+                world.announce(trader, i, false, settings);
+            }
+        }
+        return true;
+    }
+
+    private static boolean broughtBy(TraderDef trader, String event) {
+        return trader.spawn() != null && event.equals(trader.spawn().event());
     }
 
     /** Rehace los cuerpos con el contenido nuevo. El registro ya tiene que estar recargado. */

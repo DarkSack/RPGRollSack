@@ -99,6 +99,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.RegisteredServiceProvider;
@@ -118,7 +119,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
-import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiPredicate;
 import java.util.logging.Level;
@@ -214,7 +214,7 @@ public final class TradersPlugin extends JavaPlugin {
                 : standing.factionDiscount(player.getUniqueId(), faction));
         OfferSchedule schedule = new OfferSchedule(registry, clock, ZoneId.systemDefault());
         Moments moments = Moments.of(integrations.on("RPGRoll-Seasons") ? SeasonsLink::season : at -> Optional.empty(),
-                world -> Set.of());
+                world -> spawns.events(world));
         PricingService pricing = new PricingService(() -> economy, registry, stock, schedule, prices,
                 id -> currency.id(id), moments);
         audit = new ArbitrageAudit(() -> edges(pricing),
@@ -359,7 +359,8 @@ public final class TradersPlugin extends JavaPlugin {
                     OfflinePlayer known = getServer().getOfflinePlayerIfCached(name);
                     return known == null ? null : known.getUniqueId();
                 },
-                () -> getServer().getOnlinePlayers().stream().map(Player::getName).toList());
+                () -> getServer().getOnlinePlayers().stream().map(Player::getName).toList(),
+                () -> getServer().getWorlds().stream().map(World::getName).toList());
         BrigadierCommands.register(this, "rpgtraders", "Comerciantes de RPGRoll", List.of(), command, command,
                 "rpgtraders.use");
 

@@ -28,6 +28,7 @@ permissions:
       rpgtraders.admin.restock: true
       rpgtraders.admin.audit: true
       rpgtraders.admin.setreputation: true
+      rpgtraders.admin.event: true
       rpgtraders.admin.edit: true
       rpgtraders.admin.reload: true
   rpgtraders.admin.open:
@@ -38,6 +39,9 @@ permissions:
     default: op
   rpgtraders.admin.spawn:
     description: Poner y quitar comerciantes en el mundo
+    default: op
+  rpgtraders.admin.event:
+    description: Empezar y terminar un evento del mundo para los comerciantes (lo usan los eventos de RPGRoll-Seasons)
     default: op
   rpgtraders.admin.restock:
     description: Reponer un comerciante o todos

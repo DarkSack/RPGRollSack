@@ -88,6 +88,12 @@ class SpawnParserTest {
     }
 
     @Test
+    void anEventTraderSaysItsEvent() throws Exception {
+        assertEquals("feria", trader("spawn: {type: EVENT, event: Feria}\n").spawn().event());
+        assertNull(trader("spawn: {type: WANDERING}\n").spawn().event());
+    }
+
+    @Test
     void summonedNeedsItsItem() throws Exception {
         var s = trader("spawn: {type: SUMMONED, summon: {item: emerald, cooldown: 1h}}\n").spawn();
         assertEquals("minecraft:emerald", s.summon().item().toString());
@@ -107,6 +113,7 @@ class SpawnParserTest {
             "spawn: {type: STRUCTURE}                                        | structures",
             "spawn: {type: BIOME}                                            | biomes",
             "spawn: {type: DIMENSION}                                        | environments",
+            "spawn: {type: EVENT}                                            | event",
             "body: 'mobs:'                                                   | body",
             "body: 'nave:x'                                                  | body",
             "fallback-body: 'villager'                                       | fallback-body"})
@@ -119,7 +126,7 @@ class SpawnParserTest {
     void naturalTypes() {
         assertTrue(SpawnType.UNDERGROUND.natural());
         assertFalse(SpawnType.TEMPORARY.natural());
-        assertFalse(SpawnType.DUNGEON.supported());
+        assertFalse(SpawnType.EVENT.natural());
     }
 
     @Test
