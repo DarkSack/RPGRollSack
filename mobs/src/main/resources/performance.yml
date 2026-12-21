@@ -27,6 +27,13 @@ originals:
   per-family-per-world: 40
   per-world: 120
 
+# Los de las élites (elites/), aparte de los de arriba. Con el tope lleno la criatura se queda con su rareza y sin
+# modificadores.
+elites:
+  per-chunk: 2
+  per-player: 4
+  per-world: 60
+
 # Una variante solo usa habilidades periódicas con un jugador a esta distancia (bloques).
 active-radius: 48
 # Criaturas que la tarea de habilidades periódicas procesa como máximo cada pasada (cada 10 ticks).

@@ -264,9 +264,21 @@ public class MobsPlugin extends JavaPlugin {
                 () -> getConfig().getBoolean("overhaul.difficulty", false), () -> difficultySettings,
                 () -> eliteRules.limits(), rarities, contextTags::regionIds, MobsPlugin::characterLevel);
 
+        var elites = new com.sack.rpgroll.mobs.overhaul.elite.EliteManager(this);
+        elites.initialize();
+        java.util.function.BooleanSupplier elitesOn = () -> getConfig().getBoolean("overhaul.elites", false);
+        var eliteCaps = new com.sack.rpgroll.mobs.overhaul.spawn.SpawnCaps(
+                com.sack.rpgroll.mobs.overhaul.spawn.PerformanceSettings.DEFAULTS);
+        var eliteApplier = new com.sack.rpgroll.mobs.overhaul.elite.EliteApplier(traits, runtime);
+        var eliteRuntime = new com.sack.rpgroll.mobs.overhaul.elite.EliteRuntime(elites, eliteApplier, eliteCaps, elitesOn);
+        var eliteSpawner = new com.sack.rpgroll.mobs.overhaul.elite.EliteSpawner(elitesOn, () -> eliteRules, rarities,
+                elites, eliteApplier, eliteCaps, mob -> runtime.variantOf(mob)
+                        .filter(variant -> variant.model().modelEngineId() != null).isPresent(),
+                () -> java.util.concurrent.ThreadLocalRandom.current().nextDouble());
+
         overhaul = new com.sack.rpgroll.mobs.overhaul.Overhaul(this, variants, behaviors, lootTables, extraSpawns,
                 () -> vanillaCatalog, applier, runtime, caps, contexts, contextTags, spawns, hooks, ticker, traits,
-                actionRegistry, difficulty);
+                actionRegistry, difficulty, elites, eliteApplier, eliteRuntime, eliteCaps, () -> eliteRules);
         reloadOverhaulSettings();
 
         var events = getServer().getPluginManager();
@@ -285,6 +297,8 @@ public class MobsPlugin extends JavaPlugin {
         events.registerEvents(tempBlocks, this);
         // Después de las rarezas, que se registraron antes con la misma prioridad.
         events.registerEvents(difficulty, this);
+        events.registerEvents(eliteSpawner, this);
+        events.registerEvents(eliteRuntime, this);
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.Offspring(runtime, applier, fits,
                 () -> java.util.concurrent.ThreadLocalRandom.current().nextBoolean()), this);
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.ModelClicks(runtime,
@@ -316,6 +330,7 @@ public class MobsPlugin extends JavaPlugin {
 
         // Criaturas que ya estaban cargadas antes de registrar los oyentes (recarga en caliente).
         runtime.rescan();
+        eliteRuntime.rescan();
 
         getLogger().info("✔ Overhaul: " + variants.count() + " variante(s), " + behaviors.count()
                 + " comportamiento(s), " + lootTables.count() + " tabla(s) de botín, " + extraSpawns.count()
@@ -331,6 +346,10 @@ public class MobsPlugin extends JavaPlugin {
         overhaul.caps().settings(com.sack.rpgroll.mobs.overhaul.spawn.PerformanceSettings.from(
                 org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
                         new java.io.File(getDataFolder(), "performance.yml"))));
+        overhaul.eliteCaps().settings(overhaul.caps().settings());
+        if (getConfig().getBoolean("overhaul.elites", false) && !rarities.active()) {
+            getLogger().warning("⚠ overhaul.elites está encendido, pero las rarezas (rarities) están apagadas: no saldrá ninguna élite.");
+        }
         difficultySettings = com.sack.rpgroll.mobs.overhaul.difficulty.DifficultySettings.from(
                 org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
                         new java.io.File(getDataFolder(), "difficulty.yml")));
@@ -382,8 +401,10 @@ public class MobsPlugin extends JavaPlugin {
         overhaul.lootTables().reload();
         overhaul.extraSpawns().reload();
         overhaul.traits().reload();
+        overhaul.elites().reload();
         reloadOverhaulSettings();
         overhaul.runtime().rescan();
+        overhaul.eliteRuntime().rescan();
     }
 
     /** Los hostiles, con replace-vanilla; los animales, además con fauna.replace. */

@@ -5,6 +5,10 @@ import com.sack.rpgroll.mobs.overhaul.behavior.TraitEngine;
 import com.sack.rpgroll.mobs.overhaul.behavior.VariantHooks;
 import com.sack.rpgroll.mobs.overhaul.behavior.VariantTicker;
 import com.sack.rpgroll.mobs.overhaul.difficulty.DifficultyService;
+import com.sack.rpgroll.mobs.overhaul.elite.EliteApplier;
+import com.sack.rpgroll.mobs.overhaul.elite.EliteManager;
+import com.sack.rpgroll.mobs.overhaul.elite.EliteRules;
+import com.sack.rpgroll.mobs.overhaul.elite.EliteRuntime;
 import com.sack.rpgroll.mobs.overhaul.loot.LootTableManager;
 import com.sack.rpgroll.mobs.overhaul.spawn.ExtraSpawnManager;
 import com.sack.rpgroll.mobs.overhaul.spawn.MobContextTags;
@@ -39,5 +43,10 @@ public record Overhaul(
         VariantTicker ticker,
         TraitEngine traits,
         ActionRegistry actions,
-        DifficultyService difficulty) {
+        DifficultyService difficulty,
+        EliteManager elites,
+        EliteApplier eliteApplier,
+        EliteRuntime eliteRuntime,
+        SpawnCaps eliteCaps,
+        Supplier<EliteRules> eliteRules) {
 }

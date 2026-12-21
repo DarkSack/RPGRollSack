@@ -124,6 +124,11 @@ public final class MobRarities implements Listener {
         return out;
     }
 
+    /** ¿Sale alguna rareza? */
+    public boolean active() {
+        return enabled && tiers.size() >= 2;
+    }
+
     public List<Tier> tiers() {
         return tiers;
     }
@@ -169,7 +174,7 @@ public final class MobRarities implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onSpawn(CreatureSpawnEvent event) {
         LivingEntity entity = event.getEntity();
-        if (!enabled || tiers.size() < 2 || !eligible(entity, event.getSpawnReason())
+        if (!active() || !eligible(entity, event.getSpawnReason())
                 || entity.getPersistentDataContainer().has(key)) {
             return;
         }

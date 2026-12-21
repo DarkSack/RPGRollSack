@@ -30,4 +30,11 @@ class OverhaulConfigTest {
         assertTrue(OverhaulConfig.firstInstall(true, true));
         assertFalse(OverhaulConfig.firstInstall(false, false));
     }
+
+    @Test
+    void updatingAServerKeepsElitesOff() {
+        assertTrue(OverhaulConfig.SWITCHES.contains("overhaul.elites"));
+        assertTrue(org.bukkit.configuration.file.YamlConfiguration
+                .loadConfiguration(new java.io.File("src/main/resources/config.yml")).getBoolean("overhaul.elites"));
+    }
 }

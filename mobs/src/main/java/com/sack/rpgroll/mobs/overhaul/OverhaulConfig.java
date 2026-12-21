@@ -7,7 +7,7 @@ public final class OverhaulConfig {
 
     /** Los que deciden si aparecen criaturas nuevas: cada uno lleva {@link #firstInstall} si falta. */
     public static final List<String> SWITCHES = List.of("overhaul.replace-vanilla", "overhaul.fauna.replace",
-            "overhaul.originals");
+            "overhaul.originals", "overhaul.elites");
 
     /** Los que empiezan apagados también en una instalación nueva: se escriben para que se vean. */
     public static final List<String> OFF_AT_FIRST = List.of("overhaul.difficulty");
