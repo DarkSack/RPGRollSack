@@ -3,9 +3,13 @@ package com.sack.rpgroll.mobs.overhaul.variant;
 import com.sack.rpgroll.mobs.integration.ModelsIntegration;
 
 import org.bukkit.NamespacedKey;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Ageable;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Zombie;
 import org.bukkit.persistence.PersistentDataType;
+
+import java.util.List;
 
 /**
  * Las criaturas propias ({@code original: true}) sobre una vanilla que les pone la IA. No se guardan con el chunk, para
@@ -15,6 +19,9 @@ public final class Originals {
 
     /** Para reconocerla aunque su variante ya no exista. */
     private static final NamespacedKey MARK = new NamespacedKey("rpgroll-mobs", "original");
+
+    /** Al nacer, en difícil, algún zombi sale líder: hasta el cuádruple de vida, y llama a otros al golpearlo. */
+    private static final NamespacedKey LEADER = NamespacedKey.minecraft("leader_zombie_bonus");
 
     private Originals() {
     }
@@ -30,6 +37,14 @@ public final class Originals {
         entity.setPersistent(false);
         if (entity instanceof Ageable ageable) {
             ageable.setAdult();
+        }
+        if (entity instanceof Zombie) {
+            for (String name : List.of("max_health", "spawn_reinforcements")) {
+                AttributeInstance attribute = VariantApplier.instance(entity, name);
+                if (attribute != null) {
+                    attribute.removeModifier(LEADER);
+                }
+            }
         }
         // Lo que lleve después lo habrá recogido.
         if (entity.getEquipment() != null) {

@@ -15,9 +15,11 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Cow;
+import org.bukkit.entity.Drowned;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.event.entity.CreatureSpawnEvent;
@@ -128,6 +130,23 @@ class OriginalsTest {
             models.verify(() -> ModelsIntegration.conceal(cow));
         });
         assertTrue(spawn().isPresent());
+    }
+
+    /** Un zombi «líder» trae hasta el cuádruple de vida y llama a otros al golpearlo, por encima de lo que diga el YAML. */
+    @Test
+    void aZombieBasedOneIsNeverALeader() {
+        Drowned drowned = mock(Drowned.class);
+        PersistentDataContainer pdc = mock(PersistentDataContainer.class);
+        when(drowned.getPersistentDataContainer()).thenReturn(pdc);
+        AttributeInstance health = mock(AttributeInstance.class);
+        AttributeInstance reinforcements = mock(AttributeInstance.class);
+        try (MockedStatic<VariantApplier> attributes = mockStatic(VariantApplier.class)) {
+            attributes.when(() -> VariantApplier.instance(drowned, "max_health")).thenReturn(health);
+            attributes.when(() -> VariantApplier.instance(drowned, "spawn_reinforcements")).thenReturn(reinforcements);
+            Originals.born(drowned, VARIANT, "crocodile");
+        }
+        verify(health).removeModifier(NamespacedKey.minecraft("leader_zombie_bonus"));
+        verify(reinforcements).removeModifier(NamespacedKey.minecraft("leader_zombie_bonus"));
     }
 
     @Test

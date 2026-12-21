@@ -190,7 +190,7 @@ public final class VariantApplier {
         return attribute(name) != null;
     }
 
-    private static AttributeInstance instance(LivingEntity entity, String name) {
+    static AttributeInstance instance(LivingEntity entity, String name) {
         Attribute attribute = attribute(name);
         return attribute == null ? null : entity.getAttribute(attribute);
     }
