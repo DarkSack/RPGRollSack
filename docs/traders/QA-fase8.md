@@ -112,7 +112,8 @@ El fallo: la tienda elegida llevaba el brillo sobre un cofre, y el cliente no se
 
 ## Se queda así
 
-- El cofre comercial se abre con la ventana normal de un barril, sin fondo dibujado: es el inventario del propio bloque.
+- El cofre comercial se abría con la ventana normal de un barril: es el inventario del propio bloque. Sack pidió dibujarla el
+  2026-12-22 y va en la 0.8.0, sin ver aún en el cliente.
 
 - Al negar la colocación de un puesto o un cofre, Paper escribe en la consola `POI data mismatch`: el barril es un puesto de trabajo de
   aldeano. No estropea nada.

@@ -33,12 +33,13 @@ La fase 8 va en dos entregas; su plan, aprobado el 2026-12-21, es
 **Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Están todas las de la spec (§11.3). Detalles por pulir: final de
 `QA-fase4.md`.
 
-«Hacer» una GUI incluye dibujar su fondo. Los veintidós menús lo tienen (vista previa en
+«Hacer» una GUI incluye dibujar su fondo. Los veintidós menús y el cofre comercial lo tienen (vista previa en
 `docs/traders/arte/menus.png`): los genera `tools/traders/menus.py`, viajan en el jar (`resourcepack/`, namespace
 `rpgroll_traders`) y `menus.pack: auto` los usa para quien tiene cargado el paquete de SackResourcePack. Cada menú nuevo necesita su entrada en
 `MENUS`, su `ID` y su línea en `MenuArtTest`, que compara las casillas pintadas con las de Java. Vistos en
 el cliente 26.3: los diecinueve primeros, el 2026-12-21 (`QA-fase7.md`), y los tres del puesto, el 2026-12-22 (`QA-fase8.md`). Un
-icono que deba brillar no puede ser un cofre: el cliente no le dibuja el brillo.
+icono que deba brillar no puede ser un cofre: el cliente no le dibuja el brillo. El cofre comercial es el barril de verdad: su
+fondo (`stall_chest`) va en el título, al abrirlo (`BlockListener.onOpen`), y falta verlo en el cliente.
 
 Que exista este archivo no es permiso para compilar ni subir nada.
 
