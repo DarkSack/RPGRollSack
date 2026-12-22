@@ -511,7 +511,8 @@ public final class TradersPlugin extends JavaPlugin {
         Map<BodyDef.Kind, Body> kinds = new EnumMap<>(BodyDef.Kind.class);
         kinds.put(BodyDef.Kind.VILLAGER, new VillagerBody());
         kinds.put(BodyDef.Kind.WANDERING, VillagerBody.WANDERING);
-        kinds.put(BodyDef.Kind.SKIN, new SkinBody(new File(getDataFolder(), "models/skins").toPath()));
+        kinds.put(BodyDef.Kind.SKIN, new SkinBody(new File(getDataFolder(), "models/skins").toPath(), () -> menusServed,
+                getLogger()));
         if (integrations.on("RPGRoll-Mobs")) {
             kinds.put(BodyDef.Kind.MOBS, MobsBody.create(getServer().getPluginManager().getPlugin("RPGRoll-Mobs"),
                     new File(getDataFolder(), "bodies").toPath(), getLogger()));

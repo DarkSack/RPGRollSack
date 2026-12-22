@@ -136,7 +136,7 @@ class BodiesTest {
         Files.writeString(dir.resolve("fuera.yml"), "value: x");
         Path skins = Files.createDirectory(dir.resolve("skins"));
         Files.writeString(skins.resolve("dentro.yml"), "value: x");
-        SkinBody body = new SkinBody(skins);
+        SkinBody body = new SkinBody(skins, () -> true, log());
         assertTrue(body.file("dentro").isPresent());
         for (String bad : List.of("../fuera", "..\\fuera", "nope", "")) {
             assertTrue(body.file(bad).isEmpty(), bad);

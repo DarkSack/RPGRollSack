@@ -30,9 +30,11 @@ import com.sack.rpgroll.traders.registry.FactionParser;
 import com.sack.rpgroll.traders.registry.ReputationSettings;
 import com.sack.rpgroll.traders.registry.TradeParser;
 import com.sack.rpgroll.traders.registry.TraderParser;
+import net.kyori.adventure.key.Key;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
 import java.util.UUID;
@@ -206,6 +208,32 @@ class BundledContentTest {
             }
         }
         assertTrue(compared >= 3, "solo se compararon " + compared);
+    }
+
+    /** Una skin sin su PNG se vería morada y negra. */
+    @Test
+    void everySkinIsDrawn() throws Exception {
+        Set<String> named = new HashSet<>();
+        for (Path p : files("traders")) {
+            TraderDef t = new TraderParser().parse(yaml(p));
+            Stream.concat(Stream.of(t.body(), t.fallbackBody()), t.biomeBodies().values().stream())
+                    .filter(b -> b.kind() == BodyDef.Kind.SKIN && !p.getFileName().toString().startsWith("_"))
+                    .forEach(b -> named.add(b.value()));
+        }
+        assertTrue(named.contains("herrera"), named.toString());
+        Set<String> written = new HashSet<>();
+        for (Path p : files("models/skins")) {
+            String name = p.getFileName().toString().replace(".yml", "");
+            if (name.startsWith("_")) {
+                continue;
+            }
+            written.add(name);
+            Key texture = Key.key(yaml(p).getString("texture"));
+            var image = ImageIO.read(RESOURCES.resolve("resourcepack/assets/" + texture.namespace() + "/textures/"
+                    + texture.value() + ".png").toFile());
+            assertEquals("64x64", image.getWidth() + "x" + image.getHeight(), name);
+        }
+        assertEquals(named, written);
     }
 
     /** En el catálogo se les distingue de un vistazo. El tendero de los puestos no sale en él. */
