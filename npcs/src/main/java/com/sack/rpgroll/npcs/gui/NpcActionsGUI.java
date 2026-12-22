@@ -25,8 +25,11 @@ import java.util.Map;
  */
 public class NpcActionsGUI extends InventoryGUI {
 
-    private static final int SLOT_ADD = 22;
-    private static final int SLOT_BACK = 26;
+    static final String ID = "actions";
+    static final int SIZE = 36;
+    static final int CONTENT_SLOTS = 18;
+    static final int SLOT_ADD = 22;
+    static final int SLOT_BACK = 26;
 
     private final NpcEditSession session;
     private final NpcAdminGUI parent;
@@ -36,7 +39,7 @@ public class NpcActionsGUI extends InventoryGUI {
 
     public NpcActionsGUI(Player player, NpcEditSession session, NpcAdminGUI parent,
             ChatPromptManager chatPromptManager, LangManager langManager) {
-        super(player, langManager.component("actions.title"), 36);
+        super(player, NpcsMenus.title(ID, langManager.component("actions.title")), SIZE);
         this.session = session;
         this.parent = parent;
         this.chatPromptManager = chatPromptManager;
@@ -51,7 +54,7 @@ public class NpcActionsGUI extends InventoryGUI {
 
         var actions = session.getActions();
 
-        for (int i = 0; i < actions.size() && i < 18; i++) {
+        for (int i = 0; i < actions.size() && i < CONTENT_SLOTS; i++) {
 
             MenuAction action = actions.get(i);
 
@@ -66,8 +69,8 @@ public class NpcActionsGUI extends InventoryGUI {
             slotToActionIndex.put(i, i);
         }
 
-        setItem(SLOT_ADD, ItemBuilder.createConfirmButton(langManager.raw("actions.add")));
-        setItem(SLOT_BACK, ItemBuilder.createCancelButton(langManager.raw("actions.back")));
+        setItem(SLOT_ADD, NpcsMenus.button(ItemBuilder.createConfirmButton(langManager.raw("actions.add"))));
+        setItem(SLOT_BACK, NpcsMenus.button(ItemBuilder.createCancelButton(langManager.raw("actions.back"))));
     }
 
     @Override
@@ -83,7 +86,6 @@ public class NpcActionsGUI extends InventoryGUI {
         }
 
         if (slot == SLOT_ADD) {
-            close();
             chatPromptManager.prompt(player,
                     langManager.raw("actions.prompt_add"),
                     input -> {
@@ -91,7 +93,6 @@ public class NpcActionsGUI extends InventoryGUI {
 
                         if (parts.length != 2) {
                             langManager.send(player, "actions.invalid_format");
-                            reopen();
                             return;
                         }
 
@@ -102,8 +103,6 @@ public class NpcActionsGUI extends InventoryGUI {
                         } catch (IllegalArgumentException e) {
                             langManager.send(player, "actions.invalid_type", "type", parts[0]);
                         }
-
-                        reopen();
                     });
             return;
         }
@@ -111,13 +110,8 @@ public class NpcActionsGUI extends InventoryGUI {
         Integer index = slotToActionIndex.get(slot);
         if (index != null) {
             session.removeAction(index);
-            close();
-            reopen();
+            build();
         }
-    }
-
-    private void reopen() {
-        new NpcActionsGUI(player, session, parent, chatPromptManager, langManager).open();
     }
 
 }

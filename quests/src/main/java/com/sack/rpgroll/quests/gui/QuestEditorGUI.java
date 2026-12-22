@@ -31,21 +31,22 @@ import java.util.List;
  */
 public class QuestEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
+    static final String ID = "editor";
+    static final int SIZE = 45;
 
-    private static final int NAME_SLOT = 10;
-    private static final int CATEGORY_SLOT = 11;
-    private static final int DIFFICULTY_SLOT = 12;
-    private static final int REPEATABLE_SLOT = 13;
-    private static final int COOLDOWN_SLOT = 14;
-    private static final int LEVEL_REQ_SLOT = 15;
+    static final int NAME_SLOT = 10;
+    static final int CATEGORY_SLOT = 11;
+    static final int DIFFICULTY_SLOT = 12;
+    static final int REPEATABLE_SLOT = 13;
+    static final int COOLDOWN_SLOT = 14;
+    static final int LEVEL_REQ_SLOT = 15;
 
-    private static final int REWARD_MONEY_SLOT = 19;
-    private static final int REWARD_XP_SLOT = 20;
+    static final int REWARD_MONEY_SLOT = 19;
+    static final int REWARD_XP_SLOT = 20;
 
-    private static final int STAGES_START = 27;
-    private static final int ADD_STAGE_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final int STAGES_START = 27;
+    static final int ADD_STAGE_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final QuestManager questManager;
     private final ChatPromptManager chatPromptManager;
@@ -55,7 +56,7 @@ public class QuestEditorGUI extends InventoryGUI {
 
     public QuestEditorGUI(Player player, Quest quest, QuestManager questManager,
             ChatPromptManager chatPromptManager, Runnable onBack, LangManager lang) {
-        super(player, lang.component("editor.title", "id", quest.id()), SIZE);
+        super(player, QuestsMenus.title(ID, lang.component("editor.title", "id", quest.id())), SIZE);
         this.current = quest;
         this.questManager = questManager;
         this.chatPromptManager = chatPromptManager;
@@ -75,50 +76,50 @@ public class QuestEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, QuestsMenus.filler());
         }
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(NAME_SLOT, QuestsMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(lang.component("editor.name_label", "name", current.displayName())
                         .colorIfAbsent(NamedTextColor.YELLOW))
                 .setLore(lang.component("editor.click_to_rename"))
-                .build());
+                .build()));
 
-        setItem(CATEGORY_SLOT, new ItemBuilder(Material.BOOK)
+        setItem(CATEGORY_SLOT, QuestsMenus.button(new ItemBuilder(Material.BOOK)
                 .setName(lang.component("editor.category_label", "category", current.category()))
                 .setLore(lang.component("editor.click_next"))
-                .build());
+                .build()));
 
-        setItem(DIFFICULTY_SLOT, new ItemBuilder(Material.TARGET)
+        setItem(DIFFICULTY_SLOT, QuestsMenus.button(new ItemBuilder(Material.TARGET)
                 .setName(lang.component("editor.difficulty_label", "difficulty", current.difficulty()))
                 .setLore(lang.component("editor.click_next"))
-                .build());
+                .build()));
 
         setItem(REPEATABLE_SLOT, new ItemBuilder(current.repeatable() ? Material.LIME_DYE : Material.GRAY_DYE)
                 .setName(lang.component(current.repeatable() ? "editor.repeatable_yes" : "editor.repeatable_no"))
                 .setLore(lang.component("editor.click_to_toggle"))
                 .build());
 
-        setItem(COOLDOWN_SLOT, new ItemBuilder(Material.CLOCK)
+        setItem(COOLDOWN_SLOT, QuestsMenus.button(new ItemBuilder(Material.CLOCK)
                 .setName(lang.component("editor.cooldown_label", "seconds", current.cooldownMillis() / 1000))
                 .setLore(lang.component("editor.cooldown_hint"))
-                .build());
+                .build()));
 
-        setItem(LEVEL_REQ_SLOT, new ItemBuilder(Material.EXPERIENCE_BOTTLE)
+        setItem(LEVEL_REQ_SLOT, QuestsMenus.button(new ItemBuilder(Material.EXPERIENCE_BOTTLE)
                 .setName(lang.component("editor.level_label", "level", current.requirements().level()))
                 .setLore(lang.component("editor.click_plus_minus_1"))
-                .build());
+                .build()));
 
-        setItem(REWARD_MONEY_SLOT, new ItemBuilder(Material.GOLD_INGOT)
+        setItem(REWARD_MONEY_SLOT, QuestsMenus.button(new ItemBuilder(Material.GOLD_INGOT)
                 .setName(lang.component("editor.reward_money_label", "money",
                         java.math.BigDecimal.valueOf(current.rewards().money()).stripTrailingZeros().toPlainString()))
                 .setLore(lang.component("editor.click_plus_minus_50"))
-                .build());
+                .build()));
 
-        setItem(REWARD_XP_SLOT, new ItemBuilder(Material.EXPERIENCE_BOTTLE)
+        setItem(REWARD_XP_SLOT, QuestsMenus.button(new ItemBuilder(Material.EXPERIENCE_BOTTLE)
                 .setName(lang.component("editor.reward_xp_label", "xp", current.rewards().experience()))
                 .setLore(lang.component("editor.click_plus_minus_50"))
-                .build());
+                .build()));
 
         List<QuestStage> stages = current.stages();
 
@@ -132,11 +133,11 @@ public class QuestEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_STAGE_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_STAGE_SLOT, QuestsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("editor.add_stage"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("editor.back_button")));
+        setItem(BACK_SLOT, QuestsMenus.button(ItemBuilder.createCancelButton(lang.raw("editor.back_button"))));
     }
 
     @Override

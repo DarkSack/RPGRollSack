@@ -1,11 +1,11 @@
 name: RPGRoll-Quests
-version: 1.1.12
+version: 1.1.13
 main: com.sack.rpgroll.quests.QuestsPlugin
 api-version: "26.1.1"
 author: Sack
 description: Motor de misiones ramificadas, componible por stages/objetivos/condiciones/eventos para RPGRoll
 depend: [RPGRoll-Lib]
-softdepend: [RPGRoll, Vault, PlaceholderAPI]
+softdepend: [SackResourcePack, RPGRoll, Vault, PlaceholderAPI]
 
 permissions:
   rpgrollquests.admin.*:

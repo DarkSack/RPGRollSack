@@ -17,8 +17,14 @@ import java.util.Map;
 
 public class NpcPoseSelectGUI extends InventoryGUI {
 
-    /** Las que admite el Mannequin; SITTING, por ejemplo, no existe para una entidad con forma de jugador. */
-    private static final String[] POSES = { "STANDING", "SNEAKING", "SWIMMING", "SLEEPING", "FALL_FLYING" };
+    static final String ID = "poses";
+    static final int SIZE = 27;
+    static final int FIRST_SLOT = 10;
+    static final int BACK_SLOT = 22;
+
+    /** Las que admite el Mannequin; SITTING, por ejemplo, no existe para una entidad con forma de
+     * jugador. El fondo dibuja una encima de cada casilla, en este orden. */
+    static final String[] POSES = { "STANDING", "SNEAKING", "SWIMMING", "SLEEPING", "FALL_FLYING" };
 
     private final NpcEditSession session;
     private final NpcAdminGUI parent;
@@ -26,7 +32,7 @@ public class NpcPoseSelectGUI extends InventoryGUI {
     private final Map<Integer, String> slotToPose = new HashMap<>();
 
     public NpcPoseSelectGUI(Player player, NpcEditSession session, NpcAdminGUI parent, LangManager langManager) {
-        super(player, langManager.component("pose.title"), 27);
+        super(player, NpcsMenus.title(ID, langManager.component("pose.title")), SIZE);
         this.session = session;
         this.parent = parent;
         this.langManager = langManager;
@@ -39,10 +45,10 @@ public class NpcPoseSelectGUI extends InventoryGUI {
         slotToPose.clear();
 
         for (int i = 0; i < 9; i++) {
-            setItem(i, ItemBuilder.createFiller());
+            setItem(i, NpcsMenus.filler());
         }
 
-        int slot = 10;
+        int slot = FIRST_SLOT;
         for (String pose : POSES) {
 
             boolean selected = pose.equals(session.getPose());
@@ -56,10 +62,10 @@ public class NpcPoseSelectGUI extends InventoryGUI {
         }
 
         for (int i = 18; i < 27; i++) {
-            setItem(i, ItemBuilder.createFiller());
+            setItem(i, NpcsMenus.filler());
         }
 
-        setItem(22, ItemBuilder.createCancelButton(langManager.raw("pose.back")));
+        setItem(BACK_SLOT, NpcsMenus.button(ItemBuilder.createCancelButton(langManager.raw("pose.back"))));
     }
 
     @Override
@@ -68,7 +74,7 @@ public class NpcPoseSelectGUI extends InventoryGUI {
         event.setCancelled(true);
         int slot = event.getRawSlot();
 
-        if (slot == 22) {
+        if (slot == BACK_SLOT) {
             close();
             parent.reopen();
             return;

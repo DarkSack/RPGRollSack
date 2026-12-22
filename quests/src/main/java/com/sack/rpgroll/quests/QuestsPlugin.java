@@ -4,6 +4,7 @@ import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.common.resource.DirectoryCreator;
 import com.sack.rpgroll.common.resource.ResourceCopier;
@@ -14,6 +15,8 @@ import com.sack.rpgroll.quests.core.QuestManager;
 import com.sack.rpgroll.quests.engine.QuestEngine;
 import com.sack.rpgroll.quests.engine.QuestPollingTask;
 import com.sack.rpgroll.gui.ChatPromptManager;
+import com.sack.rpgroll.quests.gui.MenuPrompts;
+import com.sack.rpgroll.quests.gui.QuestsMenus;
 import com.sack.rpgroll.quests.integration.QuestsPlaceholders;
 import com.sack.rpgroll.quests.listener.QuestObjectiveListener;
 import com.sack.rpgroll.quests.player.QuestPlayerStateManager;
@@ -40,6 +43,7 @@ public class QuestsPlugin extends JavaPlugin {
     private ConditionRegistry conditionRegistry;
     private QuestEngine questEngine;
     private LangManager langManager;
+    private boolean menusServed; // SackResourcePack tiene los fondos del jar
 
     @Override
     public void onEnable() {
@@ -57,6 +61,12 @@ public class QuestsPlugin extends JavaPlugin {
 
         langManager = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         langManager.reload(getConfig().getString("language", "es"));
+
+        menusServed = ModuleAssetSync.registerEmbeddedPack(this);
+        if (menusServed) {
+            getLogger().info("✔ Menús registrados en SackResourcePack (aplica con /srp publish).");
+        }
+        registerMenus();
 
         new DirectoryCreator(this).create(DIRECTORIES);
         new ResourceCopier(this).copyDirectories(DIRECTORIES);
@@ -86,7 +96,7 @@ public class QuestsPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this,
                 () -> getServer().getOnlinePlayers().forEach(questEngine::retryPendingMoney), 1200L, 1200L);
 
-        ChatPromptManager chatPromptManager = new ChatPromptManager(this, langManager);
+        ChatPromptManager chatPromptManager = new MenuPrompts(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
 
         registerCommand("quest", new QuestCommand(questEngine, langManager));
@@ -97,6 +107,11 @@ public class QuestsPlugin extends JavaPlugin {
 
         getLogger().info("✔ RPGRoll-Quests habilitado. " + questManager.count() + " misión(es), "
                 + regionManager.count() + " región(es) cargadas.");
+    }
+
+    /** Lee {@code menus.pack}: al arrancar y en {@code /questadmin reload}. */
+    public void registerMenus() {
+        QuestsMenus.register(getConfig().getString("menus.pack"), menusServed);
     }
 
     private void registerPlaceholders(QuestPlayerStateManager stateManager) {

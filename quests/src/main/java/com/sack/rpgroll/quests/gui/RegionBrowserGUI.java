@@ -20,9 +20,11 @@ import java.util.Locale;
 
 public class RegionBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "regions";
+    static final int SIZE = 45;
+    static final int CONTENT_SLOTS = 36;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final RegionManager regionManager;
     private final ChatPromptManager chatPromptManager;
@@ -31,7 +33,7 @@ public class RegionBrowserGUI extends InventoryGUI {
 
     public RegionBrowserGUI(Player player, RegionManager regionManager, ChatPromptManager chatPromptManager,
             LangManager lang) {
-        super(player, lang.component("region_browser.title"), SIZE);
+        super(player, QuestsMenus.title(ID, lang.component("region_browser.title")), SIZE);
         this.regionManager = regionManager;
         this.chatPromptManager = chatPromptManager;
         this.lang = lang;
@@ -44,10 +46,10 @@ public class RegionBrowserGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, QuestsMenus.filler());
         }
 
-        for (int i = 0; i < regions.size() && i < 36; i++) {
+        for (int i = 0; i < regions.size() && i < CONTENT_SLOTS; i++) {
 
             Region region = regions.get(i);
 
@@ -58,11 +60,11 @@ public class RegionBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, QuestsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("region_browser.create_new"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("region_browser.close_button")));
+        setItem(BACK_SLOT, QuestsMenus.button(ItemBuilder.createCancelButton(lang.raw("region_browser.close_button"))));
     }
 
     @Override
@@ -71,7 +73,7 @@ public class RegionBrowserGUI extends InventoryGUI {
         event.setCancelled(true);
         int slot = event.getSlot();
 
-        if (slot < regions.size() && slot < 36) {
+        if (slot < regions.size() && slot < CONTENT_SLOTS) {
             new RegionEditorGUI(player, regions.get(slot), regionManager, this::reopen, lang).open();
             return;
         }
@@ -93,7 +95,6 @@ public class RegionBrowserGUI extends InventoryGUI {
 
             if (regionManager.exists(id)) {
                 lang.send(player, "region_browser.id_exists");
-                reopen();
                 return;
             }
 
@@ -102,13 +103,17 @@ public class RegionBrowserGUI extends InventoryGUI {
                     loc.getX() + 5, loc.getY() + 5, loc.getZ() + 5);
 
             regionManager.save(region);
-            reopen();
+            refresh();
         });
     }
 
     private void reopen() {
-        this.regions = List.copyOf(regionManager.getAll());
+        refresh();
         open();
+    }
+
+    private void refresh() {
+        this.regions = List.copyOf(regionManager.getAll());
     }
 
 }
