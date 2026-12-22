@@ -1,0 +1,11 @@
+# Qué hace cada clave: crops/_reference_full.yml
+olive:
+  item: "rpgcooking:olive"
+  seed: "rpgcooking:olive_seeds"
+  form: tree
+  climate: {heat: [warm], damp: [dry]}
+  stage_ticks: 9600
+  fruit_ticks: 12000
+  tree: {log: dark_oak_log, leaves: dark_oak_leaves}
+  harvest: {min: 2, max: 3}
+  seed_from: {blocks: [dark_oak_leaves], heat: [], damp: [], biomes: [], chance: 0.02}

@@ -1,5 +1,7 @@
 package com.sack.rpgroll.cooking.registry;
 
+import com.sack.rpgroll.cooking.crop.Climate;
+import com.sack.rpgroll.cooking.crop.Crop;
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.Heat;
 import com.sack.rpgroll.cooking.model.ItemKind;
@@ -8,9 +10,11 @@ import com.sack.rpgroll.cooking.model.Part;
 import com.sack.rpgroll.cooking.model.Recipe;
 import com.sack.rpgroll.cooking.model.Shape;
 import com.sack.rpgroll.cooking.model.StationKind;
+import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -121,6 +125,72 @@ final class ContentParser {
             keys.put(key.charAt(0), ref(section.getString(key), "craft"));
         }
         return new Shape(id, rows, Map.copyOf(keys), Math.clamp(s.getInt("amount", 1), 1, 64));
+    }
+
+    Crop crop(String id, ConfigurationSection s) throws Invalid {
+        checkId(id);
+        Crop.Form form = constant(Crop.Form.class, s.getString("form", "plant"), "crop");
+        ConfigurationSection harvest = section(s, "harvest");
+        ConfigurationSection climate = section(s, "climate");
+        ConfigurationSection from = section(s, "seed_from");
+        boolean tree = form == Crop.Form.TREE;
+        int stage = number(s, "stage_ticks", 1, MAX_TICKS);
+        int fruit = tree ? number(s, "fruit_ticks", 1, MAX_TICKS) : 0;
+        int min = number(harvest, "min", 1, 64);
+        int max = number(harvest, "max", min, 64);
+        int regrow = harvest.contains("regrow") ? number(harvest, "regrow", 0, Crop.RIPE - 1) : Crop.REPLANT;
+        double chance = from.getDouble("chance");
+        if (!(chance >= 0 && chance <= 1)) {
+            throw new Invalid("crop", "chance");
+        }
+        Set<Climate.Heat> heat = constants(Climate.Heat.class, climate, "heat");
+        ConfigurationSection shape = tree ? section(s, "tree") : null;
+        return new Crop(id, ref(s.getString("item"), "crop"), ref(s.getString("seed"), "seed"), form,
+                heat.isEmpty() ? Set.of(Climate.Heat.values()) : heat, constants(Climate.Damp.class, climate, "damp"), stage, fruit,
+                min, max, regrow,
+                new Crop.SeedSource(blocks(from.getStringList("blocks")), constants(Climate.Heat.class, from, "heat"),
+                        constants(Climate.Damp.class, from, "damp"), Set.copyOf(from.getStringList("biomes")), chance),
+                tree ? new Crop.TreeShape(block(shape.getString("log")), block(shape.getString("leaves"))) : null);
+    }
+
+    private static ConfigurationSection section(ConfigurationSection s, String key) throws Invalid {
+        ConfigurationSection found = s.getConfigurationSection(key);
+        if (found == null) {
+            throw new Invalid("crop", key);
+        }
+        return found;
+    }
+
+    private static int number(ConfigurationSection s, String key, int min, int max) throws Invalid {
+        int value = s.getInt(key, min - 1);
+        if (value < min || value > max) {
+            throw new Invalid("crop", key);
+        }
+        return value;
+    }
+
+    private static <E extends Enum<E>> Set<E> constants(Class<E> type, ConfigurationSection s, String key) throws Invalid {
+        Set<E> out = EnumSet.noneOf(type);
+        for (String text : s.getStringList(key)) {
+            out.add(constant(type, text, "climate"));
+        }
+        return out;
+    }
+
+    private static Set<Material> blocks(List<String> names) throws Invalid {
+        Set<Material> out = EnumSet.noneOf(Material.class);
+        for (String name : names) {
+            out.add(block(name));
+        }
+        return out;
+    }
+
+    private static Material block(String name) throws Invalid {
+        Material material = Material.getMaterial(String.valueOf(name).toUpperCase(Locale.ROOT));
+        if (material == null) {
+            throw new Invalid("material", String.valueOf(name));
+        }
+        return material;
     }
 
     private List<Part> parts(List<?> raw) throws Invalid {

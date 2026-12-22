@@ -40,7 +40,7 @@ class CookingRecipeSourceTest {
         LangManager lang = mock(LangManager.class, i -> i.getMethod().getReturnType() != String.class ? null
                 : i.getArgument(0) + (i.getRawArguments()[1] instanceof Object[] o ? Arrays.toString(o) : ""));
         Collection<RecipeEntry> entries = new CookingRecipeSource(new CookingServices(world.service, lang, () -> "es", List::of)).recipes();
-        assertEquals(83, entries.size());
+        assertEquals(86, entries.size());
         Map<String, RecipeEntry> byId = entries.stream().collect(Collectors.toMap(RecipeEntry::id, Function.identity()));
 
         RecipeEntry salt = byId.get("rpgroll-cooking:salt");

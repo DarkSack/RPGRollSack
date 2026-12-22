@@ -137,6 +137,9 @@ problem:
   missing: "&7An ingredient does not exist or nothing makes it: {0}"
   cycle: "&7It needs itself: {0}"
   orphan: "&7A preparation that no dish uses"
+  crop: "&7Badly written crop: \"{0}\" is missing or not valid"
+  seed: "&7Seed \"{0}\" does not exist or is not \"kind: seed\""
+  climate: "&7\"{0}\" is not a climate: cold, temperate, warm, dry, normal or humid"
 
 command:
   no_permission: "&cYou do not have permission."
@@ -171,3 +174,5 @@ enum:
     UTENSIL: "utensils"
     STATION: "stations"
     BOOK: "books"
+    SEED: "seeds"
+    FERTILIZER: "fertilizers"

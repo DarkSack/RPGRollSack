@@ -1,0 +1,9 @@
+# Qué hace cada clave: crops/_reference_full.yml
+garlic:
+  item: "rpgcooking:garlic"
+  seed: "rpgcooking:garlic_seeds"
+  form: plant
+  climate: {heat: [cold, temperate], damp: []}
+  stage_ticks: 4200
+  harvest: {min: 2, max: 3}
+  seed_from: {blocks: [short_grass, tall_grass, fern, large_fern], heat: [temperate], damp: [], biomes: [forest, birch, grove], chance: 0.02}

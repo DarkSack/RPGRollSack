@@ -1,0 +1,11 @@
+# Qué hace cada clave: crops/_reference_full.yml
+cinnamon:
+  item: "rpgcooking:cinnamon_bark"
+  seed: "rpgcooking:cinnamon_seeds"
+  form: tree
+  climate: {heat: [warm], damp: [humid]}
+  stage_ticks: 9600
+  fruit_ticks: 12000
+  tree: {log: jungle_log, leaves: jungle_leaves}
+  harvest: {min: 1, max: 2}
+  seed_from: {blocks: [jungle_leaves], heat: [], damp: [], biomes: [], chance: 0.02}

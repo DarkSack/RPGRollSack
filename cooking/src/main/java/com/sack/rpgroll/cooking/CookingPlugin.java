@@ -71,7 +71,7 @@ import java.util.stream.Collectors;
 /** RPGRoll-Cooking: cocina por pasos. Aquí solo se arranca, se recarga y se cierra. */
 public final class CookingPlugin extends JavaPlugin implements Listener {
 
-    private static final List<String> CONTENT = List.of("ingredients", "foods", "utensils", "stations", "recipes");
+    private static final List<String> CONTENT = List.of("ingredients", "foods", "utensils", "stations", "recipes", "crops");
 
     private final KitchenHolder kitchen = new KitchenHolder();
     private final CraftRecipes crafts = new CraftRecipes(new ServerRecipes(() -> kitchen.get().items()));

@@ -40,7 +40,7 @@ class CraftRecipesTest {
     @Test
     void everythingElseIsCrafted() {
         Set<String> wanted = Bundled.get().items().stream()
-                .filter(i -> !Set.of(ItemKind.RAW, ItemKind.PREP, ItemKind.FOOD, ItemKind.DRINK).contains(i.kind()))
+                .filter(i -> !Set.of(ItemKind.RAW, ItemKind.PREP, ItemKind.FOOD, ItemKind.DRINK, ItemKind.SEED, ItemKind.FERTILIZER).contains(i.kind()))
                 .map(CookItem::id).collect(Collectors.toSet());
         assertEquals(wanted, shapes.stream().map(Shape::item).collect(Collectors.toSet()));
         Set<Object> seen = new HashSet<>();

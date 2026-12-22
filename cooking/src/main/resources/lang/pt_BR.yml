@@ -137,6 +137,9 @@ problem:
   missing: "&7Um ingrediente não existe ou ninguém o faz: {0}"
   cycle: "&7Precisa de si mesma: {0}"
   orphan: "&7É um preparo que nenhum prato usa"
+  crop: "&7Cultivo mal escrito: falta \"{0}\" ou não vale"
+  seed: "&7A semente \"{0}\" não existe ou não é \"kind: seed\""
+  climate: "&7\"{0}\" não é um clima: cold, temperate, warm, dry, normal ou humid"
 
 command:
   no_permission: "&cVocê não tem permissão."
@@ -171,3 +174,5 @@ enum:
     UTENSIL: "utensílios"
     STATION: "estações"
     BOOK: "livros"
+    SEED: "sementes"
+    FERTILIZER: "adubos"

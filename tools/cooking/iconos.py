@@ -1094,6 +1094,72 @@ rRrrrrrrrrrrF
 ..rrrrrrrrrr""", dict(r=(190, 54, 46), R=(132, 30, 32), M=(206, 206, 214))),
 })
 
+
+def packet(emblem, band, **colors):
+    """Sobre de semillas: la cosecha en 6 filas de 6 (1 a 4, colores planos) y una franja de color."""
+    a = emblem.split()
+    return '\n'.join(['pppppppppp', 'pppppppppp', 'pKKKKKKKKp', 'pppppppppp', *(f'pp{r.replace("_", "p")}pp' for r in a), 'pppppppppp',
+                      'uuuuuuuuuu', 'uuYuYYuYuu', 'pppppppppp']), {'p': (238, 222, 184), 'K': (188, 164, 120), 'u': band, **colors}
+
+
+GREEN = (82, 150, 60)
+SEEDS = {
+    'tomato': ('__22__ _1221_ 113111 131111 111111 _1111_', (206, 60, 48), {'1': (216, 50, 40), '2': GREEN, '3': (250, 150, 120)}),
+    'onion': ('__22__ __11__ _1311_ 131141 131141 _1111_', (176, 88, 130), {'1': (196, 104, 148), '2': GREEN, '3': (242, 196, 218), '4': (150, 66, 110)}),
+    'corn': ('___11_ __1311 _13112 211312 _2112_ __22__', (228, 172, 44), {'1': (246, 200, 60), '2': GREEN, '3': (255, 236, 150)}),
+    'garlic': ('___2__ __11__ _1131_ 113131 113131 _1111_', (150, 126, 178), {'1': (250, 246, 250), '2': GREEN, '3': (186, 152, 194)}),
+    'chili': ('____22 ___211 ___131 __131_ 1131__ _11___', (188, 36, 30), {'1': (212, 36, 30), '2': GREEN, '3': (255, 140, 110)}),
+    'strawberry': ('_2222_ 112211 113131 131111 _1131_ __11__', (226, 74, 96), {'1': (226, 46, 70), '2': GREEN, '3': (255, 224, 140)}),
+    'bean': ('__11__ _131__ _11___ _11_3_ __1111 ___11_', (140, 66, 44), {'1': (150, 58, 42), '3': (226, 150, 120)}),
+    'lemon': ('____2_ _1112_ 131111 131111 111111 _111__', (240, 206, 52), {'1': (252, 218, 58), '2': GREEN, '3': (255, 250, 190)}),
+    'cinnamon': ('_1__1_ 1313_1 131311 131311 131311 _1_11_', (160, 92, 48), {'1': (164, 90, 44), '3': (222, 156, 98)}),
+    'cilantro': ('_11_11 113111 _1131_ __22__ __2___ __2___', (92, 170, 84), {'1': (104, 188, 84), '2': GREEN, '3': (182, 232, 140)}),
+    'basil': ('__11__ _1311_ 113111 113111 _1311_ __2___', (46, 124, 62), {'1': (50, 138, 58), '2': (36, 98, 46), '3': (134, 206, 110)}),
+    'oregano': ('_33_3_ 3113_3 _11311 __112_ _112__ __2___', (150, 104, 168), {'1': (120, 158, 96), '2': (92, 120, 70), '3': (206, 150, 214)}),
+    'peppercorn': ('2_11__ _23111 _1111_ _13111 __111_ ___1__', (60, 60, 70), {'1': (56, 44, 48), '2': GREEN, '3': (150, 130, 132)}),
+    'olive': ('___22_ 22_2__ _112__ 13111_ 11111_ _111__', (126, 146, 62), {'1': (128, 142, 50), '2': GREEN, '3': (212, 222, 130)}),
+}
+ICONS.update({f'{k}_seeds': packet(emblem, band, **colors) for k, (emblem, band, colors) in SEEDS.items()})
+ICONS.update({
+    'compost': ("""
+.....GG
+....GHG..H
+...eeGeeHG
+..eeeeeGeee
+.eeYeeeeeeee
+.eeeeeNeeeRe
+eeeNeeeeeeeee
+eeeeeeeYeeNee
+eRNeeeeeeeeee
+.eeeeeeeeeee""", dict(e=(112, 76, 48), N=(76, 48, 32), Y=(222, 206, 160), R=(206, 96, 56))),
+    'growth_fertilizer': ("""
+....kkkkkk
+.....RRRR
+...kkkkkkkk
+..kkkkkkkkkk
+.kkkkkHHkkkkk
+.kkkkHHHHkkkk
+.kkkHHGGHHkkk
+.kkkkkGGkkkkk
+.kkkkkGGkkkkk
+.kkkkkGGkkkkk
+..kkkkkkkkkk
+...kkkkkkkk""", dict(R=(70, 146, 60), G=(58, 128, 48), H=(110, 196, 76))),
+    'yield_fertilizer': ("""
+....kkkkkk
+.....RRRR
+...kkkkkkkk
+..kkkkkkkkkk
+.kkkkkkkkkkkk
+.kkkkkMMkkkkk
+.kkkkkMMkkkkk
+.kkMMMMMMMMkk
+.kkMMMMMMMMkk
+.kkkkkMMkkkkk
+..kkkkMMkkkk
+...kkkkkkkk""", dict(R=(214, 120, 40), M=(236, 140, 44))),
+})
+
 LAMINA = ['flour', 'salt', 'starter', 'bread_dough', 'loaf', 'corn_tortilla', 'red_salsa', 'beef_taco', 'tomato', 'tomato_soup',
           'knife_iron', 'jar']
 

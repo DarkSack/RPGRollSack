@@ -1,0 +1,58 @@
+# Semillas. Qué sale de cada una está en crops/. Este archivo sí se carga, como _raw.yml.
+
+tomato_seeds:
+  kind: seed
+  name: {es: "Semillas de tomate", en: "Tomato Seeds", pt_BR: "Sementes de Tomate"}
+  fallback: PUMPKIN_SEEDS
+onion_seeds:
+  kind: seed
+  name: {es: "Semillas de cebolla", en: "Onion Seeds", pt_BR: "Sementes de Cebola"}
+  fallback: WHEAT_SEEDS
+corn_seeds:
+  kind: seed
+  name: {es: "Semillas de maíz", en: "Corn Seeds", pt_BR: "Sementes de Milho"}
+  fallback: PUMPKIN_SEEDS
+garlic_seeds:
+  kind: seed
+  name: {es: "Semillas de ajo", en: "Garlic Seeds", pt_BR: "Sementes de Alho"}
+  fallback: GHAST_TEAR
+chili_seeds:
+  kind: seed
+  name: {es: "Semillas de chile", en: "Chili Seeds", pt_BR: "Sementes de Pimenta"}
+  fallback: MELON_SEEDS
+strawberry_seeds:
+  kind: seed
+  name: {es: "Semillas de fresa", en: "Strawberry Seeds", pt_BR: "Sementes de Morango"}
+  fallback: BEETROOT_SEEDS
+bean_seeds:
+  kind: seed
+  name: {es: "Semillas de frijol", en: "Bean Seeds", pt_BR: "Sementes de Feijão"}
+  fallback: COCOA_BEANS
+cilantro_seeds:
+  kind: seed
+  name: {es: "Semillas de cilantro", en: "Cilantro Seeds", pt_BR: "Sementes de Coentro"}
+  fallback: WHEAT_SEEDS
+basil_seeds:
+  kind: seed
+  name: {es: "Semillas de albahaca", en: "Basil Seeds", pt_BR: "Sementes de Manjericão"}
+  fallback: WHEAT_SEEDS
+oregano_seeds:
+  kind: seed
+  name: {es: "Semillas de orégano", en: "Oregano Seeds", pt_BR: "Sementes de Orégano"}
+  fallback: WHEAT_SEEDS
+peppercorn_seeds:
+  kind: seed
+  name: {es: "Semillas de pimentero", en: "Pepper Vine Seeds", pt_BR: "Sementes de Pimenteira"}
+  fallback: MELON_SEEDS
+lemon_seeds:
+  kind: seed
+  name: {es: "Semillas de limón", en: "Lemon Seeds", pt_BR: "Sementes de Limão"}
+  fallback: MELON_SEEDS
+olive_seeds:
+  kind: seed
+  name: {es: "Semillas de olivo", en: "Olive Seeds", pt_BR: "Sementes de Oliveira"}
+  fallback: BEETROOT_SEEDS
+cinnamon_seeds:
+  kind: seed
+  name: {es: "Semillas de canelo", en: "Cinnamon Tree Seeds", pt_BR: "Sementes de Caneleira"}
+  fallback: PUMPKIN_SEEDS

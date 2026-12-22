@@ -1,6 +1,6 @@
-"""Escribe los YAML de contenido de la 0.1.0 a partir de catalogo.py. Se usa UNA vez: después mandan los YAML.
+"""Escribe los YAML de contenido a partir de catalogo.py y de los cultivos de aquí. Después mandan los YAML.
 
-    python tools/cooking/contenido.py [--force]     sin --force no pisa nada si ya hay contenido
+    python tools/cooking/contenido.py [--force]     sin --force solo escribe los archivos que faltan
 """
 import sys
 from pathlib import Path
@@ -199,6 +199,64 @@ def cooked(i):
     return out
 
 
+# id|semilla (es, en, pt)|reserva|forma|temperatura|humedad|minutos por etapa|da|vuelve a la etapa|dónde sale la semilla
+GRASS = 'short_grass tall_grass fern large_fern'
+PLAINS = (GRASS, 'temperate', '', '')
+FOREST = (GRASS, 'temperate', '', 'forest birch grove')
+SAVANNA = (GRASS, 'warm', 'dry', '')
+CROP_ROWS = {
+    'tomato': ('Semillas de tomate|Tomato Seeds|Sementes de Tomate|PUMPKIN_SEEDS', 'plant', 'temperate warm', '', 4, (2, 3), 3, PLAINS),
+    'onion': ('Semillas de cebolla|Onion Seeds|Sementes de Cebola|WHEAT_SEEDS', 'plant', '', '', 3.5, (2, 3), None, PLAINS),
+    'corn': ('Semillas de maíz|Corn Seeds|Sementes de Milho|PUMPKIN_SEEDS', 'tall', 'temperate warm', '', 5, (2, 3), None, PLAINS),
+    'garlic': ('Semillas de ajo|Garlic Seeds|Sementes de Alho|GHAST_TEAR', 'plant', 'cold temperate', '', 3.5, (2, 3), None, FOREST),
+    'chili': ('Semillas de chile|Chili Seeds|Sementes de Pimenta|MELON_SEEDS', 'plant', 'warm', '', 4, (2, 3), 3, SAVANNA),
+    'strawberry': ('Semillas de fresa|Strawberry Seeds|Sementes de Morango|BEETROOT_SEEDS', 'plant', 'temperate', '', 4, (2, 4), 3, FOREST),
+    'bean': ('Semillas de frijol|Bean Seeds|Sementes de Feijão|COCOA_BEANS', 'plant', 'temperate warm', '', 4, (2, 4), 3, PLAINS),
+    'cilantro': ('Semillas de cilantro|Cilantro Seeds|Sementes de Coentro|WHEAT_SEEDS', 'plant', 'temperate', '', 2.5, (2, 3), 2, PLAINS),
+    'basil': ('Semillas de albahaca|Basil Seeds|Sementes de Manjericão|WHEAT_SEEDS', 'plant', 'warm', '', 2.5, (2, 3), 2, SAVANNA),
+    'oregano': ('Semillas de orégano|Oregano Seeds|Sementes de Orégano|WHEAT_SEEDS', 'plant', 'warm', 'dry', 2.5, (2, 3), 2, SAVANNA),
+    'peppercorn': ('Semillas de pimentero|Pepper Vine Seeds|Sementes de Pimenteira|MELON_SEEDS', 'plant', 'warm', 'humid', 5, (3, 4), 3,
+                   ('jungle_leaves', '', '', '')),
+    'lemon': ('Semillas de limón|Lemon Seeds|Sementes de Limão|MELON_SEEDS', 'tree', 'warm', '', 8, (1, 2), None, ('acacia_leaves', '', '', '')),
+    'olive': ('Semillas de olivo|Olive Seeds|Sementes de Oliveira|BEETROOT_SEEDS', 'tree', 'warm', 'dry', 8, (2, 3), None, ('dark_oak_leaves', '', '', '')),
+    'cinnamon': ('Semillas de canelo|Cinnamon Tree Seeds|Sementes de Caneleira|PUMPKIN_SEEDS', 'tree', 'warm', 'humid', 8, (1, 2), None,
+                 ('jungle_leaves', '', '', '')),
+}
+TREES = {'lemon': 'acacia', 'olive': 'dark_oak', 'cinnamon': 'jungle'}
+
+
+def words(text):
+    return '[' + ', '.join(text.split()) + ']'
+
+
+def garden():
+    """Cultivos, semillas y abonos."""
+    files = {}
+    seeds = ['# Semillas. Qué sale de cada una está en crops/. Este archivo sí se carga, como _raw.yml.', '']
+    for k, (names, form, heat, damp, minutes, (low, high), regrow, (blocks, sheat, sdamp, biomes)) in CROP_ROWS.items():
+        seeds += [f'{k}_seeds:', '  kind: seed', *head(*names.split('|'))]
+        crop = [f'# Qué hace cada clave: crops/_reference_full.yml', f'{k}:', f'  item: {q("rpgcooking:" + ("cinnamon_bark" if k == "cinnamon" else k))}',
+                f'  seed: {q(f"rpgcooking:{k}_seeds")}', f'  form: {form}', f'  climate: {{heat: {words(heat)}, damp: {words(damp)}}}',
+                f'  stage_ticks: {int(minutes * 1200)}']
+        if form == 'tree':
+            crop += ['  fruit_ticks: 12000', f'  tree: {{log: {TREES[k]}_log, leaves: {TREES[k]}_leaves}}']
+        crop.append(f'  harvest: {{min: {low}, max: {high}{"" if regrow is None else f", regrow: {regrow}"}}}')
+        crop.append(f'  seed_from: {{blocks: {words(blocks)}, heat: {words(sheat)}, damp: {words(sdamp)}, biomes: {words(biomes)}, chance: 0.02}}')
+        files[f'crops/{k}.yml'] = crop
+    files['ingredients/_seeds.yml'] = seeds
+    rows = [('compost', 'Compost', 'Compost', 'Composto', 'COARSE_DIRT', 'fermenter', '- {tag: compostable, amount: 4}', '- {item: "minecraft:dirt"}'),
+            ('growth_fertilizer', 'Abono de crecimiento', 'Growth Fertilizer', 'Adubo de Crescimento', 'LIME_DYE', 'mortar',
+             '- {item: "rpgcooking:compost"}', '- {item: "minecraft:bone_meal", amount: 2}'),
+            ('yield_fertilizer', 'Abono de rendimiento', 'Yield Fertilizer', 'Adubo de Rendimento', 'ORANGE_DYE', 'mortar',
+             '- {item: "rpgcooking:compost"}', '- {item: "minecraft:dried_kelp", amount: 2}')]
+    out = ['# Compost y abonos: se usan con un clic sobre un cultivo.', '']
+    for k, es, en, pt, fb, st, *parts in rows:
+        out += [f'{k}:', '  kind: fertilizer', *head(es, en, pt, fb), '  recipe:', f'    station: {st}', '    ingredients:',
+                *('      ' + p for p in parts), '    amount: 2', f'    duration_ticks: {SEC[st] * 20}', '']
+    files['ingredients/fertilizers.yml'] = out[:-1]
+    return files
+
+
 def main():
     files = {}
     dishes = [k for k in foods if crops(k) <= C1 and {R[i]['st'] for i in closure(k)} <= set(S1)]
@@ -239,8 +297,9 @@ def main():
     files['utensils/vessels.yml'] = vessels[:-1]
     files['utensils/book.yml'] = ['recipe_book:', '  kind: book', *head('Recetario', 'Cookbook', 'Livro de Receitas', 'BOOK'), '  max-stack: 1',
                                   *craft(('BW',), dict(B='minecraft:book', W='minecraft:wheat'))]
-    if any((RES / f).exists() for f in files) and '--force' not in sys.argv:
-        sys.exit('Ya hay contenido: mandan los YAML. Con --force se pisan.')
+    files.update(garden())
+    if '--force' not in sys.argv:
+        files = {name: lines for name, lines in files.items() if not (RES / name).exists()}
     for name, lines in files.items():
         path = RES / name
         path.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,9 @@
+# Qué hace cada clave: crops/_reference_full.yml
+peppercorn:
+  item: "rpgcooking:peppercorn"
+  seed: "rpgcooking:peppercorn_seeds"
+  form: plant
+  climate: {heat: [warm], damp: [humid]}
+  stage_ticks: 6000
+  harvest: {min: 3, max: 4, regrow: 3}
+  seed_from: {blocks: [jungle_leaves], heat: [], damp: [], biomes: [], chance: 0.02}

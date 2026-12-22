@@ -1,5 +1,6 @@
 package com.sack.rpgroll.cooking.registry;
 
+import com.sack.rpgroll.cooking.crop.Crop;
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.Heat;
 import com.sack.rpgroll.cooking.model.ItemKind;
@@ -38,8 +39,9 @@ public final class ContentRegistry {
     /** Carpeta → lo que es una entrada que no lo dice. */
     private static final Map<String, ItemKind> FOLDERS = new LinkedHashMap<>();
     private static final String LOOSE_RECIPES = "recipes";
-    /** Los que empiezan por «_» no se cargan, salvo este. */
-    private static final String RAW_FILE = "_raw.yml";
+    private static final String CROPS = "crops";
+    /** Los que empiezan por «_» no se cargan, salvo estos. */
+    private static final Set<String> LOADED = Set.of("_raw.yml", "_seeds.yml");
 
     static {
         FOLDERS.put("ingredients", ItemKind.PREP);
@@ -50,6 +52,7 @@ public final class ContentRegistry {
 
     private final Map<String, CookItem> items;
     private final Map<String, Recipe> recipes;
+    private final Map<String, Crop> crops;
     private final Map<ItemRef, List<Recipe>> producing = new HashMap<>();
     private final Map<ItemRef, List<Recipe>> using = new HashMap<>();
     private final List<Shape> crafts;
@@ -57,9 +60,10 @@ public final class ContentRegistry {
     private final ConfigurationSection fuel;
     private final List<Problem> problems;
 
-    private ContentRegistry(Map<String, CookItem> items, Map<String, Recipe> recipes, List<Shape> crafts,
+    private ContentRegistry(Map<String, CookItem> items, Map<String, Recipe> recipes, Map<String, Crop> crops, List<Shape> crafts,
             ConfigurationSection heat, ConfigurationSection fuel, List<Problem> problems) {
         this.crafts = List.copyOf(crafts);
+        this.crops = Collections.unmodifiableMap(crops);
         this.heat = heat;
         this.fuel = fuel;
         this.items = Collections.unmodifiableMap(items);
@@ -120,6 +124,19 @@ public final class ContentRegistry {
         return List.copyOf(using.getOrDefault(ref, List.of()));
     }
 
+    public Optional<Crop> crop(String id) {
+        return Optional.ofNullable(crops.get(id));
+    }
+
+    public Collection<Crop> crops() {
+        return crops.values();
+    }
+
+    /** El cultivo que sale de esa semilla. */
+    public Optional<Crop> cropOf(ItemRef seed) {
+        return crops.values().stream().filter(c -> c.seed().equals(seed)).findFirst();
+    }
+
     /** Las recetas de la mesa de crafteo. */
     public List<Shape> crafts() {
         return crafts;
@@ -146,6 +163,7 @@ public final class ContentRegistry {
         private final Predicate<ItemRef> external;
         private final Map<String, CookItem> items = new LinkedHashMap<>();
         private final Map<String, Recipe> recipes = new LinkedHashMap<>();
+        private final Map<String, Crop> crops = new LinkedHashMap<>();
         private final Map<String, ConfigurationSection> inline = new LinkedHashMap<>();
         private final List<Shape> crafts = new ArrayList<>();
         private final List<Problem> problems = new ArrayList<>();
@@ -172,9 +190,10 @@ public final class ContentRegistry {
             }));
             inline.forEach((id, s) -> guard(id, () -> addRecipe(id, s, items.get(id).ref())));
             each(LOOSE_RECIPES, (id, s) -> addRecipe(id, s, ContentParser.ref(s.getString("output"), "output")));
+            each(CROPS, this::addCrop);
             validate();
             warnGains(server);
-            return new ContentRegistry(items, recipes, crafts, heat(), fuel(), problems);
+            return new ContentRegistry(items, recipes, crops, crafts, heat(), fuel(), problems);
         }
 
         private ConfigurationSection heat() {
@@ -229,6 +248,21 @@ public final class ContentRegistry {
 
         private static GainCheck.Edge edge(ItemRef in, ItemRef out, int made, int spent) {
             return new GainCheck.Edge(in.toString(), out.toString(), (double) made / spent);
+        }
+
+        private void addCrop(String id, ConfigurationSection s) throws ContentParser.Invalid {
+            if (crops.containsKey(id)) {
+                throw new ContentParser.Invalid("duplicate", id);
+            }
+            Crop crop = parser.crop(id, s);
+            if (!(crop.item().isOwn() ? items.containsKey(crop.item().id()) : external.test(crop.item()))) {
+                throw new ContentParser.Invalid("crop", "item");
+            }
+            CookItem seed = crop.seed().isOwn() ? items.get(crop.seed().id()) : null;
+            if (seed == null || seed.kind() != ItemKind.SEED) {
+                throw new ContentParser.Invalid("seed", crop.seed());
+            }
+            crops.put(id, crop);
         }
 
         private void addRecipe(String id, ConfigurationSection s, ItemRef output) throws ContentParser.Invalid {
@@ -337,7 +371,7 @@ public final class ContentRegistry {
             try (Stream<Path> walk = Files.walk(dir)) {
                 return walk.filter(p -> {
                     String name = p.getFileName().toString();
-                    return name.endsWith(".yml") && (!name.startsWith("_") || name.equals(RAW_FILE));
+                    return name.endsWith(".yml") && (!name.startsWith("_") || LOADED.contains(name));
                 }).sorted().collect(Collectors.toList());
             } catch (IOException e) {
                 throw new UncheckedIOException(e);

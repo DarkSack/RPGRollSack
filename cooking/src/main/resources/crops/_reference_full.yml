@@ -1,0 +1,24 @@
+# Referencia de un cultivo. Este archivo no se carga: los que empiezan por «_» son de consulta.
+# Con /rpgcooking validate ves lo que está mal; un cultivo mal escrito se omite y los demás cargan.
+# Un cultivo tuyo necesita además su dibujo: sin él se ve como el brote.
+
+tomato:                              # id: minúsculas, números y guion bajo
+  item: "rpgcooking:tomato"          # lo que se cosecha: tipo:id, como en /dar
+  seed: "rpgcooking:tomato_seeds"    # con qué se siembra: un ítem de «kind: seed»
+  form: plant                        # plant; tall, que ocupa dos bloques; o tree
+  climate:                           # fuera de su clima crece a la mitad
+    heat: [temperate, warm]          # cold, temperate, warm; vacío = todas
+    damp: []                         # dry, normal, humid; vacío = todas
+  stage_ticks: 4800                  # lo que dura cada una de sus cuatro etapas (1200 = 1 minuto)
+  # fruit_ticks: 12000               # solo en un árbol: lo que tarda la fruta en volver
+  # tree: {log: acacia_log, leaves: acacia_leaves}   # solo en un árbol: con qué se hace
+  harvest:
+    min: 2                           # lo que da
+    max: 3
+    regrow: 3                        # etapa a la que vuelve, de 0 a 3; si falta, se arranca y se siembra otra
+  seed_from:                         # de dónde sale la primera semilla, al romperlo a mano
+    blocks: [short_grass, tall_grass]
+    heat: [temperate]                # en qué clima; vacío = todos
+    damp: []
+    biomes: []                       # trozos del nombre del bioma, como forest; vacío = todos
+    chance: 0.02                     # 0.02 = 2 %
