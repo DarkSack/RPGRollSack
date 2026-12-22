@@ -95,7 +95,24 @@ mesa automática contó un lingote de la pasada anterior: con el suelo limpio, e
 
 (3) Esperaban cinco comerciantes de fábrica y ahora son seis. Guiones corregidos.
 
+## Con el cliente
+
+2026-12-22, Minecraft 26.3 en `traders-qa263`, con SQLite y el paquete de SackResourcePack cargado. Montaje: `cliente9.js`.
+
+| Qué | Resultado |
+|---|---|
+| Los dibujos del puesto, el cofre y la licencia, en la barra; el puesto y el cofre, también en la mano | PASS |
+| Poner el puesto y elegir tienda; sale el comerciante, con el nombre de la tienda en su color | PASS |
+| Menú del dueño, vista de cliente y cantidad, con su fondo; precio, existencias y «Agotado» | PASS |
+| Comprar 8 panes: llegan y vuelve a la lista | PASS |
+| Cambiar de tienda desde el menú: la elegida se distingue | FALLO, corregido en `6ca7e516` y visto con el jar nuevo |
+| Poner el cofre pegado al puesto y abrirlo | PASS |
+
+El fallo: la tienda elegida llevaba el brillo sobre un cofre, y el cliente no se lo dibuja a los cofres. Ahora es un barril.
+
 ## Se queda así
+
+- El cofre comercial se abre con la ventana normal de un barril, sin fondo dibujado: es el inventario del propio bloque.
 
 - Al negar la colocación de un puesto o un cofre, Paper escribe en la consola `POI data mismatch`: el barril es un puesto de trabajo de
   aldeano. No estropea nada.
@@ -104,6 +121,6 @@ mesa automática contó un lingote de la pasada anterior: con el suelo limpio, e
 
 ## Sin probar
 
-- **Con un cliente de verdad:** los tres menús del puesto, los tres dibujos nuevos, el puesto y su comerciante.
+- Con el cliente, recoger el puesto desde su botón. En el banco pasa.
 - Dungeons 1.4 y Structures 1.3.7: el banco sigue con 1.3.3 y 1.3.6.
 - Muchos puestos a la vez: no se midió el rendimiento.

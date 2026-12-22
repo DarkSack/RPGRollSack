@@ -13,7 +13,7 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-22. Si algo de a
 | 6, contratos y tableros | 0.5.0 | Hecha, en `main` y GitHub (`a77d7c33`; arreglos del cliente, `4f36f754`); banco y cliente bien (`docs/traders/QA-fase6.md`) |
 | 7, objetos, modelos y menús | 0.6.0 y 0.6.1 | Hecha, en `main` y GitHub (`236a7447`); banco y cliente bien (`docs/traders/QA-fase7.md`) |
 | 8, integraciones | 0.7.0 | Hecha, en `main` y GitHub; banco bien (`docs/traders/QA-fase8.md`), sin cliente |
-| 8, puestos de jugador | 0.7.1 | Hecha en commits locales de la rama; banco bien (`docs/traders/QA-fase8.md`), sin cliente ni push |
+| 8, puestos de jugador | 0.7.1 | Hecha, en `main` y GitHub (`6ca7e516`); banco y cliente bien (`docs/traders/QA-fase8.md`) |
 | 9 | 1.0 | Solo en la spec (§17) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
@@ -24,9 +24,9 @@ La fase 8 va en dos entregas; su plan, aprobado el 2026-12-21, es
 `docs/superpowers/plans/2026-12-21-traders-fase8-integraciones-puestos.md`. No toca ningún otro módulo.
 
 - **0.7.0, integraciones (tareas 1 a 7):** hecha y probada en el banco, en SQLite y MariaDB.
-- **0.7.1, puestos de jugador (tareas 8 a 11):** hecha y probada en el banco, en SQLite y MariaDB. Trae el puesto comercial, el cofre
-  comercial y la licencia, y tres menús. Faltan, cada uno con su OK de Sack: verla con el cliente, el push y unirla a `main`.
-- Después, la fase 9 (1.0): solo está en la spec (§17) y necesita su plan.
+- **0.7.1, puestos de jugador (tareas 8 a 11):** hecha y probada en el banco, en SQLite y MariaDB, y con el cliente. Trae el puesto
+  comercial, el cofre comercial y la licencia, y tres menús.
+- Sigue la fase 9 (1.0): solo está en la spec (§17) y necesita su plan.
 
 **Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Están todas las de la spec (§11.3). Detalles por pulir: final de
 `QA-fase4.md`.
@@ -35,7 +35,8 @@ La fase 8 va en dos entregas; su plan, aprobado el 2026-12-21, es
 `docs/traders/arte/menus.png`): los genera `tools/traders/menus.py`, viajan en el jar (`resourcepack/`, namespace
 `rpgroll_traders`) y `menus.pack: auto` los usa para quien tiene cargado el paquete de SackResourcePack. Cada menú nuevo necesita su entrada en
 `MENUS`, su `ID` y su línea en `MenuArtTest`, que compara las casillas pintadas con las de Java. Vistos en
-el cliente 26.3: los diecinueve primeros, el 2026-12-21 (`QA-fase7.md`). Faltan los tres del puesto.
+el cliente 26.3: los diecinueve primeros, el 2026-12-21 (`QA-fase7.md`), y los tres del puesto, el 2026-12-22 (`QA-fase8.md`). Un
+icono que deba brillar no puede ser un cofre: el cliente no le dibuja el brillo.
 
 Que exista este archivo no es permiso para compilar ni subir nada.
 
@@ -194,7 +195,8 @@ servidor parado, y `mundo` y `jugador` después; `bash scripts/r6.sh "orden"` ma
 
 **Cliente aparte, sin ocupar el de Sack:** `scripts/cliente.ps1 abrir | pasos … | cerrar`. Abre otro Minecraft 26.3 en
 `traders-qa\cliente`, con el jugador `QaVista` y sin cuenta, y le manda teclas y clics solo a su ventana. Tiene que estar al
-frente; si otra la tapa, se para. `JUGADOR=QaVista node scripts/cliente7.js jugador` le da lo de la fase 7.
+frente; si otra la tapa, se para, y `cliente.ps1 frente` la recupera. `JUGADOR=QaVista node scripts/cliente7.js jugador` le da lo
+de la fase 7; `scripts/cliente9.js` (`prepara` con el servidor parado, y `jugador`), lo de los puestos. `$env:FOTOS` elige la carpeta.
 
 **Con modelos de FreeMinecraftModels:** banco `E:\Dev\scratchpad\mobs-overhaul-qa`, contenedor `mobs-overhaul-qa263`, en
 `127.0.0.1:25733`. Lo usa la sesión de Mobs: si está encendido, no tocarlo.
