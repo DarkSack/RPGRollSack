@@ -61,3 +61,15 @@ Los menús se abrieron desde el servidor, sin ratón. Los clics los cubren los b
 - Un aldeano bibliotecario y la comida base; comer en el cliente; varios jugadores reales.
 - El equilibrio de tiempos y hambre.
 - Los cultivos (tarea 13).
+
+## Tras la revisión final
+
+Un revisor aparte encontró siete fallos importantes y ninguno crítico. Todos tienen su prueba automática (238 en total) y, menos
+el de los datos rotos, se comprobaron también en el banco:
+
+- PASS: una carga de viento no rompe estaciones; una dinamita sí, y suelta todo una vez.
+- PASS: el trigo con lore o con nombre propio no se gasta.
+- PASS: al cambiar el coste de una receta y recargar, la tanda empezada termina y las demás vuelven.
+- PASS: con `_heat.yml` ilegible sigue la cocina de antes; un material o una receta de mesa mal escritos salen en la lista.
+- PASS: avisa de una vuelta de recetas que regala ítems, contando las del servidor. Con el contenido de fábrica no avisa de nada.
+- PASS: se repitieron los casos límite, la recarga y el `docker kill`.
