@@ -2,6 +2,7 @@ package com.sack.rpgroll.mobs.core;
 
 import com.sack.rpgroll.common.yaml.YamlSaver;
 import com.sack.rpgroll.common.reskin.EntityReskin;
+import com.sack.rpgroll.mobs.attack.AttackParser;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -40,6 +41,9 @@ public class MobDefinitionWriter {
         writeAI(config, definition.ai());
         writeSkills(config, "skills", definition.skills());
         writeTriggers(config, definition.triggers());
+        if (!definition.attacks().isEmpty()) {
+            config.set("attacks", AttackParser.toYaml(definition.attacks(), this::actionsToRaw));
+        }
         writePhases(config, definition.phases());
         writeLoot(config, definition.loot());
         writeBossBar(config, definition.bossBar());
@@ -53,6 +57,11 @@ public class MobDefinitionWriter {
         }
 
         YamlSaver.save(config, file);
+    }
+
+    /** Segundos si son enteros; si no, milisegundos: {@code DurationParser} no lee decimales. */
+    private static String duration(long millis) {
+        return millis % 1000 == 0 ? millis / 1000 + "s" : millis + "ms";
     }
 
     private void writeMap(YamlConfiguration config, String path, Map<String, ?> map) {
@@ -133,7 +142,7 @@ public class MobDefinitionWriter {
             config.set("ai.melee", ai.melee());
         }
         if (ai.meleeCooldownMillis() != 1000) {
-            config.set("ai.melee-cooldown", (ai.meleeCooldownMillis() / 1000.0) + "s");
+            config.set("ai.melee-cooldown", duration(ai.meleeCooldownMillis()));
         }
 
         if (ai.guardRegionId() != null) {
@@ -155,7 +164,7 @@ public class MobDefinitionWriter {
                 entry.put("trigger", skill.trigger().name());
             }
 
-            entry.put("cooldown", (skill.cooldownMillis() / 1000) + "s");
+            entry.put("cooldown", duration(skill.cooldownMillis()));
             entry.put("chance", skill.chance());
             entry.put("conditions", skill.conditions());
             entry.put("actions", actionsToRaw(skill.actions()));
@@ -200,6 +209,16 @@ public class MobDefinitionWriter {
             }
             if (phase.particleEffect() != null) {
                 entry.put("particle", phase.particleEffect());
+            }
+            Map<String, Object> attacks = new HashMap<>(phase.attackWeights());
+            if (phase.attackEveryMillis() != null) {
+                attacks.put("every", duration(phase.attackEveryMillis()));
+            }
+            if (!attacks.isEmpty()) {
+                entry.put("attacks", attacks);
+            }
+            if (phase.invulnerableMillis() > 0) {
+                entry.put("invulnerable", duration(phase.invulnerableMillis()));
             }
 
             raw.add(entry);
@@ -307,7 +326,7 @@ public class MobDefinitionWriter {
                 entry.put("trigger", skill.trigger().name());
             }
 
-            entry.put("cooldown", (skill.cooldownMillis() / 1000) + "s");
+            entry.put("cooldown", duration(skill.cooldownMillis()));
             entry.put("chance", skill.chance());
             entry.put("conditions", skill.conditions());
             entry.put("actions", actionsToRaw(skill.actions()));

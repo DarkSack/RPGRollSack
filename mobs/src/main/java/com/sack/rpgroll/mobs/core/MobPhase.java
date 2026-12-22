@@ -16,11 +16,29 @@ public record MobPhase(
         String bossBarColor,
         String bossBarTitle,
         String dialogueLine,
-        String particleEffect) {
+        String particleEffect,
+        Long attackEveryMillis,
+        Map<String, Double> attackWeights,
+        long invulnerableMillis) {
+
+    /** Sin cambios en los ataques con aviso. */
+    public MobPhase(String id, double healthThresholdPercent, Map<String, Double> statMultipliers,
+            List<MobSkill> skills, String bossBarColor, String bossBarTitle, String dialogueLine,
+            String particleEffect) {
+        this(id, healthThresholdPercent, statMultipliers, skills, bossBarColor, bossBarTitle, dialogueLine,
+                particleEffect, null, Map.of(), 0);
+    }
 
     public MobPhase {
         statMultipliers = statMultipliers == null ? Map.of() : Map.copyOf(statMultipliers);
         skills = skills == null ? List.of() : List.copyOf(skills);
+        attackWeights = attackWeights == null ? Map.of() : Map.copyOf(attackWeights);
+    }
+
+    /** Esta fase con los ataques y la invulnerabilidad de {@code other}: el editor los conserva sin editarlos. */
+    public MobPhase withAttacksOf(MobPhase other) {
+        return new MobPhase(id, healthThresholdPercent, statMultipliers, skills, bossBarColor, bossBarTitle,
+                dialogueLine, particleEffect, other.attackEveryMillis, other.attackWeights, other.invulnerableMillis);
     }
 
 }

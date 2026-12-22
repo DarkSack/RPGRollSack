@@ -313,44 +313,44 @@ public class PhaseEditGUI extends InventoryGUI {
         };
     }
 
-    private MobPhase withId(MobPhase phase, String id) {
+    public static MobPhase withId(MobPhase phase, String id) {
         return new MobPhase(id, phase.healthThresholdPercent(), phase.statMultipliers(), phase.skills(),
-                phase.bossBarColor(), phase.bossBarTitle(), phase.dialogueLine(), phase.particleEffect());
+                phase.bossBarColor(), phase.bossBarTitle(), phase.dialogueLine(), phase.particleEffect()).withAttacksOf(phase);
     }
 
-    private MobPhase withThreshold(MobPhase phase, double threshold) {
+    public static MobPhase withThreshold(MobPhase phase, double threshold) {
         return new MobPhase(phase.id(), threshold, phase.statMultipliers(), phase.skills(), phase.bossBarColor(),
-                phase.bossBarTitle(), phase.dialogueLine(), phase.particleEffect());
+                phase.bossBarTitle(), phase.dialogueLine(), phase.particleEffect()).withAttacksOf(phase);
     }
 
-    private MobPhase withMultipliers(MobPhase phase, Map<String, Double> multipliers) {
+    public static MobPhase withMultipliers(MobPhase phase, Map<String, Double> multipliers) {
         return new MobPhase(phase.id(), phase.healthThresholdPercent(), multipliers, phase.skills(),
-                phase.bossBarColor(), phase.bossBarTitle(), phase.dialogueLine(), phase.particleEffect());
+                phase.bossBarColor(), phase.bossBarTitle(), phase.dialogueLine(), phase.particleEffect()).withAttacksOf(phase);
     }
 
-    private MobPhase withSkills(MobPhase phase, List<MobSkill> skills) {
+    public static MobPhase withSkills(MobPhase phase, List<MobSkill> skills) {
         return new MobPhase(phase.id(), phase.healthThresholdPercent(), phase.statMultipliers(), skills,
-                phase.bossBarColor(), phase.bossBarTitle(), phase.dialogueLine(), phase.particleEffect());
+                phase.bossBarColor(), phase.bossBarTitle(), phase.dialogueLine(), phase.particleEffect()).withAttacksOf(phase);
     }
 
-    private MobPhase withBossBarColor(MobPhase phase, String color) {
+    public static MobPhase withBossBarColor(MobPhase phase, String color) {
         return new MobPhase(phase.id(), phase.healthThresholdPercent(), phase.statMultipliers(), phase.skills(),
-                color, phase.bossBarTitle(), phase.dialogueLine(), phase.particleEffect());
+                color, phase.bossBarTitle(), phase.dialogueLine(), phase.particleEffect()).withAttacksOf(phase);
     }
 
-    private MobPhase withBossBarTitle(MobPhase phase, String title) {
+    public static MobPhase withBossBarTitle(MobPhase phase, String title) {
         return new MobPhase(phase.id(), phase.healthThresholdPercent(), phase.statMultipliers(), phase.skills(),
-                phase.bossBarColor(), title, phase.dialogueLine(), phase.particleEffect());
+                phase.bossBarColor(), title, phase.dialogueLine(), phase.particleEffect()).withAttacksOf(phase);
     }
 
-    private MobPhase withDialogue(MobPhase phase, String dialogue) {
+    public static MobPhase withDialogue(MobPhase phase, String dialogue) {
         return new MobPhase(phase.id(), phase.healthThresholdPercent(), phase.statMultipliers(), phase.skills(),
-                phase.bossBarColor(), phase.bossBarTitle(), dialogue, phase.particleEffect());
+                phase.bossBarColor(), phase.bossBarTitle(), dialogue, phase.particleEffect()).withAttacksOf(phase);
     }
 
-    private MobPhase withParticle(MobPhase phase, String particle) {
+    public static MobPhase withParticle(MobPhase phase, String particle) {
         return new MobPhase(phase.id(), phase.healthThresholdPercent(), phase.statMultipliers(), phase.skills(),
-                phase.bossBarColor(), phase.bossBarTitle(), phase.dialogueLine(), particle);
+                phase.bossBarColor(), phase.bossBarTitle(), phase.dialogueLine(), particle).withAttacksOf(phase);
     }
 
 }

@@ -1,0 +1,102 @@
+package com.sack.rpgroll.mobs.attack;
+
+import com.sack.rpgroll.mobs.core.MobAction;
+
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class AttackParserTest {
+
+    private static AttackSet parse(String yaml) {
+        YamlConfiguration config = new YamlConfiguration();
+        try {
+            config.loadFromString(yaml);
+        } catch (Exception e) {
+            throw new AssertionError(e);
+        }
+        return AttackParser.parse(config.getConfigurationSection("attacks"));
+    }
+
+    private static AttackDefinition only(String body) {
+        return parse("attacks:\n  list:\n    a: {" + body + "}\n").list().getFirst();
+    }
+
+    @Test
+    void readsEveryKey() {
+
+        AttackSet set = parse("""
+                attacks:
+                  every: 5s
+                  list:
+                    root_slam:
+                      weight: 12
+                      cooldown: 8s
+                      range: 2-7
+                      shape: marks
+                      at: TARGET
+                      size: 5
+                      width: 3
+                      angle: 60
+                      inner: 1.5
+                      max-marks: 4
+                      warn: 1.2s
+                      particle: HAPPY_VILLAGER
+                      sound: entity.warden.sonic_charge
+                      animation: slam
+                      start: [{type: SOUND, sound: A}]
+                      hit:
+                        - {type: DAMAGE, amount: 9}
+                        - {type: PUSH, strength: 1.2}
+                      end: [{type: PARTICLE, particle: CRIT}]
+                """);
+
+        assertEquals(5000, set.everyMillis());
+        assertEquals(List.of(new AttackDefinition("root_slam", 12, 8000, 2, 7, AttackDefinition.Shape.MARKS, true, 5, 3,
+                60, 1.5, 4, 24, "HAPPY_VILLAGER", "entity.warden.sonic_charge", "slam",
+                List.of(new MobAction("SOUND", Map.of("sound", "A"))),
+                List.of(new MobAction("DAMAGE", Map.of("amount", "9")), new MobAction("PUSH", Map.of("strength", "1.2"))),
+                List.of(new MobAction("PARTICLE", Map.of("particle", "CRIT"))))), set.list());
+    }
+
+    @Test
+    void missingKeysUseDefaults() {
+        assertEquals(new AttackDefinition("a", 10, 0, 0, 16, AttackDefinition.Shape.CIRCLE, false, 4, 2, 90, 2, 8, 24,
+                "CRIT", null, null, List.of(), List.of(), List.of()), only("shape: CIRCLE"));
+    }
+
+    @Test
+    void warnIsNeverUnder12Ticks() {
+        assertEquals(12, only("shape: CIRCLE, warn: 100ms").warnTicks());
+        assertEquals(12, only("shape: CIRCLE, warn: 0.6s").warnTicks());
+        assertEquals(30, only("shape: CIRCLE, warn: 1.5").warnTicks());
+    }
+
+    @Test
+    void rangeIsANumberOrARange() {
+        assertEquals(0, only("range: 7").minRange());
+        assertEquals(7, only("range: 7").maxRange());
+        assertEquals(3, only("range: 3-9").minRange());
+        assertEquals(9, only("range: 3-9").maxRange());
+    }
+
+    @Test
+    void anUnknownShapeIsNamedInTheError() {
+        String message = assertThrows(IllegalArgumentException.class, () -> only("shape: STAR")).getMessage();
+        assertTrue(message.contains("'a'") && message.contains("STAR"), message);
+    }
+
+    @Test
+    void withoutTheSectionThereAreNone() {
+        assertTrue(parse("id: x").isEmpty());
+        assertFalse(parse("attacks: {list: {a: {shape: LINE}}}").isEmpty());
+    }
+
+}
