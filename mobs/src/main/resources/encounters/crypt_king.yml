@@ -1,0 +1,18 @@
+# Altar del Rey de las criptas. Todas las claves, explicadas en forest_guardian.yml.
+
+id: crypt_king
+mob: crypt_king
+icon: SKELETON_SKULL
+altar:
+  center: CHISELED_DEEPSLATE
+  corners: BONE_BLOCK
+offering: {item: GOLD_BLOCK, amount: 4}
+max-y: 0                        # bajo tierra, en cualquier bioma
+arena:
+  radius: 18                    # hay que cavarle una sala
+  min-open-height: 4
+  particle: END_ROD
+health-per-extra-player: 0.6
+player-cooldown: 45m
+min-contribution: 5
+allow-protected: false
