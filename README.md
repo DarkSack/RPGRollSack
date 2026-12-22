@@ -134,12 +134,12 @@ Ver el detalle completo de cada uno (comandos, permisos, formato YAML, ejemplos)
 | NPCs             | `/npc`                                           | RPGRoll-Lib             | —                                                                       | **$8**          |
 | Crates           | `/crate`                                         | RPGRoll-Lib             | DecentHolograms                                                         | **$6**          |
 | Enchantments     | `/renchant`                                      | RPGRoll-Lib             | PlaceholderAPI                                                          | **$10**         |
-| Quests           | `/quest`, `/questadmin`                          | RPGRoll-Lib **1.1.15**  | PlaceholderAPI                                                          | **$12**         |
-| Items            | `/item`, `/itemadmin`                            | RPGRoll-Lib **1.1.15**  | Enchantments, Vault, PlaceholderAPI                                     | **$15**         |
+| Quests           | `/quest`, `/questadmin`                          | RPGRoll-Lib **1.1.16**  | PlaceholderAPI                                                          | **$12**         |
+| Items            | `/item`, `/itemadmin`                            | RPGRoll-Lib **1.1.16**  | Enchantments, Vault, PlaceholderAPI                                     | **$15**         |
 | Ascension        | `/ascend`, `/ascendadmin`                        | RPGRoll-Lib, **RPGRoll** | Enchantments, Quests, PlaceholderAPI                                    | **$16**         |
 | Mobs             | `/mobadmin`                                      | RPGRoll-Lib             | Items, Quests, PlaceholderAPI, SackResourcePack                         | **$15**         |
-| Dungeons         | `/dungeon`, `/dungeonadmin`                      | RPGRoll-Lib **1.1.15**, Mobs, Guilds | Items, Quests, PlaceholderAPI, WorldEdit                                | **$15**         |
-| Guilds           | `/guild`, `/team`, `/guildadmin`                 | RPGRoll-Lib **1.1.15**  | Items, Quests, Vault, PlaceholderAPI                                    | **$12**         |
+| Dungeons         | `/dungeon`, `/dungeonadmin`                      | RPGRoll-Lib **1.1.16**, Mobs, Guilds | Items, Quests, PlaceholderAPI, WorldEdit                                | **$15**         |
+| Guilds           | `/guild`, `/team`, `/guildadmin`                 | RPGRoll-Lib **1.1.16**  | Items, Quests, Vault, PlaceholderAPI                                    | **$12**         |
 | Chat             | `/channel`, `/w`, `/language`, `/chatadmin`, ... | RPGRoll-Lib             | Guilds, PlaceholderAPI                                                  | **$10**         |
 | RPGRoll-FX       | `/rpgfx`                                         | RPGRoll-Lib             | —                                                                       | **$6**          |
 | RPGRoll-Effects  | `/rpgeffects`                                    | RPGRoll-Lib             | RPGRoll-FX, Guilds                                                     | **$10**         |
@@ -152,14 +152,14 @@ Ver el detalle completo de cada uno (comandos, permisos, formato YAML, ejemplos)
 | RPGRoll-Economy  | `/economy`, `/economyadmin`                      | RPGRoll-Lib             | Vault, PlaceholderAPI, Guilds, Seasons                                  | **$18**         |
 | RPGRoll-Crafting | `/crafting`, `/craftingadmin`                    | RPGRoll-Lib             | Items, Economy, Guilds, Seasons                                         | **$17**         |
 | RPGRoll-TAB      | `/tabadmin`                                      | RPGRoll-Lib             | ProtocolLib, PlaceholderAPI                                             | **$19**         |
-| RPGRoll-Extras   | `/extrasadmin`                                   | RPGRoll-Lib **1.1.15**  | RPGRoll-TAB, RPGRoll-Seasons, PlaceholderAPI, Vault                     | **$13**         |
+| RPGRoll-Extras   | `/extrasadmin`                                   | RPGRoll-Lib **1.1.16**  | RPGRoll-TAB, RPGRoll-Seasons, PlaceholderAPI, Vault                     | **$13**         |
 | RPGRoll-Traps    | `/trapadmin`                                     | RPGRoll-Lib **1.1.14**  | Guilds, Items, RPGRoll-Effects, Mobs, PlaceholderAPI                    | **$14**         |
-| RPGRoll-Pass     | `/pase`, `/diario`, `/votar`, `/passadmin`       | RPGRoll-Lib **1.1.15**  | Quests, Mobs, Crates, Items, Votifier, Vault                            | **$12**         |
+| RPGRoll-Pass     | `/pase`, `/diario`, `/votar`, `/passadmin`       | RPGRoll-Lib **1.1.16**  | Quests, Mobs, Crates, Items, Votifier, Vault                            | **$12**         |
 | RPGRoll-Furniture | `/muebles`, `/furnitureadmin`                  | RPGRoll-Lib             | SackResourcePack, Vault                                                 | **$14**         |
 | RPGRoll-Emotes   | `/emotes`, `/emote`, `/emotesadmin`              | RPGRoll-Lib, **BetterModel** | SackResourcePack, RPGRoll-Magic                                    | —               |
 | RPGRoll-Recipes  | `/recetas` (`/jei`)                              | RPGRoll-Lib             | Crafting, Furniture, Items, Extras (solo orden de carga)                | **$8**          |
-| RPGRoll-Machines | `/machines`                                      | RPGRoll-Lib **1.1.15**  | Vault, GriefPrevention, Items, Crates                                   | **$14**         |
-| RPGRoll-Structures | `/structures`, `/structuresadmin`              | RPGRoll-Lib **1.1.15**  | SackResourcePack, Vault, WorldEdit/FAWE, WorldGuard, GriefPrevention, MythicMobs | **$12**         |
+| RPGRoll-Machines | `/machines`                                      | RPGRoll-Lib **1.1.16**  | Vault, GriefPrevention, Items, Crates                                   | **$14**         |
+| RPGRoll-Structures | `/structures`, `/structuresadmin`              | RPGRoll-Lib **1.1.16**  | SackResourcePack, Vault, WorldEdit/FAWE, WorldGuard, GriefPrevention, MythicMobs | **$12**         |
 
 **Solo Ascension y Magic necesitan el core**: prestigio y hechizos trabajan directamente sobre el
 personaje (nivel, maná, vida, stats de combate). El resto funciona **con o sin** `RPGRoll`: si el core

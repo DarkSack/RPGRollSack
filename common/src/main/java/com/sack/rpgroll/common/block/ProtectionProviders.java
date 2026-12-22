@@ -8,14 +8,19 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
+import java.util.List;
 import java.util.logging.Level;
 
 /** APIs opcionales de permisos de los proveedores que documenta la Lib. */
 final class ProtectionProviders {
 
-    private static final String[] PROVIDERS = {"GriefPrevention", "WorldGuard", "Towny"};
+    private static final List<String> PROVIDERS = List.of("GriefPrevention", "WorldGuard", "Towny");
 
     private ProtectionProviders() {}
+
+    static boolean askedByApi(String plugin) {
+        return PROVIDERS.contains(plugin);
+    }
 
     static boolean allows(BlockPermissionEvent query) {
         for (String name : PROVIDERS) {

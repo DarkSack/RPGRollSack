@@ -23,7 +23,8 @@ public final class Protection {
 
         Material material = item == null || !item.getType().isBlock() ? Material.BARRIER : item.getType();
         for (Block cell : cells) {
-            if (!allowed(new BlockPermissionEvent(player, cell, BlockPermissionEvent.Action.PLACE, material))) {
+            if (!allowed(new BlockPermissionEvent(player, cell, BlockPermissionEvent.Action.PLACE, material),
+                    item)) {
                 return false;
             }
         }
@@ -31,14 +32,14 @@ public final class Protection {
     }
 
     public static boolean canBreak(Player player, Block cell) {
-        return allowed(new BlockPermissionEvent(player, cell, BlockPermissionEvent.Action.BREAK, cell.getType()));
+        return allowed(new BlockPermissionEvent(player, cell, BlockPermissionEvent.Action.BREAK, cell.getType()), null);
     }
 
-    private static boolean allowed(BlockPermissionEvent query) {
+    private static boolean allowed(BlockPermissionEvent query, ItemStack item) {
         boolean nested = testing();
         TESTING.set(true);
         try {
-            return ProtectionProviders.allows(query) && query.callEvent();
+            return ProtectionProviders.allows(query) && query.callEvent() && ProtectionListeners.allows(query, item);
         } finally {
             if (!nested) {
                 TESTING.remove();

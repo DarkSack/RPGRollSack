@@ -18,7 +18,7 @@ Hasta entonces, todo es «Sin verificar».
 
 | Plugin | Relación | Estado |
 |---|---|---|
-| RPGRoll-Lib | `depend` obligatorio, **1.1.15 o más** | En `main`, sin publicar (2026-12-21) |
+| RPGRoll-Lib | `depend` obligatorio, **1.1.16 o más** | Publicada el 2026-12-21 |
 | SackResourcePack | `softdepend` para el pack | Disponible |
 | RPGRoll-Recipes | `softdepend`: visor completo | **Probado con 1.1.9 en la fase 3** (banco en 26.1.2 y 26.3, y cliente). Recibe las 106 recetas (45 de mesa, la primera mesa y 60 de compresión) como fuente `RPGRoll-Utilities`, enseña cada paso de compresión una vez y se actualiza tras `/rpgu reload`. `/rpgu recipes` y la sección del menú abren su visor si el jugador tiene `rpgrollrecipes.use`; si no, el básico. Fallos suyos encontrados: no cierra su visor con `/bukkit:reload confirm` y se pueden sacar sus iconos, que valen como ingredientes (C7, `QA.md`); y enseña las mesas como rejilla de cobre sin modelo, porque usa el material del icono (`RecipeGUI.java:115`). Desactivarlo en marcha está sin probar. **Fase 4A (26.1.2, banco):** con RPGRoll-Utilities-Machines recibe 172 recetas (45 + 8 de mesa, la primera mesa, 60 de compresión y 58 de máquina); las que una máquina importa del horno o de la compresión no se repiten |
 | RPGRoll-Guilds | `softdepend`: equipos | Disponible; API por inspeccionar en la fase 7 |

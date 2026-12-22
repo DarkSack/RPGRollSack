@@ -6,7 +6,7 @@ import org.bukkit.entity.Player;
 
 /**
  * Único sitio de Dungeons que nombra la clase Economy de Vault. Solo se carga si Vault está activo:
- * así el motor no falla en servidores sin Vault. Es anterior a que Dungeons exigiera la RPGRoll-Lib 1.1.15,
+ * así el motor no falla en servidores sin Vault. Es anterior a que Dungeons exigiera la RPGRoll-Lib 1.1.16,
  * la primera con {@code VaultEconomy.tryDeposit}.
  */
 final class VaultDeposit {

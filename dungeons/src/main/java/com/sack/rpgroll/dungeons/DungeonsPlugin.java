@@ -119,7 +119,7 @@ public class DungeonsPlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-        if (!LibVersion.atLeast(this, "1.1.15")) {
+        if (!LibVersion.atLeast(this, "1.1.16")) {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
