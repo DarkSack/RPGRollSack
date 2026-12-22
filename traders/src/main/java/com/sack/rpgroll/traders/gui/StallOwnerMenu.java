@@ -60,7 +60,8 @@ public final class StallOwnerMenu extends InventoryGUI {
             lore.add(s.lang().component("stall.shop_closed"));
         }
         lore.add(s.lang().component(chosen ? "stall.shop_chosen" : "stall.shop_click"));
-        ItemStack icon = MenuIcons.icon(Material.CHEST, ComponentUtils.parse(shop.name()), lore);
+        // Un cofre no serviría: el cliente no le dibuja el brillo.
+        ItemStack icon = MenuIcons.icon(Material.BARREL, ComponentUtils.parse(shop.name()), lore);
         return chosen ? MenuIcons.glow(icon) : icon;
     }
 

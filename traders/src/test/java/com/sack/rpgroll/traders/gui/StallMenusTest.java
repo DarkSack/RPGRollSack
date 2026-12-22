@@ -184,7 +184,7 @@ class StallMenusTest {
         shops.close(old);
         Stall stall = enter(Screen.ANA, tools);
         assertInstanceOf(StallOwnerMenu.class, screen.current());
-        assertShows(screen.at(0), "Herramientas", "stall.shop_lines [count, 1]", "stall.shop_chosen", "(brilla)");
+        assertShows(screen.at(0), "BARREL", "Herramientas", "stall.shop_lines [count, 1]", "stall.shop_chosen", "(brilla)");
         assertShows(screen.at(1), "Sobras", "stall.shop_closed", "stall.shop_click");
         assertFalse(screen.shown.containsKey(2), "la de Beto no sale");
         when(screen.stalls.choose(stall, old)).thenReturn(true);
