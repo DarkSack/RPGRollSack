@@ -7,10 +7,12 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
@@ -60,6 +62,29 @@ public final class Minions implements Listener {
 
     private void forget(Entity minion) {
         bySummoner.values().removeIf(minions -> minions.remove(minion) && minions.isEmpty());
+    }
+
+    /** Ni a quien los llamó ni entre ellos: una flecha perdida los pondría a pelear. */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onHurt(EntityDamageByEntityEvent event) {
+
+        if (bySummoner.isEmpty()) {
+            return;
+        }
+        Object from = event.getDamager() instanceof Projectile shot ? shot.getShooter() : event.getDamager();
+        UUID band = from instanceof Entity attacker ? band(attacker) : null;
+        if (band != null && band.equals(band(event.getEntity()))) {
+            event.setCancelled(true);
+        }
+    }
+
+    /** De quién es, él mismo si los ha llamado, o {@code null}. */
+    private UUID band(Entity entity) {
+        if (bySummoner.containsKey(entity.getUniqueId())) {
+            return entity.getUniqueId();
+        }
+        return bySummoner.entrySet().stream().filter(entry -> entry.getValue().contains(entity)).map(Map.Entry::getKey)
+                .findFirst().orElse(null);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
