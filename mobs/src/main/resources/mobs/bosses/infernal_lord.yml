@@ -97,8 +97,8 @@ attacks:
     leap:               # salta y cae donde estabas: sal del círculo
       weight: 10
       cooldown: 10s
-      range: 4-16
-      when: {far: 2.5, close: 0, healing: 2, unreachable: 2}
+      range: 2-16
+      when: {far: 2.5, close: 0.6, healing: 2, unreachable: 2}
       then: shockwave
       shape: CIRCLE
       at: TARGET

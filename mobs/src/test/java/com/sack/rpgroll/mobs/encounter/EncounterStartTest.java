@@ -59,9 +59,19 @@ class EncounterStartTest {
     void withoutTheOfferingItSaysWhat() {
         Player ana = w.player("ana", 1, 1);
         w.holding(ana, 0);
-        verify(click(ana, w.block, EquipmentSlot.HAND), never()).setCancelled(true);
+        click(ana, w.block, EquipmentSlot.HAND);
         verify(w.lang).send(eq(ana), eq("boss.needs"), any(Object[].class));
         assertTrue(w.service.active().isEmpty());
+    }
+
+    /** Cuatro bloques de oro: con tres, el tercero acababa puesto encima del altar y lo tapaba. */
+    @Test
+    void tooFewOfAnOfferingAreNotPlacedOnTheAltar() {
+        Player ana = w.player("ana", 1, 1);
+        w.holding(ana, 0);
+        verify(click(ana, w.block, EquipmentSlot.HAND)).setCancelled(true);
+        when(ana.isSneaking()).thenReturn(true);
+        verify(click(ana, w.block, EquipmentSlot.HAND), never()).setCancelled(true);
     }
 
     @Test

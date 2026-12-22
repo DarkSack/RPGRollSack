@@ -47,6 +47,10 @@ public final class AltarListener implements Listener {
         if (!offerings.matches(altar, player.getInventory().getItemInMainHand())) {
             lang.send(player, "boss.needs", "boss", service.name(altar), "amount", altar.offeringAmount(), "item",
                     offerings.name(altar));
+            // Si la ofrenda es un bloque, se quedaría puesto encima. Agachado se sigue pudiendo construir.
+            if (!player.isSneaking()) {
+                event.setCancelled(true);
+            }
             return;
         }
         event.setCancelled(true);
