@@ -30,6 +30,7 @@ public class ActiveMobState {
     private long lastMeleeMillis = 0;
     private Map<String, Double> statMultipliers = Map.of();
     private boolean attacking;
+    private boolean fighting;
     private Set<UUID> winners;
     private long nextAttackMillis;
     private long invulnerableUntil;
@@ -125,6 +126,15 @@ public class ActiveMobState {
 
     public void winners(Set<UUID> winners) {
         this.winners = Set.copyOf(winners);
+    }
+
+    /** Tenía a quién atacar en la última pasada: al dejar de tenerlo, salta {@code LOSE_TARGET}. */
+    public boolean fighting() {
+        return fighting;
+    }
+
+    public void fighting(boolean fighting) {
+        this.fighting = fighting;
     }
 
     /** Está avisando un ataque. */

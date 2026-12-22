@@ -1,5 +1,6 @@
 package com.sack.rpgroll.mobs.listener;
 
+import com.sack.rpgroll.mobs.ai.AiService;
 import com.sack.rpgroll.mobs.attack.AttackRunner;
 import com.sack.rpgroll.mobs.core.MobDefinition;
 import com.sack.rpgroll.mobs.core.MobManager;
@@ -50,6 +51,8 @@ public class MobAITask implements Runnable {
     private final MobRegionManager regionManager;
     private final MobManager mobManager;
     private final AttackRunner attacks;
+    /** Quien lleva cerebro ({@code ai/}): aquí solo quedan sus ataques, habilidades y paseos. */
+    private AiService ai;
 
     public MobAITask(MobEngine engine, MobInstanceService instanceService, MobRegionManager regionManager,
             MobManager mobManager, AttackRunner attacks) {
@@ -58,6 +61,10 @@ public class MobAITask implements Runnable {
         this.regionManager = regionManager;
         this.mobManager = mobManager;
         this.attacks = attacks;
+    }
+
+    public void ai(AiService ai) {
+        this.ai = ai;
     }
 
     /** Instantáneas por mundo de esta pasada (M06): todos los jugadores y solo los objetivos válidos. */
@@ -168,6 +175,11 @@ public class MobAITask implements Runnable {
 
     private void tickGoals(LivingEntity mob, Mob bukkitMob, MobDefinition definition, ActiveMobState state) {
 
+        // Huir va primero: atacar gana siempre que haya objetivo, y escrita detrás no llegaba a mirarse.
+        if (definition.ai().goals().stream().anyMatch("FLEE"::equalsIgnoreCase) && tryFlee(mob, bukkitMob, definition)) {
+            return;
+        }
+
         for (String goal : definition.ai().goals()) {
 
             if (runGoal(goal.toUpperCase(Locale.ROOT), mob, bukkitMob, definition, state)) {
@@ -194,7 +206,7 @@ public class MobAITask implements Runnable {
     private boolean tryFlee(LivingEntity mob, Mob bukkitMob, MobDefinition definition) {
 
         double fleeThreshold = definition.ai().fleeHealthPercent();
-        if (fleeThreshold <= 0 || bukkitMob.getTarget() == null) {
+        if (leads(mob) || fleeThreshold <= 0 || bukkitMob.getTarget() == null) {
             return false;
         }
 
@@ -207,8 +219,9 @@ public class MobAITask implements Runnable {
         }
 
         LivingEntity target = bukkitMob.getTarget();
-        Location away = mob.getLocation().add(mob.getLocation().toVector().subtract(target.getLocation().toVector())
-                .normalize().multiply(8));
+        org.bukkit.util.Vector back = mob.getLocation().toVector().subtract(target.getLocation().toVector());
+        Location away = mob.getLocation().add(back.lengthSquared() < 0.01 ? new org.bukkit.util.Vector(8, 0, 0)
+                : back.normalize().multiply(8));
 
         bukkitMob.getPathfinder().moveTo(away, definition.ai().moveSpeed());
         return true;
@@ -216,16 +229,23 @@ public class MobAITask implements Runnable {
 
     private boolean tryAttack(LivingEntity mob, Mob bukkitMob, MobDefinition definition, ActiveMobState state) {
 
-        LivingEntity target = findNearestTarget(mob, definition);
+        boolean led = leads(mob);
+        LivingEntity target = led ? ai.target(mob) : findNearestTarget(mob, definition);
         if (target == null) {
-            if (bukkitMob.getTarget() != null) {
+            if (led ? state.fighting() : bukkitMob.getTarget() != null) {
                 engine.runSkillsFor(MobTrigger.LOSE_TARGET, mob, definition, state, null);
-                bukkitMob.setTarget(null);
+                if (!led) {
+                    bukkitMob.setTarget(null);
+                }
             }
-            return false;
+            state.fighting(false);
+            return led && ai.steering(mob);
         }
 
-        bukkitMob.setTarget(target);
+        state.fighting(true);
+        if (!led) {
+            bukkitMob.setTarget(target);
+        }
 
         if (attacks.tick(mob, definition, state, target, () -> {
             var arena = engine.arenaPlayers(mob);
@@ -251,14 +271,22 @@ public class MobAITask implements Runnable {
             }
 
             engine.runSkillsFor(MobTrigger.ATTACK, mob, definition, state, target);
-        } else {
+        } else if (!led || !ai.steering(mob)) {
             bukkitMob.getPathfinder().moveTo(target, definition.ai().moveSpeed());
         }
 
         return true;
     }
 
+    private boolean leads(LivingEntity mob) {
+        return ai != null && ai.leads(mob);
+    }
+
     private boolean tryDefendAlly(LivingEntity mob, Mob bukkitMob, MobDefinition definition, ActiveMobState state) {
+
+        if (leads(mob)) {
+            return false;
+        }
 
         for (Entity nearby : mob.getNearbyEntities(16, 16, 16)) {
 

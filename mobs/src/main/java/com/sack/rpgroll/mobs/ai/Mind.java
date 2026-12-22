@@ -129,6 +129,11 @@ public final class Mind {
         return target;
     }
 
+    /** Estaba buscando cómo llegar a su objetivo, o a cubierto porque no llega. */
+    boolean doubts() {
+        return blockedSince != 0 || mode == Mode.COVER;
+    }
+
     /** ¿Ha sabido de alguien al que atacar? */
     public boolean busy() {
         return target != null || !known.isEmpty();

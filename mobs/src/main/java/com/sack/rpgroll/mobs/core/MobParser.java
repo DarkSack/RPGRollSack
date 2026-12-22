@@ -226,10 +226,12 @@ public class MobParser implements ContentParser<MobDefinition> {
         List<String> patrolPoints = section.getStringList("patrol-points");
         String guardRegionId = section.getString("guard-region");
         Boolean melee = section.isSet("melee") ? section.getBoolean("melee") : null;
+        String profile = section.getString("profile");
         long meleeCooldown = DurationParser.parseMillis(section.getString("melee-cooldown", ""));
 
         return new AIBehaviorDef(goals, aggroRange, fleeHealthPercent, moveSpeed, patrolPoints, guardRegionId,
-                melee, meleeCooldown);
+                melee, meleeCooldown,
+                profile == null || profile.isBlank() ? null : profile.trim().toLowerCase(java.util.Locale.ROOT));
     }
 
     // ============ Skills / Triggers / Actions ============

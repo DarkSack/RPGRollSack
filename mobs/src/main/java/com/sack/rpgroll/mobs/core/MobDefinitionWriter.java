@@ -145,6 +145,10 @@ public class MobDefinitionWriter {
             config.set("ai.melee-cooldown", duration(ai.meleeCooldownMillis()));
         }
 
+        if (ai.profile() != null) {
+            config.set("ai.profile", ai.profile());
+        }
+
         if (ai.guardRegionId() != null) {
             config.set("ai.guard-region", ai.guardRegionId());
         }

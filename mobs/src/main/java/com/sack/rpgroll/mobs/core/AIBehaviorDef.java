@@ -10,6 +10,8 @@ import java.util.List;
  * <p>
  * {@code melee}: {@code null} = la IA solo golpea si el tipo base no ataca
  * por sí mismo; {@code true}/{@code false} lo fuerza.
+ * <p>
+ * {@code profile}: su forma de pelear, de {@code ai/}; {@code null} = la de su tipo, {@code none} = sin ella.
  */
 public record AIBehaviorDef(
         List<String> goals,
@@ -19,14 +21,16 @@ public record AIBehaviorDef(
         List<String> patrolPoints,
         String guardRegionId,
         Boolean melee,
-        long meleeCooldownMillis) {
+        long meleeCooldownMillis,
+        String profile) {
 
     /** Sin {@code melee-cooldown}: la criatura que ya muerde sola sigue a su ritmo. */
     public static final long DEFAULT_MELEE_COOLDOWN = 1000;
 
     public AIBehaviorDef(List<String> goals, double aggroRange, double fleeHealthPercent, double moveSpeed,
             List<String> patrolPoints, String guardRegionId) {
-        this(goals, aggroRange, fleeHealthPercent, moveSpeed, patrolPoints, guardRegionId, null, DEFAULT_MELEE_COOLDOWN);
+        this(goals, aggroRange, fleeHealthPercent, moveSpeed, patrolPoints, guardRegionId, null, DEFAULT_MELEE_COOLDOWN,
+                null);
     }
 
     public AIBehaviorDef {
