@@ -147,8 +147,8 @@ class RegistryTest {
         TraderRegistry r = registry(
                 List.of(inFaction("suelto", null, null, List.of("a", "b")),
                         inFaction("miembro", "gremio", conditions.spawn(), List.of("b"))),
-                List.of(trade("a", new Requirement("nivel_a", null, null), Map.of("nadie", 1.0, "suelto", 1.0)),
-                        trade("b", new Requirement(null, "good", null), Map.of("gremio", -1.0))),
+                List.of(trade("a", new Requirement("nivel_a", null, null, null), Map.of("nadie", 1.0, "suelto", 1.0)),
+                        trade("b", new Requirement(null, "good", null, null), Map.of("gremio", -1.0))),
                 List.of(new FactionDef("gremio", "Gremio", null)));
         ReputationSettings s = ReputationSettingsTest.parse(ReputationSettingsTest.OK
                 + "sources: {quests: [{quest: q, target: fantasma, points: 1}, {quest: q, target: gremio, points: 1}]}\n");
@@ -179,5 +179,18 @@ class RegistryTest {
         for (String unknown : List.of("nivel_x", "nadie", "fantasma")) {
             assertTrue(problems.stream().anyMatch(p -> p.contains("mal_v") && p.contains(unknown)), unknown + problems);
         }
+    }
+
+    @Test
+    void aTraderThatIsOffIsOnlyForTheEditor() {
+        TraderDef on = trader("x", List.of("a"));
+        TraderDef off = new TraderDef(on.id(), on.displayName(), on.category(), null, 1, on.stock(), on.tradeIds(), null,
+                Map.of(), on.body(), on.fallbackBody(), null, null, List.of(), Map.of(), false);
+        TraderRegistry r = registry(List.of(off, trader("y", List.of("a"))), List.of(trade("a")));
+        assertTrue(r.trader("x").isEmpty());
+        assertEquals(List.of("y"), r.traders().stream().map(TraderDef::id).toList());
+        assertEquals(List.of("x", "y"), r.all().stream().map(TraderDef::id).toList());
+        assertEquals(off, r.any("x").orElseThrow());
+        assertEquals(1, r.tradesOf(off).size());
     }
 }

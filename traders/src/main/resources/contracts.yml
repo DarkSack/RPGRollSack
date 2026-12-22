@@ -9,6 +9,9 @@ max-active: 3
 # Al fallar o abandonar uno se resta esta parte de la reputación que se habría ganado. 0.5 = la mitad, 0 = nada.
 failure-share: 0.5
 
+# Al aceptar un encargo se da un papel que lo abre con clic derecho, si cabe en el inventario. Desaparece al cerrarse.
+give-paper: true
+
 # Volver a sortear los encargos diarios: lo que cuesta y cuántas veces al día en cada tablero. per-day: 0 = no se puede.
 # currency es opcional, como en los intercambios.
 reroll: { price: 50, per-day: 2 }
@@ -114,7 +117,7 @@ templates:
     slot: special
     rarity: rare
     duration: 24h
-    reward: { money: 180, items: [{ item: golden_apple, amount: 2 }], reputation: { farmer: 30 } }
+    reward: { money: 180, items: [{ item: golden_apple, amount: 2 }, { item: "traders:cupon", amount: 1 }], reputation: { farmer: 30 } }
     variants:
       filete_48: { name: "48 filetes", item: cooked_beef, amount: 48 }
       cerdo_48: { name: "48 chuletas de cerdo", item: cooked_porkchop, amount: 48 }
@@ -180,5 +183,5 @@ templates:
     duration: 24h
     requires: { reputation: { gremio_subterraneo: neutral } }
     variants:
-      amatista_48: { name: "48 de amatista", item: amethyst_shard, amount: 48, reward: { money: 200, reputation: { gremio_subterraneo: 30 } } }
-      lapislazuli_64: { name: "64 de lapislázuli", item: lapis_lazuli, amount: 64, reward: { money: 180, reputation: { gremio_subterraneo: 30 } } }
+      amatista_48: { name: "48 de amatista", item: amethyst_shard, amount: 48, reward: { money: 200, items: [{ item: "traders:sello_gremio", amount: 1 }], reputation: { gremio_subterraneo: 30 } } }
+      lapislazuli_64: { name: "64 de lapislázuli", item: lapis_lazuli, amount: 64, reward: { money: 180, items: [{ item: "traders:sello_gremio", amount: 1 }], reputation: { gremio_subterraneo: 30 } } }

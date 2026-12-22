@@ -136,6 +136,15 @@ public final class TraderSpawnService {
                 .min(Comparator.comparingDouble(i -> distance(i, at)));
     }
 
+    /** El de paso más cercano en ese mundo. @param rarities vacío = cualquiera */
+    public Optional<TraderInstance> nearest(Location at, Set<String> rarities) {
+        String name = at.getWorld().getName();
+        return instances.values().stream().filter(i -> !i.permanent() && i.world().equals(name))
+                .filter(i -> rarities.isEmpty() || registry.trader(i.traderId()).map(TraderDef::spawn)
+                        .filter(s -> rarities.contains(s.rarity())).isPresent())
+                .min(Comparator.comparingDouble(i -> distance(i, at)));
+    }
+
     private static double distance(TraderInstance i, Location at) {
         return Math.hypot(Math.hypot(i.x() - at.getX(), i.y() - at.getY()), i.z() - at.getZ());
     }
@@ -168,7 +177,7 @@ public final class TraderSpawnService {
                 continue;
             }
             if (trader == null) {
-                if (missing.add(i.traderId())) {
+                if (registry.any(i.traderId()).isEmpty() && missing.add(i.traderId())) {
                     log.warning("• Hay comerciantes puestos de " + i.traderId() + ", que ya no existe: no se ven"
                             + " hasta que vuelva su archivo.");
                 }
@@ -195,7 +204,13 @@ public final class TraderSpawnService {
         long now = clock.millis();
         cooldowns.values().removeIf(until -> until <= now);
         for (Near p : world.players(settings.maxDistance())) {
-            if (cooldowns.containsKey(p.player()) || random.nextDouble() >= settings.chance()) {
+            if (cooldowns.containsKey(p.player())) {
+                continue;
+            }
+            double roll = random.nextDouble();
+            // Buscar el campamento cuesta más que sortear: solo se mira si decide algo.
+            if (roll >= settings.chance()
+                    && (roll >= settings.chance() * settings.campBoost() || !p.camp().test(settings.campRadius()))) {
                 continue;
             }
             TraderDef trader = SpawnRules.pick(registry.traders(), p.context().get(), settings, random).orElse(null);

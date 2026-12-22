@@ -1,0 +1,12 @@
+# Cambio de moneda: base, min y max iguales, para que valga siempre lo mismo.
+id: blacksmith_coin_oro
+direction: BUY_FROM_PLAYER
+costs:
+  - item: "traders:moneda_oro"
+    amount: 1
+max-uses: 0
+rarity: common
+price:
+  base: 100
+  min: 100
+  max: 100

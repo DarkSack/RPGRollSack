@@ -47,8 +47,8 @@ class ReputationMenuTest {
     final LangManager lang = mock(LangManager.class, i -> i.getMethod().getReturnType() != Component.class ? null
             : Component.text(Arrays.stream(i.getRawArguments()).map(a -> a instanceof Object[] o
             ? Arrays.toString(o) : String.valueOf(a)).reduce((a, b) -> a + " " + b).orElse("")));
-    final TradersServices services = new TradersServices(shop.registry, null, null, null, null, null, null, null, null,
-            null, lang, null, null, null, null, shop.reputation, null, Runnable::run);
+    final TradersServices services = new TradersServices(shop.registry, null, null, null, null, null, null, null, null, null,
+            null, null, lang, null, null, null, null, shop.reputation, null, null, null, null, Runnable::run);
     /** Casilla → nombre y líneas de lo que hay en ella. */
     final Map<Integer, String> shown = new TreeMap<>();
 

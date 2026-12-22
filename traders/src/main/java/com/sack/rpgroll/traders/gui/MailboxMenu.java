@@ -2,11 +2,13 @@ package com.sack.rpgroll.traders.gui;
 
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.traders.storage.MailRow;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Lo que espera en el buzón y un botón para recogerlo todo. */
@@ -15,6 +17,7 @@ public final class MailboxMenu extends InventoryGUI {
     static final String ID = "mailbox";
     static final int BACK = 45;
     static final int COLLECT = 49;
+    private static final int LINES = 8;
 
     private final TradersServices s;
 
@@ -43,11 +46,21 @@ public final class MailboxMenu extends InventoryGUI {
     }
 
     private ItemStack entry(MailRow r) {
-        return MenuIcons.icon(Material.CHEST, s.lang().component("mailbox.entry", "reason",
-                r.reason() == null ? "" : r.reason()), r.money() > 0
-                ? List.of(s.lang().component("mailbox.money", "money",
-                s.currency().get().format(r.currency(), r.money())))
-                : List.of());
+        List<ItemStack> items = s.stacks(r.items());
+        Component name = s.lang().component("mailbox.entry", "reason", r.reason() == null ? "" : r.reason());
+        List<Component> lore = new ArrayList<>();
+        items.stream().limit(LINES).forEach(i -> lore.add(MenuIcons.line(s, i)));
+        if (items.size() > LINES) {
+            lore.add(s.lang().component("mailbox.more", "count", items.size() - LINES));
+        }
+        if (r.money() > 0) {
+            lore.add(s.lang().component("mailbox.money", "money", s.currency().get().format(r.currency(), r.money())));
+        }
+        if (items.isEmpty()) {
+            return MenuIcons.icon(Material.CHEST, name, lore);
+        }
+        lore.add(0, name);
+        return MenuIcons.withLore(items.get(0), lore);
     }
 
     @Override

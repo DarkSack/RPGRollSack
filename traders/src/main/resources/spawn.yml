@@ -18,6 +18,10 @@ default-lifetime: 20m
 # Tras aparecerle uno a un jugador, cuánto tarda en poder aparecerle otro.
 player-cooldown: 20m
 
+# Con un campamento mercante encendido a radius bloques (hasta 128), chance se multiplica por chance-multiplier (de 1 a 10).
+# Varios no se suman. No cambia los límites ni player-cooldown.
+camp: { radius: 48, chance-multiplier: 2.0 }
+
 # Máximo de comerciantes de paso a la vez. Los puestos por un admin no cuentan.
 limits:
   global: 20

@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "0.5.0"
+version = "0.6.1"
 
 base.archivesName.set("RPGRoll-Traders")
 

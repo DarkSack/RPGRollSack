@@ -27,6 +27,9 @@ public interface TradeStore {
     /** Las últimas {@code limit} filas del jugador, de la más nueva a la más vieja. */
     CompletableFuture<List<JournalRow>> history(UUID player, int limit);
 
+    /** Lo entregado desde {@code since} (milisegundos epoch), sumado por comerciante, intercambio y moneda. */
+    CompletableFuture<List<TradeTotal>> totals(long since);
+
     void addMail(MailRow row);
 
     CompletableFuture<List<MailRow>> mail(UUID player);

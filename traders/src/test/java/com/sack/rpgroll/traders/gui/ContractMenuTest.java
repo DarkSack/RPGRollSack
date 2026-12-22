@@ -59,6 +59,18 @@ class ContractMenuTest {
     }
 
     @Test
+    void acceptingGivesItsPaperUnlessTurnedOff() {
+        open("saco_v", "campo");
+        screen.click(ContractMenu.ACTION);
+        assertEquals(java.util.Optional.of("saco_v"), com.sack.rpgroll.traders.item.OwnItems.contract(screen.bag[0]));
+        screen.settings = Settings.contracts("give-paper: false\n" + BoardMenuTest.YAML);
+        open("gran_v", "campo");
+        screen.click(ContractMenu.ACTION);
+        assertEquals(ContractState.ACTIVE, state("gran_v"));
+        org.junit.jupiter.api.Assertions.assertNull(screen.bag[1]);
+    }
+
+    @Test
     void whatCannotBeAcceptedSaysWhy() {
         open("gran_v", "campo");
         screen.settings = Settings.contracts("max-active: 1\n" + BoardMenuTest.YAML);
@@ -215,34 +227,5 @@ class ContractMenuTest {
         screen.click(10, click);
         screen.click(ContractsMenu.BACK, click);
         assertInstanceOf(ContractsMenu.class, screen.current());
-    }
-
-    // ---- el historial
-
-    @Test
-    void theHistoryNamesTheBoardAndTheContract() {
-        when(screen.lang.raw("history.reroll")).thenReturn("sorteo");
-        Player player = mock(Player.class);
-        UUID id = new UUID(0, 9);
-        when(player.getUniqueId()).thenReturn(id);
-        row(id, "board:campo", "saco_v", 5000);
-        row(id, "board:campo", "reroll", 4000);
-        row(id, "board:borrado", "borrado_v", 3000);
-        row(id, "farmer", "farmer_wheat", 2000);
-        HubMenu.history(player, screen.services);
-        line(player, "&6Campo", "32 de trigo");
-        line(player, "&6Campo", "sorteo");
-        line(player, "borrado", "borrado_v");
-        line(player, screen.shop.registry.trader("farmer").orElseThrow().displayName(), "farmer_wheat");
-    }
-
-    private void row(UUID player, String trader, String trade, long at) {
-        screen.shop.store.saveJournal(new JournalRow(UUID.randomUUID(), player, trader, trade, JournalState.COMMITTED,
-                new byte[0], new byte[0], null, 0, at, at));
-    }
-
-    private void line(Player player, String trader, String trade) {
-        verify(screen.lang).send(eq(player), eq("history.line"), eq("time"), any(), eq("trader"), eq(trader), eq("trade"),
-                eq(trade), eq("state"), eq(JournalState.COMMITTED));
     }
 }

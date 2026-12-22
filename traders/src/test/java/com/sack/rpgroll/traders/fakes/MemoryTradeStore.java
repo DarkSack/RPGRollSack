@@ -9,9 +9,11 @@ import com.sack.rpgroll.traders.storage.JournalRow;
 import com.sack.rpgroll.traders.storage.JournalState;
 import com.sack.rpgroll.traders.storage.MailRow;
 import com.sack.rpgroll.traders.storage.TradeStore;
+import com.sack.rpgroll.traders.storage.TradeTotal;
 import com.sack.rpgroll.traders.storage.UsageRow;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -67,6 +69,18 @@ public final class MemoryTradeStore implements TradeStore {
         List<JournalRow> rows = new ArrayList<>(journal.values().stream().filter(r -> r.player().equals(player)).toList());
         rows.sort(Comparator.comparingLong(JournalRow::createdAt).reversed());
         return read(rows.subList(0, Math.min(limit, rows.size())));
+    }
+
+    @Override
+    public CompletableFuture<List<TradeTotal>> totals(long since) {
+        Map<List<String>, TradeTotal> sums = new LinkedHashMap<>();
+        journal.values().stream().filter(r -> r.createdAt() >= since)
+                .filter(r -> r.state() == JournalState.COMMITTED || r.state() == JournalState.MAILED)
+                .forEach(r -> sums.merge(Arrays.asList(r.trader(), r.trade(), r.currency()),
+                        new TradeTotal(r.trader(), r.trade(), r.currency(), 1, Math.max(0, r.money()), Math.max(0, -r.money())),
+                        (a, b) -> new TradeTotal(a.trader(), a.trade(), a.currency(), a.deals() + b.deals(),
+                                a.charged() + b.charged(), a.paid() + b.paid())));
+        return read(List.copyOf(sums.values()));
     }
 
     @Override

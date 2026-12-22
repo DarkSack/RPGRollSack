@@ -6,7 +6,6 @@ import com.sack.rpgroll.traders.arbitrage.CycleText;
 import com.sack.rpgroll.traders.contract.BoardDef;
 import com.sack.rpgroll.traders.gui.TradersServices;
 import com.sack.rpgroll.traders.model.FactionDef;
-import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.registry.ReputationSettings;
 import com.sack.rpgroll.traders.reputation.Target;
@@ -30,9 +29,9 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
- * {@code /rpgtraders}: {@code menu}, {@code reputation}, {@code contracts} e {@code history} para el jugador;
- * {@code open}, {@code board}, {@code spawn}, {@code despawn}, {@code restock}, {@code audit}, {@code setreputation} y
- * {@code reload} para admins. Lo de todos los días se hace desde el menú, no escribiendo.
+ * {@code /rpgtraders}: {@code menu}, {@code reputation}, {@code contracts}, {@code history} y {@code catalog} para el jugador;
+ * {@code open}, {@code board}, {@code spawn}, {@code despawn}, {@code restock}, {@code audit}, {@code setreputation},
+ * {@code admin}, {@code create}, {@code edit}, {@code remove} y {@code reload} para admins. Lo de todos los días se hace desde el menú, no escribiendo.
  */
 public final class TradersCommand implements CommandExecutor, TabCompleter {
 
@@ -49,11 +48,20 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
         void board(Player player, BoardDef board);
 
         void history(Player player);
+
+        /** La de otro, para un admin. */
+        void history(Player player, UUID of);
+
+        void catalog(Player player);
+
+        void admin(Player player);
+
+        void edit(Player player, String trader);
     }
 
-    private static final List<String> PLAYER = List.of("menu", "reputation", "contracts", "history");
+    private static final List<String> PLAYER = List.of("menu", "reputation", "contracts", "history", "catalog");
     private static final List<String> ADMIN = List.of("open", "board", "spawn", "despawn", "restock", "audit",
-            "setreputation", "reload");
+            "setreputation", "admin", "create", "edit", "remove", "reload");
 
     private static final double DESPAWN_RADIUS = 5;
 
@@ -61,14 +69,17 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
     private final Runnable reload;
     private final Menus menus;
     private final Function<String, Player> players;
+    private final Function<String, UUID> known;
     private final Supplier<Collection<String>> playerNames;
 
+    /** @param known el id de quien haya entrado alguna vez; null si el servidor no lo conoce */
     public TradersCommand(TradersServices s, Runnable reload, Menus menus, Function<String, Player> players,
-                          Supplier<Collection<String>> playerNames) {
+                          Function<String, UUID> known, Supplier<Collection<String>> playerNames) {
         this.s = s;
         this.reload = reload;
         this.menus = menus;
         this.players = players;
+        this.known = known;
         this.playerNames = playerNames;
     }
 
@@ -84,6 +95,7 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
             case "reputation" -> asPlayer(sender, menus::reputation);
             case "contracts" -> asPlayer(sender, menus::contracts);
             case "history" -> asPlayer(sender, menus::history);
+            case "catalog" -> asPlayer(sender, menus::catalog);
             case "open" -> trader(sender, args).ifPresent(t -> show(sender, args, p -> menus.shop(p, t)));
             case "board" -> board(sender, args).ifPresent(b -> show(sender, args, p -> menus.board(p, b)));
             case "spawn" -> spawn(sender, args);
@@ -91,6 +103,12 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
             case "restock" -> restock(sender, args);
             case "audit" -> audit(sender, args);
             case "setreputation" -> setReputation(sender, args);
+            case "admin" -> asPlayer(sender, menus::admin);
+            case "create" -> create(sender, args);
+            case "edit" -> any(sender, args).ifPresent(t -> asPlayer(sender, p -> menus.edit(p, t.id())));
+            case "remove" -> any(sender, args).ifPresent(t -> s.editor().enable(t.id(), false).ifPresentOrElse(
+                    e -> s.lang().send(sender, "editor.failed", "error", e),
+                    () -> s.lang().send(sender, "editor.turned_off", "trader", t.displayName(), "id", t.id())));
             case "reload" -> {
                 reload.run();
                 s.lang().send(sender, "general.reloaded", "traders", s.registry().traders().size());
@@ -105,9 +123,13 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
         return true;
     }
 
-    /** Quien puede poner comerciantes puede quitarlos. */
+    /** Quien puede poner comerciantes puede quitarlos, y todo el editor es un solo permiso. */
     private static String permission(String sub) {
-        return "rpgtraders.admin." + (sub.equals("despawn") ? "spawn" : sub);
+        return "rpgtraders.admin." + switch (sub) {
+            case "despawn" -> "spawn";
+            case "admin", "create", "remove" -> "edit";
+            default -> sub;
+        };
     }
 
     private void asPlayer(CommandSender sender, Consumer<Player> action) {
@@ -132,6 +154,33 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
             return Optional.empty();
         }
         return trader(sender, args[1]);
+    }
+
+    /** Como {@link #trader}, pero también los apagados. */
+    private Optional<TraderDef> any(CommandSender sender, String[] args) {
+        if (args.length < 2) {
+            s.lang().send(sender, "usage.admin");
+            return Optional.empty();
+        }
+        Optional<TraderDef> t = s.registry().any(args[1].toLowerCase(Locale.ROOT));
+        if (t.isEmpty()) {
+            s.lang().send(sender, "general.unknown_trader", "trader", args[1]);
+        }
+        return t;
+    }
+
+    private void create(CommandSender sender, String[] args) {
+        if (args.length < 2) {
+            s.lang().send(sender, "usage.admin");
+            return;
+        }
+        String id = args[1].toLowerCase(Locale.ROOT);
+        s.editor().createTrader(id).ifPresentOrElse(e -> s.lang().send(sender, "editor.failed", "error", e), () -> {
+            s.lang().send(sender, "editor.created", "id", id);
+            if (sender instanceof Player player) {
+                menus.edit(player, id);
+            }
+        });
     }
 
     private Optional<BoardDef> board(CommandSender sender, String[] args) {
@@ -190,27 +239,35 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
             return;
         }
         if (args[1].equalsIgnoreCase("all")) {
-            s.registry().traders().forEach(this::restock);
+            s.registry().traders().forEach(s::restock);
             s.lang().send(sender, "admin.restocked_all");
             return;
         }
         trader(sender, args[1]).ifPresent(t -> {
-            restock(t);
+            s.restock(t);
             s.lang().send(sender, "admin.restocked", "trader", t.displayName());
         });
     }
 
-    private void restock(TraderDef trader) {
-        List<TradeDef> trades = new ArrayList<>(s.registry().tradesOf(trader));
-        trades.addAll(s.registry().poolOf(trader));
-        s.stock().restock(trader.id(), trades);
+    /** {@code audit tx <id>}: el estado de una fila del diario. {@code audit arbitrage}: vueltas con ganancia. */
+    private void historyOf(Player viewer, String name) {
+        Player online = players.apply(name);
+        UUID id = online != null ? online.getUniqueId() : known.apply(name);
+        if (id == null) {
+            s.lang().send(viewer, "general.unknown_player", "player", name);
+        } else {
+            menus.history(viewer, id);
+        }
     }
 
-    /** {@code audit tx <id>}: el estado de una fila del diario. {@code audit arbitrage}: vueltas con ganancia. */
     private void audit(CommandSender sender, String[] args) {
         if (args.length == 2 && args[1].equalsIgnoreCase("arbitrage")) {
             s.lang().send(sender, "admin.arbitrage_running");
             s.audit().run(cycles -> showCycles(sender, cycles));
+            return;
+        }
+        if (args.length == 3 && args[1].equalsIgnoreCase("player")) {
+            asPlayer(sender, viewer -> historyOf(viewer, args[2]));
             return;
         }
         if (args.length < 3 || !args[1].equalsIgnoreCase("tx")) {
@@ -308,6 +365,9 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
         if (args.length == 2 && (sub.equals("open") || sub.equals("spawn"))) {
             return filter(ids, args[1]);
         }
+        if (args.length == 2 && (sub.equals("edit") || sub.equals("remove"))) {
+            return filter(s.registry().all().stream().map(TraderDef::id).toList(), args[1]);
+        }
         if (args.length == 2 && sub.equals("board")) {
             return filter(s.contracts().settings().boards().keySet().stream().sorted().toList(), args[1]);
         }
@@ -327,12 +387,13 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
             return filter(all, args[1]);
         }
         if (args.length == 2 && sub.equals("audit")) {
-            return filter(List.of("arbitrage", "tx"), args[1]);
+            return filter(List.of("arbitrage", "player", "tx"), args[1]);
         }
         if (args.length == 3 && sub.equals("spawn")) {
             return filter(List.of("temp"), args[2]);
         }
-        if (args.length == 3 && (sub.equals("open") || sub.equals("board"))) {
+        if (args.length == 3 && (sub.equals("open") || sub.equals("board")
+                || sub.equals("audit") && args[1].equalsIgnoreCase("player"))) {
             return filter(List.copyOf(playerNames.get()), args[2]);
         }
         return List.of();

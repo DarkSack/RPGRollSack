@@ -7,13 +7,19 @@ import org.bukkit.entity.Player;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.IntPredicate;
 import java.util.function.Supplier;
 
 /** Lo que la aparición necesita del servidor. */
 public interface SpawnWorld {
 
-    /** Un jugador al que se le puede aparecer alguien; {@code context} se calcula solo si hace falta. */
-    record Near(UUID player, String world, int x, int y, int z, Supplier<SpawnContext> context, Terrain terrain) {
+    /**
+     * Un jugador al que se le puede aparecer alguien; {@code context} y {@code camp} se calculan solo si hace falta.
+     *
+     * @param camp ¿tiene un campamento encendido a esos bloques?
+     */
+    record Near(UUID player, String world, int x, int y, int z, Supplier<SpawnContext> context, Terrain terrain,
+                IntPredicate camp) {
     }
 
     boolean chunkLoaded(TraderInstance instance);

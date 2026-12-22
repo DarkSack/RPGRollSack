@@ -97,7 +97,7 @@ class EconomyCurrencyTest {
         UUID quote = shop.quotes.issue(player, "blacksmith", "blacksmith_pickaxe", 1, 120).id();
         return shop.transactions(currency, 0).execute(new TradeRequest(
                 new TraderVisit(Fixtures.trader("blacksmith"), null), Fixtures.trade("blacksmith_pickaxe"),
-                new Customer(player, 0, null), quote, new FakeInventory().with("iron_ingot", 3)));
+                new Customer(player, 0, null), quote, new FakeInventory().with("iron_ingot", 3), null));
     }
 
     @Test

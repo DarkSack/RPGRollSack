@@ -310,6 +310,8 @@ se retiran al apagar y no vuelven; los permanentes se recrean al cargar su chunk
 | `villager:<profesión>` / `wandering` | Aldeano o comerciante errante vanilla | — |
 | `npc:<id>` | No crea nada: un NPC de RPGRoll-NPCs abre el comerciante con `COMMAND: rpgtraders open <id> {player}` | NPCs |
 
+`body-by-biome` cambia el cuerpo según el bioma donde está, con los mismos valores (fase 7).
+
 Traders marca la entidad (PDC `rpgroll-traders:trader` = id de ejemplar), la hace invulnerable, persistente
 según el tipo y sin IA de ataque; cancela el menú vanilla del aldeano. Un clic (izquierdo o derecho, y el
 toque de Bedrock) abre el menú. Si `mobs:` no está disponible, cae a `fallback-body` (por defecto,
@@ -323,6 +325,11 @@ pone un cuerpo de comerciante delante de una tienda de Economy y abre la suya. F
 ## 11. Objetos, modelos y menús
 
 ### 11.1 Objetos
+
+Hechos en la fase 7, en `items.yml`: tableros (un bloque por tablero), campamento, monedas, bolsa, contrato, sello, cupón, mapa
+(una brújula que apunta al más cercano) y catálogo. Pasan a la fase 8, con los puestos de jugadores: puesto comercial, cofre
+comercial y licencia. La insignia de reputación no se hace: el nivel ya se ve en tres menús. El ítem de invocación de fábrica
+llega con el coleccionista, en la fase 9.
 
 | Objeto | Para qué | Cómo se consigue |
 |---|---|---|
@@ -346,6 +353,9 @@ ponerlos, con un modelo propio en el ítem, como la mesa de Structures. Recetas 
 
 ### 11.2 Modelos
 
+Hechos en la fase 7: goblins de brasas y de la grieta, y la ropa del de veta en desierto y nieve. Pasan a la fase 9, con su
+comerciante, las skins de los oficios y los demás modelos. Bedrock no se prueba: Sackito es solo Java desde el 2026-11-16.
+
 - Goblins (minero, infernal, dimensional) con variantes según el entorno: misma malla, textura por
   bioma (cueva, desierto, nieve, Nether, End). Hechos con la skill `minecraft-models` para FMM, originales.
 - Oficios y especiales: `Mannequin` con skins propias (`models/skins/`), o modelos FMM para los especiales
@@ -362,7 +372,7 @@ ponerlos, con un modelo propio en el ítem, como la mesa de Structures. Recetas 
 Tienda, confirmación, compra y venta, comparación de precios (mismo producto en los comerciantes
 descubiertos), reputación, tablero, contratos (la lista y cada uno), historial, desbloqueados, diálogo, editor de admin y monitor
 económico. Todos en cofre, con la Lib (`InventoryGUI`, `MenuSkin`), y con **solo clic izquierdo**: las
-cantidades se eligen con botones (1, 8, 64, todo), nunca con Mayús + clic. Diseño en `gui.yml`. Formularios
+cantidades se eligen con botones (1, 8, 64, todo), nunca con Mayús + clic. Los botones van pintados en el fondo, sin `gui.yml`. Formularios
 de Floodgate: fuera de alcance por ahora; el cofre ya es la versión apta para Bedrock **[Claude]**.
 
 ## 12. Cambios fuera de Traders
@@ -389,12 +399,12 @@ módulos) **[Claude: `lang/` en vez de `locales/`, por coherencia con los demás
 
 | Subcomando | Quién | Hace |
 |---|---|---|
-| `menu` | jugador | Menú principal (reputación, contratos, historial, catálogo) |
-| `reputation`, `contracts`, `history` | jugador | Abren su menú |
+| `menu` | jugador | Menú principal (todos los demás) |
+| `reputation`, `contracts`, `history`, `catalog` | jugador | Abren su menú |
 | `open <comerciante> [jugador]` | admin | Abre un comerciante sin cuerpo (lo usan los NPC de RPGRoll-NPCs) |
 | `board <tablero> [jugador]` | admin | Abre un tablero de contratos, también desde un NPC |
 | `admin` | admin | Editor y monitor |
-| `create`, `edit`, `remove` | admin | Comerciantes |
+| `create`, `edit`, `remove <id>` | admin | Crear, abrir en el editor y apagar (no borra el archivo) |
 | `spawn <comerciante> [aquí]` | admin | Pone un ejemplar |
 | `restock <comerciante\|all>` | admin | Repone |
 | `setreputation <jugador> <comerciante\|facción> <valor>` | admin | — |
@@ -449,7 +459,7 @@ Pruebas unitarias (JUnit 5 + Mockito, como el resto) y pruebas en un banco con b
 | 4 | 0.3 | Stock completo (ámbitos, rotación, reservas, ofertas), precios dinámicos, detector de arbitraje |
 | 5 | 0.4 | Reputación y facciones, enlace con Ascension, `PriceSource` |
 | 6 | 0.5 | Contratos y tableros sobre Quests |
-| 7 | 0.6 | Objetos y bloques, modelos, todos los menús, prueba de Bedrock |
+| 7 | 0.6 | Objetos y bloques, modelos, todos los menús (0.6.0, jugador; 0.6.1, editor y monitor) |
 | 8 | 0.7 | Integraciones restantes (Dungeons, Structures, Seasons, PlaceholderAPI, ItemsAdder/Oraxen/Nexo, puestos de jugador) |
 | 9 | 1.0 | Seguridad, balance, catálogo de 20, documentación, jar de venta |
 

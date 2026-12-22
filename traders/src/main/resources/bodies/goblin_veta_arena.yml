@@ -1,0 +1,7 @@
+# Cuerpo del goblin de veta (traders/cave_goblin.yml, en desiertos y badlands). Aquí solo cuenta el aspecto: ver _reference_full.yml.
+id: goblin_veta_arena
+base-entity-type: VILLAGER
+display-name: "&2Goblin de veta"
+model:
+  scale: 1.0
+  model-engine-id: rpgroll_goblin_veta_arena

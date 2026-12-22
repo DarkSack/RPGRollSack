@@ -6,6 +6,7 @@ import com.sack.rpgroll.traders.model.ItemStackDef;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.reputation.Target;
+import com.sack.rpgroll.traders.trade.OfferState;
 import com.sack.rpgroll.traders.trade.OfferView;
 import com.sack.rpgroll.traders.trade.TradeNeed;
 import com.sack.rpgroll.util.ComponentUtils;
@@ -19,27 +20,38 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 /** Iconos y textos compartidos por los menús. */
-final class MenuIcons {
-
-    private static final DateTimeFormatter HOUR = DateTimeFormatter.ofPattern("HH:mm");
-    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM HH:mm");
+public final class MenuIcons {
 
     private MenuIcons() {
     }
 
-    /** La hora; con el día, si no es hoy. */
-    static String time(Instant when) {
-        ZonedDateTime at = when.atZone(ZoneId.systemDefault());
-        return (at.toLocalDate().equals(LocalDate.now(at.getZone())) ? HOUR : DAY).format(at);
+    /** «1 d 2 h», «3 h 20 min», «5 min» o «<1 min», hacia arriba: igual en los tres idiomas. */
+    static String span(Duration d) {
+        if (d.toSeconds() < 60) {
+            return "<1 min";
+        }
+        long minutes = (d.toSeconds() + 59) / 60;
+        long days = minutes / 1440;
+        long hours = minutes / 60 % 24;
+        String out = (days > 0 ? days + " d " : "") + (hours > 0 ? hours + " h " : "")
+                + (days == 0 && minutes % 60 > 0 ? minutes % 60 + " min" : "");
+        return out.trim();
+    }
+
+    /** Cuánto falta. No la hora: la del servidor no es la del jugador. */
+    public static String until(Instant when) {
+        return span(Duration.between(Instant.now(), when));
+    }
+
+    static String ago(long millis) {
+        return span(Duration.ofMillis(System.currentTimeMillis() - millis));
     }
 
     /**
@@ -60,13 +72,17 @@ final class MenuIcons {
         return PlainTextComponentSerializer.plainText().serialize(ComponentUtils.parse(name));
     }
 
-    static Component plain(Component c) {
+    public static Component plain(Component c) {
         return c.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
     }
 
     static ItemStack icon(Material material, Component name, List<Component> lore) {
         // El icono de un nivel lo escribe el admin, y hay materiales sin ítem (agua, fuego).
-        ItemStack item = ItemStack.of(material.isItem() ? material : Material.PAPER);
+        return named(ItemStack.of(material.isItem() ? material : Material.PAPER), name, lore);
+    }
+
+    /** {@code item} con otro nombre y otro lore. */
+    static ItemStack named(ItemStack item, Component name, List<Component> lore) {
         ItemMeta meta = item.getItemMeta();
         meta.displayName(plain(name));
         meta.lore(lore.stream().map(MenuIcons::plain).toList());
@@ -83,6 +99,56 @@ final class MenuIcons {
     static ItemStack offerItem(TradersServices s, TradeDef trade) {
         ItemStackDef shown = !trade.result().isEmpty() ? trade.result().get(0) : trade.costs().get(0);
         return s.items().create(shown.ref(), shown.amount()).orElseGet(() -> ItemStack.of(Material.BARRIER));
+    }
+
+    static Component name(TraderDef trader) {
+        return ComponentUtils.parse(trader.displayName());
+    }
+
+    /** Un comerciante en una lista: se le reconoce por lo primero que ofrece. */
+    static ItemStack trader(TradersServices s, TraderDef trader, List<Component> lore) {
+        ItemStack item = Stream.concat(s.registry().tradesOf(trader).stream(), s.registry().poolOf(trader).stream())
+                .findFirst().map(t -> offerItem(s, t)).orElse(null);
+        if (item == null) {
+            return icon(Material.PAPER, name(trader), lore);
+        }
+        item.setAmount(1);
+        return named(item, name(trader), lore);
+    }
+
+    /**
+     * Una oferta de {@code trader}, en gris si no se puede hacer.
+     *
+     * @param shop en su tienda: dice lo que queda y se puede pulsar para comprar; si no, para comparar
+     */
+    static ItemStack offer(TradersServices s, TraderDef trader, OfferView offer, boolean shop) {
+        List<Component> lore = new ArrayList<>(terms(s, offer, 1));
+        if (shop && offer.remaining() < Integer.MAX_VALUE && offer.state() == OfferState.AVAILABLE) {
+            lore.add(s.lang().component("shop.remaining", "count", offer.remaining()));
+        }
+        state(s, trader, offer, lore);
+        if (!shop) {
+            lore.add(s.lang().component("compare.click"));
+        } else if (offer.state() == OfferState.AVAILABLE) {
+            lore.add(s.lang().component("shop.click"));
+        }
+        ItemStack item = offerItem(s, offer.trade());
+        return offer.state() == OfferState.AVAILABLE ? withLore(item, lore)
+                : icon(Material.GRAY_DYE, item.effectiveName(), lore);
+    }
+
+    /** Por qué no se puede hacer ahora; nada si se puede. */
+    static void state(TradersServices s, TraderDef trader, OfferView offer, List<Component> lore) {
+        switch (offer.state()) {
+            case AVAILABLE -> {
+            }
+            case SOLD_OUT -> lore.add(offer.restockAt().isPresent()
+                    ? s.lang().component("shop.sold_out", "time", until(offer.restockAt().get()))
+                    : s.lang().component("shop.sold_out_never"));
+            case NO_CURRENCY -> lore.add(s.lang().component("shop.no_currency"));
+            case LOCKED -> offer.missing().forEach(need -> lore.add(need(s, trader, need)));
+            case BROKEN -> lore.add(s.lang().component("shop.broken"));
+        }
     }
 
     /** Qué se da, qué se recibe y el dinero, multiplicado por {@code times}. */
@@ -107,7 +173,7 @@ final class MenuIcons {
         }
         offer.special().ifPresent(special -> lore.add(s.lang().component(
                 trade.direction() == Direction.SELL_TO_PLAYER ? "shop.special" : "shop.special_sell",
-                "percent", Math.round(special.discount() * 100), "time", time(special.until()))));
+                "percent", Math.round(special.discount() * 100), "time", until(special.until()))));
         return lore;
     }
 
@@ -119,6 +185,7 @@ final class MenuIcons {
                     .map(f -> level(s, Target.faction(f.id()), need.detail()))
                     .orElseGet(() -> s.lang().component("shop.broken"));
             case PERMISSION -> s.lang().component("shop.needs_permission");
+            case ITEM -> s.lang().component("shop.needs_item", "item", name(s, ItemRef.parse(need.detail())));
             case CLOSED -> s.lang().component("shop.hostile");
         };
     }
@@ -127,6 +194,20 @@ final class MenuIcons {
     static Component level(TradersServices s, Target target, String id) {
         return s.reputation().named(id).map(l -> s.lang().component("shop.needs_reputation", "level", l.name(),
                 "target", s.name(target))).orElseGet(() -> s.lang().component("shop.broken"));
+    }
+
+    /** Una línea por pila: «- 16 × Pan». */
+    static Component line(TradersServices s, ItemStack stack) {
+        Component name = stack.effectiveName();
+        return s.lang().component("shop.line", "amount", stack.getAmount(), "item",
+                name == null ? stack.getType().name() : name);
+    }
+
+    static ItemStack glow(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        meta.setEnchantmentGlintOverride(true);
+        item.setItemMeta(meta);
+        return item;
     }
 
     /** Añade líneas tras el lore que ya tenga el ítem (la rareza de RPGRoll-Items, por ejemplo). */

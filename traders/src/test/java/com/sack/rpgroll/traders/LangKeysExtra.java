@@ -16,6 +16,7 @@ final class LangKeysExtra {
     static final Set<String> KEYS = new TreeSet<>();
 
     static {
+        KEYS.addAll(Set.of("prompt.footer", "prompt.cancel_keyword", "prompt.cancelled")); // los usa ChatPromptManager
         for (TradeOutcome o : TradeOutcome.values()) {
             KEYS.add("outcome." + o.name().toLowerCase(Locale.ROOT));
         }

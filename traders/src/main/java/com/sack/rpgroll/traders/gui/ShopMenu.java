@@ -10,7 +10,6 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +22,7 @@ public final class ShopMenu extends InventoryGUI {
     static final int PREVIOUS = 45;
     static final int BOARD = 47;
     static final int CLOSE = 49;
+    static final int TALK = 51;
     static final int NEXT = 53;
 
     private final TradersServices s;
@@ -50,7 +50,7 @@ public final class ShopMenu extends InventoryGUI {
         offers = s.engine().offers(s.customer(player, visit.trader()), visit);
         int from = Math.min(page, pages() - 1) * PAGE;
         for (int i = 0; i < PAGE && from + i < offers.size(); i++) {
-            setItem(i, icon(offers.get(from + i)));
+            setItem(i, MenuIcons.offer(s, visit.trader(), offers.get(from + i), true));
         }
         if (from > 0) {
             setItem(PREVIOUS, TradersMenus.arrow(
@@ -64,34 +64,17 @@ public final class ShopMenu extends InventoryGUI {
             setItem(BOARD, TradersMenus.arrow(MenuIcons.icon(Material.PAPER,
                     s.lang().component("shop.board", "board", board.name()), List.of()), TradersMenus.BOARD));
         }
+        if (!visit.trader().talk().isEmpty()) {
+            setItem(TALK, TradersMenus.arrow(MenuIcons.icon(Material.OAK_SIGN, s.lang().component("shop.talk"), List.of()),
+                    TradersMenus.TALK));
+        }
         List<Component> about = new ArrayList<>();
         about.add(s.lang().component("shop.reputation", "level", s.reputation().level(player.getUniqueId(),
                 Target.trader(visit.trader().id())).name()));
         s.schedule().rotatesAt(visit.trader()).ifPresent(at ->
-                about.add(s.lang().component("shop.rotates", "time", MenuIcons.time(at))));
+                about.add(s.lang().component("shop.rotates", "time", MenuIcons.until(at))));
         setItem(CLOSE, TradersMenus.skin().button(
                 MenuIcons.icon(Material.BARRIER, s.lang().component("shop.back"), about)));
-    }
-
-    private ItemStack icon(OfferView offer) {
-        List<Component> lore = new ArrayList<>(MenuIcons.terms(s, offer, 1));
-        if (offer.remaining() < Integer.MAX_VALUE && offer.state() == OfferState.AVAILABLE) {
-            lore.add(s.lang().component("shop.remaining", "count", offer.remaining()));
-        }
-        switch (offer.state()) {
-            case AVAILABLE -> lore.add(s.lang().component("shop.click"));
-            case SOLD_OUT -> lore.add(offer.restockAt().isPresent()
-                    ? s.lang().component("shop.sold_out", "time", MenuIcons.time(offer.restockAt().get()))
-                    : s.lang().component("shop.sold_out_never"));
-            case NO_CURRENCY -> lore.add(s.lang().component("shop.no_currency"));
-            case LOCKED -> offer.missing().forEach(need -> lore.add(MenuIcons.need(s, visit.trader(), need)));
-            case BROKEN -> lore.add(s.lang().component("shop.broken"));
-        }
-        ItemStack item = MenuIcons.offerItem(s, offer.trade());
-        if (offer.state() != OfferState.AVAILABLE) {
-            return MenuIcons.icon(Material.GRAY_DYE, item.effectiveName(), lore);
-        }
-        return MenuIcons.withLore(item, lore);
     }
 
     @Override
@@ -112,6 +95,8 @@ public final class ShopMenu extends InventoryGUI {
             new ShopMenu(player, s, visit, page + 1).open();
         } else if (slot == BOARD && board != null) {
             new BoardMenu(player, s, board, visit).open();
+        } else if (slot == TALK && !visit.trader().talk().isEmpty()) {
+            new TalkMenu(player, s, visit).open();
         } else if (slot == CLOSE) {
             close();
         }

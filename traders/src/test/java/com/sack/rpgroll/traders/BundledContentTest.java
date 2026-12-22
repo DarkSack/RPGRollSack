@@ -3,6 +3,9 @@ package com.sack.rpgroll.traders;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sack.rpgroll.traders.pricing.Customer;
+import com.sack.rpgroll.traders.model.TraderVisit;
+import com.sack.rpgroll.traders.registry.OwnItemSettings;
 import com.sack.rpgroll.mobs.core.MobDefinition;
 import com.sack.rpgroll.mobs.core.MobParser;
 import com.sack.rpgroll.traders.contract.BoardDef;
@@ -11,6 +14,8 @@ import com.sack.rpgroll.traders.contract.Slot;
 import com.sack.rpgroll.traders.fakes.Shop;
 import com.sack.rpgroll.traders.model.BodyDef;
 import com.sack.rpgroll.traders.model.Direction;
+import com.sack.rpgroll.traders.item.OwnItems;
+import com.sack.rpgroll.traders.model.ItemRef;
 import com.sack.rpgroll.traders.model.Requirement;
 import com.sack.rpgroll.traders.model.SpawnConditions;
 import com.sack.rpgroll.traders.model.TradeDef;
@@ -22,6 +27,10 @@ import com.sack.rpgroll.traders.registry.TraderParser;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
+import java.util.UUID;
+import java.util.ArrayList;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
@@ -109,9 +118,9 @@ class BundledContentTest {
             var t = new TraderParser().parse(yaml(p));
             if (!p.getFileName().toString().startsWith("_")) {
                 assertEquals(p.getFileName().toString(), t.id() + ".yml");
-                if (t.body().kind() == BodyDef.Kind.MOBS) {
-                    assertTrue(bodies.contains(t.body().value()), t.id() + " " + t.body());
-                }
+                Stream.concat(Stream.of(t.body()), t.biomeBodies().values().stream())
+                        .filter(b -> b.kind() == BodyDef.Kind.MOBS)
+                        .forEach(b -> assertTrue(bodies.contains(b.value()), t.id() + " " + b));
                 assertTrue(trades.containsAll(t.tradeIds()), t.id() + " " + t.tradeIds());
                 if (t.rotation() != null) {
                     assertTrue(trades.containsAll(t.rotation().pool()), t.id() + " " + t.rotation());
@@ -204,9 +213,80 @@ class BundledContentTest {
     @Test
     void theReferencesShowReputation() throws Exception {
         TradeDef trade = new TradeParser().parse(yaml(RESOURCES.resolve("trades/_reference_full.yml")));
-        assertEquals(new Requirement("neutral", "known", "mi.permiso"), trade.requires());
+        assertEquals(new Requirement("neutral", "known", "mi.permiso",
+                ItemRef.parse("traders:sello_gremio")), trade.requires());
         assertEquals(Map.of("blacksmith", -2.0), trade.reputation());
         assertEquals(new SpawnConditions.FactionNeed("gremio_subterraneo", "known"), new TraderParser()
                 .parse(yaml(RESOURCES.resolve("traders/_reference_full.yml"))).spawn().conditions().factionNeed());
+    }
+
+    /** Sin su dibujo, un objeto propio se vería como el material del que está hecho. */
+    @Test
+    void everyOwnItemIsDrawn() throws Exception {
+        Set<String> ids = new HashSet<>(yaml(RESOURCES.resolve("items.yml")).getConfigurationSection("items").getKeys(false));
+        ids.add(OwnItems.CONTRACT_ID);
+        Path pack = RESOURCES.resolve("resourcepack/assets/rpgroll_traders");
+        for (String id : ids) {
+            assertTrue(Files.exists(pack.resolve("items/" + id + ".json")), id);
+            assertTrue(Files.exists(pack.resolve("models/" + id + ".json")), id);
+            assertTrue(Files.exists(pack.resolve("textures/item/" + id + ".png")), id);
+        }
+    }
+
+    /** Un objeto propio mal escrito dejaría el intercambio roto, o un premio sin dar. */
+    @Test
+    void everyOwnItemNamedExists() throws Exception {
+        Set<String> ids = yaml(RESOURCES.resolve("items.yml")).getConfigurationSection("items").getKeys(false);
+        Set<String> named = new HashSet<>();
+        List<Path> all = new ArrayList<>(List.of(RESOURCES.resolve("items.yml"), RESOURCES.resolve("contracts.yml")));
+        all.addAll(files("traders"));
+        all.addAll(files("trades"));
+        for (Path p : all) {
+            Matcher m = Pattern.compile("\"traders:([^\"<]+)\"").matcher(Files.readString(p));
+            while (m.find()) {
+                assertTrue(ids.contains(m.group(1)), p + " " + m.group());
+                named.add(m.group(1));
+            }
+        }
+        // Lo que no se fabrica tiene que salir de alguna parte.
+        assertTrue(named.containsAll(Set.of("moneda_cobre", "moneda_plata", "moneda_oro", "sello_gremio", "cupon", "mapa",
+                "bolsa")), named.toString());
+    }
+
+    /** El buscador de arbitraje no ve los sorteos: lo que sale de una bolsa no puede tener comprador. */
+    @Test
+    void nobodyBuysWhatABagGives() throws Exception {
+        Set<ItemRef> prizes = new HashSet<>();
+        OwnItemSettings.parse(yaml(RESOURCES.resolve("items.yml")), m -> true, m -> true, p -> { }).items().values()
+                .forEach(d -> d.loot().forEach(l -> prizes.add(l.item())));
+        assertEquals(3, prizes.size());
+        Shop shop = new Shop();
+        for (var trader : shop.registry.traders()) {
+            for (TradeDef t : Stream.concat(shop.registry.tradesOf(trader).stream(), shop.registry.poolOf(trader).stream()).toList()) {
+                assertTrue(t.costs().stream().noneMatch(c -> prizes.contains(c.ref())), t.id());
+            }
+        }
+    }
+
+    /** Valen siempre lo mismo: con el mejor trato, vendiendo miles y sin stock. */
+    @Test
+    void theCoinsHaveAFixedValue() {
+        Shop shop = new Shop();
+        var visit = new TraderVisit(shop.registry.trader("blacksmith").orElseThrow(), null);
+        Map.of("cobre", 1.0, "plata", 10.0, "oro", 100.0).forEach((coin, value) -> {
+            TradeDef trade = shop.registry.trade("blacksmith_coin_" + coin).orElseThrow();
+            for (double discount : new double[]{-1, 0, 0.4}) {
+                Customer who = new Customer(UUID.randomUUID(), discount, null);
+                assertEquals(value, shop.pricing.price(visit, trade, who).orElseThrow(), coin);
+            }
+            shop.pricing.record(visit.trader(), trade, 5000);
+            shop.clock.advance(java.time.Duration.ofHours(6));
+            assertEquals(value, shop.pricing.price(visit, trade, new Customer(UUID.randomUUID(), 0, null)).orElseThrow(), coin);
+        });
+    }
+
+    @Test
+    void everyoneHasSomethingToSay() {
+        new Shop().registry.traders().forEach(t -> assertTrue(t.talk().size() >= 2, t.id()));
     }
 }

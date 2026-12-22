@@ -1,5 +1,6 @@
 package com.sack.rpgroll.traders.fakes;
 
+import com.sack.rpgroll.traders.item.OwnItems;
 import com.sack.rpgroll.traders.item.TradeInventory;
 import com.sack.rpgroll.traders.model.ItemRef;
 import com.sack.rpgroll.traders.model.ItemStackDef;
@@ -12,7 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** Inventario contado por {@code tipo:id}; solo ítems vanilla. */
+/** Inventario contado por {@code tipo:id}; ítems vanilla y objetos propios. */
 public final class FakeInventory implements TradeInventory {
 
     public final Map<String, Integer> counts = new TreeMap<>();
@@ -32,7 +33,7 @@ public final class FakeInventory implements TradeInventory {
     }
 
     static String key(ItemStack s) {
-        return "minecraft:" + s.getType().name().toLowerCase(Locale.ROOT);
+        return OwnItems.id(s).isPresent() ? "traders:" + OwnItems.id(s).get() : "minecraft:" + s.getType().name().toLowerCase(Locale.ROOT);
     }
 
     @Override
@@ -50,7 +51,7 @@ public final class FakeInventory implements TradeInventory {
         int have = count(ref);
         int n = Math.min(have, amount);
         counts.put(ref.toString(), have - n);
-        return n == 0 ? List.of() : List.of(Stacks.plain(Material.valueOf(ref.id().toUpperCase(Locale.ROOT)), n));
+        return n == 0 ? List.of() : List.of(ref.type().equals("traders") ? Stacks.own(Material.PAPER, ref.id(), n) : Stacks.plain(Material.valueOf(ref.id().toUpperCase(Locale.ROOT)), n));
     }
 
     @Override

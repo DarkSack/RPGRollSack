@@ -5,6 +5,10 @@
 # Id único, en minúsculas. Es el que usa /rpgtraders open <id>.
 id: ejemplo_completo
 
+# false = apagado: ni atiende ni aparece, y los que haya puestos dejan de verse (opcional). Es lo que hacen el botón de apagar
+# de /rpgtraders admin y /rpgtraders remove <id>.
+enabled: true
+
 # Nombre que se ve en el menú. Admite colores con &.
 display-name: "&6Comerciante de ejemplo"
 
@@ -56,6 +60,12 @@ rotation:
 # pueden compartir el mismo, y las entregas de un tablero se hacen en ese tablero, lo abra quien lo abra.
 board: campo
 
+# Lo que se le puede preguntar (opcional), hasta 7 cosas. Añade el botón «Hablar» a su tienda. Contesta una de las frases de
+# say, al azar; {player} es el nombre del jugador. Para partir una respuesta en varias líneas, usa | de YAML.
+talk:
+  - ask: "¿De dónde sacas el mineral?"
+    say: ["&7De donde no llega la luz, {player}.", "&7Si te lo digo, tengo que enterrarte."]
+
 # Cómo se ve en el mundo:
 #   villager:<profesión>  un aldeano (none, farmer, toolsmith, mason, librarian...)
 #   wandering             el comerciante errante
@@ -64,6 +74,10 @@ board: campo
 #                         el modelo, además, FreeMinecraftModels)
 #   npc:<id>              nada: lo abre un NPC de RPGRoll-NPCs con COMMAND: rpgtraders open <id> {player}
 body: "skin:ejemplo"
+# Otro cuerpo si aparece en ciertos biomas (opcional). Vale todo lo de arriba menos npc:.
+body-by-biome:
+  desert: "villager:mason"
+  minecraft:snowy_plains: "villager:fisherman"
 # El que se usa si el de arriba no se puede poner. Sin esta línea, un aldeano sin oficio.
 fallback-body: "villager:toolsmith"
 

@@ -16,11 +16,15 @@ public abstract class InventoryGUI {
     protected final Player player;
     protected final Inventory inventory;
 
+    /** El skin del jar que a este jugador le falta, o null: con él, el menú sale como un cofre normal. */
+    private final MenuSkin missing;
+
     private boolean selectionMade = false;
 
     public InventoryGUI(Player player, Component title, int size) {
         this.player = player;
-        this.inventory = Bukkit.createInventory(null, size, title);
+        this.missing = MenuSkin.missing(player, title);
+        this.inventory = Bukkit.createInventory(null, size, missing == null ? title : MenuBackground.plain(title));
     }
 
     public abstract void build();
@@ -83,7 +87,13 @@ public abstract class InventoryGUI {
     }
 
     protected void setItem(int slot, ItemStack item) {
-        inventory.setItem(slot, item);
+        inventory.setItem(slot, missing == null ? item : missing.plain(item));
+    }
+
+    protected void fill(ItemStack item) {
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            setItem(slot, item);
+        }
     }
 
     protected void clear() {

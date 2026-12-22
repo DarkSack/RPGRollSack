@@ -5,6 +5,7 @@ commands:
     subcommands:
       menu: {es: menu, pt: menu}
       history: {es: historial, pt: historico}
+      catalog: {es: catalogo, pt: catalogo}
       contracts: {es: encargos, pt: encomendas}
       reputation: {es: reputacion, pt: reputacao}
       open: {es: abrir, pt: abrir}
@@ -14,4 +15,8 @@ commands:
       restock: {es: reponer, pt: repor}
       audit: {es: auditar, pt: auditar}
       setreputation: {es: ponerreputacion, pt: definirreputacao}
+      admin: {es: administrar, pt: administrar}
+      create: {es: crear, pt: criar}
+      edit: {es: editar, pt: editar}
+      remove: {es: apagar, pt: desligar}
       reload: {es: recargar, pt: recarregar}

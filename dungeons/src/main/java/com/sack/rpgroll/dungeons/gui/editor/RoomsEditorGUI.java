@@ -5,6 +5,7 @@ import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.dungeons.core.DungeonPoint;
 import com.sack.rpgroll.dungeons.core.DungeonRoom;
+import com.sack.rpgroll.dungeons.gui.DungeonsMenus;
 import com.sack.rpgroll.util.ComponentUtils;
 
 import net.kyori.adventure.text.Component;
@@ -26,11 +27,12 @@ import java.util.Map;
  */
 public class RoomsEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int ADD_SLOT = 40;
-    private static final int MOVE_UP_SLOT = 42;
-    private static final int MOVE_DOWN_SLOT = 43;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "rooms";
+    static final int SIZE = 45;
+    static final int ADD_SLOT = 40;
+    static final int MOVE_UP_SLOT = 42;
+    static final int MOVE_DOWN_SLOT = 43;
+    static final int BACK_SLOT = 44;
 
     private final DungeonEditorSession session;
     private final Runnable onBack;
@@ -38,8 +40,8 @@ public class RoomsEditorGUI extends InventoryGUI {
     private int selectedIndex = -1;
 
     public RoomsEditorGUI(Player player, DungeonEditorSession session, Runnable onBack) {
-        super(player, ComponentUtils.parse(session.chatPromptManager.lang()
-                .raw("gui.editor.rooms.title", "id", session.original.id())), SIZE);
+        super(player, DungeonsMenus.title(ID, ComponentUtils.parse(session.chatPromptManager.lang()
+                .raw("gui.editor.rooms.title", "id", session.original.id()))), SIZE);
         this.session = session;
         this.onBack = onBack;
         this.lang = session.chatPromptManager.lang();
@@ -51,7 +53,7 @@ public class RoomsEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, DungeonsMenus.filler());
         }
 
         List<DungeonRoom> rooms = session.rooms;
@@ -75,20 +77,20 @@ public class RoomsEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, DungeonsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.rooms.add")))
-                .build());
+                .build()));
 
-        setItem(MOVE_UP_SLOT, new ItemBuilder(Material.ARROW)
+        setItem(MOVE_UP_SLOT, DungeonsMenus.button(new ItemBuilder(Material.ARROW)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.rooms.move_up")))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.rooms.move_hint")))
-                .build());
+                .build()));
 
-        setItem(MOVE_DOWN_SLOT, new ItemBuilder(Material.ARROW)
+        setItem(MOVE_DOWN_SLOT, DungeonsMenus.button(new ItemBuilder(Material.ARROW)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.rooms.move_down")))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, DungeonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     private Material iconFor(DungeonRoom room) {

@@ -26,11 +26,12 @@ import java.util.List;
  */
 public class StructureLibraryGUI extends PaginatedGUI {
 
-    private static final int SIZE = 54;
-    private static final int CONTENT_SLOTS = 36;
+    static final String ID = "structures";
+    static final int SIZE = 54;
+    static final int CONTENT_SLOTS = 36;
 
     private static final int PREV_SLOT = 45;
-    private static final int BACK_SLOT = 49;
+    static final int BACK_SLOT = 49;
     private static final int NEXT_SLOT = 53;
 
     private final StructureLibrary library;
@@ -41,7 +42,8 @@ public class StructureLibraryGUI extends PaginatedGUI {
 
     public StructureLibraryGUI(Player player, StructureLibrary library, StructurePasteEngine pasteEngine,
             LangManager lang) {
-        super(player, ComponentUtils.parse(lang.raw("gui.structurelibrary.title")), SIZE, CONTENT_SLOTS);
+        super(player, DungeonsMenus.title(ID, ComponentUtils.parse(lang.raw("gui.structurelibrary.title"))),
+                SIZE, CONTENT_SLOTS);
         this.library = library;
         this.pasteEngine = pasteEngine;
         this.lang = lang;
@@ -86,18 +88,20 @@ public class StructureLibraryGUI extends PaginatedGUI {
     protected void renderExtras() {
 
         setItem(PREV_SLOT, hasPreviousPage()
-                ? new ItemBuilder(Material.ARROW).setName(ComponentUtils.parse(lang.raw("gui.common.previous"))).build()
-                : ItemBuilder.createFiller());
+                ? DungeonsMenus.arrow(new ItemBuilder(Material.ARROW)
+                        .setName(ComponentUtils.parse(lang.raw("gui.common.previous"))).build(), DungeonsMenus.PREVIOUS)
+                : DungeonsMenus.filler());
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.close")));
+        setItem(BACK_SLOT, DungeonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.close"))));
 
         setItem(NEXT_SLOT, hasNextPage()
-                ? new ItemBuilder(Material.ARROW).setName(ComponentUtils.parse(lang.raw("gui.common.next"))).build()
-                : ItemBuilder.createFiller());
+                ? DungeonsMenus.arrow(new ItemBuilder(Material.ARROW)
+                        .setName(ComponentUtils.parse(lang.raw("gui.common.next"))).build(), DungeonsMenus.NEXT)
+                : DungeonsMenus.filler());
 
         for (int slot = CONTENT_SLOTS; slot < SIZE; slot++) {
             if (slot != PREV_SLOT && slot != BACK_SLOT && slot != NEXT_SLOT) {
-                setItem(slot, ItemBuilder.createFiller());
+                setItem(slot, DungeonsMenus.filler());
             }
         }
     }

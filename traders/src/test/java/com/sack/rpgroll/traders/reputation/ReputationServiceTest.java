@@ -199,6 +199,23 @@ class ReputationServiceTest {
         assertEquals(0, shop.store.reputation.get(ANA + "|trader:cave_goblin").dayGain());
     }
 
+    /** Haber entrado a la tienda es conocerlo; que suene su nombre en un encargo, no. */
+    @Test
+    void theKnownOnesAreTheVisitedOnes() {
+        shop.reputationSettings = Settings.reputation("sources: { daily-greeting: 0 }");
+        service.greeted(ANA, goblin);
+        service.greeted(ANA, goblin);
+        service.grant(ANA, Target.trader("farmer"), 10);
+        assertEquals(List.of(goblin), service.known(ANA));
+        assertEquals(0, service.points(ANA, GOBLIN));
+        ReputationService again = shop.newReputation();
+        again.load();
+        assertEquals(List.of(goblin), again.known(ANA));
+        shop.store.reputation.put("x", new com.sack.rpgroll.traders.storage.ReputationRow(ANA, "trader:retirado", 0, 0, 0, 0, 5));
+        again.load();
+        assertEquals(List.of(goblin), again.known(ANA));
+    }
+
     @Test
     void settingDoesNotSpreadToTheFaction() {
         service.set(ANA, GOBLIN, 300);

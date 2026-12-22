@@ -1,6 +1,6 @@
 # RPGRoll-Traders: cómo retomar el trabajo
 
-Punto de entrada para una sesión nueva. Actualizado el 2026-12-20. Si algo de aquí no cuadra con `git log`, manda git.
+Punto de entrada para una sesión nueva. Actualizado el 2026-12-21. Si algo de aquí no cuadra con `git log`, manda git.
 
 ## Dónde está
 
@@ -11,27 +11,46 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-20. Si algo de a
 | 4, stock, precios y arbitraje | 0.3.0 | Hecha, en `main` y GitHub; banco y cliente bien (`docs/traders/QA-fase4.md`) |
 | 5, reputación y facciones | 0.4.0 | Hecha, en `main` y GitHub; banco (`docs/traders/QA-fase5.md`) y cliente bien |
 | 6, contratos y tableros | 0.5.0 | Hecha, en `main` y GitHub (`a77d7c33`; arreglos del cliente, `4f36f754`); banco y cliente bien (`docs/traders/QA-fase6.md`) |
-| 7 a 9 | 0.6 a 1.0 | Solo en la spec (§17) |
+| 7, objetos, modelos y menús | 0.6.0 y 0.6.1 | Hecha (`ecd8bb77` a `07ffe185`); banco y cliente bien (`docs/traders/QA-fase7.md`) |
+| 8 y 9 | 0.7 a 1.0 | Solo en la spec (§17) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
 
 ## Siguiente paso
 
-Cada cosa con su OK de Sack:
+La fase 8 (0.7.0, spec §17): Dungeons, Structures, Seasons, PlaceholderAPI, ItemsAdder/Oraxen/Nexo y puestos de jugador, con
+los tres objetos que quedaron para ella (puesto comercial, cofre comercial y licencia). Sack la pidió el 2026-12-21. Falta su
+plan. El evento de Dungeons (§12) toca otro módulo: su commit y su versión piden su propio OK.
 
-- Escribir el plan de la fase 7 (spec, §17).
+**Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Están todas las de la spec (§11.3). Detalles por pulir: final de
+`QA-fase4.md`.
 
-**Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Hoy hay ocho: tienda, confirmación, principal, buzón,
-reputación, tablero, encargos y encargo. De la lista de la spec (§11.3) faltan comparación de precios, historial en cofre,
-desbloqueados, diálogo, editor de admin y monitor económico (fase 7). Detalles por pulir: final de `QA-fase4.md`.
-
-«Hacer» una GUI incluye dibujar su fondo. Los ocho menús lo tienen (vista previa en
+«Hacer» una GUI incluye dibujar su fondo. Los diecinueve menús lo tienen (vista previa en
 `docs/traders/arte/menus.png`): los genera `tools/traders/menus.py`, viajan en el jar (`resourcepack/`, namespace
-`rpgroll_traders`) y `menus.pack: auto` los usa si está SackResourcePack. Cada menú nuevo necesita su entrada en
+`rpgroll_traders`) y `menus.pack: auto` los usa para quien tiene cargado el paquete de SackResourcePack. Cada menú nuevo necesita su entrada en
 `MENUS`, su `ID` y su línea en `MenuArtTest`, que compara las casillas pintadas con las de Java. Vistos en
-el cliente 26.3: los cuatro primeros en `QA-fase4.md`; el de reputación y los tres de encargos, en `QA-fase6.md`.
+el cliente 26.3: todos, el 2026-12-21 (`QA-fase7.md`).
 
 Que exista este archivo no es permiso para compilar ni subir nada.
+
+## Fase 7: lo que se decidió al programar
+
+Además de las quince decisiones del plan:
+
+- Un objeto propio lleva su marca en el PDC: cambiar su nombre, material o modelo en `items.yml` no estropea los repartidos.
+- Un intercambio que pide un objeto que no existe avisa la primera vez que se mira, no al cargar: otros módulos registran sus
+  ítems después.
+- El tablero de bloque se abre aunque una protección niegue el clic. Los demás objetos hechos de un bloque no se pueden poner.
+- El mapa señala también a los «uncommon»: de fábrica no hay ninguno más raro en el mundo normal.
+- El editor guarda con el mismo parser que carga: si algo no vale, no toca el archivo y dice qué es. Conserva los comentarios.
+  Recarga solo comerciantes, intercambios y facciones, y busca arbitraje 30 s después del último cambio.
+- Cambiar un precio ensancha sus límites si se sale; uno fijo (mínimo igual a máximo) sigue fijo. 0 quita el dinero.
+- Un comerciante apagado no se ve, no aparece y deja de vender en las tiendas que ya estén abiertas.
+- El monitor suma todo el diario de los últimos 7 días sin índice propio: con 100 000 filas tarda alrededor de 1 s, sin parar el
+  servidor.
+- En los `lang/`, `on` y `off` no valen como clave: YAML los lee como verdadero y falso.
+
+Por pulir: cada cambio del editor rehace los cuerpos de todos los comerciantes puestos, que parpadean un instante.
 
 ## Fase 6: lo que se decidió al programar
 
@@ -85,7 +104,7 @@ Buscar arbitraje ocupa el hilo principal unos 100 ms al arrancar y en cada `relo
 ## Dónde y cómo trabajar
 
 - Worktree `E:\Dev\scratchpad\rpgroll-traders`, rama `traders`. Nunca en `E:\Dev\RPGRoll` (es `main`).
-- Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-20: 637 del módulo y 4975 de todo el repositorio.
+- Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-21: 837 del módulo y 5276 de todo el repositorio.
 - Jar de desarrollo, con OK: `./gradlew :traders:assemble -Prpgroll.dev=true --offline -q`. Sale en `traders/build/libs/`.
   Se salta la licencia: nunca a producción ni a la tienda.
 - Todo en español. Sin subagentes. Sin líneas de atribución en los commits.
@@ -111,6 +130,7 @@ node scripts/qa3.js poner modelo                # fase 3
 node scripts/qa4.js pon global rotacion quita   # fase 4
 node scripts/qa5.js pon precios hostil quita    # fase 5; `enlace` pide RPGRoll, Ascension y Quests
 node scripts/qa6.js pon cumple+lleno quita      # fase 6; pide Quests (sin el núcleo). `a+b` = a la vez
+node scripts/qa7.js pon menus editor quita      # fase 7; pide Quests y Mobs
 node -e "require('./scripts/lib').stopClean().then(()=>process.exit(0))"
 docker stop traders-qa-maria
 ```
@@ -123,6 +143,11 @@ docker stop traders-qa-maria
 - `scripts/tanda6.sh` es la tanda completa; empieza con MariaDB, Quests puesto y `qa6.js pon` hecho. Antes de `qa5.js gana`
   hay que vaciar `reputation`, o la jugadora no empieza de cero.
 - `qa4.js limites` solo pasa una vez al día por base: los límites diarios y los `UNIQUE` se guardan.
+- `lib.js` `start()` espera un «Done» nuevo: llamarlo solo con el contenedor apagado.
+- Cada guion deja filas (reputación, demanda, buzón, comerciantes puestos) que hacen fallar al siguiente: vaciar esas tablas
+  entre tandas. `scripts/compara-jar.py` dice qué YAML del banco no son los del jar.
+- Si la PC se reinicia de golpe, buscar archivos llenos de ceros antes de arrancar. Sin `.rpgroll/recursos.properties` el plugin
+  toma los YAML por editados y no los actualiza.
 - El jar se copia a `server/plugins/`. Los YAML y `lang/` extraídos se actualizan solos si nadie los ha tocado.
 - Las claves están en `rcon.txt`, `maria.txt` y la configuración: no mostrarlas ni subirlas.
 - `spark profiler` sube el perfil a una web pública. Para medir, `/tick query`.
@@ -132,6 +157,10 @@ docker stop traders-qa-maria
 `CONT=traders-qa263 GAME_PORT=25753 RCON_PORT=25754 SERVIDOR=server263`, arrancarlo con `lib.js` y montar la escena con
 `node scripts/cliente4.js escena` cuando Sack esté dentro. Para las fases 5 y 6, `scripts/cliente6.js`: `prepara` con el
 servidor parado, y `mundo` y `jugador` después; `bash scripts/r6.sh "orden"` manda órdenes sueltas. Ya lleva Quests. Lleva SackResourcePack con el paquete en el puerto 25755. En el launcher, perfil «Banco 26.3».
+
+**Cliente aparte, sin ocupar el de Sack:** `scripts/cliente.ps1 abrir | pasos … | cerrar`. Abre otro Minecraft 26.3 en
+`traders-qa\cliente`, con el jugador `QaVista` y sin cuenta, y le manda teclas y clics solo a su ventana. Tiene que estar al
+frente; si otra la tapa, se para. `JUGADOR=QaVista node scripts/cliente7.js jugador` le da lo de la fase 7.
 
 **Con modelos de FreeMinecraftModels:** banco `E:\Dev\scratchpad\mobs-overhaul-qa`, contenedor `mobs-overhaul-qa263`, en
 `127.0.0.1:25733`. Lo usa la sesión de Mobs: si está encendido, no tocarlo.

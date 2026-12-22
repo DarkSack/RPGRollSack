@@ -132,7 +132,7 @@ class TradeEngineTest {
 
     @Test
     void aLevelOpensATrade() {
-        shop.put(asking(new Requirement("neutral", null, null), TradeKind.REPEATABLE));
+        shop.put(asking(new Requirement("neutral", null, null, null), TradeKind.REPEATABLE));
         OfferView offer = offers(new FakeCurrency(), "cave_goblin").get(0);
         assertEquals(OfferState.LOCKED, offer.state());
         assertEquals(List.of(new TradeNeed(TradeNeed.Kind.REPUTATION, "neutral")), offer.missing());
@@ -144,7 +144,7 @@ class TradeEngineTest {
 
     @Test
     void theFactionAndThePermissionCountToo() {
-        TradeDef t = asking(new Requirement(null, "known", "vip"), TradeKind.REPEATABLE);
+        TradeDef t = asking(new Requirement(null, "known", "vip", null), TradeKind.REPEATABLE);
         shop.put(t);
         assertEquals(List.of(new TradeNeed(TradeNeed.Kind.FACTION_REPUTATION, "known"),
                         new TradeNeed(TradeNeed.Kind.PERMISSION, "vip")),
@@ -156,10 +156,25 @@ class TradeEngineTest {
         assertEquals(1, shop.engine(new FakeCurrency()).missing(visit("blacksmith"), t, player).size());
     }
 
+    @Test
+    void anItemThatMustBeCarried() {
+        ItemRef seal = ItemRef.parse("traders:sello_gremio");
+        shop.put(asking(new Requirement(null, null, null, seal), TradeKind.REPEATABLE));
+        OfferView offer = offers(new FakeCurrency(), "cave_goblin").get(0);
+        assertEquals(OfferState.LOCKED, offer.state());
+        assertEquals(List.of(new TradeNeed(TradeNeed.Kind.ITEM, "traders:sello_gremio")), offer.missing());
+        shop.carried.add("traders:sello_gremio");
+        assertEquals(OfferState.AVAILABLE, offers(new FakeCurrency(), "cave_goblin").get(0).state());
+        // Quitado de items.yml: uno que quede por ahí ya no abre nada.
+        shop.carried.add("traders:no_existe");
+        shop.put(asking(new Requirement(null, null, null, ItemRef.parse("traders:no_existe")), TradeKind.REPEATABLE));
+        assertEquals(OfferState.LOCKED, offers(new FakeCurrency(), "cave_goblin").get(0).state());
+    }
+
     /** Borrar un nivel de reputation.yml no abre a todos lo que lo pedía. */
     @Test
     void aLevelThatDoesNotExistLocksForEveryone() {
-        shop.put(asking(new Requirement("borrado", null, null), TradeKind.REPEATABLE));
+        shop.put(asking(new Requirement("borrado", null, null, null), TradeKind.REPEATABLE));
         shop.reputation.set(player, GOBLIN, 10_000);
         assertEquals(OfferState.LOCKED, offers(new FakeCurrency(), "cave_goblin").get(0).state());
     }
@@ -170,7 +185,7 @@ class TradeEngineTest {
 
     @Test
     void unlockableIsHiddenUntilItIsMet() {
-        shop.put(asking(new Requirement("neutral", null, null), TradeKind.UNLOCKABLE));
+        shop.put(asking(new Requirement("neutral", null, null, null), TradeKind.UNLOCKABLE));
         assertFalse(offersIron());
         shop.reputation.set(player, GOBLIN, 50);
         assertTrue(offersIron());
@@ -181,7 +196,7 @@ class TradeEngineTest {
 
     @Test
     void lockedBeatsSoldOut() {
-        shop.put(asking(new Requirement("neutral", null, null), TradeKind.REPEATABLE));
+        shop.put(asking(new Requirement("neutral", null, null, null), TradeKind.REPEATABLE));
         shop.stock.consume(visit("cave_goblin"), shop.registry.trade("cave_goblin_iron").orElseThrow(), player, 5);
         assertEquals(OfferState.LOCKED, offers(new FakeCurrency(), "cave_goblin").get(0).state());
     }
@@ -191,7 +206,7 @@ class TradeEngineTest {
         TradeDef broken = new TradeDef("broken", Direction.SELL_TO_PLAYER,
                 List.of(new ItemStackDef(ItemRef.parse("dirt"), 1)),
                 List.of(new ItemStackDef(ItemRef.parse("mueble:no_existe"), 1)), 0, "common", TradeKind.REPEATABLE,
-                null, null, null, new Requirement("neutral", null, null), Map.of());
+                null, null, null, new Requirement("neutral", null, null, null), Map.of());
         shop.put(broken).put(rotating(broken));
         assertEquals(OfferState.BROKEN, offers(new FakeCurrency(), "x").get(0).state());
     }

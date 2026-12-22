@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BiPredicate;
 
 /** {@link SpawnWorld} sobre el servidor de verdad. */
 public final class BukkitSpawnWorld implements SpawnWorld {
@@ -32,13 +33,16 @@ public final class BukkitSpawnWorld implements SpawnWorld {
     private final Bodies bodies;
     private final LangManager lang;
     private final ReputationService reputation;
+    private final BiPredicate<Location, Integer> camp;
     /** Por referencia y no por {@code Bukkit.getEntity}, que no encuentra las de chunks a medio descargar. */
     private final Map<UUID, LivingEntity> entities = new HashMap<>();
 
-    public BukkitSpawnWorld(Bodies bodies, LangManager lang, ReputationService reputation) {
+    /** @param camp ¿hay un campamento encendido a esos bloques de ahí? */
+    public BukkitSpawnWorld(Bodies bodies, LangManager lang, ReputationService reputation, BiPredicate<Location, Integer> camp) {
         this.bodies = bodies;
         this.lang = lang;
         this.reputation = reputation;
+        this.camp = camp;
     }
 
     @Override
@@ -88,7 +92,8 @@ public final class BukkitSpawnWorld implements SpawnWorld {
             if (p.getGameMode() != GameMode.SPECTATOR && !p.isDead()) {
                 Location at = p.getLocation();
                 out.add(new Near(p.getUniqueId(), p.getWorld().getName(), at.getBlockX(), at.getBlockY(),
-                        at.getBlockZ(), () -> context(p, radius), new WorldTerrain(p.getWorld())));
+                        at.getBlockZ(), () -> context(p, radius), new WorldTerrain(p.getWorld()),
+                        blocks -> camp.test(at, blocks)));
             }
         }
         return out;

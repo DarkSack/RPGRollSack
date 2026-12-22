@@ -1,0 +1,11 @@
+id: ember_goblin_quartz
+direction: SELL_TO_PLAYER
+costs:
+  - item: minecraft:quartz
+    amount: 32
+result:
+  - item: "traders:moneda_plata"
+    amount: 1
+max-uses: 5
+rarity: common
+kind: REPEATABLE

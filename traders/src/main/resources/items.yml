@@ -1,0 +1,78 @@
+# Objetos propios: monedas, bolsas, cupones... Se recarga con /rpgtraders reload. Se escriben traders:<id> en los
+# intercambios, los encargos y los premios, y se dan con /dar traders:<id>.
+# Cada uno lleva una marca por dentro: cambiar aquí su nombre, su material o su lore no deja sin valor los ya repartidos. Un
+# objeto propio no se funde, no arde y no sirve de ingrediente.
+#
+#   kind      qué hace:
+#     PLAIN     nada por sí mismo: una moneda, un sello, un premio
+#     BAG       clic derecho: da rolls premios de loot al azar. weight es lo que pesa cada uno en el sorteo
+#     COUPON    rebaja una compra entera (0.20 = 20 %) al confirmarla; se suma a los demás descuentos, hasta max-discount
+#     COMPASS   clic derecho: señala al comerciante de paso más cercano de esas rarities, en ese mundo. Sin la línea, a
+#               cualquiera. Su material tiene que ser COMPASS
+#     CATALOG   clic derecho: abre el catálogo de comerciantes
+#     BOARD     se pone como bloque, y con clic derecho abre el tablero board de contracts.yml
+#     CAMP      se pone como bloque, y encendido atrae más comerciantes de paso (camp en spawn.yml)
+#               Los dos solo los rompe un jugador, y devuelven su objeto. Los demás objetos no se pueden poner
+#   material  de qué está hecho. Con SackResourcePack, los de fábrica llevan su propio dibujo
+#   recipe    cómo se hace en la mesa de trabajo (opcional): hasta 3 filas de 3, solo con materiales de Minecraft. amount es
+#             cuántos salen
+items:
+  # Se ganan vendiendo a los goblins y la herrera las cambia por dinero.
+  moneda_cobre: { kind: PLAIN, material: COPPER_NUGGET, name: "&6Moneda de cobre", lore: ["&7La herrera la cambia por 1."] }
+  moneda_plata: { kind: PLAIN, material: IRON_NUGGET, name: "&fMoneda de plata", lore: ["&7La herrera la cambia por 10."] }
+  moneda_oro: { kind: PLAIN, material: GOLD_NUGGET, name: "&eMoneda de oro", lore: ["&7La herrera la cambia por 100."] }
+  # Un intercambio con requires: { item: "traders:sello_gremio" } solo se abre a quien lo lleve encima. No se gasta.
+  sello_gremio:
+    kind: PLAIN
+    material: FLINT
+    name: "&2Sello del gremio"
+    lore: ["&7Llévalo encima: abre tratos de los goblins."]
+  cupon:
+    kind: COUPON
+    material: PAPER
+    name: "&aCupón"
+    lore: ["&7Se usa al confirmar una compra."]
+    discount: 0.20
+  mapa:
+    kind: COMPASS
+    material: COMPASS
+    name: "&dRumbo mercante"
+    lore: ["&7Clic derecho: señala al goblin de paso", "&7más cercano de este mundo."]
+    # Con common señalaría también al granjero.
+    rarities: [uncommon, rare, epic, legendary]
+  bolsa:
+    kind: BAG
+    material: RABBIT_HIDE
+    name: "&6Bolsa de mercancía"
+    lore: ["&7Clic derecho para abrirla."]
+    rolls: 2
+    loot:
+      - { item: experience_bottle, min: 2, max: 4, weight: 40 }
+      - { item: name_tag, min: 1, max: 1, weight: 20 }
+      - { item: "traders:cupon", min: 1, max: 1, weight: 10 }
+  catalogo:
+    kind: CATALOG
+    material: BOOK
+    name: "&bCatálogo de comerciantes"
+    lore: ["&7Clic derecho: los que conoces y lo que ofrecen."]
+    recipe: { shape: ["TP", "PB"], keys: { T: INK_SAC, P: PAPER, B: BOOK } }
+  tablero_campo:
+    kind: BOARD
+    material: LECTERN
+    board: campo
+    name: "&6Tablero del campo"
+    lore: ["&7Ponlo y haz clic derecho: encargos", "&7del campo."]
+    recipe: { shape: ["WPW", "PIP", "WTW"], keys: { W: OAK_PLANKS, P: PAPER, I: INK_SAC, T: WHEAT } }
+  tablero_mina:
+    kind: BOARD
+    material: LECTERN
+    board: mina
+    name: "&6Tablero de la mina"
+    lore: ["&7Ponlo y haz clic derecho: encargos", "&7de la mina."]
+    recipe: { shape: ["WPW", "PIP", "WTW"], keys: { W: OAK_PLANKS, P: PAPER, I: INK_SAC, T: RAW_IRON } }
+  campamento:
+    kind: CAMP
+    material: CAMPFIRE
+    name: "&6Campamento mercante"
+    lore: ["&7Encendido, atrae a más comerciantes", "&7de paso."]
+    recipe: { shape: ["LLL", "LFL", " C "], keys: { L: WHITE_WOOL, F: CAMPFIRE, C: CHEST } }

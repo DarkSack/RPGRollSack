@@ -14,6 +14,7 @@ import com.sack.rpgroll.traders.fakes.Fixtures;
 import com.sack.rpgroll.traders.fakes.MemoryTradeStore;
 import com.sack.rpgroll.traders.fakes.MutableClock;
 import com.sack.rpgroll.traders.fakes.Shop;
+import com.sack.rpgroll.traders.model.ItemRef;
 import com.sack.rpgroll.traders.model.PriceDef;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderDef;
@@ -53,7 +54,7 @@ class TradeTransactionServiceTest {
     final TradeDef wheat = Fixtures.trade("farmer_wheat");
 
     TradeRequest request(TraderDef trader, TradeDef trade, UUID quote) {
-        return new TradeRequest(new TraderVisit(trader, null), trade, new Customer(player, 0, null), quote, inv);
+        return new TradeRequest(new TraderVisit(trader, null), trade, new Customer(player, 0, null), quote, inv, null);
     }
 
     TradeOutcome trade(TraderDef trader, TradeDef trade, int times, double price) {
@@ -288,6 +289,18 @@ class TradeTransactionServiceTest {
         assertTrue(store.journal.isEmpty());
     }
 
+    /** Apagado desde el editor con su tienda abierta: el menú guarda el comerciante de antes. */
+    @Test
+    void aTraderTurnedOffStopsSelling() {
+        inv.with("iron_ingot", 3);
+        money.balance.put(player, 500.0);
+        shop.put(new TraderDef(smith.id(), smith.displayName(), smith.category(), smith.faction(), smith.level(), smith.stock(),
+                smith.tradeIds(), smith.rotation(), smith.dialogue(), smith.body(), smith.fallbackBody(), smith.spawn(),
+                smith.board(), smith.talk(), smith.biomeBodies(), false));
+        assertEquals(TradeOutcome.NOT_OFFERED, trade(smith, pickaxe, 1, 120));
+        assertEquals(500.0, money.of(player));
+    }
+
     @Test
     void whatRotatedAwayIsNotSold() {
         TraderDef only = new TraderDef("x", "x", "oficio", null, 1, smith.stock(), List.of(),
@@ -370,6 +383,58 @@ class TradeTransactionServiceTest {
         org.mockito.Mockito.verify(broken).record(pickaxeAt(30).price(), pickaxe.direction(), 2);
     }
 
+    static final ItemRef COUPON = ItemRef.parse("traders:cupon");
+
+    TradeOutcome withCoupon(UUID quote, TradeDef trade) {
+        return service.execute(new TradeRequest(new TraderVisit(smith, null), trade, new Customer(player, 0.20, null), quote, inv,
+                COUPON));
+    }
+
+    UUID quote(TradeDef trade, int times, double price) {
+        return quotes.issue(player, smith.id(), trade.id(), times, price).id();
+    }
+
+    @Test
+    void oneCouponForTheWholePurchase() {
+        money.balance.put(player, 1000.0);
+        inv.with("traders:cupon", 2);
+        TradeDef at100 = pickaxeAt(100);
+        assertEquals(TradeOutcome.SUCCESS, withCoupon(quote(at100, 2, 80), at100));
+        assertEquals(840.0, money.of(player));
+        assertEquals(1, inv.get("traders:cupon"));
+        assertEquals(1, store.journal.values().stream().filter(r -> r.taken().length > 0
+                && FakeItems.describe(FakeItems.codec().decode(r.taken())).contains("traders:cuponx1")).count());
+    }
+
+    /** Ni el pago que falla, ni el precio que cambia, ni el segundo clic se quedan con el cupón. */
+    @Test
+    void theCouponIsNotLost() {
+        TradeDef at100 = pickaxeAt(100);
+        money.balance.put(player, 1000.0);
+        inv.with("traders:cupon", 1);
+        money.forced = CurrencyResult.UNAVAILABLE;
+        assertEquals(TradeOutcome.ECONOMY_UNAVAILABLE, withCoupon(quote(at100, 1, 80), at100));
+        assertEquals(1, inv.get("traders:cupon"));
+        money.forced = null;
+        assertEquals(TradeOutcome.PRICE_CHANGED, withCoupon(quote(at100, 1, 100), at100));
+        assertEquals(1, inv.get("traders:cupon"));
+        UUID q = quote(at100, 1, 80);
+        assertEquals(TradeOutcome.SUCCESS, withCoupon(q, at100));
+        assertEquals(TradeOutcome.QUOTE_INVALID, withCoupon(q, at100));
+        assertEquals(920.0, money.of(player));
+        assertEquals(0, inv.get("traders:cupon"));
+        double now = shop.pricing.price(new TraderVisit(smith, null), at100, new Customer(player, 0.20, null)).orElseThrow();
+        assertEquals(TradeOutcome.MISSING_ITEMS, withCoupon(quote(at100, 1, now), at100));
+        assertEquals(920.0, money.of(player));
+    }
+
+    /** El cupón se suma al trato, pero no pasa de max-discount. */
+    @Test
+    void theCouponDoesNotGoOverTheLimit() {
+        assertEquals(60.0, shop.pricing.price(new TraderVisit(smith, null), pickaxeAt(100),
+                new Customer(player, 0.30 + 0.20, null)).orElseThrow());
+    }
+
     static final Target GOBLIN = Target.trader("cave_goblin");
     static final Target SMITH = Target.trader("blacksmith");
 
@@ -377,7 +442,7 @@ class TradeTransactionServiceTest {
     @Test
     void losingTheLevelBeforeConfirmingChargesNothing() {
         TradeDef asking = new TradeDef(iron.id(), iron.direction(), iron.costs(), iron.result(), 5, iron.rarity(),
-                iron.kind(), null, null, null, new Requirement("neutral", null, null), Map.of());
+                iron.kind(), null, null, null, new Requirement("neutral", null, null, null), Map.of());
         shop.put(asking);
         inv.with("raw_iron", 8);
         shop.reputation.set(player, GOBLIN, 50);

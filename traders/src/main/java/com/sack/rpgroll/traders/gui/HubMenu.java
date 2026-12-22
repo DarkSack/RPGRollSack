@@ -1,18 +1,13 @@
 package com.sack.rpgroll.traders.gui;
 
 import com.sack.rpgroll.gui.InventoryGUI;
-import com.sack.rpgroll.traders.contract.ContractDef;
-import com.sack.rpgroll.traders.contract.ContractService;
-import com.sack.rpgroll.traders.model.TraderDef;
-import com.sack.rpgroll.traders.storage.JournalRow;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-import java.time.Instant;
 import java.util.List;
 
-/** Menú principal del jugador: buzón, reputación, encargos e historial. */
+/** Menú principal del jugador: buzón, reputación, encargos, historial, catálogo y desbloqueados. */
 public final class HubMenu extends InventoryGUI {
 
     static final String ID = "hub";
@@ -20,6 +15,8 @@ public final class HubMenu extends InventoryGUI {
     static final int REPUTATION = 12;
     static final int CONTRACTS = 14;
     static final int HISTORY = 16;
+    static final int CATALOG = 20;
+    static final int UNLOCKED = 24;
 
     private final TradersServices s;
 
@@ -30,14 +27,16 @@ public final class HubMenu extends InventoryGUI {
 
     @Override
     public void build() {
-        setItem(MAILBOX, TradersMenus.skin().button(
-                MenuIcons.icon(Material.CHEST, s.lang().component("hub.mailbox"), List.of())));
-        setItem(REPUTATION, TradersMenus.skin().button(
-                MenuIcons.icon(Material.NETHER_STAR, s.lang().component("hub.reputation"), List.of())));
-        setItem(CONTRACTS, TradersMenus.skin().button(
-                MenuIcons.icon(Material.PAPER, s.lang().component("hub.contracts"), List.of())));
-        setItem(HISTORY, TradersMenus.skin().button(
-                MenuIcons.icon(Material.WRITABLE_BOOK, s.lang().component("hub.history"), List.of())));
+        button(MAILBOX, Material.CHEST, "hub.mailbox");
+        button(REPUTATION, Material.NETHER_STAR, "hub.reputation");
+        button(CONTRACTS, Material.PAPER, "hub.contracts");
+        button(HISTORY, Material.WRITABLE_BOOK, "hub.history");
+        button(CATALOG, Material.BOOK, "hub.catalog");
+        button(UNLOCKED, Material.TRIPWIRE_HOOK, "hub.unlocked");
+    }
+
+    private void button(int slot, Material material, String key) {
+        setItem(slot, TradersMenus.skin().button(MenuIcons.icon(material, s.lang().component(key), List.of())));
     }
 
     @Override
@@ -45,46 +44,15 @@ public final class HubMenu extends InventoryGUI {
         if (!MenuIcons.leftClick(event)) {
             return;
         }
-        if (event.getRawSlot() == MAILBOX) {
-            new MailboxMenu(player, s).open();
-        } else if (event.getRawSlot() == REPUTATION) {
-            new ReputationMenu(player, s, 0).open();
-        } else if (event.getRawSlot() == CONTRACTS) {
-            new ContractsMenu(player, s, null, null).open();
-        } else if (event.getRawSlot() == HISTORY) {
-            close();
-            history(player, s);
+        switch (event.getRawSlot()) {
+            case MAILBOX -> new MailboxMenu(player, s).open();
+            case REPUTATION -> new ReputationMenu(player, s, 0).open();
+            case CONTRACTS -> new ContractsMenu(player, s, null, null).open();
+            case HISTORY -> new HistoryMenu(player, s, player.getUniqueId()).open();
+            case CATALOG -> new CatalogMenu(player, s, 0).open();
+            case UNLOCKED -> new UnlockedMenu(player, s, 0).open();
+            default -> {
+            }
         }
-    }
-
-    /** Las últimas 10 transacciones del jugador, en el chat. */
-    public static void history(Player player, TradersServices s) {
-        s.whenLoaded(s.store().history(player.getUniqueId(), 10), player, rows -> showHistory(player, s, rows));
-    }
-
-    private static void showHistory(Player player, TradersServices s, List<JournalRow> rows) {
-        if (rows.isEmpty()) {
-            s.lang().send(player, "history.empty");
-            return;
-        }
-        s.lang().send(player, "history.header");
-        for (JournalRow r : rows) {
-            s.lang().send(player, "history.line", "time", MenuIcons.time(Instant.ofEpochMilli(r.createdAt())),
-                    "trader", with(s, r.trader()), "trade", what(s, r), "state", r.state());
-        }
-    }
-
-    private static String with(TradersServices s, String id) {
-        return id.startsWith(ContractService.JOURNAL_PREFIX)
-                ? ContractIcons.board(s, id.substring(ContractService.JOURNAL_PREFIX.length()))
-                : s.registry().trader(id).map(TraderDef::displayName).orElse(id);
-    }
-
-    private static String what(TradersServices s, JournalRow r) {
-        if (!r.trader().startsWith(ContractService.JOURNAL_PREFIX)) {
-            return r.trade();
-        }
-        return r.trade().equals(ContractService.REROLL) ? s.lang().raw("history.reroll")
-                : s.contracts().settings().contract(r.trade()).map(ContractDef::name).orElse(r.trade());
     }
 }

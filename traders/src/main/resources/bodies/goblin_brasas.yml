@@ -1,0 +1,7 @@
+# Cuerpo del goblin de brasas (traders/ember_goblin.yml). Aquí solo cuenta el aspecto: ver _reference_full.yml.
+id: goblin_brasas
+base-entity-type: VILLAGER
+display-name: "&6Goblin de brasas"
+model:
+  scale: 1.0
+  model-engine-id: rpgroll_goblin_brasas

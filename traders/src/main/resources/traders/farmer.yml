@@ -8,6 +8,13 @@ stock:
   scope: PLAYER
   restock: { every: 1d }
 trades: [farmer_wheat]
+talk:
+  - ask: "¿Qué compras hoy?"
+    say: ["&7Trigo, siempre. Lo demás cambia cada día."]
+  - ask: "¿Tienes trabajo para mí?"
+    say: ["&7Mira el tablero: el botón está ahí mismo, en mi tienda.", "&7Siempre, {player}. El campo no descansa."]
+  - ask: "¿Cómo va la cosecha?"
+    say: ["&7Si no llueve, mal. Si llueve, peor.", "&7Mejor que la del vecino, y eso me basta."]
 board: campo
 rotation:
   pool: [farmer_carrot, farmer_potato, farmer_beetroot, farmer_bread]

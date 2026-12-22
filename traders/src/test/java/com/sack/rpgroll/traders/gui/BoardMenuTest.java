@@ -105,7 +105,8 @@ class BoardMenuTest {
         open();
         screen.contracts.accept(Screen.ANA, screen.board("campo"), "saco_v");
         open();
-        assertShows(offer("Un saco"), "BUNDLE", "board.active");
+        assertShows(offer("Un saco"), "BUNDLE", "board.active", "(brilla)");
+        assertFalse(offer("Gran caza").contains("(brilla)"));
         screen.contracts.deliver(Screen.ANA, "campo", "saco_v");
         open();
         assertShows(offer("Un saco"), "GRAY_DYE", "board.done");

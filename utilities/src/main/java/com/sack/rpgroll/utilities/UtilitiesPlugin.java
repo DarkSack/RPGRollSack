@@ -2,6 +2,7 @@ package com.sack.rpgroll.utilities;
 
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.common.command.BrigadierCommands;
 import com.sack.rpgroll.common.quick.Things;
@@ -172,7 +173,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-        if (!libOk()) {
+        if (!LibVersion.atLeast(this, "1.1.15")) {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -685,23 +686,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     /** Lee {@code menus.pack} y lo registra; también para el recargo de la config. */
     public void registerMenuSkin() {
         MenuSkin.register(com.sack.rpgroll.utilities.gui.MainMenu.MODULE,
-                MenuSkin.of(menusPack(getConfig().getString("menus.pack", ""), embeddedPack)));
+                MenuSkin.of(getConfig().getString("menus.pack", ""), JAR_MENUS, embeddedPack));
     }
 
     /** Pack de los fondos del jar (resourcepack/, namespace rpgroll_utilities). */
     static final String JAR_MENUS = "rpgroll_utilities:menus";
-
-    /**
-     * {@code menus.pack} ya resuelto: {@code auto} es el pack del jar si se registró en SackResourcePack y, si no,
-     * vacío (sin el pack el jugador vería «▯» y botones invisibles). Otro valor se usa tal cual.
-     */
-    static String menusPack(String configured, boolean embeddedPackRegistered) {
-        String v = configured == null ? "" : configured.trim();
-        if (v.equalsIgnoreCase("auto")) {
-            return embeddedPackRegistered ? JAR_MENUS : "";
-        }
-        return v;
-    }
 
     /** Cierra los menús abiertos de un dispositivo (lo llama DeviceService al romperlo). Hilo principal. */
     private void closeMenusOf(com.sack.rpgroll.utilities.device.Device d) {
@@ -826,31 +815,6 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         }
         File file = new File(getDataFolder(), storage.getString("sqlite.file", "data.db"));
         return Database.open(Dialect.SQLITE, "jdbc:sqlite:" + file.getAbsolutePath(), "", "", getLogger(), migrations);
-    }
-
-    /** Utilities necesita RPGRoll-Lib 1.1.13 o más. */
-    private boolean libOk() {
-        var lib = getServer().getPluginManager().getPlugin("RPGRoll-Lib");
-        String v = lib == null ? "?" : lib.getPluginMeta().getVersion();
-        String[] p = v.split("[.-]");
-        int[] min = {1, 1, 13};
-        for (int i = 0; i < 3; i++) {
-            int n;
-            try {
-                n = i < p.length ? Integer.parseInt(p[i]) : 0;
-            } catch (NumberFormatException e) {
-                n = 0;
-            }
-            if (n != min[i]) {
-                if (n > min[i]) {
-                    return true;
-                }
-                getLogger().severe("RPGRoll-Utilities necesita RPGRoll-Lib 1.1.13 o más; hay " + v
-                        + ". Se desactiva.");
-                return false;
-            }
-        }
-        return true;
     }
 
     @Override

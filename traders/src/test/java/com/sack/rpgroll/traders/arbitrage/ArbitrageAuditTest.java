@@ -3,6 +3,7 @@ package com.sack.rpgroll.traders.arbitrage;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sack.rpgroll.traders.registry.OwnItemSettings;
 import com.sack.rpgroll.economy.market.MarketProductParser;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.fakes.FakeCurrency;
@@ -14,6 +15,7 @@ import com.sack.rpgroll.traders.trade.OfferState;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashMap;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -104,6 +106,14 @@ class ArbitrageAuditTest {
         all.addAll(factoryShop());
         all.add(new Edge("bread", null, 0, Map.of("minecraft:wheat", 3.0), "minecraft:bread", 1));
         all.add(new Edge("wheat", null, 0, Map.of("minecraft:hay_block", 1.0), "minecraft:wheat", 9));
+        // Y las de items.yml.
+        OwnItemSettings.parse(YamlConfiguration.loadConfiguration(Path.of("src/main/resources/items.yml").toFile()),
+                m -> true, m -> true, p -> { }).items().values().stream().filter(d -> d.recipe() != null).forEach(d -> {
+                    Map<String, Double> in = new HashMap<>();
+                    String.join("", d.recipe().shape()).replace(" ", "").chars().forEach(c ->
+                            in.merge("minecraft:" + d.recipe().keys().get((char) c).name().toLowerCase(), 1.0, Double::sum));
+                    all.add(new Edge(d.id(), null, 0, in, d.ref().toString(), d.recipe().amount()));
+                });
         assertEquals(List.of(), ArbitrageDetector.find(all));
     }
 

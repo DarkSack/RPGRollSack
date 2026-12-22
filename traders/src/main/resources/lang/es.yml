@@ -32,7 +32,7 @@ board:
   active: "&aLo tienes en marcha: clic para verlo"
   busy: "&cYa tienes otro encargo de esta clase."
   click: "&aClic para verlo"
-  cooldown: "&cPodrás hacer otro así: &f{time}"
+  cooldown: "&cPodrás hacer otro así en: &f{time}"
   deliver_here: "&aPara entregar aquí: &f{count}"
   done: "&cEste ya lo tuviste; espera al siguiente."
   empty: "&7Ahora no hay encargos: vuelve más tarde."
@@ -43,11 +43,25 @@ board:
   rerolled: "&aTienes encargos diarios nuevos."
   # {name}: el nombre sin colores, para que se lea sobre el fondo gris.
   title: "&8{name}"
-  until: "&7En el tablero hasta: &f{time}"
+  until: "&7Sigue en el tablero: &f{time}"
+catalog:
+  click: "&aClic para ver qué ofrece"
+  empty: "&7Todavía no conoces a ningún comerciante: entra a su tienda."
+  no_offers: "&7Ahora no ofrece nada."
+  title: "Catálogo"
+compare:
+  click: "&aClic para comparar precios"
+  empty: "&7Ninguno que conozcas lo ofrece ahora."
+  per_unit: "&7Por unidad: &6{price}"
+  title: "Comparar precios"
 confirm:
   amount: "&eQuiero {times}"
   cancel: "&cVolver"
+  compare: "&eComparar precios"
   confirm: "&aConfirmar"
+  coupon: "&aCupón del {percent} %"
+  coupon_use: "&7Clic para usarlo en esta compra."
+  coupon_used: "&aSe usará en esta compra. &7Clic para guardarlo."
   max: "&eTodo lo que pueda"
   no_stock: "&cNo quedan tantos: baja la cantidad."
   times: "&7Veces: &f{times}"
@@ -63,7 +77,7 @@ contract:
     cancelled: "&7El encargo &f{contract}&7 ya no está disponible. No pierdes nada."
     done: "&aEncargo cumplido: &f{contract}"
     failed: "&cSe acabó el plazo del encargo: &f{contract}"
-  deadline: "&7Se acaba: &f{time}"
+  deadline: "&7Te quedan: &f{time}"
   deliver: "&aEntregar"
   deliver_at: "&7Se entrega en: {board}"
   duration: "&7Plazo: &f{time}"
@@ -89,6 +103,80 @@ contract:
   reward: "&7Recompensa:"
   task: "&7{type}: &f{name}"
   title: "Encargos"
+editor:
+  add: "&6Añadir uno que ya existe"
+  add_lore: "&7Varios comerciantes pueden tener el mismo."
+  adding_empty: "&7Ya los tiene todos"
+  adding_title: "&8Añadir a {id}"
+  ask_id: "&eEscribe su id: minúsculas sin acentos, números, _ y -"
+  ask_name: "&eEscribe su nombre. Admite colores con &."
+  ask_price: "&eEscribe cuánto dinero. 0 = sin dinero."
+  ask_uses: "&eEscribe cuántos usos. 0 = sin límite."
+  bad_number: "&c{value} no es un número."
+  board: "&6Tablero de encargos"
+  buys: "&7El comerciante compra: el jugador cobra"
+  click_add: "&eClic: añadirlo"
+  click_edit: "&eClic: cambiarlo"
+  click_empty_hand: "&eClic con la mano vacía: quitarlo"
+  click_hand: "&eClic con algo en la mano: poner una copia"
+  click_next: "&eClic: la siguiente opción"
+  click_swap: "&eClic: darle la vuelta"
+  click_write: "&eClic: escribirlo en el chat"
+  cost: "&7Lo que entrega el jugador"
+  create: "&6Nuevo comerciante"
+  create_lore: "&7Empieza sin intercambios."
+  created: "&a{id} creado. Para cambiarlo: /rpgtraders edit {id}"
+  direction: "&6Sentido"
+  empty: "&7No hay ningún comerciante"
+  empty_hand: "&cLleva en la mano lo que va a vender."
+  faction: "&6Facción"
+  failed: "&cNo se ha guardado: &f{error}"
+  file: "&7Archivo: &f{file}"
+  file_only: |-
+    &7El cuerpo, dónde aparece, cada cuánto
+    &7repone y lo que dice van en el archivo.
+  id: "&8{id}"
+  is_off: "&cEstá apagado: enciéndelo primero."
+  name: "&6Nombre"
+  new: "&6Intercambio nuevo"
+  new_lore: |-
+    &7Vende por 100 lo que llevas en la mano.
+    &7Luego cambias lo demás.
+  none: "&7Ahora: &8ninguno"
+  now: "&7Ahora: &f{value}"
+  switched_off: "&cApagado"
+  switched_on: "&aEncendido"
+  own: "&6Volver a los suyos"
+  place: "&6Ponerlo aquí"
+  place_lore: "&7Donde estás, mirando como tú."
+  price: "&6Dinero"
+  price_market: "&7Manda el mercado de Economy: &f{product}"
+  price_range: "&7Entre &f{min} &7y &f{max}"
+  remove: "&cQuitárselo a este comerciante"
+  remove_lore: "&7El intercambio no se borra: se puede volver a añadir."
+  restock: "&6Reponerlo"
+  restock_lore: "&7Para todos los jugadores."
+  result: "&7Lo que recibe el jugador"
+  rotating: "&7Sale en su rotación"
+  sells: "&7El comerciante vende: el jugador paga"
+  shared: "&7Lo ofrecen: &f{traders}"
+  sure: "&cOtro clic para apagarlo. No se borra nada."
+  title: "&8Editor de comerciantes"
+  trade_file_only: |-
+    &7Los requisitos, la oferta, los límites del precio
+    &7y la reputación van en el archivo.
+  trade_title: "&8{id}"
+  trader_title: "&8Editar: {id}"
+  trades: "&6Intercambios"
+  trades_count: "&7Tiene &f{count}"
+  trades_empty: "&7Todavía no tiene ninguno"
+  trades_title: "&8Intercambios: {id}"
+  turn_off: "&eClic: apagarlo"
+  turn_on: "&eClic: encenderlo"
+  turned_off: "&a{trader} &aapagado; su archivo sigue ahí. Para encenderlo: /rpgtraders edit {id}"
+  unknown_item: "&cTraders no sabe guardar ese objeto: lleva encantamientos, nombre u otros datos. Usa uno de vanilla sin cambios, de RPGRoll-Items o de items.yml."
+  unlimited: "&7Ahora: &fsin límite"
+  uses: "&6Usos por reposición"
 enum:
   ContractType:
     COOK: "Cocinar"
@@ -114,25 +202,55 @@ general:
   unknown_player: "&c{player} no está conectado."
   unknown_trader: "&cNo existe el comerciante {trader}."
 history:
+  ago: "&7Hace: &f{time}"
+  earned: "&7Cobraste: &6{money}"
   empty: "&7Todavía no has comerciado con nadie."
-  header: "&6Tus últimos intercambios:"
-  line: "&7{time} &f{trader} &7{trade} &8- &f{state}"
-  reroll: "cambio de encargos"
+  gave: "&7Entregaste:"
+  paid: "&7Pagaste: &6{money}"
+  received: "&7Recibiste:"
+  reroll: "&eCambio de encargos"
+  state: "&7Estado: &f{state}"
+  title: "Historial"
+  with: "&7Con: &f{trader}"
 hub:
   back: "&eVolver"
+  catalog: "&eCatálogo"
   contracts: "&eEncargos"
   history: "&eHistorial"
   mailbox: "&eBuzón"
   reputation: "&eReputación"
   title: "Comerciantes"
+  unlocked: "&eDesbloqueados"
+item:
+  bag_empty: "&cLa bolsa no tiene nada que dar ahora."
+  map_left: "&7Le quedaban &f{time}&7."
+  map_none: "&cNo hay nadie a quien señalar en este mundo ahora."
+  map_trader: "&7Señala a {trader}&7."
+  paper: "&fEncargo: {contract}"
+  paper_closed: "&7Ese encargo ya se cerró."
+  paper_lore: "&7Clic derecho para verlo."
 mailbox:
   collect: "&aRecoger todo"
   collected: "&aRecogiste lo que tenías en el buzón."
   empty: "&7No tienes nada pendiente."
   entry: "&ePendiente: &7{reason}"
   money: "&7Dinero: &6{money}"
+  more: "&7Y {count} más"
   title: "Buzón"
   waiting: "&eTe quedan {count} envíos en el buzón: haz sitio y recógelos desde /rpgtraders menu."
+monitor:
+  base: "&7Precio base: &f{money}"
+  charged: "&7Pagaron los jugadores: &f{money}"
+  deals: "&7Operaciones: &f{count}"
+  empty: "&7Nadie ha comerciado estos días"
+  open: "&6Monitor económico"
+  open_lore: "&7Qué intercambios mueven más dinero."
+  paid: "&7Cobraron los jugadores: &f{money}"
+  pressure: "&7La demanda lo mueve un &f{percent} %"
+  price: "&7Precio de ahora: &f{money}"
+  summary: "&6En total"
+  summary_line: "&7Pagaron &f{charged}&7, cobraron &f{paid}&7. Sale de la economía: &f{difference}"
+  title: "&8Monitor: últimos {days} días"
 outcome:
   busy: "&cEspera a que termine el intercambio anterior."
   disabled: "&cEste intercambio no está disponible."
@@ -148,6 +266,10 @@ outcome:
   quote_invalid: "&cEse precio ya caducó: vuelve a elegir la cantidad."
   storage_unavailable: "&cLa base de datos no responde; no se movió nada. Prueba en un momento."
   success: "&aHecho."
+prompt:
+  cancel_keyword: "cancelar"
+  cancelled: "&7Cancelado."
+  footer: "&7Escribe en el chat, o «{keyword}» para dejarlo."
 reputation:
   ascension: "&7Descuento: &fel de tu rango en esa facción."
   discount: "&7Descuento: &a{percent} %"
@@ -168,6 +290,7 @@ shop:
   click: "&aClic para elegir cantidad"
   hostile: "&cNo quiere tratos contigo."
   line: "&f- {amount} × {item}"
+  needs_item: "&cNecesitas llevar {item}&c."
   needs_permission: "&cNecesitas un permiso especial."
   needs_reputation: "&cNecesitas ser {level}&c con {target}&c."
   next: "&ePágina siguiente"
@@ -177,15 +300,18 @@ shop:
   price_pay: "&f- &6{price}"
   remaining: "&7Quedan: &f{count}"
   reputation: "&7Tu trato: {level}"
-  rotates: "&7Cambia de ofertas: &f{time}"
-  sold_out: "&cAgotado. &7Repone: &f{time}"
+  rotates: "&7Cambia de ofertas en: &f{time}"
+  sold_out: "&cAgotado. &7Repone en: &f{time}"
   sold_out_never: "&cAgotado."
-  special: "&6Oferta: -{percent} % &7hasta &f{time}"
-  special_sell: "&6Oferta: te paga +{percent} % &7hasta &f{time}"
+  special: "&6Oferta: -{percent} % &7durante &f{time}"
+  special_sell: "&6Oferta: te paga +{percent} % &7durante &f{time}"
+  talk: "&eHablar"
   # {name}: el nombre sin colores, para que se lea sobre el fondo gris. {trader}: el nombre con los suyos.
   title: "&8{name}"
   you_get: "&7Recibes:"
   you_give: "&7Entregas:"
+talk:
+  click: "&aClic para preguntar"
 trader:
   appeared: "&7Ha llegado {trader}&7 cerca de aquí."
   hostile: "{trader}&c no quiere tratos contigo."
@@ -193,6 +319,10 @@ trader:
   says: "{trader}&8: &f{line}"
   summon_cooldown: "&c{trader}&c no vendrá otra vez tan pronto. Faltan {minutes} min."
   summon_not_here: "&c{trader}&c no puede venir aquí o ahora."
+unlocked:
+  empty: "&7Ninguno de los que conoces pide nada especial."
+  open: "&aDesbloqueado"
+  title: "Desbloqueados"
 usage:
   admin: |-
     &e/rpgtraders open <comerciante> [jugador]
@@ -201,12 +331,18 @@ usage:
     &e/rpgtraders despawn
     &e/rpgtraders restock <comerciante|all>
     &e/rpgtraders audit arbitrage
+    &e/rpgtraders audit player <jugador> &7los intercambios de alguien, en un menú
     &e/rpgtraders audit tx <id>
     &e/rpgtraders setreputation <jugador> <comerciante|facción> <puntos>
+    &e/rpgtraders admin &7el editor, en un menú
+    &e/rpgtraders create <id> &7crea un comerciante
+    &e/rpgtraders edit <id> &7lo abre en el editor
+    &e/rpgtraders remove <id> &7lo apaga sin borrar nada
     &e/rpgtraders reload
   player: |-
     &6Comerciantes
-    &e/rpgtraders menu &7buzón, reputación, encargos e historial
+    &e/rpgtraders menu &7buzón, reputación, encargos, historial, catálogo y desbloqueados
     &e/rpgtraders reputation &7cómo le caes a cada uno
     &e/rpgtraders contracts &7los encargos que tienes
     &e/rpgtraders history &7tus últimos intercambios
+    &e/rpgtraders catalog &7los comerciantes que conoces

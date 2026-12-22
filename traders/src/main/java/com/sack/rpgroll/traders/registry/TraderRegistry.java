@@ -31,6 +31,8 @@ public final class TraderRegistry {
     private final Supplier<Collection<TradeDef>> loadTrades;
     private final Supplier<Collection<FactionDef>> loadFactions;
     private final Logger log;
+    /** Con los apagados. */
+    private volatile Map<String, TraderDef> all = Map.of();
     private volatile Map<String, TraderDef> traders = Map.of();
     private volatile Map<String, TradeDef> trades = Map.of();
     private volatile Map<String, FactionDef> factions = Map.of();
@@ -82,7 +84,9 @@ public final class TraderRegistry {
             pools.put(trader.id(), trader.rotation() == null ? List.of()
                     : resolve(trader, trader.rotation().pool(), newTrades));
         }
-        warnAboutSharedStock(newTraders.values(), links, pools);
+        Map<String, TraderDef> enabled = new LinkedHashMap<>(newTraders);
+        enabled.values().removeIf(t -> !t.enabled());
+        warnAboutSharedStock(enabled.values(), links, pools);
         Map<String, FactionDef> newFactions = new LinkedHashMap<>();
         for (FactionDef f : loadFactions.get()) {
             if (newTraders.containsKey(f.id())) {
@@ -99,7 +103,8 @@ public final class TraderRegistry {
         }
         factions = java.util.Collections.unmodifiableMap(newFactions);
         trades = Map.copyOf(newTrades);
-        traders = java.util.Collections.unmodifiableMap(newTraders);
+        all = java.util.Collections.unmodifiableMap(newTraders);
+        traders = java.util.Collections.unmodifiableMap(enabled);
         tradesOf = Map.copyOf(links);
         poolOf = Map.copyOf(pools);
     }
@@ -137,8 +142,23 @@ public final class TraderRegistry {
         }
     }
 
+    /** Vacío también si está apagado. */
     public Optional<TraderDef> trader(String id) {
         return Optional.ofNullable(traders.get(id));
+    }
+
+    /** Esté encendido o no. */
+    public Optional<TraderDef> any(String id) {
+        return Optional.ofNullable(all.get(id));
+    }
+
+    /** Con los apagados, para el editor. */
+    public Collection<TraderDef> all() {
+        return all.values();
+    }
+
+    public Collection<TradeDef> trades() {
+        return trades.values();
     }
 
     public List<TradeDef> tradesOf(TraderDef trader) {
@@ -231,7 +251,7 @@ public final class TraderRegistry {
     }
 
     private boolean known(String id) {
-        return traders.containsKey(id) || factions.containsKey(id);
+        return all.containsKey(id) || factions.containsKey(id);
     }
 
     public Collection<TraderDef> traders() {

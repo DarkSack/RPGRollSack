@@ -1,0 +1,15 @@
+id: cave_goblin_scrap
+direction: SELL_TO_PLAYER
+costs:
+  - item: minecraft:diamond
+    amount: 4
+  - item: "traders:moneda_oro"
+    amount: 1
+result:
+  - item: minecraft:netherite_scrap
+    amount: 1
+max-uses: 1
+rarity: epic
+kind: UNLOCKABLE
+# No se ve hasta llevar encima el sello, que se gana con los pedidos del gremio del tablero de la mina. No se gasta.
+requires: { item: "traders:sello_gremio" }

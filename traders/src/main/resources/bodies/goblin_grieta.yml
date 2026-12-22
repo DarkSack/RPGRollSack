@@ -1,0 +1,7 @@
+# Cuerpo del goblin de la grieta (traders/rift_goblin.yml). Aquí solo cuenta el aspecto: ver _reference_full.yml.
+id: goblin_grieta
+base-entity-type: VILLAGER
+display-name: "&5Goblin de la grieta"
+model:
+  scale: 1.0
+  model-engine-id: rpgroll_goblin_grieta

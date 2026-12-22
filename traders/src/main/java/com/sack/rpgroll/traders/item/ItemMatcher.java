@@ -45,6 +45,7 @@ public final class ItemMatcher {
                 ItemMeta meta = s.getItemMeta();
                 return ref.id().equals(meta.getPersistentDataContainer().get(ITEMS_ID, PersistentDataType.STRING));
             };
+            case OwnItems.TYPE -> s -> OwnItems.id(s).filter(ref.id()::equals).isPresent();
             default -> {
                 Optional<ItemStack> sample = factory.create(ref, 1);
                 yield sample.isEmpty() ? s -> false : s -> s.isSimilar(sample.get());
@@ -60,6 +61,10 @@ public final class ItemMatcher {
         }
         if (PaymentItems.isPlain(stack)) {
             return Optional.of(vanilla(stack.getType()));
+        }
+        Optional<String> own = OwnItems.id(stack);
+        if (own.isPresent()) {
+            return Optional.of(new ItemRef(OwnItems.TYPE, own.get()));
         }
         return Optional.ofNullable(stack.getItemMeta().getPersistentDataContainer()
                 .get(ITEMS_ID, PersistentDataType.STRING)).map(id -> new ItemRef("item", id));

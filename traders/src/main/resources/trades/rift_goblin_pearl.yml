@@ -1,0 +1,11 @@
+id: rift_goblin_pearl
+direction: SELL_TO_PLAYER
+costs:
+  - item: minecraft:ender_pearl
+    amount: 32
+result:
+  - item: "traders:moneda_oro"
+    amount: 1
+max-uses: 3
+rarity: uncommon
+kind: REPEATABLE

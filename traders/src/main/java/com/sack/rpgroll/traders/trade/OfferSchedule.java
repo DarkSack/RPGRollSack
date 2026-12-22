@@ -34,8 +34,11 @@ public final class OfferSchedule {
         this.periods = new Periods(clock, zone);
     }
 
-    /** Los fijos y, detrás, los de la rotación de este periodo. */
+    /** Los fijos y, detrás, los de la rotación de este periodo; ninguno si lo han apagado. */
     public List<TradeDef> trades(TraderDef trader) {
+        if (registry.trader(trader.id()).isEmpty()) {
+            return List.of();
+        }
         List<TradeDef> fixed = registry.tradesOf(trader);
         RotationDef rotation = trader.rotation();
         if (rotation == null) {

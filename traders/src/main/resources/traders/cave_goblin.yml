@@ -9,9 +9,31 @@ dialogue:
 stock:
   scope: PLAYER
   restock: { every: 120m }
-trades: [cave_goblin_iron, cave_goblin_gems]
+trades: [cave_goblin_iron, cave_goblin_gems, cave_goblin_scrap]
+talk:
+  - ask: "¿De dónde sacas el mineral?"
+    say: ["&7De donde no llega la luz, {player}.", "&7Si te lo digo, tengo que enterrarte."]
+  - ask: "¿Qué es el sello del gremio?"
+    say: ["&7La prueba de que el gremio se fía de ti. Sale en los pedidos especiales del tablero de la mina."]
+  - ask: "¿Hay más como tú?"
+    say: ["&7El de brasas, en el Nether, y el de la grieta, en el End. Dales recuerdos y no les fíes nada."]
 board: mina
 body: "mobs:goblin_veta"
+# La misma cueva, otra ropa.
+body-by-biome:
+  desert: "mobs:goblin_veta_arena"
+  badlands: "mobs:goblin_veta_arena"
+  eroded_badlands: "mobs:goblin_veta_arena"
+  wooded_badlands: "mobs:goblin_veta_arena"
+  snowy_plains: "mobs:goblin_veta_escarcha"
+  snowy_taiga: "mobs:goblin_veta_escarcha"
+  snowy_slopes: "mobs:goblin_veta_escarcha"
+  snowy_beach: "mobs:goblin_veta_escarcha"
+  ice_spikes: "mobs:goblin_veta_escarcha"
+  frozen_river: "mobs:goblin_veta_escarcha"
+  frozen_peaks: "mobs:goblin_veta_escarcha"
+  jagged_peaks: "mobs:goblin_veta_escarcha"
+  grove: "mobs:goblin_veta_escarcha"
 fallback-body: "villager:mason"
 spawn:
   type: UNDERGROUND

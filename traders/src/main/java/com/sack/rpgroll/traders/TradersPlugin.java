@@ -9,13 +9,16 @@ import com.sack.rpgroll.common.recipe.RecipeSource;
 import com.sack.rpgroll.common.resource.ResourceCopier;
 import com.sack.rpgroll.common.resource.ResourceFile;
 import com.sack.rpgroll.common.yaml.YamlLoader;
+import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.traders.arbitrage.ArbitrageAudit;
 import com.sack.rpgroll.traders.arbitrage.Edge;
 import com.sack.rpgroll.traders.arbitrage.RecipeEdges;
 import com.sack.rpgroll.traders.arbitrage.ServerShopEdges;
 import com.sack.rpgroll.traders.arbitrage.TradeEdges;
+import com.sack.rpgroll.traders.block.PlacedBlocks;
 import com.sack.rpgroll.traders.body.Bodies;
 import com.sack.rpgroll.traders.body.Body;
 import com.sack.rpgroll.traders.body.MobsBody;
@@ -29,8 +32,12 @@ import com.sack.rpgroll.traders.contract.QuestContracts;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.currency.Currencies;
 import com.sack.rpgroll.traders.currency.NoCurrency;
+import com.sack.rpgroll.traders.gui.AdminMenu;
+import com.sack.rpgroll.traders.gui.AdminTraderMenu;
 import com.sack.rpgroll.traders.gui.BoardMenu;
+import com.sack.rpgroll.traders.gui.CatalogMenu;
 import com.sack.rpgroll.traders.gui.ContractsMenu;
+import com.sack.rpgroll.traders.gui.HistoryMenu;
 import com.sack.rpgroll.traders.gui.HubMenu;
 import com.sack.rpgroll.traders.gui.ReputationMenu;
 import com.sack.rpgroll.traders.gui.ShopDoor;
@@ -40,11 +47,15 @@ import com.sack.rpgroll.traders.gui.TradersServices;
 import com.sack.rpgroll.traders.item.ItemCodec;
 import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.item.ItemMatcher;
+import com.sack.rpgroll.traders.item.OwnItems;
 import com.sack.rpgroll.traders.item.PlayerTradeInventory;
+import com.sack.rpgroll.traders.listener.BlockListener;
 import com.sack.rpgroll.traders.listener.ContractQuestListener;
 import com.sack.rpgroll.traders.listener.CraftingGoalListener;
 import com.sack.rpgroll.traders.listener.GoalListener;
 import com.sack.rpgroll.traders.listener.MobsGoalListener;
+import com.sack.rpgroll.traders.listener.OwnItemGuard;
+import com.sack.rpgroll.traders.listener.OwnItemListener;
 import com.sack.rpgroll.traders.listener.QuestReputationListener;
 import com.sack.rpgroll.traders.listener.SessionListener;
 import com.sack.rpgroll.traders.listener.SummonListener;
@@ -56,8 +67,10 @@ import com.sack.rpgroll.traders.pricing.DemandService;
 import com.sack.rpgroll.traders.pricing.PriceSources;
 import com.sack.rpgroll.traders.pricing.PricingService;
 import com.sack.rpgroll.traders.pricing.QuoteBook;
+import com.sack.rpgroll.traders.registry.ContentEditor;
 import com.sack.rpgroll.traders.registry.ContractSettings;
 import com.sack.rpgroll.traders.registry.EconomySettings;
+import com.sack.rpgroll.traders.registry.OwnItemSettings;
 import com.sack.rpgroll.traders.registry.ReputationSettings;
 import com.sack.rpgroll.traders.registry.SpawnSettings;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
@@ -77,10 +90,13 @@ import com.sack.rpgroll.traders.trade.TradeEngine;
 import com.sack.rpgroll.traders.trade.TradeTransactionService;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.io.IOException;
@@ -100,6 +116,8 @@ import java.util.logging.Level;
 
 public final class TradersPlugin extends JavaPlugin {
 
+    private static final long AUDIT_AFTER_EDIT = 600L; // 30 s
+
     private YamlLoader yaml;
     private LangManager lang;
     private Database database;
@@ -110,6 +128,9 @@ public final class TradersPlugin extends JavaPlugin {
     private EconomySettings economy = EconomySettings.parse(new YamlConfiguration());
     private ReputationSettings reputation = ReputationSettings.bundled();
     private ContractSettings contracts = ContractSettings.parse(new YamlConfiguration(), problem -> { });
+    private OwnItemSettings ownItems = new OwnItemSettings(Map.of());
+    private OwnItems own;
+    private BlockListener blocks;
     private ArbitrageAudit audit;
     private TradeEngine engine;
     private TradeTransactionService transactions;
@@ -119,6 +140,7 @@ public final class TradersPlugin extends JavaPlugin {
     private TradersServices services;
     private ReputationService standing;
     private ContractService contractors;
+    private BukkitTask pendingAudit;
     private boolean menusServed; // SackResourcePack tiene los fondos del jar
     private boolean ready; // moneda elegida, un tick después de arrancar
 
@@ -129,13 +151,18 @@ public final class TradersPlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
+        if (!LibVersion.atLeast(this, "1.1.15")) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         ResourceCopier copier = new ResourceCopier(this);
         copier.copyFiles(List.of(new ResourceFile("config.yml", "config.yml", true),
                 new ResourceFile("spawn.yml", "spawn.yml", true),
                 new ResourceFile("economy.yml", "economy.yml", true),
                 new ResourceFile("reputation.yml", "reputation.yml", true),
-                new ResourceFile("contracts.yml", "contracts.yml", true)));
+                new ResourceFile("contracts.yml", "contracts.yml", true),
+                new ResourceFile("items.yml", "items.yml", true)));
         copier.copyDirectories(List.of("traders", "trades", "factions", "bodies", "models"));
         yaml = new YamlLoader(this);
         lang = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
@@ -159,7 +186,11 @@ public final class TradersPlugin extends JavaPlugin {
                 ZoneId.systemDefault());
         stock.load();
 
+        own = new OwnItems(() -> ownItems, lang, id -> menusServed
+                && getResource("resourcepack/assets/rpgroll_traders/items/" + id + ".json") != null);
+        Things.give(this, OwnItems.TYPE, own::ids, own::create);
         ItemFactory items = new ItemFactory();
+        ItemCodec codec = new ItemCodec();
         ItemMatcher matcher = new ItemMatcher(items);
         QuoteBook quotes = new QuoteBook(clock, Duration.ofSeconds(Math.max(5, config.getInt("quote-ttl-seconds", 30))));
         registry = new TraderRegistry(this, yaml, getLogger());
@@ -185,9 +216,12 @@ public final class TradersPlugin extends JavaPlugin {
             return player != null && player.hasPermission(permission);
         };
         engine = new TradeEngine(schedule, pricing, stock, () -> currency, items, audit::disabled, standing,
-                permitted, getLogger());
+                permitted, (id, item) -> {
+                    Player player = getServer().getPlayer(id);
+                    return player != null && new PlayerTradeInventory(player, matcher).count(item) > 0;
+                }, getLogger());
         transactions = new TradeTransactionService(store, stock, engine, pricing, standing, quotes, currency,
-                items, new ItemCodec(), clock, Math.max(0, config.getDouble("quote-tolerance", 0.02)));
+                items, codec, clock, Math.max(0, config.getDouble("quote-tolerance", 0.02)));
         int closed = new Reconciler(store, transactions.mailbox(), clock).reconcile();
         if (closed > 0) {
             getLogger().warning("• " + closed + " intercambio(s) a medias del último apagado: cerrados (lo cobrado"
@@ -201,7 +235,8 @@ public final class TradersPlugin extends JavaPlugin {
 
         SpawnSettings settings = spawnSettings();
         bodies = createBodies();
-        spawns = new TraderSpawnService(registry, store, stock, new BukkitSpawnWorld(bodies, lang, standing), settings,
+        spawns = new TraderSpawnService(registry, store, stock, new BukkitSpawnWorld(bodies, lang, standing,
+                (at, radius) -> blocks.camp(at, radius)), settings,
                 clock, new Random(), getLogger());
         reload();
 
@@ -209,9 +244,12 @@ public final class TradersPlugin extends JavaPlugin {
             linkQuests(getServer().getPluginManager().getPlugin("RPGRoll-Quests"));
         }
 
-        services = new TradersServices(registry, engine, schedule, pricing, stock, quotes,
-                transactions, transactions.mailbox(), matcher, items, lang, store, () -> currency, spawns, audit,
-                standing, contractors, task -> getServer().getScheduler().runTask(this, task));
+        ChatPromptManager prompts = new ChatPromptManager(this, lang);
+        getServer().getPluginManager().registerEvents(prompts, this);
+        services = new TradersServices(registry, engine, schedule, pricing, demand, stock, quotes,
+                transactions, transactions.mailbox(), matcher, items, codec, lang, store, () -> currency, spawns, audit,
+                standing, contractors, own, new ContentEditor(getDataFolder().toPath(), this::contentEdited),
+                prompts, task -> getServer().getScheduler().runTask(this, task));
 
         // Economy y Vault registran sus servicios en su propio onEnable: se elige la moneda un tick después.
         getServer().getScheduler().runTask(this, () -> {
@@ -245,6 +283,10 @@ public final class TradersPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new TraderBodyListener(spawns, door::enter, clock), this);
         getServer().getPluginManager().registerEvents(
                 new SummonListener(spawns, registry, matcher, door::refuses, lang, clock), this);
+        blocks = new BlockListener(services, new PlacedBlocks());
+        getServer().getPluginManager().registerEvents(blocks, this);
+        getServer().getPluginManager().registerEvents(new OwnItemGuard(), this);
+        getServer().getPluginManager().registerEvents(new OwnItemListener(services, new Random()), this);
         Things.summon(this, "comerciante", () -> registry.traders().stream().map(TraderDef::id).toList(),
                 (id, at) -> registry.trader(id).flatMap(t -> spawns.summon(t, at)).isPresent());
         TradersCommand command = new TradersCommand(services, this::reload, new TradersCommand.Menus() {
@@ -275,9 +317,32 @@ public final class TradersPlugin extends JavaPlugin {
 
             @Override
             public void history(Player player) {
-                HubMenu.history(player, services);
+                history(player, player.getUniqueId());
             }
-        }, name -> getServer().getPlayerExact(name),
+
+            @Override
+            public void history(Player player, UUID of) {
+                new HistoryMenu(player, services, of).open();
+            }
+
+            @Override
+            public void catalog(Player player) {
+                new CatalogMenu(player, services, 0).open();
+            }
+
+            @Override
+            public void admin(Player player) {
+                new AdminMenu(player, services, 0).open();
+            }
+
+            @Override
+            public void edit(Player player, String trader) {
+                new AdminTraderMenu(player, services, trader).open();
+            }
+        }, name -> getServer().getPlayerExact(name), name -> {
+                    OfflinePlayer known = getServer().getOfflinePlayerIfCached(name);
+                    return known == null ? null : known.getUniqueId();
+                },
                 () -> getServer().getOnlinePlayers().stream().map(Player::getName).toList());
         BrigadierCommands.register(this, "rpgtraders", "Comerciantes de RPGRoll", List.of(), command, command,
                 "rpgtraders.use");
@@ -327,6 +392,7 @@ public final class TradersPlugin extends JavaPlugin {
         if (player == null) {
             return;
         }
+        OwnItems.takePapers(player.getInventory(), notice.row().contract());
         ContractState state = notice.row().state();
         lang.send(player, "contract.closed." + state.name().toLowerCase(Locale.ROOT), "contract",
                 notice.contract() == null ? notice.row().contract() : notice.contract().name());
@@ -410,16 +476,33 @@ public final class TradersPlugin extends JavaPlugin {
         reputation = reputationSettings();
         contracts = contractSettings();
         contractors.publish();
+        ownItems = OwnItemSettings.parse(yaml.loadConfig("items.yml"), Material::isItem, Material::isBlock,
+                p -> getLogger().warning("✘ " + p));
+        own.recipes(getServer());
+        loadTraders();
+        if (ready) {
+            warnLinks();
+            auditArbitrage();
+        }
+    }
+
+    /** Comerciantes, intercambios, facciones y cuerpos. */
+    private void loadTraders() {
         registry.reload();
         registry.reputationProblems(reputation).forEach(p -> getLogger().warning("✘ " + p));
         registry.contractProblems(contracts, reputation).forEach(p -> getLogger().warning("✘ " + p));
         engine.forgetWarnings();
         bodies.reload();
         spawns.reload(spawnSettings());
-        if (ready) {
-            warnLinks();
-            auditArbitrage();
+    }
+
+    /** Tras cada cambio en el editor. La búsqueda de arbitraje es lo caro: una sola, cuando se deja de tocar. */
+    private void contentEdited() {
+        loadTraders();
+        if (pendingAudit != null) {
+            pendingAudit.cancel();
         }
+        pendingAudit = getServer().getScheduler().runTaskLater(this, this::auditArbitrage, AUDIT_AFTER_EDIT);
     }
 
     private void warnLinks() {

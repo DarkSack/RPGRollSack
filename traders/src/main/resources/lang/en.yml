@@ -32,7 +32,7 @@ board:
   active: "&aYou are on it: click to see it"
   busy: "&cYou already have another contract of this kind."
   click: "&aClick to see it"
-  cooldown: "&cYou can take another like this: &f{time}"
+  cooldown: "&cYou can take another like this in: &f{time}"
   deliver_here: "&aTo deliver here: &f{count}"
   done: "&cYou already had this one; wait for the next."
   empty: "&7There are no contracts right now: come back later."
@@ -43,11 +43,25 @@ board:
   rerolled: "&aYou have new daily contracts."
   # {name}: the name without colours, so it can be read on the grey background.
   title: "&8{name}"
-  until: "&7On the board until: &f{time}"
+  until: "&7Stays on the board for: &f{time}"
+catalog:
+  click: "&aClick to see what they offer"
+  empty: "&7You do not know any trader yet: visit their shop."
+  no_offers: "&7Nothing on offer right now."
+  title: "Catalogue"
+compare:
+  click: "&aClick to compare prices"
+  empty: "&7No trader you know offers it right now."
+  per_unit: "&7Per unit: &6{price}"
+  title: "Compare prices"
 confirm:
   amount: "&eI want {times}"
   cancel: "&cBack"
+  compare: "&eCompare prices"
   confirm: "&aConfirm"
+  coupon: "&a{percent}% coupon"
+  coupon_use: "&7Click to use it on this purchase."
+  coupon_used: "&aIt will be used on this purchase. &7Click to keep it."
   max: "&eAs many as I can"
   no_stock: "&cNot that many left: lower the amount."
   times: "&7Times: &f{times}"
@@ -63,7 +77,7 @@ contract:
     cancelled: "&7The contract &f{contract}&7 is no longer available. You lose nothing."
     done: "&aContract completed: &f{contract}"
     failed: "&cYou ran out of time for the contract: &f{contract}"
-  deadline: "&7Ends: &f{time}"
+  deadline: "&7Time left: &f{time}"
   deliver: "&aDeliver"
   deliver_at: "&7Deliver it at: {board}"
   duration: "&7Time limit: &f{time}"
@@ -89,6 +103,80 @@ contract:
   reward: "&7Reward:"
   task: "&7{type}: &f{name}"
   title: "Contracts"
+editor:
+  add: "&6Add an existing one"
+  add_lore: "&7Several traders can share one."
+  adding_empty: "&7It already has them all"
+  adding_title: "&8Add to {id}"
+  ask_id: "&eType its id: plain lowercase letters, numbers, _ and -"
+  ask_name: "&eType its name. Colours with & work."
+  ask_price: "&eType how much money. 0 = no money."
+  ask_uses: "&eType how many uses. 0 = unlimited."
+  bad_number: "&c{value} is not a number."
+  board: "&6Contract board"
+  buys: "&7The trader buys: the player is paid"
+  click_add: "&eClick: add it"
+  click_edit: "&eClick: edit"
+  click_empty_hand: "&eClick with an empty hand: remove it"
+  click_hand: "&eClick holding something: put a copy"
+  click_next: "&eClick: next option"
+  click_swap: "&eClick: turn it around"
+  click_write: "&eClick: type it in chat"
+  cost: "&7What the player gives"
+  create: "&6New trader"
+  create_lore: "&7It starts with no trades."
+  created: "&a{id} created. To change it: /rpgtraders edit {id}"
+  direction: "&6Direction"
+  empty: "&7There are no traders"
+  empty_hand: "&cHold what it is going to sell."
+  faction: "&6Faction"
+  failed: "&cNot saved: &f{error}"
+  file: "&7File: &f{file}"
+  file_only: |-
+    &7Its body, where it appears, how often it
+    &7restocks and what it says are in the file.
+  id: "&8{id}"
+  is_off: "&cIt is off: turn it on first."
+  name: "&6Name"
+  new: "&6New trade"
+  new_lore: |-
+    &7Sells what you are holding for 100.
+    &7Then change the rest.
+  none: "&7Now: &8none"
+  now: "&7Now: &f{value}"
+  switched_off: "&cOff"
+  switched_on: "&aOn"
+  own: "&6Back to its own"
+  place: "&6Place it here"
+  place_lore: "&7Where you stand, facing like you."
+  price: "&6Money"
+  price_market: "&7Set by the Economy market: &f{product}"
+  price_range: "&7Between &f{min} &7and &f{max}"
+  remove: "&cRemove it from this trader"
+  remove_lore: "&7The trade is not deleted: you can add it again."
+  restock: "&6Restock it"
+  restock_lore: "&7For every player."
+  result: "&7What the player gets"
+  rotating: "&7Part of its rotation"
+  sells: "&7The trader sells: the player pays"
+  shared: "&7Offered by: &f{traders}"
+  sure: "&cClick again to turn it off. Nothing is deleted."
+  title: "&8Trader editor"
+  trade_file_only: |-
+    &7Requirements, special offers, price limits
+    &7and reputation are in the file.
+  trade_title: "&8{id}"
+  trader_title: "&8Edit: {id}"
+  trades: "&6Trades"
+  trades_count: "&7It has &f{count}"
+  trades_empty: "&7It has none yet"
+  trades_title: "&8Trades: {id}"
+  turn_off: "&eClick: turn it off"
+  turn_on: "&eClick: turn it on"
+  turned_off: "&a{trader} &ais off; its file is still there. To turn it on: /rpgtraders edit {id}"
+  unknown_item: "&cTraders cannot save that item: it has enchantments, a name or other data. Use a plain vanilla one, one from RPGRoll-Items or one from items.yml."
+  unlimited: "&7Now: &funlimited"
+  uses: "&6Uses per restock"
 enum:
   ContractType:
     COOK: "Cook"
@@ -114,25 +202,55 @@ general:
   unknown_player: "&c{player} is not online."
   unknown_trader: "&cThere is no trader {trader}."
 history:
+  ago: "&7Time ago: &f{time}"
+  earned: "&7You earned: &6{money}"
   empty: "&7You have not traded with anyone yet."
-  header: "&6Your latest trades:"
-  line: "&7{time} &f{trader} &7{trade} &8- &f{state}"
-  reroll: "contract change"
+  gave: "&7You gave:"
+  paid: "&7You paid: &6{money}"
+  received: "&7You received:"
+  reroll: "&eContract change"
+  state: "&7Status: &f{state}"
+  title: "History"
+  with: "&7With: &f{trader}"
 hub:
   back: "&eBack"
+  catalog: "&eCatalogue"
   contracts: "&eContracts"
   history: "&eHistory"
   mailbox: "&eMailbox"
   reputation: "&eReputation"
   title: "Traders"
+  unlocked: "&eUnlocked"
+item:
+  bag_empty: "&cThe bag has nothing to give right now."
+  map_left: "&7They had &f{time}&7 left."
+  map_none: "&cThere is no one to point to in this world right now."
+  map_trader: "&7It points to {trader}&7."
+  paper: "&fContract: {contract}"
+  paper_closed: "&7That contract is already closed."
+  paper_lore: "&7Right-click to see it."
 mailbox:
   collect: "&aCollect everything"
   collected: "&aYou collected your mailbox."
   empty: "&7Nothing waiting for you."
   entry: "&eWaiting: &7{reason}"
   money: "&7Money: &6{money}"
+  more: "&7And {count} more"
   title: "Mailbox"
   waiting: "&eYou have {count} deliveries waiting: make room and collect them from /rpgtraders menu."
+monitor:
+  base: "&7Base price: &f{money}"
+  charged: "&7Players paid: &f{money}"
+  deals: "&7Deals: &f{count}"
+  empty: "&7Nobody has traded lately"
+  open: "&6Economy monitor"
+  open_lore: "&7Which trades move the most money."
+  paid: "&7Players earned: &f{money}"
+  pressure: "&7Demand moves it by &f{percent}%"
+  price: "&7Price now: &f{money}"
+  summary: "&6In total"
+  summary_line: "&7They paid &f{charged}&7, earned &f{paid}&7. Leaves the economy: &f{difference}"
+  title: "&8Monitor: last {days} days"
 outcome:
   busy: "&cWait for the previous trade to finish."
   disabled: "&cThis trade is not available."
@@ -148,6 +266,10 @@ outcome:
   quote_invalid: "&cThat price expired: choose the amount again."
   storage_unavailable: "&cThe database is not responding; nothing was moved. Try again in a moment."
   success: "&aDone."
+prompt:
+  cancel_keyword: "cancel"
+  cancelled: "&7Cancelled."
+  footer: "&7Type in chat, or \"{keyword}\" to stop."
 reputation:
   ascension: "&7Discount: &fthat of your rank in that faction."
   discount: "&7Discount: &a{percent} %"
@@ -168,6 +290,7 @@ shop:
   click: "&aClick to choose the amount"
   hostile: "&cThey refuse to deal with you."
   line: "&f- {amount} × {item}"
+  needs_item: "&cYou need to carry {item}&c."
   needs_permission: "&cYou need a special permission."
   needs_reputation: "&cYou need to be {level}&c with {target}&c."
   next: "&eNext page"
@@ -177,15 +300,18 @@ shop:
   price_pay: "&f- &6{price}"
   remaining: "&7Left: &f{count}"
   reputation: "&7Your standing: {level}"
-  rotates: "&7New offers: &f{time}"
-  sold_out: "&cSold out. &7Restocks: &f{time}"
+  rotates: "&7New offers in: &f{time}"
+  sold_out: "&cSold out. &7Restocks in: &f{time}"
   sold_out_never: "&cSold out."
-  special: "&6Deal: -{percent}% &7until &f{time}"
-  special_sell: "&6Deal: pays you +{percent}% &7until &f{time}"
+  special: "&6Deal: -{percent}% &7for &f{time}"
+  special_sell: "&6Deal: pays you +{percent}% &7for &f{time}"
+  talk: "&eTalk"
   # {name}: the name without colors, readable on the gray background. {trader}: the name with its own colors.
   title: "&8{name}"
   you_get: "&7You get:"
   you_give: "&7You give:"
+talk:
+  click: "&aClick to ask"
 trader:
   appeared: "&7{trader}&7 has arrived nearby."
   hostile: "{trader}&c refuses to deal with you."
@@ -193,6 +319,10 @@ trader:
   says: "{trader}&8: &f{line}"
   summon_cooldown: "&c{trader}&c will not come back so soon. {minutes} min left."
   summon_not_here: "&c{trader}&c cannot come here or now."
+unlocked:
+  empty: "&7No trader you know asks for anything special."
+  open: "&aUnlocked"
+  title: "Unlocked"
 usage:
   admin: |-
     &e/rpgtraders open <trader> [player]
@@ -201,12 +331,18 @@ usage:
     &e/rpgtraders despawn
     &e/rpgtraders restock <trader|all>
     &e/rpgtraders audit arbitrage
+    &e/rpgtraders audit player <player> &7someone's trades, in a menu
     &e/rpgtraders audit tx <id>
     &e/rpgtraders setreputation <player> <trader|faction> <points>
+    &e/rpgtraders admin &7the editor, in a menu
+    &e/rpgtraders create <id> &7creates a trader
+    &e/rpgtraders edit <id> &7opens it in the editor
+    &e/rpgtraders remove <id> &7turns it off without deleting anything
     &e/rpgtraders reload
   player: |-
     &6Traders
-    &e/rpgtraders menu &7mailbox, reputation, contracts and history
+    &e/rpgtraders menu &7mailbox, reputation, contracts, history, catalogue and unlocked
     &e/rpgtraders reputation &7your standing with each of them
     &e/rpgtraders contracts &7the contracts you have
     &e/rpgtraders history &7your latest trades
+    &e/rpgtraders catalog &7the traders you know

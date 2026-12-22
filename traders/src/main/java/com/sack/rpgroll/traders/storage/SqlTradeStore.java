@@ -158,6 +158,27 @@ public final class SqlTradeStore implements TradeStore {
         }));
     }
 
+    // shortcut: recorre todo el diario; si algún día pesa, un índice por created_at (migración nueva).
+    @Override
+    public CompletableFuture<List<TradeTotal>> totals(long since) {
+        return query(c -> {
+            List<TradeTotal> out = new ArrayList<>();
+            try (PreparedStatement ps = c.prepareStatement("SELECT trader, trade, currency, COUNT(*),"
+                    + " SUM(CASE WHEN money > 0 THEN money ELSE 0 END), SUM(CASE WHEN money < 0 THEN -money ELSE 0 END)"
+                    + " FROM tx_journal WHERE state IN ('COMMITTED', 'MAILED') AND created_at >= ?"
+                    + " GROUP BY trader, trade, currency")) {
+                ps.setLong(1, since);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        out.add(new TradeTotal(rs.getString(1), rs.getString(2), rs.getString(3), rs.getInt(4),
+                                rs.getDouble(5), rs.getDouble(6)));
+                    }
+                }
+            }
+            return out;
+        });
+    }
+
     private interface Binder {
         void bind(PreparedStatement ps) throws SQLException;
     }

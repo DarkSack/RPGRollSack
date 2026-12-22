@@ -1,0 +1,11 @@
+id: ember_goblin_glowstone
+direction: SELL_TO_PLAYER
+costs:
+  - item: minecraft:glowstone_dust
+    amount: 32
+result:
+  - item: "traders:moneda_cobre"
+    amount: 8
+max-uses: 5
+rarity: common
+kind: REPEATABLE

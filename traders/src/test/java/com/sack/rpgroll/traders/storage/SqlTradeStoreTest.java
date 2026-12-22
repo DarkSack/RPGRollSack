@@ -73,6 +73,29 @@ class SqlTradeStoreTest {
     }
 
     @Test
+    void totalsAddUpWhatWasDone() {
+        Object[][] rows = {
+                {"farmer", "wheat", JournalState.COMMITTED, "oro", -3.0, 2000L},
+                {"farmer", "wheat", JournalState.MAILED, "oro", -4.5, 2001L},
+                {"farmer", "wheat", JournalState.COMMITTED, "gemas", -1.0, 2000L},
+                {"blacksmith", "wheat", JournalState.COMMITTED, "oro", 10.0, 2000L},
+                {"farmer", "swap", JournalState.COMMITTED, null, 0.0, 2000L},
+                {"farmer", "wheat", JournalState.COMMITTED, "oro", -100.0, 1999L},
+                {"farmer", "wheat", JournalState.ROLLED_BACK, "oro", -100.0, 2000L},
+                {"farmer", "wheat", JournalState.ABANDONED, "oro", -100.0, 2000L},
+                {"farmer", "wheat", JournalState.TAKEN, "oro", -100.0, 2000L}};
+        for (Object[] r : rows) {
+            store.saveJournal(new JournalRow(UUID.randomUUID(), player, (String) r[0], (String) r[1], (JournalState) r[2],
+                    new byte[0], new byte[0], (String) r[3], (double) r[4], (long) r[5], (long) r[5]));
+        }
+        store.flush();
+        assertEquals(Set.of(new TradeTotal("farmer", "wheat", "oro", 2, 0, 7.5),
+                new TradeTotal("farmer", "wheat", "gemas", 1, 0, 1),
+                new TradeTotal("blacksmith", "wheat", "oro", 1, 10, 0),
+                new TradeTotal("farmer", "swap", null, 1, 0, 0)), Set.copyOf(store.totals(2000).join()));
+    }
+
+    @Test
     void mailRoundTrip() {
         store.addMail(new MailRow(0, player, new byte[]{9, 8, 7}, "gold", 24.5, "entrega fallida", 5));
         store.flush();

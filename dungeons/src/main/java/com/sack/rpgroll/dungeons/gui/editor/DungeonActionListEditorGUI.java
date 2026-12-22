@@ -5,6 +5,7 @@ import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.util.ComponentUtils;
 import com.sack.rpgroll.dungeons.core.DungeonAction;
+import com.sack.rpgroll.dungeons.gui.DungeonsMenus;
 import com.sack.rpgroll.gui.ChatPromptManager;
 
 import net.kyori.adventure.text.Component;
@@ -28,9 +29,10 @@ import java.util.Map;
  */
 public class DungeonActionListEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int ADD_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "actions";
+    static final int SIZE = 45;
+    static final int ADD_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final List<DungeonAction> actions;
     private final ChatPromptManager chatPromptManager;
@@ -39,7 +41,7 @@ public class DungeonActionListEditorGUI extends InventoryGUI {
 
     public DungeonActionListEditorGUI(Player player, String title, List<DungeonAction> actions,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, ComponentUtils.parseWithDefault(title, NamedTextColor.GOLD), SIZE);
+        super(player, DungeonsMenus.title(ID, ComponentUtils.parseWithDefault(title, NamedTextColor.GOLD)), SIZE);
         this.actions = actions;
         this.chatPromptManager = chatPromptManager;
         this.lang = chatPromptManager.lang();
@@ -52,7 +54,7 @@ public class DungeonActionListEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, DungeonsMenus.filler());
         }
 
         for (int i = 0; i < actions.size() && i < 36; i++) {
@@ -71,13 +73,13 @@ public class DungeonActionListEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, DungeonsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.actionlist.add.label")))
                 .setLore(ComponentUtils.parse(lang.raw("gui.editor.actionlist.add.hint1")),
                         ComponentUtils.parse(lang.raw("gui.editor.actionlist.add.hint2")))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, DungeonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override

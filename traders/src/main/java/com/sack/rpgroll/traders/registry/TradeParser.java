@@ -20,7 +20,7 @@ import java.util.Map;
 /** Lee {@code trades/<id>.yml}. Cualquier campo inválido lanza IllegalArgumentException con su nombre. */
 public final class TradeParser implements ContentParser<TradeDef> {
 
-    private static final List<String> REQUIREMENTS = List.of("reputation", "faction-reputation", "permission");
+    private static final List<String> REQUIREMENTS = List.of("reputation", "faction-reputation", "permission", "item");
 
     @Override
     public TradeDef parse(YamlConfiguration c) {
@@ -75,7 +75,13 @@ public final class TradeParser implements ContentParser<TradeDef> {
                 throw StockParser.bad(id, "requires." + key, "está vacío");
             }
         }
-        return new Requirement(level(s, "reputation"), level(s, "faction-reputation"), s.getString("permission"));
+        ItemRef item;
+        try {
+            item = s.isSet("item") ? ItemRef.parse(s.getString("item")) : null;
+        } catch (IllegalArgumentException e) {
+            throw StockParser.bad(id, "requires.item", "no vale: " + e.getMessage());
+        }
+        return new Requirement(level(s, "reputation"), level(s, "faction-reputation"), s.getString("permission"), item);
     }
 
     private static String level(ConfigurationSection s, String key) {

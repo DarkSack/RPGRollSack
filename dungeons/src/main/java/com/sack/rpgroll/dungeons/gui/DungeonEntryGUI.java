@@ -8,7 +8,9 @@ import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.util.ComponentUtils;
 
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -19,10 +21,11 @@ import java.util.List;
 /** Menú de entrada de un portal o un NPC: la mazmorra arriba y un botón por dificultad. */
 public class DungeonEntryGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
-    private static final int INFO_SLOT = 4;
-    private static final int FIRST_DIFFICULTY_SLOT = 10;
-    private static final int MAX_DIFFICULTIES = 7;
+    static final String ID = "entry";
+    static final int SIZE = 27;
+    static final int INFO_SLOT = 4;
+    static final int FIRST_DIFFICULTY_SLOT = 10;
+    static final int MAX_DIFFICULTIES = 7;
     private static final Material[] TIERS = { Material.LIME_CONCRETE, Material.YELLOW_CONCRETE,
             Material.ORANGE_CONCRETE, Material.RED_CONCRETE, Material.PURPLE_CONCRETE, Material.BLACK_CONCRETE,
             Material.GRAY_CONCRETE };
@@ -33,11 +36,18 @@ public class DungeonEntryGUI extends InventoryGUI {
     private final List<DungeonDifficulty> difficulties;
 
     private DungeonEntryGUI(Player player, DungeonDefinition definition, EntryService entry, LangManager lang) {
-        super(player, ComponentUtils.parse(lang.raw("gui.entry.title", "name", definition.displayName())), SIZE);
+        super(player, DungeonsMenus.title(ID, readable(ComponentUtils.parse(
+                lang.raw("gui.entry.title", "name", definition.displayName())))), SIZE);
         this.definition = definition;
         this.entry = entry;
         this.lang = lang;
         this.difficulties = definition.difficulties().stream().limit(MAX_DIFFICULTIES).toList();
+    }
+
+    /** La placa dibujada del título es oscura y hay nombres en verde o morado oscuro: con fondo, va en dorado. */
+    static Component readable(Component name) {
+        return DungeonsMenus.drawn()
+                ? Component.text(PlainTextComponentSerializer.plainText().serialize(name), NamedTextColor.GOLD) : name;
     }
 
     public static void open(Player player, DungeonDefinition definition, EntryService entry, LangManager lang) {
@@ -49,7 +59,7 @@ public class DungeonEntryGUI extends InventoryGUI {
 
         clear();
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, DungeonsMenus.filler());
         }
         setItem(INFO_SLOT, ItemBuilder.icon(definition.icon())
                 .setName(ComponentUtils.parse(definition.displayName()).colorIfAbsent(NamedTextColor.WHITE))

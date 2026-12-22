@@ -12,18 +12,25 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.logging.Logger;
 
 /** Pone el cuerpo que pide el comerciante; si no se puede, el de reserva. */
 public final class Bodies {
 
     private final Map<BodyDef.Kind, Body> kinds;
+    private final Function<Location, String> biome;
     private final Logger log;
     private final Set<String> warned = new HashSet<>();
 
     /** @param kinds los que hay en este servidor; un tipo que falta cae al de reserva */
     public Bodies(Map<BodyDef.Kind, Body> kinds, Logger log) {
+        this(kinds, at -> at.getBlock().getBiome().getKey().toString(), log);
+    }
+
+    Bodies(Map<BodyDef.Kind, Body> kinds, Function<Location, String> biome, Logger log) {
         this.kinds = Map.copyOf(kinds);
+        this.biome = biome;
         this.log = log;
     }
 
@@ -34,7 +41,9 @@ public final class Bodies {
 
     /** Vacío si el cuerpo lo pone otro ({@code npc:}) o si otro plugin canceló la aparición. */
     public Optional<LivingEntity> spawn(TraderDef trader, UUID instance, Location at) {
-        for (BodyDef def : List.of(trader.body(), trader.fallbackBody(), BodyDef.PLAIN)) {
+        BodyDef first = trader.biomeBodies().isEmpty() ? trader.body()
+                : trader.bodyAt(biome.apply(at));
+        for (BodyDef def : List.of(first, trader.fallbackBody(), BodyDef.PLAIN)) {
             if (def.kind() == BodyDef.Kind.NPC) {
                 return Optional.empty();
             }

@@ -12,13 +12,23 @@ import com.sack.rpgroll.traders.pricing.DemandService;
 import com.sack.rpgroll.traders.pricing.PriceSources;
 import com.sack.rpgroll.traders.pricing.PricingService;
 import com.sack.rpgroll.traders.pricing.QuoteBook;
+import com.sack.rpgroll.common.content.ContentParser;
+import com.sack.rpgroll.common.content.RPGContent;
 import com.sack.rpgroll.traders.registry.EconomySettings;
+import com.sack.rpgroll.traders.registry.TradeParser;
+import com.sack.rpgroll.traders.registry.TraderParser;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
 import com.sack.rpgroll.traders.stock.StockService;
 import com.sack.rpgroll.traders.trade.OfferSchedule;
 import com.sack.rpgroll.traders.trade.TradeEngine;
 import com.sack.rpgroll.traders.trade.TradeTransactionService;
 
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
@@ -27,6 +37,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
 
 /** Los servicios de verdad, montados como en TradersPlugin, con el contenido de fábrica y la base en memoria. */
 public final class Shop {
@@ -48,14 +59,21 @@ public final class Shop {
     public List<ReputationService.Change> levelChanges = new ArrayList<>();
     /** Los que tienen todos los jugadores. */
     public final Set<String> permissions = new HashSet<>();
+    /** Lo que llevan encima todos los jugadores, para los intercambios que lo piden. */
+    public final Set<String> carried = new HashSet<>();
     public final ReputationService reputation = newReputation();
     public final PricingService pricing = new PricingService(() -> settings, registry, stock, schedule, prices,
             c -> "");
 
     public Shop() {
-        List.of("cave_goblin", "blacksmith", "farmer").forEach(id -> traders.put(id, Fixtures.trader(id)));
-        List.of("cave_goblin_iron", "cave_goblin_gems", "blacksmith_pickaxe", "farmer_wheat", "farmer_carrot", "farmer_potato",
-                "farmer_beetroot", "farmer_bread").forEach(id -> trades.put(id, Fixtures.trade(id)));
+        List.of("cave_goblin", "blacksmith", "farmer", "ember_goblin", "rift_goblin")
+                .forEach(id -> traders.put(id, Fixtures.trader(id)));
+        List.of("cave_goblin_iron", "cave_goblin_gems", "blacksmith_pickaxe", "farmer_wheat", "farmer_carrot",
+                "farmer_potato", "farmer_beetroot", "farmer_bread", "blacksmith_coin_cobre", "blacksmith_coin_oro",
+                "blacksmith_coin_plata", "cave_goblin_scrap", "ember_goblin_glowstone", "ember_goblin_gold",
+                "ember_goblin_quartz", "rift_goblin_bag", "rift_goblin_chorus", "rift_goblin_map",
+                "rift_goblin_pearl")
+                .forEach(id -> trades.put(id, Fixtures.trade(id)));
         factions.put("gremio_subterraneo", Fixtures.faction("gremio_subterraneo"));
         registry.reload();
     }
@@ -64,6 +82,41 @@ public final class Shop {
     public ReputationService newReputation() {
         return new ReputationService(store, clock, ZoneOffset.UTC, () -> reputationSettings, registry,
                 change -> levelChanges.add(change));
+    }
+
+    /** Copia el contenido de fábrica a la carpeta de un plugin. */
+    public void copyTo(Path data) {
+        for (String folder : List.of("traders", "trades")) {
+            try (Stream<Path> files = Files.list(Path.of("src/main/resources/" + folder))) {
+                Files.createDirectories(data.resolve(folder));
+                for (Path f : files.toList()) {
+                    Files.copy(f, data.resolve(folder).resolve(f.getFileName()));
+                }
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+    }
+
+    /** Lo que haya en esa carpeta, como al recargar. */
+    public void load(Path data) {
+        traders.clear();
+        trades.clear();
+        read(data.resolve("traders"), new TraderParser()).forEach(t -> traders.put(t.id(), t));
+        read(data.resolve("trades"), new TradeParser()).forEach(t -> trades.put(t.id(), t));
+        registry.reload();
+    }
+
+    private static <T extends RPGContent> List<T> read(Path folder, ContentParser<T> parser) {
+        try (Stream<Path> files = Files.list(folder)) {
+            List<T> all = new ArrayList<>();
+            for (Path f : files.filter(f -> !f.getFileName().toString().startsWith("_")).sorted().toList()) {
+                all.add(parser.parse(YamlConfiguration.loadConfiguration(f.toFile())));
+            }
+            return all;
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** Añade o sustituye. */
@@ -92,7 +145,8 @@ public final class Shop {
     /** @param disabled claves {@code comerciante/intercambio} que cortó la auditoría */
     public TradeEngine engine(CurrencyAdapter currency, Supplier<Set<String>> disabled) {
         return new TradeEngine(schedule, pricing, stock, () -> currency, FakeItems.factory(), disabled,
-                reputation, (player, permission) -> permissions.contains(permission), Logger.getAnonymousLogger());
+                reputation, (player, permission) -> permissions.contains(permission),
+                (player, item) -> carried.contains(item.toString()), Logger.getAnonymousLogger());
     }
 
     public TradeTransactionService transactions(CurrencyAdapter currency, double tolerance) {

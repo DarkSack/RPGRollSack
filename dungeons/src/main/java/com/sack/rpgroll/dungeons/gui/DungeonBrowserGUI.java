@@ -28,16 +28,17 @@ import java.util.Set;
 /** Navegador de mazmorras: grid paginado, filtro por categoría, búsqueda. Click abre el editor completo. */
 public class DungeonBrowserGUI extends PaginatedGUI {
 
-    private static final int SIZE = 54;
-    private static final int CONTENT_SLOTS = 36;
+    static final String ID = "browser";
+    static final int SIZE = 54;
+    static final int CONTENT_SLOTS = 36;
 
     private static final int CATEGORY_ROW_START = 36;
     private static final int MAX_CATEGORY_BUTTONS = 8;
 
     private static final int PREV_SLOT = 45;
-    private static final int SEARCH_SLOT = 48;
-    private static final int ALL_CATEGORIES_SLOT = 49;
-    private static final int CLEAR_SEARCH_SLOT = 50;
+    static final int SEARCH_SLOT = 48;
+    static final int ALL_CATEGORIES_SLOT = 49;
+    static final int CLEAR_SEARCH_SLOT = 50;
     private static final int NEXT_SLOT = 53;
 
     private final DungeonManager dungeonManager;
@@ -53,7 +54,8 @@ public class DungeonBrowserGUI extends PaginatedGUI {
     public DungeonBrowserGUI(Player player, DungeonManager dungeonManager, ChatPromptManager chatPromptManager,
             Plugin plugin) {
 
-        super(player, ComponentUtils.parse(chatPromptManager.lang().raw("gui.browser.title")), SIZE, CONTENT_SLOTS);
+        super(player, DungeonsMenus.title(ID, ComponentUtils.parse(chatPromptManager.lang().raw("gui.browser.title"))),
+                SIZE, CONTENT_SLOTS);
 
         this.dungeonManager = dungeonManager;
         this.chatPromptManager = chatPromptManager;
@@ -136,26 +138,28 @@ public class DungeonBrowserGUI extends PaginatedGUI {
         }
 
         setItem(PREV_SLOT, hasPreviousPage()
-                ? new ItemBuilder(Material.ARROW).setName(ComponentUtils.parse(lang.raw("gui.common.previous"))).build()
-                : ItemBuilder.createFiller());
+                ? DungeonsMenus.arrow(new ItemBuilder(Material.ARROW)
+                        .setName(ComponentUtils.parse(lang.raw("gui.common.previous"))).build(), DungeonsMenus.PREVIOUS)
+                : DungeonsMenus.filler());
 
         setItem(NEXT_SLOT, hasNextPage()
-                ? new ItemBuilder(Material.ARROW).setName(ComponentUtils.parse(lang.raw("gui.common.next"))).build()
-                : ItemBuilder.createFiller());
+                ? DungeonsMenus.arrow(new ItemBuilder(Material.ARROW)
+                        .setName(ComponentUtils.parse(lang.raw("gui.common.next"))).build(), DungeonsMenus.NEXT)
+                : DungeonsMenus.filler());
 
-        setItem(SEARCH_SLOT, new ItemBuilder(Material.COMPASS)
+        setItem(SEARCH_SLOT, DungeonsMenus.button(new ItemBuilder(Material.COMPASS)
                 .setName(ComponentUtils.parse(lang.raw("gui.browser.search.name")))
                 .setLore(ComponentUtils.parse(searchText.isBlank() ? lang.raw("gui.browser.search.no_filter")
                         : lang.raw("gui.browser.search.filter", "text", searchText)))
-                .build());
+                .build()));
 
         setItem(ALL_CATEGORIES_SLOT, new ItemBuilder(activeCategory == null ? Material.LIME_DYE : Material.GRAY_DYE)
                 .setName(ComponentUtils.parse(lang.raw("gui.browser.all_categories")))
                 .build());
 
-        setItem(CLEAR_SEARCH_SLOT, new ItemBuilder(Material.BARRIER)
+        setItem(CLEAR_SEARCH_SLOT, DungeonsMenus.button(new ItemBuilder(Material.BARRIER)
                 .setName(ComponentUtils.parse(lang.raw("gui.browser.clear_search")))
-                .build());
+                .build()));
     }
 
     @Override

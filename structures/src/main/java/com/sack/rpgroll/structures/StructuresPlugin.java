@@ -6,6 +6,7 @@ import com.sack.rpgroll.common.quick.Things;
 import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.gui.MenuSkin;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.structures.api.StructuresApi;
 import com.sack.rpgroll.structures.api.StructuresApiImpl;
@@ -159,7 +160,7 @@ public class StructuresPlugin extends JavaPlugin {
             return;
         }
 
-        if (!libOk()) {
+        if (!LibVersion.atLeast(this, "1.1.15")) {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -329,31 +330,6 @@ public class StructuresPlugin extends JavaPlugin {
         }
     }
 
-    /** Structures 1.1.x necesita RPGRoll-Lib 1.1.14 o más (paquete common.structure). */
-    private boolean libOk() {
-        var lib = getServer().getPluginManager().getPlugin("RPGRoll-Lib");
-        String v = lib == null ? "?" : lib.getPluginMeta().getVersion();
-        String[] p = v.split("[.-]");
-        int[] min = {1, 1, 14};
-        for (int i = 0; i < 3; i++) {
-            int n;
-            try {
-                n = i < p.length ? Integer.parseInt(p[i]) : 0;
-            } catch (NumberFormatException e) {
-                n = 0;
-            }
-            if (n != min[i]) {
-                if (n > min[i]) {
-                    return true;
-                }
-                getLogger().severe("RPGRoll-Structures necesita RPGRoll-Lib 1.1.14 o más; hay " + v
-                        + ". Se desactiva.");
-                return false;
-            }
-        }
-        return true;
-    }
-
     /**
      * Lee config.yml, workbench.yml, gui.yml, el idioma y el fondo de los menús. No toca storage.yml. Todo se lee
      * antes de asignar nada: si un archivo falla, se queda entera la configuración anterior.
@@ -370,7 +346,7 @@ public class StructuresPlugin extends JavaPlugin {
                 YamlConfiguration.loadConfiguration(new File(getDataFolder(), "performance.yml")),
                 getLogger()::warning);
         YamlConfiguration newGui = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "gui.yml"));
-        MenuSkin newSkin = MenuSkin.of(StructuresSettings.menusPack(getConfig().getString("menus.pack", ""), embeddedPack));
+        MenuSkin newSkin = MenuSkin.of(newSettings.menusPack(), StructuresSettings.JAR_MENUS, embeddedPack);
         lang.reload(newSettings.language());
         settings = newSettings;
         workbench = newWorkbench;
