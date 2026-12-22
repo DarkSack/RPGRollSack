@@ -92,6 +92,7 @@ public class EffectsAdminCommand implements CommandExecutor, TabCompleter {
         lang.reload(plugin.getConfig().getString("language", "es"));
         if (plugin instanceof com.sack.rpgroll.effects.EffectsPlugin effectsPlugin && effectsPlugin.getHud() != null) {
             effectsPlugin.getHud().reload();
+            effectsPlugin.registerMenus();
         }
         lang.send(sender, "command.reload_success", "count", effectManager.count());
     }

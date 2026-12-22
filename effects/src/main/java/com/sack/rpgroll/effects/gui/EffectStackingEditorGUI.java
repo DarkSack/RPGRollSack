@@ -25,14 +25,15 @@ import java.util.Set;
 /** Cómo se acumula el efecto al reaplicarse, con qué otros efectos entra en conflicto, y sus tags de inmunidad. */
 public class EffectStackingEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
+    static final String ID = "stacking";
+    static final int SIZE = 45;
 
-    private static final int MODE_SLOT = 11;
-    private static final int MAX_STACKS_SLOT = 12;
-    private static final int UPGRADE_TO_SLOT = 13;
-    private static final int TAGS_SLOT = 20;
-    private static final int CONFLICTS_SLOT = 21;
-    private static final int BACK_SLOT = 44;
+    static final int MODE_SLOT = 11;
+    static final int MAX_STACKS_SLOT = 12;
+    static final int UPGRADE_TO_SLOT = 13;
+    static final int TAGS_SLOT = 20;
+    static final int CONFLICTS_SLOT = 21;
+    static final int BACK_SLOT = 44;
 
     private final EffectManager effectManager;
     private final ChatPromptManager chatPromptManager;
@@ -42,7 +43,8 @@ public class EffectStackingEditorGUI extends InventoryGUI {
 
     public EffectStackingEditorGUI(Player player, EffectDefinition effect, EffectManager effectManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.stacking.title", "id", effect.id()), NamedTextColor.GOLD), SIZE);
+        super(player, EffectsMenus.title(ID, ComponentUtils.parseWithDefault(
+                chatPromptManager.lang().raw("gui.stacking.title", "id", effect.id()), NamedTextColor.GOLD)), SIZE);
         this.current = effect;
         this.effectManager = effectManager;
         this.chatPromptManager = chatPromptManager;
@@ -66,46 +68,49 @@ public class EffectStackingEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, EffectsMenus.filler());
         }
 
-        setItem(MODE_SLOT, new ItemBuilder(Material.REPEATER)
+        setItem(MODE_SLOT, EffectsMenus.button(new ItemBuilder(Material.REPEATER)
                 .setName(lang.component("gui.stacking.mode_label", "mode", current.stackingMode()))
                 .setLore(lang.component("gui.stacking.mode_none"),
                         lang.component("gui.stacking.mode_independent"),
                         lang.component("gui.stacking.mode_refresh"),
                         lang.component("gui.stacking.mode_upgrade"),
                         lang.component("gui.common.click_cycle"))
-                .build());
+                .build()));
 
-        setItem(MAX_STACKS_SLOT, new ItemBuilder(Material.SLIME_BALL)
+        setItem(MAX_STACKS_SLOT, EffectsMenus.button(new ItemBuilder(Material.SLIME_BALL)
                 .setName(lang.component("gui.stacking.max_stacks_label", "value", current.maxStacks()))
                 .setLore(lang.component("gui.stacking.max_stacks_note"),
                         lang.component("gui.editor.priority_hint"))
-                .build());
+                .build()));
 
-        setItem(UPGRADE_TO_SLOT, new ItemBuilder(Material.NETHER_STAR)
+        setItem(UPGRADE_TO_SLOT, EffectsMenus.button(new ItemBuilder(Material.NETHER_STAR)
                 .setName(lang.component("gui.stacking.upgrade_label", "value",
                         current.upgradeToEffectId() == null ? lang.raw("gui.common.none_label")
                                 : current.upgradeToEffectId()))
                 .setLore(lang.component("gui.stacking.upgrade_note"),
-                        lang.component("gui.stacking.upgrade_hint"))
-                .build());
+                        lang.component("gui.stacking.upgrade_hint"),
+                        lang.component("gui.browser.clear_hint"))
+                .build()));
 
-        setItem(TAGS_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(TAGS_SLOT, EffectsMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(lang.component("gui.stacking.tags_label", "value", String.join(", ", current.tags())))
                 .setLore(lang.component("gui.stacking.tags_note"),
-                        lang.component("gui.common.click_write_list"))
-                .build());
+                        lang.component("gui.common.click_write_list"),
+                        lang.component("gui.browser.clear_hint"))
+                .build()));
 
-        setItem(CONFLICTS_SLOT, new ItemBuilder(Material.BARRIER)
+        setItem(CONFLICTS_SLOT, EffectsMenus.button(new ItemBuilder(Material.BARRIER)
                 .setName(lang.component("gui.stacking.conflicts_label", "value",
                         String.join(", ", current.conflicts())))
                 .setLore(lang.component("gui.stacking.conflicts_note"),
-                        lang.component("gui.common.click_write_list"))
-                .build());
+                        lang.component("gui.common.click_write_list"),
+                        lang.component("gui.browser.clear_hint"))
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back_button")));
+        setItem(BACK_SLOT, EffectsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back_button"))));
     }
 
     @Override
@@ -131,17 +136,31 @@ public class EffectStackingEditorGUI extends InventoryGUI {
         }
 
         if (slot == UPGRADE_TO_SLOT) {
-            promptUpgradeTo();
+            if (event.isRightClick()) {
+                replace(current.stackingMode(), current.maxStacks(), null, current.tags(), current.conflicts());
+            } else {
+                promptUpgradeTo();
+            }
             return;
         }
 
         if (slot == TAGS_SLOT) {
-            promptTags();
+            if (event.isRightClick()) {
+                replace(current.stackingMode(), current.maxStacks(), current.upgradeToEffectId(), Set.of(),
+                        current.conflicts());
+            } else {
+                promptTags();
+            }
             return;
         }
 
         if (slot == CONFLICTS_SLOT) {
-            promptConflicts();
+            if (event.isRightClick()) {
+                replace(current.stackingMode(), current.maxStacks(), current.upgradeToEffectId(), current.tags(),
+                        Set.of());
+            } else {
+                promptConflicts();
+            }
             return;
         }
 
@@ -153,7 +172,7 @@ public class EffectStackingEditorGUI extends InventoryGUI {
     private void promptUpgradeTo() {
         chatPromptManager.promptKey(player, "gui.stacking.prompt_upgrade",
                 value -> {
-                    String upgradeTo = value.isBlank() ? null : value.trim().toLowerCase(Locale.ROOT);
+                    String upgradeTo = value.trim().toLowerCase(Locale.ROOT);
                     replace(current.stackingMode(), current.maxStacks(), upgradeTo, current.tags(),
                             current.conflicts());
                 });
@@ -161,8 +180,8 @@ public class EffectStackingEditorGUI extends InventoryGUI {
 
     private void promptTags() {
         chatPromptManager.promptKey(player, "gui.stacking.prompt_tags", value -> {
-            Set<String> tags = value.isBlank() ? Set.of()
-                    : new LinkedHashSet<>(java.util.List.of(value.toLowerCase(Locale.ROOT).split("\\s*,\\s*")));
+            Set<String> tags = new LinkedHashSet<>(
+                    java.util.List.of(value.toLowerCase(Locale.ROOT).split("\\s*,\\s*")));
             replace(current.stackingMode(), current.maxStacks(), current.upgradeToEffectId(), tags,
                     current.conflicts());
         });
@@ -170,8 +189,8 @@ public class EffectStackingEditorGUI extends InventoryGUI {
 
     private void promptConflicts() {
         chatPromptManager.promptKey(player, "gui.stacking.prompt_conflicts", value -> {
-            Set<String> conflicts = value.isBlank() ? Set.of()
-                    : new LinkedHashSet<>(java.util.List.of(value.toLowerCase(Locale.ROOT).split("\\s*,\\s*")));
+            Set<String> conflicts = new LinkedHashSet<>(
+                    java.util.List.of(value.toLowerCase(Locale.ROOT).split("\\s*,\\s*")));
             replace(current.stackingMode(), current.maxStacks(), current.upgradeToEffectId(), current.tags(),
                     conflicts);
         });

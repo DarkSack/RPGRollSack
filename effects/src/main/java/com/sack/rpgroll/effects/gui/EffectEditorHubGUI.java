@@ -12,7 +12,6 @@ import com.sack.rpgroll.effects.runtime.EffectTracker;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
@@ -31,24 +30,25 @@ import java.util.Locale;
  */
 public class EffectEditorHubGUI extends InventoryGUI {
 
-    private static final int SIZE = 54;
+    static final String ID = "editor";
+    static final int SIZE = 54;
 
-    private static final int ICON_SLOT = 0;
-    private static final int COLOR_SLOT = 1;
-    private static final int CATEGORY_SLOT = 2;
-    private static final int RARITY_SLOT = 3;
-    private static final int NAME_SLOT = 4;
-    private static final int DESCRIPTION_SLOT = 5;
-    private static final int DURATION_SLOT = 6;
-    private static final int PRIORITY_SLOT = 7;
-    private static final int VISIBLE_SLOT = 8;
+    static final int ICON_SLOT = 0;
+    static final int COLOR_SLOT = 1;
+    static final int CATEGORY_SLOT = 2;
+    static final int RARITY_SLOT = 3;
+    static final int NAME_SLOT = 4;
+    static final int DESCRIPTION_SLOT = 5;
+    static final int DURATION_SLOT = 6;
+    static final int PRIORITY_SLOT = 7;
+    static final int VISIBLE_SLOT = 8;
 
-    private static final int CONDITIONS_SLOT = 19;
-    private static final int COMPONENTS_SLOT = 20;
-    private static final int STACKING_SLOT = 21;
+    static final int CONDITIONS_SLOT = 19;
+    static final int COMPONENTS_SLOT = 20;
+    static final int STACKING_SLOT = 21;
 
-    private static final int TEST_SLOT = 49;
-    private static final int BACK_SLOT = 53;
+    static final int TEST_SLOT = 49;
+    static final int BACK_SLOT = 53;
 
     private final EffectManager effectManager;
     private final EffectTracker tracker;
@@ -59,7 +59,9 @@ public class EffectEditorHubGUI extends InventoryGUI {
 
     public EffectEditorHubGUI(Player player, EffectDefinition effect, EffectManager effectManager,
             EffectTracker tracker, ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.editor.title", "id", effect.id(), "name", effect.displayName()), NamedTextColor.GOLD), SIZE);
+        super(player, EffectsMenus.title(ID, ComponentUtils.parse(
+                chatPromptManager.lang().raw("gui.editor.title", "id", effect.id(), "name", effect.displayName()))
+                .colorIfAbsent(NamedTextColor.GOLD)), SIZE);
         this.current = effect;
         this.effectManager = effectManager;
         this.tracker = tracker;
@@ -80,16 +82,7 @@ public class EffectEditorHubGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
-        }
-
-        for (int slot = 9; slot < 18; slot++) {
-            setItem(slot, sectionGlass());
-        }
-
-        for (int slot = 45; slot < SIZE; slot++) {
-            setItem(slot, new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE)
-                    .setName(Component.text(" ", NamedTextColor.GRAY)).build());
+            setItem(slot, EffectsMenus.filler());
         }
 
         setItem(ICON_SLOT, new ItemBuilder(parseMaterial(current.icon()))
@@ -97,91 +90,84 @@ public class EffectEditorHubGUI extends InventoryGUI {
                 .setLore(lang.component("gui.editor.icon_hint"))
                 .build());
 
-        setItem(COLOR_SLOT, new ItemBuilder(Material.LIME_DYE)
+        setItem(COLOR_SLOT, EffectsMenus.button(new ItemBuilder(Material.LIME_DYE)
                 .setName(lang.component("gui.editor.color_label", "color", current.color()))
                 .setLore(lang.component("gui.editor.color_hint"))
-                .build());
+                .build()));
 
-        setItem(CATEGORY_SLOT, new ItemBuilder(Material.HOPPER)
+        setItem(CATEGORY_SLOT, EffectsMenus.button(new ItemBuilder(Material.HOPPER)
                 .setName(lang.component("gui.editor.category_label", "category",
                         lang.raw("gui.category." + current.category().name())))
                 .setLore(lang.component("gui.common.click_cycle"))
-                .build());
+                .build()));
 
-        setItem(RARITY_SLOT, new ItemBuilder(Material.NETHER_STAR)
+        setItem(RARITY_SLOT, EffectsMenus.button(new ItemBuilder(Material.NETHER_STAR)
                 .setName(ComponentUtils.parseWithDefault(lang.raw("gui.editor.rarity_label", "rarity",
                         lang.raw("gui.rarity." + current.rarity().name())),
                         current.rarity().color()))
                 .setLore(lang.component("gui.common.click_cycle"))
-                .build());
+                .build()));
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(NAME_SLOT, EffectsMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(ComponentUtils.parse(lang.raw("gui.editor.name_label", "name", current.displayName()))
                         .colorIfAbsent(NamedTextColor.YELLOW))
                 .setLore(lang.component("gui.common.click_new_value"))
-                .build());
+                .build()));
 
-        setItem(DESCRIPTION_SLOT, new ItemBuilder(Material.WRITTEN_BOOK)
+        setItem(DESCRIPTION_SLOT, EffectsMenus.button(new ItemBuilder(Material.WRITTEN_BOOK)
                 .setName(lang.component("gui.editor.description_title"))
                 .setLore(ItemBuilder.toLoreLines(
                         current.description().isBlank() ? lang.raw("gui.editor.description_empty")
                                 : current.description()))
-                .build());
+                .build()));
 
         String durationValue = current.durationTicks() <= 0 ? lang.raw("gui.editor.duration_permanent")
                 : lang.raw("gui.editor.duration_ticks", "ticks", current.durationTicks());
 
-        setItem(DURATION_SLOT, new ItemBuilder(Material.CLOCK)
+        setItem(DURATION_SLOT, EffectsMenus.button(new ItemBuilder(Material.CLOCK)
                 .setName(lang.component("gui.editor.duration_label", "value", durationValue))
                 .setLore(lang.component("gui.editor.duration_hint1"),
                         lang.component("gui.editor.duration_hint2"),
                         lang.component("gui.editor.duration_note"))
-                .build());
+                .build()));
 
-        setItem(PRIORITY_SLOT, new ItemBuilder(Material.LADDER)
+        setItem(PRIORITY_SLOT, EffectsMenus.button(new ItemBuilder(Material.LADDER)
                 .setName(lang.component("gui.editor.priority_label", "value", current.priority()))
                 .setLore(lang.component("gui.editor.priority_hint"))
-                .build());
+                .build()));
 
         setItem(VISIBLE_SLOT, new ItemBuilder(current.visible() ? Material.LIME_DYE : Material.GRAY_DYE)
-                .setName(Component.text(
-                        lang.raw("gui.editor.visible_label", "value",
-                                current.visible() ? lang.raw("gui.common.yes_label") : lang.raw("gui.common.no_label")),
-                        current.visible() ? NamedTextColor.GREEN : NamedTextColor.GRAY))
+                .setName(lang.component("gui.editor.visible_label", "value",
+                        lang.raw(current.visible() ? "gui.common.yes_label" : "gui.common.no_label")))
                 .setLore(lang.component("gui.common.click_toggle"))
                 .build());
 
-        setItem(CONDITIONS_SLOT, new ItemBuilder(Material.BOOK)
+        setItem(CONDITIONS_SLOT, EffectsMenus.button(new ItemBuilder(Material.BOOK)
                 .setName(lang.component("gui.editor.conditions_name"))
                 .setLore(lang.component("gui.editor.conditions_count", "count", current.conditions().size()),
                         lang.component("gui.common.click_to_edit"))
-                .build());
+                .build()));
 
-        setItem(COMPONENTS_SLOT, new ItemBuilder(Material.BLAZE_POWDER)
+        setItem(COMPONENTS_SLOT, EffectsMenus.button(new ItemBuilder(Material.BLAZE_POWDER)
                 .setName(lang.component("gui.editor.components_name"))
                 .setLore(lang.component("gui.editor.components_count", "count", current.components().size()),
                         lang.component("gui.common.click_to_edit"))
-                .build());
+                .build()));
 
-        setItem(STACKING_SLOT, new ItemBuilder(Material.CHEST)
+        setItem(STACKING_SLOT, EffectsMenus.button(new ItemBuilder(Material.CHEST)
                 .setName(lang.component("gui.editor.stacking_name"))
                 .setLore(lang.component("gui.editor.stacking_mode_label", "mode", current.stackingMode()),
                         lang.component("gui.editor.stacking_counts", "tags", current.tags().size(), "conflicts",
                                 current.conflicts().size()),
                         lang.component("gui.common.click_to_edit"))
-                .build());
+                .build()));
 
-        setItem(TEST_SLOT, new ItemBuilder(Material.FIREWORK_ROCKET)
+        setItem(TEST_SLOT, EffectsMenus.button(new ItemBuilder(Material.FIREWORK_ROCKET)
                 .setName(lang.component("gui.editor.test_button"))
                 .setLore(lang.component("gui.editor.test_hint"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back_button")));
-    }
-
-    private org.bukkit.inventory.ItemStack sectionGlass() {
-        return new ItemBuilder(Material.PURPLE_STAINED_GLASS_PANE)
-                .setName(Component.text(" ", NamedTextColor.GRAY)).build();
+        setItem(BACK_SLOT, EffectsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back_button"))));
     }
 
     private Material parseMaterial(String raw) {
@@ -223,10 +209,10 @@ public class EffectEditorHubGUI extends InventoryGUI {
         }
     }
 
-    private void reopenFromSub() {
+    void reopenFromSub() {
         var refreshed = effectManager.get(current.id());
         refreshed.ifPresent(value -> current = value);
-        build();
+        open();
     }
 
     private void testFire() {

@@ -1,8 +1,10 @@
 package com.sack.rpgroll.effects;
 
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.common.resource.DirectoryCreator;
 import com.sack.rpgroll.common.resource.ResourceCopier;
@@ -12,6 +14,8 @@ import com.sack.rpgroll.effects.condition.EffectConditionEvaluator;
 import com.sack.rpgroll.effects.core.EffectManager;
 import com.sack.rpgroll.effects.engine.EffectComponentExecutor;
 import com.sack.rpgroll.gui.ChatPromptManager;
+import com.sack.rpgroll.effects.gui.EffectsMenus;
+import com.sack.rpgroll.effects.gui.MenuPrompts;
 import com.sack.rpgroll.effects.listener.EffectTriggerListener;
 import com.sack.rpgroll.effects.integration.EffectsPlaceholders;
 import com.sack.rpgroll.effects.runtime.EffectHud;
@@ -30,6 +34,7 @@ public class EffectsPlugin extends JavaPlugin {
     private EffectTracker tracker;
     private EffectHud hud;
     private LangManager langManager;
+    private boolean menusServed; // SackResourcePack tiene los fondos del jar
 
     @Override
     public void onEnable() {
@@ -38,12 +43,21 @@ public class EffectsPlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-
+        if (!LibVersion.atLeast(this, "1.1.16")) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         saveDefaultConfig();
 
         langManager = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         langManager.reload(getConfig().getString("language", "es"));
+
+        menusServed = ModuleAssetSync.registerEmbeddedPack(this);
+        if (menusServed) {
+            getLogger().info("✔ Menús registrados en SackResourcePack (aplica con /srp publish).");
+        }
+        registerMenus();
 
         new DirectoryCreator(this).create(DIRECTORIES);
         new ResourceCopier(this).copyDirectories(DIRECTORIES);
@@ -57,7 +71,7 @@ public class EffectsPlugin extends JavaPlugin {
 
         EffectsAPI.init(effectManager, tracker, executor, conditionEvaluator);
 
-        ChatPromptManager chatPromptManager = new ChatPromptManager(this, langManager);
+        ChatPromptManager chatPromptManager = new MenuPrompts(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
         getServer().getPluginManager().registerEvents(new EffectTriggerListener(tracker, executor), this);
 
@@ -79,6 +93,11 @@ public class EffectsPlugin extends JavaPlugin {
                 "Comandos administrativos de RPGRoll-Effects", "rpgrolleffects.admin.*", effectsAdminCommand);
 
         getLogger().info("✔ RPGRoll-Effects habilitado. " + effectManager.count() + " efecto(s) cargado(s).");
+    }
+
+    /** Lee {@code menus.pack}: al arrancar y en {@code /rpgeffects reload}. */
+    public void registerMenus() {
+        EffectsMenus.register(getConfig().getString("menus.pack"), menusServed);
     }
 
     public EffectManager getEffectManager() {

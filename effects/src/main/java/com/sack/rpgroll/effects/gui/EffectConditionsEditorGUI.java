@@ -27,10 +27,11 @@ import java.util.Map;
 /** Requisitos para poder aplicar el efecto — se evalúan una sola vez, al aplicar. */
 public class EffectConditionsEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int LIST_SLOTS = 36;
-    private static final int ADD_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "conditions";
+    static final int SIZE = 45;
+    static final int LIST_SLOTS = 36;
+    static final int ADD_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final EffectManager effectManager;
     private final ChatPromptManager chatPromptManager;
@@ -40,7 +41,8 @@ public class EffectConditionsEditorGUI extends InventoryGUI {
 
     public EffectConditionsEditorGUI(Player player, EffectDefinition effect, EffectManager effectManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.conditions.title", "id", effect.id()), NamedTextColor.GOLD), SIZE);
+        super(player, EffectsMenus.title(ID, ComponentUtils.parseWithDefault(
+                chatPromptManager.lang().raw("gui.conditions.title", "id", effect.id()), NamedTextColor.GOLD)), SIZE);
         this.current = effect;
         this.effectManager = effectManager;
         this.chatPromptManager = chatPromptManager;
@@ -63,7 +65,7 @@ public class EffectConditionsEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, EffectsMenus.filler());
         }
 
         List<EffectCondition> conditions = current.conditions();
@@ -79,15 +81,15 @@ public class EffectConditionsEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, EffectsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.conditions.add"))
                 .setLore(lang.component("gui.conditions.add_hint1"),
                         lang.component("gui.conditions.add_hint2"),
                         lang.component("gui.conditions.add_hint3"),
                         lang.component("gui.conditions.add_hint4", "types", typeList()))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back_button")));
+        setItem(BACK_SLOT, EffectsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back_button"))));
     }
 
     private String typeList() {

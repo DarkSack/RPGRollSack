@@ -1,0 +1,8 @@
+# Fondos de los menús de RPGRoll-Effects, generados con tools/effects/menus.py.
+id: rpgroll-effects
+name: rpgroll-effects
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_effects
+priority: 25
+description: 'Menús de RPGRoll-Effects'

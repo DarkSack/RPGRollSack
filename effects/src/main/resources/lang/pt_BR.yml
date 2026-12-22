@@ -169,7 +169,7 @@ gui:
     tags_note: "&7Usadas por imunidades (ex. fire, curse, poison)"
     conflicts_label: "&eConflitos: {value}"
     conflicts_note: "&7Ids de outros efeitos removidos ao aplicar este (e vice-versa)"
-    prompt_upgrade: "Digite o id do efeito no qual se transforma (vazio = nenhum):"
+    prompt_upgrade: "Digite o id do efeito no qual se transforma:"
     prompt_tags: "Digite as tags separadas por vírgulas (ex. fire,debuff):"
     prompt_conflicts: "Digite os ids em conflito separados por vírgulas:"
 
