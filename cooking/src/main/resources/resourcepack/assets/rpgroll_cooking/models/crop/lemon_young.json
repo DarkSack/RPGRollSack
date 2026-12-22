@@ -1,0 +1,6 @@
+{
+ "parent": "rpgroll_cooking:crop/cross",
+ "textures": {
+  "cross": "rpgroll_cooking:block/crop/lemon_young"
+ }
+}

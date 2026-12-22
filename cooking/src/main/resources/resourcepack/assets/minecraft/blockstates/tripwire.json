@@ -1,0 +1,432 @@
+{
+ "variants": {
+  "attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false": {
+   "model": "minecraft:block/tripwire_ns"
+  },
+  "attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=true": {
+   "model": "minecraft:block/tripwire_n",
+   "y": 270
+  },
+  "attached=false,disarmed=false,east=false,north=false,powered=false,south=true,west=false": {
+   "model": "minecraft:block/tripwire_n",
+   "y": 180
+  },
+  "attached=false,disarmed=false,east=false,north=false,powered=false,south=true,west=true": {
+   "model": "minecraft:block/tripwire_ne",
+   "y": 180
+  },
+  "attached=false,disarmed=false,east=false,north=false,powered=true,south=false,west=false": {
+   "model": "minecraft:block/tripwire_ns"
+  },
+  "attached=false,disarmed=false,east=false,north=false,powered=true,south=false,west=true": {
+   "model": "minecraft:block/tripwire_n",
+   "y": 270
+  },
+  "attached=false,disarmed=false,east=false,north=false,powered=true,south=true,west=false": {
+   "model": "minecraft:block/tripwire_n",
+   "y": 180
+  },
+  "attached=false,disarmed=false,east=false,north=false,powered=true,south=true,west=true": {
+   "model": "minecraft:block/tripwire_ne",
+   "y": 180
+  },
+  "attached=false,disarmed=false,east=false,north=true,powered=false,south=false,west=false": {
+   "model": "minecraft:block/tripwire_n"
+  },
+  "attached=false,disarmed=false,east=false,north=true,powered=false,south=false,west=true": {
+   "model": "minecraft:block/tripwire_ne",
+   "y": 270
+  },
+  "attached=false,disarmed=false,east=false,north=true,powered=false,south=true,west=false": {
+   "model": "minecraft:block/tripwire_ns"
+  },
+  "attached=false,disarmed=false,east=false,north=true,powered=false,south=true,west=true": {
+   "model": "minecraft:block/tripwire_nse",
+   "y": 180
+  },
+  "attached=false,disarmed=false,east=false,north=true,powered=true,south=false,west=false": {
+   "model": "minecraft:block/tripwire_n"
+  },
+  "attached=false,disarmed=false,east=false,north=true,powered=true,south=false,west=true": {
+   "model": "minecraft:block/tripwire_ne",
+   "y": 270
+  },
+  "attached=false,disarmed=false,east=false,north=true,powered=true,south=true,west=false": {
+   "model": "minecraft:block/tripwire_ns"
+  },
+  "attached=false,disarmed=false,east=false,north=true,powered=true,south=true,west=true": {
+   "model": "minecraft:block/tripwire_nse",
+   "y": 180
+  },
+  "attached=false,disarmed=false,east=true,north=false,powered=false,south=false,west=false": {
+   "model": "minecraft:block/tripwire_n",
+   "y": 90
+  },
+  "attached=false,disarmed=false,east=true,north=false,powered=false,south=false,west=true": {
+   "model": "minecraft:block/tripwire_ns",
+   "y": 90
+  },
+  "attached=false,disarmed=false,east=true,north=false,powered=false,south=true,west=false": {
+   "model": "minecraft:block/tripwire_ne",
+   "y": 90
+  },
+  "attached=false,disarmed=false,east=true,north=false,powered=false,south=true,west=true": {
+   "model": "minecraft:block/tripwire_nse",
+   "y": 90
+  },
+  "attached=false,disarmed=false,east=true,north=false,powered=true,south=false,west=false": {
+   "model": "minecraft:block/tripwire_n",
+   "y": 90
+  },
+  "attached=false,disarmed=false,east=true,north=false,powered=true,south=false,west=true": {
+   "model": "minecraft:block/tripwire_ns",
+   "y": 90
+  },
+  "attached=false,disarmed=false,east=true,north=false,powered=true,south=true,west=false": {
+   "model": "minecraft:block/tripwire_ne",
+   "y": 90
+  },
+  "attached=false,disarmed=false,east=true,north=false,powered=true,south=true,west=true": {
+   "model": "minecraft:block/tripwire_nse",
+   "y": 90
+  },
+  "attached=false,disarmed=false,east=true,north=true,powered=false,south=false,west=false": {
+   "model": "minecraft:block/tripwire_ne"
+  },
+  "attached=false,disarmed=false,east=true,north=true,powered=false,south=false,west=true": {
+   "model": "minecraft:block/tripwire_nse",
+   "y": 270
+  },
+  "attached=false,disarmed=false,east=true,north=true,powered=false,south=true,west=false": {
+   "model": "minecraft:block/tripwire_nse"
+  },
+  "attached=false,disarmed=false,east=true,north=true,powered=false,south=true,west=true": {
+   "model": "minecraft:block/tripwire_nsew"
+  },
+  "attached=false,disarmed=false,east=true,north=true,powered=true,south=false,west=false": {
+   "model": "minecraft:block/tripwire_ne"
+  },
+  "attached=false,disarmed=false,east=true,north=true,powered=true,south=false,west=true": {
+   "model": "minecraft:block/tripwire_nse",
+   "y": 270
+  },
+  "attached=false,disarmed=false,east=true,north=true,powered=true,south=true,west=false": {
+   "model": "minecraft:block/tripwire_nse"
+  },
+  "attached=false,disarmed=false,east=true,north=true,powered=true,south=true,west=true": {
+   "model": "minecraft:block/tripwire_nsew"
+  },
+  "attached=false,disarmed=true,east=false,north=false,powered=false,south=false,west=false": {
+   "model": "rpgroll_cooking:crop/sprout_broad"
+  },
+  "attached=false,disarmed=true,east=false,north=false,powered=false,south=false,west=true": {
+   "model": "rpgroll_cooking:crop/garlic_3"
+  },
+  "attached=false,disarmed=true,east=false,north=false,powered=false,south=true,west=false": {
+   "model": "rpgroll_cooking:crop/bean_4"
+  },
+  "attached=false,disarmed=true,east=false,north=false,powered=false,south=true,west=true": {
+   "model": "rpgroll_cooking:crop/corn_4_top"
+  },
+  "attached=false,disarmed=true,east=false,north=false,powered=true,south=false,west=false": {
+   "model": "rpgroll_cooking:crop/corn_4"
+  },
+  "attached=false,disarmed=true,east=false,north=false,powered=true,south=false,west=true": {
+   "model": "rpgroll_cooking:crop/cilantro_3"
+  },
+  "attached=false,disarmed=true,east=false,north=false,powered=true,south=true,west=false": {
+   "model": "rpgroll_cooking:crop/peppercorn_4"
+  },
+  "attached=false,disarmed=true,east=false,north=false,powered=true,south=true,west=true": {
+   "model": "rpgroll_cooking:crop/cinnamon_ripe"
+  },
+  "attached=false,disarmed=true,east=false,north=true,powered=false,south=false,west=false": {
+   "model": "rpgroll_cooking:crop/tomato_4"
+  },
+  "attached=false,disarmed=true,east=false,north=true,powered=false,south=false,west=true": {
+   "model": "rpgroll_cooking:crop/strawberry_3"
+  },
+  "attached=false,disarmed=true,east=false,north=true,powered=false,south=true,west=false": {
+   "model": "rpgroll_cooking:crop/basil_4"
+  },
+  "attached=false,disarmed=true,east=false,north=true,powered=false,south=true,west=true": {
+   "model": "rpgroll_cooking:crop/lemon_ripe"
+  },
+  "attached=false,disarmed=true,east=false,north=true,powered=true,south=false,west=false": {
+   "model": "rpgroll_cooking:crop/chili_4"
+  },
+  "attached=false,disarmed=true,east=false,north=true,powered=true,south=false,west=true": {
+   "model": "rpgroll_cooking:crop/oregano_3"
+  },
+  "attached=false,disarmed=true,east=false,north=true,powered=true,south=true,west=false": {
+   "model": "rpgroll_cooking:crop/onion_3"
+  },
+  "attached=false,disarmed=true,east=false,north=true,powered=true,south=true,west=true": {
+   "model": "rpgroll_cooking:crop/olive_young"
+  },
+  "attached=false,disarmed=true,east=true,north=false,powered=false,south=false,west=false": {
+   "model": "rpgroll_cooking:crop/sprout_thin"
+  },
+  "attached=false,disarmed=true,east=true,north=false,powered=false,south=false,west=true": {
+   "model": "rpgroll_cooking:crop/chili_3"
+  },
+  "attached=false,disarmed=true,east=true,north=false,powered=false,south=true,west=false": {
+   "model": "rpgroll_cooking:crop/cilantro_4"
+  },
+  "attached=false,disarmed=true,east=true,north=false,powered=false,south=true,west=true": {
+   "model": "rpgroll_cooking:crop/corn_3_top"
+  },
+  "attached=false,disarmed=true,east=true,north=false,powered=true,south=false,west=false": {
+   "model": "rpgroll_cooking:crop/garlic_4"
+  },
+  "attached=false,disarmed=true,east=true,north=false,powered=true,south=false,west=true": {
+   "model": "rpgroll_cooking:crop/basil_3"
+  },
+  "attached=false,disarmed=true,east=true,north=false,powered=true,south=true,west=false": {
+   "model": "rpgroll_cooking:crop/tomato_3"
+  },
+  "attached=false,disarmed=true,east=true,north=false,powered=true,south=true,west=true": {
+   "model": "rpgroll_cooking:crop/lemon_young"
+  },
+  "attached=false,disarmed=true,east=true,north=true,powered=false,south=false,west=false": {
+   "model": "rpgroll_cooking:crop/onion_4"
+  },
+  "attached=false,disarmed=true,east=true,north=true,powered=false,south=false,west=true": {
+   "model": "rpgroll_cooking:crop/bean_3"
+  },
+  "attached=false,disarmed=true,east=true,north=true,powered=false,south=true,west=false": {
+   "model": "rpgroll_cooking:crop/oregano_4"
+  },
+  "attached=false,disarmed=true,east=true,north=true,powered=false,south=true,west=true": {
+   "model": "rpgroll_cooking:crop/olive_ripe"
+  },
+  "attached=false,disarmed=true,east=true,north=true,powered=true,south=false,west=false": {
+   "model": "rpgroll_cooking:crop/strawberry_4"
+  },
+  "attached=false,disarmed=true,east=true,north=true,powered=true,south=false,west=true": {
+   "model": "rpgroll_cooking:crop/peppercorn_3"
+  },
+  "attached=false,disarmed=true,east=true,north=true,powered=true,south=true,west=false": {
+   "model": "rpgroll_cooking:crop/corn_3"
+  },
+  "attached=false,disarmed=true,east=true,north=true,powered=true,south=true,west=true": {
+   "model": "rpgroll_cooking:crop/cinnamon_young"
+  },
+  "attached=true,disarmed=false,east=false,north=false,powered=false,south=false,west=false": {
+   "model": "minecraft:block/tripwire_attached_ns"
+  },
+  "attached=true,disarmed=false,east=false,north=false,powered=false,south=false,west=true": {
+   "model": "minecraft:block/tripwire_attached_n",
+   "y": 270
+  },
+  "attached=true,disarmed=false,east=false,north=false,powered=false,south=true,west=false": {
+   "model": "minecraft:block/tripwire_attached_n",
+   "y": 180
+  },
+  "attached=true,disarmed=false,east=false,north=false,powered=false,south=true,west=true": {
+   "model": "minecraft:block/tripwire_attached_ne",
+   "y": 180
+  },
+  "attached=true,disarmed=false,east=false,north=false,powered=true,south=false,west=false": {
+   "model": "minecraft:block/tripwire_attached_ns"
+  },
+  "attached=true,disarmed=false,east=false,north=false,powered=true,south=false,west=true": {
+   "model": "minecraft:block/tripwire_attached_n",
+   "y": 270
+  },
+  "attached=true,disarmed=false,east=false,north=false,powered=true,south=true,west=false": {
+   "model": "minecraft:block/tripwire_attached_n",
+   "y": 180
+  },
+  "attached=true,disarmed=false,east=false,north=false,powered=true,south=true,west=true": {
+   "model": "minecraft:block/tripwire_attached_ne",
+   "y": 180
+  },
+  "attached=true,disarmed=false,east=false,north=true,powered=false,south=false,west=false": {
+   "model": "minecraft:block/tripwire_attached_n"
+  },
+  "attached=true,disarmed=false,east=false,north=true,powered=false,south=false,west=true": {
+   "model": "minecraft:block/tripwire_attached_ne",
+   "y": 270
+  },
+  "attached=true,disarmed=false,east=false,north=true,powered=false,south=true,west=false": {
+   "model": "minecraft:block/tripwire_attached_ns"
+  },
+  "attached=true,disarmed=false,east=false,north=true,powered=false,south=true,west=true": {
+   "model": "minecraft:block/tripwire_attached_nse",
+   "y": 180
+  },
+  "attached=true,disarmed=false,east=false,north=true,powered=true,south=false,west=false": {
+   "model": "minecraft:block/tripwire_attached_n"
+  },
+  "attached=true,disarmed=false,east=false,north=true,powered=true,south=false,west=true": {
+   "model": "minecraft:block/tripwire_attached_ne",
+   "y": 270
+  },
+  "attached=true,disarmed=false,east=false,north=true,powered=true,south=true,west=false": {
+   "model": "minecraft:block/tripwire_attached_ns"
+  },
+  "attached=true,disarmed=false,east=false,north=true,powered=true,south=true,west=true": {
+   "model": "minecraft:block/tripwire_attached_nse",
+   "y": 180
+  },
+  "attached=true,disarmed=false,east=true,north=false,powered=false,south=false,west=false": {
+   "model": "minecraft:block/tripwire_attached_n",
+   "y": 90
+  },
+  "attached=true,disarmed=false,east=true,north=false,powered=false,south=false,west=true": {
+   "model": "minecraft:block/tripwire_attached_ns",
+   "y": 90
+  },
+  "attached=true,disarmed=false,east=true,north=false,powered=false,south=true,west=false": {
+   "model": "minecraft:block/tripwire_attached_ne",
+   "y": 90
+  },
+  "attached=true,disarmed=false,east=true,north=false,powered=false,south=true,west=true": {
+   "model": "minecraft:block/tripwire_attached_nse",
+   "y": 90
+  },
+  "attached=true,disarmed=false,east=true,north=false,powered=true,south=false,west=false": {
+   "model": "minecraft:block/tripwire_attached_n",
+   "y": 90
+  },
+  "attached=true,disarmed=false,east=true,north=false,powered=true,south=false,west=true": {
+   "model": "minecraft:block/tripwire_attached_ns",
+   "y": 90
+  },
+  "attached=true,disarmed=false,east=true,north=false,powered=true,south=true,west=false": {
+   "model": "minecraft:block/tripwire_attached_ne",
+   "y": 90
+  },
+  "attached=true,disarmed=false,east=true,north=false,powered=true,south=true,west=true": {
+   "model": "minecraft:block/tripwire_attached_nse",
+   "y": 90
+  },
+  "attached=true,disarmed=false,east=true,north=true,powered=false,south=false,west=false": {
+   "model": "minecraft:block/tripwire_attached_ne"
+  },
+  "attached=true,disarmed=false,east=true,north=true,powered=false,south=false,west=true": {
+   "model": "minecraft:block/tripwire_attached_nse",
+   "y": 270
+  },
+  "attached=true,disarmed=false,east=true,north=true,powered=false,south=true,west=false": {
+   "model": "minecraft:block/tripwire_attached_nse"
+  },
+  "attached=true,disarmed=false,east=true,north=true,powered=false,south=true,west=true": {
+   "model": "minecraft:block/tripwire_attached_nsew"
+  },
+  "attached=true,disarmed=false,east=true,north=true,powered=true,south=false,west=false": {
+   "model": "minecraft:block/tripwire_attached_ne"
+  },
+  "attached=true,disarmed=false,east=true,north=true,powered=true,south=false,west=true": {
+   "model": "minecraft:block/tripwire_attached_nse",
+   "y": 270
+  },
+  "attached=true,disarmed=false,east=true,north=true,powered=true,south=true,west=false": {
+   "model": "minecraft:block/tripwire_attached_nse"
+  },
+  "attached=true,disarmed=false,east=true,north=true,powered=true,south=true,west=true": {
+   "model": "minecraft:block/tripwire_attached_nsew"
+  },
+  "attached=true,disarmed=true,east=false,north=false,powered=false,south=false,west=false": {
+   "model": "rpgroll_cooking:crop/tomato_2"
+  },
+  "attached=true,disarmed=true,east=false,north=false,powered=false,south=false,west=true": {
+   "model": "rpgroll_cooking:crop/strawberry_1"
+  },
+  "attached=true,disarmed=true,east=false,north=false,powered=false,south=true,west=false": {
+   "model": "rpgroll_cooking:crop/basil_2"
+  },
+  "attached=true,disarmed=true,east=false,north=false,powered=false,south=true,west=true": {
+   "model": "rpgroll_cooking:crop/olive_fruit"
+  },
+  "attached=true,disarmed=true,east=false,north=false,powered=true,south=false,west=false": {
+   "model": "rpgroll_cooking:crop/chili_2"
+  },
+  "attached=true,disarmed=true,east=false,north=false,powered=true,south=false,west=true": {
+   "model": "rpgroll_cooking:crop/oregano_1"
+  },
+  "attached=true,disarmed=true,east=false,north=false,powered=true,south=true,west=false": {
+   "model": "rpgroll_cooking:crop/onion_1"
+  },
+  "attached=true,disarmed=true,east=false,north=false,powered=true,south=true,west=true": {
+   "model": "minecraft:block/tripwire_attached_ne",
+   "y": 180
+  },
+  "attached=true,disarmed=true,east=false,north=true,powered=false,south=false,west=false": {
+   "model": "rpgroll_cooking:crop/corn_2"
+  },
+  "attached=true,disarmed=true,east=false,north=true,powered=false,south=false,west=true": {
+   "model": "rpgroll_cooking:crop/cilantro_1"
+  },
+  "attached=true,disarmed=true,east=false,north=true,powered=false,south=true,west=false": {
+   "model": "rpgroll_cooking:crop/peppercorn_2"
+  },
+  "attached=true,disarmed=true,east=false,north=true,powered=false,south=true,west=true": {
+   "model": "minecraft:block/tripwire_attached_nse",
+   "y": 180
+  },
+  "attached=true,disarmed=true,east=false,north=true,powered=true,south=false,west=false": {
+   "model": "rpgroll_cooking:crop/bean_2"
+  },
+  "attached=true,disarmed=true,east=false,north=true,powered=true,south=false,west=true": {
+   "model": "rpgroll_cooking:crop/corn_2_top"
+  },
+  "attached=true,disarmed=true,east=false,north=true,powered=true,south=true,west=false": {
+   "model": "rpgroll_cooking:crop/garlic_1"
+  },
+  "attached=true,disarmed=true,east=false,north=true,powered=true,south=true,west=true": {
+   "model": "minecraft:block/tripwire_attached_nse",
+   "y": 180
+  },
+  "attached=true,disarmed=true,east=true,north=false,powered=false,south=false,west=false": {
+   "model": "rpgroll_cooking:crop/onion_2"
+  },
+  "attached=true,disarmed=true,east=true,north=false,powered=false,south=false,west=true": {
+   "model": "rpgroll_cooking:crop/bean_1"
+  },
+  "attached=true,disarmed=true,east=true,north=false,powered=false,south=true,west=false": {
+   "model": "rpgroll_cooking:crop/oregano_2"
+  },
+  "attached=true,disarmed=true,east=true,north=false,powered=false,south=true,west=true": {
+   "model": "rpgroll_cooking:crop/cinnamon_fruit"
+  },
+  "attached=true,disarmed=true,east=true,north=false,powered=true,south=false,west=false": {
+   "model": "rpgroll_cooking:crop/strawberry_2"
+  },
+  "attached=true,disarmed=true,east=true,north=false,powered=true,south=false,west=true": {
+   "model": "rpgroll_cooking:crop/peppercorn_1"
+  },
+  "attached=true,disarmed=true,east=true,north=false,powered=true,south=true,west=false": {
+   "model": "rpgroll_cooking:crop/corn_1"
+  },
+  "attached=true,disarmed=true,east=true,north=false,powered=true,south=true,west=true": {
+   "model": "minecraft:block/tripwire_attached_nse",
+   "y": 90
+  },
+  "attached=true,disarmed=true,east=true,north=true,powered=false,south=false,west=false": {
+   "model": "rpgroll_cooking:crop/garlic_2"
+  },
+  "attached=true,disarmed=true,east=true,north=true,powered=false,south=false,west=true": {
+   "model": "rpgroll_cooking:crop/basil_1"
+  },
+  "attached=true,disarmed=true,east=true,north=true,powered=false,south=true,west=false": {
+   "model": "rpgroll_cooking:crop/tomato_1"
+  },
+  "attached=true,disarmed=true,east=true,north=true,powered=false,south=true,west=true": {
+   "model": "minecraft:block/tripwire_attached_nsew"
+  },
+  "attached=true,disarmed=true,east=true,north=true,powered=true,south=false,west=false": {
+   "model": "rpgroll_cooking:crop/cilantro_2"
+  },
+  "attached=true,disarmed=true,east=true,north=true,powered=true,south=false,west=true": {
+   "model": "rpgroll_cooking:crop/lemon_fruit"
+  },
+  "attached=true,disarmed=true,east=true,north=true,powered=true,south=true,west=false": {
+   "model": "rpgroll_cooking:crop/chili_1"
+  },
+  "attached=true,disarmed=true,east=true,north=true,powered=true,south=true,west=true": {
+   "model": "minecraft:block/tripwire_attached_nsew"
+  }
+ }
+}
