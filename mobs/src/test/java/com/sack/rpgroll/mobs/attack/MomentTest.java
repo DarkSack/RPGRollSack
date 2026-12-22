@@ -53,6 +53,17 @@ class MomentTest {
     }
 
     @Test
+    void aBlowThatCannotReachSomeoneUpHighIsNotWasted() {
+        Moment high = moment(Set.of(Fact.UNREACHABLE), 7.0);
+        assertEquals(0, high.factor(attack(Shape.CONE, Map.of("close", 2.0))));
+        assertEquals(0, high.factor(attack(Shape.CIRCLE, Map.of())));
+        assertEquals(1, high.factor(attack(Shape.CONE, Map.of("unreachable", 1.0))), "si el archivo lo dice, vale");
+        AttackDefinition under = new AttackDefinition("a", 10, 0, 0, 20, Shape.CIRCLE, true, 5, 2, 90, 2, 8, 24, "CRIT",
+                null, null, List.of(), List.of(), List.of());
+        assertEquals(1, high.factor(under), "at: TARGET sale bajo sus pies");
+    }
+
+    @Test
     void readAndWritten() throws InvalidConfigurationException {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.loadFromString("list:\n  stomp:\n    when: {Crowd: 3, close: 2}\n    then: roots\n  roots: {}\n");

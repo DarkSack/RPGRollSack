@@ -276,7 +276,7 @@ phases:
 
 Situaciones: `crowd` (dos o más al alcance), `alone`, `close` (hasta 4 bloques), `far` (desde 8), `still` (dos segundos
 quieto), `healing` (come o bebe), `shield`, `behind` (a la espalda del jefe), `weak` (30 % de vida o menos) y `unreachable`
-(subido a algo). Sin `when`, cuenta la forma: CIRCLE y RING prefieren `crowd`; LINE, `far`; CONE, `close`; MARKS, `unreachable`.
+(subido a algo: los que salen del jefe no se usan contra él, salvo que lo escribas). Sin `when`, cuenta la forma: CIRCLE y RING prefieren `crowd`; LINE, `far`; CONE, `close`; MARKS, `unreachable`.
 
 ## Cómo pelea (IA)
 

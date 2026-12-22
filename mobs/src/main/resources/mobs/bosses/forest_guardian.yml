@@ -97,7 +97,7 @@ attacks:
       weight: 0
       cooldown: 10s
       range: 0-7
-      when: {crowd: 2, behind: 1.5}
+      when: {crowd: 2, close: 1.8, behind: 1.5}
       shape: RING
       size: 7
       inner: 2

@@ -93,6 +93,10 @@ public record Moment(Set<Fact> facts, List<Double> distances) {
 
     /** Por cuánto se multiplica el peso de ese ataque ahora. */
     public double factor(AttackDefinition attack) {
+        boolean fromBoss = !attack.atTarget() && attack.shape() != Shape.MARKS;
+        if (fromBoss && facts.contains(Fact.UNREACHABLE) && !attack.when().containsKey("unreachable")) {
+            return 0;
+        }
         if (attack.when().isEmpty()) {
             return holds(BY_SHAPE.get(attack.shape()), attack) ? SUITS : 1;
         }
