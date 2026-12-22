@@ -12,8 +12,8 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-21. Si algo de a
 | 5, reputación y facciones | 0.4.0 | Hecha, en `main` y GitHub; banco (`docs/traders/QA-fase5.md`) y cliente bien |
 | 6, contratos y tableros | 0.5.0 | Hecha, en `main` y GitHub (`a77d7c33`; arreglos del cliente, `4f36f754`); banco y cliente bien (`docs/traders/QA-fase6.md`) |
 | 7, objetos, modelos y menús | 0.6.0 y 0.6.1 | Hecha, en `main` y GitHub (`236a7447`); banco y cliente bien (`docs/traders/QA-fase7.md`) |
-| 8, integraciones | 0.7.0 | Programada, sin banco ni cliente; commits locales en la rama |
-| 8, puestos de jugador | 0.7.1 | Aprobada, sin programar |
+| 8, integraciones | 0.7.0 | Hecha, en `main` y GitHub; banco bien (`docs/traders/QA-fase8.md`), sin cliente |
+| 8, puestos de jugador | 0.7.1 | Programándose en commits locales de la rama |
 | 9 | 1.0 | Solo en la spec (§17) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
@@ -23,10 +23,9 @@ No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción.
 La fase 8 va en dos entregas; su plan, aprobado el 2026-12-21, es
 `docs/superpowers/plans/2026-12-21-traders-fase8-integraciones-puestos.md`. No toca ningún otro módulo.
 
-- **0.7.0, integraciones (tareas 1 a 6):** programada y con las pruebas del módulo en verde. Sigue la tarea 7: jar de desarrollo y
-  banco con Dungeons, Structures, Seasons, Quests y PlaceholderAPI. Pide el OK de Sack.
-- **0.7.1, puestos de jugador (tareas 8 a 11):** sin empezar. Trae los tres objetos que quedaron para esta fase (puesto comercial,
-  cofre comercial y licencia).
+- **0.7.0, integraciones (tareas 1 a 7):** hecha y probada en el banco, en SQLite y MariaDB.
+- **0.7.1, puestos de jugador (tareas 8 a 11):** en marcha. Trae los tres objetos que quedaron para esta fase (puesto comercial,
+  cofre comercial y licencia). Sack ya dio el OK a su jar de desarrollo y su banco; faltan el del cliente, el del push y el de unirla.
 
 **Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Están todas las de la spec (§11.3). Detalles por pulir: final de
 `QA-fase4.md`.
@@ -124,7 +123,7 @@ Buscar arbitraje ocupa el hilo principal unos 100 ms al arrancar y en cada `relo
 ## Dónde y cómo trabajar
 
 - Worktree `E:\Dev\scratchpad\rpgroll-traders`, rama `traders`. Nunca en `E:\Dev\RPGRoll` (es `main`).
-- Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-21: 837 del módulo y 5276 de todo el repositorio.
+- Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-21: 891 del módulo y 5509 de todo el repositorio.
 - Jar de desarrollo, con OK: `./gradlew :traders:assemble -Prpgroll.dev=true --offline -q`. Sale en `traders/build/libs/`.
   Se salta la licencia: nunca a producción ni a la tienda.
 - Todo en español. Sin subagentes. Sin líneas de atribución en los commits.
@@ -151,6 +150,7 @@ node scripts/qa4.js pon global rotacion quita   # fase 4
 node scripts/qa5.js pon precios hostil quita    # fase 5; `enlace` pide RPGRoll, Ascension y Quests
 node scripts/qa6.js pon cumple+lleno quita      # fase 6; pide Quests (sin el núcleo). `a+b` = a la vez
 node scripts/qa7.js pon menus editor quita      # fase 7; pide Quests y Mobs
+node scripts/qa8.js pon reinicio estacion evento temporada+obra+mazmorra+papi quita  # fase 8; `CAIDA=1 … mazreinicia` mata el servidor
 node -e "require('./scripts/lib').stopClean().then(()=>process.exit(0))"
 docker stop traders-qa-maria
 ```
@@ -162,6 +162,7 @@ docker stop traders-qa-maria
   pantalla de crear personaje encima de cualquier menú. Para la fase 6 basta copiar Quests solo a `server/plugins/`.
 - `scripts/tanda6.sh` es la tanda completa; empieza con MariaDB, Quests puesto y `qa6.js pon` hecho. Antes de `qa5.js gana`
   hay que vaciar `reputation`, o la jugadora no empieza de cero.
+- `scripts/tanda8a.sh` y `scripts/tanda8b.sh` son las tandas de la 0.7.0: la segunda repite las fases anteriores en las dos bases.
 - `qa4.js limites` solo pasa una vez al día por base: los límites diarios y los `UNIQUE` se guardan.
 - `lib.js` `start()` espera un «Done» nuevo: llamarlo solo con el contenedor apagado.
 - Cada guion deja filas (reputación, demanda, buzón, comerciantes puestos) que hacen fallar al siguiente: vaciar esas tablas
@@ -192,7 +193,7 @@ frente; si otra la tapa, se para. `JUGADOR=QaVista node scripts/cliente7.js juga
 
 ## Trampas ya pagadas
 
-- FreeMinecraftModels tarda unos dos minutos en arrancar: esperar a «Fully initialized!» en el log.
+- FreeMinecraftModels tarda en arrancar, y más con los modelos de Mobs 1.6.0 (unos cinco minutos): esperar a «Fully initialized!» en el log.
 - FreeMinecraftModels esconde la entidad al cliente. Los cuerpos con modelo llevan una caja `Interaction` para los clics.
 - Un cuerpo invulnerable no genera evento de daño: el clic izquierdo entra por `PrePlayerAttackEntityEvent`.
 - La comprobación «¿está el otro plugin?» no puede vivir en la clase que usa sus tipos: la JVM los carga al verificarla.
