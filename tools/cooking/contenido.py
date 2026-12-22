@@ -202,7 +202,7 @@ def cooked(i):
 # id|semilla (es, en, pt)|reserva|forma|temperatura|humedad|minutos por etapa|da|vuelve a la etapa|dónde sale la semilla
 GRASS = 'short_grass tall_grass fern large_fern'
 PLAINS = (GRASS, 'temperate', '', '')
-FOREST = (GRASS, 'temperate', '', 'forest birch grove')
+FOREST = (GRASS, 'temperate', '', 'forest grove')
 SAVANNA = (GRASS, 'warm', 'dry', '')
 CROP_ROWS = {
     'tomato': ('Semillas de tomate|Tomato Seeds|Sementes de Tomate|PUMPKIN_SEEDS', 'plant', 'temperate warm', '', 4, (2, 3), 3, PLAINS),

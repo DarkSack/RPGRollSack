@@ -137,6 +137,11 @@ public final class ContentRegistry {
         return crops.values().stream().filter(c -> c.seed().equals(seed)).findFirst();
     }
 
+    /** El cultivo que lo da. */
+    public Optional<Crop> cropGiving(ItemRef item) {
+        return crops.values().stream().filter(c -> c.item().equals(item)).findFirst();
+    }
+
     /** Las recetas de la mesa de crafteo. */
     public List<Shape> crafts() {
         return crafts;

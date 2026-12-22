@@ -1,6 +1,7 @@
 package com.sack.rpgroll.cooking.gui;
 
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.cooking.crop.Garden;
 import com.sack.rpgroll.cooking.item.Live;
 import com.sack.rpgroll.cooking.model.StationKind;
 import com.sack.rpgroll.cooking.plan.Bundled;
@@ -51,13 +52,15 @@ public final class Screen {
     /** Lo que dirá la próxima recarga. */
     public List<com.sack.rpgroll.cooking.registry.Problem> problems = List.of();
     public final CookingServices services;
+    public final Garden garden;
     private final Map<Inventory, Map<Integer, String>> shown = new HashMap<>();
     private long players = 10;
 
     public Screen(ItemStack... carried) {
         world.content = Bundled.get();
         world.restart();
-        services = new CookingServices(world.service, lang, () -> "es", () -> {
+        garden = new Garden(world);
+        services = new CookingServices(world.service, garden.service, look -> Live.stack(com.sack.rpgroll.cooking.model.ItemRef.own(look), 1), lang, () -> "es", () -> {
             reloads++;
             return problems;
         });

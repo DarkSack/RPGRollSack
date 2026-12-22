@@ -68,6 +68,9 @@ public final class CropService {
         boolean wet(Block soil);
 
         boolean lit(Block block);
+
+        /** El nombre del bioma, como {@code birch_forest}. */
+        String biome(Block block);
     }
 
     /** Pone los bloques de un árbol, si nadie lo impide. */
@@ -349,6 +352,16 @@ public final class CropService {
         }
     }
 
+    /** Al romper hierba u hojas: a veces cae una semilla de ese clima. */
+    public void findSeed(Block block) {
+        if (kitchen().content().crops().stream().noneMatch(c -> c.source().blocks().contains(block.getType()))) {
+            return;
+        }
+        SeedFinder.find(kitchen().content().crops(), block.getType(), ground.climate(block), ground.biome(block), random)
+                .flatMap(crop -> kitchen().items().create(crop.seed(), 1))
+                .ifPresent(seed -> block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.3, 0.5), seed));
+    }
+
     // ---- el tiempo
 
     public void load(Chunk chunk) {
@@ -461,6 +474,12 @@ public final class CropService {
     private int maxStage(Spot spot) {
         return spot.crop().form() == Crop.Form.TALL && spot.plant().stage < CropLook.TALL_FROM
                 && !free(spot.block().getRelative(BlockFace.UP)) ? CropLook.TALL_FROM - 1 : Crop.RIPE;
+    }
+
+    /** Si no puede seguir creciendo por falta de sitio. */
+    public boolean cramped(Spot spot) {
+        return !spot.plant().fruit && (spot.plant().stage >= maxStage(spot)
+                || spot.plant().ripe() && spot.crop().form() == Crop.Form.TREE && Trees.cells(spot.block(), spot.crop().tree()).isEmpty());
     }
 
     /** El árbol joven se hace grande, con su fruta verde colgando. */

@@ -21,23 +21,29 @@ import static com.sack.rpgroll.cooking.registry.Fixture.own;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** Un huerto simulado: el mundo de las estaciones con el servicio de cultivos. */
-final class Garden {
+public final class Garden {
 
-    final World world = new World();
+    public final World world;
     final ItemStack[] bag = new ItemStack[36];
     final PlayerInventory inventory = Live.inventory(bag);
-    final Player player = world.player(inventory);
+    final Player player;
     final Map<Block, String> looks = new HashMap<>();
-    Climate climate = new Climate(Heat.TEMPERATE, Damp.NORMAL);
-    boolean wet = true;
+    public Climate climate = new Climate(Heat.TEMPERATE, Damp.NORMAL);
+    public boolean wet = true;
     boolean lit = true;
     boolean protectedLand;
     boolean growAllowed = true;
     CropService.Settings settings = new CropService.Settings(144_000, 256);
     CropRepository repository;
-    CropService service;
+    public CropService service;
 
     Garden() {
+        this(new World());
+    }
+
+    public Garden(World world) {
+        this.world = world;
+        player = world.player(inventory);
         world.content = Bundled.get();
         org.mockito.Mockito.when(world.world.getMaxHeight()).thenReturn(320);
         restart();
@@ -97,12 +103,17 @@ final class Garden {
         }
 
         @Override
+        public String biome(Block block) {
+            return "plains";
+        }
+
+        @Override
         public boolean lit(Block block) {
             return lit;
         }
     }
 
-    static Crop crop(String id) {
+    public static Crop crop(String id) {
         return Bundled.get().crop(id).orElseThrow();
     }
 
@@ -123,7 +134,7 @@ final class Garden {
         return Live.stack(crop(crop).seed(), amount);
     }
 
-    Block plant(String crop) {
+    public Block plant(String crop) {
         assertEquals(CropService.Result.OK, sow(crop, 4, 4));
         return above(soil(4, 4));
     }
@@ -132,7 +143,7 @@ final class Garden {
         return block.getRelative(BlockFace.UP);
     }
 
-    void run(int ticks) {
+    public void run(int ticks) {
         for (int i = 0; i < ticks; i += 100) {
             world.time += 100;
             for (int n = 0; n < 100; n++) {
@@ -141,7 +152,7 @@ final class Garden {
         }
     }
 
-    Plant at(Block block) {
+    public Plant at(Block block) {
         return service.at(block).orElseThrow().plant();
     }
 

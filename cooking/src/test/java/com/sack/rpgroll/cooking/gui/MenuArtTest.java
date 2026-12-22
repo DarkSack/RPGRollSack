@@ -52,7 +52,7 @@ class MenuArtTest {
         }
         assertDrawn(AmountMenu.ID, 3, Set.of(), Set.of(AmountMenu.ONE, AmountMenu.FOUR, AmountMenu.SIXTEEN, AmountMenu.MAX,
                 AmountMenu.BACK), Set.of(AmountMenu.DISH));
-        assertDrawn(HubMenu.ID, 3, Set.of(), Set.of(HubMenu.BOOK, HubMenu.READY), Set.of(HubMenu.ADMIN));
+        assertDrawn(HubMenu.ID, 3, Set.of(), Set.of(HubMenu.BOOK, HubMenu.READY, HubMenu.CROPS), Set.of(HubMenu.ADMIN));
         Set<Integer> page = range(0, PagedMenu.PAGE - 1);
         assertDrawn(BookMenu.ID, 6, page, Set.of(PagedMenu.BACK, BookMenu.READY),
                 Set.of(PagedMenu.PREVIOUS, BookMenu.SECTION, PagedMenu.NEXT));
@@ -61,13 +61,21 @@ class MenuArtTest {
         assertDrawn(StepsMenu.ID, 6, page, Set.of(PagedMenu.BACK), Set.of(PagedMenu.PREVIOUS, StepsMenu.NEXT_STEP, PagedMenu.NEXT));
         assertDrawn(AdminMenu.ID, 6, page, Set.of(AdminMenu.PROBLEMS, PagedMenu.BACK),
                 Set.of(PagedMenu.PREVIOUS, AdminMenu.SECTION, PagedMenu.NEXT));
+        assertDrawn(CropsMenu.ID, 6, page, Set.of(PagedMenu.BACK), Set.of(PagedMenu.PREVIOUS, PagedMenu.NEXT));
+        Set<Integer> crop = range(CropMenu.STAGES, CropMenu.STAGES + 4);
+        crop.addAll(range(CropMenu.USES, CropMenu.USES + CropMenu.MAX_USES - 1));
+        assertDrawn(CropMenu.ID, 6, crop, Set.of(CropMenu.BACK),
+                Set.of(CropMenu.ITEM, CropMenu.CLIMATE, CropMenu.SOURCE, CropMenu.YIELD, CropMenu.SOIL));
+        assertDrawn(PlantMenu.ID, 3, Set.of(), Set.of(PlantMenu.ABOUT),
+                Set.of(PlantMenu.PLANT, PlantMenu.CLIMATE, PlantMenu.WATER, PlantMenu.SOIL, PlantMenu.FOOD));
         assertDrawn(ProblemsMenu.ID, 6, page, Set.of(ProblemsMenu.VALIDATE, PagedMenu.BACK), Set.of(PagedMenu.PREVIOUS, PagedMenu.NEXT));
     }
 
     @Test
     void everyMenuHasItsOwnBackground() throws Exception {
         Set<String> used = new HashSet<>(StationMenu.IDS.values());
-        used.addAll(List.of(AmountMenu.ID, HubMenu.ID, BookMenu.ID, RecipeMenu.ID, StepsMenu.ID, AdminMenu.ID, ProblemsMenu.ID));
+        used.addAll(List.of(AmountMenu.ID, HubMenu.ID, BookMenu.ID, RecipeMenu.ID, StepsMenu.ID, AdminMenu.ID, ProblemsMenu.ID,
+                CropsMenu.ID, CropMenu.ID, PlantMenu.ID));
         assertEquals(used, DRAWN.getKeys(false));
         Map<Integer, String> seen = new HashMap<>();
         for (String id : used) {
@@ -92,7 +100,7 @@ class MenuArtTest {
     void noClassIsForgotten() throws Exception {
         try (Stream<Path> files = Files.list(Path.of("src/main/java/com/sack/rpgroll/cooking/gui"))) {
             assertEquals(Set.of("StationMenu", "AmountMenu", "HubMenu", "BookMenu", "RecipeMenu", "StepsMenu", "AdminMenu",
-                            "ProblemsMenu", "PagedMenu", "CookingMenu"),
+                            "ProblemsMenu", "CropsMenu", "CropMenu", "PlantMenu", "PagedMenu", "CookingMenu"),
                     files.map(f -> f.getFileName().toString().replace(".java", "")).filter(n -> n.endsWith("Menu"))
                             .collect(Collectors.toSet()));
         }

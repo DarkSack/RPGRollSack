@@ -89,7 +89,8 @@ public final class RecipeMenu extends CookingMenu {
             if (part.options().size() > 1) {
                 lore.add(text("recipe.any_of"));
             }
-            lore.add(text(s.content().producing(option(part)).isEmpty() ? "recipe.raw" : "station.see_recipe"));
+            lore.add(text(!s.content().producing(option(part)).isEmpty() ? "station.see_recipe"
+                    : s.content().cropGiving(option(part)).isPresent() ? "crop.see" : "recipe.raw"));
             setItem(slot++, MenuIcons.withLore(s.item(option(part), part.amount()), lore));
         }
         if (recipe.water() > 0) {
@@ -134,6 +135,10 @@ public final class RecipeMenu extends CookingMenu {
             trail.push(item);
             turn = 0;
             build();
+        } else {
+            ItemRef here = trail.peek();
+            s.content().cropGiving(item).ifPresent(crop ->
+                    new CropMenu(player, s, crop, () -> new RecipeMenu(player, s, here, back).open()).open());
         }
     }
 }

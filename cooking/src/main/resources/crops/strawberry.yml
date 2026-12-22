@@ -6,4 +6,4 @@ strawberry:
   climate: {heat: [temperate], damp: []}
   stage_ticks: 4800
   harvest: {min: 2, max: 4, regrow: 3}
-  seed_from: {blocks: [short_grass, tall_grass, fern, large_fern], heat: [temperate], damp: [], biomes: [forest, birch, grove], chance: 0.02}
+  seed_from: {blocks: [short_grass, tall_grass, fern, large_fern], heat: [temperate], damp: [], biomes: [forest, grove], chance: 0.02}

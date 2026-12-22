@@ -1,11 +1,11 @@
 name: RPGRoll-Cooking
-version: 0.1.0
+version: 0.2.0
 main: com.sack.rpgroll.cooking.CookingPlugin
 api-version: "26.1.1"
 author: Sack
-description: Cocina por pasos con estaciones, utensilios y un libro que guía cada plato
+description: Cocina por pasos con cultivos, estaciones, utensilios y un libro que guía cada plato
 depend: [RPGRoll-Lib]
-softdepend: [SackResourcePack, RPGRoll-Recipes, WorldGuard]
+softdepend: [SackResourcePack, RPGRoll-Recipes, WorldGuard, Nexo, ItemsAdder, Oraxen]
 
 permissions:
   rpgcooking.use:

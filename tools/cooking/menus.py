@@ -33,11 +33,14 @@ MENUS = {
     'station_time': ('campo_tiempo', *STATION),
     'station_press': ('campo_prensa', *STATION),
     'amount': ('campo', 3, [], {10: 'x1', 11: 'x4', 12: 'x16', 13: 'maximo', 15: 'volver'}, [4]),
-    'hub': ('campo', 3, [], {11: 'libro', 13: 'puedo'}, [15]),
+    'hub': ('campo', 3, [], {10: 'libro', 12: 'puedo', 14: 'cultivos'}, [16]),
     'book': ('campo', 6, list(range(45)), {49: 'volver', 52: 'puedo'}, [45, 47, 53]),
     'recipe': ('campo_receta', 6, list(range(27, 45)), {45: 'volver', 47: 'pasos'}, [4, 11, 13, 15]),
     'steps': ('campo', 6, list(range(45)), {49: 'volver'}, [45, 47, 53]),
     'admin': ('campo', 6, list(range(45)), {47: 'problemas', 49: 'volver'}, [45, 51, 53]),
+    'crops': ('campo_huerto', 6, list(range(45)), {49: 'volver'}, [45, 53]),
+    'crop': ('campo_huerto', 6, [*range(19, 24), *range(37, 44)], {45: 'volver'}, [4, 28, 30, 32, 34]),
+    'plant': ('campo_tierra', 3, [], {22: 'ficha'}, [4, 10, 12, 14, 16]),
     'problems': ('campo', 6, list(range(45)), {47: 'validar', 49: 'volver'}, [45, 53]),
 }
 
@@ -256,6 +259,97 @@ def kitchen(m, mj):
             d.polygon([(cx - 32, 67), (cx + 32, 67), (cx + 22, 62), (cx + 12, 62), (cx, 57), (cx - 12, 62), (cx - 22, 62)],
                       fill=self.cloth)
 
+    def sky(d, x0, y0, x1, y1):
+        R(d, x0, y0, x1, y1, (164, 212, 236))
+        for x, y in ((14, y0 + 3), (118, y0 + 5)):
+            for dx, r in ((0, 3), (6, 5), (13, 3)):
+                d.ellipse([x + dx - r, y + 4 - r, x + dx + r, y + 4 + r // 2], fill=(244, 250, 252))
+
+    def tuft(d, x, y, color=(98, 168, 72)):
+        for dx in (-2, 0, 2):
+            L(d, x, y, x + dx, y - 4 + abs(dx) // 2, color)
+
+    class Huerto(Campo):
+        """Cultivos: un huerto con surcos bajo el cielo, y una valla blanca donde los demás llevan el mantel."""
+        name = 'campo_huerto'
+        base, light, dark = (136, 96, 62), (164, 120, 80), (100, 68, 44)
+
+        def fill(self, d, x0, y0, x1, y1):
+            R(d, x0, y0, x1, y1, self.base)
+            sky(d, x0, y0, x1, y0 + 26)
+            for x in range(x0 - 10, x1, 36):
+                d.ellipse([x, y0 + 16, x + 50, y0 + 44], fill=(120, 184, 88))
+            R(d, x0, y0 + 27, x1, y0 + 31, (98, 160, 72))
+            for y in range(y0 + 32, y1 + 1, 6):
+                L(d, x0, y, x1, y, self.light)
+                L(d, x0, y + 3, x1, y + 3, self.dark)
+                for x in range(x0 + 5 + y % 4 * 3, x1, 17):
+                    tuft(d, x, y + 2)
+
+        def banner(self, d, y0, y1):
+            """El cielo del huerto, con su granero, girasoles y un espantapájaros."""
+            R(d, 4, y0, W - 5, y1, (164, 212, 236))
+            d.ellipse([146, y0 + 1, 158, y0 + 13], fill=(255, 228, 110), outline=(236, 178, 66))
+            for x, y in ((40, y0 + 5), (112, y0 + 3)):
+                d.ellipse([x, y, x + 16, y + 6], fill=(246, 252, 254))
+                d.ellipse([x + 4, y - 3, x + 12, y + 4], fill=(246, 252, 254))
+            d.polygon([(12, y1), (12, y0 + 7), (20, y0 + 1), (28, y0 + 7), (28, y1)], fill=(190, 62, 52), outline=INK)
+            R(d, 17, y0 + 9, 23, y1, (120, 40, 36), WHITE)
+            for x in range(64, 104, 9):  # girasoles
+                L(d, x, y1, x, y0 + 7, (70, 136, 58))
+                d.ellipse([x - 3, y0 + 3, x + 3, y0 + 9], fill=(250, 200, 60), outline=(196, 130, 36))
+                R(d, x - 1, y0 + 5, x + 1, y0 + 7, (112, 66, 38))
+            L(d, 128, y1, 128, y0 + 4, (112, 76, 48)); L(d, 121, y0 + 8, 135, y0 + 8, (112, 76, 48))  # espantapájaros
+            R(d, 124, y0 + 7, 132, y0 + 12, (86, 120, 180), INK)
+            d.ellipse([125, y0 + 1, 131, y0 + 7], fill=(236, 200, 140), outline=INK)
+            L(d, 123, y0 + 1, 133, y0 + 1, (160, 110, 50))
+            for x in range(5, W - 6, 5):
+                tuft(d, x, y1, (112, 176, 84))
+            R(d, 4, y0, W - 5, y1, None, self.edge)
+
+        def decorate(self, d, rows, content):
+            R(d, 2, 107, W - 3, 124, (112, 176, 84))
+            for y in (111, 118):
+                R(d, 2, y, W - 3, y + 2, (238, 232, 216), (150, 140, 124))
+            for x in range(5, W - 8, 9):
+                d.polygon([(x, 123), (x, 110), (x + 2, 107), (x + 4, 110), (x + 4, 123)], fill=(252, 248, 236), outline=(150, 140, 124))
+            for x in range(4, W - 4, 11):
+                tuft(d, x, 124, (70, 136, 58))
+
+    class Tierra(Campo):
+        """Una planta: cielo y hierba arriba y, debajo, la tierra en corte, con raíces, piedras y una lombriz."""
+        name = 'campo_tierra'
+        base, light, dark = (136, 96, 62), (164, 120, 80), (100, 68, 44)
+
+        def fill(self, d, x0, y0, x1, y1):
+            R(d, x0, y0, x1, y1, self.base)
+            sky(d, x0, y0, x1, y0 + 30)
+
+        def banner(self, d, y0, y1):
+            """Solo cielo: la planta es la protagonista."""
+            R(d, 4, y0, W - 5, y1, (164, 212, 236))
+            d.ellipse([146, y0 + 1, 158, y0 + 13], fill=(255, 228, 110), outline=(236, 178, 66))
+            for x, y in ((40, y0 + 5), (112, y0 + 3)):
+                d.ellipse([x, y, x + 16, y + 6], fill=(246, 252, 254))
+                d.ellipse([x + 4, y - 3, x + 12, y + 4], fill=(246, 252, 254))
+            R(d, 4, y0, W - 5, y1, None, self.edge)
+
+        def decorate(self, d, rows, content):
+            R(d, 2, 32, W - 3, 36, (98, 160, 72))
+            for x in range(5, W - 5, 7):
+                tuft(d, x, 33)
+            R(d, 2, 37, W - 3, 70, self.base)
+            R(d, 2, 56, W - 3, 70, self.dark)
+            for x0, y in ((2, 55), (2, 62)):
+                for x in range(x0 + y % 5, W - 8, 12):
+                    L(d, x, y, x + 6, y, self.light)
+            for x, y, r in ((12, 62, 4), (44, 64, 3), (118, 63, 5), (158, 61, 3)):
+                d.ellipse([x - r, y - r + 1, x + r, y + r - 1], fill=(160, 158, 156), outline=INK)
+            for dx, dy in ((-34, 14), (-18, 18), (0, 20), (18, 18), (34, 14)):
+                d.line([(W // 2, 36), (W // 2 + dx // 2, 36 + dy // 2), (W // 2 + dx, 36 + dy)], fill=(214, 188, 142))
+            for k in range(6):
+                d.ellipse([134 + k * 3, 64 + (k % 3), 137 + k * 3, 67 + (k % 3)], fill=(232, 140, 140))
+
     GLYPHS = {'x': ('000', '101', '010', '101', '000'), '1': ('010', '110', '010', '010', '111'),
               '4': ('101', '101', '111', '001', '001'), '6': ('111', '100', '111', '101', '111')}
 
@@ -320,6 +414,22 @@ def kitchen(m, mj):
         d.rectangle([cx - 6, cy - 2, cx - 3, cy + 1], fill=red)
         d.point([(cx - 5, cy - 3), (cx - 4, cy - 4)], fill=green)
 
+    def sprout(d, cx, cy):
+        """Brote en su montoncito de tierra."""
+        d.pieslice([cx - 8, cy + 1, cx + 8, cy + 13], 180, 360, fill=(128, 84, 50), outline=ink)
+        d.line([(cx, cy + 1), (cx, cy - 4)], fill=(70, 136, 58), width=2)
+        d.ellipse([cx - 8, cy - 7, cx - 1, cy - 2], fill=(124, 200, 92), outline=ink)
+        d.ellipse([cx, cy - 8, cx + 7, cy - 3], fill=(124, 200, 92), outline=ink)
+
+    def page(d, cx, cy):
+        """Ficha con un brote."""
+        d.rectangle([cx - 6, cy - 8, cx + 6, cy + 7], fill=cream, outline=ink)
+        d.line([(cx, cy), (cx, cy - 4)], fill=(70, 136, 58))
+        d.rectangle([cx - 4, cy - 6, cx - 1, cy - 4], fill=green)
+        d.rectangle([cx + 1, cy - 6, cx + 4, cy - 4], fill=green)
+        for y in (cy + 2, cy + 4):
+            d.line([(cx - 4, y), (cx + 4, y)], fill=(150, 130, 120))
+
     def ready(d, cx, cy):
         """Olla con la marca de «lo puedo hacer ya»."""
         d.rectangle([cx - 7, cy - 1, cx + 3, cy + 6], fill=copper, outline=ink)
@@ -329,10 +439,10 @@ def kitchen(m, mj):
         d.line(check, fill=ink, width=4)
         d.line(check, fill=(120, 240, 130), width=2)
 
-    for family in (Campo(), Fuego(), Mano(), Horno(), Tiempo(), Prensa(), Receta()):
+    for family in (Campo(), Fuego(), Mano(), Horno(), Tiempo(), Prensa(), Receta(), Huerto(), Tierra()):
         mj.FAMILIES[family.name] = family
     mj.ICONS.update(recoger=take, libro=book, puedo=ready, x1=number('x1'), x4=number('x4'), x16=number('x16'), maximo=heap,
-                    pasos=stairs, problemas=warning, validar=validate)
+                    pasos=stairs, cultivos=sprout, ficha=page, problemas=warning, validar=validate)
 
 
 def write_json(path, data):

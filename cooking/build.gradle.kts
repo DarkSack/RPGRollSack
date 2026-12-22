@@ -3,6 +3,6 @@ plugins {
 }
 
 group = "com.sack"
-version = "0.1.0"
+version = "0.2.0"
 
 base.archivesName.set("RPGRoll-Cooking")

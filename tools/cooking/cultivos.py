@@ -394,6 +394,8 @@ def main(jar):
         parent = 'minecraft:block/crop' if rows else 'minecraft:block/cross' if hangs else f'{NS}:crop/cross'
         write_json(own / f'models/crop/{look}.json', {'parent': parent, 'textures': {'crop' if rows else 'cross': f'{NS}:block/crop/{look}'}})
         write_json(own / f'items/crop/{look}.json', {'model': {'type': 'minecraft:model', 'model': f'{NS}:crop/{look}'}})
+        write_json(own / f'models/crop/icon/{look}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:block/crop/{look}'}})
+        write_json(own / f'items/crop/icon/{look}.json', {'model': {'type': 'minecraft:model', 'model': f'{NS}:crop/icon/{look}'}})
         states[look] = state(n)
     vanilla = json.loads(zipfile.ZipFile(jar).read('assets/minecraft/blockstates/tripwire.json'))['variants']
     variants = {}

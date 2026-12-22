@@ -12,11 +12,20 @@ import com.sack.rpgroll.common.recipe.RecipeSource;
 import com.sack.rpgroll.common.resource.ResourceCopier;
 import com.sack.rpgroll.common.resource.ResourceFile;
 import com.sack.rpgroll.cooking.command.CookingCommand;
+import com.sack.rpgroll.cooking.crop.Crop;
+import com.sack.rpgroll.cooking.crop.CropDisplays;
+import com.sack.rpgroll.cooking.crop.CropListener;
+import com.sack.rpgroll.cooking.crop.CropRepository;
+import com.sack.rpgroll.cooking.crop.CropService;
+import com.sack.rpgroll.cooking.crop.CropSkin;
+import com.sack.rpgroll.cooking.crop.WireSkin;
+import com.sack.rpgroll.cooking.crop.WorldGround;
 import com.sack.rpgroll.cooking.gui.AmountMenu;
 import com.sack.rpgroll.cooking.gui.BookListener;
 import com.sack.rpgroll.cooking.gui.CookingMenu;
 import com.sack.rpgroll.cooking.gui.CookingMenus;
 import com.sack.rpgroll.cooking.gui.CookingServices;
+import com.sack.rpgroll.cooking.gui.PlantMenu;
 import com.sack.rpgroll.cooking.gui.RecipeMenu;
 import com.sack.rpgroll.cooking.gui.StationMenu;
 import com.sack.rpgroll.cooking.integration.CookingRecipeSource;
@@ -63,10 +72,13 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** RPGRoll-Cooking: cocina por pasos. Aquí solo se arranca, se recarga y se cierra. */
 public final class CookingPlugin extends JavaPlugin implements Listener {
@@ -79,6 +91,9 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
     private String language = "es";
     private boolean packServed;
     private StationService stations;
+    private CropService crops;
+    private String cropLook = "auto";
+    private CropService.Settings farming;
     private boolean started;
 
     @Override
@@ -103,7 +118,11 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                 bytes -> Arrays.stream(ItemStack.deserializeItemsFromBytes(bytes)).map(i -> i.isEmpty() ? null : i)
                         .collect(Collectors.toList())));
         stations = new StationService(kitchen, repository, new StationDisplays(this::look, this::partLook), Protection::canBreak);
-        CookingServices services = new CookingServices(stations, lang, () -> language, this::reload);
+        StationListener.PlaceCheck canPlace = (player, block, item) -> Protection.canPlace(player, List.of(block), item);
+        CropSkin skin = wires() ? new WireSkin() : new CropDisplays(look -> cropLook("crop/", look));
+        crops = new CropService(kitchen, new CropRepository(), skin, new WorldGround(), Protection::canBreak, canPlace,
+                WorldGround::grow, ThreadLocalRandom.current(), () -> farming);
+        CookingServices services = new CookingServices(stations, crops, look -> cropLook("crop/icon/", look), lang, () -> language, this::reload);
 
         Things.give(this, ItemRef.OWN, () -> kitchen.get().content().items().stream().map(CookItem::id).toList(),
                 id -> kitchen.get().items().create(ItemRef.own(id), 1));
@@ -125,20 +144,25 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                     .replaceAll("&[0-9a-f]", "")));
             getServer().getPluginManager().registerEvents(new StationListener(stations, lang,
                     (player, station) -> new StationMenu(player, services, station).open(),
-                    (player, block, item) -> Protection.canPlace(player, List.of(block), item), opens), this);
+                    canPlace, opens), this);
+            getServer().getPluginManager().registerEvents(new CropListener(crops, lang,
+                    (player, block) -> new PlantMenu(player, services, block).open(), opens), this);
             started = true;
             getServer().getScheduler().runTaskTimer(this, stations::tick, StationService.PERIOD, StationService.PERIOD);
+            getServer().getScheduler().runTaskTimer(this, crops::tick, 1, 1);
             for (World world : getServer().getWorlds()) {
                 for (Chunk chunk : world.getLoadedChunks()) {
                     stations.load(chunk);
+                    crops.load(chunk);
                     if (chunk.isEntitiesLoaded()) {
                         stations.entitiesLoaded(chunk, List.of(chunk.getEntities()));
                     }
                 }
             }
-            getServer().getScheduler().runTaskTimer(this, this::turnRecipes, 20, 20);
-            getLogger().info("✔ RPGRoll-Cooking: " + kitchen.get().content().items().size() + " ítems y "
-                    + kitchen.get().content().recipes().size() + " recetas.");
+            getServer().getScheduler().runTaskTimer(this, this::refreshMenus, 20, 20);
+            getLogger().info("✔ RPGRoll-Cooking: " + kitchen.get().content().items().size() + " ítems, "
+                    + kitchen.get().content().recipes().size() + " recetas y "
+                    + kitchen.get().content().crops().size() + " cultivos.");
         });
     }
 
@@ -157,6 +181,10 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(folder.resolve("config.yml").toFile());
         language = config.getString("language", "es");
         lang.reload(language);
+        cropLook = config.getString("crops.look", "auto").toLowerCase(Locale.ROOT);
+        int perChunk = Math.clamp(config.getInt("crops.per-chunk", 256), 1, 4096);
+        farming = new CropService.Settings((int) (Math.clamp(config.getDouble("crops.offline-hours", 2), 0, 240) * 72_000),
+                wires() ? perChunk : Math.min(perChunk, CropDisplays.MAX_PER_CHUNK));
         CookingMenus.register(config.getString("menus.pack", "auto"), packServed);
         List<Problem> problems = kitchen.load(ContentRegistry.load(folder, ExternalItems::exists, ServerRecipes.edges()),
                 this::build, started);
@@ -212,27 +240,48 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         e.getPlayer().discoverRecipes(crafts.keys());
     }
 
+    /** Nexo, ItemsAdder y Oraxen también dibujan sobre el hilo: con los dos, se verían mezclados. */
+    private boolean wires() {
+        return switch (cropLook) {
+            case "states" -> true;
+            case "displays" -> false;
+            default -> packServed && Stream.of("Nexo", "ItemsAdder", "Oraxen").noneMatch(getServer().getPluginManager()::isPluginEnabled);
+        };
+    }
+
+    /** Una etapa como ítem; sin el paquete, la semilla o la cosecha. */
+    private ItemStack cropLook(String folder, String look) {
+        if (packServed) {
+            return modelled(ItemStack.of(Material.WHEAT_SEEDS), folder + look);
+        }
+        boolean ripe = look.endsWith("_ripe") || look.contains("_" + Crop.RIPE);
+        return kitchen.get().content().crop(look.split("_")[0]).flatMap(c -> kitchen.get().items().create(ripe ? c.item() : c.seed(), 1))
+                .orElseGet(() -> ItemStack.of(Material.WHEAT_SEEDS));
+    }
+
     /** El modelo de una estación; sin el paquete, el bloque vanilla que se le parece. */
     private ItemStack look(String station, boolean lit) {
         ItemStack item = kitchen.get().items().create(ItemRef.own(station), 1).orElseGet(() -> ItemStack.of(Material.BARREL));
-        return packServed ? modelled(item, station + (lit ? "_on" : "")) : item;
+        return packServed ? modelled(item, "station/" + station + (lit ? "_on" : "")) : item;
     }
 
     /** La pieza que se mueve; sin el paquete no hay ninguna que se le parezca. */
     private ItemStack partLook(String station) {
-        return packServed ? modelled(ItemStack.of(Material.BARREL), station + "_part") : null;
+        return packServed ? modelled(ItemStack.of(Material.BARREL), "station/" + station + "_part") : null;
     }
 
     private static ItemStack modelled(ItemStack item, String model) {
         ItemMeta meta = item.getItemMeta();
-        meta.setItemModel(new NamespacedKey(CookingItems.NAMESPACE, "station/" + model));
+        meta.setItemModel(new NamespacedKey(CookingItems.NAMESPACE, model));
         item.setItemMeta(meta);
         return item;
     }
 
-    private void turnRecipes() {
+    private void refreshMenus() {
         for (Player player : getServer().getOnlinePlayers()) {
             if (GUIListener.getActiveGUI(player) instanceof RecipeMenu menu) {
+                menu.tick();
+            } else if (GUIListener.getActiveGUI(player) instanceof PlantMenu menu) {
                 menu.tick();
             }
         }
@@ -254,6 +303,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         // Los menús primero: sus iconos son ítems de verdad, y sin el plugin nadie cancela los clics.
         step(() -> closeMenus(CookingMenu.class));
         step(stations::close);
+        step(crops::close);
         step(crafts::unregister);
     }
 
