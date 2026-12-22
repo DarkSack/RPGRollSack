@@ -39,6 +39,9 @@ public class ArenaGround {
 
     /** Parte de la arena, de 0 a 1, con {@code height} bloques libres a la altura del altar, más o menos. */
     public double openShare(Block altar, double radius, int height) {
+        if (!free(altar.getRelative(0, 1, 0), height)) {
+            return 0; // bajo un techo bajo: lo que haya encima de él no cuenta
+        }
         List<Block> points = points(altar, radius);
         return points.stream().filter(point -> floor(point.getRelative(0, 1, 0), height) != null).count()
                 / (double) points.size();
