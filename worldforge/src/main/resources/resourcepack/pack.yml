@@ -1,0 +1,8 @@
+# Fondos e iconos de los menús de RPGRoll-WorldForge, generados con tools/worldforge/menus.py.
+id: rpgroll-worldforge
+name: rpgroll-worldforge
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_worldforge
+priority: 25
+description: 'Menús de RPGRoll-WorldForge'

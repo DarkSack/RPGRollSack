@@ -189,6 +189,17 @@ con la misma semilla), se ven en el mundo principal con preset propio.
 | Zonas | Crear (nombre por el chat) y quitar con confirmación; `protections.yml` queda sin ella |
 | Permisos | Un `worldforge.viewer` abre el menú e inspecciona, pero descargar pide `worldforge.worlds.manage` y restaurar `worldforge.regeneration.plan` |
 
+### Menús dibujados (2026-12-21, jar de desarrollo)
+
+| Bloque | Qué se comprobó y cómo |
+|---|---|
+| Dibujo | Los 15 fondos y sus iconos, abiertos y fotografiados en un cliente 26.3 (ViaVersion) contra Paper 26.1.2 con SackResourcePack 1.1.10: casillas en su sitio, títulos legibles, sin modelos ausentes |
+| Sin SackResourcePack | `escenario-gui.sh` completo: menús de cofre como antes, sin fallos |
+
+El pack lo construyó SackResourcePack con lo que registra el plugin, pero el cliente lo cargó desde su carpeta: no se
+probó el envío desde el servidor. No se vieron los iconos de «Restaurar» y «Aceptar» (piden un trabajo ya aplicado) ni
+se repitió la prueba en Folia.
+
 ## Fase 7 — regeneración, respaldos y recuperación
 
 `escenario-regen.sh`.

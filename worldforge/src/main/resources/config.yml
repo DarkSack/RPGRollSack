@@ -12,3 +12,9 @@ regeneration:
   max-chunks: 50000
   # Minutos para confirmar un plan con su código antes de que caduque.
   confirm-minutes: 15
+
+# Menús con fondo dibujado (/wf gui).
+# auto = los fondos que trae el jar, si SackResourcePack está instalado (si no, menús de cofre normales).
+# "" = menús de cofre normales. Otro valor = el prefijo de otro paquete (por ejemplo "sackito:menus").
+menus:
+  pack: auto

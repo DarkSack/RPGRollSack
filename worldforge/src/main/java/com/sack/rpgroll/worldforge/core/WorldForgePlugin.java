@@ -163,6 +163,7 @@ public final class WorldForgePlugin extends JavaPlugin implements Listener {
     /** The server finished starting (all worlds loaded): re-check profiles and reopen managed worlds. */
     @EventHandler
     public void onServerLoad(ServerLoadEvent event) {
+        gui.registerArt();
         if (catalog.deferred()) {
             catalog.clearDeferred();
             platform.async(() -> {
