@@ -21,12 +21,15 @@ final class AiGoals {
     private static final GoalKey<Mob> MOVE = GoalKey.of(Mob.class, new NamespacedKey("rpgroll-mobs", "ai_move"));
     private static final GoalKey<Mob> AIM = GoalKey.of(Mob.class, new NamespacedKey("rpgroll-mobs", "ai_target"));
 
+    private static final int RETRY = 3;
+
     private final Mob mob;
     /** A dónde ir ({@code null}, quieta), si {@link #steering}. */
     private Location goal;
     private double speed = 1;
     private boolean steering;
     private boolean moved;
+    private int wait;
     /** A quién mira por el camino. */
     private LivingEntity watched;
     private boolean holding;
@@ -63,6 +66,7 @@ final class AiGoals {
         moved = steering && goal != null && goal.distanceSquared(to) < 0.6 && pace == speed && mob.getPathfinder().hasPath();
         steering = true;
         goal = moved ? goal : to;
+        wait = 0;
         speed = pace;
         watched = look;
     }
@@ -85,13 +89,15 @@ final class AiGoals {
         @Override
         public void start() {
             moved = false;
+            wait = 0;
         }
 
         @Override
         public void tick() {
-            if (goal != null && !moved) {
-                moved = true;
-                mob.getPathfinder().moveTo(goal, speed);
+            // En el aire (le acaban de pegar) el juego no traza rutas: se vuelve a pedir al poco.
+            if (goal != null && !moved && --wait <= 0) {
+                moved = mob.getPathfinder().moveTo(goal, speed);
+                wait = RETRY;
             }
             if (watched != null && watched.isValid()) {
                 mob.lookAt(watched);

@@ -264,6 +264,22 @@ class BrainTest {
     }
 
     @Test
+    void archerHasTimeToDrawItsBow() {
+        ranged = true;
+        fightWithAna(10, "archer");
+        int changes = 0;
+        for (int i = 0; i < 24; i++) {
+            Mode before = mind.mode();
+            // Ana lo persigue: entre 4 y 5 bloques, justo en el límite.
+            players.set(0, player(ANA, 0, i % 2 == 0 ? 4.2 : 5).build());
+            now += 500;
+            decide("archer");
+            changes += before == mind.mode() ? 0 : 1;
+        }
+        assertTrue(changes <= 6, "en 12 s cambia " + changes + " veces");
+    }
+
+    @Test
     void archerWithItsBackToTheWallShoots() {
         ranged = true;
         fightWithAna(3, "archer");
@@ -333,6 +349,17 @@ class BrainTest {
     }
 
     @Test
+    void s18_leapsAlsoWhenItIsRightBelow() {
+        fightWithAna(3, "brute");
+        self = new Vec(0, 64, 2);
+        players.set(0, player(ANA, 0, 3).y(66).build());
+        blocked = true;
+        decide("brute");
+        now += 5000;
+        assertEquals(Act.LEAP, decide("brute").act(), "a dos bloques de altura no llega con la mano");
+    }
+
+    @Test
     void s18_takesCoverFromATower() {
         fightWithAna(3, "brute");
         players.set(0, player(ANA, 0, 3).y(75).build());
@@ -350,6 +377,31 @@ class BrainTest {
         players.set(0, player(ANA, 0, 5).build());
         now += 500;
         assertEquals(Act.ATTACK, decide("brute").act(), "si baja, sale");
+    }
+
+    @Test
+    void s18_shotFromATowerItDoesNotWaitToTakeCover() {
+        fightWithAna(8, "brute");
+        players.set(0, player(ANA, 0, 8).y(75).build());
+        blocked = true;
+        decide("brute");
+        mind.hurt(ANA, new Vec(0, 75, 8), 5, now);
+        now += 1000;
+        assertEquals(Act.COVER, decide("brute").act());
+    }
+
+    @Test
+    void s18_loosingSightAtTheFootOfTheTowerStillCounts() {
+        fightWithAna(3, "brute");
+        blocked = true;
+        boolean covered = false;
+        for (int i = 0; i < 24 && !covered; i++) {
+            // Pegada a la torre no la ve; al apartarse un poco, sí.
+            players.set(0, player(ANA, 0, 3).y(71).visible(i % 4 < 2).build());
+            now += 500;
+            covered = decide("brute").act() == Act.COVER;
+        }
+        assertTrue(covered);
     }
 
     @Test

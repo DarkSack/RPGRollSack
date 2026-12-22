@@ -64,6 +64,8 @@ public final class AiService implements Listener, Runnable {
     public static final long INTERVAL = 2;
     private static final int DECIDE_EVERY = 10;
     private static final int IDLE_EVERY = 40;
+    /** Buscar una ruta es lo que más cuesta. */
+    private static final int ROUTE_EVERY = 20;
     /** A cuántos jugadores comprueba la visión en cada decisión. */
     private static final int LOOKS = 4;
     private static final long NOISE = 1000;
@@ -97,6 +99,8 @@ public final class AiService implements Listener, Runnable {
         private double health = 1;
         private boolean ranged;
         private long next;
+        private boolean blocked;
+        private long nextRoute;
         private Decision decision = Decision.NONE;
 
         private Entry(Mob mob, AiProfile profile, MobDefinition definition, boolean explicit, Mind mind) {
@@ -470,21 +474,33 @@ public final class AiService implements Listener, Runnable {
         };
     }
 
-    /** ¿No tiene camino hasta su objetivo? Buscar una ruta cuesta: solo si se ha parado o ya estaba en duda. */
-    private static boolean blocked(Entry entry) {
-        Player target = entry.mind.target() == null ? null : Bukkit.getPlayer(entry.mind.target());
+    /** ¿No tiene camino hasta su objetivo? Buscar una ruta cuesta: solo si se ha parado, está a otra altura o ya estaba en duda. */
+    private boolean blocked(Entry entry) {
+        UUID quarry = entry.mind.quarry();
+        Player target = quarry == null ? null : Bukkit.getPlayer(quarry);
         if (target == null || !target.getWorld().equals(entry.mob.getWorld())
-                || entry.mob.getLocation().distanceSquared(target.getLocation()) <= 6
-                || entry.moving && !entry.mind.doubts()) {
+                || Brain.reaches(entry.at, vec(target.getLocation()))
+                || entry.moving && !entry.mind.doubts()
+                        && Math.abs(target.getLocation().getY() - entry.at.y()) < 1.5) {
+            entry.blocked = false;
             return false;
         }
-        var path = entry.mob.getPathfinder().findPath(target);
+        if (tick < entry.nextRoute) {
+            return entry.blocked;
+        }
+        entry.nextRoute = tick + ROUTE_EVERY;
+        entry.blocked = !reachable(entry.mob, target);
+        return entry.blocked;
+    }
+
+    private static boolean reachable(Mob mob, Player target) {
+        var path = mob.getPathfinder().findPath(target);
         Location end = path == null ? null : path.getFinalPoint();
         if (end == null) {
-            return true;
+            return false;
         }
         Location at = target.getLocation();
-        return Math.hypot(end.getX() - at.getX(), end.getZ() - at.getZ()) > 2 || Math.abs(end.getY() - at.getY()) > 2;
+        return Math.hypot(end.getX() - at.getX(), end.getZ() - at.getZ()) <= 2 && Math.abs(end.getY() - at.getY()) < 1.5;
     }
 
     private List<Vec> blasts(Mob mob) {
@@ -555,7 +571,7 @@ public final class AiService implements Listener, Runnable {
         double flat = Math.hypot(to.getX(), to.getZ());
         double push = flat < 0.01 ? 0 : Math.min(0.6, flat * 0.13) / flat;
         // Lo justo para subir esa altura y un poco más, con la gravedad del juego.
-        mob.setVelocity(new Vector(to.getX() * push, Math.sqrt(2 * 0.08 * (up + 0.9)) * 1.12, to.getZ() * push));
+        mob.setVelocity(new Vector(to.getX() * push, Math.sqrt(2 * 0.08 * (up + 0.9)), to.getZ() * push));
     }
 
     /** Al sitio más cercano donde no le vea; si no hay, lejos. */

@@ -9,5 +9,5 @@ group:
   alert: 20
 flee:
   health: 30
-  for: 6s
+  for: 4.5s
   times: 1

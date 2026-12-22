@@ -27,8 +27,12 @@ public final class Brain {
     private static final double FRONT = 120;
     private static final double BLAST = 6;
     private static final long COVER_FOR = 8000;
-    private static final long LEAP_EVERY = 4000;
-    private static final long WALL_FOR = 3000;
+    /** Antes de que el juego la mande a dar vueltas buscando otro camino. */
+    private static final long LEAP_AFTER = 1000;
+    private static final long LEAP_EVERY = 3000;
+    /** Un tirador retrocede y dispara a ratos, sin mezclarlo. */
+    private static final long BACK_FOR = 2500;
+    private static final long SHOOT_FOR = 3000;
     private static final int[] FAN = {0, 45, -45, 90, -90};
 
     private Brain() {
@@ -148,8 +152,12 @@ public final class Brain {
         UUID id = best == null ? null : best.id();
         if (id != null && !id.equals(mind.target)) {
             mind.targetSince = time;
-            mind.blockedSince = 0;
             mind.flankSince = 0;
+            if (!id.equals(mind.last)) {
+                // Al mismo no: al pie de su torre lo pierde y lo vuelve a ver sin parar.
+                mind.blockedSince = 0;
+                mind.last = id;
+            }
         }
         mind.target = id;
         return best;
@@ -277,26 +285,32 @@ public final class Brain {
         return Decision.on(Act.COVER, target.id());
     }
 
+    /** ¿Le da un golpe desde ahí? Dos bloques más arriba, no. */
+    static boolean reaches(Vec self, Vec target) {
+        return self.flat(target) <= MELEE && Math.abs(self.y() - target.y()) < 1.5;
+    }
+
     private static Decision stuck(AiProfile profile, Mind mind, Situation now, Candidate target, long time) {
 
         double flat = now.self().flat(target.at());
-        if (!now.blocked() || now.ranged() || now.self().distance(target.at()) <= MELEE) {
+        if (!now.blocked() || now.ranged() || reaches(now.self(), target.at())) {
             mind.blockedSince = 0;
             return null;
         }
         if (mind.blockedSince == 0) {
             mind.blockedSince = time;
         }
-        if (time - mind.blockedSince < profile.stuck().afterMillis()) {
-            return null;
-        }
         double up = target.at().y() - now.self().y();
-        if (up > 0.5 && up <= profile.stuck().leap() && flat <= 4.5 && time >= mind.nextLeap) {
+        if (up > 0.5 && up <= profile.stuck().leap() && flat <= 4.5 && time >= mind.nextLeap
+                && time - mind.blockedSince >= LEAP_AFTER) {
             mind.nextLeap = time + LEAP_EVERY;
             mind.mode(Mode.FIGHT, time);
             return Decision.on(Act.LEAP, target.id());
         }
-        if (!profile.stuck().cover() || now.arena()) {
+        // Si además le está pegando desde ahí, no espera.
+        long wait = mind.hurtRecently(target.id(), time, 2000) ? Math.min(LEAP_AFTER, profile.stuck().afterMillis())
+                : profile.stuck().afterMillis();
+        if (time - mind.blockedSince < wait || !profile.stuck().cover() || now.arena()) {
             return null;
         }
         mind.coverUntil = time + COVER_FOR;
@@ -316,11 +330,15 @@ public final class Brain {
         boolean watched = target.at().faces(target.yaw(), self, FRONT);
 
         if (profile.style() == Style.KEEP) {
-            if (mind.mode() == Mode.RETREAT && !now.moving() && time - mind.modeSince >= 1000) {
-                mind.wallUntil = time + WALL_FOR;
+            boolean backing = mind.mode() == Mode.RETREAT;
+            long since = time - mind.modeSince;
+            if (backing && (distance >= move.min() + 3 || since >= BACK_FOR || !now.moving() && since >= 1000)) {
+                // Ya está lejos, o contra la pared: tensar el arco lleva su tiempo.
+                backing = false;
+                mind.shootUntil = time + SHOOT_FOR;
             }
-            return distance < move.min() && time >= mind.wallUntil
-                    ? retreat(mind, self, target, move, move.min() + 2 - distance, time) : attack(mind, target, time);
+            return backing || distance < move.min() && time >= mind.shootUntil
+                    ? retreat(mind, self, target, move, 4, time) : attack(mind, target, time);
         }
 
         boolean open = target.eating();
@@ -341,8 +359,8 @@ public final class Brain {
         }
         if (!open && !mind.turn.attacks() && distance < move.circle() + 8) {
             mind.mode(Mode.CIRCLE, time);
-            // El círculo gira despacio: nadie se queda plantado.
-            double angle = mind.turn.angle() + time / 100.0 % 360;
+            // El círculo gira a pasos: nadie se queda plantado, y no hay que buscar ruta nueva a cada momento.
+            double angle = mind.turn.angle() + time / 2000 * 30 % 360;
             return Decision.move(target.id(), List.of(target.at().polar(angle, move.circle()),
                     target.at().polar(angle + 40, move.circle())), move.speed());
         }

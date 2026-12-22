@@ -30,13 +30,15 @@ public final class Mind {
     final Vec home;
     UUID target;
     long targetSince;
+    /** El último al que atacó, aunque ahora no lo vea. */
+    UUID last;
     private Mode mode = Mode.IDLE;
     long modeSince;
     Squads.Turn turn = Squads.Turn.ALONE;
     long landedAt = Long.MIN_VALUE / 2;
     long flankSince;
-    /** Sin sitio para retroceder: hasta entonces no lo vuelve a intentar. */
-    long wallUntil;
+    /** Un tirador: hasta entonces dispara, aunque se le acerquen. */
+    long shootUntil;
     int side = 1;
     long sideSince;
     long fleeUntil;
@@ -132,6 +134,11 @@ public final class Mind {
     /** Estaba buscando cómo llegar a su objetivo, o a cubierto porque no llega. */
     boolean doubts() {
         return blockedSince != 0 || mode == Mode.COVER;
+    }
+
+    /** A quién ataca, o atacaba si lo ha perdido de vista. */
+    UUID quarry() {
+        return target != null ? target : known.containsKey(last) ? last : null;
     }
 
     /** ¿Ha sabido de alguien al que atacar? */
