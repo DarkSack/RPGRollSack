@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "0.6.1"
+version = "0.7.0"
 
 base.archivesName.set("RPGRoll-Traders")
 
@@ -34,6 +34,10 @@ dependencies {
     // Comerciantes y contratos de mazmorra (softdepend); solo la toca integration/DungeonLink.
     compileOnly(project(":dungeons"))
     testImplementation(project(":dungeons"))
+
+    // Comerciantes en lo que construyen los jugadores (softdepend); solo la toca integration/StructuresLink.
+    compileOnly(project(":structures"))
+    testImplementation(project(":structures"))
 
     // La estación (softdepend); solo la toca integration/SeasonsLink.
     compileOnly(project(":seasons"))

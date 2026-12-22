@@ -1,12 +1,12 @@
 name: RPGRoll-Traders
-version: 0.6.1
+version: 0.7.0
 main: com.sack.rpgroll.traders.TradersPlugin
 api-version: "26.1.1"
 author: Sack
 description: Comerciantes, intercambios con stock, encargos y buzón, de un clic
 depend: [RPGRoll-Lib]
 softdepend: [SackResourcePack, RPGRoll-Economy, Vault, RPGRoll-Items, RPGRoll-NPCs, RPGRoll-Mobs, RPGRoll-Ascension, RPGRoll-Quests,
-  RPGRoll-Crafting, RPGRoll-Seasons, RPGRoll-Dungeons,
+  RPGRoll-Crafting, RPGRoll-Seasons, RPGRoll-Dungeons, RPGRoll-Structures,
   FreeMinecraftModels, PlaceholderAPI, ItemsAdder, Oraxen, Nexo]
 # El driver de MariaDB solo se usa con storage.type: mysql; SQLite ya viene con Paper.
 libraries:

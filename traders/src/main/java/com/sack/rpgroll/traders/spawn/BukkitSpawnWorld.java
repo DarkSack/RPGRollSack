@@ -36,17 +36,19 @@ public final class BukkitSpawnWorld implements SpawnWorld {
     private final ReputationService reputation;
     private final BiPredicate<Location, Integer> camp;
     private final Moments moments;
+    private final Builds builds;
     /** Por referencia y no por {@code Bukkit.getEntity}, que no encuentra las de chunks a medio descargar. */
     private final Map<UUID, LivingEntity> entities = new HashMap<>();
 
     /** @param camp ¿hay un campamento encendido a esos bloques de ahí? */
     public BukkitSpawnWorld(Bodies bodies, LangManager lang, ReputationService reputation, BiPredicate<Location, Integer> camp,
-                            Moments moments) {
+                            Moments moments, Builds builds) {
         this.bodies = bodies;
         this.lang = lang;
         this.reputation = reputation;
         this.camp = camp;
         this.moments = moments;
+        this.builds = builds;
     }
 
     @Override
@@ -96,7 +98,7 @@ public final class BukkitSpawnWorld implements SpawnWorld {
             if (p.getGameMode() != GameMode.SPECTATOR && !p.isDead()) {
                 Location at = p.getLocation();
                 out.add(new Near(p.getUniqueId(), p.getWorld().getName(), at.getBlockX(), at.getBlockY(),
-                        at.getBlockZ(), () -> context(p, radius), new WorldTerrain(p.getWorld()),
+                        at.getBlockZ(), () -> context(p, radius), new WorldTerrain(p.getWorld(), builds),
                         blocks -> camp.test(at, blocks)));
             }
         }
@@ -110,7 +112,7 @@ public final class BukkitSpawnWorld implements SpawnWorld {
         Weather weather = w.isThundering() && w.hasStorm() ? Weather.THUNDER
                 : w.hasStorm() ? Weather.RAIN : Weather.CLEAR;
         return new SpawnContext(w.getName(), w.getEnvironment().name(), at.getBlock().getBiome().getKey().toString(),
-                new WorldTerrain(w).structuresNear(at.getBlockX(), at.getBlockZ(), radius),
+                new WorldTerrain(w, builds).structuresNear(at.getBlockX(), at.getBlockZ(), radius),
                 (int) Math.floorMod(w.getTime(), 24000L), LocalDate.now().getDayOfWeek(), weather,
                 Bukkit.getOnlinePlayers().size(), p::hasPermission,
                 (faction, level) -> reputation.atLeast(p.getUniqueId(), Target.faction(faction), level),

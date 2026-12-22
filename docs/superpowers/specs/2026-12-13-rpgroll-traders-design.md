@@ -198,8 +198,11 @@ precio = base × stock × rareza × nivel × región × estación × evento × (
 ```
 
 - `stock` = `1 + k·(1 − stock/máximo)` para compras; el inverso para ventas. Sin stock limitado, 1.
-- `rareza` y `nivel`: tablas de `economy.yml`. `estación` y `evento` valen 1 hasta la fase 8; si el precio sale del
-  mercado de Economy, su región y su estación ya cuentan.
+- `rareza` y `nivel`: tablas de `economy.yml`.
+- `estación` y `evento`: por intercambio, en `price.seasons` y `price.events` (`{winter: 1.4}`); lo que no está ahí vale 1. Si
+  el precio sale del mercado de Economy, su región y su estación ya cuentan y `price.seasons` no se aplica. Lo que un comerciante
+  paga se mide contra lo más barato que él lo vende en cualquier estación o evento, y el detector usa los extremos: esperar a otra
+  estación no es negocio.
 - `región`: la del mercado de Economy cuando el precio sale de ahí; si no, 1.
 - `descuento`: el del nivel de reputación (§8) más `Prices.discount(player, faction)` (carisma del core,
   facción de Ascension), con un tope total (`max-discount`, 40 %).
@@ -259,7 +262,7 @@ Crafting, Furniture, vanilla). Busca ciclos con ganancia (Bellman-Ford sobre −
 ### 9.1 Modelo
 
 - **Plantillas** en `contracts.yml`: tipo (`DELIVERY`, `HUNT`, `EXPLORE`, `CRAFT`, `FARM`, `COOK`, `GATHER`; con
-  Dungeons, en la fase 8, `DUNGEON`), rareza, plazo, requisitos, recompensa (dinero, ítems, reputación) y
+  Dungeons, `DUNGEON`), rareza, plazo, requisitos, recompensa (dinero, ítems, reputación) y
   **variantes** (cantidad y objetivo concretos: `32 trigo`, `64 trigo`, `10 zombis`…).
 - **Traders lleva los contratos**: plazos, pagos, castigos y quién tiene cada uno (tabla `player_contract`). Quests solo
   cuenta el progreso. Cada variante que no sea una entrega es una misión suya creada por código al arrancar, con id fijo
@@ -279,7 +282,7 @@ Crafting, Furniture, vanilla). Busca ciclos con ganancia (Bellman-Ford sobre −
 - **Tipos de objetivo nuevos** que Traders registra en Quests y alimenta con sus listeners: `CRAFT_ITEM`
   (crafteo y estaciones de Crafting), `COOK_ITEM` (horno, ahumador, alto horno y estaciones; las fogatas no, porque
   Bukkit no dice quién cocinó), `HARVEST_CROP` (cultivo maduro), `KILL_RPG_MOB`, `TRADE_WITH` (intercambios de Traders) y
-  `CLEAR_DUNGEON` (fase 8, §12). Caza, exploración y recolección usan los que Quests ya tiene.
+  `CLEAR_DUNGEON` (Dungeons no avisa: se mira cada segundo cuándo completó cada jugador conectado cada mazmorra). Caza, exploración y recolección usan los que Quests ya tiene.
 - **Límites**: contratos activos por jugador, enfriamiento por plantilla, precio y veces al día para volver a sortear.
   Volver a sortear no repite lo que el jugador ya vio ese día mientras quede otra cosa.
 - **Sin Quests** solo funcionan las entregas.
@@ -291,8 +294,9 @@ Crafting, Furniture, vanilla). Busca ciclos con ganancia (Bellman-Ford sobre −
 
 `PERMANENT` (puesto por un admin, guardado en SQL), `WANDERING` (cerca de jugadores, con probabilidad cada
 X minutos), `TEMPORARY` (vida fija), `BIOME`, `DIMENSION`, `UNDERGROUND` (rango de altura, aire de cueva,
-luz máxima), `STRUCTURE` (estructuras vanilla del chunk con `Chunk.getStructures()`, o planos de
-Structures), `DUNGEON` (gancho de §12), `EVENT` (eventos de mundo de Seasons), `SUMMONED` (al usar un ítem:
+luz máxima), `STRUCTURE` (estructuras vanilla del chunk con `Chunk.getStructures()`, o construcciones de
+Structures con `module: {type: traders}`), `DUNGEON` (acción `TRADER` de una sala; uno por partida, y se va con ella), `EVENT`
+(mientras dura un evento del mundo, que empieza con `/rpgtraders event`; Seasons lo lanza con su componente `COMMAND`), `SUMMONED` (al usar un ítem:
 lo gasta, dura X minutos, con enfriamiento) y `PLAYER_RUN` (opcional; ver §10.4).
 
 ### 10.2 Reglas comunes
@@ -380,7 +384,7 @@ de Floodgate: fuera de alcance por ahora; el cofre ya es la versión apta para B
 | Módulo | Cambio | Fase |
 |---|---|---|
 | Mobs | Comprobar que un mob puede ser pasivo, invulnerable y persistente; si su tarea de IA lo impide, una opción `passive: true` | 3 |
-| Dungeons | Un evento `DungeonCompleteEvent` y una acción de sala que llame a `Things.summon` (o a un comando) para poner un comerciante | 8 |
+| Dungeons | Ninguno, al final: ya deja registrar acciones de sala desde fuera (`ActionRegistry`) y guarda lo que completó cada jugador | 8 |
 
 Cada cambio necesita el OK de Sack para su propio commit y su propia versión.
 
@@ -409,6 +413,7 @@ módulos) **[Claude: `lang/` en vez de `locales/`, por coherencia con los demás
 | `restock <comerciante\|all>` | admin | Repone |
 | `setreputation <jugador> <comerciante\|facción> <valor>` | admin | — |
 | `audit [arbitrage\|player <j>\|tx <id>]` | admin | Auditoría y reconciliación |
+| `event <mundo> <evento> [duración\|stop]` | admin | Empieza, alarga o termina un evento del mundo para los comerciantes |
 | `reload` | admin | Recarga |
 
 ## 15. Integraciones
@@ -423,13 +428,13 @@ módulos) **[Claude: `lang/` en vez de `locales/`, por coherencia con los demás
 | Ascension | Enlace de facciones |
 | Seasons | Comerciantes de temporada y evento; multiplicador de estación |
 | Items | Productos con rareza, reparación |
-| Structures | Puesto comercial como plano; aparición en estructuras de jugadores |
+| Structures | Aparición en estructuras de jugadores. El puesto comercial no se da como plano: el jugador pone el suyo dentro |
 | Dungeons | Comerciantes de mazmorra, contratos `CLEAR_DUNGEON` |
 | Utilities, Crafting, Furniture | Recetas en el detector de arbitraje |
 | Combat, Magic, Cooking, Artifacts | Combat y Magic solo venden sus ítems por `Things`. Cooking y Artifacts no existen: cocina por eventos vanilla y estaciones de Crafting; artefactos = accesorios y reliquias de Items |
 | LuckPerms | Permisos normales de Bukkit; sin código propio |
 | PlaceholderAPI | `%rpgtraders_rep_<id>%`, `%rpgtraders_level_<id>%`, `%rpgtraders_contracts_active%` |
-| ItemsAdder, Oraxen, Nexo | Tipos de ítem en `Things` e `ItemMatcher` |
+| ItemsAdder, Oraxen, Nexo | Tipos de ítem en `Things` e `ItemMatcher`. Hechos contra su API publicada; sin probar con los plugins |
 | Geyser, Floodgate | Saber si el jugador es de Bedrock (cuerpo alternativo) |
 
 ## 16. Seguridad y pruebas

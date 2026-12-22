@@ -49,6 +49,7 @@ import com.sack.rpgroll.traders.integration.DungeonLink;
 import com.sack.rpgroll.traders.integration.Integrations;
 import com.sack.rpgroll.traders.integration.Moments;
 import com.sack.rpgroll.traders.integration.SeasonsLink;
+import com.sack.rpgroll.traders.integration.StructuresLink;
 import com.sack.rpgroll.traders.integration.TradersPlaceholders;
 import com.sack.rpgroll.traders.item.ExternalItems;
 import com.sack.rpgroll.traders.item.ItemCodec;
@@ -88,6 +89,7 @@ import com.sack.rpgroll.traders.reputation.AscensionLink;
 import com.sack.rpgroll.traders.reputation.FactionLink;
 import com.sack.rpgroll.traders.reputation.ReputationService;
 import com.sack.rpgroll.traders.spawn.BukkitSpawnWorld;
+import com.sack.rpgroll.traders.spawn.Builds;
 import com.sack.rpgroll.traders.spawn.TraderSpawnService;
 import com.sack.rpgroll.traders.stock.StockService;
 import com.sack.rpgroll.traders.storage.ContractState;
@@ -251,7 +253,7 @@ public final class TradersPlugin extends JavaPlugin {
         SpawnSettings settings = spawnSettings();
         bodies = createBodies();
         spawns = new TraderSpawnService(registry, store, stock, new BukkitSpawnWorld(bodies, lang, standing,
-                (at, radius) -> blocks.camp(at, radius), moments), settings,
+                (at, radius) -> blocks.camp(at, radius), moments, builds(clock)), settings,
                 clock, new Random(), getLogger());
         reload();
 
@@ -374,6 +376,19 @@ public final class TradersPlugin extends JavaPlugin {
                 "rpgtraders.use");
 
         getLogger().info("✔ RPGRoll-Traders habilitado. " + registry.traders().size() + " comerciante(s).");
+    }
+
+    /** Las construcciones de RPGRoll-Structures que atraen comerciantes. */
+    private Builds builds(Clock clock) {
+        if (integrations.on("RPGRoll-Structures")) {
+            try {
+                return StructuresLink.register(clock);
+            } catch (IllegalStateException e) {
+                getLogger().warning("✘ RPGRoll-Structures: " + e.getMessage() + ". Sus construcciones no atraerán"
+                        + " comerciantes hasta reiniciar el servidor.");
+            }
+        }
+        return Builds.NONE;
     }
 
     /** Los ítems de ItemsAdder, Oraxen y Nexo, para cobrar, dar y {@code /dar}. */

@@ -12,17 +12,21 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-21. Si algo de a
 | 5, reputación y facciones | 0.4.0 | Hecha, en `main` y GitHub; banco (`docs/traders/QA-fase5.md`) y cliente bien |
 | 6, contratos y tableros | 0.5.0 | Hecha, en `main` y GitHub (`a77d7c33`; arreglos del cliente, `4f36f754`); banco y cliente bien (`docs/traders/QA-fase6.md`) |
 | 7, objetos, modelos y menús | 0.6.0 y 0.6.1 | Hecha, en `main` y GitHub (`236a7447`); banco y cliente bien (`docs/traders/QA-fase7.md`) |
-| 8, integraciones y puestos | 0.7.0 y 0.7.1 | Plan escrito, sin aprobar ni programar |
+| 8, integraciones | 0.7.0 | Programada, sin banco ni cliente; commits locales en la rama |
+| 8, puestos de jugador | 0.7.1 | Aprobada, sin programar |
 | 9 | 1.0 | Solo en la spec (§17) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
 
 ## Siguiente paso
 
-La fase 8 (0.7.0, spec §17): Dungeons, Structures, Seasons, PlaceholderAPI, ItemsAdder/Oraxen/Nexo y puestos de jugador, con
-los tres objetos que quedaron para ella (puesto comercial, cofre comercial y licencia). Sack la pidió el 2026-12-21. Su plan:
-`docs/superpowers/plans/2026-12-21-traders-fase8-integraciones-puestos.md`; espera el OK de Sack a sus decisiones. No toca
-ningún otro módulo: Dungeons ya deja registrar acciones y leer lo completado.
+La fase 8 va en dos entregas; su plan, aprobado el 2026-12-21, es
+`docs/superpowers/plans/2026-12-21-traders-fase8-integraciones-puestos.md`. No toca ningún otro módulo.
+
+- **0.7.0, integraciones (tareas 1 a 6):** programada y con las pruebas del módulo en verde. Sigue la tarea 7: jar de desarrollo y
+  banco con Dungeons, Structures, Seasons, Quests y PlaceholderAPI. Pide el OK de Sack.
+- **0.7.1, puestos de jugador (tareas 8 a 11):** sin empezar. Trae los tres objetos que quedaron para esta fase (puesto comercial,
+  cofre comercial y licencia).
 
 **Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Están todas las de la spec (§11.3). Detalles por pulir: final de
 `QA-fase4.md`.
@@ -34,6 +38,20 @@ ningún otro módulo: Dungeons ya deja registrar acciones y leer lo completado.
 el cliente 26.3: todos, el 2026-12-21 (`QA-fase7.md`).
 
 Que exista este archivo no es permiso para compilar ni subir nada.
+
+## Fase 8: lo que se decidió al programar
+
+- Cada plugin externo tiene una sola clase puente en `integration/` (o `item/`) y una línea en `integrations.yml`, que la apaga.
+  `IntegrationsTest` exige que las dos listas coincidan. Los cambios de ese archivo necesitan reiniciar.
+- Eventos del mundo: `/rpgtraders event <mundo> <evento> [duración|stop]`. Viven en memoria: un reinicio los termina. Repetir la
+  orden alarga, no duplica. Seasons no avisa de los suyos: los lanza con su componente `COMMAND`.
+- La acción `TRADER` de Dungeons pone uno por partida y comerciante. Con `x`, `y`, `z` usa las coordenadas del archivo de la
+  mazmorra (sirve en instancias); sin ellas, donde pasó la acción. Se va al acabar la partida, mirado cada segundo.
+- `CLEAR_DUNGEON` sale de comparar cada segundo lo que Dungeons guarda de cada jugador conectado. Lo completado antes de entrar, o
+  mientras se está fuera, no cuenta.
+- Las construcciones de Structures llegan por su módulo `traders`. Las que dejan de avisar 30 s (chunk descargado) no cuentan. El
+  comerciante sale dentro o a 8 bloques. Structures no deja quitar un módulo: tras recargar solo Traders hay que reiniciar.
+- ItemsAdder, Oraxen y Nexo están hechos contra su API publicada y sin probar: no hay copia de ellos en el banco.
 
 ## Fase 7: lo que se decidió al programar
 
