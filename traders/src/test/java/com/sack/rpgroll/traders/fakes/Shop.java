@@ -63,6 +63,8 @@ public final class Shop {
     /** Lo que llevan encima todos los jugadores, para los intercambios que lo piden. */
     public final Set<String> carried = new HashSet<>();
     public final ReputationService reputation = newReputation();
+    /** La que hace en todas partes; vacía = sin RPGRoll-Seasons. */
+    public java.util.Optional<String> season = java.util.Optional.empty();
     public final PricingService pricing = new PricingService(() -> settings, registry, stock, schedule, prices,
             c -> "", Moments.NONE);
 
@@ -147,7 +149,7 @@ public final class Shop {
     public TradeEngine engine(CurrencyAdapter currency, Supplier<Set<String>> disabled) {
         return new TradeEngine(schedule, pricing, stock, () -> currency, FakeItems.factory(), disabled,
                 reputation, (player, permission) -> permissions.contains(permission),
-                (player, item) -> carried.contains(item.toString()), Logger.getAnonymousLogger());
+                (player, item) -> carried.contains(item.toString()), Moments.of(at -> season, world -> Set.of()), Logger.getAnonymousLogger());
     }
 
     public TradeTransactionService transactions(CurrencyAdapter currency, double tolerance) {

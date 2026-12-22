@@ -113,8 +113,9 @@ result:
     amount: 2
 max-uses: 5
 rarity: common              # rareza del producto (rarities de Items si está; si no, la tabla propia)
-kind: REPEATABLE            # REPEATABLE | UNIQUE | RANDOM | UNLOCKABLE
-requires: { reputation: neutral }   # §8; también permission, season, hour
+kind: REPEATABLE            # REPEATABLE | UNIQUE | UNLOCKABLE (para que salga solo a veces: rotation del comerciante)
+requires: { reputation: neutral }   # §8; también faction-reputation, permission, item y season (una o varias)
+plugin: RPGRoll-Utilities   # opcional: sin ese plugin el intercambio no existe, y no avisa
 enchantments: { allowed: [minecraft:efficiency], max-level: 3 }   # para costos o resultados encantables
 price:                       # solo si el intercambio lleva dinero (§7)
   currency: gold
@@ -133,7 +134,8 @@ escribir lo mismo **[Claude, al escribir el plan de la fase 2]**.
 
 - **Dar**: `tipo:id` del registro `Things` de la Lib (`minecraft:`, `item:`, `gema:`, `mueble:`, `libro:`,
   `llave:`…). ItemsAdder, Oraxen y Nexo entran como tipos `itemsadder:`, `oraxen:` y `nexo:` por puentes
-  que Traders registra en `Things`.
+  que Traders registra en `Things`. Pociones y libros de Minecraft, que el material no distingue:
+  `potion:strong_healing`, `splash_potion:`, `lingering_potion:` y `book:sharpness/5`.
 - **Reconocer** lo que el jugador entrega: un `ItemMatcher` propio de Traders. Material vanilla solo si
   `PaymentItems.isPlain`; RPGRoll-Items por la marca `rpgroll-items:item-id` (como `ItemIdentity` de
   Crafting); ItemsAdder, Oraxen y Nexo por su API. **[Claude]** Vive en Traders; si otro módulo lo

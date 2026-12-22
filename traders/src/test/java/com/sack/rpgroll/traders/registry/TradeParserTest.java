@@ -98,9 +98,31 @@ class TradeParserTest {
         assertEquals(Map.of(), plain.reputation());
     }
 
+    @Test
+    void pluginAndSeasons() throws Exception {
+        TradeDef one = new TradeParser().parse(TraderParserTest.yaml(OK + "plugin: RPGRoll-Utilities\nrequires: {season: Winter}\n"));
+        assertEquals("RPGRoll-Utilities", one.plugin());
+        assertEquals(java.util.Set.of("winter"), one.requires().seasons());
+        assertEquals(java.util.Set.of("autumn", "winter"), new TradeParser().parse(TraderParserTest.yaml(OK
+                + "requires: {season: [autumn, Winter]}\n")).requires().seasons());
+        assertNull(new TradeParser().parse(TraderParserTest.yaml(OK)).plugin());
+    }
+
+    /** Antes se aceptaba y no hacía nada: que diga qué usar en su lugar. */
+    @Test
+    void randomPointsToRotation() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> new TradeParser().parse(TraderParserTest.yaml(OK + "kind: random\n")));
+        assertTrue(e.getMessage().contains("rotation"), e.getMessage());
+    }
+
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
-            "requires: {season: winter}     | requires.season",
+            "requires: {hour: 3}            | requires.hour",
+            "requires: {season: ''}         | requires.season",
+            "requires: {season: []}         | requires.season",
+            "plugin: ''                     | plugin",
+            "kind: RANDOM                   | kind",
             "requires: neutral              | requires",
             "requires: {reputation: ''}     | requires.reputation",
             "reputation: {x: abc}           | reputation.x",

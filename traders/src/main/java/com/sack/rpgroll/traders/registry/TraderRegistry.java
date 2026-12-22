@@ -13,6 +13,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -20,6 +21,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import java.util.logging.Logger;
@@ -30,6 +32,7 @@ public final class TraderRegistry {
     private final Supplier<Collection<TraderDef>> loadTraders;
     private final Supplier<Collection<TradeDef>> loadTrades;
     private final Supplier<Collection<FactionDef>> loadFactions;
+    private final Predicate<String> plugins;
     private final Logger log;
     /** Con los apagados. */
     private volatile Map<String, TraderDef> all = Map.of();
@@ -39,18 +42,29 @@ public final class TraderRegistry {
     private volatile Map<String, List<TradeDef>> tradesOf = Map.of();
     private volatile Map<String, List<TradeDef>> poolOf = Map.of();
 
-    public TraderRegistry(JavaPlugin plugin, YamlLoader yaml, Logger log) {
+    /** Los plugins que piden los intercambios y si estaban al cargar. */
+    private volatile Map<String, Boolean> asked = Map.of();
+
+    /** @param plugins con cuáles se puede contar; los intercambios que piden otro no existen */
+    public TraderRegistry(JavaPlugin plugin, YamlLoader yaml, Predicate<String> plugins, Logger log) {
         this(managed(plugin, yaml, "traders", "comerciante", new TraderParser(), false),
                 managed(plugin, yaml, "trades", "intercambio", new TradeParser(), false),
-                managed(plugin, yaml, "factions", "facción", new FactionParser(), true), log);
+                managed(plugin, yaml, "factions", "facción", new FactionParser(), true), plugins, log);
+    }
+
+    /** Con orígenes propios y todos los plugins puestos. */
+    public TraderRegistry(Supplier<Collection<TraderDef>> loadTraders, Supplier<Collection<TradeDef>> loadTrades,
+                   Supplier<Collection<FactionDef>> loadFactions, Logger log) {
+        this(loadTraders, loadTrades, loadFactions, plugin -> true, log);
     }
 
     /** Con orígenes propios (pruebas, o contenido que no viene de carpetas). */
     public TraderRegistry(Supplier<Collection<TraderDef>> loadTraders, Supplier<Collection<TradeDef>> loadTrades,
-                   Supplier<Collection<FactionDef>> loadFactions, Logger log) {
+                   Supplier<Collection<FactionDef>> loadFactions, Predicate<String> plugins, Logger log) {
         this.loadTraders = loadTraders;
         this.loadTrades = loadTrades;
         this.loadFactions = loadFactions;
+        this.plugins = plugins;
         this.log = log;
     }
 
@@ -69,20 +83,27 @@ public final class TraderRegistry {
         };
     }
 
-    /** Vuelve a leer las tres carpetas. Un intercambio que no existe se quita de su comerciante con un aviso. */
+    /** Vuelve a leer las tres carpetas. Un intercambio que no existe se quita de su comerciante con un aviso;
+     * el que pide un plugin que no está, sin él. */
     public void reload() {
         Map<String, TradeDef> newTrades = new HashMap<>();
+        Set<String> hidden = new HashSet<>();
+        Map<String, Boolean> newAsked = new HashMap<>();
         for (TradeDef t : loadTrades.get()) {
-            newTrades.put(t.id(), t);
+            if (t.plugin() == null || newAsked.computeIfAbsent(t.plugin(), plugins::test)) {
+                newTrades.put(t.id(), t);
+            } else {
+                hidden.add(t.id());
+            }
         }
         Map<String, TraderDef> newTraders = new LinkedHashMap<>();
         Map<String, List<TradeDef>> links = new HashMap<>();
         Map<String, List<TradeDef>> pools = new HashMap<>();
         for (TraderDef trader : loadTraders.get()) {
             newTraders.put(trader.id(), trader);
-            links.put(trader.id(), resolve(trader, trader.tradeIds(), newTrades));
+            links.put(trader.id(), resolve(trader, trader.tradeIds(), newTrades, hidden));
             pools.put(trader.id(), trader.rotation() == null ? List.of()
-                    : resolve(trader, trader.rotation().pool(), newTrades));
+                    : resolve(trader, trader.rotation().pool(), newTrades, hidden));
         }
         Map<String, TraderDef> enabled = new LinkedHashMap<>(newTraders);
         enabled.values().removeIf(t -> !t.enabled());
@@ -103,16 +124,26 @@ public final class TraderRegistry {
         }
         factions = java.util.Collections.unmodifiableMap(newFactions);
         trades = Map.copyOf(newTrades);
+        asked = Map.copyOf(newAsked);
         all = java.util.Collections.unmodifiableMap(newTraders);
         traders = java.util.Collections.unmodifiableMap(enabled);
         tradesOf = Map.copyOf(links);
         poolOf = Map.copyOf(pools);
     }
 
-    private List<TradeDef> resolve(TraderDef trader, List<String> ids, Map<String, TradeDef> trades) {
+    /** ¿Ha arrancado o se ha ido alguno desde que se cargó? */
+    public boolean pluginsChanged() {
+        return asked.entrySet().stream().anyMatch(e -> plugins.test(e.getKey()) != e.getValue());
+    }
+
+    private List<TradeDef> resolve(TraderDef trader, List<String> ids, Map<String, TradeDef> trades,
+                                   Set<String> hidden) {
         List<TradeDef> list = new ArrayList<>();
         for (String id : ids) {
             TradeDef t = trades.get(id);
+            if (t == null && hidden.contains(id)) {
+                continue; // no avisar: el contenido de fábrica cuenta con plugins que no todos tienen
+            }
             if (t == null) {
                 log.warning("✘ Comerciante " + trader.id() + ": el intercambio " + id + " no existe; se salta.");
             } else {

@@ -11,6 +11,7 @@ import com.sack.rpgroll.traders.trade.OfferView;
 import com.sack.rpgroll.traders.trade.TradeNeed;
 import com.sack.rpgroll.util.ComponentUtils;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
@@ -23,11 +24,15 @@ import org.bukkit.inventory.meta.ItemMeta;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /** Iconos y textos compartidos por los menús. */
 public final class MenuIcons {
+
+    private static final Set<String> SEASONS = Set.of("spring", "summer", "autumn", "winter");
 
     private MenuIcons() {
     }
@@ -186,8 +191,15 @@ public final class MenuIcons {
                     .orElseGet(() -> s.lang().component("shop.broken"));
             case PERMISSION -> s.lang().component("shop.needs_permission");
             case ITEM -> s.lang().component("shop.needs_item", "item", name(s, ItemRef.parse(need.detail())));
+            case SEASON -> s.lang().component("shop.needs_season", "season", seasons(s, need.detail()));
             case CLOSED -> s.lang().component("shop.hostile");
         };
+    }
+
+    /** Las de fábrica con su nombre; una propia del servidor, con su id. */
+    private static Component seasons(TradersServices s, String ids) {
+        return Component.join(JoinConfiguration.commas(true), Arrays.stream(ids.split(","))
+                .map(id -> SEASONS.contains(id) ? s.lang().component("season." + id) : Component.text(id)).toList());
     }
 
     /** Un nivel que no existe no lo puede cumplir nadie: es cosa del admin, no del jugador. */

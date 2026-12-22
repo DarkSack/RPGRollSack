@@ -12,15 +12,24 @@ import java.util.Map;
  * @param special null = nunca sale de oferta
  * @param requires lo que pide; nunca null
  * @param reputation puntos que da o quita cada vez, por id de comerciante o facción
+ * @param plugin sin ese plugin el intercambio no existe para nadie; null = no pide ninguno
  */
 public record TradeDef(String id, Direction direction, List<ItemStackDef> costs, List<ItemStackDef> result,
                        int maxUses, String rarity, TradeKind kind, PriceDef price, StockRule stock,
-                       SpecialDef special, Requirement requires, Map<String, Double> reputation)
+                       SpecialDef special, Requirement requires, Map<String, Double> reputation,
+                       String plugin)
         implements RPGContent {
 
     public TradeDef {
         costs = List.copyOf(costs);
         result = List.copyOf(result);
         reputation = Map.copyOf(reputation);
+    }
+
+    /** Sin plugin. */
+    public TradeDef(String id, Direction direction, List<ItemStackDef> costs, List<ItemStackDef> result, int maxUses,
+                    String rarity, TradeKind kind, PriceDef price, StockRule stock, SpecialDef special,
+                    Requirement requires, Map<String, Double> reputation) {
+        this(id, direction, costs, result, maxUses, rarity, kind, price, stock, special, requires, reputation, null);
     }
 }

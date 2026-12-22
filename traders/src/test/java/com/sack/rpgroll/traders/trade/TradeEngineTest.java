@@ -130,6 +130,31 @@ class TradeEngineTest {
     static final Target GOBLIN = Target.trader("cave_goblin");
     static final Target GUILD = Target.faction("gremio_subterraneo");
 
+    static Requirement in(String... seasons) {
+        return new Requirement(null, null, null, null, java.util.Set.of(seasons));
+    }
+
+    @Test
+    void aTradeWaitsForItsSeason() {
+        shop.put(asking(in("winter", "autumn"), TradeKind.REPEATABLE));
+        List<TradeNeed> need = List.of(new TradeNeed(TradeNeed.Kind.SEASON, "autumn,winter"));
+        assertEquals(need, offers(new FakeCurrency(), "cave_goblin").get(0).missing()); // sin Seasons
+        shop.season = java.util.Optional.of("summer");
+        OfferView summer = offers(new FakeCurrency(), "cave_goblin").get(0);
+        assertEquals(OfferState.LOCKED, summer.state());
+        assertEquals(need, summer.missing());
+        shop.season = java.util.Optional.of("winter");
+        assertEquals(OfferState.AVAILABLE, offers(new FakeCurrency(), "cave_goblin").get(0).state());
+    }
+
+    @Test
+    void aHiddenOneIsNotSeenOutOfSeason() {
+        shop.put(asking(in("winter"), TradeKind.UNLOCKABLE));
+        int summer = offers(new FakeCurrency(), "cave_goblin").size();
+        shop.season = java.util.Optional.of("winter");
+        assertEquals(summer + 1, offers(new FakeCurrency(), "cave_goblin").size());
+    }
+
     @Test
     void aLevelOpensATrade() {
         shop.put(asking(new Requirement("neutral", null, null, null), TradeKind.REPEATABLE));
@@ -148,12 +173,12 @@ class TradeEngineTest {
         shop.put(t);
         assertEquals(List.of(new TradeNeed(TradeNeed.Kind.FACTION_REPUTATION, "known"),
                         new TradeNeed(TradeNeed.Kind.PERMISSION, "vip")),
-                shop.engine(new FakeCurrency()).missing(visit("cave_goblin"), t, player));
+                shop.engine(new FakeCurrency()).missing(visit("cave_goblin"), t, customer));
         shop.permissions.add("vip");
         shop.reputation.set(player, GUILD, 200);
-        assertEquals(List.of(), shop.engine(new FakeCurrency()).missing(visit("cave_goblin"), t, player));
+        assertEquals(List.of(), shop.engine(new FakeCurrency()).missing(visit("cave_goblin"), t, customer));
         // La herrera no tiene facción: nadie puede cumplirlo con ella.
-        assertEquals(1, shop.engine(new FakeCurrency()).missing(visit("blacksmith"), t, player).size());
+        assertEquals(1, shop.engine(new FakeCurrency()).missing(visit("blacksmith"), t, customer).size());
     }
 
     @Test

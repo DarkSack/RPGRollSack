@@ -13,14 +13,17 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /** Lee {@code trades/<id>.yml}. Cualquier campo inválido lanza IllegalArgumentException con su nombre. */
 public final class TradeParser implements ContentParser<TradeDef> {
 
-    private static final List<String> REQUIREMENTS = List.of("reputation", "faction-reputation", "permission", "item");
+    private static final List<String> REQUIREMENTS = List.of("reputation", "faction-reputation", "permission", "item",
+            "season");
 
     @Override
     public TradeDef parse(YamlConfiguration c) {
@@ -52,11 +55,26 @@ public final class TradeParser implements ContentParser<TradeDef> {
         if (maxUses < 0) {
             throw new IllegalArgumentException(id + ": max-uses negativo");
         }
+        if (c.getString("kind", "").trim().equalsIgnoreCase("RANDOM")) {
+            throw StockParser.bad(id, "kind", "RANDOM no existe: para que salga solo a veces, ponlo en rotation.pool de su"
+                    + " comerciante");
+        }
         TradeKind kind = TraderParser.enumOf(TradeKind.class, c.getString("kind", "REPEATABLE"), "kind", id);
         return new TradeDef(id, direction, costs, result, maxUses,
                 c.getString("rarity", "common").toLowerCase(Locale.ROOT), kind, price,
                 StockParser.tradeStock(c.getConfigurationSection("stock"), id),
-                StockParser.special(c.getConfigurationSection("special"), id), requires(c, id), reputation(c, id));
+                StockParser.special(c.getConfigurationSection("special"), id), requires(c, id), reputation(c, id),
+                plugin(c, id));
+    }
+
+    private static String plugin(YamlConfiguration c, String id) {
+        if (!c.isSet("plugin")) {
+            return null;
+        }
+        if (c.getString("plugin", "").isBlank()) {
+            throw StockParser.bad(id, "plugin", "está vacío");
+        }
+        return c.getString("plugin").trim();
     }
 
     private static Requirement requires(YamlConfiguration c, String id) {
@@ -81,7 +99,25 @@ public final class TradeParser implements ContentParser<TradeDef> {
         } catch (IllegalArgumentException e) {
             throw StockParser.bad(id, "requires.item", "no vale: " + e.getMessage());
         }
-        return new Requirement(level(s, "reputation"), level(s, "faction-reputation"), s.getString("permission"), item);
+        return new Requirement(level(s, "reputation"), level(s, "faction-reputation"), s.getString("permission"), item,
+                seasons(s, id));
+    }
+
+    /** Una o una lista. */
+    private static Set<String> seasons(ConfigurationSection s, String id) {
+        if (!s.isSet("season")) {
+            return Set.of();
+        }
+        Set<String> out = new HashSet<>();
+        for (String season : s.isList("season") ? s.getStringList("season") : List.of(s.getString("season"))) {
+            if (!season.isBlank()) {
+                out.add(season.trim().toLowerCase(Locale.ROOT));
+            }
+        }
+        if (out.isEmpty()) {
+            throw StockParser.bad(id, "requires.season", "está vacío");
+        }
+        return out;
     }
 
     private static String level(ConfigurationSection s, String key) {

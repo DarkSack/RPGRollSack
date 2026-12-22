@@ -121,7 +121,7 @@ public final class TradeTransactionService {
             if (!engine.offered(req.visit(), req.trade())) {
                 return TradeOutcome.NOT_OFFERED;
             }
-            if (!engine.missing(req.visit(), req.trade(), player).isEmpty()) {
+            if (!engine.missing(req.visit(), req.trade(), req.customer()).isEmpty()) {
                 return TradeOutcome.LOCKED;
             }
             // Se cobra lo que vio el jugador; el precio de ahora solo dice si sigue valiendo.

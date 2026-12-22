@@ -290,6 +290,11 @@ reputation:
   recovers: "&7It fades with time: &f{points}&7 points a day."
   surcharge: "&7Surcharge: &c{percent} %"
   title: "Reputation"
+season:
+  autumn: "&fautumn"
+  spring: "&fspring"
+  summer: "&fsummer"
+  winter: "&fwinter"
 shop:
   back: "&cClose"
   board: "{board}"
@@ -300,6 +305,7 @@ shop:
   needs_item: "&cYou need to carry {item}&c."
   needs_permission: "&cYou need a special permission."
   needs_reputation: "&cYou need to be {level}&c with {target}&c."
+  needs_season: "&cOnly in: {season}&c."
   next: "&eNext page"
   no_currency: "&cThe server has no economy to charge this."
   previous: "&ePrevious page"

@@ -2,6 +2,7 @@ package com.sack.rpgroll.traders.trade;
 
 import com.sack.rpgroll.traders.arbitrage.TradeEdges;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
+import com.sack.rpgroll.traders.integration.Moments;
 import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.model.ItemRef;
 import com.sack.rpgroll.traders.model.ItemStackDef;
@@ -21,6 +22,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.OptionalDouble;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
@@ -39,6 +41,7 @@ public final class TradeEngine {
     private final ReputationService reputation;
     private final BiPredicate<UUID, String> permission;
     private final BiPredicate<UUID, ItemRef> carries;
+    private final Moments moments;
     private final Logger log;
     private final Set<String> warned = new HashSet<>();
 
@@ -49,7 +52,7 @@ public final class TradeEngine {
     public TradeEngine(OfferSchedule schedule, PricingService pricing, StockService stock,
                        Supplier<CurrencyAdapter> currency, ItemFactory items, Supplier<Set<String>> disabled,
                        ReputationService reputation, BiPredicate<UUID, String> permission,
-                       BiPredicate<UUID, ItemRef> carries, Logger log) {
+                       BiPredicate<UUID, ItemRef> carries, Moments moments, Logger log) {
         this.schedule = schedule;
         this.pricing = pricing;
         this.stock = stock;
@@ -59,6 +62,7 @@ public final class TradeEngine {
         this.reputation = reputation;
         this.permission = permission;
         this.carries = carries;
+        this.moments = moments;
         this.log = log;
     }
 
@@ -67,7 +71,7 @@ public final class TradeEngine {
         for (TradeDef trade : schedule.trades(visit.trader())) {
             int remaining = stock.remaining(visit, trade, customer.id());
             OptionalDouble price = pricing.price(visit, trade, customer);
-            List<TradeNeed> missing = missing(visit, trade, customer.id());
+            List<TradeNeed> missing = missing(visit, trade, customer);
             if (trade.kind() == TradeKind.UNLOCKABLE && !missing.isEmpty()) {
                 continue;
             }
@@ -95,7 +99,8 @@ public final class TradeEngine {
     }
 
     /** Lo que le falta al jugador para este intercambio; vacía = puede. Un nivel que no existe le falta a todos. */
-    public List<TradeNeed> missing(TraderVisit visit, TradeDef trade, UUID player) {
+    public List<TradeNeed> missing(TraderVisit visit, TradeDef trade, Customer customer) {
+        UUID player = customer.id();
         TraderDef trader = visit.trader();
         if (reputation.closed(player, trader)) {
             return List.of(new TradeNeed(TradeNeed.Kind.CLOSED, ""));
@@ -114,6 +119,9 @@ public final class TradeEngine {
         }
         if (r.item() != null && (!exists(r.item(), trade, "Nadie puede hacerlo") || !carries.test(player, r.item()))) {
             out.add(new TradeNeed(TradeNeed.Kind.ITEM, r.item().toString()));
+        }
+        if (!r.seasons().isEmpty() && moments.season(customer.at()).filter(r.seasons()::contains).isEmpty()) {
+            out.add(new TradeNeed(TradeNeed.Kind.SEASON, String.join(",", new TreeSet<>(r.seasons()))));
         }
         return out;
     }

@@ -220,7 +220,8 @@ class BundledContentTest {
     void theReferencesShowReputation() throws Exception {
         TradeDef trade = new TradeParser().parse(yaml(RESOURCES.resolve("trades/_reference_full.yml")));
         assertEquals(new Requirement("neutral", "known", "mi.permiso",
-                ItemRef.parse("traders:sello_gremio")), trade.requires());
+                ItemRef.parse("traders:sello_gremio"), Set.of("autumn", "winter")), trade.requires());
+        assertEquals("RPGRoll-Items", trade.plugin());
         assertEquals(Map.of("blacksmith", -2.0), trade.reputation());
         assertEquals(new SpawnConditions.FactionNeed("gremio_subterraneo", "known"), new TraderParser()
                 .parse(yaml(RESOURCES.resolve("traders/_reference_full.yml"))).spawn().conditions().factionNeed());

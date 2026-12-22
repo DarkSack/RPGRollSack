@@ -1,6 +1,7 @@
 package com.sack.rpgroll.traders.registry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.sack.rpgroll.traders.fakes.Settings;
@@ -23,6 +24,9 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
@@ -52,6 +56,11 @@ class RegistryTest {
     }
 
     TraderRegistry registry(List<TraderDef> traders, List<TradeDef> trades, List<FactionDef> factions) {
+        return registry(traders, trades, factions, plugin -> true);
+    }
+
+    TraderRegistry registry(List<TraderDef> traders, List<TradeDef> trades, List<FactionDef> factions,
+                            Predicate<String> plugins) {
         Logger log = Logger.getAnonymousLogger();
         log.setUseParentHandlers(false);
         log.addHandler(new Handler() {
@@ -69,9 +78,34 @@ class RegistryTest {
             }
         });
         TraderRegistry registry = new TraderRegistry(() -> List.copyOf(traders), () -> List.copyOf(trades),
-                () -> List.copyOf(factions), log);
+                () -> List.copyOf(factions), plugins, log);
         registry.reload();
         return registry;
+    }
+
+    /** Apagarlo en integrations.yml, o que no esté: el intercambio no existe para nadie y no se avisa de nada. */
+    @Test
+    void withoutItsPluginATradeIsHidden() {
+        Set<String> on = new HashSet<>();
+        TradeDef gear = trade("engranaje");
+        gear = new TradeDef(gear.id(), gear.direction(), gear.costs(), gear.result(), 0, "common", gear.kind(), null, null,
+                null, new Requirement("no_existe", null, null, null), Map.of("nadie", 1.0), "RPGRoll-Utilities");
+        List<TradeDef> trades = List.of(gear, trade("a"));
+        TraderDef x = trader("x", new StockRule(StockScope.PLAYER, null, 0), List.of("a", "engranaje"),
+                new RotationDef(List.of("engranaje", "a"), 1, Duration.ofDays(1)));
+        TraderRegistry r = registry(List.of(x), trades, List.of(), on::contains);
+        assertEquals(List.of("a"), r.tradesOf(x).stream().map(TradeDef::id).toList());
+        assertEquals(List.of("a"), r.poolOf(x).stream().map(TradeDef::id).toList());
+        assertTrue(r.trade("engranaje").isEmpty());
+        assertEquals(List.of("a"), r.trades().stream().map(TradeDef::id).toList());
+        assertEquals(List.of(), r.reputationProblems(ReputationSettings.bundled()));
+        assertEquals(List.of(), warnings);
+        assertFalse(r.pluginsChanged());
+        on.add("RPGRoll-Utilities"); // arrancó después que Traders
+        assertTrue(r.pluginsChanged());
+        r.reload();
+        assertFalse(r.pluginsChanged());
+        assertEquals(List.of("a", "engranaje"), r.tradesOf(x).stream().map(TradeDef::id).toList());
     }
 
     @Test
