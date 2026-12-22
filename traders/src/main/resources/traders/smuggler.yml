@@ -16,7 +16,8 @@ talk:
     say: ["&7Lo sabrá si me compras. Se entera de todo, y se lo toma mal."]
   - ask: "¿Compras algo?"
     say: ["&7El sello del gremio. Pago bien. El gremio se enfada mejor.", "&7Tu silencio. Pero ese no se paga, se agradece."]
-body: "villager:nitwit"
+body: "skin:contrabandista"
+fallback-body: "villager:nitwit"
 spawn:
   type: WANDERING
   hours: "20:00-05:00"

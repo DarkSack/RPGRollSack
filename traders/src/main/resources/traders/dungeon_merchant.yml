@@ -18,6 +18,7 @@ talk:
     say: ["&7Lo que se comió a quien preguntó antes que tú.", "&7Oro, ruido y algo que respira. No por ese orden."]
   - ask: "¿Esa armadura es tuya?"
     say: ["&7Ahora sí."]
-body: "villager:weaponsmith"
+body: "mobs:mercader_profundidades"
+fallback-body: "villager:weaponsmith"
 spawn:
   type: DUNGEON

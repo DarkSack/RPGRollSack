@@ -21,6 +21,7 @@ talk:
     say: ["&7Dibujos para adornar armaduras. Solo las enseño a quien respeto, y cada día tengo una distinta."]
   - ask: "¿Y armaduras de diamante?"
     say: ["&7Trabajo el hierro. El diamante se rompe si le hablas mal.", "&7Si pudiera pagar el diamante, no estaría aquí remachando."]
-body: "villager:armorer"
+body: "skin:armero"
+fallback-body: "villager:armorer"
 spawn:
   type: PERMANENT

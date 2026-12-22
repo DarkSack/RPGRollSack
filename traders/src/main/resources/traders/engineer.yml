@@ -17,6 +17,7 @@ talk:
     say: ["&7Te vendo las piezas. Las puertas secretas dejan de serlo cuando las monta otra persona."]
   - ask: "¿Tus máquinas funcionan?"
     say: ["&7Todas. Algunas incluso hacen lo que yo quería.", "&7Hasta que llueve, {player}."]
-body: "villager:toolsmith"
+body: "skin:ingeniera"
+fallback-body: "villager:toolsmith"
 spawn:
   type: PERMANENT

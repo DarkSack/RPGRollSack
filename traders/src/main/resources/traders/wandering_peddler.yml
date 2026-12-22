@@ -22,7 +22,8 @@ talk:
     say: ["&7Otras cuatro cosas. Ni yo sé cuáles: meto la mano y salen."]
   - ask: "¿Hablas con las plantas?"
     say: ["&7Solo con el cactus. Es el único que no me interrumpe."]
-body: "wandering"
+body: "skin:buhonero"
+fallback-body: "wandering"
 spawn:
   type: WANDERING
   rarity: common

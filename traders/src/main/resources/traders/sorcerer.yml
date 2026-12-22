@@ -20,7 +20,8 @@ talk:
     say: ["&7Hay un libro que arregla lo que se rompe. Te lo enseñaré cuando me fíe de ti, {player}."]
   - ask: "¿Para qué quieres perlas?"
     say: ["&7Para volver a casa antes de que amanezca.", "&7Se me caen. Y donde caen, aparezco yo."]
-body: "villager:librarian"
+body: "skin:hechicero"
+fallback-body: "villager:librarian"
 spawn:
   type: WANDERING
   hours: "18:00-06:00"

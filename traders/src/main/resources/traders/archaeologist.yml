@@ -21,7 +21,8 @@ talk:
     say: ["&7En la arena y la grava sospechosas: templos del desierto, ruinas y pozos. Con brocha, no con pala."]
   - ask: "¿Quién hizo estas vasijas?"
     say: ["&7Alguien con mucho tiempo y muy pocas tapas.", "&7Si lo supiera, {player}, ya estaría en casa."]
-body: "villager:mason"
+body: "skin:arqueologo"
+fallback-body: "villager:mason"
 spawn:
   type: BIOME
   biomes: [desert, badlands, eroded_badlands, wooded_badlands]

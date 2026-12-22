@@ -339,8 +339,8 @@ tienda cada `chest-every` lo que ya vende, hasta `max-stock` por línea; admite 
 
 Hechos en la fase 7, en `items.yml`: tableros (un bloque por tablero), campamento, monedas, bolsa, contrato, sello, cupón, mapa
 (una brújula que apunta al más cercano) y catálogo. Hechos en la 0.7.1, con los puestos de jugadores: puesto comercial, cofre
-comercial y licencia. La insignia de reputación no se hace: el nivel ya se ve en tres menús. El ítem de invocación de fábrica
-llega con el coleccionista, en la fase 9.
+comercial y licencia. La insignia de reputación no se hace: el nivel ya se ve en tres menús. Hechos en la 0.9.0: los tableros de la
+cocina y de la caza, el silbato que llama al coleccionista (solo sale del trofeo del tablero de la caza) y la moneda del vacío.
 
 | Objeto | Para qué | Cómo se consigue |
 |---|---|---|
@@ -364,15 +364,15 @@ ponerlos, con un modelo propio en el ítem, como la mesa de Structures. Recetas 
 
 ### 11.2 Modelos
 
-Hechos en la fase 7: goblins de brasas y de la grieta, y la ropa del de veta en desierto y nieve. Pasan a la fase 9, con su
-comerciante, las skins de los oficios y los demás modelos. Bedrock no se prueba: Sackito es solo Java desde el 2026-11-16.
+Hechos en la fase 7: goblins de brasas y de la grieta, y la ropa del de veta en desierto y nieve. Hechos en la fase 9: las catorce
+skins (`tools/traders/skins.py`) y los modelos del coleccionista y de los mercaderes de las profundidades y del vacío
+(`tools/traders/personajes.py`). Bedrock no se prueba: Sackito es solo Java desde el 2026-11-16.
 
 - Goblins (minero, infernal, dimensional) con variantes según el entorno: misma malla, textura por
   bioma (cueva, desierto, nieve, Nether, End). Hechos con la skill `minecraft-models` para FMM, originales.
 - Oficios y especiales: `Mannequin` con skins propias (`models/skins/`), o modelos FMM para los especiales
-  (mercader dimensional, coleccionista). Una skin necesita textura firmada: se sube una vez a MineSkin
-  (NPCs ya trae `MineSkinClient`) y se guardan `value` y `signature` en el YAML; el servidor no llama a
-  MineSkin en marcha.
+  (mercader dimensional, coleccionista). Las skins de fábrica van en el paquete de recursos, sin MineSkin y con el
+  paquete obligatorio (decidido por Sack el 2026-12-22); `value` y `signature` siguen valiendo para skins propias.
 - Animaciones: las de FMM (`idle`, `walk`) y BetterModel por Emotes si está.
 - **Bedrock**: FMM usa entidades de visualización que Geyser no pinta. Hay que probarlo; si no se ve, los
   goblins llevan `bedrock-body: villager` y, con Floodgate, un jugador de Bedrock ve el cuerpo vanilla
@@ -514,22 +514,22 @@ Nombres originales. Los ids son los de los ficheros.
 | `ember_goblin` | Goblin de brasas | goblin | Nether, cerca de lava | FMM | Cuarzo, oro, materiales del Nether |
 | `rift_goblin` | Goblin de la grieta | goblin | End, raro | FMM | Perlas, shulker, rarezas del End |
 | `blacksmith` | Herrera del yunque | oficio | permanente / pueblos | skin | Herramientas, reparación |
-| `armorer` | Armero de malla | oficio | permanente | skin | Armaduras, recortes de armadura |
-| `alchemist` | Alquimista de frascos | oficio | ambulante | skin | Pociones, ingredientes |
-| `sorcerer` | Hechicero de las runas | oficio | ambulante, noche | skin | Libros, ítems de Magic |
-| `engineer` | Ingeniera de engranes | oficio | permanente | skin | Redstone, piezas de Utilities |
-| `farmer` | Agricultor de bancal | oficio | llanuras | skin | Semillas, cosechas, contratos de granja |
-| `cook` | Cocinera de fogón | oficio | pueblos | skin | Comida, contratos de cocina |
-| `hunter` | Cazador de huellas | oficio | bosques | skin | Botín de mobs, contratos de caza |
-| `fisher` | Pescadora de muelle | oficio | costa y ríos | skin | Peces de Fishing, cebos |
-| `archaeologist` | Arqueólogo de pincel | oficio | desiertos, estructuras | skin | Fragmentos, identificación de artefactos |
-| `cartographer` | Cartógrafa de rumbos | oficio | ambulante | skin | Mapas de estructuras y comerciantes |
-| `collector` | Coleccionista de curiosidades | especial | invocado | FMM | Compra rarezas caras, vende únicos |
-| `smuggler` | Contrabandista de la capucha | especial | noche, lejos de pueblos | skin | Ítems prohibidos, precios altos, reputación negativa |
-| `dungeon_merchant` | Mercader de las profundidades | especial | mazmorras | FMM | Consumibles, llaves |
-| `wandering_peddler` | Buhonero de caminos | especial | ambulante | skin | Mezcla rotativa |
+| `armorer` | Armero del remache | oficio | permanente | skin | Armaduras, recortes de armadura |
+| `alchemist` | Alquimista de la retorta | oficio | ambulante | skin | Pociones, ingredientes |
+| `sorcerer` | Hechicero del candil | oficio | ambulante, noche | skin | Libros encantados y experiencia |
+| `engineer` | Ingeniera de pistones | oficio | permanente | skin | Redstone, piezas de Utilities |
+| `farmer` | Granjero de surco | oficio | llanuras | skin | Cosechas, contratos de granja |
+| `cook` | Cocinera de la olla honda | oficio | pueblos | skin | Comida, contratos de cocina |
+| `hunter` | Cazador de la linde | oficio | bosques | skin | Botín de mobs, contratos de caza |
+| `fisher` | Pescadora de la red rota | oficio | costa y ríos | skin | Pescado, caña y un libro de cebo |
+| `archaeologist` | Arqueólogo de la brocha | oficio | desiertos y badlands | skin | Compra fragmentos de cerámica, vende brochas |
+| `cartographer` | Cartógrafa del compás | oficio | ambulante | skin | El rumbo mercante, mapas y brújulas |
+| `collector` | Coleccionista de rarezas | especial | invocado | FMM | Compra rarezas caras, vende únicos |
+| `smuggler` | Contrabandista de la niebla | especial | ambulante, noche | skin | Precios altos y reputación negativa; compra el sello del gremio |
+| `dungeon_merchant` | Mercader de las profundidades | especial | mazmorras | FMM | Pociones, comida y flechas |
+| `wandering_peddler` | Buhonero del camino | especial | ambulante | skin | Mezcla rotativa |
 | `season_vendor` | Vendedor de temporada | especial | según estación de Seasons | skin | Productos de la estación |
-| `void_trader` | Mercader del vacío | especial | evento o invocado, raro | FMM | Monedas propias, ítems legendarios |
+| `void_trader` | Mercader del vacío | especial | evento `vacio` | FMM | Solo monedas del vacío: libros, élitros y reliquias |
 
 ## 20. Lo que decide quien construya
 

@@ -20,7 +20,8 @@ talk:
     say: ["&7Porque entonces tendría que usarla.", "&7Los peces grandes también tienen derecho a escapar."]
   - ask: "¿Cuál fue tu mejor captura?"
     say: ["&7Una silla de montar. Todavía busco el caballo."]
-body: "villager:fisherman"
+body: "skin:pescadora"
+fallback-body: "villager:fisherman"
 spawn:
   type: BIOME
   biomes: [river, frozen_river, beach, snowy_beach, stony_shore, ocean, deep_ocean, cold_ocean, deep_cold_ocean, lukewarm_ocean,

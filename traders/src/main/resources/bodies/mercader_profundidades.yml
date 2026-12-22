@@ -1,0 +1,7 @@
+# Cuerpo de traders/dungeon_merchant.yml. Aquí solo cuenta el aspecto: ver _reference_full.yml.
+id: mercader_profundidades
+base-entity-type: VILLAGER
+display-name: "&8Mercader de las profundidades"
+model:
+  scale: 1.0
+  model-engine-id: rpgroll_mercader_profundidades

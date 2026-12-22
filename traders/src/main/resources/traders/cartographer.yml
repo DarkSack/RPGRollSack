@@ -17,7 +17,8 @@ talk:
     say: ["&7Al goblin de paso más cercano. O a otro de los míos, si es poco común."]
   - ask: "¿Para qué quieres plumas?"
     say: ["&7Para escribir. Y para que las gallinas me teman.", "&7Con tinta luminosa y una buena pluma, se dibuja hasta de noche."]
-body: "villager:cartographer"
+body: "skin:cartografa"
+fallback-body: "villager:cartographer"
 spawn:
   type: WANDERING
   rarity: uncommon

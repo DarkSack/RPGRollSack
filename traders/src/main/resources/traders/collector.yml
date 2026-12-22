@@ -16,7 +16,8 @@ talk:
     say: ["&7Una pieza, {player}. Una sola por persona, y para siempre."]
   - ask: "¿Cómo te vuelvo a llamar?"
     say: ["&7Con otro silbato. Los da el tablero de la caza, por un buen trofeo.", "&7Sopla y vengo. Pero no todos los días."]
-body: "villager:librarian"
+body: "mobs:coleccionista"
+fallback-body: "villager:librarian"
 spawn:
   type: SUMMONED
   lifetime: 15m

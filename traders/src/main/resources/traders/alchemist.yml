@@ -21,7 +21,8 @@ talk:
     say: ["&7Curación, siempre. Las otras dos cambian cada día, según lo que no haya explotado."]
   - ask: "¿Son seguras?"
     say: ["&7Las que vendo, sí.", "&7La última persona que preguntó eso sigue flotando, y contenta."]
-body: "villager:cleric"
+body: "skin:alquimista"
+fallback-body: "villager:cleric"
 spawn:
   type: WANDERING
   rarity: uncommon

@@ -17,7 +17,8 @@ talk:
     say: ["&7Manzanas, huevos y calabazas. Y manos: mira el tablero de la cocina."]
   - ask: "¿Vives en esta aldea?"
     say: ["&7Voy de aldea en aldea. Donde huele a pan quemado, hago falta."]
-body: "villager:butcher"
+body: "skin:cocinera"
+fallback-body: "villager:butcher"
 spawn:
   type: STRUCTURE
   structures: [village_plains, village_desert, village_savanna, village_snowy, village_taiga]

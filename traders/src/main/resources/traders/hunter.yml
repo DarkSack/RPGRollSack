@@ -18,7 +18,8 @@ talk:
     say: ["&7En el tablero de la caza. Los trofeos se pagan aparte, y con algo que no se compra."]
   - ask: "¿Qué es ese silbato?"
     say: ["&7Se gana con un trofeo. Sóplalo en el suelo y vendrá alguien que paga por rarezas."]
-body: "villager:fletcher"
+body: "skin:cazador"
+fallback-body: "villager:fletcher"
 spawn:
   type: BIOME
   biomes: [forest, birch_forest, dark_forest, flower_forest, windswept_forest, old_growth_birch_forest, taiga,

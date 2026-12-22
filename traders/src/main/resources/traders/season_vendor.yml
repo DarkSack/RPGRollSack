@@ -19,7 +19,8 @@ talk:
     say: ["&7No. Si se guarda, ya no es de temporada."]
   - ask: "¿Qué estación prefieres?"
     say: ["&7La que viene, siempre.", "&7En la que más se compra, {player}."]
-body: "villager:farmer"
+body: "skin:temporada"
+fallback-body: "villager:farmer"
 spawn:
   type: WANDERING
   seasons: [spring, summer, autumn, winter]

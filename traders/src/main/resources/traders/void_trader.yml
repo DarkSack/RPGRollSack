@@ -18,7 +18,8 @@ talk:
     say: ["&7Conchas de shulker, aliento de dragón, una estrella del Nether. Yo peso; tú traes."]
   - ask: "¿Dónde están tus pies?"
     say: ["&7No los traje.", "&7¿Dónde está tu sombra, {player}?"]
-body: "villager:cleric"
+body: "mobs:mercader_vacio"
+fallback-body: "villager:cleric"
 spawn:
   type: EVENT
   event: vacio

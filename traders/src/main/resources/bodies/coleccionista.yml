@@ -1,0 +1,7 @@
+# Cuerpo de traders/collector.yml. Aquí solo cuenta el aspecto: ver _reference_full.yml.
+id: coleccionista
+base-entity-type: VILLAGER
+display-name: "&6Coleccionista de rarezas"
+model:
+  scale: 1.0
+  model-engine-id: rpgroll_coleccionista
