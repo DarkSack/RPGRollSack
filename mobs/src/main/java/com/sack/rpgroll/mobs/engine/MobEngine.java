@@ -370,10 +370,13 @@ public class MobEngine {
             return;
         }
 
+        // Un bloque en la cabeza solo es adorno, y el cliente lo dibuja aunque el modelo tape al mob.
+        boolean modeled = ModelsIntegration.canShow(definition.model().modelEngineId());
+
         for (var entry : definition.model().equipment().entrySet()) {
 
             org.bukkit.inventory.ItemStack item = resolveEquipmentItem(entry.getValue());
-            if (item == null) {
+            if (item == null || modeled && item.getType().isBlock()) {
                 continue;
             }
 

@@ -56,7 +56,7 @@ class EncounterParserTest {
     @Test
     void missingKeysUseDefaults() {
         assertEquals(new EncounterDefinition("guardian", "forest_guardian", "MOSSY_COBBLESTONE", "MOSSY_COBBLESTONE", "OAK_LOG",
-                "GOLDEN_APPLE", 1, Set.of(), null, null, Time.ANY, Set.of(), 20, 5, "SOUL_FIRE_FLAME", 0.6, 1_800_000, 5, false),
+                "GOLDEN_APPLE", 1, Set.of(), null, null, Time.ANY, Set.of(), 20, 5, "END_ROD", 0.6, 1_800_000, 5, false),
                 parse(MINIMAL));
     }
 

@@ -15,7 +15,7 @@ time: ANY                       # ANY, DAY o NIGHT
 arena:
   radius: 20
   min-open-height: 5            # bloques libres encima, en la mitad del círculo
-  particle: SOUL_FIRE_FLAME     # la del borde
+  particle: END_ROD             # la del borde
 health-per-extra-player: 0.6    # +60 % de vida por cada jugador de más al empezar
 player-cooldown: 30m            # cuenta desde que cobra
 min-contribution: 5             # % de la vida que hay que quitarle para cobrar
