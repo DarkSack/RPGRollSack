@@ -1,0 +1,11 @@
+caramel_fruit:
+  name: {es: "Fruta caramelizada", en: "Caramel Fruit", pt_BR: "Fruta Caramelizada"}
+  fallback: APPLE
+  recipe:
+    station: prep
+    ingredients:
+      - {tag: fruit, amount: 2}
+      - {item: "rpgcooking:caramel"}
+    amount: 2
+    duration_ticks: 80
+    utensil: skewer

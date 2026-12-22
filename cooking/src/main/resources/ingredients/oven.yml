@@ -1,0 +1,34 @@
+# Preparaciones de: horno culinario. Las claves, en recipes/_reference_full.yml
+
+loaf:
+  name: {es: "Hogaza", en: "Loaf", pt_BR: "Pão Caseiro"}
+  fallback: BREAD
+  recipe:
+    station: oven
+    ingredients:
+      - {item: "rpgcooking:proofed_dough"}
+    amount: 1
+    duration_ticks: 800
+    utensil: mold
+
+roasted_cocoa:
+  name: {es: "Cacao tostado", en: "Roasted Cocoa", pt_BR: "Cacau Torrado"}
+  fallback: COCOA_BEANS
+  recipe:
+    station: oven
+    ingredients:
+      - {item: "rpgcooking:fermented_cocoa", amount: 3}
+    amount: 3
+    duration_ticks: 800
+    utensil: tray
+
+sponge:
+  name: {es: "Bizcocho", en: "Sponge Cake", pt_BR: "Pão de Ló"}
+  fallback: SPONGE
+  recipe:
+    station: oven
+    ingredients:
+      - {item: "rpgcooking:cake_batter", amount: 2}
+    amount: 2
+    duration_ticks: 800
+    utensil: mold

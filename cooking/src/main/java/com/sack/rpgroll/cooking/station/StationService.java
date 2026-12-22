@@ -1,0 +1,523 @@
+package com.sack.rpgroll.cooking.station;
+
+import com.sack.rpgroll.cooking.item.CookingItems;
+import com.sack.rpgroll.cooking.model.CookItem;
+import com.sack.rpgroll.cooking.model.Heat;
+import com.sack.rpgroll.cooking.model.ItemRef;
+import com.sack.rpgroll.cooking.model.Recipe;
+import com.sack.rpgroll.cooking.model.StationKind;
+import com.sack.rpgroll.cooking.plan.CookPlan;
+import org.bukkit.Chunk;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.inventory.meta.PotionMeta;
+import org.bukkit.potion.PotionType;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiPredicate;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+/**
+ * Las estaciones del mundo. Todo lo que un jugador les hace pasa por aquí, que mueve los ítems y lo escribe en el chunk en el
+ * mismo paso. Solo el hilo principal.
+ */
+public final class StationService {
+
+    /** Una rejilla: no tapa la luz y tarda en romperse. El modelo va encima. */
+    public static final Material CARRIER = Material.WAXED_COPPER_GRATE;
+    /** Cada cuántos ticks se revisan. */
+    public static final int PERIOD = 10;
+    /** Lo más que avanza de golpe al volver a cargarse: dos horas. */
+    static final int MAX_OFFLINE = 144_000;
+    public static final int MAX_BATCHES = 16;
+    private static final double REACH = 6;
+    /** Medidas de un cubo; una botella es 1. */
+    public static final int BUCKET = 3;
+    /** Con más fuego que esto no se admite más combustible: se gastaría sin que nadie lo vea. */
+    private static final int FULL_FUEL = 32_000;
+    private static final ItemRef EMPTY_BUCKET = new ItemRef(ItemRef.VANILLA, "bucket");
+    private static final ItemRef EMPTY_BOTTLE = new ItemRef(ItemRef.VANILLA, "glass_bottle");
+    private static final ItemRef WATER_BUCKET = new ItemRef(ItemRef.VANILLA, "water_bucket");
+    private static final ItemRef WATER_BOTTLE = new ItemRef(ItemRef.VANILLA, "potion");
+
+    private static final Logger LOG = Logger.getLogger("RPGRoll-Cooking");
+
+    /** Un menú abierto sobre una estación. */
+    public interface Viewer {
+        void changed();
+
+        /** Ya no está: la rompieron o se descargó su chunk. */
+        void gone();
+    }
+
+    private final Supplier<Kitchen> kitchen;
+    private final StationRepository repository;
+    private final StationDisplays displays;
+    private final BiPredicate<Player, Block> canBreak;
+    private final Map<Station, Map<UUID, Viewer>> viewers = new HashMap<>();
+    /** Las que ya se avisó que fallan. */
+    private final Set<Station> failed = Collections.newSetFromMap(new WeakHashMap<>());
+
+    public StationService(Supplier<Kitchen> kitchen, StationRepository repository, StationDisplays displays,
+            BiPredicate<Player, Block> canBreak) {
+        this.kitchen = kitchen;
+        this.repository = repository;
+        this.displays = displays;
+        this.canBreak = canBreak;
+    }
+
+    public Kitchen kitchen() {
+        return kitchen.get();
+    }
+
+    /** La estación de ese bloque. Si otro la tapó (WorldEdit, /setblock), se retira aquí y suelta lo que tenía. */
+    public Optional<Station> at(Block block) {
+        Optional<Station> found = repository.get(block);
+        if (found.isPresent() && !found.get().locked() && block.getType() != CARRIER) {
+            remove(found.get(), true, false);
+            return Optional.empty();
+        }
+        return found;
+    }
+
+    // ---- poner, romper y cargar
+
+    /** Pone el bloque mirando a quien lo coloca. */
+    public Station place(Player player, Block block, StationKind kind) {
+        at(block); // si queda una de antes, suelta lo suyo
+        block.setType(CARRIER);
+        StationState<ItemStack> state = new StationState<>(kind, player.getUniqueId());
+        state.lastTick(block.getWorld().getGameTime());
+        Station station = new Station(block, state, Math.floorMod(Math.round(player.getLocation().getYaw() / 90) + 2, 4));
+        repository.put(station);
+        displays.show(station);
+        return station;
+    }
+
+    /**
+     * Quita la estación y suelta lo que tenía. Lo que se estaba cocinando vuelve en crudo: si saliera hecho, romperla sería una
+     * forma de cocinar al instante.
+     *
+     * @param dropItself si suelta también la estación
+     * @return false si ya no estaba o está bloqueada
+     */
+    public boolean breakAt(Station station, boolean dropItself) {
+        return remove(station, dropItself, true);
+    }
+
+    private boolean remove(Station station, boolean dropItself, boolean clearBlock) {
+        if (station.locked() || repository.get(station.block()).orElse(null) != station) {
+            return false;
+        }
+        repository.remove(station);
+        displays.remove(station);
+        if (clearBlock) {
+            station.block().setType(Material.AIR);
+        }
+        StationState<ItemStack> state = station.state();
+        List<ItemStack> drops = new ArrayList<>(state.outputs());
+        drops.add(state.utensil());
+        if (state.running() != null) {
+            drops.addAll(state.running().done() < state.running().total() ? state.running().spent() : state.running().outputs());
+        }
+        state.queue().forEach(order -> drops.addAll(order.items()));
+        if (dropItself) {
+            kitchen().items().create(ItemRef.own(state.kind().id()), 1).ifPresent(drops::add);
+        }
+        Location center = station.block().getLocation().add(0.5, 0.5, 0.5);
+        for (ItemStack item : drops) {
+            if (item != null) {
+                station.block().getWorld().dropItemNaturally(center, item);
+            }
+        }
+        gone(station);
+        return true;
+    }
+
+    public void load(Chunk chunk) {
+        each(repository.load(chunk), station -> {
+            if (station.locked()) {
+                LOG.warning("No se entienden los datos de la estación de " + where(station) + ": queda bloqueada, sin tocarlos.");
+            } else if (station.block().getType() != CARRIER) {
+                remove(station, true, false);
+            } else {
+                catchUp(station);
+            }
+        });
+    }
+
+    /** Una estación que falla no detiene a las demás. */
+    private void each(Collection<Station> stations, Consumer<Station> action) {
+        for (Station station : stations) {
+            try {
+                action.accept(station);
+            } catch (RuntimeException e) {
+                if (failed.add(station)) {
+                    LOG.log(Level.SEVERE, "Falla la estación de " + where(station), e);
+                }
+            }
+        }
+    }
+
+    private static String where(Station station) {
+        Block b = station.block();
+        return b.getWorld().getName() + " " + b.getX() + " " + b.getY() + " " + b.getZ();
+    }
+
+    /** Como {@link #advance}, sin tocar el modelo: sus entidades aún no han llegado. */
+    private void catchUp(Station station) {
+        StationState<ItemStack> state = station.state();
+        long before = state.revision();
+        run(station);
+        if (state.revision() != before) {
+            repository.save(station);
+        }
+        station.lit(StationLogic.cooking(state, env(station).heat()));
+    }
+
+    /** Las entidades llegan después que el chunk: es cuando se puede saber si falta o sobra algún modelo. */
+    public void entitiesLoaded(Chunk chunk, List<Entity> entities) {
+        displays.reconcile(entities, repository.loaded().stream().filter(s -> s.block().getChunk().equals(chunk)).toList(),
+                repository::get);
+    }
+
+    /** Al cerrar el plugin. */
+    public void close() {
+        each(repository.loaded(), station -> {
+            repository.save(station);
+            displays.hidePart(station);
+            gone(station);
+        });
+    }
+
+    public void unload(Chunk chunk) {
+        repository.unload(chunk).forEach(station -> {
+            displays.hidePart(station);
+            gone(station);
+        });
+    }
+
+    // ---- el tiempo
+
+    /** Cada {@link #PERIOD} ticks. */
+    public void tick() {
+        each(repository.loaded(), station -> {
+            if (!station.locked() && (station.state().running() != null || !station.state().queue().isEmpty())) {
+                advance(station);
+                if (station.lit()) {
+                    displays.animate(station, station.block().getWorld().getGameTime() / PERIOD);
+                }
+            }
+        });
+    }
+
+    private void advance(Station station) {
+        StationState<ItemStack> state = station.state();
+        long before = state.revision();
+        boolean changed = run(station);
+        if (state.revision() != before) {
+            repository.save(station);
+        }
+        boolean lit = StationLogic.cooking(state, env(station).heat());
+        if (lit != station.lit()) {
+            station.lit(lit);
+            displays.show(station);
+            changed = true;
+        }
+        if (changed) {
+            changed(station);
+        }
+    }
+
+    private boolean run(Station station) {
+        long now = station.block().getWorld().getGameTime();
+        long elapsed = Math.clamp(now - station.state().lastTick(), 0, MAX_OFFLINE);
+        station.state().lastTick(now);
+        return StationLogic.advance(station.state(), elapsed, env(station));
+    }
+
+    private StationEnv env(Station station) {
+        return new StationEnv(kitchen(), station.block());
+    }
+
+    /** Tras cualquier cosa que hizo un jugador: empieza lo que ya pueda empezar, se escribe y se avisa. */
+    private void touched(Station station) {
+        try {
+            advance(station);
+        } finally {
+            repository.save(station); // los ítems ya cambiaron de manos
+        }
+        changed(station);
+    }
+
+    // ---- lo que hacen los jugadores
+
+    /** Sigue en su sitio, está cerca, tiene permiso y puede tocar ese terreno. */
+    public boolean allowed(Player player, Station station) {
+        Block block = station.block();
+        if (station.locked() || repository.get(block).orElse(null) != station || !player.hasPermission("rpgcooking.use")
+                || !player.getWorld().equals(block.getWorld())) {
+            return false;
+        }
+        Location at = player.getLocation();
+        double dx = at.getX() - block.getX() - 0.5;
+        double dy = at.getY() - block.getY() - 0.5;
+        double dz = at.getZ() - block.getZ() - 0.5;
+        return dx * dx + dy * dy + dz * dz <= REACH * REACH && canBreak.test(player, block);
+    }
+
+    /** Encarga tandas con lo que lleva encima y devuelve cuántas entraron. */
+    public int enqueue(Player player, Station station, Recipe recipe, int batches) {
+        if (!allowed(player, station) || recipe.station() != station.state().kind()
+                || kitchen().content().recipe(recipe.id()).filter(recipe::equals).isEmpty()) { // cambió al recargar
+            return 0;
+        }
+        advance(station);
+        PlayerInventory inventory = player.getInventory();
+        List<Map<ItemRef, Integer>> chosen = CookPlan.selections(recipe, kitchen().matcher().count(inventory),
+                Math.min(batches, MAX_BATCHES));
+        // Primero se comprueba y después se retira: un encargo rechazado no toca la mochila.
+        if (chosen.isEmpty() || StationLogic.check(station.state(), recipe, env(station)) != StationLogic.Result.OK) {
+            return 0;
+        }
+        StationLogic.enqueue(station.state(), recipe, player.getUniqueId(), withdraw(inventory, chosen), env(station));
+        touched(station);
+        return chosen.size();
+    }
+
+    /** Por qué no se puede encargar ahora, sin contar los ingredientes. */
+    public StationLogic.Result check(Station station, Recipe recipe) {
+        return StationLogic.check(station.state(), recipe, env(station));
+    }
+
+    /** Por qué está parada; vacío si cocina o no tiene nada que hacer. */
+    public Optional<StationLogic.Wait> waiting(Station station) {
+        return StationLogic.waiting(station.state(), env(station));
+    }
+
+    /** El calor que recibe de abajo. */
+    public Heat heat(Station station) {
+        return env(station).heat();
+    }
+
+    private List<List<ItemStack>> withdraw(PlayerInventory inventory, List<Map<ItemRef, Integer>> chosen) {
+        ItemStack[] slots = inventory.getStorageContents();
+        List<List<ItemStack>> out = new ArrayList<>();
+        for (Map<ItemRef, Integer> batch : chosen) {
+            List<ItemStack> taken = new ArrayList<>();
+            batch.forEach((ref, amount) -> {
+                int left = amount;
+                for (int i = 0; i < slots.length && left > 0; i++) {
+                    if (slots[i] == null || !kitchen().matcher().matches(slots[i], ref)) {
+                        continue;
+                    }
+                    int n = Math.min(left, slots[i].getAmount());
+                    taken.add(copy(slots[i], n));
+                    slots[i] = n == slots[i].getAmount() ? null : copy(slots[i], slots[i].getAmount() - n);
+                    left -= n;
+                }
+            });
+            out.add(taken);
+        }
+        inventory.setStorageContents(slots);
+        return out;
+    }
+
+    private static ItemStack copy(ItemStack item, int amount) {
+        ItemStack out = item.clone();
+        out.setAmount(amount);
+        return out;
+    }
+
+    /** Recoge un resultado; lo que no cabe se queda. {@code revision} es la que vio al pulsar. */
+    public boolean take(Player player, Station station, int slot, long revision) {
+        if (!allowed(player, station)) {
+            return false;
+        }
+        ItemStack item = StationLogic.take(station.state(), slot, revision);
+        if (item == null) {
+            return false;
+        }
+        int amount = item.getAmount();
+        ItemStack rest = give(player, item);
+        if (rest != null) {
+            station.state().output(slot, rest);
+        }
+        touched(station);
+        return rest == null || rest.getAmount() < amount;
+    }
+
+    public boolean takeAll(Player player, Station station) {
+        boolean any = false;
+        for (int slot = 0; slot < StationState.OUTPUTS; slot++) {
+            any |= !station.locked() && take(player, station, slot, station.state().revision());
+        }
+        return any;
+    }
+
+    public boolean cancel(Player player, Station station, int order) {
+        if (!allowed(player, station) || !StationLogic.cancel(station.state(), order, item -> give(player, item), env(station))) {
+            return false;
+        }
+        touched(station);
+        return true;
+    }
+
+    /** Mete en la mochila y devuelve lo que no cupo, o null. */
+    private static ItemStack give(Player player, ItemStack item) {
+        return player.getInventory().addItem(item).values().stream().findFirst().orElse(null);
+    }
+
+    public boolean takeUtensil(Player player, Station station) {
+        if (!allowed(player, station) || station.state().utensil() == null
+                || give(player, station.state().utensil()) != null) {
+            return false;
+        }
+        station.state().utensil(null);
+        touched(station);
+        return true;
+    }
+
+    /** Usa en la estación lo que hay en ese hueco de la mochila: agua, leche, combustible o utensilio. */
+    public boolean insert(Player player, Station station, int slot) {
+        if (!allowed(player, station)) {
+            return false;
+        }
+        PlayerInventory inventory = player.getInventory();
+        ItemStack item = inventory.getItem(slot);
+        if (item == null || !insert(inventory, slot, item, station.state())) {
+            return false;
+        }
+        touched(station);
+        return true;
+    }
+
+    /** Un líquido, que se puede echar con el ítem en la mano sin abrir el menú. */
+    public boolean isLiquid(ItemStack item) {
+        return item != null && kitchen().matcher().ref(item).filter(r -> r.type().equals(ItemRef.VANILLA)).isPresent()
+                && switch (item.getType()) {
+                    case WATER_BUCKET, MILK_BUCKET, BUCKET, GLASS_BOTTLE -> true;
+                    case POTION -> isWater(item);
+                    default -> false;
+                };
+    }
+
+    private static boolean isWater(ItemStack item) {
+        return item.getItemMeta() instanceof PotionMeta meta && meta.getBasePotionType() == PotionType.WATER;
+    }
+
+    private boolean insert(PlayerInventory inventory, int slot, ItemStack item, StationState<ItemStack> state) {
+        StationKind kind = state.kind();
+        List<Recipe> recipes = kitchen().content().recipesAt(kind);
+        Optional<CookItem> def = CookingItems.id(item).flatMap(kitchen().content()::item);
+        if (def.isPresent()) {
+            String utensil = def.get().utensil();
+            if (utensil == null || recipes.stream().noneMatch(r -> utensil.equals(r.utensil()))) {
+                return false;
+            }
+            inventory.setItem(slot, state.utensil());
+            state.utensil(item.clone());
+            return true;
+        }
+        if (kind.burnsFuel() && kitchen().fuel().containsKey(item.getType()) && !isLiquid(item)
+                && kitchen().matcher().ref(item).isPresent()) {
+            if (state.fuel() >= FULL_FUEL) {
+                return false;
+            }
+            state.fuel(state.fuel() + kitchen().fuel().get(item.getType()));
+            spend(inventory, slot, item);
+            return true;
+        }
+        if (!isLiquid(item)) {
+            return false;
+        }
+        boolean sink = kind == StationKind.SINK;
+        boolean water = recipes.stream().anyMatch(r -> r.water() > 0);
+        boolean milk = recipes.stream().anyMatch(r -> r.milk() > 0);
+        return switch (item.getType()) {
+            case BUCKET -> sink && exchange(inventory, slot, item, WATER_BUCKET);
+            case GLASS_BOTTLE -> sink && exchange(inventory, slot, item, WATER_BOTTLE);
+            case WATER_BUCKET -> water && state.water() + BUCKET <= Recipe.TANK
+                    && exchange(inventory, slot, item, EMPTY_BUCKET) && water(state, BUCKET);
+            case POTION -> water && state.water() < Recipe.TANK && exchange(inventory, slot, item, EMPTY_BOTTLE)
+                    && water(state, 1);
+            case MILK_BUCKET -> {
+                if (!milk || state.milk() + BUCKET > Recipe.TANK || !exchange(inventory, slot, item, EMPTY_BUCKET)) {
+                    yield false;
+                }
+                state.milk(state.milk() + BUCKET);
+                yield true;
+            }
+            default -> false;
+        };
+    }
+
+    private static boolean water(StationState<ItemStack> state, int amount) {
+        state.water(state.water() + amount);
+        return true;
+    }
+
+    /** Cambia uno por su recipiente; si no hay dónde ponerlo, no cambia nada. */
+    private boolean exchange(PlayerInventory inventory, int slot, ItemStack item, ItemRef result) {
+        ItemStack made = kitchen().items().create(result, 1).orElse(null);
+        if (made == null) {
+            return false;
+        }
+        if (item.getAmount() == 1) {
+            inventory.setItem(slot, made);
+            return true;
+        }
+        if (!inventory.addItem(made).isEmpty()) {
+            return false;
+        }
+        spend(inventory, slot, item);
+        return true;
+    }
+
+    private static void spend(PlayerInventory inventory, int slot, ItemStack item) {
+        inventory.setItem(slot, item.getAmount() == 1 ? null : copy(item, item.getAmount() - 1));
+    }
+
+    // ---- menús abiertos
+
+    /** Uno por jugador: el último menú que abrió sobre ella. */
+    public void watch(Station station, Player player, Viewer viewer) {
+        viewers.computeIfAbsent(station, k -> new ConcurrentHashMap<>()).put(player.getUniqueId(), viewer);
+    }
+
+    public void unwatch(Station station, Player player) {
+        viewers.computeIfPresent(station, (k, all) -> {
+            all.remove(player.getUniqueId());
+            return all.isEmpty() ? null : all;
+        });
+    }
+
+    private void changed(Station station) {
+        List.copyOf(viewers.getOrDefault(station, Map.of()).values()).forEach(Viewer::changed);
+    }
+
+    private void gone(Station station) {
+        Map<UUID, Viewer> all = viewers.remove(station);
+        if (all != null) {
+            all.values().forEach(Viewer::gone);
+        }
+    }
+}

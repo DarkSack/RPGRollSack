@@ -67,8 +67,11 @@ public record OwnItemSettings(Map<String, OwnItemDef> items) {
         if (kind == OwnKind.COMPASS && material != Material.COMPASS) {
             throw bad(path + ".material", "tiene que ser COMPASS: es lo único que puede señalar un sitio");
         }
-        if ((kind == OwnKind.BOARD || kind == OwnKind.CAMP) && !isBlock.test(material)) {
+        if (kind.placeable() && !isBlock.test(material)) {
             throw bad(path + ".material", "tiene que ser un bloque");
+        }
+        if (kind == OwnKind.CHEST && material != Material.BARREL) {
+            throw bad(path + ".material", "tiene que ser BARREL: guarda cosas y no se junta con el de al lado");
         }
         double discount = s.getDouble("discount", 0);
         if (kind == OwnKind.COUPON && !(discount > 0 && discount < 1)) {

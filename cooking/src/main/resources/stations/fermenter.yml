@@ -1,0 +1,6 @@
+fermenter:
+  name: {es: "Fermentador", en: "Fermenter", pt_BR: "Fermentador"}
+  fallback: BARREL
+  craft:
+    shape: ["NNN", "GBG", "WWW"]
+    keys: {N: "minecraft:white_carpet", G: "minecraft:glass", B: "minecraft:barrel", W: "minecraft:oak_planks"}

@@ -1,6 +1,8 @@
 package com.sack.rpgroll.traders.storage;
 
 import com.sack.rpgroll.traders.spawn.TraderInstance;
+import com.sack.rpgroll.traders.stall.Stall;
+import org.bukkit.block.BlockFace;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -26,7 +28,7 @@ import java.util.logging.Logger;
 public final class SqlTradeStore implements TradeStore {
 
     private static final String JOURNAL_COLUMNS = "tx, player, trader, trade, state, taken, results, currency, money,"
-            + " created_at, updated_at";
+            + " times, created_at, updated_at";
 
     private final Database db;
     private final Logger log;
@@ -118,7 +120,7 @@ public final class SqlTradeStore implements TradeStore {
                 }
             }
             try (PreparedStatement i = c.prepareStatement("INSERT INTO tx_journal(" + JOURNAL_COLUMNS
-                    + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
+                    + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
                 i.setString(1, r.tx().toString());
                 i.setString(2, r.player().toString());
                 i.setString(3, r.trader());
@@ -128,8 +130,9 @@ public final class SqlTradeStore implements TradeStore {
                 i.setBytes(7, r.results());
                 i.setString(8, r.currency());
                 i.setDouble(9, r.money());
-                i.setLong(10, r.createdAt());
-                i.setLong(11, r.updatedAt());
+                i.setInt(10, r.times());
+                i.setLong(11, r.createdAt());
+                i.setLong(12, r.updatedAt());
                 i.executeUpdate();
             }
             return null;
@@ -158,15 +161,17 @@ public final class SqlTradeStore implements TradeStore {
         }));
     }
 
-    // shortcut: recorre todo el diario; si algún día pesa, un índice por created_at (migración nueva).
+    /** Sus columnas son las del índice {@code tx_journal_totals}: con otra más, volvería a recorrer todo el diario. */
+    static final String TOTALS = "SELECT trader, trade, currency, SUM(times),"
+            + " SUM(CASE WHEN money > 0 THEN money ELSE 0 END), SUM(CASE WHEN money < 0 THEN -money ELSE 0 END)"
+            + " FROM tx_journal WHERE state IN ('COMMITTED', 'MAILED') AND created_at >= ?"
+            + " GROUP BY trader, trade, currency";
+
     @Override
     public CompletableFuture<List<TradeTotal>> totals(long since) {
         return query(c -> {
             List<TradeTotal> out = new ArrayList<>();
-            try (PreparedStatement ps = c.prepareStatement("SELECT trader, trade, currency, COUNT(*),"
-                    + " SUM(CASE WHEN money > 0 THEN money ELSE 0 END), SUM(CASE WHEN money < 0 THEN -money ELSE 0 END)"
-                    + " FROM tx_journal WHERE state IN ('COMMITTED', 'MAILED') AND created_at >= ?"
-                    + " GROUP BY trader, trade, currency")) {
+            try (PreparedStatement ps = c.prepareStatement(TOTALS)) {
                 ps.setLong(1, since);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
@@ -191,7 +196,8 @@ public final class SqlTradeStore implements TradeStore {
                 while (rs.next()) {
                     out.add(new JournalRow(UUID.fromString(rs.getString(1)), UUID.fromString(rs.getString(2)),
                             rs.getString(3), rs.getString(4), JournalState.valueOf(rs.getString(5)), rs.getBytes(6),
-                            rs.getBytes(7), rs.getString(8), rs.getDouble(9), rs.getLong(10), rs.getLong(11)));
+                            rs.getBytes(7), rs.getString(8), rs.getDouble(9), rs.getInt(10), rs.getLong(11),
+                            rs.getLong(12)));
                 }
             }
         }
@@ -507,6 +513,60 @@ public final class SqlTradeStore implements TradeStore {
                 while (rs.next()) {
                     out.add(new RerollRow(UUID.fromString(rs.getString(1)), rs.getString(2), rs.getLong(3),
                             rs.getInt(4)));
+                }
+            }
+            return out;
+        });
+    }
+
+    @Override
+    public void saveStall(Stall s) {
+        write("el puesto de " + s.owner() + " en " + s.world(), c -> {
+            deleteStall(c, s.id());
+            try (PreparedStatement ps = c.prepareStatement(
+                    "INSERT INTO stall(id, owner, shop, world, x, y, z, yaw, chest) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
+                ps.setString(1, s.id().toString());
+                ps.setString(2, s.owner().toString());
+                ps.setString(3, s.shop() == null ? null : s.shop().toString());
+                ps.setString(4, s.world());
+                ps.setInt(5, s.x());
+                ps.setInt(6, s.y());
+                ps.setInt(7, s.z());
+                ps.setDouble(8, s.yaw());
+                ps.setString(9, s.chest() == null ? null : s.chest().name());
+                ps.executeUpdate();
+            }
+            return null;
+        });
+    }
+
+    @Override
+    public void deleteStall(UUID id) {
+        write("la baja del puesto " + id, c -> {
+            deleteStall(c, id);
+            return null;
+        });
+    }
+
+    private static void deleteStall(Connection c, UUID id) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("DELETE FROM stall WHERE id = ?")) {
+            ps.setString(1, id.toString());
+            ps.executeUpdate();
+        }
+    }
+
+    @Override
+    public List<Stall> allStalls() {
+        return read(c -> {
+            List<Stall> out = new ArrayList<>();
+            try (PreparedStatement ps = c.prepareStatement("SELECT id, owner, shop, world, x, y, z, yaw, chest FROM stall");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String shop = rs.getString(3);
+                    String chest = rs.getString(9);
+                    out.add(new Stall(UUID.fromString(rs.getString(1)), UUID.fromString(rs.getString(2)),
+                            shop == null ? null : UUID.fromString(shop), rs.getString(4), rs.getInt(5), rs.getInt(6),
+                            rs.getInt(7), rs.getFloat(8), chest == null ? null : BlockFace.valueOf(chest)));
                 }
             }
             return out;

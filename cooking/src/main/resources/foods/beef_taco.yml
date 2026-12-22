@@ -1,0 +1,13 @@
+beef_taco:
+  name: {es: "Tacos de carne", en: "Beef Tacos", pt_BR: "Tacos de Carne"}
+  fallback: BREAD
+  recipe:
+    station: prep
+    ingredients:
+      - {item: "rpgcooking:corn_tortilla", amount: 2}
+      - {item: "rpgcooking:grilled_steak"}
+      - {item: "rpgcooking:chopped_onion"}
+      - {item: "rpgcooking:cilantro"}
+      - {item: "rpgcooking:red_salsa"}
+    amount: 2
+    duration_ticks: 80

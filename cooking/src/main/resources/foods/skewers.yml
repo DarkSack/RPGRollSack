@@ -1,0 +1,13 @@
+skewers:
+  name: {es: "Brochetas", en: "Skewers", pt_BR: "Espetinhos"}
+  fallback: COOKED_MUTTON
+  recipe:
+    station: grill
+    ingredients:
+      - {item: "rpgcooking:beef_fillet"}
+      - {item: "rpgcooking:chopped_vegetables"}
+      - {item: "rpgcooking:oil"}
+      - {item: "rpgcooking:ground_pepper"}
+    amount: 2
+    duration_ticks: 300
+    utensil: skewer

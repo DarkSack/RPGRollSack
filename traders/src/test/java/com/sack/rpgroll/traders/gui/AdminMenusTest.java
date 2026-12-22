@@ -93,7 +93,7 @@ class AdminMenusTest {
     void theListShowsEveryoneAndOpensThem() {
         screen.services.editor().enable("farmer", false);
         screen.open(() -> new AdminMenu(screen.player, screen.services, 0));
-        assertEquals(5, listed());
+        assertEquals(6, listed());
         assertShows(screen.at(slotOf("[id, farmer]")), "editor.switched_off");
         assertShows(screen.at(slotOf("[id, blacksmith]")), "editor.switched_on");
         screen.click(slotOf("[id, farmer]"));
@@ -178,10 +178,10 @@ class AdminMenusTest {
         assertInstanceOf(AdminTradesMenu.class, screen.current());
         assertEquals(5, listed(), "el suyo y los de la rotación");
         screen.click(AdminTradesMenu.ADD);
-        assertEquals(19 - 5, listed());
+        assertEquals(20 - 5, listed());
         screen.click(slotOf("[id, blacksmith_pickaxe]"));
         assertEquals(List.of("farmer_wheat", "blacksmith_pickaxe"), trader("farmer").tradeIds());
-        assertEquals(19 - 6, listed(), "se queda para añadir más");
+        assertEquals(20 - 6, listed(), "se queda para añadir más");
         screen.click(AdminTradesMenu.ADD);
         screen.click(slotOf("[id, blacksmith_pickaxe]"));
         assertInstanceOf(AdminTradeMenu.class, screen.current());
@@ -304,5 +304,26 @@ class AdminMenusTest {
         screen.click(AdminMenu.CREATE);
         assertEquals(before, disk());
         verify(screen.spawns, never()).place(any(), any());
+    }
+
+    @Test
+    void numbersThatAreNotPricesOrUsesAreRejected() {
+        openTrade("blacksmith", "blacksmith_pickaxe");
+        TradeDef before = trade("blacksmith_pickaxe");
+        for (String n : List.of("NaN", "Infinity", "-Infinity", "-1")) {
+            screen.click(AdminTradeMenu.PRICE);
+            screen.answer("editor.ask_price", n);
+            screen.click(AdminTradeMenu.USES);
+            screen.answer("editor.ask_uses", n);
+            assertEquals(before, trade("blacksmith_pickaxe"), n);
+        }
+        screen.click(AdminTradeMenu.USES);
+        screen.answer("editor.ask_uses", "0,5");
+        assertEquals(before, trade("blacksmith_pickaxe"), "medio uso no es sin límite");
+        screen.click(AdminTradeMenu.PRICE);
+        screen.answer("editor.ask_price", "1e308");
+        double asked = screen.shop.pricing.price(new com.sack.rpgroll.traders.model.TraderVisit(trader("blacksmith"), null),
+                trade("blacksmith_pickaxe"), new com.sack.rpgroll.traders.pricing.Customer(Screen.ANA, 0, null)).orElse(0);
+        assertTrue(asked <= screen.shop.settings.maxPrice(), "se recorta: " + asked);
     }
 }

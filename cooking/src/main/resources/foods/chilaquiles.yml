@@ -1,0 +1,15 @@
+chilaquiles:
+  name: {es: "Chilaquiles", en: "Chilaquiles", pt_BR: "Chilaquiles"}
+  fallback: PUMPKIN_PIE
+  vessel: "rpgcooking:plate"
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "rpgcooking:tortilla_chips", amount: 3}
+      - {item: "rpgcooking:red_salsa"}
+      - {item: "rpgcooking:fresh_cheese"}
+      - {item: "rpgcooking:cream"}
+      - {item: "rpgcooking:chopped_onion"}
+    amount: 2
+    duration_ticks: 240
+    utensil: spatula

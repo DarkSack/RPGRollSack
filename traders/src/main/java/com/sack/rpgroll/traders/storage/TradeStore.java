@@ -1,6 +1,7 @@
 package com.sack.rpgroll.traders.storage;
 
 import com.sack.rpgroll.traders.spawn.TraderInstance;
+import com.sack.rpgroll.traders.stall.Stall;
 
 import java.util.List;
 import java.util.Optional;
@@ -66,4 +67,10 @@ public interface TradeStore {
     void saveReroll(RerollRow row);
 
     List<RerollRow> allRerolls();
+
+    void saveStall(Stall stall);
+
+    void deleteStall(UUID id);
+
+    List<Stall> allStalls();
 }

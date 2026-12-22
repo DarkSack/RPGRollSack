@@ -1,0 +1,66 @@
+# Lo que se cosecha o sobra de otra receta: no tiene receta propia.
+
+tomato:
+  kind: raw
+  name: {es: "Tomate", en: "Tomato", pt_BR: "Tomate"}
+  fallback: APPLE
+onion:
+  kind: raw
+  name: {es: "Cebolla", en: "Onion", pt_BR: "Cebola"}
+  fallback: BEETROOT
+corn:
+  kind: raw
+  name: {es: "Maíz", en: "Corn", pt_BR: "Milho"}
+  fallback: GOLDEN_CARROT
+garlic:
+  kind: raw
+  name: {es: "Ajo", en: "Garlic", pt_BR: "Alho"}
+  fallback: GHAST_TEAR
+chili:
+  kind: raw
+  name: {es: "Chile", en: "Chili Pepper", pt_BR: "Pimenta"}
+  fallback: RED_DYE
+strawberry:
+  kind: raw
+  name: {es: "Fresa", en: "Strawberry", pt_BR: "Morango"}
+  fallback: SWEET_BERRIES
+bean:
+  kind: raw
+  name: {es: "Frijol", en: "Bean", pt_BR: "Feijão"}
+  fallback: COCOA_BEANS
+lemon:
+  kind: raw
+  name: {es: "Limón", en: "Lemon", pt_BR: "Limão"}
+  fallback: GOLDEN_APPLE
+cinnamon_bark:
+  kind: raw
+  name: {es: "Canela", en: "Cinnamon", pt_BR: "Canela"}
+  fallback: STICK
+cilantro:
+  kind: raw
+  name: {es: "Cilantro", en: "Cilantro", pt_BR: "Coentro"}
+  fallback: FERN
+basil:
+  kind: raw
+  name: {es: "Albahaca", en: "Basil", pt_BR: "Manjericão"}
+  fallback: OAK_LEAVES
+oregano:
+  kind: raw
+  name: {es: "Orégano", en: "Oregano", pt_BR: "Orégano"}
+  fallback: SHORT_GRASS
+peppercorn:
+  kind: raw
+  name: {es: "Pimienta en grano", en: "Peppercorn", pt_BR: "Pimenta-do-reino"}
+  fallback: MELON_SEEDS
+olive:
+  kind: raw
+  name: {es: "Aceituna", en: "Olive", pt_BR: "Azeitona"}
+  fallback: LIME_DYE
+bran:
+  kind: raw
+  name: {es: "Salvado", en: "Bran", pt_BR: "Farelo"}
+  fallback: WHEAT_SEEDS
+corn_husk:
+  kind: raw
+  name: {es: "Hoja de maíz", en: "Corn Husk", pt_BR: "Palha de Milho"}
+  fallback: DRIED_KELP

@@ -1,0 +1,10 @@
+# Preparaciones de: refrigerador. Las claves, en recipes/_reference_full.yml
+
+cream:
+  name: {es: "Crema", en: "Cream", pt_BR: "Creme de Leite"}
+  fallback: MILK_BUCKET
+  recipe:
+    station: fridge
+    milk: 3
+    amount: 2
+    duration_ticks: 1200

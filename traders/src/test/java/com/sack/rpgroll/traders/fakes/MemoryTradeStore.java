@@ -4,6 +4,7 @@ import com.sack.rpgroll.traders.storage.ContractRow;
 import com.sack.rpgroll.traders.storage.ReputationRow;
 import com.sack.rpgroll.traders.storage.RerollRow;
 import com.sack.rpgroll.traders.spawn.TraderInstance;
+import com.sack.rpgroll.traders.stall.Stall;
 import com.sack.rpgroll.traders.storage.DemandRow;
 import com.sack.rpgroll.traders.storage.JournalRow;
 import com.sack.rpgroll.traders.storage.JournalState;
@@ -35,6 +36,7 @@ public final class MemoryTradeStore implements TradeStore {
     public final Map<String, ReputationRow> reputation = new LinkedHashMap<>();
     public final Map<String, ContractRow> contracts = new LinkedHashMap<>();
     public final Map<String, RerollRow> rerolls = new LinkedHashMap<>();
+    public final Map<UUID, Stall> stalls = new LinkedHashMap<>();
     public boolean down;
     private long nextMail = 1;
 
@@ -77,7 +79,7 @@ public final class MemoryTradeStore implements TradeStore {
         journal.values().stream().filter(r -> r.createdAt() >= since)
                 .filter(r -> r.state() == JournalState.COMMITTED || r.state() == JournalState.MAILED)
                 .forEach(r -> sums.merge(Arrays.asList(r.trader(), r.trade(), r.currency()),
-                        new TradeTotal(r.trader(), r.trade(), r.currency(), 1, Math.max(0, r.money()), Math.max(0, -r.money())),
+                        new TradeTotal(r.trader(), r.trade(), r.currency(), r.times(), Math.max(0, r.money()), Math.max(0, -r.money())),
                         (a, b) -> new TradeTotal(a.trader(), a.trade(), a.currency(), a.deals() + b.deals(),
                                 a.charged() + b.charged(), a.paid() + b.paid())));
         return read(List.copyOf(sums.values()));
@@ -168,5 +170,20 @@ public final class MemoryTradeStore implements TradeStore {
     @Override
     public List<RerollRow> allRerolls() {
         return List.copyOf(rerolls.values());
+    }
+
+    @Override
+    public void saveStall(Stall s) {
+        stalls.put(s.id(), s);
+    }
+
+    @Override
+    public void deleteStall(UUID id) {
+        stalls.remove(id);
+    }
+
+    @Override
+    public List<Stall> allStalls() {
+        return List.copyOf(stalls.values());
     }
 }

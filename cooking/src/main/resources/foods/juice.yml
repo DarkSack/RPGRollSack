@@ -1,0 +1,11 @@
+juice:
+  name: {es: "Jugos", en: "Juice", pt_BR: "Suco"}
+  fallback: HONEY_BOTTLE
+  kind: drink
+  vessel: "rpgcooking:glass"
+  recipe:
+    station: press
+    ingredients:
+      - {tag: fruit, amount: 3}
+    amount: 2
+    duration_ticks: 240

@@ -220,6 +220,60 @@ class TradeTransactionServiceTest {
         assertEquals(10, inv.get("emerald"));
         assertEquals(64 - 40, inv.get("raw_iron"));
         assertEquals(0, remaining(goblin, iron));
+        assertEquals(5, onlyRow().times());
+    }
+
+    /** 64 cobros seguidos paraban el servidor hasta 3 s: Economy guarda la cartera en cada uno. */
+    @Test
+    void aBigPurchaseIsOneOperation() {
+        money.balance.put(player, 200.0);
+        assertEquals(TradeOutcome.SUCCESS, trade(smith, pickaxeAt(2.5), 64, 2.5));
+        assertEquals(40.0, money.of(player));
+        assertEquals(64, inv.get("iron_pickaxe"));
+        JournalRow row = onlyRow();
+        assertEquals(List.of("withdraw 160.0 buying=true traders:blacksmith:blacksmith_pickaxe:" + row.tx()), money.calls);
+        assertEquals(64, row.times());
+        assertEquals(160.0, row.money());
+    }
+
+    @Test
+    void buysAsManyAsFit() {
+        money.balance.put(player, 200.0);
+        inv.room = 40;
+        assertEquals(TradeOutcome.NO_SPACE, trade(smith, pickaxeAt(2.5), 64, 2.5));
+        assertEquals(40, inv.get("iron_pickaxe"));
+        assertEquals(100.0, money.of(player));
+        assertEquals(40, onlyRow().times());
+    }
+
+    @Test
+    void sellsAsManyAsItHas() {
+        inv.with("wheat", 16 * 3 + 5);
+        assertEquals(TradeOutcome.MISSING_ITEMS, trade(farmer, wheat, 8, 24));
+        assertEquals(5, inv.get("wheat"));
+        assertEquals(72.0, money.of(player));
+        assertEquals(3, onlyRow().times());
+        assertEquals(1, money.calls.size());
+    }
+
+    /** 3 veces 0,1 son 0,3 justos: el redondeo no puede pedir un poco más de lo que tiene. */
+    @Test
+    void theTotalHasNoRoundingNoise() {
+        money.balance.put(player, 0.3);
+        assertEquals(TradeOutcome.SUCCESS, trade(smith, pickaxeAt(0.1), 3, 0.1));
+        assertEquals(0.0, money.of(player));
+    }
+
+    @Test
+    void aRefusedBigPaymentGivesEverythingBack() {
+        inv.with("iron_ingot", 9);
+        money.balance.put(player, 500.0);
+        money.forced = CurrencyResult.UNAVAILABLE;
+        assertEquals(TradeOutcome.ECONOMY_UNAVAILABLE, trade(smith, pickaxe, 3, 120));
+        assertEquals(9, inv.get("iron_ingot"));
+        assertEquals(0, inv.get("iron_pickaxe"));
+        assertEquals(3, remaining(smith, pickaxe));
+        assertEquals(1, money.calls.size());
     }
 
     @Test
@@ -402,8 +456,7 @@ class TradeTransactionServiceTest {
         assertEquals(TradeOutcome.SUCCESS, withCoupon(quote(at100, 2, 80), at100));
         assertEquals(840.0, money.of(player));
         assertEquals(1, inv.get("traders:cupon"));
-        assertEquals(1, store.journal.values().stream().filter(r -> r.taken().length > 0
-                && FakeItems.describe(FakeItems.codec().decode(r.taken())).contains("traders:cuponx1")).count());
+        assertEquals("traders:cuponx1", FakeItems.describe(FakeItems.codec().decode(onlyRow().taken())));
     }
 
     /** Ni el pago que falla, ni el precio que cambia, ni el segundo clic se quedan con el cupón. */

@@ -1,0 +1,14 @@
+hot_chocolate:
+  name: {es: "Chocolate caliente", en: "Hot Chocolate", pt_BR: "Chocolate Quente"}
+  fallback: MUSHROOM_STEW
+  kind: drink
+  vessel: "rpgcooking:cup"
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:chocolate"}
+      - {item: "rpgcooking:cinnamon_powder"}
+    milk: 2
+    amount: 2
+    duration_ticks: 600
+    utensil: ladle

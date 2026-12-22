@@ -1,0 +1,6 @@
+press:
+  name: {es: "Prensa", en: "Press", pt_BR: "Prensa"}
+  fallback: PISTON
+  craft:
+    shape: ["WIW", "WCW", "WBW"]
+    keys: {W: "minecraft:oak_planks", I: "minecraft:iron_ingot", C: "minecraft:copper_ingot", B: "minecraft:barrel"}

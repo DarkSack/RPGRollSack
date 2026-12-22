@@ -145,4 +145,19 @@ class ContentEditorTest {
     private boolean enabled(String id) {
         return new TraderParser().parse(YamlConfiguration.loadConfiguration(trader(id).toFile())).enabled();
     }
+
+    /** Ni crea ni toca nada fuera de su carpeta, tampoco si el archivo existe. */
+    @Test
+    void anIdThatIsAPathTouchesNothing() throws Exception {
+        Files.writeString(data.resolve("x.yml"), "id: x\ndisplay-name: Fuera\n");
+        long before = count();
+        for (String id : java.util.List.of("../x", "..", "a/b", "a\\b", "C:x", "", " ", "_x", "a".repeat(200), "x.yml", "ñ")) {
+            assertTrue(editor.createTrader(id).isPresent(), id);
+            assertTrue(rename(id).isPresent(), id);
+            assertTrue(editor.enable(id, false).isPresent(), id);
+        }
+        assertEquals(before, count());
+        assertEquals("id: x\ndisplay-name: Fuera\n", Files.readString(data.resolve("x.yml")));
+        assertEquals(0, reloads.get());
+    }
 }

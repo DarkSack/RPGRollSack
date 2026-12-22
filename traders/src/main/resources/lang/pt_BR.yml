@@ -182,6 +182,7 @@ enum:
     COOK: "Cozinhar"
     CRAFT: "Fabricar"
     DELIVERY: "Entregar"
+    DUNGEON: "Completar a masmorra"
     EXPLORE: "Chegar a"
     FARM: "Colher"
     GATHER: "Pegar do chão"
@@ -193,6 +194,12 @@ enum:
     PENDING: "pendente"
     ROLLED_BACK: "devolvido"
     TAKEN: "cobrado"
+event:
+  bad_duration: "&c{error}"
+  not_running: "&cO evento {event} não está em andamento em {world}."
+  started: "&aEvento {event}&a em andamento em &f{world}&a por {time}. Comerciantes que apareceram: &f{traders}&a."
+  stopped: "&aEvento {event} encerrado em &f{world}&a."
+  unknown_world: "&cNão existe nenhum mundo {world}."
 general:
   no_permission: "&cVocê não tem permissão para isso."
   player_only: "&cSó um jogador pode fazer isso (ou informe o jogador)."
@@ -241,7 +248,7 @@ mailbox:
 monitor:
   base: "&7Preço base: &f{money}"
   charged: "&7Os jogadores pagaram: &f{money}"
-  deals: "&7Operações: &f{count}"
+  deals: "&7Trocas: &f{count}"
   empty: "&7Ninguém negociou nestes dias"
   open: "&6Monitor econômico"
   open_lore: "&7Quais trocas movem mais dinheiro."
@@ -283,6 +290,11 @@ reputation:
   recovers: "&7Vai passando: &f{points}&7 pontos por dia."
   surcharge: "&7Acréscimo: &c{percent} %"
   title: "Reputação"
+season:
+  autumn: "&foutono"
+  spring: "&fprimavera"
+  summer: "&fverão"
+  winter: "&finverno"
 shop:
   back: "&cFechar"
   board: "{board}"
@@ -293,6 +305,7 @@ shop:
   needs_item: "&cVocê precisa levar {item}&c."
   needs_permission: "&cVocê precisa de uma permissão especial."
   needs_reputation: "&cVocê precisa ser {level}&c com {target}&c."
+  needs_season: "&cSó em: {season}&c."
   next: "&ePróxima página"
   no_currency: "&cO servidor não tem economia para cobrar isto."
   previous: "&ePágina anterior"
@@ -310,6 +323,41 @@ shop:
   title: "&8{name}"
   you_get: "&7Você recebe:"
   you_give: "&7Você entrega:"
+stall:
+  as_customer: "&eVer como cliente"
+  chest_first: "&cTire antes o baú comercial dela."
+  chest_placed: "&aBaú pronto. O que você colocar e sua loja já vender vai para ela."
+  chest_taken: "&cEssa banca já tem o seu baú."
+  chest_where: "&cO baú comercial vai encostado em uma banca sua."
+  chosen: "&aA banca agora mostra {shop}&a."
+  closed: "&cEstá fechada: volte mais tarde."
+  empty: "&7Não vende nada agora."
+  no_license: "&cPara colocar uma banca você precisa levar a licença com você."
+  no_shops: "&cVocê não tem nenhuma loja"
+  no_shops_how: "&7Crie uma com &e/economy shop"
+  not_chosen: "&cEssa loja não pode mais ser escolhida."
+  not_selling: "&7Esta banca ainda não vende nada."
+  not_yours: "&cEssa banca é de outra pessoa."
+  owner_title: "&8Sua banca"
+  pick_up: "&cRecolher a banca"
+  picked_up: "&aBanca recolhida. Sua loja continua como estava."
+  placed: "&aBanca pronta. Clique nela com o botão direito para escolher a loja que ela mostra."
+  result:
+    closed: "&cA loja está fechada."
+    full: "&cNão cabe no seu inventário."
+    gone: "&cIsso não está mais à venda."
+    no_money: "&cVocê não tem dinheiro suficiente."
+    out_of_stock: "&cNão restam tantos."
+    price_changed: "&eO preço subiu: confira e compre de novo."
+    seller_unavailable: "&cQuem vende não pode receber agora. Nada foi cobrado de você."
+    success: "&aCompra feita."
+  shop_chosen: "&aÉ a que a banca mostra."
+  shop_click: "&aClique para a banca mostrá-la"
+  shop_closed: "&cFechada"
+  shop_lines: "&7Coisas à venda: &f{count}"
+  title: "&8{name}"
+  too_many: "&cVocê já tem {max} bancas, que é o máximo."
+  unavailable: "&cNo momento não é possível colocar bancas neste servidor."
 talk:
   click: "&aClique para perguntar"
 trader:
@@ -334,6 +382,7 @@ usage:
     &e/rpgtraders audit player <jogador> &7as trocas de alguém, em um menu
     &e/rpgtraders audit tx <id>
     &e/rpgtraders setreputation <jogador> <comerciante|facção> <pontos>
+    &e/rpgtraders event <mundo> <evento> [duração|stop]
     &e/rpgtraders admin &7o editor, em um menu
     &e/rpgtraders create <id> &7cria um comerciante
     &e/rpgtraders edit <id> &7abre no editor

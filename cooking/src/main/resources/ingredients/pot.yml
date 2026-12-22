@@ -1,0 +1,143 @@
+# Preparaciones de: olla. Las claves, en recipes/_reference_full.yml
+
+nixtamal:
+  name: {es: "Nixtamal", en: "Nixtamal", pt_BR: "Nixtamal"}
+  fallback: PUMPKIN_SEEDS
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:corn_kernels", amount: 4}
+      - {item: "rpgcooking:lime_powder"}
+    water: 1
+    amount: 4
+    duration_ticks: 600
+    utensil: ladle
+
+curd:
+  name: {es: "Cuajada", en: "Curd", pt_BR: "Coalhada"}
+  fallback: WHITE_DYE
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:lemon"}
+    milk: 3
+    amount: 2
+    duration_ticks: 600
+    utensil: ladle
+
+refined_sugar:
+  name: {es: "Azúcar refinada", en: "Refined Sugar", pt_BR: "Açúcar Refinado"}
+  fallback: SUGAR
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "minecraft:sugar", amount: 4}
+    water: 1
+    amount: 3
+    duration_ticks: 600
+
+vegetable_stock:
+  name: {es: "Caldo de verduras", en: "Vegetable Stock", pt_BR: "Caldo de Legumes"}
+  fallback: HONEY_BOTTLE
+  vessel: "minecraft:glass_bottle"
+  recipe:
+    station: pot
+    ingredients:
+      - {tag: vegetable, amount: 2}
+      - {item: "rpgcooking:onion"}
+      - {item: "rpgcooking:salt"}
+    water: 2
+    amount: 3
+    duration_ticks: 600
+    utensil: ladle
+
+chicken_stock:
+  name: {es: "Caldo de pollo", en: "Chicken Stock", pt_BR: "Caldo de Galinha"}
+  fallback: HONEY_BOTTLE
+  vessel: "minecraft:glass_bottle"
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "minecraft:chicken"}
+      - {item: "rpgcooking:onion"}
+      - {item: "minecraft:carrot"}
+      - {item: "rpgcooking:salt"}
+    water: 2
+    amount: 3
+    duration_ticks: 600
+    utensil: ladle
+
+beef_stock:
+  name: {es: "Caldo de res", en: "Beef Stock", pt_BR: "Caldo de Carne"}
+  fallback: HONEY_BOTTLE
+  vessel: "minecraft:glass_bottle"
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "minecraft:bone", amount: 2}
+      - {item: "rpgcooking:onion"}
+      - {item: "rpgcooking:garlic"}
+      - {item: "rpgcooking:ground_pepper"}
+    water: 2
+    amount: 3
+    duration_ticks: 600
+    utensil: ladle
+
+seafood_stock:
+  name: {es: "Caldo de pescado", en: "Fish Stock", pt_BR: "Caldo de Peixe"}
+  fallback: HONEY_BOTTLE
+  vessel: "minecraft:glass_bottle"
+  recipe:
+    station: pot
+    ingredients:
+      - {tag: fish}
+      - {item: "rpgcooking:onion"}
+      - {item: "rpgcooking:salt"}
+    water: 2
+    amount: 3
+    duration_ticks: 600
+    utensil: ladle
+
+tomato_sauce:
+  name: {es: "Salsa de tomate", en: "Tomato Sauce", pt_BR: "Molho de Tomate"}
+  fallback: HONEY_BOTTLE
+  vessel: "rpgcooking:jar"
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:tomato_paste"}
+      - {item: "rpgcooking:chopped_onion"}
+      - {item: "rpgcooking:minced_garlic"}
+      - {item: "rpgcooking:oil"}
+      - {item: "rpgcooking:dried_herbs"}
+    amount: 3
+    duration_ticks: 600
+    utensil: ladle
+
+cooked_beans:
+  name: {es: "Frijoles cocidos", en: "Cooked Beans", pt_BR: "Feijão Cozido"}
+  fallback: COCOA_BEANS
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:bean", amount: 3}
+      - {item: "rpgcooking:salt"}
+      - {item: "rpgcooking:onion"}
+    water: 1
+    amount: 3
+    duration_ticks: 600
+    utensil: ladle
+
+fruit_jam:
+  name: {es: "Mermelada", en: "Jam", pt_BR: "Geleia"}
+  fallback: HONEY_BOTTLE
+  vessel: "rpgcooking:jar"
+  recipe:
+    station: pot
+    ingredients:
+      - {tag: berry, amount: 3}
+      - {item: "rpgcooking:refined_sugar"}
+      - {item: "rpgcooking:lemon"}
+    amount: 3
+    duration_ticks: 600
+    utensil: ladle

@@ -1,11 +1,11 @@
 name: RPGRoll-NPCs
-version: 1.1.10
+version: 1.1.11
 main: com.sack.rpgroll.npcs.RPGRollNPCs
 api-version: "26.1.1"
 author: Sack
 description: Sistema de NPCs interactuables para RPGRoll
 depend: [RPGRoll-Lib]
-softdepend: [RPGRoll, RPGRoll-Quests]
+softdepend: [SackResourcePack, RPGRoll, RPGRoll-Quests]
 
 permissions:
   rpgrollnpcs.admin.*:

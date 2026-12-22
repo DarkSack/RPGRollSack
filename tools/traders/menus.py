@@ -50,6 +50,11 @@ MENUS = {
     'admin_trades': ('caravana', 6, list(range(45)), {47: 'anadir', 49: 'volver', 51: 'nuevo'}, [45, 53]),
     'admin_trade': ('caravana', 6, [*range(10, 13), *range(14, 17)], {28: 'dinero', 30: 'usos', 32: 'sentido',
                                                                      34: 'quitar', 49: 'volver'}, [4]),
+    'stall': ('caravana', 6, list(range(36)), {49: 'cerrar'}, []),
+    'stall_buy': ('caravana', 3, [], {10: 'uno', 11: 'ocho', 12: 'sesenta_y_cuatro', 15: 'si', 16: 'volver'}, [4]),
+    'stall_owner': ('caravana', 6, list(range(36)), {47: 'escaparate', 49: 'cerrar', 51: 'recoger'}, []),
+    # El inventario del barril del cofre comercial: el dibujo va en su título.
+    'stall_chest': ('caravana', 3, list(range(27)), {}, []),
 }
 
 
@@ -376,11 +381,33 @@ def caravan(m, mj):
         for x, top, color in ((-5, 2, red), (-1, -2, brass), (3, -6, (96, 224, 120))):
             d.rectangle([cx + x, cy + top, cx + x + 3, cy + 5], fill=color, outline=ink)
 
+    def stand(d, cx, cy):
+        """Puesto con su toldo: verlo como un cliente."""
+        for x in (cx - 6, cx + 5):
+            d.line([(x, cy - 2), (x, cy + 7)], fill=ink)
+        for n, x in enumerate(range(cx - 8, cx + 7, 4)):
+            d.rectangle([x, cy - 7, x + 3, cy - 3], fill=red if n % 2 == 0 else cream)
+            d.line([(x + 1, cy - 2), (x + 2, cy - 2)], fill=red if n % 2 == 0 else cream)
+        d.line([(cx - 8, cy - 8), (cx + 7, cy - 8)], fill=ink)
+        d.rectangle([cx - 8, cy + 2, cx + 7, cy + 7], fill=(168, 112, 62), outline=ink)
+        d.line([(cx - 7, cy + 5), (cx + 6, cy + 5)], fill=mix((168, 112, 62), ink, 0.4))
+        for x, color in ((cx - 5, brass), (cx - 1, teal_light), (cx + 3, red)):
+            d.rectangle([x, cy - 1, x + 2, cy + 1], fill=color)
+
+    def pack_up(d, cx, cy):
+        """Barril con una flecha que sale hacia arriba: recoger el puesto."""
+        wood = (168, 112, 62)
+        d.rectangle([cx - 6, cy, cx + 6, cy + 8], fill=wood, outline=ink)
+        for y in (cy + 2, cy + 6):
+            d.line([(cx - 5, y), (cx + 5, y)], fill=(120, 120, 128))
+        d.polygon([(cx, cy - 8), (cx - 5, cy - 3), (cx - 2, cy - 3), (cx - 2, cy + 2), (cx + 2, cy + 2), (cx + 2, cy - 3),
+                   (cx + 5, cy - 3)], fill=(246, 152, 92), outline=ink)
+
     mj.FAMILIES['caravana'] = Caravana()
     mj.ICONS.update(uno=number('1'), ocho=number('8'), sesenta_y_cuatro=number('64'), todo=sack, buzon=envelope,
                     historial=ledger, reputacion=medal, contratos=scroll, sortear=die, catalogo=guide, desbloqueados=key, comparar=scales,
                     nuevo=quill, nombre=tag, faccion=flag, intercambios=swap, sentido=swap, poner=pin, reponer=crate, anadir=plus,
-                    quitar=abandon, dinero=coins, usos=hourglass, monitor=chart)
+                    quitar=abandon, dinero=coins, usos=hourglass, monitor=chart, escaparate=stand, recoger=pack_up)
     return {'board': board, 'accept': accept, 'deliver': deliver, 'abandon': abandon, 'talk': speech, 'coupon': coupon}
 
 

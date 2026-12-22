@@ -2,6 +2,7 @@ package com.sack.rpgroll.traders.item;
 
 import com.sack.rpgroll.common.quick.Things;
 import com.sack.rpgroll.traders.model.ItemRef;
+import com.sack.rpgroll.traders.model.ItemStackDef;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -50,5 +51,50 @@ public final class ItemFactory {
             out.add(s);
         }
         return Optional.of(out);
+    }
+
+    /**
+     * Lo que da un intercambio, una lista por cada una de las {@code times} veces. Cada vez se crea de nuevo: un ítem con
+     * estadísticas al azar no puede salir copiado del primero.
+     */
+    public Optional<List<List<ItemStack>>> each(List<ItemStackDef> result, int times) {
+        List<List<ItemStack>> out = new ArrayList<>();
+        for (int i = 0; i < times; i++) {
+            List<ItemStack> one = new ArrayList<>();
+            for (ItemStackDef r : result) {
+                Optional<List<ItemStack>> stacks = stacks(r.ref(), r.amount());
+                if (stacks.isEmpty()) {
+                    return Optional.empty();
+                }
+                one.addAll(stacks.get());
+            }
+            out.add(one);
+        }
+        return Optional.of(out);
+    }
+
+    /** Todo junto en las menos pilas posibles, sin tocar las de {@code each}. */
+    public static List<ItemStack> merged(List<List<ItemStack>> each) {
+        List<ItemStack> out = new ArrayList<>();
+        for (List<ItemStack> one : each) {
+            for (ItemStack stack : one) {
+                int left = stack.getAmount();
+                int max = Math.max(1, stack.getMaxStackSize());
+                for (int i = 0; i < out.size() && left > 0; i++) {
+                    ItemStack o = out.get(i);
+                    if (o.getAmount() < max && o.isSimilar(stack)) {
+                        int n = Math.min(left, max - o.getAmount());
+                        o.setAmount(o.getAmount() + n);
+                        left -= n;
+                    }
+                }
+                if (left > 0) {
+                    ItemStack rest = stack.clone();
+                    rest.setAmount(left);
+                    out.add(rest);
+                }
+            }
+        }
+        return out;
     }
 }

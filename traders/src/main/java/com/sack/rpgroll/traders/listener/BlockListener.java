@@ -3,10 +3,15 @@ package com.sack.rpgroll.traders.listener;
 import com.sack.rpgroll.traders.block.PlacedBlocks;
 import com.sack.rpgroll.traders.contract.BoardDef;
 import com.sack.rpgroll.traders.gui.BoardMenu;
+import com.sack.rpgroll.traders.gui.StallMenu;
+import com.sack.rpgroll.traders.gui.TradersMenus;
 import com.sack.rpgroll.traders.gui.TradersServices;
 import com.sack.rpgroll.traders.item.OwnItemDef;
 import com.sack.rpgroll.traders.item.OwnItems;
 import com.sack.rpgroll.traders.item.OwnKind;
+import com.sack.rpgroll.traders.stall.Stall;
+import com.sack.rpgroll.traders.stall.StallChests;
+import com.sack.rpgroll.traders.stall.StallService;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
@@ -25,21 +30,26 @@ import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.inventory.InventoryMoveItemEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.Inventory;
 
 import java.util.List;
 import java.util.Optional;
 
-/** El tablero y el campamento puestos en el mundo. Solo los rompe un jugador, y dan su objeto. */
+/** El tablero, el campamento y el puesto en el mundo. Solo los rompe un jugador (el puesto, su dueño), y dan su objeto. */
 public final class BlockListener implements Listener {
 
     private final TradersServices s;
     private final PlacedBlocks blocks;
+    private final StallService stalls;
 
-    public BlockListener(TradersServices s, PlacedBlocks blocks) {
+    public BlockListener(TradersServices s, PlacedBlocks blocks, StallService stalls) {
         this.s = s;
         this.blocks = blocks;
+        this.stalls = stalls;
     }
 
     /** Vacío si no es nuestro o si su objeto ya no está en items.yml: entonces es un bloque cualquiera. */
@@ -56,9 +66,22 @@ public final class BlockListener implements Listener {
     /** Los demás objetos no se ponen: como bloque perderían su marca. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
-        if (OwnItems.id(event.getItemInHand()).isPresent() && s.own().of(event.getItemInHand())
-                .filter(d -> d.kind() == OwnKind.BOARD || d.kind() == OwnKind.CAMP).isEmpty()) {
+        if (OwnItems.id(event.getItemInHand()).isEmpty()) {
+            return;
+        }
+        OwnItemDef def = s.own().of(event.getItemInHand()).orElse(null);
+        if (def == null || !def.kind().placeable()) {
             event.setCancelled(true);
+        } else if (def.kind() == OwnKind.POST) {
+            stalls.refuse(event.getPlayer()).ifPresent(why -> {
+                event.setCancelled(true);
+                s.lang().send(event.getPlayer(), why, "max", stalls.max());
+            });
+        } else if (def.kind() == OwnKind.CHEST) {
+            stalls.refuseChest(event.getPlayer(), event.getBlockPlaced()).ifPresent(why -> {
+                event.setCancelled(true);
+                s.lang().send(event.getPlayer(), why);
+            });
         }
     }
 
@@ -66,9 +89,36 @@ public final class BlockListener implements Listener {
     public void onPlaced(BlockPlaceEvent event) {
         // canBuild: la protección del inicio deshace la colocación sin cancelar el evento.
         if (event.canBuild()) {
-            s.own().of(event.getItemInHand()).filter(d -> d.kind() == OwnKind.BOARD || d.kind() == OwnKind.CAMP)
-                    .ifPresent(d -> blocks.put(event.getBlockPlaced(), d.id()));
+            s.own().of(event.getItemInHand()).filter(d -> d.kind().placeable()).ifPresent(d -> {
+                Player player = event.getPlayer();
+                blocks.put(event.getBlockPlaced(), d.id());
+                if (d.kind() == OwnKind.POST) {
+                    stalls.place(player, event.getBlockPlaced(), player.getLocation().getYaw());
+                    s.lang().send(player, "stall.placed");
+                } else if (d.kind() == OwnKind.CHEST) {
+                    stalls.placeChest(player, event.getBlockPlaced());
+                    s.lang().send(player, "stall.chest_placed");
+                }
+            });
         }
+    }
+
+    /** El puesto de otro no se toca, y el propio se quita después que su cofre. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onBreaking(BlockBreakEvent event) {
+        Player player = event.getPlayer();
+        Optional<Stall> stall = stalls.at(event.getBlock());
+        if (stall.or(() -> stalls.ofChest(event.getBlock())).filter(x -> !mayTouch(player, x)).isPresent()) {
+            event.setCancelled(true);
+            s.lang().send(player, "stall.not_yours");
+        } else if (stall.filter(x -> x.chest() != null).isPresent()) {
+            event.setCancelled(true);
+            s.lang().send(player, "stall.chest_first");
+        }
+    }
+
+    private static boolean mayTouch(Player player, Stall stall) {
+        return stall.owner().equals(player.getUniqueId()) || player.hasPermission("rpgtraders.admin.stalls");
     }
 
     /** En MONITOR aunque cambie lo que suelta: si alguien lo cancelara después, el objeto saldría con el bloque en pie. */
@@ -77,8 +127,13 @@ public final class BlockListener implements Listener {
         Block b = event.getBlock();
         OwnItemDef def = at(b).orElse(null);
         blocks.remove(b);
+        stalls.at(b).ifPresent(stalls::remove);
+        stalls.ofChest(b).ifPresent(stalls::removeChest);
         if (def == null) {
             return;
+        }
+        if (def.kind() == OwnKind.CHEST) {
+            StallChests.spill(b);
         }
         if (event.isDropItems() && event.getPlayer().getGameMode() != GameMode.CREATIVE) {
             b.getWorld().dropItemNaturally(b.getLocation().add(0.5, 0.5, 0.5), s.own().create(def.id()).orElseThrow());
@@ -95,12 +150,21 @@ public final class BlockListener implements Listener {
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK || b == null || player.isSneaking() && event.getItem() != null) {
             return;
         }
-        OwnItemDef def = at(b).filter(d -> d.kind() == OwnKind.BOARD).orElse(null);
-        if (def == null) {
+        OwnItemDef def = at(b).filter(d -> d.kind().placeable() && d.kind() != OwnKind.CAMP).orElse(null);
+        // El cofre se abre como el barril que es, si se puede.
+        if (def == null || def.kind() == OwnKind.CHEST && stalls.ofChest(b).filter(x -> !mayTouch(player, x)).isEmpty()) {
             return;
         }
         event.setCancelled(true);
         if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+        if (def.kind() == OwnKind.CHEST) {
+            s.lang().send(player, "stall.not_yours");
+            return;
+        }
+        if (def.kind() == OwnKind.POST) {
+            stalls.at(b).ifPresent(stall -> StallMenu.enter(player, s, stall));
             return;
         }
         BoardDef board = s.contracts().settings().boards().get(def.board());
@@ -109,6 +173,32 @@ public final class BlockListener implements Listener {
         } else {
             new BoardMenu(player, s, board, null).open();
         }
+    }
+
+    /** El puesto es un barril, pero no guarda nada: lo que metiera una tolva no lo podría sacar nadie. Del cofre no saca. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onHopper(InventoryMoveItemEvent event) {
+        Block from = block(event.getSource());
+        Block to = block(event.getDestination());
+        if (from != null && (stalls.at(from).isPresent() || stalls.ofChest(from).isPresent())
+                || to != null && stalls.at(to).isPresent()) {
+            event.setCancelled(true);
+        }
+    }
+
+    /** El cofre se abre como el barril que es: el fondo dibujado va en el título. */
+    @EventHandler(ignoreCancelled = true)
+    public void onOpen(InventoryOpenEvent event) {
+        Block b = block(event.getInventory());
+        if (b != null && event.getPlayer() instanceof Player player) {
+            at(b).filter(d -> d.kind() == OwnKind.CHEST).flatMap(d -> TradersMenus.chestTitle(player, s, d.name()))
+                    .ifPresent(event::titleOverride);
+        }
+    }
+
+    private static Block block(Inventory inventory) {
+        Location at = inventory.getLocation();
+        return at == null ? null : at.getBlock();
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

@@ -1,0 +1,13 @@
+grilled_fish:
+  name: {es: "Pescado a la parrilla", en: "Grilled Fish", pt_BR: "Peixe Grelhado"}
+  fallback: COOKED_COD
+  vessel: "rpgcooking:plate"
+  recipe:
+    station: grill
+    ingredients:
+      - {item: "rpgcooking:fish_fillet", amount: 2}
+      - {item: "rpgcooking:lemon"}
+      - {item: "rpgcooking:oil"}
+      - {item: "rpgcooking:dried_herbs"}
+    amount: 1
+    duration_ticks: 300

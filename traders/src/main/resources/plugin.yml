@@ -1,12 +1,13 @@
 name: RPGRoll-Traders
-version: 0.6.1
+version: 0.8.0
 main: com.sack.rpgroll.traders.TradersPlugin
 api-version: "26.1.1"
 author: Sack
 description: Comerciantes, intercambios con stock, encargos y buzón, de un clic
 depend: [RPGRoll-Lib]
 softdepend: [SackResourcePack, RPGRoll-Economy, Vault, RPGRoll-Items, RPGRoll-NPCs, RPGRoll-Mobs, RPGRoll-Ascension, RPGRoll-Quests,
-  RPGRoll-Crafting, FreeMinecraftModels]
+  RPGRoll-Crafting, RPGRoll-Seasons, RPGRoll-Dungeons, RPGRoll-Structures,
+  FreeMinecraftModels, PlaceholderAPI, ItemsAdder, Oraxen, Nexo]
 # El driver de MariaDB solo se usa con storage.type: mysql; SQLite ya viene con Paper.
 libraries:
   - "org.mariadb.jdbc:mariadb-java-client:3.5.11"
@@ -28,6 +29,8 @@ permissions:
       rpgtraders.admin.restock: true
       rpgtraders.admin.audit: true
       rpgtraders.admin.setreputation: true
+      rpgtraders.admin.event: true
+      rpgtraders.admin.stalls: true
       rpgtraders.admin.edit: true
       rpgtraders.admin.reload: true
   rpgtraders.admin.open:
@@ -39,6 +42,9 @@ permissions:
   rpgtraders.admin.spawn:
     description: Poner y quitar comerciantes en el mundo
     default: op
+  rpgtraders.admin.event:
+    description: Empezar y terminar un evento del mundo para los comerciantes (lo usan los eventos de RPGRoll-Seasons)
+    default: op
   rpgtraders.admin.restock:
     description: Reponer un comerciante o todos
     default: op
@@ -47,6 +53,9 @@ permissions:
     default: op
   rpgtraders.admin.setreputation:
     description: Cambiar la reputación de un jugador con un comerciante o una facción
+    default: op
+  rpgtraders.admin.stalls:
+    description: Quitar los puestos de otros jugadores
     default: op
   rpgtraders.admin.edit:
     description: Crear, cambiar y apagar comerciantes e intercambios desde el juego

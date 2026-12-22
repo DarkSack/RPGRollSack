@@ -1,0 +1,13 @@
+# Hay que llevarla encima para poner un puesto (stalls.license en config.yml). No se gasta.
+id: blacksmith_license
+direction: SELL_TO_PLAYER
+result:
+  - item: "traders:licencia"
+    amount: 1
+max-uses: 0
+rarity: rare
+requires: { reputation: respected }
+price:
+  base: 500
+  min: 500
+  max: 500

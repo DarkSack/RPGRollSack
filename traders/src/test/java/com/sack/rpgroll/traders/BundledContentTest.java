@@ -1,8 +1,14 @@
 package com.sack.rpgroll.traders;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sack.rpgroll.traders.stall.StallSettings;
+import com.sack.rpgroll.traders.model.SpawnType;
+import com.sack.rpgroll.traders.item.OwnItemDef;
+import com.sack.rpgroll.traders.item.OwnKind;
+import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.pricing.Customer;
 import com.sack.rpgroll.traders.model.TraderVisit;
 import com.sack.rpgroll.traders.registry.OwnItemSettings;
@@ -24,9 +30,11 @@ import com.sack.rpgroll.traders.registry.FactionParser;
 import com.sack.rpgroll.traders.registry.ReputationSettings;
 import com.sack.rpgroll.traders.registry.TradeParser;
 import com.sack.rpgroll.traders.registry.TraderParser;
+import net.kyori.adventure.key.Key;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
 import java.util.UUID;
@@ -202,6 +210,45 @@ class BundledContentTest {
         assertTrue(compared >= 3, "solo se compararon " + compared);
     }
 
+    /** Una skin sin su PNG se vería morada y negra. */
+    @Test
+    void everySkinIsDrawn() throws Exception {
+        Set<String> named = new HashSet<>();
+        for (Path p : files("traders")) {
+            TraderDef t = new TraderParser().parse(yaml(p));
+            Stream.concat(Stream.of(t.body(), t.fallbackBody()), t.biomeBodies().values().stream())
+                    .filter(b -> b.kind() == BodyDef.Kind.SKIN && !p.getFileName().toString().startsWith("_"))
+                    .forEach(b -> named.add(b.value()));
+        }
+        assertTrue(named.contains("herrera"), named.toString());
+        Set<String> written = new HashSet<>();
+        for (Path p : files("models/skins")) {
+            String name = p.getFileName().toString().replace(".yml", "");
+            if (name.startsWith("_")) {
+                continue;
+            }
+            written.add(name);
+            Key texture = Key.key(yaml(p).getString("texture"));
+            var image = ImageIO.read(RESOURCES.resolve("resourcepack/assets/" + texture.namespace() + "/textures/"
+                    + texture.value() + ".png").toFile());
+            assertEquals("64x64", image.getWidth() + "x" + image.getHeight(), name);
+        }
+        assertEquals(named, written);
+    }
+
+    /** En el catálogo se les distingue de un vistazo. El tendero de los puestos no sale en él. */
+    @Test
+    void everyTraderHasItsOwnIcon() throws Exception {
+        Set<ItemRef> icons = new HashSet<>();
+        for (Path p : files("traders")) {
+            TraderDef t = new TraderParser().parse(yaml(p));
+            if (!t.id().equals("player_stand")) {
+                assertTrue(t.icon() != null, t.id());
+                assertTrue(icons.add(t.icon()), t.id() + " repite " + t.icon());
+            }
+        }
+    }
+
     @Test
     void theGoblinKeepsItsGemsForAcquaintances() {
         TradeDef gems = new Shop().registry.trade("cave_goblin_gems").orElseThrow();
@@ -214,7 +261,8 @@ class BundledContentTest {
     void theReferencesShowReputation() throws Exception {
         TradeDef trade = new TradeParser().parse(yaml(RESOURCES.resolve("trades/_reference_full.yml")));
         assertEquals(new Requirement("neutral", "known", "mi.permiso",
-                ItemRef.parse("traders:sello_gremio")), trade.requires());
+                ItemRef.parse("traders:sello_gremio"), Set.of("autumn", "winter")), trade.requires());
+        assertEquals("RPGRoll-Items", trade.plugin());
         assertEquals(Map.of("blacksmith", -2.0), trade.reputation());
         assertEquals(new SpawnConditions.FactionNeed("gremio_subterraneo", "known"), new TraderParser()
                 .parse(yaml(RESOURCES.resolve("traders/_reference_full.yml"))).spawn().conditions().factionNeed());
@@ -231,6 +279,27 @@ class BundledContentTest {
             assertTrue(Files.exists(pack.resolve("models/" + id + ".json")), id);
             assertTrue(Files.exists(pack.resolve("textures/item/" + id + ".png")), id);
         }
+    }
+
+    /** Sin la licencia a la venta, sin receta del puesto o sin su comerciante, nadie podría poner uno. */
+    @Test
+    void aStallCanBeSetUpWithWhatTheJarBrings() throws Exception {
+        StallSettings stalls = StallSettings.parse(yaml(RESOURCES.resolve("config.yml")).getConfigurationSection("stalls"));
+        TraderDef keeper = new TraderParser().parse(yaml(RESOURCES.resolve("traders/" + stalls.trader() + ".yml")));
+        assertEquals(SpawnType.PLAYER_RUN, keeper.spawn().type());
+        Shop shop = new Shop();
+        TradeDef license = shop.registry.tradesOf(shop.registry.trader("blacksmith").orElseThrow()).stream()
+                .filter(t -> t.result().stream().anyMatch(r -> r.ref().equals(stalls.license()))).findFirst().orElseThrow();
+        assertEquals("respected", license.requires().reputation());
+        assertTrue(license.price().base() > 0);
+        List<OwnItemDef> posts = OwnItemSettings.parse(yaml(RESOURCES.resolve("items.yml")), m -> true, m -> true, p -> { })
+                .items().values().stream().filter(d -> d.kind() == OwnKind.POST).toList();
+        assertEquals(List.of("puesto_comercial"), posts.stream().map(OwnItemDef::id).toList());
+        assertNotNull(posts.getFirst().recipe());
+        OwnItemDef chest = OwnItemSettings.parse(yaml(RESOURCES.resolve("items.yml")), m -> true, m -> true, p -> { }).items()
+                .get("cofre_comercial");
+        assertEquals(OwnKind.CHEST, chest.kind());
+        assertNotNull(chest.recipe());
     }
 
     /** Un objeto propio mal escrito dejaría el intercambio roto, o un premio sin dar. */
@@ -285,8 +354,10 @@ class BundledContentTest {
         });
     }
 
+    /** Menos quien atiende los puestos: pulsarlo abre la tienda de su dueño. */
     @Test
     void everyoneHasSomethingToSay() {
-        new Shop().registry.traders().forEach(t -> assertTrue(t.talk().size() >= 2, t.id()));
+        new Shop().registry.traders().stream().filter(t -> t.spawn().type() != SpawnType.PLAYER_RUN)
+                .forEach(t -> assertTrue(t.talk().size() >= 2, t.id()));
     }
 }

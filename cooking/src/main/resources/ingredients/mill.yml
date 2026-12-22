@@ -1,0 +1,22 @@
+# Preparaciones de: molino. Las claves, en recipes/_reference_full.yml
+
+flour:
+  name: {es: "Harina", en: "Flour", pt_BR: "Farinha"}
+  fallback: SUGAR
+  recipe:
+    station: mill
+    ingredients:
+      - {item: "minecraft:wheat", amount: 2}
+    amount: 2
+    duration_ticks: 200
+    byproduct: {item: "rpgcooking:bran", amount: 1}
+
+cocoa_paste:
+  name: {es: "Pasta de cacao", en: "Cocoa Paste", pt_BR: "Pasta de Cacau"}
+  fallback: BROWN_DYE
+  recipe:
+    station: mill
+    ingredients:
+      - {item: "rpgcooking:roasted_cocoa", amount: 3}
+    amount: 2
+    duration_ticks: 200

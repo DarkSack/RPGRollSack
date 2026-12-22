@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Logger;
 
@@ -257,5 +258,160 @@ class TraderSpawnServiceTest {
         assertEquals(1, store.allInstances().size());
         assertEquals(1, world.entities.size());
         assertTrue(service.nearest(here.clone().add(50, 0, 0), 5).isEmpty());
+    }
+
+    // ---- eventos del mundo
+
+    static final Duration HOUR = Duration.ofHours(1);
+
+    Near at(String worldName) {
+        Near p = player();
+        return new Near(p.player(), worldName, p.x(), p.y(), p.z(), p.context(), p.terrain(), p.camp());
+    }
+
+    void fair(String extra) {
+        defs.add(Spawns.trader("feriante", "type: EVENT, event: feria" + extra));
+        registry.reload();
+    }
+
+    long expires(String trader) {
+        TraderInstance i = service.nearest(here, 500).orElseThrow();
+        assertEquals(trader, i.traderId());
+        return i.expiresAt() - clock.millis();
+    }
+
+    @Test
+    void anEventBringsItsTradersNearSomeoneOfThatWorld() {
+        fair("");
+        world.players.addAll(List.of(at("nether"), at("world")));
+        assertEquals(0, service.event("world", "eclipse", HOUR));
+        assertEquals(1, service.event("world", "feria", HOUR));
+        assertEquals(List.of("+feriante"), world.announced);
+        assertEquals(Set.of("feria", "eclipse"), service.events("world"));
+        assertEquals(Set.of(), service.events("nether"));
+        assertEquals(HOUR.toMillis(), expires("feriante"));
+        clock.advance(HOUR);
+        service.tick();
+        assertTrue(world.entities.isEmpty());
+        assertEquals(Set.of(), service.events("world"));
+    }
+
+    @Test
+    void itLeavesBeforeIfItsLifetimeIsShorter() {
+        fair(", lifetime: 5m");
+        world.players.add(player());
+        service.event("world", "feria", HOUR);
+        assertEquals(Duration.ofMinutes(5).toMillis(), expires("feriante"));
+    }
+
+    @Test
+    void repeatingTheEventMakesItLongerAndBringsNobodyElse() {
+        fair("");
+        world.players.add(player());
+        service.event("world", "feria", HOUR);
+        clock.advance(Duration.ofMinutes(50));
+        assertEquals(0, service.event("world", "feria", HOUR));
+        assertEquals(1, world.entities.size());
+        assertEquals(HOUR.toMillis(), expires("feriante"));
+        service.event("world", "feria", Duration.ofMinutes(1)); // nunca lo acorta
+        assertEquals(HOUR.toMillis(), expires("feriante"));
+        clock.advance(Duration.ofMinutes(59));
+        assertEquals(Set.of("feria"), service.events("world"));
+    }
+
+    @Test
+    void anEventWithNobodyAroundOrOutOfItsConditionsBringsNobody() {
+        fair(", weather: [THUNDER]");
+        assertEquals(0, service.event("world", "feria", HOUR));
+        world.players.add(player());
+        assertEquals(0, service.event("world", "feria", HOUR));
+        assertEquals(Set.of("feria"), service.events("world")); // los precios sí cambian
+        assertTrue(world.entities.isEmpty());
+    }
+
+    @Test
+    void anEventRespectsTheLimits() {
+        fair("");
+        world.players.add(player());
+        service = service(Spawns.settings(ALWAYS.replace("global: 5", "global: 0")));
+        assertEquals(0, service.event("world", "feria", HOUR));
+    }
+
+    @Test
+    void endingAnEventTakesItsTradersAwayAndNoOther() {
+        fair("");
+        world.players.add(player());
+        service.summon(goblin(), here);
+        service.event("world", "feria", HOUR);
+        assertFalse(service.endEvent("nether", "feria"));
+        assertEquals(2, world.entities.size());
+        assertTrue(service.endEvent("world", "feria"));
+        assertEquals(1, world.entities.size());
+        assertEquals(List.of("+goblin", "+feriante", "-feriante"), world.announced);
+        assertEquals(Set.of(), service.events("world"));
+        assertFalse(service.endEvent("world", "feria"));
+    }
+
+    @Test
+    void theyDoNotAppearOnTheirOwn() {
+        defs.clear();
+        fair("");
+        world.players.add(player());
+        service.naturalPass();
+        assertTrue(world.entities.isEmpty());
+    }
+
+    /** Cada intento es un evento para todos los plugins: un sitio donde no dejan no se prueba cada segundo. */
+    @Test
+    void aRefusedBodyIsTriedOnceAMinute() {
+        world.cancel = true;
+        assertTrue(service.place(goblin(), here).isEmpty());
+        for (int i = 0; i < 5; i++) {
+            service.tick();
+        }
+        assertEquals(1, world.tries, "lo que no se pudo poner no queda pendiente");
+
+        world.cancel = false;
+        service.place(goblin(), here);
+        world.entities.clear();
+        world.cancel = true;
+        world.tries = 0;
+        for (int i = 0; i < 120; i++) {
+            service.tick();
+            clock.advance(Duration.ofSeconds(1));
+        }
+        assertEquals(2, world.tries);
+        world.cancel = false;
+        clock.advance(Duration.ofMinutes(1));
+        service.tick();
+        assertEquals(1, world.entities.size());
+    }
+
+    /** Quien lo pone a mano, o recarga tras quitar la protección, no espera. */
+    @Test
+    void placingByHandOrReloadingDoesNotWait() {
+        world.cancel = true;
+        assertTrue(service.place(goblin(), here).isEmpty());
+        world.cancel = false;
+        assertTrue(service.place(goblin(), here).isPresent());
+        world.entities.clear();
+        world.cancel = true;
+        service.tick();
+        world.cancel = false;
+        service.reload(Spawns.settings(ALWAYS));
+        assertEquals(1, world.entities.size());
+    }
+
+    @Test
+    void itAttendsWhileItIsThere() {
+        TraderInstance i = service.summon(goblin(), here).orElseThrow();
+        com.sack.rpgroll.traders.model.TraderVisit visit = new com.sack.rpgroll.traders.model.TraderVisit(goblin(), i.id());
+        assertTrue(service.attends(visit, here));
+        World nether = mock(World.class);
+        when(nether.getName()).thenReturn("nether");
+        assertFalse(service.attends(visit, new Location(nether, 10, 64, 10)));
+        service.despawn(i.id());
+        assertFalse(service.attends(visit, here));
+        assertTrue(service.attends(new com.sack.rpgroll.traders.model.TraderVisit(goblin(), null), here), "abierto por un NPC o una orden");
     }
 }

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.sack.rpgroll.traders.model.BodyDef;
+import com.sack.rpgroll.traders.model.ItemRef;
 import com.sack.rpgroll.traders.model.StockScope;
 import com.sack.rpgroll.traders.model.TalkDef;
 import com.sack.rpgroll.traders.model.TraderDef;
@@ -50,6 +51,15 @@ class TraderParserTest {
         assertEquals("campo", new TraderParser().parse(yaml("id: x\nboard: Campo\n")).board());
         assertEquals(null, new TraderParser().parse(yaml("id: x\nboard: ''\n")).board());
         assertEquals(null, new TraderParser().parse(yaml("id: x\n")).board());
+    }
+
+    @Test
+    void theIcon() throws Exception {
+        assertEquals(ItemRef.parse("minecraft:anvil"), new TraderParser().parse(yaml("id: x\nicon: Anvil\n")).icon());
+        assertEquals(null, new TraderParser().parse(yaml("id: x\n")).icon());
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> new TraderParser().parse(yaml("id: x\nicon: ''\n")));
+        assertTrue(e.getMessage().startsWith("x: icon "), e.getMessage());
     }
 
     @Test

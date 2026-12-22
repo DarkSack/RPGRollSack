@@ -12,6 +12,10 @@ enabled: true
 # Nombre que se ve en el menú. Admite colores con &.
 display-name: "&6Comerciante de ejemplo"
 
+# Con qué ítem sale en el catálogo, el comparador y el editor, escrito como en los intercambios (opcional). Sin esta línea, o si
+# no existe, sale con lo primero que ofrece.
+icon: minecraft:emerald
+
 # Para ordenar menús: goblin, oficio o especial.
 category: oficio
 
@@ -88,10 +92,12 @@ spawn:
   # BIOME        igual, pero pide biomes
   # DIMENSION    igual, pero pide environments
   # UNDERGROUND  en cuevas, a oscuras o no según max-light
-  # STRUCTURE    dentro de una estructura de Minecraft; pide structures
+  # STRUCTURE    en una estructura, de Minecraft o construida por un jugador; pide structures
   # TEMPORARY    solo con /rpgtraders spawn <id> temp o /invocar comerciante:<id>
   # SUMMONED     al usar un ítem; pide summon.item
-  # DUNGEON, EVENT y PLAYER_RUN todavía no aparecen solos.
+  # EVENT        mientras dura un evento del mundo; pide event
+  # DUNGEON      en una partida de RPGRoll-Dungeons, si una de sus salas lo trae
+  # PLAYER_RUN   en los puestos de jugador; cuál los atiende, en stalls de config.yml
   type: WANDERING
 
   # Rareza: su peso está en spawn.yml.
@@ -103,16 +109,40 @@ spawn:
   worlds: [world]
   environments: [NORMAL]              # NORMAL, NETHER, THE_END
   biomes: [plains, minecraft:meadow]
-  structures: [village_plains]
+  # Las de Minecraft, o structures:<id> de RPGRoll-Structures, si el archivo de esa estructura lleva
+  #   module: { type: traders }
+  # El comerciante sale dentro o a su puerta. Una estructura solo admite un module.
+  structures: [village_plains, "structures:caseta"]
   y-min: 50
   y-max: 200
   max-light: 15                       # 0 a 15; 15 = cualquier luz
   hours: "06:00-18:00"                # hora del juego; puede cruzar la medianoche
   days: [FRIDAY, SATURDAY]            # día real, del reloj del servidor
   weather: [CLEAR]                    # CLEAR, RAIN, THUNDER
+  seasons: [spring, summer]           # ids de RPGRoll-Seasons; sin ese plugin no aparece
   permission: mi.permiso              # lo tiene que tener el jugador al que se le aparece
   min-players: 1                      # jugadores conectados
   faction-reputation: known           # nivel mínimo con la facción del comerciante (necesita faction)
+
+  # Con type DUNGEON no lleva nada más aquí: lo trae una sala de RPGRoll-Dungeons, uno por partida, y se va con ella (o
+  # antes, si lifetime es más corta). En el archivo de la mazmorra:
+  #   triggers:
+  #     ROOM_CLEAR:
+  #       - type: TRADER
+  #         trader: ermitano
+  #         x: 12          # opcional: el sitio, como los demás puntos de ese archivo; sin él, donde pasó la acción
+  #         y: 65
+  #         z: -8
+  #         yaw: 90
+  # Si todo el grupo se desconecta, se va; al retomar la partida vuelve solo si lo trae ROOM_ENTER de esa sala.
+
+  # Solo con type EVENT: el evento del mundo que lo trae. Aparece uno cerca de algún jugador al empezar y se va al acabar.
+  # Cuentan los límites de spawn.yml: con in-radius: 1, de varios del mismo evento solo sale uno por zona.
+  # Un evento empieza con /rpgtraders event <mundo> <evento> [duración], y termina antes con stop. Para que lo haga un
+  # evento de RPGRoll-Seasons, añade a los components: de su archivo de events/:
+  #   - type: COMMAND
+  #     command: "rpgtraders event %world% feria 20m"
+  event: feria
 
   # Solo con type SUMMONED: el ítem que lo llama (se gasta) y cada cuánto puede usarlo cada jugador.
   summon:

@@ -12,7 +12,9 @@
 #     CATALOG   clic derecho: abre el catálogo de comerciantes
 #     BOARD     se pone como bloque, y con clic derecho abre el tablero board de contracts.yml
 #     CAMP      se pone como bloque, y encendido atrae más comerciantes de paso (camp en spawn.yml)
-#               Los dos solo los rompe un jugador, y devuelven su objeto. Los demás objetos no se pueden poner
+#     POST      se pone como bloque: un puesto de jugador (stalls en config.yml). Solo lo rompe su dueño
+#     CHEST     se pone como bloque, pegado a un puesto propio: repone su tienda. Tiene que ser BARREL
+#               Los cuatro devuelven su objeto al romperlos. Los demás objetos no se pueden poner
 #   material  de qué está hecho. Con SackResourcePack, los de fábrica llevan su propio dibujo
 #   recipe    cómo se hace en la mesa de trabajo (opcional): hasta 3 filas de 3, solo con materiales de Minecraft. amount es
 #             cuántos salen
@@ -76,3 +78,24 @@ items:
     name: "&6Campamento mercante"
     lore: ["&7Encendido, atrae a más comerciantes", "&7de paso."]
     recipe: { shape: ["LLL", "LFL", " C "], keys: { L: WHITE_WOOL, F: CAMPFIRE, C: CHEST } }
+
+  # Los puestos de jugador. La licencia la vende la herrera a partir de «Respetado».
+  puesto_comercial:
+    kind: POST
+    material: BARREL
+    name: "&6Puesto comercial"
+    lore: ["&7Ponlo y elige cuál de tus tiendas enseña.", "&7Hay que llevar encima una licencia."]
+    recipe: { shape: ["WWW", "SBS"], keys: { W: WHITE_WOOL, S: STICK, B: BARREL } }
+
+  cofre_comercial:
+    kind: CHEST
+    material: BARREL
+    name: "&6Cofre comercial"
+    lore: ["&7Ponlo pegado a tu puesto: lo que metas y tu tienda", "&7ya venda pasa a ella. Admite tolvas."]
+    recipe: { shape: ["PPP", "HBH", "PPP"], keys: { P: OAK_PLANKS, H: HOPPER, B: BARREL } }
+
+  licencia:
+    kind: PLAIN
+    material: PAPER
+    name: "&eLicencia de comercio"
+    lore: ["&7Llévala encima para poner un puesto.", "&7No se gasta."]

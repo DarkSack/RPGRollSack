@@ -8,9 +8,15 @@ id: ejemplo_completo
 # BUY_FROM_PLAYER: el jugador vende (entrega costs; recibe result y cobra price).
 direction: SELL_TO_PLAYER
 
+# Nombre exacto del plugin que hace falta (opcional). Si no está en el servidor, o está apagado en integrations.yml, este
+# intercambio no sale en ningún sitio y no se avisa de nada.
+plugin: RPGRoll-Items
+
 # Lo que entrega el jugador. item es tipo:id del registro de la Lib:
-#   minecraft:raw_iron (o solo raw_iron), item:<id> de RPGRoll-Items, traders:<id> de items.yml, y los
-#   demás tipos que registren otros módulos.
+#   minecraft:raw_iron (o solo raw_iron), item:<id> de RPGRoll-Items, traders:<id> de items.yml,
+#   potion:strong_healing, splash_potion:swiftness y lingering_potion:poison (el id de la poción de Minecraft),
+#   book:sharpness/5 (un libro con ese encantamiento a ese nivel),
+#   itemsadder:<espacio>:<id>, oraxen:<id>, nexo:<id>, y los demás tipos que registren otros módulos.
 # Un ítem vanilla solo cuenta si está "limpio": sin nombre, lore ni datos de otro plugin.
 costs:
   - item: minecraft:raw_iron
@@ -31,7 +37,7 @@ rarity: common
 # UNIQUE: una sola vez por jugador, para siempre y con cualquier comerciante que lo ofrezca.
 # UNLOCKABLE: como REPEATABLE, pero ni siquiera se ve hasta cumplir lo que pide requires. Con los demás tipos, lo bloqueado
 # sale en gris y dice qué falta.
-# RANDOM todavía funciona como REPEATABLE (para que salga solo a veces, usa rotation en el comerciante).
+# Para que salga solo a veces, usa rotation en el comerciante.
 kind: REPEATABLE
 
 # Lo que hace falta para poder hacerlo (opcional); tienen que cumplirse todas las que pongas.
@@ -39,7 +45,9 @@ kind: REPEATABLE
 #   faction-reputation  nivel mínimo con la facción del comerciante
 #   permission          un permiso
 #   item                un ítem que hay que llevar encima, escrito como en costs; no se gasta
-requires: { reputation: neutral, faction-reputation: known, permission: mi.permiso, item: "traders:sello_gremio" }
+#   season              una estación de RPGRoll-Seasons o una lista; sin ese plugin nadie lo cumple
+requires: { reputation: neutral, faction-reputation: known, permission: mi.permiso, item: "traders:sello_gremio",
+  season: [autumn, winter] }
 
 # Puntos de reputación que da o quita cada vez, además de los normales de reputation.yml (opcional). Cada clave es un
 # comerciante o una facción: aquí, a la herrera le sienta mal que compres esto.
@@ -69,6 +77,12 @@ price:
   # su cantidad.
   market: DIAMOND
   market-units: 2
+  # Por cuánto se multiplica en cada estación de RPGRoll-Seasons (opcional): 1.4 = un 40 % más caro. La que no está aquí no
+  # lo cambia. Con market no cuenta: el mercado de Economy ya tiene sus propias estaciones.
+  # Lo que un comerciante paga se compara con lo más barato que él mismo lo vende en cualquier estación o evento.
+  seasons: { winter: 1.4, summer: 0.8 }
+  # Lo mismo mientras dura un evento del mundo (/rpgtraders event).
+  events: { feria: 0.8 }
 
 # Oferta, opcional y solo con price: cada duration hay chance (0 a 1) de que salga con discount (0.20 = 20 % a favor del
 # jugador: más barato si compra, mejor pagado si vende).

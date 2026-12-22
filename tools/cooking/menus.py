@@ -1,0 +1,411 @@
+"""Fondos dibujados de los menús de RPGRoll-Cooking, dentro del pack del jar (namespace rpgroll_cooking).
+
+Usa el generador de Sackito (sackito-network/infra/maquinas/menus_jugador.py), como Traders y Utilities, con una familia
+propia, «campo», que eligió Sack el 2026-12-21: tablas verde salvia, mantel rojo a cuadros bajo los botones, horno de ladrillo
+con llamas altas y, donde cabe, la repisa con ventana, macetas y horno. Cada menú de estación lleva en la fila de abajo de las recetas su propia escena.
+
+Formato: una fuente por menú (font/menus/<id>.json) con el glifo U+E000 y dos espacios (U+F801 lleva el dibujo al borde del
+menú, U+F802 devuelve el cursor al título), y los ítems sueltos items/menus/<nombre>.json.
+
+Por menú: contenido (huecos; el ítem real va encima), iconos (placa con su dibujo; en Java el ítem pasa a «invisible» con
+skin.button y conserva nombre y lore) y huecos (placa sin icono; el ítem se ve). Los ids y las casillas son los de las clases
+*Menu del paquete gui; el script los escribe en src/test/resources/menus.json y MenuArtTest los compara.
+
+Desde la raíz del repo:
+
+    python tools/cooking/menus.py [ruta a sackito-network/infra/maquinas] [vista previa .png]
+"""
+import json
+import sys
+from pathlib import Path
+
+NS = 'rpgroll_cooking'
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / 'cooking' / 'src' / 'main' / 'resources' / 'resourcepack' / 'assets' / NS
+
+STATION = (6, [*range(27), *range(36, 45)], {45: 'recoger', 49: 'cerrar', 53: 'libro'}, [27, *range(28, 34), 35])
+
+# id: (familia, filas, contenido, {casilla: icono}, huecos), como MENUS_JUGADOR.
+MENUS = {
+    'station_hand': ('campo_mano', *STATION),
+    'station_fire': ('campo_fuego', *STATION),
+    'station_oven': ('campo_horno', *STATION),
+    'station_time': ('campo_tiempo', *STATION),
+    'station_press': ('campo_prensa', *STATION),
+    'amount': ('campo', 3, [], {10: 'x1', 11: 'x4', 12: 'x16', 13: 'maximo', 15: 'volver'}, [4]),
+    'hub': ('campo', 3, [], {11: 'libro', 13: 'puedo'}, [15]),
+    'book': ('campo', 6, list(range(45)), {49: 'volver', 52: 'puedo'}, [45, 47, 53]),
+    'recipe': ('campo_receta', 6, list(range(27, 45)), {45: 'volver', 47: 'pasos'}, [4, 11, 13, 15]),
+    'steps': ('campo', 6, list(range(45)), {49: 'volver'}, [45, 47, 53]),
+    'admin': ('campo', 6, list(range(45)), {47: 'problemas', 49: 'volver'}, [45, 51, 53]),
+    'problems': ('campo', 6, list(range(45)), {47: 'validar', 49: 'volver'}, [45, 53]),
+}
+
+
+def kitchen(m, mj):
+    """La familia, sus variantes por estación y sus iconos. En una función porque hereda del generador, importado por ruta."""
+    ink, white, mix = m.INK, m.WHITE, m.mix
+    cream, copper, copper_light, red, green = (238, 226, 198), (206, 122, 72), (244, 178, 124), (190, 54, 46), (96, 164, 74)
+    W, INK, WHITE = m.W, m.INK, m.WHITE
+    FIRE, GLOW = (246, 132, 48), (255, 224, 120)
+
+    def R(d, x0, y0, x1, y1, fill, outline=None):
+        d.rectangle([x0, y0, x1, y1], fill=fill, outline=outline)
+
+    def L(d, x0, y0, x1, y1, fill):
+        d.line([(x0, y0), (x1, y1)], fill=fill)
+
+    def flames(d, y, xs, heights):
+        """Llamas con base en y: lengua naranja, corazón amarillo y punta blanca."""
+        for x, h in zip(xs, heights):
+            d.polygon([(x - 3, y), (x - 3, y - h // 3), (x, y - h), (x + 1, y - h // 2), (x + 3, y - h // 3), (x + 3, y)], fill=(232, 84, 36))
+            d.polygon([(x - 2, y), (x - 1, y - h * 2 // 3), (x + 2, y - h // 4), (x + 2, y)], fill=FIRE)
+            d.polygon([(x - 1, y), (x, y - h // 2), (x + 1, y)], fill=GLOW)
+
+    def bricks(d, x0, y0, x1, y1):
+        R(d, x0, y0, x1, y1, (176, 88, 62))
+        for k, y in enumerate(range(y0, y1 + 1, 4)):
+            L(d, x0, y, x1, y, (128, 58, 44))
+            for x in range(x0 + (k % 2) * 4, x1 + 1, 8):
+                L(d, x, y, x, min(y + 3, y1), (128, 58, 44))
+        R(d, x0, y0, x1, y1, None, INK)
+
+    class Campo(mj.Family):
+        """Cocina de campo: tablas verde salvia, mantel rojo a cuadros, madera clara y placas rojas."""
+        name = 'campo'
+        base, light, dark, edge = (150, 182, 146), (190, 214, 180), (110, 144, 112), (54, 52, 44)
+        slot_fill, slot_shadow, slot_light = (222, 194, 148), (160, 124, 82), (250, 232, 196)
+        plate, plate_edge, accent = (255, 250, 236), (92, 74, 54), (204, 62, 54)
+        tile_face, tile_rim = (58, 84, 68), (204, 62, 54)
+        red, pink, cloth = (204, 62, 54), (234, 146, 134), (252, 244, 230)
+
+        def fill(self, d, x0, y0, x1, y1):
+            R(d, x0, y0, x1, y1, self.base)
+            for x in range(x0, x1 + 1, 14):
+                L(d, x, y0, x, y1, self.dark)
+                if x + 1 <= x1:
+                    L(d, x + 1, y0, x + 1, y1, self.light)
+
+        def frame_border(self, d, h):
+            super().frame_border(d, h)
+            R(d, 1, 1, W - 2, h - 2, None, (246, 238, 214))
+
+        def gingham(self, d, y0, y1):
+            for y in range(y0, y1 + 1, 4):
+                for x in range(2, W - 2, 4):
+                    n = (x - 2) // 4 % 2 + (y - y0) // 4 % 2
+                    R(d, x, y, min(x + 3, W - 3), min(y + 3, y1), (self.cloth, self.pink, self.red)[n])
+            L(d, 2, y0, W - 3, y0, WHITE)
+            L(d, 2, y1, W - 3, y1, (150, 40, 38))
+
+        def decorate(self, d, rows, content):
+            self.gingham(d, 107, 124) if rows == 6 else self.gingham(d, 53, 70)
+
+        def banner(self, d, y0, y1):
+            """Repisa con macetas y pan, ventana con toldo y horno de ladrillo encendido."""
+            x0, x1 = 4, W - 5
+            brown = (150, 110, 70)
+            R(d, x0, y0, x1, y1, (246, 232, 200))
+            R(d, x0, y1 - 3, x1, y1, (196, 148, 92))
+            L(d, x0, y1 - 3, x1, y1 - 3, (232, 192, 136))
+            for x, color in ((10, (112, 176, 84)), (23, (236, 120, 130))):
+                d.ellipse([x - 1, y0 + 3, x + 7, y0 + 9], fill=color, outline=mix(color, INK, 0.5))
+                d.polygon([(x, y1 - 8), (x + 6, y1 - 8), (x + 5, y1 - 4), (x + 1, y1 - 4)], fill=(204, 112, 66), outline=(120, 60, 36))
+            R(d, 38, y0 + 1, 82, y1 - 4, (146, 208, 236), brown)
+            d.ellipse([67, y0 + 5, 73, y0 + 11], fill=(255, 232, 120))
+            d.polygon([(39, y1 - 5), (48, y1 - 9), (58, y1 - 6), (70, y1 - 8), (81, y1 - 6), (81, y1 - 5)], fill=(112, 176, 84))
+            L(d, 60, y0 + 1, 60, y1 - 4, brown)
+            for k, x in enumerate(range(38, 80, 6)):
+                d.polygon([(x, y0 + 1), (x + 6, y0 + 1), (x + 3, y0 + 5)], fill=(self.red, self.cloth)[k % 2])
+            d.pieslice([89, y0 + 3, 111, y1 + 4], 180, 360, fill=(222, 146, 70), outline=(120, 70, 34))
+            for x in (95, 100, 105):
+                L(d, x, y0 + 6, x + 1, y0 + 8, (252, 220, 160))
+            bricks(d, 118, y0, 167, y1)
+            d.pieslice([125, y0 + 1, 160, y1 + 14], 180, 360, fill=(40, 22, 22), outline=INK)
+            flames(d, y1 - 1, (131, 137, 143, 149, 155), (6, 9, 12, 9, 6))
+            R(d, 129, y1 - 1, 156, y1, (112, 66, 38))
+            R(d, x0, y0, x1, y1, None, self.edge)
+
+    class Fuego(Campo):
+        """Olla, sartén y parrilla: la fila de estado es la boca de un horno de ladrillo, con leña y llamas altas."""
+        name = 'campo_fuego'
+
+        def decorate(self, d, rows, content):
+            super().decorate(d, rows, content)
+            bricks(d, 2, 71, W - 3, 88)
+            R(d, 2, 74, W - 3, 88, (40, 22, 22))
+            for x in range(4, W - 6, 14):
+                R(d, x, 84, x + 10, 88, (112, 66, 38), INK)
+                R(d, x + 9, 85, x + 10, 87, (196, 140, 84))
+
+        def tile(self, d, cx, cy, color, size=9):
+            """Las placas del horno son de hierro, para que las llamas destaquen; las del mantel, rojas."""
+            iron = 71 <= cy <= 88
+            self.tile_face, self.tile_rim = ((44, 36, 36), (134, 130, 134)) if iron else (Campo.tile_face, Campo.tile_rim)
+            Campo.tile(self, d, cx, cy, (84, 80, 86) if iron else color, size)
+
+        def finish(self, d, rows, content, icons, sockets):
+            flames(d, 88, [6 + 18 * k for k in range(10)], (12, 15) * 5)
+            flames(d, 88, (147, 155), (13, 10))
+
+    def bread(d, x, y):
+        d.ellipse([x, y - 8, x + 14, y + 2], fill=(222, 146, 70), outline=(120, 70, 34))
+        for k in (3, 7, 11):
+            L(d, x + k, y - 6, x + k - 1, y - 3, (252, 220, 160))
+
+    def jar(d, x, y, color):
+        R(d, x, y - 9, x + 7, y, color, INK)
+        R(d, x + 1, y - 12, x + 6, y - 10, (214, 178, 120), INK)
+        L(d, x + 2, y - 8, x + 2, y - 3, mix(color, WHITE, 0.6))
+
+    class Mano(Campo):
+        """Tabla, mortero, batidora y mesa: encimera de carnicero con cuchillos colgados y verduras a medio cortar."""
+        name = 'campo_mano'
+
+        def decorate(self, d, rows, content):
+            super().decorate(d, rows, content)
+            R(d, 2, 71, W - 3, 88, (206, 158, 98), INK)
+            for k, x in enumerate(range(3, W - 4, 9)):
+                R(d, x, 72, min(x + 8, W - 4), 87, ((214, 168, 106), (192, 142, 84), (224, 182, 122))[k % 3])
+                L(d, x, 72, x, 87, (150, 104, 60))
+            # Entre los botones: tabla con tomate y cebolla, y el cuchillo clavado.
+            R(d, 29, 119, 75, 122, (224, 182, 122), INK)
+            for x, c in ((34, (222, 60, 48)), (44, (222, 60, 48))):
+                d.ellipse([x, 111, x + 8, 119], fill=c, outline=INK)
+                R(d, x + 3, 110, x + 5, 111, green)
+            d.polygon([(60, 119), (60, 109), (71, 109), (71, 116)], fill=(214, 220, 228), outline=INK)
+            R(d, 71, 108, 75, 111, (112, 66, 38), INK)
+            d.ellipse([104, 110, 118, 122], fill=(168, 160, 152), outline=INK)
+            R(d, 103, 109, 119, 113, (196, 190, 182), INK)
+            L(d, 112, 110, 119, 105, (150, 104, 60))
+            for x in (126, 134, 142):
+                d.ellipse([x, 114, x + 6, 121], fill=(240, 160, 60), outline=INK)
+                L(d, x + 3, 113, x + 4, 111, green)
+
+    class Horno(Campo):
+        """Horno culinario: bóveda de ladrillo con brasas detrás y hogazas recién hechas sobre el mantel."""
+        name = 'campo_horno'
+
+        def decorate(self, d, rows, content):
+            super().decorate(d, rows, content)
+            bricks(d, 2, 71, W - 3, 88)
+            for x in range(4, W - 20, 42):
+                d.pieslice([x, 72, x + 40, 106], 180, 360, fill=(52, 26, 24), outline=INK)
+            R(d, 2, 86, W - 3, 88, (232, 84, 36))
+            for x in range(4, W - 4, 5):
+                L(d, x, 86, x + 2, 86, GLOW)
+            for x in (30, 46, 62, 102, 118, 134):
+                bread(d, x, 119)
+            for x0 in (28, 100):
+                R(d, x0, 120, x0 + 50, 122, (150, 156, 166), INK)
+
+        tile = Fuego.tile
+
+    class Tiempo(Campo):
+        """Molino, pila, fermentador, secadero y refrigerador: despensa de piedra con tinajas, hierbas colgadas y conservas."""
+        name = 'campo_tiempo'
+
+        def decorate(self, d, rows, content):
+            super().decorate(d, rows, content)
+            R(d, 2, 71, W - 3, 88, (124, 128, 138), INK)
+            for k, y in enumerate((72, 80)):
+                for x in range(3 - k * 8, W - 4, 16):
+                    R(d, max(3, x), y, min(x + 14, W - 4), y + 6, (150, 154, 164), None)
+                    L(d, max(3, x), y, min(x + 14, W - 4), y, (182, 186, 194))
+            for x, c in ((29, (222, 60, 48)), (40, (250, 226, 130)), (51, (112, 176, 84)), (62, (186, 84, 140))):
+                jar(d, x, 122, c)
+            for x in (101, 117, 133):
+                R(d, x, 109, x + 14, 122, (172, 118, 68), INK)
+                L(d, x + 5, 110, x + 5, 121, (128, 84, 46)); L(d, x + 10, 110, x + 10, 121, (128, 84, 46))
+                for y in (112, 119):
+                    L(d, x, y, x + 14, y, (92, 96, 106))
+
+    class Prensa(Campo):
+        """Prensa de husillo: vigas oscuras con su rosca y botellas de aceite."""
+        name = 'campo_prensa'
+
+        def decorate(self, d, rows, content):
+            super().decorate(d, rows, content)
+            R(d, 2, 71, W - 3, 88, (118, 76, 46), INK)
+            for y in (76, 82):
+                L(d, 3, y, W - 4, y, (90, 56, 34))
+            for x in range(4, W - 6, 6):  # la rosca
+                d.polygon([(x, 74), (x + 3, 71), (x + 5, 71), (x + 2, 74)], fill=(206, 210, 216))
+                d.polygon([(x, 88), (x + 3, 85), (x + 5, 85), (x + 2, 88)], fill=(206, 210, 216))
+            # Una prensa pequeña con aceitunas y tres botellas.
+            R(d, 34, 108, 70, 111, (150, 104, 60), INK)
+            R(d, 50, 105, 54, 115, (206, 210, 216), INK)
+            R(d, 42, 115, 62, 117, (150, 104, 60), INK)
+            R(d, 40, 118, 64, 122, (172, 118, 68), INK)
+            for x in (28, 33, 68, 73):
+                d.ellipse([x, 117, x + 5, 122], fill=(122, 140, 60), outline=INK)
+            for x in (104, 120, 136):
+                R(d, x, 112, x + 7, 122, (226, 200, 60), INK)
+                R(d, x + 2, 107, x + 5, 111, (190, 214, 190), INK)
+                L(d, x + 2, 114, x + 2, 119, (250, 240, 170))
+
+    class Receta(Campo):
+        """Una receta: los ingredientes, abajo, suben por una flecha hasta el plato."""
+        name = 'campo_receta'
+
+        def decorate(self, d, rows, content):
+            super().decorate(d, rows, content)
+            cx = W // 2
+            d.polygon([(cx - 40, 69), (cx + 40, 69), (cx + 26, 60), (cx + 14, 60), (cx, 54), (cx - 14, 60), (cx - 26, 60)],
+                      fill=self.red, outline=INK)
+            d.polygon([(cx - 32, 67), (cx + 32, 67), (cx + 22, 62), (cx + 12, 62), (cx, 57), (cx - 12, 62), (cx - 22, 62)],
+                      fill=self.cloth)
+
+    GLYPHS = {'x': ('000', '101', '010', '101', '000'), '1': ('010', '110', '010', '010', '111'),
+              '4': ('101', '101', '111', '001', '001'), '6': ('111', '100', '111', '101', '111')}
+
+    def number(text):
+        """Plato con la cantidad encima."""
+        def draw(d, cx, cy):
+            d.ellipse([cx - 8, cy + 1, cx + 7, cy + 7], fill=cream, outline=ink)
+            x0 = cx - (len(text) * 4 - 1) // 2
+            for outline in (True, False):
+                for n, ch in enumerate(text):
+                    for y, row in enumerate(GLYPHS[ch]):
+                        for x, bit in enumerate(row):
+                            if bit == '1':
+                                px, py = x0 + n * 4 + x, cy - 5 + y
+                                if outline:
+                                    d.rectangle([px - 1, py - 1, px + 1, py + 1], fill=ink)
+                                else:
+                                    d.point((px, py), fill=white)
+        return draw
+
+    def heap(d, cx, cy):
+        """Pila de platos: todas las que se pueda."""
+        for k in range(4):
+            d.ellipse([cx - 8, cy + 2 - k * 3, cx + 7, cy + 7 - k * 3], fill=cream, outline=ink)
+        d.ellipse([cx - 4, cy - 6, cx + 3, cy - 4], fill=copper_light)
+
+    def stairs(d, cx, cy):
+        """Lista de pasos con sus marcas."""
+        d.rectangle([cx - 7, cy - 7, cx + 7, cy + 7], fill=cream, outline=ink)
+        for k, color in enumerate((green, green, (240, 190, 60))):
+            y = cy - 4 + k * 4
+            d.rectangle([cx - 5, y - 1, cx - 3, y + 1], fill=color)
+            d.line([(cx - 1, y), (cx + 5, y)], fill=(120, 96, 80))
+
+    def warning(d, cx, cy):
+        d.polygon([(cx, cy - 7), (cx + 8, cy + 6), (cx - 8, cy + 6)], fill=(248, 200, 64), outline=ink)
+        d.line([(cx, cy - 3), (cx, cy + 1)], fill=ink, width=2)
+        d.rectangle([cx - 1, cy + 3, cx, cy + 4], fill=ink)
+
+    def validate(d, cx, cy):
+        """Lupa sobre una hoja."""
+        d.rectangle([cx - 7, cy - 7, cx + 3, cy + 6], fill=cream, outline=ink)
+        for y in (cy - 4, cy - 1, cy + 2):
+            d.line([(cx - 5, y), (cx + 1, y)], fill=(150, 130, 120))
+        d.line([(cx + 4, cy + 4), (cx + 8, cy + 8)], fill=ink, width=3)
+        d.ellipse([cx - 2, cy - 3, cx + 6, cy + 5], fill=(170, 220, 240), outline=ink)
+
+    def take(d, cx, cy):
+        """Plato servido con una flecha hacia arriba: recoger todo."""
+        d.ellipse([cx - 8, cy + 1, cx + 7, cy + 7], fill=cream, outline=ink)
+        d.ellipse([cx - 5, cy + 2, cx + 4, cy + 5], fill=copper_light)
+        d.polygon([(cx, cy - 8), (cx + 5, cy - 3), (cx + 2, cy - 3), (cx + 2, cy + 3), (cx - 2, cy + 3), (cx - 2, cy - 3), (cx - 5, cy - 3)],
+                  fill=(120, 220, 120), outline=ink)
+
+    def book(d, cx, cy):
+        """Recetario abierto con un tomate en la página."""
+        d.rectangle([cx - 8, cy - 5, cx + 8, cy + 6], fill=red, outline=ink)
+        for x0, x1 in ((cx - 7, cx - 1), (cx + 1, cx + 7)):
+            d.rectangle([x0, cy - 6, x1, cy + 4], fill=white)
+        for y in (cy - 4, cy - 2, cy, cy + 2):
+            d.line([(cx + 2, y), (cx + 6, y)], fill=(150, 130, 120))
+        d.rectangle([cx - 6, cy - 2, cx - 3, cy + 1], fill=red)
+        d.point([(cx - 5, cy - 3), (cx - 4, cy - 4)], fill=green)
+
+    def ready(d, cx, cy):
+        """Olla con la marca de «lo puedo hacer ya»."""
+        d.rectangle([cx - 7, cy - 1, cx + 3, cy + 6], fill=copper, outline=ink)
+        d.line([(cx - 8, cy - 2), (cx + 4, cy - 2)], fill=copper_light, width=2)
+        d.line([(cx - 2, cy - 4), (cx - 2, cy - 5)], fill=ink)
+        check = [(cx - 1, cy + 2), (cx + 2, cy + 5), (cx + 8, cy - 4)]
+        d.line(check, fill=ink, width=4)
+        d.line(check, fill=(120, 240, 130), width=2)
+
+    for family in (Campo(), Fuego(), Mano(), Horno(), Tiempo(), Prensa(), Receta()):
+        mj.FAMILIES[family.name] = family
+    mj.ICONS.update(recoger=take, libro=book, puedo=ready, x1=number('x1'), x4=number('x4'), x16=number('x16'), maximo=heap,
+                    pasos=stairs, problemas=warning, validar=validate)
+
+
+def write_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8', newline='\n')
+
+
+def flat_item(name, image):
+    """Modelo plano de un ítem. Su textura va en textures/item/: es la carpeta que junta el atlas de ítems."""
+    tex = OUT / 'textures' / 'item' / 'menus' / f'{name}.png'
+    tex.parent.mkdir(parents=True, exist_ok=True)
+    image.save(tex)
+    write_json(OUT / 'models' / 'menus' / f'{name}.json',
+               {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/menus/{name}'}})
+    write_json(OUT / 'items' / 'menus' / f'{name}.json',
+               {'model': {'type': 'minecraft:model', 'model': f'{NS}:menus/{name}'}})
+
+
+def sample(m, menu_id, image):
+    """El fondo con iconos reales encima, para juzgarlo como se ve en el juego."""
+    im = image.copy()
+    _, _, content, _, sockets = MENUS[menu_id]
+    shown = iconos.LAMINA
+    cells = [s for s in content if s < 27][:22] + [s for s in content if s >= 27][:7]
+    for n, slot in enumerate(cells):
+        x, y = m.slot_xy(slot)
+        im.alpha_composite(iconos.draw(shown[n % len(shown)]), (x + 1, y + 1))
+    for slot, icon in zip(sockets, ('previous', 'knife_iron', 'jar', 'cup', 'tomato_soup') if len(sockets) > 4 else ('beef_taco', 'plate', 'knife_iron', 'cup')):
+        if icon != 'previous':
+            x, y = m.slot_xy(slot)
+            im.alpha_composite(iconos.draw(icon), (x + 1, y + 1))
+    return im
+
+
+def main(maquinas, preview_file):
+    sys.path.insert(0, str(maquinas))
+    import menus as m
+    import menus_jugador as mj
+    from PIL import Image, ImageDraw
+    kitchen(m, mj)
+    mj.MENUS_JUGADOR.update(MENUS)
+    shots = []
+    for menu_id, (_, rows, *_rest) in MENUS.items():
+        im = mj.build_jugador(menu_id)
+        assert im.size == (m.W, 114 + rows * 18), f'{menu_id}: {im.size}'
+        tex = OUT / 'textures' / 'menus' / f'{menu_id}.png'
+        tex.parent.mkdir(parents=True, exist_ok=True)
+        im.save(tex)
+        write_json(OUT / 'font' / 'menus' / f'{menu_id}.json', {'providers': [
+            {'type': 'bitmap', 'file': f'{NS}:menus/{menu_id}.png', 'height': im.height, 'ascent': m.ASCENT, 'chars': ['\ue000']},
+            {'type': 'space', 'advances': {'\uf801': m.SHIFT_LEFT, '\uf802': m.SHIFT_BACK}}]})
+        shots.append(sample(m, menu_id, im))
+    for name, draw in (('invisible', None), ('previous', m.icon_back), ('next', m.icon_next)):
+        item = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+        if draw:
+            draw(ImageDraw.Draw(item), 8, 8)
+        flat_item(name, item)
+    (ROOT / 'cooking' / 'src' / 'test' / 'resources' / 'menus.json').write_text(json.dumps(
+        {k: {'rows': rows, 'content': content, 'buttons': sorted(icons), 'sockets': sockets}
+         for k, (_, rows, content, icons, sockets) in MENUS.items()}, indent=1) + '\n', encoding='utf-8', newline='\n')
+
+    cols, scale, pad = 4, 2, 12
+    w, h = max(i.width for i in shots) * scale + pad, max(i.height for i in shots) * scale + pad
+    sheet = Image.new('RGBA', (cols * w + pad, -(-len(shots) // cols) * h + pad), (40, 40, 44, 255))
+    for n, im in enumerate(shots):
+        sheet.alpha_composite(im.resize((im.width * scale, im.height * scale), Image.NEAREST), (pad + n % cols * w, pad + n // cols * h))
+    preview_file.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(preview_file)
+    print(f'{len(MENUS)} menús en {OUT}')
+
+
+if __name__ == '__main__':
+    sys.path.insert(0, str(Path(__file__).parent))
+    import iconos
+    main(Path(sys.argv[1] if len(sys.argv) > 1 else 'E:/Dev/sackito-network/infra/maquinas'),
+         Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / 'docs' / 'cooking' / 'arte' / 'menus.png')

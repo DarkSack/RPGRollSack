@@ -32,11 +32,14 @@ import java.util.Locale;
  */
 public class NpcMenuEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int TITLE_SLOT = 0;
-    private static final int ROWS_SLOT = 1;
-    private static final int ADD_ITEM_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "menu";
+    static final int SIZE = 54;
+    static final int TITLE_SLOT = 0;
+    static final int ROWS_SLOT = 1;
+    static final int ITEMS_START = 9;
+    static final int CONTENT_SLOTS = 36;
+    static final int ADD_ITEM_SLOT = 49;
+    static final int BACK_SLOT = 53;
 
     private final NpcMenuManager menuManager;
     private final ChatPromptManager chatPromptManager;
@@ -46,7 +49,7 @@ public class NpcMenuEditorGUI extends InventoryGUI {
 
     public NpcMenuEditorGUI(Player player, MenuDefinition definition, NpcMenuManager menuManager,
             ChatPromptManager chatPromptManager, LangManager langManager, Runnable onBack) {
-        super(player, langManager.component("menu.editor.title", "id", definition.id()), SIZE);
+        super(player, NpcsMenus.title(ID, langManager.component("menu.editor.title", "id", definition.id())), SIZE);
         this.current = definition;
         this.menuManager = menuManager;
         this.chatPromptManager = chatPromptManager;
@@ -60,33 +63,46 @@ public class NpcMenuEditorGUI extends InventoryGUI {
         build();
     }
 
+    /** Cambia lo que el editor enseña y conserva lo que no: el relleno y el fondo. */
+    static MenuDefinition with(MenuDefinition menu, String title, int rows, List<MenuItem> items) {
+        return new MenuDefinition(menu.id(), title, rows, items, menu.filler(), menu.background());
+    }
+
+    /** Conserva el permiso y el modelo, que el editor no enseña. */
+    static MenuItem withAction(MenuItem item, MenuAction action) {
+        List<MenuAction> actions = new ArrayList<>(item.actions());
+        actions.add(action);
+        return new MenuItem(item.slot(), item.material(), item.displayName(), item.lore(), actions, item.permission(),
+                item.model());
+    }
+
     @Override
     public void build() {
 
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, NpcsMenus.filler());
         }
 
-        setItem(TITLE_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(TITLE_SLOT, NpcsMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(ComponentUtils.parse(langManager.raw("menu.editor.title_label", "title", current.title()))
                         .colorIfAbsent(NamedTextColor.YELLOW))
                 .setLore(langManager.component("menu.editor.title_hint"))
-                .build());
+                .build()));
 
-        setItem(ROWS_SLOT, new ItemBuilder(Material.CHEST)
+        setItem(ROWS_SLOT, NpcsMenus.button(new ItemBuilder(Material.CHEST)
                 .setName(langManager.component("menu.editor.rows_label", "rows", current.rows()))
                 .setLore(langManager.component("menu.editor.rows_hint"))
-                .build());
+                .build()));
 
         List<MenuItem> items = current.items();
 
-        for (int i = 0; i < items.size() && i < 36; i++) {
+        for (int i = 0; i < items.size() && i < CONTENT_SLOTS; i++) {
 
             MenuItem item = items.get(i);
 
-            setItem(9 + i, new ItemBuilder(resolveMaterial(item.material()))
+            setItem(ITEMS_START + i, new ItemBuilder(resolveMaterial(item.material()))
                     .setName(ComponentUtils.parse(item.displayName().isBlank() ? item.material() : item.displayName())
                             .colorIfAbsent(NamedTextColor.WHITE))
                     .setLore(langManager.component("menu.editor.item_lore",
@@ -95,11 +111,11 @@ public class NpcMenuEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_ITEM_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_ITEM_SLOT, NpcsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(langManager.component("menu.editor.add_item"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(langManager.raw("menu.editor.back")));
+        setItem(BACK_SLOT, NpcsMenus.button(ItemBuilder.createCancelButton(langManager.raw("menu.editor.back"))));
     }
 
     private Material resolveMaterial(String name) {
@@ -119,24 +135,24 @@ public class NpcMenuEditorGUI extends InventoryGUI {
 
         if (slot == TITLE_SLOT) {
             chatPromptManager.prompt(player, langManager.raw("menu.editor.prompt_title"),
-                    value -> replace(new MenuDefinition(current.id(), value, current.rows(), current.items())));
+                    value -> replace(with(current, value, current.rows(), current.items())));
             return;
         }
 
         if (slot == ROWS_SLOT) {
             int delta = click == ClickType.RIGHT ? -1 : 1;
-            replace(new MenuDefinition(current.id(), current.title(), current.rows() + delta, current.items()));
+            replace(with(current, current.title(), current.rows() + delta, current.items()));
             return;
         }
 
-        if (slot >= 9 && slot < 9 + Math.min(current.items().size(), 36)) {
+        if (slot >= ITEMS_START && slot < ITEMS_START + Math.min(current.items().size(), CONTENT_SLOTS)) {
 
-            int index = slot - 9;
+            int index = slot - ITEMS_START;
 
             if (event.isShiftClick()) {
                 List<MenuItem> updated = new ArrayList<>(current.items());
                 updated.remove(index);
-                replace(new MenuDefinition(current.id(), current.title(), current.rows(), updated));
+                replace(with(current, current.title(), current.rows(), updated));
                 return;
             }
 
@@ -161,7 +177,6 @@ public class NpcMenuEditorGUI extends InventoryGUI {
 
             if (parts.length < 2) {
                 langManager.send(player, "menu.editor.invalid_format");
-                reopen();
                 return;
             }
 
@@ -170,7 +185,6 @@ public class NpcMenuEditorGUI extends InventoryGUI {
                 slotNumber = Integer.parseInt(parts[0].trim());
             } catch (NumberFormatException e) {
                 langManager.send(player, "menu.editor.invalid_slot_number");
-                reopen();
                 return;
             }
 
@@ -180,7 +194,7 @@ public class NpcMenuEditorGUI extends InventoryGUI {
             List<MenuItem> updated = new ArrayList<>(current.items());
             updated.add(new MenuItem(slotNumber, material, name, List.of(), List.of()));
 
-            replace(new MenuDefinition(current.id(), current.title(), current.rows(), updated));
+            replace(with(current, current.title(), current.rows(), updated));
         });
     }
 
@@ -194,7 +208,6 @@ public class NpcMenuEditorGUI extends InventoryGUI {
 
                     if (parts.length < 2) {
                         langManager.send(player, "menu.editor.invalid_format");
-                        reopen();
                         return;
                     }
 
@@ -203,25 +216,16 @@ public class NpcMenuEditorGUI extends InventoryGUI {
                         type = ActionType.valueOf(parts[0].trim().toUpperCase(Locale.ROOT));
                     } catch (IllegalArgumentException e) {
                         langManager.send(player, "menu.editor.invalid_action_type");
-                        reopen();
                         return;
                     }
 
                     List<MenuItem> items = new ArrayList<>(current.items());
                     MenuItem item = items.get(itemIndex);
 
-                    List<MenuAction> actions = new ArrayList<>(item.actions());
-                    actions.add(new MenuAction(type, parts[1].trim()));
+                    items.set(itemIndex, withAction(item, new MenuAction(type, parts[1].trim())));
 
-                    items.set(itemIndex, new MenuItem(item.slot(), item.material(), item.displayName(),
-                            item.lore(), actions));
-
-                    replace(new MenuDefinition(current.id(), current.title(), current.rows(), items));
+                    replace(with(current, current.title(), current.rows(), items));
                 });
-    }
-
-    private void reopen() {
-        new NpcMenuEditorGUI(player, current, menuManager, chatPromptManager, langManager, onBack).open();
     }
 
 }

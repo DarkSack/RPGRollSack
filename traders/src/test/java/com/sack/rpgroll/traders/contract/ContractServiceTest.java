@@ -124,6 +124,20 @@ class ContractServiceTest {
     }
 
     @Test
+    void countingThemOnlyReads() {
+        assertEquals(0, service.activeCount(ANA));
+        accept("caza_v");
+        accept("saco_v");
+        assertEquals(2, service.activeCount(ANA));
+        assertEquals(0, service.activeCount(BOB));
+        kill("caza_v");
+        assertEquals(1, service.activeCount(ANA));
+        shop.clock.advance(DAY.multipliedBy(2));
+        assertEquals(1, service.activeCount(ANA)); // vencido, pero contar no lo cierra
+        assertEquals(ContractState.ACTIVE, row("saco_v").state());
+    }
+
+    @Test
     void aDeliveryDoesNotTouchQuests() {
         assertEquals(ContractOutcome.SUCCESS, accept("saco_v"));
         assertEquals(List.of(), quests.calls);

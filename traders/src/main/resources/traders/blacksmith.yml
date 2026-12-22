@@ -1,5 +1,6 @@
 id: blacksmith
 display-name: "&7Herrera del yunque"
+icon: minecraft:anvil
 category: oficio
 level: 1
 dialogue:
@@ -7,7 +8,7 @@ dialogue:
 stock:
   scope: TRADER
   restock: { every: 60m }
-trades: [blacksmith_pickaxe, blacksmith_coin_cobre, blacksmith_coin_plata, blacksmith_coin_oro]
+trades: [blacksmith_pickaxe, blacksmith_coin_cobre, blacksmith_coin_plata, blacksmith_coin_oro, blacksmith_license]
 talk:
   - ask: "¿Cambias monedas?"
     say: ["&7Siempre al mismo precio: 1 la de cobre, 10 la de plata y 100 la de oro."]
@@ -15,6 +16,7 @@ talk:
     say: ["&7Los goblins. Pesan lo que tienen que pesar, y no pregunto más."]
   - ask: "¿Algún consejo para la mina?"
     say: ["&7Cuenta las antorchas al entrar y otra vez al salir.", "&7Si oyes burbujas, no des el último golpe, {player}."]
-body: "villager:toolsmith"
+body: "skin:herrera"
+fallback-body: "villager:toolsmith"
 spawn:
   type: PERMANENT

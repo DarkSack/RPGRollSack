@@ -1,0 +1,12 @@
+brownie:
+  name: {es: "Brownies", en: "Brownies", pt_BR: "Brownies"}
+  fallback: BROWN_DYE
+  recipe:
+    station: oven
+    ingredients:
+      - {item: "rpgcooking:cake_batter"}
+      - {item: "rpgcooking:chocolate", amount: 2}
+      - {item: "rpgcooking:butter"}
+    amount: 4
+    duration_ticks: 800
+    utensil: tray

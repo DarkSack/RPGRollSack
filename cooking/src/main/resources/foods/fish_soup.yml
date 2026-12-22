@@ -1,0 +1,14 @@
+fish_soup:
+  name: {es: "Sopa de pescado", en: "Fish Soup", pt_BR: "Sopa de Peixe"}
+  fallback: RABBIT_STEW
+  vessel: "minecraft:bowl"
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:fish_fillet"}
+      - {item: "rpgcooking:seafood_stock"}
+      - {item: "minecraft:potato"}
+      - {item: "rpgcooking:chopped_onion"}
+    amount: 2
+    duration_ticks: 600
+    utensil: ladle

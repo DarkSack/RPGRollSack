@@ -50,10 +50,8 @@ final class CompareMenu extends PagedMenu<Row> {
         row.perUnit().ifPresent(price -> lore.add(s.lang().component("compare.per_unit", "price",
                 s.currency().get().format(row.offer().trade().price().currency(), Math.round(price * 100) / 100.0))));
         MenuIcons.state(s, row.trader(), row.offer(), lore);
-        Component name = MenuIcons.name(row.trader());
-        return row.offer().state() == OfferState.AVAILABLE
-                ? MenuIcons.named(MenuIcons.offerItem(s, row.offer().trade()), name, lore)
-                : MenuIcons.icon(Material.GRAY_DYE, name, lore);
+        return row.offer().state() == OfferState.AVAILABLE ? MenuIcons.trader(s, row.trader(), lore)
+                : MenuIcons.icon(Material.GRAY_DYE, MenuIcons.name(row.trader()), lore);
     }
 
     @Override

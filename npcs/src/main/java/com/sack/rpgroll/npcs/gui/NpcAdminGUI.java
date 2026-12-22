@@ -24,14 +24,16 @@ import java.util.List;
 
 public class NpcAdminGUI extends InventoryGUI {
 
-        private static final int SLOT_NAME = 10;
-        private static final int SLOT_SKIN = 11;
-        private static final int SLOT_POSE = 12;
-        private static final int SLOT_POSITION = 13;
-        private static final int SLOT_ACTIONS = 14;
+        static final String ID = "admin";
+        static final int SIZE = 27;
+        static final int SLOT_NAME = 10;
+        static final int SLOT_SKIN = 11;
+        static final int SLOT_POSE = 12;
+        static final int SLOT_POSITION = 13;
+        static final int SLOT_ACTIONS = 14;
 
-        private static final int SLOT_SAVE = 21;
-        private static final int SLOT_CANCEL = 23;
+        static final int SLOT_SAVE = 21;
+        static final int SLOT_CANCEL = 23;
 
         private final NpcEditSession session;
 
@@ -59,8 +61,8 @@ public class NpcAdminGUI extends InventoryGUI {
 
                 super(
                                 player,
-                                langManager.component("adminGui.title", "id", session.getId()),
-                                27);
+                                NpcsMenus.title(ID, langManager.component("adminGui.title", "id", session.getId())),
+                                SIZE);
 
                 this.session = session;
                 this.sessionManager = sessionManager;
@@ -83,18 +85,18 @@ public class NpcAdminGUI extends InventoryGUI {
                 for (int i = 0; i < 9; i++) {
                         setItem(
                                         i,
-                                        ItemBuilder.createFiller());
+                                        NpcsMenus.filler());
                 }
 
                 for (int i = 18; i < 27; i++) {
                         setItem(
                                         i,
-                                        ItemBuilder.createFiller());
+                                        NpcsMenus.filler());
                 }
 
                 setItem(
                                 SLOT_NAME,
-                                new ItemBuilder(Material.NAME_TAG)
+                                NpcsMenus.button(new ItemBuilder(Material.NAME_TAG)
 
                                                 .setName(
                                                                 langManager.component("adminGui.name_label"))
@@ -106,7 +108,7 @@ public class NpcAdminGUI extends InventoryGUI {
 
                                                                 langManager.component("adminGui.click_to_change"))
 
-                                                .build());
+                                                .build()));
 
                 ItemStack skinItem;
 
@@ -147,7 +149,7 @@ public class NpcAdminGUI extends InventoryGUI {
 
                 setItem(
                                 SLOT_POSE,
-                                new ItemBuilder(Material.ARMOR_STAND)
+                                NpcsMenus.button(new ItemBuilder(Material.ARMOR_STAND)
 
                                                 .setName(
                                                                 langManager.component("adminGui.pose_label"))
@@ -159,7 +161,7 @@ public class NpcAdminGUI extends InventoryGUI {
 
                                                                 langManager.component("adminGui.click_to_change"))
 
-                                                .build());
+                                                .build()));
 
                 List<Component> positionLore = new ArrayList<>();
 
@@ -189,19 +191,19 @@ public class NpcAdminGUI extends InventoryGUI {
 
                 setItem(
                                 SLOT_POSITION,
-                                new ItemBuilder(Material.COMPASS)
+                                NpcsMenus.button(new ItemBuilder(Material.COMPASS)
 
                                                 .setName(
                                                                 langManager.component("adminGui.position_label"))
 
                                                 .setLore(positionLore)
 
-                                                .build());
+                                                .build()));
 
                 setItem(
                                 SLOT_ACTIONS,
 
-                                new ItemBuilder(Material.BOOK)
+                                NpcsMenus.button(new ItemBuilder(Material.BOOK)
 
                                                 .setName(
                                                                 langManager.component("adminGui.actions_label"))
@@ -215,19 +217,19 @@ public class NpcAdminGUI extends InventoryGUI {
 
                                                 )
 
-                                                .build());
+                                                .build()));
 
                 setItem(
                                 SLOT_SAVE,
-                                ItemBuilder.createConfirmButton(
+                                NpcsMenus.button(ItemBuilder.createConfirmButton(
                                                 session.isComplete()
                                                                 ? langManager.raw("adminGui.save")
-                                                                : langManager.raw("adminGui.save_incomplete")));
+                                                                : langManager.raw("adminGui.save_incomplete"))));
 
                 setItem(
                                 SLOT_CANCEL,
-                                ItemBuilder.createCancelButton(
-                                                langManager.raw("adminGui.cancel")));
+                                NpcsMenus.button(ItemBuilder.createCancelButton(
+                                                langManager.raw("adminGui.cancel"))));
 
         }
 
@@ -238,65 +240,30 @@ public class NpcAdminGUI extends InventoryGUI {
 
                 switch (event.getRawSlot()) {
 
-                        case SLOT_NAME -> {
+                        case SLOT_NAME -> chatPromptManager.prompt(
+                                        player,
+                                        langManager.raw("adminGui.prompt_name"),
+                                        session::setDisplayName);
 
-                                close();
+                        case SLOT_SKIN -> chatPromptManager.prompt(
+                                        player,
+                                        langManager.raw("adminGui.prompt_skin"),
+                                        input -> {
 
-                                chatPromptManager.prompt(
-                                                player,
-                                                langManager.raw("adminGui.prompt_name"),
-                                                input -> {
+                                                langManager.send(player, "adminGui.skin_querying");
 
-                                                        session.setDisplayName(input);
-
-                                                        reopen();
-
-                                                });
-
-                        }
-
-                        case SLOT_SKIN -> {
-
-                                close();
-
-                                chatPromptManager.prompt(
-                                                player,
-                                                langManager.raw("adminGui.prompt_skin"),
-                                                input -> {
-
-                                                        langManager.send(player, "adminGui.skin_querying");
-
-                                                        mineSkinClient.resolve(
-
-                                                                        input,
-
-                                                                        (value, signature) -> {
-
-                                                                                session.setSkin(
-                                                                                                value,
-                                                                                                signature);
-
-                                                                                langManager.send(player,
-                                                                                                "adminGui.skin_applied");
-
-                                                                                reopen();
-
-                                                                        },
-
-                                                                        () -> {
-
-                                                                                langManager.send(player,
-                                                                                                "adminGui.skin_resolve_failed");
-
-                                                                                reopen();
-
-                                                                        }
-
-                                                );
-
-                                                });
-
-                        }
+                                                // La respuesta llega cuando el menú ya ha vuelto: se repinta en el sitio.
+                                                mineSkinClient.resolve(
+                                                                input,
+                                                                (value, signature) -> {
+                                                                        session.setSkin(value, signature);
+                                                                        langManager.send(player,
+                                                                                        "adminGui.skin_applied");
+                                                                        build();
+                                                                },
+                                                                () -> langManager.send(player,
+                                                                                "adminGui.skin_resolve_failed"));
+                                        });
 
                         case SLOT_POSITION -> {
 

@@ -1,0 +1,15 @@
+roast_chicken:
+  name: {es: "Pollo rostizado", en: "Roast Chicken", pt_BR: "Frango Assado"}
+  fallback: COOKED_CHICKEN
+  vessel: "rpgcooking:plate"
+  recipe:
+    station: oven
+    ingredients:
+      - {item: "minecraft:chicken", amount: 2}
+      - {item: "rpgcooking:butter"}
+      - {item: "rpgcooking:dried_herbs"}
+      - {item: "rpgcooking:lemon"}
+      - {item: "rpgcooking:salt"}
+    amount: 2
+    duration_ticks: 800
+    utensil: tray

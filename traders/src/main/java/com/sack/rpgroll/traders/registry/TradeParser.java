@@ -13,14 +13,17 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /** Lee {@code trades/<id>.yml}. Cualquier campo inválido lanza IllegalArgumentException con su nombre. */
 public final class TradeParser implements ContentParser<TradeDef> {
 
-    private static final List<String> REQUIREMENTS = List.of("reputation", "faction-reputation", "permission", "item");
+    private static final List<String> REQUIREMENTS = List.of("reputation", "faction-reputation", "permission", "item",
+            "season");
 
     @Override
     public TradeDef parse(YamlConfiguration c) {
@@ -48,15 +51,27 @@ public final class TradeParser implements ContentParser<TradeDef> {
             }
         }
 
-        int maxUses = c.getInt("max-uses", 0);
-        if (maxUses < 0) {
-            throw new IllegalArgumentException(id + ": max-uses negativo");
+        int maxUses = StockParser.count(c, "max-uses", "max-uses", id);
+        if (c.getString("kind", "").trim().equalsIgnoreCase("RANDOM")) {
+            throw StockParser.bad(id, "kind", "RANDOM no existe: para que salga solo a veces, ponlo en rotation.pool de su"
+                    + " comerciante");
         }
         TradeKind kind = TraderParser.enumOf(TradeKind.class, c.getString("kind", "REPEATABLE"), "kind", id);
         return new TradeDef(id, direction, costs, result, maxUses,
                 c.getString("rarity", "common").toLowerCase(Locale.ROOT), kind, price,
                 StockParser.tradeStock(c.getConfigurationSection("stock"), id),
-                StockParser.special(c.getConfigurationSection("special"), id), requires(c, id), reputation(c, id));
+                StockParser.special(c.getConfigurationSection("special"), id), requires(c, id), reputation(c, id),
+                plugin(c, id));
+    }
+
+    private static String plugin(YamlConfiguration c, String id) {
+        if (!c.isSet("plugin")) {
+            return null;
+        }
+        if (c.getString("plugin", "").isBlank()) {
+            throw StockParser.bad(id, "plugin", "está vacío");
+        }
+        return c.getString("plugin").trim();
     }
 
     private static Requirement requires(YamlConfiguration c, String id) {
@@ -81,7 +96,25 @@ public final class TradeParser implements ContentParser<TradeDef> {
         } catch (IllegalArgumentException e) {
             throw StockParser.bad(id, "requires.item", "no vale: " + e.getMessage());
         }
-        return new Requirement(level(s, "reputation"), level(s, "faction-reputation"), s.getString("permission"), item);
+        return new Requirement(level(s, "reputation"), level(s, "faction-reputation"), s.getString("permission"), item,
+                seasons(s, id));
+    }
+
+    /** Una o una lista. */
+    private static Set<String> seasons(ConfigurationSection s, String id) {
+        if (!s.isSet("season")) {
+            return Set.of();
+        }
+        Set<String> out = new HashSet<>();
+        for (String season : s.isList("season") ? s.getStringList("season") : List.of(s.getString("season"))) {
+            if (!season.isBlank()) {
+                out.add(season.trim().toLowerCase(Locale.ROOT));
+            }
+        }
+        if (out.isEmpty()) {
+            throw StockParser.bad(id, "requires.season", "está vacío");
+        }
+        return out;
     }
 
     private static String level(ConfigurationSection s, String key) {
@@ -155,7 +188,26 @@ public final class TradeParser implements ContentParser<TradeDef> {
                         "falta (hace falta con varios ítems) o no es 1 o más");
             }
         }
-        return new PriceDef(currency == null || currency.isBlank() ? null : currency, base, min, max, market, units);
+        return new PriceDef(currency == null || currency.isBlank() ? null : currency, base, min, max, market, units,
+                multipliers(s, "seasons", id), multipliers(s, "events", id));
+    }
+
+    private static Map<String, Double> multipliers(ConfigurationSection price, String key, String id) {
+        if (!price.isSet(key)) {
+            return Map.of();
+        }
+        ConfigurationSection s = price.getConfigurationSection(key);
+        if (s == null) {
+            throw StockParser.bad(id, "price." + key, "se escribe como { <id>: <multiplicador> }");
+        }
+        Map<String, Double> out = new HashMap<>();
+        for (String each : s.getKeys(false)) {
+            if (!(s.get(each) instanceof Number n) || !Double.isFinite(n.doubleValue()) || n.doubleValue() <= 0) {
+                throw StockParser.bad(id, "price." + key + "." + each, "no es un número mayor que 0 (1.2 = un 20 % más)");
+            }
+            out.put(each.toLowerCase(Locale.ROOT), n.doubleValue());
+        }
+        return out;
     }
 
     private static double finite(ConfigurationSection s, String key, double def, String id) {

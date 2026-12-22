@@ -1,0 +1,13 @@
+vegetable_soup:
+  name: {es: "Sopa de verduras", en: "Vegetable Soup", pt_BR: "Sopa de Legumes"}
+  fallback: SUSPICIOUS_STEW
+  vessel: "minecraft:bowl"
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:chopped_vegetables", amount: 2}
+      - {item: "rpgcooking:vegetable_stock"}
+      - {item: "rpgcooking:dried_herbs"}
+    amount: 2
+    duration_ticks: 600
+    utensil: ladle

@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 class LangKeysTest {
 
     /** Prefijos de las claves de idioma; los parsers usan claves de config con otra forma. */
-    static final String KEY = "\"(general|usage|shop|confirm|mailbox|hub|history|outcome|admin|trader|reputation|contract|board|catalog|compare|unlocked|talk|item|editor|monitor)\\.(?!yml\")[a-z_.]*[a-z_]\"";
+    static final String KEY = "\"(general|usage|shop|confirm|mailbox|hub|history|outcome|admin|trader|reputation|contract|board|catalog|compare|unlocked|talk|item|editor|monitor|event|stall)\\.(?!yml\")[a-z_.]*[a-z_]\"";
 
     private static YamlConfiguration lang(String locale) {
         return YamlConfiguration.loadConfiguration(new File("src/main/resources/lang/" + locale + ".yml"));

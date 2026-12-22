@@ -1,0 +1,21 @@
+# Referencia de una receta suelta. Este archivo no se carga: los que empiezan por «_» son de consulta.
+#
+# Casi todas las recetas van dentro de su ítem, en foods/ o en ingredients/, en un bloque «recipe:» con estas mismas claves
+# (sin «output», que es el propio ítem). La carpeta recipes/ es para otra forma de hacer algo o para recetas tuyas.
+# Con /rpgcooking validate ves lo que está mal; una receta mal escrita se omite y las demás cargan.
+
+toast_from_rolls:                    # id: minúsculas, números y guion bajo
+  output: "minecraft:bread"          # tipo:id, como en /dar
+  amount: 2                          # lo que sale de una tanda, de 1 a 64
+  # evaporator, mill, mortar, board, mixer, prep, press, pan, pot, oven, grill, fermenter, rack o fridge
+  station: pan
+  ingredients:                       # hasta 6
+    - {item: "minecraft:wheat", amount: 3}
+    - {any: ["minecraft:egg", "minecraft:sugar"]}   # vale cualquiera
+    # - {tag: fruit}                 # vale cualquiera de esa lista de ingredients/_tags.yml
+  water: 1                           # medidas de agua de la estación, hasta 12: un cubo son 3 y una botella, 1
+  milk: 0                            # medidas de leche
+  duration_ticks: 240                # 20 = 1 segundo
+  heat: medium                       # none, low, medium o high; si falta, el de la estación
+  utensil: knife                     # se gasta un uso; si falta, ninguno
+  byproduct: {item: "minecraft:bone_meal", amount: 1}   # lo que sobra

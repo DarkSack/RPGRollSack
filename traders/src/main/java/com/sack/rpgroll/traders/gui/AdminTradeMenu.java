@@ -128,7 +128,7 @@ public final class AdminTradeMenu extends InventoryGUI {
         } else if (slot == PRICE) {
             number("editor.ask_price", n -> save(c -> price(c, n)));
         } else if (slot == USES) {
-            number("editor.ask_uses", n -> save(c -> c.set("max-uses", (int) n.doubleValue())));
+            number("editor.ask_uses", n -> save(c -> c.set("max-uses", n)));
         } else if (slot == DIRECTION) {
             save(c -> swap(c, t.direction()));
             build();

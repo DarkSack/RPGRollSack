@@ -1,0 +1,6 @@
+mixer:
+  name: {es: "Batidora", en: "Mixer", pt_BR: "Batedeira"}
+  fallback: CAULDRON
+  craft:
+    shape: ["CC ", " I ", "WWW"]
+    keys: {C: "minecraft:copper_ingot", I: "minecraft:iron_ingot", W: "minecraft:oak_planks"}

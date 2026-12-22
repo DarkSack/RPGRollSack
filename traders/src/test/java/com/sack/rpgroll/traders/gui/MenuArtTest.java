@@ -32,7 +32,9 @@ class MenuArtTest {
             ReputationMenu.ID + ",6", BoardMenu.ID + ",6", ContractsMenu.ID + ",3", ContractMenu.ID + ",3",
             HistoryMenu.ID + ",6", CatalogMenu.ID + ",6", OffersMenu.ID + ",6", CompareMenu.ID + ",6",
             UnlockedMenu.ID + ",6", TalkMenu.ID + ",3", AdminMenu.ID + ",6", AdminTraderMenu.ID + ",3",
-            AdminTradesMenu.ID + ",6", AdminTradeMenu.ID + ",6", MonitorMenu.ID + ",6"})
+            AdminTradesMenu.ID + ",6", AdminTradeMenu.ID + ",6", MonitorMenu.ID + ",6",
+            StallMenu.ID + ",6", StallBuyMenu.ID + ",3", StallOwnerMenu.ID + ",6",
+            TradersMenus.CHEST + ",3"})
     void everyMenuIsDrawnAtItsSize(String id, int rows) throws IOException {
         assertNotNull(getClass().getResource(BASE + "font/menus/" + id + ".json"), id + ": falta su fuente");
         assertNotNull(getClass().getResource(BASE + "textures/menus/" + id + ".png"), id + ": falta su dibujo");
@@ -62,6 +64,10 @@ class MenuArtTest {
                 PagedMenu.NEXT);
         assertDrawn(AdminTradeMenu.ID, AdminTradeMenu.INFO, AdminTradeMenu.PRICE, AdminTradeMenu.USES,
                 AdminTradeMenu.DIRECTION, AdminTradeMenu.REMOVE, AdminTradeMenu.BACK);
+        assertDrawn(StallMenu.ID, StallMenu.CLOSE);
+        assertDrawn(StallBuyMenu.ID, StallBuyMenu.ITEM, StallBuyMenu.ONE, StallBuyMenu.EIGHT, StallBuyMenu.SIXTY_FOUR,
+                StallBuyMenu.CONFIRM, StallBuyMenu.BACK);
+        assertDrawn(StallOwnerMenu.ID, StallOwnerMenu.AS_CUSTOMER, StallOwnerMenu.CLOSE, StallOwnerMenu.PICK_UP);
         assertDrawn(TalkMenu.ID, TalkMenu.SPEAKER, TalkMenu.BACK);
         assertDrawn(MailboxMenu.ID, MailboxMenu.BACK, MailboxMenu.COLLECT);
         assertDrawn(HistoryMenu.ID, HistoryMenu.BACK);
@@ -69,6 +75,16 @@ class MenuArtTest {
         assertDrawn(BoardMenu.ID, BoardMenu.CONTRACTS, BoardMenu.BACK, BoardMenu.REROLL);
         assertDrawn(ContractsMenu.ID, ContractsMenu.BACK);
         assertDrawn(ContractMenu.ID, ContractMenu.INFO, ContractMenu.ACTION, ContractMenu.ABANDON, ContractMenu.BACK);
+    }
+
+    /** El cofre comercial no tiene botones: sus tres filas son huecos, como los del barril que hay debajo. */
+    @Test
+    void theChestHasASlotUnderEachOfTheBarrels() throws IOException {
+        BufferedImage image = ImageIO.read(getClass().getResource(BASE + "textures/menus/" + TradersMenus.CHEST + ".png"));
+        int inventory = image.getRGB(8, 17 + 3 * 18 + 14); // la primera casilla del inventario del jugador
+        for (int slot = 0; slot < 27; slot++) {
+            assertEquals(inventory, image.getRGB(8 + slot % 9 * 18, 18 + slot / 9 * 18), "casilla " + slot);
+        }
     }
 
     /** El marco de latón de cada placa, a media altura de su borde izquierdo. */

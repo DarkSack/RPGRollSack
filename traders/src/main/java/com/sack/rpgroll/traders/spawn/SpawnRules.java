@@ -30,6 +30,7 @@ public final class SpawnRules {
                 && in(c.days(), at.day()) && in(c.weather(), at.weather())
                 && (c.permission() == null || at.hasPermission().test(c.permission()))
                 && at.onlinePlayers() >= c.minPlayers()
+                && (c.seasons().isEmpty() || at.season() != null && c.seasons().contains(at.season()))
                 && (c.factionNeed() == null
                 || at.factionAtLeast().test(c.factionNeed().faction(), c.factionNeed().level()));
     }

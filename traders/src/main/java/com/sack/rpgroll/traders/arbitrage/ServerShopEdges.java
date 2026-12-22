@@ -77,7 +77,9 @@ public final class ServerShopEdges {
             case MATERIAL -> "minecraft:" + entry.key().toLowerCase(Locale.ROOT);
             case ITEM -> "item:" + entry.key();
             case FURNITURE -> "mueble:" + entry.key();
-            default -> null; // libros, pociones y spawners: no hay una referencia que los distinga
+            case POTION -> entry.form().toLowerCase(Locale.ROOT) + ":" + entry.key().toLowerCase(Locale.ROOT);
+            case BOOK -> "book:" + entry.key().toLowerCase(Locale.ROOT) + "/" + entry.level();
+            default -> null; // spawners y libros de RPGRoll-Enchantments: no hay una referencia que los distinga
         };
         if (item == null) {
             return;

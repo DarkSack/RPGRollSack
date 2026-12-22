@@ -182,6 +182,7 @@ enum:
     COOK: "Cook"
     CRAFT: "Craft"
     DELIVERY: "Deliver"
+    DUNGEON: "Clear the dungeon"
     EXPLORE: "Reach"
     FARM: "Harvest"
     GATHER: "Pick up from the ground"
@@ -193,6 +194,12 @@ enum:
     PENDING: "pending"
     ROLLED_BACK: "refunded"
     TAKEN: "charged"
+event:
+  bad_duration: "&c{error}"
+  not_running: "&cEvent {event} is not running in {world}."
+  started: "&aEvent {event}&a running in &f{world}&a for {time}. Traders that appeared: &f{traders}&a."
+  stopped: "&aEvent {event} ended in &f{world}&a."
+  unknown_world: "&cThere is no world {world}."
 general:
   no_permission: "&cYou do not have permission for that."
   player_only: "&cOnly a player can do that (or name the player)."
@@ -241,7 +248,7 @@ mailbox:
 monitor:
   base: "&7Base price: &f{money}"
   charged: "&7Players paid: &f{money}"
-  deals: "&7Deals: &f{count}"
+  deals: "&7Trades: &f{count}"
   empty: "&7Nobody has traded lately"
   open: "&6Economy monitor"
   open_lore: "&7Which trades move the most money."
@@ -283,6 +290,11 @@ reputation:
   recovers: "&7It fades with time: &f{points}&7 points a day."
   surcharge: "&7Surcharge: &c{percent} %"
   title: "Reputation"
+season:
+  autumn: "&fautumn"
+  spring: "&fspring"
+  summer: "&fsummer"
+  winter: "&fwinter"
 shop:
   back: "&cClose"
   board: "{board}"
@@ -293,6 +305,7 @@ shop:
   needs_item: "&cYou need to carry {item}&c."
   needs_permission: "&cYou need a special permission."
   needs_reputation: "&cYou need to be {level}&c with {target}&c."
+  needs_season: "&cOnly in: {season}&c."
   next: "&eNext page"
   no_currency: "&cThe server has no economy to charge this."
   previous: "&ePrevious page"
@@ -310,6 +323,41 @@ shop:
   title: "&8{name}"
   you_get: "&7You get:"
   you_give: "&7You give:"
+stall:
+  as_customer: "&eView as a customer"
+  chest_first: "&cRemove its trade chest first."
+  chest_placed: "&aChest ready. Whatever you put in that your shop already sells goes to it."
+  chest_taken: "&cThat stall already has its chest."
+  chest_where: "&cA trade chest goes right next to a stall of yours."
+  chosen: "&aThe stall now shows {shop}&a."
+  closed: "&cClosed: come back later."
+  empty: "&7Nothing for sale right now."
+  no_license: "&cTo place a stall you need to carry the license."
+  no_shops: "&cYou have no shops"
+  no_shops_how: "&7Create one with &e/economy shop"
+  not_chosen: "&cThat shop can no longer be chosen."
+  not_selling: "&7This stall is not selling anything yet."
+  not_yours: "&cThat stall belongs to someone else."
+  owner_title: "&8Your stall"
+  pick_up: "&cPick up the stall"
+  picked_up: "&aStall picked up. Your shop stays as it was."
+  placed: "&aStall ready. Right-click it to choose which shop it shows."
+  result:
+    closed: "&cThe shop is closed."
+    full: "&cIt does not fit in your inventory."
+    gone: "&cThat is no longer for sale."
+    no_money: "&cYou do not have enough money."
+    out_of_stock: "&cThere are not that many left."
+    price_changed: "&eThe price went up: check it and buy again."
+    seller_unavailable: "&cThe seller cannot be paid right now. You were not charged."
+    success: "&aPurchase complete."
+  shop_chosen: "&aThis is the one the stall shows."
+  shop_click: "&aClick to show it at the stall"
+  shop_closed: "&cClosed"
+  shop_lines: "&7Things for sale: &f{count}"
+  title: "&8{name}"
+  too_many: "&cYou already have {max} stalls, which is the limit."
+  unavailable: "&cStalls cannot be placed on this server right now."
 talk:
   click: "&aClick to ask"
 trader:
@@ -334,6 +382,7 @@ usage:
     &e/rpgtraders audit player <player> &7someone's trades, in a menu
     &e/rpgtraders audit tx <id>
     &e/rpgtraders setreputation <player> <trader|faction> <points>
+    &e/rpgtraders event <world> <event> [duration|stop]
     &e/rpgtraders admin &7the editor, in a menu
     &e/rpgtraders create <id> &7creates a trader
     &e/rpgtraders edit <id> &7opens it in the editor

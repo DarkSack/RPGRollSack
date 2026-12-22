@@ -1,5 +1,6 @@
 id: farmer
 display-name: "&eGranjero de surco"
+icon: minecraft:wheat
 category: oficio
 level: 1
 dialogue:

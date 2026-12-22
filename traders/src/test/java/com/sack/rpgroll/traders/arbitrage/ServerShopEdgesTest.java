@@ -54,7 +54,10 @@ class ServerShopEdgesTest {
 
     @Test
     void whatCannotBeIdentifiedIsSkipped() throws Exception {
-        assertEquals(List.of(), read("id: a\nitems: [{enchant: x, buy: 4}, {potion: HEALING, buy: 4}]"));
+        assertEquals(List.of(), read("id: a\nitems: [{enchant: x, buy: 4}]"));
+        assertEquals(List.of(shop(Map.of("money:gold", 3.0), "splash_potion:healing", 1),
+                shop(Map.of("money:gold", 6.0), "book:sharpness/3", 1)),
+                read("id: a\nitems: [{potion: HEALING, form: SPLASH_POTION, buy: 4}, {book: SHARPNESS, level: 3, buy: 8}]"));
         assertEquals(List.of(shop(Map.of("money:gold", 3.0), "mueble:silla", 1)),
                 read("id: a\nitems: [{furniture: silla, buy: 4}]"));
     }

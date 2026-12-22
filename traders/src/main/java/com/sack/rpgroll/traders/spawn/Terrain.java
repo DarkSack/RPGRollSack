@@ -27,5 +27,6 @@ public interface Terrain {
 
     int skyLight(int x, int y, int z);
 
+    /** En una de Minecraft, o junto a una construida por un jugador. */
     boolean inStructure(int x, int y, int z, Set<String> ids);
 }

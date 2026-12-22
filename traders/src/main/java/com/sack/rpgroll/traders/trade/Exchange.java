@@ -27,9 +27,16 @@ public final class Exchange {
 
     private static final Logger LOG = Logger.getLogger("RPGRoll-Traders");
 
-    /** @param money lo que paga el jugador; negativo, lo que recibe. 0 = no se llama a la moneda (Economy rechaza mover 0) */
+    /** @param money lo que paga el jugador; negativo, lo que recibe. 0 = no se llama a la moneda (Economy rechaza mover 0)
+     *  @param times cuántas veces el intercambio; costes, resultados y dinero ya son del total */
     public record Deal(UUID player, String trader, String trade, Map<ItemRef, Integer> costs, List<ItemStack> results,
-                       String currency, double money) {
+                       String currency, double money, int times) {
+
+        /** De una sola vez: contratos y sorteos. */
+        public Deal(UUID player, String trader, String trade, Map<ItemRef, Integer> costs, List<ItemStack> results,
+                    String currency, double money) {
+            this(player, trader, trade, costs, results, currency, money, 1);
+        }
     }
 
     private final TradeStore store;
@@ -62,7 +69,7 @@ public final class Exchange {
         long now = clock.millis();
         String description = "traders:" + deal.trader() + ":" + deal.trade() + ":" + tx;
         JournalRow row = new JournalRow(tx, player, deal.trader(), deal.trade(), JournalState.PENDING, new byte[0],
-                codec.encode(deal.results()), deal.currency(), deal.money(), now, now);
+                codec.encode(deal.results()), deal.currency(), deal.money(), deal.times(), now, now);
         store.saveJournal(row);
 
         // 4. Cobrar: primero los ítems (apuntando las pilas exactas), luego el dinero.

@@ -1,0 +1,13 @@
+sweet_bread:
+  name: {es: "Pan dulce", en: "Sweet Bread", pt_BR: "Pão Doce"}
+  fallback: BREAD
+  recipe:
+    station: oven
+    ingredients:
+      - {item: "rpgcooking:proofed_enriched"}
+      - {item: "rpgcooking:refined_sugar"}
+      - {item: "rpgcooking:butter"}
+      - {item: "rpgcooking:cinnamon_powder"}
+    amount: 3
+    duration_ticks: 800
+    utensil: tray

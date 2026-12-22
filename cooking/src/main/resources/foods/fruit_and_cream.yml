@@ -1,0 +1,12 @@
+fruit_and_cream:
+  name: {es: "Fruta con crema", en: "Fruit and Cream", pt_BR: "Fruta com Creme"}
+  fallback: RABBIT_STEW
+  vessel: "minecraft:bowl"
+  recipe:
+    station: prep
+    ingredients:
+      - {tag: fruit, amount: 2}
+      - {item: "rpgcooking:whipped_cream"}
+      - {item: "minecraft:honey_bottle"}
+    amount: 2
+    duration_ticks: 80

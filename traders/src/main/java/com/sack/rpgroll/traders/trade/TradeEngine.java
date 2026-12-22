@@ -2,6 +2,7 @@ package com.sack.rpgroll.traders.trade;
 
 import com.sack.rpgroll.traders.arbitrage.TradeEdges;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
+import com.sack.rpgroll.traders.integration.Moments;
 import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.model.ItemRef;
 import com.sack.rpgroll.traders.model.ItemStackDef;
@@ -16,11 +17,16 @@ import com.sack.rpgroll.traders.reputation.ReputationService;
 import com.sack.rpgroll.traders.reputation.Target;
 import com.sack.rpgroll.traders.stock.StockService;
 
+import org.bukkit.Location;
+import org.bukkit.inventory.ItemStack;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
@@ -39,17 +45,21 @@ public final class TradeEngine {
     private final ReputationService reputation;
     private final BiPredicate<UUID, String> permission;
     private final BiPredicate<UUID, ItemRef> carries;
+    private final BiPredicate<TraderVisit, Location> attends;
+    private final Moments moments;
     private final Logger log;
     private final Set<String> warned = new HashSet<>();
 
     /**
      * @param disabled claves {@code comerciante/intercambio} que cortó la auditoría de arbitraje
      * @param permission ¿tiene el jugador ese permiso?
+     * @param attends    ¿sigue ahí ese comerciante, para quien está en ese sitio?
      */
     public TradeEngine(OfferSchedule schedule, PricingService pricing, StockService stock,
                        Supplier<CurrencyAdapter> currency, ItemFactory items, Supplier<Set<String>> disabled,
                        ReputationService reputation, BiPredicate<UUID, String> permission,
-                       BiPredicate<UUID, ItemRef> carries, Logger log) {
+                       BiPredicate<UUID, ItemRef> carries, BiPredicate<TraderVisit, Location> attends,
+                       Moments moments, Logger log) {
         this.schedule = schedule;
         this.pricing = pricing;
         this.stock = stock;
@@ -59,6 +69,8 @@ public final class TradeEngine {
         this.reputation = reputation;
         this.permission = permission;
         this.carries = carries;
+        this.attends = attends;
+        this.moments = moments;
         this.log = log;
     }
 
@@ -67,7 +79,7 @@ public final class TradeEngine {
         for (TradeDef trade : schedule.trades(visit.trader())) {
             int remaining = stock.remaining(visit, trade, customer.id());
             OptionalDouble price = pricing.price(visit, trade, customer);
-            List<TradeNeed> missing = missing(visit, trade, customer.id());
+            List<TradeNeed> missing = missing(visit, trade, customer);
             if (trade.kind() == TradeKind.UNLOCKABLE && !missing.isEmpty()) {
                 continue;
             }
@@ -94,8 +106,14 @@ public final class TradeEngine {
         return schedule.trades(visit.trader()).contains(trade) && !disabled(visit, trade);
     }
 
+    /** ¿Puede atender a quien está en {@code at}? No, si se fue o el jugador cambió de mundo con el menú abierto. */
+    public boolean attends(TraderVisit visit, Location at) {
+        return attends.test(visit, at);
+    }
+
     /** Lo que le falta al jugador para este intercambio; vacía = puede. Un nivel que no existe le falta a todos. */
-    public List<TradeNeed> missing(TraderVisit visit, TradeDef trade, UUID player) {
+    public List<TradeNeed> missing(TraderVisit visit, TradeDef trade, Customer customer) {
+        UUID player = customer.id();
         TraderDef trader = visit.trader();
         if (reputation.closed(player, trader)) {
             return List.of(new TradeNeed(TradeNeed.Kind.CLOSED, ""));
@@ -114,6 +132,9 @@ public final class TradeEngine {
         }
         if (r.item() != null && (!exists(r.item(), trade, "Nadie puede hacerlo") || !carries.test(player, r.item()))) {
             out.add(new TradeNeed(TradeNeed.Kind.ITEM, r.item().toString()));
+        }
+        if (!r.seasons().isEmpty() && moments.season(customer.at()).filter(r.seasons()::contains).isEmpty()) {
+            out.add(new TradeNeed(TradeNeed.Kind.SEASON, String.join(",", new TreeSet<>(r.seasons()))));
         }
         return out;
     }
@@ -141,6 +162,19 @@ public final class TradeEngine {
                     + otherwise + ".");
         }
         return false;
+    }
+
+    /** Su icono propio; vacío si no lleva o no se puede crear, que se avisa una sola vez. */
+    public Optional<ItemStack> icon(TraderDef trader) {
+        if (trader.icon() == null) {
+            return Optional.empty();
+        }
+        Optional<ItemStack> icon = items.create(trader.icon(), 1);
+        if (icon.isEmpty() && warned.add("icon:" + trader.id())) {
+            log.warning("✘ Comerciante " + trader.id() + ": su icono " + trader.icon() + " no existe (¿falta el módulo o el"
+                    + " id?). Se usa lo primero que ofrece.");
+        }
+        return icon;
     }
 
     /** Tras /rpgtraders reload, volver a avisar de lo que siga roto. */

@@ -216,8 +216,8 @@ public final class ConfirmMenu extends InventoryGUI {
 
     private void back() {
         leave();
-        if (s.reputation().closed(player.getUniqueId(), visit.trader())) {
-            close(); // se volvió hostil con el menú abierto
+        if (s.reputation().closed(player.getUniqueId(), visit.trader()) || !s.engine().attends(visit, player.getLocation())) {
+            close(); // se volvió hostil o se fue con el menú abierto
             return;
         }
         new ShopMenu(player, s, visit, 0).open();

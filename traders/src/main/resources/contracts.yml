@@ -47,6 +47,8 @@ boards:
 #     COOK       sacar del horno, ahumador...        item: baked_potato
 #     EXPLORE    llegar a un sitio (sin amount)      region: ruinas  (de RPGRoll-Quests)
 #                                                    o  world: world, x: 100, y: 70, z: -300, radius: 12
+#     DUNGEON    completar una mazmorra              dungeon: cripta  (de RPGRoll-Dungeons), o any para cualquiera. Cuenta
+#                                                    para los del grupo que estén conectados al completarla.
 #   slot       daily, weekly o special
 #   duration   plazo desde que se acepta: 30m, 24h, 7d. Corre también con el jugador desconectado.
 #   cooldown   opcional: cuánto esperar para aceptar otro de esta plantilla. cooldown: 3d

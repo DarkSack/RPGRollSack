@@ -1,0 +1,8 @@
+# Fondos de los menús de RPGRoll-NPCs, generados con tools/npcs/menus.py.
+id: rpgroll-npcs
+name: rpgroll-npcs
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_npcs
+priority: 25
+description: 'Menús de RPGRoll-NPCs'
