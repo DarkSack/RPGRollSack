@@ -11,6 +11,7 @@ import com.sack.rpgroll.common.resource.ResourceFile;
 import com.sack.rpgroll.common.yaml.YamlLoader;
 import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.traders.arbitrage.ArbitrageAudit;
 import com.sack.rpgroll.traders.arbitrage.Edge;
@@ -147,6 +148,10 @@ public final class TradersPlugin extends JavaPlugin {
     public void onEnable() {
         if (!LicenseGate.verify(this, LicenseIdentity.RESOURCE_ID, LicenseIdentity.PRODUCT_SLUG,
                 LicenseIdentity.VERIFY_TOKEN)) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        if (!LibVersion.atLeast(this, "1.1.15")) {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }

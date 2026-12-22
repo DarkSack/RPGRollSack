@@ -12,7 +12,7 @@ import java.util.zip.GZIPOutputStream;
  * Escritor NBT mínimo (big-endian, comprimido con gzip), lo justo para una plantilla de estructura de Minecraft.
  * Admite {@code Integer} (TAG_Int), {@code String} (TAG_String), {@code Map<String, ?>} (TAG_Compound) y
  * {@code List<?>} (TAG_List, con el tipo de su primer elemento; vacía, TAG_End). Vive en Dungeons y no en la Lib
- * para no exigir una Lib más nueva que la 1.1.14.
+ * porque solo lo usa este módulo.
  */
 public final class NbtWriter {
 

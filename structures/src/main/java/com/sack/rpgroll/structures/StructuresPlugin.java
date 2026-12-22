@@ -6,6 +6,7 @@ import com.sack.rpgroll.common.quick.Things;
 import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.gui.MenuSkin;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.structures.api.StructuresApi;
 import com.sack.rpgroll.structures.api.StructuresApiImpl;
@@ -159,7 +160,7 @@ public class StructuresPlugin extends JavaPlugin {
             return;
         }
 
-        if (!libOk()) {
+        if (!LibVersion.atLeast(this, "1.1.15")) {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -327,31 +328,6 @@ public class StructuresPlugin extends JavaPlugin {
             // Carpeta sin permiso de escritura o jar roto: el plugin sigue sin las de fábrica.
             getLogger().warning("No se pudieron copiar las estructuras de fábrica: " + e.getMessage());
         }
-    }
-
-    /** Structures 1.1.x necesita RPGRoll-Lib 1.1.14 o más (paquete common.structure). */
-    private boolean libOk() {
-        var lib = getServer().getPluginManager().getPlugin("RPGRoll-Lib");
-        String v = lib == null ? "?" : lib.getPluginMeta().getVersion();
-        String[] p = v.split("[.-]");
-        int[] min = {1, 1, 14};
-        for (int i = 0; i < 3; i++) {
-            int n;
-            try {
-                n = i < p.length ? Integer.parseInt(p[i]) : 0;
-            } catch (NumberFormatException e) {
-                n = 0;
-            }
-            if (n != min[i]) {
-                if (n > min[i]) {
-                    return true;
-                }
-                getLogger().severe("RPGRoll-Structures necesita RPGRoll-Lib 1.1.14 o más; hay " + v
-                        + ". Se desactiva.");
-                return false;
-            }
-        }
-        return true;
     }
 
     /**
