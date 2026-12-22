@@ -33,7 +33,7 @@ public final class ConfirmMenu extends InventoryGUI {
 
     @Override
     public void build() {
-        StructuresMenus.fill(inventory);
+        fill(StructuresMenus.filler());
         put(INFO, info);
         put(CONFIRM, StructuresMenus.item(Material.LIME_CONCRETE, plugin.lang().component("menu.confirm.accept"),
                 List.of(plugin.lang().component("menu.confirm.accept-lore"))));

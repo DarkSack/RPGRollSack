@@ -51,14 +51,6 @@ public final class StructuresMenus {
         public MenuSkin skin() {
             return StructuresMenus.skin();
         }
-
-        /** Relleno de este menú (el del skin, o el normal sin pack). */
-        public void fill(Inventory inv) {
-            ItemStack filler = filler();
-            for (int i = 0; i < inv.getSize(); i++) {
-                inv.setItem(i, filler.clone());
-            }
-        }
     }
 
     public static final Layout CENTRO = new Layout("centro", 6, List.of(49, 53),
@@ -224,13 +216,6 @@ public final class StructuresMenus {
         meta.setHideTooltip(true);
         plain.setItemMeta(meta);
         return plain;
-    }
-
-    public static void fill(Inventory inv) {
-        ItemStack filler = filler();
-        for (int i = 0; i < inv.getSize(); i++) {
-            inv.setItem(i, filler.clone());
-        }
     }
 
     /** Un ítem de menú con nombre y lore sin cursiva. Visible: para un botón dibujado, {@link Layout#dress}. */

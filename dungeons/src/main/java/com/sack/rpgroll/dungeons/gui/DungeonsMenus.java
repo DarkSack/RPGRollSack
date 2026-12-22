@@ -22,16 +22,7 @@ public final class DungeonsMenus {
 
     /** {@code configured} es {@code menus.pack}; {@code served}, si SackResourcePack registró el pack del jar. */
     public static void register(String configured, boolean served) {
-        MenuSkin.register(MODULE, MenuSkin.of(pack(configured, served)));
-    }
-
-    /** Sin el paquete el jugador vería «▯» y botones invisibles: {@code auto} se apaga si nadie lo sirve. */
-    static String pack(String configured, boolean served) {
-        String pack = configured == null ? "" : configured.trim();
-        if (pack.equalsIgnoreCase("auto")) {
-            return served ? JAR_PACK : "";
-        }
-        return pack;
+        MenuSkin.register(MODULE, MenuSkin.of(configured, JAR_PACK, served));
     }
 
     static boolean drawn() {

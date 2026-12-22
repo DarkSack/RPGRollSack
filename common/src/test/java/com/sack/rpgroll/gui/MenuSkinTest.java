@@ -21,6 +21,16 @@ class MenuSkinTest {
         assertNull(MenuSkin.OFF.fillerModel());
     }
 
+    /** Sin el paquete el jugador vería «▯» y botones invisibles: auto se apaga si nadie lo sirve. */
+    @Test
+    void autoIsTheJarPackOnlyWhenItIsServed() {
+        assertEquals("rpgroll_prueba:menus", MenuSkin.of(" AUTO ", "rpgroll_prueba:menus", true).pack());
+        assertSame(MenuSkin.OFF, MenuSkin.of("auto", "rpgroll_prueba:menus", false));
+        assertSame(MenuSkin.OFF, MenuSkin.of("", "rpgroll_prueba:menus", true));
+        assertSame(MenuSkin.OFF, MenuSkin.of(null, "rpgroll_prueba:menus", true));
+        assertEquals("sackito:menus", MenuSkin.of(" sackito:menus ", "rpgroll_prueba:menus", false).pack());
+    }
+
     @Test
     void drawnPackBuildsKeys() {
         MenuSkin skin = MenuSkin.of("sackito:menus");

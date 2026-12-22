@@ -81,16 +81,6 @@ class UtilitiesPluginTest {
         return p;
     }
 
-    /** auto = los fondos del jar si su pack se registró en SackResourcePack; si no, cofres normales. */
-    @Test void menusPackAutoUsesTheJarBackgroundsOnlyWithTheirPack() {
-        assertEquals("rpgroll_utilities:menus", UtilitiesPlugin.menusPack("auto", true));
-        assertEquals("rpgroll_utilities:menus", UtilitiesPlugin.menusPack(" AUTO ", true));
-        assertEquals("", UtilitiesPlugin.menusPack("auto", false));
-        assertEquals("", UtilitiesPlugin.menusPack("", true));
-        assertEquals("", UtilitiesPlugin.menusPack(null, true));
-        assertEquals("sackito:menus", UtilitiesPlugin.menusPack("sackito:menus", false));
-    }
-
     @Test void closesOurMenusAndNoOthers() {
         Player none = player();
         Player foreign = player();

@@ -147,7 +147,8 @@ Sack aprobó el arte de las mesas el 2026-12-01 y el de los fondos de los menús
 - Lo decide Sack: un bloque encima de una mesa tapa la parte alta de su modelo.
 - Fuera de Utilities, en RPGRoll-Recipes 1.1.9: su visor no se cierra al desactivar el plugin (C7) y enseña las mesas
   sin su modelo (`RecipeGUI.java:115`).
-- `menus.pack: auto` solo pone los fondos con SackResourcePack; sin él, los menús son cofres normales.
+- `menus.pack: auto` solo pone los fondos a quien tiene cargado el paquete de SackResourcePack; los demás ven cofres
+  normales.
 - La 0.3.0 y la versión del jar están sin decidir: el jar sigue diciendo 0.1.0.
 - En main y en GitHub desde el 2026-12-02 (880f27f7 y 845a988c), con permiso de Sack. Sin jar de venta y sin tienda.
 

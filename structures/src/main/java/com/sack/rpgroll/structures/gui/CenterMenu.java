@@ -47,7 +47,7 @@ public final class CenterMenu extends InventoryGUI {
 
     @Override
     public void build() {
-        StructuresMenus.fill(inventory);
+        fill(StructuresMenus.filler());
         var lang = plugin.lang();
         put(NIVEL, StructuresMenus.tierIcon(plugin, tier));
         put(CATALOGO, StructuresMenus.item(Material.BOOKSHELF, lang.component("menu.center.catalog"),

@@ -109,14 +109,4 @@ class MenuArtTest {
             TradersMenus.register("", false);
         }
     }
-
-    /** Sin el paquete el jugador vería «▯» y botones invisibles: auto se apaga solo. */
-    @Test
-    void autoUsesTheJarPackOnlyWhenItIsServed() {
-        assertEquals("rpgroll_traders:menus", TradersMenus.pack("auto", true));
-        assertEquals("", TradersMenus.pack("auto", false));
-        assertEquals("", TradersMenus.pack("", true));
-        assertEquals("", TradersMenus.pack(null, true));
-        assertEquals("sackito:menus", TradersMenus.pack(" sackito:menus ", false));
-    }
 }

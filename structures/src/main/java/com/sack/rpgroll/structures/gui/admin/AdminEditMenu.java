@@ -199,7 +199,7 @@ public final class AdminEditMenu extends InventoryGUI {
 
     @Override
     public void build() {
-        StructuresMenus.ADMIN_EDITOR.fill(inventory);
+        fill(StructuresMenus.filler());
         var lang = plugin.lang();
         boolean draft = y.getBoolean("draft", false);
         put(INFO, StructuresMenus.icon(plugin, y.getString("icon", ""), y.getString("icon-model", ""),

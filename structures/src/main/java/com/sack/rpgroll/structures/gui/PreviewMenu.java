@@ -55,7 +55,7 @@ public final class PreviewMenu extends InventoryGUI {
 
     @Override
     public void build() {
-        StructuresMenus.VISTA.fill(inventory);
+        fill(StructuresMenus.filler());
         var lang = plugin.lang();
         Optional<PreviewSession> session = plugin.preview().session(player);
         if (session.isEmpty()) {

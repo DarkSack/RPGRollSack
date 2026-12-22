@@ -370,7 +370,7 @@ public class StructuresPlugin extends JavaPlugin {
                 YamlConfiguration.loadConfiguration(new File(getDataFolder(), "performance.yml")),
                 getLogger()::warning);
         YamlConfiguration newGui = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "gui.yml"));
-        MenuSkin newSkin = MenuSkin.of(StructuresSettings.menusPack(getConfig().getString("menus.pack", ""), embeddedPack));
+        MenuSkin newSkin = MenuSkin.of(newSettings.menusPack(), StructuresSettings.JAR_MENUS, embeddedPack);
         lang.reload(newSettings.language());
         settings = newSettings;
         workbench = newWorkbench;
