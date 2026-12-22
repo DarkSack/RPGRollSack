@@ -47,6 +47,7 @@ public final class World {
     public long time = 1000;
     public Heat heat = Heat.HIGH;
     public boolean protectedLand;
+    public Kitchen.Items items = Live::create;
     public StationRepository repository;
     public StationService service;
 
@@ -100,7 +101,7 @@ public final class World {
     public void restart() {
         repository = new StationRepository(new StationCodec<>(this::write, this::read));
         service = new StationService(() -> new Kitchen(content, new Effort(content),
-                new ItemMatcher(Set.of(), ref -> Optional.empty()), Live::create, below -> heat,
+                new ItemMatcher(Set.of(), ref -> Optional.empty()), items, below -> heat,
                 Map.of(Material.COAL, 1600)), repository, displays, (player, block) -> !protectedLand);
         service.load(chunk);
     }

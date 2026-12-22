@@ -33,6 +33,7 @@ public final class Live {
         when(item.clone()).thenAnswer(i -> stack(ref, now[0]));
         when(item.getMaxStackSize()).thenReturn(ref.id().startsWith("knife") || ref.id().endsWith("bucket") ? 1 : 64);
         when(item.isSimilar(any())).thenAnswer(i -> ref.equals(REFS.get(i.<ItemStack>getArgument(0))));
+        when(item.effectiveName()).thenReturn(net.kyori.adventure.text.Component.text(ref.id()));
         when(item.toString()).thenAnswer(i -> now[0] + " " + ref.id());
         REFS.put(item, ref);
         return item;

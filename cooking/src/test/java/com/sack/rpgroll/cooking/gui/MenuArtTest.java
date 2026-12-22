@@ -1,0 +1,100 @@
+package com.sack.rpgroll.cooking.gui;
+
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Los fondos van en el jar (tools/cooking/menus.py) y sus casillas son las de las clases. */
+class MenuArtTest {
+
+    private static final Path ASSETS = Path.of("src/main/resources/resourcepack/assets/rpgroll_cooking");
+    // JSON también es YAML.
+    private static final YamlConfiguration DRAWN = YamlConfiguration.loadConfiguration(new File("src/test/resources/menus.json"));
+
+    private static Set<Integer> range(int from, int to) {
+        return IntStream.rangeClosed(from, to).boxed().collect(Collectors.toSet());
+    }
+
+    private static void assertDrawn(String id, int rows, Set<Integer> content, Set<Integer> buttons, Set<Integer> sockets) {
+        assertEquals(rows, DRAWN.getInt(id + ".rows"), id);
+        assertEquals(content, Set.copyOf(DRAWN.getIntegerList(id + ".content")), id + ": contenido");
+        assertEquals(buttons, Set.copyOf(DRAWN.getIntegerList(id + ".buttons")), id + ": botones");
+        assertEquals(sockets, Set.copyOf(DRAWN.getIntegerList(id + ".sockets")), id + ": huecos");
+    }
+
+    /** Si una casilla cambia en el menú y no en el dibujo, el jugador pulsaría al lado del botón. */
+    @Test
+    void buttonsAreWhereTheyAreDrawn() {
+        Set<Integer> station = range(0, StationMenu.RECIPES - 1);
+        station.addAll(range(StationMenu.OUTPUTS, StationMenu.OUTPUTS + 8));
+        for (String id : StationMenu.IDS.values()) {
+            assertDrawn(id, 6, station, Set.of(StationMenu.TAKE_ALL, StationMenu.CLOSE, StationMenu.BOOK),
+                    Set.of(StationMenu.PREVIOUS, StationMenu.UTENSIL, StationMenu.WATER, StationMenu.MILK, StationMenu.RUNNING,
+                            StationMenu.HEAT, StationMenu.CANCEL, StationMenu.NEXT));
+        }
+        assertDrawn(AmountMenu.ID, 3, Set.of(), Set.of(AmountMenu.ONE, AmountMenu.FOUR, AmountMenu.SIXTEEN, AmountMenu.MAX,
+                AmountMenu.BACK), Set.of(AmountMenu.DISH));
+        assertDrawn(HubMenu.ID, 3, Set.of(), Set.of(HubMenu.BOOK, HubMenu.READY), Set.of(HubMenu.ADMIN));
+        Set<Integer> page = range(0, PagedMenu.PAGE - 1);
+        assertDrawn(BookMenu.ID, 6, page, Set.of(PagedMenu.BACK, BookMenu.READY),
+                Set.of(PagedMenu.PREVIOUS, BookMenu.SECTION, PagedMenu.NEXT));
+        assertDrawn(RecipeMenu.ID, 6, range(RecipeMenu.INGREDIENTS, RecipeMenu.USES + 8), Set.of(RecipeMenu.BACK, RecipeMenu.STEPS),
+                Set.of(RecipeMenu.DISH, RecipeMenu.VESSEL, RecipeMenu.STATION, RecipeMenu.UTENSIL));
+        assertDrawn(StepsMenu.ID, 6, page, Set.of(PagedMenu.BACK), Set.of(PagedMenu.PREVIOUS, StepsMenu.NEXT_STEP, PagedMenu.NEXT));
+        assertDrawn(AdminMenu.ID, 6, page, Set.of(AdminMenu.PROBLEMS, PagedMenu.BACK),
+                Set.of(PagedMenu.PREVIOUS, AdminMenu.SECTION, PagedMenu.NEXT));
+        assertDrawn(ProblemsMenu.ID, 6, page, Set.of(ProblemsMenu.VALIDATE, PagedMenu.BACK), Set.of(PagedMenu.PREVIOUS, PagedMenu.NEXT));
+    }
+
+    @Test
+    void everyMenuHasItsOwnBackground() throws Exception {
+        Set<String> used = new HashSet<>(StationMenu.IDS.values());
+        used.addAll(List.of(AmountMenu.ID, HubMenu.ID, BookMenu.ID, RecipeMenu.ID, StepsMenu.ID, AdminMenu.ID, ProblemsMenu.ID));
+        assertEquals(used, DRAWN.getKeys(false));
+        Map<Integer, String> seen = new HashMap<>();
+        for (String id : used) {
+            assertTrue(Files.exists(ASSETS.resolve("font/menus/" + id + ".json")), id);
+            BufferedImage image = ImageIO.read(ASSETS.resolve("textures/menus/" + id + ".png").toFile());
+            assertEquals(176, image.getWidth(), id);
+            assertEquals(114 + DRAWN.getInt(id + ".rows") * 18, image.getHeight(), id);
+            int[] pixels = image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth());
+            assertNull(seen.put(Arrays.hashCode(pixels), id), id + " repite dibujo");
+        }
+        try (Stream<Path> files = Files.list(ASSETS.resolve("textures/menus"))) {
+            assertEquals(used, files.map(f -> f.getFileName().toString().replace(".png", "")).collect(Collectors.toSet()));
+        }
+        for (String loose : List.of("invisible", CookingMenus.PREVIOUS, CookingMenus.FOLLOWING)) {
+            assertTrue(Files.exists(ASSETS.resolve("items/menus/" + loose + ".json")), loose);
+        }
+        assertTrue(Files.exists(Path.of("src/main/resources/resourcepack/pack.yml")));
+    }
+
+    /** Ningún menú del paquete se queda sin fondo. */
+    @Test
+    void noClassIsForgotten() throws Exception {
+        try (Stream<Path> files = Files.list(Path.of("src/main/java/com/sack/rpgroll/cooking/gui"))) {
+            assertEquals(Set.of("StationMenu", "AmountMenu", "HubMenu", "BookMenu", "RecipeMenu", "StepsMenu", "AdminMenu",
+                            "ProblemsMenu", "PagedMenu", "CookingMenu"),
+                    files.map(f -> f.getFileName().toString().replace(".java", "")).filter(n -> n.endsWith("Menu"))
+                            .collect(Collectors.toSet()));
+        }
+    }
+}

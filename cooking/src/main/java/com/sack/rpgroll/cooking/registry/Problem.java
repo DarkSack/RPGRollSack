@@ -14,6 +14,11 @@ public record Problem(Level level, String where, String key, List<String> args) 
     /** ERROR: la entrada se omite. WARNING: carga, pero conviene mirarlo. */
     public enum Level { ERROR, WARNING }
 
+    /** El archivo entero no se pudo leer. */
+    public boolean unreadable() {
+        return key.equals("yaml");
+    }
+
     public static Problem error(String where, String key, Object... args) {
         return new Problem(Level.ERROR, where, key, List.of(args).stream().map(String::valueOf).toList());
     }

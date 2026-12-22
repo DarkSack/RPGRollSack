@@ -202,7 +202,7 @@ class StationServiceTest {
     void viewersSeeChangesAndTheEnd() {
         Station mill = world.place(StationKind.MILL);
         StationService.Viewer viewer = mock(StationService.Viewer.class);
-        world.service.watch(mill, viewer);
+        world.service.watch(mill, world.player(Live.inventory()), viewer);
         world.service.enqueue(world.player(Live.inventory(Live.stack(WHEAT, 2))), mill, recipe("flour"), 1);
         verify(viewer, org.mockito.Mockito.atLeastOnce()).changed();
         world.service.breakAt(mill, false);

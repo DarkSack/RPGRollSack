@@ -69,6 +69,34 @@ public final class StationLogic {
         return hasUtensil(state, recipe, env) ? Result.OK : Result.NO_UTENSIL;
     }
 
+    /** Lo que le falta a la estación para seguir. */
+    public enum Wait { UTENSIL, WATER, MILK, FUEL, HEAT, SPACE }
+
+    /** Por qué está parada; vacío si cocina o no tiene nada que hacer. */
+    public static <S> Optional<Wait> waiting(StationState<S> state, Env<S> env) {
+        Running<S> running = state.running();
+        if (running != null) {
+            return running.done() >= running.total() ? Optional.of(Wait.SPACE)
+                    : state.kind().burnsFuel() && state.fuel() <= 0 ? Optional.of(Wait.FUEL)
+                    : env.heat().reaches(running.heat()) ? Optional.empty() : Optional.of(Wait.HEAT);
+        }
+        if (state.queue().isEmpty()) {
+            return Optional.empty();
+        }
+        // Sin su receta, el pedido solo espera sitio para devolverse.
+        return env.recipe(state.queue().getFirst().recipe()).map(r -> lacks(state, r, env)).orElse(Optional.of(Wait.SPACE))
+                .or(() -> Optional.of(Wait.SPACE));
+    }
+
+    /** Lo que le falta a esa receta para empezar, sin mirar si su resultado tiene sitio. */
+    private static <S> Optional<Wait> lacks(StationState<S> state, Recipe recipe, Env<S> env) {
+        return Optional.ofNullable(!hasUtensil(state, recipe, env) ? Wait.UTENSIL
+                : state.water() < recipe.water() ? Wait.WATER
+                : state.milk() < recipe.milk() ? Wait.MILK
+                : state.kind().burnsFuel() && state.fuel() <= 0 ? Wait.FUEL
+                : !env.heat().reaches(recipe.heat()) ? Wait.HEAT : null);
+    }
+
     /**
      * Deja pasar {@code ticks}. Avanzar mucho de una vez da lo mismo que hacerlo poco a poco.
      *
@@ -178,8 +206,7 @@ public final class StationLogic {
         }
         Order<S> order = state.queue().getFirst();
         Recipe recipe = env.recipe(order.recipe()).orElse(null);
-        if (recipe == null || state.water() < recipe.water() || state.milk() < recipe.milk() || !env.heat().reaches(recipe.heat())
-                || state.kind().burnsFuel() && state.fuel() <= 0 || !hasUtensil(state, recipe, env)) {
+        if (recipe == null || lacks(state, recipe, env).isPresent()) {
             return false;
         }
         List<S> outputs = new ArrayList<>(env.outputsOf(recipe));

@@ -2,6 +2,7 @@ package com.sack.rpgroll.cooking.station;
 
 import com.sack.rpgroll.cooking.item.CookingItems;
 import com.sack.rpgroll.cooking.model.CookItem;
+import com.sack.rpgroll.cooking.model.Heat;
 import com.sack.rpgroll.cooking.model.ItemRef;
 import com.sack.rpgroll.cooking.model.Recipe;
 import com.sack.rpgroll.cooking.model.StationKind;
@@ -22,8 +23,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
-import java.util.concurrent.CopyOnWriteArraySet;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
 
@@ -41,7 +42,8 @@ public final class StationService {
     static final int MAX_OFFLINE = 144_000;
     public static final int MAX_BATCHES = 16;
     private static final double REACH = 6;
-    private static final int BUCKET = 3;
+    /** Medidas de un cubo; una botella es 1. */
+    public static final int BUCKET = 3;
     /** Con más fuego que esto no se admite más combustible: se gastaría sin que nadie lo vea. */
     private static final int FULL_FUEL = 32_000;
     private static final ItemRef EMPTY_BUCKET = new ItemRef(ItemRef.VANILLA, "bucket");
@@ -61,7 +63,7 @@ public final class StationService {
     private final StationRepository repository;
     private final StationDisplays displays;
     private final BiPredicate<Player, Block> canBreak;
-    private final Map<Station, Set<Viewer>> viewers = new HashMap<>();
+    private final Map<Station, Map<UUID, Viewer>> viewers = new HashMap<>();
 
     public StationService(Supplier<Kitchen> kitchen, StationRepository repository, StationDisplays displays,
             BiPredicate<Player, Block> canBreak) {
@@ -260,6 +262,16 @@ public final class StationService {
         return StationLogic.check(station.state(), recipe, env(station));
     }
 
+    /** Por qué está parada; vacío si cocina o no tiene nada que hacer. */
+    public Optional<StationLogic.Wait> waiting(Station station) {
+        return StationLogic.waiting(station.state(), env(station));
+    }
+
+    /** El calor que recibe de abajo. */
+    public Heat heat(Station station) {
+        return env(station).heat();
+    }
+
     private List<List<ItemStack>> withdraw(PlayerInventory inventory, List<Map<ItemRef, Integer>> chosen) {
         ItemStack[] slots = inventory.getStorageContents();
         List<List<ItemStack>> out = new ArrayList<>();
@@ -440,25 +452,26 @@ public final class StationService {
 
     // ---- menús abiertos
 
-    public void watch(Station station, Viewer viewer) {
-        viewers.computeIfAbsent(station, k -> new CopyOnWriteArraySet<>()).add(viewer);
+    /** Uno por jugador: el último menú que abrió sobre ella. */
+    public void watch(Station station, Player player, Viewer viewer) {
+        viewers.computeIfAbsent(station, k -> new ConcurrentHashMap<>()).put(player.getUniqueId(), viewer);
     }
 
-    public void unwatch(Station station, Viewer viewer) {
-        Set<Viewer> set = viewers.get(station);
-        if (set != null && set.remove(viewer) && set.isEmpty()) {
-            viewers.remove(station);
-        }
+    public void unwatch(Station station, Player player) {
+        viewers.computeIfPresent(station, (k, all) -> {
+            all.remove(player.getUniqueId());
+            return all.isEmpty() ? null : all;
+        });
     }
 
     private void changed(Station station) {
-        viewers.getOrDefault(station, Set.of()).forEach(Viewer::changed);
+        List.copyOf(viewers.getOrDefault(station, Map.of()).values()).forEach(Viewer::changed);
     }
 
     private void gone(Station station) {
-        Set<Viewer> set = viewers.remove(station);
-        if (set != null) {
-            set.forEach(Viewer::gone);
+        Map<UUID, Viewer> all = viewers.remove(station);
+        if (all != null) {
+            all.values().forEach(Viewer::gone);
         }
     }
 }
