@@ -228,6 +228,48 @@ la presa hay dos: `POTION` (`effect`, `duration`, `amplifier`) le pone el efecto
 Los shulkers, los illagers de las mansiones o los piglins de los bastiones no aparecen: ya están en el terreno al
 generarse. Les toca variante con `reasons: [CHUNK_GEN]`, una sola vez y solo en terreno nuevo.
 
+## Un jefe
+
+Un jefe es un archivo de `mobs/` con `attacks:`: golpes que se ven venir. Se clava en el sitio, dibuja la zona con
+partículas y, al acabar el aviso, alcanza a los jugadores que sigan dentro. `mobs/bosses/forest_guardian.yml` es el ejemplo.
+
+```yaml
+attacks:
+  every: 4s              # descanso entre ataques
+  list:
+    pisoton:
+      weight: 10         # cuánto toca; 0 = solo si una fase se lo da
+      cooldown: 7s
+      range: 0-5         # a qué distancia del objetivo lo usa
+      shape: CIRCLE      # CIRCLE, CONE (angle), LINE (width), RING (inner) o MARKS (uno bajo cada jugador, max-marks)
+      at: SELF           # TARGET: alrededor del objetivo
+      size: 5
+      warn: 1.3s         # el aviso; nunca menos de 0,6 s
+      particle: WAX_ON   # las que piden datos (DUST, BLOCK) no se dibujan
+      sound: entity.ravager.roar
+      animation: pisoton
+      start: []          # acciones al empezar el aviso
+      hit: [{type: DAMAGE, amount: 14}, {type: PUSH, strength: 1.1}]   # a cada alcanzado
+      end: []            # una vez, al acabar
+phases:
+  - id: furioso
+    health-threshold-percent: 50
+    invulnerable: 1.5s   # mientras cambia de fase
+    attacks: {every: 2.6s, pisoton: 20}   # otro descanso y otros pesos
+```
+
+Dale al menos un ataque `MARKS` o `at: TARGET` con `range` de 12 o más: es lo que llega a quien se sube a una torre. La
+animación de cada ataque dura el aviso y un poco más para volver, con el golpe justo cuando acaba el aviso.
+
+## Un altar
+
+Un archivo de `encounters/` dice con qué bloques, ofrenda, bioma y hora se llama a un jefe, y cómo es su arena.
+`encounters/forest_guardian.yml` lleva todas las claves explicadas. Dos altares con los mismos bloques tienen que ir en biomas
+distintos. Los jugadores los ven en `/altares`. `/mobadmin encounter start <id>` empieza la pelea donde estás, sin altar ni
+ofrenda; `list` y `stop` las enseñan y las cortan. Se apagan todos con `overhaul.bosses: false`.
+
+`/mobadmin overhaul validate` avisa de lo que falte o esté mal escrito.
+
 ## Un modelo
 
 1. Guarda el `.bbmodel` en `models/` y pon su nombre, sin extensión, en `model.id` de la variante.
@@ -269,7 +311,7 @@ El de un animal se dibuja adulto y se ve a la mitad mientras es cría.
 Un shulker se pega a paredes y techos y su modelo no se da la vuelta: hazlo igual por arriba que por abajo.
 
 Los modelos del plugin se generan con `tools/mobs/creepers.py`, `tools/mobs/camuflaje.py`, `tools/mobs/familias.py`,
-`tools/mobs/fauna.py` y `tools/mobs/originales.py`.
+`tools/mobs/fauna.py`, `tools/mobs/originales.py` y `tools/mobs/jefes.py`. El fondo de `/altares`, con `tools/mobs/menus.py`.
 
 ## Desde otro plugin
 
@@ -278,7 +320,7 @@ Con `depend: [RPGRoll-Mobs]` en tu `plugin.yml`:
 ```java
 @Override
 public void onLoad() {
-    // Copia variants/, traits/, behaviors/, loot-tables/, spawn-rules/ y models/ de tu jar.
+    // Copia variants/, traits/, behaviors/, loot-tables/, spawn-rules/, encounters/ y models/ de tu jar.
     MobsOverhaul.installContent(this);
 }
 

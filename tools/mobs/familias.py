@@ -38,6 +38,21 @@ def mob(name, bones, mats, hitbox, idle, walk, attack, pose=None, density=1.0):
     return creature
 
 
+def lit(creature):
+    """FMM lee light_emission de cada cubo, y el exportador de criaturas no lo escribe: sin esto nada brilla de noche."""
+    plain = creature.bbmodel
+
+    def bbmodel():
+        out = plain()
+        for element, (part, _) in zip(out['elements'], creature.cubes):
+            if part.light:
+                element['light_emission'] = part.light
+        return out
+
+    creature.bbmodel = bbmodel
+    return creature
+
+
 # ============ Nether ============
 
 def blaze(name, mats, head=(), core=()):

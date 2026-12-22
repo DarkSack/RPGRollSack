@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from camuflaje import eyes, fixed
 from creepers import skin, spike, twin
-from familias import mob
+from familias import lit, mob
 from fauna import beast, fur, squid
 from mcmodel import *
 
@@ -441,21 +441,6 @@ def ember_lizard():
         return [cube('thigh', (5.2 * s, 5, z), (3.4, 3, 3.4), 'scale'), cube('shin', (6.6 * s, 2.4, z), (2.2, 3.4, 2.4), 'scale'), cube('foot', (7 * s, 0.6, z - 0.8), (3.2, 1.2, 4), 'plate'), *[cube('claw', (x * s, 0.4, z - 3.1), (0.7, 0.7, 1.2), 'claw') for x in (6, 7, 8)]]
 
     return crawler('ember_lizard', mats, (1.0, 0.9), body, head, jaw, tail, leg, neck=(0, 6.6, -7), hips=(4, 5.4), rows=(-4.4, 4.2), step=0.8, extra=[crest], tracks={'crest': {'scale': wave(5.0, (0.04, 0.14, 0.04), base=(1, 1, 1), times=5)}})
-
-
-def lit(creature):
-    """FMM lee light_emission de cada cubo, y el exportador de criaturas no lo escribe: sin esto nada brilla de noche."""
-    plain = creature.bbmodel
-
-    def bbmodel():
-        out = plain()
-        for element, (part, _) in zip(out['elements'], creature.cubes):
-            if part.light:
-                element['light_emission'] = part.light
-        return out
-
-    creature.bbmodel = bbmodel
-    return creature
 
 
 MODELS = [lit(make()) for make in (
