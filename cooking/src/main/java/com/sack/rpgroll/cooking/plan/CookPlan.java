@@ -75,17 +75,27 @@ public record CookPlan(List<Step> steps, List<Missing> missing) {
 
     /** Cuántas tandas salen con lo que se tiene, sin pasar de {@code max}. */
     public static int batches(Recipe r, Map<ItemRef, Integer> have, int max) {
+        return selections(r, have, max).size();
+    }
+
+    /** Lo mismo, con lo que gastaría cada tanda. */
+    public static List<Map<ItemRef, Integer>> selections(Recipe r, Map<ItemRef, Integer> have, int max) {
         Map<ItemRef, Integer> stock = new HashMap<>(have);
         // Primero lo que solo vale de una forma: así una alternativa no le quita su único ingrediente.
         List<Part> parts = costs(r).stream().sorted(Comparator.comparingInt((Part p) -> p.options().size())).toList();
-        for (int done = 0; done < max; done++) {
+        List<Map<ItemRef, Integer>> out = new ArrayList<>();
+        while (out.size() < max) {
+            Map<ItemRef, Integer> before = new HashMap<>(stock);
             for (Part part : parts) {
                 if (take(stock, part, part.amount()) > 0) {
-                    return done;
+                    return out;
                 }
             }
+            before.replaceAll((ref, n) -> n - stock.get(ref));
+            before.values().removeIf(n -> n == 0);
+            out.add(before);
         }
-        return max;
+        return out;
     }
 
     /** Lo que gasta una tanda del inventario: los ingredientes y un recipiente por unidad. */

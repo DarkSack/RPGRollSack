@@ -54,14 +54,19 @@ public final class StationLogic {
     }
 
     public static <S> Result enqueue(StationState<S> state, Recipe recipe, UUID by, List<List<S>> batches, Env<S> env) {
+        Result result = check(state, recipe, env);
+        if (result == Result.OK) {
+            state.add(new Order<>(recipe.id(), by, batches));
+        }
+        return result;
+    }
+
+    /** Si admitiría un pedido de esa receta. */
+    public static <S> Result check(StationState<S> state, Recipe recipe, Env<S> env) {
         if (state.queue().size() >= StationState.QUEUE) {
             return Result.QUEUE_FULL;
         }
-        if (!hasUtensil(state, recipe, env)) {
-            return Result.NO_UTENSIL;
-        }
-        state.add(new Order<>(recipe.id(), by, batches));
-        return Result.OK;
+        return hasUtensil(state, recipe, env) ? Result.OK : Result.NO_UTENSIL;
     }
 
     /**
@@ -121,6 +126,12 @@ public final class StationLogic {
         }
         putBack(state, order, cancelled.by(), left, env);
         return true;
+    }
+
+    /** Está cocinando de verdad: hay una tanda en marcha y nada la detiene. */
+    public static <S> boolean cooking(StationState<S> state, Heat heat) {
+        return state.running() != null && state.running().done() < state.running().total()
+                && heat.reaches(state.running().heat()) && (!state.kind().burnsFuel() || state.fuel() > 0);
     }
 
     /** Lleva a las salidas el primer pedido si ya no se puede cocinar; dice si cambió algo. */
@@ -189,8 +200,8 @@ public final class StationLogic {
         state.water(state.water() - recipe.water());
         state.milk(state.milk() - recipe.milk());
         state.order(0, order.rest());
-        state.running(new Running<>(recipe.id(), outputs, Math.max(1, (int) Math.ceil(recipe.ticks() / speed)), 0,
-                recipe.heat()));
+        state.running(new Running<>(recipe.id(), order.batches().getFirst(), outputs,
+                Math.max(1, (int) Math.ceil(recipe.ticks() / speed)), 0, recipe.heat()));
         return true;
     }
 
