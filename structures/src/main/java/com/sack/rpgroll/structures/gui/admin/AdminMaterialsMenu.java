@@ -105,7 +105,7 @@ public final class AdminMaterialsMenu extends InventoryGUI {
 
     @Override
     public void build() {
-        StructuresMenus.ADMIN_MATERIALES.fill(inventory);
+        fill(StructuresMenus.filler());
         var lang = plugin.lang();
         put(INFO, StructuresMenus.item(Material.CHEST, lang.component("admin.edit.info", "id", id),
                 List.of(lang.component("admin.edit.materials", "amount", mats.size()))));

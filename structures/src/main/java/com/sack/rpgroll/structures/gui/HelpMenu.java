@@ -48,7 +48,7 @@ public final class HelpMenu extends InventoryGUI {
 
     @Override
     public void build() {
-        StructuresMenus.fill(inventory);
+        fill(StructuresMenus.filler());
         var lang = plugin.lang();
         put(TEXTO, StructuresMenus.item(Material.BOOK, lang.component("help.page-title",
                 "page", String.valueOf(page + 1), "pages", String.valueOf(PAGES)),
