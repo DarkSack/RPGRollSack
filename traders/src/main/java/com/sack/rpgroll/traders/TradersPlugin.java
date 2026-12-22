@@ -43,6 +43,7 @@ import com.sack.rpgroll.traders.gui.HubMenu;
 import com.sack.rpgroll.traders.gui.ReputationMenu;
 import com.sack.rpgroll.traders.gui.ShopDoor;
 import com.sack.rpgroll.traders.gui.ShopMenu;
+import com.sack.rpgroll.traders.gui.StallMenu;
 import com.sack.rpgroll.traders.gui.TradersMenus;
 import com.sack.rpgroll.traders.gui.TradersServices;
 import com.sack.rpgroll.traders.integration.DungeonClears;
@@ -291,7 +292,7 @@ public final class TradersPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(prompts, this);
         services = new TradersServices(registry, engine, schedule, pricing, demand, stock, quotes,
                 transactions, transactions.mailbox(), matcher, items, codec, lang, store, () -> currency, spawns, audit,
-                standing, contractors, own, new ContentEditor(getDataFolder().toPath(), this::contentEdited),
+                standing, contractors, own, stalls, new ContentEditor(getDataFolder().toPath(), this::contentEdited),
                 prompts, task -> getServer().getScheduler().runTask(this, task));
 
         // Economy y Vault registran sus servicios en su propio onEnable: se elige la moneda un tick después.
@@ -328,7 +329,9 @@ public final class TradersPlugin extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new SessionListener(this, services), this);
         ShopDoor door = new ShopDoor(standing, lang, (player, visit) -> new ShopMenu(player, services, visit, 0).open());
-        getServer().getPluginManager().registerEvents(new TraderBodyListener(spawns, door::enter, clock), this);
+        getServer().getPluginManager().registerEvents(new TraderBodyListener(spawns,
+                (player, visit) -> stalls.ofInstance(visit.instance()).ifPresentOrElse(
+                        stall -> StallMenu.enter(player, services, stall), () -> door.enter(player, visit)), clock), this);
         getServer().getPluginManager().registerEvents(
                 new SummonListener(spawns, registry, matcher, door::refuses, lang, clock), this);
         blocks = new BlockListener(services, placed, stalls);

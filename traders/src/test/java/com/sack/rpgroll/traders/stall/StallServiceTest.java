@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.sack.rpgroll.traders.block.PlacedBlocks;
@@ -254,6 +255,31 @@ class StallServiceTest {
         assertTrue(world.entities.isEmpty());
         stalls.tick();
         assertEquals(1, world.entities.size());
+    }
+
+    /** Un menú abierto puede tener el puesto de antes. */
+    @Test
+    void nowIsTheStallAsItIs() {
+        Stall before = put(0);
+        UUID shop = shops.add(ANA, "Panes");
+        stalls.choose(before, shop);
+        assertEquals(shop, stalls.now(before).orElseThrow().shop());
+        stalls.remove(before);
+        put(0); // otro en el mismo sitio
+        assertEquals(Optional.empty(), stalls.now(before));
+    }
+
+    @Test
+    void pickingItUpGivesOneItemAndClearsTheBlock() {
+        Block b = post(0);
+        Stall s = stalls.place(ana, b, 0);
+        stalls.choose(s, shops.add(ANA, "Panes"));
+        assertEquals(Optional.of("puesto_comercial"), stalls.pickUp(s));
+        verify(b).setType(Material.AIR);
+        assertTrue(world.entities.isEmpty());
+        assertEquals(Optional.empty(), placed.at(b));
+        assertEquals(Optional.empty(), stalls.pickUp(s), "ya no está: no da otro");
+        verify(b).setType(Material.AIR);
     }
 
     @Test

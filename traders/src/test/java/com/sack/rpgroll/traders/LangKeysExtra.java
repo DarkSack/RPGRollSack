@@ -2,6 +2,7 @@ package com.sack.rpgroll.traders;
 
 import com.sack.rpgroll.traders.contract.ContractOutcome;
 import com.sack.rpgroll.traders.contract.ContractType;
+import com.sack.rpgroll.traders.stall.Shops;
 import com.sack.rpgroll.traders.storage.ContractState;
 import com.sack.rpgroll.traders.storage.JournalState;
 import com.sack.rpgroll.traders.trade.TradeOutcome;
@@ -30,6 +31,9 @@ final class LangKeysExtra {
         }
         for (ContractType t : ContractType.values()) {
             KEYS.add("enum.ContractType." + t.name());
+        }
+        for (Shops.Result r : Shops.Result.values()) {
+            KEYS.add("stall.result." + r.name().toLowerCase(Locale.ROOT));
         }
         for (JournalState s : JournalState.values()) {
             KEYS.add("enum.JournalState." + s.name());

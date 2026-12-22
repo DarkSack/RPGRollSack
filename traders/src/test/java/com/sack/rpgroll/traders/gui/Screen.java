@@ -13,6 +13,7 @@ import com.sack.rpgroll.traders.item.ItemMatcher;
 import com.sack.rpgroll.traders.item.OwnItems;
 import com.sack.rpgroll.traders.registry.OwnItemSettings;
 import com.sack.rpgroll.traders.spawn.TraderSpawnService;
+import com.sack.rpgroll.traders.stall.StallService;
 import java.util.HashMap;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.PlayerInventory;
@@ -80,6 +81,7 @@ final class Screen {
     /** El inventario del jugador, para los menús que lo miran. */
     final ItemStack[] bag = new ItemStack[36];
     final TraderSpawnService spawns = mock(TraderSpawnService.class);
+    final StallService stalls = mock(StallService.class);
     final ContractService contracts;
     final TradersServices services;
     /** Casilla → material, nombre y líneas de lo que hay en el último menú abierto. */
@@ -103,7 +105,7 @@ final class Screen {
         TradeTransactionService transactions = shop.transactions(money, 0);
         services = new TradersServices(shop.registry, shop.engine(money), shop.schedule, shop.pricing, shop.demand, shop.stock, shop.quotes,
                 transactions, transactions.mailbox(), new ItemMatcher(FakeItems.factory()), FakeItems.factory(), FakeItems.codec(), lang, shop.store, () -> money,
-                spawns, null, shop.reputation, contracts, new OwnItems(() -> own, lang, id -> false, Stacks::blank), editor(data), prompts(),
+                spawns, null, shop.reputation, contracts, new OwnItems(() -> own, lang, id -> false, Stacks::blank), stalls, editor(data), prompts(),
                 Runnable::run);
         when(player.getUniqueId()).thenReturn(ANA);
         Location here = mock(Location.class);

@@ -16,6 +16,7 @@ import static org.mockito.Mockito.when;
 
 import com.sack.rpgroll.traders.block.PlacedBlocks;
 import com.sack.rpgroll.traders.fakes.FakeChunks;
+import com.sack.rpgroll.traders.fakes.FakeShops;
 import com.sack.rpgroll.traders.fakes.Settings;
 import com.sack.rpgroll.traders.fakes.Stacks;
 import com.sack.rpgroll.traders.item.OwnItems;
@@ -63,7 +64,7 @@ class BlockListenerTest {
     final Screen screen = new Screen(BoardMenuTest.YAML);
     final FakeChunks chunks = new FakeChunks();
     final PlacedBlocks placed = new PlacedBlocks();
-    final StallService stalls = mock(StallService.class);
+    final StallService stalls = screen.stalls;
     final BlockListener listener = new BlockListener(screen.services, placed, stalls);
     final Block block = chunks.block(0, 64, 0, Material.LECTERN);
     final Block plain = chunks.block(1, 64, 0, Material.LECTERN);
@@ -282,6 +283,19 @@ class BlockListenerTest {
         verify(stalls).remove(stall);
         verify(chunks.world).dropItemNaturally(any(Location.class),
                 argThat((ItemStack i) -> OwnItems.id(i).equals(Optional.of("puesto"))));
+    }
+
+    @Test
+    void rightClickOnAStallOpensItsShop() {
+        FakeShops shops = new FakeShops();
+        when(stalls.shops()).thenReturn(shops);
+        Stall stall = new Stall(UUID.randomUUID(), new UUID(0, 9), shops.add(new UUID(0, 9), "Panes"), "world", 0, 64, 0, 0);
+        placed.put(block, "puesto");
+        when(stalls.at(block)).thenReturn(Optional.of(stall));
+        verify(use(block, null, EquipmentSlot.OFF_HAND)).setCancelled(true);
+        verify(screen.player, never()).openInventory(any(Inventory.class));
+        verify(use(block, null, EquipmentSlot.HAND)).setCancelled(true);
+        assertInstanceOf(StallMenu.class, screen.current());
     }
 
     /** Es un barril: sin esto se abriría, y las tolvas meterían cosas que nadie puede sacar. */

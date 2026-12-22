@@ -8,6 +8,7 @@ import com.sack.rpgroll.traders.spawn.TraderSpawnService;
 import com.sack.rpgroll.traders.stall.Shops.Shop;
 import com.sack.rpgroll.traders.storage.TradeStore;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -109,9 +110,8 @@ public final class StallService {
 
     /** Falso si el puesto ya no está o la tienda no es de su dueño. */
     public boolean choose(Stall stall, UUID shop) {
-        Stall now = stalls.get(spot(stall));
-        if (now == null || !now.id().equals(stall.id())
-                || shops.get().shop(shop).filter(s -> s.owner().equals(now.owner())).isEmpty()) {
+        Stall now = now(stall).orElse(null);
+        if (now == null || shops.get().shop(shop).filter(s -> s.owner().equals(now.owner())).isEmpty()) {
             return false;
         }
         Stall chosen = now.with(shop);
@@ -121,6 +121,31 @@ public final class StallService {
             attend(chosen, w);
         }
         return true;
+    }
+
+    public Shops shops() {
+        return shops.get();
+    }
+
+    /** Ese mismo puesto como está ahora; vacío si ya no está. */
+    public Optional<Stall> now(Stall stall) {
+        return Optional.ofNullable(stalls.get(spot(stall))).filter(s -> s.id().equals(stall.id()));
+    }
+
+    /** Lo quita del mundo. @return el objeto propio que era; vacío si ya no estaba */
+    public Optional<String> pickUp(Stall stall) {
+        World w = worlds.apply(stall.world());
+        if (w == null || now(stall).isEmpty()) {
+            return Optional.empty();
+        }
+        Block b = w.getBlockAt(stall.x(), stall.y(), stall.z());
+        remove(stall);
+        Optional<String> item = blocks.at(b); // vacío si el bloque ya no era el puesto
+        if (item.isPresent()) {
+            blocks.remove(b);
+            b.setType(Material.AIR);
+        }
+        return item;
     }
 
     /** La tienda de Economy se queda como está. */

@@ -3,6 +3,7 @@ package com.sack.rpgroll.traders.listener;
 import com.sack.rpgroll.traders.block.PlacedBlocks;
 import com.sack.rpgroll.traders.contract.BoardDef;
 import com.sack.rpgroll.traders.gui.BoardMenu;
+import com.sack.rpgroll.traders.gui.StallMenu;
 import com.sack.rpgroll.traders.gui.TradersServices;
 import com.sack.rpgroll.traders.item.OwnItemDef;
 import com.sack.rpgroll.traders.item.OwnItems;
@@ -131,7 +132,11 @@ public final class BlockListener implements Listener {
             return;
         }
         event.setCancelled(true);
-        if (event.getHand() != EquipmentSlot.HAND || def.kind() == OwnKind.POST) {
+        if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+        if (def.kind() == OwnKind.POST) {
+            stalls.at(b).ifPresent(stall -> StallMenu.enter(player, s, stall));
             return;
         }
         BoardDef board = s.contracts().settings().boards().get(def.board());
