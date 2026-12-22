@@ -1,0 +1,81 @@
+package com.sack.rpgroll.cooking.crop;
+
+import java.util.random.RandomGenerator;
+
+/** Las reglas de crecer y cosechar. */
+public final class CropLogic {
+
+    private static final double WRONG_CLIMATE = 0.5;
+    private static final double DRY = 0.6;
+    private static final double BOOST = 1.5;
+    private static final int YIELD = 2;
+
+    private CropLogic() {
+    }
+
+    /** @param wet si la tierra está húmeda; a un árbol le da igual */
+    public static double speed(Crop crop, Climate climate, boolean wet, Soil soil, Plant plant) {
+        return climate(crop, climate) * water(crop, wet) * soil(soil) * (plant.boosted ? BOOST : 1);
+    }
+
+    public static double climate(Crop crop, Climate climate) {
+        return crop.likes(climate) ? 1 : WRONG_CLIMATE;
+    }
+
+    public static double water(Crop crop, boolean wet) {
+        return wet || crop.form() == Crop.Form.TREE ? 1 : DRY;
+    }
+
+    public static double soil(Soil soil) {
+        return switch (soil.level()) {
+            case POOR -> 0.75;
+            case NORMAL -> 1;
+            case RICH -> 1.15;
+            case EXCELLENT -> 1.3;
+        };
+    }
+
+    /** Lo que dura su etapa. */
+    public static int ticks(Crop crop, Plant plant) {
+        return plant.fruit ? crop.fruitTicks() : crop.stageTicks();
+    }
+
+    /**
+     * @param maxStage hasta dónde puede crecer ahora: menos de {@link Crop#RIPE} si algo le quita el sitio
+     * @return si cambió de etapa
+     */
+    public static boolean advance(Plant plant, Crop crop, long elapsed, double speed, int maxStage) {
+        if (plant.ripe()) {
+            return false;
+        }
+        int ticks = ticks(crop, plant);
+        int before = plant.stage;
+        plant.progress += elapsed * speed;
+        while (plant.stage < maxStage && plant.progress >= ticks) {
+            plant.progress -= ticks;
+            plant.stage++;
+        }
+        // Lo que esperó sin sitio no se cobra después.
+        plant.progress = plant.ripe() ? 0 : Math.min(plant.progress, ticks);
+        return plant.stage != before;
+    }
+
+    /** La deja como queda tras cosecharla y dice cuánto dio; 0 si no estaba madura. */
+    public static int harvest(Plant plant, Crop crop, Soil soil, RandomGenerator random) {
+        if (!plant.ripe()) {
+            return 0;
+        }
+        int amount = random.nextInt(crop.min(), crop.max() + 1);
+        if (soil.level() == Soil.Level.EXCELLENT || soil.level() == Soil.Level.RICH && random.nextBoolean()) {
+            amount++;
+        }
+        if (plant.rich) {
+            amount += YIELD;
+        }
+        plant.rich = false;
+        plant.boosted = false;
+        plant.progress = 0;
+        plant.stage = plant.fruit ? Crop.RIPE - 1 : Math.max(0, crop.regrow());
+        return amount;
+    }
+}

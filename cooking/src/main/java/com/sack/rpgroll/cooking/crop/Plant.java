@@ -1,0 +1,33 @@
+package com.sack.rpgroll.cooking.crop;
+
+/** Una planta puesta en el mundo. En un árbol ya crecido, cada fruta es una. */
+public final class Plant {
+
+    public final String crop;
+    public int stage;
+    /** Ticks a velocidad 1 que lleva en su etapa. */
+    public double progress;
+    /** Hora del mundo hasta la que se ha contado. */
+    public long lastTick;
+    /** Es una fruta que cuelga de su árbol. */
+    public boolean fruit;
+    /** Con abono de crecimiento, hasta la próxima cosecha. */
+    public boolean boosted;
+    /** Con abono de rendimiento, hasta la próxima cosecha. */
+    public boolean rich;
+
+    public Plant(String crop, long now) {
+        this.crop = crop;
+        this.lastTick = now;
+    }
+
+    public boolean ripe() {
+        return stage >= Crop.RIPE;
+    }
+
+    @Override
+    public String toString() {
+        return crop + " " + stage + " +" + progress + " @" + lastTick + (fruit ? " fruta" : "") + (boosted ? " crecimiento" : "")
+                + (rich ? " rendimiento" : "");
+    }
+}
