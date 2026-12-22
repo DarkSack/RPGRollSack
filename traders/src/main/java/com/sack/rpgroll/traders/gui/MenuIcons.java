@@ -110,10 +110,10 @@ public final class MenuIcons {
         return ComponentUtils.parse(trader.displayName());
     }
 
-    /** Un comerciante en una lista: se le reconoce por lo primero que ofrece. */
+    /** Un comerciante en una lista: se le reconoce por su icono o por lo primero que ofrece. */
     static ItemStack trader(TradersServices s, TraderDef trader, List<Component> lore) {
-        ItemStack item = Stream.concat(s.registry().tradesOf(trader).stream(), s.registry().poolOf(trader).stream())
-                .findFirst().map(t -> offerItem(s, t)).orElse(null);
+        ItemStack item = s.engine().icon(trader).or(() -> Stream.concat(s.registry().tradesOf(trader).stream(),
+                s.registry().poolOf(trader).stream()).findFirst().map(t -> offerItem(s, t))).orElse(null);
         if (item == null) {
             return icon(Material.PAPER, name(trader), lore);
         }

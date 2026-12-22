@@ -56,6 +56,8 @@ public final class Shop {
     public final DemandService demand = new DemandService(store, clock, () -> settings);
     public final PriceSources prices = new PriceSources(demand);
     public final OfferSchedule schedule = new OfferSchedule(registry, clock, ZoneOffset.UTC);
+    /** Donde avisa el motor. */
+    public final Logger log = Logger.getAnonymousLogger();
     public ReputationSettings reputationSettings = ReputationSettings.bundled();
     public List<ReputationService.Change> levelChanges = new ArrayList<>();
     /** Los que tienen todos los jugadores. */
@@ -149,7 +151,7 @@ public final class Shop {
     public TradeEngine engine(CurrencyAdapter currency, Supplier<Set<String>> disabled) {
         return new TradeEngine(schedule, pricing, stock, () -> currency, FakeItems.factory(), disabled,
                 reputation, (player, permission) -> permissions.contains(permission),
-                (player, item) -> carried.contains(item.toString()), Moments.of(at -> season, world -> Set.of()), Logger.getAnonymousLogger());
+                (player, item) -> carried.contains(item.toString()), Moments.of(at -> season, world -> Set.of()), log);
     }
 
     public TradeTransactionService transactions(CurrencyAdapter currency, double tolerance) {

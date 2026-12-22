@@ -1,5 +1,6 @@
 id: cave_goblin
 display-name: "&2Goblin de veta"
+icon: minecraft:raw_iron
 category: goblin
 faction: gremio_subterraneo
 level: 1

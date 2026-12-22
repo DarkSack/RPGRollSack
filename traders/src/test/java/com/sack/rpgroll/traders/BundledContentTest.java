@@ -208,6 +208,19 @@ class BundledContentTest {
         assertTrue(compared >= 3, "solo se compararon " + compared);
     }
 
+    /** En el catálogo se les distingue de un vistazo. El tendero de los puestos no sale en él. */
+    @Test
+    void everyTraderHasItsOwnIcon() throws Exception {
+        Set<ItemRef> icons = new HashSet<>();
+        for (Path p : files("traders")) {
+            TraderDef t = new TraderParser().parse(yaml(p));
+            if (!t.id().equals("player_stand")) {
+                assertTrue(t.icon() != null, t.id());
+                assertTrue(icons.add(t.icon()), t.id() + " repite " + t.icon());
+            }
+        }
+    }
+
     @Test
     void theGoblinKeepsItsGemsForAcquaintances() {
         TradeDef gems = new Shop().registry.trade("cave_goblin_gems").orElseThrow();

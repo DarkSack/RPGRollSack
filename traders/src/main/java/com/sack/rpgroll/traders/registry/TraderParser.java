@@ -2,6 +2,7 @@ package com.sack.rpgroll.traders.registry;
 
 import com.sack.rpgroll.common.content.ContentParser;
 import com.sack.rpgroll.traders.model.BodyDef;
+import com.sack.rpgroll.traders.model.ItemRef;
 import com.sack.rpgroll.traders.model.TalkDef;
 import com.sack.rpgroll.traders.model.TraderDef;
 import org.bukkit.NamespacedKey;
@@ -45,7 +46,18 @@ public final class TraderParser implements ContentParser<TraderDef> {
                 c.getStringList("trades").stream().map(s -> s.toLowerCase(Locale.ROOT)).toList(),
                 StockParser.rotation(c.getConfigurationSection("rotation"), id), dialogue,
                 body(c, "body", fallback, id), fallback, spawn == null ? null : SpawnParser.parse(id, faction, spawn),
-                optionalId(c, "board"), talk(c, id), biomeBodies(c, id), enabled(c, id));
+                optionalId(c, "board"), talk(c, id), biomeBodies(c, id), enabled(c, id), icon(c, id));
+    }
+
+    private static ItemRef icon(YamlConfiguration c, String id) {
+        if (!c.isSet("icon")) {
+            return null;
+        }
+        try {
+            return ItemRef.parse(c.getString("icon", ""));
+        } catch (IllegalArgumentException e) {
+            throw StockParser.bad(id, "icon", "no vale: " + e.getMessage());
+        }
     }
 
     /** Las preguntas caben en una fila del menú: 7. */

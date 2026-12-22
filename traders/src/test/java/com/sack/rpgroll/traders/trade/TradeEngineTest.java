@@ -130,6 +130,28 @@ class TradeEngineTest {
     static final Target GOBLIN = Target.trader("cave_goblin");
     static final Target GUILD = Target.faction("gremio_subterraneo");
 
+    static TraderDef icon(TraderDef t, String icon) {
+        return new TraderDef(t.id(), t.displayName(), t.category(), t.faction(), t.level(), t.stock(), t.tradeIds(),
+                t.rotation(), t.dialogue(), t.body(), t.fallbackBody(), t.spawn(), t.board(), t.talk(), t.biomeBodies(),
+                t.enabled(), icon == null ? null : ItemRef.parse(icon));
+    }
+
+    @Test
+    void anIconThatDoesNotExistIsWarnedOnce() {
+        List<String> warnings = new java.util.ArrayList<>();
+        shop.log.setUseParentHandlers(false);
+        shop.log.setFilter(r -> !warnings.add(r.getMessage()));
+        TradeEngine engine = shop.engine(new FakeCurrency());
+        assertEquals(org.bukkit.Material.ANVIL, engine.icon(icon(Fixtures.trader("farmer"), "anvil")).orElseThrow().getType());
+        assertTrue(engine.icon(icon(Fixtures.trader("farmer"), null)).isEmpty());
+        assertEquals(List.of(), warnings);
+        TraderDef bad = icon(Fixtures.trader("farmer"), "mueble:no_existe");
+        assertTrue(engine.icon(bad).isEmpty());
+        assertTrue(engine.icon(bad).isEmpty());
+        assertEquals(1, warnings.size(), warnings.toString());
+        assertTrue(warnings.get(0).contains("farmer") && warnings.get(0).contains("mueble:no_existe"), warnings.get(0));
+    }
+
     static Requirement in(String... seasons) {
         return new Requirement(null, null, null, null, java.util.Set.of(seasons));
     }

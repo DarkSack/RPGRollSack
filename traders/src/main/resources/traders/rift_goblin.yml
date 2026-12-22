@@ -1,5 +1,6 @@
 id: rift_goblin
 display-name: "&5Goblin de la grieta"
+icon: minecraft:ender_pearl
 category: goblin
 faction: gremio_subterraneo
 level: 1

@@ -17,9 +17,12 @@ import com.sack.rpgroll.traders.reputation.ReputationService;
 import com.sack.rpgroll.traders.reputation.Target;
 import com.sack.rpgroll.traders.stock.StockService;
 
+import org.bukkit.inventory.ItemStack;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.TreeSet;
@@ -149,6 +152,19 @@ public final class TradeEngine {
                     + otherwise + ".");
         }
         return false;
+    }
+
+    /** Su icono propio; vacío si no lleva o no se puede crear, que se avisa una sola vez. */
+    public Optional<ItemStack> icon(TraderDef trader) {
+        if (trader.icon() == null) {
+            return Optional.empty();
+        }
+        Optional<ItemStack> icon = items.create(trader.icon(), 1);
+        if (icon.isEmpty() && warned.add("icon:" + trader.id())) {
+            log.warning("✘ Comerciante " + trader.id() + ": su icono " + trader.icon() + " no existe (¿falta el módulo o el"
+                    + " id?). Se usa lo primero que ofrece.");
+        }
+        return icon;
     }
 
     /** Tras /rpgtraders reload, volver a avisar de lo que siga roto. */

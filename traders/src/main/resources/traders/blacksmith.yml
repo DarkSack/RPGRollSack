@@ -1,5 +1,6 @@
 id: blacksmith
 display-name: "&7Herrera del yunque"
+icon: minecraft:anvil
 category: oficio
 level: 1
 dialogue:
