@@ -171,7 +171,9 @@ public final class CropListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onFlow(BlockFromToEvent e) {
-        service.pop(e.getToBlock(), true);
+        if (service.pop(e.getToBlock(), true)) {
+            e.setCancelled(true); // el juego ya leyó el hilo y soltaría su cuerda; al quedar el hueco, el agua vuelve a entrar
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -239,8 +241,8 @@ public final class CropListener implements Listener {
     /** Con la reserva de modelos, el bloque de una planta se podría tapar. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent e) {
-        if (service.at(e.getBlock()).isPresent()) {
-            e.setCancelled(true);
+        if (e.getBlockReplacedState().getType() == Material.STRUCTURE_VOID && service.registered(e.getBlock()).isPresent()) {
+            e.setCancelled(true); // aquí el bloque ya es el nuevo
         }
     }
 

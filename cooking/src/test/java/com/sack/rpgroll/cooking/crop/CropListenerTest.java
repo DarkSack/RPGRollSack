@@ -255,10 +255,27 @@ class CropListenerTest {
     @Test
     void nothingIsBuiltOverOne() {
         Block block = g.plant("tomato");
+        block.setType(Material.STONE); // así llega el evento
+        org.bukkit.block.BlockState before = mock(org.bukkit.block.BlockState.class);
+        when(before.getType()).thenReturn(Material.STRUCTURE_VOID);
         BlockPlaceEvent e = mock(BlockPlaceEvent.class);
+        when(e.getBlockReplacedState()).thenReturn(before);
         when(e.getBlock()).thenReturn(block);
         listener.onPlace(e);
         verify(e).setCancelled(true);
+    }
+
+    /** El juego ya leyó el hilo antes de avisar y soltaría su cuerda: esa pasada se anula, y el agua vuelve al hueco. */
+    @Test
+    void waterTakesItWithoutString() {
+        Block block = g.plant("tomato");
+        for (boolean there : new boolean[]{true, false}) {
+            BlockFromToEvent e = mock(BlockFromToEvent.class);
+            when(e.getToBlock()).thenReturn(block);
+            listener.onFlow(e);
+            verify(e, there ? org.mockito.Mockito.times(1) : never()).setCancelled(true);
+            assertEquals(Material.AIR, block.getType());
+        }
     }
 
     @Test

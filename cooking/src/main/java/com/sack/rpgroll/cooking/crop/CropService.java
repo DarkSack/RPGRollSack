@@ -135,8 +135,16 @@ public final class CropService {
 
     // ---- qué hay
 
-    /** La planta de ese bloque, también por su mitad de arriba. */
+    /**
+     * La planta de ese bloque, también por su mitad de arriba. Si algo quitó su bloque sin avisar, como WorldEdit, ya no cuenta;
+     * el registro se limpia en la siguiente vuelta.
+     */
     public Optional<Spot> at(Block block) {
+        return registered(block).filter(spot -> skin.carries(spot.block()));
+    }
+
+    /** Lo mismo, aunque su bloque ya sea otro. */
+    Optional<Spot> registered(Block block) {
         Field field = repository.get(block.getChunk());
         if (field == null) {
             return Optional.empty();

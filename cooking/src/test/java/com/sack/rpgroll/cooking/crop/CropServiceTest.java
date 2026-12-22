@@ -127,6 +127,20 @@ class CropServiceTest {
         assertTrue(g.world.saved.isEmpty(), "un campo vacío no deja rastro");
     }
 
+    /** WorldEdit o un comando la quitan sin avisar: el siguiente clic no puede caer en una planta que ya no está. */
+    @Test
+    void clearedLandCanBeSownAtOnce() {
+        Block block = g.plant("tomato");
+        g.run(4 * 4800 + 200);
+        block.setType(Material.AIR);
+        assertTrue(g.service.at(block).isEmpty());
+        assertFalse(g.service.harvest(g.player, block));
+        assertEquals(Result.OK, g.sow("onion", 4, 4));
+        assertEquals("onion", g.at(block).crop);
+        g.run(200);
+        assertEquals("onion", g.at(block).crop);
+    }
+
     @Test
     void darkStopsIt() {
         Block block = g.plant("tomato");
