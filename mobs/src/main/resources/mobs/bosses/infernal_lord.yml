@@ -42,7 +42,7 @@ attacks:
     fire_lance:         # línea larga y estrecha: hazte a un lado
       weight: 11
       cooldown: 6s
-      range: 3-18
+      range: 0-18
       when: {far: 2, still: 2, healing: 2.5, unreachable: 0}
       then: leap
       shape: LINE
@@ -97,7 +97,7 @@ attacks:
     leap:               # salta y cae donde estabas: sal del círculo
       weight: 10
       cooldown: 10s
-      range: 2-16
+      range: 0-16
       when: {far: 2.5, close: 0.6, healing: 2, unreachable: 2}
       then: shockwave
       shape: CIRCLE

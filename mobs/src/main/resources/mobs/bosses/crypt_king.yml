@@ -53,7 +53,7 @@ attacks:
       sound: item.trident.riptide_1
       animation: lunge
       hit:
-        - {type: DAMAGE, amount: 22}
+        - {type: DAMAGE, amount: 20}
         - {type: PUSH, strength: 1.2}
       end:              # y avanza con ella
         - {type: LEAP, strength: 1.1, vertical: 0.15}
@@ -72,7 +72,7 @@ attacks:
       sound: item.armor.equip_netherite
       animation: slash
       hit:
-        - {type: DAMAGE, amount: 18}
+        - {type: DAMAGE, amount: 16}
         - {type: PUSH, strength: 0.9}
       end:
         - {type: SOUND, sound: ENTITY_PLAYER_ATTACK_SWEEP, volume: 1.5, pitch: 0.6}
@@ -104,7 +104,7 @@ attacks:
       sound: block.sculk_shrieker.shriek
       animation: grave
       hit:
-        - {type: DAMAGE, amount: 17}
+        - {type: DAMAGE, amount: 15}
         - {type: POTION, effect: SLOWNESS, duration: 50, amplifier: 2}
         - {type: POTION, effect: DARKNESS, duration: 60, amplifier: 0}
       end:
