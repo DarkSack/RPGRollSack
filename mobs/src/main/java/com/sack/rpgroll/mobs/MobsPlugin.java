@@ -178,7 +178,10 @@ public class MobsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(
                 new com.sack.rpgroll.mobs.size.RandomSizeListener(this, () -> randomSize, this::keepsSize), this);
 
-        MobAITask aiTask = new MobAITask(engine, instanceService, regionManager, mobManager);
+        MobAITask aiTask = new MobAITask(engine, instanceService, regionManager, mobManager,
+                new com.sack.rpgroll.mobs.attack.AttackRunner(actionRegistry,
+                        (task, delay) -> getServer().getScheduler().runTaskLater(this, task, delay),
+                        System::currentTimeMillis, Math::random));
         getServer().getScheduler().runTaskTimer(this, aiTask, AI_TICK_INTERVAL, AI_TICK_INTERVAL);
 
         MobAdminCommand adminCommand = new MobAdminCommand(mobManager, engine, statRegistry, chatPromptManager, this);

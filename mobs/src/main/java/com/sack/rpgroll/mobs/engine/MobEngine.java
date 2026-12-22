@@ -74,6 +74,9 @@ public class MobEngine {
     private final Map<UUID, ActiveMobState> activeMobs = new HashMap<>();
     private final Map<UUID, BossBar> bossBars = new HashMap<>();
 
+    /** Quiénes pelean con esa criatura; {@code null} = no está en una arena. */
+    private java.util.function.Function<LivingEntity, java.util.Collection<Player>> arena = mob -> null;
+
     public MobEngine(
             Plugin plugin,
             MobManager mobManager,
@@ -88,6 +91,15 @@ public class MobEngine {
         this.actionRegistry = actionRegistry;
         this.conditionEvaluator = conditionEvaluator;
         this.rarityResolver = rarityResolver;
+    }
+
+    public void arena(java.util.function.Function<LivingEntity, java.util.Collection<Player>> arena) {
+        this.arena = arena;
+    }
+
+    /** Los únicos a los que puede perseguir y alcanzar, o {@code null} si no pelea en una arena. */
+    public java.util.Collection<Player> arenaPlayers(LivingEntity mob) {
+        return arena.apply(mob);
     }
 
     public Map<UUID, ActiveMobState> getActiveMobs() {
@@ -253,6 +265,7 @@ public class MobEngine {
 
         actionRegistry.executeAll(definition.actionsFor(MobTrigger.SPAWN),
                 new MobActionContext(entity, definition, null));
+        say(entity, Dialogues.lines(definition, MobTrigger.SPAWN));
 
         Bukkit.getPluginManager().callEvent(new MobSpawnEvent(entity, definition));
 
@@ -523,15 +536,14 @@ public class MobEngine {
         state.setPhaseIndex(newIndex);
         instanceService.setPhaseIndex(entity, newIndex);
         state.addSkills(phase.skills());
+        state.enterPhase(phase);
         applyPhaseStats(entity, state, phase);
 
         if (phase.bossBarTitle() != null || phase.bossBarColor() != null) {
             updateBossBarOverride(entity, phase);
         }
 
-        if (phase.dialogueLine() != null) {
-            broadcastNearby(entity, phase.dialogueLine());
-        }
+        say(entity, Dialogues.lines(definition, phase));
 
         actionRegistry.executeAll(definition.actionsFor(MobTrigger.PHASE_CHANGE),
                 new MobActionContext(entity, definition, attacker));
@@ -582,6 +594,12 @@ public class MobEngine {
         };
     }
 
+    private void say(LivingEntity entity, List<String> lines) {
+        if (!lines.isEmpty()) {
+            broadcastNearby(entity, lines.get(ThreadLocalRandom.current().nextInt(lines.size())));
+        }
+    }
+
     private void broadcastNearby(LivingEntity entity, String text) {
 
         Component message = Component.text().color(NamedTextColor.GOLD)
@@ -630,6 +648,7 @@ public class MobEngine {
 
         actionRegistry.executeAll(definition.actionsFor(MobTrigger.DEATH),
                 new MobActionContext(entity, definition, killer));
+        say(entity, Dialogues.lines(definition, MobTrigger.DEATH));
 
         if (state != null) {
             rollLoot(definition, state, killer);

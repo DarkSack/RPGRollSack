@@ -1,5 +1,6 @@
 package com.sack.rpgroll.mobs.listener;
 
+import com.sack.rpgroll.mobs.attack.AttackRunner;
 import com.sack.rpgroll.mobs.core.MobDefinition;
 import com.sack.rpgroll.mobs.core.MobManager;
 import com.sack.rpgroll.mobs.core.MobTrigger;
@@ -48,13 +49,15 @@ public class MobAITask implements Runnable {
     private final MobInstanceService instanceService;
     private final MobRegionManager regionManager;
     private final MobManager mobManager;
+    private final AttackRunner attacks;
 
     public MobAITask(MobEngine engine, MobInstanceService instanceService, MobRegionManager regionManager,
-            MobManager mobManager) {
+            MobManager mobManager, AttackRunner attacks) {
         this.engine = engine;
         this.instanceService = instanceService;
         this.regionManager = regionManager;
         this.mobManager = mobManager;
+        this.attacks = attacks;
     }
 
     /** Instantáneas por mundo de esta pasada (M06): todos los jugadores y solo los objetivos válidos. */
@@ -224,6 +227,14 @@ public class MobAITask implements Runnable {
 
         bukkitMob.setTarget(target);
 
+        if (attacks.tick(mob, definition, state, target, () -> {
+            var arena = engine.arenaPlayers(mob);
+            return arena != null ? arena : mob.getWorld().getPlayers();
+        })) {
+            bukkitMob.getPathfinder().stopPathfinding();
+            return true;
+        }
+
         double distanceSquared = mob.getLocation().distanceSquared(target.getLocation());
 
         if (distanceSquared <= MELEE_RANGE * MELEE_RANGE) {
@@ -351,6 +362,13 @@ public class MobAITask implements Runnable {
 
         double range = definition.ai().aggroRange();
         Location at = mob.getLocation();
+        var arena = engine.arenaPlayers(mob);
+        if (arena != null) {
+            return arena.stream().filter(player -> AttackRunner.fights(player)
+                            && player.getWorld().equals(mob.getWorld()))
+                    .min(java.util.Comparator.comparingDouble(player -> player.getLocation().distanceSquared(at)))
+                    .orElse(null);
+        }
 
         return targets(mob.getWorld()).nearest(at.getX(), at.getY(), at.getZ(), range)
                 .map(Bukkit::getPlayer)

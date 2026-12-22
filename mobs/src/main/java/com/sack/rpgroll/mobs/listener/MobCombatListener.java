@@ -59,6 +59,13 @@ public class MobCombatListener implements Listener {
             return;
         }
 
+        if (event.getCause() != EntityDamageEvent.DamageCause.KILL
+                && event.getCause() != EntityDamageEvent.DamageCause.VOID
+                && engine.getState(victim.getUniqueId()).filter(ActiveMobState::invulnerable).isPresent()) {
+            event.setCancelled(true);
+            return;
+        }
+
         if (engine.rollDodge(definition)) {
             event.setCancelled(true);
             return;
@@ -100,6 +107,10 @@ public class MobCombatListener implements Listener {
         }
 
         ActiveMobState state = engine.getState(attacker.getUniqueId()).orElse(null);
+        if (state != null && state.attacking() && !(event.getDamager() instanceof Projectile)) {
+            event.setCancelled(true);
+            return;
+        }
 
         if (definition.stat("damage") <= 0) {
             double phase = state == null ? 1.0 : state.statMultiplier("damage");
