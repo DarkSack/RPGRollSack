@@ -278,6 +278,74 @@ class CropListenerTest {
         }
     }
 
+    /** Copiado con WorldEdit o devuelto al deshacer: el bloque está, pero no hay planta. Se quita sin soltar nada. */
+    @Test
+    void leftoverBlockGivesNothing() {
+        BlockFace west = BlockFace.WEST;
+        List<Consumer<Block>> ways = List.of(
+                b -> listener.onFlow(new BlockFromToEvent(b.getRelative(west), b)),
+                b -> listener.onPistonExtend(new BlockPistonExtendEvent(b.getRelative(west), List.of(b), BlockFace.EAST)),
+                b -> assertTrue(exploded(b).isEmpty()),
+                b -> {
+                    BlockBreakEvent e = mock(BlockBreakEvent.class);
+                    when(e.getBlock()).thenReturn(b);
+                    when(e.getPlayer()).thenReturn(g.player);
+                    listener.onBreak(e);
+                    verify(e).setCancelled(true);
+                });
+        for (Consumer<Block> way : ways) {
+            Block block = g.world.block(9, 64, 9);
+            block.setType(Material.TRIPWIRE);
+            way.accept(block);
+            assertEquals(Material.AIR, block.getType());
+        }
+        Block block = g.world.block(9, 64, 9);
+        block.setType(Material.TRIPWIRE);
+        BlockDestroyEvent e = mock(BlockDestroyEvent.class);
+        when(e.getBlock()).thenReturn(block);
+        listener.onDestroy(e);
+        verify(e).setWillDrop(false);
+        assertTrue(g.world.dropped.isEmpty());
+    }
+
+    /** En un chunk que no se entiende no se toca nada. */
+    @Test
+    void lockedChunkKeepsItsBlocks() {
+        Block block = g.plant("tomato");
+        g.world.saved.replaceAll((k, v) -> new byte[]{9, 9, 9});
+        g.service.load(g.world.chunk);
+        BlockFromToEvent flow = new BlockFromToEvent(block.getRelative(BlockFace.WEST), block);
+        listener.onFlow(flow);
+        assertTrue(flow.isCancelled());
+        BlockPistonExtendEvent push = new BlockPistonExtendEvent(block.getRelative(BlockFace.WEST), List.of(block), BlockFace.EAST);
+        listener.onPistonExtend(push);
+        assertTrue(push.isCancelled());
+        assertTrue(exploded(block).isEmpty(), "la explosión no la rompe");
+        BlockDestroyEvent e = mock(BlockDestroyEvent.class);
+        when(e.getBlock()).thenReturn(block);
+        listener.onDestroy(e);
+        verify(e).setCancelled(true);
+        assertEquals(Material.TRIPWIRE, block.getType());
+    }
+
+    private List<Block> exploded(Block block) {
+        List<Block> hit = new ArrayList<>(List.of(block));
+        EntityExplodeEvent e = mock(EntityExplodeEvent.class);
+        when(e.blockList()).thenReturn(hit);
+        when(e.getExplosionResult()).thenReturn(ExplosionResult.DESTROY);
+        listener.onEntityExplode(e);
+        return hit;
+    }
+
+    @Test
+    void adventureOnlyLooks() {
+        Block block = ripe("tomato");
+        when(g.player.getGameMode()).thenReturn(GameMode.ADVENTURE);
+        verify(click(block, BlockFace.UP, null)).setCancelled(true);
+        assertEquals(0, g.bag("tomato"));
+        assertEquals(List.of(), opened);
+    }
+
     @Test
     void grassGivesSeeds() {
         Block grass = g.world.block(7, 64, 7);

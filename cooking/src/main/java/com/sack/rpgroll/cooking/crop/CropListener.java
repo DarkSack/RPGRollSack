@@ -25,6 +25,7 @@ import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockFadeEvent;
 import org.bukkit.event.block.BlockFromToEvent;
 import org.bukkit.event.block.BlockPhysicsEvent;
+import org.bukkit.event.block.BlockPistonEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
@@ -87,6 +88,9 @@ public final class CropListener implements Listener {
             return;
         }
         boolean food = CropService.foodOf(e.getItem()) != null;
+        if (player.getGameMode() == GameMode.ADVENTURE && (spot.ready() || food)) {
+            return; // como con los bloques: mirar sí, tocar no
+        }
         if ((spot.ready() || food) && !service.allowed(player, spot.block())) {
             lang.send(player, "crop.denied");
         } else if (spot.ready()) {
@@ -124,8 +128,17 @@ public final class CropListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent e) {
         Optional<CropService.Spot> spot = service.at(e.getBlock());
-        if (Protection.testing() || spot.isEmpty()) {
+        if (Protection.testing()) {
             return; // una rotura de prueba solo pregunta por el terreno
+        }
+        if (spot.isEmpty()) {
+            if (service.leftover(e.getBlock())) {
+                e.setCancelled(true);
+                if (!(e instanceof MachineBreakEvent) && service.allowed(e.getPlayer(), e.getBlock())) {
+                    service.brush(e.getBlock());
+                }
+            }
+            return;
         }
         e.setCancelled(true);
         if (e instanceof MachineBreakEvent) {
@@ -171,7 +184,7 @@ public final class CropListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onFlow(BlockFromToEvent e) {
-        if (service.pop(e.getToBlock(), true)) {
+        if (service.pop(e.getToBlock(), true) || service.brush(e.getToBlock())) {
             e.setCancelled(true); // el juego ya leyó el hilo y soltaría su cuerda; al quedar el hueco, el agua vuelve a entrar
         }
     }
@@ -191,18 +204,34 @@ public final class CropListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPistonExtend(BlockPistonExtendEvent e) {
-        List.copyOf(e.getBlocks()).forEach(b -> service.pop(b, true));
-        service.pop(e.getBlock().getRelative(e.getDirection()), true);
+        if (push(e, e.getBlocks())) {
+            service.pop(e.getBlock().getRelative(e.getDirection()), true);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPistonRetract(BlockPistonRetractEvent e) {
-        List.copyOf(e.getBlocks()).forEach(b -> service.pop(b, true));
+        push(e, e.getBlocks());
+    }
+
+    private boolean push(BlockPistonEvent e, List<Block> blocks) {
+        if (blocks.stream().anyMatch(b -> service.leftover(b) && service.locked(b))) {
+            e.setCancelled(true);
+            return false;
+        }
+        List.copyOf(blocks).forEach(b -> {
+            if (!service.pop(b, true)) {
+                service.brush(b);
+            }
+        });
+        return true;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBurn(BlockBurnEvent e) {
-        service.pop(e.getBlock(), true);
+        if (!service.pop(e.getBlock(), true) && service.leftover(e.getBlock()) && service.locked(e.getBlock())) {
+            e.setCancelled(true);
+        }
     }
 
     /** Cualquier otra forma en que el juego lo rompa por su cuenta. */
@@ -211,6 +240,9 @@ public final class CropListener implements Listener {
         if (service.at(e.getBlock()).isPresent()) {
             e.setWillDrop(false);
             service.pop(e.getBlock(), true);
+        } else if (service.leftover(e.getBlock())) {
+            e.setWillDrop(false);
+            e.setCancelled(service.locked(e.getBlock()));
         }
     }
 
@@ -226,7 +258,7 @@ public final class CropListener implements Listener {
 
     private void explode(ExplosionResult result, List<Block> blocks) {
         if (result == ExplosionResult.DESTROY || result == ExplosionResult.DESTROY_WITH_DECAY) {
-            blocks.removeIf(b -> service.pop(b, true));
+            blocks.removeIf(b -> service.pop(b, true) || service.brush(b));
         }
     }
 

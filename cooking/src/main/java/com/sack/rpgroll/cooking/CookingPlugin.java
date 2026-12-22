@@ -144,7 +144,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                     .replaceAll("&[0-9a-f]", "")));
             getServer().getPluginManager().registerEvents(new StationListener(stations, lang,
                     (player, station) -> new StationMenu(player, services, station).open(),
-                    canPlace, opens), this);
+                    canPlace, opens, block -> crops.at(block).isPresent()), this);
             getServer().getPluginManager().registerEvents(new CropListener(crops, lang,
                     (player, block) -> new PlantMenu(player, services, block).open(), opens), this);
             started = true;

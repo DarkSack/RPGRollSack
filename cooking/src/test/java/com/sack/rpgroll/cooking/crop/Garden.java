@@ -28,6 +28,8 @@ public final class Garden {
     final PlayerInventory inventory = Live.inventory(bag);
     final Player player;
     final Map<Block, String> looks = new HashMap<>();
+    /** Un bloque que falla al mirarlo. */
+    Block broken;
     public Climate climate = new Climate(Heat.TEMPERATE, Damp.NORMAL);
     public boolean wet = true;
     boolean lit = true;
@@ -71,12 +73,20 @@ public final class Garden {
 
         @Override
         public boolean shows(Block block, String look) {
+            if (block.equals(broken)) {
+                throw new IllegalStateException("prueba");
+            }
             return look.equals(looks.get(block));
         }
 
         @Override
         public boolean carries(Block block) {
             return block.getType() == Material.TRIPWIRE;
+        }
+
+        @Override
+        public boolean onlyOurs(Block block) {
+            return carries(block);
         }
 
         @Override

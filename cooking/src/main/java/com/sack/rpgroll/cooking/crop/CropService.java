@@ -108,7 +108,7 @@ public final class CropService {
     private final Set<Chunk> queued = new HashSet<>();
     private final Set<Block> touched = new HashSet<>();
     /** Los que ya se avisó que fallan. */
-    private final Set<Chunk> failed = new HashSet<>();
+    private final Set<Block> failed = new HashSet<>();
     private long clock;
 
     public CropService(Supplier<Kitchen> kitchen, CropRepository repository, CropSkin skin, Ground ground,
@@ -163,8 +163,35 @@ public final class CropService {
                 : field.soils.getOrDefault(Cell.of(block.getRelative(BlockFace.DOWN)), Soil.FRESH));
     }
 
+    /** Null si ya no está en los YAML, o si es la fruta de uno que dejó de ser árbol. */
     private Crop crop(Plant plant) {
-        return kitchen().content().crop(plant.crop).orElse(null);
+        return kitchen().content().crop(plant.crop).filter(c -> !plant.fruit || c.form() == Crop.Form.TREE).orElse(null);
+    }
+
+    /** El bloque de una planta que no está registrada: copiado con WorldEdit, devuelto al deshacer o de un chunk bloqueado. */
+    public boolean leftover(Block block) {
+        return skin.onlyOurs(block) && registered(block).isEmpty();
+    }
+
+    /** Si no se entienden los datos de su chunk: ahí no se toca nada. */
+    public boolean locked(Block block) {
+        Field field = repository.get(block.getChunk());
+        return field != null && field.locked;
+    }
+
+    /**
+     * Quita un resto sin soltar nada, que el juego lo tomaría por hilo. En un chunk bloqueado lo deja.
+     *
+     * @return si era un resto
+     */
+    public boolean brush(Block block) {
+        if (!leftover(block)) {
+            return false;
+        }
+        if (!locked(block)) {
+            skin.clear(block);
+        }
+        return true;
     }
 
     private static boolean tall(Crop crop, Plant plant) {
@@ -209,6 +236,11 @@ public final class CropService {
         }
         if (field.plants.size() >= settings.get().perChunk()) {
             return Result.FULL;
+        }
+        Plant old = field.plants.get(Cell.of(block)); // sin su bloque, que si no no se llega aquí
+        Block top = block.getRelative(BlockFace.UP);
+        if (old != null && tall(crop(old), old) && skin.carries(top)) {
+            skin.clear(top);
         }
         put(block, new Plant(crop.id(), now(block)));
         repository.save(block.getChunk());
@@ -421,7 +453,7 @@ public final class CropService {
         if (!touched.isEmpty()) {
             List<Block> now = List.copyOf(touched);
             touched.clear();
-            now.forEach(block -> at(block).ifPresent(this::repair));
+            now.forEach(block -> guarded(block, () -> at(block).ifPresent(this::repair)));
         }
         long end = System.nanoTime() + BUDGET_NANOS;
         while (!turns.isEmpty() && turns.peek().due() <= clock && System.nanoTime() < end) {
@@ -431,27 +463,34 @@ public final class CropService {
             if (field == null || field.locked) {
                 continue;
             }
-            try {
-                sweep(chunk, field);
-            } catch (RuntimeException e) {
-                if (failed.add(chunk)) {
-                    LOG.log(Level.SEVERE, "Fallan los cultivos del chunk " + chunk.getX() + " " + chunk.getZ(), e);
-                }
-            }
+            sweep(chunk, field);
             if (repository.get(chunk) != null) {
                 enqueue(chunk, clock + PERIOD, false);
             }
         }
     }
 
-    private void sweep(Chunk chunk, Field field) {
-        boolean changed = false;
-        for (Map.Entry<Cell, Plant> e : List.copyOf(field.plants.entrySet())) {
-            if (field.plants.get(e.getKey()) == e.getValue()) { // un árbol que crece quita su brote
-                changed |= grow(spot(field, block(chunk, e.getKey()), e.getValue()));
+    /** Una planta que falla no para a las demás, y se avisa una vez. */
+    private void guarded(Block block, Runnable work) {
+        try {
+            work.run();
+        } catch (RuntimeException e) {
+            if (failed.add(block)) {
+                LOG.log(Level.SEVERE, "Falla el cultivo de " + block.getX() + " " + block.getY() + " " + block.getZ() + " en "
+                        + block.getWorld().getName() + " (" + registered(block).map(s -> s.plant().crop).orElse("?") + ")", e);
             }
         }
-        if (changed) {
+    }
+
+    private void sweep(Chunk chunk, Field field) {
+        boolean[] changed = {false};
+        for (Map.Entry<Cell, Plant> e : List.copyOf(field.plants.entrySet())) {
+            if (field.plants.get(e.getKey()) == e.getValue()) { // un árbol que crece quita su brote
+                Block block = block(chunk, e.getKey());
+                guarded(block, () -> changed[0] |= grow(spot(field, block, e.getValue())));
+            }
+        }
+        if (changed[0]) {
             repository.save(chunk);
         }
     }

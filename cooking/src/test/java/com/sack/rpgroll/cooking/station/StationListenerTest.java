@@ -40,7 +40,8 @@ class StationListenerTest {
     private final LangManager lang = mock(LangManager.class);
     private final List<Station> opened = new ArrayList<>();
     private final StationListener listener = new StationListener(world.service, lang, (p, s) -> opened.add(s),
-            (player, block, item) -> !world.protectedLand, block -> block.getType() == Material.CHEST);
+            (player, block, item) -> !world.protectedLand, block -> block.getType() == Material.CHEST,
+            block -> block.getType() == Material.TRIPWIRE);
 
     private PlayerInteractEvent click(Player player, Block block, BlockFace face, ItemStack hand) {
         PlayerInteractEvent e = mock(PlayerInteractEvent.class);
@@ -58,6 +59,22 @@ class StationListenerTest {
         Player player = world.player(Live.inventory(null, null, null));
         when(player.getGameMode()).thenReturn(GameMode.SURVIVAL);
         return player;
+    }
+
+    /** El cultivo se atiende en su clase: ni se tapa ni se gasta la estación. */
+    @Test
+    void notOverACrop() {
+        Block soil = world.block(0, 63, 0);
+        Block plant = world.block(0, 64, 0);
+        plant.setType(Material.TRIPWIRE);
+        when(plant.isReplaceable()).thenReturn(true);
+        ItemStack hand = Live.stack(own("mill"), 2);
+        for (Block clicked : List.of(soil, plant)) {
+            PlayerInteractEvent e = click(player(), clicked, BlockFace.UP, hand);
+            verify(e, never()).setCancelled(true);
+        }
+        assertEquals(Material.TRIPWIRE, plant.getType());
+        assertEquals(2, hand.getAmount());
     }
 
     @Test

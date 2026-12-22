@@ -50,15 +50,20 @@ public final class StationListener implements Listener {
     private final BiConsumer<Player, Station> open;
     private final PlaceCheck canPlace;
     private final Predicate<Block> opens;
+    private final Predicate<Block> planted;
 
-    /** @param opens si un clic en ese bloque hace algo por sí solo, como abrir un cofre */
+    /**
+     * @param opens   si un clic en ese bloque hace algo por sí solo, como abrir un cofre
+     * @param planted si ahí hay un cultivo: no se le pone una estación encima
+     */
     public StationListener(StationService service, LangManager lang, BiConsumer<Player, Station> open, PlaceCheck canPlace,
-            Predicate<Block> opens) {
+            Predicate<Block> opens, Predicate<Block> planted) {
         this.service = service;
         this.lang = lang;
         this.open = open;
         this.canPlace = canPlace;
         this.opens = opens;
+        this.planted = planted;
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -68,6 +73,9 @@ public final class StationListener implements Listener {
         }
         Optional<Station> clicked = service.at(e.getClickedBlock());
         Optional<StationKind> held = CookingItems.id(e.getItem()).flatMap(StationKind::byId);
+        if (held.isPresent() && (planted.test(target(e)) || !e.getPlayer().isSneaking() && planted.test(e.getClickedBlock()))) {
+            return; // ese clic es para la planta
+        }
         // Agachado se coloca contra lo que sea; de pie, un cofre o una estación se abren antes.
         if (held.isPresent() && (e.getPlayer().isSneaking() || clicked.isEmpty() && !opens.test(e.getClickedBlock()))) {
             place(e, held.get());
@@ -99,10 +107,14 @@ public final class StationListener implements Listener {
         }
     }
 
+    private static Block target(PlayerInteractEvent e) {
+        return e.getClickedBlock().isReplaceable() ? e.getClickedBlock() : e.getClickedBlock().getRelative(e.getBlockFace());
+    }
+
     private void place(PlayerInteractEvent e, StationKind kind) {
         Player player = e.getPlayer();
         e.setCancelled(true);
-        Block target = e.getClickedBlock().isReplaceable() ? e.getClickedBlock() : e.getClickedBlock().getRelative(e.getBlockFace());
+        Block target = target(e);
         if (player.getGameMode() == GameMode.ADVENTURE || player.getGameMode() == GameMode.SPECTATOR
                 || !target.isReplaceable() || !target.getWorld().getNearbyEntities(target.getBoundingBox(),
                         x -> x instanceof LivingEntity).isEmpty()) {

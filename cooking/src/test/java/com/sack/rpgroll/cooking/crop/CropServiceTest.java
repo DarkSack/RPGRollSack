@@ -292,6 +292,51 @@ class CropServiceTest {
         assertEquals(Material.ACACIA_LOG, sapling.getType());
     }
 
+    /** El maíz quitado por una orden dejaba su mitad de arriba flotando al volver a sembrar. */
+    @Test
+    void oldTopIsClearedWhenSowing() {
+        Block block = g.plant("corn");
+        g.run(3 * Garden.crop("corn").stageTicks() + 200);
+        Block top = block.getRelative(BlockFace.UP);
+        assertEquals(Material.TRIPWIRE, top.getType());
+        block.setType(Material.AIR);
+        assertEquals(Result.OK, g.sow("tomato", 4, 4));
+        assertEquals(Material.AIR, top.getType());
+    }
+
+    /** Un cultivo que falla no para a los demás de su chunk ni tumba la reparación. */
+    @Test
+    void oneFailureDoesNotStopTheRest() {
+        g.sow("tomato", 4, 4);
+        g.sow("onion", 5, 4);
+        Block bad = Garden.above(g.soil(4, 4));
+        Block good = Garden.above(g.soil(5, 4));
+        g.broken = bad;
+        g.run(4 * 4800 + 200);
+        assertEquals(Crop.RIPE, g.at(good).stage);
+        g.service.touched(bad);
+        g.looks.put(good, "torcido");
+        g.service.touched(good);
+        g.service.tick();
+        assertEquals("onion_4", g.looks.get(good));
+    }
+
+    /** Dejó de ser árbol en su archivo: la fruta colgada se queda quieta. */
+    @Test
+    void fruitOfAFormerTree() {
+        tree();
+        Block fruit = g.looks.keySet().iterator().next();
+        g.repository.get(g.world.chunk).plants.replaceAll((cell, old) -> {
+            Plant plant = new Plant("tomato", 0);
+            plant.fruit = old.fruit;
+            plant.stage = Crop.RIPE;
+            return plant;
+        });
+        g.run(200);
+        assertEquals(Material.TRIPWIRE, fruit.getType());
+        assertFalse(g.service.harvest(g.player, fruit));
+    }
+
     @Test
     void acrossChunks() {
         org.mockito.Mockito.when(g.world.world.isChunkLoaded(org.mockito.ArgumentMatchers.anyInt(),

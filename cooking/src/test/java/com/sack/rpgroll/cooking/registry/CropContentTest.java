@@ -103,4 +103,13 @@ class CropContentTest {
         }
         assertEquals(14, content.crops().stream().map(Crop::seed).distinct().count());
     }
+
+    /** Un palo no es un tronco: fallaría al crecer el árbol. */
+    @Test
+    void treeNeedsRealBlocks() throws IOException {
+        ContentRegistry content = load(TOMATO.replace("form: plant", "form: tree\n  tree: {log: stick, leaves: oak_leaves}")
+                .replace("stage_ticks: 4800", "stage_ticks: 4800\n  fruit_ticks: 4800"));
+        assertTrue(content.crop("tomato").isEmpty());
+        assertTrue(content.problems().getFirst().toString().contains("stick"), content.problems().toString());
+    }
 }

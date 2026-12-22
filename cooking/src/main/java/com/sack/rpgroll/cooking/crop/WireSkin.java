@@ -36,6 +36,12 @@ public final class WireSkin implements CropSkin {
         return carrier(block);
     }
 
+    /** Nadie más deja un hilo desarmado: con Nexo y los demás, que sí los usan, se elige el otro aspecto. */
+    @Override
+    public boolean onlyOurs(Block block) {
+        return block.getType() == Material.TRIPWIRE && CropLook.ours(block.getBlockData());
+    }
+
     /** El de cualquiera de los dos aspectos, para poder cambiar de uno a otro sin perder lo plantado. */
     static boolean carrier(Block block) {
         Material type = block.getType();

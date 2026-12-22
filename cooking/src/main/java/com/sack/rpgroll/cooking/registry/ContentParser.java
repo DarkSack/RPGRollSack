@@ -150,7 +150,7 @@ final class ContentParser {
                 min, max, regrow,
                 new Crop.SeedSource(blocks(from.getStringList("blocks")), constants(Climate.Heat.class, from, "heat"),
                         constants(Climate.Damp.class, from, "damp"), Set.copyOf(from.getStringList("biomes")), chance),
-                tree ? new Crop.TreeShape(block(shape.getString("log")), block(shape.getString("leaves"))) : null);
+                tree ? new Crop.TreeShape(block(shape, "log", "_LOG", "_WOOD", "_STEM", "_HYPHAE"), block(shape, "leaves", "_LEAVES")) : null);
     }
 
     private static ConfigurationSection section(ConfigurationSection s, String key) throws Invalid {
@@ -183,6 +183,17 @@ final class ContentParser {
             out.add(block(name));
         }
         return out;
+    }
+
+    /** Un palo o una espada también son un Material, y fallarían al crecer el árbol. */
+    private static Material block(ConfigurationSection s, String key, String... endings) throws Invalid {
+        Material material = block(s.getString(key));
+        for (String ending : endings) {
+            if (material.name().endsWith(ending)) {
+                return material;
+            }
+        }
+        throw new Invalid("material", s.getString(key));
     }
 
     private static Material block(String name) throws Invalid {

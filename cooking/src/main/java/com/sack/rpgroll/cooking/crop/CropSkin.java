@@ -13,6 +13,11 @@ public interface CropSkin {
     /** Si el bloque sigue siendo el de una planta, aunque se vea mal. */
     boolean carries(Block block);
 
+    /** Si solo este módulo pudo poner ese bloque: sin planta registrada, es el resto de una copia o de un deshacer. */
+    default boolean onlyOurs(Block block) {
+        return false;
+    }
+
     /** Quita la planta y deja aire. */
     void clear(Block block);
 
