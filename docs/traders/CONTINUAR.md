@@ -14,7 +14,7 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-22. Si algo de a
 | 7, objetos, modelos y menús | 0.6.0 y 0.6.1 | Hecha, en `main` y GitHub (`236a7447`); banco y cliente bien (`docs/traders/QA-fase7.md`) |
 | 8, integraciones | 0.7.0 | Hecha, en `main` y GitHub; banco bien (`docs/traders/QA-fase8.md`), sin cliente |
 | 8, puestos de jugador | 0.7.1 | Hecha, en `main` y GitHub (`6ca7e516`); banco y cliente bien (`docs/traders/QA-fase8.md`) |
-| 9 | 0.8.0, 0.9.0 y 1.0.0 | Plan aprobado por Sack el 2026-12-22 (`docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`); 0.8.0 programada en local (rama `traders`), sin jar, banco ni cliente |
+| 9 | 0.8.0, 0.9.0 y 1.0.0 | Plan aprobado por Sack el 2026-12-22 (`docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`); 0.8.0 hecha en local (rama `traders`), sin subir; banco y cliente bien (`docs/traders/QA-fase9.md`) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
 
@@ -26,9 +26,9 @@ La fase 8 va en dos entregas; su plan, aprobado el 2026-12-21, es
 - **0.7.0, integraciones (tareas 1 a 7):** hecha y probada en el banco, en SQLite y MariaDB.
 - **0.7.1, puestos de jugador (tareas 8 a 11):** hecha y probada en el banco, en SQLite y MariaDB, y con el cliente. Trae el puesto
   comercial, el cofre comercial y la licencia, y tres menús.
-- **Fase 9, 0.8.0 (tareas 1 a 5):** programada el 2026-12-22 con commits locales; pruebas del módulo en verde. Plan:
-  `docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`. Sigue la tarea 6: jar de desarrollo, banco y cliente. Pide el OK de
-  Sack, y el push otro aparte. No dibujar más skins hasta ver la de la herrera en el cliente.
+- **Fase 9, 0.8.0 (tareas 1 a 6):** hecha el 2026-12-22 con commits locales, probada en el banco y en el cliente. Plan:
+  `docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`. El push pide el OK de Sack. Sigue la tarea 7, el catálogo (0.9.0).
+  La herrera se ve bien con el paquete; sin él, morada y negra. Confirmarlo con Sack antes de dibujar las otras skins (tarea 10).
 
 **Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Están todas las de la spec (§11.3). Detalles por pulir: final de
 `QA-fase4.md`.
@@ -51,6 +51,8 @@ Que exista este archivo no es permiso para compilar ni subir nada.
 - Las pociones y los libros van como `potion:`, `splash_potion:`, `lingering_potion:` y `book:<encantamiento>/<nivel>`.
 - Skins: `models/skins/<nombre>.yml` usa `texture` si SackResourcePack reparte el paquete de Traders; si no, `value` y `signature`; si no,
   el `fallback-body`. Las dibuja `tools/traders/skins.py` (vista previa en `docs/traders/arte/skins.png`).
+- La v7 lleva también el índice `tx_journal_totals`, con todas las columnas de `SqlTradeStore.TOTALS`. Si la consulta del monitor gana una
+  columna, el índice también: `MigrationsTest` lo vigila.
 - El repaso de seguridad está en `docs/traders/SEGURIDAD.md`.
 
 ## Fase 8: lo que se decidió al programar
@@ -190,6 +192,13 @@ docker stop traders-qa-maria
 - `scripts/tanda8a.sh` y `scripts/tanda8b.sh` son las tandas de la 0.7.0: la segunda repite las fases anteriores en las dos bases.
 - `scripts/qa9.js` prueba los puestos. `scripts/tanda9.sh [maria]` es su tanda y `scripts/tanda9b.sh`, la regresión de la 0.7.1 en las
   dos bases (termina con MariaDB como configuración activa).
+- `scripts/qa10.js` prueba la 0.8.0. `zonasantes`, parar, `zonas`, copiar los jars de `no-usados/protecciones/`, arrancar, `protege natural`:
+  las protecciones. `monton` y `desmonta`: 50 puestos y 30 comerciantes. `DIAS=90 … millon`: el monitor. `scripts/tanda10.sh` es la
+  regresión, por tramos: se retoma sola y salta los que estén en `resultados/tanda10.hechos` (borrarlo para empezar de cero).
+- `E:\Dev\scratchpad\traders-qa-b` (contenedor `traders-qa-b`, puertos 25757 y 25758) es una copia con SQLite. La PC se reinicia de golpe con
+  facilidad: un solo servidor a la vez.
+- Los jars de Dungeons, Structures y Mobs de la tienda piden licencia en el banco. Los de desarrollo salen al compilar Traders con
+  `-Prpgroll.dev=true`, en `<módulo>/build/libs`.
 - `qa4.js limites` solo pasa una vez al día por base: los límites diarios y los `UNIQUE` se guardan.
 - `lib.js` `start()` espera un «Done» nuevo: llamarlo solo con el contenedor apagado.
 - Cada guion deja filas (reputación, demanda, buzón, comerciantes puestos) que hacen fallar al siguiente: vaciar esas tablas

@@ -39,4 +39,4 @@ Un archivo con un límite mal escrito, que antes cargaba sin límite, ahora no c
 
 - Un tablero de encargos abierto sigue funcionando aunque su comerciante se vaya: cobra solo por cambiar los encargos, y eso lo da.
 - El menú de un puesto que se recoge sigue vendiendo hasta que se cierra: la tienda es de Economy y sigue abierta.
-- Morir con el menú abierto depende de que el servidor lo cierre. Se comprueba en el banco.
+- Morir con el menú abierto depende de que el servidor lo cierre. Lo cierra y no cobra: visto con el cliente 26.3 (`QA-fase9.md`).
