@@ -11,6 +11,10 @@ import java.util.UUID;
 public record TraderInstance(UUID id, String traderId, String world, double x, double y, double z, float yaw,
                              long createdAt, long expiresAt) {
 
+    TraderInstance until(long expiresAt) {
+        return new TraderInstance(id, traderId, world, x, y, z, yaw, createdAt, expiresAt);
+    }
+
     public boolean permanent() {
         return expiresAt == 0;
     }

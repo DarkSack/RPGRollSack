@@ -19,6 +19,8 @@ public final class FakeSpawnWorld implements SpawnWorld {
 
     /** Entidad → con qué cuerpo se creó. */
     public final Map<UUID, String> entities = new LinkedHashMap<>();
+    /** Entidad → el nombre que lleva encima. */
+    public final Map<UUID, String> names = new LinkedHashMap<>();
     public final List<String> announced = new ArrayList<>();
     public final List<Near> players = new ArrayList<>();
     public SpawnContext context;
@@ -42,12 +44,14 @@ public final class FakeSpawnWorld implements SpawnWorld {
         }
         UUID id = UUID.randomUUID();
         entities.put(id, trader.body().toString());
+        names.put(id, trader.displayName());
         return Optional.of(id);
     }
 
     @Override
     public void remove(UUID entity) {
         entities.remove(entity);
+        names.remove(entity);
     }
 
     @Override

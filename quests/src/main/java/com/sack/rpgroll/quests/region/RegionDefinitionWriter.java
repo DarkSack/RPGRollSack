@@ -1,6 +1,7 @@
 package com.sack.rpgroll.quests.region;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
+import com.sack.rpgroll.quests.core.DefinitionFiles;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -33,7 +34,7 @@ public class RegionDefinitionWriter {
             if (!folder.exists()) {
                 folder.mkdirs();
             }
-            YamlSaver.save(config, new File(folder, region.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, region.id()));
         } catch (IOException e) {
             logger.warning("✘ Error guardando región '" + region.id() + "': " + e.getMessage());
         }

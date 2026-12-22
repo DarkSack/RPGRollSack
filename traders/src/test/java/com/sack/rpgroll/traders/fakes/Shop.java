@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.ArrayList;
 import com.sack.rpgroll.traders.reputation.ReputationService;
 import com.sack.rpgroll.traders.registry.ReputationSettings;
+import com.sack.rpgroll.traders.integration.Moments;
 import com.sack.rpgroll.traders.model.FactionDef;
 import com.sack.rpgroll.traders.currency.CurrencyAdapter;
 import com.sack.rpgroll.traders.model.TradeDef;
@@ -63,14 +64,14 @@ public final class Shop {
     public final Set<String> carried = new HashSet<>();
     public final ReputationService reputation = newReputation();
     public final PricingService pricing = new PricingService(() -> settings, registry, stock, schedule, prices,
-            c -> "");
+            c -> "", Moments.NONE);
 
     public Shop() {
-        List.of("cave_goblin", "blacksmith", "farmer", "ember_goblin", "rift_goblin")
+        List.of("cave_goblin", "blacksmith", "farmer", "ember_goblin", "rift_goblin", "player_stand")
                 .forEach(id -> traders.put(id, Fixtures.trader(id)));
         List.of("cave_goblin_iron", "cave_goblin_gems", "blacksmith_pickaxe", "farmer_wheat", "farmer_carrot",
                 "farmer_potato", "farmer_beetroot", "farmer_bread", "blacksmith_coin_cobre", "blacksmith_coin_oro",
-                "blacksmith_coin_plata", "cave_goblin_scrap", "ember_goblin_glowstone", "ember_goblin_gold",
+                "blacksmith_coin_plata", "blacksmith_license", "cave_goblin_scrap", "ember_goblin_glowstone", "ember_goblin_gold",
                 "ember_goblin_quartz", "rift_goblin_bag", "rift_goblin_chorus", "rift_goblin_map",
                 "rift_goblin_pearl")
                 .forEach(id -> trades.put(id, Fixtures.trade(id)));

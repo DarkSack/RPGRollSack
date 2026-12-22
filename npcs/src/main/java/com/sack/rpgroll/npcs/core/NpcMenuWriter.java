@@ -1,6 +1,6 @@
 package com.sack.rpgroll.npcs.core;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
 import com.sack.rpgroll.common.menu.MenuAction;
 import com.sack.rpgroll.common.menu.MenuDefinition;
 import com.sack.rpgroll.common.menu.MenuItem;
@@ -33,6 +33,8 @@ public class NpcMenuWriter {
         config.set("id", definition.id());
         config.set("title", definition.title());
         config.set("rows", definition.rows());
+        config.set("filler", definition.filler());
+        config.set("background", definition.background());
 
         List<Map<String, Object>> itemMaps = new ArrayList<>();
         for (MenuItem item : definition.items()) {
@@ -48,12 +50,18 @@ public class NpcMenuWriter {
             itemMap.put("name", item.displayName());
             itemMap.put("lore", item.lore());
             itemMap.put("actions", actionMaps);
+            if (item.permission() != null) {
+                itemMap.put("permission", item.permission());
+            }
+            if (item.model() != null) {
+                itemMap.put("model", item.model());
+            }
             itemMaps.add(itemMap);
         }
         config.set("items", itemMaps);
 
         try {
-            YamlSaver.save(config, new File(folder, definition.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, definition.id()));
         } catch (IOException e) {
             plugin.getLogger().severe("✘ Error al guardar menú '" + definition.id() + "': " + e.getMessage());
         }

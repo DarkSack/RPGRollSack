@@ -1,6 +1,6 @@
 package com.sack.rpgroll.quests.core;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -48,7 +48,7 @@ public class QuestDefinitionWriter {
             if (!folder.exists()) {
                 folder.mkdirs();
             }
-            YamlSaver.save(config, new File(folder, quest.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, quest.id()));
         } catch (IOException e) {
             logger.warning("✘ Error guardando quest '" + quest.id() + "': " + e.getMessage());
         }

@@ -15,7 +15,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /** El terreno de un mundo de verdad. */
-public record WorldTerrain(World world) implements Terrain {
+public record WorldTerrain(World world, Builds builds) implements Terrain {
 
     private static final Set<Material> BAD_FLOOR = EnumSet.of(Material.MAGMA_BLOCK, Material.CACTUS,
             Material.POINTED_DRIPSTONE, Material.CAMPFIRE, Material.SOUL_CAMPFIRE);
@@ -79,12 +79,12 @@ public record WorldTerrain(World world) implements Terrain {
                 return true;
             }
         }
-        return false;
+        return builds.at(world.getName(), x, y, z, ids);
     }
 
-    /** Estructuras en los chunks cargados a {@code radius} bloques. */
+    /** Las de Minecraft en los chunks cargados a {@code radius} bloques, y las construidas por jugadores. */
     Set<String> structuresNear(int x, int z, int radius) {
-        Set<String> out = new HashSet<>();
+        Set<String> out = new HashSet<>(builds.near(world.getName(), x, z, radius));
         for (int cx = x - radius >> 4; cx <= x + radius >> 4; cx++) {
             for (int cz = z - radius >> 4; cz <= z + radius >> 4; cz++) {
                 if (world.isChunkLoaded(cx, cz)) {

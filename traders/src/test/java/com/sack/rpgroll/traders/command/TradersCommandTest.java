@@ -42,6 +42,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.ZoneOffset;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -69,12 +70,13 @@ class TradersCommandTest {
     final ReputationService reputation = new ReputationService(store, new MutableClock(), ZoneOffset.UTC,
             ReputationSettings::bundled, registry, change -> { });
     final TradersServices services = new TradersServices(registry, null, null, null, null, stock, null, null, null, null, null, null, lang,
-            store, null, spawns, audit, reputation, contracts, null, editor, null, Runnable::run);
+            store, null, spawns, audit, reputation, contracts, null, null, editor, null, Runnable::run);
     final TradersCommand.Menus menus = mock(TradersCommand.Menus.class);
     final Player bob = mock(Player.class);
     final TradersCommand command = new TradersCommand(services, () -> { }, menus,
             name -> name.equals("Bob") ? bob : null,
-            name -> name.equals("Ausente") ? new UUID(0, 9) : null, () -> List.of("Bob"));
+            name -> name.equals("Ausente") ? new UUID(0, 9) : null, () -> List.of("Bob"),
+            () -> List.of("world", "Aldea"));
 
     TradersCommandTest() {
         registry.reload();
@@ -198,7 +200,7 @@ class TradersCommandTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"open", "board", "spawn", "despawn", "restock", "audit", "setreputation", "reload"})
+    @ValueSource(strings = {"open", "board", "spawn", "despawn", "restock", "audit", "setreputation", "event", "reload"})
     void subcommandsNeedTheirPermission(String sub) {
         Player player = mock(Player.class);
         when(player.hasPermission("rpgtraders.use")).thenReturn(true);
@@ -379,5 +381,35 @@ class TradersCommandTest {
 
     List<String> complete(CommandSender sender, String... args) {
         return command.onTabComplete(sender, mock(Command.class), "rpgtraders", args);
+    }
+
+    @Test
+    void anEventNeedsAWorldAndAGoodDuration() {
+        CommandSender admin = admin();
+        run(admin, "event", "world");
+        verify(lang).send(admin, "usage.admin");
+        run(admin, "event", "nope", "feria", "20m");
+        verify(lang).send(admin, "event.unknown_world", "world", "nope");
+        run(admin, "event", "world", "feria", "mucho");
+        verify(lang).send(eq(admin), eq("event.bad_duration"), eq("error"), anyString());
+        verify(spawns, never()).event(any(), any(), any());
+    }
+
+    @Test
+    void anEventStartsAndStops() {
+        CommandSender admin = admin();
+        when(spawns.event("Aldea", "feria", Duration.ofMinutes(20))).thenReturn(2);
+        run(admin, "event", "aldea", "Feria", "20m");
+        verify(lang).send(admin, "event.started", "event", "feria", "world", "Aldea", "time", "20 min", "traders", 2);
+        when(spawns.defaultLifetime()).thenReturn(Duration.ofMinutes(15));
+        run(admin, "event", "world", "feria");
+        verify(spawns).event("world", "feria", Duration.ofMinutes(15));
+        run(admin, "event", "world", "feria", "stop");
+        verify(lang).send(admin, "event.not_running", "event", "feria", "world", "world");
+        when(spawns.endEvent("world", "feria")).thenReturn(true);
+        run(admin, "event", "world", "feria", "stop");
+        verify(lang).send(admin, "event.stopped", "event", "feria", "world", "world");
+        assertEquals(List.of("world"), complete(admin, "event", "w"));
+        assertEquals(List.of("stop"), complete(admin, "event", "world", "feria", "s"));
     }
 }

@@ -182,6 +182,7 @@ enum:
     COOK: "Cocinar"
     CRAFT: "Fabricar"
     DELIVERY: "Entregar"
+    DUNGEON: "Completar la mazmorra"
     EXPLORE: "Llegar a"
     FARM: "Cosechar"
     GATHER: "Recoger del suelo"
@@ -193,6 +194,12 @@ enum:
     PENDING: "pendiente"
     ROLLED_BACK: "devuelto"
     TAKEN: "cobrado"
+event:
+  bad_duration: "&c{error}"
+  not_running: "&cEl evento {event} no está en marcha en {world}."
+  started: "&aEvento {event}&a en marcha en &f{world}&a durante {time}. Comerciantes que han aparecido: &f{traders}&a."
+  stopped: "&aEvento {event} terminado en &f{world}&a."
+  unknown_world: "&cNo hay ningún mundo {world}."
 general:
   no_permission: "&cNo tienes permiso para eso."
   player_only: "&cSolo un jugador puede hacer eso (o indica el jugador)."
@@ -310,6 +317,41 @@ shop:
   title: "&8{name}"
   you_get: "&7Recibes:"
   you_give: "&7Entregas:"
+stall:
+  as_customer: "&eVer como cliente"
+  chest_first: "&cQuita antes su cofre comercial."
+  chest_placed: "&aCofre listo. Lo que metas y tu tienda ya venda pasa a ella."
+  chest_taken: "&cEse puesto ya tiene su cofre."
+  chest_where: "&cEl cofre comercial va pegado a un puesto tuyo."
+  chosen: "&aEl puesto enseña ahora {shop}&a."
+  closed: "&cEstá cerrada: vuelve más tarde."
+  empty: "&7Ahora no vende nada."
+  no_license: "&cPara poner un puesto tienes que llevar encima la licencia."
+  no_shops: "&cNo tienes ninguna tienda"
+  no_shops_how: "&7Crea una con &e/economy shop"
+  not_chosen: "&cEsa tienda ya no se puede elegir."
+  not_selling: "&7Este puesto todavía no vende nada."
+  not_yours: "&cEse puesto es de otra persona."
+  owner_title: "&8Tu puesto"
+  pick_up: "&cRecoger el puesto"
+  picked_up: "&aPuesto recogido. Tu tienda sigue como estaba."
+  placed: "&aPuesto listo. Haz clic derecho en él para elegir la tienda que enseña."
+  result:
+    closed: "&cLa tienda está cerrada."
+    full: "&cNo te cabe en el inventario."
+    gone: "&cEso ya no está a la venta."
+    no_money: "&cNo tienes dinero suficiente."
+    out_of_stock: "&cNo quedan tantos."
+    price_changed: "&eEl precio ha subido: míralo y vuelve a comprar."
+    seller_unavailable: "&cQuien vende no puede cobrar ahora. No se te ha cobrado nada."
+    success: "&aCompra hecha."
+  shop_chosen: "&aEs la que enseña el puesto."
+  shop_click: "&aClic para que el puesto la enseñe"
+  shop_closed: "&cCerrada"
+  shop_lines: "&7Cosas a la venta: &f{count}"
+  title: "&8{name}"
+  too_many: "&cYa tienes {max} puestos, que es el máximo."
+  unavailable: "&cAhora mismo no se pueden poner puestos en este servidor."
 talk:
   click: "&aClic para preguntar"
 trader:
@@ -334,6 +376,7 @@ usage:
     &e/rpgtraders audit player <jugador> &7los intercambios de alguien, en un menú
     &e/rpgtraders audit tx <id>
     &e/rpgtraders setreputation <jugador> <comerciante|facción> <puntos>
+    &e/rpgtraders event <mundo> <evento> [duración|stop]
     &e/rpgtraders admin &7el editor, en un menú
     &e/rpgtraders create <id> &7crea un comerciante
     &e/rpgtraders edit <id> &7lo abre en el editor

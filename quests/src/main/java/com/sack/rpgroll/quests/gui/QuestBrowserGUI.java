@@ -23,9 +23,11 @@ import java.util.Locale;
 
 public class QuestBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "browser";
+    static final int SIZE = 45;
+    static final int CONTENT_SLOTS = 36;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final QuestManager questManager;
     private final ChatPromptManager chatPromptManager;
@@ -34,7 +36,7 @@ public class QuestBrowserGUI extends InventoryGUI {
 
     public QuestBrowserGUI(Player player, QuestManager questManager, ChatPromptManager chatPromptManager,
             LangManager lang) {
-        super(player, lang.component("browser.title"), SIZE);
+        super(player, QuestsMenus.title(ID, lang.component("browser.title")), SIZE);
         this.questManager = questManager;
         this.chatPromptManager = chatPromptManager;
         this.lang = lang;
@@ -47,10 +49,10 @@ public class QuestBrowserGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, QuestsMenus.filler());
         }
 
-        for (int i = 0; i < quests.size() && i < 36; i++) {
+        for (int i = 0; i < quests.size() && i < CONTENT_SLOTS; i++) {
 
             Quest quest = quests.get(i);
 
@@ -64,11 +66,11 @@ public class QuestBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, QuestsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("browser.create_new"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("browser.close_button")));
+        setItem(BACK_SLOT, QuestsMenus.button(ItemBuilder.createCancelButton(lang.raw("browser.close_button"))));
     }
 
     @Override
@@ -77,7 +79,7 @@ public class QuestBrowserGUI extends InventoryGUI {
         event.setCancelled(true);
         int slot = event.getSlot();
 
-        if (slot < quests.size() && slot < 36) {
+        if (slot < quests.size() && slot < CONTENT_SLOTS) {
             new QuestEditorGUI(player, quests.get(slot), questManager, chatPromptManager, this::reopen, lang).open();
             return;
         }
@@ -99,7 +101,6 @@ public class QuestBrowserGUI extends InventoryGUI {
 
             if (questManager.exists(id)) {
                 lang.send(player, "browser.id_exists");
-                reopen();
                 return;
             }
 
@@ -108,13 +109,17 @@ public class QuestBrowserGUI extends InventoryGUI {
                     null);
 
             questManager.save(quest);
-            reopen();
+            refresh();
         });
     }
 
     private void reopen() {
-        this.quests = List.copyOf(questManager.getAll());
+        refresh();
         open();
+    }
+
+    private void refresh() {
+        this.quests = List.copyOf(questManager.getAll());
     }
 
 }

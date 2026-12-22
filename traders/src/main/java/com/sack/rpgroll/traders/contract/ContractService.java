@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -93,7 +94,8 @@ public final class ContractService {
     private final Supplier<CurrencyAdapter> currency;
     private final Function<UUID, TradeInventory> inventories;
     private final Consumer<Notice> notices;
-    private final Map<UUID, Map<String, ContractRow>> rows = new HashMap<>();
+    /** Concurrente solo porque PlaceholderAPI puede leerlo desde otro hilo ({@link #activeCount}). */
+    private final Map<UUID, Map<String, ContractRow>> rows = new ConcurrentHashMap<>();
     private final Map<UUID, Map<String, RerollRow>> rerolls = new HashMap<>();
     /** Los conectados cuyas misiones ya se compararon con sus contratos. */
     private final Set<UUID> here = new HashSet<>();
@@ -141,7 +143,7 @@ public final class ContractService {
     }
 
     private Map<String, ContractRow> of(UUID player) {
-        return rows.computeIfAbsent(player, p -> new HashMap<>());
+        return rows.computeIfAbsent(player, p -> new ConcurrentHashMap<>());
     }
 
     private List<ContractRow> activeRows(UUID player) {
@@ -311,6 +313,12 @@ public final class ContractService {
     }
 
     // ---- cumplir
+
+    /** Cuántos tiene, sin cerrar los vencidos ni tocar nada más: vale desde cualquier hilo. */
+    public int activeCount(UUID player) {
+        return (int) rows.getOrDefault(player, Map.of()).values().stream()
+                .filter(r -> r.state() == ContractState.ACTIVE).count();
+    }
 
     public List<Active> active(UUID player) {
         settle(player);

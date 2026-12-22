@@ -239,6 +239,7 @@ public class NpcAdminCommand implements CommandExecutor, TabCompleter {
 
                                 plugin.reloadConfig();
                                 langManager.reload(plugin.getConfig().getString("language", "es"));
+                                plugin.registerMenus();
 
                                 npcManager.reload();
                                 menuManager.reload();

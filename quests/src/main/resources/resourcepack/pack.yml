@@ -1,0 +1,8 @@
+# Fondos de los menús de RPGRoll-Quests, generados con tools/quests/menus.py.
+id: rpgroll-quests
+name: rpgroll-quests
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_quests
+priority: 25
+description: 'Menús de RPGRoll-Quests'

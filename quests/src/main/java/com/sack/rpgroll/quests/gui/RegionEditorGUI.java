@@ -14,12 +14,13 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 /** Editor de una región — "Fijar mínimo/máximo acá" usa la ubicación actual del jugador, sin herramienta de selección. */
 public class RegionEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
-    private static final int WORLD_SLOT = 10;
-    private static final int MIN_SLOT = 11;
-    private static final int MAX_SLOT = 12;
-    private static final int INFO_SLOT = 13;
-    private static final int BACK_SLOT = 26;
+    static final String ID = "region";
+    static final int SIZE = 27;
+    static final int WORLD_SLOT = 10;
+    static final int MIN_SLOT = 11;
+    static final int MAX_SLOT = 12;
+    static final int INFO_SLOT = 13;
+    static final int BACK_SLOT = 26;
 
     private final RegionManager regionManager;
     private final LangManager lang;
@@ -28,7 +29,7 @@ public class RegionEditorGUI extends InventoryGUI {
 
     public RegionEditorGUI(Player player, Region region, RegionManager regionManager, Runnable onBack,
             LangManager lang) {
-        super(player, lang.component("region_editor.title", "id", region.id()), SIZE);
+        super(player, QuestsMenus.title(ID, lang.component("region_editor.title", "id", region.id())), SIZE);
         this.current = region;
         this.regionManager = regionManager;
         this.lang = lang;
@@ -47,34 +48,34 @@ public class RegionEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, QuestsMenus.filler());
         }
 
-        setItem(WORLD_SLOT, new ItemBuilder(Material.GRASS_BLOCK)
+        setItem(WORLD_SLOT, QuestsMenus.button(new ItemBuilder(Material.GRASS_BLOCK)
                 .setName(lang.component("region_editor.world_label", "world", current.world()))
                 .setLore(lang.component("region_editor.click_use_current_world"))
-                .build());
+                .build()));
 
-        setItem(MIN_SLOT, new ItemBuilder(Material.RED_CONCRETE)
+        setItem(MIN_SLOT, QuestsMenus.button(new ItemBuilder(Material.RED_CONCRETE)
                 .setName(lang.component("region_editor.set_min_corner"))
                 .setLore(lang.component("region_editor.coords", "x", (int) current.minX(), "y", (int) current.minY(),
                         "z", (int) current.minZ()))
-                .build());
+                .build()));
 
-        setItem(MAX_SLOT, new ItemBuilder(Material.LIME_CONCRETE)
+        setItem(MAX_SLOT, QuestsMenus.button(new ItemBuilder(Material.LIME_CONCRETE)
                 .setName(lang.component("region_editor.set_max_corner"))
                 .setLore(lang.component("region_editor.coords", "x", (int) current.maxX(), "y", (int) current.maxY(),
                         "z", (int) current.maxZ()))
-                .build());
+                .build()));
 
         double volume = (current.maxX() - current.minX()) * (current.maxY() - current.minY())
                 * (current.maxZ() - current.minZ());
 
-        setItem(INFO_SLOT, new ItemBuilder(Material.MAP)
+        setItem(INFO_SLOT, QuestsMenus.button(new ItemBuilder(Material.MAP)
                 .setName(lang.component("region_editor.volume_label", "volume", (long) volume))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("region_editor.back_button")));
+        setItem(BACK_SLOT, QuestsMenus.button(ItemBuilder.createCancelButton(lang.raw("region_editor.back_button"))));
     }
 
     @Override

@@ -14,12 +14,12 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -49,7 +49,8 @@ public final class ReputationService {
     private final Supplier<ReputationSettings> settings;
     private final TraderRegistry registry;
     private final Consumer<Change> onLevel;
-    private final Map<UUID, Map<Target, ReputationRow>> rows = new HashMap<>();
+    /** Concurrente solo porque PlaceholderAPI puede leerlo desde otro hilo. */
+    private final Map<UUID, Map<Target, ReputationRow>> rows = new ConcurrentHashMap<>();
     private FactionLink link = FactionLink.NONE;
 
     public ReputationService(TradeStore store, Clock clock, ZoneId zone, Supplier<ReputationSettings> settings,
@@ -80,7 +81,7 @@ public final class ReputationService {
     }
 
     private Map<Target, ReputationRow> of(UUID player) {
-        return rows.computeIfAbsent(player, p -> new HashMap<>());
+        return rows.computeIfAbsent(player, p -> new ConcurrentHashMap<>());
     }
 
     private Optional<ReputationRow> row(UUID player, Target target) {

@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "0.6.1"
+version = "0.7.1"
 
 base.archivesName.set("RPGRoll-Traders")
 
@@ -31,6 +31,28 @@ dependencies {
     compileOnly(project(":crafting"))
     testImplementation(project(":crafting"))
 
+    // Comerciantes y contratos de mazmorra (softdepend); solo la toca integration/DungeonLink.
+    compileOnly(project(":dungeons"))
+    testImplementation(project(":dungeons"))
+
+    // Comerciantes en lo que construyen los jugadores (softdepend); solo la toca integration/StructuresLink.
+    compileOnly(project(":structures"))
+    testImplementation(project(":structures"))
+
+    // La estación (softdepend); solo la toca integration/SeasonsLink.
+    compileOnly(project(":seasons"))
+    testImplementation(project(":seasons"))
+
+    // Datos para otros plugins (softdepend); solo lo toca integration/TradersPlaceholders.
+    compileOnly("me.clip:placeholderapi:2.11.5")
+    testImplementation("me.clip:placeholderapi:2.11.5")
+
+    // Ítems de otros plugins (softdepend); solo los tocan item/ItemsAdderBridge, item/OraxenBridge e item/NexoBridge.
+    listOf("com.github.LoneDev6:API-ItemsAdder:3.6.3-beta-14", "io.th0rgal:oraxen:1.222.1", "com.nexomc:nexo:1.31.0").forEach {
+        compileOnly(it) { isTransitive = false }
+        testImplementation(it) { isTransitive = false }
+    }
+
     // Simular MobEngine y ModelsIntegration en las pruebas carga sus firmas, que usan Vault y FreeMinecraftModels.
     testImplementation("com.github.MilkBowl:VaultAPI:1.7.1") {
         exclude(group = "org.bukkit", module = "bukkit")
@@ -46,4 +68,6 @@ dependencies {
 
 repositories {
     maven("https://repo.magmaguy.com/releases")
+    maven("https://repo.oraxen.com/releases") { content { includeGroup("io.th0rgal") } }
+    maven("https://repo.nexomc.com/releases") { content { includeGroup("com.nexomc") } }
 }

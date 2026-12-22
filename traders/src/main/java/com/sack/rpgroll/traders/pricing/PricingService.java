@@ -1,5 +1,6 @@
 package com.sack.rpgroll.traders.pricing;
 
+import com.sack.rpgroll.traders.integration.Moments;
 import com.sack.rpgroll.traders.model.Direction;
 import com.sack.rpgroll.traders.model.ItemStackDef;
 import com.sack.rpgroll.traders.model.PriceDef;
@@ -14,6 +15,7 @@ import org.bukkit.Location;
 
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.function.DoubleBinaryOperator;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
@@ -41,16 +43,19 @@ public final class PricingService {
     private final OfferSchedule schedule;
     private final References references;
     private final UnaryOperator<String> currencyId;
+    private final Moments moments;
 
     /** @param currencyId el id real de una moneda ({@code null} = la que sea por defecto) */
     public PricingService(Supplier<EconomySettings> settings, TraderRegistry registry, StockService stock,
-                          OfferSchedule schedule, References references, UnaryOperator<String> currencyId) {
+                          OfferSchedule schedule, References references, UnaryOperator<String> currencyId,
+                          Moments moments) {
         this.settings = settings;
         this.registry = registry;
         this.stock = stock;
         this.schedule = schedule;
         this.references = references;
         this.currencyId = currencyId;
+        this.moments = moments;
     }
 
     /** Vacío si el intercambio no mueve dinero o su precio no es un número. */
@@ -63,9 +68,10 @@ public final class PricingService {
         double special = schedule.special(trader, trade).map(OfferSchedule.Special::discount).orElse(0.0);
         double scarcity = settings.get().stockFactor() * (1 - stock.ratio(visit, trade, customer.id()));
         double discount = customer.discount() + special;
+        double now = moment(trade.price(), r.market(), customer.at());
         return trade.direction() == Direction.SELL_TO_PLAYER
-                ? buy(trader, trade, worst(r, true), scarcity, discount)
-                : sell(trader, trade, worst(r, false), scarcity, discount, customer.at());
+                ? buy(trader, trade, worst(r, true) * now, scarcity, discount)
+                : sell(trader, trade, worst(r, false) * now, scarcity, discount, customer.at());
     }
 
     /** Para apuntar lo vendido o comprado; un intercambio sin dinero no mueve nada. */
@@ -81,16 +87,24 @@ public final class PricingService {
                 .map(s -> new OfferSchedule.Special(limited(s.discount()), s.until()));
     }
 
-    /** Lo menos que puede costar: descuento completo, sin demanda y con el stock lleno. */
+    /** Lo menos que puede costar: descuento completo, sin demanda, con el stock lleno y en su mejor estación y evento. */
     public OptionalDouble lowestBuy(TraderDef trader, TradeDef trade, Location at) {
-        return trade.price() == null ? OptionalDouble.empty()
-                : buy(trader, trade, references.of(trader, trade, at).anchor(), 0, settings.get().maxDiscount());
+        if (trade.price() == null) {
+            return OptionalDouble.empty();
+        }
+        Reference r = references.of(trader, trade, at);
+        return buy(trader, trade, r.anchor() * someday(trade.price(), r.market(), Math::min), 0,
+                settings.get().maxDiscount());
     }
 
     /** Lo más que puede pagar: igual, a favor del jugador. */
     public OptionalDouble highestSell(TraderDef trader, TradeDef trade, Location at) {
-        return trade.price() == null ? OptionalDouble.empty()
-                : sell(trader, trade, references.of(trader, trade, at).anchor(), 0, settings.get().maxDiscount(), at);
+        if (trade.price() == null) {
+            return OptionalDouble.empty();
+        }
+        Reference r = references.of(trader, trade, at);
+        return sell(trader, trade, r.anchor() * someday(trade.price(), r.market(), Math::max), 0,
+                settings.get().maxDiscount(), at);
     }
 
     /** El peor para el jugador de los dos: la demanda nunca le mejora el precio. */
@@ -99,6 +113,24 @@ public final class PricingService {
             return r.anchor();
         }
         return buying ? Math.max(r.anchor(), r.current()) : Math.min(r.anchor(), r.current());
+    }
+
+    /** Por cuánto se multiplica ahora, por la estación y los eventos de ahí. */
+    private double moment(PriceDef p, boolean market, Location at) {
+        double all = market || p.seasons().isEmpty() ? 1
+                : moments.season(at).map(s -> p.seasons().getOrDefault(s, 1.0)).orElse(1.0);
+        if (!p.events().isEmpty() && at != null) {
+            for (String event : moments.events(at.getWorld().getName())) {
+                all *= p.events().getOrDefault(event, 1.0);
+            }
+        }
+        return all;
+    }
+
+    /** Por cuánto se puede llegar a multiplicar, como menos o como más: una estación, y cualquiera de los eventos. */
+    private static double someday(PriceDef p, boolean market, DoubleBinaryOperator pick) {
+        double season = market ? 1 : p.seasons().values().stream().mapToDouble(v -> v).reduce(1, pick);
+        return season * p.events().values().stream().mapToDouble(v -> pick.applyAsDouble(1, v)).reduce(1, (a, b) -> a * b);
     }
 
     private double limited(double discount) {

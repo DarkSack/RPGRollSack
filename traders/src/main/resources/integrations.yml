@@ -1,0 +1,25 @@
+# Con qué plugins se conecta Traders. Pon false en uno para que lo ignore aunque esté instalado.
+# Se lee al arrancar el servidor: /rpgtraders reload no lo cambia. Un plugin que no está instalado no necesita false.
+# La moneda (RPGRoll-Economy o Vault) no va aquí: si está Economy se usa, y si no, Vault.
+
+# Contratos de caza, exploración, fabricación, cosecha, cocina y recolección. Sin él solo funcionan las entregas.
+RPGRoll-Quests: true
+# Las facciones con ascension: en su archivo comparten puntos con la de RPGRoll-Ascension.
+RPGRoll-Ascension: true
+# Cuerpos mobs: y contratos de caza de sus criaturas.
+RPGRoll-Mobs: true
+# Lo hecho en sus estaciones cuenta para los contratos.
+RPGRoll-Crafting: true
+# Contratos DUNGEON y la acción TRADER de sus salas, que trae un comerciante a la partida.
+RPGRoll-Dungeons: true
+# El módulo traders de sus estructuras: las que lo llevan atraen comerciantes. Con false, una estructura con
+# module: {type: traders} no se carga en Structures.
+RPGRoll-Structures: true
+# seasons: de los comerciantes y de los precios.
+RPGRoll-Seasons: true
+# %rpgtraders_rep_<comerciante o facción>%, %rpgtraders_level_<comerciante o facción>% y %rpgtraders_contracts_active%
+PlaceholderAPI: true
+# Sus ítems en intercambios, contratos y bolsas: itemsadder:<espacio>:<id>, oraxen:<id> y nexo:<id>.
+ItemsAdder: true
+Oraxen: true
+Nexo: true

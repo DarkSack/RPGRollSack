@@ -15,6 +15,7 @@ import java.util.function.Predicate;
 /**
  * Reconoce lo que entrega el jugador. Vanilla: el material y nada más (sin nombre, encantamientos ni datos de
  * plugin), así una gema de RPGRoll-Items hecha sobre esmeralda no paga como esmeralda. RPGRoll-Items: su marca.
+ * ItemsAdder, Oraxen y Nexo: el id que dice su plugin.
  * Otros tipos: igual que una muestra recién creada.
  */
 public final class ItemMatcher {
@@ -47,6 +48,10 @@ public final class ItemMatcher {
             };
             case OwnItems.TYPE -> s -> OwnItems.id(s).filter(ref.id()::equals).isPresent();
             default -> {
+                Optional<ExternalItems> external = ExternalItems.of(ref.type());
+                if (external.isPresent()) {
+                    yield s -> external.get().idOf(s).filter(ref.id()::equals).isPresent();
+                }
                 Optional<ItemStack> sample = factory.create(ref, 1);
                 yield sample.isEmpty() ? s -> false : s -> s.isSimilar(sample.get());
             }
@@ -67,7 +72,8 @@ public final class ItemMatcher {
             return Optional.of(new ItemRef(OwnItems.TYPE, own.get()));
         }
         return Optional.ofNullable(stack.getItemMeta().getPersistentDataContainer()
-                .get(ITEMS_ID, PersistentDataType.STRING)).map(id -> new ItemRef("item", id));
+                .get(ITEMS_ID, PersistentDataType.STRING)).map(id -> new ItemRef("item", id))
+                .or(() -> ExternalItems.ref(stack));
     }
 
     public static ItemRef vanilla(Material material) {

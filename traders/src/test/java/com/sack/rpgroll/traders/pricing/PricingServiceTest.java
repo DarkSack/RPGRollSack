@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 import com.sack.rpgroll.traders.model.Requirement;
 import com.sack.rpgroll.traders.fakes.Fixtures;
 import com.sack.rpgroll.traders.fakes.Settings;
+import com.sack.rpgroll.traders.integration.Moments;
 import com.sack.rpgroll.traders.model.Direction;
 import com.sack.rpgroll.traders.model.ItemRef;
 import com.sack.rpgroll.traders.model.ItemStackDef;
@@ -22,6 +23,7 @@ import com.sack.rpgroll.traders.registry.TraderRegistry;
 import com.sack.rpgroll.traders.stock.StockService;
 import com.sack.rpgroll.traders.trade.OfferSchedule;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -34,6 +36,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Logger;
 
@@ -46,12 +49,19 @@ class PricingServiceTest {
     final List<TradeDef> trades = new ArrayList<>();
     final Map<String, Double> current = new HashMap<>();
     EconomySettings settings = Settings.economy("");
+    /** Lo que pasa en el mundo ahora; con {@code market}, el precio viene del mercado de Economy. */
+    String season;
+    Set<String> events = Set.of();
+    boolean market;
+    final World world = mock(World.class); // Location solo la guarda con una referencia débil
+    final Location here = new Location(world, 0, 0, 0);
     TraderVisit visit;
     PricingService pricing;
 
     PricingServiceTest() {
         when(stock.ratio(any(), any(), any())).thenReturn(1.0);
         when(schedule.special(any(), any())).thenReturn(Optional.empty());
+        when(world.getName()).thenReturn("world");
     }
 
     static TradeDef trade(Direction direction, int amount, double base, double min, double max) {
@@ -87,14 +97,24 @@ class PricingServiceTest {
                     @Override
                     public Reference of(TraderDef who, TradeDef what, Location at) {
                         return new Reference(what.price().base(),
-                                current.getOrDefault(what.id(), what.price().base()));
+                                current.getOrDefault(what.id(), what.price().base()), market);
                     }
 
                     @Override
                     public void record(TraderDef who, TradeDef what, int times) {
                     }
-                }, c -> c == null ? "gold" : c);
-        return pricing.price(visit, trade, new Customer(UUID.randomUUID(), discount, null));
+                }, c -> c == null ? "gold" : c, new Moments() {
+                    @Override
+                    public Optional<String> season(Location at) {
+                        return Optional.ofNullable(season);
+                    }
+
+                    @Override
+                    public Set<String> events(String world) {
+                        return world.equals("world") ? events : Set.of();
+                    }
+                });
+        return pricing.price(visit, trade, new Customer(UUID.randomUUID(), discount, here));
     }
 
     @Test
@@ -164,6 +184,60 @@ class PricingServiceTest {
         assertEquals(5.4, pricing.highestSell(visit.trader(), sell, null).orElseThrow());
     }
 
+    static TradeDef moments(TradeDef t, Map<String, Double> seasons, Map<String, Double> events) {
+        PriceDef p = t.price();
+        return new TradeDef(t.id(), t.direction(), t.costs(), t.result(), t.maxUses(), t.rarity(), t.kind(),
+                new PriceDef(p.currency(), p.base(), p.min(), p.max(), p.market(), p.marketUnits(), seasons, events),
+                t.stock(), t.special(), t.requires(), t.reputation());
+    }
+
+    @Test
+    void theSeasonChangesThePrice() {
+        Map<String, Double> seasons = Map.of("winter", 1.4, "summer", 0.8);
+        TradeDef wood = moments(buy(100), seasons, Map.of());
+        assertEquals(100, price(wood, 0)); // sin Seasons
+        season = "winter";
+        assertEquals(140, price(wood, 0));
+        assertEquals(100, price(buy(100), 0));
+        assertEquals(120, price(moments(trade(Direction.SELL_TO_PLAYER, 1, 100, 0, 120), seasons, Map.of()), 0));
+        market = true; // el mercado de Economy ya cuenta la estación
+        assertEquals(100, price(wood, 0));
+        market = false;
+        season = "summer";
+        assertEquals(80, price(wood, 0));
+        season = "spring";
+        assertEquals(100, price(wood, 0));
+    }
+
+    @Test
+    void theEventsOfThatWorldChangeThePriceToo() {
+        TradeDef cake = moments(buy(100), Map.of("winter", 1.4), Map.of("feria", 0.5, "eclipse", 2.0, "otro", 9.0));
+        events = Set.of("feria");
+        assertEquals(50, price(cake, 0));
+        market = true; // de los eventos el mercado no sabe nada
+        assertEquals(50, price(cake, 0));
+        market = false;
+        season = "winter";
+        events = Set.of("feria", "eclipse");
+        assertEquals(140, price(cake, 0));
+        when(world.getName()).thenReturn("nether");
+        assertEquals(140, price(cake, 0));
+    }
+
+    /** Guardarlo hasta que cambie la estación o empiece un evento tampoco es negocio. */
+    @Test
+    void waitingForAnotherSeasonDoesNotPay() {
+        TradeDef buy = moments(buy(100), Map.of("winter", 1.4, "summer", 0.8), Map.of("feria", 0.5));
+        TradeDef sell = moments(sell(100), Map.of("winter", 3.0), Map.of());
+        trades.addAll(List.of(buy, sell));
+        season = "winter";
+        assertEquals(21.6, price(sell, 0)); // 100 × 0,8 × 0,5 × 0,6 (max-discount) × 0,9 (min-spread)
+        assertEquals(24, pricing.lowestBuy(visit.trader(), buy, null).orElseThrow());
+        trades.remove(buy);
+        price(sell, 0);
+        assertEquals(420, pricing.highestSell(visit.trader(), sell, null).orElseThrow()); // para el detector
+    }
+
     @Test
     void buyingAndSellingBackNeverLeavesAProfit() {
         Random r = new Random(7);
@@ -174,6 +248,10 @@ class PricingServiceTest {
             double min = r.nextBoolean() ? 0 : r.nextDouble() * 50;
             trades.add(trade(Direction.SELL_TO_PLAYER, bought, r.nextDouble() * 100, min, min + r.nextDouble() * 100));
             trades.add(trade(Direction.BUY_FROM_PLAYER, sold, r.nextDouble() * 300, min, min + r.nextDouble() * 300));
+            if (r.nextBoolean()) {
+                trades.replaceAll(t -> moments(t, Map.of("winter", 0.1 + r.nextDouble() * 3, "summer", r.nextDouble() + 0.1),
+                        Map.of("feria", 0.1 + r.nextDouble() * 3)));
+            }
             double pays = someday(trades.get(0), r);
             double gets = someday(trades.get(1), r);
             int laps = bought * sold; // las mismas unidades en las dos direcciones
@@ -184,6 +262,8 @@ class PricingServiceTest {
     /** El precio en un momento cualquiera: otra demanda, otro stock, otro descuento, con oferta o sin ella. */
     private double someday(TradeDef trade, Random r) {
         current.put(trade.id(), r.nextDouble() * 400);
+        season = List.of("winter", "summer", "spring").get(r.nextInt(3));
+        events = r.nextBoolean() ? Set.of("feria") : Set.of();
         when(stock.ratio(any(), any(), any())).thenReturn(r.nextDouble());
         when(schedule.special(any(), any())).thenReturn(r.nextBoolean() ? Optional.empty()
                 : Optional.of(new OfferSchedule.Special(r.nextDouble(), Instant.EPOCH)));

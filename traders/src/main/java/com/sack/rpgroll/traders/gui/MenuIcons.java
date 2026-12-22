@@ -33,7 +33,7 @@ public final class MenuIcons {
     }
 
     /** «1 d 2 h», «3 h 20 min», «5 min» o «<1 min», hacia arriba: igual en los tres idiomas. */
-    static String span(Duration d) {
+    public static String span(Duration d) {
         if (d.toSeconds() < 60) {
             return "<1 min";
         }

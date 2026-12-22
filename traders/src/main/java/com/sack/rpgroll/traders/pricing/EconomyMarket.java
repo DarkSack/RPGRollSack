@@ -54,7 +54,7 @@ public final class EconomyMarket implements MarketAdapter {
             double anywhere = engine.get().price(p);
             double place = anywhere > 0 ? here / anywhere : 1; // región y estación
             return Optional.of(new Reference(p.basePrice() * place * price.marketUnits(),
-                    here * price.marketUnits()));
+                    here * price.marketUnits(), true));
         } catch (RuntimeException e) {
             return Optional.empty(); // Economy recargando o apagado: manda price.base
         }

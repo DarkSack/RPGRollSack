@@ -50,6 +50,14 @@ class TradeParserTest {
         assertNull(t.price().currency());
     }
 
+    @Test
+    void seasonsAndEventsChangeThePrice() throws Exception {
+        var price = new TradeParser().parse(TraderParserTest.yaml(OK.replace("max: 240",
+                "max: 240, seasons: {Winter: 1.4, summer: 0.8}, events: {feria: 2}"))).price();
+        assertEquals(Map.of("winter", 1.4, "summer", 0.8), price.seasons());
+        assertEquals(Map.of("feria", 2.0), price.events());
+    }
+
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
             "result|result:\\n  - \\{item: minecraft:iron_pickaxe, amount: 1}|result: []",
@@ -57,6 +65,10 @@ class TradeParserTest {
             "price.base|base: 120|base: .nan",
             "price.base|base: 120|base: -120",
             "price.min|min: 60|min: 300",
+            "price.seasons.winter|max: 240|max: 240, seasons: \\{winter: 0}",
+            "price.seasons.winter|max: 240|max: 240, seasons: \\{winter: mucho}",
+            "price.events.feria|max: 240|max: 240, events: \\{feria: -1}",
+            "price.seasons|max: 240|max: 240, seasons: [winter]",
             "direction|SELL_TO_PLAYER|SIDEWAYS",
     })
     void rejects(String field, String from, String to) {

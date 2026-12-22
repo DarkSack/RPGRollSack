@@ -25,6 +25,7 @@ import com.sack.rpgroll.traders.registry.TraderRegistry;
 import com.sack.rpgroll.traders.reputation.ReputationService;
 import com.sack.rpgroll.traders.reputation.Target;
 import com.sack.rpgroll.traders.spawn.TraderSpawnService;
+import com.sack.rpgroll.traders.stall.StallService;
 import com.sack.rpgroll.traders.stock.StockService;
 import com.sack.rpgroll.traders.storage.TradeStore;
 import com.sack.rpgroll.traders.trade.Mailbox;
@@ -55,7 +56,7 @@ public record TradersServices(TraderRegistry registry, TradeEngine engine, Offer
                               TradeTransactionService transactions, Mailbox mailbox, ItemMatcher matcher,
                               ItemFactory items, ItemCodec codec, LangManager lang, TradeStore store,
                               Supplier<CurrencyAdapter> currency, TraderSpawnService spawns, ArbitrageAudit audit,
-                              ReputationService reputation, ContractService contracts, OwnItems own,
+                              ReputationService reputation, ContractService contracts, OwnItems own, StallService stalls,
                               ContentEditor editor, ChatPromptManager prompts, Executor main) {
 
     private static final Logger LOG = Logger.getLogger("RPGRoll-Traders");

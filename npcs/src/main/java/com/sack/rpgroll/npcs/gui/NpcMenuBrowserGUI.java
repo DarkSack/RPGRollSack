@@ -20,9 +20,11 @@ import java.util.Locale;
 
 public class NpcMenuBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "menus";
+    static final int SIZE = 45;
+    static final int CONTENT_SLOTS = 36;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final NpcMenuManager menuManager;
     private final ChatPromptManager chatPromptManager;
@@ -31,7 +33,7 @@ public class NpcMenuBrowserGUI extends InventoryGUI {
 
     public NpcMenuBrowserGUI(Player player, NpcMenuManager menuManager, ChatPromptManager chatPromptManager,
             LangManager langManager) {
-        super(player, langManager.component("menu.browser.title"), SIZE);
+        super(player, NpcsMenus.title(ID, langManager.component("menu.browser.title")), SIZE);
         this.menuManager = menuManager;
         this.chatPromptManager = chatPromptManager;
         this.langManager = langManager;
@@ -44,10 +46,10 @@ public class NpcMenuBrowserGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, NpcsMenus.filler());
         }
 
-        for (int i = 0; i < menus.size() && i < 36; i++) {
+        for (int i = 0; i < menus.size() && i < CONTENT_SLOTS; i++) {
 
             MenuDefinition menu = menus.get(i);
 
@@ -59,11 +61,11 @@ public class NpcMenuBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, NpcsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(langManager.component("menu.browser.create_new"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(langManager.raw("menu.browser.close")));
+        setItem(BACK_SLOT, NpcsMenus.button(ItemBuilder.createCancelButton(langManager.raw("menu.browser.close"))));
     }
 
     @Override
@@ -72,7 +74,7 @@ public class NpcMenuBrowserGUI extends InventoryGUI {
         event.setCancelled(true);
         int slot = event.getSlot();
 
-        if (slot < menus.size() && slot < 36) {
+        if (slot < menus.size() && slot < CONTENT_SLOTS) {
             new NpcMenuEditorGUI(player, menus.get(slot), menuManager, chatPromptManager, langManager,
                     this::reopen).open();
             return;
@@ -95,13 +97,12 @@ public class NpcMenuBrowserGUI extends InventoryGUI {
 
             if (menuManager.exists(id)) {
                 langManager.send(player, "menu.browser.already_exists");
-                reopen();
                 return;
             }
 
             MenuDefinition menu = new MenuDefinition(id, "&8" + id, 3, List.of());
             menuManager.save(menu);
-            reopen();
+            menus = List.copyOf(menuManager.getAll());
         });
     }
 

@@ -151,6 +151,55 @@ def contract(d):
     d.point((9, 9), fill=(248, 132, 112))
 
 
+def stand(d):
+    """Mostrador con toldo a rayas y mercancía encima."""
+    for x in (2, 13):
+        d.line([(x, 5), (x, 10)], fill=WOOD_DARK)
+    for n, x in enumerate(range(1, 14, 3)):
+        color, shade = (TEAL, TEAL_DARK) if n % 2 == 0 else (CREAM, CREAM_DARK)
+        d.rectangle([x, 1, min(x + 2, 14), 4], fill=color)
+        d.line([(x, 5), (min(x + 2, 14), 5)], fill=shade)
+    d.line([(1, 0), (14, 0)], fill=WOOD_DARK)
+    d.line([(1, 1), (14, 1)], fill=TEAL_LIGHT)
+    for x, light, base in ((4, BRASS_LIGHT, BRASS), (7, (248, 132, 112), RED), (10, (168, 216, 104), (104, 168, 66))):
+        d.rectangle([x, 8, x + 1, 9], fill=base)
+        d.point((x, 8), fill=light)
+    d.rectangle([1, 10, 14, 15], fill=WOOD, outline=WOOD_DARK)
+    d.line([(2, 11), (13, 11)], fill=WOOD_LIGHT)
+    d.line([(2, 13), (13, 13)], fill=(120, 76, 46))
+    for x in (5, 10):
+        d.line([(x, 12), (x, 14)], fill=(120, 76, 46))
+
+
+def chest(d):
+    """Barril visto de frente, con aros de latón y una etiqueta con flecha."""
+    d.rectangle([2, 1, 13, 14], fill=WOOD, outline=WOOD_DARK)
+    for x in (5, 8, 10):
+        d.line([(x, 2), (x, 13)], fill=(120, 76, 46))
+    d.line([(3, 2), (3, 13)], fill=WOOD_LIGHT)
+    for y in (3, 12):
+        d.line([(2, y), (13, y)], fill=BRASS)
+        d.point((3, y), fill=BRASS_LIGHT)
+        d.point((13, y), fill=BRASS_DARK)
+    d.rectangle([5, 5, 10, 10], fill=CREAM, outline=INK)
+    d.line([(7, 6), (7, 9)], fill=TEAL)
+    d.line([(8, 6), (8, 9)], fill=TEAL)
+    d.point([(6, 7), (9, 7)], fill=TEAL_DARK)
+
+
+def license(d):
+    """Documento con orla turquesa, una balanza y un sello de latón."""
+    d.rectangle([2, 1, 13, 14], fill=CREAM, outline=INK)
+    d.rectangle([3, 2, 12, 13], outline=TEAL)
+    d.line([(5, 4), (10, 4)], fill=INK)
+    d.line([(5, 6), (10, 6)], fill=CREAM_DARK)
+    d.line([(5, 8), (8, 8)], fill=CREAM_DARK)
+    d.polygon([(9, 12), (8, 15), (10, 14)], fill=RED_DARK)
+    d.polygon([(11, 12), (13, 15), (11, 14)], fill=RED)
+    d.ellipse([8, 8, 13, 13], fill=BRASS, outline=BRASS_DARK)
+    d.point([(10, 9), (9, 10)], fill=BRASS_LIGHT)
+
+
 ITEMS = {
     'moneda_cobre': coin((250, 178, 130), (212, 118, 76), (156, 74, 48), (88, 38, 30)),
     'moneda_plata': coin((250, 252, 255), (196, 204, 214), (138, 148, 164), (66, 72, 88)),
@@ -163,6 +212,9 @@ ITEMS = {
     'tablero_campo': notice_board((104, 168, 66), (40, 78, 36), (168, 216, 104)),
     'tablero_mina': notice_board((118, 124, 138), (52, 54, 66), (176, 184, 196)),
     'campamento': camp,
+    'puesto_comercial': stand,
+    'licencia': license,
+    'cofre_comercial': chest,
     'contrato': contract,
 }
 
@@ -186,7 +238,7 @@ def definition(name):
 
 
 def main(preview_file):
-    sheet = Image.new('RGBA', (len(ITEMS) * 76 // 2 + 12, 164), (54, 54, 60, 255))
+    sheet = Image.new('RGBA', (6 * 76 + 12, (len(ITEMS) + 5) // 6 * 76 + 12), (54, 54, 60, 255))
     for n, (name, draw) in enumerate(ITEMS.items()):
         im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
         draw(ImageDraw.Draw(im))

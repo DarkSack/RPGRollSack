@@ -1,6 +1,6 @@
 package com.sack.rpgroll.npcs.core;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
 import com.sack.rpgroll.common.menu.MenuAction;
 
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -29,8 +29,6 @@ public class NpcWriter {
             folder.mkdirs();
         }
 
-        File file = new File(folder, definition.id() + ".yml");
-
         YamlConfiguration config = new YamlConfiguration();
 
         config.set("id", definition.id());
@@ -52,7 +50,7 @@ public class NpcWriter {
         config.set("actions", actionMaps);
 
         try {
-            YamlSaver.save(config, file);
+            ContentLoader.save(config, DefinitionFiles.of(folder, definition.id()));
             return true;
         } catch (IOException e) {
             plugin.getLogger().severe("✘ Error al guardar NPC '" + definition.id() + "': " + e.getMessage());
@@ -60,32 +58,9 @@ public class NpcWriter {
         }
     }
 
-    /**
-     * Borra el fichero del NPC. Primero prueba con {@code <id>.yml}; si no
-     * existe, busca el fichero cuyo campo {@code id} coincide, porque el
-     * cargador acepta cualquier nombre de fichero.
-     */
+    /** Borra el fichero del que se cargó el NPC, se llame como se llame. */
     public boolean delete(String npcId) {
-
-        File folder = new File(plugin.getDataFolder(), "npcs");
-        File file = new File(folder, npcId + ".yml");
-
-        if (file.isFile()) {
-            return file.delete();
-        }
-
-        File[] candidates = folder.listFiles((dir, name) -> name.endsWith(".yml"));
-        if (candidates == null) {
-            return false;
-        }
-
-        for (File candidate : candidates) {
-            if (npcId.equals(YamlConfiguration.loadConfiguration(candidate).getString("id"))) {
-                return candidate.delete();
-            }
-        }
-
-        return false;
+        return DefinitionFiles.of(new File(plugin.getDataFolder(), "npcs"), npcId).delete();
     }
 
 }

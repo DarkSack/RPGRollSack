@@ -42,10 +42,10 @@ class EconomyMarketTest {
 
     @Test
     void basePriceIsTheAnchorAndTheMarketTheCurrent() {
-        assertEquals(new Reference(80, 96), market.reference(price(null, "WHEAT"), null).orElseThrow());
+        assertEquals(new Reference(80, 96, true), market.reference(price(null, "WHEAT"), null).orElseThrow());
         // Una región donde vale la mitad baja los dos.
         when(engine.price(any(MarketProduct.class), any())).thenReturn(6.0);
-        assertEquals(new Reference(40, 48), market.reference(price("gold", "WHEAT"), null).orElseThrow());
+        assertEquals(new Reference(40, 48, true), market.reference(price("gold", "WHEAT"), null).orElseThrow());
     }
 
     @Test

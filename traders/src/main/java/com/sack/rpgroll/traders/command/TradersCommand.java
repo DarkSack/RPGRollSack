@@ -4,10 +4,12 @@ import com.sack.rpgroll.traders.arbitrage.ArbitrageAudit;
 import com.sack.rpgroll.traders.arbitrage.Cycle;
 import com.sack.rpgroll.traders.arbitrage.CycleText;
 import com.sack.rpgroll.traders.contract.BoardDef;
+import com.sack.rpgroll.traders.gui.MenuIcons;
 import com.sack.rpgroll.traders.gui.TradersServices;
 import com.sack.rpgroll.traders.model.FactionDef;
 import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.registry.ReputationSettings;
+import com.sack.rpgroll.traders.registry.TraderParser;
 import com.sack.rpgroll.traders.reputation.Target;
 import com.sack.rpgroll.traders.storage.JournalRow;
 import org.bukkit.command.Command;
@@ -16,6 +18,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -61,7 +64,7 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
 
     private static final List<String> PLAYER = List.of("menu", "reputation", "contracts", "history", "catalog");
     private static final List<String> ADMIN = List.of("open", "board", "spawn", "despawn", "restock", "audit",
-            "setreputation", "admin", "create", "edit", "remove", "reload");
+            "setreputation", "event", "admin", "create", "edit", "remove", "reload");
 
     private static final double DESPAWN_RADIUS = 5;
 
@@ -71,16 +74,19 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
     private final Function<String, Player> players;
     private final Function<String, UUID> known;
     private final Supplier<Collection<String>> playerNames;
+    private final Supplier<Collection<String>> worldNames;
 
     /** @param known el id de quien haya entrado alguna vez; null si el servidor no lo conoce */
     public TradersCommand(TradersServices s, Runnable reload, Menus menus, Function<String, Player> players,
-                          Function<String, UUID> known, Supplier<Collection<String>> playerNames) {
+                          Function<String, UUID> known, Supplier<Collection<String>> playerNames,
+                          Supplier<Collection<String>> worldNames) {
         this.s = s;
         this.reload = reload;
         this.menus = menus;
         this.players = players;
         this.known = known;
         this.playerNames = playerNames;
+        this.worldNames = worldNames;
     }
 
     @Override
@@ -103,6 +109,7 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
             case "restock" -> restock(sender, args);
             case "audit" -> audit(sender, args);
             case "setreputation" -> setReputation(sender, args);
+            case "event" -> event(sender, args);
             case "admin" -> asPlayer(sender, menus::admin);
             case "create" -> create(sender, args);
             case "edit" -> any(sender, args).ifPresent(t -> asPlayer(sender, p -> menus.edit(p, t.id())));
@@ -249,6 +256,38 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
         });
     }
 
+    /**
+     * {@code event <mundo> <evento> [duración|stop]}. Es como un evento de RPGRoll-Seasons avisa de que empieza, con su
+     * componente COMMAND, y vale para cualquier otro plugin.
+     */
+    private void event(CommandSender sender, String[] args) {
+        if (args.length < 3) {
+            s.lang().send(sender, "usage.admin");
+            return;
+        }
+        String world = worldNames.get().stream().filter(args[1]::equalsIgnoreCase).findFirst().orElse(null);
+        if (world == null) {
+            s.lang().send(sender, "event.unknown_world", "world", args[1]);
+            return;
+        }
+        String event = args[2].toLowerCase(Locale.ROOT);
+        if (args.length > 3 && args[3].equalsIgnoreCase("stop")) {
+            s.lang().send(sender, s.spawns().endEvent(world, event) ? "event.stopped" : "event.not_running", "event", event,
+                    "world", world);
+            return;
+        }
+        Duration time;
+        try {
+            time = args.length > 3 ? TraderParser.duration(args[3]) : s.spawns().defaultLifetime();
+        } catch (IllegalArgumentException e) {
+            s.lang().send(sender, "event.bad_duration", "error", e.getMessage());
+            return;
+        }
+        int traders = s.spawns().event(world, event, time);
+        s.lang().send(sender, "event.started", "event", event, "world", world, "time", MenuIcons.span(time), "traders",
+                traders);
+    }
+
     /** {@code audit tx <id>}: el estado de una fila del diario. {@code audit arbitrage}: vueltas con ganancia. */
     private void historyOf(Player viewer, String name) {
         Player online = players.apply(name);
@@ -378,6 +417,15 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
                         .toList(), args[2]);
                 case 4 -> filter(s.reputation().settings().levels().stream().filter(l -> !Double.isInfinite(l.from()))
                         .map(l -> String.valueOf(Math.round(l.from()))).toList(), args[3]);
+                default -> List.of();
+            };
+        }
+        if (sub.equals("event")) {
+            return switch (args.length) {
+                case 2 -> filter(List.copyOf(worldNames.get()), args[1]);
+                case 3 -> filter(s.registry().traders().stream().filter(t -> t.spawn() != null && t.spawn().event() != null)
+                        .map(t -> t.spawn().event()).distinct().toList(), args[2]);
+                case 4 -> filter(List.of("20m", "stop"), args[3]);
                 default -> List.of();
             };
         }

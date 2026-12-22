@@ -73,6 +73,7 @@ class SpawnParserTest {
                   weather: [rain, THUNDER]
                   permission: vip.trader
                   min-players: 3
+                  seasons: [Winter, autumn]
                 """).spawn().conditions();
         assertEquals(Set.of("minecraft:plains", "terralith:moor"), c.biomes());
         assertEquals(Set.of("NORMAL"), c.environments());
@@ -83,6 +84,13 @@ class SpawnParserTest {
         assertEquals(Set.of(Weather.RAIN, Weather.THUNDER), c.weather());
         assertEquals("vip.trader", c.permission());
         assertEquals(3, c.minPlayers());
+        assertEquals(Set.of("winter", "autumn"), c.seasons());
+    }
+
+    @Test
+    void anEventTraderSaysItsEvent() throws Exception {
+        assertEquals("feria", trader("spawn: {type: EVENT, event: Feria}\n").spawn().event());
+        assertNull(trader("spawn: {type: WANDERING}\n").spawn().event());
     }
 
     @Test
@@ -105,6 +113,7 @@ class SpawnParserTest {
             "spawn: {type: STRUCTURE}                                        | structures",
             "spawn: {type: BIOME}                                            | biomes",
             "spawn: {type: DIMENSION}                                        | environments",
+            "spawn: {type: EVENT}                                            | event",
             "body: 'mobs:'                                                   | body",
             "body: 'nave:x'                                                  | body",
             "fallback-body: 'villager'                                       | fallback-body"})
@@ -117,7 +126,7 @@ class SpawnParserTest {
     void naturalTypes() {
         assertTrue(SpawnType.UNDERGROUND.natural());
         assertFalse(SpawnType.TEMPORARY.natural());
-        assertFalse(SpawnType.DUNGEON.supported());
+        assertFalse(SpawnType.EVENT.natural());
     }
 
     @Test

@@ -1,8 +1,10 @@
 package com.sack.rpgroll.npcs;
 
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.common.resource.DirectoryCreator;
 import com.sack.rpgroll.common.resource.ResourceCopier;
@@ -13,6 +15,8 @@ import com.sack.rpgroll.npcs.core.NpcMenuManager;
 import com.sack.rpgroll.npcs.core.NpcSessionManager;
 import com.sack.rpgroll.npcs.core.NpcSpawnManager;
 import com.sack.rpgroll.npcs.core.NpcWriter;
+import com.sack.rpgroll.npcs.gui.MenuPrompts;
+import com.sack.rpgroll.npcs.gui.NpcsMenus;
 import com.sack.rpgroll.npcs.integration.MineSkinClient;
 import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.npcs.listener.NpcEntityListener;
@@ -28,6 +32,7 @@ public class RPGRollNPCs extends JavaPlugin {
     private NpcManager npcManager;
     private NpcSpawnManager spawnManager;
     private LangManager langManager;
+    private boolean menusServed; // SackResourcePack tiene los fondos del jar
 
     @Override
     public void onEnable() {
@@ -36,12 +41,21 @@ public class RPGRollNPCs extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-
+        if (!LibVersion.atLeast(this, "1.1.16")) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         saveDefaultConfig();
 
         langManager = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         langManager.reload(getConfig().getString("language", "es"));
+
+        menusServed = ModuleAssetSync.registerEmbeddedPack(this);
+        if (menusServed) {
+            getLogger().info("✔ Menús registrados en SackResourcePack (aplica con /srp publish).");
+        }
+        registerMenus();
 
         new DirectoryCreator(this).create(DIRECTORIES);
         new ResourceCopier(this).copyDirectories(DIRECTORIES);
@@ -63,7 +77,7 @@ public class RPGRollNPCs extends JavaPlugin {
         // NPCs en chunks aún sin cargar aparecen con el ChunkLoadEvent.
         spawnManager.respawnAll(npcManager.getAll());
 
-        ChatPromptManager chatPromptManager = new ChatPromptManager(this, langManager,
+        ChatPromptManager chatPromptManager = new MenuPrompts(this, langManager,
                 "prompt.instructions", "prompt.cancel_keyword", "prompt.cancelled");
 
         getServer().getPluginManager()
@@ -101,6 +115,11 @@ public class RPGRollNPCs extends JavaPlugin {
         if (spawnManager != null) {
             spawnManager.despawnAll();
         }
+    }
+
+    /** Lee {@code menus.pack}: al arrancar y en {@code /npc reload}. */
+    public void registerMenus() {
+        NpcsMenus.register(getConfig().getString("menus.pack"), menusServed);
     }
 
     public NpcManager getNpcManager() {

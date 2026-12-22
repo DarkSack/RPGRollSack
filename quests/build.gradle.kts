@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "1.1.12"
+version = "1.1.13"
 
 base.archivesName.set("RPGRoll-Quests")
 
@@ -23,4 +23,9 @@ dependencies {
 
     // compileOnly no se propaga al source set de test (:api/:common ya los aporta
     // rpgroll.addon-conventions; :core hace falta declararlo acá).
+
+    // El mockito 5.15.2 de rpgroll.plugin-conventions no puede simular interfaces de Bukkit en el JDK 25
+    // (ver dungeons/build.gradle.kts).
+    testImplementation("org.mockito:mockito-core:5.23.0")
+    testImplementation("org.mockito:mockito-junit-jupiter:5.23.0")
 }

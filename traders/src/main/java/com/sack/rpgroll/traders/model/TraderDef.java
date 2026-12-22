@@ -35,6 +35,12 @@ public record TraderDef(String id, String displayName, String category, String f
                 List.of(), Map.of(), true);
     }
 
+    /** El mismo con otro nombre. */
+    public TraderDef named(String name) {
+        return new TraderDef(id, name, category, faction, level, stock, tradeIds, rotation, dialogue, body, fallbackBody, spawn,
+                board, talk, biomeBodies, enabled);
+    }
+
     /** @param biome {@code minecraft:desert} */
     public BodyDef bodyAt(String biome) {
         return biomeBodies.getOrDefault(biome, body);
