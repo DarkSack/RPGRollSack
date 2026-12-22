@@ -46,3 +46,18 @@ se descartó: el trigo saltó por falta de tierra labrada y los ítems sueltos e
 Fuentes: [bloques de Nexo](https://docs.nexomc.com/mechanics/custom-block-mechanics),
 [ItemsAdder](https://itemsadder.devs.beer/faq/glitched-blocks),
 [ajustes de Paper](https://docs.papermc.io/paper/reference/global-configuration/).
+
+## El hilo se repara sin ajustes (2026-12-22)
+
+Paper 26.3 con `disable-tripwire-updates: false`, 50 hilos juntos con `disarmed=true`. El plugin de prueba cancela
+`EntityInsideBlockEvent` y repone el estado un tick después de `BlockPhysicsEvent`.
+
+| Caso | Plantas intactas |
+|---|---|
+| Piedra puesta al lado y encima, y luego quitada | 50 de 50 |
+| Una vecina quitada | 49 de 49 |
+| Un cerdo y un ítem encima | 49 de 49 |
+| Un pistón que empuja hasta la celda de al lado | 49 de 49 |
+| Una trampa de hilo con sus ganchos a dos bloques | 49 de 49, y la trampa dispara |
+
+Decisión: la 0.2.0 no pide ningún ajuste de Paper. Un pistón que empuja la propia planta se prueba en el banco de la 0.2.0.
