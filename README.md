@@ -14,6 +14,17 @@ Ya no es un único plugin: es un **ecosistema de 1 core + 24 addons independient
 
 # 🆕 Novedades recientes
 
+## RPGRoll-Lib 1.1.16 y ocho módulos
+
+Todos necesitan RPGRoll-Lib 1.1.16: con una más vieja se desactivan y la consola dice qué falta.
+
+- 🧰 **RPGRoll-Lib 1.1.16** — antes de poner un mueble, crear un warp o usar una estación pregunta a todos los que protegen zonas: GriefPrevention, WorldGuard y Towny por su API; territorios de gremio, mazmorras, obras y otros plugins, por sus eventos. La pregunta ya no cuenta como una rotura de verdad
+- 🏰 **Dungeons 1.4.1 y Structures 1.3.7** — quien no tiene el paquete de recursos ve los menús de cofre de siempre, en vez de cuadros morados
+- 🔐 **Extras 1.1.13** — cerraduras con código para cofres, barriles, puertas, trampillas y puertas de valla: llave en blanco, teclado de 4 dígitos y copias de la llave. Se apagan con `locks.enabled: false`
+- 💰 **Pass 1.1.12 y Quests 1.1.12** — si la economía falla al pagar una recompensa, el dinero queda pendiente y se reintenta cada minuto mientras el jugador está conectado
+- 📿 **Items 1.1.14** — clic derecho con un amuleto abre `/amuletos`, cinco amuletos estrenan textura (los ya entregados se actualizan solos) y la mesa de crafteo ya no da error con casillas vacías
+- 🌍 **Extras, Guilds, Items, Machines, Pass y Quests** — los comandos aceptan su nombre en español, inglés y portugués (`/gremio crear`, `/mision empezar`, `/objeto mejorar`); los de siempre siguen valiendo
+
 ## RPGRoll-Traps 1.2.1 y RPGRoll-Structures 1.3.2
 
 - 🪤 **RPGRoll-Traps 1.2.0** — trampas de jugadores: se craftean (o se dan con `/trapadmin give`), se colocan como un bloque y quedan a nombre de quien las puso; ni él ni su equipo o gremio las disparan. Con Mayús + clic derecho y un bloque en la mano se camuflan. Ocho trampas nuevas con modelo propio (cepo, respiradero de llamas, runa de escarcha, alarma de cuerda, bobina Tesla y pinchos de hierro, oro y diamante para granjas de mobs) y el frasco alquímico, la munición de la torreta alquimista. Solo necesita RPGRoll-Lib 1.1.14

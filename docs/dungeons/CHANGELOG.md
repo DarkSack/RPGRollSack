@@ -2,6 +2,16 @@
 
 Una sección por versión publicada. Cada una dice qué cambia para quien ya tiene mazmorras montadas.
 
+## 1.4.1 (2026-12-21)
+
+Los menús ya no salen rotos a quien no tiene el paquete de recursos. Necesita RPGRoll-Lib 1.1.16: actualízala antes; con
+una más vieja Dungeons se desactiva y la consola lo dice. RPGRoll-Mobs 1.1.13 y RPGRoll-Guilds 1.1.12 siguen valiendo.
+
+- Con `menus.pack: auto`, los menús dibujados solo los ve quien tiene cargado el paquete con esos fondos. Los demás
+  (quien lo rechaza, o todos hasta el primer `/srp publish`) ven menús de cofre. En la 1.4.0 veían «▯» en el título y
+  cuadros morados.
+- Un prefijo escrito a mano en `menus.pack` se dibuja siempre, como antes.
+
 ## 1.4.0 (2026-12-21)
 
 Menús dibujados y un editor que ya no pierde cambios. Necesita lo mismo que la 1.3.3: RPGRoll-Lib 1.1.14, RPGRoll-Mobs
