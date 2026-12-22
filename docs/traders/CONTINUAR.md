@@ -52,6 +52,11 @@ Que exista este archivo no es permiso para compilar ni subir nada.
 - Un intercambio con `plugin:` no existe si ese plugin no está activo, y no avisa. Se mira al recargar y en el primer tick.
 - `requires.season` sin RPGRoll-Seasons no se cumple nunca. `kind: RANDOM` se rechaza: para eso está `rotation`.
 - Las pociones y los libros van como `potion:`, `splash_potion:`, `lingering_potion:` y `book:<encantamiento>/<nivel>`.
+- **Precios del catálogo.** Salen de lo que cobra la tienda de fábrica de Economy (`buy`, por unidad): lo que vende un comerciante, `base`
+  90 %, `min` 55 % y `max` 180 %; lo que compra, 36 %, 18 % y 50 %; lo que vende el contrabandista, 130 %, 90 % y 200 %. Con 1 decimal por
+  debajo de 20 y enteros desde ahí. Así, ni con todos los descuentos se compra algo por menos de lo que otro paga. Lo vigilan
+  `BalanceTest` (lo que no sigue la regla va en su lista, con el motivo) y `ArbitrageAuditTest`, con las recetas de Minecraft de
+  `src/test/resources/recetas.txt`: las que llevan a algo que compra un comerciante o la tienda. Si se compra algo nuevo, añadir las suyas.
 - Skins: `models/skins/<nombre>.yml` usa `texture` si SackResourcePack reparte el paquete de Traders; si no, `value` y `signature`; si no,
   el `fallback-body`. Las dibuja `tools/traders/skins.py` (vista previa en `docs/traders/arte/skins.png`).
 - La v7 lleva también el índice `tx_journal_totals`, con todas las columnas de `SqlTradeStore.TOTALS`. Si la consulta del monitor gana una

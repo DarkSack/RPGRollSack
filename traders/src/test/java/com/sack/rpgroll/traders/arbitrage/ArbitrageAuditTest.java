@@ -15,8 +15,11 @@ import com.sack.rpgroll.traders.trade.OfferState;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
-import java.util.HashMap;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -35,6 +38,10 @@ class ArbitrageAuditTest {
 
     /** La tienda de fábrica de Economy, con sus valores de fábrica. */
     static List<Edge> factoryShop() {
+        return factoryShop(0.25);
+    }
+
+    static List<Edge> factoryShop(double maxDiscount) {
         return ServerShopEdges.read(ECONOMY.resolve("server-shop"), product -> {
             try {
                 return OptionalDouble.of(new MarketProductParser().parse(YamlConfiguration.loadConfiguration(
@@ -43,7 +50,7 @@ class ArbitrageAuditTest {
             } catch (Exception e) {
                 throw new IllegalStateException(product, e);
             }
-        }, 0.4, 0.25, c -> "");
+        }, 0.4, maxDiscount, c -> "");
     }
 
     final Shop shop = new Shop();
@@ -96,16 +103,41 @@ class ArbitrageAuditTest {
                 new TraderVisit(shop.registry.trader(trader).orElseThrow(), null)).getFirst().state();
     }
 
+    /** Las de recetas.txt. Lo que admite varios ingredientes pasa por uno inventado, que se hace con cualquiera de ellos. */
+    static List<Edge> minecraftRecipes() throws IOException {
+        Set<Edge> out = new LinkedHashSet<>();
+        for (String line : Files.readAllLines(Path.of("src/test/resources/recetas.txt"))) {
+            if (line.startsWith("#")) {
+                continue;
+            }
+            String[] sides = line.split(" = ");
+            Map<String, Double> in = new HashMap<>();
+            for (String part : sides[1].split(" \\+ ")) {
+                String[] need = part.split(" ");
+                String item = "minecraft:" + need[1];
+                if (item.contains("|")) {
+                    for (String each : need[1].split("\\|")) {
+                        out.add(new Edge(null, null, 0, Map.of("minecraft:" + each, 1.0), item, 1));
+                    }
+                }
+                in.merge(item, Double.parseDouble(need[0]), Double::sum);
+            }
+            String[] made = sides[0].split(" ");
+            out.add(new Edge(made[0], null, 0, in, "minecraft:" + made[0], Double.parseDouble(made[1])));
+        }
+        return new ArrayList<>(out);
+    }
+
     @Test
-    void factoryContentIsClean() {
+    void factoryContentIsClean() throws IOException {
         assertTrue(factoryShop().size() > 100);
         assertEquals(List.of(), run());
-        // Con lo que se fabrica con las cosechas. Las demás recetas se miran en el servidor.
+        // Con lo que se fabrica en Minecraft. Las recetas de otros módulos se miran en el servidor.
         List<Edge> all = new ArrayList<>(TradeEdges.of(shop.registry, shop.pricing, currency));
         assertTrue(all.stream().anyMatch(e -> "farmer/farmer_bread".equals(e.tradeKey())));
         all.addAll(factoryShop());
-        all.add(new Edge("bread", null, 0, Map.of("minecraft:wheat", 3.0), "minecraft:bread", 1));
-        all.add(new Edge("wheat", null, 0, Map.of("minecraft:hay_block", 1.0), "minecraft:wheat", 9));
+        assertTrue(minecraftRecipes().size() > 150);
+        all.addAll(minecraftRecipes());
         // Y las de items.yml.
         OwnItemSettings.parse(YamlConfiguration.loadConfiguration(Path.of("src/main/resources/items.yml").toFile()),
                 m -> true, m -> true, p -> { }).items().values().stream().filter(d -> d.recipe() != null).forEach(d -> {
