@@ -130,8 +130,10 @@ spawn:
   #         y: 65
   #         z: -8
   #         yaw: 90
+  # Si todo el grupo se desconecta, se va; al retomar la partida vuelve solo si lo trae ROOM_ENTER de esa sala.
 
   # Solo con type EVENT: el evento del mundo que lo trae. Aparece uno cerca de algún jugador al empezar y se va al acabar.
+  # Cuentan los límites de spawn.yml: con in-radius: 1, de varios del mismo evento solo sale uno por zona.
   # Un evento empieza con /rpgtraders event <mundo> <evento> [duración], y termina antes con stop. Para que lo haga un
   # evento de RPGRoll-Seasons, añade a los components: de su archivo de events/:
   #   - type: COMMAND
