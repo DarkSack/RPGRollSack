@@ -1,0 +1,14 @@
+refried_beans:
+  name: {es: "Frijoles preparados", en: "Refried Beans", pt_BR: "Feijão Refrito"}
+  fallback: MUSHROOM_STEW
+  vessel: "minecraft:bowl"
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "rpgcooking:cooked_beans", amount: 2}
+      - {item: "rpgcooking:oil"}
+      - {item: "rpgcooking:chopped_onion"}
+      - {item: "rpgcooking:fresh_cheese"}
+    amount: 2
+    duration_ticks: 240
+    utensil: spatula

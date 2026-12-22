@@ -1,0 +1,24 @@
+# Listas para «tag:» en las recetas: vale cualquiera. Puedes añadir ítems de Minecraft o de otros módulos (tipo:id).
+
+# Cualquier fruta
+fruit:
+  - "minecraft:apple"
+  - "rpgcooking:strawberry"
+# Cualquier baya
+berry:
+  - "rpgcooking:strawberry"
+  - "minecraft:sweet_berries"
+  - "minecraft:glow_berries"
+# Cualquier vegetal
+vegetable:
+  - "rpgcooking:tomato"
+  - "minecraft:carrot"
+  - "minecraft:beetroot"
+  - "minecraft:pumpkin"
+# Cualquier hongo
+mushroom:
+  - "minecraft:brown_mushroom"
+# Cualquier pescado
+fish:
+  - "minecraft:cod"
+  - "minecraft:salmon"

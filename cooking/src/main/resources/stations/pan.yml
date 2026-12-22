@@ -1,0 +1,6 @@
+pan:
+  name: {es: "Sartén", en: "Frying Pan", pt_BR: "Frigideira"}
+  fallback: HEAVY_WEIGHTED_PRESSURE_PLATE
+  craft:
+    shape: ["  T", "III", "BBB"]
+    keys: {T: "minecraft:stick", I: "minecraft:iron_ingot", B: "minecraft:bricks"}

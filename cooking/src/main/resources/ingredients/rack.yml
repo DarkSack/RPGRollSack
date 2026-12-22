@@ -1,0 +1,23 @@
+# Preparaciones de: secadero. Las claves, en recipes/_reference_full.yml
+
+dried_herbs:
+  name: {es: "Hierbas secas", en: "Dried Herbs", pt_BR: "Ervas Secas"}
+  fallback: DEAD_BUSH
+  recipe:
+    station: rack
+    ingredients:
+      - {item: "rpgcooking:basil"}
+      - {item: "rpgcooking:oregano"}
+    amount: 3
+    duration_ticks: 2400
+
+tomato_paste:
+  name: {es: "Concentrado de tomate", en: "Tomato Paste", pt_BR: "Extrato de Tomate"}
+  fallback: RED_DYE
+  recipe:
+    station: rack
+    ingredients:
+      - {item: "rpgcooking:tomato", amount: 4}
+      - {item: "rpgcooking:salt"}
+    amount: 2
+    duration_ticks: 2400

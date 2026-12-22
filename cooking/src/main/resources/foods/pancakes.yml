@@ -1,0 +1,15 @@
+pancakes:
+  name: {es: "Panqueques", en: "Pancakes", pt_BR: "Panquecas"}
+  fallback: COOKIE
+  vessel: "rpgcooking:plate"
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "rpgcooking:flour", amount: 2}
+      - {item: "minecraft:egg"}
+      - {item: "rpgcooking:butter"}
+      - {item: "minecraft:honey_bottle"}
+    milk: 1
+    amount: 2
+    duration_ticks: 240
+    utensil: spatula

@@ -1,0 +1,6 @@
+oven:
+  name: {es: "Horno culinario", en: "Kitchen Oven", pt_BR: "Forno Culinário"}
+  fallback: FURNACE
+  craft:
+    shape: ["BBB", "BFB", "BBB"]
+    keys: {B: "minecraft:bricks", F: "minecraft:furnace"}

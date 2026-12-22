@@ -1,0 +1,13 @@
+fruit_water:
+  name: {es: "Agua de frutas", en: "Fruit Water", pt_BR: "Água de Frutas"}
+  fallback: HONEY_BOTTLE
+  kind: drink
+  vessel: "rpgcooking:glass"
+  recipe:
+    station: mixer
+    ingredients:
+      - {tag: fruit}
+      - {item: "rpgcooking:refined_sugar"}
+    water: 3
+    amount: 3
+    duration_ticks: 120

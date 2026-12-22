@@ -1,0 +1,8 @@
+recipe_book:
+  kind: book
+  name: {es: "Recetario", en: "Cookbook", pt_BR: "Livro de Receitas"}
+  fallback: BOOK
+  max-stack: 1
+  craft:
+    shape: ["BW"]
+    keys: {B: "minecraft:book", W: "minecraft:wheat"}

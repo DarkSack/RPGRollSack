@@ -1,0 +1,6 @@
+mortar:
+  name: {es: "Mortero", en: "Mortar", pt_BR: "Pilão"}
+  fallback: BOWL
+  craft:
+    shape: [" T ", "SSS", "WWW"]
+    keys: {T: "minecraft:stick", S: "minecraft:stone", W: "minecraft:oak_planks"}

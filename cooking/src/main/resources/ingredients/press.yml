@@ -1,0 +1,23 @@
+# Preparaciones de: prensa. Las claves, en recipes/_reference_full.yml
+
+fresh_cheese:
+  name: {es: "Queso fresco", en: "Fresh Cheese", pt_BR: "Queijo Fresco"}
+  fallback: SPONGE
+  recipe:
+    station: press
+    ingredients:
+      - {item: "rpgcooking:curd", amount: 2}
+      - {item: "rpgcooking:salt"}
+    amount: 2
+    duration_ticks: 240
+
+oil:
+  name: {es: "Aceite", en: "Olive Oil", pt_BR: "Azeite"}
+  fallback: HONEY_BOTTLE
+  vessel: "minecraft:glass_bottle"
+  recipe:
+    station: press
+    ingredients:
+      - {item: "rpgcooking:olive", amount: 3}
+    amount: 2
+    duration_ticks: 240

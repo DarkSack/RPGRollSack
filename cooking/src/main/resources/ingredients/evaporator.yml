@@ -1,0 +1,10 @@
+# Preparaciones de: pila de evaporación. Las claves, en recipes/_reference_full.yml
+
+salt:
+  name: {es: "Sal", en: "Salt", pt_BR: "Sal"}
+  fallback: SUGAR
+  recipe:
+    station: evaporator
+    water: 3
+    amount: 4
+    duration_ticks: 2400

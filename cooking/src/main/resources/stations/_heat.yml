@@ -1,0 +1,12 @@
+# Calor que da el bloque de debajo de una estación. Si se puede apagar (fogata, horno), solo calienta encendido.
+
+low:
+  - campfire
+medium:
+  - furnace
+  - smoker
+  - blast_furnace
+  - magma_block
+high:
+  - lava
+  - soul_campfire

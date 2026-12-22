@@ -1,0 +1,13 @@
+quesadilla:
+  name: {es: "Quesadillas", en: "Quesadillas", pt_BR: "Quesadilhas"}
+  fallback: PUMPKIN_PIE
+  vessel: "rpgcooking:plate"
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "rpgcooking:corn_tortilla", amount: 2}
+      - {item: "rpgcooking:fresh_cheese"}
+      - {item: "rpgcooking:red_salsa"}
+    amount: 2
+    duration_ticks: 240
+    utensil: spatula

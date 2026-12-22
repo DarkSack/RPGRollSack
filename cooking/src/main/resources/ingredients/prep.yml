@@ -1,0 +1,12 @@
+# Preparaciones de: mesa de preparación. Las claves, en recipes/_reference_full.yml
+
+noodles:
+  name: {es: "Fideos", en: "Noodles", pt_BR: "Macarrão"}
+  fallback: STRING
+  recipe:
+    station: prep
+    ingredients:
+      - {item: "rpgcooking:pasta_dough"}
+    amount: 3
+    duration_ticks: 80
+    utensil: knife

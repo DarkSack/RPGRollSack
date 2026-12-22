@@ -1,0 +1,14 @@
+mushroom_soup:
+  name: {es: "Sopa de hongos", en: "Mushroom Soup", pt_BR: "Sopa de Cogumelos"}
+  fallback: MUSHROOM_STEW
+  vessel: "minecraft:bowl"
+  recipe:
+    station: pot
+    ingredients:
+      - {tag: mushroom, amount: 3}
+      - {item: "rpgcooking:vegetable_stock"}
+      - {item: "rpgcooking:cream"}
+      - {item: "rpgcooking:ground_pepper"}
+    amount: 2
+    duration_ticks: 600
+    utensil: ladle

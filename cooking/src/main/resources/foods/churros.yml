@@ -1,0 +1,13 @@
+churros:
+  name: {es: "Churros", en: "Churros", pt_BR: "Churros"}
+  fallback: STICK
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "rpgcooking:flour_dough", amount: 2}
+      - {item: "rpgcooking:oil"}
+      - {item: "rpgcooking:refined_sugar"}
+      - {item: "rpgcooking:cinnamon_powder"}
+    amount: 4
+    duration_ticks: 240
+    utensil: spatula

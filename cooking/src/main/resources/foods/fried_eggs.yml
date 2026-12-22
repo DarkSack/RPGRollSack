@@ -1,0 +1,13 @@
+fried_eggs:
+  name: {es: "Huevos fritos", en: "Fried Eggs", pt_BR: "Ovos Fritos"}
+  fallback: EGG
+  vessel: "rpgcooking:plate"
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "minecraft:egg", amount: 2}
+      - {item: "rpgcooking:oil"}
+      - {item: "rpgcooking:salt"}
+    amount: 1
+    duration_ticks: 240
+    utensil: spatula

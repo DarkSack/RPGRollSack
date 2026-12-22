@@ -1,0 +1,6 @@
+board:
+  name: {es: "Tabla de cortar", en: "Cutting Board", pt_BR: "Tábua de Corte"}
+  fallback: OAK_PRESSURE_PLATE
+  craft:
+    shape: ["LLL", "WWW", "W W"]
+    keys: {L: "minecraft:oak_slab", W: "minecraft:oak_planks"}
