@@ -14,7 +14,9 @@ regeneration:
   confirm-minutes: 15
 
 # Menús con fondo dibujado (/wf gui).
-# auto = los fondos que trae el jar, si SackResourcePack está instalado (si no, menús de cofre normales).
-# "" = menús de cofre normales. Otro valor = el prefijo de otro paquete (por ejemplo "sackito:menus").
+# auto = los fondos que trae el jar, para quien tenga cargado el paquete de SackResourcePack (los demás, y todos
+#        hasta el primer /srp publish, ven menús de cofre normales).
+# "" = menús de cofre normales. Otro valor = el prefijo de otro paquete (por ejemplo "sackito:menus"),
+#      que se usa siempre, sin comprobar nada.
 menus:
   pack: auto

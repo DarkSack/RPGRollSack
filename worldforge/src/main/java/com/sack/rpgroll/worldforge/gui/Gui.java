@@ -36,7 +36,6 @@ public final class Gui implements Listener {
     private final AtomicLong generation = new AtomicLong();
     private final Map<UUID, Prompt> prompts = new ConcurrentHashMap<>();
     private final Screens screens;
-    private volatile boolean served;
 
     public Gui(WorldForgePlugin plugin) {
         this.plugin = plugin;
@@ -45,8 +44,7 @@ public final class Gui implements Listener {
 
     /** SackResourcePack is enabled after WorldForge (load: STARTUP), so this waits for the server to finish starting. */
     public void registerArt() {
-        served = MenuArt.register(plugin);
-        if (served) {
+        if (MenuArt.register(plugin)) {
             plugin.getLogger().info("✔ Menús registrados en SackResourcePack (aplica con /srp publish).");
         }
     }
@@ -57,7 +55,8 @@ public final class Gui implements Listener {
 
     /** {@code id} is the drawn background (tools/worldforge/menus.py). */
     Menu menu(Player p, String id, String title, int rows) {
-        return new Menu(p, generation.get(), MenuArt.of(plugin.getConfig().getString("menus.pack"), served), id, title, rows);
+        MenuArt art = MenuArt.of(plugin.getConfig().getString("menus.pack"), MenuArt.seenBy(p, MenuArt.packPlugin(), id));
+        return new Menu(p, generation.get(), art, id, title, rows);
     }
 
     void open(Player p, Menu m) {

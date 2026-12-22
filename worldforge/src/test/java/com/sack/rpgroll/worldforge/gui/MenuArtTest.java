@@ -1,14 +1,20 @@
 package com.sack.rpgroll.worldforge.gui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -23,6 +29,8 @@ import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import javax.imageio.ImageIO;
 
@@ -104,13 +112,37 @@ class MenuArtTest {
     }
 
     @Test
-    void autoDrawsOnlyWhenThePackIsServed() {
+    void autoDrawsOnlyForWhoSeesThePack() {
         assertEquals(MenuArt.JAR_PACK, MenuArt.of("auto", true).pack());
         assertEquals("", MenuArt.of("auto", false).pack());
         assertEquals("", MenuArt.of("", true).pack());
         assertEquals("", MenuArt.of(null, true).pack());
         assertEquals("", MenuArt.of("no vale", true).pack());
         assertEquals("sackito:menus", MenuArt.of(" sackito:menus ", false).pack());
+    }
+
+    @Test
+    void thePackIsSeenOnceItIsBuiltAndAccepted(@TempDir Path data) throws IOException {
+        Plugin srp = mock(Plugin.class);
+        Player player = mock(Player.class);
+        when(srp.isEnabled()).thenReturn(true);
+        when(srp.getDataFolder()).thenReturn(data.toFile());
+        when(player.hasResourcePack()).thenReturn(true);
+        assertFalse(MenuArt.seenBy(player, srp, "mundos"), "instalado, sin /srp publish");
+
+        Path merged = data.resolve("build/merged/assets/rpgroll_worldforge/font/menus/mundos.json");
+        Files.createDirectories(merged.getParent());
+        Files.createFile(merged);
+        assertFalse(MenuArt.seenBy(player, srp, "mundos"), "construyendo: el zip va al final");
+
+        try (var zip = new ZipOutputStream(Files.newOutputStream(data.resolve("build/resourcepack.zip")))) {
+            zip.putNextEntry(new ZipEntry("assets/rpgroll_worldforge/font/menus/mundos.json"));
+        }
+        assertTrue(MenuArt.seenBy(player, srp, "mundos"));
+
+        when(player.hasResourcePack()).thenReturn(false);
+        assertFalse(MenuArt.seenBy(player, srp, "mundos"), "rechazó el paquete");
+        assertFalse(MenuArt.seenBy(player, null, "mundos"), "sin SackResourcePack");
     }
 
     @Test

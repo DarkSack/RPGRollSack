@@ -194,10 +194,11 @@ con la misma semilla), se ven en el mundo principal con preset propio.
 | Bloque | Qué se comprobó y cómo |
 |---|---|
 | Dibujo | Los 15 fondos y sus iconos, abiertos y fotografiados en un cliente 26.3 (ViaVersion) contra Paper 26.1.2 con SackResourcePack 1.1.10: casillas en su sitio, títulos legibles, sin modelos ausentes |
+| Envío del pack | Servidor nuevo, SackResourcePack con su host HTTP y la config de serie, cliente 26.3 sin packs propios: tras `/srp publish` el jugador conectado lo recibe y ve los menús; tras reiniciar (y sin el pack ya construido) lo recibe al entrar, sin publicar otra vez |
+| Sin el pack cargado | Antes del primer `/srp publish`, y a quien lo rechaza, salían «▯» en el título y cuadros morados. Corregido: `auto` dibuja solo si el pack construido trae ese fondo y el jugador lo cargó. Repetido en el cliente: menú de cofre normal en los dos casos, dibujado al publicar y al entrar aceptando. Mira el zip terminado y no `build/merged`, que se escribe antes: con otros cuatro módulos, publicar tardó 35 s y el menú siguió siendo de cofre hasta que el cliente cargó el pack |
 | Sin SackResourcePack | `escenario-gui.sh` completo: menús de cofre como antes, sin fallos |
 
-El pack lo construyó SackResourcePack con lo que registra el plugin, pero el cliente lo cargó desde su carpeta: no se
-probó el envío desde el servidor. No se vieron los iconos de «Restaurar» y «Aceptar» (piden un trabajo ya aplicado) ni
+No se vieron los iconos de «Restaurar» y «Aceptar» (piden un trabajo ya aplicado) ni
 se repitió la prueba en Folia.
 
 ## Fase 7 — regeneración, respaldos y recuperación

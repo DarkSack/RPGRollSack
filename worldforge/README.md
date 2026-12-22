@@ -304,7 +304,8 @@ viendo, el menú no guarda encima. Plantillas, dimensiones, terrenos, `world imp
 solo por comandos.
 
 Con SackResourcePack instalado los menús llevan fondo e iconos dibujados: vienen en el jar y se
-aplican con `/srp publish` la primera vez. Sin él (por ejemplo en Folia) son menús de cofre normales.
+aplican con `/srp publish` la primera vez. Sin él (por ejemplo en Folia), o para quien rechaza el
+paquete, son menús de cofre normales.
 `menus.pack: ""` en `config.yml` los quita.
 
 ## Permisos
