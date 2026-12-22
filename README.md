@@ -14,6 +14,11 @@ Ya no es un único plugin: es un **ecosistema de 1 core + 24 addons independient
 
 # 🆕 Novedades recientes
 
+## RPGRoll-Quests 1.1.13
+
+- 📜 **Menús dibujados** — los 4 menús de `/questadmin browser` llevan fondo propio si usas SackResourcePack: tras actualizar, `/srp publish`. Quien no tenga el paquete ve los de cofre
+- 🔧 **Arreglos del editor** — el menú vuelve solo tras escribir en el chat, y guardar ya no borra `translations` ni crea otro archivo con el mismo id
+
 ## RPGRoll-Lib 1.1.16 y ocho módulos
 
 Todos necesitan RPGRoll-Lib 1.1.16: con una más vieja se desactivan y la consola dice qué falta.
@@ -145,7 +150,7 @@ Ver el detalle completo de cada uno (comandos, permisos, formato YAML, ejemplos)
 | NPCs             | `/npc`                                           | RPGRoll-Lib             | —                                                                       | **$8**          |
 | Crates           | `/crate`                                         | RPGRoll-Lib             | DecentHolograms                                                         | **$6**          |
 | Enchantments     | `/renchant`                                      | RPGRoll-Lib             | PlaceholderAPI                                                          | **$10**         |
-| Quests           | `/quest`, `/questadmin`                          | RPGRoll-Lib **1.1.16**  | PlaceholderAPI                                                          | **$12**         |
+| Quests           | `/quest`, `/questadmin`                          | RPGRoll-Lib **1.1.16**  | PlaceholderAPI, SackResourcePack                                        | **$12**         |
 | Items            | `/item`, `/itemadmin`                            | RPGRoll-Lib **1.1.16**  | Enchantments, Vault, PlaceholderAPI                                     | **$15**         |
 | Ascension        | `/ascend`, `/ascendadmin`                        | RPGRoll-Lib, **RPGRoll** | Enchantments, Quests, PlaceholderAPI                                    | **$16**         |
 | Mobs             | `/mobadmin`                                      | RPGRoll-Lib             | Items, Quests, PlaceholderAPI, SackResourcePack                         | **$15**         |
