@@ -1,0 +1,13 @@
+# Cobarde: malherido, huye hacia los suyos una vez. Cada número está explicado en brute.yml.
+id: coward
+style: CHARGE
+senses:
+  hearing: 14
+move:
+  retreat-speed: 1.25
+group:
+  alert: 20
+flee:
+  health: 30
+  for: 6s
+  times: 1

@@ -1,0 +1,19 @@
+# Jefe: no huye, no se esconde y no pierde de vista a quien pelea con él. Qué ataque usa y cuándo está en su archivo
+# (attacks: when, then y combo). Cada número está explicado en brute.yml.
+id: boss
+style: CHARGE
+senses:
+  fov: 360
+  hearing: 24
+  memory: 20s
+target:
+  damage: 1.5
+  stick: 6s
+move:
+  zigzag: false
+group:
+  alert: 0
+stuck:
+  leap: 0
+  cover: false
+avoid-blasts: false
