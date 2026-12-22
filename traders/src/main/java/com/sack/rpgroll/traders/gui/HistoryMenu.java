@@ -15,7 +15,9 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -82,7 +84,12 @@ public final class HistoryMenu extends InventoryGUI {
     private void list(List<Component> lore, String title, List<ItemStack> stacks) {
         if (!stacks.isEmpty()) {
             lore.add(s.lang().component(title));
-            stacks.forEach(i -> lore.add(MenuIcons.line(s, i)));
+            Map<ItemStack, Integer> sums = new LinkedHashMap<>();
+            for (ItemStack i : stacks) {
+                ItemStack same = sums.keySet().stream().filter(i::isSimilar).findFirst().orElse(i);
+                sums.merge(same, i.getAmount(), Integer::sum);
+            }
+            sums.forEach((stack, amount) -> lore.add(MenuIcons.line(s, stack, amount)));
         }
     }
 

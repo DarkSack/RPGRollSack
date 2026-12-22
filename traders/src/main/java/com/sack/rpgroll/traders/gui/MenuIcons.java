@@ -197,9 +197,9 @@ public final class MenuIcons {
     }
 
     /** Una línea por pila: «- 16 × Pan». */
-    static Component line(TradersServices s, ItemStack stack) {
+    static Component line(TradersServices s, ItemStack stack, int amount) {
         Component name = stack.effectiveName();
-        return s.lang().component("shop.line", "amount", stack.getAmount(), "item",
+        return s.lang().component("shop.line", "amount", amount, "item",
                 name == null ? stack.getType().name() : name);
     }
 

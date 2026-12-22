@@ -18,7 +18,7 @@ import java.util.logging.Logger;
  */
 final class Migrations {
 
-    static final int LATEST = 6;
+    static final int LATEST = 7;
 
     private Migrations() {
     }
@@ -82,6 +82,14 @@ final class Migrations {
                 + " yaw DOUBLE NOT NULL, chest " + t + ")");
     }
 
+    /** Cuántas veces se hizo el intercambio en cada fila del diario: hasta ahora, siempre una. */
+    static List<String> v7(Dialect d) {
+        return List.of("ALTER TABLE tx_journal ADD COLUMN times INTEGER NOT NULL DEFAULT 1");
+    }
+
+    /** MySQL: «Duplicate column name», la columna de un intento anterior que se cortó. */
+    private static final int DUPLICATE_COLUMN = 1060;
+
     /** @param backups carpeta de copias (solo SQLite; null en MySQL) */
     static void run(Connection c, Dialect d, Path backups, Logger log) throws SQLException {
         int current = currentVersion(c, d);
@@ -129,6 +137,17 @@ final class Migrations {
             if (current < 6) {
                 for (String sql : v6(d)) {
                     s.execute(sql);
+                }
+            }
+            if (current < 7) {
+                for (String sql : v7(d)) {
+                    try {
+                        s.execute(sql);
+                    } catch (SQLException e) {
+                        if (d != Dialect.MYSQL || e.getErrorCode() != DUPLICATE_COLUMN) {
+                            throw e;
+                        }
+                    }
                 }
             }
             s.execute("DELETE FROM schema_version");

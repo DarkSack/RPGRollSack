@@ -58,6 +58,17 @@ class HistoryMenuTest {
         assertFalse(screen.at(0).contains("history.received"), screen.at(0));
     }
 
+    /** Una compra de 64 picos no puede dar 64 líneas. */
+    @Test
+    void stacksOfTheSameAreOneLine() {
+        row("farmer", "farmer_wheat", FakeItems.codec().encode(List.of(Stacks.plain(Material.WHEAT, 64),
+                Stacks.plain(Material.WHEAT, 64), Stacks.plain(Material.BREAD, 1), Stacks.plain(Material.WHEAT, 2))),
+                new byte[0], -20, JournalState.COMMITTED);
+        open();
+        assertShows(screen.at(0), "shop.line [amount, 130, item, ", "shop.line [amount, 1, item, ");
+        assertFalse(screen.at(0).contains("[amount, 64,"), screen.at(0));
+    }
+
     @Test
     void boardsTellTheirNameAndTheirContract() {
         row("board:borrado", "borrado_v", new byte[0], new byte[0], 0, JournalState.COMMITTED);

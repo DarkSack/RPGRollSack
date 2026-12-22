@@ -79,7 +79,7 @@ public final class MemoryTradeStore implements TradeStore {
         journal.values().stream().filter(r -> r.createdAt() >= since)
                 .filter(r -> r.state() == JournalState.COMMITTED || r.state() == JournalState.MAILED)
                 .forEach(r -> sums.merge(Arrays.asList(r.trader(), r.trade(), r.currency()),
-                        new TradeTotal(r.trader(), r.trade(), r.currency(), 1, Math.max(0, r.money()), Math.max(0, -r.money())),
+                        new TradeTotal(r.trader(), r.trade(), r.currency(), r.times(), Math.max(0, r.money()), Math.max(0, -r.money())),
                         (a, b) -> new TradeTotal(a.trader(), a.trade(), a.currency(), a.deals() + b.deals(),
                                 a.charged() + b.charged(), a.paid() + b.paid())));
         return read(List.copyOf(sums.values()));

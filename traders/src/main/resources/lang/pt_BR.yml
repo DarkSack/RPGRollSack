@@ -248,7 +248,7 @@ mailbox:
 monitor:
   base: "&7Preço base: &f{money}"
   charged: "&7Os jogadores pagaram: &f{money}"
-  deals: "&7Operações: &f{count}"
+  deals: "&7Trocas: &f{count}"
   empty: "&7Ninguém negociou nestes dias"
   open: "&6Monitor econômico"
   open_lore: "&7Quais trocas movem mais dinheiro."

@@ -248,7 +248,7 @@ mailbox:
 monitor:
   base: "&7Base price: &f{money}"
   charged: "&7Players paid: &f{money}"
-  deals: "&7Deals: &f{count}"
+  deals: "&7Trades: &f{count}"
   empty: "&7Nobody has traded lately"
   open: "&6Economy monitor"
   open_lore: "&7Which trades move the most money."

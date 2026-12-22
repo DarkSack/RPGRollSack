@@ -28,7 +28,7 @@ import java.util.logging.Logger;
 public final class SqlTradeStore implements TradeStore {
 
     private static final String JOURNAL_COLUMNS = "tx, player, trader, trade, state, taken, results, currency, money,"
-            + " created_at, updated_at";
+            + " times, created_at, updated_at";
 
     private final Database db;
     private final Logger log;
@@ -120,7 +120,7 @@ public final class SqlTradeStore implements TradeStore {
                 }
             }
             try (PreparedStatement i = c.prepareStatement("INSERT INTO tx_journal(" + JOURNAL_COLUMNS
-                    + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
+                    + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
                 i.setString(1, r.tx().toString());
                 i.setString(2, r.player().toString());
                 i.setString(3, r.trader());
@@ -130,8 +130,9 @@ public final class SqlTradeStore implements TradeStore {
                 i.setBytes(7, r.results());
                 i.setString(8, r.currency());
                 i.setDouble(9, r.money());
-                i.setLong(10, r.createdAt());
-                i.setLong(11, r.updatedAt());
+                i.setInt(10, r.times());
+                i.setLong(11, r.createdAt());
+                i.setLong(12, r.updatedAt());
                 i.executeUpdate();
             }
             return null;
@@ -165,7 +166,7 @@ public final class SqlTradeStore implements TradeStore {
     public CompletableFuture<List<TradeTotal>> totals(long since) {
         return query(c -> {
             List<TradeTotal> out = new ArrayList<>();
-            try (PreparedStatement ps = c.prepareStatement("SELECT trader, trade, currency, COUNT(*),"
+            try (PreparedStatement ps = c.prepareStatement("SELECT trader, trade, currency, SUM(times),"
                     + " SUM(CASE WHEN money > 0 THEN money ELSE 0 END), SUM(CASE WHEN money < 0 THEN -money ELSE 0 END)"
                     + " FROM tx_journal WHERE state IN ('COMMITTED', 'MAILED') AND created_at >= ?"
                     + " GROUP BY trader, trade, currency")) {
@@ -193,7 +194,8 @@ public final class SqlTradeStore implements TradeStore {
                 while (rs.next()) {
                     out.add(new JournalRow(UUID.fromString(rs.getString(1)), UUID.fromString(rs.getString(2)),
                             rs.getString(3), rs.getString(4), JournalState.valueOf(rs.getString(5)), rs.getBytes(6),
-                            rs.getBytes(7), rs.getString(8), rs.getDouble(9), rs.getLong(10), rs.getLong(11)));
+                            rs.getBytes(7), rs.getString(8), rs.getDouble(9), rs.getInt(10), rs.getLong(11),
+                            rs.getLong(12)));
                 }
             }
         }

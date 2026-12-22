@@ -19,8 +19,8 @@ import com.sack.rpgroll.traders.stock.StockService;
 import com.sack.rpgroll.traders.storage.TradeStore;
 import org.bukkit.inventory.ItemStack;
 
+import java.math.BigDecimal;
 import java.time.Clock;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,6 +29,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.IntPredicate;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -99,7 +100,10 @@ public final class TradeTransactionService {
         return mailbox;
     }
 
-    /** Hace el intercambio {@code times} veces (las del presupuesto); para en el primer fallo y lo devuelve. */
+    /**
+     * Hace el intercambio tantas veces como pida el presupuesto, o las que se pueda, en un solo cobro y una sola entrega.
+     * Si se quedó corto devuelve por qué no hizo una más.
+     */
     public TradeOutcome execute(TradeRequest req) {
         UUID player = req.customer().id();
         if (!store.available()) {
@@ -131,14 +135,7 @@ public final class TradeTransactionService {
                     return TradeOutcome.PRICE_CHANGED;
                 }
             }
-            TradeOutcome outcome = TradeOutcome.SUCCESS;
-            int done = 0;
-            for (int i = 0; i < quote.get().times() && outcome == TradeOutcome.SUCCESS; i++) {
-                outcome = once(req, price, i == 0 ? req.coupon() : null);
-                done += outcome == TradeOutcome.SUCCESS || outcome == TradeOutcome.MAILED ? 1 : 0;
-            }
-            record(req, price, done);
-            return outcome;
+            return trade(req, price, quote.get().times());
         } finally {
             inFlight.remove(player);
             stock.release(player);
@@ -167,10 +164,9 @@ public final class TradeTransactionService {
         }
     }
 
-    private TradeOutcome once(TradeRequest req, double price, ItemRef coupon) {
+    private TradeOutcome trade(TradeRequest req, double price, int asked) {
         UUID player = req.customer().id();
         TraderVisit visit = req.visit();
-        TraderDef trader = visit.trader();
         TradeDef trade = req.trade();
         TradeInventory inv = req.inventory();
         boolean buying = trade.direction() == Direction.SELL_TO_PLAYER;
@@ -178,41 +174,102 @@ public final class TradeTransactionService {
         boolean hasMoney = trade.price() != null && price > 0;
         String currencyId = hasMoney ? trade.price().currency() : null;
 
-        // 2. Comprobar sin tocar nada.
-        if (stock.remaining(visit, trade, player) < 1) {
-            return TradeOutcome.NO_STOCK;
+        // 2. Comprobar sin tocar nada. Cada límite baja las veces y deja dicho por qué no hay una más.
+        TradeOutcome why = TradeOutcome.SUCCESS;
+        int times = asked;
+        int left = stock.remaining(visit, trade, player);
+        if (left < times) {
+            times = left;
+            why = TradeOutcome.NO_STOCK;
         }
-        Map<ItemRef, Integer> costs = new LinkedHashMap<>();
-        for (ItemStackDef c : trade.costs()) {
-            costs.merge(c.ref(), c.amount(), Integer::sum);
+        int affordable = affordable(req);
+        if (affordable < times) {
+            times = affordable;
+            why = TradeOutcome.MISSING_ITEMS;
         }
-        if (coupon != null) {
-            costs.merge(coupon, 1, Integer::sum);
-        }
-        for (Map.Entry<ItemRef, Integer> c : costs.entrySet()) {
-            if (inv.count(c.getKey()) < c.getValue()) {
-                return TradeOutcome.MISSING_ITEMS;
-            }
-        }
-        if (hasMoney && buying) {
-            CurrencyResult funds = currency.check(player, currencyId, price);
+        if (times > 0 && hasMoney && buying) {
+            CurrencyResult funds = currency.check(player, currencyId, total(price, times));
             if (funds != CurrencyResult.SUCCESS) {
-                return Exchange.unpaid(funds);
+                times = most(times, n -> currency.check(player, currencyId, total(price, n)) == CurrencyResult.SUCCESS);
+                why = Exchange.unpaid(funds);
             }
         }
-        List<ItemStack> results = new ArrayList<>();
-        for (ItemStackDef r : trade.result()) {
-            Optional<List<ItemStack>> stacks = items.stacks(r.ref(), r.amount());
-            if (stacks.isEmpty()) {
+        List<List<ItemStack>> each = List.of();
+        if (times > 0) {
+            Optional<List<List<ItemStack>>> made = items.each(trade.result(), times);
+            if (made.isEmpty()) {
                 return TradeOutcome.DISABLED;
             }
-            results.addAll(stacks.get());
+            each = made.get();
+            if (!fits(inv, trade, each, times)) {
+                List<List<ItemStack>> all = each;
+                times = most(times, n -> fits(inv, trade, all, n));
+                why = TradeOutcome.NO_SPACE;
+            }
         }
-        if (!inv.canFit(results, trade.costs())) {
-            return TradeOutcome.NO_SPACE;
+        if (times <= 0) {
+            return why;
         }
 
-        return exchange.run(new Exchange.Deal(player, trader.id(), trade.id(), costs, results, currencyId,
-                hasMoney ? (buying ? price : -price) : 0), inv, () -> stock.consume(visit, trade, player, 1));
+        Map<ItemRef, Integer> costs = new LinkedHashMap<>();
+        for (ItemStackDef c : trade.costs()) {
+            costs.merge(c.ref(), c.amount() * times, Integer::sum);
+        }
+        if (req.coupon() != null) {
+            costs.merge(req.coupon(), 1, Integer::sum); // uno por compra, no por unidad
+        }
+        double money = hasMoney ? total(price, buying ? times : -times) : 0;
+        int done = times;
+        TradeOutcome outcome = exchange.run(new Exchange.Deal(player, visit.trader().id(), trade.id(), costs,
+                ItemFactory.merged(each.subList(0, times)), currencyId, money, times), inv,
+                () -> stock.consume(visit, trade, player, done));
+        if (outcome != TradeOutcome.SUCCESS && outcome != TradeOutcome.MAILED) {
+            return outcome;
+        }
+        record(req, price, done);
+        return outcome == TradeOutcome.SUCCESS ? why : outcome;
+    }
+
+    /** Para cuántas veces le alcanzan los ítems, contando el cupón. */
+    private static int affordable(TradeRequest req) {
+        TradeInventory inv = req.inventory();
+        ItemRef coupon = req.coupon();
+        if (coupon != null && inv.count(coupon) < 1) {
+            return 0;
+        }
+        Map<ItemRef, Integer> unit = new LinkedHashMap<>();
+        for (ItemStackDef c : req.trade().costs()) {
+            unit.merge(c.ref(), c.amount(), Integer::sum);
+        }
+        int times = Integer.MAX_VALUE;
+        for (Map.Entry<ItemRef, Integer> c : unit.entrySet()) {
+            times = Math.min(times, (inv.count(c.getKey()) - (c.getKey().equals(coupon) ? 1 : 0)) / c.getValue());
+        }
+        return times;
+    }
+
+    private static boolean fits(TradeInventory inv, TradeDef trade, List<List<ItemStack>> each, int times) {
+        return inv.canFit(ItemFactory.merged(each.subList(0, times)),
+                trade.costs().stream().map(c -> new ItemStackDef(c.ref(), c.amount() * times)).toList());
+    }
+
+    /** Sin el ruido de los decimales: 3 veces 0,1 son 0,3. */
+    private static double total(double price, int times) {
+        return BigDecimal.valueOf(price).multiply(BigDecimal.valueOf(times)).doubleValue();
+    }
+
+    /** El mayor número de veces que vale, por debajo de {@code tooMany}; 0 si ninguna. */
+    private static int most(int tooMany, IntPredicate works) {
+        int low = 0;
+        int high = tooMany;
+        while (high - low > 1) {
+            int middle = (low + high) / 2;
+            if (works.test(middle)) {
+                low = middle;
+            } else {
+                high = middle;
+            }
+        }
+        return low;
     }
 }

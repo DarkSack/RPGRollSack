@@ -64,7 +64,7 @@ class MigrationsTest {
                 s.execute("INSERT INTO mailbox(player, money, reason, created_at) VALUES ('p', 0, 'r', 1)");
             }
             run(c);
-            assertEquals(6, Migrations.currentVersion(c, Dialect.SQLITE));
+            assertEquals(7, Migrations.currentVersion(c, Dialect.SQLITE));
             assertEquals(1, count(c, "mailbox"));
             assertEquals(0, count(c, "trader_instance"));
         }
@@ -80,7 +80,7 @@ class MigrationsTest {
         try (Connection c = open(dir.resolve("data.db"))) {
             run(c);
             run(c);
-            assertEquals(6, Migrations.currentVersion(c, Dialect.SQLITE));
+            assertEquals(7, Migrations.currentVersion(c, Dialect.SQLITE));
         }
         assertFalse(Files.exists(backups));
     }
@@ -101,7 +101,7 @@ class MigrationsTest {
                 s.execute("INSERT INTO trader_instance VALUES ('a', 't', 'w', 0, 0, 0, 0, 1)");
             }
             run(c);
-            assertEquals(6, Migrations.currentVersion(c, Dialect.SQLITE));
+            assertEquals(7, Migrations.currentVersion(c, Dialect.SQLITE));
             for (String table : List.of("tx_journal", "stock_usage", "trader_instance")) {
                 assertEquals(1, count(c, table), table);
             }
@@ -130,7 +130,7 @@ class MigrationsTest {
             }
             run(c);
             run(c);
-            assertEquals(6, Migrations.currentVersion(c, Dialect.SQLITE));
+            assertEquals(7, Migrations.currentVersion(c, Dialect.SQLITE));
             for (String table : List.of("tx_journal", "stock_usage", "trader_instance", "price_demand")) {
                 assertEquals(1, count(c, table), table);
             }
@@ -160,7 +160,7 @@ class MigrationsTest {
             }
             run(c);
             run(c);
-            assertEquals(6, Migrations.currentVersion(c, Dialect.SQLITE));
+            assertEquals(7, Migrations.currentVersion(c, Dialect.SQLITE));
             for (String table : List.of("tx_journal", "stock_usage", "trader_instance", "price_demand", "reputation")) {
                 assertEquals(1, count(c, table), table);
             }
@@ -169,6 +169,33 @@ class MigrationsTest {
         }
         assertEquals(1, copies().size());
         assertEquals(true, copies().get(0).getFileName().toString().startsWith("data-4-"));
+    }
+
+    /** La de un servidor con la 0.7.1: cada fila del diario era una unidad. */
+    @Test
+    void v6JournalRowsCountOne() throws Exception {
+        try (Connection c = open(dir.resolve("data.db"))) {
+            try (Statement s = c.createStatement()) {
+                for (String sql : Stream.of(Migrations.v1(Dialect.SQLITE), Migrations.v2(Dialect.SQLITE),
+                        Migrations.v3(Dialect.SQLITE), Migrations.v4(Dialect.SQLITE), Migrations.v5(Dialect.SQLITE),
+                        Migrations.v6(Dialect.SQLITE)).flatMap(List::stream).toList()) {
+                    s.execute(sql);
+                }
+                s.execute("CREATE TABLE schema_version(version INTEGER NOT NULL)");
+                s.execute("INSERT INTO schema_version VALUES (6)");
+                s.execute("INSERT INTO tx_journal(tx, player, trader, trade, state, money, created_at, updated_at)"
+                        + " VALUES ('a', 'p', 't', 't', 'COMMITTED', 3, 1, 1)");
+            }
+            run(c);
+            run(c);
+            try (Statement s = c.createStatement(); ResultSet rs = s.executeQuery("SELECT times, money FROM tx_journal")) {
+                assertEquals(true, rs.next());
+                assertEquals(1, rs.getInt(1));
+                assertEquals(3, rs.getDouble(2));
+            }
+        }
+        assertEquals(1, copies().size());
+        assertEquals(true, copies().get(0).getFileName().toString().startsWith("data-6-"));
     }
 
     @Test
@@ -193,7 +220,7 @@ class MigrationsTest {
             }
             run(c);
             run(c);
-            assertEquals(6, Migrations.currentVersion(c, Dialect.SQLITE));
+            assertEquals(7, Migrations.currentVersion(c, Dialect.SQLITE));
             for (String table : List.of("tx_journal", "stock_usage", "trader_instance", "price_demand", "reputation",
                     "player_contract", "board_reroll")) {
                 assertEquals(1, count(c, table), table);
