@@ -161,15 +161,17 @@ public final class SqlTradeStore implements TradeStore {
         }));
     }
 
-    // shortcut: recorre todo el diario; si algún día pesa, un índice por created_at (migración nueva).
+    /** Sus columnas son las del índice {@code tx_journal_totals}: con otra más, volvería a recorrer todo el diario. */
+    static final String TOTALS = "SELECT trader, trade, currency, SUM(times),"
+            + " SUM(CASE WHEN money > 0 THEN money ELSE 0 END), SUM(CASE WHEN money < 0 THEN -money ELSE 0 END)"
+            + " FROM tx_journal WHERE state IN ('COMMITTED', 'MAILED') AND created_at >= ?"
+            + " GROUP BY trader, trade, currency";
+
     @Override
     public CompletableFuture<List<TradeTotal>> totals(long since) {
         return query(c -> {
             List<TradeTotal> out = new ArrayList<>();
-            try (PreparedStatement ps = c.prepareStatement("SELECT trader, trade, currency, SUM(times),"
-                    + " SUM(CASE WHEN money > 0 THEN money ELSE 0 END), SUM(CASE WHEN money < 0 THEN -money ELSE 0 END)"
-                    + " FROM tx_journal WHERE state IN ('COMMITTED', 'MAILED') AND created_at >= ?"
-                    + " GROUP BY trader, trade, currency")) {
+            try (PreparedStatement ps = c.prepareStatement(TOTALS)) {
                 ps.setLong(1, since);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {

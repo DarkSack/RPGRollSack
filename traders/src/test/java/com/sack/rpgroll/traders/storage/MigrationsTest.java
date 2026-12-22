@@ -2,6 +2,7 @@ package com.sack.rpgroll.traders.storage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -196,6 +197,22 @@ class MigrationsTest {
         }
         assertEquals(1, copies().size());
         assertEquals(true, copies().get(0).getFileName().toString().startsWith("data-6-"));
+    }
+
+    /** Con un millón de filas, el monitor pasaba de 4 s en MariaDB. */
+    @Test
+    void theMonitorReadsOnlyItsIndex() throws Exception {
+        try (Connection c = open(dir.resolve("data.db"))) {
+            run(c);
+            StringBuilder plan = new StringBuilder();
+            try (Statement s = c.createStatement();
+                    ResultSet rs = s.executeQuery("EXPLAIN QUERY PLAN " + SqlTradeStore.TOTALS.replace("?", "5"))) {
+                while (rs.next()) {
+                    plan.append(rs.getString("detail")).append('\n');
+                }
+            }
+            assertTrue(plan.toString().contains("USING COVERING INDEX tx_journal_totals (created_at>?)"), plan.toString());
+        }
     }
 
     @Test
