@@ -1,7 +1,7 @@
 # Mobs, fase 7: jefes con altar
 
 Parte de `2026-12-13-mobs-vanilla-overhaul-design.md` (§4.11). Enfoque elegido por Sack el 2026-12-21 («sí, con el altar»).
-Estado: **pendiente de que Sack apruebe este documento**.
+Estado: **aprobada por Sack el 2026-12-21**.
 
 ## Por qué
 
@@ -195,7 +195,8 @@ misma duración que su aviso. Sin FreeMinecraftModels se ven como su criatura ba
 - `MobAITask` pasa cada 10 ticks. El golpe se programa aparte para que caiga justo cuando acaba el aviso.
 - `Minions` ya limpia a los invocados cuando se va quien los llamó.
 - Los constructores actuales de `MobDefinition` y `MobPhase` siguen existiendo: los usan pruebas y el editor.
-- No cambia ninguna firma que usen Dungeons o Disasters. RPGRoll-Lib no cambia.
+- No cambia ninguna firma que usen Dungeons o Disasters. RPGRoll-Lib no cambia, pero Mobs exige
+  la 1.1.15 (ya publicada) por el fondo de `/altares`.
 
 ## Pruebas
 
