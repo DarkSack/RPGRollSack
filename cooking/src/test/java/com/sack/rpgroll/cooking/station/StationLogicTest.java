@@ -9,10 +9,12 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.IntStream;
 
@@ -43,6 +45,7 @@ class StationLogicTest {
         private Heat heat = Heat.LOW;
         private boolean sun;
         private final Map<String, Recipe> recipes = new HashMap<>();
+        private final Set<String> changed = new HashSet<>();
         private final Map<String, String> vessels = new HashMap<>();
 
         private Recipe add(Recipe r) {
@@ -63,6 +66,11 @@ class StationLogicTest {
         @Override
         public Optional<Recipe> recipe(String id) {
             return Optional.ofNullable(recipes.get(id));
+        }
+
+        @Override
+        public boolean pays(Recipe recipe, List<Thing> batch) {
+            return !changed.contains(recipe.id());
         }
 
         @Override
@@ -431,5 +439,27 @@ class StationLogicTest {
         queue(state, crumbs, 3);
         StationLogic.advance(state, 10, kitchen);
         assertEquals(List.of("64 crumbs", "64 crumbs", "22 crumbs"), outputs(state));
+    }
+
+    /** La receta cambió: lo que estaba en marcha termina con lo guardado y lo demás vuelve. */
+    @Test
+    void recipeChanged() {
+        StationState<Thing> state = station(StationKind.POT);
+        queue(state, soup, 4);
+        StationLogic.advance(state, 1, kitchen);
+        kitchen.changed.add("soup");
+        StationLogic.advance(state, 1000, kitchen);
+        assertEquals(List.of("1 soup", "3 stuff"), outputs(state));
+        assertTrue(state.queue().isEmpty());
+    }
+
+    @Test
+    void recipeMovedToAnotherStation() {
+        StationState<Thing> state = station(StationKind.POT);
+        queue(state, soup, 4);
+        StationLogic.advance(state, 1, kitchen);
+        kitchen.add(recipe("soup", StationKind.PAN, 100, 2, 0, Heat.LOW, null));
+        StationLogic.advance(state, 1000, kitchen);
+        assertEquals(List.of("1 soup", "3 stuff"), outputs(state));
     }
 }

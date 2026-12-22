@@ -27,4 +27,13 @@ class GainCheckTest {
         assertEquals(2, GainCheck.gains(List.of(new Edge("a", "b", 2), new Edge("b", "a", 1),
                 new Edge("x", "y", 1), new Edge("y", "z", 1), new Edge("z", "x", 3))).size());
     }
+
+    /** Las recetas del servidor cuentan para cerrar la vuelta, pero una que sea solo suya no es cosa nuestra. */
+    @Test
+    void onlyLoopsWithOurRecipes() {
+        List<Edge> server = List.of(new Edge("template", "template", 2), new Edge("block", "ingot", 9), new Edge("x", "y", 2),
+                new Edge("y", "x", 2));
+        assertEquals(List.of(List.of("block", "ingot")), GainCheck.gains(List.of(new Edge("ingot", "block", 0.5)), server));
+        assertEquals(List.of(), GainCheck.gains(List.of(new Edge("ingot", "block", 1 / 9.0), new Edge("x", "ingot", 1)), server));
+    }
 }

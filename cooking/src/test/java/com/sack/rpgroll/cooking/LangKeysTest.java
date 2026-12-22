@@ -28,7 +28,8 @@ class LangKeysTest {
     /** Los motivos que ponen el lector y el validador del contenido. */
     private static final List<String> PROBLEMS = List.of("id", "duplicate", "section", "yaml", "kind", "utensil", "item_numbers",
             "vessel", "station", "liquid", "ingredients", "amount", "ticks", "heat", "byproduct", "output", "tag", "missing", "cycle",
-            "orphan");
+            "orphan",
+            "craft", "material", "gain");
 
     private static YamlConfiguration lang(String locale) {
         return YamlConfiguration.loadConfiguration(new File("src/main/resources/lang/" + locale + ".yml"));

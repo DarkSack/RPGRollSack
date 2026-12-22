@@ -3,16 +3,22 @@ package com.sack.rpgroll.cooking.station;
 import com.sack.rpgroll.cooking.item.Live;
 import com.sack.rpgroll.cooking.model.Heat;
 import com.sack.rpgroll.cooking.model.ItemRef;
+import com.sack.rpgroll.cooking.model.Part;
 import com.sack.rpgroll.cooking.model.Recipe;
 import com.sack.rpgroll.cooking.model.StationKind;
+import com.sack.rpgroll.cooking.registry.Fixture;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.IntStream;
@@ -262,5 +268,42 @@ class StationServiceTest {
         assertFalse(pot.lit());
         assertEquals(Map.of(own("refined_sugar"), 3), outputs(pot));
         assertEquals(1, IntStream.range(0, 9).filter(i -> pot.state().outputs().get(i) != null).count());
+    }
+
+    /** Un ítem que no se deja crear para su estación, y ninguna más. */
+    @Test
+    void oneFailingStationDoesNotStopTheRest() {
+        for (int x = 0; x < 4; x++) {
+            Station mill = world.service.place(world.player(Live.inventory()), world.block(x, 64, 0), StationKind.MILL);
+            assertEquals(2, world.service.enqueue(world.player(Live.inventory(Live.stack(own("mc:wheat"), 64))), mill, recipe("flour"), 2));
+        }
+        Station bad = world.service.at(world.block(1, 64, 0)).orElseThrow();
+        when(bad.block().getRelative(BlockFace.DOWN)).thenThrow(new IllegalStateException("prueba"));
+        world.run(100);
+        for (int x : new int[]{0, 2, 3}) {
+            assertEquals(100, world.service.at(world.block(x, 64, 0)).orElseThrow().state().running().done());
+        }
+        world.service.close();
+        world.service.unload(world.chunk);
+    }
+
+    /** Un menú que se quedó abierto durante una recarga no encarga al precio de antes. */
+    @Test
+    void refusesARecipeThatChanged() {
+        Station mill = world.place(StationKind.MILL);
+        Recipe old = recipe("flour").withParts(List.of(new Part(List.of(own("mc:wheat")), 1)));
+        assertEquals(0, world.service.enqueue(world.player(Live.inventory(Live.stack(own("mc:wheat"), 64))), mill, old, 2));
+    }
+
+    /** La receta sigue, pero ahora cuesta otra cosa: lo encargado vuelve. */
+    @Test
+    void changedCostGivesTheQueueBack(@TempDir Path folder) throws Exception {
+        Station mill = world.place(StationKind.MILL);
+        world.service.enqueue(world.player(Live.inventory(Live.stack(own("mc:wheat"), 64))), mill, recipe("flour"), 3);
+        world.content = Fixture.load(folder, "ingredients/a.yml",
+                "flour: {recipe: {station: mill, ingredients: [{item: \"minecraft:wheat\", amount: 8}], duration_ticks: 20}}\n");
+        world.run(2000);
+        assertTrue(mill.state().queue().isEmpty());
+        assertEquals(4, Live.count(mill.state().outputs().toArray(ItemStack[]::new)).get(own("mc:wheat")));
     }
 }

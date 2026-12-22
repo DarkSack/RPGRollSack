@@ -1,11 +1,18 @@
 package com.sack.rpgroll.cooking.registry;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Vueltas de recetas que devuelven más de lo que gastan. Cada ingrediente es un paso hacia el resultado con razón
@@ -23,8 +30,31 @@ public final class GainCheck {
     private GainCheck() {
     }
 
+    /** Las vueltas con ganancia en las que participa alguna de {@code ours}. */
+    public static List<List<String>> gains(Collection<Edge> ours, Collection<Edge> server) {
+        // Del servidor, solo lo que puede cerrar una vuelta nuestra: él ya regala por su cuenta, como al copiar plantillas.
+        Set<String> after = reach(ours, server, ours.stream().map(Edge::out).toList(), false);
+        Set<String> before = reach(ours, server, ours.stream().map(Edge::in).toList(), true);
+        List<Edge> edges = Stream.concat(ours.stream(), server.stream())
+                .filter(e -> after.contains(e.in()) && before.contains(e.out())).toList();
+        Set<List<String>> own = ours.stream().map(e -> List.of(e.in(), e.out())).collect(Collectors.toSet());
+        return gains(edges).stream().filter(loop -> IntStream.range(0, loop.size())
+                .anyMatch(i -> own.contains(List.of(loop.get(i), loop.get((i + 1) % loop.size()))))).toList();
+    }
+
+    private static Set<String> reach(Collection<Edge> ours, Collection<Edge> server, List<String> from, boolean back) {
+        Map<String, List<String>> next = new HashMap<>();
+        Stream.concat(ours.stream(), server.stream()).forEach(e ->
+                next.computeIfAbsent(back ? e.out() : e.in(), k -> new ArrayList<>()).add(back ? e.in() : e.out()));
+        Set<String> seen = new HashSet<>(from);
+        for (Deque<String> queue = new ArrayDeque<>(seen); !queue.isEmpty(); ) {
+            next.getOrDefault(queue.pop(), List.of()).stream().filter(seen::add).forEach(queue::add);
+        }
+        return seen;
+    }
+
     /** Una vuelta por hallazgo, empezando por su nombre más bajo; como mucho 20. */
-    public static List<List<String>> gains(Collection<Edge> edges) {
+    static List<List<String>> gains(Collection<Edge> edges) {
         Map<String, Map<String, Double>> best = new HashMap<>();
         for (Edge e : edges) {
             best.computeIfAbsent(e.in(), k -> new HashMap<>()).merge(e.out(), e.ratio(), Math::max);

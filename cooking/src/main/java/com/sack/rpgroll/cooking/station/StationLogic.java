@@ -26,6 +26,9 @@ public final class StationLogic {
 
         Optional<Recipe> recipe(String id);
 
+        /** Si eso retirado es justo lo que cuesta ahora una tanda. */
+        boolean pays(Recipe recipe, List<S> batch);
+
         /** El resultado de una tanda, con su subproducto. */
         List<S> outputsOf(Recipe recipe);
 
@@ -84,8 +87,15 @@ public final class StationLogic {
             return Optional.empty();
         }
         // Sin su receta, el pedido solo espera sitio para devolverse.
-        return env.recipe(state.queue().getFirst().recipe()).map(r -> lacks(state, r, env)).orElse(Optional.of(Wait.SPACE))
+        return wanted(state, env).map(r -> lacks(state, r, env)).orElse(Optional.of(Wait.SPACE))
                 .or(() -> Optional.of(Wait.SPACE));
+    }
+
+    /** La receta del primer pedido, si aún se hace aquí y cuesta lo que ya se retiró. */
+    private static <S> Optional<Recipe> wanted(StationState<S> state, Env<S> env) {
+        Order<S> head = state.queue().getFirst();
+        return head.isRefund() ? Optional.empty() : env.recipe(head.recipe())
+                .filter(r -> r.station() == state.kind() && env.pays(r, head.batches().getFirst()));
     }
 
     /** Lo que le falta a esa receta para empezar, sin mirar si su resultado tiene sitio. */
@@ -168,7 +178,7 @@ public final class StationLogic {
             return false;
         }
         Order<S> head = state.queue().getFirst();
-        if (!head.isRefund() && env.recipe(head.recipe()).isPresent()) {
+        if (wanted(state, env).isPresent()) {
             return false;
         }
         if (head.isRefund() && !fitsAny(state, head.items(), env)) {
@@ -205,7 +215,7 @@ public final class StationLogic {
             return false;
         }
         Order<S> order = state.queue().getFirst();
-        Recipe recipe = env.recipe(order.recipe()).orElse(null);
+        Recipe recipe = wanted(state, env).orElse(null);
         if (recipe == null || lacks(state, recipe, env).isPresent()) {
             return false;
         }

@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -106,6 +107,31 @@ public record CookPlan(List<Step> steps, List<Missing> missing) {
         List<Part> out = new ArrayList<>(r.parts());
         out.add(new Part(List.of(r.vessel()), r.amount()));
         return out;
+    }
+
+    /**
+     * Si con eso se paga una tanda justa, repartiéndolo como haga falta. Es la condición de Hall: a ningún grupo de
+     * ingredientes le puede faltar entre todo lo que vale para alguno de ellos.
+     */
+    public static boolean pays(Recipe r, Map<ItemRef, Integer> given) {
+        List<Part> parts = costs(r);
+        if (parts.stream().mapToInt(Part::amount).sum() != given.values().stream().mapToInt(Integer::intValue).sum()) {
+            return false;
+        }
+        for (int group = 1; group < 1 << parts.size(); group++) {
+            Set<ItemRef> accepted = new HashSet<>();
+            int needed = 0;
+            for (int i = 0; i < parts.size(); i++) {
+                if ((group >> i & 1) == 1) {
+                    accepted.addAll(parts.get(i).options());
+                    needed += parts.get(i).amount();
+                }
+            }
+            if (accepted.stream().mapToInt(ref -> given.getOrDefault(ref, 0)).sum() < needed) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Saca de {@code stock}, empezando por la opción de la que más hay; devuelve lo que no se pudo. */

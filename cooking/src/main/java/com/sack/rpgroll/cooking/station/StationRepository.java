@@ -14,6 +14,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Las estaciones de los chunks cargados. Cada una se guarda en el PDC de su chunk, con una clave por posición, y viaja con él:
@@ -22,6 +24,7 @@ import java.util.Optional;
 public final class StationRepository {
 
     private static final String PREFIX = "station/";
+    private static final Pattern POSITION = Pattern.compile(PREFIX + "(-?\\d{1,9})_(-?\\d{1,9})_(-?\\d{1,9})");
 
     private final StationCodec<ItemStack> codec;
     private final Map<Block, Station> loaded = new HashMap<>();
@@ -60,11 +63,15 @@ public final class StationRepository {
         List<Station> out = new ArrayList<>();
         PersistentDataContainer pdc = pdc(chunk);
         for (NamespacedKey key : pdc.getKeys()) {
-            if (!key.getNamespace().equals(CookingItems.NAMESPACE) || !key.getKey().startsWith(PREFIX)) {
+            if (!key.getNamespace().equals(CookingItems.NAMESPACE)) {
                 continue;
             }
-            String[] at = key.getKey().substring(PREFIX.length()).split("_");
-            Block block = chunk.getWorld().getBlockAt(Integer.parseInt(at[0]), Integer.parseInt(at[1]), Integer.parseInt(at[2]));
+            Matcher at = POSITION.matcher(key.getKey());
+            if (!at.matches()) {
+                continue; // no la escribió este plugin
+            }
+            Block block = chunk.getWorld().getBlockAt(Integer.parseInt(at.group(1)), Integer.parseInt(at.group(2)),
+                    Integer.parseInt(at.group(3)));
             StationCodec.Saved<ItemStack> saved = codec.read(pdc.get(key, PersistentDataType.BYTE_ARRAY));
             Station station = new Station(block, saved.state(), saved.facing());
             loaded.put(block, station);

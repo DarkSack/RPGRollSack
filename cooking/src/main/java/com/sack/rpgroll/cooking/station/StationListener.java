@@ -5,6 +5,7 @@ import com.sack.rpgroll.common.block.Protection;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.cooking.item.CookingItems;
 import com.sack.rpgroll.cooking.model.StationKind;
+import org.bukkit.ExplosionResult;
 import org.bukkit.GameMode;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -136,17 +137,21 @@ public final class StationListener implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    // Al final, para que quien protege el terreno pueda cancelarla o quitar bloques de la lista.
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityExplode(EntityExplodeEvent e) {
-        explode(e.blockList());
+        explode(e.getExplosionResult(), e.blockList());
     }
 
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockExplode(BlockExplodeEvent e) {
-        explode(e.blockList());
+        explode(e.getExplosionResult(), e.blockList());
     }
 
-    private void explode(List<Block> blocks) {
+    private void explode(ExplosionResult result, List<Block> blocks) {
+        if (result != ExplosionResult.DESTROY && result != ExplosionResult.DESTROY_WITH_DECAY) {
+            return; // una carga de viento avisa de los bloques que toca, pero no rompe ninguno
+        }
         List<Station> hit = new ArrayList<>();
         blocks.removeIf(b -> service.at(b).map(hit::add).orElse(false)); // para que el juego no quite el bloque por su cuenta
         hit.forEach(station -> service.breakAt(station, true));

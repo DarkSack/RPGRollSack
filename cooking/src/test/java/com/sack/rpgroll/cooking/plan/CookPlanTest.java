@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.sack.rpgroll.cooking.registry.Fixture.own;
+import static com.sack.rpgroll.cooking.registry.Fixture.recipe;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -126,5 +127,19 @@ class CookPlanTest {
         assertTrue(plan.steps().isEmpty());
         assertEquals(Map.of("tomato", 1), missing(plan));
         assertFalse(plan.next().isPresent());
+    }
+
+    /** Lo que se retiró paga la receta de cualquier forma válida de repartirlo, y solo si es justo. */
+    @Test
+    void pays() {
+        ItemRef a = own("a");
+        ItemRef b = own("b");
+        ItemRef c = own("c");
+        Recipe r = recipe("x", 1, "a").withParts(List.of(new Part(List.of(a, b), 2), new Part(List.of(a, c), 2)));
+        assertTrue(CookPlan.pays(r, Map.of(a, 2, b, 2)));
+        assertTrue(CookPlan.pays(r, Map.of(a, 3, c, 1)));
+        assertFalse(CookPlan.pays(r, Map.of(b, 3, a, 1)));
+        assertFalse(CookPlan.pays(r, Map.of(a, 5)));
+        assertFalse(CookPlan.pays(r, Map.of(a, 3)));
     }
 }

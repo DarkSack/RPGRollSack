@@ -73,10 +73,16 @@ public final class StationCodec<S> {
         return bytes.toByteArray();
     }
 
+    /** Sin estado si no se entiende: es de otra versión, está roto o un ítem ya no se puede leer. */
     public Saved<S> read(byte[] bytes) {
-        if (bytes.length == 0 || bytes[0] != VERSION) {
+        try {
+            return bytes.length == 0 || bytes[0] != VERSION ? new Saved<>(null, 0) : decode(bytes);
+        } catch (IOException | RuntimeException e) {
             return new Saved<>(null, 0);
         }
+    }
+
+    private Saved<S> decode(byte[] bytes) throws IOException {
         try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(bytes))) {
             in.readByte();
             int facing = in.readByte();
@@ -111,7 +117,11 @@ public final class StationCodec<S> {
             for (int n = in.readInt(); n > 0; n--) {
                 String id = in.readUTF();
                 UUID by = uuid(in);
-                int[] sizes = new int[in.readInt()];
+                int batches = in.readInt();
+                if (batches > in.available()) {
+                    throw new IOException("tandas: " + batches);
+                }
+                int[] sizes = new int[batches];
                 for (int i = 0; i < sizes.length; i++) {
                     sizes[i] = in.readInt();
                 }
@@ -138,8 +148,6 @@ public final class StationCodec<S> {
                 state.add(new Order<>(head.recipe(), head.by(), batches));
             }
             return new Saved<>(state, facing);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
         }
     }
 

@@ -2,12 +2,12 @@ package com.sack.rpgroll.cooking.item;
 
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.ItemKind;
+import com.sack.rpgroll.cooking.model.Shape;
 import com.sack.rpgroll.cooking.plan.Bundled;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -22,10 +22,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CraftRecipesTest {
 
     private final List<NamespacedKey> live = new ArrayList<>();
-    private final List<CraftRecipes.Shape> shapes = CraftRecipes.read(Path.of("src/main/resources"));
+    private final List<Shape> shapes = Bundled.get().crafts();
     private final CraftRecipes recipes = new CraftRecipes(new CraftRecipes.Table() {
         @Override
-        public void add(NamespacedKey key, CraftRecipes.Shape shape) {
+        public void add(NamespacedKey key, Shape shape) {
             assertTrue(!live.contains(key), () -> "repetida: " + key);
             live.add(key);
         }
@@ -42,9 +42,9 @@ class CraftRecipesTest {
         Set<String> wanted = Bundled.get().items().stream()
                 .filter(i -> !Set.of(ItemKind.RAW, ItemKind.PREP, ItemKind.FOOD, ItemKind.DRINK).contains(i.kind()))
                 .map(CookItem::id).collect(Collectors.toSet());
-        assertEquals(wanted, shapes.stream().map(CraftRecipes.Shape::item).collect(Collectors.toSet()));
+        assertEquals(wanted, shapes.stream().map(Shape::item).collect(Collectors.toSet()));
         Set<Object> seen = new HashSet<>();
-        for (CraftRecipes.Shape shape : shapes) {
+        for (Shape shape : shapes) {
             Set<Character> used = String.join("", shape.rows()).replace(" ", "").chars().mapToObj(c -> (char) c).collect(Collectors.toSet());
             assertEquals(used, shape.keys().keySet(), shape.item());
             shape.keys().values().forEach(m -> assertNotNull(Material.getMaterial(m.id().toUpperCase(Locale.ROOT)), shape.item() + ": " + m));

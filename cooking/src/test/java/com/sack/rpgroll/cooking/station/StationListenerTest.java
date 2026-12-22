@@ -10,6 +10,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.Action;
+import org.bukkit.ExplosionResult;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
@@ -158,6 +159,7 @@ class StationListenerTest {
         List<Block> blocks = new ArrayList<>(List.of(mill.block(), world.block(1, 64, 0)));
         EntityExplodeEvent e = mock(EntityExplodeEvent.class);
         when(e.blockList()).thenReturn(blocks);
+        when(e.getExplosionResult()).thenReturn(ExplosionResult.DESTROY);
         listener.onEntityExplode(e);
         assertEquals(1, blocks.size());
         assertTrue(world.saved.isEmpty());
@@ -176,5 +178,18 @@ class StationListenerTest {
         listener.onEntityChange(enderman);
         verify(enderman).setCancelled(true);
         assertEquals(Material.WAXED_COPPER_GRATE, mill.block().getType());
+    }
+
+    /** Una carga de viento avisa de los bloques que toca, pero no rompe ninguno. */
+    @Test
+    void windChargesDoNotBreakIt() {
+        Station mill = world.place(StationKind.MILL);
+        List<Block> blocks = new ArrayList<>(List.of(mill.block()));
+        EntityExplodeEvent e = mock(EntityExplodeEvent.class);
+        when(e.blockList()).thenReturn(blocks);
+        when(e.getExplosionResult()).thenReturn(ExplosionResult.TRIGGER_BLOCK);
+        listener.onEntityExplode(e);
+        assertEquals(mill, world.service.at(mill.block()).orElseThrow());
+        assertTrue(world.dropped.isEmpty());
     }
 }

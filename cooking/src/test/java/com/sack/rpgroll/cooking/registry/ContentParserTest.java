@@ -4,9 +4,12 @@ import com.sack.rpgroll.cooking.model.Heat;
 import com.sack.rpgroll.cooking.model.ItemKind;
 import com.sack.rpgroll.cooking.model.ItemRef;
 import com.sack.rpgroll.cooking.model.Recipe;
+import com.sack.rpgroll.cooking.model.Shape;
 import com.sack.rpgroll.cooking.model.StationKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -167,5 +170,80 @@ class ContentParserTest {
     void refsNeedAType() {
         assertThrows(IllegalArgumentException.class, () -> ItemRef.parse("egg"));
         assertEquals(new ItemRef("minecraft", "egg"), ItemRef.parse("minecraft:egg"));
+    }
+
+    private List<String> problems(String file, String yaml) throws IOException {
+        return Fixture.load(folder, file, yaml).problems().stream().map(p -> p.where() + " " + p.key()).toList();
+    }
+
+    /** Una receta de mesa mal escrita se salta y se dice; el ítem y las demás cargan. */
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{shape: [\"AB\"], keys: {A: \"minecraft:stick\"}}",
+            "{shape: [\"A\"], keys: {A: \"minecraft:stick\", B: \"minecraft:stick\"}}",
+            "{shape: [\"A \"], keys: {A: \"minecraft:stick\", \" \": \"minecraft:stick\"}}",
+            "{shape: [\"A\"], keys: {AA: \"minecraft:stick\"}}",
+            "{shape: [\"A\"], keys: {A: \"palo de madera\"}}",
+            "{shape: [\"A\", \"AA\"], keys: {A: \"minecraft:stick\"}}",
+            "{shape: [\"AAAA\"], keys: {A: \"minecraft:stick\"}}",
+            "{shape: [\"A\", \"A\", \"A\", \"A\"], keys: {A: \"minecraft:stick\"}}",
+            "{shape: [\" \"], keys: {}}", "{shape: [\"A\"]}", "si"})
+    void badCraftIsReportedAndSkipped(String craft) throws IOException {
+        Fixture.write(folder, "utensils/a.yml", "book: {kind: book, craft: " + craft + "}\n"
+                + "book2: {kind: book, craft: {shape: [\"A\"], keys: {A: \"minecraft:stick\"}}}\n");
+        ContentRegistry content = ContentRegistry.load(folder, ref -> ref.type().equals("minecraft"));
+        assertEquals(List.of("book craft"), content.problems().stream().map(p -> p.where() + " " + p.key()).toList());
+        assertEquals(List.of("book2"), content.crafts().stream().map(Shape::item).toList());
+        assertEquals(2, content.items().size());
+    }
+
+    @Test
+    void craftWithAnUnknownItemOrARepeatedOne() throws IOException {
+        Fixture.write(folder, "utensils/a.yml", "book: {kind: book, craft: {shape: [\"A\"], keys: {A: \"rpgcooking:nada\"}}}\n");
+        assertEquals(List.of("book missing"), problems("ingredients/_raw.yml", "x: {kind: raw}\n"));
+        String good = "book: {kind: book, craft: {shape: [\"A\"], keys: {A: \"minecraft:stick\"}}}\n";
+        Fixture.write(folder, "utensils/a.yml", good);
+        ContentRegistry content = Fixture.load(folder, "utensils/b.yml", good);
+        assertEquals(1, content.crafts().size());
+        assertEquals("duplicate", content.problems().getFirst().key());
+    }
+
+    @Test
+    void misspelledHeatAndFuelAreReported() throws IOException {
+        assertEquals(List.of("stations/_heat.yml material", "stations/_heat.yml heat"),
+                problems("stations/_heat.yml", "low: [campfire, camfire]\nhot: [lava]\n"));
+        Fixture.write(folder, "stations/_heat.yml", "");
+        assertEquals(List.of("stations/_fuel.yml material", "stations/_fuel.yml material"),
+                problems("stations/_fuel.yml", "coal: 1600\ncoall: 1600\ncharcoal: 0\n\"#logs\": 300\n"));
+    }
+
+    /** El lector de Bukkit no admite una clave vacía: es un archivo ilegible, no un error al arrancar. */
+    @Test
+    void emptyKeyIsAnUnreadableFile() throws IOException {
+        assertEquals(List.of("foods/a.yml yaml"), problems("foods/a.yml", "a: {\"\": 1}\n"));
+    }
+
+    @Test
+    void negativeHungerIsRefused() throws IOException {
+        assertEquals(List.of("a item_numbers"), problems("foods/a.yml", "a: {hunger: -1}\n"));
+    }
+
+    /** Un subproducto que, con una receta del servidor, da más de lo que gasta. */
+    @Test
+    void warnsAboutLoopsThatGiveItemsAway() throws IOException {
+        Fixture.write(folder, "ingredients/a.yml", """
+                flour:
+                  recipe:
+                    station: mill
+                    ingredients: [{item: "minecraft:wheat", amount: 2}]
+                    byproduct: {item: "minecraft:hay_block"}
+                    duration_ticks: 20
+                """);
+        ContentRegistry content = ContentRegistry.load(folder, ref -> ref.type().equals("minecraft"),
+                List.of(new GainCheck.Edge("minecraft:hay_block", "minecraft:wheat", 9)));
+        Problem gain = content.problems().stream().filter(p -> p.key().equals("gain")).findFirst().orElseThrow();
+        assertEquals(Problem.Level.WARNING, gain.level());
+        assertEquals(List.of("minecraft:hay_block → minecraft:wheat → minecraft:hay_block"), gain.args());
+        assertEquals(1, content.recipes().size());
     }
 }

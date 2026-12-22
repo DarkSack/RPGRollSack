@@ -5,12 +5,14 @@ import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.Heat;
 import com.sack.rpgroll.cooking.model.ItemRef;
 import com.sack.rpgroll.cooking.model.Recipe;
+import com.sack.rpgroll.cooking.plan.CookPlan;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -39,6 +41,19 @@ record StationEnv(Kitchen kitchen, Block block) implements StationLogic.Env<Item
     @Override
     public Optional<Recipe> recipe(String id) {
         return kitchen.content().recipe(id).filter(r -> kitchen.items().create(r.output(), 1).isPresent());
+    }
+
+    @Override
+    public boolean pays(Recipe recipe, List<ItemStack> batch) {
+        Map<ItemRef, Integer> given = new HashMap<>();
+        for (ItemStack item : batch) {
+            Optional<ItemRef> ref = kitchen.matcher().ref(item);
+            if (ref.isEmpty()) {
+                return false;
+            }
+            given.merge(ref.get(), item.getAmount(), Integer::sum);
+        }
+        return CookPlan.pays(recipe, given);
     }
 
     @Override

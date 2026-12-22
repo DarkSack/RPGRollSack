@@ -6,6 +6,7 @@ import com.sack.rpgroll.cooking.model.ItemKind;
 import com.sack.rpgroll.cooking.model.ItemRef;
 import com.sack.rpgroll.cooking.model.Part;
 import com.sack.rpgroll.cooking.model.Recipe;
+import com.sack.rpgroll.cooking.model.Shape;
 import com.sack.rpgroll.cooking.model.StationKind;
 import org.bukkit.configuration.ConfigurationSection;
 
@@ -14,7 +15,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /** Pasa una sección de YAML a un ítem o a una receta; si algo no vale, lanza {@link Invalid} con el motivo. */
 final class ContentParser {
@@ -61,7 +64,7 @@ final class ContentParser {
         int durability = s.getInt("durability", utensil == null ? 0 : 200);
         double speed = s.getDouble("speed", 1);
         int maxStack = s.getInt("max-stack", utensil == null ? 64 : 1);
-        if (durability < 0 || !(speed > 0) || maxStack < 1 || maxStack > 99) {
+        if (durability < 0 || !(speed > 0) || maxStack < 1 || maxStack > 99 || s.getInt("hunger") < 0) {
             throw new Invalid("item_numbers");
         }
         return new CookItem(id, kind, names, s.getString("fallback", "PAPER").toUpperCase(Locale.ROOT),
@@ -99,6 +102,25 @@ final class ContentParser {
         return new Recipe(id, kind, parts, water, milk, output, amount, ticks, heat, s.getString("utensil"), vessel,
                 extra == null ? null : ref(extra.getString("item"), "byproduct"),
                 extra == null ? 0 : Math.clamp(extra.getInt("amount", 1), 1, 64));
+    }
+
+    Shape craft(String id, ConfigurationSection s) throws Invalid {
+        List<String> rows = s == null ? List.of() : s.getStringList("shape");
+        ConfigurationSection section = s == null ? null : s.getConfigurationSection("keys");
+        if (section == null || rows.isEmpty() || rows.size() > 3 || rows.stream().anyMatch(r -> r.isEmpty() || r.length() > 3
+                || r.length() != rows.getFirst().length())) {
+            throw new Invalid("craft");
+        }
+        // Cada letra con su ítem y ninguna de más: con una que sobra, el servidor no admite la receta.
+        Set<String> letters = String.join("", rows).replace(" ", "").chars().mapToObj(Character::toString).collect(Collectors.toSet());
+        if (letters.isEmpty() || !letters.equals(section.getKeys(false))) {
+            throw new Invalid("craft");
+        }
+        Map<Character, ItemRef> keys = new HashMap<>();
+        for (String key : letters) {
+            keys.put(key.charAt(0), ref(section.getString(key), "craft"));
+        }
+        return new Shape(id, rows, Map.copyOf(keys), Math.clamp(s.getInt("amount", 1), 1, 64));
     }
 
     private List<Part> parts(List<?> raw) throws Invalid {

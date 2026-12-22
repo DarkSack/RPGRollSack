@@ -3,11 +3,13 @@ package com.sack.rpgroll.cooking.station;
 import com.sack.rpgroll.cooking.item.Live;
 import com.sack.rpgroll.cooking.model.StationKind;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 import static com.sack.rpgroll.cooking.registry.Fixture.own;
@@ -108,5 +110,21 @@ class StationRepositoryTest {
         world.restart();
         assertEquals(StationKind.POT, world.service.at(world.block(-5, -60, 14)).orElseThrow().state().kind());
         assertEquals(StationKind.MILL, reloaded().state().kind());
+    }
+
+    /** Unos datos rotos no se borran ni se llevan por delante a las demás estaciones del chunk. */
+    @Test
+    void brokenDataLocksOnlyThatStation() {
+        Block broken = millWithWheat(1).block();
+        Station other = world.service.place(world.player(Live.inventory()), world.block(4, 64, 0), StationKind.POT);
+        NamespacedKey key = world.saved.keySet().stream().filter(k -> k.getKey().endsWith("0_64_0")).findFirst().orElseThrow();
+        for (byte[] bytes : List.of(Arrays.copyOf(world.saved.get(key), 40), new byte[]{1, 0, 0, 3, 'p', 'o', 't'})) {
+            world.saved.put(key, bytes);
+            world.saved.put(new NamespacedKey("rpgroll_cooking", "station/roto"), bytes);
+            world.restart();
+            assertTrue(world.service.at(broken).orElseThrow().locked());
+            assertFalse(world.service.at(other.block()).orElseThrow().locked());
+            assertArrayEquals(bytes, world.saved.get(key));
+        }
     }
 }

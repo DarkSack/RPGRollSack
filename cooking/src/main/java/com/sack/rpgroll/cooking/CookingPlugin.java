@@ -12,6 +12,7 @@ import com.sack.rpgroll.common.recipe.RecipeSource;
 import com.sack.rpgroll.common.resource.ResourceCopier;
 import com.sack.rpgroll.common.resource.ResourceFile;
 import com.sack.rpgroll.cooking.command.CookingCommand;
+import com.sack.rpgroll.cooking.gui.AmountMenu;
 import com.sack.rpgroll.cooking.gui.BookListener;
 import com.sack.rpgroll.cooking.gui.CookingMenu;
 import com.sack.rpgroll.cooking.gui.CookingMenus;
@@ -126,6 +127,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                     (player, station) -> new StationMenu(player, services, station).open(),
                     (player, block, item) -> Protection.canPlace(player, List.of(block), item), opens), this);
             started = true;
+            getServer().getScheduler().runTaskTimer(this, stations::tick, StationService.PERIOD, StationService.PERIOD);
             for (World world : getServer().getWorlds()) {
                 for (Chunk chunk : world.getLoadedChunks()) {
                     stations.load(chunk);
@@ -134,7 +136,6 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                     }
                 }
             }
-            getServer().getScheduler().runTaskTimer(this, stations::tick, StationService.PERIOD, StationService.PERIOD);
             getServer().getScheduler().runTaskTimer(this, this::turnRecipes, 20, 20);
             getLogger().info("✔ RPGRoll-Cooking: " + kitchen.get().content().items().size() + " ítems y "
                     + kitchen.get().content().recipes().size() + " recetas.");
@@ -157,7 +158,8 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         language = config.getString("language", "es");
         lang.reload(language);
         CookingMenus.register(config.getString("menus.pack", "auto"), packServed);
-        List<Problem> problems = kitchen.load(ContentRegistry.load(folder, ExternalItems::exists), this::build);
+        List<Problem> problems = kitchen.load(ContentRegistry.load(folder, ExternalItems::exists, ServerRecipes.edges()),
+                this::build, started);
         registerCrafts();
         return problems;
     }
@@ -168,29 +170,32 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         Set<ItemRef> foreign = content.recipes().stream().flatMap(r -> CookPlan.costs(r).stream())
                 .flatMap(p -> p.options().stream()).filter(ref -> !ref.isOwn() && !ref.type().equals(ItemRef.VANILLA))
                 .collect(Collectors.toSet());
-        Path folder = getDataFolder().toPath().resolve("stations");
         return new Kitchen(content, effort, new ItemMatcher(foreign, ExternalItems::create), items::create,
-                HeatSource.load(YamlConfiguration.loadConfiguration(folder.resolve("_heat.yml").toFile()))::at,
-                HeatSource.fuel(YamlConfiguration.loadConfiguration(folder.resolve("_fuel.yml").toFile()), CookingPlugin::tag));
+                HeatSource.load(content.heat())::at,
+                HeatSource.fuel(content.fuel(), this::tag));
     }
 
-    private static Collection<Material> tag(String name) {
+    private Collection<Material> tag(String name) {
         NamespacedKey key = NamespacedKey.fromString(name);
         Tag<Material> tag = key == null ? null : Bukkit.getTag(Tag.REGISTRY_ITEMS, key, Material.class);
-        return tag == null ? List.of() : tag.getValues();
+        if (tag == null) {
+            getLogger().warning("stations/_fuel.yml: no existe la lista de ítems «" + name + "».");
+            return List.of();
+        }
+        return tag.getValues();
     }
 
     /** Quien tenga un menú abierto vería recetas que ya no son: se cierran, menos el que pidió la recarga desde el suyo. */
     private List<Problem> reload() {
         List<Problem> problems = load();
         closeMenus(StationMenu.class);
+        closeMenus(AmountMenu.class);
         return problems;
     }
 
     private void registerCrafts() {
-        crafts.register(CraftRecipes.read(getDataFolder().toPath()).stream()
-                .filter(shape -> kitchen.get().content().item(shape.item()).isPresent()
-                        && shape.keys().values().stream().allMatch(ref -> kitchen.get().items().create(ref, 1).isPresent()))
+        crafts.register(kitchen.get().content().crafts().stream()
+                .filter(shape -> shape.keys().values().stream().allMatch(ref -> kitchen.get().items().create(ref, 1).isPresent()))
                 .toList());
         Bukkit.updateRecipes();
         getServer().getOnlinePlayers().forEach(p -> p.discoverRecipes(crafts.keys()));

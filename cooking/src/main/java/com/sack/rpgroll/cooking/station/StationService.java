@@ -19,14 +19,21 @@ import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionType;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiPredicate;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Las estaciones del mundo. Todo lo que un jugador les hace pasa por aquí, que mueve los ítems y lo escribe en el chunk en el
@@ -51,6 +58,8 @@ public final class StationService {
     private static final ItemRef WATER_BUCKET = new ItemRef(ItemRef.VANILLA, "water_bucket");
     private static final ItemRef WATER_BOTTLE = new ItemRef(ItemRef.VANILLA, "potion");
 
+    private static final Logger LOG = Logger.getLogger("RPGRoll-Cooking");
+
     /** Un menú abierto sobre una estación. */
     public interface Viewer {
         void changed();
@@ -64,6 +73,8 @@ public final class StationService {
     private final StationDisplays displays;
     private final BiPredicate<Player, Block> canBreak;
     private final Map<Station, Map<UUID, Viewer>> viewers = new HashMap<>();
+    /** Las que ya se avisó que fallan. */
+    private final Set<Station> failed = Collections.newSetFromMap(new WeakHashMap<>());
 
     public StationService(Supplier<Kitchen> kitchen, StationRepository repository, StationDisplays displays,
             BiPredicate<Player, Block> canBreak) {
@@ -142,16 +153,33 @@ public final class StationService {
     }
 
     public void load(Chunk chunk) {
-        for (Station station : repository.load(chunk)) {
+        each(repository.load(chunk), station -> {
             if (station.locked()) {
-                continue;
-            }
-            if (station.block().getType() != CARRIER) {
+                LOG.warning("No se entienden los datos de la estación de " + where(station) + ": queda bloqueada, sin tocarlos.");
+            } else if (station.block().getType() != CARRIER) {
                 remove(station, true, false);
-                continue;
+            } else {
+                catchUp(station);
             }
-            catchUp(station);
+        });
+    }
+
+    /** Una estación que falla no detiene a las demás. */
+    private void each(Collection<Station> stations, Consumer<Station> action) {
+        for (Station station : stations) {
+            try {
+                action.accept(station);
+            } catch (RuntimeException e) {
+                if (failed.add(station)) {
+                    LOG.log(Level.SEVERE, "Falla la estación de " + where(station), e);
+                }
+            }
         }
+    }
+
+    private static String where(Station station) {
+        Block b = station.block();
+        return b.getWorld().getName() + " " + b.getX() + " " + b.getY() + " " + b.getZ();
     }
 
     /** Como {@link #advance}, sin tocar el modelo: sus entidades aún no han llegado. */
@@ -173,7 +201,7 @@ public final class StationService {
 
     /** Al cerrar el plugin. */
     public void close() {
-        repository.loaded().forEach(station -> {
+        each(repository.loaded(), station -> {
             repository.save(station);
             displays.hidePart(station);
             gone(station);
@@ -191,14 +219,14 @@ public final class StationService {
 
     /** Cada {@link #PERIOD} ticks. */
     public void tick() {
-        for (Station station : repository.loaded()) {
+        each(repository.loaded(), station -> {
             if (!station.locked() && (station.state().running() != null || !station.state().queue().isEmpty())) {
                 advance(station);
                 if (station.lit()) {
                     displays.animate(station, station.block().getWorld().getGameTime() / PERIOD);
                 }
             }
-        }
+        });
     }
 
     private void advance(Station station) {
@@ -232,8 +260,11 @@ public final class StationService {
 
     /** Tras cualquier cosa que hizo un jugador: empieza lo que ya pueda empezar, se escribe y se avisa. */
     private void touched(Station station) {
-        advance(station);
-        repository.save(station);
+        try {
+            advance(station);
+        } finally {
+            repository.save(station); // los ítems ya cambiaron de manos
+        }
         changed(station);
     }
 
@@ -255,7 +286,8 @@ public final class StationService {
 
     /** Encarga tandas con lo que lleva encima y devuelve cuántas entraron. */
     public int enqueue(Player player, Station station, Recipe recipe, int batches) {
-        if (!allowed(player, station) || recipe.station() != station.state().kind()) {
+        if (!allowed(player, station) || recipe.station() != station.state().kind()
+                || kitchen().content().recipe(recipe.id()).filter(recipe::equals).isEmpty()) { // cambió al recargar
             return 0;
         }
         advance(station);

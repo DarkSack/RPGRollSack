@@ -48,6 +48,20 @@ class ItemMatcherTest {
         assertFalse(matcher.matches(foreign, EGG));
     }
 
+    /** Un huevo de misión marcado solo con lore, o una poción que no es agua: no son iguales a uno recién hecho. */
+    @Test
+    void anyDifferenceFromAFreshOneCounts() {
+        ItemStack fresh = mock(ItemStack.class);
+        ItemMatcher vanilla = new ItemMatcher(Set.of(), ref -> Optional.of(fresh));
+        ItemStack lore = Stacks.plain(Material.EGG, 1);
+        Stacks.withMeta(lore);
+        assertFalse(vanilla.matches(lore, EGG));
+        ItemStack water = Stacks.plain(Material.POTION, 1);
+        Stacks.withMeta(water);
+        when(fresh.isSimilar(water)).thenReturn(true);
+        assertTrue(vanilla.matches(water, ItemRef.parse("minecraft:potion")));
+    }
+
     @Test
     void ownItemsGoByTheirId() {
         assertTrue(matcher.matches(Stacks.own("flour", 1), ItemRef.own("flour")));
