@@ -14,6 +14,7 @@ import java.util.Map;
  * @param angle    abertura de {@link Shape#CONE}, en grados
  * @param inner    hueco seguro de {@link Shape#RING}
  * @param maxMarks jugadores que reciben marca en {@link Shape#MARKS}
+ * @param scatter  marcas sueltas de más alrededor del objetivo, en {@link Shape#MARKS}
  * @param when     por cuánto se multiplica su peso en cada situación ({@link Moment.Fact}); vacío, según su forma
  * @param then     el que puede encadenar, en una fase con {@code combo}, o {@code null}
  * @param start    acciones al empezar el aviso; {@code hit}, por cada alcanzado; {@code end}, una vez al acabar
@@ -21,7 +22,7 @@ import java.util.Map;
 public record AttackDefinition(String id, double weight, long cooldownMillis, double minRange, double maxRange,
         Shape shape, boolean atTarget, double size, double width, double angle, double inner, int maxMarks,
         int warnTicks, String particle, String sound, String animation, List<MobAction> start, List<MobAction> hit,
-        List<MobAction> end, Map<String, Double> when, String then) {
+        List<MobAction> end, Map<String, Double> when, String then, int scatter) {
 
     public enum Shape {
         CIRCLE, CONE, LINE, RING, MARKS
@@ -40,7 +41,12 @@ public record AttackDefinition(String id, double weight, long cooldownMillis, do
             int warnTicks, String particle, String sound, String animation, List<MobAction> start, List<MobAction> hit,
             List<MobAction> end) {
         this(id, weight, cooldownMillis, minRange, maxRange, shape, atTarget, size, width, angle, inner, maxMarks,
-                warnTicks, particle, sound, animation, start, hit, end, Map.of(), null);
+                warnTicks, particle, sound, animation, start, hit, end, Map.of(), null, 0);
+    }
+
+    public AttackDefinition scatter(int marks) {
+        return new AttackDefinition(id, weight, cooldownMillis, minRange, maxRange, shape, atTarget, size, width, angle,
+                inner, maxMarks, warnTicks, particle, sound, animation, start, hit, end, when, then, marks);
     }
 
 }

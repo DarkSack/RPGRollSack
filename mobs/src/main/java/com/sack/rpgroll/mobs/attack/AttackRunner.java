@@ -21,6 +21,7 @@ import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -30,6 +31,7 @@ import java.util.function.BiConsumer;
 import java.util.function.DoubleSupplier;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * Lleva los ataques de una criatura, uno cada vez: fija la forma, avisa con partículas, sonido y animación, y al acabar el
@@ -38,6 +40,8 @@ import java.util.function.Supplier;
 public final class AttackRunner {
 
     private static final int REDRAW_TICKS = 5;
+    /** Hasta cuántas veces su tamaño se alejan las marcas sueltas. */
+    private static final double SCATTER = 3;
     private static final long STILL_AFTER = 2000;
     private static final NamespacedKey STILL = new NamespacedKey("rpgroll-mobs", "attacking");
 
@@ -175,7 +179,7 @@ public final class AttackRunner {
         }).toList();
     }
 
-    private static List<AttackArea> areas(AttackDefinition attack, LivingEntity mob, LivingEntity target,
+    private List<AttackArea> areas(AttackDefinition attack, LivingEntity mob, LivingEntity target,
             Collection<? extends Player> reachable) {
 
         Location from = mob.getLocation();
@@ -193,8 +197,16 @@ public final class AttackRunner {
                         && player.getLocation().distance(from) <= attack.maxRange())
                 .sorted(Comparator.comparingDouble(player -> player.getLocation().distanceSquared(from)))
                 .limit(Math.max(1, attack.maxMarks()))
-                .map(player -> area(attack, player.getLocation(), dirX, dirZ)).toList();
-        return marks.isEmpty() ? List.of(area(attack, to, dirX, dirZ)) : marks;
+                .map(player -> area(attack, player.getLocation(), dirX, dirZ)).collect(Collectors.toCollection(ArrayList::new));
+        if (marks.isEmpty()) {
+            marks.add(area(attack, to, dirX, dirZ));
+        }
+        for (int i = 0; i < attack.scatter(); i++) {
+            double turn = random.getAsDouble() * 2 * Math.PI;
+            double away = Math.sqrt(random.getAsDouble()) * SCATTER * attack.size();
+            marks.add(area(attack, to.clone().add(Math.cos(turn) * away, 0, Math.sin(turn) * away), dirX, dirZ));
+        }
+        return marks;
     }
 
     private static AttackArea area(AttackDefinition attack, Location at, double dirX, double dirZ) {

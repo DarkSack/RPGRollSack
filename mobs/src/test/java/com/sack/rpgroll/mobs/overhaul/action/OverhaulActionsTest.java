@@ -92,6 +92,27 @@ class OverhaulActionsTest {
         assertEquals(1.6, velocity.getValue().getZ(), 1e-9);
     }
 
+    /** Con la física del juego, tras esos ticks está donde apuntó. */
+    @Test
+    void aimedLeapLandsWhereItAimed() {
+        for (double[] to : new double[][] {{8, 0, 3}, {-5, 2, 0}, {2, -3, 11}}) {
+            var v = OverhaulActions.aimed(to[0], to[1], to[2], 20);
+            double x = 0;
+            double y = 0;
+            double z = 0;
+            for (int i = 0; i < 20; i++) {
+                x += v.getX();
+                y += v.getY();
+                z += v.getZ();
+                double drag = i == 0 ? 0.6 * 0.91 : 0.91;
+                v.setX(v.getX() * drag).setZ(v.getZ() * drag).setY((v.getY() - 0.08) * 0.98);
+            }
+            assertEquals(to[0], x, 0.01);
+            assertEquals(to[1], y, 0.01);
+            assertEquals(to[2], z, 0.01);
+        }
+    }
+
     @Test
     void leapWithoutTargetDoesNothing() {
         run("LEAP", Map.of(), null);

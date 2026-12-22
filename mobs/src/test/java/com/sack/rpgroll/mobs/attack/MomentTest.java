@@ -21,7 +21,7 @@ class MomentTest {
 
     private static AttackDefinition attack(Shape shape, Map<String, Double> when) {
         return new AttackDefinition("a", 10, 0, 0, 20, shape, false, 5, 2, 90, 2, 8, 24, "CRIT", null, null, List.of(),
-                List.of(), List.of(), when, null);
+                List.of(), List.of(), when, null, 0);
     }
 
     @Test

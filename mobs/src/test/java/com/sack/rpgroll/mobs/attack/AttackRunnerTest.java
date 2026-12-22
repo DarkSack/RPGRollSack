@@ -125,6 +125,25 @@ class AttackRunnerTest {
         assertEquals(List.of("START ana  sin marcar", "DAMAGE ana 10.0", "END ana "), log);
     }
 
+    /** max-marks 1: a bob no le toca marca, pero cae una de las sueltas. */
+    @Test
+    void scatteredMarksFallAroundTheTarget() {
+        Player bob = player("bob", 3 - Math.sqrt(0.5) * 12, 0);
+        AttackRunner rain = new AttackRunner(actions, (task, delay) -> {
+            tasks.add(task);
+            due.add(new long[] {tick + delay});
+        }, () -> tick * 50, () -> 0.5);
+        AttackDefinition one = attack("rain", Shape.MARKS, false, 1);
+        rain.tick(boss.entity, definition(60_000, null, one), state, ana, () -> players);
+        run(definition(60_000, null, one), 30);
+        assertEquals(0, count("DAMAGE bob"));
+        state = new ActiveMobState(boss.entity.getUniqueId(), "boss", List.of());
+        rain.tick(boss.entity, definition(60_000, null, one.scatter(3)), state, ana, () -> players);
+        run(definition(60_000, null, one), 30);
+        assertEquals(1, count("DAMAGE bob"));
+        assertTrue(bob.isValid());
+    }
+
     @Test
     void whoLeavesIsSafe() {
         MobDefinition definition = definition(60_000, null, attack("slam", Shape.CIRCLE, false, 8));
@@ -241,7 +260,7 @@ class AttackRunnerTest {
     private static AttackDefinition chained(String id, String then) {
         AttackDefinition a = attack(id, Shape.CIRCLE, false, 8);
         return new AttackDefinition(id, id.equals("slam") ? 10 : 0, 0, 0, 16, a.shape(), false, 4, 2, 90, 2, 8, 24, "?",
-                null, null, a.start(), a.hit(), a.end(), Map.of(), then);
+                null, null, a.start(), a.hit(), a.end(), Map.of(), then, 0);
     }
 
     private static MobPhase combo(double chance) {
@@ -280,7 +299,7 @@ class AttackRunnerTest {
     void punishesWhoStandsStill() {
         AttackDefinition a = attack("still", Shape.LINE, false, 8);
         AttackDefinition punish = new AttackDefinition("still", 10, 0, 0, 16, a.shape(), true, 4, 2, 90, 2, 8, 24, "?",
-                null, null, a.start(), a.hit(), a.end(), Map.of("still", 1000.0), null);
+                null, null, a.start(), a.hit(), a.end(), Map.of("still", 1000.0), null, 0);
         AttackRunner middle = new AttackRunner(actions, (task, delay) -> { }, () -> tick * 50, () -> 0.4);
         MobDefinition definition = definition(0, null, attack("other", Shape.LINE, false, 8), punish);
         state.restUntil(2500);

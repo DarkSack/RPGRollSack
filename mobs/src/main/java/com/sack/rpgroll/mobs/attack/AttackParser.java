@@ -18,6 +18,7 @@ public final class AttackParser {
 
     /** 0,6 s: por debajo no da tiempo a apartarse. */
     public static final int MIN_WARN_TICKS = 12;
+    private static final int MAX_SCATTER = 24;
     private static final long DEFAULT_EVERY = 4000;
     private static final Pattern DURATION = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*(ms|s|m|h|d)?");
 
@@ -59,7 +60,7 @@ public final class AttackParser {
                 yaml.getString("particle", "CRIT"), yaml.getString("sound"), yaml.getString("animation"),
                 actions.parseActions(yaml.getList("start")), actions.parseActions(yaml.getList("hit")),
                 actions.parseActions(yaml.getList("end")), when(yaml.getConfigurationSection("when")),
-                yaml.getString("then"));
+                yaml.getString("then"), Math.clamp(yaml.getInt("scatter", 0), 0, MAX_SCATTER));
     }
 
     private static Map<String, Double> when(ConfigurationSection yaml) {
@@ -114,6 +115,9 @@ public final class AttackParser {
             yaml.put("angle", attack.angle());
             yaml.put("inner", attack.inner());
             yaml.put("max-marks", attack.maxMarks());
+            if (attack.scatter() > 0) {
+                yaml.put("scatter", attack.scatter());
+            }
             yaml.put("warn", attack.warnTicks() * 50 + "ms");
             yaml.put("particle", attack.particle());
             if (attack.sound() != null) {

@@ -67,6 +67,16 @@ class AttackParserTest {
     }
 
     @Test
+    void scatterIsReadWrittenAndCapped() {
+        AttackDefinition rain = only("shape: MARKS, scatter: 6");
+        assertEquals(6, rain.scatter());
+        assertEquals(6, ((Map<?, ?>) ((Map<?, ?>) AttackParser.toYaml(new AttackSet(1000, List.of(rain)), a -> List.of())
+                .get("list")).get("a")).get("scatter"));
+        assertEquals(24, only("shape: MARKS, scatter: 5000").scatter());
+        assertEquals(0, only("shape: MARKS").scatter());
+    }
+
+    @Test
     void missingKeysUseDefaults() {
         assertEquals(new AttackDefinition("a", 10, 0, 0, 16, AttackDefinition.Shape.CIRCLE, false, 4, 2, 90, 2, 8, 24,
                 "CRIT", null, null, List.of(), List.of(), List.of()), only("shape: CIRCLE"));

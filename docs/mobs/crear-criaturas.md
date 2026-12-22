@@ -241,7 +241,8 @@ attacks:
       weight: 10         # cuánto toca; 0 = solo si una fase se lo da
       cooldown: 7s
       range: 0-5         # a qué distancia del objetivo lo usa
-      shape: CIRCLE      # CIRCLE, CONE (angle), LINE (width), RING (inner) o MARKS (uno bajo cada jugador, max-marks)
+      shape: CIRCLE      # CIRCLE, CONE (angle), LINE (width), RING (inner) o MARKS (una marca bajo cada
+                         # jugador hasta max-marks, y scatter: N añade N sueltas alrededor del objetivo)
       at: SELF           # TARGET: alrededor del objetivo
       size: 5
       warn: 1.3s         # el aviso; nunca menos de 0,6 s
@@ -260,6 +261,9 @@ phases:
 
 Dale al menos un ataque `MARKS` o `at: TARGET` con `range` de 12 o más: es lo que llega a quien se sube a una torre. La
 animación de cada ataque dura el aviso y un poco más para volver, con el golpe justo cuando acaba el aviso.
+
+Para que salte de verdad: `at: TARGET` y `start: [{type: LEAP, to: target, ticks: 22}]`, con un aviso de unos ticks más. Cae
+donde estaba el objetivo al empezar.
 
 Para que elija bien, cada ataque puede llevar `when:` (por cuánto se multiplica su peso en cada situación) y `then:` (el que
 encadena, si la fase tiene `combo:`):

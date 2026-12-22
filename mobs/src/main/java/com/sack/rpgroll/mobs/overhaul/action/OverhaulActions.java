@@ -172,17 +172,30 @@ public final class OverhaulActions {
         }
     }
 
-    /** La criatura salta hacia su objetivo; sin él, nada. */
+    /** La criatura salta hacia su objetivo; sin él, nada. Con {@code to: target}, cae donde está ahora tras {@code ticks}. */
     private static void leap(MobAction action, MobActionContext ctx) {
 
         if (ctx.target() == null) {
             return;
         }
         Vector toward = ctx.target().getLocation().toVector().subtract(ctx.mob().getLocation().toVector()).setY(0);
+        if ("target".equalsIgnoreCase(action.param("to", ""))) {
+            double up = ctx.target().getLocation().getY() - ctx.mob().getLocation().getY();
+            ctx.mob().setVelocity(aimed(toward.getX(), Math.clamp(up, -8, 8), toward.getZ(),
+                    Math.clamp(integer(action, "ticks", 20), 8, 40)));
+            return;
+        }
         if (toward.lengthSquared() > 1.0E-6) {
             toward.normalize().multiply(decimal(action, "strength", 1.0));
         }
         ctx.mob().setVelocity(toward.setY(decimal(action, "vertical", 0.4)));
+    }
+
+    /** Con qué velocidad se salta para recorrer eso en {@code ticks}, con la gravedad y el roce del juego. */
+    static Vector aimed(double x, double y, double z, int ticks) {
+        double flat = 1 + 0.6 * 0.91 * (1 - Math.pow(0.91, ticks - 1)) / 0.09;
+        double up = (y + 3.92 * ticks) * 0.02 / (1 - Math.pow(0.98, ticks)) - 3.92;
+        return new Vector(x / flat, up, z / flat);
     }
 
     private static void freezeArea(MobAction action, MobActionContext ctx) {
