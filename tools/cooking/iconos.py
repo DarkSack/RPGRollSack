@@ -1,7 +1,7 @@
 """Iconos 2D de RPGRoll-Cooking, dentro del pack del jar (namespace rpgroll_cooking).
 
 Cada icono es una rejilla de 16 x 16 letras. Minúscula = material con volumen: el contorno, la luz (arriba a la izquierda)
-y la sombra (abajo a la derecha) salen solos de su forma. Mayúscula = color plano, para detalles. Punto = transparente.
+y la sombra (abajo a la derecha) salen solos de su forma, y por fuera un borde claro. Mayúscula = color plano, para detalles. Punto = transparente.
 La paleta P es común, para que la harina sea del mismo color en todos los iconos.
 
 Desde la raíz del repo:
@@ -278,7 +278,31 @@ def draw(icon_id):
                     color = mix(color, (255, 255, 255), 0.3)
                 elif border(x, y + 1) or border(x + 1, y):
                     color = mix(color, INK, 0.22)
-            im.putpixel((x, y), (*color, 255))
+            im.putpixel((x, y), (*vivid(color), 255))
+    return sticker(im, rows)
+
+
+def vivid(color):
+    gray = sum(color) / 3
+    return tuple(max(0, min(255, round((v - gray) * 1.18 + gray + 10))) for v in color)
+
+
+def sticker(im, rows):
+    """Borde claro por fuera, como una pegatina. Ni el hueco de un tarro ni el vapor (W suelta) lo llevan."""
+    outside, todo = set(), [(x, y) for x in range(-1, 17) for y in (-1, 16)]
+    while todo:
+        x, y = todo.pop()
+        if (x, y) in outside or not (-1 <= x <= 16 and -1 <= y <= 16):
+            continue
+        if 0 <= x < 16 and 0 <= y < 16 and rows[y][x] not in '.W':
+            continue
+        outside.add((x, y))
+        todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    for x, y in outside:
+        if 0 <= x < 16 and 0 <= y < 16 and rows[y][x] == '.' and any(
+                0 <= i < 16 and 0 <= j < 16 and rows[j][i] not in '.W'
+                for i, j in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))):
+            im.putpixel((x, y), (255, 252, 240, 255))
     return im
 
 
