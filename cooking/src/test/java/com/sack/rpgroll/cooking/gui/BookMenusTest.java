@@ -29,9 +29,10 @@ class BookMenusTest {
         Screen s = new Screen();
         when(s.player.hasPermission("rpgcooking.admin")).thenReturn(false);
         s.open(() -> new HubMenu(s.player, s.services));
-        assertEquals("", s.at(HubMenu.ADMIN));
-        s.click(HubMenu.ADMIN);
-        assertInstanceOf(HubMenu.class, s.current());
+        s.click(HubMenu.ADMIN); // quien no administra tiene ahí los platos: sin nada quedaría un botón vacío
+        assertInstanceOf(BookMenu.class, s.current());
+        assertTrue(s.between(0, 44).size() < 31, "solo la comida");
+        s.click(BookMenu.BACK);
         s.click(HubMenu.BOOK);
         assertInstanceOf(BookMenu.class, s.current());
         s.click(BookMenu.BACK);

@@ -28,7 +28,7 @@ public final class BookMenu extends PagedMenu<Recipe> {
         PREP(ItemKind.PREP, Material.WHEAT);
 
         private final ItemKind kind;
-        private final Material icon;
+        final Material icon;
 
         Section(ItemKind kind, Material icon) {
             this.kind = kind;
