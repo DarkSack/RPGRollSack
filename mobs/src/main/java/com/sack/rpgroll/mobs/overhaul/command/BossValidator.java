@@ -1,6 +1,7 @@
 package com.sack.rpgroll.mobs.overhaul.command;
 
 import com.sack.rpgroll.mobs.attack.AttackDefinition;
+import com.sack.rpgroll.mobs.attack.Moment;
 import com.sack.rpgroll.mobs.attack.AttackDefinition.Shape;
 import com.sack.rpgroll.mobs.core.MobAction;
 import com.sack.rpgroll.mobs.core.MobDefinition;
@@ -53,6 +54,11 @@ public final class BossValidator {
         }
         for (AttackDefinition attack : mob.attacks().list()) {
             String name = at + "el ataque '" + attack.id() + "' ";
+            attack.when().keySet().stream().filter(fact -> !Moment.known().contains(fact)).forEach(fact -> problems.add(
+                    name + "tiene en 'when' la situación '" + fact + "', que no existe; hay " + Moment.known()));
+            if (attack.then() != null && !ids.contains(attack.then())) {
+                problems.add(name + "encadena con '" + attack.then() + "', que no existe");
+            }
             List<MobAction> actions = Stream.of(attack.start(), attack.hit(), attack.end()).flatMap(List::stream).toList();
             if (actions.isEmpty()) {
                 problems.add(name + "no hace nada: no tiene start, hit ni end");

@@ -393,7 +393,10 @@ public class MobParser implements ContentParser<MobDefinition> {
                     ? AttackParser.millis(map.get("invulnerable").toString(), 0) : 0;
 
             phases.add(new MobPhase(id, threshold, statMultipliers, phaseSkills, bossBarColor, bossBarTitle,
-                    dialogueLine, particleEffect, attackEvery, attackWeights, invulnerable));
+                    dialogueLine, particleEffect, attackEvery, attackWeights, invulnerable,
+                    map.get("combo") instanceof Number chance ? Math.clamp(chance.doubleValue(), 0, 1) : 0,
+                    AttackParser.millis(map.get("combo-rest") == null ? null : map.get("combo-rest").toString(),
+                            MobPhase.DEFAULT_COMBO_REST)));
         }
 
         return phases;

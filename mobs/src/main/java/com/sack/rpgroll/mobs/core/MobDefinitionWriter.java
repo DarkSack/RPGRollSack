@@ -221,6 +221,10 @@ public class MobDefinitionWriter {
             if (!attacks.isEmpty()) {
                 entry.put("attacks", attacks);
             }
+            if (phase.combo() > 0) {
+                entry.put("combo", phase.combo());
+                entry.put("combo-rest", duration(phase.comboRestMillis()));
+            }
             if (phase.invulnerableMillis() > 0) {
                 entry.put("invulnerable", duration(phase.invulnerableMillis()));
             }

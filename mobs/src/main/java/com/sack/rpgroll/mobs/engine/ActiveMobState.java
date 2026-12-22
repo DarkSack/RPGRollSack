@@ -31,6 +31,9 @@ public class ActiveMobState {
     private Map<String, Double> statMultipliers = Map.of();
     private boolean attacking;
     private boolean fighting;
+    private String followUp;
+    private org.bukkit.Location stillAt;
+    private long stillFrom;
     private Set<UUID> winners;
     private long nextAttackMillis;
     private long invulnerableUntil;
@@ -155,6 +158,25 @@ public class ActiveMobState {
 
     public long attackReadyMillis(String id) {
         return attackReady.getOrDefault(id, 0L);
+    }
+
+    /** El ataque que encadena con el que acaba de dar, o {@code null}. */
+    public String followUp() {
+        return followUp;
+    }
+
+    public void followUp(String id) {
+        followUp = id;
+    }
+
+    /** Milisegundos que lleva su objetivo sin apartarse de donde está. */
+    public long stillSince(org.bukkit.Location at, long now) {
+        if (stillAt == null || !java.util.Objects.equals(stillAt.getWorld(), at.getWorld())
+                || stillAt.distanceSquared(at) > 1.5 * 1.5) {
+            stillAt = at.clone();
+            stillFrom = now;
+        }
+        return now - stillFrom;
     }
 
     /** Los dos últimos, el más reciente al final. */

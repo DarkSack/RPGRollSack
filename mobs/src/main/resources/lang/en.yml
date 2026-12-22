@@ -18,6 +18,7 @@ command:
     &7 • &avariants
     &7 • &6overhaul
     &7 • &bperf
+    &7 • &bai
     &7 • &aencounter
   create_player_only: "&cOnly a player can create a mob."
   create_usage: "&eUsage: /mobadmin create <id> [base-entity-type]"
@@ -940,3 +941,21 @@ boss:
     stopped: "&aFights stopped: {count}. The offerings are on their altars."
     list: "&6=== Fights going on: {count} ==="
     entry: "&7 - {boss}&7: {players} inside, at {world} {x} {y} {z}"
+
+ai:
+  header: "&6=== AI: {count} creatures thinking, {ms} ms per pass ==="
+  nobody: "&7No creature with an AI profile within {range} blocks."
+  entry: "&e{type} &8[{profile}] &f{mode} &7→ {target} &8({distance} m)"
+  mode:
+    idle: "calm"
+    fight: "attacking"
+    circle: "circling"
+    flank: "going for the back"
+    retreat: "backing off"
+    protect: "protecting"
+    search: "searching"
+    return: "going home"
+    flee: "fleeing"
+    cover: "taking cover"
+    avoid: "avoiding a blast"
+    "off": "not in control"

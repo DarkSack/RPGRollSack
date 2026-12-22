@@ -393,8 +393,9 @@ public class MobsPlugin extends JavaPlugin {
         com.sack.rpgroll.common.command.BrigadierCommands.register(this, "altares",
                 "Los jefes que puedes llamar y cómo se hace su altar", List.of("altars"), altarsCommand, null, null);
         adminCommand.encounters(altarsCommand);
+        adminCommand.ai(new com.sack.rpgroll.mobs.ai.AiCommand(ai, langManager));
         adminCommand.overhaul(new com.sack.rpgroll.mobs.overhaul.command.OverhaulCommand(overhaul, langManager,
-                this::bossProblems));
+                () -> java.util.stream.Stream.of(bossProblems(), aiProblems()).flatMap(List::stream).toList()));
         com.sack.rpgroll.mobs.overhaul.MobsOverhaul.install(overhaul);
 
         // Criaturas que ya estaban cargadas antes de registrar los oyentes (recarga en caliente).
@@ -479,6 +480,15 @@ public class MobsPlugin extends JavaPlugin {
         reloadOverhaulSettings();
         overhaul.runtime().rescan();
         overhaul.eliteRuntime().rescan();
+    }
+
+    private List<String> aiProblems() {
+        java.util.Map<String, com.sack.rpgroll.mobs.ai.AiValidator.Use> uses = new java.util.LinkedHashMap<>();
+        mobManager.getAll().forEach(mob -> uses.put("mob " + mob.id(), new com.sack.rpgroll.mobs.ai.AiValidator.Use(
+                mob.ai().profile(), mob.model().baseEntityType())));
+        overhaul.variants().written().forEach(variant -> uses.put("variante " + variant.id(),
+                new com.sack.rpgroll.mobs.ai.AiValidator.Use(variant.rules().aiProfile(), variant.entityType())));
+        return com.sack.rpgroll.mobs.ai.AiValidator.validate(aiProfiles.getAll(), aiRules, uses);
     }
 
     private List<String> bossProblems() {

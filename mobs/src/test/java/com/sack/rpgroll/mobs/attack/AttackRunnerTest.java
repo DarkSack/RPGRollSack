@@ -236,4 +236,58 @@ class AttackRunnerTest {
         assertTrue(tasks.isEmpty());
     }
 
+    // ------------------------------------------------------------ Encadenar
+
+    private static AttackDefinition chained(String id, String then) {
+        AttackDefinition a = attack(id, Shape.CIRCLE, false, 8);
+        return new AttackDefinition(id, id.equals("slam") ? 10 : 0, 0, 0, 16, a.shape(), false, 4, 2, 90, 2, 8, 24, "?",
+                null, null, a.start(), a.hit(), a.end(), Map.of(), then);
+    }
+
+    private static MobPhase combo(double chance) {
+        return new MobPhase("two", 50, null, null, null, null, null, null, 60_000L, Map.of(), 0, chance, 500);
+    }
+
+    @Test
+    void comboFollowsWithItsWholeWarning() {
+        state.setPhaseIndex(0);
+        MobDefinition definition = definition(60_000, combo(1), chained("slam", "roots"), chained("roots", "slam"));
+        run(definition, 25);
+        assertEquals(1, count("DAMAGE"));
+        run(definition, 34);
+        assertEquals(1, count("DAMAGE"), "descansa medio segundo y avisa los 24 ticks");
+        run(definition, 10);
+        assertEquals(2, count("DAMAGE"));
+        run(definition, 200);
+        assertEquals(2, count("DAMAGE"), "nunca más de dos seguidos");
+    }
+
+    @Test
+    void noComboWithoutAPhaseThatAsksForIt() {
+        MobDefinition definition = definition(60_000, null, chained("slam", "roots"), chained("roots", "slam"));
+        run(definition, 200);
+        assertEquals(1, count("DAMAGE"));
+    }
+
+    @Test
+    void comboWithSomethingThatDoesNotExist() {
+        state.setPhaseIndex(0);
+        run(definition(60_000, combo(1), chained("slam", "nada")), 200);
+        assertEquals(1, count("DAMAGE"));
+    }
+
+    @Test
+    void punishesWhoStandsStill() {
+        AttackDefinition a = attack("still", Shape.LINE, false, 8);
+        AttackDefinition punish = new AttackDefinition("still", 10, 0, 0, 16, a.shape(), true, 4, 2, 90, 2, 8, 24, "?",
+                null, null, a.start(), a.hit(), a.end(), Map.of("still", 1000.0), null);
+        AttackRunner middle = new AttackRunner(actions, (task, delay) -> { }, () -> tick * 50, () -> 0.4);
+        MobDefinition definition = definition(0, null, attack("other", Shape.LINE, false, 8), punish);
+        state.restUntil(2500);
+        for (; !state.attacking(); tick += 10) {
+            middle.tick(boss.entity, definition, state, ana, () -> players);
+        }
+        assertEquals(List.of("still"), state.lastAttacks());
+    }
+
 }

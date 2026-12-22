@@ -38,6 +38,7 @@ import java.util.function.Supplier;
 public final class AttackRunner {
 
     private static final int REDRAW_TICKS = 5;
+    private static final long STILL_AFTER = 2000;
     private static final NamespacedKey STILL = new NamespacedKey("rpgroll-mobs", "attacking");
 
     private final ActionRegistry actions;
@@ -68,18 +69,29 @@ public final class AttackRunner {
     public boolean tick(LivingEntity mob, MobDefinition definition, ActiveMobState state, LivingEntity target,
             Supplier<? extends Collection<? extends Player>> reachable) {
 
-        if (state.attacking() || definition.attacks().isEmpty()) {
-            return state.attacking();
+        if (definition.attacks().isEmpty()) {
+            return false;
         }
         long now = clock.getAsLong();
+        boolean still = state.stillSince(target.getLocation(), now) >= STILL_AFTER;
+        if (state.attacking()) {
+            return true;
+        }
         if (now < state.nextAttackMillis()) {
             return false;
         }
         MobPhase phase = state.phaseIndex() >= 0 && state.phaseIndex() < definition.phases().size()
                 ? definition.phases().get(state.phaseIndex()) : null;
-        AttackDefinition attack = AttackPicker.pick(definition.attacks().list(),
-                phase == null ? Map.of() : phase.attackWeights(), mob.getLocation().distance(target.getLocation()),
-                id -> state.attackReadyMillis(id) > now, state.lastAttacks(), random).orElse(null);
+        Moment moment = Moment.of(mob, target, reachable.get(), still);
+        String follow = state.followUp();
+        boolean chained = follow != null;
+        state.followUp(null);
+        double away = mob.getLocation().distance(target.getLocation());
+        AttackDefinition attack = !chained ? null : definition.attacks().list().stream()
+                .filter(a -> a.id().equals(follow) && away <= a.maxRange()).findFirst().orElse(null);
+        attack = attack != null ? attack : AttackPicker.pick(definition.attacks().list(),
+                phase == null ? Map.of() : phase.attackWeights(), away,
+                id -> state.attackReadyMillis(id) > now, state.lastAttacks(), moment, random).orElse(null);
         if (attack == null) {
             return false;
         }
@@ -97,13 +109,14 @@ public final class AttackRunner {
             ModelsIntegration.play(mob, attack.animation(), false);
         }
         actions.executeAll(attack.start(), new MobActionContext(mob, definition, target));
-        step(new Swing(mob, definition, state, target, reachable, attack, areas, yaw, rest), attack.warnTicks());
+        step(new Swing(mob, definition, state, target, reachable, attack, areas, yaw, rest, chained ? null : phase), attack.warnTicks());
         return true;
     }
 
+    /** @param combo la fase, si tras este puede encadenar otro; el encadenado no encadena */
     private record Swing(LivingEntity mob, MobDefinition definition, ActiveMobState state, LivingEntity target,
             Supplier<? extends Collection<? extends Player>> reachable, AttackDefinition attack, List<AttackArea> areas,
-            float yaw, long rest) {
+            float yaw, long rest, MobPhase combo) {
     }
 
     private void step(Swing swing, int ticksLeft) {
@@ -122,7 +135,11 @@ public final class AttackRunner {
         }
         still(mob, false);
         swing.state().attacking(false);
-        swing.state().restUntil(clock.getAsLong() + swing.rest());
+        MobPhase combo = swing.combo();
+        boolean follows = combo != null && swing.attack().then() != null && random.getAsDouble() < combo.combo()
+                && swing.definition().attacks().list().stream().anyMatch(a -> a.id().equals(swing.attack().then()));
+        swing.state().followUp(follows ? swing.attack().then() : null);
+        swing.state().restUntil(clock.getAsLong() + (follows ? Math.min(combo.comboRestMillis(), swing.rest()) : swing.rest()));
         land(swing);
     }
 

@@ -22,7 +22,7 @@ class AttackPickerTest {
 
     private static String pick(Map<String, Double> weights, double distance, Set<String> cooling, List<String> last,
             double random) {
-        return AttackPicker.pick(List.of(NEAR, FAR), weights, distance, cooling::contains, last, () -> random)
+        return AttackPicker.pick(List.of(NEAR, FAR), weights, distance, cooling::contains, last, Moment.NONE, () -> random)
                 .map(AttackDefinition::id).orElse("-");
     }
 

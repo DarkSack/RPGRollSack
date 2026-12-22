@@ -261,6 +261,37 @@ phases:
 Dale al menos un ataque `MARKS` o `at: TARGET` con `range` de 12 o más: es lo que llega a quien se sube a una torre. La
 animación de cada ataque dura el aviso y un poco más para volver, con el golpe justo cuando acaba el aviso.
 
+Para que elija bien, cada ataque puede llevar `when:` (por cuánto se multiplica su peso en cada situación) y `then:` (el que
+encadena, si la fase tiene `combo:`):
+
+```yaml
+    pisoton:
+      when: {crowd: 3, still: 2, behind: 0}   # 0 = así no lo usa nunca
+      then: raices
+phases:
+  - id: furioso
+    combo: 0.35          # probabilidad de encadenar; el segundo avisa con todo su tiempo y no hay tercero
+    combo-rest: 0.6s
+```
+
+Situaciones: `crowd` (dos o más al alcance), `alone`, `close` (hasta 4 bloques), `far` (desde 8), `still` (dos segundos
+quieto), `healing` (come o bebe), `shield`, `behind` (a la espalda del jefe), `weak` (30 % de vida o menos) y `unreachable`
+(subido a algo). Sin `when`, cuenta la forma: CIRCLE y RING prefieren `crowd`; LINE, `far`; CONE, `close`; MARKS, `unreachable`.
+
+## Cómo pelea (IA)
+
+`ai/` tiene una forma de pelear por archivo: `brute`, `archer`, `pack`, `assassin`, `coward`, `stalker` y `boss`. `ai/brute.yml`
+explica cada número. Para una nueva, copia uno con otro `id`.
+
+- En una criatura de `mobs/`: `ai: {profile: pack}`. En una variante: `ai-profile: pack`. `none` la deja con la IA del juego.
+- Si nadie lo escribe, manda la lista por tipo de `ai/_rules.yml`; una criatura de `mobs/` con barra de jefe lleva `boss`.
+- `aggro-range`, `move-speed` y `flee-health-percent` (con `FLEE` en `goals`) de la criatura mandan sobre su perfil.
+- También la llevan las criaturas vanilla que sacan otros plugins. Las naturales sin variante y las de generadores, no,
+  salvo que lo enciendas en `ai/_rules.yml`.
+- Los piglins, hoglins, wardens, breezes, slimes, blazes y los que vuelan siguen siempre con la IA del juego.
+
+`/mobadmin ai` dice qué está haciendo cada criatura a 32 bloques. Se apaga toda con `overhaul.ai: false`.
+
 ## Un altar
 
 Un archivo de `encounters/` dice con qué bloques, ofrenda, bioma y hora se llama a un jefe, y cómo es su arena.

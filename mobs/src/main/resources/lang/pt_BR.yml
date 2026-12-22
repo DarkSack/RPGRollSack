@@ -18,6 +18,7 @@ command:
     &7 • &avariants
     &7 • &6overhaul
     &7 • &bperf
+    &7 • &bai
     &7 • &aencounter
   create_player_only: "&cSó um jogador pode criar um mob."
   create_usage: "&eUso: /mobadmin create <id> [tipo-entidade-base]"
@@ -940,3 +941,21 @@ boss:
     stopped: "&aLutas encerradas: {count}. As oferendas ficam sobre os altares."
     list: "&6=== Lutas em andamento: {count} ==="
     entry: "&7 - {boss}&7: {players} dentro, em {world} {x} {y} {z}"
+
+ai:
+  header: "&6=== IA: {count} criaturas pensando, {ms} ms por passagem ==="
+  nobody: "&7Nenhuma criatura com perfil de IA a {range} blocos."
+  entry: "&e{type} &8[{profile}] &f{mode} &7→ {target} &8({distance} m)"
+  mode:
+    idle: "tranquila"
+    fight: "atacando"
+    circle: "cercando"
+    flank: "buscando as costas"
+    retreat: "recuando"
+    protect: "protegendo"
+    search: "procurando"
+    return: "voltando ao seu lugar"
+    flee: "fugindo"
+    cover: "abrigada"
+    avoid: "fugindo de uma explosão"
+    "off": "sem controle"

@@ -43,6 +43,8 @@ attacks:
       weight: 10
       cooldown: 7s
       range: 0-5
+      when: {crowd: 2.5, still: 2, behind: 2}
+      then: sweep
       shape: CIRCLE
       size: 5
       warn: 1.3s
@@ -59,6 +61,8 @@ attacks:
       weight: 10
       cooldown: 9s
       range: 0-24
+      when: {far: 2, unreachable: 4, healing: 3}
+      then: slam
       shape: MARKS
       size: 2
       max-marks: 8
@@ -75,6 +79,8 @@ attacks:
       weight: 12
       cooldown: 5s
       range: 0-6
+      when: {close: 1.5, shield: 0.5, behind: 0}    # a su espalda no barre: gira con otro
+      then: slam
       shape: CONE
       size: 6
       angle: 110
@@ -91,6 +97,7 @@ attacks:
       weight: 0
       cooldown: 10s
       range: 0-7
+      when: {crowd: 2, behind: 1.5}
       shape: RING
       size: 7
       inner: 2
@@ -109,6 +116,7 @@ phases:
     health-threshold-percent: 50
     invulnerable: 1.5s
     attacks: {every: 2.6s, thorns: 12}
+    combo: 0.35         # a veces encadena dos (then:), cada uno con su aviso entero
     stat-multipliers: {speed: 1.15}
     bossbar-color: YELLOW
     bossbar-title: "&6Guardián del bosque &7(furioso)"

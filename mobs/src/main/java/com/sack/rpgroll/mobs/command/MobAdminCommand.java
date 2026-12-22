@@ -45,8 +45,10 @@ import java.util.UUID;
  */
 public class MobAdminCommand implements CommandExecutor, TabCompleter {
 
+    private com.sack.rpgroll.mobs.ai.AiCommand ai;
+
     private static final List<String> SUBCOMMANDS = List.of("spawn", "list", "info", "reload", "killall", "create",
-            "browser", "editor", "variants", "overhaul", "perf", "encounter");
+            "browser", "editor", "variants", "overhaul", "perf", "encounter", "ai");
 
     private static final String PERMISSION = "rpgrollmobs.admin.*";
 
@@ -121,6 +123,13 @@ public class MobAdminCommand implements CommandExecutor, TabCompleter {
                     sendUsage(sender);
                 }
             }
+            case "ai" -> {
+                if (ai != null) {
+                    ai.show(sender);
+                } else {
+                    sendUsage(sender);
+                }
+            }
             case "perf" -> {
                 if (overhaul != null) {
                     overhaul.perf(sender);
@@ -132,6 +141,11 @@ public class MobAdminCommand implements CommandExecutor, TabCompleter {
         }
 
         return true;
+    }
+
+    /** Con {@code overhaul.enabled}. */
+    public void ai(com.sack.rpgroll.mobs.ai.AiCommand ai) {
+        this.ai = ai;
     }
 
     private void sendUsage(CommandSender sender) {

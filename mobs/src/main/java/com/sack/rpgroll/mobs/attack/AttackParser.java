@@ -58,7 +58,16 @@ public final class AttackParser {
                 (int) Math.max(MIN_WARN_TICKS, millis(yaml.getString("warn"), 1200) / 50),
                 yaml.getString("particle", "CRIT"), yaml.getString("sound"), yaml.getString("animation"),
                 actions.parseActions(yaml.getList("start")), actions.parseActions(yaml.getList("hit")),
-                actions.parseActions(yaml.getList("end")));
+                actions.parseActions(yaml.getList("end")), when(yaml.getConfigurationSection("when")),
+                yaml.getString("then"));
+    }
+
+    private static Map<String, Double> when(ConfigurationSection yaml) {
+        Map<String, Double> when = new LinkedHashMap<>();
+        if (yaml != null) {
+            yaml.getKeys(false).forEach(fact -> when.put(fact.toLowerCase(Locale.ROOT), Math.max(0, yaml.getDouble(fact))));
+        }
+        return when;
     }
 
     private static double[] range(String raw, String id) {
@@ -112,6 +121,12 @@ public final class AttackParser {
             }
             if (attack.animation() != null) {
                 yaml.put("animation", attack.animation());
+            }
+            if (!attack.when().isEmpty()) {
+                yaml.put("when", attack.when());
+            }
+            if (attack.then() != null) {
+                yaml.put("then", attack.then());
             }
             yaml.put("start", actions.apply(attack.start()));
             yaml.put("hit", actions.apply(attack.hit()));
