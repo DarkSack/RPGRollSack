@@ -2,6 +2,7 @@ package com.sack.rpgroll.traders.fakes;
 
 import com.sack.rpgroll.traders.stall.Shops;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -58,6 +59,11 @@ public final class FakeShops implements Shops {
     @Override
     public String price(UUID shop, double amount) {
         return amount + " G";
+    }
+
+    @Override
+    public int restock(UUID shop, List<ItemStack> goods, int max) {
+        return 0;
     }
 
     @Override

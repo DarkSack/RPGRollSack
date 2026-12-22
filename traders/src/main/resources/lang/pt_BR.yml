@@ -319,6 +319,10 @@ shop:
   you_give: "&7Você entrega:"
 stall:
   as_customer: "&eVer como cliente"
+  chest_first: "&cTire antes o baú comercial dela."
+  chest_placed: "&aBaú pronto. O que você colocar e sua loja já vender vai para ela."
+  chest_taken: "&cEssa banca já tem o seu baú."
+  chest_where: "&cO baú comercial vai encostado em uma banca sua."
   chosen: "&aA banca agora mostra {shop}&a."
   closed: "&cEstá fechada: volte mais tarde."
   empty: "&7Não vende nada agora."

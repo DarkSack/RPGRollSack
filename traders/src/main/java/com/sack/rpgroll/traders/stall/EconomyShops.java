@@ -6,6 +6,7 @@ import com.sack.rpgroll.economy.shop.PlayerShop;
 import com.sack.rpgroll.economy.shop.ShopListing;
 import com.sack.rpgroll.economy.shop.ShopManager;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 import java.util.Locale;
@@ -79,5 +80,28 @@ public final class EconomyShops implements Shops {
             case INVENTORY_FULL -> Result.FULL;
             case SELLER_UNAVAILABLE -> Result.SELLER_UNAVAILABLE;
         };
+    }
+
+    @Override
+    public int restock(UUID shop, List<ItemStack> goods, int max) {
+        PlayerShop s = real(shop).orElse(null);
+        if (s == null) {
+            return 0;
+        }
+        int moved = 0;
+        for (ItemStack stack : goods) {
+            ShopListing line = s.listings().stream().filter(l -> !l.isUnlimited() && l.item().isSimilar(stack)).findFirst()
+                    .orElse(null);
+            int fits = line == null ? 0 : Math.min(stack.getAmount(), max - line.stock());
+            if (fits > 0) {
+                stack.setAmount(stack.getAmount() - fits);
+                line.addStock(fits);
+                moved += fits;
+            }
+        }
+        if (moved > 0) {
+            shops.get().save(s);
+        }
+        return moved;
     }
 }

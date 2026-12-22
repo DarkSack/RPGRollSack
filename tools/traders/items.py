@@ -171,6 +171,22 @@ def stand(d):
         d.line([(x, 12), (x, 14)], fill=(120, 76, 46))
 
 
+def chest(d):
+    """Barril visto de frente, con aros de latón y una etiqueta con flecha."""
+    d.rectangle([2, 1, 13, 14], fill=WOOD, outline=WOOD_DARK)
+    for x in (5, 8, 10):
+        d.line([(x, 2), (x, 13)], fill=(120, 76, 46))
+    d.line([(3, 2), (3, 13)], fill=WOOD_LIGHT)
+    for y in (3, 12):
+        d.line([(2, y), (13, y)], fill=BRASS)
+        d.point((3, y), fill=BRASS_LIGHT)
+        d.point((13, y), fill=BRASS_DARK)
+    d.rectangle([5, 5, 10, 10], fill=CREAM, outline=INK)
+    d.line([(7, 6), (7, 9)], fill=TEAL)
+    d.line([(8, 6), (8, 9)], fill=TEAL)
+    d.point([(6, 7), (9, 7)], fill=TEAL_DARK)
+
+
 def license(d):
     """Documento con orla turquesa, una balanza y un sello de latón."""
     d.rectangle([2, 1, 13, 14], fill=CREAM, outline=INK)
@@ -198,6 +214,7 @@ ITEMS = {
     'campamento': camp,
     'puesto_comercial': stand,
     'licencia': license,
+    'cofre_comercial': chest,
     'contrato': contract,
 }
 

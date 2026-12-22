@@ -319,6 +319,10 @@ shop:
   you_give: "&7Entregas:"
 stall:
   as_customer: "&eVer como cliente"
+  chest_first: "&cQuita antes su cofre comercial."
+  chest_placed: "&aCofre listo. Lo que metas y tu tienda ya venda pasa a ella."
+  chest_taken: "&cEse puesto ya tiene su cofre."
+  chest_where: "&cEl cofre comercial va pegado a un puesto tuyo."
   chosen: "&aEl puesto enseña ahora {shop}&a."
   closed: "&cEstá cerrada: vuelve más tarde."
   empty: "&7Ahora no vende nada."

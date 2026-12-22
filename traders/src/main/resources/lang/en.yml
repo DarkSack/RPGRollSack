@@ -319,6 +319,10 @@ shop:
   you_give: "&7You give:"
 stall:
   as_customer: "&eView as a customer"
+  chest_first: "&cRemove its trade chest first."
+  chest_placed: "&aChest ready. Whatever you put in that your shop already sells goes to it."
+  chest_taken: "&cThat stall already has its chest."
+  chest_where: "&cA trade chest goes right next to a stall of yours."
   chosen: "&aThe stall now shows {shop}&a."
   closed: "&cClosed: come back later."
   empty: "&7Nothing for sale right now."

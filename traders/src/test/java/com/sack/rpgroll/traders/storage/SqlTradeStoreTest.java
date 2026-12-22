@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Set;
 import com.sack.rpgroll.traders.spawn.TraderInstance;
 import com.sack.rpgroll.traders.stall.Stall;
+import org.bukkit.block.BlockFace;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -145,7 +146,7 @@ class SqlTradeStoreTest {
         UUID owner = UUID.randomUUID();
         Stall empty = new Stall(UUID.randomUUID(), owner, null, "world", 10, 64, -3, 180f);
         Stall gone = new Stall(UUID.randomUUID(), owner, null, "world", 0, 70, 0, 0f);
-        Stall open = new Stall(empty.id(), owner, UUID.randomUUID(), "world", 10, 64, -3, 180f);
+        Stall open = new Stall(empty.id(), owner, UUID.randomUUID(), "world", 10, 64, -3, 180f, BlockFace.UP);
         store.saveStall(empty);
         store.saveStall(gone);
         store.saveStall(open);

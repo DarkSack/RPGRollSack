@@ -51,7 +51,7 @@ class StallServiceTest {
     final PlacedBlocks placed = new PlacedBlocks();
     final FakeShops shops = new FakeShops();
     final Player ana = player(ANA);
-    StallSettings settings = new StallSettings("player_stand", ItemRef.parse("traders:licencia"), 2);
+    StallSettings settings = new StallSettings("player_stand", ItemRef.parse("traders:licencia"), 2, 3456, Duration.ofSeconds(5));
     boolean licensed = true;
     TraderSpawnService spawns;
     StallService stalls;
@@ -105,7 +105,7 @@ class StallServiceTest {
         assertEquals(Optional.empty(), stalls.refuse(ana));
         licensed = false;
         assertEquals(Optional.of("stall.no_license"), stalls.refuse(ana));
-        settings = new StallSettings("player_stand", null, 2); // license: "" = no hace falta
+        settings = new StallSettings("player_stand", null, 2, 3456, Duration.ofSeconds(5)); // license: "" = no hace falta
         assertEquals(Optional.empty(), stalls.refuse(ana));
         put(0);
         put(3);
@@ -280,6 +280,66 @@ class StallServiceTest {
         assertEquals(Optional.empty(), placed.at(b));
         assertEquals(Optional.empty(), stalls.pickUp(s), "ya no está: no da otro");
         verify(b).setType(Material.AIR);
+    }
+
+    Block chest(int x, int z) {
+        return chunks.block(x, 64, z, Material.BARREL);
+    }
+
+    @Test
+    void aChestGoesNextToAStallOfYours() {
+        Block post = post(0);
+        stalls.place(ana, post, 0);
+        Block east = chest(1, 0);
+        assertEquals(Optional.of("stall.chest_where"), stalls.refuseChest(ana, chest(9, 9)));
+        assertEquals(Optional.of("stall.chest_where"), stalls.refuseChest(player(BETO), east));
+        assertEquals(Optional.empty(), stalls.refuseChest(ana, east));
+        stalls.placeChest(ana, east);
+        assertEquals(Optional.of("stall.chest_taken"), stalls.refuseChest(ana, chest(-1, 0)));
+        assertEquals(stalls.at(post), stalls.ofChest(east));
+        assertEquals(Optional.empty(), stalls.ofChest(chest(-1, 0)));
+        start();
+        assertEquals(stalls.at(post), stalls.ofChest(east));
+        stalls.choose(stalls.at(post).orElseThrow(), shops.add(ANA, "Panes"));
+        assertEquals(stalls.at(post), stalls.ofChest(east), "elegir tienda no lo suelta");
+        stalls.removeChest(stalls.at(post).orElseThrow());
+        assertEquals(Optional.empty(), stalls.ofChest(east));
+        assertEquals(Optional.empty(), stalls.refuseChest(ana, chest(-1, 0)));
+    }
+
+    /** Si no, bastaría con poner el puesto propio al lado para vaciar el cofre de otro en la tienda propia. */
+    @Test
+    void aStallOfSomeoneElseNextToTheChestDoesNotTakeIt() {
+        stalls.place(ana, post(0), 0);
+        Block chest = chest(1, 0);
+        stalls.placeChest(ana, chest);
+        Stall other = stalls.place(player(BETO), post(2), 0);
+        assertEquals(ANA, stalls.ofChest(chest).orElseThrow().owner());
+        assertNull(stalls.now(other).orElseThrow().chest());
+    }
+
+    @Test
+    void betweenTwoStallsItIsForTheOneWithout() {
+        Block a = post(0);
+        Block b = post(2);
+        stalls.place(ana, a, 0);
+        stalls.placeChest(ana, chest(-1, 0));
+        stalls.place(ana, b, 0);
+        assertEquals(Optional.empty(), stalls.refuseChest(ana, chest(1, 0)));
+        stalls.placeChest(ana, chest(1, 0));
+        assertEquals(stalls.at(b), stalls.ofChest(chest(1, 0)));
+    }
+
+    @Test
+    void aStallIsNotPickedUpWithItsChestOn() {
+        Block b = post(0);
+        stalls.place(ana, b, 0);
+        stalls.placeChest(ana, chest(1, 0));
+        Stall s = stalls.at(b).orElseThrow();
+        assertEquals(Optional.empty(), stalls.pickUp(s));
+        assertEquals(Optional.of(s), stalls.at(b));
+        stalls.removeChest(s);
+        assertEquals(Optional.of("puesto_comercial"), stalls.pickUp(stalls.at(b).orElseThrow()));
     }
 
     @Test

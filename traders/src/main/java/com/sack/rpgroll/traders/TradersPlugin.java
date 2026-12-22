@@ -95,6 +95,7 @@ import com.sack.rpgroll.traders.spawn.Builds;
 import com.sack.rpgroll.traders.spawn.TraderSpawnService;
 import com.sack.rpgroll.traders.stall.EconomyShops;
 import com.sack.rpgroll.traders.stall.Shops;
+import com.sack.rpgroll.traders.stall.StallChests;
 import com.sack.rpgroll.traders.stall.StallService;
 import com.sack.rpgroll.traders.stall.StallSettings;
 import com.sack.rpgroll.traders.stock.StockService;
@@ -317,6 +318,7 @@ public final class TradersPlugin extends JavaPlugin {
             }
             stalls.load();
             getServer().getScheduler().runTaskTimer(this, stalls::tick, 1L, 20L);
+            restock(new StallChests(stalls, () -> stallSettings.maxStock(), placed, getServer()::getWorld));
             long every = settings.checkEvery().toSeconds() * 20;
             getServer().getScheduler().runTaskTimer(this, spawns::naturalPass, every, every);
 
@@ -540,6 +542,14 @@ public final class TradersPlugin extends JavaPlugin {
             getLogger().warning("✘ " + e.getMessage() + ": se quedan los valores anteriores.");
             return reputation;
         }
+    }
+
+    /** Se programa cada vez: chest-every puede cambiar con /traders reload. */
+    private void restock(StallChests chests) {
+        getServer().getScheduler().runTaskLater(this, () -> {
+            restock(chests);
+            chests.tick();
+        }, Math.max(1, stallSettings.chestEvery().toMillis() / 50));
     }
 
     /** Con stalls mal escrito siguen los valores que ya había (al arrancar, los de fábrica). */

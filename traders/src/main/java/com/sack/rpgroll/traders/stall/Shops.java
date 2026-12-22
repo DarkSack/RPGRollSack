@@ -48,6 +48,11 @@ public interface Shops {
         public Result buy(Player buyer, UUID shop, Object line, double seen, int quantity) {
             return Result.GONE;
         }
+
+        @Override
+        public int restock(UUID shop, List<ItemStack> goods, int max) {
+            return 0;
+        }
     };
 
     /** ¿Responde Economy? Si no, que una tienda no salga no quiere decir que se haya borrado. */
@@ -65,4 +70,12 @@ public interface Shops {
      * @param seen el precio por unidad que vio el comprador: si ahora es mayor, no se cobra; si es menor, se cobra el menor
      */
     Result buy(Player buyer, UUID shop, Object line, double seen, int quantity);
+
+    /**
+     * Pasa a la tienda, quitándolo de {@code goods}, lo que ya tiene línea en ella. Abierta o cerrada.
+     *
+     * @param max hasta cuántas unidades se llena cada línea
+     * @return las unidades que pasaron
+     */
+    int restock(UUID shop, List<ItemStack> goods, int max);
 }

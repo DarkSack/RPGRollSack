@@ -27,6 +27,8 @@ import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.Container;
 import org.bukkit.block.data.Lightable;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
@@ -59,6 +61,7 @@ class BlockListenerTest {
               campamento: { kind: CAMP, material: CAMPFIRE }
               moneda: { kind: PLAIN, material: GOLD_BLOCK }
               puesto: { kind: POST, material: BARREL }
+              cofre: { kind: CHEST, material: BARREL }
             """;
 
     final Screen screen = new Screen(BoardMenuTest.YAML);
@@ -74,6 +77,8 @@ class BlockListenerTest {
         when(screen.player.getGameMode()).thenReturn(GameMode.SURVIVAL);
         when(stalls.refuse(any())).thenReturn(Optional.empty());
         when(stalls.at(any())).thenReturn(Optional.empty());
+        when(stalls.ofChest(any())).thenReturn(Optional.empty());
+        when(stalls.refuseChest(any(), any())).thenReturn(Optional.empty());
     }
 
     BlockPlaceEvent place(ItemStack item, boolean canBuild) {
@@ -321,6 +326,94 @@ class BlockListenerTest {
         when(elsewhere.getDestination()).thenReturn(mock(Inventory.class)); // sin sitio: el de un plugin
         listener.onHopper(elsewhere);
         verify(elsewhere, never()).setCancelled(true);
+    }
+
+    /** {@code block} es el cofre del puesto de ese jugador. */
+    Stall chest(UUID owner) {
+        Stall stall = new Stall(UUID.randomUUID(), owner, null, "world", 1, 64, 0, 0, BlockFace.WEST);
+        placed.put(block, "cofre");
+        when(stalls.ofChest(block)).thenReturn(Optional.of(stall));
+        return stall;
+    }
+
+    @Test
+    void aChestIsPlacedNextToItsStallOrNotAtAll() {
+        ItemStack item = Stacks.own(Material.BARREL, "cofre", 1);
+        verify(place(item, true), never()).setCancelled(true);
+        verify(stalls).placeChest(screen.player, block);
+        assertEquals(Optional.of("cofre"), placed.at(block));
+        when(stalls.refuseChest(screen.player, block)).thenReturn(Optional.of("stall.chest_where"));
+        BlockPlaceEvent e = mock(BlockPlaceEvent.class);
+        when(e.getItemInHand()).thenReturn(item);
+        when(e.getPlayer()).thenReturn(screen.player);
+        when(e.getBlockPlaced()).thenReturn(block);
+        listener.onPlace(e);
+        verify(e).setCancelled(true);
+        verify(screen.lang).send(screen.player, "stall.chest_where");
+    }
+
+    @Test
+    void onlyItsOwnerOpensAndBreaksAChest() {
+        chest(new UUID(0, 9));
+        verify(use(block, null, EquipmentSlot.HAND)).setCancelled(true);
+        verify(screen.lang).send(screen.player, "stall.not_yours");
+        verify(tryToBreak()).setCancelled(true);
+        chest(Screen.ANA);
+        verify(use(block, null, EquipmentSlot.HAND), never()).setCancelled(true); // se abre como el barril que es
+        verify(tryToBreak(), never()).setCancelled(true);
+        chest(new UUID(0, 9));
+        when(screen.player.hasPermission("rpgtraders.admin.stalls")).thenReturn(true);
+        verify(use(block, null, EquipmentSlot.HAND), never()).setCancelled(true);
+        verify(tryToBreak(), never()).setCancelled(true);
+    }
+
+    @Test
+    void breakingAChestDropsWhatItHoldsAndItself() {
+        Stall stall = chest(Screen.ANA);
+        ItemStack bread = Stacks.plain(Material.BREAD, 10);
+        Container barrel = mock(Container.class);
+        Inventory inside = mock(Inventory.class);
+        when(block.getState(false)).thenReturn(barrel);
+        when(barrel.getInventory()).thenReturn(inside);
+        when(inside.getContents()).thenReturn(new ItemStack[]{bread, null});
+        when(screen.player.getGameMode()).thenReturn(GameMode.CREATIVE); // en creativo no da el cofre, pero lo de dentro sí
+        destroy(block);
+        verify(chunks.world).dropItemNaturally(any(Location.class), argThat((ItemStack i) -> i == bread));
+        verify(inside).clear();
+        verify(stalls).removeChest(stall);
+        when(screen.player.getGameMode()).thenReturn(GameMode.SURVIVAL);
+        chest(Screen.ANA);
+        destroy(block);
+        verify(chunks.world).dropItemNaturally(any(Location.class),
+                argThat((ItemStack i) -> OwnItems.id(i).equals(Optional.of("cofre"))));
+    }
+
+    /** Aunque la dueña sea ella: quedaría un cofre suelto. */
+    @Test
+    void aStallWithItsChestOnIsNotBroken() {
+        placed.put(block, "puesto");
+        when(stalls.at(block)).thenReturn(Optional.of(
+                new Stall(UUID.randomUUID(), Screen.ANA, null, "world", 0, 64, 0, 0, BlockFace.UP)));
+        verify(tryToBreak()).setCancelled(true);
+        verify(screen.lang).send(screen.player, "stall.chest_first");
+    }
+
+    @Test
+    void aHopperFillsAChestButDoesNotEmptyIt() {
+        chest(Screen.ANA);
+        Inventory chest = mock(Inventory.class);
+        Inventory other = mock(Inventory.class);
+        when(chest.getLocation()).thenReturn(new Location(chunks.world, 0, 64, 0));
+        when(other.getLocation()).thenReturn(new Location(chunks.world, 1, 64, 0));
+        when(chunks.world.getBlockAt(any(Location.class))).thenAnswer(i ->
+                i.<Location>getArgument(0).getBlockX() == 0 ? block : plain);
+        for (boolean in : List.of(true, false)) {
+            InventoryMoveItemEvent hopper = mock(InventoryMoveItemEvent.class);
+            when(hopper.getSource()).thenReturn(in ? other : chest);
+            when(hopper.getDestination()).thenReturn(in ? chest : other);
+            listener.onHopper(hopper);
+            verify(hopper, in ? never() : org.mockito.Mockito.times(1)).setCancelled(true);
+        }
     }
 
     @Test

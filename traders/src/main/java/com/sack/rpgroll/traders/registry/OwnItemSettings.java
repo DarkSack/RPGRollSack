@@ -70,6 +70,9 @@ public record OwnItemSettings(Map<String, OwnItemDef> items) {
         if (kind.placeable() && !isBlock.test(material)) {
             throw bad(path + ".material", "tiene que ser un bloque");
         }
+        if (kind == OwnKind.CHEST && material != Material.BARREL) {
+            throw bad(path + ".material", "tiene que ser BARREL: guarda cosas y no se junta con el de al lado");
+        }
         double discount = s.getDouble("discount", 0);
         if (kind == OwnKind.COUPON && !(discount > 0 && discount < 1)) {
             throw bad(path + ".discount", "debe estar entre 0 y 1 (0.20 = 20 %)");

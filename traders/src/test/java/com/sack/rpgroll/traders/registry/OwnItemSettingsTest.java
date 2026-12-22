@@ -83,6 +83,7 @@ class OwnItemSettingsTest {
             "x: { kind: BOARD, material: LECTERN } | items.x.board",
             "x: { kind: BOARD, material: PAPER, board: campo } | items.x.material",
             "x: { kind: POST, material: PAPER } | items.x.material",
+            "x: { kind: CHEST, material: CHEST } | items.x.material",
             "x: { kind: CAMP, material: PAPER } | items.x.material",
             "x: { kind: COMPASS, material: PAPER } | items.x.material",
             "x: { kind: PLAIN, material: PAPER, recipe: { shape: [AB], keys: { A: PAPER } } } | items.x.recipe",

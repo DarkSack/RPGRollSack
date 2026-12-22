@@ -8,6 +8,8 @@ import com.sack.rpgroll.traders.gui.TradersServices;
 import com.sack.rpgroll.traders.item.OwnItemDef;
 import com.sack.rpgroll.traders.item.OwnItems;
 import com.sack.rpgroll.traders.item.OwnKind;
+import com.sack.rpgroll.traders.stall.Stall;
+import com.sack.rpgroll.traders.stall.StallChests;
 import com.sack.rpgroll.traders.stall.StallService;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -73,6 +75,11 @@ public final class BlockListener implements Listener {
                 event.setCancelled(true);
                 s.lang().send(event.getPlayer(), why, "max", stalls.max());
             });
+        } else if (def.kind() == OwnKind.CHEST) {
+            stalls.refuseChest(event.getPlayer(), event.getBlockPlaced()).ifPresent(why -> {
+                event.setCancelled(true);
+                s.lang().send(event.getPlayer(), why);
+            });
         }
     }
 
@@ -81,25 +88,35 @@ public final class BlockListener implements Listener {
         // canBuild: la protección del inicio deshace la colocación sin cancelar el evento.
         if (event.canBuild()) {
             s.own().of(event.getItemInHand()).filter(d -> d.kind().placeable()).ifPresent(d -> {
+                Player player = event.getPlayer();
                 blocks.put(event.getBlockPlaced(), d.id());
                 if (d.kind() == OwnKind.POST) {
-                    Player player = event.getPlayer();
                     stalls.place(player, event.getBlockPlaced(), player.getLocation().getYaw());
                     s.lang().send(player, "stall.placed");
+                } else if (d.kind() == OwnKind.CHEST) {
+                    stalls.placeChest(player, event.getBlockPlaced());
+                    s.lang().send(player, "stall.chest_placed");
                 }
             });
         }
     }
 
-    /** El puesto de otro no se toca. */
+    /** El puesto de otro no se toca, y el propio se quita después que su cofre. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBreaking(BlockBreakEvent event) {
         Player player = event.getPlayer();
-        if (stalls.at(event.getBlock()).filter(stall -> !stall.owner().equals(player.getUniqueId())).isPresent()
-                && !player.hasPermission("rpgtraders.admin.stalls")) {
+        Optional<Stall> stall = stalls.at(event.getBlock());
+        if (stall.or(() -> stalls.ofChest(event.getBlock())).filter(x -> !mayTouch(player, x)).isPresent()) {
             event.setCancelled(true);
             s.lang().send(player, "stall.not_yours");
+        } else if (stall.filter(x -> x.chest() != null).isPresent()) {
+            event.setCancelled(true);
+            s.lang().send(player, "stall.chest_first");
         }
+    }
+
+    private static boolean mayTouch(Player player, Stall stall) {
+        return stall.owner().equals(player.getUniqueId()) || player.hasPermission("rpgtraders.admin.stalls");
     }
 
     /** En MONITOR aunque cambie lo que suelta: si alguien lo cancelara después, el objeto saldría con el bloque en pie. */
@@ -109,8 +126,12 @@ public final class BlockListener implements Listener {
         OwnItemDef def = at(b).orElse(null);
         blocks.remove(b);
         stalls.at(b).ifPresent(stalls::remove);
+        stalls.ofChest(b).ifPresent(stalls::removeChest);
         if (def == null) {
             return;
+        }
+        if (def.kind() == OwnKind.CHEST) {
+            StallChests.spill(b);
         }
         if (event.isDropItems() && event.getPlayer().getGameMode() != GameMode.CREATIVE) {
             b.getWorld().dropItemNaturally(b.getLocation().add(0.5, 0.5, 0.5), s.own().create(def.id()).orElseThrow());
@@ -127,12 +148,17 @@ public final class BlockListener implements Listener {
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK || b == null || player.isSneaking() && event.getItem() != null) {
             return;
         }
-        OwnItemDef def = at(b).filter(d -> d.kind() == OwnKind.BOARD || d.kind() == OwnKind.POST).orElse(null);
-        if (def == null) {
+        OwnItemDef def = at(b).filter(d -> d.kind().placeable() && d.kind() != OwnKind.CAMP).orElse(null);
+        // El cofre se abre como el barril que es, si se puede.
+        if (def == null || def.kind() == OwnKind.CHEST && stalls.ofChest(b).filter(x -> !mayTouch(player, x)).isEmpty()) {
             return;
         }
         event.setCancelled(true);
         if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+        if (def.kind() == OwnKind.CHEST) {
+            s.lang().send(player, "stall.not_yours");
             return;
         }
         if (def.kind() == OwnKind.POST) {
@@ -147,17 +173,20 @@ public final class BlockListener implements Listener {
         }
     }
 
-    /** El puesto es un barril, pero no guarda nada: lo que metiera una tolva no lo podría sacar nadie. */
+    /** El puesto es un barril, pero no guarda nada: lo que metiera una tolva no lo podría sacar nadie. Del cofre no saca. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onHopper(InventoryMoveItemEvent event) {
-        if (stall(event.getSource()) || stall(event.getDestination())) {
+        Block from = block(event.getSource());
+        Block to = block(event.getDestination());
+        if (from != null && (stalls.at(from).isPresent() || stalls.ofChest(from).isPresent())
+                || to != null && stalls.at(to).isPresent()) {
             event.setCancelled(true);
         }
     }
 
-    private boolean stall(Inventory inventory) {
+    private static Block block(Inventory inventory) {
         Location at = inventory.getLocation();
-        return at != null && stalls.at(at.getBlock()).isPresent();
+        return at == null ? null : at.getBlock();
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

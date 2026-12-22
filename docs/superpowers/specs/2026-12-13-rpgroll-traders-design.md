@@ -324,21 +324,26 @@ aldeano).
 ### 10.4 Puestos de jugadores
 
 Economy ya tiene tiendas de jugador (`PlayerShop`). **[Claude]** `PLAYER_RUN` no crea un segundo sistema:
-pone un cuerpo de comerciante delante de una tienda de Economy y abre la suya. Fase 8, opcional.
+pone un cuerpo de comerciante delante de una tienda de Economy y vende lo de ella.
+
+Hecho en la 0.7.1. El jugador pone el puesto comercial llevando la licencia (`stalls:` en `config.yml`: comerciante, licencia,
+máximo por jugador) y elige en su menú cuál de sus tiendas enseña. El comerciante sale detrás del bloque y se llama como la tienda.
+Los demás compran 1, 8 o 64 al precio que ven. Solo su dueño lo recoge o lo rompe. El cofre comercial, pegado al puesto, pasa a la
+tienda cada `chest-every` lo que ya vende, hasta `max-stock` por línea; admite tolvas, que meten pero no sacan.
 
 ## 11. Objetos, modelos y menús
 
 ### 11.1 Objetos
 
 Hechos en la fase 7, en `items.yml`: tableros (un bloque por tablero), campamento, monedas, bolsa, contrato, sello, cupón, mapa
-(una brújula que apunta al más cercano) y catálogo. Pasan a la fase 8, con los puestos de jugadores: puesto comercial, cofre
+(una brújula que apunta al más cercano) y catálogo. Hechos en la 0.7.1, con los puestos de jugadores: puesto comercial, cofre
 comercial y licencia. La insignia de reputación no se hace: el nivel ya se ve en tres menús. El ítem de invocación de fábrica
 llega con el coleccionista, en la fase 9.
 
 | Objeto | Para qué | Cómo se consigue |
 |---|---|---|
 | Tablero de contratos (bloque, fase 7) | Abre el tablero de su zona | Receta (madera + papel + tinta) |
-| Puesto comercial (bloque) | Punto fijo donde aparece un comerciante permanente o un puesto de jugador | Receta; opcional como plano de Structures |
+| Puesto comercial (bloque) | Puesto de un jugador (§10.4) | Receta |
 | Campamento (bloque) | Atrae ambulantes cerca (sube su probabilidad) | Receta (fogata + lana + cofre) |
 | Monedas físicas (cobre, plata, oro) | Pago alternativo; se cambian por saldo | Ventas a comerciantes, botín |
 | Bolsa de mercancía | Paquete sorpresa de un comerciante | Se compra |
@@ -348,7 +353,7 @@ llega con el coleccionista, en la fase 9.
 | Mapa comercial | Marca dónde está un comerciante raro | Cartógrafo |
 | Insignia de reputación | Se muestra; da el nivel en un ítem | Al subir de nivel |
 | Catálogo | Muestra qué vende cada comerciante descubierto | Receta |
-| Cofre comercial (bloque) | Cofre que cobra y repone desde Traders para puestos | Receta, licencia |
+| Cofre comercial (bloque) | Repone la tienda de un puesto | Receta |
 | Ítem de invocación | `SUMMONED` | Contratos raros, botín de mazmorras |
 
 **[Claude]** Los bloques son bloques vanilla (barril, atril, fogata, cofre) marcados en el PDC del chunk al

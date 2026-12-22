@@ -79,7 +79,7 @@ final class Migrations {
         String t = d.shortText();
         return List.of("CREATE TABLE IF NOT EXISTS stall(id " + t + " PRIMARY KEY, owner " + t + " NOT NULL, shop " + t + ","
                 + " world " + t + " NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL, z INTEGER NOT NULL,"
-                + " yaw DOUBLE NOT NULL)");
+                + " yaw DOUBLE NOT NULL, chest " + t + ")");
     }
 
     /** @param backups carpeta de copias (solo SQLite; null en MySQL) */

@@ -2,6 +2,7 @@ package com.sack.rpgroll.traders.storage;
 
 import com.sack.rpgroll.traders.spawn.TraderInstance;
 import com.sack.rpgroll.traders.stall.Stall;
+import org.bukkit.block.BlockFace;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -519,7 +520,7 @@ public final class SqlTradeStore implements TradeStore {
         write("el puesto de " + s.owner() + " en " + s.world(), c -> {
             deleteStall(c, s.id());
             try (PreparedStatement ps = c.prepareStatement(
-                    "INSERT INTO stall(id, owner, shop, world, x, y, z, yaw) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")) {
+                    "INSERT INTO stall(id, owner, shop, world, x, y, z, yaw, chest) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
                 ps.setString(1, s.id().toString());
                 ps.setString(2, s.owner().toString());
                 ps.setString(3, s.shop() == null ? null : s.shop().toString());
@@ -528,6 +529,7 @@ public final class SqlTradeStore implements TradeStore {
                 ps.setInt(6, s.y());
                 ps.setInt(7, s.z());
                 ps.setDouble(8, s.yaw());
+                ps.setString(9, s.chest() == null ? null : s.chest().name());
                 ps.executeUpdate();
             }
             return null;
@@ -553,13 +555,14 @@ public final class SqlTradeStore implements TradeStore {
     public List<Stall> allStalls() {
         return read(c -> {
             List<Stall> out = new ArrayList<>();
-            try (PreparedStatement ps = c.prepareStatement("SELECT id, owner, shop, world, x, y, z, yaw FROM stall");
+            try (PreparedStatement ps = c.prepareStatement("SELECT id, owner, shop, world, x, y, z, yaw, chest FROM stall");
                  ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     String shop = rs.getString(3);
+                    String chest = rs.getString(9);
                     out.add(new Stall(UUID.fromString(rs.getString(1)), UUID.fromString(rs.getString(2)),
                             shop == null ? null : UUID.fromString(shop), rs.getString(4), rs.getInt(5), rs.getInt(6),
-                            rs.getInt(7), rs.getFloat(8)));
+                            rs.getInt(7), rs.getFloat(8), chest == null ? null : BlockFace.valueOf(chest)));
                 }
             }
             return out;

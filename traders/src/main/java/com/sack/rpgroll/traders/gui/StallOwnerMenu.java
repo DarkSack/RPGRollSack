@@ -78,6 +78,8 @@ public final class StallOwnerMenu extends InventoryGUI {
         stall = now;
         if (slot == AS_CUSTOMER) {
             StallMenu.shop(player, s, stall);
+        } else if (slot == PICK_UP && stall.chest() != null) {
+            s.lang().send(player, "stall.chest_first");
         } else if (slot == PICK_UP) {
             pickUp();
         } else if (slot >= 0 && slot < SHOPS && slot < shops.size()) {

@@ -224,6 +224,16 @@ class StallMenusTest {
         assertNull(screen.bag[1]);
     }
 
+    @Test
+    void withItsChestOnItIsNotPickedUp() {
+        Stall stall = new Stall(UUID.randomUUID(), Screen.ANA, null, "world", 0, 64, 0, 0, org.bukkit.block.BlockFace.UP);
+        when(screen.stalls.now(any())).thenReturn(Optional.of(stall));
+        screen.withServer(() -> StallMenu.enter(screen.player, screen.services, stall));
+        screen.click(StallOwnerMenu.PICK_UP);
+        verify(screen.lang).send(screen.player, "stall.chest_first");
+        verify(screen.stalls, never()).pickUp(any());
+    }
+
     /** Alguien lo quitó con el menú abierto. */
     @Test
     void aStallThatIsGoneClosesItsMenu() {

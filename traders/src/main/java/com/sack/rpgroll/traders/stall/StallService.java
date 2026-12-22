@@ -11,6 +11,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
 
 import java.util.HashMap;
@@ -35,6 +36,9 @@ public final class StallService {
     /** El comerciante de un puesto, con quién y con qué nombre salió: si algo cambia, se rehace. */
     private record Keeper(UUID instance, String trader, String name) {
     }
+
+    private static final List<BlockFace> SIDES = List.of(BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST,
+            BlockFace.UP, BlockFace.DOWN);
 
     private final Supplier<StallSettings> settings;
     private final Supplier<Shops> shops;
@@ -132,10 +136,10 @@ public final class StallService {
         return Optional.ofNullable(stalls.get(spot(stall))).filter(s -> s.id().equals(stall.id()));
     }
 
-    /** Lo quita del mundo. @return el objeto propio que era; vacío si ya no estaba */
+    /** Lo quita del mundo. @return el objeto propio que era; vacío si ya no estaba o tiene puesto el cofre */
     public Optional<String> pickUp(Stall stall) {
         World w = worlds.apply(stall.world());
-        if (w == null || now(stall).isEmpty()) {
+        if (w == null || now(stall).filter(s -> s.chest() == null).isEmpty()) {
             return Optional.empty();
         }
         Block b = w.getBlockAt(stall.x(), stall.y(), stall.z());
@@ -146,6 +150,46 @@ public final class StallService {
             b.setType(Material.AIR);
         }
         return item;
+    }
+
+    public List<Stall> all() {
+        return List.copyOf(stalls.values());
+    }
+
+    /** Por qué no puede poner ahí un cofre comercial, como clave de idioma; vacío = puede. */
+    public Optional<String> refuseChest(Player player, Block b) {
+        List<Stall> own = SIDES.stream().flatMap(side -> beside(b, side).stream())
+                .filter(s -> s.owner().equals(player.getUniqueId())).toList();
+        if (own.isEmpty()) {
+            return Optional.of("stall.chest_where");
+        }
+        return own.stream().allMatch(s -> s.chest() != null) ? Optional.of("stall.chest_taken") : Optional.empty();
+    }
+
+    /** El de su primer puesto pegado a {@code b} que no tenga. */
+    public void placeChest(Player player, Block b) {
+        for (BlockFace side : SIDES) {
+            Stall s = beside(b, side).orElse(null);
+            if (s != null && s.chest() == null && s.owner().equals(player.getUniqueId())) {
+                save(s.with(side));
+                return;
+            }
+        }
+    }
+
+    public void removeChest(Stall stall) {
+        now(stall).ifPresent(s -> save(s.with((BlockFace) null)));
+    }
+
+    /** El puesto del que {@code b} es el cofre. */
+    public Optional<Stall> ofChest(Block b) {
+        return SIDES.stream().flatMap(side -> beside(b, side).filter(s -> s.chest() == side).stream()).findFirst();
+    }
+
+    /** El puesto que tendría {@code b} en ese lado. */
+    private Optional<Stall> beside(Block b, BlockFace side) {
+        return Optional.ofNullable(stalls.get(new Spot(b.getWorld().getName(), b.getX() - side.getModX(),
+                b.getY() - side.getModY(), b.getZ() - side.getModZ())));
     }
 
     /** La tienda de Economy se queda como está. */
@@ -192,7 +236,7 @@ public final class StallService {
     private void attend(Stall s, World w) {
         Shop shop = s.shop() == null ? null : shops.get().shop(s.shop()).orElse(null);
         if (shop == null && s.shop() != null && shops.get().ready()) {
-            save(s.with(null)); // se borró; sin Economy no se sabe, y se guarda lo elegido
+            save(s.with((UUID) null)); // se borró; sin Economy no se sabe, y se guarda lo elegido
         }
         TraderDef trader = keeper().orElse(null);
         Keeper k = keepers.get(s.id());

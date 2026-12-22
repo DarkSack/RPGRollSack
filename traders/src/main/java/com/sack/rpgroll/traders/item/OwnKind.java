@@ -4,10 +4,12 @@ package com.sack.rpgroll.traders.item;
 public enum OwnKind {
     PLAIN, BAG, COUPON, COMPASS, CATALOG, BOARD, CAMP,
     /** Un puesto de jugador. */
-    POST;
+    POST,
+    /** El cofre que repone la tienda de un puesto. */
+    CHEST;
 
     /** ¿Se pone como bloque? */
     public boolean placeable() {
-        return this == BOARD || this == CAMP || this == POST;
+        return this == BOARD || this == CAMP || this == POST || this == CHEST;
     }
 }

@@ -32,6 +32,9 @@ stalls:
   license: "traders:licencia"
   # Cuántos puede tener cada jugador.
   max-per-player: 2
+  # El cofre comercial, pegado al puesto, pasa a la tienda lo que ya vende: hasta cuántas unidades de cada cosa, y cada cuánto.
+  max-stock: 3456
+  chest-every: 5s
 
 # (Estos tres valores se leen al arrancar: cambiarlos pide reiniciar.)
 # Segundos que vale el precio que ve el jugador al elegir la cantidad. Pasado ese tiempo hay que volver a elegir.

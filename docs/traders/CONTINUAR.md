@@ -13,7 +13,7 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-21. Si algo de a
 | 6, contratos y tableros | 0.5.0 | Hecha, en `main` y GitHub (`a77d7c33`; arreglos del cliente, `4f36f754`); banco y cliente bien (`docs/traders/QA-fase6.md`) |
 | 7, objetos, modelos y menús | 0.6.0 y 0.6.1 | Hecha, en `main` y GitHub (`236a7447`); banco y cliente bien (`docs/traders/QA-fase7.md`) |
 | 8, integraciones | 0.7.0 | Hecha, en `main` y GitHub; banco bien (`docs/traders/QA-fase8.md`), sin cliente |
-| 8, puestos de jugador | 0.7.1 | Programándose en commits locales de la rama |
+| 8, puestos de jugador | 0.7.1 | Programada en commits locales de la rama; falta el banco |
 | 9 | 1.0 | Solo en la spec (§17) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
@@ -24,17 +24,18 @@ La fase 8 va en dos entregas; su plan, aprobado el 2026-12-21, es
 `docs/superpowers/plans/2026-12-21-traders-fase8-integraciones-puestos.md`. No toca ningún otro módulo.
 
 - **0.7.0, integraciones (tareas 1 a 7):** hecha y probada en el banco, en SQLite y MariaDB.
-- **0.7.1, puestos de jugador (tareas 8 a 11):** en marcha. Trae los tres objetos que quedaron para esta fase (puesto comercial,
-  cofre comercial y licencia). Sack ya dio el OK a su jar de desarrollo y su banco; faltan el del cliente, el del push y el de unirla.
+- **0.7.1, puestos de jugador (tareas 8 a 11):** programada; queda la 11 (jar de desarrollo y banco). Trae el puesto comercial, el
+  cofre comercial y la licencia, y tres menús. Sack ya dio el OK a su jar de desarrollo y su banco; faltan el del cliente, el del
+  push y el de unirla.
 
 **Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Están todas las de la spec (§11.3). Detalles por pulir: final de
 `QA-fase4.md`.
 
-«Hacer» una GUI incluye dibujar su fondo. Los diecinueve menús lo tienen (vista previa en
+«Hacer» una GUI incluye dibujar su fondo. Los veintidós menús lo tienen (vista previa en
 `docs/traders/arte/menus.png`): los genera `tools/traders/menus.py`, viajan en el jar (`resourcepack/`, namespace
 `rpgroll_traders`) y `menus.pack: auto` los usa para quien tiene cargado el paquete de SackResourcePack. Cada menú nuevo necesita su entrada en
 `MENUS`, su `ID` y su línea en `MenuArtTest`, que compara las casillas pintadas con las de Java. Vistos en
-el cliente 26.3: todos, el 2026-12-21 (`QA-fase7.md`).
+el cliente 26.3: los diecinueve primeros, el 2026-12-21 (`QA-fase7.md`). Faltan los tres del puesto.
 
 Que exista este archivo no es permiso para compilar ni subir nada.
 
@@ -50,6 +51,16 @@ Que exista este archivo no es permiso para compilar ni subir nada.
   mientras se está fuera, no cuenta.
 - Las construcciones de Structures llegan por su módulo `traders`. Las que dejan de avisar 30 s (chunk descargado) no cuentan. El
   comerciante sale dentro o a 8 bloques. Structures no deja quitar un módulo: tras recargar solo Traders hay que reiniciar.
+- Un puesto enseña una tienda de RPGRoll-Economy; el dinero, los impuestos y las existencias los lleva Economy. Su comerciante no se
+  guarda en la base: cada segundo se repone si el bloque y la tienda siguen, y se llama como la tienda.
+- Sin Economy (o mientras arranca) un puesto conserva la tienda elegida. Si la tienda se borró, se queda sin ninguna.
+- Al comprar en un puesto se paga el precio visto o uno menor. Si subió, no se compra y se vuelve a la lista, para que un doble clic
+  no acepte el nuevo. La lista enseña el nombre del ítem, no el que le puso quien vende.
+- El cofre comercial va pegado a un puesto propio, uno por puesto, y solo repone líneas que la tienda ya tiene. Hay que quitarlo antes
+  que el puesto. Si algo borra el puesto sin avisar (WorldEdit), el cofre queda como un barril cualquiera.
+- El cofre lo guarda el chunk y la tienda, el archivo de Economy. Tras una caída a mitad, lo que pasó desde el último guardado del
+  chunk puede volver a estar en el cofre.
+- `rpgtraders.admin.stalls` permite quitar puestos y abrir cofres de otros.
 - ItemsAdder, Oraxen y Nexo están hechos contra su API publicada y sin probar: no hay copia de ellos en el banco.
 
 ## Fase 7: lo que se decidió al programar
@@ -123,7 +134,7 @@ Buscar arbitraje ocupa el hilo principal unos 100 ms al arrancar y en cada `relo
 ## Dónde y cómo trabajar
 
 - Worktree `E:\Dev\scratchpad\rpgroll-traders`, rama `traders`. Nunca en `E:\Dev\RPGRoll` (es `main`).
-- Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-21: 891 del módulo y 5509 de todo el repositorio.
+- Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-21: 979 del módulo y 5597 de todo el repositorio.
 - Jar de desarrollo, con OK: `./gradlew :traders:assemble -Prpgroll.dev=true --offline -q`. Sale en `traders/build/libs/`.
   Se salta la licencia: nunca a producción ni a la tienda.
 - Todo en español. Sin subagentes. Sin líneas de atribución en los commits.

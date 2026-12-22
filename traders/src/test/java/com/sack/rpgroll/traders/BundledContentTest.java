@@ -254,6 +254,10 @@ class BundledContentTest {
                 .items().values().stream().filter(d -> d.kind() == OwnKind.POST).toList();
         assertEquals(List.of("puesto_comercial"), posts.stream().map(OwnItemDef::id).toList());
         assertNotNull(posts.getFirst().recipe());
+        OwnItemDef chest = OwnItemSettings.parse(yaml(RESOURCES.resolve("items.yml")), m -> true, m -> true, p -> { }).items()
+                .get("cofre_comercial");
+        assertEquals(OwnKind.CHEST, chest.kind());
+        assertNotNull(chest.recipe());
     }
 
     /** Un objeto propio mal escrito dejaría el intercambio roto, o un premio sin dar. */
