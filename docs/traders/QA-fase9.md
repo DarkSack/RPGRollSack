@@ -70,7 +70,7 @@ antes, no vuelve a pasar. Causa sin aclarar.
 - Dentro de un terreno ajeno, GriefPrevention escribe su «no tienes permiso» al abrir un puesto, aunque la tienda se abre y vende.
 - Los tiempos de `spawn.yml` piden reiniciar, como antes.
 
-## Pendiente de decidir
+## Decidido
 
-- **Las skins sin el paquete.** Quien lo rechaza ve al comerciante morado y negro. Se arregla con una skin firmada, que ven todos, pero hay que
-  subir la imagen a mineskin.org. También vale con obligar a aceptar el paquete en el servidor.
+- **Las skins sin el paquete.** Quien lo rechaza ve al comerciante morado y negro, así que el paquete es obligatorio (Sack, 2026-12-22):
+  `distribution.required: true` en SackResourcePack, que echa a quien lo rechaza. En main ya estaba. No se sube nada a mineskin.org.

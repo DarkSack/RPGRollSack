@@ -4,6 +4,8 @@
 # texture: una imagen de skin (64x64) de un paquete de recursos, escrita como espacio:ruta sin textures/ ni .png. Las de
 # rpgroll_traders las reparte SackResourcePack con el paquete de este plugin: si no está, se usan value y signature y, si
 # tampoco los hay, el fallback-body del comerciante.
+# Quien rechaza el paquete ve la textura morada y negra. Para que nadie entre sin él, pon distribution.required: true en
+# plugins/SackResourcePack/config.yml y reinicia.
 texture: "rpgroll_traders:entity/skins/herrera"
 # CLASSIC (brazos de 4 píxeles) o SLIM (de 3). Solo cuenta con texture.
 model: CLASSIC

@@ -14,7 +14,7 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-22. Si algo de a
 | 7, objetos, modelos y menús | 0.6.0 y 0.6.1 | Hecha, en `main` y GitHub (`236a7447`); banco y cliente bien (`docs/traders/QA-fase7.md`) |
 | 8, integraciones | 0.7.0 | Hecha, en `main` y GitHub; banco bien (`docs/traders/QA-fase8.md`), sin cliente |
 | 8, puestos de jugador | 0.7.1 | Hecha, en `main` y GitHub (`6ca7e516`); banco y cliente bien (`docs/traders/QA-fase8.md`) |
-| 9 | 0.8.0, 0.9.0 y 1.0.0 | Plan aprobado por Sack el 2026-12-22 (`docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`); 0.8.0 hecha en local (rama `traders`), sin subir; banco y cliente bien (`docs/traders/QA-fase9.md`) |
+| 9 | 0.8.0, 0.9.0 y 1.0.0 | Plan aprobado por Sack el 2026-12-22 (`docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`); 0.8.0 hecha y en GitHub (rama `traders`), sin unir a main; banco y cliente bien (`docs/traders/QA-fase9.md`) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
 
@@ -26,9 +26,11 @@ La fase 8 va en dos entregas; su plan, aprobado el 2026-12-21, es
 - **0.7.0, integraciones (tareas 1 a 7):** hecha y probada en el banco, en SQLite y MariaDB.
 - **0.7.1, puestos de jugador (tareas 8 a 11):** hecha y probada en el banco, en SQLite y MariaDB, y con el cliente. Trae el puesto
   comercial, el cofre comercial y la licencia, y tres menús.
-- **Fase 9, 0.8.0 (tareas 1 a 6):** hecha el 2026-12-22 con commits locales, probada en el banco y en el cliente. Plan:
-  `docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`. El push pide el OK de Sack. Sigue la tarea 7, el catálogo (0.9.0).
-  La herrera se ve bien con el paquete; sin él, morada y negra. Confirmarlo con Sack antes de dibujar las otras skins (tarea 10).
+- **Fase 9, 0.8.0 (tareas 1 a 6):** hecha el 2026-12-22 y subida a la rama `traders` de GitHub, sin unir a main; probada en el banco y en el cliente. Plan:
+  `docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`. Unirla a main pide el OK de Sack. Sigue la tarea 7, el catálogo (0.9.0).
+  La herrera se ve bien con el paquete; sin él, morada y negra. Decisión de Sack (2026-12-22): el paquete es obligatorio
+  (`distribution.required: true` en SackResourcePack; en main ya lo era desde el 2026-11-03). No se usa MineSkin. Las otras skins (tarea
+  10) se pueden dibujar.
 
 **Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Están todas las de la spec (§11.3). Detalles por pulir: final de
 `QA-fase4.md`.
