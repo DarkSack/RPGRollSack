@@ -37,4 +37,12 @@ class OverhaulConfigTest {
         assertTrue(org.bukkit.configuration.file.YamlConfiguration
                 .loadConfiguration(new java.io.File("src/main/resources/config.yml")).getBoolean("overhaul.elites"));
     }
+
+    @Test
+    void bossesStartOffWhenUpdating() {
+        assertTrue(OverhaulConfig.SWITCHES.contains("overhaul.bosses"));
+        assertTrue(ContentPack.FOLDERS.contains("encounters"));
+        assertTrue(org.bukkit.configuration.file.YamlConfiguration
+                .loadConfiguration(new java.io.File("src/main/resources/config.yml")).getBoolean("overhaul.bosses"));
+    }
 }

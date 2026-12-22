@@ -137,6 +137,9 @@ overhaul:
   # Hacen falta las rarezas de arriba. Al ACTUALIZAR se escribe false. Al apagarlo y recargar los pierden, pero siguen
   # siendo raros.
   elites: true
+  # true: los altares de encounters/ invocan a su jefe. Al ACTUALIZAR se escribe false. Apagado, un altar es solo un
+  # bloque. Los ataques de un jefe no dependen de esto: son parte de su archivo.
+  bosses: true
   # true: los hostiles tienen más (o menos) vida y daño según la dimensión, la región y el nivel de personaje de quien
   # esté cerca: difficulty.yml. Viene apagada también en una instalación nueva.
   difficulty: false
