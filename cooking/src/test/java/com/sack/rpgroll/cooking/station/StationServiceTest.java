@@ -84,6 +84,29 @@ class StationServiceTest {
         assertEquals(54, wheat.getItem(0).getAmount());
     }
 
+    /** WorldEdit o /setblock: el bloque nuevo manda y lo que había dentro no se pierde. */
+    @Test
+    void aReplacedStationIsGoneAtFirstTouch() {
+        Station mill = world.place(StationKind.MILL);
+        mill.state().output(0, Live.stack(own("flour"), 10));
+        mill.block().setType(Material.STONE);
+        assertTrue(world.service.at(mill.block()).isEmpty());
+        assertEquals(Material.STONE, mill.block().getType());
+        assertEquals(Map.of(own("flour"), 10, own("mill"), 1), Live.count(world.dropped.toArray(ItemStack[]::new)));
+        assertTrue(world.service.at(mill.block()).isEmpty());
+        assertEquals(2, world.dropped.size(), "solo una vez");
+    }
+
+    @Test
+    void placingOverAReplacedStationKeepsWhatItHad() {
+        Station mill = world.place(StationKind.MILL);
+        mill.state().output(0, Live.stack(own("flour"), 10));
+        mill.block().setType(Material.AIR);
+        Station oven = world.place(StationKind.OVEN);
+        assertEquals(oven, world.service.at(mill.block()).orElseThrow());
+        assertEquals(Map.of(own("flour"), 10, own("mill"), 1), Live.count(world.dropped.toArray(ItemStack[]::new)));
+    }
+
     @Test
     void fullBagLeavesTheRest() {
         Station mill = world.place(StationKind.MILL);

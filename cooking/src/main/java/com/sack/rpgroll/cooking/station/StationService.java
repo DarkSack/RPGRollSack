@@ -77,14 +77,21 @@ public final class StationService {
         return kitchen.get();
     }
 
+    /** La estación de ese bloque. Si otro la tapó (WorldEdit, /setblock), se retira aquí y suelta lo que tenía. */
     public Optional<Station> at(Block block) {
-        return repository.get(block);
+        Optional<Station> found = repository.get(block);
+        if (found.isPresent() && !found.get().locked() && block.getType() != CARRIER) {
+            remove(found.get(), true, false);
+            return Optional.empty();
+        }
+        return found;
     }
 
     // ---- poner, romper y cargar
 
     /** Pone el bloque mirando a quien lo coloca. */
     public Station place(Player player, Block block, StationKind kind) {
+        at(block); // si queda una de antes, suelta lo suyo
         block.setType(CARRIER);
         StationState<ItemStack> state = new StationState<>(kind, player.getUniqueId());
         state.lastTick(block.getWorld().getGameTime());

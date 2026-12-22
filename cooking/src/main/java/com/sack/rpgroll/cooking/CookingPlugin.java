@@ -48,6 +48,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.type.Campfire;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -110,7 +111,8 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                 () -> getServer().getOnlinePlayers().stream().map(Player::getName).toList());
         BrigadierCommands.register(this, "rpgcooking", "Cocina de RPGRoll", List.of(), command, command, "rpgcooking.use");
 
-        Predicate<Block> opens = block -> block.getType().isInteractable();
+        Predicate<Block> opens = block -> block.getType().isInteractable()
+                && !(block.getBlockData() instanceof Campfire); // la olla se pone encima sin agacharse
         getServer().getPluginManager().registerEvents(new VanillaGuard(), this);
         getServer().getPluginManager().registerEvents(new BookListener(services, opens), this);
         getServer().getPluginManager().registerEvents(this, this);
