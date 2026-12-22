@@ -185,6 +185,7 @@ public class QuestAdminCommand implements CommandExecutor, TabCompleter {
 
         plugin.reloadConfig();
         lang.reload(plugin.getConfig().getString("language", "es"));
+        plugin.registerMenus();
 
         engine.getQuestManager().reload();
         lang.send(sender, "admin.reload_success", "count", engine.getQuestManager().count());
