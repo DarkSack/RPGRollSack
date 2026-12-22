@@ -317,6 +317,12 @@ shop:
   title: "&8{name}"
   you_get: "&7Recibes:"
   you_give: "&7Entregas:"
+stall:
+  no_license: "&cPara poner un puesto tienes que llevar encima la licencia."
+  not_yours: "&cEse puesto es de otra persona."
+  placed: "&aPuesto listo. Haz clic derecho en él para elegir la tienda que enseña."
+  too_many: "&cYa tienes {max} puestos, que es el máximo."
+  unavailable: "&cAhora mismo no se pueden poner puestos en este servidor."
 talk:
   click: "&aClic para preguntar"
 trader:

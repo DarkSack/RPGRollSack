@@ -24,6 +24,15 @@ storage:
     user: root
     password: ""
 
+# Puestos de jugador: un bloque con un comerciante que vende lo de una tienda de RPGRoll-Economy. Sin ese plugin no hay.
+stalls:
+  # Quién los atiende (traders/<id>.yml). Lleva el nombre de la tienda.
+  trader: player_stand
+  # Lo que hay que llevar encima para poner uno; no se gasta. "" = nada.
+  license: "traders:licencia"
+  # Cuántos puede tener cada jugador.
+  max-per-player: 2
+
 # (Estos tres valores se leen al arrancar: cambiarlos pide reiniciar.)
 # Segundos que vale el precio que ve el jugador al elegir la cantidad. Pasado ese tiempo hay que volver a elegir.
 quote-ttl-seconds: 30

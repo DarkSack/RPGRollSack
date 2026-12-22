@@ -317,6 +317,12 @@ shop:
   title: "&8{name}"
   you_get: "&7Você recebe:"
   you_give: "&7Você entrega:"
+stall:
+  no_license: "&cPara colocar uma banca você precisa levar a licença com você."
+  not_yours: "&cEssa banca é de outra pessoa."
+  placed: "&aBanca pronta. Clique nela com o botão direito para escolher a loja que ela mostra."
+  too_many: "&cVocê já tem {max} bancas, que é o máximo."
+  unavailable: "&cNo momento não é possível colocar bancas neste servidor."
 talk:
   click: "&aClique para perguntar"
 trader:

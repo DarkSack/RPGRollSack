@@ -52,6 +52,7 @@ public final class FakeChunks {
         when(b.getWorld()).thenReturn(world);
         when(b.getChunk()).thenReturn(chunk);
         when(b.getType()).thenReturn(type);
+        when(b.isPassable()).thenAnswer(i -> b.getType() == Material.AIR);
         when(b.getLocation()).thenAnswer(i -> new Location(world, x, y, z));
         return b;
     }

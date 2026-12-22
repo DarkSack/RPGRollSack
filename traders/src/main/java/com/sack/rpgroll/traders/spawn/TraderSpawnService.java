@@ -44,6 +44,8 @@ public final class TraderSpawnService {
     private final Map<UUID, TraderInstance> instances = new LinkedHashMap<>();
     /** Ejemplar → su entidad. */
     private final Map<UUID, UUID> bodies = new HashMap<>();
+    /** Ejemplar → el nombre que lleva, si no es el de su archivo. */
+    private final Map<UUID, String> names = new HashMap<>();
     /** Jugador → cuándo puede volver a aparecerle uno. */
     private final Map<UUID, Long> cooldowns = new HashMap<>();
     private final Set<String> missing = new HashSet<>();
@@ -71,9 +73,14 @@ public final class TraderSpawnService {
 
     /** Pone uno que se queda; vacío si no se pudo crear su cuerpo (y entonces no se guarda). */
     public Optional<TraderInstance> place(TraderDef trader, Location at) {
-        Optional<TraderInstance> placed = add(trader, at, 0);
+        Optional<TraderInstance> placed = add(trader, at, null);
         placed.ifPresent(store::saveInstance);
         return placed;
+    }
+
+    /** Pone uno que se queda, llamado {@code name}, sin guardarlo en la base: lo repone quien lo pide. */
+    public Optional<TraderInstance> stand(TraderDef trader, Location at, String name) {
+        return add(trader, at, name);
     }
 
     /** Pone uno de paso, con la duración de su YAML o la de spawn.yml. */
@@ -97,30 +104,36 @@ public final class TraderSpawnService {
 
     private Optional<TraderInstance> summon(TraderDef trader, String worldName, double x, double y, double z,
                                             float yaw, Duration life) {
-        Optional<TraderInstance> made = add(trader, worldName, x, y, z, yaw, clock.millis() + life.toMillis());
+        Optional<TraderInstance> made = add(trader, worldName, x, y, z, yaw, clock.millis() + life.toMillis(), null);
         made.ifPresent(i -> world.announce(trader, i, true, settings));
         return made;
     }
 
-    private Optional<TraderInstance> add(TraderDef trader, Location at, long expiresAt) {
-        return add(trader, at.getWorld().getName(), at.getX(), at.getY(), at.getZ(), at.getYaw(), expiresAt);
+    private Optional<TraderInstance> add(TraderDef trader, Location at, String name) {
+        return add(trader, at.getWorld().getName(), at.getX(), at.getY(), at.getZ(), at.getYaw(), 0, name);
     }
 
+    /** @param name null = el de su archivo */
     private Optional<TraderInstance> add(TraderDef trader, String worldName, double x, double y, double z, float yaw,
-                                         long expiresAt) {
+                                         long expiresAt, String name) {
         TraderInstance i = new TraderInstance(UUID.randomUUID(), trader.id(), worldName, x, y, z, yaw, clock.millis(),
                 expiresAt);
         // Antes de crear el cuerpo: el evento de aparición pregunta si es permanente.
         instances.put(i.id(), i);
+        if (name != null) {
+            names.put(i.id(), name);
+        }
         if (create(trader, i)) {
             return Optional.of(i);
         }
         instances.remove(i.id());
+        names.remove(i.id());
         return Optional.empty();
     }
 
     private boolean create(TraderDef trader, TraderInstance i) {
-        Optional<UUID> entity = world.create(trader, i);
+        String name = names.get(i.id());
+        Optional<UUID> entity = world.create(name == null ? trader : trader.named(name), i);
         entity.ifPresent(e -> bodies.put(i.id(), e));
         return entity.isPresent();
     }
@@ -138,6 +151,7 @@ public final class TraderSpawnService {
             return false;
         }
         removeBody(instance);
+        names.remove(instance);
         stock.forget(instance);
         if (i.permanent()) {
             store.deleteInstance(instance);

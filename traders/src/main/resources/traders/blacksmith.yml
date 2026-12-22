@@ -7,7 +7,7 @@ dialogue:
 stock:
   scope: TRADER
   restock: { every: 60m }
-trades: [blacksmith_pickaxe, blacksmith_coin_cobre, blacksmith_coin_plata, blacksmith_coin_oro]
+trades: [blacksmith_pickaxe, blacksmith_coin_cobre, blacksmith_coin_plata, blacksmith_coin_oro, blacksmith_license]
 talk:
   - ask: "¿Cambias monedas?"
     say: ["&7Siempre al mismo precio: 1 la de cobre, 10 la de plata y 100 la de oro."]

@@ -92,6 +92,10 @@ import com.sack.rpgroll.traders.reputation.ReputationService;
 import com.sack.rpgroll.traders.spawn.BukkitSpawnWorld;
 import com.sack.rpgroll.traders.spawn.Builds;
 import com.sack.rpgroll.traders.spawn.TraderSpawnService;
+import com.sack.rpgroll.traders.stall.EconomyShops;
+import com.sack.rpgroll.traders.stall.Shops;
+import com.sack.rpgroll.traders.stall.StallService;
+import com.sack.rpgroll.traders.stall.StallSettings;
 import com.sack.rpgroll.traders.stock.StockService;
 import com.sack.rpgroll.traders.storage.ContractState;
 import com.sack.rpgroll.traders.storage.Database;
@@ -145,6 +149,9 @@ public final class TradersPlugin extends JavaPlugin {
     private ContractSettings contracts = ContractSettings.parse(new YamlConfiguration(), problem -> { });
     private OwnItemSettings ownItems = new OwnItemSettings(Map.of());
     private OwnItems own;
+    private StallSettings stallSettings = StallSettings.parse(null);
+    private StallService stalls;
+    private Shops shops = Shops.NONE;
     private Integrations integrations;
     private BlockListener blocks;
     private ArbitrageAudit audit;
@@ -262,6 +269,10 @@ public final class TradersPlugin extends JavaPlugin {
                 clock, new Random(), getLogger());
         reload();
 
+        PlacedBlocks placed = new PlacedBlocks();
+        stalls = new StallService(() -> stallSettings, () -> shops, store, registry, spawns, placed,
+                (player, item) -> new PlayerTradeInventory(player, matcher).count(item) > 0, getServer()::getWorld);
+
         if (integrations.on("RPGRoll-Quests")) {
             linkQuests(getServer().getPluginManager().getPlugin("RPGRoll-Quests"));
         }
@@ -300,6 +311,11 @@ public final class TradersPlugin extends JavaPlugin {
             // También un tick después: los cuerpos usan otros plugins y los mundos ya tienen que estar cargados.
             spawns.load();
             getServer().getScheduler().runTaskTimer(this, spawns::tick, 20L, 20L);
+            if (getServer().getPluginManager().isPluginEnabled("RPGRoll-Economy")) {
+                shops = EconomyShops.open();
+            }
+            stalls.load();
+            getServer().getScheduler().runTaskTimer(this, stalls::tick, 1L, 20L);
             long every = settings.checkEvery().toSeconds() * 20;
             getServer().getScheduler().runTaskTimer(this, spawns::naturalPass, every, every);
 
@@ -315,7 +331,7 @@ public final class TradersPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new TraderBodyListener(spawns, door::enter, clock), this);
         getServer().getPluginManager().registerEvents(
                 new SummonListener(spawns, registry, matcher, door::refuses, lang, clock), this);
-        blocks = new BlockListener(services, new PlacedBlocks());
+        blocks = new BlockListener(services, placed, stalls);
         getServer().getPluginManager().registerEvents(blocks, this);
         getServer().getPluginManager().registerEvents(new OwnItemGuard(), this);
         getServer().getPluginManager().registerEvents(new OwnItemListener(services, new Random()), this);
@@ -523,6 +539,16 @@ public final class TradersPlugin extends JavaPlugin {
         }
     }
 
+    /** Con stalls mal escrito siguen los valores que ya había (al arrancar, los de fábrica). */
+    private StallSettings stallSettings(YamlConfiguration config) {
+        try {
+            return StallSettings.parse(config.getConfigurationSection("stalls"));
+        } catch (IllegalArgumentException e) {
+            getLogger().warning("✘ " + e.getMessage() + ": se quedan los valores anteriores.");
+            return stallSettings;
+        }
+    }
+
     /** Con un ajuste general de contracts.yml roto siguen los tableros que ya había (al arrancar, ninguno). */
     private ContractSettings contractSettings() {
         try {
@@ -542,6 +568,7 @@ public final class TradersPlugin extends JavaPlugin {
         reputation = reputationSettings();
         contracts = contractSettings();
         contractors.publish();
+        stallSettings = stallSettings(config);
         ownItems = OwnItemSettings.parse(yaml.loadConfig("items.yml"), Material::isItem, Material::isBlock,
                 p -> getLogger().warning("✘ " + p));
         own.recipes(getServer());

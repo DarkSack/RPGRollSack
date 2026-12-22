@@ -1,0 +1,10 @@
+# Atiende los puestos de jugador (stalls en config.yml). Se llama como la tienda que enseña y vende lo que haya en ella: aquí
+# solo se decide su cuerpo.
+id: player_stand
+display-name: "&eTendero"
+category: puesto
+level: 1
+trades: []
+body: "wandering"
+spawn:
+  type: PLAYER_RUN

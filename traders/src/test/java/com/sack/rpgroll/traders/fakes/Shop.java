@@ -67,11 +67,11 @@ public final class Shop {
             c -> "", Moments.NONE);
 
     public Shop() {
-        List.of("cave_goblin", "blacksmith", "farmer", "ember_goblin", "rift_goblin")
+        List.of("cave_goblin", "blacksmith", "farmer", "ember_goblin", "rift_goblin", "player_stand")
                 .forEach(id -> traders.put(id, Fixtures.trader(id)));
         List.of("cave_goblin_iron", "cave_goblin_gems", "blacksmith_pickaxe", "farmer_wheat", "farmer_carrot",
                 "farmer_potato", "farmer_beetroot", "farmer_bread", "blacksmith_coin_cobre", "blacksmith_coin_oro",
-                "blacksmith_coin_plata", "cave_goblin_scrap", "ember_goblin_glowstone", "ember_goblin_gold",
+                "blacksmith_coin_plata", "blacksmith_license", "cave_goblin_scrap", "ember_goblin_glowstone", "ember_goblin_gold",
                 "ember_goblin_quartz", "rift_goblin_bag", "rift_goblin_chorus", "rift_goblin_map",
                 "rift_goblin_pearl")
                 .forEach(id -> trades.put(id, Fixtures.trade(id)));

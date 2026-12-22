@@ -1,8 +1,14 @@
 package com.sack.rpgroll.traders;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sack.rpgroll.traders.stall.StallSettings;
+import com.sack.rpgroll.traders.model.SpawnType;
+import com.sack.rpgroll.traders.item.OwnItemDef;
+import com.sack.rpgroll.traders.item.OwnKind;
+import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.pricing.Customer;
 import com.sack.rpgroll.traders.model.TraderVisit;
 import com.sack.rpgroll.traders.registry.OwnItemSettings;
@@ -233,6 +239,23 @@ class BundledContentTest {
         }
     }
 
+    /** Sin la licencia a la venta, sin receta del puesto o sin su comerciante, nadie podría poner uno. */
+    @Test
+    void aStallCanBeSetUpWithWhatTheJarBrings() throws Exception {
+        StallSettings stalls = StallSettings.parse(yaml(RESOURCES.resolve("config.yml")).getConfigurationSection("stalls"));
+        TraderDef keeper = new TraderParser().parse(yaml(RESOURCES.resolve("traders/" + stalls.trader() + ".yml")));
+        assertEquals(SpawnType.PLAYER_RUN, keeper.spawn().type());
+        Shop shop = new Shop();
+        TradeDef license = shop.registry.tradesOf(shop.registry.trader("blacksmith").orElseThrow()).stream()
+                .filter(t -> t.result().stream().anyMatch(r -> r.ref().equals(stalls.license()))).findFirst().orElseThrow();
+        assertEquals("respected", license.requires().reputation());
+        assertTrue(license.price().base() > 0);
+        List<OwnItemDef> posts = OwnItemSettings.parse(yaml(RESOURCES.resolve("items.yml")), m -> true, m -> true, p -> { })
+                .items().values().stream().filter(d -> d.kind() == OwnKind.POST).toList();
+        assertEquals(List.of("puesto_comercial"), posts.stream().map(OwnItemDef::id).toList());
+        assertNotNull(posts.getFirst().recipe());
+    }
+
     /** Un objeto propio mal escrito dejaría el intercambio roto, o un premio sin dar. */
     @Test
     void everyOwnItemNamedExists() throws Exception {
@@ -285,8 +308,10 @@ class BundledContentTest {
         });
     }
 
+    /** Menos quien atiende los puestos: pulsarlo abre la tienda de su dueño. */
     @Test
     void everyoneHasSomethingToSay() {
-        new Shop().registry.traders().forEach(t -> assertTrue(t.talk().size() >= 2, t.id()));
+        new Shop().registry.traders().stream().filter(t -> t.spawn().type() != SpawnType.PLAYER_RUN)
+                .forEach(t -> assertTrue(t.talk().size() >= 2, t.id()));
     }
 }

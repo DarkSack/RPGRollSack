@@ -93,7 +93,7 @@ spawn:
   # SUMMONED     al usar un ítem; pide summon.item
   # EVENT        mientras dura un evento del mundo; pide event
   # DUNGEON      en una partida de RPGRoll-Dungeons, si una de sus salas lo trae
-  # PLAYER_RUN   todavía no hace nada
+  # PLAYER_RUN   en los puestos de jugador; cuál los atiende, en stalls de config.yml
   type: WANDERING
 
   # Rareza: su peso está en spawn.yml.

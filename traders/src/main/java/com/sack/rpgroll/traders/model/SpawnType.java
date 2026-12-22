@@ -15,7 +15,7 @@ public enum SpawnType {
     DUNGEON,
     /** Mientras dura un evento del mundo ({@code /rpgtraders event}). */
     EVENT,
-    /** El de un puesto de jugador. Se lee, pero los puestos llegan en la 0.7.1. */
+    /** Atiende los puestos de jugador ({@code stalls} en config.yml). */
     PLAYER_RUN;
 
     /** ¿Sale solo cerca de los jugadores? */

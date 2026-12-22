@@ -67,7 +67,7 @@ public record OwnItemSettings(Map<String, OwnItemDef> items) {
         if (kind == OwnKind.COMPASS && material != Material.COMPASS) {
             throw bad(path + ".material", "tiene que ser COMPASS: es lo único que puede señalar un sitio");
         }
-        if ((kind == OwnKind.BOARD || kind == OwnKind.CAMP) && !isBlock.test(material)) {
+        if (kind.placeable() && !isBlock.test(material)) {
             throw bad(path + ".material", "tiene que ser un bloque");
         }
         double discount = s.getDouble("discount", 0);

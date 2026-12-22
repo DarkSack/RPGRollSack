@@ -18,7 +18,7 @@ import java.util.logging.Logger;
  */
 final class Migrations {
 
-    static final int LATEST = 5;
+    static final int LATEST = 6;
 
     private Migrations() {
     }
@@ -74,6 +74,14 @@ final class Migrations {
                 + " day BIGINT NOT NULL, times INTEGER NOT NULL, PRIMARY KEY(player, board))");
     }
 
+    /** Los puestos de jugador. */
+    static List<String> v6(Dialect d) {
+        String t = d.shortText();
+        return List.of("CREATE TABLE IF NOT EXISTS stall(id " + t + " PRIMARY KEY, owner " + t + " NOT NULL, shop " + t + ","
+                + " world " + t + " NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL, z INTEGER NOT NULL,"
+                + " yaw DOUBLE NOT NULL)");
+    }
+
     /** @param backups carpeta de copias (solo SQLite; null en MySQL) */
     static void run(Connection c, Dialect d, Path backups, Logger log) throws SQLException {
         int current = currentVersion(c, d);
@@ -115,6 +123,11 @@ final class Migrations {
             }
             if (current < 5) {
                 for (String sql : v5(d)) {
+                    s.execute(sql);
+                }
+            }
+            if (current < 6) {
+                for (String sql : v6(d)) {
                     s.execute(sql);
                 }
             }

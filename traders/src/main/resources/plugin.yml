@@ -30,6 +30,7 @@ permissions:
       rpgtraders.admin.audit: true
       rpgtraders.admin.setreputation: true
       rpgtraders.admin.event: true
+      rpgtraders.admin.stalls: true
       rpgtraders.admin.edit: true
       rpgtraders.admin.reload: true
   rpgtraders.admin.open:
@@ -52,6 +53,9 @@ permissions:
     default: op
   rpgtraders.admin.setreputation:
     description: Cambiar la reputación de un jugador con un comerciante o una facción
+    default: op
+  rpgtraders.admin.stalls:
+    description: Quitar los puestos de otros jugadores
     default: op
   rpgtraders.admin.edit:
     description: Crear, cambiar y apagar comerciantes e intercambios desde el juego

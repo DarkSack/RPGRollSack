@@ -317,6 +317,12 @@ shop:
   title: "&8{name}"
   you_get: "&7You get:"
   you_give: "&7You give:"
+stall:
+  no_license: "&cTo place a stall you need to carry the license."
+  not_yours: "&cThat stall belongs to someone else."
+  placed: "&aStall ready. Right-click it to choose which shop it shows."
+  too_many: "&cYou already have {max} stalls, which is the limit."
+  unavailable: "&cStalls cannot be placed on this server right now."
 talk:
   click: "&aClick to ask"
 trader:
