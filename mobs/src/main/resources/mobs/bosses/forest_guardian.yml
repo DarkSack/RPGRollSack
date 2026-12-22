@@ -18,8 +18,8 @@ model:
     head: OAK_LEAVES
 
 stats:
-  health: 600
-  damage: 6
+  health: 700
+  damage: 5
   armor: 4
   speed: 25
   knockback_resistance: 100
@@ -34,7 +34,7 @@ ai:
   aggro-range: 32
   flee-health-percent: 0
   move-speed: 1.0
-  melee-cooldown: 2s    # muerde poco: lo que duele son los ataques
+  melee-cooldown: 3s    # muerde poco: lo que duele son los ataques
 
 attacks:
   every: 4s
