@@ -3,4 +3,4 @@ id: protector
 name: "&9Protector"
 weight: 10
 abilities: [elite_protector]
-particle: ENCHANTED_HIT
+particle: END_ROD

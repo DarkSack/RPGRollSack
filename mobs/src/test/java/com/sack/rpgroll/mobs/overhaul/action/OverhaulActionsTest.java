@@ -46,6 +46,7 @@ import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.times;
 import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -245,6 +246,18 @@ class OverhaulActionsTest {
         verify(world, atLeast(6 * 8)).spawnParticle(eq(Particle.FLAME), any(Location.class), eq(1), anyDouble(),
                 anyDouble(), anyDouble(), anyDouble());
         verify(world, never()).createExplosion(any(Location.class), anyFloat(), anyBoolean(), anyBoolean(), any());
+    }
+
+    /** Que se vea y se oiga cuándo acaba, no solo que el círculo desaparezca. */
+    @Test
+    void blastEndsWithABang() {
+        inTheBlast();
+        run("BLAST", Map.of("fuse-ticks", "30", "end-particle", "EXPLOSION", "end-sound", "entity.generic.explode"),
+                player);
+        untilDone(() -> verify(world, never()).playSound(any(Location.class), anyString(), anyFloat(), anyFloat()));
+        verify(world).playSound(any(Location.class), eq("entity.generic.explode"), anyFloat(), anyFloat());
+        verify(world).spawnParticle(eq(Particle.EXPLOSION), any(Location.class), anyInt(), anyDouble(), anyDouble(),
+                anyDouble(), anyDouble());
     }
 
     /** Quien se aparta a tiempo no recibe nada. */

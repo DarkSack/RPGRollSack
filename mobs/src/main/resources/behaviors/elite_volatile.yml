@@ -15,3 +15,5 @@ skills:
         damage: 8
         fuse-ticks: 30
         particle: FLAME
+        end-particle: EXPLOSION
+        end-sound: entity.generic.explode

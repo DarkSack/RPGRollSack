@@ -423,15 +423,20 @@ public final class OverhaulActions {
         return cells;
     }
 
-    /** Dibuja el círculo y, a los {@code fuse-ticks}, daña a quien siga dentro. Ni explosión ni bloques. */
+    /**
+     * Dibuja el círculo y, a los {@code fuse-ticks}, daña a quien siga dentro, con {@code end-particle} y
+     * {@code end-sound}. Ni explosión ni bloques.
+     */
     private static void blast(TempBlocks temp, MobAction action, MobActionContext ctx) {
-        blastStep(temp, ctx.mob(), center(action, ctx), decimal(action, "radius", 3), decimal(action, "damage", 8),
-                particle(action.param("particle", "FLAME")), Math.max(0, integer(action, "fuse-ticks", 30)));
+        blastStep(temp, action, ctx.mob(), center(action, ctx), Math.max(0, integer(action, "fuse-ticks", 30)));
     }
 
-    private static void blastStep(TempBlocks temp, LivingEntity mob, Location center, double radius, double damage,
-            Particle particle, int ticksLeft) {
+    private static void blastStep(TempBlocks temp, MobAction action, LivingEntity mob, Location center,
+            int ticksLeft) {
 
+        double radius = decimal(action, "radius", 3);
+        double damage = decimal(action, "damage", 8);
+        Particle particle = particle(action.param("particle", "FLAME"));
         if (particle != null) {
             int points = Math.clamp((int) (radius * 8), 8, 64);
             for (int i = 0; i < points; i++) {
@@ -442,8 +447,17 @@ public final class OverhaulActions {
         }
         if (ticksLeft > 0) {
             int step = Math.min(BLAST_REDRAW_TICKS, ticksLeft);
-            temp.later(() -> blastStep(temp, mob, center, radius, damage, particle, ticksLeft - step), step);
+            temp.later(() -> blastStep(temp, action, mob, center, ticksLeft - step), step);
             return;
+        }
+        Particle end = particle(action.param("end-particle", ""));
+        if (end != null) {
+            center.getWorld().spawnParticle(end, center.clone().add(0, 0.5, 0), (int) (radius * 3), radius / 2, 0.3,
+                    radius / 2, 0);
+        }
+        String sound = action.param("end-sound", "");
+        if (!sound.isBlank()) {
+            center.getWorld().playSound(center, sound, 1, 1);
         }
         for (Entity nearby : center.getWorld().getNearbyEntities(center, radius, radius, radius)) {
             if (nearby instanceof LivingEntity target && within(target, mob, center, radius) && victim(target)) {

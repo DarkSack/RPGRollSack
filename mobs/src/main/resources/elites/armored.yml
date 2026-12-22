@@ -7,4 +7,4 @@ add:
   knockback_resistance: 0.5
 multipliers:
   movement: 0.9
-particle: CRIT
+particle: WAX_OFF
