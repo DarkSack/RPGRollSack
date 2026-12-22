@@ -257,6 +257,10 @@ public class MobAITask implements Runnable {
 
         double distanceSquared = mob.getLocation().distanceSquared(target.getLocation());
 
+        if (led && ai.steering(mob)) {
+            // Rodea, retrocede o huye: ni muerde ni se le acerca.
+            return true;
+        }
         if (distanceSquared <= MELEE_RANGE * MELEE_RANGE) {
 
             long now = System.currentTimeMillis();
@@ -271,7 +275,7 @@ public class MobAITask implements Runnable {
             }
 
             engine.runSkillsFor(MobTrigger.ATTACK, mob, definition, state, target);
-        } else if (!led || !ai.steering(mob)) {
+        } else {
             bukkitMob.getPathfinder().moveTo(target, definition.ai().moveSpeed());
         }
 
