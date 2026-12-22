@@ -18,6 +18,7 @@ command:
     &7 • &avariants
     &7 • &6overhaul
     &7 • &bperf
+    &7 • &aencounter
   create_player_only: "&cOnly a player can create a mob."
   create_usage: "&eUsage: /mobadmin create <id> [base-entity-type]"
   id_exists: "&cA mob with that id already exists."
@@ -914,3 +915,28 @@ boss:
     no_room: "&cThere is no room: clear more ground around the altar."
     too_close: "&cThere is already a fight right here."
     too_many: "&cToo many fights are going on. Try again in a while."
+  menu:
+    title: "&f&lAltars"
+    anywhere: "&7Biome: &fany"
+    biomes: "&7Biome: &f{biomes}"
+    regions: "&7Place: &f{regions}"
+    below: "&7Height: &fy={y} or lower"
+    above: "&7Height: &fy={y} or higher"
+    day: "&7Time: &fday"
+    night: "&7Time: &fnight"
+    offering: "&7Offering: &f{amount} × {item}"
+    waiting: "&c{minutes} min left to wait"
+    ready: "&aYou can call it"
+    click: "&8Click to see its altar"
+    center: "&7The centre one: use it with the offering in your hand."
+    corner: "&7One on each corner, at the same height."
+    previous: "&fPrevious"
+    next: "&fNext"
+    "off": "&cThere are no boss altars here."
+  admin:
+    usage: "&eUsage: /mobadmin encounter list | start <id> | stop"
+    player_only: "&cPlayers only."
+    unknown: "&cThere is no altar '{id}'."
+    stopped: "&aFights stopped: {count}. The offerings are on their altars."
+    list: "&6=== Fights going on: {count} ==="
+    entry: "&7 - {boss}&7: {players} inside, at {world} {x} {y} {z}"

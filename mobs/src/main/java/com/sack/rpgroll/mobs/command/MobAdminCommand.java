@@ -40,12 +40,13 @@ import java.util.UUID;
  * /mobadmin editor &lt;id&gt;  — abre el editor directo de un mob (GUI)
  * /mobadmin variants [familia] — variantes del overhaul
  * /mobadmin overhaul validate|rules|here|elites|elite|set|event
+ * /mobadmin encounter list|start &lt;id&gt;|stop — peleas de altar
  * /mobadmin perf           — rendimiento del overhaul
  */
 public class MobAdminCommand implements CommandExecutor, TabCompleter {
 
     private static final List<String> SUBCOMMANDS = List.of("spawn", "list", "info", "reload", "killall", "create",
-            "browser", "editor", "variants", "overhaul", "perf");
+            "browser", "editor", "variants", "overhaul", "perf", "encounter");
 
     private static final String PERMISSION = "rpgrollmobs.admin.*";
 
@@ -56,6 +57,7 @@ public class MobAdminCommand implements CommandExecutor, TabCompleter {
     private final Plugin plugin;
     private final LangManager lang;
     private OverhaulCommand overhaul;
+    private com.sack.rpgroll.mobs.encounter.AltarsCommand encounters;
 
     public MobAdminCommand(MobManager mobManager, MobEngine engine, MobStatRegistry statRegistry,
             ChatPromptManager chatPromptManager, Plugin plugin) {
@@ -65,6 +67,10 @@ public class MobAdminCommand implements CommandExecutor, TabCompleter {
         this.chatPromptManager = chatPromptManager;
         this.plugin = plugin;
         this.lang = chatPromptManager.lang();
+    }
+
+    public void encounters(com.sack.rpgroll.mobs.encounter.AltarsCommand encounters) {
+        this.encounters = encounters;
     }
 
     /** El overhaul se monta después del comando; sin él, sus subcomandos muestran el uso. */
@@ -104,6 +110,13 @@ public class MobAdminCommand implements CommandExecutor, TabCompleter {
             case "overhaul" -> {
                 if (overhaul != null) {
                     overhaul.overhaul(sender, args);
+                } else {
+                    sendUsage(sender);
+                }
+            }
+            case "encounter" -> {
+                if (encounters != null) {
+                    encounters.admin(sender, args);
                 } else {
                     sendUsage(sender);
                 }
@@ -315,6 +328,10 @@ public class MobAdminCommand implements CommandExecutor, TabCompleter {
 
         if (sub.equals("overhaul")) {
             return overhaul == null ? List.of() : overhaul.tabComplete(args);
+        }
+
+        if (sub.equals("encounter")) {
+            return encounters == null ? List.of() : encounters.tabComplete(args);
         }
 
         if (args.length == 2) {

@@ -20,6 +20,7 @@ command:
     &7 • &avariants
     &7 • &6overhaul
     &7 • &bperf
+    &7 • &aencounter
   create_player_only: "&cSolo un jugador puede crear un mob."
   create_usage: "&eUso: /mobadmin create <id> [tipo-entidad-base]"
   id_exists: "&cYa existe un mob con ese id."
@@ -916,3 +917,28 @@ boss:
     no_room: "&cNo hay sitio: despeja más terreno alrededor del altar."
     too_close: "&cYa hay una pelea aquí al lado."
     too_many: "&cHay demasiadas peleas en marcha. Prueba en un rato."
+  menu:
+    title: "&f&lAltares"
+    anywhere: "&7Bioma: &fcualquiera"
+    biomes: "&7Bioma: &f{biomes}"
+    regions: "&7Lugar: &f{regions}"
+    below: "&7Altura: &fy={y} o más abajo"
+    above: "&7Altura: &fy={y} o más arriba"
+    day: "&7Hora: &fde día"
+    night: "&7Hora: &fde noche"
+    offering: "&7Ofrenda: &f{amount} × {item}"
+    waiting: "&cTe quedan {minutes} min de espera"
+    ready: "&aPuedes llamarlo"
+    click: "&8Pulsa para ver su altar"
+    center: "&7El del centro: púlsalo con la ofrenda en la mano."
+    corner: "&7Uno en cada esquina, a la misma altura."
+    previous: "&fAnterior"
+    next: "&fSiguiente"
+    "off": "&cAquí no hay altares de jefes."
+  admin:
+    usage: "&eUso: /mobadmin encounter list | start <id> | stop"
+    player_only: "&cSolo para jugadores."
+    unknown: "&cNo existe el altar '{id}'."
+    stopped: "&aPeleas cortadas: {count}. Las ofrendas quedan sobre sus altares."
+    list: "&6=== Peleas en marcha: {count} ==="
+    entry: "&7 - {boss}&7: {players} dentro, en {world} {x} {y} {z}"

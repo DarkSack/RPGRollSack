@@ -95,6 +95,11 @@ public class MobsPlugin extends JavaPlugin {
         }
 
 
+        if (!com.sack.rpgroll.licensing.LibVersion.atLeast(this, "1.1.16")) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+
         boolean configExisted = new java.io.File(getDataFolder(), "config.yml").exists();
         saveDefaultConfig();
         // Actualizar no cambia de golpe un servidor en marcha: sin la clave, false.
@@ -116,6 +121,8 @@ public class MobsPlugin extends JavaPlugin {
         langManager.reload(getConfig().getString("language", "es"));
         com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.mobs.gui.MobMenus.MODULE,
                 com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        com.sack.rpgroll.mobs.gui.MobMenus.registerAltars(getConfig().getString("menus.altars-pack", "auto"),
+                ModuleAssetSync.registerEmbeddedPack(this));
 
         // Lo que traiga el jar a cada carpeta de contenido; models/ ya se copió en onLoad.
         List<String> folders = com.sack.rpgroll.mobs.overhaul.ContentPack.FOLDERS.stream()
@@ -359,7 +366,12 @@ public class MobsPlugin extends JavaPlugin {
         });
         bestiary.variants(variants::getAll, v -> com.sack.rpgroll.util.ComponentUtils.parse(hooks.displayName(v)));
 
-        adminCommand.overhaul(new com.sack.rpgroll.mobs.overhaul.command.OverhaulCommand(overhaul, langManager));
+        var altarsCommand = new com.sack.rpgroll.mobs.encounter.AltarsCommand(encounters, altars, offerings, langManager);
+        com.sack.rpgroll.common.command.BrigadierCommands.register(this, "altares",
+                "Los jefes que puedes llamar y cómo se hace su altar", List.of("altars"), altarsCommand, null, null);
+        adminCommand.encounters(altarsCommand);
+        adminCommand.overhaul(new com.sack.rpgroll.mobs.overhaul.command.OverhaulCommand(overhaul, langManager,
+                this::bossProblems));
         com.sack.rpgroll.mobs.overhaul.MobsOverhaul.install(overhaul);
 
         // Criaturas que ya estaban cargadas antes de registrar los oyentes (recarga en caliente).
@@ -440,6 +452,18 @@ public class MobsPlugin extends JavaPlugin {
         reloadOverhaulSettings();
         overhaul.runtime().rescan();
         overhaul.eliteRuntime().rescan();
+    }
+
+    private List<String> bossProblems() {
+        return com.sack.rpgroll.mobs.overhaul.command.BossValidator.validate(mobManager.getAll(), altars.getAll(),
+                new com.sack.rpgroll.mobs.overhaul.command.BossValidator.Known(actionRegistry.types(),
+                        model -> com.sack.rpgroll.mobs.integration.ModelFolder.animations(
+                                getDataFolder().toPath().resolve("models"), model),
+                        com.sack.rpgroll.mobs.overhaul.spawn.SpawnContextFactory::biomeExists,
+                        block -> org.bukkit.Material.matchMaterial(block) instanceof org.bukkit.Material material
+                                && material.isBlock(),
+                        item -> com.sack.rpgroll.mobs.integration.ItemsIntegration.resolveItemStack(item) != null,
+                        overhaul.contextTags().allRegionIds()));
     }
 
     /** Altares y peleas en marcha: después de los mobs, porque una pelea mira si su jefe aún existe. */

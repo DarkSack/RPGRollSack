@@ -32,11 +32,12 @@ class EncounterParserTest {
 
     @Test
     void readsEveryKey() {
-        assertEquals(new EncounterDefinition("king", "crypt_king", "CHISELED_DEEPSLATE", "BONE_BLOCK", "GOLD_BLOCK", 4,
+        assertEquals(new EncounterDefinition("king", "crypt_king", "SKELETON_SKULL", "CHISELED_DEEPSLATE", "BONE_BLOCK", "GOLD_BLOCK", 4,
                 Set.of("lush_caves", "forest"), -60, 0, Time.NIGHT, Set.of("cripta"), 18, 4, "FLAME", 0.5, 90_000, 7.5, true),
                 parse("""
                         id: king
                         mob: crypt_king
+                        icon: skeleton_skull
                         altar: {center: chiseled_deepslate, corners: BONE_BLOCK}
                         offering: {item: GOLD_BLOCK, amount: 4}
                         biomes: [LUSH_CAVES, minecraft:forest]
@@ -54,7 +55,7 @@ class EncounterParserTest {
 
     @Test
     void missingKeysUseDefaults() {
-        assertEquals(new EncounterDefinition("guardian", "forest_guardian", "MOSSY_COBBLESTONE", "OAK_LOG",
+        assertEquals(new EncounterDefinition("guardian", "forest_guardian", "MOSSY_COBBLESTONE", "MOSSY_COBBLESTONE", "OAK_LOG",
                 "GOLDEN_APPLE", 1, Set.of(), null, null, Time.ANY, Set.of(), 20, 5, "SOUL_FIRE_FLAME", 0.6, 1_800_000, 5, false),
                 parse(MINIMAL));
     }

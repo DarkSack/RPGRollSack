@@ -26,8 +26,9 @@ public final class EncounterParser implements ContentParser<EncounterDefinition>
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("altar '" + id + "': time es ANY, DAY o NIGHT, no " + time);
         }
+        String center = required(yaml, "altar.center", id).toUpperCase(Locale.ROOT);
         return new EncounterDefinition(id, required(yaml, "mob", id),
-                required(yaml, "altar.center", id).toUpperCase(Locale.ROOT),
+                yaml.getString("icon", center).toUpperCase(Locale.ROOT), center,
                 required(yaml, "altar.corners", id).toUpperCase(Locale.ROOT), required(yaml, "offering.item", id),
                 Math.max(1, yaml.getInt("offering.amount", 1)), biomes,
                 yaml.isSet("min-y") ? yaml.getInt("min-y") : null, yaml.isSet("max-y") ? yaml.getInt("max-y") : null,

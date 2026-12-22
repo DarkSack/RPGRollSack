@@ -64,8 +64,11 @@ public final class OverhaulCommand {
     private final Overhaul overhaul;
     private final LangManager lang;
     private final EliteNames names;
+    private final java.util.function.Supplier<List<String>> bosses;
 
-    public OverhaulCommand(Overhaul overhaul, LangManager lang) {
+    /** @param bosses los problemas de jefes y altares */
+    public OverhaulCommand(Overhaul overhaul, LangManager lang, java.util.function.Supplier<List<String>> bosses) {
+        this.bosses = bosses;
         this.overhaul = overhaul;
         this.lang = lang;
         this.names = new EliteNames(lang);
@@ -188,6 +191,8 @@ public final class OverhaulCommand {
                 problems.add("regla " + rule.id() + ": la variante '" + rule.variant() + "' no existe");
             }
         }
+
+        problems.addAll(bosses.get());
 
         if (problems.isEmpty()) {
             lang.send(sender, "overhaul.cmd.validate_ok", "variants", overhaul.variants().count(),

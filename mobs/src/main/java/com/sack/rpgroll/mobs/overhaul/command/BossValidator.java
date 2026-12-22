@@ -1,0 +1,104 @@
+package com.sack.rpgroll.mobs.overhaul.command;
+
+import com.sack.rpgroll.mobs.attack.AttackDefinition;
+import com.sack.rpgroll.mobs.attack.AttackDefinition.Shape;
+import com.sack.rpgroll.mobs.core.MobAction;
+import com.sack.rpgroll.mobs.core.MobDefinition;
+import com.sack.rpgroll.mobs.core.MobPhase;
+import com.sack.rpgroll.mobs.encounter.EncounterDefinition;
+import com.sack.rpgroll.mobs.overhaul.action.OverhaulActions;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+/** Lo que está mal en los ataques de un jefe y en los altares, para {@code /mobadmin overhaul validate}. */
+public final class BossValidator {
+
+    /** Con este alcance, un ataque bajo el objetivo llega a quien se suba a una torre. */
+    private static final double TOWER = 12;
+
+    /** Lo que sabe el servidor. {@code animations}: las de un modelo, o {@code null} si no está. */
+    public record Known(Set<String> actions, Function<String, Set<String>> animations, Predicate<String> biome,
+            Predicate<String> block, Predicate<String> item, Set<String> regions) {
+    }
+
+    private BossValidator() {
+    }
+
+    public static List<String> validate(Collection<MobDefinition> mobs, Collection<EncounterDefinition> altars,
+            Known known) {
+
+        List<String> problems = new ArrayList<>();
+        for (MobDefinition mob : mobs) {
+            attacks("jefe " + mob.id() + ": ", mob, known, problems);
+        }
+        for (EncounterDefinition altar : altars) {
+            altar("altar " + altar.id() + ": ", altar, mobs, altars, known, problems);
+        }
+        return problems;
+    }
+
+    private static void attacks(String at, MobDefinition mob, Known known, List<String> problems) {
+
+        Set<String> ids = mob.attacks().list().stream().map(AttackDefinition::id).collect(Collectors.toSet());
+        for (MobPhase phase : mob.phases()) {
+            phase.attackWeights().keySet().stream().filter(id -> !ids.contains(id)).forEach(id -> problems.add(
+                    at + "la fase '" + phase.id() + "' cambia el ataque '" + id + "', que no existe"));
+        }
+        for (AttackDefinition attack : mob.attacks().list()) {
+            String name = at + "el ataque '" + attack.id() + "' ";
+            List<MobAction> actions = Stream.of(attack.start(), attack.hit(), attack.end()).flatMap(List::stream).toList();
+            if (actions.isEmpty()) {
+                problems.add(name + "no hace nada: no tiene start, hit ni end");
+            }
+            actions.stream().filter(action -> !known.actions().contains(action.type())).forEach(action -> problems.add(
+                    name + "usa la acción desconocida " + action.type()));
+            if (OverhaulActions.particle(attack.particle()) == null) {
+                problems.add(name + "no se verá: la partícula " + attack.particle() + " no existe o necesita datos");
+            }
+            if (attack.animation() != null && mob.model().modelEngineId() != null) {
+                Set<String> animations = known.animations().apply(mob.model().modelEngineId());
+                if (animations != null && !animations.contains(attack.animation())) {
+                    problems.add(name + "pide la animación '" + attack.animation() + "', que su modelo no tiene");
+                }
+            }
+        }
+    }
+
+    private static void altar(String at, EncounterDefinition altar, Collection<MobDefinition> mobs,
+            Collection<EncounterDefinition> altars, Known known, List<String> problems) {
+
+        MobDefinition mob = mobs.stream().filter(m -> m.id().equals(altar.mobId())).findFirst().orElse(null);
+        if (mob == null) {
+            problems.add(at + "el mob '" + altar.mobId() + "' no existe");
+        } else if (mob.attacks().list().stream().noneMatch(attack -> (attack.shape() == Shape.MARKS || attack.atTarget())
+                && attack.maxRange() >= TOWER)) {
+            problems.add(at + "ningún ataque de " + mob.id() + " llega a quien se suba a una torre (MARKS o at: TARGET con"
+                    + " range hasta " + (int) TOWER + " o más)");
+        }
+        for (String block : List.of(altar.center(), altar.corners())) {
+            if (!known.block().test(block)) {
+                problems.add(at + "el bloque '" + block + "' no existe");
+            }
+        }
+        altar.biomes().stream().filter(known.biome().negate()).forEach(biome -> problems.add(
+                at + "el bioma '" + biome + "' no existe en este servidor"));
+        altar.regions().stream().filter(region -> !known.regions().contains(region)).forEach(region -> problems.add(
+                at + "la región '" + region + "' no existe en regions/"));
+        if (!known.item().test(altar.offeringItem())) {
+            problems.add(at + "la ofrenda '" + altar.offeringItem() + "' no existe");
+        }
+        altars.stream().filter(other -> other.id().compareTo(altar.id()) > 0 && other.center().equals(altar.center())
+                && other.corners().equals(altar.corners()) && (other.biomes().isEmpty() || altar.biomes().isEmpty()
+                        || other.biomes().stream().anyMatch(altar.biomes()::contains)))
+                .forEach(other -> problems.add(at + "tiene la misma forma que '" + other.id()
+                        + "' y comparten bioma: solo saldrá uno de los dos"));
+    }
+
+}
