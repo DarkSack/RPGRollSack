@@ -28,7 +28,13 @@ RPGRoll-Recipes 1.1.9, WorldGuard y WorldEdit. Banco en `E:\Dev\scratchpad\cooki
 300 molinos cocinando durante un minuto: 0,37 ms por tick de media, con límite de 1 ms. El servidor entero, 2,33 ms de media
 y 3,95 ms de p95. El peor caso fue una pasada de 125 ms: las 300 habían empezado en el mismo tick y acabaron a la vez.
 
+Con las piezas móviles, otra tanda de 300 molinos dio 0,61 ms por tick. Alternando en la misma sesión con y sin ellas, y un
+jugador viéndolas todas, el servidor pasó de 5,27 a 5,97 ms de media: cuestan 0,7 ms. Las texturas animadas no cuestan nada al
+servidor. El pico al acabar las 300 a la vez llegó a 339 ms en esa tanda.
+
 ## Cliente (Java 26.3)
+
+- PASS: nueve estaciones mueven su pieza mientras cocinan, y laten llamas, brasas, agua y caldo (`arte/animaciones.gif`).
 
 - PASS: las 15 estaciones, apagadas y encendidas (`arte/cliente-estaciones.png`).
 - PASS: los 12 menús con su fondo (`arte/cliente-menus-1.png` y `arte/cliente-menus-2.png`).
