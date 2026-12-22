@@ -51,10 +51,7 @@ public final class TradeParser implements ContentParser<TradeDef> {
             }
         }
 
-        int maxUses = c.getInt("max-uses", 0);
-        if (maxUses < 0) {
-            throw new IllegalArgumentException(id + ": max-uses negativo");
-        }
+        int maxUses = StockParser.count(c, "max-uses", "max-uses", id);
         if (c.getString("kind", "").trim().equalsIgnoreCase("RANDOM")) {
             throw StockParser.bad(id, "kind", "RANDOM no existe: para que salga solo a veces, ponlo en rotation.pool de su"
                     + " comerciante");

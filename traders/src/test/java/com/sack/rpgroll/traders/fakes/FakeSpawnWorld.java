@@ -26,6 +26,8 @@ public final class FakeSpawnWorld implements SpawnWorld {
     public SpawnContext context;
     public boolean loaded = true;
     public boolean cancel;
+    /** Cuántas veces se ha intentado crear un cuerpo. */
+    public int tries;
 
     @Override
     public boolean chunkLoaded(TraderInstance i) {
@@ -39,6 +41,7 @@ public final class FakeSpawnWorld implements SpawnWorld {
 
     @Override
     public Optional<UUID> create(TraderDef trader, TraderInstance i) {
+        tries++;
         if (cancel) {
             return Optional.empty();
         }

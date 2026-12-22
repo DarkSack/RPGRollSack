@@ -1,6 +1,7 @@
 package com.sack.rpgroll.traders.spawn;
 
 import com.sack.rpgroll.traders.model.TraderDef;
+import com.sack.rpgroll.traders.model.TraderVisit;
 import com.sack.rpgroll.traders.registry.SpawnSettings;
 import com.sack.rpgroll.traders.registry.TraderRegistry;
 import com.sack.rpgroll.traders.spawn.SpawnWorld.Near;
@@ -32,6 +33,11 @@ import java.util.random.RandomGenerator;
  */
 public final class TraderSpawnService {
 
+    private static final long RETRY_MILLIS = 60_000;
+
+    private record Place(String trader, String world, double x, double y, double z) {
+    }
+
     private final TraderRegistry registry;
     private final TradeStore store;
     private final StockService stock;
@@ -49,6 +55,8 @@ public final class TraderSpawnService {
     /** Jugador → cuándo puede volver a aparecerle uno. */
     private final Map<UUID, Long> cooldowns = new HashMap<>();
     private final Set<String> missing = new HashSet<>();
+    /** Dónde no dejaron poner un cuerpo → cuándo se vuelve a probar: cada intento es un evento para todos los plugins. */
+    private final Map<Place, Long> refused = new HashMap<>();
     private final WorldEvents events;
 
     public TraderSpawnService(TraderRegistry registry, TradeStore store, StockService stock, SpawnWorld world,
@@ -78,8 +86,14 @@ public final class TraderSpawnService {
         return placed;
     }
 
-    /** Pone uno que se queda, llamado {@code name}, sin guardarlo en la base: lo repone quien lo pide. */
+    /**
+     * Pone uno que se queda, llamado {@code name}, sin guardarlo en la base: lo repone quien lo pide. Vacío también durante el
+     * minuto que sigue a no poder ponerlo ahí, así que se puede pedir a menudo.
+     */
     public Optional<TraderInstance> stand(TraderDef trader, Location at, String name) {
+        if (waits(new Place(trader.id(), at.getWorld().getName(), at.getX(), at.getY(), at.getZ()))) {
+            return Optional.empty();
+        }
         return add(trader, at, name);
     }
 
@@ -134,8 +148,23 @@ public final class TraderSpawnService {
     private boolean create(TraderDef trader, TraderInstance i) {
         String name = names.get(i.id());
         Optional<UUID> entity = world.create(name == null ? trader : trader.named(name), i);
-        entity.ifPresent(e -> bodies.put(i.id(), e));
+        entity.ifPresentOrElse(e -> {
+            bodies.put(i.id(), e);
+            refused.remove(place(i));
+        }, () -> {
+            long now = clock.millis();
+            refused.values().removeIf(until -> until <= now);
+            refused.put(place(i), now + RETRY_MILLIS);
+        });
         return entity.isPresent();
+    }
+
+    private static Place place(TraderInstance i) {
+        return new Place(i.traderId(), i.world(), i.x(), i.y(), i.z());
+    }
+
+    private boolean waits(Place place) {
+        return refused.getOrDefault(place, 0L) > clock.millis();
     }
 
     private void removeBody(UUID instance) {
@@ -182,6 +211,15 @@ public final class TraderSpawnService {
         return Optional.ofNullable(instances.get(instance)).flatMap(i -> registry.trader(i.traderId()));
     }
 
+    /** ¿Puede ese comerciante atender a quien está en {@code at}? Sin ejemplar (un NPC o una orden), siempre. */
+    public boolean attends(TraderVisit visit, Location at) {
+        if (visit.instance() == null) {
+            return true;
+        }
+        TraderInstance i = instances.get(visit.instance());
+        return i != null && i.world().equals(at.getWorld().getName());
+    }
+
     public boolean permanent(UUID instance) {
         TraderInstance i = instances.get(instance);
         return i != null && i.permanent();
@@ -220,7 +258,9 @@ public final class TraderSpawnService {
                 world.refresh(body);
             } else {
                 removeBody(i.id()); // por si la entidad sigue ahí aunque no se la vea: nunca dos cuerpos
-                create(trader, i);
+                if (!waits(place(i))) {
+                    create(trader, i);
+                }
             }
         }
     }
@@ -323,6 +363,7 @@ public final class TraderSpawnService {
     public void reload(SpawnSettings settings) {
         this.settings = settings;
         missing.clear();
+        refused.clear();
         List.copyOf(bodies.keySet()).forEach(this::removeBody);
         tick();
     }

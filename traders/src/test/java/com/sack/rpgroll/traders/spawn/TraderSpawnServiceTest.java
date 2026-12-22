@@ -360,4 +360,58 @@ class TraderSpawnServiceTest {
         service.naturalPass();
         assertTrue(world.entities.isEmpty());
     }
+
+    /** Cada intento es un evento para todos los plugins: un sitio donde no dejan no se prueba cada segundo. */
+    @Test
+    void aRefusedBodyIsTriedOnceAMinute() {
+        world.cancel = true;
+        assertTrue(service.place(goblin(), here).isEmpty());
+        for (int i = 0; i < 5; i++) {
+            service.tick();
+        }
+        assertEquals(1, world.tries, "lo que no se pudo poner no queda pendiente");
+
+        world.cancel = false;
+        service.place(goblin(), here);
+        world.entities.clear();
+        world.cancel = true;
+        world.tries = 0;
+        for (int i = 0; i < 120; i++) {
+            service.tick();
+            clock.advance(Duration.ofSeconds(1));
+        }
+        assertEquals(2, world.tries);
+        world.cancel = false;
+        clock.advance(Duration.ofMinutes(1));
+        service.tick();
+        assertEquals(1, world.entities.size());
+    }
+
+    /** Quien lo pone a mano, o recarga tras quitar la protección, no espera. */
+    @Test
+    void placingByHandOrReloadingDoesNotWait() {
+        world.cancel = true;
+        assertTrue(service.place(goblin(), here).isEmpty());
+        world.cancel = false;
+        assertTrue(service.place(goblin(), here).isPresent());
+        world.entities.clear();
+        world.cancel = true;
+        service.tick();
+        world.cancel = false;
+        service.reload(Spawns.settings(ALWAYS));
+        assertEquals(1, world.entities.size());
+    }
+
+    @Test
+    void itAttendsWhileItIsThere() {
+        TraderInstance i = service.summon(goblin(), here).orElseThrow();
+        com.sack.rpgroll.traders.model.TraderVisit visit = new com.sack.rpgroll.traders.model.TraderVisit(goblin(), i.id());
+        assertTrue(service.attends(visit, here));
+        World nether = mock(World.class);
+        when(nether.getName()).thenReturn("nether");
+        assertFalse(service.attends(visit, new Location(nether, 10, 64, 10)));
+        service.despawn(i.id());
+        assertFalse(service.attends(visit, here));
+        assertTrue(service.attends(new com.sack.rpgroll.traders.model.TraderVisit(goblin(), null), here), "abierto por un NPC o una orden");
+    }
 }

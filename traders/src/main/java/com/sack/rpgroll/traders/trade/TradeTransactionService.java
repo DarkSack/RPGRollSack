@@ -118,7 +118,7 @@ public final class TradeTransactionService {
                     || !quote.get().tradeId().equals(req.trade().id()) || quote.get().times() < 1) {
                 return TradeOutcome.QUOTE_INVALID;
             }
-            if (!engine.offered(req.visit(), req.trade())) {
+            if (!engine.attends(req.visit(), req.customer().at()) || !engine.offered(req.visit(), req.trade())) {
                 return TradeOutcome.NOT_OFFERED;
             }
             if (!engine.missing(req.visit(), req.trade(), req.customer()).isEmpty()) {

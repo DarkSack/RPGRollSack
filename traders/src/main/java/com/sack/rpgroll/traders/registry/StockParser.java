@@ -19,16 +19,25 @@ final class StockParser {
     private StockParser() {
     }
 
+    /** 0 si no está. Como 0 suele ser «sin límite», lo mal escrito es un error y no un 0. */
+    static int count(ConfigurationSection s, String key, String path, String id) {
+        Object raw = s.get(key, 0);
+        if (!(raw instanceof Number n) || n.doubleValue() != n.intValue()) {
+            throw bad(id, path, "no es un entero: " + raw);
+        }
+        if (n.intValue() < 0) {
+            throw bad(id, path, "negativo");
+        }
+        return n.intValue();
+    }
+
     /** @param s null = por jugador y sin reposición */
     static StockRule stock(ConfigurationSection s, String id) {
         if (s == null) {
             return new StockRule(StockScope.PLAYER, null, 0);
         }
         StockScope scope = TraderParser.enumOf(StockScope.class, s.getString("scope", "PLAYER"), "stock.scope", id);
-        int perDay = s.getInt("per-day", 0);
-        if (perDay < 0) {
-            throw bad(id, "stock.per-day", "negativo");
-        }
+        int perDay = count(s, "per-day", "stock.per-day", id);
         ConfigurationSection r = s.getConfigurationSection("restock");
         return new StockRule(scope, r == null || r.getKeys(false).isEmpty() ? null : restock(r, id), perDay);
     }
@@ -56,11 +65,7 @@ final class StockParser {
         if (min != null && min.compareTo(max) > 0) {
             throw bad(id, "stock.restock.min", "mayor que max");
         }
-        int amount = r.getInt("amount", 0);
-        if (amount < 0) {
-            throw bad(id, "stock.restock.amount", "negativo");
-        }
-        return new RestockRule(every, at, min, max, amount);
+        return new RestockRule(every, at, min, max, count(r, "amount", "stock.restock.amount", id));
     }
 
     private static LocalTime at(ConfigurationSection r, String id) {

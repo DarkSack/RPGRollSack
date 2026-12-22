@@ -133,4 +133,23 @@ class TradeParserTest {
                 () -> new TradeParser().parse(TraderParserTest.yaml(OK + extra + "\n")));
         assertTrue(e.getMessage().startsWith("t: " + field + " "), e.getMessage());
     }
+
+    /** 0 es sin límite: lo mal escrito no puede acabar siéndolo. */
+    @Test
+    void usesThatAreNotAWholeNumberAreRejected() throws Exception {
+        for (String uses : java.util.List.of("tres", ".nan", ".inf", "0.5", "1.0e308", "-1")) {
+            org.bukkit.configuration.file.YamlConfiguration c = new org.bukkit.configuration.file.YamlConfiguration();
+            c.loadFromString(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/trades/farmer_wheat.yml")));
+            String text = c.saveToString().replaceAll("(?m)^max-uses:.*$", "");
+            for (String[] at : new String[][]{{"max-uses", "\nmax-uses: " + uses},
+                    {"stock.per-day", "\nstock: { scope: PLAYER, per-day: " + uses + " }"},
+                    {"stock.restock.amount", "\nstock: { scope: PLAYER, restock: { every: 1h, amount: " + uses + " } }"}}) {
+                org.bukkit.configuration.file.YamlConfiguration bad = new org.bukkit.configuration.file.YamlConfiguration();
+                bad.loadFromString(text + at[1] + "\n");
+                IllegalArgumentException e = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                        () -> new TradeParser().parse(bad), at[0] + " " + uses);
+                org.junit.jupiter.api.Assertions.assertTrue(e.getMessage().contains(at[0]), e.getMessage());
+            }
+        }
+    }
 }

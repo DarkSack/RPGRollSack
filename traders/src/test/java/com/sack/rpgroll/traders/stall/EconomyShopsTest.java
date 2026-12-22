@@ -165,4 +165,34 @@ class EconomyShopsTest {
         assertEquals(currencies.get("gold").orElseThrow().format(40), shops.price(shop.id(), 40));
         assertEquals("40.00", shops.price(UUID.randomUUID(), 40), "borrada mientras se miraba");
     }
+
+    /** El nombre lo escribe un jugador y lo leen todos encima del comerciante: colores sí; clics, fuentes y saltos no. */
+    @Test
+    void aShopNameKeepsItsColoursAndNothingElse() {
+        assertEquals("&aPanes &lde Ana", named("&aPanes &lde Ana"));
+        assertEquals("&cPanes", named("<red>Panes"));
+        for (String bad : List.of("<click:run_command:'/op Eve'>Panes</click>", "<hover:show_text:'x'>Panes</hover>",
+                "<font:rpgroll_traders:menus>Panes</font>", "<insert:x>Panes", "Pan<newline>es",
+                "&aPa\\<click:run_command:'/op Eve'>nes", "<<red>click:run_command:'/op Eve'>Panes")) {
+            var shown = com.sack.rpgroll.util.ComponentUtils.parse(named(bad));
+            assertPlain(shown, bad);
+        }
+        String longest = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+                .serialize(com.sack.rpgroll.util.ComponentUtils.parse(named("&a" + "x".repeat(250))));
+        assertEquals("x".repeat(40) + "…", longest);
+    }
+
+    private String named(String name) {
+        shop.setName(name);
+        return shops.shop(shop.id()).orElseThrow().name();
+    }
+
+    private static void assertPlain(net.kyori.adventure.text.Component c, String from) {
+        assertTrue(c instanceof net.kyori.adventure.text.TextComponent t && !t.content().contains("\n"), from);
+        assertEquals(null, c.clickEvent(), from);
+        assertEquals(null, c.hoverEvent(), from);
+        assertEquals(null, c.font(), from);
+        assertEquals(null, c.insertion(), from);
+        c.children().forEach(child -> assertPlain(child, from));
+    }
 }

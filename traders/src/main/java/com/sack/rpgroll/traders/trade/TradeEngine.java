@@ -17,6 +17,7 @@ import com.sack.rpgroll.traders.reputation.ReputationService;
 import com.sack.rpgroll.traders.reputation.Target;
 import com.sack.rpgroll.traders.stock.StockService;
 
+import org.bukkit.Location;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -44,6 +45,7 @@ public final class TradeEngine {
     private final ReputationService reputation;
     private final BiPredicate<UUID, String> permission;
     private final BiPredicate<UUID, ItemRef> carries;
+    private final BiPredicate<TraderVisit, Location> attends;
     private final Moments moments;
     private final Logger log;
     private final Set<String> warned = new HashSet<>();
@@ -51,11 +53,13 @@ public final class TradeEngine {
     /**
      * @param disabled claves {@code comerciante/intercambio} que cortó la auditoría de arbitraje
      * @param permission ¿tiene el jugador ese permiso?
+     * @param attends    ¿sigue ahí ese comerciante, para quien está en ese sitio?
      */
     public TradeEngine(OfferSchedule schedule, PricingService pricing, StockService stock,
                        Supplier<CurrencyAdapter> currency, ItemFactory items, Supplier<Set<String>> disabled,
                        ReputationService reputation, BiPredicate<UUID, String> permission,
-                       BiPredicate<UUID, ItemRef> carries, Moments moments, Logger log) {
+                       BiPredicate<UUID, ItemRef> carries, BiPredicate<TraderVisit, Location> attends,
+                       Moments moments, Logger log) {
         this.schedule = schedule;
         this.pricing = pricing;
         this.stock = stock;
@@ -65,6 +69,7 @@ public final class TradeEngine {
         this.reputation = reputation;
         this.permission = permission;
         this.carries = carries;
+        this.attends = attends;
         this.moments = moments;
         this.log = log;
     }
@@ -99,6 +104,11 @@ public final class TradeEngine {
     /** ¿Sigue ese comerciante ofreciendo ese intercambio, tal cual? No, si la rotación cambió, se recargó el YAML o se cortó. */
     public boolean offered(TraderVisit visit, TradeDef trade) {
         return schedule.trades(visit.trader()).contains(trade) && !disabled(visit, trade);
+    }
+
+    /** ¿Puede atender a quien está en {@code at}? No, si se fue o el jugador cambió de mundo con el menú abierto. */
+    public boolean attends(TraderVisit visit, Location at) {
+        return attends.test(visit, at);
     }
 
     /** Lo que le falta al jugador para este intercambio; vacía = puede. Un nivel que no existe le falta a todos. */

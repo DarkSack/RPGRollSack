@@ -252,7 +252,7 @@ public final class TradersPlugin extends JavaPlugin {
                 permitted, (id, item) -> {
                     Player player = getServer().getPlayer(id);
                     return player != null && new PlayerTradeInventory(player, matcher).count(item) > 0;
-                }, moments, getLogger());
+                }, (visit, at) -> spawns.attends(visit, at), moments, getLogger());
         transactions = new TradeTransactionService(store, stock, engine, pricing, standing, quotes, currency,
                 items, codec, clock, Math.max(0, config.getDouble("quote-tolerance", 0.02)));
         int closed = new Reconciler(store, transactions.mailbox(), clock).reconcile();

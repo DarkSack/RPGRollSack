@@ -461,6 +461,8 @@ Pruebas unitarias (JUnit 5 + Mockito, como el resto) y pruebas en un banco con b
 | Ciclos de arbitraje | Un ciclo plantado (compra 8 → vende 9) se detecta y, con `disable`, se apaga |
 | Duplicación | Abrir dos menús, clic repetido, cerrar en mitad: un solo intercambio |
 
+El repaso de la 0.8.0, con lo que se encontró y su prueba, está en `docs/traders/SEGURIDAD.md`.
+
 ## 17. Fases y entregas
 
 | Fase | Entrega | Contenido |

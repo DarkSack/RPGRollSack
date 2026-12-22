@@ -14,7 +14,7 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-22. Si algo de a
 | 7, objetos, modelos y menús | 0.6.0 y 0.6.1 | Hecha, en `main` y GitHub (`236a7447`); banco y cliente bien (`docs/traders/QA-fase7.md`) |
 | 8, integraciones | 0.7.0 | Hecha, en `main` y GitHub; banco bien (`docs/traders/QA-fase8.md`), sin cliente |
 | 8, puestos de jugador | 0.7.1 | Hecha, en `main` y GitHub (`6ca7e516`); banco y cliente bien (`docs/traders/QA-fase8.md`) |
-| 9 | 0.8.0, 0.9.0 y 1.0.0 | Plan aprobado por Sack el 2026-12-22 (`docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`); 0.8.0 en marcha |
+| 9 | 0.8.0, 0.9.0 y 1.0.0 | Plan aprobado por Sack el 2026-12-22 (`docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`); 0.8.0 programada en local (rama `traders`), sin jar, banco ni cliente |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
 
@@ -26,7 +26,9 @@ La fase 8 va en dos entregas; su plan, aprobado el 2026-12-21, es
 - **0.7.0, integraciones (tareas 1 a 7):** hecha y probada en el banco, en SQLite y MariaDB.
 - **0.7.1, puestos de jugador (tareas 8 a 11):** hecha y probada en el banco, en SQLite y MariaDB, y con el cliente. Trae el puesto
   comercial, el cofre comercial y la licencia, y tres menús.
-- Sigue la fase 9 (1.0): plan escrito el 2026-12-22, `docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`. Sack lo aprobó ese día: tareas 1 a 5 (0.8.0) con commits locales; jar, banco, cliente y push piden otro OK.
+- **Fase 9, 0.8.0 (tareas 1 a 5):** programada el 2026-12-22 con commits locales; pruebas del módulo en verde. Plan:
+  `docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`. Sigue la tarea 6: jar de desarrollo, banco y cliente. Pide el OK de
+  Sack, y el push otro aparte. No dibujar más skins hasta ver la de la herrera en el cliente.
 
 **Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Están todas las de la spec (§11.3). Detalles por pulir: final de
 `QA-fase4.md`.
@@ -39,6 +41,17 @@ el cliente 26.3: los diecinueve primeros, el 2026-12-21 (`QA-fase7.md`), y los t
 icono que deba brillar no puede ser un cofre: el cliente no le dibuja el brillo.
 
 Que exista este archivo no es permiso para compilar ni subir nada.
+
+## Fase 9: lo que se decidió al programar
+
+- Comprar 64 es un solo cobro, una sola entrega y una fila del diario con `times` (esquema v7). Si no alcanza para todas, se hacen las que
+  se pueda y se dice por qué no hubo más. Un cupón se gasta por compra, no por unidad.
+- Un intercambio con `plugin:` no existe si ese plugin no está activo, y no avisa. Se mira al recargar y en el primer tick.
+- `requires.season` sin RPGRoll-Seasons no se cumple nunca. `kind: RANDOM` se rechaza: para eso está `rotation`.
+- Las pociones y los libros van como `potion:`, `splash_potion:`, `lingering_potion:` y `book:<encantamiento>/<nivel>`.
+- Skins: `models/skins/<nombre>.yml` usa `texture` si SackResourcePack reparte el paquete de Traders; si no, `value` y `signature`; si no,
+  el `fallback-body`. Las dibuja `tools/traders/skins.py` (vista previa en `docs/traders/arte/skins.png`).
+- El repaso de seguridad está en `docs/traders/SEGURIDAD.md`.
 
 ## Fase 8: lo que se decidió al programar
 
