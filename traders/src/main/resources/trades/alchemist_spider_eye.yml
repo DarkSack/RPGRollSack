@@ -1,0 +1,11 @@
+id: alchemist_spider_eye
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:spider_eye
+    amount: 16
+max-uses: 4
+rarity: common
+price:
+  base: 11.5
+  min: 5.8
+  max: 16

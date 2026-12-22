@@ -29,6 +29,12 @@ items:
     material: FLINT
     name: "&2Sello del gremio"
     lore: ["&7Llévalo encima: abre tratos de los goblins."]
+  # Se gana con el trofeo del tablero de la caza.
+  silbato:
+    kind: PLAIN
+    material: IRON_NUGGET
+    name: "&eSilbato del coleccionista"
+    lore: ["&7Clic derecho en el suelo: viene quien paga", "&7por rarezas. Se gasta."]
   cupon:
     kind: COUPON
     material: PAPER
@@ -39,8 +45,8 @@ items:
     kind: COMPASS
     material: COMPASS
     name: "&dRumbo mercante"
-    lore: ["&7Clic derecho: señala al goblin de paso", "&7más cercano de este mundo."]
-    # Con common señalaría también al granjero.
+    lore: ["&7Clic derecho: señala al comerciante de paso", "&7poco común más cercano de este mundo."]
+    # Con common señalaría también al granjero y a la cocinera.
     rarities: [uncommon, rare, epic, legendary]
   bolsa:
     kind: BAG
@@ -72,6 +78,20 @@ items:
     name: "&6Tablero de la mina"
     lore: ["&7Ponlo y haz clic derecho: encargos", "&7de la mina."]
     recipe: { shape: ["WPW", "PIP", "WTW"], keys: { W: OAK_PLANKS, P: PAPER, I: INK_SAC, T: RAW_IRON } }
+  tablero_cocina:
+    kind: BOARD
+    material: LECTERN
+    board: cocina
+    name: "&6Tablero de la cocina"
+    lore: ["&7Ponlo y haz clic derecho: encargos", "&7de la cocina."]
+    recipe: { shape: ["WPW", "PIP", "WTW"], keys: { W: OAK_PLANKS, P: PAPER, I: INK_SAC, T: PUMPKIN } }
+  tablero_caza:
+    kind: BOARD
+    material: LECTERN
+    board: caza
+    name: "&6Tablero de la caza"
+    lore: ["&7Ponlo y haz clic derecho: encargos", "&7de la caza."]
+    recipe: { shape: ["WPW", "PIP", "WTW"], keys: { W: OAK_PLANKS, P: PAPER, I: INK_SAC, T: BONE } }
   campamento:
     kind: CAMP
     material: CAMPFIRE

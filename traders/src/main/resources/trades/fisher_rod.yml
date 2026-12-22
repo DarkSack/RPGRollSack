@@ -1,0 +1,11 @@
+id: fisher_rod
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:fishing_rod
+    amount: 1
+max-uses: 4
+rarity: common
+price:
+  base: 10.8
+  min: 6.6
+  max: 22

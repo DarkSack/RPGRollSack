@@ -42,11 +42,28 @@ class BalanceTest {
             "blacksmith_pickaxe", "de la 0.7.1: pide además tres lingotes");
 
     /** La tienda no los vende: su precio se puso a mano. */
-    private static final Map<String, String> UNPRICED = Map.of(
-            "blacksmith_coin_cobre", "cambio de moneda",
-            "blacksmith_coin_plata", "cambio de moneda",
-            "blacksmith_coin_oro", "cambio de moneda",
-            "blacksmith_license", "propio, de precio fijo");
+    private static final Map<String, String> UNPRICED = Map.ofEntries(
+            Map.entry("blacksmith_coin_cobre", "cambio de moneda"),
+            Map.entry("blacksmith_coin_plata", "cambio de moneda"),
+            Map.entry("blacksmith_coin_oro", "cambio de moneda"),
+            Map.entry("blacksmith_license", "propio, de precio fijo"),
+            Map.entry("fisher_cod", "la tienda no vende pescado crudo"),
+            Map.entry("fisher_salmon", "la tienda no vende pescado crudo"),
+            Map.entry("fisher_pufferfish", "la tienda no vende pescado crudo"),
+            Map.entry("fisher_tropical_fish", "la tienda no vende pescado crudo"),
+            Map.entry("cartographer_merchant_compass", "propio"),
+            Map.entry("cartographer_globe", "solo sale de comerciar"),
+            Map.entry("engineer_circuit", "de RPGRoll-Utilities"),
+            Map.entry("engineer_motor", "de RPGRoll-Utilities"),
+            Map.entry("armorer_trim_coast", "solo sale explorando"),
+            Map.entry("armorer_trim_sentry", "solo sale explorando"),
+            Map.entry("armorer_trim_dune", "solo sale explorando"),
+            Map.entry("archaeologist_sherd_angler", "solo sale excavando"),
+            Map.entry("archaeologist_sherd_prize", "solo sale excavando"),
+            Map.entry("archaeologist_sherd_skull", "solo sale excavando"),
+            Map.entry("archaeologist_sherd_snort", "solo sale excavando"),
+            Map.entry("archaeologist_sherd_heart", "solo sale excavando"),
+            Map.entry("archaeologist_sherd_howl", "solo sale excavando"));
 
     private final Shop shop = new Shop();
 

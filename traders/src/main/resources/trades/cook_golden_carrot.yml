@@ -1,0 +1,11 @@
+id: cook_golden_carrot
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:golden_carrot
+    amount: 16
+max-uses: 4
+rarity: common
+price:
+  base: 173
+  min: 106
+  max: 346

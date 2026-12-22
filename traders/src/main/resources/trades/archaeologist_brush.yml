@@ -1,0 +1,11 @@
+id: archaeologist_brush
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:brush
+    amount: 1
+max-uses: 4
+rarity: common
+price:
+  base: 13.5
+  min: 8.2
+  max: 27

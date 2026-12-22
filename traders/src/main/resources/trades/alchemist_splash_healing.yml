@@ -1,0 +1,11 @@
+id: alchemist_splash_healing
+direction: SELL_TO_PLAYER
+result:
+  - item: "splash_potion:strong_healing"
+    amount: 1
+max-uses: 4
+rarity: common
+price:
+  base: 86
+  min: 52
+  max: 171

@@ -1,0 +1,11 @@
+id: sorcerer_experience
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:experience_bottle
+    amount: 16
+max-uses: 4
+rarity: common
+price:
+  base: 360
+  min: 220
+  max: 720

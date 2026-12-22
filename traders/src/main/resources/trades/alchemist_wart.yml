@@ -1,0 +1,11 @@
+id: alchemist_wart
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:nether_wart
+    amount: 16
+max-uses: 4
+rarity: common
+price:
+  base: 23
+  min: 11.5
+  max: 32

@@ -1,0 +1,11 @@
+id: alchemist_ghast_tear
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:ghast_tear
+    amount: 4
+max-uses: 4
+rarity: common
+price:
+  base: 58
+  min: 29
+  max: 80

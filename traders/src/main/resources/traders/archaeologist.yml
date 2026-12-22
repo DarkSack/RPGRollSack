@@ -1,0 +1,28 @@
+id: archaeologist
+display-name: "&eArqueólogo de la brocha"
+icon: minecraft:brush
+category: oficio
+level: 1
+dialogue:
+  greet: ["&7Despacio, {player}. Pisas mil años.", "&7¿Has visto un cepillo? Lo llevo en la mano, ¿verdad?"]
+stock:
+  scope: PLAYER
+  restock: { every: 1d }
+trades: [archaeologist_brush, archaeologist_spyglass]
+rotation:
+  pool: [archaeologist_sherd_angler, archaeologist_sherd_prize, archaeologist_sherd_skull, archaeologist_sherd_snort,
+    archaeologist_sherd_heart, archaeologist_sherd_howl]
+  show: 3
+  every: 1d
+talk:
+  - ask: "¿Qué buscas?"
+    say: ["&7Fragmentos de cerámica. Cada día me faltan tres distintos para completar una vasija."]
+  - ask: "¿Dónde los encuentro?"
+    say: ["&7En la arena y la grava sospechosas: templos del desierto, ruinas y pozos. Con brocha, no con pala."]
+  - ask: "¿Quién hizo estas vasijas?"
+    say: ["&7Alguien con mucho tiempo y muy pocas tapas.", "&7Si lo supiera, {player}, ya estaría en casa."]
+body: "villager:mason"
+spawn:
+  type: BIOME
+  biomes: [desert, badlands, eroded_badlands, wooded_badlands]
+  rarity: uncommon

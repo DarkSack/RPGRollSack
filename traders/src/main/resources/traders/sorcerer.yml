@@ -1,0 +1,27 @@
+id: sorcerer
+display-name: "&5Hechicero del candil"
+icon: minecraft:enchanted_book
+category: oficio
+level: 1
+dialogue:
+  greet: ["&7La noche es buena para leer, {player}. Y para no ser leído.", "&7Baja la voz. Los libros escuchan."]
+stock:
+  scope: PLAYER
+  restock: { every: 1d }
+trades: [sorcerer_experience, sorcerer_mending, sorcerer_lapis, sorcerer_amethyst, sorcerer_pearl]
+rotation:
+  pool: [sorcerer_sharpness, sorcerer_efficiency, sorcerer_unbreaking, sorcerer_protection, sorcerer_looting]
+  show: 2
+  every: 1d
+talk:
+  - ask: "¿Por qué solo vienes de noche?"
+    say: ["&7De día las letras se quedan quietas, y así no hay quien las entienda."]
+  - ask: "¿Tienes algo mejor?"
+    say: ["&7Hay un libro que arregla lo que se rompe. Te lo enseñaré cuando me fíe de ti, {player}."]
+  - ask: "¿Para qué quieres perlas?"
+    say: ["&7Para volver a casa antes de que amanezca.", "&7Se me caen. Y donde caen, aparezco yo."]
+body: "villager:librarian"
+spawn:
+  type: WANDERING
+  hours: "18:00-06:00"
+  rarity: rare

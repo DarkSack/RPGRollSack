@@ -93,7 +93,7 @@ class AdminMenusTest {
     void theListShowsEveryoneAndOpensThem() {
         screen.services.editor().enable("farmer", false);
         screen.open(() -> new AdminMenu(screen.player, screen.services, 0));
-        assertEquals(6, listed());
+        assertEquals(screen.shop.registry.all().size(), listed());
         assertShows(screen.at(slotOf("[id, farmer]")), "editor.switched_off");
         assertShows(screen.at(slotOf("[id, blacksmith]")), "editor.switched_on");
         screen.click(slotOf("[id, farmer]"));
@@ -178,10 +178,12 @@ class AdminMenusTest {
         assertInstanceOf(AdminTradesMenu.class, screen.current());
         assertEquals(5, listed(), "el suyo y los de la rotación");
         screen.click(AdminTradesMenu.ADD);
-        assertEquals(20 - 5, listed());
+        assertEquals(PagedMenu.PAGE, listed(), "hay para más de una página");
+        assertTrue(screen.shown.values().stream().noneMatch(s -> s.contains("[id, farmer_wheat]")));
         screen.click(slotOf("[id, blacksmith_pickaxe]"));
         assertEquals(List.of("farmer_wheat", "blacksmith_pickaxe"), trader("farmer").tradeIds());
-        assertEquals(20 - 6, listed(), "se queda para añadir más");
+        assertInstanceOf(AdminTradesMenu.class, screen.current(), "se queda para añadir más");
+        assertTrue(screen.shown.values().stream().noneMatch(s -> s.contains("[id, blacksmith_pickaxe]")));
         screen.click(AdminTradesMenu.ADD);
         screen.click(slotOf("[id, blacksmith_pickaxe]"));
         assertInstanceOf(AdminTradeMenu.class, screen.current());

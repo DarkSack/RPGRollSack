@@ -1,0 +1,11 @@
+id: hunter_gunpowder
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:gunpowder
+    amount: 32
+max-uses: 4
+rarity: common
+price:
+  base: 35
+  min: 17.3
+  max: 48

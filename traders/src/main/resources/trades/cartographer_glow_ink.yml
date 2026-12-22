@@ -1,0 +1,11 @@
+id: cartographer_glow_ink
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:glow_ink_sac
+    amount: 16
+max-uses: 4
+rarity: common
+price:
+  base: 23
+  min: 11.5
+  max: 32

@@ -1,0 +1,11 @@
+id: cook_pumpkin
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:pumpkin
+    amount: 16
+max-uses: 4
+rarity: common
+price:
+  base: 17.3
+  min: 8.6
+  max: 24

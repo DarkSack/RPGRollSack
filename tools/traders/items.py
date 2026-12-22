@@ -200,6 +200,21 @@ def license(d):
     d.point([(10, 9), (9, 10)], fill=BRASS_LIGHT)
 
 
+def whistle(d):
+    """Silbato de hueso con anilla y cordón rojo."""
+    d.line([(11, 1), (14, 4)], fill=RED)
+    d.line([(14, 5), (13, 8)], fill=RED_DARK)
+    d.arc([8, 1, 12, 5], 0, 360, fill=BRASS)
+    d.point((9, 2), fill=BRASS_LIGHT)
+    d.polygon([(1, 5), (10, 5), (13, 8), (13, 11), (10, 14), (7, 14), (4, 11), (4, 9), (1, 9)], fill=CREAM, outline=INK)
+    d.line([(2, 6), (9, 6)], fill=(255, 250, 230))
+    d.line([(8, 13), (10, 13)], fill=CREAM_DARK)
+    d.line([(12, 9), (12, 11)], fill=CREAM_DARK)
+    d.rectangle([5, 5, 6, 7], fill=INK)
+    d.ellipse([7, 8, 11, 12], fill=CREAM_DARK, outline=(150, 112, 80))
+    d.point((9, 10), fill=INK)
+
+
 ITEMS = {
     'moneda_cobre': coin((250, 178, 130), (212, 118, 76), (156, 74, 48), (88, 38, 30)),
     'moneda_plata': coin((250, 252, 255), (196, 204, 214), (138, 148, 164), (66, 72, 88)),
@@ -211,6 +226,9 @@ ITEMS = {
     'catalogo': book,
     'tablero_campo': notice_board((104, 168, 66), (40, 78, 36), (168, 216, 104)),
     'tablero_mina': notice_board((118, 124, 138), (52, 54, 66), (176, 184, 196)),
+    'tablero_cocina': notice_board((226, 132, 52), (122, 62, 28), (252, 190, 110)),
+    'tablero_caza': notice_board((166, 58, 50), (78, 26, 32), (222, 112, 92)),
+    'silbato': whistle,
     'campamento': camp,
     'puesto_comercial': stand,
     'licencia': license,

@@ -1,0 +1,11 @@
+id: cook_egg
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:egg
+    amount: 16
+max-uses: 4
+rarity: common
+price:
+  base: 5.8
+  min: 2.9
+  max: 8

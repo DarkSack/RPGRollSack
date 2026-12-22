@@ -5,8 +5,10 @@ import com.sack.rpgroll.traders.item.ItemFactory;
 import com.sack.rpgroll.traders.item.OwnItems;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.potion.PotionType;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -20,6 +22,13 @@ public final class FakeItems {
         return new ItemFactory((ref, amount) -> {
             if (ref.type().equals("traders")) {
                 return ref.id().equals("no_existe") ? Optional.empty() : Optional.of(Stacks.own(Material.PAPER, ref.id(), amount));
+            }
+            if (ref.type().endsWith("potion")) { // las de verdad se miran en VanillaVariantsTest
+                return Arrays.stream(PotionType.values()).filter(p -> p.name().equalsIgnoreCase(ref.id())).findFirst()
+                        .map(p -> Stacks.plain(Material.valueOf(ref.type().toUpperCase(Locale.ROOT)), amount));
+            }
+            if (ref.type().equals("book")) {
+                return Optional.of(Stacks.plain(Material.ENCHANTED_BOOK, amount));
             }
             if (!ref.type().equals("minecraft")) {
                 return Optional.empty();

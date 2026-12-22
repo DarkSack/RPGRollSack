@@ -1,0 +1,11 @@
+id: cartographer_merchant_compass
+direction: SELL_TO_PLAYER
+result:
+  - item: "traders:mapa"
+    amount: 1
+max-uses: 2
+rarity: uncommon
+price:
+  base: 60
+  min: 37
+  max: 120

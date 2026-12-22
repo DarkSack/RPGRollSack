@@ -1,0 +1,11 @@
+id: cartographer_compass
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:compass
+    amount: 1
+max-uses: 4
+rarity: common
+price:
+  base: 40
+  min: 25
+  max: 81

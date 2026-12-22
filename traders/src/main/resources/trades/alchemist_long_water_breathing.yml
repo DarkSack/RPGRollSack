@@ -1,0 +1,11 @@
+id: alchemist_long_water_breathing
+direction: SELL_TO_PLAYER
+result:
+  - item: "potion:long_water_breathing"
+    amount: 1
+max-uses: 4
+rarity: common
+price:
+  base: 45
+  min: 28
+  max: 90

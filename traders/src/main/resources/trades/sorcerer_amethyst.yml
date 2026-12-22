@@ -1,0 +1,11 @@
+id: sorcerer_amethyst
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:amethyst_shard
+    amount: 16
+max-uses: 4
+rarity: common
+price:
+  base: 17.3
+  min: 8.6
+  max: 24

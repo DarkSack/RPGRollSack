@@ -1,0 +1,12 @@
+id: sorcerer_mending
+direction: SELL_TO_PLAYER
+result:
+  - item: "book:mending/1"
+    amount: 1
+max-uses: 1
+rarity: epic
+requires: { reputation: respected }
+price:
+  base: 3150
+  min: 1925
+  max: 6300

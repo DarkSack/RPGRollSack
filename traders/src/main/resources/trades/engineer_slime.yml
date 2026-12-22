@@ -1,0 +1,11 @@
+id: engineer_slime
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:slime_ball
+    amount: 16
+max-uses: 4
+rarity: common
+price:
+  base: 29
+  min: 14.4
+  max: 40

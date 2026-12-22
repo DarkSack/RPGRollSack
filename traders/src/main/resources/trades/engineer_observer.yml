@@ -1,0 +1,11 @@
+id: engineer_observer
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:observer
+    amount: 8
+max-uses: 4
+rarity: common
+price:
+  base: 86
+  min: 53
+  max: 173

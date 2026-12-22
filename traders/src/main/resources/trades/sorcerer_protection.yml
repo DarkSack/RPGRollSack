@@ -1,0 +1,11 @@
+id: sorcerer_protection
+direction: SELL_TO_PLAYER
+result:
+  - item: "book:protection/4"
+    amount: 1
+max-uses: 1
+rarity: rare
+price:
+  base: 900
+  min: 550
+  max: 1800

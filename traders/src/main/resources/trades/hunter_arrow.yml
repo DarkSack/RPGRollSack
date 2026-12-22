@@ -1,0 +1,11 @@
+id: hunter_arrow
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:arrow
+    amount: 64
+max-uses: 4
+rarity: common
+price:
+  base: 47
+  min: 29
+  max: 94

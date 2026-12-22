@@ -1,0 +1,11 @@
+id: cook_apple
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:apple
+    amount: 16
+max-uses: 4
+rarity: common
+price:
+  base: 11.5
+  min: 5.8
+  max: 16

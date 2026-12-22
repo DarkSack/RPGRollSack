@@ -1,0 +1,11 @@
+id: sorcerer_efficiency
+direction: SELL_TO_PLAYER
+result:
+  - item: "book:efficiency/5"
+    amount: 1
+max-uses: 1
+rarity: rare
+price:
+  base: 720
+  min: 440
+  max: 1440

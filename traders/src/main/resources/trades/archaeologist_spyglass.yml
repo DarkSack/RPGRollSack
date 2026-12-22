@@ -1,0 +1,11 @@
+id: archaeologist_spyglass
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:spyglass
+    amount: 1
+max-uses: 4
+rarity: common
+price:
+  base: 18
+  min: 11
+  max: 36

@@ -1,0 +1,26 @@
+id: armorer
+display-name: "&7Armero del remache"
+icon: minecraft:iron_chestplate
+category: oficio
+level: 1
+dialogue:
+  greet: ["&7Pasa, {player}. Lo que llevas puesto no aguanta dos flechas.", "&7Golpea aquí. Más fuerte. ¿Ves? Ni una marca."]
+stock:
+  scope: PLAYER
+  restock: { every: 1d }
+trades: [armorer_helmet, armorer_chestplate, armorer_leggings, armorer_boots, armorer_shield, armorer_leather,
+  armorer_rabbit_hide, armorer_scute]
+rotation:
+  pool: [armorer_trim_coast, armorer_trim_sentry, armorer_trim_dune]
+  show: 1
+  every: 1d
+talk:
+  - ask: "¿Qué pieles compras?"
+    say: ["&7Cuero, piel de conejo y escamas de tortuga. Limpias, {player}, que luego huele el taller."]
+  - ask: "¿Qué son esas plantillas?"
+    say: ["&7Dibujos para adornar armaduras. Solo las enseño a quien respeto, y cada día tengo una distinta."]
+  - ask: "¿Y armaduras de diamante?"
+    say: ["&7Trabajo el hierro. El diamante se rompe si le hablas mal.", "&7Si pudiera pagar el diamante, no estaría aquí remachando."]
+body: "villager:armorer"
+spawn:
+  type: PERMANENT

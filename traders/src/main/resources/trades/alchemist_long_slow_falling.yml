@@ -1,0 +1,11 @@
+id: alchemist_long_slow_falling
+direction: SELL_TO_PLAYER
+result:
+  - item: "potion:long_slow_falling"
+    amount: 1
+max-uses: 4
+rarity: common
+price:
+  base: 54
+  min: 33
+  max: 108

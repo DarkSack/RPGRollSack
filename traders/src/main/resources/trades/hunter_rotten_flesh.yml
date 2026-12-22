@@ -1,0 +1,11 @@
+id: hunter_rotten_flesh
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:rotten_flesh
+    amount: 64
+max-uses: 4
+rarity: common
+price:
+  base: 9.4
+  min: 4.7
+  max: 13

@@ -1,0 +1,11 @@
+id: cartographer_globe
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:globe_banner_pattern
+    amount: 1
+max-uses: 1
+rarity: uncommon
+price:
+  base: 200
+  min: 122
+  max: 400

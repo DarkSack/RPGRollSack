@@ -1,0 +1,12 @@
+id: armorer_trim_dune
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:dune_armor_trim_smithing_template
+    amount: 1
+max-uses: 1
+rarity: rare
+requires: { reputation: respected }
+price:
+  base: 600
+  min: 367
+  max: 1200

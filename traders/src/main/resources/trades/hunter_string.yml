@@ -1,0 +1,11 @@
+id: hunter_string
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:string
+    amount: 32
+max-uses: 4
+rarity: common
+price:
+  base: 14
+  min: 7
+  max: 19.5

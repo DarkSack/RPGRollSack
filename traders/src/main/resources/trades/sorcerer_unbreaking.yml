@@ -1,0 +1,11 @@
+id: sorcerer_unbreaking
+direction: SELL_TO_PLAYER
+result:
+  - item: "book:unbreaking/3"
+    amount: 1
+max-uses: 1
+rarity: rare
+price:
+  base: 810
+  min: 495
+  max: 1620

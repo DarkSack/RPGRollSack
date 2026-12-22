@@ -1,0 +1,11 @@
+id: fisher_cod
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:cod
+    amount: 16
+max-uses: 4
+rarity: common
+price:
+  base: 18
+  min: 9
+  max: 25

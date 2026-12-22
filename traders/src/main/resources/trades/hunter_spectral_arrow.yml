@@ -1,0 +1,11 @@
+id: hunter_spectral_arrow
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:spectral_arrow
+    amount: 16
+max-uses: 4
+rarity: common
+price:
+  base: 43
+  min: 26
+  max: 86

@@ -1,0 +1,11 @@
+id: armorer_scute
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:turtle_scute
+    amount: 4
+max-uses: 4
+rarity: common
+price:
+  base: 36
+  min: 18
+  max: 50
