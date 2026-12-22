@@ -5,7 +5,7 @@ api-version: "26.1.1"
 author: Sack
 description: Sistema de NPCs interactuables para RPGRoll
 depend: [RPGRoll-Lib]
-softdepend: [RPGRoll, RPGRoll-Quests]
+softdepend: [SackResourcePack, RPGRoll, RPGRoll-Quests]
 
 permissions:
   rpgrollnpcs.admin.*:
