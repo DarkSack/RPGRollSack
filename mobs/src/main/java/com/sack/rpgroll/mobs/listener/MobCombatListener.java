@@ -1,5 +1,6 @@
 package com.sack.rpgroll.mobs.listener;
 
+import com.sack.rpgroll.mobs.core.AIBehaviorDef;
 import com.sack.rpgroll.mobs.core.MobDefinition;
 import com.sack.rpgroll.mobs.core.MobManager;
 import com.sack.rpgroll.mobs.engine.ActiveMobState;
@@ -110,6 +111,17 @@ public class MobCombatListener implements Listener {
         if (state != null && state.attacking() && !(event.getDamager() instanceof Projectile)) {
             event.setCancelled(true);
             return;
+        }
+
+        long cooldown = definition.ai().meleeCooldownMillis();
+        if (state != null && cooldown != AIBehaviorDef.DEFAULT_MELEE_COOLDOWN
+                && !(event.getDamager() instanceof Projectile)) {
+            long now = System.currentTimeMillis();
+            if (!MeleePolicy.ready(state.lastMeleeMillis(), now, cooldown)) {
+                event.setCancelled(true);
+                return;
+            }
+            state.markMelee(now);
         }
 
         if (definition.stat("damage") <= 0) {

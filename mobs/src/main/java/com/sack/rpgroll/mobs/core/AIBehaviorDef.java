@@ -21,13 +21,16 @@ public record AIBehaviorDef(
         Boolean melee,
         long meleeCooldownMillis) {
 
+    /** Sin {@code melee-cooldown}: la criatura que ya muerde sola sigue a su ritmo. */
+    public static final long DEFAULT_MELEE_COOLDOWN = 1000;
+
     public AIBehaviorDef(List<String> goals, double aggroRange, double fleeHealthPercent, double moveSpeed,
             List<String> patrolPoints, String guardRegionId) {
-        this(goals, aggroRange, fleeHealthPercent, moveSpeed, patrolPoints, guardRegionId, null, 1000);
+        this(goals, aggroRange, fleeHealthPercent, moveSpeed, patrolPoints, guardRegionId, null, DEFAULT_MELEE_COOLDOWN);
     }
 
     public AIBehaviorDef {
-        meleeCooldownMillis = meleeCooldownMillis <= 0 ? 1000 : meleeCooldownMillis;
+        meleeCooldownMillis = meleeCooldownMillis <= 0 ? DEFAULT_MELEE_COOLDOWN : meleeCooldownMillis;
         goals = goals == null || goals.isEmpty() ? List.of("ATTACK_PLAYERS") : List.copyOf(goals);
         patrolPoints = patrolPoints == null ? List.of() : List.copyOf(patrolPoints);
         aggroRange = aggroRange <= 0 ? 16.0 : aggroRange;

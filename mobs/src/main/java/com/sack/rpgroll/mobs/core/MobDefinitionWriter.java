@@ -141,7 +141,7 @@ public class MobDefinitionWriter {
         if (ai.melee() != null) {
             config.set("ai.melee", ai.melee());
         }
-        if (ai.meleeCooldownMillis() != 1000) {
+        if (ai.meleeCooldownMillis() != AIBehaviorDef.DEFAULT_MELEE_COOLDOWN) {
             config.set("ai.melee-cooldown", duration(ai.meleeCooldownMillis()));
         }
 

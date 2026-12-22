@@ -157,6 +157,7 @@ public class MobsPlugin extends JavaPlugin {
 
         MobCombatListener combatListener = new MobCombatListener(engine, instanceService, mobManager, this);
         getServer().getPluginManager().registerEvents(combatListener, this);
+        getServer().getPluginManager().registerEvents(new com.sack.rpgroll.mobs.listener.ModeledHitListener(), this);
 
         NaturalSpawnListener spawnListener = new NaturalSpawnListener(mobManager, engine, regionManager);
         getServer().getPluginManager().registerEvents(spawnListener, this);
