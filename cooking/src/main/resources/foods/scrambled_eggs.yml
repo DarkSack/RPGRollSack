@@ -1,0 +1,14 @@
+scrambled_eggs:
+  name: {es: "Huevos revueltos", en: "Scrambled Eggs", pt_BR: "Ovos Mexidos"}
+  fallback: EGG
+  vessel: "rpgcooking:plate"
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "minecraft:egg", amount: 2}
+      - {item: "rpgcooking:butter"}
+      - {item: "rpgcooking:ground_pepper"}
+    milk: 1
+    amount: 1
+    duration_ticks: 240
+    utensil: spatula

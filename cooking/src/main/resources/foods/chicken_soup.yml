@@ -1,0 +1,14 @@
+chicken_soup:
+  name: {es: "Sopa de pollo", en: "Chicken Soup", pt_BR: "Sopa de Frango"}
+  fallback: RABBIT_STEW
+  vessel: "minecraft:bowl"
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:chicken_cut"}
+      - {item: "rpgcooking:chicken_stock"}
+      - {item: "rpgcooking:noodles"}
+      - {item: "rpgcooking:chopped_vegetables"}
+    amount: 2
+    duration_ticks: 600
+    utensil: ladle

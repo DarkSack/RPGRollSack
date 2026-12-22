@@ -1,0 +1,44 @@
+# Preparaciones de: fermentador. Las claves, en recipes/_reference_full.yml
+
+starter:
+  name: {es: "Masa madre", en: "Sourdough Starter", pt_BR: "Fermento Natural"}
+  fallback: HONEY_BOTTLE
+  vessel: "rpgcooking:jar"
+  recipe:
+    station: fermenter
+    ingredients:
+      - {item: "rpgcooking:flour"}
+      - {tag: fruit}
+    water: 1
+    amount: 2
+    duration_ticks: 4800
+
+proofed_dough:
+  name: {es: "Masa levada", en: "Proofed Dough", pt_BR: "Massa Fermentada"}
+  fallback: CLAY_BALL
+  recipe:
+    station: fermenter
+    ingredients:
+      - {item: "rpgcooking:bread_dough", amount: 2}
+    amount: 2
+    duration_ticks: 4800
+
+proofed_enriched:
+  name: {es: "Masa enriquecida levada", en: "Proofed Enriched Dough", pt_BR: "Massa Enriquecida Fermentada"}
+  fallback: CLAY_BALL
+  recipe:
+    station: fermenter
+    ingredients:
+      - {item: "rpgcooking:enriched_dough", amount: 2}
+    amount: 2
+    duration_ticks: 4800
+
+fermented_cocoa:
+  name: {es: "Cacao fermentado", en: "Fermented Cocoa", pt_BR: "Cacau Fermentado"}
+  fallback: COCOA_BEANS
+  recipe:
+    station: fermenter
+    ingredients:
+      - {item: "minecraft:cocoa_beans", amount: 3}
+    amount: 3
+    duration_ticks: 4800

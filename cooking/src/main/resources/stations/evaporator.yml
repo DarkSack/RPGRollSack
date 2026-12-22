@@ -1,0 +1,6 @@
+evaporator:
+  name: {es: "Pila de evaporación", en: "Evaporation Basin", pt_BR: "Tanque de Evaporação"}
+  fallback: CAULDRON
+  craft:
+    shape: ["S S", "SBS", "SSS"]
+    keys: {S: "minecraft:stone", B: "minecraft:bucket"}

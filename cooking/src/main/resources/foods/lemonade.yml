@@ -1,0 +1,13 @@
+lemonade:
+  name: {es: "Limonada", en: "Lemonade", pt_BR: "Limonada"}
+  fallback: HONEY_BOTTLE
+  kind: drink
+  vessel: "rpgcooking:glass"
+  recipe:
+    station: mixer
+    ingredients:
+      - {item: "rpgcooking:lemon", amount: 2}
+      - {item: "rpgcooking:refined_sugar"}
+    water: 2
+    amount: 2
+    duration_ticks: 120

@@ -1,0 +1,8 @@
+# Ítems, estaciones y fondos de menú de RPGRoll-Cooking, generados con tools/cooking/{iconos,estaciones,menus}.py.
+id: rpgroll-cooking
+name: rpgroll-cooking
+version: '0.1'
+author: 'RPGRoll'
+namespace: rpgroll_cooking
+priority: 25
+description: 'Cocina de RPGRoll-Cooking'

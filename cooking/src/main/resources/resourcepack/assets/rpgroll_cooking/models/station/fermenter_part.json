@@ -1,0 +1,155 @@
+{
+  "textures": {
+    "0": "rpgroll_cooking:item/station",
+    "particle": "rpgroll_cooking:item/station"
+  },
+  "elements": [
+    {
+      "from": [
+        3.5,
+        23,
+        4.5
+      ],
+      "to": [
+        5.5,
+        24.5,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.3125,
+            2.9375,
+            1.5625,
+            3.125
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            0.4375,
+            2.9375,
+            0.6875,
+            3.125
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.5625,
+            2.9375,
+            0.8125,
+            3.125
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            1.1875,
+            2.9375,
+            1.4375,
+            3.125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            0.4375,
+            2.5625,
+            0.6875,
+            2.8125
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            0.4375,
+            2.5625,
+            0.6875,
+            2.8125
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        -2,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    }
+  }
+}

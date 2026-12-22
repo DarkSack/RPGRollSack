@@ -1,0 +1,14 @@
+tomato_soup:
+  name: {es: "Sopa de tomate", en: "Tomato Soup", pt_BR: "Sopa de Tomate"}
+  fallback: BEETROOT_SOUP
+  vessel: "minecraft:bowl"
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:tomato_sauce"}
+      - {item: "rpgcooking:vegetable_stock"}
+      - {item: "rpgcooking:cream"}
+      - {item: "rpgcooking:basil"}
+    amount: 2
+    duration_ticks: 600
+    utensil: ladle

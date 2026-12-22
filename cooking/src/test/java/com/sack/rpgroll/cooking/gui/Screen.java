@@ -1,0 +1,187 @@
+package com.sack.rpgroll.cooking.gui;
+
+import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.cooking.item.Live;
+import com.sack.rpgroll.cooking.model.StationKind;
+import com.sack.rpgroll.cooking.plan.Bundled;
+import com.sack.rpgroll.cooking.station.Station;
+import com.sack.rpgroll.cooking.station.World;
+import com.sack.rpgroll.gui.InventoryGUI;
+import com.sack.rpgroll.gui.listener.GUIListener;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+import org.mockito.ArgumentMatchers;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Supplier;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
+
+/** Jugadores mirando los menús sin servidor: qué hay en cada casilla y qué pasa al pulsarla. */
+public final class Screen {
+
+    public final World world = new World();
+    /** Cada mensaje es su clave con sus datos: «station.time [seconds, 30]». */
+    public final LangManager lang = mock(LangManager.class, i -> i.getMethod().getReturnType() != Component.class ? null
+            : Component.text(i.getArgument(0) + (i.getRawArguments()[1] instanceof Object[] o && o.length > 0
+            ? " " + Arrays.toString(Arrays.stream(o).map(Screen::plain).toArray()) : "")));
+    public final PlayerInventory bag;
+    public final Player player;
+    public int reloads;
+    /** Lo que dirá la próxima recarga. */
+    public List<com.sack.rpgroll.cooking.registry.Problem> problems = List.of();
+    public final CookingServices services;
+    private final Map<Inventory, Map<Integer, String>> shown = new HashMap<>();
+    private long players = 10;
+
+    public Screen(ItemStack... carried) {
+        world.content = Bundled.get();
+        world.restart();
+        services = new CookingServices(world.service, lang, () -> "es", () -> {
+            reloads++;
+            return problems;
+        });
+        ItemStack[] slots = Arrays.copyOf(carried, 36);
+        bag = Live.inventory(slots);
+        player = player(bag);
+        CookingMenus.register("", false);
+    }
+
+    public Player player(PlayerInventory inventory) {
+        Player p = world.player(inventory);
+        when(p.getUniqueId()).thenReturn(new UUID(5, players++));
+        doAnswer(i -> {
+            GUIListener.unregisterGUI(p);
+            return null;
+        }).when(p).closeInventory();
+        GUIListener.unregisterGUI(p);
+        return p;
+    }
+
+    static Object plain(Object value) {
+        return value instanceof Component c ? PlainTextComponentSerializer.plainText().serialize(c) : value;
+    }
+
+    public void withServer(Runnable action) {
+        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class);
+             MockedStatic<MenuIcons> icons = mockStatic(MenuIcons.class, Mockito.CALLS_REAL_METHODS)) {
+            bukkit.when(() -> Bukkit.createInventory(ArgumentMatchers.<InventoryHolder>any(), anyInt(), any(Component.class)))
+                    .thenAnswer(i -> inventory());
+            icons.when(() -> MenuIcons.icon(any(), any(), any())).thenAnswer(i -> item(i.getArgument(0) + "", i.getArgument(1),
+                    i.getArgument(2)));
+            icons.when(() -> MenuIcons.named(any(), any(), any())).thenAnswer(i -> item(i.getArgument(0) + "", i.getArgument(1),
+                    i.getArgument(2)));
+            icons.when(() -> MenuIcons.withLore(any(), any())).thenAnswer(i -> item(i.getArgument(0) + "", null, i.getArgument(1)));
+            icons.when(() -> MenuIcons.glow(any())).thenAnswer(i -> item(i.getArgument(0) + " (brilla)", null, List.of()));
+            action.run();
+        }
+    }
+
+    private static ItemStack item(String base, Component name, List<Component> lore) {
+        ItemStack item = mock(ItemStack.class);
+        String text = base + (name == null ? "" : " " + plain(name)) + (lore.isEmpty() ? "" : " " + lore.stream().map(Screen::plain).toList());
+        when(item.toString()).thenReturn(text);
+        return item;
+    }
+
+    private Inventory inventory() {
+        Map<Integer, String> slots = new HashMap<>();
+        Inventory inventory = mock(Inventory.class, i -> {
+            if (i.getMethod().getName().equals("clear")) {
+                slots.clear();
+            } else if (i.getMethod().getName().equals("setItem")) {
+                slots.remove(i.<Integer>getArgument(0));
+                if (i.getArgument(1) != null) {
+                    slots.put(i.getArgument(0), i.getArgument(1).toString());
+                }
+            }
+            return Mockito.RETURNS_DEFAULTS.answer(i);
+        });
+        shown.put(inventory, slots);
+        return inventory;
+    }
+
+    public void open(Supplier<InventoryGUI> menu) {
+        withServer(() -> menu.get().open());
+    }
+
+    public Station openStation(StationKind kind) {
+        Station station = world.place(kind);
+        open(() -> new StationMenu(player, services, station));
+        return station;
+    }
+
+    public InventoryGUI current() {
+        return GUIListener.getActiveGUI(player);
+    }
+
+    public void click(int slot) {
+        click(slot, ClickType.LEFT);
+    }
+
+    public void click(int slot, ClickType type) {
+        InventoryClickEvent event = mock(InventoryClickEvent.class);
+        when(event.getClick()).thenReturn(type);
+        when(event.getRawSlot()).thenReturn(slot);
+        withServer(() -> current().handleClick(event));
+        Mockito.verify(event).setCancelled(true);
+    }
+
+    /** Clic en la mochila con el menú abierto. */
+    public void clickBag(int slot, ClickType type) {
+        InventoryClickEvent event = mock(InventoryClickEvent.class);
+        when(event.getClick()).thenReturn(type);
+        when(event.getSlot()).thenReturn(slot);
+        withServer(() -> current().handlePlayerInventoryClick(event));
+    }
+
+    public String at(int slot) {
+        return at(player, slot);
+    }
+
+    /** Lo que ve ese jugador en una casilla; vacío si no hay nada. */
+    public String at(Player who, int slot) {
+        InventoryGUI gui = GUIListener.getActiveGUI(who);
+        return gui == null ? "" : shown.get(gui.getInventory()).getOrDefault(slot, "");
+    }
+
+    /** Las casillas ocupadas de ese tramo, en orden. */
+    public List<String> between(int from, int to) {
+        List<String> out = new ArrayList<>();
+        for (int i = from; i <= to; i++) {
+            if (!at(i).isEmpty()) {
+                out.add(at(i));
+            }
+        }
+        return out;
+    }
+
+    public int slotOf(String text) {
+        for (int i = 0; i < 54; i++) {
+            if (at(i).contains(text)) {
+                return i;
+            }
+        }
+        throw new AssertionError(text + " no está: " + between(0, 53));
+    }
+}

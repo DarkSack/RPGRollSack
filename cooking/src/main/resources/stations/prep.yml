@@ -1,0 +1,6 @@
+prep:
+  name: {es: "Mesa de preparación", en: "Preparation Table", pt_BR: "Mesa de Preparo"}
+  fallback: CRAFTING_TABLE
+  craft:
+    shape: ["NNN", "WWW", "W W"]
+    keys: {N: "minecraft:red_carpet", W: "minecraft:oak_planks"}

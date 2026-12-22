@@ -1,0 +1,6 @@
+grill:
+  name: {es: "Parrilla", en: "Grill", pt_BR: "Grelha"}
+  fallback: IRON_BARS
+  craft:
+    shape: ["RRR", "BKB", "BBB"]
+    keys: {R: "minecraft:iron_bars", B: "minecraft:bricks", K: "minecraft:charcoal"}

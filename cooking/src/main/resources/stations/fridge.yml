@@ -1,0 +1,6 @@
+fridge:
+  name: {es: "Refrigerador", en: "Refrigerator", pt_BR: "Geladeira"}
+  fallback: IRON_BLOCK
+  craft:
+    shape: ["III", "IPI", "IRI"]
+    keys: {I: "minecraft:iron_ingot", P: "minecraft:packed_ice", R: "minecraft:redstone"}

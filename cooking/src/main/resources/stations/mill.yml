@@ -1,0 +1,6 @@
+mill:
+  name: {es: "Molino", en: "Mill", pt_BR: "Moinho"}
+  fallback: GRINDSTONE
+  craft:
+    shape: [" T ", "SSS", "WWW"]
+    keys: {T: "minecraft:stick", S: "minecraft:smooth_stone", W: "minecraft:stone"}

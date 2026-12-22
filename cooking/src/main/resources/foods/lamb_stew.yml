@@ -1,0 +1,15 @@
+lamb_stew:
+  name: {es: "Estofado de cordero", en: "Lamb Stew", pt_BR: "Ensopado de Cordeiro"}
+  fallback: RABBIT_STEW
+  vessel: "minecraft:bowl"
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "minecraft:mutton", amount: 2}
+      - {item: "rpgcooking:beef_stock"}
+      - {item: "rpgcooking:chopped_vegetables"}
+      - {item: "rpgcooking:dried_herbs"}
+      - {item: "rpgcooking:minced_garlic"}
+    amount: 3
+    duration_ticks: 600
+    utensil: ladle

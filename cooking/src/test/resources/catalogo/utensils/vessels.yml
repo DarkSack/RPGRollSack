@@ -1,0 +1,5 @@
+jar: {kind: vessel}
+plate: {kind: vessel}
+cup: {kind: vessel}
+glass: {kind: vessel}
+tray_large: {kind: vessel}

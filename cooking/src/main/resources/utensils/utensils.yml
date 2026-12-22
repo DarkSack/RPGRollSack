@@ -1,0 +1,105 @@
+# speed divide el tiempo de la receta; durability son los usos. Una receta pide el tipo de «utensil», de cualquier material.
+
+knife_stone:
+  name: {es: "Cuchillo de piedra", en: "Stone Knife", pt_BR: "Faca de Pedra"}
+  fallback: STONE_SWORD
+  utensil: knife
+  durability: 96
+  speed: 1
+  craft:
+    shape: [" M", "T "]
+    keys: {M: "minecraft:cobblestone", T: "minecraft:stick"}
+
+knife_copper:
+  name: {es: "Cuchillo de cobre", en: "Copper Knife", pt_BR: "Faca de Cobre"}
+  fallback: COPPER_SWORD
+  utensil: knife
+  durability: 160
+  speed: 1.1
+  craft:
+    shape: [" M", "T "]
+    keys: {M: "minecraft:copper_ingot", T: "minecraft:stick"}
+
+knife_iron:
+  name: {es: "Cuchillo de hierro", en: "Iron Knife", pt_BR: "Faca de Ferro"}
+  fallback: IRON_SWORD
+  utensil: knife
+  durability: 250
+  speed: 1.2
+  craft:
+    shape: [" M", "T "]
+    keys: {M: "minecraft:iron_ingot", T: "minecraft:stick"}
+
+knife_diamond:
+  name: {es: "Cuchillo de diamante", en: "Diamond Knife", pt_BR: "Faca de Diamante"}
+  fallback: DIAMOND_SWORD
+  utensil: knife
+  durability: 900
+  speed: 1.35
+  craft:
+    shape: [" M", "T "]
+    keys: {M: "minecraft:diamond", T: "minecraft:stick"}
+
+knife_netherite:
+  name: {es: "Cuchillo de netherita", en: "Netherite Knife", pt_BR: "Faca de Netherita"}
+  fallback: NETHERITE_SWORD
+  utensil: knife
+  durability: 1600
+  speed: 1.5
+  craft:
+    shape: [" M", "T "]
+    keys: {M: "minecraft:netherite_ingot", T: "minecraft:stick"}
+
+ladle:
+  name: {es: "Cucharón", en: "Ladle", pt_BR: "Concha"}
+  fallback: IRON_SHOVEL
+  utensil: ladle
+  durability: 200
+  craft:
+    shape: ["  T", " T ", "C  "]
+    keys: {T: "minecraft:stick", C: "minecraft:copper_ingot"}
+
+spatula:
+  name: {es: "Espátula", en: "Spatula", pt_BR: "Espátula"}
+  fallback: IRON_SHOVEL
+  utensil: spatula
+  durability: 200
+  craft:
+    shape: ["  T", " I ", "I  "]
+    keys: {T: "minecraft:stick", I: "minecraft:iron_ingot"}
+
+roller:
+  name: {es: "Rodillo", en: "Rolling Pin", pt_BR: "Rolo de Massa"}
+  fallback: STICK
+  utensil: roller
+  durability: 200
+  craft:
+    shape: ["  T", " W ", "T  "]
+    keys: {T: "minecraft:stick", W: "minecraft:oak_planks"}
+
+mold:
+  name: {es: "Molde", en: "Mold", pt_BR: "Forma"}
+  fallback: BUCKET
+  utensil: mold
+  durability: 200
+  craft:
+    shape: ["C C", "CCC"]
+    keys: {C: "minecraft:copper_ingot"}
+
+tray:
+  name: {es: "Bandeja", en: "Baking Tray", pt_BR: "Assadeira"}
+  fallback: LIGHT_WEIGHTED_PRESSURE_PLATE
+  utensil: tray
+  durability: 200
+  craft:
+    shape: ["I I", "III"]
+    keys: {I: "minecraft:iron_ingot"}
+
+skewer:
+  name: {es: "Brocheta", en: "Skewer", pt_BR: "Espeto"}
+  fallback: ARROW
+  utensil: skewer
+  durability: 200
+  craft:
+    shape: ["  N", " T ", "T  "]
+    keys: {N: "minecraft:iron_nugget", T: "minecraft:stick"}

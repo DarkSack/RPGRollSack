@@ -1,0 +1,6 @@
+rack:
+  name: {es: "Secadero", en: "Drying Rack", pt_BR: "Secador"}
+  fallback: LADDER
+  craft:
+    shape: ["TTT", "SSS", "W W"]
+    keys: {T: "minecraft:stick", S: "minecraft:string", W: "minecraft:oak_planks"}

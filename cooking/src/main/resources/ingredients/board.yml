@@ -1,0 +1,90 @@
+# Preparaciones de: tabla de cortar. Las claves, en recipes/_reference_full.yml
+
+bread_slice:
+  name: {es: "Rebanada de pan", en: "Bread Slice", pt_BR: "Fatia de Pão"}
+  fallback: BREAD
+  recipe:
+    station: board
+    ingredients:
+      - {item: "rpgcooking:loaf"}
+    amount: 4
+    duration_ticks: 60
+    utensil: knife
+
+corn_kernels:
+  name: {es: "Granos de maíz", en: "Corn Kernels", pt_BR: "Grãos de Milho"}
+  fallback: PUMPKIN_SEEDS
+  recipe:
+    station: board
+    ingredients:
+      - {item: "rpgcooking:corn"}
+    amount: 3
+    duration_ticks: 60
+    utensil: knife
+    byproduct: {item: "rpgcooking:corn_husk", amount: 1}
+
+chopped_vegetables:
+  name: {es: "Vegetales cortados", en: "Chopped Vegetables", pt_BR: "Legumes Picados"}
+  fallback: CARROT
+  recipe:
+    station: board
+    ingredients:
+      - {tag: vegetable, amount: 2}
+    amount: 3
+    duration_ticks: 60
+    utensil: knife
+
+chopped_onion:
+  name: {es: "Cebolla picada", en: "Chopped Onion", pt_BR: "Cebola Picada"}
+  fallback: BEETROOT
+  recipe:
+    station: board
+    ingredients:
+      - {item: "rpgcooking:onion"}
+    amount: 2
+    duration_ticks: 60
+    utensil: knife
+
+minced_garlic:
+  name: {es: "Ajo picado", en: "Minced Garlic", pt_BR: "Alho Picado"}
+  fallback: GHAST_TEAR
+  recipe:
+    station: board
+    ingredients:
+      - {item: "rpgcooking:garlic"}
+    amount: 2
+    duration_ticks: 60
+    utensil: knife
+
+beef_fillet:
+  name: {es: "Filete de res", en: "Beef Fillet", pt_BR: "Filé de Carne"}
+  fallback: BEEF
+  recipe:
+    station: board
+    ingredients:
+      - {item: "minecraft:beef"}
+    amount: 2
+    duration_ticks: 60
+    utensil: knife
+
+chicken_cut:
+  name: {es: "Pollo troceado", en: "Diced Chicken", pt_BR: "Frango em Cubos"}
+  fallback: CHICKEN
+  recipe:
+    station: board
+    ingredients:
+      - {item: "minecraft:chicken"}
+    amount: 2
+    duration_ticks: 60
+    utensil: knife
+
+fish_fillet:
+  name: {es: "Filete de pescado", en: "Fish Fillet", pt_BR: "Filé de Peixe"}
+  fallback: COD
+  recipe:
+    station: board
+    ingredients:
+      - {tag: fish}
+    amount: 2
+    duration_ticks: 60
+    utensil: knife

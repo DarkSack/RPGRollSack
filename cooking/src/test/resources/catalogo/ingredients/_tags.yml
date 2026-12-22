@@ -1,0 +1,6 @@
+fruit: ['minecraft:apple', 'rpgcooking:strawberry', 'rpgcooking:grape', 'rpgcooking:orange', 'rpgcooking:pineapple']
+berry: ['rpgcooking:strawberry', 'minecraft:sweet_berries', 'minecraft:glow_berries']
+vegetable: ['rpgcooking:tomato', 'rpgcooking:zucchini', 'rpgcooking:eggplant', 'rpgcooking:bell_pepper', 'rpgcooking:spinach', 'rpgcooking:cabbage', 'rpgcooking:cucumber', 'minecraft:carrot', 'minecraft:beetroot', 'minecraft:pumpkin']
+mushroom: ['minecraft:brown_mushroom', 'rpgcooking:shiitake']
+fish: ['minecraft:cod', 'minecraft:salmon']
+stock: ['rpgcooking:vegetable_stock', 'rpgcooking:chicken_stock', 'rpgcooking:beef_stock', 'rpgcooking:seafood_stock']

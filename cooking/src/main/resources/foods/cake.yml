@@ -1,0 +1,14 @@
+cake:
+  name: {es: "Pastel", en: "Cake", pt_BR: "Bolo"}
+  fallback: CAKE
+  vessel: "rpgcooking:plate"
+  recipe:
+    station: prep
+    ingredients:
+      - {item: "rpgcooking:sponge", amount: 2}
+      - {item: "rpgcooking:whipped_cream", amount: 2}
+      - {item: "rpgcooking:fruit_jam"}
+      - {item: "rpgcooking:strawberry"}
+    amount: 1
+    duration_ticks: 80
+    utensil: spatula
