@@ -39,7 +39,7 @@ La fase 8 va en dos entregas; su plan, aprobado el 2026-12-21, es
 `MENUS`, su `ID` y su línea en `MenuArtTest`, que compara las casillas pintadas con las de Java. Vistos en
 el cliente 26.3: los diecinueve primeros, el 2026-12-21 (`QA-fase7.md`), y los tres del puesto, el 2026-12-22 (`QA-fase8.md`). Un
 icono que deba brillar no puede ser un cofre: el cliente no le dibuja el brillo. El cofre comercial es el barril de verdad: su
-fondo (`stall_chest`) va en el título, al abrirlo (`BlockListener.onOpen`), y falta verlo en el cliente.
+fondo (`stall_chest`) va en el título, al abrirlo (`BlockListener.onOpen`). Visto en el cliente el 2026-12-22.
 
 Que exista este archivo no es permiso para compilar ni subir nada.
 
@@ -200,6 +200,8 @@ docker stop traders-qa-maria
   facilidad: un solo servidor a la vez.
 - Los jars de Dungeons, Structures y Mobs de la tienda piden licencia en el banco. Los de desarrollo salen al compilar Traders con
   `-Prpgroll.dev=true`, en `<módulo>/build/libs`.
+- Un solo Minecraft de prueba a la vez (regla de Sack). `scripts/cofre080.ps1` enseña cómo usar el que esté abierto en su menú: espera a que
+  nadie toque la PC, se mueve con Tab e Intro mirando qué botón está marcado y lo deja en el menú principal.
 - `qa4.js limites` solo pasa una vez al día por base: los límites diarios y los `UNIQUE` se guardan.
 - `lib.js` `start()` espera un «Done» nuevo: llamarlo solo con el contenedor apagado.
 - Cada guion deja filas (reputación, demanda, buzón, comerciantes puestos) que hacen fallar al siguiente: vaciar esas tablas

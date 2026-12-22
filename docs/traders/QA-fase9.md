@@ -37,6 +37,7 @@ caído.
 | Comprar 64 picos con 3 en stock: entrega 3, cobra 9 hierros y avisa de que no quedan | PASS |
 | El comerciante de paso se va con la confirmación abierta: «Ese intercambio ya no se ofrece», y no cobra | PASS |
 | Morir con la confirmación abierta: se cierra y no cobra | PASS |
+| El cofre comercial, abierto con su fondo: título, casillas y cosas en su sitio (jar de `5713f012`) | PASS |
 
 ## Regresión de las fases anteriores
 
@@ -64,6 +65,8 @@ antes, no vuelve a pasar. Causa sin aclarar.
 
 ## Se queda así
 
+- Entre poner el jar y `/srp publish`, quien lleve un paquete viejo ve «▯» delante del nombre del cofre comercial. Los demás menús no: la
+  Lib lo comprueba, pero no lo ofrece fuera de ella.
 - Dentro de un terreno ajeno, GriefPrevention escribe su «no tienes permiso» al abrir un puesto, aunque la tienda se abre y vende.
 - Los tiempos de `spawn.yml` piden reiniciar, como antes.
 
