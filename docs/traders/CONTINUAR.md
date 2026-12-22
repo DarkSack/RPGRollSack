@@ -1,6 +1,6 @@
 # RPGRoll-Traders: cómo retomar el trabajo
 
-Punto de entrada para una sesión nueva. Actualizado el 2026-12-21. Si algo de aquí no cuadra con `git log`, manda git.
+Punto de entrada para una sesión nueva. Actualizado el 2026-12-22. Si algo de aquí no cuadra con `git log`, manda git.
 
 ## Dónde está
 
@@ -13,7 +13,7 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-21. Si algo de a
 | 6, contratos y tableros | 0.5.0 | Hecha, en `main` y GitHub (`a77d7c33`; arreglos del cliente, `4f36f754`); banco y cliente bien (`docs/traders/QA-fase6.md`) |
 | 7, objetos, modelos y menús | 0.6.0 y 0.6.1 | Hecha, en `main` y GitHub (`236a7447`); banco y cliente bien (`docs/traders/QA-fase7.md`) |
 | 8, integraciones | 0.7.0 | Hecha, en `main` y GitHub; banco bien (`docs/traders/QA-fase8.md`), sin cliente |
-| 8, puestos de jugador | 0.7.1 | Programada en commits locales de la rama; falta el banco |
+| 8, puestos de jugador | 0.7.1 | Hecha en commits locales de la rama; banco bien (`docs/traders/QA-fase8.md`), sin cliente ni push |
 | 9 | 1.0 | Solo en la spec (§17) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
@@ -24,9 +24,9 @@ La fase 8 va en dos entregas; su plan, aprobado el 2026-12-21, es
 `docs/superpowers/plans/2026-12-21-traders-fase8-integraciones-puestos.md`. No toca ningún otro módulo.
 
 - **0.7.0, integraciones (tareas 1 a 7):** hecha y probada en el banco, en SQLite y MariaDB.
-- **0.7.1, puestos de jugador (tareas 8 a 11):** programada; queda la 11 (jar de desarrollo y banco). Trae el puesto comercial, el
-  cofre comercial y la licencia, y tres menús. Sack ya dio el OK a su jar de desarrollo y su banco; faltan el del cliente, el del
-  push y el de unirla.
+- **0.7.1, puestos de jugador (tareas 8 a 11):** hecha y probada en el banco, en SQLite y MariaDB. Trae el puesto comercial, el cofre
+  comercial y la licencia, y tres menús. Faltan, cada uno con su OK de Sack: verla con el cliente, el push y unirla a `main`.
+- Después, la fase 9 (1.0): solo está en la spec (§17) y necesita su plan.
 
 **Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Están todas las de la spec (§11.3). Detalles por pulir: final de
 `QA-fase4.md`.
@@ -174,6 +174,8 @@ docker stop traders-qa-maria
 - `scripts/tanda6.sh` es la tanda completa; empieza con MariaDB, Quests puesto y `qa6.js pon` hecho. Antes de `qa5.js gana`
   hay que vaciar `reputation`, o la jugadora no empieza de cero.
 - `scripts/tanda8a.sh` y `scripts/tanda8b.sh` son las tandas de la 0.7.0: la segunda repite las fases anteriores en las dos bases.
+- `scripts/qa9.js` prueba los puestos. `scripts/tanda9.sh [maria]` es su tanda y `scripts/tanda9b.sh`, la regresión de la 0.7.1 en las
+  dos bases (termina con MariaDB como configuración activa).
 - `qa4.js limites` solo pasa una vez al día por base: los límites diarios y los `UNIQUE` se guardan.
 - `lib.js` `start()` espera un «Done» nuevo: llamarlo solo con el contenedor apagado.
 - Cada guion deja filas (reputación, demanda, buzón, comerciantes puestos) que hacen fallar al siguiente: vaciar esas tablas

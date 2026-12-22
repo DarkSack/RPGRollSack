@@ -51,3 +51,59 @@ quedó nada en ninguna, ni aldeano ni piezas. El guion ya solo cuenta lo suyo.
 - Con un cliente de verdad: la 0.7.0 no cambia ningún menú.
 - El banco usó un jar anterior a unir `main`: Lib 1.1.16, Dungeons 1.4.1, Structures 1.3.7, Quests 1.1.13 y NPCs 1.1.11 solo han pasado las pruebas
   unitarias con Traders.
+
+# RPGRoll-Traders 0.7.1 — pruebas de la fase 8 (puestos de jugador)
+
+2026-12-22. Mismo banco, ya con `main` unido: RPGRoll-Lib 1.1.16, Economy 1.1.10, Quests 1.1.13 y NPCs 1.1.11; el resto, como en la
+0.7.0. Jar de desarrollo de `0fba21cd`. 979 pruebas unitarias del módulo y 5597 de todo el repositorio, 0 fallos. Guion: `qa9.js`.
+
+| Qué | SQLite | MariaDB |
+|---|---|---|
+| Subida desde la 0.7.0: la base pasa de la v5 a la v6 y conserva las siete tablas comprobadas | PASS | PASS |
+| Con el `config.yml` de antes, sin `stalls:`, valen los valores de fábrica | PASS | PASS |
+| Poner: sin licencia no; con ella sí, y no se gasta; el tercero no | PASS | PASS |
+| Elegir tienda: sale un comerciante con su nombre; pulsarlo o pulsar el puesto abre lo mismo | PASS | PASS |
+| Comprar 8: cobra lo que enseña, baja las existencias y paga a la dueña aunque no esté conectada | PASS | PASS |
+| Dos jugadores a la vez por la última unidad: la tiene uno y paga uno | PASS | PASS |
+| El precio sube con la confirmación abierta: no cobra, ni con doble clic, y enseña el nuevo | PASS | PASS |
+| Cofre: solo pegado a un puesto propio y uno por puesto; pasa lo que la tienda vende y deja lo demás | PASS | PASS |
+| Cofre: una tolva mete y no saca; se para en `max-stock`, y al subirlo con `reload` sigue | PASS | PASS |
+| Otro jugador no rompe el puesto ni el cofre, no abre el cofre, y su puesto al lado no se lo queda; TNT tampoco los rompe | PASS | PASS |
+| Chunk descargado y vuelto a cargar, reinicio y servidor matado: un solo comerciante por puesto | PASS | PASS |
+| Recoger: antes hay que quitar el cofre, que suelta lo de dentro y a sí mismo una sola vez | PASS (1) | PASS |
+| Bloque borrado por orden (como WorldEdit): se van el puesto y su comerciante | PASS | PASS |
+| Sin Economy: arranca, no vende, no deja poner puestos y conserva la tienda elegida | PASS | PASS |
+| Tienda borrada: el puesto deja de vender y la olvida | PASS | PASS |
+| La herrera vende la licencia desde «Respetado»; las dos recetas existen | PASS | PASS |
+
+(1) En SQLite se vieron salir el contenido y el cofre, pero el guion no contaba bien lo que caía al suelo. El recuento exacto es el de
+MariaDB.
+
+Regresión con la 0.7.1:
+
+| Guion | Base | Resultado |
+|---|---|---|
+| `qa8.js` (0.7.0) | MariaDB | 43 y 8 comprobaciones, 0 fallos |
+| `qa7.js` (fase 7) | SQLite y MariaDB | 104 y 54 comprobaciones; 2 FAIL del banco en SQLite (2) |
+| `qa6.js` (fase 6) | SQLite | 79 comprobaciones; 2 FAIL del guion (3) |
+| `qa5.js` (fase 5) | MariaDB | 52 comprobaciones, 0 fallos |
+| `qa4.js` (fase 4) | SQLite | 47 comprobaciones; 2 FAIL del guion (3) |
+| `qa.js` (fase 2) y `qa3.js` (fase 3) | MariaDB | PASS |
+
+(2) Cuatro operaciones no están en el libro de Economy: son de los segundos antes de que `qa6.js` matara el servidor, ayer y hoy. Y la
+mesa automática contó un lingote de la pasada anterior: con el suelo limpio, en MariaDB, pasa.
+
+(3) Esperaban cinco comerciantes de fábrica y ahora son seis. Guiones corregidos.
+
+## Se queda así
+
+- Al negar la colocación de un puesto o un cofre, Paper escribe en la consola `POI data mismatch`: el barril es un puesto de trabajo de
+  aldeano. No estropea nada.
+- Si el servidor se cae, lo que el cofre pasó a la tienda desde el último guardado del chunk puede volver a estar en el cofre.
+- Economy solo deja crear una tienda por jugador desde su menú: con dos puestos, los dos enseñan la misma.
+
+## Sin probar
+
+- **Con un cliente de verdad:** los tres menús del puesto, los tres dibujos nuevos, el puesto y su comerciante.
+- Dungeons 1.4 y Structures 1.3.7: el banco sigue con 1.3.3 y 1.3.6.
+- Muchos puestos a la vez: no se midió el rendimiento.
