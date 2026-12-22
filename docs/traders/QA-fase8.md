@@ -7,7 +7,6 @@
 | Qué | SQLite | MariaDB |
 |---|---|---|
 | Subida de la 0.6.1: arranca sin errores e `integrations.yml` sale con sus 11 puentes | PASS | PASS |
-| Subida de la 0.6.1: no se pierde ni una fila | PASS | — |
 | Estación: el precio pasa de 100 a 200 y a 50; con la confirmación abierta avisa y no cobra | PASS | PASS |
 | Evento lanzado por Seasons: trae a sus dos feriantes, repetirlo no los duplica, `stop` y el final del plazo se los llevan | PASS | PASS |
 | `/rpgtraders event`: argumentos mal escritos, sin permiso y sin jugadores | PASS | PASS |
@@ -20,6 +19,8 @@
 | Los 11 puentes en `false`: arranca limpio y nada de lo suyo responde | PASS | — |
 | Sin Dungeons, Structures, Seasons, Quests, Guilds ni PlaceholderAPI: arranca limpio y se comercia | PASS | — |
 | Consola sin errores | PASS | PASS |
+
+La 0.7.0 no toca la base de datos: sigue en la v5, con el mismo código de guardado que la 0.6.1.
 
 Regresión de las fases anteriores con la 0.7.0:
 
@@ -48,5 +49,5 @@ quedó nada en ninguna, ni aldeano ni piezas. El guion ya solo cuenta lo suyo.
 
 - **ItemsAdder, Oraxen y Nexo en el juego.** Son de pago y no los tenemos: están hechos contra su API publicada, con pruebas simuladas.
 - Con un cliente de verdad: la 0.7.0 no cambia ningún menú.
-- El banco usó un jar anterior a unir `main`: Lib 1.1.16, Dungeons 1.4.1, Structures 1.3.7 y Quests 1.1.12 solo han pasado las pruebas
+- El banco usó un jar anterior a unir `main`: Lib 1.1.16, Dungeons 1.4.1, Structures 1.3.7, Quests 1.1.13 y NPCs 1.1.11 solo han pasado las pruebas
   unitarias con Traders.
