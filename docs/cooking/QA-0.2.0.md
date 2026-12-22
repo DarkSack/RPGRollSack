@@ -14,6 +14,7 @@ Paper 26.1.2 con bots y Paper 26.3 con cliente.
 | Fruta: se recoge, sigue colgada y desaparece con su hoja | PASS |
 | Agua, cubo de agua, dos casos de pistón, dinamita y quitar la tierra | PASS, suelta lo suyo |
 | Agua: caía además un hilo | FAIL al principio; corregido y PASS |
+| Bloque de planta copiado o devuelto por WorldEdit, sin planta: agua, pistón, dinamita y rotura | PASS, se va sin hilo |
 | Piedra al lado y encima, un cerdo encima, tierra seca | PASS, sigue plantada |
 | Sembrar justo después de un `/fill` | FAIL al principio, no dejaba durante 5 s; corregido y PASS |
 | Reinicio con maíz a medias | PASS, conserva sus dos mitades y lo crecido |
