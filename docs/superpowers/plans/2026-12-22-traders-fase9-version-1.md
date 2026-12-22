@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Estado:** escrito el 2026-12-22, pendiente de que Sack lo apruebe. No hay código.
+**Estado:** aprobado por Sack el 2026-12-22. En marcha la 0.8.0 (tareas 1 a 5). Jar, banco y cliente piden otro OK.
 
 **Goal:** Traders sale a la venta como 1.0: los 20 comerciantes de la spec con su aspecto, precios que no dejan ganancia sin fin, lo que
 quedó sin probar en fases anteriores comprobado, y su documentación.
