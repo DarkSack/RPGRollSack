@@ -1,0 +1,11 @@
+id: wandering_peddler_glow_berries
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:glow_berries
+    amount: 16
+max-uses: 4
+rarity: common
+price:
+  base: 29
+  min: 17.6
+  max: 58

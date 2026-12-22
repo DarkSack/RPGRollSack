@@ -1,0 +1,11 @@
+id: dungeon_merchant_healing
+direction: SELL_TO_PLAYER
+result:
+  - item: "potion:strong_healing"
+    amount: 1
+max-uses: 4
+rarity: common
+price:
+  base: 72
+  min: 44
+  max: 144

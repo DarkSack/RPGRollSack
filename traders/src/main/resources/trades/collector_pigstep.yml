@@ -1,0 +1,11 @@
+id: collector_pigstep
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:music_disc_pigstep
+    amount: 1
+max-uses: 1
+rarity: rare
+price:
+  base: 400
+  min: 200
+  max: 556

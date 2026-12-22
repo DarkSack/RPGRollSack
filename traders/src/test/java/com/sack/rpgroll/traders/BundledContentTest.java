@@ -46,6 +46,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -212,6 +214,54 @@ class BundledContentTest {
                 .anyMatch(i -> i.ref().equals(whistle))));
         assertNull(ownItems().get("silbato").recipe());
         assertTrue(ownItems().values().stream().flatMap(d -> d.loot().stream()).noneMatch(l -> l.item().equals(whistle)));
+    }
+
+    @Test
+    void thereAreTwentyAndTheStallKeeper() {
+        Map<String, Long> kinds = new Shop().registry.traders().stream()
+                .collect(Collectors.groupingBy(TraderDef::category, Collectors.counting()));
+        assertEquals(Map.of("goblin", 3L, "oficio", 11L, "especial", 6L, "puesto", 1L), kinds);
+    }
+
+    @Test
+    void eachSeasonShowsTwoOffers() {
+        Shop shop = new Shop();
+        TraderVisit vendor = new TraderVisit(shop.registry.trader("season_vendor").orElseThrow(), null);
+        Customer who = new Customer(UUID.randomUUID(), 0, null);
+        Set<String> seen = new HashSet<>();
+        for (String season : List.of("spring", "summer", "autumn", "winter")) {
+            shop.season = Optional.of(season);
+            var offers = shop.engine(new FakeCurrency()).offers(who, vendor);
+            assertEquals(2, offers.size(), season);
+            offers.forEach(o -> assertTrue(seen.add(o.trade().id()), season + " repite " + o.trade().id()));
+        }
+        assertEquals(vendor.trader().tradeIds().size(), seen.size());
+    }
+
+    /** Las monedas del vacío y el silbato no se cambian por dinero, ni el vacío lo acepta. */
+    @Test
+    void theVoidDoesNotTouchMoney() {
+        Shop shop = new Shop();
+        Set<ItemRef> priceless = Set.of(ItemRef.parse("traders:moneda_vacio"), ItemRef.parse("traders:silbato"));
+        for (TradeDef t : shop.registry.trades()) {
+            assertTrue(t.price() == null || Stream.concat(t.costs().stream(), t.result().stream())
+                    .noneMatch(i -> priceless.contains(i.ref())), t.id());
+        }
+        assertTrue(all(shop, "void_trader").stream().allMatch(t -> t.price() == null));
+    }
+
+    /** Vender el sello cuesta amigos, y sigue abriendo el trato de los goblins. */
+    @Test
+    void sellingTheSealAngersTheGuild() {
+        Shop shop = new Shop();
+        ItemRef seal = ItemRef.parse("traders:sello_gremio");
+        assertEquals(seal, shop.registry.trade("cave_goblin_scrap").orElseThrow().requires().item());
+        List<TradeDef> buyers = shop.registry.trades().stream()
+                .filter(t -> t.costs().stream().anyMatch(c -> c.ref().equals(seal))).toList();
+        assertEquals(List.of("smuggler_seal"), buyers.stream().map(TradeDef::id).toList());
+        assertEquals(Map.of("gremio_subterraneo", -10.0), buyers.getFirst().reputation());
+        assertTrue(all(shop, "smuggler").stream().filter(t -> t.direction() == Direction.SELL_TO_PLAYER)
+                .allMatch(t -> t.reputation().equals(Map.of("blacksmith", -2.0))));
     }
 
     /** Con solo Minecraft, la Lib y una economía: nada sale roto y nadie se queda sin nada que ofrecer. */

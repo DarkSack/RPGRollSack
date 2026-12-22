@@ -1,0 +1,11 @@
+id: collector_wither_skull
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:wither_skeleton_skull
+    amount: 1
+max-uses: 1
+rarity: rare
+price:
+  base: 540
+  min: 270
+  max: 750

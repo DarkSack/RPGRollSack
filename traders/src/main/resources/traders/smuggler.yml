@@ -1,0 +1,23 @@
+id: smuggler
+display-name: "&8Contrabandista de la niebla"
+icon: minecraft:tnt
+category: especial
+level: 1
+dialogue:
+  greet: ["&7No me has visto, {player}. Y yo a ti tampoco.", "&7Rápido. Paga, coge y no mires atrás."]
+stock:
+  scope: PLAYER
+  restock: { every: 1d }
+trades: [smuggler_tnt, smuggler_pearl, smuggler_invisibility, smuggler_gunpowder, smuggler_seal]
+talk:
+  - ask: "¿Por qué es tan caro?"
+    say: ["&7Porque no pregunto para qué lo quieres."]
+  - ask: "¿La herrera sabe que estás aquí?"
+    say: ["&7Lo sabrá si me compras. Se entera de todo, y se lo toma mal."]
+  - ask: "¿Compras algo?"
+    say: ["&7El sello del gremio. Pago bien. El gremio se enfada mejor.", "&7Tu silencio. Pero ese no se paga, se agradece."]
+body: "villager:nitwit"
+spawn:
+  type: WANDERING
+  hours: "20:00-05:00"
+  rarity: rare

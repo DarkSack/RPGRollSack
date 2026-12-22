@@ -1,0 +1,26 @@
+# Necesita RPGRoll-Seasons: sin él no aparece.
+id: season_vendor
+display-name: "&eVendedor de temporada"
+icon: minecraft:sunflower
+category: especial
+level: 1
+dialogue:
+  greet: ["&7Todo a su tiempo, {player}. Y este es el tiempo de esto.", "&7Lo de la estación pasada ya no me queda. Lo de la próxima, tampoco."]
+stock:
+  scope: PLAYER
+  restock: { every: 1d }
+trades: [season_vendor_spring_cherry, season_vendor_spring_sunflower, season_vendor_summer_melon,
+  season_vendor_summer_fire_resistance, season_vendor_autumn_pumpkin_pie, season_vendor_autumn_sweet_berries,
+  season_vendor_winter_golden_carrot, season_vendor_winter_night_vision]
+talk:
+  - ask: "¿Qué vendes en cada estación?"
+    say: ["&7Flores en primavera, frescor en verano, dulces en otoño y luz en invierno."]
+  - ask: "¿Me guardas algo para la próxima?"
+    say: ["&7No. Si se guarda, ya no es de temporada."]
+  - ask: "¿Qué estación prefieres?"
+    say: ["&7La que viene, siempre.", "&7En la que más se compra, {player}."]
+body: "villager:farmer"
+spawn:
+  type: WANDERING
+  seasons: [spring, summer, autumn, winter]
+  rarity: uncommon

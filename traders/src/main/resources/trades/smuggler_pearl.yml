@@ -1,0 +1,13 @@
+# A la herrera le sienta mal que se le compre.
+id: smuggler_pearl
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:ender_pearl
+    amount: 16
+max-uses: 4
+rarity: common
+reputation: { blacksmith: -2 }
+price:
+  base: 312
+  min: 216
+  max: 480

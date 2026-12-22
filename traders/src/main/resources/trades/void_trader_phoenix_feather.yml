@@ -1,0 +1,13 @@
+# Necesita RPGRoll-Items: sin él no sale. Una vez por jugador: la tienda de Economy lo vende carísimo.
+id: void_trader_phoenix_feather
+direction: SELL_TO_PLAYER
+plugin: RPGRoll-Items
+costs:
+  - item: "traders:moneda_vacio"
+    amount: 25
+result:
+  - item: "item:phoenix_feather"
+    amount: 1
+max-uses: 1
+rarity: legendary
+kind: UNIQUE

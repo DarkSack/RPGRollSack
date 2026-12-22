@@ -1,0 +1,13 @@
+id: season_vendor_summer_fire_resistance
+direction: SELL_TO_PLAYER
+result:
+  - item: "potion:long_fire_resistance"
+    amount: 1
+max-uses: 4
+rarity: common
+kind: UNLOCKABLE
+requires: { season: summer }
+price:
+  base: 81
+  min: 50
+  max: 162

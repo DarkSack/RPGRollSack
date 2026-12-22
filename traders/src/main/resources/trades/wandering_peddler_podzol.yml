@@ -1,0 +1,11 @@
+id: wandering_peddler_podzol
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:podzol
+    amount: 32
+max-uses: 4
+rarity: common
+price:
+  base: 35
+  min: 21
+  max: 70

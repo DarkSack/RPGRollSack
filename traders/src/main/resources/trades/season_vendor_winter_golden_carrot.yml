@@ -1,0 +1,13 @@
+id: season_vendor_winter_golden_carrot
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:golden_carrot
+    amount: 16
+max-uses: 4
+rarity: common
+kind: UNLOCKABLE
+requires: { season: winter }
+price:
+  base: 173
+  min: 106
+  max: 346

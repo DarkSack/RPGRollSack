@@ -1,0 +1,13 @@
+id: season_vendor_autumn_sweet_berries
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:sweet_berries
+    amount: 32
+max-uses: 4
+rarity: common
+kind: UNLOCKABLE
+requires: { season: autumn }
+price:
+  base: 29
+  min: 17.6
+  max: 58

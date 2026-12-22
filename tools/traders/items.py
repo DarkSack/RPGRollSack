@@ -39,6 +39,20 @@ def coin(light, base, dark, outline):
     return draw
 
 
+def void_coin(d):
+    """Moneda oscura con un ojo del End y un borde partido."""
+    d.ellipse([2, 2, 13, 13], fill=(58, 34, 92), outline=(20, 10, 36))
+    d.arc([3, 3, 12, 12], 150, 290, fill=(168, 110, 224))
+    d.arc([3, 3, 12, 12], 330, 110, fill=(38, 20, 62))
+    d.polygon([(4, 8), (7, 5), (8, 5), (11, 8), (8, 10), (7, 10)], fill=(126, 226, 178), outline=(30, 92, 84))
+    d.rectangle([7, 6, 8, 9], fill=(20, 10, 36))
+    d.point((6, 6), fill=(224, 255, 236))
+    for x, y in ((13, 5), (12, 4), (13, 6)):
+        d.point((x, y), fill=(0, 0, 0, 0))
+    d.point((15, 3), fill=(168, 110, 224))
+    d.point((14, 2), fill=(58, 34, 92))
+
+
 def seal(d):
     """Lacre verde con un pico, en su cordón."""
     d.line([(5, 1), (7, 4)], fill=BRASS_DARK)
@@ -219,6 +233,7 @@ ITEMS = {
     'moneda_cobre': coin((250, 178, 130), (212, 118, 76), (156, 74, 48), (88, 38, 30)),
     'moneda_plata': coin((250, 252, 255), (196, 204, 214), (138, 148, 164), (66, 72, 88)),
     'moneda_oro': coin((255, 244, 160), (246, 200, 62), (202, 138, 36), (110, 66, 22)),
+    'moneda_vacio': void_coin,
     'sello_gremio': seal,
     'cupon': coupon,
     'mapa': compass,

@@ -1,0 +1,13 @@
+id: season_vendor_summer_melon
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:melon_slice
+    amount: 64
+max-uses: 4
+rarity: common
+kind: UNLOCKABLE
+requires: { season: summer }
+price:
+  base: 29
+  min: 17.6
+  max: 58

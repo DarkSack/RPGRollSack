@@ -1,0 +1,25 @@
+# Viene con /rpgtraders event <mundo> vacio [duración], a mano o desde un evento de RPGRoll-Seasons.
+id: void_trader
+display-name: "&5Mercader del vacío"
+icon: minecraft:ender_eye
+category: especial
+level: 1
+dialogue:
+  greet: ["&7El dinero pesa, {player}. Aquí no sirve lo que pesa.", "&7He venido. No he llegado: he venido."]
+stock:
+  scope: PLAYER
+  restock: { every: 1d }
+trades: [void_trader_shell, void_trader_breath, void_trader_star, void_trader_mending, void_trader_elytra,
+  void_trader_phoenix_feather, void_trader_ancient_orb]
+talk:
+  - ask: "¿Qué moneda es esa?"
+    say: ["&7La que queda cuando se cae todo lo demás. Dos conchas, una moneda."]
+  - ask: "¿Dónde la consigo?"
+    say: ["&7Conchas de shulker, aliento de dragón, una estrella del Nether. Yo peso; tú traes."]
+  - ask: "¿Dónde están tus pies?"
+    say: ["&7No los traje.", "&7¿Dónde está tu sombra, {player}?"]
+body: "villager:cleric"
+spawn:
+  type: EVENT
+  event: vacio
+  lifetime: 20m

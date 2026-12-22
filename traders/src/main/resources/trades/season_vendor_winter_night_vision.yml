@@ -1,0 +1,13 @@
+id: season_vendor_winter_night_vision
+direction: SELL_TO_PLAYER
+result:
+  - item: "potion:long_night_vision"
+    amount: 1
+max-uses: 4
+rarity: common
+kind: UNLOCKABLE
+requires: { season: winter }
+price:
+  base: 40
+  min: 25
+  max: 81

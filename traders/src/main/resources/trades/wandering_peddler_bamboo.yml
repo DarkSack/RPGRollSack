@@ -1,0 +1,11 @@
+id: wandering_peddler_bamboo
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:bamboo
+    amount: 64
+max-uses: 4
+rarity: common
+price:
+  base: 29
+  min: 17.6
+  max: 58

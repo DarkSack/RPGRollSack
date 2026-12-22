@@ -1,0 +1,10 @@
+id: void_trader_shell
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:shulker_shell
+    amount: 2
+result:
+  - item: "traders:moneda_vacio"
+    amount: 1
+max-uses: 20
+rarity: common

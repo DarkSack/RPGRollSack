@@ -1,0 +1,12 @@
+id: collector_totem
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:totem_of_undying
+    amount: 1
+max-uses: 1
+rarity: legendary
+kind: UNIQUE
+price:
+  base: 5400
+  min: 3300
+  max: 10800

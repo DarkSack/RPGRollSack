@@ -1,0 +1,13 @@
+# A la herrera le sienta mal que se le compre.
+id: smuggler_tnt
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:tnt
+    amount: 8
+max-uses: 4
+rarity: common
+reputation: { blacksmith: -2 }
+price:
+  base: 187
+  min: 130
+  max: 288

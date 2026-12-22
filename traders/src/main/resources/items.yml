@@ -23,6 +23,8 @@ items:
   moneda_cobre: { kind: PLAIN, material: COPPER_NUGGET, name: "&6Moneda de cobre", lore: ["&7La herrera la cambia por 1."] }
   moneda_plata: { kind: PLAIN, material: IRON_NUGGET, name: "&fMoneda de plata", lore: ["&7La herrera la cambia por 10."] }
   moneda_oro: { kind: PLAIN, material: GOLD_NUGGET, name: "&eMoneda de oro", lore: ["&7La herrera la cambia por 100."] }
+  # La del mercader del vacío. No se cambia por dinero en ningún sitio.
+  moneda_vacio: { kind: PLAIN, material: AMETHYST_SHARD, name: "&5Moneda del vacío", lore: ["&7Solo la acepta el mercader del vacío."] }
   # Un intercambio con requires: { item: "traders:sello_gremio" } solo se abre a quien lo lleve encima. No se gasta.
   sello_gremio:
     kind: PLAIN

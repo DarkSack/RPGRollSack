@@ -1,0 +1,11 @@
+id: dungeon_merchant_regeneration
+direction: SELL_TO_PLAYER
+result:
+  - item: "potion:long_regeneration"
+    amount: 1
+max-uses: 4
+rarity: common
+price:
+  base: 90
+  min: 55
+  max: 180

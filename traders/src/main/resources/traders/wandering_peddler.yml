@@ -1,0 +1,28 @@
+id: wandering_peddler
+display-name: "&aBuhonero del camino"
+icon: minecraft:cherry_sapling
+category: especial
+level: 1
+dialogue:
+  greet: ["&7¡Traigo el bosque a cuestas, {player}! Y pesa.", "&7Mira, mira. Mirar es gratis; regarlo, no."]
+stock:
+  scope: PLAYER
+  restock: { every: 1d }
+trades: []
+rotation:
+  pool: [wandering_peddler_cherry, wandering_peddler_pale_oak, wandering_peddler_glow_berries,
+    wandering_peddler_sea_pickle, wandering_peddler_bamboo, wandering_peddler_spore_blossom, wandering_peddler_vine,
+    wandering_peddler_moss, wandering_peddler_cactus, wandering_peddler_podzol]
+  show: 4
+  every: 1d
+talk:
+  - ask: "¿De dónde sale todo esto?"
+    say: ["&7De sitios donde no has estado. O sí, pero sin fijarte."]
+  - ask: "¿Qué traerás mañana?"
+    say: ["&7Otras cuatro cosas. Ni yo sé cuáles: meto la mano y salen."]
+  - ask: "¿Hablas con las plantas?"
+    say: ["&7Solo con el cactus. Es el único que no me interrumpe."]
+body: "wandering"
+spawn:
+  type: WANDERING
+  rarity: common

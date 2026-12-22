@@ -1,0 +1,25 @@
+id: collector
+display-name: "&6Coleccionista de rarezas"
+icon: minecraft:heart_of_the_sea
+category: especial
+level: 1
+dialogue:
+  greet: ["&7¿Has soplado tú? Más te vale que valga la pena, {player}.", "&7Enséñame algo que no haya visto. Es difícil: lo he visto todo."]
+stock:
+  scope: PLAYER
+  restock: { every: 1d }
+trades: [collector_heart, collector_sniffer_egg, collector_pigstep, collector_wither_skull, collector_totem]
+talk:
+  - ask: "¿Qué coleccionas?"
+    say: ["&7Lo que solo se encuentra una vez. Corazones de mar, huevos viejos, un disco, un cráneo oscuro."]
+  - ask: "¿Vendes algo de tu colección?"
+    say: ["&7Una pieza, {player}. Una sola por persona, y para siempre."]
+  - ask: "¿Cómo te vuelvo a llamar?"
+    say: ["&7Con otro silbato. Los da el tablero de la caza, por un buen trofeo.", "&7Sopla y vengo. Pero no todos los días."]
+body: "villager:librarian"
+spawn:
+  type: SUMMONED
+  lifetime: 15m
+  summon:
+    item: "traders:silbato"
+    cooldown: 1d

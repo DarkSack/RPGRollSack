@@ -1,0 +1,10 @@
+id: void_trader_mending
+direction: SELL_TO_PLAYER
+costs:
+  - item: "traders:moneda_vacio"
+    amount: 8
+result:
+  - item: "book:mending/1"
+    amount: 1
+max-uses: 1
+rarity: epic
