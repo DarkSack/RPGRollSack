@@ -7,7 +7,7 @@ types:
   brute: [ZOMBIE, HUSK, DROWNED, ZOMBIE_VILLAGER, VINDICATOR, RAVAGER, ZOMBIFIED_PIGLIN, SPIDER]
   pack: [WITHER_SKELETON, SILVERFISH, ENDERMITE]
   assassin: [CAVE_SPIDER]
-  archer: [SKELETON, STRAY, BOGGED, PILLAGER, WITCH, ILLUSIONER]
+  archer: [SKELETON, STRAY, BOGGED, PARCHED, PILLAGER, WITCH, ILLUSIONER]
   stalker: [CREEPER]
 
 # A cuáles se aplica la lista de arriba. Las de mobs/, las variantes y las élites la llevan siempre.
