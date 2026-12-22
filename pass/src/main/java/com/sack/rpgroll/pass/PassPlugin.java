@@ -6,6 +6,7 @@ import com.sack.rpgroll.common.resource.DirectoryCreator;
 import com.sack.rpgroll.common.resource.ResourceCopier;
 import com.sack.rpgroll.common.resource.ResourceFile;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.pass.command.PassAdminCommand;
 import com.sack.rpgroll.pass.command.PlayerCommands;
@@ -55,6 +56,10 @@ public class PassPlugin extends JavaPlugin {
 
         if (!LicenseGate.verify(this, LicenseIdentity.RESOURCE_ID, LicenseIdentity.PRODUCT_SLUG,
                 LicenseIdentity.VERIFY_TOKEN)) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        if (!LibVersion.atLeast(this, "1.1.16")) {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }

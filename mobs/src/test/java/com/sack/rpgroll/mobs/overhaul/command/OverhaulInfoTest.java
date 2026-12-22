@@ -57,4 +57,25 @@ class OverhaulInfoTest {
             assertEquals("overhaul.cmd.spawn_needs_model", OverhaulCommand.whyNot(new VariantParser().parse(yaml)));
         }
     }
+
+    /** Los ids van separados por espacios o comas; repetido cuenta una vez. */
+    @Test
+    void readsTheIdsOfTheEliteCommand() {
+        assertEquals(List.of("giant", "vampiric"),
+                OverhaulCommand.eliteIds(new String[] {"overhaul", "elite", "Giant,vampiric", "giant"}));
+        assertEquals(List.of(), OverhaulCommand.eliteIds(new String[] {"overhaul", "elite", "none"}));
+    }
+
+    @Test
+    void everyCommandKeyIsInTheThreeLanguages() throws Exception {
+        String source = java.nio.file.Files.readString(java.nio.file.Path.of(
+                "src/main/java/com/sack/rpgroll/mobs/overhaul/command/OverhaulCommand.java"));
+        List<String> keys = java.util.regex.Pattern.compile("\"(overhaul\\.cmd\\.\\w+)\"").matcher(source).results()
+                .map(found -> found.group(1)).distinct().toList();
+        for (String locale : List.of("es", "en", "pt_BR")) {
+            YamlConfiguration lang = YamlConfiguration.loadConfiguration(
+                    new java.io.File("src/main/resources/lang/" + locale + ".yml"));
+            assertEquals(List.of(), keys.stream().filter(key -> !lang.isString(key)).toList(), locale);
+        }
+    }
 }

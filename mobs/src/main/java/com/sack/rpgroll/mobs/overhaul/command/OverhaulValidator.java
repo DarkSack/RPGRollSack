@@ -1,5 +1,9 @@
 package com.sack.rpgroll.mobs.overhaul.command;
 
+import com.sack.rpgroll.mobs.overhaul.elite.EliteRules;
+import com.sack.rpgroll.mobs.overhaul.elite.EliteDefinition;
+import com.sack.rpgroll.mobs.overhaul.elite.EliteCombat;
+import com.sack.rpgroll.mobs.overhaul.difficulty.DifficultySettings;
 import com.sack.rpgroll.mobs.overhaul.behavior.Goals;
 import com.sack.rpgroll.mobs.core.MobAction;
 import com.sack.rpgroll.mobs.core.MobSkill;
@@ -12,9 +16,15 @@ import com.sack.rpgroll.mobs.overhaul.variant.StatPlan;
 import com.sack.rpgroll.mobs.overhaul.variant.VanillaEntityCatalog;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 
+import org.bukkit.entity.EntityType;
+import org.bukkit.World;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 
+import java.util.stream.Stream;
+import java.util.stream.Collectors;
+import java.util.Map;
+import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -160,6 +170,84 @@ public final class OverhaulValidator {
             if (!usedByRules.contains(v.id())) {
                 problems.add(at + "es original y ninguna regla de spawn-rules/ la usa: no saldrá sola");
             }
+        }
+        return problems;
+    }
+
+    /** Vida y armadura de un zombi galáctico, el más duro de los corrientes. */
+    private static final double GALACTIC_HEALTH = 80;
+    private static final double GALACTIC_ARMOR = 2;
+
+    /** {@code elites/} y su {@code _rules.yml}. {@code tierIds}: las rarezas de config.yml. */
+    public static List<String> validateElites(Collection<EliteDefinition> elites, EliteRules rules,
+            Set<String> tierIds, Collection<BehaviorDefinition> behaviors, Set<String> traitIds, Set<String> lootIds,
+            Predicate<String> attributeExists) {
+
+        List<String> problems = new ArrayList<>();
+        Map<String, BehaviorDefinition> abilities = behaviors.stream()
+                .collect(Collectors.toMap(BehaviorDefinition::id, Function.identity()));
+
+        for (EliteDefinition elite : elites) {
+            String at = "élite " + elite.id() + ": ";
+            Stream.concat(elite.add().keySet().stream(), elite.multipliers().keySet().stream()).distinct()
+                    .filter(stat -> !attributeExists.test(StatPlan.attribute(stat)))
+                    .forEach(stat -> problems.add(at + "la estadística '" + stat + "' no existe"));
+            for (String ability : elite.behavior().abilities()) {
+                BehaviorDefinition behavior = abilities.get(ability);
+                if (behavior == null) {
+                    problems.add(at + "la habilidad '" + ability + "' no existe en behaviors/");
+                    continue;
+                }
+                behavior.skills().stream().map(MobSkill::trigger)
+                        .filter(trigger -> trigger != null && !EliteCombat.TRIGGERS.contains(trigger))
+                        .forEach(trigger -> problems.add(at + "'" + ability + "' usa " + trigger
+                                + ", que una élite no lanza: solo " + EliteCombat.TRIGGERS.stream().sorted().toList()));
+            }
+            elite.behavior().traits().stream().filter(trait -> !traitIds.contains(trait.trim().toLowerCase(Locale.ROOT)))
+                    .forEach(trait -> problems.add(at + "el rasgo '" + trait + "' no existe en traits/"));
+            if (elite.particle() != null && !plainParticle(elite.particle())) {
+                problems.add(at + "la partícula '" + elite.particle() + "' no existe o necesita datos: no se verá");
+            }
+            elite.excludeEntities().stream().filter(type -> !entityType(type))
+                    .forEach(type -> problems.add(at + "exclude-entities: no existe '" + type + "'"));
+            if (elite.seconds(GALACTIC_HEALTH, GALACTIC_ARMOR, rules.limits()) > rules.limits().maxSeconds()) {
+                problems.add(at + "nunca saldrá en un zombi galáctico: aguantaría más de "
+                        + rules.limits().maxSeconds() + " segundos (limits.max-seconds)");
+            }
+            elite.behavior().warnings().forEach(warning -> problems.add(at + warning));
+        }
+
+        String at = "elites/_rules.yml: ";
+        rules.tiers().keySet().stream().filter(tier -> !tierIds.contains(tier))
+                .forEach(tier -> problems.add(at + "la rareza '" + tier + "' no existe en config.yml"));
+        Set<String> known = elites.stream().map(EliteDefinition::id).collect(Collectors.toSet());
+        rules.forbidden().stream().flatMap(Set::stream).distinct().sorted().filter(id -> !known.contains(id))
+                .forEach(id -> problems.add(at + "forbidden: el modificador '" + id + "' no existe"));
+        if (!lootIds.contains(rules.lootTable())) {
+            problems.add(at + "la tabla de botín '" + rules.lootTable() + "' no existe en loot-tables/");
+        }
+        return problems;
+    }
+
+    private static boolean entityType(String name) {
+        try {
+            EntityType.valueOf(name);
+            return true;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    /** {@code difficulty.yml}. {@code regionIds}: las de regions/. */
+    public static List<String> validateDifficulty(DifficultySettings difficulty, Set<String> regionIds) {
+        List<String> problems = new ArrayList<>();
+        difficulty.regions().keySet().stream().filter(region -> !regionIds.contains(region))
+                .forEach(region -> problems.add("difficulty.yml: la región '" + region + "' no existe en regions/"));
+        Set<String> dimensions = Arrays.stream(World.Environment.values()).map(Enum::name).collect(Collectors.toSet());
+        difficulty.dimensions().keySet().stream().filter(dimension -> !dimensions.contains(dimension))
+                .forEach(dimension -> problems.add("difficulty.yml: la dimensión '" + dimension + "' no existe"));
+        if (difficulty.min() > difficulty.max()) {
+            problems.add("difficulty.yml: min " + difficulty.min() + " es mayor que max " + difficulty.max());
         }
         return problems;
     }

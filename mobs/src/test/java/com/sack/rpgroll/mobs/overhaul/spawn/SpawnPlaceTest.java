@@ -244,7 +244,7 @@ class SpawnPlaceTest {
             assertTrue(Math.abs(at.getZ() - born.getFirst().getZ()) <= 4, "" + born);
         }
         caps.settings(new PerformanceSettings(2, 12, 120, 400, 48, 40, 12, 3, 8, 64, 1, List.of(), null,
-                new PerformanceSettings.Limits(99, 99, 5, 99, 99)));
+                new PerformanceSettings.Limits(99, 99, 5, 99, 99), null));
         naturalSpawn("place: SURFACE, group: 9", "");
         assertEquals(5, born.size());
     }

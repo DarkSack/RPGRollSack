@@ -76,7 +76,7 @@ public final class AccessMenu extends InventoryGUI {
 
     @Override
     public void build() {
-        StructuresMenus.fill(inventory);
+        fill(StructuresMenus.filler());
         var lang = plugin.lang();
         List<UUID> shown = pageOf(trusted, page);
         for (int i = 0; i < shown.size(); i++) {

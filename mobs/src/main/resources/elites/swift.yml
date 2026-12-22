@@ -1,0 +1,8 @@
+# Veloz: corre un cuarto más.
+id: swift
+name: "&bVeloz"
+weight: 10
+exclude-entities: [SLIME, MAGMA_CUBE, GHAST, SHULKER]
+multipliers:
+  movement: 1.25
+particle: SMALL_GUST

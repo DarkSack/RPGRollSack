@@ -1,0 +1,38 @@
+# Élites (overhaul.elites en config.yml): algunas rarezas traen además modificadores, un archivo de esta carpeta cada uno.
+# Sus topes de vivas están en performance.yml, en elites. Se recarga con /mobadmin reload.
+
+# Por id de una rareza de config.yml; la que no esté aquí no lleva ninguno. chance es un % y count un número o un rango.
+tiers:
+  raro:
+    chance: 25
+    count: 1
+  legendario:
+    chance: 100
+    count: 1
+  galactico:
+    chance: 100
+    count: 2-3
+
+# Nunca todos los de una línea a la vez.
+forbidden:
+  - [fiery, glacial]
+  - [regenerating, vampiric]
+  - [armored, regenerating, arcane]
+  - [armored, giant]
+  - [swift, blinking]
+
+# Tabla de loot-tables/ de la que se tira una vez por modificador.
+loot-table: elite_rewards
+
+# Que siempre se pueda matar: se calcula lo que aguanta con todo junto (rareza, dificultad, armadura, resistencias y lo que
+# se cura) y, si se pasa, se sortea otro modificador.
+limits:
+  # Golpe de referencia: una espada de diamante sin encantar.
+  hit: 7
+  hits-per-second: 1.6
+  # Segundos que puede aguantarlo.
+  max-seconds: 45
+  # Lo que pueden multiplicar su daño los modificadores y la dificultad juntos.
+  max-damage-multiplier: 2.0
+  # Tamaño máximo, contando el de la rareza.
+  max-scale: 1.6

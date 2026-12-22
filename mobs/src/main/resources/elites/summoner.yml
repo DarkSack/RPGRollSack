@@ -1,0 +1,8 @@
+# Invocador: malherido llama a dos de su especie, y otra vez cuando le queda poca vida.
+id: summoner
+name: "&5Invocador"
+weight: 10
+# El evocador ya llama a los suyos, y los slimes se multiplican solos.
+exclude-entities: [CREEPER, GHAST, SHULKER, EVOKER, SLIME, MAGMA_CUBE]
+abilities: [elite_summoner]
+particle: WITCH

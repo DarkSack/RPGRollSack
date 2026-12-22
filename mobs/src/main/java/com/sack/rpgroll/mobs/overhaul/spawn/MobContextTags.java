@@ -45,6 +45,13 @@ public final class MobContextTags {
         return result;
     }
 
+    /** Ids de todas las regiones de Mobs. */
+    public Set<String> allRegionIds() {
+        Set<String> ids = new HashSet<>();
+        regions.getAll().forEach(region -> ids.add(region.id()));
+        return ids;
+    }
+
     /** Ids de las regiones de Mobs que contienen el sitio. */
     public Set<String> regionIds(Location location) {
 

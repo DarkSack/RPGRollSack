@@ -16,12 +16,13 @@ superada, y lo que falta está en [«Sin probar»](#sin-probar).
 - **El jar de venta 1.0.0** (`escenario-licencia.sh`, ver [Licencia](#licencia)): sin
   clave se desactiva y deja `license.yml`; con una clave falsa la tienda la rechaza
   y se desactiva; con WorldForge en `bukkit.yml` y sin licencia para el
-  servidor antes de abrir los mundos (0 chunks generados). Falta la clave real. Tras ese cambio se
+  servidor antes de abrir los mundos (0 chunks generados); con una clave real se habilita y
+  genera el mundo principal desde el preset. Tras ese cambio se
   repitieron `escenario.sh` (84 pasos) y `escenario-principal.sh` (18): sin fallos.
 - Jar final: `build/libs/RPGRoll-WorldForge-1.0.0.jar`, compilado sin
   `-Prpgroll.dev` (SHA-256 `1815ca19…4fe58cde`), con `folia-supported: true`.
-  La 0.1.0 está commiteada en main (`b8b7720d`); lo de la 1.0.0 sin commitear, y
-  nada publicado.
+  Commiteadas en main la 0.1.0 (`b8b7720d`) y la 1.0.0 (`8dfc44b3`); la 1.0.0 está
+  a la venta en la tienda.
 
 ## Entorno
 
@@ -188,6 +189,18 @@ con la misma semilla), se ven en el mundo principal con preset propio.
 | Zonas | Crear (nombre por el chat) y quitar con confirmación; `protections.yml` queda sin ella |
 | Permisos | Un `worldforge.viewer` abre el menú e inspecciona, pero descargar pide `worldforge.worlds.manage` y restaurar `worldforge.regeneration.plan` |
 
+### Menús dibujados (2026-12-21, jar de desarrollo)
+
+| Bloque | Qué se comprobó y cómo |
+|---|---|
+| Dibujo | Los 15 fondos y sus iconos, abiertos y fotografiados en un cliente 26.3 (ViaVersion) contra Paper 26.1.2 con SackResourcePack 1.1.10: casillas en su sitio, títulos legibles, sin modelos ausentes |
+| Envío del pack | Servidor nuevo, SackResourcePack con su host HTTP y la config de serie, cliente 26.3 sin packs propios: tras `/srp publish` el jugador conectado lo recibe y ve los menús; tras reiniciar (y sin el pack ya construido) lo recibe al entrar, sin publicar otra vez |
+| Sin el pack cargado | Antes del primer `/srp publish`, y a quien lo rechaza, salían «▯» en el título y cuadros morados. Corregido: `auto` dibuja solo si el pack construido trae ese fondo y el jugador lo cargó. Repetido en el cliente: menú de cofre normal en los dos casos, dibujado al publicar y al entrar aceptando. Mira el zip terminado y no `build/merged`, que se escribe antes: con otros cuatro módulos, publicar tardó 35 s y el menú siguió siendo de cofre hasta que el cliente cargó el pack |
+| Sin SackResourcePack | `escenario-gui.sh` completo: menús de cofre como antes, sin fallos |
+
+No se vieron los iconos de «Restaurar» y «Aceptar» (piden un trabajo ya aplicado) ni
+se repitió la prueba en Folia.
+
 ## Fase 7 — regeneración, respaldos y recuperación
 
 `escenario-regen.sh`.
@@ -284,6 +297,7 @@ sigue pasando `-Drpgroll.devmode=true`: en el jar de venta no salta la licencia.
 | `sin` (jar de venta, sin clave, `bukkit.yml` sin WorldForge) | 5 | el servidor arranca; WorldForge se desactiva sin habilitarse; crea `plugins/RPGRoll-WorldForge/license.yml` con `%%__LICENSE__%%` |
 | `preset` (jar de desarrollo, `no-existe` en `bukkit.yml`) | 3 | Java termina al arrancar; el registro nombra el mundo, el preset y su problema; 0 archivos de región |
 | `invalida` (jar de venta, clave falsa `RPGR-…`, `bukkit.yml` sin WorldForge; 2026-10-31) | 4 | pregunta a la tienda de verdad; la rechaza («no pudo verificar tu licencia») y WorldForge se desactiva sin habilitarse; `-Drpgroll.devmode` sin efecto |
+| `valida` (jar de venta, clave real de la tienda, `void-platform` en `bukkit.yml`; 2026-10-31) | 8 | «✔ Licencia verificada»; WorldForge se habilita; el mundo principal sale del preset (plataforma en y=64, vacío debajo); `/wf status` responde; registro sin excepciones. La licencia de prueba se borró de la tienda el 2026-12-21 |
 
 Defectos que encontró esta prueba (corregidos):
 
@@ -333,10 +347,8 @@ De los propios escenarios, en la tanda final (corregidos y repetidos):
 
 ## Sin probar
 
-- **El jar de venta con una clave real**: `escenario-licencia.sh valida` está
-  sin ejecutar: falta dar de alta el producto `worldforge` (una licencia a mano
-  exige que exista). La clave falsa (`invalida`) sí se probó. Tampoco se probó el jar de venta en
-  Folia (el módulo de licencia no usa schedulers, así que no debería cambiar).
+- **El jar de venta en Folia**: la licencia solo se probó en Paper (el módulo de licencia no
+  usa schedulers, así que no debería cambiar).
 - **Terra o Iris de verdad** con `provider: plugin`: se probó con un plugin de
   prueba que trae su propio generador.
 - `/wf terrain main` en Folia (solo escribe un archivo del datapack; en Paper sí

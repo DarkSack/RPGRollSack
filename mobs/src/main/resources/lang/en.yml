@@ -689,6 +689,39 @@ overhaul:
     void_moth:
       name: "&5Void Moth"
       hint: "On the outer End islands; it leaves a trail of violet dust."
+  elite:
+    swift:
+      name: "&bSwift"
+    armored:
+      name: "&7Armored"
+    regenerating:
+      name: "&aRegenerating"
+    berserker:
+      name: "&4Berserker"
+    vampiric:
+      name: "&cVampiric"
+    fiery:
+      name: "&6Fiery"
+    glacial:
+      name: "&bGlacial"
+    venomous:
+      name: "&2Venomous"
+    volatile:
+      name: "&6Volatile"
+    spectral:
+      name: "&fSpectral"
+    summoner:
+      name: "&5Summoner"
+    protector:
+      name: "&9Protector"
+    blinking:
+      name: "&dBlinking"
+    giant:
+      name: "&eGiant"
+    corrupted:
+      name: "&8Corrupted"
+    arcane:
+      name: "&5Arcane"
   material:
     mobs_venison:
       name: "&fRaw Venison"
@@ -823,7 +856,7 @@ overhaul:
     mobs_corruption_crystal:
       name: "&fCorruption Crystal"
   cmd:
-    usage: "&eUsage: /mobadmin overhaul validate | rules <id> | here | set <id> <stat> <value> | event start|stop <id>"
+    usage: "&eUsage: /mobadmin overhaul validate | rules <id> | here | elites | elite <ids…|none> | set <id> <stat> <value> | event start|stop <id>"
     player_only: "&cOnly a player can use this."
     variants_empty: "&7No variants loaded."
     variants_header: "&6=== Variants ({count}) ==="
@@ -850,3 +883,14 @@ overhaul:
     perf_family: "&7Loaded {family} variants: &f{count}"
     perf_ticker: "&7Periodic task: &f{ms} ms &7average per pass"
     perf_caps: "&7Tracked: &f{tracked}&7, rejected by caps: &f{rejected}&7, applied: &f{applied}"
+    elites_header: "&6=== Elite modifiers ({count}) ==="
+    elites_entry: "&7 - &f{id} &8({name}&8) &7weight {weight}, never on: &8{not}"
+    elite_usage: "&eUsage: /mobadmin overhaul elite <ids…|none>, while looking at a creature"
+    elite_off: "&cElites are off: set overhaul.elites to true in config.yml and run /mobadmin reload."
+    elite_no_target: "&cLook at a creature within {blocks} blocks."
+    elite_unknown: "&cModifier '{id}' doesn't exist. See them with /mobadmin overhaul elites."
+    elite_done: "&aIt now has: {names}&a."
+    elite_cleared: "&aIt no longer has any modifier."
+    elite_no_fit: "&eIt wouldn't spawn like this: it would last too long or doesn't fit there (limits in elites/_rules.yml)."
+    here_difficulty: "&7Difficulty: &f{factor} &8(place {place} × region {region} × group {group}, {players} players)"
+    here_difficulty_off: "&7Difficulty: &8off (overhaul.difficulty)"

@@ -1,5 +1,6 @@
 package com.sack.rpgroll.guilds;
 
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 
@@ -66,7 +67,10 @@ public class GuildsPlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-
+        if (!LibVersion.atLeast(this, "1.1.16")) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         GuildsAPI.init(this);
 

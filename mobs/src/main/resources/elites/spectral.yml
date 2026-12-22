@@ -1,0 +1,11 @@
+# Espectral: las flechas le hacen la mitad y, al recibir un golpe, a veces se desvanece un momento.
+id: spectral
+name: "&fEspectral"
+weight: 10
+# La invisibilidad no esconde un modelo 3D.
+no-model: true
+resistances:
+  arrow: 50
+abilities: [elite_spectral]
+# Se sigue viendo mientras es invisible: así se sabe por dónde anda.
+particle: SOUL

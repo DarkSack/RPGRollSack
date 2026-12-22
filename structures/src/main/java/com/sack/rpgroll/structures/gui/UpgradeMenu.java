@@ -98,7 +98,7 @@ public final class UpgradeMenu extends InventoryGUI {
 
     @Override
     public void build() {
-        StructuresMenus.fill(inventory);
+        fill(StructuresMenus.filler());
         var lang = plugin.lang();
         put(NIVEL, StructuresMenus.tierIcon(plugin, tier));
         Optional<WorkbenchTier> next = tier.next();

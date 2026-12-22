@@ -10,6 +10,7 @@ import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
 import org.bukkit.Registry;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
@@ -35,6 +36,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -42,18 +44,22 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * Acciones nuevas del overhaul, pensadas para explosiones y habilidades de
  * variante: nubes de efecto, efectos (con fuego y daño opcionales) y empuje en área, bloques temporales,
- * esquirlas, teletransporte seguro, congelación, escudo de absorción, salto hacia el objetivo y efecto al objetivo.
+ * esquirlas, teletransporte seguro, congelación, escudo de absorción, salto hacia el objetivo, efecto al objetivo,
+ * aparecer a su lado y golpe en círculo con aviso.
  * Los bloques respetan {@code mobGriefing}, las protecciones (un
  * {@link TempBlocks#mayChange} por celda) y la explosión en curso.
  */
 public final class OverhaulActions {
 
     public static final List<String> TYPES = List.of("EFFECT_CLOUD", "POTION_AREA", "PUSH_AREA", "TEMP_BLOCKS",
-            "SHARDS", "TELEPORT_TARGETS", "FREEZE_AREA", "ABSORPTION_SHIELD", "LEAP", "POTION");
+            "SHARDS", "TELEPORT_TARGETS", "FREEZE_AREA", "ABSORPTION_SHIELD", "LEAP", "POTION", "BLINK_NEAR", "BLAST");
 
     private static final Set<Material> DANGEROUS = Set.of(Material.LAVA, Material.FIRE, Material.SOUL_FIRE,
             Material.MAGMA_BLOCK, Material.CACTUS, Material.POWDER_SNOW, Material.SWEET_BERRY_BUSH,
             Material.WITHER_ROSE, Material.CAMPFIRE, Material.SOUL_CAMPFIRE);
+
+    /** Cada cuánto se vuelve a dibujar el círculo de {@code BLAST}. */
+    private static final int BLAST_REDRAW_TICKS = 5;
 
     private static final Map<UUID, Long> SHIELDS = new HashMap<>();
 
@@ -72,6 +78,8 @@ public final class OverhaulActions {
         registry.register("ABSORPTION_SHIELD", (action, ctx) -> absorptionShield(action, ctx));
         registry.register("LEAP", (action, ctx) -> leap(action, ctx));
         registry.register("POTION", (action, ctx) -> potion(action, ctx));
+        registry.register("BLINK_NEAR", (action, ctx) -> blinkNear(temp, action, ctx));
+        registry.register("BLAST", (action, ctx) -> blast(temp, action, ctx));
     }
 
     // ============ Efectos ============
@@ -107,24 +115,36 @@ public final class OverhaulActions {
         return (onTarget ? ctx.target() : ctx.mob()).getLocation();
     }
 
-    /** Efecto solo al objetivo, esté a la distancia que esté. */
+    /** Efecto solo al objetivo, esté a la distancia que esté; con {@code apply-to: self}, a la propia criatura. */
     private static void potion(MobAction action, MobActionContext ctx) {
 
-        PotionEffectType type = effect(action.param("effect", "SLOWNESS"));
-        if (type != null && ctx.target() != null) {
-            ctx.target().addPotionEffect(
-                    new PotionEffect(type, integer(action, "duration", 80), integer(action, "amplifier", 0)));
+        PotionEffect effect = potionEffect(action);
+        LivingEntity receiver = "self".equalsIgnoreCase(action.param("apply-to", "target")) ? ctx.mob() : ctx.target();
+        if (effect != null && receiver != null) {
+            receiver.addPotionEffect(effect);
         }
+    }
+
+    /** {@code null} si no existe. */
+    static PotionEffect potionEffect(MobAction action) {
+        PotionEffectType type = effect(action.param("effect", "SLOWNESS"));
+        return type == null ? null
+                : new PotionEffect(type, integer(action, "duration", 80), integer(action, "amplifier", 0));
     }
 
     private static void potionArea(MobAction action, MobActionContext ctx) {
 
-        PotionEffectType type = effect(action.param("effect", "SLOWNESS"));
-        if (type == null) {
+        PotionEffect effect = potionEffect(action);
+        if (effect == null) {
             return;
         }
 
-        PotionEffect effect = new PotionEffect(type, integer(action, "duration", 80), integer(action, "amplifier", 0));
+        if (Boolean.parseBoolean(action.param("allies", "false"))) {
+            within(ctx.mob(), decimal(action, "radius", 4.0)).stream().filter(Enemy.class::isInstance)
+                    .forEach(ally -> ally.addPotionEffect(effect));
+            return;
+        }
+
         int fireTicks = integer(action, "fire-ticks", 0);
         double damage = decimal(action, "damage", 0);
 
@@ -331,16 +351,118 @@ public final class OverhaulActions {
                 }
             }
 
-            SafeTeleport.pick(candidates,
-                    c -> c[1] - 1 > world.getMinHeight() && world.getBlockAt(c[0], c[1] - 1, c[2]).getType().isSolid(),
-                    c -> passable(world.getBlockAt(c[0], c[1], c[2])) && passable(world.getBlockAt(c[0], c[1] + 1, c[2])),
-                    c -> DANGEROUS.contains(world.getBlockAt(c[0], c[1] - 1, c[2]).getType())
-                            || DANGEROUS.contains(world.getBlockAt(c[0], c[1], c[2]).getType()))
-                    .ifPresent(c -> {
-                        Location to = new Location(world, c[0] + 0.5, c[1], c[2] + 0.5, from.getYaw(), from.getPitch());
-                        // Teletransporte de plugin: las protecciones pueden cancelarlo.
-                        player.teleport(to, PlayerTeleportEvent.TeleportCause.PLUGIN);
-                    });
+            // Teletransporte de plugin: las protecciones pueden cancelarlo.
+            landing(world, candidates, from).ifPresent(
+                    to -> player.teleport(to, PlayerTeleportEvent.TeleportCause.PLUGIN));
+        }
+    }
+
+    /** El primero con suelo, sitio para el cuerpo y nada que queme, mirando como {@code from}. */
+    private static Optional<Location> landing(World world, List<int[]> candidates, Location from) {
+        return SafeTeleport.pick(candidates,
+                c -> c[1] - 1 > world.getMinHeight() && world.getBlockAt(c[0], c[1] - 1, c[2]).isSolid(),
+                c -> passable(world.getBlockAt(c[0], c[1], c[2])) && passable(world.getBlockAt(c[0], c[1] + 1, c[2])),
+                c -> DANGEROUS.contains(world.getBlockAt(c[0], c[1] - 1, c[2]).getType())
+                        || DANGEROUS.contains(world.getBlockAt(c[0], c[1], c[2]).getType()))
+                .map(c -> new Location(world, c[0] + 0.5, c[1], c[2] + 0.5, from.getYaw(), from.getPitch()));
+    }
+
+    /** Suena y echa partículas donde está, y a los {@code warn-ticks} aparece cerca de su objetivo. */
+    private static void blinkNear(TempBlocks temp, MobAction action, MobActionContext ctx) {
+
+        LivingEntity mob = ctx.mob();
+        LivingEntity target = ctx.target();
+        if (target == null) {
+            return;
+        }
+
+        int min = Math.max(1, integer(action, "min-distance", 3));
+        int max = Math.clamp(integer(action, "max-distance", 5), min, 16);
+        Particle particle = particle(action.param("particle", "PORTAL"));
+        String sound = action.param("sound", "entity.enderman.teleport");
+
+        blinkEffect(mob, particle, sound);
+        temp.later(() -> {
+            if (!mob.isValid() || !target.isValid() || !mob.getWorld().equals(target.getWorld())) {
+                return;
+            }
+            landing(mob.getWorld(), ring(target.getLocation(), min, max), mob.getLocation()).ifPresent(to -> {
+                mob.teleport(to);
+                blinkEffect(mob, particle, sound);
+            });
+        }, Math.max(1, integer(action, "warn-ticks", 10)));
+    }
+
+    private static void blinkEffect(LivingEntity mob, Particle particle, String sound) {
+        Location at = mob.getLocation();
+        at.getWorld().playSound(at, sound, 1, 1);
+        if (particle != null) {
+            at.getWorld().spawnParticle(particle, at.add(0, 1, 0), 20, 0.3, 0.6, 0.3, 0.1);
+        }
+    }
+
+    /** Celdas entre {@code min} y {@code max} bloques del centro, en columnas al azar y de arriba abajo. */
+    private static List<int[]> ring(Location center, int min, int max) {
+        List<int[]> columns = new ArrayList<>();
+        for (int dx = -max; dx <= max; dx++) {
+            for (int dz = -max; dz <= max; dz++) {
+                int distance = dx * dx + dz * dz;
+                if (distance >= min * min && distance <= max * max) {
+                    columns.add(new int[]{dx, dz});
+                }
+            }
+        }
+        Collections.shuffle(columns);
+        List<int[]> cells = new ArrayList<>();
+        for (int[] column : columns) {
+            for (int dy = 3; dy >= -3; dy--) {
+                cells.add(new int[]{center.getBlockX() + column[0], center.getBlockY() + dy,
+                        center.getBlockZ() + column[1]});
+            }
+        }
+        return cells;
+    }
+
+    /**
+     * Dibuja el círculo y, a los {@code fuse-ticks}, daña a quien siga dentro, con {@code end-particle} y
+     * {@code end-sound}. Ni explosión ni bloques.
+     */
+    private static void blast(TempBlocks temp, MobAction action, MobActionContext ctx) {
+        blastStep(temp, action, ctx.mob(), center(action, ctx), Math.max(0, integer(action, "fuse-ticks", 30)));
+    }
+
+    private static void blastStep(TempBlocks temp, MobAction action, LivingEntity mob, Location center,
+            int ticksLeft) {
+
+        double radius = decimal(action, "radius", 3);
+        double damage = decimal(action, "damage", 8);
+        Particle particle = particle(action.param("particle", "FLAME"));
+        if (particle != null) {
+            int points = Math.clamp((int) (radius * 8), 8, 64);
+            for (int i = 0; i < points; i++) {
+                double angle = Math.PI * 2 * i / points;
+                center.getWorld().spawnParticle(particle,
+                        center.clone().add(Math.cos(angle) * radius, 0.2, Math.sin(angle) * radius), 1, 0, 0, 0, 0);
+            }
+        }
+        if (ticksLeft > 0) {
+            int step = Math.min(BLAST_REDRAW_TICKS, ticksLeft);
+            temp.later(() -> blastStep(temp, action, mob, center, ticksLeft - step), step);
+            return;
+        }
+        Particle end = particle(action.param("end-particle", ""));
+        if (end != null) {
+            center.getWorld().spawnParticle(end, center.clone().add(0, 0.5, 0), (int) (radius * 3), radius / 2, 0.3,
+                    radius / 2, 0);
+        }
+        String sound = action.param("end-sound", "");
+        if (!sound.isBlank()) {
+            center.getWorld().playSound(center, sound, 1, 1);
+        }
+        for (Entity nearby : center.getWorld().getNearbyEntities(center, radius, radius, radius)) {
+            if (nearby instanceof LivingEntity target && within(target, mob, center, radius) && victim(target)) {
+                ScriptedDamage.run(() -> target.damage(damage, mob));
+            }
         }
     }
 
@@ -353,23 +475,39 @@ public final class OverhaulActions {
     /** Jugadores (supervivencia/aventura) y criaturas no hostiles en el radio, sin el propio mob. */
     private static List<LivingEntity> victims(LivingEntity mob, double radius) {
 
+        return within(mob, radius).stream().filter(OverhaulActions::victim).toList();
+    }
+
+    private static boolean victim(LivingEntity living) {
+        return living instanceof Player player
+                ? player.getGameMode() == GameMode.SURVIVAL || player.getGameMode() == GameMode.ADVENTURE
+                : !(living instanceof Enemy);
+    }
+
+    /** Los vivos en el radio, sin él. */
+    private static List<LivingEntity> within(LivingEntity mob, double radius) {
         List<LivingEntity> result = new ArrayList<>();
         for (Entity nearby : mob.getNearbyEntities(radius, radius, radius)) {
-            if (!(nearby instanceof LivingEntity living) || living.equals(mob) || living.isDead()) {
-                continue;
-            }
-            if (living.getLocation().distanceSquared(mob.getLocation()) > radius * radius) {
-                continue;
-            }
-            if (living instanceof Player player) {
-                if (player.getGameMode() == GameMode.SURVIVAL || player.getGameMode() == GameMode.ADVENTURE) {
-                    result.add(player);
-                }
-            } else if (!(living instanceof Enemy)) {
+            if (nearby instanceof LivingEntity living && within(living, mob, mob.getLocation(), radius)) {
                 result.add(living);
             }
         }
         return result;
+    }
+
+    private static boolean within(LivingEntity living, LivingEntity mob, Location center, double radius) {
+        return !living.equals(mob) && !living.isDead()
+                && living.getLocation().distanceSquared(center) <= radius * radius;
+    }
+
+    /** {@code null} si no existe o necesita más datos que su nombre. */
+    public static Particle particle(String name) {
+        try {
+            Particle particle = Particle.valueOf(name.trim().toUpperCase(Locale.ROOT));
+            return particle.getDataType() == Void.class ? particle : null;
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     @SuppressWarnings("deprecation")

@@ -1,0 +1,16 @@
+id: elite_spectral
+skills:
+  - id: elite_spectral
+    display-name: "Espectral"
+    trigger: DAMAGED
+    chance: 30
+    cooldown: 6s
+    actions:
+      - type: POTION
+        effect: INVISIBILITY
+        duration: 40
+        apply-to: self
+      - type: SOUND
+        sound: ENTITY_ILLUSIONER_MIRROR_MOVE
+        volume: 1.0
+        pitch: 1.0

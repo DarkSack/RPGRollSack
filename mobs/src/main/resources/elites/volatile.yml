@@ -1,0 +1,8 @@
+# Explosivo: al morir avisa con un círculo y estalla. No rompe nada.
+id: volatile
+name: "&6Explosivo"
+weight: 10
+# El creeper ya explota; los slimes se parten al morir.
+exclude-entities: [CREEPER, SLIME, MAGMA_CUBE]
+abilities: [elite_volatile]
+particle: SMALL_FLAME

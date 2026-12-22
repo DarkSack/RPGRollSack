@@ -39,7 +39,7 @@ import java.util.UUID;
  * /mobadmin browser        — abre el navegador de mobs (GUI)
  * /mobadmin editor &lt;id&gt;  — abre el editor directo de un mob (GUI)
  * /mobadmin variants [familia] — variantes del overhaul
- * /mobadmin overhaul validate|rules|here|set|event
+ * /mobadmin overhaul validate|rules|here|elites|elite|set|event
  * /mobadmin perf           — rendimiento del overhaul
  */
 public class MobAdminCommand implements CommandExecutor, TabCompleter {

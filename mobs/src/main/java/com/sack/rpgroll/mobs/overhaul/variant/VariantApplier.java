@@ -20,6 +20,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
@@ -122,12 +123,7 @@ public final class VariantApplier {
     /** Deja la criatura vanilla: sin modificadores, sin PDC, sin modelo ni skin. */
     public void strip(LivingEntity entity) {
 
-        for (Attribute attribute : Registry.ATTRIBUTE) {
-            AttributeInstance instance = entity.getAttribute(attribute);
-            if (instance != null) {
-                instance.removeModifier(modifierKey);
-            }
-        }
+        instances(entity).forEach(instance -> instance.removeModifier(modifierKey));
 
         AttributeInstance maxHealth = entity.getAttribute(Attribute.MAX_HEALTH);
         if (maxHealth != null && entity.getHealth() > maxHealth.getValue()) {
@@ -190,7 +186,13 @@ public final class VariantApplier {
         return attribute(name) != null;
     }
 
-    static AttributeInstance instance(LivingEntity entity, String name) {
+    /** Todos los atributos que tiene. */
+    public static List<AttributeInstance> instances(LivingEntity entity) {
+        return Registry.ATTRIBUTE.stream().map(entity::getAttribute).filter(Objects::nonNull).toList();
+    }
+
+    /** Por su nombre; {@code null} si no lo tiene. */
+    public static AttributeInstance instance(LivingEntity entity, String name) {
         Attribute attribute = attribute(name);
         return attribute == null ? null : entity.getAttribute(attribute);
     }

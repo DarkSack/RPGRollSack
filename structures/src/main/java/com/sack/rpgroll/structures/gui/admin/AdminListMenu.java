@@ -35,7 +35,7 @@ public final class AdminListMenu extends InventoryGUI {
 
     @Override
     public void build() {
-        StructuresMenus.ADMIN_LISTA.fill(inventory);
+        fill(StructuresMenus.filler());
         var lang = plugin.lang();
         String language = plugin.settings().language();
         List<StructureDefinition> shown = StructuresMenus.pageOf(all, page, PAGE_SIZE);

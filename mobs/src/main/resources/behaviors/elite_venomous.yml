@@ -1,0 +1,10 @@
+id: elite_venomous
+skills:
+  - id: elite_venomous
+    display-name: "Venenoso"
+    trigger: ATTACK
+    chance: 100
+    actions:
+      - type: POTION
+        effect: POISON
+        duration: 80

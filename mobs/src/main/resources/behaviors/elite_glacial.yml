@@ -1,0 +1,10 @@
+id: elite_glacial
+skills:
+  - id: elite_glacial
+    display-name: "Glaciar"
+    trigger: ATTACK
+    chance: 100
+    actions:
+      - type: POTION
+        effect: SLOWNESS
+        duration: 60

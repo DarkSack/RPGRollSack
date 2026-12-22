@@ -106,16 +106,6 @@ class MenuArtTest {
         verify(item).setItemMeta(meta);
     }
 
-    /** Sin el paquete el jugador vería «▯» y botones invisibles: auto se apaga solo. */
-    @Test
-    void autoUsesTheJarPackOnlyWhenItIsServed() {
-        assertEquals("rpgroll_dungeons:menus", DungeonsMenus.pack("auto", true));
-        assertEquals("", DungeonsMenus.pack("auto", false));
-        assertEquals("", DungeonsMenus.pack("", true));
-        assertEquals("", DungeonsMenus.pack(null, true));
-        assertEquals("sackito:menus", DungeonsMenus.pack(" sackito:menus ", false));
-    }
-
     /** La placa del título es oscura: un nombre en verde o morado oscuro no se leería. */
     @Test
     void theEntryTitleIsGoldOnlyOverTheDrawnPlate() {

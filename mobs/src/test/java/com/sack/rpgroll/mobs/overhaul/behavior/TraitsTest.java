@@ -5,6 +5,12 @@ import com.sack.rpgroll.mobs.overhaul.variant.VariantDefinition;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantRules;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantRuntime;
 
+import com.sack.rpgroll.mobs.overhaul.FakeMob;
+import com.sack.rpgroll.mobs.overhaul.variant.VariantApplier;
+import org.mockito.MockedStatic;
+import java.util.Map;
+import org.bukkit.entity.EntityType;
+import org.bukkit.World;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -177,5 +183,34 @@ class TraitsTest {
         assertEquals(5, written.blink().particleCount());
         assertEquals(3, written.blink().tries());
         assertEquals(6, written.leap().minDistance());
+    }
+
+    /** @return vida tras {@code seconds} segundos, partiendo de 5 y con un golpe al principio */
+    private double healedAfterAHit(String regen, int seconds) {
+        file("{id: r, regen: " + regen + "}");
+        VariantDefinition variant = variantWith("r");
+        FakeMob<Zombie> zombie = new FakeMob<>(Zombie.class, EntityType.ZOMBIE, mock(World.class),
+                Map.of("max_health", 20.0));
+        zombie.health = 5;
+        int[] ticks = {0};
+        when(zombie.entity.getTicksLived()).thenAnswer(call -> ticks[0]);
+        try (MockedStatic<VariantApplier> attributes = FakeMob.attributes()) {
+            engine.onDamaged(zombie.entity, variant, damage(DamageCause.ENTITY_ATTACK));
+            for (; ticks[0] < seconds * 20; ticks[0] += 10) {
+                engine.onTick(zombie.entity, variant);
+            }
+        }
+        return zombie.health;
+    }
+
+    @Test
+    void regenWaitsAfterAHit() {
+        assertEquals(5, healedAfterAHit("{health-per-second: 1, after-damage-seconds: 5}", 5));
+        assertEquals(8, healedAfterAHit("{health-per-second: 1, after-damage-seconds: 5}", 8));
+    }
+
+    @Test
+    void regenWithoutTheKeyIsLikeBefore() {
+        assertEquals(10, healedAfterAHit("{health-per-second: 1}", 5));
     }
 }

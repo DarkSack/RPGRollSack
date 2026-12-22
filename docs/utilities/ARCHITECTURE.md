@@ -267,8 +267,9 @@ plugins/RPGRoll-Utilities-<Expansión>/   (sus propios YAML; Machines: blocks/, 
   con ítems vanilla.
   - Desde la fase 3 los dibujos van en el pack del jar: `utilities/art/fase3/fondos.py` los genera con la familia
     «forja» del generador de Sackito y debe ejecutarse después de `fase2/construir.py`, que borra el pack entero.
-  - `menus.pack: auto` (`config.yml`) usa ese pack solo si SackResourcePack lo registró. `""` los apaga y otro valor
-    es el prefijo de otro pack.
+  - `menus.pack: auto` (`config.yml`) usa ese pack solo si SackResourcePack lo registró, y solo para quien lo tiene
+    cargado: los demás ven el cofre normal (lo decide `InventoryGUI` con `MenuSkin.missing`). `""` los apaga y otro
+    valor es el prefijo de otro pack, que se dibuja siempre.
   - Un fondo por menú (`main`, `table`, `recipes`, `access`, `confirm`, `admin_devices`) y uno por filas para el de un
     dispositivo (`device_1` a `device_6`). El catálogo y la ficha del visor comparten `recipes`.
   - Contenido: casillas de material y el ítem real encima. Iconos fijos: dibujo en el fondo y el ítem invisible con

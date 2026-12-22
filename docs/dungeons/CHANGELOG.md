@@ -2,6 +2,47 @@
 
 Una sección por versión publicada. Cada una dice qué cambia para quien ya tiene mazmorras montadas.
 
+## 1.4.1 (2026-12-21)
+
+Los menús ya no salen rotos a quien no tiene el paquete de recursos. Necesita RPGRoll-Lib 1.1.16: actualízala antes; con
+una más vieja Dungeons se desactiva y la consola lo dice. RPGRoll-Mobs 1.1.13 y RPGRoll-Guilds 1.1.12 siguen valiendo.
+
+- Con `menus.pack: auto`, los menús dibujados solo los ve quien tiene cargado el paquete con esos fondos. Los demás
+  (quien lo rechaza, o todos hasta el primer `/srp publish`) ven menús de cofre. En la 1.4.0 veían «▯» en el título y
+  cuadros morados.
+- Un prefijo escrito a mano en `menus.pack` se dibuja siempre, como antes.
+
+## 1.4.0 (2026-12-21)
+
+Menús dibujados y un editor que ya no pierde cambios. Necesita lo mismo que la 1.3.3: RPGRoll-Lib 1.1.14, RPGRoll-Mobs
+1.1.13 y RPGRoll-Guilds 1.1.12.
+
+**Al actualizar: si tienes SackResourcePack, ejecuta `/srp publish` después de reiniciar.** Hasta que los jugadores reciban
+el paquete nuevo verán mal los títulos y no verán algunos botones. Sin SackResourcePack no hay que hacer nada: los menús
+siguen siendo de cofre.
+
+**Menús dibujados**
+
+- Los 18 menús (navegador, entrada, biblioteca de estructuras y todo el editor) tienen su fondo y sus botones. El arte va
+  en el jar y se registra solo en SackResourcePack.
+- `menus.pack` en `config.yml`: `auto` (de serie, también en los servidores que ya existen), `""` para dejar los menús de
+  cofre, o el prefijo de otro paquete.
+
+**Arreglos del editor**
+
+- Guardar una mazmorra instanciada le quitaba `mode`, `template`, `time-limit` y `max-instances`, y pasaba a ser de sitio
+  fijo. **Si editaste alguna instanciada con una versión anterior, revisa su YAML.**
+- Guarda sobre el archivo del que se cargó la mazmorra. Antes escribía siempre en `dungeons/<categoría>/<id>.yml` y dejaba
+  dos con el mismo id. Si ya tienes repetidos, la consola avisa al arrancar («duplicado») y el editor escribe en el que se
+  carga: borra tú el que sobre. Los comentarios del archivo se pierden al guardar.
+- Al escribir un dato en el chat, el menú vuelve a abrirse, también con «cancelar». Antes no volvía y se perdía todo lo
+  editado sin guardar.
+- El navegador y las listas usan lo recién guardado. Antes seguían con la versión vieja hasta recargar, y volver a editar
+  desde el navegador borraba los cambios anteriores.
+- `/dungeonadmin reload` lee el archivo aunque la mazmorra se haya editado antes con el editor. Antes, un cambio hecho a
+  mano no se notaba hasta reiniciar.
+- «Eventos» se abre en una sala que aún no tiene ninguno.
+
 ## 1.3.3 (2026-12-16)
 
 **Respiro tras caer el grupo**

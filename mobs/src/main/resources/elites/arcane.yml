@@ -1,0 +1,10 @@
+# Arcano: la magia le hace la mitad y lleva un escudo que vuelve a los 15 segundos.
+id: arcane
+name: "&5Arcano"
+weight: 10
+resistances:
+  magic: 50
+abilities: [elite_arcane]
+# El escudo, 4 cada 15 segundos.
+heals-per-second: 0.27
+particle: GLOW

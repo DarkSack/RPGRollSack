@@ -124,7 +124,7 @@ public final class ProjectMenu extends InventoryGUI {
 
     @Override
     public void build() {
-        StructuresMenus.OBRA.fill(inventory);
+        fill(StructuresMenus.filler());
         var lang = plugin.lang();
         Optional<Project> found = project();
         if (found.isEmpty()) {

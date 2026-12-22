@@ -1,0 +1,5 @@
+# Se cura un punto por segundo si lleva cinco segundos sin recibir daño.
+id: elite_regen
+regen:
+  health-per-second: 1
+  after-damage-seconds: 5

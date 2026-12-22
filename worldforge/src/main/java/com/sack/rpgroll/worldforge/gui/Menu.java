@@ -31,13 +31,24 @@ public final class Menu implements InventoryHolder {
 
     private final UUID owner;
     private final long generation;
+    private final MenuArt art;
     private final Inventory inventory;
     private final Map<Integer, Button> buttons = new HashMap<>();
 
-    Menu(Player owner, long generation, String title, int rows) {
+    Menu(Player owner, long generation, MenuArt art, String id, String title, int rows) {
         this.owner = owner.getUniqueId();
         this.generation = generation;
-        this.inventory = Bukkit.createInventory(this, rows * 9, Component.text(title, NamedTextColor.DARK_AQUA));
+        this.art = art;
+        this.inventory = Bukkit.createInventory(this, rows * 9, art.title(id, Component.text(title, NamedTextColor.DARK_AQUA)));
+    }
+
+    /** An {@link #item} whose picture, with drawn menus, is the {@code icon} of the pack. */
+    Menu button(int slot, String icon, Material material, String name, List<String> lore, String permission, Consumer<Player> action) {
+        item(slot, material, name, lore, permission, action);
+        ItemStack stack = inventory.getItem(slot);
+        art.icon(stack, icon);
+        inventory.setItem(slot, stack);
+        return this;
     }
 
     /** A clickable item; {@code permission} is checked again on every click. Null action = information only. */

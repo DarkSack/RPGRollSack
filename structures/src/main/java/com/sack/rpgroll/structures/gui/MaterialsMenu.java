@@ -118,7 +118,7 @@ public final class MaterialsMenu extends InventoryGUI {
 
     @Override
     public void build() {
-        StructuresMenus.MATERIALES.fill(inventory);
+        fill(StructuresMenus.filler());
         var lang = plugin.lang();
         Optional<Project> project = project();
         if (project.isEmpty()) {

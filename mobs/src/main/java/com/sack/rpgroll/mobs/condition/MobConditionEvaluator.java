@@ -1,5 +1,6 @@
 package com.sack.rpgroll.mobs.condition;
 
+import com.sack.rpgroll.mobs.registry.BuiltinMobActions;
 import com.sack.rpgroll.mobs.registry.ConditionRegistry;
 
 import org.bukkit.World;
@@ -132,6 +133,7 @@ public class MobConditionEvaluator {
 
         Object builtin = switch (path) {
             case "mob.health" -> mob.getHealth();
+            case "mob.summons" -> BuiltinMobActions.summons(mob);
             case "target.health" -> target != null ? target.getHealth() : null;
             case "target.type" -> target != null ? target.getType().name() : null;
             case "world" -> mob.getWorld().getName();

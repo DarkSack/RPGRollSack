@@ -1,0 +1,9 @@
+id: elite_fiery
+skills:
+  - id: elite_fiery
+    display-name: "Ígneo"
+    trigger: ATTACK
+    chance: 100
+    actions:
+      - type: FIRE
+        ticks: 80

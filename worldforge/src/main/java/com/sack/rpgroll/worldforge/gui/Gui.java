@@ -42,12 +42,21 @@ public final class Gui implements Listener {
         this.screens = new Screens(plugin, this);
     }
 
+    /** SackResourcePack is enabled after WorldForge (load: STARTUP), so this waits for the server to finish starting. */
+    public void registerArt() {
+        if (MenuArt.register(plugin)) {
+            plugin.getLogger().info("✔ Menús registrados en SackResourcePack (aplica con /srp publish).");
+        }
+    }
+
     public void openMain(Player p) {
         open(p, screens.main(p));
     }
 
-    Menu menu(Player p, String title, int rows) {
-        return new Menu(p, generation.get(), title, rows);
+    /** {@code id} is the drawn background (tools/worldforge/menus.py). */
+    Menu menu(Player p, String id, String title, int rows) {
+        MenuArt art = MenuArt.of(plugin.getConfig().getString("menus.pack"), MenuArt.seenBy(p, MenuArt.packPlugin(), id));
+        return new Menu(p, generation.get(), art, id, title, rows);
     }
 
     void open(Player p, Menu m) {

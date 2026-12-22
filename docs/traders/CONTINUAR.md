@@ -33,7 +33,7 @@ La fase 8 va en dos entregas; su plan, aprobado el 2026-12-21, es
 
 «Hacer» una GUI incluye dibujar su fondo. Los diecinueve menús lo tienen (vista previa en
 `docs/traders/arte/menus.png`): los genera `tools/traders/menus.py`, viajan en el jar (`resourcepack/`, namespace
-`rpgroll_traders`) y `menus.pack: auto` los usa si está SackResourcePack. Cada menú nuevo necesita su entrada en
+`rpgroll_traders`) y `menus.pack: auto` los usa para quien tiene cargado el paquete de SackResourcePack. Cada menú nuevo necesita su entrada en
 `MENUS`, su `ID` y su línea en `MenuArtTest`, que compara las casillas pintadas con las de Java. Vistos en
 el cliente 26.3: todos, el 2026-12-21 (`QA-fase7.md`).
 

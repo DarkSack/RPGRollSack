@@ -74,4 +74,15 @@ class PerformanceSettingsTest {
         assertEquals(new PerformanceSettings.Limits(1, 9, 40, 120, 9),
                 PerformanceSettings.from(config).limits(VariantGroup.ORIGINAL));
     }
+
+    @Test
+    void elitesHaveTheirOwnLimits() throws Exception {
+        assertEquals(new PerformanceSettings.Limits(2, 4, 60, 60, 0),
+                PerformanceSettings.from(null).limits(VariantGroup.ELITE));
+
+        YamlConfiguration config = new YamlConfiguration();
+        config.loadFromString("elites: {per-chunk: 1, per-world: 9}");
+        assertEquals(new PerformanceSettings.Limits(1, 4, 9, 9, 0),
+                PerformanceSettings.from(config).limits(VariantGroup.ELITE));
+    }
 }

@@ -1,0 +1,21 @@
+id: elite_corrupted
+skills:
+  - id: elite_corrupted
+    display-name: "Corrupto"
+    trigger: ATTACK
+    chance: 100
+    actions:
+      - type: POTION
+        effect: WITHER
+        duration: 60
+  - id: elite_corrupted_cloud
+    display-name: "Corrupto"
+    trigger: DEATH
+    chance: 100
+    actions:
+      - type: EFFECT_CLOUD
+        effect: WITHER
+        duration: 60
+        radius: 2.5
+        cloud-duration: 80
+        color: "2B2B2B"

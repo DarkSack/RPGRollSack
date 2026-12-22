@@ -46,4 +46,14 @@ public final class MenuBackground {
                 .color(NamedTextColor.WHITE);
         return Component.empty().append(glyph).append(title);
     }
+
+    /** La fuente del fondo que lleva un título de {@link #title}, o null si no lleva. */
+    static Key font(Component title) {
+        return title == null || title.children().isEmpty() ? null : title.children().getFirst().font();
+    }
+
+    /** Un título de {@link #title} sin su fondo. */
+    static Component plain(Component title) {
+        return title.children().get(1);
+    }
 }

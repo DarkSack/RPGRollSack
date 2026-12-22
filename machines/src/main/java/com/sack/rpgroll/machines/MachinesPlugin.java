@@ -12,6 +12,7 @@ import com.sack.rpgroll.machines.area.LumberKind;
 import com.sack.rpgroll.common.command.BrigadierCommands;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.machines.command.MachinesCommand;
 import com.sack.rpgroll.machines.core.Displays;
@@ -70,6 +71,10 @@ public class MachinesPlugin extends JavaPlugin {
     public void onEnable() {
         if (!LicenseGate.verify(this, LicenseIdentity.RESOURCE_ID, LicenseIdentity.PRODUCT_SLUG,
                 LicenseIdentity.VERIFY_TOKEN)) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        if (!LibVersion.atLeast(this, "1.1.16")) {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }

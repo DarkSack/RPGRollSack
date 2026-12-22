@@ -10,5 +10,8 @@ public enum VariantGroup {
     FAUNA,
 
     /** Criatura que no existe en Minecraft ({@code original: true}): no sustituye a nadie. */
-    ORIGINAL
+    ORIGINAL,
+
+    /** Con modificadores de élite, sea vanilla o variante: se cuenta en unos topes aparte. */
+    ELITE
 }

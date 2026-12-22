@@ -133,3 +133,10 @@ overhaul:
   # dependen de replace-vanilla. Al ACTUALIZAR se escribe false. Al apagarlo y recargar se van, menos las que tengan
   # nombre o correa. Necesitan FreeMinecraftModels: sin él no aparece ninguna.
   originals: true
+  # true: algunos raros, y todos los legendarios y galácticos, traen modificadores (elites/): más rápidos, con armadura…
+  # Hacen falta las rarezas de arriba. Al ACTUALIZAR se escribe false. Al apagarlo y recargar los pierden, pero siguen
+  # siendo raros.
+  elites: true
+  # true: los hostiles tienen más (o menos) vida y daño según la dimensión, la región y el nivel de personaje de quien
+  # esté cerca: difficulty.yml. Viene apagada también en una instalación nueva.
+  difficulty: false

@@ -45,7 +45,7 @@ public final class DetailMenu extends InventoryGUI {
 
     @Override
     public void build() {
-        StructuresMenus.FICHA.fill(inventory);
+        fill(StructuresMenus.filler());
         var lang = plugin.lang();
         List<Component> lore = new ArrayList<>();
         lore.add(lang.component("menu.detail.size", "width", def.blocks().width(), "height", def.blocks().height(),

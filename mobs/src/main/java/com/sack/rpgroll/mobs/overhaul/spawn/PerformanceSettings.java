@@ -16,11 +16,12 @@ import java.util.List;
  * explosión (1 = el de la vanilla). Y los plugins en cuyos terrenos no se tocan bloques.
  * {@code fauna}: los topes de los animales, aparte porque no desaparecen solos y dejarían sin sitio a los hostiles.
  * {@code originals}: los de las criaturas propias, que van siempre con modelo: nacen tantas como se pueden ver.
+ * {@code elites}: los de las que llevan modificadores de élite.
  */
 public record PerformanceSettings(int perChunk, int perPlayer, int perFamilyPerWorld, int perWorld,
         int activeRadius, int maxMobsPerTick, int maxModeledNearPlayer, double periodicEverySeconds,
         int extraSpawnTries, int playerLevelRange, double maxExplosionRadius, List<String> respectLand, Limits fauna,
-        Limits originals) {
+        Limits originals, Limits elites) {
 
     /** Topes de un grupo de variantes. */
     public record Limits(int perChunk, int perPlayer, int perFamilyPerWorld, int perWorld, int maxModeledNearPlayer) {
@@ -30,12 +31,14 @@ public record PerformanceSettings(int perChunk, int perPlayer, int perFamilyPerW
 
     private static final Limits ORIGINALS = new Limits(4, 6, 40, 120, 6);
 
+    private static final Limits ELITES = new Limits(2, 4, 60, 60, 0);
+
     public static final PerformanceSettings DEFAULTS = new PerformanceSettings(2, 12, 120, 400, 48, 40, 12);
 
     public PerformanceSettings(int perChunk, int perPlayer, int perFamilyPerWorld, int perWorld, int activeRadius,
             int maxMobsPerTick, int maxModeledNearPlayer) {
         this(perChunk, perPlayer, perFamilyPerWorld, perWorld, activeRadius, maxMobsPerTick, maxModeledNearPlayer,
-                3, 8, 64, 1.0, List.of("GriefPrevention", "WorldGuard"), FAUNA, ORIGINALS);
+                3, 8, 64, 1.0, List.of("GriefPrevention", "WorldGuard"), FAUNA, ORIGINALS, ELITES);
     }
 
     public Limits limits(VariantGroup group) {
@@ -43,6 +46,7 @@ public record PerformanceSettings(int perChunk, int perPlayer, int perFamilyPerW
             case HOSTILE -> new Limits(perChunk, perPlayer, perFamilyPerWorld, perWorld, maxModeledNearPlayer);
             case FAUNA -> fauna;
             case ORIGINAL -> originals;
+            case ELITE -> elites;
         };
     }
 
@@ -52,6 +56,7 @@ public record PerformanceSettings(int perChunk, int perPlayer, int perFamilyPerW
             return DEFAULTS;
         }
 
+        int elitesPerWorld = section.getInt("elites.per-world", ELITES.perWorld());
         int originalsPerPlayer = section.getInt("originals.per-player", ORIGINALS.perPlayer());
 
         return new PerformanceSettings(
@@ -78,7 +83,11 @@ public record PerformanceSettings(int perChunk, int perPlayer, int perFamilyPerW
                         originalsPerPlayer,
                         section.getInt("originals.per-family-per-world", ORIGINALS.perFamilyPerWorld()),
                         section.getInt("originals.per-world", ORIGINALS.perWorld()),
-                        originalsPerPlayer));
+                        originalsPerPlayer),
+                new Limits(
+                        section.getInt("elites.per-chunk", ELITES.perChunk()),
+                        section.getInt("elites.per-player", ELITES.perPlayer()),
+                        elitesPerWorld, elitesPerWorld, ELITES.maxModeledNearPlayer()));
     }
 
 }

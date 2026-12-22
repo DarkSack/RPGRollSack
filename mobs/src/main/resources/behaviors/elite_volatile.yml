@@ -1,0 +1,19 @@
+id: elite_volatile
+skills:
+  - id: elite_volatile
+    display-name: "Explosivo"
+    trigger: DEATH
+    chance: 100
+    actions:
+      - type: SOUND
+        sound: ENTITY_CREEPER_PRIMED
+        volume: 1.5
+        pitch: 0.7
+      # Dibuja el círculo que va a alcanzar y, segundo y medio después, daña a quien siga dentro.
+      - type: BLAST
+        radius: 3
+        damage: 8
+        fuse-ticks: 30
+        particle: FLAME
+        end-particle: EXPLOSION
+        end-sound: entity.generic.explode

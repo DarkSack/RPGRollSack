@@ -1,0 +1,8 @@
+# Regenerador: si se le deja en paz, se cura solo.
+id: regenerating
+name: "&aRegenerador"
+weight: 10
+traits: [elite_regen]
+# Lo que se cura por segundo, más o menos: solo sirve para calcular cuánto aguanta (limits de _rules.yml).
+heals-per-second: 1.0
+particle: HAPPY_VILLAGER

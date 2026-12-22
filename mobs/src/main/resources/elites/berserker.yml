@@ -1,0 +1,8 @@
+# Berserker: malherido corre más y pega más fuerte.
+id: berserker
+name: "&4Berserker"
+weight: 10
+# Los que no pelean cuerpo a cuerpo.
+exclude-entities: [CREEPER, GHAST, SHULKER, SKELETON, STRAY, BOGGED, PARCHED, BLAZE]
+abilities: [elite_berserker]
+particle: ANGRY_VILLAGER

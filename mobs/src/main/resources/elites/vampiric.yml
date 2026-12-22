@@ -1,0 +1,12 @@
+# Vampírico: cada golpe que da le cura.
+id: vampiric
+# Manda overhaul.elite.vampiric.name de lang/, si está.
+name: "&cVampírico"
+weight: 10
+# Un creeper no golpea.
+exclude-entities: [CREEPER]
+abilities: [elite_vampiric]
+# Lo que se cura por segundo, más o menos: solo sirve para calcular cuánto aguanta (limits de _rules.yml).
+heals-per-second: 1.0
+# Discreta y siempre a la vista: se sabe lo que es antes de pelear.
+particle: DAMAGE_INDICATOR

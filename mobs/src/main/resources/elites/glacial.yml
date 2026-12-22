@@ -1,0 +1,9 @@
+# Glaciar: casi no le hace nada el frío y sus golpes ralentizan.
+id: glacial
+name: "&bGlaciar"
+weight: 10
+exclude-entities: [CREEPER]
+resistances:
+  ice: 80
+abilities: [elite_glacial]
+particle: SNOWFLAKE

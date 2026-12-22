@@ -59,4 +59,9 @@ class ContentPackTest {
         ContentPack.copy(jar, dir.resolve("mobs"));
         assertEquals("mío", Files.readString(file));
     }
+
+    @Test
+    void anotherPluginCanBringElites() throws IOException {
+        assertEquals(1, ContentPack.copy(jar("elites/helado.yml"), dir.resolve("mobs")));
+    }
 }
