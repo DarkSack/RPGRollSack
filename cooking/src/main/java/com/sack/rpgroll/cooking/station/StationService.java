@@ -175,12 +175,16 @@ public final class StationService {
     public void close() {
         repository.loaded().forEach(station -> {
             repository.save(station);
+            displays.hidePart(station);
             gone(station);
         });
     }
 
     public void unload(Chunk chunk) {
-        repository.unload(chunk).forEach(this::gone);
+        repository.unload(chunk).forEach(station -> {
+            displays.hidePart(station);
+            gone(station);
+        });
     }
 
     // ---- el tiempo
@@ -190,6 +194,9 @@ public final class StationService {
         for (Station station : repository.loaded()) {
             if (!station.locked() && (station.state().running() != null || !station.state().queue().isEmpty())) {
                 advance(station);
+                if (station.lit()) {
+                    displays.animate(station, station.block().getWorld().getGameTime() / PERIOD);
+                }
             }
         }
     }

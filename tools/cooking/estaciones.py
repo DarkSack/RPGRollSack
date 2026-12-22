@@ -1,7 +1,9 @@
 """Las 15 estaciones de RPGRoll-Cooking como modelos de bloque, apagadas (<id>) y en marcha (<id>_on).
 
 El bloque de verdad es una rejilla de cobre y el modelo va encima en un ItemDisplay, así que cada uno tapa el cubo entero; lo que
-sobresale va por arriba. Todas comparten una textura de losetas de 16 px (textures/item/station.png).
+sobresale va por arriba. Todas comparten una textura de losetas de 16 px (textures/item/station.png), menos las que se mueven
+solas (llamas, agua...), que llevan la suya con sus fotogramas (station_<loseta>.png). La pieza que mueve el servidor mientras
+cocina va aparte, en <id>_part: la mueve StationMotion.java.
 
 Desde la raíz del repo:
 
@@ -21,6 +23,7 @@ from iconos import ART, INK, NS, OUT, mix, write_json  # noqa: E402
 GRID = 8  # losetas por lado
 SIZE = GRID * 16
 TILES = {}
+ANIMATED = {}  # loseta → (fotogramas, ticks por fotograma)
 SAGE, CREAM, RED = (150, 182, 146), (246, 236, 208), (204, 62, 54)
 WOOD, DARK = (178, 124, 74), (110, 70, 42)
 IRON, COPPER, BRICK, STONE = (96, 98, 110), (206, 122, 72), (176, 88, 62), (150, 148, 146)
@@ -93,21 +96,73 @@ def flames(d, y, xs):
         d.line([(x, y - h // 2), (x, y)], fill=GLOW)
 
 
+def animated(name, frames, ticks):
+    """Loseta con fotogramas: paint(dibujo, n) pinta cada uno, y el último enlaza con el primero."""
+    def add(paint):
+        images = []
+        for n in range(frames):
+            im = Image.new('RGBA', (16, 16), (0, 0, 0, 255))
+            paint(ImageDraw.Draw(im), n)
+            images.append(im)
+        TILES[name], ANIMATED[name] = images[0], (images, ticks)
+        return paint
+    return add
+
+
+def liquid(d, n, color, light, amount):
+    """Ondas que avanzan y se repiten a los 8 fotogramas."""
+    t = n / 8 * 2 * math.pi
+    for x in range(16):
+        for y in range(16):
+            a, b = x / 16 * 2 * math.pi, y / 16 * 2 * math.pi
+            v = math.sin(a + 2 * b + t) + math.sin(2 * a - b - t) + 0.6 * math.sin(3 * b + a + 2 * t)
+            d.point((x, y), fill=mix(color, light if v > 0 else INK, min(1, abs(v) / 2.6) * amount))
+
+
+def flicker(xs, n):
+    """Las mismas llamas con otra altura en cada fotograma, cada una a su ritmo."""
+    return [(x, max(2, h + round(1.6 * math.sin(2 * math.pi * (n / 8 + k * 0.37)) - (n + k) % 2 * 0.8))) for k, (x, h) in enumerate(xs)]
+
+
 for _name, _color, _amount, _lines in (
         ('wood', WOOD, 0.12, 'planks'), ('dark', DARK, 0.12, 'planks'), ('iron', IRON, 0.1, None), ('copper', COPPER, 0.12, None),
         ('brick', BRICK, 0.12, 'bricks'), ('stone', STONE, 0.18, None), ('enamel', CREAM, 0.04, None), ('red', RED, 0.08, None),
-        ('water', WATER, 0.22, None), ('dough', (244, 222, 172), 0.08, None), ('green', (96, 164, 74), 0.25, None),
-        ('steel', (196, 204, 216), 0.1, None), ('soup', (226, 104, 48), 0.22, None), ('coal', (52, 46, 50), 0.25, None),
+        ('dough', (244, 222, 172), 0.08, None), ('green', (96, 164, 74), 0.25, None),
+        ('steel', (196, 204, 216), 0.1, None), ('coal', (52, 46, 50), 0.25, None),
         ('leather', (150, 92, 54), 0.12, None), ('salt', (244, 246, 250), 0.06, None)):
     material(_name, _color, _amount, _lines)
 
 
-@tile('ember')
-def _(d):
-    flat(d, (92, 40, 34), 'ember', 0.2)
-    rnd = random.Random(3)
-    for _ in range(34):
-        d.point((rnd.randrange(16), rnd.randrange(16)), fill=rnd.choice((FIRE, GLOW, (222, 70, 40))))
+@animated('water', 8, 4)
+def _(d, n):
+    liquid(d, n, WATER, (214, 238, 255), 0.45)
+
+
+@animated('soup', 8, 4)
+def _(d, n):
+    liquid(d, n, (226, 104, 48), GLOW, 0.3)
+    for k, (x, y) in enumerate(((3, 4), (11, 2), (7, 9), (13, 12), (3, 13))):  # burbujas: crecen y revientan
+        age = (n + k * 3) % 8
+        if age < 4:
+            q = 1 if age else 0
+            d.ellipse([x - q, y - q, x + q, y + q], fill=(250, 176, 104))
+        elif age == 4:
+            d.ellipse([x - 2, y - 2, x + 2, y + 2], outline=(250, 176, 104))
+
+
+def coals(d, n, base, count, seed):
+    """Brasas que laten cada una por su lado."""
+    flat(d, base, 'ember', 0.2)
+    rnd = random.Random(seed)
+    for _ in range(count):
+        at, phase = (rnd.randrange(16), rnd.randrange(16)), rnd.random()
+        heat = 0.5 + 0.5 * math.sin(2 * math.pi * (n / 8 + phase))
+        d.point(at, fill=mix((190, 56, 34), GLOW, heat))
+
+
+@animated('ember', 8, 5)
+def _(d, n):
+    coals(d, n, (92, 40, 34), 40, 3)
 
 
 @tile('grate')
@@ -118,12 +173,9 @@ def _(d):
     d.rectangle([0, 0, 15, 15], outline=IRON)
 
 
-@tile('grate_on')
-def _(d):
-    d.bitmap((0, 0), Image.new('1', (16, 16), 1), fill=(200, 70, 36))
-    rnd = random.Random(5)
-    for _ in range(60):
-        d.point((rnd.randrange(16), rnd.randrange(16)), fill=rnd.choice((FIRE, GLOW)))
+@animated('grate_on', 8, 5)
+def _(d, n):
+    coals(d, n, (200, 70, 36), 70, 5)
     for x in range(1, 16, 3):
         d.line([(x, 0), (x, 15)], fill=(120, 80, 80))
     d.rectangle([0, 0, 15, 15], outline=IRON)
@@ -166,22 +218,22 @@ def _(d):
         d.line([(x, 3), (x, 10)], fill=(234, 146, 134))
 
 
-def stove(d, lit):
+def stove(d, lit, n=0):
     bricks(d, (0, 0, 15, 15))
     d.rectangle([0, 0, 15, 1], fill=IRON)
     d.rectangle([3, 6, 12, 14], fill=(34, 22, 24), outline=(80, 40, 34))
     d.rectangle([4, 12, 11, 13], fill=DARK)
     if lit:
-        flames(d, 13, ((5, 5), (8, 7), (10, 5)))
+        flames(d, 13, flicker(((5, 5), (8, 6), (10, 5)), n))
 
 
-def oven(d, lit):
+def oven(d, lit, n=0):
     bricks(d, (0, 0, 15, 15))
     d.pieslice([2, 3, 13, 18], 180, 360, fill=(34, 22, 24), outline=(110, 104, 104))
     d.rectangle([2, 10, 13, 13], fill=(34, 22, 24))
     d.rectangle([1, 13, 14, 14], fill=STONE)
     if lit:
-        flames(d, 12, ((4, 4), (6, 6), (8, 8), (10, 6), (12, 4)))
+        flames(d, 12, flicker(((4, 4), (6, 5), (8, 7), (10, 5), (12, 4)), n))
 
 
 def fridge(d, lit):
@@ -196,7 +248,10 @@ def fridge(d, lit):
 
 for _name, _paint in (('stove', stove), ('oven', oven), ('fridge', fridge)):
     tile(_name)(lambda d, p=_paint: p(d, False))
-    tile(_name + '_on')(lambda d, p=_paint: p(d, True))
+    if _name == 'fridge':
+        tile('fridge_on')(lambda d: fridge(d, True))
+    else:
+        animated(_name + '_on', 8, 3)(lambda d, n, p=_paint: p(d, True, n))
 
 
 @tile('fridge_side')
@@ -268,6 +323,21 @@ def tap():
             box(4, 16, 12, 5.5, 18, 13.5, 'red'), box(10.5, 16, 12, 12, 18, 13.5, 'copper')]
 
 
+def parts():
+    """La pieza que se mueve mientras cocina, en la postura de partida. El modelo encendido no la lleva."""
+    return {
+        'mill': [box(7, 24, 1, 9, 25, 9, 'wood'), box(7, 25, 1, 9, 28, 3, 'dark')],
+        'mortar': [box(7.25, 17.5, 7.25, 8.75, 24.5, 8.75, 'dark'), box(7, 17, 7, 9, 18.5, 9, 'stone')],
+        'board': [box(5.25, 18.5, 3.5, 5.75, 21, 9.5, 'steel'), box(5, 19.5, 9.5, 6, 20.75, 13, 'dark')],
+        'mixer': [box(7.6, 21, 5.6, 8.4, 24, 6.4, 'iron'), box(6, 18.5, 5.75, 10, 21.5, 6.25, 'steel'), box(7.75, 18.5, 4, 8.25, 21.5, 8, 'steel')],
+        'prep': [box(3, 17.5, 7.5, 13, 19.5, 9.5, 'wood'), box(1.5, 18, 8, 3, 19, 9, 'red'), box(13, 18, 8, 14.5, 19, 9, 'red')],
+        'press': [box(7.25, 23, 7.25, 8.75, 32, 8.75, 'steel'), box(4, 21, 4, 12, 23, 12, 'wood'), box(4.5, 31, 7.5, 11.5, 32, 8.5, 'iron')],
+        'pot': [box(9.5, 21, 7.5, 10.5, 29, 8.5, 'wood')],
+        'fermenter': [box(3.5, 23, 4.5, 5.5, 24.5, 6.5, 'dough')],
+        'rack': [box(x, 21, 7, x + 2, 29, 9, m) for x, m in ((3, 'green'), (7, 'red'), (11, 'green'))],
+    }
+
+
 def models(on):
     """id → cajas. El norte (z = 0) mira al jugador que la puso."""
     fire = '_on' if on else ''
@@ -275,27 +345,28 @@ def models(on):
         'evaporator': cube('stone_block', 'basin', 'stone') + vat(0, 0, 16, 16, 16, 19, 'stone', 'salt' if on else 'water', 2),
         'mill': cube('stone_block', 'stone_wheat', 'stone') + [
             box(2, 16, 2, 14, 19, 14, 'stone'), box(3, 19, 3, 13, 22, 13, 'stone_block'), box(6.5, 22, 6.5, 9.5, 24, 9.5, 'dark'),
-            *([box(7, 24, 7, 15, 25, 9, 'wood'), box(13, 25, 7, 15, 28, 9, 'dark')] if not on else
-              [box(7, 24, 1, 9, 25, 9, 'wood'), box(7, 25, 1, 9, 28, 3, 'dark')])],
+            *([box(7, 24, 7, 15, 25, 9, 'wood'), box(13, 25, 7, 15, 28, 9, 'dark')] if not on else [])],
         'mortar': cube('cabinet_side', 'drawers', 'wood') + vat(4, 4, 12, 12, 16, 21, 'stone', 'green' if on else 'stone', 1.5)
-                  + [box(9, 18, 7, 10.5, 25, 8.5, 'dark') if not on else box(6, 17.5, 6, 7.5, 24.5, 7.5, 'dark')],
+                  + ([] if on else [box(9, 18, 7, 10.5, 25, 8.5, 'dark')]),
         'board': cube('cabinet_side', 'cabinet', 'wood') + [
-            box(2, 16, 3, 14, 17, 13, 'dough', 'wood'), box(11, 17, 4, 12, 17.5, 10, 'steel'), box(11, 17, 10, 12, 17.75, 13, 'dark'),
-            *([box(3, 17, 5, 8, 18.5, 9, 'red'), box(4, 17, 10, 7, 18, 12, 'green')] if on else [])],
+            box(2, 16, 3, 14, 17, 13, 'dough', 'wood'),
+            *([box(3, 17, 5, 8, 18.5, 9, 'red'), box(9, 17, 5, 12, 18, 8, 'green')] if on else
+              [box(11, 17, 4, 12, 17.5, 10, 'steel'), box(11, 17, 10, 12, 17.75, 13, 'dark')])],
         'mixer': cube('cabinet_side', 'cabinet', 'enamel') + vat(4, 2, 12, 10, 16, 21, 'steel', 'dough' if on else 'steel') + [
-            box(6, 16, 11, 10, 25, 14, 'red'), box(6, 24, 3, 10, 28, 14, 'red'), box(7.5, 19 if on else 21, 5.5, 8.5, 24, 6.5, 'steel')],
+            box(6, 16, 11, 10, 25, 14, 'red'), box(6, 24, 3, 10, 28, 14, 'red'), *([] if on else [box(7.5, 21, 5.5, 8.5, 24, 6.5, 'steel')])],
         'prep': cube('cabinet_side', 'towel', 'cloth') + [
-            box(3, 16, 4, 13, 18, 6, 'wood'), box(1.5, 16.5, 4.5, 3, 17.5, 5.5, 'red'), box(13, 16.5, 4.5, 14.5, 17.5, 5.5, 'red'),
-            *([box(4, 16, 8, 12, 17.5, 14, 'dough')] if on else vat(9, 9, 14, 14, 16, 19, 'wood', 'green'))],
+            *([box(3.5, 16, 3, 12.5, 17.5, 14, 'dough')] if on else
+              [box(3, 16, 4, 13, 18, 6, 'wood'), box(1.5, 16.5, 4.5, 3, 17.5, 5.5, 'red'), box(13, 16.5, 4.5, 14.5, 17.5, 5.5, 'red'),
+               *vat(9, 9, 14, 14, 16, 19, 'wood', 'green')])],
         'press': cube('barrel', 'barrel', 'wood') + [
             box(1, 16, 7, 3, 28, 9, 'dark'), box(13, 16, 7, 15, 28, 9, 'dark'), box(1, 28, 6, 15, 30, 10, 'dark'),
-            box(7.25, 20 if on else 23, 7.25, 8.75, 32, 8.75, 'steel'), box(4, 18 if on else 21, 4, 12, 20 if on else 23, 12, 'wood'),
-            box(4, 16, 4, 12, 17, 12, 'soup' if on else 'copper'), box(4.5, 30.5, 7.5, 11.5, 31.5, 8.5, 'iron')],
+            box(4, 16, 4, 12, 17, 12, 'soup' if on else 'copper'),
+            *([] if on else [box(7.25, 23, 7.25, 8.75, 32, 8.75, 'steel'), box(4, 21, 4, 12, 23, 12, 'wood'),
+                             box(4.5, 30.5, 7.5, 11.5, 31.5, 8.5, 'iron')])],
         'pan': cube('brick', 'stove' + fire, 'iron') + vat(3, 2, 13, 12, 16, 18.5, 'iron', 'soup' if on else 'coal')
                + [box(7, 17, 12, 9, 18, 16, 'dark')],
         'pot': cube('brick', 'stove' + fire, 'iron') + vat(3, 3, 13, 13, 16, 25, 'copper', 'soup' if on else 'water')
-               + [box(1.5, 21, 7, 3, 22.5, 9, 'iron'), box(13, 21, 7, 14.5, 22.5, 9, 'iron')]
-               + ([box(9, 21, 6, 10, 28, 7, 'wood')] if on else []),
+               + [box(1.5, 21, 7, 3, 22.5, 9, 'iron'), box(13, 21, 7, 14.5, 22.5, 9, 'iron')],
         'oven': cube('brick', 'oven' + fire, 'brick') + [
             box(1, 16, 1, 15, 18, 15, 'brick'), box(3, 18, 3, 13, 20, 13, 'brick'), box(9, 20, 9, 13, 26, 13, 'brick', 'ember' if on else 'coal'),
             box(8.5, 26, 8.5, 13.5, 27, 13.5, 'stone', 'ember' if on else 'coal')],
@@ -304,10 +375,10 @@ def models(on):
             *([box(3, 16.5, 3, 8, 18, 8, 'leather'), box(9, 16.5, 8, 13, 18, 13, 'red')] if on else [])],
         'fermenter': cube('barrel', 'barrel', 'wood') + [
             box(2, 16, 3, 7, 22, 8, 'enamel', 'cloth'), box(1.5, 22, 2.5, 7.5, 23, 8.5, 'cloth'), box(9, 16, 7, 14, 24, 12, 'copper'),
-            box(8.5, 24, 6.5, 14.5, 25, 12.5, 'cloth'), *([box(3.5, 23, 4.5, 5.5, 24.5, 6.5, 'dough')] if on else [])],
+            box(8.5, 24, 6.5, 14.5, 25, 12.5, 'cloth')],
         'rack': cube('lattice', 'lattice', 'wood') + [
             box(0, 16, 7, 2, 30, 9, 'dark'), box(14, 16, 7, 16, 30, 9, 'dark'), box(0, 29, 7, 16, 31, 9, 'dark'),
-            *(box(x, 21 if on else 23, 7, x + 2, 29, 9, m) for x, m in ((3, 'green'), (7, 'red'), (11, 'green' if on else 'dough')))],
+            *([] if on else [box(x, 23, 7, x + 2, 29, 9, m) for x, m in ((3, 'green'), (7, 'red'), (11, 'dough'))])],
         'fridge': cube('fridge_side', 'fridge' + fire, 'enamel') + [
             box(0, 16, 0, 16, 28, 16, 'fridge_side', 'enamel', 'fridge_side'), box(12, 18, -1, 13, 25, 0, 'steel'),
             box(1, 28, 1, 15, 29, 15, 'red'), *([box(2, 24, -0.5, 5, 26, 0, 'water')] if on else [])],
@@ -339,17 +410,22 @@ def tile_of(face, b):
 
 def model(boxes):
     names, k = list(TILES), 16 / SIZE
-    elements = []
+    elements, textures = [], {}
     for b in boxes:
         faces = {}
         for face in FACES:
-            n = names.index(tile_of(face, b))
+            name = tile_of(face, b)
+            n = names.index(name)
             u0, v0, u1, v1 = uv(face, b)
+            if name in ANIMATED:
+                textures[name] = f'{NS}:item/station_{name}'
+                faces[face] = {'uv': [round(v, 4) for v in (u0, v0, u1, v1)], 'texture': '#' + name}
+                continue
             ox, oy = n % GRID * 16, n // GRID * 16
             faces[face] = {'uv': [round(v, 4) for v in ((ox + u0) * k, (oy + v0) * k, (ox + u1) * k, (oy + v1) * k)], 'texture': '#0'}
         elements.append({'from': list(b['a']), 'to': list(b['b']), 'faces': faces})
     texture = f'{NS}:item/station'
-    return {'textures': {'0': texture, 'particle': texture}, 'elements': elements, 'display': {
+    return {'textures': {'0': texture, 'particle': texture, **textures}, 'elements': elements, 'display': {
         'gui': {'rotation': [30, 225, 0], 'translation': [0, -2, 0], 'scale': [0.5, 0.5, 0.5]},
         'ground': {'translation': [0, 3, 0], 'scale': [0.25, 0.25, 0.25]},
         'fixed': {'scale': [0.5, 0.5, 0.5]},
@@ -370,6 +446,17 @@ def main():
     tex = OUT / 'textures' / 'item' / 'station.png'
     tex.parent.mkdir(parents=True, exist_ok=True)
     sheet().save(tex)
+    for name, (images, ticks) in ANIMATED.items():
+        strip = Image.new('RGBA', (16, 16 * len(images)))
+        for n, im in enumerate(images):
+            strip.paste(im, (0, 16 * n))
+        strip.save(tex.with_name(f'station_{name}.png'))
+        write_json(tex.with_name(f'station_{name}.png.mcmeta'),
+                   {'animation': {'frametime': ticks, 'interpolate': not name.endswith('_on') or name == 'grate_on'}})
+    for sid, boxes in parts().items():
+        write_json(OUT / 'models' / 'station' / f'{sid}_part.json', model(boxes))
+        write_json(OUT / 'items' / 'station' / f'{sid}_part.json',
+                   {'model': {'type': 'minecraft:model', 'model': f'{NS}:station/{sid}_part'}})
     for on in (False, True):
         for sid, boxes in models(on).items():
             name = 'station/' + sid + ('_on' if on else '')
@@ -413,7 +500,8 @@ def render(boxes, scale=7):
 
 
 def lamina():
-    off, on = models(False), models(True)
+    off, moving = models(False), parts()
+    on = {sid: boxes + moving.get(sid, []) for sid, boxes in models(True).items()}
     cells = [(sid + suffix, boxes) for sid in off for suffix, boxes in (('', off[sid]), ('_on', on[sid]))]
     images = [(n, render(b, 5)) for n, b in cells]
     w, h = images[0][1].size

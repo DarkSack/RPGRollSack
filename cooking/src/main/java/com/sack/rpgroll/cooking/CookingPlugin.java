@@ -101,7 +101,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                 items -> ItemStack.serializeItemsAsBytes(items.stream().map(i -> i == null ? ItemStack.empty() : i).toList()),
                 bytes -> Arrays.stream(ItemStack.deserializeItemsFromBytes(bytes)).map(i -> i.isEmpty() ? null : i)
                         .collect(Collectors.toList())));
-        stations = new StationService(kitchen, repository, new StationDisplays(this::look), Protection::canBreak);
+        stations = new StationService(kitchen, repository, new StationDisplays(this::look, this::partLook), Protection::canBreak);
         CookingServices services = new CookingServices(stations, lang, () -> language, this::reload);
 
         Things.give(this, ItemRef.OWN, () -> kitchen.get().content().items().stream().map(CookItem::id).toList(),
@@ -210,11 +210,18 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
     /** El modelo de una estación; sin el paquete, el bloque vanilla que se le parece. */
     private ItemStack look(String station, boolean lit) {
         ItemStack item = kitchen.get().items().create(ItemRef.own(station), 1).orElseGet(() -> ItemStack.of(Material.BARREL));
-        if (packServed) {
-            ItemMeta meta = item.getItemMeta();
-            meta.setItemModel(new NamespacedKey(CookingItems.NAMESPACE, "station/" + station + (lit ? "_on" : "")));
-            item.setItemMeta(meta);
-        }
+        return packServed ? modelled(item, station + (lit ? "_on" : "")) : item;
+    }
+
+    /** La pieza que se mueve; sin el paquete no hay ninguna que se le parezca. */
+    private ItemStack partLook(String station) {
+        return packServed ? modelled(ItemStack.of(Material.BARREL), station + "_part") : null;
+    }
+
+    private static ItemStack modelled(ItemStack item, String model) {
+        ItemMeta meta = item.getItemMeta();
+        meta.setItemModel(new NamespacedKey(CookingItems.NAMESPACE, "station/" + model));
+        item.setItemMeta(meta);
         return item;
     }
 

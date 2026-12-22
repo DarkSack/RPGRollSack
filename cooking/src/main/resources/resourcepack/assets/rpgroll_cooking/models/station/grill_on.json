@@ -1,7 +1,9 @@
 {
   "textures": {
     "0": "rpgroll_cooking:item/station",
-    "particle": "rpgroll_cooking:item/station"
+    "particle": "rpgroll_cooking:item/station",
+    "stove_on": "rpgroll_cooking:item/station_stove_on",
+    "grate_on": "rpgroll_cooking:item/station_grate_on"
   },
   "elements": [
     {
@@ -18,12 +20,12 @@
       "faces": {
         "north": {
           "uv": [
-            2.0,
-            6.0,
-            4.0,
-            8.0
+            0,
+            0,
+            16,
+            16
           ],
-          "texture": "#0"
+          "texture": "#stove_on"
         },
         "south": {
           "uv": [
@@ -63,12 +65,12 @@
         },
         "up": {
           "uv": [
-            4.0,
-            4.0,
-            6.0,
-            6.0
+            0,
+            0,
+            16,
+            16
           ],
-          "texture": "#0"
+          "texture": "#grate_on"
         }
       }
     },
@@ -358,54 +360,54 @@
       "faces": {
         "north": {
           "uv": [
-            13.0,
+            9.0,
             3.75,
-            13.625,
+            9.625,
             3.9375
           ],
           "texture": "#0"
         },
         "south": {
           "uv": [
-            12.375,
+            8.375,
             3.75,
-            13.0,
+            9.0,
             3.9375
           ],
           "texture": "#0"
         },
         "west": {
           "uv": [
-            12.375,
+            8.375,
             3.75,
-            13.0,
+            9.0,
             3.9375
           ],
           "texture": "#0"
         },
         "east": {
           "uv": [
-            13.0,
+            9.0,
             3.75,
-            13.625,
+            9.625,
             3.9375
           ],
           "texture": "#0"
         },
         "down": {
           "uv": [
-            12.375,
+            8.375,
             2.375,
-            13.0,
+            9.0,
             3.0
           ],
           "texture": "#0"
         },
         "up": {
           "uv": [
-            12.375,
+            8.375,
             2.375,
-            13.0,
+            9.0,
             3.0
           ],
           "texture": "#0"

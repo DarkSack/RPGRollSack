@@ -1,7 +1,9 @@
 {
   "textures": {
     "0": "rpgroll_cooking:item/station",
-    "particle": "rpgroll_cooking:item/station"
+    "particle": "rpgroll_cooking:item/station",
+    "stove_on": "rpgroll_cooking:item/station_stove_on",
+    "soup": "rpgroll_cooking:item/station_soup"
   },
   "elements": [
     {
@@ -18,12 +20,12 @@
       "faces": {
         "north": {
           "uv": [
-            2.0,
-            6.0,
-            4.0,
-            8.0
+            0,
+            0,
+            16,
+            16
           ],
-          "texture": "#0"
+          "texture": "#stove_on"
         },
         "south": {
           "uv": [
@@ -403,12 +405,12 @@
         },
         "up": {
           "uv": [
-            8.5,
-            2.375,
-            9.5,
-            3.375
+            4,
+            3,
+            12,
+            11
           ],
-          "texture": "#0"
+          "texture": "#soup"
         }
       }
     },

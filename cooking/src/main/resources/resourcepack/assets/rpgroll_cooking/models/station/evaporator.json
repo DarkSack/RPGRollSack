@@ -1,7 +1,8 @@
 {
   "textures": {
     "0": "rpgroll_cooking:item/station",
-    "particle": "rpgroll_cooking:item/station"
+    "particle": "rpgroll_cooking:item/station",
+    "water": "rpgroll_cooking:item/station_water"
   },
   "elements": [
     {
@@ -403,12 +404,12 @@
         },
         "up": {
           "uv": [
-            0.25,
-            2.25,
-            1.75,
-            3.75
+            2,
+            2,
+            14,
+            14
           ],
-          "texture": "#0"
+          "texture": "#water"
         }
       }
     }

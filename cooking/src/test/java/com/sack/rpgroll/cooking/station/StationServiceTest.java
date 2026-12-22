@@ -84,6 +84,18 @@ class StationServiceTest {
         assertEquals(54, wheat.getItem(0).getAmount());
     }
 
+    @Test
+    void onlyACookingStationMoves() {
+        Station mill = world.place(StationKind.MILL);
+        world.run(40);
+        verify(world.displays, org.mockito.Mockito.never()).animate(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.anyLong());
+        world.service.enqueue(world.player(Live.inventory(Live.stack(WHEAT, 2))), mill, recipe("flour"), 1);
+        world.run(40);
+        verify(world.displays, org.mockito.Mockito.times(4)).animate(org.mockito.ArgumentMatchers.eq(mill), org.mockito.ArgumentMatchers.anyLong());
+        world.service.unload(world.chunk);
+        verify(world.displays).hidePart(mill);
+    }
+
     /** WorldEdit o /setblock: el bloque nuevo manda y lo que había dentro no se pierde. */
     @Test
     void aReplacedStationIsGoneAtFirstTouch() {
