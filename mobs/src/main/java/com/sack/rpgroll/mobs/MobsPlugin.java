@@ -60,6 +60,9 @@ public class MobsPlugin extends JavaPlugin {
             com.sack.rpgroll.mobs.overhaul.variant.FaunaSettings.OFF;
     private com.sack.rpgroll.mobs.overhaul.difficulty.DifficultySettings difficultySettings;
     private com.sack.rpgroll.mobs.overhaul.elite.EliteRules eliteRules;
+    private com.sack.rpgroll.mobs.encounter.EncounterService encounters;
+    private com.sack.rpgroll.mobs.encounter.EncounterManager altars;
+    private com.sack.rpgroll.mobs.encounter.EncounterLimits encounterLimits;
     private volatile com.sack.rpgroll.mobs.size.RandomSizeSettings randomSize =
             com.sack.rpgroll.mobs.size.RandomSizeSettings.disabled();
 
@@ -282,6 +285,18 @@ public class MobsPlugin extends JavaPlugin {
                 () -> eliteRules.limits());
         ticker.elites(eliteCombat);
 
+        var altars = new com.sack.rpgroll.mobs.encounter.EncounterManager(this);
+        altars.initialize();
+        var offerings = new com.sack.rpgroll.mobs.encounter.Offerings();
+        encounters = new com.sack.rpgroll.mobs.encounter.EncounterService(altars, engine, mobManager::get,
+                new com.sack.rpgroll.mobs.encounter.ArenaGround(protectedLand, actionRegistry), offerings,
+                new com.sack.rpgroll.mobs.encounter.BossCooldowns(System::currentTimeMillis), contextTags::regionIds,
+                at -> difficulty.enabled() ? difficulty.at(at).factor() : 1, () -> encounterLimits,
+                () -> getConfig().getBoolean("overhaul.bosses", false), () -> getServer().getOnlinePlayers(),
+                langManager, System::currentTimeMillis);
+        this.altars = altars;
+        engine.arena(encounters::playersOf);
+
         overhaul = new com.sack.rpgroll.mobs.overhaul.Overhaul(this, variants, behaviors, lootTables, extraSpawns,
                 () -> vanillaCatalog, applier, runtime, caps, contexts, contextTags, spawns, hooks, ticker, traits,
                 actionRegistry, difficulty, elites, eliteApplier, eliteRuntime, eliteCaps, () -> eliteRules,
@@ -302,6 +317,10 @@ public class MobsPlugin extends JavaPlugin {
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.OwnSounds(runtime), this);
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.OriginalCare(runtime), this);
         events.registerEvents(tempBlocks, this);
+        events.registerEvents(new com.sack.rpgroll.mobs.encounter.AltarListener(encounters, altars, offerings,
+                langManager), this);
+        events.registerEvents(new com.sack.rpgroll.mobs.encounter.EncounterListener(encounters), this);
+        getServer().getScheduler().runTaskTimer(this, encounters::tick, AI_TICK_INTERVAL, AI_TICK_INTERVAL);
         // Después de las rarezas, que se registraron antes con la misma prioridad.
         events.registerEvents(difficulty, this);
         events.registerEvents(eliteSpawner, this);
@@ -358,9 +377,10 @@ public class MobsPlugin extends JavaPlugin {
         vanillaCatalog = com.sack.rpgroll.mobs.overhaul.variant.VanillaEntityCatalog.parse(
                 org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
                         new java.io.File(getDataFolder(), "vanilla-entities.yml")));
-        overhaul.caps().settings(com.sack.rpgroll.mobs.overhaul.spawn.PerformanceSettings.from(
-                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
-                        new java.io.File(getDataFolder(), "performance.yml"))));
+        var performance = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                new java.io.File(getDataFolder(), "performance.yml"));
+        overhaul.caps().settings(com.sack.rpgroll.mobs.overhaul.spawn.PerformanceSettings.from(performance));
+        encounterLimits = com.sack.rpgroll.mobs.encounter.EncounterLimits.from(performance);
         overhaul.eliteCaps().settings(overhaul.caps().settings());
         if (getConfig().getBoolean("overhaul.elites", false) && !rarities.active()) {
             getLogger().warning("⚠ overhaul.elites está encendido, pero las rarezas (rarities) están apagadas: no saldrá ninguna élite.");
@@ -422,6 +442,14 @@ public class MobsPlugin extends JavaPlugin {
         overhaul.eliteRuntime().rescan();
     }
 
+    /** Altares y peleas en marcha: después de los mobs, porque una pelea mira si su jefe aún existe. */
+    public void reloadEncounters() {
+        if (encounters != null) {
+            altars.reload();
+            encounters.reload();
+        }
+    }
+
     /** Los hostiles, con replace-vanilla; los animales, además con fauna.replace. */
     private boolean replaces(String entityType) {
         return replaceVanilla
@@ -448,6 +476,9 @@ public class MobsPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         com.sack.rpgroll.mobs.overhaul.MobsOverhaul.install(null);
+        if (encounters != null) {
+            encounters.stopAll();
+        }
         if (overhaul != null) {
             overhaul.traits().hiding().recoverAll();
         }

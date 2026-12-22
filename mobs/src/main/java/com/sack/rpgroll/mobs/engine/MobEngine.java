@@ -9,7 +9,6 @@ import com.sack.rpgroll.mobs.api.MobDeathEvent;
 import com.sack.rpgroll.mobs.api.MobSpawnEvent;
 import com.sack.rpgroll.mobs.condition.MobConditionContext;
 import com.sack.rpgroll.mobs.condition.MobConditionEvaluator;
-import com.sack.rpgroll.mobs.core.LootScope;
 import com.sack.rpgroll.mobs.core.MobAction;
 import com.sack.rpgroll.mobs.core.MobDefinition;
 import com.sack.rpgroll.mobs.core.MobLootEntry;
@@ -73,6 +72,7 @@ public class MobEngine {
 
     private final Map<UUID, ActiveMobState> activeMobs = new HashMap<>();
     private final Map<UUID, BossBar> bossBars = new HashMap<>();
+    private final Map<UUID, List<Runnable>> rewards = new HashMap<>();
 
     /** Quiénes pelean con esa criatura; {@code null} = no está en una arena. */
     private java.util.function.Function<LivingEntity, java.util.Collection<Player>> arena = mob -> null;
@@ -668,16 +668,37 @@ public class MobEngine {
 
         for (MobLootEntry entry : definition.loot()) {
 
-            if (entry.scope() == LootScope.PER_PLAYER && !state.damageContribution().isEmpty()) {
-                for (UUID playerId : state.damageContribution().keySet()) {
-                    Player player = Bukkit.getPlayer(playerId);
-                    if (player != null) {
-                        grantLoot(entry, player);
-                    }
+            for (UUID playerId : LootShare.receivers(entry.scope(), state, killer == null ? null : killer.getUniqueId(),
+                    ThreadLocalRandom.current()::nextInt)) {
+                Player player = Bukkit.getPlayer(playerId);
+                if (player != null) {
+                    whenAlive(player, () -> grantLoot(entry, player.getUniqueId()));
                 }
-            } else if (killer != null) {
-                grantLoot(entry, killer);
             }
+        }
+    }
+
+    /** Lo que recibe un muerto se pierde al reaparecer: se le da entonces. */
+    private void whenAlive(Player player, Runnable reward) {
+        if (player.isDead()) {
+            rewards.computeIfAbsent(player.getUniqueId(), id -> new java.util.ArrayList<>()).add(reward);
+        } else {
+            reward.run();
+        }
+    }
+
+    /** Ya ha reaparecido. */
+    public void deliver(UUID player) {
+        List<Runnable> waiting = rewards.remove(player);
+        if (waiting != null) {
+            waiting.forEach(Runnable::run);
+        }
+    }
+
+    private void grantLoot(MobLootEntry entry, UUID playerId) {
+        Player player = Bukkit.getPlayer(playerId);
+        if (player != null) {
+            grantLoot(entry, player);
         }
     }
 
@@ -718,7 +739,39 @@ public class MobEngine {
         bossBars.put(entity.getUniqueId(), bossBar);
     }
 
+    /** La barra al día, solo para {@code viewers}. */
+    public void refreshBar(LivingEntity entity, java.util.Collection<Player> viewers) {
+
+        BossBar bossBar = bossBars.get(entity.getUniqueId());
+        if (bossBar == null) {
+            return;
+        }
+        AttributeInstance maxHealth = entity.getAttribute(Attribute.MAX_HEALTH);
+        bossBar.progress((float) Math.clamp(entity.getHealth() / (maxHealth == null ? 20 : maxHealth.getValue()), 0, 1));
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (viewers.contains(player)) {
+                player.showBossBar(bossBar);
+            } else {
+                player.hideBossBar(bossBar);
+            }
+        }
+    }
+
+    /** Se va sin morir: ni botín, ni frase, ni barra. */
+    public void forget(LivingEntity entity) {
+        activeMobs.remove(entity.getUniqueId());
+        EntityReskinService.remove(entity);
+        ModelsIntegration.remove(entity);
+        removeBossBar(entity.getUniqueId());
+    }
+
     private void updateBossBar(LivingEntity entity, MobDefinition definition) {
+
+        java.util.Collection<Player> fighters = arenaPlayers(entity);
+        if (fighters != null) {
+            refreshBar(entity, fighters);
+            return;
+        }
 
         BossBar bossBar = bossBars.get(entity.getUniqueId());
         if (bossBar == null) {

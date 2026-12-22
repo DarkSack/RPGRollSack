@@ -894,3 +894,23 @@ overhaul:
     elite_no_fit: "&eIt wouldn't spawn like this: it would last too long or doesn't fit there (limits in elites/_rules.yml)."
     here_difficulty: "&7Difficulty: &f{factor} &8(place {place} × region {region} × group {group}, {players} players)"
     here_difficulty_off: "&7Difficulty: &8off (overhaul.difficulty)"
+
+boss:
+  needs: "&7To call {boss}&7, use the altar while holding &f{amount} × {item}&7."
+  begins: "{boss} &fis coming. &7It appears in &f{seconds} s&7: stay inside the circle."
+  won: "&aYou defeated {boss}&a!"
+  abandoned: "{boss} &7leaves: nobody is left in the circle."
+  time: "{boss} &7gets tired of waiting and leaves."
+  stopped: "&7The fight with {boss} &7was interrupted. The offering is on the altar."
+  too_little: "&7No reward: you must take at least &f{percent}%&7 of the boss's health."
+  still_waiting: "&7You helped, but there is no reward: &f{minutes} min&7 left to wait for this boss."
+  closed:
+    cooldown: "&cYou can't call {boss} &cyet: &f{minutes} min&c left."
+    biome: "{boss} &cdoes not live in this biome."
+    height: "{boss} &cdoes not come to this height."
+    time: "{boss} &cdoes not come at this hour."
+    region: "{boss} &cdoes not come to this place."
+    protected: "&cThis area is protected: you can't fight here."
+    no_room: "&cThere is no room: clear more ground around the altar."
+    too_close: "&cThere is already a fight right here."
+    too_many: "&cToo many fights are going on. Try again in a while."

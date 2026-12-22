@@ -80,7 +80,12 @@ public final class Minions implements Listener {
         Set<Entity> orphans = bySummoner.remove(event.getEntity().getUniqueId());
         if (orphans != null) {
             // Al descargarse un chunk el servidor está recorriendo sus criaturas: quitarlas ya lo rompería.
-            plugin.getServer().getScheduler().runTask(plugin, () -> orphans.forEach(Entity::remove));
+            // Al apagar ya no hay más tareas, pero tampoco se está descargando nada.
+            if (plugin.isEnabled()) {
+                plugin.getServer().getScheduler().runTask(plugin, () -> orphans.forEach(Entity::remove));
+            } else {
+                orphans.forEach(Entity::remove);
+            }
         }
     }
 

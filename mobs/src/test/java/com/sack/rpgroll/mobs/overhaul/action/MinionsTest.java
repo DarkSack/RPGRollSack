@@ -158,8 +158,18 @@ class MinionsTest {
         }
     }
 
+    /** Apagando el servidor no se pueden programar tareas: se van en el acto. */
+    @Test
+    void minionsLeaveAtOnceWhenShuttingDown() {
+        summon(Map.of("entity", "SELF", "minions", "true", "amount", "1"));
+        removed(summoner.entity);
+        verify(scheduler, never()).runTask(any(Plugin.class), any(Runnable.class));
+        verify(born.getFirst().entity).remove();
+    }
+
     @Test
     void minionsLeaveWithTheirSummoner() {
+        when(plugin.isEnabled()).thenReturn(true);
         summon(Map.of("entity", "SELF", "minions", "true", "amount", "2"));
         removed(born.getFirst().entity);
         removed(summoner.entity);

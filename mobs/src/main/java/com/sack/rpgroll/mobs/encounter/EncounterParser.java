@@ -33,6 +33,7 @@ public final class EncounterParser implements ContentParser<EncounterDefinition>
                 yaml.isSet("min-y") ? yaml.getInt("min-y") : null, yaml.isSet("max-y") ? yaml.getInt("max-y") : null,
                 EncounterDefinition.Time.valueOf(time), new HashSet<>(yaml.getStringList("regions")),
                 yaml.getDouble("arena.radius", 20), yaml.getInt("arena.min-open-height", 5),
+                yaml.getString("arena.particle", "SOUL_FIRE_FLAME"),
                 yaml.getDouble("health-per-extra-player", 0.6),
                 AttackParser.millis(yaml.getString("player-cooldown"), 1_800_000),
                 yaml.getDouble("min-contribution", 5), yaml.getBoolean("allow-protected", false));

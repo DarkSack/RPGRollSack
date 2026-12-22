@@ -17,7 +17,7 @@ import java.util.Set;
  */
 public record EncounterDefinition(String id, String mobId, String center, String corners, String offeringItem,
         int offeringAmount, Set<String> biomes, Integer minY, Integer maxY, Time time, Set<String> regions, double radius,
-        int minOpenHeight, double healthPerExtraPlayer, long playerCooldownMillis, double minContribution,
+        int minOpenHeight, String borderParticle, double healthPerExtraPlayer, long playerCooldownMillis, double minContribution,
         boolean allowProtected) implements RPGContent {
 
     public enum Time {

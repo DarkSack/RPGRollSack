@@ -185,6 +185,13 @@ public class MobCombatListener implements Listener {
         event.setDroppedExp(0);
     }
 
+    /** El premio que ganó estando muerto, cuando ya tiene su inventario de vuelta. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onRespawn(org.bukkit.event.player.PlayerRespawnEvent event) {
+        java.util.UUID player = event.getPlayer().getUniqueId();
+        Bukkit.getScheduler().runTask(plugin, () -> engine.deliver(player));
+    }
+
     private MobDefinition resolveDefinition(LivingEntity entity) {
 
         Optional<String> definitionId = instanceService.getDefinitionId(entity);

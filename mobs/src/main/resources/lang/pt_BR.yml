@@ -894,3 +894,23 @@ overhaul:
     elite_no_fit: "&eSozinha não apareceria assim: aguentaria demais ou não cabe ali (limits de elites/_rules.yml)."
     here_difficulty: "&7Dificuldade: &f{factor} &8(lugar {place} × região {region} × grupo {group}, {players} jogadores)"
     here_difficulty_off: "&7Dificuldade: &8desligada (overhaul.difficulty)"
+
+boss:
+  needs: "&7Para chamar {boss}&7, use o altar com &f{amount} × {item}&7 na mão."
+  begins: "{boss} &festá chegando. &7Aparece em &f{seconds} s&7: não saia do círculo."
+  won: "&aVocê venceu {boss}&a!"
+  abandoned: "{boss} &7vai embora: não resta ninguém no círculo."
+  time: "{boss} &7cansa de esperar e vai embora."
+  stopped: "&7A luta com {boss} &7foi interrompida. A oferenda está sobre o altar."
+  too_little: "&7Sem prêmio: é preciso tirar pelo menos &f{percent}%&7 da vida do chefe."
+  still_waiting: "&7Você ajudou, mas não recebe prêmio: faltam &f{minutes} min&7 de espera com este chefe."
+  closed:
+    cooldown: "&cVocê ainda não pode chamar {boss}&c: faltam &f{minutes} min&c."
+    biome: "{boss} &cnão vive neste bioma."
+    height: "{boss} &cnão vem a esta altura."
+    time: "{boss} &cnão vem a esta hora."
+    region: "{boss} &cnão vem a este lugar."
+    protected: "&cEsta área é protegida: aqui não se pode lutar."
+    no_room: "&cNão há espaço: limpe mais terreno ao redor do altar."
+    too_close: "&cJá há uma luta bem aqui."
+    too_many: "&cHá lutas demais acontecendo. Tente daqui a pouco."

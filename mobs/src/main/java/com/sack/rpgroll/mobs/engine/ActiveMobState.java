@@ -30,6 +30,7 @@ public class ActiveMobState {
     private long lastMeleeMillis = 0;
     private Map<String, Double> statMultipliers = Map.of();
     private boolean attacking;
+    private Set<UUID> winners;
     private long nextAttackMillis;
     private long invulnerableUntil;
     private List<String> lastAttacks = List.of();
@@ -115,6 +116,15 @@ public class ActiveMobState {
 
     public void setStatMultipliers(Map<String, Double> statMultipliers) {
         this.statMultipliers = statMultipliers == null ? Map.of() : Map.copyOf(statMultipliers);
+    }
+
+    /** Los que cobran; {@code null} = el reparto de siempre (quien lo mató y quien le hizo daño). */
+    public Set<UUID> winners() {
+        return winners;
+    }
+
+    public void winners(Set<UUID> winners) {
+        this.winners = Set.copyOf(winners);
     }
 
     /** Está avisando un ataque. */

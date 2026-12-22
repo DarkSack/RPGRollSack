@@ -236,6 +236,9 @@ public class MobAdminCommand implements CommandExecutor, TabCompleter {
             mobs.reloadOverhaul();
         }
         mobManager.reload();
+        if (plugin instanceof com.sack.rpgroll.mobs.MobsPlugin mobs) {
+            mobs.reloadEncounters();
+        }
         lang.reload(plugin.getConfig().getString("language", "es"));
         lang.send(sender, "command.reload_success", "count", mobManager.count());
     }
