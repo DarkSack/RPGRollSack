@@ -16,6 +16,7 @@ import com.sack.rpgroll.mobs.core.MobAction;
 import com.sack.rpgroll.mobs.core.MobSkill;
 import com.sack.rpgroll.mobs.core.MobTrigger;
 import com.sack.rpgroll.mobs.overhaul.action.OverhaulActions;
+import com.sack.rpgroll.mobs.overhaul.action.SpellAction;
 import com.sack.rpgroll.mobs.overhaul.behavior.BehaviorDefinition;
 import com.sack.rpgroll.mobs.overhaul.behavior.BehaviorParser;
 import com.sack.rpgroll.mobs.overhaul.behavior.TraitDefinition;
@@ -267,6 +268,7 @@ class BundledContentTest {
         ActionRegistry registry = new ActionRegistry(null);
         BuiltinMobActions.registerAll(registry, null, null);
         OverhaulActions.registerAll(registry, null);
+        SpellAction.register(registry, () -> SpellAction.Spells.NONE, mob -> null);
         Set<String> types = registry.types();
 
         List<MobSkill> skills = new ArrayList<>();
@@ -562,6 +564,7 @@ class BundledContentTest {
         ActionRegistry registry = new ActionRegistry(null);
         BuiltinMobActions.registerAll(registry, null, null);
         OverhaulActions.registerAll(registry, null);
+        SpellAction.register(registry, () -> SpellAction.Spells.NONE, mob -> null);
         assertEquals(List.of(), BossValidator.validate(mobs(), altars, new BossValidator.Known(registry.types(),
                 model -> ModelFolder.animations(RESOURCES.resolve("models"), model), biome -> true,
                 block -> Material.matchMaterial(block) != null, item -> Material.matchMaterial(item) != null, Set.of())));

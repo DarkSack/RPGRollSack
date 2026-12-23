@@ -17,6 +17,7 @@ dependencies {
     // como loot, sin duplicar esos sistemas acá.
     compileOnly(project(":items"))
     compileOnly(project(":quests"))
+    compileOnly(project(":magic"))
 
     // :common trae ContentParser/RPGContent/EntityReskin usados por los parsers y
     // definiciones que se testean acá; compileOnly no alcanza para compilar los tests.

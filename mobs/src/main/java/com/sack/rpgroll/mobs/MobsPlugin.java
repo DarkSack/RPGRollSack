@@ -64,6 +64,7 @@ public class MobsPlugin extends JavaPlugin {
     private com.sack.rpgroll.mobs.ai.AiRules aiRules;
     private com.sack.rpgroll.mobs.ai.AiService ai;
     private com.sack.rpgroll.mobs.encounter.EncounterService encounters;
+    private com.sack.rpgroll.mobs.integration.MagicBridge magic;
     private com.sack.rpgroll.mobs.encounter.EncounterManager altars;
     private com.sack.rpgroll.mobs.encounter.EncounterLimits encounterLimits;
     private volatile com.sack.rpgroll.mobs.size.RandomSizeSettings randomSize =
@@ -192,10 +193,14 @@ public class MobsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(
                 new com.sack.rpgroll.mobs.size.RandomSizeListener(this, () -> randomSize, this::keepsSize), this);
 
+        magic = new com.sack.rpgroll.mobs.integration.MagicBridge(this);
+        com.sack.rpgroll.mobs.overhaul.action.SpellAction.register(actionRegistry, magic::spells, engine::arenaPlayers);
+
         MobAITask aiTask = new MobAITask(engine, instanceService, regionManager, mobManager,
                 new com.sack.rpgroll.mobs.attack.AttackRunner(actionRegistry,
                         (task, delay) -> getServer().getScheduler().runTaskLater(this, task, delay),
-                        System::currentTimeMillis, Math::random));
+                        System::currentTimeMillis, Math::random,
+                        com.sack.rpgroll.mobs.overhaul.action.SpellAction.usable(magic::spells)));
         getServer().getScheduler().runTaskTimer(this, aiTask, AI_TICK_INTERVAL, AI_TICK_INTERVAL);
 
         MobAdminCommand adminCommand = new MobAdminCommand(mobManager, engine, statRegistry, chatPromptManager, this);
