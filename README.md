@@ -14,6 +14,14 @@ Ya no es un único plugin: es un **ecosistema de 1 core + 24 addons independient
 
 # 🆕 Novedades recientes
 
+## RPGRoll-Effects 1.1.10 y RPGRoll-Lib 1.1.17
+
+Effects necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la consola dice qué falta.
+
+- ⚗️ **Effects 1.1.10, menús dibujados** — los 5 menús de `/rpgeffects browser` llevan fondo propio si usas SackResourcePack: tras actualizar, `/srp publish`. Quien no tenga el paquete ve los de cofre
+- 🔧 **Effects 1.1.10, arreglos del editor** — guardar ya no borra `translations` ni crea otro archivo con el mismo id, «Volver» regresa al editor, el menú vuelve solo tras escribir en el chat y el clic derecho vacía «Se transforma en», etiquetas y conflictos
+- 🧰 **RPGRoll-Lib 1.1.17** — un menú que se abría otra vez estando ya abierto dejaba de responder y permitía sacar sus iconos. Pasaba en la Veterinaria de Ranching y en la lista de Effects, los dos de administradores. No cambia nada más respecto a la 1.1.16
+
 ## RPGRoll-NPCs 1.1.11
 
 Necesita RPGRoll-Lib 1.1.16: con una más vieja se desactiva y la consola dice qué falta.
@@ -165,7 +173,7 @@ Ver el detalle completo de cada uno (comandos, permisos, formato YAML, ejemplos)
 | Guilds           | `/guild`, `/team`, `/guildadmin`                 | RPGRoll-Lib **1.1.16**  | Items, Quests, Vault, PlaceholderAPI                                    | **$12**         |
 | Chat             | `/channel`, `/w`, `/language`, `/chatadmin`, ... | RPGRoll-Lib             | Guilds, PlaceholderAPI                                                  | **$10**         |
 | RPGRoll-FX       | `/rpgfx`                                         | RPGRoll-Lib             | —                                                                       | **$6**          |
-| RPGRoll-Effects  | `/rpgeffects`                                    | RPGRoll-Lib             | RPGRoll-FX, Guilds                                                     | **$10**         |
+| RPGRoll-Effects  | `/rpgeffects`                                    | RPGRoll-Lib **1.1.16**  | RPGRoll-FX, Guilds, SackResourcePack                                   | **$10**         |
 | RPGRoll-Magic    | `/magic`, `/magicadmin`                          | RPGRoll-Lib, **RPGRoll** | RPGRoll-FX, RPGRoll-Effects                                            | **$18**         |
 | RPGRoll-Seasons  | `/seasons`, `/seasonsadmin`                      | RPGRoll-Lib             | RPGRoll-FX, RPGRoll-Effects, Mobs                                      | **$14**         |
 | RPGRoll-Fishing  | `/fishing`, `/fishingadmin`                      | RPGRoll-Lib             | RPGRoll-FX, RPGRoll-Effects, Seasons, SackResourcePack                 | **$14**         |
