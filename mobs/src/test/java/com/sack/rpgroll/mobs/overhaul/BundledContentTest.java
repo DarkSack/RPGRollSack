@@ -597,7 +597,8 @@ class BundledContentTest {
 
     @Test
     void theEightAltarsAreThere() throws IOException {
-        assertEquals(Set.of("forest_guardian", "crypt_king", "infernal_lord", "glacial_titan", "arachnid_queen"),
+        assertEquals(Set.of("forest_guardian", "crypt_king", "infernal_lord", "glacial_titan", "arachnid_queen",
+                "spectral_knight"),
                 yamls("encounters").stream().map(yaml -> yaml.getString("id")).collect(java.util.stream.Collectors.toSet()));
     }
 

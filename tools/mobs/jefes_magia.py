@@ -155,4 +155,67 @@ def arachnid_queen():
     return queen
 
 
-MODELS = [lit(make()) for make in (glacial_titan, arachnid_queen)]
+def spectral_knight():
+    """Una armadura vacía: dentro solo hay llama. Capa rota y un mandoble en la derecha."""
+    mats = {'steel': material('metal', ramp('#2a3440', '#5c6c7c', '#a8bccc')), 'dark': skin('#0c1218', '#1c2630', '#303e4a'), 'trim': material('trim', ramp('#5a7488', '#a0c0d0', '#e8f8ff')),
+            'flame': material('orb', ramp('#0c6c9c', '#30c8f0', '#d0ffff'), glow=15), 'eyes': eyes('#30c8ff', '#f0ffff', glow=15),
+            'cape': material('cloth', ramp('#101c30', '#243c5c', '#40648c'), torn=True), 'edge': material('crystal', ramp('#3890b8', '#90e0f8', '#f4ffff'), animate=False, glow=9)}
+    plume = [cube('plume', (0, 42.6 - 1.2 * i, -2.4 + 3 * i), (1.6, 5 - 0.6 * i, 3.2), 'flame') for i in range(4)]
+    head = [cube('fire', (0, 36.4, -1), (6, 6.4, 6), 'flame'), cube('helm', (0, 38.4, -0.4), (8.6, 4.6, 8.8), 'steel'), cube('back', (0, 35, 2.4), (8.6, 4, 3.4), 'steel'),
+            *twin(cube('cheek', (3.4, 34.4, -2.4), (1.9, 4.8, 5.6), 'steel')), cube('nasal', (0, 35.8, -4.8), (1.4, 5, 0.9), 'trim'), cube('brow', (0, 37.6, -4.9), (8.8, 1.2, 0.9), 'trim'),
+            *twin(cube('eye', (1.9, 36.2, -4.4), (2, 1.2, 0.6), 'eyes')), cube('crest', (0, 41.2, 0), (2, 1.6, 9), 'trim'), *plume]
+    body = [cube('fire', (0, 24, 0), (8, 14, 4.4), 'flame'), cube('chest', (0, 27.4, 0), (13, 8, 7.4), 'steel'), cube('ridge', (0, 27.4, -3.9), (2, 7.6, 0.9), 'trim'),
+            *twin(cube('gap', (3.6, 25.4, -3.9), (2.6, 0.9, 0.5), 'flame')), *twin(cube('gap', (3.6, 27.6, -3.9), (2.6, 0.9, 0.5), 'flame')),
+            cube('gorget', (0, 32, 0), (8.6, 2, 6.8), 'trim'), cube('belt', (0, 17.4, 0), (10.6, 2.6, 6.6), 'dark'), cube('buckle', (0, 17.4, -3.5), (2.8, 2.8, 0.8), 'trim'),
+            *twin(cube('tasset', (3.8, 13.8, -2.4), (4.4, 5.6, 1.6), 'steel')), *twin(cube('hip', (5.8, 14, 0.4), (1.4, 5, 5), 'steel'))]
+    cape = Bone('cape', (0, 31, 4), [cube('mantle', (0, 30.4, 4.4), (13.4, 3, 1.6), 'trim'), cube('cape', (0, 22.6, 4.7), (12.6, 13, 0.9), 'cape')],
+                [Bone('cape_2', (0, 16.4, 4.7), [cube('rag', (x, 16.4 - h / 2, 4.7), (2.8, h, 0.8), 'cape') for x, h in ((-4.7, 11), (-1.6, 14), (1.6, 9.4), (4.7, 12.6))])])
+
+    def arm(s, hand=()):
+        return Bone('arm_r' if s > 0 else 'arm_l', (7 * s, 30, 0), [
+            cube('shoulder', (9 * s, 30.4, 0), (6.4, 5.4, 7), 'steel'), cube('rim', (9 * s, 33.4, 0), (6.8, 1, 7.4), 'trim'),
+            *spike('spine', (10.6 * s, 33.6, 0), 4.4, 1.8, 'trim', 'z', -22.5 * s), cube('upper', (8.8 * s, 24.8, 0), (3, 7, 3), 'flame')],
+            [Bone('fore_r' if s > 0 else 'fore_l', (8.8 * s, 22, 0), [
+                cube('fore', (8.8 * s, 18.4, 0), (4.8, 7.4, 5), 'steel'), cube('cuff', (8.8 * s, 21.8, 0), (5.4, 1.4, 5.6), 'trim'), cube('fist', (8.8 * s, 13.6, 0), (4.4, 3.4, 4.8), 'dark'), *hand])])
+
+    # El mandoble sale del puño hacia delante.
+    sword = [cube('grip', (8.8, 13.6, -0.6), (1.4, 1.4, 10), 'dark'), cube('pommel', (8.8, 13.6, 5), (2.2, 2.2, 1.8), 'trim'), cube('guard', (8.8, 13.6, -5.8), (1.8, 8.4, 1.6), 'trim'),
+             cube('blade', (8.8, 13.6, -17), (1, 3.8, 21), 'steel'), cube('edge', (8.8, 15.8, -17), (0.5, 0.9, 20), 'edge'), cube('edge', (8.8, 11.4, -17), (0.5, 0.9, 20), 'edge'),
+             cube('tip', (8.8, 13.6, -29), (0.8, 2.4, 3.6), 'edge')]
+
+    def leg(s):
+        return Bone('leg_r' if s > 0 else 'leg_l', (3 * s, 15, 0), [
+            cube('thigh', (3.1 * s, 11.8, 0), (3, 6.4, 3), 'flame'), cube('greave', (3.1 * s, 5.4, 0), (4.8, 7.6, 5), 'steel'), cube('knee', (3.1 * s, 9.6, -2.6), (4, 3, 1.6), 'trim'),
+            cube('boot', (3.1 * s, 1.2, -1), (5, 2.4, 7), 'dark')])
+
+    bones = [Bone('body', (0, 16, 0), body, [Bone('h_head', (0, 32.6, 0), head), arm(1, sword), arm(-1), cape, Bone('tag_name', (0, 56, 0))]), leg(1), leg(-1)]
+    drape = {'cape': {'rot': wave(3.4, (4, 0, 0), base=(8, 0, 0))}, 'cape_2': {'rot': wave(3.4, (7, 0, 0), base=(6, 0, 0), phase=0.25)}}
+    idle = (3.4, {'body': {'pos': wave(3.4, (0, 0.6, 0))}, 'h_head': {'rot': wave(3.4, (2, 6, 0))}, **drape,
+                  'arm_r': {'rot': wave(3.4, (3, 0, 1), base=(24, 0, 6))}, 'arm_l': {'rot': wave(3.4, (3, 0, 2), base=(0, 0, -5), phase=0.5)}})
+    walk = (1.0, {'leg_r': {'rot': wave(1.0, (32, 0, 0))}, 'leg_l': {'rot': wave(1.0, (32, 0, 0), phase=0.5)}, 'arm_r': {'rot': wave(1.0, (10, 0, 0), phase=0.5, base=(20, 0, 8))},
+                  'arm_l': {'rot': wave(1.0, (26, 0, 0))}, 'body': {'rot': wave(1.0, (0, 0, 2), base=(8, 0, 0)), 'pos': wave(1.0, (0, 0.5, 0), times=2)},
+                  'cape': {'rot': wave(1.0, (6, 0, 0), base=(26, 0, 0))}, 'cape_2': {'rot': wave(1.0, (9, 0, 0), base=(12, 0, 0), phase=0.25)}})
+    cut = (0.6, {'arm_r': {'rot': [(0, REST), (0.22, (-80, 0, 20)), (0.36, (20, 0, -20)), (0.6, REST)]}, 'body': {'rot': [(0, REST), (0.22, (-4, -14, 0)), (0.36, (12, 16, 0)), (0.6, REST)]}})
+    knight = mob('spectral_knight', bones, mats, (1.0, 2.6), idle, walk, cut, density=1.5)
+    knight.anims.update({
+        # Codo atrás, hoja al frente, y estocada.
+        'lunge': strike(0.8, arm_r={'rot': ((48, 0, 0), (-68, 0, 0))}, fore_r={'rot': ((-52, 0, 0), (62, 0, 0))}, arm_l={'rot': ((-50, 0, -10), (36, 0, -20))},
+                        body={'rot': ((-4, -30, 0), (20, 24, 0)), 'pos': ((0, -1, 3), (0, -2, -6))}, leg_r={'rot': ((24, 0, 0), (-38, 0, 0))}, leg_l={'rot': ((-14, 0, 0), (34, 0, 0))}),
+        # Hoja extendida al costado y una vuelta entera.
+        'whirl': Anim(1.35, 'once', {'body': {'rot': [(0, REST), (0.55, (6, -40, 0)), (0.86, (6, -40, 0)), (1.0, (6, 150, 0)), (1.12, (4, 320, 0)), (1.35, (0, 360, 0))]},
+                                     'arm_r': {'rot': [(0, REST), (0.55, (-30, 0, 74)), (0.86, (-30, 0, 74)), (1.12, (-20, 0, 82)), (1.35, REST)]},
+                                     'arm_l': {'rot': [(0, REST), (0.55, (0, 0, -40)), (1.12, (0, 0, -64)), (1.35, REST)]}, 'cape': {'rot': [(0, REST), (0.86, (10, 0, 0)), (1.0, (56, 0, 0)), (1.35, REST)]}}),
+        # Aparece encogido, con la hoja en alto, y la baja con las dos manos.
+        'vanish': strike(1.0, arm_r={'rot': ((-150, 0, -8), (-22, 0, -8))}, arm_l={'rot': ((-150, 0, 14), (-30, 0, 18))}, body={'rot': ((-14, 0, 0), (26, 0, 0)), 'pos': ((0, 2, 2), (0, -3, -3))},
+                         h_head={'rot': ((6, 0, 0), (-14, 0, 0))}, cape={'rot': ((40, 0, 0), (10, 0, 0))}),
+        # Carga la hoja de lado a lado: la onda sale del tajo.
+        'spectral_wave': strike(1.1, arm_r={'rot': ((-60, 0, 78), (-70, 0, -40))}, arm_l={'rot': ((10, 0, -30), (20, 0, -44))}, body={'rot': ((-4, -44, 0), (12, 44, 0)), 'pos': ((0, 0, 2), (0, -1, -3))},
+                                h_head={'rot': ((0, 36, 0), (0, -34, 0))}, cape={'rot': ((12, 0, 0), (44, 0, 0))}),
+        # La hoja al cielo, y a tierra: caen las otras.
+        'sword_rain': strike(1.4, arm_r={'rot': ((-150, 0, 0), (-14, 0, 0))}, fore_r={'rot': ((62, 0, 0), (76, 0, 0))}, arm_l={'rot': ((-30, 0, -50), (10, 0, -30))}, body={'rot': ((-10, 0, 0), (18, 0, 0)), 'pos': ((0, 1.6, 0), (0, -3, 0))},
+                             h_head={'rot': ((-30, 0, 0), (8, 0, 0))}, leg_r={'rot': ((0, 0, 0), (-34, 0, 0))}, leg_l={'rot': ((0, 0, 0), (30, 0, 0))}),
+        'death': collapse()})
+    return knight
+
+
+MODELS = [lit(make()) for make in (glacial_titan, arachnid_queen, spectral_knight)]
