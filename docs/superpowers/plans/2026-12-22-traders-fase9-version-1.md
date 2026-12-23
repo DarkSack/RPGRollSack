@@ -348,7 +348,7 @@ pares de `campo` y `mina`.
 - [x] Probarlo con una licencia de verdad (2026-12-23): una de prueba que cubre todo (`*`), porque `traders` aún no existe en la tienda.
 - [x] Capturas para la ficha con el cliente aparte (2026-12-23): 10 en `E:\Dev\RPGRoll-Capturas\32-traders` (escenas en
   `E:\Dev\scratchpad\traders-qa\escenas`, guiones `fotos.js`, `foto.ps1` y `menus.ps1`).
-- [ ] Tienda: `traders` en `PLUGIN_ESPERADO` (`lib/jar.ts`), producto con ficha en los tres idiomas, precio que diga Sack, capturas y versión 1.0.0.
+- [x] (2026-12-23) Tienda: `traders` en `PLUGIN_ESPERADO` (`lib/jar.ts`), producto con ficha en los tres idiomas, precio que diga Sack, capturas y versión 1.0.0.
   Revisar los números de «RPGRoll Completo».
-- [ ] Publicar la documentación.
+- [x] Publicar la documentación (2026-12-23).
 - [ ] Producción: qué comerciantes se encienden en Sackito, copia previa, despliegue y prueba con el cliente. Con su registro en `sackito-network`.

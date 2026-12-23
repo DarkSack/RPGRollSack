@@ -14,13 +14,11 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-22. Si algo de a
 | 7, objetos, modelos y menús | 0.6.0 y 0.6.1 | Hecha, en `main` y GitHub (`236a7447`); banco y cliente bien (`docs/traders/QA-fase7.md`) |
 | 8, integraciones | 0.7.0 | Hecha, en `main` y GitHub; banco bien (`docs/traders/QA-fase8.md`), sin cliente |
 | 8, puestos de jugador | 0.7.1 | Hecha, en `main` y GitHub (`6ca7e516`); banco y cliente bien (`docs/traders/QA-fase8.md`) |
-| 9 | 0.8.0, 0.9.0 y 1.0.0 | Plan aprobado por Sack el 2026-12-22 (`docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`); 0.8.0 hecha, en `main` y GitHub (`4fa6bc9a`); banco y cliente bien (`docs/traders/QA-fase9.md`); 0.9.0 hecha, en `main` y GitHub (`88eda5d8`); banco y cliente bien (mismo informe); 1.0.0 hecha, en `main` y GitHub (revisión `3e5d2f76`); banco y cliente bien (mismo informe); jar de venta compilado, sin publicar |
+| 9 | 0.8.0, 0.9.0 y 1.0.0 | Plan aprobado por Sack el 2026-12-22 (`docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`); 0.8.0 hecha, en `main` y GitHub (`4fa6bc9a`); banco y cliente bien (`docs/traders/QA-fase9.md`); 0.9.0 hecha, en `main` y GitHub (`88eda5d8`); banco y cliente bien (mismo informe); 1.0.0 hecha, en `main` y GitHub (revisión `3e5d2f76`); banco y cliente bien (mismo informe); a la venta |
 
-En la tienda hay una ficha **oculta** desde el 2026-12-23 (9.99 USD / 199.99 MXN, es/en/pt, 10 capturas): producto inactivo y
-versión 1.0.0 sin publicar. Ponerla a la venta pide el OK de Sack: primero el código de la tienda (rama local `traders-ficha`, worktree
-`E:\Dev\scratchpad\shop-traders`; subirlo a `main` lo publica) y después `.rel/vender-traders.mjs --aplicar` en
-`E:\Dev\scratchpad\shop-structures`. No uses `scripts/subir-jars.mjs`: activa el producto. Las docs siguen sin subir (rama `traders-100`
-de RPGRollDocs, worktree `E:\Dev\scratchpad\rpgrolldocs-traders`) y la ficha enlaza a esa página. Sin despliegue en producción.
+**A la venta desde el 2026-12-23:** 9.99 USD / 199.99 MXN, versión 1.0.0 (`573d4443`), ficha en tres idiomas con 10 imágenes (código de la
+tienda `ec80fd1`). Documentación publicada en https://docs.sackito.online/traders (`2bfbe0b`). Falta producción (qué comerciantes se
+encienden en Sackito, copia previa, despliegue y prueba con el cliente) y probar una licencia que cubra solo Traders.
 
 ## Siguiente paso
 
