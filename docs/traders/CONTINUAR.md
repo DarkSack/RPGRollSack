@@ -14,7 +14,7 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-22. Si algo de a
 | 7, objetos, modelos y menús | 0.6.0 y 0.6.1 | Hecha, en `main` y GitHub (`236a7447`); banco y cliente bien (`docs/traders/QA-fase7.md`) |
 | 8, integraciones | 0.7.0 | Hecha, en `main` y GitHub; banco bien (`docs/traders/QA-fase8.md`), sin cliente |
 | 8, puestos de jugador | 0.7.1 | Hecha, en `main` y GitHub (`6ca7e516`); banco y cliente bien (`docs/traders/QA-fase8.md`) |
-| 9 | 0.8.0, 0.9.0 y 1.0.0 | Plan aprobado por Sack el 2026-12-22 (`docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`); 0.8.0 hecha, en `main` y GitHub (`4fa6bc9a`); banco y cliente bien (`docs/traders/QA-fase9.md`); 0.9.0 hecha, en la rama `traders` de GitHub con `main` unida (`90eb8535`), sin pasar a `main`; banco y cliente bien (mismo informe) |
+| 9 | 0.8.0, 0.9.0 y 1.0.0 | Plan aprobado por Sack el 2026-12-22 (`docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`); 0.8.0 hecha, en `main` y GitHub (`4fa6bc9a`); banco y cliente bien (`docs/traders/QA-fase9.md`); 0.9.0 hecha, en `main` y GitHub (`88eda5d8`); banco y cliente bien (mismo informe) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
 
@@ -31,7 +31,7 @@ La fase 8 va en dos entregas; su plan, aprobado el 2026-12-21, es
   La herrera se ve bien con el paquete; sin él, morada y negra. Decisión de Sack (2026-12-22): el paquete es obligatorio
   (`distribution.required: true` en SackResourcePack; en main ya lo era desde el 2026-11-03). No se usa MineSkin.
 - **Fase 9, 0.9.0 (tareas 7 a 10):** los 20 comerciantes, con sus precios, dos tableros más, el silbato, la moneda del vacío, 13 skins y tres
-  modelos. Hecha el 2026-12-22 y subida ese día a la rama `traders`, sin pasar a `main`. Probada en el banco (SQLite) y en el cliente ese día (tarea 11): solo
+  modelos. Hecha el 2026-12-22 y unida a `main` ese día. Probada en el banco (SQLite) y en el cliente ese día (tarea 11): solo
   hubo que arreglar la auditoría de arbitraje (`13fd65d1`). Sigue la 1.0.0, tareas 12 en adelante.
 - **Por decidir:** el mercader del vacío da la pluma de fénix y el orbe antiguo por 25 monedas, unas 50 conchas de shulker, y Economy los
   vende a 140 000 y 500 000. Van una vez por jugador.
