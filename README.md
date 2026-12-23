@@ -14,6 +14,12 @@ Ya no es un único plugin: es un **ecosistema de 1 core + 24 addons independient
 
 # 🆕 Novedades recientes
 
+## RPGRoll-Machines 1.1.15
+
+Necesita RPGRoll-Lib 1.1.16 o posterior, igual que la 1.1.14.
+
+- 🏭 **Módulos de la cantera** — al recogerla y volver a ponerla, cada módulo (toque de seda, autofundido y filtro) sigue encendido o apagado como lo dejaste; antes salían todos encendidos, y el toque de seda anula la fortuna. Las que ya tengas recogidas saldrán encendidas una última vez
+
 ## RPGRoll-Effects 1.1.10 y RPGRoll-Lib 1.1.17
 
 Effects necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la consola dice qué falta.
