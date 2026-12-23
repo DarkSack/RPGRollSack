@@ -192,7 +192,11 @@ public final class ConfirmMenu extends InventoryGUI {
         UUID id = quote.id();
         quote = null;
         TradeOutcome outcome = s.transactions().execute(new TradeRequest(visit, trade,
-                customer(), id, new PlayerTradeInventory(player, s.matcher()), useCoupon ? coupon.ref() : null));
+                customer(), id, new PlayerTradeInventory(player, s.matcher()), useCoupon ? coupon.ref() : null), done -> {
+            if (done < times) {
+                s.lang().send(player, "outcome.partial", "done", done, "times", times); // y debajo, por qué no hubo más
+            }
+        });
         s.lang().send(player, "outcome." + outcome.name().toLowerCase(Locale.ROOT));
         if (outcome == TradeOutcome.PRICE_CHANGED || outcome == TradeOutcome.QUOTE_INVALID) {
             rebuild(times);

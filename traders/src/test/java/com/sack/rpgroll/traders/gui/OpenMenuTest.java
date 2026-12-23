@@ -60,6 +60,17 @@ class OpenMenuTest {
         assertEquals(880.0, screen.money.of(Screen.ANA));
     }
 
+    /** Con «no te alcanza» a secas parecía que no se había cobrado nada. */
+    @Test
+    void whatWasDoneIsSaidWhenItFallsShort() {
+        open(pickaxe(), null);
+        screen.click(ConfirmMenu.EIGHT);
+        screen.click(ConfirmMenu.CONFIRM);
+        assertEquals(1000.0 - 3 * 120, screen.money.of(Screen.ANA));
+        verify(screen.lang).send(screen.player, "outcome.partial", "done", 3, "times", 8);
+        verify(screen.lang).send(screen.player, "outcome.no_stock");
+    }
+
     @Test
     void thePermissionIsLost() throws Exception {
         TradeDef vip = new TradeParser().parse(bundled("trades/blacksmith_pickaxe.yml", c -> c.set("requires.permission", "vip")));

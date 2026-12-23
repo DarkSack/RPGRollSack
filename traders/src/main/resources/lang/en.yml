@@ -269,6 +269,7 @@ outcome:
   no_space: "&cYou have no room in your inventory."
   no_stock: "&cNone left."
   not_offered: "&cThat trade is no longer offered."
+  partial: "&eDone {done} of {times} times."
   price_changed: "&cThe price changed: check it and confirm again."
   quote_invalid: "&cThat price expired: choose the amount again."
   storage_unavailable: "&cThe database is not responding; nothing was moved. Try again in a moment."

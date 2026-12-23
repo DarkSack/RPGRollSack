@@ -11,6 +11,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -19,6 +20,7 @@ import com.sack.rpgroll.traders.model.Direction;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderDef;
 import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -229,6 +231,14 @@ class AdminMenusTest {
         screen.bag[0] = Stacks.renamed(Material.STONE, 1);
         screen.click(AdminTradeMenu.COSTS);
         verify(screen.lang).send(screen.player, "editor.unknown_item");
+        assertEquals("minecraft:bread", trade("cave_goblin_iron").costs().getFirst().ref().toString());
+
+        // Un libro con dos encantamientos o una caja con cosas dentro: sin nombre ni marca, pero no saldría igual.
+        ItemStack full = Stacks.plain(Material.SHULKER_BOX, 1);
+        when(full.isSimilar(any())).thenReturn(false);
+        screen.bag[0] = full;
+        screen.click(AdminTradeMenu.COSTS);
+        verify(screen.lang, times(2)).send(screen.player, "editor.unknown_item");
         assertEquals("minecraft:bread", trade("cave_goblin_iron").costs().getFirst().ref().toString());
 
         screen.bag[0] = null;

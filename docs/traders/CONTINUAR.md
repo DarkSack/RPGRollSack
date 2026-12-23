@@ -36,6 +36,9 @@ La fase 8 va en dos entregas; su plan, aprobado el 2026-12-21, es
   hubo que arreglar la auditoría de arbitraje (`13fd65d1`).
 - **Fase 9, 1.0.0 (tarea 12):** hecha el 2026-12-22, sin subir. No cambia el código: textos repasados, página de docs en tres idiomas,
   README y versión. Sigue la tarea 13; cada punto pide su OK.
+  Revisión de todo lo cambiado desde la 0.7.1 (2026-12-22): dos fallos corregidos con su prueba. Al comprar menos de lo pedido no se
+  decía cuánto se había hecho, y el editor guardaba vacío un libro con varios encantamientos o una caja llena. 6236 pruebas del
+  repositorio en verde antes de corregirlos, y 1049 de Traders después. Sin ver en el cliente.
 - **Por decidir:** el mercader del vacío da la pluma de fénix y el orbe antiguo por 25 monedas, unas 50 conchas de shulker, y Economy los
   vende a 140 000 y 500 000. Van una vez por jugador.
 

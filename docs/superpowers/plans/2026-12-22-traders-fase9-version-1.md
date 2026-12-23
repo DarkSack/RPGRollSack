@@ -342,7 +342,7 @@ pares de `campo` y `mina`.
 
 ### Task 13: Revisión final y salida (cada punto, con su OK)
 
-- [ ] Revisión de toda la rama desde la 0.7.1, corrección de lo que salga y suite entera del repositorio en verde.
+- [x] Revisión de toda la rama desde la 0.7.1, corrección de lo que salga y suite entera del repositorio en verde.
 - [ ] Push de `traders` y unión a `main`, comprobando antes que es avance rápido.
 - [ ] Jar de venta, sin `-Prpgroll.dev`, desde un worktree limpio. Probarlo sin licencia (no arranca y lo explica) y con una de prueba.
 - [ ] Capturas para la ficha con el cliente aparte, en `E:\Dev\RPGRoll-Capturas\32-traders`.
