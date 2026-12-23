@@ -351,4 +351,4 @@ pares de `campo` y `mina`.
 - [x] (2026-12-23) Tienda: `traders` en `PLUGIN_ESPERADO` (`lib/jar.ts`), producto con ficha en los tres idiomas, precio que diga Sack, capturas y versión 1.0.0.
   Revisar los números de «RPGRoll Completo».
 - [x] Publicar la documentación (2026-12-23).
-- [ ] Producción: qué comerciantes se encienden en Sackito, copia previa, despliegue y prueba con el cliente. Con su registro en `sackito-network`.
+- [x] (2026-12-23) Producción: qué comerciantes se encienden en Sackito, copia previa, despliegue y prueba con el cliente. Con su registro en `sackito-network`.

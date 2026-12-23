@@ -17,8 +17,8 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-22. Si algo de a
 | 9 | 0.8.0, 0.9.0 y 1.0.0 | Plan aprobado por Sack el 2026-12-22 (`docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`); 0.8.0 hecha, en `main` y GitHub (`4fa6bc9a`); banco y cliente bien (`docs/traders/QA-fase9.md`); 0.9.0 hecha, en `main` y GitHub (`88eda5d8`); banco y cliente bien (mismo informe); 1.0.0 hecha, en `main` y GitHub (revisión `3e5d2f76`); banco y cliente bien (mismo informe); a la venta |
 
 **A la venta desde el 2026-12-23:** 9.99 USD / 199.99 MXN, versión 1.0.0 (`573d4443`), ficha en tres idiomas con 10 imágenes (código de la
-tienda `ec80fd1`). Documentación publicada en https://docs.sackito.online/traders (`2bfbe0b`). Desplegada en main el mismo día (`sackito-network`, `infra/vps/despliegues/2026-12-23-traders-100`). Falta verla allí con el cliente,
-poner los tres fijos y probar una licencia que cubra solo Traders.
+tienda `ec80fd1`). Documentación publicada en https://docs.sackito.online/traders (`2bfbe0b`). Desplegada en main el mismo día (`sackito-network`, `infra/vps/despliegues/2026-12-23-traders-100`). Vista allí con el cliente: cuatro
+comerciantes, sus menús y una compra. Falta poner los tres fijos y probar una licencia que cubra solo Traders.
 
 ## Siguiente paso
 
