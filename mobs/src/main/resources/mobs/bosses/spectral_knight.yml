@@ -46,7 +46,7 @@ attacks:
     lunge:              # estocada rápida y estrecha: un paso a un lado basta
       weight: 12
       cooldown: 5s
-      range: 3-10
+      range: 0-10
       when: {far: 1.5, still: 2, healing: 2, behind: 0}
       then: whirl
       shape: LINE
@@ -99,7 +99,7 @@ attacks:
     spectral_wave:      # hechizo de RPGRoll-Magic: sale recto por la línea. Sin Magic, este ataque no sale
       weight: 10
       cooldown: 9s
-      range: 4-18
+      range: 0-18
       when: {far: 1.5, crowd: 1.5, unreachable: 0}
       shape: LINE
       size: 18

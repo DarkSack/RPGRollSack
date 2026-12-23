@@ -78,7 +78,7 @@ attacks:
     pounce:             # salta por la línea: hazte a un lado
       weight: 10
       cooldown: 8s
-      range: 4-14
+      range: 0-14
       when: {far: 1.6, still: 2, healing: 2.5}
       shape: LINE
       size: 14
