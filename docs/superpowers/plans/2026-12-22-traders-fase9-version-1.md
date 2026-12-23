@@ -344,7 +344,8 @@ pares de `campo` y `mina`.
 
 - [x] Revisión de toda la rama desde la 0.7.1, corrección de lo que salga y suite entera del repositorio en verde.
 - [x] Push de `traders` y unión a `main`, comprobando antes que es avance rápido.
-- [ ] Jar de venta, sin `-Prpgroll.dev`, desde un worktree limpio. Probarlo sin licencia (no arranca y lo explica) y con una de prueba.
+- [x] Jar de venta, sin `-Prpgroll.dev`, desde un worktree limpio (2026-12-23, de `065abb15`). Sin licencia no arranca y lo explica.
+- [ ] Probarlo con una licencia de verdad: la clave tiene que cubrir `traders`, que aún no existe en la tienda.
 - [ ] Capturas para la ficha con el cliente aparte, en `E:\Dev\RPGRoll-Capturas\32-traders`.
 - [ ] Tienda: `traders` en `PLUGIN_ESPERADO` (`lib/jar.ts`), producto con ficha en los tres idiomas, precio que diga Sack, capturas y versión 1.0.0.
   Revisar los números de «RPGRoll Completo».

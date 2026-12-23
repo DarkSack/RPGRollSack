@@ -14,7 +14,7 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-22. Si algo de a
 | 7, objetos, modelos y menús | 0.6.0 y 0.6.1 | Hecha, en `main` y GitHub (`236a7447`); banco y cliente bien (`docs/traders/QA-fase7.md`) |
 | 8, integraciones | 0.7.0 | Hecha, en `main` y GitHub; banco bien (`docs/traders/QA-fase8.md`), sin cliente |
 | 8, puestos de jugador | 0.7.1 | Hecha, en `main` y GitHub (`6ca7e516`); banco y cliente bien (`docs/traders/QA-fase8.md`) |
-| 9 | 0.8.0, 0.9.0 y 1.0.0 | Plan aprobado por Sack el 2026-12-22 (`docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`); 0.8.0 hecha, en `main` y GitHub (`4fa6bc9a`); banco y cliente bien (`docs/traders/QA-fase9.md`); 0.9.0 hecha, en `main` y GitHub (`88eda5d8`); banco y cliente bien (mismo informe); 1.0.0 hecha, en `main` y GitHub (revisión `3e5d2f76`), sin ver en el cliente |
+| 9 | 0.8.0, 0.9.0 y 1.0.0 | Plan aprobado por Sack el 2026-12-22 (`docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`); 0.8.0 hecha, en `main` y GitHub (`4fa6bc9a`); banco y cliente bien (`docs/traders/QA-fase9.md`); 0.9.0 hecha, en `main` y GitHub (`88eda5d8`); banco y cliente bien (mismo informe); 1.0.0 hecha, en `main` y GitHub (revisión `3e5d2f76`); banco y cliente bien (mismo informe); jar de venta compilado, sin publicar |
 
 No hay jar de venta, ni tienda, ni docs publicadas, ni despliegue en producción. La página de docs está escrita, sin subir: rama
 `traders-100` de RPGRollDocs, worktree `E:\Dev\scratchpad\rpgrolldocs-traders`.
@@ -38,7 +38,9 @@ La fase 8 va en dos entregas; su plan, aprobado el 2026-12-21, es
   README y versión. Sigue la tarea 13; cada punto pide su OK.
   Revisión de todo lo cambiado desde la 0.7.1 (2026-12-22): dos fallos corregidos con su prueba. Al comprar menos de lo pedido no se
   decía cuánto se había hecho, y el editor guardaba vacío un libro con varios encantamientos o una caja llena. 6236 pruebas del
-  repositorio en verde antes de corregirlos, y 1049 de Traders después. Sin ver en el cliente.
+  repositorio en verde antes de corregirlos, y 1049 de Traders después. Vistos los dos en el cliente el
+  2026-12-23. El jar de venta está en `E:\Dev\scratchpad\shop-structures\.rel\jar-traders100`; falta probarlo con una licencia que cubra
+  `traders`. Siguen las capturas y la tienda.
 - **Por decidir:** el mercader del vacío da la pluma de fénix y el orbe antiguo por 25 monedas, unas 50 conchas de shulker, y Economy los
   vende a 140 000 y 500 000. Van una vez por jugador.
 
@@ -216,6 +218,10 @@ docker stop traders-qa-maria
 - `scripts/qa11.js` prueba la 0.9.0; pide `resultados/catalogo.json` (`scripts/catalogo.py <jar>`). `fabrica reales pon trades trato libro quita`,
   `estaciones tableros bloques`, `modelos evento cuerpos recoge mazmorra`, `aparece` (reinicia dos veces) y `solo` (sin Economy; `MONEDA=1` compra
   con Vault). `arbitraje` necesita los jars de `no-usados/recetas/` y `pon`. En el cliente, `scripts/cliente11.js escena | mira <0-5>`.
+- `scripts/qa12.js` prueba los dos arreglos de la 1.0.0 y `scripts/cliente12.js` los monta en el cliente. Para probar el contenido exacto del jar
+  de venta sin licencia se usa ese mismo jar con `LicenseBuild` y `LicenseGate` del de desarrollo (`no-usados/100/`).
+- Arrancar el banco 26.1.2 con todos los plugins ha reiniciado la PC. Aligerado aguanta: apartar FreeMinecraftModels, Mobs, Structures, Dungeons,
+  NPCs, Guilds y PlaceholderAPI, y `docker update --cpus 2 traders-qa`.
 - Los modelos en el banco 26.3: copiar los dos jars de `no-usados/modelos-263/pocos/` (Mobs 1.4.0, con menos modelos) y añadir en `external-packs` de
   SackResourcePack la salida de FreeMinecraftModels, excluyendo los modelos de mobs. Con los de Mobs 1.8.0 la PC se reinició dos veces. El
   contenedor `traders-qa263` está limitado a 3 procesadores por eso (`docker update --cpus`).

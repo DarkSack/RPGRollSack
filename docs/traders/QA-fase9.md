@@ -119,3 +119,23 @@ Cliente de verdad (Java 26.3, Paper 26.3, jar de `13fd65d1`), subiendo desde los
 En modo espectador se ve un aldeano transparente detrás de cada modelo: es el cuerpo invisible, y en los demás modos no sale.
 
 Sin probar en la 0.9.0: MariaDB, varios jugadores a la vez en los comerciantes nuevos y las animaciones de los modelos en vídeo.
+
+# RPGRoll-Traders 1.0.0 — jar de venta y arreglos de la revisión
+
+2026-12-23. Jar de venta compilado de `065abb15` sin `-Prpgroll.dev` (`DEV_BUILD` a `false`), sha256 `573d4443ff9f…40ddf7`. Se arrancó sin
+licencia en Paper 26.3. Lo demás se probó con ese mismo contenido y las dos clases de licencia del jar de desarrollo, en Paper 26.1.2 con
+SQLite y RPGRoll-Lib 1.1.16. Guiones: `qa11.js` y `qa12.js`.
+
+| Qué | Resultado |
+|---|---|
+| Sin licencia: se deshabilita, dice por qué y en qué archivo va la clave; el servidor sigue y no quedan órdenes suyas | PASS |
+| Subida desde los datos de la 0.9.0: actualiza los YAML que nadie tocó y conserva los editados | PASS |
+| Las veinte tiendas y los 127 intercambios, una vez cada uno: cobran lo que marcan y entregan lo suyo | PASS (1) |
+| Las cuatro estaciones del vendedor de temporada; cada cobro, en el libro de Economy; consola sin errores | PASS |
+| Pedir 8 con dinero para 5: hace 5, cobra 5 y dice «Se hizo 5 de 8 veces» y por qué | PASS |
+| El editor rechaza un libro con dos encantamientos, una caja llena y un pico gastado; acepta un pico nuevo y un libro de uno | PASS |
+| Los dos arreglos, vistos en el cliente 26.3 | PASS |
+
+(1) 122 sin RPGRoll-Items ni Utilities, y los 5 que venden cosas suyas en un segundo arranque con ellos.
+
+Sin probar en la 1.0.0: el jar de venta con una licencia válida (`traders` aún no existe en la tienda), MariaDB y varios jugadores.
