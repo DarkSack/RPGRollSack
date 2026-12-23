@@ -51,6 +51,10 @@ public class SpellComponentExecutor {
 
     public void execute(SpellComponent component, SpellCastContext context) {
 
+        if (context.player() == null && component.type().onlyForPlayers()) {
+            return;
+        }
+
         try {
             switch (component.type()) {
                 case DASH -> executeDash(component, context);
@@ -386,10 +390,6 @@ public class SpellComponentExecutor {
 
     private void executeBreakBlock(SpellComponent component, SpellCastContext context) {
 
-        if (context.player() == null) {
-            return;
-        }
-
         Block block = context.currentLocation().getBlock();
 
         if (block.getType() != Material.AIR && block.getType() != Material.BEDROCK) {
@@ -401,10 +401,6 @@ public class SpellComponentExecutor {
     }
 
     private void executePlaceBlock(SpellComponent component, SpellCastContext context) {
-
-        if (context.player() == null) {
-            return;
-        }
 
         Material material = parseMaterial(component.param("material", "STONE"));
         Block block = context.currentLocation().getBlock();
@@ -465,10 +461,6 @@ public class SpellComponentExecutor {
 
     private void executeFreezeWater(SpellComponent component, SpellCastContext context) {
 
-        if (context.player() == null) {
-            return;
-        }
-
         double radius = component.paramDouble("radius", 3) * context.rangeMultiplier();
         Location center = context.currentLocation();
         World world = center.getWorld();
@@ -502,10 +494,6 @@ public class SpellComponentExecutor {
     // ============ Entidades ============
 
     private void executeSummon(SpellComponent component, SpellCastContext context) {
-
-        if (context.player() == null) {
-            return;
-        }
 
         EntityType type = parseEntityType(component.param("entity", "ZOMBIE"));
         World world = context.currentLocation().getWorld();
@@ -593,10 +581,6 @@ public class SpellComponentExecutor {
 
     private void executeMessage(SpellComponent component, SpellCastContext context) {
 
-        if (context.player() == null) {
-            return;
-        }
-
         String text = component.param("text", "");
 
         if (!text.isBlank()) {
@@ -605,10 +589,6 @@ public class SpellComponentExecutor {
     }
 
     private void executeCommand(SpellComponent component, SpellCastContext context) {
-
-        if (context.player() == null) {
-            return;
-        }
 
         String raw = component.param("command", "");
 

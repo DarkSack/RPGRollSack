@@ -567,7 +567,8 @@ class BundledContentTest {
         SpellAction.register(registry, () -> SpellAction.Spells.NONE, mob -> null);
         assertEquals(List.of(), BossValidator.validate(mobs(), altars, new BossValidator.Known(registry.types(),
                 model -> ModelFolder.animations(RESOURCES.resolve("models"), model), biome -> true,
-                block -> Material.matchMaterial(block) != null, item -> Material.matchMaterial(item) != null, Set.of())));
+                block -> Material.matchMaterial(block) != null, item -> Material.matchMaterial(item) != null, Set.of(),
+                SpellAction.Spells.NONE)));
         for (EncounterDefinition altar : altars) {
             assertTrue(Material.matchMaterial(altar.icon()) != null, altar.id() + ": " + altar.icon());
         }

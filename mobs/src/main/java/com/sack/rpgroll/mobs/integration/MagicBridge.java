@@ -3,6 +3,7 @@ package com.sack.rpgroll.mobs.integration;
 import com.sack.rpgroll.common.integration.SoftDepend;
 import com.sack.rpgroll.magic.api.CreatureCast;
 import com.sack.rpgroll.magic.api.MagicAPI;
+import com.sack.rpgroll.mobs.overhaul.action.SpellAction.Reach;
 import com.sack.rpgroll.mobs.overhaul.action.SpellAction.Spells;
 
 import org.bukkit.Location;
@@ -51,6 +52,12 @@ public final class MagicBridge {
         @Override
         public boolean has(String id) {
             return MagicAPI.get().hasSpell(id);
+        }
+
+        @Override
+        public Reach reach(String id) {
+            double[] reach = MagicAPI.get().reach(id);
+            return new Reach(reach[0], reach[1], MagicAPI.get().ignoredByCreatures(id));
         }
 
         @Override

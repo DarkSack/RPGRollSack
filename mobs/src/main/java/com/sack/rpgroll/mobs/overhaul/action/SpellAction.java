@@ -12,6 +12,7 @@ import org.bukkit.entity.Player;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -37,6 +38,11 @@ public final class SpellAction {
             }
 
             @Override
+            public Reach reach(String id) {
+                return Reach.NONE;
+            }
+
+            @Override
             public void cast(String id, LivingEntity caster, Location aim, boolean fromAim, double power,
                     Predicate<Player> victims, BiConsumer<Player, Double> damage) {
             }
@@ -44,8 +50,21 @@ public final class SpellAction {
 
         boolean has(String id);
 
+        Reach reach(String id);
+
         void cast(String id, LivingEntity caster, Location aim, boolean fromAim, double power,
                 Predicate<Player> victims, BiConsumer<Player, Double> damage);
+    }
+
+    /**
+     * Para el validador.
+     *
+     * @param radius  su mayor área; 0, no tiene
+     * @param width   radio de su proyectil o de su línea; 0, no tiene
+     * @param ignored lo que no hará en manos de una criatura
+     */
+    public record Reach(double radius, double width, Set<String> ignored) {
+        public static final Reach NONE = new Reach(0, 0, Set.of());
     }
 
     private SpellAction() {

@@ -6,6 +6,8 @@ import com.sack.rpgroll.magic.core.RuneManager;
 import com.sack.rpgroll.magic.core.SchoolManager;
 import com.sack.rpgroll.magic.core.Spell;
 import com.sack.rpgroll.magic.core.SpellCatalyst;
+import com.sack.rpgroll.magic.core.SpellComponent;
+import com.sack.rpgroll.magic.core.SpellComponentType;
 import com.sack.rpgroll.magic.core.SpellManager;
 import com.sack.rpgroll.magic.engine.CastResult;
 import com.sack.rpgroll.magic.engine.SpellCastEngine;
@@ -13,6 +15,9 @@ import com.sack.rpgroll.magic.runtime.PlayerSpellbook;
 import com.sack.rpgroll.magic.runtime.SpellbookManager;
 
 import org.bukkit.entity.Player;
+
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Punto de entrada público de RPGRoll-Magic para cualquier otro addon: un
@@ -93,6 +98,28 @@ public final class MagicAPI {
     public CastResult castAs(String spellId, CreatureCast cast) {
         return spellManager.get(spellId).map(spell -> engine.castAs(spell, cast))
                 .orElseGet(() -> CastResult.failure(engine.lang().raw("cast.reason.unknown_spell", "id", spellId)));
+    }
+
+    /** {@code {radio de su mayor área, radio de su proyectil o su línea}}; 0 en lo que no tenga. */
+    public double[] reach(String spellId) {
+        double[] reach = new double[2];
+        spellManager.get(spellId).ifPresent(spell -> spell.components().forEach(component -> {
+            switch (component.type()) {
+                case DAMAGE_AREA -> reach[0] = Math.max(reach[0], component.paramDouble("radius", 4));
+                case PROJECTILE -> reach[1] = Math.max(reach[1], component.paramDouble("hit-radius", 1));
+                case DAMAGE_LINE -> reach[1] = Math.max(reach[1], component.paramDouble("width", 1));
+                default -> {
+                }
+            }
+        }));
+        return reach;
+    }
+
+    /** Los componentes de ese hechizo que no hacen nada en manos de una criatura. */
+    public Set<String> ignoredByCreatures(String spellId) {
+        return spellManager.get(spellId).stream().flatMap(spell -> spell.components().stream())
+                .map(SpellComponent::type).filter(SpellComponentType::onlyForPlayers).map(Enum::name)
+                .collect(Collectors.toSet());
     }
 
     // ============ Spellbook ============

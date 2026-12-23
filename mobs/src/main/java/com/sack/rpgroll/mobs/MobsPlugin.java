@@ -400,7 +400,9 @@ public class MobsPlugin extends JavaPlugin {
         adminCommand.encounters(altarsCommand);
         adminCommand.ai(new com.sack.rpgroll.mobs.ai.AiCommand(ai, langManager));
         adminCommand.overhaul(new com.sack.rpgroll.mobs.overhaul.command.OverhaulCommand(overhaul, langManager,
-                () -> java.util.stream.Stream.of(bossProblems(), aiProblems()).flatMap(List::stream).toList()));
+                () -> java.util.stream.Stream.of(bossProblems(), aiProblems()).flatMap(List::stream).toList(),
+                () -> com.sack.rpgroll.mobs.overhaul.command.BossValidator.waitingForMagic(mobManager.getAll(),
+                        magic.spells())));
         com.sack.rpgroll.mobs.overhaul.MobsOverhaul.install(overhaul);
 
         // Criaturas que ya estaban cargadas antes de registrar los oyentes (recarga en caliente).
@@ -505,7 +507,7 @@ public class MobsPlugin extends JavaPlugin {
                         block -> org.bukkit.Material.matchMaterial(block) instanceof org.bukkit.Material material
                                 && material.isBlock(),
                         item -> com.sack.rpgroll.mobs.integration.ItemsIntegration.resolveItemStack(item) != null,
-                        overhaul.contextTags().allRegionIds()));
+                        overhaul.contextTags().allRegionIds(), magic.spells()));
     }
 
     /** Altares y peleas en marcha: después de los mobs, porque una pelea mira si su jefe aún existe. */

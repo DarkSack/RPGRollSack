@@ -50,6 +50,11 @@ class SpellActionTest {
         }
 
         @Override
+        public SpellAction.Reach reach(String id) {
+            return SpellAction.Reach.NONE;
+        }
+
+        @Override
         public void cast(String id, LivingEntity caster, Location aim, boolean fromAim, double power,
                 Predicate<Player> victims, BiConsumer<Player, Double> damage) {
             casts.add(new Cast(id, aim.getX(), fromAim, power, victims, damage));
