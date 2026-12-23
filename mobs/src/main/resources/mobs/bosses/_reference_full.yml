@@ -62,7 +62,7 @@ model:
 stats:
   health: 5000
   damage: 40
-  armor: 30
+  armor: 30  # se le suma la de lo que lleve puesto en equipment, aunque el modelo la tape
   speed: 0.25
 
 resistances:

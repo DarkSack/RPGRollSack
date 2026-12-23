@@ -17,14 +17,12 @@ model:
   equipment:            # solo se ve sin FreeMinecraftModels
     head: IRON_HELMET
     chest: IRON_CHESTPLATE
-    legs: IRON_LEGGINGS
-    feet: IRON_BOOTS
     main-hand: IRON_SWORD
 
 stats:
   health: 850
   damage: 9
-  armor: 10
+  armor: 2              # más los 8 del casco y el peto: 10
   speed: 30
   knockback_resistance: 100
 
