@@ -140,3 +140,16 @@ SQLite y RPGRoll-Lib 1.1.16. Guiones: `qa11.js` y `qa12.js`.
 (1) 122 sin RPGRoll-Items ni Utilities, y los 5 que venden cosas suyas en un segundo arranque con ellos.
 
 Sin probar en la 1.0.0: una licencia solo de `traders` (el producto aún no existe en la tienda), MariaDB y varios jugadores.
+
+# RPGRoll-Traders 1.0.1 — nombres en blanco
+
+2026-12-23. Jar de venta compilado de `df7c8017` en una copia limpia, sin `-Prpgroll.dev`, sha256 `148059a024db…1a8d9`. Frente al 1.0.0 vendido
+solo cambian `plugin.yml` y los cuatro YAML; ninguna clase. Probado en Paper 26.3 con las dos clases de licencia de desarrollo.
+
+| Qué | Resultado |
+|---|---|
+| Subida desde los datos de la 1.0.0: actualiza los tres YAML sin tocar y conserva el editado, con el nuevo en `.rpgroll/actualizaciones/` | PASS |
+| Copiar el apartado sobre el editado y `/rpgtraders reload`: nombre nuevo | PASS |
+| Los cuatro nombres, legibles de día en el cliente 26.3; la tienda del mercader abre | PASS |
+
+Sin repetir en la 1.0.1: el arranque sin licencia y con ella (las clases son las mismas que en la 1.0.0).

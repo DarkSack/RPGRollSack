@@ -21,8 +21,8 @@ tienda `ec80fd1`). Documentación publicada en https://docs.sackito.online/trade
 comerciantes, sus menús y una compra. Los tres fijos están puestos en el spawn del survival. Falta
 probar una licencia que cubra solo Traders.
 
-**1.0.1, escrita el 2026-12-23, sin jar ni publicar:** los cuatro nombres grises en blanco (`docs/traders/CHANGELOG.md`).
-Falta compilar el jar de venta, probarlo y publicarlo; `README.md` pasa a 1.0.1 al publicar.
+**1.0.1, sin publicar:** los cuatro nombres grises en blanco (`docs/traders/CHANGELOG.md`). Jar de venta en
+`E:\Dev\scratchpad\traders-qa\venta-101` (`148059a0`), banco y cliente bien. Falta publicarlo; al hacerlo, `README.md` pasa a 1.0.1.
 
 ## Siguiente paso
 
@@ -178,6 +178,8 @@ Buscar arbitraje ocupa el hilo principal unos 100 ms al arrancar y en cada `relo
 - Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-21: 979 del módulo y 5597 de todo el repositorio.
 - Jar de desarrollo, con OK: `./gradlew :traders:assemble -Prpgroll.dev=true --offline -q`. Sale en `traders/build/libs/`.
   Se salta la licencia: nunca a producción ni a la tienda.
+- Jar de venta, con OK: siempre desde un worktree nuevo del commit. La 1.0.0 lleva los YAML en CRLF y esta carpeta los tiene en LF: compilado
+  aquí, todos los YAML editados por los compradores saldrían como «versión nueva».
 - Todo en español. Sin subagentes. Sin líneas de atribución en los commits.
 
 **Cada cosa pide su propio OK de Sack:** compilar un jar, push, unir a `main`, jar de venta, tienda, docs, desplegar, y
