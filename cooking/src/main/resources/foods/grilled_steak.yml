@@ -2,6 +2,7 @@ grilled_steak:
   name: {es: "Filete asado", en: "Grilled Steak", pt_BR: "Filé Grelhado"}
   fallback: COOKED_BEEF
   vessel: "rpgcooking:plate"
+  effect: brawny
   recipe:
     station: grill
     ingredients:

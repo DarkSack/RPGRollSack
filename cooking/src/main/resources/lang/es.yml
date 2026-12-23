@@ -206,6 +206,9 @@ problem:
   crop: "&7Cultivo mal escrito: falta «{0}» o no vale"
   seed: "&7La semilla «{0}» no existe o no es de «kind: seed»"
   climate: "&7«{0}» no es un clima: cold, temperate, warm, dry, normal o humid"
+  nutrition: "&7Nutrición mal escrita: «{0}» no existe o su número no vale"
+  effect: "&7El efecto «{0}» no está en effects.yml"
+  effect_value: "&7Efecto mal escrito: «{0}» no existe o su número no vale"
 
 command:
   no_permission: "&cNo tienes permiso."

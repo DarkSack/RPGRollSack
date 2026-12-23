@@ -1,6 +1,7 @@
 brownie:
   name: {es: "Brownies", en: "Brownies", pt_BR: "Brownies"}
   fallback: BROWN_DYE
+  effect: sweet
   recipe:
     station: oven
     ingredients:

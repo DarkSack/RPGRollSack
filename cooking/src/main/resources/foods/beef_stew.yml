@@ -2,6 +2,8 @@ beef_stew:
   name: {es: "Guiso de carne", en: "Beef Stew", pt_BR: "Ensopado de Carne"}
   fallback: RABBIT_STEW
   vessel: "minecraft:bowl"
+  effect: homely
+  hydration: 15
   recipe:
     station: pot
     ingredients:

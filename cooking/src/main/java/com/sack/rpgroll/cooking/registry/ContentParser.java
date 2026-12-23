@@ -56,11 +56,7 @@ final class ContentParser {
     CookItem item(String id, ConfigurationSection s, ItemKind folderKind) throws Invalid {
         checkId(id);
         ItemKind kind = s.contains("kind") ? constant(ItemKind.class, s.getString("kind"), "kind") : folderKind;
-        Map<String, String> names = new HashMap<>();
-        ConfigurationSection name = s.getConfigurationSection("name");
-        if (name != null) {
-            name.getKeys(false).forEach(language -> names.put(language, name.getString(language)));
-        }
+        Map<String, String> names = NutritionParser.texts(s, "name");
         String utensil = s.getString("utensil");
         if ((kind == ItemKind.UTENSIL) != (utensil != null)) {
             throw new Invalid("utensil", String.valueOf(utensil));
@@ -68,12 +64,15 @@ final class ContentParser {
         int durability = s.getInt("durability", utensil == null ? 0 : 200);
         double speed = s.getDouble("speed", 1);
         int maxStack = s.getInt("max-stack", utensil == null ? 64 : 1);
-        if (durability < 0 || !(speed > 0) || maxStack < 1 || maxStack > 99 || s.getInt("hunger") < 0) {
+        if (durability < 0 || !(speed > 0) || maxStack < 1 || maxStack > 99 || s.getInt("hunger") < 0
+                || s.getInt("hydration") < 0 || s.getInt("hydration") > 100) {
             throw new Invalid("item_numbers");
         }
         return new CookItem(id, kind, names, s.getString("fallback", "PAPER").toUpperCase(Locale.ROOT),
                 s.contains("vessel") ? ref(s.getString("vessel"), "vessel") : null, utensil, durability, speed, maxStack,
-                s.contains("hunger") ? s.getInt("hunger") : null);
+                s.contains("hunger") ? s.getInt("hunger") : null, s.getString("effect"),
+                s.contains("hydration") ? s.getInt("hydration") : null,
+                s.contains("nutrition") ? NutritionParser.nutrients(s.getConfigurationSection("nutrition")) : null);
     }
 
     Recipe recipe(String id, ConfigurationSection s, ItemRef output, ItemRef vessel) throws Invalid {

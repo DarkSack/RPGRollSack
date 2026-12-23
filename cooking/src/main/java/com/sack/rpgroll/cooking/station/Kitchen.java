@@ -3,6 +3,7 @@ package com.sack.rpgroll.cooking.station;
 import com.sack.rpgroll.cooking.item.ItemMatcher;
 import com.sack.rpgroll.cooking.model.Heat;
 import com.sack.rpgroll.cooking.model.ItemRef;
+import com.sack.rpgroll.cooking.nutrition.NutrientTable;
 import com.sack.rpgroll.cooking.plan.Effort;
 import com.sack.rpgroll.cooking.registry.ContentRegistry;
 import org.bukkit.Material;
@@ -19,7 +20,7 @@ import java.util.function.Function;
  * @param heat calor que da un bloque
  * @param fuel ticks de fuego por unidad
  */
-public record Kitchen(ContentRegistry content, Effort effort, ItemMatcher matcher, Items items, Function<Block, Heat> heat,
+public record Kitchen(ContentRegistry content, Effort effort, NutrientTable nutrients, ItemMatcher matcher, Items items, Function<Block, Heat> heat,
         Map<Material, Integer> fuel) {
 
     /** Crea ítems, propios o no. {@code minecraft:potion} es una botella de agua. */

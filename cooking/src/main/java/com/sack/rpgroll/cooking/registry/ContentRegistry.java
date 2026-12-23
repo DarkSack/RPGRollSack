@@ -9,6 +9,8 @@ import com.sack.rpgroll.cooking.model.Part;
 import com.sack.rpgroll.cooking.model.Recipe;
 import com.sack.rpgroll.cooking.model.Shape;
 import com.sack.rpgroll.cooking.model.StationKind;
+import com.sack.rpgroll.cooking.nutrition.FoodEffect;
+import com.sack.rpgroll.cooking.nutrition.NutritionRules;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
@@ -59,9 +61,14 @@ public final class ContentRegistry {
     private final ConfigurationSection heat;
     private final ConfigurationSection fuel;
     private final List<Problem> problems;
+    private final NutritionRules nutrition;
+    private final Map<String, FoodEffect> effects;
 
     private ContentRegistry(Map<String, CookItem> items, Map<String, Recipe> recipes, Map<String, Crop> crops, List<Shape> crafts,
-            ConfigurationSection heat, ConfigurationSection fuel, List<Problem> problems) {
+            ConfigurationSection heat, ConfigurationSection fuel, NutritionRules nutrition, Map<String, FoodEffect> effects,
+            List<Problem> problems) {
+        this.nutrition = nutrition;
+        this.effects = Collections.unmodifiableMap(effects);
         this.crafts = List.copyOf(crafts);
         this.crops = Collections.unmodifiableMap(crops);
         this.heat = heat;
@@ -157,6 +164,19 @@ public final class ContentRegistry {
         return fuel;
     }
 
+    /** Lo de {@code nutrition.yml}. */
+    public NutritionRules nutrition() {
+        return nutrition;
+    }
+
+    public Collection<FoodEffect> effects() {
+        return effects.values();
+    }
+
+    public Optional<FoodEffect> effect(String id) {
+        return Optional.ofNullable(id).map(effects::get);
+    }
+
     public List<Problem> problems() {
         return problems;
     }
@@ -172,6 +192,7 @@ public final class ContentRegistry {
         private final Map<String, ConfigurationSection> inline = new LinkedHashMap<>();
         private final List<Shape> crafts = new ArrayList<>();
         private final List<Problem> problems = new ArrayList<>();
+        private final Map<String, FoodEffect> effects = new LinkedHashMap<>();
         private ContentParser parser;
 
         private Loader(Path folder, Predicate<ItemRef> external) {
@@ -181,11 +202,23 @@ public final class ContentRegistry {
 
         private ContentRegistry load(Collection<GainCheck.Edge> server) {
             parser = new ContentParser(tags());
+            YamlConfiguration given = file("effects.yml");
+            given.getKeys(false).forEach(id -> guard(id, () -> {
+                if (!given.isConfigurationSection(id)) {
+                    throw new ContentParser.Invalid("section", "effects.yml");
+                }
+                effects.put(id, NutritionParser.effect(id, given.getConfigurationSection(id)));
+            }));
             FOLDERS.forEach((name, kind) -> each(name, (id, s) -> {
                 if (items.containsKey(id)) {
                     throw new ContentParser.Invalid("duplicate", id);
                 }
-                items.put(id, parser.item(id, s, kind));
+                CookItem item = parser.item(id, s, kind);
+                if (item.effect() != null && !effects.containsKey(item.effect())) {
+                    problems.add(Problem.error(id, "effect", item.effect()));
+                    item = item.withoutEffect();
+                }
+                items.put(id, item);
                 if (s.isConfigurationSection("recipe")) {
                     inline.put(id, s.getConfigurationSection("recipe"));
                 }
@@ -198,7 +231,8 @@ public final class ContentRegistry {
             each(CROPS, this::addCrop);
             validate();
             warnGains(server);
-            return new ContentRegistry(items, recipes, crops, crafts, heat(), fuel(), problems);
+            NutritionRules nutrition = NutritionParser.rules(file("nutrition.yml"), problems::add);
+            return new ContentRegistry(items, recipes, crops, crafts, heat(), fuel(), nutrition, effects, problems);
         }
 
         private ConfigurationSection heat() {
@@ -226,7 +260,12 @@ public final class ContentRegistry {
         }
 
         private YamlConfiguration table(String name) {
-            Path file = folder.resolve("stations/" + name);
+            return file("stations/" + name);
+        }
+
+        /** Vacío si no está o no se puede leer. */
+        private YamlConfiguration file(String name) {
+            Path file = folder.resolve(name);
             YamlConfiguration yaml = Files.exists(file) ? read(file) : null;
             return yaml == null ? new YamlConfiguration() : yaml;
         }

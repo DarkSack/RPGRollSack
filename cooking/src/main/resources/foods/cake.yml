@@ -2,6 +2,7 @@ cake:
   name: {es: "Pastel", en: "Cake", pt_BR: "Bolo"}
   fallback: CAKE
   vessel: "rpgcooking:plate"
+  effect: sweet
   recipe:
     station: prep
     ingredients:

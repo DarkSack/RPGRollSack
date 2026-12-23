@@ -2,6 +2,7 @@ quesadilla:
   name: {es: "Quesadillas", en: "Quesadillas", pt_BR: "Quesadilhas"}
   fallback: PUMPKIN_PIE
   vessel: "rpgcooking:plate"
+  effect: spicy
   recipe:
     station: pan
     ingredients:

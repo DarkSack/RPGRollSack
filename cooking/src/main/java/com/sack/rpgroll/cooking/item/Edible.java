@@ -18,15 +18,13 @@ import org.bukkit.inventory.ItemStack;
  */
 record Edible(int hunger, float saturation, boolean drink, ItemRef remainder) {
 
-    private static final float SATURATION = 0.6f;
-
     /** Null si no se come. */
     static Edible of(CookItem item, Effort effort) {
         if (!item.kind().edible()) {
             return null;
         }
         int hunger = effort.hunger(item.ref());
-        return new Edible(hunger, hunger * SATURATION, item.kind() == ItemKind.DRINK, item.vessel());
+        return new Edible(hunger, hunger * Effort.SATURATION, item.kind() == ItemKind.DRINK, item.vessel());
     }
 
     /** @param vessel el recipiente ya creado, o null */

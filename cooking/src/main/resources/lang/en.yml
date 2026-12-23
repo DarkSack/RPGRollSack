@@ -206,6 +206,9 @@ problem:
   crop: "&7Badly written crop: \"{0}\" is missing or not valid"
   seed: "&7Seed \"{0}\" does not exist or is not \"kind: seed\""
   climate: "&7\"{0}\" is not a climate: cold, temperate, warm, dry, normal or humid"
+  nutrition: "&7Bad nutrition entry: “{0}” does not exist or its number is not valid"
+  effect: "&7The effect “{0}” is not in effects.yml"
+  effect_value: "&7Bad effect: “{0}” does not exist or its number is not valid"
 
 command:
   no_permission: "&cYou do not have permission."

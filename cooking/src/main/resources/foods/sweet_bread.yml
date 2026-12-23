@@ -1,6 +1,7 @@
 sweet_bread:
   name: {es: "Pan dulce", en: "Sweet Bread", pt_BR: "Pão Doce"}
   fallback: BREAD
+  effect: sweet
   recipe:
     station: oven
     ingredients:

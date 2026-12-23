@@ -22,7 +22,7 @@ class KitchenHolderTest {
 
     private int load(Path folder, boolean keep) {
         return holder.load(ContentRegistry.load(folder, ref -> true),
-                content -> new Kitchen(content, null, null, null, null, Map.of()), keep).size();
+                content -> new Kitchen(content, null, null, null, null, null, Map.of()), keep).size();
     }
 
     @Test

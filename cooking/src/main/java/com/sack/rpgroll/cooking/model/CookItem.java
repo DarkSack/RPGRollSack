@@ -1,5 +1,7 @@
 package com.sack.rpgroll.cooking.model;
 
+import com.sack.rpgroll.cooking.nutrition.Nutrients;
+
 import java.util.Map;
 
 /**
@@ -12,12 +14,20 @@ import java.util.Map;
  * @param durability usos de un utensilio; 0 en lo demás
  * @param speed      lo que divide el tiempo de la receta un utensilio; 1 en lo demás
  * @param hunger     puntos de hambre escritos en el YAML, o null para calcularlos
+ * @param effect     id del efecto que da al comerlo, o null
+ * @param hydration  la que da, o null para la de su tipo
+ * @param nutrition  lo que alimenta escrito en el YAML, o null para calcularlo
  */
 public record CookItem(String id, ItemKind kind, Map<String, String> names, String fallback, ItemRef vessel,
-        String utensil, int durability, double speed, int maxStack, Integer hunger) {
+        String utensil, int durability, double speed, int maxStack, Integer hunger, String effect, Integer hydration,
+        Nutrients nutrition) {
 
     public CookItem {
         names = Map.copyOf(names);
+    }
+
+    public CookItem withoutEffect() {
+        return new CookItem(id, kind, names, fallback, vessel, utensil, durability, speed, maxStack, hunger, null, hydration, nutrition);
     }
 
     public ItemRef ref() {

@@ -2,6 +2,7 @@ pancakes:
   name: {es: "Panqueques", en: "Pancakes", pt_BR: "Panquecas"}
   fallback: COOKIE
   vessel: "rpgcooking:plate"
+  effect: morning
   recipe:
     station: pan
     ingredients:

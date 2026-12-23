@@ -36,6 +36,7 @@ import com.sack.rpgroll.cooking.item.ItemMatcher;
 import com.sack.rpgroll.cooking.item.VanillaGuard;
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.ItemRef;
+import com.sack.rpgroll.cooking.nutrition.NutrientTable;
 import com.sack.rpgroll.cooking.plan.CookPlan;
 import com.sack.rpgroll.cooking.plan.Effort;
 import com.sack.rpgroll.cooking.registry.ContentRegistry;
@@ -104,7 +105,8 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
             return;
         }
         ResourceCopier copier = new ResourceCopier(this);
-        copier.copyFiles(List.of(new ResourceFile("config.yml", "config.yml", true)));
+        copier.copyFiles(List.of(new ResourceFile("config.yml", "config.yml", true),
+                new ResourceFile("nutrition.yml", "nutrition.yml", true), new ResourceFile("effects.yml", "effects.yml", true)));
         copier.copyDirectories(CONTENT);
         lang = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         packServed = ModuleAssetSync.registerEmbeddedPack(this);
@@ -198,7 +200,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         Set<ItemRef> foreign = content.recipes().stream().flatMap(r -> CookPlan.costs(r).stream())
                 .flatMap(p -> p.options().stream()).filter(ref -> !ref.isOwn() && !ref.type().equals(ItemRef.VANILLA))
                 .collect(Collectors.toSet());
-        return new Kitchen(content, effort, new ItemMatcher(foreign, ExternalItems::create), items::create,
+        return new Kitchen(content, effort, new NutrientTable(content, effort), new ItemMatcher(foreign, ExternalItems::create), items::create,
                 HeatSource.load(content.heat())::at,
                 HeatSource.fuel(content.fuel(), this::tag));
     }

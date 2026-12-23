@@ -2,6 +2,7 @@ fruit_and_cream:
   name: {es: "Fruta con crema", en: "Fruit and Cream", pt_BR: "Fruta com Creme"}
   fallback: RABBIT_STEW
   vessel: "minecraft:bowl"
+  effect: sweet
   recipe:
     station: prep
     ingredients:

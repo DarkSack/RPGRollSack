@@ -1,6 +1,7 @@
 skewers:
   name: {es: "Brochetas", en: "Skewers", pt_BR: "Espetinhos"}
   fallback: COOKED_MUTTON
+  effect: brawny
   recipe:
     station: grill
     ingredients:
