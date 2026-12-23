@@ -184,6 +184,20 @@ class CreatureCastTest {
         assertEquals(List.of(victim.getName() + " 16.0"), hits);
     }
 
+    @Test
+    void pierceFromYaml() {
+        Player first = player(0, 4, true);
+        Player second = player(0, 8, true);
+        SpellComponent damage = component(SpellComponentType.DAMAGE_DIRECT, "amount", "9");
+
+        ahead(component(SpellComponentType.PROJECTILE, "speed", "1", "max-distance", "12"), damage);
+        assertEquals(List.of(first.getName() + " 9.0"), hits);
+
+        hits.clear();
+        ahead(component(SpellComponentType.PROJECTILE, "speed", "1", "max-distance", "12", "pierce", "8"), damage);
+        assertEquals(List.of(first.getName() + " 9.0", second.getName() + " 9.0"), hits);
+    }
+
     /** Quien se apartó del proyectil no lo recibe después por la mirada del lanzador. */
     @Test
     void aMissedProjectileHurtsNobody() {

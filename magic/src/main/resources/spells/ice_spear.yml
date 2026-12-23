@@ -1,0 +1,38 @@
+# De fábrica no está en ningún grimorio: lo lanza el Titán glaciar de RPGRoll-Mobs. Para darlo a tus jugadores, añádelo a uno.
+id: ice_spear
+display-name: "&b&lLanza de Hielo"
+icon: BLUE_ICE
+color: AQUA
+school: frost
+rarity: RARE
+level: 4
+cast-time: 0
+cooldown: 60
+trigger: RIGHT_CLICK
+tree-parent: frost_bolt
+tree-tier: 1
+tags: [frost, projectile]
+description: "Una lanza muy rápida que congela a quien alcanza. Requiere haber aprendido Dardo de Escarcha antes."
+
+cost:
+  mana: 25
+
+components:
+  - type: PROJECTILE
+    speed: 1.6
+    max-distance: 24
+    hit-radius: 1.0
+    trail-particle: SNOWFLAKE
+    trail-count: 3
+    trail-offset: 0.15
+
+  - type: DAMAGE_DIRECT
+    amount: 16
+
+  - type: APPLY_EFFECT
+    effect-id: frozen
+    target: target
+
+  # Esquirlas al impactar (efecto de RPGRoll-FX).
+  - type: VISUAL
+    effect-id: frost_shatter

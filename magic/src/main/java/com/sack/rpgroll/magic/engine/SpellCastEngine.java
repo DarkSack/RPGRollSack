@@ -210,6 +210,10 @@ public class SpellCastEngine {
         Vector direction = yawOffsetDegrees == 0 ? context.direction()
                 : rotateAroundY(context.direction(), yawOffsetDegrees);
         context.markLaunched();
+        int pierce = component.paramInt("pierce", 1);
+        if (pierce > context.maxPierces()) {
+            context.setPiercing(pierce);
+        }
 
         double speed = Math.max(0.1, component.paramDouble("speed", 0.8));
         double maxDistance = component.paramDouble("max-distance", 20) * context.rangeMultiplier();

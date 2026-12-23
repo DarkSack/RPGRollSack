@@ -1,0 +1,6 @@
+id: void
+display-name: "&5Vacío"
+color: DARK_PURPLE
+icon: ENDER_EYE
+description: "Escuela de almas y distancias rotas."
+cast-sound: ENTITY_ILLUSIONER_CAST_SPELL
