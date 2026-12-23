@@ -21,8 +21,8 @@ tienda `ec80fd1`). Documentación publicada en https://docs.sackito.online/trade
 comerciantes, sus menús y una compra. Los tres fijos están puestos en el spawn del survival. Falta
 probar una licencia que cubra solo Traders.
 
-**Para la próxima versión:** los nombres en gris no se leen de día sobre la placa: `blacksmith` y `armorer` (`&7`), y seguramente
-`smuggler` y `dungeon_merchant` (`&8`). Ponerles un color claro.
+**1.0.1, escrita el 2026-12-23, sin jar ni publicar:** los cuatro nombres grises en blanco (`docs/traders/CHANGELOG.md`).
+Falta compilar el jar de venta, probarlo y publicarlo; `README.md` pasa a 1.0.1 al publicar.
 
 ## Siguiente paso
 
