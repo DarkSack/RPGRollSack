@@ -6,9 +6,11 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
 
@@ -21,6 +23,10 @@ import java.util.function.Predicate;
 public final class ItemMatcher {
 
     static final NamespacedKey ITEMS_ID = new NamespacedKey("rpgroll-items", "item-id");
+    /** La marca con la que cada módulo guarda el id de sus ítems, por su tipo. */
+    private static final Map<String, NamespacedKey> MARKS = Map.of("item", ITEMS_ID,
+            "utilities", new NamespacedKey("rpgroll_utilities", "id"),
+            "rpgcooking", new NamespacedKey("rpgroll_cooking", "id"));
 
     private final ItemFactory factory;
 
@@ -75,9 +81,14 @@ public final class ItemMatcher {
         if (own.isPresent()) {
             return Optional.of(new ItemRef(OwnItems.TYPE, own.get()));
         }
-        return Optional.ofNullable(stack.getItemMeta().getPersistentDataContainer()
-                .get(ITEMS_ID, PersistentDataType.STRING)).map(id -> new ItemRef("item", id))
-                .or(() -> ExternalItems.ref(stack));
+        PersistentDataContainer data = stack.getItemMeta().getPersistentDataContainer();
+        for (Map.Entry<String, NamespacedKey> mark : MARKS.entrySet()) {
+            String id = data.get(mark.getValue(), PersistentDataType.STRING);
+            if (id != null) {
+                return Optional.of(new ItemRef(mark.getKey(), id));
+            }
+        }
+        return ExternalItems.ref(stack);
     }
 
     public static ItemRef vanilla(Material material) {
