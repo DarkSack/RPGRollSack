@@ -20,11 +20,12 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 
 public class EmoteEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
-    private static final int TEMPLATE_SLOT = 10;
-    private static final int TARGET_TEMPLATE_SLOT = 11;
-    private static final int RADIUS_SLOT = 12;
-    private static final int BACK_SLOT = 26;
+    static final String ID = "emote";
+    static final int SIZE = 27;
+    static final int TEMPLATE_SLOT = 10;
+    static final int TARGET_TEMPLATE_SLOT = 11;
+    static final int RADIUS_SLOT = 12;
+    static final int BACK_SLOT = 26;
 
     private final EmoteManager emoteManager;
     private final ChatPromptManager chatPromptManager;
@@ -33,7 +34,8 @@ public class EmoteEditorGUI extends InventoryGUI {
 
     public EmoteEditorGUI(Player player, EmoteDefinition emote, EmoteManager emoteManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, chatPromptManager.lang().component("emote.editor_title", "id", emote.id()), SIZE);
+        super(player, ChatMenus.title(ID,
+                chatPromptManager.lang().component("emote.editor_title", "id", emote.id())), SIZE);
         this.current = emote;
         this.emoteManager = emoteManager;
         this.chatPromptManager = chatPromptManager;
@@ -52,33 +54,34 @@ public class EmoteEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, ChatMenus.filler());
         }
 
         LangManager lang = chatPromptManager.lang();
 
-        setItem(TEMPLATE_SLOT, new ItemBuilder(Material.WRITABLE_BOOK)
+        setItem(TEMPLATE_SLOT, ChatMenus.button(new ItemBuilder(Material.WRITABLE_BOOK)
                 .setName(lang.component("emote.label_message").colorIfAbsent(NamedTextColor.YELLOW))
                 .setLore(ComponentUtils.parse(current.template()),
                         lang.component("emote.lore_message_hint").colorIfAbsent(NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(TARGET_TEMPLATE_SLOT, new ItemBuilder(Material.BOOK)
+        setItem(TARGET_TEMPLATE_SLOT, ChatMenus.button(new ItemBuilder(Material.BOOK)
                 .setName(lang.component("emote.label_target_message").colorIfAbsent(NamedTextColor.YELLOW))
                 .setLore(ComponentUtils.parse(
                         current.targetTemplate() == null || current.targetTemplate().isBlank()
                                 ? lang.raw("emote.target_not_set") : current.targetTemplate()),
-                        lang.component("emote.lore_target_hint").colorIfAbsent(NamedTextColor.GRAY))
-                .build());
+                        lang.component("emote.lore_target_hint").colorIfAbsent(NamedTextColor.GRAY),
+                        lang.component("gui.clear_hint").colorIfAbsent(NamedTextColor.GRAY))
+                .build()));
 
-        setItem(RADIUS_SLOT, new ItemBuilder(Material.SPYGLASS)
+        setItem(RADIUS_SLOT, ChatMenus.button(new ItemBuilder(Material.SPYGLASS)
                 .setName(lang.component("emote.label_radius", "value",
                                 current.radius() <= 0 ? lang.raw("emote.radius_world") : current.radius())
                         .colorIfAbsent(NamedTextColor.YELLOW))
                 .setLore(lang.component("emote.lore_radius").colorIfAbsent(NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.back")));
+        setItem(BACK_SLOT, ChatMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.back"))));
     }
 
     @Override
@@ -96,7 +99,7 @@ public class EmoteEditorGUI extends InventoryGUI {
         }
 
         if (slot == TARGET_TEMPLATE_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("emote.prompt_target_message"),
+            MenuPrompts.askOrClear(event, chatPromptManager, "emote.prompt_target_message",
                     value -> replace(new EmoteDefinition(current.id(), current.template(), value, current.radius())));
             return;
         }
