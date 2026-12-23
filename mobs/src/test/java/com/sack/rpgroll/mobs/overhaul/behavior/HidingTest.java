@@ -424,6 +424,31 @@ class HidingTest {
         assertEquals(1, covers.size());
     }
 
+    /** Paper no deja quitar entidades mientras descarga su chunk, y lo grita en la consola. */
+    @Test
+    void aChunkUnloadingDoesNotRemoveItsCover() {
+        Map<Location, BlockDisplay> covers = covers();
+        exists("stone");
+        settings = settings(AMBUSH + "disguise: [STONE, STONE]\n");
+        TempBlocks temp = mock(TempBlocks.class);
+        List<Runnable> nextTick = new ArrayList<>();
+        doAnswer(i -> nextTick.add(i.getArgument(0))).when(temp).nextTick(any());
+        hiding.tempBlocks(temp);
+        hide();
+        assertEquals(2, covers.size());
+
+        hiding.onRemove(new EntityRemoveFromWorldEvent(zombie, world));
+        assertFalse(hiding.hidden(zombie));
+        covers.values().forEach(display -> verify(display, never()).remove());
+
+        // Uno se fue con su chunk; el otro sigue ahí y hay que quitarlo.
+        List<BlockDisplay> displays = List.copyOf(covers.values());
+        when(displays.get(1).isValid()).thenReturn(true);
+        nextTick.forEach(Runnable::run);
+        verify(displays.get(0), never()).remove();
+        verify(displays.get(1)).remove();
+    }
+
     /** Lo avisa validate; en el juego, sin ese bloque y sin llenar la consola. */
     @Test
     void aBlockThatDoesNotExistIsSkipped() {
