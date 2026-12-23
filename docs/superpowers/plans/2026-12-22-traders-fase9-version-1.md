@@ -333,12 +333,12 @@ pares de `campo` y `mina`.
 - Modify: ahí mismo, los registros donde ya está `structures` (`App.tsx`, `content/{nav,search,addons,integrations,pageFiles}.ts`,
   `i18n/{translated.ts,data/addonBlurbs.ts}`); en RPGRoll, `README.md`, `docs/traders/CONTINUAR.md` y versiones a `1.0.0`
 
-- [ ] **Step 1: Repasar los textos del jar** en los tres idiomas: `LangKeysTest` en verde y lectura entera de los `_reference_full.yml` y de cada
+- [x] **Step 1: Repasar los textos del jar** en los tres idiomas: `LangKeysTest` en verde y lectura entera de los `_reference_full.yml` y de cada
   comentario de configuración, comparándolos con lo que hace el código.
-- [ ] **Step 2: Escribir la página**: qué es y qué necesita, primeros pasos (poner a la herrera y abrirla), crear un comerciante y un intercambio
+- [x] **Step 2: Escribir la página**: qué es y qué necesita, primeros pasos (poner a la herrera y abrirla), crear un comerciante y un intercambio
   desde el juego y en YAML, aparición, precios y arbitraje, reputación, contratos, puestos de jugador, objetos, comandos y permisos,
   integraciones, y límites conocidos. Ahí van ItemsAdder, Oraxen y Nexo, «sin probar en el juego», y que las skins piden el paquete.
-- [ ] **Step 3: Compilar la web en local** y mirarla a 360 y 1280 px en los tres idiomas. Commit local en los dos repositorios, sin push.
+- [x] **Step 3: Compilar la web en local** y mirarla a 360 y 1280 px en los tres idiomas. Commit local en los dos repositorios, sin push.
 
 ### Task 13: Revisión final y salida (cada punto, con su OK)
 

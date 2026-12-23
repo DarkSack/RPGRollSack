@@ -1,5 +1,6 @@
-# Ajustes de RPGRoll-Traders. /rpgtraders reload vuelve a leer el idioma, los menús, los comerciantes y los intercambios;
-# los precios (economy.yml) y la aparición; la base de datos y los valores de abajo piden reiniciar.
+# Ajustes de RPGRoll-Traders. /rpgtraders reload vuelve a leer el idioma, los menús y los puestos (stalls) de este archivo, y
+# los demás archivos del plugin. Piden reiniciar: la base de datos (storage), los tres últimos valores de este archivo,
+# integrations.yml y check-every de spawn.yml.
 
 # Idioma de los mensajes: es, en o pt_BR (archivos en lang/).
 language: es

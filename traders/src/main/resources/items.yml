@@ -5,7 +5,7 @@
 #
 #   kind      qué hace:
 #     PLAIN     nada por sí mismo: una moneda, un sello, un premio
-#     BAG       clic derecho: da rolls premios de loot al azar. weight es lo que pesa cada uno en el sorteo
+#     BAG       clic derecho: da rolls premios (de 1 a 9) de loot al azar. weight es lo que pesa cada uno en el sorteo
 #     COUPON    rebaja una compra entera (0.20 = 20 %) al confirmarla; se suma a los demás descuentos, hasta max-discount
 #     COMPASS   clic derecho: señala al comerciante de paso más cercano de esas rarities, en ese mundo. Sin la línea, a
 #               cualquiera. Su material tiene que ser COMPASS

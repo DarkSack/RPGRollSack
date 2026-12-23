@@ -550,7 +550,7 @@ public final class TradersPlugin extends JavaPlugin {
         }
     }
 
-    /** Se programa cada vez: chest-every puede cambiar con /traders reload. */
+    /** Se programa cada vez: chest-every puede cambiar con /rpgtraders reload. */
     private void restock(StallChests chests) {
         getServer().getScheduler().runTaskLater(this, () -> {
             restock(chests);

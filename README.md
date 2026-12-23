@@ -14,6 +14,15 @@ Ya no es un único plugin: es un **ecosistema de 1 core + 24 addons independient
 
 # 🆕 Novedades recientes
 
+## Nuevo módulo: RPGRoll-Traders 1.0.0
+
+Necesita RPGRoll-Lib 1.1.16 o posterior. El dinero lo ponen RPGRoll-Economy o Vault; sin ellos solo hay trueques.
+
+- 🛒 **Veinte comerciantes** — goblins en las cuevas, el granjero de día, el contrabandista de noche, un mercader del vacío… Compran, venden y cambian con stock, ofertas y precios que se mueven
+- 🤝 **Reputación y encargos** — cada comerciante recuerda a cada jugador, y cuatro tableros reparten encargos diarios, semanales y especiales
+- 🏪 **Puestos de jugador** — un tendero vende lo de tu tienda de RPGRoll-Economy
+- 🎨 **Skins, modelos y menús propios** — van en el paquete de SackResourcePack: tras instalarlo, `/srp publish`. Quien rechace el paquete ve las skins en morado y negro, así que conviene hacerlo obligatorio
+
 ## RPGRoll-Machines 1.1.15
 
 Necesita RPGRoll-Lib 1.1.16 o posterior, igual que la 1.1.14.
@@ -158,6 +167,7 @@ Cada addon extiende el core con un sistema completo propio, construido por **com
 | 📖 **RPGRoll-Recipes**  | Recetario al estilo JEI: cómo se hace y para qué sirve cada objeto, leyendo las recetas vanilla, las de cualquier plugin, la fermentación y las estaciones de RPGRoll (`RecipeSource` en RPGRoll-Lib para que cualquier plugin publique las suyas) |
 | 🏗️ **RPGRoll-Structures** | Mesa de construcción de tres niveles que levanta estructuras desde tus esquemáticos (.nbt/.schem) con materiales, vista previa, reparación, mejoras, protección de zona y módulos de granja y parcela. Trae 5 estructuras de fábrica, editor dentro del juego y API |
 | 🏭 **RPGRoll-Machines** | Máquinas: hornos, altos hornos y ahumadores mejorables (velocidad, combustible, doble resultado), spawners con mejoras, pila y recogida con toque de seda, y canteras que excavan solas dentro del claim de su dueño (fortuna, toque de seda, autofundido, filtro) |
+| 🛒 **RPGRoll-Traders** | Comerciantes con cara propia: tienda con stock y precios que se mueven, aparición por bioma, hora, estructura o evento, reputación y facciones, encargos, puestos de jugador, editor dentro del juego y detector de dinero infinito. Trae 20 comerciantes de fábrica |
 
 Ver el detalle completo de cada uno (comandos, permisos, formato YAML, ejemplos) en el sitio de documentación (`UI/`).
 
@@ -197,6 +207,7 @@ Ver el detalle completo de cada uno (comandos, permisos, formato YAML, ejemplos)
 | RPGRoll-Recipes  | `/recetas` (`/jei`)                              | RPGRoll-Lib             | Crafting, Furniture, Items, Extras (solo orden de carga)                | **$8**          |
 | RPGRoll-Machines | `/machines`                                      | RPGRoll-Lib **1.1.16**  | Vault, GriefPrevention, Items, Crates                                   | **$14**         |
 | RPGRoll-Structures | `/structures`, `/structuresadmin`              | RPGRoll-Lib **1.1.16**  | SackResourcePack, Vault, WorldEdit/FAWE, WorldGuard, GriefPrevention, MythicMobs | **$12**         |
+| RPGRoll-Traders  | `/rpgtraders`                                    | RPGRoll-Lib **1.1.16**  | SackResourcePack, Economy, Vault, Items, NPCs, Mobs, Ascension, Quests, Crafting, Seasons, Dungeons, Structures, FreeMinecraftModels, PlaceholderAPI, ItemsAdder, Oraxen, Nexo | por decidir     |
 
 **Solo Ascension y Magic necesitan el core**: prestigio y hechizos trabajan directamente sobre el
 personaje (nivel, maná, vida, stats de combate). El resto funciona **con o sin** `RPGRoll`: si el core
