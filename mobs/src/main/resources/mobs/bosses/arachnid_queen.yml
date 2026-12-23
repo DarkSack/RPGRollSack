@@ -1,0 +1,151 @@
+# Jefe de altar (encounters/arachnid_queen.yml). Pensada para uno con hierro.
+# Qué hace cada clave de attacks: docs/mobs/crear-criaturas.md, «Un jefe».
+
+id: arachnid_queen
+category: WORLD_BOSS
+display-name: "&5Reina arácnida"
+name-color: "#B8204A"
+level: 28
+rarity: legendary
+tags: [boss, spider]
+description: "Todo lo que cuelga del techo del bosque oscuro la llama madre."
+base-entity-type: HUSK
+
+model:
+  scale: 1.5
+  model-engine-id: rpgroll_arachnid_queen
+  equipment:            # solo se ve sin FreeMinecraftModels
+    head: COBWEB
+
+stats:
+  health: 750
+  damage: 6
+  armor: 6
+  speed: 30
+  knockback_resistance: 100
+
+weaknesses:
+  - type: ELEMENT
+    key: fire
+    extra-damage-percent: 25
+
+ai:
+  goals: [ATTACK_PLAYERS]
+  aggro-range: 32
+  flee-health-percent: 0
+  move-speed: 1.05
+  melee-cooldown: 3s
+
+attacks:
+  every: 3.8s
+  list:
+    bite:               # por delante: ponte a un lado o detrás
+      weight: 11
+      cooldown: 5s
+      range: 0-5
+      when: {close: 1.6, still: 1.5, behind: 0}
+      shape: CONE
+      size: 4.5
+      angle: 70
+      warn: 0.9s
+      particle: WITCH
+      sound: entity.phantom.bite
+      animation: bite
+      hit:
+        - {type: DAMAGE, amount: 12}
+        - {type: POTION, effect: POISON, duration: 60, amplifier: 0}
+      end:
+        - {type: SOUND, sound: ENTITY_EVOKER_FANGS_ATTACK, volume: 1.2, pitch: 1.2}
+    web:                # una por jugador, también en lo alto de una torre. Es un efecto: no pone bloques
+      weight: 10
+      cooldown: 9s
+      range: 0-22
+      when: {unreachable: 4, far: 1.5}
+      then: pounce      # furiosa, a veces salta a por quien ha atrapado
+      shape: MARKS
+      size: 2.2
+      max-marks: 8
+      scatter: 2
+      warn: 1.3s
+      particle: SNOWFLAKE
+      sound: entity.evoker.prepare_attack
+      animation: web
+      hit:
+        - {type: DAMAGE, amount: 8}
+        - {type: POTION, effect: SLOWNESS, duration: 40, amplifier: 4}
+      end:
+        - {type: SOUND, sound: BLOCK_WOOL_BREAK, volume: 1.5, pitch: 0.6}
+    pounce:             # salta por la línea: hazte a un lado
+      weight: 10
+      cooldown: 8s
+      range: 4-14
+      when: {far: 1.6, still: 2, healing: 2.5}
+      shape: LINE
+      size: 14
+      width: 3
+      warn: 1.1s
+      particle: WITCH
+      sound: entity.ravager.attack
+      animation: pounce
+      start:
+        - {type: LEAP, to: target, ticks: 22}
+      hit:
+        - {type: DAMAGE, amount: 14}
+        - {type: PUSH, strength: 1.2}
+      end:
+        - {type: SOUND, sound: ENTITY_PLAYER_ATTACK_STRONG, volume: 1.5, pitch: 0.6}
+    lay:                # no hace daño: tres crías que se van solas. Nunca hay más de seis
+      weight: 7
+      cooldown: 18s
+      range: 0-20
+      when: {alone: 1.5}
+      shape: CIRCLE
+      size: 4
+      warn: 1.2s
+      particle: WITCH
+      sound: entity.evoker.prepare_summon
+      animation: lay
+      end:
+        - {type: SUMMON, entity: CAVE_SPIDER, amount: 3, minions: true, seconds: 20}
+        - {type: SOUND, sound: ENTITY_TURTLE_EGG_HATCH, volume: 1.5, pitch: 0.6}
+
+phases:
+  - id: brood
+    health-threshold-percent: 50
+    invulnerable: 1.5s
+    attacks: {every: 2.6s, lay: 11}
+    combo: 0.4
+    bossbar-color: RED
+    bossbar-title: "&5Reina arácnida &7(furiosa)"
+    dialogue: "&5«Mis hijas tienen hambre. &dY yo también.»"
+    particle: WITCH
+
+triggers:
+  SPAWN:
+    - {type: SOUND, sound: ENTITY_SPIDER_AMBIENT, volume: 2, pitch: 0.5}
+  DEATH:
+    - {type: SOUND, sound: ENTITY_SPIDER_DEATH, volume: 2, pitch: 0.5}
+    - {type: PARTICLE, particle: BLOCK, particle-block: COBWEB, count: 80}
+
+loot:
+  - {type: ITEM, reference: EMERALD, amount-min: 3, amount-max: 5, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: COBWEB, amount-min: 4, amount-max: 8, chance: 100, scope: PER_PLAYER}
+  - {type: EXPERIENCE, amount-min: 200, amount-max: 300, chance: 100, scope: PER_PLAYER}
+  - type: COMMAND
+    reference: 'minecraft:give {player} enchanted_book[stored_enchantments={"minecraft:bane_of_arthropods":4}]'
+    chance: 25
+    scope: PER_PLAYER
+
+bossbar:
+  enabled: true
+  color: PURPLE
+  style: NOTCHED_10
+  title: "&5Reina arácnida"
+
+dialogues:
+  - {trigger: SPAWN, text: "&5«Has tirado de un hilo. &dYo estaba al otro lado.»"}
+  - {trigger: SPAWN, text: "&5«Ven, pequeño. &dLa cena no se hace esperar.»"}
+  - {trigger: DEATH, text: "&5«Quedan... &dlos huevos...»"}
+
+spawn-rules:
+  natural-spawn: false

@@ -79,4 +79,80 @@ def glacial_titan():
     return titan
 
 
-MODELS = [lit(make()) for make in (glacial_titan,)]
+FAN = (34, 12, -12, -34)
+
+
+def arachnid_queen():
+    """Araña enorme con el tórax en alto, corona de púas y el abdomen lleno de huevos."""
+    mats = {'shell': skin('#1c0f22', '#3a2144', '#5e3a6c'), 'dark': skin('#0c070f', '#1c1022', '#30203a'), 'mark': skin('#6a0f2c', '#b8204a', '#f0607c'),
+            'joint': skin('#4a1030', '#862048', '#c04a70'), 'silk': skin('#a8a29c', '#d8d4cc', '#ffffff'), 'eyes': eyes('#e01848', '#ffb0c0', glow=15),
+            'horn': material('bone', ramp('#5a4a54', '#a8949c', '#f0e0e4'))}
+    crown = [p for x, z, h, a in ((-4.6, -13, 6, 22.5), (-2.4, -12, 8.4, 22.5), (0, -11.6, 10.4, 0), (2.4, -12, 8.4, -22.5), (4.6, -13, 6, -22.5))
+             for p in spike('crown', (x, 27.4, z), h, 1.9, 'horn', 'z', a)]
+    head = [cube('skull', (0, 23, -13.6), (11, 9, 10), 'shell'), cube('brow', (0, 27.2, -14), (12, 1.8, 9), 'dark'),
+            *twin(cube('eye', (2.4, 23.6, -18.8), (2.6, 2.6, 0.6), 'eyes')), *twin(cube('eye', (4.7, 25.2, -18.7), (1.4, 1.4, 0.5), 'eyes')),
+            *twin(cube('eye', (1.1, 20.8, -18.8), (1.2, 1.2, 0.5), 'eyes')), cube('cheek', (0, 18.8, -17.4), (8, 2.4, 3), 'dark'), *crown]
+    body = [cube('thorax', (0, 17, -4), (11, 10, 13), 'dark'), cube('plate', (0, 22.4, -4), (8.4, 1.8, 10.4), 'shell'),
+            cube('stripe', (0, 23.4, -4), (2.4, 0.8, 9), 'mark'), cube('collar', (0, 18.4, -10), (9, 8, 2.4), 'joint')]
+    abdomen = [cube('waist', (0, 17, 3.4), (6, 6, 4), 'joint'), cube('abdomen', (0, 20, 13), (18, 15, 17), 'shell'), cube('top', (0, 28, 13), (13, 2.4, 13), 'dark'),
+               cube('tail', (0, 18.6, 22.4), (11, 10, 3), 'dark'), cube('spinner', (0, 17, 24.8), (4, 4, 3), 'silk'),
+               cube('mark', (0, 29.4, 10), (5, 0.8, 5), 'mark'), cube('mark', (0, 29.4, 14), (2, 0.8, 3), 'mark'), cube('mark', (0, 29.4, 17.4), (6, 0.8, 3.4), 'mark'),
+               *twin(cube('band', (9.1, 20, 9), (0.6, 10, 2), 'mark')), *twin(cube('band', (9.1, 20, 16), (0.6, 8, 2), 'mark')),
+               *[cube('egg', p, (3.6, 3.6, 3.6), 'silk') for p in ((-5, 12.4, 10), (0, 11.8, 13), (5, 12.4, 10), (-3.4, 12.2, 17), (3.8, 12.2, 17))]]
+    legs, pose = [], {}
+    for i, z in enumerate((-8.6, -5.4, -2.4, 0.6)):
+        for mark, s in (('r', 1), ('l', -1)):
+            legs.append(Bone(f'leg_{mark}{i}', (5 * s, 16, z), [
+                limb('femur', (5 * s, 16, z), (15 * s, 27, z), 3, 'shell'), cube('knee', (15.4 * s, 27, z), (4, 4, 4), 'joint'),
+                limb('tibia', (15.4 * s, 27, z), (24 * s, 1, z), 2.4, 'dark'), cube('claw', (24 * s, 1.4, z), (2, 2.8, 2), 'horn')]))
+            pose[f'leg_{mark}{i}'] = (0, -FAN[i] * s, 0)
+
+    def fang(s):
+        return Bone('fang_r' if s > 0 else 'fang_l', (2.8 * s, 19, -18), [cube('base', (2.8 * s, 17.6, -18.6), (2.8, 3.6, 2.8), 'joint'), cube('fang', (2.8 * s, 14, -18.8), (1.6, 4.4, 1.6), 'horn')])
+
+    bones = [Bone('body', (0, 16, 0), body, [Bone('h_head', (0, 20, -9), head, [fang(1), fang(-1)]), Bone('abdomen', (0, 17, 3), abdomen),
+                                            Bone('tag_name', (0, 44, 0)), *legs])]
+
+    def gait(length, swing, lift):
+        # Dos grupos de cuatro patas que se turnan, como una araña de verdad.
+        out = {}
+        for bone, (_, turn, _) in pose.items():
+            s, phase = (1 if bone[4] == 'r' else -1), 0.5 * ((int(bone[5]) + (bone[4] == 'l')) % 2)
+            turns, lifts = wave(length, (0, swing, 0), phase=phase), wave(length, (0, 0, lift), phase=phase + 0.25)
+            out[bone] = {'rot': [(t, (0, turn + r[1], max(0, l[2]) * s)) for (t, r), (_, l) in zip(turns, lifts)]}
+        return out
+
+    def posed(anim):
+        """Las patas que un gesto no mueve se quedan abiertas en abanico; las que mueve, parten de ahí."""
+        for bone, base in pose.items():
+            keys = anim.tracks.get(bone, {}).get('rot', [(0, REST), (anim.length, REST)])
+            anim.tracks[bone] = {**anim.tracks.get(bone, {}), 'rot': [(t, tuple(a + b for a, b in zip(base, r))) for t, r in keys]}
+        return anim
+
+    def front(load, hit):
+        """Las dos patas delanteras; z positivo levanta la derecha."""
+        return {f'leg_{m}0': {'rot': tuple((x, y * s, z * s) for x, y, z in (load, hit))} for m, s in (('r', 1), ('l', -1))}
+
+    idle = (3.0, {'body': {'pos': wave(3.0, (0, 0.6, 0))}, 'abdomen': {'rot': wave(3.0, (3, 0, 0))}, 'h_head': {'rot': wave(3.0, (2, 6, 0))},
+                  'fang_r': {'rot': wave(1.5, (0, 0, 6))}, 'fang_l': {'rot': wave(1.5, (0, 0, -6))}})
+    walk = (0.8, {**gait(0.8, 15, 14), 'body': {'pos': wave(0.8, (0, 0.5, 0), times=2)}, 'abdomen': {'rot': wave(0.8, (2, 4, 0))}})
+    nip = (0.6, {'body': {'pos': [(0, REST), (0.22, (0, 1, 3)), (0.36, (0, 0, -6)), (0.6, REST)], 'rot': [(0, REST), (0.22, (-12, 0, 0)), (0.36, (8, 0, 0)), (0.6, REST)]}})
+    queen = mob('arachnid_queen', bones, mats, (1.9, 1.9), idle, walk, nip, pose=pose, density=1.5)
+    wide = {'fang_r': {'rot': ((0, 0, 30), (0, 0, -14))}, 'fang_l': {'rot': ((0, 0, -30), (0, 0, 14))}}
+    queen.anims.update({name: posed(anim) for name, anim in {
+        # Se echa atrás con los colmillos abiertos y muerde.
+        'bite': strike(0.9, body={'rot': ((-16, 0, 0), (12, 0, 0)), 'pos': ((0, 2, 5), (0, -1, -8))}, h_head={'rot': ((-14, 0, 0), (20, 0, 0))}, **wide, **front((0, 0, 24), (0, 0, -6))),
+        # Pasa el abdomen por encima, como un escorpión, y escupe la seda.
+        'web': strike(1.3, abdomen={'rot': ((46, 0, 0), (66, 0, 0))}, body={'rot': ((12, 0, 0), (18, 0, 0)), 'pos': ((0, -2, 0), (0, -3, 0))}, h_head={'rot': ((-10, 0, 0), (-18, 0, 0))}),
+        # Se agazapa y salta con las patas delanteras por delante.
+        'pounce': strike(1.1, body={'rot': ((-20, 0, 0), (16, 0, 0)), 'pos': ((0, 5, 3), (0, -3, -4))}, h_head={'rot': ((-8, 0, 0), (12, 0, 0))}, **wide, **front((0, 24, 40), (0, 10, -8))),
+        # Baja el abdomen hasta el suelo y empuja.
+        'lay': strike(1.2, abdomen={'rot': ((-22, 0, 0), (-8, 0, 0)), 'pos': ((0, -2, 0), (0, 1, 0))}, body={'rot': ((-10, 0, 0), (-4, 0, 0)), 'pos': ((0, -1, 0), (0, 1, 0))}, h_head={'rot': ((-16, 0, 0), (-26, 0, 0))}),
+        # Se desploma y encoge las patas.
+        'death': Anim(0.95, 'hold', {'body': {'rot': [(0, REST), (0.3, (-10, 0, 0)), (0.95, (6, 0, 8))], 'pos': [(0, REST), (0.3, (0, 3, 0)), (0.95, (0, -9, 0))]},
+                                     **{b: {'rot': [(0, REST), (0.3, (0, 0, 14 * (1 if b[4] == 'r' else -1))), (0.95, (0, 0, 32 * (1 if b[4] == 'r' else -1)))]} for b in pose}}),
+    }.items()})
+    return queen
+
+
+MODELS = [lit(make()) for make in (glacial_titan, arachnid_queen)]

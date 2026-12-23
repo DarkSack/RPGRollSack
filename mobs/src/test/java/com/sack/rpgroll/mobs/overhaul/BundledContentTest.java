@@ -597,8 +597,27 @@ class BundledContentTest {
 
     @Test
     void theEightAltarsAreThere() throws IOException {
-        assertEquals(Set.of("forest_guardian", "crypt_king", "infernal_lord", "glacial_titan"),
+        assertEquals(Set.of("forest_guardian", "crypt_king", "infernal_lord", "glacial_titan", "arachnid_queen"),
                 yamls("encounters").stream().map(yaml -> yaml.getString("id")).collect(java.util.stream.Collectors.toSet()));
+    }
+
+    /** Lo que invoca un ataque se va antes de que se junten más de seis. */
+    @Test
+    void noBossFillsItsArena() throws IOException {
+        for (YamlConfiguration yaml : yamls("mobs/bosses")) {
+            var list = yaml.getConfigurationSection("attacks.list");
+            for (String id : list == null ? Set.<String>of() : list.getKeys(false)) {
+                for (String when : List.of("start", "hit", "end")) {
+                    for (Map<?, ?> action : list.getMapList(id + "." + when)) {
+                        if ("SUMMON".equals(action.get("type"))) {
+                            double wait = Double.parseDouble(list.getString(id + ".cooldown").replace("s", ""));
+                            double waves = Math.ceil(((Number) action.get("seconds")).doubleValue() / wait);
+                            assertTrue(((Number) action.get("amount")).intValue() * waves <= 6, yaml.getString("id") + "." + id);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     @Test
