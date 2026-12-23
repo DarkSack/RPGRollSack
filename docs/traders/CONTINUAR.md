@@ -18,7 +18,11 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-22. Si algo de a
 
 **A la venta desde el 2026-12-23:** 9.99 USD / 199.99 MXN, versión 1.0.0 (`573d4443`), ficha en tres idiomas con 10 imágenes (código de la
 tienda `ec80fd1`). Documentación publicada en https://docs.sackito.online/traders (`2bfbe0b`). Desplegada en main el mismo día (`sackito-network`, `infra/vps/despliegues/2026-12-23-traders-100`). Vista allí con el cliente: cuatro
-comerciantes, sus menús y una compra. Falta poner los tres fijos y probar una licencia que cubra solo Traders.
+comerciantes, sus menús y una compra. Los tres fijos están puestos en el spawn del survival. Falta
+probar una licencia que cubra solo Traders.
+
+**Para la próxima versión:** los nombres en gris no se leen de día sobre la placa: `blacksmith` y `armorer` (`&7`), y seguramente
+`smuggler` y `dungeon_merchant` (`&8`). Ponerles un color claro.
 
 ## Siguiente paso
 
