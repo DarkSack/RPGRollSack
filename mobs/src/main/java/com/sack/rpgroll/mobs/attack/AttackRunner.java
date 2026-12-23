@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.DoubleSupplier;
 import java.util.function.LongSupplier;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -49,9 +50,17 @@ public final class AttackRunner {
     private final BiConsumer<Runnable, Long> later;
     private final LongSupplier clock;
     private final DoubleSupplier random;
+    private final Predicate<AttackDefinition> usable;
 
     public AttackRunner(ActionRegistry actions, BiConsumer<Runnable, Long> later, LongSupplier clock,
             DoubleSupplier random) {
+        this(actions, later, clock, random, attack -> true);
+    }
+
+    /** @param usable falso: ese ataque no sale ahora (le falta su hechizo); se pregunta cada vez */
+    public AttackRunner(ActionRegistry actions, BiConsumer<Runnable, Long> later, LongSupplier clock,
+            DoubleSupplier random, Predicate<AttackDefinition> usable) {
+        this.usable = usable;
         this.actions = actions;
         this.later = later;
         this.clock = clock;
@@ -91,9 +100,10 @@ public final class AttackRunner {
         boolean chained = follow != null;
         state.followUp(null);
         double away = mob.getLocation().distance(target.getLocation());
-        AttackDefinition attack = !chained ? null : definition.attacks().list().stream()
+        List<AttackDefinition> ready = definition.attacks().list().stream().filter(usable).toList();
+        AttackDefinition attack = !chained ? null : ready.stream()
                 .filter(a -> a.id().equals(follow) && away <= a.maxRange()).findFirst().orElse(null);
-        attack = attack != null ? attack : AttackPicker.pick(definition.attacks().list(),
+        attack = attack != null ? attack : AttackPicker.pick(ready,
                 phase == null ? Map.of() : phase.attackWeights(), away,
                 id -> state.attackReadyMillis(id) > now, state.lastAttacks(), moment, random).orElse(null);
         if (attack == null) {
@@ -106,21 +116,24 @@ public final class AttackRunner {
         still(mob, true);
         List<AttackArea> areas = areas(attack, mob, target, reachable.get());
         float yaw = yaw(areas.getFirst());
+        List<Location> marks = attack.atTarget() || attack.shape() == Shape.MARKS
+                ? areas.stream().map(area -> new Location(mob.getWorld(), area.x(), area.y() + 0.2, area.z())).toList()
+                : List.of(target.getLocation().add(0, target.getHeight() / 2, 0));
         if (attack.sound() != null) {
             mob.getWorld().playSound(mob.getLocation(), attack.sound(), 1.5f, 1);
         }
         if (attack.animation() != null) {
             ModelsIntegration.play(mob, attack.animation(), false);
         }
-        actions.executeAll(attack.start(), new MobActionContext(mob, definition, target));
-        step(new Swing(mob, definition, state, target, reachable, attack, areas, yaw, rest, chained ? null : phase), attack.warnTicks());
+        actions.executeAll(attack.start(), new MobActionContext(mob, definition, target, marks));
+        step(new Swing(mob, definition, state, target, reachable, attack, areas, marks, yaw, rest, chained ? null : phase), attack.warnTicks());
         return true;
     }
 
     /** @param combo la fase, si tras este puede encadenar otro; el encadenado no encadena */
     private record Swing(LivingEntity mob, MobDefinition definition, ActiveMobState state, LivingEntity target,
             Supplier<? extends Collection<? extends Player>> reachable, AttackDefinition attack, List<AttackArea> areas,
-            float yaw, long rest, MobPhase combo) {
+            List<Location> marks, float yaw, long rest, MobPhase combo) {
     }
 
     private void step(Swing swing, int ticksLeft) {
@@ -141,7 +154,7 @@ public final class AttackRunner {
         swing.state().attacking(false);
         MobPhase combo = swing.combo();
         boolean follows = combo != null && swing.attack().then() != null && random.getAsDouble() < combo.combo()
-                && swing.definition().attacks().list().stream().anyMatch(a -> a.id().equals(swing.attack().then()));
+                && swing.definition().attacks().list().stream().anyMatch(a -> a.id().equals(swing.attack().then()) && usable.test(a));
         swing.state().followUp(follows ? swing.attack().then() : null);
         swing.state().restUntil(clock.getAsLong() + (follows ? Math.min(combo.comboRestMillis(), swing.rest()) : swing.rest()));
         land(swing);
@@ -157,24 +170,29 @@ public final class AttackRunner {
                 if (fights(player) && mob.getWorld().equals(player.getWorld())
                         && swing.areas().stream().anyMatch(area -> area.contains(at.getX(), at.getY(), at.getZ()))) {
                     actions.executeAll(scaled(swing.attack().hit(), factor),
-                            new MobActionContext(mob, swing.definition(), player));
+                            new MobActionContext(mob, swing.definition(), player, swing.marks()));
                 }
             }
             LivingEntity target = swing.target();
             boolean there = target.isValid() && !target.isDead() && mob.getWorld().equals(target.getWorld());
             actions.executeAll(scaled(swing.attack().end(), factor),
-                    new MobActionContext(mob, swing.definition(), there ? target : null));
+                    new MobActionContext(mob, swing.definition(), there ? target : null, swing.marks()));
         });
     }
 
-    /** Las acciones con su daño multiplicado por la fase. */
+    /** Las acciones con su daño, o la potencia de su hechizo, multiplicados por la fase. */
     private static List<MobAction> scaled(List<MobAction> actions, double factor) {
         return actions.stream().map(action -> {
-            if (!action.type().equals("DAMAGE")) {
+            String key = switch (action.type()) {
+                case "DAMAGE" -> "amount";
+                case "CAST_SPELL" -> "power";
+                default -> null;
+            };
+            if (key == null) {
                 return action;
             }
             Map<String, String> params = new HashMap<>(action.params());
-            params.put("amount", String.valueOf(Double.parseDouble(action.param("amount", "1")) * factor));
+            params.put(key, String.valueOf(Double.parseDouble(action.param(key, "1")) * factor));
             return new MobAction(action.type(), params);
         }).toList();
     }

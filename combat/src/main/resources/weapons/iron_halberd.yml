@@ -4,8 +4,13 @@ display-name: "Alabarda de hierro"
 family: halberd
 item:
   material: IRON_SWORD
+  model: rpgroll_combat:iron_halberd
   damage: 9
   speed: 1
+  # En la mesa de crafteo; el espacio es un hueco.
+  craft:
+    shape: [" II", " SI", "S  "]
+    keys: {I: IRON_INGOT, S: STICK}
 
 translations:
   en:

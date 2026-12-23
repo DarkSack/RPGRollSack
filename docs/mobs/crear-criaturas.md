@@ -282,6 +282,49 @@ Situaciones: `crowd` (dos o más al alcance), `alone`, `close` (hasta 4 bloques)
 quieto), `healing` (come o bebe), `shield`, `behind` (a la espalda del jefe), `weak` (30 % de vida o menos) y `unreachable`
 (subido a algo: los que salen del jefe no se usan contra él, salvo que lo escribas). Sin `when`, cuenta la forma: CIRCLE y RING prefieren `crowd`; LINE, `far`; CONE, `close`; MARKS, `unreachable`.
 
+## Lanzar un hechizo
+
+Con RPGRoll-Magic 1.1.14 o posterior, una criatura puede lanzar cualquier hechizo de `spells/`:
+
+```yaml
+    lanza:
+      shape: LINE        # la marca avisa; el hechizo sale hacia ella
+      size: 22           # que cubra lo que alcanza el hechizo: validate avisa si se queda corta
+      width: 2.4
+      warn: 1.1s
+      end:
+        - {type: CAST_SPELL, spell: ice_spear, from: SELF, power: 1}
+```
+
+- `spell`: el id del hechizo. `from: SELF` sale de la criatura; `from: AT`, en la marca (en `MARKS`, uno en cada una).
+  `power` multiplica su daño, y la dificultad también cuenta.
+- Sin Magic, o si el hechizo no existe, ese ataque no entra en el sorteo y la pelea sigue. No dejes a un jefe solo con hechizos.
+- Vale también en `skills:` y `triggers:` de cualquier criatura, no solo de un jefe. Ahí apunta a donde está su objetivo:
+
+```yaml
+skills:
+  - id: escarcha
+    trigger: ATTACK
+    cooldown: 8s
+    chance: 20
+    actions:
+      - {type: CAST_SPELL, spell: ice_spear}
+```
+
+Qué hace cada componente del hechizo cuando lo lanza una criatura:
+
+| Componente | Lanzado por una criatura |
+|---|---|
+| `PROJECTILE`, `DAMAGE_*`, `PUSH`, `PULL` | Solo a jugadores en supervivencia o aventura; en un altar, solo a los que pelean. El proyectil atraviesa a los demás seres |
+| `APPLY_EFFECT`, `REMOVE_EFFECT`, `HEAL` | Igual. Con `target: self`, a la criatura |
+| `DASH`, `LEAP`, `TELEPORT` | Mueven a la criatura |
+| `IGNITE` | Prende a los jugadores alcanzados, nunca el suelo |
+| `PARTICLE`, `SOUND`, `ORBIT`, `DELAY` | Igual que para un jugador |
+| `VISUAL` | Se omite si el efecto tiene pasos pegados al lanzador. Evita los que envuelven al objetivo: le tapan la vista |
+| `BREAK_BLOCK`, `PLACE_BLOCK`, `FREEZE_WATER`, `COMMAND`, `SUMMON`, `MESSAGE` | No hacen nada |
+
+No gasta maná ni espera, y si la criatura muere con el hechizo en el aire, se corta.
+
 ## Cómo pelea (IA)
 
 `ai/` tiene una forma de pelear por archivo: `brute`, `archer`, `pack`, `assassin`, `coward`, `stalker` y `boss`. `ai/brute.yml`

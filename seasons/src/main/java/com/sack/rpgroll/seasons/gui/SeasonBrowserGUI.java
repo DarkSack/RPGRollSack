@@ -11,7 +11,6 @@ import com.sack.rpgroll.seasons.core.Season;
 import com.sack.rpgroll.seasons.core.SeasonManager;
 import com.sack.rpgroll.seasons.core.WorldEventManager;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
@@ -25,36 +24,40 @@ import java.util.Set;
 
 public class SeasonBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "seasons";
+    static final int SIZE = 45;
+    static final int LIST_SLOTS = 36;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final SeasonManager seasonManager;
     private final WorldEventManager worldEventManager;
     private final ChatPromptManager chatPromptManager;
-    private List<Season> seasons;
+    private final Runnable onBack;
+    private List<Season> seasons = List.of();
 
     public SeasonBrowserGUI(Player player, SeasonManager seasonManager, WorldEventManager worldEventManager,
-            ChatPromptManager chatPromptManager) {
-        super(player, chatPromptManager.lang().component("gui.season_browser.title"), SIZE);
+            ChatPromptManager chatPromptManager, Runnable onBack) {
+        super(player, SeasonsMenus.title(ID, chatPromptManager.lang().component("gui.season_browser.title")), SIZE);
         this.seasonManager = seasonManager;
         this.worldEventManager = worldEventManager;
         this.chatPromptManager = chatPromptManager;
-        this.seasons = List.copyOf(seasonManager.getAll());
+        this.onBack = onBack;
     }
 
     @Override
     public void build() {
 
+        seasons = List.copyOf(seasonManager.getAll());
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, SeasonsMenus.filler());
         }
 
         LangManager lang = chatPromptManager.lang();
 
-        for (int i = 0; i < seasons.size() && i < 36; i++) {
+        for (int i = 0; i < seasons.size() && i < LIST_SLOTS; i++) {
 
             Season season = seasons.get(i);
             NamedTextColor color = parseColor(season.color());
@@ -68,11 +71,11 @@ public class SeasonBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, SeasonsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.season_browser.new"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, SeasonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override
@@ -81,9 +84,9 @@ public class SeasonBrowserGUI extends InventoryGUI {
         event.setCancelled(true);
         int slot = event.getSlot();
 
-        if (slot < seasons.size() && slot < 36) {
+        if (slot < seasons.size() && slot < LIST_SLOTS) {
             new SeasonEditorHubGUI(player, seasons.get(slot), seasonManager, worldEventManager, chatPromptManager,
-                    this::reopen).open();
+                    this::open).open();
             return;
         }
 
@@ -93,41 +96,32 @@ public class SeasonBrowserGUI extends InventoryGUI {
         }
 
         if (slot == BACK_SLOT) {
-            close();
+            onBack.run();
         }
     }
 
     private void promptNew() {
-        chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.season_browser.prompt_new_id"), value -> {
-
-            String id = value.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
-
-            if (seasonManager.exists(id)) {
-                chatPromptManager.lang().send(player, "gui.season_browser.already_exists");
-                reopen();
-                return;
-            }
-
-            Season season = new Season(id, id, "SUNFLOWER", "WHITE", "", 7, DurationUnit.MINECRAFT_DAYS,
-                    ClimateProfile.temperate(), List.of(), Map.of(), Set.of(), List.of(), null, List.of(), 0.0,
-                    Set.of());
-
-            seasonManager.save(season);
-            reopen();
-        });
+        LangManager lang = chatPromptManager.lang();
+        chatPromptManager.prompt(player, lang.raw("gui.season_browser.prompt_new_id"),
+                value -> ChatFormats.read(player, lang, value, ChatFormats::id, this::create));
     }
 
-    private void reopen() {
-        this.seasons = List.copyOf(seasonManager.getAll());
-        open();
+    private void create(String id) {
+        if (seasonManager.exists(id)) {
+            chatPromptManager.lang().send(player, "gui.season_browser.already_exists");
+            return;
+        }
+
+        Season season = new Season(id, id, "SUNFLOWER", "WHITE", "", 7, DurationUnit.MINECRAFT_DAYS,
+                ClimateProfile.temperate(), List.of(), Map.of(), Set.of(), List.of(), null, List.of(), 0.0,
+                Set.of());
+
+        seasonManager.save(season);
     }
 
     static Material parseMaterial(String raw) {
-        try {
-            return Material.valueOf(raw.trim().toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException e) {
-            return Material.SUNFLOWER;
-        }
+        Material material = ChatFormats.itemOrNull(raw);
+        return material == null ? Material.SUNFLOWER : material;
     }
 
     static NamedTextColor parseColor(String raw) {

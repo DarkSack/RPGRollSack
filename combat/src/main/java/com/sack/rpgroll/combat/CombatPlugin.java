@@ -19,7 +19,9 @@ import com.sack.rpgroll.combat.stamina.StaminaPort;
 import com.sack.rpgroll.combat.weapon.WeaponCatalog;
 import com.sack.rpgroll.combat.weapon.WeaponDef;
 import com.sack.rpgroll.combat.weapon.WeaponItems;
+import com.sack.rpgroll.combat.weapon.WeaponRecipes;
 import com.sack.rpgroll.combat.weapon.WeaponResolver;
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
 import com.sack.rpgroll.common.command.BrigadierCommands;
 import com.sack.rpgroll.common.content.ContentManager;
 import com.sack.rpgroll.common.lang.LangManager;
@@ -45,6 +47,7 @@ public final class CombatPlugin extends JavaPlugin {
     private ContentManager<WeaponDef> weapons;
     private CombatEngine engine;
     private MasteryService mastery;
+    private WeaponRecipes recipes;
 
     @Override
     public void onEnable() {
@@ -75,7 +78,13 @@ public final class CombatPlugin extends JavaPlugin {
         mastery = new MasteryService(this, lang, new MasteryStore(getDataFolder().toPath().resolve("mastery")),
                 id -> families.get(id).map(Moveset::displayName).orElse(id));
         engine = new CombatEngine(this, resolver, lang, settings(), mastery);
-        WeaponItems items = new WeaponItems(resolver, lang, () -> engine.settings().defense().guardEnabled());
+        boolean packServed = ModuleAssetSync.registerEmbeddedPack(this);
+        if (packServed) {
+            getLogger().info("✔ Modelos de las armas registrados en SackResourcePack (aplica con /srp publish).");
+        }
+        WeaponItems items = new WeaponItems(resolver, lang, () -> engine.settings().defense().guardEnabled(),
+                packServed);
+        recipes = new WeaponRecipes(this, catalog, resolver, items);
         reload();
 
         getServer().getPluginManager().registerEvents(new InputListener(engine), this);
@@ -83,6 +92,7 @@ public final class CombatPlugin extends JavaPlugin {
         // Después de StrikeListener: los dos van en LOWEST y la guardia tiene que ver el golpe ya escalado.
         getServer().getPluginManager().registerEvents(
                 new DefenseListener(new DefenseService(this, engine, resolver, lang), items), this);
+        getServer().getPluginManager().registerEvents(recipes, this);
         getServer().getScheduler().runTaskTimer(this, engine::tick, 1, 1);
         // Los que entraron antes (un /reload): sin cargar, empezarían de cero y lo pisarían al salir.
         getServer().getOnlinePlayers().forEach(mastery::load);
@@ -119,6 +129,7 @@ public final class CombatPlugin extends JavaPlugin {
         catalog.load(families.getAll(), weapons.getAll(), getLogger()::warning);
         mastery.configure(MasterySettings.from(yaml.loadConfig("mastery.yml")));
         engine.configure(settings, stamina(settings.stamina()));
+        recipes.register();
     }
 
     private StaminaPort stamina(CombatSettings.Stamina settings) {

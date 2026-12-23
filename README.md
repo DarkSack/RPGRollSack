@@ -14,6 +14,37 @@ Ya no es un único plugin: es un **ecosistema de 1 core + 24 addons independient
 
 # 🆕 Novedades recientes
 
+## RPGRoll-Chat 1.1.12
+
+Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la consola dice qué falta.
+
+- 💬 **Menús dibujados** — los 8 menús de `/chatadmin browser` llevan fondo propio si usas SackResourcePack: tras actualizar, `/srp publish`. Quien no tenga el paquete ve los de cofre
+- 🔧 **Arreglos del editor** — guardar ya no borra `translations` ni crea otro archivo con el mismo id, el menú vuelve solo tras escribir en el chat, el clic derecho vacía los campos opcionales, un valor mal escrito avisa en vez de guardarse y las listas largas tienen páginas
+- 🌍 **Comandos en tu idioma** — `/canal unirse`, `/ignorar`, `/idioma aprender`… en español y portugués; los nombres en inglés siguen funcionando
+
+## RPGRoll-Mobs 1.9.0 y RPGRoll-Magic 1.1.14
+
+Mobs necesita RPGRoll-Lib 1.1.16 o posterior. Magic es opcional para Mobs: sin él, o con uno más viejo, los ataques con hechizo no salen y la pelea sigue.
+
+- 👑 **Cinco jefes de altar nuevos** — Reina arácnida, Titán glaciar, Caballero espectral, Coloso de piedra y Devorador del vacío, cada uno con modelo, fases y botín propios. Se ven en `/altares`. Si usas SackResourcePack, `/srp publish` tras actualizar
+- ✨ **Criaturas que lanzan hechizos** — la acción `CAST_SPELL` lanza cualquier hechizo de Magic desde el YAML de una criatura, hacia la marca del suelo. Solo alcanza a jugadores, no rompe bloques y se corta si la criatura muere
+- 🔮 **Magic 1.1.14** — escuela del vacío y tres hechizos: Lanza de Hielo, Onda Espectral y Grieta del Vacío. No están en ningún grimorio: ningún jugador los recibe al actualizar
+- 🔧 **Arreglo** — las criaturas camufladas ya no llenan la consola de avisos al descargarse su chunk
+
+## RPGRoll-Seasons 1.1.10
+
+Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la consola dice qué falta.
+
+- 🍂 **Menús dibujados** — los 12 menús de `/seasonsadmin browser` llevan fondo propio si usas SackResourcePack: tras actualizar, `/srp publish`. Quien no tenga el paquete ve los de cofre
+- 🔧 **Arreglos del editor** — guardar ya no borra `translations` ni crea otro archivo con el mismo id, el menú vuelve solo tras escribir en el chat, «Volver» lleva al menú anterior y un valor mal escrito avisa en vez de borrar los que había
+
+## RPGRoll-Ascension 1.1.10
+
+Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la consola dice qué falta.
+
+- 🌟 **Menús dibujados** — los 20 menús de `/ascendadmin browser` llevan fondo propio si usas SackResourcePack: tras actualizar, `/srp publish`. Quien no tenga el paquete ve los de cofre
+- 🔧 **Arreglos del editor** — guardar ya no borra `translations` ni crea otro archivo con el mismo id, el menú vuelve solo tras escribir en el chat, el clic derecho vacía los campos y un valor mal escrito ya no borra los que había
+
 ## Nuevo módulo: RPGRoll-Traders 1.0.1
 
 Necesita RPGRoll-Lib 1.1.16 o posterior. El dinero lo ponen RPGRoll-Economy o Vault; sin ellos solo hay trueques.
@@ -183,15 +214,15 @@ Ver el detalle completo de cada uno (comandos, permisos, formato YAML, ejemplos)
 | Enchantments     | `/renchant`                                      | RPGRoll-Lib             | PlaceholderAPI                                                          | **$10**         |
 | Quests           | `/quest`, `/questadmin`                          | RPGRoll-Lib **1.1.16**  | PlaceholderAPI, SackResourcePack                                        | **$12**         |
 | Items            | `/item`, `/itemadmin`                            | RPGRoll-Lib **1.1.16**  | Enchantments, Vault, PlaceholderAPI                                     | **$15**         |
-| Ascension        | `/ascend`, `/ascendadmin`                        | RPGRoll-Lib, **RPGRoll** | Enchantments, Quests, PlaceholderAPI                                    | **$16**         |
+| Ascension        | `/ascend`, `/ascendadmin`                        | RPGRoll-Lib **1.1.16**, **RPGRoll** | Enchantments, Quests, PlaceholderAPI, SackResourcePack                  | **$16**         |
 | Mobs             | `/mobadmin`                                      | RPGRoll-Lib             | Items, Quests, PlaceholderAPI, SackResourcePack                         | **$15**         |
 | Dungeons         | `/dungeon`, `/dungeonadmin`                      | RPGRoll-Lib **1.1.16**, Mobs, Guilds | Items, Quests, PlaceholderAPI, WorldEdit                                | **$15**         |
 | Guilds           | `/guild`, `/team`, `/guildadmin`                 | RPGRoll-Lib **1.1.16**  | Items, Quests, Vault, PlaceholderAPI                                    | **$12**         |
-| Chat             | `/channel`, `/w`, `/language`, `/chatadmin`, ... | RPGRoll-Lib             | Guilds, PlaceholderAPI                                                  | **$10**         |
+| Chat             | `/channel`, `/w`, `/language`, `/chatadmin`, ... | RPGRoll-Lib **1.1.16**  | Guilds, PlaceholderAPI, SackResourcePack                                | **$10**         |
 | RPGRoll-FX       | `/rpgfx`                                         | RPGRoll-Lib             | —                                                                       | **$6**          |
 | RPGRoll-Effects  | `/rpgeffects`                                    | RPGRoll-Lib **1.1.16**  | RPGRoll-FX, Guilds, SackResourcePack                                   | **$10**         |
 | RPGRoll-Magic    | `/magic`, `/magicadmin`                          | RPGRoll-Lib, **RPGRoll** | RPGRoll-FX, RPGRoll-Effects                                            | **$18**         |
-| RPGRoll-Seasons  | `/seasons`, `/seasonsadmin`                      | RPGRoll-Lib             | RPGRoll-FX, RPGRoll-Effects, Mobs                                      | **$14**         |
+| RPGRoll-Seasons  | `/seasons`, `/seasonsadmin`                      | RPGRoll-Lib **1.1.16**  | RPGRoll-FX, RPGRoll-Effects, Mobs, SackResourcePack                    | **$14**         |
 | RPGRoll-Fishing  | `/fishing`, `/fishingadmin`                      | RPGRoll-Lib             | RPGRoll-FX, RPGRoll-Effects, Seasons, SackResourcePack                 | **$14**         |
 | RPGRoll-Ranching | `/ranching`, `/ranchingadmin`                    | RPGRoll-Lib             | RPGRoll-FX, RPGRoll-Effects, Seasons, SackResourcePack                 | **$16**         |
 | RPGRoll-Workers  | `/workers`, `/workersadmin`                      | RPGRoll-Lib             | RPGRoll-FX, RPGRoll-Effects, Seasons, Ranching, Fishing, Guilds, Vault, SackResourcePack | **$16**         |

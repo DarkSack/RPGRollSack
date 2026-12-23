@@ -16,6 +16,7 @@ import com.sack.rpgroll.mobs.core.MobAction;
 import com.sack.rpgroll.mobs.core.MobSkill;
 import com.sack.rpgroll.mobs.core.MobTrigger;
 import com.sack.rpgroll.mobs.overhaul.action.OverhaulActions;
+import com.sack.rpgroll.mobs.overhaul.action.SpellAction;
 import com.sack.rpgroll.mobs.overhaul.behavior.BehaviorDefinition;
 import com.sack.rpgroll.mobs.overhaul.behavior.BehaviorParser;
 import com.sack.rpgroll.mobs.overhaul.behavior.TraitDefinition;
@@ -267,6 +268,7 @@ class BundledContentTest {
         ActionRegistry registry = new ActionRegistry(null);
         BuiltinMobActions.registerAll(registry, null, null);
         OverhaulActions.registerAll(registry, null);
+        SpellAction.register(registry, () -> SpellAction.Spells.NONE, mob -> null);
         Set<String> types = registry.types();
 
         List<MobSkill> skills = new ArrayList<>();
@@ -555,6 +557,70 @@ class BundledContentTest {
         return yamls("mobs").stream().map(new MobParser()::parse).toList();
     }
 
+    /** Los hechizos que vienen con RPGRoll-Magic, leídos de su YAML. */
+    private static SpellAction.Spells magic() throws IOException {
+        Map<String, SpellAction.Reach> reaches = new HashMap<>();
+        try (Stream<Path> files = Files.list(Path.of("../magic/src/main/resources/spells"))) {
+            for (Path file : files.toList()) {
+                YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file.toFile());
+                double radius = 0;
+                double width = 0;
+                for (Map<?, ?> component : yaml.getMapList("components")) {
+                    switch (component.get("type").toString()) {
+                        case "DAMAGE_AREA" -> radius = Math.max(radius, ((Number) component.get("radius")).doubleValue());
+                        case "PROJECTILE" -> width = Math.max(width, ((Number) component.get("hit-radius")).doubleValue());
+                        default -> {
+                        }
+                    }
+                }
+                reaches.put(yaml.getString("id"), new SpellAction.Reach(radius, width, Set.of()));
+            }
+        }
+        return new SpellAction.Spells() {
+            @Override
+            public boolean has(String id) {
+                return reaches.containsKey(id);
+            }
+
+            @Override
+            public SpellAction.Reach reach(String id) {
+                return reaches.get(id);
+            }
+
+            @Override
+            public void cast(String id, org.bukkit.entity.LivingEntity caster, org.bukkit.Location aim, boolean fromAim,
+                    double power, java.util.function.Predicate<org.bukkit.entity.Player> victims,
+                    java.util.function.BiConsumer<org.bukkit.entity.Player, Double> damage) {
+            }
+        };
+    }
+
+    @Test
+    void theEightAltarsAreThere() throws IOException {
+        assertEquals(Set.of("forest_guardian", "crypt_king", "infernal_lord", "glacial_titan", "arachnid_queen",
+                "spectral_knight", "stone_colossus", "void_devourer"),
+                yamls("encounters").stream().map(yaml -> yaml.getString("id")).collect(java.util.stream.Collectors.toSet()));
+    }
+
+    /** Lo que invoca un ataque se va antes de que se junten más de seis. */
+    @Test
+    void noBossFillsItsArena() throws IOException {
+        for (YamlConfiguration yaml : yamls("mobs/bosses")) {
+            var list = yaml.getConfigurationSection("attacks.list");
+            for (String id : list == null ? Set.<String>of() : list.getKeys(false)) {
+                for (String when : List.of("start", "hit", "end")) {
+                    for (Map<?, ?> action : list.getMapList(id + "." + when)) {
+                        if ("SUMMON".equals(action.get("type"))) {
+                            double wait = Double.parseDouble(list.getString(id + ".cooldown").replace("s", ""));
+                            double waves = Math.ceil(((Number) action.get("seconds")).doubleValue() / wait);
+                            assertTrue(((Number) action.get("amount")).intValue() * waves <= 6, yaml.getString("id") + "." + id);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     @Test
     void theBundledBossesAreClean() throws IOException {
         List<EncounterDefinition> altars = yamls("encounters").stream().map(new EncounterParser()::parse).toList();
@@ -562,9 +628,11 @@ class BundledContentTest {
         ActionRegistry registry = new ActionRegistry(null);
         BuiltinMobActions.registerAll(registry, null, null);
         OverhaulActions.registerAll(registry, null);
+        SpellAction.register(registry, () -> SpellAction.Spells.NONE, mob -> null);
         assertEquals(List.of(), BossValidator.validate(mobs(), altars, new BossValidator.Known(registry.types(),
                 model -> ModelFolder.animations(RESOURCES.resolve("models"), model), biome -> true,
-                block -> Material.matchMaterial(block) != null, item -> Material.matchMaterial(item) != null, Set.of())));
+                block -> Material.matchMaterial(block) != null, item -> Material.matchMaterial(item) != null, Set.of(),
+                magic())));
         for (EncounterDefinition altar : altars) {
             assertTrue(Material.matchMaterial(altar.icon()) != null, altar.id() + ": " + altar.icon());
         }

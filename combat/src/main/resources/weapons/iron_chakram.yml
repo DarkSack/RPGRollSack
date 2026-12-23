@@ -4,8 +4,13 @@ display-name: "Chakram de hierro"
 family: chakram
 item:
   material: IRON_NUGGET
+  model: rpgroll_combat:iron_chakram
   damage: 5
   speed: 2
+  # En la mesa de crafteo; el espacio es un hueco.
+  craft:
+    shape: [" I ", "I I", " I "]
+    keys: {I: IRON_INGOT}
 
 translations:
   en:

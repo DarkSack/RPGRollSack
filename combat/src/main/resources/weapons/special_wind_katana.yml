@@ -5,10 +5,13 @@ display-name: "Katana del viento"
 family: katana
 item:
   material: DIAMOND_SWORD
+  model: rpgroll_combat:wind_katana
   damage: 8.5
   speed: 1.5
   lore:
     - "&7Su técnica cruza el campo de un tajo."
+  # En la mesa de herrería: el arma base conserva sus encantamientos.
+  forge: {template: BREEZE_ROD, base: iron_katana, addition: NETHERITE_SCRAP}
 
 attacks:
   technique:

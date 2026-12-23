@@ -1,12 +1,14 @@
 # WorldForge — Notas de la versión
 
-## Próxima versión (sin publicar)
+## 1.1.0 (2026-12-23)
 
 - **Menús dibujados**: 15 fondos y 28 iconos dentro del jar, para los 13 menús de `/wf gui`. Hacen
   falta SackResourcePack y un `/srp publish`; sin él se ven los menús de cofre de siempre. Se quitan
   con `menus.pack: ""` en `config.yml`.
+- Quien rechaza el paquete, o entra antes del primer `/srp publish`, también ve los menús de cofre.
+- Presets, mundos, terrenos y datos no cambian: para actualizar, sustituye el jar y reinicia.
 
-## 1.0.0 (sin publicar)
+## 1.0.0
 
 Primera versión publicada. Para Paper 26.1.2 y Folia 26.1.2 (Java 25). Lo probado y cómo está en
 [`TEST-REPORT.md`](TEST-REPORT.md); lo que no hace, en el README («Límites»).

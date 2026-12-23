@@ -30,8 +30,19 @@ public record WeaponDef(String id, String displayName, String family, Set<String
      * @param model  clave {@code item_model} del resource pack, o null para el aspecto del material
      * @param damage daño de ataque total, como lo enseña el tooltip
      * @param speed  velocidad de ataque total, como la enseña el tooltip
+     * @param craft  su receta en la mesa de crafteo, o null
+     * @param forge  la mejora de otra arma en la mesa de herrería que la da, o null
      */
-    public record Item(Material material, String model, double damage, double speed, List<String> lore) {
+    public record Item(Material material, String model, double damage, double speed, List<String> lore, Craft craft,
+            Forge forge) {
+    }
+
+    /** @param shape de una a tres filas del mismo ancho; el espacio es un hueco */
+    public record Craft(List<String> shape, Map<Character, Material> keys) {
+    }
+
+    /** @param base id del arma de Combat que se mejora */
+    public record Forge(String base, Material template, Material addition) {
     }
 
     public WeaponDef {

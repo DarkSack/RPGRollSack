@@ -4,8 +4,13 @@ display-name: "Lanza de hierro"
 family: spear
 item:
   material: IRON_SWORD
+  model: rpgroll_combat:iron_spear
   damage: 7
   speed: 1.4
+  # En la mesa de crafteo; el espacio es un hueco.
+  craft:
+    shape: [" NI", " SN", "S  "]
+    keys: {I: IRON_INGOT, N: IRON_NUGGET, S: STICK}
 
 translations:
   en:

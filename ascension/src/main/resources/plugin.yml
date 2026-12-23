@@ -1,11 +1,11 @@
 name: RPGRoll-Ascension
-version: 1.1.9
+version: 1.1.10
 main: com.sack.rpgroll.ascension.AscensionPlugin
 api-version: "26.1.1"
 author: Sack
 description: Expansión de progresión avanzada (evolución de razas, especialización de clases, talentos, prestigio, afinidades, logros, facciones, títulos, rangos de oficio, contenido secreto y legado) para RPGRoll
 depend: [RPGRoll-Lib, RPGRoll]
-softdepend: [RPGRoll-Enchantments, RPGRoll-Quests, RPGRoll-Mobs, RPGRoll-Items, Vault, PlaceholderAPI]
+softdepend: [SackResourcePack, RPGRoll-Enchantments, RPGRoll-Quests, RPGRoll-Mobs, RPGRoll-Items, Vault, PlaceholderAPI]
 
 permissions:
   rpgrollascension.admin.*:

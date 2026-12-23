@@ -42,10 +42,12 @@ class AttackRunnerTest {
     private final List<long[]> due = new ArrayList<>();
     private final List<Runnable> tasks = new ArrayList<>();
     private long tick;
+    private final java.util.Set<String> unusable = new java.util.HashSet<>();
     private final AttackRunner runner = new AttackRunner(actions, (task, delay) -> {
         tasks.add(task);
         due.add(new long[] {tick + delay});
-    }, () -> tick * 50, () -> 0);
+    }, () -> tick * 50, () -> 0, attack -> !unusable.contains(attack.id()));
+    private final List<Location> marks = new ArrayList<>();
     private final Player ana = player("ana", 3, 0);
     private ActiveMobState state = new ActiveMobState(boss.entity.getUniqueId(), "boss", List.of());
 
@@ -68,6 +70,10 @@ class AttackRunnerTest {
                     + (ctx.target() == null ? "-" : names.get(ctx.target())) + " " + action.param("amount", "")
                     + (ScriptedDamage.active() ? "" : " sin marcar")));
         }
+        actions.register("CAST_SPELL", (action, ctx) -> {
+            log.add("CAST_SPELL " + action.param("power", ""));
+            marks.addAll(ctx.marks());
+        });
     }
 
     private Player player(String name, double x, double z) {
@@ -293,6 +299,70 @@ class AttackRunnerTest {
         state.setPhaseIndex(0);
         run(definition(60_000, combo(1), chained("slam", "nada")), 200);
         assertEquals(1, count("DAMAGE"));
+    }
+
+    // ------------------------------------------------------------ Hechizos
+
+    private static AttackDefinition spell(String id, Shape shape, boolean atTarget, int scatter, String... power) {
+        AttackDefinition a = attack(id, shape, atTarget, 8);
+        MobAction cast = new MobAction("CAST_SPELL", power.length == 0 ? Map.of() : Map.of("power", power[0]));
+        return new AttackDefinition(id, 10, 0, 0, 16, shape, atTarget, 4, 2, 90, 2, 8, 24, "?", null, null, List.of(),
+                List.of(), List.of(cast), a.when(), null, scatter);
+    }
+
+    @Test
+    void endKnowsWhereItWasMarked() {
+        for (Shape shape : List.of(Shape.LINE, Shape.CIRCLE)) {
+            marks.clear();
+            move(ana, 3, 0);
+            state = new ActiveMobState(boss.entity.getUniqueId(), "boss", List.of());
+            tick = 0;
+            tasks.clear();
+            due.clear();
+            MobDefinition definition = definition(60_000, null, spell("s", shape, shape == Shape.CIRCLE, 0));
+            run(definition, 10);
+            move(ana, 9, 9);
+            run(definition, 20);
+            assertEquals(1, marks.size(), shape.name());
+            assertEquals(3, marks.getFirst().getX(), 1e-9, shape.name());
+            assertEquals(0, marks.getFirst().getZ(), 1e-9, shape.name());
+        }
+    }
+
+    @Test
+    void everyMarkOnce() {
+        player("bob", -3, 0);
+        run(definition(60_000, null, spell("s", Shape.MARKS, false, 2)), 30);
+        assertEquals(1, count("CAST_SPELL"));
+        assertEquals(4, marks.size());
+    }
+
+    @Test
+    void aSpellItCannotUseIsNeverPicked() {
+        unusable.add("s");
+        run(definition(0, null, spell("s", Shape.LINE, false, 0)), 200);
+        assertEquals(List.of(), log);
+        unusable.clear();
+        run(definition(0, null, spell("s", Shape.LINE, false, 0)), 40);
+        assertTrue(count("CAST_SPELL") > 0, "vuelve en cuanto se puede");
+    }
+
+    @Test
+    void anUnusableFollowUpIsSkipped() {
+        state.setPhaseIndex(0);
+        unusable.add("roots");
+        run(definition(60_000, combo(1), chained("slam", "roots"), chained("roots", "slam")), 200);
+        assertEquals(1, count("DAMAGE"));
+    }
+
+    @Test
+    void phaseMultipliesTheSpellToo() {
+        state.setStatMultipliers(Map.of("damage", 1.5));
+        run(definition(60_000, null, spell("s", Shape.LINE, false, 0)), 30);
+        state = new ActiveMobState(boss.entity.getUniqueId(), "boss", List.of());
+        state.setStatMultipliers(Map.of("damage", 1.5));
+        run(definition(60_000, null, spell("s", Shape.LINE, false, 0, "2")), 40);
+        assertEquals(List.of("CAST_SPELL 1.5", "CAST_SPELL 3.0"), log);
     }
 
     @Test

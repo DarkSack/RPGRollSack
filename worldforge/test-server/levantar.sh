@@ -24,7 +24,7 @@ rm -rf "$S"
 mkdir -p "$S/plugins"
 cp "$CACHE/cache/paper.jar" "$CACHE/trust.p12" "$S/"
 cp -r "$CACHE/survival/libraries" "$CACHE/survival/versions" "$CACHE/survival/cache" "$S/"
-cp "${JAR:-$RPGROLL/worldforge/build/libs/RPGRoll-WorldForge-1.0.0.jar}" "$CACHE/cache/LuckPerms-Bukkit-5.5.71.jar" "$S/plugins/"
+cp "${JAR:-$RPGROLL/worldforge/build/libs/RPGRoll-WorldForge-1.1.0.jar}" "$CACHE/cache/LuckPerms-Bukkit-5.5.71.jar" "$S/plugins/"
 # LICENCIA=<clave>: license.yml para probar el jar de venta (está en .work, que se borra en cada arranque).
 if [ -n "${LICENCIA:-}" ]; then
     mkdir -p "$S/plugins/RPGRoll-WorldForge"

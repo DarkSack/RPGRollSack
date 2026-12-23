@@ -51,7 +51,10 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.RayTraceResult;
+import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
+import org.joml.AxisAngle4f;
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -94,6 +97,9 @@ public final class CombatEngine {
     private static final double THROW_SPEED = 1.2;
     /** Recarga del ítem mientras vuela, de sobra; se quita al volver. */
     private static final int THROW_COOLDOWN = 100;
+    /** Tumbada, como un disco: el giro de cada tick la hace rodar en el aire. */
+    private static final Transformation THROWN = new Transformation(new Vector3f(),
+            new AxisAngle4f((float) Math.PI / 2, 1, 0, 0), new Vector3f(0.7f), new AxisAngle4f());
     private final Map<UUID, Thrown> flights = new HashMap<>();
 
     /** Un arma lanzada en vuelo. */
@@ -365,6 +371,7 @@ public final class CombatEngine {
             d.setItemStack(item);
             d.setPersistent(false);
             d.setTeleportDuration(1);
+            d.setTransformation(THROWN);
         });
         flights.put(player.getUniqueId(), new Thrown(new Flight(eye.toVector(), eye.getDirection(), THROW_SPEED,
                 attack.shape().reach(), attack.maxTargets()), attack, weapon.def().id(), item, display));

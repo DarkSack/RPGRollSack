@@ -4,8 +4,13 @@ display-name: "Guadaña de hierro"
 family: scythe
 item:
   material: IRON_SWORD
+  model: rpgroll_combat:iron_scythe
   damage: 8
   speed: 1.1
+  # En la mesa de crafteo; el espacio es un hueco.
+  craft:
+    shape: ["III", "  S", " S "]
+    keys: {I: IRON_INGOT, S: STICK}
 
 translations:
   en:

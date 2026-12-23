@@ -2,6 +2,7 @@ package com.sack.rpgroll.chat.command;
 
 import com.sack.rpgroll.common.command.Senders;
 
+import com.sack.rpgroll.chat.ChatPlugin;
 import com.sack.rpgroll.chat.channel.ChannelManager;
 import com.sack.rpgroll.chat.emote.EmoteManager;
 import com.sack.rpgroll.chat.gui.ChannelBrowserGUI;
@@ -20,7 +21,6 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
 
 import java.util.List;
 import java.util.Locale;
@@ -37,11 +37,11 @@ public class ChatAdminCommand implements CommandExecutor, TabCompleter {
     private final EmoteManager emoteManager;
     private final ChatPromptManager chatPromptManager;
     private final LangManager lang;
-    private final Plugin plugin;
+    private final ChatPlugin plugin;
 
     public ChatAdminCommand(ChannelManager channelManager, LanguageManager languageManager,
             ChatRoleManager roleManager, EmoteManager emoteManager, ChatPromptManager chatPromptManager,
-            LangManager lang, Plugin plugin) {
+            LangManager lang, ChatPlugin plugin) {
         this.channelManager = channelManager;
         this.languageManager = languageManager;
         this.roleManager = roleManager;
@@ -67,6 +67,7 @@ public class ChatAdminCommand implements CommandExecutor, TabCompleter {
                 roleManager.reload();
                 emoteManager.reload();
                 plugin.reloadConfig();
+                plugin.registerMenus();
                 lang.reload(plugin.getConfig().getString("language", "es"));
                 lang.send(sender, "admin.reloaded", "channels", channelManager.count(), "languages",
                         languageManager.count(), "roles", roleManager.count(), "emotes", emoteManager.count());
@@ -100,8 +101,7 @@ public class ChatAdminCommand implements CommandExecutor, TabCompleter {
                 }
                 channelManager.get(args[1]).ifPresentOrElse(
                         channel -> new ChannelEditorGUI(player, channel, channelManager, chatPromptManager,
-                                () -> {
-                                }).open(),
+                                () -> new ChannelBrowserGUI(player, channelManager, chatPromptManager).open()).open(),
                         () -> lang.send(sender, "channel.not_found"));
             }
 

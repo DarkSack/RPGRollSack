@@ -106,14 +106,15 @@ normal.
 
 ## Armas
 
-- **Propias:** una de hierro por familia salvo el báculo (`/rpgcombat give`, o `/dar arma:iron_katana`). Usan el
-  aspecto de la espada, el hacha, la maza, el arco o la ballesta de hierro, y el chakram el de una pepita: todavía
-  no tienen modelo ni receta.
+- **Propias:** una de hierro por familia salvo el báculo, con modelo 3D y receta en la mesa de crafteo (también
+  `/rpgcombat give` o `/dar arma:iron_katana`). La maza pide un núcleo pesado, como la del juego. Los modelos necesitan
+  SackResourcePack; sin él, cada arma se ve como su material.
 - **Especiales:** diez, con su propia técnica o contraataque y hasta un 25 % más de daño que la de hierro:
   espada ígnea (quema), katana del viento (cruza el campo), guadaña espectral (cura un 30 % del daño), martillo
   sísmico (sacude el suelo), lanza glaciar (congela), dagas sombrías (ciega y sangra, ×3 por la espalda), espadón
   del vacío (atrae en 360°), maza del guardián (rompe guardias y no se interrumpe), arco tormentoso (tres flechas que
-  queman o congelan) y escudo ancestral (contraataque en onda que cura). Archivos `weapons/special_*.yml`;
+  queman o congelan) y escudo ancestral (contraataque en onda que cura). Se forjan en la mesa de herrería con la de
+  hierro de su familia, que conserva sus encantamientos. Archivos `weapons/special_*.yml`;
   `attacks:` cambia los ataques de la familia solo para esa arma.
 - **De RPGRoll-Magic:** el Báculo de Brasas (`ember_staff`) pelea como báculo. Otros catalizadores se añaden en
   `weapons/magic_staffs.yml`.
@@ -152,7 +153,6 @@ También responde a `/combate` y `/combat`, con los subcomandos en español y po
 
 ## Lo que todavía no hace
 
-Guardia con las armas de RPGRoll-Items y las vanilla (solo con escudo), fijación de objetivo, forja, recetas,
-modelos propios (las armas especiales usan el aspecto vanilla), animaciones de cuerpo entero y menús (el árbol se
-maneja por comando). Van en las
-entregas siguientes del [diseño](../superpowers/specs/2026-12-04-rpgroll-combat-design.md).
+Guardia con las armas de RPGRoll-Items y las vanilla (solo con escudo), fijación de objetivo
+y menús (el árbol se maneja por comando). Tampoco anima el cuerpo entero: el diseño (§10.3) dice por qué. Lo demás va
+en las entregas siguientes del [diseño](../superpowers/specs/2026-12-04-rpgroll-combat-design.md).

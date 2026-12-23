@@ -6,6 +6,8 @@ superada, y lo que falta está en [«Sin probar»](#sin-probar).
 
 ## Resumen
 
+- **La 1.1.0** (2026-12-23: menús dibujados) se probó con su propio jar; ver [«Versión 1.1.0»](#versión-110).
+  Lo que sigue es la tanda completa de la 1.0.0.
 - **92 pruebas unitarias**, 0 fallos (2026-10-24, sin `-Prpgroll.dev`).
 - **13 escenarios en servidor real** (10 en Paper 26.1.2-74, 3 en Folia
   26.1.2-8), cada uno sobre un servidor limpio y con bots de mineflayer donde
@@ -23,6 +25,25 @@ superada, y lo que falta está en [«Sin probar»](#sin-probar).
   `-Prpgroll.dev` (SHA-256 `1815ca19…4fe58cde`), con `folia-supported: true`.
   Commiteadas en main la 0.1.0 (`b8b7720d`) y la 1.0.0 (`8dfc44b3`); la 1.0.0 está
   a la venta en la tienda.
+
+## Versión 1.1.0
+
+2026-12-23. Respecto a la 1.0.0 solo cambian los menús, la clave `menus.pack` de `config.yml` y los avisos de la licencia.
+
+| Prueba | Resultado |
+|---|---|
+| Unitarias (`./gradlew -p worldforge build`, sin `-Prpgroll.dev`) | **97, 0 fallos, 0 omitidas** |
+| `escenario.sh`, Paper | **84 / 0** ([`salida`](evidence/1.1.0-escenario.txt)) |
+| `escenario-gui.sh`, Paper sin SackResourcePack | **37 / 0** ([`salida`](evidence/1.1.0-escenario-gui.txt)) |
+| `escenario-folia.sh`, Folia | **45 / 0** ([`salida`](evidence/1.1.0-folia-escenario-folia.txt)) |
+| `escenario-licencia.sh sin`, jar de venta | **11 / 0** ([`salida`](evidence/1.1.0-escenario-licencia-sin.txt)) |
+| Actualizar con la `config.yml` de la 1.0.0 y SackResourcePack 1.1.10 | Dos bots tras `/srp publish`: quien carga el paquete recibe el menú dibujado; quien lo rechaza, el de cofre. Registro sin errores |
+
+Los escenarios usan el jar de desarrollo, salvo el de la licencia. Los menús se vieron en el cliente el 2026-12-21 con el
+mismo código ([«Menús dibujados»](#menús-dibujados-2026-12-21-jar-de-desarrollo)). No se repitieron los demás escenarios ni
+la clave válida o falsa: esas partes no cambiaron.
+
+Jar de venta: `RPGRoll-WorldForge-1.1.0.jar`, SHA-256 `05defbdc…1914a890`.
 
 ## Entorno
 

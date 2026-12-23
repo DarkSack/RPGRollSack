@@ -1,6 +1,7 @@
 package com.sack.rpgroll.chat.channel;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.chat.DefinitionFiles;
+import com.sack.rpgroll.common.content.ContentLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -46,7 +47,7 @@ public class ChannelDefinitionWriter {
             if (!folder.exists()) {
                 folder.mkdirs();
             }
-            YamlSaver.save(config, new File(folder, channel.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, channel.id()));
         } catch (IOException e) {
             logger.warning("✘ Error guardando canal '" + channel.id() + "': " + e.getMessage());
         }

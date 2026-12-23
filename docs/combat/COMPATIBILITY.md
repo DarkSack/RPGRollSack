@@ -26,6 +26,9 @@ local; el detalle está en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 | Guilds | Aliados, por reflexión | Probado con un team |
 | Enchantments, Mobs, Dungeons, Ascension | Sin código propio: ven un golpe vanilla | Sin probar |
 | core | Sin código propio. Sus defensas reducen el daño después de la guardia de Combat | Arranca junto a Combat y Magic (2026-12-08); la guardia calcula igual |
+| Recipes | Sin código propio: enseña las recetas de mesa y de herrería, que son de Bukkit | Probado: `/recetas mano` con la katana |
+| Crafting | Sin código propio. Su «Forja de Hierro» también se abre con una mesa de herrería, pero solo con su estructura; una mesa suelta sigue siendo la del juego | Leído en el código, sin probar |
+| SackResourcePack | Sirve los modelos del jar | Probado: los 34 están en el zip y se ven en un cliente 26.3 |
 | Magic | Sus catalizadores mapeados pelean como báculo; el clic derecho y los hechizos de clic izquierdo al aire siguen siendo de Magic (§8.3 del diseño) | Probado con un bot (2026-12-08): estocada con `fireball` elegido y Embestida Ígnea sin golpe. La técnica del báculo lanza `frost_burst` con `MagicAPI.cast` (cobra su maná y su recarga): probada con un bot (2026-12-08) |
 
 Lib, Items y Combat se publican juntos.
@@ -55,8 +58,10 @@ Lib, Items y Combat se publican juntos.
   antes del impacto.
 - **Guardia con armas.** Solo las propias de Combat de familias a dos manos. Las de Items y las vanilla bloquean con
   un escudo: ponerles el componente de bloqueo les quitaría el clic derecho.
-- **Postura al bloquear.** En primera persona, un arma en guardia no cambia de postura: el cliente solo levanta así
-  los escudos. En tercera persona se ve el brazo en guardia.
+- **Postura al bloquear.** El cliente 26.1.2 cruza el arma delante en primera persona y levanta el brazo en tercera
+  (visto en un cliente 26.3 el 2026-12-23).
+- **Modelos.** Necesitan SackResourcePack y que el jugador acepte el pack: quien lo rechace ve un cubo morado. Sin
+  SackResourcePack, las armas se ven como su material.
 - **Escudo vanilla.** Sigue tardando 0,25 s en bloquear; la ventana de parry empieza cuando ya bloquea.
 - **Técnicas.** Van en la tecla de cambiar de mano (F). Con un arma que tiene técnica, F ya no cambia de mano:
   hay que agacharse. Quien tenga otra tecla para cambiar de mano usa la suya.

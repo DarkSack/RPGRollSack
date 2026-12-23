@@ -5,10 +5,13 @@ display-name: "Guadaña espectral"
 family: scythe
 item:
   material: DIAMOND_SWORD
+  model: rpgroll_combat:spectral_scythe
   damage: 9.5
   speed: 1.1
   lore:
     - "&7Su técnica te devuelve parte del daño como vida."
+  # En la mesa de herrería: el arma base conserva sus encantamientos.
+  forge: {template: GHAST_TEAR, base: iron_scythe, addition: NETHERITE_SCRAP}
 
 attacks:
   technique:

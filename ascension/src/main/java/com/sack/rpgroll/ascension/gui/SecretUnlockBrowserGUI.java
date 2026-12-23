@@ -21,34 +21,36 @@ import java.util.Locale;
 
 public class SecretUnlockBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "secrets";
+    static final int SIZE = 45;
+    static final int LIST_SLOTS = 36;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final SecretUnlockManager manager;
     private final ChatPromptManager chatPromptManager;
     private final LangManager lang;
-    private List<SecretUnlockRequirement> unlocks;
+    private List<SecretUnlockRequirement> unlocks = List.of();
 
     public SecretUnlockBrowserGUI(Player player, SecretUnlockManager manager, ChatPromptManager chatPromptManager,
             LangManager lang) {
-        super(player, lang.component("gui.secret_unlock.browser_title"), SIZE);
+        super(player, AscensionMenus.title(ID, lang.component("gui.secret_unlock.browser_title")), SIZE);
         this.manager = manager;
         this.chatPromptManager = chatPromptManager;
         this.lang = lang;
-        this.unlocks = List.copyOf(manager.getAll());
     }
 
     @Override
     public void build() {
 
+        unlocks = List.copyOf(manager.getAll());
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, AscensionMenus.filler());
         }
 
-        for (int i = 0; i < unlocks.size() && i < 36; i++) {
+        for (int i = 0; i < unlocks.size() && i < LIST_SLOTS; i++) {
             SecretUnlockRequirement unlock = unlocks.get(i);
             setItem(i, new ItemBuilder(Material.ENDER_EYE)
                     .setName(Component.text(unlock.id(), NamedTextColor.YELLOW))
@@ -57,11 +59,11 @@ public class SecretUnlockBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, AscensionMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.secret_unlock.create_new"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.close_button")));
+        setItem(BACK_SLOT, AscensionMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.close_button"))));
     }
 
     @Override
@@ -70,8 +72,8 @@ public class SecretUnlockBrowserGUI extends InventoryGUI {
         event.setCancelled(true);
         int slot = event.getSlot();
 
-        if (slot < unlocks.size() && slot < 36) {
-            new SecretUnlockEditorGUI(player, unlocks.get(slot), manager, chatPromptManager, this::reopen, lang)
+        if (slot < unlocks.size() && slot < LIST_SLOTS) {
+            new SecretUnlockEditorGUI(player, unlocks.get(slot), manager, chatPromptManager, this::open, lang)
                     .open();
             return;
         }
@@ -93,7 +95,6 @@ public class SecretUnlockBrowserGUI extends InventoryGUI {
 
             if (manager.exists(id)) {
                 lang.send(player, "gui.secret_unlock.id_exists");
-                reopen();
                 return;
             }
 
@@ -101,14 +102,7 @@ public class SecretUnlockBrowserGUI extends InventoryGUI {
                     targetId -> {
                         manager.save(new SecretUnlockRequirement(id, SecretTargetType.TRAIT, targetId.trim(),
                                 AscensionRequirements.none()));
-                        reopen();
                     });
         });
     }
-
-    private void reopen() {
-        this.unlocks = List.copyOf(manager.getAll());
-        open();
-    }
-
 }

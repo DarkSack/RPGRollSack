@@ -65,9 +65,15 @@ public final class OverhaulCommand {
     private final LangManager lang;
     private final EliteNames names;
     private final java.util.function.Supplier<List<String>> bosses;
+    private final java.util.function.LongSupplier waitingForMagic;
 
-    /** @param bosses los problemas de jefes y altares */
-    public OverhaulCommand(Overhaul overhaul, LangManager lang, java.util.function.Supplier<List<String>> bosses) {
+    /**
+     * @param bosses          los problemas de jefes y altares
+     * @param waitingForMagic cuántos ataques no salen porque falta RPGRoll-Magic
+     */
+    public OverhaulCommand(Overhaul overhaul, LangManager lang, java.util.function.Supplier<List<String>> bosses,
+            java.util.function.LongSupplier waitingForMagic) {
+        this.waitingForMagic = waitingForMagic;
         this.bosses = bosses;
         this.overhaul = overhaul;
         this.lang = lang;
@@ -148,6 +154,11 @@ public final class OverhaulCommand {
     }
 
     private void validate(CommandSender sender) {
+
+        long waiting = waitingForMagic.getAsLong();
+        if (waiting > 0) {
+            lang.send(sender, "overhaul.cmd.validate_magic", "count", waiting);
+        }
 
         Set<String> behaviorIds = ids(overhaul.behaviors().getAll().stream().map(b -> b.id()));
         Set<String> lootIds = ids(overhaul.lootTables().getAll().stream().map(t -> t.id()));

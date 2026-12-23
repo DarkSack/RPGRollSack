@@ -5,10 +5,13 @@ display-name: "Arco tormentoso"
 family: long_bow
 item:
   material: BOW
+  model: rpgroll_combat:storm_bow
   # Como la mano vacía: no cambia el golpe cuerpo a cuerpo.
   damage: 1
   lore:
     - "&7Su técnica carga tres flechas que queman y congelan."
+  # En la mesa de herrería: el arma base conserva sus encantamientos.
+  forge: {template: LIGHTNING_ROD, base: iron_long_bow, addition: NETHERITE_SCRAP}
 
 attacks:
   # En un arco la técnica no golpea: carga las próximas `hits` flechas.

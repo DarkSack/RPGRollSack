@@ -4,8 +4,13 @@ display-name: "Látigo de hierro"
 family: whip
 item:
   material: IRON_SWORD
+  model: rpgroll_combat:iron_whip
   damage: 5
   speed: 1.3
+  # En la mesa de crafteo; el espacio es un hueco.
+  craft:
+    shape: [" LL", "N L", "S  "]
+    keys: {N: IRON_NUGGET, S: STICK, L: LEATHER}
 
 translations:
   en:

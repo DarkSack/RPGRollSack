@@ -1,0 +1,19 @@
+# Altar del Caballero espectral. Todas las claves, explicadas en forest_guardian.yml.
+
+id: spectral_knight
+mob: spectral_knight
+icon: PHANTOM_MEMBRANE
+altar:
+  center: CHISELED_STONE_BRICKS
+  corners: SOUL_LANTERN
+offering: {item: PHANTOM_MEMBRANE, amount: 2}
+biomes: [PLAINS, SUNFLOWER_PLAINS, MEADOW]
+time: NIGHT
+arena:
+  radius: 20
+  min-open-height: 5
+  particle: END_ROD
+health-per-extra-player: 0.6
+player-cooldown: 45m
+min-contribution: 5
+allow-protected: false

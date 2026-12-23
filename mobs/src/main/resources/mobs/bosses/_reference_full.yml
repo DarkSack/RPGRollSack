@@ -62,7 +62,7 @@ model:
 stats:
   health: 5000
   damage: 40
-  armor: 30
+  armor: 30  # se le suma la de lo que lleve puesto en equipment, aunque el modelo la tape
   speed: 0.25
 
 resistances:
@@ -111,6 +111,18 @@ skills:
         sound: ENTITY_GENERIC_EXPLODE
       - type: ANIMATION # animación del modelo 3D (FreeMinecraftModels); loop: true la repite
         value: slam
+
+  # Lanza un hechizo de RPGRoll-Magic (1.1.14 o posterior) hacia su objetivo; sin Magic no hace nada.
+  # from: SELF (sale de ella) o AT (donde está el objetivo); power multiplica su daño.
+  - id: frost_spear
+    trigger: ATTACK
+    cooldown: "12s"
+    chance: 20
+    actions:
+      - type: CAST_SPELL
+        spell: ice_spear
+        from: SELF
+        power: "1"
 
   - id: summon_minions
     display-name: "&8Invocar Sirvientes"

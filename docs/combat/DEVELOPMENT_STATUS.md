@@ -1,6 +1,6 @@
 # RPGRoll Combat — estado
 
-Actualizado: 2026-12-08. Diseño: [2026-12-04-rpgroll-combat-design.md](../superpowers/specs/2026-12-04-rpgroll-combat-design.md).
+Actualizado: 2026-12-23. Diseño: [2026-12-04-rpgroll-combat-design.md](../superpowers/specs/2026-12-04-rpgroll-combat-design.md).
 
 ## Fases del encargo
 
@@ -11,7 +11,7 @@ Actualizado: 2026-12-08. Diseño: [2026-12-04-rpgroll-combat-design.md](../super
 | 3. Familias y combos | 27 de 27. Las de distancia, el chakram y el báculo (entrega 0.3, 2026-12-08): código, pruebas automáticas y banco con bots: 11 de 11 (2026-12-08) |
 | 4. Defensa y stamina | Entrega 0.2 (2026-12-05): guardia, parry, contraataque, ruptura y esquiva. Código, pruebas automáticas y banco con bots: 13 de 13 (2026-12-05) |
 | 5. Maestrías y habilidades | Entrega 0.4 (2026-12-08): maestrías por familia, árbol, técnicas (tecla F) y 10 armas especiales. Código, pruebas automáticas y banco con bots: 12 de 12 (2026-12-08) |
-| 6. Fabricación y modelos | Sin empezar |
+| 6. Fabricación y modelos | Entrega 0.5 (2026-12-23): 34 modelos, tensado y guardia dibujados, 24 recetas de mesa y 10 de herrería. Probada con bots en 26.1.2, y con cliente en 26.3 |
 | 7. Integraciones | Items, Extras, Effects y Guilds probados en el banco |
 | 8. Java y Bedrock | Java: bots de mineflayer en 26.1.2; 26.3 solo arranque y comandos. Bedrock, aplazado |
 | 9. Balance, seguridad y lanzamiento | Sin empezar |
@@ -42,6 +42,9 @@ Pruebas automáticas, sin servidor:
   recarga) y las 10 armas especiales (un 25 % más de daño que la de hierro como mucho);
 - permisos del comando;
 - en Items, el bono proporcional y la durabilidad en área.
+- modelos y recetas (0.5): cada arma propia tiene en el jar su definición, sus modelos y sus texturas; los arcos se
+  dibujan al ritmo de su familia; todas se pueden hacer, sin dos recetas iguales ni del revés; la maza pide su núcleo;
+  una receta mal escrita dice qué arma y por qué; sin el pack no se pone un modelo nuestro.
 
 Banco con servidor (2026-12-04, `E:\Dev\scratchpad\combat-qa-20261204`, jars de desarrollo de Lib 1.1.14,
 Items 1.1.13, Extras 1.1.12, Effects 1.1.9, Guilds 1.1.12 y Combat 0.1.0). 45 de 45 comprobaciones pasan;
@@ -189,6 +192,39 @@ Sin probar con el cliente, porque la herramienta no puede mantener pulsado el cl
 pulsa F: la guardia del arma a la vista, la guardia rota que baja sola, el parry con su sonido, y agachado + F.
 Detalle menor: la barra escribe «9.4 s» con punto, no con coma.
 
+Modelos y recetas (0.5), el 2026-12-23, con los jars de desarrollo de Combat 0.5.0 y Lib 1.1.17, SackResourcePack
+1.1.10 y Recipes 1.1.9. No hizo falta cambiar código del plugin. `scripts/qa05.js`, dos bots en 26.1.2: 14 de 14 con
+SackResourcePack y 14 de 14 sin él (`SIN_PACK=1`).
+
+| Qué | Cómo | Resultado |
+|---|---|---|
+| Recetas de mesa | Las 24, puestas a mano en la mesa | Cada una da su arma con su modelo y gasta lo justo |
+| Forja | Las 10, en la mesa de herrería | Cada una da su especial y gasta uno de cada |
+| Forja con uso | Katana gastada, con filo III y nombre | La del viento conserva las tres cosas |
+| Lo que no vale | Lingote con nombre, daga en vez de katana, espada de hierro normal | Sin resultado |
+| Armas propias de ingrediente | Dos espadas largas juntas, arco largo para un dispensador, crafteador automático | Sin resultado; con las normales, sí |
+| Arma sin modelo | Katana sin `item_model`, cambiar de ranura | Toma el suyo; sin el pack, lo pierde |
+| Recargas | `/rpgcombat reload` y `/minecraft:reload` | Siguen las recetas; `/recetas mano` enseña la de la katana una sola vez |
+| Pack | `/srp publish` y leer el zip | Las 34 definiciones, 51 modelos y 48 texturas; 791 KB |
+| Paper 26.3 | `scripts/qa05-263.js`, 24 crafteadores por RCON en un mundo nuevo | 24 de 24, y siguen tras las dos recargas |
+
+Sin regresiones: `qa04.js` 12 de 12 y `qa03.js` 11 de 11 con core y Magic; `qadefensa.js` 13 de 13 y `qamundo.js` 2 de
+2 sin ellos. `qa1.js` da 15 de 16: el fallo es un error de Extras en el registro (trampa de abajo).
+
+Modelos con cliente (Minecraft 26.3, el de pruebas, con permiso de Sack), el mismo día, en un Paper 26.3 con Lib, Combat
+0.5.0 y SackResourcePack. Capturas en `E:/Dev/scratchpad/combat-qa-20261204/resultados/cliente05`. Sin cambios de código.
+
+| Qué | Cómo | Resultado |
+|---|---|---|
+| Los 34 modelos | Barra, primera persona, y maniquíes con el arma en la mano y otra en el suelo | Todos cargan, sin cubos morados, agarrados por el mango |
+| Escudos en reposo | Al lado del escudo vanilla | La misma pose: el vanilla también va tumbado junto al brazo |
+| Guardia | Mantener el clic derecho con 12 armas | El arma se cruza delante en primera persona y el brazo se levanta en tercera; los escudos cubren el cuerpo |
+| Tensado | Arco largo, corto, tormentoso y ballesta | La cuerda y la flecha retroceden; la ballesta queda cargada con su flecha |
+| Chakram | Clic derecho al aire | Vuela tumbado, como un disco |
+| Herrería | Katana a media vida, vara de brisa y fragmento de netherita | Da la del viento con su desgaste, y la flecha **no** sale tachada |
+
+En guardia, la alabarda, la guadaña y el bastón quedan bajos: la barra tapa parte de la cabeza. No estorba y se deja así.
+
 Trampas del banco, para la próxima vez:
 
 - `team` lo cambia RPGRoll-Guilds: por RCON hay que escribir `minecraft:team`, y `join` acepta un solo nombre.
@@ -209,8 +245,16 @@ Trampas del banco, para la próxima vez:
   `bot._client`.
 - mineflayer no aplica a su propio jugador la velocidad que manda el servidor: la esquiva se comprueba con el paquete
   `entity_velocity`, no con la posición.
-- mineflayer no sabe leer el componente `blocks_attacks` de los escudos de Combat («Chunk size … partial packet»).
-  Es un aviso del bot; el servidor no se queja.
+- minecraft-data 26.1 describe mal `blocks_attacks`: con un escudo de Combat o su lista de recetas el bot deja de
+  recibir paquetes. `lib.js` lo corrige en memoria desde el 2026-12-23.
+- El RCON del juego contesta solo a la primera de dos órdenes que llegan juntas: con dos bots a la vez hay que
+  mandarlas en cola, o el guion se queda esperando.
+- Con el cliente de pruebas, `scripts/vista05.ps1` mantiene pulsada la tecla de usar (R) y captura con F2: así se ve la
+  guardia y el tensado. Necesita la ventana al frente y la interfaz visible (F1).
+- En 26.3, `/item modify` pide `type` donde 26.1 pedía `function`.
+- El core abre su menú de personaje a los jugadores nuevos y tapa las mesas: `qa05.js` espera un servidor sin core.
+- Extras pierde sus recetas con `/minecraft:reload`, y al entrar un jugador el registro dice «Tried to load
+  unrecognized recipe: rpgroll-extras…». No es de Combat; `qa1.js` lo cuenta como error si antes hubo esa recarga.
 - Un contraataque puede matar al bot atacante, y al morir pierde la Fuerza: curarlo y dársela antes de cada golpe.
 - `/rpgcombat debug` alterna: un bot que ya lo tenía encendido de otra pasada lo apaga.
 - La stamina de Extras se regenera a golpes de +8: para medir un cobro hay que leerla justo antes y quedarse con lo
@@ -233,9 +277,9 @@ Trampas del banco, para la próxima vez:
 
 ## Banco de pruebas pendiente
 
-0. **Lo que una persona tiene que mirar en su cliente** (2026-12-09 se hizo el resto, ver arriba): agachado + F
-   cambia de mano; el arma propia se levanta con el clic derecho y se ve en guardia; la guardia rota baja sola; el
-   parry con su sonido y partículas; la espera de 24 h del reinicio del árbol vista desde el juego.
+0. **Lo que una persona tiene que mirar en su cliente** (el 2026-12-09 y el 2026-12-23 se hizo el resto, ver
+   arriba): agachado + F cambia de mano; la guardia rota baja sola; el parry con su sonido y partículas; la espera de
+   24 h del reinicio del árbol vista desde el juego.
 1. 26.3 con bots (mineflayer no entra en 26.3): lo de arriba se probó en 26.3 solo con el cliente.
 2. GrimAC y otros anticheat.
 3. Región protegida (WorldGuard), maza cayendo y que el arma se rompa en plena preparación.
@@ -243,5 +287,5 @@ Trampas del banco, para la próxima vez:
 ## Antes de vender
 
 - Darlo de alta en la tienda y poner su id en `licensing.properties` (ahora `combat=0`).
-- Modelos, recetas y página de documentación.
+- Página de documentación.
 - Publicar Lib, Items y Combat juntos.

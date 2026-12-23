@@ -12,9 +12,11 @@ import com.sack.rpgroll.ascension.listener.MobProgressListener;
 import com.sack.rpgroll.ascension.listener.ProgressListener;
 import com.sack.rpgroll.ascension.listener.QuestProgressListener;
 import com.sack.rpgroll.ascension.listener.SecretSelectionListener;
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.common.resource.DirectoryCreator;
 import com.sack.rpgroll.common.resource.ResourceCopier;
@@ -31,6 +33,8 @@ import com.sack.rpgroll.ascension.deferred.LegacyManager;
 import com.sack.rpgroll.ascension.deferred.SecretUnlockManager;
 import com.sack.rpgroll.ascension.deferred.TitleManager;
 import com.sack.rpgroll.ascension.engine.AscensionEngine;
+import com.sack.rpgroll.ascension.gui.AscensionMenus;
+import com.sack.rpgroll.ascension.gui.MenuPrompts;
 import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.ascension.integration.AscensionPlaceholders;
 import com.sack.rpgroll.ascension.listener.AffinityCombatListener;
@@ -63,6 +67,7 @@ public class AscensionPlugin extends JavaPlugin {
     private AscensionEngine engine;
     private ProgressService progressService;
     private LangManager langManager;
+    private boolean menusServed; // SackResourcePack tiene los fondos del jar
 
     @Override
     public void onEnable() {
@@ -71,12 +76,21 @@ public class AscensionPlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-
+        if (!LibVersion.atLeast(this, "1.1.16")) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         saveDefaultConfig();
 
         langManager = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         langManager.reload(getConfig().getString("language", "es"));
+
+        menusServed = ModuleAssetSync.registerEmbeddedPack(this);
+        if (menusServed) {
+            getLogger().info("✔ Menús registrados en SackResourcePack (aplica con /srp publish).");
+        }
+        registerMenus();
 
         new DirectoryCreator(this).create(DIRECTORIES);
         new ResourceCopier(this).copyDirectories(DIRECTORIES);
@@ -132,7 +146,7 @@ public class AscensionPlugin extends JavaPlugin {
         progressService = new ProgressService(achievementEngine, factionEngine, titleEngine, jobEvolutionEngine,
                 secretEngine);
 
-        ChatPromptManager chatPromptManager = new ChatPromptManager(this, langManager);
+        ChatPromptManager chatPromptManager = new MenuPrompts(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
 
         getServer().getPluginManager().registerEvents(new PlayerSessionListener(engine, langManager,
@@ -221,6 +235,11 @@ public class AscensionPlugin extends JavaPlugin {
             case "ascendadmin" -> new String[] { "Comandos administrativos de Ascension", "rpgrollascension.admin.*" };
             default -> new String[] { "", "" };
         };
+    }
+
+    /** Los fondos según {@code menus.pack}; el reload del comando admin los vuelve a leer. */
+    public void registerMenus() {
+        AscensionMenus.register(getConfig().getString("menus.pack"), menusServed);
     }
 
     // ============ API pública para otros addons ============

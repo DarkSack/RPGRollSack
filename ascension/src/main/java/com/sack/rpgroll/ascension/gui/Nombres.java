@@ -7,6 +7,7 @@ import com.sack.rpgroll.gameplay.job.Job;
 import com.sack.rpgroll.util.ComponentUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
 /**
  * Lo que enseñan los paneles de administración en lugar de los ids.
@@ -27,9 +28,10 @@ final class Nombres {
                 : ComponentUtils.parse(displayName).colorIfAbsent(NamedTextColor.YELLOW);
     }
 
-    /** El nombre visible como texto con códigos de color, para meterlo en un mensaje de idioma. */
-    static String texto(String displayName, String id) {
-        return displayName == null || displayName.isBlank() ? id : displayName;
+    /** El nombre visible sin sus colores, para el título de un menú: sobre la placa oscura, un «&8» no se lee. */
+    static String plano(String displayName, String id) {
+        return displayName == null || displayName.isBlank() ? id
+                : PlainTextComponentSerializer.plainText().serialize(ComponentUtils.parse(displayName));
     }
 
     static Component id(String id) {

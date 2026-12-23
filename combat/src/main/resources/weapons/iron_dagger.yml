@@ -4,8 +4,13 @@ display-name: "Daga de hierro"
 family: dagger
 item:
   material: IRON_SWORD
+  model: rpgroll_combat:iron_dagger
   damage: 4
   speed: 2.6
+  # En la mesa de crafteo; el espacio es un hueco.
+  craft:
+    shape: ["I", "L"]
+    keys: {I: IRON_INGOT, L: LEATHER}
 
 translations:
   en:

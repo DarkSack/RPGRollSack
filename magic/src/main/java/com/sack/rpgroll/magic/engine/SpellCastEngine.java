@@ -4,6 +4,7 @@ import com.sack.rpgroll.common.event.magic.SpellCastEvent;
 import com.sack.rpgroll.common.integration.SoftDepend;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.magic.affinity.AffinityResolver;
+import com.sack.rpgroll.magic.api.CreatureCast;
 import com.sack.rpgroll.magic.core.MagicSchool;
 import com.sack.rpgroll.magic.core.Rune;
 import com.sack.rpgroll.magic.core.RuneManager;
@@ -118,14 +119,29 @@ public class SpellCastEngine {
 
         RuneModifierApplier.applyToContext(context, runes);
 
-        playCastFeedback(school, caster);
+        playCastFeedback(school, context);
 
         runFrom(context, spell.components(), 0);
 
         return CastResult.ok();
     }
 
-    private void playCastFeedback(MagicSchool school, Player caster) {
+    /** Lo lanza una criatura: sin coste, espera, runas, afinidad ni evento. Lo que puede hacer está en {@link CreatureCast}. */
+    public CastResult castAs(Spell spell, CreatureCast cast) {
+
+        MagicSchool school = schoolManager.get(spell.schoolId()).orElse(null);
+        if (school == null) {
+            return CastResult.failure(lang.raw("cast.reason.school_missing", "school", spell.schoolId()));
+        }
+        SpellCastContext context = new SpellCastContext(cast, spell, school);
+        playCastFeedback(school, context);
+        runFrom(context, spell.components(), 0);
+        return CastResult.ok();
+    }
+
+    private void playCastFeedback(MagicSchool school, SpellCastContext context) {
+
+        LivingEntity caster = context.caster();
 
         if (school.castSoundOnCast() != null) {
             try {
@@ -136,13 +152,17 @@ public class SpellCastEngine {
         }
 
         if (school.castEffectId() != null && (SoftDepend.enabled("RPGRoll-FX") && RPGRollFXAPI.isReady())) {
-            RPGRollFXAPI.get().play(school.castEffectId(), caster);
+            if (context.player() == null) {
+                CreatureVisuals.play(school.castEffectId(), context, caster.getLocation());
+            } else {
+                RPGRollFXAPI.get().play(school.castEffectId(), context.player());
+            }
         }
     }
 
     private void runFrom(SpellCastContext context, List<SpellComponent> components, int index) {
 
-        if (index >= components.size()) {
+        if (index >= components.size() || !context.alive()) {
             return;
         }
 
@@ -185,11 +205,15 @@ public class SpellCastEngine {
     private void launchProjectile(SpellComponent component, SpellCastContext context, double yawOffsetDegrees,
             List<SpellComponent> components, int index) {
 
-        Player caster = context.caster();
-        World world = caster.getWorld();
-        Location origin = caster.getEyeLocation().clone();
-        Vector direction = yawOffsetDegrees == 0 ? origin.getDirection().clone()
-                : rotateAroundY(origin.getDirection(), yawOffsetDegrees);
+        Location origin = context.origin();
+        World world = origin.getWorld();
+        Vector direction = yawOffsetDegrees == 0 ? context.direction()
+                : rotateAroundY(context.direction(), yawOffsetDegrees);
+        context.markLaunched();
+        int pierce = component.paramInt("pierce", 1);
+        if (pierce > context.maxPierces()) {
+            context.setPiercing(pierce);
+        }
 
         double speed = Math.max(0.1, component.paramDouble("speed", 0.8));
         double maxDistance = component.paramDouble("max-distance", 20) * context.rangeMultiplier();
@@ -227,13 +251,17 @@ public class SpellCastEngine {
              */
             void playImpact(Location where) {
                 if (impactEffectId != null) {
-                    com.sack.rpgroll.common.integration.ParticlesIntegration.play(
-                            impactEffectId, caster, where.clone());
+                    playEffect(impactEffectId, context, where.clone());
                 }
             }
 
             @Override
             public void run() {
+
+                if (!context.alive()) {
+                    cancel();
+                    return;
+                }
 
                 if (traveled >= maxTicks) {
                     playImpact(current);
@@ -249,8 +277,7 @@ public class SpellCastEngine {
                         trailOffset, trailOffset, trailOffset, trailSpeed);
 
                 if (trailEffectId != null && traveled % trailEffectInterval == 0) {
-                    com.sack.rpgroll.common.integration.ParticlesIntegration.play(
-                            trailEffectId, caster, current.clone());
+                    playEffect(trailEffectId, context, current.clone());
                 }
 
                 if (current.getBlock().getType().isSolid()) {
@@ -262,7 +289,7 @@ public class SpellCastEngine {
 
                 for (Entity entity : world.getNearbyEntities(current, hitRadius, hitRadius, hitRadius)) {
 
-                    if (!(entity instanceof LivingEntity living) || entity.equals(caster)
+                    if (!(entity instanceof LivingEntity living) || !context.reaches(living)
                             || context.alreadyHit().contains(entity.getUniqueId())) {
                         continue;
                     }
@@ -284,6 +311,14 @@ public class SpellCastEngine {
                 traveled++;
             }
         }.runTaskTimer(plugin, 0L, 1L);
+    }
+
+    private static void playEffect(String effectId, SpellCastContext context, Location at) {
+        if (context.player() == null) {
+            CreatureVisuals.play(effectId, context, at);
+        } else {
+            com.sack.rpgroll.common.integration.ParticlesIntegration.play(effectId, context.player(), at);
+        }
     }
 
     private Vector rotateAroundY(Vector vector, double degrees) {

@@ -4,9 +4,14 @@ display-name: "Arco corto de hierro"
 family: short_bow
 item:
   material: BOW
+  model: rpgroll_combat:iron_short_bow
   # Como la mano vacía: no cambia el golpe cuerpo a cuerpo.
   damage: 1
   speed: 4
+  # En la mesa de crafteo; el espacio es un hueco.
+  craft:
+    shape: [" ST", "I T", " ST"]
+    keys: {I: IRON_INGOT, S: STICK, T: STRING}
 
 translations:
   en:

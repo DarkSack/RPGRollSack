@@ -578,6 +578,12 @@ public final class Hiding implements Listener, Runnable {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onRemove(EntityRemoveFromWorldEvent event) {
         UUID id = event.getEntity().getUniqueId();
+        // Si se va porque se descarga su chunk, Paper no deja quitar los bloques ahora. No se guardan: o se van con el
+        // chunk, o siguen ahí al tick siguiente (un /kill).
+        List<BlockDisplay> cover = temp == null ? null : covers.remove(id);
+        if (cover != null) {
+            temp.nextTick(() -> cover.stream().filter(BlockDisplay::isValid).forEach(BlockDisplay::remove));
+        }
         uncover(id);
         busySince.remove(id);
         leavingUntil.remove(id);

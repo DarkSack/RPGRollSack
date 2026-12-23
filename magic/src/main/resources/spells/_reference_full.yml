@@ -62,6 +62,7 @@ components:
     speed: 1.2
     max-distance: 30
     hit-radius: 1.0
+    pierce: 1 # a cuántos atraviesa antes de pararse; manda la runa de perforación si da más
     trail-particle: FLAME
 
   # --- Daño (escalan con powerMultiplier de escuela/catalizador) ---

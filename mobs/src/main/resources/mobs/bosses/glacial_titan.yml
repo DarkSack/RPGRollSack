@@ -1,0 +1,182 @@
+# Jefe de altar (encounters/glacial_titan.yml). Pensado para uno con diamante.
+# Qué hace cada clave de attacks: docs/mobs/crear-criaturas.md, «Un jefe».
+
+id: glacial_titan
+category: WORLD_BOSS
+display-name: "&bTitán glaciar"
+name-color: "#7FC8F0"
+level: 45
+rarity: legendary
+tags: [boss, ice]
+description: "Un bloque de hielo que aprendió a andar. No tiene cara: no le hace falta."
+base-entity-type: HUSK
+
+model:
+  scale: 1.7
+  model-engine-id: rpgroll_glacial_titan
+  equipment:            # solo se ve sin FreeMinecraftModels
+    head: BLUE_ICE
+
+stats:
+  health: 950
+  damage: 9
+  armor: 12
+  speed: 24
+  knockback_resistance: 100
+
+weaknesses:
+  - type: ELEMENT
+    key: fire
+    extra-damage-percent: 25
+
+ai:
+  goals: [ATTACK_PLAYERS]
+  aggro-range: 34
+  flee-health-percent: 0
+  move-speed: 1.0
+  melee-cooldown: 3s
+
+attacks:
+  every: 3.6s
+  list:
+    ice_spear:          # hechizo de RPGRoll-Magic: sale recto por la línea. Sin Magic, este ataque no sale
+      weight: 12
+      cooldown: 7s
+      range: 0-22
+      when: {far: 2, still: 2, healing: 2, unreachable: 0}
+      then: stomp
+      shape: LINE
+      size: 22
+      width: 2.4
+      warn: 1.1s
+      particle: SOUL_FIRE_FLAME   # azul: los copos no se ven sobre la nieve
+      sound: block.beacon.power_select
+      animation: ice_spear
+      end:
+        - {type: CAST_SPELL, spell: ice_spear, from: SELF, power: 1}
+    stomp:              # un pie al suelo: sal del círculo
+      weight: 10
+      cooldown: 7s
+      range: 0-7
+      when: {crowd: 2, still: 1.5, behind: 2}
+      shape: CIRCLE
+      size: 5
+      warn: 1.3s
+      particle: SOUL_FIRE_FLAME
+      sound: entity.ravager.roar
+      animation: stomp
+      hit:
+        - {type: DAMAGE, amount: 22}
+        - {type: POTION, effect: SLOWNESS, duration: 40, amplifier: 1}
+      end:
+        - {type: SOUND, sound: ENTITY_GENERIC_EXPLODE, volume: 1.2, pitch: 0.6}
+        - {type: PARTICLE, particle: BLOCK, particle-block: PACKED_ICE, count: 80}
+    blizzard:           # cono ancho; lo busca contra quien se queda quieto
+      weight: 9
+      cooldown: 9s
+      range: 0-9
+      when: {still: 2.5, close: 1.5, shield: 1.5, unreachable: 0}
+      shape: CONE
+      size: 9
+      angle: 80
+      warn: 1.4s
+      particle: SOUL_FIRE_FLAME
+      sound: entity.breeze.inhale
+      animation: blizzard
+      hit:
+        - {type: DAMAGE, amount: 14}
+        - {type: FREEZE, duration-ticks: 100, amplifier: 2}
+      end:
+        - {type: SOUND, sound: ENTITY_PLAYER_HURT_FREEZE, volume: 1.5, pitch: 0.6}
+    icicles:            # uno sobre cada jugador y cuatro sueltos: también en lo alto de una torre
+      weight: 10
+      cooldown: 9s
+      range: 0-24
+      when: {unreachable: 4, crowd: 1.5}
+      shape: MARKS
+      size: 2.2
+      max-marks: 8
+      scatter: 4
+      warn: 1.5s
+      particle: SOUL_FIRE_FLAME
+      sound: block.amethyst_block.resonate
+      animation: icicles
+      hit:
+        - {type: DAMAGE, amount: 18}
+      end:
+        - {type: SOUND, sound: BLOCK_GLASS_BREAK, volume: 1.5, pitch: 0.6}
+    frost_ring:         # anillo: pegado a él no te alcanza
+      weight: 8
+      cooldown: 9s
+      range: 0-8
+      when: {crowd: 2, close: 1.5}
+      shape: RING
+      size: 8
+      inner: 2.6
+      warn: 1.4s
+      particle: SOUL_FIRE_FLAME
+      sound: entity.warden.sonic_charge
+      animation: frost_ring
+      hit:
+        - {type: DAMAGE, amount: 20}
+        - {type: PUSH, strength: 1.0}
+      end:
+        - {type: SOUND, sound: ENTITY_GENERIC_EXPLODE, volume: 1.2, pitch: 0.9}
+    icicle_storm:       # solo en la segunda fase: los mismos carámbanos, mucho más juntos
+      weight: 0
+      cooldown: 10s
+      range: 0-24
+      when: {unreachable: 4, crowd: 1.5}
+      shape: MARKS
+      size: 2.2
+      max-marks: 8
+      scatter: 12
+      warn: 1.5s
+      particle: SOUL_FIRE_FLAME
+      sound: block.amethyst_block.resonate
+      animation: icicles
+      hit:
+        - {type: DAMAGE, amount: 18}
+      end:
+        - {type: SOUND, sound: BLOCK_GLASS_BREAK, volume: 1.5, pitch: 0.5}
+
+phases:
+  - id: cracked
+    health-threshold-percent: 50
+    invulnerable: 1.5s
+    attacks: {every: 2.6s, icicles: 0, icicle_storm: 13}
+    combo: 0.4
+    bossbar-color: WHITE
+    bossbar-title: "&bTitán glaciar &7(agrietado)"
+    dialogue: "&b«Crac. &fAhora entra el frío.»"
+    particle: SNOWFLAKE
+
+triggers:
+  SPAWN:
+    - {type: SOUND, sound: ENTITY_WARDEN_EMERGE, volume: 1.5, pitch: 1.2}
+  DEATH:
+    - {type: SOUND, sound: BLOCK_GLASS_BREAK, volume: 2, pitch: 0.5}
+    - {type: PARTICLE, particle: BLOCK, particle-block: BLUE_ICE, count: 120}
+
+loot:
+  - {type: ITEM, reference: DIAMOND, amount-min: 3, amount-max: 6, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: BLUE_ICE, amount-min: 8, amount-max: 16, chance: 100, scope: PER_PLAYER}
+  - {type: EXPERIENCE, amount-min: 350, amount-max: 500, chance: 100, scope: PER_PLAYER}
+  - type: COMMAND
+    reference: 'minecraft:give {player} enchanted_book[stored_enchantments={"minecraft:frost_walker":2}]'
+    chance: 15
+    scope: PER_PLAYER
+
+bossbar:
+  enabled: true
+  color: BLUE
+  style: NOTCHED_10
+  title: "&bTitán glaciar"
+
+dialogues:
+  - {trigger: SPAWN, text: "&b«Quieto. &fAsí se empieza a ser hielo.»"}
+  - {trigger: SPAWN, text: "&b«Tanto calor en algo tan pequeño.»"}
+  - {trigger: DEATH, text: "&b«Volveré... &fcon el próximo invierno.»"}
+
+spawn-rules:
+  natural-spawn: false
