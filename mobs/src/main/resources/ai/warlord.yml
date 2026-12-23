@@ -1,0 +1,21 @@
+# Jefe a media distancia: gira lejos de tu espada y entra de vez en cuando. Cada número está explicado en brute.yml.
+id: warlord
+style: ORBIT
+senses:
+  fov: 360
+  hearing: 24
+  memory: 20s
+target:
+  damage: 1.5
+  healing: 0.5
+  stick: 6s
+move:
+  circle: 8
+  rest: 3s
+  patience: 5s
+group:
+  alert: 0
+stuck:
+  leap: 0
+  cover: false
+avoid-blasts: false

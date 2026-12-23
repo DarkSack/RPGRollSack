@@ -273,6 +273,11 @@ public class DungeonEngine {
                 .findFirst();
     }
 
+    /** Los vivos del grupo contra el que pelea esa criatura; {@code null} si no es de ninguna corrida. */
+    public Collection<Player> fightersOf(UUID entityId) {
+        return findSessionByEntity(entityId).<Collection<Player>>map(this::alivePartyMembers).orElse(null);
+    }
+
     public Optional<DungeonSession> findSessionByPlayer(UUID playerId) {
         return activeSessions.values().stream()
                 .filter(session -> session.partyMemberIds().contains(playerId))
@@ -1452,7 +1457,7 @@ public class DungeonEngine {
         }
     }
 
-    /** Quien sale andando vuelve a la entrada de la sala. Si alguna sala queda fuera, los límites están sin repasar. */
+    /** Quien sale andando vuelve a la entrada de la sala, y la criatura que se escapa, cerca de ella. Si alguna sala queda fuera, los límites están sin repasar. */
     private void tickBounds(DungeonSession session, DungeonDefinition definition, DungeonRoom room) {
 
         if (definition.bounds().isEmpty() || !definition.rooms().stream()
@@ -1465,6 +1470,13 @@ public class DungeonEngine {
             if (!box.containsBlock(DungeonPoint.fromLocation(player.getLocation()))) {
                 player.teleport(locate(session, room.entryPoint()));
                 lang.send(player, "engine.out_of_bounds");
+            }
+        }
+        // Una criatura que salió (la empujaron, saltó, la siguieron) dejaría la sala sin terminar.
+        for (UUID id : List.copyOf(session.spawnedEntityIds())) {
+            if (Bukkit.getEntity(id) instanceof LivingEntity stray && !stray.isDead()
+                    && !box.containsBlock(DungeonPoint.fromLocation(stray.getLocation()))) {
+                stray.teleport(spawnSpot(session, definition, room));
             }
         }
     }

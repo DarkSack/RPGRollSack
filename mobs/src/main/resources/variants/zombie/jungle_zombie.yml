@@ -2,6 +2,7 @@ id: jungle_zombie
 entity: ZOMBIE
 family: zombie
 display-name: "&aZombi melón"
+ai-profile: pack
 conditions:
   biomes: ["minecraft:jungle", "minecraft:sparse_jungle"]
   nearby-blocks: [GRASS_BLOCK, PODZOL]  # el bioma vale también bajo tierra: ahí no pega

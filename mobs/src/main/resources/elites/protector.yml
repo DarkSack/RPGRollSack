@@ -1,6 +1,7 @@
 # Protector: los hostiles que tiene cerca reciben menos daño; él no.
 id: protector
 name: "&9Protector"
+ai-profile: bodyguard
 weight: 10
 abilities: [elite_protector]
 particle: END_ROD

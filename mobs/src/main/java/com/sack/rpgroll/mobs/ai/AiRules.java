@@ -31,9 +31,25 @@ public record AiRules(Map<EntityType, String> types, Set<Origin> applies, int pe
         SPAWNER
     }
 
+    /** Hasta dónde se puede llevar a un tipo. */
+    public enum Control {
+        /** Con objetivos de Paper. */
+        FULL,
+        /** Elige objetivo y camino, sin objetivos de Paper: el juego lo mueve con otro sistema. */
+        WALK,
+        /** Elige a quién atacar y esquiva; moverse lo hace el juego, a saltos o volando. */
+        AIM,
+        NONE
+    }
+
+    private static final Set<EntityType> WALKERS = EnumSet.of(EntityType.PIGLIN, EntityType.PIGLIN_BRUTE,
+            EntityType.HOGLIN, EntityType.ZOGLIN);
+    private static final Set<EntityType> AIMERS = EnumSet.of(EntityType.SLIME, EntityType.MAGMA_CUBE, EntityType.BLAZE,
+            EntityType.GHAST, EntityType.PHANTOM, EntityType.VEX);
+
     /**
-     * Los que no se pueden llevar: unos deciden con otro sistema del juego (piglins, warden, breeze) y otros no andan por el
-     * suelo como los demás.
+     * Los que no se pueden llevar del todo: unos deciden con otro sistema del juego (piglins, warden, breeze) y otros no andan
+     * por el suelo como los demás.
      */
     private static final Set<EntityType> OWN_MIND = EnumSet.of(EntityType.PIGLIN, EntityType.PIGLIN_BRUTE,
             EntityType.HOGLIN, EntityType.ZOGLIN, EntityType.WARDEN, EntityType.BREEZE, EntityType.SLIME,
@@ -45,6 +61,12 @@ public record AiRules(Map<EntityType, String> types, Set<Origin> applies, int pe
 
     public static boolean steerable(EntityType type) {
         return !OWN_MIND.contains(type);
+    }
+
+    /** @param own de {@code mobs/}: a los piglins y hoglins solo se les lleva si son nuestros */
+    public static Control control(EntityType type, boolean own) {
+        return !OWN_MIND.contains(type) ? Control.FULL : AIMERS.contains(type) ? Control.AIM
+                : own && WALKERS.contains(type) ? Control.WALK : Control.NONE;
     }
 
     public static AiRules from(ConfigurationSection file) {
@@ -59,7 +81,7 @@ public record AiRules(Map<EntityType, String> types, Set<Origin> applies, int pe
         if (list != null) {
             for (String profile : list.getKeys(false)) {
                 for (String name : list.getStringList(profile)) {
-                    type(name).filter(AiRules::steerable).ifPresentOrElse(
+                    type(name).filter(type -> control(type, false) != Control.NONE).ifPresentOrElse(
                             type -> types.put(type, profile.toLowerCase(Locale.ROOT)),
                             () -> problems.add("types." + profile + ": " + name + " no existe o decide por su cuenta"));
                 }

@@ -36,7 +36,7 @@ class AiGoalsTest {
         doAnswer(call -> added.add(call.getArgument(2))).when(goals).addGoal(any(), anyInt(), any());
         try (var bukkit = mockStatic(Bukkit.class)) {
             bukkit.when(Bukkit::getMobGoals).thenReturn(goals);
-            AiGoals ai = new AiGoals(mob);
+            AiGoals ai = new AiGoals(mob, AiRules.Control.FULL);
             Goal<?> steer = added.stream().filter(goal -> goal.getTypes().contains(GoalType.MOVE)).findFirst().orElseThrow();
             when(path.moveTo(any(Location.class), anyDouble())).thenReturn(false, true);
             ai.go(new Location(null, 5, 64, 0), 1, null);

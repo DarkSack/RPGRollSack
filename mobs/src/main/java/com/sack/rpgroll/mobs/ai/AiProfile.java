@@ -21,20 +21,26 @@ public record AiProfile(String id, Style style, Senses senses, Target target, Mo
         /** Por la espalda, pega y se aparta. */
         FLANK,
         /** Se acerca por donde no miran, y de cerca va directo. */
-        STALK
+        STALK,
+        /** Da vueltas alrededor a {@code move.circle} y entra a pegar a ratos. */
+        ORBIT
     }
 
     /** @param sight 0: el {@code aggro-range} de la criatura */
     public record Senses(double sight, double fov, double hearing, long noticeMillis, long memoryMillis) {
     }
 
-    /** Cuánto pesa cada cosa al elegir a quién atacar. */
-    public record Target(double distance, double damage, double weak, long stickMillis) {
+    /** Cuánto pesa cada cosa al elegir a quién atacar. {@code healing}: que esté comiendo o bebiendo. */
+    public record Target(double distance, double damage, double weak, double healing, long stickMillis) {
     }
 
-    /** @param restMillis en {@link Style#FLANK}, lo que se aparta después de pegar */
+    /**
+     * @param restMillis  en {@link Style#FLANK}, lo que se aparta después de pegar; en {@link Style#ORBIT}, lo que dura cada
+     *                    entrada
+     * @param dodgeMillis lo que tarda en poder volver a saltar a un lado cuando le apuntan; 0, no esquiva
+     */
     public record Move(double min, double speed, double retreatSpeed, double circle, boolean flankShield, boolean zigzag,
-            long restMillis, long patienceMillis) {
+            long restMillis, long patienceMillis, long dodgeMillis) {
     }
 
     /** @param attackers cuántos atacan a la vez al mismo; 0, todos */
@@ -47,6 +53,11 @@ public record AiProfile(String id, Style style, Senses senses, Target target, Mo
 
     /** @param leap altura a la que llega de un salto; 0, no salta */
     public record Stuck(long afterMillis, double leap, boolean cover) {
+    }
+
+    /** El mismo, con esa zona. */
+    AiProfile withHome(double radius) {
+        return new AiProfile(id, style, senses, target, move, group, flee, stuck, radius, avoidBlasts, warnings);
     }
 
 }

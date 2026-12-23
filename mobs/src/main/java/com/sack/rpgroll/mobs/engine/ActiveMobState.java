@@ -39,6 +39,10 @@ public class ActiveMobState {
     private long invulnerableUntil;
     private List<String> lastAttacks = List.of();
     private final Map<String, Long> attackReady = new HashMap<>();
+    private final Map<String, Double> learned = new HashMap<>();
+    private final com.sack.rpgroll.mobs.attack.Tracker tracker = new com.sack.rpgroll.mobs.attack.Tracker();
+    private long farFrom = -1;
+    private long nextPunishMillis;
 
     private final Map<UUID, Double> damageContribution = new HashMap<>();
     private final Map<String, Long> skillCooldowns = new HashMap<>();
@@ -179,6 +183,42 @@ public class ActiveMobState {
         return now - stillFrom;
     }
 
+    /** Milisegundos que lleva su objetivo lejos; 0 si no lo está. */
+    public long farSince(boolean far, long now) {
+        if (!far) {
+            farFrom = -1;
+            return 0;
+        }
+        if (farFrom < 0) {
+            farFrom = now;
+        }
+        return now - farFrom;
+    }
+
+    /** Cómo se mueven los que pelean con ella. */
+    public com.sack.rpgroll.mobs.attack.Tracker tracker() {
+        return tracker;
+    }
+
+    /** Por cuánto se multiplica el peso de ese ataque según cómo le ha ido con él: 1 si aún no se sabe. */
+    public double learned(String attack) {
+        return learned.getOrDefault(attack, 1.0);
+    }
+
+    /** Ha acertado a alguien, o lo han esquivado todos. */
+    public void learn(String attack, boolean landed) {
+        learned.put(attack, Math.clamp(learned(attack) * (landed ? 1.15 : 0.7), 0.35, 1.5));
+    }
+
+    /** Desde cuándo puede volver a cortar su descanso para castigar a quien se cura. */
+    public long nextPunishMillis() {
+        return nextPunishMillis;
+    }
+
+    public void punishAgainAt(long millis) {
+        nextPunishMillis = millis;
+    }
+
     /** Los dos últimos, el más reciente al final. */
     public List<String> lastAttacks() {
         return lastAttacks;
@@ -195,6 +235,7 @@ public class ActiveMobState {
     /** Al entrar en una fase con {@code invulnerable}, nada le hace daño durante ese tiempo. */
     public void enterPhase(MobPhase phase) {
         invulnerableUntil = System.currentTimeMillis() + phase.invulnerableMillis();
+        learned.clear();
     }
 
     public boolean invulnerable() {

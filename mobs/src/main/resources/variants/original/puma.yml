@@ -3,6 +3,7 @@ original: true                  # criatura propia. Sale por spawn-rules/puma.yml
 entity: WOLF                    # la que le presta la IA, pero no es un lobo: no se doma
 family: puma
 display-name: "&6Puma"
+ai-profile: assassin
 conditions:
   nearby-blocks: [GRASS_BLOCK, COARSE_DIRT, STONE]
 stats:

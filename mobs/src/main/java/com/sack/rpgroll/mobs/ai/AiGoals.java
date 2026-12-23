@@ -4,6 +4,8 @@ import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
 
+import com.sack.rpgroll.mobs.ai.AiRules.Control;
+
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -15,6 +17,8 @@ import java.util.EnumSet;
 /**
  * Los dos objetivos que se añaden a la IA del juego. Solo están activos mientras el cerebro quiere algo distinto de lo que
  * haría la criatura sola; entonces el juego aparta los suyos que muevan, miren o elijan objetivo, y al soltarlos vuelven.
+ * A quien no hace caso de esos objetivos ({@link Control#WALK}) se le pide el camino directamente en cada decisión, y a quien
+ * solo se le puede decir a quién atacar ({@link Control#AIM}) no se le mueve.
  */
 final class AiGoals {
 
@@ -24,6 +28,7 @@ final class AiGoals {
     private static final int RETRY = 3;
 
     private final Mob mob;
+    private final Control control;
     /** A dónde ir ({@code null}, quieta), si {@link #steering}. */
     private Location goal;
     private double speed = 1;
@@ -34,8 +39,12 @@ final class AiGoals {
     private LivingEntity watched;
     private boolean holding;
 
-    AiGoals(Mob mob) {
+    AiGoals(Mob mob, Control control) {
         this.mob = mob;
+        this.control = control;
+        if (control != Control.FULL) {
+            return;
+        }
         Bukkit.getMobGoals().addGoal(mob, 1, new Steer());
         Bukkit.getMobGoals().addGoal(mob, 0, new Hold());
     }
@@ -43,6 +52,9 @@ final class AiGoals {
     void remove() {
         release();
         holding = false;
+        if (control != Control.FULL) {
+            return;
+        }
         Bukkit.getMobGoals().removeGoal(mob, MOVE);
         Bukkit.getMobGoals().removeGoal(mob, AIM);
     }
@@ -55,13 +67,22 @@ final class AiGoals {
     }
 
     void stay(LivingEntity look) {
+        if (control == Control.AIM) {
+            return;
+        }
         steering = true;
         goal = null;
         watched = look;
         mob.getPathfinder().stopPathfinding();
+        if (control == Control.WALK && look != null) {
+            mob.lookAt(look);
+        }
     }
 
     void go(Location to, double pace, LivingEntity look) {
+        if (control == Control.AIM) {
+            return;
+        }
         // Pedir otra ruta cuesta: si va casi al mismo sitio y sigue en camino, vale la que tiene.
         moved = steering && goal != null && goal.distanceSquared(to) < 0.6 && pace == speed && mob.getPathfinder().hasPath();
         steering = true;
@@ -69,6 +90,9 @@ final class AiGoals {
         wait = 0;
         speed = pace;
         watched = look;
+        if (control == Control.WALK && !moved) {
+            mob.getPathfinder().moveTo(goal, speed);
+        }
     }
 
     void hold(boolean hold) {

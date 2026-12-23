@@ -54,6 +54,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -644,6 +646,9 @@ class BundledContentTest {
         int checked = 0;
         for (MobDefinition mob : mobs()) {
             for (AttackDefinition attack : mob.attacks().list()) {
+                if (attack.animation() == null) {
+                    continue; // con el aspecto del juego: solo avisa la marca del suelo
+                }
                 double seconds = 0;
                 for (var animation : JsonParser.parseString(Files.readString(RESOURCES.resolve(
                         "models/" + mob.model().modelEngineId() + ".bbmodel"))).getAsJsonObject().getAsJsonArray("animations")) {
@@ -657,4 +662,44 @@ class BundledContentTest {
         }
         assertTrue(checked > 0);
     }
+
+    /** Un perfil mal escrito no avisa hasta que alguien mira la consola: la criatura pelearía como cualquiera. */
+    @Test
+    void everyAiProfileExistsAndCanBeUsed() throws Exception {
+        java.nio.file.Path root = java.nio.file.Path.of("src/main/resources");
+        java.util.Set<String> profiles = new java.util.HashSet<>();
+        try (var files = java.nio.file.Files.list(root.resolve("ai"))) {
+            files.map(file -> file.getFileName().toString().replace(".yml", "")).forEach(profiles::add);
+        }
+        java.util.List<String> bosses = new java.util.ArrayList<>();
+        int written = 0;
+        for (String folder : java.util.List.of("variants", "elites", "mobs")) {
+            try (var files = java.nio.file.Files.walk(root.resolve(folder))) {
+                for (java.nio.file.Path file : files.filter(f -> f.toString().endsWith(".yml")
+                        && !f.getFileName().toString().startsWith("_")).toList()) {
+                    var yaml = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file.toFile());
+                    String profile = yaml.getString("ai-profile", yaml.getString("ai.profile"));
+                    if (file.getParent().getFileName().toString().equals("bosses")) {
+                        assertNotNull(profile, file + " no dice cómo pelea");
+                        bosses.add(profile);
+                    }
+                    if (profile == null) {
+                        continue;
+                    }
+                    written++;
+                    assertTrue(profiles.contains(profile), file + ": " + profile);
+                    String type = yaml.getString("entity", yaml.getString("base-entity-type"));
+                    if (type != null) {
+                        assertNotEquals(com.sack.rpgroll.mobs.ai.AiRules.Control.NONE,
+                                com.sack.rpgroll.mobs.ai.AiRules.control(org.bukkit.entity.EntityType.valueOf(type),
+                                        folder.equals("mobs")), file + ": " + type + " no lo usaría");
+                    }
+                }
+            }
+        }
+        assertEquals(9, bosses.size());
+        assertTrue(new java.util.HashSet<>(bosses).size() >= 7, "cada jefe a su manera: " + bosses);
+        assertTrue(written >= 30, "solo " + written);
+    }
+
 }

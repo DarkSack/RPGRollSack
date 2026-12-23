@@ -1,0 +1,10 @@
+# Slimes: el juego los mueve a saltos; esto elige a quién atacan y les hace apartarse de las flechas. Cada número está explicado en brute.yml.
+id: slime
+style: CHARGE
+target:
+  weak: 0.5
+move:
+  dodge: 6s
+group:
+  alert: 12
+  protect: false

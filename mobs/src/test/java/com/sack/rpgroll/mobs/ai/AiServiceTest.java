@@ -288,6 +288,41 @@ class AiServiceTest {
     }
 
     @Test
+    void whoShootsFromAfarIsNotPushedCloser() {
+        own("ATTACK_PLAYERS");
+        when(definition.ai()).thenReturn(new AIBehaviorDef(List.of("ATTACK_PLAYERS"), 20, 0, 1, List.of(), null, null, 0,
+                "archer"));
+        when(player.getLocation()).thenAnswer(call -> new Location(world, 0, 64, 10));
+        arrives();
+        pass(3);
+        assertSame(player, service.target(mob));
+        assertTrue(service.holds(mob, player));
+        assertTrue(active(GoalType.MOVE), "sin arco, la IA del juego lo mandaría a pegar");
+        when(player.getLocation()).thenAnswer(call -> new Location(world, 0, 64, 18));
+        assertFalse(service.holds(mob, player), "de tan lejos sí se acerca");
+        when(player.getLocation()).thenAnswer(call -> new Location(world, 0, 64, 10));
+        when(mob.hasLineOfSight(any(org.bukkit.entity.Entity.class))).thenReturn(false);
+        assertFalse(service.holds(mob, player), "sin verlo también");
+    }
+
+    @Test
+    void aGuardGoesBackHome() {
+        AiService.guard(mob, new Location(world, 100, 64, 0), 20);
+        arrives();
+        pass(2);
+        assertEquals(Mind.Mode.RETURN, service.report(mob).orElseThrow().mode());
+    }
+
+    @Test
+    void reconsideredOnesStartAgain() {
+        arrives();
+        service.reconsider(mob);
+        assertFalse(service.leads(mob));
+        pass(1);
+        assertTrue(service.leads(mob));
+    }
+
+    @Test
     void turningItOffLetsGoOfEveryone() {
         arrives();
         assertTrue(service.leads(mob));

@@ -2,13 +2,18 @@
 # Una criatura de mobs/ elige la suya con ai.profile, y una variante con ai-profile; "none" la deja con la IA del juego.
 
 # El perfil de cada tipo cuando nadie escribe otro. Los que no están se quedan con la IA del juego.
-# No valen los que deciden por su cuenta: piglins, hoglins, warden, breeze, slimes, fantasmas, ghasts, blazes, vex…
+# Slimes, blazes, ghasts, fantasmas y vex se mueven solos: su perfil solo elige a quién atacan y si esquivan.
+# No valen los que deciden por su cuenta: piglins, hoglins, warden, breeze, shulkers, guardianes… Un piglin o un hoglin de
+# mobs/ sí la lleva, con ai.profile.
 types:
   brute: [ZOMBIE, HUSK, DROWNED, ZOMBIE_VILLAGER, VINDICATOR, RAVAGER, ZOMBIFIED_PIGLIN, SPIDER]
   pack: [WITHER_SKELETON, SILVERFISH, ENDERMITE]
   assassin: [CAVE_SPIDER]
   archer: [SKELETON, STRAY, BOGGED, PARCHED, PILLAGER, WITCH, ILLUSIONER]
   stalker: [CREEPER]
+  beast: [POLAR_BEAR]
+  flyer: [BLAZE, GHAST, PHANTOM, VEX]
+  slime: [SLIME, MAGMA_CUBE]
 
 # A cuáles se aplica la lista de arriba. Las de mobs/, las variantes y las élites la llevan siempre.
 apply:

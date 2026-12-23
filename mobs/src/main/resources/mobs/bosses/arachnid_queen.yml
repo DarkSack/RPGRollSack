@@ -30,6 +30,7 @@ weaknesses:
     extra-damage-percent: 25
 
 ai:
+  profile: skirmisher
   goals: [ATTACK_PLAYERS]
   aggro-range: 32
   flee-health-percent: 0
@@ -60,12 +61,13 @@ attacks:
       weight: 10
       cooldown: 9s
       range: 0-22
-      when: {unreachable: 4, far: 1.5}
+      when: {unreachable: 4, far: 1.5, kiting: 1.5}
       then: pounce      # furiosa, a veces salta a por quien ha atrapado
       shape: MARKS
       size: 2.2
       max-marks: 8
       scatter: 2
+      lead: 0.7
       warn: 1.3s
       particle: SNOWFLAKE
       sound: entity.evoker.prepare_attack
@@ -79,7 +81,7 @@ attacks:
       weight: 10
       cooldown: 8s
       range: 0-14
-      when: {far: 1.6, still: 2, healing: 2.5}
+      when: {far: 1.6, still: 2, healing: 2.5, kiting: 2}
       shape: LINE
       size: 14
       width: 3

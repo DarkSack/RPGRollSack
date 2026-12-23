@@ -34,6 +34,8 @@ public final class EliteRuntime implements Listener {
     private final SpawnCaps caps;
     private final BooleanSupplier enabled;
     private final Map<UUID, List<EliteDefinition>> loaded = new HashMap<>();
+    private java.util.function.Consumer<LivingEntity> changed = entity -> {
+    };
 
     /** @param caps aparte de los de las variantes: una criatura puede ser las dos cosas */
     public EliteRuntime(EliteManager elites, EliteApplier applier, SpawnCaps caps, BooleanSupplier enabled) {
@@ -48,6 +50,11 @@ public final class EliteRuntime implements Listener {
         return enabled.getAsBoolean();
     }
 
+    /** Avisa cuando un comando le cambia los modificadores. */
+    public void onChange(java.util.function.Consumer<LivingEntity> hook) {
+        changed = hook;
+    }
+
     /** Estos y no los que llevara; vacía, ninguno. Sin sorteo ni topes: es para el comando. */
     public void set(LivingEntity entity, List<EliteDefinition> chosen) {
         applier.strip(entity);
@@ -55,6 +62,7 @@ public final class EliteRuntime implements Listener {
             applier.apply(entity, chosen);
         }
         track(entity);
+        changed.accept(entity);
     }
 
     /** UUID de las élites cargadas (solo lectura). */

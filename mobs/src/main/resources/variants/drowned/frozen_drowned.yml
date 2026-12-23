@@ -2,6 +2,7 @@ id: frozen_drowned
 entity: DROWNED
 family: drowned
 display-name: "&bAhogado congelado"
+ai-profile: assassin
 conditions:
   biomes: ["minecraft:frozen_river", "minecraft:frozen_ocean", "minecraft:deep_frozen_ocean"]
 spawn:

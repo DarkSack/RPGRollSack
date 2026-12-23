@@ -60,7 +60,8 @@ public final class AttackParser {
                 yaml.getString("particle", "CRIT"), yaml.getString("sound"), yaml.getString("animation"),
                 actions.parseActions(yaml.getList("start")), actions.parseActions(yaml.getList("hit")),
                 actions.parseActions(yaml.getList("end")), when(yaml.getConfigurationSection("when")),
-                yaml.getString("then"), Math.clamp(yaml.getInt("scatter", 0), 0, MAX_SCATTER));
+                yaml.getString("then"), Math.clamp(yaml.getInt("scatter", 0), 0, MAX_SCATTER),
+                Math.clamp(yaml.getDouble("lead", 0), 0, 1));
     }
 
     private static Map<String, Double> when(ConfigurationSection yaml) {
@@ -117,6 +118,9 @@ public final class AttackParser {
             yaml.put("max-marks", attack.maxMarks());
             if (attack.scatter() > 0) {
                 yaml.put("scatter", attack.scatter());
+            }
+            if (attack.lead() > 0) {
+                yaml.put("lead", attack.lead());
             }
             yaml.put("warn", attack.warnTicks() * 50 + "ms");
             yaml.put("particle", attack.particle());

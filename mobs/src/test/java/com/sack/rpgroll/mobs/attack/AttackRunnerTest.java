@@ -365,6 +365,106 @@ class AttackRunnerTest {
         assertEquals(List.of("CAST_SPELL 1.5", "CAST_SPELL 3.0"), log);
     }
 
+    // ------------------------------------------------------------ Apuntar, recordar y castigar
+
+    /** Ana anda a 4 bloques por segundo hacia +z mientras el jefe descansa; dónde cae la marca. */
+    private Location markWhileWalking(double lead, double perTick) {
+        MobDefinition definition = definition(60_000, null, spell("s", Shape.CIRCLE, true, 0).lead(lead));
+        state.restUntil(1000);
+        for (int i = 0; i <= 20; i++) {
+            double z = i * perTick;
+            move(ana, 3, z);
+            run(definition, 1);
+        }
+        run(definition, 30);
+        return marks.getFirst();
+    }
+
+    @Test
+    void withoutLeadItAimsWhereSheIs() {
+        assertEquals(4, markWhileWalking(0, 0.2).getZ(), 1e-6);
+    }
+
+    @Test
+    void leadAimsWhereSheWillBe() {
+        // 24 ticks de aviso a 4 bloques por segundo son 4,8: a la mitad, 2,4.
+        assertEquals(4 + 2.4, markWhileWalking(0.5, 0.2).getZ(), 0.05);
+    }
+
+    @Test
+    void leadNeverGoesTooFar() {
+        assertEquals(4 + Tracker.FARTHEST, markWhileWalking(1, 0.2).getZ(), 0.05);
+    }
+
+    @Test
+    void aTeleportIsNotSpeed() {
+        Tracker tracker = new Tracker();
+        for (int i = 0; i <= 5; i++) {
+            move(ana, 3, i);
+            tracker.look(List.of(ana), i * 250L);
+        }
+        assertEquals(5 + 2, tracker.ahead(ana, 0.5).getZ(), 1e-6, "andando");
+        move(ana, 3, 15); // una perla: 10 bloques de golpe
+        tracker.look(List.of(ana), 1500);
+        assertEquals(15, tracker.ahead(ana, 0.5).getZ(), 1e-6, "aún no se sabe hacia dónde va");
+        move(ana, 3, 14);
+        tracker.look(List.of(ana), 1750);
+        assertEquals(14 - 2, tracker.ahead(ana, 0.5).getZ(), 1e-6, "y vuelve a aprender desde ahí");
+    }
+
+    @Test
+    void whatMissesComesLessAndWhatHitsMore() {
+        AttackDefinition slam = attack("slam", Shape.CIRCLE, false, 8);
+        run(definition(60_000, null, slam), 30);
+        assertEquals(1.15, state.learned("slam"), 1e-9);
+        for (int i = 0; i < 10; i++) {
+            state.learn("slam", false);
+        }
+        assertEquals(0.35, state.learned("slam"), 1e-9, "tiene un suelo");
+        state.restUntil(0);
+        long before = count("START");
+        run(definition(0, null, slam), 30);
+        assertTrue(count("START") > before, "si es el único que tiene, sigue saliendo");
+        state.enterPhase(combo(0));
+        assertEquals(1, state.learned("slam"), 1e-9, "cambia de fase: borrón y cuenta nueva");
+    }
+
+    @Test
+    void whatDoesNotHurtIsNotJudged() {
+        run(definition(60_000, null, spell("s", Shape.LINE, false, 0)), 30);
+        assertEquals(1, state.learned("s"), 1e-9);
+    }
+
+    @Test
+    void cutsItsRestToPunishHealingButNotAlways() {
+        org.bukkit.inventory.PlayerInventory inventory = mock(org.bukkit.inventory.PlayerInventory.class);
+        org.bukkit.inventory.ItemStack potion = mock(org.bukkit.inventory.ItemStack.class);
+        when(potion.getType()).thenReturn(org.bukkit.Material.POTION);
+        when(inventory.getItem(org.mockito.ArgumentMatchers.any(org.bukkit.inventory.EquipmentSlot.class))).thenReturn(potion);
+        when(ana.getInventory()).thenReturn(inventory);
+        when(ana.getHandRaised()).thenReturn(org.bukkit.inventory.EquipmentSlot.HAND);
+        AttackDefinition a = attack("grave", Shape.CIRCLE, true, 8);
+        AttackDefinition grave = new AttackDefinition("grave", 10, 0, 0, 16, a.shape(), true, 4, 2, 90, 2, 8, 24, "?",
+                null, null, a.start(), a.hit(), a.end(), Map.of("healing", 2.0), null, 0);
+        MobDefinition definition = definition(6000, null, grave);
+        state.restUntil(6000);
+        when(ana.isHandRaised()).thenReturn(true);
+        run(definition, 59);
+        assertEquals(0, count("START"), "la primera mitad del descanso se respeta");
+        run(definition, 10);
+        assertEquals(1, count("START"));
+        run(definition, 100);
+        assertEquals(1, count("START"), "acaba de castigarla");
+    }
+
+    @Test
+    void knowsWhoKeepsShootingFromAfar() {
+        assertEquals(0, state.farSince(true, 1000));
+        assertEquals(6000, state.farSince(true, 7000));
+        assertEquals(0, state.farSince(false, 8000));
+        assertEquals(0, state.farSince(true, 9000));
+    }
+
     @Test
     void punishesWhoStandsStill() {
         AttackDefinition a = attack("still", Shape.LINE, false, 8);

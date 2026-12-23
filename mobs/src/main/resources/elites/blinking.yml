@@ -1,6 +1,7 @@
 # Teletransportador: cada pocos segundos aparece cerca de su objetivo.
 id: blinking
 name: "&dTeletransportador"
+ai-profile: assassin
 weight: 10
 # El enderman ya lo hace; el resto vuela, nada o no se mueve.
 exclude-entities: [ENDERMAN, SHULKER, GHAST, PHANTOM, GUARDIAN, ELDER_GUARDIAN, DROWNED]

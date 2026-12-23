@@ -33,6 +33,7 @@ class BrainTest {
     private boolean ownSenses = true;
     private boolean ranged;
     private boolean arena;
+    private boolean hunting;
     private boolean attacking;
     private boolean controllable = true;
     private boolean moving = true;
@@ -516,11 +517,105 @@ class BrainTest {
         }
     }
 
+    // ------------------------------------------------------------ Salas, vueltas y esquivar
+
+    @Test
+    void inARoomItKnowsWhereTheyAreButKeepsItsWay() {
+        hunting = true;
+        players.add(player(ANA, 0, -9).visible(false).build());
+        assertEquals(ANA, decide("coward").target(), "detrás de un muro y a su espalda");
+        health = 0.2;
+        now += 500;
+        decide("coward");
+        assertEquals(Mode.FLEE, mind.mode(), "y el cobarde sigue huyendo");
+    }
+
+    @Test
+    void inARoomNobodyLeftIsNobody() {
+        hunting = true;
+        fightWithAna(6, "brute");
+        players.clear();
+        assertEquals(Act.NONE, decide("brute").act());
+        assertNull(mind.target());
+    }
+
+    @Test
+    void orbitsAtItsDistanceAndThenGoesIn() {
+        arena = true;
+        fightWithAna(4, "duelist");
+        Decision decision = decide("duelist");
+        assertEquals(Mode.CIRCLE, mind.mode());
+        for (Vec goal : decision.goals()) {
+            assertEquals(4, goal.flat(new Vec(0, 64, 4)), 0.01);
+        }
+        now += 2600;
+        assertEquals(Act.ATTACK, decide("duelist").act(), "entra");
+        now += 1500;
+        assertEquals(Act.ATTACK, decide("duelist").act(), "y se queda un momento");
+        now += 1000;
+        assertEquals(Act.MOVE, decide("duelist").act(), "y vuelve a girar");
+    }
+
+    @Test
+    void orbitGoesNearFirstAndTurnsBackIfStuck() {
+        arena = true;
+        fightWithAna(14, "duelist");
+        assertEquals(Act.ATTACK, decide("duelist").act(), "de lejos, se acerca");
+        players.set(0, player(ANA, 0, 4).build());
+        double before = decide("duelist").goals().getFirst().x();
+        moving = false;
+        now += 1000;
+        assertTrue(before * decide("duelist").goals().getFirst().x() < 0, "contra una pared, por el otro lado");
+    }
+
+    @Test
+    void orbitPunishesEating() {
+        arena = true;
+        fightWithAna(4, "duelist");
+        players.set(0, player(ANA, 0, 4).eating(true).build());
+        assertEquals(Act.ATTACK, decide("duelist").act());
+    }
+
+    @Test
+    void dodgesWhenAimedAtAndNotAllTheTime() {
+        fightWithAna(10, "assassin");
+        players.set(0, player(ANA, 0, 10).yaw(180).aiming(true).build());
+        Decision first = decide("assassin");
+        assertEquals(Act.DODGE, first.act());
+        assertEquals(ANA, first.target());
+        assertEquals(0, first.goals().getFirst().z(), 0.01, "a un lado, ni adelante ni atrás");
+        now += 500;
+        assertNotEquals(Act.DODGE, decide("assassin").act());
+        now += 5000;
+        Decision second = decide("assassin");
+        assertEquals(Act.DODGE, second.act());
+        assertTrue(first.goals().getFirst().x() * second.goals().getFirst().x() < 0, "no siempre al mismo lado");
+    }
+
+    @Test
+    void doesNotDodgeWhoLooksElsewhere() {
+        fightWithAna(10, "assassin");
+        players.set(0, player(ANA, 0, 10).yaw(0).aiming(true).build());
+        assertNotEquals(Act.DODGE, decide("assassin").act());
+    }
+
+    @Test
+    void theOneWhoHealsIsPreferredByWhoAsksForIt() {
+        arena = true;
+        players.add(player(ANA, 0, 6).build());
+        players.add(player(LUIS, 1, 8).eating(true).build());
+        assertEquals(LUIS, decide("predator").target());
+        mind = new Mind(self);
+        assertEquals(ANA, decide("juggernaut").target());
+    }
+
     // ------------------------------------------------------------ Bordes
 
     @Test
     void onTopOfEachOtherNothingIsNaN() {
-        for (String profile : List.of("brute", "archer", "pack", "assassin", "coward", "stalker", "boss")) {
+        for (String profile : List.of("brute", "archer", "pack", "assassin", "coward", "stalker", "boss", "duelist",
+                "warlord", "commander", "skirmisher", "juggernaut", "predator", "beast", "berserk", "bodyguard", "flyer",
+                "slime")) {
             mind = new Mind(self);
             players.clear();
             players.add(player(ANA, 0, 0).yaw(180).blocking(true).aiming(true).build());
@@ -564,7 +659,7 @@ class BrainTest {
 
     private Decision decide(String profile) {
         return Brain.decide(profile(profile), mind, new Situation(self, 0, health, 16, ranged, ownSenses, controllable,
-                attacking, arena, moving, blocked, vanilla, List.copyOf(players), List.copyOf(allies),
+                attacking, arena, hunting, moving, blocked, vanilla, List.copyOf(players), List.copyOf(allies),
                 List.copyOf(blasts)), now, () -> 0.3);
     }
 

@@ -30,6 +30,7 @@ weaknesses:
     extra-damage-percent: 25
 
 ai:
+  profile: predator
   goals: [ATTACK_PLAYERS]
   aggro-range: 36
   flee-health-percent: 0
@@ -47,6 +48,7 @@ attacks:
       shape: MARKS
       size: 3
       max-marks: 8
+      lead: 0.5
       warn: 1.2s
       particle: WITCH
       sound: block.beacon.power_select
@@ -94,6 +96,7 @@ attacks:
       shape: LINE
       size: 20
       width: 2.4
+      lead: 0.6
       warn: 1.2s
       particle: WITCH
       sound: entity.warden.sonic_charge
@@ -108,7 +111,7 @@ attacks:
       weight: 8
       cooldown: 11s
       range: 0-22
-      when: {unreachable: 4, far: 2, healing: 2}
+      when: {unreachable: 4, far: 2, healing: 2, kiting: 2}
       shape: CIRCLE
       at: TARGET
       size: 4
@@ -131,6 +134,7 @@ attacks:
       size: 3
       max-marks: 8
       scatter: 3
+      lead: 0.5
       warn: 1.2s
       particle: WITCH
       sound: block.beacon.power_select

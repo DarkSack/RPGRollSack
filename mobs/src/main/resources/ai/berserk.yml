@@ -1,0 +1,15 @@
+# Furioso: ni espera turno, ni rodea, ni se aparta de una explosión. Cada número está explicado en brute.yml.
+id: berserk
+style: CHARGE
+target:
+  damage: 1.5
+  stick: 6s
+move:
+  speed: 1.1
+  flank-shield: false
+  zigzag: false
+group:
+  protect: false
+stuck:
+  after: 6s
+avoid-blasts: false

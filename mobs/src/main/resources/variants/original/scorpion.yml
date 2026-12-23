@@ -3,6 +3,7 @@ original: true                  # criatura propia. Sale por spawn-rules/scorpion
 entity: SILVERFISH              # la que le presta la IA, pero no es una lepisma: no se mete en la piedra
 family: scorpion
 display-name: "&eEscorpión"
+ai-profile: assassin
 conditions:
   hour: 19-5
   nearby-blocks: [SAND, RED_SAND, TERRACOTTA]

@@ -23,6 +23,8 @@ public record Decision(Act act, UUID target, List<Vec> goals, double speed, bool
         STAY,
         /** Saltar hacia {@code target}. */
         LEAP,
+        /** Saltar a uno de {@code goals} para que no le den. */
+        DODGE,
         /** Ir a donde {@code target} no la vea, o quedarse si ya no la ve. */
         COVER
     }
@@ -35,6 +37,10 @@ public record Decision(Act act, UUID target, List<Vec> goals, double speed, bool
 
     static Decision move(UUID target, List<Vec> goals, double speed) {
         return new Decision(Act.MOVE, target, goals, speed, true);
+    }
+
+    static Decision dodge(UUID target, List<Vec> sides) {
+        return new Decision(Act.DODGE, target, sides, 1, true);
     }
 
     /** Hacia un sitio, sin atacar a nadie; el juego puede volver a ver a alguien por el camino. */
