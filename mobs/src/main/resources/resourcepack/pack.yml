@@ -1,0 +1,8 @@
+# Fondo del menú /altares de RPGRoll-Mobs, generado con tools/mobs/menus.py.
+id: rpgroll-mobs
+name: rpgroll-mobs
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_mobs
+priority: 25
+description: 'Menú de altares de RPGRoll-Mobs'

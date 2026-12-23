@@ -156,8 +156,9 @@ public class QuarryService {
                 }
             }
             for (Unlock unlock : Unlock.values()) {
-                if (from.unlocked(unlock)) {
-                    pdc.set(new NamespacedKey(plugin, "quarry-" + unlock.id()), PersistentDataType.BYTE, (byte) 1);
+                Byte saved = from.saved(unlock);
+                if (saved != null) {
+                    pdc.set(new NamespacedKey(plugin, "quarry-" + unlock.id()), PersistentDataType.BYTE, saved);
                     lore.add(lang.component("quarry.item_unlock", "upgrade", lang.raw("quarry.unlock." + unlock.id())));
                 }
             }
@@ -186,9 +187,7 @@ public class QuarryService {
             }
         }
         for (Unlock unlock : Unlock.values()) {
-            if (pdc.has(new NamespacedKey(plugin, "quarry-" + unlock.id()), PersistentDataType.BYTE)) {
-                quarry.unlock(unlock, true);
-            }
+            quarry.restore(unlock, pdc.get(new NamespacedKey(plugin, "quarry-" + unlock.id()), PersistentDataType.BYTE));
         }
     }
 

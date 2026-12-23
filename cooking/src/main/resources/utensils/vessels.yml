@@ -1,0 +1,37 @@
+# Recipientes: una receta gasta uno por unidad que sale, y vuelve al comerla o usarla.
+
+jar:
+  kind: vessel
+  name: {es: "Tarro", en: "Jar", pt_BR: "Pote"}
+  fallback: GLASS_BOTTLE
+  craft:
+    shape: ["L", "G", "G"]
+    keys: {L: "minecraft:oak_slab", G: "minecraft:glass"}
+    amount: 4
+
+plate:
+  kind: vessel
+  name: {es: "Plato", en: "Plate", pt_BR: "Prato"}
+  fallback: BOWL
+  craft:
+    shape: ["BBB"]
+    keys: {B: "minecraft:brick"}
+    amount: 4
+
+cup:
+  kind: vessel
+  name: {es: "Taza", en: "Cup", pt_BR: "Xícara"}
+  fallback: FLOWER_POT
+  craft:
+    shape: ["B B", " B "]
+    keys: {B: "minecraft:clay_ball"}
+    amount: 4
+
+glass:
+  kind: vessel
+  name: {es: "Vaso", en: "Glass", pt_BR: "Copo"}
+  fallback: GLASS_BOTTLE
+  craft:
+    shape: ["G G", "G G"]
+    keys: {G: "minecraft:glass_pane"}
+    amount: 4

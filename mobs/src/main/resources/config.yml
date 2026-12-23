@@ -107,6 +107,8 @@ random-size:
 # Vacío = menús de cofre normales. En Sackito: "sackito:menus".
 menus:
   pack: ""
+  # Fondo de /altares, que va en el jar: auto lo usa si está SackResourcePack (aplica con /srp publish); "" lo apaga.
+  altars-pack: auto
 
 # Vanilla Overhaul: variantes regionales de las criaturas vanilla.
 # Viven en variants/, behaviors/, loot-tables/ y spawn-rules/ de esta carpeta; los tipos que
@@ -137,6 +139,13 @@ overhaul:
   # Hacen falta las rarezas de arriba. Al ACTUALIZAR se escribe false. Al apagarlo y recargar los pierden, pero siguen
   # siendo raros.
   elites: true
+  # true: los altares de encounters/ invocan a su jefe. Al ACTUALIZAR se escribe false. Apagado, un altar es solo un
+  # bloque. Los ataques de un jefe no dependen de esto: son parte de su archivo.
+  bosses: true
+  # true: las criaturas pelean según su perfil de ai/: buscan, rodean, se turnan, esquivan y huyen, cada una a su manera.
+  # Son más difíciles con la misma vida y el mismo daño. Al ACTUALIZAR se escribe false. Qué criaturas y qué perfil
+  # lleva cada una, en ai/_rules.yml.
+  ai: true
   # true: los hostiles tienen más (o menos) vida y daño según la dimensión, la región y el nivel de personaje de quien
   # esté cerca: difficulty.yml. Viene apagada también en una instalación nueva.
   difficulty: false

@@ -2,6 +2,7 @@ package com.sack.rpgroll.mobs.core;
 
 import com.sack.rpgroll.common.content.ContentParser;
 import com.sack.rpgroll.common.reskin.EntityReskin;
+import com.sack.rpgroll.mobs.attack.AttackParser;
 import com.sack.rpgroll.util.DurationParser;
 
 import org.bukkit.configuration.ConfigurationSection;
@@ -58,7 +59,7 @@ public class MobParser implements ContentParser<MobDefinition> {
 
         return new MobDefinition(id, category, displayName, nameColor, level, rarityId, tags, description, model,
                 stats, resistances, weaknesses, ai, skills, triggers, phases, loot, bossBar, dialogues, spawnRules,
-                customData);
+                customData, AttackParser.parse(config.getConfigurationSection("attacks")));
     }
 
     // ============ Helpers genéricos ============
@@ -225,10 +226,12 @@ public class MobParser implements ContentParser<MobDefinition> {
         List<String> patrolPoints = section.getStringList("patrol-points");
         String guardRegionId = section.getString("guard-region");
         Boolean melee = section.isSet("melee") ? section.getBoolean("melee") : null;
+        String profile = section.getString("profile");
         long meleeCooldown = DurationParser.parseMillis(section.getString("melee-cooldown", ""));
 
         return new AIBehaviorDef(goals, aggroRange, fleeHealthPercent, moveSpeed, patrolPoints, guardRegionId,
-                melee, meleeCooldown);
+                melee, meleeCooldown,
+                profile == null || profile.isBlank() ? null : profile.trim().toLowerCase(java.util.Locale.ROOT));
     }
 
     // ============ Skills / Triggers / Actions ============
@@ -374,8 +377,26 @@ public class MobParser implements ContentParser<MobDefinition> {
             String dialogueLine = map.get("dialogue") != null ? map.get("dialogue").toString() : null;
             String particleEffect = map.get("particle") != null ? map.get("particle").toString() : null;
 
+            Long attackEvery = null;
+            Map<String, Double> attackWeights = new HashMap<>();
+            if (map.get("attacks") instanceof Map<?, ?> attacks) {
+                for (var attack : attacks.entrySet()) {
+                    if (attack.getKey().toString().equals("every")) {
+                        long every = AttackParser.millis(String.valueOf(attack.getValue()), -1);
+                        attackEvery = every < 0 ? null : every;
+                    } else if (attack.getValue() instanceof Number weight) {
+                        attackWeights.put(attack.getKey().toString(), weight.doubleValue());
+                    }
+                }
+            }
+            long invulnerable = map.get("invulnerable") != null
+                    ? AttackParser.millis(map.get("invulnerable").toString(), 0) : 0;
+
             phases.add(new MobPhase(id, threshold, statMultipliers, phaseSkills, bossBarColor, bossBarTitle,
-                    dialogueLine, particleEffect));
+                    dialogueLine, particleEffect, attackEvery, attackWeights, invulnerable,
+                    map.get("combo") instanceof Number chance ? Math.clamp(chance.doubleValue(), 0, 1) : 0,
+                    AttackParser.millis(map.get("combo-rest") == null ? null : map.get("combo-rest").toString(),
+                            MobPhase.DEFAULT_COMBO_REST)));
         }
 
         return phases;

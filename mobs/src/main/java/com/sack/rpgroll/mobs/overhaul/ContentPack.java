@@ -14,7 +14,7 @@ public final class ContentPack {
 
     /** Carpetas de contenido: las mismas en un jar y en {@code plugins/RPGRoll-Mobs/}. */
     public static final List<String> FOLDERS = List.of("mobs", "regions", "variants", "behaviors", "traits",
-            "loot-tables", "spawn-rules", "models", "elites");
+            "loot-tables", "spawn-rules", "models", "elites", "encounters", "ai");
 
     private ContentPack() {
     }

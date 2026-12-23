@@ -1,0 +1,53 @@
+# Bruto: va de frente. Aquí está explicado cada número; los demás archivos solo escriben lo que cambian.
+# Para una forma de pelear nueva, copia este archivo con otro id.
+id: brute
+
+# CHARGE de frente · KEEP a distancia · FLANK por la espalda, pega y se aparta · STALK se acerca por donde no miran
+style: CHARGE
+
+# Vista y oído. Solo cuentan en las criaturas de mobs/: las variantes y las vanilla ven como en Minecraft.
+senses:
+  sight: 0          # bloques; 0 = el aggro-range de la criatura
+  fov: 160          # grados que abarca su vista; de cerca (3 bloques) nota a cualquiera
+  hearing: 12       # oye a esta distancia a quien corre, pega, rompe o come; agachado no se oye
+  notice: 0.4s      # lo que tarda en reaccionar al verte
+  memory: 10s       # lo que te busca cuando te pierde (en todas)
+
+# Cuánto pesa cada cosa al elegir a quién atacar.
+target:
+  distance: 1       # estar cerca
+  damage: 1         # haberle hecho daño hace poco
+  weak: 0           # tener poca vida
+  stick: 4s         # no cambia de objetivo antes de este tiempo
+
+move:
+  speed: 1.0
+  retreat-speed: 1.1
+  min: 0            # solo en KEEP: más cerca que esto, retrocede
+  circle: 4.5       # a qué distancia rodea mientras espera su turno
+  flank-shield: true  # rodea a quien se cubre con el escudo
+  zigzag: true      # se acerca en zigzag a quien le apunta
+  rest: 1.5s        # solo en FLANK: lo que se aparta tras acertar
+  patience: 5s      # lo que intenta rodear antes de ir de frente
+
+group:
+  alert: 16         # avisa a los suyos hasta esta distancia; 0 = no avisa
+  attackers: 0      # cuántos atacan a la vez al mismo jugador; 0 = todos
+  turn: 3s          # cada cuánto se turnan
+  protect: true     # se planta delante de un tirador herido
+
+flee:
+  health: 0         # huye por debajo de este % de vida; 0 = nunca
+  for: 6s
+  times: 1          # veces que huye en toda su vida
+
+# Cuando no puede llegar hasta ti (una torre, un foso).
+stuck:
+  after: 4s
+  leap: 3           # si estás hasta esta altura, salta; 0 = no
+  cover: true       # y si no, se pone donde no la veas
+
+home:
+  radius: 0         # vuelve si se aleja tanto de donde apareció; 0 = no tiene zona
+
+avoid-blasts: true  # se aparta de un creeper encendido o de la TNT

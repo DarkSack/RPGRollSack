@@ -28,10 +28,11 @@ import java.util.Map;
 /** Qué hace el efecto mientras está activo — cada componente dispara en su propio {@link EffectTriggerType}. */
 public class EffectComponentsEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 54;
-    private static final int LIST_SLOTS = 45;
-    private static final int ADD_SLOT = 49;
-    private static final int BACK_SLOT = 53;
+    static final String ID = "components";
+    static final int SIZE = 54;
+    static final int LIST_SLOTS = 45;
+    static final int ADD_SLOT = 49;
+    static final int BACK_SLOT = 53;
 
     private final EffectManager effectManager;
     private final ChatPromptManager chatPromptManager;
@@ -41,7 +42,8 @@ public class EffectComponentsEditorGUI extends InventoryGUI {
 
     public EffectComponentsEditorGUI(Player player, EffectDefinition effect, EffectManager effectManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.components.title", "id", effect.id()), NamedTextColor.GOLD), SIZE);
+        super(player, EffectsMenus.title(ID, ComponentUtils.parseWithDefault(
+                chatPromptManager.lang().raw("gui.components.title", "id", effect.id()), NamedTextColor.GOLD)), SIZE);
         this.current = effect;
         this.effectManager = effectManager;
         this.chatPromptManager = chatPromptManager;
@@ -64,7 +66,7 @@ public class EffectComponentsEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, EffectsMenus.filler());
         }
 
         List<EffectComponent> components = current.components();
@@ -81,15 +83,15 @@ public class EffectComponentsEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, EffectsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.components.add"))
                 .setLore(lang.component("gui.components.add_hint1"),
                         lang.component("gui.components.add_hint2"),
                         lang.component("gui.components.add_hint3"),
                         lang.component("gui.components.add_hint4", "types", typeList()))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back_button")));
+        setItem(BACK_SLOT, EffectsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back_button"))));
     }
 
     private Material iconFor(EffectComponentType type) {

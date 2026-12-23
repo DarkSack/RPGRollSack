@@ -1,6 +1,7 @@
 package com.sack.rpgroll.mobs.core;
 
 import com.sack.rpgroll.common.content.RPGContent;
+import com.sack.rpgroll.mobs.attack.AttackSet;
 
 import java.util.Comparator;
 import java.util.List;
@@ -36,7 +37,20 @@ public record MobDefinition(
         MobBossBarDef bossBar,
         List<MobDialogueLine> dialogues,
         SpawnRules spawnRules,
-        Map<String, String> customData) implements RPGContent {
+        Map<String, String> customData,
+        AttackSet attacks) implements RPGContent {
+
+    /** Sin ataques con aviso. */
+    public MobDefinition(String id, MobCategory category, String displayName, String nameColor, int level,
+            String rarityId, List<String> tags, String description, MobModel model, Map<String, Double> stats,
+            Map<String, Double> resistances, List<MobWeakness> weaknesses, AIBehaviorDef ai, List<MobSkill> skills,
+            Map<MobTrigger, List<MobAction>> triggers, List<MobPhase> phases, List<MobLootEntry> loot,
+            MobBossBarDef bossBar, List<MobDialogueLine> dialogues, SpawnRules spawnRules,
+            Map<String, String> customData) {
+        this(id, category, displayName, nameColor, level, rarityId, tags, description, model, stats, resistances,
+                weaknesses, ai, skills, triggers, phases, loot, bossBar, dialogues, spawnRules, customData,
+                AttackSet.EMPTY);
+    }
 
     public MobDefinition {
         Objects.requireNonNull(id, "id no puede ser null");
@@ -64,6 +78,7 @@ public record MobDefinition(
         dialogues = dialogues == null ? List.of() : List.copyOf(dialogues);
         spawnRules = spawnRules == null ? SpawnRules.none() : spawnRules;
         customData = customData == null ? Map.of() : Map.copyOf(customData);
+        attacks = attacks == null ? AttackSet.EMPTY : attacks;
     }
 
     public List<MobAction> actionsFor(MobTrigger trigger) {

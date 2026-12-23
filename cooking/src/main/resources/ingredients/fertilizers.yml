@@ -1,0 +1,37 @@
+# Compost y abonos: se usan con un clic sobre un cultivo.
+
+compost:
+  kind: fertilizer
+  name: {es: "Compost", en: "Compost", pt_BR: "Composto"}
+  fallback: COARSE_DIRT
+  recipe:
+    station: fermenter
+    ingredients:
+      - {tag: compostable, amount: 4}
+      - {item: "minecraft:dirt"}
+    amount: 2
+    duration_ticks: 4800
+
+growth_fertilizer:
+  kind: fertilizer
+  name: {es: "Abono de crecimiento", en: "Growth Fertilizer", pt_BR: "Adubo de Crescimento"}
+  fallback: LIME_DYE
+  recipe:
+    station: mortar
+    ingredients:
+      - {item: "rpgcooking:compost"}
+      - {item: "minecraft:bone_meal", amount: 2}
+    amount: 2
+    duration_ticks: 100
+
+yield_fertilizer:
+  kind: fertilizer
+  name: {es: "Abono de rendimiento", en: "Yield Fertilizer", pt_BR: "Adubo de Rendimento"}
+  fallback: ORANGE_DYE
+  recipe:
+    station: mortar
+    ingredients:
+      - {item: "rpgcooking:compost"}
+      - {item: "minecraft:dried_kelp", amount: 2}
+    amount: 2
+    duration_ticks: 100

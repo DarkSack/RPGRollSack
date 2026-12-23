@@ -1,0 +1,15 @@
+beef_stew:
+  name: {es: "Guiso de carne", en: "Beef Stew", pt_BR: "Ensopado de Carne"}
+  fallback: RABBIT_STEW
+  vessel: "minecraft:bowl"
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:beef_fillet", amount: 2}
+      - {item: "rpgcooking:beef_stock"}
+      - {item: "minecraft:potato"}
+      - {item: "minecraft:carrot"}
+      - {item: "rpgcooking:tomato_paste"}
+    amount: 3
+    duration_ticks: 600
+    utensil: ladle

@@ -133,7 +133,8 @@ public class VariantParser implements ContentParser<VariantDefinition> {
                 model == null ? Set.of() : Set.copyOf(model.getStringList("wool-bones")),
                 config.getBoolean("original"), Set.copyOf(lower(config.getStringList("remove-goals"))),
                 Set.copyOf(lower(config.getStringList("last-goals"))),
-                VariantSounds.from(config.getConfigurationSection("sounds")));
+                VariantSounds.from(config.getConfigurationSection("sounds")),
+                config.isString("ai-profile") ? config.getString("ai-profile").trim().toLowerCase(Locale.ROOT) : null);
     }
 
     private static Set<Forbid> forbid(YamlConfiguration config, String key, List<String> warnings) {

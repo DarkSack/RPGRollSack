@@ -43,6 +43,7 @@ include(
     "utilities-machines",
     "combat",
     "traders",
+    "cooking",
 
     // Herramienta de escritorio para los compradores, no un plugin.
     "packinstaller"

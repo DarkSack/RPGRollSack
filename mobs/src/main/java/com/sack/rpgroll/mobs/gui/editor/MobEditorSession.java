@@ -98,7 +98,7 @@ public class MobEditorSession {
         return new MobDefinition(
                 original.id(), category, displayName, nameColor, level, rarityId, tags, description, model,
                 stats, resistances, weaknesses, ai, skills, triggers, phases, loot, bossBar, dialogues,
-                spawnRules, customData);
+                spawnRules, customData, original.attacks());
     }
 
     public void save() throws IOException {

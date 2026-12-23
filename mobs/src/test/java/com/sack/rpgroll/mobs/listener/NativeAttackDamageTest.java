@@ -58,9 +58,13 @@ class NativeAttackDamageTest {
     }
 
     private void define(String stats) {
+        define(stats, "");
+    }
+
+    private void define(String stats, String ai) {
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.loadFromString("id: jotunn\nbase-entity-type: HUSK\nstats: {" + stats + "}\n");
+            yaml.loadFromString("id: jotunn\nbase-entity-type: HUSK\nstats: {" + stats + "}\nai: {" + ai + "}\n");
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }
@@ -87,6 +91,20 @@ class NativeAttackDamageTest {
     void meleeUsesDefinitionDamage() {
         define("damage: 38");
         verify(hit(mob, DamageCause.ENTITY_ATTACK, Villager.class)).setDamage(eq(38.0, 1e-9));
+    }
+
+    @Test
+    void meleeCooldownHoldsBackTheNativeBite() {
+        define("damage: 38", "melee-cooldown: 2s");
+        verify(hit(mob, DamageCause.ENTITY_ATTACK, Villager.class), never()).setCancelled(true);
+        verify(hit(mob, DamageCause.ENTITY_ATTACK, Villager.class)).setCancelled(true);
+    }
+
+    @Test
+    void withoutMeleeCooldownVanillaKeepsItsPace() {
+        define("damage: 38");
+        hit(mob, DamageCause.ENTITY_ATTACK, Villager.class);
+        verify(hit(mob, DamageCause.ENTITY_ATTACK, Villager.class), never()).setCancelled(true);
     }
 
     @Test

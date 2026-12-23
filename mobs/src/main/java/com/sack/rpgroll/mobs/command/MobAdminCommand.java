@@ -40,12 +40,15 @@ import java.util.UUID;
  * /mobadmin editor &lt;id&gt;  — abre el editor directo de un mob (GUI)
  * /mobadmin variants [familia] — variantes del overhaul
  * /mobadmin overhaul validate|rules|here|elites|elite|set|event
+ * /mobadmin encounter list|start &lt;id&gt;|stop — peleas de altar
  * /mobadmin perf           — rendimiento del overhaul
  */
 public class MobAdminCommand implements CommandExecutor, TabCompleter {
 
+    private com.sack.rpgroll.mobs.ai.AiCommand ai;
+
     private static final List<String> SUBCOMMANDS = List.of("spawn", "list", "info", "reload", "killall", "create",
-            "browser", "editor", "variants", "overhaul", "perf");
+            "browser", "editor", "variants", "overhaul", "perf", "encounter", "ai");
 
     private static final String PERMISSION = "rpgrollmobs.admin.*";
 
@@ -56,6 +59,7 @@ public class MobAdminCommand implements CommandExecutor, TabCompleter {
     private final Plugin plugin;
     private final LangManager lang;
     private OverhaulCommand overhaul;
+    private com.sack.rpgroll.mobs.encounter.AltarsCommand encounters;
 
     public MobAdminCommand(MobManager mobManager, MobEngine engine, MobStatRegistry statRegistry,
             ChatPromptManager chatPromptManager, Plugin plugin) {
@@ -65,6 +69,10 @@ public class MobAdminCommand implements CommandExecutor, TabCompleter {
         this.chatPromptManager = chatPromptManager;
         this.plugin = plugin;
         this.lang = chatPromptManager.lang();
+    }
+
+    public void encounters(com.sack.rpgroll.mobs.encounter.AltarsCommand encounters) {
+        this.encounters = encounters;
     }
 
     /** El overhaul se monta después del comando; sin él, sus subcomandos muestran el uso. */
@@ -108,6 +116,20 @@ public class MobAdminCommand implements CommandExecutor, TabCompleter {
                     sendUsage(sender);
                 }
             }
+            case "encounter" -> {
+                if (encounters != null) {
+                    encounters.admin(sender, args);
+                } else {
+                    sendUsage(sender);
+                }
+            }
+            case "ai" -> {
+                if (ai != null) {
+                    ai.show(sender);
+                } else {
+                    sendUsage(sender);
+                }
+            }
             case "perf" -> {
                 if (overhaul != null) {
                     overhaul.perf(sender);
@@ -119,6 +141,11 @@ public class MobAdminCommand implements CommandExecutor, TabCompleter {
         }
 
         return true;
+    }
+
+    /** Con {@code overhaul.enabled}. */
+    public void ai(com.sack.rpgroll.mobs.ai.AiCommand ai) {
+        this.ai = ai;
     }
 
     private void sendUsage(CommandSender sender) {
@@ -236,6 +263,9 @@ public class MobAdminCommand implements CommandExecutor, TabCompleter {
             mobs.reloadOverhaul();
         }
         mobManager.reload();
+        if (plugin instanceof com.sack.rpgroll.mobs.MobsPlugin mobs) {
+            mobs.reloadEncounters();
+        }
         lang.reload(plugin.getConfig().getString("language", "es"));
         lang.send(sender, "command.reload_success", "count", mobManager.count());
     }
@@ -312,6 +342,10 @@ public class MobAdminCommand implements CommandExecutor, TabCompleter {
 
         if (sub.equals("overhaul")) {
             return overhaul == null ? List.of() : overhaul.tabComplete(args);
+        }
+
+        if (sub.equals("encounter")) {
+            return encounters == null ? List.of() : encounters.tabComplete(args);
         }
 
         if (args.length == 2) {

@@ -1,0 +1,10 @@
+toast:
+  name: {es: "Tostada", en: "Toast", pt_BR: "Torrada"}
+  fallback: BREAD
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "rpgcooking:bread_slice", amount: 2}
+    amount: 2
+    duration_ticks: 240
+    utensil: spatula

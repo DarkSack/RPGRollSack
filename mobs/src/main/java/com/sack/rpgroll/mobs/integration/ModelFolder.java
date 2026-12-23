@@ -25,6 +25,19 @@ public final class ModelFolder {
      *
      * @return cuántos modelos se han escrito
      */
+    /** Las animaciones de ese modelo de {@code models/}, o {@code null} si no está ahí o no se puede leer. */
+    public static java.util.Set<String> animations(Path models, String id) {
+        try {
+            java.util.Set<String> names = new java.util.HashSet<>();
+            com.google.gson.JsonParser.parseString(Files.readString(models.resolve(id + ".bbmodel"))).getAsJsonObject()
+                    .getAsJsonArray("animations")
+                    .forEach(animation -> names.add(animation.getAsJsonObject().get("name").getAsString()));
+            return names;
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
     public static int sync(Path models, Path plugins) throws IOException {
 
         if (!Files.isDirectory(models) || !fmmInstalled(plugins)) {

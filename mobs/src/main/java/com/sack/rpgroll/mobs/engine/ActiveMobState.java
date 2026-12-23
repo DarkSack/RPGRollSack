@@ -1,5 +1,6 @@
 package com.sack.rpgroll.mobs.engine;
 
+import com.sack.rpgroll.mobs.core.MobPhase;
 import com.sack.rpgroll.mobs.core.MobSkill;
 
 import java.util.ArrayList;
@@ -28,6 +29,16 @@ public class ActiveMobState {
     private long lastPeriodicMillis = 0;
     private long lastMeleeMillis = 0;
     private Map<String, Double> statMultipliers = Map.of();
+    private boolean attacking;
+    private boolean fighting;
+    private String followUp;
+    private org.bukkit.Location stillAt;
+    private long stillFrom;
+    private Set<UUID> winners;
+    private long nextAttackMillis;
+    private long invulnerableUntil;
+    private List<String> lastAttacks = List.of();
+    private final Map<String, Long> attackReady = new HashMap<>();
 
     private final Map<UUID, Double> damageContribution = new HashMap<>();
     private final Map<String, Long> skillCooldowns = new HashMap<>();
@@ -109,6 +120,85 @@ public class ActiveMobState {
 
     public void setStatMultipliers(Map<String, Double> statMultipliers) {
         this.statMultipliers = statMultipliers == null ? Map.of() : Map.copyOf(statMultipliers);
+    }
+
+    /** Los que cobran; {@code null} = el reparto de siempre (quien lo mató y quien le hizo daño). */
+    public Set<UUID> winners() {
+        return winners;
+    }
+
+    public void winners(Set<UUID> winners) {
+        this.winners = Set.copyOf(winners);
+    }
+
+    /** Tenía a quién atacar en la última pasada: al dejar de tenerlo, salta {@code LOSE_TARGET}. */
+    public boolean fighting() {
+        return fighting;
+    }
+
+    public void fighting(boolean fighting) {
+        this.fighting = fighting;
+    }
+
+    /** Está avisando un ataque. */
+    public boolean attacking() {
+        return attacking;
+    }
+
+    public void attacking(boolean attacking) {
+        this.attacking = attacking;
+    }
+
+    /** Empieza ese ataque, que no vuelve a salir hasta {@code readyMillis}. */
+    public void attackStarted(String id, long readyMillis) {
+        attacking = true;
+        attackReady.put(id, readyMillis);
+        lastAttacks = lastAttacks.isEmpty() ? List.of(id) : List.of(lastAttacks.getLast(), id);
+    }
+
+    public long attackReadyMillis(String id) {
+        return attackReady.getOrDefault(id, 0L);
+    }
+
+    /** El ataque que encadena con el que acaba de dar, o {@code null}. */
+    public String followUp() {
+        return followUp;
+    }
+
+    public void followUp(String id) {
+        followUp = id;
+    }
+
+    /** Milisegundos que lleva su objetivo sin apartarse de donde está. */
+    public long stillSince(org.bukkit.Location at, long now) {
+        if (stillAt == null || !java.util.Objects.equals(stillAt.getWorld(), at.getWorld())
+                || stillAt.distanceSquared(at) > 1.5 * 1.5) {
+            stillAt = at.clone();
+            stillFrom = now;
+        }
+        return now - stillFrom;
+    }
+
+    /** Los dos últimos, el más reciente al final. */
+    public List<String> lastAttacks() {
+        return lastAttacks;
+    }
+
+    public long nextAttackMillis() {
+        return nextAttackMillis;
+    }
+
+    public void restUntil(long millis) {
+        nextAttackMillis = millis;
+    }
+
+    /** Al entrar en una fase con {@code invulnerable}, nada le hace daño durante ese tiempo. */
+    public void enterPhase(MobPhase phase) {
+        invulnerableUntil = System.currentTimeMillis() + phase.invulnerableMillis();
+    }
+
+    public boolean invulnerable() {
+        return System.currentTimeMillis() < invulnerableUntil;
     }
 
     public long lastMeleeMillis() {

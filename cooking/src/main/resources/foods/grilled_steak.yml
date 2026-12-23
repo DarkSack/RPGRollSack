@@ -1,0 +1,13 @@
+grilled_steak:
+  name: {es: "Filete asado", en: "Grilled Steak", pt_BR: "Filé Grelhado"}
+  fallback: COOKED_BEEF
+  vessel: "rpgcooking:plate"
+  recipe:
+    station: grill
+    ingredients:
+      - {item: "rpgcooking:beef_fillet", amount: 2}
+      - {item: "rpgcooking:butter"}
+      - {item: "rpgcooking:ground_pepper"}
+      - {item: "rpgcooking:salt"}
+    amount: 1
+    duration_ticks: 300

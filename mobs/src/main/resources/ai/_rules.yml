@@ -1,0 +1,26 @@
+# Qué forma de pelear (los otros archivos de esta carpeta) lleva cada criatura. Se enciende con overhaul.ai en config.yml.
+# Una criatura de mobs/ elige la suya con ai.profile, y una variante con ai-profile; "none" la deja con la IA del juego.
+
+# El perfil de cada tipo cuando nadie escribe otro. Los que no están se quedan con la IA del juego.
+# No valen los que deciden por su cuenta: piglins, hoglins, warden, breeze, slimes, fantasmas, ghasts, blazes, vex…
+types:
+  brute: [ZOMBIE, HUSK, DROWNED, ZOMBIE_VILLAGER, VINDICATOR, RAVAGER, ZOMBIFIED_PIGLIN, SPIDER]
+  pack: [WITHER_SKELETON, SILVERFISH, ENDERMITE]
+  assassin: [CAVE_SPIDER]
+  archer: [SKELETON, STRAY, BOGGED, PARCHED, PILLAGER, WITCH, ILLUSIONER]
+  stalker: [CREEPER]
+
+# A cuáles se aplica la lista de arriba. Las de mobs/, las variantes y las élites la llevan siempre.
+apply:
+  # Las vanilla que sacan otros plugins: mazmorras, desastres, lucky blocks, hechizos, ítems, /invocar…
+  plugins: true
+  # Las que aparecen solas en el mundo sin variante.
+  natural: false
+  # Las de generadores. Apagado para no cambiar las granjas.
+  spawners: false
+
+performance:
+  # Criaturas que deciden como mucho cada dos ticks; cada una lo hace cada medio segundo si caben.
+  per-pass: 40
+  # Solo piensan con un jugador a esta distancia (bloques).
+  active-radius: 48

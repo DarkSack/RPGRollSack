@@ -1,0 +1,537 @@
+# Catálogo entero (174 recetas) para probar la lógica; sale de tools/cooking/catalogo.py. Las estaciones que aún no existen van en otra.
+fried_eggs:
+  vessel: 'rpgcooking:plate'
+  recipe:
+    station: pan
+    ingredients: [{item: 'minecraft:egg', amount: 2}, {item: 'rpgcooking:oil', amount: 1}, {item: 'rpgcooking:salt', amount: 1}]
+    amount: 1
+    duration_ticks: 240
+scrambled_eggs:
+  vessel: 'rpgcooking:plate'
+  recipe:
+    station: pan
+    ingredients: [{item: 'minecraft:egg', amount: 2}, {item: 'rpgcooking:butter', amount: 1}, {item: 'rpgcooking:ground_pepper', amount: 1}]
+    amount: 1
+    duration_ticks: 240
+    milk: 1
+toast:
+  recipe:
+    station: pan
+    ingredients: [{item: 'rpgcooking:bread_slice', amount: 2}]
+    amount: 2
+    duration_ticks: 240
+pancakes:
+  vessel: 'rpgcooking:plate'
+  recipe:
+    station: pan
+    ingredients: [{item: 'rpgcooking:flour', amount: 2}, {item: 'minecraft:egg', amount: 1}, {item: 'rpgcooking:butter', amount: 1}, {item: 'minecraft:honey_bottle', amount: 1}]
+    amount: 2
+    duration_ticks: 240
+    milk: 1
+oatmeal:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: pot
+    ingredients: [{item: 'rpgcooking:oat_flakes', amount: 2}, {item: 'rpgcooking:cinnamon_powder', amount: 1}, {item: 'rpgcooking:dried_fruit', amount: 1}]
+    amount: 2
+    duration_ticks: 600
+    milk: 1
+breakfast_sandwich:
+  recipe:
+    station: prep
+    ingredients: [{item: 'rpgcooking:toast', amount: 2}, {item: 'rpgcooking:fried_eggs', amount: 1}, {item: 'rpgcooking:bacon', amount: 1}, {item: 'rpgcooking:cheese', amount: 1}]
+    amount: 2
+    duration_ticks: 80
+fruit_and_cream:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: prep
+    ingredients: [{tag: fruit, amount: 2}, {item: 'rpgcooking:whipped_cream', amount: 1}, {item: 'minecraft:honey_bottle', amount: 1}]
+    amount: 2
+    duration_ticks: 80
+tomato_soup:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: pot
+    ingredients: [{item: 'rpgcooking:tomato_sauce', amount: 1}, {item: 'rpgcooking:vegetable_stock', amount: 1}, {item: 'rpgcooking:cream', amount: 1}, {item: 'rpgcooking:basil', amount: 1}]
+    amount: 2
+    duration_ticks: 600
+mushroom_soup:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: pot
+    ingredients: [{tag: mushroom, amount: 3}, {item: 'rpgcooking:vegetable_stock', amount: 1}, {item: 'rpgcooking:cream', amount: 1}, {item: 'rpgcooking:ground_pepper', amount: 1}]
+    amount: 2
+    duration_ticks: 600
+chicken_soup:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: pot
+    ingredients: [{item: 'rpgcooking:chicken_cut', amount: 1}, {item: 'rpgcooking:chicken_stock', amount: 1}, {item: 'rpgcooking:noodles', amount: 1}, {item: 'rpgcooking:chopped_vegetables', amount: 1}]
+    amount: 2
+    duration_ticks: 600
+fish_soup:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: pot
+    ingredients: [{item: 'rpgcooking:fish_fillet', amount: 1}, {item: 'rpgcooking:seafood_stock', amount: 1}, {item: 'minecraft:potato', amount: 1}, {item: 'rpgcooking:chopped_onion', amount: 1}]
+    amount: 2
+    duration_ticks: 600
+vegetable_soup:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: pot
+    ingredients: [{item: 'rpgcooking:chopped_vegetables', amount: 2}, {item: 'rpgcooking:vegetable_stock', amount: 1}, {item: 'rpgcooking:dried_herbs', amount: 1}]
+    amount: 2
+    duration_ticks: 600
+beef_stew:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: pot
+    ingredients: [{item: 'rpgcooking:beef_fillet', amount: 2}, {item: 'rpgcooking:beef_stock', amount: 1}, {item: 'minecraft:potato', amount: 1}, {item: 'minecraft:carrot', amount: 1}, {item: 'rpgcooking:tomato_paste', amount: 1}]
+    amount: 3
+    duration_ticks: 600
+lamb_stew:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: pot
+    ingredients: [{item: 'minecraft:mutton', amount: 2}, {item: 'rpgcooking:beef_stock', amount: 1}, {item: 'rpgcooking:chopped_vegetables', amount: 1}, {item: 'rpgcooking:dried_herbs', amount: 1}, {item: 'rpgcooking:minced_garlic', amount: 1}]
+    amount: 3
+    duration_ticks: 600
+seafood_broth:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: pot
+    ingredients: [{item: 'rpgcooking:seafood_stock', amount: 2}, {item: 'minecraft:kelp', amount: 1}, {item: 'rpgcooking:fish_fillet', amount: 1}, {item: 'rpgcooking:ginger', amount: 1}, {item: 'rpgcooking:chili_powder', amount: 1}]
+    amount: 2
+    duration_ticks: 600
+grilled_steak:
+  vessel: 'rpgcooking:plate'
+  recipe:
+    station: grill
+    ingredients: [{item: 'rpgcooking:beef_fillet', amount: 2}, {item: 'rpgcooking:butter', amount: 1}, {item: 'rpgcooking:ground_pepper', amount: 1}, {item: 'rpgcooking:salt', amount: 1}]
+    amount: 1
+    duration_ticks: 300
+roast_chicken:
+  vessel: 'rpgcooking:plate'
+  recipe:
+    station: oven
+    ingredients: [{item: 'minecraft:chicken', amount: 2}, {item: 'rpgcooking:butter', amount: 1}, {item: 'rpgcooking:dried_herbs', amount: 1}, {item: 'rpgcooking:lemon', amount: 1}, {item: 'rpgcooking:salt', amount: 1}]
+    amount: 2
+    duration_ticks: 800
+ribs:
+  vessel: 'rpgcooking:plate'
+  recipe:
+    station: board
+    ingredients: [{item: 'minecraft:porkchop', amount: 2}, {item: 'rpgcooking:adobo', amount: 1}, {item: 'minecraft:honey_bottle', amount: 1}]
+    amount: 2
+    duration_ticks: 1200
+skewers:
+  recipe:
+    station: grill
+    ingredients: [{item: 'rpgcooking:beef_fillet', amount: 1}, {item: 'rpgcooking:chopped_vegetables', amount: 1}, {item: 'rpgcooking:oil', amount: 1}, {item: 'rpgcooking:ground_pepper', amount: 1}]
+    amount: 2
+    duration_ticks: 300
+burger:
+  vessel: 'rpgcooking:plate'
+  recipe:
+    station: prep
+    ingredients: [{item: 'rpgcooking:bun', amount: 1}, {item: 'rpgcooking:beef_patty', amount: 1}, {item: 'rpgcooking:cheese', amount: 1}, {item: 'rpgcooking:lettuce', amount: 1}, {item: 'rpgcooking:mayonnaise', amount: 1}]
+    amount: 1
+    duration_ticks: 80
+pizza:
+  recipe:
+    station: oven
+    ingredients: [{item: 'rpgcooking:pizza_base', amount: 1}, {item: 'rpgcooking:tomato_sauce', amount: 1}, {item: 'rpgcooking:cheese', amount: 1}, {item: 'rpgcooking:basil', amount: 1}]
+    amount: 1
+    duration_ticks: 800
+pasta:
+  vessel: 'rpgcooking:plate'
+  recipe:
+    station: pot
+    ingredients: [{item: 'rpgcooking:noodles', amount: 2}, {item: 'rpgcooking:tomato_sauce', amount: 1}, {item: 'rpgcooking:cheese', amount: 1}, {item: 'rpgcooking:basil', amount: 1}]
+    amount: 2
+    duration_ticks: 600
+lasagna:
+  vessel: 'rpgcooking:plate'
+  recipe:
+    station: oven
+    ingredients: [{item: 'rpgcooking:lasagna_sheet', amount: 3}, {item: 'rpgcooking:meat_ragu', amount: 1}, {item: 'rpgcooking:cream', amount: 1}, {item: 'rpgcooking:cheese', amount: 1}]
+    amount: 3
+    duration_ticks: 800
+grilled_fish:
+  vessel: 'rpgcooking:plate'
+  recipe:
+    station: grill
+    ingredients: [{item: 'rpgcooking:fish_fillet', amount: 2}, {item: 'rpgcooking:lemon', amount: 1}, {item: 'rpgcooking:oil', amount: 1}, {item: 'rpgcooking:dried_herbs', amount: 1}]
+    amount: 1
+    duration_ticks: 300
+beef_taco:
+  recipe:
+    station: prep
+    ingredients: [{item: 'rpgcooking:corn_tortilla', amount: 2}, {item: 'rpgcooking:grilled_steak', amount: 1}, {item: 'rpgcooking:chopped_onion', amount: 1}, {item: 'rpgcooking:cilantro', amount: 1}, {item: 'rpgcooking:red_salsa', amount: 1}]
+    amount: 2
+    duration_ticks: 80
+chicken_taco:
+  recipe:
+    station: prep
+    ingredients: [{item: 'rpgcooking:corn_tortilla', amount: 2}, {item: 'rpgcooking:adobo_chicken', amount: 1}, {item: 'rpgcooking:chopped_onion', amount: 1}, {item: 'rpgcooking:cilantro', amount: 1}, {item: 'rpgcooking:red_salsa', amount: 1}]
+    amount: 2
+    duration_ticks: 80
+fish_taco:
+  recipe:
+    station: prep
+    ingredients: [{item: 'rpgcooking:corn_tortilla', amount: 2}, {item: 'rpgcooking:fried_fish', amount: 1}, {item: 'rpgcooking:cabbage', amount: 1}, {item: 'rpgcooking:mayonnaise', amount: 1}, {item: 'rpgcooking:lemon', amount: 1}]
+    amount: 2
+    duration_ticks: 80
+quesadilla:
+  vessel: 'rpgcooking:plate'
+  recipe:
+    station: pan
+    ingredients: [{item: 'rpgcooking:corn_tortilla', amount: 2}, {item: 'rpgcooking:fresh_cheese', amount: 1}, {item: 'rpgcooking:red_salsa', amount: 1}]
+    amount: 2
+    duration_ticks: 240
+burrito:
+  recipe:
+    station: prep
+    ingredients: [{item: 'rpgcooking:flour_tortilla', amount: 2}, {item: 'rpgcooking:ground_beef_cooked', amount: 1}, {item: 'rpgcooking:refried_beans', amount: 1}, {item: 'rpgcooking:mexican_rice', amount: 1}, {item: 'rpgcooking:fresh_cheese', amount: 1}]
+    amount: 2
+    duration_ticks: 80
+tamales:
+  recipe:
+    station: pot
+    ingredients: [{item: 'rpgcooking:corn_dough', amount: 3}, {item: 'rpgcooking:butter', amount: 1}, {item: 'rpgcooking:adobo_chicken', amount: 1}, {item: 'rpgcooking:corn_husk', amount: 2}, {item: 'rpgcooking:salt', amount: 1}]
+    amount: 4
+    duration_ticks: 600
+enchiladas:
+  vessel: 'rpgcooking:plate'
+  recipe:
+    station: oven
+    ingredients: [{item: 'rpgcooking:corn_tortilla', amount: 3}, {item: 'rpgcooking:adobo', amount: 1}, {item: 'rpgcooking:adobo_chicken', amount: 1}, {item: 'rpgcooking:fresh_cheese', amount: 1}, {item: 'rpgcooking:cream', amount: 1}]
+    amount: 2
+    duration_ticks: 800
+pozole:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: pot
+    ingredients: [{item: 'rpgcooking:nixtamal', amount: 3}, {item: 'minecraft:porkchop', amount: 1}, {item: 'rpgcooking:chicken_stock', amount: 1}, {item: 'rpgcooking:dried_chili', amount: 1}, {item: 'rpgcooking:cabbage', amount: 1}, {item: 'rpgcooking:oregano', amount: 1}]
+    amount: 3
+    duration_ticks: 600
+chilaquiles:
+  vessel: 'rpgcooking:plate'
+  recipe:
+    station: pan
+    ingredients: [{item: 'rpgcooking:tortilla_chips', amount: 3}, {item: 'rpgcooking:red_salsa', amount: 1}, {item: 'rpgcooking:fresh_cheese', amount: 1}, {item: 'rpgcooking:cream', amount: 1}, {item: 'rpgcooking:chopped_onion', amount: 1}]
+    amount: 2
+    duration_ticks: 240
+refried_beans:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: pan
+    ingredients: [{item: 'rpgcooking:cooked_beans', amount: 2}, {item: 'rpgcooking:oil', amount: 1}, {item: 'rpgcooking:chopped_onion', amount: 1}, {item: 'rpgcooking:fresh_cheese', amount: 1}]
+    amount: 2
+    duration_ticks: 240
+guacamole:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: mortar
+    ingredients: [{item: 'rpgcooking:avocado', amount: 2}, {item: 'rpgcooking:tomato', amount: 1}, {item: 'rpgcooking:chopped_onion', amount: 1}, {item: 'rpgcooking:cilantro', amount: 1}, {item: 'rpgcooking:lemon', amount: 1}, {item: 'rpgcooking:salt', amount: 1}]
+    amount: 2
+    duration_ticks: 100
+mexican_rice:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: pan
+    ingredients: [{item: 'rpgcooking:rice', amount: 2}, {item: 'rpgcooking:tomato_paste', amount: 1}, {item: 'rpgcooking:chicken_stock', amount: 1}, {item: 'rpgcooking:minced_garlic', amount: 1}, {item: 'rpgcooking:oil', amount: 1}]
+    amount: 2
+    duration_ticks: 240
+sushi:
+  vessel: 'rpgcooking:plate'
+  recipe:
+    station: prep
+    ingredients: [{item: 'rpgcooking:sushi_rice', amount: 2}, {item: 'rpgcooking:nori', amount: 1}, {item: 'rpgcooking:smoked_salmon', amount: 1}, {item: 'rpgcooking:cucumber', amount: 1}, {item: 'rpgcooking:soy_sauce', amount: 1}]
+    amount: 3
+    duration_ticks: 80
+ramen:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: pot
+    ingredients: [{item: 'rpgcooking:noodles', amount: 2}, {item: 'rpgcooking:beef_stock', amount: 1}, {item: 'rpgcooking:soy_sauce', amount: 1}, {item: 'minecraft:egg', amount: 1}, {item: 'rpgcooking:shiitake', amount: 1}, {item: 'rpgcooking:nori', amount: 1}]
+    amount: 2
+    duration_ticks: 600
+fried_rice:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: pan
+    ingredients: [{item: 'rpgcooking:cooked_rice', amount: 2}, {item: 'minecraft:egg', amount: 1}, {item: 'rpgcooking:chopped_vegetables', amount: 1}, {item: 'rpgcooking:soy_sauce', amount: 1}, {item: 'rpgcooking:oil', amount: 1}]
+    amount: 2
+    duration_ticks: 240
+dumplings:
+  vessel: 'rpgcooking:plate'
+  recipe:
+    station: pot
+    ingredients: [{item: 'rpgcooking:dumpling_wrapper', amount: 4}, {item: 'rpgcooking:ground_beef', amount: 1}, {item: 'rpgcooking:cabbage', amount: 1}, {item: 'rpgcooking:ginger', amount: 1}, {item: 'rpgcooking:soy_sauce', amount: 1}]
+    amount: 4
+    duration_ticks: 600
+stir_fried_noodles:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: pan
+    ingredients: [{item: 'rpgcooking:noodles', amount: 2}, {item: 'rpgcooking:chicken_cut', amount: 1}, {item: 'rpgcooking:chopped_vegetables', amount: 1}, {item: 'rpgcooking:soy_sauce', amount: 1}, {item: 'rpgcooking:oil', amount: 1}]
+    amount: 2
+    duration_ticks: 240
+tempura:
+  vessel: 'rpgcooking:plate'
+  recipe:
+    station: pan
+    ingredients: [{item: 'rpgcooking:batter', amount: 2}, {item: 'rpgcooking:eggplant', amount: 1}, {item: 'rpgcooking:zucchini', amount: 1}, {item: 'rpgcooking:oil', amount: 1}, {item: 'rpgcooking:soy_sauce', amount: 1}]
+    amount: 2
+    duration_ticks: 240
+rice_balls:
+  recipe:
+    station: prep
+    ingredients: [{item: 'rpgcooking:sushi_rice', amount: 2}, {item: 'rpgcooking:nori', amount: 1}, {item: 'rpgcooking:smoked_salmon', amount: 1}]
+    amount: 3
+    duration_ticks: 80
+curry:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: pot
+    ingredients: [{item: 'rpgcooking:curry_powder', amount: 1}, {item: 'rpgcooking:chicken_cut', amount: 1}, {item: 'rpgcooking:cooked_rice', amount: 2}, {item: 'minecraft:potato', amount: 1}, {item: 'rpgcooking:vegetable_stock', amount: 1}, {item: 'rpgcooking:cream', amount: 1}]
+    amount: 3
+    duration_ticks: 600
+cookies:
+  recipe:
+    station: oven
+    ingredients: [{item: 'rpgcooking:flour', amount: 2}, {item: 'rpgcooking:butter', amount: 1}, {item: 'rpgcooking:refined_sugar', amount: 1}, {item: 'minecraft:egg', amount: 1}, {item: 'rpgcooking:chocolate', amount: 1}]
+    amount: 6
+    duration_ticks: 800
+cake:
+  vessel: 'rpgcooking:plate'
+  recipe:
+    station: prep
+    ingredients: [{item: 'rpgcooking:sponge', amount: 2}, {item: 'rpgcooking:whipped_cream', amount: 2}, {item: 'rpgcooking:fruit_jam', amount: 1}, {item: 'rpgcooking:strawberry', amount: 1}]
+    amount: 1
+    duration_ticks: 80
+tart:
+  vessel: 'rpgcooking:plate'
+  recipe:
+    station: oven
+    ingredients: [{item: 'rpgcooking:pastry_dough', amount: 2}, {item: 'rpgcooking:custard', amount: 1}, {tag: fruit, amount: 2}]
+    amount: 2
+    duration_ticks: 800
+brownie:
+  recipe:
+    station: oven
+    ingredients: [{item: 'rpgcooking:cake_batter', amount: 1}, {item: 'rpgcooking:chocolate', amount: 2}, {item: 'rpgcooking:butter', amount: 1}]
+    amount: 4
+    duration_ticks: 800
+ice_cream:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: fridge
+    ingredients: [{item: 'rpgcooking:cream', amount: 2}, {item: 'rpgcooking:custard', amount: 1}, {item: 'rpgcooking:vanilla_extract', amount: 1}, {item: 'minecraft:ice', amount: 1}]
+    amount: 2
+    duration_ticks: 1200
+pudding:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: fridge
+    ingredients: [{item: 'rpgcooking:custard', amount: 2}, {item: 'rpgcooking:caramel', amount: 1}]
+    amount: 2
+    duration_ticks: 1200
+sweet_bread:
+  recipe:
+    station: oven
+    ingredients: [{item: 'rpgcooking:proofed_enriched', amount: 1}, {item: 'rpgcooking:refined_sugar', amount: 1}, {item: 'rpgcooking:butter', amount: 1}, {item: 'rpgcooking:cinnamon_powder', amount: 1}]
+    amount: 3
+    duration_ticks: 800
+churros:
+  recipe:
+    station: pan
+    ingredients: [{item: 'rpgcooking:flour_dough', amount: 2}, {item: 'rpgcooking:oil', amount: 1}, {item: 'rpgcooking:refined_sugar', amount: 1}, {item: 'rpgcooking:cinnamon_powder', amount: 1}]
+    amount: 4
+    duration_ticks: 240
+caramel_fruit:
+  recipe:
+    station: prep
+    ingredients: [{tag: fruit, amount: 2}, {item: 'rpgcooking:caramel', amount: 1}]
+    amount: 2
+    duration_ticks: 80
+coffee:
+  kind: drink
+  vessel: 'rpgcooking:cup'
+  recipe:
+    station: pot
+    ingredients: [{item: 'rpgcooking:ground_coffee', amount: 1}]
+    amount: 2
+    duration_ticks: 600
+    water: 2
+tea:
+  kind: drink
+  vessel: 'rpgcooking:cup'
+  recipe:
+    station: pot
+    ingredients: [{item: 'rpgcooking:roasted_tea', amount: 1}]
+    amount: 2
+    duration_ticks: 600
+    water: 2
+hot_chocolate:
+  kind: drink
+  vessel: 'rpgcooking:cup'
+  recipe:
+    station: pot
+    ingredients: [{item: 'rpgcooking:chocolate', amount: 1}, {item: 'rpgcooking:cinnamon_powder', amount: 1}]
+    amount: 2
+    duration_ticks: 600
+    milk: 2
+lemonade:
+  kind: drink
+  vessel: 'rpgcooking:glass'
+  recipe:
+    station: mixer
+    ingredients: [{item: 'rpgcooking:lemon', amount: 2}, {item: 'rpgcooking:refined_sugar', amount: 1}]
+    amount: 2
+    duration_ticks: 120
+    water: 2
+juice:
+  kind: drink
+  vessel: 'rpgcooking:glass'
+  recipe:
+    station: press
+    ingredients: [{tag: fruit, amount: 3}]
+    amount: 2
+    duration_ticks: 240
+smoothie:
+  kind: drink
+  vessel: 'rpgcooking:glass'
+  recipe:
+    station: mixer
+    ingredients: [{tag: berry, amount: 2}, {item: 'minecraft:honey_bottle', amount: 1}, {item: 'minecraft:ice', amount: 1}]
+    amount: 2
+    duration_ticks: 120
+    milk: 1
+fruit_water:
+  kind: drink
+  vessel: 'rpgcooking:glass'
+  recipe:
+    station: mixer
+    ingredients: [{tag: fruit, amount: 1}, {item: 'rpgcooking:refined_sugar', amount: 1}]
+    amount: 3
+    duration_ticks: 120
+    water: 3
+spark_tonic:
+  kind: drink
+  vessel: 'minecraft:glass_bottle'
+  recipe:
+    station: mixer
+    ingredients: [{item: 'rpgcooking:ground_coffee', amount: 1}, {item: 'rpgcooking:orange', amount: 1}, {item: 'rpgcooking:refined_sugar', amount: 1}, {item: 'minecraft:redstone', amount: 1}]
+    amount: 2
+    duration_ticks: 120
+    water: 1
+moon_infusion:
+  kind: drink
+  vessel: 'rpgcooking:cup'
+  recipe:
+    station: pot
+    ingredients: [{item: 'rpgcooking:arcane_syrup', amount: 1}, {item: 'rpgcooking:roasted_tea', amount: 1}]
+    amount: 2
+    duration_ticks: 600
+    water: 2
+meat_feast:
+  vessel: 'rpgcooking:tray_large'
+  recipe:
+    station: prep
+    ingredients: [{item: 'rpgcooking:roast_chicken', amount: 2}, {item: 'rpgcooking:ribs', amount: 2}, {item: 'rpgcooking:grilled_steak', amount: 2}, {item: 'rpgcooking:loaf', amount: 1}]
+    amount: 1
+    duration_ticks: 80
+veggie_feast:
+  vessel: 'rpgcooking:tray_large'
+  recipe:
+    station: prep
+    ingredients: [{item: 'rpgcooking:vegetable_soup', amount: 2}, {item: 'rpgcooking:pasta', amount: 2}, {item: 'rpgcooking:guacamole', amount: 1}, {item: 'rpgcooking:garden_salad', amount: 2}]
+    amount: 1
+    duration_ticks: 80
+seafood_feast:
+  vessel: 'rpgcooking:tray_large'
+  recipe:
+    station: prep
+    ingredients: [{item: 'rpgcooking:grilled_fish', amount: 2}, {item: 'rpgcooking:sushi', amount: 2}, {item: 'rpgcooking:seafood_broth', amount: 2}, {item: 'rpgcooking:lemonade', amount: 2}]
+    amount: 1
+    duration_ticks: 80
+festive_feast:
+  vessel: 'rpgcooking:tray_large'
+  recipe:
+    station: prep
+    ingredients: [{item: 'rpgcooking:tamales', amount: 4}, {item: 'rpgcooking:pozole', amount: 2}, {item: 'rpgcooking:cake', amount: 1}, {item: 'rpgcooking:hot_chocolate', amount: 2}]
+    amount: 1
+    duration_ticks: 80
+adventurer_feast:
+  vessel: 'rpgcooking:tray_large'
+  recipe:
+    station: prep
+    ingredients: [{item: 'rpgcooking:beef_stew', amount: 3}, {item: 'rpgcooking:loaf', amount: 1}, {item: 'rpgcooking:cheese', amount: 2}, {item: 'rpgcooking:juice', amount: 2}]
+    amount: 1
+    duration_ticks: 80
+legendary_feast:
+  vessel: 'rpgcooking:tray_large'
+  recipe:
+    station: prep
+    ingredients: [{item: 'rpgcooking:festive_feast', amount: 1}, {item: 'rpgcooking:lasagna', amount: 2}, {item: 'rpgcooking:arcane_meal', amount: 1}, {item: 'rpgcooking:golden_cider', amount: 2}]
+    amount: 1
+    duration_ticks: 80
+explorer_ration:
+  recipe:
+    station: prep
+    ingredients: [{item: 'rpgcooking:raisin_bran', amount: 2}, {item: 'rpgcooking:dried_fruit', amount: 1}, {item: 'rpgcooking:bacon', amount: 1}, {item: 'rpgcooking:cheese', amount: 1}]
+    amount: 3
+    duration_ticks: 80
+miner_ration:
+  recipe:
+    station: prep
+    ingredients: [{item: 'rpgcooking:flour_tortilla', amount: 2}, {item: 'rpgcooking:refried_beans', amount: 1}, {item: 'rpgcooking:bacon', amount: 1}, {item: 'rpgcooking:potato_hash', amount: 1}]
+    amount: 3
+    duration_ticks: 80
+warrior_meal:
+  vessel: 'rpgcooking:plate'
+  recipe:
+    station: prep
+    ingredients: [{item: 'rpgcooking:grilled_steak', amount: 1}, {item: 'rpgcooking:fried_eggs', amount: 1}, {item: 'rpgcooking:potato_hash', amount: 1}, {item: 'rpgcooking:ember_paste', amount: 1}]
+    amount: 1
+    duration_ticks: 80
+revitalizing_soup:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: pot
+    ingredients: [{item: 'rpgcooking:chicken_stock', amount: 1}, {item: 'rpgcooking:ginger', amount: 1}, {item: 'rpgcooking:garlic', amount: 1}, {item: 'minecraft:golden_carrot', amount: 1}, {item: 'rpgcooking:spinach', amount: 1}]
+    amount: 2
+    duration_ticks: 600
+focus_infusion:
+  vessel: 'rpgcooking:cup'
+  recipe:
+    station: pot
+    ingredients: [{item: 'rpgcooking:roasted_tea', amount: 1}, {item: 'rpgcooking:moon_lotus', amount: 1}, {item: 'minecraft:honey_bottle', amount: 1}]
+    amount: 2
+    duration_ticks: 600
+    water: 2
+endurance_meal:
+  vessel: 'minecraft:bowl'
+  recipe:
+    station: prep
+    ingredients: [{item: 'rpgcooking:cooked_rice', amount: 2}, {item: 'rpgcooking:grilled_fish', amount: 1}, {item: 'minecraft:egg', amount: 1}, {item: 'rpgcooking:avocado', amount: 1}, {item: 'rpgcooking:soy_sauce', amount: 1}]
+    amount: 2
+    duration_ticks: 80
+arcane_meal:
+  vessel: 'rpgcooking:plate'
+  recipe:
+    station: oven
+    ingredients: [{item: 'rpgcooking:pastry_dough', amount: 1}, {item: 'rpgcooking:arcane_syrup', amount: 1}, {item: 'rpgcooking:shiitake', amount: 1}, {item: 'rpgcooking:fresh_cheese', amount: 1}, {item: 'minecraft:glow_berries', amount: 1}]
+    amount: 1
+    duration_ticks: 800
+expedition_feast:
+  vessel: 'rpgcooking:tray_large'
+  recipe:
+    station: prep
+    ingredients: [{item: 'rpgcooking:explorer_ration', amount: 2}, {item: 'rpgcooking:miner_ration', amount: 2}, {item: 'rpgcooking:endurance_meal', amount: 2}, {item: 'rpgcooking:coffee', amount: 2}]
+    amount: 1
+    duration_ticks: 80

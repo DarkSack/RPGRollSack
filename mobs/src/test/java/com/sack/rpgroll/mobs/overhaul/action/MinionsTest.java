@@ -85,6 +85,29 @@ class MinionsTest {
         minions.onRemove(event);
     }
 
+    private boolean hurts(Entity from, Entity victim) {
+        var event = mock(org.bukkit.event.entity.EntityDamageByEntityEvent.class);
+        when(event.getDamager()).thenReturn(from);
+        when(event.getEntity()).thenReturn(victim);
+        minions.onHurt(event);
+        return !org.mockito.Mockito.mockingDetails(event).getInvocations().stream()
+                .anyMatch(call -> call.getMethod().getName().equals("setCancelled"));
+    }
+
+    /** Las flechas perdidas de la guardia daban a su rey, y acababan peleando entre ellos. */
+    @Test
+    void theyDoNotHurtTheirOwn() {
+        summon(Map.of("entity", "HUSK", "amount", "2", "minions", "true"));
+        Entity guard = born.getFirst().entity;
+        var arrow = mock(org.bukkit.entity.Arrow.class);
+        when(arrow.getShooter()).thenReturn(born.getFirst().entity);
+        assertFalse(hurts(arrow, summoner.entity));
+        assertFalse(hurts(guard, born.getLast().entity));
+        assertFalse(hurts(summoner.entity, guard));
+        assertTrue(hurts(guard, husk().entity));
+        assertTrue(hurts(husk().entity, guard));
+    }
+
     @Test
     void selfIsItsOwnKind() {
         summon(Map.of("entity", "SELF", "amount", "2", "minions", "true"));
@@ -158,8 +181,18 @@ class MinionsTest {
         }
     }
 
+    /** Apagando el servidor no se pueden programar tareas: se van en el acto. */
+    @Test
+    void minionsLeaveAtOnceWhenShuttingDown() {
+        summon(Map.of("entity", "SELF", "minions", "true", "amount", "1"));
+        removed(summoner.entity);
+        verify(scheduler, never()).runTask(any(Plugin.class), any(Runnable.class));
+        verify(born.getFirst().entity).remove();
+    }
+
     @Test
     void minionsLeaveWithTheirSummoner() {
+        when(plugin.isEnabled()).thenReturn(true);
         summon(Map.of("entity", "SELF", "minions", "true", "amount", "2"));
         removed(born.getFirst().entity);
         removed(summoner.entity);

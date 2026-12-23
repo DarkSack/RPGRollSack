@@ -1,0 +1,33 @@
+package com.sack.rpgroll.cooking.station;
+
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Tandas en espera de una receta, con los ingredientes ya retirados a quien las pidió.
+ *
+ * @param recipe  id de la receta; vacío si solo queda devolver lo que hay
+ * @param batches lo retirado, por tanda
+ */
+public record Order<S>(String recipe, UUID by, List<List<S>> batches) {
+
+    /** El «id» de lo que ya no se va a cocinar y espera sitio en las salidas. */
+    public static final String REFUND = "";
+
+    public Order {
+        batches = batches.stream().map(List::copyOf).toList();
+    }
+
+    public boolean isRefund() {
+        return recipe.equals(REFUND);
+    }
+
+    List<S> items() {
+        return batches.stream().flatMap(List::stream).toList();
+    }
+
+    /** Lo mismo sin su primera tanda, o null si era la última. */
+    Order<S> rest() {
+        return batches.size() < 2 ? null : new Order<>(recipe, by, batches.subList(1, batches.size()));
+    }
+}

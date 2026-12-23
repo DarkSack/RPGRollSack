@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:block/cross",
+ "textures": {
+  "cross": "rpgroll_cooking:block/crop/olive_fruit"
+ }
+}

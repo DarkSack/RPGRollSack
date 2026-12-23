@@ -1,0 +1,15 @@
+# Asesino: entra por la espalda, pega y se aparta. Cada número está explicado en brute.yml.
+id: assassin
+style: FLANK
+senses:
+  fov: 200
+  notice: 0.2s
+target:
+  weak: 1
+move:
+  speed: 1.15
+  retreat-speed: 1.25
+  rest: 1.5s
+  patience: 4s
+group:
+  alert: 0

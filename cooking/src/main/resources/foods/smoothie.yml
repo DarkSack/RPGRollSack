@@ -1,0 +1,14 @@
+smoothie:
+  name: {es: "Batidos", en: "Smoothie", pt_BR: "Vitamina"}
+  fallback: DRAGON_BREATH
+  kind: drink
+  vessel: "rpgcooking:glass"
+  recipe:
+    station: mixer
+    ingredients:
+      - {tag: berry, amount: 2}
+      - {item: "minecraft:honey_bottle"}
+      - {item: "minecraft:ice"}
+    milk: 1
+    amount: 2
+    duration_ticks: 120

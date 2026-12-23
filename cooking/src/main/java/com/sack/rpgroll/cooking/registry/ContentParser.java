@@ -1,0 +1,250 @@
+package com.sack.rpgroll.cooking.registry;
+
+import com.sack.rpgroll.cooking.crop.Climate;
+import com.sack.rpgroll.cooking.crop.Crop;
+import com.sack.rpgroll.cooking.model.CookItem;
+import com.sack.rpgroll.cooking.model.Heat;
+import com.sack.rpgroll.cooking.model.ItemKind;
+import com.sack.rpgroll.cooking.model.ItemRef;
+import com.sack.rpgroll.cooking.model.Part;
+import com.sack.rpgroll.cooking.model.Recipe;
+import com.sack.rpgroll.cooking.model.Shape;
+import com.sack.rpgroll.cooking.model.StationKind;
+import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+/** Pasa una sección de YAML a un ítem o a una receta; si algo no vale, lanza {@link Invalid} con el motivo. */
+final class ContentParser {
+
+    private static final Pattern ID = Pattern.compile("[a-z0-9_]+");
+    private static final int MAX_TICKS = 72_000; // una hora
+
+    /** El motivo de una entrada que no se puede cargar. */
+    static final class Invalid extends Exception {
+        final String key;
+        final Object[] args;
+
+        Invalid(String key, Object... args) {
+            super(key);
+            this.key = key;
+            this.args = args;
+        }
+    }
+
+    private final Map<String, List<ItemRef>> tags;
+
+    ContentParser(Map<String, List<ItemRef>> tags) {
+        this.tags = tags;
+    }
+
+    static void checkId(String id) throws Invalid {
+        if (!ID.matcher(id).matches()) {
+            throw new Invalid("id", id);
+        }
+    }
+
+    CookItem item(String id, ConfigurationSection s, ItemKind folderKind) throws Invalid {
+        checkId(id);
+        ItemKind kind = s.contains("kind") ? constant(ItemKind.class, s.getString("kind"), "kind") : folderKind;
+        Map<String, String> names = new HashMap<>();
+        ConfigurationSection name = s.getConfigurationSection("name");
+        if (name != null) {
+            name.getKeys(false).forEach(language -> names.put(language, name.getString(language)));
+        }
+        String utensil = s.getString("utensil");
+        if ((kind == ItemKind.UTENSIL) != (utensil != null)) {
+            throw new Invalid("utensil", String.valueOf(utensil));
+        }
+        int durability = s.getInt("durability", utensil == null ? 0 : 200);
+        double speed = s.getDouble("speed", 1);
+        int maxStack = s.getInt("max-stack", utensil == null ? 64 : 1);
+        if (durability < 0 || !(speed > 0) || maxStack < 1 || maxStack > 99 || s.getInt("hunger") < 0) {
+            throw new Invalid("item_numbers");
+        }
+        return new CookItem(id, kind, names, s.getString("fallback", "PAPER").toUpperCase(Locale.ROOT),
+                s.contains("vessel") ? ref(s.getString("vessel"), "vessel") : null, utensil, durability, speed, maxStack,
+                s.contains("hunger") ? s.getInt("hunger") : null);
+    }
+
+    Recipe recipe(String id, ConfigurationSection s, ItemRef output, ItemRef vessel) throws Invalid {
+        checkId(id);
+        String station = s.getString("station", "");
+        StationKind kind = StationKind.byId(station).filter(k -> k != StationKind.SINK)
+                .orElseThrow(() -> new Invalid("station", station));
+        if (s.contains("ingredients") && !s.isList("ingredients")) {
+            throw new Invalid("ingredients", Recipe.MAX_PARTS);
+        }
+        List<Part> parts = parts(s.getList("ingredients", List.of()));
+        int water = s.getInt("water", 0);
+        int milk = s.getInt("milk", 0);
+        if (water < 0 || water > Recipe.TANK || milk < 0 || milk > Recipe.TANK) {
+            throw new Invalid("liquid", Recipe.TANK);
+        }
+        if (parts.size() > Recipe.MAX_PARTS || parts.isEmpty() && water + milk == 0) {
+            throw new Invalid("ingredients", Recipe.MAX_PARTS);
+        }
+        int amount = s.getInt("amount", 1);
+        if (amount < 1 || amount > 64) {
+            throw new Invalid("amount", amount);
+        }
+        int ticks = s.getInt("duration_ticks", 0);
+        if (ticks < 1 || ticks > MAX_TICKS) {
+            throw new Invalid("ticks", ticks);
+        }
+        Heat heat = s.contains("heat") ? constant(Heat.class, s.getString("heat"), "heat") : kind.defaultHeat();
+        ConfigurationSection extra = s.getConfigurationSection("byproduct");
+        return new Recipe(id, kind, parts, water, milk, output, amount, ticks, heat, s.getString("utensil"), vessel,
+                extra == null ? null : ref(extra.getString("item"), "byproduct"),
+                extra == null ? 0 : Math.clamp(extra.getInt("amount", 1), 1, 64));
+    }
+
+    Shape craft(String id, ConfigurationSection s) throws Invalid {
+        List<String> rows = s == null ? List.of() : s.getStringList("shape");
+        ConfigurationSection section = s == null ? null : s.getConfigurationSection("keys");
+        if (section == null || rows.isEmpty() || rows.size() > 3 || rows.stream().anyMatch(r -> r.isEmpty() || r.length() > 3
+                || r.length() != rows.getFirst().length())) {
+            throw new Invalid("craft");
+        }
+        // Cada letra con su ítem y ninguna de más: con una que sobra, el servidor no admite la receta.
+        Set<String> letters = String.join("", rows).replace(" ", "").chars().mapToObj(Character::toString).collect(Collectors.toSet());
+        if (letters.isEmpty() || !letters.equals(section.getKeys(false))) {
+            throw new Invalid("craft");
+        }
+        Map<Character, ItemRef> keys = new HashMap<>();
+        for (String key : letters) {
+            keys.put(key.charAt(0), ref(section.getString(key), "craft"));
+        }
+        return new Shape(id, rows, Map.copyOf(keys), Math.clamp(s.getInt("amount", 1), 1, 64));
+    }
+
+    Crop crop(String id, ConfigurationSection s) throws Invalid {
+        checkId(id);
+        Crop.Form form = constant(Crop.Form.class, s.getString("form", "plant"), "crop");
+        ConfigurationSection harvest = section(s, "harvest");
+        ConfigurationSection climate = section(s, "climate");
+        ConfigurationSection from = section(s, "seed_from");
+        boolean tree = form == Crop.Form.TREE;
+        int stage = number(s, "stage_ticks", 1, MAX_TICKS);
+        int fruit = tree ? number(s, "fruit_ticks", 1, MAX_TICKS) : 0;
+        int min = number(harvest, "min", 1, 64);
+        int max = number(harvest, "max", min, 64);
+        int regrow = harvest.contains("regrow") ? number(harvest, "regrow", 0, Crop.RIPE - 1) : Crop.REPLANT;
+        double chance = from.getDouble("chance");
+        if (!(chance >= 0 && chance <= 1)) {
+            throw new Invalid("crop", "chance");
+        }
+        Set<Climate.Heat> heat = constants(Climate.Heat.class, climate, "heat");
+        ConfigurationSection shape = tree ? section(s, "tree") : null;
+        return new Crop(id, ref(s.getString("item"), "crop"), ref(s.getString("seed"), "seed"), form,
+                heat.isEmpty() ? Set.of(Climate.Heat.values()) : heat, constants(Climate.Damp.class, climate, "damp"), stage, fruit,
+                min, max, regrow,
+                new Crop.SeedSource(blocks(from.getStringList("blocks")), constants(Climate.Heat.class, from, "heat"),
+                        constants(Climate.Damp.class, from, "damp"), Set.copyOf(from.getStringList("biomes")), chance),
+                tree ? new Crop.TreeShape(block(shape, "log", "_LOG", "_WOOD", "_STEM", "_HYPHAE"), block(shape, "leaves", "_LEAVES")) : null);
+    }
+
+    private static ConfigurationSection section(ConfigurationSection s, String key) throws Invalid {
+        ConfigurationSection found = s.getConfigurationSection(key);
+        if (found == null) {
+            throw new Invalid("crop", key);
+        }
+        return found;
+    }
+
+    private static int number(ConfigurationSection s, String key, int min, int max) throws Invalid {
+        int value = s.getInt(key, min - 1);
+        if (value < min || value > max) {
+            throw new Invalid("crop", key);
+        }
+        return value;
+    }
+
+    private static <E extends Enum<E>> Set<E> constants(Class<E> type, ConfigurationSection s, String key) throws Invalid {
+        Set<E> out = EnumSet.noneOf(type);
+        for (String text : s.getStringList(key)) {
+            out.add(constant(type, text, "climate"));
+        }
+        return out;
+    }
+
+    private static Set<Material> blocks(List<String> names) throws Invalid {
+        Set<Material> out = EnumSet.noneOf(Material.class);
+        for (String name : names) {
+            out.add(block(name));
+        }
+        return out;
+    }
+
+    /** Un palo o una espada también son un Material, y fallarían al crecer el árbol. */
+    private static Material block(ConfigurationSection s, String key, String... endings) throws Invalid {
+        Material material = block(s.getString(key));
+        for (String ending : endings) {
+            if (material.name().endsWith(ending)) {
+                return material;
+            }
+        }
+        throw new Invalid("material", s.getString(key));
+    }
+
+    private static Material block(String name) throws Invalid {
+        Material material = Material.getMaterial(String.valueOf(name).toUpperCase(Locale.ROOT));
+        if (material == null) {
+            throw new Invalid("material", String.valueOf(name));
+        }
+        return material;
+    }
+
+    private List<Part> parts(List<?> raw) throws Invalid {
+        List<Part> out = new ArrayList<>();
+        for (Object entry : raw) {
+            if (!(entry instanceof Map<?, ?> map)) {
+                throw new Invalid("ingredients", Recipe.MAX_PARTS);
+            }
+            List<ItemRef> options = new ArrayList<>();
+            if (map.get("item") != null) {
+                options.add(ref(String.valueOf(map.get("item")), "ingredients"));
+            }
+            if (map.get("any") instanceof List<?> any) {
+                for (Object option : any) {
+                    options.add(ref(String.valueOf(option), "ingredients"));
+                }
+            }
+            if (map.get("tag") != null) {
+                options.addAll(tags.getOrDefault(String.valueOf(map.get("tag")), List.of()));
+            }
+            Object amount = map.get("amount");
+            try {
+                out.add(new Part(options.stream().distinct().toList(), amount == null ? 1 : amount instanceof Integer n ? n : 0));
+            } catch (IllegalArgumentException e) {
+                throw new Invalid("ingredients", Recipe.MAX_PARTS);
+            }
+        }
+        return out;
+    }
+
+    static ItemRef ref(String text, String key) throws Invalid {
+        try {
+            return ItemRef.parse(text);
+        } catch (IllegalArgumentException e) {
+            throw new Invalid(key, String.valueOf(text));
+        }
+    }
+
+    private static <E extends Enum<E>> E constant(Class<E> type, String text, String key) throws Invalid {
+        try {
+            return Enum.valueOf(type, String.valueOf(text).toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw new Invalid(key, String.valueOf(text));
+        }
+    }
+}

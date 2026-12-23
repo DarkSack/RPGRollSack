@@ -12,3 +12,10 @@ hud:
   bossbar: true
   # Como mucho cuántas barras a la vez (primero las de mayor "priority").
   max-bars: 3
+
+# Menús dibujados del paquete de recursos.
+# auto = los fondos que trae el jar, para quien tenga cargado el paquete de SackResourcePack (los demás, y todos
+#        hasta el primer /srp publish, ven menús de cofre normales).
+# "" = menús de cofre normales. Otro valor = el prefijo de otro paquete (por ejemplo "sackito:menus").
+menus:
+  pack: auto

@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:block/crop",
+ "textures": {
+  "crop": "rpgroll_cooking:block/crop/cilantro_4"
+ }
+}

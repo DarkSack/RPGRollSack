@@ -1,0 +1,22 @@
+# Altar: un bloque en el centro y cuatro iguales en sus esquinas en diagonal, a la misma altura. Se usa el del centro con la
+# ofrenda en la mano. Nada de esto se gasta salvo la ofrenda. Los jugadores lo ven en /altares.
+
+id: forest_guardian
+mob: forest_guardian            # id de mobs/
+icon: OAK_SAPLING               # el que sale en /altares; de fábrica, el bloque del centro
+altar:
+  center: MOSSY_COBBLESTONE
+  corners: OAK_LOG
+offering: {item: GOLDEN_APPLE, amount: 1}   # también un id de RPGRoll-Items
+biomes: [FOREST, FLOWER_FOREST, BIRCH_FOREST, OLD_GROWTH_BIRCH_FOREST, DARK_FOREST]
+time: ANY                       # ANY, DAY o NIGHT
+# max-y: 0                      # y min-y: solo por debajo o por encima de esa altura
+# regions: [mi_arena]           # solo dentro de esas regiones de regions/
+arena:
+  radius: 20
+  min-open-height: 5            # bloques libres encima, en la mitad del círculo
+  particle: END_ROD             # la del borde
+health-per-extra-player: 0.6    # +60 % de vida por cada jugador de más al empezar
+player-cooldown: 30m            # cuenta desde que cobra
+min-contribution: 5             # % de la vida que hay que quitarle para cobrar
+allow-protected: false          # true: se puede dentro de terrenos y regiones protegidos

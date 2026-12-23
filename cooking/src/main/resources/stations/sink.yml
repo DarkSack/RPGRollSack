@@ -1,0 +1,6 @@
+sink:
+  name: {es: "Fregadero", en: "Sink", pt_BR: "Pia"}
+  fallback: CAULDRON
+  craft:
+    shape: ["CC ", "QBQ", "WWW"]
+    keys: {C: "minecraft:copper_ingot", Q: "minecraft:quartz", B: "minecraft:bucket", W: "minecraft:oak_planks"}

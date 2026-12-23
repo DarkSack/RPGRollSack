@@ -1,0 +1,107 @@
+# Preparaciones de: batidora. Las claves, en recipes/_reference_full.yml
+
+bread_dough:
+  name: {es: "Masa de pan", en: "Bread Dough", pt_BR: "Massa de Pão"}
+  fallback: CLAY_BALL
+  recipe:
+    station: mixer
+    ingredients:
+      - {item: "rpgcooking:flour", amount: 4}
+      - {item: "rpgcooking:salt"}
+      - {item: "rpgcooking:starter"}
+    water: 1
+    amount: 2
+    duration_ticks: 120
+    utensil: roller
+
+enriched_dough:
+  name: {es: "Masa enriquecida", en: "Enriched Dough", pt_BR: "Massa Enriquecida"}
+  fallback: CLAY_BALL
+  recipe:
+    station: mixer
+    ingredients:
+      - {item: "rpgcooking:flour", amount: 3}
+      - {item: "rpgcooking:butter"}
+      - {item: "minecraft:egg"}
+      - {item: "rpgcooking:starter"}
+      - {item: "rpgcooking:refined_sugar"}
+    milk: 1
+    amount: 2
+    duration_ticks: 120
+    utensil: roller
+
+flour_dough:
+  name: {es: "Masa de trigo", en: "Wheat Dough", pt_BR: "Massa de Trigo"}
+  fallback: CLAY_BALL
+  recipe:
+    station: mixer
+    ingredients:
+      - {item: "rpgcooking:flour", amount: 2}
+      - {item: "rpgcooking:oil"}
+      - {item: "rpgcooking:salt"}
+    water: 1
+    amount: 2
+    duration_ticks: 120
+    utensil: roller
+
+pasta_dough:
+  name: {es: "Masa de pasta", en: "Pasta Dough", pt_BR: "Massa Fresca"}
+  fallback: CLAY_BALL
+  recipe:
+    station: mixer
+    ingredients:
+      - {item: "rpgcooking:flour", amount: 2}
+      - {item: "minecraft:egg"}
+      - {item: "rpgcooking:salt"}
+    amount: 2
+    duration_ticks: 120
+    utensil: roller
+
+butter:
+  name: {es: "Mantequilla", en: "Butter", pt_BR: "Manteiga"}
+  fallback: GOLD_INGOT
+  recipe:
+    station: mixer
+    ingredients:
+      - {item: "rpgcooking:cream", amount: 2}
+      - {item: "rpgcooking:salt"}
+    amount: 2
+    duration_ticks: 120
+
+chocolate:
+  name: {es: "Chocolate", en: "Chocolate", pt_BR: "Chocolate"}
+  fallback: BRICK
+  recipe:
+    station: mixer
+    ingredients:
+      - {item: "rpgcooking:cocoa_paste", amount: 2}
+      - {item: "rpgcooking:refined_sugar"}
+    milk: 1
+    amount: 3
+    duration_ticks: 120
+    utensil: mold
+
+whipped_cream:
+  name: {es: "Crema batida", en: "Whipped Cream", pt_BR: "Chantili"}
+  fallback: SNOWBALL
+  recipe:
+    station: mixer
+    ingredients:
+      - {item: "rpgcooking:cream", amount: 2}
+      - {item: "rpgcooking:refined_sugar"}
+    amount: 2
+    duration_ticks: 120
+
+cake_batter:
+  name: {es: "Mezcla de pastel", en: "Cake Batter", pt_BR: "Massa de Bolo"}
+  fallback: MUSHROOM_STEW
+  recipe:
+    station: mixer
+    ingredients:
+      - {item: "rpgcooking:flour", amount: 3}
+      - {item: "minecraft:egg", amount: 2}
+      - {item: "rpgcooking:butter"}
+      - {item: "rpgcooking:refined_sugar"}
+    milk: 1
+    amount: 2
+    duration_ticks: 120

@@ -1,0 +1,21 @@
+# Preparaciones de: parrilla. Las claves, en recipes/_reference_full.yml
+
+roasted_tomato:
+  name: {es: "Tomate asado", en: "Roasted Tomato", pt_BR: "Tomate Assado"}
+  fallback: APPLE
+  recipe:
+    station: grill
+    ingredients:
+      - {item: "rpgcooking:tomato", amount: 2}
+    amount: 2
+    duration_ticks: 300
+
+roasted_chili:
+  name: {es: "Chile asado", en: "Roasted Chili", pt_BR: "Pimenta Assada"}
+  fallback: RED_DYE
+  recipe:
+    station: grill
+    ingredients:
+      - {item: "rpgcooking:chili", amount: 2}
+    amount: 2
+    duration_ticks: 300

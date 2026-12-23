@@ -1,0 +1,11 @@
+# Qué hace cada clave: crops/_reference_full.yml
+lemon:
+  item: "rpgcooking:lemon"
+  seed: "rpgcooking:lemon_seeds"
+  form: tree
+  climate: {heat: [warm], damp: []}
+  stage_ticks: 9600
+  fruit_ticks: 12000
+  tree: {log: acacia_log, leaves: acacia_leaves}
+  harvest: {min: 1, max: 2}
+  seed_from: {blocks: [acacia_leaves], heat: [], damp: [], biomes: [], chance: 0.02}

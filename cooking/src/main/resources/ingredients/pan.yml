@@ -1,0 +1,36 @@
+# Preparaciones de: sartén. Las claves, en recipes/_reference_full.yml
+
+corn_tortilla:
+  name: {es: "Tortilla de maíz", en: "Corn Tortilla", pt_BR: "Tortilha de Milho"}
+  fallback: COOKIE
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "rpgcooking:corn_dough", amount: 2}
+    amount: 4
+    duration_ticks: 240
+    utensil: spatula
+
+tortilla_chips:
+  name: {es: "Totopos", en: "Tortilla Chips", pt_BR: "Totopos"}
+  fallback: GOLD_NUGGET
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "rpgcooking:corn_tortilla", amount: 2}
+      - {item: "rpgcooking:oil"}
+    amount: 4
+    duration_ticks: 240
+    utensil: spatula
+
+caramel:
+  name: {es: "Caramelo", en: "Caramel", pt_BR: "Caramelo"}
+  fallback: HONEYCOMB
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "rpgcooking:refined_sugar", amount: 2}
+      - {item: "rpgcooking:butter"}
+    amount: 2
+    duration_ticks: 240
+    utensil: spatula

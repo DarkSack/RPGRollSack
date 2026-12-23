@@ -5,6 +5,13 @@ import com.sack.rpgroll.mobs.overhaul.elite.EliteParser;
 import com.sack.rpgroll.mobs.overhaul.elite.EliteDefinition;
 import com.sack.rpgroll.mobs.overhaul.variant.Forbid;
 import com.sack.rpgroll.mobs.overhaul.spawn.SpawnPlace;
+import com.sack.rpgroll.mobs.attack.AttackDefinition;
+import com.sack.rpgroll.mobs.core.MobDefinition;
+import com.sack.rpgroll.mobs.core.MobParser;
+import com.sack.rpgroll.mobs.encounter.EncounterDefinition;
+import com.sack.rpgroll.mobs.encounter.EncounterParser;
+import com.sack.rpgroll.mobs.integration.ModelFolder;
+import com.sack.rpgroll.mobs.overhaul.command.BossValidator;
 import com.sack.rpgroll.mobs.core.MobAction;
 import com.sack.rpgroll.mobs.core.MobSkill;
 import com.sack.rpgroll.mobs.core.MobTrigger;
@@ -542,5 +549,44 @@ class BundledContentTest {
                 }
             }
         }
+    }
+
+    private static List<MobDefinition> mobs() throws IOException {
+        return yamls("mobs").stream().map(new MobParser()::parse).toList();
+    }
+
+    @Test
+    void theBundledBossesAreClean() throws IOException {
+        List<EncounterDefinition> altars = yamls("encounters").stream().map(new EncounterParser()::parse).toList();
+        assertFalse(altars.isEmpty());
+        ActionRegistry registry = new ActionRegistry(null);
+        BuiltinMobActions.registerAll(registry, null, null);
+        OverhaulActions.registerAll(registry, null);
+        assertEquals(List.of(), BossValidator.validate(mobs(), altars, new BossValidator.Known(registry.types(),
+                model -> ModelFolder.animations(RESOURCES.resolve("models"), model), biome -> true,
+                block -> Material.matchMaterial(block) != null, item -> Material.matchMaterial(item) != null, Set.of())));
+        for (EncounterDefinition altar : altars) {
+            assertTrue(Material.matchMaterial(altar.icon()) != null, altar.id() + ": " + altar.icon());
+        }
+    }
+
+    /** El gesto y el golpe acaban a la vez: la animación dura el aviso y un poco más para volver. */
+    @Test
+    void bossAnimationsLastAsLongAsTheirWarning() throws IOException {
+        int checked = 0;
+        for (MobDefinition mob : mobs()) {
+            for (AttackDefinition attack : mob.attacks().list()) {
+                double seconds = 0;
+                for (var animation : JsonParser.parseString(Files.readString(RESOURCES.resolve(
+                        "models/" + mob.model().modelEngineId() + ".bbmodel"))).getAsJsonObject().getAsJsonArray("animations")) {
+                    if (animation.getAsJsonObject().get("name").getAsString().equals(attack.animation())) {
+                        seconds = animation.getAsJsonObject().get("length").getAsDouble();
+                    }
+                }
+                assertEquals(attack.warnTicks() / 20.0 + 0.35, seconds, 0.03, mob.id() + ": " + attack.id());
+                checked++;
+            }
+        }
+        assertTrue(checked > 0);
     }
 }

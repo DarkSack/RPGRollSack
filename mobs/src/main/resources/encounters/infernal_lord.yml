@@ -1,0 +1,18 @@
+# Altar del Señor infernal. Todas las claves, explicadas en forest_guardian.yml.
+
+id: infernal_lord
+mob: infernal_lord
+icon: MAGMA_BLOCK
+altar:
+  center: GILDED_BLACKSTONE
+  corners: MAGMA_BLOCK
+offering: {item: GHAST_TEAR, amount: 2}
+biomes: [NETHER_WASTES]
+arena:
+  radius: 22
+  min-open-height: 6            # salta
+  particle: END_ROD
+health-per-extra-player: 0.6
+player-cooldown: 60m
+min-contribution: 5
+allow-protected: false

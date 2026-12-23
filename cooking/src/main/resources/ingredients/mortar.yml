@@ -1,0 +1,56 @@
+# Preparaciones de: mortero. Las claves, en recipes/_reference_full.yml
+
+lime_powder:
+  name: {es: "Cal", en: "Lime", pt_BR: "Cal"}
+  fallback: BONE_MEAL
+  recipe:
+    station: mortar
+    ingredients:
+      - {item: "minecraft:calcite"}
+    amount: 4
+    duration_ticks: 100
+
+corn_dough:
+  name: {es: "Masa de maíz", en: "Corn Dough", pt_BR: "Massa de Milho"}
+  fallback: GLOWSTONE_DUST
+  recipe:
+    station: mortar
+    ingredients:
+      - {item: "rpgcooking:nixtamal", amount: 4}
+      - {item: "rpgcooking:salt"}
+    amount: 4
+    duration_ticks: 100
+
+cinnamon_powder:
+  name: {es: "Canela molida", en: "Ground Cinnamon", pt_BR: "Canela em Pó"}
+  fallback: BROWN_DYE
+  recipe:
+    station: mortar
+    ingredients:
+      - {item: "rpgcooking:cinnamon_bark", amount: 2}
+    amount: 3
+    duration_ticks: 100
+
+ground_pepper:
+  name: {es: "Pimienta molida", en: "Ground Pepper", pt_BR: "Pimenta Moída"}
+  fallback: GUNPOWDER
+  recipe:
+    station: mortar
+    ingredients:
+      - {item: "rpgcooking:peppercorn", amount: 2}
+    amount: 3
+    duration_ticks: 100
+
+red_salsa:
+  name: {es: "Salsa roja", en: "Red Salsa", pt_BR: "Molho Vermelho"}
+  fallback: HONEY_BOTTLE
+  vessel: "rpgcooking:jar"
+  recipe:
+    station: mortar
+    ingredients:
+      - {item: "rpgcooking:roasted_tomato", amount: 2}
+      - {item: "rpgcooking:roasted_chili"}
+      - {item: "rpgcooking:minced_garlic"}
+      - {item: "rpgcooking:salt"}
+    amount: 3
+    duration_ticks: 100

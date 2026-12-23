@@ -1,0 +1,9 @@
+# Qué hace cada clave: crops/_reference_full.yml
+onion:
+  item: "rpgcooking:onion"
+  seed: "rpgcooking:onion_seeds"
+  form: plant
+  climate: {heat: [], damp: []}
+  stage_ticks: 4200
+  harvest: {min: 2, max: 3}
+  seed_from: {blocks: [short_grass, tall_grass, fern, large_fern], heat: [temperate], damp: [], biomes: [], chance: 0.02}

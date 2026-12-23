@@ -1,0 +1,8 @@
+# Combustible del horno culinario: ticks de fuego por unidad (20 = 1 segundo). «#» es una lista de Minecraft.
+
+coal: 1600
+charcoal: 1600
+coal_block: 16000
+blaze_rod: 2400
+"#logs": 300
+"#planks": 300

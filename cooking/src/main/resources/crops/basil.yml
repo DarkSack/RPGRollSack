@@ -1,0 +1,9 @@
+# Qué hace cada clave: crops/_reference_full.yml
+basil:
+  item: "rpgcooking:basil"
+  seed: "rpgcooking:basil_seeds"
+  form: plant
+  climate: {heat: [warm], damp: []}
+  stage_ticks: 3000
+  harvest: {min: 2, max: 3, regrow: 2}
+  seed_from: {blocks: [short_grass, tall_grass, fern, large_fern], heat: [warm], damp: [dry], biomes: [], chance: 0.02}

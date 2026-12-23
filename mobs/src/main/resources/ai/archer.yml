@@ -1,0 +1,10 @@
+# Tirador: guarda la distancia. Cada número está explicado en brute.yml.
+id: archer
+style: KEEP
+senses:
+  fov: 180
+target:
+  damage: 1.5
+move:
+  min: 4.5
+  retreat-speed: 1.2

@@ -1,0 +1,159 @@
+# Jefe de altar (encounters/forest_guardian.yml). Pensado para uno con equipo de hierro.
+# Qué hace cada clave de attacks: docs/mobs/crear-criaturas.md, «Un jefe».
+
+id: forest_guardian
+category: WORLD_BOSS
+display-name: "&2Guardián del bosque"
+name-color: "#6FBF3F"
+level: 20
+rarity: rare
+tags: [boss, nature]
+description: "Duerme bajo las raíces hasta que alguien le deja oro en su altar."
+base-entity-type: HUSK
+
+model:
+  scale: 1.5
+  model-engine-id: rpgroll_forest_guardian
+  equipment:            # solo se ve sin FreeMinecraftModels
+    head: OAK_LEAVES
+
+stats:
+  health: 700
+  damage: 5
+  armor: 4
+  speed: 25
+  knockback_resistance: 100
+
+weaknesses:
+  - type: ELEMENT
+    key: fire
+    extra-damage-percent: 25
+
+ai:
+  goals: [ATTACK_PLAYERS]
+  aggro-range: 32
+  flee-health-percent: 0
+  move-speed: 1.0
+  melee-cooldown: 3s    # muerde poco: lo que duele son los ataques
+
+attacks:
+  every: 4s
+  list:
+    slam:               # los dos puños al suelo: sal del círculo
+      weight: 10
+      cooldown: 7s
+      range: 0-5
+      when: {crowd: 2.5, still: 2, behind: 2}
+      then: sweep
+      shape: CIRCLE
+      size: 5
+      warn: 1.3s
+      particle: WAX_ON
+      sound: entity.ravager.roar
+      animation: slam
+      hit:
+        - {type: DAMAGE, amount: 14}
+        - {type: PUSH, strength: 1.1}
+      end:
+        - {type: SOUND, sound: ENTITY_GENERIC_EXPLODE, volume: 1, pitch: 0.7}
+        - {type: PARTICLE, particle: BLOCK, particle-block: ROOTED_DIRT, count: 80}
+    roots:              # sale bajo los pies de cada uno, también en lo alto de una torre
+      weight: 10
+      cooldown: 9s
+      range: 0-24
+      when: {far: 2, unreachable: 4, healing: 3}
+      then: slam
+      shape: MARKS
+      size: 2
+      max-marks: 8
+      warn: 1.4s
+      particle: HAPPY_VILLAGER
+      sound: block.rooted_dirt.break
+      animation: roots
+      hit:
+        - {type: DAMAGE, amount: 9}
+        - {type: POTION, effect: SLOWNESS, duration: 60, amplifier: 2}
+      end:
+        - {type: SOUND, sound: BLOCK_ROOTED_DIRT_PLACE, volume: 1.5, pitch: 0.6}
+    sweep:              # barrido por delante: ponte a su espalda
+      weight: 12
+      cooldown: 5s
+      range: 0-6
+      when: {close: 1.5, shield: 0.5, behind: 0}    # a su espalda no barre: gira con otro
+      then: slam
+      shape: CONE
+      size: 6
+      angle: 110
+      warn: 1.1s
+      particle: CRIT
+      sound: entity.iron_golem.repair
+      animation: sweep
+      hit:
+        - {type: DAMAGE, amount: 11}
+        - {type: PUSH, strength: 1.6}
+      end:
+        - {type: SOUND, sound: ENTITY_PLAYER_ATTACK_SWEEP, volume: 1.5, pitch: 0.6}
+    thorns:             # solo en la segunda fase: pegado a él no te alcanzan
+      weight: 0
+      cooldown: 10s
+      range: 0-7
+      when: {crowd: 2, close: 1.8, behind: 1.5}
+      shape: RING
+      size: 7
+      inner: 2
+      warn: 1.5s
+      particle: SCRAPE
+      sound: block.sweet_berry_bush.break
+      animation: thorns
+      hit:
+        - {type: DAMAGE, amount: 13}
+        - {type: POTION, effect: POISON, duration: 60, amplifier: 0}
+      end:
+        - {type: SOUND, sound: ENCHANT_THORNS_HIT, volume: 1.5, pitch: 0.7}
+
+phases:
+  - id: awake
+    health-threshold-percent: 50
+    invulnerable: 1.5s
+    attacks: {every: 2.6s, thorns: 12}
+    combo: 0.35         # a veces encadena dos (then:), cada uno con su aviso entero
+    stat-multipliers: {speed: 1.15}
+    bossbar-color: YELLOW
+    bossbar-title: "&6Guardián del bosque &7(furioso)"
+    dialogue: "&2«El bosque entero... &6se despierta.»"
+    particle: HAPPY_VILLAGER
+
+triggers:
+  SPAWN:
+    - {type: SOUND, sound: ENTITY_WARDEN_EMERGE, volume: 1.5, pitch: 1.2}
+  DEATH:
+    - {type: SOUND, sound: ENTITY_RAVAGER_DEATH, volume: 1.5, pitch: 0.6}
+    - {type: PARTICLE, particle: HAPPY_VILLAGER, count: 60}
+
+loot:
+  - {type: ITEM, reference: EMERALD, amount-min: 6, amount-max: 12, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: GOLDEN_APPLE, amount-min: 1, amount-max: 2, chance: 60, scope: PER_PLAYER}
+  - {type: EXPERIENCE, amount-min: 150, amount-max: 220, chance: 100, scope: PER_PLAYER}
+  # Un libro encantado sale por comando: ITEM solo da el libro en blanco.
+  - type: COMMAND
+    reference: 'minecraft:give {player} enchanted_book[stored_enchantments={"minecraft:protection":3}]'
+    chance: 15
+    scope: PER_PLAYER
+  - type: COMMAND
+    reference: 'minecraft:give {player} enchanted_book[stored_enchantments={"minecraft:unbreaking":3}]'
+    chance: 15
+    scope: PER_PLAYER
+
+bossbar:
+  enabled: true
+  color: GREEN
+  style: NOTCHED_10
+  title: "&2Guardián del bosque"
+
+dialogues:
+  - {trigger: SPAWN, text: "&2«¿Quién ha dejado oro en mis raíces?»"}
+  - {trigger: SPAWN, text: "&2«Has pisado mucha hierba para llegar aquí.»"}
+  - {trigger: DEATH, text: "&2«Volveré... con la primavera.»"}
+
+spawn-rules:
+  natural-spawn: false

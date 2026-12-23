@@ -1,0 +1,6 @@
+pot:
+  name: {es: "Olla", en: "Cooking Pot", pt_BR: "Panela"}
+  fallback: CAULDRON
+  craft:
+    shape: ["C C", "CCC", "BBB"]
+    keys: {C: "minecraft:copper_ingot", B: "minecraft:bricks"}

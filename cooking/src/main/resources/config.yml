@@ -1,0 +1,22 @@
+# Ajustes de RPGRoll-Cooking. /rpgcooking reload los vuelve a leer.
+
+# Idioma de los mensajes y de los nombres: es, en o pt_BR (archivos en lang/).
+language: es
+
+# Menús dibujados del paquete de recursos.
+# auto = los fondos que trae el jar, para quien tenga cargado el paquete de SackResourcePack (los demás, y todos
+#        hasta el primer /srp publish, ven menús de cofre normales).
+# "" = menús de cofre normales. Otro valor = el prefijo de otro paquete (por ejemplo "sackito:menus").
+menus:
+  pack: auto
+
+# Cultivos. Cada uno tiene su archivo en crops/.
+crops:
+  # Cómo se ven: auto, states o displays. states dibuja cada planta sobre un estado del hilo y no usa entidades; displays pone un
+  # modelo por planta, con 64 por chunk como mucho. auto = states, salvo que no haya paquete de recursos o estén Nexo, ItemsAdder
+  # u Oraxen, que también usan el hilo. Se aplica al reiniciar.
+  look: auto
+  # Lo más que crece de golpe un cultivo al volver a cargarse su zona, en horas de reloj. 0 = lejos no crece.
+  offline-hours: 2
+  # Plantas por chunk.
+  per-chunk: 256

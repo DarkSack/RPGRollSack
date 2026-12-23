@@ -1,0 +1,101 @@
+package com.sack.rpgroll.cooking.item;
+
+import com.sack.rpgroll.cooking.model.CookItem;
+import com.sack.rpgroll.cooking.model.ItemRef;
+import com.sack.rpgroll.cooking.plan.Effort;
+import com.sack.rpgroll.cooking.registry.ContentRegistry;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.Damageable;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.util.Locale;
+import java.util.Optional;
+import java.util.function.Function;
+
+/**
+ * Los ítems de Cooking. Todos llevan el mismo material, que en vanilla no se come, ni se coloca, ni arde, ni sirve en ninguna
+ * receta; lo que son va en el PDC, y lo que hacen, en sus componentes.
+ */
+public final class CookingItems {
+
+    public static final String NAMESPACE = "rpgroll_cooking";
+    private static final NamespacedKey ID = new NamespacedKey(NAMESPACE, "id");
+    private static final Material BASE = Material.TRIAL_KEY;
+
+    private final ContentRegistry content;
+    private final Effort effort;
+    private final String language;
+    private final boolean packServed;
+    private final Function<ItemRef, Optional<ItemStack>> external;
+
+    /**
+     * @param packServed si el paquete de recursos se sirve; si no, cada ítem lleva el aspecto de su material vanilla
+     * @param external   crea un ítem que no es de Cooking, para los recipientes
+     */
+    public CookingItems(ContentRegistry content, Effort effort, String language, boolean packServed,
+            Function<ItemRef, Optional<ItemStack>> external) {
+        this.content = content;
+        this.effort = effort;
+        this.language = language;
+        this.packServed = packServed;
+        this.external = external;
+    }
+
+    public Optional<ItemStack> create(ItemRef ref, int amount) {
+        if (ref.isOwn()) {
+            return create(ref.id(), amount);
+        }
+        Optional<ItemStack> item = external.apply(ref);
+        item.ifPresent(i -> i.setAmount(amount));
+        return item;
+    }
+
+    public Optional<ItemStack> create(String id, int amount) {
+        return content.item(id).map(def -> build(def, amount));
+    }
+
+    private ItemStack build(CookItem def, int amount) {
+        ItemStack item = new ItemStack(BASE, amount);
+        ItemMeta meta = item.getItemMeta();
+        meta.getPersistentDataContainer().set(ID, PersistentDataType.STRING, def.id());
+        meta.itemName(Component.text(def.name(language)));
+        meta.setItemModel(packServed ? new NamespacedKey(NAMESPACE, def.id())
+                : NamespacedKey.minecraft(def.fallback().toLowerCase(Locale.ROOT)));
+        meta.setMaxStackSize(def.maxStack());
+        if (def.durability() > 0 && meta instanceof Damageable damageable) {
+            damageable.setMaxDamage(def.durability());
+        }
+        item.setItemMeta(meta);
+        Edible edible = Edible.of(def, effort);
+        if (edible != null) {
+            edible.apply(item, edible.remainder() == null ? null : create(edible.remainder(), 1).orElse(null));
+        }
+        return item;
+    }
+
+    /** El id, si es un ítem de Cooking. */
+    public static Optional<String> id(ItemStack item) {
+        // Sin getItemMeta, que copia el meta entero: esto se llama por cada hueco del inventario.
+        return item == null || !item.hasItemMeta() ? Optional.empty()
+                : Optional.ofNullable(item.getPersistentDataContainer().get(ID, PersistentDataType.STRING));
+    }
+
+    /** Una copia con {@code uses} usos menos, o null si se rompe. */
+    public static ItemStack damageUtensil(ItemStack utensil, int uses) {
+        ItemStack out = utensil.clone();
+        if (!(out.getItemMeta() instanceof Damageable meta) || !meta.hasMaxDamage()) {
+            return out;
+        }
+        int damage = meta.getDamage() + uses;
+        if (damage >= meta.getMaxDamage()) {
+            return null;
+        }
+        meta.setDamage(damage);
+        out.setItemMeta(meta);
+        return out;
+    }
+}
