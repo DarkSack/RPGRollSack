@@ -1,7 +1,7 @@
 # Mobs 1.9.0: hechizos de Magic en criaturas y cinco jefes
 
 Segunda entrega de la fase 7 (`2026-12-21-mobs-fase7-jefes-design.md`). Enfoque A elegido por Sack el 2026-12-23.
-Estado: **pendiente de que Sack apruebe este documento**.
+Estado: **aprobada por Sack el 2026-12-23**.
 
 ## Por qué
 
