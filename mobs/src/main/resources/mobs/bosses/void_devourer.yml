@@ -89,7 +89,7 @@ attacks:
     ray:                # recto por la línea: un paso a un lado
       weight: 10
       cooldown: 8s
-      range: 4-20
+      range: 0-20
       when: {far: 1.6, still: 2, healing: 2}
       shape: LINE
       size: 20

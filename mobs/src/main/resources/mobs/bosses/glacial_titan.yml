@@ -42,7 +42,7 @@ attacks:
     ice_spear:          # hechizo de RPGRoll-Magic: sale recto por la línea. Sin Magic, este ataque no sale
       weight: 12
       cooldown: 7s
-      range: 5-22
+      range: 0-22
       when: {far: 2, still: 2, healing: 2, unreachable: 0}
       then: stomp
       shape: LINE
