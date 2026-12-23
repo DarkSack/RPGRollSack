@@ -39,7 +39,7 @@ del paquete de recursos (`skinPatch` del maniquí), sin subir nada a internet.
     encargo especial de caza. El vendedor de temporada necesita RPGRoll-Seasons.
 11. **Instalaciones que ya existen:** los archivos nuevos se añaden solos. Los comerciantes nuevos que aparecen por el mundo empezarán a salir
     al actualizar. Hoy solo afecta a los bancos: Traders no está en ningún servidor.
-12. **Precio de venta propuesto: 15 USD / 300 MXN**, como WorldForge. Lo decides tú en la tarea 13.
+12. **Precio de venta: 9.99 USD / 199.99 MXN**, decidido por Sack el 2026-12-23.
 
 ## Global Constraints
 

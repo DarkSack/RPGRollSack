@@ -207,7 +207,7 @@ Ver el detalle completo de cada uno (comandos, permisos, formato YAML, ejemplos)
 | RPGRoll-Recipes  | `/recetas` (`/jei`)                              | RPGRoll-Lib             | Crafting, Furniture, Items, Extras (solo orden de carga)                | **$8**          |
 | RPGRoll-Machines | `/machines`                                      | RPGRoll-Lib **1.1.16**  | Vault, GriefPrevention, Items, Crates                                   | **$14**         |
 | RPGRoll-Structures | `/structures`, `/structuresadmin`              | RPGRoll-Lib **1.1.16**  | SackResourcePack, Vault, WorldEdit/FAWE, WorldGuard, GriefPrevention, MythicMobs | **$12**         |
-| RPGRoll-Traders  | `/rpgtraders`                                    | RPGRoll-Lib **1.1.16**  | SackResourcePack, Economy, Vault, Items, NPCs, Mobs, Ascension, Quests, Crafting, Seasons, Dungeons, Structures, FreeMinecraftModels, PlaceholderAPI, ItemsAdder, Oraxen, Nexo | por decidir     |
+| RPGRoll-Traders  | `/rpgtraders`                                    | RPGRoll-Lib **1.1.16**  | SackResourcePack, Economy, Vault, Items, NPCs, Mobs, Ascension, Quests, Crafting, Seasons, Dungeons, Structures, FreeMinecraftModels, PlaceholderAPI, ItemsAdder, Oraxen, Nexo | $9.99     |
 
 **Solo Ascension y Magic necesitan el core**: prestigio y hechizos trabajan directamente sobre el
 personaje (nivel, maná, vida, stats de combate). El resto funciona **con o sin** `RPGRoll`: si el core

@@ -40,7 +40,7 @@ La fase 8 va en dos entregas; su plan, aprobado el 2026-12-21, es
   decía cuánto se había hecho, y el editor guardaba vacío un libro con varios encantamientos o una caja llena. 6236 pruebas del
   repositorio en verde antes de corregirlos, y 1049 de Traders después. Vistos los dos en el cliente el
   2026-12-23. El jar de venta está en `E:\Dev\scratchpad\shop-structures\.rel\jar-traders100`; con licencia arranca y
-  comercia. Siguen las capturas y la tienda.
+  comercia. Precio decidido por Sack: 9.99 USD / 199.99 MXN. Siguen las capturas y la tienda.
 - **Por decidir:** el mercader del vacío da la pluma de fénix y el orbe antiguo por 25 monedas, unas 50 conchas de shulker, y Economy los
   vende a 140 000 y 500 000. Van una vez por jugador.
 
