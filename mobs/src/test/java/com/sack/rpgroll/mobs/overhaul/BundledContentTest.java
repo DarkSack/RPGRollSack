@@ -557,6 +557,50 @@ class BundledContentTest {
         return yamls("mobs").stream().map(new MobParser()::parse).toList();
     }
 
+    /** Los hechizos que vienen con RPGRoll-Magic, leídos de su YAML. */
+    private static SpellAction.Spells magic() throws IOException {
+        Map<String, SpellAction.Reach> reaches = new HashMap<>();
+        try (Stream<Path> files = Files.list(Path.of("../magic/src/main/resources/spells"))) {
+            for (Path file : files.toList()) {
+                YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file.toFile());
+                double radius = 0;
+                double width = 0;
+                for (Map<?, ?> component : yaml.getMapList("components")) {
+                    switch (component.get("type").toString()) {
+                        case "DAMAGE_AREA" -> radius = Math.max(radius, ((Number) component.get("radius")).doubleValue());
+                        case "PROJECTILE" -> width = Math.max(width, ((Number) component.get("hit-radius")).doubleValue());
+                        default -> {
+                        }
+                    }
+                }
+                reaches.put(yaml.getString("id"), new SpellAction.Reach(radius, width, Set.of()));
+            }
+        }
+        return new SpellAction.Spells() {
+            @Override
+            public boolean has(String id) {
+                return reaches.containsKey(id);
+            }
+
+            @Override
+            public SpellAction.Reach reach(String id) {
+                return reaches.get(id);
+            }
+
+            @Override
+            public void cast(String id, org.bukkit.entity.LivingEntity caster, org.bukkit.Location aim, boolean fromAim,
+                    double power, java.util.function.Predicate<org.bukkit.entity.Player> victims,
+                    java.util.function.BiConsumer<org.bukkit.entity.Player, Double> damage) {
+            }
+        };
+    }
+
+    @Test
+    void theEightAltarsAreThere() throws IOException {
+        assertEquals(Set.of("forest_guardian", "crypt_king", "infernal_lord", "glacial_titan"),
+                yamls("encounters").stream().map(yaml -> yaml.getString("id")).collect(java.util.stream.Collectors.toSet()));
+    }
+
     @Test
     void theBundledBossesAreClean() throws IOException {
         List<EncounterDefinition> altars = yamls("encounters").stream().map(new EncounterParser()::parse).toList();
@@ -568,7 +612,7 @@ class BundledContentTest {
         assertEquals(List.of(), BossValidator.validate(mobs(), altars, new BossValidator.Known(registry.types(),
                 model -> ModelFolder.animations(RESOURCES.resolve("models"), model), biome -> true,
                 block -> Material.matchMaterial(block) != null, item -> Material.matchMaterial(item) != null, Set.of(),
-                SpellAction.Spells.NONE)));
+                magic())));
         for (EncounterDefinition altar : altars) {
             assertTrue(Material.matchMaterial(altar.icon()) != null, altar.id() + ": " + altar.icon());
         }
