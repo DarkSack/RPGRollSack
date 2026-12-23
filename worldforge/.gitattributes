@@ -1,0 +1,2 @@
+# Van dentro del jar tal cual: con CRLF cambiarían los archivos que WorldForge escribe en el servidor.
+src/main/resources/** text=auto eol=lf
