@@ -6,6 +6,10 @@ display-name: "&6Leñador"
 rarity: RARE
 max-level: 3
 
+description:
+  - "&7Tala el árbol entero"
+  - "&7(hasta {max} troncos)"
+
 categories:
   - AXE
 

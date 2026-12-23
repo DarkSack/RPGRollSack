@@ -1,0 +1,27 @@
+# Flecha gélida: congela y frena.
+id: frost_arrow
+display-name: "&bFlecha gélida"
+rarity: RARE
+max-level: 3
+
+description:
+  - "&7Congela y frena durante {2 + level} s"
+
+categories:
+  - BOW
+  - CROSSBOW
+
+trigger:
+  - PROJECTILE_HIT
+
+effects:
+  - type: FREEZE
+    ticks: "(2 + {level}) * 20"
+  - type: POTION
+    potion: "SLOWNESS"
+    duration: "(2 + {level}) * 20"
+    amplifier: "{level} - 1"
+    apply-to: "target"
+  - type: PARTICLE
+    particle: "SNOWFLAKE"
+    count: 16

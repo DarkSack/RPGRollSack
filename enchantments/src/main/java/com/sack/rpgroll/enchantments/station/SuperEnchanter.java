@@ -59,12 +59,19 @@ public final class SuperEnchanter implements Listener {
     private String menuBackground = "";
 
     private boolean enabled;
-    private int extraLevels = 3;
-    private int hardCap = 10;
+    /**
+     * Topes de fábrica de los que por encima no hacen nada más, para no cobrar niveles vacíos: Agilidad
+     * acuática llega al máximo en III, Carga rápida en V... Se cambian en {@code caps}.
+     */
+    private static final Map<String, Integer> NATURAL_CAPS = Map.of("depth_strider", 3, "quick_charge", 5,
+            "lure", 5, "swift_sneak", 5, "breach", 6);
+
+    private int extraLevels = 5;
+    private int hardCap = 20;
     private int baseLevels = 15;
     private int stepLevels = 10;
     private int lapisPerLevel = 16;
-    private Map<String, Integer> caps = Map.of();
+    private Map<String, Integer> caps = NATURAL_CAPS;
     private Set<String> excluded = Set.of();
     private boolean treasure;
     private int vanillaLevels = 2;
@@ -87,12 +94,12 @@ public final class SuperEnchanter implements Listener {
         blocks.model(s == null ? "" : s.getString("model", ""));
         menuBackground = s == null ? "" : s.getString("menu-background", "");
         if (s != null) {
-            extraLevels = Math.max(1, s.getInt("extra-levels", 3));
-            hardCap = Math.max(2, Math.min(255, s.getInt("hard-cap", 10)));
+            extraLevels = Math.max(1, s.getInt("extra-levels", 5));
+            hardCap = Math.max(2, Math.min(255, s.getInt("hard-cap", 20)));
             baseLevels = Math.max(0, s.getInt("base-levels", 15));
             stepLevels = Math.max(0, s.getInt("step-levels", 10));
             lapisPerLevel = Math.max(0, s.getInt("lapis-per-level", 16));
-            Map<String, Integer> c = new HashMap<>();
+            Map<String, Integer> c = new HashMap<>(NATURAL_CAPS);
             ConfigurationSection cs = s.getConfigurationSection("caps");
             if (cs != null) {
                 cs.getKeys(false).forEach(k -> c.put(k.toLowerCase(Locale.ROOT), cs.getInt(k)));
@@ -146,8 +153,19 @@ public final class SuperEnchanter implements Listener {
 
     /** Hasta dónde se puede subir: el máximo vanilla más {@code extra-levels}, o el tope propio, sin pasar de hard-cap. */
     int cap(Enchantment enchantment) {
-        int cap = caps.getOrDefault(enchantment.getKey().getKey(), enchantment.getMaxLevel() + extraLevels);
-        return Math.min(hardCap, Math.max(enchantment.getMaxLevel(), cap));
+        return cap(enchantment.getMaxLevel(), caps.get(enchantment.getKey().getKey()), extraLevels, hardCap);
+    }
+
+    /** Los de un solo nivel (Toque de seda, Infinidad...) son sí o no: solo suben si {@code caps} lo dice. */
+    static int cap(int vanillaMax, Integer own, int extra, int hardCap) {
+        int cap = own != null ? own : vanillaMax == 1 ? 1 : vanillaMax + extra;
+        return Math.max(vanillaMax, Math.min(hardCap, cap));
+    }
+
+    /** Lo que hace un encantamiento del plugin en ese nivel, para el menú. */
+    List<Component> description(Entry entry, int level) {
+        return entry.kind() != Kind.CUSTOM ? List.of() : manager.get(customId(entry.id()))
+                .map(c -> com.sack.rpgroll.enchantments.util.Descriptions.of(c, Math.max(1, level))).orElse(List.of());
     }
 
     /** Coste de llegar a {@code newLevel}: crece con cada nivel por encima del vanilla. */
@@ -316,6 +334,7 @@ public final class SuperEnchanter implements Listener {
                         manager.get(id).ifPresent(ench -> items.apply(item, ench, c.getValue()));
                     }
                 });
+        items.refreshVanillaLines(item);
         player.getInventory().setItemInMainHand(item);
         player.playSound(player, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1f, 1.3f);
         player.playSound(player, Sound.ENTITY_PLAYER_LEVELUP, 0.6f, 1.6f);

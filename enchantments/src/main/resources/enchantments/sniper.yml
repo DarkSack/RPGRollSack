@@ -1,0 +1,26 @@
+# Francotirador: flecha más rápida y más daño cuanto más lejos esté el objetivo.
+id: sniper
+display-name: "&bFrancotirador"
+rarity: LEGENDARY
+max-level: 5
+
+description:
+  - "&7Flechas {level * 8}% más rápidas"
+  - "&7+{level * 1.5}% de daño por bloque (máx. 40)"
+
+categories:
+  - BOW
+  - CROSSBOW
+
+abilities:
+  - trigger: [PROJECTILE_SHOOT]
+    effects:
+      - type: PROJECTILE_MODIFY
+        speed: "1 + {level} * 0.08"
+  - trigger: [PROJECTILE_HIT]
+    conditions:
+      - "target.distance > 15"
+    effects:
+      - type: DAMAGE_BONUS
+        amount: 0
+        multiplier: "1 + min(40, target.distance) * {level} * 0.015"

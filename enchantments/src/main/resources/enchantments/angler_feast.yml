@@ -1,0 +1,22 @@
+# Banquete del pescador: cada captura te da algo de comer y suerte.
+id: angler_feast
+display-name: "&bBanquete del pescador"
+rarity: UNCOMMON
+max-level: 3
+
+description:
+  - "&7Al pescar: +{level} de comida y Suerte 10 s"
+
+categories:
+  - FISHING_ROD
+
+trigger:
+  - FISH
+
+effects:
+  - type: FEED
+    amount: "{level}"
+  - type: POTION
+    potion: "LUCK"
+    duration: "200"
+    amplifier: "{level} - 1"

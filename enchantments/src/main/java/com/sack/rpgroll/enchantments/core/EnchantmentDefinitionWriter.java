@@ -30,7 +30,19 @@ public class EnchantmentDefinitionWriter {
         config.set("display-name", enchantment.displayName());
         config.set("rarity", enchantment.rarity().name());
         config.set("max-level", enchantment.maxLevel());
-        config.set("chance", enchantment.chance());
+
+        CustomEnchantment.Extras extras = enchantment.extras();
+        config.set("chance", extras.chance().isEmpty() ? enchantment.chance() : extras.chance());
+
+        if (!extras.description().isEmpty()) {
+            config.set("description", extras.description());
+        }
+        if (!extras.cooldown().isEmpty()) {
+            config.set("cooldown", extras.cooldown());
+        }
+        if (!extras.slots().isEmpty()) {
+            config.set("slots", extras.slots().stream().map(Enum::name).sorted().toList());
+        }
 
         List<String> categories = new ArrayList<>();
         enchantment.categories().forEach(c -> categories.add(c.name()));
@@ -54,13 +66,21 @@ public class EnchantmentDefinitionWriter {
             }
         }
 
-        List<Map<String, Object>> effects = new ArrayList<>();
-        for (EnchantEffect effect : enchantment.effects()) {
-            Map<String, Object> map = new LinkedHashMap<>(effect.params());
-            map.put("type", effect.type().name());
-            effects.add(map);
+        config.set("effects", effects(enchantment.effects()));
+
+        if (!extras.abilities().isEmpty()) {
+            List<Map<String, Object>> abilities = new ArrayList<>();
+            for (Ability ability : extras.abilities()) {
+                Map<String, Object> map = new LinkedHashMap<>();
+                map.put("trigger", ability.triggers().stream().map(Enum::name).sorted().toList());
+                map.put("conditions", ability.conditions());
+                map.put("chance", ability.chance());
+                map.put("cooldown", ability.cooldown());
+                map.put("effects", effects(ability.effects()));
+                abilities.add(map);
+            }
+            config.set("abilities", abilities);
         }
-        config.set("effects", effects);
 
         try {
             if (!folder.exists()) {
@@ -70,6 +90,20 @@ public class EnchantmentDefinitionWriter {
         } catch (IOException e) {
             logger.warning("✘ Error guardando encantamiento '" + enchantment.id() + "': " + e.getMessage());
         }
+    }
+
+    private static List<Map<String, Object>> effects(List<EnchantEffect> effects) {
+
+        List<Map<String, Object>> out = new ArrayList<>();
+
+        for (EnchantEffect effect : effects) {
+            Map<String, Object> map = new LinkedHashMap<>();
+            map.put("type", effect.type().name());
+            map.putAll(new java.util.TreeMap<>(effect.params()));
+            out.add(map);
+        }
+
+        return out;
     }
 
 }

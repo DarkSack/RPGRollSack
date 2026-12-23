@@ -61,6 +61,13 @@ class EnchantPlanTest {
     }
 
     @Test
+    void customLevelsStopGettingDearerAfterFive() {
+        EnchantPlan plan = new EnchantPlan(List.of(custom("vampiro", 5, 10, Rarity.RARE)), prices());
+        plan.set("rpgroll:vampiro", 7);
+        assertEquals(new Cost(6 * 5 + 6 * 5, 10 + 10), plan.cost());
+    }
+
+    @Test
     void loweringIsFreeAndShowsAsChange() {
         EnchantPlan plan = new EnchantPlan(List.of(vanilla("unbreaking", 3, 6, 3)), prices());
         plan.set("minecraft:unbreaking", 0);

@@ -2,9 +2,14 @@ package com.sack.rpgroll.enchantments.effect;
 
 import com.sack.rpgroll.util.ComponentUtils;
 
+import com.sack.rpgroll.common.integration.VaultEconomy;
+import com.sack.rpgroll.enchantments.condition.ConditionContext;
+import com.sack.rpgroll.enchantments.condition.ConditionEvaluator;
+import com.sack.rpgroll.enchantments.condition.Formula;
 import com.sack.rpgroll.enchantments.core.EnchantEffect;
+import com.sack.rpgroll.enchantments.core.EnchantEffectType;
 
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.title.Title;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -13,17 +18,21 @@ import org.bukkit.Particle;
 import org.bukkit.Registry;
 import org.bukkit.Sound;
 import org.bukkit.World;
-import org.bukkit.attribute.Attribute;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.Item;
+import org.bukkit.entity.Enemy;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Cancellable;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Ejecuta la lista de efectos de un encantamiento una vez que su trigger,
@@ -35,13 +44,25 @@ public class EnchantEffectExecutor {
 
     private static final double DEFAULT_PICKUP_RADIUS = 6.0;
 
+    /** Tope de criaturas por efecto de área: una granja llena no puede costar un tirón. */
+    private static final int MAX_RECEIVERS = 24;
+
     private final Plugin plugin;
     private final BlockEffects blockEffects;
     private final AutoSmelt autoSmelt = new AutoSmelt();
     private final GearEffects gearEffects = new GearEffects();
+    private final ConditionEvaluator conditionEvaluator;
+    private final CombatEffects combatEffects;
+    private final ProjectileEffects projectileEffects;
+    private final LootEffects lootEffects = new LootEffects();
+    private final AttributeEffects attributeEffects;
 
-    public EnchantEffectExecutor(Plugin plugin) {
+    public EnchantEffectExecutor(Plugin plugin, ConditionEvaluator conditionEvaluator) {
         this.plugin = plugin;
+        this.conditionEvaluator = conditionEvaluator;
+        this.combatEffects = new CombatEffects(plugin, this);
+        this.projectileEffects = new ProjectileEffects(plugin, combatEffects);
+        this.attributeEffects = new AttributeEffects(plugin);
         this.blockEffects = new BlockEffects(plugin);
     }
 
@@ -50,10 +71,133 @@ public class EnchantEffectExecutor {
         return autoSmelt;
     }
 
-    public void execute(List<EnchantEffect> effects, EffectContext context) {
-        for (EnchantEffect effect : effects) {
-            executeOne(effect, context);
+    public CombatEffects combat() {
+        return combatEffects;
+    }
+
+    public AttributeEffects attributes() {
+        return attributeEffects;
+    }
+
+    // ------------------------------------------------------------------ anidamiento
+
+    /** Cuántos encantamientos hay ejecutándose ahora mismo por jugador. */
+    private final Map<UUID, Integer> running = new HashMap<>();
+    private final List<Runnable> last = new ArrayList<>();
+
+    /** Profundidad: 0 si ningún encantamiento del jugador está actuando ahora. */
+    public int depth(Player player) {
+        return running.getOrDefault(player.getUniqueId(), 0);
+    }
+
+    /**
+     * Ejecuta algo como obra de un encantamiento del jugador. El daño que haga lanza sus propios
+     * eventos, y sin esta marca volvería a disparar los mismos encantamientos una y otra vez.
+     */
+    public void guarded(Player player, Runnable action) {
+
+        UUID id = player.getUniqueId();
+        running.merge(id, 1, Integer::sum);
+
+        try {
+            action.run();
+        } finally {
+            running.computeIfPresent(id, (key, depth) -> depth <= 1 ? null : depth - 1);
         }
+    }
+
+    /** Lo que tiene que ir detrás de todos los encantamientos del evento (recoger el botín ya multiplicado). */
+    public void flush() {
+        List<Runnable> pending = List.copyOf(last);
+        last.clear();
+        pending.forEach(Runnable::run);
+    }
+
+    public void execute(List<EnchantEffect> effects, EffectContext context) {
+        guarded(context.player(), () -> {
+            for (EnchantEffect effect : effects) {
+                schedule(effect, context);
+            }
+        });
+    }
+
+    /**
+     * Los parámetros que admite cualquier efecto: {@code chance} (en %), {@code conditions},
+     * {@code delay} (ticks), {@code repeat} (veces) e {@code interval} (ticks entre repeticiones).
+     */
+    private void schedule(EnchantEffect effect, EffectContext context) {
+
+        // En REFLECT, "chance" es suyo desde siempre y lo tira él.
+        if (effect.type() != EnchantEffectType.REFLECT
+                && ThreadLocalRandom.current().nextDouble(100) >= resolveDouble(effect, context, "chance", 100)) {
+            return;
+        }
+
+        String conditions = effect.param("conditions", "");
+
+        if (!conditions.isBlank() && !conditionEvaluator.evaluate(conditions, context.conditions())) {
+            return;
+        }
+
+        int delay = (int) resolveDouble(effect, context, "delay", 0);
+        int repeat = Math.min(100, (int) resolveDouble(effect, context, "repeat", 1));
+        int interval = Math.max(1, (int) resolveDouble(effect, context, "interval", 20));
+
+        for (int i = 0; i < repeat; i++) {
+
+            long wait = Math.max(0, delay) + (long) i * interval;
+
+            if (wait == 0) {
+                executeOne(effect, context);
+                continue;
+            }
+
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (context.player().isOnline() && !context.player().isDead()
+                        && (context.target() == null || context.target().isValid())) {
+                    guarded(context.player(), () -> executeOne(effect, context));
+                }
+            }, wait);
+        }
+    }
+
+    // ------------------------------------------------------------------ a quién
+
+    /**
+     * {@code apply-to}: self, target, nearby (criaturas), nearby_monsters, nearby_players o nearby_all,
+     * estos en {@code radius} bloques alrededor del objetivo (o del jugador, si no hay). Nunca incluyen
+     * al propio jugador, a sus mascotas ni a lo que invocó.
+     */
+    private List<LivingEntity> receivers(EnchantEffect effect, EffectContext context, String fallback) {
+
+        String who = effect.param("apply-to", fallback).toLowerCase(Locale.ROOT);
+
+        if (who.equals("self")) {
+            return List.of(context.player());
+        }
+
+        if (!who.startsWith("nearby")) {
+            return context.target() == null ? List.of() : List.of(context.target());
+        }
+
+        double radius = Math.min(32, resolveDouble(effect, context, "radius", 4));
+        List<LivingEntity> found = new ArrayList<>();
+
+        for (LivingEntity entity : targetLocation(context).getNearbyLivingEntities(radius)) {
+
+            boolean wanted = switch (who) {
+                case "nearby_monsters" -> entity instanceof Enemy;
+                case "nearby_players" -> entity instanceof Player;
+                case "nearby_all" -> true;
+                default -> !(entity instanceof Player);
+            };
+
+            if (wanted && found.size() < MAX_RECEIVERS && combatEffects.isFairTarget(context.player(), entity)) {
+                found.add(entity);
+            }
+        }
+
+        return found;
     }
 
     private void executeOne(EnchantEffect effect, EffectContext context) {
@@ -82,31 +226,120 @@ public class EnchantEffectExecutor {
                     resolveDouble(effect, context, "equipment", 0) > 0);
             case DAMAGE_BONUS -> gearEffects.damageBonus(context, resolveDouble(effect, context, "amount", 1),
                     resolveDouble(effect, context, "multiplier", 1));
-            case KNOCKBACK -> gearEffects.knockback(context, resolveDouble(effect, context, "strength", 0.8),
-                    resolveDouble(effect, context, "vertical", 0.3));
+            case KNOCKBACK -> receivers(effect, context, "target").forEach(e -> gearEffects.knockback(context.player(), e,
+                    resolveDouble(effect, context, "strength", 0.8), resolveDouble(effect, context, "vertical", 0.3)));
             case REFLECT -> gearEffects.reflect(context, resolveDouble(effect, context, "speed", 1.6),
                     resolveDouble(effect, context, "chance", 100));
             case SHIELD_COOLDOWN -> gearEffects.shieldCooldown(context,
                     resolveDouble(effect, context, "factor", 0.5));
+
+            case DAMAGE_REDUCTION -> combatEffects.reduce(context, resolveDouble(effect, context, "percent", 0),
+                    resolveDouble(effect, context, "flat", 0));
+            case LIFESTEAL -> combatEffects.lifesteal(context, resolveDouble(effect, context, "percent", 10),
+                    resolveDouble(effect, context, "max", 1000));
+            case THORNS -> combatEffects.thorns(context, resolveDouble(effect, context, "percent", 20),
+                    resolveDouble(effect, context, "max", 1000));
+            case BLEED -> receivers(effect, context, "target").forEach(e -> combatEffects.bleed(context.player(), e,
+                    resolveDouble(effect, context, "amount", 1), (int) resolveDouble(effect, context, "times", 4),
+                    (int) resolveDouble(effect, context, "every", 20)));
+            case CHAIN -> combatEffects.chain(context, resolveDouble(effect, context, "amount", 3),
+                    (int) resolveDouble(effect, context, "jumps", 3), resolveDouble(effect, context, "radius", 5),
+                    resolveDouble(effect, context, "falloff", 0.8));
+            case PULL -> receivers(effect, context, "target").forEach(e -> combatEffects.pull(context.player(), e,
+                    resolveDouble(effect, context, "strength", 0.8)));
+            case LAUNCH -> receivers(effect, context, "target").forEach(e ->
+                    e.setVelocity(e.getVelocity().setY(resolveDouble(effect, context, "vertical", 0.8))));
+            case DASH -> combatEffects.dash(context.player(), resolveDouble(effect, context, "strength", 1.2),
+                    resolveDouble(effect, context, "vertical", 0.2));
+            case FREEZE -> receivers(effect, context, "target").forEach(e -> e.setFreezeTicks(Math.max(
+                    e.getFreezeTicks(), e.getMaxFreezeTicks() + (int) resolveDouble(effect, context, "ticks", 100))));
+            case CLEANSE -> receivers(effect, context, "self").forEach(e -> combatEffects.cleanse(e,
+                    effect.param("effects", "harmful")));
+            case EXTINGUISH -> receivers(effect, context, "self").forEach(e -> e.setFireTicks(0));
+            case SUMMON -> combatEffects.summon(context, targetLocation(context), effect.param("entity", "WOLF"),
+                    (int) resolveDouble(effect, context, "count", 1),
+                    (int) resolveDouble(effect, context, "duration", 200), effect.param("name", ""));
+            case REVIVE -> combatEffects.revive(context, resolveDouble(effect, context, "health", 6));
+            case CANCEL_EVENT -> {
+                if (context.event() instanceof Cancellable cancellable) {
+                    cancellable.setCancelled(true);
+                }
+            }
+
+            case PROJECTILE_MODIFY -> projectileEffects.modify(context,
+                    resolveDouble(effect, context, "speed", 1), resolveDouble(effect, context, "damage", 1),
+                    (int) resolveDouble(effect, context, "pierce", 0),
+                    Boolean.parseBoolean(effect.param("gravity", "true")),
+                    Boolean.parseBoolean(effect.param("fire", "false")),
+                    Boolean.parseBoolean(effect.param("glowing", "false")));
+            case VOLLEY -> projectileEffects.volley(context, (int) resolveDouble(effect, context, "count", 2),
+                    resolveDouble(effect, context, "spread", 10), resolveDouble(effect, context, "damage", 1));
+            case HOMING -> projectileEffects.homing(context, resolveDouble(effect, context, "strength", 0.15),
+                    resolveDouble(effect, context, "radius", 10));
+            case SHOOT -> projectileEffects.shoot(context, effect.param("projectile", "ARROW"),
+                    (int) resolveDouble(effect, context, "count", 1), resolveDouble(effect, context, "spread", 8),
+                    resolveDouble(effect, context, "speed", 1.6), resolveDouble(effect, context, "damage", 2));
+
+            case DROP_MULTIPLIER -> lootEffects.multiplyDrops(context,
+                    resolveDouble(effect, context, "multiplier", 2));
+            case DROP_ITEM -> lootEffects.dropItem(targetLocation(context), effect.param("material", ""),
+                    (int) resolveDouble(effect, context, "amount", 1));
+            case DROP_HEAD -> lootEffects.dropHead(context);
+            case TELEKINESIS -> last.add(() -> lootEffects.telekinesis(context));
+            case GIVE_EXP -> context.player().giveExp(Math.max(0,
+                    (int) Math.round(resolveDouble(effect, context, "amount", 1))));
+            case EXP_MULTIPLIER -> lootEffects.multiplyExp(context, resolveDouble(effect, context, "multiplier", 2));
+            case MONEY -> VaultEconomy.tryDeposit(context.player(), resolveDouble(effect, context, "amount", 1));
+            case GROW -> lootEffects.grow(context.player(), (int) resolveDouble(effect, context, "radius", 3),
+                    (int) resolveDouble(effect, context, "count", 1));
+
+            case FEED -> executeFeed(effect, context);
+            case ATTRIBUTE -> attributeEffects.want(context.player(), effect.param("attribute", ""),
+                    resolveDouble(effect, context, "amount", 0), effect.param("operation", "add"), context.source());
+            case REPAIR_ITEM -> gearEffects.repairItem(context.item(),
+                    (int) resolveDouble(effect, context, "amount", 1));
+            case KEEP_ITEM -> lootEffects.keepItem(context);
+            case ACTION_BAR -> context.player().sendActionBar(
+                    ComponentUtils.parse(applyPlaceholders(effect.param("value", ""), context)));
+            case TITLE -> context.player().showTitle(Title.title(
+                    ComponentUtils.parse(applyPlaceholders(effect.param("value", ""), context)),
+                    ComponentUtils.parse(applyPlaceholders(effect.param("subtitle", ""), context))));
         }
+    }
+
+    private void executeFeed(EnchantEffect effect, EffectContext context) {
+
+        Player player = context.player();
+        int food = Math.min(20, player.getFoodLevel() + (int) resolveDouble(effect, context, "amount", 1));
+
+        player.setFoodLevel(Math.max(0, food));
+        player.setSaturation((float) Math.min(player.getFoodLevel(),
+                player.getSaturation() + resolveDouble(effect, context, "saturation", 0)));
     }
 
     private void executeDamage(EnchantEffect effect, EffectContext context) {
 
-        if (context.target() == null) {
+        double amount = resolveDouble(effect, context, "amount", 1.0);
+
+        if (amount <= 0) {
             return;
         }
 
-        double amount = resolveDouble(effect, context, "amount", 1.0);
-        context.target().damage(amount, context.player());
+        // DAMAGE nunca hiere al portador: con "apply-to: self" va al objetivo, como siempre.
+        List<LivingEntity> receivers = !"self".equalsIgnoreCase(effect.param("apply-to", "target"))
+                ? receivers(effect, context, "target")
+                : context.target() == null ? List.of() : List.of(context.target());
+
+        receivers.forEach(entity -> entity.damage(amount, context.player()));
     }
 
     private void executeHeal(EnchantEffect effect, EffectContext context) {
 
         double amount = resolveDouble(effect, context, "amount", 1.0);
-        Player player = context.player();
 
-        player.heal(amount);
+        if (amount > 0) {
+            receivers(effect, context, "self").forEach(entity -> entity.heal(amount));
+        }
     }
 
     private void executeLightning(EnchantEffect effect, EffectContext context) {
@@ -135,29 +368,19 @@ public class EnchantEffectExecutor {
         int duration = (int) resolveDouble(effect, context, "duration", 100);
         int amplifier = (int) resolveDouble(effect, context, "amplifier", 0);
 
-        LivingEntity receiver = "target".equalsIgnoreCase(effect.param("apply-to", "self"))
-                ? context.target()
-                : context.player();
+        boolean ambient = Boolean.parseBoolean(effect.param("ambient", "false"));
+        boolean particles = Boolean.parseBoolean(effect.param("particles", "true"));
 
-        if (receiver == null) {
-            return;
-        }
-
-        receiver.addPotionEffect(new PotionEffect(type, duration, amplifier));
+        receivers(effect, context, "self").forEach(receiver -> receiver.addPotionEffect(
+                new PotionEffect(type, duration, Math.max(0, amplifier), ambient, particles, true)));
     }
 
     private void executeFire(EnchantEffect effect, EffectContext context) {
 
-        Entity receiver = "self".equalsIgnoreCase(effect.param("apply-to", "target"))
-                ? context.player()
-                : context.target();
-
-        if (receiver == null) {
-            return;
-        }
-
-        int ticks = (int) resolveDouble(effect, context, "ticks", 60);
-        receiver.setFireTicks(ticks);
+        // La referencia del plugin decía "duration": vale igual que "ticks".
+        int ticks = (int) resolveDouble(effect, context, "ticks", resolveDouble(effect, context, "duration", 60));
+        receivers(effect, context, "target").forEach(receiver -> receiver.setFireTicks(
+                Math.max(receiver.getFireTicks(), ticks)));
     }
 
     private void executeExplosion(EnchantEffect effect, EffectContext context) {
@@ -177,6 +400,8 @@ public class EnchantEffectExecutor {
 
         if (mode.equalsIgnoreCase("target") && context.target() != null) {
             context.player().teleport(context.target().getLocation());
+        } else if (mode.equalsIgnoreCase("behind") && context.target() != null) {
+            combatEffects.teleportBehind(context.player(), context.target());
         } else if (mode.equalsIgnoreCase("spawn")) {
             context.player().teleport(context.player().getWorld().getSpawnLocation());
         }
@@ -184,7 +409,8 @@ public class EnchantEffectExecutor {
 
     private void executeCommand(EnchantEffect effect, EffectContext context) {
 
-        String command = effect.param("value", "");
+        // La referencia del plugin decía "command": vale igual que "value".
+        String command = effect.param("value", effect.param("command", ""));
         if (command.isBlank()) {
             return;
         }
@@ -207,10 +433,15 @@ public class EnchantEffectExecutor {
     private String applyPlaceholders(String raw, EffectContext context) {
 
         String result = raw.replace("{player}", context.player().getName())
+                .replace("%player%", context.player().getName())
                 .replace("{level}", String.valueOf(context.level()));
 
-        if (context.target() instanceof Player targetPlayer) {
-            result = result.replace("{target}", targetPlayer.getName());
+        // De una criatura, su tipo y no su nombre: el nombre lo escribe cualquiera con una etiqueta y
+        // esto también acaba en comandos de consola.
+        if (context.target() != null) {
+            result = result.replace("{target}", context.target() instanceof Player targetPlayer
+                    ? targetPlayer.getName()
+                    : context.target().getType().getKey().getKey());
         }
 
         return result;
@@ -272,28 +503,21 @@ public class EnchantEffectExecutor {
     private void executePickupItems(EnchantEffect effect, EffectContext context) {
 
         double radius = resolveDouble(effect, context, "radius", DEFAULT_PICKUP_RADIUS);
-        Player player = context.player();
 
-        for (Entity nearby : player.getNearbyEntities(radius, radius, radius)) {
-
-            if (!(nearby instanceof Item itemEntity)) {
-                continue;
-            }
-
-            var leftover = player.getInventory().addItem(itemEntity.getItemStack());
-
-            if (leftover.isEmpty()) {
-                itemEntity.remove();
-            } else {
-                itemEntity.setItemStack(leftover.values().iterator().next());
-            }
-        }
+        // Al romper un bloque sus ítems aún no existen: salen en este mismo tick, después del evento.
+        Bukkit.getScheduler().runTask(plugin, () -> lootEffects.pickup(context.player(), radius));
     }
 
     private Location targetLocation(EffectContext context) {
+
+        if (context.at() != null) {
+            return context.at().clone();
+        }
+
         return context.target() != null ? context.target().getLocation() : context.player().getLocation();
     }
 
+    /** Un número, {@code {clave}} del nivel o una fórmula entera; si no se puede calcular, {@code fallback}. */
     private double resolveDouble(EnchantEffect effect, EffectContext context, String key, double fallback) {
 
         String raw = effect.params().get(key);
@@ -302,16 +526,10 @@ public class EnchantEffectExecutor {
             return fallback;
         }
 
-        if (raw.startsWith("{") && raw.endsWith("}")) {
-            Double fromLevel = context.levelData().get(raw.substring(1, raw.length() - 1));
-            return fromLevel != null ? fromLevel : fallback;
-        }
+        ConditionContext values = context.conditions();
+        double value = Formula.eval(raw, name -> ConditionEvaluator.number(name, values));
 
-        try {
-            return Double.parseDouble(raw);
-        } catch (NumberFormatException e) {
-            return fallback;
-        }
+        return Double.isFinite(value) ? value : fallback;
     }
 
 }

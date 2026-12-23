@@ -33,7 +33,8 @@ import java.util.Set;
  * Editor de un encantamiento — identidad, rareza/nivel/probabilidad,
  * categorías y triggers (grillas clickeables) y su lista de efectos
  * (agregados vía sintaxis de una línea). "levels" (datos numéricos por
- * nivel) se preserva al guardar pero no se edita todavía desde la GUI.
+ * nivel), la descripción, la recarga y las habilidades extra se conservan al
+ * guardar pero se editan en el archivo.
  */
 public class EnchantmentEditorGUI extends InventoryGUI {
 
@@ -53,6 +54,13 @@ public class EnchantmentEditorGUI extends InventoryGUI {
     private static final int ADD_EFFECT_SLOT = 44;
     private static final int BACK_SLOT = 53;
 
+    /** Cada fila enseña ocho y la novena casilla pasa página. */
+    private static final int ROW = 8;
+
+    private int categoryPage;
+    private int triggerPage;
+    private int effectPage;
+
     private final EnchantmentManager enchantmentManager;
     private final ChatPromptManager chatPromptManager;
     private final LangManager lang;
@@ -71,9 +79,25 @@ public class EnchantmentEditorGUI extends InventoryGUI {
     }
 
     private void replace(CustomEnchantment updated) {
-        current = updated;
+        // Los cambios de aquí no tocan lo que solo está en el archivo; al poner otra probabilidad, su fórmula sobra.
+        CustomEnchantment.Extras extras = current.extras();
+        current = updated.withExtras(updated.chance() == current.chance() ? extras
+                : new CustomEnchantment.Extras(extras.description(), "", extras.cooldown(), extras.slots(),
+                        extras.abilities()));
         enchantmentManager.save(current);
         build();
+    }
+
+    private static int pages(int size) {
+        return Math.max(1, (size + ROW - 1) / ROW);
+    }
+
+    private void pageButton(int slot, int page, int size) {
+        if (pages(size) > 1) {
+            setItem(slot, new ItemBuilder(Material.ARROW)
+                    .setName(lang.component("station.super.page", "page", page + 1, "pages", pages(size)))
+                    .build());
+        }
     }
 
     @Override
@@ -122,27 +146,33 @@ public class EnchantmentEditorGUI extends InventoryGUI {
                 .build());
 
         EnchantCategory[] categories = EnchantCategory.values();
-        for (int i = 0; i < categories.length && i < 9; i++) {
+        pageButton(CATEGORY_ROW + ROW, categoryPage, categories.length);
+        for (int n = 0; n < ROW && categoryPage * ROW + n < categories.length; n++) {
+            int i = categoryPage * ROW + n;
             boolean active = current.categories().contains(categories[i]);
-            setItem(CATEGORY_ROW + i, new ItemBuilder(active ? Material.LIME_DYE : Material.GRAY_DYE)
+            setItem(CATEGORY_ROW + n, new ItemBuilder(active ? Material.LIME_DYE : Material.GRAY_DYE)
                     .setName(Component.text(categories[i].name(), active ? NamedTextColor.GREEN : NamedTextColor.GRAY))
                     .setLore(lang.component("enchantment_editor_gui.toggle_lore"))
                     .build());
         }
 
         Trigger[] triggers = Trigger.values();
-        for (int i = 0; i < triggers.length && i < 9; i++) {
+        pageButton(TRIGGER_ROW + ROW, triggerPage, triggers.length);
+        for (int n = 0; n < ROW && triggerPage * ROW + n < triggers.length; n++) {
+            int i = triggerPage * ROW + n;
             boolean active = current.triggers().contains(triggers[i]);
-            setItem(TRIGGER_ROW + i, new ItemBuilder(active ? Material.LIME_DYE : Material.GRAY_DYE)
+            setItem(TRIGGER_ROW + n, new ItemBuilder(active ? Material.LIME_DYE : Material.GRAY_DYE)
                     .setName(Component.text(triggers[i].name(), active ? NamedTextColor.GREEN : NamedTextColor.GRAY))
                     .setLore(lang.component("enchantment_editor_gui.toggle_lore"))
                     .build());
         }
 
         List<EnchantEffect> effects = current.effects();
-        for (int i = 0; i < effects.size() && i < 8; i++) {
-            EnchantEffect effect = effects.get(i);
-            setItem(EFFECTS_ROW + i, new ItemBuilder(Material.POTION)
+        effectPage = Math.min(effectPage, pages(effects.size()) - 1);
+        pageButton(EFFECTS_ROW + ROW, effectPage, effects.size());
+        for (int n = 0; n < ROW && effectPage * ROW + n < effects.size(); n++) {
+            EnchantEffect effect = effects.get(effectPage * ROW + n);
+            setItem(EFFECTS_ROW + n, new ItemBuilder(Material.POTION)
                     .setName(Component.text(effect.type().name(), NamedTextColor.WHITE))
                     .setLore(Component.text(effect.params().toString(), NamedTextColor.GRAY),
                             lang.component("enchantment_editor_gui.effect_remove_hint"))
@@ -220,8 +250,23 @@ public class EnchantmentEditorGUI extends InventoryGUI {
         }
 
         EnchantCategory[] categories = EnchantCategory.values();
-        if (slot >= CATEGORY_ROW && slot < CATEGORY_ROW + Math.min(categories.length, 9)) {
-            EnchantCategory category = categories[slot - CATEGORY_ROW];
+        Trigger[] triggers = Trigger.values();
+
+        if (slot == CATEGORY_ROW + ROW || slot == TRIGGER_ROW + ROW || slot == EFFECTS_ROW + ROW) {
+            if (slot == CATEGORY_ROW + ROW) {
+                categoryPage = (categoryPage + 1) % pages(categories.length);
+            } else if (slot == TRIGGER_ROW + ROW) {
+                triggerPage = (triggerPage + 1) % pages(triggers.length);
+            } else {
+                effectPage = (effectPage + 1) % pages(current.effects().size());
+            }
+            build();
+            return;
+        }
+
+        int categoryIndex = categoryPage * ROW + slot - CATEGORY_ROW;
+        if (slot >= CATEGORY_ROW && slot < CATEGORY_ROW + ROW && categoryIndex < categories.length) {
+            EnchantCategory category = categories[categoryIndex];
             Set<EnchantCategory> updated = new LinkedHashSet<>(current.categories());
             if (!updated.remove(category)) {
                 updated.add(category);
@@ -232,9 +277,9 @@ public class EnchantmentEditorGUI extends InventoryGUI {
             return;
         }
 
-        Trigger[] triggers = Trigger.values();
-        if (slot >= TRIGGER_ROW && slot < TRIGGER_ROW + Math.min(triggers.length, 9)) {
-            Trigger trigger = triggers[slot - TRIGGER_ROW];
+        int triggerIndex = triggerPage * ROW + slot - TRIGGER_ROW;
+        if (slot >= TRIGGER_ROW && slot < TRIGGER_ROW + ROW && triggerIndex < triggers.length) {
+            Trigger trigger = triggers[triggerIndex];
             Set<Trigger> updated = new LinkedHashSet<>(current.triggers());
             if (!updated.remove(trigger)) {
                 updated.add(trigger);
@@ -245,17 +290,18 @@ public class EnchantmentEditorGUI extends InventoryGUI {
             return;
         }
 
-        if (slot >= EFFECTS_ROW && slot < EFFECTS_ROW + Math.min(current.effects().size(), 8)) {
+        int effectIndex = effectPage * ROW + slot - EFFECTS_ROW;
+        if (slot >= EFFECTS_ROW && slot < EFFECTS_ROW + ROW && effectIndex < current.effects().size()) {
 
             if (event.isShiftClick()) {
 
-                if (current.effects().size() <= 1) {
+                if (current.effects().size() <= 1 && current.extras().abilities().isEmpty()) {
                     lang.send(player, "enchantment_editor_gui.min_one_effect");
                     return;
                 }
 
                 List<EnchantEffect> updated = new ArrayList<>(current.effects());
-                updated.remove(slot - EFFECTS_ROW);
+                updated.remove(effectIndex);
                 replace(new CustomEnchantment(current.id(), current.displayName(), current.rarity(),
                         current.categories(), current.allowedItems(), current.maxLevel(), current.levelData(),
                         current.conflicts(), current.triggers(), current.conditions(), current.chance(), updated));

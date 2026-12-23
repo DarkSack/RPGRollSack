@@ -2,7 +2,11 @@
 id: shield_bash
 display-name: "&cEmbestida"
 rarity: UNCOMMON
-max-level: 2
+max-level: 4
+
+description:
+  - "&7Al parar un golpe, empuja"
+  - "&7al atacante"
 
 categories:
   - SHIELD
@@ -15,6 +19,10 @@ levels:
     push: 0.7
   2:
     push: 1.2
+  3:
+    push: 1.6
+  4:
+    push: 2
 
 effects:
   - type: KNOCKBACK

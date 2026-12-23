@@ -1,0 +1,31 @@
+# Paso sombrío: agachado, el golpe te coloca a la espalda del objetivo.
+id: shadow_step
+display-name: "&5Paso sombrío"
+rarity: LEGENDARY
+max-level: 3
+
+description:
+  - "&7Agachado, al golpear: apareces a su espalda"
+  - "&7Recarga: {18 - level * 4} s"
+
+categories:
+  - SWORD
+
+trigger:
+  - PLAYER_ATTACK
+
+conditions:
+  - "player.sneaking == true"
+
+cooldown: "18 - {level} * 4"
+
+effects:
+  - type: PARTICLE
+    particle: "PORTAL"
+    count: 30
+  - type: TELEPORT
+    to: "behind"
+  - type: SOUND
+    sound: "ENTITY_ENDERMAN_TELEPORT"
+    pitch: 1.4
+    volume: 0.8

@@ -27,6 +27,7 @@ public class EnchantmentsPlugin extends JavaPlugin {
     private EnchantmentManager enchantmentManager;
     private EnchantmentItem enchantmentItem;
     private LangManager langManager;
+    private EnchantEffectExecutor effectExecutor;
     private com.sack.rpgroll.enchantments.station.Infuser infuser;
     private com.sack.rpgroll.enchantments.station.Disenchanter disenchanter;
     private com.sack.rpgroll.enchantments.station.SuperEnchanter superEnchanter;
@@ -63,11 +64,13 @@ public class EnchantmentsPlugin extends JavaPlugin {
         reloadStations();
 
         ConditionEvaluator conditionEvaluator = new ConditionEvaluator();
-        EnchantEffectExecutor effectExecutor = new EnchantEffectExecutor(this);
+        effectExecutor = new EnchantEffectExecutor(this, conditionEvaluator);
 
-        getServer().getPluginManager().registerEvents(
-                new EnchantmentTriggerListener(enchantmentManager, enchantmentItem, conditionEvaluator, effectExecutor),
-                this);
+        var triggers = new EnchantmentTriggerListener(enchantmentManager, enchantmentItem, conditionEvaluator,
+                effectExecutor);
+        getServer().getPluginManager().registerEvents(triggers, this);
+        getServer().getPluginManager().registerEvents(effectExecutor.combat(), this);
+        getServer().getScheduler().runTaskTimer(this, triggers::tickPassive, 20L, 20L);
 
         getServer().getPluginManager().registerEvents(effectExecutor.autoSmelt(), this);
 
@@ -116,7 +119,6 @@ public class EnchantmentsPlugin extends JavaPlugin {
         getLogger().info("✔ Placeholders registrados en PlaceholderAPI (%rpgrollenchantments_...%)");
     }
 
-    /** API pública: otros plugins/addons pueden registrar sus propios encantamientos por código. */
     /** Lee de nuevo {@code infuser} y {@code super-enchanter} de config.yml (también con /renchant reload). */
     public void reloadStations() {
         infuser.configure(getConfig().getConfigurationSection("infuser"));
@@ -130,6 +132,10 @@ public class EnchantmentsPlugin extends JavaPlugin {
             infuser.shutdown();
             superEnchanter.shutdown();
         }
+        if (effectExecutor != null) {
+            effectExecutor.attributes().shutdown();
+            effectExecutor.combat().shutdown();
+        }
     }
 
     public com.sack.rpgroll.enchantments.station.Infuser getInfuser() {
@@ -140,6 +146,7 @@ public class EnchantmentsPlugin extends JavaPlugin {
         return superEnchanter;
     }
 
+    /** API pública: otros plugins/addons pueden registrar sus propios encantamientos por código. */
     public EnchantmentManager getEnchantmentManager() {
         return enchantmentManager;
     }

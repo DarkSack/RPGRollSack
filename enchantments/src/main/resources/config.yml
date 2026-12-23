@@ -54,14 +54,18 @@ super-enchanter:
   model: ""
   # Fondo dibujado del menú, igual que el del infusor. Vacío: el menú de siempre.
   menu-background: ""
-  # Niveles por encima del máximo vanilla (Afilado hasta VIII con 3).
-  extra-levels: 3
-  # Nunca por encima de esto (el cliente escribe los números romanos hasta X).
-  hard-cap: 10
+  # Niveles por encima del máximo vanilla (Afilado hasta X con 5). Los de un solo nivel (Toque de seda,
+  # Infinidad, Reparación...) no suben, porque un segundo nivel no haría nada.
+  extra-levels: 5
+  # Nunca por encima de esto, ni siquiera con caps (máximo 255). Por encima de X el juego no sabe escribir
+  # el número romano: ahí las líneas del ítem las escribe el plugin.
+  hard-cap: 20
   base-levels: 15
   step-levels: 10
   lapis-per-level: 16
-  # Tope propio por encantamiento. La protección vanilla deja de sumar por encima de un total de 20.
+  # Tope propio por encantamiento; puede pasar de extra-levels (sharpness: 15). La protección vanilla deja
+  # de sumar por encima de un total de 20. Aunque no se escriban aquí, vienen con tope depth_strider (3),
+  # quick_charge (5), lure (5), swift_sneak (5) y breach (6): más arriba no hacen nada.
   caps:
     protection: 5
     fire_protection: 5
@@ -76,7 +80,8 @@ super-enchanter:
   # Por encima del máximo se cobra con base-levels, step-levels y lapis-per-level.
   vanilla-levels: 2
   vanilla-lapis: 3
-  # Encantamientos del plugin, por rareza: niveles = valor × nivel; lapislázuli = valor por nivel.
+  # Encantamientos del plugin, por rareza: niveles = valor × nivel (desde el V, valor × 5);
+  # lapislázuli = valor por nivel.
   rarity-levels:
     COMMON: 3
     UNCOMMON: 5

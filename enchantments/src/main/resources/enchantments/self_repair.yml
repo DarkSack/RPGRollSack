@@ -1,0 +1,24 @@
+# Autorreparación: el ítem se arregla solo mientras lo llevas puesto o en la mano.
+id: self_repair
+display-name: "&dAutorreparación"
+rarity: LEGENDARY
+max-level: 3
+
+description:
+  - "&7Recupera {level} de durabilidad"
+  - "&7cada 15 s mientras lo usas"
+
+categories:
+  - ANY
+
+trigger:
+  - PASSIVE
+
+conditions:
+  - "item.durabilitypercent < 100"
+
+cooldown: "15"
+
+effects:
+  - type: REPAIR_ITEM
+    amount: "{level}"

@@ -90,6 +90,13 @@ Todos necesitan RPGRoll-Lib 1.1.16: con una más vieja se desactivan y la consol
 - 🔧 **Traps 1.2.1 y Structures 1.3.2** — arreglos: la munición ya no se lanza ni enciende fuego con la mano, el frasco alquímico ya no dice «Sin efectos», el aviso de camuflaje dice el nombre del bloque, la ayuda de `/trapadmin` lista `give` y reparar ya no escribe un aviso falso en la consola.
 - En los dos, las descripciones largas de los ítems y de los menús se parten en varias líneas
 
+## RPGRoll-Enchantments 1.2.0 (sin publicar)
+
+- ⬆️ **Más nivel** — el Súper encantador llega a cinco niveles por encima del máximo vanilla (Afilado X) y admite topes propios hasta XX con `caps`. Lifesteal y Filo avanzado llegan a X
+- ✨ **55 encantamientos nuevos, 72 en total** — sangrado, ejecución, cadena de rayos, flecha buscadora, andanada, último aliento, telequinesis, vínculo... todos en `enchantments/*.yml`
+- 🧩 **Mucho más en el YAML** — fórmulas (`2 + {level} * 1.5`), varias habilidades por encantamiento, recargas, retrasos y repeticiones, efectos en área, condiciones con `&&`, `||` e `in`, 14 triggers y 32 efectos nuevos. Todo explicado en `_reference_full.yml`; lo mal escrito se avisa en consola
+- 🔧 **Yunque** — ya no recorta los niveles por encima del máximo, un libro de nivel bajo no rebaja el ítem, y dos libros o dos ítems iguales se combinan
+
 ## RPGRoll-Structures 1.1.0 (acceso anticipado) y Lib 1.1.14
 
 - 🏗️ **RPGRoll-Structures 1.1.0** — la mesa ya construye. Catálogo por categorías, ficha con materiales y tiempo, vista previa en el mundo que se mueve y se gira, depósito de materiales y obra que se levanta sola por tandas (y sigue tras un reinicio). Las estructuras salen de tus esquemáticos `.nbt` o `.schem` (WorldEdit/FAWE) con un YAML cada una. Reparar cobra solo lo que falta; `upgrade_from` mejora una construcción a otra más grande sin tirarla (cofres y bloques puestos a mano se quedan). Respeta WorldGuard y GriefPrevention, cobra dinero con Vault y trae módulos de granja, granja de mobs (vanilla o MythicMobs) y parcela con terreno propio. **Acceso anticipado:** aún no trae estructuras de fábrica

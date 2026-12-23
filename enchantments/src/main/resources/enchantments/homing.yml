@@ -1,0 +1,24 @@
+# Flecha buscadora: gira hacia el monstruo más cercano. No persigue a jugadores.
+id: homing
+display-name: "&dFlecha buscadora"
+rarity: MYTHIC
+max-level: 3
+
+description:
+  - "&7La flecha persigue monstruos"
+  - "&7a {4 + level * 3} bloques"
+
+categories:
+  - BOW
+  - CROSSBOW
+
+conflicts:
+  - SNIPER
+
+trigger:
+  - PROJECTILE_SHOOT
+
+effects:
+  - type: HOMING
+    strength: "0.06 + {level} * 0.05"
+    radius: "4 + {level} * 3"

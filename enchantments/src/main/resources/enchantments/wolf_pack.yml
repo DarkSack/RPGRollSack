@@ -1,0 +1,31 @@
+# Manada: al golpear, a veces acuden lobos que pelean contigo y luego se van.
+id: wolf_pack
+display-name: "&7Manada"
+rarity: LEGENDARY
+max-level: 3
+
+description:
+  - "&7{level * 3}% de llamar a {level} lobo(s)"
+  - "&7durante 15 s"
+
+categories:
+  - SWORD
+  - AXE
+
+trigger:
+  - PLAYER_ATTACK
+
+chance: "{level} * 3"
+
+cooldown: "30"
+
+effects:
+  - type: SUMMON
+    entity: "WOLF"
+    count: "{level}"
+    duration: 300
+    name: "&7Lobo de {player}"
+  - type: SOUND
+    sound: "ENTITY_WOLF_GROWL"
+    pitch: 1.0
+    volume: 0.8

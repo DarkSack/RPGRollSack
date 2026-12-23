@@ -26,6 +26,11 @@ public class EnchantmentBrowserGUI extends InventoryGUI {
     private static final int SIZE = 45;
     private static final int NEW_SLOT = 40;
     private static final int BACK_SLOT = 44;
+    private static final int PREV_SLOT = 36;
+    private static final int NEXT_SLOT = 43;
+    private static final int PER_PAGE = 36;
+
+    private int page;
 
     private final EnchantmentManager enchantmentManager;
     private final ChatPromptManager chatPromptManager;
@@ -50,9 +55,11 @@ public class EnchantmentBrowserGUI extends InventoryGUI {
             setItem(slot, ItemBuilder.createFiller());
         }
 
-        for (int i = 0; i < enchantments.size() && i < 36; i++) {
+        page = Math.max(0, Math.min(page, (enchantments.size() - 1) / PER_PAGE));
 
-            CustomEnchantment enchantment = enchantments.get(i);
+        for (int i = 0; i < PER_PAGE && page * PER_PAGE + i < enchantments.size(); i++) {
+
+            CustomEnchantment enchantment = enchantments.get(page * PER_PAGE + i);
 
             setItem(i, new ItemBuilder(Material.ENCHANTED_BOOK)
                     .setName(Component.text(enchantment.id(), enchantment.rarity().color()))
@@ -60,6 +67,13 @@ public class EnchantmentBrowserGUI extends InventoryGUI {
                             "rarity", enchantment.rarity(), "max_level", enchantment.maxLevel()),
                             lang.component("enchantment_browser_gui.entry_lore_line2"))
                     .build());
+        }
+
+        if (page > 0) {
+            setItem(PREV_SLOT, new ItemBuilder(Material.ARROW).setName(lang.component("station.super.prev")).build());
+        }
+        if ((page + 1) * PER_PAGE < enchantments.size()) {
+            setItem(NEXT_SLOT, new ItemBuilder(Material.ARROW).setName(lang.component("station.super.next")).build());
         }
 
         setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
@@ -75,9 +89,15 @@ public class EnchantmentBrowserGUI extends InventoryGUI {
         event.setCancelled(true);
         int slot = event.getSlot();
 
-        if (slot < enchantments.size() && slot < 36) {
-            new EnchantmentEditorGUI(player, enchantments.get(slot), enchantmentManager, chatPromptManager,
+        if (slot >= 0 && slot < PER_PAGE && page * PER_PAGE + slot < enchantments.size()) {
+            new EnchantmentEditorGUI(player, enchantments.get(page * PER_PAGE + slot), enchantmentManager, chatPromptManager,
                     this::reopen).open();
+            return;
+        }
+
+        if (slot == PREV_SLOT && page > 0 || slot == NEXT_SLOT && (page + 1) * PER_PAGE < enchantments.size()) {
+            page += slot == PREV_SLOT ? -1 : 1;
+            build();
             return;
         }
 

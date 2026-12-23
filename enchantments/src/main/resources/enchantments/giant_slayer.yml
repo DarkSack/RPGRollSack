@@ -1,0 +1,20 @@
+# Matagigantes: daño según la vida máxima del objetivo, con tope para que un jefe no
+# caiga de un golpe.
+id: giant_slayer
+display-name: "&6Matagigantes"
+rarity: LEGENDARY
+max-level: 5
+
+description:
+  - "&7Daño extra del {level}% de la vida máxima"
+  - "&7del objetivo (máximo {level * 2})"
+
+categories:
+  - WEAPON
+
+trigger:
+  - PLAYER_ATTACK
+
+effects:
+  - type: DAMAGE_BONUS
+    amount: "min({level} * 2, target.maxhealth * {level} / 100)"

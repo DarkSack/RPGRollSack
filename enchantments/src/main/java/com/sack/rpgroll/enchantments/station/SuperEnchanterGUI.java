@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * Súper encantador al estilo de una lista con barras: arriba el ítem de la mano; por fila un
- * encantamiento (libro) y sus niveles I–VIII; abajo páginas, coste, Encantar y Deshacer. Nada se cobra
+ * encantamiento (libro) y ocho niveles, que se corren al subir; abajo páginas, coste, Encantar y Deshacer. Nada se cobra
  * hasta Encantar.
  */
 final class SuperEnchanterGUI extends InventoryGUI {
@@ -34,8 +34,9 @@ final class SuperEnchanterGUI extends InventoryGUI {
     private static final int ITEM = 4;
     private static final int CLOSE = 8;
     private static final int ROWS = 4;
-    // shortcut: 8 casillas de nivel por fila (el tope más alto de hoy es VIII); por encima se sube con el libro.
     private static final int LEVELS = 8;
+    /** El paquete de recursos trae dibujadas las casillas I–VIII; las de más arriba salen como cristales. */
+    private static final int DRAWN_LEVELS = 8;
     private static final int PREV = 45;
     private static final int XP = 47;
     private static final int LAPIS = 48;
@@ -80,6 +81,11 @@ final class SuperEnchanterGUI extends InventoryGUI {
     /** Clic en el nivel {@code level}: lo elige; si ya era el elegido, baja uno (así se llega a quitarlo). */
     static int clicked(int level, int target) {
         return level == target ? level - 1 : level;
+    }
+
+    /** Cuántos niveles se corre la fila para que siempre se vea el siguiente al elegido. */
+    static int offset(int target, int cap) {
+        return Math.max(0, Math.min(cap - LEVELS, target - (LEVELS - 2)));
     }
 
     private void reload() {
@@ -185,13 +191,17 @@ final class SuperEnchanterGUI extends InventoryGUI {
                 : lang.component("station.super.tag_vanilla"));
         lore.add(lang.component("station.super.level_line", "from", roman(e.current()), "to", roman(target),
                 "cap", roman(e.cap())));
+        lore.addAll(enchanter.description(e, target));
         if (blocked) {
             lore.add(lang.component("station.super.blocked_by").append(names(plan.blockers(e.id()))));
         }
         lore.add(lang.component("station.super.book_hint"));
         setItem(first, named(blocked ? Material.BOOK : Material.ENCHANTED_BOOK, null, name, lore));
 
-        for (int i = 1; i <= LEVELS; i++) {
+        int offset = offset(target, e.cap());
+
+        for (int column = 1; column <= LEVELS; column++) {
+            int i = column + offset;
             Cell state = cell(i, e.current(), target, e.cap(), blocked);
             if (state == Cell.NONE) {
                 continue;
@@ -217,9 +227,13 @@ final class SuperEnchanterGUI extends InventoryGUI {
                 case BLOCKED -> "enc_bloqueado";
                 default -> "enc_libre_" + i;
             };
-            setItem(first + i, named(glass, model,
+            ItemStack square = named(glass, i <= DRAWN_LEVELS ? model : null,
                     enchanter.name(e).color(NamedTextColor.WHITE).append(Component.text(" " + roman(i), NamedTextColor.WHITE)),
-                    List.of(lang.component("station.super.cell_" + key))));
+                    List.of(lang.component("station.super.cell_" + key)));
+            if (i > DRAWN_LEVELS) {
+                square.setAmount(Math.min(64, i));
+            }
+            setItem(first + column, square);
         }
     }
 
@@ -257,8 +271,9 @@ final class SuperEnchanterGUI extends InventoryGUI {
                 }
                 Entry e = list.get(index);
                 int target = plan.target(e.id());
-                int wanted = col == 0 ? target + (event.isRightClick() ? -1 : 1) : clicked(col, target);
-                if (col > e.cap() || !plan.set(e.id(), wanted)) {
+                int level = col + offset(target, e.cap());
+                int wanted = col == 0 ? target + (event.isRightClick() ? -1 : 1) : clicked(level, target);
+                if (col > 0 && level > e.cap() || !plan.set(e.id(), wanted)) {
                     player.playSound(player, Sound.ENTITY_VILLAGER_NO, 0.6f, 1f);
                     return;
                 }

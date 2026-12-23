@@ -1,0 +1,30 @@
+# Evasión: a veces esquivas un golpe entero.
+id: dodge
+display-name: "&bEvasión"
+rarity: LEGENDARY
+max-level: 3
+
+description:
+  - "&7{level * 3}% de esquivar un ataque"
+
+categories:
+  - LEGGINGS
+  - BOOTS
+
+trigger:
+  - ENTITY_DAMAGE
+
+conditions:
+  - "hit.cause in ENTITY_ATTACK, ENTITY_SWEEP_ATTACK, PROJECTILE"
+
+chance: "{level} * 3"
+
+effects:
+  - type: CANCEL_EVENT
+  - type: PARTICLE
+    particle: "CLOUD"
+    count: 12
+  - type: SOUND
+    sound: "ENTITY_PLAYER_ATTACK_NODAMAGE"
+    pitch: 1.5
+    volume: 0.8
