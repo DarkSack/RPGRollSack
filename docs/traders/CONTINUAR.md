@@ -21,8 +21,8 @@ tienda `ec80fd1`). Documentación publicada en https://docs.sackito.online/trade
 comerciantes, sus menús y una compra. Los tres fijos están puestos en el spawn del survival. Falta
 probar una licencia que cubra solo Traders.
 
-**1.0.1, sin publicar:** los cuatro nombres grises en blanco (`docs/traders/CHANGELOG.md`). Jar de venta en
-`E:\Dev\scratchpad\traders-qa\venta-101` (`148059a0`), banco y cliente bien. Falta publicarlo; al hacerlo, `README.md` pasa a 1.0.1.
+**1.0.1, publicada en la tienda el 2026-12-23** (`148059a0`, catálogo `837de5f`): los cuatro nombres grises en blanco
+(`docs/traders/CHANGELOG.md`). En el servidor sigue la 1.0.0, con esos nombres ya cambiados a mano.
 
 ## Siguiente paso
 

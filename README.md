@@ -14,7 +14,7 @@ Ya no es un único plugin: es un **ecosistema de 1 core + 24 addons independient
 
 # 🆕 Novedades recientes
 
-## Nuevo módulo: RPGRoll-Traders 1.0.0
+## Nuevo módulo: RPGRoll-Traders 1.0.1
 
 Necesita RPGRoll-Lib 1.1.16 o posterior. El dinero lo ponen RPGRoll-Economy o Vault; sin ellos solo hay trueques.
 
