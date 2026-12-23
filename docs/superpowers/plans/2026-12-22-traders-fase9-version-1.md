@@ -314,12 +314,12 @@ pares de `campo` y `mina`.
 
 ### Task 11: Banco y cliente de la 0.9.0 (con OK de Sack)
 
-- [ ] `qa11.js`: abrir los 20, hacer cada intercambio una vez y cuadrar el dinero con el libro de Economy; cada forma de aparecer, con el silbato, el
+- [x] `qa11.js`: abrir los 20, hacer cada intercambio una vez y cuadrar el dinero con el libro de Economy; cada forma de aparecer, con el silbato, el
   evento y las cuatro estaciones; los dos tableros nuevos.
-- [ ] `/rpgtraders audit arbitrage` con todos los módulos que traen recetas instalados: cero vueltas. Aquí se ajustan los precios de Utilities.
-- [ ] Servidor con solo la Lib y Traders, y otro con Vault sin Economy: sin errores, sin avisos y sin ofertas rotas.
-- [ ] Subida de la 0.7.1 a la 0.9.0 con datos y con un comerciante de fábrica editado a mano: se respeta.
-- [ ] Cliente aparte: las 14 skins, los tres modelos y los goblins de brasas, de la grieta, de arena y de escarcha, que nunca se han visto en él.
+- [x] `/rpgtraders audit arbitrage` con todos los módulos que traen recetas instalados: cero vueltas. Aquí se ajustan los precios de Utilities.
+- [x] Servidor con solo la Lib y Traders, y otro con Vault sin Economy: sin errores, sin avisos y sin ofertas rotas.
+- [x] Subida de la 0.7.1 a la 0.9.0 con datos y con un comerciante de fábrica editado a mano: se respeta.
+- [x] Cliente aparte: las 14 skins, los tres modelos y los goblins de brasas, de la grieta, de arena y de escarcha, que nunca se han visto en él.
   El catálogo y el editor con 20. Ampliar `QA-fase9.md`.
 
 ---

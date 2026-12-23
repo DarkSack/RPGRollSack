@@ -74,3 +74,48 @@ antes, no vuelve a pasar. Causa sin aclarar.
 
 - **Las skins sin el paquete.** Quien lo rechaza ve al comerciante morado y negro, así que el paquete es obligatorio (Sack, 2026-12-22):
   `distribution.required: true` en SackResourcePack, que echa a quien lo rechaza. En main ya estaba. No se sube nada a mineskin.org.
+
+# 0.9.0: los veinte comerciantes
+
+2026-12-22. Paper 26.1.2, SQLite, jar de desarrollo de `13fd65d1` (las tiendas, los 127 intercambios y la subida, con el de `9b605b3d`; entre
+los dos solo cambia la auditoría de arbitraje). Guion: `scripts/qa11.js` del banco `traders-qa`.
+
+| Qué | Resultado |
+|---|---|
+| Subida desde la 0.7.1 con datos: base en la v7, copia previa, mismas filas en diario, reputación y encargos | PASS |
+| El granjero editado a mano sigue igual; su versión nueva queda en `.rpgroll/actualizaciones/` | PASS |
+| Las veinte tiendas abren y ninguna oferta sale rota | PASS |
+| Los 127 intercambios de 19 comerciantes, una vez cada uno: objetos justos y dinero igual al que se ve | PASS |
+| Los 110 cobros, en el libro de Economy con su importe | PASS |
+| Vendedor de temporada: dos ofertas por estación, y las ocho se compran | PASS |
+| Cuatro compras al contrabandista y el sello: la herrera baja 8 y el gremio, 10 | PASS |
+| Tableros `cocina` y `caza`, por orden y como bloque | PASS |
+| El trofeo paga 92 y un silbato; el silbato trae al coleccionista y se gasta; otra vez el mismo día, ni viene ni se gasta | PASS |
+| Evento `vacio`: llega con su modelo, vende y se va | PASS |
+| El mercader de las profundidades, dentro de una mazmorra | PASS |
+| Los veinte cuerpos: maniquí o modelo, y el clic abre su tienda | PASS |
+| Apariciones de día y de noche en llanura, bosque, río, desierto y aldea: los suyos y nadie más | PASS (6) |
+| `audit arbitrage` con Cooking, Furniture, Items, Machines, Recipes, Structures y Utilities: ninguna vuelta | PASS (7) |
+| Solo la Lib y Traders: sin errores ni avisos, ninguna oferta rota | PASS (8) |
+| Con Vault y sin Economy: tres compras cobran lo que marcan | PASS |
+
+(6) `/place structure` no registra la aldea en el mundo: para probar STRUCTURE hace falta una natural (`/locate`).
+
+(7) Arreglado en `13fd65d1`: la auditoría no reconocía los ítems de Utilities ni de Cooking y se saltaba sus recetas. Con compradores malos
+plantados encuentra la vuelta por las recetas de Utilities. Cooking no se plantó. Los precios de Utilities se quedan como estaban.
+
+(8) Sin Seasons, el vendedor de temporada nunca aparece solo; si un administrador lo pone a mano, su tienda sale vacía.
+
+Cliente de verdad (Java 26.3, Paper 26.3, jar de `13fd65d1`), subiendo desde los datos de la 0.8.0:
+
+| Qué | Resultado |
+|---|---|
+| Las 14 skins, de frente | Se ven bien |
+| Coleccionista, mercader de las profundidades y mercader del vacío | Se ven bien |
+| Goblins de veta, de brasas, de la grieta, de arena y de escarcha; los dos últimos salen solos por su bioma | Se ven bien |
+| La tienda del goblin de brasas se abre desde su modelo; la del hechicero, por orden | PASS |
+| Catálogo y editor con los veinte | Caben en una página |
+
+En modo espectador se ve un aldeano transparente detrás de cada modelo: es el cuerpo invisible, y en los demás modos no sale.
+
+Sin probar en la 0.9.0: MariaDB, varios jugadores a la vez en los comerciantes nuevos y las animaciones de los modelos en vídeo.
