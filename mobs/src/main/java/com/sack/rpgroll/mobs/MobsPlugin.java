@@ -194,6 +194,7 @@ public class MobsPlugin extends JavaPlugin {
                 new com.sack.rpgroll.mobs.size.RandomSizeListener(this, () -> randomSize, this::keepsSize), this);
 
         magic = new com.sack.rpgroll.mobs.integration.MagicBridge(this);
+        magic.spells(); // si ese Magic es antiguo, avisa ya y no a media pelea
         com.sack.rpgroll.mobs.overhaul.action.SpellAction.register(actionRegistry, magic::spells, engine::arenaPlayers);
 
         MobAITask aiTask = new MobAITask(engine, instanceService, regionManager, mobManager,
