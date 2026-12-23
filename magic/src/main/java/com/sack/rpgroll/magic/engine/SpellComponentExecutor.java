@@ -8,7 +8,6 @@ import com.sack.rpgroll.util.ComponentUtils;
 
 import net.kyori.adventure.text.format.NamedTextColor;
 
-import com.sack.rpgroll.common.stat.Stats;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -92,10 +91,13 @@ public class SpellComponentExecutor {
 
     private void executeDash(SpellComponent component, SpellCastContext context) {
 
-        Player caster = context.caster();
+        LivingEntity caster = context.caster();
         double distance = component.paramDouble("distance", 5) * context.rangeMultiplier();
 
-        Location destination = rayTraceStop(caster.getEyeLocation(), caster.getLocation().getDirection(), distance);
+        Location destination = rayTraceStop(caster.getEyeLocation(), context.direction(), distance);
+        if (context.player() == null) {
+            destination.subtract(0, caster.getEyeHeight(), 0);
+        }
         destination.setDirection(caster.getLocation().getDirection());
 
         caster.teleport(destination);
@@ -105,7 +107,7 @@ public class SpellComponentExecutor {
     private void executeTeleport(SpellComponent component, SpellCastContext context) {
 
         String mode = component.param("mode", "self").toLowerCase(Locale.ROOT);
-        Player caster = context.caster();
+        LivingEntity caster = context.caster();
 
         if (mode.equals("to_target") && !context.currentTargets().isEmpty()) {
             caster.teleport(context.currentTargets().get(0).getLocation());
@@ -121,7 +123,7 @@ public class SpellComponentExecutor {
         double forward = component.paramDouble("forward", 1.5);
         double up = component.paramDouble("up", 0.6);
 
-        Vector direction = context.caster().getLocation().getDirection().normalize();
+        Vector direction = context.direction();
         Vector velocity = direction.multiply(forward).setY(up);
 
         context.caster().setVelocity(velocity);
@@ -162,19 +164,11 @@ public class SpellComponentExecutor {
 
     // ============ Daño ============
 
-    /** El daño de un hechizo, con la resistencia mágica de quien lo recibe (como mucho le quita un 80 %). */
-    private static void hurt(LivingEntity target, double amount, Player caster) {
-        if (target instanceof Player player) {
-            amount *= 1 - Math.min(80, Stats.bonus(player, Stats.MAGIC_RESISTANCE)) / 100;
-        }
-        target.damage(amount, caster);
-    }
-
     private void executeDamageDirect(SpellComponent component, SpellCastContext context) {
 
         List<LivingEntity> targets = context.currentTargets();
 
-        if (targets.isEmpty()) {
+        if (targets.isEmpty() && !context.missed()) {
             LivingEntity fallback = rayTraceEntity(context, component.paramDouble("range", 20));
             if (fallback != null) {
                 targets = List.of(fallback);
@@ -185,7 +179,7 @@ public class SpellComponentExecutor {
         double amount = component.paramDouble("amount", 5) * context.powerMultiplier();
 
         for (LivingEntity target : targets) {
-            hurt(target, amount, context.caster());
+            context.hurt(target, amount);
         }
 
         triggerExplosiveIfPending(context);
@@ -205,8 +199,8 @@ public class SpellComponentExecutor {
         List<LivingEntity> hit = new ArrayList<>();
 
         for (Entity entity : world.getNearbyEntities(center, radius, radius, radius)) {
-            if (entity instanceof LivingEntity living && !entity.equals(context.caster())) {
-                hurt(living, amount, context.caster());
+            if (entity instanceof LivingEntity living && context.reaches(living)) {
+                context.hurt(living, amount);
                 hit.add(living);
             }
         }
@@ -221,9 +215,8 @@ public class SpellComponentExecutor {
         double width = component.paramDouble("width", 1.0);
         double amount = component.paramDouble("amount", 5) * context.powerMultiplier();
 
-        Player caster = context.caster();
-        Location origin = caster.getEyeLocation();
-        Vector direction = origin.getDirection().normalize();
+        Location origin = context.origin();
+        Vector direction = context.direction();
         World world = origin.getWorld();
 
         if (world == null) {
@@ -234,7 +227,7 @@ public class SpellComponentExecutor {
 
         for (Entity entity : world.getNearbyEntities(origin, range, range, range)) {
 
-            if (!(entity instanceof LivingEntity living) || entity.equals(caster)) {
+            if (!(entity instanceof LivingEntity living) || !context.reaches(living)) {
                 continue;
             }
 
@@ -248,7 +241,7 @@ public class SpellComponentExecutor {
             double perpendicular = toEntity.subtract(direction.clone().multiply(along)).length();
 
             if (perpendicular <= width) {
-                hurt(living, amount, caster);
+                context.hurt(living, amount);
                 hit.add(living);
             }
         }
@@ -263,7 +256,6 @@ public class SpellComponentExecutor {
         double radius = component.paramDouble("radius", 6) * context.rangeMultiplier();
         double amount = component.paramDouble("amount", 5) * context.powerMultiplier();
 
-        Player caster = context.caster();
         Location jumpPoint = context.currentLocation();
         World world = jumpPoint.getWorld();
 
@@ -280,7 +272,7 @@ public class SpellComponentExecutor {
 
             for (Entity entity : world.getNearbyEntities(jumpPoint, radius, radius, radius)) {
 
-                if (!(entity instanceof LivingEntity living) || entity.equals(caster)
+                if (!(entity instanceof LivingEntity living) || !context.reaches(living)
                         || context.alreadyHit().contains(entity.getUniqueId())) {
                     continue;
                 }
@@ -297,7 +289,7 @@ public class SpellComponentExecutor {
                 break;
             }
 
-            hurt(nearest, amount, caster);
+            context.hurt(nearest, amount);
             hit.add(nearest);
             context.alreadyHit().add(nearest.getUniqueId());
             jumpPoint = nearest.getLocation();
@@ -313,9 +305,8 @@ public class SpellComponentExecutor {
         double angleDegrees = component.paramDouble("angle-degrees", 60);
         double amount = component.paramDouble("amount", 5) * context.powerMultiplier();
 
-        Player caster = context.caster();
-        Location origin = caster.getEyeLocation();
-        Vector direction = origin.getDirection().normalize();
+        Location origin = context.origin();
+        Vector direction = context.direction();
         double cosThreshold = Math.cos(Math.toRadians(angleDegrees / 2.0));
         World world = origin.getWorld();
 
@@ -327,7 +318,7 @@ public class SpellComponentExecutor {
 
         for (Entity entity : world.getNearbyEntities(origin, range, range, range)) {
 
-            if (!(entity instanceof LivingEntity living) || entity.equals(caster)) {
+            if (!(entity instanceof LivingEntity living) || !context.reaches(living)) {
                 continue;
             }
 
@@ -341,7 +332,7 @@ public class SpellComponentExecutor {
             double cosAngle = toEntity.normalize().dot(direction);
 
             if (cosAngle >= cosThreshold) {
-                hurt(living, amount, caster);
+                context.hurt(living, amount);
                 hit.add(living);
             }
         }
@@ -383,12 +374,21 @@ public class SpellComponentExecutor {
             return;
         }
 
-        RPGRollFXAPI.get().play(effectId, context.caster(), context.currentLocation());
+        if (context.player() == null) {
+            CreatureVisuals.play(effectId, context, context.currentLocation());
+            return;
+        }
+
+        RPGRollFXAPI.get().play(effectId, context.player(), context.currentLocation());
     }
 
     // ============ Mundo ============
 
     private void executeBreakBlock(SpellComponent component, SpellCastContext context) {
+
+        if (context.player() == null) {
+            return;
+        }
 
         Block block = context.currentLocation().getBlock();
 
@@ -396,17 +396,21 @@ public class SpellComponentExecutor {
             // Como si lo rompiera el propio lanzador: dispara BlockBreakEvent, así que WorldGuard, los
             // territorios de guild, las mochilas, los crates y las menas lo ven, y suelta lo que tocaría.
             // breakNaturally() no avisaba a nadie: rompía spawn, claims y bloques con datos.
-            context.caster().breakBlock(block);
+            context.player().breakBlock(block);
         }
     }
 
     private void executePlaceBlock(SpellComponent component, SpellCastContext context) {
 
+        if (context.player() == null) {
+            return;
+        }
+
         Material material = parseMaterial(component.param("material", "STONE"));
         Block block = context.currentLocation().getBlock();
 
         if (block.getType().isAir()) {
-            placeAsCaster(context.caster(), block, material);
+            placeAsCaster(context.player(), block, material);
         }
     }
 
@@ -443,19 +447,27 @@ public class SpellComponentExecutor {
             return;
         }
 
+        if (context.player() == null) {
+            return;
+        }
+
         Block block = context.currentLocation().getBlock().getRelative(0, 1, 0);
 
         if (block.getType().isAir()) {
             BlockIgniteEvent ignite = new BlockIgniteEvent(block, BlockIgniteEvent.IgniteCause.FIREBALL,
-                    (Entity) context.caster());
+                    (Entity) context.player());
             Bukkit.getPluginManager().callEvent(ignite);
             if (!ignite.isCancelled()) {
-                placeAsCaster(context.caster(), block, Material.FIRE);
+                placeAsCaster(context.player(), block, Material.FIRE);
             }
         }
     }
 
     private void executeFreezeWater(SpellComponent component, SpellCastContext context) {
+
+        if (context.player() == null) {
+            return;
+        }
 
         double radius = component.paramDouble("radius", 3) * context.rangeMultiplier();
         Location center = context.currentLocation();
@@ -480,7 +492,7 @@ public class SpellComponentExecutor {
                     Block block = point.getBlock();
 
                     if (block.getType() == Material.WATER) {
-                        placeAsCaster(context.caster(), block, Material.ICE);
+                        placeAsCaster(context.player(), block, Material.ICE);
                     }
                 }
             }
@@ -490,6 +502,10 @@ public class SpellComponentExecutor {
     // ============ Entidades ============
 
     private void executeSummon(SpellComponent component, SpellCastContext context) {
+
+        if (context.player() == null) {
+            return;
+        }
 
         EntityType type = parseEntityType(component.param("entity", "ZOMBIE"));
         World world = context.currentLocation().getWorld();
@@ -549,7 +565,7 @@ public class SpellComponentExecutor {
     private void executePush(SpellComponent component, SpellCastContext context) {
 
         double strength = component.paramDouble("strength", 1.5);
-        Vector direction = context.caster().getLocation().getDirection().normalize();
+        Vector direction = context.direction();
 
         for (LivingEntity target : context.currentTargets()) {
             target.setVelocity(direction.clone().multiply(strength).setY(0.3));
@@ -577,14 +593,22 @@ public class SpellComponentExecutor {
 
     private void executeMessage(SpellComponent component, SpellCastContext context) {
 
+        if (context.player() == null) {
+            return;
+        }
+
         String text = component.param("text", "");
 
         if (!text.isBlank()) {
-            context.caster().sendMessage(ComponentUtils.parse(text).colorIfAbsent(NamedTextColor.WHITE));
+            context.player().sendMessage(ComponentUtils.parse(text).colorIfAbsent(NamedTextColor.WHITE));
         }
     }
 
     private void executeCommand(SpellComponent component, SpellCastContext context) {
+
+        if (context.player() == null) {
+            return;
+        }
 
         String raw = component.param("command", "");
 
@@ -624,8 +648,8 @@ public class SpellComponentExecutor {
         double radius = context.explosiveRadius();
 
         for (Entity entity : world.getNearbyEntities(context.currentLocation(), radius, radius, radius)) {
-            if (entity instanceof LivingEntity living && !entity.equals(context.caster())) {
-                hurt(living, context.explosiveDamage() * context.powerMultiplier(), context.caster());
+            if (entity instanceof LivingEntity living && context.reaches(living)) {
+                context.hurt(living, context.explosiveDamage() * context.powerMultiplier());
             }
         }
     }
@@ -652,10 +676,9 @@ public class SpellComponentExecutor {
 
     private LivingEntity rayTraceEntity(SpellCastContext context, double range) {
 
-        Player caster = context.caster();
-        var result = caster.getWorld().rayTraceEntities(caster.getEyeLocation(),
-                caster.getLocation().getDirection(), range, 0.5, entity -> entity instanceof LivingEntity
-                        && !entity.equals(caster));
+        Location origin = context.origin();
+        var result = origin.getWorld().rayTraceEntities(origin, context.direction(), range, 0.5,
+                entity -> entity instanceof LivingEntity living && context.reaches(living));
 
         if (result == null) {
             return null;

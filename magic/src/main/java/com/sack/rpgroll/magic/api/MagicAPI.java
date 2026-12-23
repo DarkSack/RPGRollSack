@@ -85,6 +85,16 @@ public final class MagicAPI {
         return engine.cast(spell, caster, spellbook, catalyst);
     }
 
+    public boolean hasSpell(String spellId) {
+        return spellManager.exists(spellId);
+    }
+
+    /** Lo lanza una criatura. Ver {@link CreatureCast}. */
+    public CastResult castAs(String spellId, CreatureCast cast) {
+        return spellManager.get(spellId).map(spell -> engine.castAs(spell, cast))
+                .orElseGet(() -> CastResult.failure(engine.lang().raw("cast.reason.unknown_spell", "id", spellId)));
+    }
+
     // ============ Spellbook ============
 
     public boolean learn(Player player, String spellId) {
