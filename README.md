@@ -14,6 +14,15 @@ Ya no es un único plugin: es un **ecosistema de 1 core + 24 addons independient
 
 # 🆕 Novedades recientes
 
+## RPGRoll-Mobs 1.9.0 y RPGRoll-Magic 1.1.14
+
+Mobs necesita RPGRoll-Lib 1.1.16 o posterior. Magic es opcional para Mobs: sin él, o con uno más viejo, los ataques con hechizo no salen y la pelea sigue.
+
+- 👑 **Cinco jefes de altar nuevos** — Reina arácnida, Titán glaciar, Caballero espectral, Coloso de piedra y Devorador del vacío, cada uno con modelo, fases y botín propios. Se ven en `/altares`. Si usas SackResourcePack, `/srp publish` tras actualizar
+- ✨ **Criaturas que lanzan hechizos** — la acción `CAST_SPELL` lanza cualquier hechizo de Magic desde el YAML de una criatura, hacia la marca del suelo. Solo alcanza a jugadores, no rompe bloques y se corta si la criatura muere
+- 🔮 **Magic 1.1.14** — escuela del vacío y tres hechizos: Lanza de Hielo, Onda Espectral y Grieta del Vacío. No están en ningún grimorio: ningún jugador los recibe al actualizar
+- 🔧 **Arreglo** — las criaturas camufladas ya no llenan la consola de avisos al descargarse su chunk
+
 ## Nuevo módulo: RPGRoll-Traders 1.0.0
 
 Necesita RPGRoll-Lib 1.1.16 o posterior. El dinero lo ponen RPGRoll-Economy o Vault; sin ellos solo hay trueques.
