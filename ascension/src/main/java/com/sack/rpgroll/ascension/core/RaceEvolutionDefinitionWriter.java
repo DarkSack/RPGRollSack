@@ -1,6 +1,6 @@
 package com.sack.rpgroll.ascension.core;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -42,7 +42,7 @@ public class RaceEvolutionDefinitionWriter {
 
         try {
             folder.mkdirs();
-            YamlSaver.save(config, new File(folder, evolution.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, evolution.id()));
         } catch (IOException e) {
             throw new RuntimeException("No se pudo guardar la evolución " + evolution.id(), e);
         }

@@ -15,19 +15,19 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-import java.util.List;
 import java.util.Locale;
 
 public class JobEvolutionEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
-    private static final int BASE_JOB_SLOT = 9;
-    private static final int NAME_SLOT = 10;
-    private static final int LEVEL_SLOT = 11;
-    private static final int RECIPES_SLOT = 12;
-    private static final int TOOLS_SLOT = 13;
-    private static final int QUESTS_SLOT = 14;
-    private static final int BACK_SLOT = 26;
+    static final String ID = "job";
+    static final int SIZE = 27;
+    static final int BASE_JOB_SLOT = 9;
+    static final int NAME_SLOT = 10;
+    static final int LEVEL_SLOT = 11;
+    static final int RECIPES_SLOT = 12;
+    static final int TOOLS_SLOT = 13;
+    static final int QUESTS_SLOT = 14;
+    static final int BACK_SLOT = 26;
 
     private final JobEvolutionManager manager;
     private final ChatPromptManager chatPromptManager;
@@ -37,7 +37,8 @@ public class JobEvolutionEditorGUI extends InventoryGUI {
 
     public JobEvolutionEditorGUI(Player player, JobEvolution evolution, JobEvolutionManager manager,
             ChatPromptManager chatPromptManager, Runnable onBack, LangManager lang) {
-        super(player, lang.component("gui.job_evolution.editor_title", "id", Nombres.texto(evolution.displayName(), evolution.id())), SIZE);
+        super(player, AscensionMenus.title(ID, lang.component("gui.job_evolution.editor_title", "id",
+                Nombres.plano(evolution.displayName(), evolution.id()))), SIZE);
         this.current = evolution;
         this.manager = manager;
         this.chatPromptManager = chatPromptManager;
@@ -57,45 +58,48 @@ public class JobEvolutionEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, AscensionMenus.filler());
         }
 
-        setItem(BASE_JOB_SLOT, new ItemBuilder(Material.IRON_PICKAXE)
+        setItem(BASE_JOB_SLOT, AscensionMenus.button(new ItemBuilder(Material.IRON_PICKAXE)
                 .setName(lang.component("gui.job_evolution.base_job_label", "job", current.baseJob()))
                 .setLore(lang.component("gui.job_evolution.click_to_change"))
-                .build());
+                .build()));
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(NAME_SLOT, AscensionMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(lang.component("gui.common.name_label", "name", current.displayName()))
                 .setLore(lang.component("gui.common.click_new_value"))
-                .build());
+                .build()));
 
-        setItem(LEVEL_SLOT, new ItemBuilder(Material.EXPERIENCE_BOTTLE)
+        setItem(LEVEL_SLOT, AscensionMenus.button(new ItemBuilder(Material.EXPERIENCE_BOTTLE)
                 .setName(lang.component("gui.job_evolution.level_label", "level", current.requiredJobLevel()))
                 .setLore(lang.component("gui.job_evolution.click_plusminus5"))
-                .build());
+                .build()));
 
-        setItem(RECIPES_SLOT, new ItemBuilder(Material.CRAFTING_TABLE)
+        setItem(RECIPES_SLOT, AscensionMenus.button(new ItemBuilder(Material.CRAFTING_TABLE)
                 .setName(lang.component("gui.job_evolution.recipes_label", "count",
                         current.unlockedRecipes().size()))
                 .setLore(Component.text(String.join(", ", current.unlockedRecipes()), NamedTextColor.GRAY),
-                        lang.component("gui.common.comma_hint"))
-                .build());
+                        lang.component("gui.common.comma_hint"),
+                        lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(TOOLS_SLOT, new ItemBuilder(Material.IRON_HOE)
+        setItem(TOOLS_SLOT, AscensionMenus.button(new ItemBuilder(Material.IRON_HOE)
                 .setName(lang.component("gui.job_evolution.tools_label", "count", current.unlockedTools().size()))
                 .setLore(Component.text(String.join(", ", current.unlockedTools()), NamedTextColor.GRAY),
-                        lang.component("gui.common.comma_hint"))
-                .build());
+                        lang.component("gui.common.comma_hint"),
+                        lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(QUESTS_SLOT, new ItemBuilder(Material.WRITTEN_BOOK)
+        setItem(QUESTS_SLOT, AscensionMenus.button(new ItemBuilder(Material.WRITTEN_BOOK)
                 .setName(lang.component("gui.job_evolution.quests_label", "count",
                         current.unlockedQuests().size()))
                 .setLore(Component.text(String.join(", ", current.unlockedQuests()), NamedTextColor.GRAY),
-                        lang.component("gui.common.comma_hint"))
-                .build());
+                        lang.component("gui.common.comma_hint"),
+                        lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back_button")));
+        setItem(BACK_SLOT, AscensionMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back_button"))));
     }
 
     @Override
@@ -130,26 +134,26 @@ public class JobEvolutionEditorGUI extends InventoryGUI {
         }
 
         if (slot == RECIPES_SLOT) {
-            chatPromptManager.promptKey(player, "gui.job_evolution.prompt_recipes",
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.job_evolution.prompt_recipes",
                     value -> replace(new JobEvolution(current.id(), current.baseJob(), current.displayName(),
-                            current.requiredJobLevel(), List.of(value.trim().split(",")), current.unlockedTools(),
+                            current.requiredJobLevel(), ListPrompt.parse(value), current.unlockedTools(),
                             current.unlockedQuests())));
             return;
         }
 
         if (slot == TOOLS_SLOT) {
-            chatPromptManager.promptKey(player, "gui.job_evolution.prompt_tools",
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.job_evolution.prompt_tools",
                     value -> replace(new JobEvolution(current.id(), current.baseJob(), current.displayName(),
-                            current.requiredJobLevel(), current.unlockedRecipes(), List.of(value.trim().split(",")),
+                            current.requiredJobLevel(), current.unlockedRecipes(), ListPrompt.parse(value),
                             current.unlockedQuests())));
             return;
         }
 
         if (slot == QUESTS_SLOT) {
-            chatPromptManager.promptKey(player, "gui.job_evolution.prompt_quests",
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.job_evolution.prompt_quests",
                     value -> replace(new JobEvolution(current.id(), current.baseJob(), current.displayName(),
                             current.requiredJobLevel(), current.unlockedRecipes(), current.unlockedTools(),
-                            List.of(value.trim().split(",")))));
+                            ListPrompt.parse(value))));
             return;
         }
 

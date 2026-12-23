@@ -20,34 +20,36 @@ import java.util.Locale;
 
 public class AchievementBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "achievements";
+    static final int SIZE = 45;
+    static final int LIST_SLOTS = 36;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final AchievementManager manager;
     private final ChatPromptManager chatPromptManager;
     private final LangManager lang;
-    private List<Achievement> achievements;
+    private List<Achievement> achievements = List.of();
 
     public AchievementBrowserGUI(Player player, AchievementManager manager, ChatPromptManager chatPromptManager,
             LangManager lang) {
-        super(player, lang.component("gui.achievement.browser_title"), SIZE);
+        super(player, AscensionMenus.title(ID, lang.component("gui.achievement.browser_title")), SIZE);
         this.manager = manager;
         this.chatPromptManager = chatPromptManager;
         this.lang = lang;
-        this.achievements = List.copyOf(manager.getAll());
     }
 
     @Override
     public void build() {
 
+        achievements = List.copyOf(manager.getAll());
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, AscensionMenus.filler());
         }
 
-        for (int i = 0; i < achievements.size() && i < 36; i++) {
+        for (int i = 0; i < achievements.size() && i < LIST_SLOTS; i++) {
             Achievement achievement = achievements.get(i);
             setItem(i, new ItemBuilder(Material.GOLDEN_APPLE)
                     .setName(Nombres.titulo(achievement.displayName(), achievement.id()))
@@ -56,11 +58,11 @@ public class AchievementBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, AscensionMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.achievement.create_new"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.close_button")));
+        setItem(BACK_SLOT, AscensionMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.close_button"))));
     }
 
     @Override
@@ -69,8 +71,8 @@ public class AchievementBrowserGUI extends InventoryGUI {
         event.setCancelled(true);
         int slot = event.getSlot();
 
-        if (slot < achievements.size() && slot < 36) {
-            new AchievementEditorGUI(player, achievements.get(slot), manager, chatPromptManager, this::reopen, lang)
+        if (slot < achievements.size() && slot < LIST_SLOTS) {
+            new AchievementEditorGUI(player, achievements.get(slot), manager, chatPromptManager, this::open, lang)
                     .open();
             return;
         }
@@ -92,18 +94,10 @@ public class AchievementBrowserGUI extends InventoryGUI {
 
             if (manager.exists(id)) {
                 lang.send(player, "gui.achievement.id_exists");
-                reopen();
                 return;
             }
 
             manager.save(new Achievement(id, id, ""));
-            reopen();
         });
     }
-
-    private void reopen() {
-        this.achievements = List.copyOf(manager.getAll());
-        open();
-    }
-
 }

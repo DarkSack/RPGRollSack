@@ -15,34 +15,36 @@ import java.util.List;
 
 public class PrestigeBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "prestiges";
+    static final int SIZE = 45;
+    static final int LIST_SLOTS = 36;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final PrestigeManager manager;
     private final ChatPromptManager chatPromptManager;
     private final LangManager lang;
-    private List<PrestigeLevel> levels;
+    private List<PrestigeLevel> levels = List.of();
 
     public PrestigeBrowserGUI(Player player, PrestigeManager manager, ChatPromptManager chatPromptManager,
             LangManager lang) {
-        super(player, lang.component("gui.prestige.browser_title"), SIZE);
+        super(player, AscensionMenus.title(ID, lang.component("gui.prestige.browser_title")), SIZE);
         this.manager = manager;
         this.chatPromptManager = chatPromptManager;
         this.lang = lang;
-        this.levels = List.copyOf(manager.getAll());
     }
 
     @Override
     public void build() {
 
+        levels = List.copyOf(manager.getAll());
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, AscensionMenus.filler());
         }
 
-        for (int i = 0; i < levels.size() && i < 36; i++) {
+        for (int i = 0; i < levels.size() && i < LIST_SLOTS; i++) {
             PrestigeLevel level = levels.get(i);
             setItem(i, new ItemBuilder(Material.NETHER_STAR)
                     .setName(lang.component("gui.prestige.item_name", "id", level.id()))
@@ -51,11 +53,11 @@ public class PrestigeBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, AscensionMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.prestige.create_new"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.close_button")));
+        setItem(BACK_SLOT, AscensionMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.close_button"))));
     }
 
     @Override
@@ -64,8 +66,8 @@ public class PrestigeBrowserGUI extends InventoryGUI {
         event.setCancelled(true);
         int slot = event.getSlot();
 
-        if (slot < levels.size() && slot < 36) {
-            new PrestigeEditorGUI(player, levels.get(slot), manager, chatPromptManager, this::reopen, lang).open();
+        if (slot < levels.size() && slot < LIST_SLOTS) {
+            new PrestigeEditorGUI(player, levels.get(slot), manager, chatPromptManager, this::open, lang).open();
             return;
         }
 
@@ -86,18 +88,10 @@ public class PrestigeBrowserGUI extends InventoryGUI {
 
             if (manager.exists(id)) {
                 lang.send(player, "gui.prestige.id_exists");
-                reopen();
                 return;
             }
 
             manager.save(new PrestigeLevel(id, 100, 0, List.of()));
-            reopen();
         });
     }
-
-    private void reopen() {
-        this.levels = List.copyOf(manager.getAll());
-        open();
-    }
-
 }

@@ -19,47 +19,50 @@ import java.util.Locale;
 
 public class JobEvolutionBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "jobs";
+    static final int SIZE = 45;
+    static final int LIST_SLOTS = 36;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final JobEvolutionManager manager;
     private final ChatPromptManager chatPromptManager;
     private final LangManager lang;
-    private List<JobEvolution> evolutions;
+    private List<JobEvolution> evolutions = List.of();
 
     public JobEvolutionBrowserGUI(Player player, JobEvolutionManager manager, ChatPromptManager chatPromptManager,
             LangManager lang) {
-        super(player, lang.component("gui.job_evolution.browser_title"), SIZE);
+        super(player, AscensionMenus.title(ID, lang.component("gui.job_evolution.browser_title")), SIZE);
         this.manager = manager;
         this.chatPromptManager = chatPromptManager;
         this.lang = lang;
-        this.evolutions = List.copyOf(manager.getAll());
     }
 
     @Override
     public void build() {
 
+        evolutions = List.copyOf(manager.getAll());
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, AscensionMenus.filler());
         }
 
-        for (int i = 0; i < evolutions.size() && i < 36; i++) {
+        for (int i = 0; i < evolutions.size() && i < LIST_SLOTS; i++) {
             JobEvolution evolution = evolutions.get(i);
             setItem(i, new ItemBuilder(Material.IRON_PICKAXE)
                     .setName(Nombres.titulo(evolution.displayName(), evolution.id()))
-                    .setLore(Nombres.id(evolution.id()), lang.component("gui.job_evolution.item_base", "job", Nombres.oficio(evolution.baseJob())),
+                    .setLore(Nombres.id(evolution.id()),
+                            lang.component("gui.job_evolution.item_base", "job", Nombres.oficio(evolution.baseJob())),
                             lang.component("gui.common.click_to_edit"))
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, AscensionMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.job_evolution.create_new"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.close_button")));
+        setItem(BACK_SLOT, AscensionMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.close_button"))));
     }
 
     @Override
@@ -68,8 +71,8 @@ public class JobEvolutionBrowserGUI extends InventoryGUI {
         event.setCancelled(true);
         int slot = event.getSlot();
 
-        if (slot < evolutions.size() && slot < 36) {
-            new JobEvolutionEditorGUI(player, evolutions.get(slot), manager, chatPromptManager, this::reopen, lang)
+        if (slot < evolutions.size() && slot < LIST_SLOTS) {
+            new JobEvolutionEditorGUI(player, evolutions.get(slot), manager, chatPromptManager, this::open, lang)
                     .open();
             return;
         }
@@ -91,21 +94,13 @@ public class JobEvolutionBrowserGUI extends InventoryGUI {
 
             if (manager.exists(id)) {
                 lang.send(player, "gui.job_evolution.id_exists");
-                reopen();
                 return;
             }
 
             chatPromptManager.promptKey(player, "gui.job_evolution.prompt_base_job_new", baseJob -> {
                 manager.save(new JobEvolution(id, baseJob.trim().toLowerCase(Locale.ROOT), id, 0, List.of(),
                         List.of(), List.of()));
-                reopen();
             });
         });
     }
-
-    private void reopen() {
-        this.evolutions = List.copyOf(manager.getAll());
-        open();
-    }
-
 }

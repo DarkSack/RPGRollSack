@@ -1,6 +1,7 @@
 package com.sack.rpgroll.ascension.deferred;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
+import com.sack.rpgroll.ascension.core.DefinitionFiles;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -24,7 +25,7 @@ public class LegacyDefinitionWriter {
 
         try {
             folder.mkdirs();
-            YamlSaver.save(config, new File(folder, tier.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, tier.id()));
         } catch (IOException e) {
             throw new RuntimeException("No se pudo guardar el legado " + tier.id(), e);
         }

@@ -1,6 +1,6 @@
 package com.sack.rpgroll.ascension.core;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -28,7 +28,7 @@ public class PrestigeDefinitionWriter {
 
         try {
             folder.mkdirs();
-            YamlSaver.save(config, new File(folder, level.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, level.id()));
         } catch (IOException e) {
             throw new RuntimeException("No se pudo guardar el prestigio " + level.id(), e);
         }
