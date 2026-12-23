@@ -135,7 +135,8 @@ SQLite y RPGRoll-Lib 1.1.16. Guiones: `qa11.js` y `qa12.js`.
 | Pedir 8 con dinero para 5: hace 5, cobra 5 y dice «Se hizo 5 de 8 veces» y por qué | PASS |
 | El editor rechaza un libro con dos encantamientos, una caja llena y un pico gastado; acepta un pico nuevo y un libro de uno | PASS |
 | Los dos arreglos, vistos en el cliente 26.3 | PASS |
+| El jar de venta tal cual, con carpeta nueva y una licencia de prueba de «todo»: la tienda la acepta, también al reiniciar; vende y compra | PASS |
 
 (1) 122 sin RPGRoll-Items ni Utilities, y los 5 que venden cosas suyas en un segundo arranque con ellos.
 
-Sin probar en la 1.0.0: el jar de venta con una licencia válida (`traders` aún no existe en la tienda), MariaDB y varios jugadores.
+Sin probar en la 1.0.0: una licencia solo de `traders` (el producto aún no existe en la tienda), MariaDB y varios jugadores.
