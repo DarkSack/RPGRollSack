@@ -218,4 +218,103 @@ def spectral_knight():
     return knight
 
 
-MODELS = [lit(make()) for make in (glacial_titan, arachnid_queen, spectral_knight)]
+def stone_colossus():
+    """Bloques apilados con musgo en las juntas. Los puños le llegan al suelo."""
+    mats = {'stone': material('cracked', ramp('#3c3e40', '#6c7072', '#9ca0a0'), energy=ramp('#1c1e1e', '#2a2c2c', '#383a3a')), 'slab': skin('#54585a', '#83888a', '#b0b4b2'),
+            'dark': skin('#1e2022', '#35383a', '#505456'), 'moss': skin('#2c421c', '#527434', '#84a852'), 'rune': eyes('#e08020', '#ffe0a0', glow=15),
+            'gem': material('orb', ramp('#a84c10', '#f09830', '#fff0b0'), glow=13)}
+    head = [cube('block', (0, 36, -8), (10, 8, 9), 'stone'), cube('brow', (0, 39.4, -9), (12, 2.4, 9), 'slab'), cube('jaw', (0, 31.6, -8.6), (8, 2.6, 8), 'dark'),
+            *twin(cube('eye', (2.6, 36.8, -12.7), (2.4, 1.2, 0.6), 'rune')), cube('nose', (0, 35, -12.8), (2, 3.6, 1.2), 'slab'), cube('moss', (-1, 41, -7), (8, 1.2, 7), 'moss'), cube('tuft', (-4.6, 38.6, -11), (3, 4, 2), 'moss')]
+    body = [cube('chest', (0, 27, 0), (22, 12, 15), 'stone'), cube('yoke', (0, 34.4, 1.6), (25, 4, 13), 'slab'), cube('waist', (0, 18.4, 0), (14, 6.4, 11), 'dark'), cube('hip', (0, 14.4, 0), (17, 4, 12), 'slab'),
+            cube('niche', (0, 27, -7.6), (8, 8, 0.8), 'dark'), cube('gem', (0, 27, -8), (4, 4, 1.4), 'gem', axis='z', angle=45), *twin(cube('rune', (6.6, 28.6, -7.7), (1, 5, 0.5), 'rune')), *twin(cube('rune', (7.8, 30.6, -7.7), (3, 1, 0.5), 'rune')),
+            cube('moss', (4, 37, 2), (14, 1.4, 11), 'moss'), cube('drape', (8.6, 32.4, -5.4), (5, 6, 1.4), 'moss'), cube('drape', (-6, 22.6, 7.4), (7, 9, 1.2), 'moss'),
+            cube('boulder', (-6, 38.4, 4), (8, 5, 8), 'stone', axis='y', angle=22.5), cube('boulder', (5, 39.4, 5), (5, 4.4, 5), 'slab', axis='y', angle=-22.5)]
+
+    def arm(s):
+        return Bone('arm_r' if s > 0 else 'arm_l', (12 * s, 33, 0), [
+            cube('shoulder', (16 * s, 32.4, 0), (10, 9, 11), 'stone'), cube('cap', (16 * s, 37.4, 0), (11, 2, 12), 'slab' if s > 0 else 'moss'), cube('upper', (16 * s, 24.4, 0), (6.4, 8, 7), 'dark')],
+            [Bone('fore_r' if s > 0 else 'fore_l', (16 * s, 21, 0), [
+                cube('fore', (16 * s, 15, 0), (10.4, 10, 11), 'stone'), cube('band', (16 * s, 19, 0), (11, 2, 11.6), 'slab'), cube('rune', (16 * s, 15, -5.7), (1, 5, 0.5), 'rune'),
+                cube('fist', (16 * s, 5.6, 0), (12, 9, 12), 'slab'), *[cube('knuckle', ((16 + d) * s, 5, -6.4), (3, 5, 1.6), 'dark') for d in (-3.8, 0, 3.8)]])])
+
+    def leg(s):
+        return Bone('leg_r' if s > 0 else 'leg_l', (5.4 * s, 14, 0), [cube('thigh', (5.4 * s, 10.6, 0), (7, 6, 8), 'dark'), cube('shin', (5.6 * s, 5, 0), (9, 7, 10), 'stone'), cube('foot', (5.6 * s, 1.2, -1), (10.4, 2.4, 12), 'slab')])
+
+    bones = [Bone('body', (0, 15, 0), body, [Bone('h_head', (0, 33, -5), head), arm(1), arm(-1), Bone('tag_name', (0, 56, 0))]), leg(1), leg(-1)]
+    idle = (5.0, {'body': {'rot': wave(5.0, (1.2, 0, 0)), 'pos': wave(5.0, (0, 0.3, 0))}, 'h_head': {'rot': wave(5.0, (1, 8, 0))},
+                  'arm_r': {'rot': wave(5.0, (2, 0, 1), base=(0, 0, 2))}, 'arm_l': {'rot': wave(5.0, (2, 0, 1), base=(0, 0, -2), phase=0.5)}})
+    walk = (2.0, {'leg_r': {'rot': wave(2.0, (22, 0, 0))}, 'leg_l': {'rot': wave(2.0, (22, 0, 0), phase=0.5)}, 'arm_r': {'rot': wave(2.0, (16, 0, 0), phase=0.5, base=(-4, 0, 3))},
+                  'arm_l': {'rot': wave(2.0, (16, 0, 0), base=(-4, 0, -3))}, 'body': {'rot': wave(2.0, (0, 0, 5), base=(5, 0, 0)), 'pos': wave(2.0, (0, 1, 0), times=2)}})
+    punch = (0.7, {'arm_r': {'rot': [(0, REST), (0.26, (50, 0, 14)), (0.42, (-84, 0, -6)), (0.7, REST)]}, 'body': {'rot': [(0, REST), (0.26, (-2, -18, 0)), (0.42, (12, 16, 0)), (0.7, REST)]}})
+    colossus = mob('stone_colossus', bones, mats, (1.9, 2.7), idle, walk, punch, density=1.5)
+    colossus.anims.update({
+        # Los dos puños muy arriba, aguanta, y al suelo.
+        'slam': strike(1.8, arm_r={'rot': ((-172, 0, -8), (-40, 0, 6))}, arm_l={'rot': ((-172, 0, 8), (-40, 0, -6))}, body={'rot': ((-16, 0, 0), (34, 0, 0)), 'pos': ((0, 1, 1), (0, -2, -3))}, h_head={'rot': ((-18, 0, 0), (-12, 0, 0))}),
+        # Pisa con todo el peso: el suelo salta lejos de él.
+        'quake': strike(1.6, leg_r={'rot': ((-64, 0, 0), (-4, 0, 0)), 'pos': ((0, 6, -1), (0, 0, 0))}, arm_r={'rot': ((-16, 0, 52), (-10, 0, 16))}, arm_l={'rot': ((-16, 0, -52), (-10, 0, -16))},
+                        body={'rot': ((-10, 0, 9), (18, 0, 0)), 'pos': ((0, 0.8, 0), (0, -2, 0))}),
+        # Arranca una roca del suelo y la lanza hacia arriba.
+        'boulders': strike(1.7, arm_r={'rot': ((24, 0, 10), (-168, 0, 8))}, arm_l={'rot': ((24, 0, -10), (-168, 0, -8))}, body={'rot': ((40, 0, 0), (-18, 0, 0)), 'pos': ((0, -3, -2), (0, 1.4, 1))}, h_head={'rot': ((-20, 0, 0), (-24, 0, 0))}),
+        # Brazo derecho atrás y barrido a ras de suelo.
+        'sweep': strike(1.4, arm_r={'rot': ((-50, 0, 74), (-74, 0, -40))}, arm_l={'rot': ((10, 0, -14), (26, 0, -20))}, body={'rot': ((6, 44, 0), (12, -46, 0))}, h_head={'rot': ((0, -36, 0), (0, 36, 0))}),
+        'death': collapse()})
+    return colossus
+
+
+def void_devourer():
+    """Una masa oscura que flota, abierta por una boca vertical, con anillos que giran y ojos por todas partes."""
+    mats = {'void': skin('#07040c', '#150c22', '#2a1a40'), 'flesh': skin('#1c0c2c', '#3a1c56', '#603488'), 'maw': material('orb', ramp('#5a0c8c', '#b038f0', '#f0b8ff'), glow=15), 'eyes': eyes('#b040ff', '#ffe0ff', glow=15),
+            'tooth': material('bone', ramp('#6c6480', '#b4a8c8', '#f0e8fc')), 'ring': material('rune', ramp('#141020', '#2c2442', '#4c4068'), energy=ramp('#5a18a0', '#a848f0', '#e8b0ff'), glow=9)}
+    core = [cube('mass', (0, 27, 1), (18, 22, 15), 'void'), cube('crown', (0, 39.4, 1.6), (12, 4, 11), 'flesh'), cube('belly', (0, 14.6, 1), (12, 5, 11), 'flesh'), cube('hump', (0, 29, 9.4), (13, 15, 3.4), 'flesh'),
+            cube('throat', (0, 27, -6.6), (6, 18, 0.8), 'maw'), *[cube('eye', p, (z, z, 0.7), 'eyes') for p, z in (((-7, 34.4, -6.8), 2.6), ((-6.4, 21, -6.8), 1.8), ((6.8, 31.6, -6.8), 2), ((7, 23.6, -6.8), 2.8), ((-7.4, 27.4, -6.8), 1.4))],
+            *[p for x, h, a in ((-4, 8, 22.5), (0, 11, 0), (4, 8, -22.5)) for p in spike('horn', (x, 40.4, 1), h, 2.6, 'flesh', 'z', a)]]
+
+    def lip(s):
+        """Media boca: se abre girando hacia su lado."""
+        return Bone('lip_r' if s > 0 else 'lip_l', (5 * s, 27, -6), [cube('lip', (3.8 * s, 27, -7.8), (3, 20, 2.8), 'flesh'),
+                    *[cube('tooth', (1.6 * s, 19.6 + 3.6 * i + (0.9 if s > 0 else 0), -8.4), (2.6, 1.4, 1.2), 'tooth') for i in range(5)]])
+
+    def arm(s):
+        x = 10 * s
+        return Bone('arm_r' if s > 0 else 'arm_l', (x, 31, 0), [limb('upper', (x, 31, 0), (19 * s, 24, 0), 4, 'flesh'), cube('elbow', (19 * s, 24, 0), (5, 5, 5), 'void')],
+                    [Bone('fore_r' if s > 0 else 'fore_l', (19 * s, 24, 0), [limb('fore', (19 * s, 24, 0), (19 * s, 13, -7), 3.4, 'void'), cube('palm', (19 * s, 12, -7.6), (5, 3.4, 5), 'flesh'), cube('orb', (19 * s, 10, -8), (2.4, 2.4, 2.4), 'maw'),
+                          *[limb('claw', ((19 + d) * s, 11, -8.6), ((19 + d) * s, 5, -11), 1.3, 'tooth') for d in (-1.9, 0, 1.9)]])])
+
+    tails = [Bone(f'tail_{i}', (x, 13, z), [cube('root', (x, 9.6, z), (3.6, 7, 3.6), 'flesh'), cube('tip', (x, 4, z), (2, 6, 2), 'void')]) for i, (x, z) in enumerate(((-4, -2), (4, -2), (-3, 5), (3, 5)))]
+    # Los anillos no cuelgan de la cabeza: giran solos alrededor del cuerpo.
+    halo = Bone('ring_a', (0, 27, 1), [Part('shard', (x - w / 2, 25.4, z - d / 2), (x + w / 2, 28.6, z + d / 2), 'ring') for x, z, w, d in ((0, -20, 14, 2.4), (0, 22, 14, 2.4), (-21, 1, 2.4, 14), (21, 1, 2.4, 14))])
+    crown = Bone('ring_b', (0, 47, 1), [Part('shard', (x - 1.4, 45, z - 1.4), (x + 1.4, 49, z + 1.4), 'ring') for x, z in ((0, -10), (0, 12), (-11, 1), (11, 1))])
+    bones = [Bone('body', (0, 20, 0), core, [lip(1), lip(-1), arm(1), arm(-1), *tails, Bone('tag_name', (0, 62, 0))]), halo, crown]
+
+    def rings(length, turns=1):
+        """Vuelta entera en cada bucle, y los huesos que flotan."""
+        return {'ring_a': {'rot': spin(length)}, 'ring_b': {'rot': spin(length, direction=-1)},
+                **{f'tail_{i}': {'rot': wave(length, (12, 0, 6), phase=i / 4, times=turns)} for i in range(4)}}
+
+    idle = (4.0, {**rings(4.0), 'body': {'pos': wave(4.0, (0, 1.4, 0))}, 'lip_r': {'rot': wave(4.0, (0, 6, 0))}, 'lip_l': {'rot': wave(4.0, (0, -6, 0))},
+                  'arm_r': {'rot': wave(4.0, (4, 0, 4))}, 'arm_l': {'rot': wave(4.0, (4, 0, -4), phase=0.25)}})
+    walk = (2.0, {**rings(2.0), 'body': {'pos': wave(2.0, (0, 1.4, 0)), 'rot': wave(2.0, (0, 0, 3), base=(12, 0, 0))}, 'arm_r': {'rot': wave(2.0, (10, 0, 4), base=(14, 0, 0))}, 'arm_l': {'rot': wave(2.0, (10, 0, -4), base=(14, 0, 0), phase=0.5)}})
+    claw = (0.6, {'arm_r': {'rot': [(0, REST), (0.22, (-110, 0, 20)), (0.36, (-20, 0, -20)), (0.6, REST)]}, 'body': {'rot': [(0, REST), (0.22, (-6, -14, 0)), (0.36, (14, 14, 0)), (0.6, REST)]}})
+    devourer = mob('void_devourer', bones, mats, (1.7, 2.9), idle, walk, claw, density=1.5)
+
+    def gape(load, hit):
+        return {'lip_r': {'rot': ((0, load, 0), (0, hit, 0))}, 'lip_l': {'rot': ((0, -load, 0), (0, -hit, 0))}}
+
+    devourer.anims.update({
+        # Las dos garras rasgan el aire hacia los lados.
+        'rift': strike(1.2, arm_r={'rot': ((-90, 0, -50), (-80, 0, 60))}, arm_l={'rot': ((-90, 0, 50), (-80, 0, -60))}, body={'rot': ((14, 0, 0), (-12, 0, 0)), 'pos': ((0, -1, 0), (0, 3, 0))}, ring_b={'rot': ((0, 90, 0), (0, 200, 0))}, **gape(6, 40)),
+        # Abre los brazos y la boca, y tira de todo hacia dentro.
+        'drag': strike(1.3, arm_r={'rot': ((-60, 0, 60), (-70, 0, -50))}, arm_l={'rot': ((-60, 0, -60), (-70, 0, 50))}, body={'rot': ((-18, 0, 0), (12, 0, 0)), 'pos': ((0, 3, -2), (0, 0, 3))}, ring_a={'rot': ((0, 120, 0), (0, 240, 0))}, **gape(50, 30)),
+        # Se echa atrás con la boca abierta y muerde.
+        'maw': strike(1.1, body={'rot': ((-22, 0, 0), (26, 0, 0)), 'pos': ((0, 2, 6), (0, -2, -9))}, arm_r={'rot': ((30, 0, 30), (-40, 0, -10))}, arm_l={'rot': ((30, 0, -30), (-40, 0, 10))}, **gape(64, -6)),
+        # Se abre de par en par y el rayo sale de la garganta.
+        'ray': strike(1.2, body={'rot': ((12, 0, 0), (-8, 0, 0)), 'pos': ((0, -1, 2), (0, 1, 3))}, arm_r={'rot': ((-30, 0, -20), (24, 0, 40))}, arm_l={'rot': ((-30, 0, 20), (24, 0, -40))}, ring_a={'rot': ((0, 90, 0), (0, 180, 0))}, **gape(4, 72)),
+        # Sale de la nada encogido y golpea con las dos garras.
+        'swap': strike(1.2, arm_r={'rot': ((-160, 0, 10), (-30, 0, -14))}, arm_l={'rot': ((-160, 0, -10), (-30, 0, 14))}, body={'rot': ((-14, 0, 0), (30, 0, 0)), 'pos': ((0, 5, 2), (0, -3, -4))}, **gape(10, 46)),
+        # Se hunde sobre sí mismo.
+        'death': Anim(0.95, 'hold', {'body': {'rot': [(0, REST), (0.4, (-20, 0, 0)), (0.95, (40, 0, 20))], 'pos': [(0, REST), (0.3, (0, 4, 0)), (0.95, (0, -12, 0))]}, 'arm_r': {'rot': [(0, REST), (0.95, (-30, 0, -30))]}, 'arm_l': {'rot': [(0, REST), (0.95, (-30, 0, 30))]},
+                                     'lip_r': {'rot': [(0, REST), (0.95, (0, 60, 0))]}, 'lip_l': {'rot': [(0, REST), (0.95, (0, -60, 0))]}, 'ring_a': {'pos': [(0, REST), (0.95, (0, -24, 0))], 'rot': [(0, REST), (0.95, (0, 60, 0))]}, 'ring_b': {'pos': [(0, REST), (0.95, (0, -44, 0))]}})})
+    return devourer
+
+
+MODELS = [lit(make()) for make in (glacial_titan, arachnid_queen, spectral_knight, stone_colossus, void_devourer)]

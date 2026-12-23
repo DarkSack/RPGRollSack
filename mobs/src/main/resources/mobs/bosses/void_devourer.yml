@@ -1,0 +1,187 @@
+# Jefe de altar (encounters/void_devourer.yml). Pensado para uno con netherita.
+# Qué hace cada clave de attacks: docs/mobs/crear-criaturas.md, «Un jefe».
+
+id: void_devourer
+category: WORLD_BOSS
+display-name: "&5Devorador del vacío"
+name-color: "#A848F0"
+level: 60
+rarity: legendary
+tags: [boss, void, ender]
+description: "Lo que cae al vacío va a parar a algún sitio. Este sitio."
+base-entity-type: HUSK
+
+model:
+  scale: 1.7
+  model-engine-id: rpgroll_void_devourer
+  equipment:            # solo se ve sin FreeMinecraftModels
+    head: CRYING_OBSIDIAN
+
+stats:
+  health: 1300
+  damage: 13
+  armor: 16
+  speed: 26
+  knockback_resistance: 100
+
+weaknesses:
+  - type: ELEMENT
+    key: holy
+    extra-damage-percent: 25
+
+ai:
+  goals: [ATTACK_PLAYERS]
+  aggro-range: 36
+  flee-health-percent: 0
+  move-speed: 1.0
+  melee-cooldown: 3s
+
+attacks:
+  every: 3.4s
+  list:
+    rift:               # hechizo de RPGRoll-Magic bajo cada jugador. Sin Magic, este ataque no sale
+      weight: 12
+      cooldown: 9s
+      range: 0-24
+      when: {unreachable: 4, far: 1.5}
+      shape: MARKS
+      size: 3
+      max-marks: 8
+      warn: 1.2s
+      particle: WITCH
+      sound: block.beacon.power_select
+      animation: rift
+      end:
+        - {type: CAST_SPELL, spell: void_rift, from: AT, power: 1}
+    drag:               # atrae a todos hacia él: aléjate o te espera el mordisco
+      weight: 9
+      cooldown: 12s
+      range: 4-11
+      when: {far: 1.5, crowd: 2, unreachable: 0}
+      then: maw
+      shape: CIRCLE
+      size: 11
+      warn: 1.3s
+      particle: WITCH
+      sound: entity.breeze.inhale
+      animation: drag
+      hit:
+        - {type: DAMAGE, amount: 8}
+        - {type: PULL, strength: 1.4}
+      end:
+        - {type: SOUND, sound: ENTITY_ENDERMAN_SCREAM, volume: 1.5, pitch: 0.5}
+    maw:                # por delante: ponte a un lado
+      weight: 12
+      cooldown: 6s
+      range: 0-5
+      when: {close: 1.6, still: 2, behind: 0}
+      shape: CONE
+      size: 5
+      angle: 90
+      warn: 1.1s
+      particle: WITCH
+      sound: entity.phantom.bite
+      animation: maw
+      hit:
+        - {type: DAMAGE, amount: 28}
+      end:
+        - {type: SOUND, sound: ENTITY_EVOKER_FANGS_ATTACK, volume: 1.5, pitch: 0.5}
+    ray:                # recto por la línea: un paso a un lado
+      weight: 10
+      cooldown: 8s
+      range: 4-20
+      when: {far: 1.6, still: 2, healing: 2}
+      shape: LINE
+      size: 20
+      width: 2.4
+      warn: 1.2s
+      particle: WITCH
+      sound: entity.warden.sonic_charge
+      animation: ray
+      hit:
+        - {type: DAMAGE, amount: 26}
+        - {type: POTION, effect: DARKNESS, duration: 60, amplifier: 0}
+      end:
+        - {type: SOUND, sound: ENTITY_WARDEN_SONIC_BOOM, volume: 1.5, pitch: 0.8}
+        - {type: PARTICLE, particle: REVERSE_PORTAL, count: 60}
+    swap:               # aparece junto a su objetivo, también en lo alto de una torre, y nunca sobre el vacío
+      weight: 8
+      cooldown: 11s
+      range: 0-22
+      when: {unreachable: 4, far: 2, healing: 2}
+      shape: CIRCLE
+      at: TARGET
+      size: 4
+      warn: 1.2s
+      particle: WITCH
+      sound: entity.illusioner.mirror_move
+      animation: swap
+      start:
+        - {type: BLINK_NEAR}
+      hit:
+        - {type: DAMAGE, amount: 24}
+      end:
+        - {type: SOUND, sound: ENTITY_PLAYER_ATTACK_CRIT, volume: 1.5, pitch: 0.6}
+    double_rift:        # desde la segunda fase, en lugar de rift: tres grietas más
+      weight: 0
+      cooldown: 9s
+      range: 0-24
+      when: {unreachable: 4, far: 1.5}
+      shape: MARKS
+      size: 3
+      max-marks: 8
+      scatter: 3
+      warn: 1.2s
+      particle: WITCH
+      sound: block.beacon.power_select
+      animation: rift
+      end:
+        - {type: CAST_SPELL, spell: void_rift, from: AT, power: 1}
+
+phases:
+  - id: torn
+    health-threshold-percent: 50
+    invulnerable: 1.5s
+    attacks: {every: 2.6s, rift: 0, double_rift: 14}
+    combo: 0.4
+    bossbar-color: PINK
+    bossbar-title: "&5Devorador del vacío &7(desgarrado)"
+    dialogue: "&5«Más hondo. &dMás hambre.»"
+    particle: REVERSE_PORTAL
+  - id: starving
+    health-threshold-percent: 20
+    invulnerable: 1.5s
+    attacks: {every: 2s, rift: 0, double_rift: 14}
+    combo: 0.6
+    bossbar-color: RED
+    bossbar-title: "&5Devorador del vacío &7(hambriento)"
+    dialogue: "&5«TODO. &dLo quiero todo.»"
+    particle: REVERSE_PORTAL
+
+triggers:
+  SPAWN:
+    - {type: SOUND, sound: ENTITY_ENDER_DRAGON_GROWL, volume: 1, pitch: 0.5}
+  DEATH:
+    - {type: SOUND, sound: ENTITY_ENDER_DRAGON_DEATH, volume: 0.6, pitch: 1.4}
+    - {type: PARTICLE, particle: BLOCK, particle-block: OBSIDIAN, count: 120}
+
+loot:
+  - {type: ITEM, reference: DIAMOND, amount-min: 6, amount-max: 10, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: NETHERITE_SCRAP, amount-min: 2, amount-max: 3, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: SHULKER_SHELL, amount-min: 1, amount-max: 1, chance: 50, scope: PER_PLAYER}
+  - {type: ITEM, reference: NETHERITE_UPGRADE_SMITHING_TEMPLATE, amount-min: 1, amount-max: 1, chance: 15, scope: PER_PLAYER}
+  - {type: EXPERIENCE, amount-min: 700, amount-max: 900, chance: 100, scope: PER_PLAYER}
+
+bossbar:
+  enabled: true
+  color: PURPLE
+  style: NOTCHED_10
+  title: "&5Devorador del vacío"
+
+dialogues:
+  - {trigger: SPAWN, text: "&5«Has abierto la boca del mundo. &dAsómate.»"}
+  - {trigger: SPAWN, text: "&5«No hay fondo. &dSolo estoy yo.»"}
+  - {trigger: DEATH, text: "&5«Me vacío... &dal fin.»"}
+
+spawn-rules:
+  natural-spawn: false
