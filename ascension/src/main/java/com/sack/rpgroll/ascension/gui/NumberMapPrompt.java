@@ -33,9 +33,11 @@ public final class NumberMapPrompt {
 
         for (String entry : line.split(",")) {
             String[] kv = entry.split("=");
-            if (kv.length == 2) {
-                result.put(kv[0].trim().toLowerCase(), Double.parseDouble(kv[1].trim()));
+            if (kv.length != 2) {
+                // Saltárselo vaciaba el mapa entero con solo olvidar el «=».
+                throw new NumberFormatException(entry);
             }
+            result.put(kv[0].trim().toLowerCase(), Double.parseDouble(kv[1].trim()));
         }
 
         return result;

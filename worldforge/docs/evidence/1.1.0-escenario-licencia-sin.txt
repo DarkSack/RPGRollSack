@@ -1,0 +1,14 @@
+== Sin clave y con WorldForge en bukkit.yml: se para antes de abrir los mundos ==
+WFTEST PASS el servidor se para al arrancar :: levantar.sh: 3
+WFTEST PASS el flag de desarrollo no salta la licencia :: -Drpgroll.devmode=true sin efecto
+WFTEST PASS dice que no hay licencia :: [19:18:59] [Server thread/ERROR]: [RPGRoll-WorldForge]   No se detectó una licencia — esta parece ser una descarga directa, no una compra verificada.
+WFTEST PASS dice por qué se para y qué hacer :: [19:18:59] [Server thread/ERROR]: [RPGRoll-WorldForge]   Se para el servidor: si siguiera, Minecraft generaría esos mundos con su terreno normal
+WFTEST PASS nombra el mundo :: [19:18:59] [Server thread/ERROR]: [RPGRoll-WorldForge] ✘ WorldForge no tiene una licencia válida, y bukkit.yml genera con WorldForge: world.
+WFTEST PASS Minecraft no generó nada con su terreno :: 0 archivos de región
+== Sin clave y sin WorldForge en bukkit.yml: se desactiva y el servidor sigue ==
+WFTEST PASS el servidor arranca :: levantar.sh: 0
+WFTEST PASS el flag de desarrollo no salta la licencia :: -Drpgroll.devmode=true sin efecto
+WFTEST PASS se desactiva :: [19:20:24] [Server thread/INFO]: [RPGRoll-WorldForge] Disabling RPGRoll-WorldForge v1.1.0
+WFTEST PASS no llega a habilitarse :: sin «WorldForge habilitado»
+WFTEST PASS deja license.yml para pegar la clave :: test-server/.work/plugins/RPGRoll-WorldForge/license.yml
+FIN escenario-licencia (sin): 0 fallo(s)

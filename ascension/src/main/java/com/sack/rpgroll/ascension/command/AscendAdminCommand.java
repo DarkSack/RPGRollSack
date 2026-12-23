@@ -239,6 +239,7 @@ public class AscendAdminCommand implements CommandExecutor, TabCompleter {
     private void handleReload(CommandSender sender) {
 
         plugin.reloadConfig();
+        plugin.registerMenus();
         lang.reload(plugin.getConfig().getString("language", "es"));
 
         engine.getEvolutionManager().reload();

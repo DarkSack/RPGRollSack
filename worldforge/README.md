@@ -8,7 +8,7 @@ archipiélagos); menas y plantillas (mazmorras, ruinas, islas…) en los chunks 
 nuevas por datapack; y regeneración de chunks con plan, confirmación, respaldo y recuperación.
 Todo desde comandos o desde un menú en el juego.
 
-> Versión 1.0.0. Lo que está aquí está probado en un servidor real; los resultados
+> Versión 1.1.0. Lo que está aquí está probado en un servidor real; los resultados
 > están en [`docs/TEST-REPORT.md`](docs/TEST-REPORT.md). Lo que no está probado lo dice este
 > documento en «Límites».
 

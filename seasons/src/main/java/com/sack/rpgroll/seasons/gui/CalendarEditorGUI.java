@@ -10,7 +10,6 @@ import com.sack.rpgroll.seasons.core.CalendarManager;
 import com.sack.rpgroll.seasons.core.SeasonCalendar;
 import com.sack.rpgroll.seasons.core.SeasonManager;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
@@ -19,18 +18,20 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** Estaciones agregadas en orden — el ciclo las recorre en el orden en que aparecen acá, sin reordenar in-place (quitar y volver a agregar). */
 public class CalendarEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 54;
+    static final String ID = "calendar";
+    static final int SIZE = 54;
 
-    private static final int NAME_SLOT = 10;
-    private static final int DESCRIPTION_SLOT = 11;
-    private static final int SEASONS_START = 18;
-    private static final int SEASONS_MAX = 27;
-    private static final int ADD_SLOT = 49;
-    private static final int BACK_SLOT = 53;
+    static final int NAME_SLOT = 10;
+    static final int DESCRIPTION_SLOT = 11;
+    static final int SEASONS_START = 18;
+    static final int SEASONS_MAX = 27;
+    static final int ADD_SLOT = 49;
+    static final int BACK_SLOT = 53;
 
     private final CalendarManager calendarManager;
     private final SeasonManager seasonManager;
@@ -40,7 +41,8 @@ public class CalendarEditorGUI extends InventoryGUI {
 
     public CalendarEditorGUI(Player player, SeasonCalendar calendar, CalendarManager calendarManager,
             SeasonManager seasonManager, ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, chatPromptManager.lang().component("gui.calendar_editor.title", "id", calendar.id()), SIZE);
+        super(player, SeasonsMenus.title(ID,
+                chatPromptManager.lang().component("gui.calendar_editor.title", "id", calendar.id())), SIZE);
         this.current = calendar;
         this.calendarManager = calendarManager;
         this.seasonManager = seasonManager;
@@ -60,20 +62,18 @@ public class CalendarEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, SeasonsMenus.filler());
         }
 
         LangManager lang = chatPromptManager.lang();
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
-                .setName(lang.component("gui.common.name_label", "name", current.displayName())).build());
+        setItem(NAME_SLOT, SeasonsMenus.button(new ItemBuilder(Material.NAME_TAG)
+                .setName(lang.component("gui.common.name_label", "name", current.displayName())).build()));
 
-        setItem(DESCRIPTION_SLOT, new ItemBuilder(Material.WRITTEN_BOOK)
+        setItem(DESCRIPTION_SLOT, SeasonsMenus.button(new ItemBuilder(Material.WRITTEN_BOOK)
                 .setName(lang.component("gui.common.description_title"))
-                .setLore(ItemBuilder.toLoreLines(
-                        current.description().isBlank() ? lang.raw("gui.common.no_description")
-                                : current.description()))
-                .build());
+                .setLore(SeasonsMenus.descriptionLore(lang, current.description()))
+                .build()));
 
         List<String> seasonIds = current.seasonIds();
 
@@ -89,11 +89,11 @@ public class CalendarEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, SeasonsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.calendar_editor.add"))
-                .setLore(lang.component("gui.calendar_editor.add_lore")).build());
+                .setLore(lang.component("gui.calendar_editor.add_lore")).build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, SeasonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override
@@ -109,7 +109,7 @@ public class CalendarEditorGUI extends InventoryGUI {
         }
 
         if (slot == DESCRIPTION_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.common.prompt_description"),
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.common.prompt_description",
                     value -> replace(
                             new SeasonCalendar(current.id(), current.displayName(), value, current.seasonIds())));
             return;
@@ -127,7 +127,7 @@ public class CalendarEditorGUI extends InventoryGUI {
         if (slot == ADD_SLOT) {
             chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.calendar_editor.prompt_add"), value -> {
 
-                String seasonId = value.trim().toLowerCase(java.util.Locale.ROOT);
+                String seasonId = value.trim().toLowerCase(Locale.ROOT);
 
                 if (!seasonManager.exists(seasonId)) {
                     chatPromptManager.lang().send(player, "gui.calendar_editor.unknown_season");

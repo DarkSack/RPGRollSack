@@ -29,16 +29,17 @@ import java.util.Map;
  */
 public class ClassSpecializationEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 36;
-    private static final int BASE_CLASS_SLOT = 9;
-    private static final int NAME_SLOT = 10;
-    private static final int REQUIREMENTS_SLOT = 11;
-    private static final int STATS_SLOT = 12;
-    private static final int RESTRICTIONS_SLOT = 13;
-    private static final int EQUIPMENT_SLOT = 14;
-    private static final int TALENT_ADD_SLOT = 15;
-    private static final int TALENT_REMOVE_SLOT = 16;
-    private static final int BACK_SLOT = 35;
+    static final String ID = "specialization";
+    static final int SIZE = 36;
+    static final int BASE_CLASS_SLOT = 9;
+    static final int NAME_SLOT = 10;
+    static final int REQUIREMENTS_SLOT = 11;
+    static final int STATS_SLOT = 12;
+    static final int RESTRICTIONS_SLOT = 13;
+    static final int EQUIPMENT_SLOT = 14;
+    static final int TALENT_ADD_SLOT = 15;
+    static final int TALENT_REMOVE_SLOT = 16;
+    static final int BACK_SLOT = 35;
 
     private final ClassSpecializationManager manager;
     private final ChatPromptManager chatPromptManager;
@@ -49,7 +50,8 @@ public class ClassSpecializationEditorGUI extends InventoryGUI {
     public ClassSpecializationEditorGUI(Player player, ClassSpecialization specialization,
             ClassSpecializationManager manager, ChatPromptManager chatPromptManager, Runnable onBack,
             LangManager lang) {
-        super(player, lang.component("gui.class_specialization.editor_title", "id", Nombres.texto(specialization.displayName(), specialization.id())), SIZE);
+        super(player, AscensionMenus.title(ID, lang.component("gui.class_specialization.editor_title", "id",
+                Nombres.plano(specialization.displayName(), specialization.id()))), SIZE);
         this.current = specialization;
         this.manager = manager;
         this.chatPromptManager = chatPromptManager;
@@ -69,58 +71,61 @@ public class ClassSpecializationEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, AscensionMenus.filler());
         }
 
-        setItem(BASE_CLASS_SLOT, new ItemBuilder(Material.DIAMOND_SWORD)
+        setItem(BASE_CLASS_SLOT, AscensionMenus.button(new ItemBuilder(Material.DIAMOND_SWORD)
                 .setName(lang.component("gui.class_specialization.base_class_label", "class", current.baseClass()))
                 .setLore(lang.component("gui.class_specialization.click_to_change"))
-                .build());
+                .build()));
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(NAME_SLOT, AscensionMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(lang.component("gui.common.name_label", "name", current.displayName()))
                 .setLore(lang.component("gui.common.click_new_value"))
-                .build());
+                .build()));
 
-        setItem(REQUIREMENTS_SLOT, new ItemBuilder(Material.WRITTEN_BOOK)
+        setItem(REQUIREMENTS_SLOT, AscensionMenus.button(new ItemBuilder(Material.WRITTEN_BOOK)
                 .setName(lang.component("gui.class_specialization.requirements_label"))
                 .setLore(Component.text(RequirementsPrompt.format(current.requirements()), NamedTextColor.GRAY),
                         lang.component("gui.class_specialization.requirements_hint"))
-                .build());
+                .build()));
 
-        setItem(STATS_SLOT, new ItemBuilder(Material.IRON_SWORD)
+        setItem(STATS_SLOT, AscensionMenus.button(new ItemBuilder(Material.IRON_SWORD)
                 .setName(lang.component("gui.class_specialization.stats_label", "count",
                         current.statBonus().size()))
                 .setLore(Component.text(NumberMapPrompt.format(current.statBonus()), NamedTextColor.GRAY),
-                        lang.component("gui.class_specialization.stats_hint"))
-                .build());
+                        lang.component("gui.class_specialization.stats_hint"),
+                        lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(RESTRICTIONS_SLOT, new ItemBuilder(Material.BARRIER)
+        setItem(RESTRICTIONS_SLOT, AscensionMenus.button(new ItemBuilder(Material.BARRIER)
                 .setName(lang.component("gui.class_specialization.restrictions_label", "count",
                         current.restrictions().size()))
                 .setLore(Component.text(String.join(", ", current.restrictions()), NamedTextColor.GRAY),
-                        lang.component("gui.common.comma_hint"))
-                .build());
+                        lang.component("gui.common.comma_hint"),
+                        lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(EQUIPMENT_SLOT, new ItemBuilder(Material.DIAMOND_CHESTPLATE)
+        setItem(EQUIPMENT_SLOT, AscensionMenus.button(new ItemBuilder(Material.DIAMOND_CHESTPLATE)
                 .setName(lang.component("gui.class_specialization.equipment_label", "count",
                         current.exclusiveEquipment().size()))
                 .setLore(Component.text(String.join(", ", current.exclusiveEquipment()), NamedTextColor.GRAY),
-                        lang.component("gui.common.comma_hint"))
-                .build());
+                        lang.component("gui.common.comma_hint"),
+                        lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(TALENT_ADD_SLOT, new ItemBuilder(Material.KNOWLEDGE_BOOK)
+        setItem(TALENT_ADD_SLOT, AscensionMenus.button(new ItemBuilder(Material.KNOWLEDGE_BOOK)
                 .setName(lang.component("gui.class_specialization.talents_label", "count",
                         current.talentTree().size()))
                 .setLore(joinTalentLore())
-                .build());
+                .build()));
 
-        setItem(TALENT_REMOVE_SLOT, new ItemBuilder(Material.LAVA_BUCKET)
+        setItem(TALENT_REMOVE_SLOT, AscensionMenus.button(new ItemBuilder(Material.LAVA_BUCKET)
                 .setName(lang.component("gui.class_specialization.talents_remove"))
                 .setLore(lang.component("gui.class_specialization.talents_remove_hint"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back_button")));
+        setItem(BACK_SLOT, AscensionMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back_button"))));
     }
 
     private List<Component> joinTalentLore() {
@@ -174,7 +179,7 @@ public class ClassSpecializationEditorGUI extends InventoryGUI {
         }
 
         if (slot == STATS_SLOT) {
-            chatPromptManager.promptKey(player, "gui.class_specialization.prompt_stats", value -> {
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.class_specialization.prompt_stats", value -> {
                 try {
                     replace(new ClassSpecialization(current.id(), current.baseClass(), current.displayName(),
                             current.requirements(), NumberMapPrompt.parse(value), current.restrictions(),
@@ -187,18 +192,18 @@ public class ClassSpecializationEditorGUI extends InventoryGUI {
         }
 
         if (slot == RESTRICTIONS_SLOT) {
-            chatPromptManager.promptKey(player, "gui.class_specialization.prompt_restrictions",
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.class_specialization.prompt_restrictions",
                     value -> replace(new ClassSpecialization(current.id(), current.baseClass(), current.displayName(),
-                            current.requirements(), current.statBonus(), List.of(value.trim().split(",")),
+                            current.requirements(), current.statBonus(), ListPrompt.parse(value),
                             current.exclusiveEquipment(), current.talentTree())));
             return;
         }
 
         if (slot == EQUIPMENT_SLOT) {
-            chatPromptManager.promptKey(player, "gui.class_specialization.prompt_equipment",
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.class_specialization.prompt_equipment",
                     value -> replace(new ClassSpecialization(current.id(), current.baseClass(), current.displayName(),
                             current.requirements(), current.statBonus(), current.restrictions(),
-                            List.of(value.trim().split(",")), current.talentTree())));
+                            ListPrompt.parse(value), current.talentTree())));
             return;
         }
 
@@ -254,7 +259,7 @@ public class ClassSpecializationEditorGUI extends InventoryGUI {
         String displayName = parts[1].trim();
         int cost = Integer.parseInt(parts[2].trim());
         List<String> prerequisites = parts[3].isBlank() || parts[3].trim().equals("-") ? List.of()
-                : List.of(parts[3].trim().split(","));
+                : ListPrompt.parse(parts[3]);
         Map<String, Double> stats = parts[4].trim().equals("-") ? Map.of() : NumberMapPrompt.parse(parts[4]);
         String skill = parts[5].trim().equals("-") || parts[5].isBlank() ? null : parts[5].trim();
         String trait = parts[6].trim().equals("-") || parts[6].isBlank() ? null : parts[6].trim();

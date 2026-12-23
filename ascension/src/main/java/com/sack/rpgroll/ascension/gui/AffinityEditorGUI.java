@@ -14,15 +14,16 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-import java.util.List;
+import java.util.Locale;
 
 public class AffinityEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
-    private static final int NAME_SLOT = 10;
-    private static final int OPPOSING_SLOT = 12;
-    private static final int RESIST_SLOT = 14;
-    private static final int BACK_SLOT = 26;
+    static final String ID = "affinity";
+    static final int SIZE = 27;
+    static final int NAME_SLOT = 10;
+    static final int OPPOSING_SLOT = 12;
+    static final int RESIST_SLOT = 14;
+    static final int BACK_SLOT = 26;
 
     private final AffinityManager manager;
     private final ChatPromptManager chatPromptManager;
@@ -32,7 +33,8 @@ public class AffinityEditorGUI extends InventoryGUI {
 
     public AffinityEditorGUI(Player player, Affinity affinity, AffinityManager manager,
             ChatPromptManager chatPromptManager, Runnable onBack, LangManager lang) {
-        super(player, lang.component("gui.affinity.editor_title", "id", Nombres.texto(affinity.displayName(), affinity.id())), SIZE);
+        super(player, AscensionMenus.title(ID, lang.component("gui.affinity.editor_title", "id",
+                Nombres.plano(affinity.displayName(), affinity.id()))), SIZE);
         this.current = affinity;
         this.manager = manager;
         this.chatPromptManager = chatPromptManager;
@@ -52,28 +54,30 @@ public class AffinityEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, AscensionMenus.filler());
         }
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(NAME_SLOT, AscensionMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(lang.component("gui.common.name_label", "name", current.displayName()))
                 .setLore(lang.component("gui.common.click_new_value"))
-                .build());
+                .build()));
 
-        setItem(OPPOSING_SLOT, new ItemBuilder(Material.SHIELD)
+        setItem(OPPOSING_SLOT, AscensionMenus.button(new ItemBuilder(Material.SHIELD)
                 .setName(lang.component("gui.affinity.opposing_label", "value", current.opposingId() == null
                         ? lang.raw("gui.affinity.opposing_none") : current.opposingId()))
-                .setLore(lang.component("gui.affinity.prompt_opposing_hint"))
-                .build());
+                .setLore(lang.component("gui.affinity.prompt_opposing_hint"),
+                        lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(RESIST_SLOT, new ItemBuilder(Material.SHIELD)
+        setItem(RESIST_SLOT, AscensionMenus.button(new ItemBuilder(Material.SHIELD)
                 .setName(lang.component("gui.affinity.resist_label", "count", current.resistCauses().size()))
                 .setLore(Component.text(String.join(", ", current.resistCauses()), NamedTextColor.GRAY),
                         lang.component("gui.affinity.resist_hint"),
-                        lang.component("gui.affinity.resist_example"))
-                .build());
+                        lang.component("gui.affinity.resist_example"),
+                        lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back_button")));
+        setItem(BACK_SLOT, AscensionMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back_button"))));
     }
 
     @Override
@@ -89,17 +93,17 @@ public class AffinityEditorGUI extends InventoryGUI {
         }
 
         if (slot == OPPOSING_SLOT) {
-            chatPromptManager.promptKey(player, "gui.affinity.prompt_opposing", value -> {
-                String opposing = value.trim().equals("-") ? null : value.trim();
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.affinity.prompt_opposing", value -> {
+                String opposing = value.isBlank() || value.trim().equals("-") ? null : value.trim();
                 replace(new Affinity(current.id(), current.displayName(), opposing, current.resistCauses()));
             });
             return;
         }
 
         if (slot == RESIST_SLOT) {
-            chatPromptManager.promptKey(player, "gui.affinity.prompt_resist",
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.affinity.prompt_resist",
                     value -> replace(new Affinity(current.id(), current.displayName(), current.opposingId(),
-                            List.of(value.trim().toUpperCase().split(",")))));
+                            ListPrompt.parse(value.toUpperCase(Locale.ROOT)))));
             return;
         }
 

@@ -15,15 +15,15 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-import java.util.List;
 
 public class PrestigeEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
-    private static final int LEVEL_SLOT = 10;
-    private static final int BONUS_SLOT = 12;
-    private static final int SKILLS_SLOT = 14;
-    private static final int BACK_SLOT = 26;
+    static final String ID = "prestige";
+    static final int SIZE = 27;
+    static final int LEVEL_SLOT = 10;
+    static final int BONUS_SLOT = 12;
+    static final int SKILLS_SLOT = 14;
+    static final int BACK_SLOT = 26;
 
     private final PrestigeManager manager;
     private final ChatPromptManager chatPromptManager;
@@ -33,7 +33,8 @@ public class PrestigeEditorGUI extends InventoryGUI {
 
     public PrestigeEditorGUI(Player player, PrestigeLevel level, PrestigeManager manager,
             ChatPromptManager chatPromptManager, Runnable onBack, LangManager lang) {
-        super(player, lang.component("gui.prestige.editor_title", "id", level.id()), SIZE);
+        super(player, AscensionMenus.title(ID, lang.component("gui.prestige.editor_title", "id",
+                level.id())), SIZE);
         this.current = level;
         this.manager = manager;
         this.chatPromptManager = chatPromptManager;
@@ -53,26 +54,27 @@ public class PrestigeEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, AscensionMenus.filler());
         }
 
-        setItem(LEVEL_SLOT, new ItemBuilder(Material.EXPERIENCE_BOTTLE)
+        setItem(LEVEL_SLOT, AscensionMenus.button(new ItemBuilder(Material.EXPERIENCE_BOTTLE)
                 .setName(lang.component("gui.prestige.level_label", "level", current.requiredLevel()))
                 .setLore(lang.component("gui.prestige.click_plusminus10"))
-                .build());
+                .build()));
 
-        setItem(BONUS_SLOT, new ItemBuilder(Material.NETHER_STAR)
+        setItem(BONUS_SLOT, AscensionMenus.button(new ItemBuilder(Material.NETHER_STAR)
                 .setName(lang.component("gui.prestige.bonus_label", "percent", current.expBonusPercent()))
                 .setLore(lang.component("gui.common.click_plusminus1"))
-                .build());
+                .build()));
 
-        setItem(SKILLS_SLOT, new ItemBuilder(Material.BOOK)
+        setItem(SKILLS_SLOT, AscensionMenus.button(new ItemBuilder(Material.BOOK)
                 .setName(lang.component("gui.prestige.skills_label", "count", current.grantedSkills().size()))
                 .setLore(Component.text(String.join(", ", current.grantedSkills()), NamedTextColor.GRAY),
-                        lang.component("gui.common.comma_hint"))
-                .build());
+                        lang.component("gui.common.comma_hint"),
+                        lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back_button")));
+        setItem(BACK_SLOT, AscensionMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back_button"))));
     }
 
     @Override
@@ -97,9 +99,9 @@ public class PrestigeEditorGUI extends InventoryGUI {
         }
 
         if (slot == SKILLS_SLOT) {
-            chatPromptManager.promptKey(player, "gui.prestige.prompt_skills",
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.prestige.prompt_skills",
                     value -> replace(current.with(current.requiredLevel(),
-                            current.expBonusPercent(), List.of(value.trim().split(",")))));
+                            current.expBonusPercent(), ListPrompt.parse(value))));
             return;
         }
 

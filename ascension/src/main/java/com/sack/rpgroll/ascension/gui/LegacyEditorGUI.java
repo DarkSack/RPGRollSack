@@ -13,11 +13,12 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 
 public class LegacyEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
-    private static final int PRESTIGE_SLOT = 11;
-    private static final int BONUS_SLOT = 13;
-    private static final int STAT_POINTS_SLOT = 15;
-    private static final int BACK_SLOT = 26;
+    static final String ID = "legacy";
+    static final int SIZE = 27;
+    static final int PRESTIGE_SLOT = 11;
+    static final int BONUS_SLOT = 13;
+    static final int STAT_POINTS_SLOT = 15;
+    static final int BACK_SLOT = 26;
 
     private final LegacyManager manager;
     private final Runnable onBack;
@@ -26,7 +27,8 @@ public class LegacyEditorGUI extends InventoryGUI {
 
     public LegacyEditorGUI(Player player, LegacyTier tier, LegacyManager manager, Runnable onBack,
             LangManager lang) {
-        super(player, lang.component("gui.legacy.editor_title", "id", tier.id()), SIZE);
+        super(player, AscensionMenus.title(ID, lang.component("gui.legacy.editor_title", "id",
+                tier.id())), SIZE);
         this.current = tier;
         this.manager = manager;
         this.onBack = onBack;
@@ -45,25 +47,25 @@ public class LegacyEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, AscensionMenus.filler());
         }
 
-        setItem(PRESTIGE_SLOT, new ItemBuilder(Material.NETHER_STAR)
+        setItem(PRESTIGE_SLOT, AscensionMenus.button(new ItemBuilder(Material.NETHER_STAR)
                 .setName(lang.component("gui.legacy.prestige_label", "prestige", current.requiredPrestige()))
                 .setLore(lang.component("gui.common.click_plusminus1"))
-                .build());
+                .build()));
 
-        setItem(BONUS_SLOT, new ItemBuilder(Material.EXPERIENCE_BOTTLE)
+        setItem(BONUS_SLOT, AscensionMenus.button(new ItemBuilder(Material.EXPERIENCE_BOTTLE)
                 .setName(lang.component("gui.legacy.bonus_label", "percent", current.permanentExpBonusPercent()))
                 .setLore(lang.component("gui.common.click_plusminus1"))
-                .build());
+                .build()));
 
-        setItem(STAT_POINTS_SLOT, new ItemBuilder(Material.GOLD_NUGGET)
+        setItem(STAT_POINTS_SLOT, AscensionMenus.button(new ItemBuilder(Material.GOLD_NUGGET)
                 .setName(lang.component("gui.legacy.stat_points_label", "points", current.bonusStatPoints()))
                 .setLore(lang.component("gui.common.click_plusminus1"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back_button")));
+        setItem(BACK_SLOT, AscensionMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back_button"))));
     }
 
     @Override

@@ -13,9 +13,10 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 
 public class FactionEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
-    private static final int NAME_SLOT = 11;
-    private static final int BACK_SLOT = 26;
+    static final String ID = "faction";
+    static final int SIZE = 27;
+    static final int NAME_SLOT = 11;
+    static final int BACK_SLOT = 26;
 
     private final FactionManager manager;
     private final ChatPromptManager chatPromptManager;
@@ -25,7 +26,8 @@ public class FactionEditorGUI extends InventoryGUI {
 
     public FactionEditorGUI(Player player, Faction faction, FactionManager manager,
             ChatPromptManager chatPromptManager, Runnable onBack, LangManager lang) {
-        super(player, lang.component("gui.faction.editor_title", "id", Nombres.texto(faction.displayName(), faction.id())), SIZE);
+        super(player, AscensionMenus.title(ID, lang.component("gui.faction.editor_title", "id",
+                Nombres.plano(faction.displayName(), faction.id()))), SIZE);
         this.current = faction;
         this.manager = manager;
         this.chatPromptManager = chatPromptManager;
@@ -45,15 +47,15 @@ public class FactionEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, AscensionMenus.filler());
         }
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(NAME_SLOT, AscensionMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(lang.component("gui.common.name_label", "name", current.displayName()))
                 .setLore(lang.component("gui.common.click_new_value"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back_button")));
+        setItem(BACK_SLOT, AscensionMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back_button"))));
     }
 
     @Override

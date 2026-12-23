@@ -41,18 +41,17 @@ public final class RequirementsPrompt {
         String trait = parts.length > 2 && !parts[2].isBlank() && !parts[2].trim().equals("-") ? parts[2].trim()
                 : null;
 
-        List<String> quests = parts.length > 3 && !parts[3].isBlank()
-                ? List.of(parts[3].trim().split(","))
-                : List.of();
+        List<String> quests = parts.length > 3 ? ListPrompt.parse(parts[3]) : List.of();
 
         Map<String, Integer> reputation = new HashMap<>();
 
         if (parts.length > 4 && !parts[4].isBlank()) {
             for (String entry : parts[4].split(",")) {
                 String[] kv = entry.split("=");
-                if (kv.length == 2) {
-                    reputation.put(kv[0].trim(), Integer.parseInt(kv[1].trim()));
+                if (kv.length != 2) {
+                    throw new NumberFormatException(entry);
                 }
+                reputation.put(kv[0].trim(), Integer.parseInt(kv[1].trim()));
             }
         }
 
