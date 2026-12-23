@@ -1,0 +1,8 @@
+# Fondos de los menús de RPGRoll-Seasons, generados con tools/seasons/menus.py.
+id: rpgroll-seasons
+name: rpgroll-seasons
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_seasons
+priority: 25
+description: 'Menús de RPGRoll-Seasons'

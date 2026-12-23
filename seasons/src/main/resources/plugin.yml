@@ -5,7 +5,7 @@ api-version: "26.1.1"
 author: Sack
 description: Calendario y estaciones 100% personalizables — clima, temperatura por bioma, vegetación dinámica, mobs/jefes de temporada y eventos mundiales.
 depend: [RPGRoll-Lib]
-softdepend: [RPGRoll, RPGRoll-FX, RPGRoll-Effects, RPGRoll-Mobs]
+softdepend: [SackResourcePack, RPGRoll, RPGRoll-FX, RPGRoll-Effects, RPGRoll-Mobs]
 
 permissions:
   rpgrollseasons.admin.*:

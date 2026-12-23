@@ -1,8 +1,10 @@
 package com.sack.rpgroll.seasons;
 
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.common.resource.DirectoryCreator;
 import com.sack.rpgroll.common.resource.ResourceCopier;
@@ -22,6 +24,8 @@ import com.sack.rpgroll.seasons.event.WorldEventEngine;
 import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.seasons.integration.SeasonMobSpawnTask;
 import com.sack.rpgroll.seasons.runtime.RegionSeasonResolver;
+import com.sack.rpgroll.seasons.gui.MenuPrompts;
+import com.sack.rpgroll.seasons.gui.SeasonsMenus;
 import com.sack.rpgroll.seasons.runtime.SeasonClockManager;
 import com.sack.rpgroll.seasons.runtime.SeasonStateStore;
 import com.sack.rpgroll.seasons.vegetation.VegetationTask;
@@ -51,6 +55,7 @@ public class SeasonsPlugin extends JavaPlugin {
     private SeasonClockManager clockManager;
     private SeasonStateStore stateStore;
     private LangManager langManager;
+    private boolean menusServed; // SackResourcePack tiene los fondos del jar
 
     @Override
     public void onEnable() {
@@ -60,8 +65,17 @@ public class SeasonsPlugin extends JavaPlugin {
             return;
         }
 
+        if (!LibVersion.atLeast(this, "1.1.16")) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         saveDefaultConfig();
+        menusServed = ModuleAssetSync.registerEmbeddedPack(this);
+        if (menusServed) {
+            getLogger().info("✔ Menús registrados en SackResourcePack (aplica con /srp publish).");
+        }
+        registerMenus();
         RegionSeasonResolver.setDisabledWorlds(getConfig().getStringList("disabled-worlds"));
 
         langManager = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
@@ -99,7 +113,7 @@ public class SeasonsPlugin extends JavaPlugin {
         SeasonsAPI.init(seasonManager, calendarManager, worldEventManager, regionManager, clockManager,
                 regionResolver, climateManager, worldEventEngine, DEFAULT_CALENDAR_ID);
 
-        ChatPromptManager chatPromptManager = new ChatPromptManager(this, langManager);
+        ChatPromptManager chatPromptManager = new MenuPrompts(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
 
         Bukkit.getScheduler().runTaskTimer(this, () -> clockManager.tick(CLOCK_TICK_INTERVAL), CLOCK_TICK_INTERVAL,
@@ -139,6 +153,11 @@ public class SeasonsPlugin extends JavaPlugin {
         if (stateStore != null && clockManager != null) {
             stateStore.save(clockManager);
         }
+    }
+
+    /** Los fondos según {@code menus.pack}; el reload del comando admin los vuelve a leer. */
+    public void registerMenus() {
+        SeasonsMenus.register(getConfig().getString("menus.pack"), menusServed);
     }
 
     public CalendarManager getCalendarManager() {

@@ -9,48 +9,50 @@ import com.sack.rpgroll.seasons.core.WorldEventManager;
 import com.sack.rpgroll.seasons.event.WorldEventEngine;
 import com.sack.rpgroll.util.ComponentUtils;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.List;
-import java.util.Locale;
 
 public class WorldEventBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "events";
+    static final int SIZE = 45;
+    static final int LIST_SLOTS = 36;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final WorldEventManager worldEventManager;
     private final WorldEventEngine engine;
     private final ChatPromptManager chatPromptManager;
-    private List<WorldEvent> events;
+    private final Runnable onBack;
+    private List<WorldEvent> events = List.of();
 
     public WorldEventBrowserGUI(Player player, WorldEventManager worldEventManager, WorldEventEngine engine,
-            ChatPromptManager chatPromptManager) {
-        super(player, chatPromptManager.lang().component("gui.world_event_browser.title"), SIZE);
+            ChatPromptManager chatPromptManager, Runnable onBack) {
+        super(player, SeasonsMenus.title(ID,
+                chatPromptManager.lang().component("gui.world_event_browser.title")), SIZE);
         this.worldEventManager = worldEventManager;
         this.engine = engine;
         this.chatPromptManager = chatPromptManager;
-        this.events = List.copyOf(worldEventManager.getAll());
+        this.onBack = onBack;
     }
 
     @Override
     public void build() {
 
+        events = List.copyOf(worldEventManager.getAll());
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, SeasonsMenus.filler());
         }
 
         LangManager lang = chatPromptManager.lang();
 
-        for (int i = 0; i < events.size() && i < 36; i++) {
+        for (int i = 0; i < events.size() && i < LIST_SLOTS; i++) {
 
             WorldEvent event = events.get(i);
 
@@ -63,11 +65,11 @@ public class WorldEventBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, SeasonsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.world_event_browser.new"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, SeasonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override
@@ -76,9 +78,9 @@ public class WorldEventBrowserGUI extends InventoryGUI {
         event.setCancelled(true);
         int slot = event.getSlot();
 
-        if (slot < events.size() && slot < 36) {
+        if (slot < events.size() && slot < LIST_SLOTS) {
             new WorldEventEditorGUI(player, events.get(slot), worldEventManager, engine, chatPromptManager,
-                    this::reopen).open();
+                    this::open).open();
             return;
         }
 
@@ -88,29 +90,23 @@ public class WorldEventBrowserGUI extends InventoryGUI {
         }
 
         if (slot == BACK_SLOT) {
-            close();
+            onBack.run();
         }
     }
 
     private void promptNew() {
-        chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.world_event_browser.prompt_new_id"), value -> {
-
-            String id = value.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
-
-            if (worldEventManager.exists(id)) {
-                chatPromptManager.lang().send(player, "gui.world_event_browser.already_exists");
-                reopen();
-                return;
-            }
-
-            worldEventManager.save(new WorldEvent(id, id, "NETHER_STAR", "", 200, List.of()));
-            reopen();
-        });
+        LangManager lang = chatPromptManager.lang();
+        chatPromptManager.prompt(player, lang.raw("gui.world_event_browser.prompt_new_id"),
+                value -> ChatFormats.read(player, lang, value, ChatFormats::id, this::create));
     }
 
-    private void reopen() {
-        this.events = List.copyOf(worldEventManager.getAll());
-        open();
+    private void create(String id) {
+        if (worldEventManager.exists(id)) {
+            chatPromptManager.lang().send(player, "gui.world_event_browser.already_exists");
+            return;
+        }
+
+        worldEventManager.save(new WorldEvent(id, id, "NETHER_STAR", "", 200, List.of()));
     }
 
 }

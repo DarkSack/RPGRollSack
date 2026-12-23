@@ -9,48 +9,49 @@ import com.sack.rpgroll.seasons.core.SeasonCalendar;
 import com.sack.rpgroll.seasons.core.SeasonManager;
 import com.sack.rpgroll.util.ComponentUtils;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.List;
-import java.util.Locale;
 
 public class CalendarBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "calendars";
+    static final int SIZE = 45;
+    static final int LIST_SLOTS = 36;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final CalendarManager calendarManager;
     private final SeasonManager seasonManager;
     private final ChatPromptManager chatPromptManager;
-    private List<SeasonCalendar> calendars;
+    private final Runnable onBack;
+    private List<SeasonCalendar> calendars = List.of();
 
     public CalendarBrowserGUI(Player player, CalendarManager calendarManager, SeasonManager seasonManager,
-            ChatPromptManager chatPromptManager) {
-        super(player, chatPromptManager.lang().component("gui.calendar_browser.title"), SIZE);
+            ChatPromptManager chatPromptManager, Runnable onBack) {
+        super(player, SeasonsMenus.title(ID, chatPromptManager.lang().component("gui.calendar_browser.title")), SIZE);
         this.calendarManager = calendarManager;
         this.seasonManager = seasonManager;
         this.chatPromptManager = chatPromptManager;
-        this.calendars = List.copyOf(calendarManager.getAll());
+        this.onBack = onBack;
     }
 
     @Override
     public void build() {
 
+        calendars = List.copyOf(calendarManager.getAll());
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, SeasonsMenus.filler());
         }
 
         LangManager lang = chatPromptManager.lang();
 
-        for (int i = 0; i < calendars.size() && i < 36; i++) {
+        for (int i = 0; i < calendars.size() && i < LIST_SLOTS; i++) {
 
             SeasonCalendar calendar = calendars.get(i);
 
@@ -62,11 +63,11 @@ public class CalendarBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, SeasonsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.calendar_browser.new"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, SeasonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override
@@ -75,9 +76,9 @@ public class CalendarBrowserGUI extends InventoryGUI {
         event.setCancelled(true);
         int slot = event.getSlot();
 
-        if (slot < calendars.size() && slot < 36) {
+        if (slot < calendars.size() && slot < LIST_SLOTS) {
             new CalendarEditorGUI(player, calendars.get(slot), calendarManager, seasonManager, chatPromptManager,
-                    this::reopen).open();
+                    this::open).open();
             return;
         }
 
@@ -87,29 +88,23 @@ public class CalendarBrowserGUI extends InventoryGUI {
         }
 
         if (slot == BACK_SLOT) {
-            close();
+            onBack.run();
         }
     }
 
     private void promptNew() {
-        chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.calendar_browser.prompt_new_id"), value -> {
-
-            String id = value.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
-
-            if (calendarManager.exists(id)) {
-                chatPromptManager.lang().send(player, "gui.calendar_browser.already_exists");
-                reopen();
-                return;
-            }
-
-            calendarManager.save(new com.sack.rpgroll.seasons.core.SeasonCalendar(id, id, "", List.of()));
-            reopen();
-        });
+        LangManager lang = chatPromptManager.lang();
+        chatPromptManager.prompt(player, lang.raw("gui.calendar_browser.prompt_new_id"),
+                value -> ChatFormats.read(player, lang, value, ChatFormats::id, this::create));
     }
 
-    private void reopen() {
-        this.calendars = List.copyOf(calendarManager.getAll());
-        open();
+    private void create(String id) {
+        if (calendarManager.exists(id)) {
+            chatPromptManager.lang().send(player, "gui.calendar_browser.already_exists");
+            return;
+        }
+
+        calendarManager.save(new SeasonCalendar(id, id, "", List.of()));
     }
 
 }

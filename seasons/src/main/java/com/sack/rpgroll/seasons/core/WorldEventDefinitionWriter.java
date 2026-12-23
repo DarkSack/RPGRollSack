@@ -1,6 +1,6 @@
 package com.sack.rpgroll.seasons.core;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -39,7 +39,7 @@ public class WorldEventDefinitionWriter {
 
         try {
             folder.mkdirs();
-            YamlSaver.save(config, new File(folder, event.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, event.id()));
         } catch (IOException e) {
             throw new RuntimeException("No se pudo guardar el evento " + event.id(), e);
         }

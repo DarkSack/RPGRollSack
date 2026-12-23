@@ -20,4 +20,9 @@ dependencies {
     compileOnly(project(":fx"))
     compileOnly(project(":effects"))
     compileOnly(project(":mobs"))
+
+    // El mockito 5.15.2 de rpgroll.plugin-conventions no puede simular interfaces de Bukkit en el JDK 25
+    // (ver dungeons/build.gradle.kts).
+    testImplementation("org.mockito:mockito-core:5.23.0")
+    testImplementation("org.mockito:mockito-junit-jupiter:5.23.0")
 }
