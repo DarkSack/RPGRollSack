@@ -10,10 +10,13 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Lee {@code weapons/<arma>.yml}. */
 public final class WeaponParser implements ContentParser<WeaponDef> {
@@ -70,7 +73,45 @@ public final class WeaponParser implements ContentParser<WeaponDef> {
 
     private static WeaponDef.Item item(String id, ConfigurationSection c) {
         return new WeaponDef.Item(material(id, c.getString("material", "")), c.getString("model"),
-                c.getDouble("damage", 6), c.getDouble("speed", 1.6), c.getStringList("lore"));
+                c.getDouble("damage", 6), c.getDouble("speed", 1.6), c.getStringList("lore"),
+                craft(id, c.getConfigurationSection("craft")), forge(id, c.getConfigurationSection("forge")));
+    }
+
+    private static WeaponDef.Craft craft(String id, ConfigurationSection c) {
+        if (c == null) {
+            return null;
+        }
+        List<String> shape = c.getStringList("shape");
+        int width = shape.isEmpty() ? 0 : shape.getFirst().length();
+        if (shape.isEmpty() || shape.size() > 3 || width < 1 || width > 3
+                || shape.stream().anyMatch(row -> row.length() != width)) {
+            throw new IllegalArgumentException("el arma " + id + ": craft.shape son de una a tres filas igual de largas, "
+                    + "de una a tres casillas");
+        }
+        Map<Character, Material> keys = new LinkedHashMap<>();
+        ConfigurationSection names = c.getConfigurationSection("keys");
+        for (String key : names == null ? Set.<String>of() : names.getKeys(false)) {
+            keys.put(key.charAt(0), material(id, names.getString(key, "")));
+        }
+        Set<Character> used = String.join("", shape).chars().filter(ch -> ch != ' ').mapToObj(ch -> (char) ch)
+                .collect(Collectors.toSet());
+        if (used.isEmpty() || !used.equals(keys.keySet())) {
+            throw new IllegalArgumentException("el arma " + id + ": craft.keys tiene que decir qué es cada letra de "
+                    + "craft.shape, y ninguna más");
+        }
+        return new WeaponDef.Craft(shape, keys);
+    }
+
+    private static WeaponDef.Forge forge(String id, ConfigurationSection c) {
+        if (c == null) {
+            return null;
+        }
+        String base = c.getString("base", "").trim().toLowerCase(Locale.ROOT);
+        if (base.isEmpty()) {
+            throw new IllegalArgumentException("el arma " + id + ": forge no dice qué arma mejora (base)");
+        }
+        return new WeaponDef.Forge(base, material(id, c.getString("template", "")),
+                material(id, c.getString("addition", "")));
     }
 
     static String id(YamlConfiguration config, String what) {

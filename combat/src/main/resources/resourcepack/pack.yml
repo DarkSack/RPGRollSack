@@ -1,0 +1,8 @@
+# Modelos de las armas de RPGRoll-Combat, generados con tools/combat/armas.py.
+id: rpgroll-combat
+name: rpgroll-combat
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_combat
+priority: 25
+description: 'Armas de RPGRoll-Combat'

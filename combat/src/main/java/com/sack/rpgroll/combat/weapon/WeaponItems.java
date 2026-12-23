@@ -8,6 +8,7 @@ import com.sack.rpgroll.util.ComponentUtils;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.BlocksAttacks;
 import io.papermc.paper.datacomponent.item.SwingAnimation;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.NamespacedKey;
@@ -28,6 +29,9 @@ import java.util.function.BooleanSupplier;
 @SuppressWarnings("UnstableApiUsage")
 public final class WeaponItems {
 
+    /** El de los modelos que viajan en el jar (tools/combat/armas.py). */
+    public static final String NAMESPACE = "rpgroll_combat";
+
     /** Lo que ya tiene un jugador con la mano vacía: los modificadores suman sobre esto. */
     private static final double BASE_DAMAGE = 1;
     private static final double BASE_SPEED = 4;
@@ -35,23 +39,37 @@ public final class WeaponItems {
     private final WeaponResolver resolver;
     private final LangManager lang;
     private final BooleanSupplier guardEnabled;
+    private final boolean packServed;
 
-    /** @param guardEnabled si la guardia está activada en {@code defense.yml} */
-    public WeaponItems(WeaponResolver resolver, LangManager lang, BooleanSupplier guardEnabled) {
+    /**
+     * @param guardEnabled si la guardia está activada en {@code defense.yml}
+     * @param packServed   si SackResourcePack sirve los modelos del jar; si no, las armas se ven como su material
+     */
+    public WeaponItems(WeaponResolver resolver, LangManager lang, BooleanSupplier guardEnabled, boolean packServed) {
         this.resolver = resolver;
         this.lang = lang;
         this.guardEnabled = guardEnabled;
+        this.packServed = packServed;
     }
 
     /** @throws IllegalArgumentException si el arma solo reconoce ítems de otros */
     public ItemStack create(Weapon weapon) {
-
         WeaponDef.Item def = weapon.def().item();
         if (def == null) {
             throw new IllegalArgumentException("el arma " + weapon.def().id() + " no tiene ítem propio");
         }
+        return dress(ItemStack.of(def.material()), weapon);
+    }
 
-        ItemStack item = ItemStack.of(def.material());
+    /** El arma {@code base} hecha {@code weapon}: conserva los encantamientos, el desgaste y el nombre que le pusieron. */
+    public ItemStack upgrade(ItemStack base, Weapon weapon) {
+        // asOne: la mesa gasta una y devolvería la pila entera.
+        return dress(base.asOne().withType(weapon.def().item().material()), weapon);
+    }
+
+    private ItemStack dress(ItemStack item, Weapon weapon) {
+
+        WeaponDef.Item def = weapon.def().item();
         item.editMeta(meta -> {
             meta.itemName(ComponentUtils.parse(weapon.def().displayName()));
             meta.getPersistentDataContainer().set(resolver.mark(), PersistentDataType.STRING, weapon.def().id());
@@ -63,9 +81,6 @@ public final class WeaponItems {
             meta.addAttributeModifier(Attribute.ATTACK_SPEED,
                     modifier("base_attack_speed", def.speed() - BASE_SPEED));
             meta.lore(lore(weapon));
-            if (def.model() != null) {
-                meta.setItemModel(NamespacedKey.fromString(def.model()));
-            }
         });
 
         Moveset.Swing swing = weapon.family().swing();
@@ -76,12 +91,13 @@ public final class WeaponItems {
         }
         // Una pepita de hierro hecha chakram no se apila: cada una lleva su propio vuelo y recarga.
         item.setData(DataComponentTypes.MAX_STACK_SIZE, 1);
+        model(item, weapon);
         guard(item, weapon);
         return item;
     }
 
     /**
-     * Pone al día la guardia de un arma propia hecha antes (otra versión, otra config).
+     * Pone al día la guardia y el modelo de un arma propia hecha antes (otra versión, otra config, sin el pack).
      *
      * @return si la cambió
      */
@@ -94,8 +110,31 @@ public final class WeaponItems {
             return false;
         }
         BlocksAttacks before = item.getData(DataComponentTypes.BLOCKS_ATTACKS);
+        Key look = item.getData(DataComponentTypes.ITEM_MODEL);
+        model(item, weapon);
         guard(item, weapon);
-        return !Objects.equals(before, item.getData(DataComponentTypes.BLOCKS_ATTACKS));
+        return !Objects.equals(before, item.getData(DataComponentTypes.BLOCKS_ATTACKS))
+                || !Objects.equals(look, item.getData(DataComponentTypes.ITEM_MODEL));
+    }
+
+    /** Solo cambia el aspecto del material y los nuestros: otro plugin pudo ponerle el suyo. */
+    private void model(ItemStack item, Weapon weapon) {
+        Key now = item.getData(DataComponentTypes.ITEM_MODEL);
+        if (now != null && !now.namespace().equals(NAMESPACE) && !now.equals(item.getType().getKey())) {
+            return;
+        }
+        Key model = shown(weapon.def().item().model(), packServed);
+        if (model == null) {
+            item.resetData(DataComponentTypes.ITEM_MODEL);
+        } else {
+            item.setData(DataComponentTypes.ITEM_MODEL, model);
+        }
+    }
+
+    /** El modelo que se puede enseñar, o null: uno nuestro sin el pack sería un cubo morado. */
+    static Key shown(String model, boolean packServed) {
+        Key key = model == null ? null : NamespacedKey.fromString(model);
+        return key == null || key.namespace().equals(NAMESPACE) && !packServed ? null : key;
     }
 
     /**

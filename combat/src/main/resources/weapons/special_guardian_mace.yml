@@ -5,10 +5,13 @@ display-name: "Maza del guardián"
 family: mace
 item:
   material: MACE
+  model: rpgroll_combat:guardian_mace
   damage: 9.5
   speed: 1.1
   lore:
     - "&7Su técnica rompe cualquier guardia y no se interrumpe."
+  # En la mesa de herrería: el arma base conserva sus encantamientos.
+  forge: {template: HEART_OF_THE_SEA, base: iron_mace, addition: NETHERITE_SCRAP}
 
 attacks:
   technique:

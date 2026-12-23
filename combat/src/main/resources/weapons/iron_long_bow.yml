@@ -4,9 +4,14 @@ display-name: "Arco largo de hierro"
 family: long_bow
 item:
   material: BOW
+  model: rpgroll_combat:iron_long_bow
   # Como la mano vacía: no cambia el golpe cuerpo a cuerpo.
   damage: 1
   speed: 4
+  # En la mesa de crafteo; el espacio es un hueco.
+  craft:
+    shape: [" IT", "S T", " IT"]
+    keys: {I: IRON_INGOT, S: STICK, T: STRING}
 
 translations:
   en:

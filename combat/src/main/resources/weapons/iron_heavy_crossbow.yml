@@ -4,9 +4,14 @@ display-name: "Ballesta pesada de hierro"
 family: heavy_crossbow
 item:
   material: CROSSBOW
+  model: rpgroll_combat:iron_heavy_crossbow
   # Como la mano vacía: no cambia el golpe cuerpo a cuerpo.
   damage: 1
   speed: 4
+  # En la mesa de crafteo; el espacio es un hueco.
+  craft:
+    shape: ["IHI", "TIT", " S "]
+    keys: {I: IRON_INGOT, S: STICK, T: STRING, H: TRIPWIRE_HOOK}
 
 translations:
   en:

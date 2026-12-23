@@ -5,10 +5,13 @@ display-name: "Martillo sísmico"
 family: warhammer
 item:
   material: DIAMOND_SWORD
+  model: rpgroll_combat:seismic_hammer
   damage: 13
   speed: 0.8
   lore:
     - "&7Su técnica sacude el suelo alrededor."
+  # En la mesa de herrería: el arma base conserva sus encantamientos.
+  forge: {template: ECHO_SHARD, base: iron_warhammer, addition: NETHERITE_SCRAP}
 
 attacks:
   technique:

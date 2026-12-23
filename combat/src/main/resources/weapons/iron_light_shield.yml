@@ -4,8 +4,13 @@ display-name: "Escudo ligero de hierro"
 family: light_shield
 item:
   material: SHIELD
+  model: rpgroll_combat:iron_light_shield
   damage: 4.5
   speed: 1.6
+  # En la mesa de crafteo; el espacio es un hueco.
+  craft:
+    shape: ["SNS", "NIN", "SNS"]
+    keys: {I: IRON_INGOT, N: IRON_NUGGET, S: STICK}
 
 translations:
   en:

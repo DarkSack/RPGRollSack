@@ -4,8 +4,13 @@ display-name: "Escudo pesado de hierro"
 family: heavy_shield
 item:
   material: SHIELD
+  model: rpgroll_combat:iron_heavy_shield
   damage: 5.5
   speed: 1.2
+  # En la mesa de crafteo; el espacio es un hueco.
+  craft:
+    shape: ["IBI", "ILI", " I "]
+    keys: {I: IRON_INGOT, B: IRON_BLOCK, L: LEATHER}
 
 translations:
   en:

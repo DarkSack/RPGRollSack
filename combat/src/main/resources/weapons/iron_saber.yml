@@ -4,8 +4,13 @@ display-name: "Sable de hierro"
 family: saber
 item:
   material: IRON_SWORD
+  model: rpgroll_combat:iron_saber
   damage: 6
   speed: 1.9
+  # En la mesa de crafteo; el espacio es un hueco.
+  craft:
+    shape: [" I", "I ", "LN"]
+    keys: {I: IRON_INGOT, N: IRON_NUGGET, L: LEATHER}
 
 translations:
   en:

@@ -5,10 +5,13 @@ display-name: "Espada ígnea"
 family: longsword
 item:
   material: DIAMOND_SWORD
+  model: rpgroll_combat:igneous_sword
   damage: 8.5
   speed: 1.5
   lore:
     - "&7Su técnica deja ardiendo a lo que corta."
+  # En la mesa de herrería: el arma base conserva sus encantamientos.
+  forge: {template: BLAZE_ROD, base: iron_longsword, addition: NETHERITE_SCRAP}
 
 attacks:
   technique:

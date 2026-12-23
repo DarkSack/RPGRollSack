@@ -5,10 +5,13 @@ display-name: "Lanza glaciar"
 family: spear
 item:
   material: DIAMOND_SWORD
+  model: rpgroll_combat:glacial_spear
   damage: 8.5
   speed: 1.4
   lore:
     - "&7Su técnica congela a lo que atraviesa."
+  # En la mesa de herrería: el arma base conserva sus encantamientos.
+  forge: {template: BLUE_ICE, base: iron_spear, addition: NETHERITE_SCRAP}
 
 attacks:
   technique:

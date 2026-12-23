@@ -120,7 +120,7 @@ suficiente, el ataque sale debilitado.
 | 0.2 | Bloqueo, parry, contraataque, ruptura de guardia, esquiva, escudos | 4 |
 | **0.3** | Arcos, ballesta, chakram y báculo con Magic | resto de la 3 |
 | **0.4** | Maestrías, habilidades y armas especiales | 5 |
-| 0.5 | Modelos, animaciones, forja y recetas | 6 |
+| **0.5** | Modelos, animaciones, forja y recetas | 6 |
 | 0.6 | Menús, integraciones restantes y atributos (`attack_speed`, penetración) | 7 y §6 |
 | 1.0 | Balance, carga, seguridad y tienda | 9 |
 
@@ -194,7 +194,7 @@ desactivan la mitad de tiempo; gasta menos stamina y su parry es más corto.
 
 - Las armas de Items y las vanilla no se ponen en guardia (§7.2).
 - En primera persona el arma no cambia de postura al bloquear: el cliente solo levanta así los escudos. En tercera
-  persona sí se ve el brazo en guardia. Un modelo con `using_item` lo arreglaría en la entrega 0.5.
+  persona sí se ve el brazo en guardia. **Corregido en §10.3:** el cliente 26.1.2 sí gira el arma.
 - Bloquear con un escudo vanilla sigue teniendo los 0,25 s de retraso de vanilla; la ventana de parry cuenta
   desde que el escudo bloquea.
 
@@ -302,3 +302,58 @@ escudo ancestral), sin modelo ni receta hasta la 0.5.
 - El árbol se ve y se usa con comandos; el menú llega con la 0.6.
 - La tecla F es la única libre sin mods; quien la tenga en otra tecla usa esa.
 - Las armas especiales tienen el aspecto del material hasta la 0.5.
+
+## 10. Entrega 0.5 — modelos, forja y recetas (2026-12-23)
+
+### 10.1 Qué ya existía y qué no se duplica
+
+- **Mesas.** Crafting tiene su motor de estaciones y calidad, y RPGRoll-Recipes enseña todo lo que se registra en
+  Bukkit. Combat no abre una estación ni un menú propios: usa la mesa de crafteo y la de herrería del juego. Así las
+  recetas salen solas en RPGRoll-Recipes y en el libro del juego, y no hace falta ningún módulo más.
+- **Pack.** Como Cooking, Effects y los demás: `resourcepack/` dentro del jar y
+  `ModuleAssetSync.registerEmbeddedPack`. Se aplica con `/srp publish`.
+
+### 10.2 Modelos
+
+Las 34 armas propias tienen modelo 3D, generado con `tools/combat/armas.py` y la skill `minecraft-models`. `vista.py`
+las dibuja en la mano con las transformaciones del cliente 26.1.2, para colocarlas sin abrir el juego.
+
+- `model:` en `weapons/*.yml` apunta a `rpgroll_combat:<id>`. Los modelos de ese espacio solo se ponen si
+  SackResourcePack registró el pack; si no, el arma se ve como su material y no como un cubo morado. Un modelo de otro
+  espacio (el pack del servidor) se pone siempre.
+- Un arma hecha antes toma su modelo al sacarla o al entrar (`WeaponItems.sync`), salvo que otro plugin le haya puesto
+  otro aspecto.
+- La alabarda, la lanza, la guadaña, el bastón y los martillos se agarran por el mango y no por la punta de abajo.
+
+### 10.3 Animaciones
+
+- **Guardia.** El bytecode de `ItemInHandRenderer` (26.1.2) aplica la pose clásica de bloqueo de la espada a
+  cualquier ítem que no sea un escudo y tenga `blocks_attacks`. §7.5 decía lo contrario sin haberlo visto. No hace
+  falta un modelo aparte; los escudos sí llevan el suyo (`_blocking`), con las poses del escudo del juego.
+- **Tensado.** Los arcos cambian de dibujo al ritmo de `draw-ticks` de su familia: el largo llega a tope a los 30 ticks
+  y el corto, a los 12. Resuelve el límite de §8.4. Si un servidor cambia `draw-ticks`, el dibujo sigue con el de
+  fábrica.
+- **Chakram.** Vuela tumbado y girando, como un disco.
+- **Cuerpo entero: no.** El motor de Emotes esconde al jugador y pone un modelo encima. En un combate con golpes cada
+  pocos ticks, eso cambiaría la caja que se golpea, la armadura que se ve y lo que ve el propio jugador. El movimiento
+  del brazo sigue siendo el del cliente, con la duración de cada familia.
+
+### 10.4 Recetas y forja
+
+- **De hierro (24):** `craft:` en la mesa de crafteo, con materiales normales. La maza pide un núcleo pesado, porque
+  conserva el golpe en caída de la del juego: por cuatro lingotes sería mucho más barata que la original.
+- **Especiales (10):** `forge:` en la mesa de herrería: el arma de hierro de su familia, un material con su tema y un
+  fragmento de netherita (el espadón del vacío, un lingote). Conserva encantamientos, desgaste y nombre.
+- La receta registrada pide el arma recién hecha, que es la que enseñan los visores. `WeaponRecipes.onForge` acepta
+  también una gastada, encantada o con nombre.
+- Los ingredientes son el material pelado: un ítem de otro módulo hecho de hierro no vale como hierro.
+- Un arma propia no sirve de ingrediente, ni dos gastadas se juntan en la mesa en una espada de hierro. El yunque y la
+  afiladora siguen igual.
+
+### 10.5 Límites conocidos de la 0.5
+
+- Con el pack servido, quien lo rechace ve un cubo morado en vez del arma, como con los ítems de Cooking.
+- El arma forjada pasa al material de la especial sin repararse, como al pasar de diamante a netherita.
+- Los `weapons/*.yml` que ya estén en el disco de una versión anterior no ganan `model`, `craft` ni `forge` solos: hay
+  que borrarlos para que salgan los nuevos. Combat no se ha vendido ni está en producción, así que no hay migración.
+- Probado con bots y con un cliente 26.3 el 2026-12-23 (`docs/combat/DEVELOPMENT_STATUS.md`).

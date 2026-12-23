@@ -11,6 +11,7 @@ import com.sack.rpgroll.combat.model.Moveset;
 import com.sack.rpgroll.combat.model.OnHit;
 import com.sack.rpgroll.combat.weapon.WeaponCatalog;
 import com.sack.rpgroll.combat.weapon.WeaponDef;
+import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
@@ -21,6 +22,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -182,6 +185,89 @@ class BundledContentTest {
             double ratio = w.item().damage() / iron.get(w.family()).item().damage();
             assertTrue(ratio >= 1 && ratio <= 1.25, w.id() + " pega " + ratio + " veces la de hierro");
             w.attacks().values().forEach(a -> assertTrue(a.launch() <= 0.15 && a.heal() <= 0.3, w.id()));
+        }
+    }
+
+    /** Los hace tools/combat/armas.py: un arma nueva sin modelo saldría como un cubo morado. */
+    @Test
+    void everyOwnWeaponHasItsModelInTheJar() throws Exception {
+        Path pack = RESOURCES.resolve("resourcepack/assets/rpgroll_combat");
+        assertTrue(Files.exists(RESOURCES.resolve("resourcepack/pack.yml")));
+        Set<String> own = new TreeSet<>();
+        for (WeaponDef w : weapons()) {
+            if (w.item() == null) {
+                continue;
+            }
+            own.add(w.id() + ".json");
+            assertEquals("rpgroll_combat:" + w.id(), w.item().model());
+            Matcher models = Pattern.compile("rpgroll_combat:item/(\\w+)")
+                    .matcher(Files.readString(pack.resolve("items/" + w.id() + ".json")));
+            assertTrue(models.find(), w.id());
+            do {
+                String model = Files.readString(pack.resolve("models/item/" + models.group(1) + ".json"));
+                Matcher parent = Pattern.compile("\"(?:0|parent)\":\"rpgroll_combat:item/(\\w+)\"").matcher(model);
+                assertTrue(parent.find() && Files.exists(pack.resolve("textures/item/" + parent.group(1) + ".png")),
+                        models.group(1));
+            } while (models.find());
+        }
+        try (Stream<Path> items = Files.list(pack.resolve("items"))) {
+            assertEquals(own, items.map(p -> p.getFileName().toString()).collect(Collectors.toCollection(TreeSet::new)));
+        }
+    }
+
+    /** El arco se dibuja tenso cuando dispara con toda su potencia, no a los 20 ticks del arco del juego. */
+    @Test
+    void theBowsAreDrawnAtThePaceOfTheirFamily() throws Exception {
+        Map<String, Moveset> byId = families().stream().collect(Collectors.toMap(Moveset::id, m -> m));
+        for (WeaponDef w : weapons()) {
+            if (w.item() == null || w.item().material() != Material.BOW) {
+                continue;
+            }
+            Matcher scale = Pattern.compile("\"scale\":([\\d.]+)").matcher(Files.readString(
+                    RESOURCES.resolve("resourcepack/assets/rpgroll_combat/items/" + w.id() + ".json")));
+            assertTrue(scale.find(), w.id());
+            assertEquals(1.0 / byId.get(w.family()).ranged().drawTicks(), Double.parseDouble(scale.group(1)), 1e-4, w.id());
+        }
+    }
+
+    /** Las de hierro salen de la mesa de crafteo; las especiales, de mejorar en la de herrería la de su familia. */
+    @Test
+    void everyOwnWeaponCanBeMadeAndNoTwoShareARecipe() throws Exception {
+        Map<String, WeaponDef> byId = weapons().stream().collect(Collectors.toMap(WeaponDef::id, w -> w));
+        Set<String> shapes = new TreeSet<>();
+        for (WeaponDef w : byId.values()) {
+            if (w.item() == null) {
+                continue;
+            }
+            boolean special = !w.attacks().isEmpty();
+            assertEquals(special, w.item().craft() == null, w.id());
+            assertEquals(special, w.item().forge() != null, w.id());
+            if (special) {
+                assertEquals(w.family(), byId.get(w.item().forge().base()).family(), w.id());
+                assertTrue(shapes.add(w.item().forge().toString()), w.id());
+                continue;
+            }
+            // El juego también acepta la receta del revés.
+            String shape = grid(w.item().craft(), false);
+            String mirrored = grid(w.item().craft(), true);
+            assertTrue(shapes.add(shape) && (shape.equals(mirrored) || shapes.add(mirrored)), w.id());
+        }
+    }
+
+    private static String grid(WeaponDef.Craft craft, boolean mirrored) {
+        return craft.shape().stream().map(row -> mirrored ? new StringBuilder(row).reverse().toString() : row)
+                .map(row -> row.chars().mapToObj(c -> String.valueOf(craft.keys().get((char) c)))
+                        .collect(Collectors.joining(",")))
+                .collect(Collectors.joining("/"));
+    }
+
+    /** La maza conserva el golpe en caída del juego: tiene que costar su núcleo pesado. */
+    @Test
+    void theMaceCostsAHeavyCore() throws Exception {
+        for (WeaponDef w : weapons()) {
+            if (w.item() != null && w.item().material() == Material.MACE && w.item().craft() != null) {
+                assertTrue(w.item().craft().keys().containsValue(Material.HEAVY_CORE), w.id());
+            }
         }
     }
 

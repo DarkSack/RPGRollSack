@@ -4,8 +4,13 @@ display-name: "Espada corta de hierro"
 family: short_sword
 item:
   material: IRON_SWORD
+  model: rpgroll_combat:iron_short_sword
   damage: 6
   speed: 1.6
+  # En la mesa de crafteo; el espacio es un hueco.
+  craft:
+    shape: [" I ", "NIN", " L "]
+    keys: {I: IRON_INGOT, N: IRON_NUGGET, L: LEATHER}
 
 translations:
   en:
