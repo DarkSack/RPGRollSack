@@ -103,7 +103,7 @@ que el administrador haya editado no se tocan.
 | Para quién | Hierro | Diamante | Diamante | Diamante encantado | Netherita |
 | Altar: centro / esquinas | Tronco de roble oscuro / lana blanca | Hielo compacto / bloque de nieve | Ladrillo de piedra cincelado / farol de almas | Ladrillo de piedra agrietado / andesita pulida | Ladrillo del End / pilar de púrpura |
 | Ofrenda | 4 ojos de araña fermentados | 4 hielos azules | 2 membranas de fantasma | 4 bloques de hierro | 2 caparazones de shulker |
-| Vida, uno solo | 750 | 950 | 850 | 1100 | 1300 |
+| Vida, uno solo (ajustada en la tarea 14) | 950 | 950 | 850 | 1000 | 1300 |
 | Golpe normal | 6 | 9 | 9 | 13 | 13 |
 | Radio de la arena | 18 | 20 | 20 | 20 | 22 |
 | Usa Magic | No | Sí | Sí | No | Sí |

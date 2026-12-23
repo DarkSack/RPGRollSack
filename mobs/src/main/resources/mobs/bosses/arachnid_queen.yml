@@ -18,7 +18,7 @@ model:
     head: COBWEB
 
 stats:
-  health: 750
+  health: 950
   damage: 6
   armor: 6
   speed: 30

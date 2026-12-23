@@ -134,8 +134,8 @@ Uno por archivo de `encounters/`. Los bloques del altar y las demás condiciones
 | `forest_guardian` | Guardián del bosque | Bosques | 1 `GOLDEN_APPLE` | 700 | `slam`, `roots`, `sweep`, `thorns` | — |
 | `crypt_king` | Rey de las criptas | Bajo tierra (y ≤ 0) | 4 `GOLD_BLOCK` | 900 | `lunge`, `slash`, `call_guard`, `grave` | — |
 | `infernal_lord` | Señor infernal | Nether | 2 `GHAST_TEAR` | 1000 | `fire_lance`, `ember_rain`, `shockwave`, `leap`, `ember_storm`, `fire_trail` | — |
-| `arachnid_queen` | Reina arácnida | Bosque oscuro y jardín pálido | 4 `FERMENTED_SPIDER_EYE` | 750 | `bite`, `web`, `pounce`, `lay` | — |
+| `arachnid_queen` | Reina arácnida | Bosque oscuro y jardín pálido | 4 `FERMENTED_SPIDER_EYE` | 950 | `bite`, `web`, `pounce`, `lay` | — |
 | `glacial_titan` | Titán glaciar | Picos helados, laderas nevadas y púas de hielo | 4 `BLUE_ICE` | 950 | `ice_spear`, `stomp`, `blizzard`, `icicles`, `frost_ring`, `icicle_storm` | `ice_spear` |
 | `spectral_knight` | Caballero espectral | Llanuras y praderas, de noche | 2 `PHANTOM_MEMBRANE` | 850 | `lunge`, `whirl`, `vanish`, `spectral_wave`, `sword_rain` | `spectral_wave` |
-| `stone_colossus` | Coloso de piedra | Colinas ventosas y picos pedregosos | 4 `IRON_BLOCK` | 1100 | `slam`, `quake`, `boulders`, `sweep` | — |
+| `stone_colossus` | Coloso de piedra | Colinas ventosas y picos pedregosos | 4 `IRON_BLOCK` | 1000 | `slam`, `quake`, `boulders`, `sweep` | — |
 | `void_devourer` | Devorador del vacío | Tierras altas y medias del End | 2 `SHULKER_SHELL` | 1300 | `rift`, `drag`, `maw`, `ray`, `swap`, `double_rift` | `void_rift` |
