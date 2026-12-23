@@ -14,7 +14,7 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-22. Si algo de a
 | 7, objetos, modelos y menús | 0.6.0 y 0.6.1 | Hecha, en `main` y GitHub (`236a7447`); banco y cliente bien (`docs/traders/QA-fase7.md`) |
 | 8, integraciones | 0.7.0 | Hecha, en `main` y GitHub; banco bien (`docs/traders/QA-fase8.md`), sin cliente |
 | 8, puestos de jugador | 0.7.1 | Hecha, en `main` y GitHub (`6ca7e516`); banco y cliente bien (`docs/traders/QA-fase8.md`) |
-| 9 | 0.8.0, 0.9.0 y 1.0.0 | Plan aprobado por Sack el 2026-12-22 (`docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`); 0.8.0 hecha, en `main` y GitHub (`4fa6bc9a`); banco y cliente bien (`docs/traders/QA-fase9.md`); 0.9.0 hecha, en `main` y GitHub (`88eda5d8`); banco y cliente bien (mismo informe); 1.0.0 hecha en local, sin subir |
+| 9 | 0.8.0, 0.9.0 y 1.0.0 | Plan aprobado por Sack el 2026-12-22 (`docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`); 0.8.0 hecha, en `main` y GitHub (`4fa6bc9a`); banco y cliente bien (`docs/traders/QA-fase9.md`); 0.9.0 hecha, en `main` y GitHub (`88eda5d8`); banco y cliente bien (mismo informe); 1.0.0 hecha, en `main` y GitHub (revisión `3e5d2f76`), sin ver en el cliente |
 
 No hay jar de venta, ni tienda, ni docs publicadas, ni despliegue en producción. La página de docs está escrita, sin subir: rama
 `traders-100` de RPGRollDocs, worktree `E:\Dev\scratchpad\rpgrolldocs-traders`.
@@ -34,7 +34,7 @@ La fase 8 va en dos entregas; su plan, aprobado el 2026-12-21, es
 - **Fase 9, 0.9.0 (tareas 7 a 10):** los 20 comerciantes, con sus precios, dos tableros más, el silbato, la moneda del vacío, 13 skins y tres
   modelos. Hecha el 2026-12-22 y unida a `main` ese día. Probada en el banco (SQLite) y en el cliente ese día (tarea 11): solo
   hubo que arreglar la auditoría de arbitraje (`13fd65d1`).
-- **Fase 9, 1.0.0 (tarea 12):** hecha el 2026-12-22, sin subir. No cambia el código: textos repasados, página de docs en tres idiomas,
+- **Fase 9, 1.0.0 (tarea 12):** hecha el 2026-12-22 y unida a `main` ese día. No cambia el código: textos repasados, página de docs en tres idiomas,
   README y versión. Sigue la tarea 13; cada punto pide su OK.
   Revisión de todo lo cambiado desde la 0.7.1 (2026-12-22): dos fallos corregidos con su prueba. Al comprar menos de lo pedido no se
   decía cuánto se había hecho, y el editor guardaba vacío un libro con varios encantamientos o una caja llena. 6236 pruebas del
