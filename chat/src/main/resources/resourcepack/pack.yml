@@ -1,0 +1,8 @@
+# Fondos de los menús de RPGRoll-Chat, generados con tools/chat/menus.py.
+id: rpgroll-chat
+name: rpgroll-chat
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_chat
+priority: 25
+description: 'Menús de RPGRoll-Chat'

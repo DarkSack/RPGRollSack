@@ -20,35 +20,35 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-import java.util.Locale;
 
 /** Editor de un canal — cubre spec: nombre/icono/color/prioridad/distancia/permisos/cooldown/formato/sonidos/filtros. */
 public class ChannelEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 54;
+    static final String ID = "channel";
+    static final int SIZE = 54;
 
-    private static final int NAME_SLOT = 10;
-    private static final int ICON_SLOT = 11;
-    private static final int COLOR_SLOT = 12;
-    private static final int PRIORITY_SLOT = 13;
-    private static final int SCOPE_SLOT = 14;
-    private static final int DISTANCE_SLOT = 15;
-    private static final int VIEW_PERM_SLOT = 16;
+    static final int NAME_SLOT = 10;
+    static final int ICON_SLOT = 11;
+    static final int COLOR_SLOT = 12;
+    static final int PRIORITY_SLOT = 13;
+    static final int SCOPE_SLOT = 14;
+    static final int DISTANCE_SLOT = 15;
+    static final int VIEW_PERM_SLOT = 16;
 
-    private static final int SPEAK_PERM_SLOT = 19;
-    private static final int COOLDOWN_SLOT = 20;
-    private static final int FORMAT_SLOT = 21;
-    private static final int TEXT_FORMAT_SLOT = 22;
-    private static final int SOUND_SLOT = 23;
+    static final int SPEAK_PERM_SLOT = 19;
+    static final int COOLDOWN_SLOT = 20;
+    static final int FORMAT_SLOT = 21;
+    static final int TEXT_FORMAT_SLOT = 22;
+    static final int SOUND_SLOT = 23;
 
-    private static final int FILTER_PROFANITY_SLOT = 28;
-    private static final int FILTER_CAPS_SLOT = 29;
-    private static final int ALLOW_URLS_SLOT = 30;
-    private static final int DEFAULT_JOINED_SLOT = 31;
-    private static final int CROSS_WORLD_SLOT = 32;
-    private static final int ACTION_BAR_SLOT = 33;
+    static final int FILTER_PROFANITY_SLOT = 28;
+    static final int FILTER_CAPS_SLOT = 29;
+    static final int ALLOW_URLS_SLOT = 30;
+    static final int DEFAULT_JOINED_SLOT = 31;
+    static final int CROSS_WORLD_SLOT = 32;
+    static final int ACTION_BAR_SLOT = 33;
 
-    private static final int BACK_SLOT = 49;
+    static final int BACK_SLOT = 49;
 
     private final ChannelManager channelManager;
     private final ChatPromptManager chatPromptManager;
@@ -57,7 +57,8 @@ public class ChannelEditorGUI extends InventoryGUI {
 
     public ChannelEditorGUI(Player player, ChatChannel channel, ChannelManager channelManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, chatPromptManager.lang().component("channel.editor_title", "id", channel.id()), SIZE);
+        super(player, ChatMenus.title(ID,
+                chatPromptManager.lang().component("channel.editor_title", "id", channel.id())), SIZE);
         this.current = channel;
         this.channelManager = channelManager;
         this.chatPromptManager = chatPromptManager;
@@ -78,84 +79,87 @@ public class ChannelEditorGUI extends InventoryGUI {
         LangManager lang = chatPromptManager.lang();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, ChatMenus.filler());
         }
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(NAME_SLOT, ChatMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(lang.component("channel.label_name", "value", current.displayName())
                         .colorIfAbsent(NamedTextColor.YELLOW))
                 .setLore(lang.component("gui.click_new").colorIfAbsent(NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(ICON_SLOT, new ItemBuilder(resolveIcon())
+        setItem(ICON_SLOT, new ItemBuilder(ChatMenus.icon(current.icon()))
                 .setName(lang.component("channel.label_icon", "value", current.icon())
                         .colorIfAbsent(NamedTextColor.YELLOW))
                 .setLore(lang.component("gui.click_new_material").colorIfAbsent(NamedTextColor.GRAY))
                 .build());
 
-        setItem(COLOR_SLOT, new ItemBuilder(Material.WHITE_DYE)
+        setItem(COLOR_SLOT, ChatMenus.button(new ItemBuilder(Material.WHITE_DYE)
                 .setName(lang.component("channel.label_color", "value", current.color())
                         .colorIfAbsent(NamedTextColor.YELLOW))
                 .setLore(lang.component("gui.click_new_color").colorIfAbsent(NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(PRIORITY_SLOT, new ItemBuilder(Material.COMPARATOR)
+        setItem(PRIORITY_SLOT, ChatMenus.button(new ItemBuilder(Material.COMPARATOR)
                 .setName(lang.component("channel.label_priority", "value", current.priority())
                         .colorIfAbsent(NamedTextColor.YELLOW))
                 .setLore(lang.component("gui.click_priority").colorIfAbsent(NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(SCOPE_SLOT, new ItemBuilder(Material.COMPASS)
+        setItem(SCOPE_SLOT, ChatMenus.button(new ItemBuilder(Material.COMPASS)
                 .setName(lang.component("channel.label_scope", "value", current.scope())
                         .colorIfAbsent(NamedTextColor.YELLOW))
                 .setLore(lang.component("channel.lore_scope_next").colorIfAbsent(NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(DISTANCE_SLOT, new ItemBuilder(Material.SPYGLASS)
+        setItem(DISTANCE_SLOT, ChatMenus.button(new ItemBuilder(Material.SPYGLASS)
                 .setName(lang.component("channel.label_distance", "value", current.distance())
                         .colorIfAbsent(NamedTextColor.YELLOW))
                 .setLore(lang.component("channel.lore_distance").colorIfAbsent(NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(VIEW_PERM_SLOT, new ItemBuilder(Material.PAPER)
+        setItem(VIEW_PERM_SLOT, ChatMenus.button(new ItemBuilder(Material.PAPER)
                 .setName(lang.component("channel.label_view_permission", "value",
                         current.requiresViewPermission() ? current.viewPermission() : lang.raw("gui.none"))
                         .colorIfAbsent(NamedTextColor.YELLOW))
-                .setLore(lang.component("channel.lore_permission_hint").colorIfAbsent(NamedTextColor.GRAY))
-                .build());
+                .setLore(lang.component("channel.lore_permission_hint").colorIfAbsent(NamedTextColor.GRAY),
+                        lang.component("gui.clear_hint").colorIfAbsent(NamedTextColor.GRAY))
+                .build()));
 
-        setItem(SPEAK_PERM_SLOT, new ItemBuilder(Material.PAPER)
+        setItem(SPEAK_PERM_SLOT, ChatMenus.button(new ItemBuilder(Material.PAPER)
                 .setName(lang.component("channel.label_speak_permission", "value",
                         current.requiresSpeakPermission() ? current.speakPermission() : lang.raw("gui.none"))
                         .colorIfAbsent(NamedTextColor.YELLOW))
-                .setLore(lang.component("channel.lore_permission_hint").colorIfAbsent(NamedTextColor.GRAY))
-                .build());
+                .setLore(lang.component("channel.lore_permission_hint").colorIfAbsent(NamedTextColor.GRAY),
+                        lang.component("gui.clear_hint").colorIfAbsent(NamedTextColor.GRAY))
+                .build()));
 
-        setItem(COOLDOWN_SLOT, new ItemBuilder(Material.CLOCK)
+        setItem(COOLDOWN_SLOT, ChatMenus.button(new ItemBuilder(Material.CLOCK)
                 .setName(lang.component("channel.label_cooldown", "value", current.cooldownMillis())
                         .colorIfAbsent(NamedTextColor.YELLOW))
                 .setLore(lang.component("channel.lore_cooldown").colorIfAbsent(NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(FORMAT_SLOT, new ItemBuilder(Material.WRITABLE_BOOK)
+        setItem(FORMAT_SLOT, ChatMenus.button(new ItemBuilder(Material.WRITABLE_BOOK)
                 .setName(lang.component("channel.label_format").colorIfAbsent(NamedTextColor.YELLOW))
                 .setLore(ComponentUtils.parse(current.format()),
                         lang.component("gui.click_new").colorIfAbsent(NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(TEXT_FORMAT_SLOT, new ItemBuilder(Material.BOOK)
+        setItem(TEXT_FORMAT_SLOT, ChatMenus.button(new ItemBuilder(Material.BOOK)
                 .setName(lang.component("channel.label_text_format", "value", current.textFormat())
                         .colorIfAbsent(NamedTextColor.YELLOW))
                 .setLore(lang.component("channel.lore_text_format_toggle").colorIfAbsent(NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(SOUND_SLOT, new ItemBuilder(Material.NOTE_BLOCK)
+        setItem(SOUND_SLOT, ChatMenus.button(new ItemBuilder(Material.NOTE_BLOCK)
                 .setName(lang.component("channel.label_sound", "value",
                         current.joinSound() == null || current.joinSound().isBlank() ? lang.raw("gui.none")
                                 : current.joinSound())
                         .colorIfAbsent(NamedTextColor.YELLOW))
-                .setLore(lang.component("channel.lore_sound_new").colorIfAbsent(NamedTextColor.GRAY))
-                .build());
+                .setLore(lang.component("channel.lore_sound_new").colorIfAbsent(NamedTextColor.GRAY),
+                        lang.component("gui.clear_hint").colorIfAbsent(NamedTextColor.GRAY))
+                .build()));
 
         setItem(FILTER_PROFANITY_SLOT, toggleItem(lang, lang.raw("channel.toggle_profanity"), current.filterProfanity()));
         setItem(FILTER_CAPS_SLOT, toggleItem(lang, lang.raw("channel.toggle_caps"), current.filterCaps()));
@@ -164,24 +168,16 @@ public class ChannelEditorGUI extends InventoryGUI {
         setItem(CROSS_WORLD_SLOT, toggleItem(lang, lang.raw("channel.toggle_cross_world"), current.crossWorld()));
         setItem(ACTION_BAR_SLOT, toggleItem(lang, lang.raw("channel.toggle_action_bar"), current.alsoActionBar()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.back")));
+        setItem(BACK_SLOT, ChatMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.back"))));
     }
 
     private org.bukkit.inventory.ItemStack toggleItem(LangManager lang, String label, boolean enabled) {
-        return new ItemBuilder(enabled ? Material.LIME_DYE : Material.GRAY_DYE)
+        return ChatMenus.drawn(new ItemBuilder(enabled ? Material.LIME_DYE : Material.GRAY_DYE)
                 .setName(lang.component("channel.toggle_name", "label", label,
                         "value", lang.raw(enabled ? "channel.toggle_yes" : "channel.toggle_no"))
                         .colorIfAbsent(enabled ? NamedTextColor.GREEN : NamedTextColor.GRAY))
                 .setLore(lang.component("channel.toggle_lore").colorIfAbsent(NamedTextColor.GRAY))
-                .build();
-    }
-
-    private Material resolveIcon() {
-        try {
-            return Material.valueOf(current.icon().toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException e) {
-            return Material.PAPER;
-        }
+                .build(), enabled ? ChatMenus.ON : ChatMenus.OFF);
     }
 
     @Override
@@ -200,13 +196,13 @@ public class ChannelEditorGUI extends InventoryGUI {
 
         if (slot == ICON_SLOT) {
             chatPromptManager.prompt(player, lang.raw("channel.prompt_icon"),
-                    value -> replace(withIcon(value.trim().toUpperCase(Locale.ROOT))));
+                    value -> ChatFormats.read(player, lang, value, ChatFormats::icon, v -> replace(withIcon(v))));
             return;
         }
 
         if (slot == COLOR_SLOT) {
             chatPromptManager.prompt(player, lang.raw("channel.prompt_color"),
-                    value -> replace(withColor(value.trim().toUpperCase(Locale.ROOT))));
+                    value -> ChatFormats.read(player, lang, value, ChatFormats::color, v -> replace(withColor(v))));
             return;
         }
 
@@ -227,14 +223,14 @@ public class ChannelEditorGUI extends InventoryGUI {
         }
 
         if (slot == VIEW_PERM_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("channel.prompt_view_permission"),
-                    value -> replace(withViewPermission(value.trim())));
+            MenuPrompts.askOrClear(event, chatPromptManager, "channel.prompt_view_permission",
+                    value -> replace(withViewPermission(ChatFormats.optional(value))));
             return;
         }
 
         if (slot == SPEAK_PERM_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("channel.prompt_speak_permission"),
-                    value -> replace(withSpeakPermission(value.trim())));
+            MenuPrompts.askOrClear(event, chatPromptManager, "channel.prompt_speak_permission",
+                    value -> replace(withSpeakPermission(ChatFormats.optional(value))));
             return;
         }
 
@@ -246,7 +242,7 @@ public class ChannelEditorGUI extends InventoryGUI {
 
         if (slot == FORMAT_SLOT) {
             chatPromptManager.prompt(player, lang.raw("channel.prompt_format"),
-                    value -> replace(withFormat(value)));
+                    value -> ChatFormats.read(player, lang, value, ChatFormats::format, v -> replace(withFormat(v))));
             return;
         }
 
@@ -257,8 +253,9 @@ public class ChannelEditorGUI extends InventoryGUI {
         }
 
         if (slot == SOUND_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("channel.prompt_sound"),
-                    value -> replace(withJoinSound(value.trim())));
+            MenuPrompts.askOrClear(event, chatPromptManager, "channel.prompt_sound",
+                    value -> ChatFormats.read(player, lang, value, ChatFormats::sound,
+                            v -> replace(withJoinSound(v))));
             return;
         }
 

@@ -20,14 +20,15 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 
 public class ChatRoleEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
-    private static final int PREFIX_SLOT = 9;
-    private static final int SUFFIX_SLOT = 10;
-    private static final int COLOR_SLOT = 11;
-    private static final int ICON_SLOT = 12;
-    private static final int PRIORITY_SLOT = 13;
-    private static final int PERMISSION_SLOT = 14;
-    private static final int BACK_SLOT = 26;
+    static final String ID = "role";
+    static final int SIZE = 27;
+    static final int PREFIX_SLOT = 9;
+    static final int SUFFIX_SLOT = 10;
+    static final int COLOR_SLOT = 11;
+    static final int ICON_SLOT = 12;
+    static final int PRIORITY_SLOT = 13;
+    static final int PERMISSION_SLOT = 14;
+    static final int BACK_SLOT = 26;
 
     private final ChatRoleManager roleManager;
     private final ChatPromptManager chatPromptManager;
@@ -36,7 +37,8 @@ public class ChatRoleEditorGUI extends InventoryGUI {
 
     public ChatRoleEditorGUI(Player player, ChatRole role, ChatRoleManager roleManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, chatPromptManager.lang().component("role.editor_title", "id", role.id()), SIZE);
+        super(player, ChatMenus.title(ID,
+                chatPromptManager.lang().component("role.editor_title", "id", role.id())), SIZE);
         this.current = role;
         this.roleManager = roleManager;
         this.chatPromptManager = chatPromptManager;
@@ -55,58 +57,53 @@ public class ChatRoleEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, ChatMenus.filler());
         }
 
         LangManager lang = chatPromptManager.lang();
 
-        setItem(PREFIX_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(PREFIX_SLOT, ChatMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(ComponentUtils.parse(lang.raw("role.label_prefix", "value", current.prefix()))
                         .colorIfAbsent(NamedTextColor.YELLOW))
-                .setLore(lang.component("gui.click_new").colorIfAbsent(NamedTextColor.GRAY))
-                .build());
+                .setLore(lang.component("gui.click_new").colorIfAbsent(NamedTextColor.GRAY),
+                        lang.component("gui.clear_hint").colorIfAbsent(NamedTextColor.GRAY))
+                .build()));
 
-        setItem(SUFFIX_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(SUFFIX_SLOT, ChatMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(ComponentUtils.parse(lang.raw("role.label_suffix", "value", current.suffix()))
                         .colorIfAbsent(NamedTextColor.YELLOW))
-                .setLore(lang.component("gui.click_new").colorIfAbsent(NamedTextColor.GRAY))
-                .build());
+                .setLore(lang.component("gui.click_new").colorIfAbsent(NamedTextColor.GRAY),
+                        lang.component("gui.clear_hint").colorIfAbsent(NamedTextColor.GRAY))
+                .build()));
 
-        setItem(COLOR_SLOT, new ItemBuilder(Material.WHITE_DYE)
+        setItem(COLOR_SLOT, ChatMenus.button(new ItemBuilder(Material.WHITE_DYE)
                 .setName(lang.component("role.label_color", "value", current.color())
                         .colorIfAbsent(NamedTextColor.YELLOW))
                 .setLore(lang.component("gui.click_new_color").colorIfAbsent(NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(ICON_SLOT, new ItemBuilder(resolveIcon())
+        setItem(ICON_SLOT, new ItemBuilder(ChatMenus.icon(current.icon()))
                 .setName(lang.component("role.label_icon", "value", current.icon())
                         .colorIfAbsent(NamedTextColor.YELLOW))
                 .setLore(lang.component("gui.click_new_material").colorIfAbsent(NamedTextColor.GRAY))
                 .build());
 
-        setItem(PRIORITY_SLOT, new ItemBuilder(Material.COMPARATOR)
+        setItem(PRIORITY_SLOT, ChatMenus.button(new ItemBuilder(Material.COMPARATOR)
                 .setName(lang.component("role.label_priority", "value", current.priority())
                         .colorIfAbsent(NamedTextColor.YELLOW))
                 .setLore(lang.component("gui.click_priority").colorIfAbsent(NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(PERMISSION_SLOT, new ItemBuilder(Material.PAPER)
+        setItem(PERMISSION_SLOT, ChatMenus.button(new ItemBuilder(Material.PAPER)
                 .setName(lang.component("role.label_permission", "value",
                         current.permission() == null || current.permission().isBlank()
                                 ? lang.raw("gui.none") : current.permission())
                         .colorIfAbsent(NamedTextColor.YELLOW))
-                .setLore(lang.component("role.lore_permission_hint").colorIfAbsent(NamedTextColor.GRAY))
-                .build());
+                .setLore(lang.component("role.lore_permission_hint").colorIfAbsent(NamedTextColor.GRAY),
+                        lang.component("gui.clear_hint").colorIfAbsent(NamedTextColor.GRAY))
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.back")));
-    }
-
-    private Material resolveIcon() {
-        try {
-            return Material.valueOf(current.icon().toUpperCase(java.util.Locale.ROOT));
-        } catch (IllegalArgumentException e) {
-            return Material.PAPER;
-        }
+        setItem(BACK_SLOT, ChatMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.back"))));
     }
 
     @Override
@@ -115,34 +112,35 @@ public class ChatRoleEditorGUI extends InventoryGUI {
         event.setCancelled(true);
         int slot = event.getSlot();
         ClickType click = event.getClick();
+        LangManager lang = chatPromptManager.lang();
 
         if (slot == PREFIX_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("role.prompt_prefix"),
+            MenuPrompts.askOrClear(event, chatPromptManager, "role.prompt_prefix",
                     value -> replace(new ChatRole(current.id(), value, current.suffix(), current.color(),
                             current.icon(), current.priority(), current.permission())));
             return;
         }
 
         if (slot == SUFFIX_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("role.prompt_suffix"),
+            MenuPrompts.askOrClear(event, chatPromptManager, "role.prompt_suffix",
                     value -> replace(new ChatRole(current.id(), current.prefix(), value, current.color(),
                             current.icon(), current.priority(), current.permission())));
             return;
         }
 
         if (slot == COLOR_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("role.prompt_color"),
-                    value -> replace(new ChatRole(current.id(), current.prefix(), current.suffix(),
-                            value.trim().toUpperCase(java.util.Locale.ROOT), current.icon(), current.priority(),
-                            current.permission())));
+            chatPromptManager.prompt(player, lang.raw("role.prompt_color"),
+                    value -> ChatFormats.read(player, lang, value, ChatFormats::color,
+                            color -> replace(new ChatRole(current.id(), current.prefix(), current.suffix(), color,
+                                    current.icon(), current.priority(), current.permission()))));
             return;
         }
 
         if (slot == ICON_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("role.prompt_icon"),
-                    value -> replace(new ChatRole(current.id(), current.prefix(), current.suffix(), current.color(),
-                            value.trim().toUpperCase(java.util.Locale.ROOT), current.priority(),
-                            current.permission())));
+            chatPromptManager.prompt(player, lang.raw("role.prompt_icon"),
+                    value -> ChatFormats.read(player, lang, value, ChatFormats::icon,
+                            icon -> replace(new ChatRole(current.id(), current.prefix(), current.suffix(),
+                                    current.color(), icon, current.priority(), current.permission()))));
             return;
         }
 
@@ -154,9 +152,9 @@ public class ChatRoleEditorGUI extends InventoryGUI {
         }
 
         if (slot == PERMISSION_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("role.prompt_permission"),
+            MenuPrompts.askOrClear(event, chatPromptManager, "role.prompt_permission",
                     value -> replace(new ChatRole(current.id(), current.prefix(), current.suffix(), current.color(),
-                            current.icon(), current.priority(), value.trim())));
+                            current.icon(), current.priority(), ChatFormats.optional(value))));
             return;
         }
 

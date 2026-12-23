@@ -10,6 +10,8 @@ gui:
   back: "Volver"
   close: "Cerrar"
   none: "(ninguno)"
+  clear_hint: "Clic derecho para quitarlo"
+  invalid_value: "&cValor no válido: {value}"
 
 channel:
   no_active: "No tienes un canal activo — usa /canal unirse <canal>."
@@ -54,7 +56,7 @@ channel:
   label_sound: "Sonido: {value}"
   lore_scope_next: "Clic para pasar al siguiente"
   lore_distance: "Clic: +10 · Clic derecho: -10"
-  lore_permission_hint: "Clic para escribir uno nuevo (vacío = sin permiso)"
+  lore_permission_hint: "Clic para escribir uno nuevo"
   lore_cooldown: "Clic: +1000ms · Clic derecho: -1000ms"
   lore_text_format_toggle: "Clic para alternar Legacy/MiniMessage"
   lore_sound_new: "Clic para escribir un Sound nuevo"
@@ -70,11 +72,11 @@ channel:
   toggle_lore: "Clic para alternar"
   prompt_name: "Escribe el nuevo nombre del canal:"
   prompt_icon: "Escribe el nombre del Material (ej. PAPER):"
-  prompt_color: "Escribe el nombre del color (ej. GOLD):"
-  prompt_view_permission: "Escribe el permiso para VER el canal (vacío = ninguno):"
-  prompt_speak_permission: "Escribe el permiso para HABLAR en el canal (vacío = ninguno):"
-  prompt_format: "Escribe el nuevo formato (tokens: {player} {message} {channel} {world} {role_prefix} {role_suffix} {context_prefix}):"
-  prompt_sound: "Escribe el nombre del Sound (vacío = ninguno):"
+  prompt_color: "Escribe el nombre del color o su código (ej. GOLD o #FFAA00):"
+  prompt_view_permission: "Escribe el permiso para VER el canal:"
+  prompt_speak_permission: "Escribe el permiso para HABLAR en el canal:"
+  prompt_format: "Escribe el nuevo formato, siempre con {message} (tokens: {player} {message} {channel} {world} {role_prefix} {role_suffix} {context_prefix}):"
+  prompt_sound: "Escribe el nombre del Sound:"
 
 antispam:
   on_cooldown: "Espera un momento antes de volver a hablar en este canal."
@@ -153,11 +155,11 @@ language:
   label_obfuscation: "Carácter de ofuscación: {value}"
   lore_obfuscation_hint: "Se usa para quien NO conoce el idioma"
   label_races: "Razas por defecto: {value}"
-  lore_races_hint: "Vacío = todos lo conocen (idioma universal)"
+  lore_races_hint: "Sin razas = todos lo conocen (idioma universal)"
   lore_races_prompt: "Clic para escribir la lista separada por comas"
   prompt_name: "Escribe el nuevo nombre del idioma:"
   prompt_obfuscation: "Escribe un solo carácter para la ofuscación (ej. ?):"
-  prompt_races: "Escribe las razas separadas por coma (vacío = universal):"
+  prompt_races: "Escribe las razas separadas por coma:"
 
 role:
   browser_title: "&6Roles de Chat RPGRoll"
@@ -173,12 +175,12 @@ role:
   label_icon: "Ícono: {value}"
   label_priority: "Prioridad: {value}"
   label_permission: "Permiso: {value}"
-  lore_permission_hint: "Clic para escribir uno nuevo (vacío = todos)"
+  lore_permission_hint: "Clic para escribir uno nuevo (sin permiso = todos)"
   prompt_prefix: "Escribe el nuevo prefijo (puedes usar & para colores):"
   prompt_suffix: "Escribe el nuevo sufijo (puedes usar & para colores):"
-  prompt_color: "Escribe el nombre del color (ej. GOLD):"
+  prompt_color: "Escribe el nombre del color o su código (ej. GOLD o #FFAA00):"
   prompt_icon: "Escribe el nombre del Material (ej. DIAMOND):"
-  prompt_permission: "Escribe el permiso (vacío = sin restricción):"
+  prompt_permission: "Escribe el permiso:"
 
 emote:
   usage: "Uso: /emote <nombre> [jugador]"
