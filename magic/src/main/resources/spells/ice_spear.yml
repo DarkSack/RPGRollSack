@@ -33,6 +33,13 @@ components:
     effect-id: frozen
     target: target
 
-  # Esquirlas al impactar (efecto de RPGRoll-FX).
-  - type: VISUAL
-    effect-id: frost_shatter
+  # Impacto ligero a propósito: esquirlas de RPGRoll-FX como frost_shatter envuelven la cabeza de quien la recibe, y un
+  # jugador deja de ver el siguiente aviso del jefe.
+  - type: PARTICLE
+    particle: SNOWFLAKE
+    count: 10
+
+  - type: SOUND
+    sound: BLOCK_GLASS_BREAK
+    volume: 1.2
+    pitch: 1.2
