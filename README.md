@@ -22,6 +22,10 @@ Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la co
 - 🔧 **Arreglos del editor** — guardar ya no borra `translations` ni crea otro archivo con el mismo id, el menú vuelve solo tras escribir en el chat, el clic derecho vacía los campos opcionales, un valor mal escrito avisa en vez de guardarse y las listas largas tienen páginas
 - 🌍 **Comandos en tu idioma** — `/canal unirse`, `/ignorar`, `/idioma aprender`… en español y portugués; los nombres en inglés siguen funcionando
 
+## RPGRoll-Mobs 1.9.1
+
+- 🔧 **Vida de los jefes** — los jefes y las demás criaturas de `mobs/` con base de zombi ya no nacen a veces con más vida de la que dice su archivo (heredaban la del zombi líder de Minecraft), ni llaman a otros zombis al golpearlas
+
 ## RPGRoll-Mobs 1.9.0 y RPGRoll-Magic 1.1.14
 
 Mobs necesita RPGRoll-Lib 1.1.16 o posterior. Magic es opcional para Mobs: sin él, o con uno más viejo, los ataques con hechizo no salen y la pelea sigue.
