@@ -5,6 +5,7 @@ import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TradeKind;
 import com.sack.rpgroll.traders.model.TraderDef;
 import com.sack.rpgroll.traders.model.TraderVisit;
+import com.sack.rpgroll.traders.pricing.Customer;
 import com.sack.rpgroll.traders.trade.TradeNeed;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
@@ -30,10 +31,11 @@ final class UnlockedMenu extends PagedMenu<UnlockedMenu.Entry> {
     @Override
     List<Entry> entries() {
         List<Entry> out = new ArrayList<>();
+        Customer customer = new Customer(player.getUniqueId(), 0, player.getLocation());
         for (TraderDef trader : s.known(player.getUniqueId())) {
             Stream.concat(s.registry().tradesOf(trader).stream(), s.registry().poolOf(trader).stream()).distinct()
                     .filter(t -> !t.requires().equals(Requirement.NONE))
-                    .map(t -> new Entry(trader, t, s.engine().missing(new TraderVisit(trader, null), t, player.getUniqueId())))
+                    .map(t -> new Entry(trader, t, s.engine().missing(new TraderVisit(trader, null), t, customer)))
                     .filter(e -> e.missing().isEmpty() || e.trade().kind() != TradeKind.UNLOCKABLE)
                     .forEach(out::add);
         }

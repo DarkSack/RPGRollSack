@@ -248,7 +248,7 @@ mailbox:
 monitor:
   base: "&7Preço base: &f{money}"
   charged: "&7Os jogadores pagaram: &f{money}"
-  deals: "&7Operações: &f{count}"
+  deals: "&7Trocas: &f{count}"
   empty: "&7Ninguém negociou nestes dias"
   open: "&6Monitor econômico"
   open_lore: "&7Quais trocas movem mais dinheiro."
@@ -290,6 +290,11 @@ reputation:
   recovers: "&7Vai passando: &f{points}&7 pontos por dia."
   surcharge: "&7Acréscimo: &c{percent} %"
   title: "Reputação"
+season:
+  autumn: "&foutono"
+  spring: "&fprimavera"
+  summer: "&fverão"
+  winter: "&finverno"
 shop:
   back: "&cFechar"
   board: "{board}"
@@ -300,6 +305,7 @@ shop:
   needs_item: "&cVocê precisa levar {item}&c."
   needs_permission: "&cVocê precisa de uma permissão especial."
   needs_reputation: "&cVocê precisa ser {level}&c com {target}&c."
+  needs_season: "&cSó em: {season}&c."
   next: "&ePróxima página"
   no_currency: "&cO servidor não tem economia para cobrar isto."
   previous: "&ePágina anterior"

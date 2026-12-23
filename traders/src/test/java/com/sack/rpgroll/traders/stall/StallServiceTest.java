@@ -361,4 +361,19 @@ class StallServiceTest {
         stalls.choose(stalls.place(ana, walled, 0), shops.add(ANA, "Tartas"));
         assertTrue(spawns.nearest(new Location(chunks.world, 5.5, 65, 0.5), 0.1).isPresent());
     }
+
+    @Test
+    void whereNobodyIsLetInTheKeeperIsTriedOnceAMinute() {
+        world.cancel = true;
+        stalls.choose(put(0), shops.add(ANA, "Panes"));
+        for (int i = 0; i < 59; i++) {
+            stalls.tick();
+            clock.advance(Duration.ofSeconds(1));
+        }
+        assertEquals(1, world.tries);
+        world.cancel = false;
+        clock.advance(Duration.ofSeconds(1));
+        stalls.tick();
+        assertEquals(List.of("Panes"), names());
+    }
 }

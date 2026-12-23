@@ -24,6 +24,8 @@ import com.sack.rpgroll.traders.trade.OfferSchedule;
 import com.sack.rpgroll.traders.trade.TradeEngine;
 import com.sack.rpgroll.traders.trade.TradeTransactionService;
 
+import com.sack.rpgroll.traders.model.TraderVisit;
+import org.bukkit.Location;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.IOException;
@@ -36,6 +38,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
@@ -56,13 +59,19 @@ public final class Shop {
     public final DemandService demand = new DemandService(store, clock, () -> settings);
     public final PriceSources prices = new PriceSources(demand);
     public final OfferSchedule schedule = new OfferSchedule(registry, clock, ZoneOffset.UTC);
+    /** Donde avisa el motor. */
+    public final Logger log = Logger.getAnonymousLogger();
     public ReputationSettings reputationSettings = ReputationSettings.bundled();
     public List<ReputationService.Change> levelChanges = new ArrayList<>();
     /** Los que tienen todos los jugadores. */
     public final Set<String> permissions = new HashSet<>();
     /** Lo que llevan encima todos los jugadores, para los intercambios que lo piden. */
     public final Set<String> carried = new HashSet<>();
+    /** ¿Sigue ahí ese comerciante? */
+    public BiPredicate<TraderVisit, Location> attends = (visit, at) -> true;
     public final ReputationService reputation = newReputation();
+    /** La que hace en todas partes; vacía = sin RPGRoll-Seasons. */
+    public java.util.Optional<String> season = java.util.Optional.empty();
     public final PricingService pricing = new PricingService(() -> settings, registry, stock, schedule, prices,
             c -> "", Moments.NONE);
 
@@ -147,7 +156,7 @@ public final class Shop {
     public TradeEngine engine(CurrencyAdapter currency, Supplier<Set<String>> disabled) {
         return new TradeEngine(schedule, pricing, stock, () -> currency, FakeItems.factory(), disabled,
                 reputation, (player, permission) -> permissions.contains(permission),
-                (player, item) -> carried.contains(item.toString()), Logger.getAnonymousLogger());
+                (player, item) -> carried.contains(item.toString()), (visit, at) -> attends.test(visit, at), Moments.of(at -> season, world -> Set.of()), log);
     }
 
     public TradeTransactionService transactions(CurrencyAdapter currency, double tolerance) {

@@ -228,6 +228,83 @@ la presa hay dos: `POTION` (`effect`, `duration`, `amplifier`) le pone el efecto
 Los shulkers, los illagers de las mansiones o los piglins de los bastiones no aparecen: ya están en el terreno al
 generarse. Les toca variante con `reasons: [CHUNK_GEN]`, una sola vez y solo en terreno nuevo.
 
+## Un jefe
+
+Un jefe es un archivo de `mobs/` con `attacks:`: golpes que se ven venir. Se clava en el sitio, dibuja la zona con
+partículas y, al acabar el aviso, alcanza a los jugadores que sigan dentro. `mobs/bosses/forest_guardian.yml` es el ejemplo.
+
+```yaml
+attacks:
+  every: 4s              # descanso entre ataques
+  list:
+    pisoton:
+      weight: 10         # cuánto toca; 0 = solo si una fase se lo da
+      cooldown: 7s
+      range: 0-5         # a qué distancia del objetivo lo usa
+      shape: CIRCLE      # CIRCLE, CONE (angle), LINE (width), RING (inner) o MARKS (una marca bajo cada
+                         # jugador hasta max-marks, y scatter: N añade N sueltas alrededor del objetivo)
+      at: SELF           # TARGET: alrededor del objetivo
+      size: 5
+      warn: 1.3s         # el aviso; nunca menos de 0,6 s
+      particle: WAX_ON   # las que piden datos (DUST, BLOCK) no se dibujan
+      sound: entity.ravager.roar
+      animation: pisoton
+      start: []          # acciones al empezar el aviso
+      hit: [{type: DAMAGE, amount: 14}, {type: PUSH, strength: 1.1}]   # a cada alcanzado
+      end: []            # una vez, al acabar
+phases:
+  - id: furioso
+    health-threshold-percent: 50
+    invulnerable: 1.5s   # mientras cambia de fase
+    attacks: {every: 2.6s, pisoton: 20}   # otro descanso y otros pesos
+```
+
+Dale al menos un ataque `MARKS` o `at: TARGET` con `range` de 12 o más: es lo que llega a quien se sube a una torre. La
+animación de cada ataque dura el aviso y un poco más para volver, con el golpe justo cuando acaba el aviso.
+
+Para que salte de verdad: `at: TARGET` y `start: [{type: LEAP, to: target, ticks: 22}]`, con un aviso de unos ticks más. Cae
+donde estaba el objetivo al empezar.
+
+Para que elija bien, cada ataque puede llevar `when:` (por cuánto se multiplica su peso en cada situación) y `then:` (el que
+encadena, si la fase tiene `combo:`):
+
+```yaml
+    pisoton:
+      when: {crowd: 3, still: 2, behind: 0}   # 0 = así no lo usa nunca
+      then: raices
+phases:
+  - id: furioso
+    combo: 0.35          # probabilidad de encadenar; el segundo avisa con todo su tiempo y no hay tercero
+    combo-rest: 0.6s
+```
+
+Situaciones: `crowd` (dos o más al alcance), `alone`, `close` (hasta 4 bloques), `far` (desde 8), `still` (dos segundos
+quieto), `healing` (come o bebe), `shield`, `behind` (a la espalda del jefe), `weak` (30 % de vida o menos) y `unreachable`
+(subido a algo: los que salen del jefe no se usan contra él, salvo que lo escribas). Sin `when`, cuenta la forma: CIRCLE y RING prefieren `crowd`; LINE, `far`; CONE, `close`; MARKS, `unreachable`.
+
+## Cómo pelea (IA)
+
+`ai/` tiene una forma de pelear por archivo: `brute`, `archer`, `pack`, `assassin`, `coward`, `stalker` y `boss`. `ai/brute.yml`
+explica cada número. Para una nueva, copia uno con otro `id`.
+
+- En una criatura de `mobs/`: `ai: {profile: pack}`. En una variante: `ai-profile: pack`. `none` la deja con la IA del juego.
+- Si nadie lo escribe, manda la lista por tipo de `ai/_rules.yml`; una criatura de `mobs/` con barra de jefe lleva `boss`.
+- `aggro-range`, `move-speed` y `flee-health-percent` (con `FLEE` en `goals`) de la criatura mandan sobre su perfil.
+- También la llevan las criaturas vanilla que sacan otros plugins. Las naturales sin variante y las de generadores, no,
+  salvo que lo enciendas en `ai/_rules.yml`.
+- Los piglins, hoglins, wardens, breezes, slimes, blazes y los que vuelan siguen siempre con la IA del juego.
+
+`/mobadmin ai` dice qué está haciendo cada criatura a 32 bloques. Se apaga toda con `overhaul.ai: false`.
+
+## Un altar
+
+Un archivo de `encounters/` dice con qué bloques, ofrenda, bioma y hora se llama a un jefe, y cómo es su arena.
+`encounters/forest_guardian.yml` lleva todas las claves explicadas. Dos altares con los mismos bloques tienen que ir en biomas
+distintos. Los jugadores los ven en `/altares`. `/mobadmin encounter start <id>` empieza la pelea donde estás, sin altar ni
+ofrenda; `list` y `stop` las enseñan y las cortan. Se apagan todos con `overhaul.bosses: false`.
+
+`/mobadmin overhaul validate` avisa de lo que falte o esté mal escrito.
+
 ## Un modelo
 
 1. Guarda el `.bbmodel` en `models/` y pon su nombre, sin extensión, en `model.id` de la variante.
@@ -269,7 +346,7 @@ El de un animal se dibuja adulto y se ve a la mitad mientras es cría.
 Un shulker se pega a paredes y techos y su modelo no se da la vuelta: hazlo igual por arriba que por abajo.
 
 Los modelos del plugin se generan con `tools/mobs/creepers.py`, `tools/mobs/camuflaje.py`, `tools/mobs/familias.py`,
-`tools/mobs/fauna.py` y `tools/mobs/originales.py`.
+`tools/mobs/fauna.py`, `tools/mobs/originales.py` y `tools/mobs/jefes.py`. El fondo de `/altares`, con `tools/mobs/menus.py`.
 
 ## Desde otro plugin
 
@@ -278,7 +355,7 @@ Con `depend: [RPGRoll-Mobs]` en tu `plugin.yml`:
 ```java
 @Override
 public void onLoad() {
-    // Copia variants/, traits/, behaviors/, loot-tables/, spawn-rules/ y models/ de tu jar.
+    // Copia variants/, traits/, behaviors/, loot-tables/, spawn-rules/, encounters/ y models/ de tu jar.
     MobsOverhaul.installContent(this);
 }
 

@@ -10,6 +10,7 @@ import java.sql.Statement;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Set;
 import java.util.logging.Logger;
 
 /**
@@ -18,7 +19,7 @@ import java.util.logging.Logger;
  */
 final class Migrations {
 
-    static final int LATEST = 6;
+    static final int LATEST = 7;
 
     private Migrations() {
     }
@@ -82,6 +83,19 @@ final class Migrations {
                 + " yaw DOUBLE NOT NULL, chest " + t + ")");
     }
 
+    /**
+     * Cuántas veces se hizo el intercambio en cada fila del diario: hasta ahora, siempre una. Y el índice del monitor,
+     * con todas las columnas de {@link SqlTradeStore#TOTALS}: solo con created_at, MariaDB no lo usa.
+     */
+    static List<String> v7(Dialect d) {
+        return List.of("ALTER TABLE tx_journal ADD COLUMN times INTEGER NOT NULL DEFAULT 1",
+                "CREATE INDEX tx_journal_totals"
+                        + " ON tx_journal(created_at, state, trader, trade, currency, money, times)");
+    }
+
+    /** MySQL: «Duplicate column name» y «Duplicate key name», la columna o el índice de un intento anterior que se cortó. */
+    private static final Set<Integer> DUPLICATES = Set.of(1060, 1061);
+
     /** @param backups carpeta de copias (solo SQLite; null en MySQL) */
     static void run(Connection c, Dialect d, Path backups, Logger log) throws SQLException {
         int current = currentVersion(c, d);
@@ -129,6 +143,17 @@ final class Migrations {
             if (current < 6) {
                 for (String sql : v6(d)) {
                     s.execute(sql);
+                }
+            }
+            if (current < 7) {
+                for (String sql : v7(d)) {
+                    try {
+                        s.execute(sql);
+                    } catch (SQLException e) {
+                        if (d != Dialect.MYSQL || !DUPLICATES.contains(e.getErrorCode())) {
+                            throw e;
+                        }
+                    }
                 }
             }
             s.execute("DELETE FROM schema_version");

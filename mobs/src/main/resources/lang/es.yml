@@ -20,6 +20,8 @@ command:
     &7 • &avariants
     &7 • &6overhaul
     &7 • &bperf
+    &7 • &bai
+    &7 • &aencounter
   create_player_only: "&cSolo un jugador puede crear un mob."
   create_usage: "&eUso: /mobadmin create <id> [tipo-entidad-base]"
   id_exists: "&cYa existe un mob con ese id."
@@ -896,3 +898,66 @@ overhaul:
     elite_no_fit: "&eSola no saldría así: aguantaría demasiado o no cabe ahí (limits de elites/_rules.yml)."
     here_difficulty: "&7Dificultad: &f{factor} &8(lugar {place} × región {region} × grupo {group}, {players} jugadores)"
     here_difficulty_off: "&7Dificultad: &8apagada (overhaul.difficulty)"
+
+boss:
+  needs: "&7Para llamar a {boss}&7, pulsa el altar con &f{amount} × {item}&7 en la mano."
+  begins: "{boss} &fse acerca. &7Aparece en &f{seconds} s&7: no salgas del círculo."
+  won: "&a¡Has vencido a {boss}&a!"
+  abandoned: "{boss} &7se marcha: no queda nadie en el círculo."
+  time: "{boss} &7se cansa de esperar y se marcha."
+  stopped: "&7La pelea con {boss} &7se ha interrumpido. La ofrenda está sobre el altar."
+  too_little: "&7No cobras: hay que quitarle al jefe al menos el &f{percent} %&7 de la vida."
+  still_waiting: "&7Has ayudado, pero no cobras: te quedan &f{minutes} min&7 de espera con este jefe."
+  closed:
+    cooldown: "&cAún no puedes volver a llamar a {boss}&c: te quedan &f{minutes} min&c."
+    biome: "{boss} &cno vive en este bioma."
+    height: "{boss} &cno viene a esta altura."
+    time: "{boss} &cno viene a esta hora."
+    region: "{boss} &cno viene a este lugar."
+    protected: "&cEsta zona está protegida: aquí no se puede pelear."
+    no_room: "&cNo hay sitio: despeja más terreno alrededor del altar."
+    too_close: "&cYa hay una pelea aquí al lado."
+    too_many: "&cHay demasiadas peleas en marcha. Prueba en un rato."
+  menu:
+    title: "&f&lAltares"
+    anywhere: "&7Bioma: &fcualquiera"
+    biomes: "&7Bioma: &f{biomes}"
+    regions: "&7Lugar: &f{regions}"
+    below: "&7Altura: &fy={y} o más abajo"
+    above: "&7Altura: &fy={y} o más arriba"
+    day: "&7Hora: &fde día"
+    night: "&7Hora: &fde noche"
+    offering: "&7Ofrenda: &f{amount} × {item}"
+    waiting: "&cTe quedan {minutes} min de espera"
+    ready: "&aPuedes llamarlo"
+    click: "&8Pulsa para ver su altar"
+    center: "&7El del centro: púlsalo con la ofrenda en la mano."
+    corner: "&7Uno en cada esquina, a la misma altura."
+    previous: "&fAnterior"
+    next: "&fSiguiente"
+    "off": "&cAquí no hay altares de jefes."
+  admin:
+    usage: "&eUso: /mobadmin encounter list | start <id> | stop"
+    player_only: "&cSolo para jugadores."
+    unknown: "&cNo existe el altar '{id}'."
+    stopped: "&aPeleas cortadas: {count}. Las ofrendas quedan sobre sus altares."
+    list: "&6=== Peleas en marcha: {count} ==="
+    entry: "&7 - {boss}&7: {players} dentro, en {world} {x} {y} {z}"
+
+ai:
+  header: "&6=== IA: {count} criaturas pensando, {ms} ms por pasada ==="
+  nobody: "&7Ninguna criatura con perfil de IA a {range} bloques."
+  entry: "&e{type} &8[{profile}] &f{mode} &7→ {target} &8({distance} m)"
+  mode:
+    idle: "tranquila"
+    fight: "atacando"
+    circle: "rodeando"
+    flank: "buscando la espalda"
+    retreat: "retrocediendo"
+    protect: "protegiendo"
+    search: "buscando"
+    return: "volviendo a su sitio"
+    flee: "huyendo"
+    cover: "a cubierto"
+    avoid: "apartándose de una explosión"
+    "off": "sin control"

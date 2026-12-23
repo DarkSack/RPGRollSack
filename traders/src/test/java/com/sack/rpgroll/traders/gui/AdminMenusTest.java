@@ -305,4 +305,25 @@ class AdminMenusTest {
         assertEquals(before, disk());
         verify(screen.spawns, never()).place(any(), any());
     }
+
+    @Test
+    void numbersThatAreNotPricesOrUsesAreRejected() {
+        openTrade("blacksmith", "blacksmith_pickaxe");
+        TradeDef before = trade("blacksmith_pickaxe");
+        for (String n : List.of("NaN", "Infinity", "-Infinity", "-1")) {
+            screen.click(AdminTradeMenu.PRICE);
+            screen.answer("editor.ask_price", n);
+            screen.click(AdminTradeMenu.USES);
+            screen.answer("editor.ask_uses", n);
+            assertEquals(before, trade("blacksmith_pickaxe"), n);
+        }
+        screen.click(AdminTradeMenu.USES);
+        screen.answer("editor.ask_uses", "0,5");
+        assertEquals(before, trade("blacksmith_pickaxe"), "medio uso no es sin límite");
+        screen.click(AdminTradeMenu.PRICE);
+        screen.answer("editor.ask_price", "1e308");
+        double asked = screen.shop.pricing.price(new com.sack.rpgroll.traders.model.TraderVisit(trader("blacksmith"), null),
+                trade("blacksmith_pickaxe"), new com.sack.rpgroll.traders.pricing.Customer(Screen.ANA, 0, null)).orElse(0);
+        assertTrue(asked <= screen.shop.settings.maxPrice(), "se recorta: " + asked);
+    }
 }

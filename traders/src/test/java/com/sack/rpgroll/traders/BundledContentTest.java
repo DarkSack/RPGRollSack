@@ -30,9 +30,11 @@ import com.sack.rpgroll.traders.registry.FactionParser;
 import com.sack.rpgroll.traders.registry.ReputationSettings;
 import com.sack.rpgroll.traders.registry.TradeParser;
 import com.sack.rpgroll.traders.registry.TraderParser;
+import net.kyori.adventure.key.Key;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
 import java.util.UUID;
@@ -208,6 +210,45 @@ class BundledContentTest {
         assertTrue(compared >= 3, "solo se compararon " + compared);
     }
 
+    /** Una skin sin su PNG se vería morada y negra. */
+    @Test
+    void everySkinIsDrawn() throws Exception {
+        Set<String> named = new HashSet<>();
+        for (Path p : files("traders")) {
+            TraderDef t = new TraderParser().parse(yaml(p));
+            Stream.concat(Stream.of(t.body(), t.fallbackBody()), t.biomeBodies().values().stream())
+                    .filter(b -> b.kind() == BodyDef.Kind.SKIN && !p.getFileName().toString().startsWith("_"))
+                    .forEach(b -> named.add(b.value()));
+        }
+        assertTrue(named.contains("herrera"), named.toString());
+        Set<String> written = new HashSet<>();
+        for (Path p : files("models/skins")) {
+            String name = p.getFileName().toString().replace(".yml", "");
+            if (name.startsWith("_")) {
+                continue;
+            }
+            written.add(name);
+            Key texture = Key.key(yaml(p).getString("texture"));
+            var image = ImageIO.read(RESOURCES.resolve("resourcepack/assets/" + texture.namespace() + "/textures/"
+                    + texture.value() + ".png").toFile());
+            assertEquals("64x64", image.getWidth() + "x" + image.getHeight(), name);
+        }
+        assertEquals(named, written);
+    }
+
+    /** En el catálogo se les distingue de un vistazo. El tendero de los puestos no sale en él. */
+    @Test
+    void everyTraderHasItsOwnIcon() throws Exception {
+        Set<ItemRef> icons = new HashSet<>();
+        for (Path p : files("traders")) {
+            TraderDef t = new TraderParser().parse(yaml(p));
+            if (!t.id().equals("player_stand")) {
+                assertTrue(t.icon() != null, t.id());
+                assertTrue(icons.add(t.icon()), t.id() + " repite " + t.icon());
+            }
+        }
+    }
+
     @Test
     void theGoblinKeepsItsGemsForAcquaintances() {
         TradeDef gems = new Shop().registry.trade("cave_goblin_gems").orElseThrow();
@@ -220,7 +261,8 @@ class BundledContentTest {
     void theReferencesShowReputation() throws Exception {
         TradeDef trade = new TradeParser().parse(yaml(RESOURCES.resolve("trades/_reference_full.yml")));
         assertEquals(new Requirement("neutral", "known", "mi.permiso",
-                ItemRef.parse("traders:sello_gremio")), trade.requires());
+                ItemRef.parse("traders:sello_gremio"), Set.of("autumn", "winter")), trade.requires());
+        assertEquals("RPGRoll-Items", trade.plugin());
         assertEquals(Map.of("blacksmith", -2.0), trade.reputation());
         assertEquals(new SpawnConditions.FactionNeed("gremio_subterraneo", "known"), new TraderParser()
                 .parse(yaml(RESOURCES.resolve("traders/_reference_full.yml"))).spawn().conditions().factionNeed());

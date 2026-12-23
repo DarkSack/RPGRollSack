@@ -63,7 +63,7 @@ public final class TradersCommand implements CommandExecutor, TabCompleter {
     }
 
     private static final List<String> PLAYER = List.of("menu", "reputation", "contracts", "history", "catalog");
-    private static final List<String> ADMIN = List.of("open", "board", "spawn", "despawn", "restock", "audit",
+    static final List<String> ADMIN = List.of("open", "board", "spawn", "despawn", "restock", "audit",
             "setreputation", "event", "admin", "create", "edit", "remove", "reload");
 
     private static final double DESPAWN_RADIUS = 5;

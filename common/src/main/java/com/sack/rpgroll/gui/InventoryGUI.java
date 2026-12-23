@@ -6,6 +6,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 
 /**
@@ -63,10 +64,17 @@ public abstract class InventoryGUI {
         this.selectionMade = true;
     }
 
+    /**
+     * Pinta el menú y se lo muestra al jugador. Si ya lo tiene delante solo se repinta: abrir otra vez el mismo
+     * inventario lo cierra antes, y ese cierre haría que GUIListener diera de baja el menú con el jugador dentro.
+     */
     public void open() {
         build();
         GUIListener.registerGUI(player, this);
-        player.openInventory(inventory);
+        InventoryView open = player.getOpenInventory();
+        if (open == null || !inventory.equals(open.getTopInventory())) {
+            player.openInventory(inventory);
+        }
     }
 
     /**

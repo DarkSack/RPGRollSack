@@ -64,6 +64,10 @@ public final class ItemMatcher {
         if (isEmpty(stack)) {
             return Optional.empty();
         }
+        Optional<ItemRef> variant = VanillaVariants.ref(stack);
+        if (variant.isPresent()) {
+            return variant;
+        }
         if (PaymentItems.isPlain(stack)) {
             return Optional.of(vanilla(stack.getType()));
         }

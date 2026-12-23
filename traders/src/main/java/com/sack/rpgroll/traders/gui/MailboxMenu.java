@@ -49,7 +49,7 @@ public final class MailboxMenu extends InventoryGUI {
         List<ItemStack> items = s.stacks(r.items());
         Component name = s.lang().component("mailbox.entry", "reason", r.reason() == null ? "" : r.reason());
         List<Component> lore = new ArrayList<>();
-        items.stream().limit(LINES).forEach(i -> lore.add(MenuIcons.line(s, i)));
+        items.stream().limit(LINES).forEach(i -> lore.add(MenuIcons.line(s, i, i.getAmount())));
         if (items.size() > LINES) {
             lore.add(s.lang().component("mailbox.more", "count", items.size() - LINES));
         }

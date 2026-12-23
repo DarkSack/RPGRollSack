@@ -4,6 +4,7 @@ import com.sack.rpgroll.traders.block.PlacedBlocks;
 import com.sack.rpgroll.traders.contract.BoardDef;
 import com.sack.rpgroll.traders.gui.BoardMenu;
 import com.sack.rpgroll.traders.gui.StallMenu;
+import com.sack.rpgroll.traders.gui.TradersMenus;
 import com.sack.rpgroll.traders.gui.TradersServices;
 import com.sack.rpgroll.traders.item.OwnItemDef;
 import com.sack.rpgroll.traders.item.OwnItems;
@@ -30,6 +31,7 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
@@ -181,6 +183,16 @@ public final class BlockListener implements Listener {
         if (from != null && (stalls.at(from).isPresent() || stalls.ofChest(from).isPresent())
                 || to != null && stalls.at(to).isPresent()) {
             event.setCancelled(true);
+        }
+    }
+
+    /** El cofre se abre como el barril que es: el fondo dibujado va en el título. */
+    @EventHandler(ignoreCancelled = true)
+    public void onOpen(InventoryOpenEvent event) {
+        Block b = block(event.getInventory());
+        if (b != null && event.getPlayer() instanceof Player player) {
+            at(b).filter(d -> d.kind() == OwnKind.CHEST).flatMap(d -> TradersMenus.chestTitle(player, s, d.name()))
+                    .ifPresent(event::titleOverride);
         }
     }
 

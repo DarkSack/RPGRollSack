@@ -23,6 +23,9 @@ import com.sack.rpgroll.traders.item.OwnItems;
 import com.sack.rpgroll.traders.listener.BlockListener;
 import com.sack.rpgroll.traders.stall.Stall;
 import com.sack.rpgroll.traders.stall.StallService;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -40,11 +43,13 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,7 +66,7 @@ class BlockListenerTest {
               campamento: { kind: CAMP, material: CAMPFIRE }
               moneda: { kind: PLAIN, material: GOLD_BLOCK }
               puesto: { kind: POST, material: BARREL }
-              cofre: { kind: CHEST, material: BARREL }
+              cofre: { kind: CHEST, material: BARREL, name: "&6Cofre comercial" }
             """;
 
     final Screen screen = new Screen(BoardMenuTest.YAML);
@@ -365,6 +370,46 @@ class BlockListenerTest {
         when(screen.player.hasPermission("rpgtraders.admin.stalls")).thenReturn(true);
         verify(use(block, null, EquipmentSlot.HAND), never()).setCancelled(true);
         verify(tryToBreak(), never()).setCancelled(true);
+    }
+
+    /** Abre el inventario de ese bloque, o el de un plugin si es null. */
+    InventoryOpenEvent open(Block b) {
+        Inventory inside = mock(Inventory.class);
+        Location at = b == null ? null : new Location(chunks.world, b.getX(), 64, 0);
+        when(inside.getLocation()).thenReturn(at);
+        when(chunks.world.getBlockAt(any(Location.class))).thenAnswer(i ->
+                i.<Location>getArgument(0).getBlockX() == 0 ? block : plain);
+        InventoryOpenEvent e = mock(InventoryOpenEvent.class);
+        when(e.getInventory()).thenReturn(inside);
+        when(e.getPlayer()).thenReturn(screen.player);
+        listener.onOpen(e);
+        return e;
+    }
+
+    /** Sigue siendo su barril, con sus tolvas: solo cambia el título, que lleva el dibujo. */
+    @Test
+    void aChestIsDrawnOnlyForThoseWhoSeeTheMenus() {
+        chest(Screen.ANA);
+        try {
+            when(screen.player.hasResourcePack()).thenReturn(true);
+            TradersMenus.register("", true);
+            verify(open(block), never()).titleOverride(any());
+
+            TradersMenus.register("auto", true);
+            ArgumentCaptor<Component> title = ArgumentCaptor.forClass(Component.class);
+            verify(open(block)).titleOverride(title.capture());
+            assertEquals(Key.key("rpgroll_traders", "menus/stall_chest"), title.getValue().children().getFirst().font());
+            assertTrue(PlainTextComponentSerializer.plainText().serialize(title.getValue()).contains("stall.title [name, Cofre comercial]"));
+            verify(open(plain), never()).titleOverride(any());
+            verify(open(null), never()).titleOverride(any());
+
+            when(screen.player.hasResourcePack()).thenReturn(false);
+            verify(open(block), never()).titleOverride(any());
+            TradersMenus.register("otro:menus", true); // el del servidor lo tienen todos
+            verify(open(block)).titleOverride(any());
+        } finally {
+            TradersMenus.register("", false);
+        }
     }
 
     @Test

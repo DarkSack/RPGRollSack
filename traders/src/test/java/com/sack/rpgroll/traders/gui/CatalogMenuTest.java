@@ -44,6 +44,31 @@ class CatalogMenuTest {
         assertShows(screen.at(0), "Goblin de veta", "shop.reputation [level, ", "catalog.click");
         assertShows(screen.at(1), "Granjero de surco");
         assertFalse(screen.shown.containsKey(2), screen.shown.toString());
+        assertShows(screen.at(0), "RAW_IRON");
+        assertShows(screen.at(1), "WHEAT");
+    }
+
+    static TraderDef withIcon(TraderDef t, String icon) {
+        return new TraderDef(t.id(), t.displayName(), t.category(), t.faction(), t.level(), t.stock(), t.tradeIds(),
+                t.rotation(), t.dialogue(), t.body(), t.fallbackBody(), t.spawn(), t.board(), t.talk(), t.biomeBodies(),
+                t.enabled(), icon == null ? null : ItemRef.parse(icon));
+    }
+
+    /** Su icono en el catálogo, el editor y el comparador; sin él, o si no existe, su primer producto. */
+    @Test
+    void itsOwnIcon() {
+        for (String[] each : new String[][]{{"anvil", "ANVIL"}, {null, "WHEAT"}, {"mueble:no_existe", "WHEAT"}}) {
+            screen.shop.put(withIcon(trader("farmer"), each[0]));
+            visit("farmer");
+            catalog();
+            assertShows(screen.at(0), each[1] + "|");
+            screen.open(() -> new AdminMenu(screen.player, screen.services, 0));
+            assertTrue(screen.shown.values().stream().anyMatch(i -> i.startsWith(each[1] + "|") && i.contains("[id, farmer]")),
+                    screen.shown.toString());
+            screen.open(() -> new CompareMenu(screen.player, screen.services, ItemRef.parse("wheat"), Direction.BUY_FROM_PLAYER,
+                    null, () -> { }));
+            assertShows(screen.at(0), each[1] + "|");
+        }
     }
 
     @Test

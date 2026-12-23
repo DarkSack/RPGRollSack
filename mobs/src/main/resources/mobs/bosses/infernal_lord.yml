@@ -1,0 +1,192 @@
+# Jefe de altar (encounters/infernal_lord.yml). Pensado para uno con diamante encantado.
+# Qué hace cada clave de attacks: docs/mobs/crear-criaturas.md, «Un jefe».
+
+id: infernal_lord
+category: WORLD_BOSS
+display-name: "&cSeñor infernal"
+name-color: "#E8641A"
+level: 60
+rarity: legendary
+tags: [boss, demon, fire]
+description: "Las lágrimas de un ghast son lo único que ha hecho levantarse al Señor infernal."
+base-entity-type: HUSK
+
+model:
+  scale: 1.6
+  model-engine-id: rpgroll_infernal_lord
+  equipment:            # solo se ve sin FreeMinecraftModels
+    head: MAGMA_BLOCK
+
+stats:
+  health: 1000
+  damage: 11
+  armor: 14
+  speed: 26
+  knockback_resistance: 100
+
+weaknesses:
+  - type: ELEMENT
+    key: ice
+    extra-damage-percent: 25
+
+ai:
+  goals: [ATTACK_PLAYERS]
+  aggro-range: 36
+  flee-health-percent: 0
+  move-speed: 1.05
+  melee-cooldown: 3s
+
+attacks:
+  every: 3.4s
+  list:
+    fire_lance:         # línea larga y estrecha: hazte a un lado
+      weight: 11
+      cooldown: 6s
+      range: 0-18
+      when: {far: 2, still: 2, healing: 2.5, unreachable: 0}
+      then: leap
+      shape: LINE
+      size: 18
+      width: 2.4
+      warn: 1.3s
+      particle: FLAME
+      sound: entity.blaze.ambient
+      animation: fire_lance
+      hit:
+        - {type: DAMAGE, amount: 28}
+        - {type: FIRE, ticks: 60}
+      end:
+        - {type: SOUND, sound: ENTITY_BLAZE_SHOOT, volume: 1.5, pitch: 0.6}
+    ember_rain:         # una brasa bajo cada uno y otras sueltas: busca el hueco
+      weight: 11
+      cooldown: 9s
+      range: 0-24
+      when: {far: 1.5, crowd: 1.6, unreachable: 4}
+      then: shockwave
+      shape: MARKS
+      size: 2.2
+      max-marks: 8
+      scatter: 6
+      warn: 1.6s
+      particle: FLAME
+      sound: item.firecharge.use
+      animation: ember_rain
+      hit:
+        - {type: DAMAGE, amount: 24}
+        - {type: FIRE, ticks: 60}
+      end:
+        - {type: SOUND, sound: ENTITY_GENERIC_EXPLODE, volume: 1.2, pitch: 1.3}
+    shockwave:          # anillo: pegado a él no te alcanza
+      weight: 10
+      cooldown: 7s
+      range: 0-8
+      when: {crowd: 2, close: 1.6, behind: 1.6, shield: 1.5}
+      then: fire_lance
+      shape: RING
+      size: 8
+      inner: 2.6
+      warn: 1.4s
+      particle: LAVA
+      sound: entity.ravager.roar
+      animation: shockwave
+      hit:
+        - {type: DAMAGE, amount: 26}
+        - {type: PUSH, strength: 1.4}
+      end:
+        - {type: SOUND, sound: ENTITY_GENERIC_EXPLODE, volume: 1.5, pitch: 0.6}
+    leap:               # salta y cae donde estabas: sal del círculo
+      weight: 10
+      cooldown: 10s
+      range: 0-16
+      when: {far: 2.5, close: 0.6, healing: 2, unreachable: 2}
+      then: shockwave
+      shape: CIRCLE
+      at: TARGET
+      size: 4
+      warn: 1.2s
+      particle: FLAME
+      sound: entity.ender_dragon.flap
+      animation: leap
+      start:
+        - {type: LEAP, to: target, ticks: 22}
+      hit:
+        - {type: DAMAGE, amount: 28}
+        - {type: PUSH, strength: 1.3}
+      end:
+        - {type: SOUND, sound: ENTITY_GENERIC_EXPLODE, volume: 1.5, pitch: 0.7}
+        - {type: PARTICLE, particle: LAVA, count: 40}
+    ember_storm:        # solo en la segunda fase: la misma lluvia, el doble de espesa
+      weight: 0
+      cooldown: 12s
+      range: 0-24
+      when: {crowd: 1.6, unreachable: 4}
+      shape: MARKS
+      size: 2.2
+      max-marks: 8
+      scatter: 14
+      warn: 1.6s
+      particle: FLAME
+      sound: item.firecharge.use
+      animation: ember_rain
+      hit:
+        - {type: DAMAGE, amount: 24}
+        - {type: FIRE, ticks: 80}
+      end:
+        - {type: SOUND, sound: ENTITY_GENERIC_EXPLODE, volume: 1.5, pitch: 1.1}
+    fire_trail:         # solo en la segunda fase: un reguero ancho hasta ti. No quema bloques
+      weight: 0
+      cooldown: 9s
+      range: 0-14
+      when: {still: 2, unreachable: 0}
+      shape: LINE
+      size: 14
+      width: 4.5
+      warn: 1.3s
+      particle: LAVA
+      sound: block.lava.extinguish
+      animation: fire_lance
+      hit:
+        - {type: DAMAGE, amount: 20}
+        - {type: FIRE, ticks: 120}
+      end:
+        - {type: SOUND, sound: ENTITY_BLAZE_SHOOT, volume: 1.5, pitch: 0.5}
+
+phases:
+  - id: unleashed
+    health-threshold-percent: 50
+    invulnerable: 1.5s
+    attacks: {every: 2.4s, ember_rain: 0, ember_storm: 13, fire_trail: 10}
+    combo: 0.4
+    stat-multipliers: {speed: 1.15}
+    bossbar-color: YELLOW
+    bossbar-title: "&6Señor infernal &7(furioso)"
+    dialogue: "&c«Ahora sí. &6¡ARDE!»"
+    particle: LAVA
+
+triggers:
+  SPAWN:                # su cuerpo de base no es del Nether
+    - {type: POTION, apply-to: self, effect: FIRE_RESISTANCE, duration: -1, amplifier: 0}
+    - {type: SOUND, sound: ENTITY_WARDEN_EMERGE, volume: 1.5, pitch: 0.7}
+  DEATH:
+    - {type: SOUND, sound: ENTITY_RAVAGER_DEATH, volume: 1.5, pitch: 0.5}
+    - {type: PARTICLE, particle: LAVA, count: 60}
+
+loot:
+  - {type: ITEM, reference: DIAMOND, amount-min: 4, amount-max: 8, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: NETHERITE_SCRAP, amount-min: 1, amount-max: 3, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: NETHERITE_UPGRADE_SMITHING_TEMPLATE, amount-min: 1, amount-max: 1, chance: 10, scope: PER_PLAYER}
+  - {type: EXPERIENCE, amount-min: 500, amount-max: 700, chance: 100, scope: PER_PLAYER}
+
+bossbar:
+  enabled: true
+  color: RED
+  style: NOTCHED_10
+  title: "&cSeñor infernal"
+
+dialogues:
+  - {trigger: SPAWN, text: "&c«¿Lágrimas? &6Yo te daré motivos para llorar.»"}
+  - {trigger: SPAWN, text: "&c«Hacía siglos que nadie era tan imprudente.»"}
+  - {trigger: DEATH, text: "&c«El fuego... &6no se apaga. Solo espera.»"}
+
+spawn-rules:
+  natural-spawn: false

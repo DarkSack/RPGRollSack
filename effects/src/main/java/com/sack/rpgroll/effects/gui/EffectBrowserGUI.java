@@ -32,13 +32,14 @@ public class EffectBrowserGUI extends InventoryGUI {
 
     private static final int DESCRIPTION_WIDTH = 38;
 
-    private static final int SIZE = 54;
-    private static final int LIST_SLOTS = 45;
+    static final String ID = "browser";
+    static final int SIZE = 54;
+    static final int LIST_SLOTS = 45;
 
-    private static final int SEARCH_SLOT = 45;
-    private static final int FILTER_SLOT = 46;
-    private static final int NEW_SLOT = 49;
-    private static final int BACK_SLOT = 53;
+    static final int SEARCH_SLOT = 45;
+    static final int FILTER_SLOT = 46;
+    static final int NEW_SLOT = 49;
+    static final int BACK_SLOT = 53;
 
     private final EffectManager effectManager;
     private final EffectTracker tracker;
@@ -47,16 +48,16 @@ public class EffectBrowserGUI extends InventoryGUI {
 
     private String searchQuery = "";
     private EffectCategory filterCategory;
-    private List<EffectDefinition> filtered;
+    private List<EffectDefinition> filtered = List.of();
 
     public EffectBrowserGUI(Player player, EffectManager effectManager, EffectTracker tracker,
             ChatPromptManager chatPromptManager) {
-        super(player, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.browser.title"), NamedTextColor.GOLD), SIZE);
+        super(player, EffectsMenus.title(ID, ComponentUtils.parseWithDefault(
+                chatPromptManager.lang().raw("gui.browser.title"), NamedTextColor.GOLD)), SIZE);
         this.effectManager = effectManager;
         this.tracker = tracker;
         this.chatPromptManager = chatPromptManager;
         this.lang = chatPromptManager.lang();
-        recomputeFiltered();
     }
 
     private void recomputeFiltered() {
@@ -72,10 +73,11 @@ public class EffectBrowserGUI extends InventoryGUI {
     @Override
     public void build() {
 
+        recomputeFiltered();
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, EffectsMenus.filler());
         }
 
         for (int i = 0; i < filtered.size() && i < LIST_SLOTS; i++) {
@@ -108,25 +110,25 @@ public class EffectBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(SEARCH_SLOT, new ItemBuilder(Material.COMPASS)
+        setItem(SEARCH_SLOT, EffectsMenus.button(new ItemBuilder(Material.COMPASS)
                 .setName(lang.component("gui.browser.search_label", "text",
                         searchQuery.isBlank() ? lang.raw("gui.browser.search_none") : searchQuery))
                 .setLore(lang.component("gui.browser.search_hint"),
                         lang.component("gui.browser.clear_hint"))
-                .build());
+                .build()));
 
-        setItem(FILTER_SLOT, new ItemBuilder(Material.HOPPER)
+        setItem(FILTER_SLOT, EffectsMenus.button(new ItemBuilder(Material.HOPPER)
                 .setName(lang.component("gui.browser.filter_label", "text",
                         filterCategory == null ? lang.raw("gui.browser.filter_all")
                                 : lang.raw("gui.category." + filterCategory.name())))
                 .setLore(lang.component("gui.common.click_cycle"))
-                .build());
+                .build()));
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, EffectsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.browser.create_new"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.close_button")));
+        setItem(BACK_SLOT, EffectsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.close_button"))));
     }
 
     /** Parte la descripción en líneas cortas para el lore (sin esto sale una sola línea kilométrica). */
@@ -182,7 +184,7 @@ public class EffectBrowserGUI extends InventoryGUI {
             if (event.isShiftClick()) {
                 promptDuplicate(effect);
             } else {
-                new EffectEditorHubGUI(player, effect, effectManager, tracker, chatPromptManager, this::reopen)
+                new EffectEditorHubGUI(player, effect, effectManager, tracker, chatPromptManager, this::open)
                         .open();
             }
 
@@ -192,7 +194,7 @@ public class EffectBrowserGUI extends InventoryGUI {
         if (slot == SEARCH_SLOT) {
             if (event.isRightClick()) {
                 searchQuery = "";
-                reopen();
+                build();
             } else {
                 promptSearch();
             }
@@ -225,13 +227,13 @@ public class EffectBrowserGUI extends InventoryGUI {
             filterCategory = next >= categories.length ? null : categories[next];
         }
 
-        reopen();
+        // Sin reabrir: GUIListener daría de baja el menú y sus clics no se cancelarían.
+        build();
     }
 
     private void promptSearch() {
         chatPromptManager.promptKey(player, "gui.browser.prompt_search", value -> {
             searchQuery = value.trim().toLowerCase(Locale.ROOT);
-            reopen();
         });
     }
 
@@ -242,7 +244,6 @@ public class EffectBrowserGUI extends InventoryGUI {
 
             if (effectManager.exists(id)) {
                 lang.send(player, "gui.common.id_exists");
-                reopen();
                 return;
             }
 
@@ -252,7 +253,6 @@ public class EffectBrowserGUI extends InventoryGUI {
                     com.sack.rpgroll.effects.core.EffectStackingMode.NONE, 1, null, List.of());
 
             effectManager.save(effect);
-            reopen();
         });
     }
 
@@ -263,7 +263,6 @@ public class EffectBrowserGUI extends InventoryGUI {
 
             if (effectManager.exists(id)) {
                 lang.send(player, "gui.common.id_exists");
-                reopen();
                 return;
             }
 
@@ -275,13 +274,7 @@ public class EffectBrowserGUI extends InventoryGUI {
 
             effectManager.save(copy);
             lang.send(player, "gui.browser.duplicate_success", "id", id);
-            reopen();
         }, "id", original.id());
-    }
-
-    private void reopen() {
-        recomputeFiltered();
-        open();
     }
 
 }

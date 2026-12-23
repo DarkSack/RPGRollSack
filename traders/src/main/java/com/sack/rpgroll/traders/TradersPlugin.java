@@ -62,6 +62,7 @@ import com.sack.rpgroll.traders.item.NexoBridge;
 import com.sack.rpgroll.traders.item.OraxenBridge;
 import com.sack.rpgroll.traders.item.OwnItems;
 import com.sack.rpgroll.traders.item.PlayerTradeInventory;
+import com.sack.rpgroll.traders.item.VanillaVariants;
 import com.sack.rpgroll.traders.listener.BlockListener;
 import com.sack.rpgroll.traders.listener.ContractQuestListener;
 import com.sack.rpgroll.traders.listener.CraftingGoalListener;
@@ -217,12 +218,13 @@ public final class TradersPlugin extends JavaPlugin {
         own = new OwnItems(() -> ownItems, lang, id -> menusServed
                 && getResource("resourcepack/assets/rpgroll_traders/items/" + id + ".json") != null);
         Things.give(this, OwnItems.TYPE, own::ids, own::create);
+        VanillaVariants.all().forEach(v -> Things.register(this, v));
         externalItems();
         ItemFactory items = new ItemFactory();
         ItemCodec codec = new ItemCodec();
         ItemMatcher matcher = new ItemMatcher(items);
         QuoteBook quotes = new QuoteBook(clock, Duration.ofSeconds(Math.max(5, config.getInt("quote-ttl-seconds", 30))));
-        registry = new TraderRegistry(this, yaml, getLogger());
+        registry = new TraderRegistry(this, yaml, integrations::on, getLogger());
         DemandService demand = new DemandService(store, clock, () -> economy);
         demand.load();
         prices = new PriceSources(demand);
@@ -250,7 +252,7 @@ public final class TradersPlugin extends JavaPlugin {
                 permitted, (id, item) -> {
                     Player player = getServer().getPlayer(id);
                     return player != null && new PlayerTradeInventory(player, matcher).count(item) > 0;
-                }, getLogger());
+                }, (visit, at) -> spawns.attends(visit, at), moments, getLogger());
         transactions = new TradeTransactionService(store, stock, engine, pricing, standing, quotes, currency,
                 items, codec, clock, Math.max(0, config.getDouble("quote-tolerance", 0.02)));
         int closed = new Reconciler(store, transactions.mailbox(), clock).reconcile();
@@ -305,6 +307,9 @@ public final class TradersPlugin extends JavaPlugin {
             if (integrations.on("RPGRoll-Ascension")) {
                 standing.link(FactionLink.orNone(() -> AscensionLink.of(
                         getServer().getPluginManager().getPlugin("RPGRoll-Ascension")), getLogger()::warning));
+            }
+            if (registry.pluginsChanged()) {
+                registry.reload(); // alguno que pide un intercambio arrancó después que Traders
             }
             warnLinks();
             ready = true;
@@ -506,7 +511,8 @@ public final class TradersPlugin extends JavaPlugin {
         Map<BodyDef.Kind, Body> kinds = new EnumMap<>(BodyDef.Kind.class);
         kinds.put(BodyDef.Kind.VILLAGER, new VillagerBody());
         kinds.put(BodyDef.Kind.WANDERING, VillagerBody.WANDERING);
-        kinds.put(BodyDef.Kind.SKIN, new SkinBody(new File(getDataFolder(), "models/skins").toPath()));
+        kinds.put(BodyDef.Kind.SKIN, new SkinBody(new File(getDataFolder(), "models/skins").toPath(), () -> menusServed,
+                getLogger()));
         if (integrations.on("RPGRoll-Mobs")) {
             kinds.put(BodyDef.Kind.MOBS, MobsBody.create(getServer().getPluginManager().getPlugin("RPGRoll-Mobs"),
                     new File(getDataFolder(), "bodies").toPath(), getLogger()));

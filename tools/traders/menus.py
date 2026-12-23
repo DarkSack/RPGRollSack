@@ -53,6 +53,8 @@ MENUS = {
     'stall': ('caravana', 6, list(range(36)), {49: 'cerrar'}, []),
     'stall_buy': ('caravana', 3, [], {10: 'uno', 11: 'ocho', 12: 'sesenta_y_cuatro', 15: 'si', 16: 'volver'}, [4]),
     'stall_owner': ('caravana', 6, list(range(36)), {47: 'escaparate', 49: 'cerrar', 51: 'recoger'}, []),
+    # El inventario del barril del cofre comercial: el dibujo va en su título.
+    'stall_chest': ('caravana', 3, list(range(27)), {}, []),
 }
 
 

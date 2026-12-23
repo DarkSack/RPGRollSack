@@ -1,0 +1,14 @@
+# Manada: dos atacan y los demás rodean, por turnos. Cada número está explicado en brute.yml.
+id: pack
+style: CHARGE
+senses:
+  hearing: 16
+target:
+  weak: 0.5
+move:
+  speed: 1.05
+  circle: 4.5
+group:
+  alert: 24
+  attackers: 2
+  turn: 3s

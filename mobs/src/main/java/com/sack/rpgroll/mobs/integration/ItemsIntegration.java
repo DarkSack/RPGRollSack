@@ -52,6 +52,13 @@ public final class ItemsIntegration {
         return resolveFromItems(reference, 1).orElseGet(() -> resolveFromMaterial(reference, 1));
     }
 
+    /** Id de RPGRoll-Items de ese ítem; vacío si es vanilla o no está instalado. */
+    public static Optional<String> idOf(ItemStack item) {
+        return isAvailable()
+                ? ((ItemsPlugin) Bukkit.getPluginManager().getPlugin("RPGRoll-Items")).getInstanceService().getId(item)
+                : Optional.empty();
+    }
+
     private static Optional<ItemStack> resolveFromItems(String reference, int amount) {
 
         if (!isAvailable()) {

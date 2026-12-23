@@ -18,6 +18,8 @@ public final class FakeInventory implements TradeInventory {
 
     public final Map<String, Integer> counts = new TreeMap<>();
     public boolean full;
+    /** Cuántas unidades caben. */
+    public int room = Integer.MAX_VALUE;
     /** Solo cabe algo si antes sale algo. */
     public boolean fitsOnlyInFreed;
     public RuntimeException failOnGive;
@@ -43,7 +45,7 @@ public final class FakeInventory implements TradeInventory {
 
     @Override
     public boolean canFit(List<ItemStack> toAdd, List<ItemStackDef> freedBy) {
-        return !full && (!fitsOnlyInFreed || !freedBy.isEmpty());
+        return !full && toAdd.stream().mapToInt(ItemStack::getAmount).sum() <= room && (!fitsOnlyInFreed || !freedBy.isEmpty());
     }
 
     @Override

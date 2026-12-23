@@ -51,6 +51,16 @@ class UnlockedMenuTest {
         assertFalse(screen.at(0).contains("shop.needs_reputation"), screen.at(0));
     }
 
+    @Test
+    void theSeasonIsNamed() {
+        requires("farmer_wheat", TradeKind.REPEATABLE, new Requirement(null, null, null, null, java.util.Set.of("winter", "nevada")));
+        open();
+        assertShows(screen.at(0), "GRAY_DYE", "shop.needs_season [season, ");
+        screen.shop.season = java.util.Optional.of("winter");
+        open();
+        assertShows(screen.at(0), "WHEAT", "unlocked.open");
+    }
+
     /** Los de la rotación también, aunque hoy no toquen. */
     @Test
     void theWholeRotationCounts() {

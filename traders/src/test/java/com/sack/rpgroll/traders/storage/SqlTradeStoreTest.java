@@ -59,6 +59,17 @@ class SqlTradeStoreTest {
         assertEquals(1002, r.updatedAt());
         assertArrayEquals(new byte[]{1, 2}, r.taken());
         assertEquals(1, store.history(player, 10).join().size());
+        assertEquals(1, r.times());
+    }
+
+    @Test
+    void theJournalKeepsHowManyTimes() {
+        JournalRow r = new JournalRow(UUID.randomUUID(), player, "farmer", "bread", JournalState.PENDING, new byte[0],
+                new byte[0], null, 160, 64, 1, 1);
+        store.saveJournal(r);
+        store.saveJournal(r.withTaken(new byte[]{1}, 2).withState(JournalState.COMMITTED, 3));
+        store.flush();
+        assertEquals(64, store.journal(r.tx()).join().orElseThrow().times());
     }
 
     @Test
@@ -90,8 +101,11 @@ class SqlTradeStoreTest {
             store.saveJournal(new JournalRow(UUID.randomUUID(), player, (String) r[0], (String) r[1], (JournalState) r[2],
                     new byte[0], new byte[0], (String) r[3], (double) r[4], (long) r[5], (long) r[5]));
         }
+        store.saveJournal(new JournalRow(UUID.randomUUID(), player, "farmer", "bread", JournalState.COMMITTED, new byte[0],
+                new byte[0], "oro", 160, 64, 2000, 2000));
         store.flush();
         assertEquals(Set.of(new TradeTotal("farmer", "wheat", "oro", 2, 0, 7.5),
+                new TradeTotal("farmer", "bread", "oro", 64, 160, 0),
                 new TradeTotal("farmer", "wheat", "gemas", 1, 0, 1),
                 new TradeTotal("blacksmith", "wheat", "oro", 1, 10, 0),
                 new TradeTotal("farmer", "swap", null, 1, 0, 0)), Set.copyOf(store.totals(2000).join()));

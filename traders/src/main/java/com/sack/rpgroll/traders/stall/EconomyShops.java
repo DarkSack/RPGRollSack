@@ -5,6 +5,10 @@ import com.sack.rpgroll.economy.currency.CurrencyManager;
 import com.sack.rpgroll.economy.shop.PlayerShop;
 import com.sack.rpgroll.economy.shop.ShopListing;
 import com.sack.rpgroll.economy.shop.ShopManager;
+import com.sack.rpgroll.util.ComponentUtils;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -17,6 +21,11 @@ import java.util.function.Supplier;
 
 /** {@link Shops} sobre RPGRoll-Economy. Solo se carga si el plugin está activo. */
 public final class EconomyShops implements Shops {
+
+    /** Va encima de la cabeza del comerciante, a la vista de todos. */
+    private static final int MAX_NAME = 40;
+    private static final LegacyComponentSerializer COLOURS = LegacyComponentSerializer.builder().character('&').hexColors()
+            .build();
 
     private final BooleanSupplier ready;
     private final Supplier<ShopManager> shops;
@@ -52,8 +61,16 @@ public final class EconomyShops implements Shops {
         return ready() ? shops.get().get(id) : Optional.empty();
     }
 
+    /** Lo escribe un jugador y se vuelve a leer como texto con formato: se quedan los colores, sin etiquetas y sin pasar de largo. */
+    private static String safe(String name) {
+        Component read = ComponentUtils.parse(name);
+        String plain = PlainTextComponentSerializer.plainText().serialize(read);
+        String text = plain.length() > MAX_NAME ? plain.substring(0, MAX_NAME) + "…" : COLOURS.serialize(read);
+        return text.replace('<', '‹').replace('>', '›').replace('\n', ' ');
+    }
+
     private static Shop view(PlayerShop s) {
-        return new Shop(s.id(), s.ownerId(), s.name(), s.isOpen(), s.listings().stream().map(l ->
+        return new Shop(s.id(), s.ownerId(), safe(s.name()), s.isOpen(), s.listings().stream().map(l ->
                 new Line(l, l.item(), l.displayName(), l.unitPrice(), l.isUnlimited() ? -1 : l.stock())).toList());
     }
 

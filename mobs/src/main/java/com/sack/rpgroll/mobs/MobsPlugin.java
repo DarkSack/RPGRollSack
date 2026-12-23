@@ -60,6 +60,12 @@ public class MobsPlugin extends JavaPlugin {
             com.sack.rpgroll.mobs.overhaul.variant.FaunaSettings.OFF;
     private com.sack.rpgroll.mobs.overhaul.difficulty.DifficultySettings difficultySettings;
     private com.sack.rpgroll.mobs.overhaul.elite.EliteRules eliteRules;
+    private com.sack.rpgroll.mobs.ai.AiManager aiProfiles;
+    private com.sack.rpgroll.mobs.ai.AiRules aiRules;
+    private com.sack.rpgroll.mobs.ai.AiService ai;
+    private com.sack.rpgroll.mobs.encounter.EncounterService encounters;
+    private com.sack.rpgroll.mobs.encounter.EncounterManager altars;
+    private com.sack.rpgroll.mobs.encounter.EncounterLimits encounterLimits;
     private volatile com.sack.rpgroll.mobs.size.RandomSizeSettings randomSize =
             com.sack.rpgroll.mobs.size.RandomSizeSettings.disabled();
 
@@ -92,6 +98,11 @@ public class MobsPlugin extends JavaPlugin {
         }
 
 
+        if (!com.sack.rpgroll.licensing.LibVersion.atLeast(this, "1.1.16")) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+
         boolean configExisted = new java.io.File(getDataFolder(), "config.yml").exists();
         saveDefaultConfig();
         // Actualizar no cambia de golpe un servidor en marcha: sin la clave, false.
@@ -113,6 +124,8 @@ public class MobsPlugin extends JavaPlugin {
         langManager.reload(getConfig().getString("language", "es"));
         com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.mobs.gui.MobMenus.MODULE,
                 com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        com.sack.rpgroll.mobs.gui.MobMenus.registerAltars(getConfig().getString("menus.altars-pack", "auto"),
+                ModuleAssetSync.registerEmbeddedPack(this));
 
         // Lo que traiga el jar a cada carpeta de contenido; models/ ya se copió en onLoad.
         List<String> folders = com.sack.rpgroll.mobs.overhaul.ContentPack.FOLDERS.stream()
@@ -147,6 +160,7 @@ public class MobsPlugin extends JavaPlugin {
 
         MobCombatListener combatListener = new MobCombatListener(engine, instanceService, mobManager, this);
         getServer().getPluginManager().registerEvents(combatListener, this);
+        getServer().getPluginManager().registerEvents(new com.sack.rpgroll.mobs.listener.ModeledHitListener(), this);
 
         NaturalSpawnListener spawnListener = new NaturalSpawnListener(mobManager, engine, regionManager);
         getServer().getPluginManager().registerEvents(spawnListener, this);
@@ -178,14 +192,17 @@ public class MobsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(
                 new com.sack.rpgroll.mobs.size.RandomSizeListener(this, () -> randomSize, this::keepsSize), this);
 
-        MobAITask aiTask = new MobAITask(engine, instanceService, regionManager, mobManager);
+        MobAITask aiTask = new MobAITask(engine, instanceService, regionManager, mobManager,
+                new com.sack.rpgroll.mobs.attack.AttackRunner(actionRegistry,
+                        (task, delay) -> getServer().getScheduler().runTaskLater(this, task, delay),
+                        System::currentTimeMillis, Math::random));
         getServer().getScheduler().runTaskTimer(this, aiTask, AI_TICK_INTERVAL, AI_TICK_INTERVAL);
 
         MobAdminCommand adminCommand = new MobAdminCommand(mobManager, engine, statRegistry, chatPromptManager, this);
         registerCommand("mobadmin", adminCommand);
 
         if (getConfig().getBoolean("overhaul.enabled", true)) {
-            enableOverhaul(bestiary, adminCommand);
+            enableOverhaul(bestiary, adminCommand, aiTask);
         }
 
         registerPlaceholders();
@@ -201,7 +218,8 @@ public class MobsPlugin extends JavaPlugin {
     // ============ Vanilla Overhaul ============
 
     /** Monta variantes, habilidades, botín, reglas extra, rasgos y ticker. Con overhaul.enabled: false no se llama. */
-    private void enableOverhaul(com.sack.rpgroll.mobs.bestiary.Bestiary bestiary, MobAdminCommand adminCommand) {
+    private void enableOverhaul(com.sack.rpgroll.mobs.bestiary.Bestiary bestiary, MobAdminCommand adminCommand,
+            MobAITask aiTask) {
 
         // saveResource(…, false) avisa con WARN si ya existe: solo la primera vez.
         for (String file : List.of("vanilla-entities.yml", "performance.yml", "difficulty.yml")) {
@@ -279,6 +297,33 @@ public class MobsPlugin extends JavaPlugin {
                 () -> eliteRules.limits());
         ticker.elites(eliteCombat);
 
+        var altars = new com.sack.rpgroll.mobs.encounter.EncounterManager(this);
+        altars.initialize();
+        var offerings = new com.sack.rpgroll.mobs.encounter.Offerings();
+        encounters = new com.sack.rpgroll.mobs.encounter.EncounterService(altars, engine, mobManager::get,
+                new com.sack.rpgroll.mobs.encounter.ArenaGround(protectedLand, actionRegistry), offerings,
+                new com.sack.rpgroll.mobs.encounter.BossCooldowns(System::currentTimeMillis), contextTags::regionIds,
+                at -> difficulty.enabled() ? difficulty.at(at).factor() : 1, () -> encounterLimits,
+                () -> getConfig().getBoolean("overhaul.bosses", false), () -> getServer().getOnlinePlayers(),
+                langManager, System::currentTimeMillis);
+        this.altars = altars;
+        engine.arena(encounters::playersOf);
+
+        aiProfiles = new com.sack.rpgroll.mobs.ai.AiManager(this);
+        aiProfiles.initialize();
+        ai = new com.sack.rpgroll.mobs.ai.AiService(aiProfiles, () -> aiRules,
+                () -> getConfig().getBoolean("overhaul.ai", false),
+                new com.sack.rpgroll.mobs.ai.AiService.Links(
+                        mob -> instanceService.getDefinitionId(mob).flatMap(mobManager::get),
+                        mob -> runtime.variantOf(mob).map(variant -> variant.rules().aiProfile()),
+                        mob -> runtime.variantOf(mob).isPresent() || !eliteRuntime.of(mob).isEmpty(),
+                        traits.hiding()::hidden,
+                        mob -> engine.getState(mob.getUniqueId())
+                                .filter(com.sack.rpgroll.mobs.engine.ActiveMobState::attacking).isPresent(),
+                        engine::arenaPlayers),
+                System::currentTimeMillis, Math::random);
+        aiTask.ai(ai);
+
         overhaul = new com.sack.rpgroll.mobs.overhaul.Overhaul(this, variants, behaviors, lootTables, extraSpawns,
                 () -> vanillaCatalog, applier, runtime, caps, contexts, contextTags, spawns, hooks, ticker, traits,
                 actionRegistry, difficulty, elites, eliteApplier, eliteRuntime, eliteCaps, () -> eliteRules,
@@ -299,6 +344,13 @@ public class MobsPlugin extends JavaPlugin {
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.OwnSounds(runtime), this);
         events.registerEvents(new com.sack.rpgroll.mobs.overhaul.behavior.OriginalCare(runtime), this);
         events.registerEvents(tempBlocks, this);
+        events.registerEvents(new com.sack.rpgroll.mobs.encounter.AltarListener(encounters, altars, offerings,
+                langManager), this);
+        events.registerEvents(new com.sack.rpgroll.mobs.encounter.EncounterListener(encounters), this);
+        getServer().getScheduler().runTaskTimer(this, encounters::tick, AI_TICK_INTERVAL, AI_TICK_INTERVAL);
+        events.registerEvents(ai, this);
+        getServer().getScheduler().runTaskTimer(this, ai, com.sack.rpgroll.mobs.ai.AiService.INTERVAL,
+                com.sack.rpgroll.mobs.ai.AiService.INTERVAL);
         // Después de las rarezas, que se registraron antes con la misma prioridad.
         events.registerEvents(difficulty, this);
         events.registerEvents(eliteSpawner, this);
@@ -337,12 +389,19 @@ public class MobsPlugin extends JavaPlugin {
         });
         bestiary.variants(variants::getAll, v -> com.sack.rpgroll.util.ComponentUtils.parse(hooks.displayName(v)));
 
-        adminCommand.overhaul(new com.sack.rpgroll.mobs.overhaul.command.OverhaulCommand(overhaul, langManager));
+        var altarsCommand = new com.sack.rpgroll.mobs.encounter.AltarsCommand(encounters, altars, offerings, langManager);
+        com.sack.rpgroll.common.command.BrigadierCommands.register(this, "altares",
+                "Los jefes que puedes llamar y cómo se hace su altar", List.of("altars"), altarsCommand, null, null);
+        adminCommand.encounters(altarsCommand);
+        adminCommand.ai(new com.sack.rpgroll.mobs.ai.AiCommand(ai, langManager));
+        adminCommand.overhaul(new com.sack.rpgroll.mobs.overhaul.command.OverhaulCommand(overhaul, langManager,
+                () -> java.util.stream.Stream.of(bossProblems(), aiProblems()).flatMap(List::stream).toList()));
         com.sack.rpgroll.mobs.overhaul.MobsOverhaul.install(overhaul);
 
         // Criaturas que ya estaban cargadas antes de registrar los oyentes (recarga en caliente).
         runtime.rescan();
         eliteRuntime.rescan();
+        ai.reload();
 
         getLogger().info("✔ Overhaul: " + variants.count() + " variante(s), " + behaviors.count()
                 + " comportamiento(s), " + lootTables.count() + " tabla(s) de botín, " + extraSpawns.count()
@@ -355,9 +414,10 @@ public class MobsPlugin extends JavaPlugin {
         vanillaCatalog = com.sack.rpgroll.mobs.overhaul.variant.VanillaEntityCatalog.parse(
                 org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
                         new java.io.File(getDataFolder(), "vanilla-entities.yml")));
-        overhaul.caps().settings(com.sack.rpgroll.mobs.overhaul.spawn.PerformanceSettings.from(
-                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
-                        new java.io.File(getDataFolder(), "performance.yml"))));
+        var performance = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                new java.io.File(getDataFolder(), "performance.yml"));
+        overhaul.caps().settings(com.sack.rpgroll.mobs.overhaul.spawn.PerformanceSettings.from(performance));
+        encounterLimits = com.sack.rpgroll.mobs.encounter.EncounterLimits.from(performance);
         overhaul.eliteCaps().settings(overhaul.caps().settings());
         if (getConfig().getBoolean("overhaul.elites", false) && !rarities.active()) {
             getLogger().warning("⚠ overhaul.elites está encendido, pero las rarezas (rarities) están apagadas: no saldrá ninguna élite.");
@@ -365,6 +425,9 @@ public class MobsPlugin extends JavaPlugin {
         difficultySettings = com.sack.rpgroll.mobs.overhaul.difficulty.DifficultySettings.from(
                 org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
                         new java.io.File(getDataFolder(), "difficulty.yml")));
+        aiRules = com.sack.rpgroll.mobs.ai.AiRules.from(
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                        new java.io.File(getDataFolder(), "ai/_rules.yml")));
         eliteRules = com.sack.rpgroll.mobs.overhaul.elite.EliteRules.from(
                 org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
                         new java.io.File(getDataFolder(), "elites/_rules.yml")));
@@ -419,6 +482,40 @@ public class MobsPlugin extends JavaPlugin {
         overhaul.eliteRuntime().rescan();
     }
 
+    private List<String> aiProblems() {
+        java.util.Map<String, com.sack.rpgroll.mobs.ai.AiValidator.Use> uses = new java.util.LinkedHashMap<>();
+        mobManager.getAll().forEach(mob -> uses.put("mob " + mob.id(), new com.sack.rpgroll.mobs.ai.AiValidator.Use(
+                mob.ai().profile(), mob.model().baseEntityType())));
+        overhaul.variants().written().forEach(variant -> uses.put("variante " + variant.id(),
+                new com.sack.rpgroll.mobs.ai.AiValidator.Use(variant.rules().aiProfile(), variant.entityType())));
+        return com.sack.rpgroll.mobs.ai.AiValidator.validate(aiProfiles.getAll(), aiRules, uses);
+    }
+
+    private List<String> bossProblems() {
+        return com.sack.rpgroll.mobs.overhaul.command.BossValidator.validate(mobManager.getAll(), altars.getAll(),
+                new com.sack.rpgroll.mobs.overhaul.command.BossValidator.Known(actionRegistry.types(),
+                        model -> com.sack.rpgroll.mobs.integration.ModelFolder.animations(
+                                getDataFolder().toPath().resolve("models"), model),
+                        com.sack.rpgroll.mobs.overhaul.spawn.SpawnContextFactory::biomeExists,
+                        block -> org.bukkit.Material.matchMaterial(block) instanceof org.bukkit.Material material
+                                && material.isBlock(),
+                        item -> com.sack.rpgroll.mobs.integration.ItemsIntegration.resolveItemStack(item) != null,
+                        overhaul.contextTags().allRegionIds()));
+    }
+
+    /** Altares y peleas en marcha: después de los mobs, porque una pelea mira si su jefe aún existe. */
+    public void reloadEncounters() {
+        if (ai != null) {
+            // Después de los mobs: su perfil está en su archivo.
+            aiProfiles.reload();
+            ai.reload();
+        }
+        if (encounters != null) {
+            altars.reload();
+            encounters.reload();
+        }
+    }
+
     /** Los hostiles, con replace-vanilla; los animales, además con fauna.replace. */
     private boolean replaces(String entityType) {
         return replaceVanilla
@@ -445,6 +542,12 @@ public class MobsPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         com.sack.rpgroll.mobs.overhaul.MobsOverhaul.install(null);
+        if (ai != null) {
+            ai.stop();
+        }
+        if (encounters != null) {
+            encounters.stopAll();
+        }
         if (overhaul != null) {
             overhaul.traits().hiding().recoverAll();
         }

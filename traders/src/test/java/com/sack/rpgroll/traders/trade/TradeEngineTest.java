@@ -130,6 +130,53 @@ class TradeEngineTest {
     static final Target GOBLIN = Target.trader("cave_goblin");
     static final Target GUILD = Target.faction("gremio_subterraneo");
 
+    static TraderDef icon(TraderDef t, String icon) {
+        return new TraderDef(t.id(), t.displayName(), t.category(), t.faction(), t.level(), t.stock(), t.tradeIds(),
+                t.rotation(), t.dialogue(), t.body(), t.fallbackBody(), t.spawn(), t.board(), t.talk(), t.biomeBodies(),
+                t.enabled(), icon == null ? null : ItemRef.parse(icon));
+    }
+
+    @Test
+    void anIconThatDoesNotExistIsWarnedOnce() {
+        List<String> warnings = new java.util.ArrayList<>();
+        shop.log.setUseParentHandlers(false);
+        shop.log.setFilter(r -> !warnings.add(r.getMessage()));
+        TradeEngine engine = shop.engine(new FakeCurrency());
+        assertEquals(org.bukkit.Material.ANVIL, engine.icon(icon(Fixtures.trader("farmer"), "anvil")).orElseThrow().getType());
+        assertTrue(engine.icon(icon(Fixtures.trader("farmer"), null)).isEmpty());
+        assertEquals(List.of(), warnings);
+        TraderDef bad = icon(Fixtures.trader("farmer"), "mueble:no_existe");
+        assertTrue(engine.icon(bad).isEmpty());
+        assertTrue(engine.icon(bad).isEmpty());
+        assertEquals(1, warnings.size(), warnings.toString());
+        assertTrue(warnings.get(0).contains("farmer") && warnings.get(0).contains("mueble:no_existe"), warnings.get(0));
+    }
+
+    static Requirement in(String... seasons) {
+        return new Requirement(null, null, null, null, java.util.Set.of(seasons));
+    }
+
+    @Test
+    void aTradeWaitsForItsSeason() {
+        shop.put(asking(in("winter", "autumn"), TradeKind.REPEATABLE));
+        List<TradeNeed> need = List.of(new TradeNeed(TradeNeed.Kind.SEASON, "autumn,winter"));
+        assertEquals(need, offers(new FakeCurrency(), "cave_goblin").get(0).missing()); // sin Seasons
+        shop.season = java.util.Optional.of("summer");
+        OfferView summer = offers(new FakeCurrency(), "cave_goblin").get(0);
+        assertEquals(OfferState.LOCKED, summer.state());
+        assertEquals(need, summer.missing());
+        shop.season = java.util.Optional.of("winter");
+        assertEquals(OfferState.AVAILABLE, offers(new FakeCurrency(), "cave_goblin").get(0).state());
+    }
+
+    @Test
+    void aHiddenOneIsNotSeenOutOfSeason() {
+        shop.put(asking(in("winter"), TradeKind.UNLOCKABLE));
+        int summer = offers(new FakeCurrency(), "cave_goblin").size();
+        shop.season = java.util.Optional.of("winter");
+        assertEquals(summer + 1, offers(new FakeCurrency(), "cave_goblin").size());
+    }
+
     @Test
     void aLevelOpensATrade() {
         shop.put(asking(new Requirement("neutral", null, null, null), TradeKind.REPEATABLE));
@@ -148,12 +195,12 @@ class TradeEngineTest {
         shop.put(t);
         assertEquals(List.of(new TradeNeed(TradeNeed.Kind.FACTION_REPUTATION, "known"),
                         new TradeNeed(TradeNeed.Kind.PERMISSION, "vip")),
-                shop.engine(new FakeCurrency()).missing(visit("cave_goblin"), t, player));
+                shop.engine(new FakeCurrency()).missing(visit("cave_goblin"), t, customer));
         shop.permissions.add("vip");
         shop.reputation.set(player, GUILD, 200);
-        assertEquals(List.of(), shop.engine(new FakeCurrency()).missing(visit("cave_goblin"), t, player));
+        assertEquals(List.of(), shop.engine(new FakeCurrency()).missing(visit("cave_goblin"), t, customer));
         // La herrera no tiene facción: nadie puede cumplirlo con ella.
-        assertEquals(1, shop.engine(new FakeCurrency()).missing(visit("blacksmith"), t, player).size());
+        assertEquals(1, shop.engine(new FakeCurrency()).missing(visit("blacksmith"), t, customer).size());
     }
 
     @Test

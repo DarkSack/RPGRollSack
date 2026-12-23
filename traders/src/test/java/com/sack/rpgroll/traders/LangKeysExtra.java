@@ -7,6 +7,7 @@ import com.sack.rpgroll.traders.storage.ContractState;
 import com.sack.rpgroll.traders.storage.JournalState;
 import com.sack.rpgroll.traders.trade.TradeOutcome;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
@@ -37,6 +38,9 @@ final class LangKeysExtra {
         }
         for (JournalState s : JournalState.values()) {
             KEYS.add("enum.JournalState." + s.name());
+        }
+        for (String season : List.of("spring", "summer", "autumn", "winter")) {
+            KEYS.add("season." + season);
         }
     }
 

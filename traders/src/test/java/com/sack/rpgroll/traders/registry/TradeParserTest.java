@@ -98,9 +98,31 @@ class TradeParserTest {
         assertEquals(Map.of(), plain.reputation());
     }
 
+    @Test
+    void pluginAndSeasons() throws Exception {
+        TradeDef one = new TradeParser().parse(TraderParserTest.yaml(OK + "plugin: RPGRoll-Utilities\nrequires: {season: Winter}\n"));
+        assertEquals("RPGRoll-Utilities", one.plugin());
+        assertEquals(java.util.Set.of("winter"), one.requires().seasons());
+        assertEquals(java.util.Set.of("autumn", "winter"), new TradeParser().parse(TraderParserTest.yaml(OK
+                + "requires: {season: [autumn, Winter]}\n")).requires().seasons());
+        assertNull(new TradeParser().parse(TraderParserTest.yaml(OK)).plugin());
+    }
+
+    /** Antes se aceptaba y no hacía nada: que diga qué usar en su lugar. */
+    @Test
+    void randomPointsToRotation() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> new TradeParser().parse(TraderParserTest.yaml(OK + "kind: random\n")));
+        assertTrue(e.getMessage().contains("rotation"), e.getMessage());
+    }
+
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
-            "requires: {season: winter}     | requires.season",
+            "requires: {hour: 3}            | requires.hour",
+            "requires: {season: ''}         | requires.season",
+            "requires: {season: []}         | requires.season",
+            "plugin: ''                     | plugin",
+            "kind: RANDOM                   | kind",
             "requires: neutral              | requires",
             "requires: {reputation: ''}     | requires.reputation",
             "reputation: {x: abc}           | reputation.x",
@@ -110,5 +132,24 @@ class TradeParserTest {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
                 () -> new TradeParser().parse(TraderParserTest.yaml(OK + extra + "\n")));
         assertTrue(e.getMessage().startsWith("t: " + field + " "), e.getMessage());
+    }
+
+    /** 0 es sin límite: lo mal escrito no puede acabar siéndolo. */
+    @Test
+    void usesThatAreNotAWholeNumberAreRejected() throws Exception {
+        for (String uses : java.util.List.of("tres", ".nan", ".inf", "0.5", "1.0e308", "-1")) {
+            org.bukkit.configuration.file.YamlConfiguration c = new org.bukkit.configuration.file.YamlConfiguration();
+            c.loadFromString(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/trades/farmer_wheat.yml")));
+            String text = c.saveToString().replaceAll("(?m)^max-uses:.*$", "");
+            for (String[] at : new String[][]{{"max-uses", "\nmax-uses: " + uses},
+                    {"stock.per-day", "\nstock: { scope: PLAYER, per-day: " + uses + " }"},
+                    {"stock.restock.amount", "\nstock: { scope: PLAYER, restock: { every: 1h, amount: " + uses + " } }"}}) {
+                org.bukkit.configuration.file.YamlConfiguration bad = new org.bukkit.configuration.file.YamlConfiguration();
+                bad.loadFromString(text + at[1] + "\n");
+                IllegalArgumentException e = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                        () -> new TradeParser().parse(bad), at[0] + " " + uses);
+                org.junit.jupiter.api.Assertions.assertTrue(e.getMessage().contains(at[0]), e.getMessage());
+            }
+        }
     }
 }

@@ -14,7 +14,7 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-22. Si algo de a
 | 7, objetos, modelos y menús | 0.6.0 y 0.6.1 | Hecha, en `main` y GitHub (`236a7447`); banco y cliente bien (`docs/traders/QA-fase7.md`) |
 | 8, integraciones | 0.7.0 | Hecha, en `main` y GitHub; banco bien (`docs/traders/QA-fase8.md`), sin cliente |
 | 8, puestos de jugador | 0.7.1 | Hecha, en `main` y GitHub (`6ca7e516`); banco y cliente bien (`docs/traders/QA-fase8.md`) |
-| 9 | 1.0 | Solo en la spec (§17) |
+| 9 | 0.8.0, 0.9.0 y 1.0.0 | Plan aprobado por Sack el 2026-12-22 (`docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`); 0.8.0 hecha y en GitHub (rama `traders`), sin unir a main; banco y cliente bien (`docs/traders/QA-fase9.md`) |
 
 No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
 
@@ -26,19 +26,37 @@ La fase 8 va en dos entregas; su plan, aprobado el 2026-12-21, es
 - **0.7.0, integraciones (tareas 1 a 7):** hecha y probada en el banco, en SQLite y MariaDB.
 - **0.7.1, puestos de jugador (tareas 8 a 11):** hecha y probada en el banco, en SQLite y MariaDB, y con el cliente. Trae el puesto
   comercial, el cofre comercial y la licencia, y tres menús.
-- Sigue la fase 9 (1.0): solo está en la spec (§17) y necesita su plan.
+- **Fase 9, 0.8.0 (tareas 1 a 6):** hecha el 2026-12-22 y subida a la rama `traders` de GitHub, sin unir a main; probada en el banco y en el cliente. Plan:
+  `docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`. Unirla a main pide el OK de Sack. Sigue la tarea 7, el catálogo (0.9.0).
+  La herrera se ve bien con el paquete; sin él, morada y negra. Decisión de Sack (2026-12-22): el paquete es obligatorio
+  (`distribution.required: true` en SackResourcePack; en main ya lo era desde el 2026-11-03). No se usa MineSkin. Las otras skins (tarea
+  10) se pueden dibujar.
 
 **Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Están todas las de la spec (§11.3). Detalles por pulir: final de
 `QA-fase4.md`.
 
-«Hacer» una GUI incluye dibujar su fondo. Los veintidós menús lo tienen (vista previa en
+«Hacer» una GUI incluye dibujar su fondo. Los veintidós menús y el cofre comercial lo tienen (vista previa en
 `docs/traders/arte/menus.png`): los genera `tools/traders/menus.py`, viajan en el jar (`resourcepack/`, namespace
 `rpgroll_traders`) y `menus.pack: auto` los usa para quien tiene cargado el paquete de SackResourcePack. Cada menú nuevo necesita su entrada en
 `MENUS`, su `ID` y su línea en `MenuArtTest`, que compara las casillas pintadas con las de Java. Vistos en
 el cliente 26.3: los diecinueve primeros, el 2026-12-21 (`QA-fase7.md`), y los tres del puesto, el 2026-12-22 (`QA-fase8.md`). Un
-icono que deba brillar no puede ser un cofre: el cliente no le dibuja el brillo.
+icono que deba brillar no puede ser un cofre: el cliente no le dibuja el brillo. El cofre comercial es el barril de verdad: su
+fondo (`stall_chest`) va en el título, al abrirlo (`BlockListener.onOpen`). Visto en el cliente el 2026-12-22.
 
 Que exista este archivo no es permiso para compilar ni subir nada.
+
+## Fase 9: lo que se decidió al programar
+
+- Comprar 64 es un solo cobro, una sola entrega y una fila del diario con `times` (esquema v7). Si no alcanza para todas, se hacen las que
+  se pueda y se dice por qué no hubo más. Un cupón se gasta por compra, no por unidad.
+- Un intercambio con `plugin:` no existe si ese plugin no está activo, y no avisa. Se mira al recargar y en el primer tick.
+- `requires.season` sin RPGRoll-Seasons no se cumple nunca. `kind: RANDOM` se rechaza: para eso está `rotation`.
+- Las pociones y los libros van como `potion:`, `splash_potion:`, `lingering_potion:` y `book:<encantamiento>/<nivel>`.
+- Skins: `models/skins/<nombre>.yml` usa `texture` si SackResourcePack reparte el paquete de Traders; si no, `value` y `signature`; si no,
+  el `fallback-body`. Las dibuja `tools/traders/skins.py` (vista previa en `docs/traders/arte/skins.png`).
+- La v7 lleva también el índice `tx_journal_totals`, con todas las columnas de `SqlTradeStore.TOTALS`. Si la consulta del monitor gana una
+  columna, el índice también: `MigrationsTest` lo vigila.
+- El repaso de seguridad está en `docs/traders/SEGURIDAD.md`.
 
 ## Fase 8: lo que se decidió al programar
 
@@ -177,6 +195,15 @@ docker stop traders-qa-maria
 - `scripts/tanda8a.sh` y `scripts/tanda8b.sh` son las tandas de la 0.7.0: la segunda repite las fases anteriores en las dos bases.
 - `scripts/qa9.js` prueba los puestos. `scripts/tanda9.sh [maria]` es su tanda y `scripts/tanda9b.sh`, la regresión de la 0.7.1 en las
   dos bases (termina con MariaDB como configuración activa).
+- `scripts/qa10.js` prueba la 0.8.0. `zonasantes`, parar, `zonas`, copiar los jars de `no-usados/protecciones/`, arrancar, `protege natural`:
+  las protecciones. `monton` y `desmonta`: 50 puestos y 30 comerciantes. `DIAS=90 … millon`: el monitor. `scripts/tanda10.sh` es la
+  regresión, por tramos: se retoma sola y salta los que estén en `resultados/tanda10.hechos` (borrarlo para empezar de cero).
+- `E:\Dev\scratchpad\traders-qa-b` (contenedor `traders-qa-b`, puertos 25757 y 25758) es una copia con SQLite. La PC se reinicia de golpe con
+  facilidad: un solo servidor a la vez.
+- Los jars de Dungeons, Structures y Mobs de la tienda piden licencia en el banco. Los de desarrollo salen al compilar Traders con
+  `-Prpgroll.dev=true`, en `<módulo>/build/libs`.
+- Un solo Minecraft de prueba a la vez (regla de Sack). `scripts/cofre080.ps1` enseña cómo usar el que esté abierto en su menú: espera a que
+  nadie toque la PC, se mueve con Tab e Intro mirando qué botón está marcado y lo deja en el menú principal.
 - `qa4.js limites` solo pasa una vez al día por base: los límites diarios y los `UNIQUE` se guardan.
 - `lib.js` `start()` espera un «Done» nuevo: llamarlo solo con el contenedor apagado.
 - Cada guion deja filas (reputación, demanda, buzón, comerciantes puestos) que hacen fallar al siguiente: vaciar esas tablas

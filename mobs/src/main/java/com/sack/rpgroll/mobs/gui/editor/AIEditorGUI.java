@@ -239,37 +239,37 @@ public class AIEditorGUI extends InventoryGUI {
     private AIBehaviorDef withGoals(AIBehaviorDef ai, List<String> goals) {
         return new AIBehaviorDef(goals, ai.aggroRange(), ai.fleeHealthPercent(), ai.moveSpeed(), ai.patrolPoints(),
                 ai.guardRegionId(),
-                ai.melee(), ai.meleeCooldownMillis());
+                ai.melee(), ai.meleeCooldownMillis(), ai.profile());
     }
 
     private AIBehaviorDef withAggroRange(AIBehaviorDef ai, double aggroRange) {
         return new AIBehaviorDef(ai.goals(), aggroRange, ai.fleeHealthPercent(), ai.moveSpeed(), ai.patrolPoints(),
                 ai.guardRegionId(),
-                ai.melee(), ai.meleeCooldownMillis());
+                ai.melee(), ai.meleeCooldownMillis(), ai.profile());
     }
 
     private AIBehaviorDef withFleeHealthPercent(AIBehaviorDef ai, double fleeHealthPercent) {
         return new AIBehaviorDef(ai.goals(), ai.aggroRange(), fleeHealthPercent, ai.moveSpeed(), ai.patrolPoints(),
                 ai.guardRegionId(),
-                ai.melee(), ai.meleeCooldownMillis());
+                ai.melee(), ai.meleeCooldownMillis(), ai.profile());
     }
 
     private AIBehaviorDef withMoveSpeed(AIBehaviorDef ai, double moveSpeed) {
         return new AIBehaviorDef(ai.goals(), ai.aggroRange(), ai.fleeHealthPercent(), moveSpeed, ai.patrolPoints(),
                 ai.guardRegionId(),
-                ai.melee(), ai.meleeCooldownMillis());
+                ai.melee(), ai.meleeCooldownMillis(), ai.profile());
     }
 
     private AIBehaviorDef withPatrolPoints(AIBehaviorDef ai, List<String> patrolPoints) {
         return new AIBehaviorDef(ai.goals(), ai.aggroRange(), ai.fleeHealthPercent(), ai.moveSpeed(), patrolPoints,
                 ai.guardRegionId(),
-                ai.melee(), ai.meleeCooldownMillis());
+                ai.melee(), ai.meleeCooldownMillis(), ai.profile());
     }
 
     private AIBehaviorDef withGuardRegionId(AIBehaviorDef ai, String guardRegionId) {
         return new AIBehaviorDef(ai.goals(), ai.aggroRange(), ai.fleeHealthPercent(), ai.moveSpeed(),
                 ai.patrolPoints(), guardRegionId,
-                ai.melee(), ai.meleeCooldownMillis());
+                ai.melee(), ai.meleeCooldownMillis(), ai.profile());
     }
 
 }

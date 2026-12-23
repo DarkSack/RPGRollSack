@@ -34,6 +34,11 @@ elites:
   per-player: 4
   per-world: 60
 
+# Peleas de altar (encounters/): cuántas a la vez en todo el servidor y cuántos minutos dura una como mucho.
+encounters:
+  max-active: 3
+  max-minutes: 30
+
 # Una variante solo usa habilidades periódicas con un jugador a esta distancia (bloques).
 active-radius: 48
 # Criaturas que la tarea de habilidades periódicas procesa como máximo cada pasada (cada 10 ticks).

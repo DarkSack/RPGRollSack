@@ -1,5 +1,6 @@
 package com.sack.rpgroll.mobs.listener;
 
+import com.sack.rpgroll.mobs.core.AIBehaviorDef;
 import com.sack.rpgroll.mobs.core.MobDefinition;
 import com.sack.rpgroll.mobs.core.MobManager;
 import com.sack.rpgroll.mobs.engine.ActiveMobState;
@@ -59,6 +60,13 @@ public class MobCombatListener implements Listener {
             return;
         }
 
+        if (event.getCause() != EntityDamageEvent.DamageCause.KILL
+                && event.getCause() != EntityDamageEvent.DamageCause.VOID
+                && engine.getState(victim.getUniqueId()).filter(ActiveMobState::invulnerable).isPresent()) {
+            event.setCancelled(true);
+            return;
+        }
+
         if (engine.rollDodge(definition)) {
             event.setCancelled(true);
             return;
@@ -100,6 +108,21 @@ public class MobCombatListener implements Listener {
         }
 
         ActiveMobState state = engine.getState(attacker.getUniqueId()).orElse(null);
+        if (state != null && state.attacking() && !(event.getDamager() instanceof Projectile)) {
+            event.setCancelled(true);
+            return;
+        }
+
+        long cooldown = definition.ai().meleeCooldownMillis();
+        if (state != null && cooldown != AIBehaviorDef.DEFAULT_MELEE_COOLDOWN
+                && !(event.getDamager() instanceof Projectile)) {
+            long now = System.currentTimeMillis();
+            if (!MeleePolicy.ready(state.lastMeleeMillis(), now, cooldown)) {
+                event.setCancelled(true);
+                return;
+            }
+            state.markMelee(now);
+        }
 
         if (definition.stat("damage") <= 0) {
             double phase = state == null ? 1.0 : state.statMultiplier("damage");
@@ -172,6 +195,13 @@ public class MobCombatListener implements Listener {
 
         event.getDrops().clear();
         event.setDroppedExp(0);
+    }
+
+    /** El premio que ganó estando muerto, cuando ya tiene su inventario de vuelta. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onRespawn(org.bukkit.event.player.PlayerRespawnEvent event) {
+        java.util.UUID player = event.getPlayer().getUniqueId();
+        Bukkit.getScheduler().runTask(plugin, () -> engine.deliver(player));
     }
 
     private MobDefinition resolveDefinition(LivingEntity entity) {

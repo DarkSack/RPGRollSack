@@ -1,5 +1,6 @@
 id: blacksmith
 display-name: "&7Herrera del yunque"
+icon: minecraft:anvil
 category: oficio
 level: 1
 dialogue:
@@ -15,6 +16,7 @@ talk:
     say: ["&7Los goblins. Pesan lo que tienen que pesar, y no pregunto más."]
   - ask: "¿Algún consejo para la mina?"
     say: ["&7Cuenta las antorchas al entrar y otra vez al salir.", "&7Si oyes burbujas, no des el último golpe, {player}."]
-body: "villager:toolsmith"
+body: "skin:herrera"
+fallback-body: "villager:toolsmith"
 spawn:
   type: PERMANENT

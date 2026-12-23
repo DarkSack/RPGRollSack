@@ -412,4 +412,36 @@ class TradersCommandTest {
         assertEquals(List.of("world"), complete(admin, "event", "w"));
         assertEquals(List.of("stop"), complete(admin, "event", "world", "feria", "s"));
     }
+
+    /** Recorre la lista de verdad: una orden nueva entra sola en esta prueba. */
+    @Test
+    void everyAdminCommandNeedsItsPermission() {
+        Player eve = mock(Player.class);
+        when(bob.getUniqueId()).thenReturn(new UUID(0, 1));
+        for (String sub : TradersCommand.ADMIN) {
+            for (String[] args : new String[][]{{sub}, {sub, "farmer"}, {sub, "farmer", "Bob"}, {sub, "all"}, {sub, "Bob", "farmer", "5"},
+                    {sub, "world", "feria", "20m"}, {sub.toUpperCase(java.util.Locale.ROOT), "farmer"}}) {
+                run(eve, args);
+                verify(lang).send(eve, "general.no_permission");
+                org.mockito.Mockito.clearInvocations(lang);
+                for (int i = 2; i <= args.length + 1; i++) {
+                    String[] typed = java.util.Arrays.copyOf(args, i);
+                    typed[i - 1] = "";
+                    assertEquals(List.of(), complete(eve, typed), String.join(" ", typed));
+                }
+            }
+            assertEquals(List.of(), complete(eve, sub).stream().filter(TradersCommand.ADMIN::contains).toList());
+        }
+        org.mockito.Mockito.verifyNoInteractions(menus, stock, spawns, audit, editor);
+        assertEquals(0, reputation.points(new UUID(0, 1), com.sack.rpgroll.traders.reputation.Target.trader("farmer")));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"NaN", "Infinity", "-Infinity", "1e308", "-1e308", "-501", "", "0x10"})
+    void reputationOutOfRangeIsRejected(String points) {
+        when(bob.getUniqueId()).thenReturn(new UUID(0, 1));
+        run(admin(), "setreputation", "Bob", "farmer", points);
+        verify(lang).send(any(), eq("admin.bad_points"), any(Object[].class));
+        assertEquals(0, reputation.points(new UUID(0, 1), com.sack.rpgroll.traders.reputation.Target.trader("farmer")));
+    }
 }

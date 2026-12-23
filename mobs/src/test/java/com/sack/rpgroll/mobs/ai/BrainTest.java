@@ -1,0 +1,648 @@
+package com.sack.rpgroll.mobs.ai;
+
+import com.sack.rpgroll.mobs.ai.Decision.Act;
+import com.sack.rpgroll.mobs.ai.Mind.Mode;
+import com.sack.rpgroll.mobs.ai.Situation.Ally;
+import com.sack.rpgroll.mobs.ai.Situation.Candidate;
+
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Los escenarios del diseño que se deciden sin servidor; el número es el de su tabla. La criatura está en (0, 64, 0) y mira al sur. */
+class BrainTest {
+
+    private static final UUID ANA = new UUID(0, 1);
+    private static final UUID LUIS = new UUID(0, 2);
+
+    private final List<Candidate> players = new ArrayList<>();
+    private final List<Ally> allies = new ArrayList<>();
+    private final List<Vec> blasts = new ArrayList<>();
+    private Mind mind = new Mind(new Vec(0, 64, 0));
+    private Vec self = new Vec(0, 64, 0);
+    private double health = 1;
+    private boolean ownSenses = true;
+    private boolean ranged;
+    private boolean arena;
+    private boolean attacking;
+    private boolean controllable = true;
+    private boolean moving = true;
+    private boolean blocked;
+    private UUID vanilla;
+    private long now = 100_000;
+
+    // ------------------------------------------------------------ 1-6: ver, oír, buscar
+
+    @Test
+    void s01_notSeenIsNotAttacked() {
+        players.add(player(ANA, 0, 10).visible(false).build());
+        assertEquals(Act.NONE, after("brute", 2000).act());
+        assertNull(mind.target());
+    }
+
+    @Test
+    void s01_behindItsBackIsNotSeen() {
+        players.add(player(ANA, 0, -10).build());
+        assertEquals(Act.NONE, after("brute", 2000).act());
+    }
+
+    @Test
+    void s01_seenTakesAMomentToNotice() {
+        players.add(player(ANA, 0, 10).build());
+        assertEquals(Act.NONE, decide("brute").act());
+        assertEquals(ANA, after("brute", 1000).target());
+    }
+
+    @Test
+    void s02_noiseIsInvestigated() {
+        players.add(player(ANA, 0, -10).visible(false).loud(true).build());
+        Decision decision = decide("brute");
+        assertEquals(Mode.SEARCH, mind.mode());
+        assertNull(decision.target());
+        assertNear(new Vec(0, 64, -10), decision.goals().getFirst(), 0.1);
+    }
+
+    @Test
+    void s03_sneakingIsNotHeard() {
+        players.add(player(ANA, 0, -6).visible(false).loud(false).build());
+        assertEquals(Act.NONE, after("brute", 2000).act());
+    }
+
+    @Test
+    void s04_hidingMakesItSearchAndThenGiveUp() {
+        fightWithAna(8, "brute");
+        players.set(0, player(ANA, 20, 8).visible(false).build());
+        now += 1500;
+        Decision decision = decide("brute");
+        assertEquals(Mode.SEARCH, mind.mode());
+        assertNull(decision.target(), "sin objetivo: si no, la IA del juego lo sigue a través de la pared");
+        assertNear(new Vec(0, 64, 8), decision.goals().getFirst(), 0.1);
+
+        now += 60_000;
+        assertEquals(Act.NONE, decide("brute").act());
+        assertEquals(Mode.IDLE, mind.mode());
+    }
+
+    @Test
+    void s04_looksAroundWhereItLostHim() {
+        fightWithAna(8, "brute");
+        players.set(0, player(ANA, 20, 8).visible(false).build());
+        now += 1500;
+        decide("brute");
+        self = new Vec(0, 64, 7.5);
+        now += 500;
+        Vec next = decide("brute").goals().getFirst();
+        assertTrue(next.flat(new Vec(0, 64, 8)) > 2, "otro sitio, no el mismo punto: " + next);
+    }
+
+    @Test
+    void s05_seenAgainWhileSearching() {
+        s04_hidingStarts();
+        players.set(0, player(ANA, 2, 9).build());
+        now += 500;
+        assertEquals(ANA, decide("brute").target());
+        assertEquals(Mode.FIGHT, mind.mode());
+    }
+
+    private void s04_hidingStarts() {
+        fightWithAna(8, "brute");
+        players.set(0, player(ANA, 20, 8).visible(false).build());
+        now += 1500;
+        decide("brute");
+        assertEquals(Mode.SEARCH, mind.mode());
+    }
+
+    @Test
+    void s06_shotFromOutOfSight() {
+        players.add(player(ANA, 0, -40).visible(false).build());
+        mind.hurt(ANA, new Vec(0, 64, -40), 5, now);
+        Decision decision = decide("brute");
+        assertEquals(Mode.SEARCH, mind.mode());
+        assertNear(new Vec(0, 64, -40), decision.goals().getFirst(), 0.1);
+    }
+
+    // ------------------------------------------------------------ 7-9: a por quién
+
+    @Test
+    void s07_theOneWhoHurtsMostNotOnlyTheNearest() {
+        players.add(player(ANA, 0, 6).build());
+        players.add(player(LUIS, 1, 9).build());
+        mind.hurt(LUIS, new Vec(1, 64, 9), 40, now);
+        assertEquals(LUIS, after("brute", 1000).target());
+    }
+
+    @Test
+    void s07_doesNotChangeEveryMoment() {
+        fightWithAna(6, "brute");
+        players.add(player(LUIS, 1, 5).build());
+        for (int i = 0; i < 4; i++) {
+            now += 500;
+            assertEquals(ANA, decide("brute").target());
+        }
+    }
+
+    @Test
+    void s07_oldDamageIsForgotten() {
+        mind.hurt(ANA, self, 40, now);
+        assertEquals(40, mind.threat(ANA, now), 0.01);
+        assertEquals(20, mind.threat(ANA, now + Mind.THREAT_HALF_LIFE), 0.01);
+    }
+
+    @Test
+    void s08_goneMeansTheNextOne() {
+        fightWithAna(6, "brute");
+        players.clear();
+        players.add(player(LUIS, 1, 8).build());
+        decide("brute");
+        assertEquals(LUIS, after("brute", 1000).target());
+    }
+
+    @Test
+    void s08_goneAndNobodyElse() {
+        fightWithAna(6, "brute");
+        players.clear();
+        assertEquals(Act.NONE, decide("brute").act());
+        assertNull(mind.target());
+    }
+
+    // ------------------------------------------------------------ Sentidos del juego: variantes y vanilla
+
+    @Test
+    void s01_vanillaSensesDecideForVariants() {
+        ownSenses = false;
+        players.add(player(ANA, 0, 4).loud(true).build());
+        assertEquals(Act.NONE, after("brute", 3000).act(), "una araña de día o un enderman no atacan porque sí");
+        vanilla = ANA;
+        assertEquals(ANA, decide("brute").target());
+    }
+
+    @Test
+    void s12_alertedOnesGoToLookEvenWithVanillaSenses() {
+        ownSenses = false;
+        players.add(player(ANA, 0, 12).visible(false).build());
+        mind.heard(ANA, new Vec(0, 64, 12), now);
+        decide("brute");
+        assertEquals(Mode.SEARCH, mind.mode());
+    }
+
+    // ------------------------------------------------------------ 13-17: cómo pelea
+
+    @Test
+    void s13_withoutATurnItCircles() {
+        fightWithAna(6, "pack");
+        mind.turn(new Squads.Turn(false, 90));
+        now += 500;
+        Decision decision = decide("pack");
+        assertEquals(Mode.CIRCLE, mind.mode());
+        assertEquals(4.5, decision.goals().getFirst().flat(new Vec(0, 64, 6)), 0.01);
+        assertEquals(ANA, decision.target(), "sigue pendiente de ella");
+    }
+
+    @Test
+    void s13_withATurnItAttacks() {
+        fightWithAna(6, "pack");
+        mind.turn(new Squads.Turn(true, 0));
+        assertEquals(Act.ATTACK, decide("pack").act());
+    }
+
+    @Test
+    void s15_shieldIsFlanked() {
+        fightWithAna(4, "brute");
+        players.set(0, player(ANA, 0, 4).yaw(180).blocking(true).build());
+        Decision decision = decide("brute");
+        assertEquals(Mode.FLANK, mind.mode());
+        assertEquals(2, decision.goals().size(), "por un lado y, si no se puede, por el otro");
+        for (Vec goal : decision.goals()) {
+            assertTrue(Math.abs(goal.x()) > 1.5, "hacia un lado: " + goal);
+        }
+    }
+
+    @Test
+    void s15_fromBehindTheShieldDoesNotMatter() {
+        fightWithAna(4, "brute");
+        players.set(0, player(ANA, 0, 4).yaw(0).blocking(true).build());
+        assertEquals(Act.ATTACK, decide("brute").act());
+    }
+
+    @Test
+    void s16_zigzagWhenAimedAt() {
+        fightWithAna(14, "brute");
+        players.set(0, player(ANA, 0, 14).yaw(180).aiming(true).build());
+        Vec first = decide("brute").goals().getFirst();
+        now += 1000;
+        Vec second = decide("brute").goals().getFirst();
+        assertTrue(first.x() * second.x() < 0, "un lado y luego el otro: " + first + " " + second);
+        assertTrue(first.z() > 2, "y acercándose: " + first);
+    }
+
+    @Test
+    void s17_eatingInvitesEvenWithoutATurn() {
+        fightWithAna(6, "pack");
+        mind.turn(new Squads.Turn(false, 90));
+        players.set(0, player(ANA, 0, 6).eating(true).build());
+        assertEquals(Act.ATTACK, decide("pack").act());
+    }
+
+    @Test
+    void archerBacksOffWhenTooCloseAndShootsOtherwise() {
+        ranged = true;
+        fightWithAna(10, "archer");
+        assertEquals(Act.ATTACK, decide("archer").act(), "a distancia manda su arco");
+        players.set(0, player(ANA, 0, 3).build());
+        Decision decision = decide("archer");
+        assertEquals(Mode.RETREAT, mind.mode());
+        assertTrue(decision.goals().getFirst().z() < -2, "hacia atrás: " + decision.goals().getFirst());
+    }
+
+    @Test
+    void archerHasTimeToDrawItsBow() {
+        ranged = true;
+        fightWithAna(10, "archer");
+        int changes = 0;
+        for (int i = 0; i < 24; i++) {
+            Mode before = mind.mode();
+            // Ana lo persigue: entre 4 y 5 bloques, justo en el límite.
+            players.set(0, player(ANA, 0, i % 2 == 0 ? 4.2 : 5).build());
+            now += 500;
+            decide("archer");
+            changes += before == mind.mode() ? 0 : 1;
+        }
+        assertTrue(changes <= 6, "en 12 s cambia " + changes + " veces");
+    }
+
+    @Test
+    void archerWithItsBackToTheWallShoots() {
+        ranged = true;
+        fightWithAna(3, "archer");
+        moving = false;
+        now += 500;
+        decide("archer");
+        now += 2000;
+        assertEquals(Act.ATTACK, decide("archer").act());
+    }
+
+    @Test
+    void assassinGoesAroundThenHitsThenLeaves() {
+        fightWithAna(6, "assassin");
+        players.set(0, player(ANA, 0, 6).yaw(180).build());
+        decide("assassin");
+        assertEquals(Mode.FLANK, mind.mode());
+
+        players.set(0, player(ANA, 0, 6).yaw(0).build());
+        assertEquals(Act.ATTACK, decide("assassin").act(), "de espaldas, ataca");
+
+        mind.landed(now);
+        now += 300;
+        decide("assassin");
+        assertEquals(Mode.RETREAT, mind.mode());
+    }
+
+    @Test
+    void assassinDoesNotCircleForever() {
+        fightWithAna(6, "assassin");
+        players.set(0, player(ANA, 0, 6).yaw(180).build());
+        decide("assassin");
+        now += 6000;
+        assertEquals(Act.ATTACK, decide("assassin").act());
+    }
+
+    @Test
+    void creeperStopsStalkingUpClose() {
+        fightWithAna(9, "stalker");
+        players.set(0, player(ANA, 0, 9).yaw(180).build());
+        decide("stalker");
+        assertEquals(Mode.FLANK, mind.mode());
+        players.set(0, player(ANA, 0, 3).yaw(180).build());
+        assertEquals(Act.ATTACK, decide("stalker").act(), "de cerca manda su mecha");
+    }
+
+    @Test
+    void bruteStandsBeforeAWoundedArcher() {
+        fightWithAna(12, "brute");
+        allies.add(new Ally(LUIS, new Vec(6, 64, 4), true, 0.3, ANA));
+        Decision decision = decide("brute");
+        assertEquals(Mode.PROTECT, mind.mode());
+        assertTrue(decision.goals().getFirst().flat(new Vec(6, 64, 4)) < 3);
+    }
+
+    // ------------------------------------------------------------ 18-22: cuando va mal
+
+    @Test
+    void s18_leapsIfItReaches() {
+        fightWithAna(3, "brute");
+        players.set(0, player(ANA, 0, 3).y(66.5).build());
+        blocked = true;
+        decide("brute");
+        now += 5000;
+        assertEquals(Act.LEAP, decide("brute").act());
+        now += 500;
+        assertNotEquals(Act.LEAP, decide("brute").act(), "no salta sin parar");
+    }
+
+    @Test
+    void s18_leapsAlsoWhenItIsRightBelow() {
+        fightWithAna(3, "brute");
+        self = new Vec(0, 64, 2);
+        players.set(0, player(ANA, 0, 3).y(66).build());
+        blocked = true;
+        decide("brute");
+        now += 5000;
+        assertEquals(Act.LEAP, decide("brute").act(), "a dos bloques de altura no llega con la mano");
+    }
+
+    @Test
+    void s18_takesCoverFromATower() {
+        fightWithAna(3, "brute");
+        players.set(0, player(ANA, 0, 3).y(75).build());
+        blocked = true;
+        decide("brute");
+        now += 5000;
+        Decision decision = decide("brute");
+        assertEquals(Act.COVER, decision.act());
+
+        now += 1000;
+        players.set(0, player(ANA, 0, 3).y(75).visible(false).build());
+        assertEquals(Act.COVER, decide("brute").act(), "a cubierto no se pone a buscarla");
+
+        blocked = false;
+        players.set(0, player(ANA, 0, 5).build());
+        now += 500;
+        assertEquals(Act.ATTACK, decide("brute").act(), "si baja, sale");
+    }
+
+    @Test
+    void s18_shotFromATowerItDoesNotWaitToTakeCover() {
+        fightWithAna(8, "brute");
+        players.set(0, player(ANA, 0, 8).y(75).build());
+        blocked = true;
+        decide("brute");
+        mind.hurt(ANA, new Vec(0, 75, 8), 5, now);
+        now += 1000;
+        assertEquals(Act.COVER, decide("brute").act());
+    }
+
+    @Test
+    void s18_loosingSightAtTheFootOfTheTowerStillCounts() {
+        fightWithAna(3, "brute");
+        blocked = true;
+        boolean covered = false;
+        for (int i = 0; i < 24 && !covered; i++) {
+            // Pegada a la torre no la ve; al apartarse un poco, sí.
+            players.set(0, player(ANA, 0, 3).y(71).visible(i % 4 < 2).build());
+            now += 500;
+            covered = decide("brute").act() == Act.COVER;
+        }
+        assertTrue(covered);
+    }
+
+    @Test
+    void s18_archersKeepShooting() {
+        ranged = true;
+        fightWithAna(10, "archer");
+        blocked = true;
+        decide("archer");
+        now += 5000;
+        assertEquals(Act.ATTACK, decide("archer").act());
+    }
+
+    @Test
+    void s21_fleesOnceTowardsItsOwn() {
+        fightWithAna(5, "coward");
+        allies.add(new Ally(LUIS, new Vec(-10, 64, -8), false, 1, null));
+        health = 0.2;
+        Decision decision = decide("coward");
+        assertEquals(Mode.FLEE, mind.mode());
+        assertNull(decision.target());
+        assertTrue(decision.holdsTarget(), "que el juego no le devuelva el objetivo mientras huye");
+        assertNear(new Vec(-10, 64, -8), decision.goals().getFirst(), 0.1);
+
+        now += 7000;
+        assertEquals(ANA, decide("coward").target(), "vuelve");
+        now += 7000;
+        decide("coward");
+        assertNotEquals(Mode.FLEE, mind.mode(), "una sola vez");
+    }
+
+    @Test
+    void s21_neverTowardsThePlayer() {
+        fightWithAna(5, "coward");
+        allies.add(new Ally(LUIS, new Vec(0, 64, 12), false, 1, null));
+        health = 0.2;
+        assertTrue(decide("coward").goals().getFirst().z() < 0);
+    }
+
+    @Test
+    void s22_corneredFights() {
+        fightWithAna(2, "coward");
+        health = 0.2;
+        decide("coward");
+        moving = false;
+        now += 1500;
+        assertEquals(Act.ATTACK, decide("coward").act());
+    }
+
+    // ------------------------------------------------------------ 23-28
+
+    @Test
+    void s23_goesHomeWhenDrawnAway() {
+        mind = new Mind(new Vec(0, 64, -40));
+        players.add(player(ANA, 0, 5).build());
+        Decision decision = after("guard", 1000);
+        assertEquals(Mode.RETURN, mind.mode());
+        assertNull(decision.target());
+        assertTrue(decision.holdsTarget());
+        assertNear(new Vec(0, 64, -40), decision.goals().getFirst(), 0.1);
+
+        self = new Vec(0, 64, -30);
+        now += 500;
+        decide("guard");
+        assertEquals(Mode.RETURN, mind.mode(), "ya está en su zona, pero no para hasta llegar");
+    }
+
+    @Test
+    void s24_defendsItselfOnTheWayInsideItsArea() {
+        s23_goesHomeWhenDrawnAway();
+        players.set(0, player(ANA, 0, -26).build());
+        mind.hurt(ANA, new Vec(0, 64, -26), 4, now);
+        assertEquals(ANA, decide("guard").target());
+    }
+
+    @Test
+    void s25_awayFromABlast() {
+        fightWithAna(6, "brute");
+        blasts.add(new Vec(0, 64, 2));
+        Decision decision = decide("brute");
+        assertEquals(Mode.AVOID, mind.mode());
+        assertTrue(decision.goals().getFirst().z() < -2);
+    }
+
+    @Test
+    void s26_notControllable() {
+        players.add(player(ANA, 0, 5).build());
+        controllable = false;
+        assertEquals(Act.NONE, after("brute", 1000).act());
+    }
+
+    @Test
+    void s27_whileWarningAnAttack() {
+        fightWithAna(6, "brute");
+        attacking = true;
+        players.add(player(LUIS, 0, 2).build());
+        mind.hurt(LUIS, self, 100, now);
+        now += 10_000;
+        Decision decision = decide("brute");
+        assertEquals(Act.STAY, decision.act());
+        assertEquals(ANA, decision.target());
+    }
+
+    @Test
+    void s28_inAnArenaItNeitherFleesNorSearchesNorReturns() {
+        arena = true;
+        health = 0.05;
+        mind = new Mind(new Vec(0, 64, -40));
+        players.add(player(ANA, 0, -9).visible(false).build());
+        for (String profile : List.of("coward", "guard", "boss")) {
+            assertEquals(ANA, after(profile, 1000).target(), profile);
+            assertTrue(mind.mode() == Mode.FIGHT || mind.mode() == Mode.FLANK, profile + " " + mind.mode());
+        }
+    }
+
+    // ------------------------------------------------------------ Bordes
+
+    @Test
+    void onTopOfEachOtherNothingIsNaN() {
+        for (String profile : List.of("brute", "archer", "pack", "assassin", "coward", "stalker", "boss")) {
+            mind = new Mind(self);
+            players.clear();
+            players.add(player(ANA, 0, 0).yaw(180).blocking(true).aiming(true).build());
+            mind.turn(new Squads.Turn(false, 0));
+            health = 0.1;
+            for (int i = 0; i < 20; i++) {
+                now += 500;
+                for (Vec goal : decide(profile).goals()) {
+                    assertTrue(Double.isFinite(goal.x()) && Double.isFinite(goal.z()), profile);
+                }
+            }
+            health = 1;
+        }
+    }
+
+    @Test
+    void ignoredTargetIsLeftAloneForAWhile() {
+        players.add(player(ANA, 0, 6).build());
+        mind.ignore(ANA, now + 5000);
+        assertNull(after("brute", 1000).target());
+        now += 6000;
+        decide("brute");
+        assertEquals(ANA, after("brute", 1000).target());
+    }
+
+    // ------------------------------------------------------------
+
+    private void fightWithAna(double z, String profile) {
+        players.add(player(ANA, 0, z).build());
+        decide(profile);
+        now += 1000;
+        assertEquals(ANA, decide(profile).target());
+        assertFalse(mind.mode() == Mode.IDLE);
+    }
+
+    private Decision after(String profile, long millis) {
+        decide(profile);
+        now += millis;
+        return decide(profile);
+    }
+
+    private Decision decide(String profile) {
+        return Brain.decide(profile(profile), mind, new Situation(self, 0, health, 16, ranged, ownSenses, controllable,
+                attacking, arena, moving, blocked, vanilla, List.copyOf(players), List.copyOf(allies),
+                List.copyOf(blasts)), now, () -> 0.3);
+    }
+
+    /** Los del jar, y {@code guard}: un bruto con zona. */
+    static AiProfile profile(String id) {
+        var yaml = YamlConfiguration.loadConfiguration(
+                new java.io.File("src/main/resources/ai/" + (id.equals("guard") ? "brute" : id) + ".yml"));
+        if (id.equals("guard")) {
+            yaml.set("home.radius", 20);
+        }
+        return new AiParser().parse(yaml);
+    }
+
+    private static void assertNear(Vec expected, Vec actual, double margin) {
+        assertTrue(expected.distance(actual) <= margin, expected + " y era " + actual);
+    }
+
+    private static Builder player(UUID id, double x, double z) {
+        return new Builder(id, x, z);
+    }
+
+    /** Un jugador a la vista, callado, sano y mirando al sur (de espaldas a la criatura si está delante). */
+    private static final class Builder {
+        private final UUID id;
+        private final double x;
+        private final double z;
+        private double y = 64;
+        private double yaw;
+        private boolean visible = true;
+        private boolean loud;
+        private boolean blocking;
+        private boolean aiming;
+        private boolean eating;
+
+        private Builder(UUID id, double x, double z) {
+            this.id = id;
+            this.x = x;
+            this.z = z;
+        }
+
+        private Builder y(double value) {
+            y = value;
+            return this;
+        }
+
+        private Builder yaw(double value) {
+            yaw = value;
+            return this;
+        }
+
+        private Builder visible(boolean value) {
+            visible = value;
+            return this;
+        }
+
+        private Builder loud(boolean value) {
+            loud = value;
+            return this;
+        }
+
+        private Builder blocking(boolean value) {
+            blocking = value;
+            return this;
+        }
+
+        private Builder aiming(boolean value) {
+            aiming = value;
+            return this;
+        }
+
+        private Builder eating(boolean value) {
+            eating = value;
+            return this;
+        }
+
+        private Candidate build() {
+            return new Candidate(id, new Vec(x, y, z), yaw, visible, loud, 1, blocking, aiming, eating);
+        }
+    }
+
+}

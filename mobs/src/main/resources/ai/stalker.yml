@@ -1,0 +1,9 @@
+# Acechador (creepers): se acerca por donde no miras, y de cerca va directo. Cada número está explicado en brute.yml.
+id: stalker
+style: STALK
+move:
+  zigzag: false
+  flank-shield: false
+  patience: 6s
+group:
+  alert: 0

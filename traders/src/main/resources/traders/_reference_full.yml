@@ -12,6 +12,10 @@ enabled: true
 # Nombre que se ve en el menú. Admite colores con &.
 display-name: "&6Comerciante de ejemplo"
 
+# Con qué ítem sale en el catálogo, el comparador y el editor, escrito como en los intercambios (opcional). Sin esta línea, o si
+# no existe, sale con lo primero que ofrece.
+icon: minecraft:emerald
+
 # Para ordenar menús: goblin, oficio o especial.
 category: oficio
 
