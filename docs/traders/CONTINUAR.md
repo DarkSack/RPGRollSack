@@ -46,8 +46,8 @@ La fase 8 va en dos entregas; su plan, aprobado el 2026-12-21, es
   repositorio en verde antes de corregirlos, y 1049 de Traders después. Vistos los dos en el cliente el
   2026-12-23. El jar de venta está en `E:\Dev\scratchpad\shop-structures\.rel\jar-traders100`; con licencia arranca y
   comercia. Precio decidido por Sack: 9.99 USD / 199.99 MXN. Siguen las capturas y la tienda.
-- **Por decidir:** el mercader del vacío da la pluma de fénix y el orbe antiguo por 25 monedas, unas 50 conchas de shulker, y Economy los
-  vende a 140 000 y 500 000. Van una vez por jugador.
+- **Precio de las rarezas del vacío (1.0.2, decidido por Sack el 2026-12-23):** la pluma de fénix pide 60 monedas y el orbe antiguo, 120 (antes 25
+  y 25). En una visita se juntan 42 como mucho. Economy los vende a 140 000 y 500 000. Van una vez por jugador.
 
 **Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Están todas las de la spec (§11.3). Detalles por pulir: final de
 `QA-fase4.md`.
