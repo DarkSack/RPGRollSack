@@ -2,6 +2,7 @@ package com.sack.rpgroll.utilities.device;
 
 import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.api.DeviceType;
+import com.sack.rpgroll.utilities.world.Front;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.CustomModelData;
 import org.bukkit.Location;
@@ -42,6 +43,7 @@ public class DeviceDisplays {
             float s = d.type.displayScale();
             e.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(s, s, s),
                     new AxisAngle4f()));
+            turn(d, e);
             e.getPersistentDataContainer().set(DEVICE, PersistentDataType.STRING, d.id.toString());
         });
     }
@@ -55,6 +57,14 @@ public class DeviceDisplays {
         ItemStack item = item(d);
         item.copyDataFrom(e.getItemStack(), t -> CUSTOM_MODEL_DATA.equals(t.getKey()));
         e.setItemStack(item);
+        turn(d, e);
+    }
+
+    private static void turn(Device d, ItemDisplay e) {
+        if (Front.has(d.type)) {
+            int face = Front.face(d);
+            e.setRotation(Front.yaw(face), Front.pitch(face));
+        }
     }
 
     /** Los flags de {@code custom_model_data} del ítem de sus displays (los brazos de un cable); false si no hay ninguno. */

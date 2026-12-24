@@ -14,7 +14,7 @@ import java.util.function.Function;
  * tiene los números). Con eso le valen el menú, las caras y el paso de ítems, haga recetas o no.
  */
 public interface WorkMachine extends DeviceType {
-    /** Entradas que usa, de 1 a 6. */
+    /** Entradas que usa, de 0 a 6. */
     int inputSlots();
 
     /** Salidas que usa, de 0 a 6. */
@@ -30,6 +30,12 @@ public interface WorkMachine extends DeviceType {
 
     /** Si sus depósitos de entrada son para experiencia: en su menú, un jugador mete y saca la suya. */
     default boolean experience() { return false; }
+
+    /** Si trabaja por una cara, que se elige al ponerla y en su menú. */
+    default boolean front() { return false; }
+
+    /** Si su menú deja elegir qué hace con la señal de redstone. */
+    default boolean redstone() { return false; }
 
     /**
      * Las entradas y salidas que su archivo ya no tiene: lo que haya en ellas no se ve ni se procesa, pero sigue en la

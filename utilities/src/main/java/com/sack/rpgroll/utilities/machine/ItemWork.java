@@ -19,8 +19,8 @@ public interface ItemWork {
 
     /** Lo que toca hacer o, con {@code plan} null, por qué no hay nada. */
     record Step(Plan plan, DeviceState stop) {
-        static Step wait(DeviceState stop) { return new Step(null, stop); }
-        static Step of(Plan plan) { return new Step(plan, null); }
+        public static Step wait(DeviceState stop) { return new Step(null, stop); }
+        public static Step of(Plan plan) { return new Step(plan, null); }
     }
 
     /** Se pregunta en cada pasada y no cambia nada. */
@@ -31,6 +31,9 @@ public interface ItemWork {
 
     /** Si gasta experiencia de su depósito. */
     default boolean experience() { return false; }
+
+    /** Si trabaja en el bloque de delante: tiene cara de trabajo y atiende a la redstone. */
+    default boolean front() { return false; }
 
     default boolean canPick(DeviceView d) { return false; }
 

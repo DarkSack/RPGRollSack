@@ -116,4 +116,39 @@ class DeviceDisplaysTest {
         };
         assertEquals("rpgroll_utilities:gen_coal", plain.itemModel());
     }
+
+    /** El modelo mira a su cara de trabajo: al ponerlo, al cargar su chunk y al girarlo. */
+    @Test void theModelTurnsToItsFront() {
+        World w = mock(World.class);
+        Chunk chunk = mock(Chunk.class);
+        when(w.getChunkAt(0, 0)).thenReturn(chunk);
+        UUID id = UUID.randomUUID();
+        ItemDisplay shown = display(w, id, 5);
+        when(shown.getItemStack()).thenReturn(mock(ItemStack.class));
+        when(chunk.getEntities()).thenReturn(new Entity[]{shown});
+        ItemStack fresh = mock(ItemStack.class);
+        DeviceDisplays displays = new DeviceDisplays(n -> w) {
+            @Override ItemStack item(Device x) { return fresh; }
+        };
+        var type = mock(com.sack.rpgroll.utilities.machine.WorkMachine.class);
+        when(type.model(DeviceState.PROCESSING)).thenReturn("x:on");
+        Device d = new Device(id, type, new BlockPos("w", 5, 64, 3), UUID.randomUUID(), "TRUSTED", DeviceState.OFF,
+                new HashMap<>(), new DeviceInventory(0, null));
+        displays.update(d);
+        verify(shown, never()).setRotation(org.mockito.ArgumentMatchers.anyFloat(), org.mockito.ArgumentMatchers.anyFloat());
+        when(type.front()).thenReturn(true);
+        d.data("front", "3");
+        displays.ensureOne(d);
+        verify(shown).setRotation(90, 0);
+        d.data("front", "4");
+        displays.update(d);
+        verify(shown).setRotation(0, -90);
+        when(w.spawn(any(), eq(ItemDisplay.class), any(java.util.function.Consumer.class))).thenAnswer(i -> {
+            i.<java.util.function.Consumer<ItemDisplay>>getArgument(2).accept(shown);
+            return shown;
+        });
+        d.data("front", "5");
+        displays.spawn(d);
+        verify(shown).setRotation(0, 90);
+    }
 }

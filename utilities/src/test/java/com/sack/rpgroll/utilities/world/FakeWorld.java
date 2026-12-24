@@ -1,0 +1,32 @@
+package com.sack.rpgroll.utilities.world;
+
+import com.sack.rpgroll.utilities.device.BlockPos;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
+/** Lo que toda máquina de mundo pregunta, sin servidor. */
+class FakeWorld implements WorldAccess {
+    long now;
+    boolean online = true;
+    boolean powered;
+    int asked;
+    final Set<BlockPos> unloaded = new HashSet<>();
+    final Set<BlockPos> locked = new HashSet<>();
+
+    @Override public long now() { return now; }
+    @Override public boolean loaded(BlockPos p) { return !unloaded.contains(p); }
+    @Override public boolean online(UUID owner) { return online; }
+    @Override public boolean powered(BlockPos p) { return powered; }
+
+    @Override public boolean mayBreak(UUID owner, BlockPos p) {
+        asked++;
+        return online && !locked.contains(p);
+    }
+
+    @Override public boolean mayPlace(UUID owner, BlockPos p, ItemStack item) {
+        return mayBreak(owner, p);
+    }
+}

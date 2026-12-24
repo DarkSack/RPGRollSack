@@ -269,4 +269,36 @@ class MachineMenuTest extends MachineMenuFixture {
         click(menu, PROGRESS, ClickType.LEFT, stacks.air()); // nada que elegir
         assertNull(device.data("pick"));
     }
+
+    @Test void frontAndRedstoneOnlyWhereTheyExist() {
+        MachineMenu plain = machineMenu();
+        assertNull(top[48]);
+        assertNull(top[50]);
+        click(plain, 48, ClickType.LEFT, stacks.air());
+        click(plain, 50, ClickType.LEFT, stacks.air());
+        assertNull(device.data("front"));
+        assertNull(device.data("redstone"));
+        put(new com.sack.rpgroll.utilities.machine.WorkMachine() {
+            @Override public String id() { return "miner"; }
+            @Override public int tier() { return 2; }
+            @Override public int inputSlots() { return 0; }
+            @Override public int outputSlots() { return 6; }
+            @Override public String menu() { return "machine_generic"; }
+            @Override public boolean front() { return true; }
+            @Override public boolean redstone() { return true; }
+        });
+        MachineMenu menu = machineMenu();
+        assertNull(top[10]); // sin entradas
+        assertEquals("menu.machine.front face face.north", names.get(top[48]));
+        assertEquals("menu.machine.redstone mode redstone.always", names.get(top[50]));
+        click(menu, 48, ClickType.LEFT, stacks.air());
+        assertEquals("menu.machine.front face face.south", names.get(top[48]));
+        click(menu, 48, ClickType.RIGHT, stacks.air());
+        click(menu, 48, ClickType.RIGHT, stacks.air());
+        assertEquals("menu.machine.front face face.down", names.get(top[48]));
+        click(menu, 50, ClickType.LEFT, stacks.air());
+        assertEquals("menu.machine.redstone mode redstone.powered", names.get(top[50]));
+        click(menu, 48, ClickType.DOUBLE_CLICK, stacks.air());
+        assertEquals("5", device.data("front"));
+    }
 }

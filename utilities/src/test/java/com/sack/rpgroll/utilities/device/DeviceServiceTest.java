@@ -1614,4 +1614,56 @@ class DeviceServiceTest {
         settle();
         assertEquals(java.util.Set.of(entity), stored());
     }
+
+    // --- Fase 4D-2: cara de trabajo ---
+
+    private com.sack.rpgroll.utilities.machine.WorkMachine frontType() {
+        var t = mock(com.sack.rpgroll.utilities.machine.WorkMachine.class);
+        when(t.id()).thenReturn("furnace");
+        when(t.carrier()).thenReturn(Material.STONE);
+        when(t.inventorySize()).thenReturn(9);
+        when(t.front()).thenReturn(true);
+        return t;
+    }
+
+    @Test void theFrontIsWhereThePlayerLooks() {
+        var t = frontType();
+        Player p = player(true);
+        when(p.getYaw()).thenReturn(90f);
+        service.place(p, block, t, null);
+        assertEquals("3", index.at(pos).orElseThrow().data("front")); // ya al salir el primer modelo
+        settle();
+        UUID id = index.at(pos).orElseThrow().id;
+        assertTrue(repo.loadById(id).join().orElseThrow().dataJson().contains("\"front\":\"3\""));
+        when(p.getPitch()).thenReturn(80f);
+        service.place(p, block2, type, null); // sin cara de trabajo no se apunta nada
+        assertNull(index.at(new BlockPos("w", 6, 64, 3)).orElseThrow().data("front"));
+    }
+
+    @Test void aBoundItemTurnsToTheNewLook() {
+        var t = frontType();
+        Device old = inItemForm();
+        old.data("front", "3");
+        repo.saveBatch(List.of(old.toRow())).join();
+        Player p = player(true);
+        when(p.getPitch()).thenReturn(-80f);
+        service.place(p, block, t, old.id);
+        settle();
+        Device live = index.byId(old.id).orElseThrow();
+        assertEquals("4", live.data("front"));
+        assertTrue(live.dirty);
+    }
+
+    @Test void turningItRedrawsTheModel() {
+        Device d = placed(DeviceState.OFF);
+        service.onChunkUnload(chunk);
+        settle();
+        load();
+        Device live = index.byId(d.id).orElseThrow();
+        settle();
+        clearInvocations(displays);
+        com.sack.rpgroll.utilities.world.Front.set(live, 2);
+        settle();
+        verify(displays).update(live);
+    }
 }

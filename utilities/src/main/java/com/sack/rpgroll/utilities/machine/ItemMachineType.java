@@ -57,6 +57,8 @@ public final class ItemMachineType implements WorkMachine {
     @Override public List<TankSpec> tanks() { return def.tanks(); }
     @Override public boolean wet() { return false; } // la experiencia no va en cubos
     @Override public boolean experience() { return work.experience(); }
+    @Override public boolean front() { return work.front(); }
+    @Override public boolean redstone() { return work.front(); }
     @Override public boolean acceptsFluid(DeviceView d, int tank, String fluid) { return experience() && fluid.equals(Experience.FLUID); }
     @Override public String model(DeviceState s) { return s == DeviceState.PROCESSING ? look.get().modelOn() : null; }
     @Override public String itemModel() { return look.get().model(); }
@@ -102,7 +104,8 @@ public final class ItemMachineType implements WorkMachine {
                 break;
             }
             if (!plan.commit().getAsBoolean()) {
-                stop = DeviceState.OUTPUT_FULL;
+                ItemWork.Step now = work.next(d); // si dejó de poder hacerse, el motivo es suyo
+                stop = now.plan() == null ? now.stop() : DeviceState.OUTPUT_FULL;
                 break;
             }
             d.markDirty();

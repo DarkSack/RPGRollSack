@@ -12,6 +12,7 @@ import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
 import com.sack.rpgroll.utilities.scheduler.TickRegistry;
 import com.sack.rpgroll.utilities.storage.Database;
+import com.sack.rpgroll.utilities.world.Front;
 import org.bukkit.Chunk;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -233,6 +234,9 @@ public final class DeviceService {
         UUID id = boundId == null ? UUID.randomUUID() : boundId;
         Device d = new Device(id, type, pos, p.getUniqueId(), "TRUSTED", DeviceState.PENDING,
                 new HashMap<>(), new DeviceInventory(type.inventorySize(), stacks));
+        if (Front.has(type)) {
+            Front.set(d, Front.of(p.getYaw(), p.getPitch()));
+        }
         // Con boundId el UUID puede ser el de un dispositivo vivo (una copia): ni índice ni display hasta confirmar.
         if (boundId == null) {
             index.put(d);
@@ -299,6 +303,9 @@ public final class DeviceService {
         }
         Device live = bound ? Device.fromRow(row, type, stacks) : d;
         live.state = DeviceState.OFF;
+        if (bound && Front.has(type)) {
+            Front.set(live, Front.face(d)); // mira hacia donde se puso ahora
+        }
         index.put(live);
         enter(live);
         if (bound) {

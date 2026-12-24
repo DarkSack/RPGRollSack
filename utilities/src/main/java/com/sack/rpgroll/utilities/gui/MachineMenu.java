@@ -15,6 +15,8 @@ import com.sack.rpgroll.utilities.machine.MachineJob;
 import com.sack.rpgroll.utilities.machine.MachineType;
 import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
+import com.sack.rpgroll.utilities.world.Front;
+import com.sack.rpgroll.utilities.world.Redstone;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -45,7 +47,9 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
     private static final int SETTINGS = 31;
     private static final int STATE = 45;
     private static final int OWNER = 47;
+    private static final int FRONT = 48;
     private static final int INFO = 49;
+    private static final int REDSTONE = 50;
     private static final int FACES = 51;
     private static final int ACCESS = 53;
 
@@ -156,6 +160,13 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
         if (settings != null) {
             setItem(SETTINGS, settings);
         }
+        if (type.front()) {
+            setItem(FRONT, new ItemBuilder(Material.COMPASS).setName(lang.component("menu.machine.front", "face",
+                    lang.raw("face." + FacesMenu.NAMES.get(Front.face(device))))).setLore(List.of(lang.component("menu.machine.front_hint"))).build());
+        }
+        if (type.redstone()) {
+            setItem(REDSTONE, redstoneItem(lang, device));
+        }
         setItem(STATE, DeviceMenu.stateItem(lang, device));
         setItem(INFO, DeviceMenu.infoItem(lang, device));
     }
@@ -174,6 +185,16 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
                 .setLore(List.of(crafter().result(device).map(r -> lang.component("menu.pattern.makes", "item",
                         TableMenu.name(fluids.stacks(), r.output(), ""))).orElseGet(() -> lang.component("menu.pattern.nothing")),
                         lang.component("menu.pattern.open"))).build();
+    }
+
+    static ItemStack redstoneItem(LangManager lang, Device device) {
+        Redstone mode = Redstone.of(device);
+        return new ItemBuilder(switch (mode) {
+            case ALWAYS -> Material.REDSTONE;
+            case POWERED -> Material.REDSTONE_TORCH;
+            case UNPOWERED -> Material.LEVER;
+        }).setName(lang.component("menu.machine.redstone", "mode", lang.raw("redstone." + mode.id())))
+                .setLore(List.of(lang.component("menu.machine.redstone_hint"))).build();
     }
 
     private ItemStack progressItem() {
@@ -236,6 +257,16 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
         }
         if (raw == PROGRESS) {
             type.pick(device, event.getClick() == ClickType.LEFT ? 1 : -1);
+            repaint();
+            return;
+        }
+        if (raw == FRONT && type.front()) {
+            Front.turn(device, event.getClick() == ClickType.LEFT ? 1 : -1);
+            repaint();
+            return;
+        }
+        if (raw == REDSTONE && type.redstone()) {
+            Redstone.cycle(device);
             repaint();
             return;
         }

@@ -137,6 +137,8 @@ public final class Device implements DeviceView {
         dirty = true;
         if (changed) stateChanged.run();
     }
+    /** Cambió algo que se ve aparte del estado. */
+    public void redraw() { stateChanged.run(); }
     @Override public String data(String key) { return data.get(key); }
     @Override public void data(String key, String value) {
         if (value == null) data.remove(key); else data.put(key, value);

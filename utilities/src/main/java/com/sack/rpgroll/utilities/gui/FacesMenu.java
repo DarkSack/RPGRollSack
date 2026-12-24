@@ -29,7 +29,7 @@ public final class FacesMenu extends InventoryGUI implements DeviceGui {
 
     /** En el orden de {@link Faces}. */
     private static final int[] SLOTS = {10, 11, 12, 14, 15, 16};
-    private static final List<String> NAMES = List.of("north", "south", "east", "west", "up", "down");
+    static final List<String> NAMES = List.of("north", "south", "east", "west", "up", "down");
     private static final int BACK = 22;
 
     private final Device device;
