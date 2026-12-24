@@ -17,7 +17,7 @@ import java.util.List;
 /** Misiones de hoy, de la semana y de la temporada, con su avance. */
 public class MissionsGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/pase_misiones): volver (49) va dibujado. */
+    /** Fondo dibujado ({@code menus/pase_misiones}): volver (49) va dibujado. */
     public static final String BACKGROUND = "pase_misiones";
 
     private static final int SIZE = 54;

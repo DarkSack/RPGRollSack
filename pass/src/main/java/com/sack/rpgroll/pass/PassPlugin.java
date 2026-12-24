@@ -1,10 +1,12 @@
 package com.sack.rpgroll.pass;
 
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
 import com.sack.rpgroll.common.command.BrigadierCommands;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.common.resource.DirectoryCreator;
 import com.sack.rpgroll.common.resource.ResourceCopier;
 import com.sack.rpgroll.common.resource.ResourceFile;
+import com.sack.rpgroll.gui.MenuSkin;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
@@ -12,6 +14,7 @@ import com.sack.rpgroll.pass.command.PassAdminCommand;
 import com.sack.rpgroll.pass.command.PlayerCommands;
 import com.sack.rpgroll.pass.daily.DailyConfig;
 import com.sack.rpgroll.pass.daily.DailyService;
+import com.sack.rpgroll.pass.gui.PassMenus;
 import com.sack.rpgroll.pass.listener.ConnectionListener;
 import com.sack.rpgroll.pass.listener.MobsHook;
 import com.sack.rpgroll.pass.listener.PlaytimeTask;
@@ -50,6 +53,7 @@ public class PassPlugin extends JavaPlugin {
     private PassPlayerStore store;
     private PassModule module;
     private PassClock clock;
+    private boolean packServed; // SackResourcePack tiene el pack del jar
 
     @Override
     public void onEnable() {
@@ -74,8 +78,8 @@ public class PassPlugin extends JavaPlugin {
 
         lang = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         lang.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.pass.gui.PassMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        packServed = ModuleAssetSync.registerEmbeddedPack(this);
+        registerMenus();
 
         clock = new PassClock(zone());
         store = new PassPlayerStore(getDataFolder(), getLogger());
@@ -143,9 +147,14 @@ public class PassPlugin extends JavaPlugin {
     private void reload() {
         reloadConfig();
         lang.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.pass.gui.PassMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        registerMenus();
         loadContent();
+    }
+
+    /** Los fondos según {@code menus.pack} de config.yml. */
+    private void registerMenus() {
+        MenuSkin.register(PassMenus.MODULE, MenuSkin.of(getConfig().getString("menus.pack"), "rpgroll_pass:menus",
+                packServed));
     }
 
     private void registerCommands() {

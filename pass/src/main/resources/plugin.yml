@@ -1,11 +1,11 @@
 name: RPGRoll-Pass
-version: 1.1.12
+version: 1.1.13
 main: com.sack.rpgroll.pass.PassPlugin
 api-version: "26.1.1"
 author: Sack
 description: Pase de temporada con pista gratis y premium, misiones, recompensas diarias y recompensas por votar para RPGRoll
 depend: [RPGRoll-Lib]
-softdepend: [RPGRoll, RPGRoll-Quests, RPGRoll-Mobs, RPGRoll-Crates, RPGRoll-Items, Votifier, Vault]
+softdepend: [RPGRoll, RPGRoll-Quests, RPGRoll-Mobs, RPGRoll-Crates, RPGRoll-Items, Votifier, Vault, SackResourcePack]
 
 permissions:
   rpgroll.pass.premium:
