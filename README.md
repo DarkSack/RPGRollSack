@@ -37,7 +37,7 @@ Mobs necesita RPGRoll-Lib 1.1.16 o posterior. Los archivos de `ai/`, `elites/`, 
 - 🎯 **Apuntan, recuerdan y castigan** — con `lead` un ataque se adelanta a quien se mueve, repiten menos lo que esquivas y no esperan si te curas. Todo sigue avisando antes de caer
 - 🧠 **Más formas de pelear** — once perfiles nuevos en `ai/`; las variantes y las élites eligen el suyo con `ai-profile`, y slimes, blazes, ghasts y fantasmas pueden esquivar flechas
 - 🏰 **Dungeons** — las criaturas de una sala saben dónde está tu grupo y vuelven si se salen; las de una ruina la defienden
-- 🔧 **Arreglo** — una criatura lejos de los jugadores podía desaparecer y dejar la oleada sin terminar
+- 🔧 **Arreglos** — uno de cada veinte jefes con base de zombi nacía como cría, y a veces montado en un pollo, sin poder moverse. Y una criatura lejos de los jugadores podía desaparecer y dejar la oleada sin terminar
 
 ## RPGRoll-Mobs 1.9.1
 
