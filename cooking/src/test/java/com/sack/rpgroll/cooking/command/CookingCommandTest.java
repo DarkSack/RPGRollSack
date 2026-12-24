@@ -44,7 +44,7 @@ class CookingCommandTest {
         assertNull(screen.current());
         assertEquals(0, screen.reloads);
         assertEquals(Map.of(), Live.count(screen.bag.getStorageContents()));
-        assertEquals(List.of("menu", "recipes", "recipe"), complete(""));
+        assertEquals(List.of("menu", "recipes", "recipe", "nutrition"), complete(""));
         assertEquals(List.of(), complete("give", "flo"));
     }
 
@@ -54,6 +54,8 @@ class CookingCommandTest {
         assertInstanceOf(HubMenu.class, screen.current());
         run("recipe", "loaf");
         assertInstanceOf(RecipeMenu.class, screen.current());
+        run("nutrition");
+        assertInstanceOf(com.sack.rpgroll.cooking.gui.NutritionMenu.class, screen.current());
         run("admin");
         assertInstanceOf(AdminMenu.class, screen.current());
     }

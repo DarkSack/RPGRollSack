@@ -21,8 +21,8 @@ public final class CookingMenus {
         return MenuSkin.get(MODULE);
     }
 
-    /** Las flechas de página no siempre salen: no van en el fondo, sino en un modelo del paquete. */
-    static ItemStack arrow(ItemStack item, String model) {
+    /** Lo que cambia no va en el fondo, sino en un modelo suelto del paquete: las flechas de página, las piezas de las barras… */
+    static ItemStack model(ItemStack item, String model) {
         if (skin().drawn()) {
             ItemMeta meta = item.getItemMeta();
             meta.setItemModel(NamespacedKey.fromString(skin().pack() + "/" + model));

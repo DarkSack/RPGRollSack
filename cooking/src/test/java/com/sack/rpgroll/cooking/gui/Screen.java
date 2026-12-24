@@ -53,6 +53,8 @@ public final class Screen {
     public List<com.sack.rpgroll.cooking.registry.Problem> problems = List.of();
     public final CookingServices services;
     public final Garden garden;
+    public final com.sack.rpgroll.cooking.nutrition.NutritionService nutrition;
+    private final Map<org.bukkit.NamespacedKey, byte[]> saved = new HashMap<>();
     private final Map<Inventory, Map<Integer, String>> shown = new HashMap<>();
     private long players = 10;
 
@@ -60,7 +62,7 @@ public final class Screen {
         world.content = Bundled.get();
         world.restart();
         garden = new Garden(world);
-        services = new CookingServices(world.service, garden.service, look -> Live.stack(com.sack.rpgroll.cooking.model.ItemRef.own(look), 1), lang, () -> "es", () -> {
+        services = new CookingServices(world.service, garden.service, look -> Live.stack(com.sack.rpgroll.cooking.model.ItemRef.own(look), 1), this::nutrition, lang, () -> "es", () -> {
             reloads++;
             return problems;
         });
@@ -68,6 +70,24 @@ public final class Screen {
         bag = Live.inventory(slots);
         player = player(bag);
         CookingMenus.register("", false);
+        org.bukkit.persistence.PersistentDataContainer pdc = mock(org.bukkit.persistence.PersistentDataContainer.class);
+        when(player.getPersistentDataContainer()).thenReturn(pdc);
+        when(pdc.get(any(), any(org.bukkit.persistence.PersistentDataType.class))).thenAnswer(i -> saved.get(i.<org.bukkit.NamespacedKey>getArgument(0)));
+        doAnswer(i -> saved.put(i.getArgument(0), i.getArgument(2))).when(pdc).set(any(), any(org.bukkit.persistence.PersistentDataType.class), any());
+        nutrition = new com.sack.rpgroll.cooking.nutrition.NutritionService(world.service::kitchen,
+                mock(com.sack.rpgroll.cooking.nutrition.NutritionService.Body.class), null, null, lang, () -> "es");
+        nutrition.join(player);
+    }
+
+    private com.sack.rpgroll.cooking.nutrition.NutritionService nutrition() {
+        return nutrition;
+    }
+
+    /** Como si sus datos fueran de una versión más nueva. */
+    void lockNutrition() {
+        nutrition.quit(player);
+        saved.replaceAll((k, v) -> new byte[]{9});
+        nutrition.join(player);
     }
 
     public Player player(PlayerInventory inventory) {

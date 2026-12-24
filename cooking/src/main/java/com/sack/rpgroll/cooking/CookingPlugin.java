@@ -25,6 +25,7 @@ import com.sack.rpgroll.cooking.gui.BookListener;
 import com.sack.rpgroll.cooking.gui.CookingMenu;
 import com.sack.rpgroll.cooking.gui.CookingMenus;
 import com.sack.rpgroll.cooking.gui.CookingServices;
+import com.sack.rpgroll.cooking.gui.NutritionMenu;
 import com.sack.rpgroll.cooking.gui.PlantMenu;
 import com.sack.rpgroll.cooking.gui.RecipeMenu;
 import com.sack.rpgroll.cooking.gui.StationMenu;
@@ -130,7 +131,8 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         CropSkin skin = wires() ? new WireSkin() : new CropDisplays(look -> cropLook("crop/", look));
         crops = new CropService(kitchen, new CropRepository(), skin, new WorldGround(), Protection::canBreak, canPlace,
                 WorldGround::grow, ThreadLocalRandom.current(), () -> farming);
-        CookingServices services = new CookingServices(stations, crops, look -> cropLook("crop/icon/", look), lang, () -> language, this::reload);
+        CookingServices services = new CookingServices(stations, crops, look -> cropLook("crop/icon/", look), () -> nutrition, lang,
+                () -> language, this::reload);
 
         Things.give(this, ItemRef.OWN, () -> kitchen.get().content().items().stream().map(CookItem::id).toList(),
                 id -> kitchen.get().items().create(ItemRef.own(id), 1));
@@ -302,6 +304,8 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
             if (GUIListener.getActiveGUI(player) instanceof RecipeMenu menu) {
                 menu.tick();
             } else if (GUIListener.getActiveGUI(player) instanceof PlantMenu menu) {
+                menu.tick();
+            } else if (GUIListener.getActiveGUI(player) instanceof NutritionMenu menu) {
                 menu.tick();
             }
         }

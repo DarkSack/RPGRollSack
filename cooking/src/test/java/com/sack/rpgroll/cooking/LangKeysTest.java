@@ -5,6 +5,8 @@ import com.sack.rpgroll.cooking.crop.Soil;
 import com.sack.rpgroll.cooking.gui.BookMenu;
 import com.sack.rpgroll.cooking.model.Heat;
 import com.sack.rpgroll.cooking.model.ItemKind;
+import com.sack.rpgroll.cooking.nutrition.Nutrient;
+import com.sack.rpgroll.cooking.nutrition.NutritionRules;
 import com.sack.rpgroll.cooking.station.StationLogic;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
@@ -68,7 +70,8 @@ class LangKeysTest {
         Set<String> used = find(KEY, code.toString()).stream().map(k -> k.replace("\"", "")).collect(Collectors.toCollection(TreeSet::new));
         used.remove("crops.look"); // es de config.yml
         used.remove("nutrition.yml");
-        for (Enum<?>[] all : List.of(Heat.values(), Climate.Heat.values(), Climate.Damp.values(), Soil.Level.values(), BookMenu.Section.values(), ItemKind.values())) {
+        for (Enum<?>[] all : List.of(Heat.values(), Climate.Heat.values(), Climate.Damp.values(), Soil.Level.values(), BookMenu.Section.values(), ItemKind.values(),
+                Nutrient.values(), NutritionRules.Level.values())) {
             for (Enum<?> value : all) {
                 used.add("enum." + value.getDeclaringClass().getSimpleName() + "." + value.name());
             }
