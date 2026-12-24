@@ -306,7 +306,7 @@ class BlockRegistryTest {
         assertEquals(20L, defs.get(0).numbers().get("re-per-tick"));
         assertFalse(defs.get(0).fuels().containsKey("OLD_FUEL"));
         assertEquals(List.of(new Problem("RPGRoll-Utilities/blocks/gen_coal_mk2.yml", "gen_coal_mk2", "re-per-tick")), r.problems());
-        assertTrue(warnings.contains("RPGRoll-Utilities/blocks/gen_coal.yml: el combustible 'OLD_FUEL' no existe en esta "
+        assertTrue(warnings.contains("RPGRoll-Utilities/blocks/gen_coal.yml: el material 'OLD_FUEL' no existe en esta "
                 + "versión de Minecraft; se ignora."), warnings.toString());
     }
 

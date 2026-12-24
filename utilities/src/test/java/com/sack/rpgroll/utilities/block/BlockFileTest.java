@@ -272,8 +272,8 @@ class BlockFileTest {
     @Test void unknownFuelIsSkipped() {
         BlockFile.Result r = parse("gen_biomass", "{type: generator_fuel, tier: 1, re-per-tick: 4, fuels: {NOT_A_THING: 10, wheat: 200}}");
         assertEquals(Map.of("WHEAT", 200L), r.def().fuels());
-        assertEquals(List.of("NOT_A_THING"), r.unknownFuels());
-        assertEquals(List.of(), parse("gen_coal", "{type: generator_fuel, tier: 1, re-per-tick: 20, fuels: {COAL: 1}}").unknownFuels());
+        assertEquals(List.of("NOT_A_THING"), r.unknownMaterials());
+        assertEquals(List.of(), parse("gen_coal", "{type: generator_fuel, tier: 1, re-per-tick: 20, fuels: {COAL: 1}}").unknownMaterials());
     }
 
     @Test void fuelsWithoutAKnownItemAreRejected() {
@@ -406,5 +406,109 @@ class BlockFileTest {
         for (String bad : List.of("type: machine, pick: libre, ", "type: machine, pick: true, ", "type: repairer, pick: strict, ")) {
             assertEquals("x: pick", assertThrows(IllegalArgumentException.class, () -> TestBlocks.def("x", "{" + bad + m + "}")).getMessage());
         }
+    }
+
+    private static final String LOOT = "loot: {junk: 10, treasure: 5, fish: {COD: 60}, junk-items: {STICK: 5}, treasure-items: {SADDLE: 1}}";
+
+    private static String worldReason(String fields) {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> TestBlocks.def("x", "{tier: 2, " + fields + "}"), fields);
+        return e.getMessage().substring("x: ".length());
+    }
+
+    @Test void frontMachinesParse() {
+        BlockDef m = TestBlocks.def("m", "{type: miner, tier: 2, ticks: 40, energy: 800, deny: [bedrock, SPAWNER]}");
+        assertEquals(0, m.inputs());
+        assertEquals(6, m.outputs());
+        assertEquals("IRON_PICKAXE", m.world().tool());
+        assertEquals(Set.of("BEDROCK", "SPAWNER"), m.world().deny());
+        assertEquals(40, m.world().ticks());
+        assertEquals(800, m.world().energy());
+        assertEquals("rpgroll_utilities:machine_generic", BlockLook.generic("miner", 2, false).model());
+        BlockDef p = TestBlocks.def("p", "{type: placer, tier: 2, slots: {inputs: 3, outputs: 0}, ticks: 20, energy: 200}");
+        assertEquals(3, p.inputs());
+        assertEquals(0, p.outputs());
+        BlockDef u = TestBlocks.def("u", "{type: user, tier: 2, ticks: 20, energy: 400}");
+        assertEquals(WorldSpec.ACTIONS, u.world().actions());
+        assertTrue(u.world().foreignItems());
+        assertEquals(Set.of("till", "wax"), TestBlocks.def("u", "{type: user, tier: 2, ticks: 20, energy: 400, actions: [Till, wax]}").world().actions());
+        BlockDef f = TestBlocks.def("f", "{type: fisher, tier: 2, ticks: 400, energy: 6000, " + LOOT + "}");
+        assertEquals(12, f.world().minWater());
+        assertEquals("COD", f.world().loot().draw(0.5, 0));
+        assertEquals("STICK", f.world().loot().draw(0.09, 0));
+        assertNull(m.work());
+    }
+
+    @Test void zoneMachinesParse() {
+        BlockDef c = TestBlocks.def("c", "{type: collector, collects: items, tier: 1, radius: 4, energy: 20}");
+        assertEquals(6, c.outputs());
+        assertEquals(16, c.world().rate());
+        assertEquals(4, c.world().radius());
+        assertFalse(c.world().experience());
+        assertEquals(List.of(), c.tanks().stream().filter(t -> t.capacity() > 0).toList());
+        BlockDef x = TestBlocks.def("x", "{type: collector, collects: experience, tier: 2, radius: 6, energy: 20, capacity: 64000}");
+        assertEquals(0, x.outputs());
+        assertTrue(x.world().experience());
+        assertEquals(new TankSpec(FluidRole.BUFFER, 64_000), x.tanks().get(2));
+        BlockDef a = TestBlocks.def("a", "{type: feeder, tier: 2, radius: 5, energy: 200, rate: 4}");
+        assertEquals(24, a.world().maxAnimals());
+        assertEquals(6, a.inputs());
+        assertEquals(0, a.outputs());
+        BlockDef d = TestBlocks.def("d", "{type: detector, tier: 2, radius: 8, energy: 20}");
+        assertEquals(0, d.inputs() + d.outputs());
+    }
+
+    @Test void worldMachineReasons() {
+        String miner = "type: miner, ticks: 40, energy: 800, ";
+        assertEquals("ticks", worldReason("type: miner, energy: 800"));
+        assertEquals("ticks", worldReason("type: miner, ticks: 4, energy: 800"));
+        assertEquals("energy", worldReason("type: miner, ticks: 40"));
+        assertEquals("energy", worldReason("type: miner, ticks: 5, energy: 25001"));
+        assertEquals("tool", worldReason(miner + "tool: STICK"));
+        assertEquals("tool", worldReason(miner + "tool: 3"));
+        assertEquals("deny", worldReason(miner + "deny: STONE"));
+        assertEquals("slots", worldReason(miner + "slots: {inputs: 1}"));
+        assertEquals("slots", worldReason(miner + "slots: {outputs: 7}"));
+        assertEquals("slots", worldReason(miner + "slots: 3"));
+        assertEquals("slots", worldReason("type: placer, ticks: 20, energy: 1, slots: {outputs: 1}"));
+        String user = "type: user, ticks: 20, energy: 1, ";
+        assertEquals("actions", worldReason(user + "actions: [bailar]"));
+        assertEquals("actions", worldReason(user + "actions: []"));
+        assertEquals("foreign-items", worldReason(user + "foreign-items: quiza"));
+        String fisher = "type: fisher, ticks: 400, energy: 1, ";
+        assertEquals("loot", worldReason(fisher + "min-water: 12"));
+        assertEquals("min-water", worldReason(fisher + LOOT + ", min-water: 65"));
+        assertEquals("loot", worldReason(fisher + LOOT.replace("junk: 10", "junk: 96")));
+        assertEquals("loot", worldReason(fisher + LOOT.replace("COD: 60", "COD: 0")));
+        assertEquals("loot", worldReason(fisher + LOOT.replace("{COD: 60}", "{}")));
+        assertEquals("loot", worldReason(fisher + LOOT.replace("COD: 60", "PEZ_QUE_NO_EXISTE: 60")));
+        String zone = "radius: 4, energy: 20, ";
+        assertEquals("collects", worldReason("type: collector, " + zone + "rate: 4"));
+        assertEquals("collects", worldReason("type: collector, collects: almas, " + zone + "rate: 4"));
+        assertEquals("radius", worldReason("type: feeder, energy: 20, radius: 17"));
+        assertEquals("radius", worldReason("type: feeder, energy: 20, radius: 0"));
+        assertEquals("rate", worldReason("type: feeder, " + zone + "rate: 65"));
+        assertEquals("max-animals", worldReason("type: feeder, " + zone + "max-animals: 257"));
+        assertEquals("energy", worldReason("type: detector, radius: 4, energy: 5001"));
+        assertEquals("slots", worldReason("type: detector, " + zone + "slots: {inputs: 1}"));
+        assertEquals("slots", worldReason("type: collector, collects: experience, " + zone + "slots: {outputs: 1}"));
+        assertEquals("capacity", worldReason("type: collector, collects: experience, " + zone + "capacity: 10"));
+    }
+
+    @Test void unknownMaterialsAreSkipped() {
+        BlockFile.Result r = parse("m", "type: miner\ntier: 2\nticks: 40\nenergy: 800\ndeny: [STONE, BLOQUE_FUTURO]\n");
+        assertEquals(Set.of("STONE"), r.def().world().deny());
+        assertEquals(List.of("BLOQUE_FUTURO"), r.unknownMaterials());
+        r = parse("f", "{type: fisher, tier: 2, ticks: 400, energy: 1, " + LOOT.replace("COD: 60", "COD: 60, PEZ_FUTURO: 3") + "}");
+        assertEquals(Map.of("COD", 60), r.def().world().loot().fish());
+        assertEquals(List.of("PEZ_FUTURO"), r.unknownMaterials());
+    }
+
+    @Test void worldNumbersScaleAndNeedARestart() {
+        String m = "{type: miner, tier: 2, ticks: 40, energy: 800, tool: ";
+        BlockDef d = TestBlocks.def("m", m + "IRON_PICKAXE}");
+        assertEquals(20, d.scaled(1.5, 0.5, 100_000).world().ticks());
+        assertEquals(1200, d.scaled(1.5, 0.5, 100_000).world().energy());
+        assertEquals(5000, TestBlocks.def("a", "{type: feeder, tier: 2, radius: 5, energy: 200}").scaled(100, 1, 100_000).world().energy());
+        assertNotEquals(d.restart(), TestBlocks.def("m", m + "DIAMOND_PICKAXE}").restart());
     }
 }

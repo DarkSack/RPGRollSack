@@ -270,7 +270,7 @@ public final class BlockRegistry {
             paths.put(f.id(), prefix + f.path());
             if (o.jar.has("blocks/" + f.id() + ".yml")) BlockFile.fillFromStock(y, jarFile(o, f.id()));
             BlockFile.Result r = BlockFile.parse(f.id(), y, energy);
-            if (warn) r.unknownFuels().forEach(m -> log.warning(prefix + f.path() + ": el combustible '" + m
+            if (warn) r.unknownMaterials().forEach(m -> log.warning(prefix + f.path() + ": el material '" + m
                     + "' no existe en esta versión de Minecraft; se ignora."));
             if (r.def() == null) {
                 problems.add(new Problem(prefix + f.path(), f.id(), r.reason()));

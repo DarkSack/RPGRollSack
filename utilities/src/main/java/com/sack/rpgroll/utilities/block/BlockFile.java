@@ -2,14 +2,19 @@ package com.sack.rpgroll.utilities.block;
 
 import com.sack.rpgroll.utilities.api.FluidRole;
 import com.sack.rpgroll.utilities.api.TankSpec;
+import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.IntToLongFunction;
 import java.util.regex.Pattern;
@@ -22,7 +27,7 @@ public final class BlockFile {
     /** Los tipos que un archivo puede crear; los demás comportamientos son código. */
     static final List<String> TYPES = List.of("machine", "tank", "pump", "cable", "generator_fuel", "solar",
             "generator_lava", "generator_combustion", "battery", "charging_station", "table", "repairer", "enchanter",
-            "disenchanter", "crafter", "sorter");
+            "disenchanter", "crafter", "sorter", "miner", "placer", "user", "fisher", "collector", "feeder", "detector");
     /** Las cuatro mesas, con su nivel: el tipo {@code table} no admite otras. No hay mesa T5. */
     public static final Map<String, Integer> TABLES = Map.of("station_tech_basic", 1, "station_industrial", 2,
             "station_advanced", 3, "station_quantum", 4);
@@ -31,14 +36,15 @@ public final class BlockFile {
     private static final int MAX_FUELS = 64;
     private static final Pattern ID = Pattern.compile("[a-z0-9_]+");
     private static final Pattern MODEL = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
+    private static final Pattern TOOL = Pattern.compile("(WOODEN|STONE|COPPER|IRON|GOLDEN|DIAMOND|NETHERITE)_(PICKAXE|AXE|SHOVEL|HOE)|SHEARS");
     private static final int MAX_SLOTS = 6;
     private static final int MAX_MACHINE_TANK = 1_000_000;
 
     /**
-     * El bloque, o el primer motivo por el que se omite; uno de los dos es null. {@code unknownFuels}: los combustibles
-     * que esta versión de Minecraft no tiene y se saltaron.
+     * El bloque, o el primer motivo por el que se omite; uno de los dos es null. {@code unknownMaterials}: los
+     * materiales que esta versión de Minecraft no tiene y se saltaron.
      */
-    public record Result(BlockDef def, String reason, List<String> unknownFuels) {}
+    public record Result(BlockDef def, String reason, List<String> unknownMaterials) {}
 
     /** Las cifras de un generador que, si faltan en un archivo de serie, salen del jar. */
     private static final List<String> GENERATOR_NUMBERS = List.of("re-per-tick", "re-per-bucket", "mb-per-tick");
@@ -67,7 +73,8 @@ public final class BlockFile {
             WorkSpec work = null;
             Map<String, Long> numbers = new HashMap<>();
             Map<String, Long> fuels = Map.of();
-            List<String> unknownFuels = new ArrayList<>();
+            List<String> unknown = new ArrayList<>();
+            WorldSpec world = null;
             long buffer = energy.applyAsLong(tier.intValue());
             switch ((String) type) {
                 case "cable" -> optional(y, numbers, "transfer", 1, MAX_TRANSFER);
@@ -77,7 +84,7 @@ public final class BlockFile {
                 }
                 case "generator_fuel" -> {
                     numbers.put("re-per-tick", number(y, "re-per-tick", null, 1, buffer, "re-per-tick"));
-                    fuels = fuels(y, unknownFuels);
+                    fuels = fuels(y, unknown);
                 }
                 case "solar" -> numbers.put("re-per-tick", number(y, "re-per-tick", null, 1, buffer, "re-per-tick"));
                 case "generator_lava" -> {
@@ -129,6 +136,23 @@ public final class BlockFile {
                             && tanks.stream().noneMatch(t -> t.role() == FluidRole.OUTPUT && t.capacity() > 0), "fluids");
                     work = work(y, sorter, buffer);
                 }
+                case "miner", "placer", "user", "fisher", "collector", "feeder", "detector" -> {
+                    boolean orbs = false;
+                    if (type.equals("collector")) {
+                        orbs = "experience".equals(y.get("collects"));
+                        check(orbs || "items".equals(y.get("collects")), "collects");
+                    }
+                    check(!y.contains("slots") || y.isConfigurationSection("slots"), "slots");
+                    inputs = side(y, "slots.inputs", List.of("placer", "user", "feeder").contains(type));
+                    outputs = side(y, "slots.outputs", List.of("miner", "user", "fisher").contains(type)
+                            || type.equals("collector") && !orbs);
+                    if (orbs) { // de entrada y de salida a la vez, donde una máquina tiene su primera salida
+                        TankSpec none = new TankSpec(FluidRole.INPUT, 0);
+                        tanks = List.of(none, none, new TankSpec(FluidRole.BUFFER, number(y, "capacity", 64_000L, 1_000,
+                                MAX_MACHINE_TANK, "capacity")), new TankSpec(FluidRole.OUTPUT, 0));
+                    }
+                    world = world(y, (String) type, orbs, buffer, unknown);
+                }
             }
             Map<String, String> names = names(y);
             String model = text(y, "model", MODEL, "model");
@@ -141,7 +165,8 @@ public final class BlockFile {
             check(!y.contains("disable-with") || !type.equals("table") && y.get("disable-with") instanceof List<?> l
                     && l.stream().allMatch(String.class::isInstance), "disable-with");
             return new Result(new BlockDef(id, (String) type, (Boolean) enabled, tier.intValue(), names, model, modelOn,
-                    menu, inputs, outputs, (Boolean) one, tanks, pump, y, numbers, fuels, work), null, List.copyOf(unknownFuels));
+                    menu, inputs, outputs, (Boolean) one, tanks, pump, y, numbers, fuels, work, world), null,
+                    List.copyOf(unknown));
         } catch (Skip e) {
             return new Result(null, e.getMessage(), List.of());
         }
@@ -231,6 +256,62 @@ public final class BlockFile {
                 bool(y, "mending"), bool(y, "foreign-items"), (int) number(y, "rate", 16L, 1, 64, "rate"));
     }
 
+    /** Hasta seis ranuras; si el tipo no usa ese lado, 0 y nada más. */
+    private static int side(ConfigurationSection y, String path, boolean used) throws Skip {
+        if (used) return y.contains(path) ? slot(y.get(path)) : MAX_SLOTS;
+        return (int) number(y, path, 0L, 0, 0, "slots");
+    }
+
+    private static WorldSpec world(ConfigurationSection y, String type, boolean orbs, long buffer, List<String> unknown) throws Skip {
+        boolean zone = List.of("collector", "feeder", "detector").contains(type);
+        int ticks = zone ? 0 : (int) number(y, "ticks", null, 5, 72_000, "ticks");
+        String tool = "IRON_PICKAXE";
+        if (y.contains("tool")) {
+            check(y.get("tool") instanceof String, "tool");
+            tool = y.getString("tool").trim().toUpperCase(Locale.ROOT);
+            check(TOOL.matcher(tool).matches() && Material.getMaterial(tool) != null, "tool");
+        }
+        Set<String> deny = new HashSet<>();
+        for (String k : keys(y, "deny", List.of(), "deny")) material(k, unknown).ifPresent(deny::add);
+        Set<String> actions = Set.copyOf(keys(y, "actions", List.copyOf(WorldSpec.ACTIONS), "actions"));
+        check(!actions.isEmpty() && WorldSpec.ACTIONS.containsAll(actions), "actions");
+        return new WorldSpec((int) number(y, "radius", 4L, 1, 16, "radius"), ticks,
+                number(y, "energy", null, 0, buffer / 20 * Math.max(1, ticks), "energy"),
+                (int) number(y, "rate", 16L, 1, 64, "rate"), tool, deny, actions,
+                (int) number(y, "min-water", 12L, 1, 64, "min-water"), type.equals("fisher") ? loot(y, unknown) : null,
+                (int) number(y, "max-animals", 24L, 1, 256, "max-animals"), orbs, bool(y, "foreign-items"));
+    }
+
+    /** {@code loot}: junk y treasure en tanto por ciento, y tres listas de material → peso. */
+    private static LootTable loot(ConfigurationSection y, List<String> unknown) throws Skip {
+        ConfigurationSection l = y.getConfigurationSection("loot");
+        check(l != null, "loot");
+        long junk = number(l, "junk", 10L, 0, 100, "loot");
+        long treasure = number(l, "treasure", 5L, 0, 100 - junk, "loot");
+        return new LootTable(junk / 100.0, treasure / 100.0, weights(l, "fish", unknown), weights(l, "junk-items", unknown),
+                weights(l, "treasure-items", unknown));
+    }
+
+    private static Map<String, Integer> weights(ConfigurationSection l, String key, List<String> unknown) throws Skip {
+        ConfigurationSection s = l.getConfigurationSection(key);
+        check(s != null, "loot");
+        Map<String, Integer> out = new LinkedHashMap<>();
+        for (String k : s.getKeys(false)) {
+            int weight = (int) number(s, k, null, 1, 10_000, "loot");
+            material(k, unknown).ifPresent(m -> out.put(m, weight));
+        }
+        check(!out.isEmpty(), "loot");
+        return out;
+    }
+
+    /** El nombre del material; nada, y a {@code unknown}, si esta versión de Minecraft lo quitó o lo renombró. */
+    private static Optional<String> material(String raw, List<String> unknown) {
+        String name = raw.trim().toUpperCase(Locale.ROOT);
+        if (Material.getMaterial(name) != null) return Optional.of(name);
+        unknown.add(name);
+        return Optional.empty();
+    }
+
     /** Una lista de textos, en minúsculas. */
     private static List<String> keys(ConfigurationSection y, String path, List<String> def, String reason) throws Skip {
         if (!y.contains(path)) return def;
@@ -281,10 +362,8 @@ public final class BlockFile {
         check(f != null && !f.getKeys(false).isEmpty() && f.getKeys(false).size() <= MAX_FUELS, "fuels");
         Map<String, Long> out = new LinkedHashMap<>();
         for (String k : f.getKeys(false)) {
-            String name = k.trim().toUpperCase(java.util.Locale.ROOT);
             long ticks = number(f, k, null, 1, 1_000_000, "fuels");
-            if (org.bukkit.Material.getMaterial(name) == null) unknown.add(name); // renombrado o quitado en otra versión
-            else out.put(name, ticks);
+            material(k, unknown).ifPresent(m -> out.put(m, ticks));
         }
         check(!out.isEmpty(), "fuels");
         return out;
