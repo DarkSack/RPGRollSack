@@ -15,6 +15,7 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 - `import: stonecutting` y `import: decompression` para las máquinas. Cuando con lo mismo salen varias cosas, el reloj del menú
   elige: clic izquierdo, la siguiente; clic derecho, la anterior (antes solo iba hacia delante).
 - `recycle:` en el archivo de una máquina: devuelve parte de lo que cuesta cada pieza de su lista.
+- El polvo de carbón y el grafito son más claros: sobre las casillas oscuras de los menús dibujados casi no se veían.
 - Nota de actualización: nada colocado cambia y los nueve archivos nuevos se copian solos. Los archivos ya instalados no se
   tocan: para tener las recetas T4 hay que renovar `recipes.yml`, y para el resto de la cadena `compactor.yml` y
   `furnace_electric.yml` de Machines y `energy_cable_t4.yml`, `energy_cable_t5.yml` y `accumulator_quantum.yml` de la base

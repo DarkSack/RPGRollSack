@@ -648,7 +648,7 @@ DUSTS = {
     'dust_iron': ramp('#3a3d44', '#9aa0aa', '#eef2f6'),
     'dust_gold': ramp('#5a3a05', '#e0b028', '#fff4b0'),
     'dust_copper': ramp('#4a2010', '#c86a38', '#ffc8a0'),
-    'dust_coal': ramp('#060608', '#22222a', '#4a4a54'),
+    'dust_coal': ramp('#1e1e26', '#50505e', '#8e8e9e'),
     'dust_diamond': ramp('#0a4a52', '#4ad8d8', '#e8ffff'),
     'dust_obsidian': ramp('#08040e', '#2a1a40', '#6a4a9a'),
 }

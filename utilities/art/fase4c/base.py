@@ -60,7 +60,7 @@ mat('stab_gem', 'gem', GOLD_LIGHT, pulse=True, glow=13)
 # Materiales de los intermedios
 mat('silicon', 'metal', ramp('#1a1e26', '#5a6478', '#c8d2e6'))
 mat('wafer', 'metal', ramp('#141a2a', '#3a4a7a', '#b8c8ff'))
-mat('graphite', 'metal', ramp('#0a0a0c', '#2a2a30', '#6a6a74'))
+mat('graphite', 'metal', ramp('#1a1a1e', '#44444e', '#8c8c98'))
 mat('enriched_iron', 'skin', ramp('#3a3c44', '#b8bcc8', '#ffffff'), cell=2)
 mat('enriched_gold', 'skin', ramp('#5a3a06', '#f0c030', '#fff8c0'), cell=2)
 mat('enriched_copper', 'skin', ramp('#4a1a08', '#e07838', '#ffd8b0'), cell=2)

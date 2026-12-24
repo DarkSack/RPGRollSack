@@ -774,10 +774,15 @@ y 25718 JMX. Pasos: `node scripts/qa4c2.js <paso>`. Jars de desarrollo con la Li
 
 - El consumo se redondea hacia arriba por tick, como en las demás: 16 000 RE en 240 t son 67 RE/t y 16 080 RE.
 - Encontrado al repasar: con una receta elegida y la entrada vacía, el reloj no hacía nada; ahora vuelve a automática.
-- **Sin ver en el cliente:** los nueve modelos y los nueve menús. Las vistas previas están revisadas.
+- **Cliente 26.3 (2026-12-24), PASS:** contenedor `utilities-qa-4c2-cliente` con copia del mundo de 26.1.2 y la escena de `scripts/escena4c2.js`.
+  Vistos los nueve modelos parados y en marcha, los nueve menús dibujados, su progreso, los depósitos y la salida de cada
+  máquina, también tras reiniciar, y la receta del procesador cuántico en el recetario.
+- Encontrado ahí: el polvo de carbón no se distinguía de la casilla oscura, y el grafito casi tampoco. Aclarados y vistos.
+- Sin probar en el cliente: el botón de elegir receta (con bots, PASS) y el fondo sin el paquete aceptado.
 
 ### Trampas nuevas
 
+- Un banco viejo trae `menus.pack: ""` y los menús salen de cofre: ponerlo en `auto` y `/rpgu reload`.
 - Un archivo de `blocks/` borrado no vuelve al reiniciar mientras su línea siga en `blocks/.copied`.
 - Los bots 26.1 no entran en Paper 26.3: lo funcional se probó en 26.1.2 y en 26.3 solo por RCON y en la base.
 - `tick freeze` antes de cargar y `tick sprint` después: así la energía gastada se puede contar y la cadena no tarda horas.
