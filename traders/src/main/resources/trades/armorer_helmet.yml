@@ -1,0 +1,11 @@
+id: armorer_helmet
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:iron_helmet
+    amount: 1
+max-uses: 4
+rarity: common
+price:
+  base: 50
+  min: 30
+  max: 99

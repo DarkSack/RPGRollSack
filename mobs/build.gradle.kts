@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "1.8.0"
+version = "1.10.0"
 
 base.archivesName.set("RPGRoll-Mobs")
 
@@ -17,6 +17,7 @@ dependencies {
     // como loot, sin duplicar esos sistemas acá.
     compileOnly(project(":items"))
     compileOnly(project(":quests"))
+    compileOnly(project(":magic"))
 
     // :common trae ContentParser/RPGContent/EntityReskin usados por los parsers y
     // definiciones que se testean acá; compileOnly no alcanza para compilar los tests.

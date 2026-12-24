@@ -8,11 +8,15 @@ import com.sack.rpgroll.mobs.core.MobDefinition;
 import com.sack.rpgroll.mobs.core.MobPhase;
 import com.sack.rpgroll.mobs.encounter.EncounterDefinition;
 import com.sack.rpgroll.mobs.overhaul.action.OverhaulActions;
+import com.sack.rpgroll.mobs.overhaul.action.SpellAction;
+import com.sack.rpgroll.mobs.overhaul.action.SpellAction.Reach;
+import com.sack.rpgroll.mobs.overhaul.action.SpellAction.Spells;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -26,7 +30,7 @@ public final class BossValidator {
 
     /** Lo que sabe el servidor. {@code animations}: las de un modelo, o {@code null} si no está. */
     public record Known(Set<String> actions, Function<String, Set<String>> animations, Predicate<String> biome,
-            Predicate<String> block, Predicate<String> item, Set<String> regions) {
+            Predicate<String> block, Predicate<String> item, Set<String> regions, Spells spells) {
     }
 
     private BossValidator() {
@@ -65,6 +69,7 @@ public final class BossValidator {
             }
             actions.stream().filter(action -> !known.actions().contains(action.type())).forEach(action -> problems.add(
                     name + "usa la acción desconocida " + action.type()));
+            spells(name, attack, known.spells(), problems);
             if (OverhaulActions.particle(attack.particle()) == null) {
                 problems.add(name + "no se verá: la partícula " + attack.particle() + " no existe o necesita datos");
             }
@@ -77,13 +82,48 @@ public final class BossValidator {
         }
     }
 
+    private static void spells(String name, AttackDefinition attack, Spells magic, List<String> problems) {
+
+        if (magic == Spells.NONE) {
+            return;
+        }
+        SpellAction.spells(attack).forEach(id -> {
+            if (!magic.has(id)) {
+                problems.add(name + "lanza el hechizo '" + id + "', que no existe en RPGRoll-Magic");
+                return;
+            }
+            Reach reach = magic.reach(id);
+            boolean line = attack.shape() == Shape.LINE;
+            double spell = line ? reach.width() : reach.radius();
+            double mark = line ? attack.width() / 2 : attack.size();
+            if (spell > mark) {
+                problems.add(name + "lanza '" + id + "', que alcanza " + spell + " y su marca " + mark
+                        + ": dará a quien se apartó");
+            }
+            if (!reach.ignored().isEmpty()) {
+                problems.add(name + "lanza '" + id + "', y una criatura no hará " + String.join(", ",
+                        new TreeSet<>(reach.ignored())));
+            }
+            if (attack.hit().stream().anyMatch(action -> action.type().equals("DAMAGE"))) {
+                problems.add(name + "lanza '" + id + "' y tiene DAMAGE en hit: solo contará uno de los dos golpes");
+            }
+        });
+    }
+
+    /** Cuántos ataques esperan a que se instale o actualice RPGRoll-Magic. */
+    public static long waitingForMagic(Collection<MobDefinition> mobs, Spells magic) {
+        return magic != Spells.NONE ? 0 : mobs.stream().flatMap(mob -> mob.attacks().list().stream())
+                .filter(attack -> SpellAction.spells(attack).findAny().isPresent()).count();
+    }
+
     private static void altar(String at, EncounterDefinition altar, Collection<MobDefinition> mobs,
             Collection<EncounterDefinition> altars, Known known, List<String> problems) {
 
         MobDefinition mob = mobs.stream().filter(m -> m.id().equals(altar.mobId())).findFirst().orElse(null);
         if (mob == null) {
             problems.add(at + "el mob '" + altar.mobId() + "' no existe");
-        } else if (mob.attacks().list().stream().noneMatch(attack -> (attack.shape() == Shape.MARKS || attack.atTarget())
+        } else if (mob.attacks().list().stream().noneMatch(attack -> SpellAction.spells(attack).findAny().isEmpty()
+                && (attack.shape() == Shape.MARKS || attack.atTarget())
                 && attack.maxRange() >= TOWER)) {
             problems.add(at + "ningún ataque de " + mob.id() + " llega a quien se suba a una torre (MARKS o at: TARGET con"
                     + " range hasta " + (int) TOWER + " o más)");

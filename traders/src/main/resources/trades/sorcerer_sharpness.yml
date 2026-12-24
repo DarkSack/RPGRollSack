@@ -1,0 +1,11 @@
+id: sorcerer_sharpness
+direction: SELL_TO_PLAYER
+result:
+  - item: "book:sharpness/5"
+    amount: 1
+max-uses: 1
+rarity: rare
+price:
+  base: 810
+  min: 495
+  max: 1620

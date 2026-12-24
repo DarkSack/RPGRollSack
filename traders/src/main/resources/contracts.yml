@@ -34,6 +34,18 @@ boards:
     weekly: 1
     special-chance: 0.15
     templates: [veta, limpieza, carga, gran_carga, pedido_del_gremio]
+  cocina:
+    name: "&6Tablero de la cocina"
+    daily: 2
+    weekly: 1
+    special-chance: 0.15
+    templates: [despensa, fogones, gran_guiso, encargo_dulce]
+  caza:
+    name: "&6Tablero de la caza"
+    daily: 2
+    weekly: 1
+    special-chance: 0.15
+    templates: [rastro, pieles, gran_batida, trofeo]
 
 # Cada plantilla es una clase de encargo, y cada variante, un encargo concreto. Los ids llevan minúsculas, números, _ y -.
 #
@@ -187,3 +199,96 @@ templates:
     variants:
       amatista_48: { name: "48 de amatista", item: amethyst_shard, amount: 48, reward: { money: 200, items: [{ item: "traders:sello_gremio", amount: 1 }], reputation: { gremio_subterraneo: 30 } } }
       lapislazuli_64: { name: "64 de lapislázuli", item: lapis_lazuli, amount: 64, reward: { money: 180, items: [{ item: "traders:sello_gremio", amount: 1 }], reputation: { gremio_subterraneo: 30 } } }
+
+  # --- cocina ---
+  despensa:
+    type: DELIVERY
+    title: "&aLlenar la despensa"
+    icon: BARREL
+    slot: daily
+    rarity: common
+    duration: 24h
+    variants:
+      calabazas_32: { name: "32 calabazas", item: pumpkin, amount: 32, reward: { money: 55, reputation: { cook: 10 } } }
+      huevos_32: { name: "32 huevos", item: egg, amount: 32, reward: { money: 18, reputation: { cook: 8 } } }
+      manzanas_32: { name: "32 manzanas", item: apple, amount: 32, reward: { money: 37, reputation: { cook: 10 } } }
+  fogones:
+    type: COOK
+    title: "&eLos fogones"
+    icon: SMOKER
+    slot: daily
+    rarity: common
+    duration: 24h
+    variants:
+      bacalao_32: { name: "32 bacalaos cocinados", item: cooked_cod, amount: 32, reward: { money: 45, reputation: { cook: 12 } } }
+      cordero_16: { name: "16 corderos asados", item: cooked_mutton, amount: 16, reward: { money: 40, reputation: { cook: 12 } } }
+      conejo_16: { name: "16 conejos asados", item: cooked_rabbit, amount: 16, reward: { money: 45, reputation: { cook: 12 } } }
+  gran_guiso:
+    type: COOK
+    title: "&6El gran guiso"
+    icon: CAMPFIRE
+    slot: weekly
+    rarity: common
+    duration: 7d
+    variants:
+      filete_192:
+        name: "192 filetes"
+        item: cooked_beef
+        amount: 192
+        reward: { money: 350, items: [{ item: golden_carrot, amount: 16 }], reputation: { cook: 60 } }
+  encargo_dulce:
+    type: DELIVERY
+    title: "&dUn encargo dulce"
+    icon: CAKE
+    slot: special
+    rarity: rare
+    duration: 24h
+    variants:
+      tartas_4: { name: "4 tartas", item: cake, amount: 4, reward: { money: 46, items: [{ item: "traders:cupon", amount: 1 }], reputation: { cook: 30 } } }
+
+  # --- caza ---
+  rastro:
+    type: HUNT
+    title: "&cSeguir el rastro"
+    icon: BOW
+    slot: daily
+    rarity: common
+    duration: 24h
+    variants:
+      zombis_20: { name: "20 zombis", entity: ZOMBIE, amount: 20, reward: { money: 60, reputation: { hunter: 10 } } }
+      creepers_10: { name: "10 creepers", entity: CREEPER, amount: 10, reward: { money: 50, reputation: { hunter: 10 } } }
+      ahogados_8: { name: "8 ahogados", entity: DROWNED, amount: 8, reward: { money: 40, reputation: { hunter: 10 } } }
+  pieles:
+    type: DELIVERY
+    title: "&7Pieles y huesos"
+    icon: LEATHER
+    slot: daily
+    rarity: common
+    duration: 24h
+    variants:
+      cuero_32: { name: "32 de cuero", item: leather, amount: 32, reward: { money: 55, reputation: { hunter: 10 } } }
+      huesos_64: { name: "64 huesos", item: bone, amount: 64, reward: { money: 45, reputation: { hunter: 10 } } }
+      hilo_64: { name: "64 de hilo", item: string, amount: 64, reward: { money: 45, reputation: { hunter: 10 } } }
+  gran_batida:
+    type: HUNT
+    title: "&6La gran batida"
+    icon: IRON_SWORD
+    slot: weekly
+    rarity: common
+    duration: 7d
+    variants:
+      zombis_120:
+        name: "120 zombis"
+        entity: ZOMBIE
+        amount: 120
+        reward: { money: 350, items: [{ item: emerald, amount: 8 }], reputation: { hunter: 60 } }
+  # El silbato llama al coleccionista, y solo sale de aquí.
+  trofeo:
+    type: DELIVERY
+    title: "&dUn trofeo del cielo"
+    icon: PHANTOM_MEMBRANE
+    slot: special
+    rarity: rare
+    duration: 24h
+    variants:
+      membranas_16: { name: "16 membranas de fantasma", item: phantom_membrane, amount: 16, reward: { money: 92, items: [{ item: "traders:silbato", amount: 1 }], reputation: { hunter: 30 } } }

@@ -5,10 +5,13 @@ display-name: "Dagas sombrías"
 family: dagger
 item:
   material: DIAMOND_SWORD
+  model: rpgroll_combat:shadow_daggers
   damage: 5
   speed: 2.6
   lore:
     - "&7Su técnica por la espalda es letal."
+  # En la mesa de herrería: el arma base conserva sus encantamientos.
+  forge: {template: PHANTOM_MEMBRANE, base: iron_dagger, addition: NETHERITE_SCRAP}
 
 attacks:
   technique:

@@ -1,0 +1,3 @@
+# Pescadora de la red rota (traders/fisher.yml). La dibuja tools/traders/skins.py; ver _reference_full.yml.
+texture: "rpgroll_traders:entity/skins/pescadora"
+model: CLASSIC

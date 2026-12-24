@@ -1,6 +1,7 @@
 # Acorazado: más armadura y cuesta empujarlo, pero va más lento.
 id: armored
 name: "&7Acorazado"
+ai-profile: bodyguard
 weight: 10
 add:
   armor: 6

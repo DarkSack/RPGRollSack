@@ -23,6 +23,7 @@ import com.sack.rpgroll.mobs.integration.ItemsIntegration;
 import com.sack.rpgroll.mobs.integration.MoneyIntegration;
 import com.sack.rpgroll.mobs.integration.ModelsIntegration;
 import com.sack.rpgroll.mobs.integration.QuestsIntegration;
+import com.sack.rpgroll.mobs.overhaul.variant.Originals;
 import com.sack.rpgroll.mobs.rarity.MobRarityResolver;
 import com.sack.rpgroll.mobs.registry.ActionRegistry;
 import com.sack.rpgroll.mobs.registry.MobActionContext;
@@ -93,13 +94,42 @@ public class MobEngine {
         this.rarityResolver = rarityResolver;
     }
 
+    /** Las salas de otros módulos, como las de una mazmorra. */
+    private final List<java.util.function.Function<LivingEntity, java.util.Collection<Player>>> rooms =
+            new java.util.ArrayList<>();
+
     public void arena(java.util.function.Function<LivingEntity, java.util.Collection<Player>> arena) {
         this.arena = arena;
     }
 
-    /** Los únicos a los que puede perseguir y alcanzar, o {@code null} si no pelea en una arena. */
+    /**
+     * Otro módulo dice con quién pelean sus criaturas: {@code null} si esa no es suya, y vacía si no queda nadie. Saben dónde
+     * están esos jugadores, no hacen caso de los demás y conservan su forma de pelear.
+     */
+    public void addArena(java.util.function.Function<LivingEntity, java.util.Collection<Player>> room) {
+        rooms.add(room);
+    }
+
+    /** Los únicos a los que puede perseguir y alcanzar, o {@code null} si no pelea en una arena ni en una sala. */
     public java.util.Collection<Player> arenaPlayers(LivingEntity mob) {
-        return arena.apply(mob);
+        java.util.Collection<Player> fighters = arena.apply(mob);
+        return fighters != null ? fighters : roomPlayers(mob);
+    }
+
+    /** Solo los de una sala de otro módulo, o {@code null}. */
+    public java.util.Collection<Player> roomPlayers(LivingEntity mob) {
+        for (var room : rooms) {
+            java.util.Collection<Player> fighters = room.apply(mob);
+            if (fighters != null) {
+                return fighters;
+            }
+        }
+        return null;
+    }
+
+    /** Defiende ese sitio: vuelve a él si la alejan más de {@code radius}. Se guarda con la criatura. */
+    public void guard(LivingEntity mob, Location home, double radius) {
+        com.sack.rpgroll.mobs.ai.AiService.guard(mob, home, radius);
     }
 
     public Map<UUID, ActiveMobState> getActiveMobs() {
@@ -237,6 +267,7 @@ public class MobEngine {
             return Optional.empty();
         }
 
+        Originals.alone(entity);
         return Optional.of(adopt(entity, definition, true));
     }
 
@@ -249,6 +280,7 @@ public class MobEngine {
      */
     public LivingEntity adopt(LivingEntity entity, MobDefinition definition, boolean showName) {
 
+        Originals.demoteLeader(entity);
         instanceService.setDefinitionId(entity, definition.id());
         instanceService.setPhaseIndex(entity, -1);
 

@@ -1,0 +1,11 @@
+id: wandering_peddler_cactus
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:cactus
+    amount: 16
+max-uses: 4
+rarity: common
+price:
+  base: 22
+  min: 13.2
+  max: 43

@@ -31,6 +31,8 @@ public record Moment(Set<Fact> facts, List<Double> distances) {
         /** Pelea con uno solo. */
         ALONE,
         CLOSE, FAR,
+        /** Lleva un rato lejos: dispara y no se acerca. */
+        KITING,
         /** Su objetivo lleva dos segundos sin moverse. */
         STILL,
         /** Come o bebe. */
@@ -57,7 +59,8 @@ public record Moment(Set<Fact> facts, List<Double> distances) {
         return names;
     }
 
-    static Moment of(LivingEntity boss, LivingEntity target, Collection<? extends Player> reachable, boolean still) {
+    static Moment of(LivingEntity boss, LivingEntity target, Collection<? extends Player> reachable, boolean still,
+            boolean kiting) {
 
         Location from = boss.getLocation();
         Location at = target.getLocation();
@@ -70,6 +73,7 @@ public record Moment(Set<Fact> facts, List<Double> distances) {
         add(facts, Fact.CLOSE, distance <= 4);
         add(facts, Fact.FAR, distance >= 8);
         add(facts, Fact.STILL, still);
+        add(facts, Fact.KITING, kiting);
         add(facts, Fact.UNREACHABLE, at.getY() - from.getY() > 2.5);
         add(facts, Fact.BEHIND, !new Vec(from.getX(), from.getY(), from.getZ()).faces(from.getYaw(),
                 new Vec(at.getX(), at.getY(), at.getZ()), 200));
@@ -77,12 +81,18 @@ public record Moment(Set<Fact> facts, List<Double> distances) {
         add(facts, Fact.WEAK, health != null && target.getHealth() <= health.getValue() * 0.3);
         if (target instanceof Player player) {
             add(facts, Fact.SHIELD, player.isBlocking());
-            if (player.isHandRaised()) {
-                Material used = player.getInventory().getItem(player.getHandRaised()).getType();
-                add(facts, Fact.HEALING, used.isEdible() || used == Material.POTION);
-            }
         }
+        add(facts, Fact.HEALING, heals(target));
         return new Moment(facts, distances);
+    }
+
+    /** ¿Está comiendo o bebiendo? */
+    static boolean heals(LivingEntity target) {
+        if (!(target instanceof Player player) || !player.isHandRaised()) {
+            return false;
+        }
+        Material used = player.getInventory().getItem(player.getHandRaised()).getType();
+        return used == Material.POTION || used.isEdible();
     }
 
     private static void add(Set<Fact> facts, Fact fact, boolean holds) {

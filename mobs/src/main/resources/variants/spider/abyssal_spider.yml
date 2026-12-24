@@ -2,6 +2,7 @@ id: abyssal_spider
 entity: SPIDER
 family: spider
 display-name: "&4Araña abisal"
+ai-profile: assassin
 conditions:
   environments: [NORMAL]
   max-y: -1

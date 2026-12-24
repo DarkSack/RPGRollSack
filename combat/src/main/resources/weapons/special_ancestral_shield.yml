@@ -5,10 +5,13 @@ display-name: "Escudo ancestral"
 family: heavy_shield
 item:
   material: SHIELD
+  model: rpgroll_combat:ancestral_shield
   damage: 6.5
   speed: 1.2
   lore:
     - "&7Tras un parry contesta con una onda que bendice al que lo lleva."
+  # En la mesa de herrería: el arma base conserva sus encantamientos.
+  forge: {template: TOTEM_OF_UNDYING, base: iron_heavy_shield, addition: NETHERITE_SCRAP}
 
 attacks:
   # Cambia el contraataque de la familia: tras un parry o una esquiva perfecta.

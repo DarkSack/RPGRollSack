@@ -3,6 +3,7 @@ original: true                  # criatura propia. Sale por spawn-rules/boar.yml
 entity: POLAR_BEAR              # la que le presta la IA, pero no es un oso polar
 family: boar
 display-name: "&6Jabalí"
+ai-profile: beast
 conditions:
   nearby-blocks: [GRASS_BLOCK, PODZOL, COARSE_DIRT]
 stats:

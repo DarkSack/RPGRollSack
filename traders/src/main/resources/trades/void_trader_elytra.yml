@@ -1,0 +1,10 @@
+id: void_trader_elytra
+direction: SELL_TO_PLAYER
+costs:
+  - item: "traders:moneda_vacio"
+    amount: 40
+result:
+  - item: minecraft:elytra
+    amount: 1
+max-uses: 1
+rarity: legendary

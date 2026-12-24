@@ -1,0 +1,11 @@
+id: sorcerer_looting
+direction: SELL_TO_PLAYER
+result:
+  - item: "book:looting/3"
+    amount: 1
+max-uses: 1
+rarity: rare
+price:
+  base: 1215
+  min: 743
+  max: 2430

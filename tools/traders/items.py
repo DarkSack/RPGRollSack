@@ -39,6 +39,20 @@ def coin(light, base, dark, outline):
     return draw
 
 
+def void_coin(d):
+    """Moneda oscura con un ojo del End y un borde partido."""
+    d.ellipse([2, 2, 13, 13], fill=(58, 34, 92), outline=(20, 10, 36))
+    d.arc([3, 3, 12, 12], 150, 290, fill=(168, 110, 224))
+    d.arc([3, 3, 12, 12], 330, 110, fill=(38, 20, 62))
+    d.polygon([(4, 8), (7, 5), (8, 5), (11, 8), (8, 10), (7, 10)], fill=(126, 226, 178), outline=(30, 92, 84))
+    d.rectangle([7, 6, 8, 9], fill=(20, 10, 36))
+    d.point((6, 6), fill=(224, 255, 236))
+    for x, y in ((13, 5), (12, 4), (13, 6)):
+        d.point((x, y), fill=(0, 0, 0, 0))
+    d.point((15, 3), fill=(168, 110, 224))
+    d.point((14, 2), fill=(58, 34, 92))
+
+
 def seal(d):
     """Lacre verde con un pico, en su cordón."""
     d.line([(5, 1), (7, 4)], fill=BRASS_DARK)
@@ -200,10 +214,26 @@ def license(d):
     d.point([(10, 9), (9, 10)], fill=BRASS_LIGHT)
 
 
+def whistle(d):
+    """Silbato de hueso con anilla y cordón rojo."""
+    d.line([(11, 1), (14, 4)], fill=RED)
+    d.line([(14, 5), (13, 8)], fill=RED_DARK)
+    d.arc([8, 1, 12, 5], 0, 360, fill=BRASS)
+    d.point((9, 2), fill=BRASS_LIGHT)
+    d.polygon([(1, 5), (10, 5), (13, 8), (13, 11), (10, 14), (7, 14), (4, 11), (4, 9), (1, 9)], fill=CREAM, outline=INK)
+    d.line([(2, 6), (9, 6)], fill=(255, 250, 230))
+    d.line([(8, 13), (10, 13)], fill=CREAM_DARK)
+    d.line([(12, 9), (12, 11)], fill=CREAM_DARK)
+    d.rectangle([5, 5, 6, 7], fill=INK)
+    d.ellipse([7, 8, 11, 12], fill=CREAM_DARK, outline=(150, 112, 80))
+    d.point((9, 10), fill=INK)
+
+
 ITEMS = {
     'moneda_cobre': coin((250, 178, 130), (212, 118, 76), (156, 74, 48), (88, 38, 30)),
     'moneda_plata': coin((250, 252, 255), (196, 204, 214), (138, 148, 164), (66, 72, 88)),
     'moneda_oro': coin((255, 244, 160), (246, 200, 62), (202, 138, 36), (110, 66, 22)),
+    'moneda_vacio': void_coin,
     'sello_gremio': seal,
     'cupon': coupon,
     'mapa': compass,
@@ -211,6 +241,9 @@ ITEMS = {
     'catalogo': book,
     'tablero_campo': notice_board((104, 168, 66), (40, 78, 36), (168, 216, 104)),
     'tablero_mina': notice_board((118, 124, 138), (52, 54, 66), (176, 184, 196)),
+    'tablero_cocina': notice_board((226, 132, 52), (122, 62, 28), (252, 190, 110)),
+    'tablero_caza': notice_board((166, 58, 50), (78, 26, 32), (222, 112, 92)),
+    'silbato': whistle,
     'campamento': camp,
     'puesto_comercial': stand,
     'licencia': license,

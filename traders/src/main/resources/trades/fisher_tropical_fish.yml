@@ -1,0 +1,11 @@
+id: fisher_tropical_fish
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:tropical_fish
+    amount: 4
+max-uses: 4
+rarity: common
+price:
+  base: 20
+  min: 10
+  max: 28

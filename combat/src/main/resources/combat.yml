@@ -23,6 +23,8 @@ interrupt:
   lock-ticks: 8
   # Daño final mínimo del golpe recibido.
   min-damage: 1.0
+  # Tras un corte, ticks en los que no te cortan otro. Sin esto, un arma rápida deja a una lenta sin atacar.
+  immunity-ticks: 30
 
 # A quién alcanzan los ataques en área además del objetivo principal:
 #   hostile = criaturas hostiles, las que te están atacando y jugadores      all = todo lo que esté en el área
@@ -30,6 +32,12 @@ secondary-targets: hostile
 
 # Un combo rápido golpea aunque el objetivo siga en su medio segundo de invulnerabilidad vanilla.
 ignore-invulnerability: true
+
+# La velocidad de ataque del jugador (rasgos, Ascension, Prisa, Fatiga minera, RPGRoll-Items…) acelera o frena sus
+# ataques cuerpo a cuerpo. 2 = el doble de rápido. Con min y max a 1 no cuenta.
+attack-speed:
+  min: 0.5
+  max: 2.0
 
 damage:
   # Quita el x1,5 vanilla de golpear cayendo: los ataques de salto ya llevan su propio multiplicador.
@@ -43,6 +51,8 @@ damage:
   pve: 1.0
   # Tope de daño por golpe antes de lo que sumen otros módulos. 0 = sin tope.
   max-hit: 0
+  # Lo más que puede ignorar armor_penetration de la armadura, en %. 0 = la penetración no cuenta.
+  max-penetration: 75
 
 visuals:
   # Partículas que dibujan el recorrido del golpe.

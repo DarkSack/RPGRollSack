@@ -1,0 +1,13 @@
+# Necesita RPGRoll-Utilities: sin él no sale.
+id: engineer_motor
+direction: SELL_TO_PLAYER
+plugin: RPGRoll-Utilities
+result:
+  - item: "utilities:motor"
+    amount: 1
+max-uses: 4
+rarity: uncommon
+price:
+  base: 300
+  min: 183
+  max: 600

@@ -4,8 +4,13 @@ display-name: "Katana de hierro"
 family: katana
 item:
   material: IRON_SWORD
+  model: rpgroll_combat:iron_katana
   damage: 7
   speed: 1.5
+  # En la mesa de crafteo; el espacio es un hueco.
+  craft:
+    shape: ["  I", " I ", "L  "]
+    keys: {I: IRON_INGOT, L: LEATHER}
 
 translations:
   en:

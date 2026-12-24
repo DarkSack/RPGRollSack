@@ -1,6 +1,6 @@
 package com.sack.rpgroll.crates.core;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -60,7 +60,7 @@ public class CrateDefinitionWriter {
             if (!folder.exists()) {
                 folder.mkdirs();
             }
-            YamlSaver.save(config, new File(folder, crate.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, crate.id()));
         } catch (IOException e) {
             logger.warning("✘ Error guardando crate '" + crate.id() + "': " + e.getMessage());
         }

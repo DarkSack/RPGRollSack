@@ -1,0 +1,3 @@
+# Cocinera de la olla honda (traders/cook.yml). La dibuja tools/traders/skins.py; ver _reference_full.yml.
+texture: "rpgroll_traders:entity/skins/cocinera"
+model: CLASSIC

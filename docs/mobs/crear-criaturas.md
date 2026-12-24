@@ -246,6 +246,7 @@ attacks:
       at: SELF           # TARGET: alrededor del objetivo
       size: 5
       warn: 1.3s         # el aviso; nunca menos de 0,6 s
+      lead: 0            # de 0 a 1: cuánto se adelanta a quien se mueve (con at: TARGET, LINE, CONE y MARKS)
       particle: WAX_ON   # las que piden datos (DUST, BLOCK) no se dibujan
       sound: entity.ravager.roar
       animation: pisoton
@@ -279,20 +280,82 @@ phases:
 ```
 
 Situaciones: `crowd` (dos o más al alcance), `alone`, `close` (hasta 4 bloques), `far` (desde 8), `still` (dos segundos
-quieto), `healing` (come o bebe), `shield`, `behind` (a la espalda del jefe), `weak` (30 % de vida o menos) y `unreachable`
+quieto), `healing` (come o bebe), `shield`, `behind` (a la espalda del jefe), `weak` (30 % de vida o menos), `kiting`
+(seis segundos a 8 bloques o más) y `unreachable`
 (subido a algo: los que salen del jefe no se usan contra él, salvo que lo escribas). Sin `when`, cuenta la forma: CIRCLE y RING prefieren `crowd`; LINE, `far`; CONE, `close`; MARKS, `unreachable`.
+
+Con `lead: 1` apunta a donde estará el objetivo al acabar el aviso si sigue igual, como mucho a 4 bloques de donde está:
+cambiar de dirección lo esquiva. Entre 0,4 y 0,8 obliga a moverse sin acertar siempre.
+
+Un jefe aprende dentro de cada fase: el ataque que falla sale menos y el que acierta, un poco más. Y si te curas en la segunda
+mitad de su descanso y tiene listo un ataque con `healing` mayor que 1, lo lanza ya, una vez cada 8 segundos como mucho.
+
+## Lanzar un hechizo
+
+Con RPGRoll-Magic 1.1.14 o posterior, una criatura puede lanzar cualquier hechizo de `spells/`:
+
+```yaml
+    lanza:
+      shape: LINE        # la marca avisa; el hechizo sale hacia ella
+      size: 22           # que cubra lo que alcanza el hechizo: validate avisa si se queda corta
+      width: 2.4
+      warn: 1.1s
+      end:
+        - {type: CAST_SPELL, spell: ice_spear, from: SELF, power: 1}
+```
+
+- `spell`: el id del hechizo. `from: SELF` sale de la criatura; `from: AT`, en la marca (en `MARKS`, uno en cada una).
+  `power` multiplica su daño, y la dificultad también cuenta.
+- Sin Magic, o si el hechizo no existe, ese ataque no entra en el sorteo y la pelea sigue. No dejes a un jefe solo con hechizos.
+- Vale también en `skills:` y `triggers:` de cualquier criatura, no solo de un jefe. Ahí apunta a donde está su objetivo:
+
+```yaml
+skills:
+  - id: escarcha
+    trigger: ATTACK
+    cooldown: 8s
+    chance: 20
+    actions:
+      - {type: CAST_SPELL, spell: ice_spear}
+```
+
+Qué hace cada componente del hechizo cuando lo lanza una criatura:
+
+| Componente | Lanzado por una criatura |
+|---|---|
+| `PROJECTILE`, `DAMAGE_*`, `PUSH`, `PULL` | Solo a jugadores en supervivencia o aventura; en un altar, solo a los que pelean. El proyectil atraviesa a los demás seres |
+| `APPLY_EFFECT`, `REMOVE_EFFECT`, `HEAL` | Igual. Con `target: self`, a la criatura |
+| `DASH`, `LEAP`, `TELEPORT` | Mueven a la criatura |
+| `IGNITE` | Prende a los jugadores alcanzados, nunca el suelo |
+| `PARTICLE`, `SOUND`, `ORBIT`, `DELAY` | Igual que para un jugador |
+| `VISUAL` | Se omite si el efecto tiene pasos pegados al lanzador. Evita los que envuelven al objetivo: le tapan la vista |
+| `BREAK_BLOCK`, `PLACE_BLOCK`, `FREEZE_WATER`, `COMMAND`, `SUMMON`, `MESSAGE` | No hacen nada |
+
+No gasta maná ni espera, y si la criatura muere con el hechizo en el aire, se corta.
 
 ## Cómo pelea (IA)
 
-`ai/` tiene una forma de pelear por archivo: `brute`, `archer`, `pack`, `assassin`, `coward`, `stalker` y `boss`. `ai/brute.yml`
-explica cada número. Para una nueva, copia uno con otro `id`.
+`ai/` tiene una forma de pelear por archivo. `ai/brute.yml` explica cada número. Para una nueva, copia uno con otro `id`.
+
+| Para | Perfiles |
+|---|---|
+| Criaturas | `brute`, `archer`, `pack`, `assassin`, `coward`, `stalker`, `beast` (embiste), `berserk` (no espera turno), `bodyguard` (protege a los suyos), `flyer`, `slime` |
+| Jefes | `boss`, `duelist` (gira cerca y entra), `warlord` (media distancia), `commander` (lejos, tras sus esbirros), `skirmisher` (pega y se aparta), `juggernaut` (no para de avanzar), `predator` (a por el herido) |
 
 - En una criatura de `mobs/`: `ai: {profile: pack}`. En una variante: `ai-profile: pack`. `none` la deja con la IA del juego.
+- En una élite: `ai-profile` en su archivo de `elites/`, y manda sobre el de la variante. No cambia a tiradores ni creepers.
 - Si nadie lo escribe, manda la lista por tipo de `ai/_rules.yml`; una criatura de `mobs/` con barra de jefe lleva `boss`.
 - `aggro-range`, `move-speed` y `flee-health-percent` (con `FLEE` en `goals`) de la criatura mandan sobre su perfil.
 - También la llevan las criaturas vanilla que sacan otros plugins. Las naturales sin variante y las de generadores, no,
   salvo que lo enciendas en `ai/_rules.yml`.
-- Los piglins, hoglins, wardens, breezes, slimes, blazes y los que vuelan siguen siempre con la IA del juego.
+- Slimes, cubos de magma, blazes, ghasts, fantasmas y vex se mueven solos: su perfil elige a quién atacan y si esquivan.
+- Un piglin, piglin bruto, hoglin o zoglin solo lleva perfil si es de `mobs/`. Wardens, breezes, shulkers y guardianes, nunca.
+- `move.dodge: 5s` hace que salte a un lado cuando le apuntan con un arco, y que no repita en 5 segundos.
+- En una mazmorra de RPGRoll-Dungeons, las criaturas de una sala saben dónde está cada vivo del grupo y no hacen caso de nadie
+  más. Las de una ruina natural la defienden y se vuelven si las alejas.
+
+Al actualizar, los archivos de fábrica que no editaste se ponen al día solos. Los que editaste no se tocan: su versión nueva
+queda en `.rpgroll/actualizaciones/`, para que la compares y copies `ai-profile`, `ai.profile` o `lead`.
 
 `/mobadmin ai` dice qué está haciendo cada criatura a 32 bloques. Se apaga toda con `overhaul.ai: false`.
 

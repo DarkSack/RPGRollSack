@@ -17,13 +17,14 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 /** Hub del Season Studio — enlaza a los 4 navegadores de contenido. */
 public class SeasonsBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
+    static final String ID = "hub";
+    static final int SIZE = 45;
 
-    private static final int CALENDARS_SLOT = 10;
-    private static final int SEASONS_SLOT = 12;
-    private static final int WORLD_EVENTS_SLOT = 14;
-    private static final int REGIONS_SLOT = 16;
-    private static final int CLOSE_SLOT = 40;
+    static final int CALENDARS_SLOT = 10;
+    static final int SEASONS_SLOT = 12;
+    static final int WORLD_EVENTS_SLOT = 14;
+    static final int REGIONS_SLOT = 16;
+    static final int CLOSE_SLOT = 40;
 
     private final CalendarManager calendarManager;
     private final SeasonManager seasonManager;
@@ -35,7 +36,7 @@ public class SeasonsBrowserGUI extends InventoryGUI {
     public SeasonsBrowserGUI(Player player, CalendarManager calendarManager, SeasonManager seasonManager,
             WorldEventManager worldEventManager, WorldEventEngine engine, SeasonRegionManager regionManager,
             ChatPromptManager chatPromptManager) {
-        super(player, chatPromptManager.lang().component("gui.studio_hub.title"), SIZE);
+        super(player, SeasonsMenus.title(ID, chatPromptManager.lang().component("gui.studio_hub.title")), SIZE);
         this.calendarManager = calendarManager;
         this.seasonManager = seasonManager;
         this.worldEventManager = worldEventManager;
@@ -50,29 +51,29 @@ public class SeasonsBrowserGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, SeasonsMenus.filler());
         }
 
         LangManager lang = chatPromptManager.lang();
 
-        setItem(CALENDARS_SLOT, new ItemBuilder(Material.CLOCK)
+        setItem(CALENDARS_SLOT, SeasonsMenus.button(new ItemBuilder(Material.CLOCK)
                 .setName(lang.component("gui.studio_hub.calendars"))
-                .setLore(lang.component("gui.studio_hub.calendars_lore", "count", calendarManager.count())).build());
+                .setLore(lang.component("gui.studio_hub.calendars_lore", "count", calendarManager.count())).build()));
 
-        setItem(SEASONS_SLOT, new ItemBuilder(Material.SUNFLOWER)
+        setItem(SEASONS_SLOT, SeasonsMenus.button(new ItemBuilder(Material.SUNFLOWER)
                 .setName(lang.component("gui.studio_hub.seasons"))
-                .setLore(lang.component("gui.studio_hub.seasons_lore", "count", seasonManager.count())).build());
+                .setLore(lang.component("gui.studio_hub.seasons_lore", "count", seasonManager.count())).build()));
 
-        setItem(WORLD_EVENTS_SLOT, new ItemBuilder(Material.NETHER_STAR)
+        setItem(WORLD_EVENTS_SLOT, SeasonsMenus.button(new ItemBuilder(Material.NETHER_STAR)
                 .setName(lang.component("gui.studio_hub.world_events"))
                 .setLore(lang.component("gui.studio_hub.world_events_lore", "count", worldEventManager.count()))
-                .build());
+                .build()));
 
-        setItem(REGIONS_SLOT, new ItemBuilder(Material.MAP)
+        setItem(REGIONS_SLOT, SeasonsMenus.button(new ItemBuilder(Material.MAP)
                 .setName(lang.component("gui.studio_hub.regions"))
-                .setLore(lang.component("gui.studio_hub.regions_lore", "count", regionManager.count())).build());
+                .setLore(lang.component("gui.studio_hub.regions_lore", "count", regionManager.count())).build()));
 
-        setItem(CLOSE_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.close")));
+        setItem(CLOSE_SLOT, SeasonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.close"))));
     }
 
     @Override
@@ -82,23 +83,23 @@ public class SeasonsBrowserGUI extends InventoryGUI {
         int slot = event.getSlot();
 
         if (slot == CALENDARS_SLOT) {
-            new CalendarBrowserGUI(player, calendarManager, seasonManager, chatPromptManager).open();
+            new CalendarBrowserGUI(player, calendarManager, seasonManager, chatPromptManager, this::open).open();
             return;
         }
 
         if (slot == SEASONS_SLOT) {
-            new SeasonBrowserGUI(player, seasonManager, worldEventManager, chatPromptManager).open();
+            new SeasonBrowserGUI(player, seasonManager, worldEventManager, chatPromptManager, this::open).open();
             return;
         }
 
         if (slot == WORLD_EVENTS_SLOT) {
-            new WorldEventBrowserGUI(player, worldEventManager, engine, chatPromptManager).open();
+            new WorldEventBrowserGUI(player, worldEventManager, engine, chatPromptManager, this::open).open();
             return;
         }
 
         if (slot == REGIONS_SLOT) {
-            new SeasonRegionBrowserGUI(player, regionManager, seasonManager, calendarManager, chatPromptManager)
-                    .open();
+            new SeasonRegionBrowserGUI(player, regionManager, seasonManager, calendarManager, chatPromptManager,
+                    this::open).open();
             return;
         }
 

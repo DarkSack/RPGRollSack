@@ -1,0 +1,150 @@
+# Jefe de altar (encounters/stone_colossus.yml). Pensado para uno con diamante encantado.
+# Qué hace cada clave de attacks: docs/mobs/crear-criaturas.md, «Un jefe».
+
+id: stone_colossus
+category: WORLD_BOSS
+display-name: "&7Coloso de piedra"
+name-color: "#C0B090"
+level: 50
+rarity: legendary
+tags: [boss, golem]
+description: "La montaña se levantó una mañana. Desde entonces hay un valle más."
+base-entity-type: HUSK
+
+model:
+  scale: 1.9
+  model-engine-id: rpgroll_stone_colossus
+  equipment:            # solo se ve sin FreeMinecraftModels
+    head: CHISELED_STONE_BRICKS
+
+stats:
+  health: 1000
+  damage: 13
+  armor: 18
+  speed: 20
+  knockback_resistance: 100
+
+weaknesses:
+  - type: ELEMENT
+    key: water
+    extra-damage-percent: 25
+
+ai:
+  profile: juggernaut
+  goals: [ATTACK_PLAYERS]
+  aggro-range: 34
+  flee-health-percent: 0
+  move-speed: 0.95
+  melee-cooldown: 3s
+
+attacks:
+  every: 4s
+  list:
+    slam:               # los dos puños: muy lento y muy fuerte
+      weight: 12
+      cooldown: 7s
+      range: 0-7
+      when: {close: 1.5, still: 2, behind: 2}
+      shape: CIRCLE
+      size: 6
+      warn: 1.8s
+      particle: FLAME
+      sound: entity.ravager.roar
+      animation: slam
+      hit:
+        - {type: DAMAGE, amount: 30}
+      end:
+        - {type: SOUND, sound: ENTITY_GENERIC_EXPLODE, volume: 1.5, pitch: 0.6}
+        - {type: PARTICLE, particle: BLOCK, particle-block: STONE, count: 100}
+    quake:              # anillo: pegado a él no te alcanza
+      weight: 10
+      cooldown: 9s
+      range: 0-10
+      when: {crowd: 2}
+      then: slam
+      shape: RING
+      size: 10
+      inner: 3
+      warn: 1.6s
+      particle: FLAME
+      sound: entity.warden.sonic_charge
+      animation: quake
+      hit:
+        - {type: DAMAGE, amount: 26}
+        - {type: PUSH, strength: 1.2}
+      end:
+        - {type: SOUND, sound: ENTITY_GENERIC_EXPLODE, volume: 1.5, pitch: 0.5}
+    boulders:           # una sobre cada jugador y cuatro sueltas: también en lo alto de una torre
+      weight: 10
+      cooldown: 9s
+      range: 0-24
+      when: {unreachable: 4, far: 2, kiting: 2}
+      shape: MARKS
+      size: 2.6
+      max-marks: 8
+      scatter: 4
+      lead: 0.5
+      warn: 1.7s
+      particle: FLAME
+      sound: block.grindstone.use
+      animation: boulders
+      hit:
+        - {type: DAMAGE, amount: 24}
+      end:
+        - {type: SOUND, sound: BLOCK_STONE_BREAK, volume: 2, pitch: 0.5}
+    sweep:              # barrido por delante: ponte a su espalda
+      weight: 10
+      cooldown: 7s
+      range: 0-7
+      when: {close: 1.5, crowd: 1.8, behind: 0}
+      shape: CONE
+      size: 7
+      angle: 110
+      warn: 1.4s
+      particle: FLAME
+      sound: entity.iron_golem.attack
+      animation: sweep
+      hit:
+        - {type: DAMAGE, amount: 24}
+        - {type: PUSH, strength: 1.8}
+      end:
+        - {type: SOUND, sound: ENTITY_PLAYER_ATTACK_SWEEP, volume: 1.5, pitch: 0.6}
+
+phases:
+  - id: unarmored
+    health-threshold-percent: 50
+    invulnerable: 1.5s
+    attacks: {every: 2.8s}
+    combo: 0.35
+    stat-multipliers: {armor: 0.4, speed: 1.4}   # pierde la coraza: le duele más, pero corre más
+    bossbar-color: RED
+    bossbar-title: "&7Coloso de piedra &8(sin coraza)"
+    dialogue: "&7«La piedra cae. &fQuedo yo.»"
+    particle: FLAME
+
+triggers:
+  SPAWN:
+    - {type: SOUND, sound: ENTITY_WARDEN_EMERGE, volume: 1.5, pitch: 0.5}
+  DEATH:
+    - {type: SOUND, sound: ENTITY_IRON_GOLEM_DEATH, volume: 2, pitch: 0.5}
+    - {type: PARTICLE, particle: BLOCK, particle-block: STONE, count: 120}
+
+loot:
+  - {type: ITEM, reference: DIAMOND, amount-min: 4, amount-max: 8, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: IRON_BLOCK, amount-min: 2, amount-max: 4, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: NETHERITE_SCRAP, amount-min: 1, amount-max: 2, chance: 50, scope: PER_PLAYER}
+  - {type: EXPERIENCE, amount-min: 450, amount-max: 600, chance: 100, scope: PER_PLAYER}
+
+bossbar:
+  enabled: true
+  color: YELLOW
+  style: NOTCHED_10
+  title: "&7Coloso de piedra"
+
+dialogues:
+  - {trigger: SPAWN, text: "&7«Pisas mi espalda. &fBaja.»"}
+  - {trigger: SPAWN, text: "&7«He visto nacer ríos. &fTú duras menos.»"}
+  - {trigger: DEATH, text: "&7«Por fin... &funa montaña tranquila.»"}
+
+spawn-rules:
+  natural-spawn: false

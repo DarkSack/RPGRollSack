@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
@@ -54,11 +55,10 @@ public final class Shop {
     private final Map<String, TraderDef> traders = new LinkedHashMap<>();
     private final Map<String, TradeDef> trades = new LinkedHashMap<>();
     private final Map<String, FactionDef> factions = new LinkedHashMap<>();
-    public final TraderRegistry registry = new TraderRegistry(traders::values, trades::values,
-            factions::values, Logger.getAnonymousLogger());
+    public final TraderRegistry registry;
     public final DemandService demand = new DemandService(store, clock, () -> settings);
     public final PriceSources prices = new PriceSources(demand);
-    public final OfferSchedule schedule = new OfferSchedule(registry, clock, ZoneOffset.UTC);
+    public final OfferSchedule schedule;
     /** Donde avisa el motor. */
     public final Logger log = Logger.getAnonymousLogger();
     public ReputationSettings reputationSettings = ReputationSettings.bundled();
@@ -69,23 +69,24 @@ public final class Shop {
     public final Set<String> carried = new HashSet<>();
     /** ¿Sigue ahí ese comerciante? */
     public BiPredicate<TraderVisit, Location> attends = (visit, at) -> true;
-    public final ReputationService reputation = newReputation();
+    public final ReputationService reputation;
     /** La que hace en todas partes; vacía = sin RPGRoll-Seasons. */
     public java.util.Optional<String> season = java.util.Optional.empty();
-    public final PricingService pricing = new PricingService(() -> settings, registry, stock, schedule, prices,
-            c -> "", Moments.NONE);
+    public final PricingService pricing;
 
+    /** Con todos los plugins puestos. */
     public Shop() {
-        List.of("cave_goblin", "blacksmith", "farmer", "ember_goblin", "rift_goblin", "player_stand")
-                .forEach(id -> traders.put(id, Fixtures.trader(id)));
-        List.of("cave_goblin_iron", "cave_goblin_gems", "blacksmith_pickaxe", "farmer_wheat", "farmer_carrot",
-                "farmer_potato", "farmer_beetroot", "farmer_bread", "blacksmith_coin_cobre", "blacksmith_coin_oro",
-                "blacksmith_coin_plata", "blacksmith_license", "cave_goblin_scrap", "ember_goblin_glowstone", "ember_goblin_gold",
-                "ember_goblin_quartz", "rift_goblin_bag", "rift_goblin_chorus", "rift_goblin_map",
-                "rift_goblin_pearl")
-                .forEach(id -> trades.put(id, Fixtures.trade(id)));
+        this(plugin -> true);
+    }
+
+    /** @param plugins los que están; los intercambios que piden otro no existen */
+    public Shop(Predicate<String> plugins) {
+        registry = new TraderRegistry(traders::values, trades::values, factions::values, plugins, Logger.getAnonymousLogger());
+        reputation = newReputation();
+        schedule = new OfferSchedule(registry, clock, ZoneOffset.UTC);
+        pricing = new PricingService(() -> settings, registry, stock, schedule, prices, c -> "", Moments.NONE);
         factions.put("gremio_subterraneo", Fixtures.faction("gremio_subterraneo"));
-        registry.reload();
+        load(Path.of("src/main/resources"));
     }
 
     /** Otro con la misma base, como tras reiniciar. */

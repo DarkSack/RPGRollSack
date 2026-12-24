@@ -17,18 +17,15 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 
 public class WorldEventComponentsEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 54;
-    private static final int COMPONENTS_START = 0;
-    private static final int COMPONENTS_MAX = 45;
-    private static final int ADD_SLOT = 49;
-    private static final int BACK_SLOT = 53;
+    static final String ID = "components";
+    static final int SIZE = 54;
+    static final int LIST_SLOTS = 45;
+    static final int ADD_SLOT = 49;
+    static final int BACK_SLOT = 53;
 
     private final WorldEventManager worldEventManager;
     private final ChatPromptManager chatPromptManager;
@@ -37,8 +34,8 @@ public class WorldEventComponentsEditorGUI extends InventoryGUI {
 
     public WorldEventComponentsEditorGUI(Player player, WorldEvent event, WorldEventManager worldEventManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, chatPromptManager.lang().component("gui.world_event_components_editor.title", "id", event.id()),
-                SIZE);
+        super(player, SeasonsMenus.title(ID,
+                chatPromptManager.lang().component("gui.world_event_components_editor.title", "id", event.id())), SIZE);
         this.current = event;
         this.worldEventManager = worldEventManager;
         this.chatPromptManager = chatPromptManager;
@@ -57,27 +54,27 @@ public class WorldEventComponentsEditorGUI extends InventoryGUI {
 
         clear();
 
-        for (int slot = 45; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+        for (int slot = 0; slot < SIZE; slot++) {
+            setItem(slot, SeasonsMenus.filler());
         }
 
         LangManager lang = chatPromptManager.lang();
 
         List<WorldEventComponent> components = current.components();
 
-        for (int i = 0; i < components.size() && i < COMPONENTS_MAX; i++) {
-            setItem(COMPONENTS_START + i, componentItem(components.get(i), i));
+        for (int i = 0; i < components.size() && i < LIST_SLOTS; i++) {
+            setItem(i, componentItem(components.get(i), i));
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, SeasonsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.world_event_components_editor.add"))
                 .setLore(lang.component("gui.world_event_components_editor.add_lore_1"),
                         lang.component("gui.world_event_components_editor.add_lore_2"),
                         lang.component("gui.world_event_components_editor.add_lore_3"),
                         lang.component("gui.world_event_components_editor.add_lore_4"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, SeasonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     private org.bukkit.inventory.ItemStack componentItem(WorldEventComponent component, int index) {
@@ -115,7 +112,7 @@ public class WorldEventComponentsEditorGUI extends InventoryGUI {
         event.setCancelled(true);
         int slot = event.getSlot();
 
-        if (slot < current.components().size() && slot < COMPONENTS_MAX) {
+        if (slot < current.components().size() && slot < LIST_SLOTS) {
             if (event.isShiftClick()) {
                 List<WorldEventComponent> components = new ArrayList<>(current.components());
                 components.remove(slot);
@@ -135,34 +132,13 @@ public class WorldEventComponentsEditorGUI extends InventoryGUI {
     }
 
     private void promptAddComponent() {
-        chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.world_event_components_editor.prompt_add"), value -> {
 
-            String[] parts = value.trim().split("\\s+", 2);
-            WorldEventComponentType type;
-
-            try {
-                type = WorldEventComponentType.valueOf(parts[0].trim().toUpperCase(Locale.ROOT));
-            } catch (IllegalArgumentException e) {
-                chatPromptManager.lang().send(player, "gui.world_event_components_editor.invalid_type", "value",
-                        parts[0]);
-                return;
-            }
-
-            Map<String, String> params = new LinkedHashMap<>();
-
-            if (parts.length == 2) {
-                for (String pair : parts[1].split(",")) {
-                    String[] kv = pair.split("=", 2);
-                    if (kv.length == 2) {
-                        params.put(kv[0].trim(), kv[1].trim());
-                    }
-                }
-            }
-
-            List<WorldEventComponent> components = new ArrayList<>(current.components());
-            components.add(new WorldEventComponent(type, params));
-            replace(components);
-        });
+        LangManager lang = chatPromptManager.lang();
+        chatPromptManager.prompt(player, lang.raw("gui.world_event_components_editor.prompt_add"),
+                value -> ChatFormats.read(player, lang, value, ChatFormats::component, added -> {
+                    List<WorldEventComponent> components = new ArrayList<>(current.components());
+                    components.add(added);
+                    replace(components);
+                }));
     }
-
 }

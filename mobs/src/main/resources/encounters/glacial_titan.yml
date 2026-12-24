@@ -1,0 +1,18 @@
+# Altar del Titán glaciar. Todas las claves, explicadas en forest_guardian.yml.
+
+id: glacial_titan
+mob: glacial_titan
+icon: BLUE_ICE
+altar:
+  center: PACKED_ICE
+  corners: SNOW_BLOCK
+offering: {item: BLUE_ICE, amount: 4}
+biomes: [FROZEN_PEAKS, JAGGED_PEAKS, SNOWY_SLOPES, ICE_SPIKES]
+arena:
+  radius: 20
+  min-open-height: 6
+  particle: END_ROD
+health-per-extra-player: 0.6
+player-cooldown: 45m
+min-contribution: 5
+allow-protected: false

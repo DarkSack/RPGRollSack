@@ -1,0 +1,18 @@
+# Altar del Devorador del vacío. Todas las claves, explicadas en forest_guardian.yml.
+
+id: void_devourer
+mob: void_devourer
+icon: SHULKER_SHELL
+altar:
+  center: END_STONE_BRICKS
+  corners: PURPUR_PILLAR
+offering: {item: SHULKER_SHELL, amount: 2}
+biomes: [END_HIGHLANDS, END_MIDLANDS]
+arena:
+  radius: 22
+  min-open-height: 6
+  particle: END_ROD
+health-per-extra-player: 0.6
+player-cooldown: 60m
+min-contribution: 5
+allow-protected: false

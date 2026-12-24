@@ -162,6 +162,7 @@ gui:
     click_new_value: "&7Clic para escribir uno nuevo"
     click_plusminus1: "&7Clic: +1 · Clic derecho: -1"
     comma_hint: "&7Clic para escribir lista separada por comas"
+    clear_hint: "&7Clic derecho para limpiar"
     name_label: "&eNombre: {name}"
 
   race_evolution:
@@ -205,7 +206,7 @@ gui:
     prompt_new_id: "Escribe el id de la nueva especialización:"
     id_exists: "&cYa existe una especialización con ese id."
     prompt_base_class_new: "Escribe el id de la clase base:"
-    editor_title: "&6Especialización: {id}"
+    editor_title: "&6Clase: {id}"
     base_class_label: "&eClase base: {class}"
     click_to_change: "&7Clic para cambiarla"
     requirements_label: "&eRequisitos"
@@ -267,7 +268,7 @@ gui:
     prompt_new_id: "Escribe el id de la nueva evolución:"
     id_exists: "&cYa existe una evolución de job con ese id."
     prompt_base_job_new: "Escribe el id del job base:"
-    editor_title: "&6Evolución de oficio: {id}"
+    editor_title: "&6Oficio: {id}"
     base_job_label: "&eJob base: {job}"
     click_to_change: "&7Clic para cambiarlo"
     level_label: "&eNivel de job requerido: {level}"

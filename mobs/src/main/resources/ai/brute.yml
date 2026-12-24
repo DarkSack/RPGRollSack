@@ -3,6 +3,7 @@
 id: brute
 
 # CHARGE de frente · KEEP a distancia · FLANK por la espalda, pega y se aparta · STALK se acerca por donde no miran
+# ORBIT da vueltas alrededor a la distancia de circle y entra a pegar a ratos
 style: CHARGE
 
 # Vista y oído. Solo cuentan en las criaturas de mobs/: las variantes y las vanilla ven como en Minecraft.
@@ -18,17 +19,19 @@ target:
   distance: 1       # estar cerca
   damage: 1         # haberle hecho daño hace poco
   weak: 0           # tener poca vida
+  healing: 0        # estar comiendo o bebiendo
   stick: 4s         # no cambia de objetivo antes de este tiempo
 
 move:
   speed: 1.0
   retreat-speed: 1.1
   min: 0            # solo en KEEP: más cerca que esto, retrocede
-  circle: 4.5       # a qué distancia rodea mientras espera su turno
+  circle: 4.5       # a qué distancia rodea mientras espera su turno, y en ORBIT siempre
   flank-shield: true  # rodea a quien se cubre con el escudo
   zigzag: true      # se acerca en zigzag a quien le apunta
-  rest: 1.5s        # solo en FLANK: lo que se aparta tras acertar
-  patience: 5s      # lo que intenta rodear antes de ir de frente
+  rest: 1.5s        # en FLANK, lo que se aparta tras acertar; en ORBIT, lo que dura cada entrada
+  patience: 5s      # lo que intenta rodear antes de ir de frente; en ORBIT, cada cuánto entra
+  dodge: 0s         # si le apuntan con un arco, salta a un lado y no repite en este tiempo; 0 = no esquiva
 
 group:
   alert: 16         # avisa a los suyos hasta esta distancia; 0 = no avisa

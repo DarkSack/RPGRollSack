@@ -4,8 +4,13 @@ display-name: "Espadón de hierro"
 family: greatsword
 item:
   material: IRON_SWORD
+  model: rpgroll_combat:iron_greatsword
   damage: 10
   speed: 1
+  # En la mesa de crafteo; el espacio es un hueco.
+  craft:
+    shape: ["II", "II", "LS"]
+    keys: {I: IRON_INGOT, S: STICK, L: LEATHER}
 
 translations:
   en:

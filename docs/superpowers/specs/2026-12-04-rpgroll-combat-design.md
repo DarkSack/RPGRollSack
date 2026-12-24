@@ -120,9 +120,10 @@ suficiente, el ataque sale debilitado.
 | 0.2 | Bloqueo, parry, contraataque, ruptura de guardia, esquiva, escudos | 4 |
 | **0.3** | Arcos, ballesta, chakram y báculo con Magic | resto de la 3 |
 | **0.4** | Maestrías, habilidades y armas especiales | 5 |
-| 0.5 | Modelos, animaciones, forja y recetas | 6 |
+| **0.5** | Modelos, animaciones, forja y recetas | 6 |
 | 0.6 | Menús, integraciones restantes y atributos (`attack_speed`, penetración) | 7 y §6 |
-| 1.0 | Balance, carga, seguridad y tienda | 9 |
+| 0.7 | Balance, carga y seguridad | 9 |
+| 1.0 | Anticheat y tienda | 9 |
 
 Bedrock (fase 8): aplazado. Sack dejó Bedrock de lado el 2026-11-16. El prompt lo pide; se retoma cuando
 Sack lo confirme.
@@ -194,7 +195,7 @@ desactivan la mitad de tiempo; gasta menos stamina y su parry es más corto.
 
 - Las armas de Items y las vanilla no se ponen en guardia (§7.2).
 - En primera persona el arma no cambia de postura al bloquear: el cliente solo levanta así los escudos. En tercera
-  persona sí se ve el brazo en guardia. Un modelo con `using_item` lo arreglaría en la entrega 0.5.
+  persona sí se ve el brazo en guardia. **Corregido en §10.3:** el cliente 26.1.2 sí gira el arma.
 - Bloquear con un escudo vanilla sigue teniendo los 0,25 s de retraso de vanilla; la ventana de parry cuenta
   desde que el escudo bloquea.
 
@@ -299,6 +300,148 @@ escudo ancestral), sin modelo ni receta hasta la 0.5.
 
 ### 9.5 Límites de la 0.4
 
-- El árbol se ve y se usa con comandos; el menú llega con la 0.6.
+- El árbol se ve y se usa con comandos; el menú llega con la 0.6 (§11).
 - La tecla F es la única libre sin mods; quien la tenga en otra tecla usa esa.
 - Las armas especiales tienen el aspecto del material hasta la 0.5.
+
+## 10. Entrega 0.5 — modelos, forja y recetas (2026-12-23)
+
+### 10.1 Qué ya existía y qué no se duplica
+
+- **Mesas.** Crafting tiene su motor de estaciones y calidad, y RPGRoll-Recipes enseña todo lo que se registra en
+  Bukkit. Combat no abre una estación ni un menú propios: usa la mesa de crafteo y la de herrería del juego. Así las
+  recetas salen solas en RPGRoll-Recipes y en el libro del juego, y no hace falta ningún módulo más.
+- **Pack.** Como Cooking, Effects y los demás: `resourcepack/` dentro del jar y
+  `ModuleAssetSync.registerEmbeddedPack`. Se aplica con `/srp publish`.
+
+### 10.2 Modelos
+
+Las 34 armas propias tienen modelo 3D, generado con `tools/combat/armas.py` y la skill `minecraft-models`. `vista.py`
+las dibuja en la mano con las transformaciones del cliente 26.1.2, para colocarlas sin abrir el juego.
+
+- `model:` en `weapons/*.yml` apunta a `rpgroll_combat:<id>`. Los modelos de ese espacio solo se ponen si
+  SackResourcePack registró el pack; si no, el arma se ve como su material y no como un cubo morado. Un modelo de otro
+  espacio (el pack del servidor) se pone siempre.
+- Un arma hecha antes toma su modelo al sacarla o al entrar (`WeaponItems.sync`), salvo que otro plugin le haya puesto
+  otro aspecto.
+- La alabarda, la lanza, la guadaña, el bastón y los martillos se agarran por el mango y no por la punta de abajo.
+
+### 10.3 Animaciones
+
+- **Guardia.** El bytecode de `ItemInHandRenderer` (26.1.2) aplica la pose clásica de bloqueo de la espada a
+  cualquier ítem que no sea un escudo y tenga `blocks_attacks`. §7.5 decía lo contrario sin haberlo visto. No hace
+  falta un modelo aparte; los escudos sí llevan el suyo (`_blocking`), con las poses del escudo del juego.
+- **Tensado.** Los arcos cambian de dibujo al ritmo de `draw-ticks` de su familia: el largo llega a tope a los 30 ticks
+  y el corto, a los 12. Resuelve el límite de §8.4. Si un servidor cambia `draw-ticks`, el dibujo sigue con el de
+  fábrica.
+- **Chakram.** Vuela tumbado y girando, como un disco.
+- **Cuerpo entero: no.** El motor de Emotes esconde al jugador y pone un modelo encima. En un combate con golpes cada
+  pocos ticks, eso cambiaría la caja que se golpea, la armadura que se ve y lo que ve el propio jugador. El movimiento
+  del brazo sigue siendo el del cliente, con la duración de cada familia.
+
+### 10.4 Recetas y forja
+
+- **De hierro (24):** `craft:` en la mesa de crafteo, con materiales normales. La maza pide un núcleo pesado, porque
+  conserva el golpe en caída de la del juego: por cuatro lingotes sería mucho más barata que la original.
+- **Especiales (10):** `forge:` en la mesa de herrería: el arma de hierro de su familia, un material con su tema y un
+  fragmento de netherita (el espadón del vacío, un lingote). Conserva encantamientos, desgaste y nombre.
+- La receta registrada pide el arma recién hecha, que es la que enseñan los visores. `WeaponRecipes.onForge` acepta
+  también una gastada, encantada o con nombre.
+- Los ingredientes son el material pelado: un ítem de otro módulo hecho de hierro no vale como hierro.
+- Un arma propia no sirve de ingrediente, ni dos gastadas se juntan en la mesa en una espada de hierro. El yunque y la
+  afiladora siguen igual.
+
+### 10.5 Límites conocidos de la 0.5
+
+- Con el pack servido, quien lo rechace ve un cubo morado en vez del arma, como con los ítems de Cooking.
+- El arma forjada pasa al material de la especial sin repararse, como al pasar de diamante a netherita.
+- Los `weapons/*.yml` que ya estén en el disco de una versión anterior no ganan `model`, `craft` ni `forge` solos: hay
+  que borrarlos para que salgan los nuevos. Combat no se ha vendido ni está en producción, así que no hay migración.
+- Probado con bots y con un cliente 26.3 el 2026-12-23 (`docs/combat/DEVELOPMENT_STATUS.md`).
+
+## 11. Entrega 0.6 — menús, ritmo, penetración y marcadores (2026-12-23)
+
+### 11.1 Menús
+
+Siete, con la familia de fondos «armería» (`tools/combat/menus.py`), dentro del jar y con `menus.pack: auto`:
+
+| Menú | Se abre con | Qué hace |
+|---|---|---|
+| Portada (`hub`) | `/rpgcombat`, `/combate` | El arma de la mano y tres botones: familias, arsenal y controles |
+| Familias (`families`) | `/rpgcombat weapons` o `mastery` | Todas, con tu nivel. Clic: su ficha |
+| Ficha (`family`) | `/rpgcombat weapons <familia>` | Sus ataques, su guardia y sus armas. Lo que la familia no tiene sale tapado y lo que pide más maestría, con candado |
+| Árbol (`tree`) | `/rpgcombat mastery <familia>` | Una fila por rama. Clic en un nodo: lo sube. Reiniciar pide dos clics |
+| Arsenal (`arsenal`) | Portada | Las armas propias. Clic: su receta |
+| Receta (`weapon`) | Arsenal o ficha | La mesa y los ingredientes. Quien tenga `rpgcombat.admin.give` se la da con Mayús + clic |
+| Controles (`controls`) | `/rpgcombat controls` | Cómo se hace cada ataque y cada defensa |
+
+- Los textos de chat que repetían la ficha y el árbol se quitan. La consola conserva `weapons` y `controls`; `learn`,
+  `reset`, `set` y `xp` siguen como comandos.
+- El aviso de subida de nivel se puede pulsar: abre el árbol de esa familia.
+- El árbol sale de `mastery.yml`: caben cuatro ramas y siete nodos por rama. Un nodo que no sea de fábrica usa el dibujo
+  del bono que da. Lo que no quepa se sube con el comando.
+- Sin editores de administrador: los archivos siguen siendo YAML con `/rpgcombat reload`.
+
+### 11.2 Ritmo de ataque
+
+Hasta la 0.5, la velocidad de ataque no cambiaba nada: el motor lleva sus propios tiempos. Ahora el ritmo del jugador
+acorta o alarga la preparación y la recuperación de cada ataque cuerpo a cuerpo. Es el producto de:
+
+- **El atributo del juego**, sin lo que suma el arma: los porcentajes del core (rasgos), Ascension (`attack_speed: 8` =
+  +8 %), Prisa y Fatiga minera, y los de cualquier otro plugin. Se lee y no se toca.
+- **`attack_speed` de la Lib** (`Stats`), en %: lo da RPGRoll-Items. Los packs traen valores de 0,7 a 1,9, pensados como
+  «golpes por segundo»; en % apenas se notan, y está bien así, porque el peso de esas armas ya lo pone su familia.
+
+Va de 0,5 a 2 (`combat.yml`, `attack-speed`). Lo que no llena un tick se guarda para el siguiente ataque: con +10 % en un
+ataque de 8 ticks, casi todos duran 7 y de vez en cuando uno dura 8. Sin eso, un 5 % no haría nada en las armas rápidas.
+El tensado de los arcos lo lleva el cliente y no cambia.
+
+### 11.3 Penetración de armadura
+
+`armor_penetration` va en %: 10 = ignora un 10 % de la armadura. La dan RPGRoll-Items y Ascension por `Stats`.
+
+- Combat la aplica a la armadura del juego en sus golpes y en las flechas de sus arcos, en HIGHEST: después de que todos
+  los módulos hayan puesto su daño. Resistencia y Protección se recalculan sobre lo que ahora pasa. Como mucho ignora un
+  75 % (`combat.yml`, `damage.max-penetration`).
+- Items la aplica a su stat `defense`, con Combat o sin él, y ahí puede llegar al 100 %. La `resistance` de Items
+  no es armadura y no se perfora.
+- El core y su salud RPG no se tocan.
+
+### 11.4 Marcadores
+
+`%rpgrollcombat_…%` con PlaceholderAPI: `family`, `level`, `xp` y `points` del arma de la mano, `stamina`, y
+`level_<familia>`, `xp_<familia>` y `points_<familia>`.
+
+### 11.5 Límites conocidos de la 0.6
+
+- El ritmo cambia la recuperación, no la animación del brazo: su duración va en el arma.
+- Sin SackResourcePack, los menús son cofres normales con sus iconos del juego.
+- Items tiene que publicarse otra vez para dar `attack_speed` y `armor_penetration`.
+
+## 12. Entrega 0.7 — balance, carga y seguridad (2026-12-23)
+
+La 1.0 se parte en dos: esto, que es código, y el lanzamiento, que espera la prueba con un anticheat y la ficha de la
+tienda.
+
+### 12.1 Balance
+
+- **El pesado cargado** rinde al menos el 70 % de lo que da el combo en el mismo tiempo, y **la técnica** al menos el 120 %
+  (el 100 % en los escudos, que dan guardia). Donde no llegaba se subió `charge-damage` o el daño de la técnica. Una prueba
+  lo vigila.
+- **Interrupciones.** Tras un corte hay 30 ticks sin otro. Una daga cortaba uno de cada dos golpes de un espadón.
+- **Stamina.** La propia vuelve a 15 por segundo. La de Extras no se recupera en combate: Combat le devuelve lo que gastó la
+  pelea, a la misma velocidad y tras 1 s sin gastar. No da nada que la pelea no quitara, así correr y saltar siguen siendo
+  cosa de Extras.
+
+### 12.2 Seguridad
+
+- Las recargas de las técnicas y la stamina propia sobreviven a salir y volver a entrar.
+- `pvp.yml` manda también en las flechas de los arcos de Combat.
+- Un archivo de maestría que no se puede leer se deja como está y ese jugador no guarda: antes, la primera muerte lo pisaba.
+- Los guardados de un jugador van en orden y se terminan al apagar.
+
+### 12.3 Carga
+
+Combat añade entre 1 y 3,5 ms por tick con 20 jugadores contra 200 zombis. Lo caro es el golpe vanilla y los plugins que lo
+escuchan, y ese es el precio de que las protecciones y los encantamientos funcionen solos (§4). Repartir los golpes de un
+área en varios ticks lo abarataría, pero cambiaría el momento del impacto: no se hace.

@@ -1,0 +1,24 @@
+# Lo trae una sala de RPGRoll-Dungeons, con la acción TRADER: ver spawn en _reference_full.yml.
+id: dungeon_merchant
+display-name: "&fMercader de las profundidades"
+icon: minecraft:lantern
+category: especial
+level: 1
+dialogue:
+  greet: ["&7Alguien vivo. Qué novedad, {player}.", "&7Compra ahora. Más abajo no hay tiendas."]
+stock:
+  scope: PLAYER
+  restock: { every: 1h }
+trades: [dungeon_merchant_healing, dungeon_merchant_regeneration, dungeon_merchant_golden_apple,
+  dungeon_merchant_arrow, dungeon_merchant_beef, dungeon_merchant_healing_potion]
+talk:
+  - ask: "¿Cómo has llegado hasta aquí?"
+    say: ["&7Bajando. Lo difícil es lo otro."]
+  - ask: "¿Qué hay más adelante?"
+    say: ["&7Lo que se comió a quien preguntó antes que tú.", "&7Oro, ruido y algo que respira. No por ese orden."]
+  - ask: "¿Esa armadura es tuya?"
+    say: ["&7Ahora sí."]
+body: "mobs:mercader_profundidades"
+fallback-body: "villager:weaponsmith"
+spawn:
+  type: DUNGEON

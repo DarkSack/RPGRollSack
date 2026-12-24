@@ -4,8 +4,13 @@ display-name: "Martillo de guerra de hierro"
 family: warhammer
 item:
   material: IRON_SWORD
+  model: rpgroll_combat:iron_warhammer
   damage: 11
   speed: 0.8
+  # En la mesa de crafteo; el espacio es un hueco.
+  craft:
+    shape: ["III", "III", " S "]
+    keys: {I: IRON_INGOT, S: STICK}
 
 translations:
   en:

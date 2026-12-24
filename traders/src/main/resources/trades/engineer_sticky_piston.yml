@@ -1,0 +1,11 @@
+id: engineer_sticky_piston
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:sticky_piston
+    amount: 8
+max-uses: 4
+rarity: common
+price:
+  base: 144
+  min: 88
+  max: 288

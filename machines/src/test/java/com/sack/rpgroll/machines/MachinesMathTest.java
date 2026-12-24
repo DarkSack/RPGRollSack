@@ -72,6 +72,30 @@ class MachinesMathTest {
     }
 
     @Test
+    void pickedUpQuarryKeepsWhichModulesWereOff() {
+        Quarry before = new Quarry("w", 0, 1, 0, UUID.randomUUID(), "x");
+        before.unlock(QuarrySettings.Unlock.SILK_TOUCH, false);
+        before.unlock(QuarrySettings.Unlock.SMELT, true);
+
+        Quarry after = new Quarry("w", 5, 1, 5, UUID.randomUUID(), "x");
+        for (QuarrySettings.Unlock unlock : QuarrySettings.Unlock.values()) {
+            after.restore(unlock, before.saved(unlock));
+        }
+
+        assertTrue(after.unlocked(QuarrySettings.Unlock.SILK_TOUCH));
+        assertFalse(after.active(QuarrySettings.Unlock.SILK_TOUCH));
+        assertTrue(after.active(QuarrySettings.Unlock.SMELT));
+        assertFalse(after.unlocked(QuarrySettings.Unlock.FILTER));
+    }
+
+    @Test
+    void quarryPickedUpBeforeTheFixStillHasItsModulesOn() {
+        Quarry quarry = new Quarry("w", 0, 1, 0, UUID.randomUUID(), "x");
+        quarry.restore(QuarrySettings.Unlock.SILK_TOUCH, (byte) 1); // lo único que guardaba hasta la 1.1.14
+        assertTrue(quarry.active(QuarrySettings.Unlock.SILK_TOUCH));
+    }
+
+    @Test
     void stackedSpawnerMultipliesWavesButNotDelays() {
         EnumMap<Upgrade, Track> tracks = new EnumMap<>(Upgrade.class);
         tracks.put(Upgrade.SPEED, new Track(Material.SUGAR, List.of(new Level(200, 800, 4, 6, 16, Cost.FREE),

@@ -4,8 +4,13 @@ display-name: "Bastón de hierro"
 family: staff
 item:
   material: IRON_SWORD
+  model: rpgroll_combat:iron_staff
   damage: 5.5
   speed: 1.8
+  # En la mesa de crafteo; el espacio es un hueco.
+  craft:
+    shape: ["  I", " S ", "I  "]
+    keys: {I: IRON_INGOT, S: STICK}
 
 translations:
   en:

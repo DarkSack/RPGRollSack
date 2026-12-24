@@ -1,0 +1,11 @@
+id: armorer_leggings
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:iron_leggings
+    amount: 1
+max-uses: 4
+rarity: common
+price:
+  base: 68
+  min: 41
+  max: 135

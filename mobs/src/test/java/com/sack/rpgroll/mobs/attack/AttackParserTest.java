@@ -109,4 +109,16 @@ class AttackParserTest {
         assertFalse(parse("attacks: {list: {a: {shape: LINE}}}").isEmpty());
     }
 
+    @Test
+    void leadIsReadWrittenAndCut() throws Exception {
+        org.bukkit.configuration.file.YamlConfiguration yaml = new org.bukkit.configuration.file.YamlConfiguration();
+        yaml.loadFromString("list:\n  a: {lead: 0.6}\n  b: {lead: 7}\n  c: {weight: 1}");
+        AttackSet set = AttackParser.parse(yaml);
+        assertEquals(List.of(0.6, 1.0, 0.0), set.list().stream().map(AttackDefinition::lead).toList());
+        org.bukkit.configuration.file.YamlConfiguration again = new org.bukkit.configuration.file.YamlConfiguration();
+        again.createSection("attacks", AttackParser.toYaml(set, actions -> List.of()));
+        assertEquals(List.of(0.6, 1.0, 0.0), AttackParser.parse(again.getConfigurationSection("attacks")).list().stream()
+                .map(AttackDefinition::lead).toList());
+    }
+
 }

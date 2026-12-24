@@ -1,0 +1,11 @@
+id: sorcerer_pearl
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:ender_pearl
+    amount: 16
+max-uses: 4
+rarity: common
+price:
+  base: 86
+  min: 43
+  max: 120

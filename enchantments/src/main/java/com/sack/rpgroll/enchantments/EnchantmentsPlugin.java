@@ -1,9 +1,13 @@
 package com.sack.rpgroll.enchantments;
 
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.enchantments.gui.EnchantMenus;
+import com.sack.rpgroll.enchantments.gui.MenuPrompts;
 import com.sack.rpgroll.common.resource.DirectoryCreator;
 import com.sack.rpgroll.common.resource.ResourceCopier;
 import com.sack.rpgroll.enchantments.command.EnchantAdminCommand;
@@ -27,6 +31,8 @@ public class EnchantmentsPlugin extends JavaPlugin {
     private EnchantmentManager enchantmentManager;
     private EnchantmentItem enchantmentItem;
     private LangManager langManager;
+    private boolean menusServed; // SackResourcePack tiene los fondos del jar
+    private EnchantEffectExecutor effectExecutor;
     private com.sack.rpgroll.enchantments.station.Infuser infuser;
     private com.sack.rpgroll.enchantments.station.Disenchanter disenchanter;
     private com.sack.rpgroll.enchantments.station.SuperEnchanter superEnchanter;
@@ -39,8 +45,17 @@ public class EnchantmentsPlugin extends JavaPlugin {
             return;
         }
 
+        if (!LibVersion.atLeast(this, "1.1.16")) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         saveDefaultConfig();
+        menusServed = ModuleAssetSync.registerEmbeddedPack(this);
+        if (menusServed) {
+            getLogger().info("✔ Menús registrados en SackResourcePack (aplica con /srp publish).");
+        }
+        registerMenus();
 
         new DirectoryCreator(this).create(DIRECTORIES);
         new ResourceCopier(this).copyDirectories(DIRECTORIES);
@@ -63,18 +78,19 @@ public class EnchantmentsPlugin extends JavaPlugin {
         reloadStations();
 
         ConditionEvaluator conditionEvaluator = new ConditionEvaluator();
-        EnchantEffectExecutor effectExecutor = new EnchantEffectExecutor(this);
+        effectExecutor = new EnchantEffectExecutor(this, conditionEvaluator);
 
-        getServer().getPluginManager().registerEvents(
-                new EnchantmentTriggerListener(enchantmentManager, enchantmentItem, conditionEvaluator, effectExecutor),
-                this);
+        var triggers = new EnchantmentTriggerListener(enchantmentManager, enchantmentItem, conditionEvaluator,
+                effectExecutor);
+        getServer().getPluginManager().registerEvents(triggers, this);
+        getServer().getPluginManager().registerEvents(effectExecutor.combat(), this);
+        getServer().getScheduler().runTaskTimer(this, triggers::tickPassive, 20L, 20L);
 
         getServer().getPluginManager().registerEvents(effectExecutor.autoSmelt(), this);
 
         getServer().getPluginManager().registerEvents(new AnvilEnchantListener(enchantmentManager, enchantmentItem), this);
 
-        ChatPromptManager chatPromptManager = new ChatPromptManager(this, langManager,
-                "chat_prompt_manager.instructions", "chat_prompt_manager.cancel_keyword", "chat_prompt_manager.cancelled");
+        ChatPromptManager chatPromptManager = new MenuPrompts(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
 
         var enchantAdminCommand = new EnchantAdminCommand(this, enchantmentManager, enchantmentItem,
@@ -106,6 +122,11 @@ public class EnchantmentsPlugin extends JavaPlugin {
                 + enchantmentManager.count() + " encantamiento(s) cargados.");
     }
 
+    /** Los fondos de los menús de administrador según {@code menus.pack}; /renchant reload los vuelve a leer. */
+    public void registerMenus() {
+        EnchantMenus.register(getConfig().getString("menus.pack"), menusServed);
+    }
+
     private void registerPlaceholders() {
 
         if (!getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
@@ -116,7 +137,6 @@ public class EnchantmentsPlugin extends JavaPlugin {
         getLogger().info("✔ Placeholders registrados en PlaceholderAPI (%rpgrollenchantments_...%)");
     }
 
-    /** API pública: otros plugins/addons pueden registrar sus propios encantamientos por código. */
     /** Lee de nuevo {@code infuser} y {@code super-enchanter} de config.yml (también con /renchant reload). */
     public void reloadStations() {
         infuser.configure(getConfig().getConfigurationSection("infuser"));
@@ -130,6 +150,10 @@ public class EnchantmentsPlugin extends JavaPlugin {
             infuser.shutdown();
             superEnchanter.shutdown();
         }
+        if (effectExecutor != null) {
+            effectExecutor.attributes().shutdown();
+            effectExecutor.combat().shutdown();
+        }
     }
 
     public com.sack.rpgroll.enchantments.station.Infuser getInfuser() {
@@ -140,6 +164,7 @@ public class EnchantmentsPlugin extends JavaPlugin {
         return superEnchanter;
     }
 
+    /** API pública: otros plugins/addons pueden registrar sus propios encantamientos por código. */
     public EnchantmentManager getEnchantmentManager() {
         return enchantmentManager;
     }

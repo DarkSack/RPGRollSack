@@ -1,0 +1,11 @@
+id: cartographer_map
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:map
+    amount: 1
+max-uses: 4
+rarity: common
+price:
+  base: 22
+  min: 13.8
+  max: 45

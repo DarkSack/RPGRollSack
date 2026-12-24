@@ -1,0 +1,10 @@
+id: void_trader_star
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:nether_star
+    amount: 1
+result:
+  - item: "traders:moneda_vacio"
+    amount: 12
+max-uses: 1
+rarity: rare

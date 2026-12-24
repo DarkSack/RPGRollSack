@@ -63,7 +63,7 @@ heavy:
   max-targets: 2
   knockback: 2.2
   charge-ticks: 18
-  charge-damage: 1.5
+  charge-damage: 1.75
   sound: entity.player.attack.knockback
   guard-damage: 2
 
@@ -102,7 +102,7 @@ technique:
   hits: 6
   hit-interval: 2
   recovery: 12
-  damage: 0.45
+  damage: 0.55
   stamina: 12
   max-targets: 2
   knockback: 0.3

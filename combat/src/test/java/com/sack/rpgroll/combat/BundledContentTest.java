@@ -11,6 +11,7 @@ import com.sack.rpgroll.combat.model.Moveset;
 import com.sack.rpgroll.combat.model.OnHit;
 import com.sack.rpgroll.combat.weapon.WeaponCatalog;
 import com.sack.rpgroll.combat.weapon.WeaponDef;
+import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
@@ -21,6 +22,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -139,6 +142,42 @@ class BundledContentTest {
         assertEquals(List.of(), off);
     }
 
+    /** Daño por tick de lo que sigue, a un objetivo y por la espalda: el multiplicador sobre el daño del arma. */
+    private static double pace(List<AttackDef> attacks, double charge, int extraTicks) {
+        double damage = attacks.stream().mapToDouble(a -> a.damage() * a.hits() * a.backstab()).sum() * charge;
+        return damage / (extraTicks + attacks.stream()
+                .mapToInt(a -> a.windup() + (a.hits() - 1) * a.hitInterval() + a.recovery()).sum());
+    }
+
+    /**
+     * Cargar el pesado y usar la técnica tienen que merecer la pena: quien carga pierde como mucho un 30 % del daño por
+     * segundo del combo (a cambio rompe guardias) y la técnica, con su recarga, lo supera en un 20 %. Un escudo es para
+     * defender: a su técnica le basta con igualarlo. La del báculo, además, lanza un hechizo.
+     */
+    @Test
+    void chargingAndTechniquesAreWorthIt() throws Exception {
+        WeaponCatalog catalog = new WeaponCatalog();
+        catalog.load(families(), weapons(), w -> { });
+        List<String> off = new ArrayList<>();
+        for (Moveset m : Stream.concat(families().stream(), catalog.all().stream().map(w -> w.family())).toList()) {
+            if (m.light().isEmpty()) {
+                continue;
+            }
+            double combo = pace(m.light(), 1, 0);
+            AttackDef heavy = m.special().get(AttackKind.HEAVY);
+            double charged = pace(List.of(heavy), heavy.chargeAt(heavy.chargeTicks()), heavy.chargeTicks()) / combo;
+            if (heavy.chargeTicks() > 0 && (charged < 0.7 || charged > 1)) {
+                off.add(m.id() + ": el pesado cargado rinde " + charged);
+            }
+            AttackDef technique = m.special().get(AttackKind.TECHNIQUE);
+            double worth = pace(List.of(technique), 1, 0) / combo;
+            if (technique.spell() == null && worth < (m.id().endsWith("_shield") ? 1 : 1.2)) {
+                off.add(m.id() + ": la técnica rinde " + worth);
+            }
+        }
+        assertEquals(List.of(), off);
+    }
+
     /**
      * Bloquean las de dos manos y los escudos. Una de una mano con guardia se quedaría el clic derecho y no dejaría
      * comer ni poner antorchas con la otra mano. El clic derecho de los arcos tensa y el del báculo es de Magic.
@@ -182,6 +221,90 @@ class BundledContentTest {
             double ratio = w.item().damage() / iron.get(w.family()).item().damage();
             assertTrue(ratio >= 1 && ratio <= 1.25, w.id() + " pega " + ratio + " veces la de hierro");
             w.attacks().values().forEach(a -> assertTrue(a.launch() <= 0.15 && a.heal() <= 0.3, w.id()));
+        }
+    }
+
+    /** Los hace tools/combat/armas.py: un arma nueva sin modelo saldría como un cubo morado. */
+    @Test
+    void everyOwnWeaponHasItsModelInTheJar() throws Exception {
+        Path pack = RESOURCES.resolve("resourcepack/assets/rpgroll_combat");
+        assertTrue(Files.exists(RESOURCES.resolve("resourcepack/pack.yml")));
+        Set<String> own = new TreeSet<>();
+        for (WeaponDef w : weapons()) {
+            if (w.item() == null) {
+                continue;
+            }
+            own.add(w.id() + ".json");
+            assertEquals("rpgroll_combat:" + w.id(), w.item().model());
+            Matcher models = Pattern.compile("rpgroll_combat:item/(\\w+)")
+                    .matcher(Files.readString(pack.resolve("items/" + w.id() + ".json")));
+            assertTrue(models.find(), w.id());
+            do {
+                String model = Files.readString(pack.resolve("models/item/" + models.group(1) + ".json"));
+                Matcher parent = Pattern.compile("\"(?:0|parent)\":\"rpgroll_combat:item/(\\w+)\"").matcher(model);
+                assertTrue(parent.find() && Files.exists(pack.resolve("textures/item/" + parent.group(1) + ".png")),
+                        models.group(1));
+            } while (models.find());
+        }
+        try (Stream<Path> items = Files.list(pack.resolve("items"))) {
+            assertEquals(own, items.filter(Files::isRegularFile).map(p -> p.getFileName().toString())
+                    .collect(Collectors.toCollection(TreeSet::new)));
+        }
+    }
+
+    /** El arco se dibuja tenso cuando dispara con toda su potencia, no a los 20 ticks del arco del juego. */
+    @Test
+    void theBowsAreDrawnAtThePaceOfTheirFamily() throws Exception {
+        Map<String, Moveset> byId = families().stream().collect(Collectors.toMap(Moveset::id, m -> m));
+        for (WeaponDef w : weapons()) {
+            if (w.item() == null || w.item().material() != Material.BOW) {
+                continue;
+            }
+            Matcher scale = Pattern.compile("\"scale\":([\\d.]+)").matcher(Files.readString(
+                    RESOURCES.resolve("resourcepack/assets/rpgroll_combat/items/" + w.id() + ".json")));
+            assertTrue(scale.find(), w.id());
+            assertEquals(1.0 / byId.get(w.family()).ranged().drawTicks(), Double.parseDouble(scale.group(1)), 1e-4, w.id());
+        }
+    }
+
+    /** Las de hierro salen de la mesa de crafteo; las especiales, de mejorar en la de herrería la de su familia. */
+    @Test
+    void everyOwnWeaponCanBeMadeAndNoTwoShareARecipe() throws Exception {
+        Map<String, WeaponDef> byId = weapons().stream().collect(Collectors.toMap(WeaponDef::id, w -> w));
+        Set<String> shapes = new TreeSet<>();
+        for (WeaponDef w : byId.values()) {
+            if (w.item() == null) {
+                continue;
+            }
+            boolean special = !w.attacks().isEmpty();
+            assertEquals(special, w.item().craft() == null, w.id());
+            assertEquals(special, w.item().forge() != null, w.id());
+            if (special) {
+                assertEquals(w.family(), byId.get(w.item().forge().base()).family(), w.id());
+                assertTrue(shapes.add(w.item().forge().toString()), w.id());
+                continue;
+            }
+            // El juego también acepta la receta del revés.
+            String shape = grid(w.item().craft(), false);
+            String mirrored = grid(w.item().craft(), true);
+            assertTrue(shapes.add(shape) && (shape.equals(mirrored) || shapes.add(mirrored)), w.id());
+        }
+    }
+
+    private static String grid(WeaponDef.Craft craft, boolean mirrored) {
+        return craft.shape().stream().map(row -> mirrored ? new StringBuilder(row).reverse().toString() : row)
+                .map(row -> row.chars().mapToObj(c -> String.valueOf(craft.keys().get((char) c)))
+                        .collect(Collectors.joining(",")))
+                .collect(Collectors.joining("/"));
+    }
+
+    /** La maza conserva el golpe en caída del juego: tiene que costar su núcleo pesado. */
+    @Test
+    void theMaceCostsAHeavyCore() throws Exception {
+        for (WeaponDef w : weapons()) {
+            if (w.item() != null && w.item().material() == Material.MACE && w.item().craft() != null) {
+                assertTrue(w.item().craft().keys().containsValue(Material.HEAVY_CORE), w.id());
+            }
         }
     }
 

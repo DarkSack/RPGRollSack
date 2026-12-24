@@ -40,6 +40,14 @@ final class Ground {
         return null;
     }
 
+    /** ¿Cabe ahí algo que vuela? */
+    static boolean open(World world, Vec goal) {
+        int x = (int) Math.floor(goal.x());
+        int z = (int) Math.floor(goal.z());
+        return world.isChunkLoaded(x >> 4, z >> 4)
+                && world.getBlockAt(x, (int) Math.floor(goal.y()), z).isPassable();
+    }
+
     private static boolean stands(Block feet, boolean swims) {
         Block head = feet.getRelative(0, 1, 0);
         Block floor = feet.getRelative(0, -1, 0);

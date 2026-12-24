@@ -72,5 +72,13 @@ public enum SpellComponentType {
     /** Mensaje de chat/actionbar al caster. */
     MESSAGE,
     /** Ejecuta un comando de consola con placeholders %caster%/%target%. */
-    COMMAND
+    COMMAND;
+
+    /** Una criatura no toca bloques, ni invoca, ni manda mensajes, ni ejecuta comandos. */
+    public boolean onlyForPlayers() {
+        return switch (this) {
+            case BREAK_BLOCK, PLACE_BLOCK, FREEZE_WATER, SUMMON, MESSAGE, COMMAND -> true;
+            default -> false;
+        };
+    }
 }

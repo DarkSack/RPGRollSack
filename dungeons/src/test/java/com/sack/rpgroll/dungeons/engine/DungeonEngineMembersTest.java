@@ -309,6 +309,51 @@ class DungeonEngineMembersTest {
         assertEquals(0, leo.getLocation().getX());
     }
 
+    /** Una criatura fuera de la mazmorra dejaría la oleada sin terminar. */
+    @Test
+    void aCreatureThatLeavesTheBoundsComesBack() {
+        EngineFixture.Dungeon dungeon = combat();
+        dungeon.bounds = new DungeonBounds("world", -30, 50, -30, 30, 90, 30);
+        fx.enter(dungeon.build(), ana);
+        var goblin = fx.spawned.get("goblin").getFirst();
+
+        when(goblin.getLocation()).thenReturn(new Location(fx.world, 30.9, 64, 0));
+        fx.seconds(1);
+        org.mockito.Mockito.verify(goblin, org.mockito.Mockito.never()).teleport(
+                org.mockito.ArgumentMatchers.any(Location.class));
+
+        when(goblin.getLocation()).thenReturn(new Location(fx.world, 60, 64, 0));
+        fx.seconds(1);
+        var back = org.mockito.ArgumentCaptor.forClass(Location.class);
+        org.mockito.Mockito.verify(goblin).teleport(back.capture());
+        assertTrue(Math.abs(back.getValue().getX()) <= 30, "dentro: " + back.getValue());
+    }
+
+    /** El juego borra a los monstruos lejos de todos, y sin morir no cuentan para acabar la oleada ni la sala. */
+    @Test
+    void theGameNeverRemovesTheCreaturesOfARun() {
+        fx.enter(combat().build(), ana);
+        org.mockito.Mockito.verify(fx.spawned.get("goblin").getFirst()).setRemoveWhenFarAway(false);
+    }
+
+    @Test
+    void norItsBoss() {
+        fx.enter(fx.dungeon(room(DungeonRoomType.BOSS, "boss", List.of())).build(), ana);
+        org.mockito.Mockito.verify(fx.spawned.get("boss").getFirst()).setRemoveWhenFarAway(false);
+    }
+
+    @Test
+    void creaturesFightTheLivingOfTheirRunAndNobodyElse() {
+        DungeonDefinition def = combat().build();
+        fx.enter(def, ana, leo);
+        java.util.UUID goblin = fx.spawned.get("goblin").getFirst().getUniqueId();
+
+        assertEquals(java.util.Set.of(ana, leo), java.util.Set.copyOf(fx.engine.fightersOf(goblin)));
+        fx.engine.onPlayerDeath(leo, fx.session(def), def);
+        assertEquals(java.util.Set.of(ana), java.util.Set.copyOf(fx.engine.fightersOf(goblin)));
+        org.junit.jupiter.api.Assertions.assertNull(fx.engine.fightersOf(java.util.UUID.randomUUID()), "una de fuera");
+    }
+
     /** Dos packs publicados tienen la sala del jefe fuera de sus límites: ahí no se puede imponer nada. */
     @Test
     void boundsThatLeaveTheRoomOutsideAreIgnored() {

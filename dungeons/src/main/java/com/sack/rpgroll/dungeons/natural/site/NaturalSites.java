@@ -421,6 +421,7 @@ public final class NaturalSites {
         if (!guardian.isValid()) {
             return null; // otro plugin canceló la aparición
         }
+        MobsIntegration.guard(guardian, spot, guardRadius(site.box()));
         guardian.setPersistent(false);
         guardian.setRemoveWhenFarAway(false);
         if (spec.burnsInDay()) {
@@ -440,6 +441,11 @@ public final class NaturalSites {
             box = box == null ? piece.getBoundingBox().clone() : box.union(piece.getBoundingBox());
         }
         return box != null ? box : generated.getBoundingBox();
+    }
+
+    /** De punta a punta de la ruina y un poco más: más lejos, se vuelven. */
+    static double guardRadius(BoundingBox box) {
+        return Math.clamp(Math.hypot(box.getWidthX(), box.getWidthZ()) + 8, 16, 64);
     }
 
     private static EntityType entityType(String name) {

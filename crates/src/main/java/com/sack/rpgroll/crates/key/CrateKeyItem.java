@@ -4,10 +4,12 @@ import com.sack.rpgroll.util.ComponentUtils;
 
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.crates.core.Crate;
+import com.sack.rpgroll.crates.core.ItemMaterials;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -37,7 +39,7 @@ public class CrateKeyItem {
 
     public ItemStack create(Crate crate, int amount) {
 
-        ItemStack item = new ItemStack(crate.keyMaterial(), amount);
+        ItemStack item = new ItemStack(ItemMaterials.orElse(crate.keyMaterial(), Material.TRIPWIRE_HOOK), amount);
         ItemMeta meta = item.getItemMeta();
 
         meta.displayName(ComponentUtils.parse(crate.keyDisplayName()).decorate(TextDecoration.BOLD));

@@ -1,0 +1,29 @@
+id: fisher
+display-name: "&3Pescadora de la red rota"
+icon: minecraft:fishing_rod
+category: oficio
+level: 1
+dialogue:
+  greet: ["&7Hoy pican, {player}. Ayer también, pero no te vi.", "&7Si el corcho se hunde, tira. Si tira él, suelta."]
+stock:
+  scope: PLAYER
+  restock: { every: 1d }
+trades: [fisher_rod, fisher_lure, fisher_cod, fisher_salmon, fisher_ink]
+rotation:
+  pool: [fisher_pufferfish, fisher_tropical_fish]
+  show: 1
+  every: 1d
+talk:
+  - ask: "¿Qué pescado compras?"
+    say: ["&7Bacalao y salmón, siempre. Los raros, según el día: un día globo, otro tropical."]
+  - ask: "¿Por qué no arreglas la red?"
+    say: ["&7Porque entonces tendría que usarla.", "&7Los peces grandes también tienen derecho a escapar."]
+  - ask: "¿Cuál fue tu mejor captura?"
+    say: ["&7Una silla de montar. Todavía busco el caballo."]
+body: "skin:pescadora"
+fallback-body: "villager:fisherman"
+spawn:
+  type: BIOME
+  biomes: [river, frozen_river, beach, snowy_beach, stony_shore, ocean, deep_ocean, cold_ocean, deep_cold_ocean, lukewarm_ocean,
+    deep_lukewarm_ocean, warm_ocean, frozen_ocean, deep_frozen_ocean]
+  rarity: common

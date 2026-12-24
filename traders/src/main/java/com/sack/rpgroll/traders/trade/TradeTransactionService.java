@@ -29,6 +29,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.IntConsumer;
 import java.util.function.IntPredicate;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -105,6 +106,11 @@ public final class TradeTransactionService {
      * Si se quedó corto devuelve por qué no hizo una más.
      */
     public TradeOutcome execute(TradeRequest req) {
+        return execute(req, times -> { });
+    }
+
+    /** @param onDone recibe cuántas veces se hizo; no corre si no se hizo ninguna */
+    public TradeOutcome execute(TradeRequest req, IntConsumer onDone) {
         UUID player = req.customer().id();
         if (!store.available()) {
             return TradeOutcome.STORAGE_UNAVAILABLE; // sin diario ni buzón no se cobra nada
@@ -135,7 +141,7 @@ public final class TradeTransactionService {
                     return TradeOutcome.PRICE_CHANGED;
                 }
             }
-            return trade(req, price, quote.get().times());
+            return trade(req, price, quote.get().times(), onDone);
         } finally {
             inFlight.remove(player);
             stock.release(player);
@@ -164,7 +170,7 @@ public final class TradeTransactionService {
         }
     }
 
-    private TradeOutcome trade(TradeRequest req, double price, int asked) {
+    private TradeOutcome trade(TradeRequest req, double price, int asked, IntConsumer onDone) {
         UUID player = req.customer().id();
         TraderVisit visit = req.visit();
         TradeDef trade = req.trade();
@@ -227,6 +233,7 @@ public final class TradeTransactionService {
             return outcome;
         }
         record(req, price, done);
+        onDone.accept(done);
         return outcome == TradeOutcome.SUCCESS ? why : outcome;
     }
 

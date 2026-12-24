@@ -1,0 +1,3 @@
+# Cazador de la linde (traders/hunter.yml). La dibuja tools/traders/skins.py; ver _reference_full.yml.
+texture: "rpgroll_traders:entity/skins/cazador"
+model: CLASSIC

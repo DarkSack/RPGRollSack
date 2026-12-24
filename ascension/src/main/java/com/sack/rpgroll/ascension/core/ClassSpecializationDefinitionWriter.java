@@ -1,5 +1,6 @@
 package com.sack.rpgroll.ascension.core;
 
+import com.sack.rpgroll.common.content.ContentLoader;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -53,7 +54,7 @@ public class ClassSpecializationDefinitionWriter {
 
         try {
             folder.mkdirs();
-            com.sack.rpgroll.common.content.ContentLoader.save(config, new File(folder, specialization.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, specialization.id()));
         } catch (IOException e) {
             throw new RuntimeException("No se pudo guardar la especialización " + specialization.id(), e);
         }

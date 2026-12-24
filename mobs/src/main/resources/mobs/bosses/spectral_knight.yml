@@ -1,0 +1,173 @@
+# Jefe de altar (encounters/spectral_knight.yml). Pensado para uno con diamante.
+# Qué hace cada clave de attacks: docs/mobs/crear-criaturas.md, «Un jefe».
+
+id: spectral_knight
+category: WORLD_BOSS
+display-name: "&3Caballero espectral"
+name-color: "#50C8E8"
+level: 42
+rarity: legendary
+tags: [boss, undead, spirit]
+description: "Juró no abandonar el campo de batalla. Nadie le dijo que la guerra había terminado."
+base-entity-type: HUSK
+
+model:
+  scale: 1.3
+  model-engine-id: rpgroll_spectral_knight
+  equipment:            # solo se ve sin FreeMinecraftModels
+    head: IRON_HELMET
+    chest: IRON_CHESTPLATE
+    main-hand: IRON_SWORD
+
+stats:
+  health: 850
+  damage: 9
+  armor: 2              # más los 8 del casco y el peto: 10
+  speed: 30
+  knockback_resistance: 100
+
+weaknesses:
+  - type: ELEMENT
+    key: holy
+    extra-damage-percent: 25
+
+ai:
+  profile: duelist
+  goals: [ATTACK_PLAYERS]
+  aggro-range: 34
+  flee-health-percent: 0
+  move-speed: 1.05
+  melee-cooldown: 3s
+
+attacks:
+  every: 3s
+  list:
+    lunge:              # estocada rápida y estrecha: un paso a un lado basta
+      weight: 12
+      cooldown: 5s
+      range: 0-10
+      when: {far: 1.5, still: 2, healing: 2, behind: 0}
+      then: whirl
+      shape: LINE
+      size: 9
+      width: 1.8
+      lead: 0.6
+      warn: 0.8s
+      particle: SOUL_FIRE_FLAME
+      sound: item.trident.riptide_1
+      animation: lunge
+      hit:
+        - {type: DAMAGE, amount: 22}
+      end:
+        - {type: LEAP, strength: 1.0, vertical: 0.1}
+        - {type: SOUND, sound: ENTITY_PLAYER_ATTACK_STRONG, volume: 1.5, pitch: 0.8}
+    whirl:              # giro completo: su espalda no es sitio seguro
+      weight: 10
+      cooldown: 6s
+      range: 0-4
+      when: {crowd: 2, behind: 2}
+      shape: CIRCLE
+      size: 4
+      warn: 1s
+      particle: SOUL_FIRE_FLAME
+      sound: item.armor.equip_netherite
+      animation: whirl
+      hit:
+        - {type: DAMAGE, amount: 18}
+        - {type: PUSH, strength: 0.8}
+      end:
+        - {type: SOUND, sound: ENTITY_PLAYER_ATTACK_SWEEP, volume: 1.5, pitch: 0.6}
+    vanish:             # desaparece y sale junto a quien huye o se cura
+      weight: 9
+      cooldown: 10s
+      range: 0-18
+      when: {far: 2, healing: 2.5, unreachable: 2, kiting: 2}
+      then: lunge
+      shape: CIRCLE
+      at: TARGET
+      size: 3
+      warn: 1s
+      particle: SOUL
+      sound: entity.illusioner.mirror_move
+      animation: vanish
+      start:
+        - {type: BLINK_NEAR}
+      hit:
+        - {type: DAMAGE, amount: 20}
+      end:
+        - {type: SOUND, sound: ENTITY_PLAYER_ATTACK_CRIT, volume: 1.5, pitch: 0.6}
+    spectral_wave:      # hechizo de RPGRoll-Magic: sale recto por la línea. Sin Magic, este ataque no sale
+      weight: 10
+      cooldown: 9s
+      range: 0-18
+      when: {far: 1.5, crowd: 1.5, unreachable: 0}
+      shape: LINE
+      size: 18
+      width: 4
+      lead: 0.6
+      warn: 1.1s
+      particle: SOUL_FIRE_FLAME
+      sound: block.beacon.power_select
+      animation: spectral_wave
+      end:
+        - {type: CAST_SPELL, spell: spectral_wave, from: SELF, power: 1}
+    sword_rain:         # una sobre cada jugador y cuatro sueltas: también en lo alto de una torre
+      weight: 8
+      cooldown: 10s
+      range: 0-22
+      when: {unreachable: 4}
+      shape: MARKS
+      size: 2
+      max-marks: 8
+      scatter: 4
+      lead: 0.5
+      warn: 1.4s
+      particle: SOUL_FIRE_FLAME
+      sound: block.bell.resonate
+      animation: sword_rain
+      hit:
+        - {type: DAMAGE, amount: 16}
+      end:
+        - {type: SOUND, sound: ITEM_TRIDENT_HIT_GROUND, volume: 2, pitch: 0.6}
+
+phases:
+  - id: oathbound
+    health-threshold-percent: 40
+    invulnerable: 1.5s
+    attacks: {every: 2s}
+    combo: 0.6          # encadena estocada con giro y desvanecerse con estocada (then:)
+    stat-multipliers: {speed: 1.15}
+    bossbar-color: WHITE
+    bossbar-title: "&3Caballero espectral &7(sin descanso)"
+    dialogue: "&3«Mi juramento &bno termina contigo.»"
+    particle: SOUL
+
+triggers:
+  SPAWN:
+    - {type: SOUND, sound: BLOCK_BELL_USE, volume: 2, pitch: 0.5}
+  DEATH:
+    - {type: SOUND, sound: ENTITY_ALLAY_DEATH, volume: 2, pitch: 0.5}
+    - {type: PARTICLE, particle: SOUL, count: 60}
+
+loot:
+  - {type: ITEM, reference: DIAMOND, amount-min: 3, amount-max: 6, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: TOTEM_OF_UNDYING, amount-min: 1, amount-max: 1, chance: 15, scope: PER_PLAYER}
+  - {type: EXPERIENCE, amount-min: 350, amount-max: 500, chance: 100, scope: PER_PLAYER}
+  - type: COMMAND
+    reference: 'minecraft:give {player} enchanted_book[stored_enchantments={"minecraft:sharpness":4}]'
+    chance: 25
+    scope: PER_PLAYER
+
+bossbar:
+  enabled: true
+  color: BLUE
+  style: NOTCHED_10
+  title: "&3Caballero espectral"
+
+dialogues:
+  - {trigger: SPAWN, text: "&3«En guardia. &bLlevo siglos esperando un duelo.»"}
+  - {trigger: SPAWN, text: "&3«¿Quién vive? &bYo ya no.»"}
+  - {trigger: DEATH, text: "&3«Relevo... &bconcedido.»"}
+
+spawn-rules:
+  natural-spawn: false

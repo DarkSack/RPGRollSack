@@ -1,0 +1,11 @@
+id: collector_sniffer_egg
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:sniffer_egg
+    amount: 1
+max-uses: 1
+rarity: rare
+price:
+  base: 500
+  min: 250
+  max: 694

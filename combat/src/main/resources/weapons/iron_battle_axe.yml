@@ -4,8 +4,13 @@ display-name: "Hacha de batalla de hierro"
 family: battle_axe
 item:
   material: IRON_AXE
+  model: rpgroll_combat:iron_battle_axe
   damage: 9
   speed: 1
+  # En la mesa de crafteo; el espacio es un hueco.
+  craft:
+    shape: ["III", "ISI", " S "]
+    keys: {I: IRON_INGOT, S: STICK}
 
 translations:
   en:

@@ -1,0 +1,7 @@
+# Cuerpo de traders/void_trader.yml. Aquí solo cuenta el aspecto: ver _reference_full.yml.
+id: mercader_vacio
+base-entity-type: VILLAGER
+display-name: "&5Mercader del vacío"
+model:
+  scale: 1.0
+  model-engine-id: rpgroll_mercader_vacio

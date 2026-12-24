@@ -1,0 +1,11 @@
+id: wandering_peddler_cherry
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:cherry_sapling
+    amount: 16
+max-uses: 4
+rarity: common
+price:
+  base: 72
+  min: 44
+  max: 144

@@ -1,6 +1,7 @@
 package com.sack.rpgroll.chat.role;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.chat.DefinitionFiles;
+import com.sack.rpgroll.common.content.ContentLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -32,7 +33,7 @@ public class ChatRoleDefinitionWriter {
             if (!folder.exists()) {
                 folder.mkdirs();
             }
-            YamlSaver.save(config, new File(folder, role.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, role.id()));
         } catch (IOException e) {
             logger.warning("✘ Error guardando rol '" + role.id() + "': " + e.getMessage());
         }

@@ -1,6 +1,7 @@
 # Veloz: corre un cuarto más.
 id: swift
 name: "&bVeloz"
+ai-profile: assassin
 weight: 10
 exclude-entities: [SLIME, MAGMA_CUBE, GHAST, SHULKER]
 multipliers:

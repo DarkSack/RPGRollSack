@@ -59,7 +59,7 @@ class ContractSettingsTest {
         assertEquals(2, s.rerollsPerDay());
         assertNull(s.rerollCurrency());
         assertEquals(60, s.weights().get("common"));
-        assertEquals(List.of("campo", "mina"), List.copyOf(s.boards().keySet()));
+        assertEquals(List.of("campo", "mina", "cocina", "caza"), List.copyOf(s.boards().keySet()));
         ContractDef wheat = s.contract("cosecha_trigo_32").orElseThrow();
         assertEquals("traders_cosecha_trigo_32", wheat.questId());
         assertEquals(new Goal("HARVEST_CROP", Map.of("crop", "WHEAT"), null, 32), wheat.goal());

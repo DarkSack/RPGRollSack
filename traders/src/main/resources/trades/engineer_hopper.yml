@@ -1,0 +1,11 @@
+id: engineer_hopper
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:hopper
+    amount: 4
+max-uses: 4
+rarity: common
+price:
+  base: 198
+  min: 121
+  max: 396

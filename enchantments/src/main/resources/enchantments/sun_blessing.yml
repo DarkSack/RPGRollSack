@@ -1,0 +1,25 @@
+# Bendición solar: de día y al aire libre te curas poco a poco.
+id: sun_blessing
+display-name: "&eBendición solar"
+rarity: EPIC
+max-level: 3
+
+description:
+  - "&7De día, con luz: cura {level * 0.25} por segundo"
+
+categories:
+  - HELMET
+  - CHESTPLATE
+
+trigger:
+  - PASSIVE
+
+conditions:
+  - "time == DAY"
+  - "dimension == NORMAL"
+  - "weather == CLEAR"
+  - "player.light >= 14"
+
+effects:
+  - type: HEAL
+    amount: "{level} * 0.25"

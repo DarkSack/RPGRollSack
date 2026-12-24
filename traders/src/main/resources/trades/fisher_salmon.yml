@@ -1,0 +1,11 @@
+id: fisher_salmon
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:salmon
+    amount: 16
+max-uses: 4
+rarity: common
+price:
+  base: 24
+  min: 12
+  max: 33

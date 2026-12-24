@@ -19,10 +19,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 
 /**
  * Editor de un {@link EffectDefinition}: nombre, descripción, y su lista de
@@ -34,27 +31,32 @@ import java.util.Map;
  */
 public class EffectEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 54;
+    static final String ID = "effect";
+    static final int SIZE = 54;
 
-    private static final int DISPLAY_NAME_SLOT = 10;
-    private static final int DESCRIPTION_SLOT = 11;
-    private static final int TEST_SLOT = 13;
+    static final int DISPLAY_NAME_SLOT = 10;
+    static final int DESCRIPTION_SLOT = 11;
+    static final int TEST_SLOT = 13;
 
-    private static final int STEPS_START_SLOT = 18;
-    private static final int STEPS_MAX = 18;
-    private static final int ADD_STEP_SLOT = 40;
-    private static final int BACK_SLOT = 49;
+    static final int STEPS_START_SLOT = 18;
+    static final int STEPS_PER_PAGE = 18;
+    static final int PREV_SLOT = 38;
+    static final int ADD_STEP_SLOT = 40;
+    static final int NEXT_SLOT = 42;
+    static final int BACK_SLOT = 49;
 
     private final EffectManager manager;
     private final EffectEngine engine;
     private final ChatPromptManager chatPromptManager;
     private final LangManager langManager;
     private final Runnable onBack;
+    private final Pages<EffectStep> steps = new Pages<>(STEPS_PER_PAGE);
     private EffectDefinition current;
 
     public EffectEditorGUI(Player player, EffectDefinition effect, EffectManager manager, EffectEngine engine,
             ChatPromptManager chatPromptManager, LangManager langManager, Runnable onBack) {
-        super(player, langManager.component("editor.title", "id", effect.id(), "name", effect.displayName()), SIZE);
+        super(player, FxMenus.title(ID, langManager.component("editor.title", "id", effect.id(),
+                "name", ChatFormats.plain(effect.displayName()))), SIZE);
         this.current = effect;
         this.manager = manager;
         this.engine = engine;
@@ -72,49 +74,54 @@ public class EffectEditorGUI extends InventoryGUI {
     @Override
     public void build() {
 
+        steps.show(current.steps());
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, FxMenus.filler());
         }
 
-        for (int slot = 45; slot < SIZE; slot++) {
-            setItem(slot, new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE)
-                    .setName(Component.text(" ", NamedTextColor.GRAY)).build());
-        }
-
-        setItem(DISPLAY_NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(DISPLAY_NAME_SLOT, FxMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(langManager.component("editor.name_item", "name", current.displayName()))
                 .setLore(langManager.component("editor.name_lore_hint"))
-                .build());
+                .build()));
 
         // BOOK y no WRITTEN_BOOK: el libro escrito añade su propio «Original» al tooltip.
-        setItem(DESCRIPTION_SLOT, new ItemBuilder(Material.BOOK)
+        setItem(DESCRIPTION_SLOT, FxMenus.button(new ItemBuilder(Material.BOOK)
                 .setName(langManager.component("editor.description_item"))
-                .setLore(ItemBuilder.toLoreLines(current.description().isBlank()
+                .setLore(ItemBuilder.toLoreLines((current.description().isBlank()
                         ? langManager.raw("editor.description_empty")
-                        : "&7" + String.join("\n&7", EffectBrowserGUI.wrap(current.description(), 38))))
-                .build());
+                        : "&7" + String.join("\n&7", EffectBrowserGUI.wrap(current.description(), 38)))
+                        + "\n" + langManager.raw("editor.clear_hint")))
+                .build()));
 
-        setItem(TEST_SLOT, new ItemBuilder(Material.NETHER_STAR)
+        setItem(TEST_SLOT, FxMenus.button(new ItemBuilder(Material.NETHER_STAR)
                 .setName(langManager.component("editor.test_item"))
                 .setLore(langManager.component("editor.item_lore_steps", "count", current.steps().size()))
-                .build());
+                .build()));
 
-        List<EffectStep> steps = current.steps();
+        List<EffectStep> visible = steps.visible();
 
-        for (int i = 0; i < steps.size() && i < STEPS_MAX; i++) {
-            setItem(STEPS_START_SLOT + i, stepItem(steps.get(i), i));
+        for (int i = 0; i < visible.size(); i++) {
+            setItem(STEPS_START_SLOT + i, stepItem(visible.get(i), steps.first() + i));
         }
 
-        setItem(ADD_STEP_SLOT, new ItemBuilder(Material.EMERALD)
+        if (steps.hasPrevious()) {
+            setItem(PREV_SLOT, FxMenus.arrow(langManager, false));
+        }
+
+        if (steps.hasNext()) {
+            setItem(NEXT_SLOT, FxMenus.arrow(langManager, true));
+        }
+
+        setItem(ADD_STEP_SLOT, FxMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(langManager.component("editor.add_step_item"))
                 .setLore(langManager.component("editor.add_step_lore_syntax"),
                         langManager.component("editor.add_step_lore_example_particle"),
                         langManager.component("editor.add_step_lore_example_sound"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(langManager.raw("editor.back_button")));
+        setItem(BACK_SLOT, FxMenus.button(ItemBuilder.createCancelButton(langManager.raw("editor.back_button"))));
     }
 
     private org.bukkit.inventory.ItemStack stepItem(EffectStep step, int index) {
@@ -160,7 +167,9 @@ public class EffectEditorGUI extends InventoryGUI {
         }
 
         if (slot == DESCRIPTION_SLOT) {
-            promptDescription();
+            MenuPrompts.askOrClear(event, chatPromptManager, "editor.description_prompt",
+                    value -> replace(new EffectDefinition(current.id(), current.displayName(), value, current.steps(),
+                            current.icon())));
             return;
         }
 
@@ -171,10 +180,22 @@ public class EffectEditorGUI extends InventoryGUI {
         }
 
         int stepIndex = slot - STEPS_START_SLOT;
-        if (stepIndex >= 0 && stepIndex < current.steps().size() && stepIndex < STEPS_MAX) {
+        if (stepIndex >= 0 && stepIndex < steps.visible().size()) {
             if (event.isShiftClick()) {
-                removeStep(stepIndex);
+                removeStep(steps.first() + stepIndex);
             }
+            return;
+        }
+
+        if (slot == PREV_SLOT) {
+            steps.previous();
+            build();
+            return;
+        }
+
+        if (slot == NEXT_SLOT) {
+            steps.next();
+            build();
             return;
         }
 
@@ -194,68 +215,23 @@ public class EffectEditorGUI extends InventoryGUI {
                         current.icon())));
     }
 
-    private void promptDescription() {
-        chatPromptManager.prompt(player, langManager.raw("editor.description_prompt"),
-                value -> replace(new EffectDefinition(current.id(), current.displayName(), value, current.steps(),
-                        current.icon())));
-    }
-
     private void removeStep(int index) {
-        List<EffectStep> steps = new ArrayList<>(current.steps());
-        steps.remove(index);
-        replace(new EffectDefinition(current.id(), current.displayName(), current.description(), steps,
+        List<EffectStep> left = new ArrayList<>(current.steps());
+        left.remove(index);
+        replace(new EffectDefinition(current.id(), current.displayName(), current.description(), left,
                 current.icon()));
     }
 
     private void promptAddStep() {
-        chatPromptManager.prompt(player,
-                langManager.raw("editor.add_step_prompt"),
-                value -> {
+        chatPromptManager.prompt(player, langManager.raw("editor.add_step_prompt"),
+                value -> ChatFormats.read(player, langManager, value, ChatFormats::step, this::addStep));
+    }
 
-                    String[] parts = value.trim().split("\\s+", 3);
-
-                    if (parts.length < 2) {
-                        langManager.send(player, "editor.add_step_invalid_format");
-                        return;
-                    }
-
-                    EffectStepType type;
-
-                    try {
-                        type = EffectStepType.valueOf(parts[0].trim().toUpperCase(Locale.ROOT));
-                    } catch (IllegalArgumentException e) {
-                        langManager.send(player, "editor.add_step_invalid_type", "type", parts[0]);
-                        return;
-                    }
-
-                    int delay;
-
-                    try {
-                        delay = Integer.parseInt(parts[1].trim());
-                    } catch (NumberFormatException e) {
-                        langManager.send(player, "editor.add_step_invalid_delay", "delay", parts[1]);
-                        return;
-                    }
-
-                    Map<String, String> params = new LinkedHashMap<>();
-
-                    if (parts.length == 3) {
-                        for (String pair : parts[2].split(",")) {
-
-                            String[] kv = pair.split("=", 2);
-
-                            if (kv.length == 2) {
-                                params.put(kv[0].trim(), kv[1].trim());
-                            }
-                        }
-                    }
-
-                    List<EffectStep> steps = new ArrayList<>(current.steps());
-                    steps.add(new EffectStep(type, delay, params));
-
-                    replace(new EffectDefinition(current.id(), current.displayName(), current.description(), steps,
+    private void addStep(EffectStep step) {
+        List<EffectStep> more = new ArrayList<>(current.steps());
+        more.add(step);
+        replace(new EffectDefinition(current.id(), current.displayName(), current.description(), more,
                 current.icon()));
-                });
     }
 
 }

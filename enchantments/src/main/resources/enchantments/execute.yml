@@ -1,0 +1,29 @@
+# Ejecución: más daño a quien ya está malherido.
+id: execute
+display-name: "&cEjecución"
+rarity: EPIC
+max-level: 5
+
+description:
+  - "&7+{level * 10}% de daño a objetivos"
+  - "&7con menos del 30% de vida"
+
+categories:
+  - SWORD
+  - AXE
+  - MACE
+  - SPEAR
+
+trigger:
+  - PLAYER_ATTACK
+
+conditions:
+  - "target.healthpercent < 30"
+
+effects:
+  - type: DAMAGE_BONUS
+    amount: 0
+    multiplier: "1 + {level} * 0.1"
+  - type: PARTICLE
+    particle: "ENCHANTED_HIT"
+    count: 12

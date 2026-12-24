@@ -38,50 +38,69 @@ weaknesses:
     extra-damage-percent: 50
 
 ai:
+  profile: juggernaut
   goals: [ "ATTACK_PLAYERS" ]
   aggro-range: 24
   flee-health-percent: 0
   move-speed: 0.9
 
-skills:
-  - id: ember_wave
-    display-name: "Onda de Brasas"
-    trigger: PERIODIC
-    cooldown: 12s
-    chance: 50
-    actions:
-      - type: PARTICLE
-        particle: FLAME
-        count: "40"
-      - type: DAMAGE
-        amount: "6"
-      - type: SOUND
-        sound: ENTITY_BLAZE_SHOOT
-        volume: "1.0"
-        pitch: "0.8"
+# Los dos golpes se ven venir: la forma sale en el suelo y pega a quien siga dentro. El daño va por el de la fase (x1.4), así
+# que los de enraged escriben menos para quitar lo mismo que siempre: 6 la onda y 10 la nova.
+attacks:
+  every: 6s
+  list:
+    ember_wave:
+      weight: 10
+      cooldown: 12s
+      range: 0-8
+      shape: CIRCLE
+      size: 6
+      warn: 1.2s
+      particle: FLAME
+      sound: entity.blaze.ambient
+      hit:
+        - {type: DAMAGE, amount: 6}
+      end:
+        - {type: PARTICLE, particle: FLAME, count: 40}
+        - {type: SOUND, sound: ENTITY_BLAZE_SHOOT, volume: 1.0, pitch: 0.8}
+    ember_surge:        # la onda, ya enfurecido
+      weight: 0
+      cooldown: 12s
+      range: 0-8
+      shape: CIRCLE
+      size: 6
+      warn: 1.2s
+      particle: FLAME
+      sound: entity.blaze.ambient
+      hit:
+        - {type: DAMAGE, amount: 4.3}
+      end:
+        - {type: PARTICLE, particle: FLAME, count: 40}
+        - {type: SOUND, sound: ENTITY_BLAZE_SHOOT, volume: 1.0, pitch: 0.8}
+    ash_nova:           # hueco seguro pegado a él
+      weight: 0
+      cooldown: 15s
+      range: 0-10
+      shape: RING
+      size: 8
+      inner: 2.5
+      warn: 1.5s
+      particle: LAVA
+      sound: entity.ravager.roar
+      hit:
+        - {type: DAMAGE, amount: 7.15}
+        - {type: PUSH, strength: 1.8}
+      end:
+        - {type: PARTICLE, particle: LAVA, count: 60}
 
-# La fase "enraged" suma esta skill a las activas — desde ese momento
-# también rueda en cada chequeo PERIODIC, junto con ember_wave.
+# La fase "enraged" cambia la onda por la suya y suma la nova.
 phases:
   - id: enraged
     health-threshold-percent: 50
     stat-multipliers:
       damage: 1.4
       speed: 1.2
-    skills:
-      - id: ash_nova
-        display-name: "Nova de Ceniza"
-        trigger: PERIODIC
-        cooldown: 15s
-        chance: 70
-        actions:
-          - type: PARTICLE
-            particle: LAVA
-            count: "60"
-          - type: DAMAGE
-            amount: "10"
-          - type: PUSH
-            strength: "1.8"
+    attacks: {every: 5s, ember_wave: 0, ember_surge: 10, ash_nova: 14}
     bossbar-color: RED
     bossbar-title: "&4&lColoso de Ceniza &7[Enfurecido]"
     dialogue: "&c\"¡Arderán junto con este bosque!\""

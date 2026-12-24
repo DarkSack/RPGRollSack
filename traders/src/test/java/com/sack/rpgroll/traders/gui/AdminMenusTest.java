@@ -11,6 +11,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -19,6 +20,7 @@ import com.sack.rpgroll.traders.model.Direction;
 import com.sack.rpgroll.traders.model.TradeDef;
 import com.sack.rpgroll.traders.model.TraderDef;
 import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -93,7 +95,7 @@ class AdminMenusTest {
     void theListShowsEveryoneAndOpensThem() {
         screen.services.editor().enable("farmer", false);
         screen.open(() -> new AdminMenu(screen.player, screen.services, 0));
-        assertEquals(6, listed());
+        assertEquals(screen.shop.registry.all().size(), listed());
         assertShows(screen.at(slotOf("[id, farmer]")), "editor.switched_off");
         assertShows(screen.at(slotOf("[id, blacksmith]")), "editor.switched_on");
         screen.click(slotOf("[id, farmer]"));
@@ -178,10 +180,12 @@ class AdminMenusTest {
         assertInstanceOf(AdminTradesMenu.class, screen.current());
         assertEquals(5, listed(), "el suyo y los de la rotación");
         screen.click(AdminTradesMenu.ADD);
-        assertEquals(20 - 5, listed());
+        assertEquals(PagedMenu.PAGE, listed(), "hay para más de una página");
+        assertTrue(screen.shown.values().stream().noneMatch(s -> s.contains("[id, farmer_wheat]")));
         screen.click(slotOf("[id, blacksmith_pickaxe]"));
         assertEquals(List.of("farmer_wheat", "blacksmith_pickaxe"), trader("farmer").tradeIds());
-        assertEquals(20 - 6, listed(), "se queda para añadir más");
+        assertInstanceOf(AdminTradesMenu.class, screen.current(), "se queda para añadir más");
+        assertTrue(screen.shown.values().stream().noneMatch(s -> s.contains("[id, blacksmith_pickaxe]")));
         screen.click(AdminTradesMenu.ADD);
         screen.click(slotOf("[id, blacksmith_pickaxe]"));
         assertInstanceOf(AdminTradeMenu.class, screen.current());
@@ -227,6 +231,14 @@ class AdminMenusTest {
         screen.bag[0] = Stacks.renamed(Material.STONE, 1);
         screen.click(AdminTradeMenu.COSTS);
         verify(screen.lang).send(screen.player, "editor.unknown_item");
+        assertEquals("minecraft:bread", trade("cave_goblin_iron").costs().getFirst().ref().toString());
+
+        // Un libro con dos encantamientos o una caja con cosas dentro: sin nombre ni marca, pero no saldría igual.
+        ItemStack full = Stacks.plain(Material.SHULKER_BOX, 1);
+        when(full.isSimilar(any())).thenReturn(false);
+        screen.bag[0] = full;
+        screen.click(AdminTradeMenu.COSTS);
+        verify(screen.lang, times(2)).send(screen.player, "editor.unknown_item");
         assertEquals("minecraft:bread", trade("cave_goblin_iron").costs().getFirst().ref().toString());
 
         screen.bag[0] = null;

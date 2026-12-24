@@ -20,11 +20,11 @@ import java.util.List;
 
 public class MobModifiersEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int MODIFIERS_START = 0;
-    private static final int MODIFIERS_MAX = 36;
-    private static final int ADD_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "mobs";
+    static final int SIZE = 45;
+    static final int LIST_SLOTS = 36;
+    static final int ADD_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final SeasonManager seasonManager;
     private final ChatPromptManager chatPromptManager;
@@ -33,7 +33,9 @@ public class MobModifiersEditorGUI extends InventoryGUI {
 
     public MobModifiersEditorGUI(Player player, Season season, SeasonManager seasonManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, chatPromptManager.lang().component("gui.mob_modifiers_editor.title", "id", season.displayName()), SIZE);
+        super(player, SeasonsMenus.title(ID,
+                chatPromptManager.lang().component("gui.mob_modifiers_editor.title",
+                        "id", ChatFormats.plain(season.displayName()))), SIZE);
         this.current = season;
         this.seasonManager = seasonManager;
         this.chatPromptManager = chatPromptManager;
@@ -56,18 +58,18 @@ public class MobModifiersEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, SeasonsMenus.filler());
         }
 
         LangManager lang = chatPromptManager.lang();
 
         List<SeasonMobModifier> modifiers = current.mobModifiers();
 
-        for (int i = 0; i < modifiers.size() && i < MODIFIERS_MAX; i++) {
+        for (int i = 0; i < modifiers.size() && i < LIST_SLOTS; i++) {
 
             SeasonMobModifier modifier = modifiers.get(i);
 
-            setItem(MODIFIERS_START + i, new ItemBuilder(Material.ZOMBIE_HEAD)
+            setItem(i, new ItemBuilder(Material.ZOMBIE_HEAD)
                     .setName(Component.text(modifier.mobId(), NamedTextColor.GREEN))
                     .setLore(lang.component("gui.mob_modifiers_editor.chance_label", "percent",
                             Math.round(modifier.extraSpawnChance() * 100)),
@@ -75,12 +77,12 @@ public class MobModifiersEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, SeasonsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.mob_modifiers_editor.add"))
                 .setLore(lang.component("gui.mob_modifiers_editor.add_lore"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, SeasonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override
@@ -89,7 +91,7 @@ public class MobModifiersEditorGUI extends InventoryGUI {
         event.setCancelled(true);
         int slot = event.getSlot();
 
-        if (slot < current.mobModifiers().size() && slot < MODIFIERS_MAX) {
+        if (slot < current.mobModifiers().size() && slot < LIST_SLOTS) {
             if (event.isShiftClick()) {
                 List<SeasonMobModifier> modifiers = new ArrayList<>(current.mobModifiers());
                 modifiers.remove(slot);
@@ -99,28 +101,13 @@ public class MobModifiersEditorGUI extends InventoryGUI {
         }
 
         if (slot == ADD_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.mob_modifiers_editor.prompt_add"), value -> {
-
-                String[] parts = value.trim().split("\\s+");
-
-                if (parts.length < 2) {
-                    chatPromptManager.lang().send(player, "gui.common.invalid_format");
-                    return;
-                }
-
-                double chance;
-
-                try {
-                    chance = Double.parseDouble(parts[1]);
-                } catch (NumberFormatException e) {
-                    chatPromptManager.lang().send(player, "gui.mob_modifiers_editor.invalid_chance", "value", parts[1]);
-                    return;
-                }
-
-                List<SeasonMobModifier> modifiers = new ArrayList<>(current.mobModifiers());
-                modifiers.add(new SeasonMobModifier(parts[0], chance));
-                replace(modifiers);
-            });
+            LangManager lang = chatPromptManager.lang();
+            chatPromptManager.prompt(player, lang.raw("gui.mob_modifiers_editor.prompt_add"),
+                    value -> ChatFormats.read(player, lang, value, ChatFormats::mobModifier, added -> {
+                        List<SeasonMobModifier> modifiers = new ArrayList<>(current.mobModifiers());
+                        modifiers.add(added);
+                        replace(modifiers);
+                    }));
             return;
         }
 

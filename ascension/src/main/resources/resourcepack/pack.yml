@@ -1,0 +1,8 @@
+# Fondos de los menús de RPGRoll-Ascension, generados con tools/ascension/menus.py.
+id: rpgroll-ascension
+name: rpgroll-ascension
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_ascension
+priority: 25
+description: 'Menús de RPGRoll-Ascension'

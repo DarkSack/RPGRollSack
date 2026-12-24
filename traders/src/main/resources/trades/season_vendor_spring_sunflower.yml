@@ -1,0 +1,13 @@
+id: season_vendor_spring_sunflower
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:sunflower
+    amount: 16
+max-uses: 4
+rarity: common
+kind: UNLOCKABLE
+requires: { season: spring }
+price:
+  base: 43
+  min: 26
+  max: 86

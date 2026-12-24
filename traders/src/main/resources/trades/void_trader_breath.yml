@@ -1,0 +1,10 @@
+id: void_trader_breath
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:dragon_breath
+    amount: 4
+result:
+  - item: "traders:moneda_vacio"
+    amount: 1
+max-uses: 10
+rarity: common

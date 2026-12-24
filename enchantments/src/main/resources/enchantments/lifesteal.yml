@@ -1,7 +1,11 @@
+# Robo de vida: cura una cantidad fija por golpe.
 id: lifesteal
 display-name: "&cLifesteal"
 rarity: LEGENDARY
-max-level: 5
+max-level: 10
+
+description:
+  - "&7Cura {level * 0.5 + 0.5} de vida por golpe"
 
 categories:
   - WEAPON
@@ -12,21 +16,9 @@ conflicts:
 trigger:
   - PLAYER_ATTACK
 
-levels:
-  1:
-    amount: 1
-  2:
-    amount: 2
-  3:
-    amount: 3
-  4:
-    amount: 4
-  5:
-    amount: 5
-
 effects:
   - type: HEAL
-    amount: "{amount}"
+    amount: "{level} * 0.5 + 0.5"
   - type: PARTICLE
-    particle: HEART
+    particle: "HEART"
     count: 6

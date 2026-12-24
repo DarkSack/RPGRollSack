@@ -1,0 +1,13 @@
+# Volador (blaze, ghast, fantasma): el juego lo mueve; esto elige a quién ataca y le hace apartarse de las flechas.
+# Cada número está explicado en brute.yml.
+id: flyer
+style: CHARGE
+target:
+  damage: 1.5
+  weak: 0.5
+  healing: 0.5
+move:
+  dodge: 3.5s
+group:
+  alert: 0
+  protect: false

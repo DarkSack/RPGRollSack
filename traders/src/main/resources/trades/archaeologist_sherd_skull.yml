@@ -1,0 +1,11 @@
+id: archaeologist_sherd_skull
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:skull_pottery_sherd
+    amount: 1
+max-uses: 2
+rarity: uncommon
+price:
+  base: 40
+  min: 20
+  max: 56

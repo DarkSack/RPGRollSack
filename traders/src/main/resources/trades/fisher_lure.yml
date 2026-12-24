@@ -1,0 +1,11 @@
+id: fisher_lure
+direction: SELL_TO_PLAYER
+result:
+  - item: "book:lure/3"
+    amount: 1
+max-uses: 1
+rarity: rare
+price:
+  base: 540
+  min: 330
+  max: 1080

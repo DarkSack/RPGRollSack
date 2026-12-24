@@ -1,0 +1,11 @@
+id: engineer_quartz
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:quartz
+    amount: 32
+max-uses: 4
+rarity: common
+price:
+  base: 46
+  min: 23
+  max: 64

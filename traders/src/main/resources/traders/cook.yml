@@ -1,0 +1,25 @@
+id: cook
+display-name: "&6Cocinera de la olla honda"
+icon: minecraft:pumpkin_pie
+category: oficio
+level: 1
+dialogue:
+  greet: ["&7Siéntate, {player}, que se enfría.", "&7Quien viaja con hambre viaja mal. ¿Qué te pongo?"]
+stock:
+  scope: PLAYER
+  restock: { every: 1d }
+trades: [cook_beef, cook_pumpkin_pie, cook_golden_carrot, cook_apple, cook_egg, cook_pumpkin]
+board: cocina
+talk:
+  - ask: "¿Qué hay en la olla?"
+    say: ["&7Hoy, lo de ayer. Mañana, sorpresa.", "&7Si te lo digo, no repites."]
+  - ask: "¿Qué te falta en la despensa?"
+    say: ["&7Manzanas, huevos y calabazas. Y manos: mira el tablero de la cocina."]
+  - ask: "¿Vives en esta aldea?"
+    say: ["&7Voy de aldea en aldea. Donde huele a pan quemado, hago falta."]
+body: "skin:cocinera"
+fallback-body: "villager:butcher"
+spawn:
+  type: STRUCTURE
+  structures: [village_plains, village_desert, village_savanna, village_snowy, village_taiga]
+  rarity: common

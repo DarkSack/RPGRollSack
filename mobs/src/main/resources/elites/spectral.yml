@@ -1,6 +1,7 @@
 # Espectral: las flechas le hacen la mitad y, al recibir un golpe, a veces se desvanece un momento.
 id: spectral
 name: "&fEspectral"
+ai-profile: assassin
 weight: 10
 # La invisibilidad no esconde un modelo 3D.
 no-model: true

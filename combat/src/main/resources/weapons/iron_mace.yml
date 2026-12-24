@@ -4,8 +4,14 @@ display-name: "Maza de hierro"
 family: mace
 item:
   material: MACE
+  model: rpgroll_combat:iron_mace
   damage: 8
   speed: 1.1
+  # En la mesa de crafteo; el espacio es un hueco.
+  # Pide el núcleo pesado de la maza del juego porque conserva su golpe en caída.
+  craft:
+    shape: ["NCN", " I ", " S "]
+    keys: {I: IRON_INGOT, N: IRON_NUGGET, S: STICK, C: HEAVY_CORE}
 
 translations:
   en:

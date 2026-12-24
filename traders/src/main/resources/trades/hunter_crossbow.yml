@@ -1,0 +1,11 @@
+id: hunter_crossbow
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:crossbow
+    amount: 1
+max-uses: 4
+rarity: common
+price:
+  base: 32
+  min: 19.2
+  max: 63

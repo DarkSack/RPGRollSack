@@ -1,0 +1,11 @@
+id: engineer_redstone
+direction: BUY_FROM_PLAYER
+costs:
+  - item: minecraft:redstone
+    amount: 32
+max-uses: 4
+rarity: common
+price:
+  base: 23
+  min: 11.5
+  max: 32

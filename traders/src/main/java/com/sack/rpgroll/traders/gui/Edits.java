@@ -1,5 +1,6 @@
 package com.sack.rpgroll.traders.gui;
 
+import com.sack.rpgroll.common.menu.PaymentItems;
 import com.sack.rpgroll.traders.item.ItemMatcher;
 import com.sack.rpgroll.traders.registry.ContentEditor.Folder;
 import net.kyori.adventure.text.Component;
@@ -55,7 +56,9 @@ final class Edits {
     /** Lo que lleva en la mano, como se escribe en un intercambio; vacío si Traders no sabe leerlo, y se lo dice. */
     static Optional<Map<String, Object>> held(TradersServices s, Player player) {
         ItemStack hand = player.getInventory().getItemInMainHand();
-        Optional<Map<String, Object>> entry = ItemMatcher.ref(hand).filter(ref -> s.items().create(ref, 1).isPresent())
+        // Lo de vanilla tiene que salir igual: un libro con dos encantamientos o una caja llena saldrían vacíos.
+        Optional<Map<String, Object>> entry = ItemMatcher.ref(hand).filter(ref -> s.items().create(ref, 1)
+                        .filter(made -> !PaymentItems.isPlain(hand) || hand.isSimilar(made)).isPresent())
                 .map(ref -> {
                     Map<String, Object> m = new LinkedHashMap<>();
                     m.put("item", ref.toString());

@@ -11,5 +11,6 @@ move:
   retreat-speed: 1.25
   rest: 1.5s
   patience: 4s
+  dodge: 5s
 group:
   alert: 0

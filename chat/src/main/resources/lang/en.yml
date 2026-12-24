@@ -10,6 +10,8 @@ gui:
   back: "Back"
   close: "Close"
   none: "(none)"
+  clear_hint: "Right-click to clear"
+  invalid_value: "&cInvalid value: {value}"
 
 channel:
   no_active: "You don't have an active channel — use /channel join <channel>."
@@ -54,7 +56,7 @@ channel:
   label_sound: "Sound: {value}"
   lore_scope_next: "Click to move to the next one"
   lore_distance: "Click: +10 · Right-click: -10"
-  lore_permission_hint: "Click to type a new one (empty = no permission)"
+  lore_permission_hint: "Click to type a new one"
   lore_cooldown: "Click: +1000ms · Right-click: -1000ms"
   lore_text_format_toggle: "Click to toggle Legacy/MiniMessage"
   lore_sound_new: "Click to type a new Sound"
@@ -70,11 +72,11 @@ channel:
   toggle_lore: "Click to toggle"
   prompt_name: "Type the channel's new name:"
   prompt_icon: "Type the Material name (e.g. PAPER):"
-  prompt_color: "Type the color name (e.g. GOLD):"
-  prompt_view_permission: "Type the permission to VIEW the channel (empty = none):"
-  prompt_speak_permission: "Type the permission to SPEAK in the channel (empty = none):"
-  prompt_format: "Type the new format (tokens: {player} {message} {channel} {world} {role_prefix} {role_suffix} {context_prefix}):"
-  prompt_sound: "Type the Sound name (empty = none):"
+  prompt_color: "Type the color name or code (e.g. GOLD or #FFAA00):"
+  prompt_view_permission: "Type the permission to VIEW the channel:"
+  prompt_speak_permission: "Type the permission to SPEAK in the channel:"
+  prompt_format: "Type the new format, always with {message} (tokens: {player} {message} {channel} {world} {role_prefix} {role_suffix} {context_prefix}):"
+  prompt_sound: "Type the Sound name:"
 
 antispam:
   on_cooldown: "Wait a moment before speaking in this channel again."
@@ -153,11 +155,11 @@ language:
   label_obfuscation: "Obfuscation character: {value}"
   lore_obfuscation_hint: "Used for those who DON'T know the language"
   label_races: "Default races: {value}"
-  lore_races_hint: "Empty = everyone knows it (universal language)"
+  lore_races_hint: "No races = everyone knows it (universal language)"
   lore_races_prompt: "Click to type the comma-separated list"
   prompt_name: "Type the language's new name:"
   prompt_obfuscation: "Type a single character for obfuscation (e.g. ?):"
-  prompt_races: "Type the races separated by commas (empty = universal):"
+  prompt_races: "Type the races separated by commas:"
 
 role:
   browser_title: "&6RPGRoll Chat Roles"
@@ -173,12 +175,12 @@ role:
   label_icon: "Icon: {value}"
   label_priority: "Priority: {value}"
   label_permission: "Permission: {value}"
-  lore_permission_hint: "Click to type a new one (empty = everyone)"
+  lore_permission_hint: "Click to type a new one (no permission = everyone)"
   prompt_prefix: "Type the new prefix (you can use & for colors):"
   prompt_suffix: "Type the new suffix (you can use & for colors):"
-  prompt_color: "Type the color name (e.g. GOLD):"
+  prompt_color: "Type the color name or code (e.g. GOLD or #FFAA00):"
   prompt_icon: "Type the Material name (e.g. DIAMOND):"
-  prompt_permission: "Type the permission (empty = no restriction):"
+  prompt_permission: "Type the permission:"
 
 emote:
   usage: "Usage: /emote <name> [player]"

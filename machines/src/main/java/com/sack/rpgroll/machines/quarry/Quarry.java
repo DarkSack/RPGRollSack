@@ -109,6 +109,18 @@ public final class Quarry {
         }
     }
 
+    /** Cómo se guarda un módulo en el ítem: {@code null} si no lo tiene, 1 encendido y 0 apagado. */
+    public Byte saved(Unlock unlock) {
+        return unlocked(unlock) ? (byte) (active(unlock) ? 1 : 0) : null;
+    }
+
+    /** Lo contrario de {@link #saved}. */
+    public void restore(Unlock unlock, Byte saved) {
+        if (saved != null) {
+            unlock(unlock, saved != 0);
+        }
+    }
+
     public boolean enabled() {
         return enabled;
     }

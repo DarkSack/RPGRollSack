@@ -39,7 +39,7 @@ del paquete de recursos (`skinPatch` del maniquí), sin subir nada a internet.
     encargo especial de caza. El vendedor de temporada necesita RPGRoll-Seasons.
 11. **Instalaciones que ya existen:** los archivos nuevos se añaden solos. Los comerciantes nuevos que aparecen por el mundo empezarán a salir
     al actualizar. Hoy solo afecta a los bancos: Traders no está en ningún servidor.
-12. **Precio de venta propuesto: 15 USD / 300 MXN**, como WorldForge. Lo decides tú en la tarea 13.
+12. **Precio de venta: 9.99 USD / 199.99 MXN**, decidido por Sack el 2026-12-23.
 
 ## Global Constraints
 
@@ -314,12 +314,12 @@ pares de `campo` y `mina`.
 
 ### Task 11: Banco y cliente de la 0.9.0 (con OK de Sack)
 
-- [ ] `qa11.js`: abrir los 20, hacer cada intercambio una vez y cuadrar el dinero con el libro de Economy; cada forma de aparecer, con el silbato, el
+- [x] `qa11.js`: abrir los 20, hacer cada intercambio una vez y cuadrar el dinero con el libro de Economy; cada forma de aparecer, con el silbato, el
   evento y las cuatro estaciones; los dos tableros nuevos.
-- [ ] `/rpgtraders audit arbitrage` con todos los módulos que traen recetas instalados: cero vueltas. Aquí se ajustan los precios de Utilities.
-- [ ] Servidor con solo la Lib y Traders, y otro con Vault sin Economy: sin errores, sin avisos y sin ofertas rotas.
-- [ ] Subida de la 0.7.1 a la 0.9.0 con datos y con un comerciante de fábrica editado a mano: se respeta.
-- [ ] Cliente aparte: las 14 skins, los tres modelos y los goblins de brasas, de la grieta, de arena y de escarcha, que nunca se han visto en él.
+- [x] `/rpgtraders audit arbitrage` con todos los módulos que traen recetas instalados: cero vueltas. Aquí se ajustan los precios de Utilities.
+- [x] Servidor con solo la Lib y Traders, y otro con Vault sin Economy: sin errores, sin avisos y sin ofertas rotas.
+- [x] Subida de la 0.7.1 a la 0.9.0 con datos y con un comerciante de fábrica editado a mano: se respeta.
+- [x] Cliente aparte: las 14 skins, los tres modelos y los goblins de brasas, de la grieta, de arena y de escarcha, que nunca se han visto en él.
   El catálogo y el editor con 20. Ampliar `QA-fase9.md`.
 
 ---
@@ -333,20 +333,22 @@ pares de `campo` y `mina`.
 - Modify: ahí mismo, los registros donde ya está `structures` (`App.tsx`, `content/{nav,search,addons,integrations,pageFiles}.ts`,
   `i18n/{translated.ts,data/addonBlurbs.ts}`); en RPGRoll, `README.md`, `docs/traders/CONTINUAR.md` y versiones a `1.0.0`
 
-- [ ] **Step 1: Repasar los textos del jar** en los tres idiomas: `LangKeysTest` en verde y lectura entera de los `_reference_full.yml` y de cada
+- [x] **Step 1: Repasar los textos del jar** en los tres idiomas: `LangKeysTest` en verde y lectura entera de los `_reference_full.yml` y de cada
   comentario de configuración, comparándolos con lo que hace el código.
-- [ ] **Step 2: Escribir la página**: qué es y qué necesita, primeros pasos (poner a la herrera y abrirla), crear un comerciante y un intercambio
+- [x] **Step 2: Escribir la página**: qué es y qué necesita, primeros pasos (poner a la herrera y abrirla), crear un comerciante y un intercambio
   desde el juego y en YAML, aparición, precios y arbitraje, reputación, contratos, puestos de jugador, objetos, comandos y permisos,
   integraciones, y límites conocidos. Ahí van ItemsAdder, Oraxen y Nexo, «sin probar en el juego», y que las skins piden el paquete.
-- [ ] **Step 3: Compilar la web en local** y mirarla a 360 y 1280 px en los tres idiomas. Commit local en los dos repositorios, sin push.
+- [x] **Step 3: Compilar la web en local** y mirarla a 360 y 1280 px en los tres idiomas. Commit local en los dos repositorios, sin push.
 
 ### Task 13: Revisión final y salida (cada punto, con su OK)
 
-- [ ] Revisión de toda la rama desde la 0.7.1, corrección de lo que salga y suite entera del repositorio en verde.
-- [ ] Push de `traders` y unión a `main`, comprobando antes que es avance rápido.
-- [ ] Jar de venta, sin `-Prpgroll.dev`, desde un worktree limpio. Probarlo sin licencia (no arranca y lo explica) y con una de prueba.
-- [ ] Capturas para la ficha con el cliente aparte, en `E:\Dev\RPGRoll-Capturas\32-traders`.
-- [ ] Tienda: `traders` en `PLUGIN_ESPERADO` (`lib/jar.ts`), producto con ficha en los tres idiomas, precio que diga Sack, capturas y versión 1.0.0.
+- [x] Revisión de toda la rama desde la 0.7.1, corrección de lo que salga y suite entera del repositorio en verde.
+- [x] Push de `traders` y unión a `main`, comprobando antes que es avance rápido.
+- [x] Jar de venta, sin `-Prpgroll.dev`, desde un worktree limpio (2026-12-23, de `065abb15`). Sin licencia no arranca y lo explica.
+- [x] Probarlo con una licencia de verdad (2026-12-23): una de prueba que cubre todo (`*`), porque `traders` aún no existe en la tienda.
+- [x] Capturas para la ficha con el cliente aparte (2026-12-23): 10 en `E:\Dev\RPGRoll-Capturas\32-traders` (escenas en
+  `E:\Dev\scratchpad\traders-qa\escenas`, guiones `fotos.js`, `foto.ps1` y `menus.ps1`).
+- [x] (2026-12-23) Tienda: `traders` en `PLUGIN_ESPERADO` (`lib/jar.ts`), producto con ficha en los tres idiomas, precio que diga Sack, capturas y versión 1.0.0.
   Revisar los números de «RPGRoll Completo».
-- [ ] Publicar la documentación.
-- [ ] Producción: qué comerciantes se encienden en Sackito, copia previa, despliegue y prueba con el cliente. Con su registro en `sackito-network`.
+- [x] Publicar la documentación (2026-12-23).
+- [x] (2026-12-23) Producción: qué comerciantes se encienden en Sackito, copia previa, despliegue y prueba con el cliente. Con su registro en `sackito-network`.

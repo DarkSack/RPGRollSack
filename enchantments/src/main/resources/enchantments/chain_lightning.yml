@@ -1,0 +1,29 @@
+# Cadena de rayos: la descarga salta de un monstruo a otro y pierde fuerza en cada
+# salto. No toca animales, mascotas ni jugadores.
+id: chain_lightning
+display-name: "&eCadena de rayos"
+rarity: LEGENDARY
+max-level: 5
+
+description:
+  - "&7{8 + level * 4}% de soltar una descarga que"
+  - "&7salta a {level + 1} monstruos ({2 + level} de daño)"
+
+categories:
+  - WEAPON
+
+trigger:
+  - PLAYER_ATTACK
+
+chance: "8 + {level} * 4"
+
+effects:
+  - type: CHAIN
+    amount: "2 + {level}"
+    jumps: "{level} + 1"
+    radius: 5
+    falloff: 0.8
+  - type: SOUND
+    sound: "ENTITY_LIGHTNING_BOLT_IMPACT"
+    pitch: 1.8
+    volume: 0.5

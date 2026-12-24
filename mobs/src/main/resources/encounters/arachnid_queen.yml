@@ -1,0 +1,18 @@
+# Altar de la Reina arácnida. Todas las claves, explicadas en forest_guardian.yml.
+
+id: arachnid_queen
+mob: arachnid_queen
+icon: FERMENTED_SPIDER_EYE
+altar:
+  center: DARK_OAK_LOG
+  corners: WHITE_WOOL
+offering: {item: FERMENTED_SPIDER_EYE, amount: 4}
+biomes: [DARK_FOREST, PALE_GARDEN]
+arena:
+  radius: 18
+  min-open-height: 4
+  particle: END_ROD
+health-per-extra-player: 0.6
+player-cooldown: 30m
+min-contribution: 5
+allow-protected: false

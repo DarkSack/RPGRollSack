@@ -7,16 +7,22 @@ import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 
+import net.kyori.adventure.text.Component;
+
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class AchievementEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
-    private static final int NAME_SLOT = 10;
-    private static final int DESCRIPTION_SLOT = 16;
-    private static final int BACK_SLOT = 26;
+    static final String ID = "achievement";
+    static final int SIZE = 27;
+    static final int NAME_SLOT = 10;
+    static final int DESCRIPTION_SLOT = 16;
+    static final int BACK_SLOT = 26;
 
     private final AchievementManager manager;
     private final ChatPromptManager chatPromptManager;
@@ -26,7 +32,8 @@ public class AchievementEditorGUI extends InventoryGUI {
 
     public AchievementEditorGUI(Player player, Achievement achievement, AchievementManager manager,
             ChatPromptManager chatPromptManager, Runnable onBack, LangManager lang) {
-        super(player, lang.component("gui.achievement.editor_title", "id", Nombres.texto(achievement.displayName(), achievement.id())), SIZE);
+        super(player, AscensionMenus.title(ID, lang.component("gui.achievement.editor_title", "id",
+                Nombres.plano(achievement.displayName(), achievement.id()))), SIZE);
         this.current = achievement;
         this.manager = manager;
         this.chatPromptManager = chatPromptManager;
@@ -46,22 +53,24 @@ public class AchievementEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, AscensionMenus.filler());
         }
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(NAME_SLOT, AscensionMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(lang.component("gui.common.name_label", "name", current.displayName()))
                 .setLore(lang.component("gui.common.click_new_value"))
-                .build());
+                .build()));
 
-        setItem(DESCRIPTION_SLOT, new ItemBuilder(Material.WRITTEN_BOOK)
+        List<Component> description = new ArrayList<>(ItemBuilder.toLoreLines(current.description().isBlank()
+                ? lang.raw("gui.achievement.description_empty") : current.description()));
+        description.add(lang.component("gui.common.clear_hint"));
+
+        setItem(DESCRIPTION_SLOT, AscensionMenus.button(new ItemBuilder(Material.WRITTEN_BOOK)
                 .setName(lang.component("gui.achievement.description_label"))
-                .setLore(ItemBuilder.toLoreLines(
-                        current.description().isBlank() ? lang.raw("gui.achievement.description_empty")
-                                : current.description()))
-                .build());
+                .setLore(description)
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back_button")));
+        setItem(BACK_SLOT, AscensionMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back_button"))));
     }
 
     @Override
@@ -77,7 +86,7 @@ public class AchievementEditorGUI extends InventoryGUI {
         }
 
         if (slot == DESCRIPTION_SLOT) {
-            chatPromptManager.promptKey(player, "gui.achievement.prompt_description",
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.achievement.prompt_description",
                     value -> replace(current.withDescription(value)));
             return;
         }

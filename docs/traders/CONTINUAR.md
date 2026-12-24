@@ -14,9 +14,15 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-22. Si algo de a
 | 7, objetos, modelos y menús | 0.6.0 y 0.6.1 | Hecha, en `main` y GitHub (`236a7447`); banco y cliente bien (`docs/traders/QA-fase7.md`) |
 | 8, integraciones | 0.7.0 | Hecha, en `main` y GitHub; banco bien (`docs/traders/QA-fase8.md`), sin cliente |
 | 8, puestos de jugador | 0.7.1 | Hecha, en `main` y GitHub (`6ca7e516`); banco y cliente bien (`docs/traders/QA-fase8.md`) |
-| 9 | 0.8.0, 0.9.0 y 1.0.0 | Plan aprobado por Sack el 2026-12-22 (`docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`); 0.8.0 hecha y en GitHub (rama `traders`), sin unir a main; banco y cliente bien (`docs/traders/QA-fase9.md`) |
+| 9 | 0.8.0, 0.9.0 y 1.0.0 | Plan aprobado por Sack el 2026-12-22 (`docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`); 0.8.0 hecha, en `main` y GitHub (`4fa6bc9a`); banco y cliente bien (`docs/traders/QA-fase9.md`); 0.9.0 hecha, en `main` y GitHub (`88eda5d8`); banco y cliente bien (mismo informe); 1.0.0 hecha, en `main` y GitHub (revisión `3e5d2f76`); banco y cliente bien (mismo informe); a la venta |
 
-No hay jar de venta, ni tienda, ni docs públicas, ni despliegue en producción. La venta está prevista para la 1.0.
+**A la venta desde el 2026-12-23:** 9.99 USD / 199.99 MXN, versión 1.0.0 (`573d4443`), ficha en tres idiomas con 10 imágenes (código de la
+tienda `ec80fd1`). Documentación publicada en https://docs.sackito.online/traders (`2bfbe0b`). Desplegada en main el mismo día (`sackito-network`, `infra/vps/despliegues/2026-12-23-traders-100`). Vista allí con el cliente: cuatro
+comerciantes, sus menús y una compra. Los tres fijos están puestos en el spawn del survival. Falta
+probar una licencia que cubra solo Traders.
+
+**1.0.1, publicada en la tienda el 2026-12-23** (`148059a0`, catálogo `837de5f`): los cuatro nombres grises en blanco
+(`docs/traders/CHANGELOG.md`). En el servidor sigue la 1.0.0, con esos nombres ya cambiados a mano.
 
 ## Siguiente paso
 
@@ -26,11 +32,22 @@ La fase 8 va en dos entregas; su plan, aprobado el 2026-12-21, es
 - **0.7.0, integraciones (tareas 1 a 7):** hecha y probada en el banco, en SQLite y MariaDB.
 - **0.7.1, puestos de jugador (tareas 8 a 11):** hecha y probada en el banco, en SQLite y MariaDB, y con el cliente. Trae el puesto
   comercial, el cofre comercial y la licencia, y tres menús.
-- **Fase 9, 0.8.0 (tareas 1 a 6):** hecha el 2026-12-22 y subida a la rama `traders` de GitHub, sin unir a main; probada en el banco y en el cliente. Plan:
-  `docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`. Unirla a main pide el OK de Sack. Sigue la tarea 7, el catálogo (0.9.0).
+- **Fase 9, 0.8.0 (tareas 1 a 6):** hecha el 2026-12-22 y unida a `main` ese día; probada en el banco y en el cliente. Plan:
+  `docs/superpowers/plans/2026-12-22-traders-fase9-version-1.md`.
   La herrera se ve bien con el paquete; sin él, morada y negra. Decisión de Sack (2026-12-22): el paquete es obligatorio
-  (`distribution.required: true` en SackResourcePack; en main ya lo era desde el 2026-11-03). No se usa MineSkin. Las otras skins (tarea
-  10) se pueden dibujar.
+  (`distribution.required: true` en SackResourcePack; en main ya lo era desde el 2026-11-03). No se usa MineSkin.
+- **Fase 9, 0.9.0 (tareas 7 a 10):** los 20 comerciantes, con sus precios, dos tableros más, el silbato, la moneda del vacío, 13 skins y tres
+  modelos. Hecha el 2026-12-22 y unida a `main` ese día. Probada en el banco (SQLite) y en el cliente ese día (tarea 11): solo
+  hubo que arreglar la auditoría de arbitraje (`13fd65d1`).
+- **Fase 9, 1.0.0 (tarea 12):** hecha el 2026-12-22 y unida a `main` ese día. No cambia el código: textos repasados, página de docs en tres idiomas,
+  README y versión. Sigue la tarea 13; cada punto pide su OK.
+  Revisión de todo lo cambiado desde la 0.7.1 (2026-12-22): dos fallos corregidos con su prueba. Al comprar menos de lo pedido no se
+  decía cuánto se había hecho, y el editor guardaba vacío un libro con varios encantamientos o una caja llena. 6236 pruebas del
+  repositorio en verde antes de corregirlos, y 1049 de Traders después. Vistos los dos en el cliente el
+  2026-12-23. El jar de venta está en `E:\Dev\scratchpad\shop-structures\.rel\jar-traders100`; con licencia arranca y
+  comercia. Precio decidido por Sack: 9.99 USD / 199.99 MXN. Siguen las capturas y la tienda.
+- **Por decidir:** el mercader del vacío da la pluma de fénix y el orbe antiguo por 25 monedas, unas 50 conchas de shulker, y Economy los
+  vende a 140 000 y 500 000. Van una vez por jugador.
 
 **Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Están todas las de la spec (§11.3). Detalles por pulir: final de
 `QA-fase4.md`.
@@ -52,6 +69,11 @@ Que exista este archivo no es permiso para compilar ni subir nada.
 - Un intercambio con `plugin:` no existe si ese plugin no está activo, y no avisa. Se mira al recargar y en el primer tick.
 - `requires.season` sin RPGRoll-Seasons no se cumple nunca. `kind: RANDOM` se rechaza: para eso está `rotation`.
 - Las pociones y los libros van como `potion:`, `splash_potion:`, `lingering_potion:` y `book:<encantamiento>/<nivel>`.
+- **Precios del catálogo.** Salen de lo que cobra la tienda de fábrica de Economy (`buy`, por unidad): lo que vende un comerciante, `base`
+  90 %, `min` 55 % y `max` 180 %; lo que compra, 36 %, 18 % y 50 %; lo que vende el contrabandista, 130 %, 90 % y 200 %. Con 1 decimal por
+  debajo de 20 y enteros desde ahí. Así, ni con todos los descuentos se compra algo por menos de lo que otro paga. Lo vigilan
+  `BalanceTest` (lo que no sigue la regla va en su lista, con el motivo) y `ArbitrageAuditTest`, con las recetas de Minecraft de
+  `src/test/resources/recetas.txt`: las que llevan a algo que compra un comerciante o la tienda. Si se compra algo nuevo, añadir las suyas.
 - Skins: `models/skins/<nombre>.yml` usa `texture` si SackResourcePack reparte el paquete de Traders; si no, `value` y `signature`; si no,
   el `fallback-body`. Las dibuja `tools/traders/skins.py` (vista previa en `docs/traders/arte/skins.png`).
 - La v7 lleva también el índice `tx_journal_totals`, con todas las columnas de `SqlTradeStore.TOTALS`. Si la consulta del monitor gana una
@@ -156,6 +178,8 @@ Buscar arbitraje ocupa el hilo principal unos 100 ms al arrancar y en cada `relo
 - Pruebas: `./gradlew :traders:test --offline -q`. El 2026-12-21: 979 del módulo y 5597 de todo el repositorio.
 - Jar de desarrollo, con OK: `./gradlew :traders:assemble -Prpgroll.dev=true --offline -q`. Sale en `traders/build/libs/`.
   Se salta la licencia: nunca a producción ni a la tienda.
+- Jar de venta, con OK: siempre desde un worktree nuevo del commit. La 1.0.0 lleva los YAML en CRLF y esta carpeta los tiene en LF: compilado
+  aquí, todos los YAML editados por los compradores saldrían como «versión nueva».
 - Todo en español. Sin subagentes. Sin líneas de atribución en los commits.
 
 **Cada cosa pide su propio OK de Sack:** compilar un jar, push, unir a `main`, jar de venta, tienda, docs, desplegar, y
@@ -198,6 +222,16 @@ docker stop traders-qa-maria
 - `scripts/qa10.js` prueba la 0.8.0. `zonasantes`, parar, `zonas`, copiar los jars de `no-usados/protecciones/`, arrancar, `protege natural`:
   las protecciones. `monton` y `desmonta`: 50 puestos y 30 comerciantes. `DIAS=90 … millon`: el monitor. `scripts/tanda10.sh` es la
   regresión, por tramos: se retoma sola y salta los que estén en `resultados/tanda10.hechos` (borrarlo para empezar de cero).
+- `scripts/qa11.js` prueba la 0.9.0; pide `resultados/catalogo.json` (`scripts/catalogo.py <jar>`). `fabrica reales pon trades trato libro quita`,
+  `estaciones tableros bloques`, `modelos evento cuerpos recoge mazmorra`, `aparece` (reinicia dos veces) y `solo` (sin Economy; `MONEDA=1` compra
+  con Vault). `arbitraje` necesita los jars de `no-usados/recetas/` y `pon`. En el cliente, `scripts/cliente11.js escena | mira <0-5>`.
+- `scripts/qa12.js` prueba los dos arreglos de la 1.0.0 y `scripts/cliente12.js` los monta en el cliente. Para probar el contenido exacto del jar
+  de venta sin licencia se usa ese mismo jar con `LicenseBuild` y `LicenseGate` del de desarrollo (`no-usados/100/`).
+- Arrancar el banco 26.1.2 con todos los plugins ha reiniciado la PC. Aligerado aguanta: apartar FreeMinecraftModels, Mobs, Structures, Dungeons,
+  NPCs, Guilds y PlaceholderAPI, y `docker update --cpus 2 traders-qa`.
+- Los modelos en el banco 26.3: copiar los dos jars de `no-usados/modelos-263/pocos/` (Mobs 1.4.0, con menos modelos) y añadir en `external-packs` de
+  SackResourcePack la salida de FreeMinecraftModels, excluyendo los modelos de mobs. Con los de Mobs 1.8.0 la PC se reinició dos veces. El
+  contenedor `traders-qa263` está limitado a 3 procesadores por eso (`docker update --cpus`).
 - `E:\Dev\scratchpad\traders-qa-b` (contenedor `traders-qa-b`, puertos 25757 y 25758) es una copia con SQLite. La PC se reinicia de golpe con
   facilidad: un solo servidor a la vez.
 - Los jars de Dungeons, Structures y Mobs de la tienda piden licencia en el banco. Los de desarrollo salen al compilar Traders con

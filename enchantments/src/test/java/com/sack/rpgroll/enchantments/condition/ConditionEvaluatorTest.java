@@ -120,4 +120,20 @@ class ConditionEvaluatorTest {
         assertFalse(evaluator.evaluateAll(List.of("player.unknownstat >= 1"), context));
         assertFalse(evaluator.evaluateAll(List.of("garbage condition"), context));
     }
+
+    @Test
+    void supportsAndOrListsAndFormulas() {
+        when(player.getLevel()).thenReturn(20);
+        when(player.getHealth()).thenReturn(4.0);
+        LivingEntity target = mock(LivingEntity.class);
+        when(target.getType()).thenReturn(EntityType.HUSK);
+        ConditionContext full = new ConditionContext(player, target, 3, java.util.Map.of("limit", 5.0), null, null);
+
+        assertTrue(evaluator.evaluate("target.type in ZOMBIE, HUSK", full));
+        assertFalse(evaluator.evaluate("target.type not in ZOMBIE, HUSK", full));
+        assertTrue(evaluator.evaluate("player.xplevel < 5 || player.health < {limit}", full));
+        assertFalse(evaluator.evaluate("player.xplevel > 5 && player.health > {limit}", full));
+        assertTrue(evaluator.evaluate("player.health <= player.xplevel * 0.2", full));
+        assertTrue(evaluator.evaluate("{level} * 2 == 6", full));
+    }
 }

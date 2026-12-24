@@ -1,5 +1,12 @@
 package com.sack.rpgroll.mobs.overhaul.command;
 
+import com.sack.rpgroll.mobs.overhaul.action.SpellAction.Reach;
+import com.sack.rpgroll.mobs.overhaul.action.SpellAction.Spells;
+import org.bukkit.Location;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 import com.sack.rpgroll.mobs.core.MobDefinition;
 import com.sack.rpgroll.mobs.core.MobParser;
 import com.sack.rpgroll.mobs.encounter.EncounterDefinition;
@@ -45,14 +52,37 @@ class BossValidatorTest {
         return yaml;
     }
 
+    /** rift: área de 3; spear: proyectil de radio 1; quake: rompe bloques. */
+    private static final Spells MAGIC = new Spells() {
+        @Override
+        public boolean has(String id) {
+            return Set.of("rift", "spear", "quake").contains(id);
+        }
+
+        @Override
+        public Reach reach(String id) {
+            return new Reach(id.equals("rift") ? 3 : 0, id.equals("spear") ? 1 : 0,
+                    id.equals("quake") ? Set.of("BREAK_BLOCK") : Set.of());
+        }
+
+        @Override
+        public void cast(String id, LivingEntity caster, Location aim, boolean fromAim, double power,
+                Predicate<Player> victims, BiConsumer<Player, Double> damage) {
+        }
+    };
+
     private static List<String> problems(String boss, String... altars) {
+        return problems(MAGIC, boss, altars);
+    }
+
+    private static List<String> problems(Spells magic, String boss, String... altars) {
         List<MobDefinition> mobs = List.of(new MobParser().parse(yaml(boss)));
         List<EncounterDefinition> all = java.util.Arrays.stream(altars).map(a -> new EncounterParser().parse(yaml(a)))
                 .toList();
-        return BossValidator.validate(mobs, all, new BossValidator.Known(Set.of("DAMAGE"),
+        return BossValidator.validate(mobs, all, new BossValidator.Known(Set.of("DAMAGE", "CAST_SPELL"),
                 model -> model.equals("modelo") ? Set.of("roots") : null, "forest"::equals,
                 block -> !block.equals("NOPE"), "GOLDEN_APPLE"::equals,
-                Set.of("arena")));
+                Set.of("arena"), magic));
     }
 
     private static void one(String expected, List<String> problems) {
@@ -73,6 +103,41 @@ class BossValidatorTest {
         one("animación 'baile'", problems(BOSS.replace("animation: roots", "animation: baile"), ALTAR));
         one("'thorns', que no existe", problems(BOSS.replace("roots: 3", "thorns: 3"), ALTAR));
         one("torre", problems(BOSS.replace("0-16", "0-8"), ALTAR));
+    }
+
+    private static String spell(String attack) {
+        return BOSS.replace("    roots: {shape", "    spell: " + attack + "\n    roots: {shape");
+    }
+
+    @Test
+    void spells() {
+        String cast = "end: [{type: CAST_SPELL, spell: %s, from: AT}]}";
+        assertEquals(List.of(), problems(spell("{shape: MARKS, size: 3, range: 0-16, " + cast.formatted("rift")), ALTAR));
+        one("'nada', que no existe en RPGRoll-Magic",
+                problems(spell("{shape: MARKS, size: 3, range: 0-16, " + cast.formatted("nada")), ALTAR));
+        one("alcanza 3.0 y su marca 2.0",
+                problems(spell("{shape: MARKS, size: 2, range: 0-16, " + cast.formatted("rift")), ALTAR));
+        one("alcanza 1.0 y su marca 0.75",
+                problems(spell("{shape: LINE, size: 9, width: 1.5, range: 0-16, " + cast.formatted("spear")), ALTAR));
+        one("BREAK_BLOCK", problems(spell("{shape: MARKS, size: 3, range: 0-16, " + cast.formatted("quake")), ALTAR));
+        one("DAMAGE en hit", problems(spell("{shape: MARKS, size: 3, range: 0-16, hit: [{type: DAMAGE, amount: 1}], "
+                + cast.formatted("rift")), ALTAR));
+    }
+
+    @Test
+    void theTowerDoesNotCountOnMagic() {
+        String near = spell("{shape: MARKS, size: 3, range: 0-16, end: [{type: CAST_SPELL, spell: rift, from: AT}]}")
+                .replace("range: 0-16, animation", "range: 0-8, animation");
+        one("torre", problems(near, ALTAR));
+    }
+
+    @Test
+    void withoutMagicItIsOnlyANote() {
+        String boss = spell("{shape: MARKS, size: 3, range: 0-16, end: [{type: CAST_SPELL, spell: rift, from: AT}]}");
+        assertEquals(List.of(), problems(Spells.NONE, boss, ALTAR));
+        var mobs = List.of(new MobParser().parse(yaml(boss)));
+        assertEquals(1, BossValidator.waitingForMagic(mobs, Spells.NONE));
+        assertEquals(0, BossValidator.waitingForMagic(mobs, MAGIC));
     }
 
     @Test

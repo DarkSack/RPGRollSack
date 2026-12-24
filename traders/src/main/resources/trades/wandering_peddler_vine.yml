@@ -1,0 +1,11 @@
+id: wandering_peddler_vine
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:vine
+    amount: 32
+max-uses: 4
+rarity: common
+price:
+  base: 14.4
+  min: 8.8
+  max: 29

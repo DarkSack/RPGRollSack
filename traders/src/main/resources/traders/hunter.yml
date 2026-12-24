@@ -1,0 +1,27 @@
+id: hunter
+display-name: "&2Cazador de la linde"
+icon: minecraft:crossbow
+category: oficio
+level: 1
+dialogue:
+  greet: ["&7Pisas fuerte, {player}. Te oí hace un rato.", "&7Quieto. ... Nada, era una rama."]
+stock:
+  scope: PLAYER
+  restock: { every: 1d }
+trades: [hunter_arrow, hunter_spectral_arrow, hunter_crossbow, hunter_rotten_flesh, hunter_bone, hunter_string,
+  hunter_gunpowder]
+board: caza
+talk:
+  - ask: "¿Quién compra carne podrida?"
+    say: ["&7Los lobos no preguntan la fecha.", "&7Yo. Y no preguntes más."]
+  - ask: "¿Hay trabajo?"
+    say: ["&7En el tablero de la caza. Los trofeos se pagan aparte, y con algo que no se compra."]
+  - ask: "¿Qué es ese silbato?"
+    say: ["&7Se gana con un trofeo. Sóplalo en el suelo y vendrá alguien que paga por rarezas."]
+body: "skin:cazador"
+fallback-body: "villager:fletcher"
+spawn:
+  type: BIOME
+  biomes: [forest, birch_forest, dark_forest, flower_forest, windswept_forest, old_growth_birch_forest, taiga,
+    snowy_taiga, old_growth_pine_taiga, old_growth_spruce_taiga]
+  rarity: common

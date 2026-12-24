@@ -15,17 +15,20 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
+import java.util.Locale;
+
 public class SeasonRegionEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
+    static final String ID = "region";
+    static final int SIZE = 45;
 
-    private static final int BOUNDS_SLOT = 10;
-    private static final int CORNER_A_SLOT = 11;
-    private static final int CORNER_B_SLOT = 12;
-    private static final int MODE_SLOT = 13;
-    private static final int PINNED_SEASON_SLOT = 14;
-    private static final int PINNED_CALENDAR_SLOT = 15;
-    private static final int BACK_SLOT = 40;
+    static final int BOUNDS_SLOT = 10;
+    static final int CORNER_A_SLOT = 11;
+    static final int CORNER_B_SLOT = 12;
+    static final int MODE_SLOT = 13;
+    static final int PINNED_SEASON_SLOT = 14;
+    static final int PINNED_CALENDAR_SLOT = 15;
+    static final int BACK_SLOT = 40;
 
     private final SeasonRegionManager regionManager;
     private final SeasonManager seasonManager;
@@ -37,7 +40,8 @@ public class SeasonRegionEditorGUI extends InventoryGUI {
     public SeasonRegionEditorGUI(Player player, SeasonRegion region, SeasonRegionManager regionManager,
             SeasonManager seasonManager, CalendarManager calendarManager, ChatPromptManager chatPromptManager,
             Runnable onBack) {
-        super(player, chatPromptManager.lang().component("gui.region_editor.title", "id", region.id()), SIZE);
+        super(player, SeasonsMenus.title(ID,
+                chatPromptManager.lang().component("gui.region_editor.title", "id", region.id())), SIZE);
         this.current = region;
         this.regionManager = regionManager;
         this.seasonManager = seasonManager;
@@ -58,12 +62,12 @@ public class SeasonRegionEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, SeasonsMenus.filler());
         }
 
         LangManager lang = chatPromptManager.lang();
 
-        setItem(BOUNDS_SLOT, new ItemBuilder(Material.MAP)
+        setItem(BOUNDS_SLOT, SeasonsMenus.button(new ItemBuilder(Material.MAP)
                 .setName(lang.component("gui.common.world_label", "world", current.world()))
                 .setLore(lang.component("gui.region_editor.bounds_lore",
                         "minX", String.format("%.0f", current.minX()),
@@ -72,36 +76,38 @@ public class SeasonRegionEditorGUI extends InventoryGUI {
                         "maxX", String.format("%.0f", current.maxX()),
                         "maxY", String.format("%.0f", current.maxY()),
                         "maxZ", String.format("%.0f", current.maxZ())))
-                .build());
+                .build()));
 
-        setItem(CORNER_A_SLOT, new ItemBuilder(Material.RED_CONCRETE)
+        setItem(CORNER_A_SLOT, SeasonsMenus.button(new ItemBuilder(Material.RED_CONCRETE)
                 .setName(lang.component("gui.region_editor.corner_a"))
-                .build());
+                .build()));
 
-        setItem(CORNER_B_SLOT, new ItemBuilder(Material.BLUE_CONCRETE)
+        setItem(CORNER_B_SLOT, SeasonsMenus.button(new ItemBuilder(Material.BLUE_CONCRETE)
                 .setName(lang.component("gui.region_editor.corner_b"))
-                .build());
+                .build()));
 
-        setItem(MODE_SLOT, new ItemBuilder(Material.COMPASS)
+        setItem(MODE_SLOT, SeasonsMenus.button(new ItemBuilder(Material.COMPASS)
                 .setName(lang.component("gui.common.mode_label", "mode", current.overrideMode()))
-                .setLore(lang.component("gui.region_editor.mode_lore")).build());
+                .setLore(lang.component("gui.region_editor.mode_lore")).build()));
 
-        setItem(PINNED_SEASON_SLOT, new ItemBuilder(Material.SUNFLOWER)
+        setItem(PINNED_SEASON_SLOT, SeasonsMenus.button(new ItemBuilder(Material.SUNFLOWER)
                 .setName(lang.component("gui.region_editor.pinned_season_label", "value",
                         current.pinnedSeasonId() == null ? lang.raw("gui.common.none_fem") : current.pinnedSeasonId()))
                 .setLore(lang.component("gui.region_editor.pinned_season_lore_1"),
-                        lang.component("gui.region_editor.pinned_season_lore_2"))
-                .build());
+                        lang.component("gui.region_editor.pinned_season_lore_2"),
+                        lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(PINNED_CALENDAR_SLOT, new ItemBuilder(Material.CLOCK)
+        setItem(PINNED_CALENDAR_SLOT, SeasonsMenus.button(new ItemBuilder(Material.CLOCK)
                 .setName(lang.component("gui.region_editor.pinned_calendar_label", "value",
                         current.pinnedCalendarId() == null ? lang.raw("gui.common.none_masc")
                                 : current.pinnedCalendarId()))
                 .setLore(lang.component("gui.region_editor.pinned_calendar_lore_1"),
-                        lang.component("gui.region_editor.pinned_calendar_lore_2"))
-                .build());
+                        lang.component("gui.region_editor.pinned_calendar_lore_2"),
+                        lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, SeasonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override
@@ -136,9 +142,8 @@ public class SeasonRegionEditorGUI extends InventoryGUI {
         }
 
         if (slot == PINNED_SEASON_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.region_editor.prompt_pinned_season"), value -> {
-
-                String seasonId = value.equalsIgnoreCase("ninguna") ? null : value.trim().toLowerCase(java.util.Locale.ROOT);
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.region_editor.prompt_pinned_season", value -> {
+                String seasonId = ChatFormats.optional(value.toLowerCase(Locale.ROOT));
 
                 if (seasonId != null && !seasonManager.exists(seasonId)) {
                     chatPromptManager.lang().send(player, "gui.region_editor.unknown_season");
@@ -153,9 +158,8 @@ public class SeasonRegionEditorGUI extends InventoryGUI {
         }
 
         if (slot == PINNED_CALENDAR_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.region_editor.prompt_pinned_calendar"), value -> {
-
-                String calendarId = value.equalsIgnoreCase("ninguno") ? null : value.trim().toLowerCase(java.util.Locale.ROOT);
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.region_editor.prompt_pinned_calendar", value -> {
+                String calendarId = ChatFormats.optional(value.toLowerCase(Locale.ROOT));
 
                 if (calendarId != null && !calendarManager.exists(calendarId)) {
                     chatPromptManager.lang().send(player, "gui.region_editor.unknown_calendar");

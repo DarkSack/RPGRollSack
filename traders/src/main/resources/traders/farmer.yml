@@ -21,7 +21,8 @@ rotation:
   pool: [farmer_carrot, farmer_potato, farmer_beetroot, farmer_bread]
   show: 2
   every: 1d
-body: "villager:farmer"
+body: "skin:granjero"
+fallback-body: "villager:farmer"
 spawn:
   type: BIOME
   biomes: [plains, sunflower_plains, meadow]

@@ -4,13 +4,12 @@ general:
   no_permission: "&cYou don't have permission to do that."
   player_only: "&cOnly a player can do that."
   reloaded: "&aReloaded: {families} families and {weapons} weapons."
+  control: "&6{name} &8— &e{how}&7. {what}"
 
 usage:
   player: |-
     &6Combat
-    &e/rpgcombat weapons [family] &7combos of each family
-    &e/rpgcombat controls &7how to do each attack
-    &e/rpgcombat mastery [family] &7masteries: level, bonuses and tree
+    &e/rpgcombat &7opens the menus: families, arsenal and controls
   admin: |-
     &e/rpgcombat give <player> <weapon> [amount]
     &e/rpgcombat inspect &7which weapon you are holding
@@ -18,27 +17,63 @@ usage:
     &e/rpgcombat mastery <family> set <level> [player] &7| &exp <amount> [player]
     &e/rpgcombat reload
 
-controls: |-
-  &6How to attack
-  &eLeft click &7combo: keep clicking to chain it
-  &eSneak + click &7heavy attack; stay sneaking to charge it
-  &eSprint + click &7running attack
-  &eJump + click &7jump attack
-  &eFalling from high + click &7plunging attack
-  &eTwo weapons of the same family &7one in each hand: dual combo, if the family has one
-  &7Not every family has every attack: &e/rpgcombat weapons
-  &6How to defend
-  &eHold right click &7guard, with a shield or a two-handed Combat weapon
-  &eGuard just in time &7parry: no damage, and the attacker is staggered
-  &eDouble tap A, D or S &7dodge to that side
-  &eAttack after a parry or a perfect dodge &7counterattack
-  &6Ranged and magic
-  &eBows and crossbows &7draw as usual; each family has its own draw time
-  &eRight click with a chakram &7throws it: it hits on the way out and back
-  &eArcane staff &7right click, and left click if the spell asks for it, belong to RPGRoll-Magic
-  &6Techniques and mastery
-  &eF &7your weapon's technique, if the family has one and your mastery is high enough (sneak + F swaps hands)
-  &eFighting &7raises the family's mastery: levels, tree points and techniques: &e/rpgcombat mastery
+moves:
+  combo:
+    name: "Combo"
+    how: "Left click"
+    what: "Keep clicking to chain it."
+  dual:
+    name: "Dual combo"
+    how: "Two weapons of the same family"
+    what: "One in each hand.\nNot every family has it."
+  heavy:
+    name: "Heavy attack"
+    how: "Sneak + click"
+    what: "Stay sneaking to charge it."
+  sprint:
+    name: "Running attack"
+    how: "Sprint + click"
+    what: "You lunge forward."
+  jump:
+    name: "Jump attack"
+    how: "Jump + click"
+    what: "Hits in mid-air."
+  plunge:
+    name: "Plunging attack"
+    how: "Fall from high + click"
+    what: "Lands on whatever is below."
+  throw:
+    name: "Throw"
+    how: "Right click"
+    what: "The chakram hits on the way out\nand on the way back."
+  guard:
+    name: "Guard"
+    how: "Hold right click"
+    what: "With a shield or a two-handed\nCombat weapon."
+  parry:
+    name: "Parry"
+    how: "Raise your guard just in time"
+    what: "You take no damage and\nstagger the attacker."
+  dodge:
+    name: "Dodge"
+    how: "Double tap A, D or S"
+    what: "You leap to that side."
+  counter:
+    name: "Counterattack"
+    how: "Attack after a parry"
+    what: "Also after a perfect dodge."
+  technique:
+    name: "Technique"
+    how: "F"
+    what: "Your weapon's, if your mastery\nis high enough.\nSneak + F swaps hands."
+  ranged:
+    name: "Shot"
+    how: "Draw and release"
+    what: "Each family has its own\ndraw time."
+  magic:
+    name: "Magic"
+    how: "Right click with an arcane staff"
+    what: "Casts the spell selected\nin RPGRoll-Magic."
 
 weapons:
   header: "&6Weapon families"
@@ -55,8 +90,8 @@ family:
   special: "&7{kind}: {attack}"
   separator: " &8› "
   attack: "&f{damage}% &8({reach} m, {stamina} sta)"
-  guard: "&7Guard: blocks &f{reduction} %&7 within {angle}° with a weapon (a shield, everything in front); parry within &f{parry}&7 ticks; stamina ×{stamina}"
-  ranged: "&7Shot: full power in &f{draw}&7 ticks, damage ×{damage}, speed ×{velocity}, pierces {pierce}, stamina {stamina}"
+  guard: "&7Stops &f{reduction} %&7 of the damage\n&7Within &f{angle}°&7 (a shield, anything in front)\n&7Parry: the first &f{parry}&7 ticks\n&7Stamina: &f×{stamina}"
+  ranged: "&7Full power in &f{draw}&7 ticks\n&7Damage &f×{damage}&7, speed &f×{velocity}\n&7Pierces &f{pierce}&7, stamina &f{stamina}"
 
 give:
   usage: "&eUsage: /rpgcombat give <player> <weapon> [amount]"
@@ -67,6 +102,7 @@ give:
 inspect:
   none: "&7What you are holding fights like vanilla."
   weapon: "&f{name} &8({id}) &7damage ×{damage}, reach ×{reach}, speed ×{speed}, stamina ×{stamina}"
+  you: "&7Your attack speed is ×{speed} and your armor penetration, {penetration} %"
   world_disabled: "&eIn this world or game mode, combat is vanilla."
 
 debug:
@@ -108,18 +144,9 @@ technique:
 mastery:
   disabled: "&cMasteries are disabled on this server."
   usage: "&eUsage: /rpgcombat mastery [family] [learn <node> | reset]"
-  none: "&7You have no mastery in any family yet: fight with a Combat weapon."
-  header: "&6Your masteries"
-  line: "&7• &f{family} &8({id})&7: level &f{level}&7, {points} free point(s)"
-  hint_family: "&7Tree and bonuses of one: &e/rpgcombat mastery <family>"
   unknown_family: "&cThere is no family «{id}»."
-  detail: "&6{family} &7— level &f{level}&7/{max} · &f{xp}&7/{next} xp · &f{points}&7 free point(s)"
-  bonuses: "&7Bonuses: damage +{damage} %, stamina −{stamina} %, guard −{guard} %, parry +{parry} ticks, dodge −{dodge} %, techniques −{technique} %"
-  branch: "&e{branch}"
-  node: "&7 {state} &f{name} &7{rank}/{max} · {bonus} &8({id}, {cost} pt)"
-  hint: "&7Raise a node: &e/rpgcombat mastery {family} learn <node>&7 · refund the points: &e/rpgcombat mastery {family} reset"
   learned: "&a{name}: rank {rank}. &7Free points: {points}."
-  level_up: "&6{family} mastery: level {level}! &7Free points: {points} (&e/rpgcombat mastery&7)"
+  level_up: "&6{family} mastery: level {level}! &7Free points: {points}. &e[Open the tree]"
   reset_done: "&a{family} tree reset: {points} free point(s)."
   reset_disabled: "&cResetting the tree is disabled on this server."
   reset_nothing: "&7You have no points in that tree."
@@ -133,10 +160,6 @@ mastery:
     missing_parent: "&cYou need the node that opens it first."
     branch_points: "&cPut more points in that branch first."
     other_capstone: "&cYou already have another branch's capstone: only one is allowed."
-  state:
-    max: "&a■"
-    open: "&e□"
-    locked: "&8□"
   branch_name:
     offense: "Offense"
     defense: "Defense"
@@ -159,3 +182,65 @@ mastery:
     parry: "parry +{value} ticks"
     dodge: "dodge −{value} %"
     technique: "technique cooldown −{value} %"
+
+# Menus. \n = line break.
+gui:
+  back: "&eBack"
+  close: "&cClose"
+  previous: "&ePrevious page"
+  next: "&eNext page"
+  level: "&7Mastery: &f{level}&7/{max}"
+  points: "&a{points} unspent point(s)"
+  hub:
+    title: "&6Combat"
+    unarmed: "&7No Combat weapon"
+    unarmed_lore: "&8What you are holding\n&8fights as usual."
+    held: "&eClick: see its attacks"
+    families: "&6Families and masteries"
+    families_lore: "&7Each family's attacks,\n&7your level and its tree."
+    arsenal: "&6Arsenal"
+    arsenal_lore: "&7Combat's weapons and\n&7how to make them."
+    controls: "&6Controls"
+    controls_lore: "&7How to attack and\n&7how to defend."
+  families:
+    title: "&6Families"
+    open: "&eClick: attacks and tree"
+  family:
+    title: "&6{family}"
+    tree: "&6Mastery tree"
+    tree_lore: "&7Spend your points on\n&7damage, defense or mobility."
+    absent: "&8This family does not have it."
+    locked: "&cNeeds mastery {level}."
+    charge: "&7Charged: &f×{damage}&7 in &f{seconds}&7 s"
+    cooldown: "&7Cooldown: &f{seconds}&7 s"
+    step: "&7{number}. {attack}"
+    step_locked: "&8{number}. {attack} &c(mastery {level})"
+  tree:
+    title: "&6Tree: {family}"
+    points: "&eFree points: {points}"
+    points_lore: "&7Each level of the family\n&7gives more points."
+    xp: "&7Experience: &f{xp}&7/{next}"
+    bonuses: "&6Your bonuses"
+    no_bonuses: "&8None yet."
+    rank: "&7Rank: &f{rank}&7/{max}"
+    per_rank: "&7Per rank: &f{bonus}"
+    capstone: "&6Capstone: only one per tree."
+    cost: "&7Costs: &f{cost}&7 point(s)"
+    learn: "&eClick: raise it"
+    needs: "&cFirst: {nodes}"
+    needs_branch: "&cNeeds {points} points in {branch}."
+    reset: "&cReset the tree"
+    reset_confirm: "&4Sure? Click again"
+    reset_lore: "&7Refunds your points.\n&7You keep your level."
+  arsenal:
+    title: "&6Arsenal"
+    open: "&eClick: how to make it"
+  weapon:
+    title: "&6{weapon}"
+    craft: "&6Crafting table"
+    forge: "&6Smithing table"
+    forge_lore: "&7Keeps enchantments,\n&7wear and name."
+    no_recipe: "&7No recipe"
+    give: "&dShift + click: get it"
+  controls:
+    title: "&6Controls"

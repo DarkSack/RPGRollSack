@@ -1,6 +1,7 @@
 package com.sack.rpgroll.traders;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -17,7 +18,9 @@ import com.sack.rpgroll.mobs.core.MobParser;
 import com.sack.rpgroll.traders.contract.BoardDef;
 import com.sack.rpgroll.traders.contract.ContractDef;
 import com.sack.rpgroll.traders.contract.Slot;
+import com.sack.rpgroll.traders.fakes.FakeCurrency;
 import com.sack.rpgroll.traders.fakes.Shop;
+import com.sack.rpgroll.traders.trade.OfferState;
 import com.sack.rpgroll.traders.model.BodyDef;
 import com.sack.rpgroll.traders.model.Direction;
 import com.sack.rpgroll.traders.item.OwnItems;
@@ -41,6 +44,10 @@ import java.util.UUID;
 import java.util.ArrayList;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -93,6 +100,15 @@ class BundledContentTest {
         assertEquals(3, shop.schedule.trades(farmer).size()); // el trigo y dos de la rotación
         assertEquals(List.of("farmer_bread"), shop.registry.poolOf(farmer).stream()
                 .filter(t -> t.direction() == Direction.SELL_TO_PLAYER).map(TradeDef::id).toList());
+    }
+
+    /** De día, el gris y el negro no se leen sobre la placa del nombre. */
+    @Test
+    void namesCanBeReadOnTheirPlate() throws Exception {
+        for (Path p : files("traders")) {
+            String name = yaml(p).getString("display-name");
+            assertTrue(name != null && !name.matches("&[078].*"), p.getFileName() + ": " + name);
+        }
     }
 
     /** La misma versión en los dos sitios. */
@@ -168,15 +184,110 @@ class BundledContentTest {
         ContractSettings contracts = contracts();
         Shop shop = new Shop();
         assertEquals(List.of(), shop.registry.contractProblems(contracts, ReputationSettings.bundled()));
-        assertEquals(Set.of("campo", "mina"), contracts.boards().keySet());
-        assertEquals("campo", shop.registry.trader("farmer").orElseThrow().board());
-        assertEquals("mina", shop.registry.trader("cave_goblin").orElseThrow().board());
+        Map<String, String> owners = Map.of("campo", "farmer", "mina", "cave_goblin", "cocina", "cook", "caza", "hunter");
+        assertEquals(owners.keySet(), contracts.boards().keySet());
+        owners.forEach((board, trader) -> assertEquals(board, shop.registry.trader(trader).orElseThrow().board()));
+        Map<String, OwnItemDef> blocks = new HashMap<>();
+        ownItems().values().stream().filter(d -> d.kind() == OwnKind.BOARD).forEach(d -> blocks.put(d.board(), d));
+        assertEquals(owners.keySet(), blocks.keySet());
+        assertTrue(blocks.values().stream().allMatch(d -> d.recipe() != null), blocks.toString());
         assertEquals("campo", new TraderParser().parse(yaml(RESOURCES.resolve("traders/_reference_full.yml"))).board());
         for (BoardDef board : contracts.boards().values()) {
             for (Slot slot : List.of(Slot.DAILY, Slot.WEEKLY, Slot.SPECIAL)) {
                 assertTrue(of(contracts, board).anyMatch(c -> c.slot() == slot), board.id() + " " + slot);
             }
             assertTrue(of(contracts, board).anyMatch(ContractDef::delivery), board.id() + ": sin Quests no sale nada");
+        }
+    }
+
+    private static Map<String, OwnItemDef> ownItems() throws Exception {
+        return OwnItemSettings.parse(yaml(RESOURCES.resolve("items.yml")), m -> true, m -> true, p -> {
+            throw new IllegalArgumentException(p);
+        }).items();
+    }
+
+    private static List<TradeDef> all(Shop shop, String trader) {
+        TraderDef t = shop.registry.trader(trader).orElseThrow();
+        return Stream.concat(shop.registry.tradesOf(t).stream(), shop.registry.poolOf(t).stream()).toList();
+    }
+
+    /** El coleccionista solo viene con el silbato, y el silbato solo sale del trofeo. */
+    @Test
+    void theWhistleIsEarnedHunting() throws Exception {
+        ItemRef whistle = ItemRef.parse("traders:silbato");
+        Set<String> from = new HashSet<>();
+        contracts().contracts().stream().filter(c -> c.reward().items().stream().anyMatch(i -> i.ref().equals(whistle)))
+                .forEach(c -> from.add(c.template()));
+        assertEquals(Set.of("trofeo"), from);
+        assertTrue(new Shop().registry.trades().stream().noneMatch(t -> Stream.concat(t.costs().stream(), t.result().stream())
+                .anyMatch(i -> i.ref().equals(whistle))));
+        assertNull(ownItems().get("silbato").recipe());
+        assertTrue(ownItems().values().stream().flatMap(d -> d.loot().stream()).noneMatch(l -> l.item().equals(whistle)));
+    }
+
+    @Test
+    void thereAreTwentyAndTheStallKeeper() {
+        Map<String, Long> kinds = new Shop().registry.traders().stream()
+                .collect(Collectors.groupingBy(TraderDef::category, Collectors.counting()));
+        assertEquals(Map.of("goblin", 3L, "oficio", 11L, "especial", 6L, "puesto", 1L), kinds);
+    }
+
+    @Test
+    void eachSeasonShowsTwoOffers() {
+        Shop shop = new Shop();
+        TraderVisit vendor = new TraderVisit(shop.registry.trader("season_vendor").orElseThrow(), null);
+        Customer who = new Customer(UUID.randomUUID(), 0, null);
+        Set<String> seen = new HashSet<>();
+        for (String season : List.of("spring", "summer", "autumn", "winter")) {
+            shop.season = Optional.of(season);
+            var offers = shop.engine(new FakeCurrency()).offers(who, vendor);
+            assertEquals(2, offers.size(), season);
+            offers.forEach(o -> assertTrue(seen.add(o.trade().id()), season + " repite " + o.trade().id()));
+        }
+        assertEquals(vendor.trader().tradeIds().size(), seen.size());
+    }
+
+    /** Las monedas del vacío y el silbato no se cambian por dinero, ni el vacío lo acepta. */
+    @Test
+    void theVoidDoesNotTouchMoney() {
+        Shop shop = new Shop();
+        Set<ItemRef> priceless = Set.of(ItemRef.parse("traders:moneda_vacio"), ItemRef.parse("traders:silbato"));
+        for (TradeDef t : shop.registry.trades()) {
+            assertTrue(t.price() == null || Stream.concat(t.costs().stream(), t.result().stream())
+                    .noneMatch(i -> priceless.contains(i.ref())), t.id());
+        }
+        assertTrue(all(shop, "void_trader").stream().allMatch(t -> t.price() == null));
+    }
+
+    /** Vender el sello cuesta amigos, y sigue abriendo el trato de los goblins. */
+    @Test
+    void sellingTheSealAngersTheGuild() {
+        Shop shop = new Shop();
+        ItemRef seal = ItemRef.parse("traders:sello_gremio");
+        assertEquals(seal, shop.registry.trade("cave_goblin_scrap").orElseThrow().requires().item());
+        List<TradeDef> buyers = shop.registry.trades().stream()
+                .filter(t -> t.costs().stream().anyMatch(c -> c.ref().equals(seal))).toList();
+        assertEquals(List.of("smuggler_seal"), buyers.stream().map(TradeDef::id).toList());
+        assertEquals(Map.of("gremio_subterraneo", -10.0), buyers.getFirst().reputation());
+        assertTrue(all(shop, "smuggler").stream().filter(t -> t.direction() == Direction.SELL_TO_PLAYER)
+                .allMatch(t -> t.reputation().equals(Map.of("blacksmith", -2.0))));
+    }
+
+    /** Con solo Minecraft, la Lib y una economía: nada sale roto y nadie se queda sin nada que ofrecer. */
+    @Test
+    void withoutOtherPluginsNothingIsBroken() {
+        Shop shop = new Shop(plugin -> false);
+        assertTrue(new Shop().registry.trades().size() > shop.registry.trades().size());
+        for (TraderDef trader : shop.registry.traders()) {
+            if (trader.spawn().type() == SpawnType.PLAYER_RUN) {
+                continue;
+            }
+            assertTrue(!all(shop, trader.id()).isEmpty(), trader.id());
+            for (int day = 0; day < 20; day++) { // para que pase toda la rotación
+                shop.engine(new FakeCurrency()).offers(new Customer(UUID.randomUUID(), 0, null), new TraderVisit(trader, null))
+                        .forEach(o -> assertTrue(o.state() != OfferState.BROKEN, trader.id() + " " + o));
+                shop.clock.advance(Duration.ofDays(1));
+            }
         }
     }
 
@@ -349,7 +460,7 @@ class BundledContentTest {
                 assertEquals(value, shop.pricing.price(visit, trade, who).orElseThrow(), coin);
             }
             shop.pricing.record(visit.trader(), trade, 5000);
-            shop.clock.advance(java.time.Duration.ofHours(6));
+            shop.clock.advance(Duration.ofHours(6));
             assertEquals(value, shop.pricing.price(visit, trade, new Customer(UUID.randomUUID(), 0, null)).orElseThrow(), coin);
         });
     }

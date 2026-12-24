@@ -6,7 +6,6 @@ import com.sack.rpgroll.util.ComponentUtils;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
-import com.sack.rpgroll.seasons.core.DurationUnit;
 import com.sack.rpgroll.seasons.core.Season;
 import com.sack.rpgroll.seasons.core.SeasonManager;
 import com.sack.rpgroll.seasons.core.SubSeason;
@@ -20,15 +19,14 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public class SubSeasonsEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int SUB_SEASONS_START = 0;
-    private static final int SUB_SEASONS_MAX = 36;
-    private static final int ADD_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "subseasons";
+    static final int SIZE = 45;
+    static final int LIST_SLOTS = 36;
+    static final int ADD_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final SeasonManager seasonManager;
     private final ChatPromptManager chatPromptManager;
@@ -37,7 +35,9 @@ public class SubSeasonsEditorGUI extends InventoryGUI {
 
     public SubSeasonsEditorGUI(Player player, Season season, SeasonManager seasonManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, chatPromptManager.lang().component("gui.sub_seasons_editor.title", "id", season.displayName()), SIZE);
+        super(player, SeasonsMenus.title(ID,
+                chatPromptManager.lang().component("gui.sub_seasons_editor.title",
+                        "id", ChatFormats.plain(season.displayName()))), SIZE);
         this.current = season;
         this.seasonManager = seasonManager;
         this.chatPromptManager = chatPromptManager;
@@ -60,14 +60,14 @@ public class SubSeasonsEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, SeasonsMenus.filler());
         }
 
         LangManager lang = chatPromptManager.lang();
 
         List<SubSeason> subSeasons = current.subSeasons();
 
-        for (int i = 0; i < subSeasons.size() && i < SUB_SEASONS_MAX; i++) {
+        for (int i = 0; i < subSeasons.size() && i < LIST_SLOTS; i++) {
 
             SubSeason sub = subSeasons.get(i);
 
@@ -81,19 +81,19 @@ public class SubSeasonsEditorGUI extends InventoryGUI {
             }
             lore.add(lang.component("gui.common.shift_remove"));
 
-            setItem(SUB_SEASONS_START + i, new ItemBuilder(Material.BOOK)
+            setItem(i, new ItemBuilder(Material.BOOK)
                     .setName(ComponentUtils.parseWithDefault((i + 1) + ". " + sub.displayName(), NamedTextColor.GREEN))
                     .setLore(lore)
                     .build());
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, SeasonsMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.sub_seasons_editor.add"))
                 .setLore(lang.component("gui.sub_seasons_editor.add_lore_1"),
                         lang.component("gui.sub_seasons_editor.add_lore_2"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, SeasonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override
@@ -102,7 +102,7 @@ public class SubSeasonsEditorGUI extends InventoryGUI {
         event.setCancelled(true);
         int slot = event.getSlot();
 
-        if (slot < current.subSeasons().size() && slot < SUB_SEASONS_MAX) {
+        if (slot < current.subSeasons().size() && slot < LIST_SLOTS) {
             if (event.isShiftClick()) {
                 List<SubSeason> subSeasons = new ArrayList<>(current.subSeasons());
                 subSeasons.remove(slot);
@@ -112,31 +112,13 @@ public class SubSeasonsEditorGUI extends InventoryGUI {
         }
 
         if (slot == ADD_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.sub_seasons_editor.prompt_add"), value -> {
-
-                String[] parts = value.trim().split("\\s+");
-
-                if (parts.length < 4) {
-                    chatPromptManager.lang().send(player, "gui.common.invalid_format");
-                    return;
-                }
-
-                DurationUnit unit;
-
-                try {
-                    unit = DurationUnit.valueOf(parts[3].trim().toUpperCase(Locale.ROOT));
-                } catch (IllegalArgumentException e) {
-                    chatPromptManager.lang().send(player, "gui.sub_seasons_editor.invalid_unit", "value", parts[3]);
-                    return;
-                }
-
-                int amount = parseIntOr(parts[2], 1);
-                Double temperature = parts.length >= 5 ? parseDoubleOrNull(parts[4]) : null;
-
-                List<SubSeason> subSeasons = new ArrayList<>(current.subSeasons());
-                subSeasons.add(new SubSeason(parts[0], parts[1], amount, unit, temperature));
-                replace(subSeasons);
-            });
+            LangManager lang = chatPromptManager.lang();
+            chatPromptManager.prompt(player, lang.raw("gui.sub_seasons_editor.prompt_add"),
+                    value -> ChatFormats.read(player, lang, value, ChatFormats::subSeason, added -> {
+                        List<SubSeason> subSeasons = new ArrayList<>(current.subSeasons());
+                        subSeasons.add(added);
+                        replace(subSeasons);
+                    }));
             return;
         }
 
@@ -144,21 +126,4 @@ public class SubSeasonsEditorGUI extends InventoryGUI {
             onBack.run();
         }
     }
-
-    private int parseIntOr(String raw, int fallback) {
-        try {
-            return Integer.parseInt(raw);
-        } catch (NumberFormatException e) {
-            return fallback;
-        }
-    }
-
-    private Double parseDoubleOrNull(String raw) {
-        try {
-            return Double.parseDouble(raw);
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
-
 }

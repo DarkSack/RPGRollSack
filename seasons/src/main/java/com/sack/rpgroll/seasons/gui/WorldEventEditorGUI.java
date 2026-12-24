@@ -15,15 +15,16 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 
 public class WorldEventEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
+    static final String ID = "event";
+    static final int SIZE = 45;
 
-    private static final int NAME_SLOT = 10;
-    private static final int ICON_SLOT = 11;
-    private static final int DESCRIPTION_SLOT = 12;
-    private static final int DURATION_SLOT = 13;
-    private static final int TEST_SLOT = 14;
-    private static final int COMPONENTS_SLOT = 22;
-    private static final int BACK_SLOT = 40;
+    static final int NAME_SLOT = 10;
+    static final int ICON_SLOT = 11;
+    static final int DESCRIPTION_SLOT = 12;
+    static final int DURATION_SLOT = 13;
+    static final int TEST_SLOT = 14;
+    static final int COMPONENTS_SLOT = 22;
+    static final int BACK_SLOT = 40;
 
     private final WorldEventManager worldEventManager;
     private final WorldEventEngine engine;
@@ -38,7 +39,8 @@ public class WorldEventEditorGUI extends InventoryGUI {
 
     public WorldEventEditorGUI(Player player, WorldEvent event, WorldEventManager worldEventManager,
             WorldEventEngine engine, ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, chatPromptManager.lang().component("gui.world_event_editor.title", "id", event.id()), SIZE);
+        super(player, SeasonsMenus.title(ID,
+                chatPromptManager.lang().component("gui.world_event_editor.title", "id", event.id())), SIZE);
         this.current = event;
         this.worldEventManager = worldEventManager;
         this.engine = engine;
@@ -58,41 +60,39 @@ public class WorldEventEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, SeasonsMenus.filler());
         }
 
         LangManager lang = chatPromptManager.lang();
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
-                .setName(lang.component("gui.common.name_label", "name", current.displayName())).build());
+        setItem(NAME_SLOT, SeasonsMenus.button(new ItemBuilder(Material.NAME_TAG)
+                .setName(lang.component("gui.common.name_label", "name", current.displayName())).build()));
 
-        setItem(ICON_SLOT, new ItemBuilder(SeasonBrowserGUI.parseMaterial(current.icon()))
-                .setName(lang.component("gui.common.icon_label", "icon", current.icon())).build());
+        setItem(ICON_SLOT, SeasonsMenus.button(new ItemBuilder(SeasonBrowserGUI.parseMaterial(current.icon()))
+                .setName(lang.component("gui.common.icon_label", "icon", current.icon())).build()));
 
-        setItem(DESCRIPTION_SLOT, new ItemBuilder(Material.WRITTEN_BOOK)
+        setItem(DESCRIPTION_SLOT, SeasonsMenus.button(new ItemBuilder(Material.WRITTEN_BOOK)
                 .setName(lang.component("gui.common.description_title"))
-                .setLore(ItemBuilder.toLoreLines(
-                        current.description().isBlank() ? lang.raw("gui.common.no_description")
-                                : current.description()))
-                .build());
+                .setLore(SeasonsMenus.descriptionLore(lang, current.description()))
+                .build()));
 
-        setItem(DURATION_SLOT, new ItemBuilder(Material.CLOCK)
+        setItem(DURATION_SLOT, SeasonsMenus.button(new ItemBuilder(Material.CLOCK)
                 .setName(lang.component("gui.world_event_editor.duration_label", "ticks", current.durationTicks()))
-                .setLore(lang.component("gui.world_event_editor.duration_lore")).build());
+                .setLore(lang.component("gui.world_event_editor.duration_lore")).build()));
 
-        setItem(TEST_SLOT, new ItemBuilder(Material.NETHER_STAR)
+        setItem(TEST_SLOT, SeasonsMenus.button(new ItemBuilder(Material.NETHER_STAR)
                 .setName(lang.component("gui.world_event_editor.test"))
                 .setLore(engine == null
                         ? lang.component("gui.world_event_editor.test_unavailable")
                         : lang.component("gui.world_event_editor.test_lore"))
-                .build());
+                .build()));
 
-        setItem(COMPONENTS_SLOT, new ItemBuilder(Material.COMMAND_BLOCK)
+        setItem(COMPONENTS_SLOT, SeasonsMenus.button(new ItemBuilder(Material.COMMAND_BLOCK)
                 .setName(lang.component("gui.world_event_editor.components_label", "count",
                         current.components().size()))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, SeasonsMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override
@@ -110,14 +110,15 @@ public class WorldEventEditorGUI extends InventoryGUI {
         }
 
         if (slot == ICON_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.common.prompt_icon"), value -> replace(
-                    new WorldEvent(current.id(), current.displayName(), value, current.description(),
-                            current.durationTicks(), current.components())));
+            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.common.prompt_icon"),
+                    value -> ChatFormats.read(player, chatPromptManager.lang(), value, ChatFormats::icon,
+                            icon -> replace(new WorldEvent(current.id(), current.displayName(), icon,
+                                    current.description(), current.durationTicks(), current.components()))));
             return;
         }
 
         if (slot == DESCRIPTION_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.common.prompt_description"), value -> replace(
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.common.prompt_description", value -> replace(
                     new WorldEvent(current.id(), current.displayName(), current.icon(), value,
                             current.durationTicks(), current.components())));
             return;
@@ -137,8 +138,8 @@ public class WorldEventEditorGUI extends InventoryGUI {
         }
 
         if (slot == COMPONENTS_SLOT) {
-            new WorldEventComponentsEditorGUI(player, current, worldEventManager, chatPromptManager, this::onComponentsBack)
-                    .open();
+            new WorldEventComponentsEditorGUI(player, current, worldEventManager, chatPromptManager,
+                    this::onComponentsBack).open();
             return;
         }
 
@@ -147,9 +148,10 @@ public class WorldEventEditorGUI extends InventoryGUI {
         }
     }
 
-    private void onComponentsBack() {
+    /** Repintar no basta: quien vuelve sigue viendo el otro menú. */
+    void onComponentsBack() {
         current = worldEventManager.get(current.id()).orElse(current);
-        build();
+        open();
     }
 
 }

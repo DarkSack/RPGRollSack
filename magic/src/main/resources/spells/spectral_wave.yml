@@ -1,0 +1,30 @@
+# De fábrica no está en ningún grimorio: lo lanza el Caballero espectral de RPGRoll-Mobs. Para darlo a tus jugadores, añádelo a uno.
+id: spectral_wave
+display-name: "&3&lOnda Espectral"
+icon: SOUL_LANTERN
+color: DARK_AQUA
+school: void
+rarity: RARE
+level: 5
+cast-time: 0
+cooldown: 120
+trigger: RIGHT_CLICK
+tree-tier: 0
+tags: [void, projectile, area]
+description: "Una onda lenta y ancha que atraviesa a todos los que encuentra."
+
+cost:
+  mana: 40
+
+components:
+  - type: PROJECTILE
+    speed: 0.7
+    max-distance: 18
+    hit-radius: 1.6
+    pierce: 8
+    trail-particle: SOUL
+    trail-count: 6
+    trail-offset: 0.8
+
+  - type: DAMAGE_DIRECT
+    amount: 18

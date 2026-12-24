@@ -1,0 +1,11 @@
+id: alchemist_strong_strength
+direction: SELL_TO_PLAYER
+result:
+  - item: "potion:strong_strength"
+    amount: 1
+max-uses: 4
+rarity: common
+price:
+  base: 99
+  min: 61
+  max: 198

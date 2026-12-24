@@ -1,0 +1,28 @@
+id: alchemist
+display-name: "&dAlquimista de la retorta"
+icon: minecraft:brewing_stand
+category: oficio
+level: 1
+dialogue:
+  greet: ["&7No toques el frasco verde, {player}. Ni el azul. Mejor no toques nada.", "&7Llegas a tiempo: esto acaba de dejar de hervir."]
+stock:
+  scope: PLAYER
+  restock: { every: 1d }
+trades: [alchemist_healing, alchemist_splash_healing, alchemist_wart, alchemist_spider_eye, alchemist_ghast_tear]
+rotation:
+  pool: [alchemist_long_swiftness, alchemist_long_fire_resistance, alchemist_strong_strength,
+    alchemist_long_water_breathing, alchemist_long_slow_falling]
+  show: 2
+  every: 1d
+talk:
+  - ask: "¿Qué ingredientes buscas?"
+    say: ["&7Verruga del Nether, ojos de araña y lágrimas de ghast. No preguntes cómo se le hace llorar a un ghast."]
+  - ask: "¿Qué pociones tienes?"
+    say: ["&7Curación, siempre. Las otras dos cambian cada día, según lo que no haya explotado."]
+  - ask: "¿Son seguras?"
+    say: ["&7Las que vendo, sí.", "&7La última persona que preguntó eso sigue flotando, y contenta."]
+body: "skin:alquimista"
+fallback-body: "villager:cleric"
+spawn:
+  type: WANDERING
+  rarity: uncommon

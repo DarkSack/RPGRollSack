@@ -1,0 +1,13 @@
+# Se cobra bien, y el gremio se entera.
+id: smuggler_seal
+direction: BUY_FROM_PLAYER
+costs:
+  - item: "traders:sello_gremio"
+    amount: 1
+max-uses: 1
+rarity: rare
+reputation: { gremio_subterraneo: -10 }
+price:
+  base: 150
+  min: 75
+  max: 208

@@ -74,3 +74,82 @@ antes, no vuelve a pasar. Causa sin aclarar.
 
 - **Las skins sin el paquete.** Quien lo rechaza ve al comerciante morado y negro, así que el paquete es obligatorio (Sack, 2026-12-22):
   `distribution.required: true` en SackResourcePack, que echa a quien lo rechaza. En main ya estaba. No se sube nada a mineskin.org.
+
+# 0.9.0: los veinte comerciantes
+
+2026-12-22. Paper 26.1.2, SQLite, jar de desarrollo de `13fd65d1` (las tiendas, los 127 intercambios y la subida, con el de `9b605b3d`; entre
+los dos solo cambia la auditoría de arbitraje). Guion: `scripts/qa11.js` del banco `traders-qa`.
+
+| Qué | Resultado |
+|---|---|
+| Subida desde la 0.7.1 con datos: base en la v7, copia previa, mismas filas en diario, reputación y encargos | PASS |
+| El granjero editado a mano sigue igual; su versión nueva queda en `.rpgroll/actualizaciones/` | PASS |
+| Las veinte tiendas abren y ninguna oferta sale rota | PASS |
+| Los 127 intercambios de 19 comerciantes, una vez cada uno: objetos justos y dinero igual al que se ve | PASS |
+| Los 110 cobros, en el libro de Economy con su importe | PASS |
+| Vendedor de temporada: dos ofertas por estación, y las ocho se compran | PASS |
+| Cuatro compras al contrabandista y el sello: la herrera baja 8 y el gremio, 10 | PASS |
+| Tableros `cocina` y `caza`, por orden y como bloque | PASS |
+| El trofeo paga 92 y un silbato; el silbato trae al coleccionista y se gasta; otra vez el mismo día, ni viene ni se gasta | PASS |
+| Evento `vacio`: llega con su modelo, vende y se va | PASS |
+| El mercader de las profundidades, dentro de una mazmorra | PASS |
+| Los veinte cuerpos: maniquí o modelo, y el clic abre su tienda | PASS |
+| Apariciones de día y de noche en llanura, bosque, río, desierto y aldea: los suyos y nadie más | PASS (6) |
+| `audit arbitrage` con Cooking, Furniture, Items, Machines, Recipes, Structures y Utilities: ninguna vuelta | PASS (7) |
+| Solo la Lib y Traders: sin errores ni avisos, ninguna oferta rota | PASS (8) |
+| Con Vault y sin Economy: tres compras cobran lo que marcan | PASS |
+
+(6) `/place structure` no registra la aldea en el mundo: para probar STRUCTURE hace falta una natural (`/locate`).
+
+(7) Arreglado en `13fd65d1`: la auditoría no reconocía los ítems de Utilities ni de Cooking y se saltaba sus recetas. Con compradores malos
+plantados encuentra la vuelta por las recetas de Utilities. Cooking no se plantó. Los precios de Utilities se quedan como estaban.
+
+(8) Sin Seasons, el vendedor de temporada nunca aparece solo; si un administrador lo pone a mano, su tienda sale vacía.
+
+Cliente de verdad (Java 26.3, Paper 26.3, jar de `13fd65d1`), subiendo desde los datos de la 0.8.0:
+
+| Qué | Resultado |
+|---|---|
+| Las 14 skins, de frente | Se ven bien |
+| Coleccionista, mercader de las profundidades y mercader del vacío | Se ven bien |
+| Goblins de veta, de brasas, de la grieta, de arena y de escarcha; los dos últimos salen solos por su bioma | Se ven bien |
+| La tienda del goblin de brasas se abre desde su modelo; la del hechicero, por orden | PASS |
+| Catálogo y editor con los veinte | Caben en una página |
+
+En modo espectador se ve un aldeano transparente detrás de cada modelo: es el cuerpo invisible, y en los demás modos no sale.
+
+Sin probar en la 0.9.0: MariaDB, varios jugadores a la vez en los comerciantes nuevos y las animaciones de los modelos en vídeo.
+
+# RPGRoll-Traders 1.0.0 — jar de venta y arreglos de la revisión
+
+2026-12-23. Jar de venta compilado de `065abb15` sin `-Prpgroll.dev` (`DEV_BUILD` a `false`), sha256 `573d4443ff9f…40ddf7`. Se arrancó sin
+licencia en Paper 26.3. Lo demás se probó con ese mismo contenido y las dos clases de licencia del jar de desarrollo, en Paper 26.1.2 con
+SQLite y RPGRoll-Lib 1.1.16. Guiones: `qa11.js` y `qa12.js`.
+
+| Qué | Resultado |
+|---|---|
+| Sin licencia: se deshabilita, dice por qué y en qué archivo va la clave; el servidor sigue y no quedan órdenes suyas | PASS |
+| Subida desde los datos de la 0.9.0: actualiza los YAML que nadie tocó y conserva los editados | PASS |
+| Las veinte tiendas y los 127 intercambios, una vez cada uno: cobran lo que marcan y entregan lo suyo | PASS (1) |
+| Las cuatro estaciones del vendedor de temporada; cada cobro, en el libro de Economy; consola sin errores | PASS |
+| Pedir 8 con dinero para 5: hace 5, cobra 5 y dice «Se hizo 5 de 8 veces» y por qué | PASS |
+| El editor rechaza un libro con dos encantamientos, una caja llena y un pico gastado; acepta un pico nuevo y un libro de uno | PASS |
+| Los dos arreglos, vistos en el cliente 26.3 | PASS |
+| El jar de venta tal cual, con carpeta nueva y una licencia de prueba de «todo»: la tienda la acepta, también al reiniciar; vende y compra | PASS |
+
+(1) 122 sin RPGRoll-Items ni Utilities, y los 5 que venden cosas suyas en un segundo arranque con ellos.
+
+Sin probar en la 1.0.0: una licencia solo de `traders` (el producto aún no existe en la tienda), MariaDB y varios jugadores.
+
+# RPGRoll-Traders 1.0.1 — nombres en blanco
+
+2026-12-23. Jar de venta compilado de `df7c8017` en una copia limpia, sin `-Prpgroll.dev`, sha256 `148059a024db…1a8d9`. Frente al 1.0.0 vendido
+solo cambian `plugin.yml` y los cuatro YAML; ninguna clase. Probado en Paper 26.3 con las dos clases de licencia de desarrollo.
+
+| Qué | Resultado |
+|---|---|
+| Subida desde los datos de la 1.0.0: actualiza los tres YAML sin tocar y conserva el editado, con el nuevo en `.rpgroll/actualizaciones/` | PASS |
+| Copiar el apartado sobre el editado y `/rpgtraders reload`: nombre nuevo | PASS |
+| Los cuatro nombres, legibles de día en el cliente 26.3; la tienda del mercader abre | PASS |
+
+Sin repetir en la 1.0.1: el arranque sin licencia y con ella (las clases son las mismas que en la 1.0.0).

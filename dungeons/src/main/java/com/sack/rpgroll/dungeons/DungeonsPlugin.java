@@ -155,6 +155,9 @@ public class DungeonsPlugin extends JavaPlugin {
         BuiltinDungeonActions.registerAll(actionRegistry, this);
 
         engine = new DungeonEngine(this, dungeonManager, stateManager, rankingManager, actionRegistry, langManager);
+        if (!MobsIntegration.rooms(mob -> engine.fightersOf(mob.getUniqueId()))) {
+            getLogger().warning("⚠ Este RPGRoll-Mobs es anterior: sus criaturas no sabrán en qué sala pelean. Actualízalo.");
+        }
         engine.useTemplates(templateStore::size, instancesConfig.plotSpacing());
         engine.useReconnectSeconds(instancesConfig::reconnectSeconds);
         if (instanceWorld != null) {

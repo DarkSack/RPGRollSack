@@ -15,10 +15,11 @@ import java.util.Set;
  * @param multipliers    multiplica el atributo
  * @param damage         multiplica todo golpe suyo
  * @param healsPerSecond lo que cura; solo sirve para calcular cuánto aguanta
+ * @param aiProfile      cómo pelea quien lo lleva, de {@code ai/}; {@code null}, como ya lo hiciera
  */
 public record EliteDefinition(String id, String name, double weight, Set<String> excludeEntities, boolean noModel,
         Map<String, Double> add, Map<String, Double> multipliers, double damage, double healsPerSecond,
-        String particle, VariantDefinition behavior) implements RPGContent {
+        String particle, VariantDefinition behavior, String aiProfile) implements RPGContent {
 
     public EliteDefinition {
         excludeEntities = Set.copyOf(excludeEntities);

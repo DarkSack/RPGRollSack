@@ -1,0 +1,20 @@
+# Vitalidad: vida máxima mientras lleves la pieza.
+id: vitality
+display-name: "&cVitalidad"
+rarity: EPIC
+max-level: 5
+
+description:
+  - "&7+{level} de vida máxima por pieza"
+
+categories:
+  - ARMOR
+
+trigger:
+  - PASSIVE
+
+effects:
+  - type: ATTRIBUTE
+    attribute: "max_health"
+    amount: "{level}"
+    operation: "add"

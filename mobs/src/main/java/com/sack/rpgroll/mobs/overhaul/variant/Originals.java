@@ -5,10 +5,12 @@ import com.sack.rpgroll.mobs.integration.ModelsIntegration;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Ageable;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Zombie;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -38,6 +40,33 @@ public final class Originals {
         if (entity instanceof Ageable ageable) {
             ageable.setAdult();
         }
+        demoteLeader(entity);
+        // Lo que lleve después lo habrá recogido.
+        if (entity.getEquipment() != null) {
+            entity.getEquipment().clear();
+        }
+        entity.leaveVehicle();
+        entity.eject();
+        ModelsIntegration.conceal(entity);
+    }
+
+    /** Adulta y sola: el juego hace nacer a su base, a veces, cría, montada en un pollo o con un jinete encima. */
+    public static void alone(LivingEntity entity) {
+        if (entity instanceof Ageable ageable) {
+            ageable.setAdult();
+        }
+        List<Entity> others = new ArrayList<>(entity.getPassengers());
+        if (entity.getVehicle() != null) {
+            others.add(entity.getVehicle());
+        }
+        entity.leaveVehicle();
+        entity.eject();
+        // Lo que nació con ella sobra; el pollo de una aldea ya estaba ahí.
+        others.stream().filter(other -> other.getTicksLived() <= 1).forEach(Entity::remove);
+    }
+
+    /** La vida de una criatura definida en YAML es la que dice su archivo, no la de un zombi líder. */
+    public static void demoteLeader(LivingEntity entity) {
         if (entity instanceof Zombie) {
             for (String name : List.of("max_health", "spawn_reinforcements")) {
                 AttributeInstance attribute = VariantApplier.instance(entity, name);
@@ -46,13 +75,6 @@ public final class Originals {
                 }
             }
         }
-        // Lo que lleve después lo habrá recogido.
-        if (entity.getEquipment() != null) {
-            entity.getEquipment().clear();
-        }
-        entity.leaveVehicle();
-        entity.eject();
-        ModelsIntegration.conceal(entity);
     }
 
     /** Con nombre, atada o con algo que recogió, ya es de alguien: no se borra nunca. */

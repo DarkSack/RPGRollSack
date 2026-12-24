@@ -2,6 +2,7 @@ id: ore_zombie
 entity: ZOMBIE
 family: zombie
 display-name: "&7Zombi mineral"
+ai-profile: bodyguard
 conditions:
   environments: [NORMAL]
   min-y: 0

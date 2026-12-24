@@ -5,7 +5,7 @@
 #
 #   kind      qué hace:
 #     PLAIN     nada por sí mismo: una moneda, un sello, un premio
-#     BAG       clic derecho: da rolls premios de loot al azar. weight es lo que pesa cada uno en el sorteo
+#     BAG       clic derecho: da rolls premios (de 1 a 9) de loot al azar. weight es lo que pesa cada uno en el sorteo
 #     COUPON    rebaja una compra entera (0.20 = 20 %) al confirmarla; se suma a los demás descuentos, hasta max-discount
 #     COMPASS   clic derecho: señala al comerciante de paso más cercano de esas rarities, en ese mundo. Sin la línea, a
 #               cualquiera. Su material tiene que ser COMPASS
@@ -23,12 +23,20 @@ items:
   moneda_cobre: { kind: PLAIN, material: COPPER_NUGGET, name: "&6Moneda de cobre", lore: ["&7La herrera la cambia por 1."] }
   moneda_plata: { kind: PLAIN, material: IRON_NUGGET, name: "&fMoneda de plata", lore: ["&7La herrera la cambia por 10."] }
   moneda_oro: { kind: PLAIN, material: GOLD_NUGGET, name: "&eMoneda de oro", lore: ["&7La herrera la cambia por 100."] }
+  # La del mercader del vacío. No se cambia por dinero en ningún sitio.
+  moneda_vacio: { kind: PLAIN, material: AMETHYST_SHARD, name: "&5Moneda del vacío", lore: ["&7Solo la acepta el mercader del vacío."] }
   # Un intercambio con requires: { item: "traders:sello_gremio" } solo se abre a quien lo lleve encima. No se gasta.
   sello_gremio:
     kind: PLAIN
     material: FLINT
     name: "&2Sello del gremio"
     lore: ["&7Llévalo encima: abre tratos de los goblins."]
+  # Se gana con el trofeo del tablero de la caza.
+  silbato:
+    kind: PLAIN
+    material: IRON_NUGGET
+    name: "&eSilbato del coleccionista"
+    lore: ["&7Clic derecho en el suelo: viene quien paga", "&7por rarezas. Se gasta."]
   cupon:
     kind: COUPON
     material: PAPER
@@ -39,8 +47,8 @@ items:
     kind: COMPASS
     material: COMPASS
     name: "&dRumbo mercante"
-    lore: ["&7Clic derecho: señala al goblin de paso", "&7más cercano de este mundo."]
-    # Con common señalaría también al granjero.
+    lore: ["&7Clic derecho: señala al comerciante de paso", "&7poco común más cercano de este mundo."]
+    # Con common señalaría también al granjero y a la cocinera.
     rarities: [uncommon, rare, epic, legendary]
   bolsa:
     kind: BAG
@@ -72,6 +80,20 @@ items:
     name: "&6Tablero de la mina"
     lore: ["&7Ponlo y haz clic derecho: encargos", "&7de la mina."]
     recipe: { shape: ["WPW", "PIP", "WTW"], keys: { W: OAK_PLANKS, P: PAPER, I: INK_SAC, T: RAW_IRON } }
+  tablero_cocina:
+    kind: BOARD
+    material: LECTERN
+    board: cocina
+    name: "&6Tablero de la cocina"
+    lore: ["&7Ponlo y haz clic derecho: encargos", "&7de la cocina."]
+    recipe: { shape: ["WPW", "PIP", "WTW"], keys: { W: OAK_PLANKS, P: PAPER, I: INK_SAC, T: PUMPKIN } }
+  tablero_caza:
+    kind: BOARD
+    material: LECTERN
+    board: caza
+    name: "&6Tablero de la caza"
+    lore: ["&7Ponlo y haz clic derecho: encargos", "&7de la caza."]
+    recipe: { shape: ["WPW", "PIP", "WTW"], keys: { W: OAK_PLANKS, P: PAPER, I: INK_SAC, T: BONE } }
   campamento:
     kind: CAMP
     material: CAMPFIRE

@@ -35,15 +35,18 @@ La esquiva entra por `PlayerInputEvent`: `Defender` guarda las teclas y detecta 
 |---|---|
 | CombatService, AttackEngine | `engine/CombatEngine`, `engine/Fighter` (tiempos, sin Bukkit) |
 | ComboRegistry | `ContentManager<Moveset>` + `config/MovesetParser`, `AttackParser` |
-| WeaponRegistry | `weapon/WeaponCatalog`, `WeaponResolver`, `WeaponItems` |
+| WeaponRegistry | `weapon/WeaponCatalog`, `WeaponResolver`, `WeaponItems`; recetas y forja, `WeaponRecipes`; modelos, `tools/combat/armas.py` |
 | HitDetectionService | `model/HitShape`, `engine/TargetPicker`, `engine/Facing` |
 | DamagePipeline | `damage/DamagePipeline`, `engine/Strike`, `listener/StrikeListener` |
-| StaminaService | `stamina/StaminaPort` (Extras, propia o ninguna) |
+| StaminaService | `stamina/StaminaPort` (Extras, propia o ninguna); `stamina/Refund`, lo que se devuelve a la de Extras |
 | CombatInputAdapter | `listener/InputListener` |
 | CombatEffectService | `integration/HitEffects` |
 | DefenseService | `defense/DefenseService`, `GuardCheck` y `Defender` (sin Bukkit), `listener/DefenseListener` |
 | ProtectionAdapter | No hace falta: el golpe es vanilla y las protecciones lo cancelan como siempre. Aliados en `integration/Allies` |
-| MasteryService, AnimationAdapter | No existen todavía |
+| MasteryService | `mastery/MasteryService`, `MasteryTree`, `MasteryStore` |
+| AnimationAdapter | No hay: el brazo lo mueve el cliente (§10.3 del diseño) |
+| Menús | `gui/`: `Menus` (cómo se abren), `CombatMenu` (lo común), `TreeLayout` (sitio de cada nodo). Los dibuja `tools/combat/menus.py` |
+| Ritmo y penetración | `engine/Tempo`, `damage/ArmorPierce`. Se suman por `Stats`, de la Lib |
 
 ## Por qué el golpe es `player.attack`
 
@@ -65,6 +68,8 @@ vanilla. Tres detalles lo hacen posible:
    Después, en LOWEST también, la guardia de un arma resta lo que para.
 4. Tope `max-hit`, si lo hay.
 5. El resto de módulos, como siempre: core (LOW), Items y Enchantments (NORMAL), etc. La armadura, al final.
+6. En HIGHEST, `ArmorPierce` devuelve la parte de la armadura que ignora el atacante. Va el último porque un `setDamage`
+   posterior recalcularía la armadura entera.
 
 Los pasos 2 a 4 ocurren en LOWEST y **una vez por objetivo e impacto**. Si un encantamiento daña al mismo
 objetivo dentro del golpe, ese daño no se multiplica otra vez: no hay ciclos.

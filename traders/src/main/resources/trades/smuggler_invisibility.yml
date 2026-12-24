@@ -1,0 +1,13 @@
+# A la herrera le sienta mal que se le compre.
+id: smuggler_invisibility
+direction: SELL_TO_PLAYER
+result:
+  - item: "potion:invisibility"
+    amount: 1
+max-uses: 4
+rarity: common
+reputation: { blacksmith: -2 }
+price:
+  base: 78
+  min: 54
+  max: 120

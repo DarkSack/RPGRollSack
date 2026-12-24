@@ -1,0 +1,18 @@
+# Altar del Coloso de piedra. Todas las claves, explicadas en forest_guardian.yml.
+
+id: stone_colossus
+mob: stone_colossus
+icon: CRACKED_STONE_BRICKS
+altar:
+  center: CRACKED_STONE_BRICKS
+  corners: POLISHED_ANDESITE
+offering: {item: IRON_BLOCK, amount: 4}
+biomes: [WINDSWEPT_HILLS, WINDSWEPT_GRAVELLY_HILLS, STONY_PEAKS]
+arena:
+  radius: 20
+  min-open-height: 6
+  particle: END_ROD
+health-per-extra-player: 0.6
+player-cooldown: 60m
+min-contribution: 5
+allow-protected: false

@@ -67,3 +67,12 @@ GUARDIA (clic derecho mantenido)
 ARMAS ESPECIALES (weapons/*.yml)
   attacks         ataques que cambian los de la familia solo para esa arma: heavy, sprint, jump, plunge, counter,
                   throw o technique, con los mismos campos que en la familia. El combo (light, dual) no se cambia
+
+ARMAS PROPIAS (weapons/*.yml, sección item)
+  model           clave item_model del resource pack. Las de fábrica (rpgroll_combat:...) van en el jar y necesitan
+                  SackResourcePack (/srp publish); sin él, el arma se ve como su material
+  craft           receta de la mesa de crafteo: shape (de una a tres filas igual de largas; el espacio es un hueco) y
+                  keys (qué material es cada letra). Solo vale el material normal, no un ítem de otro plugin hecho de él
+  forge           mejora en la mesa de herrería: template, base (el id de otra arma propia) y addition. El arma
+                  conserva encantamientos, desgaste y nombre
+  Sin craft ni forge, el arma solo se consigue con /rpgcombat give. Un arma propia no sirve de ingrediente.

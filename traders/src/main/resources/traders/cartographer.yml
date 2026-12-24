@@ -1,0 +1,24 @@
+id: cartographer
+display-name: "&bCartógrafa del compás"
+icon: minecraft:map
+category: oficio
+level: 1
+dialogue:
+  greet: ["&7No estás perdido, {player}. Estás sin dibujar.", "&7El norte es hacia allá. Casi siempre."]
+stock:
+  scope: PLAYER
+  restock: { every: 1d }
+trades: [cartographer_merchant_compass, cartographer_map, cartographer_compass, cartographer_globe,
+  cartographer_glow_ink, cartographer_feather]
+talk:
+  - ask: "¿Tienes mapas de tesoros?"
+    say: ["&7Tengo papel en blanco, que es un tesoro que aún no sabe dónde está."]
+  - ask: "¿Qué señala ese rumbo mercante?"
+    say: ["&7Al goblin de paso más cercano. O a otro de los míos, si es poco común."]
+  - ask: "¿Para qué quieres plumas?"
+    say: ["&7Para escribir. Y para que las gallinas me teman.", "&7Con tinta luminosa y una buena pluma, se dibuja hasta de noche."]
+body: "skin:cartografa"
+fallback-body: "villager:cartographer"
+spawn:
+  type: WANDERING
+  rarity: uncommon

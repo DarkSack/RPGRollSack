@@ -56,6 +56,7 @@ enchantment_browser_gui:
   close_button: "Close"
   prompt_new: "Type the id of the new enchantment:"
   already_exists: "&cAn enchantment with that id already exists."
+  invalid_id: "&cInvalid id: use plain letters, numbers, _ and -."
 
 # GUI: enchantment editor (admin)
 enchantment_editor_gui:
@@ -69,9 +70,9 @@ enchantment_editor_gui:
   chance_slot_name: "&eChance: {chance}%"
   chance_slot_lore: "&7Click: +5 · Right-click: -5"
   conflicts_slot_name: "&eConflicts: {conflicts}"
-  conflicts_slot_lore: "&7Click to type the comma-separated list"
+  conflicts_slot_lore: "&7Click to type the comma-separated list · Right click: clear"
   conditions_slot_name: "&eConditions: {count}"
-  conditions_slot_lore: "&7Click to type the full list, one per line"
+  conditions_slot_lore: "&7Click to type the full list, separated by ';' · Right click: clear"
   toggle_lore: "&8Click to toggle"
   effect_remove_hint: "&8Shift-click to remove"
   add_effect_button: "&aAdd effect"

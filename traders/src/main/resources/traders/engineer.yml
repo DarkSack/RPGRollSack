@@ -1,0 +1,23 @@
+id: engineer
+display-name: "&cIngeniera de pistones"
+icon: minecraft:sticky_piston
+category: oficio
+level: 1
+dialogue:
+  greet: ["&7Cuidado con el cable, {player}. Ese no. El otro. Ese.", "&7Si hace clic, va bien. Si hace clic, clic, clic, corre."]
+stock:
+  scope: PLAYER
+  restock: { every: 1d }
+trades: [engineer_repeater, engineer_observer, engineer_hopper, engineer_sticky_piston, engineer_redstone,
+  engineer_quartz, engineer_slime, engineer_circuit, engineer_motor]
+talk:
+  - ask: "¿Qué compras?"
+    say: ["&7Redstone, cuarzo y bolas de slime. Lo pegajoso no lo trae nadie, y así van mis pistones."]
+  - ask: "¿Me montas una puerta secreta?"
+    say: ["&7Te vendo las piezas. Las puertas secretas dejan de serlo cuando las monta otra persona."]
+  - ask: "¿Tus máquinas funcionan?"
+    say: ["&7Todas. Algunas incluso hacen lo que yo quería.", "&7Hasta que llueve, {player}."]
+body: "skin:ingeniera"
+fallback-body: "villager:toolsmith"
+spawn:
+  type: PERMANENT

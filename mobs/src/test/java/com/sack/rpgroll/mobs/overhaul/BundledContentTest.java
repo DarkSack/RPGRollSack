@@ -16,6 +16,7 @@ import com.sack.rpgroll.mobs.core.MobAction;
 import com.sack.rpgroll.mobs.core.MobSkill;
 import com.sack.rpgroll.mobs.core.MobTrigger;
 import com.sack.rpgroll.mobs.overhaul.action.OverhaulActions;
+import com.sack.rpgroll.mobs.overhaul.action.SpellAction;
 import com.sack.rpgroll.mobs.overhaul.behavior.BehaviorDefinition;
 import com.sack.rpgroll.mobs.overhaul.behavior.BehaviorParser;
 import com.sack.rpgroll.mobs.overhaul.behavior.TraitDefinition;
@@ -53,6 +54,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -267,6 +270,7 @@ class BundledContentTest {
         ActionRegistry registry = new ActionRegistry(null);
         BuiltinMobActions.registerAll(registry, null, null);
         OverhaulActions.registerAll(registry, null);
+        SpellAction.register(registry, () -> SpellAction.Spells.NONE, mob -> null);
         Set<String> types = registry.types();
 
         List<MobSkill> skills = new ArrayList<>();
@@ -555,6 +559,70 @@ class BundledContentTest {
         return yamls("mobs").stream().map(new MobParser()::parse).toList();
     }
 
+    /** Los hechizos que vienen con RPGRoll-Magic, leídos de su YAML. */
+    private static SpellAction.Spells magic() throws IOException {
+        Map<String, SpellAction.Reach> reaches = new HashMap<>();
+        try (Stream<Path> files = Files.list(Path.of("../magic/src/main/resources/spells"))) {
+            for (Path file : files.toList()) {
+                YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file.toFile());
+                double radius = 0;
+                double width = 0;
+                for (Map<?, ?> component : yaml.getMapList("components")) {
+                    switch (component.get("type").toString()) {
+                        case "DAMAGE_AREA" -> radius = Math.max(radius, ((Number) component.get("radius")).doubleValue());
+                        case "PROJECTILE" -> width = Math.max(width, ((Number) component.get("hit-radius")).doubleValue());
+                        default -> {
+                        }
+                    }
+                }
+                reaches.put(yaml.getString("id"), new SpellAction.Reach(radius, width, Set.of()));
+            }
+        }
+        return new SpellAction.Spells() {
+            @Override
+            public boolean has(String id) {
+                return reaches.containsKey(id);
+            }
+
+            @Override
+            public SpellAction.Reach reach(String id) {
+                return reaches.get(id);
+            }
+
+            @Override
+            public void cast(String id, org.bukkit.entity.LivingEntity caster, org.bukkit.Location aim, boolean fromAim,
+                    double power, java.util.function.Predicate<org.bukkit.entity.Player> victims,
+                    java.util.function.BiConsumer<org.bukkit.entity.Player, Double> damage) {
+            }
+        };
+    }
+
+    @Test
+    void theEightAltarsAreThere() throws IOException {
+        assertEquals(Set.of("forest_guardian", "crypt_king", "infernal_lord", "glacial_titan", "arachnid_queen",
+                "spectral_knight", "stone_colossus", "void_devourer"),
+                yamls("encounters").stream().map(yaml -> yaml.getString("id")).collect(java.util.stream.Collectors.toSet()));
+    }
+
+    /** Lo que invoca un ataque se va antes de que se junten más de seis. */
+    @Test
+    void noBossFillsItsArena() throws IOException {
+        for (YamlConfiguration yaml : yamls("mobs/bosses")) {
+            var list = yaml.getConfigurationSection("attacks.list");
+            for (String id : list == null ? Set.<String>of() : list.getKeys(false)) {
+                for (String when : List.of("start", "hit", "end")) {
+                    for (Map<?, ?> action : list.getMapList(id + "." + when)) {
+                        if ("SUMMON".equals(action.get("type"))) {
+                            double wait = Double.parseDouble(list.getString(id + ".cooldown").replace("s", ""));
+                            double waves = Math.ceil(((Number) action.get("seconds")).doubleValue() / wait);
+                            assertTrue(((Number) action.get("amount")).intValue() * waves <= 6, yaml.getString("id") + "." + id);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     @Test
     void theBundledBossesAreClean() throws IOException {
         List<EncounterDefinition> altars = yamls("encounters").stream().map(new EncounterParser()::parse).toList();
@@ -562,9 +630,11 @@ class BundledContentTest {
         ActionRegistry registry = new ActionRegistry(null);
         BuiltinMobActions.registerAll(registry, null, null);
         OverhaulActions.registerAll(registry, null);
+        SpellAction.register(registry, () -> SpellAction.Spells.NONE, mob -> null);
         assertEquals(List.of(), BossValidator.validate(mobs(), altars, new BossValidator.Known(registry.types(),
                 model -> ModelFolder.animations(RESOURCES.resolve("models"), model), biome -> true,
-                block -> Material.matchMaterial(block) != null, item -> Material.matchMaterial(item) != null, Set.of())));
+                block -> Material.matchMaterial(block) != null, item -> Material.matchMaterial(item) != null, Set.of(),
+                magic())));
         for (EncounterDefinition altar : altars) {
             assertTrue(Material.matchMaterial(altar.icon()) != null, altar.id() + ": " + altar.icon());
         }
@@ -576,6 +646,9 @@ class BundledContentTest {
         int checked = 0;
         for (MobDefinition mob : mobs()) {
             for (AttackDefinition attack : mob.attacks().list()) {
+                if (attack.animation() == null) {
+                    continue; // con el aspecto del juego: solo avisa la marca del suelo
+                }
                 double seconds = 0;
                 for (var animation : JsonParser.parseString(Files.readString(RESOURCES.resolve(
                         "models/" + mob.model().modelEngineId() + ".bbmodel"))).getAsJsonObject().getAsJsonArray("animations")) {
@@ -589,4 +662,44 @@ class BundledContentTest {
         }
         assertTrue(checked > 0);
     }
+
+    /** Un perfil mal escrito no avisa hasta que alguien mira la consola: la criatura pelearía como cualquiera. */
+    @Test
+    void everyAiProfileExistsAndCanBeUsed() throws Exception {
+        java.nio.file.Path root = java.nio.file.Path.of("src/main/resources");
+        java.util.Set<String> profiles = new java.util.HashSet<>();
+        try (var files = java.nio.file.Files.list(root.resolve("ai"))) {
+            files.map(file -> file.getFileName().toString().replace(".yml", "")).forEach(profiles::add);
+        }
+        java.util.List<String> bosses = new java.util.ArrayList<>();
+        int written = 0;
+        for (String folder : java.util.List.of("variants", "elites", "mobs")) {
+            try (var files = java.nio.file.Files.walk(root.resolve(folder))) {
+                for (java.nio.file.Path file : files.filter(f -> f.toString().endsWith(".yml")
+                        && !f.getFileName().toString().startsWith("_")).toList()) {
+                    var yaml = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file.toFile());
+                    String profile = yaml.getString("ai-profile", yaml.getString("ai.profile"));
+                    if (file.getParent().getFileName().toString().equals("bosses")) {
+                        assertNotNull(profile, file + " no dice cómo pelea");
+                        bosses.add(profile);
+                    }
+                    if (profile == null) {
+                        continue;
+                    }
+                    written++;
+                    assertTrue(profiles.contains(profile), file + ": " + profile);
+                    String type = yaml.getString("entity", yaml.getString("base-entity-type"));
+                    if (type != null) {
+                        assertNotEquals(com.sack.rpgroll.mobs.ai.AiRules.Control.NONE,
+                                com.sack.rpgroll.mobs.ai.AiRules.control(org.bukkit.entity.EntityType.valueOf(type),
+                                        folder.equals("mobs")), file + ": " + type + " no lo usaría");
+                    }
+                }
+            }
+        }
+        assertEquals(9, bosses.size());
+        assertTrue(new java.util.HashSet<>(bosses).size() >= 7, "cada jefe a su manera: " + bosses);
+        assertTrue(written >= 30, "solo " + written);
+    }
+
 }

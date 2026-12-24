@@ -11,6 +11,7 @@ import org.bukkit.inventory.FurnaceRecipe;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.RecipeChoice;
 import org.bukkit.inventory.ShapedRecipe;
+import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -82,5 +83,18 @@ class RecipeEdgesTest {
         assertEquals(List.of(recipe("r", Map.of("item:gem", 2.0), "minecraft:dirt", 4)), RecipeEdges.of("r",
                 List.of(List.of(Stacks.rpgItem(Material.EMERALD, "gem", 2)), List.of()),
                 List.of(Stacks.plain(Material.DIRT, 4))));
+    }
+
+    /** Con su marca: si no se reconocieran, la auditoría se saltaría todas las recetas de esos módulos. */
+    @Test
+    void itemsOfOtherModules() {
+        ItemStack gear = Stacks.blank(Material.PAPER);
+        gear.getItemMeta().getPersistentDataContainer()
+                .set(new NamespacedKey("rpgroll_utilities", "id"), PersistentDataType.STRING, "gear");
+        ItemStack flour = Stacks.blank(Material.PAPER);
+        flour.getItemMeta().getPersistentDataContainer()
+                .set(new NamespacedKey("rpgroll_cooking", "id"), PersistentDataType.STRING, "flour");
+        assertEquals(List.of(recipe("r", Map.of("rpgcooking:flour", 1.0), "utilities:gear", 1)),
+                RecipeEdges.of("r", List.of(List.of(flour)), List.of(gear)));
     }
 }

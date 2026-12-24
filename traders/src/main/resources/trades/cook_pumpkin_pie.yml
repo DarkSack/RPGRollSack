@@ -1,0 +1,11 @@
+id: cook_pumpkin_pie
+direction: SELL_TO_PLAYER
+result:
+  - item: minecraft:pumpkin_pie
+    amount: 8
+max-uses: 4
+rarity: common
+price:
+  base: 43
+  min: 26
+  max: 86

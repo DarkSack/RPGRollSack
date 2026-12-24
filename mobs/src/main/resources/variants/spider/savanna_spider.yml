@@ -2,6 +2,7 @@ id: savanna_spider
 entity: SPIDER
 family: spider
 display-name: "&6Araña de la sabana"
+ai-profile: pack
 conditions:
   biomes: ["minecraft:savanna", "minecraft:savanna_plateau", "minecraft:windswept_savanna"]
   nearby-blocks: [GRASS_BLOCK, COARSE_DIRT]  # el bioma vale también bajo tierra: ahí no pega

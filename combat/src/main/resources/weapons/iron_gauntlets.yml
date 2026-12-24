@@ -4,8 +4,13 @@ display-name: "Guanteletes de hierro"
 family: gauntlets
 item:
   material: IRON_SWORD
+  model: rpgroll_combat:iron_gauntlets
   damage: 5
   speed: 2.6
+  # En la mesa de crafteo; el espacio es un hueco.
+  craft:
+    shape: ["III", "ILI"]
+    keys: {I: IRON_INGOT, L: LEATHER}
 
 translations:
   en:

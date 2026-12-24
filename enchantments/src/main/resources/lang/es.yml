@@ -56,6 +56,7 @@ enchantment_browser_gui:
   close_button: "Cerrar"
   prompt_new: "Escribe el id del nuevo encantamiento:"
   already_exists: "&cYa existe un encantamiento con ese id."
+  invalid_id: "&cId inválido: usa letras sin tilde, números, _ y -."
 
 # GUI: editor de un encantamiento (admin)
 enchantment_editor_gui:
@@ -69,9 +70,9 @@ enchantment_editor_gui:
   chance_slot_name: "&eProbabilidad: {chance}%"
   chance_slot_lore: "&7Clic: +5 · Clic derecho: -5"
   conflicts_slot_name: "&eConflictos: {conflicts}"
-  conflicts_slot_lore: "&7Clic para escribir la lista separada por comas"
+  conflicts_slot_lore: "&7Clic para escribir la lista separada por comas · Clic derecho: vaciar"
   conditions_slot_name: "&eCondiciones: {count}"
-  conditions_slot_lore: "&7Clic para escribir la lista completa, una por línea"
+  conditions_slot_lore: "&7Clic para escribir la lista completa, separada por ';' · Clic derecho: vaciar"
   toggle_lore: "&8Clic para alternar"
   effect_remove_hint: "&8Mayús + clic para quitar"
   add_effect_button: "&aAgregar efecto"

@@ -14,7 +14,6 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-import java.util.List;
 import java.util.Locale;
 
 /**
@@ -24,18 +23,19 @@ import java.util.Locale;
  */
 public class RaceEvolutionEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 36;
-    private static final int BASE_RACE_SLOT = 9;
-    private static final int NAME_SLOT = 10;
-    private static final int REQUIREMENTS_SLOT = 11;
-    private static final int STATS_SLOT = 12;
-    private static final int TRAITS_SLOT = 13;
-    private static final int SKILLS_SLOT = 14;
-    private static final int AFFINITIES_SLOT = 15;
-    private static final int RESISTANCES_SLOT = 16;
-    private static final int WEAKNESSES_SLOT = 17;
-    private static final int PROFESSIONS_SLOT = 18;
-    private static final int BACK_SLOT = 35;
+    static final String ID = "evolution";
+    static final int SIZE = 36;
+    static final int BASE_RACE_SLOT = 9;
+    static final int NAME_SLOT = 10;
+    static final int REQUIREMENTS_SLOT = 11;
+    static final int STATS_SLOT = 12;
+    static final int TRAITS_SLOT = 13;
+    static final int SKILLS_SLOT = 14;
+    static final int AFFINITIES_SLOT = 15;
+    static final int RESISTANCES_SLOT = 16;
+    static final int WEAKNESSES_SLOT = 17;
+    static final int PROFESSIONS_SLOT = 18;
+    static final int BACK_SLOT = 35;
 
     private final RaceEvolutionManager manager;
     private final ChatPromptManager chatPromptManager;
@@ -45,7 +45,8 @@ public class RaceEvolutionEditorGUI extends InventoryGUI {
 
     public RaceEvolutionEditorGUI(Player player, RaceEvolution evolution, RaceEvolutionManager manager,
             ChatPromptManager chatPromptManager, Runnable onBack, LangManager lang) {
-        super(player, lang.component("gui.race_evolution.editor_title", "id", Nombres.texto(evolution.displayName(), evolution.id())), SIZE);
+        super(player, AscensionMenus.title(ID, lang.component("gui.race_evolution.editor_title", "id",
+                Nombres.plano(evolution.displayName(), evolution.id()))), SIZE);
         this.current = evolution;
         this.manager = manager;
         this.chatPromptManager = chatPromptManager;
@@ -65,74 +66,81 @@ public class RaceEvolutionEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, AscensionMenus.filler());
         }
 
-        setItem(BASE_RACE_SLOT, new ItemBuilder(Material.PLAYER_HEAD)
+        setItem(BASE_RACE_SLOT, AscensionMenus.button(new ItemBuilder(Material.PLAYER_HEAD)
                 .setName(lang.component("gui.race_evolution.base_race_label", "race", current.baseRace()))
                 .setLore(lang.component("gui.race_evolution.click_to_change"))
-                .build());
+                .build()));
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(NAME_SLOT, AscensionMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(lang.component("gui.common.name_label", "name", current.displayName()))
                 .setLore(lang.component("gui.common.click_new_value"))
-                .build());
+                .build()));
 
-        setItem(REQUIREMENTS_SLOT, new ItemBuilder(Material.WRITTEN_BOOK)
+        setItem(REQUIREMENTS_SLOT, AscensionMenus.button(new ItemBuilder(Material.WRITTEN_BOOK)
                 .setName(lang.component("gui.race_evolution.requirements_label"))
                 .setLore(Component.text(RequirementsPrompt.format(current.requirements()), NamedTextColor.GRAY),
                         lang.component("gui.race_evolution.requirements_hint"))
-                .build());
+                .build()));
 
-        setItem(STATS_SLOT, new ItemBuilder(Material.IRON_SWORD)
+        setItem(STATS_SLOT, AscensionMenus.button(new ItemBuilder(Material.IRON_SWORD)
                 .setName(lang.component("gui.race_evolution.stats_label", "count", current.statBonus().size()))
                 .setLore(Component.text(NumberMapPrompt.format(current.statBonus()), NamedTextColor.GRAY),
-                        lang.component("gui.race_evolution.stats_hint"))
-                .build());
+                        lang.component("gui.race_evolution.stats_hint"),
+                        lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(TRAITS_SLOT, new ItemBuilder(Material.NETHER_STAR)
+        setItem(TRAITS_SLOT, AscensionMenus.button(new ItemBuilder(Material.NETHER_STAR)
                 .setName(lang.component("gui.race_evolution.traits_label", "count",
                         current.grantedTraits().size()))
                 .setLore(Component.text(String.join(", ", current.grantedTraits()), NamedTextColor.GRAY),
-                        lang.component("gui.common.comma_hint"))
-                .build());
+                        lang.component("gui.common.comma_hint"),
+                        lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(SKILLS_SLOT, new ItemBuilder(Material.BOOK)
+        setItem(SKILLS_SLOT, AscensionMenus.button(new ItemBuilder(Material.BOOK)
                 .setName(lang.component("gui.race_evolution.skills_label", "count",
                         current.grantedSkills().size()))
                 .setLore(Component.text(String.join(", ", current.grantedSkills()), NamedTextColor.GRAY),
-                        lang.component("gui.common.comma_hint"))
-                .build());
+                        lang.component("gui.common.comma_hint"),
+                        lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(AFFINITIES_SLOT, new ItemBuilder(Material.BLAZE_POWDER)
+        setItem(AFFINITIES_SLOT, AscensionMenus.button(new ItemBuilder(Material.BLAZE_POWDER)
                 .setName(lang.component("gui.race_evolution.affinities_label", "count",
                         current.affinityBonus().size()))
                 .setLore(Component.text(NumberMapPrompt.format(current.affinityBonus()), NamedTextColor.GRAY),
-                        lang.component("gui.race_evolution.affinities_hint"))
-                .build());
+                        lang.component("gui.race_evolution.affinities_hint"),
+                        lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(RESISTANCES_SLOT, new ItemBuilder(Material.SHIELD)
+        setItem(RESISTANCES_SLOT, AscensionMenus.button(new ItemBuilder(Material.SHIELD)
                 .setName(lang.component("gui.race_evolution.resistances_label", "count",
                         current.resistances().size()))
                 .setLore(Component.text(NumberMapPrompt.format(current.resistances()), NamedTextColor.GRAY),
-                        lang.component("gui.race_evolution.causes_hint"))
-                .build());
+                        lang.component("gui.race_evolution.causes_hint"),
+                        lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(WEAKNESSES_SLOT, new ItemBuilder(Material.TNT)
+        setItem(WEAKNESSES_SLOT, AscensionMenus.button(new ItemBuilder(Material.TNT)
                 .setName(lang.component("gui.race_evolution.weaknesses_label", "count",
                         current.weaknesses().size()))
                 .setLore(Component.text(NumberMapPrompt.format(current.weaknesses()), NamedTextColor.GRAY),
-                        lang.component("gui.race_evolution.causes_hint"))
-                .build());
+                        lang.component("gui.race_evolution.causes_hint"),
+                        lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(PROFESSIONS_SLOT, new ItemBuilder(Material.IRON_PICKAXE)
+        setItem(PROFESSIONS_SLOT, AscensionMenus.button(new ItemBuilder(Material.IRON_PICKAXE)
                 .setName(lang.component("gui.race_evolution.professions_label", "count",
                         current.unlockedProfessions().size()))
                 .setLore(Component.text(String.join(", ", current.unlockedProfessions()), NamedTextColor.GRAY),
-                        lang.component("gui.common.comma_hint"))
-                .build());
+                        lang.component("gui.common.comma_hint"),
+                        lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back_button")));
+        setItem(BACK_SLOT, AscensionMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back_button"))));
     }
 
     @Override
@@ -174,7 +182,7 @@ public class RaceEvolutionEditorGUI extends InventoryGUI {
         }
 
         if (slot == STATS_SLOT) {
-            chatPromptManager.promptKey(player, "gui.race_evolution.prompt_stats", value -> {
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.race_evolution.prompt_stats", value -> {
                 try {
                     replace(new RaceEvolution(current.id(), current.baseRace(), current.displayName(),
                             current.requirements(), NumberMapPrompt.parse(value), current.grantedTraits(),
@@ -188,25 +196,25 @@ public class RaceEvolutionEditorGUI extends InventoryGUI {
         }
 
         if (slot == TRAITS_SLOT) {
-            chatPromptManager.promptKey(player, "gui.race_evolution.prompt_traits",
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.race_evolution.prompt_traits",
                     value -> replace(new RaceEvolution(current.id(), current.baseRace(), current.displayName(),
-                            current.requirements(), current.statBonus(), List.of(value.trim().split(",")),
+                            current.requirements(), current.statBonus(), ListPrompt.parse(value),
                             current.grantedSkills(), current.affinityBonus(), current.resistances(),
                             current.weaknesses(), current.unlockedProfessions())));
             return;
         }
 
         if (slot == SKILLS_SLOT) {
-            chatPromptManager.promptKey(player, "gui.race_evolution.prompt_skills",
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.race_evolution.prompt_skills",
                     value -> replace(new RaceEvolution(current.id(), current.baseRace(), current.displayName(),
                             current.requirements(), current.statBonus(), current.grantedTraits(),
-                            List.of(value.trim().split(",")), current.affinityBonus(), current.resistances(),
+                            ListPrompt.parse(value), current.affinityBonus(), current.resistances(),
                             current.weaknesses(), current.unlockedProfessions())));
             return;
         }
 
         if (slot == AFFINITIES_SLOT) {
-            chatPromptManager.promptKey(player, "gui.race_evolution.prompt_affinities", value -> {
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.race_evolution.prompt_affinities", value -> {
                 try {
                     replace(new RaceEvolution(current.id(), current.baseRace(), current.displayName(),
                             current.requirements(), current.statBonus(), current.grantedTraits(),
@@ -220,7 +228,7 @@ public class RaceEvolutionEditorGUI extends InventoryGUI {
         }
 
         if (slot == RESISTANCES_SLOT) {
-            chatPromptManager.promptKey(player, "gui.race_evolution.prompt_resistances", value -> {
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.race_evolution.prompt_resistances", value -> {
                 try {
                     replace(new RaceEvolution(current.id(), current.baseRace(), current.displayName(),
                             current.requirements(), current.statBonus(), current.grantedTraits(),
@@ -234,7 +242,7 @@ public class RaceEvolutionEditorGUI extends InventoryGUI {
         }
 
         if (slot == WEAKNESSES_SLOT) {
-            chatPromptManager.promptKey(player, "gui.race_evolution.prompt_weaknesses", value -> {
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.race_evolution.prompt_weaknesses", value -> {
                 try {
                     replace(new RaceEvolution(current.id(), current.baseRace(), current.displayName(),
                             current.requirements(), current.statBonus(), current.grantedTraits(),
@@ -248,11 +256,11 @@ public class RaceEvolutionEditorGUI extends InventoryGUI {
         }
 
         if (slot == PROFESSIONS_SLOT) {
-            chatPromptManager.promptKey(player, "gui.race_evolution.prompt_professions",
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.race_evolution.prompt_professions",
                     value -> replace(new RaceEvolution(current.id(), current.baseRace(), current.displayName(),
                             current.requirements(), current.statBonus(), current.grantedTraits(),
                             current.grantedSkills(), current.affinityBonus(), current.resistances(),
-                            current.weaknesses(), List.of(value.trim().split(",")))));
+                            current.weaknesses(), ListPrompt.parse(value))));
             return;
         }
 
