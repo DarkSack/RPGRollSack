@@ -57,6 +57,10 @@ Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la co
 - 🔧 **Arreglos del editor** — guardar ya no borra `translations` ni crea otro archivo con el mismo id, el menú vuelve solo tras escribir en el chat, el clic derecho vacía los campos opcionales, un valor mal escrito avisa en vez de guardarse y las listas largas tienen páginas
 - 🌍 **Comandos en tu idioma** — `/canal unirse`, `/ignorar`, `/idioma aprender`… en español y portugués; los nombres en inglés siguen funcionando
 
+## RPGRoll-Mobs 1.10.1
+
+- 🏹 **Flechas contra criaturas con modelo** — con FreeMinecraftModels, su daño llegaba sin decir quién había disparado: los jefes de altar no lo recibían y las demás criaturas no sabían de quién venía. Ahora cuentan como cualquier flecha, también para el reparto del botín, y la armadura de la criatura las frena
+
 ## RPGRoll-Mobs 1.10.0 y RPGRoll-Dungeons 1.4.2
 
 Mobs necesita RPGRoll-Lib 1.1.16 o posterior. Los archivos de `ai/`, `elites/`, `variants/` y `mobs/bosses/` que no hayas editado se actualizan solos al arrancar. Los que editaste no se tocan: su versión nueva queda en `.rpgroll/actualizaciones/`, dentro de la carpeta de Mobs.
