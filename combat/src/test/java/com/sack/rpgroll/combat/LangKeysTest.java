@@ -2,6 +2,7 @@ package com.sack.rpgroll.combat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.sack.rpgroll.combat.gui.CombatText;
 import com.sack.rpgroll.combat.mastery.Bonus;
 import com.sack.rpgroll.combat.mastery.MasteryTree;
 import com.sack.rpgroll.combat.model.AttackKind;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -54,24 +56,30 @@ class LangKeysTest {
     void everyKeyTheCodeUsesExistsAndNoneIsLeftOver() throws Exception {
         Path root = Path.of("src/main/java/com/sack/rpgroll/combat");
         StringBuilder code = new StringBuilder();
-        for (String file : List.of("CombatPlugin.java", "command/CombatCommand.java", "engine/CombatEngine.java",
-                "weapon/WeaponItems.java", "defense/DefenseService.java",
-                "command/MasteryCommand.java", "mastery/MasteryService.java")) {
-            code.append(Files.readString(root.resolve(file)));
+        List<Path> files = new ArrayList<>(Stream.of("CombatPlugin.java", "command/CombatCommand.java",
+                "engine/CombatEngine.java", "weapon/WeaponItems.java", "defense/DefenseService.java",
+                "command/MasteryCommand.java", "mastery/MasteryService.java").map(root::resolve).toList());
+        try (Stream<Path> menus = Files.list(root.resolve("gui"))) {
+            files.addAll(menus.toList());
         }
-        Set<String> used = find("\"(general|usage|weapons|family|give|inspect|debug|stamina|item|defense|mastery|technique)\\.[a-z_]+\"",
+        for (Path file : files) {
+            code.append(Files.readString(file));
+        }
+        Set<String> used = find("\"(general|usage|weapons|family|give|inspect|debug|stamina|item|defense|mastery|technique|gui)(\\.[a-z_]+)+\"",
                 code.toString()).stream().map(k -> k.replace("\"", "")).filter(k -> !k.endsWith(".yml"))
                 .collect(Collectors.toCollection(TreeSet::new));
-        used.add("controls");
+        // Los grupos («mastery.node_name») se completan abajo con el id de cada nodo o rama.
+        used.removeAll(Set.of("mastery.node_name", "mastery.branch_name"));
+        Stream.of(CombatText.Move.values()).map(m -> "moves." + m.name().toLowerCase(Locale.ROOT)).forEach(m ->
+                used.addAll(List.of(m + ".name", m + ".how", m + ".what")));
         Stream.of(AttackKind.values()).forEach(k -> used.add("enum.AttackKind." + k));
-        // Claves armadas en MasteryCommand con el id del nodo, la rama, el estado, el resultado o el bono.
+        // Claves armadas en CombatText con el id del nodo, la rama, el resultado o el bono.
         YamlConfiguration tree = YamlConfiguration.loadConfiguration(new File("src/main/resources/mastery.yml"));
         ConfigurationSection nodes = tree.getConfigurationSection("tree");
         for (String node : nodes.getKeys(false)) {
             used.add("mastery.node_name." + node);
             used.add("mastery.branch_name." + nodes.getString(node + ".branch"));
         }
-        Stream.of("max", "open", "locked").forEach(k -> used.add("mastery.state." + k));
         Stream.of(MasteryTree.Check.values()).filter(c -> c != MasteryTree.Check.OK)
                 .forEach(c -> used.add("mastery.check." + c.name().toLowerCase(Locale.ROOT)));
         Stream.of(Bonus.values()).forEach(b -> used.add("mastery.bonus." + b.name().toLowerCase(Locale.ROOT)));

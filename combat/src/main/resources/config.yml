@@ -8,3 +8,8 @@ language: es
 
 # Mundos donde el combate sigue siendo el vanilla. Ejemplo: [lobby, creativo]
 disabled-worlds: []
+
+# Fondos dibujados de los menús. auto = los que trae el jar, si SackResourcePack está instalado (aplica con
+# /srp publish). "" = menús de cofre normales. Otro valor = el prefijo de otro paquete (por ejemplo "sackito:menus").
+menus:
+  pack: auto

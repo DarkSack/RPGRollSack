@@ -38,7 +38,8 @@ reset:
 
 # El árbol, común a todas las familias. bonus: damage, stamina, guard, dodge y technique son fracciones por rango
 # (0,02 = 2 %); parry, ticks. requires: nodos con al menos un rango. branch-points: puntos ya puestos en la rama.
-# capstone: el remate de una rama; solo se puede tener uno. El nombre de cada nodo va en lang (mastery.node.<id>).
+# capstone: el remate de una rama; solo se puede tener uno. El nombre de cada nodo va en lang (mastery.node_name.<id>).
+# En el menú caben cuatro ramas de siete nodos; lo que sobre se sube con /rpgcombat mastery <familia> learn <nodo>.
 tree:
   edge:      { branch: offense, max-rank: 3, cost: 1, bonus: { damage: 0.015 } }
   ferocity:  { branch: offense, max-rank: 2, cost: 1, requires: [edge], branch-points: 3, bonus: { damage: 0.025 } }
