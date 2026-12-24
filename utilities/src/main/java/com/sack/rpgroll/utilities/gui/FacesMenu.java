@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.gui;
 
+import java.util.ArrayList;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.MenuSkin;
@@ -64,18 +65,22 @@ public final class FacesMenu extends InventoryGUI implements DeviceGui {
         }
         List<BlockPos> around = device.pos.neighbours();
         for (int face = 0; face < SLOTS.length; face++) {
-            setItem(SLOTS[face], faceItem(face, index.at(around.get(face)).orElse(null))); // sin skin.button: es contenido
+            setItem(SLOTS[face], faceItem(lang, device, face, index.at(around.get(face)).orElse(null), icon)); // sin skin.button: es contenido
         }
         setItem(BACK, skin.button(new ItemBuilder(Material.ARROW).setName(lang.component("menu.back")).build()));
     }
 
-    private ItemStack faceItem(int face, Device neighbour) {
+    /** Una cara, con su modo, su vecino y {@code more} en la descripción. */
+    static ItemStack faceItem(LangManager lang, Device device, int face, Device neighbour, Function<String, ItemStack> icon,
+            Component... more) {
         Faces.Mode mode = Faces.mode(device, face);
         Component name = lang.component("menu.faces.face", "face", lang.raw("face." + NAMES.get(face)),
                 "mode", lang.raw("face_mode." + mode.name().toLowerCase(Locale.ROOT)));
-        List<Component> lore = List.of(neighbour == null ? lang.component("menu.faces.nobody")
-                : lang.component("menu.faces.neighbour", "type", UtilitiesItems.typeName(lang, neighbour.type.id())),
-                lang.component("menu.faces.hint"));
+        List<Component> lore = new ArrayList<>();
+        lore.add(neighbour == null ? lang.component("menu.faces.nobody")
+                : lang.component("menu.faces.neighbour", "type", UtilitiesItems.typeName(lang, neighbour.type.id())));
+        lore.addAll(List.of(more));
+        lore.add(lang.component("menu.faces.hint"));
         ItemStack item = neighbour == null ? null : icon.apply(neighbour.type.id());
         if (item == null) {
             return new ItemBuilder(switch (mode) {

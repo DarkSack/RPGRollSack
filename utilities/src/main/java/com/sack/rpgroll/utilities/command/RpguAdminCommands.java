@@ -23,7 +23,7 @@ import org.bukkit.block.Block;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import com.sack.rpgroll.utilities.machine.MachineType;
+import com.sack.rpgroll.utilities.machine.WorkMachine;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -544,7 +544,7 @@ public final class RpguAdminCommands {
             DeviceRow r = row.get();
             Optional<DeviceType> type = registry.get(r.type());
             if (type.isEmpty()) {
-                lang.send(s, "rpgu.unknown_type", "type", r.type());
+                giveContent(admin, r);
                 return;
             }
             if (r.pos() == null) { // forma de ítem: el ítem se perdió; solo uno de los dos podrá colocarse
@@ -564,13 +564,30 @@ public final class RpguAdminCommands {
         }));
     }
 
+    /** De un tipo apagado o borrado no hay máquina que dar, ni está cargada: solo lo que lleva dentro, de la base. */
+    private void giveContent(Player admin, DeviceRow r) {
+        if (r.inventory() == null || r.inventory().isEmpty()) {
+            lang.send(admin, "rpgu.unknown_type", "type", r.type());
+            return;
+        }
+        repo.takeSlots(r.id(), r.inventory().keySet()).whenComplete((taken, ex) -> main.execute(() -> {
+            if (ex != null) {
+                lang.send(admin, "rpgu.db_error");
+                return;
+            }
+            taken.values().forEach(b -> give(admin, host.item(b)));
+            audit.record(admin.getName(), "device.admin.recover.hidden", r.id().toString(), r.type() + " " + taken.size());
+            lang.send(admin, "rpgu.machine.recovered_hidden", "count", taken.size(), "id", r.id());
+        }));
+    }
+
     /**
      * Una máquina colocada y sana con ítems en ranuras que su archivo ya no tiene: los da y la deja en su sitio. Solo con
      * la máquina cargada (isStale acaba de cargar su chunk): se sacan de la memoria, porque de la base volverían con el
      * próximo guardado. false si no hay nada que dar.
      */
     private boolean giveHiddenOfLoaded(Player admin, DeviceType type, UUID id) {
-        java.util.Set<Integer> hidden = type instanceof MachineType m ? m.hiddenSlots() : java.util.Set.of();
+        java.util.Set<Integer> hidden = type instanceof WorkMachine m ? m.hiddenSlots() : java.util.Set.of();
         List<ItemStack> taken = hidden.isEmpty() ? null : devices.takeSlots(id, hidden);
         if (taken == null || taken.isEmpty()) {
             return false;
@@ -602,7 +619,7 @@ public final class RpguAdminCommands {
      * igual y lo escondido se queda con ella.
      */
     private void finishRecover(Player admin, DeviceType type, DeviceRow r) {
-        java.util.Set<Integer> hidden = type instanceof MachineType m ? m.hiddenSlots() : java.util.Set.of();
+        java.util.Set<Integer> hidden = type instanceof WorkMachine m ? m.hiddenSlots() : java.util.Set.of();
         if (r.inventory() == null || r.inventory().keySet().stream().noneMatch(hidden::contains)) {
             giveRecovered(admin, type, r);
             return;

@@ -1,0 +1,47 @@
+# Clasificador (auto_sorter) de RPGRoll-Utilities-Machines. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on, menu y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type, tier, slots, energy y rate.
+#   /rpgu reload avisa si hay algo pendiente.
+#   Un model o un menu nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Las máquinas ya colocadas se quedan quietas con su contenido y un
+#   administrador saca sus ítems con /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#   Bajar slots no borra nada: lo que quede fuera se guarda y vuelve si el tamaño vuelve (recover también lo entrega).
+#
+# Qué hace
+#   En su menú, una fila por cara: el modo de la cara y ocho ítems. Lo marcado sale por su cara; lo que no tiene marcado ninguna, por
+#   las de salida sin marcas. Un ítem con nombre o datos se marca igual, y entonces solo cuenta ese mismo. Lo que no puede ir a
+#   ningún sitio espera dentro sin frenar a lo demás.
+#
+# Campos
+#   type        sorter (reparte lo que recibe por sus caras)
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with   lista de plugins; si alguno está instalado, el bloque queda apagado como con enabled: false
+#   tier        1 a 5: búfer y transferencia de ese nivel en energy.yml de RPGRoll-Utilities
+#   name        nombre en es, en y pt_BR
+#   model, model_on, menu   opcionales: modelo apagado y encendido (item_model, "pack:modelo") y fondo del menú.
+#               Si faltan, los de este bloque o los genéricos de máquina
+#   slots       inputs de 1 a 6; no lleva outputs: saca directamente de las entradas
+#   energy      RE de cada ítem que mueve
+#   rate        ítems que mueve cada medio segundo, de 1 a 64. Las mejoras de velocidad lo suben
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#   blocks.energy-multiplier y blocks.time-multiplier de config.yml multiplican energy y ticks de todos los bloques.
+#
+# Minúsculas = un id de Utilities (material, comprimido o dispositivo); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: sorter
+enabled: true
+tier: 2
+name:
+  es: "Clasificador"
+  en: "Sorter"
+  pt_BR: "Classificador"
+slots: {inputs: 6}
+craft: {tier: 2, ingredients: {casing_industrial: 1, HOPPER: 3, piston_industrial: 1, circuit_basic: 1}}
+energy: 10
+rate: 16

@@ -7,7 +7,7 @@
 #
 # Quitar un bloque
 #   Borra este archivo o pon enabled: false. Las máquinas ya colocadas se quedan quietas con su contenido y un
-#   administrador las recupera con /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   administrador saca sus ítems con /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
 #   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
 #   línea de .copied y reinicia.
 #   Bajar slots o fluids no borra nada: lo que quede fuera se guarda y vuelve si el tamaño vuelve (recover también lo entrega).

@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.block;
 
+import java.util.function.Predicate;
 import com.sack.rpgroll.utilities.api.ExpansionTexts;
 import com.sack.rpgroll.utilities.recipe.RecipeLoader.SourceReader;
 import com.sack.rpgroll.utilities.recipe.RecipesConfig.Problem;
@@ -57,6 +58,7 @@ public final class BlockRegistry {
 
     private final Logger log;
     private final IntToLongFunction energy;
+    private final Predicate<String> installed;
     private final Map<Plugin, Owner> owners = new LinkedHashMap<>();
     private final Map<String, Owner> claimed = new HashMap<>();
     private final Map<String, BlockDef> defs = new HashMap<>();
@@ -68,8 +70,14 @@ public final class BlockRegistry {
 
     /** @param energy el búfer de un nivel */
     public BlockRegistry(Logger log, IntToLongFunction energy) {
+        this(log, energy, plugin -> false);
+    }
+
+    /** @param installed si un plugin está instalado, aunque aún no se haya activado: para {@code disable-with} */
+    public BlockRegistry(Logger log, IntToLongFunction energy, Predicate<String> installed) {
         this.log = log;
         this.energy = energy;
+        this.installed = installed;
     }
 
     /**
@@ -240,6 +248,8 @@ public final class BlockRegistry {
         String prefix = o.plugin.getName() + "/blocks/";
         List<Problem> problems = new ArrayList<>();
         scan.problems().forEach(p -> problems.add(new Problem(prefix + p.file(), p.recipe(), p.reason())));
+        double energyBy = multiplier(o, config, "energy-multiplier", warn);
+        double timeBy = multiplier(o, config, "time-multiplier", warn);
         Map<String, BlockDef> found = new LinkedHashMap<>();
         Map<String, String> paths = new HashMap<>();
         Set<String> bad = new HashSet<>();
@@ -266,7 +276,10 @@ public final class BlockRegistry {
                 problems.add(new Problem(prefix + f.path(), f.id(), r.reason()));
                 bad.add(f.id());
             } else {
-                found.put(f.id(), r.def());
+                BlockDef d = r.def().scaled(energyBy, timeBy, energy.applyAsLong(r.def().tier()));
+                String rival = d.enabled() ? d.disableWith().stream().filter(installed).findFirst().orElse(null) : null;
+                if (rival != null && warn) log.info(prefix + f.path() + ": apagado porque está instalado " + rival + " (disable-with).");
+                found.put(f.id(), rival == null ? d : d.off());
             }
         }
         for (String id : new TreeSet<>(o.required)) {
@@ -278,8 +291,7 @@ public final class BlockRegistry {
             paths.put(id, prefix + id + ".yml");
             problems.add(new Problem(prefix + id + ".yml", id, "required"));
         }
-        return new Read(found, paths, bad, List.copyOf(problems), multiplier(o, config, "energy-multiplier", warn),
-                multiplier(o, config, "time-multiplier", warn));
+        return new Read(found, paths, bad, List.copyOf(problems), energyBy, timeBy);
     }
 
     /** El archivo de serie del jar; null si no está o no vale (un jar así es un fallo de empaquetado). */

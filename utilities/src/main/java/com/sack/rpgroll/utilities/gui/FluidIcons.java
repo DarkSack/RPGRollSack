@@ -5,7 +5,10 @@ import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.utilities.api.FluidHandler;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.Stacks;
+import com.sack.rpgroll.utilities.api.FluidRole;
 import com.sack.rpgroll.utilities.fluid.Buckets;
+import com.sack.rpgroll.utilities.fluid.Experience;
+import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.fluid.FluidDef;
 import com.sack.rpgroll.utilities.fluid.FluidsConfig;
 import com.sack.rpgroll.utilities.recipe.RecipeItems;
@@ -41,13 +44,25 @@ public record FluidIcons(LangManager lang, Supplier<FluidsConfig> fluids, Suppli
                          Supplier<String> language) {
     private static final String NAMESPACE = "rpgroll_utilities";
 
+    /** El depósito de un dispositivo, con lo que hace un clic en él. */
+    public ItemStack tank(Device d, int tank) {
+        return tank(d.fluids, tank, experience(d, tank) ? "menu.fluid.xp_hint" : "menu.fluid.hint");
+    }
+
+    /** Si lo que se mete y se saca con un clic es la experiencia del jugador, y no cubos. */
+    private static boolean experience(Device d, int tank) {
+        String held = d.fluids.fluid(tank);
+        return held == null ? d.type instanceof WorkMachine m && m.experience() && d.fluids.role(tank) == FluidRole.INPUT
+                : held.equals(Experience.FLUID);
+    }
+
     /** «Agua: 4,000 / 8,000 mB», del color del fluido. */
-    public ItemStack tank(FluidHandler f, int tank) {
+    ItemStack tank(FluidHandler f, int tank, String hint) {
         String id = f.fluid(tank);
         ItemStack icon = new ItemBuilder(Material.PAPER).setName(lang.component("menu.fluid.tank",
                 "fluid", id == null ? lang.raw("menu.fluid.empty") : name(id),
                 "amount", UtilitiesItems.number(f.amount(tank)), "capacity", UtilitiesItems.number(f.capacity(tank))))
-                .setLore(List.of(lang.component("menu.fluid.hint"))).build();
+                .setLore(List.of(lang.component(hint))).build();
         return paint(icon, id);
     }
 
@@ -103,8 +118,20 @@ public record FluidIcons(LangManager lang, Supplier<FluidsConfig> fluids, Suppli
         new TreeMap<>(amounts).forEach((id, n) -> out.add(lang.component(key, "fluid", name(id), "amount", UtilitiesItems.number(n))));
     }
 
-    /** Un clic sencillo con un cubo en el cursor; dice si pasó algo. El evento ya viene cancelado y el menú, validado. */
+    /**
+     * Un clic sencillo con un cubo en el cursor o, con experiencia, uno con el cursor vacío: izquierdo mete, derecho saca y
+     * con Mayús, todo. Dice si pasó algo. El evento ya viene cancelado y el menú, validado.
+     */
     boolean click(InventoryClickEvent event, Player player, Device device, int tank) {
+        ClickType c = event.getClick();
+        if (experience(device, tank) && (c == ClickType.LEFT || c == ClickType.RIGHT || c == ClickType.SHIFT_LEFT
+                || c == ClickType.SHIFT_RIGHT)) {
+            if (!stacks.empty(event.getCursor()) || !Experience.click(player, device.fluids, tank, c.isLeftClick(), c.isShiftClick())) {
+                return false;
+            }
+            device.markDirty();
+            return true;
+        }
         if (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT) {
             return false;
         }

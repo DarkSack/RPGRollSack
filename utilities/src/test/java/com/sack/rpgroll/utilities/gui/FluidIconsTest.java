@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.gui;
 
+import org.bukkit.event.inventory.ClickType;
 import com.sack.rpgroll.utilities.api.FluidRole;
 import com.sack.rpgroll.utilities.api.TankSpec;
 import com.sack.rpgroll.utilities.fluid.FluidTanks;
@@ -26,20 +27,20 @@ class FluidIconsTest extends MachineMenuFixture {
 
     @Test void nameShowsAmountAndCapacity() {
         tanks.fill("water", 4_000, false);
-        assertEquals("menu.fluid.tank fluid Agua amount 4,000 capacity 8,000", names.get(fluidIcons.tank(tanks, 0)));
+        assertEquals("menu.fluid.tank fluid Agua amount 4,000 capacity 8,000", names.get(fluidIcons.tank(tanks, 0, "menu.fluid.hint")));
         FluidIcons english = new FluidIcons(lang, () -> fluids, () -> items, stacks, () -> "en");
-        assertEquals("menu.fluid.tank fluid Water amount 4,000 capacity 8,000", names.get(english.tank(tanks, 0)));
+        assertEquals("menu.fluid.tank fluid Water amount 4,000 capacity 8,000", names.get(english.tank(tanks, 0, "menu.fluid.hint")));
     }
 
     @Test void unknownFluidShowsQuestionMark() {
         tanks.fill("mercury", 500, false); // se borró de fluids.yml
-        ItemStack icon = fluidIcons.tank(tanks, 0);
+        ItemStack icon = fluidIcons.tank(tanks, 0, "menu.fluid.hint");
         assertEquals("menu.fluid.tank fluid menu.fluid.unknown amount 500 capacity 8,000", names.get(icon));
         assertModel(icon, "fluid", Color.GRAY);
     }
 
     @Test void emptyTank() {
-        ItemStack icon = fluidIcons.tank(tanks, 0);
+        ItemStack icon = fluidIcons.tank(tanks, 0, "menu.fluid.hint");
         assertEquals("menu.fluid.tank fluid menu.fluid.empty amount 0 capacity 8,000", names.get(icon));
         assertEquals(List.of("menu.fluid.hint"), lores.get(icon));
         assertModel(icon, "fluid_empty", null);
@@ -47,7 +48,7 @@ class FluidIconsTest extends MachineMenuFixture {
 
     @Test void iconHasTheColourOfItsFluid() {
         tanks.fill("water", 1, false);
-        assertModel(fluidIcons.tank(tanks, 0), "fluid", Color.fromRGB(0x3F76E4));
+        assertModel(fluidIcons.tank(tanks, 0, "menu.fluid.hint"), "fluid", Color.fromRGB(0x3F76E4));
     }
 
     @SuppressWarnings("unchecked")
@@ -86,5 +87,42 @@ class FluidIconsTest extends MachineMenuFixture {
                 "recipe_viewer.extra item item.GOLD_NUGGET amount 2 chance 12.5"),
                 fluidIcons.notes(r).stream().map(MachineMenuFixture::plain).toList());
         assertEquals(List.of(), fluidIcons.notes(recipes.byId("crusher/iron").orElseThrow()));
+    }
+
+    /** Un clic con experiencia: izquierdo mete, derecho saca, con Mayús todo. Con algo en el cursor, nada. */
+    @Test void experienceGoesInAndOutWithClicks() {
+        put(new XpMachine());
+        int[] total = {165};
+        when(player.calculateTotalExperiencePoints()).thenAnswer(i -> total[0]);
+        when(player.getLevel()).thenAnswer(i -> total[0] >= 160 ? 10 : 0);
+        doAnswer(i -> total[0] = i.getArgument(0)).when(player).setExperienceLevelAndProgress(org.mockito.ArgumentMatchers.anyInt());
+        MachineMenu menu = machineMenu();
+        assertEquals(List.of("menu.fluid.xp_hint"), lores.get(top[28]));
+        click(menu, 28, ClickType.LEFT, stacks.of("BUCKET", 1));
+        click(menu, 28, ClickType.DOUBLE_CLICK, stacks.air());
+        assertEquals(165, total[0]);
+        click(menu, 28, ClickType.LEFT, stacks.air());
+        assertEquals(160, total[0]);
+        assertEquals(100, device.fluids.amount(0));
+        assertTrue(device.dirty);
+        click(menu, 28, ClickType.SHIFT_LEFT, stacks.air());
+        assertEquals(0, total[0]);
+        assertEquals(3_300, device.fluids.amount(0));
+        click(menu, 28, ClickType.RIGHT, stacks.air());
+        assertEquals(7, total[0]);
+        click(menu, 28, ClickType.SHIFT_RIGHT, stacks.air());
+        assertEquals(165, total[0]);
+        assertEquals(0, device.fluids.amount(0));
+    }
+
+    private static final class XpMachine implements com.sack.rpgroll.utilities.machine.WorkMachine {
+        @Override public String id() { return "xp"; }
+        @Override public int tier() { return 3; }
+        @Override public int inputSlots() { return 2; }
+        @Override public int outputSlots() { return 1; }
+        @Override public String menu() { return "machine_generic_fluid"; }
+        @Override public boolean experience() { return true; }
+        @Override public List<TankSpec> tanks() { return List.of(new TankSpec(FluidRole.INPUT, 64_000)); }
+        @Override public boolean acceptsFluid(com.sack.rpgroll.utilities.api.DeviceView d, int t, String f) { return f.equals("experience"); }
     }
 }

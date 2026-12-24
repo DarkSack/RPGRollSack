@@ -31,7 +31,7 @@ class FluidsConfigTest {
         FluidsConfig c = load(resource("/fluids.yml"));
         assertEquals(List.of(), c.problems());
         assertEquals(List.of("water", "lava", "distilled_water", "crude_oil", "fuel", "molten_iron", "molten_gold",
-                "molten_copper"), List.copyOf(c.fluids().keySet()));
+                "molten_copper", "experience"), List.copyOf(c.fluids().keySet()));
         FluidDef water = c.fluids().get("water");
         assertEquals(Material.WATER_BUCKET, water.bucket());
         assertEquals(Material.WATER, water.block());
@@ -71,5 +71,20 @@ class FluidsConfigTest {
         FluidsConfig c = load(new YamlConfiguration());
         assertTrue(c.fluids().isEmpty());
         assertTrue(c.problems().isEmpty());
+    }
+
+    /** Un servidor instalado antes de la 4D no tiene la experiencia en su archivo; lo demás que falte lo quitó el dueño. */
+    @Test
+    void experienceComesFromTheJarIfTheFileDoesNotNameIt() throws Exception {
+        YamlConfiguration y = new YamlConfiguration();
+        y.loadFromString("fluids: {water: {color: '#102030'}}");
+        FluidsConfig c = FluidsConfig.load(y, resource("/fluids.yml"), ITEMS::contains, BLOCKS::contains);
+        assertEquals(List.of("water", "experience"), List.copyOf(c.fluids().keySet()));
+        assertEquals(List.of(), c.problems());
+        assertNull(c.get(Experience.FLUID).bucket());
+        y.loadFromString("fluids: {experience: {color: '#010203'}}");
+        assertEquals(0x010203, FluidsConfig.load(y, resource("/fluids.yml"), ITEMS::contains, BLOCKS::contains).get("experience").color());
+        y.loadFromString("fluids: {experience: {color: verde}}");
+        assertEquals(List.of("experience: color"), FluidsConfig.load(y, resource("/fluids.yml"), ITEMS::contains, BLOCKS::contains).problems());
     }
 }

@@ -1,5 +1,6 @@
 """
-Arte de RPGRoll-Utilities-Machines: las cinco máquinas de la Fase 4A, las ocho de fluidos de la 4B-2 y las nueve de la 4C-2, cada una parada
+Arte de RPGRoll-Utilities-Machines: las cinco máquinas de la Fase 4A, las ocho de fluidos de la 4B-2, las nueve de la 4C-2 y las siete de
+la 4D-1, cada una parada
 (<id>) y en marcha (<id>_on).
 Desde la raíz del repo:
 
@@ -7,7 +8,7 @@ Desde la raíz del repo:
 
 Usa los materiales, las comprobaciones y el constructor de las mesas (utilities/art/fase3/mesas.py), porque el portador
 es la misma rejilla de cobre. Escribe los modelos y pack.yml en el pack embebido de este módulo, y una vista previa por
-máquina más maquinas.png con las de su fase, por defecto en fase4, fase4b2 y fase4c2 de E:/Dev/RPGRoll/docs/utilities/arte. Los
+máquina más maquinas.png con las de su fase, por defecto en fase4, fase4b2, fase4c2 y fase4d1 de E:/Dev/RPGRoll/docs/utilities/arte. Los
 fondos de los menús los hace utilities/art/fase3/fondos.py.
 
 Los cuatro lados de cada máquina son iguales: sus caras se configuran en el menú y no miran a ningún sitio. Lo que sube
@@ -188,6 +189,27 @@ mat('gold_trim', 'trim', ramp('#3a2600', '#d4a020', '#fff0a0'))
 mat('stab_off', 'skin', ramp('#3a3222', '#7c7050', '#b8ac84'), cell=2)
 mat('stab_on', 'crystal', ramp('#8a6400', '#ffd860', '#ffffff'), glow=14)
 mat('stab_ring', 'energy', ramp('#7a5200', '#ffc838', '#fffbe0'), glow=14, cycles=1.0)
+
+# Las de la 4D-1
+for _name, _dark, _mid, _light in (('indigo', '#14103c', '#5648d0', '#b8b0ff'), ('petrol', '#04242a', '#1c6a78', '#84ccd8'),
+                                   ('maroon', '#2c060c', '#8a2636', '#e08c98'), ('pink', '#48103a', '#d85cb0', '#ffc4ec'),
+                                   ('lime', '#26340a', '#94c42c', '#e8ffa0'), ('umber', '#241406', '#7c5630', '#ccA070')):
+    mat(_name, 'metal', ramp(_dark, _mid, _light))
+    mat(_name + '_plate', 'plate', ramp(_dark, _mid, _light), panel=6)
+mat('planks', 'wood', ramp('#4a2c10', '#b07c44', '#ecc48c'))
+mat('page', 'flat', ramp('#a89468', '#ece0bc', '#fffdf0'), tone=5)
+mat('leather', 'skin', ramp('#3a0c10', '#982c34', '#e08078'), cell=2)
+mat('leather_blue', 'skin', ramp('#0c1a48', '#3458b0', '#98b8f4'), cell=2)
+mat('xp_off', 'liquid', ramp('#16300a', '#3c6a1c', '#80a850'), still=True)
+mat('xp_on', 'liquid', ramp('#2c7a08', '#7efc20', '#f0ffc8'), glow=10, animate=True)
+mat('glyph', 'rune', ramp('#0c0820', '#1c1640', '#342c68'), energy=ramp('#1c1840', '#3a3478', '#5c54a4'))
+mat('glyph_on', 'rune', ramp('#0c0820', '#1c1640', '#342c68'), energy=ramp('#3a28b0', '#a090ff', '#ffffff'), glow=9)
+mat('grit', 'skin', ramp('#4c4844', '#9a948c', '#d8d2c8'), cell=2)
+mat('soil', 'cobble', ramp('#2c1a0c', '#7a5230', '#b48858'), cell=2)
+mat('turf', 'skin', ramp('#1c3c0c', '#5c9a34', '#a8dc70'), cell=2)
+mat('brew_red', 'liquid', ramp('#5c0c1c', '#e03454', '#ffc0c8'), glow=7, animate=True)
+mat('brew_blue', 'liquid', ramp('#0c2c6c', '#3c8cf0', '#d0ecff'), glow=7, animate=True)
+mat('brew_green', 'liquid', ramp('#0c4c1c', '#3cd064', '#d0ffd8'), glow=7, animate=True)
 
 # ================================================================ piezas comunes
 
@@ -860,6 +882,188 @@ def molecular_fabricator(on):
                           box('crystal_tip', (8, y - 2.8, 8), (1.7, 0.7, 1.7), gem, r=(0, 45, 0))]
 
 
+def auto_crafter(on):
+    """Fabricador automático: mesa de madera con su cuadrícula de 3×3 y un puente que baja la mano sobre ella."""
+    face = ('planks', [(3.5, 3, 12.5, 12, 'dark')])
+    body = shell('copper', {**sides(face), 'up': 'planks', 'down': 'iron_plate'})
+    cell = 'bulb_amber' if on else 'planks'
+
+    def front():
+        out = frame('bezel', 3.5, 3, 12.5, 12, 0.8, 0.9, 'copper')
+        for r in range(3):
+            for c in range(3):
+                out += [rel('cell', 5.2 + 2.8 * c, 4.7 + 2.8 * r, 2.1, 2.1, 0.5, cell if (r, c) in ((0, 1), (1, 0), (1, 1), (1, 2), (2, 1)) else 'copper_plate')]
+        return out + lamp(8, 14.2, on)
+
+    parts = around(ALL, front) + corners('foot', 0.4, 2.0, 0.1, 2.2, 'copper')
+    parts += [slab('top', 8, 16, 8, 14.4, 1.4, 14.4, 'walnut'), slab('mat', 8, 17.4, 8, 9.6, 0.5, 9.6, 'copper_plate')]
+    for r in range(3):
+        for c in range(3):
+            parts += [slab('slot', 5.0 + 3 * c, 17.9, 5.0 + 3 * r, 2.4, 0.4, 2.4, 'planks' if (r + c) % 2 else 'dark')]
+    for x in (1.7, 14.3):
+        parts += [slab('post', x, 17.4, 8, 1.6, 8.0, 2.4, 'steel'), slab('post_cap', x, 25.4, 8, 2.2, 0.8, 3.0, 'copper')]
+    parts += [box('beam', (8, 24.4, 8), (11.0, 1.5, 1.7), 'steel_plate')]
+    low = 19.4 if on else 21.6
+    x = 8 if on else 5
+    parts += [box('cart', (x, 24.4, 8), (3.4, 2.4, 3.0), 'copper')] + rod('arm', x, 8, low + 1.0, 23.2, 0.7, 'polished')
+    parts += [slab('palm', x, low, 8, 2.8, 1.0, 2.8, 'black_steel')]
+    parts += [slab('finger', x + 1.1 * i, low - 0.9, 8 + 1.1 * j, 0.7, 0.9, 0.7, 'polished') for i in (-1, 1) for j in (-1, 1)]
+    return body, parts + ([slab('made', 8, 18.3, 8, 2.0, 0.6, 2.0, 'weld')] if on else [])
+
+
+def book(name, y, cover, open_by, z=8):
+    """Libro abierto en V sobre y: dos tapas y sus páginas."""
+    out = []
+    for s in (-1, 1):
+        a = s * open_by
+        out += [box(name + '_cover', (8 + s * 2.5, y, z), (5.0, 0.5, 6.4), cover, r=(0, 0, a)),
+                box(name + '_page', (8 + s * 2.3, y + 0.55, z), (4.4, 0.7, 5.6), 'page', r=(0, 0, a))]
+    return out
+
+
+def auto_enchanter(on):
+    """Encantador automático: un libro abierto flota sobre un altar de runas; la experiencia, en sus ventanas."""
+    xp, glyph = ('xp_on', 'glyph_on') if on else ('xp_off', 'glyph')
+    face = (glyph, [(5.5, 3, 10.5, 11, xp)])
+    body = shell('indigo', {**sides(face), 'up': 'obsidian', 'down': 'obsidian'})
+
+    def front():
+        out = glazed(5.5, 3, 10.5, 11, 'gold_trim')
+        out += [rel('strip', u, 7.2, 1.0, 9.0, 0.6, 'gold_trim') for u in (2.9, 13.1)]
+        return out + lamp(8, 13.6, on)
+
+    parts = around(ALL, front) + corners('corner', 0.4, 2.0, 0.1, 2.4, 'gold_trim') + corners('corner', 0.4, 2.0, 13.6, 16.3, 'gold_trim')
+    parts += [slab('altar', 8, 16, 8, 12.4, 1.0, 12.4, 'obsidian'), slab('altar', 8, 17.0, 8, 9.4, 1.6, 9.4, glyph),
+              slab('altar_top', 8, 18.6, 8, 10.6, 0.7, 10.6, 'gold_trim'), slab('cloth', 8, 19.3, 8, 6.0, 0.4, 6.0, 'leather')]
+    for i, j in CORNERS:
+        x, z = 1.9 + 12.2 * i, 1.9 + 12.2 * j
+        parts += [slab('candle', x, 16.3, z, 1.6, 3.6, 1.6, 'indigo'), slab('gem', x, 19.9, z, 1.1, 1.3, 1.1, 'aether_gem' if on else 'crystal_off')]
+    y = 23.6 if on else 20.6
+    parts += book('book', y, 'leather', 22.5 if on else 0)
+    if on:
+        parts += [box('mote', p, (0.8, 0.8, 0.8), 'xp_on', r=(0, 45, 0)) for p in ((4.0, 22.4, 4.4), (12.2, 21.6, 11.6), (11.8, 24.6, 4.0), (4.4, 25.2, 11.8))]
+    return body, parts
+
+
+def disenchanter(on):
+    """Desencantador: la muela gira sobre la mesa y arranca las runas, que caen en el libro de al lado."""
+    xp, glyph = ('xp_on', 'glyph_on') if on else ('xp_off', 'glyph')
+    face = ('petrol_plate', [(3, 3.4, 7, 11.4, xp), (9, 3.4, 13, 11.4, glyph)])
+    body = shell('petrol', {**sides(face), 'up': 'petrol_plate', 'down': 'black_plate'})
+
+    def front():
+        out = glazed(3, 3.4, 7, 11.4, 'polished', 0.7) + frame('bezel', 9, 3.4, 13, 11.4, 0.7, 0.9, 'polished')
+        return out + lamp(8, 13.8, on)
+
+    parts = around(ALL, front) + corners('armor', 0.4, 2.2, 0.1, 2.4, 'black_steel')
+    parts += [slab('bench', 8, 16, 8, 14.2, 1.0, 14.2, 'stone_dark')]
+    # Muela con su eje y sus dos soportes, atrás
+    for x in (2.2, 13.8):
+        parts += [slab('stand', x, 17, 5.2, 1.6, 6.4, 2.6, 'walnut'), box('bearing', (x, 22.6, 5.2), (2.0, 2.2, 3.4), 'petrol')]
+    parts += tube('wheel', (8, 22.4, 5.2), 6.6, 3.6, 'grit', axis='x') + [box('axle', (8, 22.4, 5.2), (13.0, 1.0, 1.0), 'polished')]
+    parts += [box('hoop', (x, 22.4, 5.2), (0.7, 5.2, 5.2), 'petrol') for x in (4.5, 11.5)]
+    parts += book('book', 17.9, 'leather_blue', 0, z=11.6)
+    if on:
+        parts += [box('spark', p, (0.9, 0.9, 0.9), 'glyph_on', r=(0, 0, 45)) for p in ((6.4, 20.4, 9.4), (9.6, 21.2, 9.8), (8.0, 19.6, 10.8))]
+        parts += [slab('shine', 8, 18.8, 11.6, 6.4, 0.3, 3.6, 'aether')]
+    return body, parts
+
+
+def repairer(on):
+    """Reparadora: un yunque bajo un martillo hidráulico, con la pieza al rojo cuando trabaja."""
+    work = 'billet_on' if on else 'billet_off'
+    face = ('maroon_plate', [(3.4, 3.4, 12.6, 9.4, 'black_plate')])
+    body = shell('black_steel', {**sides(face), 'up': 'iron_plate', 'down': 'black_plate'})
+
+    def front():
+        out = frame('bezel', 3.4, 3.4, 12.6, 9.4, 0.8, 0.9, 'maroon')
+        # Martillo y llave en cruz
+        out += [rel('handle', 7.6, 6.2, 1.0, 5.0, 0.5, 'oak', a=45), rel('head', 9.5, 8.1, 3.2, 1.7, 0.7, 'polished', a=45)]
+        out += [rel('wrench', 8.2, 6.2, 1.0, 5.0, 0.62, 'brass', a=-45), rel('jaw', 6.3, 8.1, 1.9, 1.9, 0.75, 'brass', a=-45)]
+        return out + lamp(8, 13.0, on) + bolts([(2.4, 2.4), (13.6, 2.4), (2.4, 13.6), (13.6, 13.6)], d=1.03, s=0.8)
+
+    parts = around(ALL, front) + corners('foot', 0.4, 2.4, 0.1, 2.6, 'maroon')
+    parts += [slab('anvil_foot', 8, 16, 8, 7.4, 1.0, 6.4, 'black_steel'), slab('anvil_neck', 8, 17.0, 8, 4.0, 1.6, 3.6, 'black_steel'),
+              slab('anvil', 8, 18.6, 8, 9.8, 2.0, 5.2, 'steel'), slab('horn', 13.4, 19.0, 8, 1.6, 1.2, 2.8, 'steel'), slab('piece', 7.6, 20.6, 8, 5.0, 0.6, 1.8, work)]
+    for z in (1.7, 14.3):
+        parts += [slab('post', 8, 16, z, 2.4, 9.0, 1.8, 'maroon'), slab('post_foot', 8, 16, z, 4.0, 1.2, 2.4, 'maroon_plate')]
+    parts += [box('yoke', (8, 25.5, 8), (3.6, 1.8, 14.6), 'maroon_plate')]
+    low = 21.3 if on else 22.3
+    parts += rod('piston', 8, 8, low + 1.8, 25.2, 0.9, 'polished') + [slab('hammer', 8, low, 8, 4.4, 1.9, 4.0, 'steel_plate')]
+    return body, parts + ([box('spark', p, (0.7, 0.7, 0.7), 'weld', r=(0, 45, 0)) for p in ((4.2, 21.6, 6.2), (11.6, 22.0, 9.8), (5.0, 22.6, 10.4))] if on else [])
+
+
+def brewery_auto(on):
+    """Cervecería: tres botellas alrededor del serpentín y el agua en las ventanas."""
+    water = 'water_on' if on else 'water_off'
+    face = ('pink_plate', [(3, 3, 13, 10, water)])
+    body = shell('white', {**sides(face), 'up': 'pink_plate', 'down': 'iron_plate'})
+
+    def front():
+        out = glazed(3, 3, 13, 10, 'pink')
+        out += [rel('gauge', u, 12.6, 1.6, 1.6, 0.8, 'brass', a=45) for u in (4.4, 11.6)]
+        return out + lamp(8, 12.8, on)
+
+    parts = around(ALL, front) + corners('foot', 0.4, 2.1, 0.1, 2.2, 'polished')
+    parts += [slab('tray', 8, 16, 8, 14.0, 0.9, 14.0, 'polished'), slab('base', 8, 16.9, 8, 5.4, 1.0, 5.4, 'brass')]
+    parts += rod('column', 8, 8, 17.9, 25.2, 0.8, 'fire' if on else 'brass')
+    parts += [slab('knob', 8, 24.9, 8, 2.4, 1.0, 2.4, 'pink'), slab('knob_top', 8, 25.9, 8, 1.2, 0.6, 1.2, 'brass')]
+    for (x, z), brew in zip(((8, 3.2), (3.4, 11.6), (12.6, 11.6)), ('brew_red', 'brew_blue', 'brew_green')):
+        juice = brew if on else 'empty'
+        parts += [slab('bottle', x, 16.9, z, 4.0, 3.6, 4.0, juice), slab('shoulder', x, 20.5, z, 2.6, 0.8, 2.6, 'jar_glass'),
+                  slab('neck', x, 21.3, z, 1.5, 1.6, 1.5, 'jar_glass'), slab('lip', x, 22.9, z, 2.1, 0.6, 2.1, 'polished')]
+        parts += [slab('drop', x, 23.5, z, 1.3, 0.8, 1.3, 'copper')]
+    # Del serpentín a las bocas, en T
+    parts += [box('pipe', (8, 24.4, 7.4), (0.9, 0.9, 9.3), 'copper'), box('pipe_bar', (8, 24.4, 11.6), (10.3, 1.1, 1.1), 'copper')]
+    return body, parts
+
+
+def auto_sorter(on):
+    """Clasificador: una tolva arriba y, en cada lado, una compuerta con su flecha."""
+    sign = 'arrow_on' if on else 'ivory'
+    face = ('lime_plate', [(4, 3.4, 12, 11.4, 'dark')])
+    body = shell('black_steel', {**sides(face), 'up': 'black_plate', 'down': 'lime_plate'})
+
+    def front():
+        out = frame('gate', 4, 3.4, 12, 11.4, 1.1, 1.0, 'lime')
+        # Flecha hacia fuera (abajo): asta y punta
+        out += [rel('shaft', 8, 8.7, 1.8, 3.8, 0.5, sign), rel('tip', 6.95, 6.2, 1.5, 3.8, 0.6, sign, a=45), rel('tip', 9.05, 6.2, 1.5, 3.8, 0.66, sign, a=-45)]
+        return out + lamp(8, 14.0, on) + [rel('hinge', u, v, 1.0, 1.6, 1.05, 'polished') for u in (3.25, 12.75) for v in (5.0, 9.8)]
+
+    parts = around(ALL, front) + corners('armor', 0.4, 2.2, 0.1, 16.2, 'black_steel')
+    parts += collar('throat', (8, 8), 3.6, 1.0, 16, 18.4, 'black_plate') + collar('hopper', (8, 8), 5.6, 1.1, 18.4, 20.8, 'lime_plate')
+    parts += collar('hopper', (8, 8), 7.2, 1.2, 20.8, 23.6, 'lime_plate') + collar('rim', (8, 8), 7.8, 1.9, 23.6, 24.5, 'polished')
+    y = 21.0 if on else 19.2
+    parts += [box('item', (6.2, y + 1.2, 6.4), (2.6, 2.6, 2.6), 'copper', r=(0, 22.5, 0)), box('item', (10.0, y + 0.8, 9.6), (2.4, 2.4, 2.4), 'soil', r=(0, -22.5, 0)),
+              box('item', (9.8, y + 1.6, 5.8), (1.9, 1.9, 1.9), 'cyan', r=(0, 45, 0)), box('item', (6.2, y + 0.9, 10.2), (2.0, 2.0, 2.0), 'coral', r=(0, 45, 0))]
+    return body, parts
+
+
+def block_generator(on):
+    """Generador de bloques: el agua sube por dentro y un bloque de tierra se forma en la jaula de arriba."""
+    water = 'water_on' if on else 'water_off'
+    face = ('umber_plate', [(3, 3, 13, 11, water)])
+    body = shell('umber', {**sides(face), 'up': 'iron_plate', 'down': 'iron_plate'})
+
+    def front():
+        out = glazed(3, 3, 13, 11, 'iron')
+        for n, m in enumerate(('soil', 'grit', 'sand')):
+            out += [rel('sample', 5.0 + 3 * n, 5.0, 2.2, 2.2, 0.35, m)]
+        return out + lamp(8, 13.4, on)
+
+    parts = around(ALL, front) + corners('foot', 0.4, 2.3, 0.1, 2.2, 'iron')
+    parts += [slab('plate', 8, 16, 8, 14.0, 1.0, 14.0, 'steel'), slab('pad', 8, 17.0, 8, 8.4, 0.6, 8.4, 'bulb_amber' if on else 'black_plate')]
+    for i, j in CORNERS:
+        x, z = 2.2 + 11.6 * i, 2.2 + 11.6 * j
+        parts += [slab('post', x, 17.0, z, 1.4, 8.2, 1.4, 'umber'), slab('nozzle', x + (1.2 if i == 0 else -1.2), 21.4, z + (1.2 if j == 0 else -1.2), 1.4, 1.2, 1.4, 'brass')]
+    parts += collar('cage', (8, 8), 7.0, 1.6, 25.2, 26.3, 'iron')
+    size, y = (6.0, 18.6) if on else (3.4, 17.6)
+    parts += [slab('block', 8, y, 8, size, size * 0.72, size, 'soil'), slab('turf', 8, y + size * 0.72, 8, size + 0.3, size * 0.24, size + 0.3, 'turf')]
+    if on:
+        parts += [box('jet', (8 + 3.9 * i, 22.0, 8 + 3.9 * j), (0.8, 0.8, 0.8), 'water_on', r=(0, 45, 0)) for i in (-1, 1) for j in (-1, 1)]
+    return body, parts
+
+
 MACHINES = ((furnace_electric, 'Horno eléctrico'), (crusher, 'Trituradora'), (alloy_smelter, 'Fundidora de aleaciones'),
             (compactor, 'Compactadora'), (press_industrial, 'Prensa industrial'))
 FLUID_MACHINES = ((ore_washer, 'Lavadora de minerales'), (purifier, 'Purificadora'), (distiller, 'Destilador'),
@@ -868,6 +1072,9 @@ FLUID_MACHINES = ((ore_washer, 'Lavadora de minerales'), (purifier, 'Purificador
 LATE_MACHINES = ((pulverizer, 'Pulverizadora'), (decompactor, 'Descompactadora'), (cutter, 'Cortadora'), (separator, 'Separadora'),
                  (centrifuge, 'Centrifugadora'), (enricher, 'Enriquecedora'), (assembler, 'Ensambladora'), (recycler, 'Recicladora'),
                  (molecular_fabricator, 'Fabricadora molecular'))
+INSIDE_MACHINES = ((auto_crafter, 'Fabricador automático'), (auto_enchanter, 'Encantador automático'), (disenchanter, 'Desencantador'),
+                   (repairer, 'Reparadora'), (brewery_auto, 'Cervecería automática'), (auto_sorter, 'Clasificador'),
+                   (block_generator, 'Generador de bloques'))
 
 
 def machine(make, on, name):
@@ -879,13 +1086,14 @@ def machine(make, on, name):
     return it
 
 
-def models(machines=MACHINES + FLUID_MACHINES + LATE_MACHINES):
+def models(machines=MACHINES + FLUID_MACHINES + LATE_MACHINES + INSIDE_MACHINES):
     return [machine(make, on, name) for make, name in machines for on in (False, True)]
 
 
 if __name__ == '__main__':
     target = sys.argv[1] if len(sys.argv) > 1 else 'E:/Dev/RPGRoll/docs/utilities/arte'
-    phases = {'fase4': models(MACHINES), 'fase4b2': models(FLUID_MACHINES), 'fase4c2': models(LATE_MACHINES)}
+    phases = {'fase4': models(MACHINES), 'fase4b2': models(FLUID_MACHINES), 'fase4c2': models(LATE_MACHINES),
+              'fase4d1': models(INSIDE_MACHINES)}
     items = [item for group in phases.values() for item in group]
     for item in items:
         mesas.check(item)

@@ -618,4 +618,26 @@ class RpguCommandTest {
         verify(audit).record(eq("Sack"), eq("device.admin.recover.hidden"), eq(id.toString()), anyString());
         verify(lang).send(s, "rpgu.machine.recovered_hidden", "count", 1, "id", id);
     }
+
+    /** Con su archivo apagado o borrado no se puede dar la máquina, pero sí lo que lleva dentro; el bloque sigue donde estaba. */
+    @Test void recoverOnAMachineThatIsOffGivesItsContent() {
+        when(registry.get("debug_buffer")).thenReturn(Optional.empty());
+        DeviceRow r = new DeviceRow(id, "debug_buffer", new BlockPos("w", 1, 2, 3), owner, "TRUSTED", DeviceState.OFF, "{}", false,
+                Map.of(0, new byte[]{1}, 9, new byte[]{2}));
+        when(repo.loadById(id)).thenReturn(CompletableFuture.completedFuture(Optional.of(r)));
+        byte[] sword = {1};
+        when(repo.takeSlots(eq(id), any())).thenReturn(CompletableFuture.completedFuture(Map.of(0, sword)));
+        ItemStack item = mock(ItemStack.class);
+        when(host.item(sword)).thenReturn(item);
+        CommandSender s = sender(true);
+        when(((Player) s).getInventory().addItem(any(ItemStack[].class))).thenReturn(new java.util.HashMap<>());
+
+        cmd.onCommand(s, null, "rpgu", new String[]{"machine", "recover", id.toString()});
+
+        verify(repo).takeSlots(id, java.util.Set.of(0, 9));
+        verify(((Player) s).getInventory()).addItem(item);
+        verify(items, never()).createBound(any(), any());
+        verify(repo, never()).recoverToItemForm(any());
+        verify(lang).send(s, "rpgu.machine.recovered_hidden", "count", 1, "id", id);
+    }
 }

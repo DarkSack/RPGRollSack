@@ -16,6 +16,11 @@ public record Upgrades(int speed, int efficiency, int parallel) {
     static final int MAX_OPERATIONS = 4;
     private static final double REPEAT = 0.8;
 
+    /** Si vale en una máquina que hace una sola operación cada vez: velocidad y eficiencia. */
+    static boolean serial(String id) {
+        return SPEED.equals(id) || EFFICIENCY.equals(id);
+    }
+
     /** Un id desconocido o null no cuenta. */
     public static Upgrades of(Iterable<String> ids) {
         int speed = 0;
@@ -32,6 +37,11 @@ public record Upgrades(int speed, int efficiency, int parallel) {
     /** Lo que tarda una operación de {@code ticks}: un 25 % menos con la primera de velocidad. */
     public int duration(int ticks) {
         return Math.max(MIN_DURATION, (int) ceil(ticks * factor(speed, -0.25)));
+    }
+
+    /** Lo que mueve en una pasada un clasificador de {@code rate}: un tercio más con la primera de velocidad. */
+    public int faster(int rate) {
+        return (int) ceil(rate / factor(speed, -0.25));
     }
 
     /** RE por tick de una operación: un 40 % más con la primera de velocidad y un 15 % menos con la de eficiencia. */

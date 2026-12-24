@@ -118,4 +118,28 @@ class RecipeItemsTest {
         assertEquals(List.of(), calls);
         assertTrue(stacks.empty(items.icon(new Part("unknown", 2))));
     }
+
+    /** Una poción vale por su tipo; con nombre u otra cosa, o de agua, no es ninguna. */
+    @Test void potionsHaveTheirOwnKeys() {
+        RecipeItems potions = new RecipeItems(this::create, materials::idOf, i -> utilities.idOf(i).isPresent(),
+                m -> stacks.of(m.name(), 1), stacks, s -> Optional.of(stacks.kind(s)).filter(k -> k.equals("POTION#long_swiftness"))
+                .map(k -> "POTION/long_swiftness"), k -> Optional.of(stacks.of(k.replace('/', '#'), 1)));
+        assertEquals("POTION/long_swiftness", potions.keyOf(tagged("POTION#long_swiftness")));
+        assertNull(potions.keyOf(tagged("POTION#water")));
+        assertNull(items.keyOf(tagged("POTION#long_swiftness"))); // sin las claves, como antes
+        stacks.max = k -> 1;
+        assertEquals(List.of("SPLASH_POTION#healing x1", "SPLASH_POTION#healing x1"), dump(potions.outputs(new Part("SPLASH_POTION/healing", 2))));
+        assertEquals(List.of(), calls); // no pasa por los ítems de Utilities
+    }
+
+    @Test void longAndStrongPotionsAreNamedApart() {
+        var plain = (net.kyori.adventure.text.TranslatableComponent) PotionKeys.name("SPLASH_POTION/turtle_master");
+        assertEquals("item.minecraft.splash_potion.effect.turtle_master", plain.key());
+        assertEquals(List.of(), plain.children());
+        var longer = (net.kyori.adventure.text.TranslatableComponent) PotionKeys.name("POTION/long_swiftness");
+        assertEquals("item.minecraft.potion.effect.swiftness", longer.key());
+        assertEquals(List.of(net.kyori.adventure.text.Component.text(" +")), longer.children());
+        assertEquals(List.of(net.kyori.adventure.text.Component.text(" II")), PotionKeys.name("POTION/strong_healing").children());
+        assertTrue(PotionKeys.create("STONE/healing").isEmpty() && PotionKeys.create("dust_iron").isEmpty());
+    }
 }

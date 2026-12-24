@@ -203,17 +203,17 @@ Plugin: RPGRoll-Utilities-Machines · 42 elementos
 | `mechanical_user` | Usuario mecánico | T2 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Acciones limitadas a una lista blanca |
 | `mechanical_miner` | Minero mecánico | T2 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Usa MachineBreakEvent |
 | `block_placer` | Colocador de bloques | T2 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `auto_crafter` | Fabricador automático | T3 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `auto_enchanter` | Encantador automático | T3 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Solo encantamientos autorizados |
-| `disenchanter` | Desencantador | T3 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Solapa con el desencantador de RPGRoll-Enchantments: revisar |
-| `repairer` | Reparador | T2 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `auto_crafter` | Fabricador automático | T3 | energy, materials | En pruebas | Mesa T3 | Sí | Sí | Sí | Fase 4D-1 | Unitarias + banco 4D-1 (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Repite una receta de la mesa de crafteo marcada en su patrón de 3×3; solo las del juego |
+| `auto_enchanter` | Encantador automático | T3 | energy, materials | En pruebas | Mesa T3 | Sí | Sí | Sí | Fase 4D-1 | Unitarias + banco 4D-1 (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Aplica libros encantados gastando experiencia, con las reglas del yunque; `enchantments.deny` prohíbe los que se quieran |
+| `disenchanter` | Desencantador | T3 | energy, materials | En pruebas | Mesa T3 | Sí | Sí | Sí | Fase 4D-1 | Unitarias + banco 4D-1 (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Pasa cada encantamiento a un libro. Se apaga si está RPGRoll-Enchantments, que ya tiene el suyo (`disable-with`) |
+| `repairer` | Reparadora | T2 | energy, materials | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 4D-1 | Unitarias + banco 4D-1 (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Un cuarto del desgaste por unidad de su material, como el yunque y sin experiencia |
 | `distiller` | Destilador | T2 | core_fluids | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 4B-2 | Unitarias + banco 4B-2 (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | — |
-| `brewery_auto` | Cervecería automática | T3 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `brewery_auto` | Cervecería automática | T3 | energy, materials | En pruebas | Mesa T3 | Sí | Sí | Sí | Fase 4D-1 | Unitarias + banco 4D-1 (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Las pociones del juego, con botellas y agua, en una sola operación |
 | `auto_fisher` | Pescador automático | T2 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Variante industrial; la Pescadora básica sigue en RPGRoll-Machines |
 | `item_collector` | Recolector de objetos | T1 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `xp_collector` | Recolector de experiencia | T2 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `block_generator` | Generador de bloques | T2 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `auto_sorter` | Clasificador automático | T2 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `block_generator` | Generador de bloques | T2 | energy, materials | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 4D-1 | Unitarias + banco 4D-1 (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Tierra, grava, arena o arcilla con agua y energía |
+| `auto_sorter` | Clasificador | T2 | energy, materials | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 4D-1 | Unitarias + banco 4D-1 (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Reparte por caras: ocho marcas en cada una; lo no marcado, por las que no tienen marcas |
 | `auto_feeder` | Alimentador automático | T2 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `industrial_detector` | Detector industrial | T2 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `multiblock_refinery` | Refinería (multibloque) | T4 | core_multiblock | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |

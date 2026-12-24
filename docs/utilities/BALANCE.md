@@ -92,6 +92,23 @@ coste son los de serie de cada máquina; las recetas con otros los llevan en su 
 | Recicladora | T3 | 100 t | 2 000 | 20 | Pieza → la mitad de lo que cuesta, hacia abajo, y 1 de chatarra |
 | Fabricadora molecular | T5 | 400–1 200 t | 1 000 000–5 000 000 | 2 500–4 167 | Cristal estabilizado, material trascendental y acumulador estabilizado |
 
+**Máquinas de la 4D-1**, las que trabajan con lo que ya tienen dentro.
+
+| Máquina | Nivel | Tiempo | RE por operación | Qué hace |
+|---|---|---:|---:|---|
+| Fabricador automático | T3 | 40 t | 800 | Una receta de la mesa de crafteo |
+| Encantador automático | T3 | 200 t | 20 000 | Un libro; 40 puntos de experiencia por nivel que deja, el doble si es de tesoro |
+| Desencantador | T3 | 200 t | 20 000 | Un encantamiento a un libro; la mitad de puntos que ponerlo |
+| Reparadora | T2 | 100 t | 4 000 | Una unidad de material quita un cuarto del desgaste máximo |
+| Cervecería automática | T3 | 400 t por paso | 4 000 por paso | 3 botellas y 1 000 mB de agua → 3 pociones; sin polvo de blaze |
+| Generador de bloques | T2 | 40, 60, 100 y 80 t | 1 000, 2 400, 4 600 y 3 000 | 250 mB → tierra, grava o arena; 500 mB → arcilla |
+| Clasificador | T2 | 16 ítems cada 10 t | 10 por ítem | Reparte por caras |
+
+- **Experiencia:** un punto son 20 mB. Se cuenta en puntos, no en niveles: meter y sacar no gana ni pierde nada. Encantar y
+  desencantar lo mismo gasta puntos las dos veces.
+- **Generador:** la grava y la arena cuestan más RE que sacarlas de la extrusora y la trituradora, y no da nada de lo que salga
+  un metal nuevo. Dos pruebas lo comprueban.
+
 Los tanques guardan 16 000, 64 000 y 256 000 mB (T1 a T3). La bomba T2 gasta 200 RE por fuente y quita una por segundo como
 mucho. Por cada cara de salida pasan hasta 250, 1 000 y 4 000 mB en cada empuje, según el nivel (`fluid-transfer`). Desde
 la 4C-1, T4 y T5 pasan 16 000 y 64 000 mB.

@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.gui;
 
+import com.sack.rpgroll.utilities.recipe.PotionKeys;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.gui.InventoryGUI;
@@ -181,6 +182,9 @@ public final class TableMenu extends InventoryGUI implements DeviceGui {
 
     /** El nombre de la pila; el vanilla va como traducción, así cada cliente lo ve en su idioma. */
     static Component name(Stacks stacks, ItemStack icon, String key) {
+        if (PotionKeys.is(key)) {
+            return PotionKeys.name(key);
+        }
         if (stacks.empty(icon)) {
             return Component.text(key);
         }

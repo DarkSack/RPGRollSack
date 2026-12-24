@@ -28,6 +28,7 @@ public record BlockLook(String model, String modelOn, String menu) {
             case "generator_combustion" -> menu(of("gen_combustion"), "fluid_device");
             case "table" -> menu(of(BlockFile.TABLES.entrySet().stream().filter(e -> e.getValue() == tier).findFirst()
                     .orElseThrow().getKey()), "table");
+            case "repairer", "enchanter", "disenchanter", "crafter", "sorter" -> generic("machine", tier, fluids);
             default -> {
                 String model = "rpgroll_utilities:" + type + "_generic";
                 yield new BlockLook(model, model + "_on",

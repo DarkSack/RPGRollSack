@@ -378,4 +378,16 @@ class BlockRegistryTest {
             assertTrue(r.problems().contains(required), c + ": " + r.problems());
         }
     }
+
+    /** Con el rival instalado es como enabled: false, y no pide reinicio ni es un problema. */
+    @Test void disableWithTurnsItOff() throws IOException {
+        write("m", "crusher.yml", OK + "disable-with: [Rival]\n");
+        write("m", "other.yml", OK + "disable-with: [Ausente]\n");
+        BlockRegistry r = new BlockRegistry(log, tier -> 100_000L, "Rival"::equals);
+        assertEquals(List.of("other"), ids(r.register(machines, folder("m"), empty, null)));
+        assertEquals(List.of(), r.problems());
+        assertEquals(List.of(), r.reload().restartPending());
+        write("m", "crusher.yml", OK);
+        assertEquals(List.of("crusher"), r.reload().restartPending());
+    }
 }

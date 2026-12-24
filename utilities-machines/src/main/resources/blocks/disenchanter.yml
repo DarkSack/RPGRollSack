@@ -1,0 +1,59 @@
+# Desencantador (disenchanter) de RPGRoll-Utilities-Machines. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on, menu y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type, tier y las cifras (slots, fluids, ticks, energy y las propias).
+#   /rpgu reload avisa si hay algo pendiente.
+#   Un model o un menu nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Las máquinas ya colocadas se quedan quietas con su contenido y un
+#   administrador saca sus ítems con /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#   Bajar slots o fluids no borra nada: lo que quede fuera se guarda y vuelve si el tamaño vuelve (recover también lo entrega).
+#
+# Qué hace
+#   En la primera entrada va el ítem; en las demás, libros sin encantar. Cada operación pasa un encantamiento a un libro y gasta la
+#   mitad de la experiencia que cuesta ponerlo. En automático los saca todos; en su menú, un clic en el reloj elige uno. Las
+#   maldiciones y los encantamientos de otros plugins se quedan en el ítem.
+#   RPGRoll-Enchantments ya tiene su forma de sacar encantamientos: si está instalado, esta máquina se apaga (disable-with).
+#
+# Campos
+#   type        disenchanter (pasa los encantamientos de un ítem a libros)
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with   lista de plugins; si alguno está instalado, el bloque queda apagado como con enabled: false
+#   tier        1 a 5: búfer y transferencia de ese nivel en energy.yml de RPGRoll-Utilities
+#   name        nombre en es, en y pt_BR
+#   model, model_on, menu   opcionales: modelo apagado y encendido (item_model, "pack:modelo") y fondo del menú.
+#               Si faltan, los de este bloque o los genéricos de máquina
+#   slots       inputs de 2 a 6 (el ítem y los libros) y outputs de 1 a 6
+#   fluids      el depósito de experiencia (role: input), de 1 a 1000000 mB. 20 mB = 1 punto. Se mete y se saca desde el menú,
+#               con un clic en el depósito, o por tuberías desde un tanque
+#   ticks       lo que tarda sacar un encantamiento, de 5 a 72000 (20 = 1 segundo)
+#   energy      RE de sacar un encantamiento; por tick, como mucho 1/20 del búfer de la máquina. Se cobra por tick, hacia arriba
+#   xp-per-level   puntos de experiencia por cada nivel al ponerlo; sacarlo cuesta la mitad. De 0 a 10000
+#               Cuesta el doble si el encantamiento es de tesoro (Reparación)
+#   enchantments   deny: encantamientos que esta máquina no toca, por ejemplo [mending, silk_touch]
+#   foreign-items  false: no admite ítems con datos de otros plugins
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#   blocks.energy-multiplier y blocks.time-multiplier de config.yml multiplican energy y ticks de todos los bloques.
+#
+# Minúsculas = un id de Utilities (material, comprimido o dispositivo); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: disenchanter
+enabled: true
+tier: 3
+name:
+  es: "Desencantador"
+  en: "Disenchanter"
+  pt_BR: "Desencantador"
+disable-with: [RPGRoll-Enchantments]
+slots: {inputs: 6, outputs: 6}
+fluids: [{role: input, capacity: 64000}]
+craft: {tier: 3, ingredients: {casing_advanced: 1, GRINDSTONE: 1, crystal_energy: 1, circuit_advanced: 1}}
+ticks: 200
+energy: 20000
+xp-per-level: 40
+enchantments: {deny: []}
+foreign-items: true

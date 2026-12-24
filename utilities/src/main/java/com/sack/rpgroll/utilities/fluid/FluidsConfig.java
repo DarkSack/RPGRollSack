@@ -24,24 +24,36 @@ public record FluidsConfig(Map<String, FluidDef> fluids, List<String> problems) 
      * @param isBlock {@code Material::isBlock}, para el bloque del mundo
      */
     public static FluidsConfig load(ConfigurationSection y, Predicate<Material> isItem, Predicate<Material> isBlock) {
+        return load(y, null, isItem, isBlock);
+    }
+
+    /**
+     * @param stock el fluids.yml del jar: de él sale la experiencia si el archivo instalado, de antes de que existiera, no la
+     *              nombra. Los demás que falten los quitó el dueño
+     */
+    public static FluidsConfig load(ConfigurationSection y, ConfigurationSection stock, Predicate<Material> isItem,
+                                    Predicate<Material> isBlock) {
         List<String> problems = new ArrayList<>();
         Map<String, FluidDef> fluids = new LinkedHashMap<>();
         ConfigurationSection section = y.getConfigurationSection("fluids");
-        if (section != null) {
-            for (String id : section.getKeys(false)) {
-                ConfigurationSection f = section.getConfigurationSection(id);
-                if (!ID.matcher(id).matches() || f == null) { problems.add(id + ": id"); continue; }
-                String color = f.getString("color", "");
-                if (!COLOR.matcher(color).matches()) { problems.add(id + ": color"); continue; }
-                Material bucket = material(f.getString("bucket"));
-                if (f.contains("bucket") && (bucket == null || !isItem.test(bucket))) { problems.add(id + ": bucket"); continue; }
-                Material block = material(f.getString("block"));
-                if (f.contains("block") && (block == null || !isBlock.test(block))) { problems.add(id + ": block"); continue; }
-                Map<String, String> names = new LinkedHashMap<>();
-                ConfigurationSection n = f.getConfigurationSection("name");
-                if (n != null) for (String lang : n.getKeys(false)) names.put(lang, n.getString(lang));
-                fluids.put(id, new FluidDef(id, names, Integer.parseInt(color.substring(1), 16), bucket, block));
-            }
+        Map<String, ConfigurationSection> found = new LinkedHashMap<>();
+        if (section != null) section.getKeys(false).forEach(id -> found.put(id, section.getConfigurationSection(id)));
+        if (stock != null && !found.containsKey(Experience.FLUID)) {
+            found.put(Experience.FLUID, stock.getConfigurationSection("fluids." + Experience.FLUID));
+        }
+        for (String id : found.keySet()) {
+            ConfigurationSection f = found.get(id);
+            if (!ID.matcher(id).matches() || f == null) { problems.add(id + ": id"); continue; }
+            String color = f.getString("color", "");
+            if (!COLOR.matcher(color).matches()) { problems.add(id + ": color"); continue; }
+            Material bucket = material(f.getString("bucket"));
+            if (f.contains("bucket") && (bucket == null || !isItem.test(bucket))) { problems.add(id + ": bucket"); continue; }
+            Material block = material(f.getString("block"));
+            if (f.contains("block") && (block == null || !isBlock.test(block))) { problems.add(id + ": block"); continue; }
+            Map<String, String> names = new LinkedHashMap<>();
+            ConfigurationSection n = f.getConfigurationSection("name");
+            if (n != null) for (String lang : n.getKeys(false)) names.put(lang, n.getString(lang));
+            fluids.put(id, new FluidDef(id, names, Integer.parseInt(color.substring(1), 16), bucket, block));
         }
         return new FluidsConfig(Collections.unmodifiableMap(fluids), List.copyOf(problems));
     }

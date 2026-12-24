@@ -37,3 +37,8 @@ fluids:
   molten_copper:
     name: {es: Cobre fundido, en: Molten copper, pt_BR: Cobre fundido}
     color: "#D9824B"
+  # La experiencia de los jugadores: 20 mB por punto. Se mete y se saca desde el menú de las máquinas que la usan. Si la
+  # borras de aquí, vuelve la de serie: las máquinas la necesitan.
+  experience:
+    name: {es: Experiencia, en: Experience, pt_BR: Experiência}
+    color: "#7EFC20"

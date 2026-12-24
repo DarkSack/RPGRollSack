@@ -34,7 +34,8 @@ import static org.mockito.Mockito.*;
 
 class MenuIdsTest {
     private static final List<String> IDS = List.of(MainMenu.ID, DeviceMenu.ID, AccessMenu.ID,
-            AdminDevicesMenu.ID, ConfirmMenu.ID, TableMenu.ID, RecipeViewerMenu.ID, FacesMenu.ID);
+            AdminDevicesMenu.ID, ConfirmMenu.ID, TableMenu.ID, RecipeViewerMenu.ID, FacesMenu.ID, PatternMenu.ID,
+            SorterMenu.ID);
 
     @Test void everyMenuIdHasALangTitleInAllThreeLocales() throws Exception {
         for (String locale : List.of("es", "en", "pt_BR")) {
@@ -78,7 +79,7 @@ class MenuIdsTest {
     }
 
     private static void assertEquals5(List<String> ids) {
-        org.junit.jupiter.api.Assertions.assertEquals(List.of("main", "device", "access", "admin_devices", "confirm", "table", "recipes", "faces"), ids);
+        org.junit.jupiter.api.Assertions.assertEquals(List.of("main", "device", "access", "admin_devices", "confirm", "table", "recipes", "faces", "pattern", "sorter"), ids);
     }
 
     /** Un menú sobre un dispositivo de 27 ranuras; el inventario es un mock para ver qué se le llama. */

@@ -92,6 +92,13 @@ class MachinesPackTest {
         }
     }
 
+    /** Los fondos de los menús propios del fabricador y del clasificador los trae la base. */
+    @Test void theBaseHasTheMenusOfTheCrafterAndTheSorter() {
+        for (String id : List.of("pattern", "sorter")) {
+            assertTrue(Files.isRegularFile(BASE.resolve("assets/" + NS + "/font/menus/" + id + ".json")), id);
+        }
+    }
+
     /** Una tira de fotogramas sin su .mcmeta se ve como un solo dibujo aplastado, y el juego no avisa. */
     @Test void animatedTexturesHaveTheirMcmeta() throws IOException {
         List<String> strips = new ArrayList<>();

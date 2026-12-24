@@ -18,11 +18,12 @@ import java.util.Map;
  * @param numbers las cifras de un dispositivo de energía que trae el archivo ({@code transfer}, {@code capacity},
  *                {@code re-per-tick}…); las que faltan valen las de su nivel
  * @param fuels   lo que quema un generador de combustibles: nombre del material → ticks
+ * @param work    las cifras de una máquina que no hace recetas, o null
  */
 public record BlockDef(String id, String type, boolean enabled, int tier, Map<String, String> names, String model,
                        String modelOn, String menu, int inputs, int outputs, boolean onePerIngredient,
                        List<TankSpec> tanks, PumpSpec pump, ConfigurationSection yaml, Map<String, Long> numbers,
-                       Map<String, Long> fuels) {
+                       Map<String, Long> fuels, WorkSpec work) {
     public BlockDef {
         names = Map.copyOf(names);
         tanks = List.copyOf(tanks);
@@ -34,14 +35,37 @@ public record BlockDef(String id, String type, boolean enabled, int tier, Map<St
                     String modelOn, String menu, int inputs, int outputs, boolean onePerIngredient,
                     List<TankSpec> tanks, PumpSpec pump, ConfigurationSection yaml) {
         this(id, type, enabled, tier, names, model, modelOn, menu, inputs, outputs, onePerIngredient, tanks, pump, yaml,
-                Map.of(), Map.of());
+                Map.of(), Map.of(), null);
+    }
+
+    /** Los plugins que lo apagan si están instalados. */
+    List<String> disableWith() {
+        return yaml.getStringList("disable-with");
+    }
+
+    /** {@code pick: strict}: una máquina con receta elegida solo hace esa. */
+    public boolean strict() {
+        return yaml.contains("pick");
+    }
+
+    BlockDef off() {
+        return new BlockDef(id, type, false, tier, names, model, modelOn, menu, inputs, outputs, onePerIngredient, tanks, pump,
+                yaml, numbers, fuels, work);
+    }
+
+    /** Con los multiplicadores de config.yml; las recetas de una máquina llevan los suyos aparte. */
+    BlockDef scaled(double energy, double time, long buffer) {
+        return work == null ? this : new BlockDef(id, type, enabled, tier, names, model, modelOn, menu, inputs, outputs,
+                onePerIngredient, tanks, pump, yaml, numbers, fuels, work.scaled(energy, time, buffer / 20));
     }
 
     /** Lo que solo cambia al reiniciar; dos fotos distintas piden reinicio. */
     record Restart(String type, boolean enabled, int tier, int inputs, int outputs, boolean onePerIngredient,
-                   List<TankSpec> tanks, PumpSpec pump, Map<String, Long> numbers, Map<String, Long> fuels) {}
+                   List<TankSpec> tanks, PumpSpec pump, Map<String, Long> numbers, Map<String, Long> fuels, WorkSpec work,
+                   boolean strict) {}
 
     Restart restart() {
-        return new Restart(type, enabled, tier, inputs, outputs, onePerIngredient, tanks, pump, numbers, fuels);
+        return new Restart(type, enabled, tier, inputs, outputs, onePerIngredient, tanks, pump, numbers, fuels, work,
+                strict());
     }
 }

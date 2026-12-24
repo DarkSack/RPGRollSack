@@ -1,5 +1,8 @@
 package com.sack.rpgroll.utilities.gui;
 
+import com.sack.rpgroll.utilities.machine.SorterType;
+import com.sack.rpgroll.utilities.machine.ItemMachineType;
+import com.sack.rpgroll.utilities.machine.CraftWork;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.MenuSkin;
@@ -10,7 +13,7 @@ import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.TrustRepository;
 import com.sack.rpgroll.utilities.machine.MachineJob;
 import com.sack.rpgroll.utilities.machine.MachineType;
-import com.sack.rpgroll.utilities.recipe.UtilRecipe;
+import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
@@ -38,6 +41,8 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
     /** La casilla de cada depósito: dos de entrada y dos de salida. */
     private static final int[] TANKS = {28, 29, 33, 34};
     private static final int PROGRESS = 22;
+    /** Lo que se marca en un fabricador o en un clasificador. */
+    private static final int SETTINGS = 31;
     private static final int STATE = 45;
     private static final int OWNER = 47;
     private static final int INFO = 49;
@@ -45,7 +50,7 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
     private static final int ACCESS = 53;
 
     private final Device device;
-    private final MachineType type;
+    private final WorkMachine type;
     private final LangManager lang;
     private final ChunkIndex index;
     private final TrustRepository trust;
@@ -55,15 +60,15 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
     private final FluidIcons fluids;
 
     /**
-     * @param device uno de tipo {@link MachineType}
+     * @param device uno de tipo {@link WorkMachine}
      * @param icon   un ítem nuevo de un tipo de dispositivo, o null si ya no existe; para las caras
      */
     public MachineMenu(Player player, Device device, LangManager lang, ChunkIndex index, TrustRepository trust,
             Executor main, BiPredicate<Player, Device> access, Function<String, ItemStack> icon, FluidIcons fluids) {
-        super(player, MenuSkin.get(MainMenu.MODULE).title(((MachineType) device.type).menu(), lang.component("menu.machine.title",
+        super(player, MenuSkin.get(MainMenu.MODULE).title(((WorkMachine) device.type).menu(), lang.component("menu.machine.title",
                 "type", UtilitiesItems.typeName(lang, device.type.id()))), 54);
         this.device = device;
-        this.type = (MachineType) device.type;
+        this.type = (WorkMachine) device.type;
         this.lang = lang;
         this.index = index;
         this.trust = trust;
@@ -93,8 +98,8 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
         if (slot >= MachineType.BUCKET_IN) {
             return type.wet();
         }
-        return slot >= MachineType.UPGRADE || slot < type.spec().inputSlots()
-                || slot >= MachineType.OUTPUT && slot < MachineType.OUTPUT + type.spec().outputSlots();
+        return slot >= MachineType.UPGRADE || slot < type.inputSlots()
+                || slot >= MachineType.OUTPUT && slot < MachineType.OUTPUT + type.outputSlots();
     }
 
     /** La ranura del dispositivo que se ve en esa casilla, o -1. */
@@ -143,12 +148,32 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
         }
         for (int i = 0; i < TANKS.length; i++) {
             if (device.fluids.capacity(i) > 0) {
-                setItem(TANKS[i], fluids.tank(device.fluids, i));
+                setItem(TANKS[i], fluids.tank(device, i));
             }
         }
         setItem(PROGRESS, progressItem());
+        ItemStack settings = settingsItem();
+        if (settings != null) {
+            setItem(SETTINGS, settings);
+        }
         setItem(STATE, DeviceMenu.stateItem(lang, device));
         setItem(INFO, DeviceMenu.infoItem(lang, device));
+    }
+
+    /** El patrón del fabricador; null en las que no se marca nada. */
+    private CraftWork crafter() {
+        return type instanceof ItemMachineType t && t.work() instanceof CraftWork c ? c : null;
+    }
+
+    private ItemStack settingsItem() {
+        if (type instanceof SorterType) {
+            return new ItemBuilder(Material.COMPARATOR).setName(lang.component("menu.sorter.title"))
+                    .setLore(List.of(lang.component("menu.sorter.open"))).build();
+        }
+        return crafter() == null ? null : new ItemBuilder(Material.CRAFTING_TABLE).setName(lang.component("menu.pattern.title"))
+                .setLore(List.of(crafter().result(device).map(r -> lang.component("menu.pattern.makes", "item",
+                        TableMenu.name(fluids.stacks(), r.output(), ""))).orElseGet(() -> lang.component("menu.pattern.nothing")),
+                        lang.component("menu.pattern.open"))).build();
     }
 
     private ItemStack progressItem() {
@@ -163,10 +188,10 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
                 lore.add(stopped);
             }
         }
-        UtilRecipe pick = type.picked(device);
-        if (pick != null || !type.options(device).isEmpty()) {
+        if (type.canPick(device)) {
+            Component pick = type.picked(device, fluids::output);
             lore.add(lang.component("menu.machine.pick", "recipe",
-                    pick == null ? lang.component("menu.machine.pick_auto") : fluids.output(pick)));
+                    pick == null ? lang.component("menu.machine.pick_auto") : pick));
             lore.add(lang.component("menu.machine.pick_hint"));
         }
         ItemBuilder clock = new ItemBuilder(Material.CLOCK).setName(job == null && stopped != null ? stopped
@@ -199,14 +224,14 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
             }
             return;
         }
-        if (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT) { // isLeftClick incluye el doble clic
-            return;
-        }
         int tank = tank(raw);
         if (tank >= 0) {
             if (fluids.click(event, player, device, tank)) {
                 repaint();
             }
+            return;
+        }
+        if (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT) { // isLeftClick incluye el doble clic
             return;
         }
         if (raw == PROGRESS) {
@@ -215,7 +240,11 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
             return;
         }
         Runnable back = () -> new MachineMenu(player, device, lang, index, trust, main, access, icon, fluids).open();
-        if (raw == FACES) {
+        if (raw == SETTINGS && type instanceof SorterType) {
+            new SorterMenu(player, device, lang, index, access, icon, fluids.items(), fluids.stacks()).open();
+        } else if (raw == SETTINGS && crafter() != null) {
+            new PatternMenu(player, device, crafter(), lang, index, access, fluids.items(), fluids.stacks(), back).open();
+        } else if (raw == FACES) {
             new FacesMenu(player, device, lang, index, access, icon, back).open();
         } else if (raw == ACCESS && AccessMenu.canChange(player, device)) {
             new AccessMenu(player, device, lang, index, trust, main, back).open();

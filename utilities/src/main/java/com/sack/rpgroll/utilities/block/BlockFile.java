@@ -21,7 +21,8 @@ import java.util.regex.Pattern;
 public final class BlockFile {
     /** Los tipos que un archivo puede crear; los demás comportamientos son código. */
     static final List<String> TYPES = List.of("machine", "tank", "pump", "cable", "generator_fuel", "solar",
-            "generator_lava", "generator_combustion", "battery", "charging_station", "table");
+            "generator_lava", "generator_combustion", "battery", "charging_station", "table", "repairer", "enchanter",
+            "disenchanter", "crafter", "sorter");
     /** Las cuatro mesas, con su nivel: el tipo {@code table} no admite otras. No hay mesa T5. */
     public static final Map<String, Integer> TABLES = Map.of("station_tech_basic", 1, "station_industrial", 2,
             "station_advanced", 3, "station_quantum", 4);
@@ -63,6 +64,7 @@ public final class BlockFile {
             Object one = false;
             List<TankSpec> tanks = List.of();
             PumpSpec pump = null;
+            WorkSpec work = null;
             Map<String, Long> numbers = new HashMap<>();
             Map<String, Long> fuels = Map.of();
             List<String> unknownFuels = new ArrayList<>();
@@ -112,6 +114,21 @@ public final class BlockFile {
                     check(one instanceof Boolean, "slots");
                     tanks = machineTanks(y);
                 }
+                case "repairer", "enchanter", "disenchanter", "crafter", "sorter" -> {
+                    ConfigurationSection slots = y.getConfigurationSection("slots");
+                    check(slots != null, "slots");
+                    inputs = slot(slots.get("inputs"));
+                    boolean sorter = type.equals("sorter");
+                    boolean pair = type.equals("repairer") || type.equals("enchanter") || type.equals("disenchanter");
+                    check(!pair || inputs >= 2, "slots"); // el ítem y lo que se gasta en él
+                    check(!sorter || !slots.contains("outputs"), "slots"); // saca directamente de las entradas
+                    outputs = sorter ? 0 : slots.contains("outputs") ? slot(slots.get("outputs")) : MAX_SLOTS;
+                    tanks = machineTanks(y);
+                    boolean xp = type.equals("enchanter") || type.equals("disenchanter");
+                    check(xp == tanks.stream().anyMatch(t -> t.role() == FluidRole.INPUT && t.capacity() > 0)
+                            && tanks.stream().noneMatch(t -> t.role() == FluidRole.OUTPUT && t.capacity() > 0), "fluids");
+                    work = work(y, sorter, buffer);
+                }
             }
             Map<String, String> names = names(y);
             String model = text(y, "model", MODEL, "model");
@@ -120,8 +137,11 @@ public final class BlockFile {
             check(!y.contains("craft") || y.isConfigurationSection("craft"), "craft");
             Object enabled = y.get("enabled", true);
             check(enabled instanceof Boolean, "enabled");
+            check(!y.contains("pick") || type.equals("machine") && "strict".equals(y.get("pick")), "pick");
+            check(!y.contains("disable-with") || !type.equals("table") && y.get("disable-with") instanceof List<?> l
+                    && l.stream().allMatch(String.class::isInstance), "disable-with");
             return new Result(new BlockDef(id, (String) type, (Boolean) enabled, tier.intValue(), names, model, modelOn,
-                    menu, inputs, outputs, (Boolean) one, tanks, pump, y, numbers, fuels), null, List.copyOf(unknownFuels));
+                    menu, inputs, outputs, (Boolean) one, tanks, pump, y, numbers, fuels, work), null, List.copyOf(unknownFuels));
         } catch (Skip e) {
             return new Result(null, e.getMessage(), List.of());
         }
@@ -198,6 +218,30 @@ public final class BlockFile {
             out.put(k, v instanceof ConfigurationSection c ? copy(c) : v);
         }
         return out;
+    }
+
+    /** Las cifras de una máquina sin recetas; un clasificador cobra por ítem y no tarda. */
+    private static WorkSpec work(ConfigurationSection y, boolean sorter, long buffer) throws Skip {
+        int ticks = sorter ? 0 : (int) number(y, "ticks", null, 5, 72_000, "ticks");
+        long energy = number(y, "energy", null, 0, sorter ? buffer / 20 / 64 : buffer / 20 * ticks, "energy");
+        return new WorkSpec(ticks, energy, (int) number(y, "xp-per-level", 40L, 0, 10_000, "xp-per-level"),
+                keys(y, "enchantments.deny", List.of(), "enchantments").stream()
+                        .map(k -> k.contains(":") ? k : "minecraft:" + k).collect(java.util.stream.Collectors.toSet()),
+                java.util.Set.copyOf(keys(y, "namespaces", List.of("minecraft"), "namespaces")),
+                bool(y, "mending"), bool(y, "foreign-items"), (int) number(y, "rate", 16L, 1, 64, "rate"));
+    }
+
+    /** Una lista de textos, en minúsculas. */
+    private static List<String> keys(ConfigurationSection y, String path, List<String> def, String reason) throws Skip {
+        if (!y.contains(path)) return def;
+        check(y.get(path) instanceof List<?> l && l.stream().allMatch(String.class::isInstance), reason);
+        return y.getStringList(path).stream().map(s -> s.trim().toLowerCase(java.util.Locale.ROOT)).toList();
+    }
+
+    /** Verdadero si falta. */
+    private static boolean bool(ConfigurationSection y, String key) throws Skip {
+        check(y.get(key, true) instanceof Boolean, key);
+        return y.getBoolean(key, true);
     }
 
     /** {@code fluids}: hasta dos de cada papel, en los índices fijos de una máquina; los que falten, con capacidad 0. */

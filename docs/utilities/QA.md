@@ -786,3 +786,35 @@ y 25718 JMX. Pasos: `node scripts/qa4c2.js <paso>`. Jars de desarrollo con la Li
 - Un archivo de `blocks/` borrado no vuelve al reiniciar mientras su línea siga en `blocks/.copied`.
 - Los bots 26.1 no entran en Paper 26.3: lo funcional se probó en 26.1.2 y en 26.3 solo por RCON y en la base.
 - `tick freeze` antes de cargar y `tick sprint` después: así la energía gastada se puede contar y la cadena no tarda horas.
+
+## Fase 4D-1: siete máquinas que trabajan con lo de dentro (2026-12-24)
+
+Carpeta `E:\Dev\scratchpad\utilities-qa-4d1-20261224`, copia del banco de la 4C-2 en Paper 26.1.2-74; puertos 25725 juego, 25726
+RCON, 25727 paquete y 25728 JMX. Pasos: `node scripts/qa4d1.js <paso>`. Jars de desarrollo con la Lib 1.1.18 y SackResourcePack
+1.1.12. 974 pruebas unitarias en verde.
+
+| Paso | Resultado |
+|---|---|
+| `antes`, `actualizar`, `conservado`: desde la 4C-2 | PASS: 56 tipos (siete más), sin problemas nuevos en `validate`, los siete archivos se copian solos; 4 360 dispositivos, 2 depósitos y 12 178 ranuras idénticos |
+| `xp`: un nivel, todo, 60 clics seguidos y 200 000 puntos en un depósito de 64 000 mB | PASS: ni un punto de más ni de menos |
+| `reparar`: espada con nombre, descripción, encantamiento y datos de otro plugin | PASS: 4 lingotes, 16 000 RE; lo demás igual. Un lingote con datos o una placa nuestra no entran |
+| `encantar`: Filo II sobre Filo II, Irrompibilidad III, Reparación, Castigo y una maldición | PASS: 320 puntos y 60 000 RE; Castigo se queda sin gastar y la maldición no entra. Al desencantarla, tres libros, 160 puntos y la espada como al principio. Con uno elegido sale solo ese |
+| `fabricar`: horno, tarta, una célula de energía, una placa y piedra comprimida | PASS: la tarta devuelve los tres cubos; con ítems de Utilities, nada |
+| `cerveza`: Velocidad, arrojadiza larga, Debilidad y persistente fuerte | PASS: una operación gasta todo lo de dentro; 4 000 RE por paso |
+| `generar`: las cuatro | PASS |
+| `clasificar`: tres caras de salida, una marca con nombre propio y una cara sin marcas | PASS: 85 ítems y 850 RE, cada uno por la suya |
+| `rival` y `sinrival`: poner y quitar RPGRoll-Enchantments con el desencantador lleno | PASS: se apaga con lo suyo dentro, `/rpgu machine recover` lo entrega una sola vez, y al quitar el plugin vuelve |
+| `cortes`: cinco `docker kill` con cuatro máquinas trabajando | PASS: piedra, agua, espada e ítems clasificados cuadran las cinco veces |
+| Carga: 30 fabricadores, 30 generadores, 20 encantadores y 20 clasificadores atascados (`carga4d1.js`), 60 s por tramo | PASS: 1,50 ms de media y 4,31 de p99, contra 1,18 y 2,21 sin ellas |
+
+- Encontrado y arreglado: el fabricador tomaba un ítem de Utilities por su material, y `/rpgu machine recover` no sacaba nada
+  de una máquina apagada.
+- Sin probar: el cliente (modelos, menús y clics de experiencia vistos por un jugador), un datapack que quite una receta marcada y
+  `foreign-items: false` en el servidor (tiene pruebas unitarias).
+
+### Trampas nuevas
+
+- `data get entity` recorta los datos largos con `...`: comparar dos salidas suyas no prueba nada. Usar
+  `execute if items entity <jugador> container.* <ítem>[componente=valor]`.
+- `xp query` redondea hacia abajo: tras `xp add 1000` puede decir 999.
+- El consumo por tick se redondea hacia arriba: la arcilla cuesta 3 040 RE, no 3 000.

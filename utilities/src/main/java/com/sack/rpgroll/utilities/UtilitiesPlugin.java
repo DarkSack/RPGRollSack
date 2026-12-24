@@ -1,5 +1,15 @@
 package com.sack.rpgroll.utilities;
 
+import com.sack.rpgroll.utilities.recipe.Brewing;
+import com.sack.rpgroll.utilities.recipe.PotionKeys;
+import com.sack.rpgroll.utilities.machine.SorterType;
+import com.sack.rpgroll.utilities.machine.Crafting;
+import com.sack.rpgroll.utilities.machine.CraftWork;
+import com.sack.rpgroll.utilities.machine.DisenchantWork;
+import com.sack.rpgroll.utilities.machine.EnchantWork;
+import com.sack.rpgroll.utilities.machine.Gear;
+import com.sack.rpgroll.utilities.machine.RepairWork;
+import com.sack.rpgroll.utilities.machine.ItemMachineType;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 import com.sack.rpgroll.licensing.LibVersion;
@@ -90,6 +100,7 @@ import com.sack.rpgroll.utilities.gui.FluidIcons;
 import com.sack.rpgroll.utilities.gui.MachineMenu;
 import com.sack.rpgroll.utilities.machine.ItemPusher;
 import com.sack.rpgroll.utilities.machine.MachineType;
+import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.gui.RecipeViewerMenu;
 import com.sack.rpgroll.utilities.gui.TableMenu;
 import io.papermc.paper.event.server.ServerResourcesReloadedEvent;
@@ -138,6 +149,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     /** Crea el tipo de una máquina de una expansión. */
     private java.util.function.BiFunction<MachineSpec, Supplier<BlockLook>, DeviceType> machineTypes;
     private FluidIcons fluidIcons;
+    private final Crafting.Cached crafting = new Crafting.Cached(Crafting.BUKKIT);
     /** Crea el tipo de un bloque de {@code blocks/}. */
     private java.util.function.BiFunction<BlockDef, Supplier<BlockLook>, DeviceType> blockTypes;
     private BlockRegistry blocks;
@@ -196,7 +208,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         EnergyConfig energyConfig = energyConfig(); // cambiar tiers pide reiniciar: los tipos se crean con estos
         energyConfig.legacy().forEach(section -> getLogger().warning("energy.yml: '" + section
                 + "' ya no se usa; sus cifras están en blocks/" + LEGACY_FILES.get(section) + ".yml"));
-        blocks = new BlockRegistry(getLogger(), tier -> energyConfig.tier(tier).capacity());
+        blocks = new BlockRegistry(getLogger(), tier -> energyConfig.tier(tier).capacity(),
+                name -> Bukkit.getPluginManager().getPlugin(name) != null); // cargados todos antes de activarse el primero
         expansions.blocks(blocks.texts());
         lang = new UtilitiesLang(this, expansions);
         lang.reload(locale());
@@ -291,8 +304,18 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         blockTypes = (d, look) -> switch (d.type()) {
             case "tank" -> new TankType(d, look, () -> fluidsConfig, () -> recipeItems, pusher::push);
             case "pump" -> new PumpType(d, energyConfig, look, () -> fluidsConfig, () -> recipeItems, pusher::push, PumpWorld.BUKKIT);
-            case "machine" -> machineTypes.apply(new MachineSpec(d.id(), d.tier(), d.inputs(), d.outputs(), d.onePerIngredient(),
-                    d.tanks()), look);
+            case "machine" -> new MachineType(new MachineSpec(d.id(), d.tier(), d.inputs(), d.outputs(), d.onePerIngredient(),
+                    d.tanks()), energyConfig, () -> recipeLoader.machines(), () -> recipeItems, pusher::push, look, () -> fluidsConfig,
+                    java.util.random.RandomGenerator::getDefault, d.strict());
+            case "repairer" -> new ItemMachineType(d, energyConfig, new RepairWork(d, Gear.BUKKIT, Stacks.BUKKIT), () -> recipeItems,
+                    pusher::push, look);
+            case "enchanter" -> new ItemMachineType(d, energyConfig, new EnchantWork(d, Gear.BUKKIT, Stacks.BUKKIT), () -> recipeItems,
+                    pusher::push, look);
+            case "disenchanter" -> new ItemMachineType(d, energyConfig, new DisenchantWork(d, Gear.BUKKIT, Stacks.BUKKIT,
+                    () -> recipeItems), () -> recipeItems, pusher::push, look);
+            case "crafter" -> new ItemMachineType(d, energyConfig, new CraftWork(d, Stacks.BUKKIT, () -> recipeItems, crafting),
+                    () -> recipeItems, pusher::push, look);
+            case "sorter" -> new SorterType(d, energyConfig, () -> recipeItems, Stacks.BUKKIT, pusher, look);
             default -> energyType(d, energyConfig, look, itemEnergy, battery::withCharge, energy::refreshRole,
                     () -> fluidsConfig, () -> recipeItems);
         };
@@ -302,7 +325,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 (p, d) -> (switch (d.type) {
                     case TableType t -> new TableMenu(p, d, lang, index, trust, main, canUse, () -> recipeLoader.current(),
                             recipeItems, Stacks.BUKKIT, prompts, "");
-                    case MachineType t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
+                    case WorkMachine t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
                     case OneTankType t -> new FluidDeviceMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
                     default -> new DeviceMenu(p, d, lang, index, trust, main, canUse, fluidIcons);
                 }).open(),
@@ -351,7 +374,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 ? Optional.of(extras.get(id).get()) : registry.get(id).map(t -> items.create(t, 1));
         recipeItems = new RecipeItems(id -> id.startsWith(UtilRecipe.FLUID)
                 ? Optional.of(fluidIcons.item(id.substring(UtilRecipe.FLUID.length()))) : create.apply(id), materials::idOf, i -> items.idOf(i).isPresent(), ItemStack::new,
-                Stacks.BUKKIT);
+                Stacks.BUKKIT, PotionKeys::of, PotionKeys::create);
         registry.registerSection(this, new MenuSection("recipes", 100,
                 new ItemBuilder(Material.KNOWLEDGE_BOOK).setName(lang.component("menu.main.recipes_name"))
                         .setLore(lang.component("menu.main.recipes_lore")).build(),
@@ -428,7 +451,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             getLogger().log(Level.WARNING, "No se pudo leer fluids.yml; los fluidos no cambian.", e);
             return Optional.empty();
         }
-        return Optional.of(FluidsConfig.load(y, Material::isItem, Material::isBlock));
+        YamlConfiguration stock = YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(getResource("fluids.yml"),
+                java.nio.charset.StandardCharsets.UTF_8));
+        return Optional.of(FluidsConfig.load(y, stock, Material::isItem, Material::isBlock));
     }
 
     private static DegradeLevel.Thresholds thresholds(YamlConfiguration perf) {
@@ -509,8 +534,12 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
 
     /** Lo que una máquina puede poner en {@code import}. Se lee en cada carga: las de horno cambian con los datapacks. */
     private java.util.Map<String, List<UtilRecipe>> recipeImports() {
+        crafting.clear(); // por lo mismo
         return java.util.Map.of("smelting", VanillaSmelting.read(Bukkit.recipeIterator()),
                 "stonecutting", VanillaStonecutting.read(Bukkit.recipeIterator()),
+                "brewing", Brewing.read(java.util.Arrays.stream(org.bukkit.potion.PotionType.values())
+                                .map(t -> t.name().toLowerCase(java.util.Locale.ROOT)).toList(),
+                        t -> getLogger().info("import: brewing no conoce la poción " + t + " de esta versión: no se hace en las máquinas.")),
                 "compression", compression.recipes().stream().filter(r -> r.id().startsWith("compress_")).toList(),
                 "decompression", compression.recipes().stream().filter(r -> r.id().startsWith("decompress_")).toList());
     }
@@ -660,12 +689,12 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private void warnHiddenContent() {
         var repo = new DeviceRepository(database);
         for (String id : registry.ids()) {
-            if (!(registry.get(id).orElse(null) instanceof MachineType m)) continue;
+            if (!(registry.get(id).orElse(null) instanceof WorkMachine m)) continue;
             repo.countHiddenFluids(id, m.hiddenTanks()).thenAccept(n -> {
                 if (n > 0) getLogger().warning(lang.raw("rpgu.blocks.hidden_fluids", "type", id, "count", n));
             });
             if (m.hiddenSlots().isEmpty()) continue;
-            repo.countHidden(id, m.spec().inputSlots(), m.spec().outputSlots()).thenAccept(n -> {
+            repo.countHidden(id, m.inputSlots(), m.outputSlots()).thenAccept(n -> {
                 if (n > 0) getLogger().warning(lang.raw("rpgu.blocks.hidden_content", "type", id, "count", n));
             });
         }

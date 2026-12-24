@@ -356,4 +356,27 @@ class MachineRecipesTest {
         assertEquals(List.of("station_tech_basic", "a"), ids(l.current().all()));
         assertEquals(List.of(), l.machines().of("mill"));
     }
+
+    /** Cada poción cuesta tantas veces ticks y energy como pasos, y lleva su agua; sin depósito donde ponerla, no entra. */
+    @Test void importedBrewingCountsItsSteps() {
+        List<UtilRecipe> brews = Brewing.read(List.of("long_swiftness"), t -> fail(t));
+        Map<String, Machine> brewers = Map.of("brewery", new Machine(3, 6, 1_000_000, List.of(new com.sack.rpgroll.utilities.api.TankSpec(
+                com.sack.rpgroll.utilities.api.FluidRole.INPUT, 8000))), "dry", new Machine(3, 6, 1_000_000), "drop", new Machine(3, 6,
+                1_000_000, List.of(new com.sack.rpgroll.utilities.api.TankSpec(com.sack.rpgroll.utilities.api.FluidRole.INPUT, 999))));
+        for (String id : brewers.keySet()) {
+            RecipesConfig c = RecipesConfig.load(List.of(source("m.yml", "machines: {" + id + ": {ticks: 400, energy: 4000, import: brewing}}")),
+                    IDS::contains, IDS::contains, Set.of(), t -> 0, m -> true, i -> Optional.ofNullable(brewers.get(i)),
+                    Map.of("brewing", brews), List.of(), "water"::equals);
+            assertEquals(List.of(), c.problems());
+            if (!id.equals("brewery")) {
+                assertEquals(List.of(id + "/lingering_long_swiftness"), ids(c.imported()));
+                continue;
+            }
+            assertEquals(List.of("brewery/potion_long_swiftness", "brewery/splash_long_swiftness", "brewery/lingering_long_swiftness"),
+                    ids(c.imported()));
+            assertEquals(List.of(1200, 1600, 400), c.imported().stream().map(UtilRecipe::ticks).toList());
+            assertEquals(List.of(12_000L, 16_000L, 4_000L), c.imported().stream().map(UtilRecipe::energy).toList());
+            assertEquals(Map.of("water", 1000L), c.imported().getFirst().fluidInputs());
+        }
+    }
 }

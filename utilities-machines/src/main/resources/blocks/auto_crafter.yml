@@ -1,0 +1,50 @@
+# Fabricador automático (auto_crafter) de RPGRoll-Utilities-Machines. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on, menu y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type, tier, slots, ticks, energy y namespaces.
+#   /rpgu reload avisa si hay algo pendiente.
+#   Un model o un menu nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Las máquinas ya colocadas se quedan quietas con su contenido y un
+#   administrador saca sus ítems con /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#   Bajar slots no borra nada: lo que quede fuera se guarda y vuelve si el tamaño vuelve (recover también lo entrega).
+#
+# Qué hace
+#   En su menú se marca la receta en una cuadrícula de 3×3, con ítems del juego sin modificar: no se gastan. La máquina la repite
+#   mientras haya ingredientes, y devuelve lo que la mesa devuelve (los cubos de una tarta). Las entradas solo admiten lo marcado.
+#
+# Campos
+#   type        crafter (repite una receta de la mesa de crafteo)
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with   lista de plugins; si alguno está instalado, el bloque queda apagado como con enabled: false
+#   tier        1 a 5: búfer y transferencia de ese nivel en energy.yml de RPGRoll-Utilities
+#   name        nombre en es, en y pt_BR
+#   model, model_on, menu   opcionales: modelo apagado y encendido (item_model, "pack:modelo") y fondo del menú.
+#               Si faltan, los de este bloque o los genéricos de máquina
+#   slots       inputs y outputs de 1 a 6. Una receta necesita una entrada por cada ingrediente distinto
+#   ticks       lo que tarda una fabricación, de 5 a 72000 (20 = 1 segundo)
+#   energy      RE de una fabricación; por tick, como mucho 1/20 del búfer de la máquina. Se cobra por tick, hacia arriba
+#   namespaces  de quién son las recetas que hace: minecraft son las del juego. Las de otros plugins pueden tener reglas que la
+#               máquina no conoce (permisos, niveles): añade el suyo solo si no te importa. Nunca gasta un ítem de Utilities
+#               ni hace recetas de Utilities: para comprimir está la compactadora
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#   blocks.energy-multiplier y blocks.time-multiplier de config.yml multiplican energy y ticks de todos los bloques.
+#
+# Minúsculas = un id de Utilities (material, comprimido o dispositivo); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: crafter
+enabled: true
+tier: 3
+name:
+  es: "Fabricador automático"
+  en: "Auto Crafter"
+  pt_BR: "Fabricador automático"
+slots: {inputs: 6, outputs: 6}
+craft: {tier: 3, ingredients: {casing_advanced: 1, CRAFTING_TABLE: 1, piston_industrial: 2, motor: 1, circuit_advanced: 1}}
+ticks: 40
+energy: 800
+namespaces: [minecraft]
