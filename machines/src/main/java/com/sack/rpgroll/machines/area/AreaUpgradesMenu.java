@@ -2,7 +2,6 @@ package com.sack.rpgroll.machines.area;
 
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
-import com.sack.rpgroll.gui.MenuBackground;
 import com.sack.rpgroll.machines.core.Cost;
 import com.sack.rpgroll.machines.core.Payment;
 import com.sack.rpgroll.machines.core.Ui;
@@ -42,7 +41,7 @@ public class AreaUpgradesMenu extends InventoryGUI {
     private final Map<Integer, String> upgradeAt = new HashMap<>();
 
     public AreaUpgradesMenu(Player player, AreaMachine machine, AreaKind kind, AreaService service, LangManager lang) {
-        super(player, MenuBackground.title(kind.settings().menu().background(kind.art() + "_mejoras"),
+        super(player, kind.settings().menu().title(kind.art() + "_mejoras",
                 lang.component("area." + kind.id() + ".upgrades_title")), 9 * (Math.min(4, kind.upgrades().size()) + 1));
         this.service = service;
         this.kind = kind;
@@ -55,8 +54,8 @@ public class AreaUpgradesMenu extends InventoryGUI {
         clear();
         upgradeAt.clear();
         Menu menu = kind.settings().menu();
-        if (!menu.drawn()) {
-            AreaMenu.fill(this, inventory.getSize());
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            setItem(slot, menu.filler());
         }
         setItem(BACK, AreaMenu.icon(menu, Material.ARROW, lang.component("area.back"), List.of()));
         int row = 1;
@@ -126,7 +125,7 @@ public class AreaUpgradesMenu extends InventoryGUI {
             case NEXT -> Material.YELLOW_STAINED_GLASS_PANE;
             default -> Material.RED_STAINED_GLASS_PANE;
         };
-        return Ui.button(model == null ? plain : Material.PAPER, model,
+        return Ui.button(plain, model,
                 lang.component("area.tier_name", "upgrade", name(upgrade), "level", Ui.roman(i)), lore);
     }
 

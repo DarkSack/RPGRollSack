@@ -2,7 +2,6 @@ package com.sack.rpgroll.machines.area;
 
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
-import com.sack.rpgroll.gui.MenuBackground;
 import com.sack.rpgroll.machines.core.Cost;
 import com.sack.rpgroll.machines.core.Payment;
 import com.sack.rpgroll.machines.core.Ui;
@@ -43,7 +42,7 @@ public class AreaMenu extends InventoryGUI {
     private BukkitTask refresh;
 
     public AreaMenu(Player player, AreaMachine machine, AreaKind kind, AreaService service, LangManager lang) {
-        super(player, MenuBackground.title(kind.settings().menu().background(kind.art()),
+        super(player, kind.settings().menu().title(kind.art(),
                 lang.component("area." + kind.id() + ".menu_title")), 36);
         this.service = service;
         this.kind = kind;
@@ -60,9 +59,8 @@ public class AreaMenu extends InventoryGUI {
     public void build() {
         clear();
         Menu menu = kind.settings().menu();
-        // Con fondo dibujado las casillas libres quedan vacías: los cristales taparían el dibujo.
-        if (!menu.drawn()) {
-            fill(this, inventory.getSize());
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            setItem(slot, menu.filler());
         }
         String prefix = "area." + kind.id();
         Component state = lang.component("area.status_state", "state", lang.raw("area.state." + machine.status().name().toLowerCase()));
@@ -81,7 +79,7 @@ public class AreaMenu extends InventoryGUI {
         }
         setItem(OUTPUT, icon(menu, Material.CHEST, lang.component("area.hub_output"), output));
         NamespacedKey gauge = menu.model(kind.art() + "_indicador_" + gauge(machine.gauge()));
-        setItem(GAUGE, Ui.button(gauge == null ? Material.CLOCK : Material.PAPER, gauge,
+        setItem(GAUGE, Ui.button(Material.CLOCK, gauge,
                 lang.component(prefix + ".gauge"), kind.lore(machine, lang)));
         setItem(TOGGLE, Ui.button(machine.enabled() ? Material.LIME_DYE : Material.GRAY_DYE,
                 menu.model(machine.enabled() ? "interruptor_on" : "interruptor_off"),
@@ -137,20 +135,12 @@ public class AreaMenu extends InventoryGUI {
 
     // ---------------------------------------------------------------- piezas comunes a los dos menús
 
-    /** Rellena con cristales (menús sin dibujo). */
-    static void fill(InventoryGUI gui, int size) {
-        for (int slot = 0; slot < size; slot++) {
-            gui.getInventory().setItem(slot, Ui.filler());
-        }
-    }
-
     /**
      * Botón cuyo icono ya va dibujado en el fondo: con menús dibujados es un ítem invisible que solo
      * enseña su nombre y su descripción; sin ellos, el ítem vanilla de siempre.
      */
     static ItemStack icon(Menu menu, Material plain, Component name, List<Component> lore) {
-        NamespacedKey invisible = menu.model("invisible");
-        return Ui.button(invisible == null ? plain : Material.PAPER, invisible, name, lore);
+        return Ui.button(plain, menu.model("invisible"), name, lore);
     }
 
     static boolean pay(Player player, Cost cost, LangManager lang) {

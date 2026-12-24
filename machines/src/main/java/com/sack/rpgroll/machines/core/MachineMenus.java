@@ -5,9 +5,9 @@ import com.sack.rpgroll.gui.MenuSkin;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * Menús dibujados del horno y del generador de mobs: el skin que registra el plugin con {@code menus.pack}
- * de config.yml (vacío de fábrica = menús de cofre normales). La cantera y las máquinas de área siguen
- * con el {@code menu.pack} de su propio archivo.
+ * Menús dibujados de las máquinas: el skin que registra el plugin con {@code menus.pack} de config.yml
+ * ({@code auto} = los fondos del jar). La cantera y las máquinas de área pueden poner otro en el
+ * {@code menu.pack} de su archivo.
  */
 public final class MachineMenus {
 

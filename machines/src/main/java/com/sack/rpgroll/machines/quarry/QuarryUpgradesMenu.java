@@ -2,7 +2,6 @@ package com.sack.rpgroll.machines.quarry;
 
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
-import com.sack.rpgroll.gui.MenuBackground;
 import com.sack.rpgroll.machines.core.Cost;
 import com.sack.rpgroll.machines.core.Payment;
 import com.sack.rpgroll.machines.core.Ui;
@@ -47,7 +46,7 @@ public class QuarryUpgradesMenu extends InventoryGUI {
     private final Map<Integer, Numeric> numericAt = new HashMap<>();
 
     public QuarryUpgradesMenu(Player player, Quarry quarry, QuarryService service, LangManager lang) {
-        super(player, MenuBackground.title(service.settings().menu().background("cantera_mejoras"),
+        super(player, service.settings().menu().title("cantera_mejoras",
                 lang.component("quarry.upgrades_title")), 9 * (ROWS + 1));
         this.service = service;
         this.lang = lang;
@@ -77,8 +76,8 @@ public class QuarryUpgradesMenu extends InventoryGUI {
         numericAt.clear();
         QuarrySettings settings = service.settings();
         QuarrySettings.Menu menu = settings.menu();
-        if (!menu.drawn()) {
-            QuarryMenu.fill(this::setItem, inventory.getSize());
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            setItem(slot, menu.filler());
         }
         setItem(BACK, QuarryMenu.back(menu, lang));
 
@@ -153,7 +152,7 @@ public class QuarryUpgradesMenu extends InventoryGUI {
             case NEXT -> Material.YELLOW_STAINED_GLASS_PANE;
             default -> Material.RED_STAINED_GLASS_PANE;
         };
-        return Ui.button(model == null ? plain : Material.PAPER, model, lang.component("quarry.tier_name",
+        return Ui.button(plain, model, lang.component("quarry.tier_name",
                 "upgrade", lang.raw("quarry.upgrade." + numeric.id()), "level", Ui.roman(i)), lore);
     }
 

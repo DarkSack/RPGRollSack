@@ -1,5 +1,6 @@
 package com.sack.rpgroll.emotes;
 
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
 import com.sack.rpgroll.common.command.BrigadierCommands;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.common.resource.ResourceCopier;
@@ -20,6 +21,7 @@ import com.sack.rpgroll.emotes.service.BukkitEmoteAudio;
 import com.sack.rpgroll.emotes.service.EmoteService;
 import com.sack.rpgroll.gui.MenuSkin;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 
 import kr.toxicity.model.api.BetterModelPlatform.ReloadResult;
@@ -54,6 +56,7 @@ public class EmotesPlugin extends JavaPlugin {
     private ReloadCoordinator reloads;
     private EmotePlayerStore store;
     private EmoteService service;
+    private boolean packServed; // SackResourcePack tiene el pack del jar
 
     @Override
     public void onEnable() {
@@ -63,12 +66,17 @@ public class EmotesPlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
+        if (!LibVersion.atLeast(this, "1.1.16")) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         saveDefaultConfig();
         lang = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         settings = EmotesSettings.from(getConfig(), getLogger()::warning);
         lang.reload(getConfig().getString("language", "es"));
-        MenuSkin.register(MENU_MODULE, MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        packServed = ModuleAssetSync.registerEmbeddedPack(this);
+        registerMenus();
 
         // Los de fábrica quedan en plugins/RPGRoll-Emotes/, junto a los que añaden los packs.
         new ResourceCopier(this).copyDirectories(List.of("emotes", "animations"));
@@ -124,6 +132,12 @@ public class EmotesPlugin extends JavaPlugin {
                 "rpgrollemotes.admin");
 
         getLogger().info("✔ RPGRoll-Emotes habilitado.");
+    }
+
+    /** Los fondos según {@code menus.pack} de config.yml. */
+    private void registerMenus() {
+        MenuSkin.register(MENU_MODULE, MenuSkin.of(getConfig().getString("menus.pack"), "rpgroll_emotes:menus",
+                packServed));
     }
 
     /**
@@ -222,7 +236,7 @@ public class EmotesPlugin extends JavaPlugin {
         reloadConfig();
         settings = EmotesSettings.from(getConfig(), getLogger()::warning);
         lang.reload(getConfig().getString("language", "es"));
-        MenuSkin.register(MENU_MODULE, MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        registerMenus();
         loadContent(false);
     }
 

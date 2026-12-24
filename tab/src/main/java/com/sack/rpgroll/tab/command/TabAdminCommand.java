@@ -1,5 +1,6 @@
 package com.sack.rpgroll.tab.command;
 
+import com.sack.rpgroll.tab.TabPlugin;
 import com.sack.rpgroll.tab.animation.AnimationManager;
 import com.sack.rpgroll.tab.belowname.BelowNameManager;
 import com.sack.rpgroll.tab.bossbar.BossBarManager;
@@ -100,8 +101,9 @@ public class TabAdminCommand implements CommandExecutor, TabCompleter {
 
         var plugin = org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(TabAdminCommand.class);
         plugin.reloadConfig();
-        com.sack.rpgroll.gui.MenuSkin.register("tab",
-                com.sack.rpgroll.gui.MenuSkin.from(plugin.getConfig().getConfigurationSection("menus")));
+        if (plugin instanceof TabPlugin tab) {
+            tab.registerMenus();
+        }
 
         animationManager.reload();
         contextManager.reload();

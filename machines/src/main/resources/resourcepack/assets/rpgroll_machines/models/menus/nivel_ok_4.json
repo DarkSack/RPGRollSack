@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "rpgroll_machines:item/menus/nivel_ok_4"
+  }
+}

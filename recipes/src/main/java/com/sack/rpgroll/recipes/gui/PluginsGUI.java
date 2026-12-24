@@ -25,7 +25,7 @@ import java.util.Map;
  */
 final class PluginsGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/recetario_plugins): volver (27) y cerrar (35) van dibujados. */
+    /** Fondo dibujado ({@code menus/recetario_plugins}): volver (27) y cerrar (35) van dibujados. */
     static final String BACKGROUND = "recetario_plugins";
 
     private static final int[] SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25};

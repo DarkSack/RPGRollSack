@@ -27,7 +27,7 @@ import java.util.Optional;
  */
 public class PassGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/pase): todos sus botones cambian o no siempre salen, así que llevan hueco. */
+    /** Fondo dibujado ({@code menus/pase}): todos sus botones cambian o no siempre salen, así que llevan hueco. */
     public static final String BACKGROUND = "pase";
 
     private static final int SIZE = 54;

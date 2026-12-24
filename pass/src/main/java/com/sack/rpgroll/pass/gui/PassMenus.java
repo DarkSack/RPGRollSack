@@ -7,7 +7,7 @@ import org.bukkit.inventory.ItemStack;
 
 /**
  * Menús dibujados del pase: el skin que registra el plugin con {@code menus.pack} de config.yml
- * (vacío de fábrica = menús de cofre normales).
+ * ({@code auto} = los fondos del jar).
  */
 public final class PassMenus {
 

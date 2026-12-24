@@ -203,7 +203,7 @@ RPGRoll-Lib, así que no necesita nada más. `magic.enabled: false` lo apaga.
 | `magic.walking-speed` | `0.05` | Umbral para usar la variante `_caminando` del conjuro. Hoy no cambia nada: el plugin mira si el jugador pulsa alguna tecla de movimiento, no su velocidad. No frena al jugador. |
 | `magic.cast.default` / `magic.channel.default` | `conjurar` / `canalizar` | Emote de cada hechizo. |
 | `magic.cast.schools` / `magic.channel.schools` | vacío | Emote propio por escuela. |
-| `menus.pack` | vacío | Fondos dibujados del paquete de recursos. Vacío = menús de cofre normales. |
+| `menus.pack` | `auto` | Fondos dibujados. `auto` = los que trae el jar, con SackResourcePack. Vacío = menús de cofre normales. |
 | `resource-pack.register-in-sackresourcepack` | `true` | Copiar el pack de BetterModel a SackResourcePack. Necesita reiniciar. |
 
 ## Límites

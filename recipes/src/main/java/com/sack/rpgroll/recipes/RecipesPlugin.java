@@ -1,12 +1,16 @@
 package com.sack.rpgroll.recipes;
 
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.common.resource.DirectoryCreator;
 import com.sack.rpgroll.common.resource.ResourceCopier;
+import com.sack.rpgroll.gui.MenuSkin;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.recipes.book.RecipeBook;
 import com.sack.rpgroll.recipes.command.RecipesCommand;
+import com.sack.rpgroll.recipes.gui.RecipesMenus;
 import com.sack.rpgroll.recipes.gui.SearchPrompt;
 import com.sack.rpgroll.recipes.gui.Viewer;
 import com.sack.rpgroll.recipes.index.IndexService;
@@ -28,11 +32,16 @@ public class RecipesPlugin extends JavaPlugin {
     private LangManager lang;
     private IndexService indexes;
     private RecipeBook book;
+    private boolean packServed; // SackResourcePack tiene el pack del jar
 
     @Override
     public void onEnable() {
         if (!LicenseGate.verify(this, LicenseIdentity.RESOURCE_ID, LicenseIdentity.PRODUCT_SLUG,
                 LicenseIdentity.VERIFY_TOKEN)) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        if (!LibVersion.atLeast(this, "1.1.16")) {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -43,8 +52,8 @@ public class RecipesPlugin extends JavaPlugin {
 
         lang = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         lang.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.recipes.gui.RecipesMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        packServed = ModuleAssetSync.registerEmbeddedPack(this);
+        registerMenus();
 
         Settings settings = Settings.from(getConfig());
         indexes = new IndexService(this, lang, settings);
@@ -74,12 +83,17 @@ public class RecipesPlugin extends JavaPlugin {
         }
     }
 
+    /** Los fondos según {@code menus.pack} de config.yml. */
+    private void registerMenus() {
+        MenuSkin.register(RecipesMenus.MODULE, MenuSkin.of(getConfig().getString("menus.pack"),
+                "rpgroll_recipes:menus", packServed));
+    }
+
     /** /recetas recargar: config, idioma, libro e índice. */
     public void reload() {
         reloadConfig();
         lang.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.recipes.gui.RecipesMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        registerMenus();
         Settings settings = Settings.from(getConfig());
         book.settings(settings.book());
         indexes.settings(settings);

@@ -32,7 +32,7 @@ import java.util.Optional;
  */
 public class EmotesMenu extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/emotes_menu). */
+    /** Fondo dibujado ({@code menus/emotes_menu}). */
     public static final String BACKGROUND = "emotes_menu";
 
     private final EmoteService service;

@@ -1,5 +1,7 @@
 package com.sack.rpgroll.machines;
 
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
+import com.sack.rpgroll.gui.MenuSkin;
 import com.sack.rpgroll.machines.area.AreaKind;
 import com.sack.rpgroll.machines.area.AreaListener;
 import com.sack.rpgroll.machines.area.AreaMenu;
@@ -16,6 +18,7 @@ import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.machines.command.MachinesCommand;
 import com.sack.rpgroll.machines.core.Displays;
+import com.sack.rpgroll.machines.core.MachineMenus;
 import com.sack.rpgroll.machines.furnace.FurnaceListener;
 import com.sack.rpgroll.machines.furnace.FurnaceMenu;
 import com.sack.rpgroll.machines.furnace.FurnaceService;
@@ -66,6 +69,7 @@ public class MachinesPlugin extends JavaPlugin {
     private AreaService areas;
     private AreaStore areaStore;
     private BukkitTask areaTask;
+    private boolean packServed; // SackResourcePack tiene el pack del jar
 
     @Override
     public void onEnable() {
@@ -87,8 +91,8 @@ public class MachinesPlugin extends JavaPlugin {
         }
         lang = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         lang.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.machines.core.MachineMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        packServed = ModuleAssetSync.registerEmbeddedPack(this);
+        registerMenus();
 
         Displays displays = new Displays(this);
         furnaces = new FurnaceService(this, lang, displays, FurnaceSettings.from(load("furnaces.yml"), this::warn));
@@ -215,8 +219,7 @@ public class MachinesPlugin extends JavaPlugin {
     public void reload() {
         reloadConfig();
         lang.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.machines.core.MachineMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        registerMenus();
         furnaces.settings(FurnaceSettings.from(load("furnaces.yml"), this::warn));
         spawners.settings(SpawnerSettings.from(load("spawners.yml"), this::warn));
         quarries.settings(QuarrySettings.from(load("quarries.yml"), this::warn));
@@ -225,6 +228,12 @@ public class MachinesPlugin extends JavaPlugin {
         areas.registerRecipes();
         worker.reloadRecipes();
         checkClaims();
+    }
+
+    /** Los fondos según {@code menus.pack} de config.yml. */
+    private void registerMenus() {
+        MenuSkin.register(MachineMenus.MODULE, MenuSkin.of(getConfig().getString("menus.pack"),
+                "rpgroll_machines:menus", packServed));
     }
 
     private void checkClaims() {

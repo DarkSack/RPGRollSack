@@ -1,0 +1,8 @@
+# Fondos de los menús de RPGRoll-Tab, generados con tools/menus_sackito.py.
+id: rpgroll-tab
+name: rpgroll-tab
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_tab
+priority: 25
+description: 'Menús de RPGRoll-Tab'

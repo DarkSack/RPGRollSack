@@ -1,0 +1,8 @@
+# Fondos de los menús de RPGRoll-Emotes, generados con tools/menus_sackito.py.
+id: rpgroll-emotes
+name: rpgroll-emotes
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_emotes
+priority: 25
+description: 'Menús de RPGRoll-Emotes'

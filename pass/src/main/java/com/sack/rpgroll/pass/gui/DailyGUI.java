@@ -20,7 +20,7 @@ import java.util.Optional;
 /** El calendario de recompensas diarias: siete días a la vista y el de hoy para reclamar. */
 public class DailyGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/pase_diaria): volver (31) va dibujado; racha, días y bonus llevan hueco. */
+    /** Fondo dibujado ({@code menus/pase_diaria}): volver (31) va dibujado; racha, días y bonus llevan hueco. */
     public static final String BACKGROUND = "pase_diaria";
 
     private static final int SIZE = 36;

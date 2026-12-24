@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "1.1.12"
+version = "1.1.13"
 
 base.archivesName.set("RPGRoll-Pass")
 
@@ -18,5 +18,4 @@ dependencies {
     compileOnly(project(":quests"))
     compileOnly(project(":mobs"))
     compileOnly(project(":items"))
-
 }

@@ -6,7 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sack.rpgroll.gui.MenuSkin;
 import com.sack.rpgroll.machines.core.Cost;
+import com.sack.rpgroll.machines.core.MachineMenus;
 import com.sack.rpgroll.machines.core.Ui;
 import com.sack.rpgroll.machines.furnace.FurnaceMath;
 import com.sack.rpgroll.machines.quarry.Quarry;
@@ -137,13 +139,17 @@ class MachinesMathTest {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("menu.pack", "sackito:menus");
         QuarrySettings.Menu menu = QuarrySettings.Menu.from(yaml.getConfigurationSection("menu"));
-        assertTrue(menu.drawn());
-        assertEquals("sackito:menus/cantera_mejoras", menu.background("cantera_mejoras"));
         assertEquals("sackito:menus/cantera_profundidad_3", menu.model("cantera_profundidad_3").toString());
-        QuarrySettings.Menu none = QuarrySettings.Menu.from(null);
-        assertFalse(none.drawn());
-        assertEquals("", none.background("cantera"));
-        assertNull(none.model("invisible"));
+        // Sin paquete propio (vacío, como lo dejaban los archivos de antes, o «auto»), el de config.yml.
+        for (String own : new String[] {"", "auto"}) {
+            yaml.set("menu.pack", own);
+            QuarrySettings.Menu common = QuarrySettings.Menu.from(yaml.getConfigurationSection("menu"));
+            assertNull(common.model("invisible"));
+            MenuSkin.register(MachineMenus.MODULE, MenuSkin.of("auto", "rpgroll_machines:menus", true));
+            assertEquals("rpgroll_machines:menus/invisible", common.model("invisible").toString());
+            MenuSkin.register(MachineMenus.MODULE, MenuSkin.OFF);
+        }
+        assertNull(QuarrySettings.Menu.from(null).model("invisible"));
     }
 
     @Test
