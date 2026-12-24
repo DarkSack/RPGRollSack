@@ -49,7 +49,7 @@ class MigrationRunnerTest {
 
     @Test void coreV1CreatesAllTables() throws Exception {
         try (Database db = open()) {
-            for (String t : List.of("u_schema", "u_device", "u_device_inv", "u_trust", "u_journal", "u_audit")) {
+            for (String t : List.of("u_schema", "u_device", "u_device_inv", "u_trust", "u_journal", "u_audit", "u_absorbed")) {
                 assertEquals(1, count(db, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='" + t + "'"), t);
             }
         }
@@ -57,7 +57,7 @@ class MigrationRunnerTest {
 
     @Test void secondModuleMigratesIndependently() throws Exception {
         try (Database db = open(module("x", List.of(X1)))) {
-            assertEquals(2, count(db, "SELECT version FROM u_schema WHERE module='core'")); // v2: u_device_fluid
+            assertEquals(3, count(db, "SELECT version FROM u_schema WHERE module='core'")); // v3: u_absorbed
             assertEquals(1, count(db, "SELECT version FROM u_schema WHERE module='x'"));
         }
     }

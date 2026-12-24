@@ -1526,4 +1526,92 @@ class DeviceServiceTest {
         load();
         assertEquals(450, index.byId(d.id).orElseThrow().fluids.amount(0));
     }
+
+    // --- Fase 4D-2: entidades recogidas ---
+
+    private java.util.Set<UUID> stored() {
+        return repo.absorbed().join();
+    }
+
+    @Test void absorbedAreSavedWithoutWaitingForTheFlush() {
+        DeviceRepository seen = spy(repo);
+        service = spied(this, seen);
+        Device a = placed(DeviceState.OFF, stacks.of("iron", 1));
+        Device b = partner();
+        service.saveAbsorbed();
+        verify(seen, never()).saveBatch(any()); // nadie recogió nada
+        UUID entity = UUID.randomUUID();
+        a.absorbed(List.of(entity));
+        move(service, a, b); // lo recogido ya pasó al vecino: van juntos
+        service.saveAbsorbed();
+        settle();
+        verify(seen, times(1)).saveBatch(argThat(rows -> rows.size() == 2));
+        assertEquals(java.util.Set.of(entity), stored());
+        assertEquals(1, storedSlots(b));
+        assertFalse(a.unsaved());
+        service.saveAbsorbed();
+        verify(seen, times(1)).saveBatch(any());
+    }
+
+    @Test void unloadAndBreakSaveTheAbsorbed() {
+        Device d = placed(DeviceState.OFF);
+        UUID first = UUID.randomUUID();
+        d.absorbed(List.of(first));
+        service.onChunkUnload(chunk);
+        settle();
+        assertEquals(java.util.Set.of(first), stored());
+        Device e = partner();
+        UUID second = UUID.randomUUID();
+        e.absorbed(List.of(second));
+        when(world.getBlockAt(16, 64, 3)).thenReturn(block);
+        assertTrue(service.breakDevice(e, null));
+        settle();
+        assertEquals(java.util.Set.of(first, second), stored());
+    }
+
+    @Test void failedSaveKeepsTheAbsorbedOfALiveDevice() {
+        service = spied(this, failing(1));
+        Device d = placed(DeviceState.OFF);
+        UUID entity = UUID.randomUUID();
+        d.absorbed(List.of(entity));
+        service.saveAbsorbed();
+        settle();
+        assertEquals(java.util.Set.of(), stored());
+        service.saveAbsorbed();
+        settle();
+        assertEquals(java.util.Set.of(entity), stored());
+    }
+
+    @Test void pendingRowsAddUpTheirAbsorbed() {
+        service = spied(this, failing(2));
+        Device d = placed(DeviceState.OFF);
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        d.absorbed(List.of(first));
+        DeviceRow one = d.toFlushRow();
+        d.clearChanged();
+        d.absorbed(List.of(second));
+        DeviceRow two = d.toFlushRow();
+        index.remove(d.id);
+        service.save(List.of(one));
+        settle();
+        service.save(List.of(two));
+        settle();
+        service.flushUnsaved();
+        settle();
+        assertEquals(java.util.Set.of(first, second), stored());
+    }
+
+    @Test void reloadedDeviceStillOwesItsAbsorbed() {
+        service = spied(this, failing(1));
+        Device d = placed(DeviceState.OFF);
+        UUID entity = UUID.randomUUID();
+        d.absorbed(List.of(entity));
+        service.onChunkUnload(chunk);
+        settle();
+        load();
+        service.saveAbsorbed();
+        settle();
+        assertEquals(java.util.Set.of(entity), stored());
+    }
 }

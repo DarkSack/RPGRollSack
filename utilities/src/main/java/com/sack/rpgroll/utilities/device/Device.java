@@ -1,7 +1,9 @@
 package com.sack.rpgroll.utilities.device;
 
+import java.util.ArrayList;
 import com.sack.rpgroll.utilities.api.FluidHandler;
 import com.sack.rpgroll.utilities.fluid.FluidTanks;
+import java.util.Collection;
 import java.util.List;
 
 import com.sack.rpgroll.utilities.api.DeviceState;
@@ -33,6 +35,8 @@ public final class Device implements DeviceView {
     public long lastTick;
     public boolean dirty;
     public boolean busy;
+    /** Lo recogido del mundo que aún no está en la base. */
+    private final List<UUID> absorbed = new ArrayList<>();
     /** Aviso de cambio de estado, en el hilo principal; lo pone DeviceService al entrar en juego. */
     Runnable stateChanged = () -> { };
 
@@ -68,6 +72,16 @@ public final class Device implements DeviceView {
         return row(inventory.changed(), fluids.changed());
     }
 
+    /** Esas entidades ya están dentro: el próximo guardado las apunta con el contenido. */
+    public void absorbed(Collection<UUID> entities) {
+        if (absorbed.addAll(entities)) dirty = true;
+    }
+
+    /** Si recogió algo que aún no está en la base. */
+    boolean absorbing() {
+        return !absorbed.isEmpty();
+    }
+
     /** Si hay algo sin volcar: datos, inventario o fluidos. */
     public boolean unsaved() {
         return dirty || inventory.changed() || fluids.changed();
@@ -78,6 +92,7 @@ public final class Device implements DeviceView {
         dirty = false;
         inventory.setChanged(false);
         fluids.setChanged(false);
+        absorbed.clear();
     }
 
     private DeviceRow row(boolean withInventory, boolean withFluids) {
@@ -92,7 +107,7 @@ public final class Device implements DeviceView {
             }
         }
         return new DeviceRow(id, type.id(), pos, owner, access, state, GSON.toJson(data), false, inv,
-                withFluids ? fluids.snapshot() : null);
+                withFluids ? fluids.snapshot() : null, List.copyOf(absorbed));
     }
 
     public static Device fromRow(DeviceRow r, DeviceType type, Stacks stacks) {

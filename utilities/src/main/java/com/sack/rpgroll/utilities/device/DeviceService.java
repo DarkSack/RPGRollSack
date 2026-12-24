@@ -37,6 +37,7 @@ import java.util.concurrent.Executor;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 /**
  * Colocar y romper dispositivos. Todo corre en el hilo principal salvo la base de datos.
@@ -687,6 +688,17 @@ public final class DeviceService {
         saveImmediately(takeLinked());
     }
 
+    /**
+     * Hilo principal, cada segundo: guarda ya los que recogieron algo del mundo, con los de {@link #moved}. Lo recogido no
+     * espera al volcado: una caída lo perdería.
+     */
+    public void saveAbsorbed() {
+        List<Device> pending = index.all().stream().filter(d -> d.absorbing() && !d.busy).toList();
+        if (pending.isEmpty()) return;
+        linked.addAll(pending);
+        saveImmediately(takeLinked());
+    }
+
     private void applyPlan(Chunk chunk, List<DeviceRow> rows) {
         Map<BlockPos, ChunkMarkers.Marker> found = markers.read(chunk);
         Map<BlockPos, DeviceType> types = new HashMap<>();
@@ -743,6 +755,7 @@ public final class DeviceService {
         d.dirty = u != null;
         d.inventory.setChanged(u != null && u.row().inventory() != null);
         d.fluids.setChanged(u != null && u.row().fluids() != null);
+        if (u != null) d.absorbed(u.row().absorbed());
         if (r.broken()) { // volvió el portador: deja de contar como rota
             repo.setBroken(r.id(), r.pos(), false);
         }
@@ -857,7 +870,8 @@ public final class DeviceService {
             batch.put(r.id(), old == null ? r
                     : new DeviceRow(r.id(), r.type(), r.pos(), r.owner(), r.access(), r.state(), r.dataJson(),
                             r.broken(), r.inventory() != null ? r.inventory() : old.inventory(),
-                            r.fluids() != null ? r.fluids() : old.fluids()));
+                            r.fluids() != null ? r.fluids() : old.fluids(),
+                            Stream.concat(old.absorbed().stream(), r.absorbed().stream()).toList()));
         });
         if (batch.isEmpty()) {
             return CompletableFuture.completedFuture(null);
@@ -892,6 +906,7 @@ public final class DeviceService {
                     if (e.getValue().fluids() != null) {
                         live.fluids.setChanged(true); // los fluidos tampoco
                     }
+                    live.absorbed(e.getValue().absorbed());
                 } else if (u == null || u.seq() < seq) {
                     unsaved.put(id, new Unsaved(e.getValue(), seq));
                 }

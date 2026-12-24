@@ -229,4 +229,70 @@ class DeviceRepositoryTest {
         }).join();
         assertEquals(0, n);
     }
+
+    // --- Fase 4D-2: entidades recogidas ---
+
+    private static DeviceRow absorbing(UUID id, Map<Integer, byte[]> inv, UUID... entities) {
+        return new DeviceRow(id, "furnace", new BlockPos("w", 5, 64, 3), UUID.randomUUID(), "PRIVATE", DeviceState.OFF, "{}", false,
+                inv, null, List.of(entities));
+    }
+
+    @Test void absorbedEntitiesGoWithTheContent() {
+        UUID id = UUID.randomUUID();
+        UUID a = UUID.randomUUID();
+        UUID b = UUID.randomUUID();
+        repo.insert(row(id, 5, Map.of())).join();
+        repo.saveBatch(List.of(absorbing(id, Map.of(0, new byte[]{1}), a, b))).join();
+        assertEquals(java.util.Set.of(a, b), repo.absorbed().join());
+        assertEquals(1, repo.loadById(id).join().orElseThrow().inventory().size());
+        assertEquals(Map.of(), repo.saveBatch(List.of(absorbing(id, Map.of(0, new byte[]{1}), a))).join()); // repetida
+        assertEquals(2, repo.absorbed().join().size());
+    }
+
+    @Test void contentThatFailsLeavesNoAbsorbed() {
+        UUID id = UUID.randomUUID();
+        repo.insert(row(id, 5, Map.of(3, new byte[]{7}))).join();
+        Map<Integer, byte[]> bad = new java.util.HashMap<>();
+        bad.put(0, null); // la columna no admite nulos
+        assertEquals(java.util.Set.of(id), repo.saveBatch(List.of(absorbing(id, bad, UUID.randomUUID()))).join().keySet());
+        assertEquals(java.util.Set.of(), repo.absorbed().join());
+        assertEquals(java.util.Set.of(3), repo.loadById(id).join().orElseThrow().inventory().keySet());
+    }
+
+    @Test void breakingTakesTheAbsorbedToo() {
+        UUID id = UUID.randomUUID();
+        UUID a = UUID.randomUUID();
+        repo.insert(row(id, 5, Map.of())).join();
+        db.transaction(c -> {
+            DeviceRepository.toItemForm(c, absorbing(id, Map.of(0, new byte[]{1}), a));
+            return null;
+        }).join();
+        assertEquals(java.util.Set.of(a), repo.absorbed().join());
+    }
+
+    /** Lo de esta sesión, una hora; lo de antes de arrancar, treinta días: su chunk puede tardar en volver a cargarse. */
+    @Test void absorbedAreForgotten() {
+        long hour = 3_600_000L;
+        long day = 24 * hour;
+        long now = 100 * day;
+        long start = now - 3 * hour;
+        stamp(now - 31 * day);
+        UUID beforeCrash = stamp(now - 4 * hour);
+        stamp(now - 2 * hour);
+        UUID recent = stamp(now - hour / 2);
+        repo.forgetAbsorbed(start, now).join();
+        assertEquals(java.util.Set.of(beforeCrash, recent), repo.absorbed().join());
+    }
+
+    private UUID stamp(long at) {
+        UUID id = UUID.randomUUID();
+        db.submit(c -> {
+            try (var ps = c.prepareStatement("INSERT INTO u_absorbed(entity, absorbed_at) VALUES(?,?)")) {
+                ps.setString(1, id.toString());
+                ps.setLong(2, at);
+                return ps.executeUpdate();
+            }
+        }).join();
+        return id;
+    }
 }

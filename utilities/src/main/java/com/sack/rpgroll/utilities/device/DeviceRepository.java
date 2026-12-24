@@ -9,13 +9,15 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-/** Acceso a u_device, u_device_inv y u_device_fluid; todo corre en el hilo de la base. */
+/** Acceso a u_device, u_device_inv, u_device_fluid y u_absorbed; todo corre en el hilo de la base. */
 public final class DeviceRepository {
     private static final String COLS = "id, type, world, x, y, z, owner, access, state, data, broken";
 
@@ -170,6 +172,7 @@ public final class DeviceRepository {
             writeInventory(c, r);
         }
         writeFluids(c, r);
+        writeAbsorbed(c, r);
     }
 
     /** Solo si la fila sigue en {@code pos}: un re-ligado que llegó antes no hereda la marca de otra posición. */
@@ -210,6 +213,7 @@ public final class DeviceRepository {
         }
         writeInventory(c, r);
         writeFluids(c, r);
+        writeAbsorbed(c, r);
     }
 
     /**
@@ -418,6 +422,48 @@ public final class DeviceRepository {
                 ps.executeUpdate();
             }
         }
+    }
+
+    private static void writeAbsorbed(Connection c, DeviceRow r) throws SQLException {
+        if (r.absorbed().isEmpty()) {
+            return;
+        }
+        try (PreparedStatement ps = c.prepareStatement("REPLACE INTO u_absorbed(entity, absorbed_at) VALUES(?,?)")) {
+            for (UUID id : r.absorbed()) {
+                ps.setString(1, id.toString());
+                ps.setLong(2, System.currentTimeMillis());
+                ps.addBatch();
+            }
+            ps.executeBatch();
+        }
+    }
+
+    /** Las entidades que ya están dentro de una máquina. */
+    public CompletableFuture<Set<UUID>> absorbed() {
+        return db.submit(c -> {
+            Set<UUID> out = new HashSet<>();
+            try (PreparedStatement ps = c.prepareStatement("SELECT entity FROM u_absorbed"); ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) out.add(UUID.fromString(rs.getString(1)));
+            }
+            return out;
+        });
+    }
+
+    /**
+     * Olvida las recogidas en esta sesión hace más de una hora, muy por encima del autoguardado del mundo, y las de antes
+     * de {@code sessionStart} hace más de treinta días: tras una caída, su chunk puede tardar en volver a cargarse.
+     */
+    public CompletableFuture<Void> forgetAbsorbed(long sessionStart, long now) {
+        return db.submit(c -> {
+            try (PreparedStatement ps = c.prepareStatement(
+                    "DELETE FROM u_absorbed WHERE absorbed_at < ? OR (absorbed_at >= ? AND absorbed_at < ?)")) {
+                ps.setLong(1, now - 30L * 86_400_000L);
+                ps.setLong(2, sessionStart);
+                ps.setLong(3, now - 3_600_000L);
+                ps.executeUpdate();
+            }
+            return null;
+        });
     }
 
     private static Map<Integer, DeviceRow.FluidAmount> fluids(Connection c, UUID id) throws SQLException {

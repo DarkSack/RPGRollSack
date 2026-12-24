@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities;
 
+import com.sack.rpgroll.utilities.device.Absorbed;
 import com.sack.rpgroll.utilities.recipe.Brewing;
 import com.sack.rpgroll.utilities.recipe.PotionKeys;
 import com.sack.rpgroll.utilities.machine.SorterType;
@@ -293,6 +294,22 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         long flushTicks = Math.max(1, YamlConfiguration.loadConfiguration(new File(getDataFolder(), "storage.yml"))
                 .getLong("flush-seconds", 30)) * 20L;
         Bukkit.getScheduler().runTaskTimer(this, flusher, flushTicks, flushTicks);
+        DeviceRepository rows = new DeviceRepository(database);
+        long started = System.currentTimeMillis();
+        java.util.Set<java.util.UUID> known = java.util.Set.of();
+        try { // antes de que ninguna máquina pueda recoger del suelo algo que ya está en otra
+            known = rows.absorbed().join();
+        } catch (RuntimeException e) {
+            getLogger().log(Level.SEVERE, "No se pudo leer u_absorbed; lo recogido antes de una caída puede repetirse.", e);
+        }
+        Absorbed absorbed = new Absorbed(known);
+        absorbed.sweep(Bukkit.getWorlds());
+        getServer().getPluginManager().registerEvents(absorbed, this);
+        scheduler.addSystemTask("absorbed", 20, now -> devices.saveAbsorbed());
+        scheduler.addSystemTask("absorbed-old", 12_000, now -> rows.forgetAbsorbed(started, System.currentTimeMillis()).exceptionally(ex -> {
+            getLogger().log(Level.WARNING, "No se pudo limpiar u_absorbed; se reintenta en diez minutos.", ex);
+            return null;
+        }));
         devices.registerJournalHandlers(journal);
         BiPredicate<Player, Device> canUse = (p, d) -> DeviceListener.allowed(p, d, trust, true, "rpgutilities.machine.use");
         ItemPusher pusher = new ItemPusher(index, (a, b) -> DeviceListener.canAccess(a.owner, b.owner, b.access, trust, true)
