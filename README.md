@@ -29,6 +29,16 @@ Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la co
 - 🔧 **Arreglos del editor** — guardar ya no borra `translations` ni crea otro archivo con el mismo id, el menú vuelve solo tras escribir en el chat, el clic derecho vacía los campos opcionales, un valor mal escrito avisa en vez de guardarse y las listas largas tienen páginas
 - 🌍 **Comandos en tu idioma** — `/canal unirse`, `/ignorar`, `/idioma aprender`… en español y portugués; los nombres en inglés siguen funcionando
 
+## RPGRoll-Mobs 1.10.0 y RPGRoll-Dungeons 1.4.2
+
+Mobs necesita RPGRoll-Lib 1.1.16 o posterior. Los archivos de `ai/`, `elites/`, `variants/` y `mobs/bosses/` que ya tengas no se tocan: para estrenar lo nuevo, copia encima los del jar.
+
+- 👑 **Jefes con estilo propio** — cada uno se mueve a su manera: gira, guarda distancia, pega y se aparta o no para de avanzar. Tienen la misma vida y el mismo daño
+- 🎯 **Apuntan, recuerdan y castigan** — con `lead` un ataque se adelanta a quien se mueve, repiten menos lo que esquivas y no esperan si te curas. Todo sigue avisando antes de caer
+- 🧠 **Más formas de pelear** — once perfiles nuevos en `ai/`; las variantes y las élites eligen el suyo con `ai-profile`, y slimes, blazes, ghasts y fantasmas pueden esquivar flechas
+- 🏰 **Dungeons** — las criaturas de una sala saben dónde está tu grupo y vuelven si se salen; las de una ruina la defienden
+- 🔧 **Arreglo** — una criatura lejos de los jugadores podía desaparecer y dejar la oleada sin terminar
+
 ## RPGRoll-Mobs 1.9.1
 
 - 🔧 **Vida de los jefes** — los jefes y las demás criaturas de `mobs/` con base de zombi ya no nacen a veces con más vida de la que dice su archivo (heredaban la del zombi líder de Minecraft), ni llaman a otros zombis al golpearlas

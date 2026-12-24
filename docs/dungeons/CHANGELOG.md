@@ -2,6 +2,17 @@
 
 Una sección por versión publicada. Cada una dice qué cambia para quien ya tiene mazmorras montadas.
 
+## 1.4.2
+
+Las criaturas pelean dentro de su sala. Necesita lo mismo que la 1.4.1. Lo marcado con (Mobs) pide además RPGRoll-Mobs
+1.10.0; con una anterior, Dungeons funciona igual que antes en eso.
+
+- (Mobs) Las criaturas de una corrida saben dónde está cada vivo del grupo, aunque haya un muro, y no hacen caso de nadie más.
+- (Mobs) Los guardianes de una ruina natural la defienden y se vuelven si los alejas.
+- Una criatura que se sale de los `bounds` vuelve cerca de la entrada de su sala.
+- Arreglado: el juego podía borrar a una criatura lejos de los jugadores, y la oleada no terminaba nunca.
+- El jefe de ejemplo de `goblin_den`, `ash_colossus`, avisa antes de golpear (viene en RPGRoll-Mobs 1.10.0).
+
 ## 1.4.1 (2026-12-21)
 
 Los menús ya no salen rotos a quien no tiene el paquete de recursos. Necesita RPGRoll-Lib 1.1.16: actualízala antes; con
