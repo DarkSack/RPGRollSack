@@ -1,10 +1,11 @@
 # RPGRoll Combat — qué hace
 
-Versión 0.6.0. Lo de esta página está en el código, con pruebas automáticas. Los ataques se probaron con bots en un
+Versión 0.7.0. Lo de esta página está en el código, con pruebas automáticas. Los ataques se probaron con bots en un
 servidor de pruebas el 2026-12-04, y la defensa (0.2) el 2026-12-05, sin cliente real todavía. La distancia y el
 báculo (0.3), el 2026-12-08, con un bot y con RPGRoll-Magic instalado. Las maestrías, las técnicas y las armas
 especiales (0.4), el 2026-12-08, con un bot, core y Magic. Los modelos y las recetas (0.5), el 2026-12-23, con bots y con
-un cliente. Los menús, el ritmo de ataque y la penetración (0.6), ese mismo día, con bots, y los menús con un cliente. Lo que se probó y lo
+un cliente. Los menús, el ritmo de ataque y la penetración (0.6), ese mismo día, con bots, y los menús con un cliente. El balance,
+la carga y la seguridad (0.7), el mismo día, con bots. Lo que se probó y lo
 que falta está en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 ## Ataques
@@ -23,7 +24,8 @@ que falta está en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 Cada ataque tiene preparación, impacto y recuperación, en ticks del servidor. Un clic al final de un ataque se
 guarda y encadena el siguiente. Recibir un golpe durante la preparación lo corta, salvo en los ataques
-imparables de las armas pesadas.
+imparables de las armas pesadas. Tras un corte pasan 1,5 s sin que puedan cortarte otro (`combat.yml`,
+`interrupt.immunity-ticks`), así un arma rápida no deja a una lenta sin atacar.
 
 Las formas de impacto son tres: corte en sector (hasta 360°), estocada en línea y golpe al suelo. Un ataque
 puede dar varios impactos, empujar, atraer, levantar, impulsar al atacante, pegar más por la espalda y dejar un
@@ -78,7 +80,7 @@ combo `dual` de su familia.
 | Espada larga | 1 | Más alcance; remata de arriba abajo |
 | Espadón | 2 | Barre a varios; pesado imparable |
 | Daga, dagas dobles | 1 | La más corta y rápida; más daño por la espalda |
-| Katana | 2 | Pesado que cruza al enemigo y se carga hasta ×1,8 |
+| Katana | 2 | Pesado que cruza al enemigo y se carga hasta ×2,2 |
 | Estoque | 1 | Estocadas largas a un solo objetivo |
 | Sable | 1 | Combo de cuatro cortes y pesado doble |
 | Lanza | 2 | El mayor alcance en línea sin ser látigo |
@@ -159,6 +161,10 @@ concreta, `level_<familia>`, `xp_<familia>` y `points_<familia>`.
 
 Con RPGRoll-Extras, la suya. Sin Extras, una propia que se enseña en la barra de acción. Si no alcanza, el
 ataque sale a la mitad de daño.
+
+Vuelve a 15 por segundo tras 1 s sin gastar. La de Extras baja mientras peleas: Combat devuelve lo que gastó la pelea
+(ataques, guardia, esquivas y lo que Extras quita por estar en combate), y nada más. Se ajusta en `stamina.yml`. Salir y
+volver a entrar no la llena, ni recarga las técnicas.
 
 ## Comandos
 

@@ -43,6 +43,8 @@ public final class InternalStamina implements StaminaPort {
 
     @Override
     public void forget(Player player) {
-        pools.remove(player.getUniqueId());
+        // Salir y volver a entrar no llena la stamina: solo se olvidan las que ya están llenas.
+        long now = clock.getAsLong();
+        pools.values().removeIf(pool -> pool.value(now) >= settings.max());
     }
 }

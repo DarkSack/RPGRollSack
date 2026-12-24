@@ -13,9 +13,17 @@ cost-multiplier: 1.0
 # Daño de un ataque que no puedes pagar. El ataque sale igual, pero débil.
 exhausted-damage: 0.5
 
-# Solo para la propia. La de Extras se regenera con sus reglas.
+# Solo para la de Extras, que en combate no se recupera, baja. Combat devuelve lo que gastó la pelea (ataques, guardia,
+# esquivas y lo que Extras quita por estar en combate), y nada más: lo de correr o saltar lo lleva Extras.
+extras:
+  # 0 = no devolver nada.
+  refund-per-second: 15
+  # Ticks sin gastar hasta que empieza a volver.
+  refund-delay-ticks: 20
+
+# Solo para la propia.
 internal:
   max: 100
-  regen-per-second: 10
+  regen-per-second: 15
   # Ticks sin recuperar después de gastar.
   regen-delay-ticks: 20

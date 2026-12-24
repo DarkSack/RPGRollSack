@@ -38,7 +38,7 @@ La esquiva entra por `PlayerInputEvent`: `Defender` guarda las teclas y detecta 
 | WeaponRegistry | `weapon/WeaponCatalog`, `WeaponResolver`, `WeaponItems`; recetas y forja, `WeaponRecipes`; modelos, `tools/combat/armas.py` |
 | HitDetectionService | `model/HitShape`, `engine/TargetPicker`, `engine/Facing` |
 | DamagePipeline | `damage/DamagePipeline`, `engine/Strike`, `listener/StrikeListener` |
-| StaminaService | `stamina/StaminaPort` (Extras, propia o ninguna) |
+| StaminaService | `stamina/StaminaPort` (Extras, propia o ninguna); `stamina/Refund`, lo que se devuelve a la de Extras |
 | CombatInputAdapter | `listener/InputListener` |
 | CombatEffectService | `integration/HitEffects` |
 | DefenseService | `defense/DefenseService`, `GuardCheck` y `Defender` (sin Bukkit), `listener/DefenseListener` |

@@ -5,7 +5,7 @@ family: claws
 item:
   material: IRON_SWORD
   model: rpgroll_combat:iron_claws
-  damage: 4.5
+  damage: 5
   speed: 2.4
   # En la mesa de crafteo; el espacio es un hueco.
   craft:

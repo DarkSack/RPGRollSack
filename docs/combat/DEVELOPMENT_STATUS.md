@@ -14,7 +14,7 @@ Actualizado: 2026-12-23. Diseño: [2026-12-04-rpgroll-combat-design.md](../super
 | 6. Fabricación y modelos | Entrega 0.5 (2026-12-23): 34 modelos, tensado y guardia dibujados, 24 recetas de mesa y 10 de herrería. Probada con bots en 26.1.2, y con cliente en 26.3 |
 | 7. Integraciones y menús | Items, Extras, Effects y Guilds probados en el banco. Entrega 0.6 (2026-12-23): siete menús dibujados, ritmo de ataque, penetración de armadura y marcadores: código, pruebas automáticas y banco con bots: 29 de 29, y los siete menús vistos con cliente en 26.3 |
 | 8. Java y Bedrock | Java: bots de mineflayer en 26.1.2; 26.3 solo arranque y comandos. Bedrock, aplazado |
-| 9. Balance, seguridad y lanzamiento | Sin empezar |
+| 9. Balance, seguridad y lanzamiento | Entrega 0.7 (2026-12-23): balance, carga, WorldGuard, core y Ascension, probados con bots. Faltan GrimAC y la tienda |
 
 ## Qué está comprobado y cómo
 
@@ -40,6 +40,10 @@ Pruebas automáticas, sin servidor:
   jugadores, soportes, mascotas y criaturas sin IA no den nada y las de spawner den un cuarto, guardado atómico en
   YAML, combos y especiales que se cortan donde la maestría no llega, la técnica de cada familia (con maestría y
   recarga) y las 10 armas especiales (un 25 % más de daño que la de hierro como mucho);
+- balance (0.7): en todas las familias, el pesado cargado rinde al menos el 70 % del combo y la técnica al menos el 120 %
+  (los escudos, el 100 %); tras un corte hay ticks sin otro; a la stamina de Extras se le devuelve lo gastado y nunca más;
+- guardado de la maestría (0.7): un archivo ilegible no se sobrescribe, los guardados se escriben en orden, reentrar lee
+  el que está pendiente y apagar los vacía;
 - permisos del comando;
 - en Items, el bono proporcional y la durabilidad en área.
 - modelos y recetas (0.5): cada arma propia tiene en el jar su definición, sus modelos y sus texturas; los arcos se
@@ -256,7 +260,37 @@ SackResourcePack. Capturas en `E:/Dev/scratchpad/combat-qa-20261204/resultados/c
 botón cae en su placa y los textos se leen; el árbol sube y se reinicia, y la técnica sin nivel sale con candado. Un
 cambio: un nodo en rango 1 se veía igual que uno sin comprar (el juego no pinta el «1»), y ahora lo comprado va en verde.
 
+Balance, carga y seguridad (0.7), el 2026-12-23, con el jar de desarrollo de Combat en Paper 26.1.2. Guiones `qa10.js`,
+`qa10b.js`, `qawg.js`, `qaritmo.js` y `qacarga10.js`. Todo pasa.
+
+| Qué | Cómo | Resultado |
+|---|---|---|
+| Balance | Las armas de hierro con Filo V contra diamante, calculado con los YAML | Entre 3,6 y 5,1 de daño por segundo |
+| Chakram | Dos zombis en línea | Todos los golpes con el arma cargada: vanilla 5 a la ida y a la vuelta. Antes, 1,25 desde el segundo |
+| Stamina con Extras | Pelea larga, 4 s atacando y 3 parado | 0 golpes flojos de 45, y 1 de 46 en otra pasada. Antes, 33 de 50 |
+| Interrupciones | Daga contra espadón, 12 s | 8 golpes del espadón. Antes, 5 (libre da 11) |
+| Horda | Varios zombis pegando | 15 ataques en 12 s |
+| Salir y entrar | Técnica en recarga | Sigue en recarga. Antes se recargaba y llenaba la stamina propia |
+| `pvp.yml` y flechas | `damage: 0.1`, y PvP apagado | De 7 a 0,4, y 0. Antes no les afectaba |
+| WorldGuard | Combo, técnica, chakram y flecha, con `pvp` en deny y en allow; `damage-animals` | Con deny no hay daño, empujón, estados ni maestría |
+| Core y Ascension | `/rpgcombat inspect` | Humano ×1, enano ×0,95, gigante ×0,92, duelista ×1,1, y ×1,32 con Prisa II |
+| Maza en caída | Desde 4 y 10 bloques, con dos husks | Vanilla 21,66 y 42,88 al primero y 6 al segundo; quien acierta no se hace daño |
+| Arma que falta | Se quita a media preparación; se rompe en el primer golpe del área | No sale el golpe; los demás no reciben; después el puño pega normal |
+| Carga | 20 jugadores contra 200 zombis | 11,6, 10,1 y 13,8 ms por tick; con el combate vanilla, 8,2, 8,7 y 12,7 |
+
+En la carga hay un pico de 114 a 191 ms en el tick en que los 20 bots golpean a la vez, unos 120 golpes. Con un perfil del
+servidor, el 69 % de ese tiempo es el golpe vanilla con los listeners de los demás plugins (WorldGuard el que más). El
+31 % restante es de Combat, y un tercio de eso es dibujar el golpe al suelo. No se ha cambiado nada por esto.
+
+Sin regresiones: `qa03.js` 11 de 11, `qa04.js` 12 de 12 y `qa06.js` 29 de 29 con core, Magic y Ascension; `qa05.js` 14 de
+14, `qadefensa.js` 13 de 13 y `qamundo.js` 2 de 2 sin ellos.
+
 Trampas del banco, para la próxima vez:
+
+- Los zombis arden de día y pierden 1 por segundo: para medir vida, husks.
+- `/rpgcombat reload` borra las recargas y lo que se debe devolver de stamina: los casos que recargan van solos.
+- El RCON puede cerrar con órdenes sin contestar: `lib.js` las repite desde el 2026-12-23.
+- Un arma con el daño al máximo cuenta como rota y no da sus atributos: para que le quede un uso, `damage:0.004`.
 
 - Recién arrancado, el servidor puede pararse unos segundos leyendo del montaje de Windows y dar fallos falsos: repetir en
   caliente.
@@ -316,14 +350,11 @@ Trampas del banco, para la próxima vez:
 
 ## Banco de pruebas pendiente
 
-**De la 0.6:** el ritmo con rasgos del core y con Ascension.
-
 0. **Lo que una persona tiene que mirar en su cliente** (el 2026-12-09 y el 2026-12-23 se hizo el resto, ver
    arriba): agachado + F cambia de mano; la guardia rota baja sola; el parry con su sonido y partículas; la espera de
    24 h del reinicio del árbol vista desde el juego.
 1. 26.3 con bots (mineflayer no entra en 26.3): lo de arriba se probó en 26.3 solo con el cliente.
-2. GrimAC y otros anticheat.
-3. Región protegida (WorldGuard), maza cayendo y que el arma se rompa en plena preparación.
+2. GrimAC y otros anticheat. GrimAC no está en el equipo: hay que descargarlo.
 
 ## Antes de vender
 
