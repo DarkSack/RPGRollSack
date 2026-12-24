@@ -60,7 +60,7 @@ public final class CollectionMenu extends PagedMenu<CookItem> {
             return;
         }
         long tried = entries().stream().filter(i -> view.profile().tried.contains(i.id())).count();
-        Component next = s.content().nutrition().hearts().stream().filter(n -> n > tried).findFirst()
+        Component next = s.content().nutrition().hearts().stream().filter(n -> n > tried && n <= entries().size()).findFirst()
                 .map(n -> text("nutrition.next_heart", "count", n)).orElseGet(() -> text("nutrition.all_hearts"));
         setItem(HEARTS, MenuIcons.icon(Material.GLISTERING_MELON_SLICE, text("nutrition.tried", "count", tried, "total", entries().size()),
                 List.of(text("nutrition.hearts", "count", view.hearts()), next)));
