@@ -46,7 +46,7 @@ flight:
 - Quien lleve arco puede derribarlo antes; quien no, espera como mucho `air`.
 - No atraviesa bloques ni sale de la arena. Con menos de 5 bloques libres encima, no despega y pelea en el suelo.
 - En el aire las marcas de sus ataques se dibujan en el suelo, donde están los jugadores.
-- Cada ataque dice cuándo sale con `from: GROUND`, `AIR` o `ANY`. Sin escribirlo, `GROUND`.
+- Cada ataque dice cuándo sale con `while: GROUND`, `AIR` o `ANY`. Sin escribirlo, `GROUND`.
 
 ### Partes (`parts:`)
 
@@ -101,7 +101,8 @@ quien tenga la vida llena.
 
 **Mímico ancestral: no te acerques a la boca.** Mordisco (cono), Lengua (línea que atrae), Tragar (`GRAB`, 3 s), Lluvia de
 monedas (marcas; llega a quien esté subido) y Salto (círculo en el objetivo). Fase 2 (50 %): encadena lengua y tragar. El
-altar lleva un cofre: pulsarlo con la ofrenda no lo abre, y sin ella se abre como siempre.
+altar lleva un cofre: pulsarlo con la ofrenda no lo abre; sin ella avisa de lo que falta y se abre como siempre. Hoy un altar
+sin ofrenda anula el clic: `AltarListener` dejará pasar los bloques que guardan cosas.
 
 **Serpiente abisal: lee el suelo.** Mordisco (cono), Coletazo (círculo alrededor), Emerger (`BURROW` y círculo), Escupitajo
 (marcas; llega a quien esté subido) y Anillo (anillo). Fase 2 (50 %): emerge dos veces seguidas. Pegarle a la cabeza hace
@@ -145,7 +146,7 @@ Sin FreeMinecraftModels se ve la criatura base con equipo; los avisos, el vuelo 
 |---|---|
 | `flight/` (nueva) | Decide cuándo sube y baja, y mueve a la criatura. La decisión, separada del servidor, para probarla |
 | `parts/` (nueva) | Crea, mueve, rompe y retira las partes; pasa los golpes al jefe |
-| `AttackRunner`, `AttackArea`, `AttackParser` | `from`, `SAFE` y marcas en el suelo cuando está en el aire |
+| `AttackRunner`, `AttackArea`, `AttackParser` | `while`, `SAFE` y marcas en el suelo cuando está en el aire |
 | `AiService` | Cede el movimiento mientras vuela o está bajo tierra |
 | `EncounterService` | Factor de dificultad en el daño; no llama «inalcanzable» a quien vuela |
 | `ModelsIntegration` | Cambiar de modelo con la criatura viva |
@@ -171,6 +172,8 @@ Topes de coste: las partes se mueven cada 2 ticks, solo con un jugador a menos d
 - El vuelo de una criatura de suelo puede verse a tirones: por eso va primero la prueba de viabilidad.
 - Las cuevas de espeleotemas son estrechas: el altar del Gólem pide menos espacio (radio 14, 5 de alto) y puede costar
   encontrar sitio. Si en el banco casi ningún punto vale, se cambia de bioma.
+- El alcance de los ataques mide 3 bloques de alto desde la marca. Los del aire marcan el suelo, no la altura del jefe; si no,
+  no alcanzarían a nadie.
 - La IA nueva aún no está publicada. Si cambia, hay que volver a unirla en esta rama.
 
 ## Decisiones mías, para revisar
