@@ -12,7 +12,7 @@ import java.util.TreeMap;
  * Ítems con encantamientos y desgaste sin servidor: van en el «tipo» de {@link FakeStacks}, separados por #. Por ejemplo
  * {@code IRON_SWORD#d=100#e=minecraft/sharpness,3#name}; un libro guarda los suyos igual.
  */
-final class FakeGear implements Gear {
+public final class FakeGear implements Gear {
     private static final Map<String, Integer> MAX = Map.of("minecraft:sharpness", 5, "minecraft:smite", 5, "minecraft:mending", 1,
             "minecraft:unbreaking", 3, "minecraft:protection", 4, "minecraft:fire_protection", 4, "minecraft:vanishing_curse", 1);
     private static final Set<Set<String>> RIVALS = Set.of(Set.of("minecraft:sharpness", "minecraft:smite"),
@@ -67,7 +67,7 @@ final class FakeGear implements Gear {
     @Override public ItemStack withEnchants(ItemStack s, Map<String, Integer> all) { return with(s, "e", write(all)); }
     @Override public ItemStack book(String e, int level) { return stacks.of("ENCHANTED_BOOK#e=" + write(Map.of(e, level)), 1); }
     @Override public int damage(ItemStack s) { return part(s, "d").isEmpty() ? 0 : Integer.parseInt(part(s, "d")); }
-    @Override public int maxDamage(ItemStack s) { return stacks.kind(s).matches("(IRON|DIAMOND)_(SWORD|CHESTPLATE).*") ? max : 0; }
+    @Override public int maxDamage(ItemStack s) { return stacks.kind(s).matches("(IRON|DIAMOND)_(SWORD|CHESTPLATE|HOE|AXE).*") ? max : 0; }
     @Override public ItemStack withDamage(ItemStack s, int damage) { return with(s, "d", damage == 0 ? "" : "" + damage); }
     @Override public boolean repairs(ItemStack s, ItemStack m) {
         return base(m).equals(stacks.kind(s).startsWith("IRON") ? "IRON_INGOT" : "DIAMOND");

@@ -6,11 +6,14 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.TileState;
 import org.bukkit.block.data.Bisected;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.Levelled;
 import org.bukkit.block.data.Waterlogged;
+import org.bukkit.block.data.type.Beehive;
 import org.bukkit.block.data.type.Stairs;
 import org.bukkit.block.data.type.TrapDoor;
 import org.bukkit.entity.LivingEntity;
@@ -19,6 +22,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -131,5 +135,42 @@ public final class BukkitFrontWorld extends BukkitWorldAccess implements FrontWo
             b.setBlockData(data, true);
         }
         return true;
+    }
+
+    @Override public boolean airAbove(BlockPos p) {
+        return block(p).getRelative(BlockFace.UP).getType().isAir();
+    }
+
+    @Override public int honey(BlockPos p) {
+        return block(p).getBlockData() instanceof Beehive h ? h.getHoneyLevel() : 0;
+    }
+
+    @Override public boolean change(UUID owner, BlockPos p, String to) {
+        Block b = block(p);
+        BlockData data = Material.valueOf(to).createBlockData();
+        b.getBlockData().copyTo(data);
+        return set(owner, b, data);
+    }
+
+    @Override public boolean emptyHive(UUID owner, BlockPos p) {
+        Block b = block(p);
+        Beehive hive = (Beehive) b.getBlockData();
+        hive.setHoneyLevel(0);
+        return set(owner, b, hive);
+    }
+
+    private static boolean set(UUID owner, Block b, BlockData data) {
+        if (!new EntityChangeBlockEvent(Bukkit.getPlayer(owner), b, data).callEvent()) return false;
+        b.setBlockData(data, true);
+        return true;
+    }
+
+    @Override public boolean boneMeal(BlockPos p) {
+        return block(p).applyBoneMeal(BlockFace.UP);
+    }
+
+    @Override public boolean water(BlockPos p) {
+        Block b = block(p);
+        return b.getType() == Material.WATER && b.getBlockData() instanceof Levelled l && l.getLevel() == 0;
     }
 }

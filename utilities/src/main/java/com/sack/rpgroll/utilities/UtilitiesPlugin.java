@@ -125,8 +125,10 @@ import com.sack.rpgroll.utilities.storage.CoreMigrations;
 import com.sack.rpgroll.utilities.storage.Database;
 import com.sack.rpgroll.utilities.storage.Dialect;
 import com.sack.rpgroll.utilities.world.BukkitFrontWorld;
+import com.sack.rpgroll.utilities.world.FisherWork;
 import com.sack.rpgroll.utilities.world.MinerWork;
 import com.sack.rpgroll.utilities.world.PlacerWork;
+import com.sack.rpgroll.utilities.world.UserWork;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -327,6 +329,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "miner" -> new ItemMachineType(d, energyConfig, new MinerWork(d, front, p -> index.at(p).isPresent()),
                     () -> recipeItems, pusher::push, look);
             case "placer" -> new ItemMachineType(d, energyConfig, new PlacerWork(d, front, () -> recipeItems),
+                    () -> recipeItems, pusher::push, look);
+            case "user" -> new ItemMachineType(d, energyConfig, new UserWork(d, front, p -> index.at(p).isPresent(), () -> recipeItems,
+                    Gear.BUKKIT, Stacks.BUKKIT, Math::random), () -> recipeItems, pusher::push, look);
+            case "fisher" -> new ItemMachineType(d, energyConfig, new FisherWork(d, front, () -> recipeItems, Math::random),
                     () -> recipeItems, pusher::push, look);
             case "tank" -> new TankType(d, look, () -> fluidsConfig, () -> recipeItems, pusher::push);
             case "pump" -> new PumpType(d, energyConfig, look, () -> fluidsConfig, () -> recipeItems, pusher::push, PumpWorld.BUKKIT);

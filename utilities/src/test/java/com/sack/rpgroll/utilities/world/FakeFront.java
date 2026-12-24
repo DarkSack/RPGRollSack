@@ -51,4 +51,37 @@ class FakeFront extends FakeWorld implements FrontWorld {
         blocks.put(p, item.getType().name());
         return true;
     }
+
+    boolean covered;
+    int honey;
+    boolean fertile = true;
+    final Set<BlockPos> water = new HashSet<>();
+
+    @Override public boolean airAbove(BlockPos p) { return !covered; }
+
+    @Override public int honey(BlockPos p) { return honey; }
+
+    @Override public boolean change(UUID owner, BlockPos p, String to) {
+        events++;
+        if (cancelled) return false;
+        blocks.put(p, to);
+        return true;
+    }
+
+    @Override public boolean emptyHive(UUID owner, BlockPos p) {
+        events++;
+        if (cancelled) return false;
+        honey = 0;
+        return true;
+    }
+
+    @Override public boolean boneMeal(BlockPos p) {
+        events++;
+        return fertile;
+    }
+
+    @Override public boolean water(BlockPos p) {
+        if (!loaded(p)) throw new AssertionError("se leyó un chunk sin cargar");
+        return water.contains(p);
+    }
 }

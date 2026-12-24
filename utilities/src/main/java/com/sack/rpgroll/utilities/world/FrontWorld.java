@@ -40,4 +40,21 @@ public interface FrontWorld extends WorldAccess {
 
     /** Lo pone a nombre del dueño, apoyado en {@code against}; falso, sin tocar nada, si otro plugin lo cancela. */
     boolean place(UUID owner, BlockPos p, BlockPos against, ItemStack item);
+
+    boolean airAbove(BlockPos p);
+
+    /** El nivel de miel; 0 si no es una colmena. */
+    int honey(BlockPos p);
+
+    /** Cambia su material y conserva giro y forma; falso, sin tocar nada, si otro plugin lo cancela. */
+    boolean change(UUID owner, BlockPos p, String to);
+
+    /** Vacía la colmena; falso, sin tocar nada, si otro plugin lo cancela. */
+    boolean emptyHive(UUID owner, BlockPos p);
+
+    /** Falso si no hizo nada. */
+    boolean boneMeal(BlockPos p);
+
+    /** Si es una fuente de agua. */
+    boolean water(BlockPos p);
 }
