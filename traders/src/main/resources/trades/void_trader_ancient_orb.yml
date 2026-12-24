@@ -4,7 +4,7 @@ direction: SELL_TO_PLAYER
 plugin: RPGRoll-Items
 costs:
   - item: "traders:moneda_vacio"
-    amount: 25
+    amount: 120
 result:
   - item: "item:ancient_orb"
     amount: 1

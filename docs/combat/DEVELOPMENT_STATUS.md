@@ -14,7 +14,7 @@ Actualizado: 2026-12-23. Diseño: [2026-12-04-rpgroll-combat-design.md](../super
 | 6. Fabricación y modelos | Entrega 0.5 (2026-12-23): 34 modelos, tensado y guardia dibujados, 24 recetas de mesa y 10 de herrería. Probada con bots en 26.1.2, y con cliente en 26.3 |
 | 7. Integraciones y menús | Items, Extras, Effects y Guilds probados en el banco. Entrega 0.6 (2026-12-23): siete menús dibujados, ritmo de ataque, penetración de armadura y marcadores: código, pruebas automáticas y banco con bots: 29 de 29, y los siete menús vistos con cliente en 26.3 |
 | 8. Java y Bedrock | Java: bots de mineflayer en 26.1.2; 26.3 solo arranque y comandos. Bedrock, aplazado |
-| 9. Balance, seguridad y lanzamiento | Entrega 0.7 (2026-12-23): balance, carga, WorldGuard, core y Ascension, probados con bots; GrimAC, con bots y con cliente. Falta la tienda |
+| 9. Balance, seguridad y lanzamiento | Entrega 0.7 (2026-12-23): balance, carga, WorldGuard, core y Ascension, probados con bots; GrimAC, con bots y con cliente. Entrega 1.0 (2026-12-23): a la venta en shop.sackito.online a 14.99 USD / 299.99 MXN, con ficha, documentación e Items 1.1.15 |
 
 ## Qué está comprobado y cómo
 
@@ -371,8 +371,14 @@ Trampas del banco, para la próxima vez:
 1. 26.3 con bots (mineflayer no entra en 26.3): lo de arriba se probó en 26.3 solo con el cliente.
 2. Otros anticheat (Vulcan, Matrix…). Recibir el golpe de otro jugador con GrimAC y un cliente real: solo con bots.
 
-## Antes de vender
+## Lanzamiento (2026-12-23)
 
-- Darlo de alta en la tienda y poner su id en `licensing.properties` (ahora `combat=0`).
-- Página de documentación.
-- Publicar Lib, Items y Combat juntos.
+- A la venta en shop.sackito.online: 14.99 USD / 299.99 MXN. `licensing.properties` sigue en `combat=0`: es el id de
+  voxel.shop y la tienda propia no lo usa.
+- Jars de venta de `3d29e444`: Combat 1.0.0 (sha256 `a576ab24…`) e Items 1.1.15 (`3709e2b8…`). Lib no cambia: basta la 1.1.16.
+- Frente a los de desarrollo solo cambian las dos clases de la licencia. Sin clave, los dos se desactivan y dicen dónde
+  ponerla. Con una clave comprada no se ha probado.
+- Los jars de desarrollo de esas versiones pasaron en el banco (26.1.2) ritmo, penetración, menús, maza en caída y arma
+  rota: 35 comprobaciones, 0 fallos. Las capturas de la ficha son de un cliente 26.3 con Combat 1.0.0.
+- Documentación: https://docs.sackito.online/combat
+

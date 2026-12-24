@@ -259,6 +259,23 @@ class BundledContentTest {
         assertTrue(all(shop, "void_trader").stream().allMatch(t -> t.price() == null));
     }
 
+    /** En una visita se juntan 42 monedas como mucho: la pluma pide dos y el orbe, tres. */
+    @Test
+    void theVoidRaritiesTakeSeveralVisits() {
+        Shop shop = new Shop();
+        ItemRef coin = ItemRef.parse("traders:moneda_vacio");
+        int perVisit = all(shop, "void_trader").stream()
+                .mapToInt(t -> t.maxUses() * t.result().stream().filter(r -> r.ref().equals(coin))
+                        .mapToInt(r -> r.amount()).sum()).sum();
+        assertEquals(42, perVisit);
+        assertEquals(2, visits(shop, "void_trader_phoenix_feather", perVisit));
+        assertEquals(3, visits(shop, "void_trader_ancient_orb", perVisit));
+    }
+
+    private static int visits(Shop shop, String trade, int perVisit) {
+        return Math.ceilDiv(shop.registry.trade(trade).orElseThrow().costs().getFirst().amount(), perVisit);
+    }
+
     /** Vender el sello cuesta amigos, y sigue abriendo el trato de los goblins. */
     @Test
     void sellingTheSealAngersTheGuild() {

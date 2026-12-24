@@ -151,5 +151,21 @@ solo cambian `plugin.yml` y los cuatro YAML; ninguna clase. Probado en Paper 26.
 | Subida desde los datos de la 1.0.0: actualiza los tres YAML sin tocar y conserva el editado, con el nuevo en `.rpgroll/actualizaciones/` | PASS |
 | Copiar el apartado sobre el editado y `/rpgtraders reload`: nombre nuevo | PASS |
 | Los cuatro nombres, legibles de día en el cliente 26.3; la tienda del mercader abre | PASS |
+| Licencia de prueba solo de `traders` (creada y borrada ese día): la tienda entrega la 1.0.1, idéntica a la probada, y niega Seasons con 403 | PASS |
+| Ese jar descargado arranca con esa licencia en Paper 26.3 y responde a sus órdenes; sin compra, porque los bots no entran en 26.3 | PASS |
 
-Sin repetir en la 1.0.1: el arranque sin licencia y con ella (las clases son las mismas que en la 1.0.0).
+Sin repetir en la 1.0.1: el arranque sin licencia (las clases son las mismas que en la 1.0.0). Tampoco varios
+jugadores a la vez: se probó en la 0.8.0 (20 bots, SQLite y MariaDB) y desde entonces el cobro y las existencias solo ganaron un aviso al terminar.
+
+# RPGRoll-Traders 1.0.2 — precio de las rarezas del vacío
+
+2026-12-23. Jar de venta compilado de `dc12e5bd` en una copia limpia, sin `-Prpgroll.dev`, sha256 `af6e9414ffd1…d19af`. Frente al 1.0.1
+solo cambian `plugin.yml` y los dos YAML. Probado en Paper 26.1.2 con SQLite, RPGRoll-Items y las dos clases de licencia de desarrollo.
+
+| Qué | Resultado |
+|---|---|
+| Subida desde la 1.0.0: el orbe cambia solo; la pluma editada se conserva y la nueva queda en `.rpgroll/actualizaciones/` | PASS |
+| Un bot compra la pluma con 60 monedas y el orbe con 120, sin que sobre ni falte nada | PASS |
+| Con 59 y 119 no vende y no se pierde ninguna moneda | PASS |
+
+Sin probar en la 1.0.2: con el cliente (solo cambian dos números) y sin licencia (las clases son las mismas).

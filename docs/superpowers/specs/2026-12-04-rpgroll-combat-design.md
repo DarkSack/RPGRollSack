@@ -123,7 +123,7 @@ suficiente, el ataque sale debilitado.
 | **0.5** | Modelos, animaciones, forja y recetas | 6 |
 | 0.6 | Menús, integraciones restantes y atributos (`attack_speed`, penetración) | 7 y §6 |
 | 0.7 | Balance, carga y seguridad | 9 |
-| 1.0 | Anticheat y tienda | 9 |
+| 1.0 | Anticheat y tienda (a la venta desde el 2026-12-23, 14.99 USD) | 9 |
 
 Bedrock (fase 8): aplazado. Sack dejó Bedrock de lado el 2026-11-16. El prompt lo pide; se retoma cuando
 Sack lo confirme.

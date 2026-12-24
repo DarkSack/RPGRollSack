@@ -128,7 +128,7 @@ Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la co
 - 🌟 **Menús dibujados** — los 20 menús de `/ascendadmin browser` llevan fondo propio si usas SackResourcePack: tras actualizar, `/srp publish`. Quien no tenga el paquete ve los de cofre
 - 🔧 **Arreglos del editor** — guardar ya no borra `translations` ni crea otro archivo con el mismo id, el menú vuelve solo tras escribir en el chat, el clic derecho vacía los campos y un valor mal escrito ya no borra los que había
 
-## Nuevo módulo: RPGRoll-Traders 1.0.1
+## Nuevo módulo: RPGRoll-Traders 1.0.2
 
 Necesita RPGRoll-Lib 1.1.16 o posterior. El dinero lo ponen RPGRoll-Economy o Vault; sin ellos solo hay trueques.
 
