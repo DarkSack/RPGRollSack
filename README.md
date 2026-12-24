@@ -55,7 +55,7 @@ Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la co
 
 ## RPGRoll-Mobs 1.10.0 y RPGRoll-Dungeons 1.4.2
 
-Mobs necesita RPGRoll-Lib 1.1.16 o posterior. Los archivos de `ai/`, `elites/`, `variants/` y `mobs/bosses/` que ya tengas no se tocan: para estrenar lo nuevo, copia encima los del jar.
+Mobs necesita RPGRoll-Lib 1.1.16 o posterior. Los archivos de `ai/`, `elites/`, `variants/` y `mobs/bosses/` que no hayas editado se actualizan solos al arrancar. Los que editaste no se tocan: su versión nueva queda en `.rpgroll/actualizaciones/`, dentro de la carpeta de Mobs.
 
 - 👑 **Jefes con estilo propio** — cada uno se mueve a su manera: gira, guarda distancia, pega y se aparta o no para de avanzar. Tienen la misma vida y el mismo daño
 - 🎯 **Apuntan, recuerdan y castigan** — con `lead` un ataque se adelanta a quien se mueve, repiten menos lo que esquivas y no esperan si te curas. Todo sigue avisando antes de caer
