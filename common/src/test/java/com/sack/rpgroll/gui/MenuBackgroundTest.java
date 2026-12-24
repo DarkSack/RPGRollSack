@@ -42,4 +42,13 @@ class MenuBackgroundTest {
         // El título sigue con la fuente normal.
         assertNull(c.children().get(1).font());
     }
+
+    /** Un menú sin título fallaba al abrirse a quien no tiene el paquete: Adventure no guarda un texto vacío. */
+    @Test
+    void anEmptyTitleHasAPlainOneToo() {
+        Component c = MenuBackground.title("sackito:menus/cantera", Component.empty());
+        assertEquals("", PlainTextComponentSerializer.plainText().serialize(MenuBackground.plain(c)));
+        assertEquals("Cantera", PlainTextComponentSerializer.plainText().serialize(
+                MenuBackground.plain(MenuBackground.title("sackito:menus/cantera", Component.text("Cantera")))));
+    }
 }

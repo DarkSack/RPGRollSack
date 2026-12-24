@@ -147,8 +147,19 @@ reinforce:
   protected: "&cBloque reforzado por &f{owner}&c: solo su dueño puede quitarle el refuerzo."
   yours: "&eEs tu bloque reforzado: agáchate y haz clic derecho con el Reforzador para quitarle el refuerzo."
 
+# Flechas de página de las listas.
+page:
+  previous: "&e« Anterior"
+  next: "&eSiguiente »"
+  current: "&7Página {page} de {pages}"
+
 admin_menu:
   title: "&8Necesidades · Admin"
+  title_stat: "&8Necesidad: {name}"
+  title_afk: "&8Necesidades · AFK"
+  title_worlds: "&8Necesidades · Mundos"
+  title_players: "&8Necesidades · Jugadores"
+  title_player: "&8Jugador: {player}"
   home_hint: "&7Clic en cada cosa para ajustarla."
   state_on: "&aencendida"
   state_off: "&capagada"

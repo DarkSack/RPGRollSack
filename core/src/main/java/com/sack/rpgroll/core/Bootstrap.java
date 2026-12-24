@@ -32,6 +32,7 @@ import com.sack.rpgroll.gameplay.trait.TraitManager;
 import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.integration.RPGRollPlaceholders;
 import com.sack.rpgroll.integration.VaultEconomyProvider;
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 import com.sack.rpgroll.player.PlayerManager;
@@ -106,7 +107,7 @@ public class Bootstrap {
      */
     private boolean verifyLicense() {
         return LicenseGate.verify(plugin, LicenseIdentity.RESOURCE_ID, LicenseIdentity.PRODUCT_SLUG,
-                LicenseIdentity.VERIFY_TOKEN);
+                LicenseIdentity.VERIFY_TOKEN) && LibVersion.atLeast(plugin, "1.1.16");
     }
 
     /**
