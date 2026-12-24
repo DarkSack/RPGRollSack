@@ -615,7 +615,7 @@ class BrainTest {
     void onTopOfEachOtherNothingIsNaN() {
         for (String profile : List.of("brute", "archer", "pack", "assassin", "coward", "stalker", "boss", "duelist",
                 "warlord", "commander", "skirmisher", "juggernaut", "predator", "beast", "berserk", "bodyguard", "flyer",
-                "slime")) {
+                "slime", "dragon")) {
             mind = new Mind(self);
             players.clear();
             players.add(player(ANA, 0, 0).yaw(180).blocking(true).aiming(true).build());

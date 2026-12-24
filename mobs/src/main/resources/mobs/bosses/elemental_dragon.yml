@@ -44,7 +44,7 @@ weaknesses:
     extra-damage-percent: 20
 
 ai:
-  profile: warlord
+  profile: dragon
   goals: [ATTACK_PLAYERS]
   aggro-range: 40
   flee-health-percent: 0

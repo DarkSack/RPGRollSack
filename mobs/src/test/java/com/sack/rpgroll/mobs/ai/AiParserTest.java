@@ -69,7 +69,8 @@ class AiParserTest {
                         assertEquals(List.of(), profile.warnings(), profile.id())).map(AiProfile::id)
                 .collect(Collectors.toSet());
         assertEquals(Set.of("brute", "archer", "pack", "assassin", "coward", "stalker", "boss", "duelist", "warlord",
-                "commander", "skirmisher", "juggernaut", "predator", "beast", "berserk", "bodyguard", "flyer", "slime"), ids);
+                "commander", "skirmisher", "juggernaut", "predator", "beast", "berserk", "bodyguard", "flyer", "slime",
+                "dragon"), ids);
         rules().types().values().forEach(profile -> assertTrue(ids.contains(profile), profile));
     }
 

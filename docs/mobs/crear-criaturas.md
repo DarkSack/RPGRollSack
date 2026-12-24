@@ -396,7 +396,7 @@ No gasta maná ni espera, y si la criatura muere con el hechizo en el aire, se c
 | Para | Perfiles |
 |---|---|
 | Criaturas | `brute`, `archer`, `pack`, `assassin`, `coward`, `stalker`, `beast` (embiste), `berserk` (no espera turno), `bodyguard` (protege a los suyos), `flyer`, `slime` |
-| Jefes | `boss`, `duelist` (gira cerca y entra), `warlord` (media distancia), `commander` (lejos, tras sus esbirros), `skirmisher` (pega y se aparta), `juggernaut` (no para de avanzar), `predator` (a por el herido) |
+| Jefes | `boss`, `duelist` (gira cerca y entra), `warlord` (media distancia), `dragon` (como `warlord`, más lejos y entra menos), `commander` (algo más cerca, entra cada poco), `skirmisher` (pega y se aparta), `juggernaut` (no para de avanzar), `predator` (a por el herido) |
 
 - En una criatura de `mobs/`: `ai: {profile: pack}`. En una variante: `ai-profile: pack`. `none` la deja con la IA del juego.
 - En una élite: `ai-profile` en su archivo de `elites/`, y manda sobre el de la variante. No cambia a tiradores ni creepers.

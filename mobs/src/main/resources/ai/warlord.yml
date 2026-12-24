@@ -10,9 +10,9 @@ target:
   healing: 0.5
   stick: 6s
 move:
-  circle: 8
-  rest: 3s
-  patience: 6s
+  circle: 7
+  rest: 5s
+  patience: 4s
 group:
   alert: 0
 stuck:

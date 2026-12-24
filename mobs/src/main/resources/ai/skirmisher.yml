@@ -13,8 +13,8 @@ move:
   speed: 1.05
   retreat-speed: 1.2
   zigzag: false
-  rest: 1.5s
-  patience: 3s
+  rest: 0.6s
+  patience: 1s
 group:
   alert: 0
 stuck:

@@ -1,4 +1,4 @@
-# Jefe que manda a los suyos: se queda detrás de ellos y entra poco. Cada número está explicado en brute.yml.
+# Jefe que manda a los suyos: gira a media distancia y entra a pegar cada poco. Cada número está explicado en brute.yml.
 id: commander
 style: ORBIT
 senses:
@@ -11,9 +11,9 @@ target:
   healing: 0.5
   stick: 6s
 move:
-  circle: 9
-  rest: 3s
-  patience: 8s
+  circle: 6
+  rest: 6s
+  patience: 3s
 group:
   alert: 0
 stuck:
