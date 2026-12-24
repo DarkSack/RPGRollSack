@@ -21,7 +21,8 @@ unitarias en verde. Con ella la 4C queda completa: 22 de las 41 máquinas. Detal
 - `rpgutilities.tier.4` y la fusión de archivos instalados, igual que en la 4C-1 (abajo).
 
 ### Siguiente
-La 4D: las 15 máquinas que tocan el mundo, los ítems sueltos o las entidades.
+La 4D: las 15 máquinas que tocan el mundo, los ítems sueltos o las entidades. Diseño escrito, a la espera del visto bueno de Sack:
+`docs/superpowers/specs/2026-12-24-utilities-fase4d-design.md`.
 
 ## Fase 4C-1 · Niveles T4 y T5 — probada en el banco y en el cliente
 
