@@ -73,6 +73,41 @@ class BuildEngineTest {
         }
     }
 
+    /** Tras reiniciar sin cambios el pack sale de la caché: el explorador tiene que saber igual de quién es cada archivo. */
+    @Test
+    void theOwnerOfAFileIsTheSameWhenTheBuildComesFromTheCache() throws Exception {
+        Path content = data.resolve("content");
+        for (String id : new String[] { "uno", "dos" }) {
+            Path assets = Files.createDirectories(content.resolve(id).resolve("assets/comun/lang"));
+            Files.writeString(assets.resolve("es_es.json"), "{\"" + id + "\": \"x\"}");
+            Files.writeString(assets.getParent().resolve("a.txt"), id);
+            Files.writeString(content.resolve(id).resolve("pack.yml"), "id: " + id + "\npriority: " + id.indexOf('o') + "\n");
+        }
+        Plugin plugin = mock(Plugin.class);
+        when(plugin.getDataFolder()).thenReturn(data.toFile());
+        when(plugin.getConfig()).thenReturn(new YamlConfiguration());
+        when(plugin.getLogger()).thenReturn(Logger.getLogger("BuildEngineTest"));
+
+        try (var bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(Bukkit::getPluginManager).thenReturn(mock(PluginManager.class));
+            BuildEngine first = new BuildEngine(plugin, content.toFile(), 34);
+            assertEquals("?", first.owner("comun/a.txt"));
+            String sha1 = first.build(false).sha1();
+            Thread.sleep(2100); // el reloj de un ZIP va de dos en dos segundos
+            BuildResult again = first.build(true);
+            assertFalse(again.fromCache());
+            assertEquals(sha1, again.sha1(), "el mismo contenido, el mismo pack");
+            BuildEngine restarted = new BuildEngine(plugin, content.toFile(), 34);
+            assertTrue(restarted.build(false).fromCache());
+
+            for (BuildEngine engine : new BuildEngine[] { first, restarted }) {
+                assertEquals("uno", engine.owner("comun/a.txt"));
+                assertEquals("dos+uno", engine.owner("comun/lang/es_es.json"));
+                assertEquals("?", engine.owner("comun/nada.txt"));
+            }
+        }
+    }
+
     private void assertFailedWithoutReplacing(BuildEngine engine, BuildResult result, byte[] zip, byte[] state)
             throws Exception {
         assertTrue(result.hasErrors());

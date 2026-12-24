@@ -98,7 +98,8 @@ public class MergeEngine {
         }
     }
 
-    private boolean isJsonMergeTarget(String relativePath) {
+    /** Los que se combinan entre módulos; en los demás gana el último. */
+    public static boolean isJsonMergeTarget(String relativePath) {
         return relativePath.endsWith("sounds.json")
                 || (relativePath.contains("/lang/") && relativePath.endsWith(".json"))
                 || (relativePath.contains("/font/") && relativePath.endsWith(".json"))

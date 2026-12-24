@@ -1,0 +1,22 @@
+# Telequinesis: el botín va directo al inventario; lo que no cabe cae al suelo.
+id: telekinesis
+display-name: "&5Telequinesis"
+rarity: RARE
+max-level: 1
+
+description:
+  - "&7El botín va a tu inventario"
+
+categories:
+  - WEAPON
+  - TOOLS
+
+conflicts:
+  - MAGNET
+
+trigger:
+  - BLOCK_DROP
+  - ENTITY_KILL
+
+effects:
+  - type: TELEKINESIS

@@ -1,7 +1,12 @@
+# Trueno: a veces cae un rayo (el rayo no quema ni rompe nada) y hace daño.
 id: thunder
 display-name: "&eThunder"
 rarity: EPIC
-max-level: 1
+max-level: 5
+
+description:
+  - "&7{10 + level * 5}% de que caiga un rayo:"
+  - "&7{level * 2} de daño"
 
 categories:
   - WEAPON
@@ -9,9 +14,9 @@ categories:
 trigger:
   - PLAYER_ATTACK
 
-chance: 15%
+chance: "10 + {level} * 5"
 
 effects:
-  - LIGHTNING
-  - type: MESSAGE
-    value: "&e¡Un rayo golpeó a tu objetivo!"
+  - type: LIGHTNING
+  - type: DAMAGE_BONUS
+    amount: "{level} * 2"

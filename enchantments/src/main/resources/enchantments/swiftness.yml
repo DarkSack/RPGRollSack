@@ -1,0 +1,20 @@
+# Ligereza: caminas más rápido.
+id: swiftness
+display-name: "&bLigereza"
+rarity: RARE
+max-level: 3
+
+description:
+  - "&7+{level * 6}% de velocidad"
+
+categories:
+  - BOOTS
+
+trigger:
+  - PASSIVE
+
+effects:
+  - type: ATTRIBUTE
+    attribute: "movement_speed"
+    amount: "{level} * 0.06"
+    operation: "percent"

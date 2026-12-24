@@ -1,0 +1,23 @@
+# Brazo largo: alcanzas bloques más lejanos.
+id: long_arm
+display-name: "&bBrazo largo"
+rarity: EPIC
+max-level: 3
+
+description:
+  - "&7+{level} bloques de alcance al construir y picar"
+
+categories:
+  - PICKAXE
+  - AXE
+  - SHOVEL
+  - HOE
+
+trigger:
+  - PASSIVE
+
+effects:
+  - type: ATTRIBUTE
+    attribute: "block_interaction_range"
+    amount: "{level}"
+    operation: "add"

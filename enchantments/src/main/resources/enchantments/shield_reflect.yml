@@ -3,7 +3,10 @@
 id: shield_reflect
 display-name: "&eReflejo"
 rarity: EPIC
-max-level: 3
+max-level: 4
+
+description:
+  - "&7{chance}% de devolver el proyectil parado"
 
 categories:
   - SHIELD
@@ -18,6 +21,8 @@ levels:
     chance: 50
   3:
     chance: 80
+  4:
+    chance: 100
 
 effects:
   - type: REFLECT

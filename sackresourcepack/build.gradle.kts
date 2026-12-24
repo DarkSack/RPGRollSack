@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "1.1.10"
+version = "1.1.11"
 
 base.archivesName.set("SackResourcePack")
 

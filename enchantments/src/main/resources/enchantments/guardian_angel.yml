@@ -1,0 +1,45 @@
+# Ángel guardián: con poca vida, te cura y empuja a los monstruos.
+id: guardian_angel
+display-name: "&fÁngel guardián"
+rarity: LEGENDARY
+max-level: 3
+
+description:
+  - "&7Con menos del 25% de vida: Regeneración {level}"
+  - "&7y aparta a los monstruos. Recarga: 60 s"
+
+categories:
+  - CHESTPLATE
+  - HELMET
+
+trigger:
+  - ENTITY_DAMAGE
+
+conditions:
+  - "player.healthpercent < 25"
+
+cooldown: "60"
+
+effects:
+  - type: POTION
+    potion: "REGENERATION"
+    duration: "100"
+    amplifier: "{level}"
+  - type: KNOCKBACK
+    apply-to: "nearby_monsters"
+    radius: 5
+    strength: 1.2
+    vertical: 0.4
+  - type: POTION
+    potion: "SLOWNESS"
+    duration: "60"
+    amplifier: "2"
+    apply-to: "nearby_monsters"
+    radius: 5
+  - type: PARTICLE
+    particle: "END_ROD"
+    count: 30
+  - type: SOUND
+    sound: "BLOCK_BEACON_ACTIVATE"
+    pitch: 1.5
+    volume: 0.8

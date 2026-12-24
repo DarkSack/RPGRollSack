@@ -1,0 +1,38 @@
+# Terremoto: el golpe crítico sacude el suelo y levanta a los monstruos cercanos.
+id: quake
+display-name: "&6Terremoto"
+rarity: LEGENDARY
+max-level: 3
+
+description:
+  - "&7Al dar un crítico: {2 + level * 2} de daño y"
+  - "&7lanza a los monstruos a {2 + level} bloques"
+
+categories:
+  - MACE
+  - AXE
+
+trigger:
+  - PLAYER_ATTACK
+
+conditions:
+  - "hit.critical == true"
+
+cooldown: "6"
+
+effects:
+  - type: DAMAGE
+    amount: "2 + {level} * 2"
+    apply-to: "nearby_monsters"
+    radius: "2 + {level}"
+  - type: LAUNCH
+    vertical: "0.4 + {level} * 0.1"
+    apply-to: "nearby_monsters"
+    radius: "2 + {level}"
+  - type: PARTICLE
+    particle: "EXPLOSION"
+    count: 3
+  - type: SOUND
+    sound: "ENTITY_GENERIC_EXPLODE"
+    pitch: 0.6
+    volume: 0.8

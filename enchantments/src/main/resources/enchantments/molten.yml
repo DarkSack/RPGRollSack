@@ -1,0 +1,28 @@
+# Coraza fundida: quien te golpea arde.
+id: molten
+display-name: "&6Coraza fundida"
+rarity: EPIC
+max-level: 3
+
+description:
+  - "&7{15 + level * 10}% de quemar al atacante"
+  - "&7durante {2 + level} s"
+
+categories:
+  - CHESTPLATE
+  - LEGGINGS
+
+trigger:
+  - ENTITY_DAMAGE
+
+conditions:
+  - "target.distance < 5"
+
+chance: "15 + {level} * 10"
+
+effects:
+  - type: FIRE
+    ticks: "(2 + {level}) * 20"
+  - type: PARTICLE
+    particle: "FLAME"
+    count: 12

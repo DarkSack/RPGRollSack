@@ -1,0 +1,24 @@
+# Andanada: flechas extra en abanico, con menos daño. No se pueden recoger.
+id: volley
+display-name: "&aAndanada"
+rarity: EPIC
+max-level: 3
+
+description:
+  - "&7Dispara {level * 2} flechas más"
+  - "&7con el 40% del daño"
+
+categories:
+  - BOW
+
+trigger:
+  - PROJECTILE_SHOOT
+
+conditions:
+  - "player.sneaking == false"
+
+effects:
+  - type: VOLLEY
+    count: "{level} * 2"
+    spread: 7
+    damage: 0.4

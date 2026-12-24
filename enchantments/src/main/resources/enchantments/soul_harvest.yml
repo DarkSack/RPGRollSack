@@ -1,0 +1,21 @@
+# Cosecha de almas: más experiencia de lo que matas.
+id: soul_harvest
+display-name: "&3Cosecha de almas"
+rarity: EPIC
+max-level: 5
+
+description:
+  - "&7+{level * 20}% de experiencia al matar"
+
+categories:
+  - WEAPON
+
+trigger:
+  - ENTITY_KILL
+
+effects:
+  - type: EXP_MULTIPLIER
+    multiplier: "1 + {level} * 0.2"
+  - type: PARTICLE
+    particle: "SOUL"
+    count: 6

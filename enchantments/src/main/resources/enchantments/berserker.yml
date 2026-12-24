@@ -1,0 +1,25 @@
+# Berserker: cuanta menos vida te queda, más fuerte pegas.
+id: berserker
+display-name: "&cBerserker"
+rarity: LEGENDARY
+max-level: 5
+
+description:
+  - "&7Hasta +{level * 10}% de daño"
+  - "&7cuanta menos vida te quede"
+
+categories:
+  - SWORD
+  - AXE
+  - MACE
+
+conflicts:
+  - EXECUTE
+
+trigger:
+  - PLAYER_ATTACK
+
+effects:
+  - type: DAMAGE_BONUS
+    amount: 0
+    multiplier: "1 + {level} * 0.1 * (1 - player.healthpercent / 100)"

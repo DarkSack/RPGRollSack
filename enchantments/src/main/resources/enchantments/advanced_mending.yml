@@ -1,10 +1,14 @@
 # Reparación avanzada: la experiencia recogida repara más que con Reparación
-# (que da 2 de durabilidad por punto) y solo gasta los puntos que usa. En el
-# nivel III reparte por todo el equipo puesto, no solo por este ítem.
+# (que da 2 de durabilidad por punto) y solo gasta los puntos que usa. Desde
+# el nivel III reparte por todo el equipo puesto, no solo por este ítem.
 id: advanced_mending
 display-name: "&dReparación avanzada"
 rarity: LEGENDARY
-max-level: 3
+max-level: 5
+
+description:
+  - "&7Repara {ratio} de durabilidad"
+  - "&7por punto de experiencia"
 
 categories:
   - ANY
@@ -21,6 +25,12 @@ levels:
     equipment: 0
   3:
     ratio: 4
+    equipment: 1
+  4:
+    ratio: 5
+    equipment: 1
+  5:
+    ratio: 6
     equipment: 1
 
 effects:

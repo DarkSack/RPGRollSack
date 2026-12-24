@@ -178,7 +178,7 @@ public final class Disenchanter implements Listener {
         } else {
             enchantments.remove(item, option.key());
         }
-        enchantments.redrawLore(item);
+        enchantments.refreshVanillaLines(item);
         player.getInventory().setItemInMainHand(item);
         player.getInventory().addItem(book)
                 .values().forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));

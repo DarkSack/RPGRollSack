@@ -34,61 +34,119 @@ conflicts:
   - frost
 
 # Evento que puede disparar los "effects" — uno o varios de:
-# PLAYER_ATTACK, ENTITY_DAMAGE, BLOCK_BREAK, PLAYER_JUMP, PLAYER_MOVE, PLAYER_DEATH, ENTITY_KILL,
-# BLOCK_INTERACT (clic derecho a un bloque), SHIELD_BLOCK (el escudo para un golpe),
-# SHIELD_DISABLE (un hacha desactiva el escudo), EXP_PICKUP (recoger experiencia)
+#   PLAYER_ATTACK (golpe cuerpo a cuerpo) · ENTITY_DAMAGE (recibes daño) · ENTITY_KILL · PLAYER_DEATH
+#   FATAL_DAMAGE (un golpe te mataría) · SHIELD_BLOCK (el escudo para un golpe) · SHIELD_DISABLE (un hacha)
+#   PROJECTILE_SHOOT (disparas arco, ballesta o tridente) · PROJECTILE_HIT (le das a alguien)
+#   PROJECTILE_LAND (se clava en un bloque)
+#   BLOCK_BREAK · BLOCK_DROP (lo que soltó el bloque) · BLOCK_INTERACT (clic derecho a un bloque)
+#   RIGHT_CLICK · LEFT_CLICK · SNEAK · SPRINT · PLAYER_JUMP · PLAYER_MOVE (cambias de bloque)
+#   FISH · CONSUME (comes o bebes) · EXP_PICKUP · ITEM_DAMAGE (el ítem se gasta)
+#   POTION_GAIN (vas a recibir un efecto) · PASSIVE (cada segundo mientras lo llevas)
 trigger:
   - PLAYER_ATTACK
   - ENTITY_KILL
 
-# Condiciones adicionales evaluadas antes de disparar. Rutas: player.health, player.level (RPGRoll),
-# player.xplevel, player.foodlevel, player.sneaking, player.shieldticks (ticks con el escudo
-# levantado), world, weather, target.type, target.health; y player.hasPermission(<permiso>).
+# Ranuras donde funciona (opcional): HAND, OFF_HAND, HEAD, CHEST, LEGS, FEET. Sin esto, la armadura solo
+# cuenta puesta y las armas y herramientas solo en la mano principal.
+slots:
+  - HAND
+
+# Condiciones: tienen que cumplirse todas. Dentro de una se puede usar && (y), || (o) e "in" / "not in" con
+# una lista: "target.type in ZOMBIE, HUSK". Lo que se compara:
+#   level · player.health, .maxhealth, .healthpercent, .level (RPGRoll), .xplevel, .foodlevel, .y, .light,
+#   .biome, .gamemode, .sneaking, .sprinting, .swimming, .gliding, .blocking, .inwater, .burning, .falling,
+#   .shieldticks (ticks con el escudo levantado)
+#   target.type, .health, .maxhealth, .healthpercent, .distance, .player, .undead, .boss, .burning, .inwater,
+#   .behind (le das por la espalda)
+#   hit.damage, hit.final (con armadura), hit.cause, hit.critical · block.type · item.type,
+#   item.durabilitypercent · potion.type, potion.harmful
+#   world · dimension (NORMAL, NETHER, THE_END) · time (DAY, NIGHT) · weather (CLEAR, RAIN, STORM)
+#   player.hasPermission(<permiso>) · player.hasEffect(<poción>) · target.hasEffect(<poción>)
 conditions:
   - "player.sneaking == false"
   - "player.health < 10"
 
-# Probabilidad de que dispare cada vez que ocurre el trigger — número (0-100) o con "%"
-chance: 35%
+# Probabilidad de que dispare cada vez que ocurre el trigger: número (0-100), con "%" o una fórmula.
+chance: "15 + {level} * 5"
 
-# Datos numéricos por nivel — clave = nivel, valores libres que tus "effects" pueden referenciar
-# por convención (ej. "damage", "duration-ticks", "radius") vía placeholders del propio effect
+# Segundos hasta que pueda volver a dispararse (opcional). También admite una fórmula.
+cooldown: "10 - {level}"
+
+# Lo que lee el jugador en el libro y en el Súper encantador. Entre llaves, un dato de "levels" o una cuenta.
+description:
+  - "&7{chance_text}% de hacer {damage} de daño"
+  - "&7Recarga: {10 - level} s"
+
+# Datos por nivel (opcional): los usan los efectos con "{nombre}". Un nivel que no esté escrito toma los del
+# anterior. En vez de una tabla se puede escribir la cuenta en el propio efecto: "2 + {level} * 1.5".
+# Las cuentas admiten + - * / % ^, paréntesis, min, max, floor, ceil, round, abs, sqrt, rand(a, b) y
+# cualquier número de las condiciones: "target.maxhealth * 0.05".
 levels:
   1:
+    chance_text: 20
     damage: 2
     duration-ticks: 40
   2:
+    chance_text: 25
     damage: 4
     duration-ticks: 60
   3:
+    chance_text: 30
     damage: 6
     duration-ticks: 80
   4:
+    chance_text: 35
     damage: 8
     duration-ticks: 100
   5:
+    chance_text: 40
     damage: 12
     duration-ticks: 140
 
-# Qué pasa cuando dispara — cada entrada puede ser un string simple (sin parámetros) o un
-# mapa con "type" + parámetros. type: DAMAGE | HEAL | LIGHTNING | POTION | FIRE | EXPLOSION |
-# TELEPORT | COMMAND | MESSAGE | PARTICLE | PARTICLES | SOUND | PICKUP_ITEMS
+# Qué pasa cuando dispara. Cada entrada es un nombre suelto o un mapa con "type" y sus parámetros.
 #
-# De herramienta (actúan solo con el ítem en la mano principal):
+# Cualquier efecto admite además: chance (%), conditions, delay (ticks), repeat (veces), interval (ticks).
+# Los que actúan sobre alguien admiten apply-to: self, target, nearby (criaturas), nearby_monsters,
+# nearby_players o nearby_all; estos últimos con radius.
+#
+# Combate
+#   DAMAGE amount · DAMAGE_BONUS amount, multiplier (sobre el golpe) · DAMAGE_REDUCTION percent, flat
+#   LIFESTEAL percent, max · THORNS percent, max · BLEED amount, times, every
+#   CHAIN amount, jumps, radius, falloff · HEAL amount · POTION potion, duration, amplifier, ambient, particles
+#   FIRE ticks · FREEZE ticks · EXTINGUISH · CLEANSE effects (harmful, beneficial, all o una lista)
+#   LIGHTNING damage · EXPLOSION power, break-blocks · REVIVE health (con FATAL_DAMAGE)
+#   SUMMON entity, count, duration, name · CANCEL_EVENT
+# Movimiento
+#   KNOCKBACK strength, vertical · PULL strength · LAUNCH vertical · DASH strength, vertical
+#   TELEPORT to (target, behind, spawn)
+# Proyectiles
+#   PROJECTILE_MODIFY speed, damage, pierce, gravity, fire, glowing · VOLLEY count, spread, damage
+#   HOMING strength, radius · SHOOT projectile, count, spread, speed, damage (ARROW, SPECTRAL_ARROW,
+#   SNOWBALL, SMALL_FIREBALL, FIREBALL, WITHER_SKULL, WIND_CHARGE)
+# Herramientas (con el ítem en la mano principal)
 #   VEIN_MINE max · TREE_FELL max, leaves · AREA_MINE radius · AUTO_SMELT · TILL_AREA radius, replant
-# De equipo y escudo:
-#   REPAIR ratio, equipment (1 = todo el equipo) · DAMAGE_BONUS amount, multiplier
-#   KNOCKBACK strength, vertical · REFLECT chance, speed · SHIELD_COOLDOWN factor (0 = no se desactiva)
+# Botín, experiencia y mundo
+#   DROP_MULTIPLIER multiplier · DROP_ITEM material, amount · DROP_HEAD · TELEKINESIS · PICKUP_ITEMS radius
+#   GIVE_EXP amount · EXP_MULTIPLIER multiplier · MONEY amount (Vault) · GROW radius, count
+# Equipo y jugador
+#   ATTRIBUTE attribute, amount, operation (add, percent, multiply), con PASSIVE · FEED amount, saturation
+#   REPAIR ratio, equipment (1 = todo el equipo) · REPAIR_ITEM amount · KEEP_ITEM (con PLAYER_DEATH)
+#   REFLECT chance, speed · SHIELD_COOLDOWN factor (0 = no se desactiva)
+# Avisos
+#   MESSAGE value · ACTION_BAR value · TITLE value, subtitle · SOUND sound, volume, pitch
+#   PARTICLE particle, count · PARTICLES effect-id (RPGRoll-FX) · COMMAND value (consola)
+#   En los textos y el comando: {player}, {target} y {level}.
 effects:
   - LIGHTNING # forma simple: sin parámetros
   - type: DAMAGE
-    amount: "4"
+    amount: "{damage}"
   - type: POTION
     potion: WITHER
+    apply-to: target
     amplifier: "1"
-    duration: "60"
+    duration: "{duration-ticks}"
   - type: FIRE
-    duration: "100"
+    ticks: "100"
   - type: PARTICLE
     particle: FLAME
     count: "20"
@@ -97,4 +155,21 @@ effects:
   - type: MESSAGE
     value: "&d¡El Encantamiento de Referencia se activó!"
   - type: COMMAND
-    command: "give %player% diamond 1"
+    value: "give {player} diamond 1"
+
+# Más habilidades en el mismo encantamiento (opcional), cada una con su trigger, condiciones,
+# probabilidad, recarga y efectos.
+abilities:
+  - trigger: [ENTITY_KILL]
+    conditions:
+      - "target.type in ZOMBIE, HUSK || target.boss == true"
+    chance: "50"
+    cooldown: "5"
+    effects:
+      - type: HEAL
+        amount: "{level}"
+      - type: DAMAGE
+        apply-to: nearby_monsters
+        radius: 4
+        amount: "2 + {level}"
+        delay: 10

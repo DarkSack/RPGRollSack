@@ -28,6 +28,7 @@ import java.nio.file.StandardCopyOption;
 import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HexFormat;
@@ -59,6 +60,8 @@ import java.util.zip.ZipOutputStream;
  * línea; los comentarios originales se perdieron.
  */
 public class BuildEngine {
+
+    private static final LocalDateTime ZIP_DATE = LocalDateTime.of(1980, 1, 1, 0, 0);
 
     private final Plugin plugin;
     private final File contentDirectory;
@@ -106,6 +109,26 @@ public class BuildEngine {
 
     public MergeResult getLastMergeResult() {
         return lastMergeResult;
+    }
+
+    /** Módulo o módulos de los que sale {@code path} (dentro de assets/), también si el último build vino de la caché. */
+    public String owner(String path) {
+
+        MergeResult merged = lastMergeResult;
+        BuildResult result = lastResult;
+
+        if (merged != null || result == null) {
+            return merged == null ? "?" : merged.fileOwners().getOrDefault(path, "?");
+        }
+
+        List<String> owners = result.modules().stream()
+                .filter(module -> !module.excludes(path) && new File(module.assetsDirectory(), path).isFile())
+                .map(AssetModule::id).toList();
+
+        if (owners.isEmpty()) {
+            return "?";
+        }
+        return MergeEngine.isJsonMergeTarget(path) ? String.join("+", owners) : owners.getLast();
     }
 
     public File getMergedDirectory() {
@@ -267,7 +290,10 @@ public class BuildEngine {
                     // Barras normales siempre: el cliente de Minecraft no
                     // entiende las de Windows dentro de un ZIP.
                     String relative = sourceDirectory.toPath().relativize(path).toString().replace('\\', '/');
-                    zip.putNextEntry(new ZipEntry(relative));
+                    ZipEntry entry = new ZipEntry(relative);
+                    // Fecha fija: el mismo contenido da el mismo SHA-1, y nadie vuelve a descargar un pack igual.
+                    entry.setTimeLocal(ZIP_DATE);
+                    zip.putNextEntry(entry);
                     Files.copy(path, zip);
                     zip.closeEntry();
                 }

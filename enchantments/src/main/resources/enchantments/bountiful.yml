@@ -1,0 +1,23 @@
+# Abundancia: a veces el cultivo maduro da el doble.
+id: bountiful
+display-name: "&aAbundancia"
+rarity: EPIC
+max-level: 3
+
+description:
+  - "&7{level * 15}% de cosecha doble"
+
+categories:
+  - HOE
+
+trigger:
+  - BLOCK_DROP
+
+chance: "{level} * 15"
+
+effects:
+  - type: DROP_MULTIPLIER
+    multiplier: 2
+  - type: PARTICLE
+    particle: "HAPPY_VILLAGER"
+    count: 6
