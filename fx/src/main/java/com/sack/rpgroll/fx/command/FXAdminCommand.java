@@ -87,6 +87,7 @@ public class FXAdminCommand implements CommandExecutor, TabCompleter {
         effectManager.reload();
 
         plugin.reloadConfig();
+        plugin.registerMenus();
         langManager.reload(plugin.getConfig().getString("language", "es"));
 
         langManager.send(sender, "command.reload_success", "count", effectManager.count());
