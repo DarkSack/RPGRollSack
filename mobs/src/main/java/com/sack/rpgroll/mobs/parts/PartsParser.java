@@ -15,7 +15,7 @@ import java.util.Map;
 /** Lee y escribe {@code parts:}. */
 public final class PartsParser {
 
-    /** Cada parte es una criatura más en el mundo. */
+    /** Las que se ponen, escriba lo que escriba el archivo: cada parte es una criatura más en el mundo. */
     public static final int MOST = 12;
 
     private PartsParser() {
@@ -27,16 +27,12 @@ public final class PartsParser {
         if (section == null) {
             return parts;
         }
-        int left = MOST;
         for (String id : section.getKeys(false)) {
             ConfigurationSection yaml = section.getConfigurationSection(id);
             PartDefinition part = yaml == null ? null : part(id, yaml);
-            if (part == null || part.count() == 0 || left == 0) {
-                continue;
+            if (part != null && part.count() > 0) {
+                parts.add(part);
             }
-            part = part.count() > left ? part.count(left) : part;
-            left -= part.count();
-            parts.add(part);
         }
         return parts;
     }

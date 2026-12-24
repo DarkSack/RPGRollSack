@@ -3,18 +3,24 @@ package com.sack.rpgroll.mobs.overhaul.command;
 import com.sack.rpgroll.mobs.attack.AttackDefinition;
 import com.sack.rpgroll.mobs.attack.Moment;
 import com.sack.rpgroll.mobs.attack.AttackDefinition.Shape;
+import com.sack.rpgroll.mobs.attack.AttackDefinition.Where;
+import com.sack.rpgroll.mobs.attack.AttackParser;
 import com.sack.rpgroll.mobs.core.MobAction;
 import com.sack.rpgroll.mobs.core.MobDefinition;
+import com.sack.rpgroll.mobs.core.MobModel;
 import com.sack.rpgroll.mobs.core.MobPhase;
 import com.sack.rpgroll.mobs.encounter.EncounterDefinition;
 import com.sack.rpgroll.mobs.overhaul.action.OverhaulActions;
 import com.sack.rpgroll.mobs.overhaul.action.SpellAction;
 import com.sack.rpgroll.mobs.overhaul.action.SpellAction.Reach;
 import com.sack.rpgroll.mobs.overhaul.action.SpellAction.Spells;
+import com.sack.rpgroll.mobs.parts.PartDefinition;
+import com.sack.rpgroll.mobs.parts.PartsParser;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
@@ -42,6 +48,7 @@ public final class BossValidator {
         List<String> problems = new ArrayList<>();
         for (MobDefinition mob : mobs) {
             attacks("jefe " + mob.id() + ": ", mob, known, problems);
+            body("jefe " + mob.id() + ": ", mob, problems);
         }
         for (EncounterDefinition altar : altars) {
             altar("altar " + altar.id() + ": ", altar, mobs, altars, known, problems);
@@ -73,12 +80,45 @@ public final class BossValidator {
             if (OverhaulActions.particle(attack.particle()) == null) {
                 problems.add(name + "no se verá: la partícula " + attack.particle() + " no existe o necesita datos");
             }
-            if (attack.animation() != null && mob.model().modelEngineId() != null) {
-                Set<String> animations = known.animations().apply(mob.model().modelEngineId());
-                if (animations != null && !animations.contains(attack.animation())) {
-                    problems.add(name + "pide la animación '" + attack.animation() + "', que su modelo no tiene");
-                }
+            if (attack.animation() != null) {
+                models(mob).filter(model -> lacks(known.animations().apply(model), attack.animation())).forEach(model ->
+                        problems.add(name + "pide la animación '" + attack.animation() + "', que su modelo " + model
+                                + " no tiene"));
             }
+            if (attack.shape() == Shape.SAFE && attack.size() < 1.5) {
+                problems.add(name + "deja refugios de " + attack.size() + " bloques: con menos de 1.5 no se cabe");
+            }
+            actions.stream().filter(action -> action.type().equals("BURROW")
+                    && AttackParser.millis(action.param("duration", ""), 0) > 5000).forEach(action -> problems.add(
+                            name + "se hunde más de 5 s: saldrá a los 5"));
+        }
+    }
+
+    private static Stream<String> models(MobDefinition mob) {
+        return Stream.concat(Stream.of(mob.model()).map(MobModel::modelEngineId),
+                mob.phases().stream().map(MobPhase::model)).filter(Objects::nonNull);
+    }
+
+    private static boolean lacks(Set<String> animations, String animation) {
+        return animations != null && !animations.contains(animation);
+    }
+
+    /** Lo que vuela o va por partes. */
+    private static void body(String at, MobDefinition mob, List<String> problems) {
+
+        if (mob.flight() != null && mob.attacks().list().stream().allMatch(a -> a.stage() == Where.GROUND)) {
+            problems.add(at + "vuela, pero ningún ataque suyo dice while: AIR ni ANY: arriba no hará nada");
+        }
+        mob.parts().stream().filter(part -> part.model() == null).forEach(part -> problems.add(
+                at + "la parte '" + part.id() + "' no tiene model: se verá un husk"));
+        int count = mob.parts().stream().mapToInt(PartDefinition::count).sum();
+        if (count > PartsParser.MOST) {
+            problems.add(at + "tiene " + count + " partes: solo se pondrán " + PartsParser.MOST);
+        }
+        Set<String> parts = mob.parts().stream().map(PartDefinition::id).collect(Collectors.toSet());
+        for (MobPhase phase : mob.phases()) {
+            phase.dropParts().stream().filter(id -> !parts.contains(id)).forEach(id -> problems.add(
+                    at + "la fase '" + phase.id() + "' quita la parte '" + id + "', que no existe"));
         }
     }
 

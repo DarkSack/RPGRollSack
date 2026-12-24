@@ -313,6 +313,13 @@ class PartsServiceTest {
     }
 
     @Test
+    void neverMoreThanTwelve() {
+        state.parts(List.of(BODY, BODY, BODY, CRYSTALS));
+        service.run();
+        assertEquals(12, service.count());
+    }
+
+    @Test
     void aLostPartComesBack() {
         service.run();
         parts.get(1).remove();

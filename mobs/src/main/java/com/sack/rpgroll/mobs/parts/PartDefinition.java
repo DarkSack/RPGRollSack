@@ -34,9 +34,4 @@ public record PartDefinition(String id, String model, int count, Follow follow, 
         scale = Math.clamp(scale, 0.1, 8);
     }
 
-    PartDefinition count(int fewer) {
-        return new PartDefinition(id, model, fewer, follow, spacing, follow == Follow.FIXED ? at.subList(0, fewer) : at,
-                damage, health, armor, respawnMillis, scale);
-    }
-
 }

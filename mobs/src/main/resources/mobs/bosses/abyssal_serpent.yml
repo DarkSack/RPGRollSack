@@ -1,0 +1,176 @@
+# Jefe de altar (encounters/abyssal_serpent.yml). Pensada para uno con diamante.
+# Qué hace cada clave de attacks y de parts: docs/mobs/crear-criaturas.md, «Un jefe» y «Un jefe por partes».
+
+id: abyssal_serpent
+category: WORLD_BOSS
+display-name: "&3Serpiente abisal"
+name-color: "#38A8A0"
+level: 42
+rarity: legendary
+tags: [boss, water, serpent]
+description: "La marea baja y ella no. Lleva la cuenta de cada barco."
+base-entity-type: HUSK
+
+model:
+  scale: 1.4
+  model-engine-id: rpgroll_abyssal_serpent
+  equipment:            # solo se ve sin FreeMinecraftModels
+    head: DARK_PRISMARINE
+
+# El cuerpo va por donde pasó la cabeza. Se le puede pegar en cualquier tramo; en la cabeza duele más.
+parts:
+  collar: {model: rpgroll_abyssal_serpent_body, count: 1, spacing: 2.2, damage: 0.7, scale: 1.35}
+  body: {model: rpgroll_abyssal_serpent_body, count: 4, spacing: 1.5, damage: 0.7, scale: 1.3}
+  tail: {model: rpgroll_abyssal_serpent_tail, count: 1, spacing: 1.5, damage: 0.7, scale: 1.3}
+
+stats:
+  health: 950
+  damage: 9
+  armor: 10
+  speed: 30
+  knockback_resistance: 100
+
+weaknesses:
+  - type: ELEMENT
+    key: lightning
+    extra-damage-percent: 25
+
+ai:
+  profile: stalker
+  goals: [ATTACK_PLAYERS]
+  aggro-range: 34
+  flee-health-percent: 0
+  move-speed: 1.1
+  melee-cooldown: 3s
+
+attacks:
+  every: 3.6s
+  list:
+    bite:               # por delante: ponte a un lado
+      weight: 11
+      cooldown: 5s
+      range: 0-5
+      when: {close: 1.6, still: 2, behind: 0}
+      shape: CONE
+      size: 5
+      angle: 70
+      warn: 0.9s
+      particle: GLOW
+      sound: entity.phantom.bite
+      animation: bite
+      hit:
+        - {type: DAMAGE, amount: 17}
+      end:
+        - {type: SOUND, sound: ENTITY_EVOKER_FANGS_ATTACK, volume: 1.2, pitch: 0.8}
+    tail_sweep:         # a su alrededor: sal del círculo
+      weight: 9
+      cooldown: 8s
+      range: 0-5
+      when: {crowd: 2, behind: 3, shield: 1.5}
+      shape: CIRCLE
+      size: 5
+      warn: 1.1s
+      particle: GLOW
+      sound: entity.ravager.attack
+      animation: tail_sweep
+      hit:
+        - {type: DAMAGE, amount: 15}
+        - {type: PUSH, strength: 1.6}
+      end:
+        - {type: SOUND, sound: ENTITY_PLAYER_ATTACK_SWEEP, volume: 1.5, pitch: 0.5}
+    emerge:             # se hunde y sale en la marca. Bajo tierra nada le hace daño: guarda el golpe
+      weight: 11
+      cooldown: 10s
+      range: 0-20
+      when: {far: 2, still: 2, healing: 2, kiting: 2}
+      then: emerge      # desde la mitad de su vida, dos seguidas
+      shape: CIRCLE
+      at: TARGET
+      size: 4
+      lead: 0.4
+      warn: 1.6s
+      particle: GLOW
+      sound: entity.warden.dig
+      start:
+        - {type: BURROW, duration: 1.6s}
+      hit:
+        - {type: DAMAGE, amount: 19}
+        - {type: PUSH, strength: 1.0}
+      end:
+        - {type: ANIMATION, animation: emerge}
+        - {type: SOUND, sound: ENTITY_GENERIC_EXPLODE, volume: 1, pitch: 0.7}
+    venom:              # uno por jugador, también en lo alto de una torre
+      weight: 10
+      cooldown: 8s
+      range: 0-22
+      when: {unreachable: 4, far: 1.5, kiting: 1.5}
+      shape: MARKS
+      size: 2.4
+      max-marks: 8
+      scatter: 3
+      lead: 0.6
+      warn: 1.3s
+      particle: GLOW
+      sound: entity.llama.spit
+      animation: venom
+      hit:
+        - {type: DAMAGE, amount: 11}
+        - {type: POTION, effect: POISON, duration: 80, amplifier: 1}
+      end:
+        - {type: SOUND, sound: ENTITY_GENERIC_SPLASH, volume: 1.5, pitch: 0.7}
+    tide:               # pégate a ella o aléjate del todo
+      weight: 9
+      cooldown: 11s
+      range: 0-9
+      when: {crowd: 2, close: 0.6}
+      shape: RING
+      size: 9
+      inner: 3
+      warn: 1.4s
+      particle: GLOW
+      sound: entity.elder_guardian.curse
+      animation: tide
+      hit:
+        - {type: DAMAGE, amount: 16}
+        - {type: PUSH, strength: 1.4}
+      end:
+        - {type: SOUND, sound: ENTITY_PLAYER_SPLASH_HIGH_SPEED, volume: 1.5, pitch: 0.6}
+
+phases:
+  - id: hunting
+    health-threshold-percent: 50
+    invulnerable: 1.5s
+    attacks: {every: 2.6s, emerge: 15}
+    combo: 0.8
+    bossbar-color: RED
+    bossbar-title: "&3Serpiente abisal &7(de caza)"
+    dialogue: "&3«Deja de pisar tan fuerte. &bAsí te encuentro.»"
+    particle: GLOW
+
+triggers:
+  SPAWN:
+    - {type: SOUND, sound: ENTITY_ELDER_GUARDIAN_AMBIENT, volume: 2, pitch: 0.5}
+  DEATH:
+    - {type: SOUND, sound: ENTITY_ELDER_GUARDIAN_DEATH, volume: 2, pitch: 0.6}
+    - {type: PARTICLE, particle: BLOCK, particle-block: DARK_PRISMARINE, count: 100}
+
+loot:
+  - {type: ITEM, reference: DIAMOND, amount-min: 3, amount-max: 5, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: PRISMARINE_CRYSTALS, amount-min: 8, amount-max: 16, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: NAUTILUS_SHELL, amount-min: 1, amount-max: 3, chance: 60, scope: PER_PLAYER}
+  - {type: ITEM, reference: TRIDENT, amount-min: 1, amount-max: 1, chance: 12, scope: PER_PLAYER}
+  - {type: EXPERIENCE, amount-min: 400, amount-max: 550, chance: 100, scope: PER_PLAYER}
+
+bossbar:
+  enabled: true
+  color: BLUE
+  style: NOTCHED_10
+  title: "&3Serpiente abisal"
+
+dialogues:
+  - {trigger: SPAWN, text: "&3«Un corazón del mar. &b¿Creías que latía solo?»"}
+  - {trigger: SPAWN, text: "&3«La orilla también es mía.»"}
+  - {trigger: DEATH, text: "&3«Vuelvo... &babajo...»"}
+
+spawn-rules:
+  natural-spawn: false

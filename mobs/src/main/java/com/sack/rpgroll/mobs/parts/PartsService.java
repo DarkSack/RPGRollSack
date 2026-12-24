@@ -91,7 +91,7 @@ public final class PartsService implements Runnable, Listener {
             this.state = state;
             double behind = 0;
             for (PartDefinition definition : state.parts()) {
-                for (int i = 0; i < definition.count(); i++) {
+                for (int i = 0; i < definition.count() && parts.size() < PartsParser.MOST; i++) {
                     boolean chain = definition.follow() == Follow.CHAIN;
                     behind += chain ? definition.spacing() : 0;
                     parts.add(new Part(definition, parts.size(), behind, chain ? null : definition.at().get(i)));

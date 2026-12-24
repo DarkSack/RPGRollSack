@@ -1,0 +1,18 @@
+# Altar del Dragón elemental. Todas las claves, explicadas en forest_guardian.yml.
+
+id: elemental_dragon
+mob: elemental_dragon
+icon: DRAGON_BREATH
+altar:
+  center: MAGMA_BLOCK
+  corners: RED_TERRACOTTA
+offering: {item: DRAGON_BREATH, amount: 4}
+biomes: [BADLANDS, ERODED_BADLANDS, WOODED_BADLANDS]
+arena:
+  radius: 24
+  min-open-height: 12  # vuela a 7 bloques
+  particle: END_ROD
+health-per-extra-player: 0.6
+player-cooldown: 60m
+min-contribution: 5
+allow-protected: false

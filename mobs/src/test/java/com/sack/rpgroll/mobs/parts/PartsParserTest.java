@@ -60,13 +60,6 @@ class PartsParserTest {
     }
 
     @Test
-    void neverMoreThanTwelve() throws Exception {
-        List<PartDefinition> parts = parse("parts:\n  a: {count: 9}\n  b: {count: 9}\n  c: {count: 2}\n").parts();
-        assertEquals(List.of(9, 3), parts.stream().map(PartDefinition::count).toList());
-        assertEquals(12, parse("parts:\n  a: {count: 500}\n").parts().getFirst().count());
-    }
-
-    @Test
     void saysWhatIsWrong() {
         assertThrows(IllegalArgumentException.class, () -> parse("parts: {a: {follow: ORBIT}}\n"));
         assertThrows(IllegalArgumentException.class, () -> parse("parts: {a: {follow: FIXED, at: [[1, 2]]}}\n"));

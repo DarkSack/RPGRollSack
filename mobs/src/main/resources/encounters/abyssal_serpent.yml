@@ -1,0 +1,18 @@
+# Altar de la Serpiente abisal. Todas las claves, explicadas en forest_guardian.yml.
+
+id: abyssal_serpent
+mob: abyssal_serpent
+icon: HEART_OF_THE_SEA
+altar:
+  center: DARK_PRISMARINE
+  corners: SEA_LANTERN
+offering: {item: HEART_OF_THE_SEA, amount: 1}
+biomes: [STONY_SHORE]
+arena:
+  radius: 20
+  min-open-height: 5
+  particle: END_ROD
+health-per-extra-player: 0.6
+player-cooldown: 45m
+min-contribution: 5
+allow-protected: false

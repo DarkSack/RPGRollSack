@@ -1,0 +1,258 @@
+# Jefe de altar (encounters/elemental_dragon.yml). Pensado para uno con netherita. Se le puede vencer solo con espada:
+# baja a pelear cada poco, y pasa más tiempo abajo que arriba.
+# Qué hace cada clave de attacks, flight y parts: docs/mobs/crear-criaturas.md, «Un jefe» y «Un jefe que vuela».
+
+id: elemental_dragon
+category: WORLD_BOSS
+display-name: "&cDragón elemental"
+name-color: "#F07028"
+level: 65
+rarity: legendary
+tags: [boss, dragon, fire, ice, lightning]
+description: "Tres tormentas quisieron el mismo cañón. Se quedó el dragón."
+base-entity-type: HUSK
+
+model:
+  scale: 1.6
+  model-engine-id: rpgroll_elemental_dragon
+  equipment:            # solo se ve sin FreeMinecraftModels
+    head: DRAGON_HEAD
+
+flight:
+  height: 7
+  speed: 0.55
+  air: 10s
+  ground: 14s
+  knock-down: 6         # quitarle un 6 % de su vida mientras vuela lo tira al suelo, aturdido
+  stunned: 4s
+
+parts:
+  tail_root: {model: rpgroll_elemental_dragon_tail, count: 1, spacing: 3.0, damage: 0.7, scale: 1.6}
+  tail: {model: rpgroll_elemental_dragon_tail, count: 2, spacing: 1.5, damage: 0.7, scale: 1.35}
+  tail_tip: {model: rpgroll_elemental_dragon_tail, count: 1, spacing: 1.2, damage: 0.7, scale: 1.0}
+
+stats:
+  health: 1400
+  damage: 13
+  armor: 16
+  speed: 27
+  knockback_resistance: 100
+
+weaknesses:
+  - type: ELEMENT
+    key: holy
+    extra-damage-percent: 20
+
+ai:
+  profile: warlord
+  goals: [ATTACK_PLAYERS]
+  aggro-range: 40
+  flee-health-percent: 0
+  move-speed: 1.05
+  melee-cooldown: 3s
+
+# Los que pesan 0 esperan a su fase. while: dónde tiene que estar (GROUND si no se dice).
+attacks:
+  every: 3.4s
+  list:
+    breath:             # fuego por delante: ponte a un lado
+      weight: 12
+      cooldown: 6s
+      range: 0-8
+      when: {close: 1.5, still: 1.6, behind: 0}
+      shape: CONE
+      size: 8
+      angle: 60
+      warn: 1.2s
+      particle: FLAME
+      sound: entity.ender_dragon.growl
+      animation: breath
+      hit:
+        - {type: DAMAGE, amount: 22}
+        - {type: FIRE, ticks: 60}
+      end:
+        - {type: SOUND, sound: ENTITY_BLAZE_SHOOT, volume: 1.5, pitch: 0.6}
+    fireballs:          # una por jugador y unas cuantas sueltas; desde el aire o en el suelo
+      weight: 12
+      cooldown: 7s
+      range: 0-28
+      while: ANY
+      when: {unreachable: 4, far: 1.5}
+      shape: MARKS
+      size: 2.8
+      max-marks: 8
+      scatter: 5
+      lead: 0.6
+      warn: 1.3s
+      particle: FLAME
+      sound: entity.ghast.warn
+      animation: rain
+      hit:
+        - {type: DAMAGE, amount: 20}
+        - {type: FIRE, ticks: 60}
+      end:
+        - {type: SOUND, sound: ENTITY_GENERIC_EXPLODE, volume: 1.2, pitch: 0.8}
+    tail_lash:          # a quien se le ponga detrás: sal del círculo
+      weight: 8
+      cooldown: 8s
+      range: 0-6
+      when: {behind: 4, crowd: 1.8, close: 1.2}
+      shape: CIRCLE
+      size: 6
+      warn: 1.0s
+      particle: CRIT
+      sound: entity.ravager.attack
+      animation: tail_lash
+      hit:
+        - {type: DAMAGE, amount: 20}
+        - {type: PUSH, strength: 1.8}
+      end:
+        - {type: SOUND, sound: ENTITY_PLAYER_ATTACK_SWEEP, volume: 1.5, pitch: 0.5}
+    stoop:              # del aire al suelo, encima de alguien. Aprovecha: se queda abajo
+      weight: 12
+      cooldown: 7s
+      range: 0-28
+      while: AIR
+      when: {still: 2, healing: 2.5}
+      shape: CIRCLE
+      at: TARGET
+      size: 5
+      lead: 0.4
+      warn: 1.2s
+      particle: CRIT
+      sound: entity.phantom.swoop
+      animation: stoop
+      start:
+        - {type: DIVE, in: 1.2s}
+      hit:
+        - {type: DAMAGE, amount: 26}
+        - {type: PUSH, strength: 1.4}
+      end:
+        - {type: SOUND, sound: ENTITY_GENERIC_EXPLODE, volume: 1.5, pitch: 0.6}
+        - {type: PARTICLE, particle: BLOCK, particle-block: RED_SAND, count: 80}
+    blizzard:           # fase de hielo: cono ancho; por detrás no llega
+      weight: 0
+      cooldown: 7s
+      range: 0-9
+      when: {close: 1.4, crowd: 1.6, behind: 0}
+      shape: CONE
+      size: 9
+      angle: 110
+      warn: 1.2s
+      particle: SNOWFLAKE
+      sound: entity.player.hurt_freeze
+      animation: breath
+      hit:
+        - {type: DAMAGE, amount: 20}
+        - {type: POTION, effect: SLOWNESS, duration: 60, amplifier: 1}
+      end:
+        - {type: SOUND, sound: BLOCK_GLASS_BREAK, volume: 1.5, pitch: 0.6}
+    icicles:
+      weight: 0
+      cooldown: 7s
+      range: 0-28
+      while: ANY
+      when: {unreachable: 4, far: 1.5}
+      shape: MARKS
+      size: 2.4
+      max-marks: 8
+      scatter: 8
+      lead: 0.6
+      warn: 1.3s
+      particle: SNOWFLAKE
+      sound: block.beacon.power_select
+      animation: rain
+      hit:
+        - {type: DAMAGE, amount: 20}
+        - {type: POTION, effect: SLOWNESS, duration: 40, amplifier: 2}
+      end:
+        - {type: SOUND, sound: BLOCK_GLASS_BREAK, volume: 1.5, pitch: 0.8}
+    lightning:          # fase de rayo: muchas marcas; busca el hueco
+      weight: 0
+      cooldown: 7s
+      range: 0-28
+      while: ANY
+      when: {unreachable: 4, far: 1.5}
+      shape: MARKS
+      size: 2.4
+      max-marks: 8
+      scatter: 14
+      lead: 0.7
+      warn: 1.3s
+      particle: ELECTRIC_SPARK
+      sound: item.trident.thunder
+      animation: rain
+      hit:
+        - {type: DAMAGE, amount: 24}
+      end:
+        - {type: SOUND, sound: ENTITY_LIGHTNING_BOLT_IMPACT, volume: 1.5, pitch: 1}
+    discharge:          # pégate a él o aléjate del todo
+      weight: 0
+      cooldown: 9s
+      range: 0-11
+      when: {crowd: 2, far: 1.3}
+      shape: RING
+      size: 11
+      inner: 3.5
+      warn: 1.5s
+      particle: ELECTRIC_SPARK
+      sound: entity.warden.sonic_charge
+      animation: discharge
+      hit:
+        - {type: DAMAGE, amount: 24}
+        - {type: PUSH, strength: 1.2}
+      end:
+        - {type: SOUND, sound: ENTITY_LIGHTNING_BOLT_THUNDER, volume: 1.2, pitch: 1.4}
+
+phases:
+  - id: ice
+    health-threshold-percent: 66
+    model: rpgroll_elemental_dragon_ice
+    invulnerable: 1.5s
+    attacks: {every: 3s, breath: 0, fireballs: 0, blizzard: 12, icicles: 12}
+    bossbar-color: BLUE
+    bossbar-title: "&bDragón elemental &7(hielo)"
+    dialogue: "&b«El fuego se cansa. &fEl frío espera.»"
+    particle: SNOWFLAKE
+  - id: storm
+    health-threshold-percent: 33
+    model: rpgroll_elemental_dragon_storm
+    invulnerable: 1.5s
+    attacks: {every: 2.5s, breath: 0, fireballs: 0, lightning: 13, discharge: 12}
+    bossbar-color: YELLOW
+    bossbar-title: "&eDragón elemental &7(rayo)"
+    dialogue: "&e«¡YA NO QUEDA CIELO DONDE ESCONDERSE!»"
+    particle: ELECTRIC_SPARK
+
+triggers:
+  SPAWN:
+    - {type: SOUND, sound: ENTITY_ENDER_DRAGON_GROWL, volume: 2, pitch: 0.8}
+  TAKE_OFF:
+    - {type: SOUND, sound: ENTITY_ENDER_DRAGON_FLAP, volume: 2, pitch: 0.7}
+  KNOCKED_DOWN:
+    - {type: SOUND, sound: ENTITY_ENDER_DRAGON_HURT, volume: 2, pitch: 0.7}
+    - {type: PARTICLE, particle: CLOUD, count: 60}
+  DEATH:
+    - {type: SOUND, sound: ENTITY_ENDER_DRAGON_DEATH, volume: 1, pitch: 1.2}
+    - {type: PARTICLE, particle: BLOCK, particle-block: MAGMA_BLOCK, count: 120}
+
+loot:
+  - {type: ITEM, reference: DIAMOND, amount-min: 6, amount-max: 10, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: NETHERITE_SCRAP, amount-min: 2, amount-max: 4, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: DRAGON_BREATH, amount-min: 2, amount-max: 4, chance: 60, scope: PER_PLAYER}
+  - {type: ITEM, reference: ELYTRA, amount-min: 1, amount-max: 1, chance: 5, scope: PER_PLAYER}
+  - {type: EXPERIENCE, amount-min: 800, amount-max: 1000, chance: 100, scope: PER_PLAYER}
+
+bossbar:
+  enabled: true
+  color: RED
+  style: NOTCHED_10
+  title: "&cDragón elemental"
+
+dialogues:
+  - {trigger: SPAWN, text: "&c«¿Me ofreces aliento de dragón? &6¿De quién era?»"}
+  - {trigger: SPAWN, text: "&c«Este cañón lo hice yo. &6De un bostezo.»"}
+  - {trigger: DEATH, text: "&7«Al fin... &fcalma...»"}
+
+spawn-rules:
+  natural-spawn: false

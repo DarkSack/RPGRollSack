@@ -79,7 +79,7 @@ class BossValidatorTest {
         List<MobDefinition> mobs = List.of(new MobParser().parse(yaml(boss)));
         List<EncounterDefinition> all = java.util.Arrays.stream(altars).map(a -> new EncounterParser().parse(yaml(a)))
                 .toList();
-        return BossValidator.validate(mobs, all, new BossValidator.Known(Set.of("DAMAGE", "CAST_SPELL"),
+        return BossValidator.validate(mobs, all, new BossValidator.Known(Set.of("DAMAGE", "CAST_SPELL", "BURROW"),
                 model -> model.equals("modelo") ? Set.of("roots") : null, "forest"::equals,
                 block -> !block.equals("NOPE"), "GOLDEN_APPLE"::equals,
                 Set.of("arena"), magic));
@@ -103,6 +103,19 @@ class BossValidatorTest {
         one("animación 'baile'", problems(BOSS.replace("animation: roots", "animation: baile"), ALTAR));
         one("'thorns', que no existe", problems(BOSS.replace("roots: 3", "thorns: 3"), ALTAR));
         one("torre", problems(BOSS.replace("0-16", "0-8"), ALTAR));
+    }
+
+    @Test
+    void whatFliesOrComesInParts() {
+        one("while: AIR", problems(BOSS + "\nflight: {height: 7}\n", ALTAR));
+        assertEquals(List.of(), problems(BOSS.replace("roots: {shape", "roots: {while: ANY, shape")
+                + "\nflight: {height: 7}\n", ALTAR));
+        one("'body' no tiene model", problems(BOSS + "\nparts: {body: {count: 3}}\n", ALTAR));
+        one("tiene 13 partes", problems(BOSS + "\nparts: {body: {model: modelo, count: 13}}\n", ALTAR));
+        one("se hunde más de 5 s", problems(spell("{shape: MARKS, size: 3, range: 0-16, "
+                + "start: [{type: BURROW, duration: 6s}]}"), ALTAR));
+        one("no se cabe", problems(spell("{shape: SAFE, size: 1, range: 0-16, hit: [{type: DAMAGE, amount: 1}]}"),
+                ALTAR));
     }
 
     private static String spell(String attack) {
