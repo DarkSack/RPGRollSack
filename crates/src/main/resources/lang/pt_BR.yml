@@ -46,6 +46,7 @@ editor:
   click_to_set_material: "&7Clique para digitar um novo Material"
   hologram_label: "&eHolograma: {count} linha(s)"
   click_to_set_hologram: "&7Clique para digitar todas, uma por linha (separadas por ';')"
+  right_click_to_clear: "&7Clique direito para remover"
   reward_weight_lore: "&7Peso: {weight} · {actions} ação(ões)"
   shift_click_remove: "&8Shift-click para remover"
   add_reward: "&aAdicionar recompensa"
@@ -58,7 +59,8 @@ editor:
   prompt_add_reward: "Digite: id;nome;material;peso;item-material,quantidade (ex. gemas;&bGemas;EMERALD;20;EMERALD,5):"
   invalid_format: "&cFormato inválido."
   invalid_icon_material: "&cMaterial do ícone inválido."
-  invalid_weight: "&cO peso deve ser um número."
+  invalid_weight: "&cO peso deve ser um número maior que 0."
+  invalid_prize: "&cPrêmio inválido: um item e uma quantidade de 1 a 6400 (ex. EMERALD,5)."
 
 # GUI: navegador de crates
 browser:
@@ -69,6 +71,11 @@ browser:
   close_button: "Fechar"
   prompt_new_id: "Digite o id do novo crate:"
   id_exists: "&cJá existe um crate com esse id."
+  invalid_id: "&cId inválido: use letras, números, hífens e sublinhado."
+  default_reward: "&f1 Barra de Ouro"
+  default_key: "Chave: {id}"
+  previous_page: "&ePágina anterior"
+  next_page: "&ePróxima página"
 
 # Item: chave do crate
 key:

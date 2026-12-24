@@ -10,6 +10,7 @@ import com.sack.rpgroll.crates.core.CrateAction;
 import com.sack.rpgroll.crates.core.CrateActionExecutor;
 import com.sack.rpgroll.crates.core.CrateReward;
 import com.sack.rpgroll.crates.core.CrateRewardSelector;
+import com.sack.rpgroll.crates.core.ItemMaterials;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -46,10 +47,10 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public class CrateSpinGUI extends InventoryGUI {
 
-    public static final String BACKGROUND = "cofre_premio";
+    static final String ID = "cofre_premio";
 
-    private static final int SIZE = 27;
-    private static final int[] REEL_SLOTS = { 9, 10, 11, 12, 13, 14, 15, 16, 17 };
+    static final int SIZE = 27;
+    static final int[] REEL_SLOTS = { 9, 10, 11, 12, 13, 14, 15, 16, 17 };
     private static final int CENTER_OFFSET = 4; // índice del slot central dentro de REEL_SLOTS
     private static final int POINTER_TOP_SLOT = 4;
     private static final int POINTER_BOTTOM_SLOT = 22;
@@ -85,7 +86,7 @@ public class CrateSpinGUI extends InventoryGUI {
 
     public CrateSpinGUI(Plugin plugin, Player player, Crate crate, CrateActionExecutor actionExecutor,
             LangManager lang) {
-        super(player, CrateMenus.skin().title(BACKGROUND,
+        super(player, CrateMenus.title(ID,
                 ComponentUtils.parseWithDefault(crate.guiTitle(), NamedTextColor.GOLD).decorate(TextDecoration.BOLD)), SIZE);
         this.plugin = plugin;
         this.actionExecutor = actionExecutor;
@@ -161,13 +162,8 @@ public class CrateSpinGUI extends InventoryGUI {
 
         renderFillers(0);
 
-        setItem(POINTER_TOP_SLOT, new ItemBuilder(Material.YELLOW_STAINED_GLASS_PANE)
-                .setName(Component.text("▼", NamedTextColor.YELLOW).decorate(TextDecoration.BOLD))
-                .build());
-
-        setItem(POINTER_BOTTOM_SLOT, new ItemBuilder(Material.YELLOW_STAINED_GLASS_PANE)
-                .setName(Component.text("▲", NamedTextColor.YELLOW).decorate(TextDecoration.BOLD))
-                .build());
+        setItem(POINTER_TOP_SLOT, pointer("▼"));
+        setItem(POINTER_BOTTOM_SLOT, pointer("▲"));
 
         renderWindow(0);
     }
@@ -185,15 +181,17 @@ public class CrateSpinGUI extends InventoryGUI {
                 continue;
             }
 
-            // Con fondo dibujado el marco ya está en el dibujo: relleno invisible, sin arcoíris.
-            if (CrateMenus.skin().drawn()) {
-                setItem(i, CrateMenus.filler());
-                continue;
-            }
-
+            // Con fondo dibujado el marco ya está en el dibujo: el arcoíris es para quien no tiene el paquete.
             Material color = FILLER_PALETTE[Math.floorMod(i + step, FILLER_PALETTE.length)];
-            setItem(i, new ItemBuilder(color).setName(Component.text(" ")).build());
+            setItem(i, CrateMenus.filler(new ItemBuilder(color).setName(Component.text(" ")).build()));
         }
+    }
+
+    /** Las flechas también están en el fondo. */
+    private static ItemStack pointer(String arrow) {
+        return CrateMenus.filler(new ItemBuilder(Material.YELLOW_STAINED_GLASS_PANE)
+                .setName(Component.text(arrow, NamedTextColor.YELLOW).decorate(TextDecoration.BOLD))
+                .build());
     }
 
     private boolean isReelSlot(int slot) {
@@ -218,7 +216,7 @@ public class CrateSpinGUI extends InventoryGUI {
             lore.add(ComponentUtils.parse(line));
         }
 
-        ItemStack item = new ItemBuilder(reward.icon())
+        ItemStack item = new ItemBuilder(ItemMaterials.orElse(reward.icon(), Material.PAPER))
                 .setName(ComponentUtils.parse(reward.displayName()).decorate(TextDecoration.BOLD))
                 .setLore(lore)
                 .build();

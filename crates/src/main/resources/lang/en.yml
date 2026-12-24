@@ -46,6 +46,7 @@ editor:
   click_to_set_material: "&7Click to type a new Material"
   hologram_label: "&eHologram: {count} line(s)"
   click_to_set_hologram: "&7Click to type all of them, one per line (separated by ';')"
+  right_click_to_clear: "&7Right-click to remove it"
   reward_weight_lore: "&7Weight: {weight} · {actions} action(s)"
   shift_click_remove: "&8Shift-click to remove"
   add_reward: "&aAdd reward"
@@ -58,7 +59,8 @@ editor:
   prompt_add_reward: "Type: id;name;material;weight;item-material,amount (e.g. gems;&bGems;EMERALD;20;EMERALD,5):"
   invalid_format: "&cInvalid format."
   invalid_icon_material: "&cInvalid icon material."
-  invalid_weight: "&cThe weight must be a number."
+  invalid_weight: "&cThe weight must be a number greater than 0."
+  invalid_prize: "&cInvalid prize: an item and an amount from 1 to 6400 (e.g. EMERALD,5)."
 
 # GUI: crate browser
 browser:
@@ -69,6 +71,11 @@ browser:
   close_button: "Close"
   prompt_new_id: "Type the id of the new crate:"
   id_exists: "&cA crate with that id already exists."
+  invalid_id: "&cInvalid id: use letters, numbers, hyphens and underscores."
+  default_reward: "&f1 Gold Ingot"
+  default_key: "Key: {id}"
+  previous_page: "&ePrevious page"
+  next_page: "&eNext page"
 
 # Item: crate key
 key:

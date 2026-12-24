@@ -21,7 +21,11 @@ treasures:
   # A esta distancia o menos se marca la X en el suelo y se dice cuánto cavar.
   mark-radius: 6
 
-# Menús dibujados del paquete de recursos (fondos y botones).
-# Vacío = menús de cofre normales. En Sackito: "sackito:menus".
+# Menús dibujados del paquete de recursos.
+# auto = los fondos que trae el jar, para quien tenga cargado el paquete de SackResourcePack (los demás, y todos
+#        hasta el primer /srp publish, ven menús de cofre normales).
+# "" = menús de cofre normales. Otro valor = el prefijo de otro paquete (por ejemplo "sackito:menus"), que tiene que
+#      traer todos los fondos: crates, crate, cofre_premio y tesoro_1 a tesoro_6.
+# Tras cambiarlo, /crate reload.
 menus:
-  pack: ""
+  pack: auto
