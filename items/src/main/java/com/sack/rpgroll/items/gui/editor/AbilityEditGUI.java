@@ -6,7 +6,9 @@ import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.items.core.ItemAbility;
 import com.sack.rpgroll.items.core.ItemAction;
 import com.sack.rpgroll.items.core.ItemTrigger;
-import com.sack.rpgroll.util.DurationParser;
+import com.sack.rpgroll.items.gui.ChatFormats;
+import com.sack.rpgroll.items.gui.ItemMenus;
+import com.sack.rpgroll.items.gui.MenuPrompts;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -21,14 +23,15 @@ import java.util.List;
 /** Detalle de una habilidad: nombre, pasiva/activa, trigger, cooldown, condiciones y sus acciones. */
 public class AbilityEditGUI extends InventoryGUI {
 
-    private static final int SIZE = 36;
-    private static final int RENAME_SLOT = 10;
-    private static final int PASSIVE_SLOT = 11;
-    private static final int TRIGGER_SLOT = 12;
-    private static final int COOLDOWN_SLOT = 13;
-    private static final int CONDITIONS_SLOT = 14;
-    private static final int ACTIONS_SLOT = 15;
-    private static final int BACK_SLOT = 31;
+    public static final String BACKGROUND = "habilidad";
+    public static final int SIZE = 36;
+    public static final int RENAME_SLOT = 10;
+    public static final int PASSIVE_SLOT = 11;
+    public static final int TRIGGER_SLOT = 12;
+    public static final int COOLDOWN_SLOT = 13;
+    public static final int CONDITIONS_SLOT = 14;
+    public static final int ACTIONS_SLOT = 15;
+    public static final int BACK_SLOT = 31;
 
     private final EditorSession session;
     private final LangManager lang;
@@ -36,8 +39,9 @@ public class AbilityEditGUI extends InventoryGUI {
     private final Runnable onBack;
 
     public AbilityEditGUI(Player player, EditorSession session, int index, Runnable onBack) {
-        super(player, session.chatPromptManager.lang().component("editor.ability_edit.title",
-                "id", session.abilities.get(index).id()), SIZE);
+        super(player, ItemMenus.title(BACKGROUND,
+                session.chatPromptManager.lang().component("editor.ability_edit.title", "id",
+                session.abilities.get(index).id())), SIZE);
         this.session = session;
         this.lang = session.chatPromptManager.lang();
         this.index = index;
@@ -54,37 +58,38 @@ public class AbilityEditGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, ItemMenus.filler());
         }
 
         for (int slot = 27; slot < SIZE; slot++) {
-            setItem(slot, new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE)
-                    .setName(Component.text(" ", NamedTextColor.GRAY)).build());
+            setItem(slot, ItemMenus.control());
         }
 
         ItemAbility ability = ability();
 
-        setItem(RENAME_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(RENAME_SLOT, ItemMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(lang.component("editor.ability_edit.name_label", "name", ability.displayName()))
                 .setLore(lang.component("editor.ability_edit.click_rename"))
-                .build());
+                .build()));
 
-        setItem(PASSIVE_SLOT, new ItemBuilder(ability.passive() ? Material.BEACON : Material.BLAZE_POWDER)
+        setItem(PASSIVE_SLOT, ItemMenus.button(new ItemBuilder(ability.passive()
+                ? Material.BEACON : Material.BLAZE_POWDER)
                 .setName(lang.component("editor.ability_edit.type_label", "value", ability.passive()
                         ? lang.raw("editor.ability_edit.type_passive") : lang.raw("editor.ability_edit.type_active")))
                 .setLore(lang.component("editor.ability_edit.click_toggle"))
-                .build());
+                .build()));
 
-        setItem(TRIGGER_SLOT, new ItemBuilder(Material.COMPARATOR)
+        setItem(TRIGGER_SLOT, ItemMenus.button(new ItemBuilder(Material.COMPARATOR)
                 .setName(lang.component("editor.ability_edit.trigger_label",
                         "value", ability.trigger() == null ? lang.raw("editor.ability_edit.trigger_none") : ability.trigger()))
                 .setLore(lang.component("editor.ability_edit.trigger_hint"))
-                .build());
+                .build()));
 
-        setItem(COOLDOWN_SLOT, new ItemBuilder(Material.CLOCK)
-                .setName(lang.component("editor.ability_edit.cooldown_label", "seconds", ability.cooldownMillis() / 1000))
+        setItem(COOLDOWN_SLOT, ItemMenus.button(new ItemBuilder(Material.CLOCK)
+                .setName(lang.component("editor.ability_edit.cooldown_label", "seconds",
+                        ChatFormats.step(ability.cooldownMillis() / 1000.0, 0)))
                 .setLore(lang.component("editor.ability_edit.click_write"))
-                .build());
+                .build()));
 
         List<Component> conditionsLore = new ArrayList<>();
         if (ability.conditions().isEmpty()) {
@@ -94,18 +99,19 @@ public class AbilityEditGUI extends InventoryGUI {
                 conditionsLore.add(Component.text(condition, NamedTextColor.GRAY));
             }
         }
+        conditionsLore.add(lang.component("editor.common.clear_hint"));
 
-        setItem(CONDITIONS_SLOT, new ItemBuilder(Material.BOOK)
+        setItem(CONDITIONS_SLOT, ItemMenus.button(new ItemBuilder(Material.BOOK)
                 .setName(lang.component("editor.ability_edit.conditions_label", "count", ability.conditions().size()))
                 .setLore(conditionsLore)
-                .build());
+                .build()));
 
-        setItem(ACTIONS_SLOT, new ItemBuilder(Material.COMMAND_BLOCK)
+        setItem(ACTIONS_SLOT, ItemMenus.button(new ItemBuilder(Material.COMMAND_BLOCK)
                 .setName(lang.component("editor.ability_edit.actions_label", "count", ability.actions().size()))
                 .setLore(lang.component("editor.ability_edit.click_edit"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("editor.common.back")));
+        setItem(BACK_SLOT, ItemMenus.button(ItemBuilder.createCancelButton(lang.raw("editor.common.back"))));
     }
 
     @Override
@@ -116,9 +122,9 @@ public class AbilityEditGUI extends InventoryGUI {
         switch (event.getSlot()) {
             case RENAME_SLOT -> promptRename();
             case PASSIVE_SLOT -> togglePassive();
-            case TRIGGER_SLOT -> cycleTrigger();
+            case TRIGGER_SLOT -> cycleTrigger(event.isRightClick() ? -1 : 1);
             case COOLDOWN_SLOT -> promptCooldown();
-            case CONDITIONS_SLOT -> promptConditions();
+            case CONDITIONS_SLOT -> promptConditions(event);
             case ACTIONS_SLOT -> openActions();
             case BACK_SLOT -> onBack.run();
             default -> {
@@ -134,7 +140,8 @@ public class AbilityEditGUI extends InventoryGUI {
     private void promptRename() {
         session.chatPromptManager.prompt(player, lang.raw("editor.ability_edit.prompt_rename"), value -> {
             ItemAbility a = ability();
-            replace(new ItemAbility(a.id(), value, a.passive(), a.trigger(), a.cooldownMillis(), a.conditions(),
+            replace(new ItemAbility(a.id(), value.isBlank() ? a.id() : value.trim(), a.passive(), a.trigger(),
+                    a.cooldownMillis(), a.conditions(),
                     a.actions()));
         });
     }
@@ -145,40 +152,31 @@ public class AbilityEditGUI extends InventoryGUI {
                 a.conditions(), a.actions()));
     }
 
-    private void cycleTrigger() {
-
+    /** Uno más o uno menos; pasado el último, ninguno. */
+    private void cycleTrigger(int step) {
         ItemAbility a = ability();
         ItemTrigger[] values = ItemTrigger.values();
-
-        ItemTrigger next;
-        if (a.trigger() == null) {
-            next = values[0];
-        } else {
-            int currentIndex = a.trigger().ordinal();
-            next = currentIndex + 1 < values.length ? values[currentIndex + 1] : null;
-        }
-
+        int index = Math.floorMod((a.trigger() == null ? values.length : a.trigger().ordinal()) + step,
+                values.length + 1);
+        ItemTrigger next = index == values.length ? null : values[index];
         replace(new ItemAbility(a.id(), a.displayName(), a.passive(), next, a.cooldownMillis(), a.conditions(),
                 a.actions()));
     }
 
     private void promptCooldown() {
-        session.chatPromptManager.prompt(player, lang.raw("editor.ability_edit.prompt_cooldown"), value -> {
-            ItemAbility a = ability();
-            long millis = DurationParser.parseMillis(value.trim());
-            replace(new ItemAbility(a.id(), a.displayName(), a.passive(), a.trigger(), millis, a.conditions(),
-                    a.actions()));
-        });
+        session.chatPromptManager.prompt(player, lang.raw("editor.ability_edit.prompt_cooldown"),
+                value -> ChatFormats.read(player, lang, value, ChatFormats::cooldown, millis -> {
+                    ItemAbility a = ability();
+                    replace(new ItemAbility(a.id(), a.displayName(), a.passive(), a.trigger(), millis,
+                            a.conditions(), a.actions()));
+                }));
     }
 
-    private void promptConditions() {
-        session.chatPromptManager.prompt(player, lang.raw("editor.ability_edit.prompt_conditions"), value -> {
-
+    private void promptConditions(InventoryClickEvent event) {
+        MenuPrompts.askOrClear(event, session.chatPromptManager, "editor.ability_edit.prompt_conditions", value -> {
             ItemAbility a = ability();
 
-            List<String> conditions = value.isBlank()
-                    ? List.of()
-                    : List.of(value.split(";")).stream().map(String::trim).filter(s -> !s.isEmpty()).toList();
+            List<String> conditions = ChatFormats.list(value, ";");
 
             replace(new ItemAbility(a.id(), a.displayName(), a.passive(), a.trigger(), a.cooldownMillis(),
                     conditions, a.actions()));
@@ -190,7 +188,7 @@ public class AbilityEditGUI extends InventoryGUI {
         List<ItemAction> workingActions = new ArrayList<>(ability().actions());
 
         new ActionListEditorGUI(player, lang.raw("editor.ability_edit.actions_of", "ability", ability().displayName()),
-                workingActions, session.chatPromptManager, () -> {
+                workingActions, session.chatPromptManager, session.actionRegistry(), () -> {
 
                     ItemAbility a = ability();
                     session.abilities.set(index, new ItemAbility(a.id(), a.displayName(), a.passive(), a.trigger(),

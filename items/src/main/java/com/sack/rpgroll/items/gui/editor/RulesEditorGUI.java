@@ -1,5 +1,8 @@
 package com.sack.rpgroll.items.gui.editor;
 
+import com.sack.rpgroll.items.gui.ChatFormats;
+import com.sack.rpgroll.items.gui.ItemMenus;
+import com.sack.rpgroll.items.gui.MenuPrompts;
 import com.sack.rpgroll.util.ComponentUtils;
 
 import com.sack.rpgroll.common.lang.LangManager;
@@ -17,39 +20,42 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 /** Editor combinado de requisitos, durabilidad propia y economía (precio de compra/venta). */
 public class RulesEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 54;
+    public static final String BACKGROUND = "reglas";
+    public static final int SIZE = 54;
 
-    private static final int LEVEL_SLOT = 10;
-    private static final int RACE_SLOT = 11;
-    private static final int CLASS_SLOT = 12;
-    private static final int PROFESSION_SLOT = 13;
-    private static final int SKILL_SLOT = 14;
-    private static final int TRAIT_SLOT = 15;
-    private static final int PERMISSION_SLOT = 16;
-    private static final int MONEY_REQ_SLOT = 17;
-    private static final int QUESTS_SLOT = 18;
+    public static final int LEVEL_SLOT = 10;
+    public static final int RACE_SLOT = 11;
+    public static final int CLASS_SLOT = 12;
+    public static final int PROFESSION_SLOT = 13;
+    public static final int SKILL_SLOT = 14;
+    public static final int TRAIT_SLOT = 15;
+    public static final int PERMISSION_SLOT = 16;
+    public static final int MONEY_REQ_SLOT = 17;
+    public static final int QUESTS_SLOT = 19;
 
-    private static final int DURABILITY_TOGGLE_SLOT = 28;
-    private static final int DURABILITY_MAX_SLOT = 29;
-    private static final int REPAIRABLE_SLOT = 30;
-    private static final int DEGRADE_SLOT = 31;
-    private static final int AUTO_REPAIR_SLOT = 32;
+    public static final int DURABILITY_TOGGLE_SLOT = 28;
+    public static final int DURABILITY_MAX_SLOT = 29;
+    public static final int REPAIRABLE_SLOT = 30;
+    public static final int DEGRADE_SLOT = 31;
+    public static final int AUTO_REPAIR_SLOT = 32;
 
-    private static final int SELL_SLOT = 37;
-    private static final int BUY_SLOT = 38;
+    public static final int SELL_SLOT = 37;
+    public static final int BUY_SLOT = 38;
 
-    private static final int BACK_SLOT = 49;
+    public static final int BACK_SLOT = 49;
 
     private final EditorSession session;
     private final LangManager lang;
     private final Runnable onBack;
 
     public RulesEditorGUI(Player player, EditorSession session, Runnable onBack) {
-        super(player, session.chatPromptManager.lang().component("editor.rules.title", "id", session.original.id()), SIZE);
+        super(player, ItemMenus.title(BACKGROUND, session.chatPromptManager.lang().component("editor.rules.title",
+                "id", session.original.id())), SIZE);
         this.session = session;
         this.lang = session.chatPromptManager.lang();
         this.onBack = onBack;
@@ -61,77 +67,78 @@ public class RulesEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, ItemMenus.filler());
         }
 
         for (int slot = 45; slot < SIZE; slot++) {
-            setItem(slot, new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE)
-                    .setName(Component.text(" ", NamedTextColor.GRAY))
-                    .build());
+            setItem(slot, ItemMenus.control());
         }
 
         ItemRequirements req = session.requirements;
 
-        setItem(LEVEL_SLOT, textField(Material.EXPERIENCE_BOTTLE, lang.raw("editor.rules.level"),
-                String.valueOf(req.level()), lang.raw("editor.rules.level_hint")));
-        setItem(RACE_SLOT, textField(Material.PLAYER_HEAD, lang.raw("editor.rules.race"), req.race(),
-                lang.raw("editor.rules.text_hint")));
-        setItem(CLASS_SLOT, textField(Material.IRON_SWORD, lang.raw("editor.rules.class"), req.playerClass(),
-                lang.raw("editor.rules.text_hint")));
-        setItem(PROFESSION_SLOT, textField(Material.IRON_PICKAXE, lang.raw("editor.rules.profession"),
-                req.profession(), lang.raw("editor.rules.text_hint")));
-        setItem(SKILL_SLOT, textField(Material.BOOK, lang.raw("editor.rules.skill"), req.skill(),
-                lang.raw("editor.rules.text_hint")));
-        setItem(TRAIT_SLOT, textField(Material.NETHER_STAR, lang.raw("editor.rules.trait"), req.trait(),
-                lang.raw("editor.rules.text_hint")));
-        setItem(PERMISSION_SLOT, textField(Material.PAPER, lang.raw("editor.rules.permission"), req.permission(),
-                lang.raw("editor.rules.text_hint")));
-        setItem(MONEY_REQ_SLOT, textField(Material.GOLD_INGOT, lang.raw("editor.rules.money_req"),
-                String.valueOf(req.money()), lang.raw("editor.rules.money_req_hint")));
-        setItem(QUESTS_SLOT, new ItemBuilder(Material.MAP)
+        setItem(LEVEL_SLOT, ItemMenus.button(textField(Material.EXPERIENCE_BOTTLE, lang.raw("editor.rules.level"),
+                String.valueOf(req.level()), lang.raw("editor.rules.level_hint"))));
+        setItem(RACE_SLOT, ItemMenus.button(textField(Material.PLAYER_HEAD, lang.raw("editor.rules.race"), req.race(),
+                lang.raw("editor.rules.text_hint"))));
+        setItem(CLASS_SLOT, ItemMenus.button(textField(Material.IRON_SWORD, lang.raw("editor.rules.class"),
+                req.playerClass(), lang.raw("editor.rules.text_hint"))));
+        setItem(PROFESSION_SLOT, ItemMenus.button(textField(Material.IRON_PICKAXE, lang.raw("editor.rules.profession"),
+                req.profession(), lang.raw("editor.rules.text_hint"))));
+        setItem(SKILL_SLOT, ItemMenus.button(textField(Material.BOOK, lang.raw("editor.rules.skill"), req.skill(),
+                lang.raw("editor.rules.text_hint"))));
+        setItem(TRAIT_SLOT, ItemMenus.button(textField(Material.NETHER_STAR, lang.raw("editor.rules.trait"),
+                req.trait(), lang.raw("editor.rules.text_hint"))));
+        setItem(PERMISSION_SLOT, ItemMenus.button(textField(Material.PAPER, lang.raw("editor.rules.permission"),
+                req.permission(), lang.raw("editor.rules.text_hint"))));
+        setItem(MONEY_REQ_SLOT, ItemMenus.button(textField(Material.GOLD_INGOT, lang.raw("editor.rules.money_req"),
+                String.valueOf(req.money()), lang.raw("editor.rules.money_req_hint"))));
+        setItem(QUESTS_SLOT, ItemMenus.button(new ItemBuilder(Material.MAP)
                 .setName(lang.component("editor.rules.quests"))
                 .setLore(ComponentUtils.parseWithDefault(req.completedQuests().isEmpty() ? lang.raw("editor.rules.quests_none")
                         : String.join(", ", req.completedQuests()), NamedTextColor.GRAY),
                         lang.component("editor.rules.quests_hint"))
-                .build());
+                .build()));
 
         ItemDurabilityDef durability = session.durability;
         boolean durabilityOn = durability.enabled();
 
-        setItem(DURABILITY_TOGGLE_SLOT, new ItemBuilder(durabilityOn ? Material.ANVIL : Material.GRAY_DYE)
+        setItem(DURABILITY_TOGGLE_SLOT, ItemMenus.button(new ItemBuilder(durabilityOn
+                ? Material.ANVIL : Material.GRAY_DYE)
                 .setName(lang.component("editor.rules.durability_label",
                         "state", durabilityOn ? lang.raw("editor.rules.durability_on") : lang.raw("editor.rules.durability_off")))
                 .setLore(lang.component("editor.rules.durability_hint",
                         "action", durabilityOn ? lang.raw("editor.rules.durability_deactivate") : lang.raw("editor.rules.durability_activate")))
-                .build());
+                .build()));
 
         if (durabilityOn) {
-            setItem(DURABILITY_MAX_SLOT, textField(Material.IRON_INGOT, lang.raw("editor.rules.durability_max"),
-                    String.valueOf(durability.maxDurability()), lang.raw("editor.rules.durability_max_hint")));
-            setItem(REPAIRABLE_SLOT, new ItemBuilder(durability.repairable() ? Material.LIME_DYE : Material.GRAY_DYE)
+            setItem(DURABILITY_MAX_SLOT, ItemMenus.button(textField(Material.IRON_INGOT,
+                lang.raw("editor.rules.durability_max"), String.valueOf(durability.maxDurability()),
+                lang.raw("editor.rules.durability_max_hint"))));
+            setItem(REPAIRABLE_SLOT, ItemMenus.button(new ItemBuilder(durability.repairable()
+                    ? Material.LIME_DYE : Material.GRAY_DYE)
                     .setName(lang.component("editor.rules.repairable",
-                            "value", durability.repairable() ? "SI" : "NO"))
-                    .build());
-            setItem(DEGRADE_SLOT, textField(Material.FLINT, lang.raw("editor.rules.degrade"),
-                    String.valueOf(durability.degradePerUse()), lang.raw("editor.rules.degrade_hint")));
-            setItem(AUTO_REPAIR_SLOT, textField(Material.CLOCK, lang.raw("editor.rules.auto_repair"),
-                    String.valueOf(durability.autoRepairPerMinute()), lang.raw("editor.rules.auto_repair_hint")));
+                            "value", durability.repairable() ? lang.raw("editor.common.yes") : lang.raw("editor.common.no")))
+                    .build()));
+            setItem(DEGRADE_SLOT, ItemMenus.button(textField(Material.FLINT, lang.raw("editor.rules.degrade"),
+                String.valueOf(durability.degradePerUse()), lang.raw("editor.rules.degrade_hint"))));
+            setItem(AUTO_REPAIR_SLOT, ItemMenus.button(textField(Material.CLOCK, lang.raw("editor.rules.auto_repair"),
+                String.valueOf(durability.autoRepairPerMinute()), lang.raw("editor.rules.auto_repair_hint"))));
         } else {
             org.bukkit.inventory.ItemStack disabled = new ItemBuilder(Material.LIGHT_GRAY_STAINED_GLASS_PANE)
                     .setName(lang.component("editor.rules.durability_disabled_hint"))
                     .build();
-            setItem(DURABILITY_MAX_SLOT, disabled);
-            setItem(REPAIRABLE_SLOT, disabled);
-            setItem(DEGRADE_SLOT, disabled);
-            setItem(AUTO_REPAIR_SLOT, disabled);
+            setItem(DURABILITY_MAX_SLOT, ItemMenus.button(disabled));
+            setItem(REPAIRABLE_SLOT, ItemMenus.button(disabled));
+            setItem(DEGRADE_SLOT, ItemMenus.button(disabled));
+            setItem(AUTO_REPAIR_SLOT, ItemMenus.button(disabled));
         }
 
-        setItem(SELL_SLOT, textField(Material.EMERALD, lang.raw("editor.rules.sell_price"),
-                String.valueOf(session.sellPrice), lang.raw("editor.rules.price_hint")));
-        setItem(BUY_SLOT, textField(Material.DIAMOND, lang.raw("editor.rules.buy_price"),
-                String.valueOf(session.buyPrice), lang.raw("editor.rules.price_hint")));
+        setItem(SELL_SLOT, ItemMenus.button(textField(Material.EMERALD, lang.raw("editor.rules.sell_price"),
+                String.valueOf(session.sellPrice), lang.raw("editor.rules.price_hint"))));
+        setItem(BUY_SLOT, ItemMenus.button(textField(Material.DIAMOND, lang.raw("editor.rules.buy_price"),
+                String.valueOf(session.buyPrice), lang.raw("editor.rules.price_hint"))));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("editor.common.back")));
+        setItem(BACK_SLOT, ItemMenus.button(ItemBuilder.createCancelButton(lang.raw("editor.common.back"))));
     }
 
     private org.bukkit.inventory.ItemStack textField(Material material, String name, String value, String hint) {
@@ -158,26 +165,28 @@ public class RulesEditorGUI extends InventoryGUI {
 
         switch (event.getSlot()) {
             case LEVEL_SLOT -> adjustLevel(event.getClick());
-            case RACE_SLOT -> promptText(lang.raw("editor.rules.race"), session.requirements.race(),
+            case RACE_SLOT -> promptText(event, lang.raw("editor.rules.race"), session.requirements.race(),
                     v -> withRequirements(r -> new ItemRequirements(r.level(), v, r.playerClass(), r.profession(),
                             r.skill(), r.trait(), r.permission(), r.money(), r.completedQuests())));
-            case CLASS_SLOT -> promptText(lang.raw("editor.rules.class"), session.requirements.playerClass(),
+            case CLASS_SLOT -> promptText(event, lang.raw("editor.rules.class"), session.requirements.playerClass(),
                     v -> withRequirements(r -> new ItemRequirements(r.level(), r.race(), v, r.profession(), r.skill(),
                             r.trait(), r.permission(), r.money(), r.completedQuests())));
-            case PROFESSION_SLOT -> promptText(lang.raw("editor.rules.profession"), session.requirements.profession(),
+            case PROFESSION_SLOT -> promptText(event, lang.raw("editor.rules.profession"),
+                    session.requirements.profession(),
                     v -> withRequirements(r -> new ItemRequirements(r.level(), r.race(), r.playerClass(), v,
                             r.skill(), r.trait(), r.permission(), r.money(), r.completedQuests())));
-            case SKILL_SLOT -> promptText(lang.raw("editor.rules.skill"), session.requirements.skill(),
+            case SKILL_SLOT -> promptText(event, lang.raw("editor.rules.skill"), session.requirements.skill(),
                     v -> withRequirements(r -> new ItemRequirements(r.level(), r.race(), r.playerClass(),
                             r.profession(), v, r.trait(), r.permission(), r.money(), r.completedQuests())));
-            case TRAIT_SLOT -> promptText(lang.raw("editor.rules.trait"), session.requirements.trait(),
+            case TRAIT_SLOT -> promptText(event, lang.raw("editor.rules.trait"), session.requirements.trait(),
                     v -> withRequirements(r -> new ItemRequirements(r.level(), r.race(), r.playerClass(),
                             r.profession(), r.skill(), v, r.permission(), r.money(), r.completedQuests())));
-            case PERMISSION_SLOT -> promptText(lang.raw("editor.rules.permission"), session.requirements.permission(),
+            case PERMISSION_SLOT -> promptText(event, lang.raw("editor.rules.permission"),
+                    session.requirements.permission(),
                     v -> withRequirements(r -> new ItemRequirements(r.level(), r.race(), r.playerClass(),
                             r.profession(), r.skill(), r.trait(), v, r.money(), r.completedQuests())));
             case MONEY_REQ_SLOT -> adjustMoneyRequirement(event.getClick());
-            case QUESTS_SLOT -> promptQuests();
+            case QUESTS_SLOT -> promptQuests(event);
             case DURABILITY_TOGGLE_SLOT -> toggleDurability();
             case DURABILITY_MAX_SLOT -> adjustDurabilityMax(event.getClick());
             case REPAIRABLE_SLOT -> toggleRepairable();
@@ -196,13 +205,15 @@ public class RulesEditorGUI extends InventoryGUI {
         build();
     }
 
-    private void promptText(String label, String current, java.util.function.Consumer<String> onValue) {
+    private void promptText(InventoryClickEvent event, String label, String current, Consumer<String> onValue) {
+        if (event.isRightClick()) {
+            onValue.accept(null);
+            return;
+        }
         session.chatPromptManager.prompt(player,
                 lang.raw("editor.rules.prompt_field", "label", label,
                         "current", current == null ? lang.raw("editor.rules.prompt_field_none") : current),
-                value -> {
-                    onValue.accept(value.trim().equalsIgnoreCase("borrar") ? null : value.trim());
-                });
+                value -> onValue.accept(ChatFormats.orNull(value)));
     }
 
     private void adjustLevel(ClickType click) {
@@ -223,21 +234,15 @@ public class RulesEditorGUI extends InventoryGUI {
         }
         ItemRequirements r = session.requirements;
         session.requirements = new ItemRequirements(r.level(), r.race(), r.playerClass(), r.profession(), r.skill(),
-                r.trait(), r.permission(), Math.max(0, r.money() + delta), r.completedQuests());
+                r.trait(), r.permission(), Math.max(0, ChatFormats.step(r.money(), delta)), r.completedQuests());
         build();
     }
 
-    private void promptQuests() {
-        session.chatPromptManager.prompt(player, lang.raw("editor.rules.prompt_quests"), value -> {
-
-            List<String> quests = value.trim().equalsIgnoreCase("borrar")
-                    ? List.of()
-                    : List.of(value.split(",")).stream().map(String::trim).filter(s -> !s.isEmpty()).toList();
-
-            ItemRequirements r = session.requirements;
-            session.requirements = new ItemRequirements(r.level(), r.race(), r.playerClass(), r.profession(),
-                    r.skill(), r.trait(), r.permission(), r.money(), quests);
-            build();
+    private void promptQuests(InventoryClickEvent event) {
+        MenuPrompts.askOrClear(event, session.chatPromptManager, "editor.rules.prompt_quests", value -> {
+            List<String> quests = ChatFormats.orNull(value) == null ? List.of() : ChatFormats.list(value, ",");
+            withRequirements(r -> new ItemRequirements(r.level(), r.race(), r.playerClass(), r.profession(),
+                    r.skill(), r.trait(), r.permission(), r.money(), quests));
         });
     }
 
@@ -247,7 +252,7 @@ public class RulesEditorGUI extends InventoryGUI {
 
         session.durability = d.enabled()
                 ? ItemDurabilityDef.disabled()
-                : new ItemDurabilityDef(Math.max(1, d.maxDurability()), true, 1, 0);
+                : new ItemDurabilityDef(100, true, 1, 0);
 
         build();
     }
@@ -306,7 +311,7 @@ public class RulesEditorGUI extends InventoryGUI {
     private void adjustSellPrice(ClickType click) {
         double delta = delta(click, 10, 100);
         if (delta != 0) {
-            session.sellPrice = Math.max(0, session.sellPrice + delta);
+            session.sellPrice = Math.max(0, ChatFormats.step(session.sellPrice, delta));
             build();
         }
     }
@@ -314,7 +319,7 @@ public class RulesEditorGUI extends InventoryGUI {
     private void adjustBuyPrice(ClickType click) {
         double delta = delta(click, 10, 100);
         if (delta != 0) {
-            session.buyPrice = Math.max(0, session.buyPrice + delta);
+            session.buyPrice = Math.max(0, ChatFormats.step(session.buyPrice, delta));
             build();
         }
     }

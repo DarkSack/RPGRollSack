@@ -27,6 +27,10 @@ public class ActionRegistry {
         handlers.put(type.trim().toUpperCase(Locale.ROOT), handler);
     }
 
+    public boolean isKnown(String type) {
+        return handlers.containsKey(type.trim().toUpperCase(Locale.ROOT));
+    }
+
     public void execute(ItemAction action, ItemActionContext context) {
 
         ItemActionHandler handler = handlers.get(action.type());

@@ -5,6 +5,7 @@ import com.sack.rpgroll.common.command.Senders;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.items.core.ItemDefinition;
 import com.sack.rpgroll.items.core.ItemFactory;
+import com.sack.rpgroll.items.core.ItemFiles;
 import com.sack.rpgroll.items.core.ItemManager;
 import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.items.gui.ItemBrowserGUI;
@@ -111,6 +112,11 @@ public class ItemAdminCommand implements CommandExecutor, TabCompleter {
 
         String id = args[1].toLowerCase();
 
+        if (!ItemFiles.isId(id)) {
+            lang().send(sender, "editor.common.not_valid", "value", args[1]);
+            return;
+        }
+
         if (itemManager.exists(id)) {
             lang().send(sender, "command.itemadmin.create.already_exists");
             return;
@@ -118,6 +124,10 @@ public class ItemAdminCommand implements CommandExecutor, TabCompleter {
 
         if (args.length >= 3) {
             String pack = args[2].toLowerCase();
+            if (!packManager.isValidName(pack)) {
+                lang().send(sender, "pack_selector.invalid_name");
+                return;
+            }
             packManager.create(pack);
             createItemInPack(player, id, pack);
             return;
@@ -222,6 +232,7 @@ public class ItemAdminCommand implements CommandExecutor, TabCompleter {
         plugin.reloadConfig();
         itemManager.reload();
         var items = (com.sack.rpgroll.items.ItemsPlugin) plugin;
+        items.registerMenus();
         items.getOreManager().reload();
         items.getOreService().rebuild();
         new com.sack.rpgroll.items.recipe.RecipeRegistrar(plugin, itemFactory).registerAll(itemManager);

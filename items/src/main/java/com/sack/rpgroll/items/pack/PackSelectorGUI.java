@@ -4,6 +4,7 @@ import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.gui.ChatPromptManager;
+import com.sack.rpgroll.items.gui.ItemMenus;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -24,9 +25,10 @@ import java.util.function.Consumer;
  */
 public class PackSelectorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int CANCEL_SLOT = 44;
+    public static final String BACKGROUND = "paquetes";
+    public static final int SIZE = 45;
+    public static final int NEW_SLOT = 40;
+    public static final int CANCEL_SLOT = 44;
     private static final int MAX_PACKS = 36;
 
     private final PackManager packManager;
@@ -39,7 +41,7 @@ public class PackSelectorGUI extends InventoryGUI {
     public PackSelectorGUI(Player player, PackManager packManager, ChatPromptManager chatPromptManager,
             Consumer<String> onSelected) {
 
-        super(player, chatPromptManager.lang().component("pack_selector.title"), SIZE);
+        super(player, ItemMenus.title(BACKGROUND, chatPromptManager.lang().component("pack_selector.title")), SIZE);
 
         this.packManager = packManager;
         this.chatPromptManager = chatPromptManager;
@@ -67,12 +69,12 @@ public class PackSelectorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, ItemMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("pack_selector.create_new"))
                 .setLore(lang.component("pack_selector.create_new_lore"))
-                .build());
+                .build()));
 
-        setItem(CANCEL_SLOT, ItemBuilder.createCancelButton(lang.raw("pack_selector.cancel_button")));
+        setItem(CANCEL_SLOT, ItemMenus.button(ItemBuilder.createCancelButton(lang.raw("pack_selector.cancel_button"))));
     }
 
     @Override
@@ -104,25 +106,17 @@ public class PackSelectorGUI extends InventoryGUI {
 
             if (!packManager.isValidName(name)) {
                 lang.send(player, "pack_selector.invalid_name");
-                reopen();
                 return;
             }
 
             if (packManager.exists(name)) {
                 lang.send(player, "pack_selector.already_exists");
-                reopen();
                 return;
             }
 
             packManager.create(name);
-            close();
             onSelected.accept(name);
         });
-    }
-
-    private void reopen() {
-        this.packs = packManager.list();
-        open();
     }
 
 }

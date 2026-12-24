@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "1.1.17"
+version = "1.1.18"
 
 base.archivesName.set("RPGRoll-Items")
 
@@ -35,6 +35,11 @@ dependencies {
     // rpgroll.addon-conventions declara :api y :common como compileOnly, lo
     // que no se propaga al classpath de test — hace falta repetirlos acá
     // para que los tests unitarios puedan referenciar sus tipos (ej.
+
+    // El mockito 5.15.2 de rpgroll.plugin-conventions no puede simular interfaces de Bukkit en el JDK 25
+    // (ver dungeons/build.gradle.kts).
+    testImplementation("org.mockito:mockito-core:5.23.0")
+    testImplementation("org.mockito:mockito-junit-jupiter:5.23.0")
 }
 
 // ContentPacksParseTest lee los ítems de packs/: sin esto, cambiar un pack no vuelve a pasar el test.

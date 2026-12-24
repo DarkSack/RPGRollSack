@@ -5,6 +5,8 @@ import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.items.core.ItemRecipeDef;
 import com.sack.rpgroll.items.core.RecipeType;
+import com.sack.rpgroll.items.gui.ChatFormats;
+import com.sack.rpgroll.items.gui.ItemMenus;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -13,10 +15,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -26,19 +25,21 @@ import java.util.Map;
  */
 public class RecipesEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int ADD_SHAPELESS_SLOT = 38;
-    private static final int ADD_SHAPED_SLOT = 39;
-    private static final int ADD_FURNACE_SLOT = 40;
-    private static final int ADD_STONECUTTER_SLOT = 41;
-    private static final int BACK_SLOT = 44;
+    public static final String BACKGROUND = "recetas";
+    public static final int SIZE = 45;
+    public static final int ADD_SHAPELESS_SLOT = 38;
+    public static final int ADD_SHAPED_SLOT = 39;
+    public static final int ADD_FURNACE_SLOT = 40;
+    public static final int ADD_STONECUTTER_SLOT = 41;
+    public static final int BACK_SLOT = 44;
 
     private final EditorSession session;
     private final LangManager lang;
     private final Runnable onBack;
 
     public RecipesEditorGUI(Player player, EditorSession session, Runnable onBack) {
-        super(player, session.chatPromptManager.lang().component("editor.recipes.title", "id", session.original.id()), SIZE);
+        super(player, ItemMenus.title(BACKGROUND, session.chatPromptManager.lang().component("editor.recipes.title",
+                "id", session.original.id())), SIZE);
         this.session = session;
         this.lang = session.chatPromptManager.lang();
         this.onBack = onBack;
@@ -50,12 +51,11 @@ public class RecipesEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, ItemMenus.filler());
         }
 
         for (int slot = 36; slot < SIZE; slot++) {
-            setItem(slot, new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE)
-                    .setName(Component.text(" ", NamedTextColor.GRAY)).build());
+            setItem(slot, ItemMenus.control());
         }
 
         for (int i = 0; i < session.recipes.size() && i < 36; i++) {
@@ -69,16 +69,16 @@ public class RecipesEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_SHAPELESS_SLOT, new ItemBuilder(Material.CRAFTING_TABLE)
-                .setName(lang.component("editor.recipes.add_shapeless")).build());
-        setItem(ADD_SHAPED_SLOT, new ItemBuilder(Material.CRAFTING_TABLE)
-                .setName(lang.component("editor.recipes.add_shaped")).build());
-        setItem(ADD_FURNACE_SLOT, new ItemBuilder(Material.FURNACE)
-                .setName(lang.component("editor.recipes.add_furnace")).build());
-        setItem(ADD_STONECUTTER_SLOT, new ItemBuilder(Material.STONECUTTER)
-                .setName(lang.component("editor.recipes.add_stonecutter")).build());
+        setItem(ADD_SHAPELESS_SLOT, ItemMenus.button(new ItemBuilder(Material.CRAFTING_TABLE)
+                .setName(lang.component("editor.recipes.add_shapeless")).build()));
+        setItem(ADD_SHAPED_SLOT, ItemMenus.button(new ItemBuilder(Material.CRAFTING_TABLE)
+                .setName(lang.component("editor.recipes.add_shaped")).build()));
+        setItem(ADD_FURNACE_SLOT, ItemMenus.button(new ItemBuilder(Material.FURNACE)
+                .setName(lang.component("editor.recipes.add_furnace")).build()));
+        setItem(ADD_STONECUTTER_SLOT, ItemMenus.button(new ItemBuilder(Material.STONECUTTER)
+                .setName(lang.component("editor.recipes.add_stonecutter")).build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("editor.common.back")));
+        setItem(BACK_SLOT, ItemMenus.button(ItemBuilder.createCancelButton(lang.raw("editor.common.back"))));
     }
 
     private String recipeSummary(ItemRecipeDef recipe) {
@@ -117,50 +117,31 @@ public class RecipesEditorGUI extends InventoryGUI {
     }
 
     private void promptShapeless() {
-        session.chatPromptManager.prompt(player, lang.raw("editor.recipes.prompt_shapeless"), value -> {
-
-            List<String> ingredients = List.of(value.split(",")).stream().map(String::trim)
-                    .filter(s -> !s.isEmpty()).map(s -> s.toUpperCase(Locale.ROOT)).toList();
-
-            session.recipes.add(new ItemRecipeDef(RecipeType.SHAPELESS, List.of(), Map.of(), ingredients, null, 200,
-                    null));
-            build();
-        });
+        session.chatPromptManager.prompt(player, lang.raw("editor.recipes.prompt_shapeless"),
+                value -> ChatFormats.read(player, lang, value, line -> ChatFormats.ingredients(line, this::isItem),
+                        ingredients -> session.recipes.add(new ItemRecipeDef(RecipeType.SHAPELESS, List.of(),
+                                Map.of(), ingredients, null, 200, null))));
     }
 
     private void promptShaped() {
-        session.chatPromptManager.prompt(player, lang.raw("editor.recipes.prompt_shaped_rows"), shapeValue -> {
-
-            List<String> shape = new ArrayList<>(List.of(shapeValue.split("\\|")));
-
-            session.chatPromptManager.prompt(player, lang.raw("editor.recipes.prompt_shaped_key"), keyValue -> {
-
-                Map<String, String> key = new HashMap<>();
-
-                for (String pair : keyValue.split(",")) {
-
-                    String[] kv = pair.split("=", 2);
-
-                    if (kv.length == 2) {
-                        key.put(kv[0].trim(), kv[1].trim().toUpperCase(Locale.ROOT));
-                    }
-                }
-
-                session.recipes.add(new ItemRecipeDef(RecipeType.SHAPED, shape, key, List.of(), null,
-                        200, null));
-                build();
-            });
-        });
+        session.chatPromptManager.prompt(player, lang.raw("editor.recipes.prompt_shaped_rows"),
+                rows -> ChatFormats.read(player, lang, rows, ChatFormats::shape,
+                        shape -> session.chatPromptManager.prompt(player,
+                                lang.raw("editor.recipes.prompt_shaped_key"),
+                                value -> ChatFormats.read(player, lang, value,
+                                        line -> ChatFormats.shapeKey(line, shape, this::isItem),
+                                        key -> session.recipes.add(new ItemRecipeDef(RecipeType.SHAPED, shape, key,
+                                                List.of(), null, 200, null))))));
     }
 
     private void promptSimple(RecipeType type) {
-        session.chatPromptManager.prompt(player, lang.raw("editor.recipes.prompt_simple"), value -> {
-
-            String material = value.trim().toUpperCase(Locale.ROOT);
-
-            session.recipes.add(new ItemRecipeDef(type, List.of(), Map.of(), List.of(material), null, 200, null));
-            build();
-        });
+        session.chatPromptManager.prompt(player, lang.raw("editor.recipes.prompt_simple"),
+                value -> ChatFormats.read(player, lang, value, line -> ChatFormats.ingredient(line, this::isItem),
+                        input -> session.recipes.add(new ItemRecipeDef(type, List.of(), Map.of(), List.of(input),
+                                null, 200, null))));
     }
 
+    private boolean isItem(String id) {
+        return session.itemManager.exists(id);
+    }
 }

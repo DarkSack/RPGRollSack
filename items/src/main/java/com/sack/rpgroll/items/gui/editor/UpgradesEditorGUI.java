@@ -4,6 +4,8 @@ import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.items.core.UpgradeLevel;
+import com.sack.rpgroll.items.gui.ChatFormats;
+import com.sack.rpgroll.items.gui.ItemMenus;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -15,8 +17,8 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
+import java.util.Comparator;
 
 /**
  * Editor de niveles de mejora ("+1", "+2", ...). Click en un nivel
@@ -25,16 +27,18 @@ import java.util.Map;
  */
 public class UpgradesEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int ADD_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    public static final String BACKGROUND = "mejoras";
+    public static final int SIZE = 45;
+    public static final int ADD_SLOT = 40;
+    public static final int BACK_SLOT = 44;
 
     private final EditorSession session;
     private final LangManager lang;
     private final Runnable onBack;
 
     public UpgradesEditorGUI(Player player, EditorSession session, Runnable onBack) {
-        super(player, session.chatPromptManager.lang().component("editor.upgrades.title", "id", session.original.id()), SIZE);
+        super(player, ItemMenus.title(BACKGROUND, session.chatPromptManager.lang().component("editor.upgrades.title",
+                "id", session.original.id())), SIZE);
         this.session = session;
         this.lang = session.chatPromptManager.lang();
         this.onBack = onBack;
@@ -47,12 +51,11 @@ public class UpgradesEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, ItemMenus.filler());
         }
 
         for (int slot = 36; slot < SIZE; slot++) {
-            setItem(slot, new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE)
-                    .setName(Component.text(" ", NamedTextColor.GRAY)).build());
+            setItem(slot, ItemMenus.control());
         }
 
         for (int i = 0; i < session.upgrades.size() && i < 36; i++) {
@@ -74,11 +77,11 @@ public class UpgradesEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, ItemMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("editor.upgrades.add"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("editor.common.back")));
+        setItem(BACK_SLOT, ItemMenus.button(ItemBuilder.createCancelButton(lang.raw("editor.common.back"))));
     }
 
     @Override
@@ -109,55 +112,30 @@ public class UpgradesEditorGUI extends InventoryGUI {
     }
 
     private void promptNewLevel() {
-        session.chatPromptManager.prompt(player, lang.raw("editor.upgrades.prompt_new"), value -> {
-
-            String[] parts = value.trim().split("\\s+");
-
-            if (parts.length < 1) {
-                lang.send(player, "editor.common.invalid_format");
-                return;
-            }
-
-            try {
-                int level = Integer.parseInt(parts[0]);
-                double cost = parts.length >= 2 ? Double.parseDouble(parts[1]) : 0;
-
-                session.upgrades.add(new UpgradeLevel(level, Map.of(), null, null, cost, null, 0));
-                session.upgrades.sort((a, b) -> Integer.compare(a.level(), b.level()));
-            } catch (NumberFormatException e) {
-                lang.send(player, "editor.common.invalid_number");
-                return;
-            }
-
-            build();
-        });
+        session.chatPromptManager.prompt(player, lang.raw("editor.upgrades.prompt_new"),
+                value -> ChatFormats.read(player, lang, value, ChatFormats::upgrade, upgrade -> {
+                    int level = upgrade.getKey();
+                    // Un nivel que ya está solo cambia de costo: repetido, el archivo guardaba uno de los dos.
+                    UpgradeLevel old = session.upgrades.stream().filter(u -> u.level() == level).findFirst()
+                            .orElse(new UpgradeLevel(level, Map.of(), null, null, 0, null, 0));
+                    session.upgrades.remove(old);
+                    session.upgrades.add(new UpgradeLevel(level, old.statBonus(), old.displayNameOverride(),
+                            old.rarityOverride(), upgrade.getValue(), old.costMaterial(), old.costAmount()));
+                    session.upgrades.sort(Comparator.comparingInt(UpgradeLevel::level));
+                }));
     }
 
     private void promptStatBonus(int index) {
-        session.chatPromptManager.prompt(player, lang.raw("editor.upgrades.prompt_stat_bonus"), value -> {
-
-            String[] parts = value.trim().split("\\s+");
-
-            if (parts.length != 2) {
-                lang.send(player, "editor.common.invalid_format");
-                return;
-            }
-
-            UpgradeLevel current = session.upgrades.get(index);
-            Map<String, Double> statBonus = new HashMap<>(current.statBonus());
-
-            try {
-                statBonus.put(parts[0].toLowerCase(Locale.ROOT), Double.parseDouble(parts[1]));
-            } catch (NumberFormatException e) {
-                lang.send(player, "editor.upgrades.invalid_value");
-                return;
-            }
-
-            session.upgrades.set(index, new UpgradeLevel(current.level(), statBonus, current.displayNameOverride(),
-                    current.rarityOverride(), current.cost(), current.costMaterial(), current.costAmount()));
-
-            build();
-        });
+        session.chatPromptManager.prompt(player, lang.raw("editor.upgrades.prompt_stat_bonus"),
+                value -> ChatFormats.read(player, lang, value, ChatFormats::stat, stat -> {
+                    UpgradeLevel current = session.upgrades.get(index);
+                    Map<String, Double> statBonus = new HashMap<>(current.statBonus());
+                    statBonus.put(stat.getKey(), stat.getValue());
+                    statBonus.values().removeIf(bonus -> bonus == 0);
+                    session.upgrades.set(index, new UpgradeLevel(current.level(), statBonus,
+                            current.displayNameOverride(), current.rarityOverride(), current.cost(),
+                            current.costMaterial(), current.costAmount()));
+                }));
     }
 
 }

@@ -21,7 +21,10 @@ recipes:
 ores:
   retrogen-worlds: []
 
-# Menús dibujados del paquete de recursos (fondos y botones).
-# Vacío = menús de cofre normales. En Sackito: "sackito:menus".
+# Menús dibujados del paquete de recursos: los amuletos y los editores de administración.
+# auto = los fondos que trae el jar, para quien tenga cargado el paquete de SackResourcePack (los demás, y todos
+#        hasta el primer /srp publish, ven menús de cofre normales).
+# "" = menús de cofre normales. Otro valor = el prefijo de otro paquete, que tiene que traer todos los fondos.
+# Tras cambiarlo, /itemadmin reload.
 menus:
-  pack: ""
+  pack: auto

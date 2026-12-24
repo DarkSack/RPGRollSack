@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MAQUINAS = Path('E:/Dev/sackito-network/infra/maquinas')
 # De estos se reutilizan las piezas; si dos tienen el mismo nombre, vale la última, y siempre la del propio módulo.
 SOURCES = ('chat', 'dungeons', 'ascension', 'effects', 'quests', 'worldforge', 'extras', 'economy', 'npcs', 'seasons',
-           'workers', 'traps', 'magic', 'fishing', 'guilds')
+           'workers', 'traps', 'magic', 'fishing', 'guilds', 'core')
 SWITCHES = ('on', 'off')
 
 

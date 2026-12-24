@@ -1,0 +1,8 @@
+# Fondos de los menús de RPGRoll-Items, generados con tools/items/menus.py.
+id: rpgroll-items
+name: rpgroll-items
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_items
+priority: 25
+description: 'Menús de RPGRoll-Items'

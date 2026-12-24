@@ -3,6 +3,8 @@ package com.sack.rpgroll.items.gui.editor;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
+import com.sack.rpgroll.items.gui.ChatFormats;
+import com.sack.rpgroll.items.gui.ItemMenus;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -14,34 +16,37 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 
 /** Editor de encantamientos vanilla + RPGRoll-Enchantments (custom). */
 public class EnchantmentsEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 54;
-    private static final int VANILLA_START = 0;
+    public static final String BACKGROUND = "encantamientos";
+    public static final int SIZE = 54;
+    public static final int VANILLA_START = 0;
     private static final int VANILLA_ROWS_SLOTS = 18;
-    private static final int ADD_VANILLA_SLOT = 26;
+    public static final int ADD_VANILLA_SLOT = 26;
 
-    private static final int CUSTOM_START = 27;
-    private static final int CUSTOM_ROWS_SLOTS = 18;
-    private static final int ADD_CUSTOM_SLOT = 44;
+    public static final int CUSTOM_START = 27;
+    private static final int CUSTOM_ROWS_SLOTS = 17; // la 18 es el botón de agregar
+    public static final int ADD_CUSTOM_SLOT = 44;
 
-    private static final int BACK_SLOT = 49;
+    public static final int BACK_SLOT = 49;
 
     private final EditorSession session;
     private final LangManager lang;
     private final Runnable onBack;
-    private List<String> vanillaKeys;
-    private List<String> customKeys;
+    private List<String> vanillaKeys = List.of();
+    private List<String> customKeys = List.of();
 
     public EnchantmentsEditorGUI(Player player, EditorSession session, Runnable onBack) {
-        super(player, session.chatPromptManager.lang().component("editor.enchantments.title", "id", session.original.id()), SIZE);
+        super(player, ItemMenus.title(BACKGROUND,
+                session.chatPromptManager.lang().component("editor.enchantments.title", "id", session.original.id())),
+                SIZE);
         this.session = session;
         this.lang = session.chatPromptManager.lang();
         this.onBack = onBack;
-        refreshKeys();
     }
 
     private void refreshKeys() {
@@ -52,21 +57,22 @@ public class EnchantmentsEditorGUI extends InventoryGUI {
     @Override
     public void build() {
 
+        refreshKeys();
+
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, ItemMenus.filler());
         }
 
         // Fila 18-26 separa "vanilla" de "RPGRoll-Enchantments"; 45-53 es la
         // fila de control (solo Volver acá).
         for (int slot = 18; slot <= 26; slot++) {
-            setItem(slot, new ItemBuilder(Material.PURPLE_STAINED_GLASS_PANE)
-                    .setName(lang.component("editor.enchantments.custom_section")).build());
+            setItem(slot, ItemMenus.pane(Material.PURPLE_STAINED_GLASS_PANE,
+                    lang.component("editor.enchantments.custom_section")));
         }
         for (int slot = 45; slot < SIZE; slot++) {
-            setItem(slot, new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE)
-                    .setName(Component.text(" ", NamedTextColor.GRAY)).build());
+            setItem(slot, ItemMenus.control());
         }
 
         for (int i = 0; i < vanillaKeys.size() && i < VANILLA_ROWS_SLOTS; i++) {
@@ -80,9 +86,9 @@ public class EnchantmentsEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_VANILLA_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_VANILLA_SLOT, ItemMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("editor.enchantments.add_vanilla"))
-                .build());
+                .build()));
 
         for (int i = 0; i < customKeys.size() && i < CUSTOM_ROWS_SLOTS; i++) {
 
@@ -96,11 +102,11 @@ public class EnchantmentsEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_CUSTOM_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_CUSTOM_SLOT, ItemMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("editor.enchantments.add_custom"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("editor.common.back")));
+        setItem(BACK_SLOT, ItemMenus.button(ItemBuilder.createCancelButton(lang.raw("editor.common.back"))));
     }
 
     @Override
@@ -113,7 +119,6 @@ public class EnchantmentsEditorGUI extends InventoryGUI {
 
             if (event.isShiftClick()) {
                 session.vanillaEnchantments.remove(vanillaKeys.get(slot - VANILLA_START));
-                refreshKeys();
                 build();
             }
             return;
@@ -128,7 +133,6 @@ public class EnchantmentsEditorGUI extends InventoryGUI {
 
             if (event.isShiftClick()) {
                 session.customEnchantments.remove(customKeys.get(slot - CUSTOM_START));
-                refreshKeys();
                 build();
             }
             return;
@@ -149,28 +153,14 @@ public class EnchantmentsEditorGUI extends InventoryGUI {
                 lang.raw("editor.enchantments.prompt_add", "example", vanilla
                         ? lang.raw("editor.enchantments.example_vanilla")
                         : lang.raw("editor.enchantments.example_custom")),
-                value -> {
-
-                    String[] parts = value.trim().split("\\s+");
-
-                    if (parts.length != 2) {
-                        lang.send(player, "editor.common.invalid_format");
-                        return;
-                    }
-
-                    try {
-                        int level = Integer.parseInt(parts[1]);
-                        Map<String, Integer> target = vanilla ? session.vanillaEnchantments : session.customEnchantments;
-                        target.put(vanilla ? parts[0].toUpperCase(Locale.ROOT) : parts[0].toLowerCase(Locale.ROOT),
-                                level);
-                    } catch (NumberFormatException e) {
-                        lang.send(player, "editor.enchantments.invalid_level");
-                        return;
-                    }
-
-                    refreshKeys();
-                    build();
-                });
+                value -> ChatFormats.read(player, lang, value,
+                        line -> ChatFormats.enchantment(line, vanilla ? EnchantmentsEditorGUI::isVanilla : id -> true),
+                        enchantment -> (vanilla ? session.vanillaEnchantments : session.customEnchantments)
+                                .put(enchantment.getKey(), enchantment.getValue())));
     }
 
+    private static boolean isVanilla(String id) {
+        NamespacedKey key = NamespacedKey.fromString(id.toLowerCase(Locale.ROOT));
+        return key != null && Registry.ENCHANTMENT.get(key) != null;
+    }
 }

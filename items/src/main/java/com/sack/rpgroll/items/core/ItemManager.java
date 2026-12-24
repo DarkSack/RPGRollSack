@@ -35,8 +35,8 @@ public class ItemManager extends ContentManager<ItemDefinition> {
 
     @Override
     public Optional<ItemDefinition> get(String id) {
-        Optional<ItemDefinition> fromApi = Optional.ofNullable(apiItems.get(id));
-        return fromApi.isPresent() ? fromApi : super.get(id);
+        // El archivo manda, como en getAll(): es lo que ve y edita el dueño.
+        return super.get(id).or(() -> Optional.ofNullable(apiItems.get(id)));
     }
 
     @Override

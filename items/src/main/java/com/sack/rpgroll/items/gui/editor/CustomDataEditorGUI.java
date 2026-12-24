@@ -3,6 +3,8 @@ package com.sack.rpgroll.items.gui.editor;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
+import com.sack.rpgroll.items.gui.ChatFormats;
+import com.sack.rpgroll.items.gui.ItemMenus;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -11,41 +13,43 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /** Pares clave-valor libres, expuestos vía la API para que otros addons lean estado propio. */
 public class CustomDataEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int ADD_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    public static final String BACKGROUND = "datos";
+    public static final int SIZE = 45;
+    public static final int ADD_SLOT = 40;
+    public static final int BACK_SLOT = 44;
 
     private final EditorSession session;
     private final LangManager lang;
     private final Runnable onBack;
-    private List<String> keys;
+    private List<String> keys = List.of();
 
     public CustomDataEditorGUI(Player player, EditorSession session, Runnable onBack) {
-        super(player, session.chatPromptManager.lang().component("editor.custom_data.title", "id", session.original.id()), SIZE);
+        super(player, ItemMenus.title(BACKGROUND,
+                session.chatPromptManager.lang().component("editor.custom_data.title", "id", session.original.id())),
+                SIZE);
         this.session = session;
         this.lang = session.chatPromptManager.lang();
         this.onBack = onBack;
-        this.keys = new ArrayList<>(session.customData.keySet());
     }
 
     @Override
     public void build() {
 
+        keys = List.copyOf(session.customData.keySet());
+
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, ItemMenus.filler());
         }
 
         for (int slot = 36; slot < SIZE; slot++) {
-            setItem(slot, new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE)
-                    .setName(Component.text(" ", NamedTextColor.GRAY)).build());
+            setItem(slot, ItemMenus.control());
         }
 
         for (int i = 0; i < keys.size() && i < 36; i++) {
@@ -58,11 +62,11 @@ public class CustomDataEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, ItemMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("editor.custom_data.add"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("editor.common.back")));
+        setItem(BACK_SLOT, ItemMenus.button(ItemBuilder.createCancelButton(lang.raw("editor.common.back"))));
     }
 
     @Override
@@ -75,7 +79,6 @@ public class CustomDataEditorGUI extends InventoryGUI {
 
             if (event.isShiftClick()) {
                 session.customData.remove(keys.get(slot));
-                keys = new ArrayList<>(session.customData.keySet());
                 build();
             }
             return;
@@ -92,19 +95,9 @@ public class CustomDataEditorGUI extends InventoryGUI {
     }
 
     private void promptAdd() {
-        session.chatPromptManager.prompt(player, lang.raw("editor.custom_data.prompt_add"), value -> {
-
-            String[] parts = value.trim().split("\\s+", 2);
-
-            if (parts.length != 2) {
-                lang.send(player, "editor.common.invalid_format");
-                return;
-            }
-
-            session.customData.put(parts[0], parts[1]);
-            keys = new ArrayList<>(session.customData.keySet());
-            build();
-        });
+        session.chatPromptManager.prompt(player, lang.raw("editor.custom_data.prompt_add"), value ->
+                ChatFormats.read(player, lang, value, ChatFormats::data, data -> session.customData.put(data.getKey(),
+                data.getValue())));
     }
 
 }

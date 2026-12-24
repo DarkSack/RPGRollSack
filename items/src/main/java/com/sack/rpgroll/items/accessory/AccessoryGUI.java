@@ -20,14 +20,14 @@ public class AccessoryGUI extends InventoryGUI {
 
     public static final String BACKGROUND = "accesorios";
 
-    private static final int SIZE = 27;
-    private static final int[] SLOT_POSITIONS = { 11, 13, 15 };
+    public static final int SIZE = 27;
+    public static final int[] SLOT_POSITIONS = { 11, 13, 15 };
 
     private final AccessoryService service;
     private final LangManager lang;
 
     public AccessoryGUI(Player player, AccessoryService service, LangManager lang) {
-        super(player, ItemMenus.skin().title(BACKGROUND, lang.component("accessory.title")), SIZE);
+        super(player, ItemMenus.title(BACKGROUND, lang.component("accessory.title")), SIZE);
         this.service = service;
         this.lang = lang;
     }
@@ -43,10 +43,10 @@ public class AccessoryGUI extends InventoryGUI {
 
         for (int i = 0; i < AccessoryService.SLOTS; i++) {
             setItem(SLOT_POSITIONS[i], worn[i] != null ? worn[i]
-                    : new ItemBuilder(Material.LIGHT_GRAY_STAINED_GLASS_PANE)
+                    : ItemMenus.button(new ItemBuilder(Material.LIGHT_GRAY_STAINED_GLASS_PANE)
                             .setName(lang.component("accessory.empty_slot"))
                             .setLore(lang.component("accessory.empty_slot_lore"))
-                            .build());
+                            .build()));
         }
     }
 

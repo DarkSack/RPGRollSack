@@ -1,11 +1,13 @@
 package com.sack.rpgroll.items.gui.editor;
 
+import com.sack.rpgroll.items.gui.ChatFormats;
+import com.sack.rpgroll.items.gui.ItemMenus;
+import com.sack.rpgroll.items.gui.MenuPrompts;
 import com.sack.rpgroll.util.ComponentUtils;
 
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
-import com.sack.rpgroll.items.core.ArmorTrimDef;
 import com.sack.rpgroll.items.gui.ItemMaterialTraits;
 
 import net.kyori.adventure.text.Component;
@@ -14,6 +16,9 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
+import java.util.Locale;
 
 /**
  * Campos que solo tienen sentido para ciertos materiales: color de cuero/
@@ -25,21 +30,24 @@ import org.bukkit.event.inventory.InventoryClickEvent;
  */
 public class MaterialExtrasEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
-    private static final int PREVIEW_SLOT = 4;
+    public static final String BACKGROUND = "extras_material";
+    public static final int SIZE = 27;
+    public static final int PREVIEW_SLOT = 4;
 
-    private static final int COLOR_SLOT = 11;
-    private static final int SKULL_SLOT = 13;
-    private static final int TRIM_SLOT = 15;
+    public static final int COLOR_SLOT = 11;
+    public static final int SKULL_SLOT = 13;
+    public static final int TRIM_SLOT = 15;
 
-    private static final int BACK_SLOT = 22;
+    public static final int BACK_SLOT = 22;
 
     private final EditorSession session;
     private final LangManager lang;
     private final Runnable onBack;
 
     public MaterialExtrasEditorGUI(Player player, EditorSession session, Runnable onBack) {
-        super(player, session.chatPromptManager.lang().component("editor.material_extras.title", "id", session.original.id()), SIZE);
+        super(player, ItemMenus.title(BACKGROUND,
+                session.chatPromptManager.lang().component("editor.material_extras.title", "id",
+                session.original.id())), SIZE);
         this.session = session;
         this.lang = session.chatPromptManager.lang();
         this.onBack = onBack;
@@ -63,36 +71,39 @@ public class MaterialExtrasEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, ItemMenus.filler());
         }
 
         setItem(PREVIEW_SLOT, session.preview());
 
         if (showColor()) {
-            setItem(COLOR_SLOT, new ItemBuilder(Material.LEATHER_CHESTPLATE)
+            setItem(COLOR_SLOT, ItemMenus.drawn(new ItemBuilder(Material.LEATHER_CHESTPLATE)
                     .setName(lang.component("editor.material_extras.color_label"))
                     .setLore(ComponentUtils.parseWithDefault(session.dyeColor == null ? lang.raw("editor.rules.undefined") : session.dyeColor, NamedTextColor.GRAY),
-                            lang.component("editor.material_extras.color_click"))
-                    .build());
+                            lang.component("editor.material_extras.color_click"),
+                            lang.component("editor.common.clear_hint"))
+                    .build(), "color"));
         }
 
         if (showSkull()) {
-            setItem(SKULL_SLOT, new ItemBuilder(Material.PLAYER_HEAD)
+            setItem(SKULL_SLOT, ItemMenus.drawn(new ItemBuilder(Material.PLAYER_HEAD)
                     .setName(lang.component("editor.material_extras.skull_label"))
                     .setLore(ComponentUtils.parseWithDefault(session.skullTexture == null ? lang.raw("editor.rules.undefined")
                                     : lang.raw("editor.material_extras.skull_defined"), NamedTextColor.GRAY),
-                            lang.component("editor.material_extras.skull_click"))
-                    .build());
+                            lang.component("editor.material_extras.skull_click"),
+                            lang.component("editor.common.clear_hint"))
+                    .build(), "cabeza"));
         }
 
         if (showTrim()) {
-            setItem(TRIM_SLOT, new ItemBuilder(Material.IRON_CHESTPLATE)
+            setItem(TRIM_SLOT, ItemMenus.drawn(new ItemBuilder(Material.IRON_CHESTPLATE)
                     .setName(lang.component("editor.material_extras.trim_label"))
                     .setLore(session.trim == null
                             ? ComponentUtils.parseWithDefault(lang.raw("editor.rules.undefined"), NamedTextColor.GRAY)
                             : Component.text(session.trim.material() + " / " + session.trim.pattern(),
-                                    NamedTextColor.GRAY))
-                    .build());
+                                    NamedTextColor.GRAY),
+                            lang.component("editor.common.clear_hint"))
+                    .build(), "adorno"));
         }
 
         if (!showColor() && !showSkull() && !showTrim()) {
@@ -102,7 +113,7 @@ public class MaterialExtrasEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("editor.common.back")));
+        setItem(BACK_SLOT, ItemMenus.button(ItemBuilder.createCancelButton(lang.raw("editor.common.back"))));
     }
 
     @Override
@@ -112,17 +123,17 @@ public class MaterialExtrasEditorGUI extends InventoryGUI {
         int slot = event.getSlot();
 
         if (slot == COLOR_SLOT && showColor()) {
-            promptColor();
+            promptColor(event);
             return;
         }
 
         if (slot == SKULL_SLOT && showSkull()) {
-            promptSkullTexture();
+            promptSkullTexture(event);
             return;
         }
 
         if (slot == TRIM_SLOT && showTrim()) {
-            promptTrim();
+            promptTrim(event);
             return;
         }
 
@@ -131,43 +142,33 @@ public class MaterialExtrasEditorGUI extends InventoryGUI {
         }
     }
 
-    private void reopen() {
-        new MaterialExtrasEditorGUI(player, session, onBack).open();
+    private void promptColor(InventoryClickEvent event) {
+        MenuPrompts.askOrClear(event, session.chatPromptManager, "editor.material_extras.prompt_color",
+                value -> ChatFormats.read(player, lang, value, ChatFormats::color, color -> {
+                    session.dyeColor = color;
+                    build();
+                }));
     }
 
-    private void promptColor() {
-        session.chatPromptManager.prompt(player, lang.raw("editor.material_extras.prompt_color"), value -> {
-            session.dyeColor = value.trim().equalsIgnoreCase("borrar") ? null : value.trim();
-            reopen();
-        });
+    private void promptSkullTexture(InventoryClickEvent event) {
+        MenuPrompts.askOrClear(event, session.chatPromptManager, "editor.material_extras.prompt_skull",
+                value -> ChatFormats.read(player, lang, value, ChatFormats::texture, texture -> {
+                    session.skullTexture = texture;
+                    build();
+                }));
     }
 
-    private void promptSkullTexture() {
-        session.chatPromptManager.prompt(player, lang.raw("editor.material_extras.prompt_skull"), value -> {
-            session.skullTexture = value.trim().equalsIgnoreCase("borrar") ? null : value.trim();
-            reopen();
-        });
+    private void promptTrim(InventoryClickEvent event) {
+        MenuPrompts.askOrClear(event, session.chatPromptManager, "editor.material_extras.prompt_trim",
+                value -> ChatFormats.read(player, lang, value, line -> ChatFormats.trim(line,
+                        id -> isIn(Registry.TRIM_MATERIAL, id), id -> isIn(Registry.TRIM_PATTERN, id)), trim -> {
+                            session.trim = trim;
+                            build();
+                        }));
     }
 
-    private void promptTrim() {
-        session.chatPromptManager.prompt(player, lang.raw("editor.material_extras.prompt_trim"), value -> {
-
-            if (value.trim().equalsIgnoreCase("borrar")) {
-                session.trim = null;
-                reopen();
-                return;
-            }
-
-            String[] parts = value.trim().split("\\s+");
-
-            if (parts.length != 2) {
-                lang.send(player, "editor.common.invalid_format");
-                return;
-            }
-
-            session.trim = new ArmorTrimDef(parts[0].toUpperCase(), parts[1].toUpperCase());
-            reopen();
-        });
+    private static boolean isIn(Registry<?> registry, String id) {
+        NamespacedKey key = NamespacedKey.fromString(id.toLowerCase(Locale.ROOT));
+        return key != null && registry.get(key) != null;
     }
-
 }

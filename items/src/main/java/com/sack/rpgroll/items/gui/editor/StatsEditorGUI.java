@@ -3,6 +3,9 @@ package com.sack.rpgroll.items.gui.editor;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
+import com.sack.rpgroll.items.core.ItemFactory;
+import com.sack.rpgroll.items.gui.ChatFormats;
+import com.sack.rpgroll.items.gui.ItemMenus;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -15,6 +18,9 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.TreeSet;
+import java.util.Map;
+import java.util.Arrays;
 
 /**
  * Editor de stats RPGRoll (virtuales, agregadas por el motor de stats) y
@@ -24,74 +30,93 @@ import java.util.Locale;
  */
 public class StatsEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 54;
+    public static final String BACKGROUND = "estadisticas";
+    public static final int SIZE = 54;
 
     private static final String[] VANILLA_ATTRIBUTES = {
             "MAX_HEALTH", "ATTACK_DAMAGE", "ATTACK_SPEED", "MOVEMENT_SPEED",
             "ARMOR", "ARMOR_TOUGHNESS", "KNOCKBACK_RESISTANCE", "LUCK"
     };
 
-    private static final int ADD_CUSTOM_STAT_SLOT = 27;
-    private static final int ATTRIBUTES_START_SLOT = 36;
-    private static final int ADD_CUSTOM_ATTRIBUTE_SLOT = 44;
-    private static final int BACK_SLOT = 49;
+    public static final int ADD_CUSTOM_STAT_SLOT = 27;
+    public static final int ATTRIBUTES_START_SLOT = 36;
+    public static final int ADD_CUSTOM_ATTRIBUTE_SLOT = 44;
+    /** Los stats que caben en una página. */
+    public static final int PAGE = 27;
+    public static final int PREV_SLOT = 45;
+    public static final int NEXT_SLOT = 53;
+    public static final int BACK_SLOT = 49;
 
     private final EditorSession session;
     private final LangManager lang;
     private final Runnable onBack;
-    private final List<String> statIds;
+    private List<String> statIds = List.of();
+    private int page;
 
     public StatsEditorGUI(Player player, EditorSession session, Runnable onBack) {
-        super(player, session.chatPromptManager.lang().component("editor.stats.title", "id", session.original.id()), SIZE);
+        super(player, ItemMenus.title(BACKGROUND, session.chatPromptManager.lang().component("editor.stats.title",
+                "id", session.original.id())), SIZE);
         this.session = session;
         this.lang = session.chatPromptManager.lang();
         this.onBack = onBack;
-        this.statIds = new ArrayList<>(session.statRegistry.all());
-        this.statIds.sort(String::compareTo);
     }
 
     @Override
     public void build() {
 
+        // Los que registró alguien y los que tenga este ítem, que pueden ser de un módulo que ya no está.
+        TreeSet<String> known = new TreeSet<>(session.statRegistry.all());
+        known.addAll(session.stats.keySet());
+        statIds = List.copyOf(known);
+        page = Math.min(page, (statIds.size() - 1) / PAGE);
+
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, ItemMenus.filler());
         }
 
         // Fila 27-35 separa "stats custom" de "atributos vanilla"; 45-53 es la
         // fila de control (solo Volver acá).
         for (int slot = 27; slot <= 35; slot++) {
-            setItem(slot, new ItemBuilder(Material.ORANGE_STAINED_GLASS_PANE)
-                    .setName(lang.component("editor.stats.vanilla_attributes_label")).build());
+            setItem(slot, ItemMenus.pane(Material.ORANGE_STAINED_GLASS_PANE,
+                    lang.component("editor.stats.vanilla_attributes_label")));
         }
         for (int slot = 45; slot < SIZE; slot++) {
-            setItem(slot, new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE)
-                    .setName(Component.text(" ", NamedTextColor.GRAY)).build());
+            setItem(slot, ItemMenus.control());
         }
 
-        for (int i = 0; i < statIds.size() && i < 27; i++) {
-            setItem(i, statItem(statIds.get(i), session.stats.getOrDefault(statIds.get(i), 0.0)));
+        for (int i = 0; i < PAGE && page * PAGE + i < statIds.size(); i++) {
+            String statId = statIds.get(page * PAGE + i);
+            setItem(i, statItem(statId, session.stats.getOrDefault(statId, 0.0)));
+        }
+        if (page > 0) {
+            setItem(PREV_SLOT, ItemMenus.drawn(new ItemBuilder(Material.ARROW)
+                    .setName(lang.component("gui.browser.prev")).build(), "previous"));
+        }
+        if ((page + 1) * PAGE < statIds.size()) {
+            setItem(NEXT_SLOT, ItemMenus.drawn(new ItemBuilder(Material.ARROW)
+                    .setName(lang.component("gui.browser.next")).build(), "next"));
         }
 
-        setItem(ADD_CUSTOM_STAT_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_CUSTOM_STAT_SLOT, ItemMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("editor.stats.add_custom_stat"))
                 .setLore(lang.component("editor.stats.click_new_chat"))
-                .build());
+                .build()));
 
         for (int i = 0; i < VANILLA_ATTRIBUTES.length; i++) {
 
             String attribute = VANILLA_ATTRIBUTES[i];
             setItem(ATTRIBUTES_START_SLOT + i,
-                    attributeItem(attribute, session.attributeModifiers.getOrDefault(attribute, 0.0)));
+                    attributeItem(attribute, session.attributeModifiers.getOrDefault(key(attribute), 0.0)));
         }
 
-        setItem(ADD_CUSTOM_ATTRIBUTE_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_CUSTOM_ATTRIBUTE_SLOT, ItemMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("editor.stats.add_custom_attribute"))
-                .setLore(lang.component("editor.stats.click_new_chat"))
-                .build());
+                .setLore(otherAttributes())
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("editor.common.back")));
+        setItem(BACK_SLOT, ItemMenus.button(ItemBuilder.createCancelButton(lang.raw("editor.common.back"))));
     }
 
     private org.bukkit.inventory.ItemStack statItem(String statId, double value) {
@@ -145,8 +170,10 @@ public class StatsEditorGUI extends InventoryGUI {
         event.setCancelled(true);
         int slot = event.getSlot();
 
-        if (slot < statIds.size() && slot < 27) {
-            adjustStat(statIds.get(slot), event.getClick());
+        if (slot < PAGE) {
+            if (page * PAGE + slot < statIds.size()) {
+                adjustStat(statIds.get(page * PAGE + slot), event.getClick());
+            }
             return;
         }
 
@@ -165,6 +192,16 @@ public class StatsEditorGUI extends InventoryGUI {
             return;
         }
 
+        if (slot == PREV_SLOT && page > 0) {
+            page--;
+            build();
+            return;
+        }
+        if (slot == NEXT_SLOT && (page + 1) * PAGE < statIds.size()) {
+            page++;
+            build();
+            return;
+        }
         if (slot == BACK_SLOT) {
             onBack.run();
         }
@@ -177,14 +214,7 @@ public class StatsEditorGUI extends InventoryGUI {
             return;
         }
 
-        double updated = session.stats.getOrDefault(statId, 0.0) + delta;
-
-        if (updated == 0) {
-            session.stats.remove(statId);
-        } else {
-            session.stats.put(statId, updated);
-        }
-
+        set(session.stats, statId, ChatFormats.step(session.stats.getOrDefault(statId, 0.0), delta));
         build();
     }
 
@@ -195,67 +225,55 @@ public class StatsEditorGUI extends InventoryGUI {
             return;
         }
 
-        double updated = session.attributeModifiers.getOrDefault(attribute, 0.0) + delta;
-
-        if (updated == 0) {
-            session.attributeModifiers.remove(attribute);
-        } else {
-            session.attributeModifiers.put(attribute, updated);
-        }
-
+        String key = key(attribute);
+        set(session.attributeModifiers, key,
+                ChatFormats.step(session.attributeModifiers.getOrDefault(key, 0.0), delta));
         build();
     }
 
     private void promptCustomStat() {
-        session.chatPromptManager.prompt(player, lang.raw("editor.stats.prompt_custom_stat"), value -> {
-
-            String[] parts = value.trim().split("\\s+");
-
-            if (parts.length != 2) {
-                lang.send(player, "editor.common.invalid_format");
-                return;
-            }
-
-            try {
-                String statId = parts[0].toLowerCase(Locale.ROOT);
-                session.stats.put(statId, Double.parseDouble(parts[1]));
-                session.statRegistry.register(statId);
-            } catch (NumberFormatException e) {
-                lang.send(player, "editor.stats.invalid_value");
-                return;
-            }
-
-            reopen();
-        });
+        session.chatPromptManager.prompt(player, lang.raw("editor.stats.prompt_custom_stat"),
+                value -> ChatFormats.read(player, lang, value, ChatFormats::stat, stat -> {
+                    set(session.stats, stat.getKey(), stat.getValue());
+                    session.statRegistry.register(stat.getKey());
+                }));
     }
 
     private void promptCustomAttribute() {
-        session.chatPromptManager.prompt(player, lang.raw("editor.stats.prompt_custom_attribute"), value -> {
+        session.chatPromptManager.prompt(player, lang.raw("editor.stats.prompt_custom_attribute"),
+                value -> ChatFormats.read(player, lang, value, line -> {
+                    Map.Entry<String, Double> attribute = ChatFormats.stat(line);
+                    if (!ItemFactory.isAttribute(attribute.getKey())) {
+                        throw new IllegalArgumentException(line);
+                    }
+                    return attribute;
+                }, attribute -> set(session.attributeModifiers, attribute.getKey(), attribute.getValue())));
+    }
 
-            String[] parts = value.trim().split("\\s+");
+    /** Un 0 lo quita. */
+    private static void set(Map<String, Double> values, String key, double value) {
+        if (value == 0) {
+            values.remove(key);
+        } else {
+            values.put(key, value);
+        }
+    }
 
-            if (parts.length != 2) {
-                lang.send(player, "editor.common.invalid_format");
-                return;
+    /** Como los lee el parser: en mayúsculas no encontraba los del archivo y los guardaba dos veces. */
+    private static String key(String attribute) {
+        return attribute.toLowerCase(Locale.ROOT);
+    }
+
+    /** Los atributos del ítem que no tienen casilla propia. */
+    private List<Component> otherAttributes() {
+        List<Component> lore = new ArrayList<>();
+        lore.add(lang.component("editor.stats.click_new_chat"));
+        List<String> shown = Arrays.stream(VANILLA_ATTRIBUTES).map(StatsEditorGUI::key).toList();
+        session.attributeModifiers.forEach((key, value) -> {
+            if (!shown.contains(key)) {
+                lore.add(Component.text(formatName(key) + ": " + formatNumber(value), NamedTextColor.AQUA));
             }
-
-            try {
-                session.attributeModifiers.put(parts[0].toUpperCase(Locale.ROOT),
-                        Double.parseDouble(parts[1]));
-            } catch (NumberFormatException e) {
-                lang.send(player, "editor.stats.invalid_value");
-                return;
-            }
-
-            build();
         });
+        return lore;
     }
-
-    private void reopen() {
-        this.statIds.clear();
-        this.statIds.addAll(session.statRegistry.all());
-        this.statIds.sort(String::compareTo);
-        open();
-    }
-
 }
