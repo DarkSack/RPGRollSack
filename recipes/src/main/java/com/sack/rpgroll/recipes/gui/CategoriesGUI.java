@@ -17,7 +17,7 @@ import java.util.Map;
 /** Portada del recetario: un botón por tipo, con cuántos objetos tiene cada uno. */
 final class CategoriesGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/recetario_categorias): buscar (31) y cerrar (35) van dibujados; plugins (23) lleva hueco. */
+    /** Fondo dibujado ({@code menus/recetario_categorias}): buscar (31) y cerrar (35) van dibujados; plugins (23) lleva hueco. */
     static final String BACKGROUND = "recetario_categorias";
 
     private static final Map<Integer, Category> SLOTS = Map.ofEntries(

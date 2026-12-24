@@ -1,12 +1,12 @@
 name: RPGRoll-Recipes
-version: 1.1.9
+version: 1.1.10
 main: com.sack.rpgroll.recipes.RecipesPlugin
 api-version: "26.1.1"
 author: Sack
 description: Visor de recetas al estilo JEI — lee todas las recetas del servidor (vanilla y de cualquier plugin), la fermentación y las estaciones propias de RPGRoll, y las enseña en un menú con buscador, "cómo se hace" y "para qué sirve".
 depend: [RPGRoll-Lib]
 # Solo orden de carga: sus recetas y sus RecipeSource ya existen al montar el índice.
-softdepend: [RPGRoll, RPGRoll-Crafting, RPGRoll-Items, RPGRoll-Furniture, RPGRoll-Extras]
+softdepend: [RPGRoll, RPGRoll-Crafting, RPGRoll-Items, RPGRoll-Furniture, RPGRoll-Extras, SackResourcePack]
 
 commands:
   recetas:

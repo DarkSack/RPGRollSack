@@ -25,7 +25,7 @@ import java.util.List;
  */
 final class CatalogGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/recetario_catalogo): cerrar (52) va dibujado; los demás botones de abajo llevan hueco. */
+    /** Fondo dibujado ({@code menus/recetario_catalogo}): cerrar (52) va dibujado; los demás botones de abajo llevan hueco. */
     static final String BACKGROUND = "recetario_catalogo";
 
     private static final int PAGE = 45;

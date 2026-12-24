@@ -27,7 +27,7 @@ import java.util.Map;
  */
 final class RecipeGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/recetario_receta): volver (45) y cerrar (53) van dibujados; la rejilla y las salidas son huecos. */
+    /** Fondo dibujado ({@code menus/recetario_receta}): volver (45) y cerrar (53) van dibujados; la rejilla y las salidas son huecos. */
     static final String BACKGROUND = "recetario_receta";
 
     private static final int[] GRID = {10, 11, 12, 19, 20, 21, 28, 29, 30};
