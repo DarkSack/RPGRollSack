@@ -98,6 +98,7 @@ class PartsServiceTest {
         doAnswer(call -> {
             EntityDamageByEntityEvent passed = event(boss.entity, current, DamageCause.ENTITY_ATTACK,
                     call.getArgument(0));
+            passed.setDamage(passed.getDamage() * others);
             service.onDamage(passed);
             if (!passed.isCancelled()) {
                 service.onArmor(passed);
@@ -133,6 +134,8 @@ class PartsServiceTest {
     private Entity current;
     private boolean cancelled;
     private double amount;
+    /** Lo que multiplica otro plugin que escuche antes, como el crítico de RPGRoll. */
+    private double others = 1;
 
     private EntityDamageByEntityEvent event(LivingEntity victim, Entity by, DamageCause cause, double damage) {
         EntityDamageByEntityEvent event = mock(EntityDamageByEntityEvent.class);
@@ -196,6 +199,15 @@ class PartsServiceTest {
         service.run();
         assertTrue(hit(parts.get(2), ana, 10), "la parte no lo recibe");
         assertEquals(List.of("jefe 7.0"), log);
+    }
+
+    /** El crítico ya se tiró en la parte: no se vuelve a tirar en el jefe. */
+    @Test
+    void whatOtherPluginsAddCountsOnce() {
+        service.run();
+        others = 1.5;
+        hit(parts.get(2), ana, 15);
+        assertEquals(List.of("jefe 10.5"), log);
     }
 
     @Test

@@ -14,23 +14,30 @@ class ModeledHitTest {
 
     @Test
     void aChargedSwordHitsInFull() {
-        assertEquals(6, ModeledHitListener.damage(vanilla(6, 0, 0.12), 6, 0.12, 1), 1e-9);
+        assertEquals(6, ModeledHitListener.damage(vanilla(6, 0, 0.12), vanilla(6, 0, 0.12), 6, 0.12, 1), 1e-9);
     }
 
     @Test
     void sharpnessComesBackToo() {
-        assertEquals(9, ModeledHitListener.damage(vanilla(6, 3, 0.12), 6, 0.12, 1), 1e-9);
+        assertEquals(9, ModeledHitListener.damage(vanilla(6, 3, 0.12), vanilla(6, 3, 0.12), 6, 0.12, 1), 1e-9);
     }
 
     @Test
     void aHastyClickStaysWeak() {
-        assertEquals(vanilla(6, 3, 0.5), ModeledHitListener.damage(vanilla(6, 3, 0.12), 6, 0.12, 0.5), 1e-9);
+        assertEquals(vanilla(6, 3, 0.5), ModeledHitListener.damage(vanilla(6, 3, 0.12), vanilla(6, 3, 0.12), 6, 0.12, 0.5), 1e-9);
     }
 
     /** Un golpe que otro plugin ha dejado por debajo de lo que da el arma no gana encantamientos negativos. */
     @Test
     void neverBelowTheWeapon() {
-        assertEquals(6, ModeledHitListener.damage(0.5, 6, 0.12, 1), 1e-9);
+        assertEquals(6, ModeledHitListener.damage(0.5, 0.5, 6, 0.12, 1), 1e-9);
+    }
+
+    /** El crítico de RPGRoll llega ya puesto: multiplica el golpe entero, no se toma por encantamiento. */
+    @Test
+    void aCriticalStaysACritical() {
+        double base = vanilla(7, 3, 0.08);
+        assertEquals(15, ModeledHitListener.damage(base, base * 1.5, 7, 0.08, 1), 1e-9);
     }
 
 }

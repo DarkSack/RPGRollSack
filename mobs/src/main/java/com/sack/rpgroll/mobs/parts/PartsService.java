@@ -113,6 +113,7 @@ public final class PartsService implements Runnable, Listener {
     private final Map<UUID, Body> owners = new HashMap<>();
     /** Está pasando a la criatura el golpe de una parte. */
     private boolean passing;
+    private double passed;
 
     /** @param later para el tick siguiente */
     public PartsService(Supplier<? extends Collection<ActiveMobState>> states, Function<UUID, Entity> entities,
@@ -288,7 +289,10 @@ public final class PartsService implements Runnable, Listener {
         Body whole = bodies.get(event.getEntity().getUniqueId());
         if (whole != null) {
             // Un barrido que ya ha contado en una parte no vuelve a contar en ella.
-            if (!passing && event instanceof EntityDamageByEntityEvent by && !first(whole, by)) {
+            if (passing) {
+                // Quien escuchara antes (el crítico de RPGRoll) ya lo multiplicó en la parte.
+                event.setDamage(passed);
+            } else if (event instanceof EntityDamageByEntityEvent by && !first(whole, by)) {
                 event.setCancelled(true);
             }
             return;
@@ -317,6 +321,7 @@ public final class PartsService implements Runnable, Listener {
         // Dos que pegan a la vez en dos partes cuentan los dos.
         owner.setNoDamageTicks(0);
         passing = true;
+        passed = damage;
         try {
             owner.damage(damage, event.getDamageSource());
         } finally {

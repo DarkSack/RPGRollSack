@@ -11,6 +11,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import org.bukkit.event.entity.EntityDamageEvent.DamageModifier;
 import org.bukkit.event.player.PlayerAnimationEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
@@ -53,15 +54,20 @@ public final class ModeledHitListener implements Listener {
         Swing swing = swings.remove(player.getUniqueId());
         double now = player.getAttackCooldown();
         if (swing != null && swing.charge() > now && Bukkit.getCurrentTick() - swing.tick() <= MAX_DELAY_TICKS) {
-            event.setDamage(damage(event.getDamage(), player.getAttribute(Attribute.ATTACK_DAMAGE).getValue(), now,
+            event.setDamage(damage(event.getOriginalDamage(DamageModifier.BASE), event.getDamage(), player.getAttribute(Attribute.ATTACK_DAMAGE).getValue(), now,
                     swing.charge()));
         }
     }
 
-    /** El mismo golpe con otra carga: el arma va con su cuadrado y los encantamientos en proporción. */
-    static double damage(double dealt, double weapon, double charge, double wanted) {
-        double enchant = Math.max(0, dealt - weapon * share(charge)) / Math.max(0.01, charge);
-        return weapon * share(wanted) + enchant * wanted;
+    /**
+     * El mismo golpe con otra carga: el arma va con su cuadrado y los encantamientos en proporción.
+     *
+     * @param base  el golpe del juego
+     * @param dealt el mismo, con lo que ya le haya hecho otro plugin (un crítico): se conserva en proporción
+     */
+    static double damage(double base, double dealt, double weapon, double charge, double wanted) {
+        double enchant = Math.max(0, base - weapon * share(charge)) / Math.max(0.01, charge);
+        return (weapon * share(wanted) + enchant * wanted) * (base > 0 ? dealt / base : 1);
     }
 
     private static double share(double charge) {
