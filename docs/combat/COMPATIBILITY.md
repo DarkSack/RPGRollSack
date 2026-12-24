@@ -41,7 +41,7 @@ Lib, Items y Combat se publican juntos.
 |---|---|---|
 | WorldGuard | Cancela el golpe vanilla, así que protege igual | Probado con la 7.0.18 (2026-12-23): `pvp` y `damage-animals` paran combo, técnica, chakram y flecha, sin empujón, estados ni maestría |
 | GriefPrevention | Lo mismo que WorldGuard | Sin probar |
-| FreeMinecraftModels | Esconde la criatura tras su modelo: se le pregunta si lo lleva para poder golpearla. **Hasta la 1.0.0 ningún arma de Combat les hacía daño** | Probado con la 2.12.3 y un jefe de Mobs (2026-12-24) |
+| FreeMinecraftModels | Esconde la criatura tras su modelo: se le pregunta si lo lleva para poder golpearla. Además vuelve a buscar el objetivo con la mirada y anula el golpe que no le cuadra: Combat le dice que el suyo ya vale (`applyDamage`). **Hasta la 1.0.0 ningún arma de Combat les hacía daño, y en la 1.0.1 fallaban los golpes en salto y parte de los de área** | Probado con la 2.12.3 y jefes de Mobs: suelo, salto y dos a la vez (2026-12-24) |
 | MythicMobs | Sus criaturas son entidades normales | Sin probar |
 | Citizens | Los NPC se golpean sin mirar PvP ni aliados | Sin probar |
 | GrimAC | Los golpes los da el servidor, sin paquetes de alcance. El impulso de algunos ataques y la esquiva usan la velocidad normal de Bukkit | Probado con la 2.3.74 y su configuración de fábrica (2026-12-23): ningún aviso por Combat, con bots en 26.1.2 y con un cliente en 26.3 |

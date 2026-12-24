@@ -1,5 +1,5 @@
 name: RPGRoll-Combat
-version: 1.0.1
+version: 1.0.2
 main: com.sack.rpgroll.combat.CombatPlugin
 api-version: "26.1.1"
 author: Sack

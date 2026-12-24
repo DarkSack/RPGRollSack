@@ -810,7 +810,7 @@ public final class CombatEngine {
         currentAttack = attack;
         try {
             MeleeHit.during(player, target, DamagePipeline.scale(input, settings.rules()), strike.isExtraTarget(),
-                    () -> player.attack(target));
+                    () -> ModelsBridge.attack(player, target));
         } finally {
             current = null;
             currentAttack = null;
