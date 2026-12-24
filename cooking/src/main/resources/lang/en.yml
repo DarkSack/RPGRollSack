@@ -266,12 +266,12 @@ command:
 
 enum:
   Nutrient:
-    PROTEIN: "protein"
-    CARBS: "carbs"
-    FAT: "fat"
-    FRUIT: "fruit"
-    VEGETABLE: "vegetables"
-    HYDRATION: "hydration"
+    PROTEIN: "Protein"
+    CARBS: "Carbs"
+    FAT: "Fat"
+    FRUIT: "Fruit"
+    VEGETABLE: "Vegetables"
+    HYDRATION: "Hydration"
   Heat:
     NONE: "none"
     LOW: "low"

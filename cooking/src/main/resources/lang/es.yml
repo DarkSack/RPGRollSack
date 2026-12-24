@@ -266,12 +266,12 @@ command:
 
 enum:
   Nutrient:
-    PROTEIN: "proteína"
-    CARBS: "hidratos"
-    FAT: "grasa"
-    FRUIT: "fruta"
-    VEGETABLE: "verdura"
-    HYDRATION: "hidratación"
+    PROTEIN: "Proteína"
+    CARBS: "Hidratos"
+    FAT: "Grasa"
+    FRUIT: "Fruta"
+    VEGETABLE: "Verdura"
+    HYDRATION: "Hidratación"
   Heat:
     NONE: "ninguno"
     LOW: "bajo"
