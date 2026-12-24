@@ -28,6 +28,9 @@ public interface WorkMachine extends DeviceType {
     /** Si tiene algún depósito que se vea: solo entonces sirven sus ranuras de cubo. */
     default boolean wet() { return tanks().stream().anyMatch(k -> k.capacity() > 0); }
 
+    /** Si sus depósitos de entrada son para experiencia: en su menú, un jugador mete y saca la suya. */
+    default boolean experience() { return false; }
+
     /**
      * Las entradas y salidas que su archivo ya no tiene: lo que haya en ellas no se ve ni se procesa, pero sigue en la
      * base y vuelve si el tamaño vuelve.

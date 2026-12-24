@@ -145,7 +145,7 @@ public final class DeviceMenu extends InventoryGUI implements DeviceGui {
     /** El depósito del generador de lava; un dispositivo con más de uno tiene su propio menú. */
     private void tank() {
         if (device.fluids.size() > 0) {
-            setItem(view + 6, fluids.tank(device.fluids, 0));
+            setItem(view + 6, fluids.tank(device, 0));
         }
     }
 

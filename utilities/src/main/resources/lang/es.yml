@@ -118,6 +118,7 @@ menu:
     empty: "Vacío"
     unknown: "?"
     hint: "&7Clic con un cubo en el cursor para llenar o vaciar."
+    xp_hint: "&7Clic izquierdo: meter un nivel. Derecho: sacar uno. Con Mayús, todo."
   faces:
     title: "Caras de la máquina"
     face: "&e{face}: &f{mode}"

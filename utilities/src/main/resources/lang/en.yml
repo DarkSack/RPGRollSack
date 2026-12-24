@@ -118,6 +118,7 @@ menu:
     empty: "Empty"
     unknown: "?"
     hint: "&7Click with a bucket on the cursor to fill or empty it."
+    xp_hint: "&7Left click: put in one level. Right click: take one out. With Shift, all of it."
   faces:
     title: "Machine sides"
     face: "&e{face}: &f{mode}"

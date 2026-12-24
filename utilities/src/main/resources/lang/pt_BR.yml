@@ -118,6 +118,7 @@ menu:
     empty: "Vazio"
     unknown: "?"
     hint: "&7Clique com um balde no cursor para encher ou esvaziar."
+    xp_hint: "&7Clique esquerdo: colocar um nível. Direito: tirar um. Com Shift, tudo."
   faces:
     title: "Faces da máquina"
     face: "&e{face}: &f{mode}"

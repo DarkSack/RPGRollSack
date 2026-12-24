@@ -97,7 +97,7 @@ public final class FluidDeviceMenu extends InventoryGUI implements DeviceGui {
     private void repaint() {
         setItem(BUCKET_IN, device.inventory.get(OneTankType.BUCKET_IN));
         setItem(BUCKET_OUT, device.inventory.get(OneTankType.BUCKET_OUT));
-        setItem(TANK, fluids.tank(device.fluids, 0));
+        setItem(TANK, fluids.tank(device, 0));
         setItem(STATE, DeviceMenu.stateItem(lang, device));
         setItem(INFO, DeviceMenu.infoItem(lang, device));
     }

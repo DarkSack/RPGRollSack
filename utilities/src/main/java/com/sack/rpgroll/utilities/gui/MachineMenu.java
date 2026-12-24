@@ -143,7 +143,7 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
         }
         for (int i = 0; i < TANKS.length; i++) {
             if (device.fluids.capacity(i) > 0) {
-                setItem(TANKS[i], fluids.tank(device.fluids, i));
+                setItem(TANKS[i], fluids.tank(device, i));
             }
         }
         setItem(PROGRESS, progressItem());
@@ -199,14 +199,14 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
             }
             return;
         }
-        if (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT) { // isLeftClick incluye el doble clic
-            return;
-        }
         int tank = tank(raw);
         if (tank >= 0) {
             if (fluids.click(event, player, device, tank)) {
                 repaint();
             }
+            return;
+        }
+        if (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT) { // isLeftClick incluye el doble clic
             return;
         }
         if (raw == PROGRESS) {

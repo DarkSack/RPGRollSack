@@ -429,7 +429,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             getLogger().log(Level.WARNING, "No se pudo leer fluids.yml; los fluidos no cambian.", e);
             return Optional.empty();
         }
-        return Optional.of(FluidsConfig.load(y, Material::isItem, Material::isBlock));
+        YamlConfiguration stock = YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(getResource("fluids.yml"),
+                java.nio.charset.StandardCharsets.UTF_8));
+        return Optional.of(FluidsConfig.load(y, stock, Material::isItem, Material::isBlock));
     }
 
     private static DegradeLevel.Thresholds thresholds(YamlConfiguration perf) {
