@@ -10,6 +10,7 @@ import com.sack.rpgroll.combat.engine.TargetPicker.Candidate;
 import com.sack.rpgroll.combat.integration.Allies;
 import com.sack.rpgroll.combat.integration.HitEffects;
 import com.sack.rpgroll.combat.integration.MagicBridge;
+import com.sack.rpgroll.combat.integration.ModelsBridge;
 import com.sack.rpgroll.combat.mastery.Bonus;
 import com.sack.rpgroll.combat.mastery.MasteryService;
 import com.sack.rpgroll.combat.model.AttackDef;
@@ -66,6 +67,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * Lleva los ataques de todos los jugadores: recibe los clics, cuenta los ticks y da los golpes. Cada golpe es el
@@ -873,7 +875,7 @@ public final class CombatEngine {
 
         // El dragón se golpea por partes y lo lleva vanilla; los soportes de armadura son decoración.
         if (living == player || living.isDead() || living instanceof ArmorStand
-                || living instanceof ComplexLivingEntity || !player.canSee(living)
+                || living instanceof ComplexLivingEntity || hidden(player, living, ModelsBridge::hasModel)
                 || living.getVehicle() == player || player.getVehicle() == living) {
             return false;
         }
@@ -890,6 +892,11 @@ public final class CombatEngine {
                     && canFight(player, other);
         }
         return true;
+    }
+
+    /** Una criatura con modelo está escondida para todos y se golpea igual; un jugador invisible, nunca. */
+    static boolean hidden(Player player, LivingEntity living, Predicate<LivingEntity> hasModel) {
+        return !player.canSee(living) && (living instanceof Player || !hasModel.test(living));
     }
 
     private boolean canFight(Player player, Player other) {

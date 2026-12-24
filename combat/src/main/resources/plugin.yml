@@ -1,11 +1,11 @@
 name: RPGRoll-Combat
-version: 1.0.0
+version: 1.0.1
 main: com.sack.rpgroll.combat.CombatPlugin
 api-version: "26.1.1"
 author: Sack
 description: Combate RPG con combos por familia de arma, sin mods en el cliente
 depend: [RPGRoll-Lib]
-softdepend: [SackResourcePack, RPGRoll-Items, RPGRoll-Extras, RPGRoll-Effects, RPGRoll-Guilds, RPGRoll-Magic, PlaceholderAPI]
+softdepend: [SackResourcePack, RPGRoll-Items, RPGRoll-Extras, RPGRoll-Effects, RPGRoll-Guilds, RPGRoll-Magic, FreeMinecraftModels, PlaceholderAPI]
 
 permissions:
   rpgcombat.use:
