@@ -8,6 +8,8 @@ common:
   "no": "no"
   previous_page: "&e« Previous"
   next_page: "&eNext »"
+  clear_hint: "&7Right-click: clear"
+  invalid_value: "&cNot valid: {value}"
 
 prompt:
   footer: "&7Type it in chat, or '{keyword}' to cancel."
@@ -213,6 +215,7 @@ guild:
       customization: "Customization"
       disband_leave: "Leave / Disband guild"
     disband_is_leader: "&cYou're the leader — transfer leadership or kick everyone else before disbanding, or use /guild disband to force it."
+    confirm: "&7Shift + click to confirm"
   members:
     title: "Members: {name}"
     lore:
@@ -278,6 +281,7 @@ guild:
     radius_out_of_range: "&cThe radius must be between {min} and {max}."
     world_not_allowed: "&cTerritories cannot be claimed in this world."
     overlaps: "&cThat territory overlaps with one already claimed."
+    name_taken: "&cThe territory needs a name the guild is not using yet."
     claimed: "&a✔ Territory '{name}' claimed."
     protected: "&cThis territory is protected by a guild."
     no_pvp: "&cYou can't attack players in this territory."
@@ -319,7 +323,7 @@ guild:
     no_permission_add: "&cYou don't have permission to schedule events."
     prompt_new_event: "&eType: name;type;minutes-from-now;description (e.g. Tournament;tournament;60;Weekly tournament)"
     invalid_format: "&cInvalid format."
-    minutes_not_a_number: "&cThe minutes must be a number."
+    minutes_not_a_number: "&cThe minutes must be a number between 1 and 527040 (one year)."
     event_reminder: "&6📅 Guild event: &e{name} &7— {description}"
   achievements:
     title: "Achievements: {name}"

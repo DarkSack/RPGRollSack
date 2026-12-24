@@ -23,27 +23,27 @@ import java.util.UUID;
 
 public class GuildCalendarGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/gremio_calendario): volver (44) va dibujado; añadir (40) lleva hueco. */
     public static final String BACKGROUND = "gremio_calendario";
 
-    private static final int SIZE = 45;
-    private static final int ADD_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    public static final int SIZE = 45;
+    private static final long MAX_MINUTES = 366L * 24 * 60;
+    public static final int ADD_SLOT = 40;
+    public static final int BACK_SLOT = 44;
 
     private final Guild guild;
     private final GuildManager guildManager;
     private final ChatPromptManager chatPromptManager;
     private final Runnable onBack;
-    private final List<GuildEvent> events;
+    private List<GuildEvent> events = List.of();
 
     public GuildCalendarGUI(Player player, Guild guild, GuildManager guildManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, GuildMenus.skin().title(BACKGROUND, chatPromptManager.lang().component("guild.calendar.title", "name", guild.name())), SIZE);
+        super(player, GuildMenus.title(BACKGROUND, chatPromptManager.lang().component("guild.calendar.title", "name",
+                guild.name())), SIZE);
         this.guild = guild;
         this.guildManager = guildManager;
         this.chatPromptManager = chatPromptManager;
         this.onBack = onBack;
-        this.events = guild.calendar();
     }
 
     private com.sack.rpgroll.common.lang.LangManager lang() {
@@ -52,6 +52,8 @@ public class GuildCalendarGUI extends InventoryGUI {
 
     @Override
     public void build() {
+
+        events = guild.calendar();
 
         clear();
 
@@ -74,17 +76,22 @@ public class GuildCalendarGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, GuildMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(ComponentUtils.parseWithDefault(lang().raw("guild.calendar.button.add"), NamedTextColor.GREEN))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, GuildMenus.skin().button(ItemBuilder.createCancelButton(lang().raw("common.back"))));
+        setItem(BACK_SLOT, GuildMenus.button(ItemBuilder.createCancelButton(lang().raw("common.back"))));
     }
 
     @Override
     public void handleClick(InventoryClickEvent event) {
 
         event.setCancelled(true);
+
+        if (GuildMenus.leftGuild(player, guild)) {
+            return;
+        }
+
         int slot = event.getSlot();
 
         boolean canManage = guild.roleOf(player.getUniqueId()).canManageSettings();
@@ -100,7 +107,7 @@ public class GuildCalendarGUI extends InventoryGUI {
 
                 guild.removeCalendarEvent(events.get(slot).id());
                 guildManager.save(guild);
-                reopen();
+                build();
             }
             return;
         }
@@ -124,20 +131,25 @@ public class GuildCalendarGUI extends InventoryGUI {
     private void promptNewEvent() {
         chatPromptManager.promptKey(player, "guild.calendar.prompt_new_event", value -> {
 
+                    if (!GuildMenus.canManage(player, guild)) {
+                        return;
+                    }
+
                     String[] parts = value.split(";", 4);
 
                     if (parts.length < 4) {
                         lang().send(player, "guild.calendar.invalid_format");
-                        reopen();
                         return;
                     }
 
                     long minutes;
                     try {
                         minutes = Long.parseLong(parts[2].trim());
+                        if (minutes < 1 || minutes > MAX_MINUTES) {
+                            throw new NumberFormatException(parts[2]); // con uno enorme, la fecha se desbordaba
+                        }
                     } catch (NumberFormatException e) {
                         lang().send(player, "guild.calendar.minutes_not_a_number");
-                        reopen();
                         return;
                     }
 
@@ -147,12 +159,7 @@ public class GuildCalendarGUI extends InventoryGUI {
 
                     guild.addCalendarEvent(guildEvent);
                     guildManager.save(guild);
-                    reopen();
                 });
-    }
-
-    private void reopen() {
-        new GuildCalendarGUI(player, guild, guildManager, chatPromptManager, onBack).open();
     }
 
 }

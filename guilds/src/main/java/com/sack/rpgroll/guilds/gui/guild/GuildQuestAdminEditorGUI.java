@@ -1,5 +1,7 @@
 package com.sack.rpgroll.guilds.gui.guild;
 
+import com.sack.rpgroll.guilds.gui.GuildMenus;
+import com.sack.rpgroll.guilds.gui.MenuPrompts;
 import com.sack.rpgroll.util.ComponentUtils;
 
 import com.sack.rpgroll.gui.InventoryGUI;
@@ -9,7 +11,6 @@ import com.sack.rpgroll.guilds.guild.quest.GuildQuestDefinition;
 import com.sack.rpgroll.guilds.guild.quest.GuildQuestManager;
 import com.sack.rpgroll.guilds.guild.quest.GuildQuestType;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
@@ -20,16 +21,17 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 /** Editor administrativo de una {@link GuildQuestDefinition} — distinto de GuildQuestsGUI (que es para que un miembro la inicie). */
 public class GuildQuestAdminEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
-    private static final int NAME_SLOT = 9;
-    private static final int TYPE_SLOT = 10;
-    private static final int TARGET_REF_SLOT = 11;
-    private static final int TARGET_AMOUNT_SLOT = 12;
-    private static final int REWARD_MONEY_SLOT = 13;
-    private static final int REWARD_XP_SLOT = 14;
-    private static final int MIN_LEVEL_SLOT = 15;
-    private static final int DESCRIPTION_SLOT = 16;
-    private static final int BACK_SLOT = 26;
+    public static final String BACKGROUND = "quest_editor";
+    public static final int SIZE = 27;
+    public static final int NAME_SLOT = 9;
+    public static final int TYPE_SLOT = 10;
+    public static final int TARGET_REF_SLOT = 11;
+    public static final int TARGET_AMOUNT_SLOT = 12;
+    public static final int REWARD_MONEY_SLOT = 13;
+    public static final int REWARD_XP_SLOT = 14;
+    public static final int MIN_LEVEL_SLOT = 15;
+    public static final int DESCRIPTION_SLOT = 16;
+    public static final int BACK_SLOT = 26;
 
     private final GuildQuestManager questManager;
     private final ChatPromptManager chatPromptManager;
@@ -38,8 +40,9 @@ public class GuildQuestAdminEditorGUI extends InventoryGUI {
 
     public GuildQuestAdminEditorGUI(Player player, GuildQuestDefinition definition, GuildQuestManager questManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("guildadmin.quest.editor.title", "id",
-                definition.id()), NamedTextColor.GOLD), SIZE);
+        super(player, GuildMenus.title(BACKGROUND,
+                ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("guildadmin.quest.editor.title", "id",
+                definition.id()), NamedTextColor.GOLD)), SIZE);
         this.current = definition;
         this.questManager = questManager;
         this.chatPromptManager = chatPromptManager;
@@ -62,58 +65,60 @@ public class GuildQuestAdminEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, GuildMenus.filler());
         }
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(NAME_SLOT, GuildMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(lang().component("guildadmin.quest.name_label", "name", current.displayName()))
                 .setLore(ComponentUtils.parseWithDefault(lang().raw("guildadmin.quest.lore.click_to_type_new"), NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(TYPE_SLOT, new ItemBuilder(Material.COMPASS)
+        setItem(TYPE_SLOT, GuildMenus.button(new ItemBuilder(Material.COMPASS)
                 .setName(ComponentUtils.parseWithDefault(lang().raw("guildadmin.quest.type_label", "type", current.type()), NamedTextColor.YELLOW))
                 .setLore(ComponentUtils.parseWithDefault(lang().raw("guildadmin.quest.lore.click_next"), NamedTextColor.GRAY),
                         ComponentUtils.parseWithDefault(lang().raw("guildadmin.quest.lore.win_war_note"), NamedTextColor.DARK_GRAY))
-                .build());
+                .build()));
 
-        setItem(TARGET_REF_SLOT, new ItemBuilder(Material.PAPER)
+        setItem(TARGET_REF_SLOT, GuildMenus.button(new ItemBuilder(Material.PAPER)
                 .setName(ComponentUtils.parseWithDefault(lang().raw("guildadmin.quest.reference_label", "reference",
                         current.targetReference() == null ? lang().raw("guildadmin.quest.reference_none")
                                 : current.targetReference()), NamedTextColor.YELLOW))
                 .setLore(ComponentUtils.parseWithDefault(lang().raw("guildadmin.quest.lore.reference_example"), NamedTextColor.GRAY),
-                        ComponentUtils.parseWithDefault(lang().raw("guildadmin.quest.lore.click_to_type_new"), NamedTextColor.GRAY))
-                .build());
+                        ComponentUtils.parseWithDefault(lang().raw("guildadmin.quest.lore.click_to_type_new"),
+                                NamedTextColor.GRAY),
+                        lang().component("common.clear_hint"))
+                .build()));
 
-        setItem(TARGET_AMOUNT_SLOT, new ItemBuilder(Material.TARGET)
+        setItem(TARGET_AMOUNT_SLOT, GuildMenus.button(new ItemBuilder(Material.TARGET)
                 .setName(ComponentUtils.parseWithDefault(lang().raw("guildadmin.quest.target_amount_label", "amount",
                         current.targetAmount()), NamedTextColor.YELLOW))
                 .setLore(ComponentUtils.parseWithDefault(lang().raw("guildadmin.quest.lore.click_increments"), NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(REWARD_MONEY_SLOT, new ItemBuilder(Material.GOLD_INGOT)
+        setItem(REWARD_MONEY_SLOT, GuildMenus.button(new ItemBuilder(Material.GOLD_INGOT)
                 .setName(ComponentUtils.parseWithDefault(lang().raw("guildadmin.quest.reward_money_label", "amount",
                         current.rewardMoney()), NamedTextColor.YELLOW))
                 .setLore(ComponentUtils.parseWithDefault(lang().raw("guildadmin.quest.lore.click_100"), NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(REWARD_XP_SLOT, new ItemBuilder(Material.EXPERIENCE_BOTTLE)
+        setItem(REWARD_XP_SLOT, GuildMenus.button(new ItemBuilder(Material.EXPERIENCE_BOTTLE)
                 .setName(ComponentUtils.parseWithDefault(lang().raw("guildadmin.quest.reward_xp_label", "amount", current.rewardXp()), NamedTextColor.YELLOW))
                 .setLore(ComponentUtils.parseWithDefault(lang().raw("guildadmin.quest.lore.click_50"), NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(MIN_LEVEL_SLOT, new ItemBuilder(Material.LADDER)
+        setItem(MIN_LEVEL_SLOT, GuildMenus.button(new ItemBuilder(Material.LADDER)
                 .setName(ComponentUtils.parseWithDefault(lang().raw("guildadmin.quest.min_level_label", "level",
                         current.minGuildLevel()), NamedTextColor.YELLOW))
                 .setLore(ComponentUtils.parseWithDefault(lang().raw("guildadmin.quest.lore.click_increments"), NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(DESCRIPTION_SLOT, new ItemBuilder(Material.WRITTEN_BOOK)
+        setItem(DESCRIPTION_SLOT, GuildMenus.button(new ItemBuilder(Material.WRITTEN_BOOK)
                 .setName(ComponentUtils.parseWithDefault(lang().raw("guildadmin.quest.description_label"), NamedTextColor.YELLOW))
-                .setLore(ItemBuilder.toLoreLines(current.description().isBlank()
+                .setLore(GuildMenus.clearable(lang(), current.description().isBlank()
                         ? lang().raw("guild.customization.no_description") : current.description()))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang().raw("common.back")));
+        setItem(BACK_SLOT, GuildMenus.button(ItemBuilder.createCancelButton(lang().raw("common.back"))));
     }
 
     @Override
@@ -141,7 +146,7 @@ public class GuildQuestAdminEditorGUI extends InventoryGUI {
         }
 
         if (slot == TARGET_REF_SLOT) {
-            chatPromptManager.promptKey(player, "guildadmin.quest.prompt_reference",
+            MenuPrompts.askOrClear(event, chatPromptManager, "guildadmin.quest.prompt_reference",
                     value -> replace(new GuildQuestDefinition(current.id(), current.displayName(),
                             current.description(), current.type(), value.isBlank() ? null : value.trim(),
                             current.targetAmount(), current.rewardMoney(), current.rewardXp(),
@@ -182,7 +187,7 @@ public class GuildQuestAdminEditorGUI extends InventoryGUI {
         }
 
         if (slot == DESCRIPTION_SLOT) {
-            chatPromptManager.promptKey(player, "guildadmin.quest.prompt_description",
+            MenuPrompts.askOrClear(event, chatPromptManager, "guildadmin.quest.prompt_description",
                     value -> replace(new GuildQuestDefinition(current.id(), current.displayName(), value,
                             current.type(), current.targetReference(), current.targetAmount(), current.rewardMoney(),
                             current.rewardXp(), current.minGuildLevel())));

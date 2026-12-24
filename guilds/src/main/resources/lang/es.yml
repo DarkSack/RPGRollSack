@@ -8,6 +8,8 @@ common:
   "no": "no"
   previous_page: "&e« Anterior"
   next_page: "&eSiguiente »"
+  clear_hint: "&7Clic derecho: vaciar"
+  invalid_value: "&cNo válido: {value}"
 
 prompt:
   footer: "&7Escribe en el chat, o '{keyword}' para abortar."
@@ -213,6 +215,7 @@ guild:
       customization: "Personalización"
       disband_leave: "Abandonar / Disolver gremio"
     disband_is_leader: "&cEres el líder — transfiere el liderazgo o expulsa al resto antes de disolver, o usa /gremio disolver para forzarlo."
+    confirm: "&7Mayús + clic para confirmar"
   members:
     title: "Miembros: {name}"
     lore:
@@ -278,6 +281,7 @@ guild:
     radius_out_of_range: "&cEl radio debe estar entre {min} y {max}."
     world_not_allowed: "&cEn este mundo no se pueden reclamar territorios."
     overlaps: "&cEse territorio se superpone con uno ya reclamado."
+    name_taken: "&cEl territorio necesita un nombre que el gremio no use ya."
     claimed: "&a✔ Territorio '{name}' reclamado."
     protected: "&cEste territorio está protegido por un gremio."
     no_pvp: "&cNo puedes atacar jugadores en este territorio."
@@ -319,7 +323,7 @@ guild:
     no_permission_add: "&cNo tienes permiso para agendar eventos."
     prompt_new_event: "&eEscribe: nombre;tipo;minutos-desde-ahora;descripción (ej. Torneo;torneo;60;Torneo semanal)"
     invalid_format: "&cFormato inválido."
-    minutes_not_a_number: "&cLos minutos deben ser un número."
+    minutes_not_a_number: "&cLos minutos deben ser un número entre 1 y 527040 (un año)."
     event_reminder: "&6📅 Evento de gremio: &e{name} &7— {description}"
   achievements:
     title: "Logros: {name}"

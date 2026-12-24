@@ -10,6 +10,7 @@ import com.sack.rpgroll.guilds.team.Team;
 import com.sack.rpgroll.guilds.team.TeamBuff;
 import com.sack.rpgroll.guilds.team.TeamManager;
 import com.sack.rpgroll.guilds.team.TeamRole;
+import com.sack.rpgroll.util.PlayerText;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -25,41 +26,43 @@ import java.util.UUID;
 /** Panel único de gestión de equipo: miembros/roles, configuración, buffs, y compartir XP/loot/oro. */
 public class TeamHubGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/equipo): cerrar (53) va dibujado; los ajustes y salir llevan hueco. */
     public static final String BACKGROUND = "equipo";
+    public static final String NO_TEAM_BACKGROUND = "sin_equipo";
 
-    private static final int SIZE = 54;
+    public static final int SIZE = 54;
 
-    private static final int MEMBERS_START = 0;
-    private static final int MEMBERS_END = 8;
+    static final int MEMBERS_START = 0;
+    static final int MEMBERS_END = 8;
 
-    private static final int INVITE_SLOT = 10;
-    private static final int NAME_SLOT = 11;
-    private static final int COLOR_SLOT = 12;
-    private static final int MAX_PLAYERS_SLOT = 13;
-    private static final int MIN_LEVEL_SLOT = 14;
+    public static final int INVITE_SLOT = 10;
+    public static final int NAME_SLOT = 11;
+    public static final int COLOR_SLOT = 12;
+    public static final int MAX_PLAYERS_SLOT = 13;
+    public static final int MIN_LEVEL_SLOT = 14;
 
-    private static final int SHARE_XP_SLOT = 19;
-    private static final int SHARE_LOOT_SLOT = 20;
-    private static final int SHARE_GOLD_SLOT = 21;
+    public static final int SHARE_XP_SLOT = 19;
+    public static final int SHARE_LOOT_SLOT = 20;
+    public static final int SHARE_GOLD_SLOT = 21;
 
-    private static final int BUFF_XP_SLOT = 28;
-    private static final int BUFF_DAMAGE_SLOT = 29;
-    private static final int BUFF_REGEN_SLOT = 30;
-    private static final int BUFF_SPEED_SLOT = 31;
+    public static final int BUFF_XP_SLOT = 28;
+    public static final int BUFF_DAMAGE_SLOT = 29;
+    public static final int BUFF_REGEN_SLOT = 30;
+    public static final int BUFF_SPEED_SLOT = 31;
 
-    private static final int LEAVE_SLOT = 49;
-    private static final int CLOSE_SLOT = 53;
+    public static final int NO_TEAM_SLOT = 22;
+    public static final int LEAVE_SLOT = 49;
+    public static final int CLOSE_SLOT = 53;
 
     private final TeamManager teamManager;
     private final ChatPromptManager chatPromptManager;
-    private final List<UUID> memberOrder;
+    private List<UUID> memberOrder = List.of();
 
     public TeamHubGUI(Player player, TeamManager teamManager, ChatPromptManager chatPromptManager) {
-        super(player, GuildMenus.skin().title(BACKGROUND, chatPromptManager.lang().component("team.hub.title")), SIZE);
+        super(player, GuildMenus.title(
+                teamManager.getTeam(player.getUniqueId()).isPresent() ? BACKGROUND : NO_TEAM_BACKGROUND,
+                        chatPromptManager.lang().component("team.hub.title")), SIZE);
         this.teamManager = teamManager;
         this.chatPromptManager = chatPromptManager;
-        this.memberOrder = team() != null ? List.copyOf(team().members()) : List.of();
     }
 
     private com.sack.rpgroll.common.lang.LangManager lang() {
@@ -78,6 +81,8 @@ public class TeamHubGUI extends InventoryGUI {
     @Override
     public void build() {
 
+        memberOrder = team() != null ? List.copyOf(team().members()) : List.of();
+
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
@@ -87,10 +92,10 @@ public class TeamHubGUI extends InventoryGUI {
         Team team = team();
 
         if (team == null) {
-            setItem(22, new ItemBuilder(Material.BARRIER)
+            setItem(NO_TEAM_SLOT, new ItemBuilder(Material.BARRIER)
                     .setName(ComponentUtils.parseWithDefault(lang().raw("team.hub.not_in_team"), NamedTextColor.RED))
                     .build());
-            setItem(CLOSE_SLOT, GuildMenus.skin().button(ItemBuilder.createCancelButton(lang().raw("common.close"))));
+            setItem(CLOSE_SLOT, GuildMenus.button(ItemBuilder.createCancelButton(lang().raw("common.close"))));
             return;
         }
 
@@ -108,43 +113,46 @@ public class TeamHubGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(INVITE_SLOT, new ItemBuilder(Material.PLAYER_HEAD)
+        setItem(INVITE_SLOT, GuildMenus.button(new ItemBuilder(Material.PLAYER_HEAD)
                 .setName(ComponentUtils.parseWithDefault(lang().raw("team.hub.button.invite"), NamedTextColor.GREEN))
-                .build());
+                .build()));
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(NAME_SLOT, GuildMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(lang().component("team.hub.name_label", "name", team.name()))
-                .build());
+                .build()));
 
-        setItem(COLOR_SLOT, new ItemBuilder(Material.WHITE_DYE)
+        setItem(COLOR_SLOT, GuildMenus.button(new ItemBuilder(Material.WHITE_DYE)
                 .setName(ComponentUtils.parseWithDefault(lang().raw("team.hub.color_label", "color", team.color()), NamedTextColor.YELLOW))
                 .setLore(ComponentUtils.parseWithDefault(lang().raw("team.hub.lore.click_to_change"), NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(MAX_PLAYERS_SLOT, new ItemBuilder(Material.PLAYER_HEAD)
+        setItem(MAX_PLAYERS_SLOT, GuildMenus.button(new ItemBuilder(Material.PLAYER_HEAD)
                 .setName(ComponentUtils.parseWithDefault(lang().raw("team.hub.max_players_label", "amount", team.maxPlayers()), NamedTextColor.YELLOW))
                 .setLore(ComponentUtils.parseWithDefault(lang().raw("team.hub.lore.plus_minus_one"), NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(MIN_LEVEL_SLOT, new ItemBuilder(Material.EXPERIENCE_BOTTLE)
+        setItem(MIN_LEVEL_SLOT, GuildMenus.button(new ItemBuilder(Material.EXPERIENCE_BOTTLE)
                 .setName(ComponentUtils.parseWithDefault(lang().raw("team.hub.min_level_label", "level", team.minLevel()), NamedTextColor.YELLOW))
                 .setLore(ComponentUtils.parseWithDefault(lang().raw("team.hub.lore.plus_minus_one"), NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(SHARE_XP_SLOT, toggleItem(lang().raw("team.hub.share_xp"), team.shareXp()));
-        setItem(SHARE_LOOT_SLOT, toggleItem(lang().raw("team.hub.share_loot"), team.shareLoot()));
-        setItem(SHARE_GOLD_SLOT, toggleItem(lang().raw("team.hub.share_gold"), team.shareGold()));
+        setItem(SHARE_XP_SLOT, GuildMenus.lamp(toggleItem(lang().raw("team.hub.share_xp"), team.shareXp()),
+                "comparte_xp", team.shareXp()));
+        setItem(SHARE_LOOT_SLOT, GuildMenus.lamp(toggleItem(lang().raw("team.hub.share_loot"), team.shareLoot()),
+                "comparte_loot", team.shareLoot()));
+        setItem(SHARE_GOLD_SLOT, GuildMenus.lamp(toggleItem(lang().raw("team.hub.share_gold"), team.shareGold()),
+                "comparte_oro", team.shareGold()));
 
         setItem(BUFF_XP_SLOT, buffItem(team, TeamBuff.XP_BOOST));
         setItem(BUFF_DAMAGE_SLOT, buffItem(team, TeamBuff.DAMAGE_BOOST));
         setItem(BUFF_REGEN_SLOT, buffItem(team, TeamBuff.REGEN_BOOST));
         setItem(BUFF_SPEED_SLOT, buffItem(team, TeamBuff.SPEED_BOOST));
 
-        setItem(LEAVE_SLOT, new ItemBuilder(Material.REDSTONE_BLOCK)
+        setItem(LEAVE_SLOT, GuildMenus.button(new ItemBuilder(Material.REDSTONE_BLOCK)
                 .setName(ComponentUtils.parseWithDefault(lang().raw(team.size() <= 1 ? "team.hub.button.disband" : "team.hub.button.leave"), NamedTextColor.RED))
-                .build());
+                .build()));
 
-        setItem(CLOSE_SLOT, GuildMenus.skin().button(ItemBuilder.createCancelButton(lang().raw("common.close"))));
+        setItem(CLOSE_SLOT, GuildMenus.button(ItemBuilder.createCancelButton(lang().raw("common.close"))));
     }
 
     private org.bukkit.inventory.ItemStack toggleItem(String label, boolean enabled) {
@@ -191,25 +199,24 @@ public class TeamHubGUI extends InventoryGUI {
                 if (result == TeamManager.InviteResult.OK) {
                     lang().send(target, "team.hub.invite_received", "player", player.getName());
                 }
-                reopen();
             });
             return;
         }
 
-        if (!myRole().canEditConfig() && slot != LEAVE_SLOT
-                && slot != SHARE_XP_SLOT && slot != SHARE_LOOT_SLOT && slot != SHARE_GOLD_SLOT
-                && slot != BUFF_XP_SLOT && slot != BUFF_DAMAGE_SLOT && slot != BUFF_REGEN_SLOT
-                && slot != BUFF_SPEED_SLOT) {
-            if (slot == NAME_SLOT || slot == COLOR_SLOT || slot == MAX_PLAYERS_SLOT || slot == MIN_LEVEL_SLOT) {
-                lang().send(player, "team.hub.only_leader_config");
-                return;
-            }
+        boolean isConfigSlot = slot == NAME_SLOT || slot == COLOR_SLOT || slot == MAX_PLAYERS_SLOT
+                || slot == MIN_LEVEL_SLOT || slot == SHARE_XP_SLOT || slot == SHARE_LOOT_SLOT
+                || slot == SHARE_GOLD_SLOT;
+        if (isConfigSlot && !myRole().canEditConfig()) {
+            lang().send(player, "team.hub.only_leader_config");
+            return;
         }
 
         if (slot == NAME_SLOT) {
             chatPromptManager.promptKey(player, "team.hub.prompt_name", value -> {
+                if (team() != team || !myRole().canEditConfig() || PlayerText.clean(value).isBlank()) {
+                    return;
+                }
                 team.setName(value.trim());
-                reopen();
             });
             return;
         }
@@ -306,7 +313,7 @@ public class TeamHubGUI extends InventoryGUI {
         if (event.isShiftClick()) {
             var result = teamManager.kick(player, memberId);
             lang().send(player, "common.result", "result", result);
-            reopen();
+            build();
             return;
         }
 
@@ -322,20 +329,22 @@ public class TeamHubGUI extends InventoryGUI {
         build();
     }
 
-    private void reopen() {
-        new TeamHubGUI(player, teamManager, chatPromptManager).open();
-    }
-
     private org.bukkit.inventory.ItemStack buffItem(Team team, TeamBuff buff) {
 
         boolean enabled = team.hasBuff(buff);
 
-        return new ItemBuilder(enabled ? Material.LIME_DYE : Material.GRAY_DYE)
+        String model = switch (buff) {
+            case XP_BOOST -> "buff_xp";
+            case DAMAGE_BOOST -> "buff_damage";
+            case REGEN_BOOST -> "buff_regen";
+            case SPEED_BOOST -> "buff_speed";
+        };
+        return GuildMenus.lamp(new ItemBuilder(enabled ? Material.LIME_DYE : Material.GRAY_DYE)
                 .setName(ComponentUtils.parseWithDefault(buff.displayName(lang()) + " +" + (int) (buff.percent() * 100) + "%",
                         enabled ? NamedTextColor.GREEN : NamedTextColor.GRAY))
                 .setLore(ComponentUtils.parseWithDefault(lang().raw(enabled ? "team.hub.lore.click_deactivate"
                         : "team.hub.lore.click_activate"), NamedTextColor.GRAY))
-                .build();
+                .build(), model, enabled);
     }
 
 }

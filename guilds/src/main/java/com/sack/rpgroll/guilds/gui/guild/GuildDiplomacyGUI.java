@@ -22,12 +22,13 @@ import java.util.List;
 
 public class GuildDiplomacyGUI extends PaginatedGUI {
 
-    /** Fondo dibujado (sackito:menus/gremio_diplomacia): volver (53) va dibujado; las flechas llevan hueco. */
     public static final String BACKGROUND = "gremio_diplomacia";
 
-    private static final int SIZE = 54;
-    private static final int CONTENT_SLOTS = 45;
-    private static final int BACK_SLOT = 53;
+    public static final int SIZE = 54;
+    public static final int CONTENT_SLOTS = 45;
+    public static final int PREV_SLOT = 45;
+    public static final int NEXT_SLOT = 52;
+    public static final int BACK_SLOT = 53;
 
     private final Guild guild;
     private final GuildManager guildManager;
@@ -37,7 +38,8 @@ public class GuildDiplomacyGUI extends PaginatedGUI {
 
     public GuildDiplomacyGUI(Player player, Guild guild, GuildManager guildManager,
             GuildDiplomacyManager diplomacyManager, Runnable onBack) {
-        super(player, GuildMenus.skin().title(BACKGROUND, GuildsAPI.getLangManager().component("guild.diplomacy.title", "name", guild.name())), SIZE,
+        super(player, GuildMenus.title(BACKGROUND, GuildsAPI.getLangManager().component("guild.diplomacy.title",
+                "name", guild.name())), SIZE,
                 CONTENT_SLOTS);
         this.guild = guild;
         this.guildManager = guildManager;
@@ -81,13 +83,17 @@ public class GuildDiplomacyGUI extends PaginatedGUI {
     @Override
     protected void renderExtras() {
 
-        setItem(BACK_SLOT, GuildMenus.skin().button(ItemBuilder.createCancelButton(lang().raw("common.back"))));
+        setItem(BACK_SLOT, GuildMenus.button(ItemBuilder.createCancelButton(lang().raw("common.back"))));
 
-        setItem(45, hasPreviousPage()
-                ? new ItemBuilder(Material.ARROW).setName(ComponentUtils.parseWithDefault(lang().raw("common.previous_page"), NamedTextColor.YELLOW)).build()
+        setItem(PREV_SLOT, hasPreviousPage()
+                ? GuildMenus.drawn(new ItemBuilder(Material.ARROW)
+                        .setName(ComponentUtils.parseWithDefault(lang().raw("common.previous_page"),
+                                NamedTextColor.YELLOW)).build(), "previous")
                 : GuildMenus.filler());
-        setItem(53 - 1, hasNextPage()
-                ? new ItemBuilder(Material.ARROW).setName(ComponentUtils.parseWithDefault(lang().raw("common.next_page"), NamedTextColor.YELLOW)).build()
+        setItem(NEXT_SLOT, hasNextPage()
+                ? GuildMenus.drawn(new ItemBuilder(Material.ARROW)
+                        .setName(ComponentUtils.parseWithDefault(lang().raw("common.next_page"),
+                                NamedTextColor.YELLOW)).build(), "next")
                 : GuildMenus.filler());
     }
 
@@ -113,12 +119,20 @@ public class GuildDiplomacyGUI extends PaginatedGUI {
 
         int slot = event.getSlot();
 
-        if (slot == 45) {
+        if (slot == PREV_SLOT) {
             previousPage();
-        } else if (slot == 52) {
+        } else if (slot == NEXT_SLOT) {
             nextPage();
         } else if (slot == BACK_SLOT) {
             onBack.run();
+        }
+    }
+
+    @Override
+    public void handleClick(InventoryClickEvent event) {
+        event.setCancelled(true);
+        if (!GuildMenus.leftGuild(player, guild)) {
+            super.handleClick(event);
         }
     }
 

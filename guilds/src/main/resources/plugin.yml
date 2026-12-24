@@ -1,11 +1,11 @@
 name: RPGRoll-Guilds
-version: 1.1.13
+version: 1.1.14
 main: com.sack.rpgroll.guilds.GuildsPlugin
 api-version: "26.1.1"
 author: Sack
 description: Sistema social de RPGRoll — equipos temporales (Teams) y organizaciones permanentes (Guilds)
 depend: [RPGRoll-Lib]
-softdepend: [RPGRoll, RPGRoll-Items, RPGRoll-Quests, Vault, PlaceholderAPI]
+softdepend: [RPGRoll, RPGRoll-Items, RPGRoll-Quests, Vault, PlaceholderAPI, SackResourcePack]
 
 permissions:
   rpgrollguilds.admin.*:

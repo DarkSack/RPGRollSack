@@ -22,27 +22,26 @@ import java.util.UUID;
 
 public class GuildMembersGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/gremio_miembros): volver (53) va dibujado; invitar (49) lleva hueco. */
     public static final String BACKGROUND = "gremio_miembros";
 
-    private static final int SIZE = 54;
-    private static final int INVITE_SLOT = 49;
-    private static final int BACK_SLOT = 53;
+    public static final int SIZE = 54;
+    public static final int INVITE_SLOT = 49;
+    public static final int BACK_SLOT = 53;
 
     private final Guild guild;
     private final GuildManager guildManager;
     private final ChatPromptManager chatPromptManager;
     private final Runnable onBack;
-    private final List<UUID> memberOrder;
+    private List<UUID> memberOrder = List.of();
 
     public GuildMembersGUI(Player player, Guild guild, GuildManager guildManager, ChatPromptManager chatPromptManager,
             Runnable onBack) {
-        super(player, GuildMenus.skin().title(BACKGROUND, chatPromptManager.lang().component("guild.members.title", "name", guild.name())), SIZE);
+        super(player, GuildMenus.title(BACKGROUND, chatPromptManager.lang().component("guild.members.title", "name",
+                guild.name())), SIZE);
         this.guild = guild;
         this.guildManager = guildManager;
         this.chatPromptManager = chatPromptManager;
         this.onBack = onBack;
-        this.memberOrder = List.copyOf(guild.members().keySet());
     }
 
     private com.sack.rpgroll.common.lang.LangManager lang() {
@@ -51,6 +50,8 @@ public class GuildMembersGUI extends InventoryGUI {
 
     @Override
     public void build() {
+
+        memberOrder = List.copyOf(guild.members().keySet());
 
         clear();
 
@@ -72,17 +73,22 @@ public class GuildMembersGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(INVITE_SLOT, new ItemBuilder(org.bukkit.Material.PLAYER_HEAD)
+        setItem(INVITE_SLOT, GuildMenus.button(new ItemBuilder(org.bukkit.Material.PLAYER_HEAD)
                 .setName(ComponentUtils.parseWithDefault(lang().raw("guild.members.button.invite"), NamedTextColor.GREEN))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, GuildMenus.skin().button(ItemBuilder.createCancelButton(lang().raw("common.back"))));
+        setItem(BACK_SLOT, GuildMenus.button(ItemBuilder.createCancelButton(lang().raw("common.back"))));
     }
 
     @Override
     public void handleClick(InventoryClickEvent event) {
 
         event.setCancelled(true);
+
+        if (GuildMenus.leftGuild(player, guild)) {
+            return;
+        }
+
         int slot = event.getSlot();
         GuildRole myRole = guild.roleOf(player.getUniqueId());
 
@@ -103,7 +109,7 @@ public class GuildMembersGUI extends InventoryGUI {
                 }
                 guild.removeMember(targetId);
                 guildManager.save(guild);
-                reopen();
+                build();
                 return;
             }
 
@@ -134,6 +140,12 @@ public class GuildMembersGUI extends InventoryGUI {
             }
 
             chatPromptManager.promptKey(player, "guild.members.prompt_invite", value -> {
+
+                if (!GuildMenus.isMember(player, guild) || !guild.roleOf(player.getUniqueId()).canInvite()) {
+                    lang().send(player, "guild.members.no_permission_invite");
+                    return;
+                }
+
                 Player target = Bukkit.getPlayerExact(value.trim());
                 if (target == null) {
                     lang().send(player, "common.player_not_found");
@@ -154,10 +166,6 @@ public class GuildMembersGUI extends InventoryGUI {
         if (slot == BACK_SLOT) {
             onBack.run();
         }
-    }
-
-    private void reopen() {
-        new GuildMembersGUI(player, guild, guildManager, chatPromptManager, onBack).open();
     }
 
 }

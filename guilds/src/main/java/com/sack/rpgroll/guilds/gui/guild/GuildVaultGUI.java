@@ -13,7 +13,6 @@ import com.sack.rpgroll.guilds.guild.bank.GuildVault;
 import com.sack.rpgroll.guilds.guild.bank.VaultTransaction;
 import com.sack.rpgroll.guilds.guild.bank.VaultTransactionType;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
@@ -28,15 +27,14 @@ import org.bukkit.inventory.ItemStack;
  */
 public class GuildVaultGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/gremio_cofre): volver (53) va dibujado; las casillas bloqueadas siguen con cristal. */
     public static final String BACKGROUND = "gremio_cofre";
 
-    private static final int SIZE = 54;
-    private static final int DEPOSIT_MONEY_SLOT = 45;
-    private static final int WITHDRAW_MONEY_SLOT = 46;
-    private static final int LOG_SLOT = 48;
-    private static final int BALANCE_SLOT = 49;
-    private static final int BACK_SLOT = 53;
+    public static final int SIZE = 54;
+    public static final int DEPOSIT_MONEY_SLOT = 45;
+    public static final int WITHDRAW_MONEY_SLOT = 46;
+    public static final int LOG_SLOT = 48;
+    public static final int BALANCE_SLOT = 49;
+    public static final int BACK_SLOT = 53;
 
     private final Guild guild;
     private final GuildManager guildManager;
@@ -45,7 +43,8 @@ public class GuildVaultGUI extends InventoryGUI {
 
     public GuildVaultGUI(Player player, Guild guild, GuildManager guildManager, ChatPromptManager chatPromptManager,
             Runnable onBack) {
-        super(player, GuildMenus.skin().title(BACKGROUND, chatPromptManager.lang().component("guild.vault.title", "name", guild.name())), SIZE);
+        super(player, GuildMenus.title(BACKGROUND, chatPromptManager.lang().component("guild.vault.title", "name",
+                guild.name())), SIZE);
         this.guild = guild;
         this.guildManager = guildManager;
         this.chatPromptManager = chatPromptManager;
@@ -72,30 +71,31 @@ public class GuildVaultGUI extends InventoryGUI {
             if (i < 45) {
                 setItem(i, i < slots() && i < storage.length && storage[i] != null
                         ? storage[i]
-                        : (i < slots() ? new ItemStack(Material.AIR) : ItemBuilder.createFiller())); // bloqueada: cristal visible
+                        : (i < slots() ? new ItemStack(Material.AIR) : GuildMenus.drawn(ItemBuilder.createFiller(),
+                                "candado")));
                 continue;
             }
         }
 
-        setItem(DEPOSIT_MONEY_SLOT, new ItemBuilder(Material.GOLD_INGOT)
+        setItem(DEPOSIT_MONEY_SLOT, GuildMenus.button(new ItemBuilder(Material.GOLD_INGOT)
                 .setName(ComponentUtils.parseWithDefault(lang().raw("guild.vault.button.deposit"), NamedTextColor.GREEN))
-                .build());
+                .build()));
 
-        setItem(WITHDRAW_MONEY_SLOT, new ItemBuilder(Material.GOLD_NUGGET)
+        setItem(WITHDRAW_MONEY_SLOT, GuildMenus.button(new ItemBuilder(Material.GOLD_NUGGET)
                 .setName(ComponentUtils.parseWithDefault(lang().raw("guild.vault.button.withdraw"), NamedTextColor.YELLOW))
                 .setLore(ComponentUtils.parseWithDefault(lang().raw("guild.vault.lore.requires_bank_permission"), NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(LOG_SLOT, new ItemBuilder(Material.WRITTEN_BOOK)
+        setItem(LOG_SLOT, GuildMenus.button(new ItemBuilder(Material.WRITTEN_BOOK)
                 .setName(ComponentUtils.parseWithDefault(lang().raw("guild.vault.button.log"), NamedTextColor.AQUA))
-                .build());
+                .build()));
 
-        setItem(BALANCE_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(BALANCE_SLOT, GuildMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(ComponentUtils.parseWithDefault(lang().raw("guild.vault.balance", "amount", guild.vault().balance()), NamedTextColor.GREEN))
                 .setLore(ComponentUtils.parseWithDefault(lang().raw("guild.vault.storage_slots", "count", slots()), NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, GuildMenus.skin().button(ItemBuilder.createCancelButton(lang().raw("common.back"))));
+        setItem(BACK_SLOT, GuildMenus.button(ItemBuilder.createCancelButton(lang().raw("common.back"))));
     }
 
     @Override
@@ -121,11 +121,9 @@ public class GuildVaultGUI extends InventoryGUI {
                 double amount = parse(value);
                 if (amount <= 0) {
                     lang().send(player, "guild.vault.invalid_amount");
-                    reopen();
                     return;
                 }
                 depositMoney(amount);
-                reopen();
             });
             return;
         }
@@ -141,11 +139,9 @@ public class GuildVaultGUI extends InventoryGUI {
                 double amount = parse(value);
                 if (amount <= 0) {
                     lang().send(player, "guild.vault.invalid_amount");
-                    reopen();
                     return;
                 }
                 withdrawMoney(amount);
-                reopen();
             });
             return;
         }
@@ -288,13 +284,6 @@ public class GuildVaultGUI extends InventoryGUI {
         } catch (NumberFormatException e) {
             return -1;
         }
-    }
-
-    private void reopen() {
-        if (!stillMember()) {
-            return;
-        }
-        new GuildVaultGUI(player, guild, guildManager, chatPromptManager, onBack).open();
     }
 
 }
