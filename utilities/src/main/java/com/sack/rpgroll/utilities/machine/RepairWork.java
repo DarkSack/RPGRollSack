@@ -34,7 +34,7 @@ public final class RepairWork implements ItemWork {
             return gear.damage(item) > 0 && gear.maxDamage(item) > 0 && (spec.foreignItems() || !gear.foreign(item))
                     && (spec.mending() || !gear.enchants(item).containsKey(MENDING));
         }
-        if (gear.maxDamage(item) > 0) return false;
+        if (gear.maxDamage(item) > 0 || gear.foreign(item)) return false; // como en el yunque, nada con datos de un plugin
         ItemStack broken = d.items().get(0);
         return stacks.empty(broken) ? gear.repairMaterial(item) : gear.repairs(broken, item);
     }

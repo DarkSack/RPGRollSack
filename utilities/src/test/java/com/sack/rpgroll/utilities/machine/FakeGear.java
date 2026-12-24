@@ -70,8 +70,10 @@ final class FakeGear implements Gear {
     @Override public int maxDamage(ItemStack s) { return stacks.kind(s).matches("(IRON|DIAMOND)_(SWORD|CHESTPLATE).*") ? max : 0; }
     @Override public ItemStack withDamage(ItemStack s, int damage) { return with(s, "d", damage == 0 ? "" : "" + damage); }
     @Override public boolean repairs(ItemStack s, ItemStack m) {
-        return stacks.kind(m).equals(stacks.kind(s).startsWith("IRON") ? "IRON_INGOT" : "DIAMOND");
+        return base(m).equals(stacks.kind(s).startsWith("IRON") ? "IRON_INGOT" : "DIAMOND");
     }
-    @Override public boolean repairMaterial(ItemStack s) { return Set.of("IRON_INGOT", "DIAMOND").contains(stacks.kind(s)); }
+    @Override public boolean repairMaterial(ItemStack s) { return Set.of("IRON_INGOT", "DIAMOND").contains(base(s)); }
+    /** El juego solo mira el material: los datos de un plugin no cambian lo que repara. */
+    private String base(ItemStack s) { return stacks.kind(s).replace("#pdc", ""); }
     @Override public boolean foreign(ItemStack s) { return stacks.kind(s).contains("#pdc"); }
 }

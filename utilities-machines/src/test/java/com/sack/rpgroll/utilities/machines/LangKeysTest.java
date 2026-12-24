@@ -30,7 +30,8 @@ class LangKeysTest {
         assertEquals(List.of("Horno eléctrico", "Trituradora", "Fundidora de aleaciones", "Compactadora", "Prensa industrial",
                         "Lavadora de minerales", "Purificadora", "Destilador", "Extrusora", "Licuadora", "Solidificadora", "Refinadora", "Cristalizadora",
                         "Pulverizadora", "Descompactadora", "Cortadora", "Separadora", "Centrifugadora", "Enriquecedora", "Ensambladora",
-                        "Recicladora", "Fabricadora molecular"),
+                        "Recicladora", "Fabricadora molecular", "Fabricador automático", "Encantador automático", "Desencantador",
+                        "Reparadora", "Cervecería automática", "Clasificador", "Generador de bloques"),
                 Blocks.IDS.stream().map(id -> Blocks.def(id).names().get("es")).toList());
     }
 }

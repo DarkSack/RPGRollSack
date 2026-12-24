@@ -100,4 +100,12 @@ class RepairWorkTest extends ItemMachineFixture {
         assertEquals(0, put("IRON_SWORD#d=5#e=minecraft/mending,1", 1));
         assertEquals(1, put("IRON_SWORD#d=5#e=minecraft/sharpness,1", 1));
     }
+
+    /** Como en el yunque: un ítem de Utilities o de otro plugin no se gasta como el material del que está hecho. */
+    @Test void aMaterialWithSomeonesDataIsNotSpent() {
+        assertEquals(0, put("IRON_INGOT#pdc", 1));
+        put("IRON_SWORD#d=100", 1);
+        assertEquals(0, put("IRON_INGOT#pdc", 1));
+        assertEquals("", at(1));
+    }
 }

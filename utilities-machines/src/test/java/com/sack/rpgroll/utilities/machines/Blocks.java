@@ -23,7 +23,10 @@ final class Blocks {
     /** Las de la 4C-2. */
     static final List<String> LATE = List.of("pulverizer", "decompactor", "cutter", "separator", "centrifuge", "enricher",
             "assembler", "recycler", "molecular_fabricator");
-    static final List<String> IDS = Stream.of(DRY, WET, LATE).flatMap(List::stream).toList();
+    /** Las de la 4D-1: cinco que no hacen recetas de máquina y dos que sí. */
+    static final List<String> INSIDE = List.of("auto_crafter", "auto_enchanter", "disenchanter", "repairer", "brewery_auto",
+            "auto_sorter", "block_generator");
+    static final List<String> IDS = Stream.of(DRY, WET, LATE, INSIDE).flatMap(List::stream).toList();
 
     private Blocks() {}
 

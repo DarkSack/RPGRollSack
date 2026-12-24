@@ -147,4 +147,23 @@ class CraftWorkTest extends ItemMachineFixture {
         type.tick(d, 1);
         assertEquals("STONE_BUTTON", out(0));
     }
+
+    /** El servidor compara materiales: un ítem de Utilities con forma de hierro le parecería hierro. */
+    @Test void anItemOfOursIsNeverItsMaterial() {
+        known.put("PAPER#energy_cell,,,,,,,,", new Crafting.Result("minecraft", stacks.of("IRON_INGOT", 9), List.of()));
+        pattern("PAPER#energy_cell,,,,,,,,");
+        assertTrue(work.result(d).isEmpty());
+        put("PAPER#energy_cell", 1);
+        type.tick(d, 100);
+        assertEquals("", out(0));
+        assertEquals("PAPER#energy_cell", at(0));
+    }
+
+    /** Las de compresión se registran con un resultado de relleno: una piedra suelta daría nueve. */
+    @Test void ourOwnTableRecipesAreNotForIt() {
+        place(", namespaces: [minecraft, rpgroll-utilities]");
+        known.put("COBBLESTONE,,,,,,,,", new Crafting.Result("rpgroll-utilities", stacks.of("COBBLESTONE", 9), List.of()));
+        pattern("COBBLESTONE,,,,,,,,");
+        assertTrue(work.result(d).isEmpty());
+    }
 }

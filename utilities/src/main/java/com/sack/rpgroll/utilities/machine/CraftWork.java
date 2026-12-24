@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.machine;
 
+import com.sack.rpgroll.utilities.recipe.UtilRecipe;
 import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.api.DeviceView;
 import com.sack.rpgroll.utilities.block.BlockDef;
@@ -44,7 +45,11 @@ public final class CraftWork implements ItemWork {
     private Optional<Crafting.Result> result(List<String> pattern) {
         if (pattern.stream().allMatch(java.util.Objects::isNull)) return Optional.empty();
         return crafting.craft(pattern, () -> pattern.stream().map(s -> Samples.icon(s, items.get(), stacks)).toList())
-                .filter(r -> spec.namespaces().contains(r.namespace()));
+                .filter(r -> spec.namespaces().contains(r.namespace()))
+                // Fuera de los eventos de la mesa, el servidor solo mira el material: un ítem nuestro pasaría por él, y las
+                // recetas nuestras dan su resultado de relleno
+                .filter(r -> !r.namespace().equals(UtilRecipe.KEY_NAMESPACE)
+                        && pattern.stream().noneMatch(s -> s != null && Character.isLowerCase(s.charAt(2))));
     }
 
     /** Marca una casilla o, con {@code item} vacío, la borra. Falso si no vale: un ítem modificado o más de lo que cabe. */

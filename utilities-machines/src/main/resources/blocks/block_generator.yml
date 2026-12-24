@@ -1,0 +1,65 @@
+# Generador de bloques (block_generator) de RPGRoll-Utilities-Machines. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on, menu, craft, ticks, energy, import y recipes.
+#   Al reiniciar: crear o borrar archivos, enabled, type, tier, slots, fluids y pick.
+#   /rpgu reload avisa si hay algo pendiente.
+#   Un model o un menu nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Las máquinas ya colocadas se quedan quietas con su contenido y un
+#   administrador las recupera con /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#   Bajar slots o fluids no borra nada: lo que quede fuera se guarda y vuelve si el tamaño vuelve (recover también lo entrega).
+#
+# Qué hace
+#   Hace tierra, grava, arena y arcilla con agua y energía. El reloj de su menú elige cuál. La piedra y el basalto son cosa de la
+#   extrusora. Aquí la grava y la arena cuestan algo más que triturando esa piedra: a cambio, no hace falta otra máquina.
+#   No da arena roja a propósito: la separadora le saca oro.
+#
+# Campos
+#   type        machine (máquina de recetas)
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with   lista de plugins; si alguno está instalado, el bloque queda apagado como con enabled: false
+#   tier        1 a 5: búfer y transferencia de ese nivel en energy.yml de RPGRoll-Utilities
+#   name        nombre en es, en y pt_BR
+#   model, model_on, menu   opcionales: modelo apagado y encendido (item_model, "pack:modelo") y fondo del menú.
+#               Si faltan, los de este bloque o los genéricos de máquina
+#   slots       inputs y outputs de 1 a 6; one_per_ingredient: cada ingrediente en una sola ranura
+#   fluids      hasta dos depósitos de entrada (role: input) y dos de salida (role: output), de 1 a 1000000 mB; 1000 mB = un
+#               cubo. Cada uno lleva un solo fluido a la vez. Los fluidos y sus colores están en fluids.yml de RPGRoll-Utilities
+#   ticks       lo que tarda una operación, de 5 a 72000 (20 = 1 segundo)
+#   energy      RE de una operación; por tick, como mucho 1/20 del búfer de la máquina. Se cobra por tick, hacia arriba
+#   import      además, recetas de otro sitio con esos ticks y esa energía: smelting (las de horno del juego), stonecutting
+#               (las del cortapiedras), brewing (las pociones; ticks y energy son de cada paso), compression o decompression
+#               (los comprimidos de Utilities). No salen en el recetario, y las de aquí mandan si gastan lo mismo
+#   pick        strict: con una receta elegida en el reloj del menú solo hace esa, y espera a lo que le falte. Sin pick, la
+#               elección solo decide entre las que gastan lo mismo
+#   recipes     ingredients, de 1 a 64 de cada uno y no más clases que inputs; output, que puede ser vanilla y si falta es el
+#               nombre de la receta; amount, 1 si falta. Cada receta puede llevar sus propios ticks y energy, y además
+#               fluid_inputs y fluid_outputs {fluido: mB}, catalyst (tiene que haber y no se gasta) y extra (salidas con
+#               suerte: [{item: dust_gold, amount: 1, chance: 0.1}]). Sin ingredients, el reloj del menú elige cuál se hace.
+#               Una receta que no vale se omite y queda en el log con su motivo (/rpgu recipe validate)
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#   blocks.energy-multiplier y blocks.time-multiplier de config.yml multiplican energy y ticks de todos los bloques.
+#
+# Minúsculas = un id de Utilities (material, comprimido o dispositivo); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: machine
+enabled: true
+tier: 2
+name:
+  es: "Generador de bloques"
+  en: "Block Generator"
+  pt_BR: "Gerador de blocos"
+slots: {inputs: 1, outputs: 6, one_per_ingredient: false}
+fluids: [{role: input, capacity: 8000}]
+craft: {tier: 2, ingredients: {casing_industrial: 1, motor: 1, piston_industrial: 1, BUCKET: 1, DIRT: 8, circuit_basic: 1}}
+ticks: 40
+energy: 1000
+recipes:
+  dirt: {fluid_inputs: {water: 250}, output: DIRT}
+  gravel: {fluid_inputs: {water: 250}, output: GRAVEL, ticks: 60, energy: 2400}
+  sand: {fluid_inputs: {water: 250}, output: SAND, ticks: 100, energy: 4600}
+  clay: {fluid_inputs: {water: 500}, output: CLAY, ticks: 80, energy: 3000}

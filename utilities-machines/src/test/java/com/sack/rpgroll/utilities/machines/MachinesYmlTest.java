@@ -52,6 +52,10 @@ class MachinesYmlTest {
             List.of("LAPIS_LAZULI", "LAPIS_BLOCK"), List.of("DIAMOND", "DIAMOND_BLOCK"), List.of("EMERALD", "EMERALD_BLOCK"),
             List.of("BONE_MEAL", "BONE_BLOCK"));
 
+    /** Las pociones de esta versión del juego. */
+    private static final List<UtilRecipe> BREWING = com.sack.rpgroll.utilities.recipe.Brewing.read(java.util.Arrays.stream(
+            org.bukkit.potion.PotionType.values()).map(t -> t.name().toLowerCase(java.util.Locale.ROOT)).toList(), t -> fail(t));
+
     private final MaterialsConfig config = MaterialsConfig.load(yaml("/materials.yml"), m -> true, id -> false);
     private final MaterialItems materials = new MaterialItems(null, config);
     private final List<UtilRecipe> compression = new CompressionRecipes(materials, config.bases(), null).recipes();
@@ -129,7 +133,7 @@ class MachinesYmlTest {
         all.addAll(machinesSources);
         return RecipesConfig.load(all, materials::has, outputs::contains, Set.of(),
                 t -> t == 1 ? 0 : EnergyConfig.DEFAULTS.tier(t).capacity(), m -> true,
-                id -> Optional.ofNullable(machines.get(id)), Map.of("smelting", smelting, "stonecutting", CUTTING,
+                id -> Optional.ofNullable(machines.get(id)), Map.of("smelting", smelting, "stonecutting", CUTTING, "brewing", BREWING,
                         "compression", compression.stream().filter(r -> r.id().startsWith("compress_")).toList(),
                         "decompression", compression.stream().filter(r -> r.id().startsWith("decompress_")).toList()), fixed,
                 file("../utilities/src/main/resources/fluids.yml").getConfigurationSection("fluids").getKeys(false)::contains);
@@ -150,7 +154,7 @@ class MachinesYmlTest {
         return c.recipes().stream().filter(r -> own.contains(r.id())).toList();
     }
 
-    @Test void theFolderHasTheTwentyTwoMachines() {
+    @Test void theFolderHasTheTwentyNineMachines() {
         assertEquals(Blocks.IDS.stream().sorted().toList(), Blocks.ids());
         // id, tier, entradas, salidas y una ranura por ingrediente: lo que daba MachineCatalog en la 4A
         assertEquals(List.of("furnace_electric 1 3 6 false", "crusher 2 3 6 false", "alloy_smelter 2 3 6 true",
@@ -159,7 +163,9 @@ class MachinesYmlTest {
                         "liquefier 3 3 1 false", "solidifier 3 1 6 false", "refinery 3 1 1 false", "crystallizer 3 3 6 false",
                         "pulverizer 2 3 6 false", "decompactor 2 3 6 false", "cutter 2 3 6 false", "separator 3 3 6 false",
                         "centrifuge 3 3 6 false", "enricher 3 3 6 false", "assembler 3 6 6 true", "recycler 3 3 6 false",
-                        "molecular_fabricator 5 6 6 true"),
+                        "molecular_fabricator 5 6 6 true",
+                        "auto_crafter 3 6 6 false", "auto_enchanter 3 6 6 false", "disenchanter 3 6 6 false", "repairer 2 4 6 false",
+                        "brewery_auto 3 6 6 false", "auto_sorter 2 6 0 false", "block_generator 2 1 6 false"),
                 Blocks.IDS.stream().map(Blocks::def).map(d -> d.id() + " " + d.tier() + " " + d.inputs() + " " + d.outputs()
                         + " " + d.onePerIngredient()).toList());
         // capacidad de los dos depósitos de entrada y los dos de salida; 0 = no lo tiene
@@ -174,7 +180,14 @@ class MachinesYmlTest {
             case "enricher" -> List.of(16000L, 0L, 0L, 0L);
             default -> List.of(0L, 0L, 0L, 0L);
         }, tanks(id), id));
-        Blocks.IDS.forEach(id -> assertEquals("machine", Blocks.def(id).type(), id));
+        Blocks.INSIDE.forEach(id -> assertEquals(switch (id) {
+            case "auto_enchanter", "disenchanter" -> List.of(64_000L, 0L, 0L, 0L); // experiencia
+            case "brewery_auto", "block_generator" -> List.of(8000L, 0L, 0L, 0L);
+            default -> List.of(0L, 0L, 0L, 0L);
+        }, tanks(id), id));
+        Map<String, String> types = Map.of("auto_crafter", "crafter", "auto_enchanter", "enchanter", "disenchanter", "disenchanter",
+                "repairer", "repairer", "auto_sorter", "sorter");
+        Blocks.IDS.forEach(id -> assertEquals(types.getOrDefault(id, "machine"), Blocks.def(id).type(), id));
         Blocks.IDS.forEach(id -> assertTrue(Blocks.def(id).enabled(), id));
     }
 
@@ -217,14 +230,16 @@ class MachinesYmlTest {
     @Test void bundledFileIsValid() {
         RecipesConfig c = load(List.of());
         assertEquals(List.of(), c.problems());
-        assertEquals(8 + 17, tables(c).size());
-        assertEquals(List.of(6, 32, 4, 15, 5, 9, 9, 1, 4, 10, 7, 1, 2, 47, 14, 3, 3, 3, 3, 7, 11, 3),
+        assertEquals(8 + 17 + 7, tables(c).size());
+        assertEquals(List.of(6, 32, 4, 15, 5, 9, 9, 1, 4, 10, 7, 1, 2, 47, 14, 3, 3, 3, 3, 7, 11, 3,
+                        0, 0, 0, 0, 0, 0, 4),
                 Blocks.IDS.stream().map(id -> of(c.recipes(), id).size()).toList());
         // Las del horno, las del cortapiedras y las 30 de comprimir o descomprimir funcionan sin ocupar el recetario
         assertEquals(SMELTING.size(), of(c.imported(), "furnace_electric").size());
         assertEquals(CUTTING.size(), of(c.imported(), "cutter").size());
         assertEquals(30, of(c.imported(), "compactor").size());
         assertEquals(30, of(c.imported(), "decompactor").size());
+        assertEquals(BREWING.size(), of(c.imported(), "brewery_auto").size());
     }
 
     @Test void everyMachineAndUpgradeHasARecipe() {
@@ -490,5 +505,52 @@ class MachinesYmlTest {
             assertEquals(coal.equals("coal") ? 42_000 : 378_000, net, coal);
             assertTrue(net > (coal.equals("coal") ? perCoal : perCoalBlock), coal);
         }
+    }
+
+    // ---- interiores (4D-1) ----
+
+    @Test void theInsideMachinesHaveTheirNumbers() {
+        var bench = Blocks.def("auto_crafter").work();
+        assertEquals(List.of(40, 800L, Set.of("minecraft")), List.of(bench.ticks(), bench.energy(), bench.namespaces()));
+        for (String id : List.of("auto_enchanter", "disenchanter")) {
+            var w = Blocks.def(id).work();
+            assertEquals(List.of(200, 20_000L, 40, Set.of(), true), List.of(w.ticks(), w.energy(), w.xpPerLevel(), w.deny(), w.foreignItems()), id);
+        }
+        var repair = Blocks.def("repairer").work();
+        assertEquals(List.of(100, 4_000L, true, true), List.of(repair.ticks(), repair.energy(), repair.mending(), repair.foreignItems()));
+        var sort = Blocks.def("auto_sorter").work();
+        assertEquals(List.of(16, 10L), List.of(sort.rate(), sort.energy()));
+        assertTrue(Blocks.def("brewery_auto").strict());
+        assertEquals(List.of("RPGRoll-Enchantments"), Blocks.def("disenchanter").yaml().getStringList("disable-with"));
+        Blocks.IDS.stream().filter(id -> !id.equals("disenchanter")).forEach(id -> assertFalse(Blocks.def(id).yaml().contains("disable-with"), id));
+    }
+
+    /** Sacar un bloque del generador no sale más barato que triturando la piedra de la extrusora. */
+    @Test void theGeneratorIsNotACheaperCrusher() {
+        RecipesConfig c = load(List.of());
+        long gravel = byId(c, "extruder/cobblestone").energy() + byId(c, "crusher/cobblestone").energy();
+        long sand = gravel + byId(c, "crusher/gravel").energy();
+        assertTrue(byId(c, "block_generator/gravel").energy() >= gravel);
+        assertTrue(byId(c, "block_generator/sand").energy() >= sand);
+        for (UtilRecipe r : of(c.recipes(), "block_generator")) {
+            assertTrue(r.free() && r.catalyst().isEmpty() && r.fluidInputs().get("water") > 0, r.id());
+        }
+    }
+
+    /** De agua y energía no salen metales ni gemas que la piedra de la extrusora no diera ya. */
+    @Test void theGeneratorOpensNoNewOre() {
+        List<UtilRecipe> all = wholeChain();
+        java.util.function.Function<List<String>, Set<String>> valuable = starts -> starts.stream()
+                .flatMap(s -> most(all, s).keySet().stream())
+                .filter(k -> k.matches("(dust_|RAW_|molten_)?.*(iron|gold|copper|diamond|emerald|lapis|redstone|quartz|coal|IRON|GOLD|COPPER|DIAMOND"
+                        + "|EMERALD|LAPIS|REDSTONE|QUARTZ|COAL|NETHERITE).*")).collect(java.util.stream.Collectors.toCollection(TreeSet::new));
+        Set<String> stone = valuable.apply(List.of("COBBLESTONE", "STONE", "BASALT", "OBSIDIAN"));
+        List<String> made = of(all, "block_generator").stream().map(r -> r.output().key()).toList();
+        assertEquals(List.of("DIRT", "GRAVEL", "SAND", "CLAY"), made);
+        Set<String> generator = valuable.apply(made);
+        assertTrue(generator.contains("IRON_NUGGET"), "la prueba no ve la separadora");
+        generator.removeAll(stone);
+        assertEquals(Set.of(), generator);
+        assertTrue(valuable.apply(List.of("RED_SAND")).contains("GOLD_NUGGET")); // por esto no da arena roja
     }
 }
