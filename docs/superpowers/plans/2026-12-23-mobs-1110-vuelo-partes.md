@@ -1,4 +1,4 @@
-# Mobs 1.10.0 (vuelo, partes y seis jefes) Implementation Plan
+# Mobs 1.11.0 (vuelo, partes y seis jefes) Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -9,7 +9,7 @@ al servidor. Los ataques siguen en `AttackRunner`. Un jefe sin las claves nuevas
 
 **Tech Stack:** Java 25, Paper 26.1.x, JUnit 5, Mockito, FreeMinecraftModels 2.12+, Python para los modelos.
 
-**Spec:** `docs/superpowers/specs/2026-12-23-mobs-1100-vuelo-partes-design.md`
+**Spec:** `docs/superpowers/specs/2026-12-23-mobs-1110-vuelo-partes-design.md`
 
 ## Global Constraints
 
@@ -152,7 +152,7 @@ al servidor. Los ataques siguen en `AttackRunner`. Un jefe sin las claves nuevas
 
 ### Task 9: Piloto, Serpiente abisal
 
-**Files:** Create `tools/mobs/jefes_1100.py`, `resources/mobs/bosses/abyssal_serpent.yml`, `encounters/abyssal_serpent.yml`,
+**Files:** Create `tools/mobs/jefes_1110.py`, `resources/mobs/bosses/abyssal_serpent.yml`, `encounters/abyssal_serpent.yml`,
 `models/rpgroll_abyssal_serpent{,_body,_tail}.bbmodel`; Modify `overhaul/command/BossValidator.java`, `BundledContentTest.java`.
 
 - [ ] `BossValidator`: avisa de vuelo sin ataques `AIR` o `ANY`, parte sin modelo, más de 12 partes y `BURROW` de más de 5 s. Una prueba por aviso.
@@ -185,10 +185,10 @@ al servidor. Los ataques siguen en `AttackRunner`. Un jefe sin las claves nuevas
 
 ### Task 12: Banco, docs y cierre
 
-- [ ] Unir a la rama lo último de `mobs-ia-2` y de `github/main`; suites de mobs, dungeons, magic, disasters, seasons y traders en verde.
+- [ ] Unir a la rama lo último de `github/main`; suites de mobs, dungeons, magic, disasters, seasons y traders en verde.
 - [ ] Bancos 26.1.2 y 26.3: cada jefe contra un bot quieto y uno que se aparta; ganar solo con espada; duración entre 2 y 4 minutos;
   parar, descargar y reiniciar a media pelea y contar partes sueltas (0); tres peleas a la vez, coste por tick; los ocho anteriores.
 - [ ] Una sala de Dungeons con el Dragón y con la Serpiente.
-- [ ] `docs/mobs/crear-criaturas.md` y `catalogo.md`; versión 1.10.0 en `mobs/build.gradle.kts` y `plugin.yml`; versión de Dungeons.
+- [ ] `docs/mobs/crear-criaturas.md` y `catalogo.md`; versión 1.11.0 en `mobs/build.gradle.kts` y `plugin.yml`; versión de Dungeons.
 - [ ] Revisión propia de la rama entera con las cinco líneas de Review Focus. Resultados en `mobs-overhaul-qa\QA.md`, ledger y memoria.
-- [ ] Parar: unir a main, GitHub, tienda y despliegue, cuando la IA nueva ya esté en main.
+- [ ] Parar: unir a main, GitHub, tienda y despliegue.

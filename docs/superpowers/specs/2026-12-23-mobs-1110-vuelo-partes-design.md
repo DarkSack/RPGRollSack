@@ -1,7 +1,7 @@
-# Mobs 1.10.0: jefes que vuelan y jefes por partes
+# Mobs 1.11.0: jefes que vuelan y jefes por partes
 
 Encargo de Sack: «sigue con la 1.10.0 de mobs» y, entre los enfoques propuestos, «Enfoque B». Cierra el catálogo de catorce
-jefes de la fase 7. Parte de la rama `mobs-ia-2` (IA nueva) y se une a main **después** de ella.
+jefes de la fase 7. Sale como **1.11.0**: el número 1.10.0 lo usó la IA nueva, que ya está en main y es la base de esta rama.
 
 ## Para qué
 
@@ -136,7 +136,7 @@ El daño en Dungeons **ya** sube con la dificultad; no se toca.
 
 ## Modelos
 
-Generados en `tools/mobs/jefes_1100.py`, texturas pintadas por código con la paleta de los bloques vanilla: seis cabezas o
+Generados en `tools/mobs/jefes_1110.py`, texturas pintadas por código con la paleta de los bloques vanilla: seis cabezas o
 cuerpos, cuerpo y cola de la serpiente, cristal del gólem y su versión agrietada, cola del dragón y sus otras dos fases.
 Sin FreeMinecraftModels se ve la criatura base con equipo; los avisos, el vuelo y las partes siguen funcionando.
 
@@ -174,7 +174,6 @@ Topes de coste: las partes se mueven cada 2 ticks, solo con un jugador a menos d
   encontrar sitio. Si en el banco casi ningún punto vale, se cambia de bioma.
 - El alcance de los ataques mide 3 bloques de alto desde la marca. Los del aire marcan el suelo, no la altura del jefe; si no,
   no alcanzarían a nadie.
-- La IA nueva aún no está publicada. Si cambia, hay que volver a unirla en esta rama.
 
 ## Decisiones mías, para revisar
 
