@@ -4,7 +4,7 @@ direction: SELL_TO_PLAYER
 plugin: RPGRoll-Items
 costs:
   - item: "traders:moneda_vacio"
-    amount: 25
+    amount: 60
 result:
   - item: "item:phoenix_feather"
     amount: 1

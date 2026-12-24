@@ -147,8 +147,19 @@ reinforce:
   protected: "&cBlock reinforced by &f{owner}&c: only its owner can remove the reinforcement."
   yours: "&eIt's your reinforced block: sneak and right-click it with the Reinforcer to remove the reinforcement."
 
+# Flechas de página de las listas.
+page:
+  previous: "&e« Previous"
+  next: "&eNext »"
+  current: "&7Page {page} of {pages}"
+
 admin_menu:
   title: "&8Needs · Admin"
+  title_stat: "&8Need: {name}"
+  title_afk: "&8Needs · AFK"
+  title_worlds: "&8Needs · Worlds"
+  title_players: "&8Needs · Players"
+  title_player: "&8Player: {player}"
   home_hint: "&7Click anything to adjust it."
   state_on: "&aon"
   state_off: "&coff"

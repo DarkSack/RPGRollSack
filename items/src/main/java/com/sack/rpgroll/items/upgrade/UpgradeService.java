@@ -87,8 +87,9 @@ public class UpgradeService {
         return Result.OK;
     }
 
-    private boolean canAfford(Player player, double amount) {
-        return VaultEconomy.get().map(economy -> economy.has(player, amount)).orElse(true);
+    static boolean canAfford(Player player, double amount) {
+        // Sin Vault no existe Economy, y la lambda de abajo no se puede ni crear.
+        return !VaultEconomy.isAvailable() || VaultEconomy.get().map(economy -> economy.has(player, amount)).orElse(true);
     }
 
     private boolean chargeMoney(Player player, double amount) {

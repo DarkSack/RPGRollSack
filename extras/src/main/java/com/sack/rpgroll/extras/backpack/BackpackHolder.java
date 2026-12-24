@@ -16,14 +16,16 @@ public class BackpackHolder implements InventoryHolder {
     private final BackpackData data;
     private final BackpackTier tier;
     private final Block block;
+    private final boolean drawn;
     private Inventory inventory;
     private int page;
 
-    BackpackHolder(Player viewer, BackpackData data, BackpackTier tier, Block block) {
+    BackpackHolder(Player viewer, BackpackData data, BackpackTier tier, Block block, boolean drawn) {
         this.viewer = viewer;
         this.data = data;
         this.tier = tier;
         this.block = block;
+        this.drawn = drawn;
     }
 
     void attach(Inventory inventory) {
@@ -50,6 +52,11 @@ public class BackpackHolder implements InventoryHolder {
     /** null si se abrió desde un ítem. */
     public Block block() {
         return block;
+    }
+
+    /** Quien la mira tiene los fondos dibujados. */
+    public boolean drawn() {
+        return drawn;
     }
 
     public int page() {

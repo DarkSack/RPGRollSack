@@ -1,5 +1,6 @@
 package com.sack.rpgroll.furniture.gui;
 
+import com.sack.rpgroll.common.integration.VaultEconomy;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.furniture.core.CarpenterRecipe;
 import com.sack.rpgroll.furniture.core.FurnitureDefinition;
@@ -38,15 +39,16 @@ import java.util.function.Predicate;
  */
 public class FurnitureMenu extends InventoryGUI {
 
-    public static final String BACKGROUND = "muebles";
+    static final String CATALOG_ID = "catalogo";
+    static final String CARPENTER_ID = "carpintero";
 
     public enum Mode {
         CARPENTER,
         CATALOG
     }
 
-    private static final int SIZE = 54;
-    private static final int PAGE = 45;
+    static final int SIZE = 54;
+    static final int PAGE = 45;
     private static final int PREV = 45;
     private static final int BACK = 49;
     private static final int NEXT = 53;
@@ -67,9 +69,10 @@ public class FurnitureMenu extends InventoryGUI {
 
     public FurnitureMenu(Player player, FurnitureManager manager, FurnitureItems items, LangManager lang, Mode mode,
             String station) {
-        super(player, FurnitureMenus.skin().title(BACKGROUND, lang.component(mode == Mode.CARPENTER
-                ? "gui.carpenter.title" : "gui.catalog.title",
-                "station", station == null ? "" : lang.raw("station." + station))), SIZE);
+        super(player, mode == Mode.CARPENTER
+                ? FurnitureMenus.title(CARPENTER_ID, lang.component("gui.carpenter.title",
+                        "station", Stations.name(lang, station == null ? CarpenterRecipe.DEFAULT_STATION : station)))
+                : FurnitureMenus.title(CATALOG_ID, lang.component("gui.catalog.title")), SIZE);
         this.manager = manager;
         this.items = items;
         this.lang = lang;
@@ -135,21 +138,24 @@ public class FurnitureMenu extends InventoryGUI {
         }
 
         if (page > 0) {
-            setItem(PREV, button(Material.ARROW, lang.component("gui.previous"), List.of()));
+            setItem(PREV, FurnitureMenus.drawn(button(Material.ARROW, lang.component("gui.previous"),
+                    List.of()), FurnitureMenus.PREVIOUS));
             actions.set(PREV, () -> {
                 page--;
                 build();
             });
         }
         if (page < pages - 1) {
-            setItem(NEXT, button(Material.ARROW, lang.component("gui.next"), List.of()));
+            setItem(NEXT, FurnitureMenus.drawn(button(Material.ARROW, lang.component("gui.next"),
+                    List.of()), FurnitureMenus.NEXT));
             actions.set(NEXT, () -> {
                 page++;
                 build();
             });
         }
         if (category != null) {
-            setItem(BACK, button(Material.OAK_DOOR, lang.component("gui.back"), List.of()));
+            setItem(BACK, FurnitureMenus.drawn(button(Material.OAK_DOOR, lang.component("gui.back"),
+                    List.of()), FurnitureMenus.BACK));
             actions.set(BACK, () -> {
                 if (selected != null) {
                     selected = null;
@@ -160,8 +166,8 @@ public class FurnitureMenu extends InventoryGUI {
                 build();
             });
         } else {
-            setItem(BACK, button(Material.BOOK, lang.component(mode == Mode.CARPENTER ? "gui.carpenter.help"
-                    : "gui.catalog.help"), List.of()));
+            setItem(BACK, FurnitureMenus.drawn(button(Material.BOOK, lang.component(mode == Mode.CARPENTER
+                    ? "gui.carpenter.help" : "gui.catalog.help"), List.of()), FurnitureMenus.HELP));
         }
     }
 
@@ -243,7 +249,8 @@ public class FurnitureMenu extends InventoryGUI {
             lines.add(lang.component("gui.catalog.not_craftable"));
         } else {
             if (mode == Mode.CATALOG) {
-                lines.add(lang.component("gui.catalog.made_at", "station", lang.raw("station." + recipe.station())));
+                lines.add(lang.component("gui.catalog.made_at", "station",
+                        Stations.name(lang, recipe.station())));
             }
             lines.add(lang.component("gui.cost.title"));
             for (Map.Entry<Material, Integer> entry : recipe.materials().entrySet()) {
@@ -273,7 +280,7 @@ public class FurnitureMenu extends InventoryGUI {
 
         if (mode == Mode.CATALOG) {
             if (admin) {
-                player.getInventory().addItem(items.create(def, variant, shift ? 16 : 1));
+                items.give(player, def, variant, shift ? 16 : 1);
                 player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.6f, 1.2f);
             }
             return;
@@ -300,7 +307,8 @@ public class FurnitureMenu extends InventoryGUI {
             player.playSound(player.getLocation(), Sound.UI_STONECUTTER_TAKE_RESULT, 0.8f, 1.0f);
             lang.send(player, "carpenter.crafted", "amount", made * recipe.amount(), "name", def.displayName(variant));
         }
-        if (result != Carpentry.Result.OK) {
+        // Con mayúsculas se hacen hasta diez: quedarse antes no es un fallo.
+        if (made == 0) {
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.6f, 1.0f);
             lang.send(player, "carpenter." + result.name().toLowerCase());
         }
@@ -353,8 +361,12 @@ public class FurnitureMenu extends InventoryGUI {
         return component.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
     }
 
-    private static String formatMoney(double money) {
-        return com.sack.rpgroll.common.integration.VaultEconomy.get()
-                .map(e -> e.format(money)).orElse(String.format(java.util.Locale.ROOT, "%.0f", money));
+    static String formatMoney(double money) {
+        // Sin Vault no existe Economy, y la lambda de abajo no se puede ni crear.
+        if (!VaultEconomy.isAvailable()) {
+            return new java.text.DecimalFormat("0.##", java.text.DecimalFormatSymbols.getInstance(java.util.Locale.ROOT))
+                    .format(money);
+        }
+        return VaultEconomy.get().map(e -> e.format(money)).orElseThrow();
     }
 }

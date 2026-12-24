@@ -18,8 +18,11 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-22. Si algo de a
 
 **A la venta desde el 2026-12-23:** 9.99 USD / 199.99 MXN, versión 1.0.0 (`573d4443`), ficha en tres idiomas con 10 imágenes (código de la
 tienda `ec80fd1`). Documentación publicada en https://docs.sackito.online/traders (`2bfbe0b`). Desplegada en main el mismo día (`sackito-network`, `infra/vps/despliegues/2026-12-23-traders-100`). Vista allí con el cliente: cuatro
-comerciantes, sus menús y una compra. Los tres fijos están puestos en el spawn del survival. Falta
-probar una licencia que cubra solo Traders.
+comerciantes, sus menús y una compra. Los tres fijos están puestos en el spawn del survival
+y siguen ahí tras los reinicios de main. La licencia solo de Traders, probada con la 1.0.1 (`docs/traders/QA-fase9.md`).
+
+**1.0.2, publicada en la tienda el 2026-12-23** (`af6e9414`, catálogo `a1ac881`): suben la pluma de fénix y el orbe antiguo
+(`docs/traders/CHANGELOG.md`). Puesta en el servidor esa noche: carga en el reinicio de las 05:20 del 24; falta mirarla allí.
 
 **1.0.1, publicada en la tienda el 2026-12-23** (`148059a0`, catálogo `837de5f`): los cuatro nombres grises en blanco
 (`docs/traders/CHANGELOG.md`). En el servidor sigue la 1.0.0, con esos nombres ya cambiados a mano.
@@ -46,8 +49,8 @@ La fase 8 va en dos entregas; su plan, aprobado el 2026-12-21, es
   repositorio en verde antes de corregirlos, y 1049 de Traders después. Vistos los dos en el cliente el
   2026-12-23. El jar de venta está en `E:\Dev\scratchpad\shop-structures\.rel\jar-traders100`; con licencia arranca y
   comercia. Precio decidido por Sack: 9.99 USD / 199.99 MXN. Siguen las capturas y la tienda.
-- **Por decidir:** el mercader del vacío da la pluma de fénix y el orbe antiguo por 25 monedas, unas 50 conchas de shulker, y Economy los
-  vende a 140 000 y 500 000. Van una vez por jugador.
+- **Precio de las rarezas del vacío (1.0.2, decidido por Sack el 2026-12-23):** la pluma de fénix pide 60 monedas y el orbe antiguo, 120 (antes 25
+  y 25). En una visita se juntan 42 como mucho. Economy los vende a 140 000 y 500 000. Van una vez por jugador.
 
 **Menús.** Sack pidió el 2026-12-19 no olvidar ninguna GUI. Están todas las de la spec (§11.3). Detalles por pulir: final de
 `QA-fase4.md`.

@@ -12,6 +12,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 
 import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -68,6 +69,15 @@ public final class FurnitureItems {
 
         item.setItemMeta(meta);
         return item;
+    }
+
+    /** Lo da de pila en pila; lo que no cabe cae a sus pies. */
+    public void give(Player player, FurnitureDefinition def, String variant, int amount) {
+
+        for (int left = amount; left > 0; left -= def.material().getMaxStackSize()) {
+            player.getInventory().addItem(create(def, variant, Math.min(left, def.material().getMaxStackSize()))).values()
+                    .forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
+        }
     }
 
     /** El ítem que muestra el ItemDisplay: solo el modelo, sin nombre ni PDC. */

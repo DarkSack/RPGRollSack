@@ -27,6 +27,7 @@ class EconomyServiceTest {
                 .thenReturn(new EconomyResponse(0, 100, EconomyResponse.ResponseType.FAILURE, "blocked"));
 
         try (var vault = mockStatic(VaultEconomy.class); var bukkit = mockStatic(Bukkit.class)) {
+            vault.when(VaultEconomy::isAvailable).thenReturn(true);
             vault.when(VaultEconomy::get).thenReturn(Optional.of(economy));
             bukkit.when(() -> Bukkit.getOfflinePlayer(employerId)).thenReturn(employer);
 

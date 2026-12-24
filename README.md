@@ -14,6 +14,43 @@ Ya no es un único plugin: es un **ecosistema de 1 core + 24 addons independient
 
 # 🆕 Novedades recientes
 
+## Nuevo módulo: RPGRoll-Combat 1.0.0
+
+Necesita RPGRoll-Lib 1.1.16 o posterior. Funciona sin el core y sin mods en el cliente.
+
+- ⚔️ **25 familias de armas** — cada una con su combo, ataque pesado que se carga, ataque en carrera, de salto y en caída, y una técnica en la tecla F. Valen también las armas de Minecraft y las de RPGRoll-Items
+- 🛡️ **Defensa activa** — guardia, parry, contraataque y esquiva con doble toque, todo con stamina (la de RPGRoll-Extras, o una propia)
+- 🌟 **Maestrías** — cada familia sube de nivel al usarla y tiene su árbol
+- 🎨 **34 armas con modelo propio y siete menús dibujados** — van en el paquete de SackResourcePack: tras instalarlo, `/srp publish`. Se hacen en la mesa de crafteo y en la de herrería
+
+## RPGRoll-Items 1.1.15
+
+- ⚔️ **Dos stats que ya hacen algo** — con RPGRoll-Combat, `attack_speed` acorta o alarga los ataques y `armor_penetration` ignora parte de la armadura, las dos en %. La penetración también ignora la `defense` de otros ítems, con Combat o sin él
+
+## Sin Vault ya no falla nada: Core 1.1.12, Items 1.1.16, Machines 1.1.16, Quests 1.1.14, Ranching 1.1.14 y Workers 1.1.14
+
+Los seis necesitan RPGRoll-Lib 1.1.16 o posterior. Sale también **RPGRoll-Lib 1.1.18**.
+
+- 🐛 **Servidores sin Vault** — un precio, una mejora con coste, un salario, el dinero de un trabajo o `GIVE_MONEY` cortaban la acción con un error en la consola. Ahora las mejoras de Items y los salarios de Workers son gratis, las de Machines con precio no se pueden pagar, y los trabajos y las misiones dan el resto de sus premios
+- 🐛 **Core** — si la base de datos falla al guardar un personaje, se reintenta cada 30 segundos y no se pierde al salir el jugador. La experiencia de los niveles que no están en `levelup-rewards.yml` se calcula entre los que sí: **los intermedios piden más que antes**
+- 🐛 **Ranching** — comprar o vender un animal comprueba que la oferta sigue igual y devuelve el dinero si algo falla
+- 🐛 **Workers** — un trabajador que cobra por entrega solo deja los objetos en el almacén si se le puede pagar
+- 🐛 **Lib** — un menú con fondo y sin título ya se abre a quien no tiene el paquete de recursos
+
+## RPGRoll-Extras 1.1.14
+
+- 🎨 **Menús dibujados** — el menú del servidor, los warps, las cerraduras, las mochilas y el panel de necesidades traen su fondo y sus botones en el jar. Tus menús de `menus/` también: cada uno elige con `background:`
+- 🔧 **Al actualizar** pon `menus.pack: auto` en `config.yml`, reinicia y ejecuta `/srp publish`
+- 🐛 `/warps` y las listas del panel tienen páginas, y un YAML con un error ya no se guarda vacío — lista completa en [`docs/extras/CHANGELOG.md`](docs/extras/CHANGELOG.md)
+
+## RPGRoll-Furniture 1.1.14
+
+Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la consola dice qué falta.
+
+- 🎨 **Menús dibujados** — el catálogo, el carpintero, los muebles que guardan y las papeleras traen su fondo y sus botones en el jar. En un almacén abierto por varios, cada uno lo ve según tenga o no el paquete
+- 🔧 **Al actualizar** pon `menus.pack: auto` en `config.yml`, reinicia y ejecuta `/srp publish`
+- 🐛 El catálogo ya funciona sin Vault, no se pierden muebles con el inventario lleno y Mayús+clic en el carpintero no se queja al acabarse el material — lista completa en [`docs/furniture/CHANGELOG.md`](docs/furniture/CHANGELOG.md)
+
 ## SackResourcePack 1.1.12
 
 - 🔧 **Paquete servido desde Caddy o nginx** — la 1.1.11 creaba `build/resourcepack.zip` legible solo para el usuario del servidor, y un servidor web aparte respondía 403. Si usas el servidor HTTP del plugin no te afectaba
@@ -57,6 +94,10 @@ Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la co
 - 🔧 **Arreglos del editor** — guardar ya no borra `translations` ni crea otro archivo con el mismo id, el menú vuelve solo tras escribir en el chat, el clic derecho vacía los campos opcionales, un valor mal escrito avisa en vez de guardarse y las listas largas tienen páginas
 - 🌍 **Comandos en tu idioma** — `/canal unirse`, `/ignorar`, `/idioma aprender`… en español y portugués; los nombres en inglés siguen funcionando
 
+## RPGRoll-Mobs 1.10.1
+
+- 🏹 **Flechas contra criaturas con modelo** — con FreeMinecraftModels, su daño llegaba sin decir quién había disparado: los jefes de altar no lo recibían y las demás criaturas no sabían de quién venía. Ahora cuentan como cualquier flecha, también para el reparto del botín, y la armadura de la criatura las frena
+
 ## RPGRoll-Mobs 1.10.0 y RPGRoll-Dungeons 1.4.2
 
 Mobs necesita RPGRoll-Lib 1.1.16 o posterior. Los archivos de `ai/`, `elites/`, `variants/` y `mobs/bosses/` que no hayas editado se actualizan solos al arrancar. Los que editaste no se tocan: su versión nueva queda en `.rpgroll/actualizaciones/`, dentro de la carpeta de Mobs.
@@ -94,7 +135,7 @@ Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la co
 - 🌟 **Menús dibujados** — los 20 menús de `/ascendadmin browser` llevan fondo propio si usas SackResourcePack: tras actualizar, `/srp publish`. Quien no tenga el paquete ve los de cofre
 - 🔧 **Arreglos del editor** — guardar ya no borra `translations` ni crea otro archivo con el mismo id, el menú vuelve solo tras escribir en el chat, el clic derecho vacía los campos y un valor mal escrito ya no borra los que había
 
-## Nuevo módulo: RPGRoll-Traders 1.0.1
+## Nuevo módulo: RPGRoll-Traders 1.0.2
 
 Necesita RPGRoll-Lib 1.1.16 o posterior. El dinero lo ponen RPGRoll-Economy o Vault; sin ellos solo hay trueques.
 
@@ -247,6 +288,7 @@ Cada addon extiende el core con un sistema completo propio, construido por **com
 | 📖 **RPGRoll-Recipes**  | Recetario al estilo JEI: cómo se hace y para qué sirve cada objeto, leyendo las recetas vanilla, las de cualquier plugin, la fermentación y las estaciones de RPGRoll (`RecipeSource` en RPGRoll-Lib para que cualquier plugin publique las suyas) |
 | 🏗️ **RPGRoll-Structures** | Mesa de construcción de tres niveles que levanta estructuras desde tus esquemáticos (.nbt/.schem) con materiales, vista previa, reparación, mejoras, protección de zona y módulos de granja y parcela. Trae 5 estructuras de fábrica, editor dentro del juego y API |
 | 🏭 **RPGRoll-Machines** | Máquinas: hornos, altos hornos y ahumadores mejorables (velocidad, combustible, doble resultado), spawners con mejoras, pila y recogida con toque de seda, y canteras que excavan solas dentro del claim de su dueño (fortuna, toque de seda, autofundido, filtro) |
+| ⚔️ **RPGRoll-Combat** | Combate RPG sin mods: 25 familias de armas con combos, ataques cargados, técnicas, guardia, parry, esquiva, stamina y maestrías con árbol. Trae 34 armas con modelo propio y todo se ajusta en YAML |
 | 🛒 **RPGRoll-Traders** | Comerciantes con cara propia: tienda con stock y precios que se mueven, aparición por bioma, hora, estructura o evento, reputación y facciones, encargos, puestos de jugador, editor dentro del juego y detector de dinero infinito. Trae 20 comerciantes de fábrica |
 
 Ver el detalle completo de cada uno (comandos, permisos, formato YAML, ejemplos) en el sitio de documentación (`UI/`).
@@ -273,20 +315,21 @@ Ver el detalle completo de cada uno (comandos, permisos, formato YAML, ejemplos)
 | RPGRoll-Magic    | `/magic`, `/magicadmin`                          | RPGRoll-Lib, **RPGRoll** | RPGRoll-FX, RPGRoll-Effects                                            | **$18**         |
 | RPGRoll-Seasons  | `/seasons`, `/seasonsadmin`                      | RPGRoll-Lib **1.1.16**  | RPGRoll-FX, RPGRoll-Effects, Mobs, SackResourcePack                    | **$14**         |
 | RPGRoll-Fishing  | `/fishing`, `/fishingadmin`                      | RPGRoll-Lib             | RPGRoll-FX, RPGRoll-Effects, Seasons, SackResourcePack                 | **$14**         |
-| RPGRoll-Ranching | `/ranching`, `/ranchingadmin`                    | RPGRoll-Lib             | RPGRoll-FX, RPGRoll-Effects, Seasons, SackResourcePack                 | **$16**         |
-| RPGRoll-Workers  | `/workers`, `/workersadmin`                      | RPGRoll-Lib             | RPGRoll-FX, RPGRoll-Effects, Seasons, Ranching, Fishing, Guilds, Vault, SackResourcePack | **$16**         |
+| RPGRoll-Ranching | `/ranching`, `/ranchingadmin`                    | RPGRoll-Lib **1.1.16**  | RPGRoll-FX, RPGRoll-Effects, Seasons, SackResourcePack                 | **$16**         |
+| RPGRoll-Workers  | `/workers`, `/workersadmin`                      | RPGRoll-Lib **1.1.16**  | RPGRoll-FX, RPGRoll-Effects, Seasons, Ranching, Fishing, Guilds, Vault, SackResourcePack | **$16**         |
 | SackResourcePack | `/srp`                                           | _(ninguno, standalone)_ | S3 (subida remota)                                                      | **$12**         |
 | RPGRoll-Economy  | `/economy`, `/economyadmin`                      | RPGRoll-Lib             | Vault, PlaceholderAPI, Guilds, Seasons                                  | **$18**         |
 | RPGRoll-Crafting | `/crafting`, `/craftingadmin`                    | RPGRoll-Lib             | Items, Economy, Guilds, Seasons                                         | **$17**         |
 | RPGRoll-TAB      | `/tabadmin`                                      | RPGRoll-Lib             | ProtocolLib, PlaceholderAPI                                             | **$19**         |
-| RPGRoll-Extras   | `/extrasadmin`                                   | RPGRoll-Lib **1.1.16**  | RPGRoll-TAB, RPGRoll-Seasons, PlaceholderAPI, Vault                     | **$13**         |
+| RPGRoll-Extras   | `/extrasadmin`                                   | RPGRoll-Lib **1.1.16**  | SackResourcePack, RPGRoll-TAB, RPGRoll-Seasons, PlaceholderAPI, Vault                     | **$13**         |
 | RPGRoll-Traps    | `/trapadmin`                                     | RPGRoll-Lib **1.1.14**  | Guilds, Items, RPGRoll-Effects, Mobs, PlaceholderAPI                    | **$14**         |
 | RPGRoll-Pass     | `/pase`, `/diario`, `/votar`, `/passadmin`       | RPGRoll-Lib **1.1.16**  | Quests, Mobs, Crates, Items, Votifier, Vault                            | **$12**         |
-| RPGRoll-Furniture | `/muebles`, `/furnitureadmin`                  | RPGRoll-Lib             | SackResourcePack, Vault                                                 | **$14**         |
+| RPGRoll-Furniture | `/muebles`, `/furnitureadmin`                  | RPGRoll-Lib **1.1.16**  | SackResourcePack, Vault                                                 | **$14**         |
 | RPGRoll-Emotes   | `/emotes`, `/emote`, `/emotesadmin`              | RPGRoll-Lib, **BetterModel** | SackResourcePack, RPGRoll-Magic                                    | —               |
 | RPGRoll-Recipes  | `/recetas` (`/jei`)                              | RPGRoll-Lib             | Crafting, Furniture, Items, Extras (solo orden de carga)                | **$8**          |
 | RPGRoll-Machines | `/machines`                                      | RPGRoll-Lib **1.1.16**  | Vault, GriefPrevention, Items, Crates                                   | **$14**         |
 | RPGRoll-Structures | `/structures`, `/structuresadmin`              | RPGRoll-Lib **1.1.16**  | SackResourcePack, Vault, WorldEdit/FAWE, WorldGuard, GriefPrevention, MythicMobs | **$12**         |
+| RPGRoll-Combat   | `/rpgcombat` (`/combate`)                        | RPGRoll-Lib **1.1.16**  | SackResourcePack, Items, Extras, Effects, Guilds, Magic, PlaceholderAPI | $14.99          |
 | RPGRoll-Traders  | `/rpgtraders`                                    | RPGRoll-Lib **1.1.16**  | SackResourcePack, Economy, Vault, Items, NPCs, Mobs, Ascension, Quests, Crafting, Seasons, Dungeons, Structures, FreeMinecraftModels, PlaceholderAPI, ItemsAdder, Oraxen, Nexo | $9.99     |
 
 **Solo Ascension y Magic necesitan el core**: prestigio y hechizos trabajan directamente sobre el

@@ -1,0 +1,8 @@
+# Fondos de los menús de RPGRoll-Extras, generados con tools/extras/menus.py.
+id: rpgroll-extras
+name: rpgroll-extras
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_extras
+priority: 25
+description: 'Menús de RPGRoll-Extras'

@@ -1,6 +1,6 @@
 # RPGRoll Combat — qué hace
 
-Versión 0.7.0. Lo de esta página está en el código, con pruebas automáticas. Los ataques se probaron con bots en un
+Versión 1.0.0. Lo de esta página está en el código, con pruebas automáticas. Los ataques se probaron con bots en un
 servidor de pruebas el 2026-12-04, y la defensa (0.2) el 2026-12-05, sin cliente real todavía. La distancia y el
 báculo (0.3), el 2026-12-08, con un bot y con RPGRoll-Magic instalado. Las maestrías, las técnicas y las armas
 especiales (0.4), el 2026-12-08, con un bot, core y Magic. Los modelos y las recetas (0.5), el 2026-12-23, con bots y con

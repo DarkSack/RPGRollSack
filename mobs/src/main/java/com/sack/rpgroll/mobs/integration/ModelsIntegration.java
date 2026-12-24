@@ -1,5 +1,6 @@
 package com.sack.rpgroll.mobs.integration;
 
+import com.magmaguy.freeminecraftmodels.api.ModeledEntityHitByProjectileEvent;
 import com.magmaguy.freeminecraftmodels.api.ModeledEntityManager;
 import com.magmaguy.freeminecraftmodels.customentity.DynamicEntity;
 import com.magmaguy.freeminecraftmodels.easyminecraftgoals.NMSManager;
@@ -15,8 +16,11 @@ import org.bukkit.entity.Ageable;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Slime;
 import org.bukkit.entity.Steerable;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
@@ -31,6 +35,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 
 /**
  * Modelos de Blockbench sobre los mobs, con FreeMinecraftModels (gratis, GPLv3).
@@ -104,6 +109,18 @@ public final class ModelsIntegration {
 
     public static boolean hasModel(LivingEntity entity) {
         return isAvailable() && Fmm.has(entity);
+    }
+
+    /** Avisa de cada proyectil que alcanza a una criatura con modelo, antes de que FMM le haga daño. */
+    public static void onArrow(Plugin plugin, Listener listener, BiConsumer<Entity, Projectile> hit) {
+        if (isAvailable()) {
+            Fmm.onArrow(plugin, listener, hit);
+        }
+    }
+
+    /** ¿Lleva un modelo que le puso este plugin? */
+    public static boolean isOurs(LivingEntity entity) {
+        return entity.getPersistentDataContainer().has(MODELED);
     }
 
     /** ¿Se le puede poner ese modelo ahora mismo? Falso también mientras FreeMinecraftModels arranca. */
@@ -222,6 +239,15 @@ public final class ModelsIntegration {
     }
 
     private static final class Fmm {
+
+        /** En LOW: FMM hace el daño en su propio oyente del evento, con prioridad normal. */
+        static void onArrow(Plugin plugin, Listener listener, BiConsumer<Entity, Projectile> hit) {
+            Bukkit.getPluginManager().registerEvent(ModeledEntityHitByProjectileEvent.class, listener,
+                    EventPriority.LOW, (same, event) -> {
+                        ModeledEntityHitByProjectileEvent arrow = (ModeledEntityHitByProjectileEvent) event;
+                        hit.accept(arrow.getEntity().getUnderlyingEntity(), arrow.getProjectile());
+                    }, plugin, true);
+        }
 
         static boolean canShow(String modelId) {
             return NMSManager.getAdapter() != null && ModeledEntityManager.modelExists(modelId);

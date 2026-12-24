@@ -37,4 +37,19 @@ class WarpsTest {
         assertEquals(1, reloaded.ownedBy(ana));
         assertEquals(1, reloaded.ownedBy(luis));
     }
+
+    @org.junit.jupiter.api.Test
+    void theMenuFindsAFreeNameForEachNewWarp() {
+        java.util.Set<String> taken = new java.util.HashSet<>();
+        for (String expected : java.util.List.of("sack", "sack_2", "sack_3")) {
+            org.junit.jupiter.api.Assertions.assertEquals(expected, WarpCommand.freeName("Sack", taken::contains));
+            taken.add(expected);
+        }
+        taken.clear();
+        for (int i = 0; i < 12; i++) {
+            String name = WarpCommand.freeName("ABCDEFGHIJKLMNOP", taken::contains);
+            org.junit.jupiter.api.Assertions.assertTrue(name.length() <= 16 && taken.add(name), name);
+        }
+        org.junit.jupiter.api.Assertions.assertEquals("warp", WarpCommand.freeName(".", name -> false));
+    }
 }
