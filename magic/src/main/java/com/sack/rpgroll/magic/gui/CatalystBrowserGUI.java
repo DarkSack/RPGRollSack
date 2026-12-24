@@ -8,40 +8,43 @@ import com.sack.rpgroll.magic.core.CatalystManager;
 import com.sack.rpgroll.magic.core.SpellCatalyst;
 import com.sack.rpgroll.util.ComponentUtils;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.List;
-import java.util.Locale;
 
 public class CatalystBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String BACKGROUND = "catalizadores";
+    static final int SIZE = 45;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final CatalystManager catalystManager;
     private final ChatPromptManager chatPromptManager;
-    private List<SpellCatalyst> catalysts;
+    private final Runnable onBack;
+    private List<SpellCatalyst> catalysts = List.of();
 
-    public CatalystBrowserGUI(Player player, CatalystManager catalystManager, ChatPromptManager chatPromptManager) {
-        super(player, chatPromptManager.lang().component("gui.catalyst_browser.title"), SIZE);
+    public CatalystBrowserGUI(Player player, CatalystManager catalystManager, ChatPromptManager chatPromptManager,
+            Runnable onBack) {
+        super(player, MagicMenus.title(BACKGROUND, chatPromptManager.lang().component("gui.catalyst_browser.title")),
+                SIZE);
         this.catalystManager = catalystManager;
         this.chatPromptManager = chatPromptManager;
-        this.catalysts = List.copyOf(catalystManager.getAll());
+        this.onBack = onBack;
     }
 
     @Override
     public void build() {
 
+        catalysts = List.copyOf(catalystManager.getAll()); // al volver del editor o de crear, ya cambió
+
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, MagicMenus.filler());
         }
 
         LangManager lang = chatPromptManager.lang();
@@ -57,11 +60,11 @@ public class CatalystBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, MagicMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.catalyst_browser.new"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, MagicMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override
@@ -71,7 +74,7 @@ public class CatalystBrowserGUI extends InventoryGUI {
         int slot = event.getSlot();
 
         if (slot < catalysts.size() && slot < 36) {
-            new CatalystEditorGUI(player, catalysts.get(slot), catalystManager, chatPromptManager, this::reopen)
+            new CatalystEditorGUI(player, catalysts.get(slot), catalystManager, chatPromptManager, this::open)
                     .open();
             return;
         }
@@ -82,30 +85,21 @@ public class CatalystBrowserGUI extends InventoryGUI {
         }
 
         if (slot == BACK_SLOT) {
-            close();
+            onBack.run();
         }
     }
 
     private void promptNew() {
-        chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.catalyst_browser.prompt_new_id"), value -> {
+        chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.catalyst_browser.prompt_new_id"), value ->
+                ChatFormats.read(player, chatPromptManager.lang(), value, ChatFormats::id, id -> {
+                    if (catalystManager.exists(id)) {
+                        chatPromptManager.lang().send(player, "gui.catalyst_browser.already_exists");
+                        return;
+                    }
 
-            String id = value.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
-
-            if (catalystManager.exists(id)) {
-                chatPromptManager.lang().send(player, "gui.catalyst_browser.already_exists");
-                reopen();
-                return;
-            }
-
-            SpellCatalyst catalyst = new SpellCatalyst(id, id, "BLAZE_ROD", "", 1.0, 1.0, 1.0);
-            catalystManager.save(catalyst);
-            reopen();
-        });
-    }
-
-    private void reopen() {
-        this.catalysts = List.copyOf(catalystManager.getAll());
-        open();
+                    SpellCatalyst catalyst = new SpellCatalyst(id, id, "BLAZE_ROD", "", 1.0, 1.0, 1.0);
+                    catalystManager.save(catalyst);
+                }));
     }
 
 }

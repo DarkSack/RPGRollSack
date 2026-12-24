@@ -1,6 +1,6 @@
 package com.sack.rpgroll.magic.core;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -55,7 +55,7 @@ public class SpellDefinitionWriter {
 
         try {
             folder.mkdirs();
-            YamlSaver.save(config, new File(folder, spell.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, spell.id()));
         } catch (IOException e) {
             throw new RuntimeException("No se pudo guardar el hechizo " + spell.id(), e);
         }

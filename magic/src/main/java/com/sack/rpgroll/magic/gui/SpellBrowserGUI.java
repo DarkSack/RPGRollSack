@@ -11,7 +11,6 @@ import com.sack.rpgroll.magic.core.SpellCost;
 import com.sack.rpgroll.magic.core.SpellManager;
 import com.sack.rpgroll.magic.core.SchoolManager;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
@@ -24,31 +23,37 @@ import java.util.Set;
 
 public class SpellBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String BACKGROUND = "hechizos";
+    static final int SIZE = 45;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final SpellManager spellManager;
     private final SchoolManager schoolManager;
     private final ChatPromptManager chatPromptManager;
-    private List<Spell> spells;
+    private final Runnable onBack;
+    private List<Spell> spells = List.of();
 
     public SpellBrowserGUI(Player player, SpellManager spellManager, SchoolManager schoolManager,
-            ChatPromptManager chatPromptManager) {
-        super(player, chatPromptManager.lang().component("gui.spell_browser.title"), SIZE);
+            ChatPromptManager chatPromptManager,
+            Runnable onBack) {
+        super(player, MagicMenus.title(BACKGROUND, chatPromptManager.lang().component("gui.spell_browser.title")),
+                SIZE);
         this.spellManager = spellManager;
         this.schoolManager = schoolManager;
         this.chatPromptManager = chatPromptManager;
-        this.spells = List.copyOf(spellManager.getAll());
+        this.onBack = onBack;
     }
 
     @Override
     public void build() {
 
+        spells = List.copyOf(spellManager.getAll()); // al volver del editor o de crear, ya cambió
+
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, MagicMenus.filler());
         }
 
         LangManager lang = chatPromptManager.lang();
@@ -70,11 +75,11 @@ public class SpellBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, MagicMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.spell_browser.new"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, MagicMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override
@@ -85,7 +90,7 @@ public class SpellBrowserGUI extends InventoryGUI {
 
         if (slot < spells.size() && slot < 36) {
             new SpellEditorHubGUI(player, spells.get(slot), spellManager, schoolManager, chatPromptManager,
-                    this::reopen).open();
+                    this::open).open();
             return;
         }
 
@@ -95,7 +100,7 @@ public class SpellBrowserGUI extends InventoryGUI {
         }
 
         if (slot == BACK_SLOT) {
-            close();
+            onBack.run();
         }
     }
 
@@ -117,32 +122,25 @@ public class SpellBrowserGUI extends InventoryGUI {
                 return;
             }
 
-            String id = parts[0].toLowerCase(Locale.ROOT).replace(' ', '_');
-            String schoolId = parts[1].toLowerCase(Locale.ROOT);
+            ChatFormats.read(player, lang, parts[0], ChatFormats::id, id -> {
+                String schoolId = parts[1].toLowerCase(Locale.ROOT);
 
-            if (spellManager.exists(id)) {
-                lang.send(player, "gui.spell_browser.already_exists");
-                reopen();
-                return;
-            }
+                if (spellManager.exists(id)) {
+                    lang.send(player, "gui.spell_browser.already_exists");
+                    return;
+                }
 
-            if (!schoolManager.exists(schoolId)) {
-                lang.send(player, "gui.spell_browser.unknown_school", "id", schoolId);
-                reopen();
-                return;
-            }
+                if (!schoolManager.exists(schoolId)) {
+                    lang.send(player, "gui.spell_browser.unknown_school", "id", schoolId);
+                    return;
+                }
 
-            Spell spell = new Spell(id, id, "BLAZE_POWDER", "WHITE", schoolId, null, 1, SpellCost.none(), 0, 20,
-                    SpellCastTrigger.RIGHT_CLICK, null, 0, Set.of(), "", List.of());
+                Spell spell = new Spell(id, id, "BLAZE_POWDER", "WHITE", schoolId, null, 1, SpellCost.none(), 0, 20,
+                        SpellCastTrigger.RIGHT_CLICK, null, 0, Set.of(), "", List.of());
 
-            spellManager.save(spell);
-            reopen();
+                spellManager.save(spell);
+            });
         });
-    }
-
-    private void reopen() {
-        this.spells = List.copyOf(spellManager.getAll());
-        open();
     }
 
 }

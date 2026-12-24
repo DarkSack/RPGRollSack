@@ -6,7 +6,6 @@ import com.sack.rpgroll.util.ComponentUtils;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
-import com.sack.rpgroll.magic.item.MagicItemFactory;
 import com.sack.rpgroll.magic.core.SchoolManager;
 import com.sack.rpgroll.magic.core.Spell;
 import com.sack.rpgroll.magic.core.SpellCastTrigger;
@@ -14,15 +13,12 @@ import com.sack.rpgroll.magic.core.SpellCost;
 import com.sack.rpgroll.magic.core.SpellManager;
 import com.sack.rpgroll.magic.core.SpellRarity;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-import java.util.List;
 import java.util.Locale;
 
 /**
@@ -33,29 +29,30 @@ import java.util.Locale;
  */
 public class SpellEditorHubGUI extends InventoryGUI {
 
-    private static final int SIZE = 54;
+    static final String BACKGROUND = "hechizo";
+    static final int SIZE = 54;
 
-    private static final int NAME_SLOT = 0;
-    private static final int ICON_SLOT = 1;
-    private static final int COLOR_SLOT = 2;
-    private static final int SCHOOL_SLOT = 3;
-    private static final int RARITY_SLOT = 4;
-    private static final int LEVEL_SLOT = 5;
-    private static final int DESCRIPTION_SLOT = 6;
+    static final int NAME_SLOT = 0;
+    static final int ICON_SLOT = 1;
+    static final int COLOR_SLOT = 2;
+    static final int SCHOOL_SLOT = 3;
+    static final int RARITY_SLOT = 4;
+    static final int LEVEL_SLOT = 5;
+    static final int DESCRIPTION_SLOT = 6;
 
-    private static final int MANA_SLOT = 9;
-    private static final int HEALTH_COST_SLOT = 10;
-    private static final int XP_COST_SLOT = 11;
-    private static final int REAGENT_SLOT = 12;
+    static final int MANA_SLOT = 9;
+    static final int HEALTH_COST_SLOT = 10;
+    static final int XP_COST_SLOT = 11;
+    static final int REAGENT_SLOT = 12;
 
-    private static final int CAST_TIME_SLOT = 18;
-    private static final int COOLDOWN_SLOT = 19;
-    private static final int TRIGGER_SLOT = 20;
-    private static final int TREE_PARENT_SLOT = 21;
-    private static final int TREE_TIER_SLOT = 22;
+    static final int CAST_TIME_SLOT = 18;
+    static final int COOLDOWN_SLOT = 19;
+    static final int TRIGGER_SLOT = 20;
+    static final int TREE_PARENT_SLOT = 21;
+    static final int TREE_TIER_SLOT = 22;
 
-    private static final int COMPONENTS_SLOT = 31;
-    private static final int BACK_SLOT = 49;
+    static final int COMPONENTS_SLOT = 31;
+    static final int BACK_SLOT = 49;
 
     private final SpellManager spellManager;
     private final SchoolManager schoolManager;
@@ -66,7 +63,8 @@ public class SpellEditorHubGUI extends InventoryGUI {
 
     public SpellEditorHubGUI(Player player, Spell spell, SpellManager spellManager, SchoolManager schoolManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, chatPromptManager.lang().component("gui.spell_editor.title", "id", spell.id()), SIZE);
+        super(player, MagicMenus.title(BACKGROUND, chatPromptManager.lang().component("gui.spell_editor.title", "id",
+                spell.id())), SIZE);
         this.current = spell;
         this.spellManager = spellManager;
         this.schoolManager = schoolManager;
@@ -87,85 +85,85 @@ public class SpellEditorHubGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, MagicMenus.filler());
         }
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
-                .setName(lang.component("gui.common.name_label", "name", current.displayName())).build());
+        setItem(NAME_SLOT, MagicMenus.button(new ItemBuilder(Material.NAME_TAG)
+                .setName(lang.component("gui.common.name_label", "name", current.displayName())).build()));
 
         setItem(ICON_SLOT, new ItemBuilder(SchoolBrowserGUI.parseMaterial(current.icon()))
                 .setName(lang.component("gui.common.icon_label", "icon", current.icon())).build());
 
-        setItem(COLOR_SLOT, new ItemBuilder(Material.PAPER)
+        setItem(COLOR_SLOT, MagicMenus.button(new ItemBuilder(Material.PAPER)
                 .setName(ComponentUtils.parseWithDefault(lang.raw("gui.spell_editor.color_label", "color", current.color()),
                         SchoolBrowserGUI.parseColor(current.color())))
-                .build());
+                .build()));
 
-        setItem(SCHOOL_SLOT, new ItemBuilder(Material.ENCHANTED_BOOK)
-                .setName(lang.component("gui.spell_editor.school_label", "schoolId", current.schoolId())).build());
+        setItem(SCHOOL_SLOT, MagicMenus.button(new ItemBuilder(Material.ENCHANTED_BOOK)
+                .setName(lang.component("gui.spell_editor.school_label", "schoolId", current.schoolId())).build()));
 
-        setItem(RARITY_SLOT, new ItemBuilder(Material.NETHER_STAR)
+        setItem(RARITY_SLOT, MagicMenus.button(new ItemBuilder(Material.NETHER_STAR)
                 .setName(lang.component("gui.spell_editor.rarity_label", "rarity", current.rarity()))
-                .setLore(lang.component("gui.common.click_cycle_fem")).build());
+                .setLore(lang.component("gui.common.click_cycle_fem")).build()));
 
-        setItem(LEVEL_SLOT, new ItemBuilder(Material.EXPERIENCE_BOTTLE)
+        setItem(LEVEL_SLOT, MagicMenus.button(new ItemBuilder(Material.EXPERIENCE_BOTTLE)
                 .setName(lang.component("gui.spell_editor.level_label", "level", current.level()))
-                .setLore(lang.component("gui.common.step_1")).build());
+                .setLore(lang.component("gui.common.step_1")).build()));
 
-        setItem(DESCRIPTION_SLOT, new ItemBuilder(Material.WRITTEN_BOOK)
+        setItem(DESCRIPTION_SLOT, MagicMenus.button(new ItemBuilder(Material.WRITTEN_BOOK)
                 .setName(lang.component("gui.common.description_title"))
-                .setLore(MagicItemFactory.description(
-                        current.description().isBlank() ? lang.raw("gui.common.no_description")
-                                : current.description()))
-                .build());
+                .setLore(MagicMenus.descriptionLore(lang, current.description()))
+                .build()));
 
         SpellCost cost = current.cost();
 
-        setItem(MANA_SLOT, new ItemBuilder(Material.LAPIS_LAZULI)
+        setItem(MANA_SLOT, MagicMenus.button(new ItemBuilder(Material.LAPIS_LAZULI)
                 .setName(lang.component("gui.spell_editor.mana_cost_label", "value", cost.mana()))
-                .setLore(lang.component("gui.common.step_5")).build());
+                .setLore(lang.component("gui.common.step_5")).build()));
 
-        setItem(HEALTH_COST_SLOT, new ItemBuilder(Material.REDSTONE)
+        setItem(HEALTH_COST_SLOT, MagicMenus.button(new ItemBuilder(Material.REDSTONE)
                 .setName(lang.component("gui.spell_editor.health_cost_label", "value", cost.health()))
-                .setLore(lang.component("gui.common.step_1")).build());
+                .setLore(lang.component("gui.common.step_1")).build()));
 
-        setItem(XP_COST_SLOT, new ItemBuilder(Material.EXPERIENCE_BOTTLE)
+        setItem(XP_COST_SLOT, MagicMenus.button(new ItemBuilder(Material.EXPERIENCE_BOTTLE)
                 .setName(lang.component("gui.spell_editor.xp_cost_label", "value", cost.experience()))
-                .setLore(lang.component("gui.common.step_5")).build());
+                .setLore(lang.component("gui.common.step_5")).build()));
 
-        setItem(REAGENT_SLOT, new ItemBuilder(Material.NETHER_WART)
+        setItem(REAGENT_SLOT, MagicMenus.button(new ItemBuilder(Material.NETHER_WART)
                 .setName(lang.component("gui.spell_editor.reagent_label", "value",
                         cost.hasReagent() ? cost.reagentAmount() + "x " + cost.reagentMaterial()
                                 : lang.raw("gui.common.none")))
-                .setLore(lang.component("gui.spell_editor.reagent_lore")).build());
+                .setLore(lang.component("gui.spell_editor.reagent_lore"),
+                        lang.component("gui.common.clear_hint")).build()));
 
-        setItem(CAST_TIME_SLOT, new ItemBuilder(Material.CLOCK)
+        setItem(CAST_TIME_SLOT, MagicMenus.button(new ItemBuilder(Material.CLOCK)
                 .setName(lang.component("gui.spell_editor.cast_time_label", "ticks", current.castTimeTicks()))
                 .setLore(lang.component("gui.spell_editor.cast_time_lore"),
-                        lang.component("gui.common.step_20")).build());
+                        lang.component("gui.common.step_20")).build()));
 
-        setItem(COOLDOWN_SLOT, new ItemBuilder(Material.REPEATER)
+        setItem(COOLDOWN_SLOT, MagicMenus.button(new ItemBuilder(Material.REPEATER)
                 .setName(lang.component("gui.spell_editor.cooldown_label", "ticks", current.cooldownTicks()))
-                .setLore(lang.component("gui.common.step_20")).build());
+                .setLore(lang.component("gui.common.step_20")).build()));
 
-        setItem(TRIGGER_SLOT, new ItemBuilder(Material.STICK)
+        setItem(TRIGGER_SLOT, MagicMenus.button(new ItemBuilder(Material.STICK)
                 .setName(lang.component("gui.spell_editor.trigger_label", "trigger", current.trigger()))
-                .setLore(lang.component("gui.common.click_cycle_masc")).build());
+                .setLore(lang.component("gui.common.click_cycle_masc")).build()));
 
-        setItem(TREE_PARENT_SLOT, new ItemBuilder(Material.LADDER)
+        setItem(TREE_PARENT_SLOT, MagicMenus.button(new ItemBuilder(Material.LADDER)
                 .setName(lang.component("gui.spell_editor.tree_parent_label", "value",
                         current.treeParentId() == null ? lang.raw("gui.common.none") : current.treeParentId()))
-                .setLore(lang.component("gui.spell_editor.tree_parent_lore")).build());
+                .setLore(lang.component("gui.spell_editor.tree_parent_lore"),
+                        lang.component("gui.common.clear_hint")).build()));
 
-        setItem(TREE_TIER_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(TREE_TIER_SLOT, MagicMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.spell_editor.tree_tier_label", "tier", current.treeTier()))
-                .setLore(lang.component("gui.common.step_1")).build());
+                .setLore(lang.component("gui.common.step_1")).build()));
 
-        setItem(COMPONENTS_SLOT, new ItemBuilder(Material.COMMAND_BLOCK)
+        setItem(COMPONENTS_SLOT, MagicMenus.button(new ItemBuilder(Material.COMMAND_BLOCK)
                 .setName(lang.component("gui.spell_editor.components_label", "count", current.components().size()))
-                .setLore(lang.component("gui.spell_editor.components_lore")).build());
+                .setLore(lang.component("gui.spell_editor.components_lore")).build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, MagicMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override
@@ -182,12 +180,14 @@ public class SpellEditorHubGUI extends InventoryGUI {
         }
 
         if (slot == ICON_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.common.prompt_icon"), this::withIconAndReplace);
+            chatPromptManager.prompt(player, lang.raw("gui.common.prompt_icon"), value ->
+                    ChatFormats.read(player, lang, value, ChatFormats::material, this::withIconAndReplace));
             return;
         }
 
         if (slot == COLOR_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.spell_editor.prompt_color"), this::withColorAndReplace);
+            chatPromptManager.prompt(player, lang.raw("gui.spell_editor.prompt_color"), value ->
+                    ChatFormats.read(player, lang, value, ChatFormats::color, this::withColorAndReplace));
             return;
         }
 
@@ -215,7 +215,8 @@ public class SpellEditorHubGUI extends InventoryGUI {
         }
 
         if (slot == DESCRIPTION_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.common.prompt_description"), value -> replace(withDescription(value)));
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.common.prompt_description", value ->
+                    replace(withDescription(value)));
             return;
         }
 
@@ -241,20 +242,14 @@ public class SpellEditorHubGUI extends InventoryGUI {
         }
 
         if (slot == REAGENT_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.spell_editor.prompt_reagent"), value -> {
-
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.spell_editor.prompt_reagent", value -> {
                 SpellCost cost = current.cost();
-
-                if (value.equalsIgnoreCase("ninguno")) {
+                if (ChatFormats.orNone(value) == null) {
                     replace(withCost(new SpellCost(cost.mana(), cost.health(), cost.experience(), null, 1)));
                     return;
                 }
-
-                String[] parts = value.split(",");
-                String material = parts[0].trim().toUpperCase(Locale.ROOT);
-                int amount = parts.length > 1 ? parseIntOr(parts[1].trim(), 1) : 1;
-
-                replace(withCost(new SpellCost(cost.mana(), cost.health(), cost.experience(), material, amount)));
+                ChatFormats.read(player, lang, value, ChatFormats::reagent, reagent -> replace(withCost(new SpellCost(
+                        cost.mana(), cost.health(), cost.experience(), reagent.getKey(), reagent.getValue()))));
             });
             return;
         }
@@ -277,8 +272,9 @@ public class SpellEditorHubGUI extends InventoryGUI {
         }
 
         if (slot == TREE_PARENT_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.spell_editor.prompt_tree_parent"),
-                    value -> replace(withTreeParent(value.equalsIgnoreCase("ninguno") ? null : value.trim())));
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.spell_editor.prompt_tree_parent", value ->
+                    ChatFormats.read(player, lang, value, ChatFormats.idOrNone(spellManager::exists),
+                            parent -> replace(withTreeParent(parent))));
             return;
         }
 
@@ -300,7 +296,7 @@ public class SpellEditorHubGUI extends InventoryGUI {
 
     private void onComponentsBack() {
         current = spellManager.get(current.id()).orElse(current);
-        build();
+        open(); // el de componentes sigue delante: con build() «Volver» no hacía nada
     }
 
     private void withIconAndReplace(String value) {
@@ -392,14 +388,6 @@ public class SpellEditorHubGUI extends InventoryGUI {
                 current.rarity(), current.level(), current.cost(), current.castTimeTicks(), current.cooldownTicks(),
                 current.trigger(), current.treeParentId(), treeTier, current.tags(), current.description(),
                 current.components());
-    }
-
-    private int parseIntOr(String raw, int fallback) {
-        try {
-            return Integer.parseInt(raw);
-        } catch (NumberFormatException e) {
-            return fallback;
-        }
     }
 
 }

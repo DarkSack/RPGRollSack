@@ -1,5 +1,7 @@
 package com.sack.rpgroll.magic;
 
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 
@@ -16,6 +18,8 @@ import com.sack.rpgroll.magic.core.SchoolManager;
 import com.sack.rpgroll.magic.core.SpellManager;
 import com.sack.rpgroll.magic.engine.SpellCastEngine;
 import com.sack.rpgroll.gui.ChatPromptManager;
+import com.sack.rpgroll.magic.gui.MagicMenus;
+import com.sack.rpgroll.magic.gui.MenuPrompts;
 import com.sack.rpgroll.magic.listener.GrimoireListener;
 import com.sack.rpgroll.magic.listener.SpellCastListener;
 import com.sack.rpgroll.magic.listener.SpellChannelManager;
@@ -37,6 +41,7 @@ public class MagicPlugin extends JavaPlugin {
     private SpellbookManager spellbookManager;
     private SpellCastEngine engine;
     private LangManager langManager;
+    private boolean packServed; // SackResourcePack tiene los fondos del jar
 
     @Override
     public void onEnable() {
@@ -45,14 +50,20 @@ public class MagicPlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-
+        if (!LibVersion.atLeast(this, "1.1.16")) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         saveDefaultConfig();
 
         langManager = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         langManager.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.magic.gui.MagicMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        packServed = ModuleAssetSync.registerEmbeddedPack(this);
+        if (packServed) {
+            getLogger().info("✔ Menús registrados en SackResourcePack (aplica con /srp publish).");
+        }
+        registerMenus();
 
         new DirectoryCreator(this).create(DIRECTORIES);
         new ResourceCopier(this).copyDirectories(DIRECTORIES);
@@ -79,7 +90,7 @@ public class MagicPlugin extends JavaPlugin {
         MagicAPI.init(schoolManager, spellManager, grimoireManager, runeManager, catalystManager, spellbookManager,
                 engine);
 
-        ChatPromptManager chatPromptManager = new ChatPromptManager(this, langManager);
+        ChatPromptManager chatPromptManager = new MenuPrompts(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
 
         SpellChannelManager channelManager = new SpellChannelManager(this, engine, langManager);
@@ -149,6 +160,18 @@ public class MagicPlugin extends JavaPlugin {
 
     public LangManager getLangManager() {
         return langManager;
+    }
+
+    /** Los fondos según {@code menus.pack}. */
+    private void registerMenus() {
+        MagicMenus.register(getConfig().getString("menus.pack"), packServed);
+    }
+
+    /** Lo de config.yml, para /magicadmin reload: el idioma y los menús. */
+    public void reloadSettings() {
+        reloadConfig();
+        langManager.reload(getConfig().getString("language", "es"));
+        registerMenus();
     }
 
 }

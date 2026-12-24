@@ -4,32 +4,28 @@ import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
-import com.sack.rpgroll.magic.item.MagicItemFactory;
 import com.sack.rpgroll.magic.core.Rune;
 import com.sack.rpgroll.magic.core.RuneManager;
 import com.sack.rpgroll.magic.core.RuneModifierType;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-import java.util.LinkedHashMap;
-import java.util.Locale;
-import java.util.Map;
 
 public class RuneEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
+    static final String BACKGROUND = "runa";
+    static final int SIZE = 45;
 
-    private static final int NAME_SLOT = 10;
-    private static final int ICON_SLOT = 11;
-    private static final int DESCRIPTION_SLOT = 12;
-    private static final int TYPE_SLOT = 13;
-    private static final int PARAMS_SLOT = 14;
-    private static final int BACK_SLOT = 40;
+    static final int NAME_SLOT = 10;
+    static final int ICON_SLOT = 11;
+    static final int DESCRIPTION_SLOT = 12;
+    static final int TYPE_SLOT = 13;
+    static final int PARAMS_SLOT = 14;
+    static final int BACK_SLOT = 40;
 
     private final RuneManager runeManager;
     private final ChatPromptManager chatPromptManager;
@@ -39,7 +35,8 @@ public class RuneEditorGUI extends InventoryGUI {
 
     public RuneEditorGUI(Player player, Rune rune, RuneManager runeManager, ChatPromptManager chatPromptManager,
             Runnable onBack) {
-        super(player, chatPromptManager.lang().component("gui.rune_editor.title", "id", rune.id()), SIZE);
+        super(player, MagicMenus.title(BACKGROUND, chatPromptManager.lang().component("gui.rune_editor.title", "id",
+                rune.id())), SIZE);
         this.current = rune;
         this.runeManager = runeManager;
         this.chatPromptManager = chatPromptManager;
@@ -59,33 +56,31 @@ public class RuneEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, MagicMenus.filler());
         }
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
-                .setName(lang.component("gui.common.name_label", "name", current.displayName())).build());
+        setItem(NAME_SLOT, MagicMenus.button(new ItemBuilder(Material.NAME_TAG)
+                .setName(lang.component("gui.common.name_label", "name", current.displayName())).build()));
 
         setItem(ICON_SLOT, new ItemBuilder(SchoolBrowserGUI.parseMaterial(current.icon()))
                 .setName(lang.component("gui.common.icon_label", "icon", current.icon())).build());
 
-        setItem(DESCRIPTION_SLOT, new ItemBuilder(Material.WRITTEN_BOOK)
+        setItem(DESCRIPTION_SLOT, MagicMenus.button(new ItemBuilder(Material.WRITTEN_BOOK)
                 .setName(lang.component("gui.common.description_title"))
-                .setLore(MagicItemFactory.description(
-                        current.description().isBlank() ? lang.raw("gui.common.no_description")
-                                : current.description()))
-                .build());
+                .setLore(MagicMenus.descriptionLore(lang, current.description()))
+                .build()));
 
-        setItem(TYPE_SLOT, new ItemBuilder(Material.NETHER_STAR)
+        setItem(TYPE_SLOT, MagicMenus.button(new ItemBuilder(Material.NETHER_STAR)
                 .setName(lang.component("gui.rune_editor.type_label", "type", current.type()))
-                .setLore(lang.component("gui.common.click_cycle_masc")).build());
+                .setLore(lang.component("gui.common.click_cycle_masc")).build()));
 
-        setItem(PARAMS_SLOT, new ItemBuilder(Material.COMMAND_BLOCK)
+        setItem(PARAMS_SLOT, MagicMenus.button(new ItemBuilder(Material.COMMAND_BLOCK)
                 .setName(lang.component("gui.rune_editor.params_label", "params", current.params()))
                 .setLore(lang.component("gui.rune_editor.params_lore"),
-                        paramsHelpFor(current.type()))
-                .build());
+                        paramsHelpFor(current.type()), lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, MagicMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     private Component paramsHelpFor(RuneModifierType type) {
@@ -106,21 +101,23 @@ public class RuneEditorGUI extends InventoryGUI {
         int slot = event.getSlot();
 
         if (slot == NAME_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.common.prompt_name"), value -> replace(new Rune(current.id(),
-                    value, current.icon(), current.description(), current.type(), current.params())));
-            return;
-        }
-
-        if (slot == ICON_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.common.prompt_icon"), value -> replace(new Rune(
-                    current.id(), current.displayName(), value, current.description(), current.type(),
+            chatPromptManager.prompt(player, lang.raw("gui.common.prompt_name"), value ->
+                    replace(new Rune(current.id(), value, current.icon(), current.description(), current.type(),
                     current.params())));
             return;
         }
 
+        if (slot == ICON_SLOT) {
+            chatPromptManager.prompt(player, lang.raw("gui.common.prompt_icon"), value -> ChatFormats.read(player,
+                    lang, value, ChatFormats::material, icon -> replace(new Rune(current.id(), current.displayName(),
+                    icon, current.description(), current.type(), current.params()))));
+            return;
+        }
+
         if (slot == DESCRIPTION_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.common.prompt_description"), value -> replace(new Rune(current.id(),
-                    current.displayName(), current.icon(), value, current.type(), current.params())));
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.common.prompt_description", value ->
+                    replace(new Rune(current.id(), current.displayName(), current.icon(), value, current.type(),
+                    current.params())));
             return;
         }
 
@@ -133,20 +130,9 @@ public class RuneEditorGUI extends InventoryGUI {
         }
 
         if (slot == PARAMS_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.rune_editor.prompt_params"), value -> {
-
-                Map<String, String> params = new LinkedHashMap<>();
-
-                for (String pair : value.split(",")) {
-                    String[] kv = pair.split("=", 2);
-                    if (kv.length == 2) {
-                        params.put(kv[0].trim().toLowerCase(Locale.ROOT), kv[1].trim());
-                    }
-                }
-
-                replace(new Rune(current.id(), current.displayName(), current.icon(), current.description(),
-                        current.type(), params));
-            });
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.rune_editor.prompt_params", value ->
+                    ChatFormats.read(player, lang, value, ChatFormats::params, params -> replace(new Rune(current.id(),
+                    current.displayName(), current.icon(), current.description(), current.type(), params))));
             return;
         }
 

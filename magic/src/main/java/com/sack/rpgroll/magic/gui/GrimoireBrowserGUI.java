@@ -9,43 +9,46 @@ import com.sack.rpgroll.magic.core.GrimoireManager;
 import com.sack.rpgroll.magic.core.SpellManager;
 import com.sack.rpgroll.util.ComponentUtils;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.List;
-import java.util.Locale;
 
 public class GrimoireBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String BACKGROUND = "grimorios";
+    static final int SIZE = 45;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final GrimoireManager grimoireManager;
     private final SpellManager spellManager;
     private final ChatPromptManager chatPromptManager;
-    private List<Grimoire> grimoires;
+    private final Runnable onBack;
+    private List<Grimoire> grimoires = List.of();
 
     public GrimoireBrowserGUI(Player player, GrimoireManager grimoireManager, SpellManager spellManager,
-            ChatPromptManager chatPromptManager) {
-        super(player, chatPromptManager.lang().component("gui.grimoire_browser.title"), SIZE);
+            ChatPromptManager chatPromptManager,
+            Runnable onBack) {
+        super(player, MagicMenus.title(BACKGROUND, chatPromptManager.lang().component("gui.grimoire_browser.title")),
+                SIZE);
         this.grimoireManager = grimoireManager;
         this.spellManager = spellManager;
         this.chatPromptManager = chatPromptManager;
-        this.grimoires = List.copyOf(grimoireManager.getAll());
+        this.onBack = onBack;
     }
 
     @Override
     public void build() {
 
+        grimoires = List.copyOf(grimoireManager.getAll()); // al volver del editor o de crear, ya cambió
+
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, MagicMenus.filler());
         }
 
         LangManager lang = chatPromptManager.lang();
@@ -62,11 +65,11 @@ public class GrimoireBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, MagicMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.grimoire_browser.new"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, MagicMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override
@@ -77,7 +80,7 @@ public class GrimoireBrowserGUI extends InventoryGUI {
 
         if (slot < grimoires.size() && slot < 36) {
             new GrimoireEditorGUI(player, grimoires.get(slot), grimoireManager, spellManager, chatPromptManager,
-                    this::reopen).open();
+                    this::open).open();
             return;
         }
 
@@ -87,30 +90,21 @@ public class GrimoireBrowserGUI extends InventoryGUI {
         }
 
         if (slot == BACK_SLOT) {
-            close();
+            onBack.run();
         }
     }
 
     private void promptNew() {
-        chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.grimoire_browser.prompt_new_id"), value -> {
+        chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.grimoire_browser.prompt_new_id"), value ->
+                ChatFormats.read(player, chatPromptManager.lang(), value, ChatFormats::id, id -> {
+                    if (grimoireManager.exists(id)) {
+                        chatPromptManager.lang().send(player, "gui.grimoire_browser.already_exists");
+                        return;
+                    }
 
-            String id = value.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
-
-            if (grimoireManager.exists(id)) {
-                chatPromptManager.lang().send(player, "gui.grimoire_browser.already_exists");
-                reopen();
-                return;
-            }
-
-            Grimoire grimoire = new Grimoire(id, id, "WRITTEN_BOOK", "", null, 0, List.of());
-            grimoireManager.save(grimoire);
-            reopen();
-        });
-    }
-
-    private void reopen() {
-        this.grimoires = List.copyOf(grimoireManager.getAll());
-        open();
+                    Grimoire grimoire = new Grimoire(id, id, "WRITTEN_BOOK", "", null, 0, List.of());
+                    grimoireManager.save(grimoire);
+                }));
     }
 
 }

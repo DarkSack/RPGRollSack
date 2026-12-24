@@ -10,8 +10,6 @@ import com.sack.rpgroll.magic.core.RuneManager;
 import com.sack.rpgroll.magic.core.SchoolManager;
 import com.sack.rpgroll.magic.core.SpellManager;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -20,14 +18,15 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 /** Hub del Magic Studio — enlaza a los 5 navegadores de contenido. */
 public class MagicBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
+    static final String BACKGROUND = "estudio";
+    static final int SIZE = 45;
 
-    private static final int SCHOOLS_SLOT = 10;
-    private static final int SPELLS_SLOT = 12;
-    private static final int GRIMOIRES_SLOT = 14;
-    private static final int RUNES_SLOT = 16;
-    private static final int CATALYSTS_SLOT = 22;
-    private static final int CLOSE_SLOT = 40;
+    static final int SCHOOLS_SLOT = 10;
+    static final int SPELLS_SLOT = 12;
+    static final int GRIMOIRES_SLOT = 14;
+    static final int RUNES_SLOT = 16;
+    static final int CATALYSTS_SLOT = 22;
+    static final int CLOSE_SLOT = 40;
 
     private final SchoolManager schoolManager;
     private final SpellManager spellManager;
@@ -39,7 +38,7 @@ public class MagicBrowserGUI extends InventoryGUI {
     public MagicBrowserGUI(Player player, SchoolManager schoolManager, SpellManager spellManager,
             GrimoireManager grimoireManager, RuneManager runeManager, CatalystManager catalystManager,
             ChatPromptManager chatPromptManager) {
-        super(player, chatPromptManager.lang().component("gui.magic_studio.title"), SIZE);
+        super(player, MagicMenus.title(BACKGROUND, chatPromptManager.lang().component("gui.magic_studio.title")), SIZE);
         this.schoolManager = schoolManager;
         this.spellManager = spellManager;
         this.grimoireManager = grimoireManager;
@@ -54,37 +53,37 @@ public class MagicBrowserGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, MagicMenus.filler());
         }
 
         LangManager lang = chatPromptManager.lang();
 
-        setItem(SCHOOLS_SLOT, new ItemBuilder(Material.ENCHANTED_BOOK)
+        setItem(SCHOOLS_SLOT, MagicMenus.button(new ItemBuilder(Material.ENCHANTED_BOOK)
                 .setName(lang.component("gui.magic_studio.schools"))
                 .setLore(lang.component("gui.magic_studio.schools_lore", "count", schoolManager.count()))
-                .build());
+                .build()));
 
-        setItem(SPELLS_SLOT, new ItemBuilder(Material.BLAZE_POWDER)
+        setItem(SPELLS_SLOT, MagicMenus.button(new ItemBuilder(Material.BLAZE_POWDER)
                 .setName(lang.component("gui.magic_studio.spells"))
                 .setLore(lang.component("gui.magic_studio.spells_lore", "count", spellManager.count()))
-                .build());
+                .build()));
 
-        setItem(GRIMOIRES_SLOT, new ItemBuilder(Material.WRITTEN_BOOK)
+        setItem(GRIMOIRES_SLOT, MagicMenus.button(new ItemBuilder(Material.WRITTEN_BOOK)
                 .setName(lang.component("gui.magic_studio.grimoires"))
                 .setLore(lang.component("gui.magic_studio.grimoires_lore", "count", grimoireManager.count()))
-                .build());
+                .build()));
 
-        setItem(RUNES_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(RUNES_SLOT, MagicMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.magic_studio.runes"))
                 .setLore(lang.component("gui.magic_studio.runes_lore", "count", runeManager.count()))
-                .build());
+                .build()));
 
-        setItem(CATALYSTS_SLOT, new ItemBuilder(Material.BLAZE_ROD)
+        setItem(CATALYSTS_SLOT, MagicMenus.button(new ItemBuilder(Material.BLAZE_ROD)
                 .setName(lang.component("gui.magic_studio.catalysts"))
                 .setLore(lang.component("gui.magic_studio.catalysts_lore", "count", catalystManager.count()))
-                .build());
+                .build()));
 
-        setItem(CLOSE_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.close")));
+        setItem(CLOSE_SLOT, MagicMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.close"))));
     }
 
     @Override
@@ -94,27 +93,27 @@ public class MagicBrowserGUI extends InventoryGUI {
         int slot = event.getSlot();
 
         if (slot == SCHOOLS_SLOT) {
-            new SchoolBrowserGUI(player, schoolManager, chatPromptManager).open();
+            new SchoolBrowserGUI(player, schoolManager, chatPromptManager, this::open).open();
             return;
         }
 
         if (slot == SPELLS_SLOT) {
-            new SpellBrowserGUI(player, spellManager, schoolManager, chatPromptManager).open();
+            new SpellBrowserGUI(player, spellManager, schoolManager, chatPromptManager, this::open).open();
             return;
         }
 
         if (slot == GRIMOIRES_SLOT) {
-            new GrimoireBrowserGUI(player, grimoireManager, spellManager, chatPromptManager).open();
+            new GrimoireBrowserGUI(player, grimoireManager, spellManager, chatPromptManager, this::open).open();
             return;
         }
 
         if (slot == RUNES_SLOT) {
-            new RuneBrowserGUI(player, runeManager, chatPromptManager).open();
+            new RuneBrowserGUI(player, runeManager, chatPromptManager, this::open).open();
             return;
         }
 
         if (slot == CATALYSTS_SLOT) {
-            new CatalystBrowserGUI(player, catalystManager, chatPromptManager).open();
+            new CatalystBrowserGUI(player, catalystManager, chatPromptManager, this::open).open();
             return;
         }
 

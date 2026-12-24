@@ -1,6 +1,6 @@
 package com.sack.rpgroll.magic.core;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -35,7 +35,7 @@ public class SchoolDefinitionWriter {
 
         try {
             folder.mkdirs();
-            YamlSaver.save(config, new File(folder, school.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, school.id()));
         } catch (IOException e) {
             throw new RuntimeException("No se pudo guardar la escuela " + school.id(), e);
         }
