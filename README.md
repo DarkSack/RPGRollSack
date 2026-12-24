@@ -23,7 +23,7 @@ Necesita RPGRoll-Lib 1.1.16 o posterior. Funciona sin el core y sin mods en el c
 - 🌟 **Maestrías** — cada familia sube de nivel al usarla y tiene su árbol
 - 🎨 **34 armas con modelo propio y siete menús dibujados** — van en el paquete de SackResourcePack: tras instalarlo, `/srp publish`. Se hacen en la mesa de crafteo y en la de herrería
 
-## RPGRoll-Items 1.1.16
+## RPGRoll-Items 1.1.17
 
 - 🐛 **Actualiza si tienes armas que hacen daño extra al golpear** — una habilidad o acción `ENTITY_HIT` con `DAMAGE` se disparaba a sí misma sin fin y tiraba el servidor al primer golpe. Pasaba también en versiones anteriores, con RPGRoll-Combat o sin él. Lo mismo podía pasar con `EXPLOSION` y con dos armaduras o escudos que devuelven daño. Ahora ese daño cuenta una vez: ni vuelve a disparar la habilidad ni suma otra vez el bono del arma
 
