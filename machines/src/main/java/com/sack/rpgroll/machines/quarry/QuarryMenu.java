@@ -2,7 +2,6 @@ package com.sack.rpgroll.machines.quarry;
 
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
-import com.sack.rpgroll.gui.MenuBackground;
 import com.sack.rpgroll.machines.core.Cost;
 import com.sack.rpgroll.machines.core.Payment;
 import com.sack.rpgroll.machines.core.Ui;
@@ -42,7 +41,7 @@ public class QuarryMenu extends InventoryGUI {
     private BukkitTask refresh;
 
     public QuarryMenu(Player player, Quarry quarry, QuarryService service, LangManager lang) {
-        super(player, MenuBackground.title(service.settings().menu().background("cantera"),
+        super(player, service.settings().menu().title("cantera",
                 lang.component("quarry.menu_title")), 36);
         this.service = service;
         this.lang = lang;
@@ -55,9 +54,8 @@ public class QuarryMenu extends InventoryGUI {
         clear();
         QuarrySettings settings = service.settings();
         QuarrySettings.Menu menu = settings.menu();
-        // Con fondo dibujado las casillas libres quedan vacías: los cristales taparían el dibujo.
-        if (!menu.drawn()) {
-            fill(this::setItem, inventory.getSize());
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            setItem(slot, menu.filler());
         }
         World world = Bukkit.getWorld(quarry.world());
         int minHeight = world == null ? -64 : world.getMinHeight();
@@ -85,7 +83,7 @@ public class QuarryMenu extends InventoryGUI {
         setItem(OUTPUT, icon(menu, Material.CHEST, lang.component("quarry.hub_output"), output));
 
         NamespacedKey gauge = menu.model("cantera_profundidad_" + Quarry.gaugeLevel(progress));
-        setItem(GAUGE, Ui.button(gauge == null ? Material.CLOCK : Material.PAPER, gauge,
+        setItem(GAUGE, Ui.button(Material.CLOCK, gauge,
                 lang.component("quarry.status_progress", "progress", Ui.percent(Math.floor(progress * 1000) / 1000)),
                 List.of(lang.component("quarry.status_depth", "y", Math.max(minHeight, quarry.cursorY())))));
 
@@ -149,24 +147,12 @@ public class QuarryMenu extends InventoryGUI {
 
     // ---------------------------------------------------------------- piezas comunes a los tres menús
 
-    interface Slots {
-        void set(int slot, ItemStack item);
-    }
-
-    /** Rellena con cristales (menús sin dibujo). */
-    static void fill(Slots slots, int size) {
-        for (int slot = 0; slot < size; slot++) {
-            slots.set(slot, Ui.filler());
-        }
-    }
-
     /**
      * Botón cuyo icono ya va dibujado en el fondo: con menús dibujados es un ítem invisible que solo
      * enseña su nombre y su descripción; sin ellos, el ítem vanilla de siempre.
      */
     static ItemStack icon(QuarrySettings.Menu menu, Material plain, Component name, List<Component> lore) {
-        NamespacedKey invisible = menu.model("invisible");
-        return Ui.button(invisible == null ? plain : Material.PAPER, invisible, name, lore);
+        return Ui.button(plain, menu.model("invisible"), name, lore);
     }
 
     static ItemStack back(QuarrySettings.Menu menu, LangManager lang) {

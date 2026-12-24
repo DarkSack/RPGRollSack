@@ -1,0 +1,8 @@
+# Fondos de los menús de RPGRoll-Machines, generados con tools/menus_sackito.py.
+id: rpgroll-machines
+name: rpgroll-machines
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_machines
+priority: 25
+description: 'Menús de RPGRoll-Machines'

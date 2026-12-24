@@ -1,8 +1,11 @@
 package com.sack.rpgroll.machines.quarry;
 
+import com.sack.rpgroll.gui.MenuSkin;
 import com.sack.rpgroll.machines.core.Cost;
+import com.sack.rpgroll.machines.core.MachineMenus;
+import com.sack.rpgroll.machines.core.Ui;
 
-import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.Component;
 
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -20,6 +23,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import org.bukkit.inventory.ItemStack;
 
 /** quarries.yml ya leído. */
 public record QuarrySettings(boolean enabled, Set<String> disabledWorlds, Material block, String itemModel,
@@ -198,29 +202,32 @@ public record QuarrySettings(boolean enabled, Set<String> disabledWorlds, Materi
     }
 
     /**
-     * Menús dibujados con el paquete de recursos: {@code pack} es el prefijo ({@code namespace:ruta})
-     * de los fondos y modelos, con nombres fijos (cantera, cantera_mejoras, cantera_modulos,
-     * invisible, cantera_profundidad_0..8, interruptor_on/off, nivel_1..5, nivel_ok_1..5,
-     * nivel_bloqueado). Vacío o inválido: menús de siempre, con ítems vanilla.
+     * Los menús dibujados de una máquina: los de {@code menus.pack} de config.yml, salvo que su archivo ponga otro
+     * paquete ({@code menu.pack}). Los nombres de los fondos y modelos son fijos (cantera, invisible, nivel_1...).
      */
     public record Menu(String pack) {
 
         public static Menu from(ConfigurationSection section) {
-            return new Menu(section == null ? "" : section.getString("pack", "").trim().toLowerCase(Locale.ROOT));
+            String pack = section == null ? "" : section.getString("pack", "").trim().toLowerCase(Locale.ROOT);
+            return new Menu(pack.equals("auto") ? "" : pack);
         }
 
-        public boolean drawn() {
-            return !pack.isBlank() && Key.parseable(pack);
+        private MenuSkin skin() {
+            return pack.isBlank() ? MachineMenus.skin() : MenuSkin.of(pack);
         }
 
-        /** Clave de la fuente del fondo {@code id}, o "" sin menús dibujados. */
-        public String background(String id) {
-            return drawn() ? pack + "/" + id : "";
+        public Component title(String id, Component title) {
+            return skin().title(id, title);
+        }
+
+        /** Relleno: invisible con fondo, el cristal gris de siempre sin él. */
+        public ItemStack filler() {
+            return skin().filler(Ui.filler());
         }
 
         /** Modelo de ítem {@code id}, o null sin menús dibujados. */
         public NamespacedKey model(String id) {
-            return drawn() ? NamespacedKey.fromString(pack + "/" + id) : null;
+            return skin().drawn() ? NamespacedKey.fromString(skin().background(id)) : null;
         }
     }
 

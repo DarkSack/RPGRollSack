@@ -2,7 +2,6 @@ package com.sack.rpgroll.machines.quarry;
 
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
-import com.sack.rpgroll.gui.MenuBackground;
 import com.sack.rpgroll.machines.core.Cost;
 import com.sack.rpgroll.machines.core.Payment;
 import com.sack.rpgroll.machines.core.Ui;
@@ -31,7 +30,7 @@ public class QuarryModulesMenu extends InventoryGUI {
     private final Map<Integer, Unlock> unlockAt = new HashMap<>();
 
     public QuarryModulesMenu(Player player, Quarry quarry, QuarryService service, LangManager lang) {
-        super(player, MenuBackground.title(service.settings().menu().background("cantera_modulos"),
+        super(player, service.settings().menu().title("cantera_modulos",
                 lang.component("quarry.modules_title")), 36);
         this.service = service;
         this.lang = lang;
@@ -45,8 +44,8 @@ public class QuarryModulesMenu extends InventoryGUI {
         unlockAt.clear();
         QuarrySettings settings = service.settings();
         QuarrySettings.Menu menu = settings.menu();
-        if (!menu.drawn()) {
-            QuarryMenu.fill(this::setItem, inventory.getSize());
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            setItem(slot, menu.filler());
         }
         setItem(BACK, QuarryMenu.back(menu, lang));
 

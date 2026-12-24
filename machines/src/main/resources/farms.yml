@@ -14,11 +14,6 @@ frame:
   model: ""
   scale: 1.002
 
-# Prefijo de los menús dibujados del paquete de recursos (por ejemplo "sackito:menus"). Vacío: menús
-# de siempre, con cristales y materiales vanilla.
-menu:
-  pack: ""
-
 # Cuántas puede tener cada jugador (-1 sin tope). Es aparte del de las canteras y de las otras máquinas.
 max-per-player: 2
 
