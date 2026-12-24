@@ -54,7 +54,7 @@ entidades a la vista. `served.per-chunk` (48) pone el tope. La máquina tenía o
 
 - PASS: los 31 platos en una mesa y los recipientes vacíos (`arte/cliente-platos.png`).
 - PASS: servir a mano sobre una losa, comer con clic derecho, aviso de plato nuevo y recoger el plato vacío con clic izquierdo.
-- PASS: las 15 estaciones en fila sin resultado, y 14 con él encima (`arte/cliente-estaciones.png`).
+- PASS: las 15 estaciones en fila sin resultado, y 14 con él encima (`arte/cliente-resultados.png`).
 - PASS tras un arreglo: con el hambre llena y una antorcha en la mano izquierda, el mismo clic que servía el pastel ponía la antorcha
   encima y lo tiraba. Ahora se queda.
 - PASS tras un arreglo: con el botón apretado, la limonada recién servida se bebía sola y un plato vacío se recogía y se volvía a
