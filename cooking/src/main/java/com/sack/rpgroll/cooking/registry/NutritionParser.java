@@ -69,6 +69,10 @@ final class NutritionParser {
         Map<ItemRef, NutritionRules.Food> foods = new HashMap<>();
         ConfigurationSection others = s.getConfigurationSection("foods");
         for (String key : others == null ? List.<String>of() : List.copyOf(others.getKeys(false))) {
+            if (key.equals(MILK)) { // solo es una medida en raw; aquí sería minecraft:milk_bucket
+                bad(key);
+                continue;
+            }
             Nutrients share = share(key, others.getConfigurationSection(key));
             if (share != null) {
                 foods.put(ItemRef.parse(key), new NutritionRules.Food(Math.clamp(others.getInt(key + ".hunger"), 0, 20), share));

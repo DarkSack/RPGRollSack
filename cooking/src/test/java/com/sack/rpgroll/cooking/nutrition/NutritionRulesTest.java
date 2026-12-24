@@ -50,8 +50,10 @@ class NutritionRulesTest {
                   "no es un ítem": {fruit: 1}
                   "minecraft:egg": {protein: -3}
                   "minecraft:apple": {frutas: 1}
+                foods:
+                  milk: {hunger: 2, protein: 1}
                 """);
-        assertEquals(List.of("start", "gain", "levels", "variety.streak", "no es un ítem", "minecraft:egg", "minecraft:apple"),
+        assertEquals(List.of("start", "gain", "levels", "variety.streak", "no es un ítem", "minecraft:egg", "minecraft:apple", "milk"),
                 bad.problems().stream().map(p -> p.args().getFirst()).toList());
         NutritionRules read = bad.nutrition();
         assertEquals(rules.start(), read.start());

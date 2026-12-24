@@ -65,9 +65,13 @@ public final class PlayerBody implements NutritionService.Body {
     public void endPotion(Player player, String type, int level, int ticksLeft) {
         PotionEffectType found = type(type);
         PotionEffect now = found == null ? null : player.getPotionEffect(found);
-        if (now != null && now.isAmbient() && !now.hasParticles() && now.getAmplifier() == level - 1
-                && now.getDuration() <= ticksLeft + NutritionService.PERIOD) {
+        if (now != null && ours(now, level, ticksLeft)) {
             player.removePotionEffect(found);
         }
+    }
+
+    static boolean ours(PotionEffect now, int level, int ticksLeft) {
+        return !now.isInfinite() && now.isAmbient() && !now.hasParticles() && now.getAmplifier() == level - 1
+                && now.getDuration() <= ticksLeft + NutritionService.PERIOD;
     }
 }

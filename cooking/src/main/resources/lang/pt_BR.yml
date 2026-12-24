@@ -187,7 +187,7 @@ nutrition:
   title: "Nutrição"
   amount: "&f{nutrient}: &e{amount} &7de 100"
   level: "&eDieta: &f{level}"
-  bonus_life: "&a+{percent}% de vida ao estar saciado"
+  bonus_life: "&aRecupera {percent}% mais vida ao estar saciado"
   bonus_hunger: "&aCansa {percent}% menos"
   bonus_speed: "&aMinera e ataca {percent}% mais rápido"
   penalty: "&cMinera e ataca {percent}% mais devagar"
