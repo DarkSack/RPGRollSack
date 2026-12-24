@@ -3,6 +3,7 @@ package com.sack.rpgroll.combat.engine;
 import com.sack.rpgroll.combat.api.CombatAttackEvent;
 import com.sack.rpgroll.combat.api.CombatHitEvent;
 import com.sack.rpgroll.combat.config.CombatSettings;
+import com.sack.rpgroll.combat.damage.ArmorPierce;
 import com.sack.rpgroll.combat.damage.DamagePipeline;
 import com.sack.rpgroll.combat.damage.HitInput;
 import com.sack.rpgroll.combat.engine.TargetPicker.Candidate;
@@ -22,6 +23,7 @@ import com.sack.rpgroll.combat.weapon.Weapon;
 import com.sack.rpgroll.combat.weapon.WeaponResolver;
 import com.sack.rpgroll.common.combat.MeleeHit;
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.common.stat.Stats;
 
 import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
@@ -138,6 +140,7 @@ public final class CombatEngine {
         /** La técnica de arco que carga las próximas flechas, y cuántas quedan. */
         private AttackDef imbue;
         private int imbued;
+        private final Tempo tempo = new Tempo();
 
         private State(UUID id, Fighter fighter) {
             this.id = id;
@@ -200,11 +203,15 @@ public final class CombatEngine {
 
     // ============ Entrada ============
 
+    /** Si Combat cuenta en el mundo y el modo de juego de este jugador, lleve el arma que lleve. */
+    public boolean active(Player player) {
+        return player.getGameMode() != GameMode.SPECTATOR && settings.enabledIn(player.getWorld().getName());
+    }
+
     /** Si los clics de este jugador los lleva Combat y no vanilla. */
     public boolean controls(Player player) {
         // Los arcos y ballestas no tienen combo: su clic izquierdo es el vanilla.
-        return player.getGameMode() != GameMode.SPECTATOR && settings.enabledIn(player.getWorld().getName())
-                && weapons.held(player).filter(w -> !w.family().light().isEmpty()).isPresent();
+        return active(player) && weapons.held(player).filter(w -> !w.family().light().isEmpty()).isPresent();
     }
 
     public void press(Player player) {
@@ -500,7 +507,8 @@ public final class CombatEngine {
             state.charge = 1;
             state.counter = false;
             state.firstStrike = true;
-            state.fighter.begin(attack, key, false, 1, weapon.family().comboWindow(), tick);
+            state.fighter.begin(state.tempo.apply(attack, rhythm(player)), key, false, 1,
+                    weapon.family().comboWindow(), tick);
             player.swingMainHand();
         }
         if (attack.sound() != null) {
@@ -610,14 +618,39 @@ public final class CombatEngine {
         pay(player, state, choice.attack().stamina() * weapon.def().stamina() * settings.stamina().costMultiplier()
                 * mastery.cost(player, family, Bonus.STAMINA));
 
-        state.fighter.begin(weapon.tune(attack), id, choice.kind() == AttackKind.LIGHT, combo.size(),
-                weapon.family().comboWindow(), tick);
+        state.fighter.begin(state.tempo.apply(weapon.tune(attack), rhythm(player)), id,
+                choice.kind() == AttackKind.LIGHT, combo.size(), weapon.family().comboWindow(), tick);
 
         // El clic ya movió el brazo principal en el cliente; un ataque encadenado no tiene clic propio.
         if (choice.attack().offHand()) {
             player.swingOffHand();
         } else if (chained) {
             player.swingMainHand();
+        }
+    }
+
+    /** El ritmo del jugador: sus porcentajes de velocidad de ataque, sin lo que suma el arma, que ya es su familia. */
+    public double rhythm(Player player) {
+        AttributeInstance speed = player.getAttribute(Attribute.ATTACK_SPEED);
+        double flat = speed == null ? 0 : speed.getBaseValue() + speed.getModifiers().stream()
+                .filter(m -> m.getOperation() == AttributeModifier.Operation.ADD_NUMBER)
+                .mapToDouble(AttributeModifier::getAmount).sum();
+        return Tempo.of(speed == null ? 0 : speed.getValue(), flat, Stats.bonus(player, Stats.ATTACK_SPEED),
+                settings.speed().min(), settings.speed().max());
+    }
+
+    /** La parte de la armadura que ignora el jugador, de 0 a 1. */
+    public double penetration(Player player) {
+        return Math.clamp(Stats.bonus(player, Stats.ARMOR_PENETRATION), 0, settings.maxPenetration()) / 100;
+    }
+
+    /** La penetración de armadura de un golpe de Combat o de una flecha de sus arcos. */
+    public void pierce(EntityDamageByEntityEvent event) {
+        Shot shot = shots.get(event.getDamager().getUniqueId());
+        Player attacker = current != null && current.isBetween(event.getDamager(), event.getEntity())
+                ? current.attacker() : shot == null ? null : Bukkit.getPlayer(shot.shooter());
+        if (attacker != null) {
+            ArmorPierce.apply(event, penetration(attacker));
         }
     }
 

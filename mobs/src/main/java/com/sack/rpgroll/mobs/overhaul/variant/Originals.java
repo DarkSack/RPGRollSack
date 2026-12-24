@@ -38,6 +38,18 @@ public final class Originals {
         if (entity instanceof Ageable ageable) {
             ageable.setAdult();
         }
+        demoteLeader(entity);
+        // Lo que lleve después lo habrá recogido.
+        if (entity.getEquipment() != null) {
+            entity.getEquipment().clear();
+        }
+        entity.leaveVehicle();
+        entity.eject();
+        ModelsIntegration.conceal(entity);
+    }
+
+    /** La vida de una criatura definida en YAML es la que dice su archivo, no la de un zombi líder. */
+    public static void demoteLeader(LivingEntity entity) {
         if (entity instanceof Zombie) {
             for (String name : List.of("max_health", "spawn_reinforcements")) {
                 AttributeInstance attribute = VariantApplier.instance(entity, name);
@@ -46,13 +58,6 @@ public final class Originals {
                 }
             }
         }
-        // Lo que lleve después lo habrá recogido.
-        if (entity.getEquipment() != null) {
-            entity.getEquipment().clear();
-        }
-        entity.leaveVehicle();
-        entity.eject();
-        ModelsIntegration.conceal(entity);
     }
 
     /** Con nombre, atada o con algo que recogió, ya es de alguien: no se borra nunca. */

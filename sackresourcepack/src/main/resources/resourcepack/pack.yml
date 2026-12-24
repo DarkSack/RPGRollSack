@@ -1,0 +1,8 @@
+# Fondos de los menús de SackResourcePack, generados con tools/sackresourcepack/menus.py.
+id: sackresourcepack
+name: sackresourcepack
+version: '1.0'
+author: 'RPGRoll'
+namespace: sackresourcepack
+priority: 25
+description: 'Menús de SackResourcePack'

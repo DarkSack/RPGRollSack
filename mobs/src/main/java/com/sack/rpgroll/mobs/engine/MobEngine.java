@@ -23,6 +23,7 @@ import com.sack.rpgroll.mobs.integration.ItemsIntegration;
 import com.sack.rpgroll.mobs.integration.MoneyIntegration;
 import com.sack.rpgroll.mobs.integration.ModelsIntegration;
 import com.sack.rpgroll.mobs.integration.QuestsIntegration;
+import com.sack.rpgroll.mobs.overhaul.variant.Originals;
 import com.sack.rpgroll.mobs.rarity.MobRarityResolver;
 import com.sack.rpgroll.mobs.registry.ActionRegistry;
 import com.sack.rpgroll.mobs.registry.MobActionContext;
@@ -249,6 +250,7 @@ public class MobEngine {
      */
     public LivingEntity adopt(LivingEntity entity, MobDefinition definition, boolean showName) {
 
+        Originals.demoteLeader(entity);
         instanceService.setDefinitionId(entity, definition.id());
         instanceService.setPhaseIndex(entity, -1);
 

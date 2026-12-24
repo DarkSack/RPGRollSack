@@ -12,7 +12,7 @@ Actualizado: 2026-12-23. Diseño: [2026-12-04-rpgroll-combat-design.md](../super
 | 4. Defensa y stamina | Entrega 0.2 (2026-12-05): guardia, parry, contraataque, ruptura y esquiva. Código, pruebas automáticas y banco con bots: 13 de 13 (2026-12-05) |
 | 5. Maestrías y habilidades | Entrega 0.4 (2026-12-08): maestrías por familia, árbol, técnicas (tecla F) y 10 armas especiales. Código, pruebas automáticas y banco con bots: 12 de 12 (2026-12-08) |
 | 6. Fabricación y modelos | Entrega 0.5 (2026-12-23): 34 modelos, tensado y guardia dibujados, 24 recetas de mesa y 10 de herrería. Probada con bots en 26.1.2, y con cliente en 26.3 |
-| 7. Integraciones | Items, Extras, Effects y Guilds probados en el banco |
+| 7. Integraciones y menús | Items, Extras, Effects y Guilds probados en el banco. Entrega 0.6 (2026-12-23): siete menús dibujados, ritmo de ataque, penetración de armadura y marcadores: código, pruebas automáticas y banco con bots: 29 de 29, y los siete menús vistos con cliente en 26.3 |
 | 8. Java y Bedrock | Java: bots de mineflayer en 26.1.2; 26.3 solo arranque y comandos. Bedrock, aplazado |
 | 9. Balance, seguridad y lanzamiento | Sin empezar |
 
@@ -45,6 +45,10 @@ Pruebas automáticas, sin servidor:
 - modelos y recetas (0.5): cada arma propia tiene en el jar su definición, sus modelos y sus texturas; los arcos se
   dibujan al ritmo de su familia; todas se pueden hacer, sin dos recetas iguales ni del revés; la maza pide su núcleo;
   una receta mal escrita dice qué arma y por qué; sin el pack no se pone un modelo nuestro.
+- menús, ritmo y penetración (0.6): cada botón está donde lo dibuja el fondo, el árbol de fábrica coincide con su dibujo y
+  uno más grande no pisa los botones; todos los modelos que piden los menús están en el jar; la consola recibe texto y el
+  jugador, el menú; un 5 % de ritmo se cobra entero a lo largo de cien ataques; la penetración respeta lo que paró la guardia
+  y recalcula Protección y la absorción; en Items, la penetración ignora `defense` y no `resistance`.
 
 Banco con servidor (2026-12-04, `E:\Dev\scratchpad\combat-qa-20261204`, jars de desarrollo de Lib 1.1.14,
 Items 1.1.13, Extras 1.1.12, Effects 1.1.9, Guilds 1.1.12 y Combat 0.1.0). 45 de 45 comprobaciones pasan;
@@ -225,8 +229,43 @@ Modelos con cliente (Minecraft 26.3, el de pruebas, con permiso de Sack), el mis
 
 En guardia, la alabarda, la guadaña y el bastón quedan bajos: la barra tapa parte de la cabeza. No estorba y se deja así.
 
+Menús, ritmo y penetración (0.6), el 2026-12-23, con los jars de desarrollo de Combat 0.6.0, Items 1.1.14 y Lib 1.1.17,
+core 1.1.11, SackResourcePack 1.1.10 y PlaceholderAPI 2.12.3, sobre la configuración que dejó la 0.5 (se actualizó sola al
+arrancar). `scripts/qa06.js`, hasta cinco bots a la vez en 26.1.2: 29 de 29.
+
+| Qué | Cómo | Resultado |
+|---|---|---|
+| Comandos | Un jugador sin permisos, los siete | Cada uno abre su menú con su fondo; la consola recibe texto |
+| No se saca nada | Nueve tipos de clic y un arrastre en cinco menús, con tierra en el inventario | Ni entra, ni sale, ni cae nada |
+| Fichas y recetas | Las 25 familias y las 34 armas | Todas abren, con textos completos y su receta |
+| Árbol | Nivel 7, seis puntos | Sube, respeta los requisitos y el máximo; reiniciar pide dos clics separados; un `reload` con él abierto no lo rompe |
+| Sin el paquete | `menus.pack: ""`, y un jugador que rechaza el paquete | Cofres normales, sin cuadros morados |
+| Ritmo | 12 s de clics con Prisa II, Fatiga II, un ítem con +50 % y el tope | 17 golpes sin nada; ×1,24, ×0,82, ×1,53 y ×2,06 |
+| Penetración del 50 % | Zombi con diamante; con Protección IV | De 1,33 a 3,99; de 0,48 a 1,44: lo que da la fórmula |
+| `defense` de Items | PvP contra un ítem con 4 | De 0,71 a 2,70: lo que da la fórmula |
+| Flechas | Arco largo a medio tensar contra diamante | De 1 a 3 |
+
+Salió un error, corregido: con un arco en la mano, `/rpgcombat inspect` y la portada decían que en ese mundo el combate
+es el vanilla.
+
+Sin regresiones: `qa03.js` 11 de 11 y `qa04.js` 12 de 12 con core y Magic; `qa05.js` 14 de 14, `qadefensa.js` 13 de 13 y
+`qamundo.js` 2 de 2 sin ellos. `qa1.js` da 15 de 16, como en la 0.5: el error de Extras en el registro.
+
+Menús con cliente (Minecraft 26.3, con permiso de Sack), el mismo día, en un Paper 26.3 con Lib, Combat 0.6.0 y
+SackResourcePack. Capturas en `E:/Dev/scratchpad/combat-qa-20261204/resultados/cliente06`. Los siete fondos cargan, cada
+botón cae en su placa y los textos se leen; el árbol sube y se reinicia, y la técnica sin nivel sale con candado. Un
+cambio: un nodo en rango 1 se veía igual que uno sin comprar (el juego no pinta el «1»), y ahora lo comprado va en verde.
+
 Trampas del banco, para la próxima vez:
 
+- Recién arrancado, el servidor puede pararse unos segundos leyendo del montaje de Windows y dar fallos falsos: repetir en
+  caliente.
+- `qa05.js` y `qadefensa.js` van sin core: su «Selecciona tu Raza» tapa la mesa y su armadura cambia la vida que se quita.
+- Los fondos solo salen a quien aceptó el paquete y después de `/srp publish`. El paquete se ofrece antes de que el bot
+  aparezca: hay que escucharlo al crearlo (`L.bot(nombre, alCrear)`).
+- El core abre «Selecciona tu Raza» a los jugadores nuevos, encima de cualquier menú: `/rpg setrace` y `/rpg setclass`.
+- El core da críticos al azar de ×1,5 antes que Combat: para medir daño, repetir hasta que el vanilla sea el del arma.
+- Un jugador sin permisos que manda órdenes seguidas acaba expulsado: `spam-exclusions` en `spigot.yml`.
 - `team` lo cambia RPGRoll-Guilds: por RCON hay que escribir `minecraft:team`, y `join` acepta un solo nombre.
 - La sed y el estrés de Extras bajan con el bot conectado mucho rato y dan debilidad (−4 al vanilla).
 - El contenedor `combat-qa` usa los puertos 25695 y 25696: el 25685 lo tomó el banco de Dungeons.
@@ -276,6 +315,8 @@ Trampas del banco, para la próxima vez:
 - La espera del reinicio del árbol se guarda en `mastery/<uuid>.yml`: `qa04.js` borra esa carpeta antes de entrar.
 
 ## Banco de pruebas pendiente
+
+**De la 0.6:** el ritmo con rasgos del core y con Ascension.
 
 0. **Lo que una persona tiene que mirar en su cliente** (el 2026-12-09 y el 2026-12-23 se hizo el resto, ver
    arriba): agachado + F cambia de mano; la guardia rota baja sola; el parry con su sonido y partículas; la espera de

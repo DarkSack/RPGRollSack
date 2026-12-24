@@ -17,7 +17,11 @@ import java.util.stream.Collectors;
 public record CombatSettings(Set<String> disabledWorlds, Fighter.Timing timing, double plungeMinFall,
         boolean attackOnBlockClick, double hitboxMargin, Interrupt interrupt, boolean hostileOnly,
         boolean ignoreInvulnerability, DamageRules rules, boolean trail, boolean chargeCue, Stamina stamina, Pvp pvp,
-        Defense defense) {
+        Defense defense, Speed speed, double maxPenetration) {
+
+    /** Entre qué ritmos se queda la velocidad de ataque de un jugador; 1 y 1 la apagan. */
+    public record Speed(double min, double max) {
+    }
 
     public enum StaminaSource { AUTO, EXTRAS, INTERNAL, NONE }
 
@@ -90,7 +94,13 @@ public record CombatSettings(Set<String> disabledWorlds, Fighter.Timing timing, 
                         Math.max(0, stamina.getInt("internal.regen-delay-ticks", 20))),
                 new Pvp(pvp.getBoolean("enabled", true), pvp.getBoolean("friendly-fire", false),
                         pvp.getDouble("knockback", 1)),
-                defense(defense));
+                defense(defense),
+                speed(Math.max(0.1, combat.getDouble("attack-speed.min", 0.5)), combat.getDouble("attack-speed.max", 2)),
+                Math.clamp(combat.getDouble("damage.max-penetration", 75), 0, 100));
+    }
+
+    private static Speed speed(double min, double max) {
+        return new Speed(min, Math.max(min, max));
     }
 
     private static Defense defense(ConfigurationSection d) {
