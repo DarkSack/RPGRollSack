@@ -114,8 +114,8 @@ entera en una operación, con agua del depósito, tres botellas y los ingredient
 - Con azúcar y redstone dentro valen dos recetas, y la corta podría gastar el azúcar antes de que llegue la redstone. Por eso
   aquí el reloj elige la poción y, una vez elegida, **solo** hace esa. En automático, primero la cadena más larga.
 
-**Clasificador.** Seis entradas, sin salidas propias. Cada cara tiene hasta nueve ítems marcados y un modo: filtro, resto o
-cerrada. Un ítem va a la primera cara cuyo filtro lo tenga y admita el paso; si ninguna, a una de resto; si no, espera sin
+**Clasificador.** Seis entradas, sin salidas propias. Cada cara es de entrada, de salida o cerrada, como en las demás máquinas, y
+una de salida tiene hasta ocho ítems marcados; sin ninguno, es la de resto. Un ítem va a la primera cara cuyo filtro lo tenga y admita el paso; si ninguna, a una de resto; si no, espera sin
 frenar a los demás. Se compara por la clave de receta y, si el ítem está modificado, por igualdad completa. Entrega a
 dispositivos de Utilities pegados, con las mismas reglas de caras y de dueños que `ItemPusher`.
 

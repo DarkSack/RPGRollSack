@@ -55,7 +55,7 @@ primera venta espera a que estén las cinco.**
 | 4A | 5 | Motor de las máquinas, mejoras, caras y paso de ítems entre máquinas pegadas. Horno eléctrico, trituradora, fundidora, compactadora y prensa. Plan: `docs/superpowers/plans/2026-12-02-utilities-fase4a-maquinas.md` |
 | 4B | 8 | Fluidos (`core_fluids`) y las máquinas que los piden, con la lavadora y las salidas con probabilidad. Planes: `docs/superpowers/plans/2026-12-03-utilities-fase4b1-bloques-yaml.md` y `docs/superpowers/plans/2026-12-03-utilities-fase4b2-fluidos.md` |
 | 4C | 9 | El resto de máquinas de recetas, y los niveles T4 y T5. Planes: `docs/superpowers/plans/2026-12-12-utilities-fase4c1-niveles.md` y `docs/superpowers/plans/2026-12-24-utilities-fase4c2-maquinas.md` |
-| 4D | 15 | Las que tocan el mundo, los ítems sueltos o las entidades, en dos partes: siete que trabajan por dentro y ocho que tocan el mundo. Diseño: `docs/superpowers/specs/2026-12-24-utilities-fase4d-design.md` |
+| 4D | 15 | Las que tocan el mundo, los ítems sueltos o las entidades, en dos partes: siete que trabajan por dentro y ocho que tocan el mundo. Diseño: `docs/superpowers/specs/2026-12-24-utilities-fase4d-design.md`. Plan de la primera: `docs/superpowers/plans/2026-12-24-utilities-fase4d1-interiores.md` |
 | 4E | 4 | Multibloques |
 
 Las máquinas se pasan ítems pegadas (4A) y, desde la fase 5, también por tuberías, con las mismas caras. Cofres y tolvas
