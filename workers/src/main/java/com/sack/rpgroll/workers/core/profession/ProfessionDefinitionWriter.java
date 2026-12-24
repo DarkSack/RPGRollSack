@@ -1,6 +1,7 @@
 package com.sack.rpgroll.workers.core.profession;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
+import com.sack.rpgroll.workers.core.DefinitionFiles;
 import com.sack.rpgroll.common.reskin.EntityReskinYaml;
 
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -48,7 +49,7 @@ public class ProfessionDefinitionWriter {
 
         try {
             folder.mkdirs();
-            YamlSaver.save(config, new File(folder, profession.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, profession.id()));
         } catch (IOException e) {
             throw new RuntimeException("No se pudo guardar la profesión " + profession.id(), e);
         }

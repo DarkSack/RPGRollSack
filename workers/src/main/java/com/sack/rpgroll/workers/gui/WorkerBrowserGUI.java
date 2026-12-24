@@ -23,36 +23,38 @@ import java.util.Locale;
 /** Lista todos los workers rastreados, paginada — click en uno abre su ficha completa. */
 public class WorkerBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int PER_PAGE = 36;
-    private static final int PREV_SLOT = 38;
-    private static final int NEXT_SLOT = 42;
-    private static final int BACK_SLOT = 44;
+    /** El fondo, en tools/workers/menus.py. */
+    static final String BACKGROUND = "trabajadores";
+    static final int SIZE = 45;
+    static final int PER_PAGE = 36;
+    static final int PREV_SLOT = 38;
+    static final int NEXT_SLOT = 42;
+    static final int BACK_SLOT = 44;
 
     private final WorkerManager workerManager;
     private final ProfessionManager professionManager;
     private final ChatPromptManager chatPromptManager;
     private final Runnable onBack;
-    private List<Worker> workers;
+    private List<Worker> workers = List.of();
     private int page;
 
     public WorkerBrowserGUI(Player player, WorkerManager workerManager, ProfessionManager professionManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.worker.browser.title"), NamedTextColor.GOLD), SIZE);
+        super(player, WorkerMenus.title(BACKGROUND, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.worker.browser.title"), NamedTextColor.GOLD)), SIZE);
         this.workerManager = workerManager;
         this.professionManager = professionManager;
         this.chatPromptManager = chatPromptManager;
         this.onBack = onBack;
-        this.workers = List.copyOf(workerManager.getAll());
     }
 
     @Override
     public void build() {
 
         clear();
+        workers = List.copyOf(workerManager.getAll());
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, WorkerMenus.filler());
         }
 
         int totalPages = Math.max(1, (workers.size() + PER_PAGE - 1) / PER_PAGE);
@@ -85,18 +87,18 @@ public class WorkerBrowserGUI extends InventoryGUI {
         }
 
         if (page > 0) {
-            setItem(PREV_SLOT, new ItemBuilder(Material.ARROW)
+            setItem(PREV_SLOT, WorkerMenus.drawn(new ItemBuilder(Material.ARROW)
                     .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.worker.browser.prev_page"), NamedTextColor.GRAY))
-                    .build());
+                    .build(), WorkerMenus.PREVIOUS));
         }
 
         if (page < totalPages - 1) {
-            setItem(NEXT_SLOT, new ItemBuilder(Material.ARROW)
+            setItem(NEXT_SLOT, WorkerMenus.drawn(new ItemBuilder(Material.ARROW)
                     .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.worker.browser.next_page"), NamedTextColor.GRAY))
-                    .build());
+                    .build(), WorkerMenus.NEXT));
         }
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(chatPromptManager.lang().raw("gui.common.back")));
+        setItem(BACK_SLOT, WorkerMenus.button(ItemBuilder.createCancelButton(chatPromptManager.lang().raw("gui.common.back"))));
     }
 
     @Override
@@ -108,7 +110,7 @@ public class WorkerBrowserGUI extends InventoryGUI {
 
         if (slot < PER_PAGE && index < workers.size()) {
             new WorkerDetailGUI(player, workers.get(index), workerManager, professionManager, chatPromptManager,
-                    this::reopen).open();
+                    this::open).open();
         } else if (slot == PREV_SLOT) {
             page--;
             build();
@@ -118,11 +120,6 @@ public class WorkerBrowserGUI extends InventoryGUI {
         } else if (slot == BACK_SLOT) {
             onBack.run();
         }
-    }
-
-    private void reopen() {
-        this.workers = List.copyOf(workerManager.getAll());
-        open();
     }
 
 }

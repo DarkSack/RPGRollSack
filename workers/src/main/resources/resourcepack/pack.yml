@@ -1,0 +1,8 @@
+# Fondos de los menús de RPGRoll-Workers, generados con tools/workers/menus.py.
+id: rpgroll-workers
+name: rpgroll-workers
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_workers
+priority: 25
+description: 'Menús de RPGRoll-Workers'

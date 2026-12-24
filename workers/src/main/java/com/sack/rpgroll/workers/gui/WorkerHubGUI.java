@@ -21,14 +21,16 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 /** Hub del Worker Studio — enlaza a los 4 navegadores de contenido y al Explorador de Workers. */
 public class WorkerHubGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
+    /** El fondo, en tools/workers/menus.py. */
+    static final String BACKGROUND = "estudio";
+    static final int SIZE = 45;
 
-    private static final int PROFESSIONS_SLOT = 11;
-    private static final int SKILLS_SLOT = 13;
-    private static final int SCHEDULES_SLOT = 15;
-    private static final int EVENTS_SLOT = 17;
-    private static final int WORKERS_SLOT = 31;
-    private static final int CLOSE_SLOT = 40;
+    static final int PROFESSIONS_SLOT = 11;
+    static final int SKILLS_SLOT = 13;
+    static final int SCHEDULES_SLOT = 15;
+    static final int EVENTS_SLOT = 17;
+    static final int WORKERS_SLOT = 31;
+    static final int CLOSE_SLOT = 40;
 
     private final ProfessionManager professionManager;
     private final SkillManager skillManager;
@@ -40,7 +42,7 @@ public class WorkerHubGUI extends InventoryGUI {
     public WorkerHubGUI(Player player, ProfessionManager professionManager, SkillManager skillManager,
             ScheduleManager scheduleManager, WorkerEventManager eventManager, WorkerManager workerManager,
             ChatPromptManager chatPromptManager) {
-        super(player, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.hub.title"), NamedTextColor.GOLD), SIZE);
+        super(player, WorkerMenus.title(BACKGROUND, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.hub.title"), NamedTextColor.GOLD)), SIZE);
         this.professionManager = professionManager;
         this.skillManager = skillManager;
         this.scheduleManager = scheduleManager;
@@ -55,23 +57,23 @@ public class WorkerHubGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, WorkerMenus.filler());
         }
 
-        setItem(PROFESSIONS_SLOT, button(Material.VILLAGER_SPAWN_EGG,
-                chatPromptManager.lang().raw("gui.hub.professions"), professionManager.count()));
-        setItem(SKILLS_SLOT, button(Material.BOOK, chatPromptManager.lang().raw("gui.hub.skills"), skillManager.count()));
-        setItem(SCHEDULES_SLOT, button(Material.CLOCK, chatPromptManager.lang().raw("gui.hub.schedules"),
-                scheduleManager.count()));
-        setItem(EVENTS_SLOT, button(Material.PAPER, chatPromptManager.lang().raw("gui.hub.events"), eventManager.count()));
+        setItem(PROFESSIONS_SLOT, WorkerMenus.button(button(Material.VILLAGER_SPAWN_EGG,
+                chatPromptManager.lang().raw("gui.hub.professions"), professionManager.count())));
+        setItem(SKILLS_SLOT, WorkerMenus.button(button(Material.BOOK, chatPromptManager.lang().raw("gui.hub.skills"), skillManager.count())));
+        setItem(SCHEDULES_SLOT, WorkerMenus.button(button(Material.CLOCK, chatPromptManager.lang().raw("gui.hub.schedules"),
+                scheduleManager.count())));
+        setItem(EVENTS_SLOT, WorkerMenus.button(button(Material.PAPER, chatPromptManager.lang().raw("gui.hub.events"), eventManager.count())));
 
-        setItem(WORKERS_SLOT, new ItemBuilder(Material.CHEST)
+        setItem(WORKERS_SLOT, WorkerMenus.button(new ItemBuilder(Material.CHEST)
                 .setName(ComponentUtils.parseWithDefault(
                         chatPromptManager.lang().raw("gui.hub.worker_browser", "count", workerManager.getAll().size()), NamedTextColor.YELLOW))
                 .setLore(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.common.click_to_manage"), NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(CLOSE_SLOT, ItemBuilder.createCancelButton(chatPromptManager.lang().raw("gui.common.close")));
+        setItem(CLOSE_SLOT, WorkerMenus.button(ItemBuilder.createCancelButton(chatPromptManager.lang().raw("gui.common.close"))));
     }
 
     private org.bukkit.inventory.ItemStack button(Material material, String label, int count) {
@@ -88,22 +90,18 @@ public class WorkerHubGUI extends InventoryGUI {
         int slot = event.getSlot();
 
         if (slot == PROFESSIONS_SLOT) {
-            new ProfessionBrowserGUI(player, professionManager, chatPromptManager, this::reopen).open();
+            new ProfessionBrowserGUI(player, professionManager, chatPromptManager, this::open).open();
         } else if (slot == SKILLS_SLOT) {
-            new SkillBrowserGUI(player, skillManager, professionManager, chatPromptManager, this::reopen).open();
+            new SkillBrowserGUI(player, skillManager, professionManager, chatPromptManager, this::open).open();
         } else if (slot == SCHEDULES_SLOT) {
-            new ScheduleBrowserGUI(player, scheduleManager, chatPromptManager, this::reopen).open();
+            new ScheduleBrowserGUI(player, scheduleManager, chatPromptManager, this::open).open();
         } else if (slot == EVENTS_SLOT) {
-            new WorkerEventBrowserGUI(player, eventManager, chatPromptManager, this::reopen).open();
+            new WorkerEventBrowserGUI(player, eventManager, chatPromptManager, this::open).open();
         } else if (slot == WORKERS_SLOT) {
-            new WorkerBrowserGUI(player, workerManager, professionManager, chatPromptManager, this::reopen).open();
+            new WorkerBrowserGUI(player, workerManager, professionManager, chatPromptManager, this::open).open();
         } else if (slot == CLOSE_SLOT) {
             close();
         }
-    }
-
-    private void reopen() {
-        open();
     }
 
 }

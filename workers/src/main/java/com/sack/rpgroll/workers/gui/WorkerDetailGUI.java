@@ -24,26 +24,26 @@ import java.util.Locale;
 /** Ficha completa de UN worker — identidad, necesidades, habilidades, contrato, y acciones de gestión. */
 public class WorkerDetailGUI extends InventoryGUI {
 
-    public static final String BACKGROUND = "trabajador";
-
     public static final String SET_HOME_PERMISSION = "rpgrollworkers.sethome";
     private static final String ADMIN_PERMISSION = "rpgrollworkers.admin.*";
 
 
-    private static final int SIZE = 45;
+    /** El fondo, en tools/workers/menus.py. */
+    static final String BACKGROUND = "trabajador";
+    static final int SIZE = 45;
 
-    private static final int IDENTITY_SLOT = 10;
-    private static final int NEEDS_SLOT = 12;
-    private static final int SKILLS_SLOT = 14;
-    private static final int CONTRACT_SLOT = 16;
+    static final int IDENTITY_SLOT = 10;
+    static final int NEEDS_SLOT = 12;
+    static final int SKILLS_SLOT = 14;
+    static final int CONTRACT_SLOT = 16;
 
-    private static final int RENAME_SLOT = 28;
-    private static final int HIRE_SLOT = 30;
-    private static final int FIRE_SLOT = 31;
-    private static final int SET_HOME_SLOT = 32;
-    private static final int SKIN_SLOT = 34;
+    static final int RENAME_SLOT = 28;
+    static final int HIRE_SLOT = 30;
+    static final int FIRE_SLOT = 31;
+    static final int SET_HOME_SLOT = 32;
+    static final int SKIN_SLOT = 34;
 
-    private static final int BACK_SLOT = 40;
+    static final int BACK_SLOT = 40;
 
     private final Worker worker;
     private final WorkerManager workerManager;
@@ -53,7 +53,7 @@ public class WorkerDetailGUI extends InventoryGUI {
 
     public WorkerDetailGUI(Player player, Worker worker, WorkerManager workerManager,
             ProfessionManager professionManager, ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, WorkerMenus.skin().title(BACKGROUND, ComponentUtils.parseWithDefault(chatPromptManager.lang()
+        super(player, WorkerMenus.title(BACKGROUND, ComponentUtils.parseWithDefault(chatPromptManager.lang()
                 .raw("gui.worker.detail.title", "id", worker.id().toString().substring(0, 8)), NamedTextColor.GOLD)), SIZE);
         this.worker = worker;
         this.workerManager = workerManager;
@@ -84,7 +84,7 @@ public class WorkerDetailGUI extends InventoryGUI {
                         "personality", worker.personality(), "action", worker.currentAction())))
                 .build());
 
-        setItem(NEEDS_SLOT, new ItemBuilder(Material.GOLDEN_APPLE)
+        setItem(NEEDS_SLOT, WorkerMenus.button(new ItemBuilder(Material.GOLDEN_APPLE)
                 .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.worker.detail.needs"), NamedTextColor.GREEN))
                 .setLore(ItemBuilder.toLoreLines(chatPromptManager.lang().raw("gui.worker.detail.needs_lore", "hunger",
                         String.format(Locale.ROOT, "%.0f", worker.hunger()), "energy",
@@ -95,45 +95,45 @@ public class WorkerDetailGUI extends InventoryGUI {
                         String.format(Locale.ROOT, "%.0f", worker.health()), "happiness",
                         String.format(Locale.ROOT, "%.0f", worker.happiness()), "morale",
                         String.format(Locale.ROOT, "%.0f", worker.morale()))))
-                .build());
+                .build()));
 
-        setItem(SKILLS_SLOT, new ItemBuilder(Material.BOOK)
+        setItem(SKILLS_SLOT, WorkerMenus.button(new ItemBuilder(Material.BOOK)
                 .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.worker.detail.skills"), NamedTextColor.LIGHT_PURPLE))
                 .setLore(ItemBuilder.toLoreLines(formatSkills()))
-                .build());
+                .build()));
 
-        setItem(CONTRACT_SLOT, new ItemBuilder(Material.PAPER)
+        setItem(CONTRACT_SLOT, WorkerMenus.button(new ItemBuilder(Material.PAPER)
                 .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.worker.detail.contract"), NamedTextColor.AQUA))
                 .setLore(ItemBuilder.toLoreLines(worker.isEmployed()
                         ? chatPromptManager.lang().raw("gui.worker.detail.contract_employed", "employer",
                                 shortId(worker.employerId()), "wage", worker.wageAmount(), "type", worker.wageType())
                         : chatPromptManager.lang().raw("gui.worker.detail.contract_unemployed")))
-                .build());
+                .build()));
 
-        setItem(RENAME_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(RENAME_SLOT, WorkerMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.worker.detail.rename"), NamedTextColor.YELLOW))
-                .build());
+                .build()));
 
-        setItem(HIRE_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(HIRE_SLOT, WorkerMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.worker.detail.hire"), NamedTextColor.GREEN))
-                .build());
+                .build()));
 
-        setItem(FIRE_SLOT, new ItemBuilder(Material.BARRIER)
-                .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.worker.detail.fire"), NamedTextColor.RED)).build());
+        setItem(FIRE_SLOT, WorkerMenus.button(new ItemBuilder(Material.BARRIER)
+                .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.worker.detail.fire"), NamedTextColor.RED)).build()));
 
-        setItem(SET_HOME_SLOT, new ItemBuilder(Material.RED_BED)
+        setItem(SET_HOME_SLOT, WorkerMenus.button(new ItemBuilder(Material.RED_BED)
                 .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.worker.detail.set_home"), NamedTextColor.LIGHT_PURPLE))
-                .build());
+                .build()));
 
         if (canChangeSkin(player)) {
-            setItem(SKIN_SLOT, new ItemBuilder(Material.PLAYER_HEAD)
+            setItem(SKIN_SLOT, WorkerMenus.drawn(new ItemBuilder(Material.PLAYER_HEAD)
                     .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("skin.button"), NamedTextColor.AQUA))
                     .setLore(ItemBuilder.toLoreLines(chatPromptManager.lang().raw("skin.button_lore", "current",
                             chatPromptManager.lang().raw(worker.hasSkin() ? "skin.current_custom" : "skin.current_none"))))
-                    .build());
+                    .build(), "aspecto"));
         }
 
-        setItem(BACK_SLOT, WorkerMenus.skin().button(ItemBuilder.createCancelButton(chatPromptManager.lang().raw("gui.common.back"))));
+        setItem(BACK_SLOT, WorkerMenus.button(ItemBuilder.createCancelButton(chatPromptManager.lang().raw("gui.common.back"))));
     }
 
     /** La skin la pone el staff: es la cara del worker para todo el servidor. */
@@ -176,9 +176,12 @@ public class WorkerDetailGUI extends InventoryGUI {
             }
 
             chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.worker.detail.prompt_rename"), value -> {
-                worker.setCustomName(com.sack.rpgroll.util.PlayerText.clean(value));
-                workerManager.save(worker);
-                build();
+                // Mientras escribía pudieron despedirlo o contratarlo otro.
+                if (ownsOrAdmin(player)) {
+                    String name = com.sack.rpgroll.util.PlayerText.clean(value);
+                    worker.setCustomName(name.isBlank() ? null : name);
+                    workerManager.save(worker);
+                }
             });
         } else if (slot == HIRE_SLOT) {
 
@@ -224,7 +227,6 @@ public class WorkerDetailGUI extends InventoryGUI {
 
         } else if (slot == SKIN_SLOT && canChangeSkin(player)) {
 
-            player.closeInventory();
             chatPromptManager.prompt(player, chatPromptManager.lang().raw("skin.prompt"),
                     value -> workerManager.skins().apply(player, worker, value, this::build));
 
