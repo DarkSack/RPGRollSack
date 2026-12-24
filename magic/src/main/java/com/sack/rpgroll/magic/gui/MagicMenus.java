@@ -6,6 +6,7 @@ import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.magic.item.MagicItemFactory;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,9 +25,9 @@ public final class MagicMenus {
         MenuSkin.register(MODULE, MenuSkin.of(configured, JAR_PACK, served));
     }
 
-    /** El título con el fondo {@code id} detrás. */
+    /** El título con el fondo {@code id} detrás. Dorado si no trae color: la barra del título es oscura. */
     static Component title(String id, Component title) {
-        return MenuSkin.get(MODULE).title(id, title);
+        return MenuSkin.get(MODULE).title(id, title.colorIfAbsent(NamedTextColor.GOLD));
     }
 
     /** Botón cuyo dibujo ya está en el fondo: conserva nombre y lore. */
