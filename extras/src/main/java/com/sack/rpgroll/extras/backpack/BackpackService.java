@@ -1,6 +1,7 @@
 package com.sack.rpgroll.extras.backpack;
 
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.extras.ExtrasMenus;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -28,6 +29,9 @@ public class BackpackService {
 
     public static final String USE_PERMISSION = "rpgrollextras.backpack.use";
     public static final String BYPASS_PERMISSION = "rpgrollextras.backpack.bypass";
+
+    /** Fondos {@code mochila_2} a {@code mochila_6}: el contenido y la fila de botones. */
+    static final String BACKGROUND = "mochila_";
 
     private final BackpackItems items;
     private final BackpackStorage storage;
@@ -150,10 +154,15 @@ public class BackpackService {
             lang.send(player, "backpack.overflow", "count", leftover.size());
         }
 
-        BackpackHolder holder = new BackpackHolder(player, data, tier, block);
-        Inventory inventory = Bukkit.createInventory(holder, BackpackPages.inventorySize(tier.slots()),
-                BackpackItems.text(BackpackItems.fill(settings.title().replace("{name}", tier.name()), tier,
-                        data.ownerName())));
+        int size = BackpackPages.inventorySize(tier.slots());
+        String title = BackpackItems.fill(settings.title().replace("{name}", tier.name()), tier, data.ownerName());
+        String background = BACKGROUND + size / 9;
+        boolean drawn = ExtrasMenus.sees(player, ExtrasMenus.skin().background(background));
+
+        BackpackHolder holder = new BackpackHolder(player, data, tier, block, drawn);
+        // La placa del título es oscura (hay niveles en blanco y en amarillo): el gris oscuro no se leería en ella.
+        Inventory inventory = Bukkit.createInventory(holder, size, drawn
+                ? ExtrasMenus.title(background, BackpackItems.text(title.replace("&8", "&7"))) : BackpackItems.text(title));
         holder.attach(inventory);
 
         render(holder);
@@ -191,11 +200,11 @@ public class BackpackService {
 
         for (int slot = 0; slot < buttons; slot++) {
             inventory.setItem(slot, holder.isContentSlot(slot)
-                    ? holder.data().get(holder.index(slot)) : button(gui.locked(), holder, 0));
+                    ? holder.data().get(holder.index(slot)) : pane(gui.locked(), holder, 0, "locked"));
         }
 
         for (int column = 0; column < 9; column++) {
-            inventory.setItem(buttons + column, button(gui.filler(), holder, 0));
+            inventory.setItem(buttons + column, pane(gui.filler(), holder, 0, "invisible"));
         }
 
         if (gui.infoSlot() >= 0) {
@@ -204,8 +213,9 @@ public class BackpackService {
 
         if (holder.pages() > 1) {
             for (int page = 0; page < holder.pages(); page++) {
-                BackpackButton look = page == holder.page() ? gui.tabSelected() : gui.tab();
-                ItemStack tab = button(look, holder, page + 1);
+                boolean selected = page == holder.page();
+                ItemStack tab = pane(selected ? gui.tabSelected() : gui.tab(), holder, page + 1,
+                        selected ? "tab_open" : "tab");
                 tab.setAmount(Math.min(page + 1, 64));
                 inventory.setItem(buttons + gui.tabSlots().get(page), tab);
             }
@@ -215,6 +225,12 @@ public class BackpackService {
             inventory.setItem(buttons + gui.bindSlot(),
                     button(holder.data().isBound() ? gui.bindBound() : gui.bindUnbound(), holder, 0));
         }
+    }
+
+    /** Un cristal, que con fondo lleva su dibujo; si el dueño puso otro material en backpacks.yml, se ve ese. */
+    private ItemStack pane(BackpackButton look, BackpackHolder holder, int page, String model) {
+        ItemStack item = button(look, holder, page);
+        return holder.drawn() && look.material().name().endsWith("GLASS_PANE") ? ExtrasMenus.drawn(item, model) : item;
     }
 
     private ItemStack button(BackpackButton look, BackpackHolder holder, int page) {

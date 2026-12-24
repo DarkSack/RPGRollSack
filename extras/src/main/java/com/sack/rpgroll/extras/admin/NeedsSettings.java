@@ -1,7 +1,9 @@
 package com.sack.rpgroll.extras.admin;
 
+import com.sack.rpgroll.common.yaml.YamlSaver;
 import com.sack.rpgroll.extras.stat.StatDefinition;
 
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -65,10 +67,18 @@ public final class NeedsSettings {
         }
     }
 
-    /** Cambia una clave del YAML y lo guarda; Paper conserva los comentarios del archivo. */
+    /**
+     * Cambia una clave del YAML y lo guarda; Paper conserva los comentarios del archivo. Con un error de escritura no lo
+     * toca: loadConfiguration lo daría por vacío y guardarlo borraría lo demás.
+     */
     public static void write(File file, String path, Object value) throws IOException {
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+        YamlConfiguration yaml = new YamlConfiguration();
+        try {
+            yaml.load(file);
+        } catch (InvalidConfigurationException e) {
+            throw new IOException(file.getName() + ": " + e.getMessage(), e);
+        }
         yaml.set(path, value);
-        yaml.save(file);
+        YamlSaver.save(yaml, file);
     }
 }

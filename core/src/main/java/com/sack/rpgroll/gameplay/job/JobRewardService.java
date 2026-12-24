@@ -149,9 +149,19 @@ public class JobRewardService {
             return false;
         }
 
+        return pay(economyProvider, bukkitPlayer, reward.money());
+    }
+
+    static boolean pay(VaultEconomyProvider economyProvider, Player player, double amount) {
+
+        // Sin Vault no existe Economy, y la lambda de abajo no se puede ni crear.
+        if (!economyProvider.isAvailable()) {
+            return false;
+        }
+
         return economyProvider.getEconomy()
                 .map(economy -> {
-                    economy.depositPlayer(bukkitPlayer, reward.money());
+                    economy.depositPlayer(player, amount);
                     return true;
                 })
                 .orElse(false);

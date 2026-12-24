@@ -259,8 +259,11 @@ public class AnimalMarket {
 
     /** El dinero con el formato de la economía de Vault (o el número a secas si no hay). */
     public static String format(double amount) {
-        return VaultEconomy.get().map(economy -> economy.format(amount))
-                .orElse(String.format(Locale.ROOT, "%.2f", amount));
+        // Sin Vault no existe Economy, y la lambda de abajo no se puede ni crear.
+        if (!VaultEconomy.isAvailable()) {
+            return String.format(Locale.ROOT, "%.2f", amount);
+        }
+        return VaultEconomy.get().map(economy -> economy.format(amount)).orElseThrow();
     }
 
 }

@@ -20,11 +20,15 @@ import java.util.function.Consumer;
 /** Teclado de 4 dígitos, como el de un teléfono. Al cuarto dígito se cierra y entrega el código. */
 final class KeypadGUI extends InventoryGUI {
 
-    private static final Map<Integer, Character> DIGITS = Map.of(12, '1', 13, '2', 14, '3', 21, '4', 22, '5',
+    static final String ID = "cerradura_teclado";
+    static final int SIZE = 45;
+    static final Map<Integer, Character> DIGITS = Map.of(12, '1', 13, '2', 14, '3', 21, '4', 22, '5',
             23, '6', 30, '7', 31, '8', 32, '9', 40, '0');
-    private static final int DISPLAY = 4;
-    private static final int CLEAR = 39;
-    private static final int CLOSE = 41;
+    static final int DISPLAY = 4;
+    /** La pantalla: una casilla por cifra, a los lados del cartel con el código. */
+    static final int[] SCREEN = {2, 3, 5, 6};
+    static final int CLEAR = 39;
+    static final int CLOSE = 41;
 
     private final LangManager lang;
     private final boolean masked;
@@ -33,8 +37,8 @@ final class KeypadGUI extends InventoryGUI {
 
     /** @param masked true al abrir (el código no se ve); false al elegir uno nuevo. */
     KeypadGUI(Player player, LangManager lang, boolean masked, Consumer<String> onCode) {
-        super(player, ExtrasMenus.skin().title("cerradura_teclado",
-                lang.component(masked ? "lock.keypad_open" : "lock.keypad_set")), 45);
+        super(player, ExtrasMenus.title(ID,
+                lang.component(masked ? "lock.keypad_open" : "lock.keypad_set")), SIZE);
         this.lang = lang;
         this.masked = masked;
         this.onCode = onCode;
@@ -54,11 +58,18 @@ final class KeypadGUI extends InventoryGUI {
         clear();
         String shown = masked ? "●".repeat(typed.length()) : typed.toString();
         shown += "_".repeat(4 - typed.length());
-        setItem(DISPLAY, named(Material.NAME_TAG, lang.component("lock.display", "code", shown), List.of()));
+        Component display = lang.component("lock.display", "code", shown);
+        setItem(DISPLAY, named(Material.NAME_TAG, display, List.of()));
+        for (int i = 0; i < SCREEN.length; i++) {
+            boolean on = i < typed.length();
+            setItem(SCREEN[i], ExtrasMenus.drawn(
+                    named(on ? Material.LIME_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE, display, List.of()),
+                    !on ? "empty" : masked ? "hidden" : "digit_" + typed.charAt(i)));
+        }
         DIGITS.forEach((slot, digit) -> setItem(slot,
-                ExtrasMenus.skin().button(named(Material.PAPER, lang.component("lock.digit", "digit", digit), List.of()))));
-        setItem(CLEAR, ExtrasMenus.skin().button(named(Material.RED_DYE, lang.component("lock.clear"), List.of())));
-        setItem(CLOSE, ExtrasMenus.skin().button(named(Material.BARRIER, lang.component("lock.cancel"), List.of())));
+                ExtrasMenus.button(named(Material.PAPER, lang.component("lock.digit", "digit", digit), List.of()))));
+        setItem(CLEAR, ExtrasMenus.button(named(Material.RED_DYE, lang.component("lock.clear"), List.of())));
+        setItem(CLOSE, ExtrasMenus.button(named(Material.BARRIER, lang.component("lock.cancel"), List.of())));
     }
 
     @Override
