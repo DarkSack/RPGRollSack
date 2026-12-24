@@ -33,7 +33,7 @@ public class MenuPrompts extends ChatPromptManager {
     private final Set<UUID> asked = ConcurrentHashMap.newKeySet(); // con una pregunta sin responder
 
     public MenuPrompts(Plugin plugin, LangManager lang) {
-        super(plugin, lang, "prompt.cancel_hint", "prompt.cancel_keyword", "prompt.cancelled");
+        super(plugin, lang);
         this.plugin = plugin;
     }
 
