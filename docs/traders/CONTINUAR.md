@@ -18,8 +18,8 @@ Punto de entrada para una sesión nueva. Actualizado el 2026-12-22. Si algo de a
 
 **A la venta desde el 2026-12-23:** 9.99 USD / 199.99 MXN, versión 1.0.0 (`573d4443`), ficha en tres idiomas con 10 imágenes (código de la
 tienda `ec80fd1`). Documentación publicada en https://docs.sackito.online/traders (`2bfbe0b`). Desplegada en main el mismo día (`sackito-network`, `infra/vps/despliegues/2026-12-23-traders-100`). Vista allí con el cliente: cuatro
-comerciantes, sus menús y una compra. Los tres fijos están puestos en el spawn del survival;
-falta ver que siguen tras un reinicio de main. La licencia solo de Traders, probada con la 1.0.1 (`docs/traders/QA-fase9.md`).
+comerciantes, sus menús y una compra. Los tres fijos están puestos en el spawn del survival
+y siguen ahí tras los reinicios de main. La licencia solo de Traders, probada con la 1.0.1 (`docs/traders/QA-fase9.md`).
 
 **1.0.1, publicada en la tienda el 2026-12-23** (`148059a0`, catálogo `837de5f`): los cuatro nombres grises en blanco
 (`docs/traders/CHANGELOG.md`). En el servidor sigue la 1.0.0, con esos nombres ya cambiados a mano.
