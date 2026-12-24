@@ -14,6 +14,14 @@ Ya no es un único plugin: es un **ecosistema de 1 core + 24 addons independient
 
 # 🆕 Novedades recientes
 
+## RPGRoll-Crates 1.1.14
+
+Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la consola dice qué falta.
+
+- 🎪 **Menús dibujados** — la ruleta, los cofres de tesoro y los 2 menús de `/crate browser` llevan fondo propio si usas SackResourcePack: tras actualizar, `menus.pack: auto` y `/srp publish`. Quien no tenga el paquete ve los de cofre
+- 🔧 **Tesoros y ruleta** — apagar el servidor con un cofre de tesoro abierto ya no borra su botín ni deja abrirlo otra vez, y un icono no válido ya no gasta la llave sin dar premio
+- 📝 **Arreglos del editor** — las listas largas tienen páginas, los hologramas cambian al momento, un valor mal escrito avisa en vez de guardarse y guardar ya no borra `translations`
+
 ## RPGRoll-Enchantments 1.2.0
 
 Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la consola dice qué falta.
@@ -247,7 +255,7 @@ Ver el detalle completo de cada uno (comandos, permisos, formato YAML, ejemplos)
 | ---------------- | ------------------------------------------------ | ----------------------- | ----------------------------------------------------------------------- | --------------- |
 | `core` (RPGRoll) | `/rpg`                                           | RPGRoll-Lib             | Vault, PlaceholderAPI                                                   | **$20**         |
 | NPCs             | `/npc`                                           | RPGRoll-Lib **1.1.16**  | Quests, SackResourcePack                                                | **$8**          |
-| Crates           | `/crate`                                         | RPGRoll-Lib             | DecentHolograms                                                         | **$6**          |
+| Crates           | `/crate`                                         | RPGRoll-Lib **1.1.16**  | DecentHolograms, SackResourcePack                                       | **$6**          |
 | Enchantments     | `/renchant`                                      | RPGRoll-Lib **1.1.16**  | SackResourcePack, PlaceholderAPI, Vault                                 | **$10**         |
 | Quests           | `/quest`, `/questadmin`                          | RPGRoll-Lib **1.1.16**  | PlaceholderAPI, SackResourcePack                                        | **$12**         |
 | Items            | `/item`, `/itemadmin`                            | RPGRoll-Lib **1.1.16**  | Enchantments, Vault, PlaceholderAPI                                     | **$15**         |
