@@ -46,6 +46,11 @@ station:
   locked: "&cEsta estación es de una versión más nueva de RPGRoll-Cooking. No se toca para no perder lo que guarda."
   sink: "&bUsa un cubo o una botella vacía para llenarlos."
 
+served:
+  denied: "&cNo puedes servir ni recoger platos aquí."
+  full: "&cNo caben más platos servidos por aquí. El máximo es {max} por zona."
+  not_hungry: "&7Ahora no tienes hambre."
+
 amount:
   one: "&eUna tanda"
   four: "&eCuatro tandas"
@@ -87,6 +92,7 @@ recipe:
   hunger: "&6Hambre: &f{amount}"
   gives: "&7Aporta: &f{list}"
   nutrient: "{nutrient} {amount}"
+  serve: "&7Agachado y clic derecho sobre una mesa: servirlo"
   raw: "&7Se cosecha, se encuentra o se fabrica en la mesa"
   leftover: "&7Sobra al hacer: &f{item}"
   any_of: "&7Vale cualquiera de estos"

@@ -46,6 +46,11 @@ station:
   locked: "&cThis station comes from a newer version of RPGRoll-Cooking. It stays untouched so its contents are not lost."
   sink: "&bUse an empty bucket or bottle to fill it."
 
+served:
+  denied: "&cYou can't serve or pick up dishes here."
+  full: "&cNo more dishes can be served around here. The limit is {max} per area."
+  not_hungry: "&7You're not hungry right now."
+
 amount:
   one: "&eOne batch"
   four: "&eFour batches"
@@ -87,6 +92,7 @@ recipe:
   hunger: "&6Hunger: &f{amount}"
   gives: "&7Gives: &f{list}"
   nutrient: "{nutrient} {amount}"
+  serve: "&7Sneak and right-click a table to serve it"
   raw: "&7Harvested, found or crafted at a table"
   leftover: "&7Left over from: &f{item}"
   any_of: "&7Any of these works"

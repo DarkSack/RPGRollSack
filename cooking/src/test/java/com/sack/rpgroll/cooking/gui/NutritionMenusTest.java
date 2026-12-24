@@ -144,7 +144,13 @@ class NutritionMenusTest {
         s.open(() -> new RecipeMenu(s.player, s.services, own("beef_taco"), () -> { }));
         assertTrue(s.at(RecipeMenu.DISH).contains("recipe.gives"), s.at(RecipeMenu.DISH));
         assertTrue(s.at(RecipeMenu.DISH).contains("time, 0:45"), s.at(RecipeMenu.DISH));
+        assertTrue(s.at(RecipeMenu.DISH).contains("recipe.serve"), s.at(RecipeMenu.DISH));
+        s.serves = false;
+        s.open(() -> new RecipeMenu(s.player, s.services, own("beef_taco"), () -> { }));
+        assertFalse(s.at(RecipeMenu.DISH).contains("recipe.serve"), s.at(RecipeMenu.DISH));
+        s.serves = true;
         s.open(() -> new RecipeMenu(s.player, s.services, own("flour"), () -> { }));
         assertFalse(s.at(RecipeMenu.DISH).contains("recipe.gives"), s.at(RecipeMenu.DISH));
+        assertFalse(s.at(RecipeMenu.DISH).contains("recipe.serve"), s.at(RecipeMenu.DISH));
     }
 }

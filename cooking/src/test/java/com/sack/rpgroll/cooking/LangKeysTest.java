@@ -68,7 +68,8 @@ class LangKeysTest {
             }
         }
         Set<String> used = find(KEY, code.toString()).stream().map(k -> k.replace("\"", "")).collect(Collectors.toCollection(TreeSet::new));
-        used.remove("crops.look"); // es de config.yml
+        used.removeAll(Set.of("crops.look", "served.enabled", "served.eat")); // son de config.yml
+        used.removeAll(Set.of("block.decorated_pot.place", "entity.generic.drink", "entity.generic.eat", "entity.item.pickup")); // sonidos
         used.remove("nutrition.yml");
         for (Enum<?>[] all : List.of(Heat.values(), Climate.Heat.values(), Climate.Damp.values(), Soil.Level.values(), BookMenu.Section.values(), ItemKind.values(),
                 Nutrient.values(), NutritionRules.Level.values())) {

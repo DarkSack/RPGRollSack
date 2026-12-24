@@ -20,3 +20,13 @@ crops:
   offline-hours: 2
   # Plantas por chunk.
   per-chunk: 256
+
+# Platos servidos. Agachado y clic derecho encima de un bloque se sirve; de pie, clic derecho en el plato se come y clic
+# izquierdo se recoge.
+served:
+  enabled: true
+  # Quién come de un plato servido: anyone (cualquiera) o trusted (solo quien podría romper el bloque de debajo). Recogerlo siempre
+  # es de quien podría romperlo.
+  eat: anyone
+  # Platos por chunk, de 1 a 256.
+  per-chunk: 48
