@@ -45,7 +45,7 @@ heavy:
   stamina: 8
   on-hit: [{ effect: bleeding, chance: 60 }]
   charge-ticks: 18
-  charge-damage: 1.3
+  charge-damage: 1.95
   sound: entity.player.attack.strong
   guard-damage: 2
 
@@ -69,7 +69,7 @@ technique:
   hits: 3
   hit-interval: 3
   recovery: 12
-  damage: 0.7
+  damage: 0.9
   stamina: 12
   knockback: -0.5
   on-hit:

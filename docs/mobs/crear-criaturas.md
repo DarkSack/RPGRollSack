@@ -354,8 +354,8 @@ No gasta maná ni espera, y si la criatura muere con el hechizo en el aire, se c
 - En una mazmorra de RPGRoll-Dungeons, las criaturas de una sala saben dónde está cada vivo del grupo y no hacen caso de nadie
   más. Las de una ruina natural la defienden y se vuelven si las alejas.
 
-Al actualizar, los archivos de `ai/`, `elites/`, `variants/` y `mobs/` que ya tenías no se tocan: para estrenar los perfiles
-nuevos, copia los del jar encima o escribe tú `ai-profile`, `ai.profile` y `lead`.
+Al actualizar, los archivos de fábrica que no editaste se ponen al día solos. Los que editaste no se tocan: su versión nueva
+queda en `.rpgroll/actualizaciones/`, para que la compares y copies `ai-profile`, `ai.profile` o `lead`.
 
 `/mobadmin ai` dice qué está haciendo cada criatura a 32 bloques. Se apaga toda con `overhaul.ai: false`.
 

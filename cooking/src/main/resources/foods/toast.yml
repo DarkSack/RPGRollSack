@@ -1,6 +1,7 @@
 toast:
   name: {es: "Tostada", en: "Toast", pt_BR: "Torrada"}
   fallback: BREAD
+  effect: morning
   recipe:
     station: pan
     ingredients:

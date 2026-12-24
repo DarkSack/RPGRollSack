@@ -153,7 +153,7 @@ public record CookPlan(List<Step> steps, List<Missing> missing) {
         return wanted == null ? 0 : Math.ceilDiv(wanted, each);
     }
 
-    static Optional<Recipe> maker(ContentRegistry content, ItemRef ref) {
+    public static Optional<Recipe> maker(ContentRegistry content, ItemRef ref) {
         return content.producing(ref).stream().findFirst();
     }
 

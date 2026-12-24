@@ -2,6 +2,8 @@ mushroom_soup:
   name: {es: "Sopa de hongos", en: "Mushroom Soup", pt_BR: "Sopa de Cogumelos"}
   fallback: MUSHROOM_STEW
   vessel: "minecraft:bowl"
+  effect: homely
+  hydration: 15
   recipe:
     station: pot
     ingredients:

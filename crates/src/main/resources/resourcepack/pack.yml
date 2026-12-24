@@ -1,0 +1,8 @@
+# Fondos de los menús de RPGRoll-Crates, generados con tools/crates/menus.py.
+id: rpgroll-crates
+name: rpgroll-crates
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_crates
+priority: 25
+description: 'Menús de RPGRoll-Crates'

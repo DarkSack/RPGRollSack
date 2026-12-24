@@ -302,7 +302,8 @@ public class BuildEngine {
 
         byte[] zipBytes = buffer.toByteArray();
         String hash = HexFormat.of().formatHex(sha1Digest().digest(zipBytes));
-        Path temporal = Files.createTempFile(buildDirectory.toPath(), "resourcepack-", ".tmp");
+        // Files.createTempFile lo haría legible solo para su dueño, y un servidor web aparte respondería 403.
+        Path temporal = File.createTempFile("resourcepack-", ".tmp", buildDirectory).toPath();
 
         try {
             Files.write(temporal, zipBytes);

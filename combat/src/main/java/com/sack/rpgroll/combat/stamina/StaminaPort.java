@@ -27,4 +27,8 @@ public interface StaminaPort {
 
     default void forget(Player player) {
     }
+
+    /** Cada tick del motor. */
+    default void tick() {
+    }
 }

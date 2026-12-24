@@ -76,5 +76,5 @@ Mismos topes: 40 decisiones por pasada y solo con un jugador cerca. Nada nuevo b
 ## Decisiones mías
 
 - `lead` se queda corto a propósito (de 0,4 a 0,8 en los jefes): se busca que haya que moverse distinto, no acertar siempre.
-- Los archivos de `ai/` y los jefes que un servidor ya tiene en disco no se pisan al actualizar: hay que copiar los nuevos.
+- Los archivos de `ai/` y los jefes que nadie editó se actualizan solos (`ResourceSync`); los editados no se pisan.
 - La versión se decide al publicar: la 1.9.1 se cierra en otra rama.

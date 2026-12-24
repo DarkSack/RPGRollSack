@@ -1,17 +1,15 @@
 package com.sack.rpgroll.crates.gui;
 
-import com.sack.rpgroll.gui.ChatPromptManager;
-import com.sack.rpgroll.util.ComponentUtils;
-
 import com.sack.rpgroll.common.lang.LangManager;
-import com.sack.rpgroll.gui.InventoryGUI;
-import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.crates.core.Crate;
-import com.sack.rpgroll.crates.core.CrateAction;
 import com.sack.rpgroll.crates.core.CrateManager;
 import com.sack.rpgroll.crates.core.CrateReward;
+import com.sack.rpgroll.crates.core.ItemMaterials;
+import com.sack.rpgroll.gui.ChatPromptManager;
+import com.sack.rpgroll.gui.InventoryGUI;
+import com.sack.rpgroll.gui.util.ItemBuilder;
+import com.sack.rpgroll.util.ComponentUtils;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
@@ -20,31 +18,34 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
-/** Editor de un crate — identidad/llave/holograma + su tabla de recompensas (agregar/quitar). */
 public class CrateEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 54;
+    static final String ID = "crate";
+    static final int SIZE = 54;
 
-    private static final int NAME_SLOT = 0;
-    private static final int REQUIRE_KEY_SLOT = 1;
-    private static final int KEY_MATERIAL_SLOT = 2;
-    private static final int HOLOGRAM_SLOT = 3;
+    static final int NAME_SLOT = 1;
+    static final int REQUIRE_KEY_SLOT = 3;
+    static final int KEY_MATERIAL_SLOT = 4;
+    static final int HOLOGRAM_SLOT = 6;
 
-    private static final int REWARDS_ROW = 9;
-    private static final int ADD_REWARD_SLOT = 44;
-    private static final int BACK_SLOT = 53;
+    static final int REWARDS_START_SLOT = 9;
+    static final int REWARDS_PER_PAGE = 36;
+    static final int PREV_SLOT = 47;
+    static final int ADD_REWARD_SLOT = 49;
+    static final int NEXT_SLOT = 51;
+    static final int BACK_SLOT = 53;
 
     private final CrateManager crateManager;
     private final ChatPromptManager chatPromptManager;
     private final LangManager lang;
     private final Runnable onBack;
+    private final Pages<CrateReward> rewards = new Pages<>(REWARDS_PER_PAGE);
     private Crate current;
 
     public CrateEditorGUI(Player player, Crate crate, CrateManager crateManager, ChatPromptManager chatPromptManager,
             Runnable onBack, LangManager lang) {
-        super(player, lang.component("editor.title", "id", crate.id()), SIZE);
+        super(player, CrateMenus.title(ID, lang.component("editor.title", "id", crate.id())), SIZE);
         this.current = crate;
         this.crateManager = crateManager;
         this.chatPromptManager = chatPromptManager;
@@ -61,39 +62,42 @@ public class CrateEditorGUI extends InventoryGUI {
     @Override
     public void build() {
 
+        rewards.show(current.rewards());
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, CrateMenus.filler());
         }
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(NAME_SLOT, CrateMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(lang.component("editor.name_label", "name", current.displayName())
                         .colorIfAbsent(NamedTextColor.YELLOW))
                 .setLore(lang.component("editor.click_to_rename"))
-                .build());
+                .build()));
 
-        setItem(REQUIRE_KEY_SLOT, new ItemBuilder(current.requireKey() ? Material.TRIPWIRE_HOOK : Material.BARRIER)
+        setItem(REQUIRE_KEY_SLOT, CrateMenus.drawn(new ItemBuilder(current.requireKey() ? Material.TRIPWIRE_HOOK : Material.BARRIER)
                 .setName(lang.component(current.requireKey() ? "editor.require_key_yes" : "editor.require_key_no"))
                 .setLore(lang.component("editor.click_to_toggle"))
-                .build());
+                .build(), current.requireKey() ? CrateMenus.ON : CrateMenus.OFF));
 
-        setItem(KEY_MATERIAL_SLOT, new ItemBuilder(current.keyMaterial())
+        setItem(KEY_MATERIAL_SLOT, new ItemBuilder(
+                ItemMaterials.orElse(current.keyMaterial(), Material.TRIPWIRE_HOOK))
                 .setName(lang.component("editor.key_material_label", "material", current.keyMaterial()))
                 .setLore(lang.component("editor.click_to_set_material"))
                 .build());
 
-        setItem(HOLOGRAM_SLOT, new ItemBuilder(Material.PAPER)
+        setItem(HOLOGRAM_SLOT, CrateMenus.button(new ItemBuilder(Material.PAPER)
                 .setName(lang.component("editor.hologram_label", "count", current.hologramLines().size()))
-                .setLore(lang.component("editor.click_to_set_hologram"))
-                .build());
+                .setLore(lang.component("editor.click_to_set_hologram"),
+                        lang.component("editor.right_click_to_clear"))
+                .build()));
 
-        List<CrateReward> rewards = current.rewards();
-        for (int i = 0; i < rewards.size() && i < 36; i++) {
+        List<CrateReward> visible = rewards.visible();
+        for (int i = 0; i < visible.size(); i++) {
 
-            CrateReward reward = rewards.get(i);
+            CrateReward reward = visible.get(i);
 
-            setItem(REWARDS_ROW + i, new ItemBuilder(reward.icon())
+            setItem(REWARDS_START_SLOT + i, new ItemBuilder(ItemMaterials.orElse(reward.icon(), Material.PAPER))
                     .setName(ComponentUtils.parse(reward.displayName())
                             .colorIfAbsent(NamedTextColor.WHITE))
                     .setLore(lang.component("editor.reward_weight_lore",
@@ -102,11 +106,19 @@ public class CrateEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_REWARD_SLOT, new ItemBuilder(Material.EMERALD)
-                .setName(lang.component("editor.add_reward"))
-                .build());
+        if (rewards.hasPrevious()) {
+            setItem(PREV_SLOT, CrateMenus.arrow(lang, false));
+        }
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("editor.back_button")));
+        if (rewards.hasNext()) {
+            setItem(NEXT_SLOT, CrateMenus.arrow(lang, true));
+        }
+
+        setItem(ADD_REWARD_SLOT, CrateMenus.button(new ItemBuilder(Material.EMERALD)
+                .setName(lang.component("editor.add_reward"))
+                .build()));
+
+        setItem(BACK_SLOT, CrateMenus.button(ItemBuilder.createCancelButton(lang.raw("editor.back_button"))));
     }
 
     @Override
@@ -115,116 +127,67 @@ public class CrateEditorGUI extends InventoryGUI {
         event.setCancelled(true);
         int slot = event.getSlot();
 
-        if (slot == NAME_SLOT) {
-            chatPromptManager.promptKey(player, "editor.prompt_name",
-                    value -> replace(new Crate(current.id(), value, current.guiTitle(), current.requireKey(),
-                            current.keyMaterial(), current.keyDisplayName(), current.keyLore(),
+        switch (slot) {
+            case NAME_SLOT -> chatPromptManager.promptKey(player, "editor.prompt_name",
+                    value -> replace(with(value, current.requireKey(), current.keyMaterial(),
                             current.hologramLines(), current.rewards())));
-            return;
-        }
-
-        if (slot == REQUIRE_KEY_SLOT) {
-            replace(new Crate(current.id(), current.displayName(), current.guiTitle(), !current.requireKey(),
-                    current.keyMaterial(), current.keyDisplayName(), current.keyLore(), current.hologramLines(),
-                    current.rewards()));
-            return;
-        }
-
-        if (slot == KEY_MATERIAL_SLOT) {
-            chatPromptManager.promptKey(player, "editor.prompt_key_material", value -> {
-                Material material;
-                try {
-                    material = Material.valueOf(value.trim().toUpperCase(Locale.ROOT));
-                } catch (IllegalArgumentException e) {
-                    lang.send(player, "editor.invalid_material");
-                    return;
-                }
-                replace(new Crate(current.id(), current.displayName(), current.guiTitle(), current.requireKey(),
-                        material, current.keyDisplayName(), current.keyLore(), current.hologramLines(),
-                        current.rewards()));
-            });
-            return;
-        }
-
-        if (slot == HOLOGRAM_SLOT) {
-            chatPromptManager.promptKey(player, "editor.prompt_hologram", value -> {
-                List<String> lines = value.isBlank() ? List.of() : List.of(value.split("\\s*;\\s*"));
-                replace(new Crate(current.id(), current.displayName(), current.guiTitle(), current.requireKey(),
-                        current.keyMaterial(), current.keyDisplayName(), current.keyLore(), lines,
-                        current.rewards()));
-            });
-            return;
-        }
-
-        if (slot >= REWARDS_ROW && slot < REWARDS_ROW + Math.min(current.rewards().size(), 36)) {
-
-            if (event.isShiftClick()) {
-
-                if (current.rewards().size() <= 1) {
-                    lang.send(player, "editor.reward_min_required");
-                    return;
-                }
-
-                List<CrateReward> updated = new ArrayList<>(current.rewards());
-                updated.remove(slot - REWARDS_ROW);
-                replace(new Crate(current.id(), current.displayName(), current.guiTitle(), current.requireKey(),
-                        current.keyMaterial(), current.keyDisplayName(), current.keyLore(), current.hologramLines(),
-                        updated));
+            case REQUIRE_KEY_SLOT -> replace(with(current.displayName(), !current.requireKey(),
+                    current.keyMaterial(), current.hologramLines(), current.rewards()));
+            case KEY_MATERIAL_SLOT -> chatPromptManager.promptKey(player, "editor.prompt_key_material",
+                    value -> ChatFormats.read(player, lang, value, ChatFormats::material,
+                            material -> replace(with(current.displayName(), current.requireKey(), material,
+                                    current.hologramLines(), current.rewards()))));
+            case HOLOGRAM_SLOT -> MenuPrompts.askOrClear(event, chatPromptManager, "editor.prompt_hologram",
+                    value -> replace(with(current.displayName(), current.requireKey(), current.keyMaterial(),
+                            value.isBlank() ? List.of() : List.of(value.trim().split("\\s*;\\s*")),
+                            current.rewards())));
+            case PREV_SLOT -> {
+                rewards.previous();
+                build();
             }
-            return;
-        }
-
-        if (slot == ADD_REWARD_SLOT) {
-            promptAddReward();
-            return;
-        }
-
-        if (slot == BACK_SLOT) {
-            onBack.run();
+            case NEXT_SLOT -> {
+                rewards.next();
+                build();
+            }
+            case ADD_REWARD_SLOT -> chatPromptManager.promptKey(player, "editor.prompt_add_reward",
+                    value -> ChatFormats.read(player, lang, value, ChatFormats::reward, this::addReward));
+            case BACK_SLOT -> onBack.run();
+            default -> clickReward(slot - REWARDS_START_SLOT, event.isShiftClick());
         }
     }
 
-    private void promptAddReward() {
-        chatPromptManager.promptKey(player, "editor.prompt_add_reward",
-                value -> {
+    private void clickReward(int position, boolean remove) {
 
-                    String[] parts = value.split(";");
+        if (!remove || position < 0 || position >= rewards.visible().size()) {
+            return;
+        }
 
-                    if (parts.length < 5) {
-                        lang.send(player, "editor.invalid_format");
-                        return;
-                    }
+        if (current.rewards().size() <= 1) {
+            lang.send(player, "editor.reward_min_required");
+            return;
+        }
 
-                    String id = parts[0].trim();
-                    String name = parts[1].trim();
+        List<CrateReward> updated = new ArrayList<>(current.rewards());
+        updated.remove(rewards.first() + position);
+        replaceRewards(updated);
+    }
 
-                    Material icon;
-                    try {
-                        icon = Material.valueOf(parts[2].trim().toUpperCase(Locale.ROOT));
-                    } catch (IllegalArgumentException e) {
-                        lang.send(player, "editor.invalid_icon_material");
-                        return;
-                    }
+    private void addReward(CrateReward reward) {
+        List<CrateReward> updated = new ArrayList<>(current.rewards());
+        updated.add(reward);
+        replaceRewards(updated);
+    }
 
-                    double weight;
-                    try {
-                        weight = Double.parseDouble(parts[3].trim());
-                    } catch (NumberFormatException e) {
-                        lang.send(player, "editor.invalid_weight");
-                        return;
-                    }
+    private void replaceRewards(List<CrateReward> updated) {
+        replace(with(current.displayName(), current.requireKey(), current.keyMaterial(), current.hologramLines(),
+                updated));
+    }
 
-                    List<CrateAction> actions = List.of(
-                            new CrateAction(CrateAction.CrateActionType.GIVE_ITEM, parts[4].trim()),
-                            new CrateAction(CrateAction.CrateActionType.MESSAGE, "&aGanaste " + name + "&a."));
-
-                    List<CrateReward> updated = new ArrayList<>(current.rewards());
-                    updated.add(new CrateReward(id, name, icon, List.of(), weight, false, actions));
-
-                    replace(new Crate(current.id(), current.displayName(), current.guiTitle(), current.requireKey(),
-                            current.keyMaterial(), current.keyDisplayName(), current.keyLore(),
-                            current.hologramLines(), updated));
-                });
+    /** El crate de ahora con lo que se edita aquí cambiado; el título y los textos de la llave no se tocan. */
+    private Crate with(String displayName, boolean requireKey, Material keyMaterial, List<String> hologramLines,
+            List<CrateReward> rewards) {
+        return new Crate(current.id(), displayName, current.guiTitle(), requireKey, keyMaterial,
+                current.keyDisplayName(), current.keyLore(), hologramLines, rewards);
     }
 
 }

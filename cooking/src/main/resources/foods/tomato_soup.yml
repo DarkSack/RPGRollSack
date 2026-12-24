@@ -2,6 +2,8 @@ tomato_soup:
   name: {es: "Sopa de tomate", en: "Tomato Soup", pt_BR: "Sopa de Tomate"}
   fallback: BEETROOT_SOUP
   vessel: "minecraft:bowl"
+  effect: homely
+  hydration: 15
   recipe:
     station: pot
     ingredients:

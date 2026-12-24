@@ -10,6 +10,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
@@ -24,6 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.logging.Level;
 
@@ -43,6 +45,10 @@ public final class MasteryService {
     private final Map<UUID, Map<String, MasteryProfile>> online = new HashMap<>();
     private final Map<UUID, XpLimiter> limiters = new HashMap<>();
     private final Set<UUID> dirty = new HashSet<>();
+    /** Los que no se pudieron leer: no se guardan, para no perder lo que haya en su archivo. */
+    private final Set<UUID> unreadable = new HashSet<>();
+    /** Lo último de cada uno que aún no está en el disco. */
+    private final Map<UUID, String> writing = new ConcurrentHashMap<>();
     private MasterySettings settings = MasterySettings.DISABLED;
 
     /** Lo que sale de un intento de reinicio. */
@@ -69,12 +75,17 @@ public final class MasteryService {
     // ============ Carga y guardado ============
 
     public void load(Player player) {
+        UUID id = player.getUniqueId();
+        String pending = writing.get(id);
         try {
-            online.put(player.getUniqueId(), store.load(player.getUniqueId()));
-        } catch (IOException e) {
-            // Mejor empezar de cero en memoria que perder el archivo: no se guarda encima hasta que gane algo.
-            plugin.getLogger().log(Level.WARNING, "No se pudo leer la maestría de " + player.getName(), e);
-            online.put(player.getUniqueId(), new LinkedHashMap<>());
+            // Volvió antes de que se escribiera lo de su última visita: el archivo todavía es el viejo.
+            online.put(id, pending == null ? store.load(id) : MasteryStore.parse(pending));
+            unreadable.remove(id);
+        } catch (IOException | InvalidConfigurationException e) {
+            plugin.getLogger().log(Level.WARNING, "No se pudo leer la maestría de " + player.getName() + ": juega desde "
+                    + "cero y no se guarda nada hasta arreglar su archivo (mastery/" + id + ".yml)", e);
+            online.put(id, new LinkedHashMap<>());
+            unreadable.add(id);
         }
     }
 
@@ -89,25 +100,35 @@ public final class MasteryService {
         for (UUID id : Set.copyOf(dirty)) {
             save(id, async);
         }
+        if (!async) {
+            writing.keySet().forEach(this::write);
+        }
     }
 
     private void save(UUID id, boolean async) {
         Map<String, MasteryProfile> data = online.get(id);
-        if (data == null || !dirty.remove(id)) {
+        if (data == null || !dirty.remove(id) || unreadable.contains(id)) {
             return;
         }
-        String text = MasteryStore.serialize(data);
-        Runnable write = () -> {
-            try {
-                store.write(id, text);
-            } catch (IOException e) {
-                plugin.getLogger().log(Level.WARNING, "No se pudo guardar la maestría de " + id, e);
-            }
-        };
+        writing.put(id, MasteryStore.serialize(data));
         if (async) {
-            Bukkit.getScheduler().runTaskAsynchronously(plugin, write);
+            Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> write(id));
         } else {
-            write.run();
+            write(id);
+        }
+    }
+
+    /** De uno en uno y siempre lo último: dos guardados seguidos no pueden acabar al revés. Si falla, sigue pendiente. */
+    private synchronized void write(UUID id) {
+        String text = writing.get(id);
+        if (text == null) {
+            return;
+        }
+        try {
+            store.write(id, text);
+            writing.remove(id, text);
+        } catch (IOException e) {
+            plugin.getLogger().log(Level.WARNING, "No se pudo guardar la maestría de " + id, e);
         }
     }
 
@@ -240,7 +261,8 @@ public final class MasteryService {
     /** Pone la experiencia justa para {@code level}; los rangos que ya no se pagan se quitan. */
     public void setLevel(Player player, String family, int level) {
         MasteryProfile p = profile(player, family);
-        p.xp(settings.curve().total(Math.clamp(level, 1, settings.curve().maxLevel())));
+        // En céntimos y hacia arriba, como se guarda: redondeada hacia abajo, al volver a entrar tendría un nivel menos.
+        p.xp(Math.ceil(settings.curve().total(Math.clamp(level, 1, settings.curve().maxLevel())) * 100) / 100);
         if (freePoints(player, family) < 0) {
             p.clearRanks();
         }

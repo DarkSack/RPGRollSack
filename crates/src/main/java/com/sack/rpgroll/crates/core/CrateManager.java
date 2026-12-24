@@ -15,6 +15,8 @@ import java.io.File;
 public class CrateManager extends ContentManager<Crate> {
 
     private final CrateDefinitionWriter writer;
+    private Runnable onSave = () -> {
+    };
 
     public CrateManager(JavaPlugin cratesPlugin) {
         super(owningPlugin(), new YamlLoader(cratesPlugin), "crates", "crate", new CrateParser());
@@ -26,6 +28,12 @@ public class CrateManager extends ContentManager<Crate> {
     public void save(Crate crate) {
         writer.save(crate);
         reload();
+        onSave.run();
+    }
+
+    /** Qué hacer tras guardar desde el editor: los hologramas ya puestos enseñan las líneas nuevas. */
+    public void onSave(Runnable action) {
+        this.onSave = action;
     }
 
     /** El propio módulo: la carga se anuncia con su nombre y no hace falta el core. */

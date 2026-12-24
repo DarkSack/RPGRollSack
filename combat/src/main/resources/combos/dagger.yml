@@ -94,7 +94,7 @@ heavy:
   max-targets: 1
   backstab: 2.2
   charge-ticks: 16
-  charge-damage: 1.3
+  charge-damage: 1.45
   sound: entity.player.attack.strong
   guard-damage: 2
 

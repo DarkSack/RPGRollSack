@@ -1,6 +1,7 @@
 cookies:
   name: {es: "Galletas", en: "Cookies", pt_BR: "Biscoitos"}
   fallback: COOKIE
+  effect: sweet
   recipe:
     station: oven
     ingredients:

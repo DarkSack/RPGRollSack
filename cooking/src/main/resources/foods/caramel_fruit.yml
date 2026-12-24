@@ -1,6 +1,7 @@
 caramel_fruit:
   name: {es: "Fruta caramelizada", en: "Caramel Fruit", pt_BR: "Fruta Caramelizada"}
   fallback: APPLE
+  effect: sweet
   recipe:
     station: prep
     ingredients:

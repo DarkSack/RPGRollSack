@@ -10,7 +10,6 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
-import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -73,11 +72,7 @@ public class TreasureListener implements Listener {
         if (hintTask != null) {
             hintTask.cancel();
         }
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            if (player.getOpenInventory().getTopInventory().getHolder() instanceof TreasureChests.Holder) {
-                player.closeInventory();
-            }
-        }
+        chests.closeAll();
     }
 
     // ---------------------------------------------------------------- leer el mapa
@@ -310,12 +305,8 @@ public class TreasureListener implements Listener {
 
     @EventHandler
     public void onClose(InventoryCloseEvent event) {
-        if (event.getInventory().getHolder() instanceof TreasureChests.Holder holder) {
-            HumanEntity who = event.getPlayer();
-            chests.close(holder);
-            if (who instanceof Player player) {
-                player.playSound(player.getLocation(), Sound.BLOCK_CHEST_CLOSE, 1f, 0.8f);
-            }
+        if (event.getPlayer() instanceof Player player && chests.close(player.getUniqueId(), event.getInventory())) {
+            player.playSound(player.getLocation(), Sound.BLOCK_CHEST_CLOSE, 1f, 0.8f);
         }
     }
 

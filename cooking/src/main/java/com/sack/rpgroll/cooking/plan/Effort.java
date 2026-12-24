@@ -18,6 +18,8 @@ public final class Effort {
     private static final double PER_STEP = 0.12;
     private static final double MAX_FACTOR = 3;
     private static final int MAX_HUNGER = 14;
+    /** Saturación por punto de hambre. */
+    public static final float SATURATION = 0.6f;
 
     private final ContentRegistry content;
     private final Map<ItemRef, Double> raw = new HashMap<>();

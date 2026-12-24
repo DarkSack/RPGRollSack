@@ -37,12 +37,17 @@ public class DecentHologramsHook {
 
     /**
      * Crea (o recrea) el holograma con nombre único {@code name} en esa
-     * ubicación. No hace nada si DecentHolograms no está disponible o si
-     * {@code lines} está vacío.
+     * ubicación, o lo quita si {@code lines} está vacío. No hace nada si
+     * DecentHolograms no está disponible.
      */
     public void createOrUpdate(String name, Location location, List<String> lines) {
 
-        if (!available || lines.isEmpty()) {
+        if (lines.isEmpty()) {
+            remove(name);
+            return;
+        }
+
+        if (!available) {
             return;
         }
 

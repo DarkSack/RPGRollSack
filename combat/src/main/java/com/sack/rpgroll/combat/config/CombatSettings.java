@@ -25,13 +25,19 @@ public record CombatSettings(Set<String> disabledWorlds, Fighter.Timing timing, 
 
     public enum StaminaSource { AUTO, EXTRAS, INTERNAL, NONE }
 
-    /** @param minDamage daño final desde el que un golpe recibido corta la preparación */
-    public record Interrupt(boolean enabled, int lockTicks, double minDamage) {
+    /**
+     * @param minDamage     daño final desde el que un golpe recibido corta la preparación
+     * @param immunityTicks ticks tras un corte en los que no se corta otro
+     */
+    public record Interrupt(boolean enabled, int lockTicks, double minDamage, int immunityTicks) {
     }
 
-    /** {@code max}, {@code regenPerSecond} y {@code regenDelayTicks} son de la stamina propia; la de Extras lleva la suya. */
+    /**
+     * {@code max}, {@code regenPerSecond} y {@code regenDelayTicks} son de la stamina propia; {@code refundPerSecond} y
+     * {@code refundDelayTicks}, lo que se devuelve a la de Extras de lo que gasta la pelea.
+     */
     public record Stamina(StaminaSource source, double costMultiplier, double max, double regenPerSecond,
-            int regenDelayTicks) {
+            int regenDelayTicks, double refundPerSecond, int refundDelayTicks) {
     }
 
     public record Pvp(boolean enabled, boolean friendlyFire, double knockback) {
@@ -82,7 +88,8 @@ public record CombatSettings(Set<String> disabledWorlds, Fighter.Timing timing, 
                 Math.clamp(combat.getDouble("hitbox-margin", 0.15), 0, 1),
                 new Interrupt(combat.getBoolean("interrupt.enabled", true),
                         Math.max(0, combat.getInt("interrupt.lock-ticks", 8)),
-                        atLeastZero(combat, "interrupt.min-damage", 1)),
+                        atLeastZero(combat, "interrupt.min-damage", 1),
+                        Math.max(0, combat.getInt("interrupt.immunity-ticks", 30))),
                 !combat.getString("secondary-targets", "hostile").equalsIgnoreCase("all"),
                 combat.getBoolean("ignore-invulnerability", true),
                 rules,
@@ -90,8 +97,10 @@ public record CombatSettings(Set<String> disabledWorlds, Fighter.Timing timing, 
                 combat.getBoolean("visuals.charge-cue", true),
                 new Stamina(source(stamina.getString("source", "auto")), atLeastZero(stamina, "cost-multiplier", 1),
                         Math.max(1, stamina.getDouble("internal.max", 100)),
-                        atLeastZero(stamina, "internal.regen-per-second", 10),
-                        Math.max(0, stamina.getInt("internal.regen-delay-ticks", 20))),
+                        atLeastZero(stamina, "internal.regen-per-second", 15),
+                        Math.max(0, stamina.getInt("internal.regen-delay-ticks", 20)),
+                        atLeastZero(stamina, "extras.refund-per-second", 15),
+                        Math.max(0, stamina.getInt("extras.refund-delay-ticks", 20))),
                 new Pvp(pvp.getBoolean("enabled", true), pvp.getBoolean("friendly-fire", false),
                         pvp.getDouble("knockback", 1)),
                 defense(defense),

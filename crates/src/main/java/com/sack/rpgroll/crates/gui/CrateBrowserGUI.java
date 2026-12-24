@@ -17,40 +17,46 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.List;
-import java.util.Locale;
 
 public class CrateBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "crates";
+    static final int SIZE = 45;
+    static final int CONTENT_SLOTS = 36;
+    static final int PREV_SLOT = 38;
+    static final int NEW_SLOT = 40;
+    static final int NEXT_SLOT = 42;
+    static final int BACK_SLOT = 44;
 
     private final CrateManager crateManager;
     private final ChatPromptManager chatPromptManager;
     private final LangManager lang;
-    private List<Crate> crates;
+    private final Pages<Crate> crates = new Pages<>(CONTENT_SLOTS);
 
     public CrateBrowserGUI(Player player, CrateManager crateManager, ChatPromptManager chatPromptManager,
             LangManager lang) {
-        super(player, lang.component("browser.title"), SIZE);
+        super(player, CrateMenus.title(ID, lang.component("browser.title")), SIZE);
         this.crateManager = crateManager;
         this.chatPromptManager = chatPromptManager;
         this.lang = lang;
-        this.crates = List.copyOf(crateManager.getAll());
     }
 
     @Override
     public void build() {
 
+        // El menú se abre otra vez tras crear o editar algo: la lista se vuelve a leer.
+        crates.show(List.copyOf(crateManager.getAll()));
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, CrateMenus.filler());
         }
 
-        for (int i = 0; i < crates.size() && i < 36; i++) {
+        List<Crate> visible = crates.visible();
 
-            Crate crate = crates.get(i);
+        for (int i = 0; i < visible.size(); i++) {
+
+            Crate crate = visible.get(i);
 
             setItem(i, new ItemBuilder(Material.ENDER_CHEST)
                     .setName(Component.text(crate.id(), NamedTextColor.YELLOW))
@@ -59,11 +65,19 @@ public class CrateBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
-                .setName(lang.component("browser.create_new"))
-                .build());
+        if (crates.hasPrevious()) {
+            setItem(PREV_SLOT, CrateMenus.arrow(lang, false));
+        }
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("browser.close_button")));
+        if (crates.hasNext()) {
+            setItem(NEXT_SLOT, CrateMenus.arrow(lang, true));
+        }
+
+        setItem(NEW_SLOT, CrateMenus.button(new ItemBuilder(Material.EMERALD)
+                .setName(lang.component("browser.create_new"))
+                .build()));
+
+        setItem(BACK_SLOT, CrateMenus.button(ItemBuilder.createCancelButton(lang.raw("browser.close_button"))));
     }
 
     @Override
@@ -71,51 +85,43 @@ public class CrateBrowserGUI extends InventoryGUI {
 
         event.setCancelled(true);
         int slot = event.getSlot();
+        List<Crate> visible = crates.visible();
 
-        if (slot < crates.size() && slot < 36) {
-            new CrateEditorGUI(player, crates.get(slot), crateManager, chatPromptManager, this::reopen, lang).open();
+        if (slot < visible.size()) {
+            new CrateEditorGUI(player, visible.get(slot), crateManager, chatPromptManager, this::open, lang).open();
             return;
         }
 
-        if (slot == NEW_SLOT) {
-            promptNew();
-            return;
-        }
-
-        if (slot == BACK_SLOT) {
-            close();
-        }
-    }
-
-    private void promptNew() {
-        chatPromptManager.promptKey(player, "browser.prompt_new_id", value -> {
-
-            String id = value.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
-
-            if (crateManager.exists(id)) {
-                lang.send(player, "browser.id_exists");
-                reopen();
-                return;
+        switch (slot) {
+            case PREV_SLOT -> {
+                crates.previous();
+                build();
             }
-
-            List<CrateAction> actions = List.of(
-                    new CrateAction(CrateAction.CrateActionType.GIVE_ITEM, "GOLD_INGOT,1"),
-                    new CrateAction(CrateAction.CrateActionType.MESSAGE, "&aGanaste un Lingote de Oro."));
-
-            CrateReward defaultReward = new CrateReward("oro", "&f1 Lingote de Oro", Material.GOLD_INGOT, List.of(),
-                    100, false, actions);
-
-            Crate crate = new Crate(id, id, id, true, Material.TRIPWIRE_HOOK, "Llave: " + id, List.of(), List.of(),
-                    List.of(defaultReward));
-
-            crateManager.save(crate);
-            reopen();
-        });
+            case NEXT_SLOT -> {
+                crates.next();
+                build();
+            }
+            case NEW_SLOT -> chatPromptManager.promptKey(player, "browser.prompt_new_id",
+                    value -> ChatFormats.read(player, lang, value, ChatFormats::id, this::create));
+            case BACK_SLOT -> close();
+            default -> {
+            }
+        }
     }
 
-    private void reopen() {
-        this.crates = List.copyOf(crateManager.getAll());
-        open();
+    private void create(String id) {
+
+        if (crateManager.exists(id)) {
+            lang.send(player, "browser.id_exists");
+            return;
+        }
+
+        CrateReward defaultReward = new CrateReward("oro", lang.raw("browser.default_reward"), Material.GOLD_INGOT,
+                List.of(), 100, false,
+                List.of(new CrateAction(CrateAction.CrateActionType.GIVE_ITEM, "GOLD_INGOT,1")));
+
+        crateManager.save(new Crate(id, id, id, true, Material.TRIPWIRE_HOOK,
+                lang.raw("browser.default_key").replace("{id}", id), List.of(), List.of(), List.of(defaultReward)));
     }
 
 }

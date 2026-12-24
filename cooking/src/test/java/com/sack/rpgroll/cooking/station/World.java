@@ -100,7 +100,7 @@ public final class World {
     /** Como apagar y encender: solo queda lo que estaba escrito en el chunk. */
     public void restart() {
         repository = new StationRepository(new StationCodec<>(this::write, this::read));
-        service = new StationService(() -> new Kitchen(content, new Effort(content),
+        service = new StationService(() -> new Kitchen(content, new Effort(content), new com.sack.rpgroll.cooking.nutrition.NutrientTable(content, new Effort(content)),
                 new ItemMatcher(Set.of(), ref -> Optional.empty()), items, below -> heat,
                 Map.of(Material.COAL, 1600)), repository, displays, (player, block) -> !protectedLand);
         service.load(chunk);

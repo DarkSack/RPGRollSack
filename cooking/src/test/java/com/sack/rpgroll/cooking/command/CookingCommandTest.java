@@ -36,7 +36,7 @@ class CookingCommandTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"admin", "give", "validate", "reload"})
+    @ValueSource(strings = {"admin", "give", "validate", "reload", "resetnutrition"})
     void adminNeedsPermission(String sub) {
         when(screen.player.hasPermission("rpgcooking.admin")).thenReturn(false);
         run(sub, "flour");
@@ -44,7 +44,7 @@ class CookingCommandTest {
         assertNull(screen.current());
         assertEquals(0, screen.reloads);
         assertEquals(Map.of(), Live.count(screen.bag.getStorageContents()));
-        assertEquals(List.of("menu", "recipes", "recipe"), complete(""));
+        assertEquals(List.of("menu", "recipes", "recipe", "nutrition"), complete(""));
         assertEquals(List.of(), complete("give", "flo"));
     }
 
@@ -54,6 +54,8 @@ class CookingCommandTest {
         assertInstanceOf(HubMenu.class, screen.current());
         run("recipe", "loaf");
         assertInstanceOf(RecipeMenu.class, screen.current());
+        run("nutrition");
+        assertInstanceOf(com.sack.rpgroll.cooking.gui.NutritionMenu.class, screen.current());
         run("admin");
         assertInstanceOf(AdminMenu.class, screen.current());
     }
@@ -75,6 +77,19 @@ class CookingCommandTest {
         run("give", "flour", "1", "Nadie");
         verify(screen.lang).send(any(), eq("command.no_player"), any(), any());
         assertEquals(Map.of(), Live.count(screen.bag.getStorageContents()));
+    }
+
+    @Test
+    void resetClearsAPlayer() {
+        screen.nutrition.eat(screen.player, Live.stack(own("beef_taco"), 1));
+        run("resetnutrition", "Nadie");
+        verify(screen.lang).send(any(), eq("command.no_player"), any(), eq("Nadie"));
+        run("resetnutrition");
+        assertEquals(1, screen.nutrition.view(screen.player).profile().tried.size(), "sin nombre no toca a nadie");
+        run("resetnutrition", "Ana");
+        assertEquals(0, screen.nutrition.view(screen.player).profile().tried.size());
+        verify(screen.lang).send(any(), eq("command.nutrition_reset"), any(), any());
+        assertEquals(List.of("Ana"), complete("resetnutrition", "a"));
     }
 
     @Test

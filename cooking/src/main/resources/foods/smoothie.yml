@@ -3,6 +3,7 @@ smoothie:
   fallback: DRAGON_BREATH
   kind: drink
   vessel: "rpgcooking:glass"
+  effect: refreshed
   recipe:
     station: mixer
     ingredients:

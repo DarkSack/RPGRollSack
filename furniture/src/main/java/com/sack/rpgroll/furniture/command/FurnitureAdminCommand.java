@@ -18,7 +18,6 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -111,14 +110,7 @@ public class FurnitureAdminCommand implements CommandExecutor, TabCompleter {
             }
         }
 
-        int remaining = amount;
-        while (remaining > 0) {
-            int batch = Math.min(remaining, def.get().material().getMaxStackSize());
-            ItemStack item = items.create(def.get(), variant, batch);
-            target.getInventory().addItem(item).values().forEach(left ->
-                    target.getWorld().dropItemNaturally(target.getLocation(), left));
-            remaining -= batch;
-        }
+        items.give(target, def.get(), variant, amount);
 
         lang.send(sender, "admin.given", "amount", amount, "name", def.get().displayName(def.get().resolveVariant(variant)),
                 "player", target.getName());

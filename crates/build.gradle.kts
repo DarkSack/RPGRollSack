@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "1.1.13"
+version = "1.1.14"
 
 base.archivesName.set("RPGRoll-Crates")
 
@@ -24,6 +24,10 @@ dependencies {
 
     // Los tesoros meten en su botín ítems de RPGRoll-Items (softdepend; solo si está activo).
     compileOnly(project(":items"))
+
+    // La de rpgroll.plugin-conventions no puede instrumentar las interfaces de Bukkit en el JDK 25 (ver :chat).
+    testImplementation("org.mockito:mockito-core:5.23.0")
+    testImplementation("org.mockito:mockito-junit-jupiter:5.23.0")
 
     // Visibilidad en tests para ContentParser/RPGContent (:common) — compileOnly
 }

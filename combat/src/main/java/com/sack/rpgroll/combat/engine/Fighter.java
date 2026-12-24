@@ -35,6 +35,7 @@ public final class Fighter {
     private long end;
     private boolean buffered;
     private boolean locked;
+    private long interruptibleFrom = NEVER;
 
     private long lastPress = NEVER;
     private int combo;
@@ -113,15 +114,17 @@ public final class Fighter {
     }
 
     /**
-     * Le pegaron: si aún preparaba el golpe, lo pierde y queda {@code lockTicks} sin poder atacar.
+     * Le pegaron: si aún preparaba el golpe, lo pierde y queda {@code lockTicks} sin poder atacar. En
+     * {@code immunityTicks} no se le corta otro: si no, un arma rápida dejaría a una lenta sin atacar nunca.
      *
      * @return si cortó el ataque
      */
-    public boolean interrupt(int lockTicks, long tick) {
+    public boolean interrupt(int lockTicks, int immunityTicks, long tick) {
 
-        if (phase != Phase.WINDUP || attack.unstoppable()) {
+        if (phase != Phase.WINDUP || attack.unstoppable() || tick < interruptibleFrom) {
             return false;
         }
+        interruptibleFrom = tick + immunityTicks;
         phase = Phase.RECOVERY;
         strikesLeft = 0;
         end = tick + lockTicks;

@@ -155,7 +155,7 @@ public final class CombatPlugin extends JavaPlugin {
         };
         if (extras) {
             getLogger().info("• Stamina: la de RPGRoll-Extras.");
-            return new ExtrasStamina();
+            return new ExtrasStamina(settings, engine::now);
         }
         return switch (settings.source()) {
             case AUTO, INTERNAL -> {

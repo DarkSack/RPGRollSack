@@ -4,6 +4,7 @@ import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.cooking.crop.CropService;
 import com.sack.rpgroll.cooking.model.ItemRef;
 import com.sack.rpgroll.cooking.model.StationKind;
+import com.sack.rpgroll.cooking.nutrition.NutritionService;
 import com.sack.rpgroll.cooking.registry.ContentRegistry;
 import com.sack.rpgroll.cooking.registry.Problem;
 import com.sack.rpgroll.cooking.station.Kitchen;
@@ -22,11 +23,12 @@ import java.util.function.Supplier;
  * Lo que usan los menús y el comando.
  *
  * @param cropIcon el dibujo de una etapa, como ítem
+ * @param nutrition está desde el primer tick, cuando ya cargaron los demás módulos
  * @param language el idioma de los nombres
  * @param reload   vuelve a leer la configuración y el contenido, y dice lo que está mal; con un archivo ilegible sigue el
  *                 contenido de antes
  */
-public record CookingServices(StationService stations, CropService crops, Function<String, ItemStack> cropIcon, LangManager lang, Supplier<String> language,
+public record CookingServices(StationService stations, CropService crops, Function<String, ItemStack> cropIcon, Supplier<NutritionService> nutrition, LangManager lang, Supplier<String> language,
         Supplier<List<Problem>> reload) {
 
     public static final String ADMIN = "rpgcooking.admin";
