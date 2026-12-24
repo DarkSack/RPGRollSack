@@ -408,7 +408,7 @@ def tile_of(face, b):
     return b['up'] if face == 'up' else b['north'] if face == 'north' else b['mat']
 
 
-def model(boxes):
+def model(boxes, sheet_name='station'):
     names, k = list(TILES), 16 / SIZE
     elements, textures = [], {}
     for b in boxes:
@@ -424,7 +424,7 @@ def model(boxes):
             ox, oy = n % GRID * 16, n // GRID * 16
             faces[face] = {'uv': [round(v, 4) for v in ((ox + u0) * k, (oy + v0) * k, (ox + u1) * k, (oy + v1) * k)], 'texture': '#0'}
         elements.append({'from': list(b['a']), 'to': list(b['b']), 'faces': faces})
-    texture = f'{NS}:item/station'
+    texture = f'{NS}:item/{sheet_name}'
     return {'textures': {'0': texture, 'particle': texture, **textures}, 'elements': elements, 'display': {
         'gui': {'rotation': [30, 225, 0], 'translation': [0, -2, 0], 'scale': [0.5, 0.5, 0.5]},
         'ground': {'translation': [0, 3, 0], 'scale': [0.25, 0.25, 0.25]},
