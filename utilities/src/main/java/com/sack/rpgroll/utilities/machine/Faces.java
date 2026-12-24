@@ -15,7 +15,7 @@ public final class Faces {
 
     /** Si sus caras cuentan; las de los demás admiten siempre y no sacan nada. */
     public static boolean has(DeviceType t) {
-        return t instanceof MachineType || !t.tanks().isEmpty();
+        return t instanceof WorkMachine || !t.tanks().isEmpty();
     }
 
     public static Mode mode(DeviceView d, int face) {

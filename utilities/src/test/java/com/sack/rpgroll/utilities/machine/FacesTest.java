@@ -50,4 +50,11 @@ class FacesTest {
                 new BlockPos("w", -1, 64, 0), new BlockPos("w", 0, 65, 0), new BlockPos("w", 0, 63, 0)), around);
         for (int f = 0; f < 6; f++) assertEquals(d.pos, around.get(f).neighbours().get(Faces.opposite(f)));
     }
+
+    @Test void anyWorkMachineHasFaces() {
+        assertTrue(Faces.has(new BareMachine()));
+        assertEquals(java.util.Set.of(2, 3, 4, 5, 6, 7, 8, 9, 10, 11), new BareMachine().hiddenSlots()); // dos entradas y nada más
+        assertEquals(18, new BareMachine().inventorySize());
+        assertFalse(new BareMachine().wet());
+    }
 }

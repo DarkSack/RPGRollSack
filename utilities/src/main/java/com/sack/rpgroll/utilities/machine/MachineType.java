@@ -1,7 +1,6 @@
 package com.sack.rpgroll.utilities.machine;
 
 import com.sack.rpgroll.utilities.api.DeviceState;
-import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.DeviceView;
 import com.sack.rpgroll.utilities.api.EnergyRole;
 import com.sack.rpgroll.utilities.api.EnergySpec;
@@ -19,6 +18,7 @@ import com.sack.rpgroll.utilities.recipe.MachineRecipes;
 import com.sack.rpgroll.utilities.recipe.RecipeItems;
 import com.sack.rpgroll.utilities.recipe.UtilRecipe;
 import com.sack.rpgroll.utilities.recipe.UtilRecipe.Part;
+import net.kyori.adventure.text.Component;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
 
@@ -36,7 +37,7 @@ import java.util.random.RandomGenerator;
  * Toda máquina de recetas. Los ingredientes se gastan al terminar, junto con la salida: en ningún momento hay ítems fuera
  * del inventario, y lo único más que se guarda es la operación en marcha ({@link MachineJob}).
  */
-public final class MachineType implements DeviceType {
+public final class MachineType implements WorkMachine {
     public static final int INPUT = 0;
     public static final int OUTPUT = 6;
     public static final int UPGRADE = 12;
@@ -99,7 +100,8 @@ public final class MachineType implements DeviceType {
 
     @Override public String id() { return spec.id(); }
     @Override public int tier() { return spec.tier(); }
-    @Override public int inventorySize() { return 18; }
+    @Override public int inputSlots() { return spec.inputSlots(); }
+    @Override public int outputSlots() { return spec.outputSlots(); }
     @Override public int tickInterval() { return 10; }
     @Override public boolean essential() { return false; }
     @Override public EnergySpec energy() { return energy; }
@@ -115,29 +117,9 @@ public final class MachineType implements DeviceType {
     }
     @Override public String itemModel() { return look.get().model(); }
 
-    /**
-     * Las entradas y salidas que su archivo ya no tiene: lo que haya en ellas no se ve ni se procesa, pero sigue en la
-     * base y vuelve si el tamaño vuelve.
-     */
-    public java.util.Set<Integer> hiddenSlots() {
-        java.util.Set<Integer> out = new java.util.TreeSet<>();
-        for (int i = INPUT + spec.inputSlots(); i < OUTPUT; i++) out.add(i);
-        for (int i = OUTPUT + spec.outputSlots(); i < UPGRADE; i++) out.add(i);
-        return out;
-    }
+    @Override public boolean wet() { return wet; } // se pregunta en cada tick
 
-    /** Si tiene algún depósito que se vea: solo entonces sirven sus ranuras de cubo. */
-    public boolean wet() { return wet; }
-
-    /** Los depósitos que no tiene: su archivo pudo quitarlos con líquido dentro. */
-    public java.util.Set<Integer> hiddenTanks() {
-        java.util.Set<Integer> out = new java.util.TreeSet<>();
-        for (int i = 0; i < spec.tanks().size(); i++) if (spec.tanks().get(i).capacity() == 0) out.add(i);
-        return out;
-    }
-
-    /** El fondo de su menú, sin el prefijo del módulo. */
-    public String menu() { return look.get().menu(); }
+    @Override public String menu() { return look.get().menu(); }
 
     /** Entradas: lo que gasta alguna receta. Mejoras: solo mejoras. La salida la llena la máquina, sin este filtro. */
     @Override
@@ -262,6 +244,13 @@ public final class MachineType implements DeviceType {
                 && (r.free() || recipes.get().variants(r).size() > 1)).orElse(null);
     }
 
+    @Override public boolean canPick(DeviceView d) { return picked(d) != null || !options(d).isEmpty(); }
+
+    @Override public Component picked(DeviceView d, Function<UtilRecipe, Component> recipe) {
+        UtilRecipe pick = picked(d);
+        return pick == null ? null : recipe.apply(pick);
+    }
+
     /** Entre qué se puede elegir ahora: lo que sale de lo que hay en la entrada, si da varias cosas, y las recetas sin ítems. */
     public List<UtilRecipe> options(DeviceView d) {
         Set<UtilRecipe> out = new java.util.LinkedHashSet<>();
@@ -282,7 +271,7 @@ public final class MachineType implements DeviceType {
      * Avanza {@code step} por automática y cada una de las {@link #options}, en círculo; sin ninguna, vuelve a automática.
      * Lo que ya está en marcha sigue.
      */
-    public void pick(DeviceView d, int step) {
+    @Override public void pick(DeviceView d, int step) {
         List<UtilRecipe> options = options(d);
         if (options.isEmpty() && d.data(PICK) == null) return;
         UtilRecipe pick = picked(d);

@@ -90,6 +90,7 @@ import com.sack.rpgroll.utilities.gui.FluidIcons;
 import com.sack.rpgroll.utilities.gui.MachineMenu;
 import com.sack.rpgroll.utilities.machine.ItemPusher;
 import com.sack.rpgroll.utilities.machine.MachineType;
+import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.gui.RecipeViewerMenu;
 import com.sack.rpgroll.utilities.gui.TableMenu;
 import io.papermc.paper.event.server.ServerResourcesReloadedEvent;
@@ -302,7 +303,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 (p, d) -> (switch (d.type) {
                     case TableType t -> new TableMenu(p, d, lang, index, trust, main, canUse, () -> recipeLoader.current(),
                             recipeItems, Stacks.BUKKIT, prompts, "");
-                    case MachineType t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
+                    case WorkMachine t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
                     case OneTankType t -> new FluidDeviceMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
                     default -> new DeviceMenu(p, d, lang, index, trust, main, canUse, fluidIcons);
                 }).open(),
@@ -660,12 +661,12 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private void warnHiddenContent() {
         var repo = new DeviceRepository(database);
         for (String id : registry.ids()) {
-            if (!(registry.get(id).orElse(null) instanceof MachineType m)) continue;
+            if (!(registry.get(id).orElse(null) instanceof WorkMachine m)) continue;
             repo.countHiddenFluids(id, m.hiddenTanks()).thenAccept(n -> {
                 if (n > 0) getLogger().warning(lang.raw("rpgu.blocks.hidden_fluids", "type", id, "count", n));
             });
             if (m.hiddenSlots().isEmpty()) continue;
-            repo.countHidden(id, m.spec().inputSlots(), m.spec().outputSlots()).thenAccept(n -> {
+            repo.countHidden(id, m.inputSlots(), m.outputSlots()).thenAccept(n -> {
                 if (n > 0) getLogger().warning(lang.raw("rpgu.blocks.hidden_content", "type", id, "count", n));
             });
         }

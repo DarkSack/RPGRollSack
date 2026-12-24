@@ -10,7 +10,7 @@ import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.TrustRepository;
 import com.sack.rpgroll.utilities.machine.MachineJob;
 import com.sack.rpgroll.utilities.machine.MachineType;
-import com.sack.rpgroll.utilities.recipe.UtilRecipe;
+import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
@@ -45,7 +45,7 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
     private static final int ACCESS = 53;
 
     private final Device device;
-    private final MachineType type;
+    private final WorkMachine type;
     private final LangManager lang;
     private final ChunkIndex index;
     private final TrustRepository trust;
@@ -55,15 +55,15 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
     private final FluidIcons fluids;
 
     /**
-     * @param device uno de tipo {@link MachineType}
+     * @param device uno de tipo {@link WorkMachine}
      * @param icon   un ítem nuevo de un tipo de dispositivo, o null si ya no existe; para las caras
      */
     public MachineMenu(Player player, Device device, LangManager lang, ChunkIndex index, TrustRepository trust,
             Executor main, BiPredicate<Player, Device> access, Function<String, ItemStack> icon, FluidIcons fluids) {
-        super(player, MenuSkin.get(MainMenu.MODULE).title(((MachineType) device.type).menu(), lang.component("menu.machine.title",
+        super(player, MenuSkin.get(MainMenu.MODULE).title(((WorkMachine) device.type).menu(), lang.component("menu.machine.title",
                 "type", UtilitiesItems.typeName(lang, device.type.id()))), 54);
         this.device = device;
-        this.type = (MachineType) device.type;
+        this.type = (WorkMachine) device.type;
         this.lang = lang;
         this.index = index;
         this.trust = trust;
@@ -93,8 +93,8 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
         if (slot >= MachineType.BUCKET_IN) {
             return type.wet();
         }
-        return slot >= MachineType.UPGRADE || slot < type.spec().inputSlots()
-                || slot >= MachineType.OUTPUT && slot < MachineType.OUTPUT + type.spec().outputSlots();
+        return slot >= MachineType.UPGRADE || slot < type.inputSlots()
+                || slot >= MachineType.OUTPUT && slot < MachineType.OUTPUT + type.outputSlots();
     }
 
     /** La ranura del dispositivo que se ve en esa casilla, o -1. */
@@ -163,10 +163,10 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
                 lore.add(stopped);
             }
         }
-        UtilRecipe pick = type.picked(device);
-        if (pick != null || !type.options(device).isEmpty()) {
+        if (type.canPick(device)) {
+            Component pick = type.picked(device, fluids::output);
             lore.add(lang.component("menu.machine.pick", "recipe",
-                    pick == null ? lang.component("menu.machine.pick_auto") : fluids.output(pick)));
+                    pick == null ? lang.component("menu.machine.pick_auto") : pick));
             lore.add(lang.component("menu.machine.pick_hint"));
         }
         ItemBuilder clock = new ItemBuilder(Material.CLOCK).setName(job == null && stopped != null ? stopped

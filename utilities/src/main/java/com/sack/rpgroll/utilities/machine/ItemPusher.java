@@ -31,20 +31,38 @@ public final class ItemPusher {
         this.fluids = fluids;
     }
 
+    /** Qué ranuras salen y por qué caras. */
+    @FunctionalInterface
+    public interface Rule {
+        boolean sends(int face, int slot);
+    }
+
+    /** Lo terminado de una máquina, por todas sus caras de salida; de los demás, solo sus fluidos. */
     public void push(DeviceView view) {
+        // Las escondidas no salen
+        int end = view.type() instanceof WorkMachine m ? MachineType.OUTPUT + m.outputSlots() : 0;
+        push(view, (face, slot) -> slot >= MachineType.OUTPUT && slot < end, Integer.MAX_VALUE);
+    }
+
+    /** Lo que diga {@code rule}, como mucho {@code max} ítems, y los fluidos. Devuelve cuántos ítems pasaron. */
+    public int push(DeviceView view, Rule rule, int max) {
         Device d = (Device) view; // la base crea todos los dispositivos
         List<BlockPos> around = null;
+        int moved = 0;
         for (int face = 0; face < 6; face++) {
             if (Faces.mode(d, face) != Faces.Mode.OUT) continue;
             if (around == null) around = d.pos.neighbours();
             Device to = index.at(around.get(face)).orElse(null);
-            if (to != null && admits(to, Faces.opposite(face)) && mutual.test(d, to)
-                    && (move(d, to) | fluids.test(d, to))) {
+            if (to == null || !admits(to, Faces.opposite(face)) || !mutual.test(d, to)) continue;
+            int items = move(d, to, face, rule, max - moved);
+            if (items > 0 | fluids.test(d, to)) {
                 d.markDirty();
                 to.markDirty();
-                moved.accept(d, to);
+                this.moved.accept(d, to);
+                moved += items;
             }
         }
+        return moved;
     }
 
     /** PENDING no: si la colocación falla, lo que lleve dentro se pierde. */
@@ -53,18 +71,18 @@ public final class ItemPusher {
                 && (!Faces.has(to.type) || Faces.mode(to, face) == Faces.Mode.IN);
     }
 
-    private static boolean move(Device from, Device to) {
-        if (!(from.type instanceof MachineType m) || to.inventory.size() == 0) return false; // solo ellas tienen salidas
-        boolean any = false;
-        int end = MachineType.OUTPUT + m.spec().outputSlots();
-        for (int i = MachineType.OUTPUT; i < end; i++) { // las escondidas no salen
-            ItemStack s = from.inventory.get(i);
+    private static int move(Device from, Device to, int face, Rule rule, int max) {
+        if (to.inventory.size() == 0) return 0;
+        int moved = 0;
+        for (int i = 0; i < from.inventory.size() && moved < max; i++) {
+            if (!rule.sends(face, i)) continue;
+            ItemStack s = from.inventory.extract(i, max - moved, true); // hasta lo que queda por mover
             int in = s.getAmount() > 0 ? to.inventory.insert(s, false) : 0;
             if (in > 0) {
                 from.inventory.extract(i, in, false);
-                any = true;
+                moved += in;
             }
         }
-        return any;
+        return moved;
     }
 }

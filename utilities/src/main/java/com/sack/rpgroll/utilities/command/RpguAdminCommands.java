@@ -23,7 +23,7 @@ import org.bukkit.block.Block;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import com.sack.rpgroll.utilities.machine.MachineType;
+import com.sack.rpgroll.utilities.machine.WorkMachine;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -570,7 +570,7 @@ public final class RpguAdminCommands {
      * próximo guardado. false si no hay nada que dar.
      */
     private boolean giveHiddenOfLoaded(Player admin, DeviceType type, UUID id) {
-        java.util.Set<Integer> hidden = type instanceof MachineType m ? m.hiddenSlots() : java.util.Set.of();
+        java.util.Set<Integer> hidden = type instanceof WorkMachine m ? m.hiddenSlots() : java.util.Set.of();
         List<ItemStack> taken = hidden.isEmpty() ? null : devices.takeSlots(id, hidden);
         if (taken == null || taken.isEmpty()) {
             return false;
@@ -602,7 +602,7 @@ public final class RpguAdminCommands {
      * igual y lo escondido se queda con ella.
      */
     private void finishRecover(Player admin, DeviceType type, DeviceRow r) {
-        java.util.Set<Integer> hidden = type instanceof MachineType m ? m.hiddenSlots() : java.util.Set.of();
+        java.util.Set<Integer> hidden = type instanceof WorkMachine m ? m.hiddenSlots() : java.util.Set.of();
         if (r.inventory() == null || r.inventory().keySet().stream().noneMatch(hidden::contains)) {
             giveRecovered(admin, type, r);
             return;

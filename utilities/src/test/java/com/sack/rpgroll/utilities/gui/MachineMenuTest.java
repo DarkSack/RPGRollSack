@@ -259,4 +259,14 @@ class MachineMenuTest extends MachineMenuFixture {
         assertNull(device.data(MachineType.PICK));
         assertFalse(device.dirty);
     }
+
+    @Test void aMachineWithoutRecipesNorOutputsHasTheSameMenu() {
+        put(new com.sack.rpgroll.utilities.machine.BareMachine());
+        MachineMenu menu = machineMenu();
+        for (int slot : new int[] {12, 14, 15, 16, 23, 24, 25}) assertNull(top[slot]);
+        click(menu, 11, ClickType.LEFT, stacks.of("DIRT", 3));
+        assertEquals("DIRT x3", in(0));
+        click(menu, PROGRESS, ClickType.LEFT, stacks.air()); // nada que elegir
+        assertNull(device.data("pick"));
+    }
 }

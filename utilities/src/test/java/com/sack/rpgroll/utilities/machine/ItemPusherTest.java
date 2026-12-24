@@ -178,6 +178,18 @@ class ItemPusherTest {
         assertEquals(3, generator.inventory.get(0).getAmount());
     }
 
+    @Test void aRuleChoosesSlotsAndFacesUpToAMaximum() {
+        Faces.cycle(crusher, EAST);
+        assertTrue(crusher.inventory.insertAll(List.of(stacks.of(DUST, 10)), 0, 1, false)); // una entrada
+        assertEquals(0, pusher.push(crusher, (face, slot) -> face == WEST, 64));
+        assertEquals(0, pusher.push(crusher, (face, slot) -> slot == 1, 64));
+        assertEquals(4, pusher.push(crusher, (face, slot) -> face == EAST && slot == 0, 4));
+        assertEquals(4, fed());
+        assertEquals(6, crusher.inventory.get(0).getAmount());
+        assertEquals(List.of(List.of(crusher, furnace)), moved);
+        assertEquals(6, pusher.push(crusher, (face, slot) -> slot == 0, Integer.MAX_VALUE));
+    }
+
     @Test void nothingNextDoorIsFine() {
         index.remove(furnace.id);
         made(DUST, 2);
