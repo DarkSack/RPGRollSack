@@ -1,6 +1,7 @@
 package com.sack.rpgroll.cooking.station;
 
 import com.sack.rpgroll.cooking.item.CookingItems;
+import com.sack.rpgroll.cooking.item.Look;
 import com.sack.rpgroll.cooking.model.StationKind;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -18,6 +19,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiFunction;
@@ -32,18 +34,28 @@ public class StationDisplays {
     private static final NamespacedKey MARK = new NamespacedKey(CookingItems.NAMESPACE, "station_display");
     /** Un pelo más grande que el bloque, para que la rejilla no asome. */
     private static final float SCALE = 1.002f;
+    private static final float RESULT_SCALE = 0.6f;
 
     private final BiFunction<String, Boolean, ItemStack> look;
     private final Function<String, ItemStack> partLook;
+    private final Function<ItemStack, Look> resultLook;
     private final Map<Station, ItemDisplay> parts = new HashMap<>();
+    private final Map<Station, Shown> results = new HashMap<>();
+
+    /** Lo que hay encima de una estación, y de qué ítem es. */
+    private record Shown(ItemDisplay display, ItemStack item) {
+    }
 
     /**
      * @param look     el ítem que se ve, por estación y si está encendida
      * @param partLook el de la pieza que se mueve, o null si no se dibuja
+     * @param resultLook el de algo que ya está hecho
      */
-    public StationDisplays(BiFunction<String, Boolean, ItemStack> look, Function<String, ItemStack> partLook) {
+    public StationDisplays(BiFunction<String, Boolean, ItemStack> look, Function<String, ItemStack> partLook,
+            Function<ItemStack, Look> resultLook) {
         this.look = look;
         this.partLook = partLook;
+        this.resultLook = resultLook;
     }
 
     /** Crea el modelo si falta y lo pone según esté encendida o no. */
@@ -88,8 +100,50 @@ public class StationDisplays {
         }));
     }
 
-    /** Quita la pieza que se mueve; también al descargarse el chunk, para no guardar entidades que ya no están. */
-    public void hidePart(Station station) {
+    /** Pone encima lo primero que hay por recoger, para que se vea de lejos que ya está. */
+    public void showResult(Station station) {
+        ItemStack ready = station.state().outputs().stream().filter(Objects::nonNull).findFirst().orElse(null);
+        Shown shown = results.get(station);
+        if (ready == null) {
+            hideResult(station);
+            return;
+        }
+        boolean there = shown != null && shown.display().isValid();
+        if (there && shown.item().isSimilar(ready)) {
+            return;
+        }
+        ItemStack one = ready.clone();
+        one.setAmount(1);
+        Look seen = resultLook.apply(one);
+        ItemDisplay display = there ? dress(shown.display(), seen, station)
+                : station.block().getWorld().spawn(center(station), ItemDisplay.class, d -> {
+                    d.setPersistent(false);
+                    dress(d, seen, station);
+                });
+        results.put(station, new Shown(display, one));
+    }
+
+    private static ItemDisplay dress(ItemDisplay display, Look look, Station station) {
+        Vector3f at = StationMotion.rest(station.state().kind());
+        display.setItemStack(look.item());
+        display.setTransformation(look.pose(at.x, at.y, at.z, RESULT_SCALE));
+        return display;
+    }
+
+    private void hideResult(Station station) {
+        Shown shown = results.remove(station);
+        if (shown != null) {
+            shown.display().remove();
+        }
+    }
+
+    /** Quita lo que no se guarda en el mundo; también al descargarse el chunk, para no guardar entidades que ya no están. */
+    public void hide(Station station) {
+        hidePart(station);
+        hideResult(station);
+    }
+
+    private void hidePart(Station station) {
         ItemDisplay part = parts.remove(station);
         if (part != null) {
             part.remove();
@@ -111,7 +165,7 @@ public class StationDisplays {
     }
 
     public void remove(Station station) {
-        hidePart(station);
+        hide(station);
         find(station.block(), List.of(station.block().getChunk().getEntities())).forEach(Entity::remove);
     }
 
@@ -126,7 +180,10 @@ public class StationDisplays {
                 }
             }
         }
-        stations.stream().filter(s -> !s.locked()).forEach(this::show);
+        stations.stream().filter(s -> !s.locked()).forEach(station -> {
+            show(station);
+            showResult(station);
+        });
     }
 
     private static List<ItemDisplay> find(Block block, List<Entity> entities) {

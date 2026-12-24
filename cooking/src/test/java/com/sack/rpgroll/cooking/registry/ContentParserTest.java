@@ -172,6 +172,21 @@ class ContentParserTest {
         assertEquals(new ItemRef("minecraft", "egg"), ItemRef.parse("minecraft:egg"));
     }
 
+    /** Un _tags.yml editado antes de que saliera una lista nueva: vale la del jar, y se avisa. */
+    @Test
+    void missingTagIsReported() throws IOException {
+        Fixture.write(folder, "ingredients/_tags.yml", "fruit: [\"minecraft:apple\"]\n");
+        ContentRegistry c = Fixture.load(folder, "ingredients/a.yml", """
+                bran: {kind: raw}
+                corn_husk: {kind: raw}
+                mulch: {kind: fertilizer, recipe: {station: prep, ingredients: [{tag: compostable, amount: 2}], duration_ticks: 20}}
+                """);
+        assertTrue(c.recipe("mulch").isPresent());
+        assertEquals(1, c.problems().stream().filter(p -> p.key().equals("tag_default") && p.args().equals(List.of("compostable"))).count(),
+                c.problems().toString());
+        assertTrue(c.problems().stream().noneMatch(p -> p.args().contains("fish")), "las que nadie usa no se nombran");
+    }
+
     private List<String> problems(String file, String yaml) throws IOException {
         return Fixture.load(folder, file, yaml).problems().stream().map(p -> p.where() + " " + p.key()).toList();
     }

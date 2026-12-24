@@ -46,6 +46,11 @@ station:
   locked: "&cThis station comes from a newer version of RPGRoll-Cooking. It stays untouched so its contents are not lost."
   sink: "&bUse an empty bucket or bottle to fill it."
 
+served:
+  denied: "&cYou can't serve or pick up dishes here."
+  full: "&cNo more dishes can be served around here. The limit is {max} per area."
+  not_hungry: "&7You're not hungry right now."
+
 amount:
   one: "&eOne batch"
   four: "&eFour batches"
@@ -87,6 +92,7 @@ recipe:
   hunger: "&6Hunger: &f{amount}"
   gives: "&7Gives: &f{list}"
   nutrient: "{nutrient} {amount}"
+  serve: "&7Sneak and right-click a table to serve it"
   raw: "&7Harvested, found or crafted at a table"
   leftover: "&7Left over from: &f{item}"
   any_of: "&7Any of these works"
@@ -214,7 +220,7 @@ nutrition:
   next_heart: "&7With {count} dishes you gain another half heart"
   all_hearts: "&aYou have every heart"
   locked: "&cYour nutrition cannot be read"
-  locked_about: "&7It comes from a newer version. It is left alone so nothing is lost."
+  locked_about: "&7It is damaged or comes from a newer version. Tell an administrator."
   first: "&aNew dish: &f{dish} &7({count} tasted)"
   effect: "&e{effect} &f{time} &7{about}"
   heart: "&aYou have tasted {count} dishes: &cyou gain half a heart&a."
@@ -230,6 +236,7 @@ problem:
   craft: "&7Badly written table recipe: up to 3 equal rows of up to 3 letters, and one item per letter with none left over"
   material: "&7\"{0}\" is not from Minecraft or its number is not valid"
   gain: "&7Going around gives more than it costs: {0}"
+  vanilla_foods: "&7vanilla-foods is keep or hard, not \"{0}\": keep is used"
   vessel: "&7Vessel \"{0}\" is not an item: write type:id"
   station: "&7Station \"{0}\" does not exist or does not cook"
   liquid: "&7Water and milk go from 0 to {0}"
@@ -240,6 +247,7 @@ problem:
   byproduct: "&7Byproduct \"{0}\" is not an item: write type:id"
   output: "&7Result \"{0}\" does not exist"
   tag: "&7The list has \"{0}\", which is not an item: write type:id"
+  tag_default: "&7The list \"{0}\" is missing and a recipe uses it: the built-in one is used for now"
   missing: "&7An ingredient does not exist or nothing makes it: {0}"
   cycle: "&7It needs itself: {0}"
   orphan: "&7A preparation that no dish uses"

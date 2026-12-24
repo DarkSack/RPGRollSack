@@ -102,6 +102,10 @@ class NutrientTableTest {
                 bar:
                   nutrition: {fat: 7}
                   recipe: {station: pan, ingredients: [{item: "minecraft:egg"}], duration_ticks: 20}
+                broth:
+                  nutrition: {fat: 7}
+                  hydration: 15
+                  recipe: {station: pan, ingredients: [{item: "minecraft:egg"}, {item: "minecraft:apple"}], duration_ticks: 20}
                 """);
         assertEquals(List.of(), c.problems());
         NutrientTable t = new NutrientTable(c, new Effort(c));
@@ -109,6 +113,9 @@ class NutrientTableTest {
         assertEquals(t.of(own("many")), t.of(own("eggs")), "el reparto no depende de la tanda");
         assertEquals(7, t.of(own("bar")).get(Nutrient.FAT));
         assertEquals(0, t.of(own("bar")).get(Nutrient.PROTEIN));
+        assertEquals(0, t.of(own("bar")).get(Nutrient.HYDRATION));
+        assertEquals(7, t.of(own("broth")).get(Nutrient.FAT));
+        assertEquals(15, t.of(own("broth")).get(Nutrient.HYDRATION), "lo escrito en los dos sitios vale");
     }
 
     /** Lo que sobra de moler harina no alimenta dos veces. */

@@ -218,6 +218,28 @@ def _(d):
         d.line([(x, 3), (x, 10)], fill=(234, 146, 134))
 
 
+def shelves(d, name, things):
+    """Mueble abierto con dos baldas; things: (x, y de la base, ancho, alto, color)."""
+    cabinet(d, name, False)
+    d.rectangle([1, 3, 14, 13], fill=(66, 74, 60), outline=mix(SAGE, INK, 0.45))
+    d.line([(2, 8), (13, 8)], fill=WOOD)
+    for x, y, w, h, color in things:
+        d.rectangle([x, y - h + 1, x + w - 1, y], fill=color)
+        d.line([(x, y - h + 1), (x + w - 1, y - h + 1)], fill=mix(color, (255, 255, 255), 0.4))
+
+
+@tile('vegetables')
+def _(d):
+    shelves(d, 'vegetables', ((2, 7, 3, 3, RED), (6, 7, 3, 2, (240, 132, 40)), (10, 7, 3, 3, (96, 164, 74)),
+                              (3, 12, 4, 3, (244, 212, 130)), (9, 12, 4, 2, (150, 92, 160))))
+
+
+@tile('bowls')
+def _(d):
+    shelves(d, 'bowls', ((2, 7, 5, 2, CREAM), (9, 7, 4, 3, (196, 204, 216)), (2, 12, 3, 4, (244, 222, 172)), (6, 12, 3, 4, COPPER),
+                         (10, 12, 3, 3, CREAM)))
+
+
 def stove(d, lit, n=0):
     bricks(d, (0, 0, 15, 15))
     d.rectangle([0, 0, 15, 1], fill=IRON)
@@ -280,8 +302,11 @@ def _(d):
 def _(d):
     flat(d, STONE, 'basin', 0.16)
     rim(d, (0, 0, 15, 15), mix(STONE, (255, 255, 255), 0.35), mix(STONE, INK, 0.4))
-    for x in (3, 7, 11):
-        d.polygon([(x, 8), (x + 1, 5), (x + 2, 8), (x + 1, 10)], fill=WATER)
+    d.rectangle([5, 3, 10, 12], fill=mix(STONE, INK, 0.55))  # mirilla: agua arriba y la sal que ya cuajó abajo
+    d.rectangle([6, 4, 9, 7], fill=WATER)
+    d.line([(6, 4), (9, 4)], fill=(170, 216, 250))
+    d.rectangle([6, 8, 9, 11], fill=(244, 246, 250))
+    d.point([(7, 7), (9, 9), (6, 10)], fill=(206, 214, 226))
 
 
 @tile('barrel')
@@ -348,11 +373,11 @@ def models(on):
             *([box(7, 24, 7, 15, 25, 9, 'wood'), box(13, 25, 7, 15, 28, 9, 'dark')] if not on else [])],
         'mortar': cube('cabinet_side', 'drawers', 'wood') + vat(4, 4, 12, 12, 16, 21, 'stone', 'green' if on else 'stone', 1.5)
                   + ([] if on else [box(9, 18, 7, 10.5, 25, 8.5, 'dark')]),
-        'board': cube('cabinet_side', 'cabinet', 'wood') + [
+        'board': cube('cabinet_side', 'vegetables', 'wood') + [
             box(2, 16, 3, 14, 17, 13, 'dough', 'wood'),
             *([box(3, 17, 5, 8, 18.5, 9, 'red'), box(9, 17, 5, 12, 18, 8, 'green')] if on else
               [box(11, 17, 4, 12, 17.5, 10, 'steel'), box(11, 17, 10, 12, 17.75, 13, 'dark')])],
-        'mixer': cube('cabinet_side', 'cabinet', 'enamel') + vat(4, 2, 12, 10, 16, 21, 'steel', 'dough' if on else 'steel') + [
+        'mixer': cube('cabinet_side', 'bowls', 'enamel') + vat(4, 2, 12, 10, 16, 21, 'steel', 'dough' if on else 'steel') + [
             box(6, 16, 11, 10, 25, 14, 'red'), box(6, 24, 3, 10, 28, 14, 'red'), *([] if on else [box(7.5, 21, 5.5, 8.5, 24, 6.5, 'steel')])],
         'prep': cube('cabinet_side', 'towel', 'cloth') + [
             *([box(3.5, 16, 3, 12.5, 17.5, 14, 'dough')] if on else
@@ -382,7 +407,7 @@ def models(on):
         'fridge': cube('fridge_side', 'fridge' + fire, 'enamel') + [
             box(0, 16, 0, 16, 28, 16, 'fridge_side', 'enamel', 'fridge_side'), box(12, 18, -1, 13, 25, 0, 'steel'),
             box(1, 28, 1, 15, 29, 15, 'red'), *([box(2, 24, -0.5, 5, 26, 0, 'water')] if on else [])],
-        'sink': cube('cabinet_side', 'towel', 'enamel') + vat(1, 1, 15, 11, 16, 18, 'enamel', 'water') + tap()
+        'sink': cube('cabinet_side', 'cabinet', 'enamel') + vat(1, 1, 15, 11, 16, 18, 'enamel', 'water') + tap()
                 + ([box(7.5, 17, 7.25, 8.5, 19.5, 8.25, 'water')] if on else []),
     }
 
@@ -408,7 +433,7 @@ def tile_of(face, b):
     return b['up'] if face == 'up' else b['north'] if face == 'north' else b['mat']
 
 
-def model(boxes):
+def model(boxes, sheet_name='station'):
     names, k = list(TILES), 16 / SIZE
     elements, textures = [], {}
     for b in boxes:
@@ -424,7 +449,7 @@ def model(boxes):
             ox, oy = n % GRID * 16, n // GRID * 16
             faces[face] = {'uv': [round(v, 4) for v in ((ox + u0) * k, (oy + v0) * k, (ox + u1) * k, (oy + v1) * k)], 'texture': '#0'}
         elements.append({'from': list(b['a']), 'to': list(b['b']), 'faces': faces})
-    texture = f'{NS}:item/station'
+    texture = f'{NS}:item/{sheet_name}'
     return {'textures': {'0': texture, 'particle': texture, **textures}, 'elements': elements, 'display': {
         'gui': {'rotation': [30, 225, 0], 'translation': [0, -2, 0], 'scale': [0.5, 0.5, 0.5]},
         'ground': {'translation': [0, 3, 0], 'scale': [0.25, 0.25, 0.25]},

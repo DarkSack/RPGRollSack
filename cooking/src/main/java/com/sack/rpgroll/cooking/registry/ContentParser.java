@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.function.Function;
 
 /** Pasa una sección de YAML a un ítem o a una receta; si algo no vale, lanza {@link Invalid} con el motivo. */
 final class ContentParser {
@@ -41,9 +42,9 @@ final class ContentParser {
         }
     }
 
-    private final Map<String, List<ItemRef>> tags;
+    private final Function<String, List<ItemRef>> tags;
 
-    ContentParser(Map<String, List<ItemRef>> tags) {
+    ContentParser(Function<String, List<ItemRef>> tags) {
         this.tags = tags;
     }
 
@@ -219,7 +220,7 @@ final class ContentParser {
                 }
             }
             if (map.get("tag") != null) {
-                options.addAll(tags.getOrDefault(String.valueOf(map.get("tag")), List.of()));
+                options.addAll(tags.apply(String.valueOf(map.get("tag"))));
             }
             Object amount = map.get("amount");
             try {

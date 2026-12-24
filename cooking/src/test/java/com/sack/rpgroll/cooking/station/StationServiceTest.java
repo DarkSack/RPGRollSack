@@ -99,7 +99,38 @@ class StationServiceTest {
         world.run(40);
         verify(world.displays, org.mockito.Mockito.times(4)).animate(org.mockito.ArgumentMatchers.eq(mill), org.mockito.ArgumentMatchers.anyLong());
         world.service.unload(world.chunk);
-        verify(world.displays).hidePart(mill);
+        verify(world.displays).hide(mill);
+    }
+
+    /** Descargar un mundo entero no avisa chunk por chunk. */
+    @Test
+    void worldUnloaded() {
+        Station mill = world.place(StationKind.MILL);
+        world.service.enqueue(world.player(Live.inventory(Live.stack(WHEAT, 2))), mill, recipe("flour"), 1);
+        world.run(40);
+        world.service.unload(org.mockito.Mockito.mock(org.bukkit.World.class));
+        assertEquals(1, world.repository.loaded().size());
+        world.service.unload(world.world);
+        assertTrue(world.repository.loaded().isEmpty());
+        verify(world.displays).hide(mill);
+        world.service.load(world.chunk);
+        assertTrue(world.service.at(mill.block()).orElseThrow().state().running().done() >= 40);
+    }
+
+    /** El resultado se enseña al acabar la tanda y al recogerlo, no en cada vuelta. */
+    @Test
+    void theResultIsShownWhenItChanges() {
+        Station mill = world.place(StationKind.MILL);
+        PlayerInventory bag = Live.inventory(Live.stack(WHEAT, 2), null, null);
+        world.service.enqueue(world.player(bag), mill, recipe("flour"), 1);
+        org.mockito.Mockito.clearInvocations(world.displays);
+        world.run(4000);
+        verify(world.displays, org.mockito.Mockito.atLeastOnce()).showResult(mill);
+        org.mockito.Mockito.clearInvocations(world.displays);
+        world.run(400);
+        verify(world.displays, org.mockito.Mockito.never()).showResult(mill);
+        world.service.takeAll(world.player(bag), mill);
+        verify(world.displays, org.mockito.Mockito.atLeastOnce()).showResult(mill);
     }
 
     /** WorldEdit o /setblock: el bloque nuevo manda y lo que había dentro no se pierde. */
