@@ -179,7 +179,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
             Predicate<Block> notATable = block -> opens.test(block) || stations.at(block).isPresent() || crops.at(block).isPresent();
             ServedService dishes = new ServedService(new ServedDisplays(this::servedLook, ItemStack::serializeAsBytes, ItemStack::deserializeBytes),
                     () -> served, Meal::of, canPlace::allows, Protection::canBreak,
-                    (player, item) -> new PlayerItemConsumeEvent(player, item, EquipmentSlot.HAND).callEvent(), lang);
+                    (player, item) -> new PlayerItemConsumeEvent(player, item, EquipmentSlot.HAND).callEvent(), lang, Bukkit::getCurrentTick);
             getServer().getPluginManager().registerEvents(new ServedListener(dishes, notATable,
                     task -> getServer().getScheduler().runTask(this, task)), this);
             nutrition = new NutritionService(kitchen, new PlayerBody(), extras(),

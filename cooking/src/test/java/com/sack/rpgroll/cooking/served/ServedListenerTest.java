@@ -83,7 +83,7 @@ class ServedListenerTest {
         Entity dish = t.serve("lemonade");
         Player player = t.player(5);
         for (EquipmentSlot hand : List.of(EquipmentSlot.HAND, EquipmentSlot.OFF_HAND)) {
-            t.world.time += 100;
+            t.tick += 100;
             PlayerInteractEntityEvent e = mock(PlayerInteractEntityEvent.class);
             when(e.getRightClicked()).thenReturn(dish);
             when(e.getPlayer()).thenReturn(player);
@@ -158,5 +158,57 @@ class ServedListenerTest {
         when(e.getCause()).thenReturn(EntityRemoveEvent.Cause.DEATH);
         listener.onRemove(e);
         assertTrue(t.drawings().isEmpty());
+    }
+
+    private PlayerInteractEvent then(Player player, EquipmentSlot hand, Action action) {
+        PlayerInteractEvent e = mock(PlayerInteractEvent.class);
+        when(e.getAction()).thenReturn(action);
+        when(e.getHand()).thenReturn(hand);
+        when(e.getPlayer()).thenReturn(player);
+        when(e.getClickedBlock()).thenReturn(t.table);
+        when(e.getBlockFace()).thenReturn(BlockFace.UP);
+        listener.onSameClick(e);
+        return e;
+    }
+
+    /** Si la mano principal no hace nada en el cliente, el mismo clic prueba con la otra: una antorcha taparía el plato. */
+    @Test
+    void theOtherHandWaits() {
+        Player host = click(true, BlockFace.UP, Live.stack(own("cake"), 1)).getPlayer();
+        verify(then(host, EquipmentSlot.OFF_HAND, Action.RIGHT_CLICK_BLOCK)).setCancelled(true);
+        verify(then(host, EquipmentSlot.OFF_HAND, Action.RIGHT_CLICK_AIR)).setCancelled(true);
+        verify(then(host, EquipmentSlot.HAND, Action.LEFT_CLICK_BLOCK), never()).setCancelled(true);
+        verify(then(t.player(5), EquipmentSlot.OFF_HAND, Action.RIGHT_CLICK_BLOCK), never()).setCancelled(true);
+        t.tick += 4;
+        verify(then(host, EquipmentSlot.OFF_HAND, Action.RIGHT_CLICK_BLOCK), never()).setCancelled(true);
+    }
+
+    @Test
+    void theOtherHandWaitsWhenItIsNotAllowed() {
+        t.mine = false;
+        Player guest = click(true, BlockFace.UP, Live.stack(own("cake"), 1)).getPlayer();
+        verify(then(guest, EquipmentSlot.OFF_HAND, Action.RIGHT_CLICK_BLOCK)).setCancelled(true);
+    }
+
+    /** {@code /kill @e[type=item_display]}: no puede quedar un plato invisible. */
+    @Test
+    void aLostDrawingComesBack() {
+        Entity dish = t.serve("cake");
+        Entity drawing = t.drawings().getFirst();
+        EntityRemoveEvent e = mock(EntityRemoveEvent.class);
+        when(e.getEntity()).thenReturn(drawing);
+        when(e.getCause()).thenReturn(EntityRemoveEvent.Cause.DEATH);
+        listener.onRemove(e);
+        drawing.remove();
+        when(dish.getPassengers()).thenReturn(List.of());
+        later.forEach(Runnable::run);
+        assertEquals(1, t.drawings().size());
+
+        later.clear();
+        when(e.getEntity()).thenReturn(t.drawings().getFirst());
+        listener.onRemove(e);
+        t.entities.clear();
+        later.forEach(Runnable::run);
+        assertTrue(t.entities.isEmpty(), "si también se fue el plato, no vuelve nada");
     }
 }

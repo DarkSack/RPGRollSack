@@ -56,6 +56,17 @@ public final class ServedListener implements Listener {
     }
 
     /**
+     * Si lo servido no hace nada en el cliente, como comida sin hambre, el mismo clic prueba después con la otra mano: una antorcha
+     * taparía el plato. Un clic al aire ya llega cancelado, y también cuenta.
+     */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onSameClick(PlayerInteractEvent e) {
+        if (e.getAction().isRightClick() && service.serving(e.getPlayer())) {
+            e.setCancelled(true);
+        }
+    }
+
+    /**
      * También si llega cancelado: WorldGuard no deja a las visitas tocar entidades en un terreno, y servir es invitar. Quien no
      * quiera, tiene {@code served.eat: trusted}; recoger lo decide siempre el dueño del terreno.
      */
@@ -87,6 +98,9 @@ public final class ServedListener implements Listener {
     public void onRemove(EntityRemoveEvent e) {
         if (e.getCause() != EntityRemoveEvent.Cause.UNLOAD) {
             service.gone(e.getEntity());
+            if (ServedDisplays.isDrawing(e.getEntity()) && e.getEntity().getVehicle() instanceof Interaction dish) {
+                nextTick.accept(() -> service.redraw(dish));
+            }
         }
     }
 

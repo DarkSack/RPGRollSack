@@ -46,6 +46,7 @@ final class Table {
     final LangManager lang = mock(LangManager.class);
     final Block table = world.block(0, 64, 0);
     ServedRules rules = new ServedRules(true, true, 48);
+    int tick = 1000;
     boolean mine = true;
     boolean cancelMeal;
     final ServedDisplays displays = new ServedDisplays(item -> new Look(item, true),
@@ -55,7 +56,7 @@ final class Table {
             eaten.add(Live.ref(item).id());
         }
         return !cancelMeal;
-    }, lang);
+    }, lang, () -> tick);
 
     Table() {
         top(table, 1);
@@ -112,6 +113,7 @@ final class Table {
         doAnswer(i -> data.put(i.getArgument(0), i.getArgument(2))).when(pdc).set(any(), any(PersistentDataType.class), any());
         when(entity.getPersistentDataContainer()).thenReturn(pdc);
         when(entity.getLocation()).thenAnswer(i -> at.clone());
+        when(entity.getUniqueId()).thenReturn(java.util.UUID.randomUUID());
         when(entity.getWorld()).thenReturn(world.world);
         when(entity.isValid()).thenAnswer(i -> entities.contains(entity));
         List<Entity> riders = new ArrayList<>();

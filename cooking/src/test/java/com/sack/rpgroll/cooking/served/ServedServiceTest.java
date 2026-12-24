@@ -260,6 +260,7 @@ class ServedServiceTest {
         ItemStack hand = Live.stack(own("cake"), 1);
         assertEquals(Result.OK, t.service.serve(creative, t.table, hand));
         assertEquals(1, hand.getAmount());
+        t.tick += 10;
         assertTrue(t.service.eat(creative, t.dishes().getFirst()));
         assertEquals("cake", t.served());
 
@@ -281,10 +282,10 @@ class ServedServiceTest {
         Player guest = t.player(5, bag);
         Interaction dish = t.serve("cake");
         assertTrue(t.service.eat(guest, dish));
-        t.world.time += 4;
+        t.tick += 4;
         assertFalse(t.service.eat(guest, dish));
         assertEquals("plate", t.served());
-        t.world.time += 10;
+        t.tick += 10;
         assertTrue(t.service.eat(guest, dish));
         assertEquals(Map.of(own("plate"), 1), Live.count(bag));
     }
@@ -308,5 +309,31 @@ class ServedServiceTest {
         assertEquals(new ServedRules(true, true, 48), ServedRules.read(config));
         config.loadFromString("served: {enabled: false, eat: trusted, per-chunk: 9999}");
         assertEquals(new ServedRules(false, false, 256), ServedRules.read(config));
+    }
+
+    /** Con el botón apretado el cliente repite el clic cada cuatro ticks, y ya apunta a lo que acaba de servir. */
+    @Test
+    void holdingTheButtonOnlyServes() {
+        Player host = t.player(20, new ItemStack[1]);
+        t.service.serve(host, t.table, Live.stack(own("lemonade"), 1));
+        Interaction dish = t.dishes().getFirst();
+        for (int i = 0; i < 20; i++) {
+            t.tick += 4;
+            assertFalse(t.service.eat(host, dish));
+        }
+        assertEquals("lemonade", t.served());
+        assertTrue(t.service.eat(t.player(5), dish), "otro sí puede");
+        t.tick += 10;
+        assertTrue(t.service.eat(host, dish), "soltar y volver a pulsar sí cuenta");
+    }
+
+    /** Cada mundo lleva su propia hora: pasar a uno más nuevo no deja sin comer. */
+    @Test
+    void youngerWorld() {
+        Player player = t.player(5);
+        assertTrue(t.service.eat(player, t.serve("cookies")));
+        t.world.time = 3;
+        t.tick += 40;
+        assertTrue(t.service.eat(player, t.serve("cookies")));
     }
 }

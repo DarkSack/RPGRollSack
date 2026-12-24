@@ -107,7 +107,7 @@ public class ServedDisplays {
         }
     }
 
-    private void draw(Interaction dish) {
+    void draw(Interaction dish) {
         ItemStack item = item(dish).orElse(null);
         if (item == null) {
             return;
@@ -133,7 +133,7 @@ public class ServedDisplays {
         drawing.setTransformation(look.pose(0, -HEIGHT, 0, 1));
     }
 
-    private static boolean isDrawing(Entity entity) {
+    static boolean isDrawing(Entity entity) {
         return entity instanceof ItemDisplay && entity.getPersistentDataContainer().has(DRAWING, PersistentDataType.BOOLEAN);
     }
 }

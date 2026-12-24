@@ -17,9 +17,11 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.Set;
+import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
+import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 /** Servir un plato en una mesa, comérselo y recogerlo. Siempre cambia primero la entidad y después se entrega algo. */
@@ -29,7 +31,7 @@ public final class ServedService {
 
     /** Los recipientes propios que también se sirven vacíos. */
     private static final Set<String> VESSELS = Set.of("plate", "cup", "glass");
-    /** Tras comer, un botón que sigue apretado no recoge también el plato vacío. */
+    /** Con el botón apretado, el cliente repite el clic: ni se come lo que se acaba de servir ni se recoge lo que se acaba de comer. */
     private static final int PAUSE = 10;
     /** Dónde se mide una mesa: el centro del plato y su borde. */
     private static final double[] EDGES = {0.15, 0.35, 0.65, 0.85};
@@ -41,7 +43,12 @@ public final class ServedService {
     private final BiPredicate<Player, Block> canBreak;
     private final BiPredicate<Player, ItemStack> consumes;
     private final LangManager lang;
-    private final Map<Player, Long> ate = new WeakHashMap<>();
+    private final IntSupplier clock;
+    private final Map<Player, Touch> touched = new WeakHashMap<>();
+    private final Map<Player, Integer> served = new WeakHashMap<>();
+
+    /** El último plato que pulsó alguien, y cuándo. */
+    private record Touch(UUID dish, int tick) { }
 
     /** Si ese jugador puede poner ese ítem ahí. */
     public interface Protect {
@@ -51,9 +58,10 @@ public final class ServedService {
     /**
      * @param meals    lo que da un ítem al comerlo, o null
      * @param consumes avisa a los demás de que lo come, como de la mano; false si alguno lo cancela
+     * @param clock    el tick del servidor: la hora de cada mundo es distinta
      */
     public ServedService(ServedDisplays displays, Supplier<ServedRules> rules, Function<ItemStack, Meal> meals, Protect canPlace,
-            BiPredicate<Player, Block> canBreak, BiPredicate<Player, ItemStack> consumes, LangManager lang) {
+            BiPredicate<Player, Block> canBreak, BiPredicate<Player, ItemStack> consumes, LangManager lang, IntSupplier clock) {
         this.displays = displays;
         this.rules = rules;
         this.meals = meals;
@@ -61,10 +69,25 @@ public final class ServedService {
         this.canBreak = canBreak;
         this.consumes = consumes;
         this.lang = lang;
+        this.clock = clock;
     }
 
     /** Sirve uno de los que lleva en la mano, mirando hacia él. */
     public Result serve(Player player, Block support, ItemStack hand) {
+        Result result = place(player, support, hand);
+        if (result == Result.OK || result == Result.DENIED || result == Result.FULL) {
+            served.put(player, clock.getAsInt());
+        }
+        return result;
+    }
+
+    /** Si ese jugador acaba de servir, o de intentarlo, con el clic que aún se está atendiendo. */
+    boolean serving(Player player) {
+        Integer tick = served.get(player);
+        return tick != null && clock.getAsInt() - tick <= 1;
+    }
+
+    private Result place(Player player, Block support, ItemStack hand) {
         String id = CookingItems.id(hand).orElse(null);
         if (!rules.get().enabled() || id == null || !VESSELS.contains(id) && meals.apply(hand) == null || !builds(player)) {
             return Result.NOT_FOOD;
@@ -85,9 +108,11 @@ public final class ServedService {
         ItemStack one = hand.clone();
         one.setAmount(1);
         float yaw = Math.round(player.getLocation().getYaw() / 90) * 90f;
-        if (displays.spawn(support, height.getAsDouble(), yaw, one).isEmpty()) {
+        Interaction dish = displays.spawn(support, height.getAsDouble(), yaw, one).orElse(null);
+        if (dish == null) {
             return Result.NO_ROOM;
         }
+        touch(player, dish);
         if (player.getGameMode() != GameMode.CREATIVE) {
             hand.setAmount(hand.getAmount() - 1);
         }
@@ -98,8 +123,7 @@ public final class ServedService {
     /** Se lo come, o recoge el recipiente si ya está vacío. */
     public boolean eat(Player player, Interaction dish) {
         ItemStack item = displays.item(dish).orElse(null);
-        long now = player.getWorld().getGameTime();
-        if (item == null || player.getGameMode() == GameMode.SPECTATOR || now - ate.getOrDefault(player, -1L - PAUSE) < PAUSE) {
+        if (item == null || player.getGameMode() == GameMode.SPECTATOR || held(player, dish)) {
             return false;
         }
         Meal meal = meals.apply(item);
@@ -118,7 +142,7 @@ public final class ServedService {
         if (!consumes.test(player, item.clone()) || !dish.isValid()) {
             return false;
         }
-        ate.put(player, now);
+        touch(player, dish);
         if (!creative) {
             if (meal.vessel() == null) {
                 displays.remove(dish);
@@ -130,6 +154,20 @@ public final class ServedService {
         player.setFoodLevel(food);
         player.setSaturation(Math.min(food, player.getSaturation() + meal.saturation()));
         sound(player, meal.always() ? "entity.generic.drink" : "entity.generic.eat");
+        return true;
+    }
+
+    private void touch(Player player, Interaction dish) {
+        touched.put(player, new Touch(dish.getUniqueId(), clock.getAsInt()));
+    }
+
+    /** Si es el mismo clic, que sigue apretado. Cada repetición alarga la espera hasta que lo suelte. */
+    private boolean held(Player player, Interaction dish) {
+        Touch last = touched.get(player);
+        if (last == null || !last.dish().equals(dish.getUniqueId()) || clock.getAsInt() - last.tick() >= PAUSE) {
+            return false;
+        }
+        touch(player, dish);
         return true;
     }
 
@@ -183,6 +221,11 @@ public final class ServedService {
         if (ServedDisplays.isDish(entity)) {
             displays.removeDrawing(entity);
         }
+    }
+
+    /** Repone lo que falte, si el plato sigue ahí. */
+    void redraw(Interaction dish) {
+        displays.draw(dish);
     }
 
     private static boolean builds(Player player) {
