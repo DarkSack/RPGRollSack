@@ -3,6 +3,7 @@ package com.sack.rpgroll.mobs.core;
 import com.sack.rpgroll.common.yaml.YamlSaver;
 import com.sack.rpgroll.common.reskin.EntityReskin;
 import com.sack.rpgroll.mobs.attack.AttackParser;
+import com.sack.rpgroll.mobs.flight.FlightDefinition;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -44,6 +45,7 @@ public class MobDefinitionWriter {
         if (!definition.attacks().isEmpty()) {
             config.set("attacks", AttackParser.toYaml(definition.attacks(), this::actionsToRaw));
         }
+        writeFlight(config, definition.flight());
         writePhases(config, definition.phases());
         writeLoot(config, definition.loot());
         writeBossBar(config, definition.bossBar());
@@ -62,6 +64,19 @@ public class MobDefinitionWriter {
     /** Segundos si son enteros; si no, milisegundos: {@code DurationParser} no lee decimales. */
     private static String duration(long millis) {
         return millis % 1000 == 0 ? millis / 1000 + "s" : millis + "ms";
+    }
+
+    private void writeFlight(YamlConfiguration config, FlightDefinition flight) {
+
+        if (flight == null) {
+            return;
+        }
+        config.set("flight.height", flight.height());
+        config.set("flight.speed", flight.speed());
+        config.set("flight.air", duration(flight.airMillis()));
+        config.set("flight.ground", duration(flight.groundMillis()));
+        config.set("flight.knock-down", flight.knockDownPercent());
+        config.set("flight.stunned", duration(flight.stunnedMillis()));
     }
 
     private void writeMap(YamlConfiguration config, String path, Map<String, ?> map) {

@@ -2,6 +2,7 @@ package com.sack.rpgroll.mobs.core;
 
 import com.sack.rpgroll.common.content.RPGContent;
 import com.sack.rpgroll.mobs.attack.AttackSet;
+import com.sack.rpgroll.mobs.flight.FlightDefinition;
 
 import java.util.Comparator;
 import java.util.List;
@@ -38,7 +39,8 @@ public record MobDefinition(
         List<MobDialogueLine> dialogues,
         SpawnRules spawnRules,
         Map<String, String> customData,
-        AttackSet attacks) implements RPGContent {
+        AttackSet attacks,
+        FlightDefinition flight) implements RPGContent {
 
     /** Sin ataques con aviso. */
     public MobDefinition(String id, MobCategory category, String displayName, String nameColor, int level,
@@ -50,6 +52,18 @@ public record MobDefinition(
         this(id, category, displayName, nameColor, level, rarityId, tags, description, model, stats, resistances,
                 weaknesses, ai, skills, triggers, phases, loot, bossBar, dialogues, spawnRules, customData,
                 AttackSet.EMPTY);
+    }
+
+    /** No vuela. */
+    public MobDefinition(String id, MobCategory category, String displayName, String nameColor, int level,
+            String rarityId, List<String> tags, String description, MobModel model, Map<String, Double> stats,
+            Map<String, Double> resistances, List<MobWeakness> weaknesses, AIBehaviorDef ai, List<MobSkill> skills,
+            Map<MobTrigger, List<MobAction>> triggers, List<MobPhase> phases, List<MobLootEntry> loot,
+            MobBossBarDef bossBar, List<MobDialogueLine> dialogues, SpawnRules spawnRules,
+            Map<String, String> customData, AttackSet attacks) {
+        this(id, category, displayName, nameColor, level, rarityId, tags, description, model, stats, resistances,
+                weaknesses, ai, skills, triggers, phases, loot, bossBar, dialogues, spawnRules, customData, attacks,
+                null);
     }
 
     public MobDefinition {

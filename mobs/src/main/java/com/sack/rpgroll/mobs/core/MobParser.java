@@ -3,6 +3,7 @@ package com.sack.rpgroll.mobs.core;
 import com.sack.rpgroll.common.content.ContentParser;
 import com.sack.rpgroll.common.reskin.EntityReskin;
 import com.sack.rpgroll.mobs.attack.AttackParser;
+import com.sack.rpgroll.mobs.flight.FlightParser;
 import com.sack.rpgroll.util.DurationParser;
 
 import org.bukkit.configuration.ConfigurationSection;
@@ -59,7 +60,8 @@ public class MobParser implements ContentParser<MobDefinition> {
 
         return new MobDefinition(id, category, displayName, nameColor, level, rarityId, tags, description, model,
                 stats, resistances, weaknesses, ai, skills, triggers, phases, loot, bossBar, dialogues, spawnRules,
-                customData, AttackParser.parse(config.getConfigurationSection("attacks")));
+                customData, AttackParser.parse(config.getConfigurationSection("attacks")),
+                FlightParser.parse(config.getConfigurationSection("flight")));
     }
 
     // ============ Helpers genéricos ============
