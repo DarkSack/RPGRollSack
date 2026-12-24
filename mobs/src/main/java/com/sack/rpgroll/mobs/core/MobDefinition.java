@@ -98,6 +98,12 @@ public record MobDefinition(
         parts = parts == null ? List.of() : List.copyOf(parts);
     }
 
+    /** Una criatura nueva, con todo por defecto. */
+    public static MobDefinition fresh(String id, String baseEntityType) {
+        return new MobDefinition(id, null, id, null, 1, null, null, null, MobModel.defaults(baseEntityType), null, null,
+                null, null, null, null, null, null, null, null, null, null);
+    }
+
     public List<MobAction> actionsFor(MobTrigger trigger) {
         return triggers.getOrDefault(trigger, List.of());
     }

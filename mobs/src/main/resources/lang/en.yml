@@ -58,8 +58,8 @@ gui:
     save_button: "Save"
     cancel_button: "Cancel"
     back_button: "Back"
-    invalid_format: "&cInvalid format."
-    invalid_number: "&cInvalid numeric value."
+    not_valid: "&cNot valid: {value}"
+    more: "&eSee the next ones ({count} in total)"
     click_new_value: "&7Click to type a new one"
     click_toggle: "&7Click to toggle"
     click_next: "&7Click to cycle to the next one"
@@ -140,7 +140,6 @@ gui:
     chance_hint1: "&7Click: +5% · Shift-click: +25%"
     chance_hint2: "&7Right-click: -5% · Shift-right-click: -25%"
     conditions_label: "&eConditions: {count}"
-    conditions_hint: "&7Click to type the full list, one per line"
     actions_label: "&eActions: {count}"
     actions_hint: "&7Click to open the action editor"
     actions_gui_title: "Actions: {name}"
@@ -166,7 +165,6 @@ gui:
     title: "Spawn: {id}"
     natural_label: "&eNatural spawn: {value}"
     min_height_label: "&eMin height: {value}"
-    height_hint1: "&7Click: +8 · Shift-click: +32"
     max_height_label: "&eMax height: {value}"
     max_height_hint: "&7Click: +8 · Shift-click: +32 · Right-click: -8/-32"
     hour_range_label: "&eHour range: {value}"
@@ -183,7 +181,6 @@ gui:
     add_world: "&aAdd world"
     add_region: "&aAdd region"
     prompt_hour_range: "Type the hour range (e.g. 19-6):"
-    invalid_hours: "&cInvalid numeric hours."
     prompt_biome: "Type the biome key (e.g. plains, dark_forest):"
     prompt_world: "Type the world name:"
 
@@ -193,8 +190,7 @@ gui:
     assoc_trigger: "&etrigger: {trigger}"
     assoc_none: "&e(unassociated)"
     add: "&aAdd line"
-    prompt_assoc: "Associate this line: trigger:SPAWN, phase:enraged, or 'ninguno':"
-    invalid_trigger: "&cInvalid trigger."
+    prompt_assoc: "Link this line to: trigger:SPAWN, phase:<a phase id> or '-' for none:"
     prompt_text: "Type the dialogue text:"
 
   bossbar:
@@ -209,16 +205,13 @@ gui:
   loot:
     title: "Loot: {id}"
     format_hint1: "TYPE reference minAmount maxAmount chance minLevel scope"
-    format_hint2: "e.g. ITEM iron_sword 1 1 25 0 SHARED — types: ITEM/MONEY/EXPERIENCE/COMMAND/QUEST — scope: SHARED/PER_PLAYER"
     entry_label: "&e{type}: {reference}"
     entry_amount: "&7amount: {min}-{max}"
     entry_chance: "&7chance: {chance}% · min level: {level} · {scope}"
     entry_hint: "&8Click to replace · Shift-click to remove"
     add: "&aAdd loot entry"
-    prompt_add: "Type: TYPE reference minAmount maxAmount chance minLevel scope\ne.g. ITEM iron_sword 1 1 25 0 SHARED — types: ITEM/MONEY/EXPERIENCE/COMMAND/QUEST — scope: SHARED/PER_PLAYER"
-    prompt_replace: "Type the replacement entry: TYPE reference minAmount maxAmount chance minLevel scope\ne.g. ITEM iron_sword 1 1 25 0 SHARED — types: ITEM/MONEY/EXPERIENCE/COMMAND/QUEST — scope: SHARED/PER_PLAYER"
-    invalid_fields: "&cInvalid format — 7 fields expected."
-    invalid_value: "&cInvalid value in the loot entry."
+    prompt_add: "Type: TYPE reference minAmount maxAmount chance minLevel scope\ne.g. ITEM iron_sword 1 1 25 0 SHARED — types: ITEM/MONEY/EXPERIENCE/COMMAND/QUEST — scope: SHARED/PER_PLAYER\n(for MONEY and EXPERIENCE, the reference is '-')"
+    prompt_replace: "Type the replacement entry: TYPE reference minAmount maxAmount chance minLevel scope\ne.g. ITEM iron_sword 1 1 25 0 SHARED — types: ITEM/MONEY/EXPERIENCE/COMMAND/QUEST — scope: SHARED/PER_PLAYER\n(for MONEY and EXPERIENCE, the reference is '-')"
 
   phase_edit:
     title: "Phase: {id}"
@@ -229,7 +222,6 @@ gui:
     dialogue_label: "&eDialogue on enter: {value}"
     particle_label: "&eAura particle: {value}"
     none_feminine: "(none)"
-    particle_hint: "&7Click: type (org.bukkit.Particle)"
     multiplier_label: "&c{stat} x{value}"
     add_multiplier: "&aAdd multiplier"
     add_multiplier_hint: "&7Click to type: stat multiplier (e.g. damage 1.5)"
@@ -240,7 +232,6 @@ gui:
     prompt_particle: "Type the particle name:"
     prompt_add_multiplier: "Type: <stat> <multiplier> (e.g. damage 1.5):"
     prompt_add_skill: "Type the id of a skill already defined in Skills:"
-    skill_not_found: "&cThat skill doesn't exist — create it in Skills first."
 
   phases:
     title: "Phases: {id}"
@@ -269,7 +260,6 @@ gui:
     add_patrol: "&aAdd patrol point"
     add_patrol_hint: "&7Click to type: x,y,z"
     prompt_coords: "Type the coordinates: x,y,z"
-    invalid_coords: "&cInvalid numeric coordinates."
 
   resistances:
     title: "Resistances: {id}"
@@ -282,7 +272,6 @@ gui:
     add_weakness_hint2: "&8(e.g. ELEMENT fire 50)"
     prompt_custom: "Type: <element> <percentage> (e.g. bleed 30):"
     prompt_weakness: "Type: TYPE key percentage (e.g. ELEMENT fire 50):"
-    invalid_type_or_value: "&cInvalid type or percentage."
 
   triggers:
     title: "Triggers: {id}"
@@ -313,7 +302,7 @@ gui:
     equipment_hint: "&7Click: type a reference (Items item or Material)"
     prompt_base_type: "Type the vanilla EntityType (e.g. ZOMBIE, WITHER_SKELETON):"
     prompt_modelengine: "Type the model id (ModelEngine/BetterModel):"
-    prompt_equipment: "Type the item reference for {slot}:"
+    prompt_equipment: "Type the item (RPGRoll-Items id or material, e.g. iron_sword):"
     skins:
       title: "Skins: {id}"
       entry_cmd: "&dCustom model data: {value}"

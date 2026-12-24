@@ -5,6 +5,7 @@ import com.sack.rpgroll.mobs.core.MobBossBarDef;
 import com.sack.rpgroll.mobs.core.MobCategory;
 import com.sack.rpgroll.mobs.core.MobDefinition;
 import com.sack.rpgroll.mobs.core.MobDefinitionWriter;
+import com.sack.rpgroll.mobs.core.MobFiles;
 import com.sack.rpgroll.mobs.core.MobDialogueLine;
 import com.sack.rpgroll.mobs.core.MobLootEntry;
 import com.sack.rpgroll.mobs.core.MobManager;
@@ -101,14 +102,36 @@ public class MobEditorSession {
                 spawnRules, customData, original.attacks(), original.flight(), original.parts());
     }
 
+    /** Una fase guarda copia de sus habilidades: sin cambiarla también ahí, seguía usando la de antes. */
+    public void replaceSkill(int index, MobSkill updated) {
+
+        MobSkill old = skills.get(index);
+
+        skills = new ArrayList<>(skills);
+        skills.set(index, updated);
+        phases = new ArrayList<>(phases.stream().map(phase -> PhaseEditGUI.withSkills(phase,
+                phase.skills().stream().map(skill -> skill.equals(old) ? updated : skill).toList())).toList());
+    }
+
+    /** Sus diálogos la siguen al nombre nuevo. */
+    public void renamePhase(int index, String id) {
+
+        String old = phases.get(index).id();
+
+        phases = new ArrayList<>(phases);
+        phases.set(index, PhaseEditGUI.withId(phases.get(index), id));
+        dialogues = new ArrayList<>(dialogues.stream().map(line -> old.equals(line.phaseId())
+                ? new MobDialogueLine(line.trigger(), id, line.text()) : line).toList());
+    }
+
+    /** Escribe el archivo del que salió y recarga: el archivo manda, así que lo que se edite luego a mano también vale. */
     public void save() throws IOException {
 
         MobDefinition updated = buildDefinition();
-        mobManager.register(updated);
 
-        File file = new File(plugin.getDataFolder(), "mobs/" + updated.category().name().toLowerCase() + "/"
-                + updated.id() + ".yml");
-        new MobDefinitionWriter().save(updated, file);
+        new MobDefinitionWriter().save(updated, MobFiles.of(new File(plugin.getDataFolder(), "mobs"),
+                updated.category(), updated.id()), plugin.getConfig().getString("language", "es"));
+        mobManager.reload();
     }
 
 }

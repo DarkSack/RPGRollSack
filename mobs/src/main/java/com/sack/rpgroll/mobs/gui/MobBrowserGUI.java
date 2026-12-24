@@ -32,18 +32,16 @@ import java.util.Set;
  */
 public class MobBrowserGUI extends PaginatedGUI {
 
-    private static final int SIZE = 54;
-    private static final int CONTENT_SLOTS = 36;
+    static final String BACKGROUND = "criaturas";
+    static final int SIZE = 54;
+    static final int CONTENT_SLOTS = 36;
 
-    private static final int CATEGORY_ROW_START = 36;
-    private static final int MAX_CATEGORY_BUTTONS = 8;
-
-    private static final int PREV_SLOT = 45;
-    private static final int NEW_SLOT = 46;
-    private static final int SEARCH_SLOT = 48;
-    private static final int ALL_CATEGORIES_SLOT = 49;
-    private static final int CLEAR_SEARCH_SLOT = 50;
-    private static final int NEXT_SLOT = 53;
+    static final int PREV_SLOT = 45;
+    static final int NEW_SLOT = 46;
+    static final int SEARCH_SLOT = 48;
+    static final int ALL_CATEGORIES_SLOT = 49;
+    static final int CLEAR_SEARCH_SLOT = 50;
+    static final int NEXT_SLOT = 53;
 
     private final MobManager mobManager;
     private final MobStatRegistry statRegistry;
@@ -51,6 +49,7 @@ public class MobBrowserGUI extends PaginatedGUI {
     private final Plugin plugin;
     private final LangManager lang;
 
+    private final Strip categoryRow = new Strip(CONTENT_SLOTS, 9);
     private List<MobDefinition> filtered;
     private List<MobCategory> categories;
     private MobCategory activeCategory;
@@ -59,7 +58,8 @@ public class MobBrowserGUI extends PaginatedGUI {
     public MobBrowserGUI(Player player, MobManager mobManager, MobStatRegistry statRegistry,
             ChatPromptManager chatPromptManager, Plugin plugin) {
 
-        super(player, chatPromptManager.lang().component("gui.browser.title"), SIZE, CONTENT_SLOTS);
+        super(player, MobMenus.title(BACKGROUND, chatPromptManager.lang().component("gui.browser.title")), SIZE,
+                CONTENT_SLOTS);
 
         this.mobManager = mobManager;
         this.statRegistry = statRegistry;
@@ -120,53 +120,59 @@ public class MobBrowserGUI extends PaginatedGUI {
 
     private Material iconFor(MobDefinition definition) {
 
-        try {
-            Material egg = Material.valueOf(definition.model().baseEntityType().toUpperCase(Locale.ROOT)
-                    + "_SPAWN_EGG");
-            return egg;
-        } catch (IllegalArgumentException e) {
-            return Material.ZOMBIE_HEAD;
-        }
+        Material egg = Material.getMaterial(definition.model().baseEntityType().toUpperCase(Locale.ROOT)
+                + "_SPAWN_EGG");
+        return egg == null ? Material.ZOMBIE_HEAD : egg;
     }
 
     @Override
     protected void renderExtras() {
 
-        for (int i = 0; i < categories.size() && i < MAX_CATEGORY_BUTTONS; i++) {
-
-            MobCategory category = categories.get(i);
-            boolean active = category == activeCategory;
-
-            setItem(CATEGORY_ROW_START + i, new ItemBuilder(active ? Material.CHEST : Material.BARREL)
-                    .setName(Component.text(category.name(), active ? NamedTextColor.GREEN : NamedTextColor.YELLOW))
-                    .build());
+        for (int slot = CONTENT_SLOTS; slot < SIZE; slot++) {
+            int index = categoryRow.index(slot, categories.size());
+            if (index >= 0) {
+                MobCategory category = categories.get(index);
+                boolean active = category == activeCategory;
+                setItem(slot, new ItemBuilder(active ? Material.CHEST : Material.BARREL)
+                        .setName(Component.text(category.name(),
+                                active ? NamedTextColor.GREEN : NamedTextColor.YELLOW))
+                        .build());
+            } else if (categoryRow.isMore(slot, categories.size())) {
+                setItem(slot, MobMenus.drawn(new ItemBuilder(Material.ARROW)
+                        .setName(lang.component("gui.common.more", "count", categories.size())).build(), "next"));
+            } else {
+                setItem(slot, MobMenus.filler());
+            }
         }
 
-        setItem(PREV_SLOT, hasPreviousPage()
-                ? new ItemBuilder(Material.ARROW).setName(lang.component("gui.common.prev_page")).build()
-                : ItemBuilder.createFiller());
+        if (hasPreviousPage()) {
+            setItem(PREV_SLOT, MobMenus.drawn(new ItemBuilder(Material.ARROW)
+                    .setName(lang.component("gui.common.prev_page")).build(), "previous"));
+        }
 
-        setItem(NEXT_SLOT, hasNextPage()
-                ? new ItemBuilder(Material.ARROW).setName(lang.component("gui.common.next_page")).build()
-                : ItemBuilder.createFiller());
+        if (hasNextPage()) {
+            setItem(NEXT_SLOT, MobMenus.drawn(new ItemBuilder(Material.ARROW)
+                    .setName(lang.component("gui.common.next_page")).build(), "next"));
+        }
 
-        setItem(SEARCH_SLOT, new ItemBuilder(Material.COMPASS)
+        setItem(SEARCH_SLOT, MobMenus.button(new ItemBuilder(Material.COMPASS)
                 .setName(lang.component("gui.browser.search_button"))
                 .setLore(searchText.isBlank() ? lang.component("gui.browser.no_filter")
                         : lang.component("gui.browser.filter_label", "text", searchText))
-                .build());
+                .build()));
 
-        setItem(ALL_CATEGORIES_SLOT, new ItemBuilder(activeCategory == null ? Material.LIME_DYE : Material.GRAY_DYE)
+        setItem(ALL_CATEGORIES_SLOT, MobMenus.lamp(new ItemBuilder(
+                activeCategory == null ? Material.LIME_DYE : Material.GRAY_DYE)
                 .setName(lang.component("gui.browser.all_categories"))
-                .build());
+                .build(), "todas", activeCategory == null));
 
-        setItem(CLEAR_SEARCH_SLOT, new ItemBuilder(Material.BARRIER)
+        setItem(CLEAR_SEARCH_SLOT, MobMenus.button(new ItemBuilder(Material.BARRIER)
                 .setName(lang.component("gui.browser.clear_search"))
-                .build());
+                .build()));
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, MobMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.browser.create_new"))
-                .build());
+                .build()));
     }
 
     @Override
@@ -184,10 +190,15 @@ public class MobBrowserGUI extends PaginatedGUI {
 
         int slot = event.getSlot();
 
-        if (slot >= CATEGORY_ROW_START
-                && slot < CATEGORY_ROW_START + Math.min(categories.size(), MAX_CATEGORY_BUTTONS)) {
-            activeCategory = categories.get(slot - CATEGORY_ROW_START);
+        int index = categoryRow.index(slot, categories.size());
+        if (index >= 0) {
+            activeCategory = categories.get(index);
             applyFilters();
+            return;
+        }
+        if (categoryRow.isMore(slot, categories.size())) {
+            categoryRow.more(categories.size());
+            build();
             return;
         }
 
@@ -217,25 +228,17 @@ public class MobBrowserGUI extends PaginatedGUI {
     }
 
     private void promptNewMob() {
-        chatPromptManager.promptKey(player, "gui.browser.prompt_new_mob", value -> {
-
-            String[] parts = value.split(";", 2);
-            String id = parts[0].trim().toLowerCase(Locale.ROOT).replace(' ', '_');
-            String baseEntityType = parts.length > 1 ? parts[1].trim().toUpperCase(Locale.ROOT) : "ZOMBIE";
-
-            if (id.isBlank() || mobManager.exists(id)) {
+        MenuPrompts.ask(chatPromptManager, player, "gui.browser.prompt_new_mob", line -> {
+            String[] parts = line.split(";", 2);
+            return MobDefinition.fresh(ChatFormats.id(parts[0]),
+                    parts.length > 1 ? ChatFormats.entity(parts[1]) : "ZOMBIE");
+        }, definition -> {
+            if (mobManager.exists(definition.id())) {
                 lang.send(player, "gui.browser.invalid_id");
                 return;
             }
-
-            MobDefinition definition = new MobDefinition(id, null, id, null, 1, null, null, null,
-                    com.sack.rpgroll.mobs.core.MobModel.defaults(baseEntityType), null, null, null, null, null,
-                    null, null, null, null, null, null, null);
-
-            MobEditorSession session = new MobEditorSession(definition, mobManager, statRegistry, chatPromptManager,
-                    plugin);
-
-            new MobEditorHubGUI(player, session).open();
+            new MobEditorHubGUI(player, new MobEditorSession(definition, mobManager, statRegistry, chatPromptManager,
+                    plugin)).open();
         });
     }
 

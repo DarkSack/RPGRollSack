@@ -60,8 +60,8 @@ gui:
     save_button: "Guardar"
     cancel_button: "Cancelar"
     back_button: "Volver"
-    invalid_format: "&cFormato inválido."
-    invalid_number: "&cValor numérico inválido."
+    not_valid: "&cNo válido: {value}"
+    more: "&eVer los siguientes ({count} en total)"
     click_new_value: "&7Clic para escribir uno nuevo"
     click_toggle: "&7Clic para alternar"
     click_next: "&7Clic para pasar al siguiente"
@@ -142,7 +142,6 @@ gui:
     chance_hint1: "&7Clic: +5% · Mayús + clic: +25%"
     chance_hint2: "&7Clic derecho: -5% · Mayús + clic derecho: -25%"
     conditions_label: "&eCondiciones: {count}"
-    conditions_hint: "&7Clic para escribir la lista completa, una por línea"
     actions_label: "&eAcciones: {count}"
     actions_hint: "&7Clic para abrir el editor de acciones"
     actions_gui_title: "Acciones: {name}"
@@ -168,7 +167,6 @@ gui:
     title: "Spawn: {id}"
     natural_label: "&eSpawn natural: {value}"
     min_height_label: "&eAltura mínima: {value}"
-    height_hint1: "&7Clic: +8 · Mayús + clic: +32"
     max_height_label: "&eAltura máxima: {value}"
     max_height_hint: "&7Clic: +8 · Mayús + clic: +32 · Derecho: -8/-32"
     hour_range_label: "&eRango horario: {value}"
@@ -185,7 +183,6 @@ gui:
     add_world: "&aAgregar mundo"
     add_region: "&aAgregar región"
     prompt_hour_range: "Escribe el rango horario (ej. 19-6):"
-    invalid_hours: "&cHoras numéricas inválidas."
     prompt_biome: "Escribe la key del bioma (ej. plains, dark_forest):"
     prompt_world: "Escribe el nombre del mundo:"
 
@@ -195,8 +192,7 @@ gui:
     assoc_trigger: "&etrigger: {trigger}"
     assoc_none: "&e(sin asociar)"
     add: "&aAgregar línea"
-    prompt_assoc: "Asocia esta línea: trigger:SPAWN, phase:enraged, o 'ninguno':"
-    invalid_trigger: "&cTrigger inválido."
+    prompt_assoc: "Asocia esta línea: trigger:SPAWN, phase:<id de una fase> o '-' para ninguno:"
     prompt_text: "Escribe el texto del diálogo:"
 
   bossbar:
@@ -211,16 +207,13 @@ gui:
   loot:
     title: "Loot: {id}"
     format_hint1: "TIPO referencia cantidadMin cantidadMax probabilidad nivelMinimo scope"
-    format_hint2: "ej. ITEM iron_sword 1 1 25 0 SHARED — tipos: ITEM/MONEY/EXPERIENCE/COMMAND/QUEST — scope: SHARED/PER_PLAYER"
     entry_label: "&e{type}: {reference}"
     entry_amount: "&7cantidad: {min}-{max}"
     entry_chance: "&7probabilidad: {chance}% · nivel mín: {level} · {scope}"
     entry_hint: "&8Clic para reemplazar · Mayús + clic para quitar"
     add: "&aAgregar entrada de loot"
-    prompt_add: "Escribe: TIPO referencia cantidadMin cantidadMax probabilidad nivelMinimo scope\nej. ITEM iron_sword 1 1 25 0 SHARED — tipos: ITEM/MONEY/EXPERIENCE/COMMAND/QUEST — scope: SHARED/PER_PLAYER"
-    prompt_replace: "Escribe la entrada reemplazante: TIPO referencia cantidadMin cantidadMax probabilidad nivelMinimo scope\nej. ITEM iron_sword 1 1 25 0 SHARED — tipos: ITEM/MONEY/EXPERIENCE/COMMAND/QUEST — scope: SHARED/PER_PLAYER"
-    invalid_fields: "&cFormato inválido — se esperaban 7 campos."
-    invalid_value: "&cValor inválido en la entrada de loot."
+    prompt_add: "Escribe: TIPO referencia cantidadMin cantidadMax probabilidad nivelMinimo scope\nej. ITEM iron_sword 1 1 25 0 SHARED — tipos: ITEM/MONEY/EXPERIENCE/COMMAND/QUEST — scope: SHARED/PER_PLAYER\n(en MONEY y EXPERIENCE, la referencia es '-')"
+    prompt_replace: "Escribe la entrada reemplazante: TIPO referencia cantidadMin cantidadMax probabilidad nivelMinimo scope\nej. ITEM iron_sword 1 1 25 0 SHARED — tipos: ITEM/MONEY/EXPERIENCE/COMMAND/QUEST — scope: SHARED/PER_PLAYER\n(en MONEY y EXPERIENCE, la referencia es '-')"
 
   phase_edit:
     title: "Fase: {id}"
@@ -231,7 +224,6 @@ gui:
     dialogue_label: "&eDiálogo al entrar: {value}"
     particle_label: "&ePartícula de aura: {value}"
     none_feminine: "(ninguna)"
-    particle_hint: "&7Clic: escribir (org.bukkit.Particle)"
     multiplier_label: "&c{stat} x{value}"
     add_multiplier: "&aAgregar multiplicador"
     add_multiplier_hint: "&7Clic para escribir: stat multiplicador (ej. damage 1.5)"
@@ -242,7 +234,6 @@ gui:
     prompt_particle: "Escribe el nombre de la partícula:"
     prompt_add_multiplier: "Escribe: <stat> <multiplicador> (ej. damage 1.5):"
     prompt_add_skill: "Escribe el id de una skill ya definida en Skills:"
-    skill_not_found: "&cNo existe esa skill — créala primero en Skills."
 
   phases:
     title: "Fases: {id}"
@@ -271,7 +262,6 @@ gui:
     add_patrol: "&aAgregar punto de patrulla"
     add_patrol_hint: "&7Clic para escribir: x,y,z"
     prompt_coords: "Escribe las coordenadas: x,y,z"
-    invalid_coords: "&cCoordenadas numéricas inválidas."
 
   resistances:
     title: "Resistencias: {id}"
@@ -284,7 +274,6 @@ gui:
     add_weakness_hint2: "&8(ej. ELEMENT fire 50)"
     prompt_custom: "Escribe: <elemento> <porcentaje> (ej. bleed 30):"
     prompt_weakness: "Escribe: TIPO clave porcentaje (ej. ELEMENT fire 50):"
-    invalid_type_or_value: "&cTipo o porcentaje inválido."
 
   triggers:
     title: "Triggers: {id}"
@@ -315,7 +304,7 @@ gui:
     equipment_hint: "&7Clic: escribir referencia (item de Items o Material)"
     prompt_base_type: "Escribe el EntityType vanilla (ej. ZOMBIE, WITHER_SKELETON):"
     prompt_modelengine: "Escribe el id de modelo (ModelEngine/BetterModel):"
-    prompt_equipment: "Escribe la referencia de ítem para {slot}:"
+    prompt_equipment: "Escribe el ítem (id de RPGRoll-Items o material, ej. iron_sword):"
     skins:
       title: "Skins: {id}"
       entry_cmd: "&dCustom model data: {value}"

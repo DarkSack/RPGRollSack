@@ -1,195 +1,110 @@
 package com.sack.rpgroll.mobs.gui.editor;
 
-import com.sack.rpgroll.common.lang.LangManager;
-
-import com.sack.rpgroll.gui.InventoryGUI;
-import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.mobs.core.MobCategory;
+import com.sack.rpgroll.mobs.gui.ChatFormats;
+import com.sack.rpgroll.mobs.gui.Strip;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** Editor de identidad: nombre, categoría, nivel, rareza, color, tags y descripción. */
-public class IdentityEditorGUI extends InventoryGUI {
+public class IdentityEditorGUI extends EditorMenu {
 
-    private static final int SIZE = 36;
+    static final String BACKGROUND = "identidad";
+    static final int SIZE = 36;
 
-    private static final int NAME_SLOT = 10;
-    private static final int NAME_COLOR_SLOT = 11;
-    private static final int CATEGORY_SLOT = 12;
-    private static final int LEVEL_SLOT = 13;
-    private static final int RARITY_SLOT = 14;
-    private static final int DESCRIPTION_SLOT = 15;
-
-    private static final int TAGS_START_SLOT = 18;
-    private static final int ADD_TAG_SLOT = 26;
-    private static final int BACK_SLOT = 31;
+    static final int NAME_SLOT = 10;
+    static final int NAME_COLOR_SLOT = 11;
+    static final int CATEGORY_SLOT = 12;
+    static final int LEVEL_SLOT = 13;
+    static final int RARITY_SLOT = 14;
+    static final int DESCRIPTION_SLOT = 15;
+    static final int ADD_TAG_SLOT = 26;
+    static final int BACK_SLOT = 31;
 
     private final MobEditorSession session;
-    private final Runnable onBack;
-    private final LangManager lang;
+    private final Strip tags = new Strip(18, 8);
 
     public IdentityEditorGUI(Player player, MobEditorSession session, Runnable onBack) {
-        super(player, session.chatPromptManager.lang().component("gui.identity.title", "id",
-                session.original.id()), SIZE);
+        super(player, BACKGROUND, session.chatPromptManager.lang().component("gui.identity.title", "id",
+                session.original.id()), SIZE, BACK_SLOT, session.chatPromptManager, onBack);
         this.session = session;
-        this.onBack = onBack;
-        this.lang = session.chatPromptManager.lang();
     }
 
     @Override
-    public void build() {
+    void draw() {
 
-        clear();
+        button(NAME_SLOT, Material.NAME_TAG, lang.component("gui.identity.name_label", "name", session.displayName),
+                lang.component("gui.identity.name_hint"));
 
-        for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
-        }
+        button(NAME_COLOR_SLOT, Material.WHITE_DYE, lang.component("gui.identity.color_label", "value",
+                session.nameColor != null ? session.nameColor : lang.raw("gui.identity.color_default")),
+                lang.component("gui.identity.color_hint1"), lang.component("gui.identity.color_hint2"));
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
-                .setName(lang.component("gui.identity.name_label", "name", session.displayName))
-                .setLore(lang.component("gui.identity.name_hint"))
-                .build());
+        button(CATEGORY_SLOT, Material.ARMOR_STAND, lang.component("gui.identity.category_label", "value",
+                session.category), lang.component("gui.common.click_next"));
 
-        setItem(NAME_COLOR_SLOT, new ItemBuilder(Material.WHITE_DYE)
-                .setName(lang.component("gui.identity.color_label", "value",
-                        session.nameColor != null ? session.nameColor : lang.raw("gui.identity.color_default")))
-                .setLore(lang.component("gui.identity.color_hint1"),
-                        lang.component("gui.identity.color_hint2"))
-                .build());
+        button(LEVEL_SLOT, Material.EXPERIENCE_BOTTLE, lang.component("gui.identity.level_label", "value",
+                session.level), lang.component("gui.common.click_plus1_10"),
+                lang.component("gui.common.click_minus1_10"));
 
-        setItem(CATEGORY_SLOT, new ItemBuilder(Material.ARMOR_STAND)
-                .setName(lang.component("gui.identity.category_label", "value", session.category))
-                .setLore(lang.component("gui.common.click_next"))
-                .build());
+        button(RARITY_SLOT, Material.NETHER_STAR, lang.component("gui.identity.rarity_label", "value",
+                session.rarityId), lang.component("gui.identity.rarity_hint"));
 
-        setItem(LEVEL_SLOT, new ItemBuilder(Material.EXPERIENCE_BOTTLE)
-                .setName(lang.component("gui.identity.level_label", "value", session.level))
-                .setLore(lang.component("gui.common.click_plus1_10"),
-                        lang.component("gui.common.click_minus1_10"))
-                .build());
+        button(DESCRIPTION_SLOT, Material.BOOK, lang.component("gui.identity.description_label"),
+                session.description.isBlank() ? lang.component("gui.identity.description_empty")
+                        : Component.text(session.description, NamedTextColor.GRAY),
+                lang.component("gui.common.click_write_shift_remove"));
 
-        setItem(RARITY_SLOT, new ItemBuilder(Material.NETHER_STAR)
-                .setName(lang.component("gui.identity.rarity_label", "value", session.rarityId))
-                .setLore(lang.component("gui.identity.rarity_hint"))
-                .build());
+        drawStrip(tags, session.tags.size(), i -> item(Material.PAPER,
+                Component.text(session.tags.get(i), NamedTextColor.AQUA),
+                lang.component("gui.common.shift_remove_dark")));
 
-        setItem(DESCRIPTION_SLOT, new ItemBuilder(Material.BOOK)
-                .setName(lang.component("gui.identity.description_label"))
-                .setLore(session.description.isBlank()
-                        ? lang.component("gui.identity.description_empty")
-                        : Component.text(session.description, NamedTextColor.GRAY))
-                .build());
-
-        for (int i = 0; i < session.tags.size() && i < 8; i++) {
-            setItem(TAGS_START_SLOT + i, new ItemBuilder(Material.PAPER)
-                    .setName(Component.text(session.tags.get(i), NamedTextColor.AQUA))
-                    .setLore(lang.component("gui.common.shift_remove_dark"))
-                    .build());
-        }
-
-        setItem(ADD_TAG_SLOT, new ItemBuilder(Material.EMERALD)
-                .setName(lang.component("gui.identity.add_tag"))
-                .build());
-
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back_button")));
+        button(ADD_TAG_SLOT, Material.EMERALD, lang.component("gui.identity.add_tag"));
     }
 
     @Override
-    public void handleClick(InventoryClickEvent event) {
-
-        event.setCancelled(true);
-        int slot = event.getSlot();
+    void click(InventoryClickEvent event, int slot) {
 
         if (slot == NAME_SLOT) {
-            session.chatPromptManager.promptKey(player, "gui.common.prompt_new_name", value -> {
-                session.displayName = value;
+            ask("gui.common.prompt_new_name", ChatFormats::text, value -> session.displayName = value);
+        } else if (slot == NAME_COLOR_SLOT) {
+            askOrClear(event, "gui.identity.prompt_color", ChatFormats.orNull(ChatFormats::color), value -> {
+                session.nameColor = value;
                 build();
             });
-            return;
-        }
-
-        if (slot == NAME_COLOR_SLOT) {
-            if (event.isShiftClick()) {
-                session.nameColor = null;
-                build();
-                return;
-            }
-            session.chatPromptManager.promptKey(player, "gui.identity.prompt_color", value -> {
-                session.nameColor = value.trim();
-                build();
-            });
-            return;
-        }
-
-        if (slot == CATEGORY_SLOT) {
+        } else if (slot == CATEGORY_SLOT) {
             MobCategory[] values = MobCategory.values();
             session.category = values[(session.category.ordinal() + 1) % values.length];
             build();
-            return;
-        }
-
-        if (slot == LEVEL_SLOT) {
-            session.level = Math.max(1, session.level + (int) delta(event.getClick()));
+        } else if (slot == LEVEL_SLOT) {
+            session.level = Math.max(1, session.level + (int) delta(event.getClick(), 1, 10));
             build();
-            return;
-        }
-
-        if (slot == RARITY_SLOT) {
-            session.chatPromptManager.promptKey(player, "gui.identity.prompt_rarity", value -> {
-                session.rarityId = value.trim().toLowerCase();
-                build();
-            });
-            return;
-        }
-
-        if (slot == DESCRIPTION_SLOT) {
-            session.chatPromptManager.promptKey(player, "gui.identity.prompt_description", value -> {
+        } else if (slot == RARITY_SLOT) {
+            ask("gui.identity.prompt_rarity", line -> ChatFormats.text(line).toLowerCase(Locale.ROOT),
+                    value -> session.rarityId = value);
+        } else if (slot == DESCRIPTION_SLOT) {
+            askOrClear(event, "gui.identity.prompt_description", String::trim, value -> {
                 session.description = value;
                 build();
             });
-            return;
-        }
-
-        if (slot >= TAGS_START_SLOT && slot < TAGS_START_SLOT + Math.min(session.tags.size(), 8)) {
-            if (event.isShiftClick()) {
-                session.tags.remove(slot - TAGS_START_SLOT);
-                build();
-            }
-            return;
-        }
-
-        if (slot == ADD_TAG_SLOT) {
-            session.chatPromptManager.promptKey(player, "gui.identity.prompt_tag", value -> {
+        } else if (slot == ADD_TAG_SLOT) {
+            ask("gui.identity.prompt_tag", ChatFormats::text, value -> {
                 List<String> updated = new ArrayList<>(session.tags);
-                updated.add(value.trim());
+                updated.add(value);
                 session.tags = updated;
-                build();
             });
-            return;
+        } else {
+            clickStrip(event, tags, session.tags.size(), index -> session.tags.remove(index));
         }
-
-        if (slot == BACK_SLOT) {
-            onBack.run();
-        }
-    }
-
-    private double delta(ClickType click) {
-        return switch (click) {
-            case LEFT -> 1;
-            case SHIFT_LEFT -> 10;
-            case RIGHT -> -1;
-            case SHIFT_RIGHT -> -10;
-            default -> 0;
-        };
     }
 
 }

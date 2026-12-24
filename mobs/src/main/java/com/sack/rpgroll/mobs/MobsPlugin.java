@@ -126,9 +126,8 @@ public class MobsPlugin extends JavaPlugin {
 
         langManager = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         langManager.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.mobs.gui.MobMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
-        com.sack.rpgroll.mobs.gui.MobMenus.registerAltars(getConfig().getString("menus.altars-pack", "auto"),
+        String menus = getConfig().getString("menus.pack", "auto");
+        com.sack.rpgroll.mobs.gui.MobMenus.register(menus, getConfig().getString("menus.altars-pack", menus),
                 ModuleAssetSync.registerEmbeddedPack(this));
 
         // Lo que traiga el jar a cada carpeta de contenido; models/ ya se copió en onLoad.
@@ -159,7 +158,7 @@ public class MobsPlugin extends JavaPlugin {
 
         new ModuleAssetSync(this, "mobs").syncAll();
 
-        chatPromptManager = new ChatPromptManager(this, langManager);
+        chatPromptManager = new com.sack.rpgroll.mobs.gui.MenuPrompts(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
 
         MobCombatListener combatListener = new MobCombatListener(engine, instanceService, mobManager, this);

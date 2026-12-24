@@ -55,7 +55,7 @@ class PartsParserTest {
     void theWriterKeepsThem(@TempDir Path folder) throws Exception {
         MobDefinition before = parse(BOTH);
         File file = folder.resolve("serpent.yml").toFile();
-        new MobDefinitionWriter().save(before, file);
+        new MobDefinitionWriter().save(before, file, "es");
         assertEquals(before.parts(), new MobParser().parse(YamlConfiguration.loadConfiguration(file)).parts());
     }
 

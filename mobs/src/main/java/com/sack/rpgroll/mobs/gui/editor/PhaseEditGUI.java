@@ -1,21 +1,21 @@
 package com.sack.rpgroll.mobs.gui.editor;
 
-import com.sack.rpgroll.common.lang.LangManager;
-
-import com.sack.rpgroll.gui.InventoryGUI;
-import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.mobs.core.MobPhase;
 import com.sack.rpgroll.mobs.core.MobSkill;
+import com.sack.rpgroll.mobs.gui.ChatFormats;
+import com.sack.rpgroll.mobs.gui.Strip;
+
+import net.kyori.adventure.bossbar.BossBar;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -23,37 +23,33 @@ import java.util.Map;
  * definidas en {@code session.skills} — una fase no crea skills nuevas,
  * las suma a las que el mob ya tiene (filosofía "aditiva" de fases).
  */
-public class PhaseEditGUI extends InventoryGUI {
+public class PhaseEditGUI extends EditorMenu {
 
-    private static final int SIZE = 45;
+    static final String BACKGROUND = "fase";
+    static final int SIZE = 45;
 
-    private static final int ID_SLOT = 9;
-    private static final int THRESHOLD_SLOT = 10;
-    private static final int BOSSBAR_COLOR_SLOT = 11;
-    private static final int BOSSBAR_TITLE_SLOT = 12;
-    private static final int DIALOGUE_SLOT = 13;
-    private static final int PARTICLE_SLOT = 14;
+    static final int ID_SLOT = 9;
+    static final int THRESHOLD_SLOT = 10;
+    static final int BOSSBAR_COLOR_SLOT = 11;
+    static final int BOSSBAR_TITLE_SLOT = 12;
+    static final int DIALOGUE_SLOT = 13;
+    static final int PARTICLE_SLOT = 14;
 
-    private static final int MULTIPLIERS_START_SLOT = 18;
-    private static final int ADD_MULTIPLIER_SLOT = 26;
+    static final int ADD_MULTIPLIER_SLOT = 26;
+    static final int ADD_SKILL_SLOT = 35;
 
-    private static final int SKILLS_START_SLOT = 27;
-    private static final int ADD_SKILL_SLOT = 35;
-
-    private static final int BACK_SLOT = 44;
+    static final int BACK_SLOT = 44;
 
     private final MobEditorSession session;
     private final int index;
-    private final Runnable onBack;
-    private final LangManager lang;
+    private final Strip multipliers = new Strip(18, 8);
+    private final Strip skills = new Strip(27, 8);
 
     public PhaseEditGUI(Player player, MobEditorSession session, int index, Runnable onBack) {
-        super(player, session.chatPromptManager.lang().component("gui.phase_edit.title", "id",
-                session.phases.get(index).id()), SIZE);
+        super(player, BACKGROUND, session.chatPromptManager.lang().component("gui.phase_edit.title", "id",
+                session.phases.get(index).id()), SIZE, BACK_SLOT, session.chatPromptManager, onBack);
         this.session = session;
         this.index = index;
-        this.onBack = onBack;
-        this.lang = session.chatPromptManager.lang();
     }
 
     private MobPhase phase() {
@@ -64,253 +60,109 @@ public class PhaseEditGUI extends InventoryGUI {
         List<MobPhase> list = new ArrayList<>(session.phases);
         list.set(index, updated);
         session.phases = list;
+        build();
+    }
+
+    private List<String> stats() {
+        return phase().statMultipliers().keySet().stream().sorted().toList();
     }
 
     @Override
-    public void build() {
-
-        clear();
-
-        for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
-        }
+    void draw() {
 
         MobPhase phase = phase();
 
-        setItem(ID_SLOT, new ItemBuilder(Material.PAPER)
-                .setName(lang.component("gui.common.id_label", "id", phase.id()))
-                .setLore(lang.component("gui.common.click_new_value"))
-                .build());
+        button(ID_SLOT, Material.PAPER, lang.component("gui.common.id_label", "id", phase.id()),
+                lang.component("gui.common.click_new_value"));
 
-        setItem(THRESHOLD_SLOT, new ItemBuilder(Material.NETHER_STAR)
-                .setName(lang.component("gui.phase_edit.threshold_label", "value", phase.healthThresholdPercent()))
-                .setLore(lang.component("gui.common.click_plus5_25"),
-                        lang.component("gui.common.click_minus5_25"))
-                .build());
+        button(THRESHOLD_SLOT, Material.NETHER_STAR, lang.component("gui.phase_edit.threshold_label", "value",
+                number(phase.healthThresholdPercent())), lang.component("gui.common.click_plus5_25"),
+                lang.component("gui.common.click_minus5_25"));
 
-        setItem(BOSSBAR_COLOR_SLOT, new ItemBuilder(Material.DRAGON_HEAD)
-                .setName(lang.component("gui.phase_edit.bossbar_color_label", "value",
-                        phase.bossBarColor() != null ? phase.bossBarColor() : lang.raw("gui.phase_edit.no_change")))
-                .setLore(lang.component("gui.common.click_write_shift_remove"))
-                .build());
+        optional(BOSSBAR_COLOR_SLOT, Material.DRAGON_HEAD, "bossbar_color", phase.bossBarColor(),
+                "gui.phase_edit.no_change");
+        optional(BOSSBAR_TITLE_SLOT, Material.NAME_TAG, "bossbar_title", phase.bossBarTitle(),
+                "gui.phase_edit.no_change");
+        optional(DIALOGUE_SLOT, Material.WRITABLE_BOOK, "dialogue", phase.dialogueLine(), "gui.common.none_label");
+        optional(PARTICLE_SLOT, Material.BLAZE_POWDER, "particle", phase.particleEffect(),
+                "gui.phase_edit.none_feminine");
 
-        setItem(BOSSBAR_TITLE_SLOT, new ItemBuilder(Material.NAME_TAG)
-                .setName(lang.component("gui.phase_edit.bossbar_title_label", "value",
-                        phase.bossBarTitle() != null ? phase.bossBarTitle() : lang.raw("gui.phase_edit.no_change")))
-                .setLore(lang.component("gui.common.click_write_shift_remove"))
-                .build());
+        List<String> stats = stats();
+        drawStrip(multipliers, stats.size(), i -> item(Material.REDSTONE,
+                lang.component("gui.phase_edit.multiplier_label", "stat", stats.get(i), "value",
+                        number(phase.statMultipliers().get(stats.get(i)))),
+                lang.component("gui.common.shift_remove_dark")));
 
-        setItem(DIALOGUE_SLOT, new ItemBuilder(Material.WRITABLE_BOOK)
-                .setName(lang.component("gui.phase_edit.dialogue_label", "value",
-                        phase.dialogueLine() != null ? phase.dialogueLine() : lang.raw("gui.common.none_label")))
-                .setLore(lang.component("gui.common.click_write_shift_remove"))
-                .build());
+        button(ADD_MULTIPLIER_SLOT, Material.EMERALD, lang.component("gui.phase_edit.add_multiplier"),
+                lang.component("gui.phase_edit.add_multiplier_hint"));
 
-        setItem(PARTICLE_SLOT, new ItemBuilder(Material.BLAZE_POWDER)
-                .setName(lang.component("gui.phase_edit.particle_label", "value",
-                        phase.particleEffect() != null ? phase.particleEffect()
-                                : lang.raw("gui.phase_edit.none_feminine")))
-                .setLore(lang.component("gui.phase_edit.particle_hint"),
-                        lang.component("gui.common.shift_remove_hint"))
-                .build());
+        drawStrip(skills, phase.skills().size(), i -> item(Material.BLAZE_ROD,
+                Component.text(phase.skills().get(i).id(), NamedTextColor.YELLOW),
+                lang.component("gui.common.shift_remove_dark")));
 
-        int i = 0;
-        for (var entry : phase.statMultipliers().entrySet()) {
-            if (i >= 8) {
-                break;
-            }
-            setItem(MULTIPLIERS_START_SLOT + i, new ItemBuilder(Material.REDSTONE)
-                    .setName(lang.component("gui.phase_edit.multiplier_label", "stat", entry.getKey(), "value",
-                            entry.getValue()))
-                    .setLore(lang.component("gui.common.shift_remove_dark"))
-                    .build());
-            i++;
-        }
+        button(ADD_SKILL_SLOT, Material.EMERALD, lang.component("gui.phase_edit.add_skill"),
+                lang.component("gui.phase_edit.add_skill_hint"));
+    }
 
-        setItem(ADD_MULTIPLIER_SLOT, new ItemBuilder(Material.EMERALD)
-                .setName(lang.component("gui.phase_edit.add_multiplier"))
-                .setLore(lang.component("gui.phase_edit.add_multiplier_hint"))
-                .build());
-
-        for (int s = 0; s < phase.skills().size() && s < 8; s++) {
-            setItem(SKILLS_START_SLOT + s, new ItemBuilder(Material.BLAZE_ROD)
-                    .setName(net.kyori.adventure.text.Component.text(phase.skills().get(s).id(),
-                            net.kyori.adventure.text.format.NamedTextColor.YELLOW))
-                    .setLore(lang.component("gui.common.shift_remove_dark"))
-                    .build());
-        }
-
-        setItem(ADD_SKILL_SLOT, new ItemBuilder(Material.EMERALD)
-                .setName(lang.component("gui.phase_edit.add_skill"))
-                .setLore(lang.component("gui.phase_edit.add_skill_hint"))
-                .build());
-
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back_button")));
+    private void optional(int slot, Material material, String label, String value, String none) {
+        button(slot, material, lang.component("gui.phase_edit." + label + "_label", "value",
+                value != null ? value : lang.raw(none)), lang.component("gui.common.click_write_shift_remove"));
     }
 
     @Override
-    public void handleClick(InventoryClickEvent event) {
+    void click(InventoryClickEvent event, int slot) {
 
-        event.setCancelled(true);
-        int slot = event.getSlot();
+        MobPhase phase = phase();
 
         if (slot == ID_SLOT) {
-            session.chatPromptManager.promptKey(player, "gui.common.prompt_new_id_generic", value -> {
-                replace(withId(phase(), value.trim().toLowerCase().replace(' ', '_')));
-                build();
+            ask("gui.common.prompt_new_id_generic", ChatFormats::id, id -> session.renamePhase(index, id));
+        } else if (slot == THRESHOLD_SLOT) {
+            replace(withThreshold(phase, Math.clamp(ChatFormats.step(phase.healthThresholdPercent(),
+                    delta(event.getClick(), 5, 25)), 0, 100)));
+        } else if (slot == BOSSBAR_COLOR_SLOT) {
+            askOrClear(event, "gui.phase_edit.prompt_bossbar_color",
+                    ChatFormats.orNull(ChatFormats.nameOf(BossBar.Color.class)),
+                    color -> replace(withBossBarColor(phase, color)));
+        } else if (slot == BOSSBAR_TITLE_SLOT) {
+            askOrClear(event, "gui.bossbar.prompt_title", ChatFormats.orNull(ChatFormats::text),
+                    title -> replace(withBossBarTitle(phase, title)));
+        } else if (slot == DIALOGUE_SLOT) {
+            askOrClear(event, "gui.phase_edit.prompt_dialogue", ChatFormats.orNull(ChatFormats::text),
+                    line -> replace(withDialogue(phase, line)));
+        } else if (slot == PARTICLE_SLOT) {
+            askOrClear(event, "gui.phase_edit.prompt_particle", ChatFormats.orNull(ChatFormats::particle),
+                    particle -> replace(withParticle(phase, particle)));
+        } else if (slot == ADD_MULTIPLIER_SLOT) {
+            ask("gui.phase_edit.prompt_add_multiplier", ChatFormats::amount, stat -> {
+                Map<String, Double> updated = new LinkedHashMap<>(phase.statMultipliers());
+                updated.put(stat.getKey(), stat.getValue());
+                replace(withMultipliers(phase, updated));
             });
-            return;
-        }
-
-        if (slot == THRESHOLD_SLOT) {
-            double updated = Math.max(0, Math.min(100, phase().healthThresholdPercent() + delta(event.getClick())));
-            replace(withThreshold(phase(), updated));
-            build();
-            return;
-        }
-
-        if (slot == BOSSBAR_COLOR_SLOT) {
-            if (event.isShiftClick()) {
-                replace(withBossBarColor(phase(), null));
-                build();
-                return;
-            }
-            session.chatPromptManager.promptKey(player, "gui.phase_edit.prompt_bossbar_color", value -> {
-                replace(withBossBarColor(phase(), value.trim().toUpperCase(Locale.ROOT)));
-                build();
+        } else if (slot == ADD_SKILL_SLOT) {
+            ask("gui.phase_edit.prompt_add_skill", this::skill, skill -> {
+                List<MobSkill> updated = new ArrayList<>(phase.skills());
+                updated.add(skill);
+                replace(withSkills(phase, updated));
             });
-            return;
-        }
-
-        if (slot == BOSSBAR_TITLE_SLOT) {
-            if (event.isShiftClick()) {
-                replace(withBossBarTitle(phase(), null));
-                build();
-                return;
+        } else {
+            List<String> stats = stats();
+            if (!clickStrip(event, multipliers, stats.size(), i -> {
+                Map<String, Double> updated = new LinkedHashMap<>(phase.statMultipliers());
+                updated.remove(stats.get(i));
+                replace(withMultipliers(phase, updated));
+            })) {
+                clickStrip(event, skills, phase.skills().size(), i -> {
+                    List<MobSkill> updated = new ArrayList<>(phase.skills());
+                    updated.remove(i);
+                    replace(withSkills(phase, updated));
+                });
             }
-            session.chatPromptManager.promptKey(player, "gui.bossbar.prompt_title", value -> {
-                replace(withBossBarTitle(phase(), value));
-                build();
-            });
-            return;
-        }
-
-        if (slot == DIALOGUE_SLOT) {
-            if (event.isShiftClick()) {
-                replace(withDialogue(phase(), null));
-                build();
-                return;
-            }
-            session.chatPromptManager.promptKey(player, "gui.phase_edit.prompt_dialogue", value -> {
-                replace(withDialogue(phase(), value));
-                build();
-            });
-            return;
-        }
-
-        if (slot == PARTICLE_SLOT) {
-            if (event.isShiftClick()) {
-                replace(withParticle(phase(), null));
-                build();
-                return;
-            }
-            session.chatPromptManager.promptKey(player, "gui.phase_edit.prompt_particle", value -> {
-                replace(withParticle(phase(), value.trim().toUpperCase(Locale.ROOT)));
-                build();
-            });
-            return;
-        }
-
-        if (slot >= MULTIPLIERS_START_SLOT && slot < MULTIPLIERS_START_SLOT + Math.min(8,
-                phase().statMultipliers().size())) {
-            if (event.isShiftClick()) {
-                List<String> keys = new ArrayList<>(phase().statMultipliers().keySet());
-                Map<String, Double> updated = new LinkedHashMap<>(phase().statMultipliers());
-                updated.remove(keys.get(slot - MULTIPLIERS_START_SLOT));
-                replace(withMultipliers(phase(), updated));
-                build();
-            }
-            return;
-        }
-
-        if (slot == ADD_MULTIPLIER_SLOT) {
-            promptAddMultiplier();
-            return;
-        }
-
-        if (slot >= SKILLS_START_SLOT && slot < SKILLS_START_SLOT + Math.min(8, phase().skills().size())) {
-            if (event.isShiftClick()) {
-                List<MobSkill> updated = new ArrayList<>(phase().skills());
-                updated.remove(slot - SKILLS_START_SLOT);
-                replace(withSkills(phase(), updated));
-                build();
-            }
-            return;
-        }
-
-        if (slot == ADD_SKILL_SLOT) {
-            promptAddSkill();
-            return;
-        }
-
-        if (slot == BACK_SLOT) {
-            onBack.run();
         }
     }
 
-    private void promptAddMultiplier() {
-        session.chatPromptManager.promptKey(player, "gui.phase_edit.prompt_add_multiplier", value -> {
-
-            String[] parts = value.trim().split("\\s+");
-
-            if (parts.length != 2) {
-                lang.send(player, "gui.common.invalid_format");
-                return;
-            }
-
-            try {
-                Map<String, Double> updated = new LinkedHashMap<>(phase().statMultipliers());
-                updated.put(parts[0].toLowerCase(Locale.ROOT), Double.parseDouble(parts[1]));
-                replace(withMultipliers(phase(), updated));
-            } catch (NumberFormatException e) {
-                lang.send(player, "gui.common.invalid_number");
-                return;
-            }
-
-            build();
-        });
-    }
-
-    private void promptAddSkill() {
-        session.chatPromptManager.promptKey(player, "gui.phase_edit.prompt_add_skill", value -> {
-
-            String skillId = value.trim().toLowerCase();
-
-            MobSkill match = session.skills.stream()
-                    .filter(skill -> skill.id().equalsIgnoreCase(skillId))
-                    .findFirst().orElse(null);
-
-            if (match == null) {
-                lang.send(player, "gui.phase_edit.skill_not_found");
-                return;
-            }
-
-            List<MobSkill> updated = new ArrayList<>(phase().skills());
-            updated.add(match);
-            replace(withSkills(phase(), updated));
-
-            build();
-        });
-    }
-
-    private double delta(ClickType click) {
-        return switch (click) {
-            case LEFT -> 5;
-            case SHIFT_LEFT -> 25;
-            case RIGHT -> -5;
-            case SHIFT_RIGHT -> -25;
-            default -> 0;
-        };
+    private MobSkill skill(String line) {
+        return session.skills.stream().filter(skill -> skill.id().equalsIgnoreCase(line.trim())).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(line));
     }
 
     public static MobPhase withId(MobPhase phase, String id) {

@@ -22,18 +22,18 @@ public final class BestiaryGUI extends PaginatedGUI {
 
     public static final String BACKGROUND = "bestiario";
 
-    private static final int SIZE = 54;
-    private static final int CONTENT = 45;
-    private static final int PREVIOUS = 45;
-    private static final int SUMMARY = 49;
-    private static final int NEXT = 53;
+    static final int SIZE = 54;
+    static final int CONTENT = 45;
+    static final int PREVIOUS = 45;
+    static final int SUMMARY = 49;
+    static final int NEXT = 53;
 
     private final Bestiary bestiary;
     private final LangManager lang;
     private final List<Bestiary.Species> species;
 
     public BestiaryGUI(Player player, Bestiary bestiary, LangManager lang) {
-        super(player, MobMenus.skin().title(BACKGROUND, lang.component("bestiary.title")), SIZE, CONTENT);
+        super(player, MobMenus.title(BACKGROUND, lang.component("bestiary.title")), SIZE, CONTENT);
         this.bestiary = bestiary;
         this.lang = lang;
         this.species = bestiary.species();
@@ -105,13 +105,13 @@ public final class BestiaryGUI extends PaginatedGUI {
                     "amount", best));
         }
         lore.add(lang.component("bestiary.summary_hint"));
-        setItem(SUMMARY, item(Material.WRITABLE_BOOK, lang.component("bestiary.summary_title"), lore));
+        setItem(SUMMARY, MobMenus.button(item(Material.WRITABLE_BOOK, lang.component("bestiary.summary_title"), lore)));
         if (hasPreviousPage()) {
-            setItem(PREVIOUS, item(Material.ARROW, lang.component("bestiary.previous"), List.of()));
+            setItem(PREVIOUS, MobMenus.drawn(item(Material.ARROW, lang.component("bestiary.previous"), List.of()), "previous"));
         }
         if (hasNextPage()) {
-            setItem(NEXT, item(Material.ARROW, lang.component("bestiary.next", "page", page + 2, "pages", maxPage() + 1),
-                    List.of()));
+            setItem(NEXT, MobMenus.drawn(item(Material.ARROW, lang.component("bestiary.next", "page", page + 2, "pages",
+                    maxPage() + 1), List.of()), "next"));
         }
     }
 

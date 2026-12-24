@@ -45,8 +45,8 @@ public class MobManager extends ContentManager<MobDefinition> {
 
     @Override
     public Optional<MobDefinition> get(String id) {
-        Optional<MobDefinition> fromApi = Optional.ofNullable(apiMobs.get(id));
-        return fromApi.isPresent() ? fromApi : super.get(id);
+        // El archivo manda, como en getAll(): es lo que ve y edita el dueño.
+        return super.get(id).or(() -> Optional.ofNullable(apiMobs.get(id)));
     }
 
     @Override

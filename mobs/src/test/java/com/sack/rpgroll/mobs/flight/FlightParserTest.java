@@ -51,7 +51,7 @@ class FlightParserTest {
     void theWriterKeepsIt(@TempDir Path folder) throws Exception {
         MobDefinition before = parse("flight: {height: 9.5, air: 8s, stunned: 2500ms}\n");
         File file = folder.resolve("dragon.yml").toFile();
-        new MobDefinitionWriter().save(before, file);
+        new MobDefinitionWriter().save(before, file, "es");
         assertEquals(before.flight(), new MobParser().parse(YamlConfiguration.loadConfiguration(file)).flight());
     }
 

@@ -150,7 +150,13 @@ public class MobParser implements ContentParser<MobDefinition> {
 
         if (equipmentSection != null) {
             for (String slot : equipmentSection.getKeys(false)) {
-                equipment.put(slot.toUpperCase(Locale.ROOT), equipmentSection.getString(slot));
+                // Un solo nombre por casilla: el editor no veía MAIN_HAND y, al cambiarla, dejaba las dos.
+                String key = switch (slot.toUpperCase(Locale.ROOT)) {
+                    case "MAIN_HAND" -> "HAND";
+                    case "OFF_HAND" -> "OFFHAND";
+                    default -> slot.toUpperCase(Locale.ROOT);
+                };
+                equipment.put(key, equipmentSection.getString(slot));
             }
         }
 

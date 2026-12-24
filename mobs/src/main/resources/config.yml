@@ -103,12 +103,11 @@ random-size:
     experience: 1.0
     loot: 0.5
 
-# Menús dibujados del paquete de recursos (fondos y botones).
-# Vacío = menús de cofre normales. En Sackito: "sackito:menus".
+# Menús dibujados (fondos y botones), que van en el jar.
 menus:
-  pack: ""
-  # Fondo de /altares, que va en el jar: auto lo usa si está SackResourcePack (aplica con /srp publish); "" lo apaga.
-  altars-pack: auto
+  # auto = los usa si está SackResourcePack (aplica con /srp publish) | "" = menús de cofre normales |
+  # "namespace:carpeta" = los de otro paquete de recursos
+  pack: auto
 
 # Vanilla Overhaul: variantes regionales de las criaturas vanilla.
 # Viven en variants/, behaviors/, loot-tables/ y spawn-rules/ de esta carpeta; los tipos que

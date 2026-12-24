@@ -8,6 +8,7 @@ import com.sack.rpgroll.mobs.core.MobManager;
 import com.sack.rpgroll.mobs.engine.ActiveMobState;
 import com.sack.rpgroll.mobs.engine.MobEngine;
 import com.sack.rpgroll.gui.ChatPromptManager;
+import com.sack.rpgroll.mobs.gui.ChatFormats;
 import com.sack.rpgroll.mobs.gui.MobBrowserGUI;
 import com.sack.rpgroll.mobs.gui.editor.MobEditorHubGUI;
 import com.sack.rpgroll.mobs.gui.editor.MobEditorSession;
@@ -164,21 +165,23 @@ public class MobAdminCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        String id = args[1].toLowerCase(Locale.ROOT);
+        String id;
+        String baseEntityType;
+        try {
+            id = ChatFormats.id(args[1]);
+            baseEntityType = args.length >= 3 ? ChatFormats.entity(args[2]) : "ZOMBIE";
+        } catch (IllegalArgumentException e) {
+            lang.send(sender, "gui.common.not_valid", "value", e.getMessage());
+            return;
+        }
 
         if (mobManager.exists(id)) {
             lang.send(sender, "command.id_exists");
             return;
         }
 
-        String baseEntityType = args.length >= 3 ? args[2].toUpperCase(Locale.ROOT) : "ZOMBIE";
-
-        com.sack.rpgroll.mobs.core.MobDefinition definition = new com.sack.rpgroll.mobs.core.MobDefinition(id, null,
-                id, null, 1, null, null, null, com.sack.rpgroll.mobs.core.MobModel.defaults(baseEntityType), null,
-                null, null, null, null, null, null, null, null, null, null, null);
-
-        MobEditorSession session = new MobEditorSession(definition, mobManager, statRegistry, chatPromptManager,
-                plugin);
+        MobEditorSession session = new MobEditorSession(MobDefinition.fresh(id, baseEntityType), mobManager,
+                statRegistry, chatPromptManager, plugin);
 
         lang.send(sender, "command.create_success", "id", id);
 

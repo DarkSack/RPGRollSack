@@ -57,7 +57,7 @@ class PhaseModelTest {
     @Test
     void theFilesKeepThem(@TempDir Path folder) throws Exception {
         File file = folder.resolve("dragon.yml").toFile();
-        new MobDefinitionWriter().save(dragon(), file);
+        new MobDefinitionWriter().save(dragon(), file, "es");
         List<MobPhase> phases = new MobParser().parse(YamlConfiguration.loadConfiguration(file)).phases();
         assertEquals("dragon_ice", phases.get(2).model());
         assertEquals(List.of("crystals"), phases.get(2).dropParts());

@@ -23,7 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ListenerSignaturesTest {
 
     private static final List<String> ALWAYS_THERE = List.of("java.", "org.bukkit.", "io.papermc.",
-            "com.destroystokyo.", "net.kyori.", "com.sack.rpgroll.mobs.", "com.sack.rpgroll.common.");
+            "com.destroystokyo.", "net.kyori.", "com.sack.rpgroll.mobs.", "com.sack.rpgroll.common.",
+            "com.sack.rpgroll.gui."); // las dos últimas, de la Lib, que es obligatoria
 
     @Test
     void listenersNameNoOptionalPlugin() throws Exception {

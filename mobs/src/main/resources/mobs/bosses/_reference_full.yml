@@ -13,7 +13,7 @@ base-entity-type: WITHER_SKELETON
 category: DUNGEON_BOSS
 
 display-name: "&4&lColoso de Referencia"
-name-color: "&4"
+name-color: dark_red # o #RRGGBB
 level: 50
 rarity: MYTHIC # debe existir en rarities/ (mismo pool que Items)
 tags:
@@ -63,7 +63,7 @@ stats:
   health: 5000
   damage: 40
   armor: 30  # se le suma la de lo que lleve puesto en equipment, aunque el modelo la tape
-  speed: 0.25
+  speed: 25 # centésimas: 25 = 0.25, la de un zombi es 23
 
 resistances:
   fire: 100
@@ -83,14 +83,15 @@ weaknesses:
 ai:
   goals:
     - ATTACK_PLAYERS
-    - GUARD_AREA
+    - GUARD_REGION
   aggro-range: 32
   flee-health-percent: 10
   move-speed: 1.2
   patrol-points:
-    - "world,100,70,100"
-    - "world,120,70,100"
-    - "world,120,70,120"
+    # x,y,z en el mundo donde esté
+    - "100,70,100"
+    - "120,70,100"
+    - "120,70,120"
   guard-region: dungeon_boss_room # id de un MobRegion
 
 skills:

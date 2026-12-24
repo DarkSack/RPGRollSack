@@ -59,7 +59,7 @@ class MobDefinitionWriterTest {
 
     private MobDefinition saved(MobDefinition definition) throws Exception {
         File file = new File(folder, "boss.yml");
-        new MobDefinitionWriter().save(definition, file);
+        new MobDefinitionWriter().save(definition, file, "es");
         return parse(YamlConfiguration.loadConfiguration(file));
     }
 

@@ -6,6 +6,7 @@ import com.sack.rpgroll.mobs.attack.AttackParser;
 import com.sack.rpgroll.mobs.flight.FlightDefinition;
 import com.sack.rpgroll.mobs.parts.PartsParser;
 
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -18,7 +19,8 @@ import java.util.Map;
 /** Serializa un {@link MobDefinition} completo de vuelta a YAML — inverso de {@link MobParser}. */
 public class MobDefinitionWriter {
 
-    public void save(MobDefinition definition, File file) throws IOException {
+    /** Guarda en {@code file} sin perder sus traducciones; {@code locale} es el idioma del servidor. */
+    public void save(MobDefinition definition, File file, String locale) throws IOException {
 
         YamlConfiguration config = new YamlConfiguration();
 
@@ -62,7 +64,28 @@ public class MobDefinitionWriter {
             parent.mkdirs();
         }
 
+        keepTranslations(config, YamlConfiguration.loadConfiguration(file), locale);
         YamlSaver.save(config, file);
+    }
+
+    // shortcut: como ContentLoader.save de la Lib, que da por hecho que el archivo cuelga de <datos>/<tipo>/; cuando
+    // la Lib admita subcarpetas (mobs/<categoría>/), usar aquel.
+    private static void keepTranslations(YamlConfiguration fresh, YamlConfiguration old, String locale) {
+        ConfigurationSection translations = old.getConfigurationSection("translations");
+        if (translations == null) {
+            return;
+        }
+        for (String path : translations.getKeys(true)) {
+            if (translations.isConfigurationSection(path)) {
+                continue;
+            }
+            fresh.set("translations." + path, translations.get(path));
+            if (path.startsWith(locale + ".")) {
+                String field = path.substring(locale.length() + 1);
+                fresh.set("translations." + path, fresh.get(field));
+                fresh.set(field, old.get(field));
+            }
+        }
     }
 
     /** Segundos si son enteros; si no, milisegundos: {@code DurationParser} no lee decimales. */

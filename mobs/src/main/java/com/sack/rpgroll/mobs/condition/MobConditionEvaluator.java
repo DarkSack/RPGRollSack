@@ -29,6 +29,11 @@ public class MobConditionEvaluator {
         this.conditionRegistry = conditionRegistry;
     }
 
+    /** Si se entiende: una condición mal escrita no se cumple nunca. */
+    public static boolean isValid(String condition) {
+        return COMPARISON.matcher(condition.trim()).matches();
+    }
+
     public boolean evaluateAll(List<String> conditions, MobConditionContext context) {
 
         for (String condition : conditions) {

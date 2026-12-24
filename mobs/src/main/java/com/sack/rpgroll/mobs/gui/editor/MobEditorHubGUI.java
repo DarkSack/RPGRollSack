@@ -1,10 +1,10 @@
 package com.sack.rpgroll.mobs.gui.editor;
 
 import com.sack.rpgroll.common.lang.LangManager;
-import com.sack.rpgroll.util.ComponentUtils;
-
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
+import com.sack.rpgroll.mobs.gui.MobMenus;
+import com.sack.rpgroll.util.ComponentUtils;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -14,6 +14,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
+import java.io.IOException;
 import java.util.Locale;
 
 /**
@@ -25,33 +26,33 @@ import java.util.Locale;
  */
 public class MobEditorHubGUI extends InventoryGUI {
 
-    private static final int SIZE = 54;
-    private static final int PREVIEW_SLOT = 4;
+    static final String BACKGROUND = "criatura";
+    static final int SIZE = 54;
 
-    private static final int IDENTITY_SLOT = 10;
-    private static final int MODEL_SLOT = 11;
-    private static final int STATS_SLOT = 12;
-    private static final int RESIST_SLOT = 13;
-    private static final int AI_SLOT = 14;
-    private static final int SKILLS_SLOT = 15;
-    private static final int TRIGGERS_SLOT = 16;
+    static final int PREVIEW_SLOT = 4;
+    static final int IDENTITY_SLOT = 10;
+    static final int MODEL_SLOT = 11;
+    static final int STATS_SLOT = 12;
+    static final int RESIST_SLOT = 13;
+    static final int AI_SLOT = 14;
+    static final int SKILLS_SLOT = 15;
+    static final int TRIGGERS_SLOT = 16;
+    static final int PHASES_SLOT = 19;
+    static final int LOOT_SLOT = 20;
+    static final int BOSSBAR_SLOT = 21;
+    static final int DIALOGUES_SLOT = 22;
+    static final int SPAWN_RULES_SLOT = 23;
+    static final int CUSTOM_DATA_SLOT = 24;
 
-    private static final int PHASES_SLOT = 19;
-    private static final int LOOT_SLOT = 20;
-    private static final int BOSSBAR_SLOT = 21;
-    private static final int DIALOGUES_SLOT = 22;
-    private static final int SPAWN_RULES_SLOT = 23;
-    private static final int CUSTOM_DATA_SLOT = 24;
-
-    private static final int SAVE_SLOT = 48;
-    private static final int CANCEL_SLOT = 50;
+    static final int SAVE_SLOT = 48;
+    static final int CANCEL_SLOT = 50;
 
     private final MobEditorSession session;
     private final LangManager lang;
 
     public MobEditorHubGUI(Player player, MobEditorSession session) {
-        super(player, session.chatPromptManager.lang().component("gui.editor.hub_title", "id",
-                session.original.id()), SIZE);
+        super(player, MobMenus.title(BACKGROUND, session.chatPromptManager.lang().component("gui.editor.hub_title",
+                "id", session.original.id())), SIZE);
         this.session = session;
         this.lang = session.chatPromptManager.lang();
     }
@@ -60,68 +61,42 @@ public class MobEditorHubGUI extends InventoryGUI {
     public void build() {
 
         clear();
-
-        for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
-        }
+        fill(MobMenus.filler());
 
         setItem(PREVIEW_SLOT, previewIcon());
 
-        setItem(IDENTITY_SLOT, categoryButton(Material.NAME_TAG, "gui.editor.identity_name",
-                "gui.editor.identity_desc"));
-        setItem(MODEL_SLOT, categoryButton(Material.ARMOR_STAND, "gui.editor.model_name",
-                "gui.editor.model_desc"));
-        setItem(STATS_SLOT, categoryButton(Material.REDSTONE, "gui.editor.stats_name",
-                "gui.editor.stats_desc"));
-        setItem(RESIST_SLOT, categoryButton(Material.SHIELD, "gui.editor.resist_name",
-                "gui.editor.resist_desc"));
-        setItem(AI_SLOT, categoryButton(Material.COMPASS, "gui.editor.ai_name",
-                "gui.editor.ai_desc"));
-        setItem(SKILLS_SLOT, categoryButton(Material.BLAZE_POWDER, "gui.editor.skills_name",
-                "gui.editor.skills_desc"));
-        setItem(TRIGGERS_SLOT, categoryButton(Material.COMPARATOR, "gui.editor.triggers_name",
-                "gui.editor.triggers_desc"));
+        category(IDENTITY_SLOT, Material.NAME_TAG, "identity");
+        category(MODEL_SLOT, Material.ARMOR_STAND, "model");
+        category(STATS_SLOT, Material.REDSTONE, "stats");
+        category(RESIST_SLOT, Material.SHIELD, "resist");
+        category(AI_SLOT, Material.COMPASS, "ai");
+        category(SKILLS_SLOT, Material.BLAZE_POWDER, "skills");
+        category(TRIGGERS_SLOT, Material.COMPARATOR, "triggers");
+        category(PHASES_SLOT, Material.NETHER_STAR, "phases");
+        category(LOOT_SLOT, Material.CHEST, "loot");
+        category(BOSSBAR_SLOT, Material.DRAGON_HEAD, "bossbar");
+        category(DIALOGUES_SLOT, Material.WRITABLE_BOOK, "dialogues");
+        category(SPAWN_RULES_SLOT, Material.GRASS_BLOCK, "spawn_rules");
+        category(CUSTOM_DATA_SLOT, Material.NAME_TAG, "custom_data");
 
-        setItem(PHASES_SLOT, categoryButton(Material.NETHER_STAR, "gui.editor.phases_name",
-                "gui.editor.phases_desc"));
-        setItem(LOOT_SLOT, categoryButton(Material.CHEST, "gui.editor.loot_name",
-                "gui.editor.loot_desc"));
-        setItem(BOSSBAR_SLOT, categoryButton(Material.DRAGON_HEAD, "gui.editor.bossbar_name",
-                "gui.editor.bossbar_desc"));
-        setItem(DIALOGUES_SLOT, categoryButton(Material.WRITABLE_BOOK, "gui.editor.dialogues_name",
-                "gui.editor.dialogues_desc"));
-        setItem(SPAWN_RULES_SLOT, categoryButton(Material.GRASS_BLOCK, "gui.editor.spawn_rules_name",
-                "gui.editor.spawn_rules_desc"));
-        setItem(CUSTOM_DATA_SLOT, categoryButton(Material.NAME_TAG, "gui.editor.custom_data_name",
-                "gui.editor.custom_data_desc"));
-
-        setItem(SAVE_SLOT, ItemBuilder.createConfirmButton(lang.raw("gui.common.save_button")));
-        setItem(CANCEL_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.cancel_button")));
+        setItem(SAVE_SLOT, MobMenus.button(ItemBuilder.createConfirmButton(lang.raw("gui.common.save_button"))));
+        setItem(CANCEL_SLOT, MobMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.cancel_button"))));
     }
 
     private ItemStack previewIcon() {
 
-        Material egg;
-        try {
-            egg = Material.valueOf(session.model.baseEntityType().toUpperCase(Locale.ROOT) + "_SPAWN_EGG");
-        } catch (IllegalArgumentException e) {
-            egg = Material.ZOMBIE_HEAD;
-        }
+        Material egg = Material.getMaterial(session.model.baseEntityType().toUpperCase(Locale.ROOT) + "_SPAWN_EGG");
 
-        return new ItemBuilder(egg)
-                .setName(ComponentUtils.parse(session.displayName)
-                        .colorIfAbsent(NamedTextColor.WHITE))
-                .setLore(Component.text(session.original.id(), NamedTextColor.DARK_GRAY),
-                        lang.component("gui.browser.item_category_level", "category", session.category,
-                                "level", session.level))
-                .build();
+        return EditorMenu.item(egg == null ? Material.ZOMBIE_HEAD : egg,
+                ComponentUtils.parse(session.displayName).colorIfAbsent(NamedTextColor.WHITE),
+                Component.text(session.original.id(), NamedTextColor.DARK_GRAY),
+                lang.component("gui.browser.item_category_level", "category", session.category, "level",
+                        session.level));
     }
 
-    private ItemStack categoryButton(Material material, String nameKey, String descKey) {
-        return new ItemBuilder(material)
-                .setName(lang.component(nameKey))
-                .setLore(lang.component(descKey))
-                .build();
+    private void category(int slot, Material material, String name) {
+        setItem(slot, MobMenus.button(EditorMenu.item(material, lang.component("gui.editor." + name + "_name"),
+                lang.component("gui.editor." + name + "_desc"))));
     }
 
     @Override
@@ -158,12 +133,13 @@ public class MobEditorHubGUI extends InventoryGUI {
 
         try {
             session.save();
-            lang.send(player, "gui.editor.save_success");
-        } catch (java.io.IOException e) {
+        } catch (IOException e) {
+            // El menú sigue abierto: cerrarlo perdía lo editado.
             lang.send(player, "gui.editor.save_error", "error", e.getMessage());
+            return;
         }
 
-        markSelectionMade();
+        lang.send(player, "gui.editor.save_success");
         close();
     }
 
