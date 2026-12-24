@@ -11,3 +11,4 @@ commands:
       validate: {es: validar, pt: validar}
       reload: {es: recargar, pt: recarregar}
       admin: {es: administrar, pt: administrar}
+      resetnutrition: {es: reiniciarnutricion, pt: reiniciarnutricao}

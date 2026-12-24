@@ -254,7 +254,7 @@ command:
   no_permission: "&cVocê não tem permissão."
   player_only: "&cSó um jogador pode fazer isso."
   usage: "&7Uso: &f/rpgcooking [menu, recipes, recipe <id>, nutrition]"
-  usage_admin: "&7Uso: &f/rpgcooking [menu, recipes, recipe <id>, nutrition, give <id> (quantidade) (jogador), validate, reload, admin]"
+  usage_admin: "&7Uso: &f/rpgcooking [menu, recipes, recipe <id>, nutrition, give <id> (quantidade) (jogador), validate, reload, admin, resetnutrition <player>]"
   no_item: "&cNão há nenhum item \"{id}\"."
   unknown_item: "&cNão há nenhum item \"{id}\". &7Você quis dizer: &f{ideas}&7?"
   bad_amount: "&cA quantidade é um número de 1 a {max}."
@@ -262,6 +262,7 @@ command:
   given: "&a{amount} × {item} para {player}."
   kept: "&cHá arquivos que não podem ser lidos: o conteúdo anterior continua."
   reloaded: "&aCozinha recarregada: {items} itens e {recipes} receitas."
+  nutrition_reset: "&aNutrição de {player}, do zero."
 
 enum:
   Nutrient:

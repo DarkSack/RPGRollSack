@@ -31,7 +31,7 @@ import java.util.stream.Stream;
 public final class CookingCommand implements CommandExecutor, TabCompleter {
 
     private static final List<String> PLAYER = List.of("menu", "recipes", "recipe", "nutrition");
-    private static final List<String> ADMIN = List.of("give", "validate", "reload", "admin");
+    private static final List<String> ADMIN = List.of("give", "validate", "reload", "admin", "resetnutrition");
     private static final int MAX_GIVE = 2304;
     private static final int LISTED = 10;
 
@@ -60,6 +60,7 @@ public final class CookingCommand implements CommandExecutor, TabCompleter {
             case "nutrition" -> asPlayer(sender, p -> new NutritionMenu(p, s).open());
             case "admin" -> asPlayer(sender, p -> new AdminMenu(p, s).open());
             case "give" -> give(sender, args);
+            case "resetnutrition" -> reset(sender, args.length < 2 ? "?" : args[1]);
             case "validate" -> list(sender, s.content().problems());
             case "reload" -> {
                 List<Problem> problems = s.reload().get();
@@ -130,6 +131,16 @@ public final class CookingCommand implements CommandExecutor, TabCompleter {
         s.lang().send(sender, "command.given", "amount", amount, "item", item.name(s.language().get()), "player", target.getName());
     }
 
+    private void reset(CommandSender sender, String name) {
+        Player target = players.apply(name);
+        if (target == null) {
+            s.lang().send(sender, "command.no_player", "player", name);
+            return;
+        }
+        s.nutrition().get().reset(target);
+        s.lang().send(sender, "command.nutrition_reset", "player", target.getName());
+    }
+
     private void list(CommandSender sender, List<Problem> problems) {
         if (problems.isEmpty()) {
             s.lang().send(sender, "problems.none");
@@ -156,7 +167,7 @@ public final class CookingCommand implements CommandExecutor, TabCompleter {
                     .map(CookItem::id).sorted();
         } else if (args.length == 3 && sub.equals("give") && admin) {
             options = Stream.of("1", "16", "64");
-        } else if (args.length == 4 && sub.equals("give") && admin) {
+        } else if ((args.length == 4 && sub.equals("give") || args.length == 2 && sub.equals("resetnutrition")) && admin) {
             options = playerNames.get().stream();
         }
         return options.filter(o -> o.toLowerCase(Locale.ROOT).startsWith(typed)).toList();

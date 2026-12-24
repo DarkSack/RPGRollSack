@@ -42,8 +42,8 @@ class KitchenHolderTest {
         load(folder);
         before = holder.get();
 
-        // Tampoco se queda sin calor ni sin combustible por un despiste.
-        for (String table : new String[]{"stations/_heat.yml", "stations/_fuel.yml"}) {
+        // Tampoco se queda sin calor, sin combustible, sin nutrición ni sin efectos por un despiste.
+        for (String table : new String[]{"stations/_heat.yml", "stations/_fuel.yml", "nutrition.yml", "effects.yml"}) {
             Files.createDirectories(folder.resolve("stations"));
             Files.writeString(folder.resolve(table), "high: [\n");
             assertEquals(2, load(folder), table); // y que nadie usa la sal

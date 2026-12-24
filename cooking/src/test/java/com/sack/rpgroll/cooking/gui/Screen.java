@@ -74,6 +74,7 @@ public final class Screen {
         when(player.getPersistentDataContainer()).thenReturn(pdc);
         when(pdc.get(any(), any(org.bukkit.persistence.PersistentDataType.class))).thenAnswer(i -> saved.get(i.<org.bukkit.NamespacedKey>getArgument(0)));
         doAnswer(i -> saved.put(i.getArgument(0), i.getArgument(2))).when(pdc).set(any(), any(org.bukkit.persistence.PersistentDataType.class), any());
+        doAnswer(i -> saved.remove(i.<org.bukkit.NamespacedKey>getArgument(0))).when(pdc).remove(any());
         nutrition = new com.sack.rpgroll.cooking.nutrition.NutritionService(world.service::kitchen,
                 mock(com.sack.rpgroll.cooking.nutrition.NutritionService.Body.class), null, null, lang, () -> "es");
         nutrition.join(player);
