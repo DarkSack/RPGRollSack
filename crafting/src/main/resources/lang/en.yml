@@ -78,9 +78,10 @@ gui:
     delete: "Delete {noun}"
     id_lore: "id: {id}"
     prompt_ingredient: "Type {label}: TYPE VALUE AMOUNT [MIN-QUALITY]"
-    ingredient_format_hint: "Format: TYPE VALUE AMOUNT [MIN-QUALITY]"
-    ingredient_invalid_type: "Invalid type: {type}"
-    ingredient_invalid_amount: "Invalid amount: {value}"
+    not_valid: "&cNot valid: {value}"
+    clear_hint: "&8Right-click: clear"
+    prev_page: "&7Previous page"
+    next_page: "&7Next page"
 
   hub:
     title: "Crafting Studio"
@@ -136,7 +137,7 @@ gui:
     station_lore: "station: {station}"
     create_new: "Create new recipe"
     prompt_new_id: "Type the id of the new recipe:"
-    prompt_new_station_id: "Type the id of the station where it's processed:"
+    need_station_first: "Create a station first."
     field_station: "Station: {value}"
     field_processing_time: "Time (ticks): {value}"
     time_ticks_hint: "Click: +20 · Right-click: -20"
@@ -193,7 +194,6 @@ gui:
     value_none: "(none)"
     min_value_lore: "min-value: {value}"
     prompt_add: "Type: TYPE [value] [min-value]"
-    invalid_type: "Invalid type: {type}"
 
   vanilla_recipe:
     browser_title: "Registered vanilla recipes"
@@ -205,6 +205,8 @@ gui:
     already_exists: "A vanilla recipe with that id already exists."
     field_type: "Type: {value}"
     click_cycle_hint: "Click to cycle"
+    registered: "&aIn the game"
+    not_registered: "&cNot in the game: check the shape, the key, the ingredients or the base"
     field_shape: "Shape: {value}"
     shape_only_hint: "CRAFTING_TABLE_SHAPED only"
     shape_retype_hint: "Click to retype (rows separated by comma)"
@@ -221,7 +223,7 @@ gui:
     experience_hint: "Click: +0.5 · Right-click: -0.5"
     conditions_crafting_only_hint: "Only apply at the crafting table"
     delete: "Delete recipe"
-    prompt_shape: "Type the rows separated by comma (e.g. III,IWI, I ):"
+    prompt_shape: "Type the rows separated by commas, with _ for each gap (e.g. III,IWI,_I_):"
     prompt_key: "Type letter=MATERIAL separated by comma (e.g. I=IRON_INGOT,W=OAK_PLANKS):"
     prompt_ingredients: "Type the materials separated by comma:"
     prompt_template: "Type the template Material:"
@@ -330,7 +332,7 @@ gui:
     delete: "Delete trade"
     prompt_cost1_value: "Type the material or item id of cost 1:"
     prompt_cost2_value: "Type the material or item id of cost 2:"
-    prompt_economy_currency: "Type the currency id (blank = use base):"
+    prompt_economy_currency: "Type the currency id (or 'base'):"
 
   recipe_book:
     title: "Recipe Book"

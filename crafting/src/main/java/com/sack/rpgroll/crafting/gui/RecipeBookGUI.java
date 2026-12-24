@@ -9,7 +9,6 @@ import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.util.ComponentUtils;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
@@ -26,19 +25,23 @@ import java.util.Locale;
  */
 public class RecipeBookGUI extends InventoryGUI {
 
-    public static final String BACKGROUND = "recetario_crafteo";
+    static final String BACKGROUND = "recetario";
 
-    private static final int SIZE = 54;
+    static final int SIZE = 54;
+    static final int PAGE = 45;
+    static final int PREV_SLOT = 45;
+    static final int NEXT_SLOT = 53;
 
     private final CustomRecipeManager recipeManager;
     private final CustomStationManager stationManager;
     private final DiscoveryService discoveryService;
     private final LangManager lang;
     private final List<CustomRecipe> recipes;
+    private int page;
 
     public RecipeBookGUI(Player player, CustomRecipeManager recipeManager, CustomStationManager stationManager,
             DiscoveryService discoveryService, LangManager lang) {
-        super(player, CraftingMenus.skin().title(BACKGROUND,
+        super(player, CraftingMenus.title(BACKGROUND,
                 ComponentUtils.parseWithDefault(lang.raw("gui.recipe_book.title"), NamedTextColor.DARK_AQUA)), SIZE);
         this.recipeManager = recipeManager;
         this.stationManager = stationManager;
@@ -54,9 +57,21 @@ public class RecipeBookGUI extends InventoryGUI {
 
         var discovery = discoveryService.get(player.getUniqueId());
 
-        for (int i = 0; i < recipes.size() && i < SIZE; i++) {
+        for (int slot = PAGE; slot < SIZE; slot++) {
+            setItem(slot, CraftingMenus.filler());
+        }
+        if (page > 0) {
+            setItem(PREV_SLOT, CraftingMenus.drawn(new ItemBuilder(Material.ARROW)
+                    .setName(lang.component("gui.common.prev_page")).build(), "previous"));
+        }
+        if (hasNext()) {
+            setItem(NEXT_SLOT, CraftingMenus.drawn(new ItemBuilder(Material.ARROW)
+                    .setName(lang.component("gui.common.next_page")).build(), "next"));
+        }
 
-            CustomRecipe recipe = recipes.get(i);
+        for (int i = 0; i < PAGE && page * PAGE + i < recipes.size(); i++) {
+
+            CustomRecipe recipe = recipes.get(page * PAGE + i);
 
             if (!discovery.hasDiscovered(recipe.id())) {
                 setItem(i, new ItemBuilder(Material.BARRIER)
@@ -83,6 +98,17 @@ public class RecipeBookGUI extends InventoryGUI {
     @Override
     public void handleClick(InventoryClickEvent event) {
         event.setCancelled(true);
+        if (event.getSlot() == PREV_SLOT && page > 0) {
+            page--;
+            build();
+        } else if (event.getSlot() == NEXT_SLOT && hasNext()) {
+            page++;
+            build();
+        }
+    }
+
+    private boolean hasNext() {
+        return (page + 1) * PAGE < recipes.size();
     }
 
     private Material parseMaterial(String raw) {

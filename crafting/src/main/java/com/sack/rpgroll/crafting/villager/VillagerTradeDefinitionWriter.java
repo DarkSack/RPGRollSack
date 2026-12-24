@@ -1,6 +1,7 @@
 package com.sack.rpgroll.crafting.villager;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
+import com.sack.rpgroll.crafting.DefinitionFiles;
 import com.sack.rpgroll.crafting.condition.RecipeCondition;
 import com.sack.rpgroll.crafting.recipe.RecipeResult;
 
@@ -43,14 +44,14 @@ public class VillagerTradeDefinitionWriter {
 
         try {
             folder.mkdirs();
-            YamlSaver.save(config, new File(folder, trade.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, trade.id()));
         } catch (IOException e) {
             throw new RuntimeException("No se pudo guardar el comercio " + trade.id(), e);
         }
     }
 
     public void delete(String id) {
-        new File(folder, id + ".yml").delete();
+        DefinitionFiles.of(folder, id).delete();
     }
 
     private Map<String, Object> serializeResult(RecipeResult result) {

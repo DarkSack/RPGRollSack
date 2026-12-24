@@ -1,5 +1,6 @@
 package com.sack.rpgroll.crafting.station.listener;
 
+import com.sack.rpgroll.crafting.gui.StationMenus;
 import com.sack.rpgroll.util.ComponentUtils;
 
 import com.sack.rpgroll.crafting.api.event.StationOpenEvent;
@@ -12,7 +13,6 @@ import com.sack.rpgroll.crafting.station.structure.StructureRequirement;
 import com.sack.rpgroll.common.block.Protection;
 import com.sack.rpgroll.common.lang.LangManager;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Bukkit;
@@ -29,6 +29,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.world.WorldLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
 import java.util.ArrayList;
@@ -36,7 +37,6 @@ import java.util.Arrays;
 import java.util.stream.Stream;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 
 /**
  * Click derecho sobre un bloque cuyo material coincide con
@@ -122,12 +122,14 @@ public class StationBlockInteractListener implements Listener {
         if (!runtime.isProcessing()) {
             runtime.setLastPlayerId(player.getUniqueId());
         }
-        player.openInventory(runtime.inventory());
-        // El menú es un cofre sin marcas: se le dice dónde va cada cosa (ranuras contadas desde 1).
-        lang.send(player, station.fuelSlot() >= 0 ? "station.slots_hint_fuel" : "station.slots_hint",
-                "ingredients", station.ingredientSlots().stream().map(slot -> String.valueOf(slot + 1))
-                        .collect(java.util.stream.Collectors.joining(", ")),
-                "fuel", station.fuelSlot() + 1, "output", station.outputSlot() + 1);
+        player.openInventory(runtimeRegistry.window(player, runtime, station));
+        // Sin el fondo dibujado es un cofre sin marcas: se le dice dónde va cada cosa (ranuras contadas desde 1).
+        if (!StationMenus.sees(player, runtime.inventory().getSize())) {
+            lang.send(player, station.fuelSlot() >= 0 ? "station.slots_hint_fuel" : "station.slots_hint",
+                    "ingredients", station.ingredientSlots().stream().map(slot -> String.valueOf(slot + 1))
+                            .collect(java.util.stream.Collectors.joining(", ")),
+                    "fuel", station.fuelSlot() + 1, "output", station.outputSlot() + 1);
+        }
     }
 
     /** @return la estación a abrir, o null si ninguna candidata aplica (ya se le avisó al jugador por qué). */
@@ -161,6 +163,11 @@ public class StationBlockInteractListener implements Listener {
         }
 
         return null;
+    }
+
+    @EventHandler
+    public void onWorldLoad(WorldLoadEvent event) {
+        runtimeRegistry.loadWorld(event.getWorld().getName());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

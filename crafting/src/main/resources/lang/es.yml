@@ -78,9 +78,10 @@ gui:
     delete: "Eliminar {noun}"
     id_lore: "id: {id}"
     prompt_ingredient: "Escribe {label}: TIPO VALOR CANTIDAD [CALIDAD-MINIMA]"
-    ingredient_format_hint: "Formato: TIPO VALOR CANTIDAD [CALIDAD-MINIMA]"
-    ingredient_invalid_type: "Tipo inválido: {type}"
-    ingredient_invalid_amount: "Cantidad inválida: {value}"
+    not_valid: "&cNo válido: {value}"
+    clear_hint: "&8Clic derecho: vaciar"
+    prev_page: "&7Página anterior"
+    next_page: "&7Página siguiente"
 
   hub:
     title: "Crafting Studio"
@@ -136,7 +137,7 @@ gui:
     station_lore: "estación: {station}"
     create_new: "Crear receta nueva"
     prompt_new_id: "Escribe el id de la nueva receta:"
-    prompt_new_station_id: "Escribe el id de la estación donde se procesa:"
+    need_station_first: "Crea primero una estación."
     field_station: "Estación: {value}"
     field_processing_time: "Tiempo (ticks): {value}"
     time_ticks_hint: "Clic: +20 · Clic derecho: -20"
@@ -193,7 +194,6 @@ gui:
     value_none: "(ninguno)"
     min_value_lore: "min-value: {value}"
     prompt_add: "Escribe: TIPO [valor] [min-value]"
-    invalid_type: "Tipo inválido: {type}"
 
   vanilla_recipe:
     browser_title: "Recetas vanilla registradas"
@@ -205,6 +205,8 @@ gui:
     already_exists: "Ya existe una receta vanilla con ese id."
     field_type: "Tipo: {value}"
     click_cycle_hint: "Clic para ciclar"
+    registered: "&aEn el juego"
+    not_registered: "&cFuera del juego: revisa la forma, la clave, los ingredientes o la base"
     field_shape: "Shape: {value}"
     shape_only_hint: "Solo CRAFTING_TABLE_SHAPED"
     shape_retype_hint: "Clic para retipear (filas separadas por coma)"
@@ -221,7 +223,7 @@ gui:
     experience_hint: "Clic: +0.5 · Clic derecho: -0.5"
     conditions_crafting_only_hint: "Solo aplican en mesa de crafteo"
     delete: "Eliminar receta"
-    prompt_shape: "Escribe las filas separadas por coma (ej. III,IWI, I ):"
+    prompt_shape: "Escribe las filas separadas por coma, con _ en cada hueco (ej. III,IWI,_I_):"
     prompt_key: "Escribe letra=MATERIAL separados por coma (ej. I=IRON_INGOT,W=OAK_PLANKS):"
     prompt_ingredients: "Escribe los materiales separados por coma:"
     prompt_template: "Escribe el Material de la plantilla:"
@@ -330,7 +332,7 @@ gui:
     delete: "Eliminar comercio"
     prompt_cost1_value: "Escribe el material o id de ítem del costo 1:"
     prompt_cost2_value: "Escribe el material o id de ítem del costo 2:"
-    prompt_economy_currency: "Escribe el id de moneda (vacío = usar la base):"
+    prompt_economy_currency: "Escribe el id de moneda (o 'base'):"
 
   recipe_book:
     title: "Libro de Recetas"

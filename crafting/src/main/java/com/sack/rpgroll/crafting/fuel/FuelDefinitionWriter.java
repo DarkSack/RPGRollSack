@@ -1,6 +1,7 @@
 package com.sack.rpgroll.crafting.fuel;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
+import com.sack.rpgroll.crafting.DefinitionFiles;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -27,14 +28,14 @@ public class FuelDefinitionWriter {
 
         try {
             folder.mkdirs();
-            YamlSaver.save(config, new File(folder, fuel.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, fuel.id()));
         } catch (IOException e) {
             throw new RuntimeException("No se pudo guardar el combustible " + fuel.id(), e);
         }
     }
 
     public void delete(String id) {
-        new File(folder, id + ".yml").delete();
+        DefinitionFiles.of(folder, id).delete();
     }
 
 }

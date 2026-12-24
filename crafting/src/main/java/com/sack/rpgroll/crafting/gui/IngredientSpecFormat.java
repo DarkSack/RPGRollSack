@@ -1,10 +1,11 @@
 package com.sack.rpgroll.crafting.gui;
 
-import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.crafting.ingredient.IngredientSpec;
-import com.sack.rpgroll.crafting.ingredient.IngredientType;
 
-import java.util.Locale;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Tag;
 
 /**
  * Mini-DSL de una línea para escribir un {@link IngredientSpec} por chat:
@@ -17,46 +18,14 @@ public final class IngredientSpecFormat {
     private IngredientSpecFormat() {
     }
 
-    /** @throws IllegalArgumentException con un mensaje (ya traducido vía {@code lang}) apto para mostrarle al jugador si el texto no es válido. */
-    public static IngredientSpec parse(String raw, LangManager lang) {
+    /** Con los materiales y los tags del servidor. */
+    static IngredientSpec parse(String line) {
+        return ChatFormats.ingredient(line, Material::isItem, IngredientSpecFormat::isTag);
+    }
 
-        String[] tokens = raw.trim().split("\\s+");
-
-        if (tokens.length < 2) {
-            throw new IllegalArgumentException(lang.raw("gui.common.ingredient_format_hint"));
-        }
-
-        IngredientType type;
-        try {
-            type = IngredientType.valueOf(tokens[0].trim().toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException(lang.raw("gui.common.ingredient_invalid_type", "type", tokens[0]));
-        }
-
-        String value;
-        int amountIndex;
-
-        if (type == IngredientType.ANY) {
-            value = null;
-            amountIndex = 1;
-        } else {
-            if (tokens.length < 3) {
-                throw new IllegalArgumentException(lang.raw("gui.common.ingredient_format_hint"));
-            }
-            value = tokens[1];
-            amountIndex = 2;
-        }
-
-        int amount;
-        try {
-            amount = Integer.parseInt(tokens[amountIndex]);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(lang.raw("gui.common.ingredient_invalid_amount", "value", tokens[amountIndex]));
-        }
-
-        String minQuality = tokens.length > amountIndex + 1 ? tokens[amountIndex + 1] : null;
-
-        return new IngredientSpec(type, value, amount, minQuality);
+    private static boolean isTag(String name) {
+        NamespacedKey key = NamespacedKey.fromString(name);
+        return key != null && Bukkit.getTag(Tag.REGISTRY_ITEMS, key, Material.class) != null;
     }
 
     public static String format(IngredientSpec spec) {

@@ -8,7 +8,6 @@ import com.sack.rpgroll.crafting.station.CustomStationManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
@@ -24,23 +23,24 @@ import org.bukkit.event.inventory.InventoryClickEvent;
  */
 public class CustomStationEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
+    static final String BACKGROUND = "estacion_editor";
+    static final int SIZE = 45;
 
-    private static final int NAME_SLOT = 10;
-    private static final int ICON_SLOT = 11;
-    private static final int BLOCK_SLOT = 12;
-    private static final int INVENTORY_SIZE_SLOT = 13;
-    private static final int FUEL_SLOT_SLOT = 19;
-    private static final int OUTPUT_SLOT_SLOT = 20;
-    private static final int REQUIRES_FUEL_SLOT = 21;
-    private static final int GUI_TITLE_SLOT = 22;
-    private static final int MAX_TIER_SLOT = 14;
-    private static final int SPEED_BONUS_SLOT = 15;
-    private static final int FAIL_REDUCTION_SLOT = 16;
-    private static final int SKILL_CATEGORY_SLOT = 23;
-    private static final int EXPERIMENTATION_SLOT = 24;
-    private static final int DELETE_SLOT = 31;
-    private static final int BACK_SLOT = 40;
+    static final int NAME_SLOT = 10;
+    static final int ICON_SLOT = 11;
+    static final int BLOCK_SLOT = 12;
+    static final int INVENTORY_SIZE_SLOT = 13;
+    static final int FUEL_SLOT_SLOT = 19;
+    static final int OUTPUT_SLOT_SLOT = 20;
+    static final int REQUIRES_FUEL_SLOT = 21;
+    static final int GUI_TITLE_SLOT = 22;
+    static final int MAX_TIER_SLOT = 14;
+    static final int SPEED_BONUS_SLOT = 15;
+    static final int FAIL_REDUCTION_SLOT = 16;
+    static final int SKILL_CATEGORY_SLOT = 23;
+    static final int EXPERIMENTATION_SLOT = 24;
+    static final int DELETE_SLOT = 44;
+    static final int BACK_SLOT = 40;
 
     private final CustomStationManager stationManager;
     private final ChatPromptManager chatPromptManager;
@@ -49,7 +49,9 @@ public class CustomStationEditorGUI extends InventoryGUI {
 
     public CustomStationEditorGUI(Player player, CustomStation station, CustomStationManager stationManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.editor_title", "id", station.id()), NamedTextColor.GOLD), SIZE);
+        super(player, CraftingMenus.title(BACKGROUND,
+                ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.editor_title", "id",
+                station.id()), NamedTextColor.GOLD)), SIZE);
         this.current = station;
         this.stationManager = stationManager;
         this.chatPromptManager = chatPromptManager;
@@ -57,6 +59,10 @@ public class CustomStationEditorGUI extends InventoryGUI {
     }
 
     private void replace(CustomStation updated) {
+        // El combustible y la salida no comparten casilla: lo fabricado se quemaría.
+        if (updated.fuelSlot() == updated.outputSlot()) {
+            return;
+        }
         current = updated;
         stationManager.save(current);
         build();
@@ -68,11 +74,12 @@ public class CustomStationEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, CraftingMenus.filler());
         }
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
-                .setName(chatPromptManager.lang().component("gui.common.field_name", "value", current.displayName())).build());
+        setItem(NAME_SLOT, CraftingMenus.button(new ItemBuilder(Material.NAME_TAG)
+                .setName(chatPromptManager.lang().component("gui.common.field_name", "value",
+                        current.displayName())).build()));
 
         setItem(ICON_SLOT, new ItemBuilder(CustomStationBrowserGUI.parseMaterial(current.icon()))
                 .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.common.field_icon", "value", current.icon()), NamedTextColor.YELLOW)).build());
@@ -81,56 +88,80 @@ public class CustomStationEditorGUI extends InventoryGUI {
                 .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.field_block", "value", current.triggerBlockMaterial()), NamedTextColor.AQUA))
                 .build());
 
-        setItem(INVENTORY_SIZE_SLOT, new ItemBuilder(Material.CHEST)
+        setItem(INVENTORY_SIZE_SLOT, CraftingMenus.button(new ItemBuilder(Material.CHEST)
                 .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.field_inventory_size", "value", current.inventorySize()), NamedTextColor.AQUA))
-                .setLore(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.inventory_size_hint"), NamedTextColor.GRAY)).build());
+                .setLore(
+                        ComponentUtils.parseWithDefault(
+                                chatPromptManager.lang().raw("gui.station.inventory_size_hint"),
+                                        NamedTextColor.GRAY)).build()));
 
-        setItem(FUEL_SLOT_SLOT, new ItemBuilder(Material.BLAZE_POWDER)
+        setItem(FUEL_SLOT_SLOT, CraftingMenus.button(new ItemBuilder(Material.BLAZE_POWDER)
                 .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.field_fuel_slot", "value", current.fuelSlot()), NamedTextColor.GOLD))
                 .setLore(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.fuel_slot_hint"), NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(OUTPUT_SLOT_SLOT, new ItemBuilder(Material.HOPPER)
+        setItem(OUTPUT_SLOT_SLOT, CraftingMenus.button(new ItemBuilder(Material.HOPPER)
                 .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.field_output_slot", "value", current.outputSlot()), NamedTextColor.AQUA))
-                .setLore(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.common.click_inc_dec", "inc", "+1", "dec", "-1"), NamedTextColor.GRAY)).build());
+                .setLore(
+                        ComponentUtils.parseWithDefault(
+                                chatPromptManager.lang().raw("gui.common.click_inc_dec", "inc", "+1", "dec", "-1"),
+                                        NamedTextColor.GRAY)).build()));
 
-        setItem(REQUIRES_FUEL_SLOT, new ItemBuilder(current.requiresFuel() ? Material.LIME_CONCRETE : Material.GRAY_CONCRETE)
+        setItem(REQUIRES_FUEL_SLOT, CraftingMenus.lamp(new ItemBuilder(current.requiresFuel()
+                ? Material.LIME_CONCRETE : Material.GRAY_CONCRETE)
                 .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.field_requires_fuel", "value", current.requiresFuel()), NamedTextColor.GOLD))
-                .setLore(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.common.click_toggle"), NamedTextColor.GRAY)).build());
+                .setLore(
+                        ComponentUtils.parseWithDefault(
+                                chatPromptManager.lang().raw("gui.common.click_toggle"),
+                                        NamedTextColor.GRAY)).build(), current.requiresFuel()));
 
-        setItem(GUI_TITLE_SLOT, new ItemBuilder(Material.OAK_SIGN)
-                .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.field_gui_title", "value", current.guiTitle()), NamedTextColor.YELLOW)).build());
+        setItem(GUI_TITLE_SLOT, CraftingMenus.button(new ItemBuilder(Material.OAK_SIGN)
+                .setName(ComponentUtils.parseWithDefault(
+                        chatPromptManager.lang().raw("gui.station.field_gui_title", "value", current.guiTitle()),
+                                NamedTextColor.YELLOW)).build()));
 
-        setItem(MAX_TIER_SLOT, new ItemBuilder(Material.ANVIL)
+        setItem(MAX_TIER_SLOT, CraftingMenus.button(new ItemBuilder(Material.ANVIL)
                 .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.field_max_tier", "value", current.maxTier()), NamedTextColor.GOLD))
                 .setLore(
                         ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.max_tier_hint"), NamedTextColor.GRAY),
                         ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.max_tier_yaml_hint"), NamedTextColor.DARK_GRAY))
-                .build());
+                .build()));
 
-        setItem(SPEED_BONUS_SLOT, new ItemBuilder(Material.SUGAR)
+        setItem(SPEED_BONUS_SLOT, CraftingMenus.button(new ItemBuilder(Material.SUGAR)
                 .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.field_speed_bonus", "value", percent(current.speedBonusPerTier())), NamedTextColor.AQUA))
-                .setLore(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.percent_hint"), NamedTextColor.GRAY)).build());
+                .setLore(
+                        ComponentUtils.parseWithDefault(
+                                chatPromptManager.lang().raw("gui.station.percent_hint"),
+                                        NamedTextColor.GRAY)).build()));
 
-        setItem(FAIL_REDUCTION_SLOT, new ItemBuilder(Material.SHIELD)
+        setItem(FAIL_REDUCTION_SLOT, CraftingMenus.button(new ItemBuilder(Material.SHIELD)
                 .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.field_fail_reduction", "value", percent(current.failReductionPerTier())), NamedTextColor.AQUA))
-                .setLore(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.percent_hint"), NamedTextColor.GRAY)).build());
+                .setLore(
+                        ComponentUtils.parseWithDefault(
+                                chatPromptManager.lang().raw("gui.station.percent_hint"),
+                                        NamedTextColor.GRAY)).build()));
 
-        setItem(SKILL_CATEGORY_SLOT, new ItemBuilder(Material.EXPERIENCE_BOTTLE)
+        setItem(SKILL_CATEGORY_SLOT, CraftingMenus.button(new ItemBuilder(Material.EXPERIENCE_BOTTLE)
                 .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.field_skill_category", "value", current.skillCategory()), NamedTextColor.LIGHT_PURPLE))
                 .setLore(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.skill_category_hint"), NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(EXPERIMENTATION_SLOT,
-                new ItemBuilder(current.allowExperimentation() ? Material.LIME_CONCRETE : Material.GRAY_CONCRETE)
+        setItem(EXPERIMENTATION_SLOT, CraftingMenus.lamp(new ItemBuilder(current.allowExperimentation()
+                ? Material.LIME_CONCRETE : Material.GRAY_CONCRETE)
                         .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.field_allow_experimentation", "value", current.allowExperimentation()), NamedTextColor.GOLD))
                         .setLore(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.allow_experimentation_hint"), NamedTextColor.GRAY))
-                        .build());
+                        .build(), current.allowExperimentation()));
 
-        setItem(DELETE_SLOT, new ItemBuilder(Material.BARRIER)
-                .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.station.delete"), NamedTextColor.RED)).build());
+        setItem(DELETE_SLOT, CraftingMenus.button(new ItemBuilder(Material.BARRIER)
+                .setName(ComponentUtils.parseWithDefault(
+                        chatPromptManager.lang().raw("gui.station.delete"), NamedTextColor.RED))
+                .setLore(
+                        ComponentUtils.parseWithDefault(
+                                chatPromptManager.lang().raw("gui.common.shift_remove"),
+                                        NamedTextColor.GRAY)).build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(chatPromptManager.lang().raw("gui.common.back")));
+        setItem(BACK_SLOT,
+                CraftingMenus.button(ItemBuilder.createCancelButton(chatPromptManager.lang().raw("gui.common.back"))));
     }
 
     private String percent(double fraction) {
@@ -145,34 +176,39 @@ public class CustomStationEditorGUI extends InventoryGUI {
         int sign = event.getClick() == ClickType.RIGHT ? -1 : 1;
 
         if (slot == NAME_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.common.prompt_name"), value -> replace(withName(value)));
+            MenuPrompts.ask(chatPromptManager, player, "gui.common.prompt_name", ChatFormats::text, value ->
+                    replace(withName(value)));
         } else if (slot == ICON_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.common.prompt_icon"), value -> replace(withIcon(value)));
+            MenuPrompts.ask(chatPromptManager, player, "gui.common.prompt_icon", line -> ChatFormats.material(line,
+                    Material::isItem), value -> replace(withIcon(value)));
         } else if (slot == BLOCK_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.station.prompt_block"),
-                    value -> replace(withBlock(value)));
+            MenuPrompts.ask(chatPromptManager, player, "gui.station.prompt_block", line -> ChatFormats.material(line,
+                    Material::isBlock), value -> replace(withBlock(value)));
         } else if (slot == INVENTORY_SIZE_SLOT) {
             replace(withInventorySize(current.inventorySize() + sign * 9));
         } else if (slot == FUEL_SLOT_SLOT) {
-            replace(withFuelSlot(current.fuelSlot() + sign));
+            int next = current.fuelSlot() + sign;
+            replace(withFuelSlot(next == current.outputSlot() ? next + sign : next));
         } else if (slot == OUTPUT_SLOT_SLOT) {
-            replace(withOutputSlot(current.outputSlot() + sign));
+            int next = current.outputSlot() + sign;
+            replace(withOutputSlot(next == current.fuelSlot() ? next + sign : next));
         } else if (slot == REQUIRES_FUEL_SLOT) {
             replace(withRequiresFuel(!current.requiresFuel()));
         } else if (slot == GUI_TITLE_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.station.prompt_gui_title"), value -> replace(withGuiTitle(value)));
+            MenuPrompts.ask(chatPromptManager, player, "gui.station.prompt_gui_title", ChatFormats::text, value ->
+                    replace(withGuiTitle(value)));
         } else if (slot == MAX_TIER_SLOT) {
             replace(withMaxTier(Math.max(1, current.maxTier() + sign)));
         } else if (slot == SPEED_BONUS_SLOT) {
-            replace(withSpeedBonus(clamp01(current.speedBonusPerTier() + sign * 0.05)));
+            replace(withSpeedBonus(clamp01(ChatFormats.step(current.speedBonusPerTier(), sign * 0.05))));
         } else if (slot == FAIL_REDUCTION_SLOT) {
-            replace(withFailReduction(clamp01(current.failReductionPerTier() + sign * 0.05)));
+            replace(withFailReduction(clamp01(ChatFormats.step(current.failReductionPerTier(), sign * 0.05))));
         } else if (slot == SKILL_CATEGORY_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.station.prompt_skill_category"),
-                    value -> replace(withSkillCategory(value)));
+            MenuPrompts.ask(chatPromptManager, player, "gui.station.prompt_skill_category", ChatFormats::id, value ->
+                    replace(withSkillCategory(value)));
         } else if (slot == EXPERIMENTATION_SLOT) {
             replace(withAllowExperimentation(!current.allowExperimentation()));
-        } else if (slot == DELETE_SLOT) {
+        } else if (slot == DELETE_SLOT && event.isShiftClick()) {
             stationManager.delete(current.id());
             onBack.run();
         } else if (slot == BACK_SLOT) {

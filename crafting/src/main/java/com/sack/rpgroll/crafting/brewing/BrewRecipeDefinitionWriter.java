@@ -1,6 +1,7 @@
 package com.sack.rpgroll.crafting.brewing;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
+import com.sack.rpgroll.crafting.DefinitionFiles;
 import com.sack.rpgroll.crafting.condition.RecipeCondition;
 
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -38,14 +39,14 @@ public class BrewRecipeDefinitionWriter {
 
         try {
             folder.mkdirs();
-            YamlSaver.save(config, new File(folder, recipe.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, recipe.id()));
         } catch (IOException e) {
             throw new RuntimeException("No se pudo guardar la receta de fermentación " + recipe.id(), e);
         }
     }
 
     public void delete(String id) {
-        new File(folder, id + ".yml").delete();
+        DefinitionFiles.of(folder, id).delete();
     }
 
     private Map<String, Object> serializeCondition(RecipeCondition condition) {

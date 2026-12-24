@@ -115,4 +115,17 @@ class ConditionEvaluatorTest {
 
         assertFalse(evaluator.evaluateAllOffline(conditions, null, null, world));
     }
+
+    /** Una condición escrita a mano sin su valor lanzaba un error en cada intento de fabricar. */
+    @Test
+    void aConditionWithoutItsValueNeverHolds() {
+        Player player = mock(Player.class);
+        World world = mock(World.class);
+        for (ConditionType type : ConditionType.values()) {
+            if (type != ConditionType.LEVEL_MIN && type != ConditionType.GUILD_MEMBER) {
+                assertFalse(evaluator.evaluateOffline(RecipeCondition.of(type, null), UUID.randomUUID(), player, world),
+                        type.name());
+            }
+        }
+    }
 }

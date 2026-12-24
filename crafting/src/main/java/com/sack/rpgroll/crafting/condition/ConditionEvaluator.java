@@ -63,6 +63,12 @@ public class ConditionEvaluator {
     }
 
     public boolean evaluateOffline(RecipeCondition condition, UUID playerId, Player onlinePlayer, World fallbackWorld) {
+        if (condition.value() == null && switch (condition.type()) {
+            case LEVEL_MIN, GUILD_MEMBER -> false;
+            default -> true;
+        }) {
+            return false; // sin su valor no hay nada que comparar, y varias fallaban con un error
+        }
 
         return switch (condition.type()) {
             case LEVEL_MIN -> characters(playerId).map(c -> c.level(playerId) >= condition.minValue()).orElse(false);
