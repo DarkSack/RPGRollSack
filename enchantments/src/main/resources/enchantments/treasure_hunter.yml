@@ -1,0 +1,28 @@
+# Cazatesoros: al cavar tierra, arena o grava a veces aparece una pepita.
+id: treasure_hunter
+display-name: "&6Cazatesoros"
+rarity: LEGENDARY
+max-level: 3
+
+description:
+  - "&7{level}% de desenterrar pepitas de oro"
+
+categories:
+  - SHOVEL
+
+trigger:
+  - BLOCK_BREAK
+
+conditions:
+  - "block.type in GRAVEL, SAND, RED_SAND, DIRT, GRASS_BLOCK, SOUL_SAND, CLAY, MUD"
+
+chance: "{level}"
+
+effects:
+  - type: DROP_ITEM
+    material: "GOLD_NUGGET"
+    amount: "rand(1, 4)"
+  - type: SOUND
+    sound: "ENTITY_EXPERIENCE_ORB_PICKUP"
+    pitch: 0.8
+    volume: 0.5

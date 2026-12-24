@@ -1,0 +1,25 @@
+# Ritmo minero: picar sin parar da Prisa.
+id: haste_rush
+display-name: "&eRitmo minero"
+rarity: RARE
+max-level: 3
+
+description:
+  - "&7{level * 10}% al romper un bloque:"
+  - "&7Prisa {level} durante 5 s"
+
+categories:
+  - PICKAXE
+  - AXE
+  - SHOVEL
+
+trigger:
+  - BLOCK_BREAK
+
+chance: "{level} * 10"
+
+effects:
+  - type: POTION
+    potion: "HASTE"
+    duration: "100"
+    amplifier: "{level} - 1"

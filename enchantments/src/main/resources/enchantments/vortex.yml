@@ -1,0 +1,28 @@
+# Vórtice: atrae a los monstruos de alrededor hacia ti.
+id: vortex
+display-name: "&5Vórtice"
+rarity: EPIC
+max-level: 3
+
+description:
+  - "&7{10 + level * 5}% de atraer a los monstruos"
+  - "&7a {3 + level} bloques"
+
+categories:
+  - WEAPON
+
+trigger:
+  - PLAYER_ATTACK
+
+chance: "10 + {level} * 5"
+
+cooldown: "3"
+
+effects:
+  - type: PULL
+    apply-to: "nearby_monsters"
+    radius: "3 + {level}"
+    strength: 0.7
+  - type: PARTICLE
+    particle: "PORTAL"
+    count: 40

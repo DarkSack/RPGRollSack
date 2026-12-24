@@ -1,0 +1,31 @@
+# Branquias: respiras y ves bajo el agua.
+id: gills
+display-name: "&3Branquias"
+rarity: RARE
+max-level: 1
+
+description:
+  - "&7Respiras bajo el agua"
+
+categories:
+  - HELMET
+
+trigger:
+  - PASSIVE
+
+conditions:
+  - "player.inwater == true"
+
+effects:
+  - type: POTION
+    potion: "WATER_BREATHING"
+    duration: "60"
+    amplifier: "0"
+    ambient: true
+    particles: false
+  - type: POTION
+    potion: "CONDUIT_POWER"
+    duration: "60"
+    amplifier: "0"
+    ambient: true
+    particles: false

@@ -1,0 +1,20 @@
+# Zancada: subes bloques enteros sin saltar.
+id: stride
+display-name: "&7Zancada"
+rarity: UNCOMMON
+max-level: 1
+
+description:
+  - "&7Subes un bloque sin saltar"
+
+categories:
+  - BOOTS
+
+trigger:
+  - PASSIVE
+
+effects:
+  - type: ATTRIBUTE
+    attribute: "step_height"
+    amount: "0.5"
+    operation: "add"

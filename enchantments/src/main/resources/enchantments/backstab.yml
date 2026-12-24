@@ -1,0 +1,30 @@
+# Puñalada: más daño por la espalda.
+id: backstab
+display-name: "&8Puñalada"
+rarity: EPIC
+max-level: 5
+
+description:
+  - "&7+{level * 8}% de daño por la espalda"
+
+categories:
+  - SWORD
+  - SPEAR
+
+trigger:
+  - PLAYER_ATTACK
+
+conditions:
+  - "target.behind == true"
+
+effects:
+  - type: DAMAGE_BONUS
+    amount: 0
+    multiplier: "1 + {level} * 0.08"
+  - type: PARTICLE
+    particle: "CRIT"
+    count: 14
+  - type: SOUND
+    sound: "ENTITY_PLAYER_ATTACK_CRIT"
+    pitch: 0.7
+    volume: 0.8

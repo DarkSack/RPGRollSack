@@ -291,10 +291,14 @@ public class EnchantAdminCommand implements CommandExecutor, TabCompleter {
 
         sender.sendMessage(ComponentUtils.parse(enchantment.displayName())
                 .colorIfAbsent(enchantment.rarity().color()));
+        com.sack.rpgroll.enchantments.util.Descriptions.of(enchantment, enchantment.maxLevel())
+                .forEach(sender::sendMessage);
         lang.send(sender, "enchant_admin_command.info_rarity", "rarity", enchantment.rarity());
         lang.send(sender, "enchant_admin_command.info_max_level", "max_level", enchantment.maxLevel());
-        lang.send(sender, "enchant_admin_command.info_triggers", "triggers", enchantment.triggers());
-        lang.send(sender, "enchant_admin_command.info_chance", "chance", enchantment.chance());
+        lang.send(sender, "enchant_admin_command.info_triggers", "triggers",
+                enchantment.allAbilities().stream().flatMap(a -> a.triggers().stream()).distinct().toList());
+        lang.send(sender, "enchant_admin_command.info_chance", "chance",
+                enchantment.extras().chance().isEmpty() ? enchantment.chance() : enchantment.extras().chance());
 
         if (!enchantment.conflicts().isEmpty()) {
             lang.send(sender, "enchant_admin_command.info_conflicts", "conflicts", enchantment.conflicts());
@@ -305,6 +309,7 @@ public class EnchantAdminCommand implements CommandExecutor, TabCompleter {
         plugin.reloadConfig();
         if (plugin instanceof com.sack.rpgroll.enchantments.EnchantmentsPlugin enchantments) {
             enchantments.reloadStations();
+            enchantments.registerMenus();
         }
         lang.reload(plugin.getConfig().getString("language", "es"));
         manager.reload();

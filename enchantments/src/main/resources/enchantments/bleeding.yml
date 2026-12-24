@@ -1,0 +1,26 @@
+# Sangrado: el golpe deja una herida que sigue haciendo daño. Otro golpe la empieza
+# de nuevo, no la suma.
+id: bleeding
+display-name: "&4Sangrado"
+rarity: RARE
+max-level: 5
+
+description:
+  - "&7{10 + level * 5}% de abrir una herida:"
+  - "&7{0.5 + level * 0.5} de daño por segundo durante 5 s"
+
+categories:
+  - SWORD
+  - AXE
+  - SPEAR
+
+trigger:
+  - PLAYER_ATTACK
+
+chance: "10 + {level} * 5"
+
+effects:
+  - type: BLEED
+    amount: "0.5 + {level} * 0.5"
+    times: 5
+    every: 20

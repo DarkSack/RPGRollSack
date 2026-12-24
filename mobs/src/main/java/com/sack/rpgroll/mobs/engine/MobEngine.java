@@ -267,6 +267,7 @@ public class MobEngine {
             return Optional.empty();
         }
 
+        Originals.alone(entity);
         return Optional.of(adopt(entity, definition, true));
     }
 

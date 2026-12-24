@@ -1,0 +1,25 @@
+# Flecha explosiva: estalla al clavarse o al dar. No rompe bloques.
+id: explosive_arrow
+display-name: "&cFlecha explosiva"
+rarity: LEGENDARY
+max-level: 3
+
+description:
+  - "&7{10 + level * 10}% de que la flecha estalle"
+
+categories:
+  - BOW
+  - CROSSBOW
+
+trigger:
+  - PROJECTILE_HIT
+  - PROJECTILE_LAND
+
+chance: "10 + {level} * 10"
+
+cooldown: "1"
+
+effects:
+  - type: EXPLOSION
+    power: "0.8 + {level} * 0.4"
+    break-blocks: false

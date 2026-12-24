@@ -1,0 +1,25 @@
+# Saltarín: saltas más alto y la caída perdona más.
+id: spring_heels
+display-name: "&aSaltarín"
+rarity: UNCOMMON
+max-level: 3
+
+description:
+  - "&7Salto más alto y +{level * 2} bloques"
+  - "&7de caída sin daño"
+
+categories:
+  - BOOTS
+
+trigger:
+  - PASSIVE
+
+effects:
+  - type: ATTRIBUTE
+    attribute: "jump_strength"
+    amount: "{level} * 0.06"
+    operation: "add"
+  - type: ATTRIBUTE
+    attribute: "safe_fall_distance"
+    amount: "{level} * 2"
+    operation: "add"

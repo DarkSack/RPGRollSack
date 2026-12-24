@@ -6,6 +6,9 @@ display-name: "&cAutofundición"
 rarity: EPIC
 max-level: 1
 
+description:
+  - "&7Lo que rompes sale fundido"
+
 categories:
   - PICKAXE
   - AXE

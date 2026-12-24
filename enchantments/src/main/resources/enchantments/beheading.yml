@@ -1,0 +1,20 @@
+# Decapitador: a veces cae la cabeza (zombi, esqueleto, creeper, piglin y jugador).
+id: beheading
+display-name: "&cDecapitador"
+rarity: EPIC
+max-level: 5
+
+description:
+  - "&7{level * 2}% de que suelte su cabeza"
+
+categories:
+  - SWORD
+  - AXE
+
+trigger:
+  - ENTITY_KILL
+
+chance: "{level} * 2"
+
+effects:
+  - type: DROP_HEAD

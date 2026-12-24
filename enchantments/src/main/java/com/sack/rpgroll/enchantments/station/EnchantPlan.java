@@ -39,6 +39,9 @@ final class EnchantPlan {
                   Map<Rarity, Integer> rarityLevels, Map<Rarity, Integer> rarityLapis) {
     }
 
+    /** Los del plugin cuestan más en cada nivel hasta aquí; desde entonces, lo mismo (el X no se paga a 180). */
+    private static final int FULL_PRICE_LEVEL = 5;
+
     private final Map<String, Entry> entries = new LinkedHashMap<>();
     private final Map<String, Integer> targets = new LinkedHashMap<>();
     private final Prices prices;
@@ -116,7 +119,7 @@ final class EnchantPlan {
 
     private Cost step(Entry e, int level) {
         if (e.kind() == Kind.CUSTOM) {
-            return new Cost(prices.rarityLevels().getOrDefault(e.rarity(), 0) * level,
+            return new Cost(prices.rarityLevels().getOrDefault(e.rarity(), 0) * Math.min(level, FULL_PRICE_LEVEL),
                     prices.rarityLapis().getOrDefault(e.rarity(), 0));
         }
         if (level <= e.vanillaMax()) {

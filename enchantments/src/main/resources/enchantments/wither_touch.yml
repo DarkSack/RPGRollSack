@@ -1,0 +1,30 @@
+# Toque marchito: marchita al objetivo.
+id: wither_touch
+display-name: "&8Toque marchito"
+rarity: EPIC
+max-level: 3
+
+description:
+  - "&7{15 + level * 5}% de marchitar durante {2 + level} s"
+
+categories:
+  - SWORD
+  - AXE
+
+conflicts:
+  - POISON
+
+trigger:
+  - PLAYER_ATTACK
+
+chance: "15 + {level} * 5"
+
+effects:
+  - type: POTION
+    potion: "WITHER"
+    duration: "(2 + {level}) * 20"
+    amplifier: "1"
+    apply-to: "target"
+  - type: PARTICLE
+    particle: "SMOKE"
+    count: 12

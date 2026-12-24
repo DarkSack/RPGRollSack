@@ -14,6 +14,22 @@ Ya no es un único plugin: es un **ecosistema de 1 core + 24 addons independient
 
 # 🆕 Novedades recientes
 
+## RPGRoll-Enchantments 1.2.0
+
+Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la consola dice qué falta.
+
+- ⬆️ **Más nivel** — el Súper encantador llega a cinco niveles por encima del máximo vanilla (Afilado X) y admite topes propios hasta XX con `caps`. Lifesteal y Filo avanzado llegan a X
+- ✨ **55 encantamientos nuevos, 72 en total** — sangrado, ejecución, cadena de rayos, flecha buscadora, andanada, último aliento, telequinesis, vínculo... todos en `enchantments/*.yml`
+- 🧩 **Mucho más en el YAML** — fórmulas (`2 + {level} * 1.5`), varias habilidades por encantamiento, recargas, retrasos y repeticiones, efectos en área, condiciones con `&&`, `||` e `in`, 14 triggers y 32 efectos nuevos. Todo explicado en `_reference_full.yml`; lo mal escrito se avisa en consola
+- 🔧 **Yunque** — ya no recorta los niveles por encima del máximo, un libro de nivel bajo no rebaja el ítem, y dos libros o dos ítems iguales se combinan
+- 📖 **Menús dibujados** — los 2 menús de `/renchant browser` llevan fondo propio si usas SackResourcePack: tras actualizar, `/srp publish`. Quien no tenga el paquete ve los de cofre
+
+## SackResourcePack 1.1.11
+
+- 🏭 **Menús dibujados** — los 2 menús de `/srp gui` llevan fondo propio. Quien no tenga el paquete ve los de cofre
+- 🔧 **Reconstruir ya no rompe la descarga** — tras `/srp rebuild`, a quien entraba le fallaba el paquete hasta publicar. Y un paquete con el mismo contenido ya no se vuelve a descargar
+- 🔍 **Explorador de Assets** — se abre sin congelar el servidor aunque haya decenas de miles de archivos, y las definiciones de ítem se ven con su propio modelo
+
 ## RPGRoll-FX 1.1.10
 
 Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la consola dice qué falta.
@@ -28,6 +44,16 @@ Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la co
 - 💬 **Menús dibujados** — los 8 menús de `/chatadmin browser` llevan fondo propio si usas SackResourcePack: tras actualizar, `/srp publish`. Quien no tenga el paquete ve los de cofre
 - 🔧 **Arreglos del editor** — guardar ya no borra `translations` ni crea otro archivo con el mismo id, el menú vuelve solo tras escribir en el chat, el clic derecho vacía los campos opcionales, un valor mal escrito avisa en vez de guardarse y las listas largas tienen páginas
 - 🌍 **Comandos en tu idioma** — `/canal unirse`, `/ignorar`, `/idioma aprender`… en español y portugués; los nombres en inglés siguen funcionando
+
+## RPGRoll-Mobs 1.10.0 y RPGRoll-Dungeons 1.4.2
+
+Mobs necesita RPGRoll-Lib 1.1.16 o posterior. Los archivos de `ai/`, `elites/`, `variants/` y `mobs/bosses/` que ya tengas no se tocan: para estrenar lo nuevo, copia encima los del jar.
+
+- 👑 **Jefes con estilo propio** — cada uno se mueve a su manera: gira, guarda distancia, pega y se aparta o no para de avanzar. Tienen la misma vida y el mismo daño
+- 🎯 **Apuntan, recuerdan y castigan** — con `lead` un ataque se adelanta a quien se mueve, repiten menos lo que esquivas y no esperan si te curas. Todo sigue avisando antes de caer
+- 🧠 **Más formas de pelear** — once perfiles nuevos en `ai/`; las variantes y las élites eligen el suyo con `ai-profile`, y slimes, blazes, ghasts y fantasmas pueden esquivar flechas
+- 🏰 **Dungeons** — las criaturas de una sala saben dónde está tu grupo y vuelven si se salen; las de una ruina la defienden
+- 🔧 **Arreglos** — uno de cada veinte jefes con base de zombi nacía como cría, y a veces montado en un pollo, sin poder moverse. Y una criatura lejos de los jugadores podía desaparecer y dejar la oleada sin terminar
 
 ## RPGRoll-Mobs 1.9.1
 
@@ -222,7 +248,7 @@ Ver el detalle completo de cada uno (comandos, permisos, formato YAML, ejemplos)
 | `core` (RPGRoll) | `/rpg`                                           | RPGRoll-Lib             | Vault, PlaceholderAPI                                                   | **$20**         |
 | NPCs             | `/npc`                                           | RPGRoll-Lib **1.1.16**  | Quests, SackResourcePack                                                | **$8**          |
 | Crates           | `/crate`                                         | RPGRoll-Lib             | DecentHolograms                                                         | **$6**          |
-| Enchantments     | `/renchant`                                      | RPGRoll-Lib             | PlaceholderAPI                                                          | **$10**         |
+| Enchantments     | `/renchant`                                      | RPGRoll-Lib **1.1.16**  | SackResourcePack, PlaceholderAPI, Vault                                 | **$10**         |
 | Quests           | `/quest`, `/questadmin`                          | RPGRoll-Lib **1.1.16**  | PlaceholderAPI, SackResourcePack                                        | **$12**         |
 | Items            | `/item`, `/itemadmin`                            | RPGRoll-Lib **1.1.16**  | Enchantments, Vault, PlaceholderAPI                                     | **$15**         |
 | Ascension        | `/ascend`, `/ascendadmin`                        | RPGRoll-Lib **1.1.16**, **RPGRoll** | Enchantments, Quests, PlaceholderAPI, SackResourcePack                  | **$16**         |

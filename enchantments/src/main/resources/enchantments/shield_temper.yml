@@ -5,6 +5,10 @@ display-name: "&7Temple"
 rarity: RARE
 max-level: 3
 
+description:
+  - "&7Un hacha desactiva el escudo"
+  - "&7solo {factor * 5} s"
+
 categories:
   - SHIELD
 
