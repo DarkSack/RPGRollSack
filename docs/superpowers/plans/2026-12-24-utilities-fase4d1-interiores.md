@@ -307,14 +307,14 @@ Archivos: siete `utilities-machines/src/main/resources/blocks/<id>.yml`, `utilit
 
 ### 9. Banco, cliente, documentos y cierre
 
-- [ ] Jars de prueba y banco nuevo con copia del mundo de la 4C-2. Nada colocado se pierde al actualizar.
-- [ ] Con bots en 26.1.2: las siete de principio a fin; ítem con nombre, descripción y datos que sale igual salvo lo cambiado;
+- [x] Jars de prueba y banco nuevo con copia del mundo de la 4C-2. Nada colocado se pierde al actualizar.
+- [x] Con bots en 26.1.2: las siete de principio a fin; ítem con nombre, descripción y datos que sale igual salvo lo cambiado;
   meter y sacar experiencia y comparar los puntos; con RPGRoll-Enchantments y sin él; poner el plugin con un desencantador
   ya colocado; `/rpgu machine recover` con ítems dentro; cinco `docker kill` a mitad de operación, contando ítems.
-- [ ] 100 máquinas de esta parte trabajando: el MSPT no sube más de 2 ms sobre el mismo mundo sin ellas.
+- [x] 100 máquinas de esta parte trabajando: el MSPT no sube más de 2 ms sobre el mismo mundo sin ellas.
 - [ ] Cliente 26.3 en el banco: modelos, menús, patrón, caras del clasificador y clics de experiencia. Solo si el Minecraft de
   Sack está libre y él da el sí.
-- [ ] FEATURES, BALANCE, SECURITY, ARCHITECTURE, QA, CHANGELOG y DEVELOPMENT_STATUS. Revisión del diff entero contra el diseño y el
+- [x] FEATURES, BALANCE, SECURITY, ARCHITECTURE, QA, CHANGELOG y DEVELOPMENT_STATUS. Revisión del diff entero contra el diseño y el
   foco de arriba. Commit y push tras comprobar el avance rápido. Banco parado.
 
 ## Lo que cambió al ejecutarlo
