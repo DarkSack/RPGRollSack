@@ -14,6 +14,12 @@ Ya no es un único plugin: es un **ecosistema de 1 core + 24 addons independient
 
 # 🆕 Novedades recientes
 
+## SackResourcePack 1.1.11
+
+- 🏭 **Menús dibujados** — los 2 menús de `/srp gui` llevan fondo propio. Quien no tenga el paquete ve los de cofre
+- 🔧 **Reconstruir ya no rompe la descarga** — tras `/srp rebuild`, a quien entraba le fallaba el paquete hasta publicar. Y un paquete con el mismo contenido ya no se vuelve a descargar
+- 🔍 **Explorador de Assets** — se abre sin congelar el servidor aunque haya decenas de miles de archivos, y las definiciones de ítem se ven con su propio modelo
+
 ## RPGRoll-FX 1.1.10
 
 Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la consola dice qué falta.
