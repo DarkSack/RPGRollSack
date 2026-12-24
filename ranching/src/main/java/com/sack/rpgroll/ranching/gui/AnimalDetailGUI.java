@@ -12,7 +12,6 @@ import com.sack.rpgroll.ranching.core.genetics.AncestorRef;
 import com.sack.rpgroll.ranching.core.species.Species;
 import com.sack.rpgroll.ranching.core.species.SpeciesManager;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
@@ -25,15 +24,14 @@ import java.util.Locale;
 /** Ficha de solo lectura de UN animal — genética expresada, linaje congelado, y estado de salud/bienestar. */
 public class AnimalDetailGUI extends InventoryGUI {
 
-    public static final String BACKGROUND = "animal";
+    static final String BACKGROUND = "animal";
+    static final int SIZE = 45;
 
-    private static final int SIZE = 45;
-
-    private static final int IDENTITY_SLOT = 10;
-    private static final int GENETICS_SLOT = 12;
-    private static final int LINEAGE_SLOT = 14;
-    private static final int STATUS_SLOT = 16;
-    private static final int BACK_SLOT = 40;
+    static final int IDENTITY_SLOT = 10;
+    static final int GENETICS_SLOT = 12;
+    static final int LINEAGE_SLOT = 14;
+    static final int STATUS_SLOT = 16;
+    static final int BACK_SLOT = 40;
 
     private final Animal animal;
     private final SpeciesManager speciesManager;
@@ -43,7 +41,7 @@ public class AnimalDetailGUI extends InventoryGUI {
 
     public AnimalDetailGUI(Player player, Animal animal, SpeciesManager speciesManager, BreedManager breedManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, RanchMenus.skin().title(BACKGROUND, ComponentUtils.parseWithDefault(chatPromptManager.lang()
+        super(player, RanchMenus.title(BACKGROUND, ComponentUtils.parseWithDefault(chatPromptManager.lang()
                 .raw("gui.animal.detail_title", "id", animal.id().toString().substring(0, 8)), NamedTextColor.GOLD)), SIZE);
         this.animal = animal;
         this.speciesManager = speciesManager;
@@ -69,7 +67,8 @@ public class AnimalDetailGUI extends InventoryGUI {
         setItem(IDENTITY_SLOT, new ItemBuilder(species != null
                 ? SpeciesBrowserGUI.parseMaterial(species.icon(), Material.COW_SPAWN_EGG)
                 : Material.BARRIER)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.animal.detail.identity_title"), NamedTextColor.GOLD))
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.animal.detail.identity_title"), NamedTextColor.GOLD))
                 .setLore(ItemBuilder.toLoreLines(
                         lang.raw("gui.animal.detail.species", "species", species != null ? species.displayName() : animal.speciesId()) + "\n"
                                 + lang.raw("gui.animal.detail.breed", "breed", breed != null ? breed.displayName() : lang.raw("gui.animal.detail.no_breed")) + "\n"
@@ -83,18 +82,21 @@ public class AnimalDetailGUI extends InventoryGUI {
                                         : "")))
                 .build());
 
-        setItem(GENETICS_SLOT, new ItemBuilder(Material.NETHER_STAR)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.animal.detail.genetics_title"), NamedTextColor.LIGHT_PURPLE))
+        setItem(GENETICS_SLOT, RanchMenus.button(new ItemBuilder(Material.NETHER_STAR)
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.animal.detail.genetics_title"), NamedTextColor.LIGHT_PURPLE))
                 .setLore(ItemBuilder.toLoreLines(formatPhenotype()))
-                .build());
+                .build()));
 
-        setItem(LINEAGE_SLOT, new ItemBuilder(Material.BOOK)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.animal.detail.lineage_title"), NamedTextColor.AQUA))
+        setItem(LINEAGE_SLOT, RanchMenus.button(new ItemBuilder(Material.BOOK)
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.animal.detail.lineage_title"), NamedTextColor.AQUA))
                 .setLore(ItemBuilder.toLoreLines(formatLineage()))
-                .build());
+                .build()));
 
-        setItem(STATUS_SLOT, new ItemBuilder(Material.GOLDEN_APPLE)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.animal.detail.status_title"), NamedTextColor.GREEN))
+        setItem(STATUS_SLOT, RanchMenus.button(new ItemBuilder(Material.GOLDEN_APPLE)
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.animal.detail.status_title"), NamedTextColor.GREEN))
                 .setLore(ItemBuilder.toLoreLines(
                         lang.raw("gui.animal.detail.health_line", "health", String.format(Locale.ROOT, "%.0f", animal.health())) + "\n"
                                 + lang.raw("gui.animal.detail.happiness_line", "happiness", String.format(Locale.ROOT, "%.0f", animal.happiness())) + "\n"
@@ -104,9 +106,9 @@ public class AnimalDetailGUI extends InventoryGUI {
                                         : "")
                                 + (animal.isSick() ? lang.raw("gui.animal.detail.sick_line", "disease", animal.activeDiseaseId(),
                                         "ticks", animal.diseaseRemainingTicks()) : lang.raw("gui.animal.detail.healthy"))))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, RanchMenus.skin().button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
+        setItem(BACK_SLOT, RanchMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     private String formatPhenotype() {

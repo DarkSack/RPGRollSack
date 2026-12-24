@@ -1,6 +1,7 @@
 package com.sack.rpgroll.ranching.gui;
 
 import com.sack.rpgroll.gui.ChatPromptManager;
+import com.sack.rpgroll.ranching.core.species.SpeciesManager;
 import com.sack.rpgroll.util.ComponentUtils;
 
 import com.sack.rpgroll.gui.InventoryGUI;
@@ -9,9 +10,7 @@ import com.sack.rpgroll.ranching.core.genetics.Gene;
 import com.sack.rpgroll.ranching.core.genetics.GeneDominance;
 import com.sack.rpgroll.ranching.core.genetics.GeneManager;
 import com.sack.rpgroll.ranching.core.genetics.GeneMutation;
-import com.sack.rpgroll.ranching.core.genetics.MutationEffectType;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
@@ -20,36 +19,39 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 public class GeneEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
+    static final String BACKGROUND = "gen_editor";
+    static final int SIZE = 45;
 
-    private static final int NAME_SLOT = 9;
-    private static final int ATTRIBUTE_KEY_SLOT = 10;
-    private static final int DESCRIPTION_SLOT = 11;
-    private static final int DOMINANCE_SLOT = 12;
-    private static final int MIN_VALUE_SLOT = 13;
-    private static final int MAX_VALUE_SLOT = 14;
-    private static final int SPECIES_SLOT = 15;
-    private static final int MUTATIONS_SLOT = 16;
-    private static final int CLEAR_MUTATIONS_SLOT = 17;
-    private static final int BACK_SLOT = 40;
+    static final int NAME_SLOT = 9;
+    static final int ATTRIBUTE_KEY_SLOT = 10;
+    static final int DESCRIPTION_SLOT = 11;
+    static final int DOMINANCE_SLOT = 12;
+    static final int MIN_VALUE_SLOT = 13;
+    static final int MAX_VALUE_SLOT = 14;
+    static final int SPECIES_SLOT = 15;
+    static final int MUTATIONS_SLOT = 16;
+    static final int CLEAR_MUTATIONS_SLOT = 17;
+    static final int BACK_SLOT = 40;
 
     private final GeneManager geneManager;
+    private final SpeciesManager speciesManager;
     private final ChatPromptManager chatPromptManager;
     private final Runnable onBack;
     private Gene current;
 
-    public GeneEditorGUI(Player player, Gene gene, GeneManager geneManager, ChatPromptManager chatPromptManager,
-            Runnable onBack) {
-        super(player, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.gene.editor.title", "id", gene.id()), NamedTextColor.GOLD), SIZE);
+    public GeneEditorGUI(Player player, Gene gene, GeneManager geneManager, SpeciesManager speciesManager,
+            ChatPromptManager chatPromptManager, Runnable onBack) {
+        super(player, RanchMenus.title(BACKGROUND,
+                ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.gene.editor.title", "id", gene.id()),
+                NamedTextColor.GOLD)), SIZE);
         this.current = gene;
         this.geneManager = geneManager;
+        this.speciesManager = speciesManager;
         this.chatPromptManager = chatPromptManager;
         this.onBack = onBack;
     }
@@ -66,50 +68,67 @@ public class GeneEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, RanchMenus.filler());
         }
 
         var lang = chatPromptManager.lang();
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
-                .setName(lang.component("gui.editor.name_line", "name", current.displayName())).build());
+        setItem(NAME_SLOT, RanchMenus.button(new ItemBuilder(Material.NAME_TAG)
+                .setName(lang.component("gui.editor.name_line", "name", current.displayName())).build()));
 
-        setItem(ATTRIBUTE_KEY_SLOT, new ItemBuilder(Material.COMPASS)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.gene.editor.attribute_key_line", "key", current.attributeKey()), NamedTextColor.AQUA))
-                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.gene.editor.attribute_key_hint"), NamedTextColor.GRAY)).build());
+        setItem(ATTRIBUTE_KEY_SLOT, RanchMenus.button(new ItemBuilder(Material.COMPASS)
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.gene.editor.attribute_key_line", "key", current.attributeKey()),
+                                NamedTextColor.AQUA))
+                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.gene.editor.attribute_key_hint"),
+                        NamedTextColor.GRAY)).build()));
 
-        setItem(DESCRIPTION_SLOT, new ItemBuilder(Material.WRITTEN_BOOK)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.editor.description_title"), NamedTextColor.YELLOW))
-                .setLore(ItemBuilder.toLoreLines(current.description().isBlank() ? lang.raw("gui.editor.no_description") : current.description()))
-                .build());
+        setItem(DESCRIPTION_SLOT, RanchMenus.button(new ItemBuilder(Material.WRITTEN_BOOK)
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.editor.description_title"), NamedTextColor.YELLOW))
+                .setLore(ItemBuilder.toLoreLines(
+                        (current.description().isBlank() ? lang.raw("gui.editor.no_description")
+                                : current.description()) + "\n" + lang.raw("gui.editor.clear_hint")))
+                .build()));
 
-        setItem(DOMINANCE_SLOT, new ItemBuilder(Material.REPEATER)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.gene.editor.dominance_line", "dominance", current.dominance()), NamedTextColor.LIGHT_PURPLE))
-                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.gene.editor.dominance_hint"), NamedTextColor.GRAY)).build());
+        setItem(DOMINANCE_SLOT, RanchMenus.button(new ItemBuilder(Material.REPEATER)
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.gene.editor.dominance_line", "dominance", current.dominance()),
+                                NamedTextColor.LIGHT_PURPLE))
+                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.gene.editor.dominance_hint"),
+                        NamedTextColor.GRAY)).build()));
 
-        setItem(MIN_VALUE_SLOT, new ItemBuilder(Material.RED_DYE)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.gene.editor.min_value_line", "value", current.minValue()), NamedTextColor.WHITE))
-                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.editor.step5_hint"), NamedTextColor.GRAY)).build());
+        setItem(MIN_VALUE_SLOT, RanchMenus.button(new ItemBuilder(Material.RED_DYE)
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.gene.editor.min_value_line", "value", current.minValue()), NamedTextColor.WHITE))
+                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.editor.step5_hint"),
+                        NamedTextColor.GRAY)).build()));
 
-        setItem(MAX_VALUE_SLOT, new ItemBuilder(Material.LIME_DYE)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.gene.editor.max_value_line", "value", current.maxValue()), NamedTextColor.WHITE))
-                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.editor.step5_hint"), NamedTextColor.GRAY)).build());
+        setItem(MAX_VALUE_SLOT, RanchMenus.button(new ItemBuilder(Material.LIME_DYE)
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.gene.editor.max_value_line", "value", current.maxValue()), NamedTextColor.WHITE))
+                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.editor.step5_hint"),
+                        NamedTextColor.GRAY)).build()));
 
-        setItem(SPECIES_SLOT, new ItemBuilder(Material.COW_SPAWN_EGG)
+        setItem(SPECIES_SLOT, RanchMenus.button(new ItemBuilder(Material.COW_SPAWN_EGG)
                 .setName(ComponentUtils.parseWithDefault(lang.raw("gui.gene.editor.species_line", "species",
                         current.applicableSpecies().isEmpty() ? lang.raw("gui.gene.editor.any_species") : String.join(", ", current.applicableSpecies())), NamedTextColor.GOLD))
-                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.gene.editor.species_hint"), NamedTextColor.GRAY))
-                .build());
+                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.gene.editor.species_hint"), NamedTextColor.GRAY),
+                        lang.component("gui.editor.clear_hint"))
+                .build()));
 
-        setItem(MUTATIONS_SLOT, new ItemBuilder(Material.DRAGON_BREATH)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.gene.editor.mutations_line", "count", current.mutations().size()), NamedTextColor.LIGHT_PURPLE))
+        setItem(MUTATIONS_SLOT, RanchMenus.button(new ItemBuilder(Material.DRAGON_BREATH)
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.gene.editor.mutations_line", "count", current.mutations().size()),
+                                NamedTextColor.LIGHT_PURPLE))
                 .setLore(ItemBuilder.toLoreLines(lang.raw("gui.gene.editor.mutations_hint")))
-                .build());
+                .build()));
 
-        setItem(CLEAR_MUTATIONS_SLOT, new ItemBuilder(Material.BARRIER)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.gene.editor.clear_mutations"), NamedTextColor.RED)).build());
+        setItem(CLEAR_MUTATIONS_SLOT, RanchMenus.button(new ItemBuilder(Material.BARRIER)
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.gene.editor.clear_mutations"), NamedTextColor.RED)).build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, RanchMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override
@@ -120,11 +139,14 @@ public class GeneEditorGUI extends InventoryGUI {
         double sign = event.getClick() == ClickType.RIGHT ? -5 : 5;
 
         if (slot == NAME_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.editor.prompt_name"), value -> replace(withDisplayName(value)));
+            MenuPrompts.ask(chatPromptManager, player, "gui.editor.prompt_name", ChatFormats::text, value ->
+                    replace(withDisplayName(value)));
         } else if (slot == ATTRIBUTE_KEY_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.gene.editor.prompt_attribute_key"), value -> replace(withAttributeKey(value)));
+            MenuPrompts.ask(chatPromptManager, player, "gui.gene.editor.prompt_attribute_key", ChatFormats::id,
+                    value -> replace(withAttributeKey(value)));
         } else if (slot == DESCRIPTION_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.editor.prompt_description"), value -> replace(withDescription(value)));
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.editor.prompt_description", String::trim, value ->
+                    replace(withDescription(value)));
         } else if (slot == DOMINANCE_SLOT) {
             GeneDominance[] values = GeneDominance.values();
             replace(withDominance(values[(current.dominance().ordinal() + 1) % values.length]));
@@ -133,10 +155,11 @@ public class GeneEditorGUI extends InventoryGUI {
         } else if (slot == MAX_VALUE_SLOT) {
             replace(withMaxValue(current.maxValue() + sign));
         } else if (slot == SPECIES_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.gene.editor.prompt_species"),
-                    value -> replace(withApplicableSpecies(parseSet(value))));
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.gene.editor.prompt_species", line ->
+                    ChatFormats.knownList(line, speciesManager::exists), value ->
+                    replace(withApplicableSpecies(value)));
         } else if (slot == MUTATIONS_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.gene.editor.prompt_add_mutation"),
+            MenuPrompts.ask(chatPromptManager, player, "gui.gene.editor.prompt_add_mutation", ChatFormats::mutation,
                     this::addMutation);
         } else if (slot == CLEAR_MUTATIONS_SLOT) {
             replace(withMutations(List.of()));
@@ -145,53 +168,12 @@ public class GeneEditorGUI extends InventoryGUI {
         }
     }
 
-    private void addMutation(String raw) {
-
-        String[] parts = raw.split(";");
-
-        if (parts.length < 5) {
-            player.sendMessage(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.gene.editor.invalid_format"), NamedTextColor.RED));
-            build();
-            return;
-        }
-
-        MutationEffectType effectType;
-
-        try {
-            effectType = MutationEffectType.valueOf(parts[2].trim().toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException e) {
-            effectType = MutationEffectType.COSMETIC_TAG;
-        }
-
-        double effectValue;
-        double chance;
-
-        try {
-            effectValue = Double.parseDouble(parts[3].trim());
-            chance = Double.parseDouble(parts[4].trim());
-        } catch (NumberFormatException e) {
-            player.sendMessage(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.gene.editor.invalid_value"), NamedTextColor.RED));
-            build();
-            return;
-        }
+    private void addMutation(GeneMutation mutation) {
 
         List<GeneMutation> mutations = new ArrayList<>(current.mutations());
-        mutations.add(new GeneMutation(parts[0].trim(), parts[1].trim(), effectType, effectValue, chance));
+        mutations.add(mutation);
 
         replace(withMutations(mutations));
-    }
-
-    private Set<String> parseSet(String raw) {
-
-        Set<String> result = new HashSet<>();
-
-        for (String entry : raw.split(",")) {
-            if (!entry.isBlank()) {
-                result.add(entry.trim().toLowerCase(Locale.ROOT));
-            }
-        }
-
-        return result;
     }
 
     private Gene withDisplayName(String value) {

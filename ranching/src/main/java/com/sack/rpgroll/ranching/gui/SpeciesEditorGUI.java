@@ -8,7 +8,6 @@ import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.ranching.core.species.Species;
 import com.sack.rpgroll.ranching.core.species.SpeciesManager;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
@@ -16,33 +15,32 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
 public class SpeciesEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
+    static final String BACKGROUND = "especie_editor";
+    static final int SIZE = 45;
 
-    private static final int NAME_SLOT = 9;
-    private static final int ICON_SLOT = 10;
-    private static final int ENTITY_TYPE_SLOT = 11;
-    private static final int DESCRIPTION_SLOT = 12;
-    private static final int PRODUCT_TYPES_SLOT = 13;
-    private static final int WEIGHT_MIN_SLOT = 14;
-    private static final int WEIGHT_MAX_SLOT = 15;
-    private static final int BABY_DURATION_SLOT = 16;
-    private static final int JUVENILE_DURATION_SLOT = 17;
-    private static final int ELDER_THRESHOLD_SLOT = 18;
-    private static final int GESTATION_SLOT = 19;
-    private static final int MIN_LITTER_SLOT = 20;
-    private static final int MAX_LITTER_SLOT = 21;
-    private static final int FERTILITY_SLOT = 22;
-    private static final int DIET_TAGS_SLOT = 23;
-    private static final int BASE_PRODUCTION_SLOT = 24;
-    private static final int BACK_SLOT = 40;
+    static final int NAME_SLOT = 9;
+    static final int ICON_SLOT = 10;
+    static final int ENTITY_TYPE_SLOT = 11;
+    static final int DESCRIPTION_SLOT = 12;
+    static final int PRODUCT_TYPES_SLOT = 13;
+    static final int WEIGHT_MIN_SLOT = 14;
+    static final int WEIGHT_MAX_SLOT = 15;
+    static final int BABY_DURATION_SLOT = 16;
+    static final int JUVENILE_DURATION_SLOT = 17;
+    static final int ELDER_THRESHOLD_SLOT = 18;
+    static final int GESTATION_SLOT = 19;
+    static final int MIN_LITTER_SLOT = 20;
+    static final int MAX_LITTER_SLOT = 21;
+    static final int FERTILITY_SLOT = 22;
+    static final int DIET_TAGS_SLOT = 23;
+    static final int BASE_PRODUCTION_SLOT = 24;
+    static final int BACK_SLOT = 40;
 
     private static final long TICK_STEP = 1200L;
 
@@ -53,7 +51,9 @@ public class SpeciesEditorGUI extends InventoryGUI {
 
     public SpeciesEditorGUI(Player player, Species species, SpeciesManager speciesManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.species.editor.title", "id", species.id()), NamedTextColor.GOLD), SIZE);
+        super(player, RanchMenus.title(BACKGROUND,
+                ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.species.editor.title", "id",
+                species.id()), NamedTextColor.GOLD)), SIZE);
         this.current = species;
         this.speciesManager = speciesManager;
         this.chatPromptManager = chatPromptManager;
@@ -72,83 +72,119 @@ public class SpeciesEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, RanchMenus.filler());
         }
 
         var lang = chatPromptManager.lang();
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
-                .setName(lang.component("gui.editor.name_line", "name", current.displayName())).build());
+        setItem(NAME_SLOT, RanchMenus.button(new ItemBuilder(Material.NAME_TAG)
+                .setName(lang.component("gui.editor.name_line", "name", current.displayName())).build()));
 
         setItem(ICON_SLOT, new ItemBuilder(SpeciesBrowserGUI.parseMaterial(current.icon(), Material.COW_SPAWN_EGG))
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.editor.icon_line", "icon", current.icon()), NamedTextColor.YELLOW)).build());
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.editor.icon_line", "icon", current.icon()), NamedTextColor.YELLOW)).build());
 
-        setItem(ENTITY_TYPE_SLOT, new ItemBuilder(Material.ARMOR_STAND)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.entity_type_line", "entity", current.entityType()), NamedTextColor.AQUA))
+        setItem(ENTITY_TYPE_SLOT, RanchMenus.button(new ItemBuilder(Material.ARMOR_STAND)
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.species.editor.entity_type_line", "entity", current.entityType()),
+                                NamedTextColor.AQUA))
                 .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.entity_type_hint"), NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(DESCRIPTION_SLOT, new ItemBuilder(Material.WRITTEN_BOOK)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.editor.description_title"), NamedTextColor.YELLOW))
-                .setLore(ItemBuilder.toLoreLines(current.description().isBlank() ? lang.raw("gui.editor.no_description") : current.description()))
-                .build());
+        setItem(DESCRIPTION_SLOT, RanchMenus.button(new ItemBuilder(Material.WRITTEN_BOOK)
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.editor.description_title"), NamedTextColor.YELLOW))
+                .setLore(ItemBuilder.toLoreLines(
+                        (current.description().isBlank() ? lang.raw("gui.editor.no_description")
+                                : current.description()) + "\n" + lang.raw("gui.editor.clear_hint")))
+                .build()));
 
-        setItem(PRODUCT_TYPES_SLOT, new ItemBuilder(Material.HOPPER)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.product_types_line", "types", String.join(", ", current.productTypes())), NamedTextColor.GOLD))
-                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.product_types_hint"), NamedTextColor.GRAY))
-                .build());
+        setItem(PRODUCT_TYPES_SLOT, RanchMenus.button(new ItemBuilder(Material.HOPPER)
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.species.editor.product_types_line", "types", String.join(", ",
+                                current.productTypes())), NamedTextColor.GOLD))
+                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.product_types_hint"),
+                        NamedTextColor.GRAY),
+                        lang.component("gui.editor.clear_hint"))
+                .build()));
 
-        setItem(WEIGHT_MIN_SLOT, new ItemBuilder(Material.IRON_INGOT)
+        setItem(WEIGHT_MIN_SLOT, RanchMenus.button(new ItemBuilder(Material.IRON_INGOT)
                 .setName(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.weight_min_line", "weight",
                         String.format(Locale.ROOT, "%.1f", current.baseWeightMin())), NamedTextColor.AQUA))
-                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.editor.step10_hint"), NamedTextColor.GRAY)).build());
+                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.editor.step10_hint"),
+                        NamedTextColor.GRAY)).build()));
 
-        setItem(WEIGHT_MAX_SLOT, new ItemBuilder(Material.GOLD_INGOT)
+        setItem(WEIGHT_MAX_SLOT, RanchMenus.button(new ItemBuilder(Material.GOLD_INGOT)
                 .setName(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.weight_max_line", "weight",
                         String.format(Locale.ROOT, "%.1f", current.baseWeightMax())), NamedTextColor.AQUA))
-                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.editor.step10_hint"), NamedTextColor.GRAY)).build());
+                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.editor.step10_hint"),
+                        NamedTextColor.GRAY)).build()));
 
-        setItem(BABY_DURATION_SLOT, new ItemBuilder(Material.EGG)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.baby_duration_line", "duration", ticksToMinutes(current.babyStageDurationTicks())), NamedTextColor.GREEN))
-                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.editor.step1min_hint"), NamedTextColor.GRAY)).build());
+        setItem(BABY_DURATION_SLOT, RanchMenus.button(new ItemBuilder(Material.EGG)
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.species.editor.baby_duration_line", "duration",
+                                ticksToMinutes(current.babyStageDurationTicks())), NamedTextColor.GREEN))
+                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.editor.step1min_hint"),
+                        NamedTextColor.GRAY)).build()));
 
-        setItem(JUVENILE_DURATION_SLOT, new ItemBuilder(Material.LEATHER)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.juvenile_duration_line", "duration", ticksToMinutes(current.juvenileStageDurationTicks())), NamedTextColor.GREEN))
-                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.editor.step1min_hint"), NamedTextColor.GRAY)).build());
+        setItem(JUVENILE_DURATION_SLOT, RanchMenus.button(new ItemBuilder(Material.LEATHER)
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.species.editor.juvenile_duration_line", "duration",
+                                ticksToMinutes(current.juvenileStageDurationTicks())), NamedTextColor.GREEN))
+                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.editor.step1min_hint"),
+                        NamedTextColor.GRAY)).build()));
 
-        setItem(ELDER_THRESHOLD_SLOT, new ItemBuilder(Material.CLOCK)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.elder_threshold_line", "duration", ticksToMinutes(current.elderThresholdTicks())), NamedTextColor.GRAY))
-                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.elder_threshold_hint"), NamedTextColor.GRAY)).build());
+        setItem(ELDER_THRESHOLD_SLOT, RanchMenus.button(new ItemBuilder(Material.CLOCK)
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.species.editor.elder_threshold_line", "duration",
+                                ticksToMinutes(current.elderThresholdTicks())), NamedTextColor.GRAY))
+                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.elder_threshold_hint"),
+                        NamedTextColor.GRAY)).build()));
 
-        setItem(GESTATION_SLOT, new ItemBuilder(Material.PINK_DYE)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.gestation_line", "duration", ticksToMinutes(current.gestationDurationTicks())), NamedTextColor.LIGHT_PURPLE))
-                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.gestation_hint"), NamedTextColor.GRAY)).build());
+        setItem(GESTATION_SLOT, RanchMenus.button(new ItemBuilder(Material.PINK_DYE)
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.species.editor.gestation_line", "duration",
+                                ticksToMinutes(current.gestationDurationTicks())), NamedTextColor.LIGHT_PURPLE))
+                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.gestation_hint"),
+                        NamedTextColor.GRAY)).build()));
 
-        setItem(MIN_LITTER_SLOT, new ItemBuilder(Material.BREAD)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.min_litter_line", "value", current.minLitterSize()), NamedTextColor.WHITE))
-                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.editor.step1_hint"), NamedTextColor.GRAY)).build());
+        setItem(MIN_LITTER_SLOT, RanchMenus.button(new ItemBuilder(Material.BREAD)
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.species.editor.min_litter_line", "value", current.minLitterSize()),
+                                NamedTextColor.WHITE))
+                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.editor.step1_hint"),
+                        NamedTextColor.GRAY)).build()));
 
-        setItem(MAX_LITTER_SLOT, new ItemBuilder(Material.CAKE)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.max_litter_line", "value", current.maxLitterSize()), NamedTextColor.WHITE))
-                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.editor.step1_hint"), NamedTextColor.GRAY)).build());
+        setItem(MAX_LITTER_SLOT, RanchMenus.button(new ItemBuilder(Material.CAKE)
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.species.editor.max_litter_line", "value", current.maxLitterSize()),
+                                NamedTextColor.WHITE))
+                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.editor.step1_hint"),
+                        NamedTextColor.GRAY)).build()));
 
-        setItem(FERTILITY_SLOT, new ItemBuilder(Material.RABBIT_FOOT)
+        setItem(FERTILITY_SLOT, RanchMenus.button(new ItemBuilder(Material.RABBIT_FOOT)
                 .setName(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.fertility_line", "value",
                         String.format(Locale.ROOT, "%.0f", current.baseFertility() * 100)), NamedTextColor.YELLOW))
-                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.editor.step5pct_hint"), NamedTextColor.GRAY)).build());
+                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.editor.step5pct_hint"),
+                        NamedTextColor.GRAY)).build()));
 
-        setItem(DIET_TAGS_SLOT, new ItemBuilder(Material.WHEAT)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.diet_line", "tags", String.join(", ", current.dietTags())), NamedTextColor.GOLD))
-                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.diet_hint"), NamedTextColor.GRAY))
-                .build());
+        setItem(DIET_TAGS_SLOT, RanchMenus.button(new ItemBuilder(Material.WHEAT)
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.species.editor.diet_line", "tags", String.join(", ", current.dietTags())),
+                                NamedTextColor.GOLD))
+                .setLore(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.diet_hint"), NamedTextColor.GRAY),
+                        lang.component("gui.editor.clear_hint"))
+                .build()));
 
-        setItem(BASE_PRODUCTION_SLOT, new ItemBuilder(Material.BUCKET)
-                .setName(ComponentUtils.parseWithDefault(lang.raw("gui.species.editor.base_production_title"), NamedTextColor.AQUA))
+        setItem(BASE_PRODUCTION_SLOT, RanchMenus.button(new ItemBuilder(Material.BUCKET)
+                .setName(ComponentUtils.parseWithDefault(
+                        lang.raw("gui.species.editor.base_production_title"), NamedTextColor.AQUA))
                 .setLore(ItemBuilder.toLoreLines(formatProduction(current.baseProduction())
-                        + "\n" + lang.raw("gui.species.editor.base_production_hint")))
-                .build());
+                        + "\n" + lang.raw("gui.species.editor.base_production_hint")
+                        + "\n" + lang.raw("gui.editor.clear_hint")))
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, RanchMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     private String ticksToMinutes(long ticks) {
@@ -178,17 +214,20 @@ public class SpeciesEditorGUI extends InventoryGUI {
         int sign = event.getClick() == ClickType.RIGHT ? -1 : 1;
 
         if (slot == NAME_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.editor.prompt_name"), value -> replace(withDisplayName(value)));
+            MenuPrompts.ask(chatPromptManager, player, "gui.editor.prompt_name", ChatFormats::text, value ->
+                    replace(withDisplayName(value)));
         } else if (slot == ICON_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.editor.prompt_icon"), value -> replace(withIcon(value)));
+            MenuPrompts.ask(chatPromptManager, player, "gui.editor.prompt_icon", line -> ChatFormats.icon(line,
+                    Material::isItem), value -> replace(withIcon(value)));
         } else if (slot == ENTITY_TYPE_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.species.editor.prompt_entity_type"),
+            MenuPrompts.ask(chatPromptManager, player, "gui.species.editor.prompt_entity_type", ChatFormats::entity,
                     value -> replace(withEntityType(value)));
         } else if (slot == DESCRIPTION_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.editor.prompt_description"), value -> replace(withDescription(value)));
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.editor.prompt_description", String::trim, value ->
+                    replace(withDescription(value)));
         } else if (slot == PRODUCT_TYPES_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.species.editor.prompt_product_types"),
-                    value -> replace(withProductTypes(parseSet(value))));
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.species.editor.prompt_product_types",
+                    ChatFormats::tags, value -> replace(withProductTypes(value)));
         } else if (slot == WEIGHT_MIN_SLOT) {
             replace(withWeightMin(current.baseWeightMin() + sign * 10));
         } else if (slot == WEIGHT_MAX_SLOT) {
@@ -206,50 +245,16 @@ public class SpeciesEditorGUI extends InventoryGUI {
         } else if (slot == MAX_LITTER_SLOT) {
             replace(withMaxLitter(Math.max(current.minLitterSize(), current.maxLitterSize() + sign)));
         } else if (slot == FERTILITY_SLOT) {
-            replace(withFertility(Math.max(0, Math.min(1, current.baseFertility() + sign * 0.05))));
+            replace(withFertility(Math.max(0, Math.min(1, ChatFormats.step(current.baseFertility(), sign * 0.05)))));
         } else if (slot == DIET_TAGS_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.species.editor.prompt_diet_tags"),
-                    value -> replace(withDietTags(parseSet(value))));
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.species.editor.prompt_diet_tags", ChatFormats::tags,
+                    value -> replace(withDietTags(value)));
         } else if (slot == BASE_PRODUCTION_SLOT) {
-            chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.species.editor.prompt_base_production"),
-                    value -> replace(withBaseProduction(parseMap(value))));
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.species.editor.prompt_base_production",
+                    ChatFormats::production, value -> replace(withBaseProduction(value)));
         } else if (slot == BACK_SLOT) {
             onBack.run();
         }
-    }
-
-    private Set<String> parseSet(String raw) {
-
-        Set<String> result = new HashSet<>();
-
-        for (String entry : raw.split(",")) {
-            if (!entry.isBlank()) {
-                result.add(entry.trim().toLowerCase(Locale.ROOT));
-            }
-        }
-
-        return result;
-    }
-
-    private Map<String, Double> parseMap(String raw) {
-
-        Map<String, Double> result = new HashMap<>();
-
-        for (String entry : raw.split(",")) {
-
-            String[] parts = entry.split("=", 2);
-
-            if (parts.length != 2) {
-                continue;
-            }
-
-            try {
-                result.put(parts[0].trim().toLowerCase(Locale.ROOT), Double.parseDouble(parts[1].trim()));
-            } catch (NumberFormatException ignored) {
-            }
-        }
-
-        return result;
     }
 
     private Species withDisplayName(String value) {

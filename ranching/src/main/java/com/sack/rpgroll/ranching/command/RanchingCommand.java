@@ -164,7 +164,7 @@ public class RanchingCommand implements CommandExecutor, TabCompleter {
 
         double price;
         try {
-            price = Double.parseDouble(args[1].replace(",", "."));
+            price = AnimalMarket.parsePrice(args[1]);
         } catch (NumberFormatException e) {
             lang.send(player, "command.ranching.usage_sell");
             return;
