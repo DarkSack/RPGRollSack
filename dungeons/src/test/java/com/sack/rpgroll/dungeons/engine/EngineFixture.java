@@ -38,6 +38,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -57,6 +58,7 @@ import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
@@ -96,6 +98,8 @@ final class EngineFixture implements AutoCloseable {
     /** Criaturas que han aparecido, por id y en orden. */
     final Map<String, List<LivingEntity>> spawned = new HashMap<>();
     final List<String> fired = new ArrayList<>();
+    /** La vida con la que aparecen; 0, sin atributo. */
+    double health;
     long now = 1_000_000;
 
     private final Map<UUID, Player> players = new HashMap<>();
@@ -126,6 +130,15 @@ final class EngineFixture implements AutoCloseable {
             LivingEntity entity = mock(LivingEntity.class);
             when(entity.getUniqueId()).thenReturn(UUID.randomUUID());
             when(entity.getLocation()).thenReturn(i.getArgument(1));
+            if (health > 0) {
+                // Como el servidor: la base se guarda entera y el valor no pasa del tope.
+                double[] base = {health};
+                AttributeInstance attribute = mock(AttributeInstance.class);
+                when(attribute.getBaseValue()).thenAnswer(call -> base[0]);
+                when(attribute.getValue()).thenAnswer(call -> Math.min(1024, base[0]));
+                doAnswer(call -> base[0] = call.getArgument(0)).when(attribute).setBaseValue(anyDouble());
+                when(entity.getAttribute(any())).thenReturn(attribute);
+            }
             spawned.computeIfAbsent(id, key -> new ArrayList<>()).add(entity);
             return Optional.of(entity);
         });

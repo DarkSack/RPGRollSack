@@ -80,6 +80,23 @@ class EncounterDamageTest {
         assertEquals(true, cancelled(w.boss.entity, mock(IronGolem.class), DamageCause.ENTITY_ATTACK));
     }
 
+    /** La dificultad sube su vida y también su daño, y una fase no lo borra. */
+    @Test
+    void difficultyRaisesItsDamageToo() {
+        w.difficulty = 1.5;
+        w.fight(w.player("ana", 1, 1));
+        assertEquals(1.25, w.state.statMultiplier("damage"), 1e-9);
+        w.state.setStatMultipliers(java.util.Map.of("damage", 1.2));
+        assertEquals(1.5, w.state.statMultiplier("damage"), 1e-9);
+        assertEquals(1, w.state.statMultiplier("health"), 1e-9);
+    }
+
+    @Test
+    void withoutDifficultyItsDamageIsItsOwn() {
+        w.fight(w.player("ana", 1, 1));
+        assertEquals(1, w.state.statMultiplier("damage"), 1e-9);
+    }
+
     @Test
     void burningAndPoisonCount() {
         w.fight(w.player("ana", 1, 1));

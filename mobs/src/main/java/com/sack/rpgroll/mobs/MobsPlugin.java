@@ -66,6 +66,7 @@ public class MobsPlugin extends JavaPlugin {
     private com.sack.rpgroll.mobs.encounter.EncounterService encounters;
     private com.sack.rpgroll.mobs.flight.FlightService flights;
     private com.sack.rpgroll.mobs.parts.PartsService parts;
+    private com.sack.rpgroll.mobs.overhaul.action.GrabAction grabs;
     private com.sack.rpgroll.mobs.integration.MagicBridge magic;
     private com.sack.rpgroll.mobs.encounter.EncounterManager altars;
     private com.sack.rpgroll.mobs.encounter.EncounterLimits encounterLimits;
@@ -225,6 +226,22 @@ public class MobsPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, parts, com.sack.rpgroll.mobs.parts.PartsService.INTERVAL,
                 com.sack.rpgroll.mobs.parts.PartsService.INTERVAL);
 
+        java.util.function.BiConsumer<Runnable, Long> later =
+                (task, delay) -> getServer().getScheduler().runTaskLater(this, task, delay);
+        var burrow = new com.sack.rpgroll.mobs.overhaul.action.BurrowAction(engine::getState, sky, later, parts::hide,
+                mob -> instanceService.getDefinitionId(mob).flatMap(mobManager::get)
+                        .ifPresent(definition -> engine.ensureReskinAttached(mob, definition)));
+        actionRegistry.register("BURROW", burrow::run);
+        grabs = new com.sack.rpgroll.mobs.overhaul.action.GrabAction(engine::getState, later,
+                System::currentTimeMillis);
+        getServer().getPluginManager().registerEvents(grabs, this);
+        actionRegistry.register("GRAB", grabs::run);
+        actionRegistry.register("DIVE", (action, ctx) -> {
+            var to = !ctx.marks().isEmpty() ? ctx.marks().getFirst()
+                    : ctx.target() != null ? ctx.target().getLocation() : ctx.mob().getLocation();
+            flights.dive(ctx.mob(), to, com.sack.rpgroll.mobs.attack.AttackParser.millis(action.param("in", "1s"), 1000));
+        });
+
         MobAdminCommand adminCommand = new MobAdminCommand(mobManager, engine, statRegistry, chatPromptManager, this);
         registerCommand("mobadmin", adminCommand);
 
@@ -330,7 +347,8 @@ public class MobsPlugin extends JavaPlugin {
         encounters = new com.sack.rpgroll.mobs.encounter.EncounterService(altars, engine, mobManager::get,
                 new com.sack.rpgroll.mobs.encounter.ArenaGround(protectedLand, actionRegistry), offerings,
                 new com.sack.rpgroll.mobs.encounter.BossCooldowns(System::currentTimeMillis), contextTags::regionIds,
-                at -> difficulty.enabled() ? difficulty.at(at).factor() : 1, () -> encounterLimits,
+                at -> difficulty.enabled() ? difficulty.at(at).factor() : 1,
+                factor -> difficultySettings.damage(factor), () -> encounterLimits,
                 () -> getConfig().getBoolean("overhaul.bosses", false), () -> getServer().getOnlinePlayers(),
                 langManager, System::currentTimeMillis);
         this.altars = altars;
@@ -353,7 +371,7 @@ public class MobsPlugin extends JavaPlugin {
                         engine::arenaPlayers,
                         mob -> encounters.playersOf(mob) == null,
                         mob -> engine.getState(mob.getUniqueId())
-                                .filter(com.sack.rpgroll.mobs.engine.ActiveMobState::airborne).isPresent()),
+                                .filter(state -> state.airborne() || state.buried()).isPresent()),
                 System::currentTimeMillis, Math::random);
         aiTask.ai(ai);
         eliteRuntime.onChange(ai::reconsider);
@@ -585,6 +603,9 @@ public class MobsPlugin extends JavaPlugin {
         }
         if (encounters != null) {
             encounters.stopAll();
+        }
+        if (grabs != null) {
+            grabs.stop();
         }
         if (parts != null) {
             parts.stop();

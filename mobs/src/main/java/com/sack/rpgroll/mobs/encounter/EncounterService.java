@@ -30,6 +30,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
+import java.util.function.DoubleUnaryOperator;
 import java.util.function.ToDoubleFunction;
 
 /** Las peleas de altar: las abre, dice quién participa y quién cobra, y las limpia al acabar. */
@@ -56,6 +57,7 @@ public class EncounterService {
     private final BossCooldowns cooldowns;
     private final Function<Location, Set<String>> regions;
     private final ToDoubleFunction<Location> difficulty;
+    private final DoubleUnaryOperator damage;
     private final Supplier<EncounterLimits> limits;
     private final BooleanSupplier enabled;
     private final Supplier<Collection<? extends Player>> online;
@@ -65,7 +67,7 @@ public class EncounterService {
 
     public EncounterService(EncounterManager altars, MobEngine engine, Function<String, Optional<MobDefinition>> mobs,
             ArenaGround ground, Offerings offerings, BossCooldowns cooldowns, Function<Location, Set<String>> regions,
-            ToDoubleFunction<Location> difficulty, Supplier<EncounterLimits> limits, BooleanSupplier enabled,
+            ToDoubleFunction<Location> difficulty, DoubleUnaryOperator damage, Supplier<EncounterLimits> limits, BooleanSupplier enabled,
             Supplier<Collection<? extends Player>> online, LangManager lang, LongSupplier clock) {
         this.altars = altars;
         this.engine = engine;
@@ -75,6 +77,7 @@ public class EncounterService {
         this.cooldowns = cooldowns;
         this.regions = regions;
         this.difficulty = difficulty;
+        this.damage = damage;
         this.limits = limits;
         this.enabled = enabled;
         this.online = online;
@@ -151,7 +154,9 @@ public class EncounterService {
         fight.boss = boss;
 
         AttributeInstance health = VariantApplier.instance(boss, "max_health");
-        double wanted = health.getBaseValue() * difficulty.applyAsDouble(fight.center)
+        double factor = difficulty.applyAsDouble(fight.center);
+        engine.getState(boss.getUniqueId()).ifPresent(state -> state.damageFactor(damage.applyAsDouble(factor)));
+        double wanted = health.getBaseValue() * factor
                 * (1 + Math.min(MAX_EXTRA_PLAYERS, group.size() - 1) * fight.definition.healthPerExtraPlayer());
         health.setBaseValue(wanted);
         // El juego no pasa de cierta vida (1024 de fábrica): lo que falte se lo quita al daño.

@@ -197,6 +197,7 @@ public class MobEngine {
         state.setPhaseIndex(saved);
         reached.forEach(index -> state.addSkills(phases.get(index).skills()));
         state.setStatMultipliers(Map.of("damage", PhaseEffects.damageMultiplier(phase.statMultipliers())));
+        reached.forEach(index -> state.shed().addAll(phases.get(index).dropParts()));
 
         if (phase.bossBarTitle() != null || phase.bossBarColor() != null) {
             updateBossBarOverride(entity, phase);
@@ -240,7 +241,28 @@ public class MobEngine {
 
         EntityReskin reskin = resolveActiveReskin(entity, definition.model());
         EntityReskinService.ensureAttached(plugin, entity, reskin);
-        ModelsIntegration.ensureAttached(entity, definition.model().modelEngineId(), entity.customName());
+        ActiveMobState state = activeMobs.get(entity.getUniqueId());
+        if (state != null && state.buried()) {
+            return;
+        }
+        ModelsIntegration.ensureAttached(entity, modelOf(definition, state), entity.customName());
+    }
+
+    private static String modelOf(MobDefinition definition, ActiveMobState state) {
+        String own = definition.model().modelEngineId();
+        return state == null ? own
+                : PhaseEffects.model(own, definition.phases(), state.phaseIndex(), ModelsIntegration::canShow);
+    }
+
+    /** El cuerpo de la fase: su modelo y las partes que pierde. */
+    void changeBody(LivingEntity entity, MobDefinition definition, ActiveMobState state, String before) {
+        PhaseEffects.reached(definition.phases().stream().map(MobPhase::healthThresholdPercent).toList(),
+                state.phaseIndex()).forEach(index -> state.shed().addAll(definition.phases().get(index).dropParts()));
+        String model = modelOf(definition, state);
+        if (!state.buried() && !java.util.Objects.equals(before, model)) {
+            ModelsIntegration.remove(entity);
+            ModelsIntegration.ensureAttached(entity, model, entity.customName());
+        }
     }
 
     private EntityReskin resolveActiveReskin(LivingEntity entity, MobModel model) {
@@ -588,12 +610,14 @@ public class MobEngine {
         }
 
         int newIndex = definition.phases().indexOf(phase);
+        String before = modelOf(definition, state);
 
         state.setPhaseIndex(newIndex);
         instanceService.setPhaseIndex(entity, newIndex);
         state.addSkills(phase.skills());
         state.enterPhase(phase);
         applyPhaseStats(entity, state, phase);
+        changeBody(entity, definition, state, before);
 
         if (phase.bossBarTitle() != null || phase.bossBarColor() != null) {
             updateBossBarOverride(entity, phase);

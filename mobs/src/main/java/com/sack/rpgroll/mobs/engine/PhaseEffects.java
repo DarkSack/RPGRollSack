@@ -1,10 +1,13 @@
 package com.sack.rpgroll.mobs.engine;
 
+import com.sack.rpgroll.mobs.core.MobPhase;
+
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
 /**
@@ -68,6 +71,13 @@ public final class PhaseEffects {
                 .filter(i -> thresholds.get(i) >= thresholds.get(current))
                 .sorted(Comparator.comparing((Integer i) -> thresholds.get(i)).reversed())
                 .toList();
+    }
+
+    /** El modelo que le toca: el de la última fase alcanzada que trae uno y se puede poner; si no, el suyo. */
+    public static String model(String own, List<MobPhase> phases, int current, Predicate<String> shows) {
+        return reached(phases.stream().map(MobPhase::healthThresholdPercent).toList(), current).reversed().stream()
+                .map(i -> phases.get(i).model()).filter(model -> model != null && shows.test(model))
+                .findFirst().orElse(own);
     }
 
     /** Rango de fase siguiente: nunca baja. {@code -1} = sin fase. */

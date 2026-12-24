@@ -46,6 +46,8 @@ public class ActiveMobState {
     private com.sack.rpgroll.mobs.flight.Flight flight;
     private List<com.sack.rpgroll.mobs.parts.PartDefinition> parts = List.of();
     private final Set<String> shed = new HashSet<>();
+    private boolean buried;
+    private double damageFactor = 1;
 
     private final Map<UUID, Double> damageContribution = new HashMap<>();
     private final Map<String, Long> skillCooldowns = new HashMap<>();
@@ -119,10 +121,15 @@ public class ActiveMobState {
         activeSkills.addAll(skills);
     }
 
+    /** Lo que la dificultad multiplica su daño, en todas las fases. */
+    public void damageFactor(double factor) {
+        damageFactor = factor;
+    }
+
     /** Multiplicador de la fase actual para {@code key} (p. ej. {@code damage}); 1.0 si no hay. */
     public double statMultiplier(String key) {
         Double value = statMultipliers.get(key);
-        return value == null ? 1.0 : value;
+        return (value == null ? 1.0 : value) * (key.equals("damage") ? damageFactor : 1);
     }
 
     public void setStatMultipliers(Map<String, Double> statMultipliers) {
@@ -242,7 +249,7 @@ public class ActiveMobState {
     }
 
     public boolean invulnerable() {
-        return System.currentTimeMillis() < invulnerableUntil;
+        return buried || System.currentTimeMillis() < invulnerableUntil;
     }
 
     /** Cómo va su vuelo, o {@code null} si no vuela. */
@@ -261,6 +268,15 @@ public class ActiveMobState {
 
     public void parts(List<com.sack.rpgroll.mobs.parts.PartDefinition> parts) {
         this.parts = List.copyOf(parts);
+    }
+
+    /** Está bajo tierra: ni anda, ni ataca, ni recibe daño. */
+    public boolean buried() {
+        return buried;
+    }
+
+    public void buried(boolean buried) {
+        this.buried = buried;
     }
 
     /** Ids de las partes que ha perdido para siempre en esta pelea. */

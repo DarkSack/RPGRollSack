@@ -51,6 +51,7 @@ public class DungeonSession {
     private final Set<UUID> waveEntityIds = new HashSet<>();
     private UUID bossEntityId;
 
+    private final Map<UUID, Double> toughness = new HashMap<>();
     private final Set<UUID> spawnedEntityIds = new HashSet<>();
     private final Set<UUID> currentRoomEntityIds = new HashSet<>();
     private final Map<Integer, Integer> objectiveProgress = new HashMap<>();
@@ -344,7 +345,19 @@ public class DungeonSession {
         currentRoomEntityIds.add(entityId);
     }
 
+    /** La vida que no cupo en el tope del servidor, como divisor del daño que recibe. */
+    void toughness(UUID entityId, double toughness) {
+        if (toughness > 1.001) {
+            this.toughness.put(entityId, toughness);
+        }
+    }
+
+    double toughness(UUID entityId) {
+        return toughness.getOrDefault(entityId, 1.0);
+    }
+
     public void untrackEntity(UUID entityId) {
+        toughness.remove(entityId);
         spawnedEntityIds.remove(entityId);
         currentRoomEntityIds.remove(entityId);
     }

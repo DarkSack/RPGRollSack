@@ -247,6 +247,12 @@ public class MobDefinitionWriter {
             if (phase.invulnerableMillis() > 0) {
                 entry.put("invulnerable", duration(phase.invulnerableMillis()));
             }
+            if (phase.model() != null) {
+                entry.put("model", phase.model());
+            }
+            if (!phase.dropParts().isEmpty()) {
+                entry.put("drop-parts", phase.dropParts());
+            }
 
             raw.add(entry);
         }

@@ -150,7 +150,7 @@ public class DungeonEngine {
             for (int i = 0; i < amount; i++) {
                 MobsIntegration.spawnMob(mobId, location).ifPresent(entity -> {
                     if (session != null) {
-                        prepare(entity, session.difficulty());
+                        prepare(entity, session);
                         session.trackExtraEntity(entity.getUniqueId());
                     }
                 });
@@ -534,7 +534,7 @@ public class DungeonEngine {
             return false;
         }
 
-        prepare(boss.get(), session.difficulty());
+        prepare(boss.get(), session);
         session.trackBoss(boss.get().getUniqueId());
 
         fireDefinitionTrigger(definition, session, DungeonTrigger.BOSS_SPAWN, room, null);
@@ -588,7 +588,7 @@ public class DungeonEngine {
                         spawnSpot(session, definition, room));
 
                 if (entity.isPresent()) {
-                    prepare(entity.get(), session.difficulty());
+                    prepare(entity.get(), session);
                     session.trackWaveEntity(entity.get().getUniqueId());
                     spawned++;
                 }
@@ -611,13 +611,14 @@ public class DungeonEngine {
     }
 
     /** El juego borra a los monstruos lejos de todos: sin esto, la oleada se quedaría sin terminar. */
-    private void prepare(LivingEntity entity, DungeonDifficulty difficulty) {
+    private void prepare(LivingEntity entity, DungeonSession session) {
         entity.setRemoveWhenFarAway(false);
-        applyDifficultyHealth(entity, difficulty);
+        applyDifficultyHealth(entity, session);
     }
 
-    private void applyDifficultyHealth(LivingEntity entity, DungeonDifficulty difficulty) {
+    private void applyDifficultyHealth(LivingEntity entity, DungeonSession session) {
 
+        DungeonDifficulty difficulty = session.difficulty();
         if (difficulty.healthMultiplier() == 1.0) {
             return;
         }
@@ -627,8 +628,16 @@ public class DungeonEngine {
             return;
         }
 
+        double wanted = attribute.getValue() * difficulty.healthMultiplier();
         attribute.setBaseValue(attribute.getBaseValue() * difficulty.healthMultiplier());
         entity.setHealth(attribute.getValue());
+        // El juego no pasa de cierta vida (1024 de fábrica): lo que falte se lo quita al daño.
+        session.toughness(entity.getUniqueId(), wanted / attribute.getValue());
+    }
+
+    /** Entre cuánto se divide el daño que recibe una criatura de una corrida. */
+    public double toughness(UUID entityId) {
+        return findSessionByEntity(entityId).map(session -> session.toughness(entityId)).orElse(1.0);
     }
 
     /** Multiplicador de daño de dificultad para el daño que un mob de esta sesión inflige a un jugador. */

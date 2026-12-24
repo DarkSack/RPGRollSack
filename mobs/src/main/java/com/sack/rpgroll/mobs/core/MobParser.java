@@ -400,7 +400,10 @@ public class MobParser implements ContentParser<MobDefinition> {
                     dialogueLine, particleEffect, attackEvery, attackWeights, invulnerable,
                     map.get("combo") instanceof Number chance ? Math.clamp(chance.doubleValue(), 0, 1) : 0,
                     AttackParser.millis(map.get("combo-rest") == null ? null : map.get("combo-rest").toString(),
-                            MobPhase.DEFAULT_COMBO_REST)));
+                            MobPhase.DEFAULT_COMBO_REST),
+                    map.get("model") == null ? null : map.get("model").toString(),
+                    map.get("drop-parts") instanceof List<?> parts ? parts.stream().map(String::valueOf).toList()
+                            : List.of()));
         }
 
         return phases;

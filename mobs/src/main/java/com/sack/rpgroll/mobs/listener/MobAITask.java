@@ -176,7 +176,7 @@ public class MobAITask implements Runnable {
     private void tickGoals(LivingEntity mob, Mob bukkitMob, MobDefinition definition, ActiveMobState state) {
 
         // Huir va primero: atacar gana siempre que haya objetivo, y escrita detrás no llegaba a mirarse.
-        if (!state.airborne() && definition.ai().goals().stream().anyMatch("FLEE"::equalsIgnoreCase)
+        if (!state.airborne() && !state.buried() && definition.ai().goals().stream().anyMatch("FLEE"::equalsIgnoreCase)
                 && tryFlee(mob, bukkitMob, definition)) {
             return;
         }
@@ -256,7 +256,8 @@ public class MobAITask implements Runnable {
             return true;
         }
 
-        if (state.airborne()) {
+        // Bajo tierra no anda, y con alguien atrapado no muerde.
+        if (state.airborne() || state.buried() || mob.getPassengers().stream().anyMatch(Player.class::isInstance)) {
             bukkitMob.getPathfinder().stopPathfinding();
             return true;
         }

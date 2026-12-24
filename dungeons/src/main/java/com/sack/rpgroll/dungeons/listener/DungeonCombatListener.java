@@ -71,6 +71,18 @@ public class DungeonCombatListener implements Listener {
         }
     }
 
+    /** Después de resistencias y defensa: la vida que el servidor no deja poner. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onToughness(EntityDamageEvent event) {
+        if (event.getCause() == EntityDamageEvent.DamageCause.KILL) {
+            return;
+        }
+        double toughness = engine.toughness(event.getEntity().getUniqueId());
+        if (toughness > 1) {
+            event.setDamage(event.getDamage() / toughness);
+        }
+    }
+
     @EventHandler(ignoreCancelled = true)
     public void onRegainHealth(EntityRegainHealthEvent event) {
 

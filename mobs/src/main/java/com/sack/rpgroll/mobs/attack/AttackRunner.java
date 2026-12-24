@@ -176,7 +176,7 @@ public final class AttackRunner {
 
     /** Dónde está para sus ataques, o {@code null} si ahora no puede dar ninguno: sube, baja o está aturdida. */
     private static Where where(ActiveMobState state) {
-        return !state.airborne() ? Where.GROUND : state.flight().stage() == Stage.AIR ? Where.AIR : null;
+        return state.buried() ? null : !state.airborne() ? Where.GROUND : state.flight().stage() == Stage.AIR ? Where.AIR : null;
     }
 
     /** Desde dónde salen sus marcas: volando, desde el suelo que tiene debajo, que es donde están los jugadores. */
@@ -274,6 +274,7 @@ public final class AttackRunner {
         return actions.stream().map(action -> {
             String key = switch (action.type()) {
                 case "DAMAGE" -> "amount";
+                case "GRAB" -> "damage";
                 case "CAST_SPELL" -> "power";
                 default -> null;
             };

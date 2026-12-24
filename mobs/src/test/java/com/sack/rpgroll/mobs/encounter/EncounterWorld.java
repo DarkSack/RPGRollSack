@@ -97,7 +97,8 @@ final class EncounterWorld {
         when(offerings.of(altar)).thenReturn(offering);
 
         service = new EncounterService(encounters, engine, id -> Optional.ofNullable(mobs.get(id)), ground, offerings,
-                cooldowns, location -> Set.of(), location -> difficulty, () -> new EncounterLimits(3, 30), () -> on,
+                cooldowns, location -> Set.of(), location -> difficulty,
+                factor -> 1 + (factor - 1) * 0.5, () -> new EncounterLimits(3, 30), () -> on,
                 () -> List.copyOf(online), lang, () -> now);
     }
 
