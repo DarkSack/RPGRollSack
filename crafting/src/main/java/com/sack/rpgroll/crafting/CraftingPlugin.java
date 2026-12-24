@@ -97,6 +97,7 @@ public class CraftingPlugin extends JavaPlugin {
             return;
         }
         if (!LibVersion.atLeast(this, "1.1.16")) {
+            getServer().getPluginManager().disablePlugin(this);
             return;
         }
 
