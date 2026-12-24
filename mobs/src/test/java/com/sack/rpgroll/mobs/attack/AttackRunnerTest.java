@@ -43,10 +43,19 @@ class AttackRunnerTest {
     private final List<Runnable> tasks = new ArrayList<>();
     private long tick;
     private final java.util.Set<String> unusable = new java.util.HashSet<>();
+    private double floorY = 64;
+    private boolean noFloor;
     private final AttackRunner runner = new AttackRunner(actions, (task, delay) -> {
         tasks.add(task);
         due.add(new long[] {tick + delay});
-    }, () -> tick * 50, () -> 0, attack -> !unusable.contains(attack.id()));
+    }, () -> tick * 50, () -> 0, attack -> !unusable.contains(attack.id()), at -> {
+        if (noFloor) {
+            return null;
+        }
+        Location ground = at.clone();
+        ground.setY(floorY);
+        return ground;
+    });
     private final List<Location> marks = new ArrayList<>();
     private final Player ana = player("ana", 3, 0);
     private ActiveMobState state = new ActiveMobState(boss.entity.getUniqueId(), "boss", List.of());
@@ -120,6 +129,140 @@ class AttackRunnerTest {
 
     private long count(String what) {
         return log.stream().filter(line -> line.startsWith(what)).count();
+    }
+
+    // ------------------------------------------------------------ En el aire
+
+
+    /** El jefe, volando a esa altura y ya en el aire. */
+    private void flying(double y) {
+        var flight = new com.sack.rpgroll.mobs.flight.Flight(
+                new com.sack.rpgroll.mobs.flight.FlightDefinition(7, 0.5, 600_000, 1000, 6, 4000));
+        flight.next(0, 30, 0, false);
+        flight.next(1000, 30, 0, false);
+        flight.next(2000, 30, 7, false);
+        state.flight(flight);
+        when(boss.entity.getLocation()).thenAnswer(call -> new Location(world, 0, y, 0));
+    }
+
+    @Test
+    void onlyAirAttacksWhileFlying() {
+        flying(71);
+        run(definition(1000, null, attack("ground", Shape.CIRCLE, false, 8),
+                attack("air", Shape.CIRCLE, false, 8).stage(AttackDefinition.Where.AIR)), 200);
+        assertEquals(java.util.Set.of("air"), java.util.Set.copyOf(state.lastAttacks()));
+    }
+
+    @Test
+    void neverAirAttacksOnTheGround() {
+        run(definition(1000, null, attack("ground", Shape.CIRCLE, false, 8),
+                attack("air", Shape.CIRCLE, false, 8).stage(AttackDefinition.Where.AIR)), 200);
+        assertEquals(java.util.Set.of("ground"), java.util.Set.copyOf(state.lastAttacks()));
+    }
+
+    @Test
+    void anyComesFromBoth() {
+        MobDefinition any = definition(1000, null, attack("any", Shape.CIRCLE, false, 8)
+                .stage(AttackDefinition.Where.ANY));
+        run(any, 30);
+        assertEquals(1, count("DAMAGE ana"));
+        flying(71);
+        run(any, 60);
+        assertTrue(count("DAMAGE ana") >= 2);
+    }
+
+    @Test
+    void nothingWhileItTakesOffOrIsStunned() {
+        flying(71);
+        state.flight().hurt(10);
+        run(definition(1000, null, attack("any", Shape.CIRCLE, false, 8).stage(AttackDefinition.Where.ANY)), 100);
+        assertEquals(List.of(), log);
+    }
+
+    /** Su círculo sale del suelo que tiene debajo, no de donde vuela: si no, no alcanzaría a nadie. */
+    @Test
+    void fromTheAirItMarksTheGround() {
+        flying(71);
+        run(definition(60_000, null, attack("a", Shape.CIRCLE, false, 8).stage(AttackDefinition.Where.AIR)), 30);
+        assertEquals(1, count("DAMAGE ana"));
+    }
+
+    @Test
+    void knockedDownMidWarningItDoesNotLand() {
+        flying(71);
+        MobDefinition air = definition(60_000, null, attack("a", Shape.CIRCLE, false, 8)
+                .stage(AttackDefinition.Where.AIR));
+        run(air, 10);
+        state.flight().hurt(10);
+        run(air, 60);
+        assertEquals(0, count("DAMAGE"));
+        assertFalse(state.attacking());
+    }
+
+    // ------------------------------------------------------------ Refugios
+
+    private final List<double[]> drawn = new ArrayList<>();
+
+    private void watchParticles() {
+        org.mockito.Mockito.doAnswer(call -> drawn.add(new double[] {call.getArgument(1), call.getArgument(3)}))
+                .when(world).spawnParticle(org.mockito.ArgumentMatchers.any(org.bukkit.Particle.class),
+                        org.mockito.ArgumentMatchers.anyDouble(), org.mockito.ArgumentMatchers.anyDouble(),
+                        org.mockito.ArgumentMatchers.anyDouble(), org.mockito.ArgumentMatchers.anyInt(),
+                        org.mockito.ArgumentMatchers.anyDouble(), org.mockito.ArgumentMatchers.anyDouble(),
+                        org.mockito.ArgumentMatchers.anyDouble(), org.mockito.ArgumentMatchers.anyDouble());
+    }
+
+    private static AttackDefinition safe(int scatter) {
+        return new AttackDefinition("safe", 10, 0, 0, 20, Shape.SAFE, false, 2, 2, 90, 2, 8, 40, "CRIT", null, null,
+                List.of(new MobAction("CAST_SPELL", Map.of("power", "1"))),
+                List.of(new MobAction("DAMAGE", Map.of("amount", "10"))), List.of()).scatter(scatter);
+    }
+
+    @Test
+    void safeHurtsWhoIsOutside() {
+        Player beto = player("beto", -5, 0);
+        run(definition(60_000, null, safe(0)), 1);
+        assertEquals(2, marks.size());
+        Location refuge = marks.getFirst();
+        move(ana, refuge.getX(), refuge.getZ());
+        run(definition(60_000, null, safe(0)), 45);
+        assertEquals(0, count("DAMAGE ana"));
+        assertEquals(1, count("DAMAGE beto"));
+        assertTrue(beto.isValid());
+    }
+
+    @Test
+    void safeOffersOnePerPlayer() {
+        player("beto", -5, 0);
+        run(definition(60_000, null, safe(3)), 1);
+        assertEquals(5, marks.size());
+        double fromAna = Math.hypot(marks.get(0).getX() - 3, marks.get(0).getZ());
+        double fromBeto = Math.hypot(marks.get(1).getX() + 5, marks.get(1).getZ());
+        assertTrue(fromAna >= 4 && fromAna <= 7, "a " + fromAna);
+        assertTrue(fromBeto >= 4 && fromBeto <= 7, "a " + fromBeto);
+    }
+
+    @Test
+    void safeShowsItsRefuges() {
+        watchParticles();
+        run(definition(60_000, null, safe(0)), 1);
+        assertTrue(drawn.stream().anyMatch(p -> Math.hypot(p[0] - marks.getFirst().getX(),
+                p[1] - marks.getFirst().getZ()) < 0.01), "columna en el centro");
+    }
+
+    @Test
+    void noFloorNoRefuge() {
+        noFloor = true;
+        run(definition(60_000, null, safe(0)), 60);
+        assertEquals(List.of(), log);
+        assertFalse(state.attacking());
+    }
+
+    @Test
+    void aRefugeOnAnotherFloorDoesNotCount() {
+        floorY = 58;
+        run(definition(60_000, null, safe(0)), 60);
+        assertEquals(List.of(), log);
     }
 
     @Test

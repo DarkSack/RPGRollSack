@@ -176,7 +176,8 @@ public class MobAITask implements Runnable {
     private void tickGoals(LivingEntity mob, Mob bukkitMob, MobDefinition definition, ActiveMobState state) {
 
         // Huir va primero: atacar gana siempre que haya objetivo, y escrita detrás no llegaba a mirarse.
-        if (definition.ai().goals().stream().anyMatch("FLEE"::equalsIgnoreCase) && tryFlee(mob, bukkitMob, definition)) {
+        if (!state.airborne() && definition.ai().goals().stream().anyMatch("FLEE"::equalsIgnoreCase)
+                && tryFlee(mob, bukkitMob, definition)) {
             return;
         }
 
@@ -251,6 +252,11 @@ public class MobAITask implements Runnable {
             var arena = engine.arenaPlayers(mob);
             return arena != null ? arena : mob.getWorld().getPlayers();
         })) {
+            bukkitMob.getPathfinder().stopPathfinding();
+            return true;
+        }
+
+        if (state.airborne()) {
             bukkitMob.getPathfinder().stopPathfinding();
             return true;
         }

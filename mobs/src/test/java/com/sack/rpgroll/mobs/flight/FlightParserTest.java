@@ -44,7 +44,7 @@ class FlightParserTest {
                   stunned: 2500ms
                 """).flight());
         FlightDefinition wild = parse("flight: {height: 500, speed: 40, air: 0s, knock-down: -3}\n").flight();
-        assertEquals(new FlightDefinition(20, 1.5, 1000, 14_000, 0, 4000), wild);
+        assertEquals(new FlightDefinition(14, 1.5, 1000, 14_000, 0, 4000), wild);
     }
 
     @Test

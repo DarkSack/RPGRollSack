@@ -18,6 +18,8 @@ public final class AttackParser {
 
     /** 0,6 s: por debajo no da tiempo a apartarse. */
     public static final int MIN_WARN_TICKS = 12;
+    /** Hay que ver el refugio y llegar a él. */
+    private static final int MIN_SAFE_TICKS = 40;
     private static final int MAX_SCATTER = 24;
     private static final long DEFAULT_EVERY = 4000;
     private static final Pattern DURATION = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*(ms|s|m|h|d)?");
@@ -56,12 +58,22 @@ public final class AttackParser {
                 range[1], parsed, "TARGET".equalsIgnoreCase(yaml.getString("at")), yaml.getDouble("size", 4),
                 yaml.getDouble("width", 2), yaml.getDouble("angle", 90), yaml.getDouble("inner", 2),
                 yaml.getInt("max-marks", 8),
-                (int) Math.max(MIN_WARN_TICKS, millis(yaml.getString("warn"), 1200) / 50),
+                (int) Math.max(parsed == AttackDefinition.Shape.SAFE ? MIN_SAFE_TICKS : MIN_WARN_TICKS,
+                        millis(yaml.getString("warn"), 1200) / 50),
                 yaml.getString("particle", "CRIT"), yaml.getString("sound"), yaml.getString("animation"),
                 actions.parseActions(yaml.getList("start")), actions.parseActions(yaml.getList("hit")),
                 actions.parseActions(yaml.getList("end")), when(yaml.getConfigurationSection("when")),
                 yaml.getString("then"), Math.clamp(yaml.getInt("scatter", 0), 0, MAX_SCATTER),
-                Math.clamp(yaml.getDouble("lead", 0), 0, 1));
+                Math.clamp(yaml.getDouble("lead", 0), 0, 1), where(yaml.getString("while"), id));
+    }
+
+    private static AttackDefinition.Where where(String raw, String id) {
+        try {
+            return raw == null ? AttackDefinition.Where.GROUND
+                    : AttackDefinition.Where.valueOf(raw.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("ataque '" + id + "': while '" + raw + "' no es GROUND, AIR ni ANY");
+        }
     }
 
     private static Map<String, Double> when(ConfigurationSection yaml) {
@@ -121,6 +133,9 @@ public final class AttackParser {
             }
             if (attack.lead() > 0) {
                 yaml.put("lead", attack.lead());
+            }
+            if (attack.stage() != AttackDefinition.Where.GROUND) {
+                yaml.put("while", attack.stage().name());
             }
             yaml.put("warn", attack.warnTicks() * 50 + "ms");
             yaml.put("particle", attack.particle());

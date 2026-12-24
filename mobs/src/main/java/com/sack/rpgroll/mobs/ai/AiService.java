@@ -89,7 +89,16 @@ public final class AiService implements Listener, Runnable {
     public record Links(Function<LivingEntity, Optional<MobDefinition>> definition,
             Function<LivingEntity, Optional<String>> variantProfile, Predicate<LivingEntity> owned,
             Predicate<LivingEntity> hidden, Predicate<LivingEntity> attacking,
-            Function<LivingEntity, Collection<Player>> arena, Predicate<LivingEntity> hunting) {
+            Function<LivingEntity, Collection<Player>> arena, Predicate<LivingEntity> hunting,
+            Predicate<LivingEntity> airborne) {
+
+        /** Nadie vuela. */
+        public Links(Function<LivingEntity, Optional<MobDefinition>> definition,
+                Function<LivingEntity, Optional<String>> variantProfile, Predicate<LivingEntity> owned,
+                Predicate<LivingEntity> hidden, Predicate<LivingEntity> attacking,
+                Function<LivingEntity, Collection<Player>> arena, Predicate<LivingEntity> hunting) {
+            this(definition, variantProfile, owned, hidden, attacking, arena, hunting, mob -> false);
+        }
 
         /** Sin salas de otros módulos: toda arena es la de un altar. */
         public Links(Function<LivingEntity, Optional<MobDefinition>> definition,
@@ -479,7 +488,7 @@ public final class AiService implements Listener, Runnable {
         }
         return new Situation(at, location.getYaw(), entry.health, sight, entry.ranged, entry.definition != null,
                 free(mob), links.attacking().test(mob), arena != null && !hunting, arena != null && hunting,
-                entry.moving, entry.control != Control.AIM && blocked(entry), vanilla, candidates, allies, blasts(mob));
+                entry.moving, entry.control != Control.AIM && !links.airborne().test(mob) && blocked(entry), vanilla, candidates, allies, blasts(mob));
     }
 
     private List<Candidate> candidates(Entry entry, Vec at, Collection<Player> arena, double sight, UUID vanilla) {
@@ -601,6 +610,10 @@ public final class AiService implements Listener, Runnable {
             mob.setTarget(null);
         }
         entry.goals.hold(decision.holdsTarget());
+        if (links.airborne().test(mob)) {
+            entry.goals.stay(null); // la lleva FlightService
+            return decision;
+        }
 
         switch (decision.act()) {
             case NONE -> entry.goals.release();

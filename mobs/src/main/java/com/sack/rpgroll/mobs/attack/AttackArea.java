@@ -25,7 +25,7 @@ public record AttackArea(Shape shape, double x, double y, double z, double dirX,
             return false;
         }
         return switch (shape) {
-            case CIRCLE, MARKS -> distance <= size;
+            case CIRCLE, MARKS, SAFE -> distance <= size;
             case RING -> distance >= inner && distance <= size;
             case LINE -> ahead >= 0 && ahead <= size && Math.abs(dx * dirZ - dz * dirX) <= width / 2;
             case CONE -> distance <= size
@@ -38,7 +38,7 @@ public record AttackArea(Shape shape, double x, double y, double z, double dirX,
 
         List<double[]> edge = new ArrayList<>();
         switch (shape) {
-            case CIRCLE, MARKS -> arc(edge, size, 360, points);
+            case CIRCLE, MARKS, SAFE -> arc(edge, size, 360, points);
             case RING -> {
                 arc(edge, size, 360, points);
                 arc(edge, inner, 360, Math.max(4, points / 2));

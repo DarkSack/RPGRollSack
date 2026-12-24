@@ -168,8 +168,7 @@ public class MobEngine {
 
         // El daño acumulado no se puede recuperar: nunca se persistió. Se
         // arranca de cero, que es preferible a no rastrear nada.
-        ActiveMobState state = new ActiveMobState(id, definition.id(), definition.skills());
-        activeMobs.put(id, state);
+        ActiveMobState state = newState(id, definition);
 
         if (definition.bossBar().enabled() && !bossBars.containsKey(id)) {
             createBossBar(entity, definition);
@@ -202,6 +201,28 @@ public class MobEngine {
         if (phase.bossBarTitle() != null || phase.bossBarColor() != null) {
             updateBossBarOverride(entity, phase);
         }
+    }
+
+    private ActiveMobState newState(UUID id, MobDefinition definition) {
+        ActiveMobState state = new ActiveMobState(id, definition.id(), definition.skills());
+        if (definition.flight() != null) {
+            state.flight(new com.sack.rpgroll.mobs.flight.Flight(definition.flight()));
+        }
+        activeMobs.put(id, state);
+        return state;
+    }
+
+    /** Le ha pasado algo que su archivo puede escuchar: acciones, frase y habilidades de ese disparador. */
+    public void fire(LivingEntity entity, MobTrigger trigger) {
+        ActiveMobState state = activeMobs.get(entity.getUniqueId());
+        MobDefinition definition = state == null ? null : mobManager.get(state.definitionId()).orElse(null);
+        if (definition == null) {
+            return;
+        }
+        LivingEntity target = entity instanceof org.bukkit.entity.Mob mob ? mob.getTarget() : null;
+        actionRegistry.executeAll(definition.actionsFor(trigger), new MobActionContext(entity, definition, target));
+        say(entity, Dialogues.lines(definition, trigger));
+        runSkillsFor(trigger, entity, definition, state, target);
     }
 
     public Optional<ActiveMobState> getState(UUID entityId) {
@@ -288,8 +309,7 @@ public class MobEngine {
         applyStats(entity, definition);
         applyEquipment(entity, definition);
 
-        ActiveMobState state = new ActiveMobState(entity.getUniqueId(), definition.id(), definition.skills());
-        activeMobs.put(entity.getUniqueId(), state);
+        ActiveMobState state = newState(entity.getUniqueId(), definition);
 
         if (definition.bossBar().enabled()) {
             createBossBar(entity, definition);

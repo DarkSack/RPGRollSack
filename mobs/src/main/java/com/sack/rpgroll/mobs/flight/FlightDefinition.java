@@ -13,7 +13,8 @@ public record FlightDefinition(double height, double speed, long airMillis, long
         double knockDownPercent, long stunnedMillis) {
 
     public FlightDefinition {
-        height = Math.clamp(height, 3, 20);
+        // La arena de un altar acaba a 16 bloques de alto.
+        height = Math.clamp(height, 3, 14);
         speed = Math.clamp(speed, 0.1, 1.5);
         airMillis = Math.max(1000, airMillis);
         groundMillis = Math.max(1000, groundMillis);

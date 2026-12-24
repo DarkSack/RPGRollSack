@@ -43,6 +43,7 @@ public class ActiveMobState {
     private final com.sack.rpgroll.mobs.attack.Tracker tracker = new com.sack.rpgroll.mobs.attack.Tracker();
     private long farFrom = -1;
     private long nextPunishMillis;
+    private com.sack.rpgroll.mobs.flight.Flight flight;
 
     private final Map<UUID, Double> damageContribution = new HashMap<>();
     private final Map<String, Long> skillCooldowns = new HashMap<>();
@@ -240,6 +241,20 @@ public class ActiveMobState {
 
     public boolean invulnerable() {
         return System.currentTimeMillis() < invulnerableUntil;
+    }
+
+    /** Cómo va su vuelo, o {@code null} si no vuela. */
+    public com.sack.rpgroll.mobs.flight.Flight flight() {
+        return flight;
+    }
+
+    public void flight(com.sack.rpgroll.mobs.flight.Flight flight) {
+        this.flight = flight;
+    }
+
+    /** Sube, vuela, baja o está aturdida: ni anda, ni muerde, ni la mueve nadie más. */
+    public boolean airborne() {
+        return flight != null && flight.stage() != com.sack.rpgroll.mobs.flight.Flight.Stage.GROUND;
     }
 
     public long lastMeleeMillis() {

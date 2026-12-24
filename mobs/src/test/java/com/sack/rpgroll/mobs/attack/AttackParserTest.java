@@ -30,6 +30,29 @@ class AttackParserTest {
     }
 
     @Test
+    void oldAttacksAreGround() {
+        assertEquals(AttackDefinition.Where.GROUND, only("size: 3").stage());
+        assertEquals(AttackDefinition.Where.AIR, only("while: air").stage());
+        assertEquals(AttackDefinition.Where.ANY, only("while: ANY").stage());
+        assertThrows(IllegalArgumentException.class, () -> only("while: UNDERWATER"));
+    }
+
+    @Test
+    void safeWarnsTwoSeconds() {
+        assertEquals(40, only("shape: SAFE, warn: 1s").warnTicks());
+        assertEquals(60, only("shape: SAFE, warn: 3s").warnTicks());
+        assertEquals(20, only("shape: CIRCLE, warn: 1s").warnTicks());
+    }
+
+    @Test
+    void theWriterKeepsWhile() {
+        AttackDefinition air = only("while: AIR, shape: SAFE, warn: 3s");
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.createSection("attacks", AttackParser.toYaml(new AttackSet(1000, List.of(air)), actions -> List.of()));
+        assertEquals(air, parse(yaml.saveToString()).list().getFirst());
+    }
+
+    @Test
     void readsEveryKey() {
 
         AttackSet set = parse("""

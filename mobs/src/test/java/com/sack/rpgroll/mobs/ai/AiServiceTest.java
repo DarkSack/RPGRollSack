@@ -74,6 +74,7 @@ class AiServiceTest {
     private boolean refuses;
     private boolean on = true;
     private boolean hidden;
+    private boolean airborne;
     private MobDefinition definition;
     private long now = 100_000;
     private AiService service;
@@ -118,7 +119,7 @@ class AiServiceTest {
         AiRules rules = AiRules.from(YamlConfiguration.loadConfiguration(new File("src/main/resources/ai/_rules.yml")));
         service = new AiService(profiles, () -> rules, () -> on, new AiService.Links(
                 m -> Optional.ofNullable(definition), m -> Optional.empty(), m -> false, m -> hidden, m -> false,
-                m -> null), () -> now, () -> 0.3);
+                m -> null, m -> false, m -> airborne), () -> now, () -> 0.3);
     }
 
     @AfterEach
@@ -162,6 +163,20 @@ class AiServiceTest {
         definition = mock(MobDefinition.class);
         when(definition.bossBar()).thenReturn(mock(MobBossBarDef.class));
         when(definition.ai()).thenReturn(new AIBehaviorDef(List.of(goals), 20, 25, 1.2, List.of(), null));
+    }
+
+    /** En el aire sigue sabiendo a quién ataca, pero no anda, ni salta, ni busca rutas. */
+    @Test
+    void whileFlyingItOnlyAims() {
+        own("ATTACK_PLAYERS");
+        airborne = true;
+        arrives();
+        pass(20);
+        assertEquals(player, service.target(mob));
+        assertTrue(service.steering(mob), "que nadie más la mueva");
+        verify(path, never()).findPath(any(LivingEntity.class));
+        verify(path, never()).moveTo(any(Location.class), org.mockito.ArgumentMatchers.anyDouble());
+        verify(mob, never()).setVelocity(any());
     }
 
     @Test

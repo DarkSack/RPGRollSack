@@ -12,7 +12,7 @@ import java.util.UUID;
 public final class Encounter {
 
     /** Más arriba o más abajo que esto ya es estar fuera. */
-    private static final double HEIGHT = 16;
+    static final double HEIGHT = 16;
 
     final Location center;
     /** {@code null} en las que empieza un administrador. */

@@ -4,6 +4,7 @@ import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.mobs.attack.AttackRunner;
 import com.sack.rpgroll.mobs.core.MobDefinition;
 import com.sack.rpgroll.mobs.encounter.AltarCheck.Reason;
+import com.sack.rpgroll.mobs.engine.ActiveMobState;
 import com.sack.rpgroll.mobs.engine.MobEngine;
 import com.sack.rpgroll.mobs.overhaul.action.OverhaulActions;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantApplier;
@@ -218,17 +219,35 @@ public class EncounterService {
         fight.emptySinceMillis = 0;
         border(fight);
         if (!fight.inside(fight.boss.getLocation())) {
-            fight.boss.teleport(ground.spot(fight.center));
+            fight.boss.teleport(airborne(fight) ? above(fight) : ground.spot(fight.center));
         }
         if (fight.passes % PATH_EVERY == 0) {
             chase(fight, group, now);
         }
     }
 
+    private boolean airborne(Encounter fight) {
+        return engine.getState(fight.boss.getUniqueId()).filter(ActiveMobState::airborne).isPresent();
+    }
+
+    /** Sobre el centro, a la altura que llevaba. */
+    private static Location above(Encounter fight) {
+        Location at = fight.center.clone();
+        at.setY(Math.clamp(fight.boss.getLocation().getY(), at.getY(), at.getY() + Encounter.HEIGHT - 2));
+        return at;
+    }
+
+    /** Donde pelea ese jefe, o {@code null} si no es de un altar. */
+    public com.sack.rpgroll.mobs.flight.FlightService.Arena arenaOf(LivingEntity mob) {
+        return of(mob).map(fight -> new com.sack.rpgroll.mobs.flight.FlightService.Arena(fight.center(),
+                fight.definition.radius())).orElse(null);
+    }
+
     /** Si lleva un rato sin camino hasta nadie, va él. */
     private void chase(Encounter fight, List<Player> group, long now) {
 
-        if (group.stream().anyMatch(player -> ground.reaches(fight.boss, player))) {
+        // Volando no tiene camino hasta nadie, y no es que no llegue.
+        if (airborne(fight) || group.stream().anyMatch(player -> ground.reaches(fight.boss, player))) {
             fight.unreachableSinceMillis = 0;
         } else if (fight.unreachableSinceMillis == 0) {
             fight.unreachableSinceMillis = now;

@@ -22,5 +22,9 @@ public enum MobTrigger {
     /** Sale de su escondite ({@code hide.reveal}). */
     REVEAL,
     /** Se esconde. */
-    HIDE
+    HIDE,
+    /** Echa a volar ({@code flight}). */
+    TAKE_OFF,
+    /** Le han quitado bastante vida en el aire y cae aturdida. */
+    KNOCKED_DOWN
 }

@@ -64,6 +64,7 @@ public class MobsPlugin extends JavaPlugin {
     private com.sack.rpgroll.mobs.ai.AiRules aiRules;
     private com.sack.rpgroll.mobs.ai.AiService ai;
     private com.sack.rpgroll.mobs.encounter.EncounterService encounters;
+    private com.sack.rpgroll.mobs.flight.FlightService flights;
     private com.sack.rpgroll.mobs.integration.MagicBridge magic;
     private com.sack.rpgroll.mobs.encounter.EncounterManager altars;
     private com.sack.rpgroll.mobs.encounter.EncounterLimits encounterLimits;
@@ -200,12 +201,20 @@ public class MobsPlugin extends JavaPlugin {
         magic.spells(); // si ese Magic es antiguo, avisa ya y no a media pelea
         com.sack.rpgroll.mobs.overhaul.action.SpellAction.register(actionRegistry, magic::spells, engine::arenaPlayers);
 
+        var sky = new com.sack.rpgroll.mobs.flight.Sky();
         MobAITask aiTask = new MobAITask(engine, instanceService, regionManager, mobManager,
                 new com.sack.rpgroll.mobs.attack.AttackRunner(actionRegistry,
                         (task, delay) -> getServer().getScheduler().runTaskLater(this, task, delay),
                         System::currentTimeMillis, Math::random,
-                        com.sack.rpgroll.mobs.overhaul.action.SpellAction.usable(magic::spells)));
+                        com.sack.rpgroll.mobs.overhaul.action.SpellAction.usable(magic::spells), sky::floor));
         getServer().getScheduler().runTaskTimer(this, aiTask, AI_TICK_INTERVAL, AI_TICK_INTERVAL);
+
+        flights = new com.sack.rpgroll.mobs.flight.FlightService(() -> engine.getActiveMobs().values(),
+                getServer()::getEntity, mob -> encounters == null ? null : encounters.arenaOf(mob),
+                sky, System::currentTimeMillis, engine::fire);
+        getServer().getPluginManager().registerEvents(flights, this);
+        getServer().getScheduler().runTaskTimer(this, flights, com.sack.rpgroll.mobs.flight.FlightService.INTERVAL,
+                com.sack.rpgroll.mobs.flight.FlightService.INTERVAL);
 
         MobAdminCommand adminCommand = new MobAdminCommand(mobManager, engine, statRegistry, chatPromptManager, this);
         registerCommand("mobadmin", adminCommand);
@@ -333,7 +342,9 @@ public class MobsPlugin extends JavaPlugin {
                         mob -> engine.getState(mob.getUniqueId())
                                 .filter(com.sack.rpgroll.mobs.engine.ActiveMobState::attacking).isPresent(),
                         engine::arenaPlayers,
-                        mob -> encounters.playersOf(mob) == null),
+                        mob -> encounters.playersOf(mob) == null,
+                        mob -> engine.getState(mob.getUniqueId())
+                                .filter(com.sack.rpgroll.mobs.engine.ActiveMobState::airborne).isPresent()),
                 System::currentTimeMillis, Math::random);
         aiTask.ai(ai);
         eliteRuntime.onChange(ai::reconsider);

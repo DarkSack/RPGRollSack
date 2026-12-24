@@ -123,6 +123,34 @@ class ArenaTest {
         verify(w.ground).visit(w.boss.entity, ana);
     }
 
+    private void takeOff() {
+        var flight = new com.sack.rpgroll.mobs.flight.Flight(
+                new com.sack.rpgroll.mobs.flight.FlightDefinition(7, 0.5, 60_000, 1000, 6, 4000));
+        flight.next(0, 30, 0, false);
+        flight.next(1000, 30, 0, false);
+        w.state.flight(flight);
+    }
+
+    @Test
+    void aFlyingBossDoesNotBlink() {
+        w.fight(w.player("ana", 1, 1));
+        takeOff();
+        when(w.ground.reaches(any(), any())).thenReturn(false);
+        w.pass(25);
+        verify(w.ground, never()).visit(any(), any());
+    }
+
+    /** Vuelve sobre el centro, no al suelo. */
+    @Test
+    void aFlyingBossOutsideComesBackInTheAir() {
+        w.fight(w.player("ana", 1, 1));
+        takeOff();
+        w.x = 60;
+        w.pass(0.5);
+        assertEquals(0.5, w.x);
+        assertEquals(0.5, w.z);
+    }
+
     @Test
     void theBarIsForTheGroup() {
         Player ana = w.player("ana", 1, 1);

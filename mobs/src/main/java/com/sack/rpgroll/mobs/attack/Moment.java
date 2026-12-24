@@ -50,7 +50,9 @@ public record Moment(Set<Fact> facts, List<Double> distances) {
 
     private static final double SUITS = 2;
     private static final Map<Shape, Fact> BY_SHAPE = Map.of(Shape.CIRCLE, Fact.CROWD, Shape.RING, Fact.CROWD,
-            Shape.LINE, Fact.FAR, Shape.CONE, Fact.CLOSE, Shape.MARKS, Fact.UNREACHABLE);
+            Shape.LINE, Fact.FAR, Shape.CONE, Fact.CLOSE, Shape.MARKS, Fact.UNREACHABLE,
+            Shape.SAFE, Fact.CROWD);
+    private static final Set<Shape> ANYWHERE = EnumSet.of(Shape.MARKS, Shape.SAFE);
 
     /** Los nombres que valen en {@code when:}. */
     public static Set<String> known() {
@@ -61,8 +63,13 @@ public record Moment(Set<Fact> facts, List<Double> distances) {
 
     static Moment of(LivingEntity boss, LivingEntity target, Collection<? extends Player> reachable, boolean still,
             boolean kiting) {
+        return of(boss, boss.getLocation(), target, reachable, still, kiting);
+    }
 
-        Location from = boss.getLocation();
+    /** @param from desde dónde pelea: volando, el suelo de debajo */
+    static Moment of(LivingEntity boss, Location from, LivingEntity target, Collection<? extends Player> reachable,
+            boolean still, boolean kiting) {
+
         Location at = target.getLocation();
         List<Double> distances = reachable.stream().filter(player -> AttackRunner.fights(player)
                         && boss.getWorld().equals(player.getWorld()))
@@ -103,7 +110,7 @@ public record Moment(Set<Fact> facts, List<Double> distances) {
 
     /** Por cuánto se multiplica el peso de ese ataque ahora. */
     public double factor(AttackDefinition attack) {
-        boolean fromBoss = !attack.atTarget() && attack.shape() != Shape.MARKS;
+        boolean fromBoss = !attack.atTarget() && !ANYWHERE.contains(attack.shape());
         if (fromBoss && facts.contains(Fact.UNREACHABLE) && !attack.when().containsKey("unreachable")) {
             return 0;
         }
@@ -124,7 +131,7 @@ public record Moment(Set<Fact> facts, List<Double> distances) {
         if (fact != Fact.CROWD) {
             return facts.contains(fact);
         }
-        double reach = attack.atTarget() || attack.shape() == Shape.MARKS ? attack.maxRange() : attack.size();
+        double reach = attack.atTarget() || ANYWHERE.contains(attack.shape()) ? attack.maxRange() : attack.size();
         return distances.stream().filter(distance -> distance <= reach).count() >= 2;
     }
 
