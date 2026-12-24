@@ -104,7 +104,7 @@ Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la co
 - 🐉 **Jefes que vuelan** — despegan, atacan desde el aire y bajan en picado. Si les haces bastante daño arriba, caen aturdidos. Con espada también se les gana: pasan más tiempo abajo que arriba
 - 🧩 **Jefes por partes** — a la Serpiente se le pega en cualquier tramo; al Gólem hay que romperle los cristales para quitarle la coraza
 - 🎯 **Ataques nuevos** — uno en el que hay que correr al refugio, uno que se hunde y sale bajo ti, uno que te traga hasta que tus compañeros lo golpeen y cadenas de varios golpes. Todo en YAML, para los tuyos también
-- 🏰 **Dungeons** — la dificultad de la mazmorra cuenta también en los ataques de los jefes y en el daño que reciben
+- 🏰 **Dificultad** — en los altares sube también el daño de los ataques del jefe; en Dungeons, un jefe ya no se queda en 1024 de vida: lo que falte se descuenta del daño que recibe
 - 🔧 **Arreglo** — un crítico de RPGRoll contra una criatura con modelo quitaba el doble o más, en lugar de la mitad más
 
 ## RPGRoll-Mobs 1.10.1
