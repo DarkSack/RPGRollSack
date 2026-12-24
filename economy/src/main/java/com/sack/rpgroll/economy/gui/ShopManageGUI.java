@@ -29,14 +29,14 @@ import java.util.List;
  */
 public class ShopManageGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/tienda_gestion): volver (44) va dibujado; añadir, renombrar y abrir/cerrar llevan hueco. */
+    /** El fondo, en tools/economy/menus.py. */
     public static final String BACKGROUND = "tienda_gestion";
 
-    private static final int SIZE = 45;
-    private static final int ADD_HELD_SLOT = 39;
-    private static final int RENAME_SLOT = 40;
-    private static final int TOGGLE_OPEN_SLOT = 41;
-    private static final int BACK_SLOT = 44;
+    static final int SIZE = 45;
+    static final int ADD_HELD_SLOT = 39;
+    static final int RENAME_SLOT = 40;
+    static final int TOGGLE_OPEN_SLOT = 41;
+    static final int BACK_SLOT = 44;
 
     private final PlayerShop shop;
     private final ShopManager shopManager;
@@ -46,7 +46,7 @@ public class ShopManageGUI extends InventoryGUI {
 
     public ShopManageGUI(Player player, PlayerShop shop, ShopManager shopManager, ChatPromptManager chatPromptManager,
             Runnable onBack) {
-        super(player, EconomyMenus.skin().title(BACKGROUND,
+        super(player, EconomyMenus.title(BACKGROUND,
                 chatPromptManager.lang().component("shop.manage.title", "name", shop.name())), SIZE);
         this.shop = shop;
         this.shopManager = shopManager;
@@ -75,19 +75,19 @@ public class ShopManageGUI extends InventoryGUI {
                     lang.component("shop.manage.click_withdraw")));
         }
 
-        setItem(ADD_HELD_SLOT, new ItemBuilder(Material.HOPPER)
+        setItem(ADD_HELD_SLOT, EconomyMenus.button(new ItemBuilder(Material.HOPPER)
                 .setName(lang.component("shop.manage.add_held"))
                 .setLore(lang.component("shop.manage.add_held_hint_stack"))
-                .build());
+                .build()));
 
-        setItem(RENAME_SLOT, new ItemBuilder(Material.NAME_TAG)
-                .setName(lang.component("shop.manage.rename")).build());
+        setItem(RENAME_SLOT, EconomyMenus.button(new ItemBuilder(Material.NAME_TAG)
+                .setName(lang.component("shop.manage.rename")).build()));
 
-        setItem(TOGGLE_OPEN_SLOT, new ItemBuilder(shop.isOpen() ? Material.LIME_CONCRETE : Material.RED_CONCRETE)
+        setItem(TOGGLE_OPEN_SLOT, EconomyMenus.toggle(new ItemBuilder(shop.isOpen() ? Material.LIME_CONCRETE : Material.RED_CONCRETE)
                 .setName(lang.component(shop.isOpen() ? "shop.manage.state_open" : "shop.manage.state_closed"))
-                .build());
+                .build(), shop.isOpen()));
 
-        setItem(BACK_SLOT, EconomyMenus.skin().button(ItemBuilder.createCancelButton(lang.raw("common.back"))));
+        setItem(BACK_SLOT, EconomyMenus.button(ItemBuilder.createCancelButton(lang.raw("common.back"))));
     }
 
     @Override
@@ -114,7 +114,6 @@ public class ShopManageGUI extends InventoryGUI {
             chatPromptManager.prompt(player, lang.raw("shop.manage.prompt_rename"), value -> {
                 shop.setName(value);
                 shopManager.save(shop);
-                open();
             });
             return;
         }
@@ -153,7 +152,6 @@ public class ShopManageGUI extends InventoryGUI {
             double price = AuctionPrices.parse(priceValue);
             if (!Amounts.valid(price)) {
                 lang.send(player, "common.invalid_price");
-                open();
                 return;
             }
 
@@ -161,7 +159,6 @@ public class ShopManageGUI extends InventoryGUI {
             ItemStack hand = player.getInventory().getItemInMainHand();
             if (hand.getType().isAir() || !hand.isSimilar(snapshot)) {
                 lang.send(player, "shop.manage.item_changed");
-                open();
                 return;
             }
 
@@ -170,13 +167,11 @@ public class ShopManageGUI extends InventoryGUI {
 
             if (listing.isEmpty()) {
                 lang.send(player, "shop.manage.full", "max", ShopManager.MAX_LISTINGS);
-                open();
                 return;
             }
 
             player.getInventory().setItemInMainHand(null);
             lang.send(player, "shop.manage.stock_added", "count", stack.getAmount(), "stock", listing.get().stock());
-            open();
         });
     }
 

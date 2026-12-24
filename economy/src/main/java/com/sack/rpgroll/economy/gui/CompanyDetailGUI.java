@@ -6,7 +6,6 @@ import com.sack.rpgroll.economy.auction.AuctionPrices;
 import com.sack.rpgroll.economy.bank.BankManager;
 import com.sack.rpgroll.economy.company.Company;
 import com.sack.rpgroll.economy.company.CompanyManager;
-import com.sack.rpgroll.economy.company.CompanyRole;
 import com.sack.rpgroll.economy.company.CompanyService;
 import com.sack.rpgroll.economy.currency.CurrencyManager;
 import com.sack.rpgroll.economy.wallet.Amounts;
@@ -25,18 +24,18 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 
 public class CompanyDetailGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/empresa): volver (22) va dibujado; las acciones llevan hueco. */
+    /** El fondo, en tools/economy/menus.py. */
     public static final String BACKGROUND = "empresa";
 
-    private static final int SIZE = 27;
+    static final int SIZE = 27;
 
-    private static final int DEPOSIT_SLOT = 10;
-    private static final int WITHDRAW_SLOT = 11;
-    private static final int HIRE_SLOT = 13;
-    private static final int FIRE_SLOT = 14;
-    private static final int PAY_SALARIES_SLOT = 15;
-    private static final int DISBAND_SLOT = 21;
-    private static final int BACK_SLOT = 22;
+    static final int DEPOSIT_SLOT = 10;
+    static final int WITHDRAW_SLOT = 11;
+    static final int HIRE_SLOT = 13;
+    static final int FIRE_SLOT = 14;
+    static final int PAY_SALARIES_SLOT = 15;
+    static final int DISBAND_SLOT = 21;
+    static final int BACK_SLOT = 22;
 
     private final Company company;
     private final CompanyManager companyManager;
@@ -50,7 +49,7 @@ public class CompanyDetailGUI extends InventoryGUI {
     public CompanyDetailGUI(Player player, Company company, CompanyManager companyManager,
             CompanyService companyService, BankManager bankManager, CurrencyManager currencyManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, EconomyMenus.skin().title(BACKGROUND, chatPromptManager.lang().component("company.detail.title", "name", company.name())), SIZE);
+        super(player, EconomyMenus.title(BACKGROUND, chatPromptManager.lang().component("company.detail.title", "name", company.name())), SIZE);
         this.company = company;
         this.companyManager = companyManager;
         this.companyService = companyService;
@@ -74,31 +73,33 @@ public class CompanyDetailGUI extends InventoryGUI {
         double treasury = bankManager.get(company.bankAccountId()).map(a -> a.balance(currency.id())).orElse(0.0);
         boolean canManage = company.canManage(player.getUniqueId());
 
-        setItem(DEPOSIT_SLOT, new ItemBuilder(Material.LIME_DYE)
+        setItem(DEPOSIT_SLOT, EconomyMenus.button(new ItemBuilder(Material.LIME_DYE)
                 .setName(lang.component("company.detail.deposit"))
-                .setLore(lang.component("company.detail.treasury_lore", "value", currency.format(treasury))).build());
+                .setLore(lang.component("company.detail.treasury_lore", "value", currency.format(treasury))).build()));
 
-        setItem(WITHDRAW_SLOT, new ItemBuilder(Material.RED_DYE)
+        setItem(WITHDRAW_SLOT, EconomyMenus.button(new ItemBuilder(Material.RED_DYE)
                 .setName(lang.component("company.detail.withdraw"))
                 .setLore(lang.component(canManage ? "company.detail.requires_manager" : "company.detail.no_permission_lore"))
-                .build());
+                .build()));
 
-        setItem(HIRE_SLOT, new ItemBuilder(Material.PLAYER_HEAD)
+        setItem(HIRE_SLOT, EconomyMenus.button(new ItemBuilder(Material.PLAYER_HEAD)
                 .setName(lang.component("company.detail.hire"))
-                .setLore(lang.component("company.list.lore_employees", "count", company.members().size())).build());
+                .setLore(lang.component("company.list.lore_employees", "count", company.members().size())).build()));
 
-        setItem(FIRE_SLOT, new ItemBuilder(Material.BARRIER)
-                .setName(lang.component("company.detail.fire")).build());
+        setItem(FIRE_SLOT, EconomyMenus.button(new ItemBuilder(Material.BARRIER)
+                .setName(lang.component("company.detail.fire"))
+                .setLore(lang.component(canManage ? "company.detail.requires_manager" : "company.detail.no_permission_lore")).build()));
 
-        setItem(PAY_SALARIES_SLOT, new ItemBuilder(Material.GOLD_INGOT)
-                .setName(lang.component("company.detail.pay_salaries")).build());
+        setItem(PAY_SALARIES_SLOT, EconomyMenus.button(new ItemBuilder(Material.GOLD_INGOT)
+                .setName(lang.component("company.detail.pay_salaries"))
+                .setLore(lang.component(canManage ? "company.detail.requires_manager" : "company.detail.no_permission_lore")).build()));
 
-        setItem(DISBAND_SLOT, new ItemBuilder(Material.TNT)
+        setItem(DISBAND_SLOT, EconomyMenus.button(new ItemBuilder(Material.TNT)
                 .setName(lang.component("company.detail.disband"))
                 .setLore(lang.component("company.detail.owner_only_lore"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, EconomyMenus.skin().button(ItemBuilder.createCancelButton(lang.raw("common.back"))));
+        setItem(BACK_SLOT, EconomyMenus.button(ItemBuilder.createCancelButton(lang.raw("common.back"))));
     }
 
     @Override
@@ -108,24 +109,23 @@ public class CompanyDetailGUI extends InventoryGUI {
         int slot = event.getSlot();
         String currencyId = currencyManager.defaultCurrency().id();
 
+        if ((slot == HIRE_SLOT || slot == FIRE_SLOT || slot == PAY_SALARIES_SLOT)
+                && !company.canManage(player.getUniqueId())) {
+            lang.send(player, "common.no_permission");
+            return;
+        }
+
         if (slot == DEPOSIT_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("company.detail.prompt_deposit"), value -> {
-                notify(companyService.depositTreasury(player.getUniqueId(), company, currencyId, parseAmount(value)));
-                build();
-            });
+            chatPromptManager.prompt(player, lang.raw("company.detail.prompt_deposit"), value -> notify(
+                    companyService.depositTreasury(player.getUniqueId(), company, currencyId, parseAmount(value))));
         } else if (slot == WITHDRAW_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("company.detail.prompt_withdraw"), value -> {
-                notify(companyService.withdrawTreasury(player.getUniqueId(), company, currencyId, parseAmount(value)));
-                build();
-            });
+            chatPromptManager.prompt(player, lang.raw("company.detail.prompt_withdraw"), value -> notify(
+                    companyService.withdrawTreasury(player.getUniqueId(), company, currencyId, parseAmount(value))));
         } else if (slot == HIRE_SLOT) {
             chatPromptManager.prompt(player, lang.raw("company.detail.prompt_hire_name"), name -> {
 
-                // Un nombre que nunca entró daría un UUID inventado: el salario se pagaría a nadie.
-                OfflinePlayer target = Bukkit.getOfflinePlayerIfCached(name.trim());
+                OfflinePlayer target = known(name);
                 if (target == null) {
-                    lang.send(player, "company.detail.unknown_player", "name", name.trim());
-                    build();
                     return;
                 }
 
@@ -133,19 +133,20 @@ public class CompanyDetailGUI extends InventoryGUI {
                     double wage = parseAmount(wageValue);
                     if (!Amounts.valid(wage)) {
                         lang.send(player, "common.invalid_money");
-                        build();
                         return;
                     }
-                    companyService.hire(company, target.getUniqueId(), CompanyRole.EMPLOYEE, wage);
-                    lang.send(player, "company.detail.hired", "name", name);
-                    build();
+                    boolean hired = companyService.hire(player.getUniqueId(), company, target.getUniqueId(), wage);
+                    lang.send(player, hired ? "company.detail.hired" : "company.detail.cannot_change", "name", name);
                 });
             });
         } else if (slot == FIRE_SLOT) {
             chatPromptManager.prompt(player, lang.raw("company.detail.prompt_fire_name"), name -> {
-                companyService.fire(company, Bukkit.getOfflinePlayer(name).getUniqueId());
-                lang.send(player, "company.detail.fired", "name", name);
-                build();
+                OfflinePlayer target = known(name);
+                if (target != null) {
+                    boolean fired = company.isMember(target.getUniqueId())
+                            && companyService.fire(player.getUniqueId(), company, target.getUniqueId());
+                    lang.send(player, fired ? "company.detail.fired" : "company.detail.cannot_change", "name", name);
+                }
             });
         } else if (slot == PAY_SALARIES_SLOT) {
             int paid = companyService.paySalaries(company, currencyId);
@@ -166,6 +167,15 @@ public class CompanyDetailGUI extends InventoryGUI {
         } else if (slot == BACK_SLOT) {
             onBack.run();
         }
+    }
+
+    /** Un nombre que nunca entró daría un UUID inventado: el salario se pagaría a nadie. */
+    private OfflinePlayer known(String name) {
+        OfflinePlayer target = Bukkit.getOfflinePlayerIfCached(name.trim());
+        if (target == null) {
+            lang.send(player, "company.detail.unknown_player", "name", name.trim());
+        }
+        return target;
     }
 
     /** Lo escrito por el jugador (acepta 1.5k y 2m); NaN si no se entiende, y los servicios lo rechazan. */

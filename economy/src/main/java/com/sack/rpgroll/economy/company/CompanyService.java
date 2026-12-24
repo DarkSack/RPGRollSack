@@ -61,6 +61,29 @@ public class CompanyService {
         return EconomyResult.SUCCESS;
     }
 
+    /**
+     * Contrata (o cambia el sueldo) en nombre de {@code actorId}. Solo puede quien administra la empresa, y al dueño no
+     * lo contrata ni lo despide nadie.
+     *
+     * @return false si {@code actorId} no puede; no cambia nada
+     */
+    public boolean hire(UUID actorId, Company company, UUID playerId, double wage) {
+        if (!company.canManage(actorId) || company.ownerId().equals(playerId)) {
+            return false;
+        }
+        hire(company, playerId, company.members().getOrDefault(playerId, CompanyRole.EMPLOYEE), wage);
+        return true;
+    }
+
+    /** Despide en nombre de {@code actorId}, con las reglas de {@link #hire(UUID, Company, UUID, double)}. */
+    public boolean fire(UUID actorId, Company company, UUID playerId) {
+        if (!company.canManage(actorId) || company.ownerId().equals(playerId)) {
+            return false;
+        }
+        fire(company, playerId);
+        return true;
+    }
+
     public void hire(Company company, UUID playerId, CompanyRole role, double wage) {
         company.members().put(playerId, role);
         // Un salario NaN pasaba "wage <= 0" y "saldo < wage" y dejaba la tesorería en NaN al pagar.

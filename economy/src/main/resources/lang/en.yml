@@ -12,6 +12,7 @@ common:
   invalid_amount: "&cInvalid amount."
   invalid_money: "&cInvalid amount."
   invalid_price: "&cInvalid price."
+  invalid_value: "&cInvalid value: {value}"
   need_item_in_hand: "&cYou need to be holding an item."
   none: "(none)"
   none_keyword: "none"
@@ -25,6 +26,7 @@ common:
   click_edit: "&eClick to edit"
   click_manage: "&7Click to manage"
   click_toggle: "&7Click to toggle"
+  clear_hint: "&7Right-click to clear"
   click_plus1_minus1: "&7Click: +1 · Right-click: -1"
   click_plus10_minus10: "&7Click: +10 · Right-click: -10"
   click_plus01_minus01: "&7Click: +0.1 · Right-click: -0.1"
@@ -91,9 +93,10 @@ currency:
     exchange_rate: "&bExchange rate to base: {value}"
     is_base: "&6Base currency: {value}"
     delete: "&cDelete currency"
+    delete_default: "&cThis is the default currency (default-currency in config.yml): it can't be deleted."
     prompt_symbol: "Type the new symbol:"
     prompt_color: "Type the color (NamedTextColor or #hex):"
-    prompt_permission: "Type the permission node (or 'none'):"
+    prompt_permission: "Type the permission node:"
 
 market:
   browser:
@@ -117,7 +120,7 @@ market:
     click_plus005_minus005: "&7Click: +0.05 · Right-click: -0.05"
     recovery_rate: "&bRecovery rate: {value}"
     delete: "&cDelete product"
-    prompt_currency: "Type the currency id (or 'default'):"
+    prompt_currency: "Type the currency id:"
     prompt_category: "Type the category:"
 
 tax:
@@ -139,7 +142,7 @@ tax:
     applies_hint2: "&7(empty = applies to everything)"
     enabled: "&6Active: {value}"
     delete: "&cDelete rule"
-    prompt_applies_to: "Type ids/categories separated by commas (empty = everything):"
+    prompt_applies_to: "Type ids/categories separated by commas:"
 
 bank:
   title: "Bank"
@@ -241,6 +244,7 @@ company:
     hired: "&a✔ {name} hired."
     prompt_fire_name: "Type the name of the player to fire:"
     fired: "&a✔ {name} fired."
+    cannot_change: "&cYou can't change {name}: they own the company, aren't in it, or you no longer manage it."
     salaries_paid: "&a✔ Paid {count} employee(s)."
     disbanded: "&a✔ Company disbanded."
     disband_failed: "&cYou cannot receive the full treasury. Free balance and retry; unpaid funds remain in the company."

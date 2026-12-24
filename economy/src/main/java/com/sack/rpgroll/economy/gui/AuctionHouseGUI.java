@@ -31,7 +31,7 @@ import java.util.List;
  */
 public class AuctionHouseGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/subastas): cerrar (52) va dibujado; la barra de abajo lleva huecos. */
+    /** El fondo, en tools/economy/menus.py. */
     public static final String BACKGROUND = "subastas";
 
     /** Lo que el jugador eligió en el buscador; sobrevive a abrir otras ventanas y volver. */
@@ -49,15 +49,15 @@ public class AuctionHouseGUI extends InventoryGUI {
     }
 
     static final int PAGE_SIZE = 45;
-    private static final int PREVIOUS = 45;
-    private static final int CATEGORY = 46;
-    private static final int SORT = 47;
-    private static final int SEARCH = 48;
-    private static final int SELL = 49;
-    private static final int MINE = 50;
-    private static final int COLLECT = 51;
-    private static final int CLOSE = 52;
-    private static final int NEXT = 53;
+    static final int PREVIOUS = 45;
+    static final int CATEGORY = 46;
+    static final int SORT = 47;
+    static final int SEARCH = 48;
+    static final int SELL = 49;
+    static final int MINE = 50;
+    static final int COLLECT = 51;
+    static final int CLOSE = 52;
+    static final int NEXT = 53;
 
     private final AuctionService service;
     private final ChatPromptManager prompts;
@@ -66,7 +66,7 @@ public class AuctionHouseGUI extends InventoryGUI {
     private List<AuctionListing> results = List.of();
 
     public AuctionHouseGUI(Player player, AuctionService service, ChatPromptManager prompts, View view) {
-        super(player, EconomyMenus.skin().title(BACKGROUND, ComponentUtils.parseWithDefault(service.lang().raw("auction_house.title"), NamedTextColor.GOLD)), 54);
+        super(player, EconomyMenus.title(BACKGROUND, ComponentUtils.parseWithDefault(service.lang().raw("auction_house.title"), NamedTextColor.GOLD)), 54);
         this.service = service;
         this.prompts = prompts;
         this.lang = service.lang();
@@ -101,48 +101,50 @@ public class AuctionHouseGUI extends InventoryGUI {
         }
 
         if (view.page > 0) {
-            setItem(PREVIOUS, button(Material.ARROW, "auction_house.gui.previous", "page", view.page, "pages", pages));
+            setItem(PREVIOUS, EconomyMenus.drawn(button(Material.ARROW, "auction_house.gui.previous",
+                    "page", view.page, "pages", pages), EconomyMenus.PREVIOUS));
         }
         if (view.page < pages - 1) {
-            setItem(NEXT, button(Material.ARROW, "auction_house.gui.next", "page", view.page + 2, "pages", pages));
+            setItem(NEXT, EconomyMenus.drawn(button(Material.ARROW, "auction_house.gui.next",
+                    "page", view.page + 2, "pages", pages), EconomyMenus.NEXT));
         }
 
         setItem(CATEGORY, choiceButton(view.category.icon(), "auction_house.gui.category",
                 "auction_house.category.", AuctionCategory.values(), view.category));
-        setItem(SORT, choiceButton(Material.HOPPER, "auction_house.gui.sort",
-                "auction_house.sort.", AuctionSort.values(), view.sort));
+        setItem(SORT, EconomyMenus.button(choiceButton(Material.HOPPER, "auction_house.gui.sort",
+                "auction_house.sort.", AuctionSort.values(), view.sort)));
 
-        setItem(SEARCH, new ItemBuilder(Material.OAK_SIGN)
+        setItem(SEARCH, EconomyMenus.button(new ItemBuilder(Material.OAK_SIGN)
                 .setName(lang.component("auction_house.gui.search"))
                 .setLore(view.query.isEmpty()
                         ? List.of(lang.component("auction_house.gui.search_none"), lang.component("auction_house.gui.search_hint"))
                         : List.of(lang.component("auction_house.gui.search_current", "query", view.query),
                                 lang.component("auction_house.gui.search_hint"), lang.component("auction_house.gui.search_clear")))
-                .build());
+                .build()));
 
         int limit = service.limit(player);
         long open = service.manager().countOpen(player.getUniqueId());
 
-        setItem(SELL, new ItemBuilder(Material.EMERALD)
+        setItem(SELL, EconomyMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("auction_house.gui.sell"))
                 .setLore(lang.component("auction_house.gui.sell_fixed"),
                         lang.component("auction_house.gui.sell_auction"),
                         lang.component("auction_house.gui.sell_command"))
-                .build());
+                .build()));
 
-        setItem(MINE, new ItemBuilder(Material.WRITABLE_BOOK)
+        setItem(MINE, EconomyMenus.button(new ItemBuilder(Material.WRITABLE_BOOK)
                 .setName(lang.component("auction_house.gui.mine"))
                 .setLore(lang.component("auction_house.gui.mine_count", "count", open,
                         "limit", limit > 0 ? String.valueOf(limit) : "∞"))
-                .build());
+                .build()));
 
         int collectible = service.manager().collectible(player.getUniqueId()).size();
-        setItem(COLLECT, new ItemBuilder(collectible > 0 ? Material.CHEST_MINECART : Material.CHEST)
+        setItem(COLLECT, EconomyMenus.drawn(new ItemBuilder(collectible > 0 ? Material.CHEST_MINECART : Material.CHEST)
                 .setName(lang.component("auction_house.gui.collect"))
                 .setLore(lang.component("auction_house.gui.collect_count", "count", collectible))
-                .build());
+                .build(), collectible > 0 ? "box_full" : "box"));
 
-        setItem(CLOSE, EconomyMenus.skin().button(ItemBuilder.createCancelButton(lang.raw("common.close"))));
+        setItem(CLOSE, EconomyMenus.button(ItemBuilder.createCancelButton(lang.raw("common.close"))));
     }
 
     private ItemStack display(AuctionListing listing) {
@@ -247,11 +249,9 @@ public class AuctionHouseGUI extends InventoryGUI {
                     build();
                     return;
                 }
-                close();
                 prompts.prompt(player, lang.raw("auction_house.prompt.search"), text -> {
                     view.query = text.trim();
                     view.page = 0;
-                    open();
                 });
             }
             case SELL -> sell(click.isRightClick());
@@ -288,7 +288,6 @@ public class AuctionHouseGUI extends InventoryGUI {
         }
 
         double min = service.settings().minNextBid(listing);
-        close();
         prompts.prompt(player, lang.raw("auction_house.prompt.bid", "min", service.format(listing, min)), text -> {
             double amount = parse(text);
             AuctionResult result = service.manager().bid(listing, player.getUniqueId(), player.getName(), amount);
@@ -305,7 +304,6 @@ public class AuctionHouseGUI extends InventoryGUI {
             } else {
                 lang.send(player, result.langKey(), "min", service.format(listing, service.settings().minNextBid(listing)));
             }
-            open();
         });
     }
 
@@ -316,13 +314,9 @@ public class AuctionHouseGUI extends InventoryGUI {
             return;
         }
 
-        close();
-
         if (!auction) {
-            prompts.prompt(player, lang.raw("auction_house.prompt.fixed_price"), text -> {
-                service.sellHand(player, false, parse(text), 0);
-                open();
-            });
+            prompts.prompt(player, lang.raw("auction_house.prompt.fixed_price"),
+                    text -> service.sellHand(player, false, parse(text), 0));
             return;
         }
 
@@ -330,7 +324,6 @@ public class AuctionHouseGUI extends InventoryGUI {
                 prompts.prompt(player, lang.raw("auction_house.prompt.buy_now"), buyNow -> {
                     double buyNowPrice = parse(buyNow);
                     service.sellHand(player, true, parse(start), Double.isNaN(buyNowPrice) ? 0 : buyNowPrice);
-                    open();
                 }));
     }
 

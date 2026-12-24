@@ -22,12 +22,12 @@ import java.util.List;
 
 public class CompanyListGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/empresas): cerrar (44) va dibujado; fundar (40) lleva hueco. */
+    /** El fondo, en tools/economy/menus.py. */
     public static final String BACKGROUND = "empresas";
 
-    private static final int SIZE = 45;
-    private static final int FOUND_SLOT = 40;
-    private static final int CLOSE_SLOT = 44;
+    static final int SIZE = 45;
+    static final int FOUND_SLOT = 40;
+    static final int CLOSE_SLOT = 44;
 
     private final CompanyManager companyManager;
     private final CompanyService companyService;
@@ -35,23 +35,23 @@ public class CompanyListGUI extends InventoryGUI {
     private final CurrencyManager currencyManager;
     private final ChatPromptManager chatPromptManager;
     private final LangManager lang;
-    private List<Company> companies;
+    private List<Company> companies = List.of();
 
     public CompanyListGUI(Player player, CompanyManager companyManager, CompanyService companyService,
             BankManager bankManager, CurrencyManager currencyManager, ChatPromptManager chatPromptManager) {
-        super(player, EconomyMenus.skin().title(BACKGROUND, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("company.list.title"), NamedTextColor.GOLD)), SIZE);
+        super(player, EconomyMenus.title(BACKGROUND, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("company.list.title"), NamedTextColor.GOLD)), SIZE);
         this.companyManager = companyManager;
         this.companyService = companyService;
         this.bankManager = bankManager;
         this.currencyManager = currencyManager;
         this.chatPromptManager = chatPromptManager;
         this.lang = chatPromptManager.lang();
-        this.companies = companyManager.byMember(player.getUniqueId());
     }
 
     @Override
     public void build() {
 
+        companies = companyManager.byMember(player.getUniqueId());
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
@@ -70,9 +70,9 @@ public class CompanyListGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(FOUND_SLOT, new ItemBuilder(Material.EMERALD)
-                .setName(lang.component("company.list.found_button")).build());
-        setItem(CLOSE_SLOT, EconomyMenus.skin().button(ItemBuilder.createCancelButton(lang.raw("common.close"))));
+        setItem(FOUND_SLOT, EconomyMenus.button(new ItemBuilder(Material.EMERALD)
+                .setName(lang.component("company.list.found_button")).build()));
+        setItem(CLOSE_SLOT, EconomyMenus.button(ItemBuilder.createCancelButton(lang.raw("common.close"))));
     }
 
     @Override
@@ -83,7 +83,7 @@ public class CompanyListGUI extends InventoryGUI {
 
         if (slot < companies.size() && slot < 36) {
             new CompanyDetailGUI(player, companies.get(slot), companyManager, companyService, bankManager,
-                    currencyManager, chatPromptManager, this::reopen).open();
+                    currencyManager, chatPromptManager, this::open).open();
             return;
         }
 
@@ -95,7 +95,6 @@ public class CompanyListGUI extends InventoryGUI {
                     companyService.create(value, player.getUniqueId());
                     lang.send(player, "company.list.founded");
                 }
-                reopen();
             });
             return;
         }
@@ -103,11 +102,6 @@ public class CompanyListGUI extends InventoryGUI {
         if (slot == CLOSE_SLOT) {
             close();
         }
-    }
-
-    private void reopen() {
-        this.companies = companyManager.byMember(player.getUniqueId());
-        open();
     }
 
 }

@@ -21,12 +21,13 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 /** Hub del Economy Studio — enlaza a los 3 navegadores de contenido configurable (monedas, mercado, impuestos). */
 public class EconomyAdminHubGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
+    static final String BACKGROUND = "estudio";
+    static final int SIZE = 27;
 
-    private static final int CURRENCIES_SLOT = 10;
-    private static final int MARKET_SLOT = 12;
-    private static final int TAX_SLOT = 14;
-    private static final int CLOSE_SLOT = 22;
+    static final int CURRENCIES_SLOT = 11;
+    static final int MARKET_SLOT = 13;
+    static final int TAX_SLOT = 15;
+    static final int CLOSE_SLOT = 22;
 
     private final CurrencyManager currencyManager;
     private final MarketProductManager marketProductManager;
@@ -37,7 +38,7 @@ public class EconomyAdminHubGUI extends InventoryGUI {
 
     public EconomyAdminHubGUI(Player player, CurrencyManager currencyManager, MarketProductManager marketProductManager,
             MarketEngine marketEngine, TaxRuleManager taxRuleManager, ChatPromptManager chatPromptManager) {
-        super(player, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("studio.title"), NamedTextColor.GOLD), SIZE);
+        super(player, EconomyMenus.title(BACKGROUND, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("studio.title"), NamedTextColor.GOLD)), SIZE);
         this.currencyManager = currencyManager;
         this.marketProductManager = marketProductManager;
         this.marketEngine = marketEngine;
@@ -52,20 +53,20 @@ public class EconomyAdminHubGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, EconomyMenus.filler());
         }
 
         setItem(CURRENCIES_SLOT, button(Material.SUNFLOWER, lang.raw("studio.currencies"), currencyManager.count()));
         setItem(MARKET_SLOT, button(Material.GOLD_INGOT, lang.raw("studio.market"), marketProductManager.count()));
         setItem(TAX_SLOT, button(Material.GOLD_NUGGET, lang.raw("studio.tax"), taxRuleManager.count()));
-        setItem(CLOSE_SLOT, ItemBuilder.createCancelButton(lang.raw("common.close")));
+        setItem(CLOSE_SLOT, EconomyMenus.button(ItemBuilder.createCancelButton(lang.raw("common.close"))));
     }
 
     private org.bukkit.inventory.ItemStack button(Material material, String label, int count) {
-        return new ItemBuilder(material)
+        return EconomyMenus.button(new ItemBuilder(material)
                 .setName(ComponentUtils.parseWithDefault(lang.raw("studio.button_format", "label", label, "count", count), NamedTextColor.YELLOW))
                 .setLore(lang.component("common.click_manage"))
-                .build();
+                .build());
     }
 
     @Override
@@ -75,18 +76,14 @@ public class EconomyAdminHubGUI extends InventoryGUI {
         int slot = event.getSlot();
 
         if (slot == CURRENCIES_SLOT) {
-            new CurrencyBrowserGUI(player, currencyManager, chatPromptManager, this::reopen).open();
+            new CurrencyBrowserGUI(player, currencyManager, chatPromptManager, this::open).open();
         } else if (slot == MARKET_SLOT) {
-            new MarketBrowserGUI(player, marketProductManager, marketEngine, chatPromptManager, this::reopen).open();
+            new MarketBrowserGUI(player, marketProductManager, marketEngine, chatPromptManager, this::open).open();
         } else if (slot == TAX_SLOT) {
-            new TaxBrowserGUI(player, taxRuleManager, chatPromptManager, this::reopen).open();
+            new TaxBrowserGUI(player, taxRuleManager, chatPromptManager, this::open).open();
         } else if (slot == CLOSE_SLOT) {
             close();
         }
-    }
-
-    private void reopen() {
-        open();
     }
 
 }

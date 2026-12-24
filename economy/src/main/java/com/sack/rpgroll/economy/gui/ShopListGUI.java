@@ -23,35 +23,35 @@ import java.util.List;
 /** Navegador de todas las tiendas de jugador abiertas. */
 public class ShopListGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/tiendas_lista): cerrar (44) va dibujado; «mi tienda» (40) lleva hueco. */
+    /** El fondo, en tools/economy/menus.py. */
     public static final String BACKGROUND = "tiendas_lista";
 
-    private static final int SIZE = 45;
-    private static final int MY_SHOP_SLOT = 40;
-    private static final int CLOSE_SLOT = 44;
+    static final int SIZE = 45;
+    static final int MY_SHOP_SLOT = 40;
+    static final int CLOSE_SLOT = 44;
 
     private final ShopManager shopManager;
     private final CurrencyManager currencyManager;
     private final TaxEngine taxEngine;
     private final ChatPromptManager chatPromptManager;
     private final LangManager lang;
-    private List<PlayerShop> shops;
+    private List<PlayerShop> shops = List.of();
 
     public ShopListGUI(Player player, ShopManager shopManager, CurrencyManager currencyManager, TaxEngine taxEngine,
             ChatPromptManager chatPromptManager) {
-        super(player, EconomyMenus.skin().title(BACKGROUND,
+        super(player, EconomyMenus.title(BACKGROUND,
                 ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("shop.list.title"), NamedTextColor.GOLD)), SIZE);
         this.shopManager = shopManager;
         this.currencyManager = currencyManager;
         this.taxEngine = taxEngine;
         this.chatPromptManager = chatPromptManager;
         this.lang = chatPromptManager.lang();
-        this.shops = shopManager.all().stream().filter(PlayerShop::isOpen).toList();
     }
 
     @Override
     public void build() {
 
+        shops = shopManager.all().stream().filter(PlayerShop::isOpen).toList();
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
@@ -72,9 +72,9 @@ public class ShopListGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(MY_SHOP_SLOT, new ItemBuilder(Material.EMERALD)
-                .setName(lang.component("shop.list.manage_button")).build());
-        setItem(CLOSE_SLOT, EconomyMenus.skin().button(ItemBuilder.createCancelButton(lang.raw("common.close"))));
+        setItem(MY_SHOP_SLOT, EconomyMenus.button(new ItemBuilder(Material.EMERALD)
+                .setName(lang.component("shop.list.manage_button")).build()));
+        setItem(CLOSE_SLOT, EconomyMenus.button(ItemBuilder.createCancelButton(lang.raw("common.close"))));
     }
 
     @Override
@@ -84,7 +84,7 @@ public class ShopListGUI extends InventoryGUI {
         int slot = event.getSlot();
 
         if (slot < shops.size() && slot < 36) {
-            new ShopViewGUI(player, shops.get(slot), shopManager, currencyManager, this::reopen, lang).open();
+            new ShopViewGUI(player, shops.get(slot), shopManager, currencyManager, this::open, lang).open();
             return;
         }
 
@@ -94,18 +94,13 @@ public class ShopListGUI extends InventoryGUI {
                     ? shopManager.create(player.getUniqueId(), lang.raw("shop.list.default_name", "player", player.getName()),
                             currencyManager.defaultCurrency().id())
                     : mine.get(0);
-            new ShopManageGUI(player, shop, shopManager, chatPromptManager, this::reopen).open();
+            new ShopManageGUI(player, shop, shopManager, chatPromptManager, this::open).open();
             return;
         }
 
         if (slot == CLOSE_SLOT) {
             close();
         }
-    }
-
-    private void reopen() {
-        this.shops = shopManager.all().stream().filter(PlayerShop::isOpen).toList();
-        open();
     }
 
 }

@@ -20,36 +20,38 @@ import java.util.Locale;
 
 public class CurrencyBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String BACKGROUND = "monedas";
+    static final int SIZE = 45;
+    static final int LIST_SLOTS = 36;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final CurrencyManager currencyManager;
     private final ChatPromptManager chatPromptManager;
     private final Runnable onBack;
     private final LangManager lang;
-    private List<Currency> currencies;
+    private List<Currency> currencies = List.of();
 
     public CurrencyBrowserGUI(Player player, CurrencyManager currencyManager, ChatPromptManager chatPromptManager,
             Runnable onBack) {
-        super(player, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("currency.browser.title"), NamedTextColor.GOLD), SIZE);
+        super(player, EconomyMenus.title(BACKGROUND, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("currency.browser.title"), NamedTextColor.GOLD)), SIZE);
         this.currencyManager = currencyManager;
         this.chatPromptManager = chatPromptManager;
         this.onBack = onBack;
         this.lang = chatPromptManager.lang();
-        this.currencies = List.copyOf(currencyManager.getAll());
     }
 
     @Override
     public void build() {
 
+        currencies = List.copyOf(currencyManager.getAll());
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, EconomyMenus.filler());
         }
 
-        for (int i = 0; i < currencies.size() && i < 36; i++) {
+        for (int i = 0; i < currencies.size() && i < LIST_SLOTS; i++) {
 
             Currency currency = currencies.get(i);
 
@@ -62,9 +64,9 @@ public class CurrencyBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
-                .setName(lang.component("currency.browser.new_button")).build());
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("common.back")));
+        setItem(NEW_SLOT, EconomyMenus.button(new ItemBuilder(Material.EMERALD)
+                .setName(lang.component("currency.browser.new_button")).build()));
+        setItem(BACK_SLOT, EconomyMenus.button(ItemBuilder.createCancelButton(lang.raw("common.back"))));
     }
 
     @Override
@@ -73,8 +75,8 @@ public class CurrencyBrowserGUI extends InventoryGUI {
         event.setCancelled(true);
         int slot = event.getSlot();
 
-        if (slot < currencies.size() && slot < 36) {
-            new CurrencyEditorGUI(player, currencies.get(slot), currencyManager, chatPromptManager, this::reopen).open();
+        if (slot < currencies.size() && slot < LIST_SLOTS) {
+            new CurrencyEditorGUI(player, currencies.get(slot), currencyManager, chatPromptManager, this::open).open();
             return;
         }
 
@@ -89,19 +91,16 @@ public class CurrencyBrowserGUI extends InventoryGUI {
     }
 
     private void promptNew() {
-        chatPromptManager.prompt(player, lang.raw("currency.browser.prompt_new_id"), value -> {
+        chatPromptManager.prompt(player, lang.raw("currency.browser.prompt_new_id"),
+                value -> ChatFormats.read(player, lang, value, ChatFormats::id, this::create));
+    }
 
-            String id = value.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
-
-            if (currencyManager.exists(id)) {
-                lang.send(player, "currency.browser.duplicate_id");
-                reopen();
-                return;
-            }
-
-            currencyManager.save(new Currency(id, id, "$", 2, "SUNFLOWER", "GOLD", 0, 0, null, 1.0, false));
-            reopen();
-        });
+    private void create(String id) {
+        if (currencyManager.exists(id)) {
+            lang.send(player, "currency.browser.duplicate_id");
+            return;
+        }
+        currencyManager.save(new Currency(id, id, "$", 2, "SUNFLOWER", "GOLD", 0, 0, null, 1.0, false));
     }
 
     static Material parseMaterial(String raw) {
@@ -110,11 +109,6 @@ public class CurrencyBrowserGUI extends InventoryGUI {
         } catch (IllegalArgumentException e) {
             return Material.SUNFLOWER;
         }
-    }
-
-    private void reopen() {
-        this.currencies = List.copyOf(currencyManager.getAll());
-        open();
     }
 
 }
