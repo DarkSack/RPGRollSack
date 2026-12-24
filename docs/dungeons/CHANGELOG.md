@@ -2,7 +2,7 @@
 
 Una sección por versión publicada. Cada una dice qué cambia para quien ya tiene mazmorras montadas.
 
-## 1.4.2
+## 1.4.2 (2026-12-23)
 
 Las criaturas pelean dentro de su sala. Necesita lo mismo que la 1.4.1. Lo marcado con (Mobs) pide además RPGRoll-Mobs
 1.10.0; con una anterior, Dungeons funciona igual que antes en eso.
