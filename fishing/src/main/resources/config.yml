@@ -13,10 +13,13 @@ treasure-chance: 0.05
 junk-chance: 0.10
 
 resource-pack:
-  # Registrar los modelos de fábrica en SackResourcePack al arrancar (si está instalado).
+  # Registrar los modelos de fábrica y los fondos de los menús en SackResourcePack al arrancar (si está instalado).
   register-in-sackresourcepack: true
 
-# Menús dibujados del paquete de recursos (fondos y botones).
-# Vacío = menús de cofre normales. En Sackito: "sackito:menus".
+# Menús dibujados del paquete de recursos: Fishing Studio, sus editores y la enciclopedia de capturas.
+# auto = los fondos que trae el jar, para quien tenga cargado el paquete de SackResourcePack (los demás, y todos
+#        hasta el primer /srp publish, ven menús de cofre normales).
+# "" = menús de cofre normales. Otro valor = el prefijo de otro paquete, que tiene que traer todos los fondos.
+# Tras cambiarlo, /fishingadmin reload.
 menus:
-  pack: ""
+  pack: auto

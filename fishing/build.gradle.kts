@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "1.1.13"
+version = "1.1.14"
 
 base.archivesName.set("RPGRoll-Fishing")
 
@@ -24,4 +24,9 @@ dependencies {
 
     // Registro del pack de modelos de fábrica (softdepend; ver registerPack()).
     compileOnly(project(":sackresourcepack"))
+
+    // El mockito 5.15.2 de rpgroll.plugin-conventions no puede simular interfaces de Bukkit en el JDK 25
+    // (ver dungeons/build.gradle.kts).
+    testImplementation("org.mockito:mockito-core:5.23.0")
+    testImplementation("org.mockito:mockito-junit-jupiter:5.23.0")
 }

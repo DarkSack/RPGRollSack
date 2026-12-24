@@ -1,6 +1,6 @@
 package com.sack.rpgroll.fishing.core;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -17,7 +17,7 @@ public class FishingRodDefinitionWriter {
 
     public void save(FishingRod rod) {
 
-        File file = new File(folder, rod.id() + ".yml");
+        File file = DefinitionFiles.of(folder, rod.id());
         // Se parte del fichero que haya: así se conservan las claves que el editor no toca (model:...).
         YamlConfiguration config = file.exists() ? YamlConfiguration.loadConfiguration(file) : new YamlConfiguration();
         config.set("id", rod.id());
@@ -34,7 +34,7 @@ public class FishingRodDefinitionWriter {
 
         try {
             folder.mkdirs();
-            YamlSaver.save(config, file);
+            ContentLoader.save(config, file);
         } catch (IOException e) {
             throw new RuntimeException("No se pudo guardar la caña " + rod.id(), e);
         }

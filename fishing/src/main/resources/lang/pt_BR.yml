@@ -47,6 +47,8 @@ gui:
     plusminus_05: "&7Clique: +0.5 · Clique direito: -0.5"
     plusminus_01: "&7Clique: +0.1 · Clique direito: -0.1"
     plusminus_8: "&7Clique: +8 · Clique direito: -8"
+    clear_hint: "&7Clique direito: esvaziar"
+    invalid_value: "&cNão é válido: {value}"
     empty_comma_hint: "&7Vazio = qualquer um. Digite a lista separada por vírgulas."
     empty_any: "&7Vazio = qualquer um."
     none_fem: "(nenhuma)"
@@ -126,10 +128,9 @@ gui:
     prompt_weathers: "Digite: SUNNY,RAIN,STORM,SNOW"
     prompt_times: "Digite: DAY,NIGHT,DAWN,DUSK,NOON,MIDNIGHT"
     prompt_bait_tags: "Digite as tags de isca separadas por vírgulas:"
-    prompt_required_bait: "Digite o id da isca necessária (ou 'nenhuma'):"
-    unknown_bait: "&cEssa isca não existe."
-    prompt_catch_effect: "Digite o id do efeito do RPGRoll-FX (ou 'nenhum'):"
-    prompt_catch_status_effect: "Digite o id do efeito do RPGRoll-Effects (ou 'nenhum'):"
+    prompt_required_bait: "Digite o id da isca necessária:"
+    prompt_catch_effect: "Digite o id do efeito do RPGRoll-FX:"
+    prompt_catch_status_effect: "Digite o id do efeito do RPGRoll-Effects:"
 
   rod:
     browser_title: "&eVaras de Pescar"

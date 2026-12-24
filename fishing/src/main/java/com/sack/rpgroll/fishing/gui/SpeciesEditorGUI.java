@@ -15,15 +15,12 @@ import com.sack.rpgroll.fishing.core.WeatherType;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -38,37 +35,38 @@ import java.util.stream.Collectors;
  */
 public class SpeciesEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 54;
+    static final String BACKGROUND = "especie";
+    static final int SIZE = 54;
 
-    private static final int NAME_SLOT = 0;
-    private static final int ICON_SLOT = 1;
-    private static final int MODEL_DATA_SLOT = 2;
-    private static final int DESCRIPTION_SLOT = 3;
-    private static final int CATEGORY_SLOT = 4;
-    private static final int RARITY_SLOT = 5;
+    static final int NAME_SLOT = 0;
+    static final int ICON_SLOT = 1;
+    static final int MODEL_DATA_SLOT = 2;
+    static final int DESCRIPTION_SLOT = 3;
+    static final int CATEGORY_SLOT = 4;
+    static final int RARITY_SLOT = 5;
 
-    private static final int WATER_TYPES_SLOT = 9;
-    private static final int BIOMES_SLOT = 10;
-    private static final int DEPTHS_SLOT = 11;
-    private static final int WEIGHT_SLOT = 12;
-    private static final int LENGTH_SLOT = 13;
-    private static final int PRICE_SLOT = 14;
-    private static final int XP_SLOT = 15;
-    private static final int BEHAVIOR_SLOT = 16;
+    static final int WATER_TYPES_SLOT = 9;
+    static final int BIOMES_SLOT = 10;
+    static final int DEPTHS_SLOT = 11;
+    static final int WEIGHT_SLOT = 12;
+    static final int LENGTH_SLOT = 13;
+    static final int PRICE_SLOT = 14;
+    static final int XP_SLOT = 15;
+    static final int BEHAVIOR_SLOT = 16;
 
-    private static final int SEASONS_SLOT = 18;
-    private static final int WEATHERS_SLOT = 19;
-    private static final int TIMES_SLOT = 20;
-    private static final int BAIT_TAGS_SLOT = 21;
-    private static final int LEGENDARY_SLOT = 22;
-    private static final int LEVEL_SLOT = 23;
-    private static final int FULL_MOON_SLOT = 24;
-    private static final int REQUIRED_BAIT_SLOT = 25;
+    static final int SEASONS_SLOT = 18;
+    static final int WEATHERS_SLOT = 19;
+    static final int TIMES_SLOT = 20;
+    static final int BAIT_TAGS_SLOT = 21;
+    static final int LEGENDARY_SLOT = 22;
+    static final int LEVEL_SLOT = 23;
+    static final int FULL_MOON_SLOT = 24;
+    static final int REQUIRED_BAIT_SLOT = 25;
 
-    private static final int CATCH_EFFECT_SLOT = 27;
-    private static final int CATCH_STATUS_EFFECT_SLOT = 28;
+    static final int CATCH_EFFECT_SLOT = 27;
+    static final int CATCH_STATUS_EFFECT_SLOT = 28;
 
-    private static final int BACK_SLOT = 49;
+    static final int BACK_SLOT = 49;
 
     private final FishSpeciesManager speciesManager;
     private final BaitManager baitManager;
@@ -79,7 +77,8 @@ public class SpeciesEditorGUI extends InventoryGUI {
 
     public SpeciesEditorGUI(Player player, FishSpecies species, FishSpeciesManager speciesManager,
             BaitManager baitManager, ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, chatPromptManager.lang().component("gui.species.editor_title", "id", species.id()), SIZE);
+        super(player, FishingMenus.title(BACKGROUND, chatPromptManager.lang().component("gui.species.editor_title",
+                "id", species.id())), SIZE);
         this.current = species;
         this.speciesManager = speciesManager;
         this.baitManager = baitManager;
@@ -171,123 +170,130 @@ public class SpeciesEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, FishingMenus.filler());
         }
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
-                .setName(lang.component("gui.species.field_name", "name", current.displayName())).build());
+        setItem(NAME_SLOT, FishingMenus.button(new ItemBuilder(Material.NAME_TAG)
+                .setName(lang.component("gui.species.field_name", "name", current.displayName())).build()));
 
         setItem(ICON_SLOT, new ItemBuilder(SpeciesBrowserGUI.parseMaterial(current.icon()))
                 .setName(lang.component("gui.species.field_icon", "icon", current.icon())).build());
 
-        setItem(MODEL_DATA_SLOT, new ItemBuilder(Material.PAPER)
+        setItem(MODEL_DATA_SLOT, FishingMenus.button(new ItemBuilder(Material.PAPER)
                 .setName(lang.component("gui.species.field_model_data", "value", current.customModelData()))
                 .setLore(lang.component("gui.species.model_data_hint"))
-                .build());
+                .build()));
 
-        setItem(DESCRIPTION_SLOT, new ItemBuilder(Material.WRITTEN_BOOK)
+        setItem(DESCRIPTION_SLOT, FishingMenus.button(new ItemBuilder(Material.WRITTEN_BOOK)
                 .setName(lang.component("gui.common.description_title"))
-                .setLore(ItemBuilder.toLoreLines(
-                        current.description().isBlank() ? lang.raw("gui.common.no_description") : current.description()))
-                .build());
+                .setLore(FishingMenus.descriptionLore(lang, current.description()))
+                .build()));
 
-        setItem(CATEGORY_SLOT, new ItemBuilder(Material.TROPICAL_FISH)
+        setItem(CATEGORY_SLOT, FishingMenus.button(new ItemBuilder(Material.TROPICAL_FISH)
                 .setName(lang.component("gui.species.field_category", "value", current.category()))
-                .setLore(lang.component("gui.common.click_next")).build());
+                .setLore(lang.component("gui.common.click_next")).build()));
 
-        setItem(RARITY_SLOT, new ItemBuilder(Material.NETHER_STAR)
+        setItem(RARITY_SLOT, FishingMenus.button(new ItemBuilder(Material.NETHER_STAR)
                 .setName(lang.component("gui.species.field_rarity", "value", current.rarity()))
-                .setLore(lang.component("gui.common.click_next")).build());
+                .setLore(lang.component("gui.common.click_next")).build()));
 
-        setItem(WATER_TYPES_SLOT, new ItemBuilder(Material.WATER_BUCKET)
+        setItem(WATER_TYPES_SLOT, FishingMenus.button(new ItemBuilder(Material.WATER_BUCKET)
                 .setName(lang.component("gui.species.field_water_types", "value", joinEnum(current.waterTypes())))
-                .setLore(lang.component("gui.common.empty_comma_hint"))
-                .build());
+                .setLore(lang.component("gui.common.empty_comma_hint"), lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(BIOMES_SLOT, new ItemBuilder(Material.GRASS_BLOCK)
+        setItem(BIOMES_SLOT, FishingMenus.button(new ItemBuilder(Material.GRASS_BLOCK)
                 .setName(lang.component("gui.species.field_biomes", "value", String.join(", ", current.biomes())))
-                .setLore(lang.component("gui.species.biomes_hint"))
-                .build());
+                .setLore(lang.component("gui.species.biomes_hint"), lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(DEPTHS_SLOT, new ItemBuilder(Material.PRISMARINE_SHARD)
+        setItem(DEPTHS_SLOT, FishingMenus.button(new ItemBuilder(Material.PRISMARINE_SHARD)
                 .setName(lang.component("gui.species.field_depths", "value", joinEnum(current.depths())))
-                .setLore(lang.component("gui.common.empty_any")).build());
+                .setLore(lang.component("gui.common.empty_any"), lang.component("gui.common.clear_hint")).build()));
 
-        setItem(WEIGHT_SLOT, new ItemBuilder(Material.IRON_INGOT)
+        setItem(WEIGHT_SLOT, FishingMenus.button(new ItemBuilder(Material.IRON_INGOT)
                 .setName(lang.component("gui.species.field_weight", "min",
                         String.format(Locale.ROOT, "%.2f", current.minWeight()), "max",
                         String.format(Locale.ROOT, "%.2f", current.maxWeight())))
-                .setLore(lang.component("gui.species.weight_hint")).build());
+                .setLore(lang.component("gui.species.weight_hint")).build()));
 
-        setItem(LENGTH_SLOT, new ItemBuilder(Material.STICK)
+        setItem(LENGTH_SLOT, FishingMenus.button(new ItemBuilder(Material.STICK)
                 .setName(lang.component("gui.species.field_length", "min",
                         String.format(Locale.ROOT, "%.1f", current.minLength()), "max",
                         String.format(Locale.ROOT, "%.1f", current.maxLength())))
-                .setLore(lang.component("gui.species.length_hint")).build());
+                .setLore(lang.component("gui.species.length_hint")).build()));
 
-        setItem(PRICE_SLOT, new ItemBuilder(Material.GOLD_NUGGET)
+        setItem(PRICE_SLOT, FishingMenus.button(new ItemBuilder(Material.GOLD_NUGGET)
                 .setName(lang.component("gui.species.field_price", "value",
                         String.format(Locale.ROOT, "%.1f", current.basePrice())))
-                .setLore(lang.component("gui.common.plusminus_1")).build());
+                .setLore(lang.component("gui.common.plusminus_1")).build()));
 
-        setItem(XP_SLOT, new ItemBuilder(Material.EXPERIENCE_BOTTLE)
+        setItem(XP_SLOT, FishingMenus.button(new ItemBuilder(Material.EXPERIENCE_BOTTLE)
                 .setName(lang.component("gui.species.field_xp", "value", current.baseExperience()))
-                .setLore(lang.component("gui.common.plusminus_1")).build());
+                .setLore(lang.component("gui.common.plusminus_1")).build()));
 
-        setItem(BEHAVIOR_SLOT, new ItemBuilder(Material.SPIDER_EYE)
+        setItem(BEHAVIOR_SLOT, FishingMenus.button(new ItemBuilder(Material.SPIDER_EYE)
                 .setName(lang.component("gui.species.field_behavior", "value", current.behavior()))
                 .setLore(lang.component("gui.species.behavior_hint"))
-                .build());
+                .build()));
 
-        setItem(SEASONS_SLOT, new ItemBuilder(Material.SUNFLOWER)
+        setItem(SEASONS_SLOT, FishingMenus.button(new ItemBuilder(Material.SUNFLOWER)
                 .setName(lang.component("gui.species.field_seasons", "value", String.join(", ", current.allowedSeasons())))
-                .setLore(lang.component("gui.species.seasons_hint")).build());
+                .setLore(lang.component("gui.species.seasons_hint"), lang.component("gui.common.clear_hint")).build()));
 
-        setItem(WEATHERS_SLOT, new ItemBuilder(Material.LIGHTNING_ROD)
+        setItem(WEATHERS_SLOT, FishingMenus.button(new ItemBuilder(Material.LIGHTNING_ROD)
                 .setName(lang.component("gui.species.field_weathers", "value", joinEnum(current.allowedWeathers())))
-                .setLore(lang.component("gui.common.empty_any")).build());
+                .setLore(lang.component("gui.common.empty_any"), lang.component("gui.common.clear_hint")).build()));
 
-        setItem(TIMES_SLOT, new ItemBuilder(Material.CLOCK)
+        setItem(TIMES_SLOT, FishingMenus.button(new ItemBuilder(Material.CLOCK)
                 .setName(lang.component("gui.species.field_times", "value", joinEnum(current.allowedTimes())))
-                .setLore(lang.component("gui.common.empty_any")).build());
+                .setLore(lang.component("gui.common.empty_any"), lang.component("gui.common.clear_hint")).build()));
 
-        setItem(BAIT_TAGS_SLOT, new ItemBuilder(Material.STRING)
+        setItem(BAIT_TAGS_SLOT, FishingMenus.button(new ItemBuilder(Material.STRING)
                 .setName(lang.component("gui.species.field_bait_tags", "value",
                         String.join(", ", current.attractedByBaitTags())))
-                .setLore(lang.component("gui.species.bait_tags_hint")).build());
+                .setLore(lang.component("gui.species.bait_tags_hint"),
+                        lang.component("gui.common.clear_hint")).build()));
 
-        setItem(LEGENDARY_SLOT, new ItemBuilder(current.legendary() ? Material.DRAGON_EGG : Material.GRAY_DYE)
+        setItem(LEGENDARY_SLOT, FishingMenus.lamp(new ItemBuilder(current.legendary()
+                ? Material.DRAGON_EGG : Material.GRAY_DYE)
                 .setName(lang.component("gui.species.field_legendary", "value", current.legendary()))
-                .setLore(lang.component("gui.species.toggle_hint")).build());
+                .setLore(lang.component("gui.species.toggle_hint")).build(),
+                "legendario", current.legendary()));
 
-        setItem(LEVEL_SLOT, new ItemBuilder(Material.EXPERIENCE_BOTTLE)
+        setItem(LEVEL_SLOT, FishingMenus.button(new ItemBuilder(Material.EXPERIENCE_BOTTLE)
                 .setName(lang.component("gui.species.field_level", "value", current.requiredLevel()))
                 .setLore(lang.component("gui.species.level_hint"))
-                .build());
+                .build()));
 
-        setItem(FULL_MOON_SLOT, new ItemBuilder(current.requiresFullMoon() ? Material.GLOWSTONE : Material.GRAY_DYE)
+        setItem(FULL_MOON_SLOT, FishingMenus.lamp(new ItemBuilder(current.requiresFullMoon()
+                ? Material.GLOWSTONE : Material.GRAY_DYE)
                 .setName(lang.component("gui.species.field_full_moon", "value", current.requiresFullMoon()))
                 .setLore(lang.component("gui.species.full_moon_hint"))
-                .build());
+                .build(),
+                "luna_llena", current.requiresFullMoon()));
 
-        setItem(REQUIRED_BAIT_SLOT, new ItemBuilder(Material.STRING)
+        setItem(REQUIRED_BAIT_SLOT, FishingMenus.button(new ItemBuilder(Material.STRING)
                 .setName(lang.component("gui.species.field_required_bait", "value",
                         current.requiredBaitId() == null ? lang.raw("gui.common.none_fem") : current.requiredBaitId()))
-                .setLore(lang.component("gui.species.required_bait_hint")).build());
+                .setLore(lang.component("gui.species.required_bait_hint"),
+                        lang.component("gui.common.clear_hint")).build()));
 
-        setItem(CATCH_EFFECT_SLOT, new ItemBuilder(Material.BLAZE_POWDER)
+        setItem(CATCH_EFFECT_SLOT, FishingMenus.button(new ItemBuilder(Material.BLAZE_POWDER)
                 .setName(lang.component("gui.species.field_catch_effect", "value",
                         current.catchEffectId() == null ? lang.raw("gui.common.none_masc") : current.catchEffectId()))
-                .build());
+                .setLore(lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(CATCH_STATUS_EFFECT_SLOT, new ItemBuilder(Material.POTION)
+        setItem(CATCH_STATUS_EFFECT_SLOT, FishingMenus.button(new ItemBuilder(Material.POTION)
                 .setName(lang.component("gui.species.field_catch_status_effect", "value",
                         current.catchStatusEffectId() == null ? lang.raw("gui.common.none_masc")
                                 : current.catchStatusEffectId()))
-                .setLore(lang.component("gui.species.catch_status_effect_hint"))
-                .build());
+                .setLore(lang.component("gui.species.catch_status_effect_hint"),
+                        lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, FishingMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     private String joinEnum(Set<? extends Enum<?>> values) {
@@ -303,12 +309,14 @@ public class SpeciesEditorGUI extends InventoryGUI {
         int sign = click == ClickType.RIGHT ? -1 : 1;
 
         if (slot == NAME_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.species.prompt_name"), value -> replace(f -> f.displayName = value));
+            chatPromptManager.prompt(player, lang.raw("gui.species.prompt_name"), value ->
+                    replace(f -> f.displayName = value));
             return;
         }
 
         if (slot == ICON_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.species.prompt_icon"), value -> replace(f -> f.icon = value));
+            chatPromptManager.prompt(player, lang.raw("gui.species.prompt_icon"), value -> ChatFormats.read(player,
+                    lang, value, ChatFormats::material, icon -> replace(f -> f.icon = icon)));
             return;
         }
 
@@ -318,7 +326,8 @@ public class SpeciesEditorGUI extends InventoryGUI {
         }
 
         if (slot == DESCRIPTION_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.species.prompt_description"), value -> replace(f -> f.description = value));
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.species.prompt_description", value -> replace(f ->
+                    f.description = value));
             return;
         }
 
@@ -337,42 +346,41 @@ public class SpeciesEditorGUI extends InventoryGUI {
         }
 
         if (slot == WATER_TYPES_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.species.prompt_water_types"),
-                    value -> replace(f -> f.waterTypes = parseEnumSet(WaterType.class, value)));
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.species.prompt_water_types", value ->
+                    ChatFormats.read(player, lang, value, ChatFormats.enums(WaterType.class), values -> replace(f ->
+                    f.waterTypes = values)));
             return;
         }
 
         if (slot == BIOMES_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.species.prompt_biomes"),
-                    value -> replace(f -> f.biomes = parseStringSet(value)));
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.species.prompt_biomes", value ->
+                    ChatFormats.read(player, lang, value, ChatFormats::biomes, biomes -> replace(f -> f.biomes =
+                    biomes)));
             return;
         }
 
         if (slot == DEPTHS_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.species.prompt_depths"),
-                    value -> replace(f -> f.depths = parseEnumSet(DepthRequirement.class, value)));
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.species.prompt_depths", value ->
+                    ChatFormats.read(player, lang, value, ChatFormats.enums(DepthRequirement.class), values ->
+                    replace(f -> f.depths = values)));
             return;
         }
 
         if (slot == WEIGHT_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.species.prompt_weight"), value -> {
-                double[] range = parseRange(value, current.minWeight(), current.maxWeight());
-                replace(f -> {
-                    f.minWeight = range[0];
-                    f.maxWeight = range[1];
-                });
-            });
+            chatPromptManager.prompt(player, lang.raw("gui.species.prompt_weight"), value ->
+                    ChatFormats.read(player, lang, value, ChatFormats::range, range -> replace(f -> {
+                        f.minWeight = range[0];
+                        f.maxWeight = range[1];
+                    })));
             return;
         }
 
         if (slot == LENGTH_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.species.prompt_length"), value -> {
-                double[] range = parseRange(value, current.minLength(), current.maxLength());
-                replace(f -> {
-                    f.minLength = range[0];
-                    f.maxLength = range[1];
-                });
-            });
+            chatPromptManager.prompt(player, lang.raw("gui.species.prompt_length"), value ->
+                    ChatFormats.read(player, lang, value, ChatFormats::range, range -> replace(f -> {
+                        f.minLength = range[0];
+                        f.maxLength = range[1];
+                    })));
             return;
         }
 
@@ -394,26 +402,30 @@ public class SpeciesEditorGUI extends InventoryGUI {
         }
 
         if (slot == SEASONS_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.species.prompt_seasons"),
-                    value -> replace(f -> f.allowedSeasons = parseStringSet(value)));
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.species.prompt_seasons", value ->
+                    ChatFormats.read(player, lang, value, ChatFormats::words, seasons -> replace(f -> f.allowedSeasons
+                    = seasons)));
             return;
         }
 
         if (slot == WEATHERS_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.species.prompt_weathers"),
-                    value -> replace(f -> f.allowedWeathers = parseEnumSet(WeatherType.class, value)));
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.species.prompt_weathers", value ->
+                    ChatFormats.read(player, lang, value, ChatFormats.enums(WeatherType.class), values -> replace(f ->
+                    f.allowedWeathers = values)));
             return;
         }
 
         if (slot == TIMES_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.species.prompt_times"),
-                    value -> replace(f -> f.allowedTimes = parseEnumSet(TimeRequirement.class, value)));
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.species.prompt_times", value ->
+                    ChatFormats.read(player, lang, value, ChatFormats.enums(TimeRequirement.class), values -> replace(f
+                    -> f.allowedTimes = values)));
             return;
         }
 
         if (slot == BAIT_TAGS_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.species.prompt_bait_tags"),
-                    value -> replace(f -> f.attractedByBaitTags = parseStringSet(value)));
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.species.prompt_bait_tags", value ->
+                    ChatFormats.read(player, lang, value, ChatFormats::words, tags -> replace(f ->
+                    f.attractedByBaitTags = tags)));
             return;
         }
 
@@ -433,79 +445,28 @@ public class SpeciesEditorGUI extends InventoryGUI {
         }
 
         if (slot == REQUIRED_BAIT_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.species.prompt_required_bait"), value -> {
-
-                if (value.equalsIgnoreCase("ninguna")) {
-                    replace(f -> f.requiredBaitId = null);
-                    return;
-                }
-
-                if (baitManager.get(value.trim().toLowerCase(Locale.ROOT)).isEmpty()) {
-                    lang.send(player, "gui.species.unknown_bait");
-                    return;
-                }
-
-                replace(f -> f.requiredBaitId = value.trim().toLowerCase(Locale.ROOT));
-            });
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.species.prompt_required_bait", value ->
+                    ChatFormats.read(player, lang, value, ChatFormats.idOrNone(id -> baitManager.get(id).isPresent()),
+                            bait -> replace(f -> f.requiredBaitId = bait)));
             return;
         }
 
         if (slot == CATCH_EFFECT_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.species.prompt_catch_effect"),
-                    value -> replace(f -> f.catchEffectId = value.equalsIgnoreCase("ninguno") ? null : value.trim()));
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.species.prompt_catch_effect", value ->
+                    ChatFormats.read(player, lang, value, ChatFormats::orNone, effect -> replace(f -> f.catchEffectId =
+                    effect)));
             return;
         }
 
         if (slot == CATCH_STATUS_EFFECT_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.species.prompt_catch_status_effect"),
-                    value -> replace(f -> f.catchStatusEffectId = value.equalsIgnoreCase("ninguno") ? null : value.trim()));
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.species.prompt_catch_status_effect", value ->
+                    ChatFormats.read(player, lang, value, ChatFormats::orNone, effect -> replace(f ->
+                    f.catchStatusEffectId = effect)));
             return;
         }
 
         if (slot == BACK_SLOT) {
             onBack.run();
-        }
-    }
-
-    private Set<String> parseStringSet(String raw) {
-
-        Set<String> result = new HashSet<>();
-
-        for (String entry : raw.split(",")) {
-            if (!entry.isBlank()) {
-                result.add(entry.trim().toLowerCase(Locale.ROOT));
-            }
-        }
-
-        return result;
-    }
-
-    private <E extends Enum<E>> Set<E> parseEnumSet(Class<E> type, String raw) {
-
-        Set<E> result = new HashSet<>();
-
-        for (String entry : raw.split(",")) {
-            try {
-                result.add(Enum.valueOf(type, entry.trim().toUpperCase(Locale.ROOT)));
-            } catch (IllegalArgumentException ignored) {
-            }
-        }
-
-        return result;
-    }
-
-    private double[] parseRange(String raw, double fallbackMin, double fallbackMax) {
-
-        String[] parts = raw.trim().split("\\s+");
-
-        if (parts.length < 2) {
-            return new double[] { fallbackMin, fallbackMax };
-        }
-
-        try {
-            return new double[] { Double.parseDouble(parts[0]), Double.parseDouble(parts[1]) };
-        } catch (NumberFormatException e) {
-            return new double[] { fallbackMin, fallbackMax };
         }
     }
 

@@ -5,6 +5,9 @@ import com.sack.rpgroll.util.ComponentUtils;
 
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.fishing.core.BaitManager;
+import com.sack.rpgroll.fishing.core.FishBehaviorType;
+import com.sack.rpgroll.fishing.core.FishCategory;
+import com.sack.rpgroll.fishing.core.FishRarity;
 import com.sack.rpgroll.fishing.core.FishSpecies;
 import com.sack.rpgroll.fishing.core.FishSpeciesManager;
 import com.sack.rpgroll.gui.InventoryGUI;
@@ -23,33 +26,38 @@ import java.util.Set;
 
 public class SpeciesBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String BACKGROUND = "especies";
+    static final int SIZE = 45;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final FishSpeciesManager speciesManager;
     private final BaitManager baitManager;
     private final ChatPromptManager chatPromptManager;
     private final LangManager lang;
-    private List<FishSpecies> species;
+    private final Runnable onBack;
+    private List<FishSpecies> species = List.of();
 
     public SpeciesBrowserGUI(Player player, FishSpeciesManager speciesManager, BaitManager baitManager,
-            ChatPromptManager chatPromptManager) {
-        super(player, chatPromptManager.lang().component("gui.species.browser_title"), SIZE);
+            ChatPromptManager chatPromptManager, Runnable onBack) {
+        super(player, FishingMenus.title(BACKGROUND, chatPromptManager.lang().component("gui.species.browser_title")),
+                SIZE);
         this.speciesManager = speciesManager;
         this.baitManager = baitManager;
         this.chatPromptManager = chatPromptManager;
         this.lang = chatPromptManager.lang();
-        this.species = List.copyOf(speciesManager.getAll());
+        this.onBack = onBack;
     }
 
     @Override
     public void build() {
 
+        species = List.copyOf(speciesManager.getAll()); // al volver del editor o de crear, ya cambió
+
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, FishingMenus.filler());
         }
 
         for (int i = 0; i < species.size() && i < 36; i++) {
@@ -65,11 +73,11 @@ public class SpeciesBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, FishingMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.species.new_button"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, FishingMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override
@@ -80,7 +88,7 @@ public class SpeciesBrowserGUI extends InventoryGUI {
 
         if (slot < species.size() && slot < 36) {
             new SpeciesEditorGUI(player, species.get(slot), speciesManager, baitManager, chatPromptManager,
-                    this::reopen).open();
+                    this::open).open();
             return;
         }
 
@@ -90,35 +98,24 @@ public class SpeciesBrowserGUI extends InventoryGUI {
         }
 
         if (slot == BACK_SLOT) {
-            close();
+            onBack.run();
         }
     }
 
     private void promptNew() {
-        chatPromptManager.prompt(player, lang.raw("gui.species.prompt_new_id"), value -> {
+        chatPromptManager.prompt(player, lang.raw("gui.species.prompt_new_id"), value ->
+                ChatFormats.read(player, lang, value, ChatFormats::id, id -> {
+                    if (speciesManager.exists(id)) {
+                        lang.send(player, "gui.species.already_exists");
+                        return;
+                    }
 
-            String id = value.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
+                    FishSpecies fish = new FishSpecies(id, id, "COD", 0, "", FishCategory.FRESHWATER, FishRarity.COMMON,
+                            Set.of(), Set.of(), Set.of(), 0.5, 2.0, 10, 40, 5, 5, FishBehaviorType.SLOW, Set.of(),
+                            Set.of(), Set.of(), Set.of(), false, 0, false, null, null, null);
 
-            if (speciesManager.exists(id)) {
-                lang.send(player, "gui.species.already_exists");
-                reopen();
-                return;
-            }
-
-            FishSpecies fish = new FishSpecies(id, id, "COD", 0, "",
-                    com.sack.rpgroll.fishing.core.FishCategory.FRESHWATER,
-                    com.sack.rpgroll.fishing.core.FishRarity.COMMON, Set.of(), Set.of(), Set.of(), 0.5, 2.0, 10, 40,
-                    5, 5, com.sack.rpgroll.fishing.core.FishBehaviorType.SLOW, Set.of(), Set.of(), Set.of(), Set.of(),
-                    false, 0, false, null, null, null);
-
-            speciesManager.save(fish);
-            reopen();
-        });
-    }
-
-    private void reopen() {
-        this.species = List.copyOf(speciesManager.getAll());
-        open();
+                    speciesManager.save(fish);
+                }));
     }
 
     static Material parseMaterial(String raw) {

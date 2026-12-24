@@ -8,43 +8,46 @@ import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.util.ComponentUtils;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 public class BaitBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String BACKGROUND = "carnadas";
+    static final int SIZE = 45;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final BaitManager baitManager;
     private final ChatPromptManager chatPromptManager;
     private final LangManager lang;
-    private List<Bait> baits;
+    private final Runnable onBack;
+    private List<Bait> baits = List.of();
 
-    public BaitBrowserGUI(Player player, BaitManager baitManager, ChatPromptManager chatPromptManager) {
-        super(player, chatPromptManager.lang().component("gui.bait.browser_title"), SIZE);
+    public BaitBrowserGUI(Player player, BaitManager baitManager, ChatPromptManager chatPromptManager, Runnable onBack)
+            {
+        super(player, FishingMenus.title(BACKGROUND, chatPromptManager.lang().component("gui.bait.browser_title")),
+                SIZE);
         this.baitManager = baitManager;
         this.chatPromptManager = chatPromptManager;
         this.lang = chatPromptManager.lang();
-        this.baits = List.copyOf(baitManager.getAll());
+        this.onBack = onBack;
     }
 
     @Override
     public void build() {
 
+        baits = List.copyOf(baitManager.getAll()); // al volver del editor o de crear, ya cambió
+
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, FishingMenus.filler());
         }
 
         for (int i = 0; i < baits.size() && i < 36; i++) {
@@ -58,11 +61,11 @@ public class BaitBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, FishingMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.bait.new_button"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, FishingMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override
@@ -72,7 +75,7 @@ public class BaitBrowserGUI extends InventoryGUI {
         int slot = event.getSlot();
 
         if (slot < baits.size() && slot < 36) {
-            new BaitEditorGUI(player, baits.get(slot), baitManager, chatPromptManager, this::reopen).open();
+            new BaitEditorGUI(player, baits.get(slot), baitManager, chatPromptManager, this::open).open();
             return;
         }
 
@@ -82,29 +85,20 @@ public class BaitBrowserGUI extends InventoryGUI {
         }
 
         if (slot == BACK_SLOT) {
-            close();
+            onBack.run();
         }
     }
 
     private void promptNew() {
-        chatPromptManager.prompt(player, lang.raw("gui.bait.prompt_new_id"), value -> {
+        chatPromptManager.prompt(player, lang.raw("gui.bait.prompt_new_id"), value ->
+                ChatFormats.read(player, lang, value, ChatFormats::id, id -> {
+                    if (baitManager.exists(id)) {
+                        lang.send(player, "gui.bait.already_exists");
+                        return;
+                    }
 
-            String id = value.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
-
-            if (baitManager.exists(id)) {
-                lang.send(player, "gui.bait.already_exists");
-                reopen();
-                return;
-            }
-
-            baitManager.save(new Bait(id, id, "STRING", "", Set.of(), 0, 1.0));
-            reopen();
-        });
-    }
-
-    private void reopen() {
-        this.baits = List.copyOf(baitManager.getAll());
-        open();
+                    baitManager.save(new Bait(id, id, "STRING", "", Set.of(), 0, 1.0));
+                }));
     }
 
 }

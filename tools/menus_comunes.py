@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MAQUINAS = Path('E:/Dev/sackito-network/infra/maquinas')
 # De estos se reutilizan las piezas; si dos tienen el mismo nombre, vale la última, y siempre la del propio módulo.
-SOURCES = ('dungeons', 'ascension', 'effects', 'quests', 'worldforge', 'extras', 'economy', 'npcs', 'seasons', 'workers', 'traps')
+SOURCES = ('dungeons', 'ascension', 'effects', 'quests', 'worldforge', 'extras', 'economy', 'npcs', 'seasons', 'workers', 'traps', 'magic')
 SWITCHES = ('on', 'off')
 
 
@@ -42,7 +42,7 @@ class Kit:
         self.tools.NS, self.tools.OUT = self.ns, self.out
         self.rows = {}
         for source in loaded.values():
-            self.rows.update(getattr(source, 'SPRITES', {}))
+            self.rows.update(even(getattr(source, 'SPRITES', {})))
         self.rows.update(even(sprites))
         self.icons = {name: self.tools.sprite(rows) for name, rows in self.rows.items()}
         self.ink, self.white, self.mix, self.width, self.rim = m.INK, m.WHITE, m.mix, m.W, rim

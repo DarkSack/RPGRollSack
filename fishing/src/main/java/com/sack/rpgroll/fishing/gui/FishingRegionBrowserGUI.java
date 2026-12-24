@@ -16,35 +16,39 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.List;
-import java.util.Locale;
 
 public class FishingRegionBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String BACKGROUND = "regiones";
+    static final int SIZE = 45;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final FishingRegionManager regionManager;
     private final ChatPromptManager chatPromptManager;
     private final LangManager lang;
-    private List<FishingRegion> regions;
+    private final Runnable onBack;
+    private List<FishingRegion> regions = List.of();
 
-    public FishingRegionBrowserGUI(Player player, FishingRegionManager regionManager,
-            ChatPromptManager chatPromptManager) {
-        super(player, chatPromptManager.lang().component("gui.region.browser_title"), SIZE);
+    public FishingRegionBrowserGUI(Player player, FishingRegionManager regionManager, ChatPromptManager
+            chatPromptManager, Runnable onBack) {
+        super(player, FishingMenus.title(BACKGROUND, chatPromptManager.lang().component("gui.region.browser_title")),
+                SIZE);
         this.regionManager = regionManager;
         this.chatPromptManager = chatPromptManager;
         this.lang = chatPromptManager.lang();
-        this.regions = List.copyOf(regionManager.getAll());
+        this.onBack = onBack;
     }
 
     @Override
     public void build() {
 
+        regions = List.copyOf(regionManager.getAll()); // al volver del editor o de crear, ya cambió
+
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, FishingMenus.filler());
         }
 
         for (int i = 0; i < regions.size() && i < 36; i++) {
@@ -59,11 +63,11 @@ public class FishingRegionBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, FishingMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.region.new_button"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, FishingMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override
@@ -73,7 +77,7 @@ public class FishingRegionBrowserGUI extends InventoryGUI {
         int slot = event.getSlot();
 
         if (slot < regions.size() && slot < 36) {
-            new FishingRegionEditorGUI(player, regions.get(slot), regionManager, chatPromptManager, this::reopen)
+            new FishingRegionEditorGUI(player, regions.get(slot), regionManager, chatPromptManager, this::open)
                     .open();
             return;
         }
@@ -84,34 +88,24 @@ public class FishingRegionBrowserGUI extends InventoryGUI {
         }
 
         if (slot == BACK_SLOT) {
-            close();
+            onBack.run();
         }
     }
 
     private void promptNew() {
-        chatPromptManager.prompt(player, lang.raw("gui.region.prompt_new_id"), value -> {
+        chatPromptManager.prompt(player, lang.raw("gui.region.prompt_new_id"), value ->
+                ChatFormats.read(player, lang, value, ChatFormats::id, id -> {
+                    if (regionManager.exists(id)) {
+                        lang.send(player, "gui.region.already_exists");
+                        return;
+                    }
 
-            String id = value.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
+                    var loc = player.getLocation();
 
-            if (regionManager.exists(id)) {
-                lang.send(player, "gui.region.already_exists");
-                reopen();
-                return;
-            }
-
-            var loc = player.getLocation();
-
-            regionManager.save(new FishingRegion(id, loc.getWorld().getName(),
-                    loc.getBlockX() - 10, loc.getBlockY() - 5, loc.getBlockZ() - 10,
-                    loc.getBlockX() + 10, loc.getBlockY() + 5, loc.getBlockZ() + 10, WaterType.MAGIC_WATER));
-
-            reopen();
-        });
-    }
-
-    private void reopen() {
-        this.regions = List.copyOf(regionManager.getAll());
-        open();
+                    regionManager.save(new FishingRegion(id, loc.getWorld().getName(),
+                            loc.getBlockX() - 10, loc.getBlockY() - 5, loc.getBlockZ() - 10,
+                            loc.getBlockX() + 10, loc.getBlockY() + 5, loc.getBlockZ() + 10, WaterType.MAGIC_WATER));
+                }));
     }
 
 }
