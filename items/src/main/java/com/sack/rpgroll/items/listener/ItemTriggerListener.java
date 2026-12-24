@@ -5,6 +5,7 @@ import com.sack.rpgroll.common.combat.MeleeHit;
 import com.destroystokyo.paper.event.player.PlayerJumpEvent;
 
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.common.stat.Stats;
 import com.sack.rpgroll.items.condition.ItemConditionContext;
 import com.sack.rpgroll.items.condition.ItemConditionEvaluator;
 import com.sack.rpgroll.items.core.ItemAbility;
@@ -387,7 +388,8 @@ public class ItemTriggerListener implements Listener {
 
     private void applyArmorDefenseReduction(EntityDamageEvent event, Player victim) {
 
-        double defense = statEngine.getStat(victim, "defense") + statEngine.getStat(victim, "resistance");
+        double defense = statEngine.getStat(victim, "defense") * (1 - penetration(event))
+                + statEngine.getStat(victim, "resistance");
 
         if (defense <= 0) {
             return;
@@ -395,6 +397,12 @@ public class ItemTriggerListener implements Listener {
 
         double reduced = Math.max(0, event.getDamage() - defense);
         event.setDamage(reduced);
+    }
+
+    /** Parte de la armadura que ignora quien golpea, de 0 a 1. */
+    private static double penetration(EntityDamageEvent event) {
+        return event instanceof EntityDamageByEntityEvent hit && attackerOf(hit.getDamager()) instanceof Player attacker
+                ? Math.clamp(Stats.bonus(attacker, Stats.ARMOR_PENETRATION), 0, 100) / 100 : 0;
     }
 
 }

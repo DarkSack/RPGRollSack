@@ -28,6 +28,19 @@ public final class DamagePipeline {
         return scale * (hit.playerVictim() ? rules.pvp() : rules.pve());
     }
 
+    /**
+     * Lo que quedaría de un golpe si su armadura parase una parte menos.
+     *
+     * @param before      daño justo antes de la armadura
+     * @param armor       lo que para la armadura
+     * @param penetration de 0 a 1
+     * @return por cuánto se multiplica lo que ya había pasado
+     */
+    public static double pierce(double before, double armor, double penetration) {
+        double passed = before - armor;
+        return armor <= 0 || passed <= 0 ? 1 : (passed + armor * penetration) / passed;
+    }
+
     public static double damage(double vanilla, boolean vanillaCritical, HitInput hit, DamageRules rules) {
 
         double base = vanillaCritical && rules.removeVanillaCritical() ? vanilla / VANILLA_CRITICAL : vanilla;

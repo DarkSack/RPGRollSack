@@ -1,9 +1,10 @@
 # RPGRoll Combat — qué hace
 
-Versión 0.4.0. Lo de esta página está en el código, con pruebas automáticas. Los ataques se probaron con bots en un
+Versión 0.6.0. Lo de esta página está en el código, con pruebas automáticas. Los ataques se probaron con bots en un
 servidor de pruebas el 2026-12-04, y la defensa (0.2) el 2026-12-05, sin cliente real todavía. La distancia y el
 báculo (0.3), el 2026-12-08, con un bot y con RPGRoll-Magic instalado. Las maestrías, las técnicas y las armas
-especiales (0.4), el 2026-12-08, con un bot, core y Magic. Lo que se probó y lo
+especiales (0.4), el 2026-12-08, con un bot, core y Magic. Los modelos y las recetas (0.5), el 2026-12-23, con bots y con
+un cliente. Los menús, el ritmo de ataque y la penetración (0.6), ese mismo día, con bots, y los menús con un cliente. Lo que se probó y lo
 que falta está en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 ## Ataques
@@ -132,6 +133,28 @@ con un mínimo del 40 %, y el arma se gasta una sola vez.
 A quien no es hostile solo se le golpea si está bajo la mira. Nunca a tus mascotas, ni a los jugadores de tu
 team, guild o equipo de scoreboard (salvo `friendly-fire: true`).
 
+## Ritmo de ataque y penetración
+
+- **Ritmo.** La velocidad de ataque del jugador acorta o alarga sus ataques cuerpo a cuerpo: los rasgos del core, Ascension,
+  Prisa y Fatiga minera, `attack_speed` de RPGRoll-Items (en %) y cualquier plugin que use el atributo del juego. Lo que suma
+  el arma no cuenta: su peso ya lo pone la familia. Entre la mitad y el doble (`combat.yml`, `attack-speed`).
+- **Penetración.** `armor_penetration` (en %, de RPGRoll-Items o Ascension) ignora parte de la armadura en los golpes de
+  Combat y en las flechas de sus arcos, hasta un 75 % (`damage.max-penetration`).
+
+`/rpgcombat inspect` enseña los dos.
+
+## Menús
+
+`/rpgcombat` (o `/combate`) abre la portada: el arma de la mano, las familias, el arsenal y los controles. La ficha de una
+familia enseña sus ataques, con candado lo que pide más maestría, y lleva a su árbol, donde un clic sube un nodo. El
+arsenal enseña cómo se hace cada arma. Los fondos dibujados necesitan SackResourcePack y `/srp publish`; sin él salen como
+cofres normales (`menus.pack` en `config.yml`).
+
+## Marcadores
+
+Con PlaceholderAPI: `%rpgrollcombat_family%`, `level`, `xp`, `points` (los del arma de la mano) y `stamina`; y de una familia
+concreta, `level_<familia>`, `xp_<familia>` y `points_<familia>`.
+
 ## Stamina
 
 Con RPGRoll-Extras, la suya. Sin Extras, una propia que se enseña en la barra de acción. Si no alcanza, el
@@ -141,8 +164,8 @@ ataque sale a la mitad de daño.
 
 | Comando | Permiso | Por defecto |
 |---|---|---|
-| `/rpgcombat weapons [familia]`, `controls` | `rpgcombat.use` | todos |
-| `/rpgcombat mastery [familia] [learn <nodo> \| reset]` | `rpgcombat.use` | todos |
+| `/rpgcombat`, `/rpgcombat weapons [familia]`, `controls`: abren los menús | `rpgcombat.use` | todos |
+| `/rpgcombat mastery [familia]`: abre el árbol; `learn <nodo>` y `reset`, por escrito | `rpgcombat.use` | todos |
 | `/rpgcombat mastery <familia> set <nivel> [jugador]`, `xp <cantidad> [jugador]` | `rpgcombat.admin.mastery` | op |
 | `/rpgcombat give <jugador> <arma> [cantidad]` | `rpgcombat.admin.give` | op |
 | `/rpgcombat inspect` | `rpgcombat.admin.inspect` | op |
@@ -153,6 +176,5 @@ También responde a `/combate` y `/combat`, con los subcomandos en español y po
 
 ## Lo que todavía no hace
 
-Guardia con las armas de RPGRoll-Items y las vanilla (solo con escudo), fijación de objetivo
-y menús (el árbol se maneja por comando). Tampoco anima el cuerpo entero: el diseño (§10.3) dice por qué. Lo demás va
+Guardia con las armas de RPGRoll-Items y las vanilla (solo con escudo) y fijación de objetivo. Tampoco anima el cuerpo entero: el diseño (§10.3) dice por qué. Lo demás va
 en las entregas siguientes del [diseño](../superpowers/specs/2026-12-04-rpgroll-combat-design.md).

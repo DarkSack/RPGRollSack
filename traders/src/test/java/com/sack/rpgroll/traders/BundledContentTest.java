@@ -102,6 +102,15 @@ class BundledContentTest {
                 .filter(t -> t.direction() == Direction.SELL_TO_PLAYER).map(TradeDef::id).toList());
     }
 
+    /** De día, el gris y el negro no se leen sobre la placa del nombre. */
+    @Test
+    void namesCanBeReadOnTheirPlate() throws Exception {
+        for (Path p : files("traders")) {
+            String name = yaml(p).getString("display-name");
+            assertTrue(name != null && !name.matches("&[078].*"), p.getFileName() + ": " + name);
+        }
+    }
+
     /** La misma versión en los dos sitios. */
     @Test
     void versionMatches() throws Exception {

@@ -1,6 +1,8 @@
 package com.sack.rpgroll.combat.command;
 
 import com.sack.rpgroll.combat.engine.CombatEngine;
+import com.sack.rpgroll.combat.gui.CombatText;
+import com.sack.rpgroll.combat.gui.Menus;
 import com.sack.rpgroll.combat.model.AttackDef;
 import com.sack.rpgroll.combat.model.AttackKind;
 import com.sack.rpgroll.combat.model.Moveset;
@@ -9,6 +11,7 @@ import com.sack.rpgroll.combat.weapon.WeaponCatalog;
 import com.sack.rpgroll.combat.weapon.WeaponItems;
 import com.sack.rpgroll.combat.weapon.WeaponResolver;
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.util.ComponentUtils;
 import com.sack.rpgroll.util.TabCompleteUtil;
 
 import org.bukkit.Bukkit;
@@ -26,7 +29,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
-/** {@code /rpgcombat}: guía para el jugador (weapons, controls) y herramientas de administración. */
+/** {@code /rpgcombat}: abre los menús al jugador y lleva las herramientas de administración. */
 public final class CombatCommand implements CommandExecutor, TabCompleter {
 
     private static final List<String> PLAYER = List.of("weapons", "controls", "mastery");
@@ -39,19 +42,21 @@ public final class CombatCommand implements CommandExecutor, TabCompleter {
     private final WeaponItems items;
     private final CombatEngine engine;
     private final LangManager lang;
+    private final Menus menus;
     private final Runnable reload;
     private final MasteryCommand mastery;
 
     public CombatCommand(Supplier<Collection<Moveset>> families, WeaponCatalog catalog, WeaponResolver resolver,
-                         WeaponItems items, CombatEngine engine, LangManager lang, Runnable reload) {
+                         WeaponItems items, CombatEngine engine, LangManager lang, Menus menus, Runnable reload) {
         this.families = families;
         this.catalog = catalog;
         this.resolver = resolver;
         this.items = items;
         this.engine = engine;
         this.lang = lang;
+        this.menus = menus;
         this.reload = reload;
-        this.mastery = new MasteryCommand(families, engine.mastery(), lang);
+        this.mastery = new MasteryCommand(families, engine.mastery(), lang, menus);
     }
 
     @Override
@@ -64,7 +69,7 @@ public final class CombatCommand implements CommandExecutor, TabCompleter {
         }
         switch (sub) {
             case "weapons" -> weapons(sender, args);
-            case "controls" -> lang.send(sender, "controls");
+            case "controls" -> controls(sender);
             case "mastery" -> mastery.run(sender, args);
             case "give" -> give(sender, args);
             case "inspect" -> asPlayer(sender, this::inspect);
@@ -74,14 +79,35 @@ public final class CombatCommand implements CommandExecutor, TabCompleter {
                 lang.send(sender, "general.reloaded", "families", families.get().size(),
                         "weapons", catalog.all().size());
             }
-            default -> {
-                lang.send(sender, "usage.player");
-                if (ADMIN.stream().anyMatch(s -> sender.hasPermission("rpgcombat.admin." + s))) {
-                    lang.send(sender, "usage.admin");
+            case "" -> {
+                if (sender instanceof Player player) {
+                    menus.hub(player);
+                } else {
+                    usage(sender);
                 }
             }
+            default -> usage(sender);
         }
         return true;
+    }
+
+    private void usage(CommandSender sender) {
+        lang.send(sender, "usage.player");
+        if (ADMIN.stream().anyMatch(a -> sender.hasPermission("rpgcombat.admin." + a))) {
+            lang.send(sender, "usage.admin");
+        }
+    }
+
+    /** El menú al jugador; la consola, por escrito. */
+    private void controls(CommandSender sender) {
+        if (sender instanceof Player player) {
+            menus.controls(player);
+            return;
+        }
+        for (CombatText.Move move : CombatText.Move.values()) {
+            lang.send(sender, "general.control", "name", menus.text().name(move), "how", menus.text().how(move),
+                    "what", menus.text().what(move));
+        }
     }
 
     private void asPlayer(CommandSender sender, Consumer<Player> action) {
@@ -92,9 +118,14 @@ public final class CombatCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    /** El menú al jugador; la consola, por escrito. */
     private void weapons(CommandSender sender, String[] args) {
 
         if (args.length < 2) {
+            if (sender instanceof Player player) {
+                menus.families(player);
+                return;
+            }
             lang.send(sender, "weapons.header");
             families.get().forEach(f -> lang.send(sender, "weapons.family", "name", f.displayName(), "id", f.id()));
             lang.send(sender, "weapons.hint");
@@ -103,6 +134,10 @@ public final class CombatCommand implements CommandExecutor, TabCompleter {
         Optional<Moveset> family = families.get().stream().filter(f -> f.id().equalsIgnoreCase(args[1])).findFirst();
         if (family.isEmpty()) {
             lang.send(sender, "weapons.unknown_family", "id", args[1]);
+            return;
+        }
+        if (sender instanceof Player player) {
+            menus.family(player, family.get().id());
             return;
         }
         describe(sender, family.get());
@@ -120,9 +155,7 @@ public final class CombatCommand implements CommandExecutor, TabCompleter {
             combo(sender, "family.combo", family.light());
         }
         if (family.ranged() != null) {
-            var ranged = family.ranged();
-            lang.send(sender, "family.ranged", "draw", ranged.drawTicks(), "damage", ranged.damage(),
-                    "velocity", ranged.velocity(), "pierce", ranged.pierce(), "stamina", ranged.stamina());
+            sender.sendMessage(ComponentUtils.parse(menus.text().ranged(family.ranged())));
         }
         if (!family.dual().isEmpty()) {
             combo(sender, "family.dual", family.dual());
@@ -130,24 +163,17 @@ public final class CombatCommand implements CommandExecutor, TabCompleter {
         for (AttackKind kind : AttackKind.values()) {
             AttackDef attack = family.special().get(kind);
             if (attack != null) {
-                lang.send(sender, "family.special", "kind", kind, "attack", summary(attack));
+                lang.send(sender, "family.special", "kind", kind, "attack", menus.text().attack(attack));
             }
         }
         if (family.guard() != null) {
-            lang.send(sender, "family.guard", "reduction", Math.round(family.guard().reduction() * 100),
-                    "angle", Math.round(family.guard().angle()), "parry", family.guard().parryWindow(),
-                    "stamina", family.guard().stamina());
+            sender.sendMessage(ComponentUtils.parse(menus.text().guard(family.guard())));
         }
     }
 
     private void combo(CommandSender sender, String key, List<AttackDef> attacks) {
         lang.send(sender, key, "attacks", String.join(lang.raw("family.separator"),
-                attacks.stream().map(this::summary).toList()));
-    }
-
-    private String summary(AttackDef attack) {
-        return lang.raw("family.attack", "damage", Math.round(attack.damage() * attack.hits() * 100),
-                "reach", Math.round(attack.shape().bound() * 10) / 10.0, "stamina", attack.stamina());
+                attacks.stream().map(menus.text()::attack).toList()));
     }
 
     private void give(CommandSender sender, String[] args) {
@@ -173,10 +199,7 @@ public final class CombatCommand implements CommandExecutor, TabCompleter {
             lang.send(sender, "give.usage");
             return;
         }
-        for (int i = 0; i < amount; i++) {
-            target.getInventory().addItem(items.create(weapon.get())).values()
-                    .forEach(left -> target.getWorld().dropItem(target.getLocation(), left));
-        }
+        items.give(target, weapon.get(), amount);
         lang.send(sender, "give.done", "amount", amount, "weapon", weapon.get().def().displayName(),
                 "player", target.getName());
     }
@@ -191,8 +214,10 @@ public final class CombatCommand implements CommandExecutor, TabCompleter {
         var def = held.get().def();
         lang.send(player, "inspect.weapon", "name", def.displayName(), "id", def.id(), "damage", def.damage(),
                 "reach", def.reach(), "speed", def.speed(), "stamina", def.stamina());
+        lang.send(player, "inspect.you", "speed", Math.round(engine.rhythm(player) * 100) / 100.0, "penetration",
+                Math.round(engine.penetration(player) * 100));
         describe(player, held.get().family());
-        if (!engine.controls(player)) {
+        if (!engine.active(player)) {
             lang.send(player, "inspect.world_disabled");
         }
     }

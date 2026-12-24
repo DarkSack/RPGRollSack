@@ -1,6 +1,6 @@
 # Lo trae una sala de RPGRoll-Dungeons, con la acción TRADER: ver spawn en _reference_full.yml.
 id: dungeon_merchant
-display-name: "&8Mercader de las profundidades"
+display-name: "&fMercader de las profundidades"
 icon: minecraft:lantern
 category: especial
 level: 1

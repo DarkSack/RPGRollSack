@@ -39,7 +39,7 @@ del paquete de recursos (`skinPatch` del maniquí), sin subir nada a internet.
     encargo especial de caza. El vendedor de temporada necesita RPGRoll-Seasons.
 11. **Instalaciones que ya existen:** los archivos nuevos se añaden solos. Los comerciantes nuevos que aparecen por el mundo empezarán a salir
     al actualizar. Hoy solo afecta a los bancos: Traders no está en ningún servidor.
-12. **Precio de venta propuesto: 15 USD / 300 MXN**, como WorldForge. Lo decides tú en la tarea 13.
+12. **Precio de venta: 9.99 USD / 199.99 MXN**, decidido por Sack el 2026-12-23.
 
 ## Global Constraints
 
@@ -344,9 +344,11 @@ pares de `campo` y `mina`.
 
 - [x] Revisión de toda la rama desde la 0.7.1, corrección de lo que salga y suite entera del repositorio en verde.
 - [x] Push de `traders` y unión a `main`, comprobando antes que es avance rápido.
-- [ ] Jar de venta, sin `-Prpgroll.dev`, desde un worktree limpio. Probarlo sin licencia (no arranca y lo explica) y con una de prueba.
-- [ ] Capturas para la ficha con el cliente aparte, en `E:\Dev\RPGRoll-Capturas\32-traders`.
-- [ ] Tienda: `traders` en `PLUGIN_ESPERADO` (`lib/jar.ts`), producto con ficha en los tres idiomas, precio que diga Sack, capturas y versión 1.0.0.
+- [x] Jar de venta, sin `-Prpgroll.dev`, desde un worktree limpio (2026-12-23, de `065abb15`). Sin licencia no arranca y lo explica.
+- [x] Probarlo con una licencia de verdad (2026-12-23): una de prueba que cubre todo (`*`), porque `traders` aún no existe en la tienda.
+- [x] Capturas para la ficha con el cliente aparte (2026-12-23): 10 en `E:\Dev\RPGRoll-Capturas\32-traders` (escenas en
+  `E:\Dev\scratchpad\traders-qa\escenas`, guiones `fotos.js`, `foto.ps1` y `menus.ps1`).
+- [x] (2026-12-23) Tienda: `traders` en `PLUGIN_ESPERADO` (`lib/jar.ts`), producto con ficha en los tres idiomas, precio que diga Sack, capturas y versión 1.0.0.
   Revisar los números de «RPGRoll Completo».
-- [ ] Publicar la documentación.
-- [ ] Producción: qué comerciantes se encienden en Sackito, copia previa, despliegue y prueba con el cliente. Con su registro en `sackito-network`.
+- [x] Publicar la documentación (2026-12-23).
+- [x] (2026-12-23) Producción: qué comerciantes se encienden en Sackito, copia previa, despliegue y prueba con el cliente. Con su registro en `sackito-network`.

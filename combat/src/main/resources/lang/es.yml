@@ -4,13 +4,12 @@ general:
   no_permission: "&cNo tienes permiso para eso."
   player_only: "&cSolo un jugador puede hacer eso."
   reloaded: "&aRecargado: {families} familias y {weapons} armas."
+  control: "&6{name} &8— &e{how}&7. {what}"
 
 usage:
   player: |-
     &6Combate
-    &e/rpgcombat weapons [familia] &7combos de cada familia
-    &e/rpgcombat controls &7cómo se hace cada ataque
-    &e/rpgcombat mastery [familia] &7maestrías: nivel, bonos y árbol
+    &e/rpgcombat &7abre los menús: familias, arsenal y controles
   admin: |-
     &e/rpgcombat give <jugador> <arma> [cantidad]
     &e/rpgcombat inspect &7qué arma es la de tu mano
@@ -18,27 +17,63 @@ usage:
     &e/rpgcombat mastery <familia> set <nivel> [jugador] &7| &exp <cantidad> [jugador]
     &e/rpgcombat reload
 
-controls: |-
-  &6Cómo se ataca
-  &eClic izquierdo &7combo: sigue haciendo clic para encadenar
-  &eAgachado + clic &7ataque pesado; aguanta agachado para cargarlo
-  &eCorriendo + clic &7ataque en carrera
-  &eSaltando + clic &7ataque de salto
-  &eCayendo desde alto + clic &7ataque descendente
-  &eDos armas de la misma familia &7una en cada mano: combo doble, si la familia lo tiene
-  &7No todas las familias tienen todos los ataques: &e/rpgcombat weapons
-  &6Cómo se defiende
-  &eClic derecho mantenido &7guardia, con un escudo o un arma a dos manos propia
-  &eGuardia justo a tiempo &7parry: no recibes daño y aturdes al atacante
-  &eDoble toque de A, D o S &7esquiva hacia ese lado
-  &eAtacar tras un parry o una esquiva perfecta &7contraataque
-  &6Distancia y magia
-  &eArcos y ballestas &7se tensan como siempre; cada familia tiene su tiempo de tensado
-  &eClic derecho con un chakram &7lo lanzas: golpea al ir y al volver
-  &eBáculo &7el clic derecho, y el izquierdo si el hechizo lo pide, son de RPGRoll-Magic
-  &6Técnicas y maestría
-  &eF &7la técnica de tu arma, si la familia tiene y tu maestría llega (agachado + F cambia de mano)
-  &ePelear &7sube la maestría de la familia: más nivel, puntos para el árbol y técnicas: &e/rpgcombat mastery
+moves:
+  combo:
+    name: "Combo"
+    how: "Clic izquierdo"
+    what: "Sigue haciendo clic para encadenar."
+  dual:
+    name: "Combo doble"
+    how: "Dos armas de la misma familia"
+    what: "Una en cada mano.\nNo todas las familias lo tienen."
+  heavy:
+    name: "Ataque pesado"
+    how: "Agachado + clic"
+    what: "Aguanta agachado para cargarlo."
+  sprint:
+    name: "En carrera"
+    how: "Corriendo + clic"
+    what: "Entra con impulso."
+  jump:
+    name: "De salto"
+    how: "Saltando + clic"
+    what: "Golpea en el aire."
+  plunge:
+    name: "Descendente"
+    how: "Cayendo desde alto + clic"
+    what: "Cae sobre lo que tengas debajo."
+  throw:
+    name: "Lanzamiento"
+    how: "Clic derecho"
+    what: "El chakram golpea al ir y al volver."
+  guard:
+    name: "Guardia"
+    how: "Mantén el clic derecho"
+    what: "Con un escudo o con un arma\na dos manos de Combat."
+  parry:
+    name: "Parry"
+    how: "Levanta la guardia justo a tiempo"
+    what: "No recibes daño y aturdes\na quien te ataca."
+  dodge:
+    name: "Esquiva"
+    how: "Doble toque de A, D o S"
+    what: "Saltas hacia ese lado."
+  counter:
+    name: "Contraataque"
+    how: "Ataca tras un parry"
+    what: "También tras una esquiva perfecta."
+  technique:
+    name: "Técnica"
+    how: "F"
+    what: "La de tu arma, si tu maestría llega.\nAgachado + F cambia de mano."
+  ranged:
+    name: "Disparo"
+    how: "Tensa y suelta"
+    what: "Cada familia tiene su\ntiempo de tensado."
+  magic:
+    name: "Magia"
+    how: "Clic derecho con un báculo"
+    what: "Lanza el hechizo elegido\nen RPGRoll-Magic."
 
 weapons:
   header: "&6Familias de armas"
@@ -55,8 +90,8 @@ family:
   special: "&7{kind}: {attack}"
   separator: " &8› "
   attack: "&f{damage} % &8({reach} m, {stamina} sta)"
-  guard: "&7Guardia: para el &f{reduction} %&7 en {angle}° con un arma (un escudo, todo de frente); parry en &f{parry}&7 ticks; stamina ×{stamina}"
-  ranged: "&7Disparo: potencia completa en &f{draw}&7 ticks, daño ×{damage}, velocidad ×{velocity}, atraviesa {pierce}, stamina {stamina}"
+  guard: "&7Para el &f{reduction} %&7 del daño\n&7En &f{angle}°&7 (un escudo, todo de frente)\n&7Parry: los primeros &f{parry}&7 ticks\n&7Stamina: &f×{stamina}"
+  ranged: "&7Potencia completa en &f{draw}&7 ticks\n&7Daño &f×{damage}&7, velocidad &f×{velocity}\n&7Atraviesa &f{pierce}&7, stamina &f{stamina}"
 
 give:
   usage: "&eUso: /rpgcombat give <jugador> <arma> [cantidad]"
@@ -67,6 +102,7 @@ give:
 inspect:
   none: "&7Lo que llevas en la mano pelea como en vanilla."
   weapon: "&f{name} &8({id}) &7daño ×{damage}, alcance ×{reach}, ritmo ×{speed}, stamina ×{stamina}"
+  you: "&7Tu ritmo de ataque es ×{speed} y tu penetración de armadura, {penetration} %"
   world_disabled: "&eEn este mundo o modo de juego, el combate es el vanilla."
 
 debug:
@@ -108,18 +144,9 @@ technique:
 mastery:
   disabled: "&cLas maestrías están desactivadas en este servidor."
   usage: "&eUso: /rpgcombat mastery [familia] [learn <nodo> | reset]"
-  none: "&7Todavía no tienes maestría en ninguna familia: pelea con un arma de Combat."
-  header: "&6Tus maestrías"
-  line: "&7• &f{family} &8({id})&7: nivel &f{level}&7, {points} punto(s) libre(s)"
-  hint_family: "&7Árbol y bonos de una: &e/rpgcombat mastery <familia>"
   unknown_family: "&cNo hay ninguna familia «{id}»."
-  detail: "&6{family} &7— nivel &f{level}&7/{max} · &f{xp}&7/{next} exp · &f{points}&7 punto(s) libre(s)"
-  bonuses: "&7Bonos: daño +{damage} %, stamina −{stamina} %, guardia −{guard} %, parry +{parry} ticks, esquiva −{dodge} %, técnicas −{technique} %"
-  branch: "&e{branch}"
-  node: "&7 {state} &f{name} &7{rank}/{max} · {bonus} &8({id}, {cost} pt)"
-  hint: "&7Sube un nodo: &e/rpgcombat mastery {family} learn <nodo>&7 · devuelve los puntos: &e/rpgcombat mastery {family} reset"
   learned: "&a{name}: rango {rank}. &7Puntos libres: {points}."
-  level_up: "&6¡Maestría de {family}: nivel {level}! &7Puntos libres: {points} (&e/rpgcombat mastery&7)"
+  level_up: "&6¡Maestría de {family}: nivel {level}! &7Puntos libres: {points}. &e[Abrir el árbol]"
   reset_done: "&aÁrbol de {family} reiniciado: {points} punto(s) libre(s)."
   reset_disabled: "&cReiniciar el árbol está desactivado en este servidor."
   reset_nothing: "&7No tienes puntos puestos en ese árbol."
@@ -133,10 +160,6 @@ mastery:
     missing_parent: "&cAntes necesitas el nodo que lo abre."
     branch_points: "&cPon más puntos en esa rama antes."
     other_capstone: "&cYa tienes el remate de otra rama: solo se puede uno."
-  state:
-    max: "&a■"
-    open: "&e□"
-    locked: "&8□"
   branch_name:
     offense: "Ofensiva"
     defense: "Defensa"
@@ -159,3 +182,65 @@ mastery:
     parry: "parry +{value} ticks"
     dodge: "esquiva −{value} %"
     technique: "recarga de técnicas −{value} %"
+
+# Menús. \n = salto de línea.
+gui:
+  back: "&eVolver"
+  close: "&cCerrar"
+  previous: "&ePágina anterior"
+  next: "&ePágina siguiente"
+  level: "&7Maestría: &f{level}&7/{max}"
+  points: "&a{points} punto(s) sin gastar"
+  hub:
+    title: "&6Combate"
+    unarmed: "&7Sin arma de Combat"
+    unarmed_lore: "&8Lo que llevas en la mano\n&8pelea como siempre."
+    held: "&eClic: ver sus ataques"
+    families: "&6Familias y maestrías"
+    families_lore: "&7Los ataques de cada familia,\n&7tu nivel y su árbol."
+    arsenal: "&6Arsenal"
+    arsenal_lore: "&7Las armas de Combat\n&7y cómo se hacen."
+    controls: "&6Controles"
+    controls_lore: "&7Cómo se ataca y cómo\n&7se defiende."
+  families:
+    title: "&6Familias"
+    open: "&eClic: ataques y árbol"
+  family:
+    title: "&6{family}"
+    tree: "&6Árbol de maestría"
+    tree_lore: "&7Gasta tus puntos en\n&7daño, defensa o movilidad."
+    absent: "&8Esta familia no lo tiene."
+    locked: "&cPide maestría {level}."
+    charge: "&7Cargado: &f×{damage}&7 en &f{seconds}&7 s"
+    cooldown: "&7Recarga: &f{seconds}&7 s"
+    step: "&7{number}. {attack}"
+    step_locked: "&8{number}. {attack} &c(maestría {level})"
+  tree:
+    title: "&6Árbol: {family}"
+    points: "&ePuntos libres: {points}"
+    points_lore: "&7Cada nivel de la familia\n&7da más puntos."
+    xp: "&7Experiencia: &f{xp}&7/{next}"
+    bonuses: "&6Tus bonos"
+    no_bonuses: "&8Todavía ninguno."
+    rank: "&7Rango: &f{rank}&7/{max}"
+    per_rank: "&7Por rango: &f{bonus}"
+    capstone: "&6Remate: solo uno por árbol."
+    cost: "&7Cuesta: &f{cost}&7 punto(s)"
+    learn: "&eClic: subirlo"
+    needs: "&cAntes: {nodes}"
+    needs_branch: "&cPide {points} puntos en {branch}."
+    reset: "&cReiniciar el árbol"
+    reset_confirm: "&4¿Seguro? Clic otra vez"
+    reset_lore: "&7Te devuelve los puntos.\n&7El nivel se queda."
+  arsenal:
+    title: "&6Arsenal"
+    open: "&eClic: cómo se hace"
+  weapon:
+    title: "&6{weapon}"
+    craft: "&6Mesa de crafteo"
+    forge: "&6Mesa de herrería"
+    forge_lore: "&7Conserva los encantamientos,\n&7el desgaste y el nombre."
+    no_recipe: "&7Sin receta"
+    give: "&dMayús + clic: dártela"
+  controls:
+    title: "&6Controles"

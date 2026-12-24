@@ -4,6 +4,8 @@ import com.sack.rpgroll.combat.api.CombatMasteryEvent;
 import com.sack.rpgroll.combat.model.Guard;
 import com.sack.rpgroll.common.lang.LangManager;
 
+import net.kyori.adventure.text.event.ClickEvent;
+
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
@@ -228,8 +230,9 @@ public final class MasteryService {
         dirty.add(player.getUniqueId());
         int after = settings.curve().level(p.xp());
         if (after > before) {
-            lang.send(player, "mastery.level_up", "family", familyName.apply(family), "level", after,
-                    "points", freePoints(player, family));
+            player.sendMessage(lang.component("mastery.level_up", "family", familyName.apply(family), "level", after,
+                    "points", freePoints(player, family))
+                    .clickEvent(ClickEvent.runCommand("/rpgcombat mastery " + family)));
             player.playSound(player, Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.7f, 1.3f);
         }
     }

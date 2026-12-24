@@ -1,5 +1,7 @@
 package com.sack.rpgroll.chat.language;
 
+import com.sack.rpgroll.chat.DefinitionFiles;
+
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -28,7 +30,7 @@ public class LanguageDefinitionWriter {
             if (!folder.exists()) {
                 folder.mkdirs();
             }
-            com.sack.rpgroll.common.content.ContentLoader.save(config, new File(folder, language.id() + ".yml"));
+            com.sack.rpgroll.common.content.ContentLoader.save(config, DefinitionFiles.of(folder, language.id()));
         } catch (IOException e) {
             logger.warning("✘ Error guardando idioma '" + language.id() + "': " + e.getMessage());
         }

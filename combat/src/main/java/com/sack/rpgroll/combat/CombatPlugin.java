@@ -6,6 +6,10 @@ import com.sack.rpgroll.combat.config.MovesetParser;
 import com.sack.rpgroll.combat.config.WeaponParser;
 import com.sack.rpgroll.combat.defense.DefenseService;
 import com.sack.rpgroll.combat.engine.CombatEngine;
+import com.sack.rpgroll.combat.gui.CombatMenus;
+import com.sack.rpgroll.combat.gui.CombatText;
+import com.sack.rpgroll.combat.gui.Menus;
+import com.sack.rpgroll.combat.integration.CombatPlaceholders;
 import com.sack.rpgroll.combat.listener.DefenseListener;
 import com.sack.rpgroll.combat.listener.InputListener;
 import com.sack.rpgroll.combat.listener.StrikeListener;
@@ -48,6 +52,7 @@ public final class CombatPlugin extends JavaPlugin {
     private CombatEngine engine;
     private MasteryService mastery;
     private WeaponRecipes recipes;
+    private boolean packServed; // SackResourcePack tiene los modelos y los fondos del jar
 
     @Override
     public void onEnable() {
@@ -78,9 +83,10 @@ public final class CombatPlugin extends JavaPlugin {
         mastery = new MasteryService(this, lang, new MasteryStore(getDataFolder().toPath().resolve("mastery")),
                 id -> families.get(id).map(Moveset::displayName).orElse(id));
         engine = new CombatEngine(this, resolver, lang, settings(), mastery);
-        boolean packServed = ModuleAssetSync.registerEmbeddedPack(this);
+        packServed = ModuleAssetSync.registerEmbeddedPack(this);
         if (packServed) {
-            getLogger().info("✔ Modelos de las armas registrados en SackResourcePack (aplica con /srp publish).");
+            getLogger().info("✔ Modelos de las armas y fondos de los menús registrados en SackResourcePack "
+                    + "(aplica con /srp publish).");
         }
         WeaponItems items = new WeaponItems(resolver, lang, () -> engine.settings().defense().guardEnabled(),
                 packServed);
@@ -98,12 +104,18 @@ public final class CombatPlugin extends JavaPlugin {
         getServer().getOnlinePlayers().forEach(mastery::load);
         getServer().getScheduler().runTaskTimer(this, () -> mastery.saveDirty(true), 6000, 6000);
 
-        CombatCommand command = new CombatCommand(families::getAll, catalog, resolver, items, engine, lang,
+        Menus menus = new Menus(families::getAll, catalog, resolver, items, mastery, lang, new CombatText(lang),
+                engine::active);
+        CombatCommand command = new CombatCommand(families::getAll, catalog, resolver, items, engine, lang, menus,
                 this::reload);
         BrigadierCommands.register(this, "rpgcombat", "Combate de RPGRoll", List.of(), command, command,
                 "rpgcombat.use");
         Things.give(this, "arma", command::giveable,
                 id -> catalog.get(id).filter(w -> w.def().item() != null).map(items::create));
+
+        if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            new CombatPlaceholders(this, engine, resolver, id -> families.get(id).isPresent()).register();
+        }
 
         getLogger().info("✔ RPGRoll-Combat habilitado. " + families.count() + " familia(s) y " + weapons.count()
                 + " arma(s).");
@@ -124,6 +136,7 @@ public final class CombatPlugin extends JavaPlugin {
     private void reload() {
         CombatSettings settings = settings();
         lang.reload(yaml.loadConfig("config.yml").getString("language", "es"));
+        CombatMenus.register(yaml.loadConfig("config.yml").getString("menus.pack", "auto"), packServed);
         families.reload();
         weapons.reload();
         catalog.load(families.getAll(), weapons.getAll(), getLogger()::warning);

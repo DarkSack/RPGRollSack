@@ -1,8 +1,10 @@
 package com.sack.rpgroll.chat;
 
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.common.resource.DirectoryCreator;
 import com.sack.rpgroll.common.resource.ResourceCopier;
@@ -23,6 +25,8 @@ import com.sack.rpgroll.chat.command.SocialSpyCommand;
 import com.sack.rpgroll.chat.command.WhisperCommand;
 import com.sack.rpgroll.chat.context.ChatContextResolver;
 import com.sack.rpgroll.chat.emote.EmoteManager;
+import com.sack.rpgroll.chat.gui.ChatMenus;
+import com.sack.rpgroll.chat.gui.MenuPrompts;
 import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.chat.ignore.IgnoreManager;
 import com.sack.rpgroll.chat.integration.ChatPlaceholders;
@@ -67,6 +71,7 @@ public class ChatPlugin extends JavaPlugin {
     private ReactionManager reactionManager;
     private ChannelRouter channelRouter;
     private ChatMessagePipeline pipeline;
+    private boolean menusServed; // SackResourcePack tiene los fondos del jar
 
     @Override
     public void onEnable() {
@@ -75,9 +80,17 @@ public class ChatPlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-
+        if (!LibVersion.atLeast(this, "1.1.16")) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         saveDefaultConfig();
+        menusServed = ModuleAssetSync.registerEmbeddedPack(this);
+        if (menusServed) {
+            getLogger().info("✔ Menús registrados en SackResourcePack (aplica con /srp publish).");
+        }
+        registerMenus();
 
         langManager = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         langManager.reload(getConfig().getString("language", "es"));
@@ -117,7 +130,7 @@ public class ChatPlugin extends JavaPlugin {
         pipeline = new ChatMessagePipeline(playerChannelStateManager, antiSpamManager, messageFilter, mentionResolver,
                 languageService, channelRouter, messageFormatter, logManager, reactionManager, langManager);
 
-        ChatPromptManager chatPromptManager = new ChatPromptManager(this, langManager);
+        ChatPromptManager chatPromptManager = new MenuPrompts(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
         getServer().getPluginManager().registerEvents(new ChatListener(pipeline, this, langManager), this);
         getServer().getPluginManager().registerEvents(
@@ -154,6 +167,11 @@ public class ChatPlugin extends JavaPlugin {
 
         getLogger().info("✔ RPGRoll-Chat habilitado. " + channelManager.count() + " canal(es), "
                 + languageManager.count() + " idioma(s), " + emoteManager.count() + " emote(s).");
+    }
+
+    /** Los fondos según {@code menus.pack}; el reload del comando admin los vuelve a leer. */
+    public void registerMenus() {
+        ChatMenus.register(getConfig().getString("menus.pack"), menusServed);
     }
 
     private Map<String, String> loadReplacements() {

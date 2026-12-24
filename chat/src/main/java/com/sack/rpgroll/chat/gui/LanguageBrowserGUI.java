@@ -15,24 +15,27 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.List;
-import java.util.Locale;
 
 public class LanguageBrowserGUI extends PaginatedGUI {
 
-    private static final int SIZE = 45;
-    private static final int CONTENT_SLOTS = 36;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "languages";
+    static final int SIZE = 45;
+    static final int CONTENT_SLOTS = 36;
+    static final int PREV_SLOT = 38;
+    static final int NEW_SLOT = 40;
+    static final int NEXT_SLOT = 42;
+    static final int BACK_SLOT = 44;
 
     private final LanguageManager languageManager;
     private final ChatPromptManager chatPromptManager;
-    private List<Language> languages;
+    private List<Language> languages = List.of();
 
     public LanguageBrowserGUI(Player player, LanguageManager languageManager, ChatPromptManager chatPromptManager) {
-        super(player, chatPromptManager.lang().component("language.browser_title"), SIZE, CONTENT_SLOTS);
+        super(player, chatPromptManager.lang(), ChatMenus.title(ID,
+                chatPromptManager.lang().component("language.browser_title")), SIZE, CONTENT_SLOTS,
+                PREV_SLOT, NEXT_SLOT);
         this.languageManager = languageManager;
         this.chatPromptManager = chatPromptManager;
-        this.languages = List.copyOf(languageManager.getAll());
     }
 
     @Override
@@ -62,16 +65,16 @@ public class LanguageBrowserGUI extends PaginatedGUI {
 
         LangManager lang = chatPromptManager.lang();
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, ChatMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("language.create_new").colorIfAbsent(NamedTextColor.GREEN))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.close")));
+        setItem(BACK_SLOT, ChatMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.close"))));
     }
 
     @Override
     protected void onItemClick(InventoryClickEvent event, int absoluteIndex) {
-        new LanguageEditorGUI(player, languages.get(absoluteIndex), languageManager, chatPromptManager, this::reopen)
+        new LanguageEditorGUI(player, languages.get(absoluteIndex), languageManager, chatPromptManager, this::open)
                 .open();
     }
 
@@ -87,25 +90,23 @@ public class LanguageBrowserGUI extends PaginatedGUI {
     }
 
     private void promptNew() {
-        chatPromptManager.prompt(player, chatPromptManager.lang().raw("language.prompt_new_id"), value -> {
-
-            String id = value.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
-
-            if (languageManager.exists(id)) {
-                chatPromptManager.lang().send(player, "language.already_exists");
-                reopen();
-                return;
-            }
-
-            Language language = new Language(id, id, '?', List.of());
-            languageManager.save(language);
-            reopen();
-        });
+        LangManager lang = chatPromptManager.lang();
+        chatPromptManager.prompt(player, lang.raw("language.prompt_new_id"),
+                value -> ChatFormats.read(player, lang, value, ChatFormats::id, this::create));
     }
 
-    private void reopen() {
+    private void create(String id) {
+        if (languageManager.exists(id)) {
+            chatPromptManager.lang().send(player, "language.already_exists");
+            return;
+        }
+
+        languageManager.save(new Language(id, id, '?', List.of()));
+    }
+
+    @Override
+    protected void refresh() {
         this.languages = List.copyOf(languageManager.getAll());
-        open();
     }
 
 }

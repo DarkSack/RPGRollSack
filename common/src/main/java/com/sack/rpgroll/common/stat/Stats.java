@@ -16,6 +16,11 @@ public final class Stats {
     /** Daño de hechizo recibido, en % menos. Lo aplica Magic. */
     public static final String MAGIC_RESISTANCE = "magic_resistance";
 
+    /** Velocidad de ataque, en % (10 = un 10 % más). La aplica Combat; Ascension y el core usan el atributo del juego. */
+    public static final String ATTACK_SPEED = "attack_speed";
+    /** Parte de la armadura que se ignora, en %. La aplican Combat (la del juego) e Items (su {@code defense}). */
+    public static final String ARMOR_PENETRATION = "armor_penetration";
+
     private Stats() {
     }
 

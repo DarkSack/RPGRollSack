@@ -211,7 +211,8 @@ class BundledContentTest {
             } while (models.find());
         }
         try (Stream<Path> items = Files.list(pack.resolve("items"))) {
-            assertEquals(own, items.map(p -> p.getFileName().toString()).collect(Collectors.toCollection(TreeSet::new)));
+            assertEquals(own, items.filter(Files::isRegularFile).map(p -> p.getFileName().toString())
+                    .collect(Collectors.toCollection(TreeSet::new)));
         }
     }
 
