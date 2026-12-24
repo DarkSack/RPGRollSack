@@ -5,6 +5,21 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 
 ## Sin publicar
 
+### Fase 4D-1 (sin publicar): siete máquinas que trabajan con lo de dentro
+
+- Siete máquinas nuevas en Machines, con modelo parado y en marcha y menú dibujado: reparadora, clasificador y generador de
+  bloques (T2); fabricador automático, encantador, desencantador y cervecería (T3). Sus cifras están en `BALANCE.md`.
+- La experiencia es un fluido: en el encantador, el desencantador y los tanques que la guardan se mete y se saca con clics en el
+  depósito. Izquierdo, un nivel; derecho, sacar uno; con Mayús, todo.
+- El fabricador tiene un menú para marcar su patrón, y el clasificador otro con ocho marcas por cara. Marcar no gasta el ítem.
+- Para los archivos de `blocks/`: `type: repairer`, `enchanter`, `disenchanter`, `crafter` y `sorter`; `import: brewing`,
+  `pick: strict` y `disable-with`.
+- El desencantador se apaga solo si está instalado RPGRoll-Enchantments, que ya tiene el suyo.
+- Arreglado: `/rpgu machine recover <id>` no sacaba nada de una máquina con el archivo apagado o borrado, aunque los archivos
+  decían que sí. Ahora entrega lo que lleva dentro y deja el bloque en su sitio.
+- Nota de actualización: nada colocado cambia y los siete archivos nuevos se copian solos. `fluids.yml` no hace falta tocarlo:
+  si le falta la experiencia, usa la de serie.
+
 ### Fase 4C-2 (sin publicar): nueve máquinas y la cadena hasta T5
 
 - Nueve máquinas nuevas en Machines, con modelo parado y en marcha y menú dibujado: pulverizadora, descompactadora y cortadora

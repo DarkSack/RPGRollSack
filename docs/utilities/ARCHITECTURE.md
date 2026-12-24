@@ -171,6 +171,20 @@ Lib y su licencia (ver «Bloques en YAML»).
   `<máquina>/recycle_<pieza>` después de leer todas las recetas. De cada ingrediente cuenta lo mínimo que gasta cualquier
   receta que haga la pieza, así que fabricar y reciclar pierde siempre; `gain` solo mira la chatarra. Una pieza con nombre
   propio, encantamientos u otros datos no entra (`RecipeItems.clean`).
+- **Máquinas que trabajan con ítems (4D-1):** `WorkMachine` es lo común a todas (ranuras, mejoras, depósitos, caras y menú).
+  `MachineType` hace recetas; `ItemMachineType` hace lo que diga su `ItemWork` (`RepairWork`, `EnchantWork`, `DisenchantWork`,
+  `CraftWork`); `SorterType` reparte. `ItemWork.next` da un `Plan` con su clave: si lo de dentro cambia, la clave cambia y la
+  operación empieza de cero. Todo se gasta y se entrega junto al terminar. Los `type` son `repairer`, `enchanter`,
+  `disenchanter`, `crafter` y `sorter`.
+- **Lo que se marca (4D-1):** el patrón y las marcas del clasificador son texto en `data` (`Samples`), nunca pilas: no se pueden
+  perder ni sacar. Un ítem con nombre o datos se guarda por sus bytes; el patrón solo admite ítems sin tocar.
+- **Mesa sin jugador (4D-1):** `Crafting` pide la receta al servidor, que solo mira el material. Por eso `CraftWork` descarta los
+  patrones con ítems de Utilities y las recetas propias. El resultado se recuerda por patrón hasta `/rpgu reload`.
+- **Pociones (4D-1):** el juego no enseña sus mezclas a los plugins, así que `Brewing` lleva la tabla y `import: brewing` da una
+  receta por poción, con todos sus pasos. Una clave de poción es `POTION/swiftness`. Una poción que la tabla no conozca se
+  avisa al arrancar y no se hace. Con `pick: strict`, si hay una elegida solo se hace esa, y el reloj enseña las que gastan
+  todo lo de dentro o, si no hay ninguna, algo.
+- **`disable-with` (4D-1):** un archivo se apaga si está instalado alguno de esos plugins, como con `enabled: false`.
 - **Sin la expansión:** sus máquinas colocadas se quedan quietas con su contenido en la base y vuelven al ponerla otra vez.
 
 ## 6 ter. Bloques en YAML (fase 4B-1)
