@@ -35,8 +35,8 @@ final class SuperEnchanterGUI extends InventoryGUI {
     private static final int CLOSE = 8;
     private static final int ROWS = 4;
     private static final int LEVELS = 8;
-    /** El paquete de recursos trae dibujadas las casillas I–VIII; las de más arriba salen como cristales. */
-    private static final int DRAWN_LEVELS = 8;
+    /** El paquete de recursos trae dibujadas las casillas I–XX; las de más arriba salen como cristales. */
+    private static final int DRAWN_LEVELS = 20;
     private static final int PREV = 45;
     private static final int XP = 47;
     private static final int LAPIS = 48;
@@ -230,7 +230,7 @@ final class SuperEnchanterGUI extends InventoryGUI {
             ItemStack square = named(glass, i <= DRAWN_LEVELS ? model : null,
                     enchanter.name(e).color(NamedTextColor.WHITE).append(Component.text(" " + roman(i), NamedTextColor.WHITE)),
                     List.of(lang.component("station.super.cell_" + key)));
-            if (i > DRAWN_LEVELS) {
+            if (offset > 0 || i > DRAWN_LEVELS) { // fila corrida: el número dice por qué nivel va
                 square.setAmount(Math.min(64, i));
             }
             setItem(first + column, square);

@@ -8,14 +8,18 @@ import com.sack.rpgroll.enchantments.core.CustomEnchantment;
 import com.sack.rpgroll.enchantments.core.EnchantEffect;
 import com.sack.rpgroll.enchantments.core.EnchantEffectType;
 import com.sack.rpgroll.enchantments.core.EnchantmentManager;
+import com.sack.rpgroll.enchantments.util.Descriptions;
+import com.sack.rpgroll.util.ComponentUtils;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -46,6 +50,10 @@ public class EnchantmentBrowserGUI extends InventoryGUI {
         this.enchantments = List.copyOf(enchantmentManager.getAll());
     }
 
+    private static Component plain(Component c) {
+        return c.decoration(TextDecoration.ITALIC, false);
+    }
+
     @Override
     public void build() {
 
@@ -61,11 +69,17 @@ public class EnchantmentBrowserGUI extends InventoryGUI {
 
             CustomEnchantment enchantment = enchantments.get(page * PER_PAGE + i);
 
+            List<Component> lore = new ArrayList<>();
+            lore.add(Component.text(enchantment.id(), NamedTextColor.DARK_GRAY));
+            lore.addAll(Descriptions.of(enchantment, enchantment.maxLevel()));
+            lore.add(lang.component("enchantment_browser_gui.entry_lore_line1",
+                    "rarity", enchantment.rarity(), "max_level", enchantment.maxLevel()));
+            lore.add(lang.component("enchantment_browser_gui.entry_lore_line2"));
+
             setItem(i, new ItemBuilder(Material.ENCHANTED_BOOK)
-                    .setName(Component.text(enchantment.id(), enchantment.rarity().color()))
-                    .setLore(lang.component("enchantment_browser_gui.entry_lore_line1",
-                            "rarity", enchantment.rarity(), "max_level", enchantment.maxLevel()),
-                            lang.component("enchantment_browser_gui.entry_lore_line2"))
+                    .setName(plain(ComponentUtils.parse(enchantment.displayName())
+                            .colorIfAbsent(enchantment.rarity().color())))
+                    .setLore(lore.stream().map(EnchantmentBrowserGUI::plain).toList())
                     .build());
         }
 

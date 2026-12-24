@@ -354,7 +354,8 @@ public class EnchantmentItem {
                     .orElse(entry.getKey());
 
             block.add(ComponentUtils.parse(displayName)
-                    .append(Component.text(" " + RomanNumerals.of(entry.getValue()), NamedTextColor.GRAY)));
+                    .append(Component.text(" " + RomanNumerals.of(entry.getValue()), NamedTextColor.GRAY))
+                    .decoration(TextDecoration.ITALIC, false));
         }
         block.addAll(extraLore.apply(meta));
 
