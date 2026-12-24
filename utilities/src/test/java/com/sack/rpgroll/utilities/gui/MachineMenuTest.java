@@ -243,6 +243,8 @@ class MachineMenuTest extends MachineMenuFixture {
         assertEquals("extruder/cobble", device.data(MachineType.PICK));
         assertTrue(device.dirty);
         assertEquals("menu.machine.pick recipe item.COBBLESTONE", lores.get(top[PROGRESS]).get(0));
+        click(menu, PROGRESS, ClickType.RIGHT, stacks.air()); // el derecho, hacia atrás
+        assertNull(device.data(MachineType.PICK));
         click(menu, PROGRESS, ClickType.RIGHT, stacks.air());
         assertEquals("extruder/steam", device.data(MachineType.PICK));
         assertEquals("menu.machine.pick recipe item.PAPER#fluid:steam", lores.get(top[PROGRESS]).get(0)); // solo da un fluido

@@ -111,7 +111,7 @@ menu:
     faces_hint: "&7Clique para escolher por onde entra e por onde sai."
     pick: "&7Receita: &f{recipe}"
     pick_auto: "Automática"
-    pick_hint: "&7Clique para escolher outra."
+    pick_hint: "&7Clique esquerdo: a próxima. Clique direito: a anterior."
   fluid:
     title: "{type}"
     tank: "&b{fluid}: &f{amount} / {capacity} mB"
@@ -225,6 +225,7 @@ rpgu:
       fluid: "{file}: '{recipe}' tem um fluido que não existe, uma quantidade que não cabe no tanque ou mais fluidos que tanques; ignorada."
       extra: "{file}: '{recipe}' tem saídas extras inválidas (quantidade de 1 a 64 e chance maior que 0 e no máximo 1, e devem caber nas saídas); ignorada."
       yield: "{file}: '{recipe}' dá mais por minério bruto do que max-yield-per-raw (um inteiro a partir de 1) permite; ignorada."
+      recycle: "{file}: '{recipe}' não pode ser reciclado: a peça tem que ser do Utilities, ter receita de mesa e devolver algo (no máximo 6 coisas), e recycle leva uma lista items, return-percent de 0 a 75 e scrap de 0 a 64; ignorado."
       yaml: "{file}: não foi possível ler o arquivo ou falta a seção 'recipes' ou 'machines' (deve ser um mapa; {} se não houver receitas)."
     block:
       yaml: "{file}: o arquivo não pôde ser lido como YAML; o bloco '{id}' é ignorado."

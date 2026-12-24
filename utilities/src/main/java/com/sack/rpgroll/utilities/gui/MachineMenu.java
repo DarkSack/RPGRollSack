@@ -163,8 +163,8 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
                 lore.add(stopped);
             }
         }
-        if (!type.free().isEmpty()) {
-            UtilRecipe pick = type.picked(device);
+        UtilRecipe pick = type.picked(device);
+        if (pick != null || !type.options(device).isEmpty()) {
             lore.add(lang.component("menu.machine.pick", "recipe",
                     pick == null ? lang.component("menu.machine.pick_auto") : fluids.output(pick)));
             lore.add(lang.component("menu.machine.pick_hint"));
@@ -209,8 +209,8 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
             }
             return;
         }
-        if (raw == PROGRESS && !type.free().isEmpty()) {
-            type.pickNext(device);
+        if (raw == PROGRESS) {
+            type.pick(device, event.getClick() == ClickType.LEFT ? 1 : -1);
             repaint();
             return;
         }

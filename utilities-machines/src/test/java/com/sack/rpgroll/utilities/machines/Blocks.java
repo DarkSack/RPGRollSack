@@ -20,7 +20,10 @@ final class Blocks {
     /** Las de fluidos, de la 4B. */
     static final List<String> WET = List.of("ore_washer", "purifier", "distiller", "extruder", "liquefier", "solidifier",
             "refinery", "crystallizer");
-    static final List<String> IDS = Stream.concat(DRY.stream(), WET.stream()).toList();
+    /** Las de la 4C-2. */
+    static final List<String> LATE = List.of("pulverizer", "decompactor", "cutter", "separator", "centrifuge", "enricher",
+            "assembler", "recycler", "molecular_fabricator");
+    static final List<String> IDS = Stream.of(DRY, WET, LATE).flatMap(List::stream).toList();
 
     private Blocks() {}
 

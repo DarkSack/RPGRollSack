@@ -30,18 +30,17 @@ class RecipeCoverageTest {
             id -> false);
     private final MaterialItems materials = new MaterialItems(null, config);
 
-    /**
-     * Lo de la 4C-1 que todavía no tiene receta: casi todo sale de una máquina de la 4C-2, que trae todas sus recetas.
-     * La 4C-2 tiene que vaciar esta lista.
-     */
-    static final Set<String> WAITING_FOR_4C2 = Set.of("energy_cable_t4", "energy_cable_t5", "accumulator_quantum",
-            "accumulator_stabilized", "silicon", "wafer_silicon", "graphite", "dust_enriched_iron", "dust_enriched_gold",
-            "dust_enriched_copper", "scrap", "material_dense", "circuit_quantum", "core_advanced", "processor_quantum",
-            "component_dimensional", "crystal_stabilized", "material_transcendent");
+    /** Lo que solo hace una máquina de RPGRoll-Utilities-Machines, que comprueba que todo se puede fabricar. */
+    static final Set<String> MADE_BY_MACHINES = Set.of("accumulator_stabilized", "silicon", "wafer_silicon", "graphite",
+            "dust_enriched_iron", "dust_enriched_gold", "dust_enriched_copper", "scrap", "material_dense", "circuit_quantum",
+            "processor_quantum", "crystal_stabilized", "material_transcendent");
+    /** Lo de la mesa cuántica: pide algo de lo anterior. */
+    private static final Set<String> NEEDS_MACHINES = Set.of("core_advanced", "component_dimensional", "energy_cable_t4",
+            "energy_cable_t5", "accumulator_quantum");
 
     private static List<UtilRecipe> tableRecipes() throws Exception {
         List<UtilRecipe> out = RecipesConfigTest.bundledWithDevices().recipes();
-        assertEquals(47, out.size());
+        assertEquals(52, out.size());
         return out;
     }
 
@@ -68,7 +67,7 @@ class RecipeCoverageTest {
         assertTrue(missing.containsAll(List.of("gear", "compressed_sand_x5", "gen_coal", "station_advanced")),
                 "faltan ids esperados en la lista: " + missing);
         missing.removeAll(Upgrades.IDS); // su receta viene con las expansiones: sin máquinas no sirven
-        missing.removeAll(WAITING_FOR_4C2);
+        missing.removeAll(MADE_BY_MACHINES);
         missing.removeAll(outputs(allRecipes()));
         assertEquals(Set.of(), missing, "ids sin receta");
     }
@@ -79,7 +78,7 @@ class RecipeCoverageTest {
         ResourcePackTest.baseTypes().forEach(t -> ids.add(t.id()));
         assertEquals(new TreeSet<>(RecipesConfigTest.BASE_DEVICES), ids);
         ids.removeAll(outputs(allRecipes()));
-        ids.removeAll(WAITING_FOR_4C2);
+        ids.removeAll(MADE_BY_MACHINES);
         assertEquals(Set.of(), ids, "dispositivos sin receta");
     }
 
@@ -95,6 +94,8 @@ class RecipeCoverageTest {
         }
         Set<String> missing = outputs(tableRecipes());
         missing.removeAll(made);
+        assertTrue(missing.containsAll(NEEDS_MACHINES), "ya no piden nada de una máquina: " + missing);
+        missing.removeAll(NEEDS_MACHINES);
         assertEquals(Set.of(), missing, "salidas que no se pueden fabricar solo con la base");
     }
 

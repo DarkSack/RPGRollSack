@@ -57,3 +57,6 @@ recipes:
   dust_iron: {ingredients: {dust_iron: 1}, output: IRON_INGOT}
   dust_gold: {ingredients: {dust_gold: 1}, output: GOLD_INGOT}
   dust_copper: {ingredients: {dust_copper: 1}, output: COPPER_INGOT}
+  dust_enriched_iron: {ingredients: {dust_enriched_iron: 1}, output: IRON_INGOT}
+  dust_enriched_gold: {ingredients: {dust_enriched_gold: 1}, output: GOLD_INGOT}
+  dust_enriched_copper: {ingredients: {dust_enriched_copper: 1}, output: COPPER_INGOT}

@@ -224,8 +224,8 @@ class UtilitiesRecipeSourceTest {
 
         List<RecipeEntry> entries = publish(all.toArray(UtilRecipe[]::new));
 
-        assertEquals(108, entries.size());
-        assertEquals(108, entries.stream().map(RecipeEntry::id).distinct().count());
+        assertEquals(113, entries.size());
+        assertEquals(113, entries.stream().map(RecipeEntry::id).distinct().count());
         assertTrue(entries.stream().allMatch(e -> e.inputs().size() <= 9));
         assertEquals(List.of(), log);
     }

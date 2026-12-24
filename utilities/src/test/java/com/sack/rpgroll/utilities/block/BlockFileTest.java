@@ -129,6 +129,11 @@ class BlockFileTest {
         YamlConfiguration b = BlockFile.recipeSection(bare, 1.0, 1.0);
         assertFalse(b.contains("recipes"));
         assertEquals("smelting", b.getString("machines.f.import"));
+        BlockDef recycler = parse("r", "type: machine\ntier: 3\nslots: {inputs: 1}\nticks: 100\nenergy: 1000\n"
+                + "recycle: {return-percent: 40, items: [gear]}\n").def();
+        YamlConfiguration c = BlockFile.recipeSection(recycler, 1.0, 1.0);
+        assertEquals(40, c.getInt("machines.r.recycle.return-percent"));
+        assertEquals(List.of("gear"), c.getStringList("machines.r.recycle.items"));
     }
 
     @Test void multipliersAreApplied() {

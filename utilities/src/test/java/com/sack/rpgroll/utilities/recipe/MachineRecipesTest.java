@@ -73,7 +73,7 @@ class MachineRecipesTest {
 
     @Test void tableRecipesKeepTheirBehaviour() throws Exception {
         List<UtilRecipe> all = new ArrayList<>(RecipesConfigTest.bundledWithDevices().recipes());
-        assertEquals(47, all.size());
+        assertEquals(52, all.size());
         assertTrue(all.stream().allMatch(r -> r.ticks() == 0));
         all.add(new UtilRecipe("mill/a", "mill", 2, 0, List.of(new Part("COAL", 1)), new Part("a", 1), 100, 50));
         RecipeRegistry reg = new RecipeRegistry(all);
@@ -233,6 +233,24 @@ class MachineRecipesTest {
         assertEquals(List.of("mill/sand"), ids(c.recipes()));
         assertEquals(List.of(new UtilRecipe("mill/smelt_raw_iron", "mill", 2, 0, List.of(new Part("RAW_IRON", 1)),
                 new Part("IRON_INGOT", 1), 200, 40)), c.imported());
+    }
+
+    /** El cortapiedras da varias cosas del mismo bloque: entran todas, menos si una receta propia gasta ese bloque. */
+    @Test void anImportMayGiveSeveralThingsFromTheSameInput() {
+        List<UtilRecipe> cuts = List.of(cut("SAND", "a"), cut("SAND", "b"), cut("COAL", "a"), cut("COAL", "b"));
+        RecipesConfig c = RecipesConfig.load(List.of(source("m.yml", """
+                machines:
+                  mill: {ticks: 40, energy: 2, import: stonecutting, recipes: {own: {ingredients: {COAL: 2}, output: gear}}}
+                """)), IDS::contains, IDS::contains, Set.of(), t -> 0, m -> true, id -> Optional.ofNullable(MACHINES.get(id)),
+                Map.of("stonecutting", cuts), List.of());
+        assertEquals(List.of(), c.problems());
+        assertEquals(List.of("mill/cut_sand_a", "mill/cut_sand_b"), ids(c.imported()));
+        MachineRecipes m = new MachineRecipes(c.imported());
+        assertEquals(c.imported(), m.variants(c.imported().get(1)));
+    }
+
+    private static UtilRecipe cut(String in, String out) {
+        return new UtilRecipe("cut_" + in.toLowerCase() + "_" + out, "stonecutter", 0, 0, List.of(new Part(in, 1)), new Part(out, 1), 0);
     }
 
     /** Una rejilla de 9 iguales pasa a ser 9 de una sola entrada. */

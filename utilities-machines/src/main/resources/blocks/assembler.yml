@@ -1,0 +1,64 @@
+# Ensambladora (assembler) de RPGRoll-Utilities-Machines. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on, menu, craft, ticks, energy, import y recipes.
+#   Al reiniciar: crear o borrar archivos, enabled, type, tier y slots. /rpgu reload avisa si hay algo pendiente.
+#   Un model o un menu nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Las máquinas ya colocadas se quedan quietas con su contenido y un
+#   administrador las recupera con /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#   Bajar slots no borra nada: lo que quede fuera se guarda y vuelve si el tamaño vuelve (recover también lo entrega).
+#
+# Campos
+#   type        machine (máquina de recetas)
+#   enabled     false lo apaga sin borrar el archivo
+#   tier        1 a 5: búfer y transferencia de ese nivel en energy.yml de RPGRoll-Utilities
+#   name        nombre en es, en y pt_BR
+#   model, model_on, menu   opcionales: modelo apagado y encendido (item_model, "pack:modelo") y fondo del menú.
+#               Si faltan, los de este bloque o los genéricos de máquina
+#   slots       inputs y outputs de 1 a 6; one_per_ingredient: cada ingrediente en una sola ranura
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#   ticks       lo que tarda una operación, de 5 a 72000 (20 = 1 segundo)
+#   energy      RE de una operación; por tick, como mucho 1/20 del búfer de la máquina. Se cobra por tick y en enteros
+#               hacia arriba: si energy no es múltiplo de ticks, la operación gasta algo más de lo escrito
+#   import      además, recetas de otro sitio con esos ticks y esa energía: smelting (las de horno del juego), stonecutting
+#               (las del cortapiedras), compression o decompression (los comprimidos de Utilities, en un sentido o en
+#               otro). No salen en el recetario, y las de aquí mandan si gastan lo mismo. Si de una misma cosa salen
+#               varias, la máquina hace la primera; en su menú, un clic en el reloj elige cuál
+#   recipes     ingredients, de 1 a 64 de cada uno y no más clases que inputs; output, que puede ser vanilla y si falta
+#               es el nombre de la receta; amount, 1 si falta. Cada receta puede llevar sus propios ticks y energy
+#   blocks.energy-multiplier y blocks.time-multiplier de config.yml multiplican energy y ticks de todos los bloques.
+#
+# Minúsculas = un id de Utilities (material, comprimido o dispositivo); MAYÚSCULAS = un material de Minecraft.
+#
+# Una receta que incumple una regla se omite y queda en el log con el primer motivo (/rpgu recipe validate):
+#   machine      import no es válido
+#   id, ingredients, output, amount, ticks, energy
+#   conflict     otra receta de esta máquina gasta las mismas cosas
+#   gain         con otras recetas daría vueltas sacando más de lo que se mete
+# Un archivo o un campo de bloque no válido omite el bloque entero (/rpgu blocks validate).
+#
+# Cuidado: "gain" conoce las recetas de Utilities y las de horno, pero no las de la mesa de crafteo del juego ni las de
+# otros plugins. Antes de bajar el coste de algo que se pueda deshacer en la mesa (bloques, pepitas), haz la cuenta.
+type: machine
+enabled: true
+tier: 3
+name:
+  es: "Ensambladora"
+  en: "Assembler"
+  pt_BR: "Montadora"
+slots: {inputs: 6, outputs: 6, one_per_ingredient: true}
+craft: {tier: 3, ingredients: {casing_advanced: 1, piston_industrial: 2, motor: 2, circuit_advanced: 2, processor: 1}}
+ticks: 200
+energy: 10000
+recipes:
+  circuit_basic: {ingredients: {plate_metal: 1, wire: 2, REDSTONE: 2, dust_gold: 1}, output: circuit_basic, amount: 2, ticks: 100, energy: 3000}
+  circuit_advanced: {ingredients: {circuit_basic: 2, alloy_conductive: 1, QUARTZ: 2}, output: circuit_advanced, amount: 2, ticks: 140, energy: 6000}
+  electronic_component: {ingredients: {circuit_basic: 1, wire: 4, QUARTZ: 1}, output: electronic_component, amount: 2, ticks: 140, energy: 6000}
+  processor: {ingredients: {circuit_advanced: 2, electronic_component: 2, dust_diamond: 1}, output: processor, amount: 2}
+  processor_advanced: {ingredients: {processor: 3, crystal_energy: 1, alloy_ender: 1}, output: processor_advanced, amount: 2, ticks: 300, energy: 30000}
+  circuit_quantum: {ingredients: {circuit_advanced: 2, wafer_silicon: 2, dust_enriched_gold: 2, crystal_energy: 1}, output: circuit_quantum, ticks: 400, energy: 80000}
+  processor_quantum: {ingredients: {processor_advanced: 1, circuit_quantum: 2, wafer_silicon: 2, crystal_energy: 1, alloy_ender: 1}, output: processor_quantum, ticks: 600, energy: 200000}

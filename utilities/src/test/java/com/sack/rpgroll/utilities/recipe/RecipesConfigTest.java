@@ -108,15 +108,15 @@ public class RecipesConfigTest {
     }
 
     @Test
-    void bundledFileHas32ValidRecipes() throws Exception {
+    void bundledFileHas34ValidRecipes() throws Exception {
         RecipesConfig c = bundled();
         assertEquals(List.of(), c.problems());
-        assertEquals(32, c.recipes().size());
-        for (int t = 1; t <= 3; t++) {
+        assertEquals(34, c.recipes().size());
+        for (int t = 1; t <= 4; t++) {
             int tier = t;
             List<UtilRecipe> of = c.recipes().stream().filter(r -> r.tier() == tier).toList();
-            assertEquals(t == 1 ? 14 : t == 2 ? 13 : 5, of.size());
-            long energy = t == 1 ? 0 : t == 2 ? 1000 : 10000;
+            assertEquals(t == 1 ? 14 : t == 2 ? 13 : t == 3 ? 5 : 2, of.size());
+            long energy = t == 1 ? 0 : t == 2 ? 1000 : t == 3 ? 10000 : 100000;
             assertTrue(of.stream().allMatch(r -> r.energy() == energy), "energía de T" + t);
         }
     }

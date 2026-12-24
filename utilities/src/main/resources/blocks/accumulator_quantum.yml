@@ -20,7 +20,7 @@
 #               este bloque o los de serie de su tipo. Su menú elige el fondo por tamaño: menu no se usa
 #   capacity    opcional: RE que caben, de 1 a 1000000000000
 #   transfer    opcional: RE por tick que entran o salen, de 1 a 1000000000
-#   craft       todavía sin receta: por ahora solo /rpgu give; su receta llega con las máquinas de la 4C-2
+#   craft       su receta en las mesas, con el formato de recipes.yml. Sin craft, solo /rpgu give
 #
 # Para otro batería, copia este archivo con otro nombre, cambia lo que quieras y reinicia.
 # Un campo no válido omite el bloque entero (/rpgu blocks validate).
@@ -31,3 +31,4 @@ name:
   es: "Acumulador cuántico"
   en: "Quantum accumulator"
   pt_BR: "Acumulador quântico"
+craft: {tier: 4, ingredients: {casing_advanced: 1, material_dense: 4, graphite: 8, core_advanced: 1, processor_quantum: 1}}

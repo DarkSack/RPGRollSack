@@ -111,7 +111,7 @@ menu:
     faces_hint: "&7Click to choose where items go in and out."
     pick: "&7Recipe: &f{recipe}"
     pick_auto: "Automatic"
-    pick_hint: "&7Click to choose another one."
+    pick_hint: "&7Left click: next. Right click: previous."
   fluid:
     title: "{type}"
     tank: "&b{fluid}: &f{amount} / {capacity} mB"
@@ -225,6 +225,7 @@ rpgu:
       fluid: "{file}: '{recipe}' has a fluid that does not exist, an amount that does not fit in its tank or more fluids than tanks; skipped."
       extra: "{file}: '{recipe}' has invalid extra outputs (amount 1 to 64 and a chance above 0 and up to 1, and they must fit in the outputs); skipped."
       yield: "{file}: '{recipe}' gives more per raw ore than max-yield-per-raw (a whole number from 1 up) allows; skipped."
+      recycle: "{file}: '{recipe}' cannot be recycled: the piece must be from Utilities, have a table recipe and give something back (up to 6 things), and recycle takes an items list, return-percent from 0 to 75 and scrap from 0 to 64; skipped."
       yaml: "{file}: the file could not be read or its 'recipes' or 'machines' section is missing (it must be a map; {} when there are no recipes)."
     block:
       yaml: "{file}: the file could not be read as YAML; block '{id}' is skipped."

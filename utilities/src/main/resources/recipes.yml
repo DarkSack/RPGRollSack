@@ -68,3 +68,6 @@ recipes:
   processor: {tier: 3, ingredients: {circuit_advanced: 2, electronic_component: 2, dust_diamond: 1}}
   processor_advanced: {tier: 3, ingredients: {processor: 2, crystal_energy: 1, alloy_ender: 1}}
   casing_advanced: {tier: 3, ingredients: {casing_industrial: 1, alloy_reinforced: 4, crystal_energy: 1}}
+
+  core_advanced: {tier: 4, ingredients: {casing_advanced: 1, dust_enriched_iron: 4, circuit_quantum: 1, crystal_energy: 2, alloy_ender: 2}}
+  component_dimensional: {tier: 4, ingredients: {POPPED_CHORUS_FRUIT: 4, ENDER_EYE: 2, alloy_ender: 2, circuit_quantum: 1, material_dense: 1}}

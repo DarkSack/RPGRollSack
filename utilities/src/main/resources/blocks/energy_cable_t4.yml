@@ -21,7 +21,7 @@
 #               N, S, E, W, UP y DOWN. Un cable no se enciende ni tiene menú: model_on y menu no se usan
 #   transfer    opcional: RE por tick que pasa, de 1 a 1000000000. Una red pasa como mucho lo de su cable
 #               más lento. Cables de archivos distintos se conectan entre sí
-#   craft       todavía sin receta: por ahora solo /rpgu give; su receta llega con las máquinas de la 4C-2
+#   craft       su receta en las mesas, con el formato de recipes.yml. Sin craft, solo /rpgu give
 #
 # Al romperlo sale un ítem normal que se apila.
 # Para otro cable, copia este archivo con otro nombre, cambia lo que quieras y reinicia.
@@ -33,3 +33,4 @@ name:
   es: "Cable de energía IV"
   en: "Energy cable IV"
   pt_BR: "Cabo de energia IV"
+craft: {tier: 4, ingredients: {dust_enriched_copper: 2, alloy_conductive: 2, crystal_energy: 1, GLASS: 2}, amount: 4}

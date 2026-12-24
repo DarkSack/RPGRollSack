@@ -138,7 +138,7 @@ public final class BlockFile {
 
     /**
      * Sus recetas como las lee {@code RecipesConfig}: {@code recipes.<id>} con {@code craft} y, si es una máquina,
-     * {@code machines.<id>} con ticks, energy, import y recipes, con los multiplicadores aplicados.
+     * {@code machines.<id>} con ticks, energy, import, recycle y recipes, con los multiplicadores aplicados.
      */
     public static YamlConfiguration recipeSection(BlockDef d, double energyMultiplier, double timeMultiplier) {
         YamlConfiguration out = new YamlConfiguration();
@@ -151,6 +151,9 @@ public final class BlockFile {
         ConfigurationSection m = out.createSection("machines." + d.id());
         scaled(y, m, energyMultiplier, timeMultiplier);
         if (y.contains("import")) m.set("import", y.get("import"));
+        ConfigurationSection recycle = y.getConfigurationSection("recycle");
+        if (recycle != null) m.createSection("recycle", copy(recycle));
+        else if (y.contains("recycle")) m.set("recycle", y.get("recycle")); // RecipesConfig dirá que no vale
         ConfigurationSection recipes = y.getConfigurationSection("recipes");
         if (recipes != null) {
             ConfigurationSection to = m.createSection("recipes");

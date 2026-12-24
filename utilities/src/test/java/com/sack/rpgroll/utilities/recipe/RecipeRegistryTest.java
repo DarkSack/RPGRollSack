@@ -36,7 +36,7 @@ class RecipeRegistryTest {
         assertEquals(22, bundled.forTable(1).size());
         assertEquals(39, bundled.forTable(2).size());
         assertEquals(47, bundled.forTable(3).size());
-        assertEquals(47, bundled.forTable(4).size()); // la mesa cuántica: aún sin recetas propias (4C-2)
+        assertEquals(52, bundled.forTable(4).size());
     }
 
     @Test

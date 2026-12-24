@@ -70,11 +70,16 @@ class BaseBlocksTest {
             Map.entry("accumulator_industrial",
                     "{tier: 3, ingredients: {casing_advanced: 1, crystal_energy: 4, cell_component: 4, processor: 1}}"),
             Map.entry("station_quantum",
-                    "{tier: 3, ingredients: {casing_advanced: 2, processor_advanced: 2, crystal_energy: 4, alloy_ender: 4}}"));
+                    "{tier: 3, ingredients: {casing_advanced: 2, processor_advanced: 2, crystal_energy: 4, alloy_ender: 4}}"),
+            Map.entry("energy_cable_t4", "{tier: 4, ingredients: {dust_enriched_copper: 2, alloy_conductive: 2,"
+                    + " crystal_energy: 1, GLASS: 2}, amount: 4}"),
+            Map.entry("energy_cable_t5", "{tier: 4, ingredients: {dust_enriched_copper: 4, crystal_stabilized: 1,"
+                    + " component_dimensional: 1, GLASS: 2}, amount: 4}"),
+            Map.entry("accumulator_quantum", "{tier: 4, ingredients: {casing_advanced: 1, material_dense: 4, graphite: 8,"
+                    + " core_advanced: 1, processor_quantum: 1}}"));
 
-    /** Los de la 4C-1 sin receta: su receta llega con las máquinas de la 4C-2. */
-    private static final Set<String> NO_CRAFT_YET = Set.of("energy_cable_t4", "energy_cable_t5", "accumulator_quantum",
-            "accumulator_stabilized");
+    /** Sin receta de mesa: la hace la fabricadora molecular. */
+    private static final String FABRICATED = "accumulator_stabilized";
 
     private static YamlConfiguration file(String id) {
         File f = new File("src/main/resources/blocks/" + id + ".yml");
@@ -115,7 +120,7 @@ class BaseBlocksTest {
     @Test void stockCraftsAreTodays() throws Exception {
         for (String id : STOCK.keySet()) {
             ConfigurationSection craft = file(id).getConfigurationSection("craft");
-            if (NO_CRAFT_YET.contains(id)) {
+            if (id.equals(FABRICATED)) {
                 assertNull(craft, id);
                 continue;
             }

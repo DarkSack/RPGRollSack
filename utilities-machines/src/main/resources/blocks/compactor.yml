@@ -68,3 +68,4 @@ recipes:
   lapis_lazuli: {ingredients: {LAPIS_LAZULI: 9}, output: LAPIS_BLOCK}
   diamond: {ingredients: {DIAMOND: 9}, output: DIAMOND_BLOCK}
   emerald: {ingredients: {EMERALD: 9}, output: EMERALD_BLOCK}
+  material_dense: {ingredients: {graphite: 4, dust_obsidian: 4}, ticks: 400, energy: 40000}

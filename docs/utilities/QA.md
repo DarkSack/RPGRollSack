@@ -755,3 +755,29 @@ Resultados y capturas en `resultados/4c1-cliente/RESULTADO.md` de la carpeta del
 - `E.nets` solo mira: el admin tiene que estar cerca (`vigilar`) antes de llamarlo.
 - El banco de origen tenía zonas con `forceload` de pasos anteriores; `antes` hace `forceload remove all` para que nada
   trabaje entre la foto de antes y la de `conservado`.
+
+## Fase 4C-2: nueve máquinas y la cadena hasta T5 (2026-12-24)
+
+Carpeta `E:\Dev\scratchpad\utilities-qa-4c2-20261224`, copia del banco de la 4C-1; puertos 25715 juego, 25716 RCON, 25717 paquete
+y 25718 JMX. Pasos: `node scripts/qa4c2.js <paso>`. Jars de desarrollo con la Lib 1.1.18 y SackResourcePack 1.1.12.
+
+| Paso | Dónde | Resultado |
+|---|---|---|
+| Actualizar desde la 4C-1 (`antes`, `actualizar`, `conservado`) | Paper 26.3-262 | PASS: 49 tipos (nueve más), sin problemas nuevos en `validate`, los nueve archivos se copian solos; 4 280 dispositivos, 1 depósito y 11 742 ranuras idénticos |
+| Actualizar desde antes de la 4C (`foto`, `conservado`) | Paper 26.1.2-74 | PASS: 4 239 dispositivos y 11 741 ranuras idénticos. Con el `materials.yml` viejo, lo que usa materiales nuevos se omite con aviso (`ingredients`) hasta renovarlo |
+| `nuevos`: renovar los archivos instalados | 26.1.2 | PASS: 49 tipos, «Todo en orden» |
+| `recetas`: 22 cargas en las nueve máquinas, la compactadora y el horno, contando ítems y RE | 26.1.2, bots | PASS: salidas y energía exactas, hasta el acumulador estabilizado (5 000 400 RE); la centrifugadora, también con lava y con crudo (3 000 mB → 1 500 mB de combustible) |
+| `mesa`: las cinco recetas T4 y la fabricadora molecular | 26.1.2, bots | PASS 6/6, 100 000 RE cada una |
+| `elegir`: la cortadora con piedra | 26.1.2, bots | PASS: el reloj avanza y retrocede, hace solo lo elegido, no estorba a otra materia y se conserva |
+| `reciclar`: las 11 piezas, un ítem que no está en la lista y una pieza con nombre propio | 26.1.2, bots | PASS 13/13 |
+| Carga: 40 cortadoras, 20 pulverizadoras, 20 separadoras y 20 ensambladoras trabajando (`carga4c2.js`) | 26.1.2, 60 s por tramo | PASS: 4,61 ms de media y 7,59 de p99, contra 4,88 y 8,11 sin ellas: por debajo del ruido |
+
+- El consumo se redondea hacia arriba por tick, como en las demás: 16 000 RE en 240 t son 67 RE/t y 16 080 RE.
+- Encontrado al repasar: con una receta elegida y la entrada vacía, el reloj no hacía nada; ahora vuelve a automática.
+- **Sin ver en el cliente:** los nueve modelos y los nueve menús. Las vistas previas están revisadas.
+
+### Trampas nuevas
+
+- Un archivo de `blocks/` borrado no vuelve al reiniciar mientras su línea siga en `blocks/.copied`.
+- Los bots 26.1 no entran en Paper 26.3: lo funcional se probó en 26.1.2 y en 26.3 solo por RCON y en la base.
+- `tick freeze` antes de cargar y `tick sprint` después: así la energía gastada se puede contar y la cadena no tarda horas.
