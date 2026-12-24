@@ -46,9 +46,12 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.EquipmentSlot;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * Traduce eventos de Bukkit/Paper a triggers de ítem: ejecuta el
@@ -69,6 +72,13 @@ public class ItemTriggerListener implements Listener {
     private final LangManager langManager;
 
     private final Map<String, Long> abilityCooldowns = new HashMap<>();
+
+    /**
+     * Quién está dentro de su golpe y quién dentro del daño que recibe. Lo que hacen sus acciones (DAMAGE, EXPLOSION…)
+     * lanza otro evento de daño: sin esto se dispararían a sí mismas sin fin y caería el servidor.
+     */
+    private final Set<UUID> hitting = new HashSet<>();
+    private final Set<UUID> hurting = new HashSet<>();
 
     public ItemTriggerListener(
             ItemManager itemManager,
@@ -127,7 +137,14 @@ public class ItemTriggerListener implements Listener {
         LivingEntity target = event.getEntity() instanceof LivingEntity living ? living : null;
         ItemStack weapon = attacker.getInventory().getItemInMainHand();
 
-        fireTrigger(ItemTrigger.ENTITY_HIT, attacker, weapon, target);
+        if (!hitting.add(attacker.getUniqueId())) {
+            return;
+        }
+        try {
+            fireTrigger(ItemTrigger.ENTITY_HIT, attacker, weapon, target);
+        } finally {
+            hitting.remove(attacker.getUniqueId());
+        }
 
         applyWeaponDamageBonus(event, attacker);
         if (!MeleeHit.isExtraTarget(attacker, target)) {
@@ -144,12 +161,19 @@ public class ItemTriggerListener implements Listener {
 
         applyArmorDefenseReduction(event, victim);
 
-        for (ItemStack armorPiece : victim.getInventory().getArmorContents()) {
-            fireTrigger(ItemTrigger.PLAYER_DAMAGE, victim, armorPiece, null);
+        if (!hurting.add(victim.getUniqueId())) {
+            return;
         }
+        try {
+            for (ItemStack armorPiece : victim.getInventory().getArmorContents()) {
+                fireTrigger(ItemTrigger.PLAYER_DAMAGE, victim, armorPiece, null);
+            }
 
-        if (event instanceof EntityDamageByEntityEvent byEntity && blockedWithShield(event, victim)) {
-            fireTrigger(ItemTrigger.SHIELD_BLOCK, victim, victim.getActiveItem(), attackerOf(byEntity.getDamager()));
+            if (event instanceof EntityDamageByEntityEvent byEntity && blockedWithShield(event, victim)) {
+                fireTrigger(ItemTrigger.SHIELD_BLOCK, victim, victim.getActiveItem(), attackerOf(byEntity.getDamager()));
+            }
+        } finally {
+            hurting.remove(victim.getUniqueId());
         }
     }
 
