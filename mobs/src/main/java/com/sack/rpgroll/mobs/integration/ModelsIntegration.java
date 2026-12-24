@@ -240,9 +240,10 @@ public final class ModelsIntegration {
 
     private static final class Fmm {
 
+        /** En LOW: FMM hace el daño en su propio oyente del evento, con prioridad normal. */
         static void onArrow(Plugin plugin, Listener listener, BiConsumer<Entity, Projectile> hit) {
             Bukkit.getPluginManager().registerEvent(ModeledEntityHitByProjectileEvent.class, listener,
-                    EventPriority.MONITOR, (same, event) -> {
+                    EventPriority.LOW, (same, event) -> {
                         ModeledEntityHitByProjectileEvent arrow = (ModeledEntityHitByProjectileEvent) event;
                         hit.accept(arrow.getEntity().getUnderlyingEntity(), arrow.getProjectile());
                     }, plugin, true);
