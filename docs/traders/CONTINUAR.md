@@ -21,6 +21,9 @@ tienda `ec80fd1`). Documentación publicada en https://docs.sackito.online/trade
 comerciantes, sus menús y una compra. Los tres fijos están puestos en el spawn del survival
 y siguen ahí tras los reinicios de main. La licencia solo de Traders, probada con la 1.0.1 (`docs/traders/QA-fase9.md`).
 
+**1.0.2, publicada en la tienda el 2026-12-23** (`af6e9414`, catálogo `a1ac881`): suben la pluma de fénix y el orbe antiguo
+(`docs/traders/CHANGELOG.md`). El servidor sigue con los precios de la 1.0.0.
+
 **1.0.1, publicada en la tienda el 2026-12-23** (`148059a0`, catálogo `837de5f`): los cuatro nombres grises en blanco
 (`docs/traders/CHANGELOG.md`). En el servidor sigue la 1.0.0, con esos nombres ya cambiados a mano.
 
