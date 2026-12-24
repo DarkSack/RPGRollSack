@@ -32,9 +32,9 @@ parts:
   tail_tip: {model: rpgroll_elemental_dragon_tail, count: 1, spacing: 1.2, damage: 0.7, scale: 1.0}
 
 stats:
-  health: 1400
+  health: 1000
   damage: 13
-  armor: 16
+  armor: 12
   speed: 27
   knockback_resistance: 100
 
