@@ -112,7 +112,7 @@ class FighterTest {
     void interruptDuringWindupCancelsTheStrikeAndLocks() {
         light(0);
         run(1, 1);
-        assertTrue(fighter.interrupt(5, 1));
+        assertTrue(fighter.interrupt(5, 0, 1));
         assertEquals(Press.IGNORED, fighter.press(2));
         assertEquals(List.of("6:FINISHED"), run(2, 20));
         assertEquals(0, fighter.nextCombo("sword", 3, 7));
@@ -122,11 +122,31 @@ class FighterTest {
     void interruptDoesNothingAfterTheStrikeOrWhenUnstoppable() {
         light(0);
         run(1, 3);
-        assertFalse(fighter.interrupt(5, 3));
+        assertFalse(fighter.interrupt(5, 0, 3));
         Fighter heavy = new Fighter(new Fighter.Timing(2, 4));
         heavy.begin(AttackDef.builder("h", HitShape.slam(2, 2)).windup(10).unstoppable(true).build(),
                 "hammer", false, 1, 12, 0);
-        assertFalse(heavy.interrupt(5, 1));
+        assertFalse(heavy.interrupt(5, 0, 1));
+    }
+
+    /** Un espadón contra una daga: un golpe cada 7 ticks y él sin dejar de pulsar. */
+    @Test
+    void fastHitsDoNotStopASlowWeaponForever() {
+        Fighter slow = new Fighter(new Fighter.Timing(2, 5));
+        AttackDef sweep = AttackDef.builder("sweep", HitShape.slam(2, 2)).windup(7).recovery(13).build();
+        int strikes = 0;
+        for (long t = 1; t <= 240; t++) {
+            if (slow.tick(t) == Fighter.Signal.STRIKE) {
+                strikes++;
+            }
+            if (t % 7 == 0) {
+                slow.interrupt(8, 30, t);
+            }
+            if (slow.idle() && slow.press(t) == Press.START) {
+                slow.begin(sweep, "greatsword", true, 3, 18, t);
+            }
+        }
+        assertTrue(strikes >= 6, "solo pega " + strikes + " veces en 12 s");
     }
 
     @Test

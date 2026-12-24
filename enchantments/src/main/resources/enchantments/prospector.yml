@@ -1,0 +1,24 @@
+# Prospector: a veces la mena suelta el doble. Solo menas de verdad: con Toque de seda
+# no duplica nada.
+id: prospector
+display-name: "&6Prospector"
+rarity: EPIC
+max-level: 5
+
+description:
+  - "&7{level * 5}% de mineral doble"
+
+categories:
+  - PICKAXE
+
+trigger:
+  - BLOCK_DROP
+
+chance: "{level} * 5"
+
+effects:
+  - type: DROP_MULTIPLIER
+    multiplier: 2
+  - type: PARTICLE
+    particle: "HAPPY_VILLAGER"
+    count: 8

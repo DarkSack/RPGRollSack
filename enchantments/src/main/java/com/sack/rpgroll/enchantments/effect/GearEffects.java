@@ -92,6 +92,16 @@ public class GearEffects {
         return items;
     }
 
+    /** Devuelve durabilidad al propio ítem. */
+    public void repairItem(ItemStack item, int amount) {
+
+        if (item != null && amount > 0 && item.getItemMeta() instanceof Damageable meta && !meta.isUnbreakable()
+                && meta.getDamage() > 0) {
+            meta.setDamage(Math.max(0, meta.getDamage() - amount));
+            item.setItemMeta(meta);
+        }
+    }
+
     // ------------------------------------------------------------------ filo avanzado
 
     /**
@@ -101,7 +111,17 @@ public class GearEffects {
      */
     public void damageBonus(EffectContext context, double amount, double multiplier) {
 
-        if (!(context.event() instanceof EntityDamageByEntityEvent event) || !context.inMainHand()) {
+        if (!(context.event() instanceof EntityDamageByEntityEvent event)) {
+            return;
+        }
+
+        // Una flecha ya trae en su daño la carga del arco.
+        if (event.getDamager() instanceof Projectile) {
+            event.setDamage(event.getDamage() * multiplier + amount);
+            return;
+        }
+
+        if (!context.inMainHand()) {
             return;
         }
 
@@ -115,18 +135,16 @@ public class GearEffects {
     // ------------------------------------------------------------------ escudo
 
     /** Empuja al objetivo (el atacante, en los triggers de escudo) lejos del jugador. */
-    public void knockback(EffectContext context, double strength, double vertical) {
+    public void knockback(Player player, LivingEntity target, double strength, double vertical) {
 
-        LivingEntity target = context.target();
-
-        if (target == null || target.equals(context.player())) {
+        if (target.equals(player)) {
             return;
         }
 
-        Vector push = target.getLocation().toVector().subtract(context.player().getLocation().toVector()).setY(0);
+        Vector push = target.getLocation().toVector().subtract(player.getLocation().toVector()).setY(0);
 
         if (push.lengthSquared() < 1.0E-4) {
-            push = context.player().getLocation().getDirection().setY(0);
+            push = player.getLocation().getDirection().setY(0);
         }
 
         push.normalize().multiply(strength).setY(vertical);

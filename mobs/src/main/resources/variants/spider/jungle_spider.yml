@@ -2,6 +2,7 @@ id: jungle_spider
 entity: SPIDER
 family: spider
 display-name: "&2Araña de la selva"
+ai-profile: assassin
 conditions:
   biomes: ["minecraft:jungle", "minecraft:sparse_jungle", "minecraft:bamboo_jungle"]
 spawn:

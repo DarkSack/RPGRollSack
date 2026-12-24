@@ -1,0 +1,27 @@
+# Arpón: el impacto trae al objetivo hacia ti.
+id: grapple
+display-name: "&eArpón"
+rarity: EPIC
+max-level: 3
+
+description:
+  - "&7Atrae al objetivo al darle"
+  - "&7Recarga: {8 - level * 2} s"
+
+categories:
+  - BOW
+  - CROSSBOW
+  - TRIDENT
+
+trigger:
+  - PROJECTILE_HIT
+
+cooldown: "8 - {level} * 2"
+
+effects:
+  - type: PULL
+    strength: "0.8 + {level} * 0.4"
+  - type: SOUND
+    sound: "ITEM_TRIDENT_RETURN"
+    pitch: 1.2
+    volume: 0.8

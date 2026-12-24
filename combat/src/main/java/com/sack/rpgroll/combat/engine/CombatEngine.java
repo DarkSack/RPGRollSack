@@ -3,6 +3,7 @@ package com.sack.rpgroll.combat.engine;
 import com.sack.rpgroll.combat.api.CombatAttackEvent;
 import com.sack.rpgroll.combat.api.CombatHitEvent;
 import com.sack.rpgroll.combat.config.CombatSettings;
+import com.sack.rpgroll.combat.damage.ArmorPierce;
 import com.sack.rpgroll.combat.damage.DamagePipeline;
 import com.sack.rpgroll.combat.damage.HitInput;
 import com.sack.rpgroll.combat.engine.TargetPicker.Candidate;
@@ -22,6 +23,7 @@ import com.sack.rpgroll.combat.weapon.Weapon;
 import com.sack.rpgroll.combat.weapon.WeaponResolver;
 import com.sack.rpgroll.common.combat.MeleeHit;
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.common.stat.Stats;
 
 import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
@@ -138,6 +140,7 @@ public final class CombatEngine {
         /** La técnica de arco que carga las próximas flechas, y cuántas quedan. */
         private AttackDef imbue;
         private int imbued;
+        private final Tempo tempo = new Tempo();
 
         private State(UUID id, Fighter fighter) {
             this.id = id;
@@ -200,11 +203,15 @@ public final class CombatEngine {
 
     // ============ Entrada ============
 
+    /** Si Combat cuenta en el mundo y el modo de juego de este jugador, lleve el arma que lleve. */
+    public boolean active(Player player) {
+        return player.getGameMode() != GameMode.SPECTATOR && settings.enabledIn(player.getWorld().getName());
+    }
+
     /** Si los clics de este jugador los lleva Combat y no vanilla. */
     public boolean controls(Player player) {
         // Los arcos y ballestas no tienen combo: su clic izquierdo es el vanilla.
-        return player.getGameMode() != GameMode.SPECTATOR && settings.enabledIn(player.getWorld().getName())
-                && weapons.held(player).filter(w -> !w.family().light().isEmpty()).isPresent();
+        return active(player) && weapons.held(player).filter(w -> !w.family().light().isEmpty()).isPresent();
     }
 
     public void press(Player player) {
@@ -237,7 +244,7 @@ public final class CombatEngine {
         State state = states.get(player.getUniqueId());
         CombatSettings.Interrupt rule = settings.interrupt();
         if (state != null && rule.enabled() && damage >= rule.minDamage()
-                && state.fighter.interrupt(rule.lockTicks(), tick)) {
+                && state.fighter.interrupt(rule.lockTicks(), rule.immunityTicks(), tick)) {
             player.playSound(player, Sound.ITEM_SHIELD_BLOCK, SoundCategory.PLAYERS, 0.5f, 0.6f);
         }
     }
@@ -281,9 +288,9 @@ public final class CombatEngine {
     }
 
     public void forget(Player player) {
-        land(player.getUniqueId());
+        // El estado se queda: salir y volver a entrar no recarga las técnicas. tick() quita los que ya no hacen falta.
+        cancel(player);
         shots.values().removeIf(shot -> shot.shooter().equals(player.getUniqueId()));
-        states.remove(player.getUniqueId());
         debugging.remove(player.getUniqueId());
         stamina.forget(player);
     }
@@ -300,6 +307,7 @@ public final class CombatEngine {
 
     public void tick() {
         tick++;
+        stamina.tick();
         // Copia: un golpe puede echar a alguien del servidor y quitarlo del mapa.
         for (State state : List.copyOf(states.values())) {
             boolean charged = settings.chargeCue() && state.charging.completes(tick);
@@ -329,6 +337,8 @@ public final class CombatEngine {
         }
         if (tick % 200 == 0) {
             shots.values().removeIf(shot -> tick - shot.at() > 1200);
+            states.values().removeIf(state -> Bukkit.getPlayer(state.id) == null
+                    && state.techniqueReady.values().stream().allMatch(ready -> ready <= tick));
         }
         for (UUID id : List.copyOf(flights.keySet())) {
             Player player = Bukkit.getPlayer(id);
@@ -429,7 +439,7 @@ public final class CombatEngine {
                     || !thrown.flight.claim(living.getUniqueId())) {
                 continue;
             }
-            hit(player, state, thrown.attack, living, thrown.hits++);
+            fullyCharged(player, () -> hit(player, state, thrown.attack, living, thrown.hits++));
             if (!player.isValid()) {
                 return;
             }
@@ -500,13 +510,30 @@ public final class CombatEngine {
             state.charge = 1;
             state.counter = false;
             state.firstStrike = true;
-            state.fighter.begin(attack, key, false, 1, weapon.family().comboWindow(), tick);
+            state.fighter.begin(state.tempo.apply(attack, rhythm(player)), key, false, 1,
+                    weapon.family().comboWindow(), tick);
             player.swingMainHand();
         }
         if (attack.sound() != null) {
             player.getWorld().playSound(player.getLocation(), attack.sound(), SoundCategory.PLAYERS, 1, 0.9f);
         }
         return true;
+    }
+
+    /** Una flecha de un arco de Combat va a dar a un jugador: pvp.yml manda en ella como en los demás ataques. */
+    public void arrowInPvp(EntityDamageByEntityEvent event) {
+
+        Shot shot = shots.get(event.getDamager().getUniqueId());
+        if (shot == null || !(event.getEntity() instanceof Player victim) || victim.hasMetadata("NPC")
+                || shot.shooter().equals(victim.getUniqueId())) {
+            return;
+        }
+        Player shooter = Bukkit.getPlayer(shot.shooter());
+        if (shooter != null && !canFight(shooter, victim)) {
+            event.setCancelled(true);
+        } else {
+            event.setDamage(event.getDamage() * settings.rules().pvp());
+        }
     }
 
     /** Una flecha de un arco de Combat llega: maestría y los efectos de la técnica que la cargó. */
@@ -610,14 +637,39 @@ public final class CombatEngine {
         pay(player, state, choice.attack().stamina() * weapon.def().stamina() * settings.stamina().costMultiplier()
                 * mastery.cost(player, family, Bonus.STAMINA));
 
-        state.fighter.begin(weapon.tune(attack), id, choice.kind() == AttackKind.LIGHT, combo.size(),
-                weapon.family().comboWindow(), tick);
+        state.fighter.begin(state.tempo.apply(weapon.tune(attack), rhythm(player)), id,
+                choice.kind() == AttackKind.LIGHT, combo.size(), weapon.family().comboWindow(), tick);
 
         // El clic ya movió el brazo principal en el cliente; un ataque encadenado no tiene clic propio.
         if (choice.attack().offHand()) {
             player.swingOffHand();
         } else if (chained) {
             player.swingMainHand();
+        }
+    }
+
+    /** El ritmo del jugador: sus porcentajes de velocidad de ataque, sin lo que suma el arma, que ya es su familia. */
+    public double rhythm(Player player) {
+        AttributeInstance speed = player.getAttribute(Attribute.ATTACK_SPEED);
+        double flat = speed == null ? 0 : speed.getBaseValue() + speed.getModifiers().stream()
+                .filter(m -> m.getOperation() == AttributeModifier.Operation.ADD_NUMBER)
+                .mapToDouble(AttributeModifier::getAmount).sum();
+        return Tempo.of(speed == null ? 0 : speed.getValue(), flat, Stats.bonus(player, Stats.ATTACK_SPEED),
+                settings.speed().min(), settings.speed().max());
+    }
+
+    /** La parte de la armadura que ignora el jugador, de 0 a 1. */
+    public double penetration(Player player) {
+        return Math.clamp(Stats.bonus(player, Stats.ARMOR_PENETRATION), 0, settings.maxPenetration()) / 100;
+    }
+
+    /** La penetración de armadura de un golpe de Combat o de una flecha de sus arcos. */
+    public void pierce(EntityDamageByEntityEvent event) {
+        Shot shot = shots.get(event.getDamager().getUniqueId());
+        Player attacker = current != null && current.isBetween(event.getDamager(), event.getEntity())
+                ? current.attacker() : shot == null ? null : Bukkit.getPlayer(shot.shooter());
+        if (attacker != null) {
+            ArmorPierce.apply(event, penetration(attacker));
         }
     }
 
@@ -691,16 +743,7 @@ public final class CombatEngine {
     }
 
     private void hitAll(Player player, State state, AttackDef attack, List<LivingEntity> targets) {
-
-        double before = stamina.value(player);
-        AttributeInstance speed = player.getAttribute(Attribute.ATTACK_SPEED);
-        // El clic reinició la carga vanilla: sin esto, cada golpe saldría con una fracción del daño.
-        AttributeModifier instant = new AttributeModifier(fullCharge, 1024, AttributeModifier.Operation.ADD_NUMBER);
-        if (speed != null) {
-            speed.removeModifier(fullCharge);
-            speed.addTransientModifier(instant);
-        }
-        try {
+        fullyCharged(player, () -> {
             for (int i = 0; i < targets.size(); i++) {
                 // El arma pudo romperse o el jugador morir (espinas) con el objetivo anterior.
                 if (player.isDead() || player.getInventory().getItemInMainHand().isEmpty()) {
@@ -708,6 +751,22 @@ public final class CombatEngine {
                 }
                 hit(player, state, attack, targets.get(i), i);
             }
+        });
+    }
+
+    /** Da {@code hits} con la carga vanilla completa y sin lo que Extras cobra por golpe. */
+    private void fullyCharged(Player player, Runnable hits) {
+
+        double before = stamina.value(player);
+        AttributeInstance speed = player.getAttribute(Attribute.ATTACK_SPEED);
+        // El clic y cada golpe reinician la carga vanilla: sin esto, saldrían con una fracción del daño.
+        AttributeModifier instant = new AttributeModifier(fullCharge, 1024, AttributeModifier.Operation.ADD_NUMBER);
+        if (speed != null) {
+            speed.removeModifier(fullCharge);
+            speed.addTransientModifier(instant);
+        }
+        try {
+            hits.run();
         } finally {
             if (speed != null) {
                 speed.removeModifier(fullCharge);

@@ -30,6 +30,7 @@ weaknesses:
     extra-damage-percent: 25
 
 ai:
+  profile: juggernaut
   goals: [ATTACK_PLAYERS]
   aggro-range: 34
   flee-health-percent: 0
@@ -77,11 +78,12 @@ attacks:
       weight: 10
       cooldown: 9s
       range: 0-24
-      when: {unreachable: 4, far: 2}
+      when: {unreachable: 4, far: 2, kiting: 2}
       shape: MARKS
       size: 2.6
       max-marks: 8
       scatter: 4
+      lead: 0.5
       warn: 1.7s
       particle: FLAME
       sound: block.grindstone.use

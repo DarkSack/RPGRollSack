@@ -2,6 +2,8 @@ chicken_soup:
   name: {es: "Sopa de pollo", en: "Chicken Soup", pt_BR: "Sopa de Frango"}
   fallback: RABBIT_STEW
   vessel: "minecraft:bowl"
+  effect: homely
+  hydration: 15
   recipe:
     station: pot
     ingredients:

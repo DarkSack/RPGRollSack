@@ -50,6 +50,7 @@ public final class RecipeMenu extends CookingMenu {
         List<Component> about = new ArrayList<>();
         s.content().item(item).filter(i -> i.kind().edible()).ifPresent(i ->
                 about.add(text("recipe.hunger", "amount", s.kitchen().effort().hunger(item))));
+        about.addAll(gives(item));
         if (recipe == null) {
             about.add(text("recipe.raw"));
         } else if (!recipe.output().equals(item)) {

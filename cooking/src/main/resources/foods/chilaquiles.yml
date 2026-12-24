@@ -2,6 +2,7 @@ chilaquiles:
   name: {es: "Chilaquiles", en: "Chilaquiles", pt_BR: "Chilaquiles"}
   fallback: PUMPKIN_PIE
   vessel: "rpgcooking:plate"
+  effect: spicy
   recipe:
     station: pan
     ingredients:

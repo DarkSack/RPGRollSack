@@ -52,7 +52,13 @@ class MenuArtTest {
         }
         assertDrawn(AmountMenu.ID, 3, Set.of(), Set.of(AmountMenu.ONE, AmountMenu.FOUR, AmountMenu.SIXTEEN, AmountMenu.MAX,
                 AmountMenu.BACK), Set.of(AmountMenu.DISH));
-        assertDrawn(HubMenu.ID, 3, Set.of(), Set.of(HubMenu.BOOK, HubMenu.READY, HubMenu.CROPS), Set.of(HubMenu.ADMIN));
+        assertDrawn(HubMenu.ID, 3, Set.of(), Set.of(HubMenu.BOOK, HubMenu.READY, HubMenu.CROPS, HubMenu.NUTRITION), Set.of(HubMenu.ADMIN));
+        Set<Integer> bars = IntStream.range(0, 5).boxed().flatMap(r -> range(r * 9, r * 9 + NutritionMenu.PIECES).stream()).collect(Collectors.toSet());
+        assertDrawn(NutritionMenu.ID, 6, bars, Set.of(NutritionMenu.BACK, NutritionMenu.HISTORY, NutritionMenu.COLLECTION),
+                Set.of(NutritionMenu.STATUS, NutritionMenu.STREAK, NutritionMenu.HYDRATION, NutritionMenu.FOOD, NutritionMenu.DRINK));
+        assertDrawn(HistoryMenu.ID, 4, range(0, 26), Set.of(HistoryMenu.BACK), Set.of(HistoryMenu.STREAK));
+        assertDrawn(CollectionMenu.ID, 6, range(0, PagedMenu.PAGE - 1), Set.of(PagedMenu.BACK),
+                Set.of(PagedMenu.PREVIOUS, CollectionMenu.HEARTS, PagedMenu.NEXT));
         Set<Integer> page = range(0, PagedMenu.PAGE - 1);
         assertDrawn(BookMenu.ID, 6, page, Set.of(PagedMenu.BACK, BookMenu.READY),
                 Set.of(PagedMenu.PREVIOUS, BookMenu.SECTION, PagedMenu.NEXT));
@@ -75,7 +81,7 @@ class MenuArtTest {
     void everyMenuHasItsOwnBackground() throws Exception {
         Set<String> used = new HashSet<>(StationMenu.IDS.values());
         used.addAll(List.of(AmountMenu.ID, HubMenu.ID, BookMenu.ID, RecipeMenu.ID, StepsMenu.ID, AdminMenu.ID, ProblemsMenu.ID,
-                CropsMenu.ID, CropMenu.ID, PlantMenu.ID));
+                CropsMenu.ID, CropMenu.ID, PlantMenu.ID, NutritionMenu.ID, HistoryMenu.ID, CollectionMenu.ID));
         assertEquals(used, DRAWN.getKeys(false));
         Map<Integer, String> seen = new HashMap<>();
         for (String id : used) {
@@ -89,7 +95,10 @@ class MenuArtTest {
         try (Stream<Path> files = Files.list(ASSETS.resolve("textures/menus"))) {
             assertEquals(used, files.map(f -> f.getFileName().toString().replace(".png", "")).collect(Collectors.toSet()));
         }
-        for (String loose : List.of("invisible", CookingMenus.PREVIOUS, CookingMenus.FOLLOWING)) {
+        List<String> models = new java.util.ArrayList<>(List.of("invisible", CookingMenus.PREVIOUS, CookingMenus.FOLLOWING, CollectionMenu.UNTRIED));
+        com.sack.rpgroll.cooking.nutrition.Nutrient.FOOD.forEach(n -> IntStream.rangeClosed(0, 4).forEach(k -> models.add(NutritionMenu.model(n, k))));
+        assertEquals(29, models.size());
+        for (String loose : models) {
             assertTrue(Files.exists(ASSETS.resolve("items/menus/" + loose + ".json")), loose);
         }
         assertTrue(Files.exists(Path.of("src/main/resources/resourcepack/pack.yml")));
@@ -100,7 +109,7 @@ class MenuArtTest {
     void noClassIsForgotten() throws Exception {
         try (Stream<Path> files = Files.list(Path.of("src/main/java/com/sack/rpgroll/cooking/gui"))) {
             assertEquals(Set.of("StationMenu", "AmountMenu", "HubMenu", "BookMenu", "RecipeMenu", "StepsMenu", "AdminMenu",
-                            "ProblemsMenu", "CropsMenu", "CropMenu", "PlantMenu", "PagedMenu", "CookingMenu"),
+                            "ProblemsMenu", "NutritionMenu", "HistoryMenu", "CollectionMenu", "CropsMenu", "CropMenu", "PlantMenu", "PagedMenu", "CookingMenu"),
                     files.map(f -> f.getFileName().toString().replace(".java", "")).filter(n -> n.endsWith("Menu"))
                             .collect(Collectors.toSet()));
         }

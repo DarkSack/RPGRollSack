@@ -1,0 +1,18 @@
+# Piel de hierro: cada pieza quita un poco de cada golpe.
+id: iron_skin
+display-name: "&7Piel de hierro"
+rarity: RARE
+max-level: 5
+
+description:
+  - "&7-{level}% de daño recibido por pieza"
+
+categories:
+  - ARMOR
+
+trigger:
+  - ENTITY_DAMAGE
+
+effects:
+  - type: DAMAGE_REDUCTION
+    percent: "{level}"

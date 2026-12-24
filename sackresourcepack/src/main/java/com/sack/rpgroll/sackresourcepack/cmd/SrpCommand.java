@@ -63,9 +63,9 @@ public class SrpCommand implements CommandExecutor, TabCompleter {
 
         switch (args[0].toLowerCase()) {
             case "reload" -> handleReload(sender);
-            case "rebuild" -> handleBuild(sender, true);
-            case "validate" -> handleBuild(sender, false);
-            case "publish" -> handlePublish(sender);
+            case "rebuild" -> handleBuild(sender, true, () -> { });
+            case "validate" -> handleBuild(sender, false, () -> { });
+            case "publish" -> handlePublish(sender, () -> { });
             case "status" -> handleStatus(sender);
             case "content" -> handleContent(sender);
             case "conflicts" -> handleConflicts(sender);
@@ -90,10 +90,10 @@ public class SrpCommand implements CommandExecutor, TabCompleter {
     }
 
     private void openDashboard(Player player) {
-        new DashboardGUI(player, plugin, plugin.getBuildEngine(), plugin.getHttpServer().assetBaseUrl(), lang(),
-                () -> handleBuild(player, true),
-                () -> handleBuild(player, false),
-                () -> plugin.publish(() -> { }),
+        new DashboardGUI(player, plugin, plugin.getBuildEngine(), lang(), plugin.menusFor(player),
+                whenDone -> handleBuild(player, true, whenDone),
+                whenDone -> handleBuild(player, false, whenDone),
+                whenDone -> handlePublish(player, whenDone),
                 plugin::toggleDevelopmentMode,
                 plugin::isDevelopmentModeActive)
                 .open();
@@ -105,9 +105,12 @@ public class SrpCommand implements CommandExecutor, TabCompleter {
         lang().send(sender, "command.reload-done");
     }
 
-    private void handleBuild(CommandSender sender, boolean force) {
+    private void handleBuild(CommandSender sender, boolean force, Runnable whenDone) {
         lang().send(sender, "command.build-started");
-        plugin.getBuildEngine().buildAsync(force, result -> reportBuild(sender, force, result));
+        plugin.rebuild(force, result -> {
+            reportBuild(sender, force, result);
+            whenDone.run();
+        });
     }
 
     private void reportBuild(CommandSender sender, boolean force, BuildResult result) {
@@ -130,9 +133,12 @@ public class SrpCommand implements CommandExecutor, TabCompleter {
                 "message", issue.message())));
     }
 
-    private void handlePublish(CommandSender sender) {
+    private void handlePublish(CommandSender sender, Runnable whenDone) {
         lang().send(sender, "command.build-started");
-        plugin.publish(() -> lang().send(sender, "command.publish-done"));
+        plugin.publish(published -> {
+            lang().send(sender, published ? "command.publish-done" : "command.publish-failed");
+            whenDone.run();
+        });
     }
 
     private void handleStatus(CommandSender sender) {

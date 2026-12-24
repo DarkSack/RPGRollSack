@@ -2,6 +2,7 @@ package com.sack.rpgroll.mobs.ai;
 
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
+import com.sack.rpgroll.mobs.ai.AiRules.Control;
 import com.sack.rpgroll.mobs.ai.AiRules.Origin;
 import com.sack.rpgroll.mobs.ai.Decision.Act;
 import com.sack.rpgroll.mobs.ai.Mind.Mode;
@@ -22,6 +23,7 @@ import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.memory.MemoryKey;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -72,17 +74,30 @@ public final class AiService implements Listener, Runnable {
     private static final long REFUSED = 5000;
     private static final double ALLIES = 24;
     private static final NamespacedKey HOME = new NamespacedKey("rpgroll-mobs", "ai_home");
+    private static final NamespacedKey RADIUS = new NamespacedKey("rpgroll-mobs", "ai_radius");
+    /** Hasta dónde llega de sobra quien ataca a distancia: más cerca, no hace falta arrimarse. */
+    private static final double SHOT = 14;
 
     /** No atacan sin motivo: avisarlas sería soltarlas contra alguien que no les ha hecho nada. */
     private static final Set<EntityType> NEUTRAL = EnumSet.of(EntityType.ZOMBIFIED_PIGLIN, EntityType.ENDERMAN,
             EntityType.SPIDER, EntityType.CAVE_SPIDER);
+    private static final Set<EntityType> FLYERS = EnumSet.of(EntityType.BLAZE, EntityType.GHAST, EntityType.PHANTOM,
+            EntityType.VEX);
     private static final Set<EntityType> CASTERS = EnumSet.of(EntityType.WITCH, EntityType.EVOKER, EntityType.ILLUSIONER);
 
     /** Lo que el servicio pregunta al resto del plugin. */
     public record Links(Function<LivingEntity, Optional<MobDefinition>> definition,
             Function<LivingEntity, Optional<String>> variantProfile, Predicate<LivingEntity> owned,
             Predicate<LivingEntity> hidden, Predicate<LivingEntity> attacking,
-            Function<LivingEntity, Collection<Player>> arena) {
+            Function<LivingEntity, Collection<Player>> arena, Predicate<LivingEntity> hunting) {
+
+        /** Sin salas de otros módulos: toda arena es la de un altar. */
+        public Links(Function<LivingEntity, Optional<MobDefinition>> definition,
+                Function<LivingEntity, Optional<String>> variantProfile, Predicate<LivingEntity> owned,
+                Predicate<LivingEntity> hidden, Predicate<LivingEntity> attacking,
+                Function<LivingEntity, Collection<Player>> arena) {
+            this(definition, variantProfile, owned, hidden, attacking, arena, mob -> false);
+        }
     }
 
     /** Una criatura que piensa. */
@@ -93,6 +108,7 @@ public final class AiService implements Listener, Runnable {
         private final MobDefinition definition;
         private final boolean explicit;
         private final Mind mind;
+        private final Control control;
         private final AiGoals goals;
         private Vec at;
         private boolean moving = true;
@@ -109,7 +125,8 @@ public final class AiService implements Listener, Runnable {
             this.definition = definition;
             this.explicit = explicit;
             this.mind = mind;
-            this.goals = new AiGoals(mob);
+            this.control = AiRules.control(mob.getType(), definition != null);
+            this.goals = new AiGoals(mob, control);
             this.at = vec(mob.getLocation());
         }
     }
@@ -159,6 +176,42 @@ public final class AiService implements Listener, Runnable {
         return entry != null && entry.goals.steering();
     }
 
+    /** Ya está donde quiere para atacar de lejos: que nadie lo arrime. */
+    public boolean holds(LivingEntity mob, LivingEntity target) {
+        Entry entry = entries.get(mob.getUniqueId());
+        return entry != null && target != null && holds(entry, target);
+    }
+
+    private static boolean holds(Entry entry, LivingEntity target) {
+        return entry.definition != null && entry.profile.style() == AiProfile.Style.KEEP
+                && target.getWorld().equals(entry.mob.getWorld())
+                && target.getLocation().distanceSquared(entry.mob.getLocation()) <= SHOT * SHOT
+                && entry.mob.hasLineOfSight(target);
+    }
+
+    /** Los tiradores, los creepers y los que mueve el juego pelean a su manera aunque sean élite. */
+    public static boolean followsElite(LivingEntity mob) {
+        return mob instanceof Mob it && !(mob instanceof Creeper) && AiRules.steerable(mob.getType()) && !ranged(it);
+    }
+
+    /** Vuelve a mirar qué perfil le toca: ha cambiado de variante o de élite. */
+    public void reconsider(LivingEntity mob) {
+        Entry entry = entries.remove(mob.getUniqueId());
+        if (entry != null) {
+            entry.goals.remove();
+        }
+        if (enabled.getAsBoolean() && mob instanceof Mob) {
+            arrived.add(mob.getUniqueId());
+        }
+    }
+
+    /** Su casa y hasta dónde se aleja de ella; se guarda con la criatura. */
+    public static void guard(LivingEntity mob, Location home, double radius) {
+        var data = mob.getPersistentDataContainer();
+        data.set(HOME, PersistentDataType.STRING, home.getX() + "," + home.getY() + "," + home.getZ());
+        data.set(RADIUS, PersistentDataType.DOUBLE, radius);
+    }
+
     public int count() {
         return entries.size();
     }
@@ -202,7 +255,7 @@ public final class AiService implements Listener, Runnable {
         if (!enabled.getAsBoolean()) {
             return;
         }
-        if (event.getEntity() instanceof Mob mob && AiRules.steerable(mob.getType())) {
+        if (event.getEntity() instanceof Mob mob && AiRules.control(mob.getType(), true) != Control.NONE) {
             arrived.add(mob.getUniqueId());
         } else if (event.getEntity() instanceof TNTPrimed primed) {
             tnt.add(primed);
@@ -231,10 +284,10 @@ public final class AiService implements Listener, Runnable {
     /** Le pone cerebro si algún perfil le corresponde. */
     void take(Mob mob) {
 
-        if (!AiRules.steerable(mob.getType())) {
+        MobDefinition definition = links.definition().apply(mob).orElse(null);
+        if (AiRules.control(mob.getType(), definition != null) == Control.NONE) {
             return;
         }
-        MobDefinition definition = links.definition().apply(mob).orElse(null);
         String written = definition != null ? definition.ai().profile() : links.variantProfile().apply(mob).orElse(null);
         String id = written;
         if (id == null) {
@@ -248,6 +301,10 @@ public final class AiService implements Listener, Runnable {
         }
         if (definition != null) {
             profile = adapted(profile, definition.ai());
+        }
+        Double radius = mob.getPersistentDataContainer().get(RADIUS, PersistentDataType.DOUBLE);
+        if (radius != null) {
+            profile = profile.withHome(radius);
         }
         entries.put(mob.getUniqueId(), new Entry(mob, profile, definition, written != null, new Mind(home(mob, profile))));
         entries.get(mob.getUniqueId()).next = tick + Math.floorMod(mob.getUniqueId().hashCode(), DECIDE_EVERY);
@@ -268,7 +325,7 @@ public final class AiService implements Listener, Runnable {
                 new AiProfile.Senses(s.sight() > 0 ? s.sight() : ai.aggroRange(), s.fov(), s.hearing(), s.noticeMillis(),
                         s.memoryMillis()),
                 p.target(), new AiProfile.Move(m.min(), m.speed() * ai.moveSpeed(), m.retreatSpeed() * ai.moveSpeed(),
-                        m.circle(), m.flankShield(), m.zigzag(), m.restMillis(), m.patienceMillis()),
+                        m.circle(), m.flankShield(), m.zigzag(), m.restMillis(), m.patienceMillis(), m.dodgeMillis()),
                 p.group(), flees ? new AiProfile.Flee(ai.fleeHealthPercent() / 100, p.flee().forMillis(),
                         Math.max(1, p.flee().times())) : p.flee(),
                 p.stuck(), p.homeRadius(), p.avoidBlasts(), p.warnings());
@@ -408,6 +465,7 @@ public final class AiService implements Listener, Runnable {
                 && entry.profile.style() == AiProfile.Style.KEEP;
 
         Collection<Player> arena = links.arena().apply(mob);
+        boolean hunting = arena != null && links.hunting().test(mob);
         double sight = entry.profile.senses().sight() > 0 ? entry.profile.senses().sight() : followRange(mob);
         UUID vanilla = mob.getTarget() instanceof Player player ? player.getUniqueId() : null;
         List<Candidate> candidates = candidates(entry, at, arena, sight, vanilla);
@@ -420,8 +478,8 @@ public final class AiService implements Listener, Runnable {
             }
         }
         return new Situation(at, location.getYaw(), entry.health, sight, entry.ranged, entry.definition != null,
-                free(mob), links.attacking().test(mob), arena != null, entry.moving, blocked(entry), vanilla, candidates,
-                allies, blasts(mob));
+                free(mob), links.attacking().test(mob), arena != null && !hunting, arena != null && hunting,
+                entry.moving, entry.control != Control.AIM && blocked(entry), vanilla, candidates, allies, blasts(mob));
     }
 
     private List<Candidate> candidates(Entry entry, Vec at, Collection<Player> arena, double sight, UUID vanilla) {
@@ -463,7 +521,8 @@ public final class AiService implements Listener, Runnable {
                 && !links.hidden().test(mob) && !(mob instanceof Creeper creeper && creeper.getFuseTicks() > 0);
     }
 
-    private static boolean ranged(Mob mob) {
+    /** ¿Ataca de lejos por sí misma, con su arma o sus hechizos? */
+    public static boolean ranged(Mob mob) {
         if (CASTERS.contains(mob.getType())) {
             return true;
         }
@@ -528,7 +587,10 @@ public final class AiService implements Listener, Runnable {
 
         if (target != null && !target.equals(mob.getTarget())) {
             mob.setTarget(target);
-            if (!target.equals(mob.getTarget())) {
+            if (entry.control == Control.WALK) {
+                // Su objetivo lo guarda otra parte del juego: no se puede saber si lo aceptó.
+                angry(mob, target);
+            } else if (!target.equals(mob.getTarget())) {
                 // Otro plugin no quiere: región segura, mascota, tregua…
                 entry.mind.ignore(target.getUniqueId(), clock.getAsLong() + REFUSED);
                 rest(entry);
@@ -541,7 +603,16 @@ public final class AiService implements Listener, Runnable {
         entry.goals.hold(decision.holdsTarget());
 
         switch (decision.act()) {
-            case NONE, ATTACK -> entry.goals.release();
+            case NONE -> entry.goals.release();
+            case ATTACK -> {
+                // Con un arco dispara el juego; quien solo tiene habilidades, si se le suelta, va a pegarse a él.
+                if (target != null && !ranged(mob) && holds(entry, target)) {
+                    entry.goals.stay(target);
+                } else {
+                    entry.goals.release();
+                }
+            }
+            case DODGE -> dodge(entry, decision);
             case STAY -> entry.goals.stay(null);
             case LEAP -> {
                 entry.goals.release();
@@ -563,6 +634,33 @@ public final class AiService implements Listener, Runnable {
             }
         }
         entry.goals.release();
+    }
+
+    /** Los piglins solo hacen caso de con quién están enfadados. */
+    private static void angry(Mob mob, Player target) {
+        if (mob instanceof org.bukkit.entity.PiglinAbstract) {
+            mob.setMemory(MemoryKey.ANGRY_AT, target.getUniqueId());
+        }
+    }
+
+    /** Un salto corto al primer lado con sitio. En el aire no se impulsa, salvo que vuele. */
+    private static void dodge(Entry entry, Decision decision) {
+
+        Mob mob = entry.mob;
+        entry.goals.release();
+        boolean flies = FLYERS.contains(mob.getType());
+        if (!flies && !mob.isOnGround()) {
+            return;
+        }
+        for (Vec side : decision.goals()) {
+            if (flies ? Ground.open(mob.getWorld(), side) : Ground.spot(mob.getWorld(), side, false) != null) {
+                double dx = side.x() - entry.at.x();
+                double dz = side.z() - entry.at.z();
+                double length = Math.max(0.01, Math.hypot(dx, dz));
+                mob.setVelocity(new Vector(dx / length * 0.6, flies ? 0 : 0.25, dz / length * 0.6));
+                return;
+            }
+        }
     }
 
     private static void leap(Mob mob, Player target) {

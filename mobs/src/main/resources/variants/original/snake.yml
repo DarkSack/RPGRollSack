@@ -3,6 +3,7 @@ original: true                  # criatura propia. Sale por spawn-rules/snake.ym
 entity: SILVERFISH              # la que le presta la IA, pero no es una lepisma: no se mete en la piedra
 family: snake
 display-name: "&2Serpiente"
+ai-profile: assassin
 conditions:
   nearby-blocks: [GRASS_BLOCK, PODZOL, MUD, SAND]
 stats:

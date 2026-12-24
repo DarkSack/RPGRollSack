@@ -24,17 +24,23 @@ public final class MasteryStore {
 
     public Map<String, MasteryProfile> load(UUID player) throws IOException {
 
-        Map<String, MasteryProfile> out = new LinkedHashMap<>();
         Path file = folder.resolve(player + ".yml");
         if (!Files.exists(file)) {
-            return out;
+            return new LinkedHashMap<>();
         }
-        YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.loadFromString(Files.readString(file, StandardCharsets.UTF_8));
+            return parse(Files.readString(file, StandardCharsets.UTF_8));
         } catch (InvalidConfigurationException e) {
             throw new IOException(file + ": " + e.getMessage(), e);
         }
+    }
+
+    /** Lo que sale de {@link #serialize}. */
+    static Map<String, MasteryProfile> parse(String text) throws InvalidConfigurationException {
+
+        Map<String, MasteryProfile> out = new LinkedHashMap<>();
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.loadFromString(text);
         ConfigurationSection families = yaml.getConfigurationSection("families");
         if (families == null) {
             return out;

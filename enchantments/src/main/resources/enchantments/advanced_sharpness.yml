@@ -1,9 +1,12 @@
-# Filo avanzado: daño extra encima del Filo vanilla, para pasar de Filo V. Se
-# escala por la carga del ataque igual que el Filo normal.
+# Filo avanzado: daño extra encima del Filo vanilla. Se escala por la carga del ataque
+# igual que el Filo normal.
 id: advanced_sharpness
 display-name: "&fFilo avanzado"
 rarity: LEGENDARY
-max-level: 5
+max-level: 10
+
+description:
+  - "&7+{level} de daño"
 
 categories:
   - SWORD
@@ -13,18 +16,6 @@ categories:
 trigger:
   - PLAYER_ATTACK
 
-levels:
-  1:
-    amount: 1
-  2:
-    amount: 2
-  3:
-    amount: 3
-  4:
-    amount: 4
-  5:
-    amount: 5
-
 effects:
   - type: DAMAGE_BONUS
-    amount: "{amount}"
+    amount: "{level}"

@@ -13,14 +13,15 @@ import java.util.UUID;
  * @param controllable  no va montada, atada, dormida ni escondida
  * @param attacking     está avisando un ataque
  * @param arena         pelea de altar: los candidatos son los de la arena
+ * @param hunting       pelea en una sala: sabe dónde están los del grupo, pero sigue su forma de pelear
  * @param moving        se ha movido desde la última vez
  * @param blocked       no tiene camino hasta su objetivo
  * @param vanillaTarget el jugador al que ataca según el juego, o {@code null}
  * @param blasts        explosiones a punto de ocurrir
  */
 public record Situation(Vec self, double yaw, double health, double sight, boolean ranged, boolean ownSenses,
-        boolean controllable, boolean attacking, boolean arena, boolean moving, boolean blocked, UUID vanillaTarget,
-        List<Candidate> candidates, List<Ally> allies, List<Vec> blasts) {
+        boolean controllable, boolean attacking, boolean arena, boolean hunting, boolean moving, boolean blocked,
+        UUID vanillaTarget, List<Candidate> candidates, List<Ally> allies, List<Vec> blasts) {
 
     /**
      * Un jugador al que se puede atacar.
@@ -34,6 +35,11 @@ public record Situation(Vec self, double yaw, double health, double sight, boole
 
     /** Otra criatura de su bando, y a quién ataca ({@code null} = a nadie). */
     public record Ally(UUID id, Vec at, boolean ranged, double health, UUID target) {
+    }
+
+    /** No necesita ver a nadie para saber dónde está. */
+    boolean aware() {
+        return arena || hunting;
     }
 
     public Candidate candidate(UUID id) {

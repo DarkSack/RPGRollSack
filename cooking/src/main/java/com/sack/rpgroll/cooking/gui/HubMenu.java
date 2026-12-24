@@ -10,10 +10,11 @@ public final class HubMenu extends CookingMenu {
 
     static final String ID = "hub";
     private static final BookMenu.Section FOOD = BookMenu.Section.FOOD;
-    static final int BOOK = 10;
-    static final int READY = 12;
-    static final int ADMIN = 16;
-    static final int CROPS = 14;
+    static final int BOOK = 9;
+    static final int READY = 11;
+    static final int ADMIN = 17;
+    static final int CROPS = 13;
+    static final int NUTRITION = 15;
 
     public HubMenu(Player player, CookingServices s) {
         super(player, s, ID, s.lang().component("hub.title"), 3);
@@ -24,9 +25,10 @@ public final class HubMenu extends CookingMenu {
         button(BOOK, Material.BOOK, "hub.book", text("hub.book_about"));
         button(READY, Material.CAMPFIRE, "hub.ready", text("hub.ready_about"));
         button(CROPS, Material.WHEAT_SEEDS, "hub.crops", text("hub.crops_about"));
+        button(NUTRITION, Material.GOLDEN_CARROT, "hub.nutrition", text("hub.nutrition_about"));
         if (player.hasPermission(CookingServices.ADMIN)) {
             setItem(ADMIN, MenuIcons.icon(Material.COMMAND_BLOCK, text("hub.admin"), List.of(text("hub.admin_about"))));
-        } else { // el fondo lleva tres botones: vacío parecería un fallo
+        } else { // el fondo lleva cinco botones: vacío parecería un fallo
             setItem(ADMIN, MenuIcons.icon(FOOD.icon, text("book.section", "section", FOOD), List.of(text("hub.book_about"))));
         }
     }
@@ -37,6 +39,8 @@ public final class HubMenu extends CookingMenu {
             new BookMenu(player, s, BookMenu.Section.ALL, slot == READY).open();
         } else if (slot == CROPS) {
             new CropsMenu(player, s).open();
+        } else if (slot == NUTRITION) {
+            new NutritionMenu(player, s).open();
         } else if (slot == ADMIN && player.hasPermission(CookingServices.ADMIN)) {
             new AdminMenu(player, s).open();
         } else if (slot == ADMIN) {

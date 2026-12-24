@@ -3,6 +3,7 @@ juice:
   fallback: HONEY_BOTTLE
   kind: drink
   vessel: "rpgcooking:glass"
+  effect: refreshed
   recipe:
     station: press
     ingredients:

@@ -2,6 +2,7 @@ scrambled_eggs:
   name: {es: "Huevos revueltos", en: "Scrambled Eggs", pt_BR: "Ovos Mexidos"}
   fallback: EGG
   vessel: "rpgcooking:plate"
+  effect: morning
   recipe:
     station: pan
     ingredients:

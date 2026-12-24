@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "1.1.13"
+version = "1.1.14"
 
 base.archivesName.set("RPGRoll-Furniture")
 
@@ -17,4 +17,8 @@ dependencies {
     // SackResourcePack si está instalado. softdepend: sin él, el dueño del
     // servidor sirve el pack por su cuenta.
     compileOnly(project(":sackresourcepack"))
+
+    // La de rpgroll.plugin-conventions no puede instrumentar las interfaces de Bukkit en el JDK 25 (ver :chat).
+    testImplementation("org.mockito:mockito-core:5.23.0")
+    testImplementation("org.mockito:mockito-junit-jupiter:5.23.0")
 }

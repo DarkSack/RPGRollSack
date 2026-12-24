@@ -12,9 +12,9 @@ Actualizado: 2026-12-23. Diseño: [2026-12-04-rpgroll-combat-design.md](../super
 | 4. Defensa y stamina | Entrega 0.2 (2026-12-05): guardia, parry, contraataque, ruptura y esquiva. Código, pruebas automáticas y banco con bots: 13 de 13 (2026-12-05) |
 | 5. Maestrías y habilidades | Entrega 0.4 (2026-12-08): maestrías por familia, árbol, técnicas (tecla F) y 10 armas especiales. Código, pruebas automáticas y banco con bots: 12 de 12 (2026-12-08) |
 | 6. Fabricación y modelos | Entrega 0.5 (2026-12-23): 34 modelos, tensado y guardia dibujados, 24 recetas de mesa y 10 de herrería. Probada con bots en 26.1.2, y con cliente en 26.3 |
-| 7. Integraciones | Items, Extras, Effects y Guilds probados en el banco |
+| 7. Integraciones y menús | Items, Extras, Effects y Guilds probados en el banco. Entrega 0.6 (2026-12-23): siete menús dibujados, ritmo de ataque, penetración de armadura y marcadores: código, pruebas automáticas y banco con bots: 29 de 29, y los siete menús vistos con cliente en 26.3 |
 | 8. Java y Bedrock | Java: bots de mineflayer en 26.1.2; 26.3 solo arranque y comandos. Bedrock, aplazado |
-| 9. Balance, seguridad y lanzamiento | Sin empezar |
+| 9. Balance, seguridad y lanzamiento | Entrega 0.7 (2026-12-23): balance, carga, WorldGuard, core y Ascension, probados con bots; GrimAC, con bots y con cliente. Falta la tienda |
 
 ## Qué está comprobado y cómo
 
@@ -40,11 +40,19 @@ Pruebas automáticas, sin servidor:
   jugadores, soportes, mascotas y criaturas sin IA no den nada y las de spawner den un cuarto, guardado atómico en
   YAML, combos y especiales que se cortan donde la maestría no llega, la técnica de cada familia (con maestría y
   recarga) y las 10 armas especiales (un 25 % más de daño que la de hierro como mucho);
+- balance (0.7): en todas las familias, el pesado cargado rinde al menos el 70 % del combo y la técnica al menos el 120 %
+  (los escudos, el 100 %); tras un corte hay ticks sin otro; a la stamina de Extras se le devuelve lo gastado y nunca más;
+- guardado de la maestría (0.7): un archivo ilegible no se sobrescribe, los guardados se escriben en orden, reentrar lee
+  el que está pendiente y apagar los vacía;
 - permisos del comando;
 - en Items, el bono proporcional y la durabilidad en área.
 - modelos y recetas (0.5): cada arma propia tiene en el jar su definición, sus modelos y sus texturas; los arcos se
   dibujan al ritmo de su familia; todas se pueden hacer, sin dos recetas iguales ni del revés; la maza pide su núcleo;
   una receta mal escrita dice qué arma y por qué; sin el pack no se pone un modelo nuestro.
+- menús, ritmo y penetración (0.6): cada botón está donde lo dibuja el fondo, el árbol de fábrica coincide con su dibujo y
+  uno más grande no pisa los botones; todos los modelos que piden los menús están en el jar; la consola recibe texto y el
+  jugador, el menú; un 5 % de ritmo se cobra entero a lo largo de cien ataques; la penetración respeta lo que paró la guardia
+  y recalcula Protección y la absorción; en Items, la penetración ignora `defense` y no `resistance`.
 
 Banco con servidor (2026-12-04, `E:\Dev\scratchpad\combat-qa-20261204`, jars de desarrollo de Lib 1.1.14,
 Items 1.1.13, Extras 1.1.12, Effects 1.1.9, Guilds 1.1.12 y Combat 0.1.0). 45 de 45 comprobaciones pasan;
@@ -225,8 +233,88 @@ Modelos con cliente (Minecraft 26.3, el de pruebas, con permiso de Sack), el mis
 
 En guardia, la alabarda, la guadaña y el bastón quedan bajos: la barra tapa parte de la cabeza. No estorba y se deja así.
 
+Menús, ritmo y penetración (0.6), el 2026-12-23, con los jars de desarrollo de Combat 0.6.0, Items 1.1.14 y Lib 1.1.17,
+core 1.1.11, SackResourcePack 1.1.10 y PlaceholderAPI 2.12.3, sobre la configuración que dejó la 0.5 (se actualizó sola al
+arrancar). `scripts/qa06.js`, hasta cinco bots a la vez en 26.1.2: 29 de 29.
+
+| Qué | Cómo | Resultado |
+|---|---|---|
+| Comandos | Un jugador sin permisos, los siete | Cada uno abre su menú con su fondo; la consola recibe texto |
+| No se saca nada | Nueve tipos de clic y un arrastre en cinco menús, con tierra en el inventario | Ni entra, ni sale, ni cae nada |
+| Fichas y recetas | Las 25 familias y las 34 armas | Todas abren, con textos completos y su receta |
+| Árbol | Nivel 7, seis puntos | Sube, respeta los requisitos y el máximo; reiniciar pide dos clics separados; un `reload` con él abierto no lo rompe |
+| Sin el paquete | `menus.pack: ""`, y un jugador que rechaza el paquete | Cofres normales, sin cuadros morados |
+| Ritmo | 12 s de clics con Prisa II, Fatiga II, un ítem con +50 % y el tope | 17 golpes sin nada; ×1,24, ×0,82, ×1,53 y ×2,06 |
+| Penetración del 50 % | Zombi con diamante; con Protección IV | De 1,33 a 3,99; de 0,48 a 1,44: lo que da la fórmula |
+| `defense` de Items | PvP contra un ítem con 4 | De 0,71 a 2,70: lo que da la fórmula |
+| Flechas | Arco largo a medio tensar contra diamante | De 1 a 3 |
+
+Salió un error, corregido: con un arco en la mano, `/rpgcombat inspect` y la portada decían que en ese mundo el combate
+es el vanilla.
+
+Sin regresiones: `qa03.js` 11 de 11 y `qa04.js` 12 de 12 con core y Magic; `qa05.js` 14 de 14, `qadefensa.js` 13 de 13 y
+`qamundo.js` 2 de 2 sin ellos. `qa1.js` da 15 de 16, como en la 0.5: el error de Extras en el registro.
+
+Menús con cliente (Minecraft 26.3, con permiso de Sack), el mismo día, en un Paper 26.3 con Lib, Combat 0.6.0 y
+SackResourcePack. Capturas en `E:/Dev/scratchpad/combat-qa-20261204/resultados/cliente06`. Los siete fondos cargan, cada
+botón cae en su placa y los textos se leen; el árbol sube y se reinicia, y la técnica sin nivel sale con candado. Un
+cambio: un nodo en rango 1 se veía igual que uno sin comprar (el juego no pinta el «1»), y ahora lo comprado va en verde.
+
+Balance, carga y seguridad (0.7), el 2026-12-23, con el jar de desarrollo de Combat en Paper 26.1.2. Guiones `qa10.js`,
+`qa10b.js`, `qawg.js`, `qaritmo.js` y `qacarga10.js`. Todo pasa.
+
+| Qué | Cómo | Resultado |
+|---|---|---|
+| Balance | Las armas de hierro con Filo V contra diamante, calculado con los YAML | Entre 3,6 y 5,1 de daño por segundo |
+| Chakram | Dos zombis en línea | Todos los golpes con el arma cargada: vanilla 5 a la ida y a la vuelta. Antes, 1,25 desde el segundo |
+| Stamina con Extras | Pelea larga, 4 s atacando y 3 parado | 0 golpes flojos de 45, y 1 de 46 en otra pasada. Antes, 33 de 50 |
+| Interrupciones | Daga contra espadón, 12 s | 8 golpes del espadón. Antes, 5 (libre da 11) |
+| Horda | Varios zombis pegando | 15 ataques en 12 s |
+| Salir y entrar | Técnica en recarga | Sigue en recarga. Antes se recargaba y llenaba la stamina propia |
+| `pvp.yml` y flechas | `damage: 0.1`, y PvP apagado | De 7 a 0,4, y 0. Antes no les afectaba |
+| WorldGuard | Combo, técnica, chakram y flecha, con `pvp` en deny y en allow; `damage-animals` | Con deny no hay daño, empujón, estados ni maestría |
+| Core y Ascension | `/rpgcombat inspect` | Humano ×1, enano ×0,95, gigante ×0,92, duelista ×1,1, y ×1,32 con Prisa II |
+| Maza en caída | Desde 4 y 10 bloques, con dos husks | Vanilla 21,66 y 42,88 al primero y 6 al segundo; quien acierta no se hace daño |
+| Arma que falta | Se quita a media preparación; se rompe en el primer golpe del área | No sale el golpe; los demás no reciben; después el puño pega normal |
+| Carga | 20 jugadores contra 200 zombis | 11,6, 10,1 y 13,8 ms por tick; con el combate vanilla, 8,2, 8,7 y 12,7 |
+
+En la carga hay un pico de 114 a 191 ms en el tick en que los 20 bots golpean a la vez, unos 120 golpes. Con un perfil del
+servidor, el 69 % de ese tiempo es el golpe vanilla con los listeners de los demás plugins (WorldGuard el que más). El
+31 % restante es de Combat, y un tercio de eso es dibujar el golpe al suelo. No se ha cambiado nada por esto.
+
+Sin regresiones: `qa03.js` 11 de 11, `qa04.js` 12 de 12 y `qa06.js` 29 de 29 con core, Magic y Ascension; `qa05.js` 14 de
+14, `qadefensa.js` 13 de 13 y `qamundo.js` 2 de 2 sin ellos.
+
+GrimAC 2.3.74 (0.7), el mismo día, con la configuración de fábrica y su registro detallado en la consola. Hicieron falta
+cero cambios en Combat.
+
+| Qué | Cómo | Resultado |
+|---|---|---|
+| Bots en 26.1.2 (`qagrim.js`) | Combos, clics sin parar, embestidas, técnicas, armas especiales (impulso de hasta 1,8), saltos y caídas, esquiva, guardia, chakram, arco, y recibir golpes que empujan, levantan y atraen | Nada que no salga también con el mundo en `disabled-worlds` |
+| Control | Un bot que esquiva sin aplicarse el empujón | GrimAC lo marca (`AntiKB`) |
+| Cliente real en 26.3 (`qagrimcliente.js`) | Lo mismo menos recibir golpes de jugadores; además, andar, correr y saltar en guardia | 0 avisos. La esquiva mueve unos 4 bloques, los impulsos suman de 1,4 a 2 y la guardia frena de 6,45 a 1,29 bloques en 1,5 s |
+| Control | El margen de alcance de GrimAC, falseado | Marca los seis golpes: sí estaba mirando |
+
 Trampas del banco, para la próxima vez:
 
+- mineflayer no manda el fin de tick y divide entre 8000 la velocidad que recibe: GrimAC lo marca hasta quieto. `cliente.js`
+  lo arregla para el bot que lo use. Lo que mandaba mal el bot no era de Combat.
+- `disabled-worlds` está en `config.yml`, no en `combat.yml`.
+- La guardia es de las familias a dos manos: con la espada larga no se levanta.
+- El cliente 26.3 acepta teclas enviadas a su ventana, pero no clics: esos van como entrada del sistema (`teclas.ps1`).
+- Los zombis arden de día y pierden 1 por segundo: para medir vida, husks.
+- `/rpgcombat reload` borra las recargas y lo que se debe devolver de stamina: los casos que recargan van solos.
+- El RCON puede cerrar con órdenes sin contestar: `lib.js` las repite desde el 2026-12-23.
+- Un arma con el daño al máximo cuenta como rota y no da sus atributos: para que le quede un uso, `damage:0.004`.
+
+- Recién arrancado, el servidor puede pararse unos segundos leyendo del montaje de Windows y dar fallos falsos: repetir en
+  caliente.
+- `qa05.js` y `qadefensa.js` van sin core: su «Selecciona tu Raza» tapa la mesa y su armadura cambia la vida que se quita.
+- Los fondos solo salen a quien aceptó el paquete y después de `/srp publish`. El paquete se ofrece antes de que el bot
+  aparezca: hay que escucharlo al crearlo (`L.bot(nombre, alCrear)`).
+- El core abre «Selecciona tu Raza» a los jugadores nuevos, encima de cualquier menú: `/rpg setrace` y `/rpg setclass`.
+- El core da críticos al azar de ×1,5 antes que Combat: para medir daño, repetir hasta que el vanilla sea el del arma.
+- Un jugador sin permisos que manda órdenes seguidas acaba expulsado: `spam-exclusions` en `spigot.yml`.
 - `team` lo cambia RPGRoll-Guilds: por RCON hay que escribir `minecraft:team`, y `join` acepta un solo nombre.
 - La sed y el estrés de Extras bajan con el bot conectado mucho rato y dan debilidad (−4 al vanilla).
 - El contenedor `combat-qa` usa los puertos 25695 y 25696: el 25685 lo tomó el banco de Dungeons.
@@ -281,8 +369,7 @@ Trampas del banco, para la próxima vez:
    arriba): agachado + F cambia de mano; la guardia rota baja sola; el parry con su sonido y partículas; la espera de
    24 h del reinicio del árbol vista desde el juego.
 1. 26.3 con bots (mineflayer no entra en 26.3): lo de arriba se probó en 26.3 solo con el cliente.
-2. GrimAC y otros anticheat.
-3. Región protegida (WorldGuard), maza cayendo y que el arma se rompa en plena preparación.
+2. Otros anticheat (Vulcan, Matrix…). Recibir el golpe de otro jugador con GrimAC y un cliente real: solo con bots.
 
 ## Antes de vender
 

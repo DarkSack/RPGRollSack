@@ -1,5 +1,9 @@
 package com.sack.rpgroll.crates;
 
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
+import com.sack.rpgroll.licensing.LibVersion;
+import com.sack.rpgroll.crates.gui.CrateMenus;
+import com.sack.rpgroll.crates.gui.MenuPrompts;
 import com.sack.rpgroll.crates.lucky.LuckyCommand;
 import com.sack.rpgroll.crates.lucky.LuckyExecutor;
 import com.sack.rpgroll.crates.lucky.LuckyItems;
@@ -51,6 +55,7 @@ public class CratesPlugin extends JavaPlugin {
     private LuckyExecutor luckyExecutor;
     private TreasureManager treasureManager;
     private TreasureListener treasureListener;
+    private boolean menusServed; // SackResourcePack tiene los fondos del jar
 
     @Override
     public void onEnable() {
@@ -60,6 +65,10 @@ public class CratesPlugin extends JavaPlugin {
             return;
         }
 
+        if (!LibVersion.atLeast(this, "1.1.16")) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         saveDefaultConfig();
 
@@ -68,8 +77,12 @@ public class CratesPlugin extends JavaPlugin {
 
         langManager = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         langManager.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.crates.gui.CrateMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+
+        menusServed = ModuleAssetSync.registerEmbeddedPack(this);
+        if (menusServed) {
+            getLogger().info("✔ Menús registrados en SackResourcePack (aplica con /srp publish).");
+        }
+        registerMenus();
 
         crateManager = new CrateManager(this);
         crateManager.initialize();
@@ -90,7 +103,7 @@ public class CratesPlugin extends JavaPlugin {
                         langManager),
                 this);
 
-        ChatPromptManager chatPromptManager = new ChatPromptManager(this, langManager);
+        ChatPromptManager chatPromptManager = new MenuPrompts(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
 
         var crateAdminCommand = new CrateAdminCommand(this, crateManager, placedCrateManager, hologramsHook,
@@ -103,7 +116,8 @@ public class CratesPlugin extends JavaPlugin {
         enableLuckyBlocks(luckyItems);
         enableTreasures();
 
-        rebuildHolograms();
+        refreshHolograms();
+        crateManager.onSave(this::refreshHolograms);
 
         // /dar llave:<crate> y /dar lucky:<id> (comando de la Lib).
         com.sack.rpgroll.common.quick.Things.give(this, "llave", () -> crateManager.getAll().stream().map(c -> c.id()).toList(),
@@ -167,8 +181,13 @@ public class CratesPlugin extends JavaPlugin {
                 LuckyCommand.PERMISSION, new LuckyCommand(luckyManager, luckyItems, luckyListener, langManager));
     }
 
-    /** Recrea todos los hologramas al arrancar (DecentHolograms no los persiste entre reinicios). */
-    private void rebuildHolograms() {
+    /** Los fondos según {@code menus.pack}; /crate reload los vuelve a leer. */
+    public void registerMenus() {
+        CrateMenus.register(getConfig().getString("menus.pack"), menusServed);
+    }
+
+    /** Recrea todos los hologramas: al arrancar (DecentHolograms no los persiste), al recargar y al editar un crate. */
+    public void refreshHolograms() {
 
         for (var placed : placedCrateManager.getAll()) {
 

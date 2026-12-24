@@ -142,6 +142,42 @@ class BundledContentTest {
         assertEquals(List.of(), off);
     }
 
+    /** Daño por tick de lo que sigue, a un objetivo y por la espalda: el multiplicador sobre el daño del arma. */
+    private static double pace(List<AttackDef> attacks, double charge, int extraTicks) {
+        double damage = attacks.stream().mapToDouble(a -> a.damage() * a.hits() * a.backstab()).sum() * charge;
+        return damage / (extraTicks + attacks.stream()
+                .mapToInt(a -> a.windup() + (a.hits() - 1) * a.hitInterval() + a.recovery()).sum());
+    }
+
+    /**
+     * Cargar el pesado y usar la técnica tienen que merecer la pena: quien carga pierde como mucho un 30 % del daño por
+     * segundo del combo (a cambio rompe guardias) y la técnica, con su recarga, lo supera en un 20 %. Un escudo es para
+     * defender: a su técnica le basta con igualarlo. La del báculo, además, lanza un hechizo.
+     */
+    @Test
+    void chargingAndTechniquesAreWorthIt() throws Exception {
+        WeaponCatalog catalog = new WeaponCatalog();
+        catalog.load(families(), weapons(), w -> { });
+        List<String> off = new ArrayList<>();
+        for (Moveset m : Stream.concat(families().stream(), catalog.all().stream().map(w -> w.family())).toList()) {
+            if (m.light().isEmpty()) {
+                continue;
+            }
+            double combo = pace(m.light(), 1, 0);
+            AttackDef heavy = m.special().get(AttackKind.HEAVY);
+            double charged = pace(List.of(heavy), heavy.chargeAt(heavy.chargeTicks()), heavy.chargeTicks()) / combo;
+            if (heavy.chargeTicks() > 0 && (charged < 0.7 || charged > 1)) {
+                off.add(m.id() + ": el pesado cargado rinde " + charged);
+            }
+            AttackDef technique = m.special().get(AttackKind.TECHNIQUE);
+            double worth = pace(List.of(technique), 1, 0) / combo;
+            if (technique.spell() == null && worth < (m.id().endsWith("_shield") ? 1 : 1.2)) {
+                off.add(m.id() + ": la técnica rinde " + worth);
+            }
+        }
+        assertEquals(List.of(), off);
+    }
+
     /**
      * Bloquean las de dos manos y los escudos. Una de una mano con guardia se quedaría el clic derecho y no dejaría
      * comer ni poner antorchas con la otra mano. El clic derecho de los arcos tensa y el del báculo es de Magic.
@@ -211,7 +247,8 @@ class BundledContentTest {
             } while (models.find());
         }
         try (Stream<Path> items = Files.list(pack.resolve("items"))) {
-            assertEquals(own, items.map(p -> p.getFileName().toString()).collect(Collectors.toCollection(TreeSet::new)));
+            assertEquals(own, items.filter(Files::isRegularFile).map(p -> p.getFileName().toString())
+                    .collect(Collectors.toCollection(TreeSet::new)));
         }
     }
 

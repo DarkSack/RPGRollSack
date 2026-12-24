@@ -41,6 +41,10 @@ public final class Mind {
     long shootUntil;
     int side = 1;
     long sideSince;
+    /** En {@link AiProfile.Style#ORBIT}: desde cuándo da vueltas y hasta cuándo dura la entrada. */
+    long orbitSince;
+    long pressUntil;
+    long nextDodge;
     long fleeUntil;
     int fled;
     long blockedSince;

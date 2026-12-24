@@ -1,0 +1,29 @@
+# Golpe sagrado: castiga a los no muertos y los deja brillando.
+id: holy_strike
+display-name: "&fGolpe sagrado"
+rarity: RARE
+max-level: 5
+
+description:
+  - "&7+{level * 1.5} de daño a los no muertos"
+
+categories:
+  - WEAPON
+
+trigger:
+  - PLAYER_ATTACK
+
+conditions:
+  - "target.undead == true"
+
+effects:
+  - type: DAMAGE_BONUS
+    amount: "{level} * 1.5"
+  - type: POTION
+    potion: "GLOWING"
+    duration: "100"
+    amplifier: "0"
+    apply-to: "target"
+  - type: PARTICLE
+    particle: "END_ROD"
+    count: 8

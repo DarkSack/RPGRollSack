@@ -3,7 +3,11 @@
 id: veinminer
 display-name: "&bMinero de vetas"
 rarity: RARE
-max-level: 3
+max-level: 5
+
+description:
+  - "&7Rompe la veta entera"
+  - "&7(hasta {max} bloques)"
 
 categories:
   - PICKAXE
@@ -24,6 +28,10 @@ levels:
     max: 24
   3:
     max: 48
+  4:
+    max: 72
+  5:
+    max: 100
 
 effects:
   - type: VEIN_MINE

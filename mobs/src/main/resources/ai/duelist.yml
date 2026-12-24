@@ -1,0 +1,23 @@
+# Jefe duelista: gira a tu alrededor, aparta las flechas y entra a pegar. Cada número está explicado en brute.yml.
+id: duelist
+style: ORBIT
+senses:
+  fov: 360
+  hearing: 24
+  memory: 20s
+target:
+  damage: 1.5
+  healing: 0.5
+  stick: 6s
+move:
+  speed: 1.05
+  circle: 4
+  rest: 2s
+  patience: 2.5s
+  dodge: 6s
+group:
+  alert: 0
+stuck:
+  leap: 0
+  cover: false
+avoid-blasts: false

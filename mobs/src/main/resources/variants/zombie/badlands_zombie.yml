@@ -2,6 +2,7 @@ id: badlands_zombie
 entity: ZOMBIE
 family: zombie
 display-name: "&6Zombi de terracota"
+ai-profile: pack
 conditions:
   biomes: ["minecraft:badlands", "minecraft:eroded_badlands", "minecraft:wooded_badlands"]
   nearby-blocks: [RED_SAND, TERRACOTTA, ORANGE_TERRACOTTA, COARSE_DIRT, GRASS_BLOCK]  # el bioma vale también bajo tierra: ahí no pega

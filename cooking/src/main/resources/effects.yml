@@ -1,0 +1,54 @@
+# Lo que da un plato durante un rato. Un plato lo pide con «effect: <id>» en foods/.
+# Hay uno de comida y uno de bebida a la vez: el nuevo quita al anterior de su grupo. La variedad los alarga (nutrition.yml).
+#
+#   seconds: 45                          duración, hasta 3600
+#   attributes: {movement_speed: 0.06}   mining_speed, attack_speed, attack_damage o movement_speed, de -0.5 a 0.5 (0.06 = 6 %)
+#   potions: {fire_resistance: 1}        efecto de Minecraft y su nivel
+#   exhaustion: 0.95                     por cuánto se multiplica el cansancio, que es lo que gasta el hambre
+#   freeze-proof: true                   no se congela en la nieve polvo
+#   stamina: 20                          con RPGRoll-Extras, la que da al tomarlo
+#   rpgeffects: <id>                     con RPGRoll-Effects, un efecto suyo que se aplica además
+
+morning:
+  name: {es: "Buen comienzo", en: "Good Start", pt_BR: "Bom Começo"}
+  about: {es: "Minas un 8 % más rápido", en: "Mine 8% faster", pt_BR: "Minera 8% mais rápido"}
+  seconds: 240
+  attributes: {mining_speed: 0.08}
+homely:
+  name: {es: "Calor de hogar", en: "Homely Warmth", pt_BR: "Calor do Lar"}
+  about: {es: "No te congelas y te cansas un 5 % menos", en: "No freezing and 5% less exhaustion", pt_BR: "Não congela e cansa 5% menos"}
+  seconds: 360
+  exhaustion: 0.95
+  freeze-proof: true
+brawny:
+  name: {es: "Brío", en: "Vigor", pt_BR: "Vigor"}
+  about: {es: "Pegas un 5 % más fuerte", en: "Hit 5% harder", pt_BR: "Bate 5% mais forte"}
+  seconds: 240
+  attributes: {attack_damage: 0.05}
+spicy:
+  name: {es: "Picante", en: "Spicy", pt_BR: "Picante"}
+  about: {es: "El fuego no te quema", en: "Fire does not burn you", pt_BR: "O fogo não queima você"}
+  seconds: 45
+  potions: {fire_resistance: 1}
+tide:
+  name: {es: "Marea", en: "Tide", pt_BR: "Maré"}
+  about: {es: "Respiras bajo el agua", en: "Breathe underwater", pt_BR: "Respira debaixo d'água"}
+  seconds: 90
+  potions: {water_breathing: 1}
+sweet:
+  name: {es: "Dulzor", en: "Sweetness", pt_BR: "Doçura"}
+  about: {es: "Andas un 6 % más rápido", en: "Walk 6% faster", pt_BR: "Anda 6% mais rápido"}
+  seconds: 120
+  attributes: {movement_speed: 0.06}
+refreshed:
+  name: {es: "Refrescado", en: "Refreshed", pt_BR: "Refrescado"}
+  about: {es: "Te cansas un 10 % menos", en: "10% less exhaustion", pt_BR: "Cansa 10% menos"}
+  seconds: 180
+  exhaustion: 0.9
+  stamina: 20
+cozy:
+  name: {es: "Reconfortado", en: "Cozy", pt_BR: "Reconfortado"}
+  about: {es: "No te congelas y andas un 4 % más rápido", en: "No freezing and walk 4% faster", pt_BR: "Não congela e anda 4% mais rápido"}
+  seconds: 240
+  attributes: {movement_speed: 0.04}
+  freeze-proof: true

@@ -33,6 +33,11 @@ public final class Brain {
     /** Un tirador retrocede y dispara a ratos, sin mezclarlo. */
     private static final long BACK_FOR = 2500;
     private static final long SHOOT_FOR = 3000;
+    /** Pegado a quien le apunta no salta: ya está encima. */
+    private static final double DODGE_FROM = 4;
+    /** Cuánto avanza en su círculo con cada decisión, y hasta dónde se le deja alejarse de él. */
+    private static final double ORBIT_STEP = 35;
+    private static final double ORBIT_SLACK = 4;
     private static final int[] FAN = {0, 45, -45, 90, -90};
 
     private Brain() {
@@ -83,7 +88,7 @@ public final class Brain {
         AiProfile.Senses senses = profile.senses();
         long memory = Math.max(GRACE, senses.memoryMillis());
         mind.known.entrySet().removeIf(entry -> now.candidate(entry.getKey()) == null
-                || !now.arena() && time - entry.getValue().when() > memory);
+                || !now.aware() && time - entry.getValue().when() > memory);
         mind.glimpsed.keySet().removeIf(id -> now.candidate(id) == null);
         if (mind.target != null && !mind.known.containsKey(mind.target)) {
             mind.target = null;
@@ -95,7 +100,7 @@ public final class Brain {
                 continue;
             }
             Sighting before = mind.known.get(id);
-            if (now.arena() || sees(profile, mind, now, player, before != null, time)) {
+            if (now.aware() || sees(profile, mind, now, player, before != null, time)) {
                 mind.known.put(id, new Sighting(player.at(), time, true));
             } else if (before != null && before.seen() && time - before.when() < GRACE) {
                 // Lo acaba de perder: sabe hacia dónde iba, pero la cuenta para olvidarlo sigue.
@@ -140,7 +145,8 @@ public final class Brain {
             }
             double score = profile.target().distance() * (1 - now.self().distance(player.at()) / Math.max(1, now.sight()))
                     + profile.target().damage() * (total <= 0 ? 0 : mind.threat(player.id(), time) / total)
-                    + profile.target().weak() * (1 - player.health());
+                    + profile.target().weak() * (1 - player.health())
+                    + (player.eating() ? profile.target().healing() : 0);
             if (player.id().equals(mind.target)) {
                 score += time - mind.targetSince < profile.target().stickMillis() ? 1000 : 0.25;
             }
@@ -153,6 +159,7 @@ public final class Brain {
         if (id != null && !id.equals(mind.target)) {
             mind.targetSince = time;
             mind.flankSince = 0;
+            mind.orbitSince = 0;
             if (!id.equals(mind.last)) {
                 // Al mismo no: al pie de su torre lo pierde y lo vuelve a ver sin parar.
                 mind.blockedSince = 0;
@@ -194,7 +201,7 @@ public final class Brain {
 
     private static Decision returning(AiProfile profile, Mind mind, Situation now, long time) {
 
-        if (profile.homeRadius() <= 0 || now.arena()) {
+        if (profile.homeRadius() <= 0 || now.aware()) {
             return null;
         }
         double away = now.self().flat(mind.home);
@@ -329,6 +336,14 @@ public final class Brain {
         double distance = self.distance(target.at());
         boolean watched = target.at().faces(target.yaw(), self, FRONT);
 
+        if (move.dodgeMillis() > 0 && target.aiming() && watched && distance > DODGE_FROM && time >= mind.nextDodge) {
+            mind.nextDodge = time + move.dodgeMillis();
+            mind.side = -mind.side;
+            mind.mode(Mode.AVOID, time);
+            double across = self.angleTo(target.at()) + 90;
+            return Decision.dodge(target.id(), List.of(self.polar(across, 2.5 * mind.side), self.polar(across, -2.5 * mind.side)));
+        }
+
         if (profile.style() == Style.KEEP) {
             boolean backing = mind.mode() == Mode.RETREAT;
             long since = time - mind.modeSince;
@@ -356,6 +371,9 @@ public final class Brain {
         if (profile.style() == Style.FLANK && time - mind.landedAt < move.restMillis()) {
             mind.flankSince = 0;
             return retreat(mind, self, target, move, 5, time);
+        }
+        if (profile.style() == Style.ORBIT) {
+            return open ? attack(mind, target, time) : orbit(mind, now, target, move, distance, time);
         }
         if (!open && !mind.turn.attacks() && distance < move.circle() + 8) {
             mind.mode(Mode.CIRCLE, time);
@@ -386,6 +404,35 @@ public final class Brain {
             return Decision.move(target.id(), List.of(ahead.polar(across, 2.5 * mind.side), ahead), move.speed());
         }
         return attack(mind, target, time);
+    }
+
+    /** Alrededor, siempre hacia el mismo lado mientras pueda, y cada {@code patience} entra a pegar. */
+    private static Decision orbit(Mind mind, Situation now, Candidate target, AiProfile.Move move, double distance,
+            long time) {
+
+        if (time < mind.pressUntil) {
+            return attack(mind, target, time);
+        }
+        if (distance > move.circle() + ORBIT_SLACK) {
+            mind.orbitSince = 0;
+            return attack(mind, target, time);
+        }
+        if (mind.orbitSince == 0) {
+            mind.orbitSince = time;
+        }
+        if (time - mind.orbitSince >= move.patienceMillis()) {
+            mind.orbitSince = 0;
+            mind.pressUntil = time + move.restMillis();
+            return attack(mind, target, time);
+        }
+        if (!now.moving() && time - mind.sideSince >= 1000) {
+            mind.side = -mind.side;
+            mind.sideSince = time;
+        }
+        mind.mode(Mode.CIRCLE, time);
+        double from = target.at().angleTo(now.self());
+        return Decision.move(target.id(), List.of(target.at().polar(from + ORBIT_STEP * mind.side, move.circle()),
+                target.at().polar(from - ORBIT_STEP * mind.side, move.circle())), move.speed());
     }
 
     private static boolean flanks(AiProfile profile, Candidate target, double distance) {

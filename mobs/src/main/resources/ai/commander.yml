@@ -1,0 +1,22 @@
+# Jefe que manda a los suyos: se queda detrás de ellos y entra poco. Cada número está explicado en brute.yml.
+id: commander
+style: ORBIT
+senses:
+  fov: 360
+  hearing: 24
+  memory: 20s
+target:
+  damage: 1
+  weak: 0.5
+  healing: 0.5
+  stick: 6s
+move:
+  circle: 9
+  rest: 3s
+  patience: 8s
+group:
+  alert: 0
+stuck:
+  leap: 0
+  cover: false
+avoid-blasts: false

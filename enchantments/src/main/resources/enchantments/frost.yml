@@ -1,7 +1,12 @@
+# Escarcha: con poca vida, congela y frena a quien te golpea.
 id: frost
 display-name: "&bFrost"
 rarity: RARE
-max-level: 3
+max-level: 5
+
+description:
+  - "&7Con menos de 10 de vida: frena al"
+  - "&7atacante durante {1 + level * 2} s"
 
 categories:
   - ARMOR
@@ -10,25 +15,14 @@ trigger:
   - ENTITY_DAMAGE
 
 conditions:
-  - player.health < 10
-
-levels:
-  1:
-    duration: 60
-    amplifier: 0
-  2:
-    duration: 100
-    amplifier: 1
-  3:
-    duration: 140
-    amplifier: 2
+  - "player.health < 10"
 
 effects:
   - type: POTION
-    potion: SLOWNESS
-    apply-to: target
-    duration: "{duration}"
-    amplifier: "{amplifier}"
+    potion: "SLOWNESS"
+    duration: "(1 + {level} * 2) * 20"
+    amplifier: "min(3, {level} - 1)"
+    apply-to: "target"
   - type: PARTICLE
-    particle: SNOWFLAKE
+    particle: "SNOWFLAKE"
     count: 10

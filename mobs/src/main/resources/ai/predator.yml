@@ -1,0 +1,20 @@
+# Jefe cazador: a por el más herido o el que se está curando. Cada número está explicado en brute.yml.
+id: predator
+style: CHARGE
+senses:
+  fov: 360
+  hearing: 24
+  memory: 20s
+target:
+  damage: 0.5
+  weak: 2
+  healing: 1
+  stick: 4s
+move:
+  zigzag: false
+group:
+  alert: 0
+stuck:
+  leap: 0
+  cover: false
+avoid-blasts: false

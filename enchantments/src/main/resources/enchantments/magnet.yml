@@ -1,7 +1,12 @@
+# Imán: recoge lo que hay alrededor al romper un bloque. No coge lo que otro jugador
+# acaba de tirar ni lo reservado.
 id: magnet
 display-name: "&6Magnet"
 rarity: UNCOMMON
-max-level: 1
+max-level: 3
+
+description:
+  - "&7Recoge los ítems a {4 + level * 2} bloques"
 
 categories:
   - TOOLS
@@ -11,4 +16,4 @@ trigger:
 
 effects:
   - type: PICKUP_ITEMS
-    radius: 6
+    radius: "4 + {level} * 2"

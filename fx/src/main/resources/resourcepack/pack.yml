@@ -1,0 +1,8 @@
+# Fondos de los menús de RPGRoll-FX, generados con tools/fx/menus.py.
+id: rpgroll-fx
+name: rpgroll-fx
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_fx
+priority: 25
+description: 'Menús de RPGRoll-FX'

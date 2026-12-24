@@ -30,6 +30,7 @@ weaknesses:
     extra-damage-percent: 25
 
 ai:
+  profile: juggernaut
   goals: [ATTACK_PLAYERS]
   aggro-range: 34
   flee-health-percent: 0
@@ -43,11 +44,12 @@ attacks:
       weight: 12
       cooldown: 7s
       range: 0-22
-      when: {far: 2, still: 2, healing: 2, unreachable: 0}
+      when: {far: 2, still: 2, healing: 2, unreachable: 0, kiting: 1.5}
       then: stomp
       shape: LINE
       size: 22
       width: 2.4
+      lead: 0.7
       warn: 1.1s
       particle: SOUL_FIRE_FLAME   # azul: los copos no se ven sobre la nieve
       sound: block.beacon.power_select
@@ -92,11 +94,12 @@ attacks:
       weight: 10
       cooldown: 9s
       range: 0-24
-      when: {unreachable: 4, crowd: 1.5}
+      when: {unreachable: 4, crowd: 1.5, kiting: 1.5}
       shape: MARKS
       size: 2.2
       max-marks: 8
       scatter: 4
+      lead: 0.5
       warn: 1.5s
       particle: SOUL_FIRE_FLAME
       sound: block.amethyst_block.resonate
@@ -126,11 +129,12 @@ attacks:
       weight: 0
       cooldown: 10s
       range: 0-24
-      when: {unreachable: 4, crowd: 1.5}
+      when: {unreachable: 4, crowd: 1.5, kiting: 1.5}
       shape: MARKS
       size: 2.2
       max-marks: 8
       scatter: 12
+      lead: 0.5
       warn: 1.5s
       particle: SOUL_FIRE_FLAME
       sound: block.amethyst_block.resonate

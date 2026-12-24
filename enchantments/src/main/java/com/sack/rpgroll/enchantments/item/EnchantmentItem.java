@@ -5,14 +5,16 @@ import com.sack.rpgroll.util.ComponentUtils;
 import com.sack.rpgroll.enchantments.core.CustomEnchantment;
 import com.sack.rpgroll.enchantments.core.EnchantCategory;
 import com.sack.rpgroll.enchantments.core.EnchantmentManager;
+import com.sack.rpgroll.enchantments.util.Descriptions;
 import com.sack.rpgroll.enchantments.util.RomanNumerals;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.text.format.TextDecoration;
 
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
@@ -40,6 +42,7 @@ public class EnchantmentItem {
     private final EnchantmentManager manager;
     private final NamespacedKey dataKey;
     private final NamespacedKey loreCountKey;
+    private final NamespacedKey hiddenKey;
     private final NamespacedKey bookIdKey;
     private final NamespacedKey bookLevelKey;
 
@@ -47,6 +50,7 @@ public class EnchantmentItem {
         this.manager = manager;
         this.dataKey = new NamespacedKey(plugin, "custom-enchantments");
         this.loreCountKey = new NamespacedKey(plugin, "custom-enchantments-lore-count");
+        this.hiddenKey = new NamespacedKey(plugin, "vanilla-lines");
         this.bookIdKey = new NamespacedKey(plugin, "custom-enchant-book-id");
         this.bookLevelKey = new NamespacedKey(plugin, "custom-enchant-book-level");
     }
@@ -62,10 +66,12 @@ public class EnchantmentItem {
         ItemMeta meta = book.getItemMeta();
 
         meta.displayName(ComponentUtils.parse(enchantment.displayName())
-                .append(net.kyori.adventure.text.Component.text(" " + RomanNumerals.of(level), NamedTextColor.GRAY)));
+                .append(net.kyori.adventure.text.Component.text(" " + RomanNumerals.of(level), NamedTextColor.GRAY)).decoration(TextDecoration.ITALIC, false));
 
         meta.getPersistentDataContainer().set(bookIdKey, PersistentDataType.STRING, enchantment.id());
         meta.getPersistentDataContainer().set(bookLevelKey, PersistentDataType.INTEGER, level);
+
+        meta.lore(Descriptions.of(enchantment, level));
 
         book.setItemMeta(meta);
         return book;
@@ -145,11 +151,12 @@ public class EnchantmentItem {
 
         Map<String, Integer> result = new LinkedHashMap<>();
 
-        if (item == null || !item.hasItemMeta()) {
+        if (item == null || item.getType().isAir()) {
             return result;
         }
 
-        String raw = item.getItemMeta().getPersistentDataContainer().get(dataKey, PersistentDataType.STRING);
+        // La vista de solo lectura no copia el ítem entero: esto se consulta en cada golpe y cada paso.
+        String raw = item.getPersistentDataContainer().get(dataKey, PersistentDataType.STRING);
 
         if (raw == null || raw.isBlank()) {
             return result;
@@ -261,6 +268,47 @@ public class EnchantmentItem {
         item.setItemMeta(meta);
     }
 
+    /** Hasta aquí sabe escribir el cliente el nivel de un encantamiento vanilla; por encima sale "enchantment.level.11". */
+    private static final int CLIENT_NUMERALS = 10;
+
+    /**
+     * Tras cambiar los encantamientos vanilla de un ítem: si alguno pasa de X, sus líneas las escribe el
+     * plugin; si ya no pasa ninguno, vuelven las del juego. No toca los demás ítems.
+     */
+    public void refreshVanillaLines(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) {
+            return;
+        }
+        if (item.getPersistentDataContainer().has(hiddenKey, PersistentDataType.BYTE)
+                || beyondClient(item.getItemMeta())) {
+            redrawLore(item);
+        }
+    }
+
+    private static boolean beyondClient(ItemMeta meta) {
+        return meta.getEnchants().values().stream().anyMatch(level -> level > CLIENT_NUMERALS);
+    }
+
+    private List<Component> vanillaLines(ItemMeta meta) {
+
+        var pdc = meta.getPersistentDataContainer();
+        List<Component> lines = new ArrayList<>();
+
+        if (beyondClient(meta)) {
+            meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+            pdc.set(hiddenKey, PersistentDataType.BYTE, (byte) 1);
+            meta.getEnchants().forEach((enchantment, level) -> lines.add(enchantment.description()
+                    .append(Component.text(" " + RomanNumerals.of(level)))
+                    .color(enchantment.isCursed() ? NamedTextColor.RED : NamedTextColor.GRAY)
+                    .decoration(TextDecoration.ITALIC, false)));
+        } else if (pdc.has(hiddenKey, PersistentDataType.BYTE)) {
+            meta.removeItemFlags(ItemFlag.HIDE_ENCHANTS);
+            pdc.remove(hiddenKey);
+        }
+
+        return lines;
+    }
+
     private java.util.function.Function<ItemMeta, List<Component>> extraLore = meta -> List.of();
 
     /** Líneas que van tras los encantamientos (las infusiones del Infusor). */
@@ -297,7 +345,7 @@ public class EnchantmentItem {
             lore.remove(0);
         }
 
-        List<Component> block = new ArrayList<>();
+        List<Component> block = new ArrayList<>(vanillaLines(meta));
 
         for (var entry : enchantments.entrySet()) {
 
@@ -306,7 +354,8 @@ public class EnchantmentItem {
                     .orElse(entry.getKey());
 
             block.add(ComponentUtils.parse(displayName)
-                    .append(Component.text(" " + RomanNumerals.of(entry.getValue()), NamedTextColor.GRAY)));
+                    .append(Component.text(" " + RomanNumerals.of(entry.getValue()), NamedTextColor.GRAY))
+                    .decoration(TextDecoration.ITALIC, false));
         }
         block.addAll(extraLore.apply(meta));
 

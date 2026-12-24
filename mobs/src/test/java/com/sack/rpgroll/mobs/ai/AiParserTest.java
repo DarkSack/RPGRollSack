@@ -68,7 +68,8 @@ class AiParserTest {
                 .map(file -> new AiParser().parse(YamlConfiguration.loadConfiguration(file))).peek(profile ->
                         assertEquals(List.of(), profile.warnings(), profile.id())).map(AiProfile::id)
                 .collect(Collectors.toSet());
-        assertEquals(Set.of("brute", "archer", "pack", "assassin", "coward", "stalker", "boss"), ids);
+        assertEquals(Set.of("brute", "archer", "pack", "assassin", "coward", "stalker", "boss", "duelist", "warlord",
+                "commander", "skirmisher", "juggernaut", "predator", "beast", "berserk", "bodyguard", "flyer", "slime"), ids);
         rules().types().values().forEach(profile -> assertTrue(ids.contains(profile), profile));
     }
 
@@ -85,11 +86,21 @@ class AiParserTest {
     @Test
     void typesWithTheirOwnMindStayOut() {
         for (EntityType type : List.of(EntityType.PIGLIN, EntityType.PIGLIN_BRUTE, EntityType.HOGLIN, EntityType.ZOGLIN,
-                EntityType.WARDEN, EntityType.BREEZE, EntityType.SLIME, EntityType.MAGMA_CUBE, EntityType.PHANTOM,
-                EntityType.GHAST, EntityType.VEX, EntityType.SHULKER, EntityType.ENDER_DRAGON)) {
+                EntityType.WARDEN, EntityType.BREEZE, EntityType.SHULKER, EntityType.ENDER_DRAGON)) {
             assertEquals(Optional.empty(), rules().profile(type, Origin.OWN), type.name());
             assertFalse(AiRules.steerable(type), type.name());
         }
+    }
+
+    @Test
+    void howFarEachTypeCanBeLed() {
+        assertEquals(AiRules.Control.FULL, AiRules.control(EntityType.ZOMBIE, false));
+        assertEquals(AiRules.Control.AIM, AiRules.control(EntityType.SLIME, false));
+        assertEquals(AiRules.Control.AIM, AiRules.control(EntityType.BLAZE, true));
+        assertEquals(AiRules.Control.WALK, AiRules.control(EntityType.PIGLIN_BRUTE, true));
+        assertEquals(AiRules.Control.NONE, AiRules.control(EntityType.PIGLIN_BRUTE, false));
+        assertEquals(AiRules.Control.NONE, AiRules.control(EntityType.WARDEN, true));
+        assertEquals(Optional.of("flyer"), rules().profile(EntityType.GHAST, Origin.PLUGIN));
     }
 
     @Test

@@ -7,6 +7,7 @@ import com.sack.rpgroll.license.identity.LicenseIdentity;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.common.resource.DirectoryCreator;
 import com.sack.rpgroll.common.resource.ResourceCopier;
+import com.sack.rpgroll.common.stat.Stats;
 import com.sack.rpgroll.items.command.ItemAdminCommand;
 import com.sack.rpgroll.items.command.ItemCommand;
 import com.sack.rpgroll.items.condition.ItemConditionEvaluator;
@@ -134,6 +135,9 @@ public class ItemsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(accessories, this);
         statEngine = new ItemStatEngine(this, itemManager, itemFactory, instanceService, socketService,
                 accessories);
+        // Solo los que aplica otro módulo: el maná y compañía de un ítem los sumaría el core por primera vez.
+        Stats.register(this, (player, stat) -> stat.equals(Stats.ATTACK_SPEED) || stat.equals(Stats.ARMOR_PENETRATION)
+                ? statEngine.getStat(player, stat) : 0);
 
         customRecipeRegistry = new CustomRecipeRegistry();
         new RecipeRegistrar(this, itemFactory).registerAll(itemManager);

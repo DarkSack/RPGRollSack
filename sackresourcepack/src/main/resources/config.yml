@@ -64,6 +64,13 @@ s3:
   # false = https://bucket.endpoint/key (estilo "virtual-hosted", el de AWS por defecto)
   path-style: false
 
+# Menús dibujados (/srp gui).
+# auto = los fondos que trae el jar, para quien tenga cargado el paquete (los demás ven menús de cofre normales).
+# "" = menús de cofre normales. Otro valor = el prefijo de otro paquete (por ejemplo "miserver:menus").
+# Tras cambiarlo, /srp reload.
+menus:
+  pack: auto
+
 distribution:
   required: false
   prompt-message: "&6Este servidor usa un resource pack personalizado."

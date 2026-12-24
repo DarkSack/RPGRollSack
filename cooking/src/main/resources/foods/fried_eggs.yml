@@ -2,6 +2,7 @@ fried_eggs:
   name: {es: "Huevos fritos", en: "Fried Eggs", pt_BR: "Ovos Fritos"}
   fallback: EGG
   vessel: "rpgcooking:plate"
+  effect: morning
   recipe:
     station: pan
     ingredients:

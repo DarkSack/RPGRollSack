@@ -77,9 +77,21 @@ public final class InputListener implements Listener {
         engine.shoot(event);
     }
 
+    /** En LOWEST y antes que la guardia, que tiene que ver el daño que llega de verdad. */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onArrowInPvp(EntityDamageByEntityEvent event) {
+        engine.arrowInPvp(event);
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onArrow(EntityDamageByEntityEvent event) {
         engine.arrowHit(event);
+    }
+
+    /** El último antes de los que solo miran: con el daño que hayan dejado los demás módulos. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPierce(EntityDamageByEntityEvent event) {
+        engine.pierce(event);
     }
 
     /** F: la técnica del arma. Agachado + F cambia de mano como siempre (para las armas dobles). */

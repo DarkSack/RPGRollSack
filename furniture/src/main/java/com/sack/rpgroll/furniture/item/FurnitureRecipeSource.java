@@ -7,6 +7,7 @@ import com.sack.rpgroll.common.recipe.RecipeStation;
 import com.sack.rpgroll.furniture.core.CarpenterRecipe;
 import com.sack.rpgroll.furniture.core.FurnitureDefinition;
 import com.sack.rpgroll.furniture.core.FurnitureManager;
+import com.sack.rpgroll.furniture.gui.Stations;
 
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -56,10 +57,8 @@ public final class FurnitureRecipeSource implements RecipeSource {
 
     private RecipeEntry entry(FurnitureDefinition def, String variant, CarpenterRecipe recipe) {
 
-        String stationKey = "station." + recipe.station();
-        String stationName = lang.raw(stationKey);
         RecipeStation station = new RecipeStation("rpgroll-furniture:" + recipe.station(),
-                stationName.equals(stationKey) ? recipe.station() : stationName, ItemStack.of(icon(recipe.station())));
+                Stations.name(lang, recipe.station()), ItemStack.of(icon(recipe.station())));
 
         RecipeEntry.Builder builder = RecipeEntry.builder(def.id() + (variant == null ? "" : "/" + variant), station);
         for (Map.Entry<Material, Integer> material : recipe.materials().entrySet()) {

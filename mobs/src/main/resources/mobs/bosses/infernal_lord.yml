@@ -30,6 +30,7 @@ weaknesses:
     extra-damage-percent: 25
 
 ai:
+  profile: warlord
   goals: [ATTACK_PLAYERS]
   aggro-range: 36
   flee-health-percent: 0
@@ -48,6 +49,7 @@ attacks:
       shape: LINE
       size: 18
       width: 2.4
+      lead: 0.6
       warn: 1.3s
       particle: FLAME
       sound: entity.blaze.ambient
@@ -67,6 +69,7 @@ attacks:
       size: 2.2
       max-marks: 8
       scatter: 6
+      lead: 0.4
       warn: 1.6s
       particle: FLAME
       sound: item.firecharge.use
@@ -98,7 +101,7 @@ attacks:
       weight: 10
       cooldown: 10s
       range: 0-16
-      when: {far: 2.5, close: 0.6, healing: 2, unreachable: 2}
+      when: {far: 2.5, close: 0.6, healing: 2, unreachable: 2, kiting: 2}
       then: shockwave
       shape: CIRCLE
       at: TARGET
@@ -124,6 +127,7 @@ attacks:
       size: 2.2
       max-marks: 8
       scatter: 14
+      lead: 0.4
       warn: 1.6s
       particle: FLAME
       sound: item.firecharge.use

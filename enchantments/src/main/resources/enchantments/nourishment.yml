@@ -1,0 +1,19 @@
+# Sustento: lo que comes alimenta más.
+id: nourishment
+display-name: "&6Sustento"
+rarity: RARE
+max-level: 3
+
+description:
+  - "&7Al comer: +{level} de comida y saturación"
+
+categories:
+  - HELMET
+
+trigger:
+  - CONSUME
+
+effects:
+  - type: FEED
+    amount: "{level}"
+    saturation: "{level}"

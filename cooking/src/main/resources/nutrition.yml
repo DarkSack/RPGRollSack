@@ -1,0 +1,115 @@
+# Nutrición. Cinco barras de 0 a 100: protein, carbs, fat, fruit y vegetable. La hidratación (hydration) es la sed de
+# RPGRoll-Extras; sin él, es una sexta barra. /rpgcooking reload lo vuelve a leer y /rpgcooking validate dice lo que está mal.
+
+# Con cuánto empieza cada barra.
+start: 30
+# Lo que baja cada barra por punto de comida gastado. Quieto o desconectado no baja.
+loss: 0.5
+# Lo que da un plato por punto de hambre y de saturación, repartido entre sus barras según lo crudo que lleva.
+gain: 3
+# Lo que da por punto de hambre la comida de Minecraft, la de «foods».
+vanilla-gain: 2
+# Hidratación de una bebida que no dice la suya.
+drink: 30
+
+# Todas las barras por encima de: equilibrada o excelente. Alguna por debajo de low: baja.
+levels: {low: 15, balanced: 40, excellent: 75}
+
+bonus:
+  # Equilibrada: por cuánto se multiplica la vida que recuperas al estar saciado, y el cansancio.
+  regeneration: 1.15
+  hunger: 0.9
+  # Excelente: lo que suma al minado y al ataque (0.05 = 5 %).
+  speed: 0.05
+# Si una dieta baja resta lo mismo que suma la excelente.
+penalties: false
+
+# Platos distintos entre los últimos 20: cada escalón alarga los efectos. Repetir no resta.
+variety: {streak: [8, 12, 16], duration: 0.1}
+# Platos probados que dan medio corazón cada vez.
+collection: {hearts: [10, 25, 45, 70]}
+
+# Reparto de cada materia prima. «milk» es una medida de leche. Lo que no está no alimenta.
+raw:
+  milk: {protein: 1, fat: 1}
+  "minecraft:chicken": {protein: 3, fat: 1}
+  "minecraft:beef": {protein: 3, fat: 1}
+  "minecraft:mutton": {protein: 3, fat: 1}
+  "minecraft:porkchop": {protein: 3, fat: 1}
+  "minecraft:rabbit": {protein: 3, fat: 1}
+  "minecraft:cod": {protein: 3, fat: 1}
+  "minecraft:salmon": {protein: 3, fat: 1}
+  "minecraft:egg": {protein: 2, fat: 1}
+  "minecraft:wheat": {carbs: 2}
+  "minecraft:potato": {carbs: 2}
+  "minecraft:sugar": {carbs: 1}
+  "minecraft:honey_bottle": {carbs: 1}
+  "minecraft:cocoa_beans": {fat: 1, carbs: 0.5}
+  "minecraft:apple": {fruit: 2}
+  "minecraft:sweet_berries": {fruit: 2}
+  "minecraft:glow_berries": {fruit: 2}
+  "minecraft:melon_slice": {fruit: 2}
+  "minecraft:carrot": {vegetable: 2}
+  "minecraft:beetroot": {vegetable: 2}
+  "minecraft:pumpkin": {vegetable: 2}
+  "minecraft:brown_mushroom": {vegetable: 2}
+  "minecraft:red_mushroom": {vegetable: 2}
+  "minecraft:ice": {}
+  "minecraft:bone": {}
+  "minecraft:calcite": {}
+  "minecraft:dried_kelp": {}
+  "rpgcooking:corn": {carbs: 2}
+  "rpgcooking:bean": {protein: 1, carbs: 1}
+  "rpgcooking:olive": {fat: 1}
+  "rpgcooking:strawberry": {fruit: 2}
+  "rpgcooking:lemon": {fruit: 2}
+  "rpgcooking:tomato": {vegetable: 2}
+  "rpgcooking:onion": {vegetable: 1}
+  "rpgcooking:garlic": {vegetable: 1}
+  "rpgcooking:chili": {vegetable: 1}
+  "rpgcooking:cilantro": {vegetable: 0.25}
+  "rpgcooking:basil": {vegetable: 0.25}
+  "rpgcooking:oregano": {vegetable: 0.25}
+  "rpgcooking:peppercorn": {vegetable: 0.25}
+  "rpgcooking:cinnamon_bark": {vegetable: 0.25}
+
+# Lo que se come sin cocinar aquí. hunger = los puntos que da en Minecraft; el resto, su reparto. La hidratación es la cifra
+# final, y solo cuenta sin Extras, que ya la suma.
+foods:
+  "minecraft:apple": {hunger: 4, fruit: 1}
+  "minecraft:golden_apple": {hunger: 4, fruit: 1}
+  "minecraft:enchanted_golden_apple": {hunger: 4, fruit: 1}
+  "minecraft:melon_slice": {hunger: 2, fruit: 1, hydration: 5}
+  "minecraft:sweet_berries": {hunger: 2, fruit: 1}
+  "minecraft:glow_berries": {hunger: 2, fruit: 1}
+  "minecraft:chorus_fruit": {hunger: 4, fruit: 1}
+  "minecraft:carrot": {hunger: 3, vegetable: 1}
+  "minecraft:golden_carrot": {hunger: 6, vegetable: 1}
+  "minecraft:beetroot": {hunger: 1, vegetable: 1}
+  "minecraft:dried_kelp": {hunger: 1, vegetable: 1}
+  "minecraft:potato": {hunger: 1, carbs: 1}
+  "minecraft:baked_potato": {hunger: 5, carbs: 1}
+  "minecraft:bread": {hunger: 5, carbs: 1}
+  "minecraft:cookie": {hunger: 2, carbs: 3, fat: 1}
+  "minecraft:pumpkin_pie": {hunger: 8, carbs: 2, vegetable: 1, fat: 1}
+  "minecraft:beetroot_soup": {hunger: 6, vegetable: 1, hydration: 15}
+  "minecraft:mushroom_stew": {hunger: 6, vegetable: 1, hydration: 15}
+  "minecraft:suspicious_stew": {hunger: 6, vegetable: 1, hydration: 15}
+  "minecraft:rabbit_stew": {hunger: 10, protein: 2, vegetable: 1, carbs: 1, hydration: 15}
+  "minecraft:beef": {hunger: 3, protein: 3, fat: 1}
+  "minecraft:porkchop": {hunger: 3, protein: 3, fat: 1}
+  "minecraft:cooked_beef": {hunger: 8, protein: 3, fat: 1}
+  "minecraft:cooked_porkchop": {hunger: 8, protein: 3, fat: 1}
+  "minecraft:chicken": {hunger: 2, protein: 3, fat: 1}
+  "minecraft:mutton": {hunger: 2, protein: 3, fat: 1}
+  "minecraft:cod": {hunger: 2, protein: 3, fat: 1}
+  "minecraft:salmon": {hunger: 2, protein: 3, fat: 1}
+  "minecraft:rabbit": {hunger: 2, protein: 3, fat: 1}
+  "minecraft:cooked_chicken": {hunger: 6, protein: 3, fat: 1}
+  "minecraft:cooked_mutton": {hunger: 6, protein: 3, fat: 1}
+  "minecraft:cooked_salmon": {hunger: 6, protein: 3, fat: 1}
+  "minecraft:cooked_cod": {hunger: 5, protein: 3, fat: 1}
+  "minecraft:cooked_rabbit": {hunger: 5, protein: 3, fat: 1}
+  "minecraft:honey_bottle": {hunger: 6, carbs: 1, hydration: 10}
+  "minecraft:potion": {hydration: 30}
+  "minecraft:milk_bucket": {hydration: 30}

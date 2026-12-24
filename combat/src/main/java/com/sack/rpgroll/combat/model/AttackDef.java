@@ -48,9 +48,23 @@ public record AttackDef(String id, HitShape shape, int windup, int hits, int hit
 
     /** El mismo ataque con otro alcance y otro ritmo ({@code speed} 2 = la mitad de ticks). */
     public AttackDef tuned(double reach, double speed) {
-        return new AttackDef(id, shape.scaled(reach), paced(windup, speed), hits, paced(hitInterval, speed),
-                paced(recovery, speed), damage, knockback, launch, lunge, stamina, maxTargets, backstab, unstoppable,
-                offHand, chargeTicks, chargeDamage, onHit, sound, guardDamage, mastery, cooldown, heal, spell);
+        return timed(shape.scaled(reach), paced(windup, speed), paced(hitInterval, speed), paced(recovery, speed));
+    }
+
+    /** El mismo ataque con otros ticks. */
+    public AttackDef timed(int windup, int hitInterval, int recovery) {
+        return timed(shape, windup, hitInterval, recovery);
+    }
+
+    /** Lo que dura entero, en ticks. */
+    public int ticks() {
+        return windup + (hits - 1) * hitInterval + recovery;
+    }
+
+    private AttackDef timed(HitShape shape, int windup, int hitInterval, int recovery) {
+        return new AttackDef(id, shape, windup, hits, hitInterval, recovery, damage, knockback, launch,
+                lunge, stamina, maxTargets, backstab, unstoppable, offHand, chargeTicks, chargeDamage, onHit, sound,
+                guardDamage, mastery, cooldown, heal, spell);
     }
 
     /** El mismo ataque, imparable: así sale un contraataque. */
@@ -60,7 +74,8 @@ public record AttackDef(String id, HitShape shape, int windup, int hits, int hit
                 heal, spell);
     }
 
-    private static int paced(int ticks, double speed) {
+    /** {@code ticks} a otro ritmo; nunca menos de uno. */
+    public static int paced(int ticks, double speed) {
         return (int) Math.max(1, Math.round(ticks / speed));
     }
 

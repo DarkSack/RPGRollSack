@@ -50,7 +50,8 @@ public class EliteParser implements ContentParser<EliteDefinition> {
                 config.getString("particle"),
                 new VariantDefinition("elite:" + id, "", "elite", name, null, null, null, null,
                         config.getStringList("abilities"), null, config.getStringList("traits"), null, false, null,
-                        null, resistances, null, false, null, warnings));
+                        null, resistances, null, false, null, warnings),
+                config.isString("ai-profile") ? config.getString("ai-profile").trim().toLowerCase(Locale.ROOT) : null);
     }
 
 }

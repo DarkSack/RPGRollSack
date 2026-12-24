@@ -5,6 +5,7 @@ import com.sack.rpgroll.crates.lucky.LuckyItems;
 import com.sack.rpgroll.crates.lucky.LuckyManager;
 
 import com.sack.rpgroll.util.ComponentUtils;
+import com.sack.rpgroll.util.ItemDeliveryUtil;
 
 import com.sack.rpgroll.common.lang.LangManager;
 
@@ -71,11 +72,9 @@ public class CrateActionExecutor {
 
         String[] parts = value.split(",");
 
-        Material material;
+        Material material = ItemMaterials.named(parts[0]);
 
-        try {
-            material = Material.valueOf(parts[0].trim().toUpperCase());
-        } catch (IllegalArgumentException e) {
+        if (material == null) {
             plugin.getLogger().warning("✘ GIVE_ITEM inválido en crate reward: " + value);
             return;
         }
@@ -89,10 +88,12 @@ public class CrateActionExecutor {
             }
         }
 
-        ItemStack item = new ItemStack(material, amount);
-        var leftover = player.getInventory().addItem(item);
-
-        leftover.values().forEach(remaining -> player.getWorld().dropItemNaturally(player.getLocation(), remaining));
+        // De pila en pila: lo que no cabe cae al suelo, y ahí una pila más grande de lo normal no se guarda.
+        while (amount > 0) {
+            ItemStack item = new ItemStack(material, Math.min(amount, material.getMaxStackSize()));
+            amount -= item.getAmount();
+            ItemDeliveryUtil.deliver(player, item);
+        }
     }
 
     /** Modelo del lucky block que da el premio, para que su icono en el giro no sea el material plano (o null). */

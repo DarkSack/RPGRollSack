@@ -37,6 +37,9 @@ browser:
   close_button: "Cerrar"
   new_effect_prompt: "Escribe el id del nuevo efecto:"
   id_exists: "&cYa existe un efecto con ese id."
+  next_page: "&ePágina siguiente"
+  previous_page: "&ePágina anterior"
+  invalid_value: "&cValor no válido: {value}"
 
 # EffectEditorGUI
 editor:
@@ -45,6 +48,7 @@ editor:
   name_lore_hint: "&7Clic para escribir uno nuevo"
   description_item: "&eDescripción"
   description_empty: "(sin descripción)"
+  clear_hint: "&7Clic para escribir otra, clic derecho para quitarla"
   test_item: "&a▶ Probar en ti mismo"
   item_lore_steps: "&7{count} pasos"
   add_step_item: "&aAñadir paso"

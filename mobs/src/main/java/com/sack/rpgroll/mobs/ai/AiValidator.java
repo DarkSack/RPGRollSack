@@ -35,16 +35,16 @@ public final class AiValidator {
             }
             if (!ids.contains(use.profile())) {
                 problems.add(who + ": el perfil de IA '" + use.profile() + "' no está en ai/");
-            } else if (decidesAlone(use.entityType())) {
+            } else if (decidesAlone(use.entityType(), who.startsWith("mob "))) {
                 problems.add(who + ": " + use.entityType() + " decide por su cuenta: su perfil de IA no hará nada");
             }
         });
         return problems;
     }
 
-    private static boolean decidesAlone(String type) {
+    private static boolean decidesAlone(String type, boolean own) {
         try {
-            return !AiRules.steerable(EntityType.valueOf(type));
+            return AiRules.control(EntityType.valueOf(type), own) == AiRules.Control.NONE;
         } catch (IllegalArgumentException e) {
             return false;
         }

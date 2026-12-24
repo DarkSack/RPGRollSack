@@ -1,0 +1,23 @@
+# Púas: devuelve parte del golpe a quien te pega de cerca.
+id: spikes
+display-name: "&aPúas"
+rarity: RARE
+max-level: 5
+
+description:
+  - "&7Devuelve el {level * 6}% del golpe"
+
+categories:
+  - CHESTPLATE
+  - LEGGINGS
+
+trigger:
+  - ENTITY_DAMAGE
+
+conditions:
+  - "target.distance < 5"
+
+effects:
+  - type: THORNS
+    percent: "{level} * 6"
+    max: 10

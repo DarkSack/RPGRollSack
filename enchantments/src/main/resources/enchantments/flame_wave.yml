@@ -1,0 +1,28 @@
+# Oleada ígnea: clic derecho lanza bolas de fuego que no rompen bloques.
+id: flame_wave
+display-name: "&6Oleada ígnea"
+rarity: EPIC
+max-level: 3
+
+description:
+  - "&7Clic derecho: {level} bola(s) de fuego"
+  - "&7Recarga: {14 - level * 2} s"
+
+categories:
+  - SWORD
+
+trigger:
+  - RIGHT_CLICK
+
+cooldown: "14 - {level} * 2"
+
+effects:
+  - type: SHOOT
+    projectile: "SMALL_FIREBALL"
+    count: "{level}"
+    spread: 10
+    speed: 1.4
+  - type: SOUND
+    sound: "ENTITY_BLAZE_SHOOT"
+    pitch: 1.0
+    volume: 0.8

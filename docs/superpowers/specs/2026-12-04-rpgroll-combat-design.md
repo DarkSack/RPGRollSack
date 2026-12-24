@@ -122,7 +122,8 @@ suficiente, el ataque sale debilitado.
 | **0.4** | Maestrías, habilidades y armas especiales | 5 |
 | **0.5** | Modelos, animaciones, forja y recetas | 6 |
 | 0.6 | Menús, integraciones restantes y atributos (`attack_speed`, penetración) | 7 y §6 |
-| 1.0 | Balance, carga, seguridad y tienda | 9 |
+| 0.7 | Balance, carga y seguridad | 9 |
+| 1.0 | Anticheat y tienda | 9 |
 
 Bedrock (fase 8): aplazado. Sack dejó Bedrock de lado el 2026-11-16. El prompt lo pide; se retoma cuando
 Sack lo confirme.
@@ -299,7 +300,7 @@ escudo ancestral), sin modelo ni receta hasta la 0.5.
 
 ### 9.5 Límites de la 0.4
 
-- El árbol se ve y se usa con comandos; el menú llega con la 0.6.
+- El árbol se ve y se usa con comandos; el menú llega con la 0.6 (§11).
 - La tecla F es la única libre sin mods; quien la tenga en otra tecla usa esa.
 - Las armas especiales tienen el aspecto del material hasta la 0.5.
 
@@ -357,3 +358,90 @@ las dibuja en la mano con las transformaciones del cliente 26.1.2, para colocarl
 - Los `weapons/*.yml` que ya estén en el disco de una versión anterior no ganan `model`, `craft` ni `forge` solos: hay
   que borrarlos para que salgan los nuevos. Combat no se ha vendido ni está en producción, así que no hay migración.
 - Probado con bots y con un cliente 26.3 el 2026-12-23 (`docs/combat/DEVELOPMENT_STATUS.md`).
+
+## 11. Entrega 0.6 — menús, ritmo, penetración y marcadores (2026-12-23)
+
+### 11.1 Menús
+
+Siete, con la familia de fondos «armería» (`tools/combat/menus.py`), dentro del jar y con `menus.pack: auto`:
+
+| Menú | Se abre con | Qué hace |
+|---|---|---|
+| Portada (`hub`) | `/rpgcombat`, `/combate` | El arma de la mano y tres botones: familias, arsenal y controles |
+| Familias (`families`) | `/rpgcombat weapons` o `mastery` | Todas, con tu nivel. Clic: su ficha |
+| Ficha (`family`) | `/rpgcombat weapons <familia>` | Sus ataques, su guardia y sus armas. Lo que la familia no tiene sale tapado y lo que pide más maestría, con candado |
+| Árbol (`tree`) | `/rpgcombat mastery <familia>` | Una fila por rama. Clic en un nodo: lo sube. Reiniciar pide dos clics |
+| Arsenal (`arsenal`) | Portada | Las armas propias. Clic: su receta |
+| Receta (`weapon`) | Arsenal o ficha | La mesa y los ingredientes. Quien tenga `rpgcombat.admin.give` se la da con Mayús + clic |
+| Controles (`controls`) | `/rpgcombat controls` | Cómo se hace cada ataque y cada defensa |
+
+- Los textos de chat que repetían la ficha y el árbol se quitan. La consola conserva `weapons` y `controls`; `learn`,
+  `reset`, `set` y `xp` siguen como comandos.
+- El aviso de subida de nivel se puede pulsar: abre el árbol de esa familia.
+- El árbol sale de `mastery.yml`: caben cuatro ramas y siete nodos por rama. Un nodo que no sea de fábrica usa el dibujo
+  del bono que da. Lo que no quepa se sube con el comando.
+- Sin editores de administrador: los archivos siguen siendo YAML con `/rpgcombat reload`.
+
+### 11.2 Ritmo de ataque
+
+Hasta la 0.5, la velocidad de ataque no cambiaba nada: el motor lleva sus propios tiempos. Ahora el ritmo del jugador
+acorta o alarga la preparación y la recuperación de cada ataque cuerpo a cuerpo. Es el producto de:
+
+- **El atributo del juego**, sin lo que suma el arma: los porcentajes del core (rasgos), Ascension (`attack_speed: 8` =
+  +8 %), Prisa y Fatiga minera, y los de cualquier otro plugin. Se lee y no se toca.
+- **`attack_speed` de la Lib** (`Stats`), en %: lo da RPGRoll-Items. Los packs traen valores de 0,7 a 1,9, pensados como
+  «golpes por segundo»; en % apenas se notan, y está bien así, porque el peso de esas armas ya lo pone su familia.
+
+Va de 0,5 a 2 (`combat.yml`, `attack-speed`). Lo que no llena un tick se guarda para el siguiente ataque: con +10 % en un
+ataque de 8 ticks, casi todos duran 7 y de vez en cuando uno dura 8. Sin eso, un 5 % no haría nada en las armas rápidas.
+El tensado de los arcos lo lleva el cliente y no cambia.
+
+### 11.3 Penetración de armadura
+
+`armor_penetration` va en %: 10 = ignora un 10 % de la armadura. La dan RPGRoll-Items y Ascension por `Stats`.
+
+- Combat la aplica a la armadura del juego en sus golpes y en las flechas de sus arcos, en HIGHEST: después de que todos
+  los módulos hayan puesto su daño. Resistencia y Protección se recalculan sobre lo que ahora pasa. Como mucho ignora un
+  75 % (`combat.yml`, `damage.max-penetration`).
+- Items la aplica a su stat `defense`, con Combat o sin él, y ahí puede llegar al 100 %. La `resistance` de Items
+  no es armadura y no se perfora.
+- El core y su salud RPG no se tocan.
+
+### 11.4 Marcadores
+
+`%rpgrollcombat_…%` con PlaceholderAPI: `family`, `level`, `xp` y `points` del arma de la mano, `stamina`, y
+`level_<familia>`, `xp_<familia>` y `points_<familia>`.
+
+### 11.5 Límites conocidos de la 0.6
+
+- El ritmo cambia la recuperación, no la animación del brazo: su duración va en el arma.
+- Sin SackResourcePack, los menús son cofres normales con sus iconos del juego.
+- Items tiene que publicarse otra vez para dar `attack_speed` y `armor_penetration`.
+
+## 12. Entrega 0.7 — balance, carga y seguridad (2026-12-23)
+
+La 1.0 se parte en dos: esto, que es código, y el lanzamiento, que espera la prueba con un anticheat y la ficha de la
+tienda.
+
+### 12.1 Balance
+
+- **El pesado cargado** rinde al menos el 70 % de lo que da el combo en el mismo tiempo, y **la técnica** al menos el 120 %
+  (el 100 % en los escudos, que dan guardia). Donde no llegaba se subió `charge-damage` o el daño de la técnica. Una prueba
+  lo vigila.
+- **Interrupciones.** Tras un corte hay 30 ticks sin otro. Una daga cortaba uno de cada dos golpes de un espadón.
+- **Stamina.** La propia vuelve a 15 por segundo. La de Extras no se recupera en combate: Combat le devuelve lo que gastó la
+  pelea, a la misma velocidad y tras 1 s sin gastar. No da nada que la pelea no quitara, así correr y saltar siguen siendo
+  cosa de Extras.
+
+### 12.2 Seguridad
+
+- Las recargas de las técnicas y la stamina propia sobreviven a salir y volver a entrar.
+- `pvp.yml` manda también en las flechas de los arcos de Combat.
+- Un archivo de maestría que no se puede leer se deja como está y ese jugador no guarda: antes, la primera muerte lo pisaba.
+- Los guardados de un jugador van en orden y se terminan al apagar.
+
+### 12.3 Carga
+
+Combat añade entre 1 y 3,5 ms por tick con 20 jugadores contra 200 zombis. Lo caro es el golpe vanilla y los plugins que lo
+escuchan, y ese es el precio de que las protecciones y los encantamientos funcionen solos (§4). Repartir los golpes de un
+área en varios ticks lo abarataría, pero cambiaría el momento del impacto: no se hace.

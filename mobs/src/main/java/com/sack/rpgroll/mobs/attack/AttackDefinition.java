@@ -17,12 +17,14 @@ import java.util.Map;
  * @param scatter  marcas sueltas de más alrededor del objetivo, en {@link Shape#MARKS}
  * @param when     por cuánto se multiplica su peso en cada situación ({@link Moment.Fact}); vacío, según su forma
  * @param then     el que puede encadenar, en una fase con {@code combo}, o {@code null}
+ * @param lead     cuánto se adelanta a quien se mueve: 0, a donde está; 1, a donde estará al acabar el aviso
  * @param start    acciones al empezar el aviso; {@code hit}, por cada alcanzado; {@code end}, una vez al acabar
  */
 public record AttackDefinition(String id, double weight, long cooldownMillis, double minRange, double maxRange,
         Shape shape, boolean atTarget, double size, double width, double angle, double inner, int maxMarks,
         int warnTicks, String particle, String sound, String animation, List<MobAction> start, List<MobAction> hit,
-        List<MobAction> end, Map<String, Double> when, String then, int scatter) {
+        List<MobAction> end, Map<String, Double> when, String then, int scatter,
+        double lead) {
 
     public enum Shape {
         CIRCLE, CONE, LINE, RING, MARKS
@@ -33,6 +35,15 @@ public record AttackDefinition(String id, double weight, long cooldownMillis, do
         hit = List.copyOf(hit);
         end = List.copyOf(end);
         when = Map.copyOf(when);
+    }
+
+    /** Apunta a donde está. */
+    public AttackDefinition(String id, double weight, long cooldownMillis, double minRange, double maxRange,
+            Shape shape, boolean atTarget, double size, double width, double angle, double inner, int maxMarks,
+            int warnTicks, String particle, String sound, String animation, List<MobAction> start, List<MobAction> hit,
+            List<MobAction> end, Map<String, Double> when, String then, int scatter) {
+        this(id, weight, cooldownMillis, minRange, maxRange, shape, atTarget, size, width, angle, inner, maxMarks,
+                warnTicks, particle, sound, animation, start, hit, end, when, then, scatter, 0);
     }
 
     /** Sin preferencias ni encadenado. */
@@ -46,7 +57,12 @@ public record AttackDefinition(String id, double weight, long cooldownMillis, do
 
     public AttackDefinition scatter(int marks) {
         return new AttackDefinition(id, weight, cooldownMillis, minRange, maxRange, shape, atTarget, size, width, angle,
-                inner, maxMarks, warnTicks, particle, sound, animation, start, hit, end, when, then, marks);
+                inner, maxMarks, warnTicks, particle, sound, animation, start, hit, end, when, then, marks, lead);
+    }
+
+    public AttackDefinition lead(double share) {
+        return new AttackDefinition(id, weight, cooldownMillis, minRange, maxRange, shape, atTarget, size, width, angle,
+                inner, maxMarks, warnTicks, particle, sound, animation, start, hit, end, when, then, scatter, share);
     }
 
 }

@@ -1,0 +1,17 @@
+# Vínculo: al morir, el ítem se queda contigo, esté donde esté en el inventario.
+id: soulbound
+display-name: "&dVínculo"
+rarity: LEGENDARY
+max-level: 1
+
+description:
+  - "&7No lo pierdes al morir"
+
+categories:
+  - ANY
+
+trigger:
+  - PLAYER_DEATH
+
+effects:
+  - type: KEEP_ITEM

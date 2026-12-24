@@ -1,0 +1,30 @@
+# Vampirismo: cura una parte del daño hecho, y al matar devuelve algo de hambre.
+id: vampirism
+display-name: "&4Vampirismo"
+rarity: MYTHIC
+max-level: 5
+
+description:
+  - "&7Cura el {level * 3}% del daño del golpe"
+  - "&7Al matar: +{level} de comida"
+
+categories:
+  - WEAPON
+
+conflicts:
+  - LIFESTEAL
+
+abilities:
+  - trigger: [PLAYER_ATTACK]
+    effects:
+      - type: LIFESTEAL
+        percent: "{level} * 3"
+        max: 6
+  - trigger: [ENTITY_KILL]
+    effects:
+      - type: FEED
+        amount: "{level}"
+        saturation: 1
+      - type: PARTICLE
+        particle: "HEART"
+        count: 4

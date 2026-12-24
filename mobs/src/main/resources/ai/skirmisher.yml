@@ -1,0 +1,23 @@
+# Jefe que pega y se aparta, y busca tu espalda. Cada número está explicado en brute.yml.
+id: skirmisher
+style: FLANK
+senses:
+  fov: 360
+  hearing: 24
+  memory: 20s
+target:
+  damage: 1.5
+  weak: 0.5
+  stick: 5s
+move:
+  speed: 1.05
+  retreat-speed: 1.2
+  zigzag: false
+  rest: 1.5s
+  patience: 3s
+group:
+  alert: 0
+stuck:
+  leap: 0
+  cover: false
+avoid-blasts: false

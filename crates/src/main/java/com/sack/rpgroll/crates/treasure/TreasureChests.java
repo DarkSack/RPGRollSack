@@ -1,6 +1,7 @@
 package com.sack.rpgroll.crates.treasure;
 
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.crates.gui.TreasureChestView;
 import com.sack.rpgroll.crates.lucky.LuckyExecutor;
 import com.sack.rpgroll.util.ComponentUtils;
 
@@ -15,7 +16,6 @@ import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
@@ -26,6 +26,8 @@ import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -39,30 +41,8 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public class TreasureChests {
 
-    /** El inventario de un cofre abierto: sabe a qué display y bloque pertenece. */
-    static final class Holder implements InventoryHolder {
-
-        private final UUID display;
-        private final Block block;
-        private Inventory inventory;
-
-        Holder(UUID display, Block block) {
-            this.display = display;
-            this.block = block;
-        }
-
-        @Override
-        public Inventory getInventory() {
-            return inventory;
-        }
-
-        UUID display() {
-            return display;
-        }
-
-        Block block() {
-            return block;
-        }
+    /** Un cofre abierto: su inventario, y el display y el bloque a los que pertenece. */
+    private record Opened(UUID display, Block block, Inventory inventory) {
     }
 
     private final Plugin plugin;
@@ -71,6 +51,7 @@ public class TreasureChests {
     private final LuckyExecutor executor;
     private final NamespacedKey chestKey;
     private final ChestClaims claims = new ChestClaims();
+    private final Map<UUID, Opened> opened = new HashMap<>(); // por jugador
 
     public TreasureChests(Plugin plugin, LangManager lang, TreasureManager manager, LuckyExecutor executor) {
         this.plugin = plugin;
@@ -147,10 +128,9 @@ public class TreasureChests {
         }
 
         Treasure t = treasure.get();
-        Holder holder = new Holder(display.getUniqueId(), block);
         String title = t.chest().title() == null ? t.displayName() : t.chest().title();
-        Inventory inventory = Bukkit.createInventory(holder, t.chest().rows() * 9, ComponentUtils.parse(title));
-        holder.inventory = inventory;
+        Inventory inventory = new TreasureChestView(player,
+                ComponentUtils.parse(title), t.chest().rows()).getInventory();
 
         ThreadLocalRandom random = ThreadLocalRandom.current();
         List<ItemStack> items = TreasureLoot.resolve(TreasureLoot.roll(t.loot(), random), TreasureChests::item,
@@ -170,23 +150,50 @@ public class TreasureChests {
 
         Location center = block.getLocation().add(0.5, 0.5, 0.5);
         block.getWorld().playSound(center, Sound.BLOCK_CHEST_OPEN, 1f, 0.8f);
-        player.openInventory(inventory);
+        Opened chest = new Opened(display.getUniqueId(), block, inventory);
+        if (player.openInventory(inventory) == null) {
+            empty(chest); // otro plugin no dejó abrirlo: el botín cae al suelo
+        } else {
+            opened.put(player.getUniqueId(), chest);
+        }
         executor.runActions(player, block, t.actions(), "Tesoro '" + t.id() + "'");
     }
 
-    /** Al cerrar: lo que quede cae al suelo y el cofre desaparece. */
-    public void close(Holder holder) {
+    /** El jugador cerró {@code inventory}: si era su cofre, lo vacía. */
+    public boolean close(UUID player, Inventory inventory) {
+        Opened chest = opened.get(player);
+        if (chest == null || !chest.inventory().equals(inventory)) {
+            return false;
+        }
+        opened.remove(player);
+        empty(chest);
+        return true;
+    }
 
-        Block block = holder.block();
+    /** Al apagar: Bukkit ya no avisa de los cierres a este plugin, así que los cofres abiertos se vacían aquí. */
+    public void closeAll() {
+        for (UUID uuid : List.copyOf(opened.keySet())) {
+            empty(opened.remove(uuid));
+            Player player = Bukkit.getPlayer(uuid);
+            if (player != null) {
+                player.closeInventory();
+            }
+        }
+    }
+
+    /** Lo que quede cae al suelo y el cofre desaparece. */
+    private void empty(Opened chest) {
+
+        Block block = chest.block();
         Location drop = block.getLocation().add(0.5, 0.7, 0.5);
-        for (ItemStack item : holder.getInventory().getContents()) {
+        for (ItemStack item : chest.inventory().getContents()) {
             if (item != null && !item.getType().isAir()) {
                 block.getWorld().dropItemNaturally(drop, item);
             }
         }
-        holder.getInventory().clear();
+        chest.inventory().clear();
 
-        if (Bukkit.getEntity(holder.display()) instanceof ItemDisplay display) {
+        if (Bukkit.getEntity(chest.display()) instanceof ItemDisplay display) {
             remove(block, display);
         } else if (block.getType() == Material.BARRIER) {
             block.setType(Material.AIR);

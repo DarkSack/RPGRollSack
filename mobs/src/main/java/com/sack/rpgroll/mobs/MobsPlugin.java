@@ -162,6 +162,9 @@ public class MobsPlugin extends JavaPlugin {
         MobCombatListener combatListener = new MobCombatListener(engine, instanceService, mobManager, this);
         getServer().getPluginManager().registerEvents(combatListener, this);
         getServer().getPluginManager().registerEvents(new com.sack.rpgroll.mobs.listener.ModeledHitListener(), this);
+        var modeledArrows = new com.sack.rpgroll.mobs.listener.ModeledArrowListener();
+        getServer().getPluginManager().registerEvents(modeledArrows, this);
+        com.sack.rpgroll.mobs.integration.ModelsIntegration.onArrow(this, modeledArrows, modeledArrows::hit);
 
         NaturalSpawnListener spawnListener = new NaturalSpawnListener(mobManager, engine, regionManager);
         getServer().getPluginManager().registerEvents(spawnListener, this);
@@ -321,14 +324,19 @@ public class MobsPlugin extends JavaPlugin {
                 () -> getConfig().getBoolean("overhaul.ai", false),
                 new com.sack.rpgroll.mobs.ai.AiService.Links(
                         mob -> instanceService.getDefinitionId(mob).flatMap(mobManager::get),
-                        mob -> runtime.variantOf(mob).map(variant -> variant.rules().aiProfile()),
+                        mob -> eliteRuntime.of(mob).stream().map(com.sack.rpgroll.mobs.overhaul.elite.EliteDefinition::aiProfile)
+                                .filter(profile -> profile != null
+                                        && com.sack.rpgroll.mobs.ai.AiService.followsElite(mob)).findFirst()
+                                .or(() -> runtime.variantOf(mob).map(variant -> variant.rules().aiProfile())),
                         mob -> runtime.variantOf(mob).isPresent() || !eliteRuntime.of(mob).isEmpty(),
                         traits.hiding()::hidden,
                         mob -> engine.getState(mob.getUniqueId())
                                 .filter(com.sack.rpgroll.mobs.engine.ActiveMobState::attacking).isPresent(),
-                        engine::arenaPlayers),
+                        engine::arenaPlayers,
+                        mob -> encounters.playersOf(mob) == null),
                 System::currentTimeMillis, Math::random);
         aiTask.ai(ai);
+        eliteRuntime.onChange(ai::reconsider);
 
         overhaul = new com.sack.rpgroll.mobs.overhaul.Overhaul(this, variants, behaviors, lootTables, extraSpawns,
                 () -> vanillaCatalog, applier, runtime, caps, contexts, contextTags, spawns, hooks, ticker, traits,
@@ -496,6 +504,8 @@ public class MobsPlugin extends JavaPlugin {
                 mob.ai().profile(), mob.model().baseEntityType())));
         overhaul.variants().written().forEach(variant -> uses.put("variante " + variant.id(),
                 new com.sack.rpgroll.mobs.ai.AiValidator.Use(variant.rules().aiProfile(), variant.entityType())));
+        overhaul.elites().getAll().forEach(elite -> uses.put("élite " + elite.id(),
+                new com.sack.rpgroll.mobs.ai.AiValidator.Use(elite.aiProfile(), "ZOMBIE")));
         return com.sack.rpgroll.mobs.ai.AiValidator.validate(aiProfiles.getAll(), aiRules, uses);
     }
 

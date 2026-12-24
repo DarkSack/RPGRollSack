@@ -2,6 +2,8 @@ lamb_stew:
   name: {es: "Estofado de cordero", en: "Lamb Stew", pt_BR: "Ensopado de Cordeiro"}
   fallback: RABBIT_STEW
   vessel: "minecraft:bowl"
+  effect: homely
+  hydration: 15
   recipe:
     station: pot
     ingredients:

@@ -1,0 +1,32 @@
+# Impulso: al agacharte mientras caes, sales disparado hacia donde miras.
+id: dash
+display-name: "&eImpulso"
+rarity: EPIC
+max-level: 3
+
+description:
+  - "&7Agáchate mientras caes para impulsarte"
+  - "&7Recarga: {8 - level * 2} s"
+
+categories:
+  - BOOTS
+
+trigger:
+  - SNEAK
+
+conditions:
+  - "player.falling == true"
+
+cooldown: "8 - {level} * 2"
+
+effects:
+  - type: DASH
+    strength: "0.9 + {level} * 0.3"
+    vertical: 0.25
+  - type: PARTICLE
+    particle: "CLOUD"
+    count: 14
+  - type: SOUND
+    sound: "ENTITY_BREEZE_JUMP"
+    pitch: 1.2
+    volume: 0.8

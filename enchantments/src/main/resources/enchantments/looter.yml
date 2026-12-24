@@ -1,0 +1,27 @@
+# Saqueador: a veces la criatura suelta el doble. El equipo que lleva puesto no se
+# duplica.
+id: looter
+display-name: "&aSaqueador"
+rarity: LEGENDARY
+max-level: 3
+
+description:
+  - "&7{level * 10}% de botín doble"
+
+categories:
+  - WEAPON
+
+trigger:
+  - ENTITY_KILL
+
+conditions:
+  - "target.player == false"
+
+chance: "{level} * 10"
+
+effects:
+  - type: DROP_MULTIPLIER
+    multiplier: 2
+  - type: PARTICLE
+    particle: "HAPPY_VILLAGER"
+    count: 8

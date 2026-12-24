@@ -29,13 +29,13 @@ class AiValidatorTest {
         odd.loadFromString("id: odd\nvolar: true");
         List<String> problems = AiValidator.validate(List.of(new AiParser().parse(odd)),
                 rules("types:\n  ghost: [ZOMBIE, PIGLIN, NADA]"), new java.util.TreeMap<>(Map.of(
-                        "mob x", new AiValidator.Use("nope", "HUSK"), "variante y", new AiValidator.Use("odd", "SLIME"))));
+                        "mob x", new AiValidator.Use("nope", "HUSK"), "variante y", new AiValidator.Use("odd", "WARDEN"))));
         assertEquals(Set.of("perfil de IA odd: no existe 'volar'",
                 "ai/_rules.yml: types.ghost: PIGLIN no existe o decide por su cuenta",
                 "ai/_rules.yml: types.ghost: NADA no existe o decide por su cuenta",
                 "ai/_rules.yml: el perfil 'ghost' no está en ai/",
                 "mob x: el perfil de IA 'nope' no está en ai/",
-                "variante y: SLIME decide por su cuenta: su perfil de IA no hará nada"), Set.copyOf(problems));
+                "variante y: WARDEN decide por su cuenta: su perfil de IA no hará nada"), Set.copyOf(problems));
     }
 
 }

@@ -2,6 +2,8 @@ vegetable_soup:
   name: {es: "Sopa de verduras", en: "Vegetable Soup", pt_BR: "Sopa de Legumes"}
   fallback: SUSPICIOUS_STEW
   vessel: "minecraft:bowl"
+  effect: homely
+  hydration: 15
   recipe:
     station: pot
     ingredients:

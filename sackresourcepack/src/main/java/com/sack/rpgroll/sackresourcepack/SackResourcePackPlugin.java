@@ -15,13 +15,16 @@ import com.sack.rpgroll.sackresourcepack.distribution.RemoteUploadService;
 import com.sack.rpgroll.sackresourcepack.distribution.ResourcePackHttpServer;
 import com.sack.rpgroll.sackresourcepack.distribution.s3.S3UploadService;
 import com.sack.rpgroll.sackresourcepack.distribution.s3.S3UploadSettings;
+import com.sack.rpgroll.sackresourcepack.gui.SrpMenus;
 import com.sack.rpgroll.sackresourcepack.gui.listener.GUIListener;
 import com.sack.rpgroll.sackresourcepack.lang.LangManager;
 
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * Punto de entrada de SackResourcePack — cablea todos los motores
@@ -88,8 +91,7 @@ public class SackResourcePackPlugin extends JavaPlugin {
                 getConfig().getString("http.bind-address", "0.0.0.0"),
                 getConfig().getInt("http.port", 8080),
                 getConfig().getString("http.path", "/resourcepack.zip"),
-                buildEngine::getZipFile,
-                buildEngine::getMergedDirectory);
+                buildEngine::getZipFile);
 
         if (httpEnabled) {
             httpServer.start();
@@ -127,6 +129,7 @@ public class SackResourcePackPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new GUIListener(this), this);
 
         AssetsAPI.init(this, contentDirectory);
+        AssetsAPI.assets().registerPlugin(this); // los fondos de los menús, antes del primer build
 
         var srpCommand = new SrpCommand(this);
 
@@ -181,15 +184,32 @@ public class SackResourcePackPlugin extends JavaPlugin {
 
     /**
      * Sube (si está configurado) y reenvía el pack a todos los jugadores conectados. La
-     * construcción va en segundo plano; {@code alTerminar} corre en el hilo principal si se
-     * pudo distribuir.
+     * construcción va en segundo plano; {@code alTerminar} corre en el hilo principal con true
+     * si se pudo distribuir.
      */
-    public void publish(Runnable alTerminar) {
-        buildEngine.buildAsync(false, result -> {
-            if (publishBuilt(result)) {
-                alTerminar.run();
+    public void publish(Consumer<Boolean> alTerminar) {
+        buildEngine.buildAsync(false, result -> alTerminar.accept(publishBuilt(result)));
+    }
+
+    /**
+     * Construye sin reenviar nada. El ZIP nuevo ya es el que se sirve, así que quien entre después necesita su SHA-1: con
+     * el viejo, el cliente rechaza la descarga. Con subida remota no se toca: allí sigue el anterior hasta publicar.
+     */
+    public void rebuild(boolean force, Consumer<BuildResult> alTerminar) {
+        buildEngine.buildAsync(force, result -> {
+            String publicUrl = resolvePublicUrl();
+            if (result.isPublishable() && publicUrl != null && !remoteUploadEnabled) {
+                distributionEngine.updateCurrentPack(publicUrl, result.sha1());
             }
+            alTerminar.accept(result);
         });
+    }
+
+    /** Los menús dibujados según {@code menus.pack}. Un pack que se pudo publicar ya lleva los fondos del jar. */
+    public SrpMenus menusFor(Player player) {
+        BuildResult result = buildEngine.getLastResult();
+        return SrpMenus.of(getConfig().getString("menus.pack"),
+                player.hasResourcePack() && result != null && result.isPublishable());
     }
 
     private boolean publishBuilt(BuildResult result) {

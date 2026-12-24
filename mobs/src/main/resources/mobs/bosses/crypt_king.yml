@@ -30,6 +30,7 @@ weaknesses:
     extra-damage-percent: 25
 
 ai:
+  profile: commander
   goals: [ATTACK_PLAYERS]
   aggro-range: 32
   flee-health-percent: 0
@@ -48,6 +49,7 @@ attacks:
       shape: LINE
       size: 10
       width: 2.6
+      lead: 0.6
       warn: 1.1s
       particle: SOUL_FIRE_FLAME
       sound: item.trident.riptide_1
@@ -93,12 +95,13 @@ attacks:
       weight: 10
       cooldown: 9s
       range: 0-24
-      when: {far: 1.6, unreachable: 4, healing: 2.5}
+      when: {far: 1.6, unreachable: 4, healing: 2.5, kiting: 2}
       then: slash
       shape: MARKS
       size: 2.2
       max-marks: 8
       scatter: 2
+      lead: 0.6
       warn: 1.4s
       particle: SOUL
       sound: block.sculk_shrieker.shriek

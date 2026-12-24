@@ -1,0 +1,20 @@
+# Sabiduría: más experiencia al picar menas y al pescar.
+id: wisdom
+display-name: "&aSabiduría"
+rarity: RARE
+max-level: 5
+
+description:
+  - "&7+{level * 20}% de experiencia al picar y pescar"
+
+categories:
+  - PICKAXE
+  - FISHING_ROD
+
+trigger:
+  - BLOCK_BREAK
+  - FISH
+
+effects:
+  - type: EXP_MULTIPLIER
+    multiplier: "1 + {level} * 0.2"

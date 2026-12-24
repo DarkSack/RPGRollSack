@@ -1,0 +1,26 @@
+# Pureza: a veces rechaza un efecto dañino antes de que te llegue.
+id: purity
+display-name: "&fPureza"
+rarity: EPIC
+max-level: 3
+
+description:
+  - "&7{level * 20}% de rechazar efectos dañinos"
+
+categories:
+  - HELMET
+  - CHESTPLATE
+
+trigger:
+  - POTION_GAIN
+
+conditions:
+  - "potion.harmful == true"
+
+chance: "{level} * 20"
+
+effects:
+  - type: CANCEL_EVENT
+  - type: PARTICLE
+    particle: "END_ROD"
+    count: 6

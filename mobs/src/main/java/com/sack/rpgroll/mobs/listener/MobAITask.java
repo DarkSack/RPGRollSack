@@ -261,6 +261,10 @@ public class MobAITask implements Runnable {
             // Rodea, retrocede o huye: ni muerde ni se le acerca.
             return true;
         }
+        if (led && ai.holds(mob, target)) {
+            // Ataca de lejos: acercarlo lo sacaba de su sitio cada medio segundo.
+            return true;
+        }
         if (distanceSquared <= MELEE_RANGE * MELEE_RANGE) {
 
             long now = System.currentTimeMillis();

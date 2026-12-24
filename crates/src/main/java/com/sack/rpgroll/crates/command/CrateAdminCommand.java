@@ -254,6 +254,7 @@ public class CrateAdminCommand implements CommandExecutor, TabCompleter {
 
         plugin.reloadConfig();
         lang.reload(plugin.getConfig().getString("language", "es"));
+        plugin.registerMenus();
 
         crateManager.reload();
 
@@ -266,24 +267,7 @@ public class CrateAdminCommand implements CommandExecutor, TabCompleter {
         List<String> current = placedCrateManager.getAll().stream().map(PlacedCrate::hologramName).toList();
         previous.stream().filter(name -> !current.contains(name)).forEach(hologramsHook::remove);
 
-        for (PlacedCrate placed : placedCrateManager.getAll()) {
-
-            Optional<Crate> crateOpt = crateManager.get(placed.crateId());
-
-            if (crateOpt.isEmpty()) {
-                continue;
-            }
-
-            var world = Bukkit.getWorld(placed.world());
-            if (world == null) {
-                continue;
-            }
-
-            Location hologramLocation = new Location(
-                    world, placed.x() + 0.5, placed.y() + HOLOGRAM_Y_OFFSET, placed.z() + 0.5);
-
-            hologramsHook.createOrUpdate(placed.hologramName(), hologramLocation, crateOpt.get().hologramLines());
-        }
+        plugin.refreshHolograms();
 
         lang.send(sender, "admin.reload_success", "crates", crateManager.count(),
                 "locations", placedCrateManager.getAll().size());

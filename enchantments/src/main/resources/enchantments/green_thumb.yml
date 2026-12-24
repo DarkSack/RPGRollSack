@@ -1,0 +1,22 @@
+# Mano verde: con la azada en la mano, los cultivos cercanos crecen.
+id: green_thumb
+display-name: "&2Mano verde"
+rarity: RARE
+max-level: 3
+
+description:
+  - "&7Hace crecer {level} cultivo(s) a {2 + level}"
+  - "&7bloques cada 3 s"
+
+categories:
+  - HOE
+
+trigger:
+  - PASSIVE
+
+cooldown: "3"
+
+effects:
+  - type: GROW
+    radius: "2 + {level}"
+    count: "{level}"

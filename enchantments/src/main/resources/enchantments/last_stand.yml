@@ -1,0 +1,32 @@
+# Último aliento: evita un golpe mortal. No sirve contra el vacío, y si llevas un
+# tótem en la mano se gasta el tótem.
+id: last_stand
+display-name: "&6Último aliento"
+rarity: MYTHIC
+max-level: 3
+
+description:
+  - "&7Evita la muerte y te deja con {level * 4} de vida"
+  - "&7Recarga: {12 - level * 2} min"
+
+categories:
+  - CHESTPLATE
+
+trigger:
+  - FATAL_DAMAGE
+
+cooldown: "(12 - {level} * 2) * 60"
+
+effects:
+  - type: REVIVE
+    health: "{level} * 4"
+  - type: POTION
+    potion: "REGENERATION"
+    duration: "100"
+    amplifier: "1"
+  - type: POTION
+    potion: "ABSORPTION"
+    duration: "200"
+    amplifier: "{level} - 1"
+  - type: ACTION_BAR
+    value: "&6¡Último aliento!"

@@ -23,6 +23,9 @@ NS = 'rpgroll_cooking'
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'cooking' / 'src' / 'main' / 'resources' / 'resourcepack' / 'assets' / NS
 
+# Las barras de nutrición, por id de Nutrient.
+BARS = {'protein': (214, 74, 60), 'carbs': (226, 150, 62), 'fat': (246, 214, 98), 'fruit': (236, 96, 150), 'vegetable': (112, 184, 84)}
+
 STATION = (6, [*range(27), *range(36, 45)], {45: 'recoger', 49: 'cerrar', 53: 'libro'}, [27, *range(28, 34), 35])
 
 # id: (familia, filas, contenido, {casilla: icono}, huecos), como MENUS_JUGADOR.
@@ -33,7 +36,7 @@ MENUS = {
     'station_time': ('campo_tiempo', *STATION),
     'station_press': ('campo_prensa', *STATION),
     'amount': ('campo', 3, [], {10: 'x1', 11: 'x4', 12: 'x16', 13: 'maximo', 15: 'volver'}, [4]),
-    'hub': ('campo', 3, [], {10: 'libro', 12: 'puedo', 14: 'cultivos'}, [16]),
+    'hub': ('campo', 3, [], {9: 'libro', 11: 'puedo', 13: 'cultivos', 15: 'nutricion'}, [17]),
     'book': ('campo', 6, list(range(45)), {49: 'volver', 52: 'puedo'}, [45, 47, 53]),
     'recipe': ('campo_receta', 6, list(range(27, 45)), {45: 'volver', 47: 'pasos'}, [4, 11, 13, 15]),
     'steps': ('campo', 6, list(range(45)), {49: 'volver'}, [45, 47, 53]),
@@ -41,6 +44,10 @@ MENUS = {
     'crops': ('campo_huerto', 6, list(range(45)), {49: 'volver'}, [45, 53]),
     'crop': ('campo_huerto', 6, [*range(19, 24), *range(37, 44)], {45: 'volver'}, [4, 28, 30, 32, 34]),
     'plant': ('campo_tierra', 3, [], {22: 'ficha'}, [4, 10, 12, 14, 16]),
+    'nutrition': ('campo_mesa', 6, [r * 9 + c for r in range(5) for c in range(7)], {45: 'volver', 47: 'historial', 51: 'coleccion'},
+                  [8, 17, 26, 35, 44]),
+    'history': ('campo_cuaderno', 4, list(range(27)), {31: 'volver'}, [29]),
+    'collection': ('campo_alacena', 6, list(range(45)), {49: 'volver'}, [45, 47, 53]),
     'problems': ('campo', 6, list(range(45)), {47: 'validar', 49: 'volver'}, [45, 53]),
 }
 
@@ -350,6 +357,128 @@ def kitchen(m, mj):
             for k in range(6):
                 d.ellipse([134 + k * 3, 64 + (k % 3), 137 + k * 3, 67 + (k % 3)], fill=(232, 140, 140))
 
+    FOOD = tuple(BARS.values())
+
+    def divided(d, x0, y0, x1, y1):
+        """Plato dividido en cinco, uno por nutriente."""
+        d.ellipse([x0, y0, x1, y1], fill=cream, outline=INK)
+        for k, color in enumerate(FOOD):
+            d.pieslice([x0 + 2, y0 + 2, x1 - 2, y1 - 2], k * 72 - 90, k * 72 - 18, fill=color, outline=cream)
+
+    class Mesa(Campo):
+        """Nutrición: utensilios colgados junto a las barras y, abajo, la mesa puesta con un plato dividido."""
+        name = 'campo_mesa'
+
+        def decorate(self, d, rows, content):
+            super().decorate(d, rows, content)
+            steel, wood = (206, 210, 216), (150, 104, 60)
+            R(d, 134, 18, 149, 106, (226, 208, 168), INK)  # tabla de donde cuelgan
+            for y in (36, 54, 72, 90):
+                L(d, 135, y, 148, y, (198, 172, 126))
+            for k, y in enumerate((20, 38, 56, 74, 92)):
+                R(d, 141, y, 142, y + 1, INK)
+                L(d, 141, y + 2, 141, y + 7, wood if k % 2 else steel)
+                L(d, 142, y + 2, 142, y + 7, INK)
+                if k == 0:  # cazo
+                    d.pieslice([137, y + 4, 146, y + 14], 0, 180, fill=steel, outline=INK)
+                elif k == 1:  # cuchara de palo
+                    d.ellipse([138, y + 7, 145, y + 14], fill=(196, 148, 92), outline=INK)
+                elif k == 2:  # sartén
+                    d.ellipse([137, y + 6, 146, y + 15], fill=(70, 70, 78), outline=INK)
+                    d.ellipse([139, y + 8, 144, y + 13], fill=(104, 104, 114))
+                elif k == 3:  # rodillo
+                    R(d, 138, y + 6, 145, y + 14, (224, 182, 122), INK)
+                else:  # espátula
+                    R(d, 138, y + 6, 145, y + 13, steel, INK)
+                    L(d, 140, y + 8, 140, y + 11, INK); L(d, 143, y + 8, 143, y + 11, INK)
+            divided(d, 80, 107, 96, 123)
+            L(d, 74, 109, 74, 122, INK); L(d, 75, 109, 75, 122, steel)  # tenedor
+            for x in (73, 75, 77):
+                L(d, x, 108, x, 112, steel)
+            L(d, 102, 108, 102, 122, INK); R(d, 100, 108, 101, 116, steel); R(d, 100, 117, 101, 122, wood)  # cuchillo
+            for x in (32, 124, 134, 144):
+                d.ellipse([x, 112, x + 7, 119], fill=(236, 120, 130) if x == 32 else (112, 176, 84) if x == 134 else (240, 190, 60), outline=INK)
+
+    class Cuaderno(Campo):
+        """Historial: hojas rayadas con su margen, anillas y un lápiz."""
+        name = 'campo_cuaderno'
+        base, light, dark = (250, 246, 230), (255, 252, 242), (214, 206, 180)
+        slot_fill, slot_shadow, slot_light = (244, 236, 208), (190, 180, 150), (255, 252, 240)
+
+        def fill(self, d, x0, y0, x1, y1):
+            R(d, x0, y0, x1, y1, self.base)
+            for y in range(y0 + 5, y1 + 1, 6):
+                L(d, x0, y, x1, y, (178, 206, 226))
+            L(d, 4, y0, 4, y1, (226, 120, 116))
+            L(d, W - 5, y0, W - 5, y1, (226, 120, 116))
+
+        def decorate(self, d, rows, content):
+            R(d, 2, 71, W - 3, 88, (150, 40, 38), INK)  # tapa, con sus anillas
+            R(d, 3, 72, W - 4, 73, (204, 62, 54))
+            for x in range(8, W - 8, 9):
+                d.ellipse([x, 69, x + 4, 76], outline=(120, 124, 134))
+                L(d, x + 1, 69, x + 3, 69, (230, 232, 238))
+            for y, x0, x1 in ((79, 6, 24), (83, 6, 18), (79, 104, 118), (83, 104, 112)):
+                L(d, x0, y, x1, y, (234, 146, 134))
+            d.polygon([(122, 78), (156, 78), (164, 81), (156, 84), (122, 84)], fill=(250, 200, 60), outline=INK)  # lápiz
+            d.polygon([(156, 78), (164, 81), (156, 84)], fill=(236, 206, 160), outline=INK)
+            R(d, 122, 78, 126, 84, (236, 120, 130), INK)
+            L(d, 128, 81, 155, 81, (214, 150, 40))
+
+    class Alacena(Campo):
+        """Colección: un armario de madera con estantes, y la vajilla en la balda de abajo."""
+        name = 'campo_alacena'
+        base, light, dark, edge = (150, 100, 60), (190, 134, 84), (104, 64, 36), (54, 34, 22)
+        slot_fill, slot_shadow, slot_light = (112, 72, 44), (70, 42, 26), (190, 134, 84)
+
+        def decorate(self, d, rows, content):
+            R(d, 2, 107, W - 3, 124, (92, 56, 32), INK)
+            R(d, 2, 121, W - 3, 124, (206, 158, 98), INK)
+            for x in (30, 64):  # pilas de platos
+                for k in range(4):
+                    d.ellipse([x, 116 - k * 2, x + 13, 121 - k * 2], fill=cream, outline=INK)
+            for x, c in ((103, self.red), (118, (86, 120, 180)), (133, (112, 176, 84))):  # tazas
+                R(d, x, 112, x + 8, 120, c, INK)
+                d.arc([x + 6, 113, x + 12, 119], 270, 90, fill=INK)
+                L(d, x + 2, 113, x + 2, 118, mix(c, WHITE, 0.5))
+
+    def plate(d, cx, cy):
+        divided(d, cx - 8, cy - 8, cx + 8, cy + 8)
+
+    def notebook(d, cx, cy):
+        """Hoja con anillas y un plato apuntado."""
+        d.rectangle([cx - 6, cy - 6, cx + 6, cy + 8], fill=cream, outline=ink)
+        for x in (cx - 4, cx, cx + 4):
+            d.line([(x, cy - 8), (x, cy - 5)], fill=(150, 156, 166))
+        for y, c in ((cy - 2, red), (cy + 1, green), (cy + 4, copper)):
+            d.rectangle([cx - 4, y, cx - 3, y + 1], fill=c)
+            d.line([(cx - 1, y), (cx + 4, y)], fill=(120, 96, 80))
+
+    def cloche(d, cx, cy, dome=(206, 210, 216), base=(160, 164, 174), shine=(250, 250, 252)):
+        """Campana sobre su bandeja."""
+        d.pieslice([cx - 7, cy - 5, cx + 6, cy + 9], 180, 360, fill=dome, outline=ink)
+        d.rectangle([cx - 1, cy - 7, cx, cy - 5], fill=base, outline=ink)
+        d.rectangle([cx - 8, cy + 3, cx + 7, cy + 5], fill=base, outline=ink)
+        d.line([(cx - 4, cy), (cx - 2, cy - 2)], fill=shine)
+
+    BAR_ITEMS['untried'] = lambda d: cloche(d, 8, 9, (58, 44, 38), (44, 32, 28), (92, 74, 64))
+
+    def piece(color, quarters):
+        """Un tramo de barra; a cuartos llenos."""
+        def draw(d):
+            d.rectangle([0, 3, 15, 12], fill=(58, 44, 40), outline=ink)
+            if quarters:
+                x1 = quarters * 4 - 2 if quarters == 4 else quarters * 4 - 1
+                d.rectangle([1, 4, x1, 11], fill=color)
+                d.line([(1, 4), (x1, 4)], fill=mix(color, white, 0.6))
+                d.line([(1, 5), (x1, 5)], fill=mix(color, white, 0.3))
+                d.line([(1, 11), (x1, 11)], fill=mix(color, ink, 0.35))
+        return draw
+
+    for nutrient, color in BARS.items():
+        for quarters in range(5):
+            BAR_ITEMS[f'bar_{nutrient}_{quarters}'] = piece(color, quarters)
+
     GLYPHS = {'x': ('000', '101', '010', '101', '000'), '1': ('010', '110', '010', '010', '111'),
               '4': ('101', '101', '111', '001', '001'), '6': ('111', '100', '111', '101', '111')}
 
@@ -439,10 +568,14 @@ def kitchen(m, mj):
         d.line(check, fill=ink, width=4)
         d.line(check, fill=(120, 240, 130), width=2)
 
-    for family in (Campo(), Fuego(), Mano(), Horno(), Tiempo(), Prensa(), Receta(), Huerto(), Tierra()):
+    for family in (Campo(), Fuego(), Mano(), Horno(), Tiempo(), Prensa(), Receta(), Huerto(), Tierra(), Mesa(), Cuaderno(), Alacena()):
         mj.FAMILIES[family.name] = family
     mj.ICONS.update(recoger=take, libro=book, puedo=ready, x1=number('x1'), x4=number('x4'), x16=number('x16'), maximo=heap,
-                    pasos=stairs, cultivos=sprout, ficha=page, problemas=warning, validar=validate)
+                    pasos=stairs, nutricion=plate, historial=notebook, coleccion=cloche, cultivos=sprout, ficha=page, problemas=warning, validar=validate)
+
+
+# Ítems sueltos: nombre → cómo se dibuja. Lo llena kitchen().
+BAR_ITEMS = {}
 
 
 def write_json(path, data):
@@ -466,6 +599,21 @@ def sample(m, menu_id, image):
     im = image.copy()
     _, _, content, _, sockets = MENUS[menu_id]
     shown = iconos.LAMINA
+    if menu_id == 'nutrition':  # las barras, a distintas alturas
+        from PIL import Image
+        for row, (nutrient, steps) in enumerate(zip(BARS, (17, 9, 22, 3, 24))):
+            for col in range(7):
+                x, y = m.slot_xy(row * 9 + col)
+                icon = iconos.draw(('beef_taco', 'loaf', 'butter', 'tomato', 'chopped_onion')[row]) if col == 0 else Image.open(
+                    OUT / 'textures' / 'item' / 'menus' / f'bar_{nutrient}_{min(max(steps - (col - 1) * 4, 0), 4)}.png').convert('RGBA')
+                im.alpha_composite(icon, (x + 1, y + 1))
+        content = []
+    if menu_id == 'collection':
+        from PIL import Image
+        for slot in range(22, 45):
+            x, y = m.slot_xy(slot)
+            im.alpha_composite(Image.open(OUT / 'textures' / 'item' / 'menus' / 'untried.png').convert('RGBA'), (x + 1, y + 1))
+        content = list(range(22))
     cells = [s for s in content if s < 27][:22] + [s for s in content if s >= 27][:7]
     for n, slot in enumerate(cells):
         x, y = m.slot_xy(slot)
@@ -484,6 +632,15 @@ def main(maquinas, preview_file):
     from PIL import Image, ImageDraw
     kitchen(m, mj)
     mj.MENUS_JUGADOR.update(MENUS)
+    for name, draw in (('invisible', None), ('previous', m.icon_back), ('next', m.icon_next)):
+        item = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+        if draw:
+            draw(ImageDraw.Draw(item), 8, 8)
+        flat_item(name, item)
+    for name, draw in BAR_ITEMS.items():
+        item = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+        draw(ImageDraw.Draw(item))
+        flat_item(name, item)
     shots = []
     for menu_id, (_, rows, *_rest) in MENUS.items():
         im = mj.build_jugador(menu_id)
@@ -495,11 +652,6 @@ def main(maquinas, preview_file):
             {'type': 'bitmap', 'file': f'{NS}:menus/{menu_id}.png', 'height': im.height, 'ascent': m.ASCENT, 'chars': ['\ue000']},
             {'type': 'space', 'advances': {'\uf801': m.SHIFT_LEFT, '\uf802': m.SHIFT_BACK}}]})
         shots.append(sample(m, menu_id, im))
-    for name, draw in (('invisible', None), ('previous', m.icon_back), ('next', m.icon_next)):
-        item = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-        if draw:
-            draw(ImageDraw.Draw(item), 8, 8)
-        flat_item(name, item)
     (ROOT / 'cooking' / 'src' / 'test' / 'resources' / 'menus.json').write_text(json.dumps(
         {k: {'rows': rows, 'content': content, 'buttons': sorted(icons), 'sockets': sockets}
          for k, (_, rows, content, icons, sockets) in MENUS.items()}, indent=1) + '\n', encoding='utf-8', newline='\n')

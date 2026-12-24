@@ -1,0 +1,23 @@
+# Conservación: cuando está a punto de romperse, se gasta mucho menos.
+id: preservation
+display-name: "&7Conservación"
+rarity: RARE
+max-level: 5
+
+description:
+  - "&7Con menos del 20% de durabilidad:"
+  - "&7{level * 15}% de no gastarse"
+
+categories:
+  - ANY
+
+trigger:
+  - ITEM_DAMAGE
+
+conditions:
+  - "item.durabilitypercent < 20"
+
+chance: "{level} * 15"
+
+effects:
+  - type: CANCEL_EVENT

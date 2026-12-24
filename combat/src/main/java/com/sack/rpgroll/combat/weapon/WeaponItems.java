@@ -14,6 +14,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ItemType;
@@ -59,6 +60,14 @@ public final class WeaponItems {
             throw new IllegalArgumentException("el arma " + weapon.def().id() + " no tiene ítem propio");
         }
         return dress(ItemStack.of(def.material()), weapon);
+    }
+
+    /** Da {@code amount} armas; las que no quepan caen a sus pies. */
+    public void give(Player player, Weapon weapon, int amount) {
+        for (int i = 0; i < amount; i++) {
+            player.getInventory().addItem(create(weapon)).values()
+                    .forEach(left -> player.getWorld().dropItem(player.getLocation(), left));
+        }
     }
 
     /** El arma {@code base} hecha {@code weapon}: conserva los encantamientos, el desgaste y el nombre que le pusieron. */

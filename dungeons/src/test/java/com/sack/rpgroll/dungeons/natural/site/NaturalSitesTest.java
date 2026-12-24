@@ -93,8 +93,22 @@ class NaturalSitesTest {
     private final List<BlockState> tiles = new ArrayList<>();
     private final Map<Long, Block> containerBlocks = new HashMap<>();
     private final Map<UUID, LivingEntity> spawned = new LinkedHashMap<>();
+    private final Map<LivingEntity, Double> guards = new HashMap<>();
+    private org.mockito.MockedStatic<com.sack.rpgroll.dungeons.integration.MobsIntegration> mobs;
     private SiteStore store;
     private boolean spawnsAllowed = true;
+
+    @BeforeEach
+    void mobsPlugin() {
+        mobs = org.mockito.Mockito.mockStatic(com.sack.rpgroll.dungeons.integration.MobsIntegration.class);
+        mobs.when(() -> com.sack.rpgroll.dungeons.integration.MobsIntegration.guard(any(), any(),
+                org.mockito.ArgumentMatchers.anyDouble())).thenAnswer(i -> guards.put(i.getArgument(0), i.getArgument(2)));
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void closeMobs() {
+        mobs.close();
+    }
 
     NaturalSitesTest() {
         when(plugin.getName()).thenReturn("RPGRoll-Dungeons");
@@ -214,6 +228,19 @@ class NaturalSitesTest {
         sites().tick();
 
         verify(world, never()).spawnEntity(any(Location.class), any(EntityType.class));
+    }
+
+    @Test
+    void guardiansDefendTheirRuin() {
+        player(GameMode.SURVIVAL, 6, 6);
+
+        sites().tick();
+
+        assertEquals(java.util.Set.copyOf(spawned.values()), guards.keySet());
+        // 10 x 10 de punta a punta son 14,1, y 8 más.
+        guards.values().forEach(radius -> assertEquals(22.1, radius, 0.1));
+        assertEquals(16, NaturalSites.guardRadius(new BoundingBox(0, 0, 0, 2, 5, 2)));
+        assertEquals(64, NaturalSites.guardRadius(new BoundingBox(0, 0, 0, 200, 5, 200)));
     }
 
     @Test

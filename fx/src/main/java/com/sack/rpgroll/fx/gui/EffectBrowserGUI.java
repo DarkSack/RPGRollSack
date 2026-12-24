@@ -19,43 +19,49 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public class EffectBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String ID = "effects";
+    static final int SIZE = 45;
+    static final int CONTENT_SLOTS = 36;
+    static final int PREV_SLOT = 38;
+    static final int NEW_SLOT = 40;
+    static final int NEXT_SLOT = 42;
+    static final int BACK_SLOT = 44;
     private static final int DESCRIPTION_WIDTH = 38;
 
     private final EffectManager effectManager;
     private final EffectEngine engine;
     private final ChatPromptManager chatPromptManager;
     private final LangManager langManager;
-    private List<EffectDefinition> effects;
+    private final Pages<EffectDefinition> effects = new Pages<>(CONTENT_SLOTS);
 
     public EffectBrowserGUI(Player player, EffectManager effectManager, EffectEngine engine,
             ChatPromptManager chatPromptManager, LangManager langManager) {
-        super(player, langManager.component("browser.title"), SIZE);
+        super(player, FxMenus.title(ID, langManager.component("browser.title")), SIZE);
         this.effectManager = effectManager;
         this.engine = engine;
         this.chatPromptManager = chatPromptManager;
         this.langManager = langManager;
-        this.effects = List.copyOf(effectManager.getAll());
     }
 
     @Override
     public void build() {
 
+        // El menú se abre otra vez tras crear o editar algo: la lista se vuelve a leer.
+        effects.show(List.copyOf(effectManager.getAll()));
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, FxMenus.filler());
         }
 
-        for (int i = 0; i < effects.size() && i < 36; i++) {
+        List<EffectDefinition> visible = effects.visible();
 
-            EffectDefinition effect = effects.get(i);
+        for (int i = 0; i < visible.size(); i++) {
+
+            EffectDefinition effect = visible.get(i);
 
             List<Component> lore = new ArrayList<>();
 
@@ -78,11 +84,19 @@ public class EffectBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
-                .setName(langManager.component("browser.new_effect_name"))
-                .build());
+        if (effects.hasPrevious()) {
+            setItem(PREV_SLOT, FxMenus.arrow(langManager, false));
+        }
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(langManager.raw("browser.close_button")));
+        if (effects.hasNext()) {
+            setItem(NEXT_SLOT, FxMenus.arrow(langManager, true));
+        }
+
+        setItem(NEW_SLOT, FxMenus.button(new ItemBuilder(Material.EMERALD)
+                .setName(langManager.component("browser.new_effect_name"))
+                .build()));
+
+        setItem(BACK_SLOT, FxMenus.button(ItemBuilder.createCancelButton(langManager.raw("browser.close_button"))));
     }
 
     @Override
@@ -90,43 +104,46 @@ public class EffectBrowserGUI extends InventoryGUI {
 
         event.setCancelled(true);
         int slot = event.getSlot();
+        List<EffectDefinition> visible = effects.visible();
 
-        if (slot < effects.size() && slot < 36 && event.isRightClick()) {
-            engine.play(effects.get(slot), EffectContext.of(player));
+        if (slot < visible.size()) {
+            if (event.isRightClick()) {
+                engine.play(visible.get(slot), EffectContext.of(player));
+            } else {
+                new EffectEditorGUI(player, visible.get(slot), effectManager, engine, chatPromptManager, langManager,
+                        this::open).open();
+            }
             return;
         }
 
-        if (slot < effects.size() && slot < 36) {
-            new EffectEditorGUI(player, effects.get(slot), effectManager, engine, chatPromptManager, langManager,
-                    this::reopen).open();
-            return;
-        }
-
-        if (slot == NEW_SLOT) {
-            promptNew();
-            return;
-        }
-
-        if (slot == BACK_SLOT) {
-            close();
+        switch (slot) {
+            case PREV_SLOT -> {
+                effects.previous();
+                build();
+            }
+            case NEXT_SLOT -> {
+                effects.next();
+                build();
+            }
+            case NEW_SLOT -> promptNew();
+            case BACK_SLOT -> close();
+            default -> {
+            }
         }
     }
 
     private void promptNew() {
-        chatPromptManager.prompt(player, langManager.raw("browser.new_effect_prompt"), value -> {
+        chatPromptManager.prompt(player, langManager.raw("browser.new_effect_prompt"),
+                value -> ChatFormats.read(player, langManager, value, ChatFormats::id, this::create));
+    }
 
-            String id = value.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
+    private void create(String id) {
+        if (effectManager.exists(id)) {
+            langManager.send(player, "browser.id_exists");
+            return;
+        }
 
-            if (effectManager.exists(id)) {
-                langManager.send(player, "browser.id_exists");
-                reopen();
-                return;
-            }
-
-            EffectDefinition effect = new EffectDefinition(id, id, "", List.of());
-            effectManager.save(effect);
-            reopen();
-        });
+        effectManager.save(new EffectDefinition(id, id, "", List.of()));
     }
 
     /** El {@code icon} del YAML si es un material válido; si no, polvo de blaze. */
@@ -166,11 +183,6 @@ public class EffectBrowserGUI extends InventoryGUI {
         }
 
         return lines;
-    }
-
-    private void reopen() {
-        this.effects = List.copyOf(effectManager.getAll());
-        open();
     }
 
 }

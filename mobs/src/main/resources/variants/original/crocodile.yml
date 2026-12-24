@@ -3,6 +3,7 @@ original: true                  # criatura propia: no sustituye a ningún ahogad
 entity: DROWNED                 # la que le presta la IA
 family: crocodile
 display-name: "&2Cocodrilo"
+ai-profile: beast
 stats:
   max_health: 30
   attack_damage: 6

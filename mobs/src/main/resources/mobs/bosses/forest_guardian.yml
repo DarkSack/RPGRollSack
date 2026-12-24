@@ -30,6 +30,7 @@ weaknesses:
     extra-damage-percent: 25
 
 ai:
+  profile: boss
   goals: [ATTACK_PLAYERS]
   aggro-range: 32
   flee-health-percent: 0
@@ -61,11 +62,12 @@ attacks:
       weight: 10
       cooldown: 9s
       range: 0-24
-      when: {far: 2, unreachable: 4, healing: 3}
+      when: {far: 2, unreachable: 4, healing: 3, kiting: 2}
       then: slam
       shape: MARKS
       size: 2
       max-marks: 8
+      lead: 0.5
       warn: 1.4s
       particle: HAPPY_VILLAGER
       sound: block.rooted_dirt.break

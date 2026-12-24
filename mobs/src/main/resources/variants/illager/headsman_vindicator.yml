@@ -2,6 +2,7 @@ id: headsman_vindicator
 entity: VINDICATOR
 family: illager
 display-name: "&4Vindicador verdugo"
+ai-profile: berserk
 spawn:
   replacement_chance: 0.25
   reasons: [CHUNK_GEN]  # nace con la estructura

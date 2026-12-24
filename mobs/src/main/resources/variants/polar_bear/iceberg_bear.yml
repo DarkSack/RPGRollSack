@@ -2,6 +2,7 @@ id: iceberg_bear
 entity: POLAR_BEAR
 family: polar_bear
 display-name: "&bOso de banquisa"
+ai-profile: beast
 conditions:
   biomes: ["minecraft:frozen_ocean", "minecraft:deep_frozen_ocean", "minecraft:ice_spikes"]
 spawn:

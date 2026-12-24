@@ -55,7 +55,7 @@ heavy:
   hits: 2
   hit-interval: 4
   charge-ticks: 20
-  charge-damage: 1.3
+  charge-damage: 1.65
   sound: entity.player.attack.sweep
   guard-damage: 2
 
@@ -90,7 +90,7 @@ technique:
   hits: 2
   hit-interval: 4
   recovery: 13
-  damage: 1.05
+  damage: 1.2
   stamina: 13
   max-targets: 5
   mastery: 5
