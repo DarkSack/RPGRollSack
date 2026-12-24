@@ -14,7 +14,7 @@ Actualizado: 2026-12-23. Diseño: [2026-12-04-rpgroll-combat-design.md](../super
 | 6. Fabricación y modelos | Entrega 0.5 (2026-12-23): 34 modelos, tensado y guardia dibujados, 24 recetas de mesa y 10 de herrería. Probada con bots en 26.1.2, y con cliente en 26.3 |
 | 7. Integraciones y menús | Items, Extras, Effects y Guilds probados en el banco. Entrega 0.6 (2026-12-23): siete menús dibujados, ritmo de ataque, penetración de armadura y marcadores: código, pruebas automáticas y banco con bots: 29 de 29, y los siete menús vistos con cliente en 26.3 |
 | 8. Java y Bedrock | Java: bots de mineflayer en 26.1.2; 26.3 solo arranque y comandos. Bedrock, aplazado |
-| 9. Balance, seguridad y lanzamiento | Entrega 0.7 (2026-12-23): balance, carga, WorldGuard, core y Ascension, probados con bots. Faltan GrimAC y la tienda |
+| 9. Balance, seguridad y lanzamiento | Entrega 0.7 (2026-12-23): balance, carga, WorldGuard, core y Ascension, probados con bots; GrimAC, con bots y con cliente. Falta la tienda |
 
 ## Qué está comprobado y cómo
 
@@ -285,8 +285,23 @@ servidor, el 69 % de ese tiempo es el golpe vanilla con los listeners de los dem
 Sin regresiones: `qa03.js` 11 de 11, `qa04.js` 12 de 12 y `qa06.js` 29 de 29 con core, Magic y Ascension; `qa05.js` 14 de
 14, `qadefensa.js` 13 de 13 y `qamundo.js` 2 de 2 sin ellos.
 
+GrimAC 2.3.74 (0.7), el mismo día, con la configuración de fábrica y su registro detallado en la consola. Hicieron falta
+cero cambios en Combat.
+
+| Qué | Cómo | Resultado |
+|---|---|---|
+| Bots en 26.1.2 (`qagrim.js`) | Combos, clics sin parar, embestidas, técnicas, armas especiales (impulso de hasta 1,8), saltos y caídas, esquiva, guardia, chakram, arco, y recibir golpes que empujan, levantan y atraen | Nada que no salga también con el mundo en `disabled-worlds` |
+| Control | Un bot que esquiva sin aplicarse el empujón | GrimAC lo marca (`AntiKB`) |
+| Cliente real en 26.3 (`qagrimcliente.js`) | Lo mismo menos recibir golpes de jugadores; además, andar, correr y saltar en guardia | 0 avisos. La esquiva mueve unos 4 bloques, los impulsos suman de 1,4 a 2 y la guardia frena de 6,45 a 1,29 bloques en 1,5 s |
+| Control | El margen de alcance de GrimAC, falseado | Marca los seis golpes: sí estaba mirando |
+
 Trampas del banco, para la próxima vez:
 
+- mineflayer no manda el fin de tick y divide entre 8000 la velocidad que recibe: GrimAC lo marca hasta quieto. `cliente.js`
+  lo arregla para el bot que lo use. Lo que mandaba mal el bot no era de Combat.
+- `disabled-worlds` está en `config.yml`, no en `combat.yml`.
+- La guardia es de las familias a dos manos: con la espada larga no se levanta.
+- El cliente 26.3 acepta teclas enviadas a su ventana, pero no clics: esos van como entrada del sistema (`teclas.ps1`).
 - Los zombis arden de día y pierden 1 por segundo: para medir vida, husks.
 - `/rpgcombat reload` borra las recargas y lo que se debe devolver de stamina: los casos que recargan van solos.
 - El RCON puede cerrar con órdenes sin contestar: `lib.js` las repite desde el 2026-12-23.
@@ -354,7 +369,7 @@ Trampas del banco, para la próxima vez:
    arriba): agachado + F cambia de mano; la guardia rota baja sola; el parry con su sonido y partículas; la espera de
    24 h del reinicio del árbol vista desde el juego.
 1. 26.3 con bots (mineflayer no entra en 26.3): lo de arriba se probó en 26.3 solo con el cliente.
-2. GrimAC y otros anticheat. GrimAC no está en el equipo: hay que descargarlo.
+2. Otros anticheat (Vulcan, Matrix…). Recibir el golpe de otro jugador con GrimAC y un cliente real: solo con bots.
 
 ## Antes de vender
 

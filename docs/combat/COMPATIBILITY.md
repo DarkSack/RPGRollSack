@@ -43,7 +43,8 @@ Lib, Items y Combat se publican juntos.
 | GriefPrevention | Lo mismo que WorldGuard | Sin probar |
 | MythicMobs | Sus criaturas son entidades normales | Sin probar |
 | Citizens | Los NPC se golpean sin mirar PvP ni aliados | Sin probar |
-| GrimAC y otros anticheat | Los golpes los da el servidor, sin paquetes de alcance. El impulso de algunos ataques y la esquiva usan la velocidad normal de Bukkit | Sin probar |
+| GrimAC | Los golpes los da el servidor, sin paquetes de alcance. El impulso de algunos ataques y la esquiva usan la velocidad normal de Bukkit | Probado con la 2.3.74 y su configuración de fábrica (2026-12-23): ningún aviso por Combat, con bots en 26.1.2 y con un cliente en 26.3 |
+| Otros anticheat | Lo mismo que GrimAC | Sin probar |
 | ItemsAdder, Oraxen, Nexo | Sus armas pelean según el material | Sin adaptador propio |
 | LuckPerms | Permisos normales | — |
 | PlaceholderAPI | Marcadores `%rpgrollcombat_…%` ([FEATURES](FEATURES.md#marcadores)) | Probado con la 2.12.3 |
