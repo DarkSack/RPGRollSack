@@ -183,29 +183,29 @@ def ancient_mimic():
            *[cube('tooth', (x, 24.2, -9.6), (2.2, 5, 1.8), 'tooth') for x in (-10.4, -6.2, 6.2, 10.4)], *[cube('tooth', (x, 23.4, -9.4), (1.8, 3.4, 1.6), 'tooth') for x in (-2, 2)],
            *twin(cube('tooth', (12, 23.8, -4), (1.8, 4, 1.8), 'tooth')), *twin(cube('tooth', (12, 23.4, 2), (1.6, 3.2, 1.6), 'tooth')), *[cube('coin', p, (3, 1, 3), 'gold') for p in ((-5, 22.4, 5), (3, 22.6, 6), (7, 22.4, 2), (-8, 22.4, 1))],
            cube('moss', (-8, 13, -11.4), (8, 9, 1), 'moss'), cube('moss', (14.4, 11, 4), (1, 7, 9), 'moss')]
-    lid = [cube('lid', (0, 28.4, 0), (28, 8, 22), 'wood'), cube('roof', (0, 33.4, 0), (24, 3, 18), 'wood'), cube('palate', (0, 24, 0), (24, 1, 18), 'maw'), *twin(cube('band', (10.6, 29.4, 0), (3, 10.4, 23), 'iron')),
-           cube('lock', (0, 26.6, -11.8), (6, 7, 2), 'gold'), cube('hole', (0, 26, -13), (1.8, 3, 0.6), 'dark'), *twin(cube('eye', (6.4, 30, -11.3), (4.4, 3, 0.9), 'eyes')), *twin(cube('brow', (6.4, 32.2, -11.6), (6, 1.4, 1.6), 'dark', axis='z', angle=-22.5)),
-           *[cube('tooth', (x, 22, -9.8), (2.2, 5, 1.8), 'tooth') for x in (-8.4, -4, 4, 8.4)], *[cube('tooth', (x, 22.4, -9.8), (1.6, 3.6, 1.6), 'tooth') for x in (-0.01, 11.4, -11.4)], cube('moss', (5, 35.2, 3), (12, 1.2, 10), 'moss'), cube('tuft', (-13, 33.6, -4), (3.4, 3, 6), 'moss')]
+    lid = [cube('lid', (0, 27.1, 0), (28, 8, 22), 'wood'), cube('roof', (0, 32.1, 0), (24, 3, 18), 'wood'), cube('palate', (0, 22.7, 0), (24, 1, 18), 'maw'), *twin(cube('band', (10.6, 28.1, 0), (3, 10.4, 23), 'iron')),
+           cube('lock', (0, 25.3, -11.8), (6, 7, 2), 'gold'), cube('hole', (0, 24.7, -13), (1.8, 3, 0.6), 'dark'), *twin(cube('eye', (6.4, 28.7, -11.3), (4.4, 3, 0.9), 'eyes')), *twin(cube('brow', (6.4, 30.9, -11.6), (6, 1.4, 1.6), 'dark', axis='z', angle=-22.5)),
+           *[cube('tooth', (x, 20.7, -9.8), (2.2, 5, 1.8), 'tooth') for x in (-8.4, -4, 4, 8.4)], *[cube('tooth', (x, 21.1, -9.8), (1.6, 3.6, 1.6), 'tooth') for x in (-0.01, 11.4, -11.4)], cube('moss', (5, 33.9, 3), (12, 1.2, 10), 'moss'), cube('tuft', (-13, 32.3, -4), (3.4, 3, 6), 'moss')]
     tongue = Bone('tongue', (0, 22.4, 4), [cube('root', (0, 23, -1), (7, 2, 12), 'tongue')], [Bone('tongue_2', (0, 23, -6.6), [cube('tip', (0, 22.6, -12), (6, 1.8, 12), 'tongue')])])
 
     def leg(name, s, z):
         side = 'r' if s > 0 else 'l'
         return Bone(f'{name}_{side}', (11 * s, 9, z), [limb('thigh', (11 * s, 9, z), (16 * s, 6, z), 4.4, 'dark'), cube('foot', (16 * s, 2.6, z), (6, 5.2, 6.4), 'wood'), *[cube('claw', ((16 + d) * s, 1, z - 3.8), (1.4, 2, 2), 'tooth') for d in (-2, 0, 2)]])
 
-    bones = [Bone('body', (0, 12, 0), box, [Bone('h_lid', (0, 23, 10), lid), tongue, Bone('tag_name', (0, 54, 0))]), leg('fore', 1, -8), leg('fore', -1, -8), leg('hind', 1, 8), leg('hind', -1, 8)]
+    bones = [Bone('body', (0, 12, 0), box, [Bone('lid', (0, 22.4, 10.6), lid), tongue, Bone('tag_name', (0, 54, 0))]), leg('fore', 1, -8), leg('fore', -1, -8), leg('hind', 1, 8), leg('hind', -1, 8)]
     legs = [f'{n}_{m}' for n in ('fore', 'hind') for m in 'rl']
 
     def gape(load, hit):
         """La tapa: negativo abre."""
-        return {'h_lid': {'rot': ((-load, 0, 0), (-hit, 0, 0))}}
+        return {'lid': {'rot': ((-load, 0, 0), (-hit, 0, 0))}}
 
     def braced(load, hit):
         return {b: {'rot': ((load, 0, 0), (hit, 0, 0))} for b in legs}
 
-    idle = (3.2, {'h_lid': {'rot': wave(3.2, (5, 0, 0), base=(-7, 0, 0))}, 'tongue_2': {'rot': wave(3.2, (6, 14, 0))}, 'body': {'pos': wave(3.2, (0, 0.5, 0))}})
+    idle = (3.2, {'lid': {'rot': wave(3.2, (5, 0, 0), base=(-7, 0, 0))}, 'tongue_2': {'rot': wave(3.2, (6, 14, 0))}, 'body': {'pos': wave(3.2, (0, 0.5, 0))}})
     walk = (0.9, {'fore_r': {'rot': wave(0.9, (26, 0, 0))}, 'hind_l': {'rot': wave(0.9, (26, 0, 0))}, 'fore_l': {'rot': wave(0.9, (26, 0, 0), phase=0.5)}, 'hind_r': {'rot': wave(0.9, (26, 0, 0), phase=0.5)},
-                  'body': {'rot': wave(0.9, (0, 0, 4)), 'pos': wave(0.9, (0, 1.2, 0), times=2)}, 'h_lid': {'rot': wave(0.9, (8, 0, 0), base=(-12, 0, 0), times=2)}, 'tongue': {'rot': wave(0.9, (0, 10, 0))}})
-    snap = (0.6, {'h_lid': {'rot': [(0, REST), (0.22, (-46, 0, 0)), (0.36, REST), (0.6, REST)]}, 'body': {'pos': [(0, REST), (0.22, (0, 1, 2)), (0.36, (0, 0, -4)), (0.6, REST)]}})
+                  'body': {'rot': wave(0.9, (0, 0, 4)), 'pos': wave(0.9, (0, 1.2, 0), times=2)}, 'lid': {'rot': wave(0.9, (8, 0, 0), base=(-12, 0, 0), times=2)}, 'tongue': {'rot': wave(0.9, (0, 10, 0))}})
+    snap = (0.6, {'lid': {'rot': [(0, REST), (0.22, (-46, 0, 0)), (0.36, REST), (0.6, REST)]}, 'body': {'pos': [(0, REST), (0.22, (0, 1, 2)), (0.36, (0, 0, -4)), (0.6, REST)]}})
     mimic = mob('ancient_mimic', bones, mats, (1.8, 2.4), idle, walk, snap, density=1.5)
     mimic.anims.update({
         # Se abre de par en par y cierra de golpe.
@@ -218,7 +218,7 @@ def ancient_mimic():
         'coins': strike(1.3, body={'rot': ((14, 0, 0), (-26, 0, 0)), 'pos': ((0, -3, 0), (0, 4, 0))}, **gape(4, 80), **braced(0, 16)),
         # Se agacha, salta y cae con todo el peso.
         'leap': strike(1.2, body={'pos': ((0, -5, 0), (0, -3, 0)), 'rot': ((10, 0, 0), (0, 0, 0))}, **gape(0, 46), **braced(24, -6)),
-        'death': Anim(0.95, 'hold', {'body': {'rot': [(0, REST), (0.4, (-14, 0, 6)), (0.95, (0, 0, 14))], 'pos': [(0, REST), (0.4, (0, 2, 0)), (0.95, (0, -7, 0))]}, 'h_lid': {'rot': [(0, REST), (0.4, (-60, 0, 0)), (0.95, (-112, 0, 0))]},
+        'death': Anim(0.95, 'hold', {'body': {'rot': [(0, REST), (0.4, (-14, 0, 6)), (0.95, (0, 0, 14))], 'pos': [(0, REST), (0.4, (0, 2, 0)), (0.95, (0, -7, 0))]}, 'lid': {'rot': [(0, REST), (0.4, (-60, 0, 0)), (0.95, (-112, 0, 0))]},
                                      'tongue_2': {'rot': [(0, REST), (0.95, (50, 0, 0))]}, **{b: {'rot': [(0, REST), (0.95, (0, 0, 40 if b[-1] == 'r' else -40))]} for b in legs}})})
     return mimic
 

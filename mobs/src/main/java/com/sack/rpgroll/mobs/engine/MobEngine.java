@@ -445,13 +445,14 @@ public class MobEngine {
             return;
         }
 
-        // Un bloque en la cabeza solo es adorno, y el cliente lo dibuja aunque el modelo tape al mob.
+        // Un bloque en la cabeza y unos élitros solo son adorno, y el cliente los dibuja aunque el modelo tape al mob.
         boolean modeled = ModelsIntegration.canShow(definition.model().modelEngineId());
 
         for (var entry : definition.model().equipment().entrySet()) {
 
             org.bukkit.inventory.ItemStack item = resolveEquipmentItem(entry.getValue());
-            if (item == null || modeled && item.getType().isBlock()) {
+            if (item == null || modeled
+                    && (item.getType().isBlock() || item.getType() == org.bukkit.Material.ELYTRA)) {
                 continue;
             }
 
