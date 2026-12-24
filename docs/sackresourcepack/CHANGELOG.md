@@ -2,6 +2,12 @@
 
 Una sección por versión publicada, desde la 1.1.11. Cada una dice qué cambia para quien ya lo tiene montado.
 
+## 1.1.12 (2026-12-23)
+
+- Si sirves `build/resourcepack.zip` con un servidor web aparte (Caddy, nginx…) en Linux, la 1.1.11 dejaba el archivo legible
+  solo para el usuario del servidor de Minecraft y la descarga respondía 403. Vuelve a tener los permisos normales. Tras
+  actualizar desde la 1.1.11, ejecuta `/srp rebuild` una vez. Con el servidor HTTP del plugin o `remote-upload` no había fallo.
+
 ## 1.1.11 (2026-12-23)
 
 Menús dibujados y arreglos del panel. Sigue sin depender de ningún otro plugin.

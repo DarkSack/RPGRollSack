@@ -14,6 +14,10 @@ Ya no es un único plugin: es un **ecosistema de 1 core + 24 addons independient
 
 # 🆕 Novedades recientes
 
+## SackResourcePack 1.1.12
+
+- 🔧 **Paquete servido desde Caddy o nginx** — la 1.1.11 creaba `build/resourcepack.zip` legible solo para el usuario del servidor, y un servidor web aparte respondía 403. Si usas el servidor HTTP del plugin no te afectaba
+
 ## RPGRoll-Crates 1.1.14
 
 Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la consola dice qué falta.
