@@ -1,6 +1,7 @@
 package com.sack.rpgroll.cooking.registry;
 
 import com.sack.rpgroll.cooking.crop.Crop;
+import com.sack.rpgroll.cooking.item.VanillaFoods;
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.Heat;
 import com.sack.rpgroll.cooking.model.ItemKind;
@@ -202,6 +203,10 @@ public final class ContentRegistry {
 
         private ContentRegistry load(Collection<GainCheck.Edge> server) {
             parser = new ContentParser(tags());
+            String foods = file("config.yml").getString("vanilla-foods", "keep");
+            if (!VanillaFoods.known(foods)) {
+                problems.add(Problem.warning("config.yml", "vanilla_foods", foods));
+            }
             YamlConfiguration given = file("effects.yml");
             given.getKeys(false).forEach(id -> guard(id, () -> {
                 if (!given.isConfigurationSection(id)) {

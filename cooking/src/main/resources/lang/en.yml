@@ -236,6 +236,7 @@ problem:
   craft: "&7Badly written table recipe: up to 3 equal rows of up to 3 letters, and one item per letter with none left over"
   material: "&7\"{0}\" is not from Minecraft or its number is not valid"
   gain: "&7Going around gives more than it costs: {0}"
+  vanilla_foods: "&7vanilla-foods is keep or hard, not \"{0}\": keep is used"
   vessel: "&7Vessel \"{0}\" is not an item: write type:id"
   station: "&7Station \"{0}\" does not exist or does not cook"
   liquid: "&7Water and milk go from 0 to {0}"

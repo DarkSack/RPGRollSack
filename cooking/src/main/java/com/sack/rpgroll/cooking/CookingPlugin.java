@@ -40,6 +40,7 @@ import com.sack.rpgroll.cooking.item.CraftRecipes;
 import com.sack.rpgroll.cooking.item.ExternalItems;
 import com.sack.rpgroll.cooking.item.ItemMatcher;
 import com.sack.rpgroll.cooking.item.Look;
+import com.sack.rpgroll.cooking.item.VanillaFoods;
 import com.sack.rpgroll.cooking.item.VanillaGuard;
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.ItemRef;
@@ -52,6 +53,7 @@ import com.sack.rpgroll.cooking.nutrition.PlayerBody;
 import com.sack.rpgroll.cooking.plan.CookPlan;
 import com.sack.rpgroll.cooking.plan.Effort;
 import com.sack.rpgroll.cooking.registry.ContentRegistry;
+import com.sack.rpgroll.cooking.registry.GainCheck;
 import com.sack.rpgroll.cooking.registry.Problem;
 import com.sack.rpgroll.cooking.station.HeatSource;
 import com.sack.rpgroll.cooking.station.Kitchen;
@@ -84,6 +86,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
@@ -103,7 +106,10 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
     private static final List<String> CONTENT = List.of("ingredients", "foods", "utensils", "stations", "recipes", "crops");
 
     private final KitchenHolder kitchen = new KitchenHolder();
-    private final CraftRecipes crafts = new CraftRecipes(new ServerRecipes(() -> kitchen.get().items()));
+    private final ServerRecipes table = new ServerRecipes(() -> kitchen.get().items());
+    private final CraftRecipes crafts = new CraftRecipes(table);
+    private final VanillaFoods vanillaFoods = new VanillaFoods(table);
+    private boolean hardFoods;
     private LangManager lang;
     private String language = "es";
     private boolean packServed;
@@ -228,7 +234,12 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                 wires() ? perChunk : Math.min(perChunk, CropDisplays.MAX_PER_CHUNK));
         served = ServedRules.read(config);
         CookingMenus.register(config.getString("menus.pack", "auto"), packServed);
-        List<Problem> problems = kitchen.load(ContentRegistry.load(folder, ExternalItems::exists, ServerRecipes.edges()),
+        hardFoods = VanillaFoods.hard(config.getString("vanilla-foods", "keep"));
+        List<GainCheck.Edge> edges = new ArrayList<>(ServerRecipes.edges());
+        if (hardFoods) {
+            edges.addAll(VanillaFoods.edges());
+        }
+        List<Problem> problems = kitchen.load(ContentRegistry.load(folder, ExternalItems::exists, edges),
                 this::build, started);
         registerCrafts();
         return problems;
@@ -268,19 +279,26 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         crafts.register(kitchen.get().content().crafts().stream()
                 .filter(shape -> shape.keys().values().stream().allMatch(ref -> kitchen.get().items().create(ref, 1).isPresent()))
                 .toList());
+        vanillaFoods.apply(hardFoods);
         Bukkit.updateRecipes();
-        getServer().getOnlinePlayers().forEach(p -> p.discoverRecipes(crafts.keys()));
+        getServer().getOnlinePlayers().forEach(this::teach);
     }
 
     /** {@code /minecraft:reload} borra las recetas de los plugins. */
     @EventHandler
     public void onResourcesReloaded(ServerResourcesReloadedEvent e) {
+        vanillaFoods.serverReloaded();
         registerCrafts();
     }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
-        e.getPlayer().discoverRecipes(crafts.keys());
+        teach(e.getPlayer());
+    }
+
+    private void teach(Player player) {
+        player.discoverRecipes(crafts.keys());
+        player.discoverRecipes(vanillaFoods.keys());
     }
 
     /** Nexo, ItemsAdder y Oraxen también dibujan sobre el hilo: con los dos, se verían mezclados. */
@@ -359,6 +377,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         step(stations::close);
         step(crops::close);
         step(crafts::unregister);
+        step(vanillaFoods::close);
     }
 
     private void step(Runnable action) {

@@ -236,6 +236,7 @@ problem:
   craft: "&7Receta de mesa mal escrita: hasta 3 filas iguales de hasta 3 letras, y un ítem por letra sin que sobre ninguno"
   material: "&7«{0}» no es de Minecraft o su número no vale"
   gain: "&7Dando vueltas se saca más de lo que se gasta: {0}"
+  vanilla_foods: "&7vanilla-foods es keep o hard, no \"{0}\": se usa keep"
   vessel: "&7El recipiente «{0}» no es un ítem: se escribe tipo:id"
   station: "&7La estación «{0}» no existe o no cocina"
   liquid: "&7El agua y la leche van de 0 a {0}"

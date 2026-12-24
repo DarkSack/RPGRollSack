@@ -2,6 +2,7 @@ package com.sack.rpgroll.cooking;
 
 import com.sack.rpgroll.cooking.item.CookingItems;
 import com.sack.rpgroll.cooking.item.CraftRecipes;
+import com.sack.rpgroll.cooking.item.VanillaFoods;
 import com.sack.rpgroll.cooking.model.ItemRef;
 import com.sack.rpgroll.cooking.model.Shape;
 import com.sack.rpgroll.cooking.registry.GainCheck;
@@ -11,6 +12,7 @@ import org.bukkit.Keyed;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.CookingRecipe;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.Recipe;
 import org.bukkit.inventory.RecipeChoice;
 import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.ShapelessRecipe;
@@ -20,12 +22,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /** Las recetas de la mesa en el registro del servidor. */
-record ServerRecipes(Supplier<Kitchen.Items> items) implements CraftRecipes.Table {
+record ServerRecipes(Supplier<Kitchen.Items> items) implements CraftRecipes.Table, VanillaFoods.Table {
 
     @Override
     public void add(NamespacedKey key, Shape shape) {
@@ -79,6 +82,41 @@ record ServerRecipes(Supplier<Kitchen.Items> items) implements CraftRecipes.Tabl
 
     @Override
     public void remove(NamespacedKey key) {
+        Bukkit.removeRecipe(key);
+    }
+
+    @Override
+    public Recipe take(NamespacedKey key) {
+        Recipe recipe = Bukkit.getRecipe(key);
+        if (recipe != null) {
+            Bukkit.removeRecipe(key);
+        }
+        return recipe;
+    }
+
+    @Override
+    public void put(NamespacedKey key, Recipe recipe) {
+        if (Bukkit.getRecipe(key) == null) {
+            Bukkit.addRecipe(recipe);
+        }
+    }
+
+    @Override
+    public boolean exchange(NamespacedKey key, ItemRef from, ItemRef to) {
+        Optional<ItemStack> given = items.get().create(from, 1);
+        Optional<ItemStack> made = items.get().create(to, 1);
+        if (given.isEmpty() || made.isEmpty()) {
+            return false;
+        }
+        ShapelessRecipe recipe = new ShapelessRecipe(key, made.get());
+        recipe.addIngredient(new RecipeChoice.ExactChoice(given.get()));
+        Bukkit.removeRecipe(key);
+        Bukkit.addRecipe(recipe);
+        return true;
+    }
+
+    @Override
+    public void endExchange(NamespacedKey key) {
         Bukkit.removeRecipe(key);
     }
 }

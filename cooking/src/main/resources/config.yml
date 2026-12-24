@@ -30,3 +30,9 @@ served:
   eat: anyone
   # Platos por chunk, de 1 a 256.
   per-chunk: 48
+
+# Las comidas de Minecraft que Cooking también hace.
+# keep = el pan, el pastel y las galletas se siguen haciendo en la mesa, como siempre.
+# hard = se quitan esas tres recetas. Para tenerlos hay que cocinar la hogaza, el pastel o las galletas de Cooking y, si se quiere,
+#        cambiarlos en la mesa, uno por uno, por los de Minecraft. No toca lo que venden los aldeanos ni lo que hay en los cofres.
+vanilla-foods: keep
