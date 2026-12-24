@@ -27,6 +27,16 @@ Necesita RPGRoll-Lib 1.1.16 o posterior. Funciona sin el core y sin mods en el c
 
 - ⚔️ **Dos stats que ya hacen algo** — con RPGRoll-Combat, `attack_speed` acorta o alarga los ataques y `armor_penetration` ignora parte de la armadura, las dos en %. La penetración también ignora la `defense` de otros ítems, con Combat o sin él
 
+## Sin Vault ya no falla nada: Core 1.1.12, Items 1.1.16, Machines 1.1.16, Quests 1.1.14, Ranching 1.1.14 y Workers 1.1.14
+
+Los seis necesitan RPGRoll-Lib 1.1.16 o posterior. Sale también **RPGRoll-Lib 1.1.18**.
+
+- 🐛 **Servidores sin Vault** — un precio, una mejora con coste, un salario, el dinero de un trabajo o `GIVE_MONEY` cortaban la acción con un error en la consola. Ahora las mejoras de Items y los salarios de Workers son gratis, las de Machines con precio no se pueden pagar, y los trabajos y las misiones dan el resto de sus premios
+- 🐛 **Core** — si la base de datos falla al guardar un personaje, se reintenta cada 30 segundos y no se pierde al salir el jugador. La experiencia de los niveles que no están en `levelup-rewards.yml` se calcula entre los que sí: **los intermedios piden más que antes**
+- 🐛 **Ranching** — comprar o vender un animal comprueba que la oferta sigue igual y devuelve el dinero si algo falla
+- 🐛 **Workers** — un trabajador que cobra por entrega solo deja los objetos en el almacén si se le puede pagar
+- 🐛 **Lib** — un menú con fondo y sin título ya se abre a quien no tiene el paquete de recursos
+
 ## RPGRoll-Extras 1.1.14
 
 - 🎨 **Menús dibujados** — el menú del servidor, los warps, las cerraduras, las mochilas y el panel de necesidades traen su fondo y sus botones en el jar. Tus menús de `menus/` también: cada uno elige con `background:`
@@ -305,8 +315,8 @@ Ver el detalle completo de cada uno (comandos, permisos, formato YAML, ejemplos)
 | RPGRoll-Magic    | `/magic`, `/magicadmin`                          | RPGRoll-Lib, **RPGRoll** | RPGRoll-FX, RPGRoll-Effects                                            | **$18**         |
 | RPGRoll-Seasons  | `/seasons`, `/seasonsadmin`                      | RPGRoll-Lib **1.1.16**  | RPGRoll-FX, RPGRoll-Effects, Mobs, SackResourcePack                    | **$14**         |
 | RPGRoll-Fishing  | `/fishing`, `/fishingadmin`                      | RPGRoll-Lib             | RPGRoll-FX, RPGRoll-Effects, Seasons, SackResourcePack                 | **$14**         |
-| RPGRoll-Ranching | `/ranching`, `/ranchingadmin`                    | RPGRoll-Lib             | RPGRoll-FX, RPGRoll-Effects, Seasons, SackResourcePack                 | **$16**         |
-| RPGRoll-Workers  | `/workers`, `/workersadmin`                      | RPGRoll-Lib             | RPGRoll-FX, RPGRoll-Effects, Seasons, Ranching, Fishing, Guilds, Vault, SackResourcePack | **$16**         |
+| RPGRoll-Ranching | `/ranching`, `/ranchingadmin`                    | RPGRoll-Lib **1.1.16**  | RPGRoll-FX, RPGRoll-Effects, Seasons, SackResourcePack                 | **$16**         |
+| RPGRoll-Workers  | `/workers`, `/workersadmin`                      | RPGRoll-Lib **1.1.16**  | RPGRoll-FX, RPGRoll-Effects, Seasons, Ranching, Fishing, Guilds, Vault, SackResourcePack | **$16**         |
 | SackResourcePack | `/srp`                                           | _(ninguno, standalone)_ | S3 (subida remota)                                                      | **$12**         |
 | RPGRoll-Economy  | `/economy`, `/economyadmin`                      | RPGRoll-Lib             | Vault, PlaceholderAPI, Guilds, Seasons                                  | **$18**         |
 | RPGRoll-Crafting | `/crafting`, `/craftingadmin`                    | RPGRoll-Lib             | Items, Economy, Guilds, Seasons                                         | **$17**         |

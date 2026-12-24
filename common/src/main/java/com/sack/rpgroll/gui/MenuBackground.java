@@ -54,6 +54,7 @@ public final class MenuBackground {
 
     /** Un título de {@link #title} sin su fondo. */
     static Component plain(Component title) {
-        return title.children().get(1);
+        // Un título vacío no llega a guardarse detrás del glifo.
+        return title.children().size() < 2 ? Component.empty() : title.children().get(1);
     }
 }
