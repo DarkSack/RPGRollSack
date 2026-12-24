@@ -64,6 +64,9 @@ MENUS = {
     # Catálogo y ficha comparten inventario (y título): la ficha usa las casillas del catálogo.
     'recipes': ('forja', 6, rng(0, 44), {}, [45, 49, 53]),
     'faces': ('forja', 3, [10, 11, 12, 14, 15, 16], {22: 'volver'}, []),
+    # El patrón de 3×3 del fabricador y las caras del clasificador: cada fila, su modo y ocho marcas.
+    'pattern': ('forja', 5, [10, 11, 12, 19, 20, 21, 28, 29, 30], {36: 'volver', 44: 'cerrar'}, [24]),
+    'sorter': ('forja', 6, [r * 9 + c for r in range(6) for c in range(1, 9)], {}, [r * 9 for r in range(6)]),
     **{f'device_{r}': device(r) for r in range(1, 7)},
 }
 
@@ -174,6 +177,12 @@ def machine(m, color, im):
     arrow(m, band(m, color, im), 13, color)
 
 
+def pattern(m, im):
+    """La flecha del patrón a lo que se fabrica."""
+    from PIL import ImageDraw
+    arrow(m, ImageDraw.Draw(im), 22, (240, 158, 46))
+
+
 def write_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2), encoding='utf-8')
@@ -184,7 +193,7 @@ def main(maquinas, preview_dir):
     import menus as m
     import menus_jugador as mj
     from PIL import Image
-    menus = {k: (v, OUT, lambda im: None) for k, v in MENUS.items()}
+    menus = {k: (v, OUT, partial(pattern, m) if k == 'pattern' else lambda im: None) for k, v in MENUS.items()}
     menus.update({f'machine_{k}': (MACHINE, OUT_MACHINES, partial(machine, m, color)) for k, color in MACHINES.items()})
     menus['machine_generic'] = (MACHINE, OUT, partial(machine, m, GENERIC))
     fluids = {f'machine_{k}': (fluid_machine(i, o, tanks), OUT_MACHINES, partial(wet, m, color, tanks))

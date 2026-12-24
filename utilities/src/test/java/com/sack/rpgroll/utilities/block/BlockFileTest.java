@@ -387,4 +387,13 @@ class BlockFileTest {
         assertEquals(6000, r.work().energy());
         assertEquals(5, TestBlocks.def("r", "{type: repairer, tier: 2, slots: {inputs: 4}, ticks: 10, energy: 0}").scaled(1, 0.01, 1).work().ticks());
     }
+
+    @Test void disableWithIsAListAndNeverForTables() {
+        String m = "type: machine, tier: 2, slots: {inputs: 3}, ticks: 100, energy: 2000, ";
+        assertEquals(List.of("A", "B"), TestBlocks.def("x", "{" + m + "disable-with: [A, B]}").disableWith());
+        assertEquals("x: disable-with", assertThrows(IllegalArgumentException.class,
+                () -> TestBlocks.def("x", "{" + m + "disable-with: A}")).getMessage());
+        assertEquals("station_industrial: disable-with", assertThrows(IllegalArgumentException.class,
+                () -> TestBlocks.def("station_industrial", "{type: table, tier: 2, disable-with: [A]}")).getMessage());
+    }
 }

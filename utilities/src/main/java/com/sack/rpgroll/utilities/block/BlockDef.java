@@ -38,6 +38,16 @@ public record BlockDef(String id, String type, boolean enabled, int tier, Map<St
                 Map.of(), Map.of(), null);
     }
 
+    /** Los plugins que lo apagan si están instalados. */
+    List<String> disableWith() {
+        return yaml.getStringList("disable-with");
+    }
+
+    BlockDef off() {
+        return new BlockDef(id, type, false, tier, names, model, modelOn, menu, inputs, outputs, onePerIngredient, tanks, pump,
+                yaml, numbers, fuels, work);
+    }
+
     /** Con los multiplicadores de config.yml; las recetas de una máquina llevan los suyos aparte. */
     BlockDef scaled(double energy, double time, long buffer) {
         return work == null ? this : new BlockDef(id, type, enabled, tier, names, model, modelOn, menu, inputs, outputs,

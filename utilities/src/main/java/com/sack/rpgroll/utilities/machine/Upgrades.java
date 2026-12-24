@@ -39,6 +39,11 @@ public record Upgrades(int speed, int efficiency, int parallel) {
         return Math.max(MIN_DURATION, (int) ceil(ticks * factor(speed, -0.25)));
     }
 
+    /** Lo que mueve en una pasada un clasificador de {@code rate}: un tercio más con la primera de velocidad. */
+    public int faster(int rate) {
+        return (int) ceil(rate / factor(speed, -0.25));
+    }
+
     /** RE por tick de una operación: un 40 % más con la primera de velocidad y un 15 % menos con la de eficiencia. */
     public long perTick(long energy, int ticks) {
         return ceil((double) energy / ticks * factor(speed, 0.40) * factor(efficiency, -0.15));

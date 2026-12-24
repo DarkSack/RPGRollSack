@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.block;
 
+import java.util.function.Predicate;
 import com.sack.rpgroll.utilities.api.ExpansionTexts;
 import com.sack.rpgroll.utilities.recipe.RecipeLoader.SourceReader;
 import com.sack.rpgroll.utilities.recipe.RecipesConfig.Problem;
@@ -57,6 +58,7 @@ public final class BlockRegistry {
 
     private final Logger log;
     private final IntToLongFunction energy;
+    private final Predicate<String> installed;
     private final Map<Plugin, Owner> owners = new LinkedHashMap<>();
     private final Map<String, Owner> claimed = new HashMap<>();
     private final Map<String, BlockDef> defs = new HashMap<>();
@@ -68,8 +70,14 @@ public final class BlockRegistry {
 
     /** @param energy el búfer de un nivel */
     public BlockRegistry(Logger log, IntToLongFunction energy) {
+        this(log, energy, plugin -> false);
+    }
+
+    /** @param installed si un plugin está instalado, aunque aún no se haya activado: para {@code disable-with} */
+    public BlockRegistry(Logger log, IntToLongFunction energy, Predicate<String> installed) {
         this.log = log;
         this.energy = energy;
+        this.installed = installed;
     }
 
     /**
@@ -268,7 +276,10 @@ public final class BlockRegistry {
                 problems.add(new Problem(prefix + f.path(), f.id(), r.reason()));
                 bad.add(f.id());
             } else {
-                found.put(f.id(), r.def().scaled(energyBy, timeBy, energy.applyAsLong(r.def().tier())));
+                BlockDef d = r.def().scaled(energyBy, timeBy, energy.applyAsLong(r.def().tier()));
+                String rival = d.enabled() ? d.disableWith().stream().filter(installed).findFirst().orElse(null) : null;
+                if (rival != null && warn) log.info(prefix + f.path() + ": apagado porque está instalado " + rival + " (disable-with).");
+                found.put(f.id(), rival == null ? d : d.off());
             }
         }
         for (String id : new TreeSet<>(o.required)) {

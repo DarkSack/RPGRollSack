@@ -63,6 +63,7 @@ final class FakeGear implements Gear {
     @Override public int max(String e) { return MAX.getOrDefault(e, 0); }
     @Override public boolean treasure(String e) { return e.equals("minecraft:mending"); }
     @Override public boolean cursed(String e) { return e.endsWith("_curse"); }
+    @Override public net.kyori.adventure.text.Component name(String e) { return net.kyori.adventure.text.Component.text(e); }
     @Override public ItemStack withEnchants(ItemStack s, Map<String, Integer> all) { return with(s, "e", write(all)); }
     @Override public ItemStack book(String e, int level) { return stacks.of("ENCHANTED_BOOK#e=" + write(Map.of(e, level)), 1); }
     @Override public int damage(ItemStack s) { return part(s, "d").isEmpty() ? 0 : Integer.parseInt(part(s, "d")); }

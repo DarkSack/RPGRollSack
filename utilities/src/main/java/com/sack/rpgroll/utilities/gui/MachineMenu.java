@@ -1,5 +1,8 @@
 package com.sack.rpgroll.utilities.gui;
 
+import com.sack.rpgroll.utilities.machine.SorterType;
+import com.sack.rpgroll.utilities.machine.ItemMachineType;
+import com.sack.rpgroll.utilities.machine.CraftWork;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.MenuSkin;
@@ -38,6 +41,8 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
     /** La casilla de cada depósito: dos de entrada y dos de salida. */
     private static final int[] TANKS = {28, 29, 33, 34};
     private static final int PROGRESS = 22;
+    /** Lo que se marca en un fabricador o en un clasificador. */
+    private static final int SETTINGS = 31;
     private static final int STATE = 45;
     private static final int OWNER = 47;
     private static final int INFO = 49;
@@ -147,8 +152,28 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
             }
         }
         setItem(PROGRESS, progressItem());
+        ItemStack settings = settingsItem();
+        if (settings != null) {
+            setItem(SETTINGS, settings);
+        }
         setItem(STATE, DeviceMenu.stateItem(lang, device));
         setItem(INFO, DeviceMenu.infoItem(lang, device));
+    }
+
+    /** El patrón del fabricador; null en las que no se marca nada. */
+    private CraftWork crafter() {
+        return type instanceof ItemMachineType t && t.work() instanceof CraftWork c ? c : null;
+    }
+
+    private ItemStack settingsItem() {
+        if (type instanceof SorterType) {
+            return new ItemBuilder(Material.COMPARATOR).setName(lang.component("menu.sorter.title"))
+                    .setLore(List.of(lang.component("menu.sorter.open"))).build();
+        }
+        return crafter() == null ? null : new ItemBuilder(Material.CRAFTING_TABLE).setName(lang.component("menu.pattern.title"))
+                .setLore(List.of(crafter().result(device).map(r -> lang.component("menu.pattern.makes", "item",
+                        TableMenu.name(fluids.stacks(), r.output(), ""))).orElseGet(() -> lang.component("menu.pattern.nothing")),
+                        lang.component("menu.pattern.open"))).build();
     }
 
     private ItemStack progressItem() {
@@ -215,7 +240,11 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
             return;
         }
         Runnable back = () -> new MachineMenu(player, device, lang, index, trust, main, access, icon, fluids).open();
-        if (raw == FACES) {
+        if (raw == SETTINGS && type instanceof SorterType) {
+            new SorterMenu(player, device, lang, index, access, icon, fluids.items(), fluids.stacks()).open();
+        } else if (raw == SETTINGS && crafter() != null) {
+            new PatternMenu(player, device, crafter(), lang, index, access, fluids.items(), fluids.stacks(), back).open();
+        } else if (raw == FACES) {
             new FacesMenu(player, device, lang, index, access, icon, back).open();
         } else if (raw == ACCESS && AccessMenu.canChange(player, device)) {
             new AccessMenu(player, device, lang, index, trust, main, back).open();

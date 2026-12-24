@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.machine;
 
+import net.kyori.adventure.text.Component;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Repairable;
 import io.papermc.paper.registry.RegistryAccess;
@@ -41,6 +42,9 @@ public interface Gear {
     boolean treasure(String enchant);
 
     boolean cursed(String enchant);
+
+    /** Su nombre en el idioma del jugador. */
+    Component name(String enchant);
 
     /** El mismo ítem con justo esos encantamientos. */
     ItemStack withEnchants(ItemStack s, Map<String, Integer> all);
@@ -109,6 +113,11 @@ public interface Gear {
         @Override public boolean cursed(String enchant) {
             Enchantment e = of(enchant);
             return e != null && e.isCursed();
+        }
+
+        @Override public Component name(String enchant) {
+            Enchantment e = of(enchant);
+            return e == null ? Component.text(enchant) : e.description();
         }
 
         @Override public ItemStack withEnchants(ItemStack s, Map<String, Integer> all) {

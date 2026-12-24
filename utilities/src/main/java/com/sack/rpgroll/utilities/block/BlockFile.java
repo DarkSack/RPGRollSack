@@ -137,6 +137,8 @@ public final class BlockFile {
             check(!y.contains("craft") || y.isConfigurationSection("craft"), "craft");
             Object enabled = y.get("enabled", true);
             check(enabled instanceof Boolean, "enabled");
+            check(!y.contains("disable-with") || !type.equals("table") && y.get("disable-with") instanceof List<?> l
+                    && l.stream().allMatch(String.class::isInstance), "disable-with");
             return new Result(new BlockDef(id, (String) type, (Boolean) enabled, tier.intValue(), names, model, modelOn,
                     menu, inputs, outputs, (Boolean) one, tanks, pump, y, numbers, fuels, work), null, List.copyOf(unknownFuels));
         } catch (Skip e) {

@@ -1,5 +1,10 @@
 package com.sack.rpgroll.utilities;
 
+import com.sack.rpgroll.utilities.machine.SorterType;
+import com.sack.rpgroll.utilities.machine.Crafting;
+import com.sack.rpgroll.utilities.machine.CraftWork;
+import com.sack.rpgroll.utilities.machine.DisenchantWork;
+import com.sack.rpgroll.utilities.machine.EnchantWork;
 import com.sack.rpgroll.utilities.machine.Gear;
 import com.sack.rpgroll.utilities.machine.RepairWork;
 import com.sack.rpgroll.utilities.machine.ItemMachineType;
@@ -142,6 +147,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     /** Crea el tipo de una máquina de una expansión. */
     private java.util.function.BiFunction<MachineSpec, Supplier<BlockLook>, DeviceType> machineTypes;
     private FluidIcons fluidIcons;
+    private final Crafting.Cached crafting = new Crafting.Cached(Crafting.BUKKIT);
     /** Crea el tipo de un bloque de {@code blocks/}. */
     private java.util.function.BiFunction<BlockDef, Supplier<BlockLook>, DeviceType> blockTypes;
     private BlockRegistry blocks;
@@ -200,7 +206,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         EnergyConfig energyConfig = energyConfig(); // cambiar tiers pide reiniciar: los tipos se crean con estos
         energyConfig.legacy().forEach(section -> getLogger().warning("energy.yml: '" + section
                 + "' ya no se usa; sus cifras están en blocks/" + LEGACY_FILES.get(section) + ".yml"));
-        blocks = new BlockRegistry(getLogger(), tier -> energyConfig.tier(tier).capacity());
+        blocks = new BlockRegistry(getLogger(), tier -> energyConfig.tier(tier).capacity(),
+                name -> Bukkit.getPluginManager().getPlugin(name) != null); // cargados todos antes de activarse el primero
         expansions.blocks(blocks.texts());
         lang = new UtilitiesLang(this, expansions);
         lang.reload(locale());
@@ -299,6 +306,13 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                     d.tanks()), look);
             case "repairer" -> new ItemMachineType(d, energyConfig, new RepairWork(d, Gear.BUKKIT, Stacks.BUKKIT), () -> recipeItems,
                     pusher::push, look);
+            case "enchanter" -> new ItemMachineType(d, energyConfig, new EnchantWork(d, Gear.BUKKIT, Stacks.BUKKIT), () -> recipeItems,
+                    pusher::push, look);
+            case "disenchanter" -> new ItemMachineType(d, energyConfig, new DisenchantWork(d, Gear.BUKKIT, Stacks.BUKKIT,
+                    () -> recipeItems), () -> recipeItems, pusher::push, look);
+            case "crafter" -> new ItemMachineType(d, energyConfig, new CraftWork(d, Stacks.BUKKIT, () -> recipeItems, crafting),
+                    () -> recipeItems, pusher::push, look);
+            case "sorter" -> new SorterType(d, energyConfig, () -> recipeItems, Stacks.BUKKIT, pusher, look);
             default -> energyType(d, energyConfig, look, itemEnergy, battery::withCharge, energy::refreshRole,
                     () -> fluidsConfig, () -> recipeItems);
         };
@@ -517,6 +531,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
 
     /** Lo que una máquina puede poner en {@code import}. Se lee en cada carga: las de horno cambian con los datapacks. */
     private java.util.Map<String, List<UtilRecipe>> recipeImports() {
+        crafting.clear(); // por lo mismo
         return java.util.Map.of("smelting", VanillaSmelting.read(Bukkit.recipeIterator()),
                 "stonecutting", VanillaStonecutting.read(Bukkit.recipeIterator()),
                 "compression", compression.recipes().stream().filter(r -> r.id().startsWith("compress_")).toList(),
