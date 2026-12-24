@@ -1666,4 +1666,23 @@ class DeviceServiceTest {
         settle();
         verify(displays).update(live);
     }
+
+    /** Un detector parado del todo ya no se tickea: su señal se quita al pausarlo y al fallar. */
+    @Test void aStoppedDetectorGoesSilent() {
+        var detector = mock(com.sack.rpgroll.utilities.world.DetectorType.class);
+        Device d = new Device(UUID.randomUUID(), detector, pos, UUID.randomUUID(), "PRIVATE", DeviceState.PAUSED, new HashMap<>(),
+                new DeviceInventory(0, stacks));
+        index.put(d);
+        service.resume(d);
+        main.drain();
+        d.setState(DeviceState.PROCESSING);
+        main.drain();
+        verify(detector, never()).silence(any());
+        service.pause(d);
+        main.drain();
+        verify(detector).silence(d);
+        d.setState(DeviceState.ERROR);
+        main.drain();
+        verify(detector, times(2)).silence(d);
+    }
 }

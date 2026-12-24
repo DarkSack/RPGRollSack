@@ -12,6 +12,7 @@ import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
 import com.sack.rpgroll.utilities.scheduler.TickRegistry;
 import com.sack.rpgroll.utilities.storage.Database;
+import com.sack.rpgroll.utilities.world.DetectorType;
 import com.sack.rpgroll.utilities.world.Front;
 import org.bukkit.Chunk;
 import org.bukkit.GameMode;
@@ -190,6 +191,8 @@ public final class DeviceService {
                 modelPending.remove(d);
                 if (!d.busy && index.byId(d.id).orElse(null) == d) {
                     displays.update(d);
+                    // Parado del todo ya no se tickea: sin esto, su señal se quedaría dada
+                    if (d.type instanceof DetectorType t && (d.state == DeviceState.PAUSED || d.state == DeviceState.ERROR)) t.silence(d);
                 }
             });
         }

@@ -1,6 +1,7 @@
 package com.sack.rpgroll.utilities;
 
 import com.sack.rpgroll.utilities.device.Absorbed;
+import com.sack.rpgroll.utilities.gui.DetectorMenu;
 import com.sack.rpgroll.utilities.recipe.Brewing;
 import com.sack.rpgroll.utilities.recipe.PotionKeys;
 import com.sack.rpgroll.utilities.machine.SorterType;
@@ -126,6 +127,8 @@ import com.sack.rpgroll.utilities.storage.Database;
 import com.sack.rpgroll.utilities.storage.Dialect;
 import com.sack.rpgroll.utilities.world.BukkitFrontWorld;
 import com.sack.rpgroll.utilities.world.BukkitZoneWorld;
+import com.sack.rpgroll.utilities.world.DetectorType;
+import com.sack.rpgroll.utilities.world.Feeder;
 import com.sack.rpgroll.utilities.world.FisherWork;
 import com.sack.rpgroll.utilities.world.ItemCollector;
 import com.sack.rpgroll.utilities.world.MinerWork;
@@ -341,6 +344,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                     () -> recipeItems, pusher::push, look);
             case "collector" -> new ZoneType(d, energyConfig, d.world().experience() ? new OrbCollector(d, zone)
                     : new ItemCollector(d, zone, () -> recipeItems, Stacks.BUKKIT), zone, () -> recipeItems, pusher::push, look);
+            case "feeder" -> new ZoneType(d, energyConfig, new Feeder(d, zone, () -> recipeItems, Stacks.BUKKIT), zone,
+                    () -> recipeItems, pusher::push, look);
+            case "detector" -> new DetectorType(d, energyConfig, zone, look);
             case "tank" -> new TankType(d, look, () -> fluidsConfig, () -> recipeItems, pusher::push);
             case "pump" -> new PumpType(d, energyConfig, look, () -> fluidsConfig, () -> recipeItems, pusher::push, PumpWorld.BUKKIT);
             case "machine" -> new MachineType(new MachineSpec(d.id(), d.tier(), d.inputs(), d.outputs(), d.onePerIngredient(),
@@ -365,6 +371,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                     case TableType t -> new TableMenu(p, d, lang, index, trust, main, canUse, () -> recipeLoader.current(),
                             recipeItems, Stacks.BUKKIT, prompts, "");
                     case WorkMachine t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
+                    case DetectorType t -> new DetectorMenu(p, d, lang, index, trust, main, canUse);
                     case OneTankType t -> new FluidDeviceMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
                     default -> new DeviceMenu(p, d, lang, index, trust, main, canUse, fluidIcons);
                 }).open(),

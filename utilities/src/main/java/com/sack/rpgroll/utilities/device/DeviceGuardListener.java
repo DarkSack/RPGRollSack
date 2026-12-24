@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.device;
 
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.Directional;
@@ -17,6 +18,7 @@ import org.bukkit.event.block.LeavesDecayEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.ProjectileHitEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -120,6 +122,14 @@ public final class DeviceGuardListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onForm(BlockFormEvent e) {
         cancelIfCarrier(e.getBlock(), e);
+    }
+
+    /** La diana de un detector: una flecha le cambiaría la señal. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onProjectile(ProjectileHitEvent e) {
+        if (e.getHitBlock() != null && e.getHitBlock().getType() == Material.TARGET) {
+            cancelIfCarrier(e.getHitBlock(), e);
+        }
     }
 
     /** Un cubo con agua (también los de peces) anegaría el portador: la rejilla y la barrera lo admiten. */

@@ -151,4 +151,27 @@ class DeviceDisplaysTest {
         displays.spawn(d);
         verify(shown).setRotation(0, 90);
     }
+
+    /** Dentro de un portador opaco no hay luz: el modelo saldría negro. */
+    @Test void aModelInsideATargetHasItsOwnLight() {
+        World w = mock(World.class);
+        ItemDisplay shown = display(w, UUID.randomUUID(), 5);
+        when(w.spawn(any(), eq(ItemDisplay.class), any(java.util.function.Consumer.class))).thenAnswer(i -> {
+            i.<java.util.function.Consumer<ItemDisplay>>getArgument(2).accept(shown);
+            return shown;
+        });
+        ItemStack fresh = mock(ItemStack.class);
+        DeviceDisplays displays = new DeviceDisplays(n -> w) {
+            @Override ItemStack item(Device x) { return fresh; }
+        };
+        DeviceType type = mock(DeviceType.class);
+        Device d = new Device(UUID.randomUUID(), type, new BlockPos("w", 5, 64, 3), UUID.randomUUID(), "TRUSTED",
+                DeviceState.OFF, new HashMap<>(), new DeviceInventory(0, null));
+        when(type.carrier()).thenReturn(org.bukkit.Material.WAXED_COPPER_GRATE);
+        displays.spawn(d);
+        verify(shown, never()).setBrightness(any());
+        when(type.carrier()).thenReturn(org.bukkit.Material.TARGET);
+        displays.spawn(d);
+        verify(shown).setBrightness(new org.bukkit.entity.Display.Brightness(0, 15));
+    }
 }

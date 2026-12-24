@@ -30,4 +30,36 @@ public interface ZoneWorld extends WorldAccess {
 
     /** Quita esa entidad del mundo y devuelve su UUID y los de las que se tragó; vacío si ya no está. */
     List<UUID> take(UUID entity);
+
+    /**
+     * Un animal del juego, de los que se crían.
+     *
+     * @param age     negativa en una cría, positiva mientras descansa de criar y 0 en los demás
+     * @param ready   si puede ponerse en celo ahora
+     * @param foreign si es de otro plugin o está sin domar
+     */
+    record Animal(UUID id, BlockPos at, String species, int age, boolean ready, boolean foreign) { }
+
+    List<Animal> animals(BlockPos center, int radius);
+
+    /** Si ese material es comida de algún animal. */
+    boolean food(String material);
+
+    boolean eats(UUID animal, ItemStack food);
+
+    /** Lo pone en celo a nombre del dueño; falso, sin tocar nada, si otro plugin lo cancela. */
+    boolean love(UUID animal, UUID owner);
+
+    /** Le quita a una cría un 10 % de lo que le falta, como en la mano. */
+    void grow(UUID animal);
+
+    enum Counted { PLAYERS, MONSTERS, ANIMALS, ITEMS }
+
+    /** Cuántos hay; de los jugadores, sin contar a los que {@code owner} no puede ver ni a los espectadores. */
+    int count(Counted what, BlockPos center, int radius, UUID owner);
+
+    /** La potencia de redstone que da el bloque de un detector. */
+    int power(BlockPos p);
+
+    void power(BlockPos p, int level);
 }

@@ -59,6 +59,23 @@ class DeviceGuardListenerTest {
         return e;
     }
 
+    /** Una flecha cambiaría la señal de un detector: su portador es una diana. */
+    @Test void projectilesOnATargetCarrierDoNothing() {
+        var type = mock(com.sack.rpgroll.utilities.api.DeviceType.class);
+        when(type.carrier()).thenReturn(Material.TARGET);
+        index.put(new Device(UUID.randomUUID(), type, new BlockPos("w", 5, 64, 0), UUID.randomUUID(), "PRIVATE", null, null, null));
+        var listener = new DeviceGuardListener(index, service, ExplosionPolicy.IMMUNE);
+        for (int x : new int[] {5, 9}) {
+            var e = mock(org.bukkit.event.entity.ProjectileHitEvent.class);
+            Block b = block(x, 64, 0);
+            when(b.getType()).thenReturn(Material.TARGET);
+            when(e.getHitBlock()).thenReturn(b);
+            listener.onProjectile(e);
+            verify(e, times(x == 5 ? 1 : 0)).setCancelled(true);
+        }
+        listener.onProjectile(mock(org.bukkit.event.entity.ProjectileHitEvent.class)); // dio a una entidad
+    }
+
     @Test void pistonPushingACarrierIsCancelled() {
         carrierAt(5, 64, 0);
         var e = pushEast(block(3, 64, 0), List.of(block(5, 64, 0)));

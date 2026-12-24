@@ -6,8 +6,10 @@ import com.sack.rpgroll.utilities.world.Front;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.CustomModelData;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.inventory.ItemStack;
@@ -44,6 +46,7 @@ public class DeviceDisplays {
             e.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(s, s, s),
                     new AxisAngle4f()));
             turn(d, e);
+            if (d.type.carrier() == Material.TARGET) e.setBrightness(new Display.Brightness(0, 15)); // opaco: dentro no hay luz
             e.getPersistentDataContainer().set(DEVICE, PersistentDataType.STRING, d.id.toString());
         });
     }
