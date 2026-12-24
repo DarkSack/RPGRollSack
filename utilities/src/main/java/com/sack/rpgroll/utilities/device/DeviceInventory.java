@@ -133,14 +133,22 @@ public final class DeviceInventory implements ItemHandler {
     /** Una entrada por ranura; null = vacía. */
     public byte[][] snapshot() {
         byte[][] out = new byte[slots.length][];
-        for (int i = 0; i < slots.length; i++) {
-            if (slots[i] != null && cache[i] == null) {
-                cache[i] = stacks.toBytes(slots[i]);
-                serializations++;
-            }
-            out[i] = slots[i] == null ? null : cache[i];
-        }
+        for (int i = 0; i < slots.length; i++) out[i] = bytes(i);
         return out;
+    }
+
+    /** Distingue lo que hay en esa ranura de cualquier otra cosa, con sus datos y su cantidad; 0 si está vacía. */
+    public int fingerprint(int slot) {
+        return java.util.Arrays.hashCode(bytes(slot)); // 0 con null
+    }
+
+    private byte[] bytes(int slot) {
+        if (slots[slot] == null) return null;
+        if (cache[slot] == null) {
+            cache[slot] = stacks.toBytes(slots[slot]);
+            serializations++;
+        }
+        return cache[slot];
     }
 
     public void load(byte[][] data) {

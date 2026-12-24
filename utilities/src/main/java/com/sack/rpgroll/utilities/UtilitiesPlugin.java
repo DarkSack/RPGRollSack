@@ -1,5 +1,8 @@
 package com.sack.rpgroll.utilities;
 
+import com.sack.rpgroll.utilities.machine.Gear;
+import com.sack.rpgroll.utilities.machine.RepairWork;
+import com.sack.rpgroll.utilities.machine.ItemMachineType;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 import com.sack.rpgroll.licensing.LibVersion;
@@ -294,6 +297,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "pump" -> new PumpType(d, energyConfig, look, () -> fluidsConfig, () -> recipeItems, pusher::push, PumpWorld.BUKKIT);
             case "machine" -> machineTypes.apply(new MachineSpec(d.id(), d.tier(), d.inputs(), d.outputs(), d.onePerIngredient(),
                     d.tanks()), look);
+            case "repairer" -> new ItemMachineType(d, energyConfig, new RepairWork(d, Gear.BUKKIT, Stacks.BUKKIT), () -> recipeItems,
+                    pusher::push, look);
             default -> energyType(d, energyConfig, look, itemEnergy, battery::withCharge, energy::refreshRole,
                     () -> fluidsConfig, () -> recipeItems);
         };

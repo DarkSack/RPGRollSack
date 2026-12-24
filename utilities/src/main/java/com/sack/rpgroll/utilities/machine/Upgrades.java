@@ -16,6 +16,11 @@ public record Upgrades(int speed, int efficiency, int parallel) {
     static final int MAX_OPERATIONS = 4;
     private static final double REPEAT = 0.8;
 
+    /** Si vale en una máquina que hace una sola operación cada vez: velocidad y eficiencia. */
+    static boolean serial(String id) {
+        return SPEED.equals(id) || EFFICIENCY.equals(id);
+    }
+
     /** Un id desconocido o null no cuenta. */
     public static Upgrades of(Iterable<String> ids) {
         int speed = 0;

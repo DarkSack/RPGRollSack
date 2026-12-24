@@ -347,4 +347,44 @@ class BlockFileTest {
         assertEquals(4, four.tier());
         assertEquals(5, five.tier());
     }
+
+    private static final String XP = "fluids: [{role: input, capacity: 64000}]";
+
+    @Test void workMachinesParse() {
+        BlockDef r = TestBlocks.def("r", "{type: repairer, tier: 2, slots: {inputs: 4}, ticks: 100, energy: 4000}");
+        assertEquals(new WorkSpec(100, 4000, 40, Set.of(), Set.of("minecraft"), true, true, 16), r.work());
+        assertEquals(6, r.outputs());
+        BlockDef e = TestBlocks.def("e", "{type: enchanter, tier: 3, slots: {inputs: 6, outputs: 2}, ticks: 200, energy: 20000,"
+                + " xp-per-level: 7, enchantments: {deny: [Mending, 'otro:raro']}, foreign-items: false, " + XP + "}");
+        assertEquals(Set.of("minecraft:mending", "otro:raro"), e.work().deny());
+        assertEquals(7, e.work().xpPerLevel());
+        assertFalse(e.work().foreignItems());
+        assertEquals(2, e.outputs());
+        BlockDef s = TestBlocks.def("s", "{type: sorter, tier: 2, slots: {inputs: 6}, energy: 10, rate: 32}");
+        assertEquals(0, s.outputs());
+        assertEquals(32, s.work().rate());
+        assertEquals("rpgroll_utilities:machine_generic", BlockLook.generic("sorter", 2, false).model());
+    }
+
+    @Test void workMachineReasons() {
+        for (var c : Map.of("type: repairer, slots: {inputs: 1}, ticks: 100, energy: 1", "slots",
+                "type: repairer, slots: {inputs: 2}, energy: 1", "ticks",
+                "type: crafter, slots: {inputs: 6}, ticks: 1, energy: 1", "ticks",
+                "type: crafter, slots: {inputs: 6}, ticks: 5, energy: 99999999", "energy",
+                "type: crafter, slots: {inputs: 6}, ticks: 5, energy: 1, namespaces: todos", "namespaces",
+                "type: enchanter, slots: {inputs: 2}, ticks: 5, energy: 1", "fluids", // sin depósito de experiencia
+                "type: repairer, slots: {inputs: 2}, ticks: 5, energy: 1, mending: quiza", "mending",
+                "type: sorter, slots: {inputs: 6, outputs: 1}, energy: 1", "slots",
+                "type: sorter, slots: {inputs: 6}, energy: 1, rate: 65", "rate").entrySet()) {
+            IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> TestBlocks.def("x", "{tier: 2, " + c.getKey() + "}"), c.getKey());
+            assertEquals("x: " + c.getValue(), ex.getMessage(), c.getKey());
+        }
+    }
+
+    @Test void multipliersReachTheWorkMachines() {
+        BlockDef r = TestBlocks.def("r", "{type: repairer, tier: 2, slots: {inputs: 4}, ticks: 100, energy: 4000}").scaled(1.5, 0.5, 1_000_000);
+        assertEquals(50, r.work().ticks());
+        assertEquals(6000, r.work().energy());
+        assertEquals(5, TestBlocks.def("r", "{type: repairer, tier: 2, slots: {inputs: 4}, ticks: 10, energy: 0}").scaled(1, 0.01, 1).work().ticks());
+    }
 }

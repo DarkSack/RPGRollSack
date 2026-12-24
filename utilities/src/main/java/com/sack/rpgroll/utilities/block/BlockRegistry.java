@@ -240,6 +240,8 @@ public final class BlockRegistry {
         String prefix = o.plugin.getName() + "/blocks/";
         List<Problem> problems = new ArrayList<>();
         scan.problems().forEach(p -> problems.add(new Problem(prefix + p.file(), p.recipe(), p.reason())));
+        double energyBy = multiplier(o, config, "energy-multiplier", warn);
+        double timeBy = multiplier(o, config, "time-multiplier", warn);
         Map<String, BlockDef> found = new LinkedHashMap<>();
         Map<String, String> paths = new HashMap<>();
         Set<String> bad = new HashSet<>();
@@ -266,7 +268,7 @@ public final class BlockRegistry {
                 problems.add(new Problem(prefix + f.path(), f.id(), r.reason()));
                 bad.add(f.id());
             } else {
-                found.put(f.id(), r.def());
+                found.put(f.id(), r.def().scaled(energyBy, timeBy, energy.applyAsLong(r.def().tier())));
             }
         }
         for (String id : new TreeSet<>(o.required)) {
@@ -278,8 +280,7 @@ public final class BlockRegistry {
             paths.put(id, prefix + id + ".yml");
             problems.add(new Problem(prefix + id + ".yml", id, "required"));
         }
-        return new Read(found, paths, bad, List.copyOf(problems), multiplier(o, config, "energy-multiplier", warn),
-                multiplier(o, config, "time-multiplier", warn));
+        return new Read(found, paths, bad, List.copyOf(problems), energyBy, timeBy);
     }
 
     /** El archivo de serie del jar; null si no está o no vale (un jar así es un fallo de empaquetado). */
