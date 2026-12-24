@@ -23,7 +23,7 @@ class PluginFileTest {
 
     @Test
     void versionMatchesTheBuild() throws Exception {
-        assertEquals("0.3.0", plugin.getString("version"));
-        assertTrue(Files.readString(Path.of("build.gradle.kts")).contains("version = \"0.3.0\""));
+        assertEquals("0.4.0", plugin.getString("version"));
+        assertTrue(Files.readString(Path.of("build.gradle.kts")).contains("version = \"0.4.0\""));
     }
 }

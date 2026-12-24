@@ -25,8 +25,8 @@ crops:
 # izquierdo se recoge.
 served:
   enabled: true
-  # Quién come de un plato servido: anyone (cualquiera) o trusted (solo quien podría romper el bloque de debajo). Recogerlo siempre
-  # es de quien podría romperlo.
+  # Quién come de un plato servido: anyone (cualquiera, también las visitas en un terreno protegido) o trusted (solo quien podría
+  # romper el bloque de debajo). Recogerlo siempre es de quien podría romperlo.
   eat: anyone
   # Platos por chunk, de 1 a 256.
   per-chunk: 48

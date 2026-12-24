@@ -225,6 +225,22 @@ class ServedServiceTest {
         assertEquals(65, t.dishes().getLast().getLocation().getY(), "una valla se ve de 1 y choca de 1,5");
     }
 
+    /** Como los da el servidor: una escalera viene partida en cajas que ninguna cubre el centro entero. */
+    @Test
+    void stairsUpsideDownAreATable() {
+        Block block = t.world.block(1, 64, 0);
+        Table.boxes(block, new double[]{0, 0, 0, 1, 1, 0.5}, new double[]{0, 0.5, 0.5, 1, 1, 1});
+        assertEquals(1, ServedService.surface(block).orElseThrow());
+        Table.boxes(block, new double[]{0, 0, 0, 1, 1, 0.5}, new double[]{0, 0, 0.5, 1, 0.5, 1});
+        assertTrue(ServedService.surface(block).isEmpty(), "del derecho, el plato se clavaría en el escalón");
+        Table.boxes(block, new double[]{0, 0, 0, 1, 0.5, 1}, new double[]{0, 0.5, 0, 1, 1, 0.5});
+        assertTrue(ServedService.surface(block).isEmpty(), "partida de la otra manera");
+        Table.boxes(block, new double[]{0.45, 0, 0.45, 0.55, 1, 0.55});
+        assertTrue(ServedService.surface(block).isEmpty(), "un palo no sostiene un plato");
+        Table.boxes(block, new double[]{0.25, 0, 0.25, 0.75, 1.5, 0.75});
+        assertEquals(1, ServedService.surface(block).orElseThrow(), "el poste de un muro sí");
+    }
+
     @Test
     void limitPerChunk() {
         t.rules = new ServedRules(true, true, 1);

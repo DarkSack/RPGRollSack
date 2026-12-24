@@ -55,7 +55,11 @@ public final class ServedListener implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    /**
+     * También si llega cancelado: WorldGuard no deja a las visitas tocar entidades en un terreno, y servir es invitar. Quien no
+     * quiera, tiene {@code served.eat: trusted}; recoger lo decide siempre el dueño del terreno.
+     */
+    @EventHandler(priority = EventPriority.HIGH)
     public void onUse(PlayerInteractEntityEvent e) {
         if (e.getRightClicked() instanceof Interaction dish && ServedDisplays.isDish(dish)) {
             e.setCancelled(true);

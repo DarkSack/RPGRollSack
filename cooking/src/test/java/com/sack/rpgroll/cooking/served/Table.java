@@ -83,6 +83,13 @@ final class Table {
         when(block.isReplaceable()).thenReturn(height == 0);
     }
 
+    /** Un bloque de esas cajas: {x0, y0, z0, x1, y1, z1}. */
+    static void boxes(Block block, double[]... boxes) {
+        top(block, 1);
+        when(block.getCollisionShape().getBoundingBoxes()).thenReturn(java.util.Arrays.stream(boxes)
+                .map(b -> new BoundingBox(b[0], b[1], b[2], b[3], b[4], b[5])).toList());
+    }
+
     static void air(Block block) {
         top(block, 0);
     }

@@ -31,6 +31,8 @@ public final class ServedService {
     private static final Set<String> VESSELS = Set.of("plate", "cup", "glass");
     /** Tras comer, un botón que sigue apretado no recoge también el plato vacío. */
     private static final int PAUSE = 10;
+    /** Dónde se mide una mesa: el centro del plato y su borde. */
+    private static final double[] EDGES = {0.15, 0.35, 0.65, 0.85};
 
     private final ServedDisplays displays;
     private final Supplier<ServedRules> rules;
@@ -187,11 +189,28 @@ public final class ServedService {
         return player.getGameMode() == GameMode.SURVIVAL || player.getGameMode() == GameMode.CREATIVE;
     }
 
-    /** No se usa BlockSupport: una losa de abajo no sostiene nada para Minecraft, y como mesa sirve. */
+    /**
+     * La altura a la que se apoya un plato: el centro tiene que ser llano y nada alrededor puede asomar por encima. No se usa
+     * BlockSupport: una losa de abajo no sostiene nada para Minecraft, y como mesa sirve.
+     */
     static OptionalDouble surface(Block block) {
-        return block.getCollisionShape().getBoundingBoxes().stream()
-                .filter(b -> b.getMinX() <= 0.35 && b.getMaxX() >= 0.65 && b.getMinZ() <= 0.35 && b.getMaxZ() >= 0.65)
-                .mapToDouble(BoundingBox::getMaxY).max().stream().map(y -> Math.min(1, y)).findFirst(); // una valla mide 1,5
+        Collection<BoundingBox> boxes = block.getCollisionShape().getBoundingBoxes();
+        double height = height(boxes, 0.5, 0.5);
+        for (double x : EDGES) {
+            for (double z : EDGES) {
+                boolean center = x > 0.3 && x < 0.7 && z > 0.3 && z < 0.7;
+                double here = height(boxes, x, z);
+                if (here > height || center && here < height) {
+                    return OptionalDouble.empty();
+                }
+            }
+        }
+        return height == 0 ? OptionalDouble.empty() : OptionalDouble.of(Math.min(1, height)); // una valla mide 1,5
+    }
+
+    private static double height(Collection<BoundingBox> boxes, double x, double z) {
+        return boxes.stream().filter(b -> b.getMinX() <= x && b.getMaxX() >= x && b.getMinZ() <= z && b.getMaxZ() >= z)
+                .mapToDouble(BoundingBox::getMaxY).max().orElse(0);
     }
 
     private static boolean covered(Block support) {
