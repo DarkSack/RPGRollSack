@@ -809,8 +809,11 @@ RCON, 25727 paquete y 25728 JMX. Pasos: `node scripts/qa4d1.js <paso>`. Jars de 
 
 - Encontrado y arreglado: el fabricador tomaba un ítem de Utilities por su material, y `/rpgu machine recover` no sacaba nada
   de una máquina apagada.
-- Sin probar: el cliente (modelos, menús y clics de experiencia vistos por un jugador), un datapack que quite una receta marcada y
-  `foreign-items: false` en el servidor (tiene pruebas unitarias).
+- Cliente de Sack en 26.3 el 2026-12-24, sobre una copia del mundo (`utilities-qa-4d1-cliente`; la escena la deja
+  `qa4d1.js escena`): PASS en los siete modelos parados y en marcha, los nueve menús dibujados, el patrón del horno, las caras y
+  marcas del clasificador y meter y sacar un nivel (107 puntos = 2 140 mB, y vuelve entero). Mayús+clic no se pudo mandar
+  desde el cliente: lo cubren los bots (`xp`).
+- Sin probar: un datapack que quite una receta marcada y `foreign-items: false` en el servidor (tiene pruebas unitarias).
 
 ### Trampas nuevas
 
@@ -818,3 +821,5 @@ RCON, 25727 paquete y 25728 JMX. Pasos: `node scripts/qa4d1.js <paso>`. Jars de 
   `execute if items entity <jugador> container.* <ítem>[componente=valor]`.
 - `xp query` redondea hacia abajo: tras `xp add 1000` puede decir 999.
 - El consumo por tick se redondea hacia arriba: la arcilla cuesta 3 040 RE, no 3 000.
+- El `config.yml` del banco, heredado de fases viejas, trae `menus.pack: ""`: los menús salen sin dibujo. De fábrica es `auto`.
+- El clasificador no hace caso de `time-multiplier`: para verlo encendido, `tick rate 2`.
