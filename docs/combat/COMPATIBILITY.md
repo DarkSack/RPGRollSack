@@ -11,7 +11,7 @@ local; el detalle está en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 | Paper 26.3 | Arranque, comandos por RCON y cliente real el 2026-12-09 (técnica, esquiva, chakram, tecla Q). Desde ese día el movimiento del brazo se busca por clave: 26.3 lo llama `attack_animation` |
 | Java | 25 |
 | Folia, Spigot | No |
-| Cliente Java | Vanilla, sin mods. Probado con bots, no con un cliente real |
+| Cliente Java | Vanilla, sin mods. Probado con bots en 26.1.2 y con un cliente real en 26.3 (2026-12-23) |
 | Bedrock (Geyser) | Aplazado. No se ha mirado ningún control táctil |
 
 ## Módulos de RPGRoll
