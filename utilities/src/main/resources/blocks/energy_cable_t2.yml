@@ -6,8 +6,8 @@
 #   pendiente. Un model o un menu nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
 #
 # Quitar un bloque
-#   Borra este archivo o pon enabled: false. Los ya colocados se quedan quietos con su contenido y un administrador los
-#   recupera con /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Borra este archivo o pon enabled: false. Los ya colocados se quedan quietos con su contenido y un administrador
+#   saca sus ítems con /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
 #   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
 #   línea de .copied y reinicia.
 #

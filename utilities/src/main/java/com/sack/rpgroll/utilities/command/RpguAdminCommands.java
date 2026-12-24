@@ -544,7 +544,7 @@ public final class RpguAdminCommands {
             DeviceRow r = row.get();
             Optional<DeviceType> type = registry.get(r.type());
             if (type.isEmpty()) {
-                lang.send(s, "rpgu.unknown_type", "type", r.type());
+                giveContent(admin, r);
                 return;
             }
             if (r.pos() == null) { // forma de ítem: el ítem se perdió; solo uno de los dos podrá colocarse
@@ -561,6 +561,23 @@ public final class RpguAdminCommands {
                     }
                 });
             }
+        }));
+    }
+
+    /** De un tipo apagado o borrado no hay máquina que dar, ni está cargada: solo lo que lleva dentro, de la base. */
+    private void giveContent(Player admin, DeviceRow r) {
+        if (r.inventory() == null || r.inventory().isEmpty()) {
+            lang.send(admin, "rpgu.unknown_type", "type", r.type());
+            return;
+        }
+        repo.takeSlots(r.id(), r.inventory().keySet()).whenComplete((taken, ex) -> main.execute(() -> {
+            if (ex != null) {
+                lang.send(admin, "rpgu.db_error");
+                return;
+            }
+            taken.values().forEach(b -> give(admin, host.item(b)));
+            audit.record(admin.getName(), "device.admin.recover.hidden", r.id().toString(), r.type() + " " + taken.size());
+            lang.send(admin, "rpgu.machine.recovered_hidden", "count", taken.size(), "id", r.id());
         }));
     }
 

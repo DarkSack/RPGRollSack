@@ -296,7 +296,7 @@ rpgu:
     removed: "&aDispositivo {id} removido."
     not_recoverable: "&cO dispositivo {id} está colocado e saudável; não precisa de recuperação."
     recovered: "&aItem do dispositivo {id} entregue."
-    recovered_hidden: "&a{count} itens escondidos de {id} entregues; a máquina continua no lugar."
+    recovered_hidden: "&a{count} itens de {id} entregues; a máquina continua no lugar."
   audit:
     empty: "&7Sem registros."
     line: "&7{line}"
