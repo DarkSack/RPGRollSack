@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class LangKeysTest {
 
-    private static final String KEY = "\"(general|station|amount|hub|book|recipe|steps|admin|problems|command|crop|crops|plant|nutrition)\\.[a-z_.]*[a-z_]\"";
+    private static final String KEY = "\"(general|station|amount|hub|book|recipe|steps|admin|problems|command|crop|crops|plant|nutrition|served)\\.[a-z_.]*[a-z_]\"";
 
     /** Los motivos que ponen el lector y el validador del contenido. */
     private static final List<String> PROBLEMS = List.of("id", "duplicate", "section", "yaml", "kind", "utensil", "item_numbers",
@@ -69,7 +69,6 @@ class LangKeysTest {
         }
         Set<String> used = find(KEY, code.toString()).stream().map(k -> k.replace("\"", "")).collect(Collectors.toCollection(TreeSet::new));
         used.removeAll(Set.of("crops.look", "served.enabled", "served.eat")); // son de config.yml
-        used.removeAll(Set.of("block.decorated_pot.place", "entity.generic.drink", "entity.generic.eat", "entity.item.pickup")); // sonidos
         used.remove("nutrition.yml");
         for (Enum<?>[] all : List.of(Heat.values(), Climate.Heat.values(), Climate.Damp.values(), Soil.Level.values(), BookMenu.Section.values(), ItemKind.values(),
                 Nutrient.values(), NutritionRules.Level.values())) {

@@ -3,6 +3,7 @@ package com.sack.rpgroll.cooking.served;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.cooking.item.Live;
 import com.sack.rpgroll.cooking.item.CookingItems;
+import com.sack.rpgroll.cooking.item.Look;
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.ItemKind;
 import com.sack.rpgroll.cooking.model.ItemRef;
@@ -47,7 +48,7 @@ final class Table {
     ServedRules rules = new ServedRules(true, true, 48);
     boolean mine = true;
     boolean cancelMeal;
-    final ServedDisplays displays = new ServedDisplays(item -> new ServedDisplays.Look(item, true),
+    final ServedDisplays displays = new ServedDisplays(item -> new Look(item, true),
             item -> Live.ref(item).toString().getBytes(), bytes -> Live.stack(ItemRef.parse(new String(bytes)), 1));
     final ServedService service = new ServedService(displays, () -> rules, Table::meal, (p, b, i) -> mine, (p, b) -> mine, (p, item) -> {
         if (!cancelMeal) {

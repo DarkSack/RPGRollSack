@@ -39,6 +39,7 @@ import com.sack.rpgroll.cooking.item.CookingItems;
 import com.sack.rpgroll.cooking.item.CraftRecipes;
 import com.sack.rpgroll.cooking.item.ExternalItems;
 import com.sack.rpgroll.cooking.item.ItemMatcher;
+import com.sack.rpgroll.cooking.item.Look;
 import com.sack.rpgroll.cooking.item.VanillaGuard;
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.ItemRef;
@@ -137,7 +138,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                 items -> ItemStack.serializeItemsAsBytes(items.stream().map(i -> i == null ? ItemStack.empty() : i).toList()),
                 bytes -> Arrays.stream(ItemStack.deserializeItemsFromBytes(bytes)).map(i -> i.isEmpty() ? null : i)
                         .collect(Collectors.toList())));
-        stations = new StationService(kitchen, repository, new StationDisplays(this::look, this::partLook), Protection::canBreak);
+        stations = new StationService(kitchen, repository, new StationDisplays(this::look, this::partLook, this::servedLook), Protection::canBreak);
         StationListener.PlaceCheck canPlace = (player, block, item) -> Protection.canPlace(player, List.of(block), item);
         CropSkin skin = wires() ? new WireSkin() : new CropDisplays(look -> cropLook("crop/", look));
         crops = new CropService(kitchen, new CropRepository(), skin, new WorldGround(), Protection::canBreak, canPlace,
@@ -313,11 +314,11 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
     }
 
     /** Un plato servido. Uno añadido en los YAML no trae modelo 3D: su icono, tumbado. */
-    private ServedDisplays.Look servedLook(ItemStack item) {
+    private Look servedLook(ItemStack item) {
         String id = item.getType() == Material.BOWL ? "bowl" : CookingItems.id(item).orElse("");
         boolean solid = packServed && servedModels.computeIfAbsent(id,
                 i -> getResource("resourcepack/assets/" + CookingItems.NAMESPACE + "/items/served/" + i + ".json") != null);
-        return new ServedDisplays.Look(solid ? modelled(ItemStack.of(Material.BOWL), "served/" + id) : item, solid);
+        return new Look(solid ? modelled(ItemStack.of(Material.BOWL), "served/" + id) : item, solid);
     }
 
     private static ItemStack modelled(ItemStack item, String model) {

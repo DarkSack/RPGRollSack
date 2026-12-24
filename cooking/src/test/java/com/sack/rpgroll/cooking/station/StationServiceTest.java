@@ -99,7 +99,23 @@ class StationServiceTest {
         world.run(40);
         verify(world.displays, org.mockito.Mockito.times(4)).animate(org.mockito.ArgumentMatchers.eq(mill), org.mockito.ArgumentMatchers.anyLong());
         world.service.unload(world.chunk);
-        verify(world.displays).hidePart(mill);
+        verify(world.displays).hide(mill);
+    }
+
+    /** El resultado se enseña al acabar la tanda y al recogerlo, no en cada vuelta. */
+    @Test
+    void theResultIsShownWhenItChanges() {
+        Station mill = world.place(StationKind.MILL);
+        PlayerInventory bag = Live.inventory(Live.stack(WHEAT, 2), null, null);
+        world.service.enqueue(world.player(bag), mill, recipe("flour"), 1);
+        org.mockito.Mockito.clearInvocations(world.displays);
+        world.run(4000);
+        verify(world.displays, org.mockito.Mockito.atLeastOnce()).showResult(mill);
+        org.mockito.Mockito.clearInvocations(world.displays);
+        world.run(400);
+        verify(world.displays, org.mockito.Mockito.never()).showResult(mill);
+        world.service.takeAll(world.player(bag), mill);
+        verify(world.displays, org.mockito.Mockito.atLeastOnce()).showResult(mill);
     }
 
     /** WorldEdit o /setblock: el bloque nuevo manda y lo que había dentro no se pierde. */

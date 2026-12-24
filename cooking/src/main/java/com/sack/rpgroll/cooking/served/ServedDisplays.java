@@ -1,6 +1,7 @@
 package com.sack.rpgroll.cooking.served;
 
 import com.sack.rpgroll.cooking.item.CookingItems;
+import com.sack.rpgroll.cooking.item.Look;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
@@ -10,9 +11,6 @@ import org.bukkit.entity.ItemDisplay;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.BoundingBox;
-import org.bukkit.util.Transformation;
-import org.joml.AxisAngle4f;
-import org.joml.Vector3f;
 
 import java.util.Collection;
 import java.util.List;
@@ -29,21 +27,6 @@ public class ServedDisplays {
     private static final NamespacedKey DRAWING = new NamespacedKey(CookingItems.NAMESPACE, "served_display");
     private static final float WIDTH = 0.8f;
     private static final float HEIGHT = 0.45f;
-
-    /**
-     * Lo que se ve de un ítem.
-     *
-     * @param solid si es un modelo que se apoya en la mesa, o un icono plano que hay que tumbar
-     */
-    public record Look(ItemStack item, boolean solid) {
-
-        /** La postura con la que se apoya a esa altura del punto donde está la entidad. */
-        public Transformation pose(float y) {
-            return solid ? new Transformation(new Vector3f(0, y + 0.5f, 0), new AxisAngle4f(), new Vector3f(1, 1, 1), new AxisAngle4f())
-                    : new Transformation(new Vector3f(0, y + 0.02f, 0), new AxisAngle4f((float) Math.toRadians(-90), 1, 0, 0),
-                            new Vector3f(0.6f, 0.6f, 0.6f), new AxisAngle4f());
-        }
-    }
 
     private final Function<ItemStack, Look> look;
     private final Function<ItemStack, byte[]> write;
@@ -147,7 +130,7 @@ public class ServedDisplays {
     /** El pasajero va sentado en lo alto de la caja que se pulsa: el dibujo baja otra vez a la mesa. */
     private static void dress(ItemDisplay drawing, Look look) {
         drawing.setItemStack(look.item());
-        drawing.setTransformation(look.pose(-HEIGHT));
+        drawing.setTransformation(look.pose(0, -HEIGHT, 0, 1));
     }
 
     private static boolean isDrawing(Entity entity) {

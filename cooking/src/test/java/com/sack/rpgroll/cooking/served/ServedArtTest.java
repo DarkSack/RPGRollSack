@@ -74,6 +74,28 @@ class ServedArtTest {
         }
     }
 
+    /** Puestas en fila no se clavan unas en otras; solo el tirador del refrigerador sale por delante. */
+    @Test
+    void stationsStayInTheirBlock() throws IOException {
+        for (String id : ids("models/station")) {
+            for (JsonElement box : json("models/station/" + id + ".json").getAsJsonArray("elements")) {
+                double front = id.startsWith("fridge") ? -1 : 0;
+                assertTrue(point(box, "from")[0] >= 0 && point(box, "to")[0] <= 16, id + ": " + box);
+                assertTrue(point(box, "from")[2] >= front && point(box, "to")[2] <= 16, id + ": " + box);
+            }
+        }
+    }
+
+    /** Cada mueble se reconoce de frente, sin mirar lo que lleva encima. */
+    @Test
+    void everyCabinetHasItsOwnFront() throws IOException {
+        Set<String> fronts = new HashSet<>();
+        for (String id : List.of("board", "mixer", "mortar", "prep", "sink")) {
+            JsonObject body = json("models/station/" + id + ".json").getAsJsonArray("elements").get(0).getAsJsonObject();
+            assertTrue(fronts.add(body.getAsJsonObject("faces").getAsJsonObject("north").toString()), id);
+        }
+    }
+
     @Test
     void noTwins() throws IOException {
         Set<String> seen = new HashSet<>();

@@ -203,14 +203,14 @@ public final class StationService {
     public void close() {
         each(repository.loaded(), station -> {
             repository.save(station);
-            displays.hidePart(station);
+            displays.hide(station);
             gone(station);
         });
     }
 
     public void unload(Chunk chunk) {
         repository.unload(chunk).forEach(station -> {
-            displays.hidePart(station);
+            displays.hide(station);
             gone(station);
         });
     }
@@ -243,6 +243,7 @@ public final class StationService {
             changed = true;
         }
         if (changed) {
+            displays.showResult(station);
             changed(station);
         }
     }
@@ -265,6 +266,7 @@ public final class StationService {
         } finally {
             repository.save(station); // los ítems ya cambiaron de manos
         }
+        displays.showResult(station);
         changed(station);
     }
 

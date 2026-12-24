@@ -40,6 +40,32 @@ final class StationMotion {
         };
     }
 
+    /** Dónde descansa lo que ya está hecho, desde el centro del bloque: en lo alto, o en el hueco que deja lo que asoma. */
+    static Vector3f rest(StationKind kind) {
+        return switch (kind) {
+            case EVAPORATOR -> spot(0, 17.6f, 0);
+            case MILL -> spot(0, 25, 0);
+            case FRIDGE -> spot(0, 29, 0);
+            case SINK -> spot(0, 18, 0); // nunca tiene nada: solo da agua
+            case MORTAR -> spot(0, 21, 0);
+            case BOARD -> spot(-2, 17, 1);
+            case MIXER -> spot(0, 21, -2);
+            case PREP -> spot(-3, 16, 3);
+            case PRESS -> spot(0, 17, 0);
+            case PAN -> spot(0, 18.5f, -1);
+            case POT -> spot(0, 25, 0);
+            case OVEN -> spot(-2.5f, 20, -2.5f);
+            case GRILL -> spot(0, 17, 0);
+            case FERMENTER -> spot(3.5f, 16, -4);
+            case RACK -> spot(0, 16, 0);
+        };
+    }
+
+    /** En píxeles del modelo, con x y z desde su centro. El juego dibuja los ítems de un display girados media vuelta. */
+    private static Vector3f spot(float x, float y, float z) {
+        return new Vector3f(-x, y - 8, -z).mul(PX);
+    }
+
     /** 0, a, 0, -a y vuelta a empezar. */
     private static float wave(long step, float a) {
         return switch ((int) (step % 4)) {
