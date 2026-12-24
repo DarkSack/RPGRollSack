@@ -396,4 +396,15 @@ class BlockFileTest {
         assertEquals("station_industrial: disable-with", assertThrows(IllegalArgumentException.class,
                 () -> TestBlocks.def("station_industrial", "{type: table, tier: 2, disable-with: [A]}")).getMessage());
     }
+
+    @Test void pickStrictIsOnlyForMachines() {
+        String m = "tier: 2, slots: {inputs: 3}, ticks: 100, energy: 2000, ";
+        assertTrue(TestBlocks.def("x", "{type: machine, " + m + "pick: strict}").strict());
+        BlockDef off = TestBlocks.def("x", "{type: machine, " + m + "enabled: true}");
+        assertFalse(off.strict());
+        assertNotEquals(off.restart(), TestBlocks.def("x", "{type: machine, " + m + "pick: strict}").restart());
+        for (String bad : List.of("type: machine, pick: libre, ", "type: machine, pick: true, ", "type: repairer, pick: strict, ")) {
+            assertEquals("x: pick", assertThrows(IllegalArgumentException.class, () -> TestBlocks.def("x", "{" + bad + m + "}")).getMessage());
+        }
+    }
 }

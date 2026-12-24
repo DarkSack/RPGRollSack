@@ -43,6 +43,11 @@ public record BlockDef(String id, String type, boolean enabled, int tier, Map<St
         return yaml.getStringList("disable-with");
     }
 
+    /** {@code pick: strict}: una máquina con receta elegida solo hace esa. */
+    public boolean strict() {
+        return yaml.contains("pick");
+    }
+
     BlockDef off() {
         return new BlockDef(id, type, false, tier, names, model, modelOn, menu, inputs, outputs, onePerIngredient, tanks, pump,
                 yaml, numbers, fuels, work);
@@ -56,9 +61,11 @@ public record BlockDef(String id, String type, boolean enabled, int tier, Map<St
 
     /** Lo que solo cambia al reiniciar; dos fotos distintas piden reinicio. */
     record Restart(String type, boolean enabled, int tier, int inputs, int outputs, boolean onePerIngredient,
-                   List<TankSpec> tanks, PumpSpec pump, Map<String, Long> numbers, Map<String, Long> fuels, WorkSpec work) {}
+                   List<TankSpec> tanks, PumpSpec pump, Map<String, Long> numbers, Map<String, Long> fuels, WorkSpec work,
+                   boolean strict) {}
 
     Restart restart() {
-        return new Restart(type, enabled, tier, inputs, outputs, onePerIngredient, tanks, pump, numbers, fuels, work);
+        return new Restart(type, enabled, tier, inputs, outputs, onePerIngredient, tanks, pump, numbers, fuels, work,
+                strict());
     }
 }

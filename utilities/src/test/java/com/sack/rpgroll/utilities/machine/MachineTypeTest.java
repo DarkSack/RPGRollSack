@@ -469,4 +469,43 @@ class MachineTypeTest {
         assertEquals(3, in("RAW_IRON"));
         assertFalse(type.accepts(d, 8, stacks.of("PAPER#dust_iron", 1)));
     }
+
+    /** Una cervecería: con «velocidad larga» elegida espera a la redstone; en automático, no. */
+    @Test void strictDoesOnlyTheChosenRecipe() {
+        Part bottles = new Part("GLASS_BOTTLE", 3);
+        Part wart = new Part("NETHER_WART", 1);
+        Part sugar = new Part("SUGAR", 1);
+        UtilRecipe swift = recipe("crusher/swift", 100, 10, new Part("GLASS", 1), bottles, wart, sugar);
+        UtilRecipe longer = recipe("crusher/longer", 100, 10, new Part("PAPER", 1), bottles, wart, sugar, new Part("REDSTONE", 1));
+        UtilRecipe strength = recipe("crusher/strength", 100, 10, new Part("BONE", 1), bottles, wart, new Part("BLAZE_POWDER", 1));
+        recipes = new MachineRecipes(List.of(swift, longer, strength));
+        for (boolean strict : new boolean[] {true, false}) {
+            type = new MachineType(new MachineSpec("crusher", 2, 6, false), EnergyConfig.DEFAULTS, () -> recipes, () -> items, pushed::add,
+                    () -> com.sack.rpgroll.utilities.block.BlockLook.of("crusher"), () -> com.sack.rpgroll.utilities.fluid.FluidsConfig.NONE,
+                    java.util.random.RandomGenerator::getDefault, strict);
+            d = device();
+            put("GLASS_BOTTLE", 9);
+            put("SUGAR", 2);
+            assertEquals(strict ? List.of(longer, swift) : List.of(), type.options(d)); // las que usan todo lo de dentro
+            put("NETHER_WART", 3);
+            type.pick(d, 1);
+            assertEquals(strict ? longer : null, type.picked(d));
+            tick(3);
+            assertEquals(strict ? 0 : 2, out("GLASS"));
+            assertEquals(0, out("PAPER"));
+            if (!strict) continue;
+            assertEquals(DeviceState.NO_INPUT, d.state());
+            put("REDSTONE", 1);
+            tick(3);
+            assertEquals(1, out("PAPER"));
+            assertEquals(0, out("GLASS")); // la elección sigue aunque ya no haya redstone
+            put("BLAZE_POWDER", 1);
+            assertEquals(3, type.options(d).size()); // ninguna gasta las tres cosas: las que gastan alguna
+            type.pick(d, -1);
+            assertNull(type.picked(d));
+            tick(3);
+            assertEquals(1, out("GLASS")); // en automático, las dos que se pueden
+            assertEquals(1, out("BONE"));
+        }
+    }
 }

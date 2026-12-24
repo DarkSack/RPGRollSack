@@ -1,5 +1,7 @@
 package com.sack.rpgroll.utilities;
 
+import com.sack.rpgroll.utilities.recipe.Brewing;
+import com.sack.rpgroll.utilities.recipe.PotionKeys;
 import com.sack.rpgroll.utilities.machine.SorterType;
 import com.sack.rpgroll.utilities.machine.Crafting;
 import com.sack.rpgroll.utilities.machine.CraftWork;
@@ -302,8 +304,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         blockTypes = (d, look) -> switch (d.type()) {
             case "tank" -> new TankType(d, look, () -> fluidsConfig, () -> recipeItems, pusher::push);
             case "pump" -> new PumpType(d, energyConfig, look, () -> fluidsConfig, () -> recipeItems, pusher::push, PumpWorld.BUKKIT);
-            case "machine" -> machineTypes.apply(new MachineSpec(d.id(), d.tier(), d.inputs(), d.outputs(), d.onePerIngredient(),
-                    d.tanks()), look);
+            case "machine" -> new MachineType(new MachineSpec(d.id(), d.tier(), d.inputs(), d.outputs(), d.onePerIngredient(),
+                    d.tanks()), energyConfig, () -> recipeLoader.machines(), () -> recipeItems, pusher::push, look, () -> fluidsConfig,
+                    java.util.random.RandomGenerator::getDefault, d.strict());
             case "repairer" -> new ItemMachineType(d, energyConfig, new RepairWork(d, Gear.BUKKIT, Stacks.BUKKIT), () -> recipeItems,
                     pusher::push, look);
             case "enchanter" -> new ItemMachineType(d, energyConfig, new EnchantWork(d, Gear.BUKKIT, Stacks.BUKKIT), () -> recipeItems,
@@ -371,7 +374,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 ? Optional.of(extras.get(id).get()) : registry.get(id).map(t -> items.create(t, 1));
         recipeItems = new RecipeItems(id -> id.startsWith(UtilRecipe.FLUID)
                 ? Optional.of(fluidIcons.item(id.substring(UtilRecipe.FLUID.length()))) : create.apply(id), materials::idOf, i -> items.idOf(i).isPresent(), ItemStack::new,
-                Stacks.BUKKIT);
+                Stacks.BUKKIT, PotionKeys::of, PotionKeys::create);
         registry.registerSection(this, new MenuSection("recipes", 100,
                 new ItemBuilder(Material.KNOWLEDGE_BOOK).setName(lang.component("menu.main.recipes_name"))
                         .setLore(lang.component("menu.main.recipes_lore")).build(),
@@ -534,6 +537,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         crafting.clear(); // por lo mismo
         return java.util.Map.of("smelting", VanillaSmelting.read(Bukkit.recipeIterator()),
                 "stonecutting", VanillaStonecutting.read(Bukkit.recipeIterator()),
+                "brewing", Brewing.read(java.util.Arrays.stream(org.bukkit.potion.PotionType.values())
+                                .map(t -> t.name().toLowerCase(java.util.Locale.ROOT)).toList(),
+                        t -> getLogger().info("import: brewing no conoce la poción " + t + " de esta versión: no se hace en las máquinas.")),
                 "compression", compression.recipes().stream().filter(r -> r.id().startsWith("compress_")).toList(),
                 "decompression", compression.recipes().stream().filter(r -> r.id().startsWith("decompress_")).toList());
     }

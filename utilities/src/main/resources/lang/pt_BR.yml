@@ -273,6 +273,7 @@ rpgu:
       mending: "{file}: '{id}' tem um mending que não é true nem false; ignorado."
       foreign-items: "{file}: '{id}' tem um foreign-items que não é true nem false; ignorado."
       rate: "{file}: '{id}' precisa de um rate inteiro de 1 a 64; ignorado."
+      pick: "{file}: '{id}' tem um pick que não é strict (só vale em type: machine); ignorado."
       disable-with: "{file}: '{id}' tem um disable-with que não é uma lista de plugins (não pode ser usado em uma mesa); ignorado."
   blocks:
     restart_pending: "{ids}: estas mudanças de blocks/ valem depois de reiniciar o servidor."

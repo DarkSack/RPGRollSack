@@ -328,9 +328,12 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
             // Solo contra las propias: de un mismo bloque el cortapiedras saca varias cosas, y se elige en el menú
             Set<Set<String>> own = machineKeys.getOrDefault(machineId, Set.of());
             for (UtilRecipe r : from) {
+                if (r.fluidInputs().size() > m.count(FluidRole.INPUT) || r.fluidInputs().entrySet().stream()
+                        .anyMatch(f -> !fluid.test(f.getKey()) || f.getValue() > m.biggest(FluidRole.INPUT))) continue;
                 List<Part> inputs = GainCheck.amounts(r).entrySet().stream().map(e -> new Part(e.getKey(), e.getValue())).toList();
+                int steps = Math.min(Math.max(1, r.ticks()), MAX_TICKS / ticks); // las de brewing dicen cuántos pasos son
                 UtilRecipe copy = new UtilRecipe(machineId + "/" + r.id().replace('/', '_'), machineId, m.tier(), 0, inputs,
-                        r.output(), energy, ticks);
+                        r.output(), energy * steps, ticks * steps, r.fluidInputs(), Map.of(), Map.of(), List.of());
                 if (inputs.size() <= m.inputSlots() && !own.contains(keys(copy)) && ids.add(copy.id())) imported.add(copy);
             }
         }

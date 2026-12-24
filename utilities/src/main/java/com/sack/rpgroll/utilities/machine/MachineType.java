@@ -23,7 +23,6 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -58,6 +57,7 @@ public final class MachineType implements WorkMachine {
     private final Supplier<FluidsConfig> fluids;
     private final Supplier<RandomGenerator> random;
     private final boolean wet; // si tiene algún depósito que se vea
+    private final boolean strict;
 
     /** Con el aspecto de la 4A: el arte con su id. */
     public MachineType(MachineSpec spec, EnergyConfig energy, Supplier<MachineRecipes> recipes, Supplier<RecipeItems> items,
@@ -81,6 +81,14 @@ public final class MachineType implements WorkMachine {
     public MachineType(MachineSpec spec, EnergyConfig energy, Supplier<MachineRecipes> recipes, Supplier<RecipeItems> items,
                        Consumer<DeviceView> push, Supplier<BlockLook> look, Supplier<FluidsConfig> fluids,
                        Supplier<RandomGenerator> random) {
+        this(spec, energy, recipes, items, push, look, fluids, random, false);
+    }
+
+    /** @param strict con una receta elegida solo hace esa, y se elige entre todas las que gastan lo que hay dentro */
+    public MachineType(MachineSpec spec, EnergyConfig energy, Supplier<MachineRecipes> recipes, Supplier<RecipeItems> items,
+                       Consumer<DeviceView> push, Supplier<BlockLook> look, Supplier<FluidsConfig> fluids,
+                       Supplier<RandomGenerator> random, boolean strict) {
+        this.strict = strict;
         EnergyConfig.Tier t = energy.tier(spec.tier());
         this.spec = spec;
         this.energy = new EnergySpec(t.capacity(), t.transfer(), 0, EnergyRole.CONSUMER, 0);
@@ -151,7 +159,7 @@ public final class MachineType implements WorkMachine {
         DeviceState stop = DeviceState.NO_INPUT;
         while (left > 0) {
             UtilRecipe recipe = job == null ? null : recipes.get().byId(job.recipe()).orElse(null);
-            if (recipe == null || affordable(d, recipe, 1) == 0) {
+            if (recipe == null || affordable(d, recipe, 1, have(d)) == 0) {
                 // Nada en marcha, o la receta ya no existe, o se llevaron lo que se procesaba: no se gasta ningún ítem
                 Start s = start(d);
                 job = s.job;
@@ -194,32 +202,31 @@ public final class MachineType implements WorkMachine {
     private Start start(DeviceView d) {
         Upgrades up = null;
         DeviceState stop = DeviceState.NO_INPUT;
-        Set<String> seen = new HashSet<>();
         UtilRecipe pick = picked(d);
+        Map<String, Integer> have = have(d);
+        if (strict && pick != null) return attempt(d, pick, upgrades(d), have);
         List<UtilRecipe> rivals = pick == null || pick.free() ? List.of() : recipes.get().variants(pick);
-        for (int i = INPUT; i < INPUT + spec.inputSlots(); i++) {
-            String key = items.get().keyOf(d.items().get(i));
-            if (key == null || !seen.add(key)) continue; // otra ranura con lo mismo da el mismo resultado
+        for (String key : have.keySet()) {
             for (UtilRecipe r : recipes.get().of(id())) {
                 if (r.inputs().stream().noneMatch(p -> p.key().equals(key))) continue;
                 if (r != pick && rivals.contains(r)) continue; // con lo mismo se eligió otra
                 if (up == null) up = upgrades(d);
-                Start s = attempt(d, r, up);
+                Start s = attempt(d, r, up, have);
                 if (s.job != null) return s;
                 if (s.stop == DeviceState.OUTPUT_FULL) stop = s.stop;
             }
         }
         for (UtilRecipe r : choices(d)) {
             if (up == null) up = upgrades(d);
-            Start s = attempt(d, r, up);
+            Start s = attempt(d, r, up, have);
             if (s.job != null) return s;
             if (s.stop == DeviceState.OUTPUT_FULL) stop = s.stop;
         }
         return new Start(null, stop);
     }
 
-    private Start attempt(DeviceView d, UtilRecipe r, Upgrades up) {
-        int wanted = affordable(d, r, up.operations());
+    private Start attempt(DeviceView d, UtilRecipe r, Upgrades up, Map<String, Integer> have) {
+        int wanted = affordable(d, r, up.operations(), have);
         if (wanted == 0) return new Start(null, DeviceState.NO_INPUT);
         int operations = fitting(d, r, wanted);
         if (operations == 0) return new Start(null, DeviceState.OUTPUT_FULL);
@@ -241,7 +248,7 @@ public final class MachineType implements WorkMachine {
     public UtilRecipe picked(DeviceView d) {
         String id = d.data(PICK);
         return id == null ? null : recipes.get().byId(id).filter(r -> r.station().equals(id())
-                && (r.free() || recipes.get().variants(r).size() > 1)).orElse(null);
+                && (strict || r.free() || recipes.get().variants(r).size() > 1)).orElse(null);
     }
 
     @Override public boolean canPick(DeviceView d) { return picked(d) != null || !options(d).isEmpty(); }
@@ -253,6 +260,7 @@ public final class MachineType implements WorkMachine {
 
     /** Entre qué se puede elegir ahora: lo que sale de lo que hay en la entrada, si da varias cosas, y las recetas sin ítems. */
     public List<UtilRecipe> options(DeviceView d) {
+        if (strict) return strictOptions(d);
         Set<UtilRecipe> out = new java.util.LinkedHashSet<>();
         for (int i = INPUT; i < INPUT + spec.inputSlots(); i++) {
             String key = items.get().keyOf(d.items().get(i));
@@ -265,6 +273,18 @@ public final class MachineType implements WorkMachine {
         }
         out.addAll(recipes.get().free(id()));
         return List.copyOf(out);
+    }
+
+    /** Las que gastan todo lo que hay dentro o, si no hay ninguna, algo de lo que hay: cuanto más metes, menos salen. */
+    private List<UtilRecipe> strictOptions(DeviceView d) {
+        Set<String> inside = have(d).keySet();
+        List<UtilRecipe> any = recipes.get().of(id()).stream()
+                .filter(r -> r.inputs().stream().anyMatch(p -> inside.contains(p.key()))).toList();
+        List<UtilRecipe> all = any.stream().filter(r -> inside.stream()
+                .allMatch(k -> r.inputs().stream().anyMatch(p -> p.key().equals(k)))).toList();
+        List<UtilRecipe> out = new ArrayList<>(all.isEmpty() ? any : all);
+        out.addAll(recipes.get().free(id()));
+        return out;
     }
 
     /**
@@ -285,24 +305,28 @@ public final class MachineType implements WorkMachine {
         return Upgrades.of(ids);
     }
 
-    /** Cuántas veces alcanzan las entradas, como mucho {@code max}. */
-    private int affordable(DeviceView d, UtilRecipe r, int max) {
-        int out = max;
-        for (Part p : r.inputs()) {
-            int have = 0;
-            for (int i = INPUT; i < INPUT + spec.inputSlots(); i++) {
-                ItemStack s = d.items().get(i);
-                if (p.key().equals(items.get().keyOf(s))) have += s.getAmount();
-            }
-            out = Math.min(out, have / p.amount());
+    /** Cuánto hay de cada cosa en las entradas, en el orden de las ranuras. */
+    private Map<String, Integer> have(DeviceView d) {
+        Map<String, Integer> out = new java.util.LinkedHashMap<>();
+        for (int i = INPUT; i < INPUT + spec.inputSlots(); i++) {
+            ItemStack s = d.items().get(i);
+            String key = items.get().keyOf(s);
+            if (key != null) out.merge(key, s.getAmount(), Integer::sum);
         }
+        return out;
+    }
+
+    /** Cuántas veces alcanzan las entradas, como mucho {@code max}. */
+    private int affordable(DeviceView d, UtilRecipe r, int max, Map<String, Integer> have) {
+        int out = max;
+        for (Part p : r.inputs()) out = Math.min(out, have.getOrDefault(p.key(), 0) / p.amount());
         FluidTanks tanks = fluids(d);
         for (Map.Entry<String, Long> c : r.catalyst().entrySet()) {
             if (tanks.inInputs(c.getKey()) < c.getValue()) return 0; // tiene que estar, pero no se gasta
         }
         for (Map.Entry<String, Long> f : r.fluidInputs().entrySet()) {
-            long have = tanks.inInputs(f.getKey()) - r.catalyst().getOrDefault(f.getKey(), 0L);
-            out = (int) Math.min(out, have / f.getValue());
+            long left = tanks.inInputs(f.getKey()) - r.catalyst().getOrDefault(f.getKey(), 0L);
+            out = (int) Math.min(out, left / f.getValue());
         }
         return out;
     }
@@ -362,7 +386,7 @@ public final class MachineType implements WorkMachine {
 
     /** Cambia las entradas por la salida; falso, sin tocar nada, si no cabe. */
     private boolean finish(DeviceView d, UtilRecipe r, int planned) {
-        int operations = affordable(d, r, planned);
+        int operations = affordable(d, r, planned, have(d));
         Map<String, Long> fluidOut = fluidOutputs(r, operations);
         // Se mira el máximo antes de tirar la suerte: si solo cupiera una mala tirada, esperar daría la buena gratis
         if (operations == 0 || !fits(d, r, operations)) return false;

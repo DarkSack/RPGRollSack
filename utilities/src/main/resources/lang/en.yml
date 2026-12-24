@@ -273,6 +273,7 @@ rpgu:
       mending: "{file}: '{id}' has a mending that is neither true nor false; skipped."
       foreign-items: "{file}: '{id}' has a foreign-items that is neither true nor false; skipped."
       rate: "{file}: '{id}' needs a whole rate from 1 to 64; skipped."
+      pick: "{file}: '{id}' has a pick that is not strict (it is only for type: machine); skipped."
       disable-with: "{file}: '{id}' has a disable-with that is not a list of plugins (it cannot be used on a table); skipped."
   blocks:
     restart_pending: "{ids}: these blocks/ changes apply after a server restart."

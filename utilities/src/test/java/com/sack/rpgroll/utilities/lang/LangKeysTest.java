@@ -131,7 +131,7 @@ class LangKeysTest {
         keys.put("rpgu.validate.fluids", List.of("{key}"));
         for (String reason : List.of("yaml", "id", "type", "tier", "slots", "fluids", "capacity", "radius", "interval", "energy",
                 "name", "model", "menu", "craft", "enabled", "duplicate", "required", "ticks", "xp-per-level", "enchantments",
-                "namespaces", "mending", "foreign-items", "rate", "disable-with")) {
+                "namespaces", "mending", "foreign-items", "rate", "disable-with", "pick")) {
             keys.put("rpgu.validate.block." + reason, List.of("{file}", "{id}"));
         }
         keys.put("rpgu.blocks.hidden_fluids", List.of("{type}", "{count}"));

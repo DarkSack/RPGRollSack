@@ -18,6 +18,8 @@ public final class RecipeItems {
     private final Predicate<ItemStack> anyUtilitiesId;
     private final Function<Material, ItemStack> plain;
     private final Stacks stacks;
+    private final Function<ItemStack, Optional<String>> potionKey;
+    private final Function<String, Optional<ItemStack>> potion;
 
     /**
      * @param utilities      crea un ítem de Utilities por su id; cada llamada da uno nuevo
@@ -27,6 +29,18 @@ public final class RecipeItems {
      */
     public RecipeItems(Function<String, Optional<ItemStack>> utilities, Function<ItemStack, Optional<String>> materialId,
                        Predicate<ItemStack> anyUtilitiesId, Function<Material, ItemStack> plain, Stacks stacks) {
+        this(utilities, materialId, anyUtilitiesId, plain, stacks, s -> Optional.empty(), k -> Optional.empty());
+    }
+
+    /**
+     * @param potionKey la clave de una poción sin modificar ({@link PotionKeys})
+     * @param potion    la poción de esa clave
+     */
+    public RecipeItems(Function<String, Optional<ItemStack>> utilities, Function<ItemStack, Optional<String>> materialId,
+                       Predicate<ItemStack> anyUtilitiesId, Function<Material, ItemStack> plain, Stacks stacks,
+                       Function<ItemStack, Optional<String>> potionKey, Function<String, Optional<ItemStack>> potion) {
+        this.potionKey = potionKey;
+        this.potion = potion;
         this.utilities = utilities;
         this.materialId = materialId;
         this.anyUtilitiesId = anyUtilitiesId;
@@ -43,7 +57,7 @@ public final class RecipeItems {
         Optional<String> material = materialId.apply(item);
         if (material.isPresent()) return material.get();
         if (anyUtilitiesId.test(item)) return null;
-        return stacks.similar(item, plain.apply(item.getType())) ? item.getType().name() : null;
+        return stacks.similar(item, plain.apply(item.getType())) ? item.getType().name() : potionKey.apply(item).orElse(null);
     }
 
     /** Si es igual a uno recién hecho de esa clave: sin otro nombre, encantamientos ni datos. */
@@ -78,6 +92,6 @@ public final class RecipeItems {
     /** Una pila nueva, o null. Solo una clave en MAYÚSCULAS es el nombre de un {@code Material}. */
     private ItemStack create(String key) {
         Material m = Material.getMaterial(key);
-        return m != null ? plain.apply(m) : utilities.apply(key).orElse(null);
+        return m != null ? plain.apply(m) : (PotionKeys.is(key) ? potion : utilities).apply(key).orElse(null);
     }
 }
