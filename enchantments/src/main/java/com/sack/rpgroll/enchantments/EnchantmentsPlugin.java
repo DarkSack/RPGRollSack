@@ -1,9 +1,13 @@
 package com.sack.rpgroll.enchantments;
 
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.enchantments.gui.EnchantMenus;
+import com.sack.rpgroll.enchantments.gui.MenuPrompts;
 import com.sack.rpgroll.common.resource.DirectoryCreator;
 import com.sack.rpgroll.common.resource.ResourceCopier;
 import com.sack.rpgroll.enchantments.command.EnchantAdminCommand;
@@ -27,6 +31,7 @@ public class EnchantmentsPlugin extends JavaPlugin {
     private EnchantmentManager enchantmentManager;
     private EnchantmentItem enchantmentItem;
     private LangManager langManager;
+    private boolean menusServed; // SackResourcePack tiene los fondos del jar
     private EnchantEffectExecutor effectExecutor;
     private com.sack.rpgroll.enchantments.station.Infuser infuser;
     private com.sack.rpgroll.enchantments.station.Disenchanter disenchanter;
@@ -40,8 +45,17 @@ public class EnchantmentsPlugin extends JavaPlugin {
             return;
         }
 
+        if (!LibVersion.atLeast(this, "1.1.16")) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         saveDefaultConfig();
+        menusServed = ModuleAssetSync.registerEmbeddedPack(this);
+        if (menusServed) {
+            getLogger().info("✔ Menús registrados en SackResourcePack (aplica con /srp publish).");
+        }
+        registerMenus();
 
         new DirectoryCreator(this).create(DIRECTORIES);
         new ResourceCopier(this).copyDirectories(DIRECTORIES);
@@ -76,8 +90,7 @@ public class EnchantmentsPlugin extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new AnvilEnchantListener(enchantmentManager, enchantmentItem), this);
 
-        ChatPromptManager chatPromptManager = new ChatPromptManager(this, langManager,
-                "chat_prompt_manager.instructions", "chat_prompt_manager.cancel_keyword", "chat_prompt_manager.cancelled");
+        ChatPromptManager chatPromptManager = new MenuPrompts(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
 
         var enchantAdminCommand = new EnchantAdminCommand(this, enchantmentManager, enchantmentItem,
@@ -107,6 +120,11 @@ public class EnchantmentsPlugin extends JavaPlugin {
 
         getLogger().info("✔ RPGRoll-Enchantments habilitado. "
                 + enchantmentManager.count() + " encantamiento(s) cargados.");
+    }
+
+    /** Los fondos de los menús de administrador según {@code menus.pack}; /renchant reload los vuelve a leer. */
+    public void registerMenus() {
+        EnchantMenus.register(getConfig().getString("menus.pack"), menusServed);
     }
 
     private void registerPlaceholders() {

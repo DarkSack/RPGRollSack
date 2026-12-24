@@ -5,6 +5,14 @@
 # puedes editarlos ahí directamente. Tras cambiar esto, /renchant reload.
 language: es
 
+# Menús dibujados de /renchant browser (los de las estaciones son sus menu-background, más abajo).
+# auto = los fondos que trae el jar, para quien tenga cargado el paquete de SackResourcePack (los demás, y todos
+#        hasta el primer /srp publish, ven menús de cofre normales).
+# "" = menús de cofre normales. Otro valor = el prefijo de otro paquete (por ejemplo "sackito:menus").
+# Tras cambiarlo, /renchant reload.
+menus:
+  pack: auto
+
 # Infusor: un soporte de pociones marcado (receta: lágrima de ghast arriba, vara de blaze, soporte
 # de pociones y vara de blaze en medio, 3 diamantes abajo). Con una armadura (vanilla o de plugin)
 # en la mano, clic derecho en él: eliges una poción de tu inventario y su efecto queda grabado en la

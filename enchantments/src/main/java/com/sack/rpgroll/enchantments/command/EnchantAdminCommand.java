@@ -309,6 +309,7 @@ public class EnchantAdminCommand implements CommandExecutor, TabCompleter {
         plugin.reloadConfig();
         if (plugin instanceof com.sack.rpgroll.enchantments.EnchantmentsPlugin enchantments) {
             enchantments.reloadStations();
+            enchantments.registerMenus();
         }
         lang.reload(plugin.getConfig().getString("language", "es"));
         manager.reload();

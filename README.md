@@ -14,6 +14,16 @@ Ya no es un único plugin: es un **ecosistema de 1 core + 24 addons independient
 
 # 🆕 Novedades recientes
 
+## RPGRoll-Enchantments 1.2.0
+
+Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la consola dice qué falta.
+
+- ⬆️ **Más nivel** — el Súper encantador llega a cinco niveles por encima del máximo vanilla (Afilado X) y admite topes propios hasta XX con `caps`. Lifesteal y Filo avanzado llegan a X
+- ✨ **55 encantamientos nuevos, 72 en total** — sangrado, ejecución, cadena de rayos, flecha buscadora, andanada, último aliento, telequinesis, vínculo... todos en `enchantments/*.yml`
+- 🧩 **Mucho más en el YAML** — fórmulas (`2 + {level} * 1.5`), varias habilidades por encantamiento, recargas, retrasos y repeticiones, efectos en área, condiciones con `&&`, `||` e `in`, 14 triggers y 32 efectos nuevos. Todo explicado en `_reference_full.yml`; lo mal escrito se avisa en consola
+- 🔧 **Yunque** — ya no recorta los niveles por encima del máximo, un libro de nivel bajo no rebaja el ítem, y dos libros o dos ítems iguales se combinan
+- 📖 **Menús dibujados** — los 2 menús de `/renchant browser` llevan fondo propio si usas SackResourcePack: tras actualizar, `/srp publish`. Quien no tenga el paquete ve los de cofre
+
 ## SackResourcePack 1.1.11
 
 - 🏭 **Menús dibujados** — los 2 menús de `/srp gui` llevan fondo propio. Quien no tenga el paquete ve los de cofre
@@ -114,13 +124,6 @@ Todos necesitan RPGRoll-Lib 1.1.16: con una más vieja se desactivan y la consol
 - 🏗️ **RPGRoll-Structures 1.3.1** — reparar cobra solo los ítems de los bloques que faltan. La 1.3.0 sacó el plugin del acceso anticipado: 5 estructuras de fábrica, luz piloto de 7 colores en la mesa, editor dentro del juego (`/structuresadmin create`, `import`, `export`, `publish`, `edit`) y API con 7 eventos
 - 🔧 **Traps 1.2.1 y Structures 1.3.2** — arreglos: la munición ya no se lanza ni enciende fuego con la mano, el frasco alquímico ya no dice «Sin efectos», el aviso de camuflaje dice el nombre del bloque, la ayuda de `/trapadmin` lista `give` y reparar ya no escribe un aviso falso en la consola.
 - En los dos, las descripciones largas de los ítems y de los menús se parten en varias líneas
-
-## RPGRoll-Enchantments 1.2.0 (sin publicar)
-
-- ⬆️ **Más nivel** — el Súper encantador llega a cinco niveles por encima del máximo vanilla (Afilado X) y admite topes propios hasta XX con `caps`. Lifesteal y Filo avanzado llegan a X
-- ✨ **55 encantamientos nuevos, 72 en total** — sangrado, ejecución, cadena de rayos, flecha buscadora, andanada, último aliento, telequinesis, vínculo... todos en `enchantments/*.yml`
-- 🧩 **Mucho más en el YAML** — fórmulas (`2 + {level} * 1.5`), varias habilidades por encantamiento, recargas, retrasos y repeticiones, efectos en área, condiciones con `&&`, `||` e `in`, 14 triggers y 32 efectos nuevos. Todo explicado en `_reference_full.yml`; lo mal escrito se avisa en consola
-- 🔧 **Yunque** — ya no recorta los niveles por encima del máximo, un libro de nivel bajo no rebaja el ítem, y dos libros o dos ítems iguales se combinan
 
 ## RPGRoll-Structures 1.1.0 (acceso anticipado) y Lib 1.1.14
 
@@ -235,7 +238,7 @@ Ver el detalle completo de cada uno (comandos, permisos, formato YAML, ejemplos)
 | `core` (RPGRoll) | `/rpg`                                           | RPGRoll-Lib             | Vault, PlaceholderAPI                                                   | **$20**         |
 | NPCs             | `/npc`                                           | RPGRoll-Lib **1.1.16**  | Quests, SackResourcePack                                                | **$8**          |
 | Crates           | `/crate`                                         | RPGRoll-Lib             | DecentHolograms                                                         | **$6**          |
-| Enchantments     | `/renchant`                                      | RPGRoll-Lib             | PlaceholderAPI                                                          | **$10**         |
+| Enchantments     | `/renchant`                                      | RPGRoll-Lib **1.1.16**  | SackResourcePack, PlaceholderAPI, Vault                                 | **$10**         |
 | Quests           | `/quest`, `/questadmin`                          | RPGRoll-Lib **1.1.16**  | PlaceholderAPI, SackResourcePack                                        | **$12**         |
 | Items            | `/item`, `/itemadmin`                            | RPGRoll-Lib **1.1.16**  | Enchantments, Vault, PlaceholderAPI                                     | **$15**         |
 | Ascension        | `/ascend`, `/ascendadmin`                        | RPGRoll-Lib **1.1.16**, **RPGRoll** | Enchantments, Quests, PlaceholderAPI, SackResourcePack                  | **$16**         |

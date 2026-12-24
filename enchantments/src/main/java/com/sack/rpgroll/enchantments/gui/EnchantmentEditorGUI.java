@@ -38,24 +38,25 @@ import java.util.Set;
  */
 public class EnchantmentEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 54;
+    static final String ID = "enchantment";
+    static final int SIZE = 54;
 
-    private static final int NAME_SLOT = 0;
-    private static final int RARITY_SLOT = 1;
-    private static final int MAX_LEVEL_SLOT = 2;
-    private static final int CHANCE_SLOT = 3;
-    private static final int CONFLICTS_SLOT = 4;
-    private static final int CONDITIONS_SLOT = 5;
+    static final int NAME_SLOT = 0;
+    static final int RARITY_SLOT = 1;
+    static final int MAX_LEVEL_SLOT = 2;
+    static final int CHANCE_SLOT = 3;
+    static final int CONFLICTS_SLOT = 4;
+    static final int CONDITIONS_SLOT = 5;
 
-    private static final int CATEGORY_ROW = 9;
-    private static final int TRIGGER_ROW = 18;
+    static final int CATEGORY_ROW = 9;
+    static final int TRIGGER_ROW = 18;
 
-    private static final int EFFECTS_ROW = 27;
-    private static final int ADD_EFFECT_SLOT = 44;
-    private static final int BACK_SLOT = 53;
+    static final int EFFECTS_ROW = 27;
+    static final int ADD_EFFECT_SLOT = 44;
+    static final int BACK_SLOT = 53;
 
     /** Cada fila enseña ocho y la novena casilla pasa página. */
-    private static final int ROW = 8;
+    static final int ROW = 8;
 
     private int categoryPage;
     private int triggerPage;
@@ -69,8 +70,8 @@ public class EnchantmentEditorGUI extends InventoryGUI {
 
     public EnchantmentEditorGUI(Player player, CustomEnchantment enchantment, EnchantmentManager enchantmentManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, chatPromptManager.lang().component("enchantment_editor_gui.title", "id", enchantment.id()),
-                SIZE);
+        super(player, EnchantMenus.title(ID, chatPromptManager.lang().component("enchantment_editor_gui.title",
+                "id", enchantment.id())), SIZE);
         this.current = enchantment;
         this.enchantmentManager = enchantmentManager;
         this.chatPromptManager = chatPromptManager;
@@ -94,9 +95,8 @@ public class EnchantmentEditorGUI extends InventoryGUI {
 
     private void pageButton(int slot, int page, int size) {
         if (pages(size) > 1) {
-            setItem(slot, new ItemBuilder(Material.ARROW)
-                    .setName(lang.component("station.super.page", "page", page + 1, "pages", pages(size)))
-                    .build());
+            setItem(slot, EnchantMenus.arrow(
+                    lang.component("station.super.page", "page", page + 1, "pages", pages(size))));
         }
     }
 
@@ -106,44 +106,44 @@ public class EnchantmentEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, EnchantMenus.filler());
         }
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(NAME_SLOT, EnchantMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(ComponentUtils
                         .parse(lang.raw("enchantment_editor_gui.name_slot_name", "name", current.displayName()))
                         .colorIfAbsent(NamedTextColor.YELLOW))
                 .setLore(lang.component("enchantment_editor_gui.click_new_value"))
-                .build());
+                .build()));
 
-        setItem(RARITY_SLOT, new ItemBuilder(Material.NETHER_STAR)
+        setItem(RARITY_SLOT, EnchantMenus.button(new ItemBuilder(Material.NETHER_STAR)
                 .setName(ComponentUtils.parseWithDefault(lang.raw("enchantment_editor_gui.rarity_slot_name", "rarity",
                         current.rarity()), current.rarity().color()))
                 .setLore(lang.component("enchantment_editor_gui.rarity_slot_lore"))
-                .build());
+                .build()));
 
-        setItem(MAX_LEVEL_SLOT, new ItemBuilder(Material.ANVIL)
+        setItem(MAX_LEVEL_SLOT, EnchantMenus.button(new ItemBuilder(Material.ANVIL)
                 .setName(lang.component("enchantment_editor_gui.max_level_slot_name", "max_level",
                         current.maxLevel()))
                 .setLore(lang.component("enchantment_editor_gui.max_level_slot_lore"))
-                .build());
+                .build()));
 
-        setItem(CHANCE_SLOT, new ItemBuilder(Material.GOLD_NUGGET)
+        setItem(CHANCE_SLOT, EnchantMenus.button(new ItemBuilder(Material.GOLD_NUGGET)
                 .setName(lang.component("enchantment_editor_gui.chance_slot_name", "chance", current.chance()))
                 .setLore(lang.component("enchantment_editor_gui.chance_slot_lore"))
-                .build());
+                .build()));
 
-        setItem(CONFLICTS_SLOT, new ItemBuilder(Material.BARRIER)
+        setItem(CONFLICTS_SLOT, EnchantMenus.button(new ItemBuilder(Material.BARRIER)
                 .setName(lang.component("enchantment_editor_gui.conflicts_slot_name", "conflicts",
                         String.join(", ", current.conflicts())))
                 .setLore(lang.component("enchantment_editor_gui.conflicts_slot_lore"))
-                .build());
+                .build()));
 
-        setItem(CONDITIONS_SLOT, new ItemBuilder(Material.BOOK)
+        setItem(CONDITIONS_SLOT, EnchantMenus.button(new ItemBuilder(Material.BOOK)
                 .setName(lang.component("enchantment_editor_gui.conditions_slot_name", "count",
                         current.conditions().size()))
                 .setLore(lang.component("enchantment_editor_gui.conditions_slot_lore"))
-                .build());
+                .build()));
 
         EnchantCategory[] categories = EnchantCategory.values();
         pageButton(CATEGORY_ROW + ROW, categoryPage, categories.length);
@@ -179,11 +179,12 @@ public class EnchantmentEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_EFFECT_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_EFFECT_SLOT, EnchantMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("enchantment_editor_gui.add_effect_button"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("enchantment_editor_gui.back_button")));
+        setItem(BACK_SLOT, EnchantMenus.button(
+                ItemBuilder.createCancelButton(lang.raw("enchantment_editor_gui.back_button"))));
     }
 
     @Override
@@ -229,7 +230,7 @@ public class EnchantmentEditorGUI extends InventoryGUI {
         }
 
         if (slot == CONFLICTS_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("enchantment_editor_gui.prompt_conflicts"), value -> {
+            MenuPrompts.askOrClear(event, chatPromptManager, "enchantment_editor_gui.prompt_conflicts", value -> {
                 List<String> conflicts = value.isBlank() ? List.of()
                         : List.of(value.toUpperCase(Locale.ROOT).split("\\s*,\\s*"));
                 replace(new CustomEnchantment(current.id(), current.displayName(), current.rarity(),
@@ -240,7 +241,7 @@ public class EnchantmentEditorGUI extends InventoryGUI {
         }
 
         if (slot == CONDITIONS_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("enchantment_editor_gui.prompt_conditions"), value -> {
+            MenuPrompts.askOrClear(event, chatPromptManager, "enchantment_editor_gui.prompt_conditions", value -> {
                 List<String> conditions = value.isBlank() ? List.of() : List.of(value.split("\\s*;\\s*"));
                 replace(new CustomEnchantment(current.id(), current.displayName(), current.rarity(),
                         current.categories(), current.allowedItems(), current.maxLevel(), current.levelData(),

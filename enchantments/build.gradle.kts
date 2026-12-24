@@ -21,4 +21,8 @@ dependencies {
     // rpgroll.addon-conventions declara :api y :common como compileOnly, lo
     // que no se propaga al classpath de test — hace falta repetirlos acá
     // para que los tests unitarios puedan referenciar sus tipos (ej.
+
+    // La de rpgroll.plugin-conventions no puede instrumentar las interfaces de Bukkit en el JDK 25 (ver :chat).
+    testImplementation("org.mockito:mockito-core:5.23.0")
+    testImplementation("org.mockito:mockito-junit-jupiter:5.23.0")
 }
