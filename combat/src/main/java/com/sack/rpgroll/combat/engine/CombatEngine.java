@@ -244,7 +244,7 @@ public final class CombatEngine {
         State state = states.get(player.getUniqueId());
         CombatSettings.Interrupt rule = settings.interrupt();
         if (state != null && rule.enabled() && damage >= rule.minDamage()
-                && state.fighter.interrupt(rule.lockTicks(), tick)) {
+                && state.fighter.interrupt(rule.lockTicks(), rule.immunityTicks(), tick)) {
             player.playSound(player, Sound.ITEM_SHIELD_BLOCK, SoundCategory.PLAYERS, 0.5f, 0.6f);
         }
     }
@@ -288,9 +288,9 @@ public final class CombatEngine {
     }
 
     public void forget(Player player) {
-        land(player.getUniqueId());
+        // El estado se queda: salir y volver a entrar no recarga las técnicas. tick() quita los que ya no hacen falta.
+        cancel(player);
         shots.values().removeIf(shot -> shot.shooter().equals(player.getUniqueId()));
-        states.remove(player.getUniqueId());
         debugging.remove(player.getUniqueId());
         stamina.forget(player);
     }
@@ -307,6 +307,7 @@ public final class CombatEngine {
 
     public void tick() {
         tick++;
+        stamina.tick();
         // Copia: un golpe puede echar a alguien del servidor y quitarlo del mapa.
         for (State state : List.copyOf(states.values())) {
             boolean charged = settings.chargeCue() && state.charging.completes(tick);
@@ -336,6 +337,8 @@ public final class CombatEngine {
         }
         if (tick % 200 == 0) {
             shots.values().removeIf(shot -> tick - shot.at() > 1200);
+            states.values().removeIf(state -> Bukkit.getPlayer(state.id) == null
+                    && state.techniqueReady.values().stream().allMatch(ready -> ready <= tick));
         }
         for (UUID id : List.copyOf(flights.keySet())) {
             Player player = Bukkit.getPlayer(id);
@@ -436,7 +439,7 @@ public final class CombatEngine {
                     || !thrown.flight.claim(living.getUniqueId())) {
                 continue;
             }
-            hit(player, state, thrown.attack, living, thrown.hits++);
+            fullyCharged(player, () -> hit(player, state, thrown.attack, living, thrown.hits++));
             if (!player.isValid()) {
                 return;
             }
@@ -515,6 +518,22 @@ public final class CombatEngine {
             player.getWorld().playSound(player.getLocation(), attack.sound(), SoundCategory.PLAYERS, 1, 0.9f);
         }
         return true;
+    }
+
+    /** Una flecha de un arco de Combat va a dar a un jugador: pvp.yml manda en ella como en los demás ataques. */
+    public void arrowInPvp(EntityDamageByEntityEvent event) {
+
+        Shot shot = shots.get(event.getDamager().getUniqueId());
+        if (shot == null || !(event.getEntity() instanceof Player victim) || victim.hasMetadata("NPC")
+                || shot.shooter().equals(victim.getUniqueId())) {
+            return;
+        }
+        Player shooter = Bukkit.getPlayer(shot.shooter());
+        if (shooter != null && !canFight(shooter, victim)) {
+            event.setCancelled(true);
+        } else {
+            event.setDamage(event.getDamage() * settings.rules().pvp());
+        }
     }
 
     /** Una flecha de un arco de Combat llega: maestría y los efectos de la técnica que la cargó. */
@@ -724,16 +743,7 @@ public final class CombatEngine {
     }
 
     private void hitAll(Player player, State state, AttackDef attack, List<LivingEntity> targets) {
-
-        double before = stamina.value(player);
-        AttributeInstance speed = player.getAttribute(Attribute.ATTACK_SPEED);
-        // El clic reinició la carga vanilla: sin esto, cada golpe saldría con una fracción del daño.
-        AttributeModifier instant = new AttributeModifier(fullCharge, 1024, AttributeModifier.Operation.ADD_NUMBER);
-        if (speed != null) {
-            speed.removeModifier(fullCharge);
-            speed.addTransientModifier(instant);
-        }
-        try {
+        fullyCharged(player, () -> {
             for (int i = 0; i < targets.size(); i++) {
                 // El arma pudo romperse o el jugador morir (espinas) con el objetivo anterior.
                 if (player.isDead() || player.getInventory().getItemInMainHand().isEmpty()) {
@@ -741,6 +751,22 @@ public final class CombatEngine {
                 }
                 hit(player, state, attack, targets.get(i), i);
             }
+        });
+    }
+
+    /** Da {@code hits} con la carga vanilla completa y sin lo que Extras cobra por golpe. */
+    private void fullyCharged(Player player, Runnable hits) {
+
+        double before = stamina.value(player);
+        AttributeInstance speed = player.getAttribute(Attribute.ATTACK_SPEED);
+        // El clic y cada golpe reinician la carga vanilla: sin esto, saldrían con una fracción del daño.
+        AttributeModifier instant = new AttributeModifier(fullCharge, 1024, AttributeModifier.Operation.ADD_NUMBER);
+        if (speed != null) {
+            speed.removeModifier(fullCharge);
+            speed.addTransientModifier(instant);
+        }
+        try {
+            hits.run();
         } finally {
             if (speed != null) {
                 speed.removeModifier(fullCharge);

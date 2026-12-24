@@ -1,6 +1,7 @@
 churros:
   name: {es: "Churros", en: "Churros", pt_BR: "Churros"}
   fallback: STICK
+  effect: sweet
   recipe:
     station: pan
     ingredients:

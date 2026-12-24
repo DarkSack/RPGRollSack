@@ -77,6 +77,8 @@ resource-pack:
   register-in-sackresourcepack: true
 
 # Menús dibujados del paquete de recursos (fondos y botones).
-# Vacío = menús de cofre normales. En Sackito: "sackito:menus".
+# auto = los que trae el plugin, si SackResourcePack está instalado (tras instalar o actualizar: /srp publish). Quien no
+# tenga el paquete ve los de cofre. "" = siempre de cofre. Otro valor es el prefijo de un paquete tuyo, que tiene que
+# traer todos los fondos (catalogo, carpintero, almacen_1 a almacen_6 y papelera_1 a papelera_6).
 menus:
-  pack: ""
+  pack: auto

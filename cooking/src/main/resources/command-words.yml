@@ -6,7 +6,9 @@ commands:
       menu: {es: menu, pt: menu}
       recipes: {es: recetas, pt: receitas}
       recipe: {es: receta, pt: receita}
+      nutrition: {es: nutricion, pt: nutricao}
       give: {es: dar, pt: dar}
       validate: {es: validar, pt: validar}
       reload: {es: recargar, pt: recarregar}
       admin: {es: administrar, pt: administrar}
+      resetnutrition: {es: reiniciarnutricion, pt: reiniciarnutricao}

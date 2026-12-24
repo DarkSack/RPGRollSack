@@ -157,6 +157,19 @@ VESSELS = {
     'cup': ('Taza', 'Cup', 'Xícara', 'FLOWER_POT', ('B B', ' B '), dict(B='minecraft:clay_ball'), 4),
     'glass': ('Vaso', 'Glass', 'Copo', 'GLASS_BOTTLE', ('G G', 'G G'), dict(G='minecraft:glass_pane'), 4)}
 
+# efecto de effects.yml: los platos que lo dan
+EFFECTS = {
+    'morning': 'fried_eggs scrambled_eggs toast pancakes',
+    'homely': 'tomato_soup mushroom_soup chicken_soup fish_soup vegetable_soup beef_stew lamb_stew refried_beans',
+    'brawny': 'grilled_steak roast_chicken skewers',
+    'spicy': 'beef_taco quesadilla chilaquiles',
+    'tide': 'grilled_fish',
+    'sweet': 'cookies cake brownie sweet_bread churros caramel_fruit fruit_and_cream',
+    'refreshed': 'lemonade juice smoothie fruit_water',
+    'cozy': 'hot_chocolate',
+}
+EFFECT = {dish: e for e, dishes in EFFECTS.items() for dish in dishes.split()}
+
 
 def q(text):
     return '"' + text + '"'
@@ -183,6 +196,10 @@ def cooked(i):
         out.append('  kind: drink')
     if r['ves']:
         out.append(f'  vessel: {q(VESSEL.get(r["ves"], "rpgcooking:" + r["ves"]))}')
+    if i in EFFECT:
+        out.append(f'  effect: {EFFECT[i]}')
+    if i.endswith(('_soup', '_stew')):
+        out.append('  hydration: 15')
     out += ['  recipe:', f'    station: {r["st"]}']
     solid = [(a, n) for a, n in r['ing'] if a not in ('water', 'milk')]
     if solid:

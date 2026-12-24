@@ -2,6 +2,7 @@ refried_beans:
   name: {es: "Frijoles preparados", en: "Refried Beans", pt_BR: "Feijão Refrito"}
   fallback: MUSHROOM_STEW
   vessel: "minecraft:bowl"
+  effect: homely
   recipe:
     station: pan
     ingredients:

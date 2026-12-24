@@ -1,6 +1,7 @@
 beef_taco:
   name: {es: "Tacos de carne", en: "Beef Tacos", pt_BR: "Tacos de Carne"}
   fallback: BREAD
+  effect: spicy
   recipe:
     station: prep
     ingredients:

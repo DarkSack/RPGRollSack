@@ -37,7 +37,7 @@ heavy:
   max-targets: 6
   knockback: 1.6
   charge-ticks: 20
-  charge-damage: 1.2
+  charge-damage: 1.65
   guard-damage: 2
   sound: entity.player.attack.knockback
 

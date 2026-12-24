@@ -37,7 +37,7 @@ heavy:
   launch: 0.1
   stamina: 9
   charge-ticks: 20
-  charge-damage: 1.3
+  charge-damage: 1.45
   sound: item.shield.block
   guard-damage: 2
 

@@ -2,6 +2,7 @@ roast_chicken:
   name: {es: "Pollo rostizado", en: "Roast Chicken", pt_BR: "Frango Assado"}
   fallback: COOKED_CHICKEN
   vessel: "rpgcooking:plate"
+  effect: brawny
   recipe:
     station: oven
     ingredients:

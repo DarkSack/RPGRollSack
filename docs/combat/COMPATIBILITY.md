@@ -21,9 +21,9 @@ local; el detalle está en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 | Lib | Obligatoria. **Necesita la versión que trae `MeleeHit`** | Probado; también solo con Lib y Combat |
 | Items | Marca del ítem, bono de daño proporcional y durabilidad. **La Items nueva necesita la Lib nueva** | Probado: la durabilidad en área. El bono, solo en pruebas automáticas |
 | Items: `attack_speed` y `armor_penetration` | Los da por `Stats` (Lib), en %. La penetración ignora además su propia `defense`. **Necesita la Items nueva** | Probado con bots |
-| core y Ascension: velocidad de ataque | Se lee el atributo del juego, que ya cambian ellos | Probado con Prisa y Fatiga minera; los rasgos del core y Ascension, no |
+| core y Ascension: velocidad de ataque | Se lee el atributo del juego, que ya cambian ellos | Probado con Prisa, Fatiga minera, los rasgos del enano y del gigante y el duelista de Ascension (2026-12-23) |
 | Items: escudos y disparador `SHIELD_BLOCK` | Sus escudos pelean como escudo ligero (por material). La guardia de un arma de Combat no lo dispara: vanilla no para nada con ella | Sin probar |
-| Extras | Su stamina | Probado |
+| Extras | Su stamina. Combat le devuelve lo que gastó la pelea (`stamina.yml`, `extras`) | Probado |
 | Effects | Sus estados al golpear | Probado (sangrado) |
 | Guilds | Aliados, por reflexión | Probado con un team |
 | Enchantments, Mobs, Dungeons, Ascension | Sin código propio: ven un golpe vanilla | Sin probar |
@@ -39,10 +39,12 @@ Lib, Items y Combat se publican juntos.
 
 | Plugin | Qué se espera | Estado |
 |---|---|---|
-| WorldGuard, GriefPrevention | Cancelan el golpe vanilla, así que protegen igual | Sin probar |
+| WorldGuard | Cancela el golpe vanilla, así que protege igual | Probado con la 7.0.18 (2026-12-23): `pvp` y `damage-animals` paran combo, técnica, chakram y flecha, sin empujón, estados ni maestría |
+| GriefPrevention | Lo mismo que WorldGuard | Sin probar |
 | MythicMobs | Sus criaturas son entidades normales | Sin probar |
 | Citizens | Los NPC se golpean sin mirar PvP ni aliados | Sin probar |
-| GrimAC y otros anticheat | Los golpes los da el servidor, sin paquetes de alcance. El impulso de algunos ataques y la esquiva usan la velocidad normal de Bukkit | Sin probar |
+| GrimAC | Los golpes los da el servidor, sin paquetes de alcance. El impulso de algunos ataques y la esquiva usan la velocidad normal de Bukkit | Probado con la 2.3.74 y su configuración de fábrica (2026-12-23): ningún aviso por Combat, con bots en 26.1.2 y con un cliente en 26.3 |
+| Otros anticheat | Lo mismo que GrimAC | Sin probar |
 | ItemsAdder, Oraxen, Nexo | Sus armas pelean según el material | Sin adaptador propio |
 | LuckPerms | Permisos normales | — |
 | PlaceholderAPI | Marcadores `%rpgrollcombat_…%` ([FEATURES](FEATURES.md#marcadores)) | Probado con la 2.12.3 |

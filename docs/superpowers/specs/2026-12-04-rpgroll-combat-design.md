@@ -122,7 +122,8 @@ suficiente, el ataque sale debilitado.
 | **0.4** | Maestrías, habilidades y armas especiales | 5 |
 | **0.5** | Modelos, animaciones, forja y recetas | 6 |
 | 0.6 | Menús, integraciones restantes y atributos (`attack_speed`, penetración) | 7 y §6 |
-| 1.0 | Balance, carga, seguridad y tienda | 9 |
+| 0.7 | Balance, carga y seguridad | 9 |
+| 1.0 | Anticheat y tienda | 9 |
 
 Bedrock (fase 8): aplazado. Sack dejó Bedrock de lado el 2026-11-16. El prompt lo pide; se retoma cuando
 Sack lo confirme.
@@ -416,3 +417,31 @@ El tensado de los arcos lo lleva el cliente y no cambia.
 - El ritmo cambia la recuperación, no la animación del brazo: su duración va en el arma.
 - Sin SackResourcePack, los menús son cofres normales con sus iconos del juego.
 - Items tiene que publicarse otra vez para dar `attack_speed` y `armor_penetration`.
+
+## 12. Entrega 0.7 — balance, carga y seguridad (2026-12-23)
+
+La 1.0 se parte en dos: esto, que es código, y el lanzamiento, que espera la prueba con un anticheat y la ficha de la
+tienda.
+
+### 12.1 Balance
+
+- **El pesado cargado** rinde al menos el 70 % de lo que da el combo en el mismo tiempo, y **la técnica** al menos el 120 %
+  (el 100 % en los escudos, que dan guardia). Donde no llegaba se subió `charge-damage` o el daño de la técnica. Una prueba
+  lo vigila.
+- **Interrupciones.** Tras un corte hay 30 ticks sin otro. Una daga cortaba uno de cada dos golpes de un espadón.
+- **Stamina.** La propia vuelve a 15 por segundo. La de Extras no se recupera en combate: Combat le devuelve lo que gastó la
+  pelea, a la misma velocidad y tras 1 s sin gastar. No da nada que la pelea no quitara, así correr y saltar siguen siendo
+  cosa de Extras.
+
+### 12.2 Seguridad
+
+- Las recargas de las técnicas y la stamina propia sobreviven a salir y volver a entrar.
+- `pvp.yml` manda también en las flechas de los arcos de Combat.
+- Un archivo de maestría que no se puede leer se deja como está y ese jugador no guarda: antes, la primera muerte lo pisaba.
+- Los guardados de un jugador van en orden y se terminan al apagar.
+
+### 12.3 Carga
+
+Combat añade entre 1 y 3,5 ms por tick con 20 jugadores contra 200 zombis. Lo caro es el golpe vanilla y los plugins que lo
+escuchan, y ese es el precio de que las protecciones y los encantamientos funcionen solos (§4). Repartir los golpes de un
+área en varios ticks lo abarataría, pero cambiaría el momento del impacto: no se hace.

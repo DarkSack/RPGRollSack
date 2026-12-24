@@ -51,7 +51,7 @@ heavy:
   knockback: -2.6
   on-hit: [{ potion: slowness, chance: 100, ticks: 40, amplifier: 2 }]
   charge-ticks: 20
-  charge-damage: 1.2
+  charge-damage: 1.75
   sound: entity.player.attack.strong
   guard-damage: 2
 
@@ -74,7 +74,7 @@ technique:
   radius: 0.5
   windup: 5
   recovery: 12
-  damage: 1.4
+  damage: 1.6
   stamina: 12
   max-targets: 2
   knockback: -1.8

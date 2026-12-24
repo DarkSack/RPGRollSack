@@ -3,6 +3,7 @@ hot_chocolate:
   fallback: MUSHROOM_STEW
   kind: drink
   vessel: "rpgcooking:cup"
+  effect: cozy
   recipe:
     station: pot
     ingredients:

@@ -2,6 +2,7 @@ grilled_fish:
   name: {es: "Pescado a la parrilla", en: "Grilled Fish", pt_BR: "Peixe Grelhado"}
   fallback: COOKED_COD
   vessel: "rpgcooking:plate"
+  effect: tide
   recipe:
     station: grill
     ingredients:
