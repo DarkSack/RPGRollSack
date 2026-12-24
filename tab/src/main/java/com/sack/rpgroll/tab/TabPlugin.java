@@ -1,5 +1,8 @@
 package com.sack.rpgroll.tab;
 
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
+import com.sack.rpgroll.gui.MenuSkin;
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 
@@ -88,6 +91,7 @@ public class TabPlugin extends JavaPlugin {
 
     private RefreshCoordinator refreshCoordinator;
     private TabOptionsStore tabOptionsStore;
+    private boolean packServed; // SackResourcePack tiene el pack del jar
 
     @Override
     public void onEnable() {
@@ -96,11 +100,14 @@ public class TabPlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-
+        if (!LibVersion.atLeast(this, "1.1.16")) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         saveDefaultConfig();
-        com.sack.rpgroll.gui.MenuSkin.register("tab",
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        packServed = ModuleAssetSync.registerEmbeddedPack(this);
+        registerMenus();
 
         new DirectoryCreator(this).create(DIRECTORIES);
         new ResourceCopier(this).copyDirectories(DIRECTORIES);
@@ -181,6 +188,11 @@ public class TabPlugin extends JavaPlugin {
                 + contextManager.count() + " contexto(s), " + tablistManager.count() + " tablist(s), "
                 + scoreboardManager.count() + " scoreboard(s)."
                 + (ProtocolLibHook.isPresent() ? "" : " (ProtocolLib no detectado — visibilidad por-viewer deshabilitada)"));
+    }
+
+    /** Los fondos según {@code menus.pack} de config.yml. */
+    public void registerMenus() {
+        MenuSkin.register("tab", MenuSkin.of(getConfig().getString("menus.pack"), "rpgroll_tab:menus", packServed));
     }
 
     @Override

@@ -77,7 +77,7 @@ public class TabOptionsMenu extends InventoryGUI {
             close();
             return;
         }
-        for (int i = 0; i < blocks.size(); i++) {
+        for (int i = 0; i < blocks.size() && slot(i) < size - 9; i++) { // los que no caben no están
             if (slot(i) == raw) {
                 TablistBlock block = blocks.get(i);
                 store.set(player, store.get(player).toggle(block.id(), block.shownByDefault()));
