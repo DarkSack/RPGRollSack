@@ -125,10 +125,14 @@ import com.sack.rpgroll.utilities.storage.CoreMigrations;
 import com.sack.rpgroll.utilities.storage.Database;
 import com.sack.rpgroll.utilities.storage.Dialect;
 import com.sack.rpgroll.utilities.world.BukkitFrontWorld;
+import com.sack.rpgroll.utilities.world.BukkitZoneWorld;
 import com.sack.rpgroll.utilities.world.FisherWork;
+import com.sack.rpgroll.utilities.world.ItemCollector;
 import com.sack.rpgroll.utilities.world.MinerWork;
+import com.sack.rpgroll.utilities.world.OrbCollector;
 import com.sack.rpgroll.utilities.world.PlacerWork;
 import com.sack.rpgroll.utilities.world.UserWork;
+import com.sack.rpgroll.utilities.world.ZoneType;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -325,6 +329,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 pusher::push, look, () -> fluidsConfig, java.util.random.RandomGenerator::getDefault);
         BukkitFrontWorld front = new BukkitFrontWorld();
         getServer().getPluginManager().registerEvents(front, this);
+        BukkitZoneWorld zone = new BukkitZoneWorld();
         blockTypes = (d, look) -> switch (d.type()) {
             case "miner" -> new ItemMachineType(d, energyConfig, new MinerWork(d, front, p -> index.at(p).isPresent()),
                     () -> recipeItems, pusher::push, look);
@@ -334,6 +339,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                     Gear.BUKKIT, Stacks.BUKKIT, Math::random), () -> recipeItems, pusher::push, look);
             case "fisher" -> new ItemMachineType(d, energyConfig, new FisherWork(d, front, () -> recipeItems, Math::random),
                     () -> recipeItems, pusher::push, look);
+            case "collector" -> new ZoneType(d, energyConfig, d.world().experience() ? new OrbCollector(d, zone)
+                    : new ItemCollector(d, zone, () -> recipeItems, Stacks.BUKKIT), zone, () -> recipeItems, pusher::push, look);
             case "tank" -> new TankType(d, look, () -> fluidsConfig, () -> recipeItems, pusher::push);
             case "pump" -> new PumpType(d, energyConfig, look, () -> fluidsConfig, () -> recipeItems, pusher::push, PumpWorld.BUKKIT);
             case "machine" -> new MachineType(new MachineSpec(d.id(), d.tier(), d.inputs(), d.outputs(), d.onePerIngredient(),

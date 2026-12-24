@@ -17,7 +17,7 @@ public record Upgrades(int speed, int efficiency, int parallel) {
     private static final double REPEAT = 0.8;
 
     /** Si vale en una máquina que hace una sola operación cada vez: velocidad y eficiencia. */
-    static boolean serial(String id) {
+    public static boolean serial(String id) {
         return SPEED.equals(id) || EFFICIENCY.equals(id);
     }
 

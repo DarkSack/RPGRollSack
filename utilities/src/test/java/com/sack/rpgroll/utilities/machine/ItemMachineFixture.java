@@ -56,7 +56,7 @@ public abstract class ItemMachineFixture {
     }
 
     protected void fillOutput() {
-        for (int i = 0; i < type.outputSlots(); i++) {
+        for (int i = 0; i < ((WorkMachine) d.type).outputSlots(); i++) {
             d.inventory.insertAll(List.of(stacks.of("STONE#" + i, 64)), MachineType.OUTPUT + i, MachineType.OUTPUT + i + 1, false);
         }
     }

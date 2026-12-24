@@ -52,7 +52,7 @@ public record FluidIcons(LangManager lang, Supplier<FluidsConfig> fluids, Suppli
     /** Si lo que se mete y se saca con un clic es la experiencia del jugador, y no cubos. */
     private static boolean experience(Device d, int tank) {
         String held = d.fluids.fluid(tank);
-        return held == null ? d.type instanceof WorkMachine m && m.experience() && d.fluids.role(tank) == FluidRole.INPUT
+        return held == null ? d.type instanceof WorkMachine m && m.experience() && d.fluids.role(tank) != FluidRole.OUTPUT
                 : held.equals(Experience.FLUID);
     }
 

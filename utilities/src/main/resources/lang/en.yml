@@ -142,6 +142,14 @@ menu:
     marked: "&7Only what is marked in its row leaves through here."
     closed: "&7The marks in its row count when the face is an output."
     full: "&cThis sorter cannot hold more items with data. Remove a mark."
+  filter:
+    title: "Collector filter"
+    open: "&7Click to choose what it collects."
+    only: "&eCollects only the marked items"
+    except: "&eCollects everything except the marked items"
+    hint: "&7Mark items in the row above; they are not used up. With no marks, it collects everything."
+    mode_hint: "&7Click to change."
+    full: "&cThis filter cannot hold more items with data. Remove a mark."
   faces:
     title: "Machine sides"
     face: "&e{face}: &f{mode}"

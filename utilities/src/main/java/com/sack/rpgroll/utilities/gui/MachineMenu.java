@@ -16,7 +16,9 @@ import com.sack.rpgroll.utilities.machine.MachineType;
 import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.world.Front;
+import com.sack.rpgroll.utilities.world.ItemCollector;
 import com.sack.rpgroll.utilities.world.Redstone;
+import com.sack.rpgroll.utilities.world.ZoneType;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -43,7 +45,7 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
     /** La casilla de cada depósito: dos de entrada y dos de salida. */
     private static final int[] TANKS = {28, 29, 33, 34};
     private static final int PROGRESS = 22;
-    /** Lo que se marca en un fabricador o en un clasificador. */
+    /** Lo que se marca en un fabricador, un clasificador o un recolector. */
     private static final int SETTINGS = 31;
     private static final int STATE = 45;
     private static final int OWNER = 47;
@@ -176,7 +178,16 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
         return type instanceof ItemMachineType t && t.work() instanceof CraftWork c ? c : null;
     }
 
+    /** El filtro del recolector de objetos; null en las demás. */
+    private ItemCollector collector() {
+        return type instanceof ZoneType t && t.work() instanceof ItemCollector c ? c : null;
+    }
+
     private ItemStack settingsItem() {
+        if (collector() != null) {
+            return new ItemBuilder(Material.HOPPER).setName(lang.component("menu.filter.title"))
+                    .setLore(List.of(lang.component("menu.filter.open"))).build();
+        }
         if (type instanceof SorterType) {
             return new ItemBuilder(Material.COMPARATOR).setName(lang.component("menu.sorter.title"))
                     .setLore(List.of(lang.component("menu.sorter.open"))).build();
@@ -275,6 +286,8 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
             new SorterMenu(player, device, lang, index, access, icon, fluids.items(), fluids.stacks()).open();
         } else if (raw == SETTINGS && crafter() != null) {
             new PatternMenu(player, device, crafter(), lang, index, access, fluids.items(), fluids.stacks(), back).open();
+        } else if (raw == SETTINGS && collector() != null) {
+            new FilterMenu(player, device, collector(), lang, index, access, fluids.items(), fluids.stacks(), back).open();
         } else if (raw == FACES) {
             new FacesMenu(player, device, lang, index, access, icon, back).open();
         } else if (raw == ACCESS && AccessMenu.canChange(player, device)) {

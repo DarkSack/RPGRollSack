@@ -142,6 +142,14 @@ menu:
     marked: "&7Por aqui sai só o que está marcado na sua linha."
     closed: "&7As marcas da linha contam quando a face é de saída."
     full: "&cNão cabem mais itens com dados neste classificador. Tire uma marca."
+  filter:
+    title: "Filtro do coletor"
+    open: "&7Clique para escolher o que recolhe."
+    only: "&eRecolhe só o que está marcado"
+    except: "&eRecolhe tudo menos o que está marcado"
+    hint: "&7Marque itens na fileira de cima; não são gastos. Sem marcas, recolhe tudo."
+    mode_hint: "&7Clique para mudar."
+    full: "&cNão cabem mais itens com dados neste filtro. Tire alguma marca."
   faces:
     title: "Faces da máquina"
     face: "&e{face}: &f{mode}"
