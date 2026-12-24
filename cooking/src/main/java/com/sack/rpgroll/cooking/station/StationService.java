@@ -10,6 +10,7 @@ import com.sack.rpgroll.cooking.plan.CookPlan;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -203,14 +204,20 @@ public final class StationService {
     public void close() {
         each(repository.loaded(), station -> {
             repository.save(station);
-            displays.hidePart(station);
+            displays.hide(station);
             gone(station);
         });
     }
 
+    /** Descargar un mundo entero no avisa chunk por chunk. */
+    public void unload(World world) {
+        repository.loaded().stream().map(s -> s.block().getChunk()).filter(c -> c.getWorld().equals(world)).distinct().toList()
+                .forEach(this::unload);
+    }
+
     public void unload(Chunk chunk) {
         repository.unload(chunk).forEach(station -> {
-            displays.hidePart(station);
+            displays.hide(station);
             gone(station);
         });
     }
@@ -243,6 +250,7 @@ public final class StationService {
             changed = true;
         }
         if (changed) {
+            displays.showResult(station);
             changed(station);
         }
     }
@@ -265,6 +273,7 @@ public final class StationService {
         } finally {
             repository.save(station); // los ítems ya cambiaron de manos
         }
+        displays.showResult(station);
         changed(station);
     }
 

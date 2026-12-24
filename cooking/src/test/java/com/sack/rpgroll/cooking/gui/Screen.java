@@ -49,6 +49,7 @@ public final class Screen {
     public final PlayerInventory bag;
     public final Player player;
     public int reloads;
+    public boolean serves = true;
     /** Lo que dirá la próxima recarga. */
     public List<com.sack.rpgroll.cooking.registry.Problem> problems = List.of();
     public final CookingServices services;
@@ -62,7 +63,8 @@ public final class Screen {
         world.content = Bundled.get();
         world.restart();
         garden = new Garden(world);
-        services = new CookingServices(world.service, garden.service, look -> Live.stack(com.sack.rpgroll.cooking.model.ItemRef.own(look), 1), this::nutrition, lang, () -> "es", () -> {
+        services = new CookingServices(world.service, garden.service, look -> Live.stack(com.sack.rpgroll.cooking.model.ItemRef.own(look), 1), this::nutrition,
+                () -> serves, lang, () -> "es", () -> {
             reloads++;
             return problems;
         });

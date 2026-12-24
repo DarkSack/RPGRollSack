@@ -6,6 +6,12 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import com.sack.rpgroll.crafting.gui.StationMenus;
+import com.sack.rpgroll.crafting.station.CustomStation;
+import net.kyori.adventure.text.Component;
+import org.bukkit.entity.HumanEntity;
+import org.bukkit.entity.Player;
+import java.util.List;
 
 /** Mantiene en memoria todas las {@link StationRuntime} activas del servidor, indexadas por ubicación. */
 public class StationRuntimeRegistry {
@@ -21,9 +27,19 @@ public class StationRuntimeRegistry {
     public void loadAll() {
         runtimes.clear();
         byInventory.clear();
-        for (StationRuntime runtime : store.loadAll()) {
-            runtimes.put(runtime.key(), runtime);
-            byInventory.put(runtime.inventory(), runtime);
+        add(store.loadAll());
+    }
+
+    /** Las de un mundo que se carga más tarde: abrir una creaba otra vacía y al guardar se perdía lo que había. */
+    public void loadWorld(String world) {
+        add(store.loadWorld(world));
+    }
+
+    private void add(List<StationRuntime> loaded) {
+        for (StationRuntime runtime : loaded) {
+            if (runtimes.putIfAbsent(runtime.key(), runtime) == null) {
+                byInventory.put(runtime.inventory(), runtime);
+            }
         }
     }
 
@@ -45,6 +61,33 @@ public class StationRuntimeRegistry {
                 k -> new StationRuntime(stationDefId, world, x, y, z, inventorySize, guiTitle));
         byInventory.putIfAbsent(runtime.inventory(), runtime);
         return runtime;
+    }
+
+    /**
+     * La ventana que se le abre a {@code player}: con el tamaño y el título que la estación tiene ahora (antes, los
+     * del primer día) y dibujada si la ven todos los que miran, porque es la misma para todos.
+     */
+    public Inventory window(Player player, StationRuntime runtime, CustomStation station) {
+        List<HumanEntity> viewers = List.copyOf(runtime.inventory().getViewers());
+        int size = StationRuntimeStore.sizeFor(station.inventorySize(), lastUsedSlot(runtime.inventory()));
+        boolean drawn = StationMenus.sees(player, size) && viewers.stream()
+                .allMatch(viewer -> viewer instanceof Player other && StationMenus.sees(other, size));
+        Component title = StationMenus.title(station, size, drawn);
+        if (!runtime.looks(size, title)) {
+            byInventory.remove(runtime.inventory());
+            runtime.rebuild(size, title);
+            byInventory.put(runtime.inventory(), runtime);
+            viewers.forEach(viewer -> viewer.openInventory(runtime.inventory()));
+        }
+        return runtime.inventory();
+    }
+
+    private static int lastUsedSlot(Inventory inventory) {
+        int last = inventory.getSize() - 1;
+        while (last >= 0 && inventory.getItem(last) == null) {
+            last--;
+        }
+        return last;
     }
 
     public Optional<StationRuntime> get(String world, int x, int y, int z) {

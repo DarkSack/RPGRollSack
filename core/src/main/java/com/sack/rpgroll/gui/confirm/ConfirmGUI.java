@@ -24,14 +24,13 @@ import org.bukkit.inventory.ItemStack;
  */
 public class ConfirmGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/confirmar): confirmar (11) y volver (15) ya van dibujados. */
     public static final String BACKGROUND = "confirmar";
     /** Fondo para acciones que pierden algo: solo huecos, los botones de color invertido se ven tal cual. */
     public static final String BACKGROUND_DANGER = "confirmar_peligro";
 
-    static final int CONFIRM_SLOT = 11;
-    static final int SUBJECT_SLOT = 13;
-    static final int CANCEL_SLOT = 15;
+    public static final int CONFIRM_SLOT = 11;
+    public static final int SUBJECT_SLOT = 13;
+    public static final int CANCEL_SLOT = 15;
 
     private final ItemStack subject;
     private final ItemStack confirmButton;
@@ -47,7 +46,7 @@ public class ConfirmGUI extends InventoryGUI {
      */
     public ConfirmGUI(Player player, Component title, ItemStack subject, String confirmText, String cancelText,
             boolean destructive, Runnable onConfirm, Runnable onCancel, boolean required) {
-        super(player, CoreMenus.skin().title(background(destructive), title), 27);
+        super(player, CoreMenus.title(background(destructive), title), 27);
         this.subject = subject;
         this.confirmButton = button(destructive ? Material.RED_STAINED_GLASS_PANE : Material.LIME_STAINED_GLASS_PANE,
                 confirmText, destructive ? NamedTextColor.RED : NamedTextColor.GREEN);
@@ -67,7 +66,7 @@ public class ConfirmGUI extends InventoryGUI {
 
     /** Botón dibujado en el fondo normal; en el de peligro se queda visible con su color. */
     private ItemStack drawn(ItemStack button) {
-        return destructive ? button : CoreMenus.skin().button(button);
+        return destructive ? button : CoreMenus.button(button);
     }
 
     private static ItemStack button(Material material, String text, NamedTextColor color) {

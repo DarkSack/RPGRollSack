@@ -46,6 +46,12 @@ public final class RecipeItems {
         return stacks.similar(item, plain.apply(item.getType())) ? item.getType().name() : null;
     }
 
+    /** Si es igual a uno recién hecho de esa clave: sin otro nombre, encantamientos ni datos. */
+    public boolean clean(ItemStack item, String key) {
+        ItemStack fresh = create(key);
+        return !stacks.empty(fresh) && stacks.similar(item, fresh);
+    }
+
     /** La pila que se enseña, con su cantidad; «nada» en un hueco o con una clave que no se puede crear. */
     public ItemStack icon(Part part) {
         ItemStack item = part.equals(Part.EMPTY) ? null : create(part.key());

@@ -8,43 +8,46 @@ import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.util.ComponentUtils;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 public class RodBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String BACKGROUND = "canas";
+    static final int SIZE = 45;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final FishingRodManager rodManager;
     private final ChatPromptManager chatPromptManager;
     private final LangManager lang;
-    private List<FishingRod> rods;
+    private final Runnable onBack;
+    private List<FishingRod> rods = List.of();
 
-    public RodBrowserGUI(Player player, FishingRodManager rodManager, ChatPromptManager chatPromptManager) {
-        super(player, chatPromptManager.lang().component("gui.rod.browser_title"), SIZE);
+    public RodBrowserGUI(Player player, FishingRodManager rodManager, ChatPromptManager chatPromptManager, Runnable
+            onBack) {
+        super(player, FishingMenus.title(BACKGROUND, chatPromptManager.lang().component("gui.rod.browser_title")),
+                SIZE);
         this.rodManager = rodManager;
         this.chatPromptManager = chatPromptManager;
         this.lang = chatPromptManager.lang();
-        this.rods = List.copyOf(rodManager.getAll());
+        this.onBack = onBack;
     }
 
     @Override
     public void build() {
 
+        rods = List.copyOf(rodManager.getAll()); // al volver del editor o de crear, ya cambió
+
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, FishingMenus.filler());
         }
 
         for (int i = 0; i < rods.size() && i < 36; i++) {
@@ -58,11 +61,11 @@ public class RodBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, FishingMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.rod.new_button"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, FishingMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override
@@ -72,7 +75,7 @@ public class RodBrowserGUI extends InventoryGUI {
         int slot = event.getSlot();
 
         if (slot < rods.size() && slot < 36) {
-            new RodEditorGUI(player, rods.get(slot), rodManager, chatPromptManager, this::reopen).open();
+            new RodEditorGUI(player, rods.get(slot), rodManager, chatPromptManager, this::open).open();
             return;
         }
 
@@ -82,29 +85,20 @@ public class RodBrowserGUI extends InventoryGUI {
         }
 
         if (slot == BACK_SLOT) {
-            close();
+            onBack.run();
         }
     }
 
     private void promptNew() {
-        chatPromptManager.prompt(player, lang.raw("gui.rod.prompt_new_id"), value -> {
+        chatPromptManager.prompt(player, lang.raw("gui.rod.prompt_new_id"), value ->
+                ChatFormats.read(player, lang, value, ChatFormats::id, id -> {
+                    if (rodManager.exists(id)) {
+                        lang.send(player, "gui.rod.already_exists");
+                        return;
+                    }
 
-            String id = value.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
-
-            if (rodManager.exists(id)) {
-                lang.send(player, "gui.rod.already_exists");
-                reopen();
-                return;
-            }
-
-            rodManager.save(new FishingRod(id, id, "FISHING_ROD", "", 64, 1.0, 1.0, 0, 1.0, 1.0, Set.of()));
-            reopen();
-        });
-    }
-
-    private void reopen() {
-        this.rods = List.copyOf(rodManager.getAll());
-        open();
+                    rodManager.save(new FishingRod(id, id, "FISHING_ROD", "", 64, 1.0, 1.0, 0, 1.0, 1.0, Set.of()));
+                }));
     }
 
 }

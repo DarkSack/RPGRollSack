@@ -5,6 +5,11 @@ import com.sack.rpgroll.common.block.Protection;
 import com.sack.rpgroll.common.command.BrigadierCommands;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.common.quick.Things;
+import com.sack.rpgroll.cooking.served.Meal;
+import com.sack.rpgroll.cooking.served.ServedDisplays;
+import com.sack.rpgroll.cooking.served.ServedListener;
+import com.sack.rpgroll.cooking.served.ServedRules;
+import com.sack.rpgroll.cooking.served.ServedService;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
@@ -34,6 +39,8 @@ import com.sack.rpgroll.cooking.item.CookingItems;
 import com.sack.rpgroll.cooking.item.CraftRecipes;
 import com.sack.rpgroll.cooking.item.ExternalItems;
 import com.sack.rpgroll.cooking.item.ItemMatcher;
+import com.sack.rpgroll.cooking.item.Look;
+import com.sack.rpgroll.cooking.item.VanillaFoods;
 import com.sack.rpgroll.cooking.item.VanillaGuard;
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.ItemRef;
@@ -46,6 +53,7 @@ import com.sack.rpgroll.cooking.nutrition.PlayerBody;
 import com.sack.rpgroll.cooking.plan.CookPlan;
 import com.sack.rpgroll.cooking.plan.Effort;
 import com.sack.rpgroll.cooking.registry.ContentRegistry;
+import com.sack.rpgroll.cooking.registry.GainCheck;
 import com.sack.rpgroll.cooking.registry.Problem;
 import com.sack.rpgroll.cooking.station.HeatSource;
 import com.sack.rpgroll.cooking.station.Kitchen;
@@ -70,16 +78,21 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
@@ -93,7 +106,10 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
     private static final List<String> CONTENT = List.of("ingredients", "foods", "utensils", "stations", "recipes", "crops");
 
     private final KitchenHolder kitchen = new KitchenHolder();
-    private final CraftRecipes crafts = new CraftRecipes(new ServerRecipes(() -> kitchen.get().items()));
+    private final ServerRecipes table = new ServerRecipes(() -> kitchen.get().items());
+    private final CraftRecipes crafts = new CraftRecipes(table);
+    private final VanillaFoods vanillaFoods = new VanillaFoods(table);
+    private boolean hardFoods;
     private LangManager lang;
     private String language = "es";
     private boolean packServed;
@@ -102,6 +118,8 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
     private String cropLook = "auto";
     private CropService.Settings farming;
     private NutritionService nutrition;
+    private ServedRules served;
+    private final Map<String, Boolean> servedModels = new HashMap<>();
     private boolean started;
 
     @Override
@@ -126,12 +144,13 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                 items -> ItemStack.serializeItemsAsBytes(items.stream().map(i -> i == null ? ItemStack.empty() : i).toList()),
                 bytes -> Arrays.stream(ItemStack.deserializeItemsFromBytes(bytes)).map(i -> i.isEmpty() ? null : i)
                         .collect(Collectors.toList())));
-        stations = new StationService(kitchen, repository, new StationDisplays(this::look, this::partLook), Protection::canBreak);
+        stations = new StationService(kitchen, repository, new StationDisplays(this::look, this::partLook, this::servedLook), Protection::canBreak);
         StationListener.PlaceCheck canPlace = (player, block, item) -> Protection.canPlace(player, List.of(block), item);
         CropSkin skin = wires() ? new WireSkin() : new CropDisplays(look -> cropLook("crop/", look));
         crops = new CropService(kitchen, new CropRepository(), skin, new WorldGround(), Protection::canBreak, canPlace,
                 WorldGround::grow, ThreadLocalRandom.current(), () -> farming);
-        CookingServices services = new CookingServices(stations, crops, look -> cropLook("crop/icon/", look), () -> nutrition, lang,
+        CookingServices services = new CookingServices(stations, crops, look -> cropLook("crop/icon/", look), () -> nutrition,
+                () -> served.enabled(), lang,
                 () -> language, this::reload);
 
         Things.give(this, ItemRef.OWN, () -> kitchen.get().content().items().stream().map(CookItem::id).toList(),
@@ -157,6 +176,12 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                     canPlace, opens, block -> crops.at(block).isPresent()), this);
             getServer().getPluginManager().registerEvents(new CropListener(crops, lang,
                     (player, block) -> new PlantMenu(player, services, block).open(), opens), this);
+            Predicate<Block> notATable = block -> opens.test(block) || stations.at(block).isPresent() || crops.at(block).isPresent();
+            ServedService dishes = new ServedService(new ServedDisplays(this::servedLook, ItemStack::serializeAsBytes, ItemStack::deserializeBytes),
+                    () -> served, Meal::of, canPlace::allows, Protection::canBreak,
+                    (player, item) -> new PlayerItemConsumeEvent(player, item, EquipmentSlot.HAND).callEvent(), lang, Bukkit::getCurrentTick);
+            getServer().getPluginManager().registerEvents(new ServedListener(dishes, notATable,
+                    task -> getServer().getScheduler().runTask(this, task)), this);
             nutrition = new NutritionService(kitchen, new PlayerBody(), extras(),
                     getServer().getPluginManager().isPluginEnabled("RPGRoll-Effects") ? (player, id) -> EffectsBridge.apply(player, id) : null,
                     lang, () -> language);
@@ -172,6 +197,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                     crops.load(chunk);
                     if (chunk.isEntitiesLoaded()) {
                         stations.entitiesLoaded(chunk, List.of(chunk.getEntities()));
+                        dishes.load(List.of(chunk.getEntities()));
                     }
                 }
             }
@@ -206,8 +232,14 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         int perChunk = Math.clamp(config.getInt("crops.per-chunk", 256), 1, 4096);
         farming = new CropService.Settings((int) (Math.clamp(config.getDouble("crops.offline-hours", 2), 0, 240) * 72_000),
                 wires() ? perChunk : Math.min(perChunk, CropDisplays.MAX_PER_CHUNK));
+        served = ServedRules.read(config);
         CookingMenus.register(config.getString("menus.pack", "auto"), packServed);
-        List<Problem> problems = kitchen.load(ContentRegistry.load(folder, ExternalItems::exists, ServerRecipes.edges()),
+        hardFoods = VanillaFoods.hard(config.getString("vanilla-foods", "keep"));
+        List<GainCheck.Edge> edges = new ArrayList<>(ServerRecipes.edges());
+        if (hardFoods) {
+            edges.addAll(VanillaFoods.edges());
+        }
+        List<Problem> problems = kitchen.load(ContentRegistry.load(folder, ExternalItems::exists, edges),
                 this::build, started);
         registerCrafts();
         return problems;
@@ -247,19 +279,26 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         crafts.register(kitchen.get().content().crafts().stream()
                 .filter(shape -> shape.keys().values().stream().allMatch(ref -> kitchen.get().items().create(ref, 1).isPresent()))
                 .toList());
+        vanillaFoods.apply(hardFoods);
         Bukkit.updateRecipes();
-        getServer().getOnlinePlayers().forEach(p -> p.discoverRecipes(crafts.keys()));
+        getServer().getOnlinePlayers().forEach(this::teach);
     }
 
     /** {@code /minecraft:reload} borra las recetas de los plugins. */
     @EventHandler
     public void onResourcesReloaded(ServerResourcesReloadedEvent e) {
+        vanillaFoods.serverReloaded();
         registerCrafts();
     }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
-        e.getPlayer().discoverRecipes(crafts.keys());
+        teach(e.getPlayer());
+    }
+
+    private void teach(Player player) {
+        player.discoverRecipes(crafts.keys());
+        player.discoverRecipes(vanillaFoods.keys());
     }
 
     /** Nexo, ItemsAdder y Oraxen también dibujan sobre el hilo: con los dos, se verían mezclados. */
@@ -290,6 +329,14 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
     /** La pieza que se mueve; sin el paquete no hay ninguna que se le parezca. */
     private ItemStack partLook(String station) {
         return packServed ? modelled(ItemStack.of(Material.BARREL), "station/" + station + "_part") : null;
+    }
+
+    /** Un plato servido. Uno añadido en los YAML no trae modelo 3D: su icono, tumbado. */
+    private Look servedLook(ItemStack item) {
+        String id = item.getType() == Material.BOWL ? "bowl" : CookingItems.id(item).orElse("");
+        boolean solid = packServed && servedModels.computeIfAbsent(id,
+                i -> getResource("resourcepack/assets/" + CookingItems.NAMESPACE + "/items/served/" + i + ".json") != null);
+        return new Look(solid ? modelled(ItemStack.of(Material.BOWL), "served/" + id) : item, solid);
     }
 
     private static ItemStack modelled(ItemStack item, String model) {
@@ -330,6 +377,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         step(stations::close);
         step(crops::close);
         step(crafts::unregister);
+        step(vanillaFoods::close);
     }
 
     private void step(Runnable action) {

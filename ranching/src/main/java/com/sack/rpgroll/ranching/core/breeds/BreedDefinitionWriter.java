@@ -1,7 +1,8 @@
 package com.sack.rpgroll.ranching.core.breeds;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
 import com.sack.rpgroll.common.reskin.EntityReskinYaml;
+import com.sack.rpgroll.ranching.core.DefinitionFiles;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -18,7 +19,7 @@ public class BreedDefinitionWriter {
 
     public void save(Breed breed) {
 
-        File file = new File(folder, breed.id() + ".yml");
+        File file = DefinitionFiles.of(folder, breed.id());
         // Se parte del fichero que haya: así se conservan las claves que el editor no toca (model:...).
         YamlConfiguration config = file.exists() ? YamlConfiguration.loadConfiguration(file) : new YamlConfiguration();
         config.set("id", breed.id());
@@ -37,7 +38,7 @@ public class BreedDefinitionWriter {
 
         try {
             folder.mkdirs();
-            YamlSaver.save(config, file);
+            ContentLoader.save(config, file);
         } catch (IOException e) {
             throw new RuntimeException("No se pudo guardar la raza " + breed.id(), e);
         }

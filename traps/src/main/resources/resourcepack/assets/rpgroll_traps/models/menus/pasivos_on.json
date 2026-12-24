@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "rpgroll_traps:item/menus/pasivos_on"
+  }
+}

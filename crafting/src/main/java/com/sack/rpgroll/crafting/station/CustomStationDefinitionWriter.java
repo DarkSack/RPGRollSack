@@ -1,6 +1,7 @@
 package com.sack.rpgroll.crafting.station;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
+import com.sack.rpgroll.crafting.DefinitionFiles;
 import com.sack.rpgroll.crafting.ingredient.IngredientSpec;
 import com.sack.rpgroll.crafting.station.structure.StructureRequirement;
 import com.sack.rpgroll.crafting.station.tier.TierUpgrade;
@@ -45,14 +46,14 @@ public class CustomStationDefinitionWriter {
 
         try {
             folder.mkdirs();
-            YamlSaver.save(config, new File(folder, station.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, station.id()));
         } catch (IOException e) {
             throw new RuntimeException("No se pudo guardar la estación " + station.id(), e);
         }
     }
 
     public void delete(String id) {
-        new File(folder, id + ".yml").delete();
+        DefinitionFiles.of(folder, id).delete();
     }
 
     private Map<String, Object> serializeStructure(StructureRequirement requirement) {

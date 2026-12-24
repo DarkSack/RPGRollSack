@@ -646,7 +646,10 @@ public class MaterialsTest {
                 "ingot_steel", "ingot_bronze", "alloy_conductive", "alloy_reinforced", "plate_industrial",
                 "circuit_advanced", "motor", "piston_industrial", "cell_component", "electronic_component",
                 "casing_industrial", "processor", "processor_advanced", "casing_advanced", "crystal_energy",
-                "alloy_ender", "upgrade_speed", "upgrade_efficiency", "upgrade_parallel"), List.copyOf(c.tiers().keySet()));
+                "alloy_ender", "upgrade_speed", "upgrade_efficiency", "upgrade_parallel", "silicon", "wafer_silicon",
+                "graphite", "dust_enriched_iron", "dust_enriched_gold", "dust_enriched_copper", "scrap", "material_dense",
+                "circuit_quantum", "core_advanced", "processor_quantum", "component_dimensional", "crystal_stabilized",
+                "material_transcendent"), List.copyOf(c.tiers().keySet()));
         assertEquals(List.of(2, 2, 3), List.of(c.tiers().get("upgrade_speed"), c.tiers().get("upgrade_efficiency"),
                 c.tiers().get("upgrade_parallel")));
         assertEquals(3, c.tiers().get("alloy_ender"));
@@ -656,7 +659,7 @@ public class MaterialsTest {
                 Material.COBBLED_DEEPSLATE), c.bases());
         MaterialItems items = new MaterialItems(null, c);
         List<String> ids = items.ids();
-        assertEquals(63, ids.size());
+        assertEquals(77, ids.size());
         assertTrue(items.has("compressed_sand_x3"));
         assertFalse(items.has("coal_generator"));
         for (String locale : new String[] {"es", "en", "pt_BR"}) {
@@ -717,5 +720,37 @@ public class MaterialsTest {
         assertEquals(Map.of("gear", 1), c.tiers());
         assertEquals(List.of(Material.COBBLESTONE), c.bases());
         assertEquals(Set.of("materials.coal_generator", "compression.bases.sand"), Set.copyOf(c.problems()));
+    }
+
+    @Test void tiersFourAndFiveAreValid() {
+        var y = YamlConfiguration.loadConfiguration(new StringReader("materials:\n  a: 4\n  b: 5\n"));
+        MaterialsConfig c = MaterialsConfig.load(y, m -> true, id -> false);
+        assertEquals(Map.of("a", 4, "b", 5), c.tiers());
+        assertEquals(List.of(), c.problems());
+    }
+
+    @Test void tiersZeroAndSixAreRejected() {
+        var y = YamlConfiguration.loadConfiguration(new StringReader("materials:\n  a: 0\n  b: 6\n"));
+        MaterialsConfig c = MaterialsConfig.load(y, m -> true, id -> false);
+        assertEquals(Map.of(), c.tiers());
+        assertEquals(Set.of("materials.a", "materials.b"), Set.copyOf(c.problems()));
+    }
+
+    /** Los 14 de la 4C-1, con su nivel; sus recetas llegan con las máquinas de la 4C-2. */
+    @Test void newMaterialsOf4C1() throws Exception {
+        MaterialsConfig c = bundled();
+        assertEquals(List.of(), c.problems());
+        Map<String, Integer> want = new java.util.LinkedHashMap<>();
+        for (String id : List.of("silicon", "wafer_silicon", "graphite", "dust_enriched_iron", "dust_enriched_gold",
+                "dust_enriched_copper")) want.put(id, 3);
+        want.put("scrap", 2);
+        for (String id : List.of("material_dense", "circuit_quantum", "core_advanced", "processor_quantum",
+                "component_dimensional")) want.put(id, 4);
+        want.put("crystal_stabilized", 5);
+        want.put("material_transcendent", 5);
+        want.forEach((id, tier) -> assertEquals(tier, c.tiers().get(id), id));
+        assertEquals("Polvo de hierro enriquecido", resource("/lang/es.yml").getString("material.dust_enriched_iron.name"));
+        assertEquals("Enriched Iron Dust", resource("/lang/en.yml").getString("material.dust_enriched_iron.name"));
+        assertEquals("Pó de ferro enriquecido", resource("/lang/pt_BR.yml").getString("material.dust_enriched_iron.name"));
     }
 }

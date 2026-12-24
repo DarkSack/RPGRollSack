@@ -44,7 +44,7 @@ public final class MachineType implements DeviceType {
     /** Ranuras de cubo: el que se vacía o se llena, y donde queda. */
     public static final int BUCKET_IN = 16;
     public static final int BUCKET_OUT = 17;
-    /** El id de la receta libre que eligió el dueño; sin él, la primera que se pueda hacer. */
+    /** El id de la receta que eligió el dueño entre las {@link #options}; sin él, la primera que se pueda hacer. */
     public static final String PICK = "pick";
     static final String JOB = "job";
 
@@ -149,6 +149,8 @@ public final class MachineType implements DeviceType {
         if (key == null) return false;
         if (upgrade) return Upgrades.IDS.contains(key);
         if (!recipes.get().ingredients(id()).contains(key)) return false;
+        // Reciclar una pieza con nombre o encantamientos los perdería
+        if (recipes.get().recycled(id(), key) && !items.get().clean(item, key)) return false;
         if (!spec.oneSlotPerIngredient()) return true;
         for (int i = INPUT; i < INPUT + spec.inputSlots(); i++) {
             if (i != slot && key.equals(items.get().keyOf(d.items().get(i)))) return false;
@@ -211,11 +213,14 @@ public final class MachineType implements DeviceType {
         Upgrades up = null;
         DeviceState stop = DeviceState.NO_INPUT;
         Set<String> seen = new HashSet<>();
+        UtilRecipe pick = picked(d);
+        List<UtilRecipe> rivals = pick == null || pick.free() ? List.of() : recipes.get().variants(pick);
         for (int i = INPUT; i < INPUT + spec.inputSlots(); i++) {
             String key = items.get().keyOf(d.items().get(i));
             if (key == null || !seen.add(key)) continue; // otra ranura con lo mismo da el mismo resultado
             for (UtilRecipe r : recipes.get().of(id())) {
                 if (r.inputs().stream().noneMatch(p -> p.key().equals(key))) continue;
+                if (r != pick && rivals.contains(r)) continue; // con lo mismo se eligió otra
                 if (up == null) up = upgrades(d);
                 Start s = attempt(d, r, up);
                 if (s.job != null) return s;
@@ -244,25 +249,45 @@ public final class MachineType implements DeviceType {
     private List<UtilRecipe> choices(DeviceView d) {
         List<UtilRecipe> free = recipes.get().free(id());
         UtilRecipe pick = picked(d);
-        return pick == null ? free : List.of(pick);
+        return pick == null || !pick.free() ? free : List.of(pick);
     }
 
-    /** La receta libre elegida; null = automática (sin elegir, o la elegida ya no existe). */
+    /**
+     * La receta elegida; null = automática (sin elegir, o la elegida ya no existe o ya no tiene rival). Sigue elegida
+     * aunque la entrada se vacíe o tenga otra cosa: solo decide entre las que gastan lo mismo que ella.
+     */
     public UtilRecipe picked(DeviceView d) {
         String id = d.data(PICK);
-        return id == null ? null
-                : recipes.get().free(id()).stream().filter(r -> r.id().equals(id)).findFirst().orElse(null);
+        return id == null ? null : recipes.get().byId(id).filter(r -> r.station().equals(id())
+                && (r.free() || recipes.get().variants(r).size() > 1)).orElse(null);
     }
 
-    /** Sus recetas sin ingredientes de ítem, en el orden en que se prueban. */
-    public List<UtilRecipe> free() { return recipes.get().free(id()); }
+    /** Entre qué se puede elegir ahora: lo que sale de lo que hay en la entrada, si da varias cosas, y las recetas sin ítems. */
+    public List<UtilRecipe> options(DeviceView d) {
+        Set<UtilRecipe> out = new java.util.LinkedHashSet<>();
+        for (int i = INPUT; i < INPUT + spec.inputSlots(); i++) {
+            String key = items.get().keyOf(d.items().get(i));
+            if (key == null) continue;
+            for (UtilRecipe r : recipes.get().of(id())) {
+                if (r.inputs().stream().noneMatch(p -> p.key().equals(key))) continue;
+                List<UtilRecipe> same = recipes.get().variants(r);
+                if (same.size() > 1) out.addAll(same);
+            }
+        }
+        out.addAll(recipes.get().free(id()));
+        return List.copyOf(out);
+    }
 
-    /** Automática, cada receta libre y otra vez automática; lo que ya está en marcha sigue. */
-    public void pickNext(DeviceView d) {
-        List<UtilRecipe> free = free();
+    /**
+     * Avanza {@code step} por automática y cada una de las {@link #options}, en círculo; sin ninguna, vuelve a automática.
+     * Lo que ya está en marcha sigue.
+     */
+    public void pick(DeviceView d, int step) {
+        List<UtilRecipe> options = options(d);
+        if (options.isEmpty() && d.data(PICK) == null) return;
         UtilRecipe pick = picked(d);
-        int next = pick == null ? 0 : free.indexOf(pick) + 1;
-        d.data(PICK, next < free.size() ? free.get(next).id() : null);
+        int next = Math.floorMod((pick == null ? 0 : options.indexOf(pick) + 1) + step, options.size() + 1);
+        d.data(PICK, next == 0 ? null : options.get(next - 1).id());
     }
 
     private Upgrades upgrades(DeviceView d) {

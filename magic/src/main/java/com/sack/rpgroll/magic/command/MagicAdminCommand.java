@@ -3,6 +3,7 @@ package com.sack.rpgroll.magic.command;
 import com.sack.rpgroll.common.command.Senders;
 
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.magic.MagicPlugin;
 import com.sack.rpgroll.magic.core.CatalystManager;
 import com.sack.rpgroll.magic.core.GrimoireManager;
 import com.sack.rpgroll.magic.core.RuneManager;
@@ -21,6 +22,7 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 
 import java.util.List;
+import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * /magicadmin browser
@@ -93,6 +95,7 @@ public class MagicAdminCommand implements CommandExecutor, TabCompleter {
 
     private void handleReload(CommandSender sender) {
 
+        JavaPlugin.getPlugin(MagicPlugin.class).reloadSettings();
         schoolManager.reload();
         spellManager.reload();
         grimoireManager.reload();

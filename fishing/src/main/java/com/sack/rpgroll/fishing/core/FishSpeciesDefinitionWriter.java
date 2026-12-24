@@ -1,6 +1,6 @@
 package com.sack.rpgroll.fishing.core;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -17,7 +17,7 @@ public class FishSpeciesDefinitionWriter {
 
     public void save(FishSpecies species) {
 
-        File file = new File(folder, species.id() + ".yml");
+        File file = DefinitionFiles.of(folder, species.id());
         // Se parte del fichero que haya: así se conservan las claves que el editor no toca (model:...).
         YamlConfiguration config = file.exists() ? YamlConfiguration.loadConfiguration(file) : new YamlConfiguration();
         config.set("id", species.id());
@@ -50,7 +50,7 @@ public class FishSpeciesDefinitionWriter {
 
         try {
             folder.mkdirs();
-            YamlSaver.save(config, file);
+            ContentLoader.save(config, file);
         } catch (IOException e) {
             throw new RuntimeException("No se pudo guardar la especie " + species.id(), e);
         }

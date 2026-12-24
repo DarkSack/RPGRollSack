@@ -48,9 +48,14 @@ public final class RecipeMenu extends CookingMenu {
         recipe = s.content().producing(item).stream().findFirst().orElse(null);
         // Una receta que lo saca de sobra también lo da, pero el plato es otro.
         List<Component> about = new ArrayList<>();
-        s.content().item(item).filter(i -> i.kind().edible()).ifPresent(i ->
-                about.add(text("recipe.hunger", "amount", s.kitchen().effort().hunger(item))));
+        boolean edible = s.content().item(item).filter(i -> i.kind().edible()).isPresent();
+        if (edible) {
+            about.add(text("recipe.hunger", "amount", s.kitchen().effort().hunger(item)));
+        }
         about.addAll(gives(item));
+        if (edible && s.serves().getAsBoolean()) {
+            about.add(text("recipe.serve"));
+        }
         if (recipe == null) {
             about.add(text("recipe.raw"));
         } else if (!recipe.output().equals(item)) {

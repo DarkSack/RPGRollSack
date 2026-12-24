@@ -23,13 +23,13 @@ import java.util.List;
  */
 public class AuctionCollectGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/subastas_cobrar): volver (48) va dibujado. */
+    /** El fondo, en tools/economy/menus.py. */
     public static final String BACKGROUND = "subastas_cobrar";
 
-    private static final int PREVIOUS = 45;
-    private static final int BACK = 48;
-    private static final int ALL = 50;
-    private static final int NEXT = 53;
+    static final int PREVIOUS = 45;
+    static final int BACK = 48;
+    static final int ALL = 50;
+    static final int NEXT = 53;
 
     private final AuctionService service;
     private final ChatPromptManager prompts;
@@ -39,7 +39,7 @@ public class AuctionCollectGUI extends InventoryGUI {
     private int page;
 
     public AuctionCollectGUI(Player player, AuctionService service, ChatPromptManager prompts, AuctionHouseGUI.View view) {
-        super(player, EconomyMenus.skin().title(BACKGROUND, ComponentUtils.parseWithDefault(service.lang().raw("auction_house.collect.title"), NamedTextColor.GOLD)), 54);
+        super(player, EconomyMenus.title(BACKGROUND, ComponentUtils.parseWithDefault(service.lang().raw("auction_house.collect.title"), NamedTextColor.GOLD)), 54);
         this.service = service;
         this.prompts = prompts;
         this.view = view;
@@ -78,17 +78,17 @@ public class AuctionCollectGUI extends InventoryGUI {
             setItem(22, new ItemBuilder(Material.BARRIER).setName(lang.component("auction_house.collect.empty")).build());
         }
         if (page > 0) {
-            setItem(PREVIOUS, new ItemBuilder(Material.ARROW)
-                    .setName(lang.component("auction_house.gui.previous", "page", page, "pages", pages)).build());
+            setItem(PREVIOUS, EconomyMenus.drawn(new ItemBuilder(Material.ARROW)
+                    .setName(lang.component("auction_house.gui.previous", "page", page, "pages", pages)).build(), EconomyMenus.PREVIOUS));
         }
         if (page < pages - 1) {
-            setItem(NEXT, new ItemBuilder(Material.ARROW)
-                    .setName(lang.component("auction_house.gui.next", "page", page + 2, "pages", pages)).build());
+            setItem(NEXT, EconomyMenus.drawn(new ItemBuilder(Material.ARROW)
+                    .setName(lang.component("auction_house.gui.next", "page", page + 2, "pages", pages)).build(), EconomyMenus.NEXT));
         }
 
-        setItem(BACK, EconomyMenus.skin().button(new ItemBuilder(Material.OAK_DOOR).setName(lang.component("auction_house.gui.back")).build()));
-        setItem(ALL, new ItemBuilder(Material.HOPPER).setName(lang.component("auction_house.collect.all"))
-                .setLore(lang.component("auction_house.gui.collect_count", "count", items.size())).build());
+        setItem(BACK, EconomyMenus.button(new ItemBuilder(Material.OAK_DOOR).setName(lang.component("auction_house.gui.back")).build()));
+        setItem(ALL, EconomyMenus.button(new ItemBuilder(Material.HOPPER).setName(lang.component("auction_house.collect.all"))
+                .setLore(lang.component("auction_house.gui.collect_count", "count", items.size())).build()));
     }
 
     @Override

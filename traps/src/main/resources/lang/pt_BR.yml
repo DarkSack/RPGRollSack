@@ -228,6 +228,8 @@ gui:
     close: "Fechar"
     click_to_write: "&7Clique para escrever"
     click_to_toggle: "&7Clique para alternar"
+    clear_hint: "&7Clique direito: esvaziar"
+    invalid_value: "&cNão é válido: {value}"
     "yes": "Sim"
     "no": "Não"
   stringlist:
@@ -238,7 +240,6 @@ gui:
     add: "&aAdicionar ação"
     add_hint: "&7TIPO chave=valor chave2=valor2"
     prompt_add: "&eDigite: TIPO chave=valor chave2=valor2 (ex. EXPLOSION power=2.5 break-blocks=false):"
-    invalid_format: "&cFormato inválido."
   conditions:
     prompt_add: "&eDigite a condição (ex. player.level >= 30, player.sneaking == true):"
   chain:
@@ -271,7 +272,6 @@ gui:
     charges_infinite: "∞"
     prompt_name: "&eDigite o novo nome:"
     prompt_icon: "&eDigite o Material (ex. TRIPWIRE_HOOK):"
-    invalid_material: "&cMaterial inválido."
   block:
     title: "&6Bloco / Chave"
     material: "&eMaterial: {value}"

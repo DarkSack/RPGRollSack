@@ -21,22 +21,23 @@ import java.util.Set;
 
 public class ProfessionBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    /** El fondo, en tools/workers/menus.py. */
+    static final String BACKGROUND = "profesiones";
+    static final int SIZE = 45;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final ProfessionManager professionManager;
     private final ChatPromptManager chatPromptManager;
     private final Runnable onBack;
-    private List<Profession> professions;
+    private List<Profession> professions = List.of();
 
     public ProfessionBrowserGUI(Player player, ProfessionManager professionManager, ChatPromptManager chatPromptManager,
             Runnable onBack) {
-        super(player, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.profession.browser.title"), NamedTextColor.GOLD), SIZE);
+        super(player, WorkerMenus.title(BACKGROUND, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.profession.browser.title"), NamedTextColor.GOLD)), SIZE);
         this.professionManager = professionManager;
         this.chatPromptManager = chatPromptManager;
         this.onBack = onBack;
-        this.professions = List.copyOf(professionManager.getAll());
     }
 
     static Material parseMaterial(String raw, Material fallback) {
@@ -51,9 +52,10 @@ public class ProfessionBrowserGUI extends InventoryGUI {
     public void build() {
 
         clear();
+        professions = List.copyOf(professionManager.getAll());
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, WorkerMenus.filler());
         }
 
         for (int i = 0; i < professions.size() && i < 36; i++) {
@@ -72,10 +74,10 @@ public class ProfessionBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, WorkerMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.profession.browser.new"), NamedTextColor.GREEN))
-                .build());
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(chatPromptManager.lang().raw("gui.common.back")));
+                .build()));
+        setItem(BACK_SLOT, WorkerMenus.button(ItemBuilder.createCancelButton(chatPromptManager.lang().raw("gui.common.back"))));
     }
 
     @Override
@@ -85,7 +87,7 @@ public class ProfessionBrowserGUI extends InventoryGUI {
         int slot = event.getSlot();
 
         if (slot < professions.size() && slot < 36) {
-            new ProfessionEditorGUI(player, professions.get(slot), professionManager, chatPromptManager, this::reopen).open();
+            new ProfessionEditorGUI(player, professions.get(slot), professionManager, chatPromptManager, this::open).open();
             return;
         }
 
@@ -100,25 +102,17 @@ public class ProfessionBrowserGUI extends InventoryGUI {
     }
 
     private void promptNew() {
-        chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.profession.browser.prompt_new_id"), value -> {
-
-            String id = value.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
-
-            if (professionManager.exists(id)) {
-                player.sendMessage(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.profession.browser.duplicate_id"), NamedTextColor.RED));
-                reopen();
-                return;
-            }
-
-            professionManager.save(new Profession(id, id, "VILLAGER_SPAWN_EGG", "", "VILLAGER", Set.of(), List.of(),
-                    null, 0, WageType.PER_TASK, null, com.sack.rpgroll.common.reskin.EntityReskin.NONE));
-            reopen();
-        });
+        chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.profession.browser.prompt_new_id"),
+                value -> ChatFormats.read(player, chatPromptManager.lang(), value, ChatFormats::id, this::create));
     }
 
-    private void reopen() {
-        this.professions = List.copyOf(professionManager.getAll());
-        open();
+    private void create(String id) {
+        if (professionManager.exists(id)) {
+            player.sendMessage(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.profession.browser.duplicate_id"), NamedTextColor.RED));
+            return;
+        }
+        professionManager.save(new Profession(id, id, "VILLAGER_SPAWN_EGG", "", "VILLAGER", Set.of(), List.of(),
+                null, 0, WageType.PER_TASK, null, com.sack.rpgroll.common.reskin.EntityReskin.NONE));
     }
 
 }

@@ -9,6 +9,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import net.kyori.adventure.text.Component;
 
 /**
  * Estado en vivo de UNA estación personalizada colocada en el mundo: su
@@ -24,7 +25,8 @@ public class StationRuntime {
     private final int x;
     private final int y;
     private final int z;
-    private final Inventory inventory;
+    private Inventory inventory;
+    private Component title;
 
     private String activeRecipeId;
     private int progressTicks;
@@ -40,7 +42,8 @@ public class StationRuntime {
         this.y = y;
         this.z = z;
         this.key = keyOf(world, x, y, z);
-        this.inventory = Bukkit.createInventory(null, inventorySize, ComponentUtils.parse(guiTitle));
+        this.title = ComponentUtils.parse(guiTitle);
+        this.inventory = Bukkit.createInventory(null, inventorySize, title);
     }
 
     public static String keyOf(String world, int x, int y, int z) {
@@ -73,6 +76,22 @@ public class StationRuntime {
 
     public Inventory inventory() {
         return inventory;
+    }
+
+    /** Si su ventana ya es de ese tamaño y con ese título: ninguno de los dos se cambia sin hacer otra. */
+    boolean looks(int size, Component wanted) {
+        return inventory.getSize() == size && title.equals(wanted);
+    }
+
+    /** Pasa lo que guarda a una ventana nueva; la de antes queda vacía. */
+    void rebuild(int size, Component newTitle) {
+        Inventory old = inventory;
+        title = newTitle;
+        inventory = Bukkit.createInventory(null, size, title);
+        for (int slot = 0; slot < Math.min(size, old.getSize()); slot++) {
+            inventory.setItem(slot, old.getItem(slot));
+        }
+        old.clear();
     }
 
     public String activeRecipeId() {

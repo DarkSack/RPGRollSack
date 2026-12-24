@@ -1,5 +1,6 @@
 package com.sack.rpgroll.extras.admin;
 
+import com.sack.rpgroll.extras.ExtrasMenus;
 import com.sack.rpgroll.extras.stat.StatDefinition;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
@@ -26,25 +27,55 @@ import java.util.UUID;
  */
 public final class NeedsAdminMenu extends InventoryGUI {
 
-    private enum View { HOME, STAT, AFK, WORLDS, PLAYERS, PLAYER }
+    /** Cada vista es un menú aparte: el fondo va en el título, que no cambia con el menú abierto. */
+    enum View {
+        HOME("necesidades", "title"), STAT("necesidad", "title_stat"), AFK("ausentes", "title_afk"),
+        WORLDS("mundos", "title_worlds"), PLAYERS("jugadores", "title_players"), PLAYER("jugador", "title_player");
 
-    private static final int BACK = 45;
-    private static final int CLOSE = 53;
-    // shortcut: una página; con más de 36 mundos o jugadores conectados no se ven todos, paginar entonces.
-    private static final int LIST_FIRST = 9;
-    private static final int LIST_LAST = 44;
+        final String id;
+        private final String title;
+
+        View(String id, String title) {
+            this.id = id;
+            this.title = title;
+        }
+    }
+
+    static final int SIZE = 54;
+    static final int BACK = 45;
+    static final int CLOSE = 53;
+    static final int LIST_FIRST = 9;
+    static final int LIST_LAST = 44;
+    static final int PREVIOUS_SLOT = 48;
+    static final int NEXT_SLOT = 50;
     // shortcut: 5 necesidades por jugador (una por fila); con más, paginar.
-    private static final int PLAYER_ROWS = 5;
-    private static final int[] HOME_STATS = {19, 20, 21, 22, 23, 24, 25};
+    static final int PLAYER_ROWS = 5;
+    static final int[] HOME_STATS = {19, 20, 21, 22, 23, 24, 25};
 
     private final NeedsAdmin admin;
-    private View view = View.HOME;
-    private String statId;
-    private UUID target;
+    private final View view;
+    private final String statId;
+    private final UUID target;
+    /** Lo que hay en la lista, por orden: si alguien entra con el menú abierto, el clic sigue siendo de quien se ve. */
+    private List<UUID> listed = List.of();
+    private int page;
 
     public NeedsAdminMenu(Player player, NeedsAdmin admin) {
-        super(player, admin.lang().component("admin_menu.title"), 54);
+        this(player, admin, View.HOME, null, null);
+    }
+
+    private NeedsAdminMenu(Player player, NeedsAdmin admin, View view, String statId, UUID target) {
+        super(player, ExtrasMenus.title(view.id, title(admin, view, statId, target)), SIZE);
         this.admin = admin;
+        this.view = view;
+        this.statId = statId;
+        this.target = target;
+    }
+
+    private static Component title(NeedsAdmin admin, View view, String statId, UUID target) {
+        Player who = target == null ? null : Bukkit.getPlayer(target);
+        return admin.lang().component("admin_menu." + view.title, "name", statId == null ? "" : statName(admin, statId),
+                "player", who == null ? "?" : who.getName());
     }
 
     // ------------------------------------------------------------------ dibujo
@@ -60,6 +91,10 @@ public final class NeedsAdminMenu extends InventoryGUI {
     }
 
     private String statName(String id) {
+        return statName(admin, id);
+    }
+
+    private static String statName(NeedsAdmin admin, String id) {
         String key = "admin_menu.names." + id;
         String found = admin.lang().raw(key);
         return found.equals(key) ? id : found;
@@ -74,6 +109,12 @@ public final class NeedsAdminMenu extends InventoryGUI {
             case "stamina" -> Material.FEATHER;
             default -> Material.PAPER;
         };
+    }
+
+    /** Interruptor: con fondo, una palanca. */
+    private ItemStack toggle(boolean on, Component name) {
+        return ExtrasMenus.drawn(item(on ? Material.LIME_DYE : Material.GRAY_DYE, name, onOff(on), text("click_toggle")),
+                on ? "on" : "off");
     }
 
     private Component onOff(boolean on) {
@@ -92,9 +133,9 @@ public final class NeedsAdminMenu extends InventoryGUI {
     public void build() {
         clear();
         if (view != View.HOME) {
-            setItem(BACK, item(Material.ARROW, text("back")));
+            setItem(BACK, ExtrasMenus.button(item(Material.ARROW, text("back"))));
         }
-        setItem(CLOSE, item(Material.BARRIER, text("close")));
+        setItem(CLOSE, ExtrasMenus.button(item(Material.BARRIER, text("close"))));
         switch (view) {
             case HOME -> buildHome();
             case STAT -> buildStat();
@@ -133,14 +174,11 @@ public final class NeedsAdminMenu extends InventoryGUI {
     private void buildStat() {
         StatDefinition stat = stat();
         if (stat == null) {
-            view = View.HOME;
-            buildHome();
             return;
         }
         setItem(4, item(statIcon(stat.id()), text("stat_name", "name", statName(stat.id())),
                 text("max_line", "max", number(stat.max())), text("start_line", "start", number(stat.start()))));
-        setItem(20, item(stat.enabled() ? Material.LIME_DYE : Material.GRAY_DYE, text("enabled"),
-                onOff(stat.enabled()), text("click_toggle")));
+        setItem(20, toggle(stat.enabled(), text("enabled")));
         setItem(22, item(Material.SUGAR, text("speed"),
                 text("speed_line", "speed", number(admin.engine().speed(stat.id()))), text("speed_hint")));
         setItem(24, item(stat.resetOnDeath() ? Material.TOTEM_OF_UNDYING : Material.SKELETON_SKULL,
@@ -152,13 +190,12 @@ public final class NeedsAdminMenu extends InventoryGUI {
         boolean pause = config.getBoolean("afk.pause-stats", true);
         int seconds = config.getInt("afk.idle-seconds", 300);
         setItem(4, item(Material.CLOCK, text("afk"), text("afk_hint")));
-        setItem(20, item(pause ? Material.LIME_DYE : Material.GRAY_DYE, text("afk_pause"), onOff(pause),
-                text("click_toggle")));
-        setItem(23, item(Material.RED_STAINED_GLASS_PANE, text("minus_minute")));
-        ItemStack time = item(Material.CLOCK, text("afk_time", "minutes", number(seconds / 60.0)));
+        setItem(20, toggle(pause, text("afk_pause")));
+        setItem(23, ExtrasMenus.drawn(item(Material.RED_STAINED_GLASS_PANE, text("minus_minute")), ExtrasMenus.MINUS));
+        ItemStack time = item(Material.CLOCK, text("afk_time", "minutes", number(Math.round(seconds / 6.0) / 10.0)));
         time.setAmount(Math.max(1, Math.min(64, seconds / 60)));
         setItem(24, time);
-        setItem(25, item(Material.LIME_STAINED_GLASS_PANE, text("plus_minute")));
+        setItem(25, ExtrasMenus.drawn(item(Material.LIME_STAINED_GLASS_PANE, text("plus_minute")), ExtrasMenus.PLUS));
     }
 
     private List<String> offWorlds() {
@@ -168,11 +205,10 @@ public final class NeedsAdminMenu extends InventoryGUI {
     private void buildWorlds() {
         setItem(4, item(Material.GRASS_BLOCK, text("worlds"), text("worlds_hint")));
         List<String> off = offWorlds();
+        listed = Bukkit.getWorlds().stream().map(World::getUID).toList();
         int slot = LIST_FIRST;
-        for (World world : Bukkit.getWorlds()) {
-            if (slot > LIST_LAST) {
-                break;
-            }
+        for (UUID id : pageOf(listed)) {
+            World world = Bukkit.getWorld(id);
             Material icon = switch (world.getEnvironment()) {
                 case NETHER -> Material.NETHERRACK;
                 case THE_END -> Material.END_STONE;
@@ -182,6 +218,25 @@ public final class NeedsAdminMenu extends InventoryGUI {
             setItem(slot++, item(needs ? icon : Material.BARRIER, text("world_name", "world", world.getName()),
                     text(needs ? "world_on" : "world_off"), text("click_toggle")));
         }
+    }
+
+    /** Los de esta página, con sus flechas. */
+    private List<UUID> pageOf(List<UUID> all) {
+        int perPage = LIST_LAST - LIST_FIRST + 1;
+        int pages = Math.max(1, (all.size() + perPage - 1) / perPage);
+        page = Math.min(page, pages - 1);
+        if (page > 0) {
+            setItem(PREVIOUS_SLOT, arrow("previous", ExtrasMenus.PREVIOUS, pages));
+        }
+        if (page + 1 < pages) {
+            setItem(NEXT_SLOT, arrow("next", ExtrasMenus.NEXT, pages));
+        }
+        return all.subList(page * perPage, Math.min(all.size(), (page + 1) * perPage));
+    }
+
+    private ItemStack arrow(String key, String model, int pages) {
+        return ExtrasMenus.drawn(item(Material.ARROW, admin.lang().component("page." + key),
+                admin.lang().component("page.current", "page", page + 1, "pages", pages)), model);
     }
 
     private ItemStack head(Player who, Component name, Component... lore) {
@@ -201,11 +256,10 @@ public final class NeedsAdminMenu extends InventoryGUI {
     private void buildPlayers() {
         setItem(4, item(Material.PLAYER_HEAD, text("players"),
                 text("players_hint", "count", Bukkit.getOnlinePlayers().size())));
+        listed = online().stream().map(Player::getUniqueId).toList();
         int slot = LIST_FIRST;
-        for (Player online : online()) {
-            if (slot > LIST_LAST) {
-                break;
-            }
+        for (UUID id : pageOf(listed)) {
+            Player online = Bukkit.getPlayer(id);
             setItem(slot++, head(online, text("player_name", "player", online.getName()), text("click_adjust")));
         }
     }
@@ -217,8 +271,6 @@ public final class NeedsAdminMenu extends InventoryGUI {
     private void buildPlayer() {
         Player who = targetPlayer();
         if (who == null) {
-            view = View.PLAYERS;
-            buildPlayers();
             return;
         }
         List<StatDefinition> stats = stats();
@@ -228,8 +280,8 @@ public final class NeedsAdminMenu extends InventoryGUI {
             double value = admin.engine().get(who, stat.id());
             setItem(row, item(statIcon(stat.id()), text("stat_name", "name", statName(stat.id())),
                     text("value_line", "value", number(Math.round(value * 10) / 10.0), "max", number(stat.max()))));
-            setItem(row + 2, item(Material.RED_STAINED_GLASS_PANE, text("minus_ten")));
-            setItem(row + 3, item(Material.LIME_STAINED_GLASS_PANE, text("plus_ten")));
+            setItem(row + 2, ExtrasMenus.drawn(item(Material.RED_STAINED_GLASS_PANE, text("minus_ten")), ExtrasMenus.MINUS));
+            setItem(row + 3, ExtrasMenus.drawn(item(Material.LIME_STAINED_GLASS_PANE, text("plus_ten")), ExtrasMenus.PLUS));
             setItem(row + 5, item(Material.HONEY_BOTTLE, text("fill")));
             setItem(row + 6, item(Material.GLASS_BOTTLE, text("empty")));
         }
@@ -257,9 +309,8 @@ public final class NeedsAdminMenu extends InventoryGUI {
             return;
         }
         if (slot == BACK && view != View.HOME) {
-            view = view == View.PLAYER ? View.PLAYERS : View.HOME;
             click();
-            build();
+            go(view == View.PLAYER ? View.PLAYERS : View.HOME, null, null);
             return;
         }
         boolean changed = switch (view) {
@@ -270,10 +321,26 @@ public final class NeedsAdminMenu extends InventoryGUI {
             case PLAYERS -> clickPlayers(slot);
             case PLAYER -> clickPlayer(slot);
         };
-        if (changed) {
-            click();
+        if (!changed) {
+            return;
+        }
+        click();
+        if (view == View.STAT && stat() == null) { // al guardar se recarga, y su archivo pudo desaparecer
+            go(View.HOME, null, null);
+        } else {
             build();
         }
+    }
+
+    /** Abre otra vista. Devuelve false: ya está pintada y ha sonado. */
+    private boolean open(View next, String stat, UUID who) {
+        click();
+        go(next, stat, who);
+        return false;
+    }
+
+    private void go(View next, String stat, UUID who) {
+        new NeedsAdminMenu(player, admin, next, stat, who).open();
     }
 
     private void click() {
@@ -284,29 +351,22 @@ public final class NeedsAdminMenu extends InventoryGUI {
         List<StatDefinition> stats = stats();
         for (int i = 0; i < HOME_STATS.length; i++) {
             if (HOME_STATS[i] == slot && i < stats.size()) {
-                statId = stats.get(i).id();
-                view = View.STAT;
-                return true;
+                return open(View.STAT, stats.get(i).id(), null);
             }
         }
         return switch (slot) {
             case 29 -> admin.save(player, admin.temperatureFile(), "enabled", !admin.temperatureEnabled());
-            case 31 -> open(View.AFK);
-            case 33 -> open(View.WORLDS);
-            case 40 -> open(View.PLAYERS);
+            case 31 -> open(View.AFK, null, null);
+            case 33 -> open(View.WORLDS, null, null);
+            case 40 -> open(View.PLAYERS, null, null);
             default -> false;
         };
-    }
-
-    private boolean open(View next) {
-        view = next;
-        return true;
     }
 
     private boolean clickStat(int slot) {
         StatDefinition stat = stat();
         if (stat == null) {
-            return open(View.HOME);
+            return open(View.HOME, null, null);
         }
         return switch (slot) {
             case 20 -> admin.save(player, admin.statFile(stat.id()), "enabled", !stat.enabled());
@@ -328,30 +388,44 @@ public final class NeedsAdminMenu extends InventoryGUI {
         };
     }
 
-    private boolean clickWorld(int slot) {
-        List<World> worlds = Bukkit.getWorlds();
-        int index = slot - LIST_FIRST;
-        if (slot < LIST_FIRST || slot > LIST_LAST || index >= worlds.size()) {
+    /** Quien está en la casilla, o null. Las flechas cambian de página. */
+    private UUID listedAt(int slot) {
+        int index = page * (LIST_LAST - LIST_FIRST + 1) + slot - LIST_FIRST;
+        return slot < LIST_FIRST || slot > LIST_LAST || index >= listed.size() ? null : listed.get(index);
+    }
+
+    private boolean turnPage(int slot) {
+        int step = slot == PREVIOUS_SLOT ? -1 : slot == NEXT_SLOT ? 1 : 0;
+        if (step == 0 || inventory.getItem(slot) == null) {
             return false;
         }
+        page += step;
+        return true;
+    }
+
+    private boolean clickWorld(int slot) {
+        UUID id = listedAt(slot);
+        World world = id == null ? null : Bukkit.getWorld(id);
+        if (world == null) {
+            return turnPage(slot);
+        }
         return admin.save(player, admin.configFile(), "stats-disabled-worlds",
-                NeedsSettings.toggle(offWorlds(), worlds.get(index).getName()));
+                NeedsSettings.toggle(offWorlds(), world.getName()));
     }
 
     private boolean clickPlayers(int slot) {
-        List<Player> online = online();
-        int index = slot - LIST_FIRST;
-        if (slot < LIST_FIRST || slot > LIST_LAST || index >= online.size()) {
-            return false;
+        UUID id = listedAt(slot);
+        if (id == null) {
+            return turnPage(slot);
         }
-        target = online.get(index).getUniqueId();
-        return open(View.PLAYER);
+        // Se fue con el menú abierto: la lista se vuelve a pintar sin él.
+        return Bukkit.getPlayer(id) == null || open(View.PLAYER, null, id);
     }
 
     private boolean clickPlayer(int slot) {
         Player who = targetPlayer();
         if (who == null) {
-            return open(View.PLAYERS);
+            return open(View.PLAYERS, null, null);
         }
         switch (slot) {
             case 49 -> {

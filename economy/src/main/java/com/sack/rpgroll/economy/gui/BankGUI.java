@@ -23,34 +23,34 @@ import java.util.List;
 /** GUI de jugador: lista todas las cuentas bancarias en las que participa (personales, de empresa, de guild, compartidas). */
 public class BankGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/banco): cerrar (44) va dibujado; abrir cuenta (40) lleva hueco. */
+    /** El fondo, en tools/economy/menus.py. */
     public static final String BACKGROUND = "banco";
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int CLOSE_SLOT = 44;
+    static final int SIZE = 45;
+    static final int NEW_SLOT = 40;
+    static final int CLOSE_SLOT = 44;
 
     private final BankManager bankManager;
     private final CurrencyManager currencyManager;
     private final LoanService loanService;
     private final ChatPromptManager chatPromptManager;
     private final LangManager lang;
-    private List<BankAccount> accounts;
+    private List<BankAccount> accounts = List.of();
 
     public BankGUI(Player player, BankManager bankManager, CurrencyManager currencyManager, LoanService loanService,
             ChatPromptManager chatPromptManager) {
-        super(player, EconomyMenus.skin().title(BACKGROUND, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("bank.title"), NamedTextColor.GOLD)), SIZE);
+        super(player, EconomyMenus.title(BACKGROUND, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("bank.title"), NamedTextColor.GOLD)), SIZE);
         this.bankManager = bankManager;
         this.currencyManager = currencyManager;
         this.loanService = loanService;
         this.chatPromptManager = chatPromptManager;
         this.lang = chatPromptManager.lang();
-        this.accounts = bankManager.accountsOf(player.getUniqueId());
     }
 
     @Override
     public void build() {
 
+        accounts = bankManager.accountsOf(player.getUniqueId());
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
@@ -79,9 +79,9 @@ public class BankGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
-                .setName(lang.component("bank.new_account")).build());
-        setItem(CLOSE_SLOT, EconomyMenus.skin().button(ItemBuilder.createCancelButton(lang.raw("common.close"))));
+        setItem(NEW_SLOT, EconomyMenus.button(new ItemBuilder(Material.EMERALD)
+                .setName(lang.component("bank.new_account")).build()));
+        setItem(CLOSE_SLOT, EconomyMenus.button(ItemBuilder.createCancelButton(lang.raw("common.close"))));
     }
 
     @Override
@@ -92,26 +92,19 @@ public class BankGUI extends InventoryGUI {
 
         if (slot < accounts.size() && slot < 36) {
             new BankAccountDetailGUI(player, accounts.get(slot), bankManager, currencyManager, loanService,
-                    chatPromptManager, this::reopen).open();
+                    chatPromptManager, this::open).open();
             return;
         }
 
         if (slot == NEW_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("bank.prompt_new_account"), value -> {
-                bankManager.create(BankAccountType.PERSONAL, player.getUniqueId(), value);
-                reopen();
-            });
+            chatPromptManager.prompt(player, lang.raw("bank.prompt_new_account"), 
+                    value -> bankManager.create(BankAccountType.PERSONAL, player.getUniqueId(), value));
             return;
         }
 
         if (slot == CLOSE_SLOT) {
             close();
         }
-    }
-
-    private void reopen() {
-        this.accounts = bankManager.accountsOf(player.getUniqueId());
-        open();
     }
 
 }

@@ -6,12 +6,10 @@ import com.sack.rpgroll.util.ComponentUtils;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
-import com.sack.rpgroll.magic.core.Rune;
 import com.sack.rpgroll.magic.core.RuneManager;
 import com.sack.rpgroll.magic.core.Spell;
 import com.sack.rpgroll.magic.runtime.PlayerSpellbook;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
@@ -23,12 +21,11 @@ import java.util.List;
 /** Runas adjuntas a UN hechizo aprendido — tope {@link PlayerSpellbook#MAX_RUNES_PER_SPELL}. */
 public class RuneSocketGUI extends InventoryGUI {
 
-    public static final String BACKGROUND = "runas";
-
-    private static final int SIZE = 27;
-    private static final int RUNES_START = 10;
-    private static final int ADD_SLOT = 22;
-    private static final int BACK_SLOT = 26;
+    static final String BACKGROUND = "engarce";
+    static final int SIZE = 27;
+    static final int RUNES_START = 10;
+    static final int ADD_SLOT = 22;
+    static final int BACK_SLOT = 26;
 
     private final Spell spell;
     private final PlayerSpellbook spellbook;
@@ -39,7 +36,7 @@ public class RuneSocketGUI extends InventoryGUI {
 
     public RuneSocketGUI(Player player, Spell spell, PlayerSpellbook spellbook, RuneManager runeManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, MagicMenus.skin().title(BACKGROUND,
+        super(player, MagicMenus.title(BACKGROUND,
                 chatPromptManager.lang().component("gui.rune_socket.title", "spell", spell.displayName())), SIZE);
         this.spell = spell;
         this.spellbook = spellbook;
@@ -73,13 +70,13 @@ public class RuneSocketGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, MagicMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.rune_socket.add_label", "count", runeIds.size(),
                         "max", PlayerSpellbook.MAX_RUNES_PER_SPELL))
                 .setLore(lang.component("gui.rune_socket.add_lore"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, MagicMenus.skin().button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
+        setItem(BACK_SLOT, MagicMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override
@@ -115,7 +112,6 @@ public class RuneSocketGUI extends InventoryGUI {
                 }
 
                 lang.send(player, "gui.rune_socket.socketed");
-                build();
             });
             return;
         }

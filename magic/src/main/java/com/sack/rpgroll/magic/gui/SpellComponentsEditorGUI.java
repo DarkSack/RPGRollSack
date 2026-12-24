@@ -17,10 +17,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 /**
  * El pipeline de un hechizo — sin excepciones, TODOS los hechizos se arman
@@ -31,11 +29,12 @@ import java.util.Map;
  */
 public class SpellComponentsEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 54;
-    private static final int COMPONENTS_START = 0;
-    private static final int COMPONENTS_MAX = 45;
-    private static final int ADD_SLOT = 49;
-    private static final int BACK_SLOT = 53;
+    static final String BACKGROUND = "componentes";
+    static final int SIZE = 54;
+    static final int COMPONENTS_START = 0;
+    static final int COMPONENTS_MAX = 45;
+    static final int ADD_SLOT = 49;
+    static final int BACK_SLOT = 53;
 
     private final SpellManager spellManager;
     private final ChatPromptManager chatPromptManager;
@@ -45,7 +44,8 @@ public class SpellComponentsEditorGUI extends InventoryGUI {
 
     public SpellComponentsEditorGUI(Player player, Spell spell, SpellManager spellManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, chatPromptManager.lang().component("gui.spell_components.title", "id", spell.id()), SIZE);
+        super(player, MagicMenus.title(BACKGROUND, chatPromptManager.lang().component("gui.spell_components.title",
+                "id", spell.id())), SIZE);
         this.current = spell;
         this.spellManager = spellManager;
         this.chatPromptManager = chatPromptManager;
@@ -68,7 +68,7 @@ public class SpellComponentsEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 45; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, MagicMenus.filler());
         }
 
         List<SpellComponent> components = current.components();
@@ -77,15 +77,15 @@ public class SpellComponentsEditorGUI extends InventoryGUI {
             setItem(COMPONENTS_START + i, componentItem(components.get(i), i));
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, MagicMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.spell_components.add"))
                 .setLore(lang.component("gui.spell_components.add_lore_1"),
                         lang.component("gui.spell_components.add_lore_2"),
                         lang.component("gui.spell_components.add_lore_3"),
                         lang.component("gui.spell_components.add_lore_4"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, MagicMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     private org.bukkit.inventory.ItemStack componentItem(SpellComponent component, int index) {
@@ -163,20 +163,11 @@ public class SpellComponentsEditorGUI extends InventoryGUI {
                 return;
             }
 
-            Map<String, String> params = new LinkedHashMap<>();
-
-            if (parts.length == 2) {
-                for (String pair : parts[1].split(",")) {
-                    String[] kv = pair.split("=", 2);
-                    if (kv.length == 2) {
-                        params.put(kv[0].trim(), kv[1].trim());
-                    }
-                }
-            }
-
-            List<SpellComponent> components = new ArrayList<>(current.components());
-            components.add(new SpellComponent(type, params));
-            replace(components);
+            ChatFormats.read(player, lang, parts.length == 2 ? parts[1] : "", ChatFormats::params, params -> {
+                List<SpellComponent> components = new ArrayList<>(current.components());
+                components.add(new SpellComponent(type, params));
+                replace(components);
+            });
         });
     }
 

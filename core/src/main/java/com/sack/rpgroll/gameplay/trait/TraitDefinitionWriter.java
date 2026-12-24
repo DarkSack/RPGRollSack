@@ -5,6 +5,8 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import java.io.File;
 import java.io.IOException;
 import java.util.logging.Logger;
+import com.sack.rpgroll.common.content.ContentLoader;
+import com.sack.rpgroll.config.DefinitionFiles;
 
 /** Serializa un {@link Trait} completo de vuelta a YAML — inverso de {@link TraitParser}. */
 public class TraitDefinitionWriter {
@@ -46,7 +48,7 @@ public class TraitDefinitionWriter {
             if (!folder.exists()) {
                 folder.mkdirs();
             }
-            com.sack.rpgroll.common.content.ContentLoader.save(config, new File(folder, trait.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, trait.id()));
         } catch (IOException e) {
             logger.warning("✘ Error guardando trait '" + trait.id() + "': " + e.getMessage());
         }

@@ -17,10 +17,11 @@ import java.util.UUID;
  */
 public class EconomyService {
 
-    /** @return true si se pudo cobrar (fondos suficientes y economía disponible). */
+    /** @return true si se pudo cobrar, o si no hay economía: entonces los salarios son gratis. */
     public boolean charge(UUID employerId, double amount) {
 
-        if (amount <= 0) {
+        // Sin Vault no existe Economy, y la lambda de abajo no se puede ni crear.
+        if (amount <= 0 || !VaultEconomy.isAvailable()) {
             return true;
         }
 

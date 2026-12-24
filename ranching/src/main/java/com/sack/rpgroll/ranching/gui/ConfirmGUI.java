@@ -3,19 +3,21 @@ package com.sack.rpgroll.ranching.gui;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
+import com.sack.rpgroll.util.ComponentUtils;
 
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
+import net.kyori.adventure.text.format.NamedTextColor;
 
 /** "¿Seguro?" antes de gastar o cobrar dinero: el ítem del centro dice qué se confirma. */
 public class ConfirmGUI extends InventoryGUI {
 
-    public static final String BACKGROUND = "subastas_confirmar";
+    static final String BACKGROUND = "confirmar";
 
-    private static final int CONFIRM = 11;
-    private static final int SUBJECT = 13;
-    private static final int CANCEL = 15;
+    static final int CONFIRM = 11;
+    static final int SUBJECT = 13;
+    static final int CANCEL = 15;
 
     private final LangManager lang;
     private final ItemStack subject;
@@ -23,7 +25,8 @@ public class ConfirmGUI extends InventoryGUI {
     private final Runnable onCancel;
 
     public ConfirmGUI(Player player, LangManager lang, ItemStack subject, Runnable onConfirm, Runnable onCancel) {
-        super(player, RanchMenus.skin().title(BACKGROUND, lang.component("gui.confirm.title")), 27);
+        super(player, RanchMenus.title(BACKGROUND, ComponentUtils.parseWithDefault(lang.raw("gui.confirm.title"),
+                NamedTextColor.GOLD)), 27);
         this.lang = lang;
         this.subject = subject;
         this.onConfirm = onConfirm;
@@ -39,9 +42,9 @@ public class ConfirmGUI extends InventoryGUI {
             setItem(slot, RanchMenus.filler());
         }
 
-        setItem(CONFIRM, RanchMenus.skin().button(ItemBuilder.createConfirmButton(lang.raw("gui.confirm.accept"))));
+        setItem(CONFIRM, RanchMenus.button(ItemBuilder.createConfirmButton(lang.raw("gui.confirm.accept"))));
         setItem(SUBJECT, subject);
-        setItem(CANCEL, RanchMenus.skin().button(ItemBuilder.createCancelButton(lang.raw("gui.confirm.decline"))));
+        setItem(CANCEL, RanchMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.confirm.decline"))));
     }
 
     @Override

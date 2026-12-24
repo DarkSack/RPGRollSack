@@ -1,6 +1,7 @@
 package com.sack.rpgroll.ranching.core.health;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
+import com.sack.rpgroll.ranching.core.DefinitionFiles;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -17,7 +18,7 @@ public class VaccineDefinitionWriter {
 
     public void save(Vaccine vaccine) {
 
-        File file = new File(folder, vaccine.id() + ".yml");
+        File file = DefinitionFiles.of(folder, vaccine.id());
         // Se parte del fichero que haya: así se conservan las claves que el editor no toca (model:...).
         YamlConfiguration config = file.exists() ? YamlConfiguration.loadConfiguration(file) : new YamlConfiguration();
         config.set("id", vaccine.id());
@@ -30,7 +31,7 @@ public class VaccineDefinitionWriter {
 
         try {
             folder.mkdirs();
-            YamlSaver.save(config, file);
+            ContentLoader.save(config, file);
         } catch (IOException e) {
             throw new RuntimeException("No se pudo guardar la vacuna " + vaccine.id(), e);
         }

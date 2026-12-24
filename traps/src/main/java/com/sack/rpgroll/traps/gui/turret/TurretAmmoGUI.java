@@ -22,6 +22,7 @@ import org.bukkit.inventory.ItemStack;
 import com.sack.rpgroll.traps.turret.TurretTargeting;
 import org.bukkit.Material;
 import org.bukkit.inventory.meta.ItemMeta;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.plugin.Plugin;
 
@@ -50,15 +51,15 @@ public class TurretAmmoGUI implements InventoryHolder, Listener {
 
     public static final String BACKGROUND = "torreta_municion";
 
-    private static final int SIZE = 27;
+    public static final int SIZE = 27;
 
     /** Solo los slots de arriba guardan munición; la fila de abajo son controles. */
-    private static final int AMMO_SLOTS = 18;
+    public static final int AMMO_SLOTS = 18;
 
-    private static final int SLOT_ALLIES = 20;
-    private static final int SLOT_ENEMIES = 21;
-    private static final int SLOT_HOSTILE = 23;
-    private static final int SLOT_PASSIVE = 24;
+    public static final int SLOT_ALLIES = 20;
+    public static final int SLOT_ENEMIES = 21;
+    public static final int SLOT_HOSTILE = 23;
+    public static final int SLOT_PASSIVE = 24;
     private static final Set<Integer> TOGGLE_SLOTS = Set.of(SLOT_ALLIES, SLOT_ENEMIES, SLOT_HOSTILE, SLOT_PASSIVE);
 
     /** Cofres abiertos por torreta. */
@@ -72,6 +73,7 @@ public class TurretAmmoGUI implements InventoryHolder, Listener {
 
     private Inventory inventory;
     private Player viewer;
+    private boolean drawn; // el fondo del pack
 
     public TurretAmmoGUI(Plugin plugin, PlacedTurretManager placedTurretManager, AmmoManager ammoManager,
             LangManager lang, String placementId) {
@@ -95,15 +97,16 @@ public class TurretAmmoGUI implements InventoryHolder, Listener {
             current.finish();
         }
 
-        inventory = Bukkit.createInventory(this, SIZE,
-                TrapMenus.skin().title(BACKGROUND, ComponentUtils.parse(lang.raw("gui.turret_ammo.title"))));
+        drawn = TrapMenus.sees(player, BACKGROUND);
+        Component title = ComponentUtils.parse(lang.raw("gui.turret_ammo.title"));
+        inventory = Bukkit.createInventory(this, SIZE, drawn ? TrapMenus.title(BACKGROUND, title) : title);
 
         // El resto de la fila de controles, ocupado: si no, un shift-click con los 18 de arriba llenos
         // dejaba ahí la munición, y al cerrar solo se leen los de arriba (se perdía). Va antes del
         // stock para que addItem solo pueda usar la fila de arriba.
         for (int slot = AMMO_SLOTS; slot < SIZE; slot++) {
             if (!TOGGLE_SLOTS.contains(slot)) {
-                inventory.setItem(slot, TrapMenus.filler());
+                inventory.setItem(slot, drawn ? TrapMenus.filler() : ItemBuilder.createFiller());
             }
         }
 
@@ -171,13 +174,14 @@ public class TurretAmmoGUI implements InventoryHolder, Listener {
 
         TurretTargeting targeting = placed.targeting();
 
-        inventory.setItem(SLOT_ALLIES, toggle(Material.PLAYER_HEAD, "allies", targeting.allies()));
-        inventory.setItem(SLOT_ENEMIES, toggle(Material.IRON_SWORD, "enemies", targeting.enemies()));
-        inventory.setItem(SLOT_HOSTILE, toggle(Material.ROTTEN_FLESH, "hostile_mobs", targeting.hostileMobs()));
-        inventory.setItem(SLOT_PASSIVE, toggle(Material.WHEAT, "passive_mobs", targeting.passiveMobs()));
+        inventory.setItem(SLOT_ALLIES, toggle(Material.PLAYER_HEAD, "allies", "aliados", targeting.allies()));
+        inventory.setItem(SLOT_ENEMIES, toggle(Material.IRON_SWORD, "enemies", "enemigos", targeting.enemies()));
+        inventory.setItem(SLOT_HOSTILE, toggle(Material.ROTTEN_FLESH, "hostile_mobs", "hostiles",
+                targeting.hostileMobs()));
+        inventory.setItem(SLOT_PASSIVE, toggle(Material.WHEAT, "passive_mobs", "pasivos", targeting.passiveMobs()));
     }
 
-    private ItemStack toggle(Material material, String key, boolean enabled) {
+    private ItemStack toggle(Material material, String key, String icon, boolean enabled) {
 
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
@@ -193,7 +197,7 @@ public class TurretAmmoGUI implements InventoryHolder, Listener {
                         .decoration(TextDecoration.ITALIC, false)));
 
         item.setItemMeta(meta);
-        return item;
+        return drawn ? TrapMenus.target(item, icon, enabled) : item;
     }
 
     /** @return true si el clic cayó en un interruptor y ya se manejó. */

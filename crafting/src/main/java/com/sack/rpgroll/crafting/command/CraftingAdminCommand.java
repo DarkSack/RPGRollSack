@@ -22,7 +22,6 @@ import com.sack.rpgroll.crafting.villager.VillagerTradeManager;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.util.TabCompleteUtil;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Bukkit;
@@ -182,7 +181,8 @@ public class CraftingAdminCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        target.getInventory().addItem(item);
+        target.getInventory().addItem(item).values()
+                .forEach(left -> target.getWorld().dropItemNaturally(target.getLocation(), left)); // lo que no cabe
         sender.sendMessage(ComponentUtils.parseWithDefault(lang.raw("command.crafting_admin.give_success"), NamedTextColor.GREEN));
     }
 

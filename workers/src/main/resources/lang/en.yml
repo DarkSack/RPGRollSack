@@ -45,6 +45,8 @@ gui:
     back: "Back"
     click_to_manage: "Click to manage"
     click_to_edit: "Click to edit"
+    invalid_value: "&cNot valid: {value}"
+    clear_hint: "Right click: clear"
   editor:
     prompt_name: "Type the new name:"
     prompt_description: "Type the new description:"

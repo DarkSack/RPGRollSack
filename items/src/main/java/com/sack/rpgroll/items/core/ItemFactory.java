@@ -11,7 +11,6 @@ import com.sack.rpgroll.items.rarity.RarityManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
@@ -393,7 +392,12 @@ public class ItemFactory {
         }
     }
 
-    private Attribute parseAttribute(String raw) {
+    /** Si {@code id} es un atributo de Minecraft. */
+    public static boolean isAttribute(String id) {
+        return parseAttribute(id) != null;
+    }
+
+    private static Attribute parseAttribute(String raw) {
         try {
             return Attribute.valueOf(raw.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
@@ -431,7 +435,7 @@ public class ItemFactory {
         try {
             String hex = raw.startsWith("#") ? raw.substring(1) : raw;
             return Color.fromRGB(Integer.parseInt(hex, 16));
-        } catch (NumberFormatException e) {
+        } catch (IllegalArgumentException e) { // también si se sale de rango
             return null;
         }
     }

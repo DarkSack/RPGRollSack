@@ -111,7 +111,7 @@ menu:
     faces_hint: "&7Clique para escolher por onde entra e por onde sai."
     pick: "&7Receita: &f{recipe}"
     pick_auto: "Automática"
-    pick_hint: "&7Clique para escolher outra."
+    pick_hint: "&7Clique esquerdo: a próxima. Clique direito: a anterior."
   fluid:
     title: "{type}"
     tank: "&b{fluid}: &f{amount} / {capacity} mB"
@@ -212,7 +212,7 @@ rpgu:
     recipe:
       id: "{file}: '{recipe}' tem um id inválido ou reservado; ignorada."
       duplicate: "{file}: '{recipe}' já tem outra receita num arquivo lido antes (recipes.yml vem primeiro); usa-se essa e esta é ignorada. Para usar a deste arquivo, apague a outra."
-      tier: "{file}: '{recipe}' não tem um tier inteiro de 1 a 3; ignorada."
+      tier: "{file}: '{recipe}' não tem um tier inteiro de 1 a 4; ignorada."
       ingredients: "{file}: '{recipe}' tem ingredientes inválidos (1 a 9, ou as entradas da máquina; quantidade de 1 a 64, só materiais, comprimidos ou vanilla); ignorada."
       output: "{file}: '{recipe}' tem uma saída que não existe; ignorada."
       amount: "{file}: '{recipe}' não tem uma quantidade inteira de 1 a 64; ignorada."
@@ -225,12 +225,13 @@ rpgu:
       fluid: "{file}: '{recipe}' tem um fluido que não existe, uma quantidade que não cabe no tanque ou mais fluidos que tanques; ignorada."
       extra: "{file}: '{recipe}' tem saídas extras inválidas (quantidade de 1 a 64 e chance maior que 0 e no máximo 1, e devem caber nas saídas); ignorada."
       yield: "{file}: '{recipe}' dá mais por minério bruto do que max-yield-per-raw (um inteiro a partir de 1) permite; ignorada."
+      recycle: "{file}: '{recipe}' não pode ser reciclado: a peça tem que ser do Utilities, ter receita de mesa e devolver algo (no máximo 6 coisas), e recycle leva uma lista items, return-percent de 0 a 75 e scrap de 0 a 64; ignorado."
       yaml: "{file}: não foi possível ler o arquivo ou falta a seção 'recipes' ou 'machines' (deve ser um mapa; {} se não houver receitas)."
     block:
       yaml: "{file}: o arquivo não pôde ser lido como YAML; o bloco '{id}' é ignorado."
-      id: "{file}: '{id}' não é um id válido (minúsculas, números e _; uma mesa só pode ser station_tech_basic, station_industrial ou station_advanced com o seu tier); ignorado."
+      id: "{file}: '{id}' não é um id válido (minúsculas, números e _; uma mesa só pode ser station_tech_basic, station_industrial, station_advanced ou station_quantum com o seu tier); ignorado."
       type: "{file}: '{id}' não tem um type que exista (machine, tank, pump, cable, generator_fuel, solar, generator_lava, generator_combustion, battery, charging_station, table); ignorado."
-      tier: "{file}: '{id}' não tem um tier inteiro de 1 a 3; ignorado."
+      tier: "{file}: '{id}' não tem um tier inteiro de 1 a 5; ignorado."
       slots: "{file}: '{id}' precisa de slots.inputs, e inputs e outputs inteiros de 1 a 6; ignorado."
       fluids: "{file}: '{id}' tem fluids inválidos (role input ou output, capacity de 1 a 1000000 e no máximo 2 de cada); ignorado."
       capacity: "{file}: '{id}' não tem uma capacity inteira dentro dos limites do seu tipo; ignorado."
@@ -385,6 +386,34 @@ material:
     name: "Melhoria de eficiência"
   upgrade_parallel:
     name: "Melhoria de paralelo"
+  silicon:
+    name: "Silício"
+  wafer_silicon:
+    name: "Wafer de silício"
+  graphite:
+    name: "Grafite"
+  dust_enriched_iron:
+    name: "Pó de ferro enriquecido"
+  dust_enriched_gold:
+    name: "Pó de ouro enriquecido"
+  dust_enriched_copper:
+    name: "Pó de cobre enriquecido"
+  scrap:
+    name: "Sucata"
+  material_dense:
+    name: "Material de alta densidade"
+  circuit_quantum:
+    name: "Circuito quântico"
+  core_advanced:
+    name: "Núcleo avançado"
+  processor_quantum:
+    name: "Processador quântico"
+  component_dimensional:
+    name: "Componente dimensional"
+  crystal_stabilized:
+    name: "Cristal estabilizado"
+  material_transcendent:
+    name: "Material transcendental"
   compressed_cobblestone_x1:
     name: "Pedregulho compactado ×1"
   compressed_cobblestone_x2:

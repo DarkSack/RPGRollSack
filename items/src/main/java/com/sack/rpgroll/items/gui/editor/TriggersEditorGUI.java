@@ -5,6 +5,7 @@ import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.items.core.ItemAction;
 import com.sack.rpgroll.items.core.ItemTrigger;
+import com.sack.rpgroll.items.gui.ItemMenus;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -23,8 +24,9 @@ import java.util.List;
  */
 public class TriggersEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int BACK_SLOT = 44;
+    public static final String BACKGROUND = "disparadores";
+    public static final int SIZE = 45;
+    public static final int BACK_SLOT = 44;
 
     private final EditorSession session;
     private final LangManager lang;
@@ -32,7 +34,8 @@ public class TriggersEditorGUI extends InventoryGUI {
     private final ItemTrigger[] triggers = ItemTrigger.values();
 
     public TriggersEditorGUI(Player player, EditorSession session, Runnable onBack) {
-        super(player, session.chatPromptManager.lang().component("editor.triggers.title", "id", session.original.id()), SIZE);
+        super(player, ItemMenus.title(BACKGROUND, session.chatPromptManager.lang().component("editor.triggers.title",
+                "id", session.original.id())), SIZE);
         this.session = session;
         this.lang = session.chatPromptManager.lang();
         this.onBack = onBack;
@@ -44,12 +47,11 @@ public class TriggersEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, ItemMenus.filler());
         }
 
         for (int slot = 36; slot < SIZE; slot++) {
-            setItem(slot, new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE)
-                    .setName(Component.text(" ", NamedTextColor.GRAY)).build());
+            setItem(slot, ItemMenus.control());
         }
 
         for (int i = 0; i < triggers.length && i < 36; i++) {
@@ -63,7 +65,7 @@ public class TriggersEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("editor.common.back")));
+        setItem(BACK_SLOT, ItemMenus.button(ItemBuilder.createCancelButton(lang.raw("editor.common.back"))));
     }
 
     @Override
@@ -78,17 +80,13 @@ public class TriggersEditorGUI extends InventoryGUI {
             List<ItemAction> actions = session.triggers.computeIfAbsent(trigger, t -> new ArrayList<>());
 
             new ActionListEditorGUI(player, lang.raw("editor.triggers.actions_of", "trigger", trigger.name()),
-                    actions, session.chatPromptManager, this::reopen).open();
+                    actions, session.chatPromptManager, session.actionRegistry(), this::open).open();
             return;
         }
 
         if (slot == BACK_SLOT) {
             onBack.run();
         }
-    }
-
-    private void reopen() {
-        new TriggersEditorGUI(player, session, onBack).open();
     }
 
 }

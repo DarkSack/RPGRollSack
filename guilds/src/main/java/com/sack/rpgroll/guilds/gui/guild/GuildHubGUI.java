@@ -17,28 +17,28 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 /** Panel de navegación principal de una guild — botón por componente, igual patrón que el Dungeon Studio. */
 public class GuildHubGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/gremio): cerrar (44) va dibujado; los botones del gremio llevan hueco. */
     public static final String BACKGROUND = "gremio";
 
-    private static final int SIZE = 45;
+    public static final int SIZE = 45;
 
-    private static final int MEMBERS_SLOT = 10;
-    private static final int VAULT_SLOT = 11;
-    private static final int TERRITORY_SLOT = 12;
-    private static final int UPGRADES_SLOT = 13;
-    private static final int DIPLOMACY_SLOT = 14;
-    private static final int QUESTS_SLOT = 15;
-    private static final int ACHIEVEMENTS_SLOT = 16;
-    private static final int CALENDAR_SLOT = 20;
-    private static final int CUSTOMIZATION_SLOT = 21;
-    private static final int DISBAND_SLOT = 40;
-    private static final int CLOSE_SLOT = 44;
+    public static final int ICON_SLOT = 4;
+    public static final int MEMBERS_SLOT = 10;
+    public static final int VAULT_SLOT = 11;
+    public static final int TERRITORY_SLOT = 12;
+    public static final int UPGRADES_SLOT = 13;
+    public static final int DIPLOMACY_SLOT = 14;
+    public static final int QUESTS_SLOT = 15;
+    public static final int ACHIEVEMENTS_SLOT = 16;
+    public static final int CALENDAR_SLOT = 20;
+    public static final int CUSTOMIZATION_SLOT = 21;
+    public static final int DISBAND_SLOT = 40;
+    public static final int CLOSE_SLOT = 44;
 
     private final Guild guild;
     private final GuildServices services;
 
     public GuildHubGUI(Player player, Guild guild, GuildServices services) {
-        super(player, GuildMenus.skin().title(BACKGROUND, ComponentUtils.parse(guild.name())), SIZE);
+        super(player, GuildMenus.title(BACKGROUND, ComponentUtils.parse(guild.name())), SIZE);
         this.guild = guild;
         this.services = services;
     }
@@ -56,7 +56,7 @@ public class GuildHubGUI extends InventoryGUI {
             setItem(slot, GuildMenus.filler());
         }
 
-        setItem(4, new ItemBuilder(guild.icon())
+        setItem(ICON_SLOT, new ItemBuilder(guild.icon())
                 .setName(ComponentUtils.parseWithDefault(guild.name() + " — " + lang().raw("guild.hub.level_suffix", "level",
                         guild.level()), guild.color()))
                 .setLore(ComponentUtils.parseWithDefault(lang().raw("guild.hub.member_count", "count", guild.memberCount()), NamedTextColor.GRAY),
@@ -78,21 +78,27 @@ public class GuildHubGUI extends InventoryGUI {
         setItem(CUSTOMIZATION_SLOT, button(Material.NAME_TAG, lang().raw("guild.hub.button.customization"),
                 NamedTextColor.WHITE));
 
-        setItem(DISBAND_SLOT, new ItemBuilder(Material.REDSTONE_BLOCK)
+        setItem(DISBAND_SLOT, GuildMenus.button(new ItemBuilder(Material.REDSTONE_BLOCK)
                 .setName(ComponentUtils.parseWithDefault(lang().raw("guild.hub.button.disband_leave"), NamedTextColor.RED))
-                .build());
+                .setLore(lang().component("guild.hub.confirm"))
+                .build()));
 
-        setItem(CLOSE_SLOT, GuildMenus.skin().button(ItemBuilder.createCancelButton(lang().raw("common.close"))));
+        setItem(CLOSE_SLOT, GuildMenus.button(ItemBuilder.createCancelButton(lang().raw("common.close"))));
     }
 
     private org.bukkit.inventory.ItemStack button(Material material, String name, NamedTextColor color) {
-        return new ItemBuilder(material).setName(ComponentUtils.parseWithDefault(name, color)).build();
+        return GuildMenus.button(new ItemBuilder(material)
+                .setName(ComponentUtils.parseWithDefault(name, color)).build());
     }
 
     @Override
     public void handleClick(InventoryClickEvent event) {
 
         event.setCancelled(true);
+
+        if (GuildMenus.leftGuild(player, guild)) {
+            return;
+        }
 
         switch (event.getSlot()) {
             case MEMBERS_SLOT -> new GuildMembersGUI(player, guild, services.guildManager(),
@@ -111,7 +117,13 @@ public class GuildHubGUI extends InventoryGUI {
                     services.chatPromptManager(), this::reopen).open();
             case CUSTOMIZATION_SLOT -> new GuildCustomizationGUI(player, guild, services.guildManager(),
                     services.chatPromptManager(), this::reopen).open();
-            case DISBAND_SLOT -> handleDisbandOrLeave();
+            case DISBAND_SLOT -> {
+                if (event.isShiftClick()) { // al disolverlo se pierde lo que haya en la bóveda
+                    handleDisbandOrLeave();
+                } else {
+                    lang().send(player, "guild.hub.confirm");
+                }
+            }
             case CLOSE_SLOT -> close();
             default -> {
             }

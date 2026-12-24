@@ -116,6 +116,18 @@ class CropServiceTest {
         assertEquals(1, g.at(block).stage);
     }
 
+    /** Descargar un mundo entero no avisa chunk por chunk. */
+    @Test
+    void worldUnloaded() {
+        Block block = g.plant("tomato");
+        g.service.unload(org.mockito.Mockito.mock(org.bukkit.World.class));
+        assertTrue(g.service.at(block).isPresent());
+        g.service.unload(g.world.world);
+        assertTrue(g.repository.loaded().isEmpty());
+        g.service.load(g.world.chunk);
+        assertTrue(g.service.at(block).isPresent());
+    }
+
     @Test
     void replacedBlockIsForgotten() {
         Block block = g.plant("tomato");

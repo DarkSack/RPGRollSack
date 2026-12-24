@@ -1,6 +1,6 @@
 package com.sack.rpgroll.fishing.core;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -16,7 +16,7 @@ public class TreasureDefinitionWriter {
 
     public void save(Treasure treasure) {
 
-        File file = new File(folder, treasure.id() + ".yml");
+        File file = DefinitionFiles.of(folder, treasure.id());
         // Se parte del fichero que haya: así se conservan las claves que el editor no toca (model:...).
         YamlConfiguration config = file.exists() ? YamlConfiguration.loadConfiguration(file) : new YamlConfiguration();
         config.set("id", treasure.id());
@@ -30,7 +30,7 @@ public class TreasureDefinitionWriter {
 
         try {
             folder.mkdirs();
-            YamlSaver.save(config, file);
+            ContentLoader.save(config, file);
         } catch (IOException e) {
             throw new RuntimeException("No se pudo guardar el tesoro " + treasure.id(), e);
         }

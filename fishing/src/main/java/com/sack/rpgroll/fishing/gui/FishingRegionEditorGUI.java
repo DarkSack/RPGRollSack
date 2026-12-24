@@ -15,13 +15,14 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 
 public class FishingRegionEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
+    static final String BACKGROUND = "region";
+    static final int SIZE = 45;
 
-    private static final int BOUNDS_SLOT = 10;
-    private static final int CORNER_A_SLOT = 11;
-    private static final int CORNER_B_SLOT = 12;
-    private static final int WATER_TYPE_SLOT = 13;
-    private static final int BACK_SLOT = 40;
+    static final int BOUNDS_SLOT = 10;
+    static final int CORNER_A_SLOT = 11;
+    static final int CORNER_B_SLOT = 12;
+    static final int WATER_TYPE_SLOT = 13;
+    static final int BACK_SLOT = 40;
 
     private final FishingRegionManager regionManager;
     private final LangManager lang;
@@ -30,7 +31,8 @@ public class FishingRegionEditorGUI extends InventoryGUI {
 
     public FishingRegionEditorGUI(Player player, FishingRegion region, FishingRegionManager regionManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, chatPromptManager.lang().component("gui.region.editor_title", "id", region.id()), SIZE);
+        super(player, FishingMenus.title(BACKGROUND, chatPromptManager.lang().component("gui.region.editor_title",
+                "id", region.id())), SIZE);
         this.current = region;
         this.regionManager = regionManager;
         this.lang = chatPromptManager.lang();
@@ -49,27 +51,27 @@ public class FishingRegionEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, FishingMenus.filler());
         }
 
-        setItem(BOUNDS_SLOT, new ItemBuilder(Material.MAP)
+        setItem(BOUNDS_SLOT, FishingMenus.button(new ItemBuilder(Material.MAP)
                 .setName(lang.component("gui.region.field_world", "world", current.world()))
                 .setLore(lang.component("gui.region.bounds_lore", "bounds", String.format(
                         "(%.0f,%.0f,%.0f) a (%.0f,%.0f,%.0f)",
                         current.minX(), current.minY(), current.minZ(), current.maxX(), current.maxY(), current.maxZ())))
-                .build());
+                .build()));
 
-        setItem(CORNER_A_SLOT, new ItemBuilder(Material.RED_CONCRETE)
-                .setName(lang.component("gui.region.corner_a")).build());
+        setItem(CORNER_A_SLOT, FishingMenus.button(new ItemBuilder(Material.RED_CONCRETE)
+                .setName(lang.component("gui.region.corner_a")).build()));
 
-        setItem(CORNER_B_SLOT, new ItemBuilder(Material.BLUE_CONCRETE)
-                .setName(lang.component("gui.region.corner_b")).build());
+        setItem(CORNER_B_SLOT, FishingMenus.button(new ItemBuilder(Material.BLUE_CONCRETE)
+                .setName(lang.component("gui.region.corner_b")).build()));
 
-        setItem(WATER_TYPE_SLOT, new ItemBuilder(Material.WATER_BUCKET)
+        setItem(WATER_TYPE_SLOT, FishingMenus.button(new ItemBuilder(Material.WATER_BUCKET)
                 .setName(lang.component("gui.region.field_forced_water", "value", current.forcedWaterType()))
-                .setLore(lang.component("gui.common.click_next")).build());
+                .setLore(lang.component("gui.common.click_next")).build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, FishingMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override

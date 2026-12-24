@@ -16,37 +16,38 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.List;
-import java.util.Locale;
 
 public class SkillBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    /** El fondo, en tools/workers/menus.py. */
+    static final String BACKGROUND = "habilidades";
+    static final int SIZE = 45;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final SkillManager skillManager;
     private final ProfessionManager professionManager;
     private final ChatPromptManager chatPromptManager;
     private final Runnable onBack;
-    private List<Skill> skills;
+    private List<Skill> skills = List.of();
 
     public SkillBrowserGUI(Player player, SkillManager skillManager, ProfessionManager professionManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.skill.browser.title"), NamedTextColor.GOLD), SIZE);
+        super(player, WorkerMenus.title(BACKGROUND, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.skill.browser.title"), NamedTextColor.GOLD)), SIZE);
         this.skillManager = skillManager;
         this.professionManager = professionManager;
         this.chatPromptManager = chatPromptManager;
         this.onBack = onBack;
-        this.skills = List.copyOf(skillManager.getAll());
     }
 
     @Override
     public void build() {
 
         clear();
+        skills = List.copyOf(skillManager.getAll());
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, WorkerMenus.filler());
         }
 
         for (int i = 0; i < skills.size() && i < 36; i++) {
@@ -63,9 +64,9 @@ public class SkillBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
-                .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.skill.browser.new"), NamedTextColor.GREEN)).build());
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(chatPromptManager.lang().raw("gui.common.back")));
+        setItem(NEW_SLOT, WorkerMenus.button(new ItemBuilder(Material.EMERALD)
+                .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.skill.browser.new"), NamedTextColor.GREEN)).build()));
+        setItem(BACK_SLOT, WorkerMenus.button(ItemBuilder.createCancelButton(chatPromptManager.lang().raw("gui.common.back"))));
     }
 
     @Override
@@ -75,7 +76,7 @@ public class SkillBrowserGUI extends InventoryGUI {
         int slot = event.getSlot();
 
         if (slot < skills.size() && slot < 36) {
-            new SkillEditorGUI(player, skills.get(slot), skillManager, chatPromptManager, this::reopen).open();
+            new SkillEditorGUI(player, skills.get(slot), skillManager, chatPromptManager, this::open).open();
             return;
         }
 
@@ -90,31 +91,21 @@ public class SkillBrowserGUI extends InventoryGUI {
     }
 
     private void promptNew() {
-        chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.skill.browser.prompt_new_id"), value -> {
-
-            String id = value.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
-
-            if (skillManager.exists(id)) {
-                player.sendMessage(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.skill.browser.duplicate_id"), NamedTextColor.RED));
-                reopen();
-                return;
-            }
-
-            if (professionManager.getAll().isEmpty()) {
-                player.sendMessage(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.skill.browser.need_profession"), NamedTextColor.RED));
-                reopen();
-                return;
-            }
-
-            String professionId = professionManager.getAll().iterator().next().id();
-            skillManager.save(new Skill(id, id, "", professionId, 10, id, 1.0));
-            reopen();
-        });
+        chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.skill.browser.prompt_new_id"),
+                value -> ChatFormats.read(player, chatPromptManager.lang(), value, ChatFormats::id, this::create));
     }
 
-    private void reopen() {
-        this.skills = List.copyOf(skillManager.getAll());
-        open();
+    private void create(String id) {
+        if (skillManager.exists(id)) {
+            player.sendMessage(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.skill.browser.duplicate_id"), NamedTextColor.RED));
+            return;
+        }
+        if (professionManager.getAll().isEmpty()) {
+            player.sendMessage(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.skill.browser.need_profession"), NamedTextColor.RED));
+            return;
+        }
+        String professionId = professionManager.getAll().iterator().next().id();
+        skillManager.save(new Skill(id, id, "", professionId, 10, id, 1.0));
     }
 
 }

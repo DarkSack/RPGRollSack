@@ -72,6 +72,7 @@ public class ItemsPlugin extends JavaPlugin {
     private CustomRecipeRegistry customRecipeRegistry;
     private LangManager langManager;
     private PackManager packManager;
+    private boolean packServed; // SackResourcePack tiene los fondos del jar
 
     @Override
     public void onEnable() {
@@ -89,8 +90,11 @@ public class ItemsPlugin extends JavaPlugin {
 
         langManager = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         langManager.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.items.gui.ItemMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        packServed = com.sack.rpgroll.common.assets.ModuleAssetSync.registerEmbeddedPack(this);
+        if (packServed) {
+            getLogger().info("✔ Menús registrados en SackResourcePack (aplica con /srp publish).");
+        }
+        registerMenus();
 
         packManager = new PackManager(this);
         packManager.migrateLegacyItemsFolder();
@@ -152,8 +156,7 @@ public class ItemsPlugin extends JavaPlugin {
                 () -> java.util.Set.copyOf(getConfig().getStringList("ores.retrogen-worlds"))), this);
 
 
-        ChatPromptManager chatPromptManager = new ChatPromptManager(this, langManager,
-                "prompt.instructions", "prompt.cancel_keyword", "prompt.cancelled");
+        ChatPromptManager chatPromptManager = new com.sack.rpgroll.items.gui.MenuPrompts(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
 
         ItemTriggerListener triggerListener = new ItemTriggerListener(itemManager, instanceService, actionRegistry,
@@ -193,6 +196,11 @@ public class ItemsPlugin extends JavaPlugin {
 
         getLogger().info("✔ RPGRoll-Items habilitado. " + itemManager.count() + " ítem(s), "
                 + rarityManager.count() + " rareza(s), " + gemManager.count() + " gema(s) cargadas.");
+    }
+
+    /** Los fondos según {@code menus.pack} de config.yml. */
+    public void registerMenus() {
+        com.sack.rpgroll.items.gui.ItemMenus.register(getConfig().getString("menus.pack"), packServed);
     }
 
     @Override

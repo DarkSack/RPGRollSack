@@ -16,10 +16,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 import java.util.function.Consumer;
 
 /**
@@ -29,10 +26,11 @@ import java.util.function.Consumer;
  */
 public class TrapActionsEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
+    static final String BACKGROUND = "trampa_acciones";
+    static final int SIZE = 45;
     private static final int LIST_SLOTS = 36;
-    private static final int ADD_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final int ADD_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final ChatPromptManager chatPromptManager;
     private final Consumer<List<TrapAction>> onSave;
@@ -41,7 +39,7 @@ public class TrapActionsEditorGUI extends InventoryGUI {
 
     public TrapActionsEditorGUI(Player player, String title, List<TrapAction> initial,
             ChatPromptManager chatPromptManager, Consumer<List<TrapAction>> onSave, Runnable onBack) {
-        super(player, ComponentUtils.parseWithDefault(title, NamedTextColor.GOLD), SIZE);
+        super(player, TrapMenus.title(BACKGROUND, ComponentUtils.parseWithDefault(title, NamedTextColor.GOLD)), SIZE);
         this.actions = new ArrayList<>(initial);
         this.chatPromptManager = chatPromptManager;
         this.onSave = onSave;
@@ -58,7 +56,7 @@ public class TrapActionsEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, TrapMenus.filler());
         }
 
         for (int i = 0; i < actions.size() && i < LIST_SLOTS; i++) {
@@ -77,12 +75,12 @@ public class TrapActionsEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, TrapMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang().component("gui.actionlist.add"))
                 .setLore(lang().component("gui.actionlist.add_hint"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang().raw("gui.common.back")));
+        setItem(BACK_SLOT, TrapMenus.button(ItemBuilder.createCancelButton(lang().raw("gui.common.back"))));
     }
 
     @Override
@@ -117,29 +115,12 @@ public class TrapActionsEditorGUI extends InventoryGUI {
     }
 
     private void promptAdd() {
-        chatPromptManager.promptKey(player, "gui.actionlist.prompt_add", value -> {
-
-            String[] tokens = value.trim().split("\\s+");
-
-            if (tokens.length == 0 || tokens[0].isBlank()) {
-                lang().send(player, "gui.actionlist.invalid_format");
-                return;
-            }
-
-            String type = tokens[0].toUpperCase(Locale.ROOT);
-            Map<String, String> params = new HashMap<>();
-
-            for (int i = 1; i < tokens.length; i++) {
-                String[] kv = tokens[i].split("=", 2);
-                if (kv.length == 2) {
-                    params.put(kv[0], kv[1]);
-                }
-            }
-
-            List<TrapAction> updated = new ArrayList<>(actions);
-            updated.add(new TrapAction(type, params));
-            replace(updated);
-        });
+        chatPromptManager.promptKey(player, "gui.actionlist.prompt_add", value -> ChatFormats.read(player,
+                lang(), value, ChatFormats::action, action -> {
+                    List<TrapAction> updated = new ArrayList<>(actions);
+                    updated.add(action);
+                    replace(updated);
+                }));
     }
 
 }

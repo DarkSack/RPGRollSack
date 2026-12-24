@@ -50,6 +50,11 @@ public class VanillaRecipeBridge {
         plugin.getLogger().info("✔ Recetas vanilla registradas: " + registered);
     }
 
+    /** Si el juego la tiene: con la forma o los ingredientes a medias no la acepta. */
+    public boolean registered(String id) {
+        return Bukkit.getRecipe(new NamespacedKey(plugin, id)) != null;
+    }
+
     /** Quita del registro nativo de Bukkit la receta con ese id, si existe (no-op si no estaba registrada). */
     public void unregister(String id) {
         Bukkit.removeRecipe(new NamespacedKey(plugin, id));
@@ -102,7 +107,14 @@ public class VanillaRecipeBridge {
         ShapedRecipe shaped = new ShapedRecipe(key, result);
         shaped.shape(recipe.shape().toArray(new String[0]));
 
+        String letters = String.join("", recipe.shape());
+        if (letters.replace(" ", "").chars().anyMatch(letter -> !recipe.key().containsKey("" + (char) letter))) {
+            return false;
+        }
         for (var entry : recipe.key().entrySet()) {
+            if (!letters.contains(entry.getKey())) {
+                continue; // una letra que la forma ya no usa
+            }
             Material material = parseMaterial(entry.getValue());
             if (material == null || entry.getKey().isEmpty()) {
                 return false;

@@ -5,6 +5,7 @@ import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.items.core.ItemDefinition;
 import com.sack.rpgroll.items.core.ItemFactory;
+import com.sack.rpgroll.items.core.ItemFiles;
 import com.sack.rpgroll.items.core.ItemManager;
 import com.sack.rpgroll.items.gui.editor.EditorSession;
 import com.sack.rpgroll.items.gui.editor.ItemEditorHubGUI;
@@ -27,6 +28,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.Locale;
 
 /**
  * Navegador de ítems: grid paginado con la apariencia real de cada ítem
@@ -35,18 +37,21 @@ import java.util.Set;
  */
 public class ItemBrowserGUI extends PaginatedGUI {
 
-    private static final int SIZE = 54;
-    private static final int CONTENT_SLOTS = 36;
+    public static final String BACKGROUND = "items_admin";
+    public static final int SIZE = 54;
+    public static final int CONTENT_SLOTS = 36;
 
-    private static final int CATEGORY_ROW_START = 36;
-    private static final int MAX_CATEGORY_BUTTONS = 8;
+    public static final int CATEGORY_ROW_START = 36;
+    public static final int MAX_CATEGORY_BUTTONS = 8;
 
-    private static final int PREV_SLOT = 45;
-    private static final int NEW_SLOT = 46;
-    private static final int SEARCH_SLOT = 48;
-    private static final int ALL_CATEGORIES_SLOT = 49;
-    private static final int CLEAR_SEARCH_SLOT = 50;
-    private static final int NEXT_SLOT = 53;
+    /** Las siguientes categorías, si no caben todas. */
+    public static final int MORE_CATEGORIES_SLOT = 44;
+    public static final int PREV_SLOT = 45;
+    public static final int NEW_SLOT = 46;
+    public static final int SEARCH_SLOT = 48;
+    public static final int ALL_CATEGORIES_SLOT = 49;
+    public static final int CLEAR_SEARCH_SLOT = 50;
+    public static final int NEXT_SLOT = 53;
 
     private final ItemManager itemManager;
     private final ItemFactory itemFactory;
@@ -57,8 +62,9 @@ public class ItemBrowserGUI extends PaginatedGUI {
     private final Plugin plugin;
     private final LangManager langManager;
 
-    private List<ItemDefinition> filtered;
-    private List<String> categories;
+    private List<ItemDefinition> filtered = List.of();
+    private List<String> categories = List.of();
+    private int categoryPage;
     private String activeCategory = null;
     private String searchText = "";
 
@@ -66,7 +72,8 @@ public class ItemBrowserGUI extends PaginatedGUI {
             RarityManager rarityManager, StatRegistry statRegistry, ChatPromptManager chatPromptManager,
             PackManager packManager, Plugin plugin) {
 
-        super(player, chatPromptManager.lang().component("gui.browser.title"), SIZE, CONTENT_SLOTS);
+        super(player, ItemMenus.title(BACKGROUND, chatPromptManager.lang().component("gui.browser.title")), SIZE,
+                CONTENT_SLOTS);
 
         this.itemManager = itemManager;
         this.itemFactory = itemFactory;
@@ -77,8 +84,6 @@ public class ItemBrowserGUI extends PaginatedGUI {
         this.plugin = plugin;
         this.langManager = chatPromptManager.lang();
 
-        recomputeCategories();
-        applyFilters();
     }
 
     private void recomputeCategories() {
@@ -102,6 +107,17 @@ public class ItemBrowserGUI extends PaginatedGUI {
                         || def.displayName().toLowerCase().contains(searchText))
                 .toList();
 
+    }
+
+    @Override
+    public void build() {
+        recomputeCategories(); // al volver del editor o de crear, ya cambiaron
+        applyFilters();
+        super.build();
+    }
+
+    /** Con otro filtro, desde la primera página. */
+    private void filterAgain() {
         page = 0;
         build();
     }
@@ -119,9 +135,13 @@ public class ItemBrowserGUI extends PaginatedGUI {
     @Override
     protected void renderExtras() {
 
-        for (int i = 0; i < categories.size() && i < MAX_CATEGORY_BUTTONS; i++) {
+        if (categoryPage * MAX_CATEGORY_BUTTONS >= categories.size()) {
+            categoryPage = 0;
+        }
+        List<String> shown = shownCategories();
+        for (int i = 0; i < shown.size(); i++) {
 
-            String category = categories.get(i);
+            String category = shown.get(i);
             boolean active = category.equalsIgnoreCase(activeCategory);
 
             setItem(CATEGORY_ROW_START + i, new ItemBuilder(active ? Material.CHEST : Material.BARREL)
@@ -129,32 +149,40 @@ public class ItemBrowserGUI extends PaginatedGUI {
                     .build());
         }
 
+        if (categories.size() > MAX_CATEGORY_BUTTONS) {
+            setItem(MORE_CATEGORIES_SLOT, ItemMenus.drawn(new ItemBuilder(Material.ARROW)
+                    .setName(langManager.component("gui.browser.more_categories")).build(), "next"));
+        }
+
         setItem(PREV_SLOT, hasPreviousPage()
-                ? new ItemBuilder(Material.ARROW).setName(langManager.component("gui.browser.prev")).build()
-                : ItemBuilder.createFiller());
+                ? ItemMenus.drawn(new ItemBuilder(Material.ARROW)
+                        .setName(langManager.component("gui.browser.prev")).build(), "previous")
+                : ItemMenus.filler());
 
         setItem(NEXT_SLOT, hasNextPage()
-                ? new ItemBuilder(Material.ARROW).setName(langManager.component("gui.browser.next")).build()
-                : ItemBuilder.createFiller());
+                ? ItemMenus.drawn(new ItemBuilder(Material.ARROW)
+                        .setName(langManager.component("gui.browser.next")).build(), "next")
+                : ItemMenus.filler());
 
-        setItem(SEARCH_SLOT, new ItemBuilder(Material.COMPASS)
+        setItem(SEARCH_SLOT, ItemMenus.button(new ItemBuilder(Material.COMPASS)
                 .setName(langManager.component("gui.browser.search_label"))
                 .setLore(searchText.isBlank()
                         ? langManager.component("gui.browser.no_filter")
                         : langManager.component("gui.browser.filter", "text", searchText))
-                .build());
+                .build()));
 
-        setItem(ALL_CATEGORIES_SLOT, new ItemBuilder(activeCategory == null ? Material.LIME_DYE : Material.GRAY_DYE)
+        setItem(ALL_CATEGORIES_SLOT, ItemMenus.button(new ItemBuilder(activeCategory == null
+                ? Material.LIME_DYE : Material.GRAY_DYE)
                 .setName(langManager.component("gui.browser.all_categories"))
-                .build());
+                .build()));
 
-        setItem(CLEAR_SEARCH_SLOT, new ItemBuilder(Material.BARRIER)
+        setItem(CLEAR_SEARCH_SLOT, ItemMenus.button(new ItemBuilder(Material.BARRIER)
                 .setName(langManager.component("gui.browser.clear_search"))
-                .build());
+                .build()));
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, ItemMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(langManager.component("gui.browser.create_new"))
-                .build());
+                .build()));
     }
 
     @Override
@@ -183,43 +211,53 @@ public class ItemBrowserGUI extends PaginatedGUI {
 
         int slot = event.getSlot();
 
-        if (slot >= CATEGORY_ROW_START && slot < CATEGORY_ROW_START + Math.min(categories.size(), MAX_CATEGORY_BUTTONS)) {
-            activeCategory = categories.get(slot - CATEGORY_ROW_START);
-            applyFilters();
+        List<String> shown = shownCategories();
+        if (slot >= CATEGORY_ROW_START && slot < CATEGORY_ROW_START + shown.size()) {
+            activeCategory = shown.get(slot - CATEGORY_ROW_START);
+            filterAgain();
             return;
         }
 
         switch (slot) {
+            case MORE_CATEGORIES_SLOT -> {
+                categoryPage++;
+                build();
+            }
             case PREV_SLOT -> previousPage();
             case NEXT_SLOT -> nextPage();
             case SEARCH_SLOT -> promptSearch();
             case NEW_SLOT -> promptNewItem();
             case ALL_CATEGORIES_SLOT -> {
                 activeCategory = null;
-                applyFilters();
+                filterAgain();
             }
             case CLEAR_SEARCH_SLOT -> {
                 searchText = "";
-                applyFilters();
+                filterAgain();
             }
             default -> {
             }
         }
     }
 
+    private List<String> shownCategories() {
+        return categories.stream().skip((long) categoryPage * MAX_CATEGORY_BUTTONS).limit(MAX_CATEGORY_BUTTONS)
+                .toList();
+    }
+
     private void promptSearch() {
         chatPromptManager.prompt(player, langManager.raw("gui.browser.prompt_search"), value -> {
             searchText = value.trim().toLowerCase();
-            applyFilters();
+            filterAgain();
         });
     }
 
     private void promptNewItem() {
         chatPromptManager.prompt(player, langManager.raw("gui.browser.prompt_new_item"), idValue -> {
 
-            String id = idValue.trim().toLowerCase().replace(' ', '_');
+            String id = idValue.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
 
-            if (id.isBlank() || itemManager.exists(id)) {
+            if (!ItemFiles.isId(id) || itemManager.exists(id)) {
                 langManager.send(player, "gui.browser.invalid_id");
                 return;
             }

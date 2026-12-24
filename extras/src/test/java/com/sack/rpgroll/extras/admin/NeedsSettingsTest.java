@@ -63,4 +63,16 @@ class NeedsSettingsTest {
         org.junit.jupiter.api.Assertions.assertTrue(text.contains("max: 100"), text);
         org.junit.jupiter.api.Assertions.assertTrue(text.contains("# Sed"), text);
     }
+
+    /** Un YAML con un error de escritura se leería como vacío, y guardarlo borraría todo lo demás. */
+    @Test
+    void aFileWithAMistakeIsNotOverwritten(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        java.nio.file.Path file = dir.resolve("config.yml");
+        String broken = "language: es\nafk:\n  idle-seconds: 300\n bad: [\n";
+        java.nio.file.Files.writeString(file, broken);
+
+        org.junit.jupiter.api.Assertions.assertThrows(java.io.IOException.class,
+                () -> NeedsSettings.write(file.toFile(), "afk.idle-seconds", 360));
+        assertEquals(broken, java.nio.file.Files.readString(file));
+    }
 }

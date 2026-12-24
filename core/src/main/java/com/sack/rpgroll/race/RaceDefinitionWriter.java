@@ -1,7 +1,8 @@
 package com.sack.rpgroll.race;
 
 import com.sack.rpgroll.api.race.Race;
-import com.sack.rpgroll.api.stats.StatType;
+import com.sack.rpgroll.common.content.ContentLoader;
+import com.sack.rpgroll.config.DefinitionFiles;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -31,7 +32,7 @@ public class RaceDefinitionWriter {
         config.set("lore", race.lore());
 
         for (var entry : race.baseAttributes().entrySet()) {
-            config.set("base-attributes." + entry.getKey().name().toLowerCase(), entry.getValue());
+            config.set("base-attributes." + entry.getKey().name().toLowerCase(java.util.Locale.ROOT), entry.getValue());
         }
 
         var physical = race.physicalModifiers();
@@ -44,7 +45,7 @@ public class RaceDefinitionWriter {
             if (!folder.exists()) {
                 folder.mkdirs();
             }
-            com.sack.rpgroll.common.content.ContentLoader.save(config, new File(folder, race.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, race.id()));
         } catch (IOException e) {
             logger.warning("✘ Error guardando raza '" + race.id() + "': " + e.getMessage());
         }

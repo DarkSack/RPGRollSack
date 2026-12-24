@@ -1,0 +1,124 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "rpgroll_crafting:menus/estacion_3.png",
+      "height": 168,
+      "ascent": 13,
+      "chars": [
+        "\ue000"
+      ]
+    },
+    {
+      "type": "space",
+      "advances": {
+        "\uf801": -8,
+        "\uf802": -169
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "rpgroll_crafting:menus/marca_ingrediente.png",
+      "height": 18,
+      "ascent": -4,
+      "chars": [
+        "\ue010"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "rpgroll_crafting:menus/marca_ingrediente.png",
+      "height": 18,
+      "ascent": -22,
+      "chars": [
+        "\ue011"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "rpgroll_crafting:menus/marca_ingrediente.png",
+      "height": 18,
+      "ascent": -40,
+      "chars": [
+        "\ue012"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "rpgroll_crafting:menus/marca_combustible.png",
+      "height": 18,
+      "ascent": -4,
+      "chars": [
+        "\ue020"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "rpgroll_crafting:menus/marca_combustible.png",
+      "height": 18,
+      "ascent": -22,
+      "chars": [
+        "\ue021"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "rpgroll_crafting:menus/marca_combustible.png",
+      "height": 18,
+      "ascent": -40,
+      "chars": [
+        "\ue022"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "rpgroll_crafting:menus/marca_salida.png",
+      "height": 18,
+      "ascent": -4,
+      "chars": [
+        "\ue030"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "rpgroll_crafting:menus/marca_salida.png",
+      "height": 18,
+      "ascent": -22,
+      "chars": [
+        "\ue031"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "rpgroll_crafting:menus/marca_salida.png",
+      "height": 18,
+      "ascent": -40,
+      "chars": [
+        "\ue032"
+      ]
+    },
+    {
+      "type": "space",
+      "advances": {
+        "\uf810": -1,
+        "\uf811": 17,
+        "\uf812": 35,
+        "\uf813": 53,
+        "\uf814": 71,
+        "\uf815": 89,
+        "\uf816": 107,
+        "\uf817": 125,
+        "\uf818": 143,
+        "\uf820": -18,
+        "\uf821": -36,
+        "\uf822": -54,
+        "\uf823": -72,
+        "\uf824": -90,
+        "\uf825": -108,
+        "\uf826": -126,
+        "\uf827": -144,
+        "\uf828": -162
+      }
+    }
+  ]
+}

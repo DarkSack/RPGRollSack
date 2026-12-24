@@ -1,6 +1,7 @@
 package com.sack.rpgroll.items.core;
 
 import com.sack.rpgroll.common.yaml.YamlSaver;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -18,7 +19,11 @@ import java.util.Map;
  */
 public class ItemDefinitionWriter {
 
-    public void save(ItemDefinition definition, File file) throws IOException {
+    /**
+     * {@code locale} es el idioma del servidor: el editor trabaja con los textos ya en ese idioma, así que si el
+     * archivo lo trae traducido, lo editado va a su bloque y el texto base se queda como estaba.
+     */
+    public void save(ItemDefinition definition, File file, String locale) throws IOException {
 
         YamlConfiguration config = new YamlConfiguration();
 
@@ -91,7 +96,28 @@ public class ItemDefinitionWriter {
             parent.mkdirs();
         }
 
+        keepTranslations(config, YamlConfiguration.loadConfiguration(file), locale);
         YamlSaver.save(config, file);
+    }
+
+    // shortcut: como ContentLoader.save de la Lib, que da por hecho que el archivo cuelga de <datos>/<tipo>/; cuando
+    // la Lib admita subcarpetas (packs/<pack>/), usar aquel.
+    private static void keepTranslations(YamlConfiguration fresh, YamlConfiguration old, String locale) {
+        ConfigurationSection translations = old.getConfigurationSection("translations");
+        if (translations == null) {
+            return;
+        }
+        for (String path : translations.getKeys(true)) {
+            if (translations.isConfigurationSection(path)) {
+                continue;
+            }
+            fresh.set("translations." + path, translations.get(path));
+            if (path.startsWith(locale + ".")) {
+                String field = path.substring(locale.length() + 1);
+                fresh.set("translations." + path, fresh.get(field));
+                fresh.set(field, old.get(field));
+            }
+        }
     }
 
     private void writeMap(YamlConfiguration config, String path, Map<String, ?> map) {
@@ -249,6 +275,7 @@ public class ItemDefinitionWriter {
         for (UpgradeLevel upgrade : upgrades) {
 
             String path = "upgrades." + upgrade.level();
+            config.createSection(path); // sin stats ni costo también es un nivel
 
             for (var entry : upgrade.statBonus().entrySet()) {
                 config.set(path + ".stats." + entry.getKey(), entry.getValue());

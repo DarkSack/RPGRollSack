@@ -6,7 +6,6 @@ import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.items.rarity.Rarity;
 import com.sack.rpgroll.items.rarity.RarityManager;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 
 import org.bukkit.Material;
@@ -19,9 +18,10 @@ import java.util.function.Consumer;
 /** Lista visual de todas las rarezas registradas, cada una coloreada con su propio color. */
 public class RarityPickerGUI extends PaginatedGUI {
 
-    private static final int SIZE = 54;
-    private static final int CONTENT_SLOTS = 45;
-    private static final int BACK_SLOT = 49;
+    public static final String BACKGROUND = "rarezas";
+    public static final int SIZE = 54;
+    public static final int CONTENT_SLOTS = 45;
+    public static final int BACK_SLOT = 49;
 
     private final RarityManager rarityManager;
     private final LangManager langManager;
@@ -32,7 +32,8 @@ public class RarityPickerGUI extends PaginatedGUI {
     public RarityPickerGUI(Player player, RarityManager rarityManager, LangManager langManager,
             Consumer<String> onSelect, Runnable onBack) {
 
-        super(player, langManager.component("gui.rarity_picker.title"), SIZE, CONTENT_SLOTS);
+        super(player, ItemMenus.title(BACKGROUND, langManager.component("gui.rarity_picker.title")), SIZE,
+                CONTENT_SLOTS);
 
         this.rarityManager = rarityManager;
         this.langManager = langManager;
@@ -52,7 +53,8 @@ public class RarityPickerGUI extends PaginatedGUI {
         Rarity rarity = rarities.get(absoluteIndex);
 
         setItem(contentSlot, new ItemBuilder(Material.NETHER_STAR)
-                .setName(ComponentUtils.parseWithDefault(rarity.displayName(), rarity.color()).decoration(TextDecoration.BOLD, rarity.glow()))
+                .setName(ComponentUtils.parseWithDefault(rarity.displayName(), rarity.color())
+                        .decoration(TextDecoration.BOLD, rarity.glow()))
                 .setLore(langManager.component("gui.rarity_picker.id_lore", "id", rarity.id()),
                         langManager.component(rarity.glow() ? "gui.rarity_picker.glow_yes" : "gui.rarity_picker.glow_no"))
                 .build());
@@ -60,7 +62,7 @@ public class RarityPickerGUI extends PaginatedGUI {
 
     @Override
     protected void renderExtras() {
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(langManager.raw("editor.common.back")));
+        setItem(BACK_SLOT, ItemMenus.button(ItemBuilder.createCancelButton(langManager.raw("editor.common.back"))));
     }
 
     @Override

@@ -97,15 +97,23 @@ public class WarpCommand implements CommandExecutor, TabCompleter {
     /** Desde el menú: crea un warp con el nombre del jugador, para no tener que escribirlo. */
     void createHere(Player player) {
 
-        String base = player.getName().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_]", "");
-        base = base.length() < 2 ? "warp" : base.substring(0, Math.min(base.length(), 14));
-
         try {
-            set(player, warps.get(base).isEmpty() ? base : base + "_2");
+            set(player, freeName(player.getName(), name -> warps.get(name).isPresent()));
         } catch (IOException exception) {
             lang.send(player, "warp.save_failed");
             Bukkit.getLogger().warning("[RPGRoll-Extras] warps.yml: " + exception.getMessage());
         }
+    }
+
+    /** El nombre del jugador o, si ya hay un warp así, con un número detrás. */
+    static String freeName(String player, java.util.function.Predicate<String> taken) {
+        String base = player.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_]", "");
+        base = base.length() < 2 ? "warp" : base.substring(0, Math.min(base.length(), 13));
+        String name = base;
+        for (int i = 2; taken.test(name); i++) {
+            name = base + "_" + i;
+        }
+        return name;
     }
 
     private void set(Player player, String name) throws IOException {

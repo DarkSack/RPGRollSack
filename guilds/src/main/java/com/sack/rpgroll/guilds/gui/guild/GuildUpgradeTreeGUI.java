@@ -22,18 +22,18 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 
 public class GuildUpgradeTreeGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/gremio_mejoras): volver (26) va dibujado. */
     public static final String BACKGROUND = "gremio_mejoras";
 
-    private static final int SIZE = 27;
-    private static final int BACK_SLOT = 26;
+    public static final int SIZE = 27;
+    public static final int BACK_SLOT = 26;
 
     private final Guild guild;
     private final GuildManager guildManager;
     private final Runnable onBack;
 
     public GuildUpgradeTreeGUI(Player player, Guild guild, GuildManager guildManager, Runnable onBack) {
-        super(player, GuildMenus.skin().title(BACKGROUND, lang().component("guild.upgrade.title", "name", guild.name())), SIZE);
+        super(player, GuildMenus.title(BACKGROUND, lang().component("guild.upgrade.title", "name", guild.name())),
+                SIZE);
         this.guild = guild;
         this.guildManager = guildManager;
         this.onBack = onBack;
@@ -72,7 +72,7 @@ public class GuildUpgradeTreeGUI extends InventoryGUI {
             boolean maxed = level >= GuildUpgradeBranch.MAX_LEVEL;
             double cost = branch.upgradeCost(level);
 
-            setItem(i, new ItemBuilder(iconFor(branch))
+            setItem(i, GuildMenus.button(new ItemBuilder(iconFor(branch))
                     .setName(ComponentUtils.parseWithDefault(lang().raw("guild.upgrade.branch_level", "branch", branch.displayName(lang()),
                             "level", level, "max", GuildUpgradeBranch.MAX_LEVEL), NamedTextColor.YELLOW))
                     .setLore(
@@ -80,16 +80,21 @@ public class GuildUpgradeTreeGUI extends InventoryGUI {
                             maxed ? ComponentUtils.parseWithDefault(lang().raw("guild.upgrade.max_level"), NamedTextColor.GREEN)
                                     : ComponentUtils.parseWithDefault(lang().raw("guild.upgrade.cost", "cost", cost), NamedTextColor.GOLD),
                             maxed ? Component.empty() : ComponentUtils.parseWithDefault(lang().raw("guild.upgrade.click_hint"), NamedTextColor.AQUA))
-                    .build());
+                    .build()));
         }
 
-        setItem(BACK_SLOT, GuildMenus.skin().button(ItemBuilder.createCancelButton(lang().raw("common.back"))));
+        setItem(BACK_SLOT, GuildMenus.button(ItemBuilder.createCancelButton(lang().raw("common.back"))));
     }
 
     @Override
     public void handleClick(InventoryClickEvent event) {
 
         event.setCancelled(true);
+
+        if (GuildMenus.leftGuild(player, guild)) {
+            return;
+        }
+
         int slot = event.getSlot();
 
         if (slot == BACK_SLOT) {

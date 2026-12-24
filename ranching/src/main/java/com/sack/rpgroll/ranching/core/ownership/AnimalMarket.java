@@ -257,10 +257,22 @@ public class AnimalMarket {
         }
     }
 
+    /** Un precio escrito a mano. «1,500» no se acepta: se leía 1.5 y el animal salía casi regalado. */
+    public static double parsePrice(String text) {
+        String price = text.trim().replace(',', '.');
+        if (price.matches(".*\\.\\d{3,}")) {
+            throw new NumberFormatException(text);
+        }
+        return Double.parseDouble(price);
+    }
+
     /** El dinero con el formato de la economía de Vault (o el número a secas si no hay). */
     public static String format(double amount) {
-        return VaultEconomy.get().map(economy -> economy.format(amount))
-                .orElse(String.format(Locale.ROOT, "%.2f", amount));
+        // Sin Vault no existe Economy, y la lambda de abajo no se puede ni crear.
+        if (!VaultEconomy.isAvailable()) {
+            return String.format(Locale.ROOT, "%.2f", amount);
+        }
+        return VaultEconomy.get().map(economy -> economy.format(amount)).orElseThrow();
     }
 
 }

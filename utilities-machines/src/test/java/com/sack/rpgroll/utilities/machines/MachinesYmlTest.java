@@ -40,7 +40,10 @@ class MachinesYmlTest {
             Map.entry("RAW_GOLD", "GOLD_INGOT"), Map.entry("RAW_COPPER", "COPPER_INGOT"), Map.entry("IRON_ORE", "IRON_INGOT"),
             Map.entry("GOLD_ORE", "GOLD_INGOT"), Map.entry("COPPER_ORE", "COPPER_INGOT"), Map.entry("COAL_ORE", "COAL"),
             Map.entry("DIAMOND_ORE", "DIAMOND"), Map.entry("COBBLESTONE", "STONE"), Map.entry("COBBLED_DEEPSLATE", "DEEPSLATE"),
-            Map.entry("SAND", "GLASS"));
+            Map.entry("SAND", "GLASS"), Map.entry("CACTUS", "GREEN_DYE"));
+    /** Lo que se corta en el cortapiedras y aquí importa: lo que da o gasta alguna máquina. */
+    private static final List<UtilRecipe> CUTTING = List.of(cut("STONE", "STONE_SLAB", 2), cut("STONE", "STONE_BRICKS", 1),
+            cut("SANDSTONE", "CUT_SANDSTONE", 1), cut("BRICKS", "BRICK_SLAB", 2), cut("COPPER_BLOCK", "CUT_COPPER", 4));
     /** Pepita, lingote y bloque, o gema y bloque: en la mesa vanilla, 9 por 1 en los dos sentidos. */
     private static final List<List<String>> STORAGE = List.of(List.of("IRON_NUGGET", "IRON_INGOT", "IRON_BLOCK"),
             List.of("GOLD_NUGGET", "GOLD_INGOT", "GOLD_BLOCK"), List.of("COPPER_NUGGET", "COPPER_INGOT", "COPPER_BLOCK"),
@@ -69,7 +72,11 @@ class MachinesYmlTest {
     /** Los dispositivos de la base con su receta en blocks/ (los tanques y la bomba nunca estuvieron en recipes.yml). */
     private static final List<String> BASE_DEVICES = List.of("energy_cable_t1", "energy_cable_t2", "energy_cable_t3",
             "gen_coal", "gen_biomass", "solar_panel", "gen_lava", "gen_combustion", "energy_cell", "battery_bank",
-            "accumulator_industrial", "charging_station", "station_tech_basic", "station_industrial", "station_advanced");
+            "accumulator_industrial", "charging_station", "station_tech_basic", "station_industrial", "station_advanced",
+            "station_quantum", "energy_cable_t4", "energy_cable_t5", "accumulator_quantum", "accumulator_stabilized");
+
+    /** Recetas de mesa de la base: recipes.yml y los dispositivos. */
+    private static final int TABLES = 52;
 
     /** Lo que registra la base para esos bloques: un Source por archivo. */
     private static List<Source> baseDeviceSources() {
@@ -122,9 +129,14 @@ class MachinesYmlTest {
         all.addAll(machinesSources);
         return RecipesConfig.load(all, materials::has, outputs::contains, Set.of(),
                 t -> t == 1 ? 0 : EnergyConfig.DEFAULTS.tier(t).capacity(), m -> true,
-                id -> Optional.ofNullable(machines.get(id)), Map.of("smelting", smelting, "compression",
-                        compression.stream().filter(r -> r.id().startsWith("compress_")).toList()), fixed,
+                id -> Optional.ofNullable(machines.get(id)), Map.of("smelting", smelting, "stonecutting", CUTTING,
+                        "compression", compression.stream().filter(r -> r.id().startsWith("compress_")).toList(),
+                        "decompression", compression.stream().filter(r -> r.id().startsWith("decompress_")).toList()), fixed,
                 file("../utilities/src/main/resources/fluids.yml").getConfigurationSection("fluids").getKeys(false)::contains);
+    }
+
+    private static UtilRecipe cut(String in, String out, int amount) {
+        return new UtilRecipe(("cut_" + in + "_" + out).toLowerCase(), "stonecutter", 0, 0, List.of(new Part(in, 1)), new Part(out, amount), 0);
     }
 
     private static List<UtilRecipe> of(List<UtilRecipe> recipes, String station) {
@@ -138,13 +150,16 @@ class MachinesYmlTest {
         return c.recipes().stream().filter(r -> own.contains(r.id())).toList();
     }
 
-    @Test void theFolderHasTheThirteenMachines() {
+    @Test void theFolderHasTheTwentyTwoMachines() {
         assertEquals(Blocks.IDS.stream().sorted().toList(), Blocks.ids());
         // id, tier, entradas, salidas y una ranura por ingrediente: lo que daba MachineCatalog en la 4A
         assertEquals(List.of("furnace_electric 1 3 6 false", "crusher 2 3 6 false", "alloy_smelter 2 3 6 true",
                         "compactor 2 3 6 false", "press_industrial 2 3 6 false",
                         "ore_washer 3 3 6 false", "purifier 3 3 6 false", "distiller 2 1 1 false", "extruder 2 1 6 false",
-                        "liquefier 3 3 1 false", "solidifier 3 1 6 false", "refinery 3 1 1 false", "crystallizer 3 3 6 false"),
+                        "liquefier 3 3 1 false", "solidifier 3 1 6 false", "refinery 3 1 1 false", "crystallizer 3 3 6 false",
+                        "pulverizer 2 3 6 false", "decompactor 2 3 6 false", "cutter 2 3 6 false", "separator 3 3 6 false",
+                        "centrifuge 3 3 6 false", "enricher 3 3 6 false", "assembler 3 6 6 true", "recycler 3 3 6 false",
+                        "molecular_fabricator 5 6 6 true"),
                 Blocks.IDS.stream().map(Blocks::def).map(d -> d.id() + " " + d.tier() + " " + d.inputs() + " " + d.outputs()
                         + " " + d.onePerIngredient()).toList());
         // capacidad de los dos depósitos de entrada y los dos de salida; 0 = no lo tiene
@@ -154,6 +169,11 @@ class MachinesYmlTest {
                 "liquefier", List.of(0L, 0L, 8000L, 8000L), "solidifier", List.of(8000L, 8000L, 0L, 0L),
                 "refinery", List.of(8000L, 0L, 8000L, 0L), "crystallizer", List.of(8000L, 0L, 0L, 0L)),
                 Blocks.WET.stream().collect(java.util.stream.Collectors.toMap(id -> id, MachinesYmlTest::tanks)));
+        Blocks.LATE.forEach(id -> assertEquals(switch (id) {
+            case "centrifuge" -> List.of(8000L, 0L, 8000L, 0L);
+            case "enricher" -> List.of(16000L, 0L, 0L, 0L);
+            default -> List.of(0L, 0L, 0L, 0L);
+        }, tanks(id), id));
         Blocks.IDS.forEach(id -> assertEquals("machine", Blocks.def(id).type(), id));
         Blocks.IDS.forEach(id -> assertTrue(Blocks.def(id).enabled(), id));
     }
@@ -162,14 +182,19 @@ class MachinesYmlTest {
         return Blocks.def(id).tanks().stream().map(com.sack.rpgroll.utilities.api.TankSpec::capacity).toList();
     }
 
+    /** Lo que la 4C-2 añadió a las de la 4A. */
+    private static final Set<String> ADDED = Set.of("furnace_electric/dust_enriched_iron", "furnace_electric/dust_enriched_gold",
+            "furnace_electric/dust_enriched_copper", "compactor/material_dense");
+
     /** Pasar de machines.yml a un archivo por bloque no cambia ninguna receta (copia de la 4A en los recursos de prueba). */
     @Test void sameRecipesAsBefore() {
         RecipesConfig before = load(List.of(new Source("Machines/machines.yml", yaml("/machines-4a.yml"))), List.of());
         RecipesConfig now = load(sources(Blocks.DRY), List.of());
         assertEquals(List.of(), before.problems());
-        assertEquals(46 + 8 + 58, before.recipes().size());
+        assertEquals(TABLES + 8 + 58, before.recipes().size());
         assertEquals(Set.of(), minus(before.recipes(), now.recipes()), "se perdieron");
-        assertEquals(Set.of(), minus(now.recipes(), before.recipes()), "aparecieron");
+        assertEquals(ADDED, minus(now.recipes(), before.recipes()).stream().map(UtilRecipe::id)
+                .collect(java.util.stream.Collectors.toSet()), "aparecieron");
         assertEquals(Set.of(), minus(before.imported(), now.imported()), "importadas perdidas");
         assertEquals(Set.of(), minus(now.imported(), before.imported()), "importadas nuevas");
     }
@@ -192,12 +217,14 @@ class MachinesYmlTest {
     @Test void bundledFileIsValid() {
         RecipesConfig c = load(List.of());
         assertEquals(List.of(), c.problems());
-        assertEquals(8 + 8, tables(c).size());
-        assertEquals(List.of(3, 32, 4, 14, 5, 9, 9, 1, 4, 10, 7, 1, 2), Blocks.IDS.stream().map(id -> of(c.recipes(), id).size()).toList());
-        assertEquals(46 + 8 + 58 + 8 + 43, c.recipes().size());
-        // Las del horno y las 30 de comprimir funcionan sin ocupar el recetario
+        assertEquals(8 + 17, tables(c).size());
+        assertEquals(List.of(6, 32, 4, 15, 5, 9, 9, 1, 4, 10, 7, 1, 2, 47, 14, 3, 3, 3, 3, 7, 11, 3),
+                Blocks.IDS.stream().map(id -> of(c.recipes(), id).size()).toList());
+        // Las del horno, las del cortapiedras y las 30 de comprimir o descomprimir funcionan sin ocupar el recetario
         assertEquals(SMELTING.size(), of(c.imported(), "furnace_electric").size());
+        assertEquals(CUTTING.size(), of(c.imported(), "cutter").size());
         assertEquals(30, of(c.imported(), "compactor").size());
+        assertEquals(30, of(c.imported(), "decompactor").size());
     }
 
     @Test void everyMachineAndUpgradeHasARecipe() {
@@ -248,27 +275,123 @@ class MachinesYmlTest {
         return found.get(0);
     }
 
-    @Test void machinesNeedOnlyTheBase() {
-        List<UtilRecipe> all = new ArrayList<>(load(List.of()).recipes().stream().filter(r -> r.ticks() == 0).toList());
+    /** Todo lo que hacen las mesas y las máquinas se puede fabricar desde cero: hasta los T5 y sin nada que se dé a mano. */
+    @Test void everythingCanBeMadeFromScratch() {
+        List<UtilRecipe> all = new ArrayList<>(load(List.of()).recipes());
         all.add(FirstTableRecipe.recipe());
         all.addAll(compression);
-        Set<String> made = new TreeSet<>();
+        Set<String> made = new TreeSet<>(Set.of("fluid:water", "fluid:lava")); // de la bomba o de un cubo
         boolean progress = true;
         while (progress) {
             progress = false;
             for (UtilRecipe r : all) {
-                if (canMake(r, made)) progress |= made.add(r.output().key());
+                if (!canMake(r, made)) continue;
+                for (Part p : r.shownOutputs()) progress |= made.add(p.key());
             }
         }
-        for (UtilRecipe r : tables(load(List.of()))) assertTrue(made.contains(r.output().key()), r.id());
+        for (UtilRecipe r : all) {
+            for (Part p : r.shownOutputs()) assertTrue(made.contains(p.key()), r.id() + ": " + p.key());
+        }
+        Set<String> wanted = new TreeSet<>(materials.ids());
+        wanted.addAll(BASE_DEVICES);
+        wanted.addAll(Blocks.IDS);
+        wanted.removeAll(made);
+        assertEquals(Set.of(), wanted, "sin forma de fabricarse");
     }
 
     private static boolean canMake(UtilRecipe r, Set<String> made) {
-        boolean station = r.station().equals(UtilRecipe.CRAFTING)
-                || IntStream.rangeClosed(r.tier(), 3).anyMatch(t -> made.contains(TableType.id(t)));
+        boolean station = r.ticks() > 0 ? made.contains(r.station()) : r.station().equals(UtilRecipe.CRAFTING)
+                || IntStream.rangeClosed(r.tier(), 4).anyMatch(t -> made.contains(TableType.id(t)));
         boolean energy = r.energy() == 0 || made.containsAll(List.of("gen_coal", "energy_cable_t1"));
-        return station && energy && r.inputs().stream().allMatch(p -> p.equals(Part.EMPTY)
+        return station && energy && r.shownInputs().stream().allMatch(p -> p.equals(Part.EMPTY)
                 || Material.getMaterial(p.key()) != null || made.contains(p.key()));
+    }
+
+    // ---- cadenas (4C-2) ----
+
+    /** Lo más que sale de cada cosa partiendo de una de {@code start}, por el camino que más da en cada paso. */
+    private static Map<String, Double> most(List<UtilRecipe> recipes, String start) {
+        Map<String, Double> best = new HashMap<>(Map.of(start, 1.0));
+        for (int round = 0; round < 200; round++) {
+            boolean better = false;
+            for (UtilRecipe r : recipes) {
+                Map<String, Double> spend = new HashMap<>();
+                r.inputs().stream().filter(p -> !p.equals(Part.EMPTY)).forEach(p -> spend.merge(p.key(), (double) p.amount(), Double::sum));
+                r.fluidInputs().forEach((f, n) -> spend.merge("fluid:" + f, (double) n, Double::sum));
+                Map<String, Double> give = new HashMap<>();
+                if (!r.output().equals(Part.EMPTY)) give.put(r.output().key(), (double) r.output().amount());
+                r.extras().forEach(e -> give.merge(e.key(), (double) e.amount(), Double::sum));
+                r.fluidOutputs().forEach((f, n) -> give.merge("fluid:" + f, (double) n, Double::sum));
+                for (var in : spend.entrySet()) {
+                    Double have = best.get(in.getKey());
+                    if (have == null) continue;
+                    for (var out : give.entrySet()) {
+                        double got = have / in.getValue() * out.getValue();
+                        if (got > best.getOrDefault(out.getKey(), 0.0) + 1e-9) {
+                            best.put(out.getKey(), got);
+                            better = true;
+                        }
+                    }
+                }
+            }
+            if (!better) return best;
+        }
+        throw new AssertionError("una vuelta con ganancia desde " + start);
+    }
+
+    /** Las de serie y las importadas, más empaquetar y desempaquetar en la mesa vanilla. Sin lo que devuelve la recicladora. */
+    private List<UtilRecipe> wholeChain() {
+        RecipesConfig c = load(List.of());
+        List<UtilRecipe> all = new ArrayList<>(c.recipes().stream().filter(r -> !r.station().equals("recycler")).toList());
+        all.addAll(c.imported());
+        for (List<String> chain : STORAGE) {
+            for (int i = 1; i < chain.size(); i++) {
+                all.add(craft("pack", new Part(chain.get(i - 1), 9), new Part(chain.get(i), 1)));
+                all.add(craft("unpack", new Part(chain.get(i), 1), new Part(chain.get(i - 1), 9)));
+            }
+        }
+        return all;
+    }
+
+    /** max-yield-per-raw mira cada receta; esto, la cadena entera: bruto, enriquecido, lingote, polvo... */
+    @Test void aRawOreNeverGivesMoreThanFourThroughAnyChain() {
+        List<UtilRecipe> all = wholeChain();
+        for (String metal : List.of("IRON", "GOLD", "COPPER")) {
+            Map<String, Double> best = most(all, "RAW_" + metal);
+            String low = metal.toLowerCase();
+            for (String key : List.of(metal + "_INGOT", "dust_" + low, "dust_enriched_" + low)) {
+                assertEquals(4.0, best.get(key), 1e-6, key); // el tope, y se alcanza con la enriquecedora
+            }
+            assertEquals(36.0, best.get(metal + "_NUGGET"), 1e-6, metal);
+        }
+    }
+
+    /**
+     * Fabricar una pieza por el camino más barato y reciclarla vale menos que la pieza, contando a la vez todo lo que
+     * devuelve y la chatarra a lo que da en la pulverizadora.
+     */
+    @Test void recyclingAlwaysLoses() {
+        List<UtilRecipe> all = wholeChain();
+        Map<String, Double> cost = new HashMap<>();
+        for (int round = 0; round < 200; round++) {
+            for (UtilRecipe r : all) {
+                if (r.output().equals(Part.EMPTY)) continue;
+                double spend = 0;
+                for (Part p : r.inputs()) {
+                    if (!p.equals(Part.EMPTY)) spend += p.amount() * cost.getOrDefault(p.key(), Material.getMaterial(p.key()) != null ? 1.0 : 1e9);
+                }
+                if (spend > 0) cost.merge(r.output().key(), spend / r.output().amount(), Math::min);
+            }
+        }
+        cost.put("scrap", cost.get("dust_iron") / 9);
+        List<UtilRecipe> recycler = of(load(List.of()).recipes(), "recycler");
+        assertEquals(11, recycler.size());
+        for (UtilRecipe r : recycler) {
+            double back = r.output().amount() * cost.getOrDefault(r.output().key(), 1.0);
+            for (UtilRecipe.Extra e : r.extras()) back += e.amount() * cost.getOrDefault(e.key(), 1.0);
+            double piece = cost.get(r.inputs().get(0).key());
+            assertTrue(back < 0.8 * piece, r.id() + ": " + back + " de " + piece);
+        }
     }
 
     // ---- fluidos (4B) ----
@@ -279,7 +402,7 @@ class MachinesYmlTest {
 
     /** Cuántos minerales brutos suelta de media (sin fortuna) un bloque de mineral, como los cuenta la trituradora. */
     private static int raws(String input) {
-        return input.equals("COPPER_ORE") || input.equals("DEEPSLATE_COPPER_ORE") ? 3 : 1;
+        return input.endsWith("_BLOCK") ? 9 : input.equals("COPPER_ORE") || input.equals("DEEPSLATE_COPPER_ORE") ? 3 : 1;
     }
 
     @Test void washerAveragesTwoAndAHalf() {

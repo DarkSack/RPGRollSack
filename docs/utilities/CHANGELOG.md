@@ -5,6 +5,38 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 
 ## Sin publicar
 
+### Fase 4C-2 (sin publicar): nueve máquinas y la cadena hasta T5
+
+- Nueve máquinas nuevas en Machines, con modelo parado y en marcha y menú dibujado: pulverizadora, descompactadora y cortadora
+  (T2); separadora, centrifugadora, enriquecedora, ensambladora y recicladora (T3), y fabricadora molecular (T5). Cada una es un
+  archivo de `blocks/`. Sus recetas están en `BALANCE.md`.
+- Todo lo de T4 y T5 se puede fabricar: los 14 materiales, los cables IV y V y el acumulador cuántico en la mesa cuántica, y el
+  acumulador estabilizado en la fabricadora molecular.
+- `import: stonecutting` y `import: decompression` para las máquinas. Cuando con lo mismo salen varias cosas, el reloj del menú
+  elige: clic izquierdo, la siguiente; clic derecho, la anterior (antes solo iba hacia delante).
+- `recycle:` en el archivo de una máquina: devuelve parte de lo que cuesta cada pieza de su lista.
+- Nota de actualización: nada colocado cambia y los nueve archivos nuevos se copian solos. Los archivos ya instalados no se
+  tocan: para tener las recetas T4 hay que renovar `recipes.yml`, y para el resto de la cadena `compactor.yml` y
+  `furnace_electric.yml` de Machines y `energy_cable_t4.yml`, `energy_cable_t5.yml` y `accumulator_quantum.yml` de la base
+  (bórralos y reinicia; se pierden los cambios propios). Los que están en `blocks/` vuelven solo si además se quita su línea
+  de `blocks/.copied`.
+
+### Fase 4C-1 (sin publicar): niveles T4 y T5
+
+- Dos niveles más de energía: T4 (10 000 000 RE de búfer, 10 000 RE/t, 16 000 mB/t de fluidos) y T5 (100 000 000 RE,
+  50 000 RE/t, 64 000 mB/t). Bloques, materiales, energía y máquinas aceptan los niveles 1 a 5; las recetas de mesa, 1 a 4
+  (no hay mesa T5). Las cifras de T1 a T3 no cambian.
+- Cinco dispositivos nuevos: cables de energía IV y V, acumulador cuántico (T4), acumulador estabilizado (T5) y mesa
+  cuántica (T4). La mesa cuántica se fabrica en la mesa avanzada y hace las recetas T4 (100 000 RE por defecto, `energy.4`
+  en `recipes.yml`). La receta de los otros cuatro llegó en la 4C-2.
+- 14 materiales nuevos de T3 a T5 (silicio, grafito, polvos enriquecidos, material de alta densidad, procesador cuántico,
+  material trascendental…), con nombre en español, inglés y portugués y arte propio. Sus recetas llegaron en la 4C-2.
+- Permisos nuevos `rpgutilities.tier.4` y `rpgutilities.tier.5` (por defecto, todos).
+- Nota de actualización: nada colocado cambia. Los cinco archivos nuevos se copian solos a `blocks/`. `materials.yml` y
+  `recipes.yml` solo se copian si faltan: un servidor que ya los tenía no ve los materiales nuevos ni `energy.4` hasta
+  que los renueve a mano (bórralos y reinicia; se pierden los cambios propios). `energy.yml` no hace falta tocarlo: sin
+  `tiers.4` y `tiers.5` usa los valores de serie.
+
 ### Arreglos (sin publicar)
 
 - El menú de un dispositivo de energía se titula solo con su nombre: «Dispositivo: Generador de carbón» no cabía en la

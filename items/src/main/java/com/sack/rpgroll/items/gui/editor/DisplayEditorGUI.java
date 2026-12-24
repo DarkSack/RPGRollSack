@@ -1,5 +1,8 @@
 package com.sack.rpgroll.items.gui.editor;
 
+import com.sack.rpgroll.items.gui.ChatFormats;
+import com.sack.rpgroll.items.gui.ItemMenus;
+import com.sack.rpgroll.items.gui.MenuPrompts;
 import com.sack.rpgroll.util.ComponentUtils;
 
 import com.sack.rpgroll.common.lang.LangManager;
@@ -27,34 +30,36 @@ import java.util.List;
  */
 public class DisplayEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 54;
-    private static final int PREVIEW_SLOT = 4;
+    public static final String BACKGROUND = "apariencia";
+    public static final int SIZE = 54;
+    public static final int PREVIEW_SLOT = 4;
 
-    private static final int MATERIAL_SLOT = 10;
-    private static final int RENAME_SLOT = 11;
-    private static final int LORE_SLOT = 12;
-    private static final int CMD_SLOT = 13;
-    private static final int RARITY_SLOT = 14;
-    private static final int GLOW_SLOT = 15;
-    private static final int UNBREAKABLE_SLOT = 16;
+    public static final int MATERIAL_SLOT = 10;
+    public static final int RENAME_SLOT = 11;
+    public static final int LORE_SLOT = 12;
+    public static final int CMD_SLOT = 13;
+    public static final int RARITY_SLOT = 14;
+    public static final int GLOW_SLOT = 15;
+    public static final int UNBREAKABLE_SLOT = 16;
 
-    private static final int MATERIAL_EXTRAS_SLOT = 22;
+    public static final int MATERIAL_EXTRAS_SLOT = 22;
 
-    private static final int FLAGS_LABEL_SLOT = 27;
-    private static final int FLAGS_START_SLOT = 28;
+    public static final int FLAGS_LABEL_SLOT = 27;
+    public static final int FLAGS_START_SLOT = 28;
     private static final String[] TOGGLEABLE_FLAGS = {
             "HIDE_ENCHANTS", "HIDE_ATTRIBUTES", "HIDE_UNBREAKABLE", "HIDE_DYE",
-            "HIDE_ARMOR_TRIM", "HIDE_POTION_EFFECTS", "HIDE_ADDITIONAL_TOOLTIP", "HIDE_DESTROYS"
+            "HIDE_ARMOR_TRIM", "HIDE_STORED_ENCHANTS", "HIDE_ADDITIONAL_TOOLTIP", "HIDE_DESTROYS"
     };
 
-    private static final int BACK_SLOT = 49;
+    public static final int BACK_SLOT = 49;
 
     private final EditorSession session;
     private final LangManager lang;
     private final Runnable onBack;
 
     public DisplayEditorGUI(Player player, EditorSession session, Runnable onBack) {
-        super(player, session.chatPromptManager.lang().component("editor.display.title", "id", session.original.id()), SIZE);
+        super(player, ItemMenus.title(BACKGROUND, session.chatPromptManager.lang().component("editor.display.title",
+                "id", session.original.id())), SIZE);
         this.session = session;
         this.lang = session.chatPromptManager.lang();
         this.onBack = onBack;
@@ -66,17 +71,17 @@ public class DisplayEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, ItemMenus.filler());
         }
 
         // Fila de "extras de material" (18-26) y fila de control (36-53, salvo
         // Volver) usan un vidrio distinto al filler gris de contenido — marca a
         // simple vista qué es una sección propia y qué es navegación.
         for (int slot = 18; slot <= 26; slot++) {
-            setItem(slot, sectionGlass());
+            setItem(slot, ItemMenus.pane(Material.ORANGE_STAINED_GLASS_PANE, Component.text(" ")));
         }
         for (int slot = 36; slot < SIZE; slot++) {
-            setItem(slot, controlGlass());
+            setItem(slot, ItemMenus.control());
         }
 
         setItem(PREVIEW_SLOT, session.preview());
@@ -86,65 +91,66 @@ public class DisplayEditorGUI extends InventoryGUI {
                 .setLore(lang.component("editor.display.click_to_choose"))
                 .build());
 
-        setItem(RENAME_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(RENAME_SLOT, ItemMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(lang.component("editor.display.rename"))
                 .setLore(lang.component("editor.display.current", "value", session.displayName))
-                .build());
+                .build()));
 
-        setItem(LORE_SLOT, new ItemBuilder(Material.WRITABLE_BOOK)
+        setItem(LORE_SLOT, ItemMenus.button(new ItemBuilder(Material.WRITABLE_BOOK)
                 .setName(lang.component("editor.display.edit_lore"))
                 .setLore(loreSummary())
-                .build());
+                .build()));
 
-        setItem(CMD_SLOT, new ItemBuilder(Material.PAPER)
+        setItem(CMD_SLOT, ItemMenus.button(new ItemBuilder(Material.PAPER)
                 .setName(lang.component("editor.display.cmd_label"))
                 .setLore(ComponentUtils.parseWithDefault(session.customModelData == null ? lang.raw("editor.display.cmd_undefined")
                         : String.valueOf(session.customModelData), NamedTextColor.GRAY),
                         lang.component("editor.display.cmd_hint"))
-                .build());
+                .build()));
 
-        setItem(RARITY_SLOT, new ItemBuilder(Material.NETHER_STAR)
+        setItem(RARITY_SLOT, ItemMenus.button(new ItemBuilder(Material.NETHER_STAR)
                 .setName(lang.component("editor.display.rarity_label", "rarity", session.rarityId))
                 .setLore(lang.component("editor.display.click_to_choose"))
-                .build());
+                .build()));
 
-        setItem(GLOW_SLOT, new ItemBuilder(glowMaterial())
+        setItem(GLOW_SLOT, ItemMenus.button(new ItemBuilder(glowMaterial())
                 .setName(lang.component("editor.display.glow_label", "value", glowLabel()))
                 .setLore(lang.component("editor.display.glow_hint"))
-                .build());
+                .build()));
 
-        setItem(UNBREAKABLE_SLOT, new ItemBuilder(session.unbreakable ? Material.NETHERITE_INGOT : Material.IRON_INGOT)
+        setItem(UNBREAKABLE_SLOT, ItemMenus.button(new ItemBuilder(session.unbreakable
+                ? Material.NETHERITE_INGOT : Material.IRON_INGOT)
                 .setName(lang.component("editor.display.unbreakable_label",
-                        "value", session.unbreakable ? "SI" : "NO"))
-                .build());
+                        "value", session.unbreakable ? lang.raw("editor.common.yes") : lang.raw("editor.common.no")))
+                .build()));
 
         boolean hasExtras = ItemMaterialTraits.hasAnyMaterialExtras(session.material);
 
-        setItem(MATERIAL_EXTRAS_SLOT, new ItemBuilder(hasExtras ? Material.CHEST : Material.BARRIER)
+        setItem(MATERIAL_EXTRAS_SLOT, ItemMenus.button(new ItemBuilder(hasExtras ? Material.CHEST : Material.BARRIER)
                 .setName(lang.component("editor.display.material_extras")
                         .color(hasExtras ? NamedTextColor.YELLOW : NamedTextColor.GRAY))
                 .setLore(hasExtras
                         ? lang.component("editor.display.material_extras_desc")
                         : lang.component("editor.display.material_extras_unsupported",
                                 "material", session.material.name()))
-                .build());
+                .build()));
 
-        setItem(FLAGS_LABEL_SLOT, new ItemBuilder(Material.LIGHT_GRAY_STAINED_GLASS_PANE)
+        setItem(FLAGS_LABEL_SLOT, ItemMenus.button(new ItemBuilder(Material.LIGHT_GRAY_STAINED_GLASS_PANE)
                 .setName(lang.component("editor.display.flags_label"))
                 .setLore(lang.component("editor.display.flags_desc"))
-                .build());
+                .build()));
 
         for (int i = 0; i < TOGGLEABLE_FLAGS.length; i++) {
 
             String flag = TOGGLEABLE_FLAGS[i];
             boolean active = session.flags.contains(flag);
 
-            setItem(FLAGS_START_SLOT + i, new ItemBuilder(active ? Material.LIME_DYE : Material.GRAY_DYE)
+            setItem(FLAGS_START_SLOT + i, ItemMenus.lamp(new ItemBuilder(active ? Material.LIME_DYE : Material.GRAY_DYE)
                     .setName(Component.text(flag, active ? NamedTextColor.GREEN : NamedTextColor.GRAY))
-                    .build());
+                    .build(), active));
         }
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("editor.common.back")));
+        setItem(BACK_SLOT, ItemMenus.button(ItemBuilder.createCancelButton(lang.raw("editor.common.back"))));
     }
 
     private List<Component> loreSummary() {
@@ -160,6 +166,7 @@ public class DisplayEditorGUI extends InventoryGUI {
         }
 
         lore.add(lang.component("editor.display.lore_click_replace"));
+        lore.add(lang.component("editor.common.clear_hint"));
 
         return lore;
     }
@@ -175,7 +182,7 @@ public class DisplayEditorGUI extends InventoryGUI {
         if (session.glowOverride == null) {
             return lang.raw("editor.display.glow_inherit");
         }
-        return session.glowOverride ? "SI" : "NO";
+        return session.glowOverride ? lang.raw("editor.common.yes") : lang.raw("editor.common.no");
     }
 
     @Override
@@ -186,7 +193,7 @@ public class DisplayEditorGUI extends InventoryGUI {
         switch (event.getSlot()) {
             case MATERIAL_SLOT -> openMaterialPicker();
             case RENAME_SLOT -> promptRename();
-            case LORE_SLOT -> promptLore();
+            case LORE_SLOT -> promptLore(event);
             case CMD_SLOT -> handleCustomModelData(event);
             case RARITY_SLOT -> openRarityPicker();
             case GLOW_SLOT -> cycleGlow();
@@ -219,19 +226,15 @@ public class DisplayEditorGUI extends InventoryGUI {
     private void openMaterialPicker() {
         new MaterialPickerGUI(player, session.chatPromptManager, material -> {
             session.material = material;
-            reopen();
-        }, this::reopen).open();
+            open();
+        }, this::open).open();
     }
 
     private void openRarityPicker() {
         new RarityPickerGUI(player, session.rarityManager, lang, rarityId -> {
             session.rarityId = rarityId;
-            reopen();
-        }, this::reopen).open();
-    }
-
-    private void reopen() {
-        new DisplayEditorGUI(player, session, onBack).open();
+            open();
+        }, this::open).open();
     }
 
     private void promptRename() {
@@ -241,30 +244,20 @@ public class DisplayEditorGUI extends InventoryGUI {
         });
     }
 
-    private void promptLore() {
-        session.chatPromptManager.prompt(player, lang.raw("editor.display.prompt_lore"), value -> {
-            session.lore = new ArrayList<>(List.of(value.split("\\|")));
+    private void promptLore(InventoryClickEvent event) {
+        MenuPrompts.askOrClear(event, session.chatPromptManager, "editor.display.prompt_lore", value -> {
+            session.lore = value.isEmpty() ? new ArrayList<>() : new ArrayList<>(List.of(value.split("\\|")));
             build();
         });
     }
 
     private void handleCustomModelData(InventoryClickEvent event) {
-
-        if (event.isShiftClick()) {
-            session.customModelData = null;
-            build();
-            return;
-        }
-
-        session.chatPromptManager.prompt(player, lang.raw("editor.display.prompt_cmd"), value -> {
-            try {
-                session.customModelData = Integer.parseInt(value.trim());
-            } catch (NumberFormatException e) {
-                lang.send(player, "editor.common.invalid_number");
-                return;
-            }
-            build();
-        });
+        MenuPrompts.askOrClear(event, session.chatPromptManager, "editor.display.prompt_cmd",
+                value -> ChatFormats.read(player, lang, value, line -> line.isEmpty() ? null : ChatFormats.whole(line),
+                        data -> {
+                            session.customModelData = data;
+                            build();
+                        }));
     }
 
     private void cycleGlow() {
@@ -287,19 +280,7 @@ public class DisplayEditorGUI extends InventoryGUI {
             return;
         }
 
-        new MaterialExtrasEditorGUI(player, session, this::reopen).open();
-    }
-
-    private org.bukkit.inventory.ItemStack sectionGlass() {
-        return new ItemBuilder(Material.ORANGE_STAINED_GLASS_PANE)
-                .setName(Component.text(" ", NamedTextColor.GRAY))
-                .build();
-    }
-
-    private org.bukkit.inventory.ItemStack controlGlass() {
-        return new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE)
-                .setName(Component.text(" ", NamedTextColor.GRAY))
-                .build();
+        new MaterialExtrasEditorGUI(player, session, this::open).open();
     }
 
 }

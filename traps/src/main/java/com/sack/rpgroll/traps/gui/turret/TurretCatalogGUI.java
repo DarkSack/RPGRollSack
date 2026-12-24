@@ -6,6 +6,7 @@ import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.traps.ammo.AmmoDefinition;
 import com.sack.rpgroll.traps.ammo.AmmoItem;
 import com.sack.rpgroll.traps.ammo.AmmoManager;
+import com.sack.rpgroll.traps.gui.TrapMenus;
 import com.sack.rpgroll.traps.turret.CameraView;
 import com.sack.rpgroll.traps.turret.TurretDefinition;
 import com.sack.rpgroll.traps.turret.TurretItem;
@@ -20,6 +21,7 @@ import org.bukkit.plugin.Plugin;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * Catálogo para conseguir torretas y munición con un clic.
@@ -35,20 +37,21 @@ import java.util.List;
  */
 public class TurretCatalogGUI extends InventoryGUI {
 
-    private static final int SIZE = 54;
+    public static final String BACKGROUND = "torretas_catalogo";
+    public static final int SIZE = 54;
 
     /** Las torretas ocupan las tres primeras filas. */
     private static final int TURRET_SLOTS = 27;
 
     /** Fila separadora con el rótulo de la sección de munición. */
     private static final int DIVIDER_ROW_START = 27;
-    private static final int DIVIDER_LABEL_SLOT = 31;
+    public static final int DIVIDER_LABEL_SLOT = 31;
 
     /** La munición va en la fila siguiente. */
     private static final int AMMO_ROW_START = 36;
     private static final int AMMO_SLOTS = 9;
 
-    private static final int CLOSE_SLOT = 49;
+    public static final int CLOSE_SLOT = 49;
 
     private final Plugin plugin;
     private final LangManager lang;
@@ -58,7 +61,7 @@ public class TurretCatalogGUI extends InventoryGUI {
     public TurretCatalogGUI(Player player, Plugin plugin, TurretManager turretManager, AmmoManager ammoManager,
             LangManager lang) {
 
-        super(player, lang.component("gui.turret_catalog.title"), SIZE);
+        super(player, TrapMenus.title(BACKGROUND, lang.component("gui.turret_catalog.title")), SIZE);
 
         this.plugin = plugin;
         this.lang = lang;
@@ -72,14 +75,14 @@ public class TurretCatalogGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, TrapMenus.filler());
         }
 
         buildTurrets();
         buildDivider();
         buildAmmo();
 
-        setItem(CLOSE_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.close")));
+        setItem(CLOSE_SLOT, TrapMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.close"))));
     }
 
     private void buildTurrets() {
@@ -123,13 +126,14 @@ public class TurretCatalogGUI extends InventoryGUI {
     private void buildDivider() {
 
         for (int slot = DIVIDER_ROW_START; slot < DIVIDER_ROW_START + 9; slot++) {
-            setItem(slot, new ItemBuilder(Material.GRAY_STAINED_GLASS_PANE).setName(Component.empty()).build());
+            setItem(slot, TrapMenus.filler(
+                    new ItemBuilder(Material.GRAY_STAINED_GLASS_PANE).setName(Component.empty()).build()));
         }
 
-        setItem(DIVIDER_LABEL_SLOT, new ItemBuilder(Material.TIPPED_ARROW)
+        setItem(DIVIDER_LABEL_SLOT, TrapMenus.button(new ItemBuilder(Material.TIPPED_ARROW)
                 .setName(lang.component("gui.turret_catalog.ammo_section"))
                 .setLore(com.sack.rpgroll.traps.item.LoreLines.components(lang.raw("gui.turret_catalog.ammo_section_lore")).toArray(new Component[0]))
-                .build());
+                .build()));
     }
 
     private void buildAmmo() {
@@ -179,7 +183,7 @@ public class TurretCatalogGUI extends InventoryGUI {
 
         if (slot < turrets.size() && slot < TURRET_SLOTS) {
             TurretDefinition turret = turrets.get(slot);
-            player.getInventory().addItem(TurretItem.create(plugin, turret, lang, 1));
+            give(TurretItem.create(plugin, turret, lang, 1));
             lang.send(player, "gui.turret_catalog.received", "name", turret.displayName());
             return;
         }
@@ -188,7 +192,7 @@ public class TurretCatalogGUI extends InventoryGUI {
 
         if (ammoIndex >= 0 && ammoIndex < ammo.size() && ammoIndex < AMMO_SLOTS) {
             AmmoDefinition definition = ammo.get(ammoIndex);
-            player.getInventory().addItem(AmmoItem.create(plugin, definition, lang, 1));
+            give(AmmoItem.create(plugin, definition, lang, 1));
             lang.send(player, "gui.turret_catalog.received", "name", definition.displayName());
             return;
         }
@@ -196,6 +200,12 @@ public class TurretCatalogGUI extends InventoryGUI {
         if (slot == CLOSE_SLOT) {
             close();
         }
+    }
+
+    /** Lo que no cabe cae a sus pies: antes se perdía. */
+    private void give(ItemStack item) {
+        player.getInventory().addItem(item).values()
+                .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
     }
 
 }

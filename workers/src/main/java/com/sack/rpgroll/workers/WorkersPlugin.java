@@ -1,5 +1,6 @@
 package com.sack.rpgroll.workers;
 
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 
@@ -32,6 +33,8 @@ import com.sack.rpgroll.workers.core.skin.WorkerBodyService;
 import com.sack.rpgroll.workers.core.skin.WorkerSkins;
 import com.sack.rpgroll.workers.core.worker.WorkerManager;
 import com.sack.rpgroll.gui.ChatPromptManager;
+import com.sack.rpgroll.workers.gui.MenuPrompts;
+import com.sack.rpgroll.workers.gui.WorkerMenus;
 import com.sack.rpgroll.workers.listener.WarehouseDesignatorListener;
 import com.sack.rpgroll.workers.listener.WorkerBodyListener;
 import com.sack.rpgroll.workers.listener.WorkerDeathListener;
@@ -59,6 +62,7 @@ public class WorkersPlugin extends JavaPlugin {
     private WarehouseManager warehouseManager;
     private LangManager langManager;
     private WorkerBodyService bodyService;
+    private boolean menusServed; // SackResourcePack tiene los fondos del jar
 
     @Override
     public void onEnable() {
@@ -67,14 +71,20 @@ public class WorkersPlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-
+        if (!LibVersion.atLeast(this, "1.1.16")) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         saveDefaultConfig();
 
         langManager = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         langManager.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.workers.gui.WorkerMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        menusServed = ModuleAssetSync.registerEmbeddedPack(this);
+        if (menusServed) {
+            getLogger().info("✔ Menús registrados en SackResourcePack (aplica con /srp publish).");
+        }
+        registerMenus();
 
         new DirectoryCreator(this).create(DIRECTORIES);
         new ResourceCopier(this).copyDirectories(DIRECTORIES);
@@ -103,7 +113,7 @@ public class WorkersPlugin extends JavaPlugin {
         WorkersAPI.init(professionManager, skillManager, scheduleManager, workerEventManager, workerManager,
                 warehouseManager, behaviorRegistry);
 
-        ChatPromptManager chatPromptManager = new ChatPromptManager(this, langManager);
+        ChatPromptManager chatPromptManager = new MenuPrompts(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
         getServer().getPluginManager().registerEvents(new WarehouseDesignatorListener(warehouseManager, langManager), this);
         getServer().getPluginManager().registerEvents(new WorkerDeathListener(workerManager), this);
@@ -165,11 +175,15 @@ public class WorkersPlugin extends JavaPlugin {
         workerEventManager.initialize();
     }
 
+    /** Los fondos según {@code menus.pack}; /workersadmin reload los vuelve a leer. */
+    private void registerMenus() {
+        WorkerMenus.register(getConfig().getString("menus.pack"), menusServed);
+    }
+
     private void reloadContent() {
         reloadConfig();
         langManager.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.workers.gui.WorkerMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        registerMenus();
         professionManager.reload();
         skillManager.reload();
         scheduleManager.reload();

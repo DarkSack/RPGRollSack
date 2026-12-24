@@ -47,6 +47,8 @@ gui:
     plusminus_05: "&7Clic: +0.5 · Clic derecho: -0.5"
     plusminus_01: "&7Clic: +0.1 · Clic derecho: -0.1"
     plusminus_8: "&7Clic: +8 · Clic derecho: -8"
+    clear_hint: "&7Clic derecho: vaciar"
+    invalid_value: "&cNo válido: {value}"
     empty_comma_hint: "&7Vacío = cualquiera. Escribe la lista separada por comas."
     empty_any: "&7Vacío = cualquiera."
     none_fem: "(ninguna)"
@@ -126,10 +128,9 @@ gui:
     prompt_weathers: "Escribe: SUNNY,RAIN,STORM,SNOW"
     prompt_times: "Escribe: DAY,NIGHT,DAWN,DUSK,NOON,MIDNIGHT"
     prompt_bait_tags: "Escribe los tags de carnada separados por comas:"
-    prompt_required_bait: "Escribe el id de la carnada requerida (o 'ninguna'):"
-    unknown_bait: "&cNo existe esa carnada."
-    prompt_catch_effect: "Escribe el id del efecto de RPGRoll-FX (o 'ninguno'):"
-    prompt_catch_status_effect: "Escribe el id del efecto de RPGRoll-Effects (o 'ninguno'):"
+    prompt_required_bait: "Escribe el id de la carnada requerida:"
+    prompt_catch_effect: "Escribe el id del efecto de RPGRoll-FX:"
+    prompt_catch_status_effect: "Escribe el id del efecto de RPGRoll-Effects:"
 
   rod:
     browser_title: "&eCañas de Pescar"

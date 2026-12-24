@@ -4,6 +4,9 @@ import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.gui.ChatPromptManager;
+import com.sack.rpgroll.traps.gui.ChatFormats;
+import com.sack.rpgroll.traps.gui.TrapMenus;
+import com.sack.rpgroll.traps.item.ItemModels;
 import com.sack.rpgroll.traps.turret.TurretDefinition;
 import com.sack.rpgroll.traps.turret.TurretManager;
 
@@ -15,53 +18,54 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.List;
-import java.util.Locale;
 
 public class TurretBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    public static final String BACKGROUND = "torretas";
+    public static final int SIZE = 45;
+    public static final int NEW_SLOT = 40;
+    public static final int BACK_SLOT = 44;
 
     private final TurretManager turretManager;
     private final ChatPromptManager chatPromptManager;
     private final LangManager lang;
-    private List<TurretDefinition> turrets;
+    private List<TurretDefinition> turrets = List.of();
 
     public TurretBrowserGUI(Player player, TurretManager turretManager, ChatPromptManager chatPromptManager) {
-        super(player, chatPromptManager.lang().component("gui.turret.browser.title"), SIZE);
+        super(player, TrapMenus.title(BACKGROUND, chatPromptManager.lang()
+                .component("gui.turret.browser.title")), SIZE);
         this.turretManager = turretManager;
         this.chatPromptManager = chatPromptManager;
         this.lang = chatPromptManager.lang();
-        this.turrets = List.copyOf(turretManager.getAll());
     }
 
     @Override
     public void build() {
+        turrets = List.copyOf(turretManager.getAll()); // al volver del editor o de crear una, ya cambió
 
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, TrapMenus.filler());
         }
 
         for (int i = 0; i < turrets.size() && i < 36; i++) {
 
             TurretDefinition turret = turrets.get(i);
 
-            setItem(i, new ItemBuilder(turret.model())
+            setItem(i, ItemModels.apply(new ItemBuilder(turret.model())
                     .setName(com.sack.rpgroll.util.ComponentUtils.parse(turret.displayName()).colorIfAbsent(NamedTextColor.YELLOW))
                     .setLore(Component.text(turret.id(), NamedTextColor.DARK_GRAY),
                             lang.component("gui.turret.browser.radius", "value", turret.radius()),
                             lang.component("gui.browser.click_to_edit"))
-                    .build());
+                    .build(), "turret", turret.id()));
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, TrapMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.browser.create_new"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.close")));
+        setItem(BACK_SLOT, TrapMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.close"))));
     }
 
     @Override
@@ -71,7 +75,7 @@ public class TurretBrowserGUI extends InventoryGUI {
         int slot = event.getSlot();
 
         if (slot < turrets.size() && slot < 36) {
-            new TurretEditorGUI(player, turrets.get(slot), turretManager, chatPromptManager, this::reopen).open();
+            new TurretEditorGUI(player, turrets.get(slot), turretManager, chatPromptManager, this::open).open();
             return;
         }
 
@@ -86,28 +90,15 @@ public class TurretBrowserGUI extends InventoryGUI {
     }
 
     private void promptNew() {
-        chatPromptManager.promptKey(player, "gui.browser.prompt_new_id", value -> {
-
-            String id = value.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
-
-            if (turretManager.exists(id)) {
-                lang.send(player, "gui.browser.id_exists");
-                reopen();
-                return;
-            }
-
-            TurretDefinition turret = new TurretDefinition(id, id, "", 12.0, true, true, 20, List.of(), null, null,
-                    null,
-                null, 0, -1);
-
-            turretManager.save(turret);
-            reopen();
-        });
-    }
-
-    private void reopen() {
-        this.turrets = List.copyOf(turretManager.getAll());
-        open();
+        chatPromptManager.promptKey(player, "gui.browser.prompt_new_id", value ->
+                ChatFormats.read(player, lang, value, ChatFormats::id, id -> {
+                    if (turretManager.exists(id)) {
+                        lang.send(player, "gui.browser.id_exists");
+                        return;
+                    }
+                    turretManager.save(new TurretDefinition(id, id, "", 12.0, true, true, 20, List.of(), null, null,
+                            null, null, 0, -1));
+                }));
     }
 
 }

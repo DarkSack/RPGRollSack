@@ -1,8 +1,10 @@
 package com.sack.rpgroll.extras.menu;
 
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.common.menu.MenuAction;
 import com.sack.rpgroll.common.menu.MenuActionExecutor;
 import com.sack.rpgroll.common.menu.MenuGUI;
+import com.sack.rpgroll.extras.ExtrasMenus;
 import com.sack.rpgroll.util.ComponentUtils;
 
 import org.bukkit.NamespacedKey;
@@ -29,7 +31,15 @@ public class ServerMenu {
     public ServerMenu(JavaPlugin plugin, ExtrasMenuManager menus, LangManager lang) {
         this.menus = menus;
         this.lang = lang;
-        this.executor = new MenuActionExecutor(plugin, menus::get);
+        this.executor = new MenuActionExecutor(plugin, menus::get) {
+            @Override
+            public void executeOne(Player player, MenuAction action) {
+                // OPEN_GUI pasa por aquí para que el otro menú también lleve su fondo.
+                if (action.type() != MenuAction.ActionType.OPEN_GUI || !open(player, action.value().trim())) {
+                    super.executeOne(player, action);
+                }
+            }
+        };
         this.key = new NamespacedKey(plugin, "server_menu_item");
     }
 
@@ -50,7 +60,7 @@ public class ServerMenu {
             return false;
         }
 
-        new MenuGUI(player, menu.get(), executor).open();
+        new MenuGUI(player, ExtrasMenus.withBackground(player, menu.get()), executor).open();
         return true;
     }
 

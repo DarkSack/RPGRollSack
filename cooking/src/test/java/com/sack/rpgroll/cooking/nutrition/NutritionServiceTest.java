@@ -13,9 +13,11 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.verify;
 
 class NutritionServiceTest {
 
@@ -201,6 +203,47 @@ class NutritionServiceTest {
         assertEquals(40, d.service.view(d.player).hydration());
         d.eat("mc:potion");
         assertEquals(40, d.extras.thirst, "la botella de agua ya la suma Extras");
+    }
+
+    /** Con la sed de Extras apagada, la hidratación es la nuestra y la stamina sigue siendo suya. */
+    @Test
+    void staminaWithoutThirst() {
+        d.extras = new Diner.Extras();
+        d.extras.on = false;
+        d.extras.refresh();
+        d.rejoin();
+        d.eat("lemonade");
+        assertEquals(20, d.extras.stamina);
+        assertEquals(10, d.extras.thirst);
+        assertEquals(60, d.profile().bars.get(Nutrient.HYDRATION), 1e-9);
+        assertTrue(d.service.view(d.player).ownHydration());
+    }
+
+    @Test
+    void thirstSwitchedOn() {
+        d.extras = new Diner.Extras();
+        d.extras.on = false;
+        d.extras.refresh();
+        d.rejoin();
+        d.eat("lemonade");
+        d.extras.on = true;
+        assertTrue(d.service.view(d.player).ownHydration(), "hasta recargar, nada cambia");
+        d.service.reload();
+        assertFalse(d.service.view(d.player).ownHydration());
+        d.eat("lemonade");
+        assertEquals(40, d.extras.thirst);
+        d.service.spend(d.player, 40);
+        d.extras.on = false;
+        d.service.reload();
+        assertEquals(60, d.service.view(d.player).hydration(), 1e-9, "su barra sigue donde la dejó");
+    }
+
+    /** Los avisos y la colección cuentan lo mismo: solo platos que siguen existiendo. */
+    @Test
+    void countsLikeTheMenu() {
+        d.profile().tried.add("plato_borrado");
+        d.eat("cake");
+        verify(d.lang).component("nutrition.first", "dish", "Pastel", "count", 1L);
     }
 
     @Test

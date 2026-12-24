@@ -21,10 +21,11 @@ import java.util.function.Consumer;
 /** Editor reusable de {@code List<IngredientSpec>} — mismo patrón que {@link RecipeConditionsEditorGUI}. */
 public class IngredientListEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int LIST_SLOTS = 36;
-    private static final int ADD_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String BACKGROUND = "ingredientes";
+    static final int SIZE = 45;
+    static final int LIST_SLOTS = 36;
+    static final int ADD_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final ChatPromptManager chatPromptManager;
     private final Consumer<List<IngredientSpec>> onSave;
@@ -33,7 +34,8 @@ public class IngredientListEditorGUI extends InventoryGUI {
 
     public IngredientListEditorGUI(Player player, String title, List<IngredientSpec> initial,
             ChatPromptManager chatPromptManager, Consumer<List<IngredientSpec>> onSave, Runnable onBack) {
-        super(player, ComponentUtils.parseWithDefault(title, NamedTextColor.GOLD), SIZE);
+        super(player, CraftingMenus.title(BACKGROUND, ComponentUtils.parseWithDefault(title, NamedTextColor.GOLD)),
+                SIZE);
         this.ingredients = new ArrayList<>(initial);
         this.chatPromptManager = chatPromptManager;
         this.onSave = onSave;
@@ -52,7 +54,7 @@ public class IngredientListEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, CraftingMenus.filler());
         }
 
         for (int i = 0; i < ingredients.size() && i < LIST_SLOTS; i++) {
@@ -65,16 +67,17 @@ public class IngredientListEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, CraftingMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.ingredient_list.add"), NamedTextColor.GREEN))
                 .setLore(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.ingredient_list.add_lore_1"), NamedTextColor.GRAY),
                         ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.ingredient_list.add_lore_2"), NamedTextColor.DARK_GRAY),
                         ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.ingredient_list.add_lore_3"), NamedTextColor.DARK_GRAY),
                         ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.ingredient_list.add_lore_4"), NamedTextColor.DARK_GRAY),
                         ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.ingredient_list.add_lore_5"), NamedTextColor.DARK_GRAY))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(chatPromptManager.lang().raw("gui.common.back")));
+        setItem(BACK_SLOT,
+                CraftingMenus.button(ItemBuilder.createCancelButton(chatPromptManager.lang().raw("gui.common.back"))));
     }
 
     @Override
@@ -103,16 +106,8 @@ public class IngredientListEditorGUI extends InventoryGUI {
     }
 
     private void promptAdd() {
-        chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.ingredient_list.prompt_add"), raw -> {
-
-            IngredientSpec spec;
-            try {
-                spec = IngredientSpecFormat.parse(raw, chatPromptManager.lang());
-            } catch (IllegalArgumentException e) {
-                player.sendMessage(Component.text(e.getMessage(), NamedTextColor.RED));
-                return;
-            }
-
+        MenuPrompts.ask(chatPromptManager, player, "gui.ingredient_list.prompt_add", IngredientSpecFormat::parse,
+                spec -> {
             List<IngredientSpec> updated = new ArrayList<>(ingredients);
             updated.add(spec);
             replace(updated);

@@ -333,4 +333,49 @@ class BlockRegistryTest {
         defs.forEach(d -> assertEquals(Set.of("es", "en", "pt_BR"), d.names().keySet(), d.id()));
         defs.forEach(d -> assertTrue(d.yaml().isConfigurationSection("craft"), d.id()));
     }
+
+    /** Una batería, un cable o una mesa de nivel 4 o 5 sin model se ven como los de serie de su nivel. */
+    @Test void genericLookOfTiers4And5() throws IOException {
+        write("m", "bat4.yml", "type: battery\ntier: 4\n");
+        write("m", "bat5.yml", "type: battery\ntier: 5\n");
+        write("m", "cab4.yml", "type: cable\ntier: 4\n");
+        write("m", "cab5.yml", "type: cable\ntier: 5\n");
+        write("m", "station_quantum.yml", "type: table\ntier: 4\n");
+        registry.register(machines, folder("m"), empty, null);
+        assertEquals("rpgroll_utilities:accumulator_quantum", registry.look("bat4").orElseThrow().model());
+        assertEquals("rpgroll_utilities:accumulator_stabilized", registry.look("bat5").orElseThrow().model());
+        assertEquals("rpgroll_utilities:energy_cable_t4", registry.look("cab4").orElseThrow().model());
+        assertEquals("rpgroll_utilities:energy_cable_t5", registry.look("cab5").orElseThrow().model());
+        assertEquals(new BlockLook("rpgroll_utilities:station_quantum", "rpgroll_utilities:station_quantum_on", "table"),
+                registry.look("station_quantum").orElseThrow());
+    }
+
+    /**
+     * La mesa cuántica es obligatoria como las otras tres. En un servidor de antes de la 4C no está en .copied: se copia
+     * del jar como cualquier archivo nuevo. Si ya se entregó y falta, está rota o apagada, se usa la del jar con aviso.
+     */
+    @Test void missingQuantumTableComesFromTheJar() throws Exception {
+        assertEquals(4, BlockFile.TABLES.get("station_quantum"));
+        String stock = Files.readString(Path.of("src/main/resources/blocks/station_quantum.yml")).replace("\r\n", "\n");
+        assertTrue(stock.contains("enabled: true\n"));
+        JarResources jar = new JarResources(JarResourcesTest.jar(jars, Map.of("blocks/station_quantum.yml", stock)));
+        Problem required = new Problem("RPGRoll-Utilities/blocks/station_quantum.yml", "station_quantum", "required");
+
+        write("viejo", ".copied", "station_industrial\n");
+        BlockRegistry old = new BlockRegistry(log, tier -> 100_000L);
+        assertEquals(List.of("station_quantum"), ids(old.register(plugin("RPGRoll-Utilities"), folder("viejo"), jar, null,
+                Set.of("station_quantum"))));
+        assertTrue(folder("viejo").toPath().resolve("station_quantum.yml").toFile().isFile());
+        assertFalse(old.problems().contains(required), old.problems().toString());
+
+        for (String c : List.of("falta", "apagado")) {
+            BlockRegistry r = new BlockRegistry(log, tier -> 100_000L);
+            write(c, ".copied", "station_quantum\n");
+            if (c.equals("apagado")) write(c, "station_quantum.yml", stock.replace("enabled: true\n", "enabled: false\n"));
+            List<BlockDef> defs = r.register(plugin("RPGRoll-Utilities"), folder(c), jar, null, Set.of("station_quantum"));
+            assertEquals(List.of("station_quantum"), ids(defs), c);
+            assertEquals(4, defs.get(0).tier(), c);
+            assertTrue(r.problems().contains(required), c + ": " + r.problems());
+        }
+    }
 }

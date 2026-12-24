@@ -33,4 +33,30 @@ class CompanyServiceTest {
         verify(banks).delete(treasury.id());
         verify(companies).delete(company.id());
     }
+
+    /** Un empleado se ponía el sueldo que quería desde el menú y vaciaba la tesorería al pagar. */
+    @Test
+    void onlyManagersHireAndFireAndNobodyTouchesTheOwner() {
+        CompanyService service = new CompanyService(mock(CompanyManager.class), mock(BankManager.class),
+                mock(WalletService.class), mock(TransactionLedger.class));
+        UUID owner = UUID.randomUUID();
+        UUID manager = UUID.randomUUID();
+        UUID employee = UUID.randomUUID();
+        Company company = new Company(UUID.randomUUID(), "Company", owner, UUID.randomUUID());
+        company.members().put(manager, CompanyRole.MANAGER);
+
+        assertTrue(service.hire(owner, company, employee, 10));
+        assertFalse(service.hire(employee, company, employee, 1_000_000));
+        assertFalse(service.fire(employee, company, manager));
+        assertEquals(10, company.wages().get(employee));
+
+        assertFalse(service.hire(manager, company, owner, 5));
+        assertFalse(service.fire(manager, company, owner));
+        assertEquals(CompanyRole.OWNER, company.members().get(owner));
+
+        assertTrue(service.hire(owner, company, manager, 50));
+        assertEquals(CompanyRole.MANAGER, company.members().get(manager));
+        assertTrue(service.fire(manager, company, employee));
+        assertFalse(company.isMember(employee));
+    }
 }

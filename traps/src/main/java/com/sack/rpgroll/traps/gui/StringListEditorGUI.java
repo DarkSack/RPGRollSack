@@ -26,10 +26,11 @@ import java.util.function.Consumer;
  */
 public class StringListEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
+    static final String BACKGROUND = "trampa_lista";
+    static final int SIZE = 45;
     private static final int LIST_SLOTS = 36;
-    private static final int ADD_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final int ADD_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final ChatPromptManager chatPromptManager;
     private final String promptKey;
@@ -39,7 +40,7 @@ public class StringListEditorGUI extends InventoryGUI {
 
     public StringListEditorGUI(Player player, String title, List<String> initial, ChatPromptManager chatPromptManager,
             String promptKey, Consumer<List<String>> onSave, Runnable onBack) {
-        super(player, ComponentUtils.parseWithDefault(title, NamedTextColor.GOLD), SIZE);
+        super(player, TrapMenus.title(BACKGROUND, ComponentUtils.parseWithDefault(title, NamedTextColor.GOLD)), SIZE);
         this.values = new ArrayList<>(initial);
         this.chatPromptManager = chatPromptManager;
         this.promptKey = promptKey;
@@ -57,7 +58,7 @@ public class StringListEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, TrapMenus.filler());
         }
 
         for (int i = 0; i < values.size() && i < LIST_SLOTS; i++) {
@@ -67,11 +68,11 @@ public class StringListEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, TrapMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang().component("gui.stringlist.add"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang().raw("gui.common.back")));
+        setItem(BACK_SLOT, TrapMenus.button(ItemBuilder.createCancelButton(lang().raw("gui.common.back"))));
     }
 
     @Override

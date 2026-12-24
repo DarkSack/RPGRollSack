@@ -10,8 +10,10 @@ import com.sack.rpgroll.ranching.core.ownership.AnimalMarket;
 import com.sack.rpgroll.ranching.core.ownership.OwnershipService;
 import com.sack.rpgroll.ranching.core.ownership.OwnershipSettings;
 import com.sack.rpgroll.ranching.core.species.Species;
+import com.sack.rpgroll.util.ComponentUtils;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -35,14 +37,14 @@ public class AnimalMarketGUI extends InventoryGUI {
         PLAYERS, SERVER, SELL
     }
 
-    private static final int SIZE = 54;
-    private static final int PER_PAGE = 45;
-    private static final int PREV = 45;
-    private static final int TAB_PLAYERS = 47;
-    private static final int TAB_SERVER = 48;
-    private static final int TAB_SELL = 49;
-    private static final int MY_ANIMALS = 51;
-    private static final int NEXT = 53;
+    static final int SIZE = 54;
+    static final int PER_PAGE = 45;
+    static final int PREV = 45;
+    static final int TAB_PLAYERS = 47;
+    static final int TAB_SERVER = 48;
+    static final int TAB_SELL = 49;
+    static final int MY_ANIMALS = 51;
+    static final int NEXT = 53;
 
     private final OwnershipService ownership;
     private final ChatPromptManager prompts;
@@ -52,7 +54,9 @@ public class AnimalMarketGUI extends InventoryGUI {
     private List<Runnable> actions = List.of();
 
     public AnimalMarketGUI(Player player, OwnershipService ownership, ChatPromptManager prompts) {
-        super(player, RanchMenus.skin().title(BACKGROUND, ownership.lang().component("gui.market.title")), SIZE);
+        super(player, RanchMenus.title(BACKGROUND,
+                ComponentUtils.parseWithDefault(ownership.lang().raw("gui.market.title"),
+                NamedTextColor.GOLD)), SIZE);
         this.ownership = ownership;
         this.prompts = prompts;
         this.lang = ownership.lang();
@@ -115,22 +119,29 @@ public class AnimalMarketGUI extends InventoryGUI {
         }
 
         if (page > 0) {
-            setItem(PREV, new ItemBuilder(Material.ARROW).setName(lang.component("gui.common.prev_page")).build());
+            setItem(PREV,
+                    RanchMenus.drawn(new ItemBuilder(Material.ARROW)
+                            .setName(lang.component("gui.common.prev_page")).build(), "previous"));
         }
         if (page < pages - 1) {
-            setItem(NEXT, new ItemBuilder(Material.ARROW).setName(lang.component("gui.common.next_page")).build());
+            setItem(NEXT,
+                    RanchMenus.drawn(new ItemBuilder(Material.ARROW)
+                            .setName(lang.component("gui.common.next_page")).build(), "next"));
         }
 
         setItem(TAB_PLAYERS, tabIcon(Tab.PLAYERS, Material.PLAYER_HEAD, "gui.market.tab_players"));
         setItem(TAB_SERVER, tabIcon(Tab.SERVER, Material.CHEST, "gui.market.tab_server"));
         setItem(TAB_SELL, tabIcon(Tab.SELL, Material.GOLD_INGOT, "gui.market.tab_sell"));
-        setItem(MY_ANIMALS, new ItemBuilder(Material.LEAD).setName(lang.component("gui.market.my_animals")).build());
+        setItem(MY_ANIMALS, RanchMenus.button(new ItemBuilder(Material.LEAD)
+                .setName(lang.component("gui.market.my_animals")).build()));
     }
 
     private ItemStack tabIcon(Tab which, Material material, String key) {
-        Component name = lang.component(key);
-        return new ItemBuilder(tab == which ? Material.LIME_STAINED_GLASS_PANE : material)
-                .setName(tab == which ? lang.component("gui.market.tab_selected", "tab", lang.raw(key)) : name).build();
+        if (tab == which) {
+            return RanchMenus.drawn(new ItemBuilder(Material.LIME_STAINED_GLASS_PANE)
+                    .setName(lang.component("gui.market.tab_selected", "tab", lang.raw(key))).build(), "elegida");
+        }
+        return RanchMenus.button(new ItemBuilder(material).setName(lang.component(key)).build());
     }
 
     private Material iconOf(String speciesId) {

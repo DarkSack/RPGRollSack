@@ -29,7 +29,7 @@ public record MaterialsConfig(Map<String, Integer> tiers, List<Material> bases, 
         if (section != null) {
             for (String id : section.getKeys(false)) {
                 Object raw = section.get(id);
-                if (ID.matcher(id).matches() && raw instanceof Integer t && t >= 1 && t <= 3 && !taken.test(id)) {
+                if (ID.matcher(id).matches() && raw instanceof Integer t && t >= 1 && t <= 5 && !taken.test(id)) {
                     tiers.put(id, t);
                 } else {
                     problems.add("materials." + id);

@@ -1,5 +1,6 @@
 package com.sack.rpgroll.ranching;
 
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 
@@ -59,6 +60,7 @@ public class RanchingPlugin extends JavaPlugin {
     private MedicineManager medicineManager;
     private AnimalManager animalManager;
     private LangManager langManager;
+    private boolean packServed; // SackResourcePack tiene el pack del jar
     private com.sack.rpgroll.ranching.core.ownership.PenManager penManager;
     private com.sack.rpgroll.ranching.core.ownership.AnimalRecall animalRecall;
     private com.sack.rpgroll.ranching.core.ownership.AnimalMarket animalMarket;
@@ -79,14 +81,15 @@ public class RanchingPlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-
+        if (!LibVersion.atLeast(this, "1.1.16")) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         saveDefaultConfig();
 
         langManager = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         langManager.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.ranching.gui.RanchMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
 
         new DirectoryCreator(this).create(DIRECTORIES);
         new ResourceCopier(this).copyDirectories(DIRECTORIES);
@@ -96,7 +99,8 @@ public class RanchingPlugin extends JavaPlugin {
         // Pack de Bedrock y proyectos de Blockbench de los modelos de fábrica, para el dueño.
         new DirectoryCreator(this).create(MODEL_DIRECTORIES);
         new ResourceCopier(this).copyDirectories(MODEL_DIRECTORIES);
-        registerPack();
+        packServed = registerPack();
+        registerMenus();
 
         ItemModels.loadProducts(getConfig().getConfigurationSection("product-models"));
         ProductPrices.load(getConfig().getConfigurationSection("product-prices"),
@@ -119,7 +123,7 @@ public class RanchingPlugin extends JavaPlugin {
         RanchingAPI.init(speciesManager, breedManager, geneManager, feedManager, diseaseManager, vaccineManager,
                 medicineManager, animalManager, geneticsEngine, pedigreeService, breedingEngine);
 
-        ChatPromptManager chatPromptManager = new ChatPromptManager(this, langManager);
+        ChatPromptManager chatPromptManager = new com.sack.rpgroll.ranching.gui.MenuPrompts(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
 
         getServer().getPluginManager().registerEvents(new AnimalCareListener(animalManager, speciesManager,
@@ -221,8 +225,7 @@ public class RanchingPlugin extends JavaPlugin {
     private void reloadContent() {
         reloadConfig();
         langManager.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.ranching.gui.RanchMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        registerMenus();
         ItemModels.loadProducts(getConfig().getConfigurationSection("product-models"));
         ProductPrices.load(getConfig().getConfigurationSection("product-prices"),
                 getConfig().getConfigurationSection("product-quality-multipliers"));
@@ -300,22 +303,21 @@ public class RanchingPlugin extends JavaPlugin {
     }
 
     /**
-     * El pack de Java de los modelos de fábrica viaja dentro del jar ({@code resourcepack/}) y se
+     * El pack de Java de los modelos de fábrica y los menús viaja dentro del jar ({@code resourcepack/}) y se
      * registra en SackResourcePack si está. Sin él, el dueño lo sirve por su cuenta.
      */
-    private void registerPack() {
+    private boolean registerPack() {
 
-        if (!getServer().getPluginManager().isPluginEnabled("SackResourcePack")
-                || !getConfig().getBoolean("resource-pack.register-in-sackresourcepack", true)) {
-            return;
+        if (!getConfig().getBoolean("resource-pack.register-in-sackresourcepack", true)
+                || !ModuleAssetSync.registerEmbeddedPack(this)) {
+            return false;
         }
-        try {
-            if (com.sack.rpgroll.sackresourcepack.api.AssetsAPI.isReady()
-                    && com.sack.rpgroll.sackresourcepack.api.AssetsAPI.assets().registerPlugin(this)) {
-                getLogger().info("✔ Modelos registrados en SackResourcePack (aplica con /srp publish).");
-            }
-        } catch (LinkageError e) {
-            getLogger().warning("✘ No se pudo registrar el pack en SackResourcePack: " + e.getMessage());
-        }
+        getLogger().info("✔ Modelos y menús registrados en SackResourcePack (aplica con /srp publish).");
+        return true;
+    }
+
+    /** Los fondos según {@code menus.pack} de config.yml. */
+    private void registerMenus() {
+        com.sack.rpgroll.ranching.gui.RanchMenus.register(getConfig().getString("menus.pack"), packServed);
     }
 }

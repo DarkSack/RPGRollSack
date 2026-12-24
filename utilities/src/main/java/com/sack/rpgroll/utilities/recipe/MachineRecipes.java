@@ -19,6 +19,7 @@ public final class MachineRecipes {
     private final Map<String, Set<String>> fluids = new HashMap<>();
     private final Map<String, Set<String>> ingredients = new HashMap<>();
     private final Map<String, UtilRecipe> byId = new HashMap<>();
+    private final Map<String, Map<Set<String>, List<UtilRecipe>>> variants = new HashMap<>();
 
     /** Las de mesa ({@code ticks} 0) se ignoran. */
     public MachineRecipes(List<UtilRecipe> all) {
@@ -31,6 +32,8 @@ public final class MachineRecipes {
             Set<String> keys = ingredients.computeIfAbsent(r.station(), k -> new HashSet<>());
             for (Part p : r.inputs()) keys.add(p.key());
             byId.put(r.id(), r);
+            variants.computeIfAbsent(r.station(), k -> new HashMap<>())
+                    .computeIfAbsent(RecipesConfig.keys(r), k -> new ArrayList<>()).add(r);
         }
         // Estable: entre iguales manda el orden de carga
         byMachine.values().forEach(l -> l.sort(Comparator.comparingInt(r -> -r.inputs().size())));
@@ -54,6 +57,16 @@ public final class MachineRecipes {
     /** Todas las claves que gasta alguna receta de la máquina. */
     public Set<String> ingredients(String machine) {
         return Collections.unmodifiableSet(ingredients.getOrDefault(machine, Set.of()));
+    }
+
+    /** Las de su máquina que gastan las mismas cosas, con ella incluida y en el orden de carga: hay que elegir entre ellas. */
+    public List<UtilRecipe> variants(UtilRecipe r) {
+        return Collections.unmodifiableList(variants.getOrDefault(r.station(), Map.of()).getOrDefault(RecipesConfig.keys(r), List.of()));
+    }
+
+    /** Si la máquina recicla esa pieza ({@code recycle:} de su archivo). */
+    public boolean recycled(String machine, String key) {
+        return byId.containsKey(RecipesConfig.recycleId(machine, key));
     }
 
     public Optional<UtilRecipe> byId(String id) {

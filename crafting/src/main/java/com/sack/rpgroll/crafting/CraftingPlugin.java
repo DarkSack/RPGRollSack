@@ -1,5 +1,9 @@
 package com.sack.rpgroll.crafting;
 
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
+import com.sack.rpgroll.crafting.gui.CraftingMenus;
+import com.sack.rpgroll.crafting.gui.MenuPrompts;
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 
@@ -83,6 +87,7 @@ public class CraftingPlugin extends JavaPlugin {
     private StationProcessingEngine stationProcessingEngine;
     private VanillaRecipeBridge vanillaRecipeBridge;
     private LangManager langManager;
+    private boolean packServed; // SackResourcePack tiene el pack del jar
 
     @Override
     public void onEnable() {
@@ -91,15 +96,18 @@ public class CraftingPlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-
+        if (!LibVersion.atLeast(this, "1.1.16")) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         saveDefaultConfig();
 
         // LangManager - Mensajes por idioma (lang/es.yml, en.yml, pt_BR.yml)
         langManager = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         langManager.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.crafting.gui.CraftingMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        packServed = ModuleAssetSync.registerEmbeddedPack(this);
+        registerMenus();
 
         new DirectoryCreator(this).create(DIRECTORIES);
         new ResourceCopier(this).copyDirectories(DIRECTORIES);
@@ -189,8 +197,7 @@ public class CraftingPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(
                 new CrafterAutomationEngine(this, vanillaRecipeManager), this);
 
-        ChatPromptManager chatPromptManager = new ChatPromptManager(this, langManager,
-                "chat_prompt.footer", "chat_prompt.cancel_keyword", "chat_prompt.cancelled");
+        ChatPromptManager chatPromptManager = new MenuPrompts(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
 
         registerCommands(chatPromptManager, stationUpgradeService, experimentationService);
@@ -236,11 +243,15 @@ public class CraftingPlugin extends JavaPlugin {
                 "Comandos de jugador de RPGRoll-Crafting", "rpgrollcrafting.use", craftingExecutor);
     }
 
+    /** Los fondos según {@code menus.pack} de config.yml. */
+    private void registerMenus() {
+        CraftingMenus.register(getConfig().getString("menus.pack"), packServed);
+    }
+
     private void reloadContent() {
         reloadConfig();
         langManager.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.crafting.gui.CraftingMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        registerMenus();
         stationManager.reload();
         recipeManager.reload();
         fuelManager.reload();

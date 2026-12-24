@@ -8,6 +8,8 @@ common:
   "no": "não"
   previous_page: "&e« Anterior"
   next_page: "&ePróxima »"
+  clear_hint: "&7Clique direito: esvaziar"
+  invalid_value: "&cNão é válido: {value}"
 
 prompt:
   footer: "&7Digite no chat, ou '{keyword}' para cancelar."
@@ -213,6 +215,7 @@ guild:
       customization: "Personalização"
       disband_leave: "Sair / Dissolver guilda"
     disband_is_leader: "&cVocê é o líder — transfira a liderança ou expulse o resto antes de dissolver, ou use /guilda dissolver para forçar."
+    confirm: "&7Shift + clique para confirmar"
   members:
     title: "Membros: {name}"
     lore:
@@ -278,6 +281,7 @@ guild:
     radius_out_of_range: "&cO raio deve estar entre {min} e {max}."
     world_not_allowed: "&cNeste mundo não é possível reivindicar territórios."
     overlaps: "&cEsse território se sobrepõe a um já reivindicado."
+    name_taken: "&cO território precisa de um nome que a guilda ainda não use."
     claimed: "&a✔ Território '{name}' reivindicado."
     protected: "&cEste território é protegido por uma guilda."
     no_pvp: "&cVocê não pode atacar jogadores neste território."
@@ -319,7 +323,7 @@ guild:
     no_permission_add: "&cVocê não tem permissão para agendar eventos."
     prompt_new_event: "&eDigite: nome;tipo;minutos-a-partir-de-agora;descrição (ex. Torneio;torneio;60;Torneio semanal)"
     invalid_format: "&cFormato inválido."
-    minutes_not_a_number: "&cOs minutos devem ser um número."
+    minutes_not_a_number: "&cOs minutos devem ser um número entre 1 e 527040 (um ano)."
     event_reminder: "&6📅 Evento da guilda: &e{name} &7— {description}"
   achievements:
     title: "Conquistas: {name}"

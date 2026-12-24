@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "1.1.13"
+version = "1.1.15"
 
 base.archivesName.set("RPGRoll-Workers")
 
@@ -32,4 +32,8 @@ dependencies {
         exclude(group = "org.bukkit", module = "bukkit")
     }
     testImplementation("com.github.MilkBowl:VaultAPI:1.7.1") { isTransitive = false }
+    // El mockito 5.15.2 de rpgroll.plugin-conventions no puede simular interfaces de Bukkit en el JDK 25
+    // (ver dungeons/build.gradle.kts).
+    testImplementation("org.mockito:mockito-core:5.23.0")
+    testImplementation("org.mockito:mockito-junit-jupiter:5.23.0")
 }

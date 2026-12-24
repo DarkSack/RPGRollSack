@@ -8,7 +8,6 @@ import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.magic.core.MagicSchool;
 import com.sack.rpgroll.magic.core.SchoolManager;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
@@ -21,28 +20,34 @@ import java.util.Map;
 
 public class SchoolBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String BACKGROUND = "escuelas";
+    static final int SIZE = 45;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final SchoolManager schoolManager;
     private final ChatPromptManager chatPromptManager;
-    private List<MagicSchool> schools;
+    private final Runnable onBack;
+    private List<MagicSchool> schools = List.of();
 
-    public SchoolBrowserGUI(Player player, SchoolManager schoolManager, ChatPromptManager chatPromptManager) {
-        super(player, chatPromptManager.lang().component("gui.school_browser.title"), SIZE);
+    public SchoolBrowserGUI(Player player, SchoolManager schoolManager, ChatPromptManager chatPromptManager,
+            Runnable onBack) {
+        super(player, MagicMenus.title(BACKGROUND, chatPromptManager.lang().component("gui.school_browser.title")),
+                SIZE);
         this.schoolManager = schoolManager;
         this.chatPromptManager = chatPromptManager;
-        this.schools = List.copyOf(schoolManager.getAll());
+        this.onBack = onBack;
     }
 
     @Override
     public void build() {
 
+        schools = List.copyOf(schoolManager.getAll()); // al volver del editor o de crear, ya cambió
+
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, MagicMenus.filler());
         }
 
         LangManager lang = chatPromptManager.lang();
@@ -59,11 +64,11 @@ public class SchoolBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, MagicMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.school_browser.new"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, MagicMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override
@@ -73,7 +78,7 @@ public class SchoolBrowserGUI extends InventoryGUI {
         int slot = event.getSlot();
 
         if (slot < schools.size() && slot < 36) {
-            new SchoolEditorGUI(player, schools.get(slot), schoolManager, chatPromptManager, this::reopen).open();
+            new SchoolEditorGUI(player, schools.get(slot), schoolManager, chatPromptManager, this::open).open();
             return;
         }
 
@@ -83,30 +88,21 @@ public class SchoolBrowserGUI extends InventoryGUI {
         }
 
         if (slot == BACK_SLOT) {
-            close();
+            onBack.run();
         }
     }
 
     private void promptNew() {
-        chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.school_browser.prompt_new_id"), value -> {
+        chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.school_browser.prompt_new_id"), value ->
+                ChatFormats.read(player, chatPromptManager.lang(), value, ChatFormats::id, id -> {
+                    if (schoolManager.exists(id)) {
+                        chatPromptManager.lang().send(player, "gui.school_browser.already_exists");
+                        return;
+                    }
 
-            String id = value.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
-
-            if (schoolManager.exists(id)) {
-                chatPromptManager.lang().send(player, "gui.school_browser.already_exists");
-                reopen();
-                return;
-            }
-
-            MagicSchool school = new MagicSchool(id, id, "WHITE", "BOOK", "", null, null, Map.of(), Map.of());
-            schoolManager.save(school);
-            reopen();
-        });
-    }
-
-    private void reopen() {
-        this.schools = List.copyOf(schoolManager.getAll());
-        open();
+                    MagicSchool school = new MagicSchool(id, id, "WHITE", "BOOK", "", null, null, Map.of(), Map.of());
+                    schoolManager.save(school);
+                }));
     }
 
     static Material parseMaterial(String raw) {

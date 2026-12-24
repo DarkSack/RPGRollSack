@@ -78,9 +78,10 @@ gui:
     delete: "Excluir {noun}"
     id_lore: "id: {id}"
     prompt_ingredient: "Digite: TIPO VALOR QUANTIDADE [QUALIDADE-MINIMA]"
-    ingredient_format_hint: "Formato: TIPO VALOR QUANTIDADE [QUALIDADE-MINIMA]"
-    ingredient_invalid_type: "Tipo inválido: {type}"
-    ingredient_invalid_amount: "Quantidade inválida: {value}"
+    not_valid: "&cNão é válido: {value}"
+    clear_hint: "&8Clique direito: esvaziar"
+    prev_page: "&7Página anterior"
+    next_page: "&7Próxima página"
 
   hub:
     title: "Crafting Studio"
@@ -136,7 +137,7 @@ gui:
     station_lore: "estação: {station}"
     create_new: "Criar nova receita"
     prompt_new_id: "Digite o id da nova receita:"
-    prompt_new_station_id: "Digite o id da estação onde é processada:"
+    need_station_first: "Crie primeiro uma estação."
     field_station: "Estação: {value}"
     field_processing_time: "Tempo (ticks): {value}"
     time_ticks_hint: "Clique: +20 · Clique direito: -20"
@@ -193,7 +194,6 @@ gui:
     value_none: "(nenhum)"
     min_value_lore: "min-value: {value}"
     prompt_add: "Digite: TIPO [valor] [min-value]"
-    invalid_type: "Tipo inválido: {type}"
 
   vanilla_recipe:
     browser_title: "Receitas vanilla registradas"
@@ -205,6 +205,8 @@ gui:
     already_exists: "Já existe uma receita vanilla com esse id."
     field_type: "Tipo: {value}"
     click_cycle_hint: "Clique para alternar"
+    registered: "&aNo jogo"
+    not_registered: "&cFora do jogo: revise a forma, a chave, os ingredientes ou a base"
     field_shape: "Shape: {value}"
     shape_only_hint: "Somente CRAFTING_TABLE_SHAPED"
     shape_retype_hint: "Clique para reescrever (linhas separadas por vírgula)"
@@ -221,7 +223,7 @@ gui:
     experience_hint: "Clique: +0.5 · Clique direito: -0.5"
     conditions_crafting_only_hint: "Só se aplicam na mesa de trabalho"
     delete: "Excluir receita"
-    prompt_shape: "Digite as linhas separadas por vírgula (ex. III,IWI, I ):"
+    prompt_shape: "Digite as linhas separadas por vírgula, com _ em cada espaço vazio (ex. III,IWI,_I_):"
     prompt_key: "Digite letra=MATERIAL separados por vírgula (ex. I=IRON_INGOT,W=OAK_PLANKS):"
     prompt_ingredients: "Digite os materiais separados por vírgula:"
     prompt_template: "Digite o Material do modelo:"
@@ -330,7 +332,7 @@ gui:
     delete: "Excluir comércio"
     prompt_cost1_value: "Digite o material ou id de item do custo 1:"
     prompt_cost2_value: "Digite o material ou id de item do custo 2:"
-    prompt_economy_currency: "Digite o id da moeda (vazio = usar a base):"
+    prompt_economy_currency: "Digite o id da moeda (ou 'base'):"
 
   recipe_book:
     title: "Livro de Receitas"

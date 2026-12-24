@@ -77,8 +77,24 @@ archivo.
 | Refinadora | T3 | 100 t | 4 000 | 40 | 500 mB de crudo → 500 mB de combustible |
 | Cristalizadora | T3 | 200–400 t | 4 000–20 000 | 20–50 | 4 de arena → cuarzo; polvo de diamante y 4 de piedra luminosa → cristal energético |
 
+**Máquinas de la 4C-2.** La ensambladora y la fabricadora molecular tienen seis entradas, cada ingrediente en la suya. Tiempo y
+coste son los de serie de cada máquina; las recetas con otros los llevan en su archivo.
+
+| Máquina | Nivel | Tiempo | RE por operación | RE/t | Qué hace |
+|---|---|---:|---:|---:|---|
+| Pulverizadora | T2 | 60 t | 1 200 | 20 | Flores → el doble de tinte, lana → 3 hilos, vidrio y piedras → arena, caña → 2 azúcares, 9 de chatarra → polvo de hierro |
+| Descompactadora | T2 | 40 t | 400 | 10 | Bloque → 9, lingote → 9 pepitas y los comprimidos al revés |
+| Cortadora | T2 | 10–120 t | 100–4 000 | 10–34 | Todo lo del cortapiedras; lingote → 2 varillas, placa → 10 tornillos, silicio → 2 obleas |
+| Separadora | T3 | 120 t | 6 000 | 50 | 4 de arena → silicio y, a veces, cuarzo o pepita de oro; 2 de grava → pedernal y, a veces, pepita de hierro |
+| Centrifugadora | T3 | 160 t | 8 000 | 50 | 4 polvos de carbón → grafito; 1 000 mB de lava → polvo de obsidiana; 1 000 mB de crudo → 500 mB de combustible y grafito |
+| Enriquecedora | T3 | 240 t | 16 000 | 67 | Mineral bruto + 2 000 mB de agua destilada → 3 polvos enriquecidos y un 50 % de un cuarto |
+| Ensambladora | T3 | 100–600 t | 3 000–200 000 | 30–334 | Circuitos y procesadores: el doble que la mesa, y los cuánticos |
+| Recicladora | T3 | 100 t | 2 000 | 20 | Pieza → la mitad de lo que cuesta, hacia abajo, y 1 de chatarra |
+| Fabricadora molecular | T5 | 400–1 200 t | 1 000 000–5 000 000 | 2 500–4 167 | Cristal estabilizado, material trascendental y acumulador estabilizado |
+
 Los tanques guardan 16 000, 64 000 y 256 000 mB (T1 a T3). La bomba T2 gasta 200 RE por fuente y quita una por segundo como
-mucho. Por cada cara de salida pasan hasta 250, 1 000 y 4 000 mB en cada empuje, según el nivel (`fluid-transfer`).
+mucho. Por cada cara de salida pasan hasta 250, 1 000 y 4 000 mB en cada empuje, según el nivel (`fluid-transfer`). Desde
+la 4C-1, T4 y T5 pasan 16 000 y 64 000 mB.
 
 El búfer y la transferencia son los de su nivel en `energy.yml`. Una receta no puede gastar por tick más de 1/20 del
 búfer de su máquina. Desde la 4B-1, `blocks.energy-multiplier` y `blocks.time-multiplier` del `config.yml` de Machines
@@ -121,7 +137,8 @@ eficiencia por debajo del 25 % del consumo base.
 | Horno vanilla | 1 lingote | — |
 | Trituradora | 2 polvos → 2 lingotes | T2 |
 | Lavadora | 2,5 de media (2 o 3 polvos) | T3 |
-| Purificadora, con agua destilada | 3 | T3 (hasta que exista la T4) |
+| Purificadora, con agua destilada | 3 | T3 |
+| Enriquecedora, con el doble de agua destilada | 3,5 de media (3 o 4 polvos) | T3 |
 
 Fortuna y procesamiento no se multiplican entre sí más allá de un tope (`max-yield-per-raw` en `recipes.yml`, 4 por
 defecto). Cuenta lo máximo que puede salir, con las salidas de suerte incluidas. Se mide por mineral bruto; un bloque de mineral
@@ -131,11 +148,16 @@ de cobre cuenta como los 3 brutos que suelta, y por eso da el triple que uno de 
 hierro y dos de carbón dan un acero. Sirven para llegar a T3 solo con la base. Rendir más que el horno vanilla queda para
 las máquinas de Machines (tabla de arriba), que además lo automatizan.
 
-- 46 recetas: 22 en la mesa T1, 17 en la T2 (una más desde la 4B-2: el generador de combustión) y 7 en la T3. Una mesa hace también las recetas de las inferiores, y el
+- 52 recetas: 22 en la mesa T1, 17 en la T2 (una más desde la 4B-2: el generador de combustión) y 8 en la T3 (una más
+  desde la 4C-1: la mesa cuántica). En la mesa cuántica (T4),
+  desde la 4C-2, cinco: núcleo avanzado, componente dimensional, cables IV y V y acumulador cuántico. Una mesa hace también las recetas de las inferiores, y el
   crafteo es instantáneo.
 - Coste en RE: las recetas T1 no gastan nada en ninguna mesa. Cada receta T2 gasta 1 000 RE y cada T3 10 000 RE
   (`energy.2` y `energy.3`; una receta puede fijar el suyo). Con un generador de carbón (20 RE/t) son 2,5 s y 25 s.
-- La T1 no tiene búfer. La T2 y la T3 usan el de su nivel en `energy.yml`: 100 000 RE y 1 000 000 RE.
+  Desde la 4C-1, cada receta T4 gasta 100 000 RE (`energy.4`). No hay mesa T5: una receta de mesa T5 se omite con el
+  motivo `tier`.
+- La T1 no tiene búfer. La T2, la T3 y la cuántica (T4) usan el de su nivel en `energy.yml`: 100 000, 1 000 000 y
+  10 000 000 RE.
 - `dust_diamond` y `dust_obsidian` pasan a T2 y ninguna receta T1 los pide.
 - La primera mesa se hace en la mesa de trabajo vanilla con 4 lingotes de cobre, 1 de hierro, 1 mesa de trabajo y 3
   piedras.
@@ -158,6 +180,14 @@ En el banco, la cadena completa (primera mesa, T2, 3 generadores de carbón, 12 
 - La fundidora da el doble que la mesa con los mismos ingredientes y la prensa gasta la mitad de metal en las placas.
 - El horno eléctrico hace además las recetas de horno del juego (solo las de `minecraft`), sin dar experiencia. La
   compactadora hace también los bloques comprimidos.
+- Desde la 4C-2, la enriquecedora da hasta 4, el tope. Una prueba recorre la cadena entera (enriquecer, hornear, pulverizar,
+  cortar, descompactar) y comprueba que ningún mineral bruto pasa de 4 lingotes, y que todo lo de Utilities se puede hacer
+  desde cero.
+- La recicladora mira la receta más barata que hace cada pieza, sea de mesa o de máquina, y devuelve `return-percent` (50, de 0
+  a 75) de cada ingrediente, hacia abajo. Fabricar y reciclar pierde siempre. Las piezas baratas (placas,
+  engranajes, circuitos y procesadores) gastan tan poco en las máquinas que solo dan chatarra; las carcasas y el motor sí
+  devuelven material. Nueve piezas recicladas dan además un polvo de
+  hierro (9 de chatarra).
 - Al cargar, una receta que con otras daría una vuelta con ganancia se omite con el motivo `gain`. Ese control conoce las
   recetas de Utilities y las de horno, pero no las de la mesa de crafteo vanilla ni las de otros plugins.
 

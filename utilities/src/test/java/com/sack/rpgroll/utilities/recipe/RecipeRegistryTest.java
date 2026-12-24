@@ -35,7 +35,8 @@ class RecipeRegistryTest {
         RecipeRegistry bundled = new RecipeRegistry(RecipesConfigTest.bundledWithDevices().recipes());
         assertEquals(22, bundled.forTable(1).size());
         assertEquals(39, bundled.forTable(2).size());
-        assertEquals(46, bundled.forTable(3).size());
+        assertEquals(47, bundled.forTable(3).size());
+        assertEquals(52, bundled.forTable(4).size());
     }
 
     @Test

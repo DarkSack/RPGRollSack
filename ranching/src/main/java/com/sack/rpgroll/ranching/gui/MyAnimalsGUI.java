@@ -9,8 +9,10 @@ import com.sack.rpgroll.ranching.core.animal.Animal;
 import com.sack.rpgroll.ranching.core.ownership.AnimalMarket;
 import com.sack.rpgroll.ranching.core.ownership.OwnershipService;
 import com.sack.rpgroll.ranching.core.species.Species;
+import com.sack.rpgroll.util.ComponentUtils;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -31,14 +33,14 @@ public class MyAnimalsGUI extends InventoryGUI {
 
     public static final String BACKGROUND = "mis_animales";
 
-    private static final int SIZE = 54;
-    private static final int PER_PAGE = 45;
-    private static final int PREV = 45;
-    private static final int CALL_ALL = 47;
-    private static final int PEN_ALL = 48;
-    private static final int PEN = 49;
-    private static final int MARKET = 50;
-    private static final int NEXT = 53;
+    static final int SIZE = 54;
+    static final int PER_PAGE = 45;
+    static final int PREV = 45;
+    static final int CALL_ALL = 47;
+    static final int PEN_ALL = 48;
+    static final int PEN = 49;
+    static final int MARKET = 50;
+    static final int NEXT = 53;
 
     private final OwnershipService ownership;
     private final ChatPromptManager prompts;
@@ -47,7 +49,9 @@ public class MyAnimalsGUI extends InventoryGUI {
     private int page;
 
     public MyAnimalsGUI(Player player, OwnershipService ownership, ChatPromptManager prompts) {
-        super(player, RanchMenus.skin().title(BACKGROUND, ownership.lang().component("gui.my_animals.title")), SIZE);
+        super(player, RanchMenus.title(BACKGROUND,
+                ComponentUtils.parseWithDefault(ownership.lang().raw("gui.my_animals.title"),
+                NamedTextColor.GOLD)), SIZE);
         this.ownership = ownership;
         this.prompts = prompts;
         this.lang = ownership.lang();
@@ -77,23 +81,31 @@ public class MyAnimalsGUI extends InventoryGUI {
         }
 
         if (page > 0) {
-            setItem(PREV, new ItemBuilder(Material.ARROW).setName(lang.component("gui.common.prev_page")).build());
+            setItem(PREV,
+                    RanchMenus.drawn(new ItemBuilder(Material.ARROW)
+                            .setName(lang.component("gui.common.prev_page")).build(), "previous"));
         }
         if (page < pages - 1) {
-            setItem(NEXT, new ItemBuilder(Material.ARROW).setName(lang.component("gui.common.next_page")).build());
+            setItem(NEXT,
+                    RanchMenus.drawn(new ItemBuilder(Material.ARROW)
+                            .setName(lang.component("gui.common.next_page")).build(), "next"));
         }
 
-        setItem(CALL_ALL, new ItemBuilder(Material.GOAT_HORN).setName(lang.component("gui.my_animals.call_all")).build());
-        setItem(PEN_ALL, new ItemBuilder(Material.OAK_FENCE_GATE).setName(lang.component("gui.my_animals.pen_all")).build());
+        setItem(CALL_ALL, RanchMenus.button(new ItemBuilder(Material.GOAT_HORN)
+                .setName(lang.component("gui.my_animals.call_all")).build()));
+        setItem(PEN_ALL, RanchMenus.button(new ItemBuilder(Material.OAK_FENCE_GATE)
+                .setName(lang.component("gui.my_animals.pen_all")).build()));
 
         String pen = ownership.pens().get(player.getUniqueId())
                 .map(l -> l.getWorld().getName() + " " + l.getBlockX() + ", " + l.getBlockY() + ", " + l.getBlockZ())
                 .orElse(lang.raw("gui.my_animals.pen_none"));
-        setItem(PEN, new ItemBuilder(Material.OAK_FENCE).setName(lang.component("gui.my_animals.pen"))
-                .setLore(ItemBuilder.toLoreLines(lang.raw("gui.my_animals.pen_lore", "pen", pen))).build());
+        setItem(PEN, RanchMenus.button(new ItemBuilder(Material.OAK_FENCE).setName(lang.component("gui.my_animals.pen"))
+                .setLore(ItemBuilder.toLoreLines(lang.raw("gui.my_animals.pen_lore", "pen", pen))).build()));
 
         if (ownership.settings().marketEnabled()) {
-            setItem(MARKET, new ItemBuilder(Material.EMERALD).setName(lang.component("gui.my_animals.market")).build());
+            setItem(MARKET, RanchMenus.drawn(new ItemBuilder(Material.EMERALD)
+                    .setName(lang.component("gui.my_animals.market")).build(),
+                    "mercado"));
         }
     }
 
@@ -193,10 +205,9 @@ public class MyAnimalsGUI extends InventoryGUI {
                     build();
                     return;
                 }
-                close();
                 prompts.prompt(player, lang.raw("market.ask_price", "animal", ownership.describe(animal)), answer -> {
                     try {
-                        ownership.list(player, animal, Double.parseDouble(answer.trim().replace(",", ".")));
+                        ownership.list(player, animal, AnimalMarket.parsePrice(answer));
                     } catch (NumberFormatException e) {
                         lang.send(player, "market.result.bad_price", "min", AnimalMarket.format(ownership.settings().minPrice()),
                                 "maxprice", AnimalMarket.format(ownership.settings().maxPrice()));

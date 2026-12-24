@@ -1,6 +1,7 @@
 package com.sack.rpgroll.traps.turret;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
+import com.sack.rpgroll.traps.core.DefinitionFiles;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -38,6 +39,9 @@ public class TurretDefinitionWriter {
 
         config.set("model.material", turret.model().name());
         config.set("model.custom-model-data", turret.customModelData());
+        config.set("model.base-block", turret.baseBlock() == null ? null : turret.baseBlock().name());
+        config.set("model.hover-height", turret.hoverHeight());
+        config.set("model.spin-degrees-per-tick", turret.spinDegreesPerTick());
         var itemModel = com.sack.rpgroll.traps.item.ItemModels.get("turret", turret.id());
         config.set("model.item-model", itemModel == null ? null : itemModel.toString());
 
@@ -45,7 +49,7 @@ public class TurretDefinitionWriter {
             if (!folder.exists()) {
                 folder.mkdirs();
             }
-            YamlSaver.save(config, new File(folder, turret.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, turret.id()));
         } catch (IOException e) {
             logger.warning("✘ Error guardando torreta '" + turret.id() + "': " + e.getMessage());
         }

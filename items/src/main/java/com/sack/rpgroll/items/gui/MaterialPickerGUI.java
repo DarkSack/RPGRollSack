@@ -22,13 +22,14 @@ import java.util.function.Consumer;
  */
 public class MaterialPickerGUI extends PaginatedGUI {
 
-    private static final int SIZE = 54;
-    private static final int CONTENT_SLOTS = 45;
-    private static final int PREV_SLOT = 45;
-    private static final int SEARCH_SLOT = 49;
-    private static final int NEXT_SLOT = 53;
-    private static final int BACK_SLOT = 48;
-    private static final int CLEAR_FILTER_SLOT = 50;
+    public static final String BACKGROUND = "materiales";
+    public static final int SIZE = 54;
+    public static final int CONTENT_SLOTS = 45;
+    public static final int PREV_SLOT = 45;
+    public static final int SEARCH_SLOT = 49;
+    public static final int NEXT_SLOT = 53;
+    public static final int BACK_SLOT = 48;
+    public static final int CLEAR_FILTER_SLOT = 50;
 
     private final ChatPromptManager chatPromptManager;
     private final Consumer<Material> onSelect;
@@ -40,7 +41,8 @@ public class MaterialPickerGUI extends PaginatedGUI {
     public MaterialPickerGUI(Player player, ChatPromptManager chatPromptManager, Consumer<Material> onSelect,
             Runnable onBack) {
 
-        super(player, chatPromptManager.lang().component("gui.material_picker.title"), SIZE, CONTENT_SLOTS);
+        super(player, ItemMenus.title(BACKGROUND, chatPromptManager.lang().component("gui.material_picker.title")),
+                SIZE, CONTENT_SLOTS);
 
         this.chatPromptManager = chatPromptManager;
         this.onSelect = onSelect;
@@ -86,25 +88,28 @@ public class MaterialPickerGUI extends PaginatedGUI {
     protected void renderExtras() {
 
         setItem(PREV_SLOT, hasPreviousPage()
-                ? new ItemBuilder(Material.ARROW).setName(chatPromptManager.lang().component("gui.material_picker.prev")).build()
-                : ItemBuilder.createFiller());
+                ? ItemMenus.drawn(new ItemBuilder(Material.ARROW)
+                        .setName(chatPromptManager.lang().component("gui.material_picker.prev")).build(), "previous")
+                : ItemMenus.filler());
 
         setItem(NEXT_SLOT, hasNextPage()
-                ? new ItemBuilder(Material.ARROW).setName(chatPromptManager.lang().component("gui.material_picker.next")).build()
-                : ItemBuilder.createFiller());
+                ? ItemMenus.drawn(new ItemBuilder(Material.ARROW)
+                        .setName(chatPromptManager.lang().component("gui.material_picker.next")).build(), "next")
+                : ItemMenus.filler());
 
-        setItem(SEARCH_SLOT, new ItemBuilder(Material.COMPASS)
+        setItem(SEARCH_SLOT, ItemMenus.button(new ItemBuilder(Material.COMPASS)
                 .setName(chatPromptManager.lang().component("gui.material_picker.search"))
                 .setLore(filterText.isBlank()
                         ? chatPromptManager.lang().component("gui.material_picker.no_filter")
                         : chatPromptManager.lang().component("gui.material_picker.filter", "text", filterText))
-                .build());
+                .build()));
 
-        setItem(CLEAR_FILTER_SLOT, new ItemBuilder(Material.BARRIER)
+        setItem(CLEAR_FILTER_SLOT, ItemMenus.button(new ItemBuilder(Material.BARRIER)
                 .setName(chatPromptManager.lang().component("gui.material_picker.clear_filter"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(chatPromptManager.lang().raw("editor.common.back")));
+        setItem(BACK_SLOT,
+                ItemMenus.button(ItemBuilder.createCancelButton(chatPromptManager.lang().raw("editor.common.back"))));
     }
 
     @Override

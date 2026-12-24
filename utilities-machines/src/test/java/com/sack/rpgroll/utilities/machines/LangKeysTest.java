@@ -28,7 +28,9 @@ class LangKeysTest {
             assertEquals(Set.of(), y.getConfigurationSection("device").getKeys(false), locale);
         }
         assertEquals(List.of("Horno eléctrico", "Trituradora", "Fundidora de aleaciones", "Compactadora", "Prensa industrial",
-                        "Lavadora de minerales", "Purificadora", "Destilador", "Extrusora", "Licuadora", "Solidificadora", "Refinadora", "Cristalizadora"),
+                        "Lavadora de minerales", "Purificadora", "Destilador", "Extrusora", "Licuadora", "Solidificadora", "Refinadora", "Cristalizadora",
+                        "Pulverizadora", "Descompactadora", "Cortadora", "Separadora", "Centrifugadora", "Enriquecedora", "Ensambladora",
+                        "Recicladora", "Fabricadora molecular"),
                 Blocks.IDS.stream().map(id -> Blocks.def(id).names().get("es")).toList());
     }
 }

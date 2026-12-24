@@ -36,6 +36,13 @@ public final class BuiltinActions {
     private BuiltinActions() {
     }
 
+    static void giveMoney(Player player, double amount) {
+        // Sin Vault no existe Economy, y la lambda de abajo no se puede ni crear.
+        if (VaultEconomy.isAvailable()) {
+            VaultEconomy.get().ifPresent(economy -> economy.depositPlayer(player, amount));
+        }
+    }
+
     public static void registerAll(ActionRegistry registry, Plugin plugin, QuestEngine engine) {
 
         registry.register("MESSAGE", (action, ctx) -> {
@@ -109,9 +116,7 @@ public final class BuiltinActions {
 
         registry.register("GIVE_MONEY", (action, ctx) -> {
 
-            double amount = Double.parseDouble(action.param("amount", "0"));
-            VaultEconomy.get()
-                    .ifPresent(economy -> economy.depositPlayer(ctx.player(), amount));
+            giveMoney(ctx.player(), Double.parseDouble(action.param("amount", "0")));
         });
 
         registry.register("GIVE_ITEM", (action, ctx) -> {

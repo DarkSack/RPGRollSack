@@ -1,5 +1,6 @@
 package com.sack.rpgroll.items.gui.editor;
 
+import com.sack.rpgroll.items.ItemsPlugin;
 import com.sack.rpgroll.items.core.ArmorTrimDef;
 import com.sack.rpgroll.items.core.ItemAbility;
 import com.sack.rpgroll.items.core.ItemAction;
@@ -8,6 +9,7 @@ import com.sack.rpgroll.items.core.ItemDefinitionWriter;
 import com.sack.rpgroll.items.core.ItemDurabilityDef;
 import com.sack.rpgroll.items.core.ItemEffectDef;
 import com.sack.rpgroll.items.core.ItemFactory;
+import com.sack.rpgroll.items.core.ItemFiles;
 import com.sack.rpgroll.items.core.ItemManager;
 import com.sack.rpgroll.items.core.ItemRecipeDef;
 import com.sack.rpgroll.items.core.ItemRequirements;
@@ -17,6 +19,8 @@ import com.sack.rpgroll.items.core.SocketDefinition;
 import com.sack.rpgroll.items.core.UpgradeLevel;
 import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.items.rarity.RarityManager;
+import com.sack.rpgroll.items.recipe.RecipeRegistrar;
+import com.sack.rpgroll.items.registry.ActionRegistry;
 import com.sack.rpgroll.items.registry.StatRegistry;
 
 import org.bukkit.Material;
@@ -108,7 +112,8 @@ public class EditorSession {
         this.customEnchantments = new LinkedHashMap<>(original.customEnchantments());
         this.effects = new ArrayList<>(original.effects());
         this.triggers = new EnumMap<>(ItemTrigger.class);
-        this.triggers.putAll(original.triggers());
+        // Copias: las acciones se quitan y ponen aquí, y cancelar tiene que dejar el ítem como estaba.
+        original.triggers().forEach((trigger, actions) -> this.triggers.put(trigger, new ArrayList<>(actions)));
         this.abilities = new ArrayList<>(original.abilities());
         this.sockets = new ArrayList<>(original.sockets());
         this.skins = new ArrayList<>(original.skins());
@@ -132,13 +137,23 @@ public class EditorSession {
         return itemFactory.create(buildDefinition());
     }
 
+    /** Los tipos de acción que hay, también los que registran otros módulos. */
+    public ActionRegistry actionRegistry() {
+        return ((ItemsPlugin) plugin).getActionRegistry();
+    }
+
+    /**
+     * Guarda y relee del disco, como {@code /itemadmin reload}. Antes el ítem editado quedaba aparte en memoria: la
+     * lista seguía enseñando el viejo, y volver a editarlo desde ella deshacía lo guardado.
+     */
     public void save() throws IOException {
 
         ItemDefinition updated = buildDefinition();
-        itemManager.register(updated);
+        File file = ItemFiles.of(new File(plugin.getDataFolder(), "packs"), updated.pack(), updated.id());
+        new ItemDefinitionWriter().save(updated, file, plugin.getConfig().getString("language", "es"));
 
-        File file = new File(plugin.getDataFolder(), "packs/" + updated.pack() + "/" + updated.id() + ".yml");
-        new ItemDefinitionWriter().save(updated, file);
+        itemManager.reload();
+        new RecipeRegistrar(plugin, itemFactory).registerAll(itemManager);
     }
 
 }

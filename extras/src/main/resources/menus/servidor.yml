@@ -5,7 +5,14 @@
 # Por ítem: permission (solo lo ve quien lo tenga). {player} = el jugador.
 # Los botones de un módulo que no tengas instalado dan "comando desconocido":
 # bórralos o cámbialos.
+#
+# background: el fondo dibujado (con menus.pack: auto en config.yml y SackResourcePack):
+#   servidor   hecho para las casillas de este menú; si cambias botones de sitio, usa auto
+#   auto       el de su número de filas, con hueco en todas las casillas (también si no pones background)
+#   none       un cofre normal, con su filler
+#   otro:ruta  una fuente de otro paquete de recursos
 id: servidor
+background: servidor
 title: "&c&l✦ Brújula del Nether"
 rows: 5
 filler: GRAY_STAINED_GLASS_PANE

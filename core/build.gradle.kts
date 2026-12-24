@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "1.1.11"
+version = "1.1.13"
 
 base.archivesName.set("RPGRoll")
 
@@ -13,6 +13,8 @@ dependencies {
     // RPGRoll-Lib: plugin aparte en runtime, no se empaqueta dentro del core.
     compileOnly(project(":common"))
     testImplementation(project(":common"))
+    // Solo para compilar: al ejecutarse, las pruebas no tienen Vault, como un servidor sin él.
+    testCompileOnly("com.github.MilkBowl:VaultAPI:1.7.1") { isTransitive = false }
     implementation(project(":licensing"))
 
     compileOnly("com.github.MilkBowl:VaultAPI:1.7.1") {

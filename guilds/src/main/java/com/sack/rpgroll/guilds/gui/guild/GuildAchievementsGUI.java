@@ -8,7 +8,6 @@ import com.sack.rpgroll.guilds.GuildsAPI;
 import com.sack.rpgroll.guilds.guild.Guild;
 import com.sack.rpgroll.guilds.guild.achievement.GuildAchievementDefinition;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
@@ -17,17 +16,17 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 
 public class GuildAchievementsGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/gremio_logros): volver (26) va dibujado. */
     public static final String BACKGROUND = "gremio_logros";
 
-    private static final int SIZE = 27;
-    private static final int BACK_SLOT = 26;
+    public static final int SIZE = 27;
+    public static final int BACK_SLOT = 26;
 
     private final Guild guild;
     private final Runnable onBack;
 
     public GuildAchievementsGUI(Player player, Guild guild, Runnable onBack) {
-        super(player, GuildMenus.skin().title(BACKGROUND, GuildsAPI.getLangManager().component("guild.achievements.title", "name", guild.name())), SIZE);
+        super(player, GuildMenus.title(BACKGROUND, GuildsAPI.getLangManager().component("guild.achievements.title",
+                "name", guild.name())), SIZE);
         this.guild = guild;
         this.onBack = onBack;
     }
@@ -62,13 +61,18 @@ public class GuildAchievementsGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(BACK_SLOT, GuildMenus.skin().button(ItemBuilder.createCancelButton(lang().raw("common.back"))));
+        setItem(BACK_SLOT, GuildMenus.button(ItemBuilder.createCancelButton(lang().raw("common.back"))));
     }
 
     @Override
     public void handleClick(InventoryClickEvent event) {
 
         event.setCancelled(true);
+
+        if (GuildMenus.leftGuild(player, guild)) {
+            return;
+        }
+
         if (event.getSlot() == BACK_SLOT) {
             onBack.run();
         }

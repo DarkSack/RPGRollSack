@@ -22,7 +22,11 @@ import com.sack.rpgroll.economy.company.CompanyManager;
 import com.sack.rpgroll.economy.company.CompanyService;
 import com.sack.rpgroll.economy.company.CompanyStore;
 import com.sack.rpgroll.economy.currency.CurrencyManager;
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
+import com.sack.rpgroll.economy.gui.EconomyMenus;
+import com.sack.rpgroll.economy.gui.MenuPrompts;
 import com.sack.rpgroll.gui.ChatPromptManager;
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.economy.inflation.InflationTracker;
 import com.sack.rpgroll.economy.integration.EconomyPlaceholders;
 import com.sack.rpgroll.economy.integration.EconomyVaultProvider;
@@ -88,6 +92,7 @@ public class EconomyPlugin extends JavaPlugin {
     private BuyerService buyerService;
 
     private AuctionService auctionService;
+    private boolean menusServed; // SackResourcePack tiene los fondos del jar
 
     @Override
     public void onEnable() {
@@ -97,13 +102,20 @@ public class EconomyPlugin extends JavaPlugin {
             return;
         }
 
+        if (!LibVersion.atLeast(this, "1.1.16")) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         saveDefaultConfig();
 
         langManager = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         langManager.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.economy.gui.EconomyMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        menusServed = ModuleAssetSync.registerEmbeddedPack(this);
+        if (menusServed) {
+            getLogger().info("✔ Menús registrados en SackResourcePack (aplica con /srp publish).");
+        }
+        registerMenus();
 
         new DirectoryCreator(this).create(DIRECTORIES);
         new ResourceCopier(this).copyDirectories(DIRECTORIES);
@@ -182,7 +194,7 @@ public class EconomyPlugin extends JavaPlugin {
         registerVault();
         registerPlaceholders();
 
-        ChatPromptManager chatPromptManager = new ChatPromptManager(this, langManager);
+        ChatPromptManager chatPromptManager = new MenuPrompts(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
 
         registerCommands(chatPromptManager);
@@ -311,11 +323,15 @@ public class EconomyPlugin extends JavaPlugin {
         return AuctionSettings.from(getConfig(), message -> getLogger().warning("config.yml: " + message));
     }
 
+    /** Los fondos según {@code menus.pack}; /economyadmin reload los vuelve a leer. */
+    private void registerMenus() {
+        EconomyMenus.register(getConfig().getString("menus.pack"), menusServed);
+    }
+
     private void reloadContent() {
         reloadConfig();
         langManager.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.economy.gui.EconomyMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        registerMenus();
         currencyManager.reload();
         marketProductManager.reload();
         marketRegionManager.reload();

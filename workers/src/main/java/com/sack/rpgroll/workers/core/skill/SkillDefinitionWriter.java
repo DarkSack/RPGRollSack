@@ -1,6 +1,7 @@
 package com.sack.rpgroll.workers.core.skill;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
+import com.sack.rpgroll.workers.core.DefinitionFiles;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -27,7 +28,7 @@ public class SkillDefinitionWriter {
 
         try {
             folder.mkdirs();
-            YamlSaver.save(config, new File(folder, skill.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, skill.id()));
         } catch (IOException e) {
             throw new RuntimeException("No se pudo guardar la habilidad " + skill.id(), e);
         }

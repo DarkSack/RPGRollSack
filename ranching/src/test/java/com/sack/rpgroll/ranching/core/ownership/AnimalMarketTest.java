@@ -26,6 +26,7 @@ import java.util.logging.Logger;
 
 import static com.sack.rpgroll.ranching.core.ownership.AnimalMarket.Result.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
@@ -35,6 +36,16 @@ class AnimalMarketTest {
     private static final double SELLER_PAYMENT = 45;
     private static final EconomyResponse SUCCESS = new EconomyResponse(0, 0, EconomyResponse.ResponseType.SUCCESS, null);
     private static final EconomyResponse FAILURE = new EconomyResponse(0, 0, EconomyResponse.ResponseType.FAILURE, "blocked");
+
+    @Test
+    void aThousandsSeparatorIsNotADecimalPoint() {
+        assertEquals(1500, AnimalMarket.parsePrice(" 1500 "));
+        assertEquals(1.5, AnimalMarket.parsePrice("1,5"));
+        assertEquals(12.75, AnimalMarket.parsePrice("12.75"));
+        for (String price : List.of("1,500", "1.500", "1,500.00", "mucho", "")) {
+            assertThrows(NumberFormatException.class, () -> AnimalMarket.parsePrice(price), price);
+        }
+    }
 
     @TempDir
     File dataFolder;

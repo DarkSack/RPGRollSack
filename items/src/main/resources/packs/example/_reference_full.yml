@@ -42,7 +42,7 @@ unbreakable: false
 color: "#8B0000"
 
 # Textura de cabeza (solo si material es PLAYER_HEAD) — nombre de jugador o valor base64 de textura
-skull-texture: "MHF_Steve"
+skull-texture: "eyJ0ZXh0dXJlcyI6..." # la textura en base64 (minecraft-heads.com)
 
 # Trim de armadura (solo aplica a piezas de armadura con soporte de trim, ej. NETHERITE_CHESTPLATE)
 trim:

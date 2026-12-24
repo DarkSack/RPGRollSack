@@ -1,6 +1,7 @@
 package com.sack.rpgroll.economy.currency;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
+import com.sack.rpgroll.economy.content.DefinitionFiles;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -24,21 +25,21 @@ public class CurrencyDefinitionWriter {
         config.set("icon", currency.icon());
         config.set("color", currency.color());
         config.set("min-balance", currency.minBalance());
-        config.set("max-balance", currency.maxBalance());
+        config.set("max-balance", currency.maxBalance() == Double.MAX_VALUE ? 0 : currency.maxBalance());
         config.set("permission", currency.permission());
         config.set("exchange-rate-to-base", currency.exchangeRateToBase());
         config.set("is-base", currency.isBase());
 
         try {
             folder.mkdirs();
-            YamlSaver.save(config, new File(folder, currency.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, currency.id()));
         } catch (IOException e) {
             throw new RuntimeException("No se pudo guardar la moneda " + currency.id(), e);
         }
     }
 
     public void delete(String id) {
-        new File(folder, id + ".yml").delete();
+        DefinitionFiles.of(folder, id).delete();
     }
 
 }

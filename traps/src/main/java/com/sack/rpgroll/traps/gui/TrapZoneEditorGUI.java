@@ -18,11 +18,12 @@ import org.bukkit.event.inventory.InventoryClickEvent;
  */
 public class TrapZoneEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
-    private static final int CORNER_A_SLOT = 10;
-    private static final int CORNER_B_SLOT = 12;
-    private static final int CONFIRM_SLOT = 14;
-    private static final int BACK_SLOT = 22;
+    static final String BACKGROUND = "trampa_zona";
+    static final int SIZE = 27;
+    static final int CORNER_A_SLOT = 10;
+    static final int CORNER_B_SLOT = 12;
+    static final int CONFIRM_SLOT = 14;
+    static final int BACK_SLOT = 22;
 
     private final String trapId;
     private final PlacedTrapManager placedTrapManager;
@@ -33,7 +34,7 @@ public class TrapZoneEditorGUI extends InventoryGUI {
 
     public TrapZoneEditorGUI(Player player, String trapId, PlacedTrapManager placedTrapManager, LangManager lang,
             Runnable onBack) {
-        super(player, lang.component("gui.zone.title", "id", trapId), SIZE);
+        super(player, TrapMenus.title(BACKGROUND, lang.component("gui.zone.title", "id", trapId)), SIZE);
         this.trapId = trapId;
         this.placedTrapManager = placedTrapManager;
         this.lang = lang;
@@ -46,22 +47,22 @@ public class TrapZoneEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, TrapMenus.filler());
         }
 
-        setItem(CORNER_A_SLOT, new ItemBuilder(Material.RED_CONCRETE)
+        setItem(CORNER_A_SLOT, TrapMenus.button(new ItemBuilder(Material.RED_CONCRETE)
                 .setName(lang.component("gui.zone.corner_a", "value", describe(cornerA)))
                 .setLore(lang.component("gui.zone.corner_hint"))
-                .build());
+                .build()));
 
-        setItem(CORNER_B_SLOT, new ItemBuilder(Material.BLUE_CONCRETE)
+        setItem(CORNER_B_SLOT, TrapMenus.button(new ItemBuilder(Material.BLUE_CONCRETE)
                 .setName(lang.component("gui.zone.corner_b", "value", describe(cornerB)))
                 .setLore(lang.component("gui.zone.corner_hint"))
-                .build());
+                .build()));
 
-        setItem(CONFIRM_SLOT, ItemBuilder.createConfirmButton(lang.raw("gui.zone.confirm")));
+        setItem(CONFIRM_SLOT, TrapMenus.button(ItemBuilder.createConfirmButton(lang.raw("gui.zone.confirm"))));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, TrapMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     private String describe(Location location) {
@@ -88,7 +89,7 @@ public class TrapZoneEditorGUI extends InventoryGUI {
         }
 
         if (slot == CONFIRM_SLOT) {
-            if (cornerA == null || cornerB == null) {
+            if (cornerA == null || cornerB == null || cornerA.getWorld() != cornerB.getWorld()) {
                 lang.send(player, "gui.zone.missing_corners");
                 return;
             }

@@ -29,32 +29,36 @@ public class CameraMonitorGUI extends InventoryGUI {
 
     public static final String BACKGROUND = "camaras";
 
-    private static final int SIZE = 54;
+    public static final int SIZE = 54;
 
     private final LangManager lang;
     private final CameraView cameraView;
-    private final List<PlacedTurret> cameras;
+    private final TurretManager turretManager;
+    private final PlacedTurretManager placedTurretManager;
+    private List<PlacedTurret> cameras = List.of();
     private final Consumer<PlacedTurret> rename;
 
     public CameraMonitorGUI(Player player, TurretManager turretManager, PlacedTurretManager placedTurretManager,
             CameraView cameraView, LangManager lang, Consumer<PlacedTurret> rename) {
 
-        super(player, TrapMenus.skin().title(BACKGROUND, lang.component("gui.camera_monitor.title")), SIZE);
+        super(player, TrapMenus.title(BACKGROUND, lang.component("gui.camera_monitor.title")), SIZE);
 
+        this.turretManager = turretManager;
+        this.placedTurretManager = placedTurretManager;
         this.lang = lang;
         this.cameraView = cameraView;
         this.rename = rename;
+    }
+
+    @Override
+    public void build() {
         // shortcut: las 54 primeras; con más cámaras que eso por equipo hará falta paginar.
-        this.cameras = placedTurretManager.getAll().stream()
+        cameras = placedTurretManager.getAll().stream()
                 .filter(placed -> TurretAccess.isAlly(player, placed))
                 .filter(placed -> turretManager.get(placed.turretId())
                         .filter(definition -> CameraView.CAMERA.equals(definition.impact().type())).isPresent())
                 .limit(SIZE)
                 .toList();
-    }
-
-    @Override
-    public void build() {
 
         clear();
 
@@ -97,8 +101,7 @@ public class CameraMonitorGUI extends InventoryGUI {
 
         // El nombre solo se lo pone su dueño, aunque el equipo pueda mirar por ella.
         if (event.isRightClick() && player.getUniqueId().equals(camera.owner())) {
-            player.closeInventory();
-            rename.accept(camera);
+            rename.accept(camera); // lo pregunta por chat: cierra este menú y lo vuelve a abrir
             return;
         }
 

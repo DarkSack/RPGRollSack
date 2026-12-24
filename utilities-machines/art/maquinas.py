@@ -1,5 +1,5 @@
 """
-Arte de RPGRoll-Utilities-Machines: las cinco máquinas de la Fase 4A y las ocho de fluidos de la 4B-2, cada una parada
+Arte de RPGRoll-Utilities-Machines: las cinco máquinas de la Fase 4A, las ocho de fluidos de la 4B-2 y las nueve de la 4C-2, cada una parada
 (<id>) y en marcha (<id>_on).
 Desde la raíz del repo:
 
@@ -7,7 +7,7 @@ Desde la raíz del repo:
 
 Usa los materiales, las comprobaciones y el constructor de las mesas (utilities/art/fase3/mesas.py), porque el portador
 es la misma rejilla de cobre. Escribe los modelos y pack.yml en el pack embebido de este módulo, y una vista previa por
-máquina más maquinas.png con las de su fase, por defecto en fase4 y fase4b2 de E:/Dev/RPGRoll/docs/utilities/arte. Los
+máquina más maquinas.png con las de su fase, por defecto en fase4, fase4b2 y fase4c2 de E:/Dev/RPGRoll/docs/utilities/arte. Los
 fondos de los menús los hace utilities/art/fase3/fondos.py.
 
 Los cuatro lados de cada máquina son iguales: sus caras se configuran en el menú y no miran a ningún sitio. Lo que sube
@@ -164,6 +164,30 @@ mat('crystal_off', 'skin', ramp('#2c2236', '#5e4c70', '#9484a8'), cell=2)
 mat('crystal_on', 'crystal', ramp('#8a2c9c', '#f08cf0', '#ffffff'), glow=12)
 mat('flare', 'energy', ramp('#a02c00', '#ff8a1e', '#fff2b0'), glow=15, cycles=1.0)
 mat('cobble', 'cobble', ramp('#3a3b3f', '#7d7f85', '#c0c2c6'), cell=2.6)
+# Las de la 4C-2
+for _name, _dark, _mid, _light in (('coral', '#40101c', '#cc5468', '#ffb8c0'), ('cyan', '#06303a', '#28a0b8', '#a0eef8'),
+                                   ('tan', '#3c2c14', '#b8925a', '#f0dcae'), ('olive', '#24260a', '#84883a', '#d8dc90'),
+                                   ('magenta', '#30082a', '#983484', '#eca0dc'), ('mint', '#103a2a', '#58b88c', '#ccf8e0'),
+                                   ('ivory', '#4c4430', '#cfc098', '#fffae6'), ('forest', '#06200f', '#1f6a40', '#84c89c')):
+    mat(_name, 'metal', ramp(_dark, _mid, _light))
+    mat(_name + '_plate', 'plate', ramp(_dark, _mid, _light), panel=6)
+mat('petals', 'cobble', ramp('#7a1c4c', '#e0609c', '#ffd0e4'), cell=2)
+mat('dye', 'skin', ramp('#7a1c5c', '#e858b4', '#ffc0ea'), cell=2)
+mat('sand', 'skin', ramp('#8a7440', '#d8c48a', '#fff2c8'), cell=2)
+mat('silicon', 'metal', ramp('#1a1e26', '#5a6478', '#c8d2e6'))
+mat('blade', 'metal', ramp('#4a5058', '#b4bcc4', '#ffffff'))
+mat('split_on', 'energy', ramp('#0a5a70', '#40d8f0', '#e8ffff'), glow=13, cycles=1.0)
+mat('ore_on', 'crystal', ramp('#2c8a5c', '#a0ffd0', '#ffffff'), glow=12)
+mat('weld', 'energy', ramp('#3a70c8', '#b8e0ff', '#ffffff'), glow=15, cycles=1.0)
+mat('board', 'plate', ramp('#0c2a14', '#2c7a3c', '#80c880'), panel=4)
+mat('arrow_on', 'energy', ramp('#1c7a34', '#6cf07c', '#e8ffe0'), glow=10, cycles=1.0)
+mat('obsidian', 'skin', ramp('#05040a', '#140f20', '#2e2440'), cell=2)
+mat('runes', 'rune', ramp('#05040a', '#181226', '#342a48'), energy=ramp('#1a1408', '#4a3a18', '#7a6430'))
+mat('runes_on', 'rune', ramp('#05040a', '#181226', '#342a48'), energy=ramp('#3a2a00', '#ffc838', '#fffbe0'), glow=6)
+mat('gold_trim', 'trim', ramp('#3a2600', '#d4a020', '#fff0a0'))
+mat('stab_off', 'skin', ramp('#3a3222', '#7c7050', '#b8ac84'), cell=2)
+mat('stab_on', 'crystal', ramp('#8a6400', '#ffd860', '#ffffff'), glow=14)
+mat('stab_ring', 'energy', ramp('#7a5200', '#ffc838', '#fffbe0'), glow=14, cycles=1.0)
 
 # ================================================================ piezas comunes
 
@@ -586,29 +610,282 @@ def crystallizer(on):
     return body, parts
 
 
+def pulverizer(on):
+    """Pulverizadora: mortero de latón con su mano encima y, en cada lado, dos muelas que sueltan polvo de color."""
+    powder = 'dye' if on else 'petals'
+    face = ('coral_plate', [(4, 3, 12, 13, 'dark')])
+    body = shell('black_steel', {**sides(face), 'up': 'coral_plate', 'down': 'black_plate'})
+
+    def front():
+        out = frame('bezel', 4, 3, 12, 13, 0.9, 0.95, 'coral')
+        for v, a in ((10.2, 22.5 if on else 0), (6.4, 0 if on else 22.5)):  # las dos muelas
+            out += unstick(octo('stone', 8, v, 3.2, 0.7, 'cobble')) + [rel('slot', 8, v, 2.8, 0.6, 0.85, 'dark', a=a + 45),
+                                                                     rel('pin', 8, v, 1.0, 1.0, 0.95, 'brass')]
+        out += [rel('powder', 8, 3.7, 7.6, 1.3, 0.6, powder), rel('powder', 8, 4.6, 4.2, 0.8, 0.5, powder)]
+        return out + lamp(8, 14.6, on) + bolts([(3.55, 2.55), (12.45, 2.55), (3.55, 13.45), (12.45, 13.45)], d=1.03, s=0.6)
+
+    parts = around(ALL, front) + corners('foot', 0.4, 2.3, 0.1, 2.2, 'iron') + [slab('foot_ring', 8, 16, 8, 8.4, 0.9, 8.4, 'brass')]
+    for half, y0, y1 in ((4.6, 16.9, 18.4), (5.8, 18.4, 20.2), (6.6, 20.2, 22.0)):
+        parts += collar('mortar', (8, 8), half, 1.3, y0, y1, 'coral_plate')
+    parts += collar('mortar_rim', (8, 8), 7.1, 1.7, 22.0, 22.9, 'brass')
+    parts += [slab('fill', 8, 17.0, 8, 7.0, 1.3, 7.0, powder), slab('fill', 8, 17.8, 8, 8.9, 2.2 if on else 1.5, 8.9, powder)]
+    a = -22.5 if on else 22.5  # la mano cambia de lado al moler
+    parts += [box('pestle', (8, 22.0, 8), (1.8, 7.0, 1.8), 'oak', r=(0, 0, a)), box('pestle_head', (8 + a / 22.5 * 1.1, 19.9, 8), (3.4, 2.2, 3.4), 'cobble', r=(0, 0, a)),
+              box('pestle_cap', (8 - a / 22.5 * 1.35, 25.2, 8), (2.6, 1.0, 2.6), 'brass', r=(0, 0, a))]
+    if not on:  # flores enteras, sin moler
+        parts += [box('flower', c, (2.0, 1.6, 2.0), m, r=(0, 45, 0)) for c, m in (((4.9, 20.0, 5.2), 'yellow'), ((11.0, 20.0, 11.2), 'petals'), ((5.4, 20.0, 11.0), 'blue'))]
+    return body, parts
+
+
+def decompactor(on):
+    """Descompactadora: dos mordazas con tornillo separan el bloque en cuartos."""
+    stone, gap = 'dense', 1.9 if on else 0.35  # media separación
+    face = ('cyan_plate', [(3, 3, 13, 13, 'dark')])
+    body = shell('steel', {**sides(face), 'up': 'black_plate', 'down': 'black_plate'})
+
+    def front():
+        out = frame('bezel', 3, 3, 13, 13, 0.8, 0.9, 'cyan')
+        for i in (-1, 1):
+            for k in (-1, 1):
+                out += [rel('quarter', 8 + i * (gap + 1.3), 8 + k * (gap + 1.3), 2.6, 2.6, 0.7, stone)]
+            out += [rel('pull', 8 + i * 4.4, 8, 0.8, 3.6 + 2 * gap, 0.5, 'hazard'), rel('pull', 8, 8 + i * 4.4, 3.6 + 2 * gap, 0.8, 0.45, 'hazard')]
+        out += [rel('core', 8, 8, 1.6, 9.0, 0.3, 'split_on'), rel('core', 8, 8, 9.0, 1.6, 0.35, 'split_on')] if on else []
+        return out + lamp(8, 14.5, on)
+
+    parts = around(ALL, front) + corners('armor', 0.5, 2.3, 0.1, 2.6, 'black_steel') + corners('armor', 0.5, 2.3, 13.4, 16.3, 'black_steel')
+    parts += [slab('bed', 8, 16, 8, 14.6, 0.8, 9.6, 'steel')] + [slab('rail', 8, 16.8, z, 14.6, 0.7, 1.0, 'rivet') for z in (4.4, 11.6)]
+    for i in (-1, 1):
+        x = 8 + i * (3.0 + gap)
+        parts += [slab('half', 8 + i * (gap + 1.45), 17.0, 8, 2.9, 5.2, 5.8, stone), slab('jaw', x + i * 0.9, 16.9, 8, 1.8, 6.0, 7.0, 'cyan_plate'),
+                  slab('jaw_top', x + i * 0.9, 22.9, 8, 2.4, 0.8, 7.6, 'hazard'), slab('post', 8 + i * 7.2, 16.8, 8, 1.4, 6.6, 6.0, 'black_steel'),
+                  slab('post_cap', 8 + i * 7.1, 23.4, 8, 1.8, 0.7, 6.6, 'brass')]
+        reach = 6.5 - (3.0 + gap + 1.8)  # del poste a la mordaza
+        if not on:  # abierta del todo, la mordaza toca el poste
+            parts += [box('screw', (8 + i * (6.5 - reach / 2), 20.0, 8), (reach + 0.4, 1.5, 1.5), 'rivet')]
+    parts += [slab('glow', 8, 17.0, 8, 2 * gap, 4.4, 4.6, 'split_on')] if on else []
+    return body, parts
+
+
+def cutter(on):
+    """Cortadora: disco dentado que asoma por la mesa y una guía; en cada lado, una sierra tras su reja."""
+    face = ('black_plate', [(3, 4, 13, 12, 'dark')])
+    body = shell('tan', {**sides(face), 'up': 'steel_plate', 'down': 'black_plate'})
+
+    def front():
+        out = frame('bezel', 3, 4, 13, 12, 0.9, 0.95, 'tan')
+        out += pinion(8, 8, 3.3, 0.4, 'blade', 'brass')
+        out += [rel('grille', 8, v, 10, 0.5, 0.9, 'steel') for v in (5.7, 10.3)]
+        return out + lamp(8, 13.9, on) + [rel('tray', 8, 2.2, 8.4, 1.0, 0.8, 'tan')] + bolts([(2.55, 3.55), (13.45, 3.55), (2.55, 12.45), (13.45, 12.45)], d=1.0, s=0.6)
+
+    parts = around(ALL, front) + corners('foot', 0.5, 2.3, 0.1, 2.2, 'black_steel')
+    parts += [slab('table', 8, 16, z, 15.0, 1.4, 6.4, 'tan_plate') for z in (4.2, 11.8)] + [slab('slot', 8, 16, 8, 15.0, 0.9, 1.2, 'dark')]
+    parts += [slab('fence', 8, 17.4, 13.8, 14.6, 1.6, 1.0, 'brass'), slab('fence_bar', 8, 19.0, 13.8, 14.6, 0.5, 1.5, 'steel')]
+    c = (8, 18.4, 8)
+    saw = unstick(tube('disc', c, 0.8, 4.3, 'blade', axis='z'), back=True) + ring('tooth', c, 4.6, 12, (1.3, 1.1, 0.34), 'blade', axis='z')
+    saw += [box('saw_hub', c, (2.0, 2.0, 1.4), 'brass')]
+    if on:
+        rotate_parts(saw, rot(z=15), c)
+    parts += saw
+    # Protector: dos brazos y la capota sobre el disco
+    parts += [slab('arm', 14.2, 17.4, 8, 1.4, 7.4, 2.4, 'black_steel'), box('hood', (9.8, 24.9, 8), (10.6, 1.2, 2.8), 'tan'),
+              box('hood_band', (9.8, 25.7, 8), (8.0, 0.5, 1.6), 'hazard')]
+    x = 5.0 if on else 3.4
+    parts += [slab('stone', x, 17.4, 3.9, 5.0, 2.4, 4.4, 'cobble'), slab('stone', x, 17.4, 9.9, 5.0, 2.4, 2.2, 'cobble')]
+    parts += [slab('chip', *c, 1.0, 0.8, 1.0, 'cobble') for c in ((11.6, 17.4, 5.0), (12.6, 17.4, 2.6), (10.4, 17.4, 3.2))] if on else []
+    return body, parts
+
+
+def separator(on):
+    """Separadora: tres cribas en escalera que vibran; en cada lado, dos cajones con lo que cae."""
+    k = 0.7 if on else 0.0  # lo que se corre cada criba
+    mesh = 'sieve_on' if on else 'sieve'
+    face = ('olive_plate', [(3, 3, 7.4, 9, 'dark'), (8.6, 3, 13, 9, 'dark')])
+    body = shell('olive', {**sides(face), 'up': 'olive_plate', 'down': 'black_plate'})
+
+    def front():
+        out = frame('bin', 3, 3, 7.4, 9, 0.6, 0.9, 'iron') + frame('bin', 8.6, 3, 13, 9, 0.6, 0.85, 'iron')
+        for u, m, n in ((5.2, 'sand', 0), (10.8, 'silicon' if on else 'sand', 1)):
+            h = 3.2 if on else 1.4
+            out += [rel('heap', u, 3 + h / 2, 4.2, h, 0.5 + 0.02 * n, m), rel('heap', u, 3 + h + 0.4, 2.4, 0.9, 0.4, m)]
+        out += [rel('chute', 8, 11.6, 8.6, 2.0, 0.6, mesh), rel('chute_lip', 8, 10.3, 9.6, 0.7, 0.9, 'brass')]
+        return out + lamp(8, 13.9, on)
+
+    parts = around(ALL, front) + corners('foot', 0.4, 2.3, 0.1, 2.2, 'iron')
+    for n, (half, y) in enumerate(((7.0, 17.2), (5.8, 20.2), (4.6, 23.2))):
+        x = 8 + (k if n % 2 else -k)
+        parts += collar('tray', (x, 8), half, 0.9, y, y + 1.5, 'olive_plate') + [slab('mesh', x, y + 0.2, 8, 2 * half - 1.8, 0.5, 2 * half - 1.8, mesh)]
+        parts += [slab('grit', x, y + 0.7, 8, half * (1.1 if on else 0.9), 0.7 + 0.2 * (2 - n), half * 0.9, 'silicon' if n == 0 else 'sand')]
+        if n < 2:  # muelles hasta la criba de arriba
+            h = half - 1.9
+            parts += [slab('spring', 8 + h * i, y + 1.4, 8 + h * j, 0.9, 1.7, 0.9, 'copper') for i in (-1, 1) for j in (-1, 1)]
+    parts += [slab('skid', 8, 16, z, 13.0, 1.2, 1.4, 'black_steel') for z in (2.6, 13.4)]
+    parts += [slab('motor', 14.3, 18.8, 8, 2.4, 2.6, 3.6, 'iron'), slab('motor_cap', 14.3, 21.4, 8, 1.8, 0.6, 2.8, 'brass')]
+    return body, parts
+
+
+def centrifuge(on):
+    """Centrifugadora: rotor con cuatro tubos dentro de una cuba; en marcha, los tubos salen hacia fuera."""
+    tube_m = 'fuel_on' if on else 'crude'
+    face = 'magenta_plate'
+    body = shell('magenta', {**sides(face), 'up': 'magenta_plate', 'down': 'black_plate'})
+
+    def front():
+        out = unstick(octo('port_rim', 8, 8, 9.6, 0.8, 'polished')) + unstick(octo('port', 8, 8, 7.4, 0.9, 'dark'))
+        for n, a in enumerate((0, 90) if not on else (45, -45)):  # el rotor, visto de lado
+            out += [rel('rotor', 8, 8, 6.6, 1.3, 0.97 + 0.03 * n, tube_m, a=a)]
+        out += [rel('hub', 8, 8, 1.9, 1.9, 1.05, 'brass')]
+        return out + lamp(8, 14.2, on) + bolts([(3.2, 3.2), (12.8, 3.2), (3.2, 12.8), (12.8, 12.8)], d=0.7, s=0.9)
+
+    parts = around(ALL, front) + corners('foot', 0.5, 2.3, 0.1, 2.2, 'black_steel')
+    parts += collar('tub', (8, 8), 7.6, 1.0, 16, 21.6, 'magenta_plate') + collar('tub_rim', (8, 8), 7.9, 1.6, 21.6, 22.6, 'polished')
+    parts += [slab('floor', 8, 16, 8, 13.2, 0.5, 13.2, 'dark')] + rod('axle', 8, 8, 16.5, 23.4, 1.3, 'iron')
+    parts += [slab('hub', 8, 21.0, 8, 4.0, 1.8, 4.0, 'brass'), slab('hub_cap', 8, 23.4, 8, 2.2, 1.2, 2.2, 'magenta')]
+    tubes = []
+    for s in ALL:
+        d = 5.0 if on else 3.9
+        tubes += on_side(s, [box('arm', (8, 21.5, 8 + d / 2), (1.2, 0.9, d), 'polished'),
+                             box('vial', (8, 19.6 if on else 19.0, 8 + d), (2.2, 3.6, 2.2), tube_m, r=(-22.5 if on else 0, 0, 0)),
+                             box('vial_cap', (8, 21.7 if on else 21.3, 8 + d - (0.8 if on else 0)), (2.7, 0.9, 2.7), 'iron', r=(-22.5 if on else 0, 0, 0))])
+    return body, parts + tubes
+
+
+def enricher(on):
+    """Enriquecedora: el mineral flota entre dos anillos de bobinas sobre agua destilada."""
+    water, ore, coil = ('distilled_on', 'ore_on', 'split_on') if on else ('distilled_off', 'cobble', 'copper')
+    face = ('mint_plate', [(4, 3, 12, 12, water)])
+    body = shell('white', {**sides(face), 'up': 'mint_plate', 'down': 'iron_plate'})
+
+    def front():
+        out = glazed(4, 3, 12, 12, 'mint')
+        v = 8.6 if on else 5.4
+        out += [rel('ore', 8, v, 3.2, 3.2, 0.5, ore, a=22.5), rel('ore', 8, v, 2.0, 2.0, 0.6, ore, a=-22.5)]
+        out += [rel('coil', u, 7.5, 1.1, 9.4, 0.85, coil) for u in (2.3, 13.7)]
+        out += [rel('coil_cap', u, y, 1.8, 0.9, 1.0, 'brass') for u in (2.3, 13.7) for y in (2.6, 12.4)]
+        return out + lamp(8, 14.2, on)
+
+    parts = around(ALL, front) + corners('corner', 0.4, 1.6, 0.1, 1.8, 'polished')
+    parts += collar('pool', (8, 8), 6.8, 1.2, 16, 18.4, 'mint_plate') + collar('pool_rim', (8, 8), 7.2, 1.7, 18.4, 19.1, 'polished')
+    parts += [slab('water', 8, 16, 8, 11.2, 1.9, 11.2, water)]
+    for i, j in CORNERS:
+        x, z = 1.7 + 12.6 * i, 1.7 + 12.6 * j
+        parts += [slab('post', x, 16, z, 1.6, 8.4, 1.6, 'polished'), slab('post_cap', x, 24.4, z, 2.2, 0.9, 2.2, 'brass')]
+    for y, half in ((20.4, 5.8), (23.4, 5.8)):
+        parts += collar('coil', (8, 8), half, 1.0, y, y + 0.9, coil)
+    y = 21.9 if on else 19.4
+    return body, parts + [box('ore', (8, y, 8), (3.8, 3.8, 3.8), ore, r=(0, 45, 0)), box('ore', (8, y, 8), (4.6, 2.2, 2.4), ore, r=(0, 0, 22.5)),
+                          box('ore', (8, y + 0.1, 8), (2.2, 2.4, 4.8), ore, r=(22.5, 0, 0))]
+
+
+def assembler(on):
+    """Ensambladora: un brazo suelda chips en una placa; en cada lado, la cinta con las placas."""
+    face = ('ivory_plate', [(2.6, 4, 13.4, 10, 'dark')])
+    body = shell('black_steel', {**sides(face), 'up': 'ivory_plate', 'down': 'black_plate'})
+
+    def front():
+        out = frame('bezel', 2.6, 4, 13.4, 10, 0.8, 0.9, 'ivory') + [rel('belt', 8, 4.9, 10.8, 1.5, 0.6, 'element')]
+        for n, u in enumerate((4.6, 8.0, 11.4)):
+            u += 0.8 if on else 0
+            out += [rel('card', min(u, 11.9), 6.4, 2.4, 1.2, 0.7 + 0.01 * n, 'board'), rel('chip', min(u, 11.9), 7.3, 1.1, 0.8, 0.65, 'black_steel')]
+        out += [rel('tool', 8, 9.0, 1.0, 2.0, 0.8, 'polished')] + ([rel('spark', 8, 7.9, 0.9, 0.7, 0.88, 'weld')] if on else [])
+        out += [rel('panel', 8, 12.8, 8.4, 2.4, 0.5, 'steel')]
+        out += [rel('key', u, 12.8, 1.1, 1.1, 0.75, ('bulb_amber' if on else 'bulb_off') if n == 1 else 'brass') for n, u in enumerate((5.4, 8.0, 10.6))]
+        return out
+
+    parts = around(ALL, front) + corners('armor', 0.5, 2.2, 0.1, 2.4, 'black_steel')
+    parts += [slab('deck', 8, 16, 8, 14.6, 0.8, 14.6, 'ivory'), slab('bench', 5.6, 16.8, 8, 8.4, 1.0, 9.4, 'steel'),
+              slab('board', 5.6, 17.8, 8, 6.4, 0.5, 7.4, 'board')]
+    parts += [slab('chip', x, 18.3, z, 1.6, 0.8, 1.6, m) for x, z, m in ((3.8, 5.8, 'black_steel'), (7.4, 10.4, 'black_steel'), (3.8, 10.2, 'brass'))]
+    # Brazo: base, columna, codo, antebrazo y herramienta sobre la placa
+    tip = 19.3 if on else 21.4
+    parts += [slab('arm_base', 12.6, 16.8, 8, 4.6, 1.4, 4.6, 'black_steel'), slab('arm_neck', 12.6, 18.2, 8, 3.0, 1.2, 3.0, 'yellow'),
+              slab('column', 12.6, 19.4, 8, 2.2, 5.0, 2.2, 'yellow_plate'), box('elbow', (12.6, 24.9, 8), (3.2, 2.2, 3.2), 'black_steel'),
+              box('forearm', (8.9, 24.9, 8), (5.4, 1.7, 2.0), 'yellow_plate'), box('wrist', (5.6, 24.7, 8), (2.4, 2.3, 2.4), 'black_steel')]
+    parts += rod('tool', 5.6, 8, tip, 23.8, 0.7, 'polished') + [slab('nozzle', 5.6, tip - 0.5, 8, 0.9, 0.6, 0.9, 'brass')]
+    return body, parts + ([slab('spark', 5.6, 18.3, 8, 1.4, 0.6, 1.4, 'weld')] if on else [])
+
+
+def recycler(on):
+    """Recicladora: tolva con dos rodillos y chatarra; en cada lado, las tres flechas."""
+    a, b = ('teeth_fwd', 'teeth_back') if on else ('teeth', 'teeth')
+    sign = 'arrow_on' if on else 'ivory'
+    face = ('forest_plate', [(3, 3, 13, 13, 'black_plate')])
+    body = shell('forest', {**sides(face), 'up': 'black_plate', 'down': 'black_plate'})
+
+    def front():
+        out = frame('bezel', 3, 3, 13, 13, 0.7, 0.8, 'forest')
+        for n in range(3):  # cada flecha: un lado del triángulo y su punta
+            t = math.radians(120 * n)
+            c, s = math.cos(t), math.sin(t)
+            at = lambda x, y: (8 + x * c - y * s, 7.5 + x * s + y * c)  # noqa: E731
+            u, v = at(-0.5, -2.3)
+            out += [rel('arrow', u, v, 4.0, 1.3, 0.5 + 0.03 * n, sign, a=120 * n if n < 2 else -120)]
+            u, v = at(2.1, -2.3)
+            out += [rel('head', u, v, 1.9, 1.9, 0.6 + 0.03 * n, sign, a=(120 * n + 45) if n < 1 else 120 * n + 45 - 180)]
+        return out + lamp(8, 14.6, on)
+
+    parts = around(ALL, front) + corners('armor', 0.5, 2.3, 0.1, 2.6, 'black_steel')
+    parts += collar('bin', (8, 8), 6.4, 1.2, 16, 18.6, 'forest_plate') + collar('bin', (8, 8), 7.2, 1.3, 18.6, 21.4, 'forest_plate')
+    parts += collar('bin_rim', (8, 8), 7.8, 1.9, 21.4, 22.3, 'hazard')
+    for z, m in ((5.6, a), (10.4, b)):
+        parts += tube('drum', (8, 17.6, z), 11.2, 1.9, m, axis='x')
+    y = 20.2 if on else 20.9
+    parts += [box('scrap', (5.4, y, 6.2), (3.8, 0.8, 3.0), 'copper', r=(0, 0, 22.5)), box('scrap', (10.2, y + 0.3, 9.6), (3.4, 0.8, 3.6), 'billet_off', r=(22.5, 0, 0)),
+              box('scrap', (10.6, y + 0.2, 5.4), (1.0, 3.6, 1.0), 'brass', r=(0, 0, -45)), box('scrap', (5.6, y + 0.4, 10.6), (2.4, 2.4, 0.8), 'board', r=(0, 22.5, 0))]
+    return body, parts
+
+
+def molecular_fabricator(on):
+    """Fabricadora molecular (T5): runas y oro, cuatro pilones y un cristal estabilizado entre dos anillos."""
+    gem, ring_m, rune = ('stab_on', 'stab_ring', 'runes_on') if on else ('stab_off', 'gold_trim', 'runes')
+    face = (rune, [(5, 4, 11, 12, gem)])
+    body = shell('obsidian', {**sides(face), 'up': rune, 'down': 'obsidian'})
+
+    def front():
+        out = frame('bezel', 5, 4, 11, 12, 0.9, 0.9, 'gold_trim')
+        out += [rel('bar', 8, v, 6, 0.6, 0.55, 'gold_trim') for v in (6.6, 9.4)] + [rel('eye', 8, 8, 1.9, 1.9, 0.95, gem, a=45)]
+        out += [rel('strip', u, 8, 0.7, 9.6, 0.6, ring_m) for u in (2.9, 13.1)]
+        return out + [rel('stud', u, v, 1.3, 1.3, 0.8, 'gold_trim', a=45) for u in (2.9, 13.1) for v in (2.4, 13.6)]
+
+    parts = around(ALL, front) + corners('corner', 0.5, 2.0, 0.1, 2.6, 'gold_trim') + corners('corner', 0.5, 2.0, 13.4, 16.3, 'gold_trim')
+    parts += [slab('dais', 8, 16, 8, 11.0, 1.0, 11.0, 'obsidian'), slab('dais', 8, 17.0, 8, 7.4, 0.8, 7.4, rune), slab('seat', 8, 17.8, 8, 3.6, 0.6, 3.6, 'gold_trim')]
+    for i, j in CORNERS:
+        x, z = 2.3 + 11.4 * i, 2.3 + 11.4 * j
+        parts += [slab('pylon', x, 16.3, z, 2.6, 4.4, 2.6, 'obsidian'), slab('pylon_band', x, 20.7, z, 3.0, 0.7, 3.0, 'gold_trim'),
+                  slab('pylon', x, 21.4, z, 1.8, 2.6, 1.8, 'obsidian'), slab('pylon_gem', x, 24.0, z, 1.4, 1.5, 1.4, gem)]
+    lift = 1.0 if on else 0.0
+    for y, half in ((20.0 + lift, 4.4), (22.6 + lift, 3.7)):
+        parts += collar('ring', (8, 8), half, 0.8, y, y + 0.7, ring_m)
+    y = 21.6 + lift
+    return body, parts + [box('crystal', (8, y, 8), (2.8, 5.0, 2.8), gem, r=(0, 45, 0)), box('crystal_tip', (8, y + 2.9, 8), (1.7, 0.9, 1.7), gem, r=(0, 45, 0)),
+                          box('crystal_tip', (8, y - 2.8, 8), (1.7, 0.7, 1.7), gem, r=(0, 45, 0))]
+
+
 MACHINES = ((furnace_electric, 'Horno eléctrico'), (crusher, 'Trituradora'), (alloy_smelter, 'Fundidora de aleaciones'),
             (compactor, 'Compactadora'), (press_industrial, 'Prensa industrial'))
 FLUID_MACHINES = ((ore_washer, 'Lavadora de minerales'), (purifier, 'Purificadora'), (distiller, 'Destilador'),
                   (extruder, 'Extrusora'), (liquefier, 'Licuadora'), (solidifier, 'Solidificadora'), (refinery, 'Refinadora'),
                   (crystallizer, 'Cristalizadora'))
+LATE_MACHINES = ((pulverizer, 'Pulverizadora'), (decompactor, 'Descompactadora'), (cutter, 'Cortadora'), (separator, 'Separadora'),
+                 (centrifuge, 'Centrifugadora'), (enricher, 'Enriquecedora'), (assembler, 'Ensambladora'), (recycler, 'Recicladora'),
+                 (molecular_fabricator, 'Fabricadora molecular'))
 
 
 def machine(make, on, name):
     body, parts = make(on)
-    it = table(make.__name__ + ('_on' if on else ''), bury(body, parts), name, 4, 2 if make in (crusher, ore_washer) else 5)
+    it = table(make.__name__ + ('_on' if on else ''), bury(body, parts), name, 4, 2 if make in (crusher, ore_washer, separator, recycler) else 5)
     for p in it.parts:
         assert p.to[1] <= 17 or all(-0.01 <= v[k] <= 16.01 for v in p.vertices() for k in (0, 2) if v[1] > 17), \
             '%s: %s asoma de la planta del bloque por arriba' % (it.id, p.name)
     return it
 
 
-def models(machines=MACHINES + FLUID_MACHINES):
+def models(machines=MACHINES + FLUID_MACHINES + LATE_MACHINES):
     return [machine(make, on, name) for make, name in machines for on in (False, True)]
 
 
 if __name__ == '__main__':
     target = sys.argv[1] if len(sys.argv) > 1 else 'E:/Dev/RPGRoll/docs/utilities/arte'
-    phases = {'fase4': models(MACHINES), 'fase4b2': models(FLUID_MACHINES)}
+    phases = {'fase4': models(MACHINES), 'fase4b2': models(FLUID_MACHINES), 'fase4c2': models(LATE_MACHINES)}
     items = [item for group in phases.values() for item in group]
     for item in items:
         mesas.check(item)

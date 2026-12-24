@@ -1,5 +1,8 @@
 package com.sack.rpgroll.fishing;
 
+import com.sack.rpgroll.fishing.gui.FishingMenus;
+import com.sack.rpgroll.fishing.gui.MenuPrompts;
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 
@@ -46,6 +49,7 @@ public class FishingPlugin extends JavaPlugin {
     private FishingCatchEngine catchEngine;
     private FishingCastListener castListener;
     private LangManager langManager;
+    private boolean packServed; // SackResourcePack tiene los fondos del jar
 
     @Override
     public void onEnable() {
@@ -54,7 +58,10 @@ public class FishingPlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-
+        if (!LibVersion.atLeast(this, "1.1.16")) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         saveDefaultConfig();
 
@@ -63,15 +70,13 @@ public class FishingPlugin extends JavaPlugin {
 
         langManager = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         langManager.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.fishing.gui.FishingMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
-
         new ModuleAssetSync(this, "fishing").syncAll();
 
         // Pack de Bedrock y proyectos de Blockbench de los modelos de fábrica, para el dueño.
         new DirectoryCreator(this).create(MODEL_DIRECTORIES);
         new ResourceCopier(this).copyDirectories(MODEL_DIRECTORIES);
-        registerPack();
+        packServed = registerPack();
+        FishingMenus.register(getConfig().getString("menus.pack"), packServed);
 
         speciesManager = new FishSpeciesManager(this);
         speciesManager.initialize();
@@ -106,7 +111,7 @@ public class FishingPlugin extends JavaPlugin {
         com.sack.rpgroll.common.fishing.CatchSource.register(this,
                 new com.sack.rpgroll.fishing.integration.MachineCatchSource(catchEngine, langManager));
 
-        ChatPromptManager chatPromptManager = new ChatPromptManager(this, langManager);
+        ChatPromptManager chatPromptManager = new MenuPrompts(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
 
         FishingMinigameManager minigameManager = new FishingMinigameManager(this, langManager);
@@ -139,8 +144,7 @@ public class FishingPlugin extends JavaPlugin {
 
     /** Vuelve a aplicar lo del config.yml que se usa en caliente (tras {@code reloadConfig()}). */
     public void applySettings() {
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.fishing.gui.FishingMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        FishingMenus.register(getConfig().getString("menus.pack"), packServed);
         catchEngine.setChances(getConfig().getDouble("treasure-chance", 0.05), getConfig().getDouble("junk-chance", 0.10));
         castListener.setRpgMode(getConfig().getBoolean("rpg-mode", true));
     }
@@ -185,22 +189,24 @@ public class FishingPlugin extends JavaPlugin {
     }
 
     /**
-     * El pack de Java de los modelos de fábrica viaja dentro del jar ({@code resourcepack/}) y se
-     * registra en SackResourcePack si está. Sin él, el dueño lo sirve por su cuenta.
+     * El pack de Java de los modelos de fábrica y los fondos de los menús viaja dentro del jar
+     * ({@code resourcepack/}) y se registra en SackResourcePack si está. Sin él, el dueño lo sirve por su cuenta.
      */
-    private void registerPack() {
+    private boolean registerPack() {
 
         if (!getServer().getPluginManager().isPluginEnabled("SackResourcePack")
                 || !getConfig().getBoolean("resource-pack.register-in-sackresourcepack", true)) {
-            return;
+            return false;
         }
         try {
             if (com.sack.rpgroll.sackresourcepack.api.AssetsAPI.isReady()
                     && com.sack.rpgroll.sackresourcepack.api.AssetsAPI.assets().registerPlugin(this)) {
-                getLogger().info("✔ Modelos registrados en SackResourcePack (aplica con /srp publish).");
+                getLogger().info("✔ Modelos y menús registrados en SackResourcePack (aplica con /srp publish).");
+                return true;
             }
         } catch (LinkageError e) {
             getLogger().warning("✘ No se pudo registrar el pack en SackResourcePack: " + e.getMessage());
         }
+        return false;
     }
 }

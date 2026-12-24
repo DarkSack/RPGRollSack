@@ -1,5 +1,8 @@
 package com.sack.rpgroll.guilds;
 
+import com.sack.rpgroll.common.assets.ModuleAssetSync;
+import com.sack.rpgroll.guilds.gui.GuildMenus;
+import com.sack.rpgroll.guilds.gui.MenuPrompts;
 import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
@@ -59,6 +62,7 @@ public class GuildsPlugin extends JavaPlugin {
     private ChatPromptManager chatPromptManager;
     private GuildServices services;
     private LangManager langManager;
+    private boolean packServed; // SackResourcePack tiene los fondos del jar
 
     @Override
     public void onEnable() {
@@ -82,8 +86,11 @@ public class GuildsPlugin extends JavaPlugin {
         // LangManager - Mensajes por idioma (lang/es.yml, en.yml, pt_BR.yml)
         langManager = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         langManager.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.guilds.gui.GuildMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        packServed = ModuleAssetSync.registerEmbeddedPack(this);
+        if (packServed) {
+            getLogger().info("✔ Menús registrados en SackResourcePack (aplica con /srp publish).");
+        }
+        registerMenus();
 
         teamManager = new TeamManager();
         matchmakingQueue = new TeamMatchmakingQueue(teamManager);
@@ -105,7 +112,7 @@ public class GuildsPlugin extends JavaPlugin {
         rankingManager = new GuildRankingManager(guildManager);
         buffCalculator = new BuffCalculator(teamManager, guildManager);
 
-        chatPromptManager = new ChatPromptManager(this, langManager);
+        chatPromptManager = new MenuPrompts(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
 
         services = new GuildServices(teamManager, matchmakingQueue, pingManager, teamChatListener, guildManager,
@@ -220,8 +227,12 @@ public class GuildsPlugin extends JavaPlugin {
     public void reloadLangManager() {
         reloadConfig();
         langManager.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.guilds.gui.GuildMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        registerMenus();
+    }
+
+    /** Los fondos según {@code menus.pack}. */
+    private void registerMenus() {
+        GuildMenus.register(getConfig().getString("menus.pack"), packServed);
     }
 
 }

@@ -1,0 +1,104 @@
+# Pulverizadora (pulverizer) de RPGRoll-Utilities-Machines. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on, menu, craft, ticks, energy, import y recipes.
+#   Al reiniciar: crear o borrar archivos, enabled, type, tier y slots. /rpgu reload avisa si hay algo pendiente.
+#   Un model o un menu nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Las máquinas ya colocadas se quedan quietas con su contenido y un
+#   administrador las recupera con /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#   Bajar slots no borra nada: lo que quede fuera se guarda y vuelve si el tamaño vuelve (recover también lo entrega).
+#
+# Campos
+#   type        machine (máquina de recetas)
+#   enabled     false lo apaga sin borrar el archivo
+#   tier        1 a 5: búfer y transferencia de ese nivel en energy.yml de RPGRoll-Utilities
+#   name        nombre en es, en y pt_BR
+#   model, model_on, menu   opcionales: modelo apagado y encendido (item_model, "pack:modelo") y fondo del menú.
+#               Si faltan, los de este bloque o los genéricos de máquina
+#   slots       inputs y outputs de 1 a 6; one_per_ingredient: cada ingrediente en una sola ranura
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#   ticks       lo que tarda una operación, de 5 a 72000 (20 = 1 segundo)
+#   energy      RE de una operación; por tick, como mucho 1/20 del búfer de la máquina. Se cobra por tick y en enteros
+#               hacia arriba: si energy no es múltiplo de ticks, la operación gasta algo más de lo escrito
+#   import      además, recetas de otro sitio con esos ticks y esa energía: smelting (las de horno del juego), stonecutting
+#               (las del cortapiedras), compression o decompression (los comprimidos de Utilities, en un sentido o en
+#               otro). No salen en el recetario, y las de aquí mandan si gastan lo mismo. Si de una misma cosa salen
+#               varias, la máquina hace la primera; en su menú, un clic en el reloj elige cuál
+#   recipes     ingredients, de 1 a 64 de cada uno y no más clases que inputs; output, que puede ser vanilla y si falta
+#               es el nombre de la receta; amount, 1 si falta. Cada receta puede llevar sus propios ticks y energy
+#   blocks.energy-multiplier y blocks.time-multiplier de config.yml multiplican energy y ticks de todos los bloques.
+#
+# Minúsculas = un id de Utilities (material, comprimido o dispositivo); MAYÚSCULAS = un material de Minecraft.
+#
+# Una receta que incumple una regla se omite y queda en el log con el primer motivo (/rpgu recipe validate):
+#   machine      import no es válido
+#   id, ingredients, output, amount, ticks, energy
+#   conflict     otra receta de esta máquina gasta las mismas cosas
+#   gain         con otras recetas daría vueltas sacando más de lo que se mete
+# Un archivo o un campo de bloque no válido omite el bloque entero (/rpgu blocks validate).
+#
+# Cuidado: "gain" conoce las recetas de Utilities y las de horno, pero no las de la mesa de crafteo del juego ni las de
+# otros plugins. Antes de bajar el coste de algo que se pueda deshacer en la mesa (bloques, pepitas), haz la cuenta.
+type: machine
+enabled: true
+tier: 2
+name:
+  es: "Pulverizadora"
+  en: "Pulverizer"
+  pt_BR: "Pulverizador"
+slots: {inputs: 3, outputs: 6, one_per_ingredient: false}
+craft: {tier: 2, ingredients: {casing_industrial: 1, motor: 1, gear: 2, FLINT: 8, circuit_basic: 1}}
+ticks: 60
+energy: 1200
+recipes:
+  dandelion: {ingredients: {DANDELION: 1}, output: YELLOW_DYE, amount: 2}
+  sunflower: {ingredients: {SUNFLOWER: 1}, output: YELLOW_DYE, amount: 4}
+  poppy: {ingredients: {POPPY: 1}, output: RED_DYE, amount: 2}
+  red_tulip: {ingredients: {RED_TULIP: 1}, output: RED_DYE, amount: 2}
+  rose_bush: {ingredients: {ROSE_BUSH: 1}, output: RED_DYE, amount: 4}
+  beetroot: {ingredients: {BEETROOT: 1}, output: RED_DYE, amount: 2}
+  orange_tulip: {ingredients: {ORANGE_TULIP: 1}, output: ORANGE_DYE, amount: 2}
+  torchflower: {ingredients: {TORCHFLOWER: 1}, output: ORANGE_DYE, amount: 2}
+  pink_tulip: {ingredients: {PINK_TULIP: 1}, output: PINK_DYE, amount: 2}
+  peony: {ingredients: {PEONY: 1}, output: PINK_DYE, amount: 4}
+  pink_petals: {ingredients: {PINK_PETALS: 1}, output: PINK_DYE, amount: 2}
+  allium: {ingredients: {ALLIUM: 1}, output: MAGENTA_DYE, amount: 2}
+  lilac: {ingredients: {LILAC: 1}, output: MAGENTA_DYE, amount: 4}
+  blue_orchid: {ingredients: {BLUE_ORCHID: 1}, output: LIGHT_BLUE_DYE, amount: 2}
+  cornflower: {ingredients: {CORNFLOWER: 1}, output: BLUE_DYE, amount: 2}
+  pitcher_plant: {ingredients: {PITCHER_PLANT: 1}, output: CYAN_DYE, amount: 4}
+  azure_bluet: {ingredients: {AZURE_BLUET: 1}, output: LIGHT_GRAY_DYE, amount: 2}
+  oxeye_daisy: {ingredients: {OXEYE_DAISY: 1}, output: LIGHT_GRAY_DYE, amount: 2}
+  white_tulip: {ingredients: {WHITE_TULIP: 1}, output: LIGHT_GRAY_DYE, amount: 2}
+  lily_of_the_valley: {ingredients: {LILY_OF_THE_VALLEY: 1}, output: WHITE_DYE, amount: 2}
+  wither_rose: {ingredients: {WITHER_ROSE: 1}, output: BLACK_DYE, amount: 2}
+  ink_sac: {ingredients: {INK_SAC: 1}, output: BLACK_DYE, amount: 2}
+  cocoa_beans: {ingredients: {COCOA_BEANS: 1}, output: BROWN_DYE, amount: 2}
+  cactus: {ingredients: {CACTUS: 1}, output: GREEN_DYE, amount: 2}
+  sea_pickle: {ingredients: {SEA_PICKLE: 1}, output: LIME_DYE, amount: 2}
+  white_wool: {ingredients: {WHITE_WOOL: 1}, output: STRING, amount: 3}
+  orange_wool: {ingredients: {ORANGE_WOOL: 1}, output: STRING, amount: 3}
+  magenta_wool: {ingredients: {MAGENTA_WOOL: 1}, output: STRING, amount: 3}
+  light_blue_wool: {ingredients: {LIGHT_BLUE_WOOL: 1}, output: STRING, amount: 3}
+  yellow_wool: {ingredients: {YELLOW_WOOL: 1}, output: STRING, amount: 3}
+  lime_wool: {ingredients: {LIME_WOOL: 1}, output: STRING, amount: 3}
+  pink_wool: {ingredients: {PINK_WOOL: 1}, output: STRING, amount: 3}
+  gray_wool: {ingredients: {GRAY_WOOL: 1}, output: STRING, amount: 3}
+  light_gray_wool: {ingredients: {LIGHT_GRAY_WOOL: 1}, output: STRING, amount: 3}
+  cyan_wool: {ingredients: {CYAN_WOOL: 1}, output: STRING, amount: 3}
+  purple_wool: {ingredients: {PURPLE_WOOL: 1}, output: STRING, amount: 3}
+  blue_wool: {ingredients: {BLUE_WOOL: 1}, output: STRING, amount: 3}
+  brown_wool: {ingredients: {BROWN_WOOL: 1}, output: STRING, amount: 3}
+  green_wool: {ingredients: {GREEN_WOOL: 1}, output: STRING, amount: 3}
+  red_wool: {ingredients: {RED_WOOL: 1}, output: STRING, amount: 3}
+  black_wool: {ingredients: {BLACK_WOOL: 1}, output: STRING, amount: 3}
+  sugar_cane: {ingredients: {SUGAR_CANE: 1}, output: SUGAR, amount: 2}
+  glass: {ingredients: {GLASS: 1}, output: SAND}
+  bricks: {ingredients: {BRICKS: 1}, output: SAND, amount: 2}
+  sandstone: {ingredients: {SANDSTONE: 1}, output: SAND, amount: 4}
+  red_sandstone: {ingredients: {RED_SANDSTONE: 1}, output: RED_SAND, amount: 4}
+  scrap: {ingredients: {scrap: 9}, output: dust_iron, ticks: 200, energy: 4000}

@@ -5,6 +5,8 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import java.io.File;
 import java.io.IOException;
 import java.util.logging.Logger;
+import com.sack.rpgroll.common.content.ContentLoader;
+import com.sack.rpgroll.config.DefinitionFiles;
 
 /** Serializa un {@link Skill} completo de vuelta a YAML — inverso de {@link SkillParser}. */
 public class SkillDefinitionWriter {
@@ -32,7 +34,7 @@ public class SkillDefinitionWriter {
             if (!folder.exists()) {
                 folder.mkdirs();
             }
-            com.sack.rpgroll.common.content.ContentLoader.save(config, new File(folder, skill.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, skill.id()));
         } catch (IOException e) {
             logger.warning("✘ Error guardando skill '" + skill.id() + "': " + e.getMessage());
         }

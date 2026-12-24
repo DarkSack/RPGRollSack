@@ -26,7 +26,7 @@ Desde la raíz del repo y siempre después de fase2/construir.py, que borra todo
 
     python -I utilities/art/fase3/fondos.py [ruta a sackito-network/infra/maquinas] [carpeta de las vistas previas]
 
-Las vistas previas son menus.png de fase4 y, con los de fluidos, el de fase4b2.
+Las vistas previas son menus.png de fase4, el de fase4b2 (con los de fluidos) y el de fase4c2.
 """
 import json
 import sys
@@ -82,13 +82,20 @@ FLUID_MACHINES = {'ore_washer': ((52, 152, 142), 3, 6, [28]), 'purifier': ((206,
                   'distiller': ((150, 96, 58), 1, 1, [28, 33]), 'extruder': ((164, 44, 34), 1, 6, [28, 29]),
                   'liquefier': ((226, 190, 44), 3, 1, [33, 34]), 'solidifier': ((132, 206, 236), 1, 6, [28, 29]),
                   'refinery': ((66, 84, 160), 1, 1, [28, 33]), 'crystallizer': ((206, 146, 226), 3, 6, [28])}
+# Las de la 4C-2, con y sin fluidos.
+LATE_MACHINES = {'pulverizer': ((224, 104, 122), 3, 6, []), 'decompactor': ((52, 176, 200), 3, 6, []),
+                 'cutter': ((200, 164, 104), 3, 6, []), 'separator': ((148, 152, 66), 3, 6, []),
+                 'centrifuge': ((172, 62, 150), 3, 6, [28, 33]), 'enricher': ((112, 208, 160), 3, 6, [28]),
+                 'assembler': ((228, 214, 168), 6, 6, []), 'recycler': ((34, 116, 70), 3, 6, []),
+                 'molecular_fabricator': ((70, 50, 108), 6, 6, [])}
 # Un solo depósito (FluidDeviceMenu): cubo, depósito y cubo; estado, dueño, info, caras y acceso.
 FLUID_DEVICE = ('forja', 3, [11, 13, 15], {}, [18, 20, 22, 24, 26])
 FLUID_DEVICES = {'tank_generic': (96, 168, 204), 'pump_generic': (64, 130, 204), 'fluid_device': (226, 150, 40)}
 
 
 def fluid_machine(inputs, outputs, tanks):
-    return ('forja', 6, INPUTS[:inputs] + OUTPUTS[:outputs] + UPGRADES + tanks + BUCKETS, {}, [22, 45, 47, 49, 51, 53])
+    return ('forja', 6, INPUTS[:inputs] + OUTPUTS[:outputs] + UPGRADES + tanks + (BUCKETS if tanks else []), {},
+            [22, 45, 47, 49, 51, 53])
 
 
 def band(m, color, im):
@@ -182,9 +189,12 @@ def main(maquinas, preview_dir):
     menus['machine_generic'] = (MACHINE, OUT, partial(machine, m, GENERIC))
     fluids = {f'machine_{k}': (fluid_machine(i, o, tanks), OUT_MACHINES, partial(wet, m, color, tanks))
               for k, (color, i, o, tanks) in FLUID_MACHINES.items()}
+    late = {f'machine_{k}': (fluid_machine(i, o, tanks), OUT_MACHINES, partial(wet, m, color, tanks) if tanks else partial(machine, m, color))
+            for k, (color, i, o, tanks) in LATE_MACHINES.items()}
     fluids['machine_generic_fluid'] = (fluid_machine(3, 6, TANKS), OUT, partial(wet, m, GENERIC, TANKS))
     fluids.update({k: (FLUID_DEVICE, OUT, partial(one_tank, m, color)) for k, color in FLUID_DEVICES.items()})
     menus.update(fluids)
+    menus.update(late)
     mj.MENUS_JUGADOR.update({k: v[0] for k, v in menus.items()})
     images = []
     for menu_id, ((_, rows, *_rest), out, finish) in menus.items():
@@ -208,8 +218,8 @@ def main(maquinas, preview_dir):
                {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/menus/invisible'}})
     write_json(OUT / 'items' / 'menus' / 'invisible.json',
                {'model': {'type': 'minecraft:model', 'model': f'{NS}:menus/invisible'}})
-    for phase, own in (('fase4', False), ('fase4b2', True)):
-        preview([x for x in images if (x[0] in fluids) == own], Path(preview_dir) / phase / 'menus.png')
+    for phase, own in (('fase4', menus.keys() - fluids.keys() - late.keys()), ('fase4b2', fluids.keys()), ('fase4c2', late.keys())):
+        preview([x for x in images if x[0] in own], Path(preview_dir) / phase / 'menus.png')
     print(f'fondos: {len(images)} menús e invisible en {OUT} y {OUT_MACHINES}')
 
 

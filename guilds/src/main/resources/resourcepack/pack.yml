@@ -1,0 +1,8 @@
+# Fondos de los menús de RPGRoll-Guilds, generados con tools/guilds/menus.py.
+id: rpgroll-guilds
+name: rpgroll-guilds
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_guilds
+priority: 25
+description: 'Menús de RPGRoll-Guilds'

@@ -14,7 +14,13 @@ public record BlockLook(String model, String modelOn, String menu) {
     public static BlockLook generic(String type, int tier, boolean fluids) {
         return switch (type) {
             case "cable" -> of("energy_cable_t" + tier);
-            case "battery" -> of(tier == 1 ? "energy_cell" : tier == 2 ? "battery_bank" : "accumulator_industrial");
+            case "battery" -> of(switch (tier) {
+                case 1 -> "energy_cell";
+                case 2 -> "battery_bank";
+                case 3 -> "accumulator_industrial";
+                case 4 -> "accumulator_quantum";
+                default -> "accumulator_stabilized";
+            });
             case "generator_fuel" -> of("gen_coal");
             case "solar" -> of("solar_panel");
             case "generator_lava" -> of("gen_lava");

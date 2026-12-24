@@ -4,6 +4,8 @@ import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.items.core.SocketDefinition;
+import com.sack.rpgroll.items.gui.ChatFormats;
+import com.sack.rpgroll.items.gui.ItemMenus;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -12,22 +14,22 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-import java.util.Arrays;
-import java.util.List;
 
 /** Editor de ranuras de socket (para insertar gemas en tiempo de juego). */
 public class SocketsEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int ADD_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    public static final String BACKGROUND = "engarces";
+    public static final int SIZE = 45;
+    public static final int ADD_SLOT = 40;
+    public static final int BACK_SLOT = 44;
 
     private final EditorSession session;
     private final LangManager lang;
     private final Runnable onBack;
 
     public SocketsEditorGUI(Player player, EditorSession session, Runnable onBack) {
-        super(player, session.chatPromptManager.lang().component("editor.sockets.title", "id", session.original.id()), SIZE);
+        super(player, ItemMenus.title(BACKGROUND, session.chatPromptManager.lang().component("editor.sockets.title",
+                "id", session.original.id())), SIZE);
         this.session = session;
         this.lang = session.chatPromptManager.lang();
         this.onBack = onBack;
@@ -39,12 +41,11 @@ public class SocketsEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, ItemMenus.filler());
         }
 
         for (int slot = 36; slot < SIZE; slot++) {
-            setItem(slot, new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE)
-                    .setName(Component.text(" ", NamedTextColor.GRAY)).build());
+            setItem(slot, ItemMenus.control());
         }
 
         for (int i = 0; i < session.sockets.size() && i < 36; i++) {
@@ -61,11 +62,11 @@ public class SocketsEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, ItemMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("editor.sockets.add"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("editor.common.back")));
+        setItem(BACK_SLOT, ItemMenus.button(ItemBuilder.createCancelButton(lang.raw("editor.common.back"))));
     }
 
     @Override
@@ -93,22 +94,15 @@ public class SocketsEditorGUI extends InventoryGUI {
     }
 
     private void promptAdd() {
-        session.chatPromptManager.prompt(player, lang.raw("editor.sockets.prompt_add"), value -> {
-
-            String[] parts = value.trim().split("\\s+", 2);
-
-            if (parts.length < 1 || parts[0].isBlank()) {
-                lang.send(player, "editor.common.invalid_format");
-                return;
-            }
-
-            List<String> types = parts.length < 2 || parts[1].equalsIgnoreCase("cualquiera")
-                    ? List.of()
-                    : Arrays.stream(parts[1].split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();
-
-            session.sockets.add(new SocketDefinition(parts[0], types));
-            build();
-        });
+        session.chatPromptManager.prompt(player, lang.raw("editor.sockets.prompt_add"),
+                value -> ChatFormats.read(player, lang, value, line -> {
+                    SocketDefinition socket = ChatFormats.socket(line);
+                    // La gema puesta se guarda por el id del socket: dos iguales compartirían la misma.
+                    if (session.sockets.stream().anyMatch(other -> other.id().equals(socket.id()))) {
+                        throw new IllegalArgumentException(socket.id());
+                    }
+                    return socket;
+                }, session.sockets::add));
     }
 
 }

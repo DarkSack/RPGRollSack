@@ -160,8 +160,17 @@ Lib y su licencia (ver «Bloques en YAML»).
   Si la base rechaza el lote se reintenta fila por fila y esa garantía se pierde hasta el siguiente volcado bueno. Descargar
   un chunk sin dispositivos no guarda nada.
 - **Recetas:** cada archivo conserva su última versión legible. `import: smelting` toma las recetas de horno de
-  `minecraft` y `import: compression` los comprimidos; funcionan pero no se publican en el recetario. Se releen con
+  `minecraft` y `import: compression` los comprimidos; desde la 4C-2, `import: stonecutting` las del cortapiedras y
+  `import: decompression` los comprimidos al revés. Funcionan pero no se publican en el recetario. Se releen con
   `/rpgu reload` y con `/minecraft:reload`.
+- **Varias recetas con lo mismo (4C-2):** de un bloque el cortapiedras saca varias cosas. `MachineRecipes.variants` las junta
+  por ingredientes y el reloj del menú elige (`MachineType.options`, `picked` y `pick`): clic izquierdo, la siguiente; derecho,
+  la anterior. Lo elegido se guarda en `pick` y solo decide entre las que gastan lo mismo que ella; con otra cosa dentro, la
+  primera que se pueda hacer. Entre las recetas propias de un archivo, dos con los mismos ingredientes siguen siendo `conflict`.
+- **Reciclar (4C-2):** `recycle: {return-percent, scrap, items}` en el archivo de una máquina genera
+  `<máquina>/recycle_<pieza>` después de leer todas las recetas. De cada ingrediente cuenta lo mínimo que gasta cualquier
+  receta que haga la pieza, así que fabricar y reciclar pierde siempre; `gain` solo mira la chatarra. Una pieza con nombre
+  propio, encantamientos u otros datos no entra (`RecipeItems.clean`).
 - **Sin la expansión:** sus máquinas colocadas se quedan quietas con su contenido en la base y vuelven al ponerla otra vez.
 
 ## 6 ter. Bloques en YAML (fase 4B-1)

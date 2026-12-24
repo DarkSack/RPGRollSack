@@ -16,6 +16,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -24,11 +25,13 @@ import java.util.function.Supplier;
  *
  * @param cropIcon el dibujo de una etapa, como ítem
  * @param nutrition está desde el primer tick, cuando ya cargaron los demás módulos
+ * @param serves   si los platos se sirven en las mesas
  * @param language el idioma de los nombres
  * @param reload   vuelve a leer la configuración y el contenido, y dice lo que está mal; con un archivo ilegible sigue el
  *                 contenido de antes
  */
-public record CookingServices(StationService stations, CropService crops, Function<String, ItemStack> cropIcon, Supplier<NutritionService> nutrition, LangManager lang, Supplier<String> language,
+public record CookingServices(StationService stations, CropService crops, Function<String, ItemStack> cropIcon, Supplier<NutritionService> nutrition,
+        BooleanSupplier serves, LangManager lang, Supplier<String> language,
         Supplier<List<Problem>> reload) {
 
     public static final String ADMIN = "rpgcooking.admin";

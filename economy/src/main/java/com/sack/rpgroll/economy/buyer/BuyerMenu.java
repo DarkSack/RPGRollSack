@@ -25,6 +25,7 @@ import java.util.stream.Collectors;
  */
 public final class BuyerMenu implements InventoryHolder {
 
+    static final String BACKGROUND = "comprador";
     static final int SIZE = 54;
     static final int DEPOSIT_SLOTS = 45;
     static final int CANCEL = 45;
@@ -35,13 +36,16 @@ public final class BuyerMenu implements InventoryHolder {
     private final BuyerService service;
     private final LangManager lang;
     private final Inventory inventory;
+    private final boolean drawn; // ve los dibujos: no hereda de InventoryGUI, que lo mira sola
     private boolean closed;
 
     public BuyerMenu(Player player, BuyerService service, LangManager lang) {
         this.player = player;
         this.service = service;
         this.lang = lang;
-        this.inventory = Bukkit.createInventory(this, SIZE, EconomyMenus.skin().title("comprador", lang.component("buyer.title")));
+        this.drawn = EconomyMenus.sees(player, BACKGROUND);
+        Component title = lang.component("buyer.title");
+        this.inventory = Bukkit.createInventory(this, SIZE, drawn ? EconomyMenus.title(BACKGROUND, title) : title);
     }
 
     @Override
@@ -51,18 +55,22 @@ public final class BuyerMenu implements InventoryHolder {
 
     public void open() {
 
-        ItemStack filler = EconomyMenus.filler();
+        ItemStack filler = drawn ? EconomyMenus.filler() : ItemBuilder.createFiller();
 
         for (int slot = DEPOSIT_SLOTS; slot < SIZE; slot++) {
             inventory.setItem(slot, filler);
         }
 
-        inventory.setItem(CANCEL, EconomyMenus.skin().button(
+        inventory.setItem(CANCEL, button(
                 new ItemBuilder(Material.BARRIER).setName(lang.component("buyer.cancel_name")).build()));
-        inventory.setItem(HELP, EconomyMenus.skin().button(new ItemBuilder(Material.BOOK).setName(lang.component("buyer.help_name"))
+        inventory.setItem(HELP, button(new ItemBuilder(Material.BOOK).setName(lang.component("buyer.help_name"))
                 .setLore(ItemBuilder.toLoreLines(lang.raw("buyer.help_lore"))).build()));
         refresh();
         player.openInventory(inventory);
+    }
+
+    private ItemStack button(ItemStack item) {
+        return drawn ? EconomyMenus.button(item) : item;
     }
 
     private ItemStack[] deposited() {
@@ -91,8 +99,9 @@ public final class BuyerMenu implements InventoryHolder {
             lore.add(lang.component("buyer.sell_rejected", "count", quote.rejectedSlots().size()));
         }
 
-        inventory.setItem(SELL, new ItemBuilder(quote.lines().isEmpty() ? Material.GRAY_DYE : Material.EMERALD)
-                .setName(lang.component("buyer.sell_name")).setLore(lore).build());
+        ItemStack sell = new ItemBuilder(quote.lines().isEmpty() ? Material.GRAY_DYE : Material.EMERALD)
+                .setName(lang.component("buyer.sell_name")).setLore(lore).build();
+        inventory.setItem(SELL, drawn ? EconomyMenus.drawn(sell, quote.lines().isEmpty() ? "sell_off" : "sell") : sell);
     }
 
     public void sell() {

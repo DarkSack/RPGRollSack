@@ -12,6 +12,7 @@ common:
   invalid_amount: "&cQuantidade inválida."
   invalid_money: "&cValor inválido."
   invalid_price: "&cPreço inválido."
+  invalid_value: "&cValor inválido: {value}"
   need_item_in_hand: "&cVocê precisa estar segurando um item."
   none: "(nenhum)"
   none_keyword: "nenhum"
@@ -25,6 +26,7 @@ common:
   click_edit: "&eClique para editar"
   click_manage: "&7Clique para administrar"
   click_toggle: "&7Clique para alternar"
+  clear_hint: "&7Clique direito para limpar"
   click_plus1_minus1: "&7Clique: +1 · Clique direito: -1"
   click_plus10_minus10: "&7Clique: +10 · Clique direito: -10"
   click_plus01_minus01: "&7Clique: +0.1 · Clique direito: -0.1"
@@ -91,9 +93,10 @@ currency:
     exchange_rate: "&bTaxa de câmbio para a base: {value}"
     is_base: "&6Moeda base: {value}"
     delete: "&cExcluir moeda"
+    delete_default: "&cEsta é a moeda padrão (default-currency no config.yml): não pode ser excluída."
     prompt_symbol: "Digite o novo símbolo:"
     prompt_color: "Digite a cor (NamedTextColor ou #hex):"
-    prompt_permission: "Digite o nó de permissão (ou 'nenhum'):"
+    prompt_permission: "Digite o nó de permissão:"
 
 market:
   browser:
@@ -117,7 +120,7 @@ market:
     click_plus005_minus005: "&7Clique: +0.05 · Clique direito: -0.05"
     recovery_rate: "&bTaxa de recuperação: {value}"
     delete: "&cExcluir produto"
-    prompt_currency: "Digite o id da moeda (ou 'default'):"
+    prompt_currency: "Digite o id da moeda:"
     prompt_category: "Digite a categoria:"
 
 tax:
@@ -139,7 +142,7 @@ tax:
     applies_hint2: "&7(vazio = aplica-se a tudo)"
     enabled: "&6Ativo: {value}"
     delete: "&cExcluir regra"
-    prompt_applies_to: "Digite ids/categorias separados por vírgulas (vazio = tudo):"
+    prompt_applies_to: "Digite ids/categorias separados por vírgulas:"
 
 bank:
   title: "Banco"
@@ -241,6 +244,7 @@ company:
     hired: "&a✔ {name} contratado."
     prompt_fire_name: "Digite o nome do jogador a demitir:"
     fired: "&a✔ {name} demitido."
+    cannot_change: "&cVocê não pode alterar {name}: é o dono, não faz parte da empresa ou você não a administra mais."
     salaries_paid: "&a✔ Pago para {count} funcionário(s)."
     disbanded: "&a✔ Empresa dissolvida."
     disband_failed: "&cVocê não pode receber toda a tesouraria. Libere saldo e tente novamente; o restante continua na empresa."

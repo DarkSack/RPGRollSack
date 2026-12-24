@@ -13,10 +13,27 @@ public final class ExtrasNeeds implements NutritionService.Needs {
     private static final String THIRST = "thirst";
     private static final String STAMINA = "stamina";
 
-    /** Con Extras ya cargado: si tiene la sed encendida. Su API da 0 tanto si está vacía como si no existe. */
+    private boolean thirst;
+
+    /** Con Extras ya cargado. */
     public static boolean available() {
+        return ExtrasAPI.isReady();
+    }
+
+    public ExtrasNeeds() {
+        refresh();
+    }
+
+    /** Se lee de su archivo: su API da 0 tanto si la sed está vacía como si no existe. */
+    @Override
+    public void refresh() {
         File file = new File(Bukkit.getPluginManager().getPlugin("RPGRoll-Extras").getDataFolder(), "stats/thirst.yml");
-        return ExtrasAPI.isReady() && file.isFile() && YamlConfiguration.loadConfiguration(file).getBoolean("enabled", true);
+        thirst = file.isFile() && YamlConfiguration.loadConfiguration(file).getBoolean("enabled", true);
+    }
+
+    @Override
+    public boolean hasThirst() {
+        return thirst;
     }
 
     @Override

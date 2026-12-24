@@ -177,6 +177,8 @@ gui:
     step01_hint: "Clique: +0.1 · Clique direito: -0.1"
     step1min_hint: "Clique: +1 min · Clique direito: -1 min"
     step1200_hint: "Clique: +1200 (1 min) · Clique direito: -1200"
+    not_valid: "&cNão é válido: {value}"
+    clear_hint: "&8Clique direito: esvaziar"
     prompt_name: "Digite o novo nome:"
     prompt_icon: "Digite o Material do ícone:"
     prompt_description: "Digite a nova descrição:"
@@ -285,7 +287,7 @@ gui:
       reskin_cmd_line: "&dReskin — custom model data: {value}"
       reskin_scale_line: "&dReskin — escala: {value}"
       reskin_none: "(nenhum)"
-      reskin_hint: "Reskin próprio (sem ModelEngine) — animal invisível + modelo custom. Shift-clique: remover."
+      reskin_hint: "Reskin próprio (sem ModelEngine) — animal invisível + modelo custom. Clique direito: remover."
       prompt_reskin_material: "Digite o Material base do ítem de reskin (ex. PAPER):"
       prompt_reskin_cmd: "Digite o custom-model-data do reskin (número inteiro):"
 
@@ -313,8 +315,6 @@ gui:
       prompt_attribute_key: "Digite o attribute-key:"
       prompt_species: "Digite ids de espécie separados por vírgulas (vazio = qualquer):"
       prompt_add_mutation: "Digite 'id;nome;TIPO;valor;chance' para adicionar uma mutação:"
-      invalid_format: "Formato inválido — precisa de 5 partes separadas por ';'."
-      invalid_value: "Valor ou chance inválidos."
 
   feed:
     browser:
@@ -381,6 +381,7 @@ gui:
     pick_hint: "Clique para escolher como A ou B"
     slot_unselected: "{label}: (não escolhido)"
     slot_selected: "{label}: {id}"
+    unpick_hint: "&8Clique: soltar"
     pick_two_first: "Escolha dois animais primeiro."
     different_species: "Esses dois não são da mesma espécie."
     same_sex: "Esses dois são do mesmo sexo."

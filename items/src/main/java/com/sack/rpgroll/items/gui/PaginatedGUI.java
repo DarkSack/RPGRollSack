@@ -50,6 +50,7 @@ public abstract class PaginatedGUI extends InventoryGUI {
         clear();
         slotToIndex.clear();
 
+        page = Math.min(page, maxPage()); // al filtrar o al borrar puede haber menos
         int start = page * contentSlotsPerPage;
         int total = totalItemCount();
 

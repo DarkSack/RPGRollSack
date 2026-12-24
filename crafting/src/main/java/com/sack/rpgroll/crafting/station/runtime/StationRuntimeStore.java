@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.logging.Logger;
+import java.util.function.Predicate;
 
 /**
  * Persiste cada {@link StationRuntime} activo en su propio archivo plano
@@ -72,7 +73,21 @@ public class StationRuntimeStore {
         new File(folder, fileName(world, x, y, z)).delete();
     }
 
+    /** Las de los mundos que ya están cargados. */
     public List<StationRuntime> loadAll() {
+        return load(world -> Bukkit.getWorld(world) != null);
+    }
+
+    public List<StationRuntime> loadWorld(String name) {
+        return load(name::equals);
+    }
+
+    /** El de la estación, o el que pida lo que guarda si se le quitaron filas: lo de más se perdía. */
+    static int sizeFor(int configured, int lastSlot) {
+        return Math.max(configured, (lastSlot / 9 + 1) * 9);
+    }
+
+    private List<StationRuntime> load(Predicate<String> worlds) {
 
         List<StationRuntime> runtimes = new ArrayList<>();
 
@@ -98,7 +113,7 @@ public class StationRuntimeStore {
                 continue;
             }
 
-            if (Bukkit.getWorld(world) == null) {
+            if (!worlds.test(world)) {
                 continue;
             }
 
@@ -106,8 +121,11 @@ public class StationRuntimeStore {
             int y = config.getInt("y");
             int z = config.getInt("z");
 
+            var stored = config.getConfigurationSection("inventory");
+            int lastSlot = stored == null ? -1 : stored.getKeys(false).stream().filter(key -> key.matches("\\d{1,2}"))
+                    .mapToInt(Integer::parseInt).filter(slot -> slot < 54).max().orElse(-1);
             StationRuntime runtime = new StationRuntime(stationDefId, world, x, y, z,
-                    def.get().inventorySize(), def.get().guiTitle());
+                    sizeFor(def.get().inventorySize(), lastSlot), def.get().guiTitle());
 
             runtime.setLastPlayerId(config.getString("last-player-id") != null
                     ? UUID.fromString(config.getString("last-player-id")) : null);

@@ -37,7 +37,7 @@ class MachineTypeTest {
                 created++;
                 return MATERIALS.contains(id) ? Optional.of(stacks.of("PAPER#" + id, 1)) : Optional.empty();
             },
-            s -> Optional.of(stacks.kind(s)).filter(k -> k.startsWith("PAPER#")).map(k -> k.substring(6)).filter(MATERIALS::contains),
+            s -> Optional.of(stacks.kind(s)).filter(k -> k.startsWith("PAPER#")).map(k -> k.split("#")[1]).filter(MATERIALS::contains),
             s -> stacks.kind(s).startsWith("PAPER#"), m -> stacks.of(m.name(), 1), stacks);
     private MachineRecipes recipes = new MachineRecipes(List.of(IRON));
     private final List<DeviceView> pushed = new ArrayList<>();
@@ -101,7 +101,7 @@ class MachineTypeTest {
         assertEquals(new EnergySpec(100_000, 500, 0, EnergyRole.CONSUMER, 0), type.energy());
         assertEquals("rpgroll_utilities:crusher_on", type.model(DeviceState.PROCESSING));
         assertNull(type.model(DeviceState.NO_ENERGY));
-        assertThrows(IllegalArgumentException.class, () -> new MachineSpec("x", 4, 1, false));
+        assertThrows(IllegalArgumentException.class, () -> new MachineSpec("x", 6, 1, false));
         assertThrows(IllegalArgumentException.class, () -> new MachineSpec("x", 0, 1, false));
         assertThrows(IllegalArgumentException.class, () -> new MachineSpec("x", 1, 0, false));
         assertThrows(IllegalArgumentException.class, () -> new MachineSpec("x", 1, 7, false));
@@ -123,6 +123,80 @@ class MachineTypeTest {
         assertEquals(DeviceState.NO_INPUT, d.state());
         assertEquals(98_000, EnergySpec.stored(d));
         assertEquals(11, pushed.size()); // empuja en cada tick, también parada
+    }
+
+    private static final UtilRecipe SLAB = recipe("crusher/slab", 100, 10, new Part("STONE_SLAB", 2), new Part("STONE", 1));
+    private static final UtilRecipe BRICKS = recipe("crusher/bricks", 100, 10, new Part("STONE_BRICKS", 1), new Part("STONE", 1));
+
+    /** Con lo mismo se pueden hacer dos cosas: sin elegir, la primera; elegida, solo esa. */
+    @Test void aChosenRecipeWinsOverTheOthersWithTheSameInput() {
+        recipes = new MachineRecipes(List.of(SLAB, BRICKS, IRON));
+        assertEquals(List.of(), type.options(d)); // vacía no hay nada que elegir
+        put("STONE", 3);
+        assertEquals(List.of(SLAB, BRICKS), type.options(d));
+        tick(1);
+        assertEquals(2, out("STONE_SLAB"));
+        type.pick(d, -1); // de automática, hacia atrás: la última
+        assertEquals(BRICKS, type.picked(d));
+        tick(1);
+        assertEquals(1, out("STONE_BRICKS"));
+        assertEquals(2, out("STONE_SLAB"));
+        type.pick(d, 1);
+        assertNull(type.picked(d));
+        type.pick(d, 1);
+        assertEquals(SLAB, type.picked(d));
+    }
+
+    @Test void theChoiceDoesNotStopOtherInputsAndComesBack() {
+        recipes = new MachineRecipes(List.of(SLAB, BRICKS, IRON));
+        put("STONE", 1);
+        type.pick(d, -1);
+        tick(1);
+        assertEquals(1, out("STONE_BRICKS"));
+        put("RAW_IRON", 1);
+        assertEquals(List.of(), type.options(d)); // el hierro solo da una cosa
+        tick(10);
+        assertEquals(2, out("PAPER#dust_iron"));
+        put("STONE", 1);
+        tick(1);
+        assertEquals(2, out("STONE_BRICKS"));
+        recipes = new MachineRecipes(List.of(SLAB, IRON)); // un datapack la quita
+        assertNull(type.picked(d));
+        put("STONE", 1);
+        tick(1);
+        assertEquals(2, out("STONE_SLAB"));
+    }
+
+    /** Sin nada dentro no hay entre qué elegir: el clic del reloj deja de elegir. */
+    @Test void withNothingInsideAClickGoesBackToAutomatic() {
+        recipes = new MachineRecipes(List.of(SLAB, BRICKS));
+        put("STONE", 1);
+        type.pick(d, -1);
+        tick(1);
+        assertEquals(BRICKS, type.picked(d));
+        type.pick(d, 1);
+        assertNull(type.picked(d));
+    }
+
+    /** Si la elegida no cabe, no se hace otra en su lugar. */
+    @Test void aChosenRecipeThatDoesNotFitWaits() {
+        recipes = new MachineRecipes(List.of(SLAB, BRICKS));
+        put("STONE", 1);
+        type.pick(d, -1);
+        fillOutput("STONE_SLAB", 5);
+        assertTrue(d.inventory.insertAll(List.of(stacks.of("STONE_SLAB", 1)), 6, 12, false));
+        tick(1);
+        assertEquals(DeviceState.OUTPUT_FULL, d.state());
+        assertEquals(1, in("STONE"));
+    }
+
+    /** Una pieza renombrada o encantada lleva el mismo id, pero no es la limpia: reciclarla la perdería. */
+    @Test void onlyCleanPiecesAreRecycled() {
+        recipes = new MachineRecipes(List.of(recipe("crusher/recycle_ingot_steel", 100, 10, new Part("dust_iron", 1),
+                new Part("ingot_steel", 1)), IRON));
+        assertTrue(type.accepts(d, 0, stacks.of("PAPER#ingot_steel", 1)));
+        assertFalse(type.accepts(d, 0, stacks.of("PAPER#ingot_steel#renombrado", 1)));
+        assertTrue(type.accepts(d, 0, stacks.of("RAW_IRON", 1)));
     }
 
     @Test void bigElapsedDoesSeveralOperations() {

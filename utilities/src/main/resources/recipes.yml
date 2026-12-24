@@ -1,4 +1,5 @@
-# Recetas de las mesas de RPGRoll-Utilities. Cada una se hace en la mesa de su nivel (tier 1, 2 o 3) y en las superiores.
+# Recetas de las mesas de RPGRoll-Utilities. Cada una se hace en la mesa de su nivel (tier 1 a 4) y en las superiores.
+# No hay mesa T5: lo de nivel 5 lo hacen las máquinas.
 # Las recetas de los bloques (dispositivos, máquinas, tanques y bomba) están en el craft de su archivo de blocks/.
 # La clave es el id de la receta y, si no hay "output", también el de lo que fabrica.
 #
@@ -8,7 +9,7 @@
 #
 # Una receta que incumple una regla se omite y queda en el log con el primer motivo, en este orden:
 #   id           no cumple [a-z0-9_]+ o es de la mesa vanilla
-#   tier         no es un entero de 1 a 3
+#   tier         no es un entero de 1 a 4
 #   ingredients  faltan, hay más de 9, una cantidad no es un entero de 1 a 64 o una clave no es válida
 #   output       el id no existe (nunca es vanilla); si falta, es el id de la receta
 #   amount       no es un entero de 1 a 64; si falta, es 1
@@ -18,10 +19,11 @@
 # Cuidado: "cycle" no tiene en cuenta la compresión de la mesa vanilla. Una receta que dé un comprimido por menos de 9
 # de lo anterior permite duplicar, porque al descomprimirlo salen 9.
 #
-# energy.2 y energy.3: RE por defecto de las recetas de ese nivel. Se aplica con /rpgu reload.
+# energy.2 a energy.4: RE por defecto de las recetas de ese nivel. Se aplica con /rpgu reload.
 energy:
   2: 1000
   3: 10000
+  4: 100000
 
 # max-yield-per-raw: lo más que puede dar una receta de máquina por cada mineral bruto (RAW_IRON y los demás; un bloque
 # de mineral bruto cuenta como 9), sumando las salidas extra como si siempre salieran. Una receta que lo supera se omite
@@ -66,3 +68,6 @@ recipes:
   processor: {tier: 3, ingredients: {circuit_advanced: 2, electronic_component: 2, dust_diamond: 1}}
   processor_advanced: {tier: 3, ingredients: {processor: 2, crystal_energy: 1, alloy_ender: 1}}
   casing_advanced: {tier: 3, ingredients: {casing_industrial: 1, alloy_reinforced: 4, crystal_energy: 1}}
+
+  core_advanced: {tier: 4, ingredients: {casing_advanced: 1, dust_enriched_iron: 4, circuit_quantum: 1, crystal_energy: 2, alloy_ender: 2}}
+  component_dimensional: {tier: 4, ingredients: {POPPED_CHORUS_FRUIT: 4, ENDER_EYE: 2, alloy_ender: 2, circuit_quantum: 1, material_dense: 1}}

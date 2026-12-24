@@ -9,41 +9,43 @@ import com.sack.rpgroll.magic.core.RuneManager;
 import com.sack.rpgroll.magic.core.RuneModifierType;
 import com.sack.rpgroll.util.ComponentUtils;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 public class RuneBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String BACKGROUND = "runas";
+    static final int SIZE = 45;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final RuneManager runeManager;
     private final ChatPromptManager chatPromptManager;
-    private List<Rune> runes;
+    private final Runnable onBack;
+    private List<Rune> runes = List.of();
 
-    public RuneBrowserGUI(Player player, RuneManager runeManager, ChatPromptManager chatPromptManager) {
-        super(player, chatPromptManager.lang().component("gui.rune_browser.title"), SIZE);
+    public RuneBrowserGUI(Player player, RuneManager runeManager, ChatPromptManager chatPromptManager,
+            Runnable onBack) {
+        super(player, MagicMenus.title(BACKGROUND, chatPromptManager.lang().component("gui.rune_browser.title")), SIZE);
         this.runeManager = runeManager;
         this.chatPromptManager = chatPromptManager;
-        this.runes = List.copyOf(runeManager.getAll());
+        this.onBack = onBack;
     }
 
     @Override
     public void build() {
 
+        runes = List.copyOf(runeManager.getAll()); // al volver del editor o de crear, ya cambió
+
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, MagicMenus.filler());
         }
 
         LangManager lang = chatPromptManager.lang();
@@ -60,11 +62,11 @@ public class RuneBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(NEW_SLOT, MagicMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.rune_browser.new"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, MagicMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override
@@ -74,7 +76,7 @@ public class RuneBrowserGUI extends InventoryGUI {
         int slot = event.getSlot();
 
         if (slot < runes.size() && slot < 36) {
-            new RuneEditorGUI(player, runes.get(slot), runeManager, chatPromptManager, this::reopen).open();
+            new RuneEditorGUI(player, runes.get(slot), runeManager, chatPromptManager, this::open).open();
             return;
         }
 
@@ -84,30 +86,21 @@ public class RuneBrowserGUI extends InventoryGUI {
         }
 
         if (slot == BACK_SLOT) {
-            close();
+            onBack.run();
         }
     }
 
     private void promptNew() {
-        chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.rune_browser.prompt_new_id"), value -> {
+        chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.rune_browser.prompt_new_id"), value ->
+                ChatFormats.read(player, chatPromptManager.lang(), value, ChatFormats::id, id -> {
+                    if (runeManager.exists(id)) {
+                        chatPromptManager.lang().send(player, "gui.rune_browser.already_exists");
+                        return;
+                    }
 
-            String id = value.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
-
-            if (runeManager.exists(id)) {
-                chatPromptManager.lang().send(player, "gui.rune_browser.already_exists");
-                reopen();
-                return;
-            }
-
-            Rune rune = new Rune(id, id, "EMERALD", "", RuneModifierType.PIERCING, Map.of("max-pierces", "3"));
-            runeManager.save(rune);
-            reopen();
-        });
-    }
-
-    private void reopen() {
-        this.runes = List.copyOf(runeManager.getAll());
-        open();
+                    Rune rune = new Rune(id, id, "EMERALD", "", RuneModifierType.PIERCING, Map.of("max-pierces", "3"));
+                    runeManager.save(rune);
+                }));
     }
 
 }

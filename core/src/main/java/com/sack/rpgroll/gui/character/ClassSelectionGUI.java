@@ -28,11 +28,11 @@ import java.util.function.Consumer;
  * ClassManager (classes/*.yml), mismo patrón que RaceSelectionGUI.
  */
 public class ClassSelectionGUI extends InventoryGUI {
-        /** Fondo dibujado (sackito:menus/clase). Las casillas 4 y 31 solo llevan hueco: no siempre hay botón. */
         public static final String BACKGROUND = "clase";
+        public static final int INFO_SLOT = 4;
 
-        private static final int[] CONTENT_SLOTS = { 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25 };
-        private static final int CANCEL_SLOT = 31;
+        public static final int[] CONTENT_SLOTS = { 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25 };
+        public static final int CANCEL_SLOT = 31;
 
         private final ClassManager classManager;
         private final Consumer<String> onClassSelected;
@@ -53,7 +53,7 @@ public class ClassSelectionGUI extends InventoryGUI {
          */
         public ClassSelectionGUI(Player player, ClassManager classManager, String selectedRace,
                         Consumer<String> onClassSelected, boolean mandatory, LangManager lang, Runnable onBack) {
-                super(player, CoreMenus.skin().title(BACKGROUND,
+                super(player, CoreMenus.title(BACKGROUND,
                                 lang.component("class_selection_gui.title").decorate(TextDecoration.BOLD)),
                                 36);
                 this.classManager = classManager;
@@ -80,7 +80,7 @@ public class ClassSelectionGUI extends InventoryGUI {
                         setItem(i, CoreMenus.filler());
                 }
 
-                setItem(4, new ItemBuilder(Material.PAPER)
+                setItem(INFO_SLOT, CoreMenus.button(new ItemBuilder(Material.PAPER)
                                 .setName(lang.component("class_selection_gui.selected_race_name")
                                                 .decorate(TextDecoration.BOLD))
                                 .setLore(mandatory
@@ -92,7 +92,7 @@ public class ClassSelectionGUI extends InventoryGUI {
                                                 : new Component[] {
                                                                 ComponentUtils.parseWithDefault(selectedRace, NamedTextColor.YELLOW),
                                                                 lang.component("class_selection_gui.selected_race_lore") })
-                                .build());
+                                .build()));
 
                 List<PlayerClass> classes = new ArrayList<>(classManager.getAll());
 
@@ -112,11 +112,13 @@ public class ClassSelectionGUI extends InventoryGUI {
                 }
 
                 if (!mandatory) {
-                        setItem(CANCEL_SLOT, ItemBuilder.createCancelButton(lang.raw("class_selection_gui.back_button")));
+                        setItem(CANCEL_SLOT, CoreMenus.drawn(
+                                        ItemBuilder.createCancelButton(lang.raw("class_selection_gui.back_button")),
+                                                "volver"));
                 } else if (onBack != null) {
-                        setItem(CANCEL_SLOT, new ItemBuilder(Material.ARROW)
+                        setItem(CANCEL_SLOT, CoreMenus.drawn(new ItemBuilder(Material.ARROW)
                                         .setName(lang.component("class_selection_gui.back_to_races").decorate(TextDecoration.BOLD))
-                                        .build());
+                                        .build(), "volver"));
                 }
         }
 

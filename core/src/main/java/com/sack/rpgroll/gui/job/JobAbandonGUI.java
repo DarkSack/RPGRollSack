@@ -32,10 +32,10 @@ import java.util.Optional;
  */
 public class JobAbandonGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/trabajo_abandonar); el botón de cancelar (22) ya va dibujado. */
     public static final String BACKGROUND = "trabajo_abandonar";
+    public static final int INFO_SLOT = 4;
 
-    private static final int CANCEL_SLOT = 22;
+    public static final int CANCEL_SLOT = 22;
 
     private final JobManager jobManager;
     private final PlayerManager playerManager;
@@ -46,7 +46,7 @@ public class JobAbandonGUI extends InventoryGUI {
     public JobAbandonGUI(Player player, JobManager jobManager, PlayerManager playerManager, String pendingJobId,
             LangManager lang) {
         super(player,
-                CoreMenus.skin().title(BACKGROUND, lang.component("job_abandon_gui.title").decorate(TextDecoration.BOLD)),
+                CoreMenus.title(BACKGROUND, lang.component("job_abandon_gui.title").decorate(TextDecoration.BOLD)),
                 27);
         this.jobManager = jobManager;
         this.playerManager = playerManager;
@@ -65,11 +65,11 @@ public class JobAbandonGUI extends InventoryGUI {
             setItem(i, CoreMenus.filler());
         }
 
-        setItem(4, new ItemBuilder(Material.PAPER)
+        setItem(INFO_SLOT, CoreMenus.button(new ItemBuilder(Material.PAPER)
                 .setName(lang.component("job_abandon_gui.header_name").decorate(TextDecoration.BOLD))
                 .setLore(lang.component("job_abandon_gui.header_lore_line1"),
                         lang.component("job_abandon_gui.header_lore_line2"))
-                .build());
+                .build()));
 
         Optional<RPGPlayer> rpgPlayerOpt = playerManager.getPlayer(player.getUniqueId());
 
@@ -95,7 +95,8 @@ public class JobAbandonGUI extends InventoryGUI {
             setItem(i, CoreMenus.filler());
         }
 
-        setItem(CANCEL_SLOT, CoreMenus.skin().button(ItemBuilder.createCancelButton(lang.raw("job_abandon_gui.cancel_button"))));
+        setItem(CANCEL_SLOT,
+                CoreMenus.button(ItemBuilder.createCancelButton(lang.raw("job_abandon_gui.cancel_button"))));
     }
 
     private void addJob(int slot, Job job, JobProgress progress) {

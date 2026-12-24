@@ -19,6 +19,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 
 /**
  * Editor reusable de {@code List<RecipeCondition>} — usado por recetas
@@ -29,10 +31,11 @@ import java.util.function.Consumer;
  */
 public class RecipeConditionsEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int LIST_SLOTS = 36;
-    private static final int ADD_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String BACKGROUND = "condiciones";
+    static final int SIZE = 45;
+    static final int LIST_SLOTS = 36;
+    static final int ADD_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final ChatPromptManager chatPromptManager;
     private final Consumer<List<RecipeCondition>> onSave;
@@ -41,7 +44,8 @@ public class RecipeConditionsEditorGUI extends InventoryGUI {
 
     public RecipeConditionsEditorGUI(Player player, String title, List<RecipeCondition> initial,
             ChatPromptManager chatPromptManager, Consumer<List<RecipeCondition>> onSave, Runnable onBack) {
-        super(player, ComponentUtils.parseWithDefault(title, NamedTextColor.GOLD), SIZE);
+        super(player, CraftingMenus.title(BACKGROUND, ComponentUtils.parseWithDefault(title, NamedTextColor.GOLD)),
+                SIZE);
         this.conditions = new ArrayList<>(initial);
         this.chatPromptManager = chatPromptManager;
         this.onSave = onSave;
@@ -60,7 +64,7 @@ public class RecipeConditionsEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, CraftingMenus.filler());
         }
 
         for (int i = 0; i < conditions.size() && i < LIST_SLOTS; i++) {
@@ -76,16 +80,17 @@ public class RecipeConditionsEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(ADD_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SLOT, CraftingMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.conditions.add"), NamedTextColor.GREEN))
                 .setLore(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.conditions.add_lore_1"), NamedTextColor.GRAY),
                         ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.conditions.add_lore_2"), NamedTextColor.DARK_GRAY),
                         ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.conditions.add_lore_3"), NamedTextColor.DARK_GRAY),
                         ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.conditions.add_lore_4"), NamedTextColor.DARK_GRAY),
                         ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.conditions.add_lore_5", "types", typeList()), NamedTextColor.DARK_GRAY))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(chatPromptManager.lang().raw("gui.common.back")));
+        setItem(BACK_SLOT,
+                CraftingMenus.button(ItemBuilder.createCancelButton(chatPromptManager.lang().raw("gui.common.back"))));
     }
 
     private String typeList() {
@@ -125,45 +130,17 @@ public class RecipeConditionsEditorGUI extends InventoryGUI {
     }
 
     private void promptAdd() {
-        chatPromptManager.prompt(player, chatPromptManager.lang().raw("gui.conditions.prompt_add"), raw -> {
-
-            String[] parts = raw.trim().split("\\s+");
-
-            ConditionType type;
-            try {
-                type = ConditionType.valueOf(parts[0].trim().toUpperCase(Locale.ROOT));
-            } catch (IllegalArgumentException e) {
-                player.sendMessage(ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("gui.conditions.invalid_type", "type", parts[0]), NamedTextColor.RED));
-                return;
-            }
-
-            String value = null;
-            int minValue = 0;
-
-            if (parts.length >= 2) {
-                if (isInteger(parts[1])) {
-                    minValue = Integer.parseInt(parts[1]);
-                } else {
-                    value = parts[1];
-                    if (parts.length >= 3 && isInteger(parts[2])) {
-                        minValue = Integer.parseInt(parts[2]);
-                    }
-                }
-            }
-
+        MenuPrompts.ask(chatPromptManager, player, "gui.conditions.prompt_add",
+                line -> ChatFormats.condition(line, RecipeConditionsEditorGUI::isBiome), condition -> {
             List<RecipeCondition> updated = new ArrayList<>(conditions);
-            updated.add(new RecipeCondition(type, value, minValue));
+            updated.add(condition);
             replace(updated);
         });
     }
 
-    private boolean isInteger(String s) {
-        try {
-            Integer.parseInt(s);
-            return true;
-        } catch (NumberFormatException e) {
-            return false;
-        }
+    private static boolean isBiome(String name) {
+        NamespacedKey key = NamespacedKey.fromString(name.toLowerCase(Locale.ROOT));
+        return key != null && Registry.BIOME.get(key) != null;
     }
 
 }

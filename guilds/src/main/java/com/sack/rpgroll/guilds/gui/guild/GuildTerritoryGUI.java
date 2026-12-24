@@ -9,7 +9,6 @@ import com.sack.rpgroll.guilds.guild.GuildManager;
 import com.sack.rpgroll.guilds.guild.territory.GuildTerritory;
 import com.sack.rpgroll.util.ComponentUtils;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Location;
@@ -26,27 +25,26 @@ import java.util.List;
  */
 public class GuildTerritoryGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/gremio_territorio): volver (44) va dibujado; reclamar (40) lleva hueco. */
     public static final String BACKGROUND = "gremio_territorio";
 
-    private static final int SIZE = 45;
-    private static final int CLAIM_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    public static final int SIZE = 45;
+    public static final int CLAIM_SLOT = 40;
+    public static final int BACK_SLOT = 44;
 
     private final Guild guild;
     private final GuildManager guildManager;
     private final ChatPromptManager chatPromptManager;
     private final Runnable onBack;
-    private final List<GuildTerritory> territories;
+    private List<GuildTerritory> territories = List.of();
 
     public GuildTerritoryGUI(Player player, Guild guild, GuildManager guildManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, GuildMenus.skin().title(BACKGROUND, chatPromptManager.lang().component("guild.territory.title", "name", guild.name())), SIZE);
+        super(player, GuildMenus.title(BACKGROUND, chatPromptManager.lang().component("guild.territory.title", "name",
+                guild.name())), SIZE);
         this.guild = guild;
         this.guildManager = guildManager;
         this.chatPromptManager = chatPromptManager;
         this.onBack = onBack;
-        this.territories = guild.territories();
     }
 
     private com.sack.rpgroll.common.lang.LangManager lang() {
@@ -55,6 +53,8 @@ public class GuildTerritoryGUI extends InventoryGUI {
 
     @Override
     public void build() {
+
+        territories = guild.territories();
 
         clear();
 
@@ -80,19 +80,25 @@ public class GuildTerritoryGUI extends InventoryGUI {
 
         int maxTerritories = guild.upgradeTree().maxTerritories();
 
-        setItem(CLAIM_SLOT, new ItemBuilder(territories.size() < maxTerritories ? Material.EMERALD : Material.BARRIER)
+        setItem(CLAIM_SLOT, GuildMenus.button(new ItemBuilder(territories.size() < maxTerritories
+                ? Material.EMERALD : Material.BARRIER)
                 .setName(ComponentUtils.parseWithDefault(lang().raw("guild.territory.button.claim"), NamedTextColor.GREEN))
                 .setLore(ComponentUtils.parseWithDefault(lang().raw("guild.territory.lore.quota", "count", territories.size(),
                         "max", maxTerritories), NamedTextColor.GRAY))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, GuildMenus.skin().button(ItemBuilder.createCancelButton(lang().raw("common.back"))));
+        setItem(BACK_SLOT, GuildMenus.button(ItemBuilder.createCancelButton(lang().raw("common.back"))));
     }
 
     @Override
     public void handleClick(InventoryClickEvent event) {
 
         event.setCancelled(true);
+
+        if (GuildMenus.leftGuild(player, guild)) {
+            return;
+        }
+
         int slot = event.getSlot();
 
         boolean canManage = guild.roleOf(player.getUniqueId()).canManageSettings();
@@ -109,7 +115,7 @@ public class GuildTerritoryGUI extends InventoryGUI {
             if (event.isShiftClick()) {
                 guild.removeTerritory(territory.name());
                 guildManager.save(guild);
-                reopen();
+                build();
                 return;
             }
 
@@ -153,18 +159,21 @@ public class GuildTerritoryGUI extends InventoryGUI {
         double maxRadius = Math.max(minRadius, config.getDouble("territories.max-radius", 50));
         List<String> worlds = config.getStringList("territories.worlds");
 
-        if (!worlds.isEmpty() && worlds.stream().noneMatch(player.getWorld().getName()::equalsIgnoreCase)) {
-            lang().send(player, "guild.territory.world_not_allowed");
+        if (!allowedWorld(worlds)) {
             return;
         }
 
         chatPromptManager.promptKey(player, "guild.territory.prompt_claim_limits", value -> {
 
+            // Se reclama donde esté al contestar, no donde estaba al hacer clic.
+            if (!GuildMenus.canManage(player, guild) || !allowedWorld(worlds)) {
+                return;
+            }
+
             String[] parts = value.split(";", 2);
 
             if (parts.length < 2) {
                 lang().send(player, "guild.territory.invalid_format");
-                reopen();
                 return;
             }
 
@@ -173,7 +182,6 @@ public class GuildTerritoryGUI extends InventoryGUI {
                 radius = Double.parseDouble(parts[1].trim());
             } catch (NumberFormatException e) {
                 lang().send(player, "guild.territory.radius_not_a_number");
-                reopen();
                 return;
             }
 
@@ -181,12 +189,15 @@ public class GuildTerritoryGUI extends InventoryGUI {
             if (!Double.isFinite(radius) || radius < minRadius || radius > maxRadius) {
                 lang().send(player, "guild.territory.radius_out_of_range", "min", (int) minRadius,
                         "max", (int) maxRadius);
-                reopen();
                 return;
             }
 
             Location center = player.getLocation();
             String name = parts[0].trim();
+            if (name.isEmpty() || guild.territories().stream().anyMatch(t -> t.name().equalsIgnoreCase(name))) {
+                lang().send(player, "guild.territory.name_taken"); // liberar uno liberaba todos los que se llaman igual
+                return;
+            }
 
             GuildTerritory territory = new GuildTerritory(name, center.getWorld().getName(),
                     center.getX() - radius, center.getY() - radius, center.getZ() - radius,
@@ -199,19 +210,21 @@ public class GuildTerritoryGUI extends InventoryGUI {
 
             if (overlaps) {
                 lang().send(player, "guild.territory.overlaps");
-                reopen();
                 return;
             }
 
             guild.addTerritory(territory);
             guildManager.save(guild);
             lang().send(player, "guild.territory.claimed", "name", name);
-            reopen();
         }, "min", (int) minRadius, "max", (int) maxRadius);
     }
 
-    private void reopen() {
-        new GuildTerritoryGUI(player, guild, guildManager, chatPromptManager, onBack).open();
+    private boolean allowedWorld(List<String> worlds) {
+        if (worlds.isEmpty() || worlds.stream().anyMatch(player.getWorld().getName()::equalsIgnoreCase)) {
+            return true;
+        }
+        lang().send(player, "guild.territory.world_not_allowed");
+        return false;
     }
 
 }

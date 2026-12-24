@@ -1,0 +1,8 @@
+# Fondos de los menús de RPGRoll-Economy, generados con tools/economy/menus.py.
+id: rpgroll-economy
+name: rpgroll-economy
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_economy
+priority: 25
+description: 'Menús de RPGRoll-Economy'

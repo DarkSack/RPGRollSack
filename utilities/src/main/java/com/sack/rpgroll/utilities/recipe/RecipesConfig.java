@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
  * Las recetas de las mesas ({@code recipes:}) y de las máquinas ({@code machines:}) de recipes.yml y de los archivos de
  * las expansiones. Una que incumple una regla se omite y queda en {@link #problems()} con el primer motivo: id, tier,
  * ingredients, output, amount, energy y cycle en las mesas; machine, id, ingredients, output, amount, ticks, energy,
- * fluid, extra, yield, conflict y gain en las máquinas.
+ * fluid, extra, yield, conflict, gain y recycle en las máquinas.
  *
  * @param imported las que una máquina toma de otro sitio (horno, compresión): funcionan, pero no se enseñan
  */
@@ -68,11 +68,17 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
     private static final Pattern ID = Pattern.compile("[a-z0-9_]+");
     // Material.isAir() necesita registros; sin servidor no hay
     private static final Set<Material> AIRS = Set.of(Material.AIR, Material.CAVE_AIR, Material.VOID_AIR);
-    private static final long[] DEFAULT_ENERGY = {0, 0, 1000, 10000};
+    private static final long[] DEFAULT_ENERGY = {0, 0, 1000, 10000, 100000};
     private static final int MIN_TICKS = 5;
     private static final int MAX_TICKS = 72_000;
     /** BALANCE: lo más que da un mineral bruto, contando las extras con suerte. Se cambia con max-yield-per-raw. */
     private static final int DEFAULT_YIELD = 4;
+    /** Lo que da la recicladora por lo que se pierde. */
+    private static final String SCRAP = "scrap";
+    /** Con más, la chatarra podría valer más de lo que se pierde. */
+    private static final long MAX_RETURN = 75;
+    /** Las salidas de una máquina: con más clases de cosas, la receta no cabría nunca. */
+    private static final int MAX_OUTPUTS = 6;
 
     /** Solo recipes.yml, sin máquinas. */
     public static RecipesConfig load(ConfigurationSection y, Predicate<String> ingredient, Predicate<String> output,
@@ -109,6 +115,7 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
         sources.forEach(l::tables); // antes que las máquinas: así una de mesa nunca se omite por una de máquina
         sources.forEach(l::machines);
         l.pendingImports.forEach(Runnable::run); // después de todas las propias, que mandan
+        l.recycle(); // al final: mira todas las recetas que hacen cada pieza
         return new RecipesConfig(List.copyOf(l.accepted), List.copyOf(l.imported), List.copyOf(l.problems));
     }
 
@@ -134,6 +141,7 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
         private final List<UtilRecipe> accepted = new ArrayList<>();
         private final List<UtilRecipe> imported = new ArrayList<>();
         private final List<Runnable> pendingImports = new ArrayList<>();
+        private final List<Recycler> recyclers = new ArrayList<>();
         private final Set<String> ids = new HashSet<>();
         private final Map<String, List<String>> deps = new HashMap<>(); // salida -> ingredientes de Utilities, solo mesas
         private final Map<String, Set<Set<String>>> machineKeys = new HashMap<>(); // ingredientes ya usados en cada máquina
@@ -164,7 +172,7 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
                     problems.add(new Problem(s.file(), "max-yield-per-raw", "yield"));
                 }
             }
-            for (int t = 2; t <= 3; t++) {
+            for (int t = 2; t <= 4; t++) {
                 if (!s.yaml().contains("energy." + t)) continue; // ausente: el de por defecto, sin aviso
                 Long e = whole(s.yaml().get("energy." + t));
                 if (e != null && e >= 0) {
@@ -214,7 +222,7 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
 
         private UtilRecipe tableRecipe(String id, ConfigurationSection r) throws Skip {
             Long tier = r == null ? null : whole(r.get("tier"));
-            check(tier != null && tier >= 1 && tier <= 3, "tier");
+            check(tier != null && tier >= 1 && tier <= 4, "tier"); // no hay mesa T5
             int t = tier.intValue();
             List<Part> inputs = inputs(r, 9);
             String out = outputKey(id, r);
@@ -261,6 +269,7 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
                 if (from != null) {
                     pendingImports.add(() -> importAll(s.file(), id, m, y, imports.get((String) from)));
                 }
+                if (y.contains("recycle")) recyclers.add(new Recycler(s.file(), id, m, y));
             }
         }
 
@@ -316,13 +325,80 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
                 problems.add(new Problem(file, machineId, e.getMessage()));
                 return;
             }
-            Set<Set<String>> used = machineKeys.computeIfAbsent(machineId, k -> new HashSet<>());
+            // Solo contra las propias: de un mismo bloque el cortapiedras saca varias cosas, y se elige en el menú
+            Set<Set<String>> own = machineKeys.getOrDefault(machineId, Set.of());
             for (UtilRecipe r : from) {
                 List<Part> inputs = GainCheck.amounts(r).entrySet().stream().map(e -> new Part(e.getKey(), e.getValue())).toList();
                 UtilRecipe copy = new UtilRecipe(machineId + "/" + r.id().replace('/', '_'), machineId, m.tier(), 0, inputs,
                         r.output(), energy, ticks);
-                if (inputs.size() <= m.inputSlots() && ids.add(copy.id()) && used.add(keys(copy))) imported.add(copy);
+                if (inputs.size() <= m.inputSlots() && !own.contains(keys(copy)) && ids.add(copy.id())) imported.add(copy);
             }
+        }
+
+        // ---- recicladora ----
+
+        /** Una máquina con {@code recycle: {return-percent, scrap, items}}. */
+        private record Recycler(String file, String id, Machine machine, ConfigurationSection yaml) {}
+
+        private void recycle() {
+            List<UtilRecipe> makers = List.copyOf(accepted); // sin las recicladas, que se añaden ahora
+            for (Recycler r : recyclers) {
+                try {
+                    ConfigurationSection c = r.yaml().getConfigurationSection("recycle");
+                    check(c != null && c.get("items") instanceof List<?>, "recycle");
+                    Long percent = c.contains("return-percent") ? whole(c.get("return-percent")) : Long.valueOf(50);
+                    Long scrap = c.contains("scrap") ? whole(c.get("scrap")) : Long.valueOf(1);
+                    check(percent != null && percent >= 0 && percent <= MAX_RETURN && scrap != null && scrap >= 0 && scrap <= 64
+                            && (scrap == 0 || output.test(SCRAP)), "recycle");
+                    int ticks = ticks(r.yaml());
+                    long energy = machineEnergy(r.yaml(), r.machine(), ticks);
+                    for (Object item : c.getList("items")) {
+                        try {
+                            recyclePiece(r, item, makers, percent, scrap.intValue(), ticks, energy);
+                        } catch (Skip e) {
+                            problems.add(new Problem(r.file(), recycleId(r.id(), String.valueOf(item)), e.getMessage()));
+                        }
+                    }
+                } catch (Skip e) {
+                    problems.add(new Problem(r.file(), r.id(), e.getMessage()));
+                }
+            }
+        }
+
+        /**
+         * La pieza al revés: de cada ingrediente de su receta de mesa, {@code percent} de lo mínimo que gasta cualquier
+         * receta que la haga, hacia abajo. Así fabricarla y reciclarla pierde siempre de todo, y {@code gain}, que mira cada
+         * ingrediente como si los demás fueran gratis, solo tiene que mirar la chatarra.
+         */
+        private void recyclePiece(Recycler r, Object item, List<UtilRecipe> makers, long percent, int scrap, int ticks,
+                                  long energy) throws Skip {
+            check(item instanceof String s && ID.matcher(s).matches() && ingredient.test(s), "recycle");
+            String piece = (String) item;
+            List<UtilRecipe> making = makers.stream().filter(m -> GainCheck.outputs(m).containsKey(piece)).toList();
+            UtilRecipe table = making.stream().filter(m -> m.ticks() == 0).findFirst().orElseThrow(() -> new Skip("recycle"));
+            List<Part> back = new ArrayList<>();
+            for (String key : GainCheck.amounts(table).keySet()) {
+                double least = making.stream().mapToDouble(m -> GainCheck.amounts(m).getOrDefault(key, 0)
+                        / (double) GainCheck.outputs(m).get(piece)).min().orElse(0);
+                int n = (int) Math.floor(least * percent / 100 + 1e-9);
+                if (n > 0) back.add(new Part(key, n));
+            }
+            if (scrap > 0) back.add(new Part(SCRAP, scrap));
+            check(!back.isEmpty() && back.size() <= MAX_OUTPUTS, "recycle");
+            String id = recycleId(r.id(), piece);
+            List<Part> in = List.of(new Part(piece, 1));
+            UtilRecipe recipe = new UtilRecipe(id, r.id(), r.machine().tier(), 0, in, back.get(0), energy, ticks, Map.of(), Map.of(),
+                    Map.of(), back.stream().skip(1).map(p -> new UtilRecipe.Extra(p.key(), p.amount(), 1)).toList());
+            Set<Set<String>> used = machineKeys.computeIfAbsent(r.id(), k -> new HashSet<>());
+            check(!ids.contains(id) && !used.contains(keys(recipe)), "conflict");
+            if (scrap > 0) {
+                UtilRecipe waste = new UtilRecipe(id, r.id(), r.machine().tier(), 0, in, new Part(SCRAP, scrap), energy, ticks);
+                check(!gain.gains(waste), "gain");
+                gain.add(waste);
+            }
+            ids.add(id);
+            used.add(keys(recipe));
+            accepted.add(recipe);
         }
 
         private boolean isOutput(String key) {
@@ -433,8 +509,13 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
         }
     }
 
+    /** El id de la receta con la que esa máquina recicla esa pieza. */
+    static String recycleId(String machine, String piece) {
+        return machine + "/recycle_" + piece;
+    }
+
     /** Lo que hace que una receta empiece: ítems, fluidos que gasta y catalizador. */
-    private static Set<String> keys(UtilRecipe r) {
+    static Set<String> keys(UtilRecipe r) {
         Set<String> keys = new HashSet<>(GainCheck.spend(r).keySet());
         r.catalyst().keySet().forEach(k -> keys.add("catalyst:" + k));
         return Set.copyOf(keys);

@@ -10,7 +10,6 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
@@ -19,11 +18,12 @@ import java.util.function.Consumer;
  */
 public class TrapDisguiseEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
-    private static final int MODE_SLOT = 11;
-    private static final int VISIBLE_SLOT = 13;
-    private static final int REVEALED_SLOT = 15;
-    private static final int BACK_SLOT = 22;
+    static final String BACKGROUND = "trampa_camuflaje";
+    static final int SIZE = 27;
+    static final int MODE_SLOT = 11;
+    static final int VISIBLE_SLOT = 13;
+    static final int REVEALED_SLOT = 15;
+    static final int BACK_SLOT = 22;
 
     private final ChatPromptManager chatPromptManager;
     private final Consumer<TrapDisguiseConfig> onSave;
@@ -32,7 +32,7 @@ public class TrapDisguiseEditorGUI extends InventoryGUI {
 
     public TrapDisguiseEditorGUI(Player player, TrapDisguiseConfig current, ChatPromptManager chatPromptManager,
             Consumer<TrapDisguiseConfig> onSave, Runnable onBack) {
-        super(player, chatPromptManager.lang().component("gui.disguise.title"), SIZE);
+        super(player, TrapMenus.title(BACKGROUND, chatPromptManager.lang().component("gui.disguise.title")), SIZE);
         this.current = current;
         this.chatPromptManager = chatPromptManager;
         this.onSave = onSave;
@@ -55,20 +55,21 @@ public class TrapDisguiseEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, TrapMenus.filler());
         }
 
-        setItem(MODE_SLOT, new ItemBuilder(Material.LEATHER)
+        setItem(MODE_SLOT, TrapMenus.button(new ItemBuilder(Material.LEATHER)
                 .setName(lang().component("gui.disguise.mode", "value", current.mode().name()))
                 .setLore(lang().component("gui.common.click_to_toggle"))
-                .build());
+                .build()));
 
         setItem(VISIBLE_SLOT, new ItemBuilder(current.visibleMaterial() == null ? Material.BARRIER
                         : current.visibleMaterial())
                 .setName(lang().component("gui.disguise.visible", "value",
                         current.visibleMaterial() == null ? lang().raw("gui.block.material_none")
                                 : current.visibleMaterial().name()))
-                .setLore(lang().component("gui.common.click_to_write"))
+                .setLore(lang().component("gui.common.click_to_write"),
+                        lang().component("gui.common.clear_hint"))
                 .build());
 
         setItem(REVEALED_SLOT, new ItemBuilder(current.revealedMaterial() == null ? Material.BARRIER
@@ -76,10 +77,11 @@ public class TrapDisguiseEditorGUI extends InventoryGUI {
                 .setName(lang().component("gui.disguise.revealed", "value",
                         current.revealedMaterial() == null ? lang().raw("gui.block.material_none")
                                 : current.revealedMaterial().name()))
-                .setLore(lang().component("gui.common.click_to_write"))
+                .setLore(lang().component("gui.common.click_to_write"),
+                        lang().component("gui.common.clear_hint"))
                 .build());
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang().raw("gui.common.back")));
+        setItem(BACK_SLOT, TrapMenus.button(ItemBuilder.createCancelButton(lang().raw("gui.common.back"))));
     }
 
     @Override
@@ -96,26 +98,16 @@ public class TrapDisguiseEditorGUI extends InventoryGUI {
         }
 
         if (slot == VISIBLE_SLOT) {
-            chatPromptManager.promptKey(player, "gui.disguise.prompt_visible", value -> {
-                try {
-                    Material material = Material.valueOf(value.trim().toUpperCase(Locale.ROOT));
-                    replace(new TrapDisguiseConfig(current.mode(), material, current.revealedMaterial()));
-                } catch (IllegalArgumentException e) {
-                    lang().send(player, "gui.info.invalid_material");
-                }
-            });
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.disguise.prompt_visible", value -> ChatFormats.read(
+                    player, lang(), value, ChatFormats::materialOrNone, material -> replace(
+                            new TrapDisguiseConfig(current.mode(), material, current.revealedMaterial()))));
             return;
         }
 
         if (slot == REVEALED_SLOT) {
-            chatPromptManager.promptKey(player, "gui.disguise.prompt_revealed", value -> {
-                try {
-                    Material material = Material.valueOf(value.trim().toUpperCase(Locale.ROOT));
-                    replace(new TrapDisguiseConfig(current.mode(), current.visibleMaterial(), material));
-                } catch (IllegalArgumentException e) {
-                    lang().send(player, "gui.info.invalid_material");
-                }
-            });
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.disguise.prompt_revealed", value -> ChatFormats.read(
+                    player, lang(), value, ChatFormats::materialOrNone, material -> replace(
+                            new TrapDisguiseConfig(current.mode(), current.visibleMaterial(), material))));
             return;
         }
 

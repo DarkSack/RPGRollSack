@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "1.2.2"
+version = "1.2.3"
 
 base.archivesName.set("RPGRoll-Traps")
 
@@ -22,6 +22,11 @@ dependencies {
     // Torretas: reconocer mobs custom de RPGRoll-Mobs como objetivo hostil
     // (ver traps/integration/MobsIntegration.java) — softdepend igual criterio.
     compileOnly(project(":mobs"))
+
+    // El mockito 5.15.2 de rpgroll.plugin-conventions no puede simular interfaces de Bukkit en el JDK 25
+    // (ver dungeons/build.gradle.kts).
+    testImplementation("org.mockito:mockito-core:5.23.0")
+    testImplementation("org.mockito:mockito-junit-jupiter:5.23.0")
 
     // Visibilidad en tests para ContentParser/RPGContent (:common) — compileOnly
 }

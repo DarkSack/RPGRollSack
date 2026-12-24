@@ -5,18 +5,14 @@ import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.traps.core.TrapDefinition;
-import com.sack.rpgroll.traps.core.TrapManager;
 import com.sack.rpgroll.traps.core.TrapTrigger;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
@@ -27,14 +23,15 @@ import java.util.function.Consumer;
  */
 public class TrapInfoEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
-    private static final int NAME_SLOT = 10;
-    private static final int ICON_SLOT = 11;
-    private static final int TRIGGER_SLOT = 12;
-    private static final int RADIUS_SLOT = 13;
-    private static final int COOLDOWN_SLOT = 14;
-    private static final int CHARGES_SLOT = 15;
-    private static final int BACK_SLOT = 22;
+    static final String BACKGROUND = "trampa_info";
+    static final int SIZE = 27;
+    static final int NAME_SLOT = 10;
+    static final int ICON_SLOT = 11;
+    static final int TRIGGER_SLOT = 12;
+    static final int RADIUS_SLOT = 13;
+    static final int COOLDOWN_SLOT = 14;
+    static final int CHARGES_SLOT = 15;
+    static final int BACK_SLOT = 22;
 
     private final ChatPromptManager chatPromptManager;
     private final Consumer<TrapDefinition> onSave;
@@ -43,7 +40,8 @@ public class TrapInfoEditorGUI extends InventoryGUI {
 
     public TrapInfoEditorGUI(Player player, TrapDefinition current, ChatPromptManager chatPromptManager,
             Consumer<TrapDefinition> onSave, Runnable onBack) {
-        super(player, chatPromptManager.lang().component("gui.info.title", "id", current.displayName()), SIZE);
+        super(player, TrapMenus.title(BACKGROUND, chatPromptManager.lang()
+                .component("gui.info.title", "id", current.displayName())), SIZE);
         this.current = current;
         this.chatPromptManager = chatPromptManager;
         this.onSave = onSave;
@@ -66,42 +64,42 @@ public class TrapInfoEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, TrapMenus.filler());
         }
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
+        setItem(NAME_SLOT, TrapMenus.button(new ItemBuilder(Material.NAME_TAG)
                 .setName(lang().component("gui.info.name", "value", current.displayName()))
                 .setLore(lang().component("gui.common.click_to_write"))
-                .build());
+                .build()));
 
         setItem(ICON_SLOT, new ItemBuilder(current.icon())
                 .setName(lang().component("gui.info.icon", "value", current.icon().name()))
                 .setLore(lang().component("gui.common.click_to_write"))
                 .build());
 
-        setItem(TRIGGER_SLOT, new ItemBuilder(Material.COMPARATOR)
+        setItem(TRIGGER_SLOT, TrapMenus.button(new ItemBuilder(Material.COMPARATOR)
                 .setName(lang().component("gui.info.trigger", "value", current.trigger()))
                 .setLore(lang().component("gui.info.trigger_hint"))
-                .build());
+                .build()));
 
-        setItem(RADIUS_SLOT, new ItemBuilder(Material.SPYGLASS)
+        setItem(RADIUS_SLOT, TrapMenus.button(new ItemBuilder(Material.SPYGLASS)
                 .setName(lang().component("gui.info.radius", "value", current.radius()))
                 .setLore(lang().component("gui.info.updown_hint"))
-                .build());
+                .build()));
 
-        setItem(COOLDOWN_SLOT, new ItemBuilder(Material.CLOCK)
+        setItem(COOLDOWN_SLOT, TrapMenus.button(new ItemBuilder(Material.CLOCK)
                 .setName(lang().component("gui.info.cooldown", "value", current.cooldownMillis() / 1000))
                 .setLore(lang().component("gui.info.cooldown_hint"))
-                .build());
+                .build()));
 
-        setItem(CHARGES_SLOT, new ItemBuilder(Material.TOTEM_OF_UNDYING)
+        setItem(CHARGES_SLOT, TrapMenus.button(new ItemBuilder(Material.TOTEM_OF_UNDYING)
                 .setName(lang().component("gui.info.charges", "value",
                         current.hasInfiniteCharges() ? lang().raw("gui.info.charges_infinite")
                                 : String.valueOf(current.charges())))
                 .setLore(lang().component("gui.info.updown_hint"))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang().raw("gui.common.back")));
+        setItem(BACK_SLOT, TrapMenus.button(ItemBuilder.createCancelButton(lang().raw("gui.common.back"))));
     }
 
     @Override
@@ -117,13 +115,8 @@ public class TrapInfoEditorGUI extends InventoryGUI {
         }
 
         if (slot == ICON_SLOT) {
-            chatPromptManager.promptKey(player, "gui.info.prompt_icon", value -> {
-                try {
-                    replace(withIcon(Material.valueOf(value.trim().toUpperCase(Locale.ROOT))));
-                } catch (IllegalArgumentException e) {
-                    lang().send(player, "gui.info.invalid_material");
-                }
-            });
+            chatPromptManager.promptKey(player, "gui.info.prompt_icon", value -> ChatFormats.read(player,
+                    lang(), value, ChatFormats::material, icon -> replace(withIcon(icon))));
             return;
         }
 

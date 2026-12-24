@@ -45,6 +45,8 @@ gui:
     back: "Voltar"
     click_to_manage: "Clique para gerenciar"
     click_to_edit: "Clique para editar"
+    invalid_value: "&cNão é válido: {value}"
+    clear_hint: "Clique direito: esvaziar"
   editor:
     prompt_name: "Digite o novo nome:"
     prompt_description: "Digite a nova descrição:"

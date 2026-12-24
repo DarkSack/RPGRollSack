@@ -32,16 +32,16 @@ import java.util.Optional;
  */
 public class ServerShopCategoryGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/tienda_categoria): volver (45) y cerrar (53) van dibujados; las flechas y el saldo llevan hueco. */
+    /** El fondo, en tools/economy/menus.py. */
     public static final String BACKGROUND = "tienda_categoria";
 
-    private static final int SIZE = 54;
-    private static final int PER_PAGE = 45;
-    private static final int BACK = 45;
-    private static final int PREVIOUS = 48;
-    private static final int BALANCE = 49;
-    private static final int NEXT = 50;
-    private static final int CLOSE = 53;
+    static final int SIZE = 54;
+    static final int PER_PAGE = 45;
+    static final int BACK = 45;
+    static final int PREVIOUS = 48;
+    static final int BALANCE = 49;
+    static final int NEXT = 50;
+    static final int CLOSE = 53;
 
     private final ServerShopCategory category;
     private final ServerShopService service;
@@ -52,7 +52,7 @@ public class ServerShopCategoryGUI extends InventoryGUI {
 
     public ServerShopCategoryGUI(Player player, ServerShopCategory category, ServerShopService service,
             WalletService wallet, LangManager lang, Runnable onBack) {
-        super(player, EconomyMenus.skin().title(BACKGROUND, ComponentUtils.parse(category.displayName())), SIZE);
+        super(player, EconomyMenus.title(BACKGROUND, ComponentUtils.parse(category.displayName())), SIZE);
         this.category = category;
         this.service = service;
         this.wallet = wallet;
@@ -89,20 +89,20 @@ public class ServerShopCategoryGUI extends InventoryGUI {
             setItem(i, icon(entries.get(index), currency));
         }
 
-        setItem(BACK, EconomyMenus.skin().button(new ItemBuilder(Material.ARROW).setName(lang.component("server_shop.back")).build()));
+        setItem(BACK, EconomyMenus.button(new ItemBuilder(Material.ARROW).setName(lang.component("server_shop.back")).build()));
         if (page > 0) {
-            setItem(PREVIOUS, new ItemBuilder(Material.ARROW).setName(lang.component("server_shop.previous")).build());
+            setItem(PREVIOUS, EconomyMenus.drawn(new ItemBuilder(Material.ARROW).setName(lang.component("server_shop.previous")).build(), EconomyMenus.PREVIOUS));
         }
         if (page < pages() - 1) {
-            setItem(NEXT, new ItemBuilder(Material.ARROW).setName(lang.component("server_shop.next")).build());
+            setItem(NEXT, EconomyMenus.drawn(new ItemBuilder(Material.ARROW).setName(lang.component("server_shop.next")).build(), EconomyMenus.NEXT));
         }
-        setItem(BALANCE, new ItemBuilder(Material.SUNFLOWER)
+        setItem(BALANCE, EconomyMenus.button(new ItemBuilder(Material.SUNFLOWER)
                 .setName(lang.component("server_shop.balance"))
                 .setLore(lang.component("server_shop.balance_lore", "amount",
                         currency.format(wallet.balance(player.getUniqueId(), currency.id()))),
                         lang.component("server_shop.page", "page", page + 1, "pages", pages()))
-                .build());
-        setItem(CLOSE, EconomyMenus.skin().button(ItemBuilder.createCancelButton(lang.raw("server_shop.close"))));
+                .build()));
+        setItem(CLOSE, EconomyMenus.button(ItemBuilder.createCancelButton(lang.raw("server_shop.close"))));
     }
 
     private ItemStack icon(ServerShopEntry entry, Currency currency) {

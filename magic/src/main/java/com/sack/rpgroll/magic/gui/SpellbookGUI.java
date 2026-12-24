@@ -20,7 +20,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
@@ -34,26 +33,24 @@ import java.util.List;
  */
 public class SpellbookGUI extends InventoryGUI {
 
-    public static final String BACKGROUND = "libro_hechizos";
-
-    private static final int SIZE = 54;
-    private static final int SPELLS_MAX = 45;
-    private static final int BACK_SLOT = 49;
+    static final String BACKGROUND = "libro";
+    static final int SIZE = 54;
+    static final int SPELLS_MAX = 45;
+    static final int BACK_SLOT = 49;
 
     private final SpellbookManager spellbookManager;
     private final SpellManager spellManager;
     private final RuneManager runeManager;
     private final ChatPromptManager chatPromptManager;
-    private List<Spell> learnedSpells;
+    private List<Spell> learnedSpells = List.of();
 
     public SpellbookGUI(Player player, SpellbookManager spellbookManager, SpellManager spellManager,
             RuneManager runeManager, ChatPromptManager chatPromptManager) {
-        super(player, MagicMenus.skin().title(BACKGROUND, chatPromptManager.lang().component("gui.spellbook.title")), SIZE);
+        super(player, MagicMenus.title(BACKGROUND, chatPromptManager.lang().component("gui.spellbook.title")), SIZE);
         this.spellbookManager = spellbookManager;
         this.spellManager = spellManager;
         this.runeManager = runeManager;
         this.chatPromptManager = chatPromptManager;
-        this.learnedSpells = resolveLearned();
     }
 
     private List<Spell> resolveLearned() {
@@ -70,6 +67,8 @@ public class SpellbookGUI extends InventoryGUI {
 
     @Override
     public void build() {
+
+        learnedSpells = resolveLearned();
 
         clear();
 
@@ -138,7 +137,7 @@ public class SpellbookGUI extends InventoryGUI {
             setItem(i, builder.build());
         }
 
-        setItem(BACK_SLOT, MagicMenus.skin().button(ItemBuilder.createCancelButton(lang.raw("gui.common.close"))));
+        setItem(BACK_SLOT, MagicMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.close"))));
     }
 
     /** Ticks a segundos sin «.0» cuando son enteros (60 → «3», 50 → «2.5»). */
@@ -168,7 +167,7 @@ public class SpellbookGUI extends InventoryGUI {
             PlayerSpellbook spellbook = spellbookManager.getOrLoad(player);
 
             if (event.isShiftClick()) {
-                new RuneSocketGUI(player, spell, spellbook, runeManager, chatPromptManager, this::reopen).open();
+                new RuneSocketGUI(player, spell, spellbook, runeManager, chatPromptManager, this::open).open();
                 return;
             }
 
@@ -181,11 +180,6 @@ public class SpellbookGUI extends InventoryGUI {
         if (slot == BACK_SLOT) {
             close();
         }
-    }
-
-    private void reopen() {
-        this.learnedSpells = resolveLearned();
-        open();
     }
 
 }

@@ -32,6 +32,7 @@ import com.sack.rpgroll.gameplay.trait.TraitManager;
 import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.integration.RPGRollPlaceholders;
 import com.sack.rpgroll.integration.VaultEconomyProvider;
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 import com.sack.rpgroll.player.PlayerManager;
@@ -106,7 +107,7 @@ public class Bootstrap {
      */
     private boolean verifyLicense() {
         return LicenseGate.verify(plugin, LicenseIdentity.RESOURCE_ID, LicenseIdentity.PRODUCT_SLUG,
-                LicenseIdentity.VERIFY_TOKEN);
+                LicenseIdentity.VERIFY_TOKEN) && LibVersion.atLeast(plugin, "1.1.16");
     }
 
     /**
@@ -168,6 +169,12 @@ public class Bootstrap {
     }
 
     private final List<Reloadable> reloadableContent = new ArrayList<>();
+    private boolean packServed; // SackResourcePack tiene los fondos del jar
+
+    /** Los fondos según {@code menus.pack} de {@code config} (config.yml). */
+    public void registerMenus(FileConfiguration config) {
+        com.sack.rpgroll.gui.CoreMenus.register(config != null ? config.getString("menus.pack") : null, packServed);
+    }
 
     private void registerCoreServices() {
 
@@ -184,8 +191,12 @@ public class Bootstrap {
         FileConfiguration mainConfig = configManager.getConfig("config.yml");
         String configuredLocale = mainConfig != null ? mainConfig.getString("language", "es") : "es";
         langManager.reload(configuredLocale);
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.gui.CoreMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(mainConfig != null ? mainConfig.getConfigurationSection("menus") : null));
+        // Fondos de los menús, y los nombres e iconos de los efectos: van en el resourcepack/ de este jar.
+        packServed = com.sack.rpgroll.common.assets.ModuleAssetSync.registerEmbeddedPack(plugin);
+        if (packServed) {
+            plugin.getLogger().info("✔ Menús registrados en SackResourcePack (aplica con /srp publish).");
+        }
+        registerMenus(mainConfig);
         services.register(LangManager.class, langManager);
         plugin.getLogger().info("✔ LangManager registrado (idioma: " + configuredLocale + ")");
 
@@ -251,8 +262,6 @@ public class Bootstrap {
         Bukkit.getScheduler().runTaskTimer(plugin, new com.sack.rpgroll.gameplay.trait.StatEffects(playerManager, passiveEffects),
                 com.sack.rpgroll.gameplay.trait.StatEffects.PERIOD_TICKS,
                 com.sack.rpgroll.gameplay.trait.StatEffects.PERIOD_TICKS);
-        // Sus nombres e iconos van en el resourcepack/ de este jar.
-        com.sack.rpgroll.common.assets.ModuleAssetSync.registerEmbeddedPack(plugin);
         // El carisma no hacía nada: da un 2 % de experiencia por punto de modificador.
         services.get(com.sack.rpgroll.api.ExperienceBonusService.class).registerSource("charisma",
                 player -> playerManager.getPlayer(player.getUniqueId())
@@ -441,8 +450,7 @@ public class Bootstrap {
         // ===== Listeners de GUI =====
         // El GUIListener lo registra RPGRoll-Lib, uno solo para todos los plugins.
 
-        ChatPromptManager chatPromptManager = new ChatPromptManager(plugin, langManager,
-                "chat_prompt_manager.instructions", "chat_prompt_manager.cancel_keyword", "chat_prompt_manager.cancelled");
+        ChatPromptManager chatPromptManager = new com.sack.rpgroll.gui.admin.MenuPrompts(plugin, langManager);
         Bukkit.getPluginManager().registerEvents(chatPromptManager, plugin);
         services.register(ChatPromptManager.class, chatPromptManager);
 

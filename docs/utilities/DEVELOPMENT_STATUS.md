@@ -1,8 +1,54 @@
 # RPGRoll Utilities — Estado del desarrollo
 
-Última actualización: 2026-12-08.
+Última actualización: 2026-12-24.
 
-## Fase actual: Dispositivos de la base en YAML — probada en el banco; en main y en GitHub
+## Fase actual: 4C-2 · Nueve máquinas y la cadena hasta T5 — probada en el banco; falta el cliente
+
+Plan `docs/superpowers/plans/2026-12-24-utilities-fase4c2-maquinas.md` (spec `2026-12-12-utilities-fase4c-design.md`). 873 pruebas
+unitarias en verde. Con ella la 4C queda completa: 22 de las 41 máquinas. Detalle en `QA.md`, «Fase 4C-2».
+
+| Criterio | Estado |
+|---|---|
+| Nueve máquinas, cada una un archivo de `blocks/`, con modelo parado y en marcha y menú dibujado | Hecho |
+| Todo lo de Utilities se puede fabricar desde cero | Hecho: prueba unitaria y banco `recetas` y `mesa` |
+| Ningún mineral pasa de 4 por la cadena entera; fabricar y reciclar pierde | Hecho: pruebas unitarias |
+| Elegir receta cuando con lo mismo salen varias cosas | Hecho: banco `elegir` |
+| Actualizar no pierde nada, desde la 4C-1 y desde antes | Hecho: banco `conservado` |
+| 100 máquinas nuevas sin efecto en los ticks | Hecho |
+| Cliente visto | Pendiente |
+
+### Pendientes
+- Ver en el cliente los nueve modelos y menús.
+- `rpgutilities.tier.4` y la fusión de archivos instalados, igual que en la 4C-1 (abajo).
+
+### Siguiente
+La 4D: las 15 máquinas que tocan el mundo, los ítems sueltos o las entidades.
+
+## Fase 4C-1 · Niveles T4 y T5 — probada en el banco y en el cliente
+
+Plan `docs/superpowers/plans/2026-12-12-utilities-fase4c1-niveles.md` (spec `2026-12-12-utilities-fase4c-design.md`,
+aprobada por Sack).
+858 pruebas unitarias en verde. Niveles 1 a 5 en bloques, materiales, energía y `MachineSpec`; 1 a 4 en recetas de mesa.
+Cinco dispositivos (cables IV y V, acumuladores cuántico y estabilizado, mesa cuántica) y 14 materiales, con arte aprobado
+por Sack el 2026-12-12. Detalle en `QA.md`, «Fase 4C-1».
+
+| Criterio | Estado |
+|---|---|
+| Niveles 1–5 (bloques, materiales, energía, `MachineSpec`), 1–4 en recetas de mesa; 0 y 6 rechazados | Hecho (pruebas unitarias) |
+| Cifras de T4 y T5 las de BALANCE; T1–T3 sin cambios | Hecho: banco `t4` (10 000 000 y 100 000 000 RE; paso 10 000 y 50 000) |
+| Cinco dispositivos y 14 materiales con nombre en tres idiomas y arte aprobado | Hecho; `/rpgu give` de todos en el banco |
+| La mesa cuántica se fabrica en la avanzada y fabrica recetas T4 | Hecho: banco `mesa` 8/8 (10 000 y 100 000 RE) |
+| Un servidor de antes actualiza sin perder nada colocado | Hecho: banco `conservado` 4/4 |
+| Banco PASS y cliente visto | Banco PASS salvo `permisos` (sin plugin de permisos en el banco); cliente 26.3 PASS el 2026-12-13 |
+
+### Pendientes
+- `rpgutilities.tier.4` sin probar en el banco: hace falta un plugin de permisos (LuckPerms descarga sus librerías al
+  arrancar). La regla la cubre `PlacementRulesTest`.
+- **Antes de la primera venta:** fusión de archivos instalados (spec 4C, §5.8). Hoy `materials.yml` y `recipes.yml` solo
+  se copian si faltan, así que un servidor que ya los tenía no ve los materiales nuevos ni `energy.4` hasta renovarlos a
+  mano.
+
+## Dispositivos de la base en YAML — probada en el banco; en main y en GitHub
 
 Plan `docs/superpowers/plans/2026-12-04-utilities-dispositivos-yaml.md` (spec del mismo día, aprobada por Sack). Worktree
 `E:\Dev\scratchpad\rpgroll-utilities-dy`, sin commits (instantáneas de árbol en el ledger). 824 pruebas unitarias en verde. Los
@@ -31,8 +77,6 @@ Detalle en `QA.md`, «Dispositivos de la base en YAML».
   Lo que encontró (icono de estación en RPGRoll-Recipes, títulos largos) está arreglado y visto en el cliente, igual que los
   usos de los fluidos y `/rpgu trust` sin caché (2026-12-21).
 
-### Siguiente
-La 4C (`PROJECT_PLAN.md`).
 
 ## Fase 4B-2 · Fluidos — probada en el banco y en el cliente; en main y en GitHub, sin publicar
 
@@ -239,6 +283,11 @@ Módulos `utilities` y `utilities-machines` (0.1.0). Las máquinas se definen en
 
 ## Registro
 
+- 2026-12-24: fase 4C-2 (nueve máquinas). Banco `utilities-qa-4c2`: todo PASS; falta el cliente.
+- 2026-12-12/13: fase 4C-1 (niveles T4 y T5).
+  - Tareas 1–5 en el worktree `rpgroll-utilities-4c`; arte aprobado por Sack el 2026-12-12.
+  - Banco `utilities-qa-4c1`: `antes`, `actualizar`, `conservado`, `nuevos`, `t4` y `mesa` PASS; `permisos` sin probar
+    (sin plugin de permisos en el banco).
 - 2026-12-03/04: fase 4B-2 (fluidos).
   - Tareas 1–11 en el worktree `rpgroll-utilities-f4b2`; arte aprobado por Sack el 2026-12-04.
   - Banco `utilities-qa-f4b2`: todo PASS en 26.1.2 con bots. Dos arreglos: el nombre del generador de combustión y los clics

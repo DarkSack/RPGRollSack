@@ -14,14 +14,15 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 /** Hub del editor de una TrapDefinition: secciones Info/Trigger, Acciones, Condiciones, Bloque/Llave, Camuflaje, Cadena. */
 public class TrapEditorHubGUI extends InventoryGUI {
 
-    private static final int SIZE = 27;
-    private static final int INFO_SLOT = 10;
-    private static final int ACTIONS_SLOT = 11;
-    private static final int CONDITIONS_SLOT = 12;
-    private static final int BLOCK_SLOT = 13;
-    private static final int DISGUISE_SLOT = 14;
-    private static final int CHAIN_SLOT = 15;
-    private static final int BACK_SLOT = 22;
+    static final String BACKGROUND = "trampa";
+    static final int SIZE = 27;
+    static final int INFO_SLOT = 10;
+    static final int ACTIONS_SLOT = 11;
+    static final int CONDITIONS_SLOT = 12;
+    static final int BLOCK_SLOT = 13;
+    static final int DISGUISE_SLOT = 14;
+    static final int CHAIN_SLOT = 15;
+    static final int BACK_SLOT = 22;
 
     private final TrapManager trapManager;
     private final ChatPromptManager chatPromptManager;
@@ -30,7 +31,8 @@ public class TrapEditorHubGUI extends InventoryGUI {
 
     public TrapEditorHubGUI(Player player, TrapDefinition trap, TrapManager trapManager,
             ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, chatPromptManager.lang().component("gui.hub.title", "id", trap.displayName()), SIZE);
+        super(player, TrapMenus.title(BACKGROUND, chatPromptManager.lang()
+                .component("gui.hub.title", "id", trap.displayName())), SIZE);
         this.trapId = trap.id();
         this.trapManager = trapManager;
         this.chatPromptManager = chatPromptManager;
@@ -56,40 +58,40 @@ public class TrapEditorHubGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, TrapMenus.filler());
         }
 
-        setItem(INFO_SLOT, new ItemBuilder(Material.WRITABLE_BOOK)
+        setItem(INFO_SLOT, TrapMenus.button(new ItemBuilder(Material.WRITABLE_BOOK)
                 .setName(lang().component("gui.hub.info"))
                 .setLore(lang().component("gui.hub.info_desc"))
-                .build());
+                .build()));
 
-        setItem(ACTIONS_SLOT, new ItemBuilder(Material.COMMAND_BLOCK)
+        setItem(ACTIONS_SLOT, TrapMenus.button(new ItemBuilder(Material.COMMAND_BLOCK)
                 .setName(lang().component("gui.hub.actions"))
                 .setLore(lang().component("gui.hub.actions_desc", "count", current().actions().size()))
-                .build());
+                .build()));
 
-        setItem(CONDITIONS_SLOT, new ItemBuilder(Material.COMPARATOR)
+        setItem(CONDITIONS_SLOT, TrapMenus.button(new ItemBuilder(Material.COMPARATOR)
                 .setName(lang().component("gui.hub.conditions"))
                 .setLore(lang().component("gui.hub.conditions_desc", "count", current().conditions().size()))
-                .build());
+                .build()));
 
-        setItem(BLOCK_SLOT, new ItemBuilder(Material.IRON_DOOR)
+        setItem(BLOCK_SLOT, TrapMenus.button(new ItemBuilder(Material.IRON_DOOR)
                 .setName(lang().component("gui.hub.block"))
                 .setLore(lang().component("gui.hub.block_desc"))
-                .build());
+                .build()));
 
-        setItem(DISGUISE_SLOT, new ItemBuilder(Material.LEATHER)
+        setItem(DISGUISE_SLOT, TrapMenus.button(new ItemBuilder(Material.LEATHER)
                 .setName(lang().component("gui.hub.disguise"))
                 .setLore(lang().component("gui.hub.disguise_desc"))
-                .build());
+                .build()));
 
-        setItem(CHAIN_SLOT, new ItemBuilder(Material.IRON_CHAIN)
+        setItem(CHAIN_SLOT, TrapMenus.button(new ItemBuilder(Material.IRON_CHAIN)
                 .setName(lang().component("gui.hub.chain"))
                 .setLore(lang().component("gui.hub.chain_desc", "count", current().chain().size()))
-                .build());
+                .build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang().raw("gui.common.back")));
+        setItem(BACK_SLOT, TrapMenus.button(ItemBuilder.createCancelButton(lang().raw("gui.common.back"))));
     }
 
     @Override
@@ -99,48 +101,44 @@ public class TrapEditorHubGUI extends InventoryGUI {
         int slot = event.getSlot();
 
         if (slot == INFO_SLOT) {
-            new TrapInfoEditorGUI(player, current(), chatPromptManager, this::save, this::reopen).open();
+            new TrapInfoEditorGUI(player, current(), chatPromptManager, this::save, this::open).open();
             return;
         }
 
         if (slot == ACTIONS_SLOT) {
             new TrapActionsEditorGUI(player, lang().raw("gui.hub.actions"), current().actions(), chatPromptManager,
-                    actions -> save(withActions(actions)), this::reopen).open();
+                    actions -> save(withActions(actions)), this::open).open();
             return;
         }
 
         if (slot == CONDITIONS_SLOT) {
             new StringListEditorGUI(player, lang().raw("gui.hub.conditions"), current().conditions(),
                     chatPromptManager, "gui.conditions.prompt_add",
-                    conditions -> save(withConditions(conditions)), this::reopen).open();
+                    conditions -> save(withConditions(conditions)), this::open).open();
             return;
         }
 
         if (slot == BLOCK_SLOT) {
             new TrapBlockKeyEditorGUI(player, current().block(), chatPromptManager,
-                    block -> save(withBlock(block)), this::reopen).open();
+                    block -> save(withBlock(block)), this::open).open();
             return;
         }
 
         if (slot == DISGUISE_SLOT) {
             new TrapDisguiseEditorGUI(player, current().disguise(), chatPromptManager,
-                    disguise -> save(withDisguise(disguise)), this::reopen).open();
+                    disguise -> save(withDisguise(disguise)), this::open).open();
             return;
         }
 
         if (slot == CHAIN_SLOT) {
             new StringListEditorGUI(player, lang().raw("gui.hub.chain"), current().chain(), chatPromptManager,
-                    "gui.chain.prompt_add", chain -> save(withChain(chain)), this::reopen).open();
+                    "gui.chain.prompt_add", chain -> save(withChain(chain)), this::open).open();
             return;
         }
 
         if (slot == BACK_SLOT) {
             onBack.run();
         }
-    }
-
-    private void reopen() {
-        open();
     }
 
     private TrapDefinition withActions(java.util.List<com.sack.rpgroll.traps.core.TrapAction> actions) {

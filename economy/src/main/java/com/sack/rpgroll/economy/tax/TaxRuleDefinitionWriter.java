@@ -1,6 +1,7 @@
 package com.sack.rpgroll.economy.tax;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
+import com.sack.rpgroll.economy.content.DefinitionFiles;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -27,14 +28,14 @@ public class TaxRuleDefinitionWriter {
 
         try {
             folder.mkdirs();
-            YamlSaver.save(config, new File(folder, rule.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, rule.id()));
         } catch (IOException e) {
             throw new RuntimeException("No se pudo guardar la regla tributaria " + rule.id(), e);
         }
     }
 
     public void delete(String id) {
-        new File(folder, id + ".yml").delete();
+        DefinitionFiles.of(folder, id).delete();
     }
 
 }

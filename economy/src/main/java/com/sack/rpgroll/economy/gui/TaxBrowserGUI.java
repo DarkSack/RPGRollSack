@@ -17,40 +17,41 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.List;
-import java.util.Locale;
 
 public class TaxBrowserGUI extends InventoryGUI {
 
-    private static final int SIZE = 45;
-    private static final int NEW_SLOT = 40;
-    private static final int BACK_SLOT = 44;
+    static final String BACKGROUND = "impuestos";
+    static final int SIZE = 45;
+    static final int LIST_SLOTS = 36;
+    static final int NEW_SLOT = 40;
+    static final int BACK_SLOT = 44;
 
     private final TaxRuleManager taxRuleManager;
     private final ChatPromptManager chatPromptManager;
     private final Runnable onBack;
     private final LangManager lang;
-    private List<TaxRule> rules;
+    private List<TaxRule> rules = List.of();
 
     public TaxBrowserGUI(Player player, TaxRuleManager taxRuleManager, ChatPromptManager chatPromptManager,
             Runnable onBack) {
-        super(player, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("tax.browser.title"), NamedTextColor.GOLD), SIZE);
+        super(player, EconomyMenus.title(BACKGROUND, ComponentUtils.parseWithDefault(chatPromptManager.lang().raw("tax.browser.title"), NamedTextColor.GOLD)), SIZE);
         this.taxRuleManager = taxRuleManager;
         this.chatPromptManager = chatPromptManager;
         this.onBack = onBack;
         this.lang = chatPromptManager.lang();
-        this.rules = List.copyOf(taxRuleManager.getAll());
     }
 
     @Override
     public void build() {
 
+        rules = List.copyOf(taxRuleManager.getAll());
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, EconomyMenus.filler());
         }
 
-        for (int i = 0; i < rules.size() && i < 36; i++) {
+        for (int i = 0; i < rules.size() && i < LIST_SLOTS; i++) {
 
             TaxRule rule = rules.get(i);
 
@@ -65,9 +66,9 @@ public class TaxBrowserGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(NEW_SLOT, new ItemBuilder(Material.EMERALD)
-                .setName(lang.component("tax.browser.new_button")).build());
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("common.back")));
+        setItem(NEW_SLOT, EconomyMenus.button(new ItemBuilder(Material.EMERALD)
+                .setName(lang.component("tax.browser.new_button")).build()));
+        setItem(BACK_SLOT, EconomyMenus.button(ItemBuilder.createCancelButton(lang.raw("common.back"))));
     }
 
     @Override
@@ -76,8 +77,8 @@ public class TaxBrowserGUI extends InventoryGUI {
         event.setCancelled(true);
         int slot = event.getSlot();
 
-        if (slot < rules.size() && slot < 36) {
-            new TaxEditorGUI(player, rules.get(slot), taxRuleManager, chatPromptManager, this::reopen).open();
+        if (slot < rules.size() && slot < LIST_SLOTS) {
+            new TaxEditorGUI(player, rules.get(slot), taxRuleManager, chatPromptManager, this::open).open();
             return;
         }
 
@@ -92,24 +93,16 @@ public class TaxBrowserGUI extends InventoryGUI {
     }
 
     private void promptNew() {
-        chatPromptManager.prompt(player, lang.raw("tax.browser.prompt_new_id"), value -> {
-
-            String id = value.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
-
-            if (taxRuleManager.exists(id)) {
-                lang.send(player, "tax.browser.duplicate_id");
-                reopen();
-                return;
-            }
-
-            taxRuleManager.save(new TaxRule(id, id, TaxType.SALE, 0, List.of(), true));
-            reopen();
-        });
+        chatPromptManager.prompt(player, lang.raw("tax.browser.prompt_new_id"),
+                value -> ChatFormats.read(player, lang, value, ChatFormats::id, this::create));
     }
 
-    private void reopen() {
-        this.rules = List.copyOf(taxRuleManager.getAll());
-        open();
+    private void create(String id) {
+        if (taxRuleManager.exists(id)) {
+            lang.send(player, "tax.browser.duplicate_id");
+            return;
+        }
+        taxRuleManager.save(new TaxRule(id, id, TaxType.SALE, 0, List.of(), true));
     }
 
 }

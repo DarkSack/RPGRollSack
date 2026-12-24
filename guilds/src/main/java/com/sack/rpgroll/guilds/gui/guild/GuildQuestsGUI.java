@@ -12,24 +12,21 @@ import com.sack.rpgroll.guilds.guild.quest.GuildQuestProgress;
 import com.sack.rpgroll.guilds.guild.quest.GuildQuestService;
 import com.sack.rpgroll.util.ComponentUtils;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /** Quests activas de la guild (arriba) + quests disponibles para iniciar (abajo). */
 public class GuildQuestsGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/gremio_misiones): volver (53) va dibujado. */
     public static final String BACKGROUND = "gremio_misiones";
 
-    private static final int SIZE = 54;
-    private static final int BACK_SLOT = 53;
+    public static final int SIZE = 54;
+    public static final int BACK_SLOT = 53;
 
     private final Guild guild;
     private final GuildManager guildManager;
@@ -37,25 +34,18 @@ public class GuildQuestsGUI extends InventoryGUI {
     private final GuildQuestService questService;
     private final Runnable onBack;
 
-    private final List<GuildQuestProgress> active;
-    private final List<GuildQuestDefinition> available;
+    private List<GuildQuestProgress> active = List.of();
+    private List<GuildQuestDefinition> available = List.of();
 
     public GuildQuestsGUI(Player player, Guild guild, GuildManager guildManager, GuildQuestManager questManager,
             GuildQuestService questService, Runnable onBack) {
-        super(player, GuildMenus.skin().title(BACKGROUND, GuildsAPI.getLangManager().component("guild.quests.title", "name", guild.name())), SIZE);
+        super(player, GuildMenus.title(BACKGROUND, GuildsAPI.getLangManager().component("guild.quests.title", "name",
+                guild.name())), SIZE);
         this.guild = guild;
         this.guildManager = guildManager;
         this.questManager = questManager;
         this.questService = questService;
         this.onBack = onBack;
-
-        this.active = guild.activeQuests().stream().filter(p -> !p.completed()).toList();
-
-        List<String> activeIds = active.stream().map(GuildQuestProgress::questId).toList();
-        this.available = new ArrayList<>(questManager.getAll().stream()
-                .filter(def -> !activeIds.contains(def.id()))
-                .filter(def -> guild.level() >= def.minGuildLevel())
-                .toList());
     }
 
     private static com.sack.rpgroll.common.lang.LangManager lang() {
@@ -64,6 +54,13 @@ public class GuildQuestsGUI extends InventoryGUI {
 
     @Override
     public void build() {
+
+        active = guild.activeQuests().stream().filter(p -> !p.completed()).toList();
+        List<String> activeIds = active.stream().map(GuildQuestProgress::questId).toList();
+        available = questManager.getAll().stream()
+                .filter(def -> !activeIds.contains(def.id()))
+                .filter(def -> guild.level() >= def.minGuildLevel())
+                .toList();
 
         clear();
 
@@ -100,13 +97,18 @@ public class GuildQuestsGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(BACK_SLOT, GuildMenus.skin().button(ItemBuilder.createCancelButton(lang().raw("common.back"))));
+        setItem(BACK_SLOT, GuildMenus.button(ItemBuilder.createCancelButton(lang().raw("common.back"))));
     }
 
     @Override
     public void handleClick(InventoryClickEvent event) {
 
         event.setCancelled(true);
+
+        if (GuildMenus.leftGuild(player, guild)) {
+            return;
+        }
+
         int slot = event.getSlot();
 
         if (slot >= 18 && slot < 18 + available.size() && slot < 36) {
@@ -120,17 +122,13 @@ public class GuildQuestsGUI extends InventoryGUI {
             var result = questService.start(guild, definition.id());
             lang().send(player, "common.result", "result", result);
             guildManager.save(guild);
-            reopen();
+            build();
             return;
         }
 
         if (slot == BACK_SLOT) {
             onBack.run();
         }
-    }
-
-    private void reopen() {
-        new GuildQuestsGUI(player, guild, guildManager, questManager, questService, onBack).open();
     }
 
 }

@@ -22,9 +22,9 @@ public final class BlockFile {
     /** Los tipos que un archivo puede crear; los demás comportamientos son código. */
     static final List<String> TYPES = List.of("machine", "tank", "pump", "cable", "generator_fuel", "solar",
             "generator_lava", "generator_combustion", "battery", "charging_station", "table");
-    /** Las tres mesas, con su nivel: el tipo {@code table} no admite otras. */
+    /** Las cuatro mesas, con su nivel: el tipo {@code table} no admite otras. No hay mesa T5. */
     public static final Map<String, Integer> TABLES = Map.of("station_tech_basic", 1, "station_industrial", 2,
-            "station_advanced", 3);
+            "station_advanced", 3, "station_quantum", 4);
     private static final long MAX_TRANSFER = 1_000_000_000L;
     private static final long MAX_CAPACITY = 1_000_000_000_000L;
     private static final int MAX_FUELS = 64;
@@ -57,7 +57,7 @@ public final class BlockFile {
             Object type = y.get("type");
             check(type instanceof String t && TYPES.contains(t), "type");
             Long tier = whole(y.get("tier"));
-            check(tier != null && tier >= 1 && tier <= 3, "tier");
+            check(tier != null && tier >= 1 && tier <= 5, "tier");
             int inputs = 0;
             int outputs = 0;
             Object one = false;
@@ -138,7 +138,7 @@ public final class BlockFile {
 
     /**
      * Sus recetas como las lee {@code RecipesConfig}: {@code recipes.<id>} con {@code craft} y, si es una máquina,
-     * {@code machines.<id>} con ticks, energy, import y recipes, con los multiplicadores aplicados.
+     * {@code machines.<id>} con ticks, energy, import, recycle y recipes, con los multiplicadores aplicados.
      */
     public static YamlConfiguration recipeSection(BlockDef d, double energyMultiplier, double timeMultiplier) {
         YamlConfiguration out = new YamlConfiguration();
@@ -151,6 +151,9 @@ public final class BlockFile {
         ConfigurationSection m = out.createSection("machines." + d.id());
         scaled(y, m, energyMultiplier, timeMultiplier);
         if (y.contains("import")) m.set("import", y.get("import"));
+        ConfigurationSection recycle = y.getConfigurationSection("recycle");
+        if (recycle != null) m.createSection("recycle", copy(recycle));
+        else if (y.contains("recycle")) m.set("recycle", y.get("recycle")); // RecipesConfig dirá que no vale
         ConfigurationSection recipes = y.getConfigurationSection("recipes");
         if (recipes != null) {
             ConfigurationSection to = m.createSection("recipes");

@@ -111,7 +111,7 @@ menu:
     faces_hint: "&7Click to choose where items go in and out."
     pick: "&7Recipe: &f{recipe}"
     pick_auto: "Automatic"
-    pick_hint: "&7Click to choose another one."
+    pick_hint: "&7Left click: next. Right click: previous."
   fluid:
     title: "{type}"
     tank: "&b{fluid}: &f{amount} / {capacity} mB"
@@ -212,7 +212,7 @@ rpgu:
     recipe:
       id: "{file}: '{recipe}' has an invalid or reserved id; skipped."
       duplicate: "{file}: '{recipe}' already has a different recipe in a file read earlier (recipes.yml goes first); that one is used and this one is skipped. To use this file's recipe, delete the other one."
-      tier: "{file}: '{recipe}' has no whole tier from 1 to 3; skipped."
+      tier: "{file}: '{recipe}' has no whole tier from 1 to 4; skipped."
       ingredients: "{file}: '{recipe}' has invalid ingredients (1 to 9, or the machine's inputs; amount 1 to 64, only materials, compressed or vanilla); skipped."
       output: "{file}: '{recipe}' has an output that does not exist; skipped."
       amount: "{file}: '{recipe}' has no whole amount from 1 to 64; skipped."
@@ -225,12 +225,13 @@ rpgu:
       fluid: "{file}: '{recipe}' has a fluid that does not exist, an amount that does not fit in its tank or more fluids than tanks; skipped."
       extra: "{file}: '{recipe}' has invalid extra outputs (amount 1 to 64 and a chance above 0 and up to 1, and they must fit in the outputs); skipped."
       yield: "{file}: '{recipe}' gives more per raw ore than max-yield-per-raw (a whole number from 1 up) allows; skipped."
+      recycle: "{file}: '{recipe}' cannot be recycled: the piece must be from Utilities, have a table recipe and give something back (up to 6 things), and recycle takes an items list, return-percent from 0 to 75 and scrap from 0 to 64; skipped."
       yaml: "{file}: the file could not be read or its 'recipes' or 'machines' section is missing (it must be a map; {} when there are no recipes)."
     block:
       yaml: "{file}: the file could not be read as YAML; block '{id}' is skipped."
-      id: "{file}: '{id}' is not a valid id (lowercase, numbers and _; a table can only be station_tech_basic, station_industrial or station_advanced with its tier); skipped."
+      id: "{file}: '{id}' is not a valid id (lowercase, numbers and _; a table can only be station_tech_basic, station_industrial, station_advanced or station_quantum with its tier); skipped."
       type: "{file}: '{id}' has no existing type (machine, tank, pump, cable, generator_fuel, solar, generator_lava, generator_combustion, battery, charging_station, table); skipped."
-      tier: "{file}: '{id}' has no whole tier from 1 to 3; skipped."
+      tier: "{file}: '{id}' has no whole tier from 1 to 5; skipped."
       slots: "{file}: '{id}' needs slots.inputs, and inputs and outputs whole numbers from 1 to 6; skipped."
       fluids: "{file}: '{id}' has invalid fluids (role input or output, capacity 1 to 1000000 and at most 2 of each); skipped."
       capacity: "{file}: '{id}' has no whole capacity within the limits of its type; skipped."
@@ -385,6 +386,34 @@ material:
     name: "Efficiency Upgrade"
   upgrade_parallel:
     name: "Parallel Upgrade"
+  silicon:
+    name: "Silicon"
+  wafer_silicon:
+    name: "Silicon Wafer"
+  graphite:
+    name: "Graphite"
+  dust_enriched_iron:
+    name: "Enriched Iron Dust"
+  dust_enriched_gold:
+    name: "Enriched Gold Dust"
+  dust_enriched_copper:
+    name: "Enriched Copper Dust"
+  scrap:
+    name: "Scrap"
+  material_dense:
+    name: "High-Density Material"
+  circuit_quantum:
+    name: "Quantum Circuit"
+  core_advanced:
+    name: "Advanced Core"
+  processor_quantum:
+    name: "Quantum Processor"
+  component_dimensional:
+    name: "Dimensional Component"
+  crystal_stabilized:
+    name: "Stabilized Crystal"
+  material_transcendent:
+    name: "Transcendental Material"
   compressed_cobblestone_x1:
     name: "Compressed Cobblestone ×1"
   compressed_cobblestone_x2:

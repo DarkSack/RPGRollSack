@@ -73,6 +73,7 @@ import com.sack.rpgroll.utilities.recipe.TableType;
 import com.sack.rpgroll.utilities.recipe.UtilRecipe;
 import com.sack.rpgroll.utilities.recipe.UtilitiesRecipeSource;
 import com.sack.rpgroll.utilities.recipe.VanillaSmelting;
+import com.sack.rpgroll.utilities.recipe.VanillaStonecutting;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
 import com.sack.rpgroll.utilities.storage.ModuleMigrations;
@@ -509,7 +510,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     /** Lo que una máquina puede poner en {@code import}. Se lee en cada carga: las de horno cambian con los datapacks. */
     private java.util.Map<String, List<UtilRecipe>> recipeImports() {
         return java.util.Map.of("smelting", VanillaSmelting.read(Bukkit.recipeIterator()),
-                "compression", compression.recipes().stream().filter(r -> r.id().startsWith("compress_")).toList());
+                "stonecutting", VanillaStonecutting.read(Bukkit.recipeIterator()),
+                "compression", compression.recipes().stream().filter(r -> r.id().startsWith("compress_")).toList(),
+                "decompression", compression.recipes().stream().filter(r -> r.id().startsWith("decompress_")).toList());
     }
 
     private String locale() {

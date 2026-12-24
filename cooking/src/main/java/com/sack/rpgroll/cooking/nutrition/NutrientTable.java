@@ -47,7 +47,7 @@ public final class NutrientTable {
             return Nutrients.ZERO;
         }
         if (item.nutrition() != null) {
-            return item.nutrition();
+            return item.hydration() == null ? item.nutrition() : item.nutrition().with(Nutrient.HYDRATION, item.hydration());
         }
         double water = item.hydration() != null ? item.hydration() : item.kind() == ItemKind.DRINK ? rules.drink() : 0;
         return shared(raw(ref), rules.gain() * effort.hunger(ref) * (1 + Effort.SATURATION)).with(Nutrient.HYDRATION, water);

@@ -47,6 +47,8 @@ gui:
     plusminus_05: "&7Click: +0.5 · Right-click: -0.5"
     plusminus_01: "&7Click: +0.1 · Right-click: -0.1"
     plusminus_8: "&7Click: +8 · Right-click: -8"
+    clear_hint: "&7Right-click: clear"
+    invalid_value: "&cNot valid: {value}"
     empty_comma_hint: "&7Empty = any. Type the list separated by commas."
     empty_any: "&7Empty = any."
     none_fem: "(none)"
@@ -126,10 +128,9 @@ gui:
     prompt_weathers: "Type: SUNNY,RAIN,STORM,SNOW"
     prompt_times: "Type: DAY,NIGHT,DAWN,DUSK,NOON,MIDNIGHT"
     prompt_bait_tags: "Type the bait tags separated by commas:"
-    prompt_required_bait: "Type the required bait's id (or 'none'):"
-    unknown_bait: "&cThat bait doesn't exist."
-    prompt_catch_effect: "Type the RPGRoll-FX effect id (or 'none'):"
-    prompt_catch_status_effect: "Type the RPGRoll-Effects effect id (or 'none'):"
+    prompt_required_bait: "Type the required bait's id:"
+    prompt_catch_effect: "Type the RPGRoll-FX effect id:"
+    prompt_catch_status_effect: "Type the RPGRoll-Effects effect id:"
 
   rod:
     browser_title: "&eFishing Rods"

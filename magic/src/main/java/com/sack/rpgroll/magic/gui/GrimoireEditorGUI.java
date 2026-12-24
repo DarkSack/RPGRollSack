@@ -11,7 +11,6 @@ import com.sack.rpgroll.magic.core.GrimoireManager;
 import com.sack.rpgroll.magic.core.SpellManager;
 import com.sack.rpgroll.magic.item.MagicItemFactory;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Material;
@@ -24,19 +23,20 @@ import java.util.List;
 
 public class GrimoireEditorGUI extends InventoryGUI {
 
-    private static final int SIZE = 54;
+    static final String BACKGROUND = "grimorio";
+    static final int SIZE = 54;
 
-    private static final int NAME_SLOT = 10;
-    private static final int ICON_SLOT = 11;
-    private static final int DESCRIPTION_SLOT = 12;
-    private static final int SCHOOL_SLOT = 13;
-    private static final int LEVEL_SLOT = 14;
+    static final int NAME_SLOT = 10;
+    static final int ICON_SLOT = 11;
+    static final int DESCRIPTION_SLOT = 12;
+    static final int SCHOOL_SLOT = 13;
+    static final int LEVEL_SLOT = 14;
 
-    private static final int SPELLS_START = 18;
-    private static final int SPELLS_MAX = 27;
-    private static final int GIVE_SLOT = 48;
-    private static final int ADD_SPELL_SLOT = 49;
-    private static final int BACK_SLOT = 53;
+    static final int SPELLS_START = 18;
+    static final int SPELLS_MAX = 27;
+    static final int GIVE_SLOT = 48;
+    static final int ADD_SPELL_SLOT = 49;
+    static final int BACK_SLOT = 53;
 
     private final GrimoireManager grimoireManager;
     private final SpellManager spellManager;
@@ -47,7 +47,8 @@ public class GrimoireEditorGUI extends InventoryGUI {
 
     public GrimoireEditorGUI(Player player, Grimoire grimoire, GrimoireManager grimoireManager,
             SpellManager spellManager, ChatPromptManager chatPromptManager, Runnable onBack) {
-        super(player, chatPromptManager.lang().component("gui.grimoire_editor.title", "id", grimoire.id()), SIZE);
+        super(player, MagicMenus.title(BACKGROUND, chatPromptManager.lang().component("gui.grimoire_editor.title",
+                "id", grimoire.id())), SIZE);
         this.current = grimoire;
         this.grimoireManager = grimoireManager;
         this.spellManager = spellManager;
@@ -68,31 +69,29 @@ public class GrimoireEditorGUI extends InventoryGUI {
         clear();
 
         for (int slot = 0; slot < SIZE; slot++) {
-            setItem(slot, ItemBuilder.createFiller());
+            setItem(slot, MagicMenus.filler());
         }
 
-        setItem(NAME_SLOT, new ItemBuilder(Material.NAME_TAG)
-                .setName(lang.component("gui.common.name_label", "name", current.displayName())).build());
+        setItem(NAME_SLOT, MagicMenus.button(new ItemBuilder(Material.NAME_TAG)
+                .setName(lang.component("gui.common.name_label", "name", current.displayName())).build()));
 
         setItem(ICON_SLOT, new ItemBuilder(SchoolBrowserGUI.parseMaterial(current.icon()))
                 .setName(lang.component("gui.common.icon_label", "icon", current.icon())).build());
 
-        setItem(DESCRIPTION_SLOT, new ItemBuilder(Material.WRITTEN_BOOK)
+        setItem(DESCRIPTION_SLOT, MagicMenus.button(new ItemBuilder(Material.WRITTEN_BOOK)
                 .setName(lang.component("gui.common.description_title"))
-                .setLore(MagicItemFactory.description(
-                        current.description().isBlank() ? lang.raw("gui.common.no_description")
-                                : current.description()))
-                .build());
+                .setLore(MagicMenus.descriptionLore(lang, current.description()))
+                .build()));
 
-        setItem(SCHOOL_SLOT, new ItemBuilder(Material.ENCHANTED_BOOK)
+        setItem(SCHOOL_SLOT, MagicMenus.button(new ItemBuilder(Material.ENCHANTED_BOOK)
                 .setName(lang.component("gui.grimoire_editor.school_label", "value",
                         current.schoolId() == null ? lang.raw("gui.grimoire_editor.school_any") : current.schoolId()))
-                .setLore(lang.component("gui.grimoire_editor.school_lore"))
-                .build());
+                .setLore(lang.component("gui.grimoire_editor.school_lore"), lang.component("gui.common.clear_hint"))
+                .build()));
 
-        setItem(LEVEL_SLOT, new ItemBuilder(Material.EXPERIENCE_BOTTLE)
+        setItem(LEVEL_SLOT, MagicMenus.button(new ItemBuilder(Material.EXPERIENCE_BOTTLE)
                 .setName(lang.component("gui.grimoire_editor.level_label", "level", current.requiredLevel()))
-                .setLore(lang.component("gui.common.step_1")).build());
+                .setLore(lang.component("gui.common.step_1")).build()));
 
         List<String> spellIds = current.spellIds();
 
@@ -108,15 +107,15 @@ public class GrimoireEditorGUI extends InventoryGUI {
                     .build());
         }
 
-        setItem(GIVE_SLOT, new ItemBuilder(Material.CHEST)
+        setItem(GIVE_SLOT, MagicMenus.button(new ItemBuilder(Material.CHEST)
                 .setName(lang.component("gui.grimoire_editor.give"))
-                .build());
+                .build()));
 
-        setItem(ADD_SPELL_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(ADD_SPELL_SLOT, MagicMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("gui.grimoire_editor.add_spell"))
-                .setLore(lang.component("gui.grimoire_editor.add_spell_lore")).build());
+                .setLore(lang.component("gui.grimoire_editor.add_spell_lore")).build()));
 
-        setItem(BACK_SLOT, ItemBuilder.createCancelButton(lang.raw("gui.common.back")));
+        setItem(BACK_SLOT, MagicMenus.button(ItemBuilder.createCancelButton(lang.raw("gui.common.back"))));
     }
 
     @Override
@@ -128,31 +127,32 @@ public class GrimoireEditorGUI extends InventoryGUI {
         int sign = click == ClickType.RIGHT ? -1 : 1;
 
         if (slot == NAME_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.common.prompt_name"), value -> replace(new Grimoire(current.id(),
-                    value, current.icon(), current.description(), current.schoolId(), current.requiredLevel(),
-                    current.spellIds())));
+            chatPromptManager.prompt(player, lang.raw("gui.common.prompt_name"), value ->
+                    replace(new Grimoire(current.id(), value, current.icon(), current.description(),
+                    current.schoolId(), current.requiredLevel(), current.spellIds())));
             return;
         }
 
         if (slot == ICON_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.common.prompt_icon"), value -> replace(new Grimoire(
-                    current.id(), current.displayName(), value, current.description(), current.schoolId(),
-                    current.requiredLevel(), current.spellIds())));
+            chatPromptManager.prompt(player, lang.raw("gui.common.prompt_icon"), value -> ChatFormats.read(player,
+                    lang, value, ChatFormats::material, icon -> replace(new Grimoire(current.id(),
+                    current.displayName(), icon, current.description(), current.schoolId(), current.requiredLevel(),
+                    current.spellIds()))));
             return;
         }
 
         if (slot == DESCRIPTION_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.common.prompt_description"), value -> replace(new Grimoire(
-                    current.id(), current.displayName(), current.icon(), value, current.schoolId(),
-                    current.requiredLevel(), current.spellIds())));
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.common.prompt_description", value ->
+                    replace(new Grimoire(current.id(), current.displayName(), current.icon(), value,
+                    current.schoolId(), current.requiredLevel(), current.spellIds())));
             return;
         }
 
         if (slot == SCHOOL_SLOT) {
-            chatPromptManager.prompt(player, lang.raw("gui.grimoire_editor.prompt_school"),
-                    value -> replace(new Grimoire(current.id(), current.displayName(), current.icon(),
-                            current.description(), value.equalsIgnoreCase("ninguna") ? null : value.trim(),
-                            current.requiredLevel(), current.spellIds())));
+            MenuPrompts.askOrClear(event, chatPromptManager, "gui.grimoire_editor.prompt_school", value ->
+                    ChatFormats.read(player, lang, value, ChatFormats::orNone, school ->
+                    replace(new Grimoire(current.id(), current.displayName(), current.icon(), current.description(),
+                    school, current.requiredLevel(), current.spellIds()))));
             return;
         }
 
@@ -173,7 +173,8 @@ public class GrimoireEditorGUI extends InventoryGUI {
         }
 
         if (slot == GIVE_SLOT) {
-            player.getInventory().addItem(MagicItemFactory.createGrimoire(current, lang));
+            player.getInventory().addItem(MagicItemFactory.createGrimoire(current, lang)).values()
+                    .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left)); // lo que no cabe
             lang.send(player, "gui.grimoire_editor.given", "name", current.displayName());
             return;
         }

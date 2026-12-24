@@ -1,6 +1,6 @@
 package com.sack.rpgroll.guilds.guild.quest;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -34,7 +34,7 @@ public class GuildQuestDefinitionWriter {
             if (!folder.exists()) {
                 folder.mkdirs();
             }
-            YamlSaver.save(config, new File(folder, definition.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, definition.id()));
         } catch (IOException e) {
             logger.warning("✘ Error guardando quest de guild '" + definition.id() + "': " + e.getMessage());
         }

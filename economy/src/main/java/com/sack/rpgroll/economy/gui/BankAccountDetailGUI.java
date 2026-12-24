@@ -25,17 +25,17 @@ import java.util.List;
 
 public class BankAccountDetailGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/banco_cuenta): volver (22) va dibujado; las acciones llevan hueco. */
+    /** El fondo, en tools/economy/menus.py. */
     public static final String BACKGROUND = "banco_cuenta";
 
-    private static final int SIZE = 27;
+    static final int SIZE = 27;
 
-    private static final int DEPOSIT_SLOT = 10;
-    private static final int WITHDRAW_SLOT = 11;
-    private static final int LOAN_REQUEST_SLOT = 13;
-    private static final int LOAN_PAY_SLOT = 14;
-    private static final int RENAME_SLOT = 16;
-    private static final int BACK_SLOT = 22;
+    static final int DEPOSIT_SLOT = 10;
+    static final int WITHDRAW_SLOT = 11;
+    static final int LOAN_REQUEST_SLOT = 13;
+    static final int LOAN_PAY_SLOT = 14;
+    static final int RENAME_SLOT = 16;
+    static final int BACK_SLOT = 22;
 
     private final BankAccount account;
     private final BankManager bankManager;
@@ -48,7 +48,7 @@ public class BankAccountDetailGUI extends InventoryGUI {
     public BankAccountDetailGUI(Player player, BankAccount account, BankManager bankManager,
             CurrencyManager currencyManager, LoanService loanService, ChatPromptManager chatPromptManager,
             Runnable onBack) {
-        super(player, EconomyMenus.skin().title(BACKGROUND, chatPromptManager.lang().component("bank.detail.title", "name", account.name())), SIZE);
+        super(player, EconomyMenus.title(BACKGROUND, chatPromptManager.lang().component("bank.detail.title", "name", account.name())), SIZE);
         this.account = account;
         this.bankManager = bankManager;
         this.currencyManager = currencyManager;
@@ -70,29 +70,29 @@ public class BankAccountDetailGUI extends InventoryGUI {
         Currency currency = currencyManager.defaultCurrency();
         List<Loan> loans = loanService.activeFor(account.id());
 
-        setItem(DEPOSIT_SLOT, new ItemBuilder(Material.LIME_DYE)
+        setItem(DEPOSIT_SLOT, EconomyMenus.button(new ItemBuilder(Material.LIME_DYE)
                 .setName(lang.component("bank.detail.deposit"))
                 .setLore(lang.component("bank.detail.balance_lore", "value", currency.format(account.balance(currency.id()))))
-                .build());
+                .build()));
 
-        setItem(WITHDRAW_SLOT, new ItemBuilder(Material.RED_DYE)
-                .setName(lang.component("bank.detail.withdraw")).build());
+        setItem(WITHDRAW_SLOT, EconomyMenus.button(new ItemBuilder(Material.RED_DYE)
+                .setName(lang.component("bank.detail.withdraw")).build()));
 
-        setItem(LOAN_REQUEST_SLOT, new ItemBuilder(Material.PAPER)
+        setItem(LOAN_REQUEST_SLOT, EconomyMenus.button(new ItemBuilder(Material.PAPER)
                 .setName(lang.component("bank.detail.loan_request"))
-                .setLore(lang.component("bank.detail.active_loans", "count", loans.size())).build());
+                .setLore(lang.component("bank.detail.active_loans", "count", loans.size())).build()));
 
-        setItem(LOAN_PAY_SLOT, new ItemBuilder(Material.EMERALD)
+        setItem(LOAN_PAY_SLOT, EconomyMenus.button(new ItemBuilder(Material.EMERALD)
                 .setName(lang.component("bank.detail.loan_pay"))
                 .setLore(loans.isEmpty() ? List.of(lang.component("bank.detail.no_loans"))
                         : List.of(lang.component("bank.detail.remaining", "value",
                                 currency.format(loans.get(0).remainingBalance()))))
-                .build());
+                .build()));
 
-        setItem(RENAME_SLOT, new ItemBuilder(Material.NAME_TAG)
-                .setName(lang.component("bank.detail.rename")).build());
+        setItem(RENAME_SLOT, EconomyMenus.button(new ItemBuilder(Material.NAME_TAG)
+                .setName(lang.component("bank.detail.rename")).build()));
 
-        setItem(BACK_SLOT, EconomyMenus.skin().button(ItemBuilder.createCancelButton(lang.raw("common.back"))));
+        setItem(BACK_SLOT, EconomyMenus.button(ItemBuilder.createCancelButton(lang.raw("common.back"))));
     }
 
     @Override
@@ -109,7 +109,6 @@ public class BankAccountDetailGUI extends InventoryGUI {
                     EconomyResult result = bankManager.depositFromWallet(player.getUniqueId(), account, currencyId, amount);
                     notifyResult(result);
                 }
-                reopen();
             });
         } else if (slot == WITHDRAW_SLOT) {
             chatPromptManager.prompt(player, lang.raw("bank.detail.prompt_withdraw"), value -> {
@@ -118,7 +117,6 @@ public class BankAccountDetailGUI extends InventoryGUI {
                     EconomyResult result = bankManager.withdrawToWallet(player.getUniqueId(), account, currencyId, amount);
                     notifyResult(result);
                 }
-                reopen();
             });
         } else if (slot == LOAN_REQUEST_SLOT) {
             LoanService.Settings loans = loanService.settings();
@@ -141,7 +139,6 @@ public class BankAccountDetailGUI extends InventoryGUI {
                         case TOO_MANY -> lang.send(player, "bank.detail.loan_too_many", "max", loans.maxActive());
                     }
                 }
-                reopen();
             });
         } else if (slot == LOAN_PAY_SLOT) {
             List<Loan> loans = loanService.activeFor(account.id());
@@ -159,13 +156,11 @@ public class BankAccountDetailGUI extends InventoryGUI {
                         notifyResult(result);
                     }
                 }
-                reopen();
             });
         } else if (slot == RENAME_SLOT) {
             chatPromptManager.prompt(player, lang.raw("bank.detail.prompt_rename"), value -> {
                 account.setName(value);
                 bankManager.save(account);
-                reopen();
             });
         } else if (slot == BACK_SLOT) {
             onBack.run();
@@ -188,10 +183,6 @@ public class BankAccountDetailGUI extends InventoryGUI {
         } else {
             lang.send(player, "common.fail_result", "result", result);
         }
-    }
-
-    private void reopen() {
-        open();
     }
 
 }
