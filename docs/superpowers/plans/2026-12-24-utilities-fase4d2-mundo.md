@@ -31,9 +31,11 @@ el contenido de la máquina.
 ## Comprobado antes de planificar (banco, Paper 26.1.2-74, 2026-12-24)
 
 - `TARGET` con `power=15` puesta sobre un `TARGET` que ya estaba la mantiene con cambios en los vecinos y tras reiniciar, y
-  enciende redstone y lámparas al cambiar. Al crear el bloque con potencia el juego la borra: se pone vacío y después se
-  enciende. **El plan alternativo del bloque de redstone no hace falta.**
-- Un orbe de experiencia vale `getExperience() × getCount()`: los iguales se juntan en uno. Leer solo lo primero perdería puntos.
+  enciende redstone y lámparas al cambiar. **El plan alternativo del bloque de redstone no hace falta.**
+
+Sin probar todavía; se comprueba al llegar a su tarea:
+- Al crear un `TARGET` ya con potencia, el juego la borraría: por si acaso se pone vacío y después se enciende (tarea 7).
+- Un orbe valdría `getExperience() × getCount()`, porque los iguales se juntan en uno: se cuenta con orbes fusionados (tarea 6).
 
 ## Decisiones tomadas al planificar
 
