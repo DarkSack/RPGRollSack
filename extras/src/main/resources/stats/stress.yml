@@ -1,7 +1,7 @@
 # Estrés (sección 11) — sube en combate, baja fuera de él; escala de efectos por umbral.
 #
-# Intervalo en TICKS (20 = 1 segundo). Cada 5 s: +5 en combate (un minuto
-# de pelea continua para llegar a 60), -3 quieto y -1 caminando.
+# Intervalo en TICKS (20 = 1 segundo). Cada 5 s: +2 en combate (dos minutos y
+# medio de pelea continua para llegar a 60, cuatro para la debilidad), -3 quieto y -1 caminando.
 id: stress
 enabled: true
 max: 100
@@ -11,7 +11,7 @@ reset-on-death: true
 regeneration-interval: 100
 regeneration:
   - condition: combat
-    amount: 5
+    amount: 2
   - condition: resting
     amount: -3
   - condition: walking
