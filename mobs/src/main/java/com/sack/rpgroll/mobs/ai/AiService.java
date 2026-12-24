@@ -293,6 +293,9 @@ public final class AiService implements Listener, Runnable {
     /** Le pone cerebro si algún perfil le corresponde. */
     void take(Mob mob) {
 
+        if (com.sack.rpgroll.mobs.parts.PartsService.isPart(mob)) {
+            return;
+        }
         MobDefinition definition = links.definition().apply(mob).orElse(null);
         if (AiRules.control(mob.getType(), definition != null) == Control.NONE) {
             return;

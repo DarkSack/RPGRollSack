@@ -178,6 +178,9 @@ public final class SpawnRuleEngine implements Listener {
 
     private boolean eligible(LivingEntity entity) {
 
+        if (com.sack.rpgroll.mobs.parts.PartsService.isPart(entity)) {
+            return false;
+        }
         boolean hasDefinition = instances.isRpgMob(entity);
         boolean hasVariant = applier.variantId(entity).isPresent();
         VanillaEntityCatalog types = catalog.get();

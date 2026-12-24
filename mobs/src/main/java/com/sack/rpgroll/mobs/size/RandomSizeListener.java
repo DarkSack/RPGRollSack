@@ -79,6 +79,7 @@ public class RandomSizeListener implements Listener {
                 || !config.appliesTo(entity.getWorld().getName(), event.getSpawnReason().name(),
                         entity.getType().getKey().getKey())
                 || entity.customName() != null
+                || com.sack.rpgroll.mobs.parts.PartsService.isPart(entity)
                 || (entity instanceof Tameable tameable && tameable.isTamed())
                 || keepsSize.test(entity)
                 || entity.getPersistentDataContainer().has(mobDefinitionKey)

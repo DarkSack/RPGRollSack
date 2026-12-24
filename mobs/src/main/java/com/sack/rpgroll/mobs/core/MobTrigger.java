@@ -26,5 +26,9 @@ public enum MobTrigger {
     /** Echa a volar ({@code flight}). */
     TAKE_OFF,
     /** Le han quitado bastante vida en el aire y cae aturdida. */
-    KNOCKED_DOWN
+    KNOCKED_DOWN,
+    /** Se le rompe una de sus {@code parts}. */
+    PART_BROKEN,
+    /** Se le ha roto la última que la protegía. */
+    EXPOSED
 }

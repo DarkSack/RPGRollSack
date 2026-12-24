@@ -194,7 +194,8 @@ public final class MobRarities implements Listener {
                 && entity.customName() == null
                 && !(entity instanceof Tameable tameable && tameable.isTamed())
                 && !entity.getPersistentDataContainer().has(definitionKey)
-                && !Minions.is(entity);
+                && !Minions.is(entity)
+                && !com.sack.rpgroll.mobs.parts.PartsService.isPart(entity);
     }
 
     /** Pone la rareza a un mob (también desde /mobadmin, para probar). */

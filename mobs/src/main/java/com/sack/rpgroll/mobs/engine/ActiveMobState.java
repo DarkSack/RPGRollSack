@@ -44,6 +44,8 @@ public class ActiveMobState {
     private long farFrom = -1;
     private long nextPunishMillis;
     private com.sack.rpgroll.mobs.flight.Flight flight;
+    private List<com.sack.rpgroll.mobs.parts.PartDefinition> parts = List.of();
+    private final Set<String> shed = new HashSet<>();
 
     private final Map<UUID, Double> damageContribution = new HashMap<>();
     private final Map<String, Long> skillCooldowns = new HashMap<>();
@@ -250,6 +252,20 @@ public class ActiveMobState {
 
     public void flight(com.sack.rpgroll.mobs.flight.Flight flight) {
         this.flight = flight;
+    }
+
+    /** De qué partes está hecha. */
+    public List<com.sack.rpgroll.mobs.parts.PartDefinition> parts() {
+        return parts;
+    }
+
+    public void parts(List<com.sack.rpgroll.mobs.parts.PartDefinition> parts) {
+        this.parts = List.copyOf(parts);
+    }
+
+    /** Ids de las partes que ha perdido para siempre en esta pelea. */
+    public Set<String> shed() {
+        return shed;
     }
 
     /** Sube, vuela, baja o está aturdida: ni anda, ni muerde, ni la mueve nadie más. */

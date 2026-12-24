@@ -65,6 +65,7 @@ public class MobsPlugin extends JavaPlugin {
     private com.sack.rpgroll.mobs.ai.AiService ai;
     private com.sack.rpgroll.mobs.encounter.EncounterService encounters;
     private com.sack.rpgroll.mobs.flight.FlightService flights;
+    private com.sack.rpgroll.mobs.parts.PartsService parts;
     private com.sack.rpgroll.mobs.integration.MagicBridge magic;
     private com.sack.rpgroll.mobs.encounter.EncounterManager altars;
     private com.sack.rpgroll.mobs.encounter.EncounterLimits encounterLimits;
@@ -215,6 +216,14 @@ public class MobsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(flights, this);
         getServer().getScheduler().runTaskTimer(this, flights, com.sack.rpgroll.mobs.flight.FlightService.INTERVAL,
                 com.sack.rpgroll.mobs.flight.FlightService.INTERVAL);
+
+        // Después de los que devuelven la carga y la flecha a los golpes contra modelos: usa lo que dejen.
+        parts = new com.sack.rpgroll.mobs.parts.PartsService(() -> engine.getActiveMobs().values(),
+                getServer()::getEntity, task -> getServer().getScheduler().runTask(this, task),
+                System::currentTimeMillis, getServer()::getCurrentTick, engine::fire);
+        getServer().getPluginManager().registerEvents(parts, this);
+        getServer().getScheduler().runTaskTimer(this, parts, com.sack.rpgroll.mobs.parts.PartsService.INTERVAL,
+                com.sack.rpgroll.mobs.parts.PartsService.INTERVAL);
 
         MobAdminCommand adminCommand = new MobAdminCommand(mobManager, engine, statRegistry, chatPromptManager, this);
         registerCommand("mobadmin", adminCommand);
@@ -576,6 +585,9 @@ public class MobsPlugin extends JavaPlugin {
         }
         if (encounters != null) {
             encounters.stopAll();
+        }
+        if (parts != null) {
+            parts.stop();
         }
         if (overhaul != null) {
             overhaul.traits().hiding().recoverAll();

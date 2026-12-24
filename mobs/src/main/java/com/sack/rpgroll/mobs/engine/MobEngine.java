@@ -208,6 +208,7 @@ public class MobEngine {
         if (definition.flight() != null) {
             state.flight(new com.sack.rpgroll.mobs.flight.Flight(definition.flight()));
         }
+        state.parts(definition.parts());
         activeMobs.put(id, state);
         return state;
     }
