@@ -890,6 +890,7 @@ overhaul:
 boss:
   needs: "&7To call {boss}&7, use the altar while holding &f{amount} × {item}&7."
   begins: "{boss} &fis coming. &7It appears in &f{seconds} s&7: stay inside the circle."
+  outside: "&eYou can't hurt it from outside the circle: step back in."
   won: "&aYou defeated {boss}&a!"
   abandoned: "{boss} &7leaves: nobody is left in the circle."
   time: "{boss} &7gets tired of waiting and leaves."

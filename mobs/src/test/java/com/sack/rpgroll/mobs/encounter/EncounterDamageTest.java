@@ -3,6 +3,8 @@ package com.sack.rpgroll.mobs.encounter;
 import com.sack.rpgroll.mobs.overhaul.FakeMob;
 import com.sack.rpgroll.mobs.overhaul.variant.VariantApplier;
 
+import net.kyori.adventure.text.Component;
+
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.IronGolem;
@@ -78,6 +80,20 @@ class EncounterDamageTest {
         assertEquals(true, cancelled(w.boss.entity, outside, DamageCause.ENTITY_ATTACK));
         assertEquals(true, cancelled(w.boss.entity, arrow(outside), DamageCause.PROJECTILE));
         assertEquals(true, cancelled(w.boss.entity, mock(IronGolem.class), DamageCause.ENTITY_ATTACK));
+    }
+
+    /** Quien pega desde fuera se entera de por qué no hace daño; a los de dentro no se les dice nada. */
+    @Test
+    void whoHitsFromOutsideIsTold() {
+        Player ana = w.player("ana", 1, 1);
+        Player outside = w.player("beto", 25, 0);
+        Component told = Component.text("fuera");
+        when(w.lang.component("boss.outside")).thenReturn(told);
+        w.fight(ana);
+        cancelled(w.boss.entity, ana, DamageCause.ENTITY_ATTACK);
+        cancelled(w.boss.entity, arrow(outside), DamageCause.PROJECTILE);
+        verify(ana, never()).sendActionBar(any(Component.class));
+        verify(outside).sendActionBar(told);
     }
 
     /** La dificultad sube su vida y también su daño, y una fase no lo borra. */

@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "1.11.3"
+version = "1.11.4"
 
 base.archivesName.set("RPGRoll-Mobs")
 

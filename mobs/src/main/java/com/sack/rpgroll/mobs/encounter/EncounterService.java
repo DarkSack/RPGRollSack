@@ -173,6 +173,13 @@ public class EncounterService {
                 .filter(player -> AttackRunner.fights(player) && fight.inside(player.getLocation())).toList();
     }
 
+    /** Su golpe no cuenta, y sin decírselo parece un fallo. */
+    void warnOutside(Encounter fight, Player player) {
+        if (AttackRunner.fights(player) && !fight.inside(player.getLocation())) {
+            player.sendActionBar(lang.component("boss.outside"));
+        }
+    }
+
     public Optional<Encounter> of(Entity boss) {
         return active.stream().filter(fight -> fight.boss != null
                 && fight.boss.getUniqueId().equals(boss.getUniqueId())).findFirst();

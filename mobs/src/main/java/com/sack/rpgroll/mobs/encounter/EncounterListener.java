@@ -46,6 +46,9 @@ public final class EncounterListener implements Listener {
         if (event instanceof EntityDamageByEntityEvent) {
             Player player = attacker(event);
             counts = player != null && service.participants(fight).contains(player);
+            if (player != null) {
+                service.warnOutside(fight, player);
+            }
         } else {
             counts = switch (event.getCause()) {
                 case FIRE_TICK, POISON, WITHER, MAGIC, KILL, VOID -> true;

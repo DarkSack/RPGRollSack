@@ -892,6 +892,7 @@ overhaul:
 boss:
   needs: "&7Para llamar a {boss}&7, pulsa el altar con &f{amount} × {item}&7 en la mano."
   begins: "{boss} &fse acerca. &7Aparece en &f{seconds} s&7: no salgas del círculo."
+  outside: "&eDesde fuera del círculo no le haces daño: vuelve a entrar."
   won: "&a¡Has vencido a {boss}&a!"
   abandoned: "{boss} &7se marcha: no queda nadie en el círculo."
   time: "{boss} &7se cansa de esperar y se marcha."
