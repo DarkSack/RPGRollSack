@@ -1,11 +1,11 @@
 name: RPGRoll-Extras
-version: 1.1.13
+version: 1.1.14
 main: com.sack.rpgroll.extras.ExtrasPlugin
 api-version: "26.1.1"
 author: Sack
 description: Necesidades y estados de supervivencia configurables (sed, stamina, fatiga, temperatura, oxígeno, estrés, condiciones custom) el menú del servidor (brújula) y mochilas mejorables para RPGRoll
 depend: [RPGRoll-Lib]
-softdepend: [RPGRoll, RPGRoll-TAB, RPGRoll-Seasons, RPGRoll-Items, PlaceholderAPI, Vault]
+softdepend: [SackResourcePack, RPGRoll, RPGRoll-TAB, RPGRoll-Seasons, RPGRoll-Items, PlaceholderAPI, Vault]
 
 permissions:
   rpgrollextras.reinforce.admin:

@@ -17,14 +17,16 @@ import java.util.List;
 /** Lo que el dueño puede hacer con su cerradura: quitarla o dejarla. */
 final class LockMenuGUI extends InventoryGUI {
 
-    private static final int REMOVE = 11;
-    private static final int CANCEL = 15;
+    static final String ID = "cerradura";
+    static final int SIZE = 27;
+    static final int REMOVE = 11;
+    static final int CANCEL = 15;
 
     private final LangManager lang;
     private final Runnable onRemove;
 
     LockMenuGUI(Player player, LangManager lang, Runnable onRemove) {
-        super(player, ExtrasMenus.skin().title("cerradura", lang.component("lock.menu_title")), 27);
+        super(player, ExtrasMenus.title(ID, lang.component("lock.menu_title")), SIZE);
         this.lang = lang;
         this.onRemove = onRemove;
     }
@@ -41,9 +43,9 @@ final class LockMenuGUI extends InventoryGUI {
     @Override
     public void build() {
         clear();
-        setItem(REMOVE, ExtrasMenus.skin().button(named(Material.SHEARS, lang.component("lock.remove_button"),
+        setItem(REMOVE, ExtrasMenus.button(named(Material.SHEARS, lang.component("lock.remove_button"),
                 List.of(lang.component("lock.remove_lore")))));
-        setItem(CANCEL, ExtrasMenus.skin().button(named(Material.ARROW, lang.component("lock.cancel"), List.of())));
+        setItem(CANCEL, ExtrasMenus.button(named(Material.ARROW, lang.component("lock.cancel"), List.of())));
     }
 
     @Override

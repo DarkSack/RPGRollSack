@@ -147,8 +147,19 @@ reinforce:
   protected: "&cBloco reforçado por &f{owner}&c: só o dono pode tirar o reforço."
   yours: "&eÉ seu bloco reforçado: agache e clique direito com o Reforçador para tirar o reforço."
 
+# Flechas de página de las listas.
+page:
+  previous: "&e« Anterior"
+  next: "&ePróxima »"
+  current: "&7Página {page} de {pages}"
+
 admin_menu:
   title: "&8Necessidades · Admin"
+  title_stat: "&8Necessidade: {name}"
+  title_afk: "&8Necessidades · AFK"
+  title_worlds: "&8Necessidades · Mundos"
+  title_players: "&8Necessidades · Jogadores"
+  title_player: "&8Jogador: {player}"
   home_hint: "&7Clique em cada coisa para ajustar."
   state_on: "&aligada"
   state_off: "&cdesligada"

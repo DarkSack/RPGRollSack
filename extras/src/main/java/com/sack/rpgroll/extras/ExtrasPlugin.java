@@ -75,6 +75,7 @@ public class ExtrasPlugin extends JavaPlugin {
     private ModifierManager modifierManager;
     private BodyTemperatureEngine temperatureEngine;
     private HudEngine hudEngine;
+    private boolean menusServed; // SackResourcePack tiene los fondos del jar
     private ActivityStateResolver activityStateResolver;
 
     @Override
@@ -100,8 +101,11 @@ public class ExtrasPlugin extends JavaPlugin {
 
         langManager = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         langManager.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(ExtrasMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        menusServed = com.sack.rpgroll.common.assets.ModuleAssetSync.registerEmbeddedPack(this);
+        if (menusServed) {
+            getLogger().info("✔ Menús registrados en SackResourcePack (aplica con /srp publish).");
+        }
+        registerMenus();
 
         menuManager = new ExtrasMenuManager(this);
         menuManager.initialize();
@@ -148,6 +152,10 @@ public class ExtrasPlugin extends JavaPlugin {
 
         getLogger().info("✔ RPGRoll-Extras habilitado. " + statManager.count() + " stat(s), "
                 + conditionManager.count() + " condition(s), " + modifierManager.count() + " modificador(es).");
+    }
+
+    private void registerMenus() {
+        ExtrasMenus.register(getConfig().getString("menus.pack"), menusServed);
     }
 
     private void configureBackpacks() {
@@ -218,8 +226,7 @@ public class ExtrasPlugin extends JavaPlugin {
 
         reloadConfig();
         langManager.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(ExtrasMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        registerMenus();
 
         statEngine.stop();
         temperatureEngine.stop();

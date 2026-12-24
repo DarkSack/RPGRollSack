@@ -27,6 +27,12 @@ Necesita RPGRoll-Lib 1.1.16 o posterior. Funciona sin el core y sin mods en el c
 
 - ⚔️ **Dos stats que ya hacen algo** — con RPGRoll-Combat, `attack_speed` acorta o alarga los ataques y `armor_penetration` ignora parte de la armadura, las dos en %. La penetración también ignora la `defense` de otros ítems, con Combat o sin él
 
+## RPGRoll-Extras 1.1.14
+
+- 🎨 **Menús dibujados** — el menú del servidor, los warps, las cerraduras, las mochilas y el panel de necesidades traen su fondo y sus botones en el jar. Tus menús de `menus/` también: cada uno elige con `background:`
+- 🔧 **Al actualizar** pon `menus.pack: auto` en `config.yml`, reinicia y ejecuta `/srp publish`
+- 🐛 `/warps` y las listas del panel tienen páginas, y un YAML con un error ya no se guarda vacío — lista completa en [`docs/extras/CHANGELOG.md`](docs/extras/CHANGELOG.md)
+
 ## RPGRoll-Furniture 1.1.14
 
 Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la consola dice qué falta.
@@ -305,7 +311,7 @@ Ver el detalle completo de cada uno (comandos, permisos, formato YAML, ejemplos)
 | RPGRoll-Economy  | `/economy`, `/economyadmin`                      | RPGRoll-Lib             | Vault, PlaceholderAPI, Guilds, Seasons                                  | **$18**         |
 | RPGRoll-Crafting | `/crafting`, `/craftingadmin`                    | RPGRoll-Lib             | Items, Economy, Guilds, Seasons                                         | **$17**         |
 | RPGRoll-TAB      | `/tabadmin`                                      | RPGRoll-Lib             | ProtocolLib, PlaceholderAPI                                             | **$19**         |
-| RPGRoll-Extras   | `/extrasadmin`                                   | RPGRoll-Lib **1.1.16**  | RPGRoll-TAB, RPGRoll-Seasons, PlaceholderAPI, Vault                     | **$13**         |
+| RPGRoll-Extras   | `/extrasadmin`                                   | RPGRoll-Lib **1.1.16**  | SackResourcePack, RPGRoll-TAB, RPGRoll-Seasons, PlaceholderAPI, Vault                     | **$13**         |
 | RPGRoll-Traps    | `/trapadmin`                                     | RPGRoll-Lib **1.1.14**  | Guilds, Items, RPGRoll-Effects, Mobs, PlaceholderAPI                    | **$14**         |
 | RPGRoll-Pass     | `/pase`, `/diario`, `/votar`, `/passadmin`       | RPGRoll-Lib **1.1.16**  | Quests, Mobs, Crates, Items, Votifier, Vault                            | **$12**         |
 | RPGRoll-Furniture | `/muebles`, `/furnitureadmin`                  | RPGRoll-Lib **1.1.16**  | SackResourcePack, Vault                                                 | **$14**         |

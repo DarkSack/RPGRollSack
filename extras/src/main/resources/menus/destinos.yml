@@ -1,7 +1,9 @@
 # Submenú de viajes del menú del servidor. rtp es el de este plugin
 # (random-teleport en config.yml) o el de otro; spawn, EssentialsXSpawn.
 id: destinos
-title: "&a&l✦ Viajes"
+# El fondo dibujado: ver menus/servidor.yml. Si cambias botones de sitio, usa auto.
+background: destinos
+title: "&2&l✦ Viajes"
 rows: 3
 filler: GRAY_STAINED_GLASS_PANE
 
