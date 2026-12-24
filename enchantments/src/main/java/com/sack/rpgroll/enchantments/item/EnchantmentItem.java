@@ -66,7 +66,7 @@ public class EnchantmentItem {
         ItemMeta meta = book.getItemMeta();
 
         meta.displayName(ComponentUtils.parse(enchantment.displayName())
-                .append(net.kyori.adventure.text.Component.text(" " + RomanNumerals.of(level), NamedTextColor.GRAY)));
+                .append(net.kyori.adventure.text.Component.text(" " + RomanNumerals.of(level), NamedTextColor.GRAY)).decoration(TextDecoration.ITALIC, false));
 
         meta.getPersistentDataContainer().set(bookIdKey, PersistentDataType.STRING, enchantment.id());
         meta.getPersistentDataContainer().set(bookLevelKey, PersistentDataType.INTEGER, level);
