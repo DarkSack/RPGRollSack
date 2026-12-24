@@ -64,7 +64,8 @@ La base (`mobs/ai`) funciona, pero casi nadie la aprovecha. Leyendo el código d
 
 - **Sala como arena.** Las criaturas de una corrida solo pelean con los vivos de su grupo y saben dónde están, pero
   conservan su forma de pelear: el cobarde huye y el arquero guarda distancia.
-- **No salen de la mazmorra.** Con `bounds` bien puestos, la que esté fuera vuelve a la entrada de la sala.
+- **No salen de la mazmorra.** Con `bounds` bien puestos, la que esté fuera vuelve a la entrada de la sala. Y el juego ya no
+  las borra por estar lejos de los jugadores: solo contaba su muerte, así que la oleada se quedaba sin terminar.
 - **Guardianes de ruinas.** Su casa es donde aparecen, con radio la diagonal de la ruina más 8 bloques (de 16 a 64).
 - Dungeons nuevo con un Mobs anterior sigue funcionando, sin esto.
 

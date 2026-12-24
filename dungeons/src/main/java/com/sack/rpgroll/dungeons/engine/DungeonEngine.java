@@ -150,7 +150,7 @@ public class DungeonEngine {
             for (int i = 0; i < amount; i++) {
                 MobsIntegration.spawnMob(mobId, location).ifPresent(entity -> {
                     if (session != null) {
-                        applyDifficultyHealth(entity, session.difficulty());
+                        prepare(entity, session.difficulty());
                         session.trackExtraEntity(entity.getUniqueId());
                     }
                 });
@@ -534,7 +534,7 @@ public class DungeonEngine {
             return false;
         }
 
-        applyDifficultyHealth(boss.get(), session.difficulty());
+        prepare(boss.get(), session.difficulty());
         session.trackBoss(boss.get().getUniqueId());
 
         fireDefinitionTrigger(definition, session, DungeonTrigger.BOSS_SPAWN, room, null);
@@ -588,7 +588,7 @@ public class DungeonEngine {
                         spawnSpot(session, definition, room));
 
                 if (entity.isPresent()) {
-                    applyDifficultyHealth(entity.get(), session.difficulty());
+                    prepare(entity.get(), session.difficulty());
                     session.trackWaveEntity(entity.get().getUniqueId());
                     spawned++;
                 }
@@ -608,6 +608,12 @@ public class DungeonEngine {
 
         fireDefinitionTrigger(definition, session, DungeonTrigger.WAVE_START, room, null);
         fireRoomTrigger(definition, session, room, DungeonTrigger.WAVE_START, null);
+    }
+
+    /** El juego borra a los monstruos lejos de todos: sin esto, la oleada se quedaría sin terminar. */
+    private void prepare(LivingEntity entity, DungeonDifficulty difficulty) {
+        entity.setRemoveWhenFarAway(false);
+        applyDifficultyHealth(entity, difficulty);
     }
 
     private void applyDifficultyHealth(LivingEntity entity, DungeonDifficulty difficulty) {

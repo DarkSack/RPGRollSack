@@ -12,8 +12,8 @@ target:
   stick: 6s
 move:
   circle: 9
-  rest: 4s
-  patience: 5s
+  rest: 3s
+  patience: 8s
 group:
   alert: 0
 stuck:

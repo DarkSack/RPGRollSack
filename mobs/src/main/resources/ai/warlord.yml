@@ -12,7 +12,7 @@ target:
 move:
   circle: 8
   rest: 3s
-  patience: 5s
+  patience: 6s
 group:
   alert: 0
 stuck:

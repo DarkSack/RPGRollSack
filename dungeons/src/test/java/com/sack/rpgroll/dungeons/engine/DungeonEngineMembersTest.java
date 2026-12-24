@@ -329,6 +329,19 @@ class DungeonEngineMembersTest {
         assertTrue(Math.abs(back.getValue().getX()) <= 30, "dentro: " + back.getValue());
     }
 
+    /** El juego borra a los monstruos lejos de todos, y sin morir no cuentan para acabar la oleada ni la sala. */
+    @Test
+    void theGameNeverRemovesTheCreaturesOfARun() {
+        fx.enter(combat().build(), ana);
+        org.mockito.Mockito.verify(fx.spawned.get("goblin").getFirst()).setRemoveWhenFarAway(false);
+    }
+
+    @Test
+    void norItsBoss() {
+        fx.enter(fx.dungeon(room(DungeonRoomType.BOSS, "boss", List.of())).build(), ana);
+        org.mockito.Mockito.verify(fx.spawned.get("boss").getFirst()).setRemoveWhenFarAway(false);
+    }
+
     @Test
     void creaturesFightTheLivingOfTheirRunAndNobodyElse() {
         DungeonDefinition def = combat().build();

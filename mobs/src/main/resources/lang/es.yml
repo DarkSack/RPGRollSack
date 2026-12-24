@@ -960,5 +960,5 @@ ai:
     return: "volviendo a su sitio"
     flee: "huyendo"
     cover: "a cubierto"
-    avoid: "apartándose de una explosión"
+    avoid: "apartándose"
     "off": "sin control"
