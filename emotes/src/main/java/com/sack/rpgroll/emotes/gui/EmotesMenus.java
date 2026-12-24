@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * Skin y relleno del menú de emotes: el skin que registra el plugin con {@code menus.pack} de config.yml
- * (vacío de fábrica = menús de cofre normales).
+ * ({@code auto} = los fondos del jar).
  */
 final class EmotesMenus {
 

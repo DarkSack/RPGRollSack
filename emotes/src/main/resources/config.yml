@@ -47,10 +47,13 @@ magic:
     # Emote propio por escuela, p. ej. frost: canalizar_hielo
     schools: {}
 
-# Menús dibujados del paquete de recursos. Vacío = menús de cofre normales.
-# En Sackito: "sackito:menus".
+# Menús dibujados del paquete de recursos: el menú de emotes.
+# auto = los fondos que trae el jar, para quien tenga cargado el paquete de SackResourcePack (los demás, y todos
+#        hasta el primer /srp publish, ven menús de cofre normales).
+# "" = menús de cofre normales. Otro valor = el prefijo de otro paquete, que tiene que traer todos los fondos.
+# Tras cambiarlo, /emotesadmin reload.
 menus:
-  pack: ""
+  pack: auto
 
 resource-pack:
   # Copiar el pack que genera BetterModel (BetterModel/build.zip, con pack-type: zip) a SackResourcePack si
