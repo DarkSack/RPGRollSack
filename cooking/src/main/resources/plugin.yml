@@ -5,7 +5,7 @@ api-version: "26.1.1"
 author: Sack
 description: Cocina por pasos con cultivos, estaciones, utensilios y un libro que guía cada plato
 depend: [RPGRoll-Lib]
-softdepend: [SackResourcePack, RPGRoll-Recipes, WorldGuard, Nexo, ItemsAdder, Oraxen]
+softdepend: [SackResourcePack, RPGRoll-Recipes, RPGRoll-Extras, RPGRoll-Effects, WorldGuard, Nexo, ItemsAdder, Oraxen]
 
 permissions:
   rpgcooking.use:

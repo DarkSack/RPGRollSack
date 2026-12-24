@@ -179,6 +179,11 @@ plant:
   food_about: "&7Right click the plant with the fertilizer in hand"
   about: "&eSee its page"
 
+nutrition:
+  first: "&aNew dish: &f{dish} &7({count} tasted)"
+  effect: "&e{effect} &f{time} &7{about}"
+  heart: "&aYou have tasted {count} dishes: &cyou gain half a heart&a."
+
 problem:
   id: "&7\"{0}\" is not a valid id: use lowercase, digits and underscores"
   duplicate: "&7\"{0}\" is repeated"

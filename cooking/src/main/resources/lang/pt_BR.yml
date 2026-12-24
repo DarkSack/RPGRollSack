@@ -179,6 +179,11 @@ plant:
   food_about: "&7Clique direito na planta com o adubo na mão"
   about: "&eVer sua ficha"
 
+nutrition:
+  first: "&aPrato novo: &f{dish} &7({count} provados)"
+  effect: "&e{effect} &f{time} &7{about}"
+  heart: "&aVocê provou {count} pratos: &cganha meio coração&a."
+
 problem:
   id: "&7\"{0}\" não vale como id: use minúsculas, números e sublinhado"
   duplicate: "&7\"{0}\" está repetido"

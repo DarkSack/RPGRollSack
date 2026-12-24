@@ -36,7 +36,12 @@ import com.sack.rpgroll.cooking.item.ItemMatcher;
 import com.sack.rpgroll.cooking.item.VanillaGuard;
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.ItemRef;
+import com.sack.rpgroll.cooking.nutrition.EffectsBridge;
+import com.sack.rpgroll.cooking.nutrition.ExtrasNeeds;
 import com.sack.rpgroll.cooking.nutrition.NutrientTable;
+import com.sack.rpgroll.cooking.nutrition.NutritionListener;
+import com.sack.rpgroll.cooking.nutrition.NutritionService;
+import com.sack.rpgroll.cooking.nutrition.PlayerBody;
 import com.sack.rpgroll.cooking.plan.CookPlan;
 import com.sack.rpgroll.cooking.plan.Effort;
 import com.sack.rpgroll.cooking.registry.ContentRegistry;
@@ -95,6 +100,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
     private CropService crops;
     private String cropLook = "auto";
     private CropService.Settings farming;
+    private NutritionService nutrition;
     private boolean started;
 
     @Override
@@ -149,7 +155,13 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                     canPlace, opens, block -> crops.at(block).isPresent()), this);
             getServer().getPluginManager().registerEvents(new CropListener(crops, lang,
                     (player, block) -> new PlantMenu(player, services, block).open(), opens), this);
+            nutrition = new NutritionService(kitchen, new PlayerBody(), extras(),
+                    getServer().getPluginManager().isPluginEnabled("RPGRoll-Effects") ? (player, id) -> EffectsBridge.apply(player, id) : null,
+                    lang, () -> language);
+            getServer().getPluginManager().registerEvents(new NutritionListener(nutrition), this);
+            getServer().getOnlinePlayers().forEach(nutrition::join);
             started = true;
+            getServer().getScheduler().runTaskTimer(this, nutrition::tick, NutritionService.PERIOD, NutritionService.PERIOD);
             getServer().getScheduler().runTaskTimer(this, stations::tick, StationService.PERIOD, StationService.PERIOD);
             getServer().getScheduler().runTaskTimer(this, crops::tick, 1, 1);
             for (World world : getServer().getWorlds()) {
@@ -166,6 +178,11 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                     + kitchen.get().content().recipes().size() + " recetas y "
                     + kitchen.get().content().crops().size() + " cultivos.");
         });
+    }
+
+    /** Primero el plugin: ExtrasNeeds importa sus clases. */
+    private NutritionService.Needs extras() {
+        return getServer().getPluginManager().isPluginEnabled("RPGRoll-Extras") && ExtrasNeeds.available() ? new ExtrasNeeds() : null;
     }
 
     private static Object[] numbered(Problem p) {
@@ -218,6 +235,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
     /** Quien tenga un menú abierto vería recetas que ya no son: se cierran, menos el que pidió la recarga desde el suyo. */
     private List<Problem> reload() {
         List<Problem> problems = load();
+        nutrition.reload();
         closeMenus(StationMenu.class);
         closeMenus(AmountMenu.class);
         return problems;
@@ -304,6 +322,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         }
         // Los menús primero: sus iconos son ítems de verdad, y sin el plugin nadie cancela los clics.
         step(() -> closeMenus(CookingMenu.class));
+        step(nutrition::close);
         step(stations::close);
         step(crops::close);
         step(crafts::unregister);

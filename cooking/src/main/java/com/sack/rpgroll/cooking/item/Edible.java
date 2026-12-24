@@ -29,7 +29,8 @@ record Edible(int hunger, float saturation, boolean drink, ItemRef remainder) {
 
     /** @param vessel el recipiente ya creado, o null */
     void apply(ItemStack item, ItemStack vessel) {
-        item.setData(DataComponentTypes.FOOD, FoodProperties.food().nutrition(hunger).saturation(saturation).build());
+        item.setData(DataComponentTypes.FOOD, FoodProperties.food().nutrition(hunger).saturation(saturation)
+                .canAlwaysEat(drink).build());
         item.setData(DataComponentTypes.CONSUMABLE, Consumable.consumable()
                 .animation(drink ? ItemUseAnimation.DRINK : ItemUseAnimation.EAT).hasConsumeParticles(!drink).build());
         if (vessel != null) {
