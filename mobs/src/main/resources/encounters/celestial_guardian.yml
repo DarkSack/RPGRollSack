@@ -1,0 +1,19 @@
+# Altar del Guardián celestial. Todas las claves, explicadas en forest_guardian.yml.
+
+id: celestial_guardian
+mob: celestial_guardian
+icon: GLOWSTONE_DUST
+altar:
+  center: CHISELED_QUARTZ_BLOCK
+  corners: CHERRY_LOG
+offering: {item: GLOWSTONE_DUST, amount: 8}
+biomes: [CHERRY_GROVE]
+time: DAY
+arena:
+  radius: 20
+  min-open-height: 12  # vuela a 6 bloques
+  particle: END_ROD
+health-per-extra-player: 0.6
+player-cooldown: 45m
+min-contribution: 5
+allow-protected: false

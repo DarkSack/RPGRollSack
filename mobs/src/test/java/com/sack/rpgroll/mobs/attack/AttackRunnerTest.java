@@ -437,6 +437,23 @@ class AttackRunnerTest {
         assertEquals(1, count("DAMAGE"));
     }
 
+    /** Un eslabón (peso 0) sigue la cadena; se acaba en el que no encadena con nada. */
+    @Test
+    void aLinkKeepsTheChainGoing() {
+        state.setPhaseIndex(0);
+        AttackDefinition slam = chained("slam", "two");
+        AttackDefinition two = link("two", "three");
+        run(definition(60_000, combo(1), slam, two, link("three", null)), 200);
+        assertEquals(3, count("DAMAGE ana"));
+        assertEquals(List.of("two", "three"), state.lastAttacks());
+    }
+
+    private static AttackDefinition link(String id, String then) {
+        AttackDefinition a = attack(id, Shape.CIRCLE, false, 8);
+        return new AttackDefinition(id, 0, 0, 0, 20, Shape.CIRCLE, false, 8, 2, 90, 2, 8, 20, "CRIT",
+                null, null, a.start(), a.hit(), a.end(), Map.of(), then, 0);
+    }
+
     @Test
     void comboWithSomethingThatDoesNotExist() {
         state.setPhaseIndex(0);

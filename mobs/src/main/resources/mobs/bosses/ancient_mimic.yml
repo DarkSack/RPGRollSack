@@ -1,0 +1,169 @@
+# Jefe de altar (encounters/ancient_mimic.yml). Pensado para uno con hierro.
+# Qué hace cada clave de attacks: docs/mobs/crear-criaturas.md, «Un jefe».
+
+id: ancient_mimic
+category: WORLD_BOSS
+display-name: "&6Mímico ancestral"
+name-color: "#D8A020"
+level: 25
+rarity: legendary
+tags: [boss, mimic, jungle]
+description: "Lleva mil años esperando a que alguien quiera ver qué hay dentro."
+base-entity-type: HUSK
+
+model:
+  scale: 1.5
+  model-engine-id: rpgroll_ancient_mimic
+  equipment:            # solo se ve sin FreeMinecraftModels
+    head: CHEST
+
+stats:
+  health: 900
+  damage: 7
+  armor: 6
+  speed: 28
+  knockback_resistance: 100
+
+weaknesses:
+  - type: ELEMENT
+    key: fire
+    extra-damage-percent: 25
+
+ai:
+  profile: predator
+  goals: [ATTACK_PLAYERS]
+  aggro-range: 28
+  flee-health-percent: 0
+  move-speed: 1.05
+  melee-cooldown: 3s
+
+attacks:
+  every: 3.8s
+  list:
+    bite:               # por delante: ponte a un lado
+      weight: 11
+      cooldown: 5s
+      range: 0-5
+      when: {close: 1.6, still: 1.5, behind: 0}
+      shape: CONE
+      size: 4.5
+      angle: 80
+      warn: 0.9s
+      particle: CRIT
+      sound: block.chest.open
+      animation: bite
+      hit:
+        - {type: DAMAGE, amount: 13}
+      end:
+        - {type: SOUND, sound: BLOCK_CHEST_CLOSE, volume: 2, pitch: 0.5}
+    tongue:             # recta: un paso a un lado. Si te da, te lleva a la boca
+      weight: 10
+      cooldown: 8s
+      range: 0-14
+      when: {far: 2, healing: 2.5, kiting: 2}
+      then: swallow     # desde la mitad de su vida, a veces te espera con ella abierta
+      shape: LINE
+      size: 14
+      width: 2
+      lead: 0.5
+      warn: 1.1s
+      particle: CRIT
+      sound: entity.frog.tongue
+      animation: tongue
+      hit:
+        - {type: DAMAGE, amount: 8}
+        - {type: PULL, strength: 2.2}
+      end:
+        - {type: SOUND, sound: ENTITY_FROG_EAT, volume: 2, pitch: 0.5}
+    swallow:            # atrapa a uno 3 s. Quitarle un 4 % de su vida hace que lo escupa antes
+      weight: 8
+      cooldown: 14s
+      range: 0-5
+      when: {close: 1.6, still: 2, behind: 0}
+      shape: CONE
+      size: 4
+      angle: 60
+      warn: 1.3s
+      particle: SMOKE
+      sound: entity.breeze.inhale
+      animation: swallow
+      hit:
+        - {type: GRAB, duration: 3s, damage: 15, release-percent: 4}
+      end:
+        - {type: SOUND, sound: BLOCK_BARREL_CLOSE, volume: 2, pitch: 0.5}
+    coins:              # una por jugador, también en lo alto de una torre
+      weight: 10
+      cooldown: 8s
+      range: 0-20
+      when: {unreachable: 4, far: 1.5}
+      shape: MARKS
+      size: 2.2
+      max-marks: 8
+      scatter: 6
+      lead: 0.5
+      warn: 1.3s
+      particle: WAX_ON
+      sound: block.chain.place
+      animation: coins
+      hit:
+        - {type: DAMAGE, amount: 11}
+      end:
+        - {type: SOUND, sound: BLOCK_ANVIL_LAND, volume: 0.8, pitch: 1.6}
+    leap:               # cae donde estabas al empezar el aviso
+      weight: 9
+      cooldown: 9s
+      range: 0-16
+      when: {far: 1.8, still: 2, kiting: 2}
+      shape: CIRCLE
+      at: TARGET
+      size: 3.5
+      warn: 1.2s
+      particle: CRIT
+      sound: entity.ravager.step
+      animation: leap
+      start:
+        - {type: LEAP, to: target, ticks: 22}
+      hit:
+        - {type: DAMAGE, amount: 14}
+        - {type: PUSH, strength: 0.9}
+      end:
+        - {type: SOUND, sound: ENTITY_GENERIC_EXPLODE, volume: 1, pitch: 0.8}
+
+phases:
+  - id: hungry
+    health-threshold-percent: 50
+    invulnerable: 1.5s
+    attacks: {every: 2.7s, tongue: 14}
+    combo: 0.6
+    bossbar-color: RED
+    bossbar-title: "&6Mímico ancestral &7(hambriento)"
+    dialogue: "&6«Los otros también dijeron: &esolo voy a mirar.»"
+    particle: WAX_ON
+
+triggers:
+  SPAWN:
+    - {type: SOUND, sound: BLOCK_CHEST_OPEN, volume: 2, pitch: 0.5}
+  DEATH:
+    - {type: SOUND, sound: BLOCK_CHEST_CLOSE, volume: 2, pitch: 0.5}
+    - {type: PARTICLE, particle: BLOCK, particle-block: GOLD_BLOCK, count: 100}
+
+loot:
+  - {type: ITEM, reference: EMERALD, amount-min: 3, amount-max: 6, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: GOLD_INGOT, amount-min: 6, amount-max: 12, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: DIAMOND, amount-min: 1, amount-max: 2, chance: 60, scope: PER_PLAYER}
+  - {type: ITEM, reference: WILD_ARMOR_TRIM_SMITHING_TEMPLATE, amount-min: 1, amount-max: 1, chance: 15, scope: PER_PLAYER}
+  - {type: EXPERIENCE, amount-min: 200, amount-max: 300, chance: 100, scope: PER_PLAYER}
+
+bossbar:
+  enabled: true
+  color: YELLOW
+  style: NOTCHED_10
+  title: "&6Mímico ancestral"
+
+dialogues:
+  - {trigger: SPAWN, text: "&6«¿Otra manzana? &eAcércate, que no llego.»"}
+  - {trigger: SPAWN, text: "&6«Ábreme. &eNo muerdo.»"}
+  - {trigger: DEATH, text: "&6«Quédate... &econ el cambio...»"}
+
+spawn-rules:
+  natural-spawn: false

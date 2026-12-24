@@ -170,8 +170,14 @@ public final class AttackRunner {
             ModelsIntegration.play(mob, attack.animation(), false);
         }
         actions.executeAll(attack.start(), new MobActionContext(mob, definition, target, marks));
-        step(new Swing(mob, definition, state, target, reachable, attack, areas, marks, yaw, rest, chained ? null : phase), attack.warnTicks());
+        step(new Swing(mob, definition, state, target, reachable, attack, areas, marks, yaw, rest, chained && !link(attack, definition) ? null : phase), attack.warnTicks());
         return true;
+    }
+
+    /** Pesa 0 y encadena con otro que también: solo existen para una cadena, y puede ser larga. */
+    private static boolean link(AttackDefinition attack, MobDefinition definition) {
+        return attack.weight() == 0 && definition.attacks().list().stream()
+                .anyMatch(next -> next.id().equals(attack.then()) && next.weight() == 0);
     }
 
     /** Dónde está para sus ataques, o {@code null} si ahora no puede dar ninguno: sube, baja o está aturdida. */
@@ -200,7 +206,7 @@ public final class AttackRunner {
                 ? state.tracker().ahead(player, attack.warnTicks() / 20.0 * attack.lead()) : target.getLocation();
     }
 
-    /** @param combo la fase, si tras este puede encadenar otro; el encadenado no encadena */
+    /** @param combo la fase, si tras este puede encadenar otro; el encadenado no encadena, salvo un eslabón */
     private record Swing(LivingEntity mob, MobDefinition definition, ActiveMobState state, LivingEntity target,
             Supplier<? extends Collection<? extends Player>> reachable, AttackDefinition attack, List<AttackArea> areas,
             List<Location> marks, float yaw, long rest, MobPhase combo) {

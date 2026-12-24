@@ -1,0 +1,18 @@
+# Altar del Gólem cristalino. Todas las claves, explicadas en forest_guardian.yml.
+
+id: crystal_golem
+mob: crystal_golem
+icon: AMETHYST_SHARD
+altar:
+  center: AMETHYST_BLOCK
+  corners: DRIPSTONE_BLOCK
+offering: {item: AMETHYST_SHARD, amount: 8}
+biomes: [DRIPSTONE_CAVES]
+arena:
+  radius: 14
+  min-open-height: 5
+  particle: END_ROD
+health-per-extra-player: 0.6
+player-cooldown: 60m
+min-contribution: 5
+allow-protected: false

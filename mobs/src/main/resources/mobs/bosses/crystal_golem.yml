@@ -1,0 +1,169 @@
+# Jefe de altar (encounters/crystal_golem.yml). Pensado para uno con diamante encantado.
+# Qué hace cada clave de attacks y parts: docs/mobs/crear-criaturas.md, «Un jefe» y «Un jefe por partes».
+
+id: crystal_golem
+category: WORLD_BOSS
+display-name: "&dGólem cristalino"
+name-color: "#A460E0"
+level: 50
+rarity: legendary
+tags: [boss, golem, crystal]
+description: "Creció alrededor de una piedra que cantaba. Todavía la protege."
+base-entity-type: HUSK
+
+model:
+  scale: 1.5
+  model-engine-id: rpgroll_crystal_golem
+  equipment:            # solo se ve sin FreeMinecraftModels
+    head: AMETHYST_BLOCK
+
+# Mientras quede un cristal entero recibe un 80 % menos de daño. Rotos los tres, tarda 40 s en recuperarlos.
+parts:
+  crystals:
+    model: rpgroll_crystal_golem_crystal
+    follow: FIXED
+    at: [[0.96, 2.2, 0], [-0.96, 2.2, 0], [0, 2.2, -0.55]]   # a su izquierda, arriba, delante; en bloques
+    damage: 0.3
+    health: 60
+    armor: true
+    respawn: 40s
+    scale: 1.0
+
+stats:
+  health: 900
+  damage: 13
+  armor: 12
+  speed: 24
+  knockback_resistance: 100
+
+weaknesses:
+  - type: ELEMENT
+    key: lightning
+    extra-damage-percent: 20
+
+ai:
+  profile: juggernaut
+  goals: [ATTACK_PLAYERS]
+  aggro-range: 26
+  flee-health-percent: 0
+  move-speed: 1.0
+  melee-cooldown: 3s
+
+attacks:
+  every: 3.8s
+  list:
+    smash:              # donde estabas: apártate
+      weight: 12
+      cooldown: 5s
+      range: 0-6
+      when: {close: 1.6, still: 2, shield: 1.5}
+      shape: CIRCLE
+      at: TARGET
+      size: 3.5
+      warn: 1.2s
+      particle: WITCH
+      sound: entity.iron_golem.repair
+      animation: smash
+      hit:
+        - {type: DAMAGE, amount: 22}
+        - {type: PUSH, strength: 0.9}
+      end:
+        - {type: SOUND, sound: ENTITY_GENERIC_EXPLODE, volume: 1.2, pitch: 0.7}
+    shards:             # por delante: ponte a un lado o detrás
+      weight: 10
+      cooldown: 7s
+      range: 0-9
+      when: {crowd: 1.6, close: 1.3, behind: 0}
+      shape: CONE
+      size: 9
+      angle: 80
+      warn: 1.1s
+      particle: WITCH
+      sound: block.amethyst_block.resonate
+      animation: shards
+      hit:
+        - {type: DAMAGE, amount: 18}
+      end:
+        - {type: SOUND, sound: BLOCK_AMETHYST_CLUSTER_BREAK, volume: 2, pitch: 0.7}
+    spikes:             # una por jugador, también en lo alto de una torre
+      weight: 10
+      cooldown: 8s
+      range: 0-18
+      when: {unreachable: 4, far: 1.6, kiting: 1.6}
+      shape: MARKS
+      size: 2.4
+      max-marks: 8
+      scatter: 5
+      lead: 0.5
+      warn: 1.4s
+      particle: WITCH
+      sound: block.pointed_dripstone.land
+      animation: spikes
+      hit:
+        - {type: DAMAGE, amount: 18}
+        - {type: POTION, effect: SLOWNESS, duration: 40, amplifier: 1}
+      end:
+        - {type: SOUND, sound: BLOCK_AMETHYST_CLUSTER_BREAK, volume: 2, pitch: 0.5}
+    resonance:          # pégate a él o aléjate del todo
+      weight: 9
+      cooldown: 10s
+      range: 0-9
+      when: {crowd: 2, close: 0.6}
+      shape: RING
+      size: 9
+      inner: 3
+      warn: 1.4s
+      particle: WITCH
+      sound: entity.warden.sonic_charge
+      animation: resonance
+      hit:
+        - {type: DAMAGE, amount: 19}
+        - {type: POTION, effect: DARKNESS, duration: 60, amplifier: 0}
+      end:
+        - {type: SOUND, sound: BLOCK_BELL_RESONATE, volume: 2, pitch: 0.8}
+
+phases:
+  - id: cracked         # sin coraza, y sin nada que lo frene
+    health-threshold-percent: 50
+    model: rpgroll_crystal_golem_cracked
+    drop-parts: [crystals]
+    invulnerable: 1.5s
+    stat-multipliers: {speed: 1.35, damage: 1.1}
+    attacks: {every: 2.5s}
+    bossbar-color: RED
+    bossbar-title: "&dGólem cristalino &7(agrietado)"
+    dialogue: "&d«...me oigo... &fpor las grietas...»"
+    particle: WITCH
+
+triggers:
+  SPAWN:
+    - {type: SOUND, sound: BLOCK_AMETHYST_BLOCK_CHIME, volume: 2, pitch: 0.5}
+  PART_BROKEN:
+    - {type: SOUND, sound: BLOCK_AMETHYST_CLUSTER_BREAK, volume: 2, pitch: 0.6}
+  EXPOSED:              # ahora es cuando
+    - {type: SOUND, sound: ENTITY_IRON_GOLEM_DAMAGE, volume: 2, pitch: 0.5}
+    - {type: PARTICLE, particle: WITCH, count: 80}
+  DEATH:
+    - {type: SOUND, sound: ENTITY_IRON_GOLEM_DEATH, volume: 2, pitch: 0.5}
+    - {type: PARTICLE, particle: BLOCK, particle-block: AMETHYST_BLOCK, count: 120}
+
+loot:
+  - {type: ITEM, reference: DIAMOND, amount-min: 4, amount-max: 7, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: AMETHYST_SHARD, amount-min: 8, amount-max: 16, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: ECHO_SHARD, amount-min: 1, amount-max: 2, chance: 40, scope: PER_PLAYER}
+  - {type: ITEM, reference: HEAVY_CORE, amount-min: 1, amount-max: 1, chance: 8, scope: PER_PLAYER}
+  - {type: EXPERIENCE, amount-min: 500, amount-max: 650, chance: 100, scope: PER_PLAYER}
+
+bossbar:
+  enabled: true
+  color: PURPLE
+  style: NOTCHED_10
+  title: "&dGólem cristalino"
+
+dialogues:
+  - {trigger: SPAWN, text: "&d«...un eco... &fque no es mío...»"}
+  - {trigger: SPAWN, text: "&d«...la piedra canta. &fTú desafinas...»"}
+  - {trigger: DEATH, text: "&d«...silencio... &fal fin...»"}
+
+spawn-rules:
+  natural-spawn: false

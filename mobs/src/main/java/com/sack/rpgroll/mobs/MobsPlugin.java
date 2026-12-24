@@ -236,6 +236,8 @@ public class MobsPlugin extends JavaPlugin {
                 System::currentTimeMillis);
         getServer().getPluginManager().registerEvents(grabs, this);
         actionRegistry.register("GRAB", grabs::run);
+        actionRegistry.register("FLY", (action, ctx) -> engine.getState(ctx.mob().getUniqueId())
+                .filter(state -> state.flight() != null).ifPresent(state -> state.flight().rise()));
         actionRegistry.register("DIVE", (action, ctx) -> {
             var to = !ctx.marks().isEmpty() ? ctx.marks().getFirst()
                     : ctx.target() != null ? ctx.target().getLocation() : ctx.mob().getLocation();

@@ -1,0 +1,222 @@
+# Jefe de altar (encounters/corrupted_beast.yml). Pensada para uno con diamante encantado.
+# Qué hace cada clave de attacks: docs/mobs/crear-criaturas.md, «Un jefe».
+
+id: corrupted_beast
+category: WORLD_BOSS
+display-name: "&4Bestia corrupta"
+name-color: "#D83C30"
+level: 54
+rarity: legendary
+tags: [boss, beast, nether]
+description: "Antes la cazaban. El bosque carmesí le enseñó a devolver el favor."
+base-entity-type: HUSK
+
+model:
+  scale: 1.5
+  model-engine-id: rpgroll_corrupted_beast
+  equipment:            # solo se ve sin FreeMinecraftModels
+    head: NETHER_WART_BLOCK
+
+stats:
+  health: 1050
+  damage: 12
+  armor: 14
+  speed: 31
+  knockback_resistance: 100
+
+weaknesses:
+  - type: ELEMENT
+    key: ice
+    extra-damage-percent: 25
+
+ai:
+  profile: berserk
+  goals: [ATTACK_PLAYERS]
+  aggro-range: 32
+  flee-health-percent: 0
+  move-speed: 1.15
+  melee-cooldown: 3s
+
+# frenzy encadena frenzy_2 y frenzy_3: un ataque que pesa 0 es un eslabón y puede seguir la cadena.
+attacks:
+  every: 3.4s
+  list:
+    claw:               # por delante: ponte a un lado
+      weight: 11
+      cooldown: 4s
+      range: 0-5
+      when: {close: 1.6, still: 1.5, behind: 0}
+      shape: CONE
+      size: 5
+      angle: 80
+      warn: 0.9s
+      particle: CRIMSON_SPORE
+      sound: entity.hoglin.attack
+      animation: claw
+      hit:
+        - {type: DAMAGE, amount: 20}
+      end:
+        - {type: SOUND, sound: ENTITY_PLAYER_ATTACK_SWEEP, volume: 1.5, pitch: 0.7}
+    charge:             # recta y larga: hazte a un lado
+      weight: 11
+      cooldown: 8s
+      range: 0-16
+      when: {far: 2, still: 2, healing: 2.5, kiting: 2}
+      shape: LINE
+      size: 16
+      width: 3
+      warn: 1.1s
+      particle: FLAME
+      sound: entity.ravager.roar
+      animation: charge
+      start:
+        - {type: LEAP, to: target, ticks: 22}
+      hit:
+        - {type: DAMAGE, amount: 22}
+        - {type: PUSH, strength: 1.4}
+      end:
+        - {type: SOUND, sound: ENTITY_GENERIC_EXPLODE, volume: 1, pitch: 0.9}
+    roar:               # a su alrededor: sal del círculo
+      weight: 8
+      cooldown: 11s
+      range: 0-7
+      when: {crowd: 2.2, shield: 1.5}
+      shape: CIRCLE
+      size: 7
+      warn: 1.3s
+      particle: CRIMSON_SPORE
+      sound: entity.hoglin.angry
+      animation: roar
+      hit:
+        - {type: DAMAGE, amount: 14}
+        - {type: POTION, effect: SLOWNESS, duration: 60, amplifier: 1}
+        - {type: PUSH, strength: 0.8}
+      end:
+        - {type: SOUND, sound: ENTITY_RAVAGER_ROAR, volume: 2, pitch: 0.7}
+    pustules:           # una por jugador, también en lo alto de una torre
+      weight: 10
+      cooldown: 8s
+      range: 0-22
+      when: {unreachable: 4, far: 1.5}
+      shape: MARKS
+      size: 2.6
+      max-marks: 8
+      scatter: 5
+      lead: 0.5
+      warn: 1.3s
+      particle: FLAME
+      sound: entity.slime.squish
+      animation: pustules
+      hit:
+        - {type: DAMAGE, amount: 16}
+        - {type: POTION, effect: WITHER, duration: 60, amplifier: 0}
+      end:
+        - {type: SOUND, sound: ENTITY_SLIME_DEATH, volume: 2, pitch: 0.5}
+    frenzy:             # tres zarpazos seguidos; cada uno avisa. Aléjate y vuelve cuando acabe
+      weight: 0
+      cooldown: 12s
+      range: 0-6
+      when: {close: 1.6, behind: 0.5}
+      then: frenzy_2
+      shape: CONE
+      size: 5.5
+      angle: 90
+      warn: 0.9s
+      particle: CRIMSON_SPORE
+      sound: entity.hoglin.angry
+      animation: claw
+      hit:
+        - {type: DAMAGE, amount: 15}
+      end:
+        - {type: SOUND, sound: ENTITY_PLAYER_ATTACK_SWEEP, volume: 1.5, pitch: 0.8}
+    frenzy_2:
+      weight: 0
+      range: 0-8
+      then: frenzy_3
+      shape: CONE
+      size: 5.5
+      angle: 90
+      warn: 0.6s
+      particle: CRIMSON_SPORE
+      sound: entity.hoglin.attack
+      animation: frenzy_2
+      hit:
+        - {type: DAMAGE, amount: 15}
+      end:
+        - {type: SOUND, sound: ENTITY_PLAYER_ATTACK_SWEEP, volume: 1.5, pitch: 0.9}
+    frenzy_3:
+      weight: 0
+      range: 0-10
+      shape: CONE
+      size: 6
+      angle: 100
+      warn: 0.7s
+      particle: CRIMSON_SPORE
+      sound: entity.hoglin.attack
+      animation: frenzy_3
+      hit:
+        - {type: DAMAGE, amount: 18}
+        - {type: PUSH, strength: 1.2}
+      end:
+        - {type: SOUND, sound: ENTITY_GENERIC_EXPLODE, volume: 1, pitch: 0.8}
+
+phases:                 # cada una más rápida y más frágil
+  - id: rabid
+    health-threshold-percent: 70
+    invulnerable: 1s
+    stat-multipliers: {speed: 1.1, armor: 0.7}
+    attacks: {every: 2.8s, frenzy: 9}
+    combo: 1
+    combo-rest: 0.2s
+    bossbar-title: "&4Bestia corrupta &7(rabiosa)"
+    dialogue: "&4«Huelo. &cHuelo. &4HUELO.»"
+    particle: CRIMSON_SPORE
+  - id: rotting
+    health-threshold-percent: 40
+    invulnerable: 1s
+    stat-multipliers: {speed: 1.2, armor: 0.4}
+    attacks: {every: 2.3s, frenzy: 12}
+    combo: 1
+    combo-rest: 0.2s
+    bossbar-title: "&4Bestia corrupta &7(en carne viva)"
+    dialogue: "&4«Se me cae la piel. &c¡Mejor! ¡Pesa menos!»"
+    particle: CRIMSON_SPORE
+  - id: last_breath
+    health-threshold-percent: 15
+    invulnerable: 1s
+    stat-multipliers: {speed: 1.3, armor: 0}
+    attacks: {every: 1.8s, frenzy: 16}
+    combo: 1
+    combo-rest: 0.2s
+    bossbar-color: PURPLE
+    bossbar-title: "&4Bestia corrupta &7(a la desesperada)"
+    dialogue: "&c«¡CONTIGO! ¡ME VOY CONTIGO!»"
+    particle: FLAME
+
+triggers:
+  SPAWN:
+    - {type: SOUND, sound: ENTITY_HOGLIN_ANGRY, volume: 2, pitch: 0.5}
+  DEATH:
+    - {type: SOUND, sound: ENTITY_HOGLIN_DEATH, volume: 2, pitch: 0.5}
+    - {type: PARTICLE, particle: BLOCK, particle-block: NETHER_WART_BLOCK, count: 120}
+
+loot:
+  - {type: ITEM, reference: DIAMOND, amount-min: 4, amount-max: 7, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: NETHERITE_SCRAP, amount-min: 1, amount-max: 2, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: BLAZE_ROD, amount-min: 4, amount-max: 8, chance: 60, scope: PER_PLAYER}
+  - {type: ITEM, reference: SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE, amount-min: 1, amount-max: 1, chance: 15, scope: PER_PLAYER}
+  - {type: EXPERIENCE, amount-min: 550, amount-max: 700, chance: 100, scope: PER_PLAYER}
+
+bossbar:
+  enabled: true
+  color: RED
+  style: NOTCHED_10
+  title: "&4Bestia corrupta"
+
+dialogues:
+  - {trigger: SPAWN, text: "&4«Lágrimas ajenas. &cTraigo las tuyas.»"}
+  - {trigger: SPAWN, text: "&4«El bosque tiene hambre. &cYo soy la boca.»"}
+  - {trigger: DEATH, text: "&4«Ya no... &cpica...»"}
+
+spawn-rules:
+  natural-spawn: false

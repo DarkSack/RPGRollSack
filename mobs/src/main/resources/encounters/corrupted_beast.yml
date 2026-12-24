@@ -1,0 +1,18 @@
+# Altar de la Bestia corrupta. Todas las claves, explicadas en forest_guardian.yml.
+
+id: corrupted_beast
+mob: corrupted_beast
+icon: GHAST_TEAR
+altar:
+  center: NETHER_WART_BLOCK
+  corners: SHROOMLIGHT
+offering: {item: GHAST_TEAR, amount: 4}
+biomes: [CRIMSON_FOREST]
+arena:
+  radius: 18
+  min-open-height: 5
+  particle: END_ROD
+health-per-extra-player: 0.6
+player-cooldown: 60m
+min-contribution: 5
+allow-protected: false

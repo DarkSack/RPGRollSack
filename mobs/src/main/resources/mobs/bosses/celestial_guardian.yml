@@ -1,0 +1,222 @@
+# Jefe de altar (encounters/celestial_guardian.yml). Pensado para uno con diamante.
+# Qué hace cada clave de attacks y flight: docs/mobs/crear-criaturas.md, «Un jefe» y «Un jefe que vuela».
+
+id: celestial_guardian
+category: WORLD_BOSS
+display-name: "&eGuardián celestial"
+name-color: "#FFF080"
+level: 44
+rarity: legendary
+tags: [boss, holy, flying]
+description: "Guarda una puerta que nadie más ve. No distingue entre visitas y ladrones."
+base-entity-type: HUSK
+
+model:
+  scale: 1.4
+  model-engine-id: rpgroll_celestial_guardian
+  equipment:            # solo se ve sin FreeMinecraftModels
+    head: GLOWSTONE
+    chest: ELYTRA
+
+flight:
+  height: 6
+  speed: 0.5
+  air: 9s
+  ground: 14s
+  knock-down: 6
+  stunned: 4s
+
+stats:
+  health: 850
+  damage: 9
+  armor: 8
+  speed: 30
+  knockback_resistance: 100
+
+weaknesses:
+  - type: ELEMENT
+    key: void
+    extra-damage-percent: 25
+
+ai:
+  profile: duelist
+  goals: [ATTACK_PLAYERS]
+  aggro-range: 34
+  flee-health-percent: 0
+  move-speed: 1.1
+  melee-cooldown: 3s
+
+# while: dónde tiene que estar (GROUND si no se dice). Los que pesan 0 esperan a su fase.
+attacks:
+  every: 3.6s
+  list:
+    light_lance:        # recta: un paso a un lado
+      weight: 11
+      cooldown: 6s
+      range: 0-18
+      while: ANY
+      when: {far: 1.6, still: 2, healing: 2}
+      shape: LINE
+      size: 18
+      width: 2.4
+      lead: 0.6
+      warn: 1.1s
+      particle: END_ROD
+      sound: item.trident.throw
+      animation: light_lance
+      hit:
+        - {type: DAMAGE, amount: 17}
+      end:
+        - {type: SOUND, sound: BLOCK_BEACON_DEACTIVATE, volume: 1.5, pitch: 1.6}
+    judgement:          # al revés que los demás: corre a una de las columnas. Hay una para cada uno
+      weight: 9
+      cooldown: 16s
+      range: 0-24
+      while: ANY
+      when: {crowd: 1.5, healing: 1.5}
+      shape: SAFE
+      size: 2.6
+      scatter: 1
+      warn: 3s
+      particle: END_ROD
+      sound: block.beacon.power_select
+      animation: judgement
+      hit:
+        - {type: DAMAGE, amount: 22}
+      end:
+        - {type: SOUND, sound: ENTITY_LIGHTNING_BOLT_THUNDER, volume: 1.2, pitch: 1.6}
+        - {type: PARTICLE, particle: END_ROD, count: 120}
+    pillars:            # uno por jugador, también en lo alto de una torre
+      weight: 10
+      cooldown: 8s
+      range: 0-24
+      while: ANY
+      when: {unreachable: 4, far: 1.4}
+      shape: MARKS
+      size: 2.4
+      max-marks: 8
+      scatter: 4
+      lead: 0.6
+      warn: 1.3s
+      particle: END_ROD
+      sound: block.amethyst_block.resonate
+      animation: pillars
+      hit:
+        - {type: DAMAGE, amount: 15}
+      end:
+        - {type: SOUND, sound: BLOCK_BEACON_ACTIVATE, volume: 1.5, pitch: 1.8}
+    wingbeat:           # a su alrededor: sal del círculo
+      weight: 9
+      cooldown: 8s
+      range: 0-6
+      when: {crowd: 2, close: 1.5, shield: 1.5}
+      shape: CIRCLE
+      size: 5.5
+      warn: 1.1s
+      particle: CLOUD
+      sound: entity.ender_dragon.flap
+      animation: wingbeat
+      hit:
+        - {type: DAMAGE, amount: 13}
+        - {type: PUSH, strength: 2.0}
+      end:
+        - {type: SOUND, sound: ENTITY_PLAYER_ATTACK_SWEEP, volume: 1.5, pitch: 0.6}
+    stoop:              # del aire al suelo. Aprovecha: se queda abajo
+      weight: 11
+      cooldown: 7s
+      range: 0-24
+      while: AIR
+      when: {still: 2, healing: 2.5}
+      shape: CIRCLE
+      at: TARGET
+      size: 4
+      lead: 0.5
+      warn: 1.2s
+      particle: CRIT
+      sound: entity.phantom.swoop
+      animation: stoop
+      start:
+        - {type: DIVE, in: 1.2s}
+      hit:
+        - {type: DAMAGE, amount: 19}
+        - {type: PUSH, strength: 1.1}
+      end:
+        - {type: SOUND, sound: ENTITY_GENERIC_EXPLODE, volume: 1.2, pitch: 1.2}
+    ascend:             # segunda fase, en lugar de wingbeat: empuja y despega sin esperar
+      weight: 0
+      cooldown: 11s
+      range: 0-6
+      when: {crowd: 2, close: 1.5}
+      shape: CIRCLE
+      size: 5.5
+      warn: 1.1s
+      particle: CLOUD
+      sound: entity.ender_dragon.flap
+      animation: wingbeat
+      hit:
+        - {type: DAMAGE, amount: 13}
+        - {type: PUSH, strength: 2.0}
+      end:
+        - {type: FLY}
+        - {type: SOUND, sound: ENTITY_PLAYER_ATTACK_SWEEP, volume: 1.5, pitch: 0.6}
+    last_judgement:     # segunda fase, en lugar de judgement: los refugios encogen
+      weight: 0
+      cooldown: 14s
+      range: 0-24
+      while: ANY
+      when: {crowd: 1.5, healing: 1.5}
+      shape: SAFE
+      size: 1.8
+      scatter: 1
+      warn: 3s
+      particle: END_ROD
+      sound: block.beacon.power_select
+      animation: judgement
+      hit:
+        - {type: DAMAGE, amount: 24}
+      end:
+        - {type: SOUND, sound: ENTITY_LIGHTNING_BOLT_THUNDER, volume: 1.2, pitch: 1.4}
+        - {type: PARTICLE, particle: END_ROD, count: 120}
+
+phases:
+  - id: wrath
+    health-threshold-percent: 45
+    invulnerable: 1.5s
+    attacks: {every: 2.7s, judgement: 0, last_judgement: 12, wingbeat: 0, ascend: 14}
+    bossbar-color: RED
+    bossbar-title: "&eGuardián celestial &7(en juicio)"
+    dialogue: "&e«Ya no pregunto quién eres. &fPregunto dónde te escondes.»"
+    particle: END_ROD
+
+triggers:
+  SPAWN:
+    - {type: SOUND, sound: BLOCK_BEACON_ACTIVATE, volume: 2, pitch: 0.8}
+  TAKE_OFF:
+    - {type: SOUND, sound: ENTITY_ENDER_DRAGON_FLAP, volume: 1.5, pitch: 1.3}
+  KNOCKED_DOWN:
+    - {type: SOUND, sound: BLOCK_GLASS_BREAK, volume: 2, pitch: 0.6}
+    - {type: PARTICLE, particle: CLOUD, count: 40}
+  DEATH:
+    - {type: SOUND, sound: BLOCK_BEACON_DEACTIVATE, volume: 2, pitch: 0.6}
+    - {type: PARTICLE, particle: END_ROD, count: 120}
+
+loot:
+  - {type: ITEM, reference: DIAMOND, amount-min: 3, amount-max: 5, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: EXPERIENCE_BOTTLE, amount-min: 8, amount-max: 16, chance: 100, scope: PER_PLAYER}
+  - {type: ITEM, reference: GOLDEN_APPLE, amount-min: 1, amount-max: 2, chance: 60, scope: PER_PLAYER}
+  - {type: ITEM, reference: TOTEM_OF_UNDYING, amount-min: 1, amount-max: 1, chance: 15, scope: PER_PLAYER}
+  - {type: EXPERIENCE, amount-min: 400, amount-max: 550, chance: 100, scope: PER_PLAYER}
+
+bossbar:
+  enabled: true
+  color: YELLOW
+  style: NOTCHED_10
+  title: "&eGuardián celestial"
+
+dialogues:
+  - {trigger: SPAWN, text: "&e«Tanta luz para tan poca cosa. &fAcércate a ella.»"}
+  - {trigger: SPAWN, text: "&e«Los cerezos florecen donde caen los míos.»"}
+  - {trigger: DEATH, text: "&e«La puerta... &fqueda abierta...»"}
+
+spawn-rules:
+  natural-spawn: false

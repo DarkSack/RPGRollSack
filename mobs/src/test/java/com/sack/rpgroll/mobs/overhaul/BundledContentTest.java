@@ -600,7 +600,8 @@ class BundledContentTest {
     @Test
     void everyAltarIsThere() throws IOException {
         assertEquals(Set.of("forest_guardian", "crypt_king", "infernal_lord", "glacial_titan", "arachnid_queen",
-                "spectral_knight", "stone_colossus", "void_devourer", "abyssal_serpent", "elemental_dragon"),
+                "spectral_knight", "stone_colossus", "void_devourer", "abyssal_serpent", "elemental_dragon",
+                "ancient_mimic", "celestial_guardian", "crystal_golem", "corrupted_beast"),
                 yamls("encounters").stream().map(yaml -> yaml.getString("id")).collect(java.util.stream.Collectors.toSet()));
     }
 
@@ -631,7 +632,7 @@ class BundledContentTest {
         BuiltinMobActions.registerAll(registry, null, null);
         OverhaulActions.registerAll(registry, null);
         SpellAction.register(registry, () -> SpellAction.Spells.NONE, mob -> null);
-        List.of("BURROW", "GRAB", "DIVE").forEach(type -> registry.register(type, (action, context) -> { }));
+        List.of("BURROW", "GRAB", "DIVE", "FLY").forEach(type -> registry.register(type, (action, context) -> { }));
         assertEquals(List.of(), BossValidator.validate(mobs(), altars, new BossValidator.Known(registry.types(),
                 model -> ModelFolder.animations(RESOURCES.resolve("models"), model), biome -> true,
                 block -> Material.matchMaterial(block) != null, item -> Material.matchMaterial(item) != null, Set.of(),

@@ -1,0 +1,18 @@
+# Altar del Mímico ancestral. Todas las claves, explicadas en forest_guardian.yml.
+
+id: ancient_mimic
+mob: ancient_mimic
+icon: CHEST
+altar:
+  center: CHEST
+  corners: MOSS_BLOCK
+offering: {item: GOLDEN_APPLE, amount: 2}
+biomes: [JUNGLE, SPARSE_JUNGLE, BAMBOO_JUNGLE]
+arena:
+  radius: 16
+  min-open-height: 5
+  particle: END_ROD
+health-per-extra-player: 0.6
+player-cooldown: 30m
+min-contribution: 5
+allow-protected: false

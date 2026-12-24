@@ -132,4 +132,15 @@ class FlightTest {
         assertEquals(Stage.GROUND, flight.stage());
     }
 
+    /** {@code FLY}: despega ya, si hay sitio. */
+    @Test
+    void takesOffWhenTold() {
+        Flight flight = new Flight(new FlightDefinition(7, 0.5, 10_000, 14_000, 6, 4000));
+        flight.next(0, 20, 0, false);
+        flight.rise();
+        assertEquals(Flight.Stage.GROUND, flight.next(100, 3, 0, false), "bajo techo, no");
+        assertEquals(Flight.Stage.GROUND, flight.next(200, 20, 0, true), "acaba el ataque");
+        assertEquals(Flight.Stage.RISING, flight.next(300, 20, 0, false));
+    }
+
 }

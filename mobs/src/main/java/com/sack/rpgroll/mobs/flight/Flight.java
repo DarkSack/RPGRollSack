@@ -24,6 +24,7 @@ public final class Flight {
     /** Desde cuándo está así; {@code -1}, desde la próxima vez que se le pregunte. */
     private long since = -1;
     private double hurt;
+    private boolean hurry;
 
     public Flight(FlightDefinition definition) {
         this.definition = definition;
@@ -51,7 +52,7 @@ public final class Flight {
 
         switch (stage) {
             case GROUND -> {
-                if (elapsed >= definition.groundMillis() && clearAbove >= CLEAR_TO_TAKE_OFF && !attacking) {
+                if ((hurry || elapsed >= definition.groundMillis()) && clearAbove >= CLEAR_TO_TAKE_OFF && !attacking) {
                     hurt = 0;
                     enter(Stage.RISING, now);
                 }
@@ -92,6 +93,11 @@ public final class Flight {
         }
     }
 
+    /** Despega en cuanto pueda, sin esperar a que se cumpla su tiempo abajo. Aturdida o en el aire no hace nada. */
+    public void rise() {
+        hurry = stage == Stage.GROUND;
+    }
+
     /** Baja ya. En el suelo no hace nada. */
     public void land() {
         if (stage.up()) {
@@ -102,6 +108,7 @@ public final class Flight {
     private void enter(Stage next, long now) {
         stage = next;
         since = now;
+        hurry = false;
     }
 
 }

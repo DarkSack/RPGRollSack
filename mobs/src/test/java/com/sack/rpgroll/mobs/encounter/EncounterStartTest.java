@@ -74,6 +74,19 @@ class EncounterStartTest {
         verify(click(ana, w.block, EquipmentSlot.HAND), never()).setCancelled(true);
     }
 
+    /** Un altar que es un cofre se sigue abriendo; con la ofrenda en la mano, llama al jefe. */
+    @Test
+    void aChestAltarStillOpens() {
+        when(w.block.getState(false)).thenReturn(mock(org.bukkit.block.Chest.class));
+        Player ana = w.player("ana", 1, 1);
+        w.holding(ana, 0);
+        verify(click(ana, w.block, EquipmentSlot.HAND), never()).setCancelled(true);
+        verify(w.lang).send(eq(ana), eq("boss.needs"), any(Object[].class));
+        w.holding(ana, 1);
+        verify(click(ana, w.block, EquipmentSlot.HAND)).setCancelled(true);
+        assertEquals(1, w.service.active().size());
+    }
+
     @Test
     void theOfferingOpensIt() {
         Player ana = w.player("ana", 1, 1);

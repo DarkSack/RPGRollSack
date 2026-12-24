@@ -3,6 +3,7 @@ package com.sack.rpgroll.mobs.encounter;
 import com.sack.rpgroll.common.lang.LangManager;
 
 import org.bukkit.block.Block;
+import org.bukkit.block.Container;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
@@ -47,8 +48,9 @@ public final class AltarListener implements Listener {
         if (!offerings.matches(altar, player.getInventory().getItemInMainHand())) {
             lang.send(player, "boss.needs", "boss", service.name(altar), "amount", altar.offeringAmount(), "item",
                     offerings.name(altar));
-            // Si la ofrenda es un bloque, se quedaría puesto encima. Agachado se sigue pudiendo construir.
-            if (!player.isSneaking()) {
+            // Si la ofrenda es un bloque, se quedaría puesto encima. Agachado se sigue pudiendo construir, y lo que
+            // guarda cosas se abre como siempre.
+            if (!player.isSneaking() && !(block.getState(false) instanceof Container)) {
                 event.setCancelled(true);
             }
             return;
