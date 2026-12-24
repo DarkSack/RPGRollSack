@@ -554,3 +554,21 @@ Imagen oficial `mysql:8.4` (8.4.13, sha `dda33f32…`) con la configuración de 
 | 1.3.3, hash falso y versión 4700 | La obra termina; la caseta se repara y se mejora (13/13) |
 
 El primer intento de `base` no cuenta: la 1.3.2 arrancó sobre la base vacía y quitó del chunk las 28 mesas del mundo copiado (la trampa ya conocida de cambiar de base). Se volvió a copiar el mundo y se repitió desde `base`.
+
+### 1.3.8: MySQL corta la conexión (2026-12-24)
+
+Banco `E:\Dev\scratchpad\traders-qa` (Paper con la 1.3.8 de desarrollo) contra MariaDB en `traders-qa-maria`, base `rpgrollstructures`. Guion `scripts/qa138.js`, pasos `corte` y `obra`.
+
+**Fallo reproducido con la 1.3.7:** tras un `KILL` de su conexión, ningún trabajo de la base vuelve a funcionar hasta reiniciar el servidor.
+
+| Prueba con la 1.3.8 | Resultado |
+|---|---|
+| `KILL` de la conexión y pedir una mesa | Al segundo intento ya la entrega; el que pilla el corte puede fallar |
+| `KILL` mientras nadie usa la base (12 s) | Entrega a la primera |
+| Apagar MariaDB con una obra a 80 de 337 bloques | No entrega mesas y el servidor no se congela |
+| Encenderla unos 10 s después | «Conexión con MySQL reabierta.»; la obra llega a `COMPLETED` (337 de 337) sin reiniciar |
+| Registro de la obra | Una sola construcción; pedido, depositado y consumido coinciden con el libro de movimientos en los 11 materiales |
+
+Durante el corte el registro repite «No se pudo guardar el progreso de la obra» y «N CONSUME de N no se apuntaron»: es lo esperado, se cobran con el siguiente avance. Pruebas del módulo: 584, sin fallos (`DatabaseOutageTest`, 3 de 4 en rojo antes del arreglo).
+
+**Sin probar:** MySQL de Oracle con un corte real (comparte driver y código) y cortes de red en los que el servidor deja de contestar sin cerrar la conexión; ahí mandan los plazos de 5 s para conectar y 30 s para leer.

@@ -43,7 +43,8 @@ class DatabaseTest {
         // Sin socketTimeout una consulta a un MySQL que dejó de responder cuelga el hilo de la base para siempre.
         // allowPublicKeyRetrieval: MySQL 8.4 de fábrica (caching_sha2_password, sin SSL en el driver) rechazaba el
         // primer inicio de sesión con «RSA public key is not available client side» (banco del 2026-12-05).
-        assertEquals("jdbc:mariadb://db.local:3307/estructuras?socketTimeout=30000&allowPublicKeyRetrieval=true",
+        assertEquals("jdbc:mariadb://db.local:3307/estructuras?socketTimeout=30000"
+                        + "&connectTimeout=5000&allowPublicKeyRetrieval=true",
                 Database.mysqlUrl("db.local", 3307, "estructuras"));
     }
 
