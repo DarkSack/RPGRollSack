@@ -1,5 +1,6 @@
 package com.sack.rpgroll.traps;
 
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 
@@ -13,6 +14,8 @@ import com.sack.rpgroll.traps.core.TrapDefinition;
 import com.sack.rpgroll.traps.core.TrapManager;
 import com.sack.rpgroll.traps.engine.TrapEngine;
 import com.sack.rpgroll.gui.ChatPromptManager;
+import com.sack.rpgroll.traps.gui.MenuPrompts;
+import com.sack.rpgroll.traps.gui.TrapMenus;
 import com.sack.rpgroll.traps.listener.TrapBlockProtectionListener;
 import com.sack.rpgroll.traps.listener.TrapKillListener;
 import com.sack.rpgroll.traps.listener.TrapPlacementListener;
@@ -44,6 +47,7 @@ public class TrapsPlugin extends JavaPlugin {
     private PlacedTurretManager placedTurretManager;
     private TurretEngine turretEngine;
     private LangManager langManager;
+    private boolean packServed; // SackResourcePack tiene los modelos y fondos del jar
     private com.sack.rpgroll.traps.item.TrapRecipes trapRecipes;
     private com.sack.rpgroll.traps.display.TrapDetailDisplays detailDisplays;
 
@@ -74,7 +78,10 @@ public class TrapsPlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-
+        if (!LibVersion.atLeast(this, "1.1.16")) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         saveDefaultConfig();
 
@@ -83,16 +90,16 @@ public class TrapsPlugin extends JavaPlugin {
 
         langManager = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         langManager.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.traps.gui.TrapMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
 
         // Los modelos de fábrica: el pack de Java va en el jar y se registra en SackResourcePack si está;
         // el de Bedrock y los proyectos de Blockbench se copian para el dueño.
         new DirectoryCreator(this).create(List.of("bedrock", "blockbench"));
         new ResourceCopier(this).copyDirectories(List.of("bedrock", "blockbench"));
-        if (com.sack.rpgroll.common.assets.ModuleAssetSync.registerEmbeddedPack(this)) {
-            getLogger().info("✔ Modelos registrados en SackResourcePack (aplica con /srp publish).");
+        packServed = com.sack.rpgroll.common.assets.ModuleAssetSync.registerEmbeddedPack(this);
+        if (packServed) {
+            getLogger().info("✔ Modelos y menús registrados en SackResourcePack (aplica con /srp publish).");
         }
+        registerMenus();
 
         trapManager = new TrapManager(this);
         trapManager.initialize();
@@ -150,7 +157,7 @@ public class TrapsPlugin extends JavaPlugin {
         trapRecipes.registerAll();
         getServer().getPluginManager().registerEvents(trapRecipes, this);
 
-        ChatPromptManager chatPromptManager = new ChatPromptManager(this, langManager);
+        ChatPromptManager chatPromptManager = new MenuPrompts(this, langManager);
         getServer().getPluginManager().registerEvents(chatPromptManager, this);
 
         // Coloca/retira torretas como bloques; solo el dueño puede sacarlas.
@@ -205,6 +212,11 @@ public class TrapsPlugin extends JavaPlugin {
 
     public TurretEngine getTurretEngine() {
         return turretEngine;
+    }
+
+    /** Los fondos según {@code menus.pack}; /trapadmin reload los vuelve a leer. */
+    public void registerMenus() {
+        TrapMenus.register(getConfig().getString("menus.pack"), packServed);
     }
 
 }

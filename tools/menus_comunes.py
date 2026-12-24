@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MAQUINAS = Path('E:/Dev/sackito-network/infra/maquinas')
 # De estos se reutilizan las piezas; si dos tienen el mismo nombre, vale la última, y siempre la del propio módulo.
-SOURCES = ('dungeons', 'ascension', 'effects', 'quests', 'worldforge', 'extras', 'economy', 'npcs', 'seasons')
+SOURCES = ('dungeons', 'ascension', 'effects', 'quests', 'worldforge', 'extras', 'economy', 'npcs', 'seasons', 'workers')
 SWITCHES = ('on', 'off')
 
 
@@ -126,8 +126,23 @@ class Kit:
         """Un ítem con su placa: para el botón que a veces no está."""
         return self.extras.button(self.m, self.icons[icon] if isinstance(icon, str) else icon)
 
-    def write(self, menus, families, items, shown, icon_colors=None, cols=4):
-        """Escribe fondos, fuentes e ítems en el pack del jar y la vista previa en docs/<módulo>/arte/menus.png."""
+    def lamp(self, icon, on):
+        """Un ítem con su luz: verde y a color encendido; en gris y con la luz roja apagado."""
+        from PIL import ImageDraw
+        image = self.bare(self.icons[icon])
+        if not on:
+            alpha = image.getchannel('A')
+            image = image.convert('L').point(lambda v: v * 2 // 3).convert('RGBA')
+            image.putalpha(alpha)
+        ImageDraw.Draw(image).rectangle([12, 12, 15, 15], fill=(88, 222, 96) if on else (222, 60, 56), outline=self.ink)
+        return image
+
+    def write(self, menus, families, items, shown, icon_colors=None, cols=4, pack=True):
+        """Escribe fondos, fuentes e ítems en el pack del jar y la vista previa en docs/<módulo>/arte/menus.png.
+
+        `items` se escriben todos; de los comunes (flechas e interruptores), los que salen en `shown`. Con pack=False no
+        toca el pack.yml: el módulo ya tiene el suyo.
+        """
         from PIL import Image
         m, mj, tools = self.m, self.mj, self.tools
         mj.ICONS.update({name: self.icons[name] for _, _, _, buttons, _ in menus.values() for name in buttons.values()
@@ -135,11 +150,12 @@ class Kit:
         mj.ICON_COLORS.update(icon_colors or {})
         mj.FAMILIES.update({family.name: family for family in families})
         mj.MENUS_JUGADOR.update(menus)
+        own = set(items)
         items = {'invisible': Image.new('RGBA', (16, 16), (0, 0, 0, 0)), 'previous': self.plated(m.icon_back),
                  'next': self.plated(m.icon_next), 'on': self.bare(self.extras.switch(True)),
                  'off': self.bare(self.extras.switch(False)), **items}
         used = {name for slots in shown.values() for name in slots.values()}
-        items = {name: image for name, image in items.items() if name == 'invisible' or name in used
+        items = {name: image for name, image in items.items() if name == 'invisible' or name in own | used
                  or name in SWITCHES and used & set(SWITCHES)}
         images = []
         for menu_id, (family, rows, *_rest) in menus.items():
@@ -160,10 +176,11 @@ class Kit:
         for name, image in items.items():
             tools.flat_item(name, image)
         plugin = f'RPGRoll-{self.module.capitalize()}'
-        (self.out.parents[1] / 'pack.yml').write_text(
-            f"# Fondos de los menús de {plugin}, generados con tools/{self.module}/menus.py.\nid: {plugin.lower()}\n"
-            f"name: {plugin.lower()}\nversion: '1.0'\nauthor: 'RPGRoll'\nnamespace: {self.ns}\npriority: 25\n"
-            f"description: 'Menús de {plugin}'\n", encoding='utf-8', newline='\n')
+        if pack:
+            (self.out.parents[1] / 'pack.yml').write_text(
+                f"# Fondos de los menús de {plugin}, generados con tools/{self.module}/menus.py.\nid: {plugin.lower()}\n"
+                f"name: {plugin.lower()}\nversion: '1.0'\nauthor: 'RPGRoll'\nnamespace: {self.ns}\npriority: 25\n"
+                f"description: 'Menús de {plugin}'\n", encoding='utf-8', newline='\n')
         preview = ROOT / 'docs' / self.module / 'arte' / 'menus.png'
         tools.preview(images, preview, scale=2, cols=cols)
         print(f'fondos: {len(images)} menús en {self.out}\nítems: {", ".join(items)}\nvista previa: {preview}')

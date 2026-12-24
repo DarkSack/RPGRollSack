@@ -1,6 +1,6 @@
 package com.sack.rpgroll.traps.core;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
 import com.sack.rpgroll.traps.item.TrapItemConfig;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -63,8 +63,8 @@ public class TrapDefinitionWriter {
         config.set("actions", actions);
 
         TrapBlockConfig block = trap.block();
-        if (block.isConfigured()) {
-            config.set("block.material", block.material().name());
+        if (!block.equals(TrapBlockConfig.none())) { // también a medias: al recargar se perdía
+            config.set("block.material", block.material() == null ? null : block.material().name());
             config.set("block.breakable", block.breakable());
             config.set("block.required-item-id", block.requiredItemId());
             config.set("block.break-time-seconds", block.breakTimeSeconds());
@@ -73,9 +73,10 @@ public class TrapDefinitionWriter {
         }
 
         TrapDisguiseConfig disguise = trap.disguise();
-        if (disguise.isActive()) {
+        if (!disguise.equals(TrapDisguiseConfig.none())) {
             config.set("disguise.mode", disguise.mode().name());
-            config.set("disguise.visible-material", disguise.visibleMaterial().name());
+            config.set("disguise.visible-material",
+                    disguise.visibleMaterial() == null ? null : disguise.visibleMaterial().name());
             config.set("disguise.revealed-material",
                     disguise.revealedMaterial() == null ? null : disguise.revealedMaterial().name());
         }
@@ -84,7 +85,7 @@ public class TrapDefinitionWriter {
             if (!folder.exists()) {
                 folder.mkdirs();
             }
-            YamlSaver.save(config, new File(folder, trap.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, trap.id()));
         } catch (IOException e) {
             logger.warning("✘ Error guardando trampa '" + trap.id() + "': " + e.getMessage());
         }

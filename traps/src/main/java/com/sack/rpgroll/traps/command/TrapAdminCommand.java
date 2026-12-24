@@ -175,6 +175,7 @@ public class TrapAdminCommand implements CommandExecutor, TabCompleter {
 
     private void handleReload(CommandSender sender) {
         plugin.reloadConfig();
+        plugin.registerMenus();
         lang.reload(plugin.getConfig().getString("language", "es"));
         trapManager.reload();
         placedTrapManager.reindex();
