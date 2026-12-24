@@ -141,12 +141,15 @@ class ProjectileEffects {
                 Location at = projectile.getLocation();
 
                 if (prey == null || !prey.isValid()) {
-                    // Buscar cada tick costaría de más con muchas flechas en el aire.
-                    if (ticks % 3 != 0) {
+                    // Buscar cada tick costaría de más con muchas flechas en el aire. El primero sí: una flecha a
+                    // plena carga vuela 3 bloques por tick y, si espera, pasa de largo.
+                    if (ticks % 3 != 1) {
                         return;
                     }
+                    Vector ahead = projectile.getVelocity();
                     prey = at.getNearbyLivingEntities(reach).stream()
                             .filter(e -> e instanceof Enemy && combat.isFairTarget(player, e)
+                                    && e.getLocation().toVector().subtract(at.toVector()).dot(ahead) > 0
                                     && e.hasLineOfSight(projectile))
                             .min(Comparator.comparingDouble(e -> e.getLocation().distanceSquared(at)))
                             .orElse(null);
@@ -161,13 +164,15 @@ class ProjectileEffects {
                 Vector to = prey.getLocation().add(0, prey.getHeight() / 2, 0).toVector().subtract(at.toVector());
 
                 if (speed > 0.05 && to.lengthSquared() > 0.01) {
-                    Vector heading = velocity.normalize().multiply(1 - turn).add(to.normalize().multiply(turn));
+                    // Cuanto menos tarde en llegar, más gira: así corrige también a plena velocidad.
+                    double now = Math.min(1, turn * (1 + 4 * speed / to.length()));
+                    Vector heading = velocity.normalize().multiply(1 - now).add(to.normalize().multiply(now));
                     if (heading.lengthSquared() > 1.0E-4) {
                         projectile.setVelocity(heading.normalize().multiply(speed));
                     }
                 }
             }
-        }.runTaskTimer(plugin, 2L, 1L);
+        }.runTaskTimer(plugin, 1L, 1L);
     }
 
     void shoot(EffectContext context, String rawType, int count, double spread, double speed, double damage) {
