@@ -70,7 +70,7 @@ public class JobParser implements ContentParser<Job> {
             double money = rewardSection.getDouble("money", 0.0);
             int experience = rewardSection.getInt("experience", 0);
 
-            rewards.put(target.toUpperCase(), new JobReward(money, experience));
+            rewards.put(target.toUpperCase(java.util.Locale.ROOT), new JobReward(money, experience));
         }
 
         return rewards;

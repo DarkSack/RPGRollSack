@@ -334,11 +334,7 @@ job_editor_gui:
   prompt_name: "Type the new name:"
   prompt_description: "Type the new description:"
   prompt_rewards: "Type: target;money;xp (e.g. DIAMOND_ORE;5;20):"
-  invalid_format: "&cInvalid format."
-  rewards_not_numeric: "&cMoney and XP must be numeric."
   prompt_exploration: "Type: biome-money;biome-xp;blocks;distance-money;distance-xp (e.g. 50;100;500;10;20):"
-  exploration_missing_values: "&c5 values are required."
-  exploration_not_numeric: "&cAll values must be numeric."
 
 # GUI: skill editor (admin)
 skill_editor_gui:
@@ -377,8 +373,6 @@ trait_editor_gui:
   prompt_name: "Type the new name:"
   prompt_description: "Type the new description:"
   prompt_effect: "Type 10 comma-separated values (str,dex,con,int,wis,cha,hp,mp,dmg,def):"
-  effect_missing_values: "&c10 values are required."
-  effect_values_not_numeric: "&cAll values must be numeric."
 
 # Level up message (banner sent to the player)
 player_level_up_handler:
@@ -511,6 +505,13 @@ chat_prompt_manager:
   instructions: "&7Type in chat, or '{keyword}' to cancel."
   cancel_keyword: "cancel"
   cancelled: "&cCancelled."
+  invalid_value: "&cNot valid: {value}"
+  clear_hint: "&7Right-click: clear"
+
+# GUI: páginas de las listas de administración
+content_browser_gui:
+  previous_page: "&e« Previous page"
+  next_page: "&eNext page »"
 
 # GUI: job browser (admin)
 job_browser_gui:

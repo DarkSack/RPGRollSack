@@ -36,10 +36,10 @@ import java.util.Optional;
  */
 public class JobsGUI extends InventoryGUI {
 
-    /** Fondo dibujado (sackito:menus/trabajos). */
     public static final String BACKGROUND = "trabajos";
+    public static final int INFO_SLOT = 4;
 
-    private static final int[] CONTENT_SLOTS = {
+    public static final int[] CONTENT_SLOTS = {
             10, 11, 12, 13, 14, 15, 16,
             19, 20, 21, 22, 23, 24, 25
     };
@@ -50,7 +50,7 @@ public class JobsGUI extends InventoryGUI {
     private final Map<Integer, String> slotToJob;
 
     public JobsGUI(Player player, JobManager jobManager, PlayerManager playerManager, LangManager lang) {
-        super(player, CoreMenus.skin().title(BACKGROUND, lang.component("jobs_gui.title").decorate(TextDecoration.BOLD)), 45);
+        super(player, CoreMenus.title(BACKGROUND, lang.component("jobs_gui.title").decorate(TextDecoration.BOLD)), 45);
         this.jobManager = jobManager;
         this.playerManager = playerManager;
         this.lang = lang;
@@ -82,11 +82,11 @@ public class JobsGUI extends InventoryGUI {
         PlayerJobs playerJobs = rpgPlayerOpt.get().getJobs();
 
         // Info general en la parte superior
-        setItem(4, new ItemBuilder(Material.BOOK)
+        setItem(INFO_SLOT, CoreMenus.button(new ItemBuilder(Material.BOOK)
                 .setName(lang.component("jobs_gui.info_name").decorate(TextDecoration.BOLD))
                 .setLore(lang.component("jobs_gui.info_lore", "count", playerJobs.count(), "max",
                         PlayerJobs.MAX_ACTIVE_JOBS))
-                .build());
+                .build()));
 
         List<Job> jobs = new ArrayList<>(jobManager.getAll());
 

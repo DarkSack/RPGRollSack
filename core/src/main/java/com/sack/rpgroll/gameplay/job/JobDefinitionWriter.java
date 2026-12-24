@@ -1,6 +1,7 @@
 package com.sack.rpgroll.gameplay.job;
 
-import com.sack.rpgroll.common.yaml.YamlSaver;
+import com.sack.rpgroll.common.content.ContentLoader;
+import com.sack.rpgroll.config.DefinitionFiles;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -44,7 +45,7 @@ public class JobDefinitionWriter {
             if (!folder.exists()) {
                 folder.mkdirs();
             }
-            YamlSaver.save(config, new File(folder, job.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, job.id()));
         } catch (IOException e) {
             logger.warning("✘ Error guardando trabajo '" + job.id() + "': " + e.getMessage());
         }

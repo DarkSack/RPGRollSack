@@ -334,11 +334,7 @@ job_editor_gui:
   prompt_name: "Escribe el nuevo nombre:"
   prompt_description: "Escribe la nueva descripción:"
   prompt_rewards: "Escribe: target;oro;xp (ej. DIAMOND_ORE;5;20):"
-  invalid_format: "&cFormato inválido."
-  rewards_not_numeric: "&cOro y XP deben ser numéricos."
   prompt_exploration: "Escribe: oro-bioma;xp-bioma;bloques;oro-distancia;xp-distancia (ej. 50;100;500;10;20):"
-  exploration_missing_values: "&cHacen falta 5 valores."
-  exploration_not_numeric: "&cTodos los valores deben ser numéricos."
 
 # GUI: editor de una skill (admin)
 skill_editor_gui:
@@ -377,8 +373,6 @@ trait_editor_gui:
   prompt_name: "Escribe el nuevo nombre:"
   prompt_description: "Escribe la nueva descripción:"
   prompt_effect: "Escribe 10 valores separados por comas (str,dex,con,int,wis,cha,hp,mp,dmg,def):"
-  effect_missing_values: "&cHacen falta 10 valores."
-  effect_values_not_numeric: "&cTodos los valores deben ser numéricos."
 
 # Mensaje de level up (formateo del banner enviado al jugador)
 player_level_up_handler:
@@ -511,6 +505,13 @@ chat_prompt_manager:
   instructions: "&7Escribe en el chat, o '{keyword}' para abortar."
   cancel_keyword: "cancelar"
   cancelled: "&cCancelado."
+  invalid_value: "&cNo válido: {value}"
+  clear_hint: "&7Clic derecho: vaciar"
+
+# GUI: páginas de las listas de administración
+content_browser_gui:
+  previous_page: "&e« Página anterior"
+  next_page: "&ePágina siguiente »"
 
 # GUI: navegador de trabajos (admin)
 job_browser_gui:

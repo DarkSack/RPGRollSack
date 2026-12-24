@@ -1,6 +1,8 @@
 package com.sack.rpgroll.playerclass;
 
 import com.sack.rpgroll.api.playerclass.PlayerClass;
+import com.sack.rpgroll.common.content.ContentLoader;
+import com.sack.rpgroll.config.DefinitionFiles;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -30,14 +32,14 @@ public class ClassDefinitionWriter {
         config.set("lore", playerClass.lore());
 
         for (var entry : playerClass.baseAttributes().entrySet()) {
-            config.set("base-attributes." + entry.getKey().name().toLowerCase(), entry.getValue());
+            config.set("base-attributes." + entry.getKey().name().toLowerCase(java.util.Locale.ROOT), entry.getValue());
         }
 
         try {
             if (!folder.exists()) {
                 folder.mkdirs();
             }
-            com.sack.rpgroll.common.content.ContentLoader.save(config, new File(folder, playerClass.id() + ".yml"));
+            ContentLoader.save(config, DefinitionFiles.of(folder, playerClass.id()));
         } catch (IOException e) {
             logger.warning("✘ Error guardando clase '" + playerClass.id() + "': " + e.getMessage());
         }
