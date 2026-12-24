@@ -290,6 +290,62 @@ cambiar de dirección lo esquiva. Entre 0,4 y 0,8 obliga a moverse sin acertar s
 Un jefe aprende dentro de cada fase: el ataque que falla sale menos y el que acierta, un poco más. Y si te curas en la segunda
 mitad de su descanso y tiene listo un ataque con `healing` mayor que 1, lo lanza ya, una vez cada 8 segundos como mucho.
 
+`shape: SAFE` va al revés: dibuja un refugio de radio `size` cerca de cada jugador (y `scatter` más) y alcanza a quien quede
+fuera. Avisa 2 segundos como mínimo y no sale si a alguien no se le encuentra sitio.
+
+Un ataque con `weight: 0` que en `then` nombra a otro con `weight: 0` alarga la cadena: `frenzy`, `frenzy_2` y `frenzy_3` de
+`corrupted_beast.yml` son tres golpes seguidos. En los demás casos una cadena es de dos.
+
+Una fase también puede cambiar el cuerpo: `model: <id>` pone otro modelo y `drop-parts: [id]` suelta para siempre esas partes.
+
+Tres acciones más, para `start`, `hit`, `end`, `skills` o `triggers`:
+
+- `{type: BURROW, duration: 1.6s}`: se hunde y sale en la marca. Con `at: TARGET`; validate avisa por encima de 5 s.
+- `{type: GRAB, duration: 3s, damage: 15, release-percent: 4}`: sostiene a uno y reparte ese daño por segundos. Lo suelta antes
+  si pierde ese tanto por ciento de su vida.
+- `{type: DIVE, in: 1.2s}`: baja en picado y llega en ese tiempo. `{type: FLY}`: despega sin esperar. Solo con `flight:`.
+
+## Un jefe que vuela
+
+```yaml
+flight:
+  height: 7        # bloques sobre el suelo
+  speed: 0.5       # bloques por tick
+  air: 10s         # cuánto aguanta arriba
+  ground: 14s      # cuánto está abajo antes de volver a subir: que sea más que air
+  knock-down: 6    # perder un 6 % de su vida volando lo tira; 0 = no se le puede tirar
+  stunned: 4s      # lo que tarda en levantarse
+```
+
+Cada ataque dice en `while:` desde dónde se usa: `GROUND` (si no se escribe), `AIR` o `ANY`. Necesita al menos uno `AIR` o
+`ANY`, o arriba no haría nada. Las marcas se dibujan siempre en el suelo. Sin 4 bloques libres encima no despega: en su altar,
+sube `arena.min-open-height`. Disparadores: `TAKE_OFF` y `KNOCKED_DOWN`. Ejemplo: `mobs/bosses/elemental_dragon.yml`.
+
+## Un jefe por partes
+
+```yaml
+parts:
+  body:
+    model: rpgroll_abyssal_serpent_body
+    follow: CHAIN    # va por donde pasó la cabeza; el orden del archivo es el de la cadena
+    count: 4
+    spacing: 1.5     # bloques hasta la anterior
+    damage: 0.7      # qué parte del golpe le llega al jefe
+    scale: 1.3
+  crystals:
+    model: rpgroll_crystal_golem_crystal
+    follow: FIXED    # clavada al cuerpo, una por punto
+    at: [[0.9, 2.2, 0], [-0.9, 2.2, 0]]   # a su izquierda, arriba y delante, en bloques
+    damage: 0.3
+    health: 60       # se rompe; sin health, no
+    armor: true      # mientras quede una entera, el jefe recibe un 80 % menos
+    respawn: 40s     # desde que cae la última
+```
+
+Doce partes como mucho. Un barrido o una explosión que alcance a varias cuenta una vez. Disparadores: `PART_BROKEN` y `EXPOSED`
+(cayó la última con `armor`). Las partes no se guardan en el mundo: se van con su jefe. Ejemplos: `abyssal_serpent.yml` y
+`crystal_golem.yml` en `mobs/bosses/`.
+
 ## Lanzar un hechizo
 
 Con RPGRoll-Magic 1.1.14 o posterior, una criatura puede lanzar cualquier hechizo de `spells/`:
@@ -363,7 +419,7 @@ queda en `.rpgroll/actualizaciones/`, para que la compares y copies `ai-profile`
 
 Un archivo de `encounters/` dice con qué bloques, ofrenda, bioma y hora se llama a un jefe, y cómo es su arena.
 `encounters/forest_guardian.yml` lleva todas las claves explicadas. Dos altares con los mismos bloques tienen que ir en biomas
-distintos. Los jugadores los ven en `/altares`. `/mobadmin encounter start <id>` empieza la pelea donde estás, sin altar ni
+distintos. El centro puede ser un cofre o un barril: sin la ofrenda en la mano se abre como siempre. Los jugadores los ven en `/altares`. `/mobadmin encounter start <id>` empieza la pelea donde estás, sin altar ni
 ofrenda; `list` y `stop` las enseñan y las cortan. Se apagan todos con `overhaul.bosses: false`.
 
 `/mobadmin overhaul validate` avisa de lo que falte o esté mal escrito.
