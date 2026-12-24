@@ -4,6 +4,7 @@ import com.sack.rpgroll.common.yaml.YamlSaver;
 import com.sack.rpgroll.common.reskin.EntityReskin;
 import com.sack.rpgroll.mobs.attack.AttackParser;
 import com.sack.rpgroll.mobs.flight.FlightDefinition;
+import com.sack.rpgroll.mobs.parts.PartsParser;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -46,6 +47,9 @@ public class MobDefinitionWriter {
             config.set("attacks", AttackParser.toYaml(definition.attacks(), this::actionsToRaw));
         }
         writeFlight(config, definition.flight());
+        if (!definition.parts().isEmpty()) {
+            config.set("parts", PartsParser.toYaml(definition.parts()));
+        }
         writePhases(config, definition.phases());
         writeLoot(config, definition.loot());
         writeBossBar(config, definition.bossBar());

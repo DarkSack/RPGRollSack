@@ -3,6 +3,7 @@ package com.sack.rpgroll.mobs.core;
 import com.sack.rpgroll.common.content.RPGContent;
 import com.sack.rpgroll.mobs.attack.AttackSet;
 import com.sack.rpgroll.mobs.flight.FlightDefinition;
+import com.sack.rpgroll.mobs.parts.PartDefinition;
 
 import java.util.Comparator;
 import java.util.List;
@@ -40,7 +41,8 @@ public record MobDefinition(
         SpawnRules spawnRules,
         Map<String, String> customData,
         AttackSet attacks,
-        FlightDefinition flight) implements RPGContent {
+        FlightDefinition flight,
+        List<PartDefinition> parts) implements RPGContent {
 
     /** Sin ataques con aviso. */
     public MobDefinition(String id, MobCategory category, String displayName, String nameColor, int level,
@@ -54,7 +56,7 @@ public record MobDefinition(
                 AttackSet.EMPTY);
     }
 
-    /** No vuela. */
+    /** Ni vuela ni tiene partes. */
     public MobDefinition(String id, MobCategory category, String displayName, String nameColor, int level,
             String rarityId, List<String> tags, String description, MobModel model, Map<String, Double> stats,
             Map<String, Double> resistances, List<MobWeakness> weaknesses, AIBehaviorDef ai, List<MobSkill> skills,
@@ -63,7 +65,7 @@ public record MobDefinition(
             Map<String, String> customData, AttackSet attacks) {
         this(id, category, displayName, nameColor, level, rarityId, tags, description, model, stats, resistances,
                 weaknesses, ai, skills, triggers, phases, loot, bossBar, dialogues, spawnRules, customData, attacks,
-                null);
+                null, List.of());
     }
 
     public MobDefinition {
@@ -93,6 +95,7 @@ public record MobDefinition(
         spawnRules = spawnRules == null ? SpawnRules.none() : spawnRules;
         customData = customData == null ? Map.of() : Map.copyOf(customData);
         attacks = attacks == null ? AttackSet.EMPTY : attacks;
+        parts = parts == null ? List.of() : List.copyOf(parts);
     }
 
     public List<MobAction> actionsFor(MobTrigger trigger) {
