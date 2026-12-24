@@ -7,6 +7,7 @@ import com.sack.rpgroll.common.resource.ResourceCopier;
 import com.sack.rpgroll.furniture.command.FurnitureAdminCommand;
 import com.sack.rpgroll.furniture.command.FurnitureCommand;
 import com.sack.rpgroll.furniture.core.FurnitureManager;
+import com.sack.rpgroll.furniture.gui.FurnitureMenus;
 import com.sack.rpgroll.furniture.item.FurnitureItems;
 import com.sack.rpgroll.furniture.listener.AmbientTask;
 import com.sack.rpgroll.furniture.listener.FurnitureListener;
@@ -17,6 +18,7 @@ import com.sack.rpgroll.furniture.placed.FurnitureService;
 import com.sack.rpgroll.furniture.seat.SeatService;
 import com.sack.rpgroll.furniture.storage.StorageService;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
+import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
 
 import org.bukkit.plugin.java.JavaPlugin;
@@ -45,12 +47,18 @@ public class FurniturePlugin extends JavaPlugin {
     private FurnitureIndex index;
     private SeatService seats;
     private StorageService storage;
+    private boolean packServed;
 
     @Override
     public void onEnable() {
 
         if (!LicenseGate.verify(this, LicenseIdentity.RESOURCE_ID, LicenseIdentity.PRODUCT_SLUG,
                 LicenseIdentity.VERIFY_TOKEN)) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+
+        if (!LibVersion.atLeast(this, "1.1.16")) {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -62,8 +70,6 @@ public class FurniturePlugin extends JavaPlugin {
         lang = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         settings = FurnitureSettings.from(getConfig());
         lang.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.furniture.gui.FurnitureMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
 
         FurnitureKeys keys = new FurnitureKeys(this);
         manager = new FurnitureManager();
@@ -91,7 +97,8 @@ public class FurniturePlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, new AmbientTask(index, manager, () -> settings.ambientRange()),
                 AmbientTask.PERIOD, AmbientTask.PERIOD);
 
-        registerPack();
+        packServed = registerPack();
+        registerMenus();
 
         FurnitureCommand player = new FurnitureCommand(manager, items, lang);
         BrigadierCommands.register(this, "muebles", "Catálogo de muebles", List.of("furniture", "decoracion"),
@@ -148,8 +155,7 @@ public class FurniturePlugin extends JavaPlugin {
         reloadConfig();
         settings = FurnitureSettings.from(getConfig());
         lang.reload(getConfig().getString("language", "es"));
-        com.sack.rpgroll.gui.MenuSkin.register(com.sack.rpgroll.furniture.gui.FurnitureMenus.MODULE,
-                com.sack.rpgroll.gui.MenuSkin.from(getConfig().getConfigurationSection("menus")));
+        registerMenus();
         loadFurniture();
     }
 
@@ -158,19 +164,25 @@ public class FurniturePlugin extends JavaPlugin {
      * registra en SackResourcePack si está. Sin él, el dueño lo sirve por su cuenta: el mismo
      * contenido está en el zip del producto.
      */
-    private void registerPack() {
+    private boolean registerPack() {
 
         if (!getServer().getPluginManager().isPluginEnabled("SackResourcePack")
                 || !getConfig().getBoolean("resource-pack.register-in-sackresourcepack", true)) {
-            return;
+            return false;
         }
         try {
             if (com.sack.rpgroll.sackresourcepack.api.AssetsAPI.isReady()
                     && com.sack.rpgroll.sackresourcepack.api.AssetsAPI.assets().registerPlugin(this)) {
-                getLogger().info("✔ Modelos de los muebles registrados en SackResourcePack (aplica con /srp publish).");
+                getLogger().info("✔ Modelos y menús registrados en SackResourcePack (aplica con /srp publish).");
+                return true;
             }
         } catch (LinkageError e) {
             getLogger().warning("✘ No se pudo registrar el pack en SackResourcePack: " + e.getMessage());
         }
+        return false;
+    }
+
+    private void registerMenus() {
+        FurnitureMenus.register(getConfig().getString("menus.pack"), packServed);
     }
 }

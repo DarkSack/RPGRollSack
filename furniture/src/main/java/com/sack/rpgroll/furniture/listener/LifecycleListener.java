@@ -1,6 +1,7 @@
 package com.sack.rpgroll.furniture.listener;
 
 import com.sack.rpgroll.furniture.FurnitureKeys;
+import com.sack.rpgroll.furniture.gui.StorageView;
 import com.sack.rpgroll.furniture.placed.FurnitureIndex;
 import com.sack.rpgroll.furniture.placed.PlacedFurniture;
 import com.sack.rpgroll.furniture.seat.SeatService;
@@ -16,6 +17,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDismountEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.event.world.EntitiesUnloadEvent;
@@ -97,6 +99,20 @@ public class LifecycleListener implements Listener {
         if (vehicle != null && seats.isSeat(vehicle)) {
             vehicle.eject();
             vehicle.remove();
+        }
+    }
+
+    /** El fondo va en el título, y cada uno de los que miran un almacén tiene o no el paquete. */
+    @EventHandler(priority = EventPriority.LOW)
+    public void onOpen(InventoryOpenEvent event) {
+        if (!(event.getPlayer() instanceof Player player)) {
+            return;
+        }
+        int rows = event.getInventory().getSize() / 9;
+        if (StorageService.isStorage(event.getInventory())) {
+            event.titleOverride(StorageView.storageTitle(player, event.getView().title(), rows));
+        } else if (StorageService.isTrash(event.getInventory())) {
+            event.titleOverride(StorageView.trashTitle(player, event.getView().title(), rows));
         }
     }
 

@@ -114,6 +114,17 @@ public class FurnitureManager {
             kept.put(def.id(), def);
         }
         this.furniture = Collections.unmodifiableMap(kept);
+
+        // Un icono que no es un ítem (WATER) rompía el catálogo entero.
+        Map<String, Category> checked = new LinkedHashMap<>();
+        for (Category category : categories.values()) {
+            if (!category.icon().isItem()) {
+                warn.accept("⚠ Categoría '" + category.id() + "': " + category.icon() + " no es un ítem, sale con tablas");
+                category = new Category(category.id(), category.name(), Material.OAK_PLANKS);
+            }
+            checked.put(category.id(), category);
+        }
+        this.categories = Collections.unmodifiableMap(checked);
     }
 
     public Optional<FurnitureDefinition> get(String id) {

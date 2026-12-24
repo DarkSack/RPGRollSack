@@ -14,6 +14,14 @@ Ya no es un único plugin: es un **ecosistema de 1 core + 24 addons independient
 
 # 🆕 Novedades recientes
 
+## RPGRoll-Furniture 1.1.14
+
+Necesita RPGRoll-Lib 1.1.16 o posterior: con una más vieja se desactiva y la consola dice qué falta.
+
+- 🎨 **Menús dibujados** — el catálogo, el carpintero, los muebles que guardan y las papeleras traen su fondo y sus botones en el jar. En un almacén abierto por varios, cada uno lo ve según tenga o no el paquete
+- 🔧 **Al actualizar** pon `menus.pack: auto` en `config.yml`, reinicia y ejecuta `/srp publish`
+- 🐛 El catálogo ya funciona sin Vault, no se pierden muebles con el inventario lleno y Mayús+clic en el carpintero no se queja al acabarse el material — lista completa en [`docs/furniture/CHANGELOG.md`](docs/furniture/CHANGELOG.md)
+
 ## SackResourcePack 1.1.12
 
 - 🔧 **Paquete servido desde Caddy o nginx** — la 1.1.11 creaba `build/resourcepack.zip` legible solo para el usuario del servidor, y un servidor web aparte respondía 403. Si usas el servidor HTTP del plugin no te afectaba
@@ -282,7 +290,7 @@ Ver el detalle completo de cada uno (comandos, permisos, formato YAML, ejemplos)
 | RPGRoll-Extras   | `/extrasadmin`                                   | RPGRoll-Lib **1.1.16**  | RPGRoll-TAB, RPGRoll-Seasons, PlaceholderAPI, Vault                     | **$13**         |
 | RPGRoll-Traps    | `/trapadmin`                                     | RPGRoll-Lib **1.1.14**  | Guilds, Items, RPGRoll-Effects, Mobs, PlaceholderAPI                    | **$14**         |
 | RPGRoll-Pass     | `/pase`, `/diario`, `/votar`, `/passadmin`       | RPGRoll-Lib **1.1.16**  | Quests, Mobs, Crates, Items, Votifier, Vault                            | **$12**         |
-| RPGRoll-Furniture | `/muebles`, `/furnitureadmin`                  | RPGRoll-Lib             | SackResourcePack, Vault                                                 | **$14**         |
+| RPGRoll-Furniture | `/muebles`, `/furnitureadmin`                  | RPGRoll-Lib **1.1.16**  | SackResourcePack, Vault                                                 | **$14**         |
 | RPGRoll-Emotes   | `/emotes`, `/emote`, `/emotesadmin`              | RPGRoll-Lib, **BetterModel** | SackResourcePack, RPGRoll-Magic                                    | —               |
 | RPGRoll-Recipes  | `/recetas` (`/jei`)                              | RPGRoll-Lib             | Crafting, Furniture, Items, Extras (solo orden de carga)                | **$8**          |
 | RPGRoll-Machines | `/machines`                                      | RPGRoll-Lib **1.1.16**  | Vault, GriefPrevention, Items, Crates                                   | **$14**         |
