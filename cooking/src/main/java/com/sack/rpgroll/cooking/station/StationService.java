@@ -10,6 +10,7 @@ import com.sack.rpgroll.cooking.plan.CookPlan;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -206,6 +207,12 @@ public final class StationService {
             displays.hide(station);
             gone(station);
         });
+    }
+
+    /** Descargar un mundo entero no avisa chunk por chunk. */
+    public void unload(World world) {
+        repository.loaded().stream().map(s -> s.block().getChunk()).filter(c -> c.getWorld().equals(world)).distinct().toList()
+                .forEach(this::unload);
     }
 
     public void unload(Chunk chunk) {

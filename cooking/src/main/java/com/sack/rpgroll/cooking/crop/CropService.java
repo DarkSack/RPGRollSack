@@ -8,6 +8,7 @@ import org.bukkit.Chunk;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
@@ -415,6 +416,11 @@ public final class CropService {
         } else {
             enqueue(chunk, clock, true);
         }
+    }
+
+    /** Descargar un mundo entero no avisa chunk por chunk. */
+    public void unload(World world) {
+        repository.loaded().stream().filter(c -> c.getWorld().equals(world)).forEach(this::unload);
     }
 
     public void unload(Chunk chunk) {

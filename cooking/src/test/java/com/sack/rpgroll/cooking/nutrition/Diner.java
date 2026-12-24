@@ -64,6 +64,19 @@ public final class Diner {
         double thirst = 10;
         double stamina;
         boolean broken;
+        /** Lo que dice el archivo de Extras; se nota al recargar. */
+        boolean on = true;
+        private boolean seen = true;
+
+        @Override
+        public void refresh() {
+            seen = on;
+        }
+
+        @Override
+        public boolean hasThirst() {
+            return seen;
+        }
 
         @Override
         public double thirst(Player player) {

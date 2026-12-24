@@ -102,6 +102,21 @@ class StationServiceTest {
         verify(world.displays).hide(mill);
     }
 
+    /** Descargar un mundo entero no avisa chunk por chunk. */
+    @Test
+    void worldUnloaded() {
+        Station mill = world.place(StationKind.MILL);
+        world.service.enqueue(world.player(Live.inventory(Live.stack(WHEAT, 2))), mill, recipe("flour"), 1);
+        world.run(40);
+        world.service.unload(org.mockito.Mockito.mock(org.bukkit.World.class));
+        assertEquals(1, world.repository.loaded().size());
+        world.service.unload(world.world);
+        assertTrue(world.repository.loaded().isEmpty());
+        verify(world.displays).hide(mill);
+        world.service.load(world.chunk);
+        assertTrue(world.service.at(mill.block()).orElseThrow().state().running().done() >= 40);
+    }
+
     /** El resultado se enseña al acabar la tanda y al recogerlo, no en cada vuelta. */
     @Test
     void theResultIsShownWhenItChanges() {

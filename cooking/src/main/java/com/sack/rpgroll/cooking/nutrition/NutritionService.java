@@ -55,6 +55,12 @@ public final class NutritionService {
 
     /** La sed y la stamina de otro módulo. */
     public interface Needs {
+        /** Vuelve a mirar qué tiene encendido. */
+        void refresh();
+
+        /** Si lleva la sed; si no, la hidratación es nuestra. */
+        boolean hasThirst();
+
         double thirst(Player player);
 
         void drink(Player player, double amount);
@@ -124,7 +130,7 @@ public final class NutritionService {
     }
 
     private boolean ownHydration() {
-        return needs == null;
+        return needs == null || !needs.hasThirst();
     }
 
     // ---- entrar y salir
@@ -183,6 +189,9 @@ public final class NutritionService {
 
     /** Han cambiado los YAML. */
     public void reload() {
+        if (needs != null) {
+            attempt("sed", needs::refresh);
+        }
         states.forEach((id, state) -> {
             if (state.profile.locked) {
                 return;
@@ -241,7 +250,7 @@ public final class NutritionService {
         int hearts = hearts(state);
         boolean first = state.profile.eat(dish.id(), ownHydration() ? gives : gives.with(Nutrient.HYDRATION, 0));
         FoodEffect effect = content().effect(dish.effect()).orElse(null);
-        if (needs != null && gives.get(Nutrient.HYDRATION) > 0) {
+        if (!ownHydration() && gives.get(Nutrient.HYDRATION) > 0) {
             attempt("sed", () -> needs.drink(player, gives.get(Nutrient.HYDRATION)));
         }
         if (effect != null) {
@@ -249,7 +258,7 @@ public final class NutritionService {
         }
         tell(player, state, dish, effect, first);
         if (hearts(state) > hearts) {
-            lang.send(player, "nutrition.heart", "count", state.profile.tried.size());
+            lang.send(player, "nutrition.heart", "count", tasted(state));
         }
     }
 
@@ -270,7 +279,7 @@ public final class NutritionService {
     private void tell(Player player, State state, CookItem dish, FoodEffect effect, boolean first) {
         String name = dish.name(language.get());
         if (first) {
-            player.sendActionBar(lang.component("nutrition.first", "dish", name, "count", state.profile.tried.size()));
+            player.sendActionBar(lang.component("nutrition.first", "dish", name, "count", tasted(state)));
         } else if (effect != null) {
             player.sendActionBar(effectLine(effect, state.active(dish.kind() == ItemKind.DRINK ? DRINK : FOOD).ticksLeft()));
         }
@@ -391,8 +400,17 @@ public final class NutritionService {
         });
     }
 
+    private boolean exists(String dish) {
+        return content().item(dish).filter(i -> i.kind().edible()).isPresent();
+    }
+
+    /** Cuántos ha probado de los que siguen existiendo, como en la colección. */
+    private long tasted(State state) {
+        return state.profile.tried.stream().filter(this::exists).count();
+    }
+
     private int hearts(State state) {
-        return state.profile.hearts(rules(), dish -> content().item(dish).isPresent());
+        return state.profile.hearts(rules(), this::exists);
     }
 
     /** Pone al día los atributos: solo escribe lo que cambia. */
@@ -428,7 +446,7 @@ public final class NutritionService {
             return null;
         }
         double[] thirst = {state.profile.bars.get(Nutrient.HYDRATION)};
-        if (needs != null) {
+        if (!ownHydration()) {
             attempt("sed", () -> thirst[0] = needs.thirst(player));
         }
         return new View(state.profile, state.level, ownHydration(), thirst[0], hearts(state), state.running[FOOD], state.running[DRINK]);

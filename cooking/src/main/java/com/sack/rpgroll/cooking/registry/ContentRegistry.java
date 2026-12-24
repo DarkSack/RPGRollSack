@@ -17,22 +17,27 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
+import java.io.InputStreamReader;
 import java.io.IOException;
+import java.io.Reader;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -350,20 +355,42 @@ public final class ContentRegistry {
             });
         }
 
-        private Map<String, List<ItemRef>> tags() {
-            Map<String, List<ItemRef>> tags = new HashMap<>();
+        /** Las listas de _tags.yml. Si a uno editado le falta una que se usa, vale la del jar y se avisa. */
+        private Function<String, List<ItemRef>> tags() {
             Path file = folder.resolve("ingredients/_tags.yml");
             YamlConfiguration yaml = Files.exists(file) ? read(file) : null;
-            if (yaml != null) {
-                for (String tag : yaml.getKeys(false)) {
-                    guard(tag, () -> {
-                        List<ItemRef> refs = new ArrayList<>();
-                        for (String text : yaml.getStringList(tag)) {
-                            refs.add(ContentParser.ref(text, "tag"));
-                        }
-                        tags.put(tag, refs);
-                    });
+            Map<String, List<ItemRef>> tags = yaml == null ? Map.of() : tags(yaml);
+            if (yaml == null) {
+                return name -> tags.getOrDefault(name, List.of());
+            }
+            Map<String, List<ItemRef>> ours = tags(bundledTags());
+            Set<String> told = new HashSet<>();
+            return name -> {
+                if (!tags.containsKey(name) && ours.containsKey(name) && told.add(name)) {
+                    problems.add(Problem.warning("ingredients/_tags.yml", "tag_default", name));
                 }
+                return tags.getOrDefault(name, ours.getOrDefault(name, List.of()));
+            };
+        }
+
+        private static YamlConfiguration bundledTags() {
+            try (Reader in = new InputStreamReader(ContentRegistry.class.getResourceAsStream("/ingredients/_tags.yml"), StandardCharsets.UTF_8)) {
+                return YamlConfiguration.loadConfiguration(in);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+
+        private Map<String, List<ItemRef>> tags(YamlConfiguration yaml) {
+            Map<String, List<ItemRef>> tags = new HashMap<>();
+            for (String tag : yaml.getKeys(false)) {
+                guard(tag, () -> {
+                    List<ItemRef> refs = new ArrayList<>();
+                    for (String text : yaml.getStringList(tag)) {
+                        refs.add(ContentParser.ref(text, "tag"));
+                    }
+                    tags.put(tag, refs);
+                });
             }
             return tags;
         }
