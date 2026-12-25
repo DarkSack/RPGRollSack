@@ -24,7 +24,7 @@ public final class Brain {
     private static final long GRACE = 1000;
     private static final double MELEE = 2.5;
     /** Cono en el que alguien está mirando de frente (y su escudo cubre). */
-    private static final double FRONT = 120;
+    static final double FRONT = 120;
     private static final double BLAST = 6;
     private static final long COVER_FOR = 8000;
     /** Antes de que el juego la mande a dar vueltas buscando otro camino. */

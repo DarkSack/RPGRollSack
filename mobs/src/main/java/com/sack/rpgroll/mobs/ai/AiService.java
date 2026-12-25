@@ -152,6 +152,8 @@ public final class AiService implements Listener, Runnable {
     private final Set<UUID> arrived = new HashSet<>();
     private final Set<TNTPrimed> tnt = new HashSet<>();
     private final Map<UUID, Long> noises = new HashMap<>();
+    /** De quién es el turno, por persona atacada. */
+    private final Map<UUID, Squads.Shift> shifts = new HashMap<>();
     private long tick;
     private long passes;
     private long nanos;
@@ -225,6 +227,10 @@ public final class AiService implements Listener, Runnable {
         return entries.size();
     }
 
+    int shifts() {
+        return shifts.size();
+    }
+
     public double averageMillis() {
         return passes == 0 ? 0 : nanos / 1_000_000.0 / passes;
     }
@@ -255,6 +261,7 @@ public final class AiService implements Listener, Runnable {
         entries.clear();
         arrived.clear();
         tnt.clear();
+        shifts.clear();
     }
 
     // ------------------------------------------------------------ Quién piensa
@@ -423,26 +430,38 @@ public final class AiService implements Listener, Runnable {
         entry.goals.hold(false);
     }
 
-    /** Un turno por persona atacada, entre las que se turnan. */
+    /** Un turno por persona atacada, entre las que se turnan; y un lado para cada una de las que buscan a la misma. */
     private void shareTurns() {
 
         Map<UUID, List<Entry>> groups = new HashMap<>();
+        Map<UUID, Integer> searching = new HashMap<>();
         for (Entry entry : entries.values()) {
             entry.mind.turn(Squads.Turn.ALONE);
+            if (entry.mind.mode() == Mode.SEARCH && entry.mind.quarry() != null) {
+                entry.mind.searchTurn(searching.merge(entry.mind.quarry(), 1, Integer::sum) - 1);
+            }
             if (entry.profile.group().attackers() > 0 && entry.mind.target() != null) {
                 groups.computeIfAbsent(entry.mind.target(), id -> new ArrayList<>()).add(entry);
             }
         }
+        // Sin nadie cerca no deciden, y siguen apuntando a quien se desconectó.
+        groups.keySet().removeIf(id -> Bukkit.getPlayer(id) == null);
+        shifts.keySet().retainAll(groups.keySet());
         groups.forEach((id, group) -> {
             Player target = Bukkit.getPlayer(id);
-            if (target == null || group.size() < 2) {
+            if (group.size() < 2) {
                 return;
             }
             Vec at = vec(target.getLocation());
             AiProfile.Group first = group.getFirst().profile.group();
-            var turns = Squads.turns(group.stream().map(entry -> new Squads.Fighter(entry.mob.getUniqueId(),
-                    entry.at.distance(at))).toList(), group.stream().mapToInt(entry -> entry.profile.group().attackers())
-                    .max().orElse(1), first.turnMillis(), clock.getAsLong());
+            double yaw = target.getLocation().getYaw();
+            List<Squads.Fighter> fighters = group.stream().map(entry -> new Squads.Fighter(entry.mob.getUniqueId(),
+                    entry.at.distance(at), at.faces(yaw, entry.at, Brain.FRONT))).toList();
+            int attackers = group.stream().mapToInt(entry -> entry.profile.group().attackers()).max().orElse(1);
+            var turns = first.surround()
+                    ? shifts.computeIfAbsent(id, who -> new Squads.Shift())
+                            .turns(fighters, attackers, first.turnMillis(), clock.getAsLong())
+                    : Squads.turns(fighters, attackers, first.turnMillis(), clock.getAsLong());
             group.forEach(entry -> entry.mind.turn(turns.get(entry.mob.getUniqueId())));
         });
     }
