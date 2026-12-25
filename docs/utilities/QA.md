@@ -893,7 +893,14 @@ Machines, en verde.
 
 - Encontrado y arreglado: el clic derecho sobre una carcasa suelta abría un menú, así que había que agacharse para poner otra encima.
 - La orden `from` comprobada en el juego: la refinería destila (receta del destilador).
-- Sin ver en el cliente: modelos, fantasma, menús y plano. Sin probar en 26.3.
+- Cliente de Sack en 26.3 (2026-12-25, Paper 26.3-262, contenedor `utilities-qa-4e-cliente` con copia del mundo y de la base): PASS.
+  - Las cuatro por delante y por detrás, cada una hacia un lado; de cerca y con la base fuera de la vista no desaparecen.
+  - Horno montado a mano: el fantasma sale con las 26, cada pieza quita la suya, y con la última se monta. Al quitar una vuelven a verse las piezas.
+  - Una carcasa sobre otra va sin agacharse; sobre el controlador se abre su menú, como con un horno del juego.
+  - Menús de las cuatro, estado y plano, incompleto y completo.
+  - En marcha y de noche: las cuatro encendidas, y la refinería pasa el agua destilada al procesador de al lado.
+  - Solo en creativo y con una carcasa o un controlador en la mano, el juego pinta el símbolo rojo de barrera sobre las piezas. El objeto es una
+    barrera, como los cables; en supervivencia no pasa.
 
 ### Trampas nuevas
 
