@@ -53,6 +53,9 @@ public final class Brain {
     private static final double CROWD = 4;
     /** Cuánto abarca un lado hacia cada parte: hay cuatro. */
     private static final double SIDE = 45;
+    /** A cuánto del centro de su lado ya entra a pegar, y cuánto gira de una vez para no pasarle por encima. */
+    private static final double SIDE_REACHED = 20;
+    private static final double SIDE_STEP = 65;
     private static final int[] FAN = {0, 45, -45, 90, -90};
     /** El rastro: a cuántos bloques del último sitio mira y cuánto se desvía del rumbo. */
     private static final int[][] TRAIL = {{6, 0}, {10, 35}, {10, -35}};
@@ -519,12 +522,13 @@ public final class Brain {
             }
         }
         double left = Vec.turn(from, mind.surroundSide);
-        if (Math.abs(left) <= SIDE) {
+        if (Math.abs(left) <= SIDE_REACHED) {
             mind.surroundSide = null;
             return null;
         }
         mind.mode(Mode.SURROUND, time);
-        return Decision.move(target.id(), List.of(target.at().polar(from + Math.copySign(65, left), CROWD)), move.speed());
+        double step = Math.clamp(left, -SIDE_STEP, SIDE_STEP);
+        return Decision.move(target.id(), List.of(target.at().polar(from + step, CROWD)), move.speed());
     }
 
     /** Cuántas le están pegando ya por ese lado. */

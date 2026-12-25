@@ -826,6 +826,10 @@ class BrainTest {
 
         self = goal;
         now += 500;
+        goal = decide("brute").goals().getFirst();
+        assertEquals(0, goal.z() - 8, 0.01, "hasta el centro de ese lado, no hasta el borde");
+        self = goal;
+        now += 500;
         assertEquals(Act.ATTACK, decide("brute").act(), "ya está en su lado: entra");
     }
 
