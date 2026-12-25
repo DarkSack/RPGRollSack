@@ -951,4 +951,6 @@ Rehechos ese mismo día de `7960f33a`: `18fd91111c27…9f827` y `cf2bb96a37a4…
 | Primera instalación (los de desarrollo): Paper 26.1.2 y RPGRoll-Lib 1.1.16, sin nada más | PASS: 67 tipos en orden, una máquina y una mesa trabajan con un bot, y tras reiniciar sigue todo; sin avisos nuestros en la consola |
 | Actualizar el banco de la 4E, en 26.3 | PASS: 5 764 dispositivos, 37 depósitos y 12 591 casillas iguales |
 
-Sin probar: los de venta con una licencia válida. Hace falta crear una clave de prueba en la tienda real, con permiso de Sack.
+**Con licencia (2026-12-25, con permiso de Sack), los jars rehechos, Paper 26.3:** PASS. Sin clave se apagan los dos; con una clave que cubre
+solo estos dos productos arrancan (67 tipos, `/rpgu validate` en orden, 24 dispositivos trabajando). La descarga de comprador entrega los mismos
+sha256, la de otro producto da 403 y, anulada la clave, las dos dan 403. El contenedor necesitó el certificado del antivirus de este PC.

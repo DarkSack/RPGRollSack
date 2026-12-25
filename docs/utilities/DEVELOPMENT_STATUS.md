@@ -19,8 +19,8 @@ aprobada por Sack). 1 142 pruebas unitarias en verde. Con ella están las 41 má
 | Cliente visto | Hecho en 26.3 el 2026-12-25: fantasma, montaje, los cuatro modelos, de noche, menús y plano |
 
 ### Siguiente
-Jars de venta 1.0.0 compilados y probados el 2026-12-25 (`QA.md`, «Jars de venta 1.0.0»). Faltan la prueba con licencia, el precio, las fichas de la
-tienda con capturas y la página de documentación.
+A la venta desde el 2026-12-25 en acceso anticipado: RPGRoll-Utilities 14.99 USD / 299.99 MXN y RPGRoll-Utilities-Machines 4.99 USD / 99.99 MXN,
+con fichas, capturas y la página `docs.sackito.online/utilities`. Sin desplegar en producción. Sigue la fase 5 (Transport).
 
 ## Fusión de los archivos instalados — probada en el banco
 

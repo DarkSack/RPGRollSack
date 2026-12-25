@@ -3,9 +3,11 @@
 Formato: una sección por versión publicada de cada plugin. Cada versión incluye una nota de
 actualización (qué migra, qué hay que tocar en la configuración, si hace falta copia antes de actualizar).
 
-## Sin publicar
+## 1.0.0 (2026-12-25) — RPGRoll-Utilities y RPGRoll-Utilities-Machines
 
-### Actualizar sin perder los cambios (sin publicar)
+Primera versión en la tienda, en acceso anticipado. Reúne todas las fases de abajo.
+
+### Actualizar sin perder los cambios
 
 - Al poner un jar nuevo y reiniciar, los archivos de datos reciben solos lo de esa versión: materiales, recetas, fluidos, energía y todos
   los de `blocks/`. Lo que hayas cambiado o borrado se queda como lo dejaste, y tus comentarios también.
@@ -14,7 +16,7 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 - Una carpeta nueva, `.stock/`, guarda lo que se entregó. No la edites: sirve para saber qué cambiaste tú.
 - Nota de actualización: la primera vez no se sabe qué cambiaste, así que solo se añade lo que falte; puede volver algo que borraste.
 
-### Fase 4E (sin publicar): cuatro máquinas de varios bloques
+### Fase 4E: cuatro máquinas de varios bloques
 
 - Cuatro máquinas nuevas en Machines que se montan con carcasas: horno industrial (T3); refinería, procesador de minerales y
   ensambladora industrial (T4). Hacen de 8 a 32 operaciones a la vez. Sus cifras están en `BALANCE.md`.
@@ -27,7 +29,7 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
   `from`, que hereda las recetas de otras máquinas.
 - Nota de actualización: nada colocado cambia y los seis archivos nuevos se copian solos. No hay tablas nuevas.
 
-### Fase 4D-2 (sin publicar): ocho máquinas que tocan el mundo
+### Fase 4D-2: ocho máquinas que tocan el mundo
 
 - Ocho máquinas nuevas en Machines, con modelo parado y en marcha y menú dibujado: recolector de objetos (T1); minero, colocador,
   usuario mecánico, pescador, recolector de experiencia, alimentador y detector (T2). Sus cifras están en `BALANCE.md`.
@@ -39,7 +41,7 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 - Nota de actualización: nada colocado cambia y los ocho archivos nuevos se copian solos. La base de datos gana una tabla,
   `u_absorbed`, al primer arranque: para volver a una versión anterior hace falta la copia de antes.
 
-### Fase 4D-1 (sin publicar): siete máquinas que trabajan con lo de dentro
+### Fase 4D-1: siete máquinas que trabajan con lo de dentro
 
 - Siete máquinas nuevas en Machines, con modelo parado y en marcha y menú dibujado: reparadora, clasificador y generador de
   bloques (T2); fabricador automático, encantador, desencantador y cervecería (T3). Sus cifras están en `BALANCE.md`.
@@ -54,7 +56,7 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 - Nota de actualización: nada colocado cambia y los siete archivos nuevos se copian solos. `fluids.yml` no hace falta tocarlo:
   si le falta la experiencia, usa la de serie.
 
-### Fase 4C-2 (sin publicar): nueve máquinas y la cadena hasta T5
+### Fase 4C-2: nueve máquinas y la cadena hasta T5
 
 - Nueve máquinas nuevas en Machines, con modelo parado y en marcha y menú dibujado: pulverizadora, descompactadora y cortadora
   (T2); separadora, centrifugadora, enriquecedora, ensambladora y recicladora (T3), y fabricadora molecular (T5). Cada una es un
@@ -68,7 +70,7 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 - Nota de actualización: nada colocado cambia y los nueve archivos nuevos se copian solos. Las recetas nuevas llegan solas
   a los archivos ya instalados.
 
-### Fase 4C-1 (sin publicar): niveles T4 y T5
+### Fase 4C-1: niveles T4 y T5
 
 - Dos niveles más de energía: T4 (10 000 000 RE de búfer, 10 000 RE/t, 16 000 mB/t de fluidos) y T5 (100 000 000 RE,
   50 000 RE/t, 64 000 mB/t). Bloques, materiales, energía y máquinas aceptan los niveles 1 a 5; las recetas de mesa, 1 a 4
@@ -82,7 +84,7 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 - Nota de actualización: nada colocado cambia. Los cinco archivos nuevos se copian solos a `blocks/`, y los materiales y
   niveles nuevos llegan solos a los archivos ya instalados.
 
-### Arreglos (sin publicar)
+### Arreglos
 
 - El menú de un dispositivo de energía se titula solo con su nombre: «Dispositivo: Generador de carbón» no cabía en la
   barra. La clave es nueva (`menu.device.header`) porque un `lang/` ya instalado conserva la vieja, que deja de usarse.
@@ -92,7 +94,7 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
   tinte, y el recetario los tomaba por el mismo ítem.
 - Nota de actualización: nada que migrar ni tocar.
 
-### Dispositivos de la base en YAML (sin publicar)
+### Dispositivos de la base en YAML
 
 Los 15 dispositivos que la base tenía en código pasan a archivos de `plugins/RPGRoll-Utilities/blocks/`, como las máquinas
 desde la 4B-1. Ninguno de los dos plugins está a la venta. Resultados en `QA.md`, «Dispositivos de la base en YAML».
@@ -117,7 +119,7 @@ desde la 4B-1. Ninguno de los dos plugins está a la venta. Resultados en `QA.md
   que se lee antes» (también en `/rpgu recipe validate`). Antes salía como «id no válido o reservado». Los nombres de estos 15 salen de `lang/` y pasan al
   campo `name` de cada archivo, que manda aunque un `lang/` editado aún los traiga.
 
-### Fase 4B-2 (sin publicar): fluidos
+### Fase 4B-2: fluidos
 
 Líquidos virtuales en mB (1 000 = un cubo) para las máquinas, con tanques, bomba y ocho máquinas nuevas. Ninguno de los dos
 plugins está a la venta. Resultados en `QA.md`, «Fase 4B-2».
@@ -156,7 +158,7 @@ plugins está a la venta. Resultados en `QA.md`, «Fase 4B-2».
   `recipes.yml` y `energy.yml` llega solo a los ya instalados. `config.yml` no se toca: a `max-yield-per-raw` le vale el valor de serie.
 - El paquete de recursos cambia: hay que volver a publicarlo (`/srp publish`).
 
-### Fase 4B-1 (sin publicar): bloques en YAML
+### Fase 4B-1: bloques en YAML
 
 Cada máquina de RPGRoll-Utilities-Machines es ahora un archivo de `plugins/RPGRoll-Utilities-Machines/blocks/` que el
 dueño del servidor puede cambiar, copiar o borrar. Ninguno de los dos plugins está a la venta. Resultados en `QA.md`,
@@ -182,7 +184,7 @@ dueño del servidor puede cambiar, copiar o borrar. Ninguno de los dos plugins e
   las mejoras a `recipes.yml`) y luego borra el viejo. Los nombres de `lang/` de Machines pasan al campo `name` de cada
   archivo.
 
-### Fase 4A (sin publicar): primeras cinco máquinas
+### Fase 4A: primeras cinco máquinas
 
 Plugin nuevo, **RPGRoll-Utilities-Machines**, que necesita RPGRoll-Utilities. Ninguno de los dos está a la venta ni en la
 tienda; la venta llega cuando estén las 41 máquinas. Resultados en `QA.md`, «Fase 4A».
@@ -205,7 +207,7 @@ tienda; la venta llega cuando estén las 41 máquinas. Resultados en `QA.md`, «
   al ponerlo otra vez. Mientras no esté, su bloque es una rejilla de cobre normal: si alguien la pica, la máquina queda
   rota y un administrador la recupera con `/rpgu machine recover <id>`.
 
-### Fase 3 (sin publicar): recetas y mesas
+### Fase 3: recetas y mesas
 
 Todo lo de las fases 1–3 se fabrica sin comandos. Probado en el banco (26.1.2 con bots y 26.3 por RCON) y en el
 cliente de Sack (`QA.md`, «Fase 3»). No está a la venta ni en la tienda.
@@ -238,7 +240,7 @@ cliente de Sack (`QA.md`, «Fase 3»). No está a la venta ni en la tienda.
   recetas de compresión de la fase 2 que los jugadores tengan en el libro se pierden de él al entrar, con una línea
   ERROR de vanilla por receta.
 
-### 0.2.0 (sin publicar)
+### 0.2.0
 
 Fase 2: energía (RE) y materiales. No está a la venta ni en la tienda. El jar de desarrollo aún dice 0.1.0 en
 `plugin.yml` y en `build.gradle`; el número se sube al publicar.
@@ -269,7 +271,7 @@ Fase 2: energía (RE) y materiales. No está a la venta ni en la tienda. El jar 
   transferencia de los niveles (también la de los cables) y los generadores se leen al arrancar, así que cambiarlas
   pide reiniciar el servidor. `materials.yml` también pide reinicio.
 
-### 0.1.0 (sin publicar)
+### 0.1.0
 
 Primera versión del núcleo (fase 1). No está a la venta ni en la tienda.
 
