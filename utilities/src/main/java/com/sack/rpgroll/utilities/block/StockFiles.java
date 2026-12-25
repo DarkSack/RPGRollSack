@@ -1,0 +1,104 @@
+package com.sack.rpgroll.utilities.block;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
+import java.util.Optional;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+/**
+ * Los archivos de datos de un plugin al arrancar: copia los que faltan y, cuando el jar trae otros, lleva lo nuevo a los del
+ * servidor con {@link StockMerge}. En {@code .stock/} queda lo último que se entregó de cada uno, para saber qué cambió el
+ * dueño. Un archivo que no se puede fusionar no se toca, y se vuelve a intentar en el siguiente arranque.
+ */
+public final class StockFiles {
+    private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
+    private static final int SHOWN = 200;
+
+    private final Path folder;
+    private final JarResources jar;
+    private final String name;
+    private final Logger log;
+    private final String backup = "backups/archivos-" + LocalDateTime.now().format(STAMP);
+
+    /** @param name el del plugin, para el log */
+    public StockFiles(Path dataFolder, JarResources jar, String name, Logger log) {
+        this.folder = dataFolder;
+        this.jar = jar;
+        this.name = name;
+        this.log = log;
+    }
+
+    /** El archivo {@code path} del jar, en la misma ruta de la carpeta del plugin. Si el jar no lo trae, no hace nada. */
+    public void sync(String path) {
+        sync(path, folder.resolve(path));
+    }
+
+    /** Como {@link #sync(String)}, con el archivo del servidor en otro sitio. */
+    public void sync(String path, Path file) {
+        if (!jar.has(path)) return;
+        try {
+            byte[] next;
+            try (InputStream in = jar.open(path)) {
+                next = in.readAllBytes();
+            }
+            Path stock = folder.resolve(".stock").resolve(path);
+            if (!Files.exists(file)) {
+                write(file, next);
+            } else {
+                byte[] base = Files.exists(stock) ? Files.readAllBytes(stock) : null;
+                if (Arrays.equals(base, next)) return;
+                if (!merge(path, file.toRealPath(), base, next)) return;
+            }
+            write(stock, next); // lo último: un corte antes de esto solo repite una fusión que ya no cambia nada
+        } catch (IOException | RuntimeException e) { // un archivo que falla no puede dejar al servidor sin el plugin
+            log.log(Level.WARNING, name + "/" + path + ": no se pudo poner al día; se queda como está.", e);
+        }
+    }
+
+    private boolean merge(String path, Path file, byte[] base, byte[] next) throws IOException {
+        String mine = Files.readString(file, StandardCharsets.UTF_8);
+        Optional<StockMerge.Result> done = StockMerge.merge(base == null ? null : text(base), mine, text(next));
+        if (done.isEmpty()) {
+            log.warning(name + "/" + path + ": no se le puede añadir lo de esta versión: el archivo no se lee, repite una clave o "
+                    + "está escrito de otra forma. No se ha tocado; se vuelve a intentar en el próximo arranque.");
+            return false;
+        }
+        StockMerge.Result r = done.get();
+        if (r.changed()) {
+            Path copy = folder.resolve(backup).resolve(path);
+            Files.createDirectories(copy.getParent());
+            Files.copy(file, copy, StandardCopyOption.REPLACE_EXISTING);
+            write(file, r.text().getBytes(StandardCharsets.UTF_8));
+            log.info(name + "/" + path + ": " + r.added().size() + " entradas nuevas, " + r.updated().size() + " actualizadas y "
+                    + r.removed().size() + " quitadas; el de antes está en " + backup);
+        }
+        r.kept().forEach((entry, text) -> log.info(name + "/" + path + ": se queda tu '" + entry + "'; la de serie ahora es: "
+                + (text.length() > SHOWN ? text.substring(0, SHOWN) + "…" : text)));
+        return true;
+    }
+
+    private static String text(byte[] utf8) {
+        return new String(utf8, StandardCharsets.UTF_8);
+    }
+
+    /** De una vez: un corte deja el archivo de antes o el nuevo, nunca medio. */
+    private static void write(Path to, byte[] data) throws IOException {
+        Files.createDirectories(to.getParent());
+        Path tmp = to.resolveSibling("." + to.getFileName() + ".tmp");
+        Files.write(tmp, data);
+        try {
+            Files.move(tmp, to, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (AtomicMoveNotSupportedException e) {
+            Files.move(tmp, to, StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+}
