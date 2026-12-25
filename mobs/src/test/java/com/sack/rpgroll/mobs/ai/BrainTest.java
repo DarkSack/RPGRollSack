@@ -681,6 +681,14 @@ class BrainTest {
     }
 
     @Test
+    void s35_whatItHearsLaterMakesTheTrailOld() {
+        losesAna("brute", 0);
+        mind.heard(ANA, new Vec(10, 64, 14), now);
+        assertNear(new Vec(10, 64, 14), arrives("brute", 0, 13.5), 0.1);
+        assertTrue(arrives("brute", 9.5, 14).flat(new Vec(10, 64, 14)) < 5);
+    }
+
+    @Test
     void s35_withoutTheKeyItLooksAround() {
         losesAna("boss", 0);
         assertTrue(arrives("boss", 0, 13.5).flat(new Vec(0, 64, 14)) < 5);
@@ -873,6 +881,14 @@ class BrainTest {
         allies.clear();
         crowd(LUIS);
         assertEquals(Mode.SURROUND, mind(after("brute", 1000)));
+    }
+
+    @Test
+    void s47_eatingOnTheRunIsNotCutOff() {
+        run("pack", -8, 10, 4, 0);
+        players.set(0, player(ANA, 2, 10).eating(true).build());
+        now += 500;
+        assertEquals(Act.ATTACK, decide("pack").act());
     }
 
     @Test

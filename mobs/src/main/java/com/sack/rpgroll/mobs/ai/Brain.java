@@ -215,7 +215,8 @@ public final class Brain {
             mind.searchStep = 0;
             mind.searchUntil = time + 1000;
         } else if (now.self().flat(mind.searchPoint) < 2 || !now.moving() && time > mind.searchUntil) {
-            Vec trail = trail(profile, mind, last.getKey(), center);
+            // Si después lo oyó en otro sitio, el rumbo de antes ya no vale.
+            Vec trail = last.getValue().seen() ? trail(profile, mind, last.getKey(), center) : null;
             mind.searchPoint = trail != null ? trail
                     : center.polar(random.getAsDouble() * 360, 3 + random.getAsDouble() * 4);
             mind.searchUntil = time + 1000;
@@ -420,7 +421,7 @@ public final class Brain {
             return Decision.move(target.id(), List.of(center.polar(angle, move.circle()),
                     center.polar(angle + 40, move.circle())), move.speed());
         }
-        Decision cut = cut(mind, now, target, move, distance, time);
+        Decision cut = open ? null : cut(mind, now, target, move, distance, time);
         if (cut != null) {
             return cut;
         }
