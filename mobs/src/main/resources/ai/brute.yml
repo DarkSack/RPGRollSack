@@ -40,7 +40,7 @@ group:
   attackers: 0      # cuántos atacan a la vez al mismo jugador; 0 = todos
   turn: 3s          # cada cuánto se turnan
   protect: true     # se planta delante de un tirador herido
-  surround: true    # si ya te atacan dos por su lado, entra por otro; con attackers, una de frente y otra por la espalda
+  surround: true    # si ya te atacan dos por su lado, entra por otro
 
 flee:
   health: 0         # huye por debajo de este % de vida; 0 = nunca

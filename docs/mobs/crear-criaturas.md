@@ -410,10 +410,9 @@ No gasta maná ni espera, y si la criatura muere con el hechizo en el aire, se c
   - `senses.track: true`: si te pierde, sigue en la dirección en la que huías. Si te pierden varias, cada una mira hacia un
     lado. Lo que hagas sin que te vea no lo sabe: doblar otra esquina la despista.
   - `move.intercept: 0.8`: si corres de lado, va a donde estarás. De 0 (a donde estás) a 1. Cambiar de dirección la engaña.
-  - `group.surround: true`: si ya te atacan dos por su lado, entra por otro. En un perfil con `attackers`, los turnos se
-    reparten entre las que tienes delante y las que no miras. No cambia cuántas atacan a la vez.
+  - `group.surround: true`: si ya te atacan dos por su lado, entra por otro.
 
-  De fábrica las llevan `brute` y `pack` (las tres), `assassin` y `beast` (sin rodear), `coward` (sin cortar el paso), y
+  De fábrica las llevan `brute` (las tres), `pack`, `assassin` y `beast` (sin rodear), `coward` (sin cortar el paso), y
   `bodyguard`, `archer`, `berserk` y `stalker` (solo el rastro). Los perfiles de jefe, ninguna.
 - `move.dodge: 5s` hace que salte a un lado cuando le apuntan con un arco, y que no repita en 5 segundos.
 - En una mazmorra de RPGRoll-Dungeons, las criaturas de una sala saben dónde está cada vivo del grupo y no hacen caso de nadie

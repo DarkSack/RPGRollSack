@@ -298,7 +298,7 @@ class AiServiceTest {
         AiProfile pack = AiService.adapted(BrainTest.profile("pack"), definition.ai());
         assertTrue(pack.senses().track());
         assertEquals(0.8, pack.move().intercept());
-        assertTrue(pack.group().surround());
+        assertTrue(AiService.adapted(BrainTest.profile("coward"), definition.ai()).group().surround());
     }
 
     /** Se adelantaría a un sitio sin suelo: lo persigue el juego, como siempre. */
@@ -318,29 +318,6 @@ class AiServiceTest {
         assertEquals(Mode.INTERCEPT, service.report(mob).orElseThrow().mode());
         assertFalse(service.steering(mob));
         assertEquals(player, mob.getTarget());
-    }
-
-    @Test
-    void aGoneTargetLeavesNoShift() {
-        definition = mock(MobDefinition.class);
-        when(definition.bossBar()).thenReturn(mock(MobBossBarDef.class));
-        when(definition.ai()).thenReturn(new AIBehaviorDef(List.of("ATTACK_PLAYERS"), 20, 0, 1, List.of(), null, null, 0, "pack"));
-        Zombie second = new FakeMob<>(Zombie.class, EntityType.ZOMBIE, world, Map.of("max_health", 20.0)).entity;
-        awake(second);
-        LivingEntity[] its = {null};
-        when(second.getTarget()).thenAnswer(call -> its[0]);
-        doAnswer(call -> its[0] = call.getArgument(0)).when(second).setTarget(any());
-        bukkit.when(() -> Bukkit.getEntity(any())).thenAnswer(call ->
-                mob.getUniqueId().equals(call.getArgument(0)) ? mob : second);
-        EntityAddToWorldEvent event = mock(EntityAddToWorldEvent.class);
-        when(event.getEntity()).thenReturn(second);
-        service.onAdd(event);
-        arrives();
-        pass(4);
-        assertEquals(1, service.shifts());
-        online.clear();
-        pass(30);
-        assertEquals(0, service.shifts());
     }
 
     @Test

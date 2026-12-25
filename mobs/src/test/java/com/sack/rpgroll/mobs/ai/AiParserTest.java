@@ -94,7 +94,7 @@ class AiParserTest {
         Map<String, Double> cuts = Map.of("brute", 0.4, "pack", 0.8, "assassin", 0.6, "beast", 0.5);
         Set<String> tracks = Set.of("brute", "pack", "assassin", "beast", "coward", "bodyguard", "archer", "berserk",
                 "stalker");
-        Set<String> surrounds = Set.of("brute", "pack", "coward");
+        Set<String> surrounds = Set.of("brute", "coward");
         for (File file : FOLDER.listFiles((folder, name) -> !name.startsWith("_"))) {
             AiProfile profile = new AiParser().parse(YamlConfiguration.loadConfiguration(file));
             assertEquals(tracks.contains(profile.id()), profile.senses().track(), profile.id());

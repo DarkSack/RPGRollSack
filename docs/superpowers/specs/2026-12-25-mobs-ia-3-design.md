@@ -52,17 +52,17 @@ Se busca que huir pida pensar (cambiar de dirección, cortar la vista dos veces)
 
 - **Entrar por el lado libre.** Si ya hay dos o más atacándote (a 4 bloques o menos) por el lado por el que llega, va al
   lado con menos compañeras, de cuatro posibles, y entra desde ahí. Lo intenta durante `patience`; después, recto.
-- **Turnos con intención**, solo donde hay `attackers`. Al cambiar el turno, el primer puesto es para una a la que miras y el
-  segundo para una a la que no. Si hay más puestos, se alternan. Entre iguales, la que más lleva esperando, así que a todas
-  les toca.
-- No cambia cuántas atacan a la vez ni cuánto dura el turno.
+- Entre lados iguales, se reparten por orden de llegada: uno, el otro y la espalda (en el banco, al azar, tres de cuatro
+  elegían el mismo).
+- **Los turnos se quedan como estaban.** El reparto «una de frente y otra por donde no miras» se programó y se quitó el
+  2026-12-25: medido con cinco y con ocho esqueletos del Wither, los golpes por detrás eran los mismos que sin él.
 
 ## Qué perfil lleva qué
 
 | Perfil | `track` | `intercept` | `surround` |
 |---|---|---|---|
 | `brute` | sí | 0.4 | sí |
-| `pack` | sí | 0.8 | sí |
+| `pack` | sí | 0.8 | no: ya rodea por turnos |
 | `assassin` | sí | 0.6 | no: ya entra por la espalda |
 | `beast` | sí | 0.5 | no: ataca sola |
 | `coward` | sí | 0 | sí |
@@ -90,15 +90,13 @@ editó se actualizan solos; los editados no se pisan. Las tres claves se explica
 | 41 | El sitio al que se adelanta es lava, vacío o pared | Va directa |
 | 42 | Llegan seis por el mismo lado | Dos entran y las demás buscan otro lado |
 | 43 | Estás en un pasillo sin otro lado | Entra recto al acabarse `patience` |
-| 44 | Miras a una de la manada | Te entra otra por donde no miras |
-| 45 | Giras a mitad de turno | El turno no cambia hasta que acaba |
 | 46 | Pelea en una sala de Dungeons | Corta y rodea; no busca, porque sabe dónde estás |
 | 47 | Le pega alguien, comes, hay TNT o está malherida | Manda lo de siempre: esto va por detrás |
 
 ## Piezas que se tocan
 
-- `Mind`: rumbo por jugador, puesto en la búsqueda y desde cuándo espera turno. `Brain`: las tres conductas. `Squads`: el
-  reparto. `AiService`: los datos de los turnos y del abanico. `AiProfile` y `AiParser`: las claves, con sus topes y avisos.
+- `Mind`: rumbo por jugador, puesto en la búsqueda y lado por el que entra. `Brain`: las tres conductas. `AiService`: el puesto
+  de cada una en el abanico. `AiProfile` y `AiParser`: las claves, con sus topes y avisos.
 - `/mobadmin ai` dice «cortando el paso» y «buscando un lado» en los idiomas del plugin.
 - `docs/mobs/crear-criaturas.md` y la página de documentación.
 

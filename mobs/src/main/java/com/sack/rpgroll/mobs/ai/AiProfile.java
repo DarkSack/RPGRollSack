@@ -49,7 +49,7 @@ public record AiProfile(String id, Style style, Senses senses, Target target, Mo
 
     /**
      * @param attackers cuántos atacan a la vez al mismo; 0, todos
-     * @param surround  entra por el lado con menos compañeras, y los turnos aprovechan a quién mira
+     * @param surround  entra por el lado con menos compañeras
      */
     public record Group(double alert, int attackers, long turnMillis, boolean protect, boolean surround) {
     }

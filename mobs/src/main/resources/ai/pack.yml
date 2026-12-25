@@ -14,4 +14,3 @@ group:
   alert: 24
   attackers: 2
   turn: 3s
-  surround: true
