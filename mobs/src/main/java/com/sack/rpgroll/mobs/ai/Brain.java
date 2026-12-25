@@ -39,6 +39,8 @@ public final class Brain {
     private static final double ORBIT_STEP = 35;
     private static final double ORBIT_SLACK = 4;
     private static final int[] FAN = {0, 45, -45, 90, -90};
+    /** El rastro: a cuántos bloques del último sitio mira y cuánto se desvía del rumbo. */
+    private static final int[][] TRAIL = {{6, 0}, {10, 35}, {10, -35}};
 
     private Brain() {
     }
@@ -192,13 +194,27 @@ public final class Brain {
         if (mind.searchPoint == null || mind.searchCenter.distance(center) > 1) {
             mind.searchCenter = center;
             mind.searchPoint = center;
+            mind.searchStep = 0;
             mind.searchUntil = time + 1000;
         } else if (now.self().flat(mind.searchPoint) < 2 || !now.moving() && time > mind.searchUntil) {
-            mind.searchPoint = center.polar(random.getAsDouble() * 360, 3 + random.getAsDouble() * 4);
+            Vec trail = trail(profile, mind, last.getKey(), center);
+            mind.searchPoint = trail != null ? trail
+                    : center.polar(random.getAsDouble() * 360, 3 + random.getAsDouble() * 4);
             mind.searchUntil = time + 1000;
         }
         mind.mode(Mode.SEARCH, time);
         return Decision.look(mind.searchPoint, profile.move().speed());
+    }
+
+    /** El siguiente sitio en la dirección en la que huía, o {@code null} si no hay rastro que seguir. */
+    private static Vec trail(AiProfile profile, Mind mind, UUID who, Vec center) {
+        Mind.Heading heading = profile.senses().track() ? mind.heading(who) : null;
+        if (heading == null || mind.searchTurn >= FAN.length || mind.searchStep >= TRAIL.length) {
+            return null;
+        }
+        int[] step = TRAIL[mind.searchStep++];
+        Vec point = center.polar(heading.degrees() + FAN[mind.searchTurn] + step[1], step[0]);
+        return profile.homeRadius() > 0 && point.flat(mind.home) > profile.homeRadius() ? null : point;
     }
 
     private static Decision returning(AiProfile profile, Mind mind, Situation now, long time) {

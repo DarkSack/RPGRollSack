@@ -643,6 +643,94 @@ class BrainTest {
 
     // ------------------------------------------------------------
 
+    // ------------------------------------------------------------ 33-37: seguir el rastro
+
+    @Test
+    void s33_followsTheWayYouWereGoing() {
+        losesAna("brute", 0);
+        assertNear(new Vec(0, 64, 20), arrives("brute", 0, 13.5), 0.1);
+        assertEquals(Mode.SEARCH, mind.mode());
+        assertNear(new Vec(-5.74, 64, 22.19), arrives("brute", 0, 19.5), 0.1);
+        assertNear(new Vec(5.74, 64, 22.19), arrives("brute", -5.5, 22), 0.1);
+        assertTrue(arrives("brute", 5.5, 22).flat(new Vec(0, 64, 14)) < 7.1, "y luego alrededor, como siempre");
+    }
+
+    @Test
+    void s34_whatItDidNotSeeItDoesNotKnow() {
+        losesAna("brute", 0);
+        players.set(0, player(ANA, -20, 14).visible(false).build());
+        assertNear(new Vec(0, 64, 20), arrives("brute", 0, 13.5), 0.1);
+    }
+
+    @Test
+    void s33_theNextOneIfItCannotGetThere() {
+        losesAna("brute", 0);
+        arrives("brute", 0, 13.5);
+        moving = false;
+        now += 1100;
+        assertNear(new Vec(-5.74, 64, 22.19), decide("brute").goals().getFirst(), 0.1);
+    }
+
+    @Test
+    void s35_standingStillIsLookedForAround() {
+        fightWithAna(14, "brute");
+        players.set(0, player(ANA, 20, 14).visible(false).build());
+        now += 1500;
+        decide("brute");
+        assertTrue(arrives("brute", 0, 13.5).flat(new Vec(0, 64, 14)) < 5);
+    }
+
+    @Test
+    void s35_withoutTheKeyItLooksAround() {
+        losesAna("boss", 0);
+        assertTrue(arrives("boss", 0, 13.5).flat(new Vec(0, 64, 14)) < 5);
+    }
+
+    @Test
+    void s36_theyFanOut() {
+        losesAna("brute", 1);
+        assertNear(new Vec(-4.24, 64, 18.24), arrives("brute", 0, 13.5), 0.1);
+        mind = new Mind(new Vec(0, 64, 0));
+        self = new Vec(0, 64, 0);
+        losesAna("brute", 5);
+        assertTrue(arrives("brute", 0, 13.5).flat(new Vec(0, 64, 14)) < 5, "de la sexta en adelante, alrededor");
+    }
+
+    @Test
+    void s37_theTrailDoesNotLeaveItsArea() {
+        losesAna("guard", 0);
+        assertNear(new Vec(0, 64, 20), arrives("guard", 0, 13.5), 0.1);
+        assertTrue(arrives("guard", 0, 19.5).flat(new Vec(0, 64, 0)) <= 20);
+    }
+
+    /** Ana huye recto hacia el sur y desaparece en (0, 14). */
+    private void losesAna(String profile, int place) {
+        run(profile, 0, 6, 0, 4);
+        mind.searchTurn(place);
+        players.set(0, player(ANA, 10, 14).visible(false).build());
+        now += 1500;
+        assertNear(new Vec(0, 64, 14), decide(profile).goals().getFirst(), 0.1);
+    }
+
+    /** Llega a ese sitio: a dónde va después. */
+    private Vec arrives(String profile, double x, double z) {
+        self = new Vec(x, 64, z);
+        now += 500;
+        return decide(profile).goals().getFirst();
+    }
+
+    /** Ana corre a esa velocidad (bloques por segundo) durante cinco decisiones: acaba en (x + 2vx, z + 2vz). */
+    private Decision run(String profile, double x, double z, double vx, double vz) {
+        Decision decision = null;
+        for (int i = 0; i < 5; i++) {
+            now += 500;
+            players.clear();
+            players.add(player(ANA, x + vx * i / 2, z + vz * i / 2).build());
+            decision = decide(profile);
+        }
+        return decision;
+    }
+
     private void fightWithAna(double z, String profile) {
         players.add(player(ANA, 0, z).build());
         decide(profile);

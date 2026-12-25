@@ -71,6 +71,10 @@ public final class Mind {
     Vec searchCenter;
     Vec searchPoint;
     long searchUntil;
+    /** Cuántos sitios ha mirado ya siguiendo el rastro. */
+    int searchStep;
+    /** Cuántas buscan al mismo antes que ella: cada una mira hacia un lado. */
+    int searchTurn;
 
     public Mind(Vec home) {
         this.home = home;
@@ -124,6 +128,10 @@ public final class Mind {
     /** Acertó un golpe. */
     public void landed(long now) {
         landedAt = now;
+    }
+
+    void searchTurn(int place) {
+        searchTurn = place;
     }
 
     public void turn(Squads.Turn turn) {
