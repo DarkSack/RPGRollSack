@@ -61,8 +61,8 @@ public final class BlockFolder {
                 continue;
             }
             if (!copied.add(id)) continue;
-            stock.sync(path, root.resolve(rel));
-            done.add(id);
+            if (stock.sync(path, root.resolve(rel))) done.add(id);
+            else copied.remove(id); // no llegó: que no cuente como uno que borró el dueño
         }
         StringBuilder out = new StringBuilder(HEADER);
         new TreeSet<>(copied).forEach(id -> out.append(id).append('\n'));

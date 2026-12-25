@@ -100,6 +100,15 @@ class BlockFolderTest {
         assertFalse(Files.exists(folder().toPath().resolve("crusher.yml")));
     }
 
+    @Test void aBlockThatCouldNotBeCopiedIsTriedAgain() throws IOException {
+        write("sub", "un archivo donde va la carpeta");
+        assertEquals(List.of(), sync(jar(Map.of("blocks/sub/crusher.yml", V1))));
+        assertEquals(Set.of(), copied());
+        Files.delete(folder().toPath().resolve("sub"));
+        assertEquals(List.of("crusher"), sync(jar(Map.of("blocks/sub/crusher.yml", V1))));
+        assertEquals(V1, read("sub/crusher.yml"));
+    }
+
     @Test void freshCopyLeavesItsStock() throws IOException {
         sync(jar(Map.of("blocks/sub/crusher.yml", V1)));
         assertEquals(V1, Files.readString(dir.resolve(".stock/blocks/sub/crusher.yml")));

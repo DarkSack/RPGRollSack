@@ -56,11 +56,11 @@ final class StockMerge {
     private StockMerge() {}
 
     /**
-     * @param base lo último que se entregó, o null si no se sabe: entonces solo se añade
+     * @param base lo último que se entregó, o null si no se sabe: entonces solo se añade; uno que no se lee cuenta igual
      * @return vacío si {@code mine} no se lee, repite una clave o el resultado no sale como debe: mejor no tocarlo
      */
     static Optional<Result> merge(String base, String mine, String next) {
-        String b = base == null ? null : unix(base), m = unix(mine), n = unix(next);
+        String b = base == null || !readable(unix(base)) ? null : unix(base), m = unix(mine), n = unix(next);
         try {
             MappingNode br = b == null ? null : root(b), mr = root(m), nr = root(n);
             Set<String> groups = new HashSet<>(GROUPS); // si en uno de los tres no es un mapa por líneas, se compara entero
@@ -235,6 +235,15 @@ final class StockMerge {
         if (n == null || n.getTag().equals(Tag.NULL)) return null;
         if (n instanceof MappingNode m && m.getFlowStyle() != DumperOptions.FlowStyle.FLOW) return m;
         throw new IllegalArgumentException("no es un mapa por líneas");
+    }
+
+    private static boolean readable(String text) {
+        try {
+            doc(text, root(text), GROUPS);
+            return true;
+        } catch (YAMLException | IllegalArgumentException e) {
+            return false;
+        }
     }
 
     /** Las claves de primer nivel que no son un mapa por líneas ni están vacías. */

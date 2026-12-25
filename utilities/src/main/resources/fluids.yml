@@ -1,4 +1,5 @@
 # Fluidos de RPGRoll Utilities.
+# Al actualizar el plugin, este archivo recibe solo lo nuevo; lo que cambies o borres se queda como lo dejes.
 #
 # Cada fluido tiene:
 #   name:   su nombre en cada idioma (es, en, pt_BR).

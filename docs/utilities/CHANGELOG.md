@@ -5,6 +5,16 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 
 ## Sin publicar
 
+### Actualizar sin perder los cambios (sin publicar)
+
+- Al poner un jar nuevo y reiniciar, los archivos de datos reciben solos lo de esa versión: materiales, recetas, fluidos, energía y todos
+  los de `blocks/`. Lo que hayas cambiado o borrado se queda como lo dejaste, y tus comentarios también.
+- Si una entrada que cambiaste también cambió de serie, se queda la tuya y el log enseña la nueva.
+- Antes de cambiar un archivo se guarda el tuyo en `backups/archivos-<fecha>/`. Uno con un error de YAML no se toca, y el log lo dice.
+- Una carpeta nueva, `.stock/`, guarda lo que se entregó. No la edites: sirve para saber qué cambiaste tú.
+- Nota de actualización: la primera vez no se sabe qué cambiaste, así que solo se añade lo que falte; puede volver algo que borraste. Desde
+  ahí ya no hace falta renovar archivos a mano, como decían las notas de abajo.
+
 ### Fase 4E (sin publicar): cuatro máquinas de varios bloques
 
 - Cuatro máquinas nuevas en Machines que se montan con carcasas: horno industrial (T3); refinería, procesador de minerales y

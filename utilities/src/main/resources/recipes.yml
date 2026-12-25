@@ -1,5 +1,6 @@
 # Recetas de las mesas de RPGRoll-Utilities. Cada una se hace en la mesa de su nivel (tier 1 a 4) y en las superiores.
 # No hay mesa T5: lo de nivel 5 lo hacen las máquinas.
+# Al actualizar el plugin, este archivo recibe solo lo nuevo; lo que cambies o borres se queda como lo dejes.
 # Las recetas de los bloques (dispositivos, máquinas, tanques y bomba) están en el craft de su archivo de blocks/.
 # La clave es el id de la receta y, si no hay "output", también el de lo que fabrica.
 #

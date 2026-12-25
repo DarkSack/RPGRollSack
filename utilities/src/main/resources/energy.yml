@@ -1,4 +1,5 @@
 # Energía de RPGRoll-Utilities (RE). Un valor inválido se anota en el log y se usa el de por defecto.
+# Al actualizar el plugin, este archivo recibe solo lo nuevo; lo que cambies o borres se queda como lo dejes.
 
 # Red de cables: reparte cada interval-ticks, con lo de todos los ticks transcurridos de una vez.
 network:

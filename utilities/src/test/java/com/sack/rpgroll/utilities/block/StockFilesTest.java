@@ -168,6 +168,15 @@ class StockFilesTest {
         assertEquals("ticks: 2\n", read(".stock/blocks/a.yml"));
     }
 
+    @Test void aDamagedStockCountsAsNone() throws IOException {
+        start(V1);
+        write("recipes.yml", MINE);
+        write(".stock/recipes.yml", "\0".repeat(60)); // lo que deja un corte de luz
+        start(V2);
+        assertEquals(MINE + "  coil: {tier: 1}\n", read("recipes.yml"));
+        assertEquals(V2, read(".stock/recipes.yml"));
+    }
+
     @Test void aDiskErrorDoesNotStopTheStart() throws IOException {
         Files.createDirectories(dir.resolve("recipes.yml")); // una carpeta donde va el archivo
         start(V1);

@@ -2,11 +2,14 @@ package com.sack.rpgroll.utilities.block;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
@@ -38,14 +41,18 @@ public final class StockFiles {
         this.log = log;
     }
 
-    /** El archivo {@code path} del jar, en la misma ruta de la carpeta del plugin. Si el jar no lo trae, no hace nada. */
-    public void sync(String path) {
-        sync(path, folder.resolve(path));
+    /**
+     * El archivo {@code path} del jar, en la misma ruta de la carpeta del plugin. Si el jar no lo trae, no hace nada.
+     *
+     * @return false si algo falló y queda para el próximo arranque
+     */
+    public boolean sync(String path) {
+        return sync(path, folder.resolve(path));
     }
 
     /** Como {@link #sync(String)}, con el archivo del servidor en otro sitio. */
-    public void sync(String path, Path file) {
-        if (!jar.has(path)) return;
+    public boolean sync(String path, Path file) {
+        if (!jar.has(path)) return true;
         try {
             byte[] next;
             try (InputStream in = jar.open(path)) {
@@ -56,12 +63,14 @@ public final class StockFiles {
                 write(file, next);
             } else {
                 byte[] base = Files.exists(stock) ? Files.readAllBytes(stock) : null;
-                if (Arrays.equals(base, next)) return;
-                if (!merge(path, file.toRealPath(), base, next)) return;
+                if (Arrays.equals(base, next)) return true;
+                if (!merge(path, file.toRealPath(), base, next)) return false;
             }
             write(stock, next); // lo último: un corte antes de esto solo repite una fusión que ya no cambia nada
+            return true;
         } catch (IOException | RuntimeException e) { // un archivo que falla no puede dejar al servidor sin el plugin
             log.log(Level.WARNING, name + "/" + path + ": no se pudo poner al día; se queda como está.", e);
+            return false;
         }
     }
 
@@ -76,8 +85,7 @@ public final class StockFiles {
         StockMerge.Result r = done.get();
         if (r.changed()) {
             Path copy = folder.resolve(BACKUP).resolve(path);
-            Files.createDirectories(copy.getParent());
-            Files.copy(file, copy, StandardCopyOption.REPLACE_EXISTING);
+            write(copy, Files.readAllBytes(file));
             write(file, r.text().getBytes(StandardCharsets.UTF_8));
             boolean text = r.added().isEmpty() && r.updated().isEmpty() && r.removed().isEmpty();
             log.info(name + "/" + path + ": puesto al día (" + (text ? "solo los comentarios" : "nuevas: " + r.added().size()
@@ -92,11 +100,15 @@ public final class StockFiles {
         return new String(utf8, StandardCharsets.UTF_8);
     }
 
-    /** De una vez: un corte deja el archivo de antes o el nuevo, nunca medio. */
+    /** De una vez y ya en el disco: un corte de luz deja el archivo de antes o el nuevo, nunca medio ni a ceros. */
     private static void write(Path to, byte[] data) throws IOException {
         Files.createDirectories(to.getParent());
         Path tmp = to.resolveSibling("." + to.getFileName() + ".tmp");
-        Files.write(tmp, data);
+        try (FileChannel out = FileChannel.open(tmp, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
+            ByteBuffer left = ByteBuffer.wrap(data);
+            while (left.hasRemaining()) out.write(left);
+            out.force(true);
+        }
         try {
             Files.move(tmp, to, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
         } catch (AtomicMoveNotSupportedException e) {
