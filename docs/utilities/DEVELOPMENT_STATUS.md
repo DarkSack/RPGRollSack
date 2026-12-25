@@ -19,7 +19,7 @@ unitarias en verde. Con ella la 4D queda completa: 37 de las 41 máquinas. Detal
 
 ### Siguiente
 La 4E: cuatro multibloques (horno industrial, refinería, procesador masivo y ensambladora avanzada). Diseño aprobado por Sack
-(`docs/superpowers/specs/2026-12-25-utilities-fase4e-multibloques-design.md`) y plan escrito, sin aprobar
+(`docs/superpowers/specs/2026-12-25-utilities-fase4e-multibloques-design.md`) y plan aprobado, en marcha
 (`docs/superpowers/plans/2026-12-25-utilities-fase4e-multibloques.md`).
 
 ## Fase 4D-1 · Siete máquinas que trabajan con lo de dentro — probada en el banco y en el cliente

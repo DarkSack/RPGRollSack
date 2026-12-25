@@ -13,7 +13,7 @@ controlador. No hay tablas nuevas ni tarea por dispositivo.
 
 **Tecnología:** Java, Paper API 26.1.1+, JUnit 5 con `FakeStacks`, Gradle. Sin servidor en las pruebas unitarias.
 
-**Spec:** `docs/superpowers/specs/2026-12-25-utilities-fase4e-multibloques-design.md`, aprobado por Sack el 2026-12-25. Base: ecc7db24.
+**Spec:** `docs/superpowers/specs/2026-12-25-utilities-fase4e-multibloques-design.md`, aprobado por Sack el 2026-12-25, como este plan. Base: ecc7db24.
 
 ## Reglas
 
