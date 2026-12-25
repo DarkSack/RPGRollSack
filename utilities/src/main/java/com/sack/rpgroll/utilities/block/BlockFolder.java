@@ -4,15 +4,16 @@ import com.sack.rpgroll.utilities.recipe.RecipesConfig.Problem;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
@@ -20,7 +21,8 @@ import java.util.stream.Stream;
 
 /**
  * La carpeta {@code blocks/} de un plugin: un archivo por bloque, con subcarpetas. Los del jar se copian una sola vez: la
- * lista {@code .copied} guarda los ids ya entregados, para que una actualización no devuelva un bloque que el dueño borró.
+ * lista {@code .copied} guarda los ids ya entregados, para que una actualización no devuelva un bloque que el dueño borró. Los
+ * que siguen en la carpeta reciben lo nuevo con {@link StockFiles}.
  */
 public final class BlockFolder {
     static final String COPIED = ".copied";
@@ -40,35 +42,34 @@ public final class BlockFolder {
     private BlockFolder() {}
 
     /**
-     * Copia los bloques del jar que nunca se entregaron y no existen ya en la carpeta. Los que ya existían también quedan
-     * en {@code .copied}. Devuelve los ids copiados.
+     * Copia los bloques del jar que nunca se entregaron y no existen ya en la carpeta, y pone al día los que existen, estén en
+     * la subcarpeta que estén; estos también quedan en {@code .copied}. Devuelve los ids copiados.
      */
-    public static List<String> syncDefaults(File folder, JarResources jar) throws IOException {
+    public static List<String> syncDefaults(File folder, JarResources jar, StockFiles stock) throws IOException {
         Path root = folder.toPath();
         Files.createDirectories(root);
         Set<String> copied = readCopied(root.resolve(COPIED));
-        Set<String> present = new HashSet<>();
-        scan(folder).files().forEach(f -> present.add(f.id()));
+        Map<String, Path> present = new HashMap<>();
+        scan(folder).files().forEach(f -> present.put(f.id(), f.file().toPath()));
         List<String> done = new ArrayList<>();
         for (String path : jar.list(JAR_DIR)) {
             String rel = path.substring(JAR_DIR.length());
             String id = id(rel);
             if (id == null || !ID.matcher(id).matches()) continue;
-            if (present.contains(id)) {
+            if (present.containsKey(id)) {
                 copied.add(id);
+                stock.sync(path, present.get(id));
                 continue;
             }
             if (!copied.add(id)) continue;
-            Path to = root.resolve(rel);
-            Files.createDirectories(to.getParent());
-            try (InputStream in = jar.open(path)) {
-                Files.copy(in, to, StandardCopyOption.REPLACE_EXISTING);
-            }
-            done.add(id);
+            if (stock.sync(path, root.resolve(rel))) done.add(id);
+            else copied.remove(id); // no llegó: que no cuente como uno que borró el dueño
         }
         StringBuilder out = new StringBuilder(HEADER);
         new TreeSet<>(copied).forEach(id -> out.append(id).append('\n'));
-        Files.writeString(root.resolve(COPIED), out, StandardCharsets.UTF_8);
+        Path list = root.resolve(COPIED);
+        byte[] text = out.toString().getBytes(StandardCharsets.UTF_8);
+        if (!Files.exists(list) || !Arrays.equals(Files.readAllBytes(list), text)) StockFiles.write(list, text);
         return done;
     }
 

@@ -909,3 +909,43 @@ Machines, en verde.
 - Vaciar una máquina que trabaja deja una tanda dentro: `tick freeze` antes.
 - Rellenarla con el tiempo parado conserva la tanda a medias, ya pagada: dejarla vacía unos ticks antes de contar energía.
 - `/clone` de barreras por RCON responde «No blocks were cloned» aunque sí las copia.
+
+## Fusión de los archivos instalados (2026-12-25)
+
+Unitarias: 1 161 en la base y 40 en Machines, en verde. `StockMergeTest` incluye 1 500 fusiones al azar sobre los archivos de serie, con
+versiones viejas y cambios de dueño inventados, comparadas con otro lector de YAML.
+
+Banco: `E:\Dev\scratchpad\utilities-qa-fusion-20261225` (contenedor `utilities-qa-fusion`, Paper 26.1.2, copia del mundo y de la base de
+la 4E) y su gemelo `utilities-qa-fusion-b` para los cortes. Pasos en `scripts/qafus.js`; `difs.py` compara lo instalado con lo de serie.
+
+| Paso | Resultado |
+|---|---|
+| `sinstock`: arrancar sobre lo ya instalado, sin copia de serie | PASS: solo añade lo que falta y avisa de lo distinto; 5 762 dispositivos, 37 depósitos y 12 590 casillas iguales; el segundo arranque no toca nada |
+| `desde4b2`: archivos de la 4B-2 y siete bloques de los primeros, con siete cambios del dueño | PASS: los siete siguen (receta cambiada, receta borrada, receta y material propios, `enabled`, `ticks` y un bloque en una subcarpeta) y todo lo demás queda como el de serie; una entrada que cambió en los dos sitios se queda y se avisa. Los 69 tipos encendidos, sin problemas; la compactadora vieja hace el material denso y la mesa vieja la mejora de velocidad |
+| `roto`: `recipes.yml` con un error de YAML | PASS: el servidor arranca y avisa, no lo toca ni lo da por entregado, y al arreglarlo lo fusiona |
+| `cortes`: cinco `docker kill` a mitad de la fusión (quedaban por entregar 8, 7, 7, 4 y 2 copias de serie de las 72) | PASS: todos los archivos se leen siempre, y el arranque siguiente termina con el mismo resultado |
+| Un arranque en Paper 26.3-262 con los archivos viejos | PASS: fusiona y «Todo en orden (69 tipos)» |
+| Tiempo que añade al arranque, medido aparte | Unos 80 ms sin cambios; menos de 1 s el día que cambian todos los archivos |
+
+- Encontrado y arreglado: una copia de serie dañada por un corte de luz impedía la fusión para siempre; un bloque que no se podía copiar
+  contaba como borrado por el dueño; lo escrito no se forzaba al disco (el PC se reinició solo a mitad de la prueba y dejó archivos a ceros).
+- `blocks/.copied` solo se escribe cuando cambia, y de una vez: antes se reescribía en cada arranque y un corte podía devolver los bloques borrados.
+
+### Trampas nuevas
+
+- Con dos bancos a la vez el arranque tarda más: esperar por tiempo, no por número de vueltas, o el corte cae antes de la fusión.
+
+## Jars de venta 1.0.0 (2026-12-25)
+
+Compilados de `0ba002c3` en una copia limpia, sin `-Prpgroll.dev` (`DEV_BUILD` a `false`, slugs `utilities` y `utilities-machines`). sha256:
+`345053eb517e…7be0cc` (RPGRoll-Utilities) y `e3ce37573450…2e8f4` (RPGRoll-Utilities-Machines). Están en
+`E:\Dev\scratchpad\utilities-venta\venta`. Frente a los de desarrollo del mismo commit solo cambian `LicenseBuild` y `LicenseGate`. 1 162 pruebas en la
+base y 40 en Machines.
+
+| Qué | Resultado |
+|---|---|
+| Los de venta sin clave, Paper 26.3, con `-Drpgroll.devmode=true` puesto | PASS: no se activan, dicen por qué y en qué archivo va la clave; el servidor sigue y no quedan órdenes suyas |
+| Primera instalación (los de desarrollo): Paper 26.1.2 y RPGRoll-Lib 1.1.16, sin nada más | PASS: 67 tipos en orden, una máquina y una mesa trabajan con un bot, y tras reiniciar sigue todo; sin avisos nuestros en la consola |
+| Actualizar el banco de la 4E, en 26.3 | PASS: 5 764 dispositivos, 37 depósitos y 12 591 casillas iguales |
+
+Sin probar: los de venta con una licencia válida. Hace falta crear una clave de prueba en la tienda real, con permiso de Sack.

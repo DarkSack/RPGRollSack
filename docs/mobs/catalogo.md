@@ -141,7 +141,7 @@ Uno por archivo de `encounters/`. Los bloques del altar y las demás condiciones
 | `void_devourer` | Devorador del vacío | Tierras altas y medias del End | 2 `SHULKER_SHELL` | 1050 | `rift`, `drag`, `maw`, `ray`, `swap`, `double_rift` | `void_rift` |
 | `ancient_mimic` | Mímico ancestral | Junglas; el centro del altar es un cofre | 2 `GOLDEN_APPLE` | 1250 | `bite`, `tongue`, `swallow`, `coins`, `leap` | — |
 | `abyssal_serpent` | Serpiente abisal | Costas pedregosas | 1 `HEART_OF_THE_SEA` | 950 | `bite`, `tail_sweep`, `emerge`, `venom`, `tide` | — |
-| `celestial_guardian` | Guardián celestial (vuela) | Cerezos, de día | 8 `GLOWSTONE_DUST` | 850 | `light_lance`, `judgement`, `pillars`, `wingbeat`, `stoop`, `ascend`, `last_judgement` | — |
+| `celestial_guardian` | Guardián celestial (vuela) | Cerezos, de día | 8 `GLOWSTONE_DUST` | 600 | `light_lance`, `judgement`, `pillars`, `wingbeat`, `stoop`, `ascend`, `last_judgement` | — |
 | `crystal_golem` | Gólem cristalino | Cuevas de espeleotemas | 8 `AMETHYST_SHARD` | 900 | `smash`, `shards`, `spikes`, `resonance` | — |
 | `corrupted_beast` | Bestia corrupta | Bosque carmesí | 4 `GHAST_TEAR` | 1050 | `claw`, `charge`, `roar`, `pustules`, `frenzy` | — |
 | `elemental_dragon` | Dragón elemental (vuela) | Tierras baldías | 4 `DRAGON_BREATH` | 600 | `breath`, `fireballs`, `tail_lash`, `stoop`, `blizzard`, `icicles`, `lightning`, `discharge` | — |

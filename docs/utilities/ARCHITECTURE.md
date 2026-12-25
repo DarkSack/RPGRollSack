@@ -205,6 +205,13 @@ Paquete `…utilities.block` de la base. Un plugin llama a `UtilitiesApi.registe
 - **Carpeta:** `plugins/<Plugin>/blocks/`, un archivo por bloque, en subcarpetas si se quiere; el id es el nombre del
   archivo y no puede repetirse. Al arrancar se copian los de serie del jar (`BlockFolder.syncDefaults`) salvo los que ya
   están en `blocks/.copied`: así uno borrado no vuelve con las actualizaciones. Quitar su línea y reiniciar lo devuelve.
+- **Lo nuevo de cada versión** (`StockFiles` y `StockMerge`): al arrancar, `energy.yml`, `fluids.yml`, `materials.yml`, `recipes.yml`, los
+  de `blocks/` y el archivo que una expansión pase a `registerRecipes` reciben lo que cambió en el jar. `.stock/` guarda lo último que se
+  entregó; con eso, lo instalado y lo del jar se decide entrada por entrada: lo que el dueño no tocó se actualiza, lo que cambió se queda
+  (y el log enseña la de serie si también cambió), lo que borró no vuelve y lo nuevo se añade. Una entrada (una receta, un material, los
+  `ticks` de una máquina) va entera, nunca a medias. Solo se cambian sus líneas: comentarios y orden se quedan. El archivo de antes va a
+  `backups/archivos-<fecha>/`. Uno que no se lee no se toca, se avisa y se reintenta. `config.yml`, `storage.yml`, `performance.yml`,
+  `security.yml` y `command-words.yml` no entran: lo que les falte vale su valor por defecto. `lang/` toma del jar lo que falta.
 - **Lectura:** `BlockFile.parse` da un `BlockDef` o el primer motivo (id, type, tier, slots, name, model, menu, craft,
   enabled). Un archivo malo se omite entero y los demás cargan. Tipos: `machine` y, desde la 4B-2, `tank` y `pump`; la base
   tiene también su carpeta `blocks/`, con los tres tanques y la bomba.

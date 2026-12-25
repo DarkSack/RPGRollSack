@@ -27,7 +27,7 @@ flight:
   stunned: 4s
 
 stats:
-  health: 850
+  health: 600
   damage: 9
   armor: 8
   speed: 30

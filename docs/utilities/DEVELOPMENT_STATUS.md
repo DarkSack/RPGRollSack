@@ -19,8 +19,14 @@ aprobada por Sack). 1 142 pruebas unitarias en verde. Con ella están las 41 má
 | Cliente visto | Hecho en 26.3 el 2026-12-25: fantasma, montaje, los cuatro modelos, de noche, menús y plano |
 
 ### Siguiente
-Antes de la primera venta: fusión de los archivos instalados (`materials.yml`, `recipes.yml` y `blocks/`), jar
-de venta y tienda.
+Jars de venta 1.0.0 compilados y probados el 2026-12-25 (`QA.md`, «Jars de venta 1.0.0»). Faltan la prueba con licencia, el precio, las fichas de la
+tienda con capturas y la página de documentación.
+
+## Fusión de los archivos instalados — probada en el banco
+
+Plan `docs/superpowers/plans/2026-12-25-utilities-fusion-archivos.md` (spec del mismo día, aprobada por Sack). Al actualizar, los archivos
+de datos reciben lo nuevo entrada por entrada sin tocar lo que cambió el dueño. 1 161 pruebas en la base y 40 en Machines. Detalle en
+`QA.md`, «Fusión de los archivos instalados». Sin nada que ver en el cliente.
 
 ## Fase 4D-2 · Ocho máquinas que tocan el mundo — probada en el banco y en el cliente
 
@@ -68,7 +74,7 @@ unitarias en verde. Con ella la 4C queda completa: 22 de las 41 máquinas. Detal
 | Cliente visto | Hecho: 26.3, los nueve modelos (parados y en marcha) y los nueve menús |
 
 ### Pendientes
-- `rpgutilities.tier.4` y la fusión de archivos instalados, igual que en la 4C-1 (abajo).
+- `rpgutilities.tier.4`, igual que en la 4C-1 (abajo).
 
 ## Fase 4C-1 · Niveles T4 y T5 — probada en el banco y en el cliente
 
@@ -90,9 +96,6 @@ por Sack el 2026-12-12. Detalle en `QA.md`, «Fase 4C-1».
 ### Pendientes
 - `rpgutilities.tier.4` sin probar en el banco: hace falta un plugin de permisos (LuckPerms descarga sus librerías al
   arrancar). La regla la cubre `PlacementRulesTest`.
-- **Antes de la primera venta:** fusión de archivos instalados (spec 4C, §5.8). Hoy `materials.yml` y `recipes.yml` solo
-  se copian si faltan, así que un servidor que ya los tenía no ve los materiales nuevos ni `energy.4` hasta renovarlos a
-  mano.
 
 ## Dispositivos de la base en YAML — probada en el banco; en main y en GitHub
 
@@ -318,7 +321,7 @@ Código de la fase 1 en el módulo `utilities` (versión 0.1.0, sin publicar). J
 
 ## Código
 
-Módulos `utilities` y `utilities-machines` (0.1.0). Las máquinas se definen en `blocks/*.yml` desde la 4B-1. Solo existen los jars de desarrollo, que se saltan la licencia con `-Drpgroll.devmode=true`.
+Módulos `utilities` y `utilities-machines` (1.0.0, sin publicar). Las máquinas se definen en `blocks/*.yml` desde la 4B-1. Solo existen los jars de desarrollo, que se saltan la licencia con `-Drpgroll.devmode=true`.
 
 ## Bloqueos y riesgos conocidos
 

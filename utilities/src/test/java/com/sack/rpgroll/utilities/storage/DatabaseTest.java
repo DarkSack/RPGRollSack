@@ -82,6 +82,9 @@ class DatabaseTest {
             Thread.sleep(20);
         }
         assertTrue(conn.isClosed(), "la conexión se cierra cuando la tarea termina");
+        for (Thread t : Thread.getAllStackTraces().keySet()) { // isClosed() se adelanta a soltar el archivo, y @TempDir lo borra
+            if (t.getName().equals("RPGRoll-Utilities-DB-close")) t.join(5000);
+        }
     }
 
     @Test void closeInterruptsATaskThatSleepsPastTheTimeout() throws Exception {

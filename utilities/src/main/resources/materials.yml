@@ -1,5 +1,6 @@
 # Materiales técnicos de RPGRoll-Utilities: id y nivel (1 a 5). Un id o un nivel inválido, o un id que ya usa un
 # dispositivo, se anota en el log y se omite. Los cambios aquí piden reiniciar el servidor.
+# Al actualizar el plugin, este archivo recibe solo lo nuevo; lo que cambies o borres se queda como lo dejes.
 materials:
   # Polvos
   dust_iron: 1
