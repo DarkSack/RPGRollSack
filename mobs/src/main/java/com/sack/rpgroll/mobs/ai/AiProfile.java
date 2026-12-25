@@ -26,8 +26,11 @@ public record AiProfile(String id, Style style, Senses senses, Target target, Mo
         ORBIT
     }
 
-    /** @param sight 0: el {@code aggro-range} de la criatura */
-    public record Senses(double sight, double fov, double hearing, long noticeMillis, long memoryMillis) {
+    /**
+     * @param sight 0: el {@code aggro-range} de la criatura
+     * @param track al perderlo de vista, busca hacia donde iba
+     */
+    public record Senses(double sight, double fov, double hearing, long noticeMillis, long memoryMillis, boolean track) {
     }
 
     /** Cuánto pesa cada cosa al elegir a quién atacar. {@code healing}: que esté comiendo o bebiendo. */
@@ -38,13 +41,17 @@ public record AiProfile(String id, Style style, Senses senses, Target target, Mo
      * @param restMillis  en {@link Style#FLANK}, lo que se aparta después de pegar; en {@link Style#ORBIT}, lo que dura cada
      *                    entrada
      * @param dodgeMillis lo que tarda en poder volver a saltar a un lado cuando le apuntan; 0, no esquiva
+     * @param intercept   cuánto se adelanta a quien huye de lado: 0, va a donde está; 1, a donde estará
      */
     public record Move(double min, double speed, double retreatSpeed, double circle, boolean flankShield, boolean zigzag,
-            long restMillis, long patienceMillis, long dodgeMillis) {
+            long restMillis, long patienceMillis, long dodgeMillis, double intercept) {
     }
 
-    /** @param attackers cuántos atacan a la vez al mismo; 0, todos */
-    public record Group(double alert, int attackers, long turnMillis, boolean protect) {
+    /**
+     * @param attackers cuántos atacan a la vez al mismo; 0, todos
+     * @param surround  entra por el lado con menos compañeras, y los turnos aprovechan a quién mira
+     */
+    public record Group(double alert, int attackers, long turnMillis, boolean protect, boolean surround) {
     }
 
     /** @param health por debajo de esta parte de su vida (0-1); 0, nunca */

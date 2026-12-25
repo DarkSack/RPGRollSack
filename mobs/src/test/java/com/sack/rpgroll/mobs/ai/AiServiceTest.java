@@ -290,6 +290,10 @@ class AiServiceTest {
         assertEquals(20, adapted.senses().sight());
         assertEquals(1.2, adapted.move().speed(), 0.001);
         assertEquals(0.25, adapted.flee().health(), 0.001);
+        AiProfile pack = AiService.adapted(BrainTest.profile("pack"), definition.ai());
+        assertTrue(pack.senses().track());
+        assertEquals(0.8, pack.move().intercept());
+        assertTrue(pack.group().surround());
     }
 
     @Test

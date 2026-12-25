@@ -13,6 +13,7 @@ senses:
   hearing: 12       # oye a esta distancia a quien corre, pega, rompe o come; agachado no se oye
   notice: 0.4s      # lo que tarda en reaccionar al verte
   memory: 10s       # lo que te busca cuando te pierde (en todas)
+  track: true       # y busca hacia donde huías, no al azar (en todas)
 
 # Cuánto pesa cada cosa al elegir a quién atacar.
 target:
@@ -32,12 +33,14 @@ move:
   rest: 1.5s        # en FLANK, lo que se aparta tras acertar; en ORBIT, lo que dura cada entrada
   patience: 5s      # lo que intenta rodear antes de ir de frente; en ORBIT, cada cuánto entra
   dodge: 0s         # si le apuntan con un arco, salta a un lado y no repite en este tiempo; 0 = no esquiva
+  intercept: 0.4    # si huyes de lado, va a donde estarás: de 0 (a donde estás) a 1
 
 group:
   alert: 16         # avisa a los suyos hasta esta distancia; 0 = no avisa
   attackers: 0      # cuántos atacan a la vez al mismo jugador; 0 = todos
   turn: 3s          # cada cuánto se turnan
   protect: true     # se planta delante de un tirador herido
+  surround: true    # si ya te atacan dos por su lado, entra por otro; con attackers, una de frente y otra por la espalda
 
 flee:
   health: 0         # huye por debajo de este % de vida; 0 = nunca

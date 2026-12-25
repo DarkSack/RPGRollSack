@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -72,6 +73,34 @@ class AiParserTest {
                 "commander", "skirmisher", "juggernaut", "predator", "beast", "berserk", "bodyguard", "flyer", "slime",
                 "dragon"), ids);
         rules().types().values().forEach(profile -> assertTrue(ids.contains(profile), profile));
+    }
+
+    @Test
+    void teamKeysAreOffUnlessWritten() throws Exception {
+        AiProfile plain = parse("id: a");
+        assertFalse(plain.senses().track());
+        assertEquals(0, plain.move().intercept());
+        assertFalse(plain.group().surround());
+        AiProfile written = parse("id: a\nsenses:\n  track: true\nmove:\n  intercept: 3\ngroup:\n  surround: true");
+        assertTrue(written.senses().track());
+        assertEquals(1, written.move().intercept());
+        assertTrue(written.group().surround());
+        assertEquals(1, written.warnings().size());
+    }
+
+    /** Los perfiles que usan los jefes no cortan ni rodean: sus peleas están medidas sin eso. */
+    @Test
+    void bundledProfilesUseTheTeamKeys() {
+        Map<String, Double> cuts = Map.of("brute", 0.4, "pack", 0.8, "assassin", 0.6, "beast", 0.5);
+        Set<String> tracks = Set.of("brute", "pack", "assassin", "beast", "coward", "bodyguard", "archer", "berserk",
+                "stalker");
+        Set<String> surrounds = Set.of("brute", "pack", "coward");
+        for (File file : FOLDER.listFiles((folder, name) -> !name.startsWith("_"))) {
+            AiProfile profile = new AiParser().parse(YamlConfiguration.loadConfiguration(file));
+            assertEquals(tracks.contains(profile.id()), profile.senses().track(), profile.id());
+            assertEquals(cuts.getOrDefault(profile.id(), 0.0), profile.move().intercept(), profile.id());
+            assertEquals(surrounds.contains(profile.id()), profile.group().surround(), profile.id());
+        }
     }
 
     @Test

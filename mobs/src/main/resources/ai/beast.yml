@@ -1,12 +1,15 @@
 # Bestia: embiste a quien la molesta, no se cansa pronto y no se cubre. Cada número está explicado en brute.yml.
 id: beast
 style: CHARGE
+senses:
+  track: true
 target:
   damage: 2
 move:
   speed: 1.1
   flank-shield: false
   zigzag: false
+  intercept: 0.5
 group:
   alert: 0
   protect: false

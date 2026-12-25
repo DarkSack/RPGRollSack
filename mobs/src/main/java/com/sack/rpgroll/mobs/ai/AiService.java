@@ -335,9 +335,10 @@ public final class AiService implements Listener, Runnable {
         boolean flees = ai.fleeHealthPercent() > 0 && ai.goals().stream().anyMatch("FLEE"::equalsIgnoreCase);
         return new AiProfile(p.id(), p.style(),
                 new AiProfile.Senses(s.sight() > 0 ? s.sight() : ai.aggroRange(), s.fov(), s.hearing(), s.noticeMillis(),
-                        s.memoryMillis()),
+                        s.memoryMillis(), s.track()),
                 p.target(), new AiProfile.Move(m.min(), m.speed() * ai.moveSpeed(), m.retreatSpeed() * ai.moveSpeed(),
-                        m.circle(), m.flankShield(), m.zigzag(), m.restMillis(), m.patienceMillis(), m.dodgeMillis()),
+                        m.circle(), m.flankShield(), m.zigzag(), m.restMillis(), m.patienceMillis(), m.dodgeMillis(),
+                        m.intercept()),
                 p.group(), flees ? new AiProfile.Flee(ai.fleeHealthPercent() / 100, p.flee().forMillis(),
                         Math.max(1, p.flee().times())) : p.flee(),
                 p.stuck(), p.homeRadius(), p.avoidBlasts(), p.warnings());

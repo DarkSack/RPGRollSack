@@ -4,6 +4,7 @@ style: FLANK
 senses:
   fov: 200
   notice: 0.2s
+  track: true
 target:
   weak: 1
 move:
@@ -12,5 +13,6 @@ move:
   rest: 1.5s
   patience: 4s
   dodge: 5s
+  intercept: 0.6
 group:
   alert: 0

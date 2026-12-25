@@ -3,10 +3,12 @@ id: coward
 style: CHARGE
 senses:
   hearing: 14
+  track: true
 move:
   retreat-speed: 1.25
 group:
   alert: 20
+  surround: true
 flee:
   health: 30
   for: 4.5s

@@ -1,6 +1,8 @@
 # Guardaespaldas: avisa lejos y se planta delante de los tiradores heridos. Cada número está explicado en brute.yml.
 id: bodyguard
 style: CHARGE
+senses:
+  track: true
 target:
   damage: 0.5
   distance: 1.5

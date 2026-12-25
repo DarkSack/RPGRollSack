@@ -3,12 +3,15 @@ id: pack
 style: CHARGE
 senses:
   hearing: 16
+  track: true
 target:
   weak: 0.5
 move:
   speed: 1.05
   circle: 4.5
+  intercept: 0.8
 group:
   alert: 24
   attackers: 2
   turn: 3s
+  surround: true

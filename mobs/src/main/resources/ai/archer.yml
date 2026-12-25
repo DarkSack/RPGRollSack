@@ -3,6 +3,7 @@ id: archer
 style: KEEP
 senses:
   fov: 180
+  track: true
 target:
   damage: 1.5
 move:
