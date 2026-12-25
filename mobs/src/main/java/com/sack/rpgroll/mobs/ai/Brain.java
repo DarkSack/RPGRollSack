@@ -47,6 +47,12 @@ public final class Brain {
     /** Bloques por segundo a los que cuenta con llegar: cuanto más lejos está, más se adelanta. */
     private static final double CUT_PACE = 5;
     private static final long STRAIGHT_FOR = 2000;
+    /** Entrar por el lado libre: entre qué distancias, y a cuánto de su objetivo cuentan las demás. */
+    private static final double SIDE_FROM = 3;
+    private static final double SIDE_TO = 10;
+    private static final double CROWD = 4;
+    /** Cuánto abarca un lado hacia cada parte: hay cuatro. */
+    private static final double SIDE = 45;
     private static final int[] FAN = {0, 45, -45, 90, -90};
     /** El rastro: a cuántos bloques del último sitio mira y cuánto se desvía del rumbo. */
     private static final int[][] TRAIL = {{6, 0}, {10, 35}, {10, -35}};
@@ -89,7 +95,7 @@ public final class Brain {
             return flight;
         }
         Decision stuck = stuck(profile, mind, now, target, time);
-        return stuck != null ? stuck : fight(profile, mind, now, target, time);
+        return stuck != null ? stuck : fight(profile, mind, now, target, time, random);
     }
 
     // ------------------------------------------------------------ Percibir
@@ -174,6 +180,8 @@ public final class Brain {
             mind.flankSince = 0;
             mind.orbitSince = 0;
             mind.straightUntil = 0;
+            mind.surroundSince = 0;
+            mind.surroundSide = null;
             if (!id.equals(mind.last)) {
                 // Al mismo no: al pie de su torre lo pierde y lo vuelve a ver sin parar.
                 mind.blockedSince = 0;
@@ -357,7 +365,8 @@ public final class Brain {
 
     // ------------------------------------------------------------ Pelear
 
-    private static Decision fight(AiProfile profile, Mind mind, Situation now, Candidate target, long time) {
+    private static Decision fight(AiProfile profile, Mind mind, Situation now, Candidate target, long time,
+            DoubleSupplier random) {
 
         Vec self = now.self();
         AiProfile.Move move = profile.move();
@@ -415,6 +424,11 @@ public final class Brain {
         if (cut != null) {
             return cut;
         }
+        Decision side = open || !profile.group().surround() ? null
+                : side(mind, now, target, move, distance, time, random);
+        if (side != null) {
+            return side;
+        }
         if (!open && watched && flanks(profile, target, distance)) {
             if (mind.flankSince == 0) {
                 mind.flankSince = time;
@@ -466,6 +480,56 @@ public final class Brain {
         Mind.Heading heading = mind.heading(target.id());
         return heading == null || heading.speed() < RUNS ? target.at()
                 : target.at().polar(heading.degrees(), Math.min(CUT_AHEAD, heading.speed() * seconds * share));
+    }
+
+    /** Hacia el lado con menos compañeras, o {@code null} si el suyo está libre o ya lo ha intentado bastante. */
+    private static Decision side(Mind mind, Situation now, Candidate target, AiProfile.Move move, double distance,
+            long time, DoubleSupplier random) {
+
+        if (distance > SIDE_TO) {
+            mind.surroundSince = 0;
+            mind.surroundSide = null;
+            return null;
+        }
+        if (distance < SIDE_FROM || now.blocked()
+                || mind.surroundSince != 0 && time - mind.surroundSince >= move.patienceMillis()) {
+            return null;
+        }
+        double from = target.at().angleTo(now.self());
+        if (mind.surroundSide == null) {
+            long mine = crowd(now, target, from);
+            if (mine < 2) {
+                return null;
+            }
+            double first = random.getAsDouble() < 0.5 ? 90 : -90;
+            for (double turn : new double[] {first, -first, 180}) {
+                long there = crowd(now, target, from + turn);
+                if (there < mine) {
+                    mine = there;
+                    mind.surroundSide = from + turn;
+                }
+            }
+            if (mind.surroundSide == null) {
+                return null;
+            }
+            if (mind.surroundSince == 0) {
+                mind.surroundSince = time;
+            }
+        }
+        double left = Vec.turn(from, mind.surroundSide);
+        if (Math.abs(left) <= SIDE) {
+            mind.surroundSide = null;
+            return null;
+        }
+        mind.mode(Mode.SURROUND, time);
+        return Decision.move(target.id(), List.of(target.at().polar(from + Math.copySign(65, left), CROWD)), move.speed());
+    }
+
+    /** Cuántas le están pegando ya por ese lado. */
+    private static long crowd(Situation now, Candidate target, double side) {
+        return now.allies().stream().filter(ally -> target.id().equals(ally.target())
+                && ally.at().flat(target.at()) <= CROWD
+                && Math.abs(Vec.turn(side, target.at().angleTo(ally.at()))) <= SIDE).count();
     }
 
     /** Alrededor, siempre hacia el mismo lado mientras pueda, y cada {@code patience} entra a pegar. */

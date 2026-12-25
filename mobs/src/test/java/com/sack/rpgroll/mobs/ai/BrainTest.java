@@ -788,6 +788,118 @@ class BrainTest {
         }
     }
 
+    // ------------------------------------------------------------ 42-47: entrar por el lado libre
+
+    @Test
+    void s42_goesInByTheFreeSide() {
+        fightWithAna(8, "brute");
+        crowd(ANA);
+        Decision decision = decide("brute");
+        assertEquals(Act.MOVE, decision.act());
+        assertEquals(Mode.SURROUND, mind.mode());
+        assertEquals(ANA, decision.target());
+        Vec ana = new Vec(0, 64, 8);
+        Vec goal = decision.goals().getFirst();
+        assertEquals(4, goal.flat(ana), 0.01);
+        assertEquals(65, Math.abs(Vec.turn(ana.angleTo(self), ana.angleTo(goal))), 0.1);
+
+        self = goal;
+        now += 500;
+        assertEquals(Act.ATTACK, decide("brute").act(), "ya está en su lado: entra");
+    }
+
+    @Test
+    void s42_keepsTheSideItChose() {
+        fightWithAna(8, "brute");
+        crowd(ANA);
+        Vec first = decide("brute").goals().getFirst();
+        self = new Vec(first.x() / 4, 64, 2);
+        now += 500;
+        assertTrue(decide("brute").goals().getFirst().x() * first.x() > 0, "no cambia de idea por el camino");
+    }
+
+    @Test
+    void s42_theSideWithFewer() {
+        fightWithAna(8, "brute");
+        crowd(ANA);
+        allies.add(new Ally(new UUID(1, 3), new Vec(2, 64, 8), false, 1, ANA));
+        assertTrue(decide("brute").goals().getFirst().x() < 0);
+        allies.set(2, new Ally(new UUID(1, 3), new Vec(-2, 64, 8), false, 1, ANA));
+        mind = new Mind(new Vec(0, 64, 0));
+        assertTrue(after("brute", 1000).goals().getFirst().x() > 0);
+    }
+
+    @Test
+    void s42_oneInFrontIsNotACrowd() {
+        fightWithAna(8, "brute");
+        crowd(ANA);
+        allies.removeLast();
+        assertEquals(Act.ATTACK, decide("brute").act());
+    }
+
+    @Test
+    void s42_theOthersMustBeAfterTheSamePlayer() {
+        fightWithAna(8, "brute");
+        crowd(LUIS);
+        assertEquals(Act.ATTACK, decide("brute").act());
+    }
+
+    @Test
+    void s42_allSidesTakenItGoesStraight() {
+        fightWithAna(8, "brute");
+        crowd(ANA);
+        for (Vec at : List.of(new Vec(2, 64, 8), new Vec(2, 64, 8.5), new Vec(-2, 64, 8), new Vec(-2, 64, 8.5),
+                new Vec(0, 64, 10), new Vec(0.5, 64, 10))) {
+            allies.add(new Ally(UUID.randomUUID(), at, false, 1, ANA));
+        }
+        assertEquals(Act.ATTACK, decide("brute").act());
+    }
+
+    @Test
+    void s43_inACorridorItEndsUpGoingStraight() {
+        fightWithAna(8, "brute");
+        crowd(ANA);
+        assertEquals(Mode.SURROUND, mind(decide("brute")));
+        now += 5100;
+        assertEquals(Act.ATTACK, decide("brute").act());
+        now += 3000;
+        assertEquals(Act.ATTACK, decide("brute").act(), "y no vuelve a empezar");
+    }
+
+    @Test
+    void aNewTargetStartsAgain() {
+        s43_inACorridorItEndsUpGoingStraight();
+        players.set(0, player(LUIS, 0, 8).build());
+        allies.clear();
+        crowd(LUIS);
+        assertEquals(Mode.SURROUND, mind(after("brute", 1000)));
+    }
+
+    @Test
+    void s47_eatingStillInvites() {
+        fightWithAna(8, "brute");
+        crowd(ANA);
+        players.set(0, player(ANA, 0, 8).eating(true).build());
+        assertEquals(Act.ATTACK, decide("brute").act());
+    }
+
+    @Test
+    void s42_withoutTheKeyItGoesStraight() {
+        fightWithAna(8, "bodyguard");
+        crowd(ANA);
+        assertEquals(Act.ATTACK, decide("bodyguard").act());
+    }
+
+    /** Dos compañeras pegándole por este lado. */
+    private void crowd(UUID target) {
+        allies.add(new Ally(new UUID(1, 1), new Vec(-0.5, 64, 6), false, 1, target));
+        allies.add(new Ally(new UUID(1, 2), new Vec(0.5, 64, 6), false, 1, target));
+    }
+
+    private Mode mind(Decision ignored) {
+        return mind.mode();
+    }
+
     /** Ana huye recto hacia el sur y desaparece en (0, 14). */
     private void losesAna(String profile, int place) {
         run(profile, 0, 6, 0, 4);
