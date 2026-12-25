@@ -18,9 +18,9 @@ model:
     head: CRYING_OBSIDIAN
 
 stats:
-  health: 1300
-  damage: 13
-  armor: 16
+  health: 1050
+  damage: 11
+  armor: 12
   speed: 26
   knockback_resistance: 100
 
@@ -85,7 +85,7 @@ attacks:
       sound: entity.phantom.bite
       animation: maw
       hit:
-        - {type: DAMAGE, amount: 28}
+        - {type: DAMAGE, amount: 22}
       end:
         - {type: SOUND, sound: ENTITY_EVOKER_FANGS_ATTACK, volume: 1.5, pitch: 0.5}
     ray:                # recto por la línea: un paso a un lado
@@ -102,7 +102,7 @@ attacks:
       sound: entity.warden.sonic_charge
       animation: ray
       hit:
-        - {type: DAMAGE, amount: 26}
+        - {type: DAMAGE, amount: 20}
         - {type: POTION, effect: DARKNESS, duration: 60, amplifier: 0}
       end:
         - {type: SOUND, sound: ENTITY_WARDEN_SONIC_BOOM, volume: 1.5, pitch: 0.8}
@@ -122,7 +122,7 @@ attacks:
       start:
         - {type: BLINK_NEAR}
       hit:
-        - {type: DAMAGE, amount: 24}
+        - {type: DAMAGE, amount: 19}
       end:
         - {type: SOUND, sound: ENTITY_PLAYER_ATTACK_CRIT, volume: 1.5, pitch: 0.6}
     double_rift:        # desde la segunda fase, en lugar de rift: tres grietas más

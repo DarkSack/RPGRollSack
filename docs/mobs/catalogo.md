@@ -131,17 +131,17 @@ Uno por archivo de `encounters/`. Los bloques del altar y las demás condiciones
 
 | id | Nombre | Dónde | Ofrenda | Vida | Ataques | Hechizos de Magic |
 |---|---|---|---|---|---|---|
-| `forest_guardian` | Guardián del bosque | Bosques | 1 `GOLDEN_APPLE` | 700 | `slam`, `roots`, `sweep`, `thorns` | — |
+| `forest_guardian` | Guardián del bosque | Bosques | 1 `GOLDEN_APPLE` | 1000 | `slam`, `roots`, `sweep`, `thorns` | — |
 | `crypt_king` | Rey de las criptas | Bajo tierra (y ≤ 0) | 4 `GOLD_BLOCK` | 900 | `lunge`, `slash`, `call_guard`, `grave` | — |
 | `infernal_lord` | Señor infernal | Nether | 2 `GHAST_TEAR` | 900 | `fire_lance`, `ember_rain`, `shockwave`, `leap`, `ember_storm`, `fire_trail` | — |
 | `arachnid_queen` | Reina arácnida | Bosque oscuro y jardín pálido | 4 `FERMENTED_SPIDER_EYE` | 950 | `bite`, `web`, `pounce`, `lay` | — |
 | `glacial_titan` | Titán glaciar | Picos helados, laderas nevadas y púas de hielo | 4 `BLUE_ICE` | 950 | `ice_spear`, `stomp`, `blizzard`, `icicles`, `frost_ring`, `icicle_storm` | `ice_spear` |
 | `spectral_knight` | Caballero espectral | Llanuras y praderas, de noche | 2 `PHANTOM_MEMBRANE` | 850 | `lunge`, `whirl`, `vanish`, `spectral_wave`, `sword_rain` | `spectral_wave` |
 | `stone_colossus` | Coloso de piedra | Colinas ventosas y picos pedregosos | 4 `IRON_BLOCK` | 1000 | `slam`, `quake`, `boulders`, `sweep` | — |
-| `void_devourer` | Devorador del vacío | Tierras altas y medias del End | 2 `SHULKER_SHELL` | 1300 | `rift`, `drag`, `maw`, `ray`, `swap`, `double_rift` | `void_rift` |
-| `ancient_mimic` | Mímico ancestral | Junglas; el centro del altar es un cofre | 2 `GOLDEN_APPLE` | 900 | `bite`, `tongue`, `swallow`, `coins`, `leap` | — |
+| `void_devourer` | Devorador del vacío | Tierras altas y medias del End | 2 `SHULKER_SHELL` | 1050 | `rift`, `drag`, `maw`, `ray`, `swap`, `double_rift` | `void_rift` |
+| `ancient_mimic` | Mímico ancestral | Junglas; el centro del altar es un cofre | 2 `GOLDEN_APPLE` | 1250 | `bite`, `tongue`, `swallow`, `coins`, `leap` | — |
 | `abyssal_serpent` | Serpiente abisal | Costas pedregosas | 1 `HEART_OF_THE_SEA` | 950 | `bite`, `tail_sweep`, `emerge`, `venom`, `tide` | — |
 | `celestial_guardian` | Guardián celestial (vuela) | Cerezos, de día | 8 `GLOWSTONE_DUST` | 850 | `light_lance`, `judgement`, `pillars`, `wingbeat`, `stoop`, `ascend`, `last_judgement` | — |
 | `crystal_golem` | Gólem cristalino | Cuevas de espeleotemas | 8 `AMETHYST_SHARD` | 900 | `smash`, `shards`, `spikes`, `resonance` | — |
 | `corrupted_beast` | Bestia corrupta | Bosque carmesí | 4 `GHAST_TEAR` | 1050 | `claw`, `charge`, `roar`, `pustules`, `frenzy` | — |
-| `elemental_dragon` | Dragón elemental (vuela) | Tierras baldías | 4 `DRAGON_BREATH` | 1000 | `breath`, `fireballs`, `tail_lash`, `stoop`, `blizzard`, `icicles`, `lightning`, `discharge` | — |
+| `elemental_dragon` | Dragón elemental (vuela) | Tierras baldías | 4 `DRAGON_BREATH` | 600 | `breath`, `fireballs`, `tail_lash`, `stoop`, `blizzard`, `icicles`, `lightning`, `discharge` | — |

@@ -18,7 +18,7 @@ model:
     head: CHEST
 
 stats:
-  health: 900
+  health: 1250
   damage: 7
   armor: 6
   speed: 28
@@ -75,7 +75,7 @@ attacks:
         - {type: PULL, strength: 2.2}
       end:
         - {type: SOUND, sound: ENTITY_FROG_EAT, volume: 2, pitch: 0.5}
-    swallow:            # atrapa a uno 3 s. Quitarle un 4 % de su vida hace que lo escupa antes
+    swallow:            # atrapa a uno 3 s. Quitarle un 3 % de su vida hace que lo escupa antes
       weight: 8
       cooldown: 14s
       range: 0-5
@@ -88,7 +88,7 @@ attacks:
       sound: entity.breeze.inhale
       animation: swallow
       hit:
-        - {type: GRAB, duration: 3s, damage: 15, release-percent: 4}
+        - {type: GRAB, duration: 3s, damage: 15, release-percent: 3}
       end:
         - {type: SOUND, sound: BLOCK_BARREL_CLOSE, volume: 2, pitch: 0.5}
     coins:              # una por jugador, también en lo alto de una torre
