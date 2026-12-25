@@ -6,6 +6,7 @@ import com.sack.rpgroll.combat.config.CombatSettings;
 import com.sack.rpgroll.combat.damage.ArmorPierce;
 import com.sack.rpgroll.combat.damage.DamagePipeline;
 import com.sack.rpgroll.combat.damage.HitInput;
+import com.sack.rpgroll.combat.engine.TargetPicker.Aim;
 import com.sack.rpgroll.combat.engine.TargetPicker.Candidate;
 import com.sack.rpgroll.combat.integration.Allies;
 import com.sack.rpgroll.combat.integration.HitEffects;
@@ -853,12 +854,17 @@ public final class CombatEngine {
             BoundingBox box = living.getBoundingBox();
             if (shape.hits(eye, feet, look, box, margin) && canTarget(player, living)
                     && player.hasLineOfSight(living)) {
-                found.add(new Candidate<>(living, aims(eye, look, box.clone().expand(margin), shape.bound()),
+                found.add(new Candidate<>(living, aim(eye, look, box, margin, shape.bound()),
                         isHostile(living, player), box.getCenter().distance(eye),
                         Facing.angle(look, eye, box.getCenter())));
             }
         }
         return TargetPicker.pick(found, settings.hostileOnly(), attack.maxTargets());
+    }
+
+    private static Aim aim(Vector eye, Vector look, BoundingBox box, double margin, double distance) {
+        return aims(eye, look, box, distance) ? Aim.DIRECT
+                : aims(eye, look, box.clone().expand(margin), distance) ? Aim.GRAZED : Aim.NONE;
     }
 
     private static boolean aims(Vector eye, Vector look, BoundingBox box, double distance) {

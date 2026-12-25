@@ -76,6 +76,10 @@ public record HitShape(Type type, double reach, double angle, double radius, dou
         if (flatDistance > reach) {
             return false;
         }
+        // Lo que está en la mira siempre entra: el plano del corte no llega a lo que queda casi encima o debajo.
+        if (box.rayTrace(eye, direction, reach) != null) {
+            return true;
+        }
 
         double flatLook = Math.hypot(direction.getX(), direction.getZ());
         double slope = flatLook < 1e-6 ? Math.copySign(MAX_SLOPE, direction.getY())

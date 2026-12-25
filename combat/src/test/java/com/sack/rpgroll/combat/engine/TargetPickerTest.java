@@ -2,6 +2,7 @@ package com.sack.rpgroll.combat.engine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.sack.rpgroll.combat.engine.TargetPicker.Aim;
 import com.sack.rpgroll.combat.engine.TargetPicker.Candidate;
 import org.junit.jupiter.api.Test;
 
@@ -10,15 +11,15 @@ import java.util.List;
 class TargetPickerTest {
 
     private static Candidate<String> aimed(String name, double distance) {
-        return new Candidate<>(name, true, false, distance, 0);
+        return new Candidate<>(name, Aim.DIRECT, false, distance, 0);
     }
 
     private static Candidate<String> hostile(String name, double distance, double angle) {
-        return new Candidate<>(name, false, true, distance, angle);
+        return new Candidate<>(name, Aim.NONE, true, distance, angle);
     }
 
     private static Candidate<String> peaceful(String name, double distance, double angle) {
-        return new Candidate<>(name, false, false, distance, angle);
+        return new Candidate<>(name, Aim.NONE, false, distance, angle);
     }
 
     @Test
@@ -30,6 +31,14 @@ class TargetPickerTest {
     @Test
     void ofTwoUnderTheCrosshairTheNearestIsTheMainOneAndTheOtherPeacefulIsSpared() {
         assertEquals(List.of("cerca"), TargetPicker.pick(List.of(aimed("lejos", 3), aimed("cerca", 1)), true, 5));
+    }
+
+    /** Pegado al Gólem cristalino y apuntando a un cristal: la mira solo roza el margen del cuerpo. */
+    @Test
+    void whatTheCrosshairReallyTouchesBeatsANearerOneItOnlyGrazes() {
+        var golem = new Candidate<>("gólem", Aim.GRAZED, true, 0.8, 40);
+        assertEquals(List.of("cristal", "gólem"), TargetPicker.pick(List.of(golem, aimed("cristal", 2.6)), true, 5));
+        assertEquals(List.of("gólem", "zombi"), TargetPicker.pick(List.of(golem, hostile("zombi", 2, 5)), true, 5));
     }
 
     @Test

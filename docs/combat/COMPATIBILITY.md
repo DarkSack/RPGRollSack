@@ -26,7 +26,7 @@ local; el detalle está en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 | Extras | Su stamina. Combat le devuelve lo que gastó la pelea (`stamina.yml`, `extras`) | Probado |
 | Effects | Sus estados al golpear | Probado (sangrado) |
 | Guilds | Aliados, por reflexión | Probado con un team |
-| Enchantments, Mobs, Dungeons, Ascension | Sin código propio: ven un golpe vanilla | Probado un jefe de Mobs con modelo (2026-12-24); el resto, sin probar |
+| Enchantments, Mobs, Dungeons, Ascension | Sin código propio: ven un golpe vanilla. **Hasta la 1.0.2, pegado a un jefe por partes el golpe se lo llevaba el cuerpo aunque la mira estuviera en una parte** | Probado un jefe de Mobs con modelo (2026-12-24); el resto, sin probar |
 | core | Sin código propio. Sus defensas reducen el daño después de la guardia de Combat | Arranca junto a Combat y Magic (2026-12-08); la guardia calcula igual |
 | Recipes | Sin código propio: enseña las recetas de mesa y de herrería, que son de Bukkit | Probado: `/recetas mano` con la katana |
 | Crafting | Sin código propio. Su «Forja de Hierro» también se abre con una mesa de herrería, pero solo con su estructura; una mesa suelta sigue siendo la del juego | Leído en el código, sin probar |
