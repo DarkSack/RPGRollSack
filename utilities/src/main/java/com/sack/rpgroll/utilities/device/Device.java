@@ -37,6 +37,9 @@ public final class Device implements DeviceView {
     public boolean busy;
     /** Lo recogido del mundo que aún no está en la base. */
     private final List<UUID> absorbed = new ArrayList<>();
+    /** Si es de una sola pieza o cómo está montada; lo pone {@code Multiblocks} y no se guarda. */
+    public enum Standing { SINGLE, WAITING, INCOMPLETE, WHOLE }
+    public Standing standing = Standing.SINGLE;
     /** Aviso de cambio de estado, en el hilo principal; lo pone DeviceService al entrar en juego. */
     Runnable stateChanged = () -> { };
 
@@ -137,6 +140,11 @@ public final class Device implements DeviceView {
         dirty = true;
         if (changed) stateChanged.run();
     }
+    /** Si puede trabajar y tratar con sus vecinas: a una de varios bloques no le falta nada. */
+    public boolean usable() {
+        return standing == Standing.SINGLE || standing == Standing.WHOLE;
+    }
+
     /** Cambió algo que se ve aparte del estado. */
     public void redraw() { stateChanged.run(); }
     @Override public String data(String key) { return data.get(key); }

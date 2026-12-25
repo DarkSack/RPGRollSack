@@ -32,6 +32,7 @@ state:
   ERROR: "Error"
   LOCKED: "Bloqueado"
   BROKEN: "Roto"
+  INCOMPLETE: "Incompleta"
 access:
   private: "Privado"
   trusted: "De confianza"

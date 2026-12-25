@@ -195,7 +195,9 @@ public final class DeviceListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onChunkLoad(ChunkLoadEvent e) {
-        if (!e.isNewChunk()) { // un chunk recién generado no tiene dispositivos: sin consulta
+        if (e.isNewChunk()) { // un chunk recién generado no tiene dispositivos: sin consulta
+            service.onNewChunk(e.getChunk());
+        } else {
             service.onChunkLoad(e.getChunk());
         }
     }
