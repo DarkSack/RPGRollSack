@@ -6,7 +6,7 @@ author: Sack
 description: Dispositivos y utilidades para RPGRoll
 depend: [RPGRoll-Lib]
 libraries: ["org.mariadb.jdbc:mariadb-java-client:3.5.11"]
-softdepend: [SackResourcePack, Vault, PlaceholderAPI, WorldGuard, GriefPrevention, RPGRoll-Guilds, RPGRoll-Recipes, RPGRoll-Items]
+softdepend: [SackResourcePack, WorldGuard, GriefPrevention, RPGRoll-Recipes]
 
 permissions:
   rpgutilities.use:

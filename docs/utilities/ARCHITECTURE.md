@@ -9,7 +9,7 @@ sistema. Los nombres de clases son orientativos hasta la Fase 1.
 ```
 RPGRoll-Lib (gratis)
    └── RPGRoll-Utilities (base de pago: núcleo + energy + materials)
-          ├── -Machines ······ (soft) Transport
+          ├── -Machines ······ (soft) Transport, desde la fase 5
           ├── -Transport
           ├── -Storage ······· (soft) Transport, Machines
           ├── -Farming ······· (soft) Transport

@@ -20,7 +20,7 @@ class PluginYmlTest {
         assertEquals("RPGRoll-Utilities-Machines", yml.getString("name"));
         assertEquals(MachinesPlugin.class.getName(), yml.getString("main"));
         assertEquals(List.of("RPGRoll-Lib", "RPGRoll-Utilities"), yml.getStringList("depend"));
-        assertEquals(List.of("SackResourcePack", "RPGRoll-Utilities-Transport"), yml.getStringList("softdepend"));
+        assertEquals(List.of("SackResourcePack"), yml.getStringList("softdepend"));
         assertEquals("26.1.1", yml.getString("api-version"));
         assertNull(yml.get("commands"));
         assertNull(yml.get("permissions"));
