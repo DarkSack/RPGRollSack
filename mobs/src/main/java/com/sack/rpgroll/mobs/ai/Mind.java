@@ -1,7 +1,10 @@
 package com.sack.rpgroll.mobs.ai;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /** Lo que recuerda una criatura entre decisión y decisión. */
@@ -9,6 +12,11 @@ public final class Mind {
 
     /** El daño recibido pesa la mitad pasado este tiempo. */
     static final long THREAT_HALF_LIFE = 15_000;
+    /** De cuánto atrás sale el rumbo de alguien. */
+    private static final long TRAIL = 1500;
+    /** Bloques por segundo. Más despacio no va a ningún sitio; más rápido es un teletransporte, un élitro o un empujón. */
+    private static final double SLOWEST = 1;
+    private static final double FASTEST = 12;
 
     public enum Mode {
         IDLE, FIGHT, CIRCLE, FLANK, RETREAT, PROTECT, SEARCH, RETURN, FLEE, COVER, AVOID, OFF
@@ -21,11 +29,20 @@ public final class Mind {
     private record Threat(double amount, long when) {
     }
 
+    private record Step(Vec at, long when) {
+    }
+
+    /** Hacia dónde y a cuántos bloques por segundo. */
+    record Heading(double degrees, double speed) {
+    }
+
     final Map<UUID, Sighting> known = new HashMap<>();
     /** Desde cuándo ve a cada uno sin haber reaccionado todavía. */
     final Map<UUID, Long> glimpsed = new HashMap<>();
     private final Map<UUID, Threat> threats = new HashMap<>();
     private final Map<UUID, Long> ignored = new HashMap<>();
+    /** Por dónde ha visto pasar a cada uno. */
+    private final Map<UUID, Deque<Step>> trails = new HashMap<>();
 
     final Vec home;
     UUID target;
@@ -70,6 +87,40 @@ public final class Mind {
         known.put(who, new Sighting(at, now, false));
     }
 
+    /** Lo está viendo ahí. */
+    void saw(UUID who, Vec at, long now) {
+        Deque<Step> trail = trails.computeIfAbsent(who, id -> new ArrayDeque<>());
+        if (!trail.isEmpty() && trail.getLast().when() >= now) {
+            trail.removeLast();
+        }
+        if (!trail.isEmpty() && speed(trail.getLast(), new Step(at, now)) > FASTEST) {
+            trail.clear();
+        }
+        trail.addLast(new Step(at, now));
+        while (now - trail.getFirst().when() > TRAIL) {
+            trail.removeFirst();
+        }
+    }
+
+    /** Solo le interesan esos. */
+    void trailsOf(Set<UUID> known) {
+        trails.keySet().retainAll(known);
+    }
+
+    /** Hacia dónde iba la última vez que lo vio, o {@code null} si no iba a ningún sitio. */
+    Heading heading(UUID who) {
+        Deque<Step> trail = trails.get(who);
+        if (trail == null || trail.size() < 2) {
+            return null;
+        }
+        double speed = speed(trail.getFirst(), trail.getLast());
+        return speed < SLOWEST ? null : new Heading(trail.getFirst().at().angleTo(trail.getLast().at()), speed);
+    }
+
+    private static double speed(Step from, Step to) {
+        return from.at().flat(to.at()) * 1000 / (to.when() - from.when());
+    }
+
     /** Acertó un golpe. */
     public void landed(long now) {
         landedAt = now;
@@ -98,6 +149,7 @@ public final class Mind {
         known.remove(who);
         glimpsed.remove(who);
         threats.remove(who);
+        trails.remove(who);
         if (who.equals(target)) {
             target = null;
         }
@@ -106,6 +158,7 @@ public final class Mind {
     void forgetAll() {
         known.clear();
         glimpsed.clear();
+        trails.clear();
         target = null;
         searchPoint = null;
     }

@@ -89,6 +89,7 @@ public final class Brain {
         long memory = Math.max(GRACE, senses.memoryMillis());
         mind.known.entrySet().removeIf(entry -> now.candidate(entry.getKey()) == null
                 || !now.aware() && time - entry.getValue().when() > memory);
+        mind.trailsOf(mind.known.keySet());
         mind.glimpsed.keySet().removeIf(id -> now.candidate(id) == null);
         if (mind.target != null && !mind.known.containsKey(mind.target)) {
             mind.target = null;
@@ -102,6 +103,7 @@ public final class Brain {
             Sighting before = mind.known.get(id);
             if (now.aware() || sees(profile, mind, now, player, before != null, time)) {
                 mind.known.put(id, new Sighting(player.at(), time, true));
+                mind.saw(id, player.at(), time);
             } else if (before != null && before.seen() && time - before.when() < GRACE) {
                 // Lo acaba de perder: sabe hacia dónde iba, pero la cuenta para olvidarlo sigue.
                 mind.known.put(id, new Sighting(player.at(), before.when(), true));
