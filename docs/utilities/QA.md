@@ -934,3 +934,18 @@ la 4E) y su gemelo `utilities-qa-fusion-b` para los cortes. Pasos en `scripts/qa
 ### Trampas nuevas
 
 - Con dos bancos a la vez el arranque tarda más: esperar por tiempo, no por número de vueltas, o el corte cae antes de la fusión.
+
+## Jars de venta 1.0.0 (2026-12-25)
+
+Compilados de `0ba002c3` en una copia limpia, sin `-Prpgroll.dev` (`DEV_BUILD` a `false`, slugs `utilities` y `utilities-machines`). sha256:
+`345053eb517e…7be0cc` (RPGRoll-Utilities) y `e3ce37573450…2e8f4` (RPGRoll-Utilities-Machines). Están en
+`E:\Dev\scratchpad\utilities-venta\venta`. Frente a los de desarrollo del mismo commit solo cambian `LicenseBuild` y `LicenseGate`. 1 162 pruebas en la
+base y 40 en Machines.
+
+| Qué | Resultado |
+|---|---|
+| Los de venta sin clave, Paper 26.3, con `-Drpgroll.devmode=true` puesto | PASS: no se activan, dicen por qué y en qué archivo va la clave; el servidor sigue y no quedan órdenes suyas |
+| Primera instalación (los de desarrollo): Paper 26.1.2 y RPGRoll-Lib 1.1.16, sin nada más | PASS: 67 tipos en orden, una máquina y una mesa trabajan con un bot, y tras reiniciar sigue todo; sin avisos nuestros en la consola |
+| Actualizar el banco de la 4E, en 26.3 | PASS: 5 764 dispositivos, 37 depósitos y 12 591 casillas iguales |
+
+Sin probar: los de venta con una licencia válida. Hace falta crear una clave de prueba en la tienda real, con permiso de Sack.

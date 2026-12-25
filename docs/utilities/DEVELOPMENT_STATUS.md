@@ -19,7 +19,8 @@ aprobada por Sack). 1 142 pruebas unitarias en verde. Con ella están las 41 má
 | Cliente visto | Hecho en 26.3 el 2026-12-25: fantasma, montaje, los cuatro modelos, de noche, menús y plano |
 
 ### Siguiente
-Jar de venta y tienda.
+Jars de venta 1.0.0 compilados y probados el 2026-12-25 (`QA.md`, «Jars de venta 1.0.0»). Faltan la prueba con licencia, el precio, las fichas de la
+tienda con capturas y la página de documentación.
 
 ## Fusión de los archivos instalados — probada en el banco
 
