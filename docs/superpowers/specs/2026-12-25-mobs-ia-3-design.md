@@ -1,7 +1,7 @@
 # IA de criaturas, tercera parte: seguir el rastro, cortar el paso y rodear (Mobs 1.12.0)
 
 Pedido por Sack el 2026-12-25: «Si» a escribir el diseño de una versión con búsqueda por dirección, cortar el paso y ataque
-en equipo. **Pendiente de su aprobación.** Continúa `2026-12-22-mobs-ia-design.md` y `2026-12-23-mobs-ia-2-design.md`; sus
+en equipo. **Aprobado el 2026-12-25: «Si».** Continúa `2026-12-22-mobs-ia-design.md` y `2026-12-23-mobs-ia-2-design.md`; sus
 escenarios siguen valiendo.
 
 ## Para qué
