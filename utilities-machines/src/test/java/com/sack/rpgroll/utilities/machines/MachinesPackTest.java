@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** El pack embebido trae los dos modelos y el fondo de cada máquina, y no pisa nada del de la base. */
+/** El pack embebido trae los modelos y el fondo de cada máquina, y no pisa nada del de la base, que es quien trae las carcasas. */
 class MachinesPackTest {
     private static final String NS = "rpgroll_utilities";
     private static final Path PACK = Path.of("src/main/resources/resourcepack");
@@ -43,9 +43,13 @@ class MachinesPackTest {
         return id.substring(NS.length() + 1);
     }
 
-    @Test void everyMachineHasItsTwoModels() throws IOException {
-        for (String m : Blocks.ids()) {
-            for (String id : List.of(m, m + "_on")) {
+    private static List<String> machines() {
+        return Blocks.ids().stream().filter(id -> !Blocks.FRAMES.contains(id)).toList();
+    }
+
+    @Test void everyMachineHasItsModels() throws IOException {
+        for (String m : machines()) {
+            for (String id : Blocks.BIG.contains(m) ? List.of(m, m + "_whole", m + "_on") : List.of(m, m + "_on")) {
                 Path def = ASSETS.resolve("items/" + id + ".json");
                 assertTrue(Files.isRegularFile(def), "falta " + def);
                 JsonObject model = read(def).getAsJsonObject("model");
@@ -76,14 +80,14 @@ class MachinesPackTest {
 
     /** Dos estados iguales no dirían nada a quien mira la máquina. */
     @Test void theTwoStatesLookDifferent() throws IOException {
-        for (String m : Blocks.ids()) {
-            assertNotEquals(-1, Files.mismatch(ASSETS.resolve("textures/item/" + m + ".png"),
+        for (String m : machines()) {
+            assertNotEquals(-1, Files.mismatch(ASSETS.resolve("textures/item/" + m + (Blocks.BIG.contains(m) ? "_whole" : "") + ".png"),
                     ASSETS.resolve("textures/item/" + m + "_on.png")), m);
         }
     }
 
     @Test void everyMachineHasItsMenuBackground() throws IOException {
-        for (String m : Blocks.ids()) {
+        for (String m : machines()) {
             Path font = ASSETS.resolve("font/menus/machine_" + m + ".json");
             assertTrue(Files.isRegularFile(font), "falta " + font);
             String png = path(read(font).getAsJsonArray("providers").get(0).getAsJsonObject().get("file").getAsString());
@@ -96,6 +100,36 @@ class MachinesPackTest {
     @Test void theBaseHasTheMenusTheyShare() {
         for (String id : List.of("pattern", "sorter", "filter", "detector")) {
             assertTrue(Files.isRegularFile(BASE.resolve("assets/" + NS + "/font/menus/" + id + ".json")), id);
+        }
+    }
+
+    /** El modelo de un conjunto llena tres bloques en su medida mayor y las demás van en proporción, centrado: así lo coloca el display. */
+    @Test void theWholeModelsHaveTheShapeOfTheirBody() throws IOException {
+        for (String m : Blocks.BIG) {
+            var body = Blocks.def(m).body().pattern();
+            int[] size = {body.width(), body.height(), body.depth()};
+            double block = 48.0 / Math.max(size[0], Math.max(size[1], size[2]));
+            for (String id : List.of(m + "_whole", m + "_on")) {
+                double[] lo = {99, 99, 99};
+                double[] hi = {-99, -99, -99};
+                for (JsonElement e : read(ASSETS.resolve("models/item/" + id + ".json")).getAsJsonArray("elements")) {
+                    for (int k = 0; k < 3; k++) {
+                        lo[k] = Math.min(lo[k], e.getAsJsonObject().getAsJsonArray("from").get(k).getAsDouble());
+                        hi[k] = Math.max(hi[k], e.getAsJsonObject().getAsJsonArray("to").get(k).getAsDouble());
+                    }
+                }
+                for (int k = 0; k < 3; k++) {
+                    double half = size[k] * block / 2;
+                    assertTrue(lo[k] >= 8 - half - 0.01 && hi[k] <= 8 + half + 0.01, id + " se sale por " + "xyz".charAt(k) + ": " + lo[k] + ".." + hi[k]);
+                    assertTrue(hi[k] - lo[k] > 2 * half - 2, id + " se queda corto por " + "xyz".charAt(k));
+                }
+            }
+        }
+    }
+
+    @Test void theBaseHasTheFrames() {
+        for (String id : Blocks.FRAMES) {
+            assertTrue(Files.isRegularFile(BASE.resolve("assets/" + NS + "/items/" + id + ".json")), id);
         }
     }
 

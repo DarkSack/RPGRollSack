@@ -26,7 +26,7 @@ Desde la raíz del repo y siempre después de fase2/construir.py, que borra todo
 
     python -I utilities/art/fase3/fondos.py [ruta a sackito-network/infra/maquinas] [carpeta de las vistas previas]
 
-Las vistas previas son menus.png de fase4, el de fase4b2 (con los de fluidos), el de fase4c2, el de fase4d1 y el de fase4d2.
+Las vistas previas son menus.png de fase4, el de fase4b2 (con los de fluidos), el de fase4c2, el de fase4d1, el de fase4d2 y el de fase4e.
 """
 import json
 import sys
@@ -105,6 +105,9 @@ WORLD_MACHINES = {'mechanical_miner': ((184, 84, 42), 0, 6, [], False, True), 'b
                   'mechanical_user': ((124, 60, 112), 6, 6, [], False, True), 'auto_fisher': ((56, 188, 184), 0, 6, [], False, True),
                   'item_collector': ((240, 188, 80), 0, 6, [], True, False), 'xp_collector': ((92, 200, 60), 0, 0, [33], False, False),
                   'auto_feeder': ((212, 180, 84), 6, 0, [], False, False)}
+# Las de varios bloques: color, entradas, salidas y depósitos. En la casilla de la cara de trabajo (48) va el plano.
+BIG_MACHINES = {'furnace_industrial': ((184, 84, 42), 6, 6, []), 'multiblock_refinery': ((56, 74, 144), 1, 6, TANKS),
+                'multiblock_processor': ((88, 184, 140), 6, 6, [28]), 'multiblock_assembler': ((207, 192, 152), 6, 6, [])}
 DETECTOR = (212, 44, 48)
 # Un solo depósito (FluidDeviceMenu): cubo, depósito y cubo; estado, dueño, info, caras y acceso.
 FLUID_DEVICE = ('forja', 3, [11, 13, 15], {}, [18, 20, 22, 24, 26])
@@ -193,6 +196,16 @@ def machine(m, color, im):
     arrow(m, band(m, color, im), 13, color)
 
 
+def plan(m, base, color, im):
+    """Encima de lo de su máquina, tres bloques montados en la banda: de lejos se ve que es de las grandes."""
+    base(im)
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(im)
+    light, dark = m.mix(color, (255, 255, 255), 0.45), m.mix(color, m.INK, 0.4)
+    for x, y in ((m.W // 2 - 8, 25), (m.W // 2, 25), (m.W // 2 - 4, 19)):
+        d.rectangle([x, y, x + 7, y + 5], fill=light, outline=dark)
+
+
 def detector(m, color, im):
     """Lo que cuenta, contra qué número y lo que ve: de izquierda a derecha."""
     d = band(m, color, im)
@@ -241,6 +254,12 @@ def main(maquinas, preview_dir):
     world['machine_industrial_detector'] = (MENUS['detector'], OUT_MACHINES, partial(detector, m, DETECTOR))
     world['filter'] = menus['filter']
     menus.update(world)
+    big = {}
+    for k, (color, i, o, tanks) in BIG_MACHINES.items():
+        kind, rows, content, icons, slots = fluid_machine(i, o, tanks)
+        big[f'machine_{k}'] = ((kind, rows, content, icons, slots + [48]), OUT_MACHINES,
+                               partial(plan, m, partial(wet, m, color, tanks) if tanks else partial(machine, m, color), color))
+    menus.update(big)
     mj.MENUS_JUGADOR.update({k: v[0] for k, v in menus.items()})
     images = []
     for menu_id, ((_, rows, *_rest), out, finish) in menus.items():
@@ -264,8 +283,8 @@ def main(maquinas, preview_dir):
                {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/menus/invisible'}})
     write_json(OUT / 'items' / 'menus' / 'invisible.json',
                {'model': {'type': 'minecraft:model', 'model': f'{NS}:menus/invisible'}})
-    for phase, own in (('fase4', menus.keys() - fluids.keys() - late.keys() - inside.keys() - world.keys()), ('fase4b2', fluids.keys()),
-                       ('fase4c2', late.keys()), ('fase4d1', inside.keys()), ('fase4d2', world.keys())):
+    for phase, own in (('fase4', menus.keys() - fluids.keys() - late.keys() - inside.keys() - world.keys() - big.keys()), ('fase4b2', fluids.keys()),
+                       ('fase4c2', late.keys()), ('fase4d1', inside.keys()), ('fase4d2', world.keys()), ('fase4e', big.keys())):
         preview([x for x in images if x[0] in own], Path(preview_dir) / phase / 'menus.png')
     print(f'fondos: {len(images)} menús e invisible en {OUT} y {OUT_MACHINES}')
 
