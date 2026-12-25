@@ -111,7 +111,7 @@ public final class AccessMenu extends InventoryGUI implements DeviceGui {
     public void handleClick(InventoryClickEvent event) {
         event.setCancelled(true);
         // Roto o recargado (otro objeto), o el jugador se fue lejos con el menú abierto
-        if (device.busy || index.byId(device.id).orElse(null) != device || !DeviceMenu.inReach(player, device.pos)) {
+        if (device.busy || index.byId(device.id).orElse(null) != device || index.body(device).stream().noneMatch(at -> DeviceMenu.inReach(player, at))) {
             close();
             return;
         }

@@ -124,14 +124,15 @@ class LangKeysTest {
     @Test void recipeTextsExistInAllLocales() throws Exception {
         Map<String, List<String>> keys = new LinkedHashMap<>();
         for (String reason : List.of("id", "tier", "ingredients", "output", "amount", "energy", "cycle", "machine",
-                "ticks", "conflict", "gain", "fluid", "extra", "yield", "duplicate", "recycle")) {
+                "ticks", "conflict", "gain", "fluid", "extra", "yield", "duplicate", "recycle", "from")) {
             keys.put("rpgu.validate.recipe." + reason, List.of("{file}", "{recipe}"));
         }
         keys.put("rpgu.validate.recipe.yaml", List.of("{file}"));
         keys.put("rpgu.validate.fluids", List.of("{key}"));
         for (String reason : List.of("yaml", "id", "type", "tier", "slots", "fluids", "capacity", "radius", "interval", "energy",
                 "name", "model", "menu", "craft", "enabled", "duplicate", "required", "ticks", "xp-per-level", "enchantments",
-                "namespaces", "mending", "foreign-items", "rate", "disable-with", "pick")) {
+                "namespaces", "mending", "foreign-items", "rate", "disable-with", "pick",
+                "operations", "pattern", "pieces", "hide-pieces", "from")) {
             keys.put("rpgu.validate.block." + reason, List.of("{file}", "{id}"));
         }
         keys.put("rpgu.blocks.hidden_fluids", List.of("{type}", "{count}"));

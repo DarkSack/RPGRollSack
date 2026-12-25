@@ -1,7 +1,16 @@
 package com.sack.rpgroll.utilities.block;
 
-/** Cómo se ve un bloque: modelo apagado y encendido ({@code item_model}) y fondo de su menú. Ya con los respaldos. */
-public record BlockLook(String model, String modelOn, String menu) {
+/**
+ * Cómo se ve un bloque: modelo apagado y encendido ({@code item_model}) y fondo de su menú. Ya con los respaldos.
+ *
+ * @param whole en una máquina de varios bloques, el conjunto montado y parado; {@code modelOn} es entonces el conjunto en
+ *              marcha y {@code model} el controlador suelto. Null si no hay modelo grande
+ */
+public record BlockLook(String model, String modelOn, String menu, String whole) {
+    public BlockLook(String model, String modelOn, String menu) {
+        this(model, modelOn, menu, null);
+    }
+
     /** Lo de la 4A: el arte con el id del bloque, en el namespace de Utilities. */
     public static BlockLook of(String id) {
         return new BlockLook("rpgroll_utilities:" + id, "rpgroll_utilities:" + id + "_on", "machine_" + id);
@@ -29,8 +38,9 @@ public record BlockLook(String model, String modelOn, String menu) {
             case "table" -> menu(of(BlockFile.TABLES.entrySet().stream().filter(e -> e.getValue() == tier).findFirst()
                     .orElseThrow().getKey()), "table");
             case "repairer", "enchanter", "disenchanter", "crafter", "sorter", "miner", "placer", "user", "fisher",
-                 "collector", "feeder" -> generic("machine", tier, fluids);
+                 "collector", "feeder", "multiblock" -> generic("machine", tier, fluids);
             case "detector" -> menu(generic("machine", tier, false), "detector"); // el suyo es de tres filas
+            case "frame" -> of(tier <= 3 ? "frame_industrial" : "frame_quantum");
             default -> {
                 String model = "rpgroll_utilities:" + type + "_generic";
                 yield new BlockLook(model, model + "_on",

@@ -91,6 +91,7 @@ abstract class MachineMenuFixture {
     ItemStack[] top;
     Location location = new Location(null, 1.5, 2.5, 3.5); // el centro del bloque de la máquina
     boolean allowed = true;
+    MachineMenu.Blueprint blueprint;
     Device device;
     private MockedStatic<Bukkit> bukkit;
     private MockedStatic<ItemBuilder> fillers;
@@ -205,7 +206,7 @@ abstract class MachineMenuFixture {
 
     MachineMenu machineMenu() {
         MachineMenu m = new MachineMenu(player, device, lang, index, trust, Runnable::run, (p, d) -> allowed,
-                id -> stacks.of("PAPER#" + id, 1), fluidIcons);
+                id -> stacks.of("PAPER#" + id, 1), fluidIcons, blueprint);
         m.open();
         return m;
     }

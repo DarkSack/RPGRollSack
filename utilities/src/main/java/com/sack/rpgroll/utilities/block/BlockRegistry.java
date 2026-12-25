@@ -320,10 +320,14 @@ public final class BlockRegistry {
         BlockLook generic = BlockLook.generic(d.type(), d.tier(), d.tanks().stream().anyMatch(t -> t.capacity() > 0));
         String model = Objects.requireNonNullElseGet(d.model(), () -> o.jar.has(PACK + "items/" + id + ".json")
                 ? "rpgroll_utilities:" + id : generic.model());
+        // El conjunto montado: sin él, una máquina de varios bloques enseña sus piezas
+        String whole = d.body() == null ? null : Objects.requireNonNullElseGet(d.yaml().getString("model_whole"),
+                () -> o.jar.has(PACK + "items/" + id + "_whole.json") ? "rpgroll_utilities:" + id + "_whole" : "");
+        String big = whole == null || whole.isEmpty() ? null : whole;
         String on = Objects.requireNonNullElseGet(d.modelOn(), () -> o.jar.has(PACK + "items/" + id + "_on.json")
-                ? "rpgroll_utilities:" + id + "_on" : generic.modelOn());
+                ? "rpgroll_utilities:" + id + "_on" : big != null ? big : generic.modelOn());
         String menu = Objects.requireNonNullElseGet(d.menu(), () -> o.jar.has(PACK + "font/menus/machine_" + id + ".json")
                 ? "machine_" + id : generic.menu());
-        return new BlockLook(model, on, menu);
+        return new BlockLook(model, on, menu, big);
     }
 }

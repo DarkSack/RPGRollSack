@@ -8,6 +8,7 @@ import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.MenuSkin;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.utilities.api.DeviceState;
+import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.ChunkIndex;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.TrustRepository;
@@ -19,6 +20,8 @@ import com.sack.rpgroll.utilities.world.Front;
 import com.sack.rpgroll.utilities.world.ItemCollector;
 import com.sack.rpgroll.utilities.world.Redstone;
 import com.sack.rpgroll.utilities.world.ZoneType;
+import com.sack.rpgroll.utilities.multiblock.Body;
+import com.sack.rpgroll.utilities.multiblock.Multiblocks.Need;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -28,7 +31,10 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.Executor;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
@@ -64,13 +70,25 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
     private final BiPredicate<Player, Device> access;
     private final Function<String, ItemStack> icon;
     private final FluidIcons fluids;
+    private final Blueprint blueprint;
+
+    /** Lo que le falta a una máquina de varios bloques. */
+    public interface Blueprint {
+        Map<BlockPos, Need> missing(Device d);
+        /** El id de la pieza que va ahí. */
+        String piece(Device d, BlockPos at);
+        /** Enseña a ese jugador dónde va cada una. */
+        void show(Player p, Device d);
+    }
 
     /**
      * @param device uno de tipo {@link WorkMachine}
      * @param icon   un ítem nuevo de un tipo de dispositivo, o null si ya no existe; para las caras
+     * @param blueprint el plano de las de varios bloques; null, sin botón
      */
     public MachineMenu(Player player, Device device, LangManager lang, ChunkIndex index, TrustRepository trust,
-            Executor main, BiPredicate<Player, Device> access, Function<String, ItemStack> icon, FluidIcons fluids) {
+            Executor main, BiPredicate<Player, Device> access, Function<String, ItemStack> icon, FluidIcons fluids,
+            Blueprint blueprint) {
         super(player, MenuSkin.get(MainMenu.MODULE).title(((WorkMachine) device.type).menu(), lang.component("menu.machine.title",
                 "type", UtilitiesItems.typeName(lang, device.type.id()))), 54);
         this.device = device;
@@ -82,6 +100,7 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
         this.access = access;
         this.icon = icon;
         this.fluids = fluids;
+        this.blueprint = blueprint;
     }
 
     @Override
@@ -166,11 +185,35 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
             setItem(FRONT, new ItemBuilder(Material.COMPASS).setName(lang.component("menu.machine.front", "face",
                     lang.raw("face." + FacesMenu.NAMES.get(Front.face(device))))).setLore(List.of(lang.component("menu.machine.front_hint"))).build());
         }
+        if (planned()) {
+            setItem(FRONT, new ItemBuilder(Material.FILLED_MAP).setName(lang.component("menu.machine.plan")).setLore(planLore()).build());
+        }
         if (type.redstone()) {
             setItem(REDSTONE, redstoneItem(lang, device));
         }
         setItem(STATE, DeviceMenu.stateItem(lang, device));
         setItem(INFO, DeviceMenu.infoItem(lang, device));
+    }
+
+    /** Si es de varios bloques: su frente es fijo, y en esa casilla va el plano. */
+    private boolean planned() {
+        return blueprint != null && Body.of(device.type) != null;
+    }
+
+    private List<Component> planLore() {
+        if (device.standing == Device.Standing.WHOLE) return List.of(lang.component("menu.machine.plan_whole"));
+        Map<BlockPos, Need> missing = blueprint.missing(device);
+        Map<String, Integer> pieces = new TreeMap<>();
+        missing.keySet().forEach(at -> pieces.merge(blueprint.piece(device, at), 1, Integer::sum));
+        List<Component> lore = new ArrayList<>();
+        pieces.forEach((id, n) -> lore.add(lang.component("menu.machine.plan_missing", "count", n, "piece", UtilitiesItems.typeName(lang, id))));
+        int blocked = Collections.frequency(missing.values(), Need.BLOCKED);
+        int foreign = Collections.frequency(missing.values(), Need.FOREIGN);
+        if (blocked > 0) lore.add(lang.component("menu.machine.plan_blocked", "count", blocked));
+        if (foreign > 0) lore.add(lang.component("menu.machine.plan_foreign", "count", foreign));
+        if (device.standing == Device.Standing.WAITING) lore.add(lang.component("menu.machine.plan_waiting"));
+        if (!missing.isEmpty()) lore.add(lang.component("menu.machine.plan_hint"));
+        return lore;
     }
 
     /** El patrón del fabricador; null en las que no se marca nada. */
@@ -276,12 +319,19 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
             repaint();
             return;
         }
+        if (raw == FRONT && planned()) {
+            if (device.standing != Device.Standing.WHOLE) {
+                close();
+                blueprint.show(player, device);
+            }
+            return;
+        }
         if (raw == REDSTONE && type.redstone()) {
             Redstone.cycle(device);
             repaint();
             return;
         }
-        Runnable back = () -> new MachineMenu(player, device, lang, index, trust, main, access, icon, fluids).open();
+        Runnable back = () -> new MachineMenu(player, device, lang, index, trust, main, access, icon, fluids, blueprint).open();
         if (raw == SETTINGS && type instanceof SorterType) {
             new SorterMenu(player, device, lang, index, access, icon, fluids.items(), fluids.stacks()).open();
         } else if (raw == SETTINGS && crafter() != null) {

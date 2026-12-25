@@ -155,7 +155,7 @@ class MachinesYmlTest {
         return c.recipes().stream().filter(r -> own.contains(r.id())).toList();
     }
 
-    @Test void theFolderHasTheThirtySevenMachines() {
+    @Test void theFolderHasTheFortyOneMachinesAndTheirFrames() {
         assertEquals(Blocks.IDS.stream().sorted().toList(), Blocks.ids());
         // id, tier, entradas, salidas y una ranura por ingrediente: lo que daba MachineCatalog en la 4A
         assertEquals(List.of("furnace_electric 1 3 6 false", "crusher 2 3 6 false", "alloy_smelter 2 3 6 true",
@@ -168,7 +168,9 @@ class MachinesYmlTest {
                         "auto_crafter 3 6 6 false", "auto_enchanter 3 6 6 false", "disenchanter 3 6 6 false", "repairer 2 4 6 false",
                         "brewery_auto 3 6 6 false", "auto_sorter 2 6 0 false", "block_generator 2 1 6 false",
                         "mechanical_miner 2 0 6 false", "block_placer 2 6 0 false", "mechanical_user 2 6 6 false", "auto_fisher 2 0 6 false",
-                        "item_collector 1 0 6 false", "xp_collector 2 0 0 false", "auto_feeder 2 6 0 false", "industrial_detector 2 0 0 false"),
+                        "item_collector 1 0 6 false", "xp_collector 2 0 0 false", "auto_feeder 2 6 0 false", "industrial_detector 2 0 0 false",
+                        "furnace_industrial 3 6 6 false", "multiblock_refinery 4 1 6 false", "multiblock_processor 4 6 6 false",
+                        "multiblock_assembler 4 6 6 true", "frame_industrial 3 0 0 false", "frame_quantum 4 0 0 false"),
                 Blocks.IDS.stream().map(Blocks::def).map(d -> d.id() + " " + d.tier() + " " + d.inputs() + " " + d.outputs()
                         + " " + d.onePerIngredient()).toList());
         // capacidad de los dos depósitos de entrada y los dos de salida; 0 = no lo tiene
@@ -190,11 +192,18 @@ class MachinesYmlTest {
         }, tanks(id), id));
         Blocks.WORLD.forEach(id -> assertEquals(id.equals("xp_collector") ? List.of(0L, 0L, 64_000L, 0L) : List.of(),
                 tanks(id), id));
-        Map<String, String> types = Map.ofEntries(Map.entry("auto_crafter", "crafter"), Map.entry("auto_enchanter", "enchanter"),
+        Blocks.BIG.forEach(id -> assertEquals(switch (id) {
+            case "multiblock_refinery" -> List.of(64_000L, 64_000L, 64_000L, 64_000L);
+            case "multiblock_processor" -> List.of(128_000L, 0L, 0L, 0L);
+            default -> List.of(0L, 0L, 0L, 0L);
+        }, tanks(id), id));
+        Map<String, String> types = new HashMap<>(Map.ofEntries(Map.entry("auto_crafter", "crafter"), Map.entry("auto_enchanter", "enchanter"),
                 Map.entry("disenchanter", "disenchanter"), Map.entry("repairer", "repairer"), Map.entry("auto_sorter", "sorter"),
                 Map.entry("mechanical_miner", "miner"), Map.entry("block_placer", "placer"), Map.entry("mechanical_user", "user"),
                 Map.entry("auto_fisher", "fisher"), Map.entry("item_collector", "collector"), Map.entry("xp_collector", "collector"),
-                Map.entry("auto_feeder", "feeder"), Map.entry("industrial_detector", "detector"));
+                Map.entry("auto_feeder", "feeder"), Map.entry("industrial_detector", "detector")));
+        Blocks.BIG.forEach(id -> types.put(id, "multiblock"));
+        Blocks.FRAMES.forEach(id -> types.put(id, "frame"));
         Blocks.IDS.forEach(id -> assertEquals(types.getOrDefault(id, "machine"), Blocks.def(id).type(), id));
         Blocks.IDS.forEach(id -> assertTrue(Blocks.def(id).enabled(), id));
     }
@@ -238,12 +247,13 @@ class MachinesYmlTest {
     @Test void bundledFileIsValid() {
         RecipesConfig c = load(List.of());
         assertEquals(List.of(), c.problems());
-        assertEquals(8 + 17 + 7 + 8, tables(c).size());
+        assertEquals(8 + 17 + 7 + 8 + 6, tables(c).size());
         assertEquals(List.of(6, 32, 4, 15, 5, 9, 9, 1, 4, 10, 7, 1, 2, 47, 14, 3, 3, 3, 3, 7, 11, 3,
-                        0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0),
+                        0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 6, 2, 6, 9, 0, 0),
                 Blocks.IDS.stream().map(id -> of(c.recipes(), id).size()).toList());
         // Las del horno, las del cortapiedras y las 30 de comprimir o descomprimir funcionan sin ocupar el recetario
         assertEquals(SMELTING.size(), of(c.imported(), "furnace_electric").size());
+        assertEquals(SMELTING.size(), of(c.imported(), "furnace_industrial").size());
         assertEquals(CUTTING.size(), of(c.imported(), "cutter").size());
         assertEquals(30, of(c.imported(), "compactor").size());
         assertEquals(30, of(c.imported(), "decompactor").size());
@@ -586,5 +596,97 @@ class MachinesYmlTest {
     /** Picar piedra con el minero no sale más barato que sacarla de la extrusora. */
     @Test void miningIsNotACheaperExtruder() {
         assertTrue(Blocks.def("mechanical_miner").world().energy() >= byId(load(List.of()), "extruder/cobblestone").energy());
+    }
+
+    // ---- varios bloques (4E) ----
+
+    @Test void theBigOnesHaveTheirBody() {
+        assertEquals(List.of("furnace_industrial 3x3x3 26 frame_industrial 32", "multiblock_refinery 3x5x3 44 frame_quantum 16",
+                "multiblock_processor 5x3x3 44 frame_quantum 16", "multiblock_assembler 5x2x3 29 frame_quantum 8"), Blocks.BIG.stream().map(id -> {
+            var body = Blocks.def(id).body();
+            var p = body.pattern();
+            assertTrue(body.hidePieces(), id);
+            assertEquals((p.width() - 1) / 2, p.left(), id); // el controlador, en medio
+            return id + " " + p.width() + "x" + p.height() + "x" + p.depth() + " " + p.pieces().size() + " "
+                    + String.join(",", new TreeSet<>(p.pieces().values())) + " " + body.batch();
+        }).toList());
+        for (String id : Blocks.FRAMES) assertEquals(4, Blocks.def(id).yaml().getInt("craft.amount"), id);
+    }
+
+    /** Las mismas de la pequeña, al mismo coste cada una. */
+    @Test void theyDoEverythingTheSmallOnesDo() {
+        RecipesConfig c = load(List.of());
+        for (var e : Map.of("furnace_industrial", "furnace_electric", "multiblock_refinery", "distiller", "multiblock_processor", "enricher",
+                "multiblock_assembler", "assembler").entrySet()) {
+            for (List<UtilRecipe> all : List.of(c.recipes(), c.imported())) {
+                Set<String> big = new HashSet<>();
+                of(all, e.getKey()).forEach(r -> big.add(facts(r)));
+                for (UtilRecipe r : of(all, e.getValue())) assertTrue(big.contains(facts(r)), e.getKey() + ": " + r.id());
+            }
+        }
+    }
+
+    private static String facts(UtilRecipe r) {
+        return r.inputs() + " " + r.fluidInputs() + " " + r.catalyst() + " " + r.output() + " " + r.fluidOutputs() + " " + r.extras() + " "
+                + r.ticks() + " " + r.energy();
+    }
+
+    /** Una tanda entera sin mejoras cabe en lo que su nivel puede recibir por tick. */
+    @Test void aFullBatchFitsItsTransfer() {
+        RecipesConfig c = load(List.of());
+        for (String id : Blocks.BIG) {
+            var tier = EnergyConfig.DEFAULTS.tier(Blocks.def(id).tier());
+            for (UtilRecipe r : of(c.recipes(), id)) {
+                if (id.equals("multiblock_assembler") && r.id().endsWith("processor_quantum")) continue; // 200 000 RE: va más lenta, no se para
+                long perTick = (r.energy() * Blocks.def(id).body().batch() + r.ticks() - 1) / r.ticks();
+                assertTrue(perTick <= tier.transfer(), r.id() + ": " + perTick + " de " + tier.transfer());
+            }
+        }
+    }
+
+    /** La refinería: menos RE por carbón que la refinadora, a cambio del grafito, y más que quemarlo. */
+    @Test void theTowerIsPaidInGraphite() {
+        RecipesConfig c = load(List.of());
+        UtilRecipe tower = byId(c, "multiblock_refinery/fuel");
+        assertEquals(Map.of("fuel", 1000L), tower.fluidOutputs());
+        assertEquals(new Part("graphite", 1), tower.output());
+        UtilRecipe refine = byId(c, "refinery/fuel");
+        long same = tower.fluidInputs().get("crude_oil") / refine.fluidInputs().get("crude_oil") * refine.energy();
+        long graphite = c.recipes().stream().filter(r -> r.output().key().equals("graphite") && r.ticks() > 0 && !Blocks.BIG.contains(r.station()))
+                .mapToLong(r -> r.energy() / r.output().amount()).min().orElseThrow();
+        assertTrue(tower.energy() >= same + graphite, tower.energy() + " < " + same + " + " + graphite);
+        var burner = baseBlock("gen_combustion");
+        var coalGen = baseBlock("gen_coal");
+        UtilRecipe melt = byId(c, "liquefier/coal");
+        double part = melt.fluidOutputs().get("crude_oil") / (double) tower.fluidInputs().get("crude_oil");
+        double net = part * (tower.fluidOutputs().get("fuel") * burner.numbers().get("re-per-tick") / (double) burner.numbers().get("mb-per-tick")
+                - tower.energy()) - melt.energy();
+        assertEquals(38_000, net);
+        assertTrue(net > coalGen.numbers().get("re-per-tick") * coalGen.fuels().get("COAL"));
+    }
+
+    /** El procesador hace lingotes: cuesta al menos lo que enriquecer y fundir por separado, y no da más. */
+    @Test void theProcessorSavesStepsNotEnergy() {
+        RecipesConfig c = load(List.of());
+        for (String metal : List.of("iron", "gold", "copper")) {
+            UtilRecipe one = byId(c, "multiblock_processor/" + metal + "_ingot");
+            UtilRecipe enrich = byId(c, "enricher/raw_" + metal);
+            assertEquals(enrich.fluidInputs(), one.fluidInputs());
+            assertEquals(enrich.output().amount(), one.output().amount());
+            assertEquals(enrich.extras().get(0).chance(), one.extras().get(0).chance());
+            long smelt = byId(c, "furnace_electric/dust_enriched_" + metal).energy();
+            assertTrue(one.energy() >= enrich.energy() + 4 * smelt, metal);
+        }
+    }
+
+    @Test void theTwoPiecesCostWhatTheTableAsks() {
+        RecipesConfig c = load(List.of());
+        for (String piece : List.of("core_advanced", "component_dimensional")) {
+            UtilRecipe table = byId(c, piece);
+            UtilRecipe made = byId(c, "multiblock_assembler/" + piece);
+            assertEquals(Set.copyOf(table.inputs()), Set.copyOf(made.inputs()));
+            assertEquals(table.output(), made.output());
+            assertEquals(List.of(600, 100_000L), List.of(made.ticks(), made.energy()));
+        }
     }
 }

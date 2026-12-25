@@ -5,7 +5,6 @@ import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.MenuSkin;
 import com.sack.rpgroll.gui.util.ItemBuilder;
-import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.ChunkIndex;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.machine.Faces;
@@ -63,9 +62,8 @@ public final class FacesMenu extends InventoryGUI implements DeviceGui {
         for (int i = 0; i < inventory.getSize(); i++) {
             setItem(i, skin.filler(ItemBuilder.createFiller()));
         }
-        List<BlockPos> around = device.pos.neighbours();
         for (int face = 0; face < SLOTS.length; face++) {
-            setItem(SLOTS[face], faceItem(lang, device, face, index.at(around.get(face)).orElse(null), icon)); // sin skin.button: es contenido
+            setItem(SLOTS[face], faceItem(lang, device, face, index.around(device, face).stream().findFirst().orElse(null), icon)); // sin skin.button: es contenido
         }
         setItem(BACK, skin.button(new ItemBuilder(Material.ARROW).setName(lang.component("menu.back")).build()));
     }

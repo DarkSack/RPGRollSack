@@ -272,6 +272,28 @@ tres mesas) son archivos de `utilities/src/main/resources/blocks/` y entran por 
 - **Aspecto de una copia sin `model`:** el del bloque de serie de su tipo (`BlockLook`): un cable, el de su nivel; una batería,
   la de su nivel; un generador de combustibles, `gen_coal`.
 
+## 6 sexies. Máquinas de varios bloques (fase 4E)
+
+Paquete `…utilities.multiblock`. Una máquina así es un `MachineType` con `Body` (patrón, operaciones por tanda y si un modelo grande
+sustituye a las piezas). Las piezas son dispositivos `FrameType`, que no guardan nada.
+
+- **Tipos de archivo:** `type: multiblock` (lo de `machine` más `operations`, `pattern`, `pieces`, `hide-pieces` y `from`) y
+  `type: frame`. `pattern` va de abajo arriba, del frente al fondo y como la ve quien mira el frente; `C` es el controlador, abajo y en
+  la fila de delante, y un espacio es un hueco. Hasta 7×7×7.
+- **`Multiblocks`** decide si está entera. Mandan los bloques: `data` guarda `whole` en el controlador y `of` en cada pieza solo para
+  saber qué modelo se enseña. `DeviceService.Presence` avisa de lo que llega, se va o se carga; se apuntan los controladores
+  afectados y se comprueban juntos en la vuelta siguiente. Cada 100 ticks se miran todos, por la confianza y los bloques que estorban.
+- **`Device.standing`:** `SINGLE`, `WAITING` (algún chunk sin cargar), `INCOMPLETE` o `WHOLE`. Solo trabaja y trata con sus vecinas
+  si es `SINGLE` o `WHOLE` (`usable()`).
+- **Un solo bloque para los demás:** `ChunkIndex.claim` apunta las piezas; `whole(pos)` da el controlador, `around(d, cara)` los vecinos
+  de toda esa cara y `body(d)` sus posiciones. Los usan `ItemPusher`, los cables, el medidor, los menús y los clics. En la red de
+  energía ocupa todas sus posiciones (`EnergyService.extent`) y cuenta una vez.
+- **Modelos:** `<id>` es el controlador suelto, `<id>_whole` el conjunto parado y `<id>_on` en marcha. El grande se dibuja a un tercio de su
+  medida mayor y `DeviceDisplays.shape` lo agranda y lo centra. El portador es una barrera: una rejilla se vería a través.
+- **Plano:** el botón del menú y colocar el controlador enseñan un fantasma (`Ghost`) que solo ve esa persona, durante un minuto. Son
+  entidades que no se guardan con el mundo.
+- **`from`:** una máquina hace también las recetas de otras, a su coste y con su duración. Es de un solo nivel y se salta lo que no cabe.
+
 ## 7. Configuración en disco
 
 ```

@@ -75,7 +75,7 @@ public final class EnergyMeter implements Listener {
             return;
         }
         BlockPos pos = BlockPos.of(e.getClickedBlock());
-        if (index.at(pos).map(d -> d.type.energy() == null).orElse(true)) {
+        if (index.whole(pos).map(d -> d.type.energy() == null).orElse(true)) {
             return;
         }
         e.setCancelled(true);
@@ -89,7 +89,7 @@ public final class EnergyMeter implements Listener {
 
     /** Cuenta lo que hay en la pieza; {@code false} si no es un cable ni un dispositivo con energía. */
     boolean show(Player p, BlockPos pos) {
-        Device d = index.at(pos).filter(x -> x.type.energy() != null).orElse(null);
+        Device d = index.whole(pos).filter(x -> x.type.energy() != null).orElse(null);
         List<EnergyService.NetworkInfo> nets = energy.networksAt(pos);
         if (d == null && nets.isEmpty()) {
             return false;

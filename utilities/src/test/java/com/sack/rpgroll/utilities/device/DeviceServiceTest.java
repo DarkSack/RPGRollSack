@@ -1685,4 +1685,70 @@ class DeviceServiceTest {
         main.drain();
         verify(detector, times(2)).silence(d);
     }
+
+    // ---- presencia (4E) ----
+
+    private final List<String> seen = new java.util.ArrayList<>();
+
+    private void watch(DeviceService s) {
+        s.lifecycle(d -> seen.add("red+"), d -> seen.add("red-"));
+        s.presence(new DeviceService.Presence() {
+            @Override public void arrived(Device d) { seen.add("llega"); }
+            @Override public void left(Device d) { seen.add("se va"); }
+            @Override public void ready(ChunkKey k) { seen.add("listo " + k.cx() + " " + k.cz()); }
+            @Override public void gone(ChunkKey k) { seen.add("fuera " + k.cx() + " " + k.cz()); }
+            @Override public void placed(Player p, Device d) { seen.add("puesta"); }
+        });
+    }
+
+    @Test void placingAnnouncesTheDeviceAndWhoPutIt() {
+        watch(service);
+        service.place(player(true), block, type, null);
+        assertEquals(List.of(), seen);
+        settle();
+        assertEquals(List.of("llega", "red+", "puesta"), seen);
+    }
+
+    @Test void aChunkIsReadyAfterItsRows() {
+        Device d = placed(DeviceState.PAUSED);
+        index.remove(d.id);
+        watch(service);
+        load();
+        assertEquals(List.of("llega", "listo 0 0"), seen); // en pausa no entra en la red, pero está
+        seen.clear();
+        service.onChunkUnload(chunk);
+        assertEquals(List.of("fuera 0 0", "se va", "red-"), seen); // primero el chunk: así no parece una rotura
+    }
+
+    @Test void anEmptyOrNewChunkIsReadyToo() {
+        watch(service);
+        load();
+        service.onNewChunk(chunk);
+        service.onChunkUnload(chunk);
+        assertEquals(List.of("listo 0 0", "listo 0 0", "fuera 0 0"), seen);
+    }
+
+    @Test void breakingAnnouncesItsStartAndItsFailure() {
+        Device d = placed(DeviceState.OFF);
+        watch(service);
+        cancelNext.put("DeviceBreakEvent", true);
+        assertFalse(service.breakDevice(d, null));
+        assertEquals(List.of(), seen);
+        cancelNext.clear();
+        db.close();
+        assertTrue(service.breakDevice(d, null));
+        main.drain();
+        assertEquals(List.of("se va", "red-", "llega", "red+"), seen);
+        seen.clear();
+        service.pause(d);
+        service.resume(d);
+        assertEquals(List.of("red-", "red+"), seen);
+    }
+
+    @Test void evictingAnnouncesItLeft() {
+        Device d = placed(DeviceState.OFF);
+        watch(service);
+        service.evict(d.id, pos, d.owner, type);
+        assertEquals(List.of("se va", "red-"), seen);
+    }
 }

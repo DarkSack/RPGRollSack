@@ -1,0 +1,33 @@
+# Carcasa industrial (frame_industrial) de RPGRoll-Utilities-Machines. Un archivo por bloque: el id es el nombre del archivo.
+#
+# La pieza con la que se montan el horno industrial. Sola no hace nada: ni menú, ni energía, ni contenido.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type y tier. /rpgu reload avisa si hay algo pendiente.
+#   Un model nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Las que ya están colocadas se quedan donde están, y las máquinas
+#   que las llevan se paran con todo dentro. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#
+# Campos
+#   type        frame (pieza de las máquinas de varios bloques)
+#   enabled     false lo apaga sin borrar el archivo
+#   tier        1 a 5; sin model, decide cuál de las dos carcasas de serie se ve
+#   name        nombre en es, en y pt_BR
+#   model       opcional: su modelo ("pack:modelo")
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#
+# Minúsculas = un id de Utilities (material, comprimido o dispositivo); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: frame
+enabled: true
+tier: 3
+name:
+  es: "Carcasa industrial"
+  en: "Industrial Frame"
+  pt_BR: "Estrutura industrial"
+craft: {tier: 3, ingredients: {casing_advanced: 1, plate_industrial: 4, alloy_reinforced: 2}, amount: 4}

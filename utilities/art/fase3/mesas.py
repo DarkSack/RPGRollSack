@@ -124,9 +124,9 @@ def unstick(parts, step=0.05, back=False):
     return parts
 
 
-def bury(body, parts):
-    """Quita a `parts` las caras que quedan dentro del bloque o de otra pieza: no se ven y gastan textura."""
-    cubes = [([0.0] * 3, [16.0] * 3)] + [(p.frm, p.to) for p in parts if not any(p.angles()) and p.mat != 'glass']
+def bury(body, parts, block=True):
+    """Quita a `parts` las caras que quedan dentro del bloque (si lo hay) o de otra pieza: no se ven y gastan textura."""
+    cubes = ([([0.0] * 3, [16.0] * 3)] if block else []) + [(p.frm, p.to) for p in parts if not any(p.angles()) and p.mat != 'glass']
     for p in parts:
         for f in FACE_KEYS:
             k, up = AXIS[f]
@@ -381,14 +381,14 @@ def overlap(qa, qb, n):
     return points
 
 
-def check(it):
-    """Lo que en el juego saldría mal y en las vistas previas no se nota."""
+def check(it, block=True):
+    """Lo que en el juego saldría mal y en las vistas previas no se nota. `block=False`: no hay ningún bloque dentro."""
     def alpha(i, f):
         x, y, w, h = it.uv[i, f]
         return min(px[3] for fr in it.frames for row in fr[y:y + h] for px in row[x:x + w])
 
     # Cada punto de las seis caras del bloque lo tapa una sola cara: con cero se vería la rejilla y con dos parpadearía.
-    for f in FACE_KEYS:
+    for f in FACE_KEYS if block else ():
         k, up = AXIS[f]
         rects = []
         for i, p in enumerate(it.parts):
@@ -403,8 +403,9 @@ def check(it):
             assert n == 1, '%s: cara %s, zona %s x %s tapada por %d caras' % (it.id, f, u, v, n)
 
     # Detrás de una cara quitada hay otra pieza o el bloque; si no, se ve el interior hueco.
-    solids = [p for p in it.parts if p.mat != 'glass'] + [Part('block', (0, 0, 0), (16, 16, 16), 'dark')]
-    for p in solids[:-1]:
+    own = [p for p in it.parts if p.mat != 'glass']
+    solids = own + ([Part('block', (0, 0, 0), (16, 16, 16), 'dark')] if block else [])
+    for p in own:
         for f in p.hide:
             a, b, c = p.face_corners(f)
             n = apply(p.m, NORMAL[f])
@@ -438,6 +439,11 @@ def build(items, spec=__file__, out=OUT, pack=PACK):
     """Construye `spec` en `out` y copia a `pack` solo los archivos de `items`. Lo usa también la Fase 4."""
     subprocess.run([sys.executable, os.path.join(SKILL, 'build.py'), os.path.abspath(spec), '--out', out,
                     '--targets', 'vanilla'], check=True)
+    copy_to(items, out, pack)
+
+
+def copy_to(items, out, pack):
+    """Copia a `pack` los archivos de `items`, ya construidos en `out`."""
     src = os.path.join(out, 'vanilla', NS + '-resourcepack', 'assets', NS)
     dst = os.path.join(pack, 'assets', NS)
     for it in items:

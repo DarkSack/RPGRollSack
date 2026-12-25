@@ -2,7 +2,27 @@
 
 Última actualización: 2026-12-25.
 
-## Fase actual: 4D-2 · Ocho máquinas que tocan el mundo — probada en el banco y en el cliente
+## Fase actual: 4E · Cuatro máquinas de varios bloques — probada en el banco, falta el cliente
+
+Plan `docs/superpowers/plans/2026-12-25-utilities-fase4e-multibloques.md` (spec `2026-12-25-utilities-fase4e-multibloques-design.md`,
+aprobada por Sack). 1 142 pruebas unitarias en verde. Con ella están las 41 máquinas. Detalle en `QA.md`, «Fase 4E».
+
+| Criterio | Estado |
+|---|---|
+| Cuatro máquinas y dos carcasas, con modelo suelto, montado y en marcha y menú dibujado | Hecho |
+| Romper, borrar o descargar una parte no pierde ni duplica nada | Hecho: banco `piezas`, `chunks`, `worldedit` y `cortes` (diez) |
+| Para cables, vecinas y clics es un solo bloque | Hecho: banco `vecinas` y `cadena` |
+| Piezas de otra persona, solo con confianza en los dos sentidos | Hecho: banco `duenos` |
+| Actualizar desde la 4D-2 no pierde nada | Hecho: banco `conservado` |
+| 20 máquinas suben los ticks menos de 2 ms | Hecho: 0,86 ms de media con ellas y sin ellas |
+| Montar la de 44 piezas, en 5 ms como mucho | Hecho en 16 de 18; dos ticks sueltos de 6,2 y 15,5 ms, sin causa confirmada |
+| Cliente visto | Pendiente: fantasma, cuatro modelos en los cuatro lados, de noche, menús y plano |
+
+### Siguiente
+Verla en el cliente 26.3. Antes de la primera venta: fusión de los archivos instalados (`materials.yml`, `recipes.yml` y `blocks/`), jar
+de venta y tienda.
+
+## Fase 4D-2 · Ocho máquinas que tocan el mundo — probada en el banco y en el cliente
 
 Plan `docs/superpowers/plans/2026-12-24-utilities-fase4d2-mundo.md` (spec `2026-12-24-utilities-fase4d-design.md`). 1 079 pruebas
 unitarias en verde. Con ella la 4D queda completa: 37 de las 41 máquinas. Detalle en `QA.md`, «Fase 4D-2».
@@ -16,9 +36,6 @@ unitarias en verde. Con ella la 4D queda completa: 37 de las 41 máquinas. Detal
 | Actualizar desde la 4D-1 no pierde nada | Hecho: banco `conservado` |
 | 100 máquinas suben los ticks menos de 2 ms | Hecho: 0,34 ms de media |
 | Cliente visto | Hecho en 26.3: modelos, seis caras, brillo del detector y menús. Mayús+clic, solo con bots |
-
-### Siguiente
-La 4E: multibloques (refinería, procesador masivo y ensambladora avanzada). Sin diseño.
 
 ## Fase 4D-1 · Siete máquinas que trabajan con lo de dentro — probada en el banco y en el cliente
 

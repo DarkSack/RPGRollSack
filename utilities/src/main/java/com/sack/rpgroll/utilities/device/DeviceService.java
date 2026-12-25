@@ -72,6 +72,7 @@ public final class DeviceService {
     private Consumer<Device> activated = d -> { };
     private Consumer<Device> deactivated = d -> { };
     private Runnable afterImmediateSave = () -> { };
+    private Presence presence = new Presence() { };
     /**
      * Filas de dispositivos ya descargados cuyo volcado falló; van en el lote de cada volcado siguiente. Solo el hilo
      * principal. Nunca contiene un dispositivo del índice: uno vivo guarda su estado en memoria, marcado como sucio.
@@ -127,6 +128,37 @@ public final class DeviceService {
     public void lifecycle(Consumer<Device> activated, Consumer<Device> deactivated) {
         this.activated = activated;
         this.deactivated = deactivated;
+    }
+
+    /**
+     * Qué dispositivos hay, trabajen o no: a diferencia de {@link #lifecycle}, uno en pausa o con error sigue estando.
+     * Hilo principal; cada aviso va antes que el de {@link #lifecycle}.
+     */
+    public interface Presence {
+        /** Colocación confirmada, carga del chunk o rotura fallida; ya está en el índice. */
+        default void arrived(Device d) { }
+        /** Empieza su rotura, se descarga su chunk o lo saca un admin. */
+        default void left(Device d) { }
+        /** Ya se activaron todas las filas de ese chunk. */
+        default void ready(ChunkKey k) { }
+        /** Se descarga; va antes que los {@link #left} de los suyos. */
+        default void gone(ChunkKey k) { }
+        /** Alguien acaba de colocarlo; después de {@link #arrived}. */
+        default void placed(Player p, Device d) { }
+    }
+
+    public void presence(Presence p) {
+        this.presence = p;
+    }
+
+    private void leave(Device d) {
+        presence.left(d);
+        deactivated.accept(d);
+    }
+
+    private void appear(Device d) {
+        presence.arrived(d);
+        enter(d);
     }
 
     /**
@@ -238,7 +270,7 @@ public final class DeviceService {
         Device d = new Device(id, type, pos, p.getUniqueId(), "TRUSTED", DeviceState.PENDING,
                 new HashMap<>(), new DeviceInventory(type.inventorySize(), stacks));
         if (Front.has(type)) {
-            Front.set(d, Front.of(p.getYaw(), p.getPitch()));
+            Front.set(d, Front.looking(type, p.getYaw(), p.getPitch()));
         }
         // Con boundId el UUID puede ser el de un dispositivo vivo (una copia): ni índice ni display hasta confirmar.
         if (boundId == null) {
@@ -310,10 +342,11 @@ public final class DeviceService {
             Front.set(live, Front.face(d)); // mira hacia donde se puso ahora
         }
         index.put(live);
-        enter(live);
+        appear(live);
         if (bound) {
             displays.spawn(live);
         }
+        presence.placed(p, live);
     }
 
     /** La base no confirmó nada: se quita lo puesto y se devuelve el ítem; sin riesgo de duplicado. */
@@ -454,7 +487,7 @@ public final class DeviceService {
         }
         d.busy = true;
         ticks.unregister(d.id);
-        deactivated.accept(d);
+        leave(d);
         menuCloser.accept(d);
         if (d.type.plainDrop()) {
             breakPlain(d, actorOrNull);
@@ -475,7 +508,7 @@ public final class DeviceService {
                 } else {
                     d.busy = false;
                     if (index.byId(d.id).orElse(null) == d) { // un evict durante la rotura no lo resucita
-                        enter(d);
+                        appear(d);
                         redrawModel(d); // la rotura en curso pudo saltarse uno pendiente
                     }
                     audit.record(actorOrNull == null ? "-" : actorOrNull.getName(), "device.break.failed",
@@ -498,7 +531,7 @@ public final class DeviceService {
             if (ex != null) {
                 d.busy = false;
                 if (index.byId(d.id).orElse(null) == d) {
-                    enter(d);
+                    appear(d);
                     redrawModel(d);
                 }
                 audit.record(actor, "device.break.failed", d.id.toString(), String.valueOf(ex));
@@ -553,7 +586,7 @@ public final class DeviceService {
         Device live = index.byId(id).orElse(null);
         if (live != null) {
             ticks.unregister(id);
-            deactivated.accept(live);
+            leave(live);
             menuCloser.accept(live);
         }
         World w = pos == null ? null : worlds.apply(pos.world());
@@ -606,7 +639,7 @@ public final class DeviceService {
         index.byId(p.deviceId()).filter(x -> p.pos().equals(x.pos)).ifPresent(x -> {
             index.remove(x.id);
             ticks.unregister(x.id);
-            deactivated.accept(x);
+            leave(x);
         });
     }
 
@@ -654,8 +687,14 @@ public final class DeviceService {
             }
             if (chunk.isLoaded()) { // si se descargó mientras tanto, la próxima carga lo repite
                 applyPlan(chunk, rows);
+                presence.ready(k);
             }
         }));
+    }
+
+    /** Hilo principal: un chunk recién generado no tiene dispositivos, pero una máquina de al lado puede ocuparlo. */
+    public void onNewChunk(Chunk chunk) {
+        presence.ready(key(chunk));
     }
 
     /**
@@ -774,7 +813,7 @@ public final class DeviceService {
         }
         displays.ensureOne(d);
         index.put(d);
-        enter(d);
+        appear(d);
     }
 
     /**
@@ -834,6 +873,7 @@ public final class DeviceService {
      * ocupados (rotura en curso) se quedan: su fila va a forma de ítem y {@code finishBreak} los saca.
      */
     public void onChunkUnload(Chunk chunk) {
+        presence.gone(key(chunk));
         List<Device> leaving = index.in(key(chunk)).stream().filter(d -> !d.busy).toList();
         // Fila completa (con inventario): un dispositivo que sale del índice no restaura `changed` si falla un
         // volcado anterior suyo, así que esta instantánea debe cubrir el inventario pendiente.
@@ -842,7 +882,7 @@ public final class DeviceService {
         leaving.forEach(d -> {
             index.remove(d.id);
             ticks.unregister(d.id);
-            deactivated.accept(d);
+            leave(d);
         });
         if (leaving.isEmpty()) {
             if (!unsaved.isEmpty()) saveImmediately(List.of()); // reintenta lo pendiente; los enlaces esperan a su volcado

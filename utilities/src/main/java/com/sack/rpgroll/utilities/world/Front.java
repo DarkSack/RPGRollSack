@@ -4,8 +4,9 @@ import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.DeviceView;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.machine.WorkMachine;
+import com.sack.rpgroll.utilities.multiblock.Body;
 
-/** La cara por la que trabaja una máquina, en el orden de {@code BlockPos.neighbours()}: N, S, E, W, UP, DOWN. */
+/** La cara por la que trabaja una máquina, o la que da a quien puso una de varios bloques, en el orden de {@code BlockPos.neighbours()}: N, S, E, W, UP, DOWN. */
 public final class Front {
     private static final String KEY = "front";
     private static final int FACES = 6;
@@ -19,7 +20,7 @@ public final class Front {
     private Front() {}
 
     public static boolean has(DeviceType t) {
-        return t instanceof WorkMachine m && m.front();
+        return t instanceof WorkMachine m && m.front() || Body.of(t) != null;
     }
 
     /** La cara hacia la que mira un jugador. */
@@ -32,6 +33,16 @@ public final class Front {
             case 2 -> 0;
             default -> 2;
         };
+    }
+
+    /** El frente de una de varios bloques: la cara lateral que mira a quien la pone. */
+    public static int facing(float yaw) {
+        return of(yaw, 0) ^ 1; // van por parejas
+    }
+
+    /** El que le toca a ese tipo al colocarlo. */
+    public static int looking(DeviceType t, float yaw, float pitch) {
+        return Body.of(t) != null ? facing(yaw) : of(yaw, pitch);
     }
 
     public static int face(DeviceView d) {

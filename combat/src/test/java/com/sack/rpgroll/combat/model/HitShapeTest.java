@@ -61,6 +61,16 @@ class HitShapeTest {
         assertTrue(hits(HitShape.arc(3, 90, 1.5), new Vector(0, -1, 0), body(0.5, 0, 0.5)));
     }
 
+    /** Los cristales del Gólem cristalino, vistos desde sus pies: a más de 50 grados. */
+    @Test
+    void arcAlwaysHitsWhatIsUnderTheCrosshairWithinReach() {
+        HitShape arc = HitShape.arc(3, 90, 1.5);
+        BoundingBox crystal = new BoundingBox(-0.3, 3.3, 0.5, 0.3, 5.2, 1.1);
+        assertTrue(hits(arc, new Vector(0, 2, 0.8).normalize(), crystal), "encima y en la mira");
+        assertFalse(hits(arc, FORWARD, crystal), "encima, mirando al frente");
+        assertFalse(hits(arc, new Vector(0, 2, 0.8).normalize(), crystal.clone().shift(0, 2, 0)), "en la mira y lejos");
+    }
+
     @Test
     void arcHitsTargetOverlappingTheAttacker() {
         assertTrue(hits(HitShape.arc(3, 60, 1.5), FORWARD, body(0, 0, 0)));

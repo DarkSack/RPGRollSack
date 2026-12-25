@@ -14,6 +14,7 @@ place:
 device:
   debug_buffer:
     name: "Buffer de diagnóstico"
+  sneak_to_break: "&eAgache-se e bata para quebrar a máquina inteira."
   access-denied: "&cVocê não tem acesso a este dispositivo."
   menu-unavailable: "&eO menu do dispositivo ainda não está disponível."
 prompt:
@@ -32,6 +33,7 @@ state:
   ERROR: "Erro"
   LOCKED: "Bloqueado"
   BROKEN: "Quebrado"
+  INCOMPLETE: "Incompleta"
 access:
   private: "Privado"
   trusted: "De confiança"
@@ -115,6 +117,13 @@ menu:
     faces_hint: "&7Clique para escolher por onde entra e por onde sai."
     front: "&eFrente: &f{face}"
     front_hint: "&7Trabalha no bloco desse lado. Clique para girá-la."
+    plan: "&ePlanta"
+    plan_missing: "&7Faltam {count} de {piece}."
+    plan_blocked: "&cHá outro bloco em {count} desses lugares."
+    plan_foreign: "&c{count} são de outra pessoa ou de outra máquina."
+    plan_hint: "&7Clique para ver onde vai cada peça."
+    plan_waiting: "&7Uma parte está em um chunk não carregado."
+    plan_whole: "&aCompleta: não falta nada."
     redstone: "&eRedstone: &f{mode}"
     redstone_hint: "&7Clique para escolher quando trabalha."
     pick: "&7Receita: &f{recipe}"
@@ -272,6 +281,7 @@ rpgu:
       extra: "{file}: '{recipe}' tem saídas extras inválidas (quantidade de 1 a 64 e chance maior que 0 e no máximo 1, e devem caber nas saídas); ignorada."
       yield: "{file}: '{recipe}' dá mais por minério bruto do que max-yield-per-raw (um inteiro a partir de 1) permite; ignorada."
       recycle: "{file}: '{recipe}' não pode ser reciclado: a peça tem que ser do Utilities, ter receita de mesa e devolver algo (no máximo 6 coisas), e recycle leva uma lista items, return-percent de 0 a 75 e scrap de 0 a 64; ignorado."
+      from: "{file}: '{recipe}' herda (from) de uma máquina que não está registrada ou dela mesma; essa é ignorada."
       yaml: "{file}: não foi possível ler o arquivo ou falta a seção 'recipes' ou 'machines' (deve ser um mapa; {} se não houver receitas)."
     block:
       yaml: "{file}: o arquivo não pôde ser lido como YAML; o bloco '{id}' é ignorado."
@@ -311,6 +321,11 @@ rpgu:
       collects: "{file}: '{id}' precisa de collects: items ou experience; ignorado."
       max-animals: "{file}: '{id}' precisa de um max-animals inteiro de 1 a 256; ignorado."
       pick: "{file}: '{id}' tem um pick que não é strict (só vale em type: machine); ignorado."
+      operations: "{file}: '{id}' não tem um operations inteiro de 1 a 64; ignorado."
+      pattern: "{file}: '{id}' tem um pattern inválido: camadas e filas iguais, no máximo 7 × 7 × 7, um só C embaixo e na fila da frente, e cada letra em pieces; ignorado."
+      pieces: "{file}: '{id}' precisa de pieces: uma letra (nem C nem espaço) com o id da sua peça; ignorado."
+      hide-pieces: "{file}: '{id}' tem um hide-pieces que não é true ou false; ignorado."
+      from: "{file}: '{id}' tem um from que não é uma lista de ids de máquinas; ignorado."
       disable-with: "{file}: '{id}' tem um disable-with que não é uma lista de plugins (não pode ser usado em uma mesa); ignorado."
   blocks:
     restart_pending: "{ids}: estas mudanças de blocks/ valem depois de reiniciar o servidor."

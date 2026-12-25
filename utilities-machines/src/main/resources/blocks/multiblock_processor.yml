@@ -1,0 +1,97 @@
+# Procesador de minerales (multiblock_processor) de RPGRoll-Utilities-Machines. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on, model_whole, menu, craft, ticks, energy, import, from y recipes.
+#   Al reiniciar: crear o borrar archivos, enabled, type, tier, slots, fluids, operations, pattern, pieces y hide-pieces.
+#   /rpgu reload avisa si hay algo pendiente.
+#   Un model o un menu nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Las máquinas ya colocadas se quedan quietas con su contenido y un
+#   administrador saca sus ítems con /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#   Bajar slots o fluids no borra nada: lo que quede fuera se guarda y vuelve si el tamaño vuelve (recover también lo entrega).
+#
+# Cómo se monta
+#   Pon el controlador (este bloque): su frente queda hacia ti, y durante un minuto verás dónde va cada pieza. Puedes volver a verlo
+#   con el botón «Plano» de su menú. Al poner la última se monta sola. Todas las piezas tienen que ser de quien puso el controlador o
+#   de alguien de confianza. Si falta una, la máquina se para con todo dentro y sigue al reponerla.
+#   Montada es un solo bloque: su menú se abre desde cualquier pieza, y los cables y las máquinas de al lado valen en cualquiera.
+#   El controlador se rompe agachándose y golpeando; las piezas, golpeando.
+#
+# Campos
+#   type        multiblock (máquina de recetas de varios bloques)
+#   enabled     false lo apaga sin borrar el archivo
+#   tier        1 a 5: búfer y transferencia de ese nivel en energy.yml de RPGRoll-Utilities
+#   name        nombre en es, en y pt_BR
+#   model, model_on, menu   opcionales: modelo apagado y encendido (item_model, "pack:modelo") y fondo del menú.
+#               Si faltan, los de este bloque o los genéricos de máquina
+#   model_whole opcional: el modelo del conjunto montado; model es el del controlador suelto y model_on, el del conjunto en marcha
+#   operations  operaciones a la vez sin mejoras, de 1 a 64. La mejora de paralelo las multiplica
+#   pattern     las capas, de abajo arriba; cada una, sus filas del frente al fondo, y cada fila de izquierda a derecha mirando el
+#               frente. C es el controlador: uno solo, en la capa de abajo y en la fila del frente. Un espacio puede tener cualquier cosa.
+#               Hasta 7 × 7 × 7
+#   pieces      qué bloque es cada letra
+#   hide-pieces true (de serie): montada, un modelo grande sustituye a las piezas; false: se siguen viendo
+#   slots       inputs y outputs de 1 a 6; one_per_ingredient: cada ingrediente en una sola ranura
+#   fluids      hasta dos depósitos de entrada (role: input) y dos de salida (role: output), de 1 a 1000000 mB; 1000 mB = un
+#               cubo. Cada uno lleva un solo fluido a la vez. Los fluidos y sus colores están en fluids.yml de RPGRoll-Utilities
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#   ticks       lo que tarda una operación, de 5 a 72000 (20 = 1 segundo)
+#   energy      RE de una operación; por tick, como mucho 1/20 del búfer de la máquina. Se cobra por tick y en enteros
+#               hacia arriba: si energy no es múltiplo de ticks, la operación gasta algo más de lo escrito
+#   import      además, recetas de otro sitio con esos ticks y esa energía: smelting (las de horno del juego), stonecutting
+#               (las del cortapiedras), compression o decompression (los comprimidos de Utilities, en un sentido o en
+#               otro). No salen en el recetario, y las de aquí mandan si gastan lo mismo. Si de una misma cosa salen
+#               varias, la máquina hace la primera; en su menú, un clic en el reloj elige cuál
+#   from        además, todas las recetas de esas máquinas, a su mismo coste. Las que no caben en esta se saltan
+#   recipes     ingredients, de 1 a 64 de cada uno y no más clases que inputs; output, que puede ser vanilla y si falta
+#               es el nombre de la receta; amount, 1 si falta. Cada receta puede llevar sus propios ticks y energy
+#               fluid_inputs    {fluido: mB} que gasta; uno por depósito de entrada
+#               fluid_outputs   {fluido: mB} que da; uno por depósito de salida. Sin output, la receta solo da fluidos
+#               catalyst        {fluido: mB} que tiene que haber dentro y no se gasta
+#               extra           salidas con suerte: [{item: dust_gold, amount: 1, chance: 0.1}]; chance, de 0 a 1
+#               Una receta puede no llevar ingredients si lleva fluid_inputs o catalyst. Si hay varias así, la máquina hace la
+#               primera que pueda; en su menú, un clic en el reloj elige cuál
+#   blocks.energy-multiplier y blocks.time-multiplier de config.yml multiplican energy y ticks de todos los bloques.
+#
+# Minúsculas = un id de Utilities (material, comprimido o dispositivo); MAYÚSCULAS = un material de Minecraft.
+#
+# Una receta que incumple una regla se omite y queda en el log con el primer motivo (/rpgu recipe validate):
+#   machine      import no es válido
+#   from         una máquina de from no está registrada
+#   id, ingredients, output, amount, ticks, energy
+#   fluid        un fluido que no está en fluids.yml, o más mB o más fluidos de los que caben en los depósitos
+#   extra        extra no es válido
+#   yield        da más de max-yield-per-raw (4) por mineral bruto, contando las extra como si salieran siempre
+#   conflict     otra receta de esta máquina gasta las mismas cosas
+#   gain         con otras recetas daría vueltas sacando más de lo que se mete
+# Un archivo o un campo de bloque no válido omite el bloque entero (/rpgu blocks validate).
+#
+# Cuidado: "gain" conoce las recetas de Utilities y las de horno, pero no las de la mesa de crafteo del juego ni las de
+# otros plugins. Antes de bajar el coste de algo que se pueda deshacer en la mesa (bloques, pepitas), haz la cuenta.
+type: multiblock
+enabled: true
+tier: 4
+name:
+  es: "Procesador de minerales"
+  en: "Ore Processor"
+  pt_BR: "Processador de minérios"
+operations: 16
+pattern:
+  - ["##C##", "#####", "#####"]
+  - ["#####", "#####", "#####"]
+  - ["#####", "#####", "#####"]
+pieces: {"#": frame_quantum}
+hide-pieces: true
+slots: {inputs: 6, outputs: 6, one_per_ingredient: false}
+fluids: [{role: input, capacity: 128000}]
+craft: {tier: 4, ingredients: {casing_advanced: 2, material_dense: 4, core_advanced: 2, motor: 8, processor_quantum: 1}}
+ticks: 300
+energy: 20000
+from: [enricher]
+recipes:
+  iron_ingot: {ingredients: {RAW_IRON: 1}, fluid_inputs: {distilled_water: 2000}, output: IRON_INGOT, amount: 3, extra: [{item: IRON_INGOT, amount: 1, chance: 0.5}]}
+  gold_ingot: {ingredients: {RAW_GOLD: 1}, fluid_inputs: {distilled_water: 2000}, output: GOLD_INGOT, amount: 3, extra: [{item: GOLD_INGOT, amount: 1, chance: 0.5}]}
+  copper_ingot: {ingredients: {RAW_COPPER: 1}, fluid_inputs: {distilled_water: 2000}, output: COPPER_INGOT, amount: 3, extra: [{item: COPPER_INGOT, amount: 1, chance: 0.5}]}

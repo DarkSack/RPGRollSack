@@ -29,7 +29,10 @@ final class Blocks {
     /** Las de la 4D-2: tocan el mundo y no hacen recetas. */
     static final List<String> WORLD = List.of("mechanical_miner", "block_placer", "mechanical_user", "auto_fisher", "item_collector",
             "xp_collector", "auto_feeder", "industrial_detector");
-    static final List<String> IDS = Stream.of(DRY, WET, LATE, INSIDE, WORLD).flatMap(List::stream).toList();
+    /** Las de varios bloques, de la 4E, y las carcasas con las que se montan. */
+    static final List<String> BIG = List.of("furnace_industrial", "multiblock_refinery", "multiblock_processor", "multiblock_assembler");
+    static final List<String> FRAMES = List.of("frame_industrial", "frame_quantum");
+    static final List<String> IDS = Stream.of(DRY, WET, LATE, INSIDE, WORLD, BIG, FRAMES).flatMap(List::stream).toList();
 
     private Blocks() {}
 

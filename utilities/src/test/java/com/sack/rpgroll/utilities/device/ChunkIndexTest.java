@@ -63,4 +63,63 @@ class ChunkIndexTest {
         }
         assertEquals(0, ix.countIn(new ChunkKey("w", 0, 0), false));
     }
+
+    // ---- conjuntos (4E) ----
+
+    private static final java.util.List<java.util.List<BlockPos>> NOWHERE = java.util.Collections.nCopies(6, java.util.List.of());
+
+    private static BlockPos at(int x, int z) {
+        return new BlockPos("w", x, 64, z);
+    }
+
+    @Test void aClaimedPieceAnswersWithItsController() {
+        ChunkIndex ix = new ChunkIndex();
+        Device big = dev(UUID.randomUUID(), 0, 0);
+        Device piece = dev(UUID.randomUUID(), 1, 0);
+        Device loose = dev(UUID.randomUUID(), 5, 0);
+        ix.put(big);
+        ix.put(piece);
+        ix.put(loose);
+        assertSame(piece, ix.whole(at(1, 0)).orElseThrow());
+        ix.claim(big, java.util.Set.of(at(1, 0)), NOWHERE);
+        assertSame(big, ix.whole(at(1, 0)).orElseThrow());
+        assertSame(piece, ix.at(at(1, 0)).orElseThrow());
+        assertSame(big, ix.whole(at(0, 0)).orElseThrow());
+        assertSame(loose, ix.whole(at(5, 0)).orElseThrow());
+        assertTrue(ix.whole(at(9, 9)).isEmpty());
+        ix.claim(big, java.util.Set.of(at(5, 0)), NOWHERE); // sustituye a la anterior
+        assertSame(piece, ix.whole(at(1, 0)).orElseThrow());
+        assertSame(big, ix.whole(at(5, 0)).orElseThrow());
+        ix.release(big);
+        assertSame(loose, ix.whole(at(5, 0)).orElseThrow());
+    }
+
+    @Test void removingTheControllerFreesItsPieces() {
+        ChunkIndex ix = new ChunkIndex();
+        Device big = dev(UUID.randomUUID(), 0, 0);
+        Device piece = dev(UUID.randomUUID(), 1, 0);
+        ix.put(big);
+        ix.put(piece);
+        ix.claim(big, java.util.Set.of(at(1, 0)), NOWHERE);
+        ix.remove(big.id);
+        assertSame(piece, ix.whole(at(1, 0)).orElseThrow());
+    }
+
+    @Test void aNeighbourOfSeveralPiecesCountsOnce() {
+        ChunkIndex ix = new ChunkIndex();
+        Device big = dev(UUID.randomUUID(), 0, 0);
+        Device other = dev(UUID.randomUUID(), 0, -1);
+        Device small = dev(UUID.randomUUID(), 2, -1);
+        ix.put(big);
+        ix.put(other);
+        ix.put(small);
+        java.util.List<java.util.List<BlockPos>> sides = new java.util.ArrayList<>(NOWHERE);
+        sides.set(0, java.util.List.of(at(0, -1), at(1, -1), at(2, -1), at(3, -1)));
+        ix.claim(big, java.util.Set.of(at(1, 0), at(2, 0), at(3, 0)), sides);
+        ix.claim(other, java.util.Set.of(at(1, -1)), NOWHERE);
+        assertEquals(java.util.List.of(other, small), ix.around(big, 0));
+        assertEquals(java.util.List.of(), ix.around(big, 1));
+        assertEquals(java.util.List.of(at(2, -2)), ix.outside(small, 0)); // sin montar, el vecino de siempre
+        assertEquals(java.util.List.of(big), ix.around(small, 1));
+    }
 }

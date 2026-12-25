@@ -314,4 +314,70 @@ class DeviceListenerTest {
         put(cable, 3, owner);
         verify(place(cable, p, 8)).setCancelled(true);            // límite de cables por chunk: 2
     }
+
+    // ---- máquinas de varios bloques (4E) ----
+
+    @Test void clickingAPieceOpensItsController() {
+        UUID owner = UUID.randomUUID();
+        Device piece = at(1, Material.BARRIER, UUID.randomUUID()); // de alguien de confianza
+        Device loose = at(3, Material.BARRIER, owner);
+        Device big = at(2, Material.BARRIER, owner);
+        index.claim(big, Set.of(piece.pos), java.util.Collections.nCopies(6, java.util.List.of()));
+        Player p = survival(owner, true);
+        when(p.hasPermission("rpgutilities.machine.use")).thenReturn(true);
+        java.util.List<Device> opened = new java.util.ArrayList<>();
+        var l = new DeviceListener(service, index, mock(UtilitiesItems.class), mock(UtilitiesRegistry.class),
+                new PlacementRules(50, 16, 2000, 256, Set.of()), mock(TrustRepository.class), mock(LangManager.class),
+                (who, d) -> opened.add(d), ev -> { });
+        for (int x : new int[] {1, 3, 2}) l.onInteract(rightClick(p, block(x), false));
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(big, loose, big), opened);
+        l.protection((pl, b) -> true);
+        when(p.hasPermission("rpgutilities.bypass")).thenReturn(true);
+        l.onInteract(leftClick(p, block(1)));
+        verify(service).breakDevice(piece, p); // se rompe la pieza tocada
+    }
+
+    /** Se construye con decenas de ellas: una suelta es como un bloque cualquiera, sin menú y sin tener que agacharse. */
+    @Test void aLooseFrameIsBuiltUponWithoutSneaking() {
+        UUID owner = UUID.randomUUID();
+        var frame = new com.sack.rpgroll.utilities.multiblock.FrameType(com.sack.rpgroll.utilities.block.BlockFile.parse("frame",
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(new java.io.StringReader("type: frame\ntier: 3\n")), t -> 0L).def(), () -> null);
+        Device piece = new Device(UUID.randomUUID(), frame, new BlockPos("w", 1, 64, 0), owner, "PRIVATE", DeviceState.OFF,
+                new HashMap<>(), new DeviceInventory(0, null));
+        index.put(piece);
+        Player p = survival(owner, true);
+        PlayerInteractEvent e = rightClick(p, block(1), true);
+        listener(true).onInteract(e);
+        verify(e, never()).setCancelled(true);
+        Device big = at(2, Material.BARRIER, owner);
+        index.claim(big, Set.of(piece.pos), java.util.Collections.nCopies(6, java.util.List.of()));
+        listener(true).onInteract(e);
+        verify(e).setCancelled(true); // montada ya es su máquina
+    }
+
+    /** Una barrera cae de un golpe: el controlador, solo agachándose. */
+    @Test void theControllerNeedsSneakingToBreak() {
+        UUID owner = UUID.randomUUID();
+        var type = new com.sack.rpgroll.utilities.machine.MachineType(new com.sack.rpgroll.utilities.api.MachineSpec("big", 3, 1, false),
+                com.sack.rpgroll.utilities.energy.EnergyConfig.DEFAULTS, () -> null, () -> null, d -> { },
+                () -> com.sack.rpgroll.utilities.block.BlockLook.of("big"), () -> null, () -> null, false,
+                new com.sack.rpgroll.utilities.multiblock.Body(com.sack.rpgroll.utilities.multiblock.Pattern.parse(
+                        java.util.List.of(java.util.List.of("C#")), java.util.Map.of('#', "frame")), 1, true));
+        Device big = new Device(UUID.randomUUID(), type, new BlockPos("w", 1, 64, 0), owner, "PRIVATE", DeviceState.OFF,
+                new HashMap<>(), new DeviceInventory(0, null));
+        index.put(big);
+        LangManager lang = mock(LangManager.class);
+        var l = new DeviceListener(service, index, mock(UtilitiesItems.class), mock(UtilitiesRegistry.class),
+                new PlacementRules(50, 16, 2000, 256, Set.of()), mock(TrustRepository.class), lang, null, ev -> { });
+        l.protection((pl, b) -> true);
+        Player p = survival(owner, true);
+        PlayerInteractEvent standing = leftClick(p, block(1));
+        l.onInteract(standing);
+        verify(standing).setCancelled(true);
+        verify(service, never()).breakDevice(any(), any());
+        verify(lang).send(p, "device.sneak_to_break");
+        when(p.isSneaking()).thenReturn(true);
+        l.onInteract(leftClick(p, block(1)));
+        verify(service).breakDevice(big, p);
+    }
 }

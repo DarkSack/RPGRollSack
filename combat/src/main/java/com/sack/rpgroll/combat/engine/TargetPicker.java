@@ -7,13 +7,16 @@ import java.util.List;
 /** De todos los que están dentro del golpe, a quién le da y en qué orden. */
 public final class TargetPicker {
 
+    /** {@code GRAZED}: solo toca el margen que se añade a su caja. */
+    public enum Aim { DIRECT, GRAZED, NONE }
+
     /**
-     * @param aimed    la mira está encima
+     * @param aim      si la mira está encima
      * @param hostile  cuenta como objetivo aunque no se le apunte
      * @param distance bloques hasta el atacante
      * @param angle    grados respecto a la mira
      */
-    public record Candidate<T>(T target, boolean aimed, boolean hostile, double distance, double angle) {
+    public record Candidate<T>(T target, Aim aim, boolean hostile, double distance, double angle) {
     }
 
     private TargetPicker() {
@@ -25,8 +28,8 @@ public final class TargetPicker {
      */
     public static <T> List<T> pick(List<Candidate<T>> candidates, boolean hostileOnly, int max) {
 
-        Candidate<T> aimed = candidates.stream().filter(Candidate::aimed)
-                .min(Comparator.comparingDouble(Candidate::distance)).orElse(null);
+        Candidate<T> aimed = candidates.stream().filter(c -> c.aim() != Aim.NONE)
+                .min(Comparator.<Candidate<T>, Aim>comparing(Candidate::aim).thenComparingDouble(Candidate::distance)).orElse(null);
 
         List<Candidate<T>> rest = new ArrayList<>(candidates.stream()
                 .filter(c -> c != aimed && (c.hostile() || !hostileOnly))

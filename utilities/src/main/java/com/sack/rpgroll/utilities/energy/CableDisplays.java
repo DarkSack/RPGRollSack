@@ -79,9 +79,9 @@ public final class CableDisplays {
         }
     }
 
-    /** Uno ocupado se está rompiendo: ya salió de la red aunque siga en el índice hasta que termine. */
+    /** Uno ocupado se está rompiendo: ya salió de la red aunque siga en el índice hasta que termine. De uno de varios bloques, cualquier pieza. */
     private boolean connects(BlockPos q) {
-        return index.at(q).filter(d -> !d.busy && role(d) != null).isPresent();
+        return index.whole(q).filter(d -> !d.busy && d.usable() && role(d) != null).isPresent();
     }
 
     private static EnergyRole role(Device d) {

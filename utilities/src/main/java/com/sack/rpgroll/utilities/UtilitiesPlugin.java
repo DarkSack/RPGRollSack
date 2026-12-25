@@ -102,6 +102,13 @@ import com.sack.rpgroll.utilities.gui.FluidIcons;
 import com.sack.rpgroll.utilities.gui.MachineMenu;
 import com.sack.rpgroll.utilities.machine.ItemPusher;
 import com.sack.rpgroll.utilities.machine.MachineType;
+import com.sack.rpgroll.utilities.api.DeviceState;
+import com.sack.rpgroll.utilities.multiblock.BukkitGhost;
+import com.sack.rpgroll.utilities.multiblock.Ghost;
+import com.sack.rpgroll.utilities.multiblock.Multiblocks;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.World;
 import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.gui.RecipeViewerMenu;
 import com.sack.rpgroll.utilities.gui.TableMenu;
@@ -183,6 +190,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private DeviceListener deviceListener;
     private DeviceService devices;
     private EnergyService energy;
+    private Ghost ghost;
     private ItemEnergyRepository itemEnergy;
     private CompressionRecipes compression;
     /** Los fluidos de la última lectura buena de fluids.yml; las máquinas y las recetas lo leen cada vez. */
@@ -324,8 +332,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         }));
         devices.registerJournalHandlers(journal);
         BiPredicate<Player, Device> canUse = (p, d) -> DeviceListener.allowed(p, d, trust, true, "rpgutilities.machine.use");
-        ItemPusher pusher = new ItemPusher(index, (a, b) -> DeviceListener.canAccess(a.owner, b.owner, b.access, trust, true)
-                && DeviceListener.canAccess(b.owner, a.owner, a.access, trust, true), devices::moved,
+        BiPredicate<Device, Device> mutual = (a, b) -> DeviceListener.canAccess(a.owner, b.owner, b.access, trust, true)
+                && DeviceListener.canAccess(b.owner, a.owner, a.access, trust, true);
+        MachineMenu.Blueprint blueprint = multiblocks(devices, displays, mutual);
+        ItemPusher pusher = new ItemPusher(index, mutual, devices::moved,
                 new FluidPusher(() -> fluidsConfig, tier -> energyConfig.tier(tier).fluidTransfer())::move);
         loadFluids();
         machineTypes = (spec, look) -> new MachineType(spec, energyConfig, () -> recipeLoader.machines(), () -> recipeItems,
@@ -349,9 +359,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "detector" -> new DetectorType(d, energyConfig, zone, look);
             case "tank" -> new TankType(d, look, () -> fluidsConfig, () -> recipeItems, pusher::push);
             case "pump" -> new PumpType(d, energyConfig, look, () -> fluidsConfig, () -> recipeItems, pusher::push, PumpWorld.BUKKIT);
-            case "machine" -> new MachineType(new MachineSpec(d.id(), d.tier(), d.inputs(), d.outputs(), d.onePerIngredient(),
+            case "machine", "multiblock" -> new MachineType(new MachineSpec(d.id(), d.tier(), d.inputs(), d.outputs(), d.onePerIngredient(),
                     d.tanks()), energyConfig, () -> recipeLoader.machines(), () -> recipeItems, pusher::push, look, () -> fluidsConfig,
-                    java.util.random.RandomGenerator::getDefault, d.strict());
+                    java.util.random.RandomGenerator::getDefault, d.strict(), d.body());
             case "repairer" -> new ItemMachineType(d, energyConfig, new RepairWork(d, Gear.BUKKIT, Stacks.BUKKIT), () -> recipeItems,
                     pusher::push, look);
             case "enchanter" -> new ItemMachineType(d, energyConfig, new EnchantWork(d, Gear.BUKKIT, Stacks.BUKKIT), () -> recipeItems,
@@ -370,7 +380,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 (p, d) -> (switch (d.type) {
                     case TableType t -> new TableMenu(p, d, lang, index, trust, main, canUse, () -> recipeLoader.current(),
                             recipeItems, Stacks.BUKKIT, prompts, "");
-                    case WorkMachine t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
+                    case WorkMachine t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons, blueprint);
                     case DetectorType t -> new DetectorMenu(p, d, lang, index, trust, main, canUse);
                     case OneTankType t -> new FluidDeviceMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
                     default -> new DeviceMenu(p, d, lang, index, trust, main, canUse, fluidIcons);
@@ -445,6 +455,51 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         // expansiones (antes, sus dispositivos se tomarían por desconocidos y se dejarían sin activar).
     }
 
+    /** Las máquinas de varios bloques: cuáles están enteras, cómo se ven y el plano que enseña su menú. */
+    private MachineMenu.Blueprint multiblocks(DeviceService devices, DeviceDisplays displays, BiPredicate<Device, Device> mutual) {
+        Ghost[] ghost = new Ghost[1]; // cada uno necesita al otro
+        Multiblocks all = new Multiblocks(index, main, mutual, p -> {
+            World w = Bukkit.getWorld(p.world());
+            return w == null || w.getBlockAt(p.x(), p.y(), p.z()).isReplaceable();
+        }, new Multiblocks.Effects() {
+            @Override public void redraw(Device d) {
+                if (index.byId(d.id).orElse(null) == d) displays.ensureOne(d);
+            }
+
+            @Override public boolean hides(Device c) { return c.type instanceof MachineType m && m.big(); }
+
+            @Override public void formed(Device c, java.util.Set<BlockPos> pieces, boolean now) {
+                energy.extent(c, pieces);
+                if (c.state != DeviceState.PAUSED && c.state != DeviceState.ERROR) energy.onActivate(c);
+                World w = now ? Bukkit.getWorld(c.pos.world()) : null;
+                if (w == null) return;
+                w.playSound(c.location().add(0.5, 0.5, 0.5), Sound.BLOCK_BEACON_ACTIVATE, 1, 1.2f);
+                for (BlockPos p : pieces) w.spawnParticle(Particle.ELECTRIC_SPARK, p.x() + 0.5, p.y() + 0.5, p.z() + 0.5, 3, 0.5, 0.5, 0.5, 0);
+            }
+
+            @Override public void broken(Device c, java.util.Set<BlockPos> pieces) { waiting(c); }
+
+            @Override public void waiting(Device c) {
+                energy.onDeactivate(c);
+                energy.extent(c, java.util.Set.of());
+            }
+
+            @Override public void changed(Device c) { ghost[0].changed(c); }
+
+            @Override public void placed(Player p, Device c) { ghost[0].show(p, c); }
+        });
+        ghost[0] = new Ghost(all::missing, all::piece, d -> index.byId(d.id).orElse(null) == d, new BukkitGhost(this, this::stationIcon));
+        this.ghost = ghost[0];
+        devices.presence(all);
+        scheduler.addSystemTask("multiblocks", 100, now -> all.sweep());
+        scheduler.addSystemTask("multiblock-ghost", 20, now -> ghost[0].tick());
+        return new MachineMenu.Blueprint() {
+            @Override public Map<BlockPos, Multiblocks.Need> missing(Device d) { return all.missing(d); }
+            @Override public String piece(Device d, BlockPos at) { return all.piece(d, at); }
+            @Override public void show(Player p, Device d) { ghost[0].show(p, d); }
+        };
+    }
+
     /** Las secciones de generadores que tuvo energy.yml y el archivo de blocks/ que las sustituye. */
     private static final Map<String, String> LEGACY_FILES = Map.of("coal", "gen_coal", "solar", "solar_panel",
             "lava", "gen_lava", "combustion", "gen_combustion", "biomass", "gen_biomass");
@@ -459,6 +514,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             Supplier<FluidsConfig> fluids, Supplier<RecipeItems> items) {
         return switch (d.type()) {
             case "cable" -> new CableType(d, c, look);
+            case "frame" -> new com.sack.rpgroll.utilities.multiblock.FrameType(d, look);
             case "generator_fuel" -> new FuelGenerator(d, c, look);
             case "solar" -> new SolarPanel(d, c, look);
             case "generator_lava" -> new LavaGenerator(d, c, look);
@@ -900,6 +956,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         // Cada paso aislado: un fallo no impide los siguientes, y todo tolera un arranque a medias (nulls).
         // Los menús van primero: lo que se movió en ellos entra en el volcado y después ya no se puede mover nada.
         step("menús abiertos", () -> closeMenus(Bukkit.getOnlinePlayers(), getLogger()));
+        step("planos", () -> {
+            if (ghost != null) ghost.clear();
+        });
         step("entregas en vuelo", () -> {
             if (main != null) {
                 main.drain();

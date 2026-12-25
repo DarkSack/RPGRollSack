@@ -252,7 +252,7 @@ public final class RpguAdminCommands {
         }
         long amount = parsed;
         Block b = p.getTargetBlockExact(5);
-        Device d = b == null ? null : index.at(BlockPos.of(b)).filter(x -> x.type.energy() != null
+        Device d = b == null ? null : index.whole(BlockPos.of(b)).filter(x -> x.type.energy() != null
                 && x.type.energy().capacity() > 0).orElse(null);
         if (d == null) {
             lang.send(s, "energy.admin.none");

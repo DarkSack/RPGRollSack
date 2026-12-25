@@ -2,6 +2,7 @@ package com.sack.rpgroll.utilities.block;
 
 import com.sack.rpgroll.utilities.api.FluidRole;
 import com.sack.rpgroll.utilities.api.TankSpec;
+import com.sack.rpgroll.utilities.multiblock.Body;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -27,7 +28,8 @@ public final class BlockFile {
     /** Los tipos que un archivo puede crear; los demás comportamientos son código. */
     static final List<String> TYPES = List.of("machine", "tank", "pump", "cable", "generator_fuel", "solar",
             "generator_lava", "generator_combustion", "battery", "charging_station", "table", "repairer", "enchanter",
-            "disenchanter", "crafter", "sorter", "miner", "placer", "user", "fisher", "collector", "feeder", "detector");
+            "disenchanter", "crafter", "sorter", "miner", "placer", "user", "fisher", "collector", "feeder", "detector",
+            "frame", "multiblock");
     /** Las cuatro mesas, con su nivel: el tipo {@code table} no admite otras. No hay mesa T5. */
     public static final Map<String, Integer> TABLES = Map.of("station_tech_basic", 1, "station_industrial", 2,
             "station_advanced", 3, "station_quantum", 4);
@@ -39,6 +41,7 @@ public final class BlockFile {
     private static final Pattern TOOL = Pattern.compile("(WOODEN|STONE|COPPER|IRON|GOLDEN|DIAMOND|NETHERITE)_(PICKAXE|AXE|SHOVEL|HOE)|SHEARS");
     private static final int MAX_SLOTS = 6;
     private static final int MAX_MACHINE_TANK = 1_000_000;
+    private static final int MAX_OPERATIONS = 64;
 
     /**
      * El bloque, o el primer motivo por el que se omite; uno de los dos es null. {@code unknownMaterials}: los
@@ -75,6 +78,7 @@ public final class BlockFile {
             Map<String, Long> fuels = Map.of();
             List<String> unknown = new ArrayList<>();
             WorldSpec world = null;
+            Body body = null;
             long buffer = energy.applyAsLong(tier.intValue());
             switch ((String) type) {
                 case "cable" -> optional(y, numbers, "transfer", 1, MAX_TRANSFER);
@@ -112,7 +116,8 @@ public final class BlockFile {
                             (int) number(y, "interval", 20L, 1, 1_200, "interval"),
                             number(y, "energy", 200L, 0, energy.applyAsLong(tier.intValue()), "energy"));
                 }
-                case "machine" -> {
+                case "frame" -> { }
+                case "machine", "multiblock" -> {
                     ConfigurationSection slots = y.getConfigurationSection("slots");
                     check(slots != null, "slots");
                     inputs = slot(slots.get("inputs"));
@@ -120,6 +125,7 @@ public final class BlockFile {
                     one = slots.get("one_per_ingredient", false);
                     check(one instanceof Boolean, "slots");
                     tanks = machineTanks(y);
+                    if (type.equals("multiblock")) body = body(y);
                 }
                 case "repairer", "enchanter", "disenchanter", "crafter", "sorter" -> {
                     ConfigurationSection slots = y.getConfigurationSection("slots");
@@ -157,15 +163,16 @@ public final class BlockFile {
             Map<String, String> names = names(y);
             String model = text(y, "model", MODEL, "model");
             String modelOn = text(y, "model_on", MODEL, "model");
+            text(y, "model_whole", MODEL, "model");
             String menu = text(y, "menu", ID, "menu");
             check(!y.contains("craft") || y.isConfigurationSection("craft"), "craft");
             Object enabled = y.get("enabled", true);
             check(enabled instanceof Boolean, "enabled");
-            check(!y.contains("pick") || type.equals("machine") && "strict".equals(y.get("pick")), "pick");
+            check(!y.contains("pick") || recipes((String) type) && "strict".equals(y.get("pick")), "pick");
             check(!y.contains("disable-with") || !type.equals("table") && y.get("disable-with") instanceof List<?> l
                     && l.stream().allMatch(String.class::isInstance), "disable-with");
             return new Result(new BlockDef(id, (String) type, (Boolean) enabled, tier.intValue(), names, model, modelOn,
-                    menu, inputs, outputs, (Boolean) one, tanks, pump, y, numbers, fuels, work, world), null,
+                    menu, inputs, outputs, (Boolean) one, tanks, pump, y, numbers, fuels, work, world, body), null,
                     List.copyOf(unknown));
         } catch (Skip e) {
             return new Result(null, e.getMessage(), List.of());
@@ -189,13 +196,14 @@ public final class BlockFile {
         YamlConfiguration out = new YamlConfiguration();
         ConfigurationSection y = d.yaml();
         if (y.isConfigurationSection("craft")) out.createSection("recipes." + d.id(), copy(y.getConfigurationSection("craft")));
-        if (!d.type().equals("machine")) {
+        if (!recipes(d.type())) {
             if (!out.contains("recipes")) out.createSection("recipes"); // sin ninguna sección, el archivo daría error
             return out;
         }
         ConfigurationSection m = out.createSection("machines." + d.id());
         scaled(y, m, energyMultiplier, timeMultiplier);
         if (y.contains("import")) m.set("import", y.get("import"));
+        if (d.body() != null && y.contains("from")) m.set("from", y.getStringList("from"));
         ConfigurationSection recycle = y.getConfigurationSection("recycle");
         if (recycle != null) m.createSection("recycle", copy(recycle));
         else if (y.contains("recycle")) m.set("recycle", y.get("recycle")); // RecipesConfig dirá que no vale
@@ -243,6 +251,34 @@ public final class BlockFile {
             out.put(k, v instanceof ConfigurationSection c ? copy(c) : v);
         }
         return out;
+    }
+
+    /** Si es de las que hacen recetas. */
+    private static boolean recipes(String type) {
+        return type.equals("machine") || type.equals("multiblock");
+    }
+
+    /** {@code operations}, {@code pattern}, {@code pieces} y {@code hide-pieces}; {@code from} lo lee RecipesConfig. */
+    private static Body body(ConfigurationSection y) throws Skip {
+        int batch = (int) number(y, "operations", null, 1, MAX_OPERATIONS, "operations");
+        ConfigurationSection p = y.getConfigurationSection("pieces");
+        check(p != null && !p.getKeys(false).isEmpty(), "pieces");
+        Map<Character, String> pieces = new HashMap<>();
+        for (String k : p.getKeys(false)) {
+            check(k.length() == 1 && !k.equals("C") && !k.equals(" ") && p.get(k) instanceof String s && ID.matcher(s).matches(), "pieces");
+            pieces.put(k.charAt(0), p.getString(k));
+        }
+        check(y.get("pattern") instanceof List<?>, "pattern");
+        List<List<String>> layers = new ArrayList<>();
+        for (Object o : y.getList("pattern")) {
+            check(o instanceof List<?> rows && rows.stream().allMatch(String.class::isInstance), "pattern");
+            layers.add(((List<?>) o).stream().map(String.class::cast).toList());
+        }
+        com.sack.rpgroll.utilities.multiblock.Pattern pattern = com.sack.rpgroll.utilities.multiblock.Pattern.parse(layers, pieces);
+        check(pattern != null, "pattern");
+        check(!y.contains("from") || y.get("from") instanceof List<?> l && !l.isEmpty()
+                && l.stream().allMatch(o -> o instanceof String s && ID.matcher(s).matches()), "from");
+        return new Body(pattern, batch, bool(y, "hide-pieces"));
     }
 
     /** Las cifras de una máquina sin recetas; un clasificador cobra por ítem y no tarda. */

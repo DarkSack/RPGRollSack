@@ -511,4 +511,71 @@ class BlockFileTest {
         assertEquals(5000, TestBlocks.def("a", "{type: feeder, tier: 2, radius: 5, energy: 200}").scaled(100, 1, 100_000).world().energy());
         assertNotEquals(d.restart(), TestBlocks.def("m", m + "DIAMOND_PICKAXE}").restart());
     }
+
+    // ---- varios bloques (4E) ----
+
+    private static final String BIG = """
+            type: multiblock
+            tier: 3
+            operations: 32
+            pattern:
+              - ["#C#", "###", "###"]
+              - ["###", "###", "###"]
+              - ["###", "# #", "###"]
+            pieces: {"#": frame_industrial}
+            slots: {inputs: 6}
+            from: [furnace_electric]
+            """;
+
+    @Test void aFrameOnlyNeedsItsTier() {
+        BlockDef d = def("frame_industrial", "type: frame\ntier: 3\ncraft: {tier: 3, ingredients: {gear: 1}, amount: 4}\n");
+        assertNull(d.body());
+        YamlConfiguration s = BlockFile.recipeSection(d, 1, 1);
+        assertEquals(4, s.getInt("recipes.frame_industrial.amount"));
+        assertFalse(s.contains("machines"));
+    }
+
+    @Test void aMultiblockIsAMachineWithABody() {
+        BlockDef d = def("furnace_industrial", BIG + "fluids: [{role: input, capacity: 5000}]\npick: strict\nticks: 100\nenergy: 5\n");
+        assertEquals(6, d.inputs());
+        assertEquals(6, d.outputs());
+        assertEquals(5000, d.tanks().getFirst().capacity());
+        assertTrue(d.strict());
+        assertEquals(32, d.body().batch());
+        assertTrue(d.body().hidePieces());
+        assertEquals(25, d.body().pattern().pieces().size());
+        assertFalse(def("x", BIG + "hide-pieces: false\n").body().hidePieces());
+        assertNull(def("crusher", CRUSHER).body());
+        ConfigurationSection m = BlockFile.recipeSection(d, 1, 1).getConfigurationSection("machines.furnace_industrial");
+        assertEquals(List.of("furnace_electric"), m.getStringList("from"));
+        assertEquals(100, m.getInt("ticks"));
+    }
+
+    @Test void multiblockReasons() {
+        assertEquals("slots", reason(BIG.replace("slots: {inputs: 6}\n", "")));
+        for (String bad : List.of("operations: 0", "operations: 65", "operations: x", "")) {
+            assertEquals("operations", reason(BIG.replace("operations: 32", bad)), bad);
+        }
+        for (String bad : List.of("- [\"#C#\", \"###\"]", "- [\"###\", \"###\", \"###\"]", "- 3", "- [\"#C#\", 5, \"###\"]")) {
+            assertEquals("pattern", reason(BIG.replace("- [\"#C#\", \"###\", \"###\"]", bad)), bad);
+        }
+        assertEquals("pattern", reason(BIG.replaceAll("(?s)pattern:.*pieces", "pieces")));
+        assertEquals("pattern", reason(BIG.replace("\"#\": frame", "\"x\": frame")));
+        for (String bad : List.of("pieces: 3", "pieces: {}", "pieces: {\"##\": a}", "pieces: {\"C\": a}", "pieces: {\"#\": Mal-Id}", "pieces: {\"#\": 3}")) {
+            assertEquals("pieces", reason(BIG.replace("pieces: {\"#\": frame_industrial}", bad)), bad);
+        }
+        assertEquals("hide-pieces", reason(BIG + "hide-pieces: quizas\n"));
+        for (String bad : List.of("from: furnace_electric", "from: [3]", "from: [Mal-Id]", "from: []")) {
+            assertEquals("from", reason(BIG.replace("from: [furnace_electric]", bad)), bad);
+        }
+        assertEquals("model", reason(BIG + "model_whole: mal\n"));
+    }
+
+    @Test void theBodyNeedsARestart() {
+        assertEquals(def("x", BIG).restart(), def("x", BIG).restart());
+        assertNotEquals(def("x", BIG).restart(), def("x", BIG.replace("operations: 32", "operations: 16")).restart());
+        assertNotEquals(def("x", BIG).restart(), def("x", BIG.replace("\"# #\"", "\"###\"")).restart());
+        assertNotEquals(def("x", BIG).restart(), def("x", BIG + "hide-pieces: false\n").restart());
+        assertEquals(def("x", BIG).restart(), def("x", BIG.replace("from: [furnace_electric]", "from: [crusher]")).restart());
+    }
 }

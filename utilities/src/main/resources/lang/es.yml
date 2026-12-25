@@ -14,6 +14,7 @@ place:
 device:
   debug_buffer:
     name: "Búfer de diagnóstico"
+  sneak_to_break: "&eAgáchate y golpea para romper la máquina entera."
   access-denied: "&cNo tienes acceso a este dispositivo."
   menu-unavailable: "&eEl menú del dispositivo aún no está disponible."
 prompt:
@@ -32,6 +33,7 @@ state:
   ERROR: "Error"
   LOCKED: "Bloqueado"
   BROKEN: "Roto"
+  INCOMPLETE: "Incompleta"
 access:
   private: "Privado"
   trusted: "De confianza"
@@ -115,6 +117,13 @@ menu:
     faces_hint: "&7Clic para elegir por dónde entra y por dónde sale."
     front: "&eFrente: &f{face}"
     front_hint: "&7Trabaja en el bloque de ese lado. Clic para girarla."
+    plan: "&ePlano"
+    plan_missing: "&7Faltan {count} de {piece}."
+    plan_blocked: "&cHay otro bloque en {count} de esos sitios."
+    plan_foreign: "&c{count} son de otra persona o de otra máquina."
+    plan_hint: "&7Clic para ver dónde va cada pieza."
+    plan_waiting: "&7Una parte está en un chunk sin cargar."
+    plan_whole: "&aCompleta: no le falta nada."
     redstone: "&eRedstone: &f{mode}"
     redstone_hint: "&7Clic para elegir cuándo trabaja."
     pick: "&7Receta: &f{recipe}"
@@ -272,6 +281,7 @@ rpgu:
       extra: "{file}: '{recipe}' tiene unas salidas extra no válidas (cantidad de 1 a 64 y probabilidad mayor que 0 y como mucho 1, y que quepan en las salidas); se omite."
       yield: "{file}: '{recipe}' da más por mineral bruto de lo que permite max-yield-per-raw (un entero de 1 en adelante); se omite."
       recycle: "{file}: '{recipe}' no se puede reciclar: la pieza tiene que ser de Utilities, tener receta de mesa y devolver algo (6 cosas como mucho), y recycle lleva una lista items, return-percent de 0 a 75 y scrap de 0 a 64; se omite."
+      from: "{file}: '{recipe}' hereda (from) de una máquina que no está registrada o de sí misma; esa se salta."
       yaml: "{file}: el archivo no se pudo leer o le falta la sección 'recipes' o 'machines' (debe ser un mapa; {} si no hay recetas)."
     block:
       yaml: "{file}: el archivo no se pudo leer como YAML; el bloque '{id}' se omite."
@@ -310,7 +320,12 @@ rpgu:
       loot: "{file}: '{id}' necesita un loot con junk y treasure (de 0 a 100 entre los dos) y las listas fish, junk-items y treasure-items, cada una con algún material que exista y su peso (1 a 10000); se omite."
       collects: "{file}: '{id}' necesita collects: items o experience; se omite."
       max-animals: "{file}: '{id}' no tiene un max-animals entero de 1 a 256; se omite."
-      pick: "{file}: '{id}' tiene un pick que no es strict (solo vale en type: machine); se omite."
+      pick: "{file}: '{id}' tiene un pick que no es strict (solo vale en type: machine o multiblock); se omite."
+      operations: "{file}: '{id}' no tiene un operations entero de 1 a 64; se omite."
+      pattern: "{file}: '{id}' tiene un pattern que no vale: capas y filas iguales, 7 × 7 × 7 como mucho, una sola C abajo y en la fila del frente, y cada letra en pieces; se omite."
+      pieces: "{file}: '{id}' necesita pieces: una letra (ni C ni espacio) con el id de su pieza; se omite."
+      hide-pieces: "{file}: '{id}' tiene un hide-pieces que no es true o false; se omite."
+      from: "{file}: '{id}' tiene un from que no es una lista de ids de máquinas; se omite."
       disable-with: "{file}: '{id}' tiene un disable-with que no es una lista de plugins (en una mesa no se puede usar); se omite."
   blocks:
     restart_pending: "{ids}: estos cambios de blocks/ se aplican al reiniciar el servidor."
