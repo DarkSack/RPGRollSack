@@ -110,7 +110,7 @@ Copia del banco de la 4E en contenedor propio (`utilities-qa-fusion`, puertos 25
 - [ ] `sin-stock`: arranque sobre lo instalado. `/rpgu validate` «Todo en orden», mismos dispositivos, depósitos y ranuras que antes, y
   segundo arranque sin una sola línea de fusión.
 - [ ] `desde-4b2`: archivos y `.stock` de d3486022 en la base y de 6 bloques, con cambios del dueño (receta cambiada, material borrado,
-  receta propia, bloque apagado, bloque en subcarpeta, `ticks` cambiado). Tras arrancar: sus seis cambios siguen, 71 tipos o los que toquen
+  receta propia, bloque apagado, bloque en subcarpeta, `ticks` cambiado). Tras arrancar: sus seis cambios siguen, los 70 tipos de la 4E
   sin problemas nuevos, y `upgrade_speed` y `material_dense` se fabrican con un bot.
 - [ ] `roto`: `recipes.yml` con YAML inválido. Arranca, avisa, no lo toca; arreglado, fusiona.
 - [ ] `corte`: `docker kill` durante el arranque, cinco veces en momentos distintos. Siempre un archivo legible y el mismo resultado final.
