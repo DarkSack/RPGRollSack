@@ -174,4 +174,77 @@ class DeviceDisplaysTest {
         displays.spawn(d);
         verify(shown).setBrightness(new org.bukkit.entity.Display.Brightness(0, 15));
     }
+
+    // ---- máquinas de varios bloques (4E) ----
+
+    private static com.sack.rpgroll.utilities.machine.MachineType big(java.util.List<java.util.List<String>> layers, String whole) {
+        return new com.sack.rpgroll.utilities.machine.MachineType(new com.sack.rpgroll.utilities.api.MachineSpec("big", 3, 1, false),
+                com.sack.rpgroll.utilities.energy.EnergyConfig.DEFAULTS, () -> null, () -> null, d -> { },
+                () -> new com.sack.rpgroll.utilities.block.BlockLook("x:loose", "x:on", "m", whole), () -> null, () -> null, false,
+                new com.sack.rpgroll.utilities.multiblock.Body(com.sack.rpgroll.utilities.multiblock.Pattern.parse(layers,
+                        java.util.Map.of('#', "frame")), 1, true));
+    }
+
+    private static final java.util.List<java.util.List<String>> TOWER = java.util.List.of(java.util.List.of("#C#", "###", "###"),
+            java.util.List.of("###", "###", "###"), java.util.List.of("###", "###", "###"), java.util.List.of("###", "###", "###"),
+            java.util.List.of("###", "###", "###"));
+
+    private static Device controller(DeviceType t) {
+        return new Device(UUID.randomUUID(), t, new BlockPos("w", 5, 64, 3), UUID.randomUUID(), "TRUSTED", DeviceState.OFF,
+                new HashMap<>(), new DeviceInventory(18, null));
+    }
+
+    @Test void theModelIsBigOnlyWhenWhole() {
+        Device d = controller(big(TOWER, "x:whole"));
+        assertEquals("x:loose", DeviceDisplays.modelKey(d));
+        d.state = DeviceState.PROCESSING; // de un estado que se quedó a medias
+        assertEquals("x:loose", DeviceDisplays.modelKey(d));
+        d.data("whole", "1");
+        assertEquals("x:on", DeviceDisplays.modelKey(d));
+        d.state = DeviceState.NO_ENERGY;
+        assertEquals("x:whole", DeviceDisplays.modelKey(d));
+        Device plain = controller(big(TOWER, null)); // sin arte del conjunto trabaja como una de un bloque
+        plain.data("whole", "1");
+        assertEquals("x:loose", DeviceDisplays.modelKey(plain));
+        plain.state = DeviceState.PROCESSING;
+        assertEquals("x:on", DeviceDisplays.modelKey(plain));
+    }
+
+    /** La medida mayor llena los tres bloques del modelo, y su centro es el del conjunto. */
+    @Test void theBigModelCoversTheWholeBody() {
+        Device d = controller(big(TOWER, "x:whole"));
+        var small = DeviceDisplays.shape(d);
+        assertEquals(1.002f, small.getScale().x, 1e-6);
+        assertEquals(new org.joml.Vector3f(), small.getTranslation());
+        d.data("whole", "1");
+        var tower = DeviceDisplays.shape(d);
+        assertEquals(1.002f * 5 / 3, tower.getScale().y, 1e-6);
+        assertEquals(new org.joml.Vector3f(0, 2, 1), tower.getTranslation()); // la entidad mira hacia el fondo
+        Device side = controller(big(java.util.List.of(java.util.List.of("C##")), "x:whole"));
+        side.data("whole", "1");
+        assertEquals(new org.joml.Vector3f(-1, 0, 0), DeviceDisplays.shape(side).getTranslation()); // la derecha de quien mira el frente
+    }
+
+    @Test void anAssembledPieceHasNoDisplay() {
+        World w = mock(World.class);
+        Chunk chunk = mock(Chunk.class);
+        when(w.getChunkAt(0, 0)).thenReturn(chunk);
+        UUID id = UUID.randomUUID();
+        ItemDisplay shown = display(w, id, 5);
+        when(chunk.getEntities()).thenReturn(new Entity[]{shown});
+        DeviceDisplays displays = new DeviceDisplays(n -> w) {
+            @Override ItemStack item(Device x) { return mock(ItemStack.class); }
+        };
+        Device piece = new Device(id, mock(DeviceType.class), new BlockPos("w", 5, 64, 3), UUID.randomUUID(), "TRUSTED",
+                DeviceState.OFF, new HashMap<>(), new DeviceInventory(0, null));
+        piece.data("of", "5,64,2");
+        displays.ensureOne(piece);
+        verify(shown).remove();
+        when(chunk.getEntities()).thenReturn(new Entity[0]);
+        displays.ensureOne(piece);
+        verify(w, never()).spawn(any(), eq(ItemDisplay.class), any(java.util.function.Consumer.class));
+        piece.data("of", null);
+        displays.ensureOne(piece);
+        verify(w).spawn(any(), eq(ItemDisplay.class), any(java.util.function.Consumer.class));
+    }
 }

@@ -11,6 +11,7 @@ import com.sack.rpgroll.utilities.api.TankSpec;
 import com.sack.rpgroll.utilities.block.BlockLook;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.multiblock.Body;
+import com.sack.rpgroll.utilities.multiblock.Multiblocks;
 import com.sack.rpgroll.utilities.device.DeviceInventory;
 import com.sack.rpgroll.utilities.energy.EnergyConfig;
 import com.sack.rpgroll.utilities.fluid.Buckets;
@@ -144,6 +145,17 @@ public final class MachineType implements WorkMachine {
         return s == DeviceState.PROCESSING ? look.get().modelOn() : null;
     }
     @Override public String itemModel() { return look.get().model(); }
+
+    /** Si, montada, un modelo grande sustituye a sus piezas. */
+    public boolean big() { return body != null && body.hidePieces() && look.get().whole() != null; }
+
+    /** El modelo de una de varios bloques: el conjunto solo si está montada. Con arte del conjunto, suelta nunca trabaja. */
+    public String shown(DeviceView d) {
+        BlockLook l = look.get();
+        boolean on = d.state() == DeviceState.PROCESSING;
+        if (d.data(Multiblocks.WHOLE) != null && big()) return on ? l.modelOn() : l.whole();
+        return on && l.whole() == null ? l.modelOn() : l.model();
+    }
 
     @Override public boolean wet() { return wet; } // se pregunta en cada tick
 

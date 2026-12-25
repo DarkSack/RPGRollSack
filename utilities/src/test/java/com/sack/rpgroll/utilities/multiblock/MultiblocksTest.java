@@ -50,6 +50,8 @@ class MultiblocksTest {
     private final Set<UUID> strangers = new HashSet<>();
     private final Set<BlockPos> blocked = new HashSet<>();
     private final UUID owner = UUID.randomUUID();
+    private final List<Device> drawn = new ArrayList<>();
+    private boolean hides = true;
     private final MachineType big = big(CUBE);
     private final FrameType frame = frame("frame");
     private final Multiblocks all = new Multiblocks(index, queue::add,
@@ -58,7 +60,8 @@ class MultiblocksTest {
                 @Override public void formed(Device c, Set<BlockPos> pieces, boolean now) { log.add((now ? "montada " : "cargada ") + pieces.size()); }
                 @Override public void broken(Device c, Set<BlockPos> pieces) { log.add("rota " + pieces.size()); }
                 @Override public void waiting(Device c) { log.add("espera"); }
-                @Override public void loose(Device piece) { log.add("suelta"); }
+                @Override public void redraw(Device d) { drawn.add(d); }
+                @Override public boolean hides(Device c) { return hides; }
             });
 
     static MachineType big(Pattern p) {
@@ -345,14 +348,39 @@ class MultiblocksTest {
         List<Device> saved = new ArrayList<>(index.in(C.chunk()));
         saved.remove(c);
         unload(0, 0);
-        log.clear();
+        drawn.clear();
         saved.forEach(this::add);
         run();
-        assertEquals(List.of(), log); // el chunk aún no está listo
+        assertEquals(List.of(), drawn); // el chunk aún no está listo
         ready(0, 0);
         run();
-        assertEquals(Collections.nCopies(26, "suelta"), log);
+        assertEquals(Set.copyOf(saved), Set.copyOf(drawn));
         assertTrue(saved.stream().allMatch(d -> d.data("of") == null));
+    }
+
+    /** Se redibuja lo que cambia y nada más: una carga normal no toca ningún modelo. */
+    @Test void onlyWhatChangesIsDrawn() {
+        Device c = corner();
+        assertEquals(27, drawn.size());
+        drawn.clear();
+        List<Device> away = List.copyOf(index.in(new ChunkKey("w", 0, 1)));
+        unload(0, 1);
+        away.forEach(this::add);
+        ready(0, 1);
+        run();
+        assertEquals(Standing.WHOLE, c.standing);
+        assertEquals(List.of(), drawn);
+        hides = false; // hide-pieces: false tras reiniciar
+        unload(0, 1);
+        away.forEach(this::add);
+        ready(0, 1);
+        run();
+        assertEquals(26, drawn.size());
+        assertTrue(cells(c).stream().allMatch(p -> index.at(p).orElseThrow().data("of") == null));
+        drawn.clear();
+        smash(index.at(new BlockPos("w", 16, 65, 15)).orElseThrow());
+        assertEquals(List.of(c), drawn);
+        assertEquals(Standing.INCOMPLETE, c.standing);
     }
 
     @Test void manyChangesAreOneCheck() {

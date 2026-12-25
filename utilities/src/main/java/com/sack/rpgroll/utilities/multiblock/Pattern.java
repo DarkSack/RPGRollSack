@@ -14,9 +14,10 @@ import java.util.Set;
  * La forma de una máquina de varios bloques. Las caras van en el orden de {@code BlockPos.neighbours()}; el frente es
  * siempre lateral (0 a 3).
  *
+ * @param left   columnas a la izquierda del controlador, mirando el frente
  * @param pieces el id que toca en cada casilla, sin el controlador ni los huecos
  */
-public record Pattern(int width, int height, int depth, Map<Cell, String> pieces) {
+public record Pattern(int width, int height, int depth, int left, Map<Cell, String> pieces) {
     /** Respecto al controlador, mirando su frente: x a la derecha, y arriba, z hacia el fondo. */
     public record Cell(int x, int y, int z) {}
 
@@ -61,7 +62,7 @@ public record Pattern(int width, int height, int depth, Map<Cell, String> pieces
                 }
             }
         }
-        return cells.isEmpty() ? null : new Pattern(width, height, depth, cells);
+        return cells.isEmpty() ? null : new Pattern(width, height, depth, middle, cells);
     }
 
     /** Cada casilla en el mundo con el id que toca, sin el controlador. */

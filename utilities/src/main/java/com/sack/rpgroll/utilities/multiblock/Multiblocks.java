@@ -18,6 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
@@ -41,14 +42,16 @@ public final class Multiblocks implements DeviceService.Presence {
 
     /** Lo que pasa fuera al cambiar una máquina. {@code pieces}, sus casillas, tengan o no pieza. */
     public interface Effects {
+        /** Le toca otro modelo, o ninguno: a un controlador o a una pieza. */
+        void redraw(Device d);
+        /** Si, montada, un modelo grande sustituye a sus piezas. */
+        boolean hides(Device controller);
         /** @param now falso si ya lo estaba y solo se cargó su chunk */
         void formed(Device controller, Set<BlockPos> pieces, boolean now);
-        /** Dejó de estar entera: hay que volver a enseñar sus piezas. */
+        /** Dejó de estar entera. */
         void broken(Device controller, Set<BlockPos> pieces);
         /** Alguno de sus chunks no está cargado. */
         void waiting(Device controller);
-        /** Una pieza cuyo controlador ya no existe. */
-        void loose(Device piece);
         /** Pudo cambiar lo que le falta. */
         default void changed(Device controller) { }
         /** Alguien acaba de colocar un controlador. */
@@ -196,7 +199,7 @@ public final class Multiblocks implements DeviceService.Presence {
         Site s = c == null ? null : sites.get(c.id);
         if (s != null && s.cells().containsKey(piece.pos) && c.standing == Standing.WAITING) return false;
         piece.data(OF, null);
-        effects.loose(piece);
+        effects.redraw(piece);
         return true;
     }
 
@@ -220,9 +223,17 @@ public final class Multiblocks implements DeviceService.Presence {
         Pattern pattern = Body.of(c.type).pattern();
         for (int face = 0; face < 6; face++) outside.add(pattern.outside(c.pos, Front.face(c), face));
         index.claim(c, s.cells().keySet(), outside);
-        if (now) c.data(WHOLE, "1");
-        String of = text(c.pos);
-        for (BlockPos p : s.cells().keySet()) index.at(p).filter(d -> !of.equals(d.data(OF))).ifPresent(d -> d.data(OF, of));
+        if (now) {
+            c.data(WHOLE, "1");
+            effects.redraw(c);
+        }
+        String of = effects.hides(c) ? text(c.pos) : null;
+        for (BlockPos p : s.cells().keySet()) {
+            Device d = index.at(p).orElseThrow(); // recién comprobado
+            if (Objects.equals(of, d.data(OF))) continue;
+            d.data(OF, of);
+            effects.redraw(d);
+        }
         effects.formed(c, s.cells().keySet(), now);
     }
 
@@ -236,10 +247,12 @@ public final class Multiblocks implements DeviceService.Presence {
             Device d = index.at(p).filter(x -> of.equals(x.data(OF))).orElse(null);
             if (d == null) continue;
             d.data(OF, null);
+            effects.redraw(d);
             shown = true;
         }
         if (!shown) return;
         c.data(WHOLE, null);
+        effects.redraw(c);
         effects.broken(c, s.cells().keySet());
     }
 

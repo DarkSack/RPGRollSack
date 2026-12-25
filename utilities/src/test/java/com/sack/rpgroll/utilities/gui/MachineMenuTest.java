@@ -301,4 +301,48 @@ class MachineMenuTest extends MachineMenuFixture {
         click(menu, 48, ClickType.DOUBLE_CLICK, stacks.air());
         assertEquals("5", device.data("front"));
     }
+
+    // ---- máquinas de varios bloques (4E) ----
+
+    private static com.sack.rpgroll.utilities.device.BlockPos at(int x) {
+        return new com.sack.rpgroll.utilities.device.BlockPos("w", x, 2, 3);
+    }
+
+    @Test void thePlanSaysWhatIsMissing() {
+        var body = new com.sack.rpgroll.utilities.multiblock.Body(com.sack.rpgroll.utilities.multiblock.Pattern.parse(
+                List.of(List.of("C#")), java.util.Map.of('#', "frame")), 1, true);
+        put(new com.sack.rpgroll.utilities.machine.MachineType(new com.sack.rpgroll.utilities.api.MachineSpec("big", 3, 3, false),
+                com.sack.rpgroll.utilities.energy.EnergyConfig.DEFAULTS, () -> recipes, () -> items, d -> { },
+                () -> com.sack.rpgroll.utilities.block.BlockLook.of("big"), () -> fluids, java.util.random.RandomGenerator::getDefault, false, body));
+        machineMenu();
+        assertNull(top[48]); // sin plano no hay botón
+        var need = new java.util.LinkedHashMap<com.sack.rpgroll.utilities.device.BlockPos, com.sack.rpgroll.utilities.multiblock.Multiblocks.Need>();
+        need.put(at(2), com.sack.rpgroll.utilities.multiblock.Multiblocks.Need.MISSING);
+        need.put(at(3), com.sack.rpgroll.utilities.multiblock.Multiblocks.Need.BLOCKED);
+        need.put(at(4), com.sack.rpgroll.utilities.multiblock.Multiblocks.Need.FOREIGN);
+        List<Object> shown = new java.util.ArrayList<>();
+        blueprint = new MachineMenu.Blueprint() {
+            @Override public java.util.Map<com.sack.rpgroll.utilities.device.BlockPos, com.sack.rpgroll.utilities.multiblock.Multiblocks.Need> missing(
+                    com.sack.rpgroll.utilities.device.Device d) { return need; }
+            @Override public String piece(com.sack.rpgroll.utilities.device.Device d, com.sack.rpgroll.utilities.device.BlockPos p) { return "frame"; }
+            @Override public void show(org.bukkit.entity.Player p, com.sack.rpgroll.utilities.device.Device d) { shown.add(d); }
+        };
+        device.standing = com.sack.rpgroll.utilities.device.Device.Standing.INCOMPLETE;
+        MachineMenu menu = machineMenu();
+        assertEquals("menu.machine.plan", names.get(top[48]));
+        assertEquals(List.of("menu.machine.plan_missing count 3 piece frame", "menu.machine.plan_blocked count 1",
+                "menu.machine.plan_foreign count 1", "menu.machine.plan_hint"), lores.get(top[48]));
+        click(menu, 48, ClickType.LEFT, stacks.air());
+        assertEquals(List.of(device), shown);
+        verify(player).closeInventory();
+        need.clear();
+        device.standing = com.sack.rpgroll.utilities.device.Device.Standing.WAITING;
+        machineMenu();
+        assertEquals(List.of("menu.machine.plan_waiting"), lores.get(top[48]));
+        device.standing = com.sack.rpgroll.utilities.device.Device.Standing.WHOLE;
+        menu = machineMenu();
+        assertEquals(List.of("menu.machine.plan_whole"), lores.get(top[48]));
+        click(menu, 48, ClickType.LEFT, stacks.air());
+        assertEquals(1, shown.size()); // entera no hay nada que enseñar
+    }
 }

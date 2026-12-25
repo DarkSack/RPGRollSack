@@ -2,6 +2,10 @@ package com.sack.rpgroll.utilities.device;
 
 import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.api.DeviceType;
+import com.sack.rpgroll.utilities.machine.MachineType;
+import com.sack.rpgroll.utilities.multiblock.Body;
+import com.sack.rpgroll.utilities.multiblock.Multiblocks;
+import com.sack.rpgroll.utilities.multiblock.Pattern;
 import com.sack.rpgroll.utilities.world.Front;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.CustomModelData;
@@ -42,9 +46,7 @@ public class DeviceDisplays {
         return w.spawn(center, ItemDisplay.class, e -> {
             e.setPersistent(true);
             e.setItemStack(item(d));
-            float s = d.type.displayScale();
-            e.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(s, s, s),
-                    new AxisAngle4f()));
+            e.setTransformation(shape(d));
             turn(d, e);
             if (d.type.carrier() == Material.TARGET) e.setBrightness(new Display.Brightness(0, 15)); // opaco: dentro no hay luz
             e.getPersistentDataContainer().set(DEVICE, PersistentDataType.STRING, d.id.toString());
@@ -60,7 +62,25 @@ public class DeviceDisplays {
         ItemStack item = item(d);
         item.copyDataFrom(e.getItemStack(), t -> CUSTOM_MODEL_DATA.equals(t.getKey()));
         e.setItemStack(item);
+        if (Body.of(d.type) != null) e.setTransformation(shape(d));
         turn(d, e);
+    }
+
+    /**
+     * El tamaño y el sitio del modelo. El de un conjunto ocupa tres bloques en la caja de un modelo de ítem: se agranda
+     * hasta la medida mayor y se lleva al centro del cuerpo. La entidad mira hacia el fondo, así que +z es el fondo y −x, la
+     * derecha de quien mira el frente. Sin ancho ni alto, el cliente nunca lo descarta al mirar un extremo.
+     */
+    static Transformation shape(Device d) {
+        float s = d.type.displayScale();
+        Vector3f move = new Vector3f();
+        if (d.type instanceof MachineType m && m.big() && d.data(Multiblocks.WHOLE) != null) {
+            Pattern p = m.body().pattern();
+            s *= Math.max(p.width(), Math.max(p.height(), p.depth())) / 3f;
+            float right = (p.width() - 1) / 2f - p.left();
+            move.set(right == 0 ? 0 : -right, (p.height() - 1) / 2f, (p.depth() - 1) / 2f);
+        }
+        return new Transformation(move, new AxisAngle4f(), new Vector3f(s, s, s), new AxisAngle4f());
     }
 
     private static void turn(Device d, ItemDisplay e) {
@@ -102,9 +122,13 @@ public class DeviceDisplays {
         return l.getBlockX() == p.x() && l.getBlockY() == p.y() && l.getBlockZ() == p.z();
     }
 
-    /** Borra los sobrantes y crea el que falte. */
+    /** Borra los sobrantes y crea el que falte; una pieza montada no lleva ninguno. */
     public void ensureOne(Device d) {
         List<ItemDisplay> found = find(d);
+        if (d.data(Multiblocks.OF) != null) {
+            found.forEach(Entity::remove);
+            return;
+        }
         if (found.isEmpty()) {
             spawn(d);
             return;
@@ -124,6 +148,11 @@ public class DeviceDisplays {
         return false;
     }
 
+    /** El que le toca ahora. */
+    static String modelKey(Device d) {
+        return Body.of(d.type) != null ? ((MachineType) d.type).shown(d) : modelKey(d.type, d.state == null ? DeviceState.OFF : d.state);
+    }
+
     /** El modelo de ese estado, o el del ítem; sin namespace, el nuestro. */
     static String modelKey(DeviceType type, DeviceState s) {
         String m = type.model(s);
@@ -133,7 +162,7 @@ public class DeviceDisplays {
     ItemStack item(Device d) {
         ItemStack item = new ItemStack(d.type.carrier());
         ItemMeta meta = item.getItemMeta();
-        meta.setItemModel(NamespacedKey.fromString(modelKey(d.type, d.state == null ? DeviceState.OFF : d.state)));
+        meta.setItemModel(NamespacedKey.fromString(modelKey(d)));
         item.setItemMeta(meta);
         return item;
     }
