@@ -459,6 +459,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             Supplier<FluidsConfig> fluids, Supplier<RecipeItems> items) {
         return switch (d.type()) {
             case "cable" -> new CableType(d, c, look);
+            case "frame" -> new com.sack.rpgroll.utilities.multiblock.FrameType(d, look);
             case "generator_fuel" -> new FuelGenerator(d, c, look);
             case "solar" -> new SolarPanel(d, c, look);
             case "generator_lava" -> new LavaGenerator(d, c, look);

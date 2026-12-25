@@ -390,4 +390,28 @@ class BlockRegistryTest {
         write("m", "crusher.yml", OK);
         assertEquals(List.of("crusher"), r.reload().restartPending());
     }
+
+    /** Sin arte del conjunto, whole es null: se siguen viendo las piezas y el controlador. */
+    @Test void multiblockLooks() throws IOException {
+        String big = "type: multiblock\ntier: 3\noperations: 2\npattern: [[\"C#\"]]\npieces: {\"#\": frame_x}\nslots: {inputs: 1}\n";
+        write("m", "plain.yml", big);
+        write("m", "crusher.yml", big);
+        write("m", "tower.yml", big);
+        write("m", "own.yml", big + "model_whole: 'pack:big'\n");
+        write("m", "frame_x.yml", "type: frame\ntier: 3\n");
+        write("m", "frame_y.yml", "type: frame\ntier: 4\n");
+        String items = "resourcepack/assets/rpgroll_utilities/items/";
+        JarResources jar = new JarResources(JarResourcesTest.jar(jars, Map.of(items + "crusher.json", "{}", items + "crusher_on.json", "{}",
+                items + "tower.json", "{}", items + "tower_whole.json", "{}", items + "tower_on.json", "{}")));
+        registry.register(machines, folder("m"), jar, null);
+        assertEquals(new BlockLook("rpgroll_utilities:machine_generic", "rpgroll_utilities:machine_generic_on", "machine_generic"),
+                registry.look("plain").orElseThrow());
+        assertNull(registry.look("crusher").orElseThrow().whole());
+        assertEquals(new BlockLook("rpgroll_utilities:tower", "rpgroll_utilities:tower_on", "machine_generic", "rpgroll_utilities:tower_whole"),
+                registry.look("tower").orElseThrow());
+        assertEquals(new BlockLook("rpgroll_utilities:machine_generic", "pack:big", "machine_generic", "pack:big"),
+                registry.look("own").orElseThrow());
+        assertEquals("rpgroll_utilities:frame_industrial", registry.look("frame_x").orElseThrow().model());
+        assertEquals("rpgroll_utilities:frame_quantum", registry.look("frame_y").orElseThrow().model());
+    }
 }

@@ -1,6 +1,7 @@
 package com.sack.rpgroll.utilities.block;
 
 import com.sack.rpgroll.utilities.api.TankSpec;
+import com.sack.rpgroll.utilities.multiblock.Body;
 import org.bukkit.configuration.ConfigurationSection;
 
 import java.util.List;
@@ -20,11 +21,12 @@ import java.util.Map;
  * @param fuels   lo que quema un generador de combustibles: nombre del material → ticks
  * @param work    las cifras de una máquina que no hace recetas, o null
  * @param world   las de una que toca el mundo, o null
+ * @param body    la forma de una de varios bloques, o null
  */
 public record BlockDef(String id, String type, boolean enabled, int tier, Map<String, String> names, String model,
                        String modelOn, String menu, int inputs, int outputs, boolean onePerIngredient,
                        List<TankSpec> tanks, PumpSpec pump, ConfigurationSection yaml, Map<String, Long> numbers,
-                       Map<String, Long> fuels, WorkSpec work, WorldSpec world) {
+                       Map<String, Long> fuels, WorkSpec work, WorldSpec world, Body body) {
     public BlockDef {
         names = Map.copyOf(names);
         tanks = List.copyOf(tanks);
@@ -36,7 +38,7 @@ public record BlockDef(String id, String type, boolean enabled, int tier, Map<St
                     String modelOn, String menu, int inputs, int outputs, boolean onePerIngredient,
                     List<TankSpec> tanks, PumpSpec pump, ConfigurationSection yaml) {
         this(id, type, enabled, tier, names, model, modelOn, menu, inputs, outputs, onePerIngredient, tanks, pump, yaml,
-                Map.of(), Map.of(), null, null);
+                Map.of(), Map.of(), null, null, null);
     }
 
     /** Los plugins que lo apagan si están instalados. */
@@ -51,23 +53,23 @@ public record BlockDef(String id, String type, boolean enabled, int tier, Map<St
 
     BlockDef off() {
         return new BlockDef(id, type, false, tier, names, model, modelOn, menu, inputs, outputs, onePerIngredient, tanks, pump,
-                yaml, numbers, fuels, work, world);
+                yaml, numbers, fuels, work, world, body);
     }
 
     /** Con los multiplicadores de config.yml; las recetas de una máquina llevan los suyos aparte. */
     BlockDef scaled(double energy, double time, long buffer) {
         return work == null && world == null ? this : new BlockDef(id, type, enabled, tier, names, model, modelOn, menu, inputs, outputs,
                 onePerIngredient, tanks, pump, yaml, numbers, fuels,
-                work == null ? null : work.scaled(energy, time, buffer / 20), world == null ? null : world.scaled(energy, time, buffer / 20));
+                work == null ? null : work.scaled(energy, time, buffer / 20), world == null ? null : world.scaled(energy, time, buffer / 20), body);
     }
 
     /** Lo que solo cambia al reiniciar; dos fotos distintas piden reinicio. */
     record Restart(String type, boolean enabled, int tier, int inputs, int outputs, boolean onePerIngredient,
                    List<TankSpec> tanks, PumpSpec pump, Map<String, Long> numbers, Map<String, Long> fuels, WorkSpec work,
-                   WorldSpec world, boolean strict) {}
+                   WorldSpec world, boolean strict, Body body) {}
 
     Restart restart() {
         return new Restart(type, enabled, tier, inputs, outputs, onePerIngredient, tanks, pump, numbers, fuels, work,
-                world, strict());
+                world, strict(), body);
     }
 }
