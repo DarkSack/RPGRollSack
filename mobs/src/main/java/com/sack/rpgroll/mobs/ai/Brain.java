@@ -38,6 +38,15 @@ public final class Brain {
     /** Cuánto avanza en su círculo con cada decisión, y hasta dónde se le deja alejarse de él. */
     private static final double ORBIT_STEP = 35;
     private static final double ORBIT_SLACK = 4;
+    /** Cortar el paso: desde qué velocidad y entre qué distancias, y cuánto se adelanta como mucho (segundos y bloques). */
+    private static final double RUNS = 2.5;
+    private static final double CUT_FROM = 4;
+    private static final double CUT_TO = 16;
+    private static final double CUT_SECONDS = 1.5;
+    private static final double CUT_AHEAD = 5;
+    /** Bloques por segundo a los que cuenta con llegar: cuanto más lejos está, más se adelanta. */
+    private static final double CUT_PACE = 5;
+    private static final long STRAIGHT_FOR = 2000;
     private static final int[] FAN = {0, 45, -45, 90, -90};
     /** El rastro: a cuántos bloques del último sitio mira y cuánto se desvía del rumbo. */
     private static final int[][] TRAIL = {{6, 0}, {10, 35}, {10, -35}};
@@ -164,6 +173,7 @@ public final class Brain {
             mind.targetSince = time;
             mind.flankSince = 0;
             mind.orbitSince = 0;
+            mind.straightUntil = 0;
             if (!id.equals(mind.last)) {
                 // Al mismo no: al pie de su torre lo pierde y lo vuelve a ver sin parar.
                 mind.blockedSince = 0;
@@ -397,8 +407,13 @@ public final class Brain {
             mind.mode(Mode.CIRCLE, time);
             // El círculo gira a pasos: nadie se queda plantado, y no hay que buscar ruta nueva a cada momento.
             double angle = mind.turn.angle() + time / 2000 * 30 % 360;
-            return Decision.move(target.id(), List.of(target.at().polar(angle, move.circle()),
-                    target.at().polar(angle + 40, move.circle())), move.speed());
+            Vec center = ahead(mind, target, 1, move.intercept());
+            return Decision.move(target.id(), List.of(center.polar(angle, move.circle()),
+                    center.polar(angle + 40, move.circle())), move.speed());
+        }
+        Decision cut = cut(mind, now, target, move, distance, time);
+        if (cut != null) {
+            return cut;
         }
         if (!open && watched && flanks(profile, target, distance)) {
             if (mind.flankSince == 0) {
@@ -422,6 +437,35 @@ public final class Brain {
             return Decision.move(target.id(), List.of(ahead.polar(across, 2.5 * mind.side), ahead), move.speed());
         }
         return attack(mind, target, time);
+    }
+
+    /** A donde va a estar quien huye de lado, o {@code null} si no gana nada con eso. */
+    private static Decision cut(Mind mind, Situation now, Candidate target, AiProfile.Move move, double distance,
+            long time) {
+
+        Mind.Heading heading = mind.heading(target.id());
+        if (move.intercept() <= 0 || heading == null || heading.speed() < RUNS || distance < CUT_FROM
+                || distance > CUT_TO || now.blocked() || time < mind.straightUntil) {
+            return null;
+        }
+        double across = Math.abs(Vec.turn(now.self().angleTo(target.at()), heading.degrees()));
+        if (across < 30 || across > 150) {
+            return null;
+        }
+        if (mind.mode() == Mode.INTERCEPT && !now.moving() && time - mind.modeSince >= 1000) {
+            mind.straightUntil = time + STRAIGHT_FOR;
+            return null;
+        }
+        mind.mode(Mode.INTERCEPT, time);
+        return Decision.move(target.id(), List.of(ahead(mind, target, Math.min(CUT_SECONDS, distance / CUT_PACE),
+                move.intercept())), move.speed());
+    }
+
+    /** Dónde estará dentro de {@code seconds} si sigue corriendo igual; si no corre, donde está. */
+    private static Vec ahead(Mind mind, Candidate target, double seconds, double share) {
+        Mind.Heading heading = mind.heading(target.id());
+        return heading == null || heading.speed() < RUNS ? target.at()
+                : target.at().polar(heading.degrees(), Math.min(CUT_AHEAD, heading.speed() * seconds * share));
     }
 
     /** Alrededor, siempre hacia el mismo lado mientras pueda, y cada {@code patience} entra a pegar. */

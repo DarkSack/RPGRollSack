@@ -7,6 +7,7 @@ import com.destroystokyo.paper.entity.ai.MobGoals;
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import com.sack.rpgroll.mobs.ai.AiRules.Origin;
+import com.sack.rpgroll.mobs.ai.Mind.Mode;
 import com.sack.rpgroll.mobs.core.AIBehaviorDef;
 import com.sack.rpgroll.mobs.core.MobBossBarDef;
 import com.sack.rpgroll.mobs.core.MobDefinition;
@@ -294,6 +295,25 @@ class AiServiceTest {
         assertTrue(pack.senses().track());
         assertEquals(0.8, pack.move().intercept());
         assertTrue(pack.group().surround());
+    }
+
+    /** Se adelantaría a un sitio sin suelo: lo persigue el juego, como siempre. */
+    @Test
+    void s41_nowhereToStandMeansStraight() {
+        own("ATTACK_PLAYERS");
+        double[] x = {-8};
+        double[] walked = {0};
+        when(mob.getLocation()).thenAnswer(call -> new Location(world, 0, 64, walked[0]));
+        when(player.getLocation()).thenAnswer(call -> new Location(world, x[0], 64, 10));
+        arrives();
+        for (int i = 0; i < 8 && service.report(mob).orElseThrow().mode() != Mode.INTERCEPT; i++) {
+            x[0] += 2;
+            walked[0] += 0.5;
+            pass(1);
+        }
+        assertEquals(Mode.INTERCEPT, service.report(mob).orElseThrow().mode());
+        assertFalse(service.steering(mob));
+        assertEquals(player, mob.getTarget());
     }
 
     @Test

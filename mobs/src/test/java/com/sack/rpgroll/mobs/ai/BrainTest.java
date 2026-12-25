@@ -703,6 +703,91 @@ class BrainTest {
         assertTrue(arrives("guard", 0, 19.5).flat(new Vec(0, 64, 0)) <= 20);
     }
 
+    // ------------------------------------------------------------ 38-41: cortar el paso
+
+    @Test
+    void s38_cutsYouOff() {
+        Decision decision = run("pack", -8, 10, 4, 0);
+        assertEquals(Act.MOVE, decision.act());
+        assertEquals(Mode.INTERCEPT, mind.mode());
+        assertEquals(ANA, decision.target());
+        assertNear(new Vec(4.8, 64, 10), decision.goals().getFirst(), 0.1);
+    }
+
+    @Test
+    void s38_theWaitingOnesCircleAhead() {
+        mind.turn(new Squads.Turn(false, 90));
+        Decision decision = run("pack", -8, 10, 4, 0);
+        assertEquals(Mode.CIRCLE, mind.mode());
+        assertEquals(4.5, decision.goals().getFirst().flat(new Vec(3.2, 64, 10)), 0.1);
+    }
+
+    @Test
+    void s38_walkingSlowlyIsNotCut() {
+        assertEquals(Act.ATTACK, run("pack", -2.6, 10, 1.3, 0).act());
+    }
+
+    @Test
+    void s38_upCloseItJustFights() {
+        assertEquals(Act.ATTACK, run("pack", -8, 3, 4, 0).act());
+    }
+
+    @Test
+    void s39_straightAwayOrTowardsItIsNotCut() {
+        assertEquals(Act.ATTACK, run("pack", 0, 4, 0, 4).act());
+        assertEquals(Act.ATTACK, run("pack", 0, 14, 0, -4).act());
+    }
+
+    @Test
+    void s40_afterATeleportItGoesStraight() {
+        run("pack", -8, 10, 4, 0);
+        players.set(0, player(ANA, 12, 10).build());
+        now += 500;
+        assertEquals(Act.ATTACK, decide("pack").act());
+    }
+
+    @Test
+    void s41_stuckOnTheWayItGoesStraight() {
+        run("pack", -8, 10, 4, 0);
+        moving = false;
+        players.set(0, player(ANA, 2, 10).build());
+        now += 500;
+        assertEquals(Act.ATTACK, decide("pack").act());
+        moving = true;
+        for (int i = 0; i < 3; i++) {
+            players.set(0, player(ANA, 4 - i * 0.1, 10 + i * 0.1).build());
+            now += 500;
+            assertEquals(Act.ATTACK, decide("pack").act());
+        }
+    }
+
+    @Test
+    void s41_withoutAWayToHimItDoesNotCut() {
+        blocked = true;
+        assertFalse(run("pack", -8, 10, 4, 0).act() == Act.MOVE);
+    }
+
+    @Test
+    void aNewTargetHasItsOwnHeading() {
+        run("pack", -8, 10, 4, 0);
+        players.set(0, player(ANA, 2, 10).build());
+        players.add(player(LUIS, 0, 8).build());
+        mind.hurt(LUIS, new Vec(0, 64, 8), 50, now);
+        now += 5000;
+        Decision decision = decide("pack");
+        assertEquals(LUIS, decision.target());
+        assertEquals(Act.ATTACK, decision.act());
+    }
+
+    @Test
+    void bossesDoNotCut() {
+        for (String profile : List.of("berserk", "stalker", "predator", "boss", "juggernaut", "duelist")) {
+            mind = new Mind(new Vec(0, 64, 0));
+            run(profile, -8, 10, 4, 0);
+            assertNotEquals(Mode.INTERCEPT, mind.mode(), profile);
+        }
+    }
+
     /** Ana huye recto hacia el sur y desaparece en (0, 14). */
     private void losesAna(String profile, int place) {
         run(profile, 0, 6, 0, 4);

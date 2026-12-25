@@ -19,7 +19,7 @@ public final class Mind {
     private static final double FASTEST = 12;
 
     public enum Mode {
-        IDLE, FIGHT, CIRCLE, FLANK, RETREAT, PROTECT, SEARCH, RETURN, FLEE, COVER, AVOID, OFF
+        IDLE, FIGHT, INTERCEPT, CIRCLE, FLANK, RETREAT, PROTECT, SEARCH, RETURN, FLEE, COVER, AVOID, OFF
     }
 
     /** Dónde y cuándo se supo de alguien por última vez, y si lo vio (y no solo lo oyó o le avisaron). */
@@ -60,6 +60,8 @@ public final class Mind {
     long sideSince;
     /** En {@link AiProfile.Style#ORBIT}: desde cuándo da vueltas y hasta cuándo dura la entrada. */
     long orbitSince;
+    /** Hasta entonces no intenta cortarle el paso: se atascó. */
+    long straightUntil;
     long pressUntil;
     long nextDodge;
     long fleeUntil;
