@@ -929,7 +929,7 @@ la 4E) y su gemelo `utilities-qa-fusion-b` para los cortes. Pasos en `scripts/qa
 
 - Encontrado y arreglado: una copia de serie dañada por un corte de luz impedía la fusión para siempre; un bloque que no se podía copiar
   contaba como borrado por el dueño; lo escrito no se forzaba al disco (el PC se reinició solo a mitad de la prueba y dejó archivos a ceros).
-- Sin hacer: `blocks/.copied` se reescribe en cada arranque y no de forma atómica. Si un corte lo daña, vuelven los bloques borrados.
+- `blocks/.copied` solo se escribe cuando cambia, y de una vez: antes se reescribía en cada arranque y un corte podía devolver los bloques borrados.
 
 ### Trampas nuevas
 

@@ -115,6 +115,17 @@ class BlockFolderTest {
         assertEquals(1, BlockFolder.scan(folder()).files().size());
     }
 
+    @Test void theCopiedListIsOnlyWrittenWhenItChanges() throws IOException {
+        sync(jar(Map.of("blocks/crusher.yml", V1)));
+        Path list = folder().toPath().resolve(".copied");
+        java.nio.file.attribute.FileTime old = java.nio.file.attribute.FileTime.fromMillis(1_000_000);
+        Files.setLastModifiedTime(list, old);
+        sync(jar(Map.of("blocks/crusher.yml", V1)));
+        assertEquals(old, Files.getLastModifiedTime(list));
+        sync(jar(Map.of("blocks/crusher.yml", V1, "blocks/press.yml", "p")));
+        assertEquals(Set.of("crusher", "press"), copied());
+    }
+
     @Test void deletingCopiedRestoresAll() throws IOException {
         JarResources j = jar(Map.of("blocks/crusher.yml", "c", "blocks/press.yml", "p"));
         sync(j);

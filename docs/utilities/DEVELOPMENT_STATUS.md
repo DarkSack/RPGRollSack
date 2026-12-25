@@ -320,7 +320,7 @@ Código de la fase 1 en el módulo `utilities` (versión 0.1.0, sin publicar). J
 
 ## Código
 
-Módulos `utilities` y `utilities-machines` (0.1.0). Las máquinas se definen en `blocks/*.yml` desde la 4B-1. Solo existen los jars de desarrollo, que se saltan la licencia con `-Drpgroll.devmode=true`.
+Módulos `utilities` y `utilities-machines` (1.0.0, sin publicar). Las máquinas se definen en `blocks/*.yml` desde la 4B-1. Solo existen los jars de desarrollo, que se saltan la licencia con `-Drpgroll.devmode=true`.
 
 ## Bloqueos y riesgos conocidos
 

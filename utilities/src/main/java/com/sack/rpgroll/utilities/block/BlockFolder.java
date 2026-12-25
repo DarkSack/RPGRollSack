@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -66,7 +67,9 @@ public final class BlockFolder {
         }
         StringBuilder out = new StringBuilder(HEADER);
         new TreeSet<>(copied).forEach(id -> out.append(id).append('\n'));
-        Files.writeString(root.resolve(COPIED), out, StandardCharsets.UTF_8);
+        Path list = root.resolve(COPIED);
+        byte[] text = out.toString().getBytes(StandardCharsets.UTF_8);
+        if (!Files.exists(list) || !Arrays.equals(Files.readAllBytes(list), text)) StockFiles.write(list, text);
         return done;
     }
 

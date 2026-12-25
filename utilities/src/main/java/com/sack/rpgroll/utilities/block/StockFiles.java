@@ -101,7 +101,7 @@ public final class StockFiles {
     }
 
     /** De una vez y ya en el disco: un corte de luz deja el archivo de antes o el nuevo, nunca medio ni a ceros. */
-    private static void write(Path to, byte[] data) throws IOException {
+    static void write(Path to, byte[] data) throws IOException {
         Files.createDirectories(to.getParent());
         Path tmp = to.resolveSibling("." + to.getFileName() + ".tmp");
         try (FileChannel out = FileChannel.open(tmp, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
