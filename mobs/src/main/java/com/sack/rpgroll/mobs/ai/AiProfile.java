@@ -50,8 +50,10 @@ public record AiProfile(String id, Style style, Senses senses, Target target, Mo
     /**
      * @param attackers cuántos atacan a la vez al mismo; 0, todos
      * @param surround  entra por el lado con menos compañeras
+     * @param surroundSpeed cuánto corre mientras va a ese lado, sobre su velocidad de siempre
      */
-    public record Group(double alert, int attackers, long turnMillis, boolean protect, boolean surround) {
+    public record Group(double alert, int attackers, long turnMillis, boolean protect, boolean surround,
+            double surroundSpeed) {
     }
 
     /** @param health por debajo de esta parte de su vida (0-1); 0, nunca */

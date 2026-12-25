@@ -60,8 +60,9 @@ public final class Mind {
     long sideSince;
     /** En {@link AiProfile.Style#ORBIT}: desde cuándo da vueltas y hasta cuándo dura la entrada. */
     long orbitSince;
-    /** Desde cuándo busca por dónde entrar, y el lado que eligió (grados desde su objetivo), si va a alguno. */
+    /** Desde cuándo busca por dónde entrar, dónde estaba su objetivo, y el lado que eligió (grados desde él), si va a alguno. */
     long surroundSince;
+    Vec surroundAt;
     Double surroundSide;
     /** Hasta entonces no intenta cortarle el paso: se atascó. */
     long straightUntil;

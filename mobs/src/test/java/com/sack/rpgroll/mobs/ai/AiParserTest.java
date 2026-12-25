@@ -81,11 +81,13 @@ class AiParserTest {
         assertFalse(plain.senses().track());
         assertEquals(0, plain.move().intercept());
         assertFalse(plain.group().surround());
-        AiProfile written = parse("id: a\nsenses:\n  track: true\nmove:\n  intercept: 3\ngroup:\n  surround: true");
+        assertEquals(1, plain.group().surroundSpeed());
+        AiProfile written = parse("id: a\nsenses:\n  track: true\nmove:\n  intercept: 3\ngroup:\n  surround: true\n  surround-speed: 9");
         assertTrue(written.senses().track());
         assertEquals(1, written.move().intercept());
         assertTrue(written.group().surround());
-        assertEquals(1, written.warnings().size());
+        assertEquals(3, written.group().surroundSpeed());
+        assertEquals(2, written.warnings().size());
     }
 
     /** Los perfiles que usan los jefes no cortan ni rodean: sus peleas están medidas sin eso. */

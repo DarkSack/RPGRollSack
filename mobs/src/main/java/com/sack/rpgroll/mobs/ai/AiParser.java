@@ -42,7 +42,7 @@ public final class AiParser implements ContentParser<AiProfile> {
                         in.time("move.patience", 5000), in.time("move.dodge", 0), in.number("move.intercept", 0, 0, 1)),
                 new AiProfile.Group(in.number("group.alert", 16, 0, 48), (int) in.number("group.attackers", 0, 0, 20),
                         Math.max(500, in.time("group.turn", 3000)), in.flag("group.protect", false),
-                        in.flag("group.surround", false)),
+                        in.flag("group.surround", false), in.number("group.surround-speed", 1, 0.1, 3)),
                 new AiProfile.Flee(in.number("flee.health", 0, 0, 100) / 100, in.time("flee.for", 6000),
                         (int) in.number("flee.times", 1, 0, 10)),
                 new AiProfile.Stuck(in.time("stuck.after", 4000), in.number("stuck.leap", 3, 0, 6),

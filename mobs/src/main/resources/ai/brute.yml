@@ -41,6 +41,7 @@ group:
   turn: 3s          # cada cuánto se turnan
   protect: true     # se planta delante de un tirador herido
   surround: true    # si ya te atacan dos por su lado, entra por otro
+  surround-speed: 1.6  # y corre así de más mientras rodea; con 1 no te adelanta si los golpes te van empujando
 
 flee:
   health: 0         # huye por debajo de este % de vida; 0 = nunca

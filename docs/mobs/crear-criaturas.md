@@ -411,6 +411,7 @@ No gasta maná ni espera, y si la criatura muere con el hechizo en el aire, se c
     lado. Lo que hagas sin que te vea no lo sabe: doblar otra esquina la despista.
   - `move.intercept: 0.8`: si corres de lado, va a donde estarás. De 0 (a donde estás) a 1. Cambiar de dirección la engaña.
   - `group.surround: true`: si ya te atacan dos por su lado, entra por otro.
+  - `group.surround-speed: 1.6`: cuánto corre de más mientras va a ese lado. Con 1 va a su paso y no te adelanta si los golpes te empujan hacia atrás.
 
   De fábrica las llevan `brute` (las tres), `pack`, `assassin` y `beast` (sin rodear), `coward` (sin cortar el paso), y
   `bodyguard`, `archer`, `berserk` y `stalker` (solo el rastro). Los perfiles de jefe, ninguna.

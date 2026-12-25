@@ -9,6 +9,7 @@ move:
 group:
   alert: 20
   surround: true
+  surround-speed: 1.6
 flee:
   health: 30
   for: 4.5s

@@ -924,6 +924,64 @@ class BrainTest {
         assertEquals(Act.ATTACK, decide("brute").act(), "y no vuelve a empezar");
     }
 
+    /** Los golpes de las de delante lo echan hacia atrás: el rodeo de antes ya no sirve. */
+    @Test
+    void s42_pushedAwayTheyGoAroundAgain() {
+        s43_inACorridorItEndsUpGoingStraight();
+        pushedBack(5);
+        assertEquals(Mode.SURROUND, mind(decide("brute")));
+    }
+
+    /** A su paso de siempre no adelanta a quien van echando hacia atrás. */
+    @Test
+    void s42_goingAroundItHurries() {
+        fightWithAna(8, "brute");
+        crowd(ANA);
+        assertEquals(1.6, decide("brute").speed(), 0.001);
+    }
+
+    @Test
+    void s42_aStepBackIsNotAnotherPlace() {
+        s43_inACorridorItEndsUpGoingStraight();
+        pushedBack(2);
+        assertEquals(Act.ATTACK, decide("brute").act());
+    }
+
+    @Test
+    void s42_whoGotToItsSideCanGoAroundLater() {
+        s42_goesInByTheFreeSide();
+        now += 6000;
+        self = new Vec(0, 64, 0);
+        assertEquals(Mode.SURROUND, mind(decide("brute")));
+    }
+
+    @Test
+    void s42_whoRunsAwayIsChased() {
+        s43_inACorridorItEndsUpGoingStraight();
+        for (int i = 1; i <= 6; i++) {
+            now += 500;
+            players.set(0, player(ANA, 0, 8 + 2 * i).build());
+            self = new Vec(0, 64, 2 * i);
+            allies.clear();
+            allies.add(new Ally(new UUID(1, 1), new Vec(-0.5, 64, 6 + 2 * i), false, 1, ANA));
+            allies.add(new Ally(new UUID(1, 2), new Vec(0.5, 64, 6 + 2 * i), false, 1, ANA));
+            assertEquals(Act.ATTACK, decide("brute").act());
+        }
+    }
+
+    /** Ana, y las dos que le pegan, tantos bloques más allá, a paso de empujón. */
+    private void pushedBack(double blocks) {
+        for (int i = 1; i <= 4; i++) {
+            now += 700;
+            players.set(0, player(ANA, 0, 8 + blocks * i / 4).build());
+            self = new Vec(0, 64, blocks * i / 4);
+            allies.clear();
+            allies.add(new Ally(new UUID(1, 1), new Vec(-0.5, 64, 6 + blocks * i / 4), false, 1, ANA));
+            allies.add(new Ally(new UUID(1, 2), new Vec(0.5, 64, 6 + blocks * i / 4), false, 1, ANA));
+            decide("brute");
+        }
+    }
+
     @Test
     void aNewTargetStartsAgain() {
         s43_inACorridorItEndsUpGoingStraight();

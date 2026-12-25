@@ -56,6 +56,8 @@ public final class Brain {
     /** A cuánto del centro de su lado ya entra a pegar, y cuánto gira de una vez para no pasarle por encima. */
     private static final double SIDE_REACHED = 20;
     private static final double SIDE_STEP = 65;
+    /** Si no llegó a su lado, vuelve a intentarlo cuando a su objetivo lo han empujado así de lejos. */
+    private static final double SIDE_MOVED = 4;
     private static final int[] SIDES = {90, -90, 180};
     private static final int[] FAN = {0, 45, -45, 90, -90};
     /** El rastro: a cuántos bloques del último sitio mira y cuánto se desvía del rumbo. */
@@ -429,7 +431,7 @@ public final class Brain {
         if (cut != null) {
             return cut;
         }
-        Decision side = open || !profile.group().surround() ? null : side(mind, now, target, move, distance, time);
+        Decision side = open || !profile.group().surround() ? null : side(mind, now, target, profile, distance, time);
         if (side != null) {
             return side;
         }
@@ -487,13 +489,19 @@ public final class Brain {
     }
 
     /** Hacia el lado con menos compañeras, o {@code null} si el suyo está libre o ya lo ha intentado bastante. */
-    private static Decision side(Mind mind, Situation now, Candidate target, AiProfile.Move move, double distance,
+    private static Decision side(Mind mind, Situation now, Candidate target, AiProfile profile, double distance,
             long time) {
 
+        AiProfile.Move move = profile.move();
         if (distance > SIDE_TO) {
             mind.surroundSince = 0;
             mind.surroundSide = null;
             return null;
+        }
+        if (mind.surroundSince != 0 && time - mind.surroundSince >= move.patienceMillis()
+                && mind.surroundAt.flat(target.at()) >= SIDE_MOVED && !runs(mind, target)) {
+            mind.surroundSince = 0;
+            mind.surroundSide = null;
         }
         if (mind.surroundSide == null && distance < SIDE_FROM || now.blocked()
                 || mind.surroundSince != 0 && time - mind.surroundSince >= move.patienceMillis()) {
@@ -519,16 +527,24 @@ public final class Brain {
             }
             if (mind.surroundSince == 0) {
                 mind.surroundSince = time;
+                mind.surroundAt = target.at();
             }
         }
         double left = Vec.turn(from, mind.surroundSide);
         if (Math.abs(left) <= SIDE_REACHED) {
+            mind.surroundSince = 0;
             mind.surroundSide = null;
             return null;
         }
         mind.mode(Mode.SURROUND, time);
         double step = Math.clamp(left, -SIDE_STEP, SIDE_STEP);
-        return Decision.move(target.id(), List.of(target.at().polar(from + step, CROWD)), move.speed());
+        return Decision.move(target.id(), List.of(target.at().polar(from + step, CROWD)),
+                move.speed() * profile.group().surroundSpeed());
+    }
+
+    private static boolean runs(Mind mind, Candidate target) {
+        Mind.Heading heading = mind.heading(target.id());
+        return heading != null && heading.speed() >= RUNS;
     }
 
     /** Cuántas le están pegando ya por ese lado. */
