@@ -20,15 +20,15 @@ class FrontTest {
         assertEquals(1, Front.of(0, -49));
     }
 
-    /** El frente del modelo mira al sur. */
+    /** El cliente da media vuelta al modelo de un ItemDisplay: su frente queda a la espalda de donde mira la entidad. */
     @Test void turnOfTheModel() {
-        assertEquals(180, Front.yaw(0));
-        assertEquals(0, Front.yaw(1));
-        assertEquals(270, Front.yaw(2));
-        assertEquals(90, Front.yaw(3));
-        assertEquals(-90, Front.pitch(4));
-        assertEquals(90, Front.pitch(5));
+        assertEquals(0, Front.yaw(0));
+        assertEquals(180, Front.yaw(1));
+        assertEquals(90, Front.yaw(2));
+        assertEquals(270, Front.yaw(3));
+        assertEquals(90, Front.pitch(4));
+        assertEquals(-90, Front.pitch(5));
         assertEquals(0, Front.pitch(2));
-        for (int face = 0; face < 4; face++) assertEquals(face, Front.of(Front.yaw(face), 0));
+        for (int face = 0; face < 4; face++) assertEquals(face, Front.of(Front.yaw(face) + 180, 0));
     }
 }

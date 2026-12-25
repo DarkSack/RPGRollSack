@@ -139,17 +139,17 @@ class DeviceDisplaysTest {
         when(type.front()).thenReturn(true);
         d.data("front", "3");
         displays.ensureOne(d);
-        verify(shown).setRotation(90, 0);
+        verify(shown).setRotation(270, 0);
         d.data("front", "4");
         displays.update(d);
-        verify(shown).setRotation(0, -90);
+        verify(shown).setRotation(0, 90);
         when(w.spawn(any(), eq(ItemDisplay.class), any(java.util.function.Consumer.class))).thenAnswer(i -> {
             i.<java.util.function.Consumer<ItemDisplay>>getArgument(2).accept(shown);
             return shown;
         });
         d.data("front", "5");
         displays.spawn(d);
-        verify(shown).setRotation(0, 90);
+        verify(shown).setRotation(0, -90);
     }
 
     /** Dentro de un portador opaco no hay luz: el modelo saldría negro. */

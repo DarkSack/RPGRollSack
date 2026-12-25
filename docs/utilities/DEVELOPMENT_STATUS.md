@@ -2,7 +2,7 @@
 
 Última actualización: 2026-12-25.
 
-## Fase actual: 4D-2 · Ocho máquinas que tocan el mundo — probada en el banco, falta el cliente
+## Fase actual: 4D-2 · Ocho máquinas que tocan el mundo — probada en el banco y en el cliente
 
 Plan `docs/superpowers/plans/2026-12-24-utilities-fase4d2-mundo.md` (spec `2026-12-24-utilities-fase4d-design.md`). 1 079 pruebas
 unitarias en verde. Con ella la 4D queda completa: 37 de las 41 máquinas. Detalle en `QA.md`, «Fase 4D-2».
@@ -15,7 +15,7 @@ unitarias en verde. Con ella la 4D queda completa: 37 de las 41 máquinas. Detal
 | Con su dueño fuera se paran en un segundo | Hecho: banco `fuera` y `detector` |
 | Actualizar desde la 4D-1 no pierde nada | Hecho: banco `conservado` |
 | 100 máquinas suben los ticks menos de 2 ms | Hecho: 0,34 ms de media |
-| Cliente visto | Pendiente |
+| Cliente visto | Hecho en 26.3: modelos, seis caras, brillo del detector y menús. Mayús+clic, solo con bots |
 
 ### Siguiente
 La 4E: multibloques (refinería, procesador masivo y ensambladora avanzada). Sin diseño.

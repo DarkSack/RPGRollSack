@@ -13,8 +13,8 @@ public final class Front {
     private static final int DOWN = 5;
     /** Desde qué inclinación cuenta como mirar arriba o abajo. */
     private static final int STEEP = 50;
-    /** El giro de cada cara lateral, el mismo que el de un jugador que mira hacia ella. */
-    private static final int[] YAW = {180, 0, 270, 90};
+    /** El giro de cada cara lateral: el cliente da media vuelta al modelo de un ItemDisplay, así que la entidad mira al revés. */
+    private static final int[] YAW = {0, 180, 90, 270};
 
     private Front() {}
 
@@ -49,12 +49,12 @@ public final class Front {
         set(d, Math.floorMod(face(d) + step, FACES));
     }
 
-    /** El giro del modelo, que de serie mira al sur. */
+    /** El giro de la entidad para que el frente del modelo, que está en +Z, quede en esa cara. */
     public static float yaw(int face) {
         return face < UP ? YAW[face] : 0;
     }
 
     public static float pitch(int face) {
-        return face == UP ? -90 : face == DOWN ? 90 : 0;
+        return face == UP ? 90 : face == DOWN ? -90 : 0;
     }
 }

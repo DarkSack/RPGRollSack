@@ -849,7 +849,14 @@ SackResourcePack 1.1.12 y GriefPrevention 16.18.7. 1 047 pruebas unitarias en la
 
 - Encontrado y arreglado: las hojas del colocador se caían; el polvo de hueso salía gratis en Paper 26.1, donde `applyBoneMeal`
   responde que no aunque el cultivo crezca; comía también el animal sin pareja; y una cría con la edad fijada gastaba comida.
-- Sin probar: el cliente 26.3 (giro del modelo hacia arriba y abajo, brillo del detector y menús) y lo funcional en 26.3.
+- **Cliente 26.3 (2026-12-25), PASS:** contenedor `utilities-qa-4d2-cliente` (Paper 26.3-262) con copia del mundo y la escena de
+  `scripts/escena4d2.js` y `scripts/vida4d2.js`. Las ocho trabajan con su dueño dentro; vistos sus modelos parados y en marcha, los
+  ocho menús y el del filtro, marcar un ítem, los botones del detector, girar desde la brújula y el detector de noche y a oscuras.
+- Encontrado en el cliente y arreglado: minero, colocador, usuario y pescador enseñaban la espalda al bloque en el que trabajan. El
+  cliente da media vuelta al modelo de un `ItemDisplay`, y los bots solo leían el giro de la entidad. Ahora el frente mira al bloque
+  en las seis caras, y las ya colocadas se corrigen al cargar su chunk.
+- Sin ver en el cliente: Mayús+clic (lo cubren los bots) y el fondo `detector` de respaldo, que solo sale con archivos de otros.
+  Lo funcional en 26.3 se vio con la escena; los pasos completos de `qa4d2.js` son de 26.1.2.
 
 ### Trampas nuevas
 
