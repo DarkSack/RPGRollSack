@@ -52,8 +52,8 @@ Se busca que huir pida pensar (cambiar de dirección, cortar la vista dos veces)
 
 - **Entrar por el lado libre.** Si ya hay dos o más atacándote (a 4 bloques o menos) por el lado por el que llega, va al
   lado con menos compañeras, de cuatro posibles, y entra desde ahí. Lo intenta durante `patience`; después, recto.
-- Entre lados iguales, se reparten por orden de llegada: uno, el otro y la espalda (en el banco, al azar, tres de cuatro
-  elegían el mismo).
+- Entre lados iguales, cada una empieza por uno según su puesto en el grupo: un lado, el otro o la espalda (en el banco, al
+  azar o por cercanía, varias elegían el mismo).
 - **Los turnos se quedan como estaban.** El reparto «una de frente y otra por donde no miras» se programó y se quitó el
   2026-12-25: medido con cinco y con ocho esqueletos del Wither, los golpes por detrás eran los mismos que sin él.
 

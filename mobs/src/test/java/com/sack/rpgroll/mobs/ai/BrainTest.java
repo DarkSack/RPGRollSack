@@ -869,22 +869,19 @@ class BrainTest {
         assertTrue(decide("brute").goals().getFirst().x() < 0);
     }
 
-    /** Llegan en fila y deciden a la vez: una por cada lado, otra por la espalda, y vuelta a empezar. */
+    /** Deciden a la vez, y su distancia cambia mientras rodean: el lado sale de su puesto en el grupo. */
     @Test
     void s42_theyDoNotAllPickTheSameSide() {
-        List<Double> sides = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
+        List<Long> sides = new ArrayList<>();
+        for (int place = 0; place < 4; place++) {
             mind = new Mind(new Vec(0, 64, 0));
+            mind.place(place);
             players.clear();
             allies.clear();
-            self = new Vec(0, 64, 0.5 - i / 2.0);
             fightWithAna(8, "brute");
             crowd(ANA);
-            for (int ahead = 0; ahead < i; ahead++) {
-                allies.add(new Ally(new UUID(2, ahead), new Vec(0, 64, 0.5 - ahead / 2.0), false, 1, ANA));
-            }
             decide("brute");
-            sides.add(Math.abs(Vec.turn(0, mind.surroundSide)) + (Vec.turn(0, mind.surroundSide) > 0 ? 0.5 : 0));
+            sides.add(Math.floorMod(Math.round(mind.surroundSide), 360L));
         }
         assertEquals(3, new java.util.HashSet<>(sides.subList(0, 3)).size(), sides.toString());
         assertEquals(sides.get(0), sides.get(3));
@@ -972,7 +969,7 @@ class BrainTest {
     /** Ana huye recto hacia el sur y desaparece en (0, 14). */
     private void losesAna(String profile, int place) {
         run(profile, 0, 6, 0, 4);
-        mind.searchTurn(place);
+        mind.place(place);
         players.set(0, player(ANA, 10, 14).visible(false).build());
         now += 1500;
         assertNear(new Vec(0, 64, 14), decide(profile).goals().getFirst(), 0.1);

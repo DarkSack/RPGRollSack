@@ -233,11 +233,11 @@ public final class Brain {
     /** El siguiente sitio en la dirección en la que huía, o {@code null} si no hay rastro que seguir. */
     private static Vec trail(AiProfile profile, Mind mind, UUID who, Vec center) {
         Mind.Heading heading = profile.senses().track() ? mind.heading(who) : null;
-        if (heading == null || mind.searchTurn >= FAN.length || mind.searchStep >= TRAIL.length) {
+        if (heading == null || mind.place >= FAN.length || mind.searchStep >= TRAIL.length) {
             return null;
         }
         int[] step = TRAIL[mind.searchStep++];
-        Vec point = center.polar(heading.degrees() + FAN[mind.searchTurn] + step[1], step[0]);
+        Vec point = center.polar(heading.degrees() + FAN[mind.place] + step[1], step[0]);
         return profile.homeRadius() > 0 && point.flat(mind.home) > profile.homeRadius() ? null : point;
     }
 
@@ -505,11 +505,9 @@ public final class Brain {
             if (mine < 2) {
                 return null;
             }
-            // Deciden casi a la vez: las que llegan antes empiezan por un lado distinto cada una.
-            int place = (int) now.allies().stream().filter(ally -> target.id().equals(ally.target())
-                    && ally.at().distance(target.at()) < distance).count();
+            // Deciden casi a la vez: entre lados iguales, cada una empieza por uno.
             for (int i = 0; i < SIDES.length; i++) {
-                double side = from + SIDES[(place + 1 + i) % SIDES.length];
+                double side = from + SIDES[(mind.place + i) % SIDES.length];
                 long there = crowd(now, target, side);
                 if (there < mine) {
                     mine = there;

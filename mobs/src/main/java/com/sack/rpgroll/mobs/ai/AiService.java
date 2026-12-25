@@ -423,15 +423,17 @@ public final class AiService implements Listener, Runnable {
         entry.goals.hold(false);
     }
 
-    /** Un turno por persona atacada, entre las que se turnan; y un lado para cada una de las que buscan a la misma. */
+    /** Un turno por persona atacada, entre las que se turnan; y un puesto para cada una de las que van a por la misma. */
     private void shareTurns() {
 
         Map<UUID, List<Entry>> groups = new HashMap<>();
         Map<UUID, Integer> searching = new HashMap<>();
+        Map<UUID, Integer> fighting = new HashMap<>();
         for (Entry entry : entries.values()) {
             entry.mind.turn(Squads.Turn.ALONE);
-            if (entry.mind.mode() == Mode.SEARCH && entry.mind.quarry() != null) {
-                entry.mind.searchTurn(searching.merge(entry.mind.quarry(), 1, Integer::sum) - 1);
+            UUID quarry = entry.mind.quarry();
+            if (quarry != null) {
+                entry.mind.place((entry.mind.mode() == Mode.SEARCH ? searching : fighting).merge(quarry, 1, Integer::sum) - 1);
             }
             if (entry.profile.group().attackers() > 0 && entry.mind.target() != null) {
                 groups.computeIfAbsent(entry.mind.target(), id -> new ArrayList<>()).add(entry);
