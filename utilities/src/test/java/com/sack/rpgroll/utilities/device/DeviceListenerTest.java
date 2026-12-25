@@ -337,6 +337,24 @@ class DeviceListenerTest {
         verify(service).breakDevice(piece, p); // se rompe la pieza tocada
     }
 
+    /** Se construye con decenas de ellas: una suelta es como un bloque cualquiera, sin menú y sin tener que agacharse. */
+    @Test void aLooseFrameIsBuiltUponWithoutSneaking() {
+        UUID owner = UUID.randomUUID();
+        var frame = new com.sack.rpgroll.utilities.multiblock.FrameType(com.sack.rpgroll.utilities.block.BlockFile.parse("frame",
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(new java.io.StringReader("type: frame\ntier: 3\n")), t -> 0L).def(), () -> null);
+        Device piece = new Device(UUID.randomUUID(), frame, new BlockPos("w", 1, 64, 0), owner, "PRIVATE", DeviceState.OFF,
+                new HashMap<>(), new DeviceInventory(0, null));
+        index.put(piece);
+        Player p = survival(owner, true);
+        PlayerInteractEvent e = rightClick(p, block(1), true);
+        listener(true).onInteract(e);
+        verify(e, never()).setCancelled(true);
+        Device big = at(2, Material.BARRIER, owner);
+        index.claim(big, Set.of(piece.pos), java.util.Collections.nCopies(6, java.util.List.of()));
+        listener(true).onInteract(e);
+        verify(e).setCancelled(true); // montada ya es su máquina
+    }
+
     /** Una barrera cae de un golpe: el controlador, solo agachándose. */
     @Test void theControllerNeedsSneakingToBreak() {
         UUID owner = UUID.randomUUID();

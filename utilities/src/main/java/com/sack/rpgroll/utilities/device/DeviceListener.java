@@ -5,6 +5,7 @@ import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.event.DevicePlaceEvent;
 import com.sack.rpgroll.utilities.multiblock.Body;
+import com.sack.rpgroll.utilities.multiblock.FrameType;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
 import org.bukkit.GameMode;
@@ -145,7 +146,7 @@ public final class DeviceListener implements Listener {
             return;
         }
         Optional<Device> d = index.whole(BlockPos.of(e.getClickedBlock())); // de una pieza montada, su controlador
-        if (d.isEmpty()) {
+        if (d.isEmpty() || d.get().type instanceof FrameType) { // una carcasa suelta no tiene menú: se construye encima sin más
             return;
         }
         Player p = e.getPlayer();
