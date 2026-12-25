@@ -844,6 +844,24 @@ class BrainTest {
     }
 
     @Test
+    void s42_cuttingTheCornerItDoesNotGiveUp() {
+        fightWithAna(8, "brute");
+        crowd(ANA);
+        double side = Math.signum(decide("brute").goals().getFirst().x());
+        self = new Vec(1.8 * side, 64, 6);
+        now += 500;
+        assertEquals(Mode.SURROUND, mind(decide("brute")), "a menos de 3 bloques, pero a medio camino");
+    }
+
+    @Test
+    void s42_upCloseItDoesNotStartGoingAround() {
+        fightWithAna(8, "brute");
+        crowd(ANA);
+        self = new Vec(0, 64, 5.5);
+        assertEquals(Act.ATTACK, decide("brute").act());
+    }
+
+    @Test
     void s42_theSideWithFewer() {
         fightWithAna(8, "brute");
         crowd(ANA);

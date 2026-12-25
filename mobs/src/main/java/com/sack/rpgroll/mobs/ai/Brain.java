@@ -47,7 +47,7 @@ public final class Brain {
     /** Bloques por segundo a los que cuenta con llegar: cuanto más lejos está, más se adelanta. */
     private static final double CUT_PACE = 5;
     private static final long STRAIGHT_FOR = 2000;
-    /** Entrar por el lado libre: entre qué distancias, y a cuánto de su objetivo cuentan las demás. */
+    /** Entrar por el lado libre: entre qué distancias empieza, y a cuánto de su objetivo cuentan las demás. */
     private static final double SIDE_FROM = 3;
     private static final double SIDE_TO = 10;
     private static final double CROWD = 4;
@@ -495,7 +495,7 @@ public final class Brain {
             mind.surroundSide = null;
             return null;
         }
-        if (distance < SIDE_FROM || now.blocked()
+        if (mind.surroundSide == null && distance < SIDE_FROM || now.blocked()
                 || mind.surroundSince != 0 && time - mind.surroundSince >= move.patienceMillis()) {
             return null;
         }
