@@ -221,6 +221,11 @@ class StockMergeTest {
         assertEquals("# Mejoras\n" + next, merge(base, mine, next).text());
     }
 
+    @Test void aHeadingInsideAnotherEntryIsNotUsed() {
+        String base = "tiers:\n  1:\n    # RE\n    capacity: 10\n", next = base + "  # RE\n  2:\n    capacity: 20\n";
+        assertEquals(owned(next), merge(base, owned(base), next).text());
+    }
+
     @Test void groupTheStockDropsLeavesNoHeader() {
         String base = "ticks: 1\nenergy:\n  2: 10\n";
         assertEquals("# mío\nticks: 1\n", merge(base, "# mío\n" + base, "ticks: 1\n").text());
@@ -311,6 +316,55 @@ class StockMergeTest {
                         .orElseThrow(() -> new AssertionError(p + " " + key + "\n" + without)).text()).getValues(true).keySet(), p + " " + key);
             }
         }
+    }
+
+    /** Versiones viejas y dueños inventados sobre los archivos de verdad: la fusión sale siempre y respeta la tabla. */
+    @Test void randomOldVersionsAndOwnersAlwaysMerge() throws IOException {
+        java.util.Random r = new java.util.Random(7);
+        List<Path> all = stock();
+        for (int i = 0; i < 1500; i++) {
+            Path p = all.get(i % all.size());
+            String next = read(p), base = shake(next, r, "vieja"), mine = shake(base, r, "mia");
+            if (r.nextInt(3) == 0) mine = mine.replace("\n", "\r\n");
+            if (r.nextInt(4) == 0) mine = mine.stripTrailing();
+            int n = i;
+            String m = mine;
+            StockMerge.Result got = StockMerge.merge(base, mine, next).orElseThrow(() -> new AssertionError(n + " " + p + "\n--- base\n" + base + "\n--- mío\n" + m));
+            Map<String, Object> b = entries(base), o = entries(mine), x = entries(next), want = new java.util.HashMap<>(o);
+            for (String k : x.keySet()) if (!b.containsKey(k) ? !o.containsKey(k) : b.get(k).equals(o.get(k))) want.put(k, x.get(k));
+            for (String k : b.keySet()) if (!x.containsKey(k) && b.get(k).equals(o.get(k))) want.remove(k);
+            assertEquals(want, entries(got.text()), n + " " + p);
+        }
+    }
+
+    /** Quita, cambia y añade entradas de una línea al azar; los textos de cada autor no coinciden con los del otro. */
+    private static String shake(String text, java.util.Random r, String who) {
+        StringBuilder out = new StringBuilder();
+        for (String l : text.split("\n")) {
+            boolean entry = l.matches(" {0,2}[a-z0-9_]+: ([^\\[|>].*)");
+            int dice = entry ? r.nextInt(12) : 99;
+            if (dice == 0 && l.startsWith("  ")) continue;
+            if (dice == 1) l = l.substring(0, l.indexOf(':')) + ": " + who + r.nextInt(3) + " # " + who;
+            out.append(l).append('\n');
+            if (dice == 2) out.append(l, 0, l.length() - l.stripLeading().length()).append(who).append(r.nextInt(100000)).append(": {a: 1}\n");
+            if (dice == 3) out.append("# nota ").append(who).append('\n');
+        }
+        return out.toString();
+    }
+
+    /** Las entradas con su valor, leídas con otro lector que el de la fusión. */
+    private static Map<String, Object> entries(String text) {
+        Set<String> groups = Set.of("materials", "compression", "recipes", "fluids", "energy", "tiers", "network", "name");
+        Map<String, Object> out = new java.util.HashMap<>(), all = new org.yaml.snakeyaml.Yaml().load(text);
+        if (all == null) return out;
+        ((Map<?, ?>) all).forEach((k, v) -> {
+            if (groups.contains(String.valueOf(k)) && (v == null || v instanceof Map<?, ?>)) {
+                if (v != null) ((Map<?, ?>) v).forEach((c, x) -> out.put(k + "." + c, String.valueOf(x)));
+            } else {
+                out.put(String.valueOf(k), String.valueOf(v));
+            }
+        });
+        return out;
     }
 
     private static YamlConfiguration yaml(String text) {

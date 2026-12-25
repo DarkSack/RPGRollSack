@@ -97,9 +97,16 @@ class StockFilesTest {
         write("recipes.yml", MINE);
         start(V2);
         assertEquals(2, log.size(), log.toString());
-        assertTrue(log.get(0).startsWith("INFO Prueba/recipes.yml: 1 entradas nuevas, 1 actualizadas y 0 quitadas"), log.get(0));
+        assertTrue(log.get(0).startsWith("INFO Prueba/recipes.yml: puesto al día (nuevas: 1, actualizadas: 1, quitadas: 0)"), log.get(0));
         assertTrue(log.get(0).contains("backups/archivos-"), log.get(0));
         assertEquals("INFO Prueba/recipes.yml: se queda tu 'recipes.gear'; la de serie ahora es: gear: {tier: 2}", log.get(1));
+    }
+
+    @Test void newCommentsOfAnUntouchedFileAreSaid() throws IOException {
+        start(V1);
+        start("# Cabecera\n" + V1);
+        assertEquals("# Cabecera\n" + V1, read("recipes.yml"));
+        assertTrue(log.getFirst().contains("puesto al día (solo los comentarios)"), log.toString());
     }
 
     @Test void conflictIsReportedOnce() throws IOException {

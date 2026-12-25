@@ -209,7 +209,9 @@ final class StockMerge {
         int at = Collections.indexOfSubList(d.lines().subList(from, to).stream().map(String::strip).toList(), what);
         if (at < 0) return -1;
         int last = from + at + what.size() - 1;
-        return group == null && d.groups().values().stream().anyMatch(g -> g.line() <= last && last < g.end()) ? -1 : last;
+        boolean inside = d.entries().values().stream().anyMatch(e -> e.start() <= last && last < e.end())
+                || group == null && d.groups().values().stream().anyMatch(g -> g.line() <= last && last < g.end());
+        return inside ? -1 : last;
     }
 
     private static List<String> indent(List<String> lines, int by) {

@@ -79,8 +79,9 @@ public final class StockFiles {
             Files.createDirectories(copy.getParent());
             Files.copy(file, copy, StandardCopyOption.REPLACE_EXISTING);
             write(file, r.text().getBytes(StandardCharsets.UTF_8));
-            log.info(name + "/" + path + ": " + r.added().size() + " entradas nuevas, " + r.updated().size() + " actualizadas y "
-                    + r.removed().size() + " quitadas; el de antes está en " + BACKUP);
+            boolean text = r.added().isEmpty() && r.updated().isEmpty() && r.removed().isEmpty();
+            log.info(name + "/" + path + ": puesto al día (" + (text ? "solo los comentarios" : "nuevas: " + r.added().size()
+                    + ", actualizadas: " + r.updated().size() + ", quitadas: " + r.removed().size()) + "); el de antes está en " + BACKUP);
         }
         r.kept().forEach((entry, text) -> log.info(name + "/" + path + ": se queda tu '" + entry + "'; la de serie ahora es: "
                 + (text.length() > SHOWN ? text.substring(0, SHOWN) + "…" : text)));
