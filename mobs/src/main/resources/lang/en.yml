@@ -945,6 +945,8 @@ ai:
     retreat: "backing off"
     protect: "protecting"
     search: "searching"
+    intercept: "cutting you off"
+    surround: "looking for an opening"
     return: "going home"
     flee: "fleeing"
     cover: "taking cover"

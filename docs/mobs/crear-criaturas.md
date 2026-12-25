@@ -406,12 +406,21 @@ No gasta maná ni espera, y si la criatura muere con el hechizo en el aire, se c
   salvo que lo enciendas en `ai/_rules.yml`.
 - Slimes, cubos de magma, blazes, ghasts, fantasmas y vex se mueven solos: su perfil elige a quién atacan y si esquivan.
 - Un piglin, piglin bruto, hoglin o zoglin solo lleva perfil si es de `mobs/`. Wardens, breezes, shulkers y guardianes, nunca.
+- Tres claves para que huir no sea correr en línea recta. Sin escribirlas, no lo hacen:
+  - `senses.track: true`: si te pierde, sigue en la dirección en la que huías. Si te pierden varias, cada una mira hacia un
+    lado. Lo que hagas sin que te vea no lo sabe: doblar otra esquina la despista.
+  - `move.intercept: 0.8`: si corres de lado, va a donde estarás. De 0 (a donde estás) a 1. Cambiar de dirección la engaña.
+  - `group.surround: true`: si ya te atacan dos por su lado, entra por otro. En un perfil con `attackers`, los turnos se
+    reparten entre las que tienes delante y las que no miras. No cambia cuántas atacan a la vez.
+
+  De fábrica las llevan `brute` y `pack` (las tres), `assassin` y `beast` (sin rodear), `coward` (sin cortar el paso), y
+  `bodyguard`, `archer`, `berserk` y `stalker` (solo el rastro). Los perfiles de jefe, ninguna.
 - `move.dodge: 5s` hace que salte a un lado cuando le apuntan con un arco, y que no repita en 5 segundos.
 - En una mazmorra de RPGRoll-Dungeons, las criaturas de una sala saben dónde está cada vivo del grupo y no hacen caso de nadie
   más. Las de una ruina natural la defienden y se vuelven si las alejas.
 
 Al actualizar, los archivos de fábrica que no editaste se ponen al día solos. Los que editaste no se tocan: su versión nueva
-queda en `.rpgroll/actualizaciones/`, para que la compares y copies `ai-profile`, `ai.profile` o `lead`.
+queda en `.rpgroll/actualizaciones/`, para que la compares y copies `ai-profile`, `ai.profile`, `lead` o las tres claves de arriba.
 
 `/mobadmin ai` dice qué está haciendo cada criatura a 32 bloques. Se apaga toda con `overhaul.ai: false`.
 

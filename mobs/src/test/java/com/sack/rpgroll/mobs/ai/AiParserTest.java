@@ -134,6 +134,17 @@ class AiParserTest {
     }
 
     @Test
+    void everyModeHasItsText() {
+        for (String lang : List.of("es", "en", "pt_BR")) {
+            var texts = YamlConfiguration.loadConfiguration(new File("src/main/resources/lang/" + lang + ".yml"));
+            for (Mind.Mode mode : Mind.Mode.values()) {
+                String key = "ai.mode." + mode.name().toLowerCase(java.util.Locale.ROOT);
+                assertTrue(texts.isString(key), lang + ": falta " + key);
+            }
+        }
+    }
+
+    @Test
     void noFileMeansNothing() {
         assertEquals(Optional.empty(), AiRules.from(null).profile(EntityType.ZOMBIE, Origin.PLUGIN));
     }

@@ -945,6 +945,8 @@ ai:
     retreat: "recuando"
     protect: "protegendo"
     search: "procurando"
+    intercept: "cortando o caminho"
+    surround: "procurando um lado"
     return: "voltando ao seu lugar"
     flee: "fugindo"
     cover: "abrigada"
