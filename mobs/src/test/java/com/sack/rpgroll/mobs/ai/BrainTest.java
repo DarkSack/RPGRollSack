@@ -655,6 +655,19 @@ class BrainTest {
         assertTrue(arrives("brute", 5.5, 22).flat(new Vec(0, 64, 14)) < 7.1, "y luego alrededor, como siempre");
     }
 
+    /** Al doblar todavía sabe un momento por dónde va: sigue por ahí, y no por donde venía. */
+    @Test
+    void s33_aroundTheCorner() {
+        run("brute", 0, 6, 0, 4);
+        players.set(0, player(ANA, 2, 14).visible(false).build());
+        now += 500;
+        decide("brute");
+        players.set(0, player(ANA, 2, 30).visible(false).build());
+        now += 1000;
+        assertNear(new Vec(2, 64, 14), decide("brute").goals().getFirst(), 0.1);
+        assertNear(new Vec(8, 64, 14), arrives("brute", 1.5, 14), 0.1);
+    }
+
     @Test
     void s34_whatItDidNotSeeItDoesNotKnow() {
         losesAna("brute", 0);

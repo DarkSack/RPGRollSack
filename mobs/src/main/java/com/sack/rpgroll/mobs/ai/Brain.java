@@ -124,6 +124,7 @@ public final class Brain {
             } else if (before != null && before.seen() && time - before.when() < GRACE) {
                 // Lo acaba de perder: sabe hacia dónde iba, pero la cuenta para olvidarlo sigue.
                 mind.known.put(id, new Sighting(player.at(), before.when(), true));
+                mind.lost(id, player.at(), time);
             } else if (now.ownSenses() && player.loud() && now.self().distance(player.at()) <= senses.hearing()) {
                 mind.known.put(id, new Sighting(player.at(), time, false));
             }

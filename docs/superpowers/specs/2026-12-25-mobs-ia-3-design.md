@@ -35,7 +35,9 @@ Se busca que huir pida pensar (cambiar de dirección, cortar la vista dos veces)
   otro (35°). Si no te encuentra, busca alrededor como hoy hasta que se acaba `memory`.
 - Si varias te pierden a la vez, se abren en abanico: recto, 45° a cada lado y 90° a cada lado. De la sexta en adelante buscan
   como hoy.
-- Lo que hagas sin que te vea no lo sabe: doblar otra esquina la despista. Quien solo te oyó busca como hoy.
+- Ya antes sabía por dónde vas durante el segundo siguiente a perderte. El rumbo sale de ese último tramo: si doblas una
+  esquina, dobla contigo (corregido el 2026-12-25 en el banco; con el rumbo de antes de doblar, una esquina bastaba).
+- Lo que hagas después no lo sabe: doblar otra esquina la despista. Quien solo te oyó busca como hoy.
 
 ## 2. Cortar el paso (`move.intercept`, de 0 a 1)
 
@@ -119,5 +121,5 @@ editó se actualizan solos; los editados no se pisan. Las tres claves se explica
 ## Decisiones mías
 
 - Los números de la tabla son de partida: los fija el banco.
-- El rumbo sale solo de lo que la criatura ha visto. Usar la posición real sería más fácil y se notaría como trampa.
+- El rumbo sale solo de lo que la criatura ha visto, más ese segundo que ya tenía. Usar la posición real sería más fácil y se notaría como trampa.
 - Los jefes no se tocan: sus tiempos (de 2 a 4 minutos) están recién medidos.

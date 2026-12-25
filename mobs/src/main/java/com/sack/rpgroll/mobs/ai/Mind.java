@@ -41,7 +41,7 @@ public final class Mind {
     final Map<UUID, Long> glimpsed = new HashMap<>();
     private final Map<UUID, Threat> threats = new HashMap<>();
     private final Map<UUID, Long> ignored = new HashMap<>();
-    /** Por dónde ha visto pasar a cada uno. */
+    /** Por dónde ha pasado cada uno, que ella sepa. */
     private final Map<UUID, Deque<Step>> trails = new HashMap<>();
 
     final Vec home;
@@ -109,6 +109,15 @@ public final class Mind {
         while (now - trail.getFirst().when() > TRAIL) {
             trail.removeFirst();
         }
+    }
+
+    /** Lo acaba de perder ahí: solo cuenta hacia dónde ha doblado, no por dónde venía. */
+    void lost(UUID who, Vec at, long now) {
+        Deque<Step> trail = trails.get(who);
+        while (trail != null && trail.size() > 1) {
+            trail.removeFirst();
+        }
+        saw(who, at, now);
     }
 
     /** Solo le interesan esos. */
