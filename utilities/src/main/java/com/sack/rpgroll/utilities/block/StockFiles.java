@@ -21,13 +21,14 @@ import java.util.logging.Logger;
  */
 public final class StockFiles {
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
+    /** Una carpeta por arranque: la clase se carga con el plugin. */
+    private static final String BACKUP = "backups/archivos-" + LocalDateTime.now().format(STAMP);
     private static final int SHOWN = 200;
 
     private final Path folder;
     private final JarResources jar;
     private final String name;
     private final Logger log;
-    private final String backup = "backups/archivos-" + LocalDateTime.now().format(STAMP);
 
     /** @param name el del plugin, para el log */
     public StockFiles(Path dataFolder, JarResources jar, String name, Logger log) {
@@ -74,12 +75,12 @@ public final class StockFiles {
         }
         StockMerge.Result r = done.get();
         if (r.changed()) {
-            Path copy = folder.resolve(backup).resolve(path);
+            Path copy = folder.resolve(BACKUP).resolve(path);
             Files.createDirectories(copy.getParent());
             Files.copy(file, copy, StandardCopyOption.REPLACE_EXISTING);
             write(file, r.text().getBytes(StandardCharsets.UTF_8));
             log.info(name + "/" + path + ": " + r.added().size() + " entradas nuevas, " + r.updated().size() + " actualizadas y "
-                    + r.removed().size() + " quitadas; el de antes está en " + backup);
+                    + r.removed().size() + " quitadas; el de antes está en " + BACKUP);
         }
         r.kept().forEach((entry, text) -> log.info(name + "/" + path + ": se queda tu '" + entry + "'; la de serie ahora es: "
                 + (text.length() > SHOWN ? text.substring(0, SHOWN) + "…" : text)));

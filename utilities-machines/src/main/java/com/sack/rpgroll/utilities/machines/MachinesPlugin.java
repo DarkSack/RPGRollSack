@@ -44,10 +44,6 @@ public final class MachinesPlugin extends JavaPlugin {
         saveDefaultConfig();
         api.registerTexts(this, texts);
         api.registerBlocks(this);
-        File recipes = new File(getDataFolder(), RECIPES);
-        if (!recipes.exists()) {
-            saveResource(RECIPES, false);
-        }
-        api.registerRecipes(this, recipes);
+        api.registerRecipes(this, new File(getDataFolder(), RECIPES)); // lo copia si falta y lo pone al día
     }
 }

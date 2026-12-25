@@ -99,7 +99,7 @@ public final class BlockRegistry {
         Owner o = new Owner(plugin, folder, jar, required);
         owners.put(plugin, o);
         try {
-            BlockFolder.syncDefaults(folder, jar);
+            BlockFolder.syncDefaults(folder, jar, new StockFiles(folder.toPath().toAbsolutePath().getParent(), jar, plugin.getName(), log));
         } catch (IOException e) {
             log.warning(plugin.getName() + "/blocks: no se pudieron copiar los bloques de serie: " + e.getMessage());
         }

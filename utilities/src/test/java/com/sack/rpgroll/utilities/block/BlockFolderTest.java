@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -28,6 +29,14 @@ class BlockFolderTest {
         return new JarResources(JarResourcesTest.jar(jars, files));
     }
 
+    private List<String> sync(JarResources jar) throws IOException {
+        return BlockFolder.syncDefaults(folder(), jar, new StockFiles(dir, jar, "Prueba", Logger.getAnonymousLogger()));
+    }
+
+    private String read(String path) throws IOException {
+        return Files.readString(folder().toPath().resolve(path));
+    }
+
     private Set<String> copied() throws IOException {
         return Files.readAllLines(folder().toPath().resolve(".copied"), StandardCharsets.UTF_8).stream()
                 .filter(l -> !l.isBlank() && !l.startsWith("#")).collect(Collectors.toSet());
@@ -40,7 +49,7 @@ class BlockFolderTest {
     }
 
     @Test void firstStartCopiesEverything() throws IOException {
-        List<String> done = BlockFolder.syncDefaults(folder(), jar(Map.of("blocks/crusher.yml", "c", "blocks/sub/press.yml", "p")));
+        List<String> done = sync(jar(Map.of("blocks/crusher.yml", "c", "blocks/sub/press.yml", "p")));
         assertEquals(Set.of("crusher", "press"), Set.copyOf(done));
         assertEquals("c", Files.readString(folder().toPath().resolve("crusher.yml")));
         assertEquals("p", Files.readString(folder().toPath().resolve("sub/press.yml")));
@@ -50,37 +59,77 @@ class BlockFolderTest {
 
     @Test void deletedBlockDoesNotComeBack() throws IOException {
         JarResources j = jar(Map.of("blocks/crusher.yml", "c", "blocks/press.yml", "p"));
-        BlockFolder.syncDefaults(folder(), j);
+        sync(j);
         Files.delete(folder().toPath().resolve("crusher.yml"));
-        assertEquals(List.of(), BlockFolder.syncDefaults(folder(), j));
+        assertEquals(List.of(), sync(j));
         assertFalse(Files.exists(folder().toPath().resolve("crusher.yml")));
         assertEquals(Set.of("crusher", "press"), copied());
     }
 
+    // ---- bloques ya instalados, con otro jar
+
+    private static final String V1 = "tier: 2\ncraft: {tier: 2}\nticks: 40\n", V2 = "tier: 2\ncraft: {tier: 3}\nticks: 60\nenergy: 5\n";
+
+    @Test void installedBlockIsMerged() throws IOException {
+        sync(jar(Map.of("blocks/crusher.yml", V1)));
+        write("crusher.yml", V1.replace("craft: {tier: 2}", "craft: {tier: 1} # fácil"));
+        assertEquals(List.of(), sync(jar(Map.of("blocks/crusher.yml", V2))));
+        assertEquals(V2.replace("craft: {tier: 3}", "craft: {tier: 1} # fácil"), read("crusher.yml"));
+    }
+
+    @Test void movedBlockIsMergedWhereItIs() throws IOException {
+        sync(jar(Map.of("blocks/crusher.yml", V1)));
+        write("mias/crusher.yml", V1);
+        Files.delete(folder().toPath().resolve("crusher.yml"));
+        sync(jar(Map.of("blocks/crusher.yml", V2)));
+        assertEquals(V2, read("mias/crusher.yml"));
+        assertFalse(Files.exists(folder().toPath().resolve("crusher.yml")));
+    }
+
+    @Test void disabledBlockStaysDisabled() throws IOException {
+        sync(jar(Map.of("blocks/crusher.yml", "enabled: true\n" + V1)));
+        write("crusher.yml", "enabled: false\n" + V1);
+        sync(jar(Map.of("blocks/crusher.yml", "enabled: true\n" + V2)));
+        assertEquals("enabled: false\n" + V2, read("crusher.yml"));
+    }
+
+    @Test void deletedBlockDoesNotComeBackChanged() throws IOException {
+        sync(jar(Map.of("blocks/crusher.yml", V1)));
+        Files.delete(folder().toPath().resolve("crusher.yml"));
+        assertEquals(List.of(), sync(jar(Map.of("blocks/crusher.yml", V2))));
+        assertFalse(Files.exists(folder().toPath().resolve("crusher.yml")));
+    }
+
+    @Test void freshCopyLeavesItsStock() throws IOException {
+        sync(jar(Map.of("blocks/sub/crusher.yml", V1)));
+        assertEquals(V1, Files.readString(dir.resolve(".stock/blocks/sub/crusher.yml")));
+        assertEquals(1, BlockFolder.scan(folder()).files().size());
+    }
+
     @Test void deletingCopiedRestoresAll() throws IOException {
         JarResources j = jar(Map.of("blocks/crusher.yml", "c", "blocks/press.yml", "p"));
-        BlockFolder.syncDefaults(folder(), j);
+        sync(j);
         Files.delete(folder().toPath().resolve("crusher.yml"));
         Files.delete(folder().toPath().resolve("press.yml"));
         Files.delete(folder().toPath().resolve(".copied"));
-        assertEquals(Set.of("crusher", "press"), Set.copyOf(BlockFolder.syncDefaults(folder(), j)));
+        assertEquals(Set.of("crusher", "press"), Set.copyOf(sync(j)));
     }
 
     @Test void newDefaultInAnUpdateIsCopied() throws IOException {
-        BlockFolder.syncDefaults(folder(), jar(Map.of("blocks/crusher.yml", "c")));
-        assertEquals(List.of("washer"), BlockFolder.syncDefaults(folder(),
+        sync(jar(Map.of("blocks/crusher.yml", "c")));
+        assertEquals(List.of("washer"), sync(
                 jar(Map.of("blocks/crusher.yml", "c", "blocks/washer.yml", "w"))));
         assertEquals(Set.of("crusher", "washer"), copied());
     }
 
     @Test void editedFileIsNeverOverwritten() throws IOException {
         write("crusher.yml", "mio");
-        assertEquals(List.of(), BlockFolder.syncDefaults(folder(), jar(Map.of("blocks/crusher.yml", "c"))));
+        assertEquals(List.of(), sync(jar(Map.of("blocks/crusher.yml", "c"))));
         assertEquals("mio", Files.readString(folder().toPath().resolve("crusher.yml")));
         assertEquals(Set.of("crusher"), copied()); // ya existía: cuenta como entregado
         // En otra subcarpeta también cuenta como existente
         write("mias/press.yml", "mio");
-        assertEquals(List.of(), BlockFolder.syncDefaults(folder(), jar(Map.of("blocks/press.yml", "p"))));
+        assertEquals(List.of(), sync(jar(Map.of("blocks/press.yml", "p"))));
         assertFalse(Files.exists(folder().toPath().resolve("press.yml")));
     }
 

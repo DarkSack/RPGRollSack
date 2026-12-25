@@ -16,12 +16,13 @@ public interface UtilitiesApi {
     void registerMachine(Plugin owner, MachineSpec spec);
     /**
      * Un archivo con las secciones {@code recipes} y {@code machines}, como recipes.yml. Se lee cuando el servidor termina
-     * de cargar y en cada {@code /rpgu reload}; si ya cargó, en la vuelta siguiente del hilo principal.
+     * de cargar y en cada {@code /rpgu reload}; si ya cargó, en la vuelta siguiente del hilo principal. Si está en la
+     * carpeta del plugin y su jar lo trae en la misma ruta, se copia si falta y recibe lo nuevo de cada versión del jar.
      */
     void registerRecipes(Plugin owner, File file);
     /**
      * Los bloques de la carpeta {@code blocks/} del plugin, un archivo por bloque; los que trae su jar se copian la
-     * primera vez. Cada máquina se registra como con {@link #registerMachine} y sus recetas se leen como las de
+     * primera vez y reciben lo nuevo de cada versión. Cada máquina se registra como con {@link #registerMachine} y sus recetas se leen como las de
      * {@link #registerRecipes}. Va en {@code onEnable}. Los multiplicadores salen de {@code blocks} en su config.yml.
      */
     void registerBlocks(Plugin owner);

@@ -35,6 +35,7 @@ import com.sack.rpgroll.utilities.block.BlockFile;
 import com.sack.rpgroll.utilities.block.BlockLook;
 import com.sack.rpgroll.utilities.block.BlockRegistry;
 import com.sack.rpgroll.utilities.block.JarResources;
+import com.sack.rpgroll.utilities.block.StockFiles;
 import com.sack.rpgroll.utilities.api.UtilitiesApi;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.audit.AuditLog;
@@ -147,6 +148,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
@@ -214,12 +216,13 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         main = new MainQueue(getLogger());
         Bukkit.getScheduler().runTaskTimer(this, main::drain, 1L, 1L);
         saveDefaultConfig();
-        for (String file : List.of("storage.yml", "performance.yml", "security.yml", "command-words.yml",
-                "energy.yml", "fluids.yml", "materials.yml", "recipes.yml")) {
+        for (String file : List.of("storage.yml", "performance.yml", "security.yml", "command-words.yml")) {
             if (!new File(getDataFolder(), file).exists()) {
                 saveResource(file, false);
             }
         }
+        StockFiles stock = stockFiles(this); // estos, además, reciben lo nuevo de cada versión
+        List.of("energy.yml", "fluids.yml", "materials.yml", "recipes.yml").forEach(stock::sync);
         expansions = new Expansions(main, () -> recipeLoader, this::locale, () -> {
             if (isEnabled()) { // al apagar, las expansiones se van antes y la cola se vacía en onDisable
                 recipeLoader.reload();
@@ -556,6 +559,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         YamlConfiguration stock = YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(getResource("fluids.yml"),
                 java.nio.charset.StandardCharsets.UTF_8));
         return Optional.of(FluidsConfig.load(y, stock, Material::isItem, Material::isBlock));
+    }
+
+    private StockFiles stockFiles(Plugin owner) {
+        return new StockFiles(owner.getDataFolder().toPath(), JarResources.of(owner), owner.getName(), getLogger());
     }
 
     private static DegradeLevel.Thresholds thresholds(YamlConfiguration perf) {
@@ -925,7 +932,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 expansions.recipes(owner, blocks.file(d.id()), blocks.recipes(d.id()));
             }
         }
-        @Override public void registerRecipes(Plugin owner, File file) { expansions.recipes(owner, file); }
+        @Override public void registerRecipes(Plugin owner, File file) {
+            Path folder = owner.getDataFolder().toPath().toAbsolutePath(), path = file.toPath().toAbsolutePath();
+            if (path.startsWith(folder)) stockFiles(owner).sync(folder.relativize(path).toString().replace('\\', '/'));
+            expansions.recipes(owner, file);
+        }
         @Override public void registerTexts(Plugin owner, ExpansionTexts texts) { expansions.texts(owner, texts); }
         @Override public CompletableFuture<Void> registerMigrations(ModuleMigrations m) { return database.migrate(m); }
         @Override public void registerMenuSection(Plugin owner, MenuSection s) { registry.registerSection(owner, s); }
