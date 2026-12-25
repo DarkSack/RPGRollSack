@@ -942,6 +942,9 @@ Compilados de `0ba002c3` en una copia limpia, sin `-Prpgroll.dev` (`DEV_BUILD` a
 `E:\Dev\scratchpad\utilities-venta\venta`. Frente a los de desarrollo del mismo commit solo cambian `LicenseBuild` y `LicenseGate`. 1 162 pruebas en la
 base y 40 en Machines.
 
+Rehechos ese mismo día de `7960f33a`: `18fd91111c27…9f827` y `cf2bb96a37a4…f7d18`. Comparados clase a clase con los de arriba, solo cambia
+`plugin.yml`, que ya no nombra integraciones que aún no existen (Vault, PlaceholderAPI, Guilds, Items y Transport). La tabla se hizo con los primeros.
+
 | Qué | Resultado |
 |---|---|
 | Los de venta sin clave, Paper 26.3, con `-Drpgroll.devmode=true` puesto | PASS: no se activan, dicen por qué y en qué archivo va la clave; el servidor sigue y no quedan órdenes suyas |
