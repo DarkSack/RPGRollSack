@@ -5,6 +5,7 @@ import com.sack.rpgroll.utilities.device.BlockPos;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
@@ -14,6 +15,7 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Levelled;
 import org.bukkit.block.data.Waterlogged;
 import org.bukkit.block.data.type.Beehive;
+import org.bukkit.block.data.type.Leaves;
 import org.bukkit.block.data.type.Stairs;
 import org.bukkit.block.data.type.TrapDoor;
 import org.bukkit.entity.LivingEntity;
@@ -21,6 +23,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockFertilizeEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.ItemSpawnEvent;
@@ -38,6 +41,8 @@ import java.util.UUID;
 public final class BukkitFrontWorld extends BukkitWorldAccess implements FrontWorld, Listener {
     private final Map<String, ItemStack> tools = new HashMap<>();
     private final Map<String, Boolean> placeable = new HashMap<>();
+    /** Si el último abono hizo crecer algo; null si no cambió ningún bloque. */
+    private Boolean fertilized;
     /** Mientras se rompe un bloque, su centro: lo que caiga cerca es de la máquina. */
     private Location capturing;
     private final List<ItemStack> captured = new ArrayList<>();
@@ -78,6 +83,11 @@ public final class BukkitFrontWorld extends BukkitWorldAccess implements FrontWo
     }
 
     /** Lo que suelta el bloque que se rompe, o lo que se cae con él, no llega al suelo. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onFertilize(BlockFertilizeEvent e) {
+        fertilized = !e.isCancelled();
+    }
+
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onItemSpawn(ItemSpawnEvent e) {
         if (capturing == null || !e.getLocation().getWorld().equals(capturing.getWorld())
@@ -116,6 +126,7 @@ public final class BukkitFrontWorld extends BukkitWorldAccess implements FrontWo
     private static BlockData data(Block at, Material type) {
         BlockData data = type.createBlockData();
         if (data instanceof Waterlogged w) w.setWaterlogged(at.getType() == Material.WATER);
+        if (data instanceof Leaves l) l.setPersistent(true); // como las que pone un jugador: no se caen
         return data;
     }
 
@@ -166,7 +177,12 @@ public final class BukkitFrontWorld extends BukkitWorldAccess implements FrontWo
     }
 
     @Override public boolean boneMeal(BlockPos p) {
-        return block(p).applyBoneMeal(BlockFace.UP);
+        Block b = block(p);
+        boolean sapling = Tag.SAPLINGS.isTagged(b.getType()); // gasta el polvo también cuando no prende
+        fertilized = null;
+        boolean said = b.applyBoneMeal(BlockFace.UP);
+        // Paper 26.1 dice que no aunque el cultivo crezca: manda el evento, que solo sale si algo cambió
+        return fertilized != null ? fertilized : said || sapling;
     }
 
     @Override public boolean water(BlockPos p) {

@@ -1,8 +1,26 @@
 # RPGRoll Utilities — Estado del desarrollo
 
-Última actualización: 2026-12-24.
+Última actualización: 2026-12-25.
 
-## Fase actual: 4D-1 · Siete máquinas que trabajan con lo de dentro — probada en el banco y en el cliente
+## Fase actual: 4D-2 · Ocho máquinas que tocan el mundo — probada en el banco, falta el cliente
+
+Plan `docs/superpowers/plans/2026-12-24-utilities-fase4d2-mundo.md` (spec `2026-12-24-utilities-fase4d-design.md`). 1 079 pruebas
+unitarias en verde. Con ella la 4D queda completa: 37 de las 41 máquinas. Detalle en `QA.md`, «Fase 4D-2».
+
+| Criterio | Estado |
+|---|---|
+| Ocho máquinas con modelo parado y en marcha y menú dibujado, y los menús del filtro y del detector | Hecho |
+| Nada ajeno se toca: terrenos, ítems con dueño y animales o menas de otros plugins | Hecho: banco `terreno`, `recolector` y `vecinos` |
+| Una caída no duplica ítems ni experiencia | Hecho: banco `matanza`, diez cortes |
+| Con su dueño fuera se paran en un segundo | Hecho: banco `fuera` y `detector` |
+| Actualizar desde la 4D-1 no pierde nada | Hecho: banco `conservado` |
+| 100 máquinas suben los ticks menos de 2 ms | Hecho: 0,34 ms de media |
+| Cliente visto | Pendiente |
+
+### Siguiente
+La 4E: multibloques (refinería, procesador masivo y ensambladora avanzada). Sin diseño.
+
+## Fase 4D-1 · Siete máquinas que trabajan con lo de dentro — probada en el banco y en el cliente
 
 Plan `docs/superpowers/plans/2026-12-24-utilities-fase4d1-interiores.md` (spec `2026-12-24-utilities-fase4d-design.md`, aprobada por
 Sack). 974 pruebas unitarias en verde. Con ella van 29 de las 41 máquinas. Detalle en `QA.md`, «Fase 4D-1».
@@ -16,9 +34,6 @@ Sack). 974 pruebas unitarias en verde. Con ella van 29 de las 41 máquinas. Deta
 | Actualizar desde la 4C-2 no pierde nada | Hecho: banco `conservado` |
 | 100 máquinas suben los ticks menos de 2 ms | Hecho: 0,32 ms de media |
 | Cliente visto | Hecho en 26.3: modelos, menús, patrón, caras y experiencia. Mayús+clic, solo con bots |
-
-### Siguiente
-La 4D-2: las ocho máquinas que tocan el mundo, los ítems sueltos o las entidades. Diseño aprobado, sin plan todavía.
 
 ## Fase 4C-2 · Nueve máquinas y la cadena hasta T5 — probada en el banco y en el cliente
 
@@ -298,6 +313,7 @@ Módulos `utilities` y `utilities-machines` (0.1.0). Las máquinas se definen en
 ## Registro
 
 - 2026-12-24: fase 4D-1 (siete máquinas que trabajan con lo de dentro). Banco `utilities-qa-4d1`: todo PASS; cliente 26.3 PASS.
+- 2026-12-25: fase 4D-2 (ocho máquinas que tocan el mundo). Banco `utilities-qa-4d2`: todo PASS; falta el cliente.
 - 2026-12-24: fase 4C-2 (nueve máquinas). Banco `utilities-qa-4c2`: todo PASS; cliente 26.3 PASS.
 - 2026-12-12/13: fase 4C-1 (niveles T4 y T5).
   - Tareas 1–5 en el worktree `rpgroll-utilities-4c`; arte aprobado por Sack el 2026-12-12.

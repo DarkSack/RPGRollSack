@@ -109,6 +109,23 @@ coste son los de serie de cada máquina; las recetas con otros los llevan en su 
 - **Generador:** la grava y la arena cuestan más RE que sacarlas de la extrusora y la trituradora, y no da nada de lo que salga
   un metal nuevo. Dos pruebas lo comprueban.
 
+**Máquinas de la 4D-2**, las que tocan el mundo.
+
+| Máquina | Nivel | Ritmo | RE | Qué hace |
+|---|---|---:|---:|---|
+| Minero mecánico | T2 | 40 t | 800 por bloque | Rompe el bloque de delante con un pico de hierro (`tool`) |
+| Colocador de bloques | T2 | 20 t | 200 por bloque | Pone un bloque delante |
+| Usuario mecánico | T2 | 20 t | 400 por uso | Usa herramientas, polvo de hueso, panal, tijeras o botellas en el bloque de delante |
+| Pescador automático | T2 | 400 t | 6 000 por captura | 85 % pescado, 10 % basura y 5 % tesoro; pide 12 fuentes de agua |
+| Recolector de objetos | T1 | 16 pilas por segundo | 20 por pila | Zona de 4 bloques a cada lado |
+| Recolector de experiencia | T2 | 16 orbes por segundo | 20 por orbe | Zona de 6 bloques; guarda 64 000 mB (3 200 puntos) |
+| Alimentador automático | T2 | 4 animales por segundo | 200 por animal | Zona de 5 bloques; deja de criar con 24 animales |
+| Detector industrial | T2 | una vez por segundo | 20 cada vez | Zona de 8 bloques; no lleva mejoras |
+
+- **Minero:** picar un bloque cuesta más RE que sacar una piedra de la extrusora. Una prueba lo comprueba.
+- **Pescador:** nada de lo que pesca lo convierte otra máquina en metales ni gemas. Una prueba lo comprueba.
+- **Alimentador:** cada cría come como mucho una vez por minuto, y a un animal sin pareja no se le da nada.
+
 Los tanques guardan 16 000, 64 000 y 256 000 mB (T1 a T3). La bomba T2 gasta 200 RE por fuente y quita una por segundo como
 mucho. Por cada cara de salida pasan hasta 250, 1 000 y 4 000 mB en cada empuje, según el nivel (`fluid-transfer`). Desde
 la 4C-1, T4 y T5 pasan 16 000 y 64 000 mB.

@@ -5,6 +5,18 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 
 ## Sin publicar
 
+### Fase 4D-2 (sin publicar): ocho máquinas que tocan el mundo
+
+- Ocho máquinas nuevas en Machines, con modelo parado y en marcha y menú dibujado: recolector de objetos (T1); minero, colocador,
+  usuario mecánico, pescador, recolector de experiencia, alimentador y detector (T2). Sus cifras están en `BALANCE.md`.
+- Las cuatro primeras de T2 trabajan por una cara, la que miras al ponerlas; un botón del menú la cambia. Todas menos el detector
+  tienen otro para trabajar siempre, con señal de redstone o sin ella.
+- El recolector de objetos tiene un filtro de nueve marcas: solo eso, o todo menos eso.
+- Con su dueño desconectado se paran, y nunca tocan nada donde él no pueda.
+- Para los archivos de `blocks/`: `type: miner`, `placer`, `user`, `fisher`, `collector`, `feeder` y `detector`.
+- Nota de actualización: nada colocado cambia y los ocho archivos nuevos se copian solos. La base de datos gana una tabla,
+  `u_absorbed`, al primer arranque: para volver a una versión anterior hace falta la copia de antes.
+
 ### Fase 4D-1 (sin publicar): siete máquinas que trabajan con lo de dentro
 
 - Siete máquinas nuevas en Machines, con modelo parado y en marcha y menú dibujado: reparadora, clasificador y generador de

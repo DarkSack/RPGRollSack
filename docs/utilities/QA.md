@@ -823,3 +823,38 @@ RCON, 25727 paquete y 25728 JMX. Pasos: `node scripts/qa4d1.js <paso>`. Jars de 
 - El consumo por tick se redondea hacia arriba: la arcilla cuesta 3 040 RE, no 3 000.
 - El `config.yml` del banco, heredado de fases viejas, trae `menus.pack: ""`: los menús salen sin dibujo. De fábrica es `auto`.
 - El clasificador no hace caso de `time-multiplier`: para verlo encendido, `tick rate 2`.
+
+## Fase 4D-2: ocho máquinas que tocan el mundo (2026-12-25)
+
+Carpeta `E:\Dev\scratchpad\utilities-qa-4d2-20261224`, copia del banco de la 4D-1 en Paper 26.1.2-74 con `menus.pack: auto`; puertos
+25735 juego, 25736 RCON, 25737 paquete y 25738 JMX. Pasos: `node scripts/qa4d2.js <paso>`. Jars de desarrollo con la Lib 1.1.18,
+SackResourcePack 1.1.12 y GriefPrevention 16.18.7. 1 047 pruebas unitarias en la base y 32 en Machines, en verde.
+
+| Paso | Resultado |
+|---|---|
+| `antes`, `actualizar`, `conservado`, `vista`: desde la 4D-1 | PASS: 64 tipos (ocho más), sin problemas nuevos en `validate`, los ocho archivos se copian solos; 4 477 dispositivos, 26 depósitos y 12 404 ranuras idénticos; las siete de la 4D-1 se ven igual |
+| `minero`: piedra, diamante, tronco, piedra base, obsidiana, cofre lleno, colmena, agua, generador y una máquina propia | PASS: rompe los tres primeros, a 800 RE; los demás, ni tocarlos ni gastar |
+| `caras` y `redstone`: las seis caras y las tres posiciones | PASS: rompe solo donde mira, y el modelo gira a las seis |
+| `colocador`: piedra, hojas y siete cosas que no debe poner | PASS: solo entran bloques sin modificar; no pone encima de una vaca |
+| `usuario`: labrar, tierra enraizada, camino, descortezar, rascar, encerar, panal, miel y abonar | PASS: 400 RE por uso; una herramienta a un uso del final se queda quieta |
+| `pescador`: 18 fuentes y 6 fuentes | PASS: cinco capturas en 2 000 ticks; con 6 no pesca |
+| `recolector` y `orbes`: dueño, soltado hace poco, de adorno, de otro plugin, filtro y orbes que valen por varios | PASS: deja los cuatro; a los diez segundos coge lo soltado; 38 puntos son 760 mB y vuelven enteros |
+| `alimentador` y `fijada`: tres vacas, un lobo sin domar y una cría con la edad fijada | PASS: come una pareja, nace una cría y come una vez por minuto |
+| `detector`: jugadores, espectador, animales, al menos y menos de, una flecha, sin energía y sin dueño | PASS |
+| `terreno`: las siete en el borde de un terreno de otro jugador con GriefPrevention | PASS: nada dentro se toca ni se gasta; con `/trust`, sí, y con `/untrust`, otra vez no |
+| `fuera`: el dueño se desconecta a mitad de una operación | PASS: «Bloqueado» en un segundo, sin gastar más; al volver, sigue |
+| `vecinos`: con RPGRoll-Items y RPGRoll-Ranching | PASS: su mena da su botín, la que pide mejor pico se queda, y sus vacas no comen |
+| `matanza`: diez `docker kill` con los dos recolectores trabajando, dos durante el apagado | PASS: 2 190 ítems y 2 816 puntos; nunca uno de más. En dos cortes faltó lo del último segundo: 48 ítems y 38 puntos |
+| Carga (`carga4d2.js`): 100 máquinas, 20 de ellas recolectores con 500 pilas en el suelo; 60 s por tramo, con el dueño fuera y dentro | PASS: 1,96 ms de media sin trabajar y 2,30 trabajando, con los recolectores llenos; con sitio libre, 2,47 y 2,29; con 250 pilas, todas en terreno ajeno y sitio libre, 2,20 y 2,05 |
+
+- Encontrado y arreglado: las hojas del colocador se caían; el polvo de hueso salía gratis en Paper 26.1, donde `applyBoneMeal`
+  responde que no aunque el cultivo crezca; comía también el animal sin pareja; y una cría con la edad fijada gastaba comida.
+- Sin probar: el cliente 26.3 (giro del modelo hacia arriba y abajo, brillo del detector y menús) y lo funcional en 26.3.
+
+### Trampas nuevas
+
+- Paper cierra la conexión RCON si le llegan muchas órdenes juntas: mandarlas de una en una.
+- Con el servidor arrancando, el puerto de Docker acepta y corta: el guion termina sin decir nada. `scripts/espera.sh` espera respuesta.
+- Un ítem con `Age:-32768` es eterno y el recolector no lo mira: para la carga, `Age:-12000`.
+- `gamerule spawn_mobs false` antes de contar animales: en el mundo plano nacen solos.
+- La salida de un comando dice `Count:` con mayúscula.

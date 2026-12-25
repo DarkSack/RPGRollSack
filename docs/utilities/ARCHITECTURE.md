@@ -185,6 +185,17 @@ Lib y su licencia (ver «Bloques en YAML»).
   avisa al arrancar y no se hace. Con `pick: strict`, si hay una elegida solo se hace esa, y el reloj enseña las que gastan
   todo lo de dentro o, si no hay ninguna, algo.
 - **`disable-with` (4D-1):** un archivo se apaga si está instalado alguno de esos plugins, como con `enabled: false`.
+- **Máquinas que tocan el mundo (4D-2):** están en `world/`. Las que trabajan por una cara (`MinerWork`, `PlacerWork`, `UserWork`,
+  `FisherWork`) son un `ItemWork` más, `FrontWork`; `Front` guarda la cara en `data` y gira el display. Las de zona comparten
+  `ZoneType`, que una vez por segundo pregunta a su `ZoneWork` (`ItemCollector`, `OrbCollector`, `Feeder`). `DetectorType` va aparte:
+  su bloque es una diana, que da la señal. El mundo se ve por `FrontWorld` y `ZoneWorld`, así que las pruebas no lo necesitan.
+  Los `type` son `miner`, `placer`, `user`, `fisher`, `collector`, `feeder` y `detector`.
+- **Permisos en el mundo (4D-2):** todo va a nombre del dueño, que tiene que estar conectado, y se pregunta por el bloque o el ítem
+  afectado. `Permits` pregunta una vez por sitio y pasada, y para tras 16 negativas.
+- **Lo recogido del suelo (4D-2):** `u_absorbed` guarda el UUID de cada ítem u orbe recogido, y los de los que se le fusionaron, en la
+  misma transacción que lo que entra en la máquina. Si tras una caída el mundo vuelve a traer uno, se borra al cargar. Lo de la
+  sesión se olvida a la hora; lo de sesiones anteriores, a los 30 días.
+- **Abonar (4D-2):** `Block.applyBoneMeal` de Paper 26.1 responde que no aunque el cultivo crezca. Vale `BlockFertilizeEvent`.
 - **Sin la expansión:** sus máquinas colocadas se quedan quietas con su contenido en la base y vuelven al ponerla otra vez.
 
 ## 6 ter. Bloques en YAML (fase 4B-1)

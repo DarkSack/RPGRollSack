@@ -64,12 +64,15 @@ public final class Feeder implements ZoneWork {
             mates.merge(a.species(), 1, Integer::sum);
             if (!a.ready()) room--;
         }
+        // Los que faltan por ponerse en celo para que no quede ninguno suelto
+        mates.replaceAll((species, n) -> n / 2 * 2);
+        for (Animal a : all) if (mate(a) && !a.ready()) mates.merge(a.species(), -1, Integer::sum);
         Permits.Asking permit = permits.start(d);
         int done = 0;
         for (Animal a : all) {
             if (done >= max) break;
             boolean young = baby(a) && a.age() <= ALMOST && !bites.containsKey(a.id());
-            boolean pairs = mate(a) && a.ready() && room > 0 && mates.get(a.species()) > 1;
+            boolean pairs = mate(a) && a.ready() && room > 0 && mates.get(a.species()) > 0;
             if (a.foreign() || !young && !pairs) continue;
             int slot = food(d, a);
             if (slot < 0 || !permit.may(a.at())) continue;
@@ -78,6 +81,7 @@ public final class Feeder implements ZoneWork {
                 bites.put(a.id(), world.now() + BITE);
             } else if (world.love(a.id(), d.owner())) {
                 room--;
+                mates.merge(a.species(), -1, Integer::sum);
             } else {
                 continue;
             }

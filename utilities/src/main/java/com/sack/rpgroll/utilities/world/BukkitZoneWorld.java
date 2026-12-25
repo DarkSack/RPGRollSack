@@ -83,8 +83,10 @@ public final class BukkitZoneWorld extends BukkitWorldAccess implements ZoneWorl
     }
 
     @Override public List<Animal> animals(BlockPos center, int radius) {
+        // La cría con la edad fijada también es «no tocar»: alguien la quiere pequeña
         return around(center, radius, Animals.class).map(a -> new Animal(a.getUniqueId(), at(a), a.getType().name(), a.getAge(),
-                a.canBreed() && !a.isLoveMode(), foreign(a) || a instanceof Tameable t && !t.isTamed())).toList();
+                a.canBreed() && !a.isLoveMode(), foreign(a) || a.getAge() < 0 && a.getAgeLock()
+                        || a instanceof Tameable t && !t.isTamed())).toList();
     }
 
     @Override public boolean food(String material) {

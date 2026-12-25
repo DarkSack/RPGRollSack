@@ -49,6 +49,16 @@ class FeederTest extends ZoneFixture {
         assertEquals("CARROT x5", at(1));
     }
 
+    @Test void theOddOneOutEatsNothing() {
+        put("WHEAT", 6);
+        for (int i = 0; i < 3; i++) world.animal("COW", 0, 1);
+        pass();
+        assertEquals("WHEAT x4", at(0));
+        world.animal("COW", 0, 1); // con otra ya hay segunda pareja
+        pass();
+        assertEquals("WHEAT x2", at(0));
+    }
+
     @Test void eachEatsItsOwn() {
         put("CARROT", 5);
         world.animal("COW", 0, 1);
