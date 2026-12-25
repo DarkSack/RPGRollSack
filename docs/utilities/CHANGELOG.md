@@ -5,6 +5,19 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 
 ## Sin publicar
 
+### Fase 4E (sin publicar): cuatro máquinas de varios bloques
+
+- Cuatro máquinas nuevas en Machines que se montan con carcasas: horno industrial (T3); refinería, procesador de minerales y
+  ensambladora industrial (T4). Hacen de 8 a 32 operaciones a la vez. Sus cifras están en `BALANCE.md`.
+- Dos piezas nuevas, la carcasa industrial y la cuántica; de cada fabricación salen cuatro.
+- Al colocar el controlador se ve durante un minuto dónde va cada pieza, y en rojo donde estorba algo. El botón «Plano» del menú lo
+  repite y cuenta lo que falta.
+- Montada se ve como una sola máquina: su menú se abre desde cualquier pieza, y los cables y las máquinas de al lado valen por toda la cara.
+- Si le falta una pieza se para sin gastar ni perder nada, y sigue al reponerla. El controlador solo se rompe agachándose.
+- Para los archivos de `blocks/`: `type: multiblock` y `type: frame`, `operations`, `pattern`, `pieces`, `hide-pieces`, `model_whole` y
+  `from`, que hereda las recetas de otras máquinas.
+- Nota de actualización: nada colocado cambia y los seis archivos nuevos se copian solos. No hay tablas nuevas.
+
 ### Fase 4D-2 (sin publicar): ocho máquinas que tocan el mundo
 
 - Ocho máquinas nuevas en Machines, con modelo parado y en marcha y menú dibujado: recolector de objetos (T1); minero, colocador,

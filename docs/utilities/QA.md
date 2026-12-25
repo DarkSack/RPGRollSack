@@ -865,3 +865,40 @@ SackResourcePack 1.1.12 y GriefPrevention 16.18.7. 1 047 pruebas unitarias en la
 - Un ítem con `Age:-32768` es eterno y el recolector no lo mira: para la carga, `Age:-12000`.
 - `gamerule spawn_mobs false` antes de contar animales: en el mundo plano nacen solos.
 - La salida de un comando dice `Count:` con mayúscula.
+
+## Fase 4E: cuatro máquinas de varios bloques (2026-12-25)
+
+Carpeta `E:\Dev\scratchpad\utilities-qa-4e-20261225`, copia del banco de la 4D-2 en Paper 26.1.2-74; puertos 25745 juego, 25746 RCON,
+25747 paquete y 25748 JMX. Pasos: `node scripts/qa4e.js <paso>` (los de `qa4e-b.js` también). Jars de desarrollo. 1 102 pruebas unitarias en la base y 40 en
+Machines, en verde.
+
+| Paso | Resultado |
+|---|---|
+| `antes`, `actualizar`, `conservado`: desde la 4D-2 | PASS: 70 tipos (seis más), sin problemas nuevos en `validate`, los seis archivos se copian solos; 4 587 dispositivos, 27 depósitos y 12 492 ranuras idénticos |
+| `montar`: horno industrial de 26 piezas | PASS: fantasma con las 26, una piedra en medio sale en rojo y en el plano, con la última queda un solo modelo, el menú se abre desde una pieza y sigue montado tras reiniciar |
+| `usar`: 384 minerales | PASS: tandas de 32, 384 lingotes y 384 000 RE; se enciende y se apaga |
+| `piezas`: quitar una a medio trabajo y reponerla; el controlador de pie y agachado | PASS: incompleta no gasta ni pierde, y sigue donde iba: 40 lingotes por 40 000 RE en total. El controlador vuelve con su energía |
+| `orientar`: las cuatro, cada una hacia un lado | PASS: un modelo, su tamaño, su energía y su menú |
+| `duenos`: pieza de otra persona, con y sin confianza | PASS: se monta y se desmonta sola en cinco segundos; nadie rompe la pieza de otra persona |
+| `chunks`: entre cuatro chunks, con uno cargado y los otros no | PASS: espera sin gastar, y al cargar el resto termina los 100 |
+| `golpes`: pistón, TNT, creeper y rotura en creativo | PASS |
+| `vecinas`: cable por detrás, acumulador y trituradora a un lado | PASS: tocada por tres cables cuenta una vez; el polvo entra por cualquier pieza de la cara |
+| `cadena`: refinería pegada al procesador | PASS: seis cubos de agua y tres cobres brutos dan 12 lingotes, 12 000 RE y 60 300 RE |
+| `fantasma`: con otra persona al lado | PASS: solo lo ve quien lo pide; cada pieza puesta quita la suya, se borra al minuto, el botón «Plano» lo repite y se va al romper el controlador. `/rpgu reload` no desmonta nada |
+| `ensambladora`: ocho núcleos avanzados | PASS: una tanda, 801 600 RE |
+| `worldedit`: `//set air` en una pieza y reinicio | PASS: incompleta con los 70 dentro; repuesta, termina |
+| `cortes`: diez `docker kill` trabajando, quitando y poniendo piezas | PASS: los 384 ítems siguen en los diez y la energía cuadra RE a RE con lo hecho y la tanda guardada; en cuatro quedó a medias, y se ve lo que hay |
+| Carga (`carga4e.js`): 20 máquinas, cinco de cada una, 735 bloques, trabajando los 55 s que se miden | PASS: 0,86 ms de media con ellas y sin ellas |
+| Montar la refinería de 44 piezas (`pico4e.js`), 18 veces | PASS: el tick entero, hasta 4,5 ms. Hubo dos sueltos, de 6,2 y 15,5 ms; poniendo una pieza sin montar nada hubo otro de 7,0 |
+
+- Encontrado y arreglado: el clic derecho sobre una carcasa suelta abría un menú, así que había que agacharse para poner otra encima.
+- La orden `from` comprobada en el juego: la refinería destila (receta del destilador).
+- Sin ver en el cliente: modelos, fantasma, menús y plano. Sin probar en 26.3.
+
+### Trampas nuevas
+
+- Git Bash cambia `/data/start.sh` por una ruta de Windows en `docker create`: `MSYS_NO_PATHCONV=1`, y `-w /data`.
+- Lo guardado va con retraso: para mirar la base, `docker stop` antes.
+- Vaciar una máquina que trabaja deja una tanda dentro: `tick freeze` antes.
+- Rellenarla con el tiempo parado conserva la tanda a medias, ya pagada: dejarla vacía unos ticks antes de contar energía.
+- `/clone` de barreras por RCON responde «No blocks were cloned» aunque sí las copia.

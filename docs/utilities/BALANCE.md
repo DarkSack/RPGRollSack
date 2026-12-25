@@ -126,6 +126,23 @@ coste son los de serie de cada máquina; las recetas con otros los llevan en su 
 - **Pescador:** nada de lo que pesca lo convierte otra máquina en metales ni gemas. Una prueba lo comprueba.
 - **Alimentador:** cada cría come como mucho una vez por minuto, y a un animal sin pareja no se le da nada.
 
+**Varios bloques (4E).** Hacen varias operaciones a la vez; cada una cuesta lo mismo que sola y tarda lo mismo que una. La mejora de
+paralelo multiplica la tanda.
+
+| Máquina | Nivel | Tanda | Ticks | RE por operación (propia) | Hereda | Forma y carcasas |
+|---|---|---:|---:|---:|---|---|
+| Horno industrial | T3 | 32 | 100 | 1 000 | Horno eléctrico | 3×3×3, 26 industriales |
+| Refinería | T4 | 16 | 200 | 16 000 | Destilador (100 ticks, 2 000 RE) | 3×5×3, 44 cuánticas |
+| Procesador de minerales | T4 | 16 | 300 | 20 000 | Enriquecedora | 5×3×3, 44 cuánticas |
+| Ensambladora industrial | T4 | 8 | 600 | 100 000 | Ensambladora | 5×2×3, 29 cuánticas |
+
+- **Procesador:** 3 lingotes y otro la mitad de las veces, 3,5 de media, con 2 000 mB de agua destilada. Es lo que da la
+  enriquecedora en polvo, ya fundido.
+- **Refinería:** 1 000 mB de crudo dan 1 000 mB de combustible y un grafito.
+- **Núcleo avanzado y componente dimensional:** lo mismo que en la mesa; se gana tiempo, no materiales.
+- Una tanda de 8 de `processor_quantum` pide más RE por tick de la que entra por un cable de T4: va más despacio, no se para.
+- La RE por tick se redondea hacia arriba, como en todas: 100 000 RE en 600 ticks son 167 por tick, 100 200 en total.
+
 Los tanques guardan 16 000, 64 000 y 256 000 mB (T1 a T3). La bomba T2 gasta 200 RE por fuente y quita una por segundo como
 mucho. Por cada cara de salida pasan hasta 250, 1 000 y 4 000 mB en cada empuje, según el nivel (`fluid-transfer`). Desde
 la 4C-1, T4 y T5 pasan 16 000 y 64 000 mB.
