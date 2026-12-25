@@ -1,0 +1,52 @@
+# Alimentador automático (auto_feeder) de RPGRoll-Utilities-Machines. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on, menu y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type, tier, slots, radius, energy, rate y max-animals.
+#   /rpgu reload avisa si hay algo pendiente.
+#   Un model o un menu nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Las máquinas ya colocadas se quedan quietas con su contenido y un
+#   administrador saca sus ítems con /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#   Bajar slots no borra nada: lo que quede fuera se guarda y vuelve si el tamaño vuelve (recover también lo entrega).
+#
+# Qué hace
+#   Da su comida a los animales de su zona: empareja a los adultos de la misma especie y hace crecer a las crías, a un bocado por minuto.
+#   No toca los que están sin domar ni los de RPGRoll-Ranching u otros plugins.
+#   Su zona es un cubo centrado en ella y se mira una vez por segundo. Un botón del menú elige si trabaja siempre, con señal de redstone
+#   o sin ella. Con su dueño desconectado se para, y nunca toca nada donde su dueño no pueda.
+#
+# Campos
+#   type        feeder (da de comer a los animales de su zona)
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with  lista de plugins; si alguno está instalado, el bloque queda apagado como con enabled: false
+#   tier        1 a 5: búfer y transferencia de ese nivel en energy.yml de RPGRoll-Utilities
+#   name        nombre en es, en y pt_BR
+#   model, model_on, menu  opcionales: modelo apagado y encendido (item_model, "pack:modelo") y fondo del menú.
+#               Si faltan, los de este bloque o los genéricos de máquina
+#   slots       inputs de 1 a 6; no lleva outputs
+#   radius      bloques a cada lado de la máquina, de 1 a 16
+#   energy      RE de cada animal que come
+#   rate        animales por segundo, como mucho, de 1 a 64. Las mejoras de velocidad lo suben
+#   max-animals  con cuántos animales en su zona deja de criar; las crías siguen comiendo. De 1 a 256
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#   blocks.energy-multiplier y blocks.time-multiplier de config.yml multiplican energy y ticks de todos los bloques.
+#
+# Minúsculas = un id de Utilities (material, comprimido o dispositivo); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: feeder
+enabled: true
+tier: 2
+name:
+  es: "Alimentador automático"
+  en: "Automatic Feeder"
+  pt_BR: "Alimentador automático"
+craft: {tier: 2, ingredients: {casing_industrial: 1, HOPPER: 1, HAY_BLOCK: 2, motor: 1, circuit_basic: 1}}
+slots: {inputs: 6}
+radius: 5
+energy: 200
+rate: 4
+max-animals: 24

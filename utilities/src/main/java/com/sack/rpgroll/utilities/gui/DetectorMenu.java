@@ -21,7 +21,6 @@ import java.util.function.BiPredicate;
 
 /** El menú de un detector: qué cuenta, con qué número lo compara y lo que ve ahora. */
 public final class DetectorMenu extends InventoryGUI implements DeviceGui {
-    public static final String ID = "detector";
     private static final int WHAT = 10;
     private static final int COMPARE = 12;
     private static final int NUMBER = 14;
@@ -42,7 +41,7 @@ public final class DetectorMenu extends InventoryGUI implements DeviceGui {
     /** @param device uno de tipo {@link DetectorType} */
     public DetectorMenu(Player player, Device device, LangManager lang, ChunkIndex index, TrustRepository trust, Executor main,
             BiPredicate<Player, Device> access) {
-        super(player, MenuSkin.get(MainMenu.MODULE).title(ID, lang.component("menu.machine.title",
+        super(player, MenuSkin.get(MainMenu.MODULE).title(((DetectorType) device.type).menu(), lang.component("menu.machine.title",
                 "type", UtilitiesItems.typeName(lang, device.type.id()))), 27);
         this.device = device;
         this.type = (DetectorType) device.type;

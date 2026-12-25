@@ -1,0 +1,45 @@
+# Detector industrial (industrial_detector) de RPGRoll-Utilities-Machines. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on, menu y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type, tier, radius y energy.
+#   /rpgu reload avisa si hay algo pendiente.
+#   Un model o un menu nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Las máquinas ya colocadas se quedan quietas con su contenido y un
+#   administrador saca sus ítems con /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#   Bajar slots no borra nada: lo que quede fuera se guarda y vuelve si el tamaño vuelve (recover también lo entrega).
+#
+# Qué hace
+#   Cuenta los jugadores, monstruos, animales o ítems sueltos de su zona y da señal de redstone (15) con al menos o con menos de los que se
+#   elijan en su menú. No dice nombres ni sitios, y no cuenta a los espectadores ni a quien su dueño no puede ver. Su zona es un cubo
+#   centrado en él y se mira una vez por segundo. Con su dueño desconectado o sin energía, no da señal. No lleva mejoras.
+#
+# Campos
+#   type        detector (da señal de redstone según lo que hay en su zona)
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with  lista de plugins; si alguno está instalado, el bloque queda apagado como con enabled: false
+#   tier        1 a 5: búfer y transferencia de ese nivel en energy.yml de RPGRoll-Utilities
+#   name        nombre en es, en y pt_BR
+#   model, model_on, menu  opcionales: modelo apagado y encendido (item_model, "pack:modelo") y fondo del menú.
+#               Si faltan, los de este bloque o los genéricos de máquina
+#   radius      bloques a cada lado de la máquina, de 1 a 16
+#   energy      RE de cada segundo que mira
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#   blocks.energy-multiplier y blocks.time-multiplier de config.yml multiplican energy y ticks de todos los bloques.
+#
+# Minúsculas = un id de Utilities (material, comprimido o dispositivo); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: detector
+enabled: true
+tier: 2
+name:
+  es: "Detector industrial"
+  en: "Industrial Detector"
+  pt_BR: "Detector industrial"
+craft: {tier: 2, ingredients: {casing_industrial: 1, OBSERVER: 1, COMPARATOR: 1, coil: 1, circuit_basic: 1}}
+radius: 8
+energy: 20

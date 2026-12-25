@@ -50,6 +50,9 @@ public final class DetectorType implements DeviceType {
     @Override public String model(DeviceState s) { return s == DeviceState.PROCESSING ? look.get().modelOn() : null; }
     @Override public String itemModel() { return look.get().model(); }
 
+    /** El fondo de su menú, sin el prefijo del módulo. */
+    public String menu() { return look.get().menu(); }
+
     public static Counted counted(DeviceView d) {
         String s = d.data(WHAT);
         for (Counted c : Counted.values()) if (c.name().equals(s)) return c;

@@ -92,9 +92,9 @@ class MachinesPackTest {
         }
     }
 
-    /** Los fondos de los menús propios del fabricador y del clasificador los trae la base. */
-    @Test void theBaseHasTheMenusOfTheCrafterAndTheSorter() {
-        for (String id : List.of("pattern", "sorter")) {
+    /** Los fondos de los menús propios del fabricador, del clasificador y del recolector, y el respaldo del detector, los trae la base. */
+    @Test void theBaseHasTheMenusTheyShare() {
+        for (String id : List.of("pattern", "sorter", "filter", "detector")) {
             assertTrue(Files.isRegularFile(BASE.resolve("assets/" + NS + "/font/menus/" + id + ".json")), id);
         }
     }

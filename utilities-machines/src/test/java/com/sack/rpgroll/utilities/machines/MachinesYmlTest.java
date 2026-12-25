@@ -30,6 +30,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -154,7 +155,7 @@ class MachinesYmlTest {
         return c.recipes().stream().filter(r -> own.contains(r.id())).toList();
     }
 
-    @Test void theFolderHasTheTwentyNineMachines() {
+    @Test void theFolderHasTheThirtySevenMachines() {
         assertEquals(Blocks.IDS.stream().sorted().toList(), Blocks.ids());
         // id, tier, entradas, salidas y una ranura por ingrediente: lo que daba MachineCatalog en la 4A
         assertEquals(List.of("furnace_electric 1 3 6 false", "crusher 2 3 6 false", "alloy_smelter 2 3 6 true",
@@ -165,7 +166,9 @@ class MachinesYmlTest {
                         "centrifuge 3 3 6 false", "enricher 3 3 6 false", "assembler 3 6 6 true", "recycler 3 3 6 false",
                         "molecular_fabricator 5 6 6 true",
                         "auto_crafter 3 6 6 false", "auto_enchanter 3 6 6 false", "disenchanter 3 6 6 false", "repairer 2 4 6 false",
-                        "brewery_auto 3 6 6 false", "auto_sorter 2 6 0 false", "block_generator 2 1 6 false"),
+                        "brewery_auto 3 6 6 false", "auto_sorter 2 6 0 false", "block_generator 2 1 6 false",
+                        "mechanical_miner 2 0 6 false", "block_placer 2 6 0 false", "mechanical_user 2 6 6 false", "auto_fisher 2 0 6 false",
+                        "item_collector 1 0 6 false", "xp_collector 2 0 0 false", "auto_feeder 2 6 0 false", "industrial_detector 2 0 0 false"),
                 Blocks.IDS.stream().map(Blocks::def).map(d -> d.id() + " " + d.tier() + " " + d.inputs() + " " + d.outputs()
                         + " " + d.onePerIngredient()).toList());
         // capacidad de los dos depósitos de entrada y los dos de salida; 0 = no lo tiene
@@ -185,8 +188,13 @@ class MachinesYmlTest {
             case "brewery_auto", "block_generator" -> List.of(8000L, 0L, 0L, 0L);
             default -> List.of(0L, 0L, 0L, 0L);
         }, tanks(id), id));
-        Map<String, String> types = Map.of("auto_crafter", "crafter", "auto_enchanter", "enchanter", "disenchanter", "disenchanter",
-                "repairer", "repairer", "auto_sorter", "sorter");
+        Blocks.WORLD.forEach(id -> assertEquals(id.equals("xp_collector") ? List.of(0L, 0L, 64_000L, 0L) : List.of(),
+                tanks(id), id));
+        Map<String, String> types = Map.ofEntries(Map.entry("auto_crafter", "crafter"), Map.entry("auto_enchanter", "enchanter"),
+                Map.entry("disenchanter", "disenchanter"), Map.entry("repairer", "repairer"), Map.entry("auto_sorter", "sorter"),
+                Map.entry("mechanical_miner", "miner"), Map.entry("block_placer", "placer"), Map.entry("mechanical_user", "user"),
+                Map.entry("auto_fisher", "fisher"), Map.entry("item_collector", "collector"), Map.entry("xp_collector", "collector"),
+                Map.entry("auto_feeder", "feeder"), Map.entry("industrial_detector", "detector"));
         Blocks.IDS.forEach(id -> assertEquals(types.getOrDefault(id, "machine"), Blocks.def(id).type(), id));
         Blocks.IDS.forEach(id -> assertTrue(Blocks.def(id).enabled(), id));
     }
@@ -230,9 +238,9 @@ class MachinesYmlTest {
     @Test void bundledFileIsValid() {
         RecipesConfig c = load(List.of());
         assertEquals(List.of(), c.problems());
-        assertEquals(8 + 17 + 7, tables(c).size());
+        assertEquals(8 + 17 + 7 + 8, tables(c).size());
         assertEquals(List.of(6, 32, 4, 15, 5, 9, 9, 1, 4, 10, 7, 1, 2, 47, 14, 3, 3, 3, 3, 7, 11, 3,
-                        0, 0, 0, 0, 0, 0, 4),
+                        0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0),
                 Blocks.IDS.stream().map(id -> of(c.recipes(), id).size()).toList());
         // Las del horno, las del cortapiedras y las 30 de comprimir o descomprimir funcionan sin ocupar el recetario
         assertEquals(SMELTING.size(), of(c.imported(), "furnace_electric").size());
@@ -552,5 +560,31 @@ class MachinesYmlTest {
         generator.removeAll(stone);
         assertEquals(Set.of(), generator);
         assertTrue(valuable.apply(List.of("RED_SAND")).contains("GOLD_NUGGET")); // por esto no da arena roja
+        // Tampoco de lo que se pesca, que es gratis salvo por la energía
+        var loot = Blocks.def("auto_fisher").world().loot();
+        List<String> fished = Stream.of(loot.fish(), loot.junkItems(), loot.treasureItems()).flatMap(m -> m.keySet().stream()).toList();
+        assertEquals(20, fished.size());
+        assertEquals(Set.of(), valuable.apply(fished));
+    }
+
+    // ---- mundo (4D-2) ----
+
+    @Test void theWorldMachinesHaveTheirNumbers() {
+        assertEquals(List.of("mechanical_miner 40 800", "block_placer 20 200", "mechanical_user 20 400", "auto_fisher 400 6000",
+                "item_collector 0 20", "xp_collector 0 20", "auto_feeder 0 200", "industrial_detector 0 20"), Blocks.WORLD.stream()
+                .map(id -> id + " " + Blocks.def(id).world().ticks() + " " + Blocks.def(id).world().energy()).toList());
+        assertEquals(List.of("item_collector 4 16", "xp_collector 6 16", "auto_feeder 5 4"), Stream.of("item_collector", "xp_collector",
+                "auto_feeder").map(id -> id + " " + Blocks.def(id).world().radius() + " " + Blocks.def(id).world().rate()).toList());
+        assertEquals("IRON_PICKAXE", Blocks.def("mechanical_miner").world().tool());
+        assertEquals(com.sack.rpgroll.utilities.block.WorldSpec.ACTIONS, Blocks.def("mechanical_user").world().actions());
+        assertTrue(Blocks.def("mechanical_user").world().foreignItems());
+        assertEquals(12, Blocks.def("auto_fisher").world().minWater());
+        assertEquals(24, Blocks.def("auto_feeder").world().maxAnimals());
+        assertEquals(8, Blocks.def("industrial_detector").world().radius());
+    }
+
+    /** Picar piedra con el minero no sale más barato que sacarla de la extrusora. */
+    @Test void miningIsNotACheaperExtruder() {
+        assertTrue(Blocks.def("mechanical_miner").world().energy() >= byId(load(List.of()), "extruder/cobblestone").energy());
     }
 }

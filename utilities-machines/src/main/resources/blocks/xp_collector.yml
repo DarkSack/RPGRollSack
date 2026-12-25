@@ -1,0 +1,52 @@
+# Recolector de experiencia (xp_collector) de RPGRoll-Utilities-Machines. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on, menu y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type, tier, collects, radius, energy, rate y capacity.
+#   /rpgu reload avisa si hay algo pendiente.
+#   Un model o un menu nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Las máquinas ya colocadas se quedan quietas con su contenido y un
+#   administrador saca sus ítems con /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#   Bajar slots no borra nada: lo que quede fuera se guarda y vuelve si el tamaño vuelve (recover también lo entrega).
+#
+# Qué hace
+#   Recoge los orbes de experiencia de su zona y los guarda en su depósito, 20 mB por punto. En su menú, un clic en el depósito mete o saca
+#   la tuya. Sale por sus caras hacia el encantador, los tanques y las tuberías.
+#   Su zona es un cubo centrado en ella y se mira una vez por segundo. Un botón del menú elige si trabaja siempre, con señal de redstone
+#   o sin ella. Con su dueño desconectado se para, y nunca toca nada donde su dueño no pueda.
+#
+# Campos
+#   type        collector (recoge lo suelto de su zona)
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with  lista de plugins; si alguno está instalado, el bloque queda apagado como con enabled: false
+#   tier        1 a 5: búfer y transferencia de ese nivel en energy.yml de RPGRoll-Utilities
+#   name        nombre en es, en y pt_BR
+#   model, model_on, menu  opcionales: modelo apagado y encendido (item_model, "pack:modelo") y fondo del menú.
+#               Si faltan, los de este bloque o los genéricos de máquina
+#   collects    items (ítems) o experience (orbes)
+#   radius      bloques a cada lado de la máquina, de 1 a 16
+#   energy      RE de cada orbe que recoge
+#   rate        orbes por segundo, como mucho, de 1 a 64. Las mejoras de velocidad lo suben
+#   capacity    mB de su depósito (20 por punto)
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#   blocks.energy-multiplier y blocks.time-multiplier de config.yml multiplican energy y ticks de todos los bloques.
+#
+# Minúsculas = un id de Utilities (material, comprimido o dispositivo); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: collector
+enabled: true
+tier: 2
+name:
+  es: "Recolector de experiencia"
+  en: "Experience Collector"
+  pt_BR: "Coletor de experiência"
+craft: {tier: 2, ingredients: {casing_industrial: 1, HOPPER: 1, GLASS_BOTTLE: 4, coil: 2, circuit_basic: 1}}
+collects: experience
+radius: 6
+energy: 20
+rate: 16
+capacity: 64000

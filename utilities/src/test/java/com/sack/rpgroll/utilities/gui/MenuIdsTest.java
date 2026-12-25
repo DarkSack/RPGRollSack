@@ -35,7 +35,7 @@ import static org.mockito.Mockito.*;
 class MenuIdsTest {
     private static final List<String> IDS = List.of(MainMenu.ID, DeviceMenu.ID, AccessMenu.ID,
             AdminDevicesMenu.ID, ConfirmMenu.ID, TableMenu.ID, RecipeViewerMenu.ID, FacesMenu.ID, PatternMenu.ID,
-            SorterMenu.ID);
+            SorterMenu.ID, FilterMenu.ID);
 
     @Test void everyMenuIdHasALangTitleInAllThreeLocales() throws Exception {
         for (String locale : List.of("es", "en", "pt_BR")) {
@@ -61,7 +61,7 @@ class MenuIdsTest {
             backgrounds.add(DeviceMenu.background(rows * 9));
         }
         // Los de los fluidos: el del generador de combustión y los respaldos de los bloques sin fondo propio.
-        backgrounds.addAll(List.of("fluid_device", "tank_generic", "pump_generic", "machine_generic_fluid"));
+        backgrounds.addAll(List.of("fluid_device", "tank_generic", "pump_generic", "machine_generic_fluid", "detector"));
         assertEquals("device_3", DeviceMenu.background(27));
         assertEquals(28, MainMenu.GRID.length);
         assertEquals(List.of(10, 16, 19, 43), List.of(MainMenu.GRID[0], MainMenu.GRID[6], MainMenu.GRID[7], MainMenu.GRID[27]));
@@ -79,7 +79,7 @@ class MenuIdsTest {
     }
 
     private static void assertEquals5(List<String> ids) {
-        org.junit.jupiter.api.Assertions.assertEquals(List.of("main", "device", "access", "admin_devices", "confirm", "table", "recipes", "faces", "pattern", "sorter"), ids);
+        org.junit.jupiter.api.Assertions.assertEquals(List.of("main", "device", "access", "admin_devices", "confirm", "table", "recipes", "faces", "pattern", "sorter", "filter"), ids);
     }
 
     /** Un menú sobre un dispositivo de 27 ranuras; el inventario es un mock para ver qué se le llama. */

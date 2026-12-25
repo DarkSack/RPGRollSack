@@ -26,7 +26,7 @@ Desde la raíz del repo y siempre después de fase2/construir.py, que borra todo
 
     python -I utilities/art/fase3/fondos.py [ruta a sackito-network/infra/maquinas] [carpeta de las vistas previas]
 
-Las vistas previas son menus.png de fase4, el de fase4b2 (con los de fluidos), el de fase4c2 y el de fase4d1.
+Las vistas previas son menus.png de fase4, el de fase4b2 (con los de fluidos), el de fase4c2, el de fase4d1 y el de fase4d2.
 """
 import json
 import sys
@@ -67,6 +67,9 @@ MENUS = {
     # El patrón de 3×3 del fabricador y las caras del clasificador: cada fila, su modo y ocho marcas.
     'pattern': ('forja', 5, [10, 11, 12, 19, 20, 21, 28, 29, 30], {36: 'volver', 44: 'cerrar'}, [24]),
     'sorter': ('forja', 6, [r * 9 + c for r in range(6) for c in range(1, 9)], {}, [r * 9 for r in range(6)]),
+    # Las nueve marcas del recolector de objetos, y lo que cuenta un detector (respaldo del que no trae el suyo).
+    'filter': ('forja', 3, rng(9, 17), {18: 'volver'}, [22]),
+    'detector': ('forja', 3, [], {}, [10, 12, 14, 16, 18, 20, 22, 26]),
     **{f'device_{r}': device(r) for r in range(1, 7)},
 }
 
@@ -97,6 +100,12 @@ INSIDE_MACHINES = {'auto_crafter': ((232, 132, 84), 6, 6, [], True), 'auto_encha
                    'brewery_auto': ((236, 96, 184), 6, 6, [28], False), 'auto_sorter': ((160, 212, 40), 6, 0, [], True),
                    'block_generator': ((112, 78, 44), 1, 6, [28], False)}
 XP_MACHINES = ('auto_enchanter', 'disenchanter')
+# Las de la 4D-2: color, entradas, salidas, depósitos, si lleva marcas (31) y si tiene cara de trabajo (48). Todas, redstone (50).
+WORLD_MACHINES = {'mechanical_miner': ((184, 84, 42), 0, 6, [], False, True), 'block_placer': ((96, 150, 220), 6, 0, [], False, True),
+                  'mechanical_user': ((124, 60, 112), 6, 6, [], False, True), 'auto_fisher': ((56, 188, 184), 0, 6, [], False, True),
+                  'item_collector': ((240, 188, 80), 0, 6, [], True, False), 'xp_collector': ((92, 200, 60), 0, 0, [33], False, False),
+                  'auto_feeder': ((212, 180, 84), 6, 0, [], False, False)}
+DETECTOR = (212, 44, 48)
 # Un solo depósito (FluidDeviceMenu): cubo, depósito y cubo; estado, dueño, info, caras y acceso.
 FLUID_DEVICE = ('forja', 3, [11, 13, 15], {}, [18, 20, 22, 24, 26])
 FLUID_DEVICES = {'tank_generic': (96, 168, 204), 'pump_generic': (64, 130, 204), 'fluid_device': (226, 150, 40)}
@@ -184,6 +193,13 @@ def machine(m, color, im):
     arrow(m, band(m, color, im), 13, color)
 
 
+def detector(m, color, im):
+    """Lo que cuenta, contra qué número y lo que ve: de izquierda a derecha."""
+    d = band(m, color, im)
+    for slot in (11, 13, 15):
+        arrow(m, d, slot, color)
+
+
 def pattern(m, im):
     """La flecha del patrón a lo que se fabrica."""
     from PIL import ImageDraw
@@ -216,6 +232,15 @@ def main(maquinas, preview_dir):
               for k, (color, i, o, tanks, marks) in INSIDE_MACHINES.items()}
     inside.update({k: menus[k] for k in ('pattern', 'sorter')})
     menus.update(inside)
+    world = {}
+    for k, (color, i, o, tanks, marks, front) in WORLD_MACHINES.items():
+        kind, rows, content, icons, slots = fluid_machine(i, o, tanks, False, marks)
+        world[f'machine_{k}'] = ((kind, rows, content, icons, slots + ([48] if front else []) + [50]), OUT_MACHINES,
+                                 partial(wet, m, color, tanks, buckets=False) if tanks else partial(machine, m, color))
+    world['detector'] = (MENUS['detector'], OUT, partial(detector, m, GENERIC))
+    world['machine_industrial_detector'] = (MENUS['detector'], OUT_MACHINES, partial(detector, m, DETECTOR))
+    world['filter'] = menus['filter']
+    menus.update(world)
     mj.MENUS_JUGADOR.update({k: v[0] for k, v in menus.items()})
     images = []
     for menu_id, ((_, rows, *_rest), out, finish) in menus.items():
@@ -239,8 +264,8 @@ def main(maquinas, preview_dir):
                {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/menus/invisible'}})
     write_json(OUT / 'items' / 'menus' / 'invisible.json',
                {'model': {'type': 'minecraft:model', 'model': f'{NS}:menus/invisible'}})
-    for phase, own in (('fase4', menus.keys() - fluids.keys() - late.keys() - inside.keys()), ('fase4b2', fluids.keys()),
-                       ('fase4c2', late.keys()), ('fase4d1', inside.keys())):
+    for phase, own in (('fase4', menus.keys() - fluids.keys() - late.keys() - inside.keys() - world.keys()), ('fase4b2', fluids.keys()),
+                       ('fase4c2', late.keys()), ('fase4d1', inside.keys()), ('fase4d2', world.keys())):
         preview([x for x in images if x[0] in own], Path(preview_dir) / phase / 'menus.png')
     print(f'fondos: {len(images)} menús e invisible en {OUT} y {OUT_MACHINES}')
 

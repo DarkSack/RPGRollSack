@@ -1,0 +1,57 @@
+# Pescador automático (auto_fisher) de RPGRoll-Utilities-Machines. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on, menu y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type, tier, slots, ticks, energy, min-water y loot.
+#   /rpgu reload avisa si hay algo pendiente.
+#   Un model o un menu nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Las máquinas ya colocadas se quedan quietas con su contenido y un
+#   administrador saca sus ítems con /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#   Bajar slots no borra nada: lo que quede fuera se guarda y vuelve si el tamaño vuelve (recover también lo entrega).
+#
+# Qué hace
+#   Pesca en el agua de delante. Necesita min-water fuentes de agua juntas, a cinco bloques como mucho, y un hueco libre en su salida.
+#   La cara de trabajo es hacia donde miras al ponerla, arriba y abajo incluidos; un botón de su menú la cambia. Otro elige si trabaja
+#   siempre, con señal de redstone o sin ella. Con su dueño desconectado se para, y nunca toca nada donde su dueño no pueda.
+#
+# Campos
+#   type        fisher (pesca en el agua de delante)
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with  lista de plugins; si alguno está instalado, el bloque queda apagado como con enabled: false
+#   tier        1 a 5: búfer y transferencia de ese nivel en energy.yml de RPGRoll-Utilities
+#   name        nombre en es, en y pt_BR
+#   model, model_on, menu  opcionales: modelo apagado y encendido (item_model, "pack:modelo") y fondo del menú.
+#               Si faltan, los de este bloque o los genéricos de máquina
+#   slots       outputs de 1 a 6; no lleva inputs
+#   ticks       lo que tarda cada vez, de 5 a 72000 (20 = 1 segundo)
+#   energy      RE de cada vez; por tick, como mucho 1/20 del búfer de la máquina. Se cobra por tick, hacia arriba
+#   min-water   fuentes de agua que pide, de 1 a 64
+#   loot        lo que saca: junk y treasure en tanto por ciento (lo demás es pescado) y tres listas de material y peso.
+#               Un material con el doble de peso sale el doble de veces
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#   blocks.energy-multiplier y blocks.time-multiplier de config.yml multiplican energy y ticks de todos los bloques.
+#
+# Minúsculas = un id de Utilities (material, comprimido o dispositivo); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: fisher
+enabled: true
+tier: 2
+name:
+  es: "Pescador automático"
+  en: "Automatic Fisher"
+  pt_BR: "Pescador automático"
+craft: {tier: 2, ingredients: {casing_industrial: 1, motor: 1, FISHING_ROD: 2, BUCKET: 1, circuit_basic: 1}}
+slots: {outputs: 6}
+ticks: 400
+energy: 6000
+min-water: 12
+loot:
+  junk: 10
+  treasure: 5
+  fish: {COD: 60, SALMON: 25, TROPICAL_FISH: 2, PUFFERFISH: 13}
+  junk-items: {LILY_PAD: 17, BOWL: 10, FISHING_ROD: 2, LEATHER: 10, LEATHER_BOOTS: 10, ROTTEN_FLESH: 10, STICK: 5, STRING: 5, BONE: 10, INK_SAC: 1, TRIPWIRE_HOOK: 10}
+  treasure-items: {NAME_TAG: 1, SADDLE: 1, NAUTILUS_SHELL: 1, BOW: 1, FISHING_ROD: 1}

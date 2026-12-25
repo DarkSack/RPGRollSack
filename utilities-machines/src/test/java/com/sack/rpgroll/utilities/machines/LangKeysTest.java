@@ -31,7 +31,9 @@ class LangKeysTest {
                         "Lavadora de minerales", "Purificadora", "Destilador", "Extrusora", "Licuadora", "Solidificadora", "Refinadora", "Cristalizadora",
                         "Pulverizadora", "Descompactadora", "Cortadora", "Separadora", "Centrifugadora", "Enriquecedora", "Ensambladora",
                         "Recicladora", "Fabricadora molecular", "Fabricador automático", "Encantador automático", "Desencantador",
-                        "Reparadora", "Cervecería automática", "Clasificador", "Generador de bloques"),
+                        "Reparadora", "Cervecería automática", "Clasificador", "Generador de bloques",
+                        "Minero mecánico", "Colocador de bloques", "Usuario mecánico", "Pescador automático", "Recolector de objetos",
+                        "Recolector de experiencia", "Alimentador automático", "Detector industrial"),
                 Blocks.IDS.stream().map(id -> Blocks.def(id).names().get("es")).toList());
     }
 }

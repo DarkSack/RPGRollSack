@@ -1,18 +1,20 @@
 """
-Arte de RPGRoll-Utilities-Machines: las cinco máquinas de la Fase 4A, las ocho de fluidos de la 4B-2, las nueve de la 4C-2 y las siete de
-la 4D-1, cada una parada
-(<id>) y en marcha (<id>_on).
+Arte de RPGRoll-Utilities-Machines: las cinco máquinas de la Fase 4A, las ocho de fluidos de la 4B-2, las nueve de la 4C-2, las siete de la
+4D-1 y las ocho de la 4D-2, cada una parada (<id>) y en marcha (<id>_on).
 Desde la raíz del repo:
 
     python utilities-machines/art/maquinas.py [carpeta de vistas previas]
 
 Usa los materiales, las comprobaciones y el constructor de las mesas (utilities/art/fase3/mesas.py), porque el portador
 es la misma rejilla de cobre. Escribe los modelos y pack.yml en el pack embebido de este módulo, y una vista previa por
-máquina más maquinas.png con las de su fase, por defecto en fase4, fase4b2, fase4c2 y fase4d1 de E:/Dev/RPGRoll/docs/utilities/arte. Los
+máquina más maquinas.png con las de su fase, por defecto en fase4, fase4b2, fase4c2, fase4d1 y fase4d2 de E:/Dev/RPGRoll/docs/utilities/arte. Los
 fondos de los menús los hace utilities/art/fase3/fondos.py.
 
 Los cuatro lados de cada máquina son iguales: sus caras se configuran en el menú y no miran a ningún sitio. Lo que sube
 por encima del bloque no se sale de su planta, así que otra máquina puesta encima lo tapa entero.
+
+Cuatro de la 4D-2 trabajan por una cara (fronted): su frente es el sur y el display lo gira hacia los seis lados, así que no
+suben por encima del bloque: tumbadas, se meterían en el de al lado. Arriba y a los costados, una flecha señala el frente.
 """
 import os
 import sys
@@ -210,6 +212,17 @@ mat('turf', 'skin', ramp('#1c3c0c', '#5c9a34', '#a8dc70'), cell=2)
 mat('brew_red', 'liquid', ramp('#5c0c1c', '#e03454', '#ffc0c8'), glow=7, animate=True)
 mat('brew_blue', 'liquid', ramp('#0c2c6c', '#3c8cf0', '#d0ecff'), glow=7, animate=True)
 mat('brew_green', 'liquid', ramp('#0c4c1c', '#3cd064', '#d0ffd8'), glow=7, animate=True)
+
+# Las de la 4D-2
+for _name, _dark, _mid, _light in (('rust', '#32100a', '#b8542a', '#ffb48c'), ('sky', '#10244c', '#6096dc', '#d4e8ff'),
+                                   ('plum', '#2a0c28', '#7c3c70', '#e0a4d4'), ('aqua', '#063434', '#38bcb8', '#c0fff8'),
+                                   ('sun', '#4c3408', '#f0bc50', '#fff4c4'), ('neon', '#123408', '#5cc83c', '#dcffc4'),
+                                   ('hay', '#4a380c', '#d4b454', '#fff0b4'), ('signal', '#340408', '#d42c30', '#ffa8a0')):
+    mat(_name, 'metal', ramp(_dark, _mid, _light))
+    mat(_name + '_plate', 'plate', ramp(_dark, _mid, _light), panel=6)
+mat('straw', 'wood', ramp('#7a5a14', '#dcb648', '#fff0a8'))
+mat('lens_off', 'gem', ramp('#1c0404', '#641414', '#b04444'))
+mat('lens_on', 'gem', ramp('#8a0000', '#ff3424', '#ffe4c8'), pulse=True, glow=14)
 
 # ================================================================ piezas comunes
 
@@ -1064,6 +1077,173 @@ def block_generator(on):
     return body, parts
 
 
+def disc(name, u, v, s, d, m):
+    """Disco octogonal en relieve, con los dos cuadrados a distinta altura: iguales, parpadearían."""
+    return [rel(name, u, v, s, s, d, m), rel(name, u, v, s * 0.83, s * 0.83, d + 0.03, m, a=45)]
+
+
+def pointer(m, turn):
+    """Flecha en la cara sur que mira hacia abajo, girada `turn` grados (0, 90 a la derecha o -90 a la izquierda)."""
+    c, s = (1, 0) if turn == 0 else (0, turn // 90)
+    at = lambda x, y: (8 + x * c - y * s, 8 + x * s + y * c)  # noqa: E731
+    shaft = (1.9, 4.6) if turn == 0 else (4.6, 1.9)
+    side = 45 if turn == 0 else -45
+    return [rel('arrow_shaft', *at(0, 1.6), *shaft, 0.45, m), rel('arrow_tip', *at(-1.35, -1.7), 1.7, 5.0, 0.55, m, a=side),
+            rel('arrow_tip', *at(1.35, -1.7), 1.7, 5.0, 0.62, m, a=-side)]
+
+
+def fronted(name, face, front, on):
+    """Lo común de las que trabajan por una cara: chapa de su color, el frente al sur, la flecha en tres lados y la toma detrás."""
+    sign, plate = 'arrow_on' if on else 'ivory', name + '_plate'
+    body = shell(name, {'south': face, **{f: plate for f in ('north', 'east', 'west', 'up')}, 'down': 'black_plate'})
+    parts = front + frame('brow', 2.4, 2.4, 13.6, 13.6, 1.5, 1.0, 'hazard')
+    for side, turn in (('up', 0), ('west', 90), ('east', -90)):
+        parts += on_side(side, pointer(sign, turn))
+    socket = disc('socket', 8, 8.6, 6.4, 0.5, 'black_steel') + [rel('plug', 8, 8.6, 2.6, 2.6, 0.9, 'brass')] + lamp(8, 3.6, on)
+    return body, parts + on_side('north', socket) + [p for p in corners('corner', 0.35, 1.8, 0.1, 2.0, 'black_steel') if p.to[2] < 8]
+
+
+def mechanical_miner(on):
+    """Minero mecánico: una cabeza de corte con sus dientes."""
+    base = 22.5 if on else 0
+    out = disc('disc', 8, 8, 9.6, 0.4, 'steel')
+    for n in range(4):
+        out += [rel('cutter', 8, 8, 9.0, 1.7, 0.55 + 0.04 * n, 'blade', a=base + 45 * n)]
+    for n in range(8):
+        t = math.radians(base + 45 * n)
+        out += [rel('bit', 8 + 4.4 * math.cos(t), 8 + 4.4 * math.sin(t), 1.7, 1.7, 0.85 + 0.02 * (n % 2), 'polished', a=45 + (base + 45 * n) % 90)]
+    out += disc('hub', 8, 8, 3.6, 0.8, 'rust') + [rel('core', 8, 8, 1.6, 1.6, 1.0, 'fire' if on else 'black_steel', a=45)]
+    return fronted('rust', ('black_plate', [(3, 3, 13, 13, 'dark')]), out, on)
+
+
+def block_placer(on):
+    """Colocador: cuatro garras alrededor de un bloque, que sale cuando trabaja."""
+    size, depth, far = (6.6, 1.0, 5.1) if on else (4.6, 0.5, 3.9)
+    out = [rel('block', 8, 8, size, size, depth, 'cobble')]
+    for u, v in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+        long, wide = (1.6, 3.4) if u else (3.4, 1.6)
+        out += [rel('jaw', 8 + far * u, 8 + far * v, long, wide, 0.85, 'sky'), rel('claw', 8 + (far - 0.5) * u, 8 + (far - 0.5) * v, long * 0.7, wide * 0.6, 0.97, 'polished')]
+    return fronted('sky', ('black_plate', [(3, 3, 13, 13, 'dark')]), out, on)
+
+
+def mechanical_user(on):
+    """Usuario mecánico: una mano de metal, abierta o cerrada."""
+    out = [rel('palm', 7.6, 5.6, 6.6, 4.2, 0.6, 'steel_plate'), rel('wrist', 7.6, 3.5, 4.2, 1.2, 0.5, 'black_steel')]
+    out += disc('eye', 7.6, 5.5, 2.2, 0.85, 'weld' if on else 'black_steel')
+    for n, u in enumerate((5.0, 6.75, 8.5, 10.25)):
+        top = 11.0 + (0.7 if n in (1, 2) else 0)
+        out += [rel('knuckle', u, 8.0, 1.5, 0.9, 0.95, 'brass')]
+        if on:
+            out += [rel('finger', u, 9.2, 1.3, 1.8, 0.8, 'polished'), rel('fingertip', u, 9.0, 1.2, 1.4, 1.02, 'plum')]
+        else:
+            out += [rel('finger', u, (8.4 + top) / 2, 1.3, top - 8.4, 0.7, 'polished'), rel('fingertip', u, top + 0.7, 1.2, 1.5, 0.85, 'plum')]
+    out += [rel('thumb', 11.6, 6.6, 1.4, 3.6, 0.72, 'polished', a=45 if on else -45)]
+    return fronted('plum', ('black_plate', [(3, 3, 13, 13, 'dark')]), out, on)
+
+
+def auto_fisher(on):
+    """Pescador: un ojo de buey con el sedal, el corcho y un pez que pica."""
+    v = 7.4 if on else 9.6
+    out = glazed(3, 3, 13, 13, 'aqua')
+    out += [rel('line', 9.8, (12.8 + v) / 2, 0.5, 12.8 - v, 0.3, 'ivory'), rel('float', 9.8, v, 2.0, 1.1, 0.45, 'needle'), rel('float', 9.8, v - 1.0, 2.0, 0.9, 0.4, 'ivory'),
+            rel('leader', 9.8, v - 2.2, 0.5, 1.6, 0.3, 'ivory'), rel('hook', 9.2, v - 3.1, 1.5, 0.5, 0.35, 'polished')]
+    x, y = (7.0, v - 3.0) if on else (5.8, 5.4)
+    out += [rel('fish', x, y, 3.4, 1.9, 0.5, 'coral'), rel('fish_tail', x - 2.2, y, 1.4, 1.4, 0.42, 'coral', a=45), rel('fish_eye', x + 1.0, y + 0.3, 0.6, 0.6, 0.56, 'dark')]
+    return fronted('aqua', ('aqua_plate', [(3, 3, 13, 13, 'water_on' if on else 'water_off')]), out, on)
+
+
+def item_collector(on):
+    """Recolector de objetos (T1): un imán de herradura que atrae lo que flota a su alrededor."""
+    face = ('sun_plate', [(3.6, 3, 12.4, 10, 'dark')])
+    body = shell('copper', {**sides(face), 'up': 'copper_plate', 'down': 'iron_plate'})
+
+    def front():
+        out = frame('bezel', 3.6, 3, 12.4, 10, 0.8, 0.9, 'copper') + [rel('slat', 8, v, 8.8, 0.9, 0.5, 'sun') for v in (4.6, 6.5, 8.4)]
+        return out + lamp(8, 13.0, on)
+
+    parts = around(ALL, front) + corners('foot', 0.4, 2.1, 0.1, 2.2, 'copper')
+    parts += [slab('plate', 8, 16, 8, 11.0, 0.9, 11.0, 'sun_plate'), slab('stem', 8, 16.9, 8, 3.4, 1.4, 3.4, 'brass'), slab('bow', 8, 18.3, 8, 9.4, 2.4, 3.2, 'signal')]
+    for x in (4.6, 11.4):
+        parts += [slab('arm', x, 20.7, 8, 2.6, 2.8, 3.2, 'signal'), slab('pole', x, 23.5, 8, 2.6, 2.2, 3.2, 'blade')]
+    y = 23.6 if on else 21.6
+    parts += [box('item', (8, y, 8), (2.4, 2.4, 2.4), 'soil', r=(0, 45, 0))]
+    near = 0.0 if on else 1.4
+    for x, z, m, s in ((3.4, 3.0, 'cyan', 1.8), (12.4, 3.4, 'coral', 2.0), (4.0, 13.0, 'gold_trim', 1.7), (12.2, 12.6, 'silicon', 1.9)):
+        parts += [box('item', (x, 21.6 - 2 * near, z), (s, s, s), m, r=(0, 45, 0))]
+    return body, parts + ([slab('field', x, 25.7, 8, 1.6, 0.5, 2.2, 'weld') for x in (4.6, 11.4)] if on else [])
+
+
+def xp_collector(on):
+    """Recolector de experiencia: un orbe verde sobre un cuenco y el depósito en sus ventanas."""
+    xp = 'xp_on' if on else 'xp_off'
+    face = ('neon_plate', [(5, 3, 11, 11, xp)])
+    body = shell('black_steel', {**sides(face), 'up': 'black_plate', 'down': 'black_plate'})
+
+    def front():
+        out = glazed(5, 3, 11, 11, 'neon') + [rel('pipe', u, 7, 1.1, 8.4, 0.6, 'polished') for u in (2.9, 13.1)]
+        return out + lamp(8, 13.6, on)
+
+    parts = around(ALL, front) + corners('armor', 0.4, 2.0, 0.1, 2.3, 'neon') + corners('armor', 0.4, 2.0, 13.7, 16.3, 'neon')
+    parts += [slab('dais', 8, 16, 8, 10.4, 0.9, 10.4, 'black_steel'), slab('stem', 8, 16.9, 8, 4.4, 1.2, 4.4, 'polished')]
+    parts += collar('bowl', (8, 8), 4.6, 1.0, 18.1, 19.6, 'neon') + [slab('bowl_floor', 8, 18.1, 8, 7.2, 0.5, 7.2, 'neon_plate')]
+    y = 23.0 if on else 21.4
+    parts += [box('orb', (8, y, 8), (5.6, 3.5, 3.4), xp), box('orb', (8, y, 8), (3.5, 5.6, 3.6), xp), box('orb', (8, y, 8), (3.3, 3.3, 5.6), xp),
+              box('orb', (8, y, 8), (4.5, 4.5, 4.4), xp)]
+    for i, j in CORNERS:
+        x, z = 1.9 + 12.2 * i, 1.9 + 12.2 * j
+        parts += [slab('prong', x, 16.3, z, 1.4, 4.2, 1.4, 'black_steel'), slab('prong_gem', x, 20.5, z, 1.0, 1.0, 1.0, 'arrow_on' if on else 'ivory')]
+    if on:
+        parts += [box('mote', p, (0.9, 0.9, 0.9), 'xp_on', r=(0, 45, 0)) for p in ((3.6, 22.6, 5.0), (12.4, 21.8, 10.6), (10.6, 25.4, 3.8), (4.8, 25.0, 12.0))]
+    return body, parts
+
+
+def auto_feeder(on):
+    """Alimentador: un comedero de madera con paja y el silo que lo llena."""
+    face = ('planks', [(3, 3, 13, 11, 'oak_dark')])
+    body = shell('walnut', {**sides(face), 'up': 'planks', 'down': 'walnut'})
+
+    def front():
+        out = frame('rail', 3, 3, 13, 11, 1.0, 0.9, 'oak')
+        out += [rel('brace', 8, 7, 11.4, 1.3, 0.5, 'oak', a=33), rel('brace', 8, 7, 11.4, 1.3, 0.58, 'oak', a=-33)]
+        return out + lamp(8, 13.8, on) + [rel('ear', u, 13.8, 1.2, 1.2, 0.6, 'straw', a=45) for u in (4.4, 11.6)]
+
+    parts = around(ALL, front) + corners('post', 0.5, 2.2, 0.1, 16.3, 'oak')
+    parts += collar('trough', (8, 8), 7.8, 1.3, 16, 19.4, 'planks') + collar('trough_rim', (8, 8), 7.95, 1.7, 19.4, 20.1, 'walnut')
+    fill = 2.6 if on else 1.2
+    parts += [slab('feed', 8, 16, 8, 13.0, fill, 13.0, 'straw')]
+    parts += [slab('silo', 8, 16, 8, 5.6, 6.6, 5.6, 'hay_plate'), slab('silo_band', 8, 19.0, 8, 6.0, 0.7, 6.0, 'black_steel'), slab('roof', 8, 22.6, 8, 7.2, 1.0, 7.2, 'signal'),
+              slab('roof', 8, 23.6, 8, 5.2, 1.0, 5.2, 'signal'), slab('roof', 8, 24.6, 8, 2.8, 0.9, 2.8, 'signal')]
+    for x, z in ((8, 4.4), (8, 11.6), (4.4, 8), (11.6, 8)):
+        parts += [slab('chute', x, 16.8, z, 1.8, 2.7, 1.8, 'black_steel')]
+    top = 16 + fill
+    parts += [box('stalk', (x, top + 0.9, z), (0.7, 2.6, 0.7), 'straw', r=(0, 0, a)) for x, z, a in ((3.2, 3.4, 22.5), (12.6, 3.8, -22.5), (3.8, 12.4, -22.5), (12.2, 12.8, 22.5))]
+    return body, parts + ([box('carrot', (x, top + 0.5, z), (2.6, 1.0, 1.0), 'fire', r=(0, 45, 0)) for x, z in ((3.6, 11.0), (12.2, 5.6))] if on else [])
+
+
+def industrial_detector(on):
+    """Detector: un ojo en cada lado y un radar arriba. Su bloque es una diana, opaca: la cara exterior va entera."""
+    lens = 'lens_on' if on else 'lens_off'
+    body = shell('black_steel', {**sides('signal_plate'), 'up': 'black_plate', 'down': 'black_plate'})
+
+    def front():
+        out = disc('rim', 8, 8, 9.6, 0.5, 'black_steel') + disc('ring', 8, 8, 7.4, 0.7, 'polished') + disc('lens', 8, 8, 5.2, 0.85, lens)
+        out += [rel('glint', 6.9, 9.2, 1.2, 1.2, 0.95, 'ivory')]
+        return out + bolts([(3.2, 3.2), (12.8, 3.2), (3.2, 12.8), (12.8, 12.8)], d=0.6, s=1.0)
+
+    parts = around(ALL, front) + corners('armor', 0.4, 2.0, 0.1, 16.2, 'black_steel')
+    parts += [slab('base', 8, 16, 8, 9.0, 1.0, 9.0, 'black_steel'), slab('turret', 8, 17.0, 8, 5.4, 1.4, 5.4, 'signal')] + rod('mast', 8, 8, 18.4, 21.0, 0.8, 'polished')
+    # El plato mira al sur parado y al este en marcha
+    r, wide = ((0, 0, 22.5), lambda a, b: (b, a)) if on else ((-22.5, 0, 0), lambda a, b: (a, b))
+
+    def plate(name, su, sv, d, off, m):
+        x, z = wide(su, d)
+        dx, dz = wide(0, off)
+        return Part(name, (8 + dx - x / 2, 22.2 - sv / 2, 8 + dz - z / 2), (8 + dx + x / 2, 22.2 + sv / 2, 8 + dz + z / 2), m, r=r, origin=(8, 22.2, 8))
+    parts += [plate('dish', 9.0, 5.6, 0.9, 0, 'white_plate'), plate('dish_rim', 7.0, 6.6, 0.7, 0, 'white'), plate('dish_back', 3.4, 3.0, 1.2, -0.8, 'black_steel'),
+              plate('horn', 0.9, 0.9, 2.8, 1.8, 'polished'), plate('horn_tip', 1.5, 1.5, 0.9, 3.4, lens)]
+    return body, parts
+
+
 MACHINES = ((furnace_electric, 'Horno eléctrico'), (crusher, 'Trituradora'), (alloy_smelter, 'Fundidora de aleaciones'),
             (compactor, 'Compactadora'), (press_industrial, 'Prensa industrial'))
 FLUID_MACHINES = ((ore_washer, 'Lavadora de minerales'), (purifier, 'Purificadora'), (distiller, 'Destilador'),
@@ -1075,6 +1255,9 @@ LATE_MACHINES = ((pulverizer, 'Pulverizadora'), (decompactor, 'Descompactadora')
 INSIDE_MACHINES = ((auto_crafter, 'Fabricador automático'), (auto_enchanter, 'Encantador automático'), (disenchanter, 'Desencantador'),
                    (repairer, 'Reparadora'), (brewery_auto, 'Cervecería automática'), (auto_sorter, 'Clasificador'),
                    (block_generator, 'Generador de bloques'))
+WORLD_MACHINES = ((mechanical_miner, 'Minero mecánico'), (block_placer, 'Colocador de bloques'), (mechanical_user, 'Usuario mecánico'),
+                  (auto_fisher, 'Pescador automático'), (item_collector, 'Recolector de objetos'), (xp_collector, 'Recolector de experiencia'),
+                  (auto_feeder, 'Alimentador automático'), (industrial_detector, 'Detector industrial'))
 
 
 def machine(make, on, name):
@@ -1083,17 +1266,20 @@ def machine(make, on, name):
     for p in it.parts:
         assert p.to[1] <= 17 or all(-0.01 <= v[k] <= 16.01 for v in p.vertices() for k in (0, 2) if v[1] > 17), \
             '%s: %s asoma de la planta del bloque por arriba' % (it.id, p.name)
+    if make in (mechanical_miner, block_placer, mechanical_user, auto_fisher):  # en la ranura, el frente y no la espalda
+        x, y, z = it.display['gui']['rotation']
+        it.display['gui']['rotation'] = [x, (y + 180) % 360, z]
     return it
 
 
-def models(machines=MACHINES + FLUID_MACHINES + LATE_MACHINES + INSIDE_MACHINES):
+def models(machines=MACHINES + FLUID_MACHINES + LATE_MACHINES + INSIDE_MACHINES + WORLD_MACHINES):
     return [machine(make, on, name) for make, name in machines for on in (False, True)]
 
 
 if __name__ == '__main__':
     target = sys.argv[1] if len(sys.argv) > 1 else 'E:/Dev/RPGRoll/docs/utilities/arte'
     phases = {'fase4': models(MACHINES), 'fase4b2': models(FLUID_MACHINES), 'fase4c2': models(LATE_MACHINES),
-              'fase4d1': models(INSIDE_MACHINES)}
+              'fase4d1': models(INSIDE_MACHINES), 'fase4d2': models(WORLD_MACHINES)}
     items = [item for group in phases.values() for item in group]
     for item in items:
         mesas.check(item)

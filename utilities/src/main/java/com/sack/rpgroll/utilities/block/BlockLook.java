@@ -29,7 +29,8 @@ public record BlockLook(String model, String modelOn, String menu) {
             case "table" -> menu(of(BlockFile.TABLES.entrySet().stream().filter(e -> e.getValue() == tier).findFirst()
                     .orElseThrow().getKey()), "table");
             case "repairer", "enchanter", "disenchanter", "crafter", "sorter", "miner", "placer", "user", "fisher",
-                 "collector", "feeder", "detector" -> generic("machine", tier, fluids);
+                 "collector", "feeder" -> generic("machine", tier, fluids);
+            case "detector" -> menu(generic("machine", tier, false), "detector"); // el suyo es de tres filas
             default -> {
                 String model = "rpgroll_utilities:" + type + "_generic";
                 yield new BlockLook(model, model + "_on",

@@ -26,7 +26,10 @@ final class Blocks {
     /** Las de la 4D-1: cinco que no hacen recetas de máquina y dos que sí. */
     static final List<String> INSIDE = List.of("auto_crafter", "auto_enchanter", "disenchanter", "repairer", "brewery_auto",
             "auto_sorter", "block_generator");
-    static final List<String> IDS = Stream.of(DRY, WET, LATE, INSIDE).flatMap(List::stream).toList();
+    /** Las de la 4D-2: tocan el mundo y no hacen recetas. */
+    static final List<String> WORLD = List.of("mechanical_miner", "block_placer", "mechanical_user", "auto_fisher", "item_collector",
+            "xp_collector", "auto_feeder", "industrial_detector");
+    static final List<String> IDS = Stream.of(DRY, WET, LATE, INSIDE, WORLD).flatMap(List::stream).toList();
 
     private Blocks() {}
 
