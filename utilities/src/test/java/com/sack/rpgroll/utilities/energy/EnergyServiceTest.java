@@ -379,4 +379,62 @@ class EnergyServiceTest {
         assertTrue(changes.isEmpty());
         assertEquals(0, EnergySpec.stored(p[2]));
     }
+
+    // ---- máquinas de varios bloques (4E) ----
+
+    private static BlockPos p(int x, int y) {
+        return new BlockPos("w", x, y, 0);
+    }
+
+    /** Tres cables suyos y uno de otra red tocan la misma máquina: cuenta una vez y no recibe más. */
+    @Test void aBigMachineIsOneConsumer() {
+        Device a = device(PRODUCER, 0, 0, 2000);
+        Device c1 = device(CABLE, 1, 0, 0);
+        Device c2 = device(CABLE, 1, 1, 0);
+        Device c3 = device(CABLE, 1, 2, 0);
+        Device b = device(PRODUCER, 6, 0, 2000);
+        Device c4 = device(CABLE, 5, 0, 0);
+        Device big = device(CONSUMER, 3, 0, 0);
+        big.standing = Device.Standing.INCOMPLETE;
+        activate(a, c1, c2, c3, b, c4, big);
+        service.cycle(10);
+        assertEquals(0, EnergySpec.stored(big));
+        assertEquals(1, service.networkAt(c1.pos).orElseThrow().nodes());
+
+        big.standing = Device.Standing.WHOLE;
+        changes.clear();
+        service.extent(big, java.util.Set.of(p(2, 0), p(2, 1), p(2, 2), p(4, 0)));
+        activate(big);
+        assertEquals(java.util.Set.of(p(3, 0), p(2, 0), p(2, 1), p(2, 2), p(4, 0)), java.util.Set.copyOf(changes));
+        assertEquals(2, service.networkAt(c1.pos).orElseThrow().nodes());
+        assertEquals(2, service.networksAt(p(2, 1)).size() + service.networksAt(p(4, 0)).size());
+        assertEquals(List.of(big.pos), service.topNodes(p(2, 1), 5).stream().map(EnergyService.NodeInfo::pos)
+                .filter(q -> !q.equals(a.pos)).toList());
+        service.cycle(10);
+        assertEquals(10 * CONSUMER.maxIn(), EnergySpec.stored(big));
+
+        service.onDeactivate(big); // en pausa
+        service.cycle(10);
+        assertEquals(10 * CONSUMER.maxIn(), EnergySpec.stored(big));
+        activate(big);
+        assertEquals(2, service.networkAt(c2.pos).orElseThrow().nodes()); // recuerda dónde está
+
+        service.extent(big, java.util.Set.of()); // desmontada
+        assertTrue(service.networksAt(p(2, 1)).isEmpty());
+        assertEquals(1, service.networkAt(c2.pos).orElseThrow().nodes());
+    }
+
+    @Test void changingItsAccessRedoesEveryLink() {
+        Device c = device(CABLE, 1, 0, 0);
+        Device big = device(CONSUMER, 3, 0, 0);
+        service.access((who, owner, access) -> who.equals(owner) || access.equals("PUBLIC"));
+        big.standing = Device.Standing.WHOLE;
+        service.extent(big, java.util.Set.of(p(2, 0)));
+        c.access = "PUBLIC";
+        activate(c, big);
+        assertEquals(0, service.networkAt(c.pos).orElseThrow().nodes());
+        big.access = "PUBLIC";
+        service.cycle(10);
+        assertEquals(1, service.networkAt(c.pos).orElseThrow().nodes());
+    }
 }

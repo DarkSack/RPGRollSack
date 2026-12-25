@@ -93,7 +93,7 @@ public final class DeviceMenu extends InventoryGUI implements DeviceGui {
         if (!valid(p, d, index, access)) {
             return "menu.device.gone";
         }
-        return inReach(p, d.pos) ? null : "menu.device.too_far";
+        return index.body(d).stream().anyMatch(at -> inReach(p, at)) ? null : "menu.device.too_far";
     }
 
     private boolean gone() {

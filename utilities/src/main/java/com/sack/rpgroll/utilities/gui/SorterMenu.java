@@ -3,7 +3,6 @@ package com.sack.rpgroll.utilities.gui;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.MenuSkin;
-import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.ChunkIndex;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.Stacks;
@@ -61,12 +60,11 @@ public final class SorterMenu extends InventoryGUI implements DeviceGui {
     @Override
     public void build() {
         clear();
-        List<BlockPos> around = device.pos.neighbours();
-        for (int face = 0; face < around.size(); face++) {
+        for (int face = 0; face < 6; face++) {
             List<String> marks = SorterType.marks(device, face);
             String what = Faces.mode(device, face) != Faces.Mode.OUT ? "menu.sorter.closed"
                     : marks.stream().allMatch(Objects::isNull) ? "menu.sorter.rest" : "menu.sorter.marked";
-            setItem(face * ROW, FacesMenu.faceItem(lang, device, face, index.at(around.get(face)).orElse(null), icon,
+            setItem(face * ROW, FacesMenu.faceItem(lang, device, face, index.around(device, face).stream().findFirst().orElse(null), icon,
                     lang.component(what)));
             for (int i = 0; i < SorterType.MARKS; i++) {
                 setItem(face * ROW + 1 + i, Samples.icon(marks.get(i), items.get(), stacks));

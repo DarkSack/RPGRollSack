@@ -349,9 +349,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "detector" -> new DetectorType(d, energyConfig, zone, look);
             case "tank" -> new TankType(d, look, () -> fluidsConfig, () -> recipeItems, pusher::push);
             case "pump" -> new PumpType(d, energyConfig, look, () -> fluidsConfig, () -> recipeItems, pusher::push, PumpWorld.BUKKIT);
-            case "machine" -> new MachineType(new MachineSpec(d.id(), d.tier(), d.inputs(), d.outputs(), d.onePerIngredient(),
+            case "machine", "multiblock" -> new MachineType(new MachineSpec(d.id(), d.tier(), d.inputs(), d.outputs(), d.onePerIngredient(),
                     d.tanks()), energyConfig, () -> recipeLoader.machines(), () -> recipeItems, pusher::push, look, () -> fluidsConfig,
-                    java.util.random.RandomGenerator::getDefault, d.strict());
+                    java.util.random.RandomGenerator::getDefault, d.strict(), d.body());
             case "repairer" -> new ItemMachineType(d, energyConfig, new RepairWork(d, Gear.BUKKIT, Stacks.BUKKIT), () -> recipeItems,
                     pusher::push, look);
             case "enchanter" -> new ItemMachineType(d, energyConfig, new EnchantWork(d, Gear.BUKKIT, Stacks.BUKKIT), () -> recipeItems,

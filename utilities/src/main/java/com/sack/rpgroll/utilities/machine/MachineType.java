@@ -9,6 +9,8 @@ import com.sack.rpgroll.utilities.api.ItemHandler;
 import com.sack.rpgroll.utilities.api.MachineSpec;
 import com.sack.rpgroll.utilities.api.TankSpec;
 import com.sack.rpgroll.utilities.block.BlockLook;
+import com.sack.rpgroll.utilities.device.Device;
+import com.sack.rpgroll.utilities.multiblock.Body;
 import com.sack.rpgroll.utilities.device.DeviceInventory;
 import com.sack.rpgroll.utilities.energy.EnergyConfig;
 import com.sack.rpgroll.utilities.fluid.Buckets;
@@ -19,6 +21,7 @@ import com.sack.rpgroll.utilities.recipe.RecipeItems;
 import com.sack.rpgroll.utilities.recipe.UtilRecipe;
 import com.sack.rpgroll.utilities.recipe.UtilRecipe.Part;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -58,6 +61,7 @@ public final class MachineType implements WorkMachine {
     private final Supplier<RandomGenerator> random;
     private final boolean wet; // si tiene algún depósito que se vea
     private final boolean strict;
+    private final Body body;
 
     /** Con el aspecto de la 4A: el arte con su id. */
     public MachineType(MachineSpec spec, EnergyConfig energy, Supplier<MachineRecipes> recipes, Supplier<RecipeItems> items,
@@ -88,6 +92,14 @@ public final class MachineType implements WorkMachine {
     public MachineType(MachineSpec spec, EnergyConfig energy, Supplier<MachineRecipes> recipes, Supplier<RecipeItems> items,
                        Consumer<DeviceView> push, Supplier<BlockLook> look, Supplier<FluidsConfig> fluids,
                        Supplier<RandomGenerator> random, boolean strict) {
+        this(spec, energy, recipes, items, push, look, fluids, random, strict, null);
+    }
+
+    /** @param body su forma si es de varios bloques, o null */
+    public MachineType(MachineSpec spec, EnergyConfig energy, Supplier<MachineRecipes> recipes, Supplier<RecipeItems> items,
+                       Consumer<DeviceView> push, Supplier<BlockLook> look, Supplier<FluidsConfig> fluids,
+                       Supplier<RandomGenerator> random, boolean strict, Body body) {
+        this.body = body;
         this.strict = strict;
         EnergyConfig.Tier t = energy.tier(spec.tier());
         this.spec = spec;
@@ -103,6 +115,12 @@ public final class MachineType implements WorkMachine {
 
     public MachineSpec spec() { return spec; }
 
+    /** Operaciones a la vez sin mejoras. */
+    private int batch() { return body == null ? 1 : body.batch(); }
+
+    /** Su forma si es de varios bloques; null si es de uno. */
+    public Body body() { return body; }
+
     /** La operación en marcha, o null. */
     public static MachineJob job(DeviceView d) { return MachineJob.decode(d.data(JOB)); }
 
@@ -110,6 +128,8 @@ public final class MachineType implements WorkMachine {
     @Override public int tier() { return spec.tier(); }
     @Override public int inputSlots() { return spec.inputSlots(); }
     @Override public int outputSlots() { return spec.outputSlots(); }
+    /** De varios bloques, como sus piezas: con una rejilla se vería a través del modelo grande. */
+    @Override public Material carrier() { return body == null ? WorkMachine.super.carrier() : Material.BARRIER; }
     @Override public int tickInterval() { return 10; }
     @Override public boolean essential() { return false; }
     @Override public EnergySpec energy() { return energy; }
@@ -150,9 +170,16 @@ public final class MachineType implements WorkMachine {
 
     @Override
     public void tick(DeviceView d, long elapsed) {
+        Device self = (Device) d; // la base crea todos los dispositivos
+        if (!self.usable()) { // le falta algo: no gasta, no avanza y no pasa nada a sus vecinas
+            DeviceState stopped = self.standing == Device.Standing.INCOMPLETE ? DeviceState.INCOMPLETE : DeviceState.OFF;
+            if (d.state() != stopped) d.setState(stopped);
+            return;
+        }
         if (wet) Buckets.transfer(d, BUCKET_IN, BUCKET_OUT, fluids.get(), items.get());
         String before = d.data(JOB);
         MachineJob job = job(d);
+        if (job != null && job.operations() > batch() * Upgrades.MAX_OPERATIONS) job = null; // no pudo empezarla ella
         long stored = EnergySpec.stored(d);
         long left = elapsed;
         boolean worked = false;
@@ -226,7 +253,7 @@ public final class MachineType implements WorkMachine {
     }
 
     private Start attempt(DeviceView d, UtilRecipe r, Upgrades up, Map<String, Integer> have) {
-        int wanted = affordable(d, r, up.operations(), have);
+        int wanted = affordable(d, r, up.operations() * batch(), have);
         if (wanted == 0) return new Start(null, DeviceState.NO_INPUT);
         int operations = fitting(d, r, wanted);
         if (operations == 0) return new Start(null, DeviceState.OUTPUT_FULL);
@@ -334,9 +361,14 @@ public final class MachineType implements WorkMachine {
     /** Cuántas caben en la salida, como mucho {@code max}; 0 también si la salida no se puede crear. */
     private int fitting(DeviceView d, UtilRecipe r, int max) {
         if (!fits(d, r, 1)) return 0; // lo primero: una máquina llena pasa por aquí en cada tick
-        int n = max;
-        while (n > 1 && !fits(d, r, n)) n--;
-        return n;
+        if (max == 1 || fits(d, r, max)) return max;
+        int yes = 1;
+        int no = max;
+        while (no - yes > 1) { // por mitades: una grande hace hasta 256 a la vez
+            int n = (yes + no) / 2;
+            if (fits(d, r, n)) yes = n; else no = n;
+        }
+        return yes;
     }
 
     /** Con todas las extras: si no cabe lo más que puede salir, no empieza, y así al acabar nunca se pierde nada. */

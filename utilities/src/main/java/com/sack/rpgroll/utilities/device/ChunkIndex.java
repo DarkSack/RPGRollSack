@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Set;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -43,6 +44,15 @@ public final class ChunkIndex {
     public List<BlockPos> outside(Device d, int face) {
         Claim c = claims.get(d.id);
         return c == null ? List.of(d.pos.neighbours().get(face)) : c.outside().get(face);
+    }
+
+    /** Dónde está: su posición y, montada, las de sus piezas. */
+    public Set<BlockPos> body(Device d) {
+        Claim c = claims.get(d.id);
+        if (c == null) return Set.of(d.pos);
+        Set<BlockPos> out = new HashSet<>(c.pieces());
+        out.add(d.pos);
+        return out;
     }
 
     /** Los dispositivos que tocan esa cara, uno por conjunto y sin ella misma. */

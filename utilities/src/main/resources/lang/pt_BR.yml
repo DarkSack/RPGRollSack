@@ -14,6 +14,7 @@ place:
 device:
   debug_buffer:
     name: "Buffer de diagnóstico"
+  sneak_to_break: "&eAgache-se e bata para quebrar a máquina inteira."
   access-denied: "&cVocê não tem acesso a este dispositivo."
   menu-unavailable: "&eO menu do dispositivo ainda não está disponível."
 prompt:

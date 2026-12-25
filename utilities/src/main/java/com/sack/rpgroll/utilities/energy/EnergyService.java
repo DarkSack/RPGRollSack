@@ -41,6 +41,8 @@ public final class EnergyService {
 
     private final EnergyGraph graph = new EnergyGraph(this::linked);
     private final Map<BlockPos, Device> devices = new HashMap<>();
+    /** Las demás posiciones de una máquina montada; sus cables pueden tocarla por cualquiera. */
+    private final Map<Device, Set<BlockPos>> extents = new HashMap<>();
     /**
      * El acceso de cada pieza cuando entró en el grafo: las aristas se calculan con él y no con el vivo, así el grafo
      * no cambia a medias si alguien lo cambia; {@link #cycle} ve la diferencia y rehace sus aristas.
@@ -92,23 +94,47 @@ public final class EnergyService {
         this.changes = listener;
     }
 
-    /** El dispositivo entró en juego (colocado, reclamado o cargado con su chunk). Sin energía, nada. */
+    /**
+     * Dónde está además de en su posición; vacío, solo ahí. Vale también con el dispositivo fuera del grafo (en pausa):
+     * lo recuerda hasta que se cambie. Si está dentro, sale y vuelve a entrar.
+     */
+    public void extent(Device d, Set<BlockPos> pieces) {
+        boolean in = devices.get(d.pos) == d;
+        if (in) onDeactivate(d);
+        if (pieces.isEmpty()) extents.remove(d); else extents.put(d, Set.copyOf(pieces));
+        if (in) onActivate(d);
+    }
+
+    private List<BlockPos> positions(Device d) {
+        List<BlockPos> out = new ArrayList<>();
+        out.add(d.pos);
+        out.addAll(extents.getOrDefault(d, Set.of()));
+        return out;
+    }
+
+    /** El dispositivo entró en juego (colocado, reclamado o cargado con su chunk). Sin energía o incompleto, nada. */
     public void onActivate(Device d) {
         EnergySpec spec = d.type.energy();
-        if (spec == null || devices.get(d.pos) == d) return;
-        devices.put(d.pos, d);
-        accessSeen.put(d.pos, d.access);
-        graph.add(d.pos, d.type.energyRole(d), spec.maxIn());
-        changes.accept(d.pos);
+        if (spec == null || !d.usable() || devices.get(d.pos) == d) return;
+        List<BlockPos> at = positions(d);
+        for (BlockPos p : at) {
+            devices.put(p, d);
+            accessSeen.put(p, d.access);
+            graph.add(p, d.type.energyRole(d), spec.maxIn());
+        }
+        at.forEach(changes);
     }
 
     /** El dispositivo salió del juego (chunk descargado, rotura, {@code remove} o {@code evict}). */
     public void onDeactivate(Device d) {
         if (devices.get(d.pos) != d) return;
-        graph.remove(d.pos); // antes de olvidarlo: las aristas se calculan con lo que hay aquí
-        devices.remove(d.pos);
-        accessSeen.remove(d.pos);
-        changes.accept(d.pos);
+        List<BlockPos> at = positions(d);
+        for (BlockPos p : at) {
+            graph.remove(p); // antes de olvidarlo: las aristas se calculan con lo que hay aquí
+            devices.remove(p);
+            accessSeen.remove(p);
+        }
+        at.forEach(changes);
     }
 
     /**
@@ -139,7 +165,7 @@ public final class EnergyService {
                 for (BlockPos at : set) {
                     Device d = devices.get(at);
                     if (d != null) {
-                        found.put(at, new NodeInfo(at, d.type.id(),
+                        found.put(d.pos, new NodeInfo(d.pos, d.type.id(),
                                 Math.min(EnergySpec.stored(d), d.type.energy().capacity())));
                     }
                 }
@@ -180,9 +206,11 @@ public final class EnergyService {
     }
 
     private boolean nextToAnotherOwner(Device d) {
-        for (BlockPos q : d.pos.neighbours()) {
-            Device n = devices.get(q);
-            if (n != null && !n.owner.equals(d.owner)) return true;
+        for (BlockPos p : positions(d)) {
+            for (BlockPos q : p.neighbours()) {
+                Device n = devices.get(q);
+                if (n != null && !n.owner.equals(d.owner)) return true;
+            }
         }
         return false;
     }
@@ -198,9 +226,8 @@ public final class EnergyService {
     private List<EnergyDistributor.Node> nodes(Set<BlockPos> at, Map<Device, EnergyDistributor.Node> built,
             long elapsed) {
         List<EnergyDistributor.Node> out = new ArrayList<>(at.size());
-        for (BlockPos p : at) {
-            Device d = devices.get(p);
-            if (d == null || d.busy) continue;
+        for (Device d : at(at)) {
+            if (d.busy) continue;
             out.add(built.computeIfAbsent(d, k -> {
                 EnergySpec spec = k.type.energy();
                 // stored no recorta: una fila vieja puede traer más de lo que cabe
@@ -210,14 +237,22 @@ public final class EnergyService {
         return out;
     }
 
+    /** Los dispositivos de esas posiciones, una vez cada uno: uno grande puede tocar la red por varias. */
+    private Set<Device> at(Set<BlockPos> positions) {
+        Set<Device> out = new java.util.LinkedHashSet<>();
+        for (BlockPos p : positions) {
+            Device d = devices.get(p);
+            if (d != null) out.add(d);
+        }
+        return out;
+    }
+
     private NetworkInfo info(EnergyGraph.Network n) {
         int count = 0;
         long stored = 0;
         long capacity = 0;
         for (Set<BlockPos> set : List.of(n.producers(), n.consumers(), n.storages())) {
-            for (BlockPos p : set) {
-                Device d = devices.get(p);
-                if (d == null) continue;
+            for (Device d : at(set)) {
                 long cap = d.type.energy().capacity();
                 count++;
                 stored = SafeMath.add(stored, Math.min(EnergySpec.stored(d), cap));

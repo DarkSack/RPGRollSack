@@ -270,7 +270,7 @@ public final class DeviceService {
         Device d = new Device(id, type, pos, p.getUniqueId(), "TRUSTED", DeviceState.PENDING,
                 new HashMap<>(), new DeviceInventory(type.inventorySize(), stacks));
         if (Front.has(type)) {
-            Front.set(d, Front.of(p.getYaw(), p.getPitch()));
+            Front.set(d, Front.looking(type, p.getYaw(), p.getPitch()));
         }
         // Con boundId el UUID puede ser el de un dispositivo vivo (una copia): ni índice ni display hasta confirmar.
         if (boundId == null) {

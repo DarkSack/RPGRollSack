@@ -211,4 +211,45 @@ class ItemPusherTest {
         assertEquals(2, fed());
         assertEquals(3, small.inventory.get(9).getAmount());
     }
+
+    // ---- máquinas de varios bloques (4E) ----
+
+    private static BlockPos p(int x, int z) {
+        return new BlockPos("w", x, 64, z);
+    }
+
+    /** {@code who} ocupa también {@code pieces}; por el este y el oeste la tocan esas posiciones. */
+    private void whole(Device who, java.util.Set<BlockPos> pieces, List<BlockPos> east, List<BlockPos> west) {
+        who.standing = Device.Standing.WHOLE;
+        index.claim(who, pieces, List.of(List.of(), List.of(), east, west, List.of(), List.of()));
+    }
+
+    @Test void aSmallOneFeedsTheBigOneThroughAnyPiece() {
+        furnace.standing = Device.Standing.WAITING;
+        index.remove(furnace.id);
+        Device big = device(machine("furnace"), 5, owner);
+        whole(big, java.util.Set.of(p(1, 0), p(1, 1)), List.of(), List.of(p(0, 0), p(0, 1)));
+        made(DUST, 2);
+        pusher.push(crusher);
+        assertEquals(2, big.inventory.get(MachineType.INPUT).getAmount());
+        for (Device.Standing s : List.of(Device.Standing.INCOMPLETE, Device.Standing.WAITING)) {
+            assertTrue(crusher.inventory.insertAll(List.of(stacks.of(DUST, 2)), MachineType.OUTPUT, MachineType.UPGRADE, false));
+            big.standing = s;
+            pusher.push(crusher);
+            assertEquals(2, big.inventory.get(MachineType.INPUT).getAmount(), s.name());
+            crusher.inventory.extract(MachineType.OUTPUT, 64, false);
+        }
+    }
+
+    @Test void theBigOneFeedsEachNeighbourOfThatSideOnce() {
+        Device far = device(machine("furnace"), 2, owner);
+        whole(crusher, java.util.Set.of(p(0, 1)), List.of(p(1, 0), p(1, 1), p(2, 0)), List.of());
+        index.claim(furnace, java.util.Set.of(p(1, 1)), java.util.Collections.nCopies(6, List.of()));
+        assertTrue(crusher.inventory.insertAll(List.of(stacks.of(DUST, 64), stacks.of(DUST, 6)), MachineType.OUTPUT, MachineType.UPGRADE, false));
+        Faces.cycle(crusher, EAST);
+        pusher.push(crusher);
+        assertEquals(64, fed());
+        assertEquals(6, far.inventory.get(MachineType.INPUT).getAmount());
+        assertEquals(List.of(List.of(crusher, furnace), List.of(crusher, far)), moved);
+    }
 }

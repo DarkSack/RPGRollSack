@@ -83,4 +83,16 @@ class FacesMenuTest extends MachineMenuFixture {
         verify(player).closeInventory();
         verify(lang).send(player, "menu.device.gone");
     }
+
+    /** Montada, cada lado enseña el primer dispositivo que lo toca y se llega al menú desde cualquier pieza. */
+    @Test void aBigMachineShowsTheNeighboursOfItsSides() {
+        machine("furnace", 1, 9, player.getUniqueId());
+        com.sack.rpgroll.utilities.device.BlockPos far = new com.sack.rpgroll.utilities.device.BlockPos("w", device.pos.x() + 9, 64, device.pos.z());
+        java.util.List<java.util.List<com.sack.rpgroll.utilities.device.BlockPos>> sides = new java.util.ArrayList<>(java.util.Collections.nCopies(6, List.of()));
+        sides.set(0, List.of(device.pos.neighbours().get(0), index.all().stream().filter(d -> d != device).findFirst().orElseThrow().pos));
+        index.claim(device, java.util.Set.of(far), sides);
+        facesMenu();
+        assertEquals("PAPER#furnace", stacks.kind(top[10]));
+        assertEquals(List.of("menu.faces.nobody", "menu.faces.hint"), lores.get(top[12]));
+    }
 }

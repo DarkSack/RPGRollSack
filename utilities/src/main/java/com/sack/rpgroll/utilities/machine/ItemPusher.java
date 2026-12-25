@@ -2,12 +2,10 @@ package com.sack.rpgroll.utilities.machine;
 
 import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.api.DeviceView;
-import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.ChunkIndex;
 import com.sack.rpgroll.utilities.device.Device;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 
@@ -47,19 +45,18 @@ public final class ItemPusher {
     /** Lo que diga {@code rule}, como mucho {@code max} ítems, y los fluidos. Devuelve cuántos ítems pasaron. */
     public int push(DeviceView view, Rule rule, int max) {
         Device d = (Device) view; // la base crea todos los dispositivos
-        List<BlockPos> around = null;
         int moved = 0;
         for (int face = 0; face < 6; face++) {
             if (Faces.mode(d, face) != Faces.Mode.OUT) continue;
-            if (around == null) around = d.pos.neighbours();
-            Device to = index.at(around.get(face)).orElse(null);
-            if (to == null || !admits(to, Faces.opposite(face)) || !mutual.test(d, to)) continue;
-            int items = move(d, to, face, rule, max - moved);
-            if (items > 0 | fluids.test(d, to)) {
-                d.markDirty();
-                to.markDirty();
-                this.moved.accept(d, to);
-                moved += items;
+            for (Device to : index.around(d, face)) {
+                if (!admits(to, Faces.opposite(face)) || !mutual.test(d, to)) continue;
+                int items = move(d, to, face, rule, max - moved);
+                if (items > 0 | fluids.test(d, to)) {
+                    d.markDirty();
+                    to.markDirty();
+                    this.moved.accept(d, to);
+                    moved += items;
+                }
             }
         }
         return moved;
@@ -67,7 +64,7 @@ public final class ItemPusher {
 
     /** PENDING no: si la colocación falla, lo que lleve dentro se pierde. */
     private static boolean admits(Device to, int face) {
-        return !to.busy && to.state != DeviceState.PENDING
+        return !to.busy && to.usable() && to.state != DeviceState.PENDING
                 && (!Faces.has(to.type) || Faces.mode(to, face) == Faces.Mode.IN);
     }
 

@@ -4,6 +4,7 @@ import com.sack.rpgroll.common.block.Protection;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.event.DevicePlaceEvent;
+import com.sack.rpgroll.utilities.multiblock.Body;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
 import org.bukkit.GameMode;
@@ -143,7 +144,7 @@ public final class DeviceListener implements Listener {
         if (e.getAction() != Action.RIGHT_CLICK_BLOCK) {
             return;
         }
-        Optional<Device> d = index.at(BlockPos.of(e.getClickedBlock()));
+        Optional<Device> d = index.whole(BlockPos.of(e.getClickedBlock())); // de una pieza montada, su controlador
         if (d.isEmpty()) {
             return;
         }
@@ -186,6 +187,10 @@ public final class DeviceListener implements Listener {
         e.setCancelled(true);
         if (!allowed(p, d.get(), false, "rpgutilities.machine.break")) {
             lang.send(p, "device.access-denied");
+            return;
+        }
+        if (Body.of(d.get().type) != null && !p.isSneaking()) { // de un golpe sin querer se desmontaría entera
+            lang.send(p, "device.sneak_to_break");
             return;
         }
         if (canBreak.test(p, b)) { // si no, el plugin de protección ya avisó
