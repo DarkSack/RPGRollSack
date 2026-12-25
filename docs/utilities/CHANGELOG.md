@@ -12,8 +12,7 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 - Si una entrada que cambiaste también cambió de serie, se queda la tuya y el log enseña la nueva.
 - Antes de cambiar un archivo se guarda el tuyo en `backups/archivos-<fecha>/`. Uno con un error de YAML no se toca, y el log lo dice.
 - Una carpeta nueva, `.stock/`, guarda lo que se entregó. No la edites: sirve para saber qué cambiaste tú.
-- Nota de actualización: la primera vez no se sabe qué cambiaste, así que solo se añade lo que falte; puede volver algo que borraste. Desde
-  ahí ya no hace falta renovar archivos a mano, como decían las notas de abajo.
+- Nota de actualización: la primera vez no se sabe qué cambiaste, así que solo se añade lo que falte; puede volver algo que borraste.
 
 ### Fase 4E (sin publicar): cuatro máquinas de varios bloques
 
@@ -66,11 +65,8 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
   elige: clic izquierdo, la siguiente; clic derecho, la anterior (antes solo iba hacia delante).
 - `recycle:` en el archivo de una máquina: devuelve parte de lo que cuesta cada pieza de su lista.
 - El polvo de carbón y el grafito son más claros: sobre las casillas oscuras de los menús dibujados casi no se veían.
-- Nota de actualización: nada colocado cambia y los nueve archivos nuevos se copian solos. Los archivos ya instalados no se
-  tocan: para tener las recetas T4 hay que renovar `recipes.yml`, y para el resto de la cadena `compactor.yml` y
-  `furnace_electric.yml` de Machines y `energy_cable_t4.yml`, `energy_cable_t5.yml` y `accumulator_quantum.yml` de la base
-  (bórralos y reinicia; se pierden los cambios propios). Los que están en `blocks/` vuelven solo si además se quita su línea
-  de `blocks/.copied`.
+- Nota de actualización: nada colocado cambia y los nueve archivos nuevos se copian solos. Las recetas nuevas llegan solas
+  a los archivos ya instalados.
 
 ### Fase 4C-1 (sin publicar): niveles T4 y T5
 
@@ -83,10 +79,8 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 - 14 materiales nuevos de T3 a T5 (silicio, grafito, polvos enriquecidos, material de alta densidad, procesador cuántico,
   material trascendental…), con nombre en español, inglés y portugués y arte propio. Sus recetas llegaron en la 4C-2.
 - Permisos nuevos `rpgutilities.tier.4` y `rpgutilities.tier.5` (por defecto, todos).
-- Nota de actualización: nada colocado cambia. Los cinco archivos nuevos se copian solos a `blocks/`. `materials.yml` y
-  `recipes.yml` solo se copian si faltan: un servidor que ya los tenía no ve los materiales nuevos ni `energy.4` hasta
-  que los renueve a mano (bórralos y reinicia; se pierden los cambios propios). `energy.yml` no hace falta tocarlo: sin
-  `tiers.4` y `tiers.5` usa los valores de serie.
+- Nota de actualización: nada colocado cambia. Los cinco archivos nuevos se copian solos a `blocks/`, y los materiales y
+  niveles nuevos llegan solos a los archivos ya instalados.
 
 ### Arreglos (sin publicar)
 
@@ -158,10 +152,8 @@ plugins está a la venta. Resultados en `QA.md`, «Fase 4B-2».
 
 - La base de datos pasa sola a la versión 2 del núcleo (tabla `u_device_fluid`), con una copia previa en `backups/`
   (solo SQLite). Un jar anterior no abre la base ya migrada: para volver atrás hay que restaurar esa copia.
-- Los archivos nuevos (`fluids.yml`, `blocks/` de la base y los ocho de Machines) se copian solos. Los `recipes.yml`,
-  `energy.yml` y `config.yml` que ya existan no se tocan. A `energy.yml` y a `max-yield-per-raw` les vale el valor de serie. La
-  receta del generador de combustión hay que añadirla a mano en `recipes.yml` de RPGRoll-Utilities, en `recipes:`:
-  `gen_combustion: {tier: 2, ingredients: {casing_industrial: 1, motor: 1, piston_industrial: 2, BUCKET: 1, circuit_advanced: 1}}`.
+- Los archivos nuevos (`fluids.yml`, `blocks/` de la base y los ocho de Machines) se copian solos. Lo nuevo de
+  `recipes.yml` y `energy.yml` llega solo a los ya instalados. `config.yml` no se toca: a `max-yield-per-raw` le vale el valor de serie.
 - El paquete de recursos cambia: hay que volver a publicarlo (`/srp publish`).
 
 ### Fase 4B-1 (sin publicar): bloques en YAML
@@ -209,9 +201,7 @@ tienda; la venta llega cuando estén las 41 máquinas. Resultados en `QA.md`, «
 - El visor básico y RPGRoll-Recipes enseñan las recetas de las máquinas con su tiempo y su energía.
 - API: `registerMachine`, `registerRecipes` y `registerTexts`, para que una expansión añada máquinas sin tocar la base.
 - Arreglado: el idioma de `config.yml` se aplica desde el arranque, sin esperar a un `/rpgu reload`.
-- Nota de actualización: sin migraciones. Un `materials.yml` que ya exista no se modifica, así que le faltan las tres
-  mejoras: añade a mano `upgrade_speed: 2`, `upgrade_efficiency: 2` y `upgrade_parallel: 3`, o borra el archivo si no lo
-  habías tocado. Si quitas el plugin de las máquinas, las colocadas se quedan quietas con su contenido en la base y vuelven
+- Nota de actualización: sin migraciones. Si quitas el plugin de las máquinas, las colocadas se quedan quietas con su contenido en la base y vuelven
   al ponerlo otra vez. Mientras no esté, su bloque es una rejilla de cobre normal: si alguien la pica, la máquina queda
   rota y un administrador la recupera con `/rpgu machine recover <id>`.
 
