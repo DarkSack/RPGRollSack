@@ -264,4 +264,65 @@ class FluidRecipesTest {
         assertTrue(m.byId("press/obsidian").isPresent());
         assertEquals(Set.of(), m.fluids("dry"));
     }
+
+    // ---- from: las recetas de otras máquinas (4E) ----
+
+    private static final String FROM = """
+            machines:
+              press:
+                ticks: 40
+                energy: 7
+                from: [still, dry]
+                recipes:
+                  gold: {ingredients: {RAW_GOLD: 1}, fluid_inputs: {water: 5}, output: b}
+              still:
+                ticks: 100
+                energy: 2000
+                import: smelting
+                recipes:
+                  gold: {ingredients: {RAW_GOLD: 1}, fluid_inputs: {water: 5}, output: dust_gold, amount: 2, extra: [{item: a, amount: 1, chance: 0.5}]}
+                  distill: {fluid_inputs: {water: 1000}, fluid_outputs: {distilled_water: 1000}}
+                  big: {fluid_inputs: {water: 8000}, output: a}
+              dry:
+                ticks: 10
+                energy: 3
+                recipes: {iron: {ingredients: {IRON_INGOT: 1}, output: a}}
+            """;
+
+    private static RecipesConfig inherit(String text) {
+        try {
+            YamlConfiguration y = new YamlConfiguration();
+            y.load(new StringReader(text));
+            UtilRecipe smelt = new UtilRecipe("smelt/sand", "smelting", 1, 0, List.of(new Part("SAND", 1)), new Part("GLASS", 1), 0, 0);
+            return RecipesConfig.load(List.of(new Source("m.yml", y)), IDS::contains, IDS::contains, Set.of(), t -> 100_000L, m -> true,
+                    id -> Optional.ofNullable(MACHINES.get(id)), Map.of("smelting", List.of(smelt)), List.of(), FLUIDS::contains);
+        } catch (Exception e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    @Test void aMachineInheritsTheRecipesOfOthers() {
+        RecipesConfig c = inherit(FROM);
+        assertEquals(List.of(), c.problems());
+        List<UtilRecipe> mine = c.recipes().stream().filter(r -> r.station().equals("press")).toList();
+        // La suya primero; destilar no cabe (no tiene depósito de salida). «big» sí: 8000 es lo que cabe
+        assertEquals(List.of("press/gold", "press/still_gold", "press/big", "press/iron"), mine.stream().map(UtilRecipe::id).toList());
+        UtilRecipe gold = mine.get(1);
+        assertEquals(new Part("dust_gold", 2), gold.output());
+        assertEquals(2000, gold.energy());
+        assertEquals(100, gold.ticks());
+        assertEquals(Map.of("water", 5L), gold.fluidInputs());
+        assertEquals(1, gold.extras().size());
+        assertEquals(3, mine.get(3).energy());
+        assertEquals(List.of("press/smelt_sand", "still/smelt_sand"), c.imported().stream().map(UtilRecipe::id).sorted().toList());
+        MachineRecipes all = new MachineRecipes(c.recipes());
+        assertEquals(mine.subList(0, 2), all.variants(gold)); // con lo mismo dentro, el reloj elige
+    }
+
+    @Test void inheritingSkipsWhatItCannotFindAndNeverChains() {
+        RecipesConfig c = inherit(FROM.replace("[still, dry]", "[nada, press, dry]").replace("  dry:\n", "  dry:\n    from: [still]\n"));
+        assertEquals(List.of(new Problem("m.yml", "press", "from"), new Problem("m.yml", "press", "from")), c.problems());
+        assertEquals(List.of("press/gold", "press/iron"), c.recipes().stream().filter(r -> r.station().equals("press")).map(UtilRecipe::id).toList());
+        assertTrue(c.recipes().stream().anyMatch(r -> r.id().equals("dry/iron")));
+    }
 }

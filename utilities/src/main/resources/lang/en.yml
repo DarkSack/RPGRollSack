@@ -281,6 +281,7 @@ rpgu:
       extra: "{file}: '{recipe}' has invalid extra outputs (amount 1 to 64 and a chance above 0 and up to 1, and they must fit in the outputs); skipped."
       yield: "{file}: '{recipe}' gives more per raw ore than max-yield-per-raw (a whole number from 1 up) allows; skipped."
       recycle: "{file}: '{recipe}' cannot be recycled: the piece must be from Utilities, have a table recipe and give something back (up to 6 things), and recycle takes an items list, return-percent from 0 to 75 and scrap from 0 to 64; skipped."
+      from: "{file}: '{recipe}' inherits (from) from a machine that is not registered or from itself; that one is skipped."
       yaml: "{file}: the file could not be read or its 'recipes' or 'machines' section is missing (it must be a map; {} when there are no recipes)."
     block:
       yaml: "{file}: the file could not be read as YAML; block '{id}' is skipped."
@@ -320,6 +321,11 @@ rpgu:
       collects: "{file}: '{id}' needs collects: items or experience; skipped."
       max-animals: "{file}: '{id}' needs a whole max-animals from 1 to 256; skipped."
       pick: "{file}: '{id}' has a pick that is not strict (it is only for type: machine); skipped."
+      operations: "{file}: '{id}' has no whole operations number from 1 to 64; skipped."
+      pattern: "{file}: '{id}' has an invalid pattern: equal layers and rows, 7 × 7 × 7 at most, a single C at the bottom and in the front row, and every letter in pieces; skipped."
+      pieces: "{file}: '{id}' needs pieces: one letter (not C or a space) with the id of its piece; skipped."
+      hide-pieces: "{file}: '{id}' has a hide-pieces that is not true or false; skipped."
+      from: "{file}: '{id}' has a from that is not a list of machine ids; skipped."
       disable-with: "{file}: '{id}' has a disable-with that is not a list of plugins (it cannot be used on a table); skipped."
   blocks:
     restart_pending: "{ids}: these blocks/ changes apply after a server restart."

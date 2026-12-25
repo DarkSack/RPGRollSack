@@ -115,6 +115,7 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
         sources.forEach(l::tables); // antes que las máquinas: así una de mesa nunca se omite por una de máquina
         sources.forEach(l::machines);
         l.pendingImports.forEach(Runnable::run); // después de todas las propias, que mandan
+        l.inherit(); // y luego las de otras máquinas, ya con sus importadas
         l.recycle(); // al final: mira todas las recetas que hacen cada pieza
         return new RecipesConfig(List.copyOf(l.accepted), List.copyOf(l.imported), List.copyOf(l.problems));
     }
@@ -142,6 +143,7 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
         private final List<UtilRecipe> imported = new ArrayList<>();
         private final List<Runnable> pendingImports = new ArrayList<>();
         private final List<Recycler> recyclers = new ArrayList<>();
+        private final List<Heir> heirs = new ArrayList<>();
         private final Set<String> ids = new HashSet<>();
         private final Map<String, List<String>> deps = new HashMap<>(); // salida -> ingredientes de Utilities, solo mesas
         private final Map<String, Set<Set<String>>> machineKeys = new HashMap<>(); // ingredientes ya usados en cada máquina
@@ -269,6 +271,7 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
                 if (from != null) {
                     pendingImports.add(() -> importAll(s.file(), id, m, y, imports.get((String) from)));
                 }
+                if (y.contains("from")) heirs.add(new Heir(s.file(), id, m, y.getStringList("from")));
                 if (y.contains("recycle")) recyclers.add(new Recycler(s.file(), id, m, y));
             }
         }
@@ -336,6 +339,49 @@ public record RecipesConfig(List<UtilRecipe> recipes, List<UtilRecipe> imported,
                         r.output(), energy * steps, ticks * steps, r.fluidInputs(), Map.of(), Map.of(), List.of());
                 if (inputs.size() <= m.inputSlots() && !own.contains(keys(copy)) && ids.add(copy.id())) imported.add(copy);
             }
+        }
+
+        // ---- heredadas ----
+
+        /** Una máquina con {@code from}: hace también las recetas de esas otras, a su mismo coste. */
+        private record Heir(String file, String id, Machine machine, List<String> from) {}
+
+        /** De una sola vuelta: lo que la otra hereda no se copia. Lo que no cabe en esta máquina se salta, como al importar. */
+        private void inherit() {
+            List<UtilRecipe> shown = new ArrayList<>();
+            List<UtilRecipe> hidden = new ArrayList<>();
+            for (Heir h : heirs) {
+                Set<String> from = new java.util.LinkedHashSet<>();
+                for (String id : h.from()) {
+                    if (!id.equals(h.id()) && machine.apply(id).isPresent()) from.add(id);
+                    else problems.add(new Problem(h.file(), h.id(), "from"));
+                }
+                for (String id : from) {
+                    copy(h, id, accepted, shown);
+                    copy(h, id, imported, hidden);
+                }
+            }
+            accepted.addAll(shown);
+            imported.addAll(hidden);
+        }
+
+        private void copy(Heir h, String from, List<UtilRecipe> all, List<UtilRecipe> out) {
+            for (UtilRecipe r : all) {
+                if (!r.station().equals(from) || !fits(r, h.machine())) continue;
+                String name = r.id().substring(from.length() + 1);
+                String mine = h.id() + "/" + (ids.contains(h.id() + "/" + name) ? from + "_" : "") + name;
+                if (ids.add(mine)) out.add(new UtilRecipe(mine, h.id(), h.machine().tier(), 0, r.inputs(), r.output(), r.energy(),
+                        r.ticks(), r.fluidInputs(), r.fluidOutputs(), r.catalyst(), r.extras()));
+            }
+        }
+
+        private static boolean fits(UtilRecipe r, Machine m) {
+            Set<String> in = new HashSet<>(r.fluidInputs().keySet());
+            in.addAll(r.catalyst().keySet());
+            return r.inputs().size() <= m.inputSlots() && in.size() <= m.count(FluidRole.INPUT)
+                    && r.fluidOutputs().size() <= m.count(FluidRole.OUTPUT)
+                    && java.util.stream.Stream.of(r.fluidInputs(), r.catalyst()).flatMap(f -> f.values().stream()).allMatch(n -> n <= m.biggest(FluidRole.INPUT))
+                    && r.fluidOutputs().values().stream().allMatch(n -> n <= m.biggest(FluidRole.OUTPUT));
         }
 
         // ---- recicladora ----
