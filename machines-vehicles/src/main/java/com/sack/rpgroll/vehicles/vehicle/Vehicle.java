@@ -41,6 +41,8 @@ public final class Vehicle {
     public boolean awake = true;
     public double progress;
     public Block target;
+    /** Hasta ese tick no vuelve a intentarlo: la bodega estaba llena o la zona protegida. */
+    public int retryAt;
     /** El aviso que ve el piloto: la cola de una clave {@code status.}. */
     public String status = "idle";
     /** Prueba de carga: conduce y pica solo. */

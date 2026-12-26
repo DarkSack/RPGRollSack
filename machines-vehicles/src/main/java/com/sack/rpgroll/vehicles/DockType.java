@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 final class DockType implements DeviceType {
     static final String ID = "vehicle_dock";
     /** Del centro del muelle al del vehículo. */
-    private static final double REACH = 3.5;
+    private static final double REACH = 4;
 
     private final UtilitiesApi api;
     private final Supplier<VehicleService> service;

@@ -41,6 +41,7 @@ public final class Digger implements Listener {
         double power = v.stat(SlotType.FRONT, "hardness", 0), rate = v.stat(SlotType.FRONT, "rate", 0);
         int broken = 0;
         boolean first = true;
+        if (age < v.retryAt) return 0; // el aviso se queda a la vista
         while (true) {
             Block b = next(w, v);
             if (b == null) {
@@ -61,7 +62,7 @@ public final class Digger implements Listener {
                 stop(v);
                 return broken;
             }
-            v.status = "digging";
+            if (!v.status.equals("full") && !v.status.equals("protected")) v.status = "digging"; // esos duran hasta que rompa uno o suelte
             if (first) {
                 v.progress += DigMath.progress(hard, rate);
                 first = false;
@@ -75,11 +76,13 @@ public final class Digger implements Listener {
             crack(v, b, 0);
             if (!breakBlock(v, b, pilot, hard)) {
                 stop(v);
+                v.retryAt = age + 10;
                 return broken;
             }
             v.energy -= cost;
             v.progress -= 1;
             v.target = null;
+            v.status = "digging";
             broken++;
         }
     }
