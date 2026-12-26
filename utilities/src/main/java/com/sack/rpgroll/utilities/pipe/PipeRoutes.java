@@ -71,7 +71,7 @@ public final class PipeRoutes {
     private int send(Device from, List<Hangers.Start> through, ItemStack s, boolean balanced, BlockPos chest) {
         int left = s.getAmount();
         if (version != grid.version()) {
-            turns.clear();
+            turns.keySet().removeIf(id -> !grid.graph().exists(id)); // vaciarlos daría siempre al primero: los chunks entran y salen a cada rato
             version = grid.version();
         }
         for (Hangers.Start start : through) {

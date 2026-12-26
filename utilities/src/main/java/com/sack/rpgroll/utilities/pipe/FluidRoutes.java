@@ -79,7 +79,7 @@ public final class FluidRoutes {
         if (max <= 0 || Experience.FLUID.equals(fluid) != (carry == Carry.EXPERIENCE)) return 0;
         if (version != grid.version()) {
             waits.clear();
-            turns.clear();
+            turns.keySet().removeIf(id -> !grid.graph().exists(id)); // vaciarlos daría siempre al primero: los chunks entran y salen a cada rato
             version = grid.version();
         }
         Source source = new Source(from.id, face, fluid);

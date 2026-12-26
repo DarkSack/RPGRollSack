@@ -111,6 +111,19 @@ class PipeRoutesTest {
         assertTrue(from.dirty && to.stream().allMatch(d -> d.dirty));
     }
 
+    /** En un servidor entran y salen chunks con tuberías a cada rato: si eso reiniciara los turnos, el primero se quedaría con todo. */
+    @Test void aChangeElsewhereDoesNotRestartTheTurns() {
+        Device from = put(new Box(9), 0, 0, 0);
+        tubes(1, 3);
+        List<Device> to = List.of(put(new Box(9), 1, 0, 1), put(new Box(9), 2, 0, 1), put(new Box(9), 3, 0, 1));
+        for (int i = 0; i < 6; i++) {
+            assertEquals(4, routes.send(from, EAST, iron(4)));
+            Device far = put(PIPE, 50 + i, 0, 0);
+            grid.deactivate(far);
+        }
+        for (Device d : to) assertEquals(8, has(d));
+    }
+
     @Test void nothingGoesOutThroughAFaceWithoutAPipe() {
         Device from = put(new Box(9), 0, 0, 0);
         tubes(1, 1);

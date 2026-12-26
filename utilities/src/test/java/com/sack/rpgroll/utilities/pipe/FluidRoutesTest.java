@@ -56,6 +56,17 @@ class FluidRoutesTest extends FluidLine {
         for (Device d : three) assertEquals(250, in(d));
     }
 
+    @Test void aChangeElsewhereDoesNotRestartTheTurns() {
+        Device from = source(pump(), "water", 0);
+        row(FLUIDS, 3, 0);
+        List<Device> three = List.of(put(machine("water"), 1, -1), put(machine("water"), 2, -1), put(machine("water"), 3, -1));
+        for (int i = 0; i < 3; i++) {
+            push(from);
+            row(FLUIDS, 1, 50 + 2 * i);
+        }
+        for (Device d : three) assertEquals(250, in(d));
+    }
+
     @Test void onlyThroughAnOpenFaceAndIntoWhatIsReady() {
         Device from = source(pump(), "water", 0);
         row(FLUIDS, 1, 0);
