@@ -98,6 +98,11 @@ public final class BukkitChestWorld implements ChestWorld {
         return c instanceof Chest chest ? chest.getBlockInventory() : c.getInventory();
     }
 
+    /** Lo mismo; su chunk tiene que estar cargado. */
+    public static boolean mayUse(Player p, BlockPos at) {
+        return mayUse(p, block(at));
+    }
+
     @Override public boolean loaded(ChunkKey k) {
         World w = Bukkit.getWorld(k.world());
         return w != null && w.isChunkLoaded(k.cx(), k.cz());

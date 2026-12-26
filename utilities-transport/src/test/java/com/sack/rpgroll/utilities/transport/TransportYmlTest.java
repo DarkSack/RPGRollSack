@@ -35,7 +35,7 @@ class TransportYmlTest {
 
     static {
         BLOCKS.putAll(Map.of("network_bridge", "bridge 2 null", "signal_cable", "signal 2 null", "wireless_transmitter", "link 4 null",
-                "wireless_receiver", "link 4 null", "dimensional_connector", "link 5 null"));
+                "wireless_receiver", "link 4 null", "dimensional_connector", "link 5 null", "indexer", "indexer 4 null"));
     }
 
     private static YamlConfiguration yaml(Path p) {

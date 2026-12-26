@@ -82,6 +82,12 @@ import com.sack.rpgroll.utilities.pipe.PipeStats;
 import com.sack.rpgroll.utilities.pipe.PipeType;
 import com.sack.rpgroll.utilities.pipe.LinkType;
 import com.sack.rpgroll.utilities.pipe.Links;
+import com.sack.rpgroll.utilities.index.GameNames;
+import com.sack.rpgroll.utilities.index.Session;
+import com.sack.rpgroll.utilities.index.Stock;
+import com.sack.rpgroll.utilities.index.Withdraw;
+import com.sack.rpgroll.utilities.gui.IndexerMenu;
+import com.sack.rpgroll.utilities.gui.IndexerMenus;
 import com.sack.rpgroll.utilities.pipe.IndexerType;
 import com.sack.rpgroll.utilities.pipe.NetChests;
 import com.sack.rpgroll.utilities.pipe.Pipes;
@@ -229,8 +235,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private ChestStore chests;
     private EndWork ends;
     private boolean pipeFx;
+    /** Lo que leen por tick entre todos los menús de indexador abiertos. */
+    private static final long INDEXER_NANOS = 2_000_000;
     private int indexerMax;
     private NetChests netChests;
+    private GameNames gameNames;
     private DeviceGuardListener guard;
     private DeviceListener deviceListener;
     private DeviceService devices;
@@ -381,6 +390,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             }
         });
         var prompts = new ChatPromptManager(this, lang);
+        gameNames = new GameNames(getLogger()::warning);
+        gameNames.load(getDataFolder().toPath().resolve("names"), Bukkit.getMinecraftVersion(), getConfig().getBoolean("indexer.download-names", true));
         getServer().getPluginManager().registerEvents(prompts, this);
         // La única sección del núcleo en la fase 1: administrar dispositivos, solo para admins.
         registry.registerSection(this, new MenuSection("admin", 900,
@@ -442,6 +453,13 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         energy.onMoved(d -> devices.moved(d, d));
         PipeRoutes routes = routing[0] = new PipeRoutes(grids.get(Carry.ITEM), mutual, devices::moved, ends::target, Stacks.BUKKIT, crossings);
         netChests = new NetChests(grids.get(Carry.ITEM), chests, crossings, () -> indexerMax, front::now);
+        IndexerMenus indexerMenus = new IndexerMenus();
+        Withdraw withdraw = new Withdraw(netChests, chests, BukkitChestWorld::mayUse, Stacks.BUKKIT, this::itemKey, audit, devices::flushMoves);
+        IndexerMenu.Tools indexerTools = new IndexerMenu.Tools((p, d) -> new Session(p, d, new Stock(Stacks.BUKKIT, ItemStack::asOne,
+                s -> gameNames.text(s, p.locale()) + " " + itemKey(s)), netChests, chests, BukkitChestWorld::mayUse, Stacks.BUKKIT, System::nanoTime),
+                withdraw, Stacks.BUKKIT, prompts, indexerMenus);
+        scheduler.addSystemTask("indexer", 1, now -> indexerMenus.tick(now, INDEXER_NANOS));
+        scheduler.addSystemTask("indexer-players", 20, now -> withdraw.second());
         List<FluidRoutes> liquids = List.of(
                 new FluidRoutes(Carry.FLUID, grids.get(Carry.FLUID), mutual, devices::moved, front::now, valves, crossings),
                 new FluidRoutes(Carry.EXPERIENCE, grids.get(Carry.EXPERIENCE), mutual, devices::moved, front::now, valves, crossings));
@@ -509,13 +527,14 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             }
             (switch (d.type) {
             case TableType t -> new TableMenu(p, d, lang, index, trust, main, canUse, () -> recipeLoader.current(),
-                    recipeItems, Stacks.BUKKIT, prompts, "");
+                    recipeItems, Stacks.BUKKIT, prompts, s -> gameNames.text(s, p.locale()), "");
             case WorkMachine t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons, blueprint);
             case EndType t -> new EndMenu(p, d, lang, index, trust, main, canUse,
                     new EndMenu.Tools(ends, pipeStats, () -> recipeItems, Stacks.BUKKIT));
             case ValveType t -> new ValveMenu(p, d, lang, index, trust, main, canUse, fluidIcons, valves);
             case LinkType t when t.receives(d) -> new ReceiverMenu(p, d, lang, index, trust, main, canUse, crossingTools);
             case Crossing t -> new CrossingMenu(p, d, lang, index, trust, main, canUse, crossingTools);
+            case IndexerType t -> new IndexerMenu(p, d, lang, index, trust, main, canUse, indexerTools);
             case DetectorType t -> new DetectorMenu(p, d, lang, index, trust, main, canUse);
             case OneTankType t -> new FluidDeviceMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
             default -> new DeviceMenu(p, d, lang, index, trust, main, canUse, fluidIcons);
@@ -920,10 +939,17 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         return true;
     }
 
+    /** El id de un ítem de RPGRoll, o el material del juego. */
+    private String itemKey(ItemStack s) {
+        String key = recipeItems.keyOf(s);
+        return key == null ? s.getType().name() : key;
+    }
+
     /** Lo mismo desde {@code /rpgu recipes} y desde el menú: RPGRoll-Recipes si puede, y si no, el visor básico. */
     private void openRecipes(Player p, String text, ChatPromptManager prompts) {
         if (!openInRecipes(p, text)) {
-            new RecipeViewerMenu(p, lang, () -> recipeLoader.current(), recipeItems, this::stationIcon, fluidIcons::notes, prompts, text).open();
+            new RecipeViewerMenu(p, lang, () -> recipeLoader.current(), recipeItems, this::stationIcon, fluidIcons::notes, prompts,
+                    s -> gameNames.text(s, p.locale()), text).open();
         }
     }
 

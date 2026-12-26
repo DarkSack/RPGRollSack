@@ -1,0 +1,289 @@
+package com.sack.rpgroll.utilities.gui;
+
+import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.gui.ChatPromptManager;
+import com.sack.rpgroll.gui.InventoryGUI;
+import com.sack.rpgroll.gui.MenuSkin;
+import com.sack.rpgroll.gui.listener.GUIListener;
+import com.sack.rpgroll.gui.util.ItemBuilder;
+import com.sack.rpgroll.utilities.device.BlockPos;
+import com.sack.rpgroll.utilities.device.ChunkIndex;
+import com.sack.rpgroll.utilities.device.Device;
+import com.sack.rpgroll.utilities.device.Stacks;
+import com.sack.rpgroll.utilities.device.TrustRepository;
+import com.sack.rpgroll.utilities.index.Session;
+import com.sack.rpgroll.utilities.index.Stock;
+import com.sack.rpgroll.utilities.index.Stock.Line;
+import com.sack.rpgroll.utilities.index.Stock.Order;
+import com.sack.rpgroll.utilities.index.Withdraw;
+import com.sack.rpgroll.utilities.pipe.IndexerType;
+import com.sack.rpgroll.utilities.registry.UtilitiesItems;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.Executor;
+import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
+
+/** El menú del indexador: lo que hay entre todos los cofres de su red, y un clic lo saca. */
+public final class IndexerMenu extends InventoryGUI implements DeviceGui {
+    private static final int PAGE = 45;
+    private static final int PREV = 45;
+    private static final int CHESTS = 47;
+    private static final int SEARCH = 48;
+    private static final int ORDER = 50;
+    private static final int ACCESS = 51;
+    private static final int NEXT = 53;
+    /** Ticks entre dos vueltas de lectura, y entre dos dibujos mientras lee la primera. */
+    private static final int AGAIN = 20;
+    private static final int PARTIAL = 10;
+
+    /** Lo que necesita de su plugin. */
+    public record Tools(BiFunction<Player, Device, Session> sessions, Withdraw withdraw, Stacks stacks, ChatPromptManager prompts,
+                        IndexerMenus menus) {}
+
+    private final Device device;
+    private final LangManager lang;
+    private final ChunkIndex index;
+    private final TrustRepository trust;
+    private final Executor main;
+    private final BiPredicate<Player, Device> access;
+    private final Tools tools;
+    private final Session session;
+    private String query = "";
+    private Order order = Order.AMOUNT;
+    private int page;
+    /** Lo que enseña cada casilla, tal como se dibujó. */
+    private List<Line> shown = List.of();
+    private long next;
+    private long redraw;
+
+    /** @param device uno de tipo {@link IndexerType} */
+    public IndexerMenu(Player player, Device device, LangManager lang, ChunkIndex index, TrustRepository trust, Executor main,
+            BiPredicate<Player, Device> access, Tools tools) {
+        super(player, MenuSkin.get(MainMenu.MODULE).title("indexer", lang.component("menu.machine.title",
+                "type", UtilitiesItems.typeName(lang, device.type.id()))), 54);
+        this.device = device;
+        this.lang = lang;
+        this.index = index;
+        this.trust = trust;
+        this.main = main;
+        this.access = access;
+        this.tools = tools;
+        this.session = tools.sessions().apply(player, device);
+    }
+
+    @Override
+    public Device device() {
+        return device;
+    }
+
+    @Override
+    public void open() {
+        super.open();
+        tools.menus().opened(this);
+    }
+
+    void watching(boolean in) {
+        ((IndexerType) device.type).watch(device, in);
+    }
+
+    /** Lee otro poco; falso si ya no está delante del jugador. */
+    boolean tick(long now, long nanos) {
+        if (GUIListener.getActiveGUI(player) != this) {
+            return false;
+        }
+        if (now < next) {
+            return true;
+        }
+        if (session.step(nanos)) {
+            next = now + AGAIN;
+            if (!gone()) {
+                build();
+            }
+        } else if (!session.complete() && now >= redraw) {
+            redraw = now + PARTIAL;
+            build();
+        }
+        return true;
+    }
+
+    private boolean gone() {
+        String why = DeviceMenu.invalid(player, device, index, access);
+        if (why == null) {
+            return false;
+        }
+        lang.send(player, why);
+        close();
+        return true;
+    }
+
+    private boolean mine() {
+        return device.owner.equals(player.getUniqueId());
+    }
+
+    @Override
+    public void build() {
+        MenuSkin skin = MenuSkin.get(MainMenu.MODULE);
+        clear();
+        for (int i = PAGE; i < inventory.getSize(); i++) {
+            setItem(i, skin.filler(ItemBuilder.createFiller()));
+        }
+        List<Line> lines = session.stock().lines(query, order);
+        page = Math.clamp(page, 0, Math.max(0, (lines.size() - 1) / PAGE));
+        shown = lines.stream().skip((long) page * PAGE).limit(PAGE).toList();
+        for (int i = 0; i < shown.size(); i++) {
+            setItem(i, icon(shown.get(i)));
+        }
+        if (page > 0) {
+            setItem(PREV, new ItemBuilder(Material.ARROW).setName(lang.component("menu.table.prev")).build());
+        }
+        if ((page + 1) * PAGE < lines.size()) {
+            setItem(NEXT, new ItemBuilder(Material.ARROW).setName(lang.component("menu.table.next")).build());
+        }
+        setItem(CHESTS, chests());
+        List<Component> search = new ArrayList<>();
+        if (!query.isEmpty()) {
+            search.add(lang.component("menu.table.search_current", "query", Component.text(query)));
+        }
+        search.add(lang.component("menu.table.search_hint"));
+        setItem(SEARCH, new ItemBuilder(Material.SPYGLASS).setName(lang.component("menu.table.search")).setLore(search).build());
+        setItem(ORDER, new ItemBuilder(order == Order.AMOUNT ? Material.HOPPER : Material.NAME_TAG)
+                .setName(lang.component(order == Order.AMOUNT ? "menu.indexer.by_amount" : "menu.indexer.by_name"))
+                .setLore(List.of(lang.component("menu.filter.mode_hint"))).build());
+        if (AccessMenu.canChange(player, device)) {
+            setItem(ACCESS, AccessMenu.button(lang, device));
+        }
+    }
+
+    /** El objeto de verdad: el cliente pone su nombre en el idioma del jugador. */
+    private ItemStack icon(Line l) {
+        ItemStack icon = tools.stacks().withAmount(l.item(), (int) Math.min(l.total(), tools.stacks().maxStack(l.item())));
+        ItemMeta meta = icon.getItemMeta();
+        List<Component> lore = new ArrayList<>();
+        if (meta.hasLore() && meta.lore() != null) {
+            lore.addAll(meta.lore());
+        }
+        lore.add(lang.component("menu.indexer.total", "count", UtilitiesItems.number(l.total())));
+        lore.add(lang.component("menu.indexer.in", "count", l.chests()));
+        if (l.far() > 0) {
+            lore.add(lang.component("menu.indexer.far", "count", UtilitiesItems.number(l.far())));
+        }
+        lore.add(lang.component("menu.indexer.take_hint"));
+        lore.add(lang.component("menu.indexer.take_more"));
+        meta.lore(lore);
+        icon.setItemMeta(meta);
+        return icon;
+    }
+
+    private ItemStack chests() {
+        if (!session.complete()) {
+            return new ItemBuilder(Material.CHEST).setName(lang.component("menu.indexer.reading", "read", session.read(), "total", session.total()))
+                    .setLore(List.of()).build();
+        }
+        List<Component> lore = new ArrayList<>();
+        int left = session.left();
+        if (left > 0) {
+            lore.add(lang.component("menu.indexer.left", "count", left));
+        }
+        if (mine()) {
+            lore.add(lang.component("menu.indexer.chests_hint"));
+        }
+        return new ItemBuilder(Material.CHEST).setName(lang.component("menu.indexer.chests", "count", session.chests().size())).setLore(lore).build();
+    }
+
+    @Override
+    public void handleClick(InventoryClickEvent event) {
+        event.setCancelled(true);
+        if (gone()) {
+            return;
+        }
+        ClickType click = event.getClick();
+        int raw = event.getRawSlot();
+        if (raw >= 0 && raw < shown.size()) {
+            switch (click) {
+                case LEFT -> take(shown.get(raw).item(), tools.stacks().maxStack(shown.get(raw).item()));
+                case RIGHT -> take(shown.get(raw).item(), 1);
+                case SHIFT_LEFT, SHIFT_RIGHT -> take(shown.get(raw).item(), Integer.MAX_VALUE);
+                default -> { }
+            }
+            return;
+        }
+        if (click != ClickType.LEFT && click != ClickType.RIGHT) {
+            return;
+        }
+        switch (raw) {
+            case PREV -> page--; // build recorta la página si no existe
+            case NEXT -> page++;
+            case ORDER -> order = order == Order.AMOUNT ? Order.NAME : Order.AMOUNT;
+            case SEARCH -> {
+                if (click == ClickType.LEFT) {
+                    close();
+                    tools.prompts().promptKey(player, "menu.table.prompt", text -> { // en el hilo principal
+                        search(text.trim());
+                        reopen();
+                    });
+                    return;
+                }
+                search("");
+            }
+            case CHESTS -> {
+                if (mine()) {
+                    new IndexerChestsMenu(player, device, lang, session, this::reopen).open();
+                }
+                return;
+            }
+            case ACCESS -> {
+                if (AccessMenu.canChange(player, device)) {
+                    new AccessMenu(player, device, lang, index, trust, main, this::reopen).open();
+                }
+                return;
+            }
+            default -> {
+                return;
+            }
+        }
+        build();
+    }
+
+    private void search(String text) {
+        query = text;
+        page = 0;
+    }
+
+    private void take(ItemStack what, int amount) {
+        Stock stock = session.stock();
+        List<BlockPos> from = stock.holding(what).stream().filter(p -> !stock.far(p)).toList();
+        Withdraw.Result r = tools.withdraw().take(player, device, from, what, amount);
+        if (r.why() != Withdraw.Why.OK) {
+            lang.send(player, "menu.indexer.why." + r.why().name().toLowerCase(Locale.ROOT));
+        }
+        // Solo de los que pudo salir: releerlos todos en un clic se notaría. Los demás se leen antes de un segundo.
+        List<BlockPos> touched = new ArrayList<>();
+        long left = Math.max(1, r.moved());
+        for (BlockPos p : from) {
+            if (left <= 0) {
+                break;
+            }
+            touched.add(p);
+            left -= stock.amount(p, what);
+        }
+        session.reread(touched);
+        build();
+    }
+
+    /** Vuelve desde el chat o desde otro menú, quizá mucho después: se comprueba todo otra vez. Ver {@link TableMenu}. */
+    private void reopen() {
+        if (player.isConnected() && GUIListener.getActiveGUI(player) != this && DeviceMenu.inReach(player, device.pos) && !gone()) {
+            open();
+        }
+    }
+}

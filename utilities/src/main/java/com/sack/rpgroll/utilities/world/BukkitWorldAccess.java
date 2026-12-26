@@ -54,7 +54,7 @@ class BukkitWorldAccess implements WorldAccess {
 
     @Override public boolean mayUse(UUID owner, BlockPos p) {
         Player player = Bukkit.getPlayer(owner);
-        return player != null && BukkitChestWorld.mayUse(player, block(p));
+        return player != null && BukkitChestWorld.mayUse(player, p);
     }
 
     @Override public boolean mayBreak(UUID owner, BlockPos p) {

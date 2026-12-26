@@ -2,7 +2,6 @@ package com.sack.rpgroll.utilities.pipe;
 
 import com.sack.rpgroll.utilities.chest.ChestWorld.Kind;
 import com.sack.rpgroll.utilities.device.BlockPos;
-import com.sack.rpgroll.utilities.device.ChunkIndex;
 import com.sack.rpgroll.utilities.device.ChunkKey;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.machine.Filter;
@@ -17,35 +16,7 @@ import static com.sack.rpgroll.utilities.pipe.PipeFixture.*;
 import static org.bukkit.Material.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-class NetChestsTest extends EndFixture {
-    final ChunkIndex index = new ChunkIndex();
-    int max = 512;
-    final NetChests nets = new NetChests(grid, chests, crossings(world, () -> world.now, index), () -> max, () -> world.now);
-    /** En {@code x = 0}; las tuberías, desde {@code x = 1}. */
-    final Device indexer = put(INDEXER, at(0, 0, 0));
-
-    private Device put(com.sack.rpgroll.utilities.api.DeviceType t, BlockPos p) {
-        Device d = device(t, p, OWNER);
-        grid.activate(d);
-        index.put(d);
-        return d;
-    }
-
-    private Device put(com.sack.rpgroll.utilities.api.DeviceType t, BlockPos p, int face) {
-        Device d = device(t, p, OWNER);
-        Front.set(d, face);
-        grid.activate(d);
-        index.put(d);
-        return d;
-    }
-
-    private void box(BlockPos p) {
-        chest(p);
-        nets.forget();
-    }
-
-    private List<BlockPos> found() { return nets.of(indexer).stream().map(NetChests.Found::chest).toList(); }
-
+class NetChestsTest extends IndexerFixture {
     @Test void theOnesThatTouchWhatCarriesItems() {
         put(PIPE, at(1, 0, 0));
         put(UNIVERSAL, at(2, 0, 0));

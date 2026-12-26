@@ -1,0 +1,40 @@
+# Indexador (indexer) de RPGRoll-Utilities-Transport. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type y tier. /rpgu reload avisa si hay algo pendiente.
+#   Un model nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Los ya colocados se quedan quietos y un administrador los saca con
+#   /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#
+# Qué hace
+#   Enseña juntos los objetos de todos los cofres de su red de tuberías, con buscador, y los saca con un clic. Cuentan los cofres,
+#   barriles y cajas de shulker que tocan una tubería, un conducto universal o un interruptor abierto, y los que tienen delante un
+#   extractor, un insertador o un nodo. También los muebles con almacén de RPGRoll-Furniture y los contenedores de otros plugins que
+#   usen la entrada común de RPGRoll-Lib. Por un puente o un enlace, si sus objetos pueden llegar hasta aquí.
+#   Cada uno ve y saca solo de los cofres que podría romper. No gasta energía y no guarda nada dentro. Cuenta como un extremo en los
+#   límites de config.yml de RPGRoll-Utilities; ahí está también cuántos cofres ve cada uno (indexer.max-chests).
+#
+# Campos
+#   type        indexer (enseña los cofres de su red)
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with   lista de plugins; si alguno está instalado, el bloque queda apagado como con enabled: false
+#   tier        1 a 5: quién puede colocarlo (permiso rpgutilities.tier.N) y el nivel que se enseña
+#   name        nombre en es, en y pt_BR
+#   model, model_on   opcionales: modelo parado y con alguien mirándolo (item_model, "pack:modelo")
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#
+# Minúsculas = un id de Utilities (material o comprimido); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: indexer
+enabled: true
+tier: 4
+name:
+  es: "Indexador"
+  en: "Indexer"
+  pt_BR: "Indexador"
+craft: {tier: 4, ingredients: {casing_advanced: 1, circuit_quantum: 1, crystal_energy: 2, CHEST: 4}}

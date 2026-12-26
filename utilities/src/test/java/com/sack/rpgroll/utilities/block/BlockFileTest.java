@@ -589,6 +589,7 @@ class BlockFileTest {
         assertEquals("reach", reason("{type: link, tier: 4, role: send}"));
         assertEquals("reach", reason("{type: link, tier: 4, role: send, reach: far}"));
         assertNotNull(parse("x", "{type: bridge, tier: 2}").def());
+        assertNotNull(parse("x", "{type: indexer, tier: 4}").def());
         assertNotNull(parse("x", "{type: signal, tier: 2}").def());
     }
 }

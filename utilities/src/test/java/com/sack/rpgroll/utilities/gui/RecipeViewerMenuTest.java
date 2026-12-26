@@ -41,6 +41,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -203,9 +204,11 @@ class RecipeViewerMenuTest {
         return original;
     }
 
+    private Function<ItemStack, String> names = s -> "";
+
     private RecipeViewerMenu open(String query) {
         RecipeViewerMenu menu = new RecipeViewerMenu(player, lang, () -> recipes, items, id -> stationIcon.apply(id),
-                r -> r.ticks() > 0 ? List.of(Component.text("nota de " + r.id())) : List.of(), prompts, query);
+                r -> r.ticks() > 0 ? List.of(Component.text("nota de " + r.id())) : List.of(), prompts, names, query);
         menu.open();
         return menu;
     }
@@ -296,6 +299,12 @@ class RecipeViewerMenuTest {
         when(player.isPermissionSet("rpgutilities.recipe.gear_alt")).thenReturn(true);
         open("");
         assertEquals(List.of("motor"), shown());
+    }
+
+    @Test void searchAlsoLooksAtTheNameInTheirLanguage() {
+        names = s -> stacks.kind(s).endsWith("gear") ? "Rueda dentada" : "Otra cosa";
+        open("rueda");
+        assertEquals(List.of("gear"), shown());
     }
 
     @Test void searchLooksAtTheShownNameAndKeepsTheTextAsText() {

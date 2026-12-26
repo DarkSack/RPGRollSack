@@ -1,0 +1,232 @@
+package com.sack.rpgroll.utilities.gui;
+
+import com.sack.rpgroll.gui.ChatPromptManager;
+import com.sack.rpgroll.gui.listener.GUIListener;
+import com.sack.rpgroll.utilities.api.DeviceState;
+import com.sack.rpgroll.utilities.block.BlockLook;
+import com.sack.rpgroll.utilities.block.TestBlocks;
+import com.sack.rpgroll.utilities.device.BlockPos;
+import com.sack.rpgroll.utilities.device.Device;
+import com.sack.rpgroll.utilities.index.Session;
+import com.sack.rpgroll.utilities.index.Stock;
+import com.sack.rpgroll.utilities.index.Withdraw;
+import com.sack.rpgroll.utilities.index.Withdraw.Result;
+import com.sack.rpgroll.utilities.index.Withdraw.Why;
+import com.sack.rpgroll.utilities.pipe.IndexerType;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.ItemStack;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Consumer;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.*;
+
+class IndexerMenuTest extends MachineMenuFixture {
+    private static final int PREV = 45;
+    private static final int CHESTS = 47;
+    private static final int SEARCH = 48;
+    private static final int ORDER = 50;
+    private static final int ACCESS = 51;
+    private static final int NEXT = 53;
+
+    private final Stock stock = new Stock(stacks, stacks::kind, stacks::kind);
+    private final Session session = mock(Session.class);
+    private final Withdraw withdraw = mock(Withdraw.class);
+    private final ChatPromptManager prompts = mock(ChatPromptManager.class);
+    private final IndexerMenus menus = new IndexerMenus();
+    private final IndexerMenu.Tools tools = new IndexerMenu.Tools((p, d) -> session, withdraw, stacks, prompts, menus);
+    private final IndexerType type = new IndexerType(TestBlocks.def("indexer", "{type: indexer, tier: 4}"), () -> BlockLook.of("indexer"));
+
+    private static BlockPos at(int x) { return new BlockPos("w", x, 70, 9); }
+
+    @BeforeEach void reading() {
+        when(player.isConnected()).thenReturn(true);
+        when(trust.trusted(any())).thenReturn(new java.util.concurrent.CompletableFuture<>());
+        when(session.stock()).thenReturn(stock);
+        when(session.complete()).thenReturn(true);
+        when(session.chests()).thenReturn(List.of(at(1), at(2)));
+        when(withdraw.take(any(), any(), any(), any(), anyInt())).thenReturn(new Result(1, Why.OK));
+        put(type);
+    }
+
+    private IndexerMenu show() {
+        IndexerMenu m = new IndexerMenu(player, device, lang, index, trust, Runnable::run, (p, d) -> allowed, tools);
+        m.open();
+        return m;
+    }
+
+    private void click(IndexerMenu m, int slot, ClickType type) { click(m, slot, type, stacks.air()); }
+
+    private String kind(int slot) { return top[slot] == null ? null : stacks.kind(top[slot]); }
+
+    private void fill(BlockPos p, int kinds) {
+        List<ItemStack> all = new ArrayList<>();
+        for (int i = 0; i < kinds; i++) all.add(stacks.of("STONE#" + (char) ('A' + i / 26) + (char) ('A' + i % 26), 100 - i));
+        stock.put(p, all, false);
+    }
+
+    @Test void whatThereIsAndHowMuch() {
+        stock.put(at(1), List.of(stacks.of("STONE", 640), stacks.of("DIRT", 5)), false);
+        stock.put(at(2), List.of(stacks.of("STONE", 600)), true);
+        show();
+        assertEquals(List.of("STONE", "DIRT"), List.of(kind(0), kind(1)));
+        assertEquals(List.of(64, 5), List.of(top[0].getAmount(), top[1].getAmount()));
+        assertEquals(List.of("menu.indexer.total count 1.240", "menu.indexer.in count 2", "menu.indexer.far count 600", "menu.indexer.take_hint", "menu.indexer.take_more"),
+                lores.get(top[0]).stream().map(s -> s.replace(',', '.')).toList());
+        assertFalse(lores.get(top[1]).stream().anyMatch(s -> s.startsWith("menu.indexer.far")));
+        assertNull(top[2]);
+    }
+
+    @Test void eachClickAsksForItsAmount() {
+        stock.put(at(1), List.of(stacks.of("STONE", 640)), false);
+        stock.put(at(2), List.of(stacks.of("STONE", 6)), false);
+        IndexerMenu m = show();
+        ItemStack stone = stock.lines("", Stock.Order.AMOUNT).getFirst().item();
+        click(m, 0, ClickType.LEFT);
+        verify(withdraw).take(player, device, List.of(at(2), at(1)), stone, 64);
+        click(m, 0, ClickType.RIGHT);
+        verify(withdraw).take(player, device, List.of(at(2), at(1)), stone, 1);
+        click(m, 0, ClickType.SHIFT_LEFT);
+        verify(withdraw).take(player, device, List.of(at(2), at(1)), stone, Integer.MAX_VALUE);
+        for (ClickType t : List.of(ClickType.DOUBLE_CLICK, ClickType.DROP, ClickType.CONTROL_DROP, ClickType.NUMBER_KEY, ClickType.SWAP_OFFHAND,
+                ClickType.MIDDLE, ClickType.CREATIVE)) click(m, 0, t);
+        click(m, 1, ClickType.LEFT);
+        click(m, -999, ClickType.LEFT);
+        click(m, 46, ClickType.LEFT);
+        verifyNoMoreInteractions(withdraw);
+    }
+
+    /** Se vuelve a leer solo de donde pudo salir. */
+    @Test void whatWasTakenIsReadAgainAndTheReasonIsSaid() {
+        stock.put(at(1), List.of(stacks.of("STONE", 640)), false);
+        stock.put(at(2), List.of(stacks.of("STONE", 6)), false);
+        IndexerMenu m = show();
+        when(withdraw.take(any(), any(), any(), any(), anyInt())).thenReturn(new Result(5, Why.OK));
+        click(m, 0, ClickType.LEFT);
+        verify(session).reread(List.of(at(2)));
+        when(withdraw.take(any(), any(), any(), any(), anyInt())).thenReturn(new Result(64, Why.OK));
+        click(m, 0, ClickType.LEFT);
+        verify(session).reread(List.of(at(2), at(1)));
+        verify(lang, never()).send(any(), any());
+        when(withdraw.take(any(), any(), any(), any(), anyInt())).thenReturn(new Result(0, Why.FULL));
+        click(m, 0, ClickType.LEFT);
+        verify(lang).send(player, "menu.indexer.why.full");
+    }
+
+    @Test void pagesOfFortyFive() {
+        fill(at(1), 100);
+        IndexerMenu m = show();
+        assertEquals("STONE#AA", kind(0));
+        assertEquals("STONE#BS", kind(44));
+        assertNull(names.get(top[PREV]));
+        click(m, PREV, ClickType.LEFT);
+        assertEquals("STONE#AA", kind(0));
+        click(m, NEXT, ClickType.LEFT);
+        assertEquals("STONE#BT", kind(0));
+        click(m, NEXT, ClickType.LEFT);
+        assertEquals("STONE#DV", kind(9));
+        assertNull(top[10]);
+        assertNull(names.get(top[NEXT]));
+        click(m, NEXT, ClickType.LEFT);
+        assertEquals("STONE#DM", kind(0));
+        stock.forget(at(1));                       // se vació entre dibujarlo y volver a leerlo
+        m.build();
+        assertNull(top[0]);
+    }
+
+    @Test void orderAndSearch() {
+        stock.put(at(1), List.of(stacks.of("STONE", 9), stacks.of("DIRT", 5), stacks.of("SAND", 7)), false);
+        IndexerMenu m = show();
+        click(m, ORDER, ClickType.LEFT);
+        assertEquals(List.of("DIRT", "SAND", "STONE"), List.of(kind(0), kind(1), kind(2)));
+        assertEquals("menu.indexer.by_name", names.get(top[ORDER]));
+        click(m, ORDER, ClickType.LEFT);
+        assertEquals("STONE", kind(0));
+        click(m, SEARCH, ClickType.LEFT);
+        verify(player).closeInventory();
+        @SuppressWarnings("unchecked") org.mockito.ArgumentCaptor<Consumer<String>> then = org.mockito.ArgumentCaptor.forClass(Consumer.class);
+        verify(prompts).promptKey(eq(player), eq("menu.table.prompt"), then.capture());
+        GUIListener.unregisterGUI(player);
+        then.getValue().accept(" sánd ");
+        assertEquals("SAND", kind(0));
+        assertNull(top[1]);
+        assertTrue(lores.get(top[SEARCH]).contains("menu.table.search_current query sánd"));
+        click(m, SEARCH, ClickType.RIGHT);
+        assertEquals("STONE", kind(0));
+    }
+
+    @Test void itSaysItIsReading() {
+        when(session.complete()).thenReturn(false);
+        when(session.read()).thenReturn(12);
+        when(session.total()).thenReturn(40);
+        IndexerMenu m = show();
+        assertEquals("menu.indexer.reading read 12 total 40", names.get(top[CHESTS]));
+        when(session.step(anyLong())).thenReturn(true);
+        when(session.complete()).thenReturn(true);
+        when(session.left()).thenReturn(3);
+        menus.tick(0, 2_000);
+        assertEquals("menu.indexer.chests count 2", names.get(top[CHESTS]));
+        assertTrue(lores.get(top[CHESTS]).contains("menu.indexer.left count 3"));
+        assertSame(m, GUIListener.getActiveGUI(player));
+    }
+
+    /** Dónde están, solo a su dueño: a quien tiene su confianza no se le dice ninguna coordenada. */
+    @Test void onlyItsOwnerSeesWhereTheyAre() {
+        IndexerMenu m = show();
+        assertTrue(lores.get(top[CHESTS]).contains("menu.indexer.chests_hint"));
+        click(m, CHESTS, ClickType.LEFT);
+        assertInstanceOf(IndexerChestsMenu.class, GUIListener.getActiveGUI(player));
+        assertEquals("menu.indexer.at world w x 1 y 70 z 9", names.get(top[0]));
+        click((IndexerChestsMenu) GUIListener.getActiveGUI(player), 49, ClickType.LEFT, stacks.air());
+        assertInstanceOf(IndexerMenu.class, GUIListener.getActiveGUI(player));
+
+        device = new Device(UUID.randomUUID(), type, new BlockPos("w", 1, 2, 3), UUID.randomUUID(), "TRUSTED", DeviceState.OFF, new java.util.HashMap<>(),
+                new com.sack.rpgroll.utilities.device.DeviceInventory(0, stacks));
+        index.put(device);
+        m = show();
+        assertFalse(lores.get(top[CHESTS]).contains("menu.indexer.chests_hint"));
+        click(m, CHESTS, ClickType.LEFT);
+        assertSame(m, GUIListener.getActiveGUI(player));
+        assertNull(names.get(top[ACCESS]));
+    }
+
+    @Test void losingAccessClosesIt() {
+        stock.put(at(1), List.of(stacks.of("STONE", 9)), false);
+        IndexerMenu m = show();
+        allowed = false;
+        click(m, 0, ClickType.LEFT);
+        verify(player).closeInventory();
+        verifyNoInteractions(withdraw);
+        when(session.step(anyLong())).thenReturn(true);
+        menus.tick(100, 2_000);                     // o al acabar de leer, sin ningún clic
+        verify(player, times(2)).closeInventory();
+    }
+
+    /** Encendido mientras alguien lo mira; con el menú cerrado no se lee nada. */
+    @Test void itIsLitAndReadsOnlyWhileItIsOpen() {
+        IndexerMenu m = show();
+        m.open();
+        assertEquals(DeviceState.ON, device.state);
+        menus.tick(0, 2_000);
+        menus.tick(1, 2_000);
+        verify(session, times(2)).step(2_000);
+        when(session.step(anyLong())).thenReturn(true);
+        menus.tick(2, 2_000);
+        for (int i = 3; i < 22; i++) menus.tick(i, 2_000);
+        verify(session, times(3)).step(2_000);      // hasta el segundo siguiente
+        menus.tick(22, 2_000);
+        verify(session, times(4)).step(2_000);
+        GUIListener.unregisterGUI(player);
+        menus.tick(60, 2_000);
+        assertEquals(DeviceState.OFF, device.state);
+        verify(session, times(4)).step(anyLong());
+    }
+}

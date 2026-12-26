@@ -35,6 +35,8 @@ class EndFixture {
     final Map<BlockPos, List<BlockPos>> pairs = new HashMap<>();
     /** Los bloques que ocupa cada contenedor de otro plugin, y su principal: lo que guarda está en {@link #boxes}. */
     final Map<BlockPos, BlockPos> customs = new HashMap<>();
+    /** Los que se marcaron. */
+    final Set<BlockPos> marks = new java.util.HashSet<>();
     final FakeWorld world = new FakeWorld();
     final RecipeItems items = new RecipeItems(id -> Optional.empty(), s -> Optional.empty(), s -> false, m -> STACKS.of(m.name(), 1), STACKS);
     final ChestStore chests = new ChestStore(new ChestWorld() {
@@ -45,7 +47,7 @@ class EndFixture {
         @Override public ItemStack[] read(BlockPos half) { return boxes.get(half).clone(); }
         @Override public void write(BlockPos half, int slot, ItemStack s) { boxes.get(half)[slot] = s; }
         @Override public String mark(BlockPos half) { return null; }
-        @Override public void mark(BlockPos half, String s) { }
+        @Override public void mark(BlockPos half, String s) { marks.add(half); }
         @Override public Set<BlockPos> marked(ChunkKey k) { return Set.of(); }
         @Override public void marked(ChunkKey k, Set<BlockPos> all) { }
         @Override public boolean custom(BlockPos p) { return customs.containsKey(p); }

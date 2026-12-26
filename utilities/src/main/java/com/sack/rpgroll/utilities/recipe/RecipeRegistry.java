@@ -38,14 +38,19 @@ public final class RecipeRegistry {
 
     /** Sin tildes ni mayúsculas; todas las palabras tienen que estar en el nombre o en el id. */
     public static boolean matches(String query, String plainName, String id) {
-        String haystack = fold(plainName) + " " + fold(id);
-        for (String word : fold(query).split("\\s+")) {
+        return contains(fold(plainName) + " " + fold(id), fold(query));
+    }
+
+    /** Si están todas las palabras; los dos, ya pasados por {@link #fold}. */
+    public static boolean contains(String haystack, String query) {
+        for (String word : query.split("\\s+")) {
             if (!word.isEmpty() && !haystack.contains(word)) return false;
         }
         return true;
     }
 
-    private static String fold(String s) {
+    /** Sin tildes ni mayúsculas. */
+    public static String fold(String s) {
         return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
     }
 }
