@@ -77,6 +77,81 @@ def modules(m, im):
         d.rectangle([sx - 1, sy - 1, sx + 18, sy + 18], outline=color)
 
 
+def icons():
+    """Los botones y las casillas de los menús, de 16×16. Los que cambian de estado van en dos dibujos."""
+    from PIL import Image, ImageDraw
+    ink, white, steel, dim = (17, 17, 19), (245, 245, 245), (185, 195, 206), (92, 99, 108)
+    green, off = (90, 220, 120), (128, 134, 142)
+    out = {}
+
+    def new(name):
+        out[name] = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+        return ImageDraw.Draw(out[name])
+
+    d = new('energy')  # rayo
+    d.polygon([(9, 0), (3, 9), (7, 9), (6, 15), (13, 6), (9, 6), (11, 0)], fill=(255, 217, 92), outline=ink)
+    d = new('cargo')  # cajón con mineral
+    for x, c in ((3, steel), (6, CYAN), (10, RED)):
+        d.rectangle([x, 3, x + 3, 6], fill=c, outline=ink)
+    d.rectangle([1, 6, 14, 14], fill=YELLOW, outline=ink)
+    d.line([(2, 7), (13, 7)], fill=(255, 217, 92))
+    for x in (5, 10):
+        d.line([(x, 7), (x, 13)], fill=(122, 82, 14))
+    d = new('modules')  # engranaje
+    for x0, y0, x1, y1 in ((6, 0, 9, 15), (0, 6, 15, 9), (2, 2, 13, 13)):
+        d.rectangle([x0, y0, x1, y1], fill=steel, outline=ink)
+    d.rectangle([3, 3, 12, 12], fill=steel)
+    d.rectangle([6, 1, 9, 14], fill=steel)
+    d.rectangle([1, 6, 14, 9], fill=steel)
+    d.rectangle([5, 5, 10, 10], fill=ink)
+    d.rectangle([6, 6, 9, 9], fill=YELLOW)
+    d = new('look_on')  # ojo
+    d.polygon([(0, 8), (5, 3), (10, 3), (15, 8), (10, 13), (5, 13)], fill=white, outline=ink)
+    d.rectangle([5, 5, 10, 11], fill=CYAN, outline=ink)
+    d.rectangle([7, 7, 8, 9], fill=ink)
+    d = new('look_off')  # las dos teclas
+    for x, bits in ((0, ('010', '101', '111', '101', '101')), (8, ('110', '101', '101', '101', '110'))):
+        d.rectangle([x, 3, x + 7, 12], fill=(68, 73, 80), outline=ink)
+        d.line([(x + 1, 4), (x + 6, 4)], fill=(150, 156, 165))
+        for r, row in enumerate(bits):
+            for c, bit in enumerate(row):
+                if bit == '1':
+                    d.point((x + 2 + c, 6 + r), fill=white)
+    for name, light in (('push_on', green), ('push_off', off)):  # taladro contra la pared, y su piloto
+        d = new(name)
+        d.rectangle([12, 0, 15, 15], fill=dim, outline=ink)
+        d.polygon([(1, 4), (11, 8), (1, 12)], fill=steel, outline=ink)
+        d.line([(4, 6), (4, 10)], fill=dim)
+        d.line([(7, 7), (7, 9)], fill=dim)
+        d.rectangle([1, 0, 5, 3], fill=light, outline=ink)
+    d = new('help')
+    for c, o in ((ink, 1), (white, 0)):
+        for x, y in ((5, 3), (6, 2), (7, 2), (8, 2), (9, 2), (10, 3), (10, 4), (10, 5), (9, 6), (8, 7), (7, 8), (7, 9), (7, 12)):
+            d.rectangle([x + o, y + o, x + 1 + o, y + 1 + o], fill=c)
+    d = new('closed')  # reja
+    d.rectangle([0, 0, 15, 15], fill=(34, 37, 42))
+    for i in range(-15, 16, 5):
+        d.line([(i, 15), (i + 15, 0)], fill=(58, 62, 69))
+    d = new('empty_front')
+    d.polygon([(2, 3), (14, 8), (2, 13)], outline=dim)
+    d = new('empty_motion')
+    d.ellipse([2, 2, 13, 13], outline=dim)
+    d.ellipse([6, 6, 9, 9], outline=dim)
+    d = new('empty_storage')
+    d.rectangle([2, 4, 13, 13], outline=dim)
+    d.line([(2, 7), (13, 7)], fill=dim)
+    return out
+
+
+def write_item(name, image):
+    """Un ítem plano del menú; la textura va bajo textures/item/, que es lo que pasa por el atlas."""
+    tex = OUT / 'textures' / 'item' / 'menus' / f'{name}.png'
+    tex.parent.mkdir(parents=True, exist_ok=True)
+    image.save(tex)
+    write_json(OUT / 'models' / 'menus' / f'{name}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/menus/{name}'}})
+    write_json(OUT / 'items' / 'menus' / f'{name}.json', {'model': {'type': 'minecraft:model', 'model': f'{NS}:menus/{name}'}})
+
+
 def write_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2), encoding='utf-8')
@@ -110,12 +185,17 @@ def menus(maquinas, preview):
             {'type': 'space', 'advances': {'\uf801': m.SHIFT_LEFT, '\uf802': m.SHIFT_BACK}},
         ]})
         sheet.alpha_composite(im.resize((im.width * 2, im.height * 2), Image.NEAREST), (6 + n * (m.W * 2 + 12), 6))
+    drawn = icons()
+    # En la vista previa, cada icono en su casilla
+    shown = [(0, 10, 'energy'), (0, 12, 'cargo'), (0, 13, 'modules'), (0, 15, 'look_on'), (0, 16, 'push_on'), (1, 49, 'help'), (2, 22, 'help'),
+             (2, 11, 'empty_front'), (2, 13, 'empty_motion'), (2, 15, 'empty_storage')] + [(1, i, 'closed') for i in range(27, 45)]
+    for n, slot, name in shown:
+        x, y = m.slot_xy(slot)
+        sheet.alpha_composite(drawn[name].resize((32, 32), Image.NEAREST), (6 + n * (m.W * 2 + 12) + (x + 1) * 2, 6 + (y + 1) * 2))
     sheet.save(preview / 'menus.png')
-    inv = OUT / 'textures' / 'item' / 'menus' / 'invisible.png'
-    inv.parent.mkdir(parents=True, exist_ok=True)
-    Image.new('RGBA', (16, 16), (0, 0, 0, 0)).save(inv)
-    write_json(OUT / 'models' / 'menus' / 'invisible.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/menus/invisible'}})
-    write_json(OUT / 'items' / 'menus' / 'invisible.json', {'model': {'type': 'minecraft:model', 'model': f'{NS}:menus/invisible'}})
+    drawn['invisible'] = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for name, image in drawn.items():
+        write_item(name, image)
 
 
 if __name__ == '__main__':

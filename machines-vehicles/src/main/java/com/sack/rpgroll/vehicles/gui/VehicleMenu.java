@@ -7,6 +7,7 @@ import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.vehicles.vehicle.Vehicle;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
@@ -73,9 +74,15 @@ public abstract class VehicleMenu extends InventoryGUI {
         if (s != null && !s.isEmpty() && (event.getClick().isLeftClick() || event.getClick().isRightClick()) && !gone()) own(event);
     }
 
-    protected ItemStack icon(Material type, String key, Object... pairs) {
-        return new ItemBuilder(type).setName(lang.component("menu." + key + ".name", pairs))
-                .setLore(lang.component("menu." + key + ".lore", pairs)).build();
+    protected ItemStack icon(Material type, String drawing, String key, Object... pairs) {
+        return drawn(drawing, new ItemBuilder(type).setName(lang.component("menu." + key + ".name", pairs))
+                .setLore(lang.component("menu." + key + ".lore", pairs)).build());
+    }
+
+    /** Con el fondo dibujado del jar, el icono también es un dibujo ({@code menus/<drawing>}); sin él se ve su material. */
+    protected static ItemStack drawn(String drawing, ItemStack item) {
+        if (MenuSkin.get(MODULE).jar()) item.editMeta(m -> m.setItemModel(new NamespacedKey("rpgroll_vehicles", "menus/" + drawing)));
+        return item;
     }
 
     protected ItemStack back() {

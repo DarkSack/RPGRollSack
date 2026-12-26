@@ -105,7 +105,7 @@ final class VehicleListener implements Listener {
             lang.send(p, "place.room");
             return;
         }
-        if (!Protection.canPlace(p, cells(w, v.def, x, y, z), hand)) {
+        if (!Protection.canPlace(p, cells(w, v.def, x, y, z), null)) { // sin el ítem: Utilities lo tomaría por un dispositivo suyo
             lang.send(p, "place.protected");
             return;
         }

@@ -17,10 +17,10 @@ public final class CargoMenu extends VehicleMenu {
     }
 
     @Override void paint() {
-        ItemStack closed = new ItemBuilder(Material.GRAY_STAINED_GLASS_PANE).setName(lang.component("menu.cargo.closed")).build();
+        ItemStack closed = drawn("closed", new ItemBuilder(Material.GRAY_STAINED_GLASS_PANE).setName(lang.component("menu.cargo.closed")).build());
         for (int i = 0; i < Catalog.MAX_STORAGE; i++) setItem(i, i < v.cargo().size() ? v.cargo().get(i) : closed);
         setItem(BACK, back());
-        setItem(INFO, icon(Material.CHEST, "cargo_help", "used", v.cargoUsed(), "size", v.cargo().size()));
+        setItem(INFO, icon(Material.CHEST, "help", "cargo_help", "used", v.cargoUsed(), "size", v.cargo().size()));
     }
 
     @Override void click(int slot, InventoryClickEvent event) {

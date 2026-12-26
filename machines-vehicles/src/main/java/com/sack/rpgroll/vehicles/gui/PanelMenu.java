@@ -16,12 +16,12 @@ public final class PanelMenu extends VehicleMenu {
     }
 
     @Override void paint() {
-        setItem(ENERGY, icon(Material.REDSTONE, "energy", "stored", UtilitiesItems.number(v.energy), "capacity", UtilitiesItems.number(v.def.battery()),
+        setItem(ENERGY, icon(Material.REDSTONE, "energy", "energy", "stored", UtilitiesItems.number(v.energy), "capacity", UtilitiesItems.number(v.def.battery()),
                 "percent", v.energy * 100 / v.def.battery()));
-        setItem(CARGO, icon(Material.CHEST, "cargo", "used", v.cargoUsed(), "size", v.cargo().size()));
-        setItem(MODULES, icon(Material.SMITHING_TABLE, "modules"));
-        setItem(LOOK, icon(v.option(Vehicle.LOOK) ? Material.ENDER_EYE : Material.COMPASS, v.option(Vehicle.LOOK) ? "look_on" : "look_off"));
-        setItem(PUSH, icon(v.option(Vehicle.PUSH) ? Material.LIME_DYE : Material.GRAY_DYE, v.option(Vehicle.PUSH) ? "push_on" : "push_off"));
+        setItem(CARGO, icon(Material.CHEST, "cargo", "cargo", "used", v.cargoUsed(), "size", v.cargo().size()));
+        setItem(MODULES, icon(Material.SMITHING_TABLE, "modules", "modules"));
+        setItem(LOOK, v.option(Vehicle.LOOK) ? icon(Material.ENDER_EYE, "look_on", "look_on") : icon(Material.COMPASS, "look_off", "look_off"));
+        setItem(PUSH, v.option(Vehicle.PUSH) ? icon(Material.LIME_DYE, "push_on", "push_on") : icon(Material.GRAY_DYE, "push_off", "push_off"));
     }
 
     @Override void click(int slot, InventoryClickEvent event) {

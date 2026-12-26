@@ -24,11 +24,11 @@ public final class ModulesMenu extends VehicleMenu {
     @Override void paint() {
         SLOTS.forEach((at, slot) -> {
             ModuleDef m = v.module(slot);
-            setItem(at, m != null ? menus.items().module(m) : new ItemBuilder(Material.LIGHT_GRAY_STAINED_GLASS_PANE)
-                    .setName(lang.component("menu.modules.empty", "slot", lang.raw("slot." + slot.key()))).build());
+            setItem(at, m != null ? menus.items().module(m) : drawn("empty_" + slot.key(),
+                    new ItemBuilder(Material.LIGHT_GRAY_STAINED_GLASS_PANE).setName(lang.component("menu.modules.empty", "slot", lang.raw("slot." + slot.key()))).build()));
         });
         setItem(BACK, back());
-        setItem(INFO, icon(Material.BOOK, "modules_help"));
+        setItem(INFO, icon(Material.BOOK, "help", "modules_help"));
     }
 
     @Override void click(int at, InventoryClickEvent event) {

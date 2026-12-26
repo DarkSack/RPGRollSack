@@ -39,7 +39,9 @@ class ResourcesTest {
 
     @Test void everyModelHasItsFiles() throws IOException {
         Catalog c = catalog();
-        Set<String> models = new TreeSet<>(Set.of(DockType.ID, DockType.ID + "_on", "menus/invisible"));
+        Set<String> models = new TreeSet<>(Set.of(DockType.ID, DockType.ID + "_on", "menus/invisible", "menus/energy", "menus/cargo", "menus/modules", "menus/look_on",
+                "menus/look_off", "menus/push_on", "menus/push_off"));
+        models.addAll(List.of("menus/help", "menus/closed", "menus/empty_front", "menus/empty_motion", "menus/empty_storage"));
         models.addAll(c.vehicles().keySet());
         models.addAll(c.modules().keySet());
         c.vehicles().values().forEach(v -> v.body().forEach(p -> models.add(p.model().split(":")[1])));
@@ -63,7 +65,7 @@ class ResourcesTest {
         assertEquals(es, keys("en"));
         assertEquals(es, keys("pt_BR"));
         Pattern literal = Pattern.compile("(?:lang|menus\\.lang\\(\\)|texts)\\.(?:raw|component)\\(\"([a-z_.]+)\"[,)]|lang\\.send\\(\\w+, \"([a-z_.]+)\"[,)]|return \"(place\\.[a-z_]+)\"|status = \"([a-z_]+)\"");
-        Pattern icon = Pattern.compile("icon\\([^\"]*\"([a-z_]+)\"");
+        Pattern icon = Pattern.compile("icon\\(Material\\.\\w+, \"\\w+\", \"([a-z_]+)\"");
         try (var files = Files.walk(Path.of("src/main/java"))) {
             for (Path f : files.filter(p -> p.toString().endsWith(".java")).toList()) {
                 String code = Files.readString(f);
