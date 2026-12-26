@@ -10,6 +10,22 @@ PAINTS = {'orange': ('#4a1c00', '#cf5a16', '#ffb077'), 'red': ('#3d0a0a', '#a82a
 CHASSIS = 6  # altura del chasis de la ligera
 
 
+_tube = tube
+
+
+def tube(name, center, length, radius, mat, axis='x', light=None, round=False):
+    """Como el de mcmodel, pero lo redondo y grande es un octógono: con dos cuadrados girados se ve una estrella."""
+    if not round or radius < 2:
+        return _tube(name, center, length, radius, mat, axis, light, round)
+    i = 'xyz'.index(axis)
+    out = []
+    for n, (angle, tall) in enumerate(((0, 0), (0, 1), (45, 0), (45, 1))):
+        size = [2 * radius * (math.cos if (j - i) % 3 == 1 + tall else math.sin)(math.pi / 8) for j in range(3)]
+        size[i] = length - n * .02  # las tapas no pueden coincidir: parpadean
+        out.append(box(name, center, size, mat, r=tuple(angle if j == i else 0 for j in range(3)), light=light))
+    return out
+
+
 def mats(paint):
     out = {
         'body': material('plate', ramp(*paint), panel=14),

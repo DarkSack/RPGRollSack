@@ -58,13 +58,20 @@ public final class VehicleBody {
             tag(d);
             d.setTeleportDuration(SMOOTH);
         });
+        // Van montadas a la altura del asiento: una caja hacia arriba y otra, de alto negativo, hasta el suelo
+        box(w, v.def.height() + .15 - v.def.seat());
+        box(w, -v.def.seat());
+        dress();
+    }
+
+    /** Donde se hace clic para montar, abrir o recoger. */
+    private void box(World w, double height) {
         root.addPassenger(w.spawn(new Location(w, v.x, v.y, v.z), Interaction.class, i -> {
             tag(i);
             i.setInteractionWidth((float) v.def.width() + .75f);
-            i.setInteractionHeight((float) v.def.height() + .15f);
+            i.setInteractionHeight((float) height);
             i.setResponsive(true);
         }));
-        dress();
     }
 
     private void tag(Entity e) {

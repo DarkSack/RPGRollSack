@@ -1,6 +1,6 @@
 # RPGRoll Machines: vehículos industriales — auditoría, arquitectura, viabilidad y diseño
 
-Fecha: 2026-12-26 · Pide: Sack · Estado: **base (Utilities) y conducción (la mueve el servidor) decididas, prototipo V0 terminado; diseño aprobado por Sack el 2026-12-26**. **V1 (la Ligera) programada y probada en banco y cliente 26.3 el 2026-12-26**, sin publicar ni desplegar; resultados en `docs/vehicles/QA.md`. Plan de la V1: `docs/superpowers/plans/2026-12-26-vehiculos-v1-ligera.md`.
+Fecha: 2026-12-26 · Pide: Sack · Estado: **base (Utilities) y conducción (la mueve el servidor) decididas, prototipo V0 terminado; diseño aprobado por Sack el 2026-12-26**. **V1 (la Ligera) programada y probada en banco y cliente 26.3 el 2026-12-26**, sin publicar ni desplegar; resultados en `docs/vehicles/QA.md`. Plan de la V1: `docs/superpowers/plans/2026-12-26-vehiculos-v1-ligera.md`. El mismo día Sack amplió el encargo a 57 máquinas editables por YAML: manda el mapa `2026-12-26-maquinas-mapa.md`, y los otros cinco vehículos de este diseño quedan detrás.
 Código auditado: `github/main` en `2f6c4ca1` (la copia local `E:\Dev\RPGRoll` va 142 commits por detrás).
 
 Las cifras de equilibrio son valores iniciales propuestos y todas se configuran. Lo que no se ha probado en un cliente se

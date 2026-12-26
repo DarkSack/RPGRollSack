@@ -1,5 +1,39 @@
 # RPGRoll-Vehicles — Pruebas
 
+## 0.1.0, movimiento de tierras: 12 máquinas y 78 módulos (2026-12-26)
+
+Mismo banco. Los guiones nuevos son `tierras.js`, `accesorios.js` y `cortes-tierra.js`.
+
+| Prueba | Resultado |
+|---|---|
+| `tierras.js`, bots en 26.1.2 | PASS, 56 comprobaciones: las 12 máquinas se colocan, se montan y hacen su trabajo; faros de noche sin dejar rastro; cambio de cabezal, brazo, orugas, motor, batería y nitro |
+| `accesorios.js` | PASS, 21 comprobaciones: placa solar, motor diésel, horno, filtro, antorchas, escáner, botón de luces, módulo propio, archivo roto y cambio de velocidad con `reload` |
+| `prueba.js`, la Ligera | PASS, 49 comprobaciones |
+| `carga.js`: 20 excavando a la vez | 1,80 ms por tick de media, 3,75 en el percentil 99 (límite: 2 ms) |
+| `carga.js`: 100 aparcados | 0,08 ms por tick (límite: 0,7 ms) |
+| `cortes.js` | PASS, 5 de 5: 3360 minerales antes y después, un solo vehículo y un solo cuerpo; y 2 de 2 al recoger con la versión final |
+| `cortes-tierra.js`: apagar mientras se rellena | PASS, 4 de 4: la tierra nunca aumenta; se pierde la puesta desde el último guardado del mundo (de 8 a 30 bloques) |
+| `extras.js` con la región de prueba | PASS, 13 comprobaciones: ni pica ni rellena dentro |
+| Cliente 26.3 | PASS: las 13 máquinas, panel, 14 ranuras llenas en la excavadora, brazo cavando, luces de noche, nitro (7 b/s), aplanadora y dragalina trabajando. Capturas en `capturas/` |
+
+### Fallos que salieron y se arreglaron
+
+- **La motoniveladora pasaba de largo.** Avanzaba más deprisa de lo que rellenaba y dejaba 15 de 24 huecos. Ahora no avanza mientras le quede un
+  hueco delante y lleve con qué taparlo.
+- **El brazo podía apuntar al suelo que sostiene la máquina** y se quedaba parado, porque ese bloque no lo quita. Ya no se puede elegir.
+- **Un id repetido tumbaba el plugin.** `solar_panel` ya existe en Utilities: el módulo se llama `solar_roof`, y un choque así ahora solo avisa.
+- **No se podía montar en las máquinas altas apuntando a la altura normal.** La caja de clic iba montada a la altura del asiento y dejaba hueco debajo:
+  0,42 bloques en la Ligera, 1,42 en la excavadora. Ahora otra caja llega hasta el suelo. Solo se vio con el cliente.
+- **Lo redondo salía con forma de estrella** en ruedas, ventiladores y rodillos: ahora son octógonos.
+- **La excavadora de orugas y la dragalina se calentaban** con lo que traen de serie.
+
+### Límites conocidos
+
+- Tras un corte se puede perder tierra recién puesta por la motoniveladora. Nunca aparece de más.
+- La luz de los faros solo existe en la pantalla: no evita que salgan monstruos.
+- `/rpgvehicles reload` baja a quien esté conduciendo.
+- Fabricar una máquina mejor no gasta la anterior.
+
 ## 0.1.0, la Perforadora ligera (2026-12-26)
 
 Banco: `E:\Dev\scratchpad\vehiculos-banco` (Docker, jars de desarrollo). Bots en Paper 26.1.2 y cliente Java 26.3 en Paper 26.3-262.
