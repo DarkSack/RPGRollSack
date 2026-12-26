@@ -71,7 +71,7 @@ Diseño: `docs/superpowers/specs/2026-12-25-utilities-fase5-transporte-design.md
 | Parte | Contenido |
 |---|---|
 | 5A | Objetos: tubería, extractor, insertador, nodo, filtros, interruptor y medidor. Plan: `docs/superpowers/plans/2026-12-26-utilities-fase5a-objetos.md` |
-| 5B | Fluidos y experiencia: conducto de fluidos, de experiencia y universal, y válvula. Diseño: `docs/superpowers/specs/2026-12-26-utilities-fase5b-fluidos-design.md` |
+| 5B | Fluidos y experiencia: conducto de fluidos, de experiencia y universal, y válvula. Diseño: `docs/superpowers/specs/2026-12-26-utilities-fase5b-fluidos-design.md`. Plan: `docs/superpowers/plans/2026-12-26-utilities-fase5b-fluidos.md` |
 | 5C | Lejos y señales: transmisor y receptor inalámbricos, conector dimensional, puente de red y cable de señales |
 
 ## Publicación por tandas (Sack, 2026-11-25)

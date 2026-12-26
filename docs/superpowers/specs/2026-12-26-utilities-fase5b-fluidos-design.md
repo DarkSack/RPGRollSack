@@ -1,6 +1,6 @@
 # RPGRoll Utilities, fase 5B: conductos de fluidos y experiencia — diseño (2026-12-26)
 
-Pendiente de aprobar por Sack. Parte de `2026-12-25-utilities-fase5-transporte-design.md`; lo que aquí no se dice sigue como allí.
+Aprobado por Sack el 2026-12-26. Parte de `2026-12-25-utilities-fase5-transporte-design.md`; lo que aquí no se dice sigue como allí.
 
 ## 1. Intención
 
