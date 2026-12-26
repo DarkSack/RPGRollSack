@@ -13,8 +13,8 @@ public final class Valves {
     /** mB por segundo, sumando los dos sentidos; 0 = sin límite. */
     public static final long[] LIMITS = {0, 100, 250, 500, 1_000, 4_000};
     private static final int SECOND = 20;
-    /** Cuánto se recuerda que se le negó el paso a otro líquido, en ticks. */
-    private static final int REFUSED = 100;
+    /** Cuánto se recuerda lo último que pasó y lo último que se negó, en ticks. */
+    private static final int RECENT = 100;
 
     /** Por qué pasa o no pasa nada. */
     public enum Why {
@@ -26,7 +26,8 @@ public final class Valves {
     private static final class Flow {
         long second = -1;
         long used;
-        long refused = Long.MIN_VALUE;
+        long refused = -RECENT;
+        long passed = -RECENT;
     }
 
     private final WorldAccess world;
@@ -60,7 +61,7 @@ public final class Valves {
     public void passed(Device valve, long mB) {
         Flow f = flow(valve);
         f.used += mB;
-        f.refused = Long.MIN_VALUE;
+        f.passed = now.getAsLong();
         stats.record(valve, (int) mB);
     }
 
@@ -70,7 +71,8 @@ public final class Valves {
         long limit = ValveType.limit(valve);
         Flow f = flow(valve);
         if (limit > 0 && f.used >= limit) return Why.LIMIT;
-        return f.refused != Long.MIN_VALUE && now.getAsLong() - f.refused < REFUSED ? Why.OTHER_FLUID : Why.OPEN;
+        long t = now.getAsLong();
+        return t - f.refused < RECENT && t - f.passed >= RECENT ? Why.OTHER_FLUID : Why.OPEN;
     }
 
     /** Los mB que la cruzaron en el último minuto, en los dos sentidos. */

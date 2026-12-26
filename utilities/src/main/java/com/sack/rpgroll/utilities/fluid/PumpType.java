@@ -62,6 +62,12 @@ public final class PumpType extends OneTankType {
     @Override public String itemModel() { return look.get().model(); }
     @Override public String menu() { return look.get().menu(); }
 
+    /** Solo lo que saca del mundo: así no cuelga de los conductos de experiencia. */
+    @Override public boolean usesFluid(DeviceView d, String fluid) {
+        FluidDef f = fluids().get(fluid);
+        return f != null && f.block() != null;
+    }
+
     @Override public void tick(DeviceView d, long elapsed) {
         buckets(d);
         DeviceState next = pump(d, scans.computeIfAbsent(d, k -> new Scan()), elapsed);

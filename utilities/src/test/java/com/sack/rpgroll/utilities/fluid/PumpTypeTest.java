@@ -221,6 +221,12 @@ class PumpTypeTest {
         assertEquals("water", pump.fluids.fluid(0));
     }
 
+    @Test void itOnlyUsesLiquidsOfTheWorld() {
+        assertTrue(type.usesFluid(pump, "water"));
+        assertFalse(type.usesFluid(pump, Experience.FLUID)); // no cuelga de los conductos de experiencia
+        assertFalse(type.usesFluid(pump, "distilled_water"));
+    }
+
     @Test void afterASourceItStartsAgainFromTheNearest() {
         world.sources.put(at(0, -16, 0), Material.WATER);
         while (world.removed.isEmpty()) ticks(1);

@@ -226,7 +226,7 @@ menu:
     previous: "&ePágina anterior"
     next: "&ePágina siguiente"
     flow: "&7Último minuto: dio &f{given}&7 y recibió &f{received} &7mB"
-    liquid: "&7{kind}: &f{pieces}&7 tramos, &f{tanks}&7 depósitos y &f{valves}&7 válvulas"
+    liquid: "&7{kind}: tramos &f{pieces}&7, depósitos &f{tanks}&7, válvulas &f{valves}"
     why:
       gives: "&aDa a la red"
       ready: "&aListo para recibir"
@@ -468,7 +468,7 @@ pipe:
   no_permission: "&cNo tienes permiso para usar el medidor de flujo."
   closed: "&eEse interruptor está cerrado: no une ninguna red."
   network: "&6Tuberías: &f{pipes}&7, extremos &f{ends}&7, máquinas &f{machines}&7, último minuto &f{moved} &7ítems"
-  liquid: "&6{kind}: &f{pieces}&7 tramos, depósitos &f{tanks}&7, válvulas &f{valves}&7, último minuto &f{moved} &7mB"
+  liquid: "&6{kind}: tramos &f{pieces}&7, depósitos &f{tanks}&7, válvulas &f{valves}&7, último minuto &f{moved} &7mB"
   kind:
     fluid: "Líquidos"
     experience: "Experiencia"

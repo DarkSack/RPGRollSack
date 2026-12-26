@@ -77,6 +77,16 @@ class ValveTest extends FluidLine {
         assertEquals(250, in(to));
     }
 
+    @Test void whatPassesWeighsMoreThanWhatIsRefused() {
+        valve.data(ValveType.FLUID, "water");
+        run(1);
+        assertEquals(0, valves.room(valve, "lava"));   // otra fuente lo intenta después
+        assertEquals(Why.OPEN, valves.why(valve));
+        now += 100;
+        assertEquals(0, valves.room(valve, "lava"));
+        assertEquals(Why.OTHER_FLUID, valves.why(valve));
+    }
+
     @Test void theLimitIsPerSecondAndBothWays() {
         valve.data(ValveType.LIMIT, "100");
         run(1);
