@@ -245,9 +245,10 @@ public final class VehicleService {
         return broken;
     }
 
-    /** Media y percentil 99 de esta tarea en el último minuto, en ms. */
+    /** Media y percentil 99 de esta tarea desde la última lectura (como mucho, un minuto), en ms. */
     public double[] cost() {
         long[] c = java.util.Arrays.copyOf(cost, Math.min(costs, cost.length));
+        costs = 0;
         java.util.Arrays.sort(c);
         return c.length == 0 ? new double[2] : new double[] {java.util.Arrays.stream(c).average().orElse(0) / 1e6, c[(int) (c.length * .99)] / 1e6};
     }
