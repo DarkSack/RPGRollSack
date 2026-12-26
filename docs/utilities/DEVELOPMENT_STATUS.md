@@ -15,7 +15,7 @@ Base 1.1.0 y RPGRoll-Utilities-Transport 1.0.0, sin publicar ni desplegar: Trans
 | Cofres ajenos, con llave y de botín, sin tocar | Hecho: banco `permiso` y `cofres` |
 | Actualizar desde la 1.0.0 no cambia nada | Hecho: banco `actualiza`, en 26.3 |
 | 1 000 tuberías y 100 extremos suben los ticks menos de 2 ms, y quietos menos de 0,3 | Trabajando, hecho: +1,48 ms. Quietos, no: +0,62, lo que cuesta enseñar 1 100 modelos; la red en sí, unos 0,05 |
-| Modelos y cuatro menús dibujados | Hecho; falta verlos en el cliente |
+| Modelos y cuatro menús dibujados | Hecho; vistos en el cliente 26.3 |
 
 ## Fase 4E · Cuatro máquinas de varios bloques — probada en el banco y en el cliente 26.3
 
