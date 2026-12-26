@@ -31,4 +31,12 @@ class FrontTest {
         assertEquals(0, Front.pitch(2));
         for (int face = 0; face < 4; face++) assertEquals(face, Front.of(Front.yaw(face) + 180, 0));
     }
+
+    @Test void aBridgePointsWhereWhoPlacesItLooks() {
+        var bridge = new com.sack.rpgroll.utilities.pipe.BridgeType(com.sack.rpgroll.utilities.block.TestBlocks.def("network_bridge", "{type: bridge, tier: 2}"),
+                com.sack.rpgroll.utilities.energy.EnergyConfig.DEFAULTS, () -> com.sack.rpgroll.utilities.block.BlockLook.of("network_bridge"), d -> true);
+        org.junit.jupiter.api.Assertions.assertTrue(Front.has(bridge));
+        assertEquals(2, Front.looking(bridge, -90, 0));
+        assertEquals(4, Front.looking(bridge, -90, -70));
+    }
 }

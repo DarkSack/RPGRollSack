@@ -67,6 +67,7 @@ import com.sack.rpgroll.utilities.pipe.ChestPermit;
 import com.sack.rpgroll.utilities.pipe.EndType;
 import com.sack.rpgroll.utilities.pipe.EndWork;
 import com.sack.rpgroll.utilities.pipe.FlowMeter;
+import com.sack.rpgroll.utilities.pipe.BridgeType;
 import com.sack.rpgroll.utilities.pipe.Carry;
 import com.sack.rpgroll.utilities.pipe.ConduitType;
 import com.sack.rpgroll.utilities.pipe.FluidRoutes;
@@ -74,7 +75,9 @@ import com.sack.rpgroll.utilities.pipe.PipeFx;
 import com.sack.rpgroll.utilities.pipe.PipeRoutes;
 import com.sack.rpgroll.utilities.pipe.PipeStats;
 import com.sack.rpgroll.utilities.pipe.PipeType;
+import com.sack.rpgroll.utilities.pipe.LinkType;
 import com.sack.rpgroll.utilities.pipe.Pipes;
+import com.sack.rpgroll.utilities.pipe.SignalType;
 import com.sack.rpgroll.utilities.pipe.SwitchType;
 import com.sack.rpgroll.utilities.pipe.ValveType;
 import com.sack.rpgroll.utilities.pipe.Valves;
@@ -451,6 +454,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "extractor", "inserter", "transfer_node" -> new EndType(d, look, ends::tick,
                     s -> Upgrades.FILTER.equals(recipeItems.keyOf(s)));
             case "valve" -> new ValveType(d, look, valves);
+            case "link" -> new LinkType(d, energyConfig, look, x -> false);
+            case "bridge" -> new BridgeType(d, energyConfig, look, x -> false);
+            case "signal" -> new SignalType(d, look, x -> false);
             case "switch" -> new SwitchType(d, look, front, x -> {
                 grids.get(Carry.ITEM).deactivate(x);
                 grids.get(Carry.ITEM).activate(x);

@@ -397,6 +397,8 @@ rpgu:
       required: "{file}: '{id}' is missing, broken or turned off, and it is a table: the jar's file is used."
       transfer: "{file}: '{id}' has no whole transfer from 1 to 1000000000; skipped."
       carries: "{file}: '{id}' needs carries: a list without repeats of item, fluid, experience or energy; skipped."
+      role: "{file}: '{id}' needs role: send, receive or both; skipped."
+      reach: "{file}: '{id}' needs reach: world or dimensional; skipped."
       re-per-tick: "{file}: '{id}' has no whole re-per-tick from 1 to the buffer of its tier; skipped."
       re-per-bucket: "{file}: '{id}' has no whole re-per-bucket from 1 to 1000000000 that is a multiple of re-per-tick; skipped."
       mb-per-tick: "{file}: '{id}' has no whole mb-per-tick from 1 to 8000; skipped."

@@ -41,7 +41,19 @@ final class PipeFixture {
     /** Como el encantador: solo experiencia. */
     static final DeviceType ENCHANTER = wet(18, Experience.FLUID::equals, new TankSpec(FluidRole.INPUT, 8_000));
 
+    static final LinkType SENDER = link("wireless_transmitter", 4, "send", "world");
+    static final LinkType RECEIVER = link("wireless_receiver", 4, "receive", "world");
+    static final LinkType PORTAL = link("dimensional_connector", 5, "both", "dimensional");
+    static final BridgeType BRIDGE = new BridgeType(TestBlocks.def("network_bridge", "{type: bridge, tier: 2}"), EnergyConfig.DEFAULTS,
+            () -> BlockLook.of("network_bridge"), d -> true);
+    static final SignalType SIGNAL = new SignalType(TestBlocks.def("signal_cable", "{type: signal, tier: 2}"), () -> BlockLook.of("signal_cable"), d -> false);
+
     private PipeFixture() {}
+
+    static LinkType link(String id, int tier, String role, String reach) {
+        return new LinkType(TestBlocks.def(id, "{type: link, tier: " + tier + ", role: " + role + ", reach: " + reach + "}"),
+                EnergyConfig.DEFAULTS, () -> BlockLook.of(id), d -> true);
+    }
 
     private static FluidDef fluid(String id) { return new FluidDef(id, Map.of(), 0, null, null); }
 

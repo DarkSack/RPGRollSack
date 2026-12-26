@@ -7,6 +7,8 @@ import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.ChunkIndex;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.DeviceDisplays;
+import com.sack.rpgroll.utilities.machine.Faces;
+import com.sack.rpgroll.utilities.pipe.Crossing;
 import com.sack.rpgroll.utilities.pipe.Pipes;
 
 import java.util.ArrayList;
@@ -77,7 +79,7 @@ public final class CableDisplays {
     }
 
     private void draw(BlockPos p) {
-        Device d = index.at(p).filter(x -> role(x) == EnergyRole.CABLE || Pipes.pipe(x)).orElse(null);
+        Device d = index.at(p).filter(x -> !(x.type instanceof Crossing) && (role(x) == EnergyRole.CABLE || Pipes.pipe(x))).orElse(null);
         if (d == null) {
             drawn.remove(p);
             return;
@@ -94,7 +96,7 @@ public final class CableDisplays {
     /** Uno ocupado se está rompiendo: ya salió de la red aunque siga en el índice hasta que termine. De uno de varios bloques, cualquier pieza. */
     private boolean connects(Device from, BlockPos q, int face) {
         return index.whole(q).filter(d -> !d.busy && d.usable()
-                && (Pipes.pipe(from) ? Pipes.arm(from, d, face, fluids) : role(d) != null)).isPresent();
+                && (Pipes.pipe(from) ? Pipes.arm(from, d, face, fluids) : role(d) != null && Pipes.meets(d, Faces.opposite(face)))).isPresent();
     }
 
     private static EnergyRole role(Device d) {

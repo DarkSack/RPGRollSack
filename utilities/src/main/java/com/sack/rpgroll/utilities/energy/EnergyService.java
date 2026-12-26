@@ -1,10 +1,13 @@
 package com.sack.rpgroll.utilities.energy;
 
+import com.sack.rpgroll.utilities.api.EnergyRole;
 import com.sack.rpgroll.utilities.api.EnergySpec;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.math.SafeMath;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
+import com.sack.rpgroll.utilities.pipe.Crossing;
+import com.sack.rpgroll.utilities.pipe.Pipes;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -38,7 +41,9 @@ public final class EnergyService {
     }
 
     private final DeviceGrid grid = new DeviceGrid(d -> Optional.ofNullable(d.type.energy())
-            .map(e -> new DeviceGrid.Part(d.type.energyRole(d), e.maxIn())));
+            .map(e -> d.type instanceof Crossing ? CROSSING : new DeviceGrid.Part(d.type.energyRole(d), e.maxIn())), Pipes::closed);
+    /** Une como un cable, pero no frena la línea: lo suyo lo limita su reserva. */
+    private static final DeviceGrid.Part CROSSING = new DeviceGrid.Part(EnergyRole.CABLE, Long.MAX_VALUE);
     private Map<Long, Integer> rrOffsets = new HashMap<>();
     private Map<Long, Long> moved = new HashMap<>();
     private EnergyConfig config;
@@ -176,6 +181,12 @@ public final class EnergyService {
                 capacity = SafeMath.add(capacity, cap);
             }
         }
-        return new NetworkInfo(n.id(), count, stored, capacity, moved.getOrDefault(n.id(), 0L), n.throughput());
+        return new NetworkInfo(n.id(), count, stored, capacity, moved.getOrDefault(n.id(), 0L), pace(n));
+    }
+
+    /** Lo que pasa por la red en un tick; en una sin más cables que enlaces o puentes, lo del mayor de ellos. */
+    private long pace(EnergyGraph.Network n) {
+        if (n.throughput() < Long.MAX_VALUE) return n.throughput();
+        return grid.at(n.cables()).stream().mapToLong(d -> d.type.energy().maxIn()).max().orElse(0);
     }
 }

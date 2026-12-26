@@ -156,4 +156,33 @@ class PipesTest {
             assertEquals(c == Carry.FLUID ? 2 : 1, net.cables().size(), c.name());
         }
     }
+
+    @Test void linksJoinOnEverySideAndABridgeOnlyBackAndFront() {
+        for (var from : List.of(PIPE, FLUIDS, XP, UNIVERSAL)) for (int face = 0; face < 6; face++) {
+            for (var to : List.of(SENDER, RECEIVER, PORTAL)) {
+                assertTrue(Pipes.arm(device(from, 0, 0, 0), device(to, 1, 0, 0), face, () -> CONFIG), from.id() + " " + to.id());
+            }
+            Device bridge = device(BRIDGE, 1, 0, 0);
+            Front.set(bridge, 2);
+            assertEquals(face == 2 || face == 3, Pipes.arm(device(from, 0, 0, 0), bridge, face, () -> CONFIG), from.id() + " " + face);
+            assertFalse(Pipes.arm(device(from, 0, 0, 0), device(SIGNAL, 1, 0, 0), face, () -> CONFIG));
+        }
+        Device cable = put(TestBlocks.cable(4), 0, 0, 0);
+        put(SENDER, 0, 0, -1);
+        Front.set(put(BRIDGE, 1, 0, 0), 2);
+        Front.set(put(BRIDGE, -1, 0, 0), 0);
+        put(SIGNAL, 0, 1, 0);
+        assertEquals(List.of(true, false, true, false, false, false), arms(cable));
+    }
+
+    @Test void linksAreTubesOfEveryNetworkButDrawNoArms() {
+        for (var t : List.of(SENDER, RECEIVER, PORTAL, BRIDGE)) {
+            for (Carry c : Carry.values()) assertTrue(Pipes.pipe(device(t, 0, 0, 0), c), t.id() + c);
+            Device d = put(t, 0, 0, 0);
+            put(PIPE, 0, 0, 1);
+            new CableDisplays(index, displays, Runnable::run, Logger.getAnonymousLogger()).refresh(d.pos);
+            verify(displays, never()).flags(same(d), anyList());
+        }
+        for (Carry c : Carry.values()) assertFalse(Pipes.pipe(device(SIGNAL, 0, 0, 0), c));
+    }
 }

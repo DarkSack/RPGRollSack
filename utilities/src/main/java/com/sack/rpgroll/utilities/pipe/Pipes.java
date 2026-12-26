@@ -19,6 +19,7 @@ import java.util.Set;
 /** Qué se une a una tubería. */
 public final class Pipes {
     private static final DeviceGrid.Part PIPE = new DeviceGrid.Part(EnergyRole.CABLE, 0);
+    private static final int ALL = 63;
     private static final DeviceGrid.Part DEVICE = new DeviceGrid.Part(EnergyRole.CONSUMER, 0);
 
     private Pipes() {}
@@ -35,9 +36,9 @@ public final class Pipes {
         return uses(d, c, fluids) ? Optional.of(DEVICE) : Optional.empty();
     }
 
-    /** Tubería, interruptor, conducto o válvula. */
+    /** Tubería, interruptor, conducto, válvula, enlace o puente. */
     public static boolean pipe(Device d) {
-        return d.type instanceof PipeType || d.type instanceof SwitchType || d.type instanceof ConduitType || apart(d);
+        return d.type instanceof PipeType || d.type instanceof SwitchType || d.type instanceof ConduitType || d.type instanceof Crossing || apart(d);
     }
 
     /** Lo que separa dos redes: una válvula. */
@@ -45,6 +46,7 @@ public final class Pipes {
 
     /** Si une en esa red. */
     public static boolean pipe(Device d, Carry c) {
+        if (d.type instanceof Crossing) return true;
         if (d.type instanceof ConduitType t) return t.carries().contains(c);
         return apart(d) ? c == Carry.FLUID || c == Carry.EXPERIENCE : pipe(d) && c == Carry.ITEM;
     }
@@ -79,14 +81,21 @@ public final class Pipes {
         return new View(pipes, ends, hanging.size() - ends.size());
     }
 
-    /** El frente de un extremo es para su cofre. */
+    /** Un bit por cara cerrada: el frente de un extremo es para su cofre, y un puente es de la red que tiene delante. */
     public static int closed(Device d) {
-        return d.type instanceof EndType ? Front.face(d) : -1;
+        int front = 1 << Front.face(d);
+        return d.type instanceof EndType ? front : d.type instanceof BridgeType ? ALL & ~front : 0;
+    }
+
+    /** Si se une a algo por esa cara, aunque sea a otra red: un puente, por delante y por detrás. */
+    public static boolean meets(Device d, int face) {
+        if (d.type instanceof BridgeType) return face >> 1 == Front.face(d) >> 1; // van por parejas
+        return (closed(d) & 1 << face) == 0;
     }
 
     /** Si una tubería o un conducto saca un brazo hacia lo que tiene en esa cara; hacia un interruptor, también cerrado. */
     public static boolean arm(Device from, Device to, int face, Supplier<FluidsConfig> fluids) {
-        if (closed(to) == Faces.opposite(face)) return false;
+        if (!meets(to, Faces.opposite(face))) return false;
         for (Carry c : Carry.values()) if (pipe(from, c) && (pipe(to, c) || uses(to, c, fluids))) return true;
         return false;
     }

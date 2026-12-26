@@ -34,7 +34,7 @@ public final class DeviceGrid {
     public record Part(EnergyRole role, long transfer) {}
 
     /**
-     * El acceso y la cara cerrada de cada pieza cuando entró en el grafo: las aristas se calculan con ellos y no con los
+     * El acceso y las caras cerradas de cada pieza cuando entró en el grafo: las aristas se calculan con ellos y no con los
      * vivos, así el grafo no cambia a medias si alguien los cambia; {@link #recheck} ve la diferencia y rehace sus aristas.
      */
     private record Seen(Device device, String access, int closed, boolean cable) {}
@@ -55,10 +55,10 @@ public final class DeviceGrid {
 
     /** @param part vacío = no entra en esta red */
     public DeviceGrid(Function<Device, Optional<Part>> part) {
-        this(part, d -> -1);
+        this(part, d -> 0);
     }
 
-    /** @param closed la cara por la que un dispositivo no se une a nada, o -1 */
+    /** @param closed las caras por las que un dispositivo no se une a nada, un bit por cada una */
     public DeviceGrid(Function<Device, Optional<Part>> part, ToIntFunction<Device> closed) {
         this(part, closed, d -> false);
     }
@@ -136,7 +136,7 @@ public final class DeviceGrid {
         activate(d);
     }
 
-    /** Rehace las aristas de lo que cambió de acceso, de cara cerrada o de confianza: nunca se reparte con las viejas. */
+    /** Rehace las aristas de lo que cambió de acceso, de caras cerradas o de confianza: nunca se reparte con las viejas. */
     public void recheck() {
         Set<Device> changed = new LinkedHashSet<>();
         for (Seen was : seen.values()) {
@@ -212,7 +212,8 @@ public final class DeviceGrid {
     }
 
     private boolean open(BlockPos p, BlockPos to) {
-        int face = seen.get(p).closed();
-        return face < 0 || !p.neighbour(face).equals(to);
+        int closed = seen.get(p).closed();
+        for (int f = 0; f < 6; f++) if ((closed & 1 << f) != 0 && p.neighbour(f).equals(to)) return false;
+        return true;
     }
 }

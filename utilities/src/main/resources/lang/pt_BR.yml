@@ -397,6 +397,8 @@ rpgu:
       required: "{file}: '{id}' está faltando, quebrado ou desligado, e é uma mesa: usa-se o arquivo do jar."
       transfer: "{file}: '{id}' não tem um transfer inteiro de 1 a 1000000000; ignorado."
       carries: "{file}: '{id}' precisa de carries: uma lista sem repetir com item, fluid, experience ou energy; ignorado."
+      role: "{file}: '{id}' precisa de role: send, receive ou both; ignorado."
+      reach: "{file}: '{id}' precisa de reach: world ou dimensional; ignorado."
       re-per-tick: "{file}: '{id}' não tem um re-per-tick inteiro de 1 até o buffer do seu nível; ignorado."
       re-per-bucket: "{file}: '{id}' não tem um re-per-bucket inteiro de 1 a 1000000000 e múltiplo de re-per-tick; ignorado."
       mb-per-tick: "{file}: '{id}' não tem um mb-per-tick inteiro de 1 a 8000; ignorado."
