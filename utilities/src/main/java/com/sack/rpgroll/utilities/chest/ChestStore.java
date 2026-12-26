@@ -101,6 +101,11 @@ public final class ChestStore implements DeviceService.ChestMoves {
         return Ready.YES;
     }
 
+    /** Sus mitades; por la primera se conoce el cofre. */
+    public List<BlockPos> halves(BlockPos p) {
+        return world.halves(p);
+    }
+
     /** Las ranuras de las dos mitades seguidas; null o vacía = hueco. */
     public List<ItemStack> contents(BlockPos p) {
         List<ItemStack> out = new ArrayList<>();

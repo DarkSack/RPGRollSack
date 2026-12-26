@@ -8,13 +8,13 @@ import java.util.Set;
 import java.util.UUID;
 
 /** Lo que toda máquina de mundo pregunta, sin servidor. */
-class FakeWorld implements WorldAccess {
-    long now;
-    boolean online = true;
-    boolean powered;
-    int asked;
-    final Set<BlockPos> unloaded = new HashSet<>();
-    final Set<BlockPos> locked = new HashSet<>();
+public class FakeWorld implements WorldAccess {
+    public long now;
+    public boolean online = true;
+    public boolean powered;
+    public int asked;
+    public final Set<BlockPos> unloaded = new HashSet<>();
+    public final Set<BlockPos> locked = new HashSet<>();
 
     @Override public long now() { return now; }
     @Override public boolean loaded(BlockPos p) { return !unloaded.contains(p); }

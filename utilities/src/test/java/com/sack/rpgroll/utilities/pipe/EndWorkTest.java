@@ -1,0 +1,291 @@
+package com.sack.rpgroll.utilities.pipe;
+
+import com.sack.rpgroll.utilities.chest.ChestWorld.Kind;
+import com.sack.rpgroll.utilities.device.BlockPos;
+import com.sack.rpgroll.utilities.device.Device;
+import com.sack.rpgroll.utilities.machine.Filter;
+import com.sack.rpgroll.utilities.pipe.EndWork.Why;
+import com.sack.rpgroll.utilities.pipe.PipeFixture.Box;
+import com.sack.rpgroll.utilities.pipe.PipeRoutes.Priority;
+import com.sack.rpgroll.utilities.world.Front;
+import com.sack.rpgroll.utilities.world.Redstone;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.sack.rpgroll.utilities.pipe.PipeFixture.*;
+import static org.bukkit.Material.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class EndWorkTest extends EndFixture {
+    final BlockPos from = at(-1, 0, 0);
+    final BlockPos to = at(4, 0, 0);
+
+    /** cofre · extractor · dos tubos · insertador · cofre */
+    private Device line() {
+        chest(to);
+        tubes(1, 2);
+        end("inserter", 3, EAST);
+        return end("extractor", 0, WEST);
+    }
+
+    private void mark(Device d, int i, String kind) {
+        assertTrue(Filter.mark(d, Filter.BASIC, i, STACKS.of(kind, 1), items, STACKS));
+    }
+
+    @Test void sixteenPerPassHoweverManySlotsTheyComeFrom() {
+        chest(from, of(IRON_INGOT, 10), of(GOLD_INGOT, 3), null, of(IRON_INGOT, 64));
+        Device d = line();
+        tick(d);
+        assertEquals(List.of(13, 3), List.of(count(to, IRON_INGOT), count(to, GOLD_INGOT)));
+        assertEquals(List.of(61, 0), List.of(count(from, IRON_INGOT), count(from, GOLD_INGOT)));
+        assertEquals(Why.WORKING, work.why(d));
+        assertEquals(List.of(), moved); // de cofre a cofre: ninguna máquina que guardar
+        for (int i = 0; i < 4; i++) tick(d);
+        assertEquals(74, count(to, IRON_INGOT));
+        assertTrue(chests.pending());
+    }
+
+    @Test void intoAMachine() {
+        chest(from, of(COAL, 20));
+        tubes(1, 1);
+        Device d = end("extractor", 0, WEST);
+        Device box = device(new Box(9), 2, 0, 0);
+        grid.activate(box);
+        tick(d);
+        assertEquals(16, box.inventory.get(0).getAmount());
+        assertEquals(4, count(from, COAL));
+        assertEquals(List.of(List.of(box, box)), moved); // se guarda ella, con la cuenta del cofre
+    }
+
+    @Test void theFilterSkipsWhatItDoesNotLet() {
+        chest(from, of(DIRT, 64), of(IRON_INGOT, 5), of(STONE, 5));
+        Device d = line();
+        mark(d, 0, "IRON_INGOT");
+        mark(d, 8, "STONE");
+        tick(d);
+        assertEquals(List.of(0, 5, 5), List.of(count(to, DIRT), count(to, IRON_INGOT), count(to, STONE)));
+        tick(d);
+        assertEquals(Why.FILTERED, work.why(d));
+        Filter.toggle(d);
+        for (int i = 0; i < 2; i++) tick(d);
+        assertEquals(16, count(to, DIRT));
+    }
+
+    @Test void theInserterHasItsOwnFilter() {
+        chest(from, of(DIRT, 5), of(IRON_INGOT, 5));
+        chest(to);
+        tubes(1, 2);
+        Device in = end("inserter", 3, EAST);
+        mark(in, 0, "IRON_INGOT");
+        Device d = end("extractor", 0, WEST);
+        tick(d);
+        assertEquals(List.of(0, 5), List.of(count(to, DIRT), count(to, IRON_INGOT)));
+        assertEquals(Why.WORKING, work.why(in));
+    }
+
+    /** Un objeto que no quiere nadie no tapa a los demás, y no se prueba otra vez en la misma pasada. */
+    @Test void whatNobodyWantsDoesNotStopTheRest() {
+        chest(from, of(DIRT, 5), of(DIRT, 5), of(IRON_INGOT, 5));
+        Device d = line();
+        Device box = device(new Box(9), 2, 0, 1);
+        List<String> offered = new ArrayList<>();
+        box.inventory.setFilter((i, s) -> {
+            if (i == 0) offered.add(STACKS.kind(s));
+            return false;
+        });
+        grid.activate(box);
+        Device in = grid.at(at(3, 0, 0));
+        mark(in, 0, "IRON_INGOT");
+        tick(d);
+        assertEquals(5, count(to, IRON_INGOT));
+        assertEquals(10, count(from, DIRT));
+        assertEquals(1, offered.stream().filter("DIRT"::equals).count());
+    }
+
+    @Test void idleItLooksLessAndLess() {
+        chest(from);
+        Device d = line();
+        tick(d);                                       // 0: vacío, y a los 20
+        chest(from, of(IRON_INGOT, 64));
+        tick(d);                                       // 10
+        assertEquals(0, count(to, IRON_INGOT));
+        tick(d);                                       // 20
+        assertEquals(16, count(to, IRON_INGOT));
+        tick(d);                                       // 30: trabajando, cada diez
+        assertEquals(32, count(to, IRON_INGOT));
+        chest(from);
+        tick(d);                                       // 40 → 60
+        tick(d);
+        tick(d);                                       // 60 → 100
+        chest(from, of(IRON_INGOT, 64));
+        for (int i = 0; i < 3; i++) tick(d);           // 70, 80, 90
+        assertEquals(32, count(to, IRON_INGOT));
+        tick(d);                                       // 100
+        assertEquals(48, count(to, IRON_INGOT));
+    }
+
+    @Test void theSignalDecides() {
+        chest(from, of(IRON_INGOT, 64));
+        Device d = line();
+        Redstone.cycle(d);                             // solo con señal
+        tick(d);
+        assertEquals(Why.NO_SIGNAL, work.why(d));
+        world.powered = true;
+        Redstone.cycle(grid.at(at(3, 0, 0)));
+        Redstone.cycle(grid.at(at(3, 0, 0)));          // el insertador, solo sin ella
+        for (int i = 0; i < 3; i++) tick(d);
+        assertEquals(0, count(to, IRON_INGOT));
+        assertEquals(Why.FULL, work.why(d));
+        assertEquals(Why.NO_SIGNAL, work.why(grid.at(at(3, 0, 0))));
+        Redstone.cycle(grid.at(at(3, 0, 0)));
+        for (int i = 0; i < 5; i++) tick(d);
+        assertTrue(count(to, IRON_INGOT) > 0);
+    }
+
+    @Test void whyItStands() {
+        Device d = line();
+        assertEquals(Why.NO_CHEST, work.why(d));
+        chest(from);
+        tick(d);
+        assertEquals(Why.EMPTY, work.why(d));
+        kinds.put(from, Kind.LOCKED);
+        assertEquals(Why.LOCKED, work.why(d));
+        kinds.put(from, Kind.LOOT);
+        assertEquals(Why.LOCKED, work.why(d));
+        kinds.clear();
+        chests.onUnload(from.chunk());
+        assertEquals(Why.WAITING, work.why(d));
+        chests.onChunk(from.chunk(), false);
+        world.locked.add(from);
+        world.now += 1_200;
+        tick(d);
+        assertEquals(Why.NO_PERMISSION, work.why(d));
+    }
+
+    @Test void aFullChestIsFullForBoth() {
+        chest(from, of(IRON_INGOT, 64));
+        Device d = line();
+        for (int i = 0; i < 27; i++) boxes.get(to)[i] = of(DIRT, 64);
+        tick(d);
+        assertEquals(64, count(from, IRON_INGOT));
+        assertEquals(Why.FULL, work.why(d));
+        assertEquals(Why.FULL, work.why(grid.at(at(3, 0, 0))));
+        boxes.get(to)[5] = of(IRON_INGOT, 60);
+        for (int i = 0; i < 2; i++) tick(d);
+        assertEquals(64, count(to, IRON_INGOT));
+        assertEquals(60, count(from, IRON_INGOT));
+        assertEquals(Why.WORKING, work.why(grid.at(at(3, 0, 0))));
+    }
+
+    /** Lo que coge quien tiene el cofre abierto y lo que coge el extractor suman lo que había. */
+    @Test void whileSomeoneTakesFromTheSameChest() {
+        chest(from, of(IRON_INGOT, 64), of(IRON_INGOT, 64));
+        Device d = line();
+        int taken = 0;
+        for (int i = 0; i < 6; i++) {
+            tick(d);
+            int slot = i % 2;
+            var s = boxes.get(from)[slot];
+            int n = STACKS.empty(s) ? 0 : Math.min(7, s.getAmount());
+            if (n > 0) boxes.get(from)[slot] = STACKS.withAmount(s, s.getAmount() - n);
+            taken += n;
+        }
+        assertEquals(128, taken + count(from, IRON_INGOT) + count(to, IRON_INGOT));
+        assertTrue(taken > 20 && count(to, IRON_INGOT) > 60);
+    }
+
+    @Test void bothHalvesAreOneChest() {
+        BlockPos other = at(-1, 0, 1);
+        chest(from, of(IRON_INGOT, 4));
+        chest(other, of(IRON_INGOT, 4));
+        pairs.put(from, List.of(other, from));
+        pairs.put(other, List.of(other, from));
+        Device d = line();
+        Device twin = end("inserter", at(-1, 0, 2), 0);  // mete en la otra mitad: no se lo devuelve
+        for (int x = -1; x <= 1; x++) grid.activate(device(PIPE, x, 0, 3));
+        for (int z = 1; z <= 2; z++) grid.activate(device(PIPE, 1, 0, z));
+        assertEquals(1, grid.graph().networksOf(twin.pos).size());
+        tick(d);
+        assertEquals(8, count(to, IRON_INGOT));
+        assertEquals(0, count(from, IRON_INGOT));
+    }
+
+    @Test void whatIsChosenInItsMenuGoesRound() {
+        Device d = line();
+        assertEquals(Priority.NORMAL, EndWork.priority(d));
+        EndWork.cyclePriority(d);
+        assertEquals(Priority.LOW, EndWork.priority(d));
+        EndWork.cyclePriority(d);
+        assertEquals(Priority.HIGH, EndWork.priority(d));
+        EndWork.cyclePriority(d);
+        assertEquals(Priority.NORMAL, EndWork.priority(d));
+        assertFalse(EndWork.balanced(d));
+        EndWork.toggleBalanced(d);
+        assertTrue(EndWork.balanced(d));
+        EndWork.toggleBalanced(d);
+        assertFalse(EndWork.balanced(d));
+    }
+
+    // --- El permiso ---
+
+    @Test void withoutAnAnswerItDoesNotWorkAndAskingIsEnough() {
+        chest(from, of(IRON_INGOT, 64));
+        Device d = line();
+        world.online = false;
+        d.data("chest_ok", null);
+        tick(d);
+        assertEquals(ChestPermit.Answer.UNKNOWN, permit.of(d));
+        assertEquals(Why.NO_PERMISSION, work.why(d));
+        assertEquals(0, count(to, IRON_INGOT));
+        world.online = true;
+        for (int i = 0; i < 3; i++) tick(d);
+        assertEquals(ChestPermit.Answer.YES, permit.of(d));
+        assertTrue(count(to, IRON_INGOT) > 0);
+    }
+
+    @Test void theLastAnswerStaysWhenTheOwnerLeaves() {
+        chest(from, of(IRON_INGOT, 64));
+        Device d = line();
+        world.online = false;
+        world.now += 5_000;
+        tick(d);
+        assertEquals(16, count(to, IRON_INGOT));
+        world.online = true;
+        world.locked.add(from);
+        int asked = world.asked;
+        tick(d);
+        assertEquals(asked, world.asked);              // aún no toca volver a preguntar
+        world.now += 1_200;
+        tick(d);
+        assertEquals(ChestPermit.Answer.NO, permit.of(d));
+        assertEquals(32, count(to, IRON_INGOT));
+    }
+
+    @Test void turningItTowardsAnotherChestAsksAgain() {
+        BlockPos north = at(0, 0, -1);
+        chest(from, of(IRON_INGOT, 64));
+        chest(north, of(GOLD_INGOT, 64));
+        Device d = line();
+        world.online = false;
+        Front.set(d, 0);
+        assertEquals(ChestPermit.Answer.UNKNOWN, permit.of(d));
+        tick(d);
+        assertEquals(0, count(to, GOLD_INGOT));
+        world.online = true;
+        world.locked.add(north);
+        tick(d);
+        assertEquals(ChestPermit.Answer.NO, permit.of(d));
+    }
+
+    @Test void theOtherHalfCountsToo() {
+        BlockPos other = at(-1, 0, 1);
+        chest(from);
+        chest(other);
+        pairs.put(from, List.of(from, other));
+        world.locked.add(other);
+        Device d = end("extractor", 0, WEST);
+        assertEquals(ChestPermit.Answer.NO, permit.of(d));
+    }
+}

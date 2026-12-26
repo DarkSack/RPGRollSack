@@ -62,7 +62,9 @@ import com.sack.rpgroll.utilities.scheduler.UtilitiesScheduler;
 import com.sack.rpgroll.utilities.device.TrustRepository;
 import com.sack.rpgroll.utilities.energy.CableDisplays;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
+import com.sack.rpgroll.utilities.pipe.ChestPermit;
 import com.sack.rpgroll.utilities.pipe.EndType;
+import com.sack.rpgroll.utilities.pipe.EndWork;
 import com.sack.rpgroll.utilities.pipe.PipeRoutes;
 import com.sack.rpgroll.utilities.pipe.PipeType;
 import com.sack.rpgroll.utilities.pipe.Pipes;
@@ -199,6 +201,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private Flusher flusher;
     private UtilitiesScheduler scheduler;
     private ChestStore chests;
+    private EndWork ends;
     private DeviceGuardListener guard;
     private DeviceListener deviceListener;
     private DeviceService devices;
@@ -374,13 +377,15 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         BiPredicate<Device, Device> mutual = (a, b) -> DeviceListener.canAccess(a.owner, b.owner, b.access, trust, true)
                 && DeviceListener.canAccess(b.owner, a.owner, a.access, trust, true);
         MachineMenu.Blueprint blueprint = multiblocks(devices, displays, mutual);
-        PipeRoutes routes = new PipeRoutes(pipes, mutual, devices::moved, d -> null, Stacks.BUKKIT);
+        BukkitFrontWorld front = new BukkitFrontWorld();
+        PipeRoutes[] routing = new PipeRoutes[1]; // los extremos envían por ella y ella les entrega
+        ends = new EndWork(chests, () -> routing[0], new ChestPermit(front, chests::halves), front, () -> recipeItems, Stacks.BUKKIT);
+        PipeRoutes routes = routing[0] = new PipeRoutes(pipes, mutual, devices::moved, ends::target, Stacks.BUKKIT);
         ItemPusher pusher = new ItemPusher(index, mutual, devices::moved,
                 new FluidPusher(() -> fluidsConfig, tier -> energyConfig.tier(tier).fluidTransfer())::move, routes::send);
         loadFluids();
         machineTypes = (spec, look) -> new MachineType(spec, energyConfig, () -> recipeLoader.machines(), () -> recipeItems,
                 pusher::push, look, () -> fluidsConfig, java.util.random.RandomGenerator::getDefault);
-        BukkitFrontWorld front = new BukkitFrontWorld();
         getServer().getPluginManager().registerEvents(front, this);
         BukkitZoneWorld zone = new BukkitZoneWorld();
         blockTypes = (d, look) -> switch (d.type()) {
@@ -410,7 +415,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                     () -> recipeItems), () -> recipeItems, pusher::push, look);
             case "crafter" -> new ItemMachineType(d, energyConfig, new CraftWork(d, Stacks.BUKKIT, () -> recipeItems, crafting),
                     () -> recipeItems, pusher::push, look);
-            case "extractor", "inserter", "transfer_node" -> new EndType(d, look, (end, t) -> { });
+            case "extractor", "inserter", "transfer_node" -> new EndType(d, look, ends::tick);
             case "sorter" -> new SorterType(d, energyConfig, () -> recipeItems, Stacks.BUKKIT, pusher, look);
             default -> energyType(d, energyConfig, look, itemEnergy, battery::withCharge, energy::refreshRole,
                     () -> fluidsConfig, () -> recipeItems);

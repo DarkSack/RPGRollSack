@@ -1,0 +1,175 @@
+package com.sack.rpgroll.utilities.pipe;
+
+import com.sack.rpgroll.utilities.chest.ChestStore;
+import com.sack.rpgroll.utilities.device.BlockPos;
+import com.sack.rpgroll.utilities.device.Device;
+import com.sack.rpgroll.utilities.device.Stacks;
+import com.sack.rpgroll.utilities.machine.Filter;
+import com.sack.rpgroll.utilities.pipe.PipeRoutes.Priority;
+import com.sack.rpgroll.utilities.recipe.RecipeItems;
+import com.sack.rpgroll.utilities.world.Redstone;
+import com.sack.rpgroll.utilities.world.WorldAccess;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.WeakHashMap;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+
+/** Lo que hacen el extractor, el insertador y el nodo con el cofre que tienen delante. Solo hilo principal. */
+public final class EndWork {
+    /** Cómo le fue la última vez. */
+    public enum Why {
+        WORKING, EMPTY, FULL, FILTERED, NO_SIGNAL, NO_PERMISSION, NO_CHEST, LOCKED, WAITING;
+
+        public String id() { return name().toLowerCase(Locale.ROOT); }
+    }
+
+    private static final String PRIORITY = "priority";
+    private static final String BALANCED = "balanced";
+    private static final int ASK_AGAIN = 1_200;
+    private static final int REST = 10;
+    private static final int MAX_REST = 40;
+
+    private static final class State {
+        long next;
+        int rest = REST;
+        long ask;
+        Why took = Why.EMPTY;
+        /** Lo último que no cupo en su cofre. */
+        boolean full;
+    }
+
+    private final ChestStore chests;
+    private final Supplier<PipeRoutes> routes;
+    private final ChestPermit permit;
+    private final WorldAccess world;
+    private final Supplier<RecipeItems> items;
+    private final Stacks stacks;
+    private final Map<Device, State> states = new WeakHashMap<>();
+
+    public EndWork(ChestStore chests, Supplier<PipeRoutes> routes, ChestPermit permit, WorldAccess world,
+                   Supplier<RecipeItems> items, Stacks stacks) {
+        this.chests = chests;
+        this.routes = routes;
+        this.permit = permit;
+        this.world = world;
+        this.items = items;
+        this.stacks = stacks;
+    }
+
+    // --- Lo que se elige en su menú ---
+
+    public static Priority priority(Device d) {
+        String s = d.data(PRIORITY);
+        for (Priority p : Priority.values()) if (p.name().toLowerCase(Locale.ROOT).equals(s)) return p;
+        return Priority.NORMAL;
+    }
+
+    /** Alta, normal, baja y otra vez alta. */
+    public static void cyclePriority(Device d) {
+        Priority next = Priority.values()[(priority(d).ordinal() + 1) % Priority.values().length];
+        d.data(PRIORITY, next == Priority.NORMAL ? null : next.name().toLowerCase(Locale.ROOT));
+    }
+
+    /** Si reparte al que menos tiene, en vez de por turnos. */
+    public static boolean balanced(Device d) { return d.data(BALANCED) != null; }
+
+    public static void toggleBalanced(Device d) { d.data(BALANCED, balanced(d) ? null : "1"); }
+
+    // --- Trabajar ---
+
+    public void tick(Device d, EndType t) {
+        State st = state(d);
+        long now = world.now();
+        if (now >= st.ask || permit.of(d) == ChestPermit.Answer.UNKNOWN) {
+            permit.ask(d);
+            st.ask = now + ASK_AGAIN;
+        }
+        if (!t.takes() || now < st.next) return;
+        st.took = take(d, t);
+        st.rest = st.took == Why.WORKING ? REST : Math.min(MAX_REST, st.rest * 2); // parado, cada vez mira menos
+        st.next = st.rest == REST ? now : now + st.rest;
+    }
+
+    /** Por qué no puede tocar su cofre, o null. */
+    private Why blocked(Device d) {
+        if (!Redstone.of(d).runs(world, d.pos)) return Why.NO_SIGNAL;
+        switch (chests.ready(ChestPermit.chest(d))) {
+            case NO_CHEST -> { return Why.NO_CHEST; }
+            case LOCKED -> { return Why.LOCKED; }
+            case WAITING -> { return Why.WAITING; }
+            case YES -> { }
+        }
+        return permit.of(d) == ChestPermit.Answer.YES ? null : Why.NO_PERMISSION;
+    }
+
+    private Why take(Device d, EndType t) {
+        Why no = blocked(d);
+        if (no != null) return no;
+        BlockPos at = ChestPermit.chest(d);
+        BlockPos chest = chests.halves(at).getFirst();
+        Predicate<ItemStack> filter = filter(d);
+        boolean balanced = balanced(d);
+        List<ItemStack> has = chests.contents(at);
+        List<ItemStack> nowhere = new ArrayList<>(); // lo que ya se probó y no quiere nadie
+        boolean any = false;
+        boolean wanted = false;
+        int left = t.rate();
+        for (int i = 0; i < has.size() && left > 0; i++) {
+            ItemStack s = has.get(i);
+            if (stacks.empty(s)) continue;
+            any = true;
+            if (nowhere.stream().anyMatch(n -> stacks.similar(n, s)) || !filter.test(s)) continue;
+            wanted = true;
+            int n = Math.min(left, s.getAmount());
+            int in = routes.get().send(d, stacks.withAmount(s, n), balanced, chest);
+            if (in > 0) chests.take(at, i, in);
+            if (in < n) nowhere.add(s);
+            left -= in;
+        }
+        return left < t.rate() ? Why.WORKING : !any ? Why.EMPTY : wanted ? Why.FULL : Why.FILTERED;
+    }
+
+    private Predicate<ItemStack> filter(Device d) {
+        return Filter.of(d, Filter.BASIC, items.get(), stacks);
+    }
+
+    /** El cofre de un insertador o un nodo como destino; null si ahora no puede recibir. */
+    public Target target(Device d) {
+        if (blocked(d) != null) return null;
+        BlockPos at = ChestPermit.chest(d);
+        BlockPos chest = chests.halves(at).getFirst();
+        State st = state(d);
+        Predicate<ItemStack> filter = filter(d);
+        return new Target() {
+            @Override public Device device() { return d; }
+            @Override public Priority priority() { return EndWork.priority(d); }
+            @Override public BlockPos chest() { return chest; }
+            @Override public int has(ItemStack s) { return chests.count(at, x -> stacks.similar(x, s)); }
+
+            @Override public int insert(ItemStack s, boolean simulate) {
+                if (!filter.test(s)) return 0;
+                int in = chests.insert(at, s, simulate);
+                if (!simulate) st.full = in == 0;
+                return in;
+            }
+        };
+    }
+
+    /** Cómo está ahora, para los menús. */
+    public Why why(Device d) {
+        Why no = blocked(d);
+        if (no != null) return no;
+        EndType t = (EndType) d.type;
+        State st = state(d);
+        return t.takes() ? st.took : st.full ? Why.FULL : Why.WORKING;
+    }
+
+    private State state(Device d) {
+        return states.computeIfAbsent(d, k -> new State());
+    }
+}

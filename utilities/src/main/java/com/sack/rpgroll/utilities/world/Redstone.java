@@ -26,7 +26,7 @@ public enum Redstone {
         return name().toLowerCase(Locale.ROOT);
     }
 
-    boolean runs(WorldAccess world, BlockPos at) {
+    public boolean runs(WorldAccess world, BlockPos at) {
         return this == ALWAYS || world.powered(at) == (this == POWERED);
     }
 }
