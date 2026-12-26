@@ -475,7 +475,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "valve" -> new ValveType(d, look, valves);
             case "link" -> new LinkType(d, energyConfig, look, crossings::works);
             case "bridge" -> new BridgeType(d, energyConfig, look, crossings::works);
-            case "signal" -> new SignalType(d, look, x -> signals.on(x.pos));
+            case "signal" -> new SignalType(d, look);
             case "switch" -> new SwitchType(d, look, front, x -> {
                 grids.get(Carry.ITEM).deactivate(x);
                 grids.get(Carry.ITEM).activate(x);

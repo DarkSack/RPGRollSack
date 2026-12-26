@@ -138,13 +138,30 @@ class SignalsTest {
         for (DeviceType t : List.of(TANK, crusher, PIPE)) assertFalse(Pipes.arm(device(SIGNAL, 0, 0, 0), device(t, 1, 0, 0), 2, () -> CONFIG));
     }
 
-    @Test void theCableLightsUp() {
-        Signals[] s = {signals};
-        SignalType t = new SignalType(TestBlocks.def("signal_cable", "{type: signal, tier: 2}"), () -> BlockLook.of("signal_cable"), d -> s[0].on(d.pos));
-        Device d = put(t, 0, 0);
-        powered.add(d.pos);
-        ticks(1);
-        t.tick(d, 10);
-        assertEquals(DeviceState.ON, d.state());
+    /** El estado de cada cable, que es su modelo, lo pone su red cuando cambia: mil cables quietos no gastan su turno. */
+    @Test void theCablesLightUpAndGoOutWithoutTicking() {
+        List<Device> all = cables(0, 99);
+        assertEquals(0, SIGNAL.tickInterval());
+        powered.add(at(0, 0, 0));
+        ticks(20);
+        assertTrue(all.stream().allMatch(d -> d.state() == DeviceState.ON));
+        all.forEach(Device::clearChanged);
+        ticks(20);
+        assertTrue(all.stream().noneMatch(Device::unsaved));
+        grid.deactivate(all.get(50));
+        ticks(20);
+        assertEquals(List.of(DeviceState.ON, DeviceState.OFF), List.of(all.get(49).state(), all.get(51).state()));
+        powered.clear();
+        ticks(20);
+        assertEquals(DeviceState.OFF, all.getFirst().state());
+    }
+
+    /** Como al cargar el chunk de uno que se guardó encendido. */
+    @Test void aCableLeftOnGoesOut() {
+        Device d = device(SIGNAL, 0, 0, 0);
+        d.setState(DeviceState.ON);
+        grid.activate(d);
+        ticks(2);
+        assertEquals(DeviceState.OFF, d.state());
     }
 }

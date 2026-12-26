@@ -1,6 +1,7 @@
 package com.sack.rpgroll.utilities.pipe;
 
 import com.sack.rpgroll.utilities.api.EnergyRole;
+import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.energy.EnergyGraph;
@@ -31,8 +32,13 @@ public final class Signals {
         int next;
         /** Cuántas van miradas desde que se quedó sin ella. */
         int seen;
+        /** A cuántas les falta ponerles el estado. */
+        int paint;
 
-        Net(List<BlockPos> cables) { this.cables = cables; }
+        Net(List<BlockPos> cables) {
+            this.cables = cables;
+            this.paint = cables.size();
+        }
     }
 
     /** @param vanilla si a esa posición le llega redstone del juego */
@@ -57,7 +63,10 @@ public final class Signals {
         update();
         for (Net n : nets.values()) {
             if (n.source != null) {
-                if (vanilla.test(n.source)) continue;
+                if (vanilla.test(n.source)) {
+                    show(n, true);
+                    continue;
+                }
                 n.source = null;
                 n.seen = 0;
             }
@@ -67,8 +76,18 @@ public final class Signals {
                 n.seen++;
                 if (vanilla.test(p)) n.source = p;
             }
-            if (n.source != null) n.on = true;
-            else if (n.seen >= n.cables.size()) n.on = false;
+            show(n, n.source != null || n.on && n.seen < n.cables.size());
+        }
+    }
+
+    /** Enciende o apaga la red, y pone el estado de una décima parte de sus cables si aún les falta. */
+    private void show(Net n, boolean on) {
+        if (n.on != on) n.paint = n.cables.size();
+        n.on = on;
+        DeviceState is = on ? DeviceState.ON : DeviceState.OFF;
+        for (int i = (n.cables.size() + 9) / 10; i > 0 && n.paint > 0; i--) {
+            Device d = grid.at(n.cables.get(--n.paint));
+            if (d != null && d.state() != is) d.setState(is);
         }
     }
 

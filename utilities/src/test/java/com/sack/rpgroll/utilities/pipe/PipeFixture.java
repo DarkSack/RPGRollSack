@@ -46,7 +46,7 @@ final class PipeFixture {
     static final LinkType PORTAL = link("dimensional_connector", 5, "both", "dimensional");
     static final BridgeType BRIDGE = new BridgeType(TestBlocks.def("network_bridge", "{type: bridge, tier: 2}"), EnergyConfig.DEFAULTS,
             () -> BlockLook.of("network_bridge"), d -> true);
-    static final SignalType SIGNAL = new SignalType(TestBlocks.def("signal_cable", "{type: signal, tier: 2}"), () -> BlockLook.of("signal_cable"), d -> false);
+    static final SignalType SIGNAL = new SignalType(TestBlocks.def("signal_cable", "{type: signal, tier: 2}"), () -> BlockLook.of("signal_cable"));
 
     static final com.sack.rpgroll.utilities.recipe.RecipeItems ITEMS = new com.sack.rpgroll.utilities.recipe.RecipeItems(id -> java.util.Optional.empty(),
             s -> java.util.Optional.of(STACKS.kind(s)), s -> false, m -> STACKS.of(m.name(), 1), STACKS);
