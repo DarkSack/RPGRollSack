@@ -15,6 +15,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -25,8 +26,8 @@ import java.util.concurrent.CompletableFuture;
 
 /** Lo movido en los cofres del juego (u_chest y u_chest_move); todo corre en el hilo de la base. */
 public final class ChestRepository {
-    /** Cuánto se espera a que vuelva a cargarse el chunk de un cofre de antes de arrancar. */
-    private static final long OLD_SESSION = 30L * 86_400_000L;
+    /** Cuánto se recuerda un cofre que se quitó: una caída lo devuelve, pero su chunk puede tardar en cargarse. */
+    private static final long GONE = 30L * 86_400_000L;
 
     private final Database db;
 
@@ -143,21 +144,23 @@ public final class ChestRepository {
         });
     }
 
-    /**
-     * Olvida lo de esta sesión con más de {@code keep} ms, salvo en los mundos que no se guardan solos, y lo de antes de
-     * arrancar cuando pasan treinta días: tras una caída, un chunk puede tardar en volver a cargarse.
-     */
-    public CompletableFuture<Void> purge(long sessionStart, long now, long keep, Set<String> withoutAutosave) {
+    /** Los chunks con algún cofre que comparar al cargarlos. */
+    public CompletableFuture<Set<ChunkKey>> chunks() {
+        return db.submit(c -> {
+            Set<ChunkKey> out = new HashSet<>();
+            try (PreparedStatement ps = c.prepareStatement("SELECT world, x, z FROM u_chest WHERE gone_at IS NULL"); ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) out.add(new ChunkKey(rs.getString(1), rs.getInt(2) >> 4, rs.getInt(3) >> 4));
+            }
+            return out;
+        });
+    }
+
+    /** Olvida los que se quitaron hace más de treinta días. Los demás esperan a que se carguen: su marca aún puede hacer falta. */
+    public CompletableFuture<Void> purge(long now) {
         return db.transaction(c -> {
-            String skip = withoutAutosave.isEmpty() ? "" : " AND chest NOT IN (SELECT id FROM u_chest WHERE world IN ("
-                    + String.join(",", withoutAutosave.stream().map(w -> "?").toList()) + "))";
             try (PreparedStatement ps = c.prepareStatement(
-                    "DELETE FROM u_chest_move WHERE (at < ? OR (at >= ? AND at < ?))" + skip)) {
-                ps.setLong(1, now - OLD_SESSION);
-                ps.setLong(2, sessionStart);
-                ps.setLong(3, now - keep);
-                int i = 4;
-                for (String w : withoutAutosave) ps.setString(i++, w);
+                    "DELETE FROM u_chest_move WHERE chest IN (SELECT id FROM u_chest WHERE gone_at < ?)")) {
+                ps.setLong(1, now - GONE);
                 ps.executeUpdate();
             }
             clean(c);

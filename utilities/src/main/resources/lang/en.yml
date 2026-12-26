@@ -11,7 +11,11 @@ place:
     limit-player: "&cYou reached your device limit."
     limit-chunk: "&cThis chunk already has the maximum number of devices."
   failed: "&cThe device could not be placed; it was given back to you."
+chest:
+  waiting: "&eThat chest is being checked. Try again."
 device:
+  debug_chest:
+    name: "Diagnostic chest"
   debug_buffer:
     name: "Diagnostic buffer"
   sneak_to_break: "&eSneak and hit to break the whole machine."

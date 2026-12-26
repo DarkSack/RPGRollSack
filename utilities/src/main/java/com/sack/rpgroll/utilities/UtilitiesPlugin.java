@@ -1,5 +1,9 @@
 package com.sack.rpgroll.utilities;
 
+import com.sack.rpgroll.utilities.chest.BukkitChestWorld;
+import com.sack.rpgroll.utilities.chest.ChestListener;
+import com.sack.rpgroll.utilities.chest.ChestRepository;
+import com.sack.rpgroll.utilities.chest.ChestStore;
 import com.sack.rpgroll.utilities.device.Absorbed;
 import com.sack.rpgroll.utilities.gui.DetectorMenu;
 import com.sack.rpgroll.utilities.recipe.Brewing;
@@ -23,6 +27,7 @@ import com.sack.rpgroll.common.recipe.RecipeStation;
 import com.sack.rpgroll.utilities.command.RpguAdminCommands;
 import com.sack.rpgroll.utilities.command.RpguCommand;
 import com.sack.rpgroll.utilities.debug.DebugBufferType;
+import com.sack.rpgroll.utilities.debug.DebugChestType;
 import com.sack.rpgroll.utilities.storage.Backups;
 import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.EnergySpec;
@@ -188,6 +193,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private Journal journal;
     private Flusher flusher;
     private UtilitiesScheduler scheduler;
+    private ChestStore chests;
     private DeviceGuardListener guard;
     private DeviceListener deviceListener;
     private DeviceService devices;
@@ -264,7 +270,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         });
         registry = new UtilitiesRegistry(m -> Bukkit.createBlockData(m).createBlockState() instanceof Container);
         if (getConfig().getBoolean("debug.test-devices", false)) {
-            registry.register(this, new DebugBufferType()); // herramienta de diagnóstico, solo si el admin la pide
+            // herramientas de diagnóstico, solo si el admin las pide
+            registry.register(this, new DebugBufferType());
+            registry.register(this, new DebugChestType(() -> chests, d -> devices.moved(d, d)));
         }
         items = new UtilitiesItems(lang);
         journal = new Journal(database, getLogger());
@@ -273,7 +281,13 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         scheduler = new UtilitiesScheduler(System::nanoTime, () -> Bukkit.getWorlds().get(0).getGameTime(),
                 Bukkit::getAverageTickTime, perf.getLong("max-ms-per-tick", 2) * 1_000_000L,
                 perf.getInt("max-ops-per-tick", 500), audit, thresholds(perf));
-        Bukkit.getScheduler().runTaskTimer(this, scheduler, 1L, 1L);
+        Bukkit.getScheduler().runTaskTimer(this, () -> {
+            try {
+                scheduler.run();
+            } finally {
+                if (chests != null) chests.endTick();
+            }
+        }, 1L, 1L);
         DeviceDisplays displays = new DeviceDisplays(Bukkit::getWorld);
         DeviceService devices = new DeviceService(database, new DeviceRepository(database), journal,
                 audit, index, new ChunkMarkers(), displays, items,
@@ -333,6 +347,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             getLogger().log(Level.WARNING, "No se pudo limpiar u_absorbed; se reintenta en diez minutos.", ex);
             return null;
         }));
+        chests(devices, audit);
         devices.registerJournalHandlers(journal);
         BiPredicate<Player, Device> canUse = (p, d) -> DeviceListener.allowed(p, d, trust, true, "rpgutilities.machine.use");
         BiPredicate<Device, Device> mutual = (a, b) -> DeviceListener.canAccess(a.owner, b.owner, b.access, trust, true)
@@ -418,7 +433,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         fixedRecipes.addAll(compression.recipes());
         var fixedIds = fixedRecipes.stream().map(UtilRecipe::id).collect(java.util.stream.Collectors.toSet());
         recipeLoader = new RecipeLoader(new File(getDataFolder(), "recipes.yml"), s -> RecipesConfig.load(s, materials::has,
-                id -> !DebugBufferType.ID.equals(id) && (registry.get(id).isPresent() || admin.extraItems().containsKey(id)),
+                id -> !DebugBufferType.ID.equals(id) && !DebugChestType.ID.equals(id) && (registry.get(id).isPresent() || admin.extraItems().containsKey(id)),
                 fixedIds, this::tableCapacity, Material::isItem, this::recipeMachine, recipeImports(), fixedRecipes,
                 id -> fluidsConfig.get(id) != null),
                 fixedRecipes, getLogger());
@@ -1022,6 +1037,25 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 log.log(Level.SEVERE, "Al cerrar el menú de " + p.getName(), e);
             }
         }
+    }
+
+    /** Los cofres del juego que usan las tuberías, con lo que una caída pudo dejar distinto. */
+    private void chests(DeviceService devices, AuditLog audit) {
+        ChestRepository repo = new ChestRepository(database);
+        java.util.Set<com.sack.rpgroll.utilities.device.ChunkKey> known = null;
+        try {
+            known = repo.chunks().join();
+        } catch (RuntimeException e) {
+            getLogger().log(Level.SEVERE, "No se pudo leer u_chest; se preguntará a la base al cargar cada chunk.", e);
+        }
+        chests = new ChestStore(new BukkitChestWorld(), repo, Stacks.BUKKIT, main, devices::flushMoves, audit, System::currentTimeMillis, known);
+        devices.chests(chests);
+        getServer().getPluginManager().registerEvents(new ChestListener(chests, lang), this);
+        for (var w : Bukkit.getWorlds()) for (var c : w.getLoadedChunks()) chests.onChunk(ChestListener.key(c), false);
+        long keep = Math.max(5, YamlConfiguration.loadConfiguration(new File(getDataFolder(), "storage.yml"))
+                .getLong("chest-history-minutes", 20)) * 60_000L;
+        scheduler.addSystemTask("chests", 20, now -> chests.second());
+        scheduler.addSystemTask("chests-old", 12_000, now -> chests.clean(keep));
     }
 
     private void step(String what, Runnable r) {

@@ -4,6 +4,9 @@
 type: sqlite
 # Cada cuántos segundos se vuelcan a la base los dispositivos modificados.
 flush-seconds: 30
+# Cuántos minutos se recuerda lo que una tubería movió en un cofre del juego, para ponerlo al día tras una caída. Tiene
+# que ser varias veces el autoguardado del mundo (Paper: cinco minutos). Mínimo 5.
+chest-history-minutes: 20
 sqlite:
   file: data.db
 mysql:

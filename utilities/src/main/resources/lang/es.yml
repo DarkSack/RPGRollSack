@@ -11,7 +11,11 @@ place:
     limit-player: "&cLlegaste a tu límite de dispositivos."
     limit-chunk: "&cEste chunk ya tiene el máximo de dispositivos."
   failed: "&cNo se pudo colocar el dispositivo; te lo devolvimos."
+chest:
+  waiting: "&eEse cofre se está comprobando. Prueba otra vez."
 device:
+  debug_chest:
+    name: "Cofre de diagnóstico"
   debug_buffer:
     name: "Búfer de diagnóstico"
   sneak_to_break: "&eAgáchate y golpea para romper la máquina entera."

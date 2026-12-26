@@ -104,36 +104,16 @@ class ChestRepositoryTest {
         assertEquals(Map.of(), chests.load(here, Set.of(chest)).join()); // sin historia no hay nada que recordar
     }
 
-    @Test void theOldOnesGoExceptWhereTheWorldDoesNotSaveItself() {
+    @Test void onlyTheOnesRemovedLongAgoAreForgotten() {
         long day = 86_400_000L;
-        long now = 100 * day;
-        long started = now - 60_000L * 60;
-        UUID other = UUID.randomUUID();
-        UUID before = UUID.randomUUID();
-        UUID ancient = UUID.randomUUID();
-        BlockPos away = new BlockPos("quiet", 5, 64, 3);
-        devices.saveBatch(List.of(), List.of(row(1, Map.of("iron", 1)), row(2, Map.of("iron", 2)), new Row(other, away, 1, Map.of("iron", 1)),
-                new Row(before, new BlockPos("w", 8, 64, 3), 1, Map.of("iron", 1)),
-                new Row(ancient, new BlockPos("w", 9, 64, 3), 1, Map.of("iron", 1)))).join();
-        stamp(chest, 1, now - 21 * 60_000L);
-        stamp(chest, 2, now - 19 * 60_000L);
-        stamp(other, 1, now - 21 * 60_000L);
-        stamp(before, 1, started - day);          // de antes de arrancar: su chunk puede no haberse cargado aún
-        stamp(ancient, 1, started - 31 * day);
-        chests.purge(started, now, 20 * 60_000L, Set.of("quiet")).join();
-        Map<UUID, History> left = chests.load(here, Set.of(other)).join();
-        assertEquals(Set.of(chest, other, before), left.keySet());
-        assertEquals(List.of(2L), left.get(chest).rows().stream().map(Row::seq).toList());
-    }
-
-    private void stamp(UUID id, long seq, long when) {
-        db.submit(c -> {
-            try (var ps = c.prepareStatement("UPDATE u_chest_move SET at = ? WHERE chest = ? AND seq = ?")) {
-                ps.setLong(1, when);
-                ps.setString(2, id.toString());
-                ps.setLong(3, seq);
-                return ps.executeUpdate();
-            }
-        }).join();
+        UUID recent = UUID.randomUUID();
+        UUID old = UUID.randomUUID();
+        devices.saveBatch(List.of(), List.of(row(1, Map.of("iron", 1)), new Row(recent, new BlockPos("w", 40, 64, 3), 1, Map.of("iron", 1)),
+                new Row(old, new BlockPos("w", 60, 64, 3), 1, Map.of("iron", 1)))).join();
+        chests.gone(recent, 69 * day).join();
+        chests.gone(old, 69 * day - 1).join();
+        chests.purge(99 * day).join();
+        assertEquals(Set.of(chest, recent), chests.load(here, Set.of(recent, old)).join().keySet());
+        assertEquals(Set.of(here), chests.chunks().join());
     }
 }
