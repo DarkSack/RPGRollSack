@@ -26,7 +26,7 @@ Desde la raíz del repo y siempre después de fase2/construir.py, que borra todo
 
     python -I utilities/art/fase3/fondos.py [ruta a sackito-network/infra/maquinas] [carpeta de las vistas previas]
 
-Las vistas previas son menus.png de fase4, el de fase4b2 (con los de fluidos), el de fase4c2, el de fase4d1, el de fase4d2, el de fase4e, el de fase5a y el de fase5b.
+Las vistas previas son menus.png de fase4, el de fase4b2 (con los de fluidos), el de fase4c2, el de fase4d1, el de fase4d2, el de fase4e, el de fase5a, el de fase5b y el de fase5c.
 """
 import json
 import sys
@@ -125,6 +125,11 @@ TANK = ('forja', 3, [11, 13, 15], {}, [4, 18, 20, 22, 24, 26])
 # La válvula (ValveMenu): redstone, abrir o cerrar, qué líquido y cuánto; estado, dueño, info y acceso.
 VALVE = ('forja', 3, [], {}, [10, 13, 15, 16, 18, 20, 22, 26])
 VALVE_COLOR = (200, 152, 60)
+
+# Los enlaces y el puente (CrossingMenu): qué pasa (1, 3, 5, 7), nueve marcas, su modo, redstone, frente o modo y receptores.
+CROSSING = ('forja', 4, rng(9, 17), {}, [1, 3, 5, 7, 18, 20, 24, 27, 29, 31, 35])
+KINDS = {1: (168, 116, 60), 3: (47, 106, 168), 5: (112, 196, 60), 7: (204, 52, 48)}
+LINK, BRIDGE, RECEIVER = (124, 84, 208), (212, 124, 48), (44, 168, 160)
 
 
 def fluid_machine(inputs, outputs, tanks, buckets=True, marks=False):
@@ -284,6 +289,44 @@ def network(m, im):
             d.rectangle([x, y - 5, x + 2, y + 4], fill=(184, 134, 42), outline=m.OUT)
 
 
+def waves(m, d, slot, color, out=True):
+    """Tres ondas que salen (o llegan) de una antena."""
+    x, y = m.center(slot)
+    x += -7 if out else 6
+    d.rectangle([x - 1, y - 2, x + 1, y + 1], fill=color, outline=m.OUT)
+    for n in (5, 8, 11):
+        d.arc([x - n, y - n, x + n, y + n], *((-40, 40) if out else (140, 220)), fill=color, width=2)
+
+
+def crossing(m, color, bridge, im):
+    """Los cuatro botones de lo que pasa sobre la banda, las marcas con su marco y, abajo, hacia dónde va."""
+    d = band(m, color, im)
+    for slot, kind in KINDS.items():
+        hole(m, d, slot, kind)
+    for slot in rng(9, 17):
+        tank(m, d, slot, color)
+    if bridge:
+        arrow(m, d, 22, color)
+    else:
+        waves(m, d, 22, color)
+
+
+def receiver(m, color, im):
+    """De los que envían a lo que llegó."""
+    d = band(m, color, im)
+    waves(m, d, 11, color, out=False)
+    arrow(m, d, 12, color)
+
+
+def receivers(m, color, im):
+    """Una antena a cada lado del botón de volver."""
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(im)
+    d.rectangle([5, 5, 6, 14], fill=color)
+    waves(m, d, 47, color)
+    waves(m, d, 51, color, out=False)
+
+
 def pattern(m, im):
     """La flecha del patrón a lo que se fabrica."""
     from PIL import ImageDraw
@@ -338,6 +381,12 @@ def main(maquinas, preview_dir):
     menus.update(pipes)
     conduits = {'valve': (VALVE, OUT_TRANSPORT, partial(valve, m, VALVE_COLOR)), 'tank_generic': menus['tank_generic']}
     menus.update(conduits)
+    kind, rows, content, icons, slots = CROSSING
+    links = {'crossing_link': ((kind, rows, content, icons, slots + [26]), OUT_TRANSPORT, partial(crossing, m, LINK, False)),
+             'crossing_bridge': (CROSSING, OUT_TRANSPORT, partial(crossing, m, BRIDGE, True)),
+             'receiver': (('forja', 3, [], {}, [10, 13, 16, 20, 22, 26]), OUT_TRANSPORT, partial(receiver, m, RECEIVER)),
+             'receivers': (('forja', 6, rng(0, 44), {}, [45, 49, 53]), OUT_TRANSPORT, partial(receivers, m, LINK))}
+    menus.update(links)
     mj.MENUS_JUGADOR.update({k: v[0] for k, v in menus.items()})
     images = []
     for menu_id, ((_, rows, *_rest), out, finish) in menus.items():
@@ -361,9 +410,9 @@ def main(maquinas, preview_dir):
                {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/menus/invisible'}})
     write_json(OUT / 'items' / 'menus' / 'invisible.json',
                {'model': {'type': 'minecraft:model', 'model': f'{NS}:menus/invisible'}})
-    for phase, own in (('fase4', menus.keys() - fluids.keys() - late.keys() - inside.keys() - world.keys() - big.keys() - pipes.keys() - {'valve'}), ('fase4b2', fluids.keys()),
+    for phase, own in (('fase4', menus.keys() - fluids.keys() - late.keys() - inside.keys() - world.keys() - big.keys() - pipes.keys() - links.keys() - {'valve'}), ('fase4b2', fluids.keys()),
                        ('fase4c2', late.keys()), ('fase4d1', inside.keys()), ('fase4d2', world.keys()), ('fase4e', big.keys()),
-                       ('fase5a', pipes.keys()), ('fase5b', conduits.keys())):
+                       ('fase5a', pipes.keys()), ('fase5b', conduits.keys()), ('fase5c', links.keys())):
         preview([x for x in images if x[0] in own], Path(preview_dir) / phase / 'menus.png')
     print(f'fondos: {len(images)} menús e invisible en {OUT}, {OUT_MACHINES} y {OUT_TRANSPORT}')
 

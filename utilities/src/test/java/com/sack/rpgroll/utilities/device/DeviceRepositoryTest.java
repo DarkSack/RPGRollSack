@@ -295,4 +295,27 @@ class DeviceRepositoryTest {
         }).join();
         return id;
     }
+
+    /** Los colocados del dueño, por mundo y posición, y los de esos ids estén donde estén. */
+    @Test void byOwnerAndTypes() {
+        UUID owner = new UUID(0, 7);
+        java.util.function.BiFunction<String, BlockPos, UUID> put = (type, p) -> {
+            UUID id = UUID.randomUUID();
+            repo.insert(new DeviceRow(id, type, p, owner, "TRUSTED", DeviceState.OFF, "{}", false, Map.of())).join();
+            return id;
+        };
+        UUID b = put.apply("receiver", new BlockPos("w", 9, 1, 1));
+        UUID a = put.apply("receiver", new BlockPos("w", -3, 1, 1));
+        UUID c = put.apply("portal", new BlockPos("a", 50, 1, 1));
+        put.apply("cable", new BlockPos("w", 1, 1, 1));
+        UUID item = put.apply("receiver", null);
+        put.apply("receiver", null);
+        DeviceRow foreign = row(UUID.randomUUID(), 70, Map.of());
+        repo.insert(foreign).join();
+        assertEquals(List.of(c, a, b), repo.byOwner(owner, java.util.Set.of("receiver", "portal"), List.of()).join().stream().map(DeviceRow::id).toList());
+        var all = repo.byOwner(owner, java.util.Set.of("receiver"), List.of(item, foreign.id(), a, UUID.randomUUID())).join().stream().map(DeviceRow::id).toList();
+        assertEquals(4, all.size());
+        assertTrue(all.containsAll(List.of(a, b, item, foreign.id())));
+        assertTrue(repo.byOwner(owner, java.util.Set.of(), List.of()).join().isEmpty());
+    }
 }

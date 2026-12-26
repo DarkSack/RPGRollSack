@@ -10,6 +10,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -345,6 +348,30 @@ public final class DeviceRepository {
     public CompletableFuture<List<DeviceRow>> byOwner(UUID owner) {
         return db.submit(c -> query(c, "owner = ?", ps -> ps.setString(1, owner.toString())));
     }
+
+    /**
+     * Los colocados de ese dueño y esos tipos, por mundo y posición, y los de {@code also} estén donde estén, sean de quien sean.
+     */
+    public CompletableFuture<List<DeviceRow>> byOwner(UUID owner, Set<String> types, Collection<UUID> also) {
+        if (types.isEmpty() && also.isEmpty()) return CompletableFuture.completedFuture(List.of());
+        List<String> args = new ArrayList<>();
+        List<String> where = new ArrayList<>();
+        if (!types.isEmpty()) {
+            where.add("(owner = ? AND world IS NOT NULL AND type IN (" + marks(types.size()) + "))");
+            args.add(owner.toString());
+            args.addAll(types);
+        }
+        if (!also.isEmpty()) {
+            where.add("id IN (" + marks(also.size()) + ")");
+            also.forEach(id -> args.add(id.toString()));
+        }
+        return db.submit(c -> query(c, String.join(" OR ", where), ps -> {
+            for (int i = 0; i < args.size(); i++) ps.setString(i + 1, args.get(i));
+        }).stream().sorted(Comparator.comparing(DeviceRow::pos, Comparator.nullsLast(Comparator.comparing(BlockPos::world)
+                .thenComparingInt(BlockPos::x).thenComparingInt(BlockPos::z).thenComparingInt(BlockPos::y)))).toList());
+    }
+
+    private static String marks(int n) { return String.join(",", Collections.nCopies(n, "?")); }
 
     public CompletableFuture<Integer> countByOwner(UUID owner) {
         return db.submit(c -> {

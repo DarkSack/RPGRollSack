@@ -5,7 +5,9 @@ import com.sack.rpgroll.utilities.chest.ChestListener;
 import com.sack.rpgroll.utilities.chest.ChestRepository;
 import com.sack.rpgroll.utilities.chest.ChestStore;
 import com.sack.rpgroll.utilities.device.Absorbed;
+import com.sack.rpgroll.utilities.gui.CrossingMenu;
 import com.sack.rpgroll.utilities.gui.DetectorMenu;
+import com.sack.rpgroll.utilities.gui.ReceiverMenu;
 import com.sack.rpgroll.utilities.recipe.Brewing;
 import com.sack.rpgroll.utilities.recipe.PotionKeys;
 import com.sack.rpgroll.utilities.machine.SorterType;
@@ -69,6 +71,7 @@ import com.sack.rpgroll.utilities.pipe.EndWork;
 import com.sack.rpgroll.utilities.pipe.FlowMeter;
 import com.sack.rpgroll.utilities.pipe.BridgeType;
 import com.sack.rpgroll.utilities.pipe.Carry;
+import com.sack.rpgroll.utilities.pipe.Crossing;
 import com.sack.rpgroll.utilities.pipe.Crossings;
 import com.sack.rpgroll.utilities.pipe.ConduitType;
 import com.sack.rpgroll.utilities.pipe.FluidRoutes;
@@ -239,6 +242,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         return out;
     }
     private Ghost ghost;
+    private java.util.function.BiConsumer<Player, Device> openDevice;
     private Links.Rules linkRules;
     private ItemEnergyRepository itemEnergy;
     private CompressionRecipes compression;
@@ -477,27 +481,33 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         };
         fluidIcons = new FluidIcons(lang, () -> fluidsConfig, () -> recipeItems, Stacks.BUKKIT, this::locale, new Emptying(front::now,
                 (who, d, what) -> audit.record(who.getName(), "device.tank.emptied", d.id.toString(), what)));
+        CrossingMenu.Tools crossingTools = new CrossingMenu.Tools(crossings, links, () -> recipeItems, Stacks.BUKKIT,
+                d -> grids.values().forEach(g -> g.refresh(d)), d -> rows.byOwner(d.owner, receiverTypes((LinkType) d.type), Links.of(d)),
+                registry::get, (p, d) -> openDevice.accept(p, d));
         // recipeLoader y recipeItems se leen al abrir el menú: se crean más abajo, con los materiales.
+        openDevice = (p, d) -> {
+            if (d.type instanceof SwitchType t) { // sin menú: el clic es la palanca
+                t.toggle(d);
+                p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_LEVER_CLICK, 0.6f, SwitchType.open(d) ? 1.2f : 0.8f);
+                p.sendActionBar(lang.component(SwitchType.open(d) ? "device.switch.open" : "device.switch.closed"));
+                return;
+            }
+            (switch (d.type) {
+            case TableType t -> new TableMenu(p, d, lang, index, trust, main, canUse, () -> recipeLoader.current(),
+                    recipeItems, Stacks.BUKKIT, prompts, "");
+            case WorkMachine t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons, blueprint);
+            case EndType t -> new EndMenu(p, d, lang, index, trust, main, canUse,
+                    new EndMenu.Tools(ends, pipeStats, () -> recipeItems, Stacks.BUKKIT));
+            case ValveType t -> new ValveMenu(p, d, lang, index, trust, main, canUse, fluidIcons, valves);
+            case LinkType t when t.receives(d) -> new ReceiverMenu(p, d, lang, index, trust, main, canUse, crossingTools);
+            case Crossing t -> new CrossingMenu(p, d, lang, index, trust, main, canUse, crossingTools);
+            case DetectorType t -> new DetectorMenu(p, d, lang, index, trust, main, canUse);
+            case OneTankType t -> new FluidDeviceMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
+            default -> new DeviceMenu(p, d, lang, index, trust, main, canUse, fluidIcons);
+            }).open();
+        };
         deviceListener = new DeviceListener(devices, index, items, registry, placementRules(), trust, lang,
-                (p, d) -> {
-                    if (d.type instanceof SwitchType t) { // sin menú: el clic es la palanca
-                        t.toggle(d);
-                        p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_LEVER_CLICK, 0.6f, SwitchType.open(d) ? 1.2f : 0.8f);
-                        p.sendActionBar(lang.component(SwitchType.open(d) ? "device.switch.open" : "device.switch.closed"));
-                        return;
-                    }
-                    (switch (d.type) {
-                    case TableType t -> new TableMenu(p, d, lang, index, trust, main, canUse, () -> recipeLoader.current(),
-                            recipeItems, Stacks.BUKKIT, prompts, "");
-                    case WorkMachine t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons, blueprint);
-                    case EndType t -> new EndMenu(p, d, lang, index, trust, main, canUse,
-                            new EndMenu.Tools(ends, pipeStats, () -> recipeItems, Stacks.BUKKIT));
-                    case ValveType t -> new ValveMenu(p, d, lang, index, trust, main, canUse, fluidIcons, valves);
-                    case DetectorType t -> new DetectorMenu(p, d, lang, index, trust, main, canUse);
-                    case OneTankType t -> new FluidDeviceMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
-                    default -> new DeviceMenu(p, d, lang, index, trust, main, canUse, fluidIcons);
-                    }).open();
-                },
+                openDevice,
                 Bukkit.getPluginManager()::callEvent);
         getServer().getPluginManager().registerEvents(deviceListener, this);
         guard = new DeviceGuardListener(index, devices, explosionPolicy());
@@ -740,6 +750,12 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     }
 
     private static final long WIRELESS_RANGE = 512;
+
+    /** Los tipos que pueden recibir de ese. */
+    private java.util.Set<String> receiverTypes(LinkType from) {
+        return registry.ids().stream().filter(id -> registry.get(id).orElseThrow() instanceof LinkType l && l.role() != LinkType.Role.SEND
+                && l.dimensional() == from.dimensional()).collect(java.util.stream.Collectors.toSet());
+    }
 
     private Links.Rules linkRules() {
         return linkRules(getConfig(), key -> {
