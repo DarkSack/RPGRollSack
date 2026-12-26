@@ -297,7 +297,7 @@ public final class RpguAdminCommands {
         Pipes.View tubes = pos == null || pipes == null ? null : Pipes.view(pipes, pos);
         if (tubes != null) {
             lang.send(s, "pipe.network", "pipes", tubes.pipes(), "ends", tubes.ends().size(), "machines", tubes.machines(),
-                    "moved", tubes.ends().stream().mapToInt(pipeStats::lastMinute).sum());
+                    "moved", tubes.ends().stream().mapToLong(pipeStats::lastMinute).sum());
         }
         boolean wet = false;
         for (FluidRoutes r : pos == null ? List.<FluidRoutes>of() : liquids) {

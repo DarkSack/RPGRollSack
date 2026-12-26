@@ -228,7 +228,7 @@ class FluidRoutesTest extends FluidLine {
                 java.util.stream.Stream.of(from, ready, full, unused, closed, fixed, other).map(this::why).toList());
         FluidRoutes r = routes.get(0);
         assertEquals(List.of(6, 7, 0), List.of(r.view(at(1, 0, 0)).pieces(), r.view(at(1, 0, 0)).tanks().size(), r.view(at(1, 0, 0)).valves().size()));
-        assertEquals(List.of(250, 0, 0, 250), List.of(r.given(from), r.received(from), r.given(ready), r.received(ready)));
+        assertEquals(List.of(250L, 0L, 0L, 250L), List.of(r.given(from), r.received(from), r.given(ready), r.received(ready)));
         load(from, "water", 0);
         assertEquals(Why.NOTHING, why(ready));
         assertNull(r.view(at(9, 9, 9)));

@@ -69,6 +69,7 @@ import com.sack.rpgroll.utilities.pipe.EndWork;
 import com.sack.rpgroll.utilities.pipe.FlowMeter;
 import com.sack.rpgroll.utilities.pipe.BridgeType;
 import com.sack.rpgroll.utilities.pipe.Carry;
+import com.sack.rpgroll.utilities.pipe.Crossings;
 import com.sack.rpgroll.utilities.pipe.ConduitType;
 import com.sack.rpgroll.utilities.pipe.FluidRoutes;
 import com.sack.rpgroll.utilities.pipe.PipeFx;
@@ -413,10 +414,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                     fx.moved(end, out);
                 });
         Valves valves = new Valves(front, front::now);
-        PipeRoutes routes = routing[0] = new PipeRoutes(grids.get(Carry.ITEM), mutual, devices::moved, ends::target, Stacks.BUKKIT);
+        Crossings crossings = new Crossings(front, front::now, () -> recipeItems, Stacks.BUKKIT);
+        PipeRoutes routes = routing[0] = new PipeRoutes(grids.get(Carry.ITEM), mutual, devices::moved, ends::target, Stacks.BUKKIT, crossings);
         List<FluidRoutes> liquids = List.of(
-                new FluidRoutes(Carry.FLUID, grids.get(Carry.FLUID), mutual, devices::moved, front::now, valves),
-                new FluidRoutes(Carry.EXPERIENCE, grids.get(Carry.EXPERIENCE), mutual, devices::moved, front::now, valves));
+                new FluidRoutes(Carry.FLUID, grids.get(Carry.FLUID), mutual, devices::moved, front::now, valves, crossings),
+                new FluidRoutes(Carry.EXPERIENCE, grids.get(Carry.EXPERIENCE), mutual, devices::moved, front::now, valves, crossings));
         ItemPusher pusher = new ItemPusher(index, mutual, devices::moved,
                 new FluidPusher(() -> fluidsConfig, tier -> energyConfig.tier(tier).fluidTransfer(), liquids), routes::send);
         loadFluids();
@@ -454,8 +456,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "extractor", "inserter", "transfer_node" -> new EndType(d, look, ends::tick,
                     s -> Upgrades.FILTER.equals(recipeItems.keyOf(s)));
             case "valve" -> new ValveType(d, look, valves);
-            case "link" -> new LinkType(d, energyConfig, look, x -> false);
-            case "bridge" -> new BridgeType(d, energyConfig, look, x -> false);
+            case "link" -> new LinkType(d, energyConfig, look, x -> crossings.why(x) == Crossings.Why.WORKING);
+            case "bridge" -> new BridgeType(d, energyConfig, look, x -> crossings.why(x) == Crossings.Why.WORKING);
             case "signal" -> new SignalType(d, look, x -> false);
             case "switch" -> new SwitchType(d, look, front, x -> {
                 grids.get(Carry.ITEM).deactivate(x);

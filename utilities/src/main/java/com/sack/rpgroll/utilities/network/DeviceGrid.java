@@ -5,6 +5,7 @@ import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.energy.EnergyGraph;
 import com.sack.rpgroll.utilities.energy.EnergyService.AccessModel;
+import com.sack.rpgroll.utilities.pipe.Crossing;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -43,6 +44,7 @@ public final class DeviceGrid {
     private final ToIntFunction<Device> closed;
     private final Predicate<Device> isApart;
     private final Set<BlockPos> apart = new LinkedHashSet<>();
+    private final Set<Device> crossings = new LinkedHashSet<>();
     private final EnergyGraph graph = new EnergyGraph(this::linked);
     /** Las demás posiciones de una máquina montada; la red puede tocarla por cualquiera. */
     private final Map<Device, Set<BlockPos>> extents = new HashMap<>();
@@ -106,6 +108,7 @@ public final class DeviceGrid {
         Part is = part.apply(d).orElse(null);
         if (is == null || !d.usable() || at(d.pos) == d) return;
         List<BlockPos> at = positions(d);
+        if (d.type instanceof Crossing) crossings.add(d);
         Seen now = new Seen(d, d.access, closed.applyAsInt(d), is.role() == EnergyRole.CABLE);
         for (BlockPos p : at) {
             if (now.cable() && isApart.test(d)) apart.add(p);
@@ -119,6 +122,7 @@ public final class DeviceGrid {
     /** Salió del juego (chunk descargado, rotura, {@code remove} o {@code evict}). */
     public void deactivate(Device d) {
         if (at(d.pos) != d) return;
+        crossings.remove(d);
         List<BlockPos> at = positions(d);
         for (BlockPos p : at) {
             graph.remove(p); // antes de olvidarlo: las aristas se calculan con lo que hay aquí
@@ -197,6 +201,14 @@ public final class DeviceGrid {
     /** Dónde están las que van aparte. */
     public Set<BlockPos> apart() { return Collections.unmodifiableSet(apart); }
 
+    /** Los puentes y los extremos de enlaces que están dentro. */
+    public Set<Device> crossings() { return Collections.unmodifiableSet(crossings); }
+
+    /** Si lo que hay en {@code q}, detrás de un puente, puede pasar por él: el puente está cerrado por ahí y no se unen. */
+    public boolean behind(BlockPos bridge, BlockPos q) {
+        return at(bridge) != null && at(q) != null && open(q, bridge) && mutual(bridge, q);
+    }
+
     private boolean divides(BlockPos p, BlockPos q) {
         if (!apart.contains(p) && !apart.contains(q)) return false;
         Seen a = seen.get(p);
@@ -205,10 +217,13 @@ public final class DeviceGrid {
     }
 
     private boolean joins(BlockPos p, BlockPos q) {
+        return at(p) != null && at(q) != null && open(p, q) && open(q, p) && mutual(p, q);
+    }
+
+    private boolean mutual(BlockPos p, BlockPos q) {
         Device a = at(p);
         Device b = at(q);
-        return a != null && b != null && open(p, q) && open(q, p) && accessModel.allows(a.owner, b.owner, seen.get(q).access())
-                && accessModel.allows(b.owner, a.owner, seen.get(p).access());
+        return accessModel.allows(a.owner, b.owner, seen.get(q).access()) && accessModel.allows(b.owner, a.owner, seen.get(p).access());
     }
 
     private boolean open(BlockPos p, BlockPos to) {

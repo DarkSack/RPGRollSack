@@ -5,14 +5,17 @@ import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.energy.EnergyGraph;
 import com.sack.rpgroll.utilities.machine.Faces;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
+import com.sack.rpgroll.utilities.world.Front;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.IntPredicate;
+import java.util.function.Predicate;
 
 /** Lo que cuelga de cada red de una clase y por qué caras la toca, mientras no cambie ninguna. Solo hilo principal. */
 final class Hangers {
@@ -27,14 +30,23 @@ final class Hangers {
         boolean admits() { return !Faces.has(device.type) || touches(Faces.Mode.IN); }
     }
 
-    /** {@code turn}: el último al que le tocó, por grupo; de sobra para las tres prioridades de los objetos. */
-    record Net(List<Hanging> all, int[] turn) {}
+    /** Un paso de una red a otra, en un sentido: la pieza que lo permite y su receptor (null en un puente). */
+    record Step(Device by, Device to, EnergyGraph.Network into) {}
+
+    /** Por dónde se entra: una red que se toca, o el puente que se tiene pegado delante ({@code step}, si no null). */
+    record Start(EnergyGraph.Network network, Step step) {}
+
+    /** Una red a la que se llega, con lo que cuelga de ella y las válvulas y pasos del camino. */
+    record Leg(EnergyGraph.Network network, List<Hanging> all, List<Device> valves, List<Step> steps) {}
 
     private final Carry carry;
     private final DeviceGrid grid;
-    private final Map<Long, Net> nets = new HashMap<>();
+    private final Map<Long, List<Hanging>> nets = new HashMap<>();
     /** A qué redes se pasa desde cada una, por las válvulas que las separan. */
     private final Map<Long, Set<EnergyGraph.Network>> next = new HashMap<>();
+    /** Los pasos que salen de cada red y los que llegan a ella, con la red del otro lado. */
+    private final Map<Long, List<Step>> out = new HashMap<>();
+    private final Map<Long, List<Map.Entry<Step, EnergyGraph.Network>>> in = new HashMap<>();
     private long version = -1;
 
     Hangers(Carry carry, DeviceGrid grid) {
@@ -65,6 +77,8 @@ final class Hangers {
         version = grid.version();
         nets.clear();
         next.clear();
+        out.clear();
+        in.clear();
         for (BlockPos p : grid.apart()) for (BlockPos q : p.neighbours()) {
             if (!grid.borders(p, q)) continue;
             EnergyGraph.Network a = grid.graph().networkOf(p).orElseThrow();
@@ -72,6 +86,81 @@ final class Hangers {
             next.computeIfAbsent(a.id(), k -> new LinkedHashSet<>()).add(b);
             next.computeIfAbsent(b.id(), k -> new LinkedHashSet<>()).add(a);
         }
+        for (Device d : grid.crossings()) {
+            if (!(d.type instanceof BridgeType)) continue;
+            BlockPos back = d.pos.neighbour(Faces.opposite(Front.face(d)));
+            Device t = grid.at(back);
+            if (t == null || !Pipes.pipe(t, carry) || !grid.behind(d.pos, back)) continue;
+            step(grid.graph().networkOf(back).orElseThrow(), new Step(d, null, grid.graph().networkOf(d.pos).orElseThrow()));
+        }
+    }
+
+    private void step(EnergyGraph.Network from, Step s) {
+        out.computeIfAbsent(from.id(), k -> new ArrayList<>()).add(s);
+        in.computeIfAbsent(s.into().id(), k -> new ArrayList<>()).add(Map.entry(s, from));
+    }
+
+    /** Por dónde sale algo de {@code d}: las redes que toca por las caras que valen y, después, los puentes que las miran. */
+    List<Start> starts(Device d, IntPredicate faces) {
+        List<Start> all = new ArrayList<>();
+        for (EnergyGraph.Network n : networks(d, faces)) all.add(new Start(n, null));
+        for (BlockPos p : grid.positions(d)) {
+            for (int f = 0; f < 6; f++) {
+                Device b = faces.test(f) ? grid.at(p.neighbour(f)) : null;
+                if (b == null || !(b.type instanceof BridgeType) || Front.face(b) != f || !grid.behind(b.pos, p)) continue;
+                EnergyGraph.Network n = grid.graph().networkOf(b.pos).orElseThrow();
+                all.add(new Start(n, new Step(b, null, n)));
+            }
+        }
+        return all;
+    }
+
+    /** Las redes a las que se llega cruzando las válvulas y los pasos que valgan ahora; las de menos saltos, antes. */
+    List<Leg> reach(Start start, Predicate<Device> valve, Predicate<Step> step) {
+        update();
+        if (start.step() != null && !step.test(start.step())) return List.of();
+        List<Leg> legs = new ArrayList<>();
+        Set<Long> seen = new HashSet<>(Set.of(start.network().id()));
+        List<Leg> queue = new ArrayList<>(List.of(new Leg(start.network(), null, List.of(), start.step() == null ? List.of() : List.of(start.step()))));
+        for (int i = 0; i < queue.size(); i++) {
+            Leg at = queue.get(i);
+            EnergyGraph.Network n = at.network();
+            List<Device> valves = at.valves();
+            Device v = apart(n);
+            if (v != null) {
+                if (!valve.test(v)) continue;
+                valves = plus(valves, v);
+            }
+            legs.add(new Leg(n, net(n), valves, at.steps()));
+            for (EnergyGraph.Network m : next.getOrDefault(n.id(), Set.of())) if (seen.add(m.id())) queue.add(new Leg(m, null, valves, at.steps()));
+            for (Step s : out.getOrDefault(n.id(), List.of())) {
+                if (seen.contains(s.into().id()) || !step.test(s)) continue;
+                seen.add(s.into().id());
+                queue.add(new Leg(s.into(), null, valves, plus(at.steps(), s)));
+            }
+        }
+        return legs;
+    }
+
+    private static <T> List<T> plus(List<T> all, T one) {
+        List<T> out = new ArrayList<>(all);
+        out.add(one);
+        return out;
+    }
+
+    /** Las redes desde las que se llega a esa, ella incluida. */
+    Set<EnergyGraph.Network> sources(EnergyGraph.Network to, Predicate<Device> valve, Predicate<Step> step) {
+        update();
+        Set<EnergyGraph.Network> seen = new LinkedHashSet<>(List.of(to));
+        List<EnergyGraph.Network> queue = new ArrayList<>(seen);
+        for (int i = 0; i < queue.size(); i++) {
+            EnergyGraph.Network n = queue.get(i);
+            Device v = apart(n);
+            if (v != null && !valve.test(v)) continue;
+            for (EnergyGraph.Network m : next.getOrDefault(n.id(), Set.of())) if (seen.add(m)) queue.add(m);
+            for (var e : in.getOrDefault(n.id(), List.of())) if (step.test(e.getKey()) && seen.add(e.getValue())) queue.add(e.getValue());
+        }
+        return seen;
     }
 
     /** Las redes vecinas; de una de conductos, siempre las de sus válvulas. */
@@ -87,7 +176,7 @@ final class Hangers {
         return Pipes.apart(d) ? d : null;
     }
 
-    Net net(EnergyGraph.Network n) {
+    List<Hanging> net(EnergyGraph.Network n) {
         update();
         return nets.computeIfAbsent(n.id(), id -> {
             List<Hanging> all = new ArrayList<>();
@@ -99,7 +188,7 @@ final class Hangers {
                 }
                 all.add(new Hanging(d, faces));
             }
-            return new Net(all, new int[]{-1, -1, -1});
+            return all;
         });
     }
 }

@@ -13,7 +13,7 @@ public final class PipeStats {
     private static final int TICKS = 200;
 
     private static final class Minute {
-        final int[] moved = new int[BUCKETS];
+        final long[] moved = new long[BUCKETS];
         long last;
     }
 
@@ -24,12 +24,12 @@ public final class PipeStats {
         this.now = now;
     }
 
-    public void record(Device end, int items) {
+    public void record(Device end, long items) {
         Minute m = all.computeIfAbsent(end, k -> new Minute());
         m.moved[roll(m)] += items;
     }
 
-    public int lastMinute(Device end) {
+    public long lastMinute(Device end) {
         Minute m = all.get(end);
         if (m == null) return 0;
         roll(m);

@@ -24,7 +24,6 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.function.LongSupplier;
-import java.util.function.Predicate;
 
 /**
  * El reparto de un líquido entre los depósitos de una red de conductos, al instante: primero los que lo gastan y después los
@@ -45,6 +44,7 @@ public final class FluidRoutes {
     private final BiConsumer<Device, Device> moved;
     private final LongSupplier now;
     private final Valves valves;
+    private final Crossings crossings;
     private final PipeStats given;
     private final PipeStats received;
     /** Las caras que no encontraron sitio; un cambio en las redes las despierta. */
@@ -60,7 +60,7 @@ public final class FluidRoutes {
      * @param now    el tick
      */
     public FluidRoutes(Carry carry, DeviceGrid grid, BiPredicate<Device, Device> mutual, BiConsumer<Device, Device> moved,
-                       LongSupplier now, Valves valves) {
+                       LongSupplier now, Valves valves, Crossings crossings) {
         this.carry = carry;
         this.grid = grid;
         this.nets = new Hangers(carry, grid);
@@ -68,6 +68,7 @@ public final class FluidRoutes {
         this.moved = moved;
         this.now = now;
         this.valves = valves;
+        this.crossings = crossings;
         this.given = new PipeStats(now);
         this.received = new PipeStats(now);
     }
@@ -85,13 +86,13 @@ public final class FluidRoutes {
         if (wait != null && now.getAsLong() < wait.until()) return 0;
         long left = max;
         boolean limited = false;
-        for (EnergyGraph.Network n : nets.networks(from, f -> f == face)) {
+        for (Hangers.Start n : nets.starts(from, f -> f == face)) {
             while (left > 0) {
                 Reach reach = reach(n, fluid);
                 limited |= reach.limited();
                 long in = share(from, n, reach, fluid, left);
                 left -= in;
-                if (in == 0 || reach.legs().size() == 1) break; // con válvulas, otro camino puede llevar el resto
+                if (in == 0 || reach.legs().size() <= 1) break; // con válvulas, otro camino puede llevar el resto
             }
         }
         if (left < max || limited) { // a la que se le acabó el cupo le vuelve en un segundo
@@ -103,53 +104,43 @@ public final class FluidRoutes {
         return max - left;
     }
 
-    /** Una red a la que se llega y las válvulas que hay que cruzar. */
-    private record Leg(Hangers.Net net, List<Device> valves) {}
-
     /** @param limited si a alguna válvula se le acabó el cupo del segundo */
-    private record Reach(List<Leg> legs, boolean limited) {}
+    private record Reach(List<Hangers.Leg> legs, boolean limited) {}
 
-    private record Stop(Hangers.Hanging hanging, List<Device> valves) {}
+    private record Stop(Hangers.Hanging hanging, Hangers.Leg leg) {}
 
-    /** Las redes a las que llega ese líquido desde una, por las válvulas que lo dejan pasar ahora; las de menos válvulas, antes. */
-    private Reach reach(EnergyGraph.Network start, String fluid) {
-        List<Leg> legs = new ArrayList<>();
-        boolean limited = false;
-        Set<Long> seen = new HashSet<>(Set.of(start.id()));
-        List<EnergyGraph.Network> queue = new ArrayList<>(List.of(start));
-        List<List<Device>> paths = new ArrayList<>(List.of(List.of()));
-        for (int i = 0; i < queue.size(); i++) {
-            EnergyGraph.Network n = queue.get(i);
-            List<Device> path = paths.get(i);
-            Device valve = nets.apart(n);
-            if (valve != null) {
-                if (valves.room(valve, fluid) == 0) {
-                    limited |= valves.why(valve) == Valves.Why.LIMIT;
-                    continue;
-                }
-                path = new ArrayList<>(path);
-                path.add(valve);
-            }
-            legs.add(new Leg(nets.net(n), path));
-            for (EnergyGraph.Network m : nets.next(n)) {
-                if (!seen.add(m.id())) continue;
-                queue.add(m);
-                paths.add(path);
-            }
-        }
-        return new Reach(legs, limited);
+    /** Las redes a las que llega ese líquido por las válvulas, los puentes y los enlaces que lo dejan pasar ahora. */
+    private Reach reach(Hangers.Start start, String fluid) {
+        boolean[] limited = {false};
+        List<Hangers.Leg> legs = nets.reach(start, v -> {
+            if (valves.room(v, fluid) > 0) return true;
+            limited[0] |= valves.why(v) == Valves.Why.LIMIT;
+            return false;
+        }, s -> crossings.lets(s.by(), carry));
+        return new Reach(legs, limited[0]);
     }
 
-    private long share(Device from, EnergyGraph.Network start, Reach reach, String fluid, long max) {
+    /** Si lo que hay en esa red puede volver a alguna de las que toca el origen, aunque ahora no quede cupo. */
+    private boolean returns(EnergyGraph.Network n, Device from, String fluid) {
+        for (EnergyGraph.Network mine : nets.networks(from, f -> true)) {
+            if (nets.sources(mine, v -> valves.lets(v, fluid), s -> crossings.lets(s.by(), carry)).contains(n)) return true;
+        }
+        return false;
+    }
+
+    private long share(Device from, Hangers.Start start, Reach reach, String fluid, long max) {
         List<Stop> stops = new ArrayList<>();
         Set<Device> givers = new HashSet<>();
         boolean stored = stores(from);
-        for (Leg l : reach.legs()) for (Hangers.Hanging h : l.net().all()) {
-            stops.add(new Stop(h, l.valves()));
-            if (stored && stores(h.device()) && h.touches(Faces.Mode.OUT)) givers.add(h.device());
+        for (Hangers.Leg l : reach.legs()) {
+            boolean back = stored && (l.steps().isEmpty() || returns(l.network(), from, fluid));
+            for (Hangers.Hanging h : l.all()) {
+                stops.add(new Stop(h, l));
+                if (back && stores(h.device()) && h.touches(Faces.Mode.OUT)) givers.add(h.device());
+            }
         }
         long left = max;
-        Device[] last = turns.computeIfAbsent(start.id(), k -> new Device[2]);
+        Device[] last = turns.computeIfAbsent(start.network().id(), k -> new Device[2]);
         for (int group = 0; group < 2; group++) {
             int at = -1;
             for (int i = 0; i < stops.size() && at < 0; i++) if (stops.get(i).hanging().device() == last[group]) at = i;
@@ -159,12 +150,13 @@ public final class FluidRoutes {
                 if (stores(to) != (group == 1) || givers.contains(to) || !open(from, s.hanging())) continue;
                 if (to.type instanceof WorkMachine m && !m.pipeFluid(to, fluid)) continue;
                 long most = left;
-                for (Device v : s.valves()) most = Math.min(most, valves.room(v, fluid));
+                for (Device v : s.leg().valves()) most = Math.min(most, valves.room(v, fluid));
                 long in = to.fluids.fill(fluid, most, false);
                 if (in == 0) continue;
                 left -= in;
                 last[group] = to;
-                for (Device v : s.valves()) valves.passed(v, in);
+                for (Device v : s.leg().valves()) valves.passed(v, in);
+                for (Hangers.Step step : s.leg().steps()) crossings.passed(step.by(), step.to(), carry, in);
                 from.markDirty();
                 to.markDirty();
                 moved.accept(from, to);
@@ -198,9 +190,9 @@ public final class FluidRoutes {
     public DeviceGrid grid() { return grid; }
 
     /** Los mB que dio y que recibió en el último minuto por estas redes. */
-    public int given(Device d) { return given.lastMinute(d); }
+    public long given(Device d) { return given.lastMinute(d); }
 
-    public int received(Device d) { return received.lastMinute(d); }
+    public long received(Device d) { return received.lastMinute(d); }
 
     /** Las redes que tocan esa posición, juntas; null si no hay ninguna. */
     public View view(BlockPos p) {
@@ -213,37 +205,25 @@ public final class FluidRoutes {
             if (nets.apart(n) != null) between.add(nets.apart(n)); else pieces += n.cables().size();
             for (EnergyGraph.Network m : nets.next(n)) if (nets.apart(m) != null) between.add(nets.apart(m));
             Map<Device, Set<String>> offers = offers(n);
-            for (Hangers.Hanging h : nets.net(n).all()) tanks.merge(h.device(), why(h, offers), (a, b) -> a == Why.READY ? a : b);
+            for (Hangers.Hanging h : nets.net(n)) tanks.merge(h.device(), why(h, offers), (a, b) -> a == Why.READY ? a : b);
         }
         return new View(pieces, tanks.entrySet().stream().map(e -> new Hanging(e.getKey(), e.getValue())).toList(), List.copyOf(between));
     }
 
-    /** Quién da algo que llega ahora a esa red, también desde el otro lado de una válvula, y qué. */
+    /** Quién da algo que llega ahora a esa red, también desde el otro lado de una válvula, un puente o un enlace, y qué. */
     private Map<Device, Set<String>> offers(EnergyGraph.Network to) {
         Map<Device, Set<String>> out = new LinkedHashMap<>();
-        for (EnergyGraph.Network n : around(to, v -> true)) for (Hangers.Hanging h : nets.net(n).all()) {
+        for (EnergyGraph.Network n : nets.sources(to, v -> true, s -> true)) for (Hangers.Hanging h : nets.net(n)) {
             if (!h.touches(Faces.Mode.OUT)) continue;
             for (int i = 0; i < h.device().fluids.size(); i++) {
                 String f = h.device().fluids.role(i) == FluidRole.INPUT ? null : h.device().fluids.fluid(i);
                 if (f == null || Experience.FLUID.equals(f) != (carry == Carry.EXPERIENCE)) continue;
-                if (around(to, v -> valves.lets(v, f)).contains(n)) {
+                if (nets.sources(to, v -> valves.lets(v, f), s -> crossings.lets(s.by(), carry)).contains(n)) {
                     out.computeIfAbsent(h.device(), k -> new LinkedHashSet<>()).add(f);
                 }
             }
         }
         return out;
-    }
-
-    /** Las redes a las que se llega desde una cruzando las válvulas que valgan, ella incluida. */
-    private Set<EnergyGraph.Network> around(EnergyGraph.Network start, Predicate<Device> through) {
-        Set<EnergyGraph.Network> seen = new LinkedHashSet<>(List.of(start));
-        List<EnergyGraph.Network> queue = new ArrayList<>(seen);
-        for (int i = 0; i < queue.size(); i++) {
-            Device valve = nets.apart(queue.get(i));
-            if (valve != null && !through.test(valve)) continue;
-            for (EnergyGraph.Network m : nets.next(queue.get(i))) if (seen.add(m)) queue.add(m);
-        }
-        return seen;
     }
 
     private Why why(Hangers.Hanging h, Map<Device, Set<String>> offers) {

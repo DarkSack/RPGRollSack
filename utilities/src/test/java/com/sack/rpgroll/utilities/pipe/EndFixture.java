@@ -57,7 +57,7 @@ class EndFixture {
     final EndWork work = new EndWork(chests, () -> routing[0], permit, world, () -> items, STACKS, d -> !erased.contains(d), (d, n, out) -> flow.merge((out ? "sale " : "entra ") + d.type.id(), n, Integer::sum));
 
     EndFixture() {
-        routing[0] = new PipeRoutes(grid, (a, b) -> a.owner.equals(b.owner), (a, b) -> moved.add(List.of(a, b)), work::target, STACKS);
+        routing[0] = new PipeRoutes(grid, (a, b) -> a.owner.equals(b.owner), (a, b) -> moved.add(List.of(a, b)), work::target, STACKS, crossings(world, () -> world.now));
         for (int cx = -1; cx <= 2; cx++) for (int cz = -1; cz <= 0; cz++) chests.onChunk(new ChunkKey("w", cx, cz), false);
     }
 

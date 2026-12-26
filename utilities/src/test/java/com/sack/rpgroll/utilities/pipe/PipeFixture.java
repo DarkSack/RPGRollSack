@@ -48,7 +48,14 @@ final class PipeFixture {
             () -> BlockLook.of("network_bridge"), d -> true);
     static final SignalType SIGNAL = new SignalType(TestBlocks.def("signal_cable", "{type: signal, tier: 2}"), () -> BlockLook.of("signal_cable"), d -> false);
 
+    static final com.sack.rpgroll.utilities.recipe.RecipeItems ITEMS = new com.sack.rpgroll.utilities.recipe.RecipeItems(id -> java.util.Optional.empty(),
+            s -> java.util.Optional.of(STACKS.kind(s)), s -> false, m -> STACKS.of(m.name(), 1), STACKS);
+
     private PipeFixture() {}
+
+    static Crossings crossings(com.sack.rpgroll.utilities.world.WorldAccess world, java.util.function.LongSupplier now) {
+        return new Crossings(world, now, () -> ITEMS, STACKS);
+    }
 
     static LinkType link(String id, int tier, String role, String reach) {
         return new LinkType(TestBlocks.def(id, "{type: link, tier: " + tier + ", role: " + role + ", reach: " + reach + "}"),

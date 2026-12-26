@@ -15,6 +15,8 @@ import com.sack.rpgroll.utilities.recipe.MachineRecipes;
 import com.sack.rpgroll.utilities.recipe.RecipeItems;
 import com.sack.rpgroll.utilities.recipe.UtilRecipe;
 import com.sack.rpgroll.utilities.recipe.UtilRecipe.Part;
+import com.sack.rpgroll.utilities.machine.Filter;
+import com.sack.rpgroll.utilities.world.FakeWorld;
 import com.sack.rpgroll.utilities.world.Front;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
@@ -40,9 +42,11 @@ class PipeRoutesTest {
     /** El cofre de cada insertador: cuánto le cabe, su prioridad y cuál es. */
     final Map<Device, Chest> chests = new HashMap<>();
     BiPredicate<Device, Device> mutual = (a, b) -> a.owner.equals(b.owner);
-    final PipeRoutes routes = new PipeRoutes(grid, (a, b) -> mutual.test(a, b), (a, b) -> moved.add(List.of(a, b)), chests::get, STACKS);
+    final FakeWorld world = new FakeWorld();
+    final Crossings crossings = crossings(world, () -> world.now);
+    final PipeRoutes routes = new PipeRoutes(grid, (a, b) -> mutual.test(a, b), (a, b) -> moved.add(List.of(a, b)), chests::get, STACKS, crossings);
 
-    private static final class Chest implements Target {
+    private static class Chest implements Target {
         final Device end;
         final Priority priority;
         final BlockPos at;
@@ -281,5 +285,145 @@ class PipeRoutesTest {
         assertEquals(0, routes.send(from, EAST, iron(4)));
         Faces.cycle(to, WEST);
         assertEquals(4, routes.send(from, EAST, iron(4)));
+    }
+
+    // --- Puentes: tuberías 1–2, puente en 3 hacia el este, tuberías 4–5 ---
+
+    private Device bridge(int x, int face) {
+        Device d = device(BRIDGE, x, 0, 0);
+        Front.set(d, face);
+        grid.activate(d);
+        return d;
+    }
+
+    @Test void aBridgeLetsThingsThroughOneWay() {
+        Device a = put(new Box(9), 0, 0, 0);
+        tubes(1, 2);
+        Device bridge = bridge(3, EAST);
+        tubes(4, 5);
+        Device b = put(new Box(9), 6, 0, 0);
+        assertEquals(4, routes.send(a, EAST, iron(4)));
+        assertEquals(4, has(b));
+        assertEquals(4, crossings.lastMinute(bridge, Carry.ITEM));
+        assertEquals(List.of(List.of(a, b)), moved);       // el puente no guarda nada
+        assertEquals(0, routes.send(b, WEST, iron(4)));
+        Front.set(bridge, WEST);
+        grid.recheck();
+        assertEquals(0, routes.send(a, EAST, iron(4)));
+        assertEquals(4, routes.send(b, WEST, iron(4)));
+        assertEquals(4, has(a));
+    }
+
+    @Test void aBridgeWorksTouchingTheMachines() {
+        Device a = put(new Box(9), 0, 0, 0);
+        bridge(1, EAST);
+        Device b = put(new Box(9), 2, 0, 0);
+        assertEquals(4, routes.send(a, EAST, iron(4)));
+        assertEquals(4, has(b));
+        assertEquals(0, routes.send(b, WEST, iron(4)));
+        assertEquals(0, routes.send(a, WEST, iron(4)));
+    }
+
+    @Test void whatIsOnTheOtherSideIsOneMore() {
+        Device a = put(new Box(9), 0, 0, 0);
+        tubes(1, 2);
+        Device here = put(new Box(9), 1, 0, 1);
+        bridge(3, EAST);
+        tubes(4, 5);
+        Device there = put(new Box(9), 4, 0, 1);
+        for (int i = 0; i < 6; i++) routes.send(a, EAST, iron(4));
+        assertEquals(List.of(12, 12), List.of(has(here), has(there)));
+        Chest high = inserter(5, Priority.HIGH, 5);
+        routes.send(a, EAST, iron(6));
+        assertEquals(5, high.has);
+        assertEquals(25, has(here) + has(there));
+    }
+
+    @Test void severalBridgesLetThroughWhatAllOfThemLet() {
+        Device a = put(new Box(9), 0, 0, 0);
+        tubes(1, 1);
+        Device first = bridge(2, EAST);
+        Device second = bridge(3, EAST);                   // pegado al otro
+        tubes(4, 4);
+        Device b = put(new Box(9), 5, 0, 0);
+        Filter.mark(first, 0, iron(1), ITEMS, STACKS);
+        Filter.mark(first, 1, STACKS.of("gold", 1), ITEMS, STACKS);
+        Filter.mark(second, 0, STACKS.of("gold", 1), ITEMS, STACKS);
+        Filter.toggle(second);                             // todas menos el oro
+        assertEquals(4, routes.send(a, EAST, iron(4)));
+        assertEquals(0, routes.send(a, EAST, STACKS.of("gold", 4)));
+        assertEquals(0, routes.send(a, EAST, STACKS.of("dirt", 4)));
+        assertEquals(4, has(b));
+    }
+
+    @Test void withTwoSideBySideTheOneThatLetsItIsUsed() {
+        Device a = put(new Box(9), 0, 0, 0);
+        put(PIPE, 1, 0, 0);
+        put(PIPE, 1, 0, 1);
+        Device shut = bridge(2, EAST);
+        Crossing.toggle(shut, Carry.ITEM);
+        Device open = device(BRIDGE, 2, 0, 1);
+        Front.set(open, EAST);
+        grid.activate(open);
+        put(PIPE, 3, 0, 0);
+        put(PIPE, 3, 0, 1);
+        Device b = put(new Box(9), 4, 0, 0);
+        assertEquals(4, routes.send(a, EAST, iron(4)));
+        assertEquals(4, has(b));
+        assertEquals(List.of(0L, 4L), List.of(crossings.lastMinute(shut, Carry.ITEM), crossings.lastMinute(open, Carry.ITEM)));
+    }
+
+    /** 1 → 3 → 5 y de vuelta a 1 por otro lado. */
+    @Test void aCircleEndsAndNothingComesBack() {
+        Device from = device(end("extractor", (d, t) -> { }), 0, 0, 0);
+        Front.set(from, WEST);
+        grid.activate(from);
+        put(PIPE, 1, 0, 0);
+        bridge(2, EAST);
+        put(PIPE, 3, 0, 0);
+        put(PIPE, 3, 0, 1);
+        Device back = device(BRIDGE, 2, 0, 1);
+        Front.set(back, WEST);
+        grid.activate(back);
+        put(PIPE, 1, 0, 1);
+        put(PIPE, 1, 0, 2);                                // la del principio va por z = 2
+        Device twin = device(end("inserter", (e, t) -> { }), 0, 0, 1);
+        Front.set(twin, WEST);
+        grid.activate(twin);
+        Chest same = new Chest(from, Priority.HIGH, 100);  // el cofre del que sale
+        chests.put(twin, new Chest(twin, Priority.HIGH, 100) {
+            @Override public BlockPos chest() { return same.at; }
+        });
+        assertEquals(0, routes.send(from, iron(8), false, same.at));
+        Chest other = inserter(3, Priority.LOW, 100);
+        assertEquals(8, routes.send(from, iron(8), false, same.at));
+        assertEquals(8, other.has);
+    }
+
+    @Test void strangersDoNotShareAcrossABridge() {
+        Device a = put(new Box(9), 0, 0, 0);
+        bridge(1, EAST);
+        Device foreign = device(new Box(9), at(2, 0, 0), new UUID(0, 2));
+        grid.activate(foreign);
+        assertEquals(0, routes.send(a, EAST, iron(4)));
+        grid.access((who, owner, access) -> who.equals(owner), () -> 0);
+        Device alien = device(new Box(9), at(0, 0, 5), new UUID(0, 2));
+        grid.activate(alien);                              // detrás de un puente que no es suyo
+        Device bridge = device(BRIDGE, 1, 0, 5);
+        Front.set(bridge, EAST);
+        grid.activate(bridge);
+        put(new Box(9), 2, 0, 5);
+        mutual = (x, y) -> true;
+        assertEquals(0, routes.send(alien, EAST, iron(4)));
+    }
+
+    @Test void theSignalOfTheBridgeCounts() {
+        Device a = put(new Box(9), 0, 0, 0);
+        Device bridge = bridge(1, EAST);
+        put(new Box(9), 2, 0, 0);
+        com.sack.rpgroll.utilities.world.Redstone.cycle(bridge); // solo con señal
+        assertEquals(0, routes.send(a, EAST, iron(4)));
+        world.powered = true;
+        assertEquals(4, routes.send(a, EAST, iron(4)));
     }
 }

@@ -3,7 +3,6 @@ package com.sack.rpgroll.utilities.pipe;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.Stacks;
-import com.sack.rpgroll.utilities.energy.EnergyGraph;
 import com.sack.rpgroll.utilities.machine.ItemPusher;
 import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
@@ -11,7 +10,6 @@ import com.sack.rpgroll.utilities.world.Front;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -32,6 +30,11 @@ public final class PipeRoutes {
     private final BiConsumer<Device, Device> moved;
     private final Function<Device, Target> ends;
     private final Stacks stacks;
+    private final Crossings crossings;
+    private final DeviceGrid grid;
+    /** El último al que le tocó en cada prioridad, según la red por la que sale. */
+    private final Map<Long, Device[]> turns = new HashMap<>();
+    private long version = -1;
 
     /**
      * @param mutual si el dueño de cada uno puede usar el otro
@@ -39,17 +42,19 @@ public final class PipeRoutes {
      * @param ends   el cofre de un insertador o un nodo como destino
      */
     public PipeRoutes(DeviceGrid grid, BiPredicate<Device, Device> mutual, BiConsumer<Device, Device> moved,
-                      Function<Device, Target> ends, Stacks stacks) {
+                      Function<Device, Target> ends, Stacks stacks, Crossings crossings) {
         this.nets = new Hangers(Carry.ITEM, grid);
         this.mutual = mutual;
         this.moved = moved;
         this.ends = ends;
         this.stacks = stacks;
+        this.crossings = crossings;
+        this.grid = grid;
     }
 
     /** Reparte la pila entre los destinos de las redes que toca {@code from} por esa cara; devuelve cuánto entró. */
     public int send(Device from, int face, ItemStack s) {
-        return send(from, nets.networks(from, f -> f == face), s, false, null);
+        return send(from, nets.starts(from, f -> f == face), s, false, null);
     }
 
     /**
@@ -60,26 +65,40 @@ public final class PipeRoutes {
      */
     public int send(Device from, ItemStack s, boolean balanced, BlockPos chest) {
         int front = Front.face(from);
-        return send(from, nets.networks(from, f -> f != front), s, balanced, chest);
+        return send(from, nets.starts(from, f -> f != front), s, balanced, chest);
     }
 
-    private int send(Device from, Collection<EnergyGraph.Network> through, ItemStack s, boolean balanced, BlockPos chest) {
+    private int send(Device from, List<Hangers.Start> through, ItemStack s, boolean balanced, BlockPos chest) {
         int left = s.getAmount();
-        for (EnergyGraph.Network n : through) {
+        if (version != grid.version()) {
+            turns.clear();
+            version = grid.version();
+        }
+        for (Hangers.Start start : through) {
             if (left == 0) break;
-            left -= share(from, nets.net(n), stacks.withAmount(s, left), balanced, chest);
+            List<Hangers.Leg> legs = nets.reach(start, v -> true, step -> crossings.lets(step.by(), s)); // las válvulas no son de objetos
+            left -= share(from, turns.computeIfAbsent(start.network().id(), k -> new Device[Priority.values().length]), legs,
+                    stacks.withAmount(s, left), balanced, chest);
         }
         return s.getAmount() - left;
     }
 
-    private int share(Device from, Hangers.Net net, ItemStack s, boolean balanced, BlockPos chest) {
-        Target[] targets = new Target[net.all().size()];
-        for (int i = 0; i < targets.length; i++) targets[i] = target(from, net.all().get(i));
+    private int share(Device from, Device[] last, List<Hangers.Leg> legs, ItemStack s, boolean balanced, BlockPos chest) {
+        List<Hangers.Hanging> all = new ArrayList<>();
+        List<Hangers.Leg> where = new ArrayList<>();
+        for (Hangers.Leg l : legs) for (Hangers.Hanging h : l.all()) {
+            all.add(h);
+            where.add(l);
+        }
+        Target[] targets = new Target[all.size()];
+        for (int i = 0; i < targets.length; i++) targets[i] = target(from, all.get(i));
         int left = s.getAmount();
         for (Priority p : Priority.values()) {
             List<Integer> turn = new ArrayList<>();
+            int at = -1;
+            for (int i = 0; i < targets.length && at < 0; i++) if (last[p.ordinal()] != null && all.get(i).device() == last[p.ordinal()]) at = i;
             for (int k = 1; k <= targets.length; k++) {
-                int i = (net.turn()[p.ordinal()] + k) % targets.length;
+                int i = (at + k) % targets.length;
                 if (targets[i] != null && targets[i].priority() == p) turn.add(i);
             }
             if (balanced) {
@@ -93,7 +112,8 @@ public final class PipeRoutes {
                 int in = targets[i].insert(stacks.withAmount(s, left), false);
                 if (in == 0) continue;
                 left -= in;
-                net.turn()[p.ordinal()] = i;
+                last[p.ordinal()] = targets[i].device();
+                for (Hangers.Step step : where.get(i).steps()) crossings.passed(step.by(), step.to(), Carry.ITEM, in);
                 saved(from, chest, targets[i]);
                 if (left == 0) return s.getAmount();
             }
