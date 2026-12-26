@@ -37,6 +37,22 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 - Para los archivos de `blocks/`: `type: conduit`, con `carries: [item, fluid, experience, energy]`, y `type: valve`.
 - Nota de actualización: nada colocado cambia y la base no se migra.
 
+### Fase 5C: enlaces y señales
+
+- Transport gana el puente de red, el transmisor y el receptor inalámbricos, el conector dimensional y el cable de señales.
+- Un enlace o un puente pasa objetos, líquidos, experiencia y energía en un sentido, cada cosa con su botón, con nueve marcas y con redstone. No
+  guarda objetos ni líquidos; de energía, lo que pasa en un segundo.
+- El inalámbrico llega a 512 bloques en su mundo; el dimensional, a cualquier distancia entre el mundo principal, su Nether y su End. Las
+  dos cosas se cambian en `config.yml`: `links.wireless-range` y `links.dimensional-worlds`.
+- Cada transmisor envía hasta a ocho receptores de su dueño, que se eligen en una lista. Solo el dueño y los administradores ven las coordenadas.
+- Si el otro extremo no está cargado, el enlace se para y sigue solo cuando vuelve. El menú y el medidor dicen el motivo.
+- El cable de señales lleva la redstone a las máquinas, extremos, válvulas, interruptores y enlaces que toca, sin límite de distancia.
+- Arreglado: la energía que se mueve en un ciclo se guarda toda junta. Antes, una caída justo después de descargarse un chunk podía duplicar la
+  que acababa de pasar de una pieza a otra.
+- Arreglado: los turnos de una red ya no vuelven a empezar cuando otra cambia o se carga un chunk; el primer destino se quedaba con más.
+- Para los archivos de `blocks/`: `type: link` (con `role` y `reach`), `type: bridge` y `type: signal`.
+- Nota de actualización: nada colocado cambia y la base no se migra.
+
 ## 1.0.0 (2026-12-25) — RPGRoll-Utilities y RPGRoll-Utilities-Machines
 
 Primera versión en la tienda, en acceso anticipado. Reúne todas las fases de abajo.

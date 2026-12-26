@@ -333,6 +333,20 @@ El código está en la base (`…utilities.pipe`, `chest` y `network`); RPGRoll-
   lo de siempre.
 - **Nada en tránsito:** los mB salen de un depósito y entran en otro en el mismo tick, y los dos se guardan en la misma transacción.
 
+### Enlaces, puentes y señales (fase 5C)
+
+- **Cruces:** `Crossing` es lo que comparten `BridgeType` y `LinkType`: une como un cable. Un extremo es una pieza más de su red; el puente, de la
+  de delante, y por detrás solo mira, así que las dos redes no se funden. `Hangers.reach` salta de una a otra en un solo sentido y `Crossings.lets` decide si pasa (botón, marcas, señal, distancia, mundo y permiso);
+  para `PipeRoutes` y `FluidRoutes`, lo del otro lado es un destino más.
+- **Enlaces:** `Links` lee en los datos del que envía los identificadores de sus receptores y los busca entre los cargados. Si falta el otro
+  extremo, no pasa nada y queda el motivo. Los de un dueño, cargados o no, salen de una consulta en el hilo de la base al abrir la lista.
+- **Energía:** cada extremo y el puente llevan una reserva de un segundo en `data["energy"]`. `EnergyService.cycle` reparte las redes y luego pasa de
+  reserva a reserva. Los círculos se buscan solo cuando cambia la lista de caminos.
+- **Guardar la energía junta:** el ciclo avisa de cada dispositivo al que le cambió (`onMoved`) y todos van en el siguiente guardado, aunque lo pida
+  uno solo. Si no, descargar un lado del enlace dejaba su energía en la base sin haberla restado del otro.
+- **Señales:** `Signals` mira en cada tick una décima parte de cada red; de una encendida, solo la pieza por la que le llega. `BukkitWorldAccess` pregunta por
+  la redstone y por los cables de señales en el mismo sitio, así que cada pieza la oye sin saber de dónde viene.
+
 ## 7. Configuración en disco
 
 ```
