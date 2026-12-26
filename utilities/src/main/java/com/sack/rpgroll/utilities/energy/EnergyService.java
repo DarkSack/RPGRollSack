@@ -59,6 +59,7 @@ public final class EnergyService {
     private Function<Device, List<Device>> receivers = d -> List.of();
     private Predicate<Device> lets = d -> true;
     private Moved crossed = (from, to, n) -> { };
+    private Consumer<Device> changed = d -> { };
     private Map<Device, Integer> turns = new HashMap<>();
     private List<Edge> known = List.of();
     private Set<Device> looping = Set.of();
@@ -79,6 +80,11 @@ public final class EnergyService {
         this.receivers = receivers;
         this.lets = lets;
         this.crossed = moved;
+    }
+
+    /** Recibe cada dispositivo al que un ciclo le cambió la energía: se guardan juntos, o una caída entre dos guardados la duplicaría. */
+    public void onMoved(Consumer<Device> changed) {
+        this.changed = changed;
     }
 
     /** Si {@code who} puede usar una pieza de {@code owner} con ese acceso. */
@@ -226,7 +232,10 @@ public final class EnergyService {
                 if (in > 0) told.add(() -> crossed.moved(e.from(), d, in));
             }
         }
-        nodes.forEach((d, node) -> EnergySpec.setStored(d, node.stored));
+        nodes.forEach((d, node) -> {
+            if (EnergySpec.stored(d) != node.stored) changed.accept(d);
+            EnergySpec.setStored(d, node.stored);
+        });
         told.forEach(Runnable::run);
         rrOffsets = nextRr; // así se van las redes que ya no existen
         turns = nextTurns;

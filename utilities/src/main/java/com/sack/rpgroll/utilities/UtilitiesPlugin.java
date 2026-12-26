@@ -430,10 +430,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         linkRules = linkRules();
         Links links = new Links(index, () -> linkRules, mutual);
         Crossings crossings = new Crossings(front, front::now, () -> recipeItems, Stacks.BUKKIT, links, grids.get(Carry.ITEM)::crossings, energy::loops);
-        energy.crossings(links::receivers, d -> crossings.lets(d, Carry.ENERGY), (from, to, n) -> {
-            crossings.passed(from, to, Carry.ENERGY, n);
-            if (to != null) devices.moved(from, to);
-        });
+        energy.crossings(links::receivers, d -> crossings.lets(d, Carry.ENERGY), (from, to, n) -> crossings.passed(from, to, Carry.ENERGY, n));
+        energy.onMoved(d -> devices.moved(d, d));
         PipeRoutes routes = routing[0] = new PipeRoutes(grids.get(Carry.ITEM), mutual, devices::moved, ends::target, Stacks.BUKKIT, crossings);
         List<FluidRoutes> liquids = List.of(
                 new FluidRoutes(Carry.FLUID, grids.get(Carry.FLUID), mutual, devices::moved, front::now, valves, crossings),

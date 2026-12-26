@@ -107,6 +107,25 @@ class EnergyCrossingTest {
         assertTrue(in(local) < 1_000_000);
     }
 
+    /** Si uno de los dos lados se guarda (se descarga su chunk), los demás van con él: si no, una caída duplicaría la energía. */
+    @Test void everyoneWhoseEnergyChangedIsTold() {
+        Device from = put(BATTERY, 0, 0, 1_000_000);
+        cable(1, 0);
+        Device sender = put(SENDER, 2, 0, 0);
+        Device receiver = put(RECEIVER, 20, 0, 0);
+        cable(21, 0);
+        Device to = put(BATTERY, 22, 0, 0);
+        Device alone = put(BATTERY, 40, 0, 500);
+        links.put(sender, List.of(receiver));
+        Set<Device> told = new HashSet<>();
+        service.onMoved(told::add);
+        run(3);
+        assertEquals(0, in(sender)); // recibe y entrega lo mismo en cada ciclo: su fila no cambia
+        assertEquals(Set.of(from, receiver, to), told);
+        assertEquals(500, in(alone));
+        assertEquals(1_000_500, total());
+    }
+
     @Test void nothingComesBack() {
         Device far = put(BATTERY, 0, 0, 100_000);
         cable(1, 0);
