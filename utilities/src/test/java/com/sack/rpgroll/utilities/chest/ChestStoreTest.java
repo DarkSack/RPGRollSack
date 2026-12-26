@@ -248,6 +248,20 @@ class ChestStoreTest {
         assertEquals(10, amount(at, "iron"));
     }
 
+    /** Puesto con un comando o con WorldEdit encima del viejo, sin que nadie lo rompiera. */
+    @Test void oneThatReplacedAnotherWithoutBreakingItDoesNotInherit() {
+        world.put(at, stacks.of("iron", 64));
+        load(at);
+        take(16);
+        send();
+        settle();
+        world.remove(at);
+        world.put(at, stacks.of("iron", 30));
+        start();
+        load(at);
+        assertEquals(30, amount(at, "iron"));
+    }
+
     /** Se rompió, y una caída devuelve el cofre: con su marca, su cuenta sigue. */
     @Test void aBrokenChestThatComesBackIsStillCorrected() {
         world.put(at, stacks.of("iron", 64));

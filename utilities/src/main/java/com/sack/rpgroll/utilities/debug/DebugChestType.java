@@ -36,6 +36,7 @@ public final class DebugChestType implements DeviceType {
 
     @Override public void tick(DeviceView view, long elapsed) {
         Device d = (Device) view;
+        if (d.location().getBlock().isBlockIndirectlyPowered()) return; // con señal se para, para poder contar
         ChestStore store = chests.get();
         BlockPos north = d.pos.neighbours().get(0);
         BlockPos south = d.pos.neighbours().get(1);

@@ -247,7 +247,7 @@ public final class ChestStore implements DeviceService.ChestMoves {
                 return;
             }
             waiting.remove(k);
-            compare(marks, histories);
+            compare(marked, marks, histories);
             Set<BlockPos> now = new HashSet<>();
             for (BlockPos p : live.keySet()) if (p.chunk().equals(k)) now.add(p);
             if (!now.equals(world.marked(k))) world.marked(k, now);
@@ -255,7 +255,7 @@ public final class ChestStore implements DeviceService.ChestMoves {
         }));
     }
 
-    private void compare(Map<BlockPos, ChestMark> marks, Map<UUID, History> histories) {
+    private void compare(Set<BlockPos> marked, Map<BlockPos, ChestMark> marks, Map<UUID, History> histories) {
         marks.forEach((p, m) -> {
             Half before = byId.get(m.id());
             if (before != null) { // no hubo caída: su cuenta sigue en memoria, con lo que aún no confirmó la base
@@ -272,8 +272,9 @@ public final class ChestStore implements DeviceService.ChestMoves {
         histories.forEach((id, h) -> {
             BlockPos p = h.pos();
             if (h.gone() || live.containsKey(p) && live.get(p).id.equals(id)) return;
-            if (!live.containsKey(p) && h.complete() && world.kind(p) != ChestWorld.Kind.NONE) {
-                adopt(new ChestMark(id, p, 0, Map.of()), h.rows()); // se empezó a usar después de su último guardado
+            // Se empezó a usar después de su último guardado. Si el chunk lo tenía apuntado y no lleva marca, es otro cofre.
+            if (!live.containsKey(p) && !marked.contains(p) && h.complete() && world.kind(p) != ChestWorld.Kind.NONE) {
+                adopt(new ChestMark(id, p, 0, Map.of()), h.rows());
             } else {
                 repo.gone(id, clock.getAsLong());
             }
