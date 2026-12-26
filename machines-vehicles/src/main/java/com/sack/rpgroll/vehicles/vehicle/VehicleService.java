@@ -208,7 +208,7 @@ public final class VehicleService {
         }
         v.awake = true;
         Input in = pilot == null || v.auto ? null : pilot.getCurrentInput();
-        int throttle = v.auto ? 1 : in == null ? 0 : (in.isForward() ? 1 : 0) - (in.isBackward() ? 1 : 0);
+        int throttle = v.auto ? pilot == null ? 0 : 1 : in == null ? 0 : (in.isForward() ? 1 : 0) - (in.isBackward() ? 1 : 0);
         int steer = in == null ? 0 : (in.isRight() ? 1 : 0) - (in.isLeft() ? 1 : 0);
         boolean drilling = v.auto || in != null && (in.isJump() || v.option(Vehicle.PUSH) && in.isForward() && v.speed < 1.5);
         if (throttle != 0 && v.energy < v.def.driveEnergy()) throttle = 0;

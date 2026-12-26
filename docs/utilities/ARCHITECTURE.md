@@ -72,6 +72,9 @@ Interfaces en `com.sack.rpgroll.utilities.api`. Más adelante, las de energía p
   (`extra`) están en ese YAML desde la 4B-2.
 - `ExpansionTexts` (fase 4A): los textos de una expansión (`registerTexts`). La base los consulta cuando una clave no es
   suya, así que el nombre de una máquina sale en ítems, menús y comandos.
+- `UtilitiesStorage` (`UtilitiesApi.storage()`, 1.1.0): transacciones en la base para una expansión con tablas propias (`registerMigrations`).
+  Su `Companion` se guarda en la misma transacción que los dispositivos: `DeviceService.save` pide lo pendiente en el hilo principal, y si el
+  lote falla lo repite aparte y se lo dice. Lo usa RPGRoll-Vehicles para el muelle y para lo que pica.
 - `TransportNode`: canales (`ITEM`, `ENERGY`, `FLUID`, `XP`, `SIGNAL`), lados, modo y filtro.
 - `ItemHandler` / `FluidHandler`: insertar y extraer con simulación. Es la única puerta a inventarios de dispositivos.
   `FluidHandler` existe desde la 4B-2 (`DeviceView.fluids()`): un `DeviceType` declara sus depósitos en `tanks()` y filtra con

@@ -23,6 +23,14 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 - Nota de actualización: nada colocado cambia. Se crean dos tablas, `u_chest` y `u_chest_move`, con copia automática antes. Volver a la 1.0.0
   con tuberías puestas no está soportado.
 
+### API para expansiones con datos propios
+
+- `UtilitiesApi.storage()`: transacciones en la base de Utilities y un acompañante (`Companion`) que se guarda en la misma transacción que los
+  dispositivos.
+- `registerItem`: ítems de una expansión como resultado de recetas, en `/rpgu give` y en `/dar`. `trusts`: la confianza de `/rpgu trust`.
+  `push`: pasa el inventario de un dispositivo a las máquinas y tuberías pegadas.
+- La usa RPGRoll-Vehicles. Nada de lo que ya había cambia.
+
 ## 1.0.0 (2026-12-25) — RPGRoll-Utilities y RPGRoll-Utilities-Machines
 
 Primera versión en la tienda, en acceso anticipado. Reúne todas las fases de abajo.
