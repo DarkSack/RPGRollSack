@@ -1,6 +1,10 @@
 package com.sack.rpgroll.utilities.device;
 
+import com.sack.rpgroll.utilities.machine.Filter;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import org.bukkit.inventory.ItemStack;
+
+import java.util.Set;
 
 /** Todo lo que toca un ItemStack real: sin servidor no se puede crear uno, así que las pruebas lo sustituyen. */
 public interface Stacks {
@@ -10,6 +14,22 @@ public interface Stacks {
     ItemStack withAmount(ItemStack s, int amount); // copia
     byte[] toBytes(ItemStack s);
     ItemStack fromBytes(byte[] b);
+    /** Copia de uno sin esas partes, para comparar. */
+    default ItemStack without(ItemStack s, Set<Filter.Part> parts) {
+        ItemStack c = withAmount(s, 1);
+        for (Filter.Part p : parts) {
+            switch (p) {
+                case NAME -> c.unsetData(DataComponentTypes.CUSTOM_NAME);
+                case ENCHANTMENTS -> {
+                    c.unsetData(DataComponentTypes.ENCHANTMENTS);
+                    c.unsetData(DataComponentTypes.STORED_ENCHANTMENTS);
+                }
+                case WEAR -> c.resetData(DataComponentTypes.DAMAGE);
+            }
+        }
+        c.resetData(DataComponentTypes.REPAIR_COST); // lo sube el yunque al poner nombre, encantar o reparar
+        return c;
+    }
     ItemStack air(); // «nada»: nunca null
 
     Stacks BUKKIT = new Stacks() {

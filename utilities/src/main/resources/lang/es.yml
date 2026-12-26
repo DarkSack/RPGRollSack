@@ -19,6 +19,9 @@ device:
   debug_buffer:
     name: "Búfer de diagnóstico"
   sneak_to_break: "&eAgáchate y golpea para romper la máquina entera."
+  switch:
+    open: "&aInterruptor abierto"
+    closed: "&cInterruptor cerrado"
   access-denied: "&cNo tienes acceso a este dispositivo."
   menu-unavailable: "&eEl menú del dispositivo aún no está disponible."
 prompt:
@@ -467,6 +470,8 @@ material:
     name: "Mejora de eficiencia"
   upgrade_parallel:
     name: "Mejora de paralelo"
+  filter_advanced:
+    name: "Filtro avanzado"
   silicon:
     name: "Silicio"
   wafer_silicon:

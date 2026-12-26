@@ -41,12 +41,12 @@ public final class ItemCollector implements ZoneWork {
 
     /** Lo marcado; null = hueco. */
     public static List<String> marks(DeviceView d) {
-        return Filter.marks(d, MARKS);
+        return Filter.marks(d, MARKS).stream().map(m -> m == null ? null : m.sample()).toList();
     }
 
     /** Marca un ítem o, con {@code item} vacío, borra la marca. Falso, sin cambiar nada, si ya no caben más datos. */
     public boolean mark(DeviceView d, int i, ItemStack item) {
-        return Filter.mark(d, MARKS, i, item, items.get(), stacks);
+        return Filter.mark(d, i, item, items.get(), stacks);
     }
 
     /** Si lo marcado es lo que deja, y no lo único que coge. */

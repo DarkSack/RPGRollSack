@@ -320,7 +320,7 @@ class DeviceListenerTest {
     /** Un extremo de tubería puesto contra un cofre lo mira; contra otra cosa, o si no es un extremo, decide el jugador. */
     @Test void anEndFacesTheChestItIsPlacedAgainst() {
         DeviceType end = new com.sack.rpgroll.utilities.pipe.EndType(TestBlocks.def("extractor", "{type: extractor, tier: 1, rate: 16}"),
-                () -> com.sack.rpgroll.utilities.block.BlockLook.of("extractor"), (d, t) -> { });
+                () -> com.sack.rpgroll.utilities.block.BlockLook.of("extractor"), (d, t) -> { }, s -> false);
         Player p = mock(Player.class);
         Block chest = block(4);
         org.bukkit.block.Barrel barrel = mock(org.bukkit.block.Barrel.class);

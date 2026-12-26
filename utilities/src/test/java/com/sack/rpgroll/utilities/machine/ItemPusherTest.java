@@ -106,7 +106,7 @@ class ItemPusherTest {
     @Test void nothingIsPushedIntoTheEndOfAPipe() {
         index.remove(furnace.id);
         Device end = device(new com.sack.rpgroll.utilities.pipe.EndType(TestBlocks.def("inserter", "{type: inserter, tier: 1}"),
-                () -> com.sack.rpgroll.utilities.block.BlockLook.of("inserter"), (d, t) -> { }), 1, owner);
+                () -> com.sack.rpgroll.utilities.block.BlockLook.of("inserter"), (d, t) -> { }, s -> true), 1, owner);
         made(DUST, 2);
         pusher.push(crusher);
         assertEquals(2, made());

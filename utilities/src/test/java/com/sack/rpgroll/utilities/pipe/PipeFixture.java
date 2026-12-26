@@ -26,7 +26,7 @@ final class PipeFixture {
 
     static EndType end(String type, BiConsumer<Device, EndType> work) {
         String rate = type.equals("inserter") ? "" : ", rate: " + (type.equals("transfer_node") ? 64 : 16);
-        return new EndType(TestBlocks.def(type, "{type: " + type + ", tier: 1" + rate + "}"), () -> BlockLook.of(type), work);
+        return new EndType(TestBlocks.def(type, "{type: " + type + ", tier: 1" + rate + "}"), () -> BlockLook.of(type), work, s -> "filter_advanced".equals(STACKS.kind(s)));
     }
 
     /** Una caja con {@code slots} ranuras, sin energía; con {@code null}, una pieza sin inventario. */

@@ -12,6 +12,9 @@ public record Upgrades(int speed, int efficiency, int parallel) {
     public static final String PARALLEL = "upgrade_parallel";
     public static final Set<String> IDS = Set.of(SPEED, EFFICIENCY, PARALLEL);
 
+    /** La tarjeta de los extremos de tubería: no es una mejora de máquina, pero también va de una en una. */
+    public static final String FILTER = "filter_advanced";
+
     private static final int MIN_DURATION = 5;
     static final int MAX_OPERATIONS = 4;
     private static final double REPEAT = 0.8;

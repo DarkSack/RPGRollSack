@@ -66,6 +66,7 @@ class RecipeCoverageTest {
         for (DeviceType t : ResourcePackTest.baseTypes()) missing.add(t.id());
         assertTrue(missing.containsAll(List.of("gear", "compressed_sand_x5", "gen_coal", "station_advanced")),
                 "faltan ids esperados en la lista: " + missing);
+        missing.remove(Upgrades.FILTER);
         missing.removeAll(Upgrades.IDS); // su receta viene con las expansiones: sin máquinas no sirven
         missing.removeAll(MADE_BY_MACHINES);
         missing.removeAll(outputs(allRecipes()));

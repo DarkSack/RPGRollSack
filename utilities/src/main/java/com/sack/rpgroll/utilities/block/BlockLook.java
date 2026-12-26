@@ -24,6 +24,7 @@ public record BlockLook(String model, String modelOn, String menu, String whole)
         return switch (type) {
             case "cable" -> of("energy_cable_t" + tier);
             case "pipe" -> of("pipe_item"); // el arte de estos lo trae Transport
+            case "switch" -> of("transport_switch");
             case "extractor", "inserter", "transfer_node" -> of(type);
             case "battery" -> of(switch (tier) {
                 case 1 -> "energy_cell";

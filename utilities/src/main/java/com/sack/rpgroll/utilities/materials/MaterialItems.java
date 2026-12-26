@@ -59,7 +59,7 @@ public class MaterialItems {
         meta.getPersistentDataContainer().set(UtilitiesItems.ID_KEY, PersistentDataType.STRING, id);
         meta.setItemModel(new NamespacedKey(NAMESPACE, id));
         meta.displayName(lang.component("material." + id + ".name"));
-        if (Upgrades.IDS.contains(id)) {
+        if (Upgrades.IDS.contains(id) || Upgrades.FILTER.equals(id)) {
             meta.setMaxStackSize(1); // una por ranura de la máquina
         }
         item.setItemMeta(meta);

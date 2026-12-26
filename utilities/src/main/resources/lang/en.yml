@@ -19,6 +19,9 @@ device:
   debug_buffer:
     name: "Diagnostic buffer"
   sneak_to_break: "&eSneak and hit to break the whole machine."
+  switch:
+    open: "&aSwitch open"
+    closed: "&cSwitch closed"
   access-denied: "&cYou do not have access to this device."
   menu-unavailable: "&eThe device menu is not available yet."
 prompt:
@@ -467,6 +470,8 @@ material:
     name: "Efficiency Upgrade"
   upgrade_parallel:
     name: "Parallel Upgrade"
+  filter_advanced:
+    name: "Advanced Filter"
   silicon:
     name: "Silicon"
   wafer_silicon:

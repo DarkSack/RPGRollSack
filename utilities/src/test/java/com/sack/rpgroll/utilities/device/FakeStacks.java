@@ -1,5 +1,10 @@
 package com.sack.rpgroll.utilities.device;
 
+import com.sack.rpgroll.utilities.machine.Filter;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
@@ -41,6 +46,13 @@ public final class FakeStacks implements Stacks {
     @Override public int maxStack(ItemStack s) { return max.applyAsInt(kind.get(s)); }
     @Override public ItemStack withAmount(ItemStack s, int amount) { return of(kind.get(s), amount); }
     @Override public byte[] toBytes(ItemStack s) { return (kind.get(s) + ":" + s.getAmount()).getBytes(StandardCharsets.UTF_8); }
+    /** En un «tipo» como {@code IRON_SWORD#name,wear}, lo que va detrás de {@code #} son sus partes. */
+    @Override public ItemStack without(ItemStack s, Set<Filter.Part> parts) {
+        String[] k = kind.get(s).split("#");
+        String left = k.length < 2 ? "" : Arrays.stream(k[1].split(","))
+                .filter(x -> parts.stream().noneMatch(p -> x.startsWith(p.name().toLowerCase(Locale.ROOT)))).collect(Collectors.joining(","));
+        return of(left.isEmpty() ? k[0] : k[0] + "#" + left, 1);
+    }
     @Override public ItemStack air() { return of("AIR", 0); }
     @Override public ItemStack fromBytes(byte[] b) {
         String[] p = new String(b, StandardCharsets.UTF_8).split(":");

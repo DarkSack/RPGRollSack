@@ -1,7 +1,7 @@
 # Extractor (extractor) de RPGRoll-Utilities-Transport. Un archivo por bloque: el id es el nombre del archivo.
 #
 # Qué se aplica y cuándo
-#   Con /rpgu reload: name, model y craft.
+#   Con /rpgu reload: name, model, model_on y craft.
 #   Al reiniciar: crear o borrar archivos, enabled, type, rate y tier. /rpgu reload avisa si hay algo pendiente.
 #   Un model nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
 #
@@ -22,7 +22,7 @@
 #   disable-with   lista de plugins; si alguno está instalado, el bloque queda apagado como con enabled: false
 #   tier        1 a 5: quién puede colocarlo (permiso rpgutilities.tier.N) y el nivel que se enseña
 #   name        nombre en es, en y pt_BR
-#   model       opcional: modelo (item_model, "pack:modelo"). Si falta, el de este bloque o el de su tipo
+#   model, model_on   opcionales: modelo parado y en marcha (item_model, "pack:modelo"). Si falta, el de este bloque o el de su tipo
 #   rate        objetos que saca cada medio segundo, de 1 a 1024
 #   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
 #

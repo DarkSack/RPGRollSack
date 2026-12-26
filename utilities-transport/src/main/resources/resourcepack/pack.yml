@@ -1,0 +1,8 @@
+# Modelos de RPGRoll-Utilities-Transport, generados con utilities-transport/art/tuberias.py (skill minecraft-models).
+id: rpgroll-utilities-transport
+name: rpgroll-utilities-transport
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_utilities
+priority: 27
+description: 'Modelos de RPGRoll-Utilities-Transport'

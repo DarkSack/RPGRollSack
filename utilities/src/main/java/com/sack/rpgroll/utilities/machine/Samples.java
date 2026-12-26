@@ -14,7 +14,8 @@ import java.util.Map;
 
 /**
  * Los ítems que el dueño marca en una máquina, sin gastarlos: no son pilas, así que ni se pierden ni se sacan. Cada marca es
- * {@code k:<clave de receta>} o, si el ítem lleva nombre u otros datos, {@code b:<sus bytes en base64>}. Solo hilo principal.
+ * {@code k:<clave de receta>} o, si el ítem lleva nombre u otros datos, {@code b:<sus bytes en base64>}; {@link Filter} les
+ * añade lo suyo detrás de un {@code ;}. Solo hilo principal.
  */
 public final class Samples {
     /** Lo que ocupan todas las de una máquina, como mucho: van en una columna de 64 KB con el resto de sus datos. */

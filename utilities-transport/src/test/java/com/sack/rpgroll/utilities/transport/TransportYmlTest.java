@@ -30,7 +30,7 @@ class TransportYmlTest {
     private static final Path BASE = Path.of("../utilities/src/main/resources");
     /** id → tipo, nivel y objetos por pasada. */
     private static final Map<String, String> BLOCKS = Map.of("pipe_item", "pipe 1 null", "extractor", "extractor 1 16",
-            "inserter", "inserter 1 null", "transfer_node", "transfer_node 2 64");
+            "inserter", "inserter 1 null", "transfer_node", "transfer_node 2 64", "transport_switch", "switch 1 null");
 
     private static YamlConfiguration yaml(Path p) {
         File f = p.toFile();
@@ -67,6 +67,7 @@ class TransportYmlTest {
     @Test void everythingIsCraftedWithTheBaseAlone() {
         MaterialItems materials = new MaterialItems(null, MaterialsConfig.load(yaml(BASE.resolve("materials.yml")), m -> true, id -> false));
         List<Source> sources = new ArrayList<>(List.of(new Source("recipes.yml", yaml(BASE.resolve("recipes.yml")))));
+        sources.add(new Source("transport", yaml(RES.resolve("recipes.yml"))));
         for (String id : ids()) sources.add(new Source(id, BlockFile.recipeSection(def(id), 1, 1)));
         RecipesConfig c = RecipesConfig.load(sources, materials::has, k -> true, Set.of(), t -> 1_000_000L, m -> Material.getMaterial(m.name()) != null,
                 m -> Optional.empty(), Map.of(), List.of());
@@ -76,6 +77,7 @@ class TransportYmlTest {
             assertEquals(def(id).tier(), r.tier(), id);
             assertEquals(id, r.output().key());
         }
+        assertTrue(c.recipes().stream().anyMatch(r -> r.id().equals("filter_advanced") && r.tier() == 2));
     }
 
     @Test void itNeedsTheBaseThatMovesItems() {

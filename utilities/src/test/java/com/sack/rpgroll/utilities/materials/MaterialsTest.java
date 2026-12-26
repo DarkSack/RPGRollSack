@@ -646,7 +646,7 @@ public class MaterialsTest {
                 "ingot_steel", "ingot_bronze", "alloy_conductive", "alloy_reinforced", "plate_industrial",
                 "circuit_advanced", "motor", "piston_industrial", "cell_component", "electronic_component",
                 "casing_industrial", "processor", "processor_advanced", "casing_advanced", "crystal_energy",
-                "alloy_ender", "upgrade_speed", "upgrade_efficiency", "upgrade_parallel", "silicon", "wafer_silicon",
+                "alloy_ender", "upgrade_speed", "upgrade_efficiency", "upgrade_parallel", "filter_advanced", "silicon", "wafer_silicon",
                 "graphite", "dust_enriched_iron", "dust_enriched_gold", "dust_enriched_copper", "scrap", "material_dense",
                 "circuit_quantum", "core_advanced", "processor_quantum", "component_dimensional", "crystal_stabilized",
                 "material_transcendent"), List.copyOf(c.tiers().keySet()));
@@ -659,7 +659,7 @@ public class MaterialsTest {
                 Material.COBBLED_DEEPSLATE), c.bases());
         MaterialItems items = new MaterialItems(null, c);
         List<String> ids = items.ids();
-        assertEquals(77, ids.size());
+        assertEquals(78, ids.size());
         assertTrue(items.has("compressed_sand_x3"));
         assertFalse(items.has("coal_generator"));
         for (String locale : new String[] {"es", "en", "pt_BR"}) {

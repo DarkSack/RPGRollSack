@@ -17,12 +17,14 @@ public final class Pipes {
 
     /** Las tuberías unen; de ellas cuelga todo lo que tiene inventario. */
     public static Optional<DeviceGrid.Part> part(Device d) {
+        if (d.type instanceof SwitchType && !SwitchType.open(d)) return Optional.empty();
         if (pipe(d)) return Optional.of(PIPE);
         return d.type.inventorySize() > 0 ? Optional.of(DEVICE) : Optional.empty();
     }
 
+    /** Tubería o interruptor. */
     public static boolean pipe(Device d) {
-        return d.type instanceof PipeType;
+        return d.type instanceof PipeType || d.type instanceof SwitchType;
     }
 
     /** El frente de un extremo es para su cofre. */
@@ -30,8 +32,8 @@ public final class Pipes {
         return d.type instanceof EndType ? Front.face(d) : -1;
     }
 
-    /** Si una tubería saca un brazo hacia lo que tiene en esa cara. */
+    /** Si una tubería saca un brazo hacia lo que tiene en esa cara; hacia un interruptor, también cerrado. */
     public static boolean arm(Device to, int face) {
-        return part(to).isPresent() && closed(to) != Faces.opposite(face);
+        return (pipe(to) || part(to).isPresent()) && closed(to) != Faces.opposite(face);
     }
 }

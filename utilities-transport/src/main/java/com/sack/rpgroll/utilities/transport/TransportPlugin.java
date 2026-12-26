@@ -9,6 +9,7 @@ import com.sack.rpgroll.utilities.api.UtilitiesApi;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.File;
 import java.util.List;
 
 /**
@@ -17,6 +18,7 @@ import java.util.List;
  */
 public final class TransportPlugin extends JavaPlugin {
     private static final String BASE = "RPGRoll-Utilities";
+    private static final String RECIPES = "recipes.yml";
 
     private static final class Texts extends LangManager implements ExpansionTexts {
         private Texts(Plugin plugin) {
@@ -49,6 +51,7 @@ public final class TransportPlugin extends JavaPlugin {
         }
         api.registerTexts(this, texts);
         api.registerBlocks(this);
+        api.registerRecipes(this, new File(getDataFolder(), RECIPES)); // lo copia si falta y lo pone al día
     }
 
     /** Si esa versión de la base ya mueve objetos: 1.1 o más. */

@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.pipe;
 
+import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.chest.ChestWorld.Kind;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
@@ -31,7 +32,7 @@ class EndWorkTest extends EndFixture {
     }
 
     private void mark(Device d, int i, String kind) {
-        assertTrue(Filter.mark(d, Filter.BASIC, i, STACKS.of(kind, 1), items, STACKS));
+        assertTrue(Filter.mark(d, i, STACKS.of(kind, 1), items, STACKS));
     }
 
     @Test void sixteenPerPassHoweverManySlotsTheyComeFrom() {
@@ -124,6 +125,19 @@ class EndWorkTest extends EndFixture {
         assertEquals(32, count(to, IRON_INGOT));
         tick(d);                                       // 100
         assertEquals(48, count(to, IRON_INGOT));
+    }
+
+    @Test void itIsLitWhileThingsMoveAndABitMore() {
+        chest(from, of(IRON_INGOT, 16));
+        Device d = line();
+        Device in = grid.at(at(3, 0, 0));
+        tick(d, in);
+        assertEquals(List.of(DeviceState.ON, DeviceState.ON), List.of(d.state, in.state));
+        for (int i = 0; i < 5; i++) tick(d, in);       // sin nada más que mover
+        assertEquals(DeviceState.ON, d.state);
+        for (int i = 0; i < 2; i++) tick(d, in);
+        assertEquals(List.of(DeviceState.OFF, DeviceState.OFF), List.of(d.state, in.state));
+        assertNotEquals(d.type.model(DeviceState.ON), d.type.model(DeviceState.OFF));
     }
 
     @Test void theSignalDecides() {
@@ -226,6 +240,70 @@ class EndWorkTest extends EndFixture {
         assertTrue(EndWork.balanced(d));
         EndWork.toggleBalanced(d);
         assertFalse(EndWork.balanced(d));
+    }
+
+    // --- El nodo y la tarjeta ---
+
+    private void card(Device d) {
+        assertEquals(1, d.inventory.insert(STACKS.of("filter_advanced", 1), false));
+        assertTrue(((EndType) d.type).advanced(d));
+    }
+
+    @Test void theNodeTakesAndPutsInTheSameChestWithoutGivingItselfAnything() {
+        chest(from, of(IRON_INGOT, 64), of(IRON_INGOT, 64));
+        tubes(1, 2);
+        Device node = end("transfer_node", 0, WEST);
+        tick(node);
+        assertEquals(128, count(from, IRON_INGOT));
+        assertEquals(Why.FULL, work.why(node));
+        chest(to, of(GOLD_INGOT, 64), of(GOLD_INGOT, 64));
+        Device other = end("transfer_node", 3, EAST);
+        world.now += 100;
+        tick(node);
+        assertEquals(List.of(64, 64), List.of(count(from, IRON_INGOT), count(to, IRON_INGOT))); // 64 por pasada
+        tick(other);
+        assertEquals(64, count(from, GOLD_INGOT));
+    }
+
+    @Test void onlyTheCardGoesInItsSlot() {
+        Device d = line();
+        assertEquals(0, d.inventory.insert(of(DIRT, 1), false));
+        card(d);
+        assertFalse(d.type.accepts(d, 1, STACKS.of("filter_advanced", 1)));
+    }
+
+    @Test void theExtractorLeavesThatManyWhereverTheyAre() {
+        BlockPos other = at(-1, 0, 1);
+        chest(from, of(IRON_INGOT, 10), of(DIRT, 5), of(IRON_INGOT, 10));
+        chest(other, of(IRON_INGOT, 20));
+        pairs.put(from, List.of(from, other));
+        Device d = line();
+        mark(d, 0, "IRON_INGOT");
+        Filter.amount(d, 0, 13);
+        card(d);
+        for (int i = 0; i < 12; i++) tick(d);
+        assertEquals(27, count(to, IRON_INGOT));
+        assertEquals(13, count(from, IRON_INGOT));
+        assertEquals(Why.FILTERED, work.why(d));
+        Filter.toggle(d);                              // todo, dejando 13 de hierro
+        for (int i = 0; i < 8; i++) tick(d);
+        assertEquals(List.of(5, 27), List.of(count(to, DIRT), count(to, IRON_INGOT)));
+        d.inventory.extract(EndType.CARD, 1, false);   // sin la tarjeta: todo menos hierro
+        for (int i = 0; i < 8; i++) tick(d);
+        assertEquals(13, count(from, IRON_INGOT));
+    }
+
+    @Test void theInserterStopsAtThatMany() {
+        chest(from, of(IRON_INGOT, 64), of(DIRT, 64));
+        Device d = line();
+        chest(to, of(IRON_INGOT, 3), null, of(IRON_INGOT, 4));
+        Device in = grid.at(at(3, 0, 0));
+        mark(in, 0, "IRON_INGOT");
+        Filter.amount(in, 0, 20);
+        card(in);
+        for (int i = 0; i < 12; i++) tick(d);
+        assertEquals(List.of(20, 0), List.of(count(to, IRON_INGOT), count(to, DIRT)));
+        assertEquals(51, count(from, IRON_INGOT));
     }
 
     // --- El permiso ---

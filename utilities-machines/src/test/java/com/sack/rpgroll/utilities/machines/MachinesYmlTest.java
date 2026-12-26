@@ -328,6 +328,7 @@ class MachinesYmlTest {
         Set<String> wanted = new TreeSet<>(materials.ids());
         wanted.addAll(BASE_DEVICES);
         wanted.addAll(Blocks.IDS);
+        wanted.remove("filter_advanced"); // la tarjeta la trae Transport, con su receta
         wanted.removeAll(made);
         assertEquals(Set.of(), wanted, "sin forma de fabricarse");
     }

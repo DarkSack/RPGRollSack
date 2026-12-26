@@ -62,12 +62,14 @@ import com.sack.rpgroll.utilities.scheduler.UtilitiesScheduler;
 import com.sack.rpgroll.utilities.device.TrustRepository;
 import com.sack.rpgroll.utilities.energy.CableDisplays;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
+import com.sack.rpgroll.utilities.machine.Upgrades;
 import com.sack.rpgroll.utilities.pipe.ChestPermit;
 import com.sack.rpgroll.utilities.pipe.EndType;
 import com.sack.rpgroll.utilities.pipe.EndWork;
 import com.sack.rpgroll.utilities.pipe.PipeRoutes;
 import com.sack.rpgroll.utilities.pipe.PipeType;
 import com.sack.rpgroll.utilities.pipe.Pipes;
+import com.sack.rpgroll.utilities.pipe.SwitchType;
 import com.sack.rpgroll.utilities.energy.CableType;
 import com.sack.rpgroll.utilities.energy.generator.FuelGenerator;
 import com.sack.rpgroll.utilities.energy.generator.CombustionGenerator;
@@ -415,7 +417,12 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                     () -> recipeItems), () -> recipeItems, pusher::push, look);
             case "crafter" -> new ItemMachineType(d, energyConfig, new CraftWork(d, Stacks.BUKKIT, () -> recipeItems, crafting),
                     () -> recipeItems, pusher::push, look);
-            case "extractor", "inserter", "transfer_node" -> new EndType(d, look, ends::tick);
+            case "extractor", "inserter", "transfer_node" -> new EndType(d, look, ends::tick,
+                    s -> Upgrades.FILTER.equals(recipeItems.keyOf(s)));
+            case "switch" -> new SwitchType(d, look, front, x -> {
+                pipes.deactivate(x);
+                pipes.activate(x);
+            });
             case "sorter" -> new SorterType(d, energyConfig, () -> recipeItems, Stacks.BUKKIT, pusher, look);
             default -> energyType(d, energyConfig, look, itemEnergy, battery::withCharge, energy::refreshRole,
                     () -> fluidsConfig, () -> recipeItems);
@@ -423,14 +430,22 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         fluidIcons = new FluidIcons(lang, () -> fluidsConfig, () -> recipeItems, Stacks.BUKKIT, this::locale);
         // recipeLoader y recipeItems se leen al abrir el menú: se crean más abajo, con los materiales.
         deviceListener = new DeviceListener(devices, index, items, registry, placementRules(), trust, lang,
-                (p, d) -> (switch (d.type) {
+                (p, d) -> {
+                    if (d.type instanceof SwitchType t) { // sin menú: el clic es la palanca
+                        t.toggle(d);
+                        p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_LEVER_CLICK, 0.6f, SwitchType.open(d) ? 1.2f : 0.8f);
+                        p.sendActionBar(lang.component(SwitchType.open(d) ? "device.switch.open" : "device.switch.closed"));
+                        return;
+                    }
+                    (switch (d.type) {
                     case TableType t -> new TableMenu(p, d, lang, index, trust, main, canUse, () -> recipeLoader.current(),
                             recipeItems, Stacks.BUKKIT, prompts, "");
                     case WorkMachine t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons, blueprint);
                     case DetectorType t -> new DetectorMenu(p, d, lang, index, trust, main, canUse);
                     case OneTankType t -> new FluidDeviceMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
                     default -> new DeviceMenu(p, d, lang, index, trust, main, canUse, fluidIcons);
-                }).open(),
+                    }).open();
+                },
                 Bukkit.getPluginManager()::callEvent);
         getServer().getPluginManager().registerEvents(deviceListener, this);
         guard = new DeviceGuardListener(index, devices, explosionPolicy());

@@ -40,6 +40,8 @@ materials:
   upgrade_speed: 2
   upgrade_efficiency: 2
   upgrade_parallel: 3
+  # Tarjeta de los extractores, insertadores y nodos. Su receta la trae RPGRoll-Utilities-Transport.
+  filter_advanced: 2
   # Intermedios de la 4C (T2 y T3): salen de las máquinas de RPGRoll-Utilities-Machines. Hasta que llegue su receta,
   # solo con /rpgu give.
   silicon: 3

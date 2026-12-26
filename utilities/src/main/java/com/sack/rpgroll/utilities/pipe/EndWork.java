@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.pipe;
 
+import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.chest.ChestStore;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
@@ -12,11 +13,11 @@ import com.sack.rpgroll.utilities.world.WorldAccess;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.WeakHashMap;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /** Lo que hacen el extractor, el insertador y el nodo con el cofre que tienen delante. Solo hilo principal. */
@@ -33,11 +34,14 @@ public final class EndWork {
     private static final int ASK_AGAIN = 1_200;
     private static final int REST = 10;
     private static final int MAX_REST = 40;
+    /** Lo que sigue encendido desde lo último que movió: sin esto parpadearía con cada pausa, y cada cambio se guarda. */
+    private static final int LIT = 60;
 
     private static final class State {
         long next;
         int rest = REST;
         long ask;
+        long lit;
         Why took = Why.EMPTY;
         /** Lo último que no cupo en su cofre. */
         boolean full;
@@ -89,8 +93,14 @@ public final class EndWork {
             permit.ask(d);
             st.ask = now + ASK_AGAIN;
         }
-        if (!t.takes() || now < st.next) return;
+        if (t.takes() && now >= st.next) work(d, t, st, now);
+        DeviceState is = now < st.lit ? DeviceState.ON : DeviceState.OFF;
+        if (d.state != is) d.setState(is);
+    }
+
+    private void work(Device d, EndType t, State st, long now) {
         st.took = take(d, t);
+        if (st.took == Why.WORKING) st.lit = now + LIT;
         st.rest = st.took == Why.WORKING ? REST : Math.min(MAX_REST, st.rest * 2); // parado, cada vez mira menos
         st.next = st.rest == REST ? now : now + st.rest;
     }
@@ -112,7 +122,8 @@ public final class EndWork {
         if (no != null) return no;
         BlockPos at = ChestPermit.chest(d);
         BlockPos chest = chests.halves(at).getFirst();
-        Predicate<ItemStack> filter = filter(d);
+        Filter.Rules filter = filter(d);
+        Map<Filter.Rule, Integer> spare = new HashMap<>(); // lo que sobra de cada marca con cantidad
         boolean balanced = balanced(d);
         List<ItemStack> has = chests.contents(at);
         List<ItemStack> nowhere = new ArrayList<>(); // lo que ya se probó y no quiere nadie
@@ -123,19 +134,26 @@ public final class EndWork {
             ItemStack s = has.get(i);
             if (stacks.empty(s)) continue;
             any = true;
-            if (nowhere.stream().anyMatch(n -> stacks.similar(n, s)) || !filter.test(s)) continue;
-            wanted = true;
+            if (nowhere.stream().anyMatch(n -> stacks.similar(n, s))) continue;
+            Filter.Rule rule = filter.of(s);
+            if (!filter.passes(rule)) continue;
             int n = Math.min(left, s.getAmount());
+            boolean limited = rule != null && rule.amount() > 0;
+            if (limited) n = Math.min(n, spare.computeIfAbsent(rule, r -> chests.count(at, r::matches) - r.amount()));
+            if (n <= 0) continue;
+            wanted = true;
             int in = routes.get().send(d, stacks.withAmount(s, n), balanced, chest);
             if (in > 0) chests.take(at, i, in);
+            if (limited) spare.merge(rule, -in, Integer::sum);
             if (in < n) nowhere.add(s);
             left -= in;
         }
         return left < t.rate() ? Why.WORKING : !any ? Why.EMPTY : wanted ? Why.FULL : Why.FILTERED;
     }
 
-    private Predicate<ItemStack> filter(Device d) {
-        return Filter.of(d, Filter.BASIC, items.get(), stacks);
+    private Filter.Rules filter(Device d) {
+        boolean advanced = ((EndType) d.type).advanced(d);
+        return Filter.rules(d, advanced ? Filter.ADVANCED : Filter.BASIC, advanced, items.get(), stacks);
     }
 
     /** El cofre de un insertador o un nodo como destino; null si ahora no puede recibir. */
@@ -144,7 +162,7 @@ public final class EndWork {
         BlockPos at = ChestPermit.chest(d);
         BlockPos chest = chests.halves(at).getFirst();
         State st = state(d);
-        Predicate<ItemStack> filter = filter(d);
+        Filter.Rules filter = filter(d);
         return new Target() {
             @Override public Device device() { return d; }
             @Override public Priority priority() { return EndWork.priority(d); }
@@ -152,9 +170,17 @@ public final class EndWork {
             @Override public int has(ItemStack s) { return chests.count(at, x -> stacks.similar(x, s)); }
 
             @Override public int insert(ItemStack s, boolean simulate) {
-                if (!filter.test(s)) return 0;
-                int in = chests.insert(at, s, simulate);
+                Filter.Rule rule = filter.of(s);
+                if (!filter.passes(rule)) return 0;
+                ItemStack some = s;
+                if (rule != null && rule.amount() > 0) {
+                    int room = rule.amount() - chests.count(at, rule::matches);
+                    if (room <= 0) return 0;
+                    if (room < s.getAmount()) some = stacks.withAmount(s, room);
+                }
+                int in = chests.insert(at, some, simulate);
                 if (!simulate) st.full = in == 0;
+                if (!simulate && in > 0) st.lit = world.now() + LIT;
                 return in;
             }
         };
