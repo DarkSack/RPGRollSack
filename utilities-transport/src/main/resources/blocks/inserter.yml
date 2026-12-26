@@ -1,0 +1,38 @@
+# Insertador (inserter) de RPGRoll-Utilities-Transport. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type y tier. /rpgu reload avisa si hay algo pendiente.
+#   Un model nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Los ya colocados se quedan quietos y un administrador los saca con
+#   /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#
+# Qué hace
+#   Mete en el cofre o barril que tiene delante lo que llega por la red de tuberías.
+#   Colócalo contra el cofre y lo mirará; en su menú se gira. En él se elige qué admite, su prioridad y con qué señal trabaja:
+#   en alta recibe antes que las máquinas; en baja, lo que nadie más quiso.
+#   Solo trabaja si su dueño podría romper ese cofre según las protecciones del servidor.
+#
+# Campos
+#   type        inserter (de la red a un cofre)
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with   lista de plugins; si alguno está instalado, el bloque queda apagado como con enabled: false
+#   tier        1 a 5: quién puede colocarlo (permiso rpgutilities.tier.N) y el nivel que se enseña
+#   name        nombre en es, en y pt_BR
+#   model       opcional: modelo (item_model, "pack:modelo"). Si falta, el de este bloque o el de su tipo
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#
+# Minúsculas = un id de Utilities (material o comprimido); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: inserter
+enabled: true
+tier: 1
+name:
+  es: "Insertador"
+  en: "Inserter"
+  pt_BR: "Insersor"
+craft: {tier: 1, ingredients: {HOPPER: 1, plate_metal: 1, COPPER_INGOT: 2}}

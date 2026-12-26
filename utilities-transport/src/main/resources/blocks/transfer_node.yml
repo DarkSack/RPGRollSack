@@ -1,0 +1,38 @@
+# Nodo de transferencia (transfer_node) de RPGRoll-Utilities-Transport. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type, rate y tier. /rpgu reload avisa si hay algo pendiente.
+#   Un model nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Los ya colocados se quedan quietos y un administrador los saca con
+#   /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#
+# Qué hace
+#   Extractor e insertador a la vez, con el mismo cofre: saca hacia la red y mete lo que llega por ella.
+#   Nunca se devuelve a sí mismo lo que saca.
+#
+# Campos
+#   type        transfer_node (de un cofre a la red y de la red al cofre)
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with   lista de plugins; si alguno está instalado, el bloque queda apagado como con enabled: false
+#   tier        1 a 5: quién puede colocarlo (permiso rpgutilities.tier.N) y el nivel que se enseña
+#   name        nombre en es, en y pt_BR
+#   model       opcional: modelo (item_model, "pack:modelo"). Si falta, el de este bloque o el de su tipo
+#   rate        objetos que saca cada medio segundo, de 1 a 1024
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#
+# Minúsculas = un id de Utilities (material o comprimido); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: transfer_node
+enabled: true
+tier: 2
+name:
+  es: "Nodo de transferencia"
+  en: "Transfer node"
+  pt_BR: "Nó de transferência"
+craft: {tier: 2, ingredients: {HOPPER: 2, gear: 1, plate_metal: 1, circuit_advanced: 1}}
+rate: 64

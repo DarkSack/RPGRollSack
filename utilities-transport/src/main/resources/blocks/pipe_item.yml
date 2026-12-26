@@ -1,0 +1,39 @@
+# Tubería de objetos (pipe_item) de RPGRoll-Utilities-Transport. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type y tier. /rpgu reload avisa si hay algo pendiente.
+#   Un model nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Los ya colocados se quedan quietos y un administrador los saca con
+#   /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#
+# Qué hace
+#   Une máquinas, extractores, insertadores y nodos, y lleva los objetos al instante: dentro no se queda nada.
+#   Lo que sale de la cara de salida de una máquina va a las caras de entrada de su red. Para un cofre hace falta un
+#   extractor o un insertador. Dos piezas se unen si el dueño de cada una puede usar la otra. Cuenta como un cable en los
+#   límites de config.yml de RPGRoll-Utilities. Al romperla sale un ítem normal que se apila.
+#
+# Campos
+#   type        pipe (une; no guarda nada)
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with   lista de plugins; si alguno está instalado, el bloque queda apagado como con enabled: false
+#   tier        1 a 5: quién puede colocarlo (permiso rpgutilities.tier.N) y el nivel que se enseña
+#   name        nombre en es, en y pt_BR
+#   model       opcional: modelo (item_model, "pack:modelo") con el formato de brazos de los cables: 6 indicadores de
+#               custom_model_data, en el orden N, S, E, W, UP y DOWN
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#
+# Minúsculas = un id de Utilities (material o comprimido); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: pipe
+enabled: true
+tier: 1
+name:
+  es: "Tubería de objetos"
+  en: "Item pipe"
+  pt_BR: "Tubo de itens"
+craft: {tier: 1, ingredients: {COPPER_INGOT: 2, GLASS_PANE: 1}, amount: 4}
