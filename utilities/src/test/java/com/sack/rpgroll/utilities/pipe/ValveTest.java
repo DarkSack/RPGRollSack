@@ -197,6 +197,13 @@ class ValveTest extends FluidLine {
         assertEquals(List.of(valve), r.view(valve.pos).valves()); // y desde ella misma
     }
 
+    @Test void aSpentLimitDoesNotHideWhatArrives() {
+        valve.data(ValveType.LIMIT, "100");
+        run(1);
+        assertEquals(Why.LIMIT, valves.why(valve));
+        assertEquals(FluidRoutes.Why.READY, routes.get(0).view(at(3, 0, 0)).tanks().get(0).why());
+    }
+
     @Test void itIsAPieceThatStacks() {
         assertTrue(type.plainDrop());
         assertEquals(LimitGroup.CABLE, type.limitGroup());

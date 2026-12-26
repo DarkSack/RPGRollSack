@@ -46,11 +46,16 @@ public final class Valves {
         return !ValveType.closed(valve) && Redstone.of(valve).runs(world, valve.pos);
     }
 
+    /** Si ese líquido puede cruzarla, aunque ya haya pasado lo de este segundo. */
+    boolean lets(Device valve, String fluid) {
+        String only = valve.data(ValveType.FLUID);
+        return open(valve) && (only == null || only.equals(fluid));
+    }
+
     /** Cuánto puede cruzarla ahora de ese líquido. */
     public long room(Device valve, String fluid) {
         if (!open(valve)) return 0;
-        String only = valve.data(ValveType.FLUID);
-        if (only != null && !only.equals(fluid)) {
+        if (!lets(valve, fluid)) {
             flow(valve).refused = now.getAsLong();
             return 0;
         }

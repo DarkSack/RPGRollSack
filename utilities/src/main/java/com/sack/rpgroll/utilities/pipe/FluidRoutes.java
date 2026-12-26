@@ -24,6 +24,7 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.function.LongSupplier;
+import java.util.function.Predicate;
 
 /**
  * El reparto de un líquido entre los depósitos de una red de conductos, al instante: primero los que lo gastan y después los
@@ -220,21 +221,29 @@ public final class FluidRoutes {
     /** Quién da algo que llega ahora a esa red, también desde el otro lado de una válvula, y qué. */
     private Map<Device, Set<String>> offers(EnergyGraph.Network to) {
         Map<Device, Set<String>> out = new LinkedHashMap<>();
-        Set<EnergyGraph.Network> near = new LinkedHashSet<>(List.of(to));
-        List<EnergyGraph.Network> queue = new ArrayList<>(near);
-        for (int i = 0; i < queue.size(); i++) for (EnergyGraph.Network m : nets.next(queue.get(i))) if (near.add(m)) queue.add(m);
-        Hangers.Net target = nets.net(to);
-        for (EnergyGraph.Network n : queue) for (Hangers.Hanging h : nets.net(n).all()) {
+        for (EnergyGraph.Network n : around(to, v -> true)) for (Hangers.Hanging h : nets.net(n).all()) {
             if (!h.touches(Faces.Mode.OUT)) continue;
             for (int i = 0; i < h.device().fluids.size(); i++) {
                 String f = h.device().fluids.role(i) == FluidRole.INPUT ? null : h.device().fluids.fluid(i);
                 if (f == null || Experience.FLUID.equals(f) != (carry == Carry.EXPERIENCE)) continue;
-                if (n == to || reach(n, f).legs().stream().anyMatch(l -> l.net() == target)) {
+                if (around(to, v -> valves.lets(v, f)).contains(n)) {
                     out.computeIfAbsent(h.device(), k -> new LinkedHashSet<>()).add(f);
                 }
             }
         }
         return out;
+    }
+
+    /** Las redes a las que se llega desde una cruzando las válvulas que valgan, ella incluida. */
+    private Set<EnergyGraph.Network> around(EnergyGraph.Network start, Predicate<Device> through) {
+        Set<EnergyGraph.Network> seen = new LinkedHashSet<>(List.of(start));
+        List<EnergyGraph.Network> queue = new ArrayList<>(seen);
+        for (int i = 0; i < queue.size(); i++) {
+            Device valve = nets.apart(queue.get(i));
+            if (valve != null && !through.test(valve)) continue;
+            for (EnergyGraph.Network m : nets.next(queue.get(i))) if (seen.add(m)) queue.add(m);
+        }
+        return seen;
     }
 
     private Why why(Hangers.Hanging h, Map<Device, Set<String>> offers) {
