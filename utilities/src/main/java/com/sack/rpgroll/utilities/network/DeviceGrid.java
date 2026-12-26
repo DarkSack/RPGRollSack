@@ -172,7 +172,8 @@ public final class DeviceGrid {
         return false;
     }
 
-    private boolean linked(BlockPos p, BlockPos q) {
+    /** Si dos piezas vecinas se unen. */
+    public boolean linked(BlockPos p, BlockPos q) {
         Device a = devices.get(p);
         Device b = devices.get(q);
         return a != null && b != null && open(p, q) && open(q, p) && accessModel.allows(a.owner, b.owner, seen.get(q).access())

@@ -63,6 +63,7 @@ import com.sack.rpgroll.utilities.device.TrustRepository;
 import com.sack.rpgroll.utilities.energy.CableDisplays;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
 import com.sack.rpgroll.utilities.pipe.EndType;
+import com.sack.rpgroll.utilities.pipe.PipeRoutes;
 import com.sack.rpgroll.utilities.pipe.PipeType;
 import com.sack.rpgroll.utilities.pipe.Pipes;
 import com.sack.rpgroll.utilities.energy.CableType;
@@ -373,8 +374,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         BiPredicate<Device, Device> mutual = (a, b) -> DeviceListener.canAccess(a.owner, b.owner, b.access, trust, true)
                 && DeviceListener.canAccess(b.owner, a.owner, a.access, trust, true);
         MachineMenu.Blueprint blueprint = multiblocks(devices, displays, mutual);
+        PipeRoutes routes = new PipeRoutes(pipes, mutual, devices::moved, d -> null, Stacks.BUKKIT);
         ItemPusher pusher = new ItemPusher(index, mutual, devices::moved,
-                new FluidPusher(() -> fluidsConfig, tier -> energyConfig.tier(tier).fluidTransfer())::move);
+                new FluidPusher(() -> fluidsConfig, tier -> energyConfig.tier(tier).fluidTransfer())::move, routes::send);
         loadFluids();
         machineTypes = (spec, look) -> new MachineType(spec, energyConfig, () -> recipeLoader.machines(), () -> recipeItems,
                 pusher::push, look, () -> fluidsConfig, java.util.random.RandomGenerator::getDefault);

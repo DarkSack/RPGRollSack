@@ -4,10 +4,12 @@ import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.api.DeviceView;
 import com.sack.rpgroll.utilities.device.ChunkIndex;
 import com.sack.rpgroll.utilities.device.Device;
+import com.sack.rpgroll.utilities.pipe.EndType;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
+import java.util.function.ToIntFunction;
 
 /** Pasa la salida de un dispositivo (ítems y fluidos) a los pegados a sus caras de salida. Solo hilo principal. */
 public final class ItemPusher {
@@ -15,6 +17,7 @@ public final class ItemPusher {
     private final BiPredicate<Device, Device> mutual;
     private final BiConsumer<Device, Device> moved;
     private final BiPredicate<Device, Device> fluids;
+    private final Route route;
 
     /**
      * @param mutual si el dueño de cada uno puede usar el otro
@@ -23,10 +26,23 @@ public final class ItemPusher {
      */
     public ItemPusher(ChunkIndex index, BiPredicate<Device, Device> mutual, BiConsumer<Device, Device> moved,
                       BiPredicate<Device, Device> fluids) {
+        this(index, mutual, moved, fluids, (d, face, s) -> 0);
+    }
+
+    /** @param route las redes de tuberías que tocan una cara; van después de las máquinas pegadas a ella */
+    public ItemPusher(ChunkIndex index, BiPredicate<Device, Device> mutual, BiConsumer<Device, Device> moved,
+                      BiPredicate<Device, Device> fluids, Route route) {
+        this.route = route;
         this.index = index;
         this.mutual = mutual;
         this.moved = moved;
         this.fluids = fluids;
+    }
+
+    /** Lleva una pila por la red que toca esa cara: cuánto entró en algún sitio, 0 si no hay red. */
+    @FunctionalInterface
+    public interface Route {
+        int send(Device from, int face, ItemStack s);
     }
 
     /** Qué ranuras salen y por qué caras. */
@@ -50,7 +66,7 @@ public final class ItemPusher {
             if (Faces.mode(d, face) != Faces.Mode.OUT) continue;
             for (Device to : index.around(d, face)) {
                 if (!admits(to, Faces.opposite(face)) || !mutual.test(d, to)) continue;
-                int items = move(d, to, face, rule, max - moved);
+                int items = to.inventory.size() == 0 ? 0 : move(d, face, rule, max - moved, s -> to.inventory.insert(s, false));
                 if (items > 0 | fluids.test(d, to)) {
                     d.markDirty();
                     to.markDirty();
@@ -58,23 +74,28 @@ public final class ItemPusher {
                     moved += items;
                 }
             }
+            int through = face;
+            moved += move(d, face, rule, max - moved, s -> route.send(d, through, s));
         }
         return moved;
     }
 
-    /** PENDING no: si la colocación falla, lo que lleve dentro se pierde. */
-    private static boolean admits(Device to, int face) {
-        return !to.busy && to.usable() && to.state != DeviceState.PENDING
-                && (!Faces.has(to.type) || Faces.mode(to, face) == Faces.Mode.IN);
+    /** Si puede recibir algo. PENDING no: si la colocación falla, lo que lleve dentro se pierde. */
+    public static boolean ready(Device to) {
+        return !to.busy && to.usable() && to.state != DeviceState.PENDING;
     }
 
-    private static int move(Device from, Device to, int face, Rule rule, int max) {
-        if (to.inventory.size() == 0) return 0;
+    /** Un extremo de tubería no: solo guarda su tarjeta. */
+    private static boolean admits(Device to, int face) {
+        return ready(to) && !(to.type instanceof EndType) && (!Faces.has(to.type) || Faces.mode(to, face) == Faces.Mode.IN);
+    }
+
+    private static int move(Device from, int face, Rule rule, int max, ToIntFunction<ItemStack> to) {
         int moved = 0;
         for (int i = 0; i < from.inventory.size() && moved < max; i++) {
             if (!rule.sends(face, i)) continue;
             ItemStack s = from.inventory.extract(i, max - moved, true); // hasta lo que queda por mover
-            int in = s.getAmount() > 0 ? to.inventory.insert(s, false) : 0;
+            int in = s.getAmount() > 0 ? to.applyAsInt(s) : 0;
             if (in > 0) {
                 from.inventory.extract(i, in, false);
                 moved += in;

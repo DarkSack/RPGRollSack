@@ -33,6 +33,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.IntPredicate;
 import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
 
@@ -178,6 +179,39 @@ public final class MachineType implements WorkMachine {
             if (i != slot && key.equals(items.get().keyOf(d.items().get(i)))) return false;
         }
         return true;
+    }
+
+    /**
+     * Por tubería llega de todo y sin orden: un ingrediente que necesita otros solo entra si alguna receta lo usa junto con
+     * lo que ya hay, y en una sola ranura, para que siempre quepan los que faltan. Lo que se procesa solo entra como siempre.
+     */
+    @Override public IntPredicate pipeSlots(DeviceView d, ItemStack item) {
+        IntPredicate usual = WorkMachine.super.pipeSlots(d, item);
+        String key = items.get().keyOf(item);
+        if (key == null || !recipes.get().ingredients(id()).contains(key)) return usual; // un cubo
+        UtilRecipe pick = picked(d);
+        boolean picked = pick != null && (strict || !pick.free());
+        List<UtilRecipe> all = picked ? List.of(pick) : recipes.get().of(id());
+        if (all.stream().anyMatch(r -> r.inputs().size() == 1 && uses(r, key))) return usual;
+        Set<String> waiting = new java.util.HashSet<>(picked ? Set.of() : have(d).keySet()); // con una elegida, solo importa ella
+        waiting.removeIf(k -> all.stream().anyMatch(r -> r.inputs().size() == 1 && uses(r, k))); // se irán solos
+        if (all.stream().noneMatch(r -> uses(r, key) && waiting.stream().allMatch(k -> uses(r, k)))) return i -> false;
+        int hole = -1;
+        for (int i = INPUT; i < INPUT + spec.inputSlots(); i++) {
+            String there = items.get().keyOf(d.items().get(i));
+            if (key.equals(there)) {
+                int only = i;
+                return s -> s == only;
+            }
+            if (there == null && hole < 0 && d.items().get(i).getAmount() == 0) hole = i;
+        }
+        int only = hole;
+        return s -> s == only;
+    }
+
+    private static boolean uses(UtilRecipe r, String key) {
+        for (Part p : r.inputs()) if (p.key().equals(key)) return true;
+        return false;
     }
 
     @Override

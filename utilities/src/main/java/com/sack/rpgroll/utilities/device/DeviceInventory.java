@@ -53,6 +53,18 @@ public final class DeviceInventory implements ItemHandler {
         return put(stack, simulate, filter);
     }
 
+    /** Como {@link #insert(ItemStack, boolean)}, y además solo en esas ranuras. */
+    public int insert(ItemStack stack, boolean simulate, IntPredicate only) {
+        return put(stack, simulate, (i, s) -> only.test(i) && (filter == null || filter.test(i, s)));
+    }
+
+    /** Cuánto hay de eso en las primeras {@code end} ranuras. */
+    public int count(ItemStack like, int end) {
+        int n = 0;
+        for (int i = 0; i < end; i++) if (slots[i] != null && stacks.similar(slots[i], like)) n += slots[i].getAmount();
+        return n;
+    }
+
     @Override public int insertInternal(ItemStack stack, boolean simulate) {
         return put(stack, simulate, null);
     }

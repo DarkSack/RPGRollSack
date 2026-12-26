@@ -84,6 +84,35 @@ class ItemPusherTest {
         assertTrue(crusher.dirty && furnace.dirty);
     }
 
+    /** Primero la vecina pegada, y el resto por la red; sin red, nada más. */
+    @Test void whatTheNeighbourDoesNotTakeGoesThroughThePipe() {
+        List<String> sent = new ArrayList<>();
+        ItemPusher piped = new ItemPusher(index, (a, b) -> true, (a, b) -> { }, (a, b) -> false, (from, face, s) -> {
+            sent.add(face + " " + s.getAmount() + " " + stacks.kind(s));
+            return Math.min(3, s.getAmount());
+        });
+        assertEquals(60, furnace.inventory.insert(stacks.of(DUST, 60), false));
+        made(DUST, 10);
+        assertEquals(7, piped.push(crusher, (face, slot) -> slot == MachineType.OUTPUT, 9));
+        assertEquals(List.of(EAST + " 5 " + DUST), sent);
+        assertEquals(64, fed());
+        assertEquals(3, made());
+        Faces.cycle(crusher, EAST);                       // cerrada: ni a la vecina ni a la red
+        piped.push(crusher);
+        assertEquals(1, sent.size());
+    }
+
+    /** Un extremo de tubería solo guarda su tarjeta: nadie se la mete. */
+    @Test void nothingIsPushedIntoTheEndOfAPipe() {
+        index.remove(furnace.id);
+        Device end = device(new com.sack.rpgroll.utilities.pipe.EndType(TestBlocks.def("inserter", "{type: inserter, tier: 1}"),
+                () -> com.sack.rpgroll.utilities.block.BlockLook.of("inserter"), (d, t) -> { }), 1, owner);
+        made(DUST, 2);
+        pusher.push(crusher);
+        assertEquals(2, made());
+        assertEquals(0, end.inventory.get(0).getAmount());
+    }
+
     @Test void onlyOutputFacesPush() {
         made(DUST, 2);
         Faces.cycle(crusher, EAST); // OFF

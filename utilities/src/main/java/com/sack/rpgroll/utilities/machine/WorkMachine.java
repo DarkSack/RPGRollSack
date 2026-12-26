@@ -4,10 +4,12 @@ import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.DeviceView;
 import com.sack.rpgroll.utilities.recipe.UtilRecipe;
 import net.kyori.adventure.text.Component;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
+import java.util.function.IntPredicate;
 
 /**
  * Un tipo con el inventario de una máquina: 0–5 entradas, 6–11 salidas, 12–15 mejoras y 16–17 cubos ({@link MachineType}
@@ -19,6 +21,11 @@ public interface WorkMachine extends DeviceType {
 
     /** Salidas que usa, de 0 a 6. */
     int outputSlots();
+
+    /** Qué ranuras valen para un objeto que llega por tubería, además de lo que admita cada una: las mejoras, nunca. */
+    default IntPredicate pipeSlots(DeviceView d, ItemStack item) {
+        return i -> i < MachineType.UPGRADE || i >= MachineType.UPGRADE + MachineType.UPGRADES;
+    }
 
     /** El fondo de su menú, sin el prefijo del módulo. */
     String menu();
