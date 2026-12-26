@@ -62,14 +62,20 @@ public final class LinkType implements Crossing {
     }
 
     @Override public void tick(DeviceView d, long elapsed) {
-        DeviceState is = working.test((Device) d) ? DeviceState.ON : DeviceState.OFF; // la base crea todos los dispositivos
+        DeviceState is = !working.test((Device) d) ? DeviceState.OFF // la base crea todos los dispositivos
+                : role == Role.BOTH && receives(d) ? DeviceState.PROCESSING : DeviceState.ON;
         if (d.state() != is) d.setState(is);
     }
 
     @Override public String id() { return def.id(); }
     @Override public int tier() { return def.tier(); }
     @Override public String itemModel() { return look.get().model(); }
-    @Override public String model(DeviceState s) { return s == DeviceState.ON ? look.get().modelOn() : look.get().model(); }
+    /** PROCESSING: uno que hace las dos cosas y está recibiendo. */
+    @Override public String model(DeviceState s) {
+        BlockLook l = look.get();
+        return s == DeviceState.PROCESSING && l.whole() != null ? l.whole() : s == DeviceState.ON || s == DeviceState.PROCESSING ? l.modelOn() : l.model();
+    }
+
     @Override public int tickInterval() { return 10; }
     @Override public LimitGroup limitGroup() { return LimitGroup.TRANSPORT; }
     @Override public EnergySpec energy() { return energy; }

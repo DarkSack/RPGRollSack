@@ -70,4 +70,21 @@ class LinkTypeTest {
         assertEquals(DeviceState.OFF, d.state());
         assertEquals("rpgroll_utilities:b_on", t.model(DeviceState.ON));
     }
+
+    /** El conector que recibe se ve distinto del que envía, si su arte lo trae. */
+    @Test void aConnectorThatReceivesHasItsOwnLook() {
+        BlockLook[] look = {new BlockLook("a:off", "a:on", "m", "a:receive")};
+        LinkType t = new LinkType(TestBlocks.def("c", "{type: link, tier: 5, role: both, reach: dimensional}"), EnergyConfig.DEFAULTS, () -> look[0], d -> true);
+        Device d = device(t, 0, 0, 0);
+        t.tick(d, 10);
+        assertEquals("a:on", t.model(d.state()));
+        LinkType.flip(d);
+        t.tick(d, 10);
+        assertEquals("a:receive", t.model(d.state()));
+        look[0] = new BlockLook("a:off", "a:on", "m");
+        assertEquals("a:on", t.model(d.state()));
+        Device r = device(new LinkType(TestBlocks.def("r", "{type: link, tier: 4, role: receive, reach: world}"), EnergyConfig.DEFAULTS, () -> look[0], x -> true), 0, 0, 0);
+        r.type.tick(r, 10);
+        assertEquals(DeviceState.ON, r.state());
+    }
 }

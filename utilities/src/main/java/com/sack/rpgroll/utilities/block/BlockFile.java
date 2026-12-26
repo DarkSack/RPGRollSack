@@ -177,6 +177,7 @@ public final class BlockFile {
             String model = text(y, "model", MODEL, "model");
             String modelOn = text(y, "model_on", MODEL, "model");
             text(y, "model_whole", MODEL, "model");
+            text(y, "model_receive", MODEL, "model");
             String menu = text(y, "menu", ID, "menu");
             check(!y.contains("craft") || y.isConfigurationSection("craft"), "craft");
             Object enabled = y.get("enabled", true);

@@ -4,7 +4,8 @@ package com.sack.rpgroll.utilities.block;
  * Cómo se ve un bloque: modelo apagado y encendido ({@code item_model}) y fondo de su menú. Ya con los respaldos.
  *
  * @param whole en una máquina de varios bloques, el conjunto montado y parado; {@code modelOn} es entonces el conjunto en
- *              marcha y {@code model} el controlador suelto. Null si no hay modelo grande
+ *              marcha y {@code model} el controlador suelto. Null si no hay modelo grande.
+ *              En un enlace que envía o recibe, el de cuando recibe
  */
 public record BlockLook(String model, String modelOn, String menu, String whole) {
     public BlockLook(String model, String modelOn, String menu) {

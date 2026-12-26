@@ -1,0 +1,44 @@
+# Conector dimensional (dimensional_connector) de RPGRoll-Utilities-Transport. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on, model_receive y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type, tier, role y reach. /rpgu reload avisa si hay algo pendiente.
+#   Un model nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Los ya colocados se quedan quietos y un administrador los saca con
+#   /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#
+# Qué hace
+#   Une dos mundos, a cualquier distancia: uno envía y otro recibe, según su menú. El que envía elige hasta 8 que reciban, en
+#   los mundos de links.dimensional-worlds de config.yml. Se hace en la mesa cuántica: no hay mesa de nivel 5.
+#   Pasan objetos, líquidos, experiencia y energía, cada cosa con su botón, y las señales no. No guarda objetos ni líquidos; de
+#   energía, lo que pasa en un segundo. No gasta. Cada cara toca lo que tenga pegado: tuberías, conductos, cables o máquinas.
+#   Si el chunk del otro extremo no está cargado, se para y sigue solo cuando vuelve: nada se pierde. Cuenta como un extremo
+#   en los límites de config.yml de RPGRoll-Utilities.
+#
+# Campos
+#   type        link (un extremo de un enlace)
+#   role        send (envía), receive (recibe) o both (lo que diga su menú)
+#   reach       world (dentro de su mundo) o dimensional (entre los mundos de links.dimensional-worlds de config.yml)
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with   lista de plugins; si alguno está instalado, el bloque queda apagado como con enabled: false
+#   tier        1 a 5: quién puede colocarlo (permiso rpgutilities.tier.N) y el nivel que se enseña
+#   name        nombre en es, en y pt_BR
+#   model, model_on, model_receive   opcionales: modelo parado, enviando y recibiendo (item_model, "pack:modelo")
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#
+# Minúsculas = un id de Utilities (material o comprimido); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: link
+enabled: true
+tier: 5
+role: both
+reach: dimensional
+name:
+  es: "Conector dimensional"
+  en: "Dimensional connector"
+  pt_BR: "Conector dimensional"
+craft: {tier: 4, ingredients: {casing_advanced: 2, component_dimensional: 2, processor_quantum: 1, crystal_energy: 2}}

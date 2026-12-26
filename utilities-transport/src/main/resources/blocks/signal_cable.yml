@@ -1,0 +1,39 @@
+# Cable de señales (signal_cable) de RPGRoll-Utilities-Transport. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type y tier. /rpgu reload avisa si hay algo pendiente.
+#   Un model nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Los ya colocados se quedan quietos y un administrador los saca con
+#   /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#
+# Qué hace
+#   Lleva la redstone sin perder fuerza: si a un cable de la red le llega una señal del juego, la oyen todas las piezas que
+#   tocan la red y tienen botón de redstone: máquinas de trabajo, válvulas, interruptores, extremos, puentes y enlaces. Tarda
+#   como mucho medio segundo. No enciende redstone del juego: solo la oye. El medidor de flujo dice por dónde le llega. Cuenta
+#   como un cable en los límites de config.yml de RPGRoll-Utilities. Al romperlo sale un ítem normal que se apila.
+#
+# Campos
+#   type        signal (une; solo lleva si hay señal)
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with   lista de plugins; si alguno está instalado, el bloque queda apagado como con enabled: false
+#   tier        1 a 5: quién puede colocarlo (permiso rpgutilities.tier.N) y el nivel que se enseña
+#   name        nombre en es, en y pt_BR
+#   model, model_on   opcionales: modelo apagado y encendido (item_model, "pack:modelo") con el formato de brazos de los
+#               cables: 6 indicadores de custom_model_data, en el orden N, S, E, W, UP y DOWN
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#
+# Minúsculas = un id de Utilities (material o comprimido); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: signal
+enabled: true
+tier: 2
+name:
+  es: "Cable de señales"
+  en: "Signal cable"
+  pt_BR: "Cabo de sinais"
+craft: {tier: 2, ingredients: {wire: 2, REDSTONE: 2, GLASS_PANE: 1}, amount: 4}
