@@ -22,7 +22,7 @@ import org.bukkit.persistence.PersistentDataType;
 import java.util.Collection;
 import java.util.function.BiConsumer;
 
-/** El medidor de flujo: un ítem de mano que, con clic derecho en una tubería, un conducto o algo conectado a ellos, enseña su red. */
+/** El medidor de flujo: un ítem de mano que, con clic derecho en una tubería, un conducto o algo conectado a ellos, enseña su red; en un cable de señales, si está encendido. */
 public final class FlowMeter implements Listener {
     public static final String ID = "flow_meter";
     public static final String PERM = "rpgutilities.transport.use";
@@ -31,12 +31,14 @@ public final class FlowMeter implements Listener {
     private final Collection<DeviceGrid> grids;
     private final ChunkIndex index;
     private final BiConsumer<Player, Device> menu;
+    private final Signals signals;
 
     /**
      * @param grids las redes de todo lo que llevan
      * @param menu  abre las de esa pieza
      */
-    public FlowMeter(LangManager lang, Collection<DeviceGrid> grids, ChunkIndex index, BiConsumer<Player, Device> menu) {
+    public FlowMeter(LangManager lang, Collection<DeviceGrid> grids, ChunkIndex index, BiConsumer<Player, Device> menu, Signals signals) {
+        this.signals = signals;
         this.lang = lang;
         this.grids = grids;
         this.index = index;
@@ -66,11 +68,14 @@ public final class FlowMeter implements Listener {
         Device d = index.whole(pos).orElse(null);
         if (d == null) return;
         boolean closed = d.type instanceof SwitchType && !SwitchType.open(d);
-        if (!closed && grids.stream().allMatch(g -> g.graph().networksOf(pos).isEmpty())) return;
+        boolean signal = d.type instanceof SignalType;
+        if (!closed && !signal && grids.stream().allMatch(g -> g.graph().networksOf(pos).isEmpty())) return;
         e.setCancelled(true);
         Player p = e.getPlayer();
         if (!p.hasPermission(PERM)) lang.send(p, "pipe.no_permission");
         else if (closed) lang.send(p, "pipe.closed");
+        else if (signal) signals.source(d.pos).ifPresentOrElse(from -> lang.send(p, "pipe.signal_on", "x", from.x(), "y", from.y(), "z", from.z()),
+                () -> lang.send(p, "pipe.signal_off"));
         else menu.accept(p, d);
     }
 }

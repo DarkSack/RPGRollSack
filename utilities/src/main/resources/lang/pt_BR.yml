@@ -514,6 +514,8 @@ backup:
 pipe:
   no_permission: "&cVocê não tem permissão para usar o medidor de fluxo."
   closed: "&eEsse interruptor está fechado: não une nenhuma rede."
+  signal_on: "&6Sinal: &aligado&7. Chega em &f{x} {y} {z}"
+  signal_off: "&6Sinal: &cdesligado"
   network: "&6Tubos: &f{pipes}&7, extremos &f{ends}&7, máquinas &f{machines}&7, último minuto &f{moved} &7itens"
   liquid: "&6{kind}: trechos &f{pieces}&7, depósitos &f{tanks}&7, válvulas &f{valves}&7, último minuto &f{moved} &7mB"
   kind:

@@ -36,6 +36,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /** {@link FrontWorld} de verdad. Hay que registrarlo como listener. */
 public final class BukkitFrontWorld extends BukkitWorldAccess implements FrontWorld, Listener {
@@ -46,6 +47,16 @@ public final class BukkitFrontWorld extends BukkitWorldAccess implements FrontWo
     /** Mientras se rompe un bloque, su centro: lo que caiga cerca es de la máquina. */
     private Location capturing;
     private final List<ItemStack> captured = new ArrayList<>();
+
+    /** @param signal si a esa pieza le llega una señal por un cable de señales */
+    public BukkitFrontWorld(Predicate<BlockPos> signal) {
+        super(signal);
+    }
+
+    /** La redstone del juego, sin cargar ningún chunk. */
+    public static boolean vanilla(BlockPos p) {
+        return BukkitWorldAccess.vanilla(p);
+    }
 
     private ItemStack tool(String material) {
         return tools.computeIfAbsent(material, m -> new ItemStack(Material.valueOf(m)));

@@ -93,8 +93,9 @@ public final class Pipes {
         return (closed(d) & 1 << face) == 0;
     }
 
-    /** Si una tubería o un conducto saca un brazo hacia lo que tiene en esa cara; hacia un interruptor, también cerrado. */
+    /** Si una tubería, un conducto o un cable de señales saca un brazo hacia lo que tiene en esa cara; hacia un interruptor, también cerrado. */
     public static boolean arm(Device from, Device to, int face, Supplier<FluidsConfig> fluids) {
+        if (from.type instanceof SignalType) return to.type instanceof SignalType || Signals.listens(to); // se oye por cualquier cara
         if (!meets(to, Faces.opposite(face))) return false;
         for (Carry c : Carry.values()) if (pipe(from, c) && (pipe(to, c) || uses(to, c, fluids))) return true;
         return false;

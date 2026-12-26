@@ -83,6 +83,7 @@ import com.sack.rpgroll.utilities.pipe.LinkType;
 import com.sack.rpgroll.utilities.pipe.Links;
 import com.sack.rpgroll.utilities.pipe.Pipes;
 import com.sack.rpgroll.utilities.pipe.SignalType;
+import com.sack.rpgroll.utilities.pipe.Signals;
 import com.sack.rpgroll.utilities.pipe.SwitchType;
 import com.sack.rpgroll.utilities.pipe.ValveType;
 import com.sack.rpgroll.utilities.pipe.Valves;
@@ -241,6 +242,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         for (Carry c : Carry.values()) if (c != Carry.ENERGY) out.put(c, new DeviceGrid(d -> Pipes.part(d, c, () -> fluidsConfig), Pipes::closed, Pipes::apart));
         return out;
     }
+    /** La del cable de señales; aparte de las demás porque no lleva nada. */
+    private final DeviceGrid wires = new DeviceGrid(Signals::part);
+    /** Todas las que siguen a los dispositivos. */
+    private final List<DeviceGrid> networks = java.util.stream.Stream.concat(grids.values().stream(), java.util.stream.Stream.of(wires)).toList();
+    private final Signals signals = new Signals(wires, BukkitFrontWorld::vanilla);
     private Ghost ghost;
     private java.util.function.BiConsumer<Player, Device> openDevice;
     private Links.Rules linkRules;
@@ -343,18 +349,19 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         this.devices = devices;
         energy = new EnergyService(energyConfig);
         energy.access((who, owner, access) -> DeviceListener.canAccess(who, owner, access, trust, true), trust::version);
-        grids.values().forEach(g -> g.access((who, owner, access) -> DeviceListener.canAccess(who, owner, access, trust, true), trust::version));
+        networks.forEach(g -> g.access((who, owner, access) -> DeviceListener.canAccess(who, owner, access, trust, true), trust::version));
         devices.lifecycle(d -> {
             energy.onActivate(d);
-            grids.values().forEach(g -> g.activate(d));
+            networks.forEach(g -> g.activate(d));
         }, d -> {
             energy.onDeactivate(d);
-            grids.values().forEach(g -> g.deactivate(d));
+            networks.forEach(g -> g.deactivate(d));
         });
         CableDisplays arms = new CableDisplays(index, displays, main, getLogger(), () -> fluidsConfig);
         energy.onChange(arms::refresh); // también al cargar el chunk: es una activación
-        grids.values().forEach(g -> g.onChange(arms::refresh));
-        scheduler.addSystemTask("pipes", 10, now -> grids.values().forEach(DeviceGrid::recheck));
+        networks.forEach(g -> g.onChange(arms::refresh));
+        scheduler.addSystemTask("pipes", 10, now -> networks.forEach(DeviceGrid::recheck));
+        scheduler.addSystemTask("signals", 1, now -> signals.tick());
         PortableBattery battery = new PortableBattery(lang, energyConfig.tier(1).capacity());
         itemEnergy = new ItemEnergyRepository(database, main);
         itemEnergy.registerType(PortableBattery.ID, battery.capacity());
@@ -409,7 +416,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         BiPredicate<Device, Device> mutual = (a, b) -> DeviceListener.canAccess(a.owner, b.owner, b.access, trust, true)
                 && DeviceListener.canAccess(b.owner, a.owner, a.access, trust, true);
         MachineMenu.Blueprint blueprint = multiblocks(devices, displays, mutual);
-        BukkitFrontWorld front = new BukkitFrontWorld();
+        BukkitFrontWorld front = new BukkitFrontWorld(signals::on);
         PipeFx fx = new PipeFx(() -> pipeFx && scheduler.level() == DegradeLevel.NORMAL, front::now);
         PipeStats pipeStats = new PipeStats(front::now);
         PipeRoutes[] routing = new PipeRoutes[1]; // los extremos envían por ella y ella les entrega
@@ -437,7 +444,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         machineTypes = (spec, look) -> new MachineType(spec, energyConfig, () -> recipeLoader.machines(), () -> recipeItems,
                 pusher::push, look, () -> fluidsConfig, java.util.random.RandomGenerator::getDefault);
         getServer().getPluginManager().registerEvents(front, this);
-        BukkitZoneWorld zone = new BukkitZoneWorld();
+        BukkitZoneWorld zone = new BukkitZoneWorld(signals::on);
         blockTypes = (d, look) -> switch (d.type()) {
             case "miner" -> new ItemMachineType(d, energyConfig, new MinerWork(d, front, p -> index.at(p).isPresent()),
                     () -> recipeItems, pusher::push, look);
@@ -470,7 +477,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "valve" -> new ValveType(d, look, valves);
             case "link" -> new LinkType(d, energyConfig, look, crossings::works);
             case "bridge" -> new BridgeType(d, energyConfig, look, crossings::works);
-            case "signal" -> new SignalType(d, look, x -> false);
+            case "signal" -> new SignalType(d, look, x -> signals.on(x.pos));
             case "switch" -> new SwitchType(d, look, front, x -> {
                 grids.get(Carry.ITEM).deactivate(x);
                 grids.get(Carry.ITEM).activate(x);
@@ -521,7 +528,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         admin.extraItem(com.sack.rpgroll.utilities.energy.EnergyMeter.ID, meter::create);
         getServer().getPluginManager().registerEvents(meter, this);
         FlowMeter flow = new FlowMeter(lang, grids.values(), index, (p, d) -> new NetMenu(p, d, lang, new NetMenu.Tools(
-                grids.get(Carry.ITEM), ends, pipeStats, liquids, valves, this::stationIcon, fluidIcons)).open());
+                grids.get(Carry.ITEM), ends, pipeStats, liquids, valves, this::stationIcon, fluidIcons)).open(), signals);
         admin.extraItem(FlowMeter.ID, flow::create);
         admin.pipes(grids.get(Carry.ITEM), pipeStats, liquids);
         getServer().getPluginManager().registerEvents(flow, this);
@@ -598,10 +605,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
 
             @Override public void formed(Device c, java.util.Set<BlockPos> pieces, boolean now) {
                 energy.extent(c, pieces);
-                grids.values().forEach(g -> g.extent(c, pieces));
+                networks.forEach(g -> g.extent(c, pieces));
                 if (inPlay(c)) {
                     energy.onActivate(c);
-                    grids.values().forEach(g -> g.activate(c));
+                    networks.forEach(g -> g.activate(c));
                 }
                 World w = now ? Bukkit.getWorld(c.pos.world()) : null;
                 if (w == null) return;
@@ -614,7 +621,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             @Override public void waiting(Device c) {
                 energy.onDeactivate(c);
                 energy.extent(c, java.util.Set.of());
-                grids.values().forEach(g -> {
+                networks.forEach(g -> {
                     g.deactivate(c);
                     g.extent(c, java.util.Set.of());
                 });

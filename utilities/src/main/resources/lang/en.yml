@@ -514,6 +514,8 @@ backup:
 pipe:
   no_permission: "&cYou do not have permission to use the flow meter."
   closed: "&eThat switch is closed: it joins no network."
+  signal_on: "&6Signal: &aon&7. It comes in at &f{x} {y} {z}"
+  signal_off: "&6Signal: &coff"
   network: "&6Pipes: &f{pipes}&7, ends &f{ends}&7, machines &f{machines}&7, last minute &f{moved} &7items"
   liquid: "&6{kind}: pieces &f{pieces}&7, tanks &f{tanks}&7, valves &f{valves}&7, last minute &f{moved} &7mB"
   kind:

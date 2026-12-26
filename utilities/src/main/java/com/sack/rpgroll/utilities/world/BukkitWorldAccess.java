@@ -10,8 +10,26 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 class BukkitWorldAccess implements WorldAccess {
+    private final Predicate<BlockPos> signal;
+
+    /** @param signal si a esa pieza le llega una señal por un cable de señales */
+    BukkitWorldAccess(Predicate<BlockPos> signal) {
+        this.signal = signal;
+    }
+
+    /** La redstone del juego; junto a un chunk sin cargar no se mira, para no cargarlo. */
+    static boolean vanilla(BlockPos p) {
+        World w = Bukkit.getWorld(p.world());
+        if (w == null) return false;
+        for (int x = p.x() - 2 >> 4; x <= p.x() + 2 >> 4; x++) {
+            for (int z = p.z() - 2 >> 4; z <= p.z() + 2 >> 4; z++) if (!w.isChunkLoaded(x, z)) return false;
+        }
+        return w.getBlockAt(p.x(), p.y(), p.z()).isBlockIndirectlyPowered();
+    }
+
     static Block block(BlockPos p) {
         return Bukkit.getWorld(p.world()).getBlockAt(p.x(), p.y(), p.z());
     }
@@ -30,7 +48,7 @@ class BukkitWorldAccess implements WorldAccess {
     }
 
     @Override public boolean powered(BlockPos p) {
-        return block(p).isBlockIndirectlyPowered(); // también la directa
+        return block(p).isBlockIndirectlyPowered() || signal.test(p); // también la directa
     }
 
     @Override public boolean mayBreak(UUID owner, BlockPos p) {
