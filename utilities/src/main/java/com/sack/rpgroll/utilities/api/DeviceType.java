@@ -33,4 +33,9 @@ public interface DeviceType {
     default java.util.List<TankSpec> tanks() { return java.util.List.of(); }
     /** Si un depósito admite ese fluido (además de su papel y su capacidad). */
     default boolean acceptsFluid(DeviceView device, int tank, String fluid) { return true; }
+    /** Si alguno de sus depósitos da o recibe ese fluido: de eso depende que un conducto se una a él. */
+    default boolean usesFluid(DeviceView device, String fluid) {
+        for (int i = 0; i < tanks().size(); i++) if (tanks().get(i).capacity() > 0 && acceptsFluid(device, i, fluid)) return true;
+        return false;
+    }
 }

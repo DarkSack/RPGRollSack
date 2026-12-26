@@ -86,7 +86,7 @@ class SwitchTypeTest {
         assertEquals(LimitGroup.CABLE, type.limitGroup());
         assertTrue(Pipes.pipe(d));
         type.toggle(d);
-        for (int face = 0; face < 6; face++) assertTrue(Pipes.arm(d, face)); // cerrado sigue pegado a las suyas
+        for (int face = 0; face < 6; face++) assertTrue(Pipes.arm(device(PIPE, 0, 0, 0), d, face, () -> CONFIG)); // cerrado sigue pegado a las suyas
         assertNotEquals(type.model(DeviceState.ON), type.model(DeviceState.OFF));
     }
 }

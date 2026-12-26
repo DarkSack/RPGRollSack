@@ -153,7 +153,7 @@ public final class PipeRoutes {
 
     private boolean tube(BlockPos device, BlockPos q) {
         Device t = grid.at(q);
-        return t != null && Pipes.pipe(t) && grid.linked(device, q);
+        return t != null && Pipes.pipe(t, Carry.ITEM) && grid.linked(device, q);
     }
 
     private Net net(EnergyGraph.Network n) {

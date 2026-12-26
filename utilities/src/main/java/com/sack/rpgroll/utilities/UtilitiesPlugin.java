@@ -67,6 +67,8 @@ import com.sack.rpgroll.utilities.pipe.ChestPermit;
 import com.sack.rpgroll.utilities.pipe.EndType;
 import com.sack.rpgroll.utilities.pipe.EndWork;
 import com.sack.rpgroll.utilities.pipe.FlowMeter;
+import com.sack.rpgroll.utilities.pipe.Carry;
+import com.sack.rpgroll.utilities.pipe.ConduitType;
 import com.sack.rpgroll.utilities.pipe.PipeFx;
 import com.sack.rpgroll.utilities.pipe.PipeRoutes;
 import com.sack.rpgroll.utilities.pipe.PipeStats;
@@ -218,7 +220,14 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
 
     private EnergyService energy;
     /** Las redes de tuberías. */
-    private final DeviceGrid pipes = new DeviceGrid(Pipes::part, Pipes::closed);
+    /** La red de cada cosa que llevan los conductos; la de energía es la de {@link #energy}. */
+    private final Map<Carry, DeviceGrid> grids = grids();
+
+    private Map<Carry, DeviceGrid> grids() {
+        Map<Carry, DeviceGrid> out = new java.util.EnumMap<>(Carry.class);
+        for (Carry c : Carry.values()) if (c != Carry.ENERGY) out.put(c, new DeviceGrid(d -> Pipes.part(d, c, () -> fluidsConfig), Pipes::closed));
+        return out;
+    }
     private Ghost ghost;
     private ItemEnergyRepository itemEnergy;
     private CompressionRecipes compression;
@@ -319,18 +328,18 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         this.devices = devices;
         energy = new EnergyService(energyConfig);
         energy.access((who, owner, access) -> DeviceListener.canAccess(who, owner, access, trust, true), trust::version);
-        pipes.access((who, owner, access) -> DeviceListener.canAccess(who, owner, access, trust, true), trust::version);
+        grids.values().forEach(g -> g.access((who, owner, access) -> DeviceListener.canAccess(who, owner, access, trust, true), trust::version));
         devices.lifecycle(d -> {
             energy.onActivate(d);
-            pipes.activate(d);
+            grids.values().forEach(g -> g.activate(d));
         }, d -> {
             energy.onDeactivate(d);
-            pipes.deactivate(d);
+            grids.values().forEach(g -> g.deactivate(d));
         });
-        CableDisplays arms = new CableDisplays(index, displays, main, getLogger());
+        CableDisplays arms = new CableDisplays(index, displays, main, getLogger(), () -> fluidsConfig);
         energy.onChange(arms::refresh); // también al cargar el chunk: es una activación
-        pipes.onChange(arms::refresh);
-        scheduler.addSystemTask("pipes", 10, now -> pipes.recheck());
+        grids.values().forEach(g -> g.onChange(arms::refresh));
+        scheduler.addSystemTask("pipes", 10, now -> grids.values().forEach(DeviceGrid::recheck));
         PortableBattery battery = new PortableBattery(lang, energyConfig.tier(1).capacity());
         itemEnergy = new ItemEnergyRepository(database, main);
         itemEnergy.registerType(PortableBattery.ID, battery.capacity());
@@ -395,7 +404,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                     pipeStats.record(end, items);
                     fx.moved(end, out);
                 });
-        PipeRoutes routes = routing[0] = new PipeRoutes(pipes, mutual, devices::moved, ends::target, Stacks.BUKKIT);
+        PipeRoutes routes = routing[0] = new PipeRoutes(grids.get(Carry.ITEM), mutual, devices::moved, ends::target, Stacks.BUKKIT);
         ItemPusher pusher = new ItemPusher(index, mutual, devices::moved,
                 new FluidPusher(() -> fluidsConfig, tier -> energyConfig.tier(tier).fluidTransfer())::move, routes::send);
         loadFluids();
@@ -433,8 +442,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "extractor", "inserter", "transfer_node" -> new EndType(d, look, ends::tick,
                     s -> Upgrades.FILTER.equals(recipeItems.keyOf(s)));
             case "switch" -> new SwitchType(d, look, front, x -> {
-                pipes.deactivate(x);
-                pipes.activate(x);
+                grids.get(Carry.ITEM).deactivate(x);
+                grids.get(Carry.ITEM).activate(x);
             });
             case "sorter" -> new SorterType(d, energyConfig, () -> recipeItems, Stacks.BUKKIT, pusher, look);
             default -> energyType(d, energyConfig, look, itemEnergy, battery::withCharge, energy::refreshRole,
@@ -473,9 +482,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         var meter = new com.sack.rpgroll.utilities.energy.EnergyMeter(lang, energy, index);
         admin.extraItem(com.sack.rpgroll.utilities.energy.EnergyMeter.ID, meter::create);
         getServer().getPluginManager().registerEvents(meter, this);
-        FlowMeter flow = new FlowMeter(lang, pipes, index, (p, d) -> new NetMenu(p, d, lang, pipes, ends, pipeStats, this::stationIcon).open());
+        FlowMeter flow = new FlowMeter(lang, grids.get(Carry.ITEM), index, (p, d) -> new NetMenu(p, d, lang, grids.get(Carry.ITEM), ends, pipeStats, this::stationIcon).open());
         admin.extraItem(FlowMeter.ID, flow::create);
-        admin.pipes(pipes, pipeStats);
+        admin.pipes(grids.get(Carry.ITEM), pipeStats);
         getServer().getPluginManager().registerEvents(flow, this);
         MaterialsConfig materialsConfig = MaterialsConfig.load(
                 YamlConfiguration.loadConfiguration(new File(getDataFolder(), "materials.yml")), Material::isBlock,
@@ -550,10 +559,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
 
             @Override public void formed(Device c, java.util.Set<BlockPos> pieces, boolean now) {
                 energy.extent(c, pieces);
-                pipes.extent(c, pieces);
-                if (c.state != DeviceState.PAUSED && c.state != DeviceState.ERROR) {
+                grids.values().forEach(g -> g.extent(c, pieces));
+                if (inPlay(c)) {
                     energy.onActivate(c);
-                    pipes.activate(c);
+                    grids.values().forEach(g -> g.activate(c));
                 }
                 World w = now ? Bukkit.getWorld(c.pos.world()) : null;
                 if (w == null) return;
@@ -566,8 +575,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             @Override public void waiting(Device c) {
                 energy.onDeactivate(c);
                 energy.extent(c, java.util.Set.of());
-                pipes.deactivate(c);
-                pipes.extent(c, java.util.Set.of());
+                grids.values().forEach(g -> {
+                    g.deactivate(c);
+                    g.extent(c, java.util.Set.of());
+                });
             }
 
             @Override public void changed(Device c) { ghost[0].changed(c); }
@@ -601,6 +612,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         return switch (d.type()) {
             case "cable" -> new CableType(d, c, look);
             case "pipe" -> new PipeType(d, look);
+            case "conduit" -> new ConduitType(d, c, look);
             case "frame" -> new com.sack.rpgroll.utilities.multiblock.FrameType(d, look);
             case "generator_fuel" -> new FuelGenerator(d, c, look);
             case "solar" -> new SolarPanel(d, c, look);
@@ -622,6 +634,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         EnergyConfig c = EnergyConfig.load(YamlConfiguration.loadConfiguration(new File(getDataFolder(), "energy.yml")));
         c.problems().forEach(k -> getLogger().warning("energy.yml: '" + k + "' no es válido; se usa el valor por defecto."));
         return c;
+    }
+
+    private static boolean inPlay(Device d) {
+        return d.state != DeviceState.PAUSED && d.state != DeviceState.ERROR;
     }
 
     /** Lee fluids.yml. Un fluido no válido se omite y queda en el log; si el YAML está roto, siguen los de antes. */
@@ -732,6 +748,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         devices.redraw(changed.lookChanged());
         loadFluids(); // antes que las recetas, que los nombran
         recipeLoader.reload(); // después del idioma
+        // Con otros fluidos u otras recetas, una máquina puede usar o dejar de usar un conducto
+        for (Carry c : List.of(Carry.FLUID, Carry.EXPERIENCE)) for (Device d : index.all()) {
+            grids.get(c).deactivate(d);
+            if (inPlay(d) && d.state != DeviceState.PENDING) grids.get(c).activate(d);
+        }
         publishRecipes(); // al final, aunque no se pudiera leer: los nombres de las entradas pueden haber cambiado de idioma
     }
 

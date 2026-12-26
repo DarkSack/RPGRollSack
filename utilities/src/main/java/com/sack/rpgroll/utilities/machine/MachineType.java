@@ -142,6 +142,12 @@ public final class MachineType implements WorkMachine {
         return spec.tanks().get(tank).role() != FluidRole.INPUT || recipes.get().fluids(id()).contains(fluid);
     }
 
+    /** Lo que pide o da alguna de sus recetas. */
+    @Override public boolean usesFluid(DeviceView d, String fluid) {
+        return wet && (recipes.get().fluids(id()).contains(fluid)
+                || recipes.get().of(id()).stream().anyMatch(r -> r.fluidOutputs().containsKey(fluid)));
+    }
+
     @Override public String model(DeviceState s) {
         return s == DeviceState.PROCESSING ? look.get().modelOn() : null;
     }
