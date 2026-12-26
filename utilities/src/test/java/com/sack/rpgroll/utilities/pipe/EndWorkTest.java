@@ -393,4 +393,20 @@ class EndWorkTest extends EndFixture {
         assertEquals(27, out.size());
         assertEquals(java.util.stream.IntStream.rangeClosed(1, 27).map(n -> -n).boxed().collect(java.util.stream.Collectors.toSet()), new java.util.HashSet<>(out.values()));
     }
+
+    /** Borrado con WorldEdit: el bloque no está y el dispositivo sigue activo hasta que se recargue el chunk. */
+    @Test void anErasedOneNeitherTakesNorReceives() {
+        chest(from, of(STONE, 40));
+        Device d = line();
+        erased.add(d);
+        tick(d);
+        assertEquals(40, count(from, STONE));
+        erased.clear();
+        erased.add(grid.at(at(3, 0, 0)));
+        tick(d);
+        assertEquals(40, count(from, STONE));
+        erased.clear();
+        for (int i = 0; i < 5; i++) tick(d);
+        assertEquals(40, count(to, STONE));
+    }
 }

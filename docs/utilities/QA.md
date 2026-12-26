@@ -954,3 +954,35 @@ Rehechos ese mismo día de `7960f33a`: `18fd91111c27…9f827` y `cf2bb96a37a4…
 **Con licencia (2026-12-25, con permiso de Sack), los jars rehechos, Paper 26.3:** PASS. Sin clave se apagan los dos; con una clave que cubre
 solo estos dos productos arrancan (67 tipos, `/rpgu validate` en orden, 24 dispositivos trabajando). La descarga de comprador entrega los mismos
 sha256, la de otro producto da 403 y, anulada la clave, las dos dan 403. El contenedor necesitó el certificado del antivirus de este PC.
+
+## Fase 5A: tuberías de objetos (2026-12-26)
+
+Banco: `E:\Dev\scratchpad\utilities-qa-5a-20261226`, Paper 26.1.2: `utilities-qa-5a` (copia del de la 4E, con GriefPrevention y WorldEdit) y dos ligeros,
+`-a` y `-b`, para los cortes. Pasos en `scripts/qa5a.js`, `fabrica.js`, `cortes.js`, `carga5a.js` y `actualiza.sh`.
+
+| Paso | Resultado |
+|---|---|
+| Cofres sin tuberías: 28 `docker kill` (sin guardar, tras `save-all`, en `save-all flush` y al descargar el chunk) | PASS: 28 exactos, con 248 correcciones |
+| `fabrica corta`: 20 `docker kill` con la fábrica entera (cofre → trituradora → horno → cofre, seis líneas directas de 1 728, generador de carbón y horno industrial) | PASS: 20 exactos, objeto a objeto, con 657 correcciones |
+| `doble`: cofre doble con cada mitad en un chunk y un corte a mitad | PASS: 1 280 de 1 280 |
+| `menus`: filtro de 9 y de 27, tarjeta, cantidad, desgaste, estado, romper y volver a poner | PASS: 14 de 14 |
+| `red`: tubería, interruptor (clic, señal y modelo), medidor y `admin network inspect` | PASS: 8 de 8 |
+| `reparto`: por turnos, alta, baja y equilibrado con tres destinos | PASS: 7 de 7 |
+| `cofres`: con llave, de botín, barril, trampa y cobre; alguien sacando con el cofre abierto; pistón, TNT y WorldEdit | PASS: 11 de 11 |
+| `permiso`: cofre en el terreno de otra persona, con el dueño dentro y fuera, antes y después de `/trust` | PASS: 4 de 4; tras dar permiso tarda hasta un minuto |
+| `actualiza`: mundo y base de la 1.0.0 vendida | PASS en Paper 26.3: 5 764 dispositivos, 12 591 casillas y 37 depósitos idénticos, copia de la base antes de migrar, límites añadidos a `config.yml` y una línea nueva mueve 640 de 640 (metida por la base: los bots no entran en 26.3) |
+| Carga: 1 000 tuberías en una red, 50 extractores y 50 insertadores trabajando, 45 s | PASS: 2,30 ms de media; el mismo mundo sin ellos, 0,82 (+1,48; tope 2). p95 3,49. Movidos 70 704 objetos |
+| Lo mismo, quieto | 1,44 ms de media, +0,62 sobre el mundo vacío: **no cumple el tope de 0,3**. No es la red: 1 100 modelos iguales invocados por comando, sin tuberías, dan 1,445. En JFR lo nuestro son unos 0,05 ms por tick. Es lo que cuesta enseñar un modelo por pieza, igual que en los cables |
+| Quitar y poner la tubería del medio | PASS: el peor tick de los 45 s, 4,7 ms con todo incluido (tope 5) |
+
+- Encontrado y arreglado: el primer reparto preparaba los 50 destinos en cada envío y subía los ticks 3,2 ms; ahora cada uno se mira cuando le
+  toca. Raspar o encerar un cofre de cobre olvidaba su cuenta. Un extractor borrado con `/fill` o WorldEdit seguía sacando objetos sin verse
+  hasta recargar el chunk; ahora se para (banco `fantasma`).
+- Tras esos cambios se repitieron `reparto`, `menus`, `cofres` y diez cortes más con la fábrica entera, también exactos.
+- Si el servidor cae en los segundos siguientes a colocar un extremo, espera a que su dueño entre para volver a preguntar el permiso.
+
+### Trampas nuevas
+
+- Llenar un cofre por RCON y cortar enseguida no es una pérdida: Paper aún no lo había guardado. `save-all flush` antes de contar.
+- Un mundo abierto con 26.3 deja a 26.1.2 parado en «Preparing spawn area», sin decirlo claro.
+- El contenedor no trae `jcmd`: `Jfr.java` graba por JMX y `perfil.py` reparte las muestras.

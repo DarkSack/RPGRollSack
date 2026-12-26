@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /** Lo que hacen el extractor, el insertador y el nodo con el cofre que tienen delante. Solo hilo principal. */
@@ -59,17 +60,20 @@ public final class EndWork {
     private final WorldAccess world;
     private final Supplier<RecipeItems> items;
     private final Stacks stacks;
+    private final Predicate<Device> there;
     private final Moved moved;
     private final Map<Device, State> states = new WeakHashMap<>();
 
+    /** @param there si su bloque sigue ahí: uno borrado con /fill o WorldEdit no avisa, y seguiría trabajando sin verse */
     public EndWork(ChestStore chests, Supplier<PipeRoutes> routes, ChestPermit permit, WorldAccess world,
-                   Supplier<RecipeItems> items, Stacks stacks, Moved moved) {
+                   Supplier<RecipeItems> items, Stacks stacks, Predicate<Device> there, Moved moved) {
         this.chests = chests;
         this.routes = routes;
         this.permit = permit;
         this.world = world;
         this.items = items;
         this.stacks = stacks;
+        this.there = there;
         this.moved = moved;
     }
 
@@ -116,6 +120,7 @@ public final class EndWork {
 
     /** Por qué no puede tocar su cofre, o null. */
     private Why blocked(Device d) {
+        if (!there.test(d)) return Why.WAITING;
         if (!Redstone.of(d).runs(world, d.pos)) return Why.NO_SIGNAL;
         switch (chests.ready(ChestPermit.chest(d))) {
             case NO_CHEST -> { return Why.NO_CHEST; }

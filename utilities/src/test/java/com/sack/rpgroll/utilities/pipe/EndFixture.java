@@ -50,10 +50,11 @@ class EndFixture {
     }, mock(ChestRepository.class), STACKS, Runnable::run, () -> { }, mock(AuditLog.class), () -> 0, Set.of());
     final DeviceGrid grid = new DeviceGrid(Pipes::part, Pipes::closed);
     final List<List<Device>> moved = new ArrayList<>();
+    final Set<Device> erased = new java.util.HashSet<>();
     final Map<String, Integer> flow = new HashMap<>();
     final PipeRoutes[] routing = new PipeRoutes[1];
     final ChestPermit permit = new ChestPermit(world, chests::halves);
-    final EndWork work = new EndWork(chests, () -> routing[0], permit, world, () -> items, STACKS, (d, n, out) -> flow.merge((out ? "sale " : "entra ") + d.type.id(), n, Integer::sum));
+    final EndWork work = new EndWork(chests, () -> routing[0], permit, world, () -> items, STACKS, d -> !erased.contains(d), (d, n, out) -> flow.merge((out ? "sale " : "entra ") + d.type.id(), n, Integer::sum));
 
     EndFixture() {
         routing[0] = new PipeRoutes(grid, (a, b) -> a.owner.equals(b.owner), (a, b) -> moved.add(List.of(a, b)), work::target, STACKS);

@@ -390,6 +390,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         PipeStats pipeStats = new PipeStats(front::now);
         PipeRoutes[] routing = new PipeRoutes[1]; // los extremos envían por ella y ella les entrega
         ends = new EndWork(chests, () -> routing[0], new ChestPermit(front, chests::halves), front, () -> recipeItems, Stacks.BUKKIT,
+                d -> index.at(d.pos).orElse(null) == d && d.location().getBlock().getType() == d.type.carrier(),
                 (end, items, out) -> {
                     pipeStats.record(end, items);
                     fx.moved(end, out);

@@ -1,8 +1,23 @@
 # RPGRoll Utilities — Estado del desarrollo
 
-Última actualización: 2026-12-25.
+Última actualización: 2026-12-26.
 
-## Fase actual: 4E · Cuatro máquinas de varios bloques — probada en el banco y en el cliente 26.3
+## Fase actual: 5A · Tuberías de objetos — probada en el banco, sin ver en el cliente
+
+Plan `docs/superpowers/plans/2026-12-26-utilities-fase5a-objetos.md` (spec `2026-12-25-utilities-fase5-transporte-design.md`, aprobada por Sack).
+Base 1.1.0 y RPGRoll-Utilities-Transport 1.0.0, sin publicar ni desplegar: Transport sale a la venta con la 5B y la 5C. Detalle en `QA.md`, «Fase 5A».
+
+| Criterio | Estado |
+|---|---|
+| Ni una caída pierde o duplica un objeto, tampoco en un cofre del juego | Hecho: banco, 58 `docker kill` exactos |
+| De cofre a cofre pasando por máquinas, generadores y una de varios bloques | Hecho: banco `fabrica` |
+| Prioridad, turnos, equilibrado, filtros, cantidad y redstone | Hecho: banco `menus`, `red` y `reparto` |
+| Cofres ajenos, con llave y de botín, sin tocar | Hecho: banco `permiso` y `cofres` |
+| Actualizar desde la 1.0.0 no cambia nada | Hecho: banco `actualiza`, en 26.3 |
+| 1 000 tuberías y 100 extremos suben los ticks menos de 2 ms, y quietos menos de 0,3 | Trabajando, hecho: +1,48 ms. Quietos, no: +0,62, lo que cuesta enseñar 1 100 modelos; la red en sí, unos 0,05 |
+| Modelos y cuatro menús dibujados | Hecho; falta verlos en el cliente |
+
+## Fase 4E · Cuatro máquinas de varios bloques — probada en el banco y en el cliente 26.3
 
 Plan `docs/superpowers/plans/2026-12-25-utilities-fase4e-multibloques.md` (spec `2026-12-25-utilities-fase4e-multibloques-design.md`,
 aprobada por Sack). 1 142 pruebas unitarias en verde. Con ella están las 41 máquinas. Detalle en `QA.md`, «Fase 4E».
