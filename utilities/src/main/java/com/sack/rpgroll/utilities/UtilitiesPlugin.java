@@ -69,6 +69,7 @@ import com.sack.rpgroll.utilities.pipe.EndWork;
 import com.sack.rpgroll.utilities.pipe.FlowMeter;
 import com.sack.rpgroll.utilities.pipe.Carry;
 import com.sack.rpgroll.utilities.pipe.ConduitType;
+import com.sack.rpgroll.utilities.pipe.FluidRoutes;
 import com.sack.rpgroll.utilities.pipe.PipeFx;
 import com.sack.rpgroll.utilities.pipe.PipeRoutes;
 import com.sack.rpgroll.utilities.pipe.PipeStats;
@@ -406,7 +407,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 });
         PipeRoutes routes = routing[0] = new PipeRoutes(grids.get(Carry.ITEM), mutual, devices::moved, ends::target, Stacks.BUKKIT);
         ItemPusher pusher = new ItemPusher(index, mutual, devices::moved,
-                new FluidPusher(() -> fluidsConfig, tier -> energyConfig.tier(tier).fluidTransfer())::move, routes::send);
+                new FluidPusher(() -> fluidsConfig, tier -> energyConfig.tier(tier).fluidTransfer(), List.of(
+                        new FluidRoutes(Carry.FLUID, grids.get(Carry.FLUID), mutual, devices::moved, front::now),
+                        new FluidRoutes(Carry.EXPERIENCE, grids.get(Carry.EXPERIENCE), mutual, devices::moved, front::now))), routes::send);
         loadFluids();
         machineTypes = (spec, look) -> new MachineType(spec, energyConfig, () -> recipeLoader.machines(), () -> recipeItems,
                 pusher::push, look, () -> fluidsConfig, java.util.random.RandomGenerator::getDefault);

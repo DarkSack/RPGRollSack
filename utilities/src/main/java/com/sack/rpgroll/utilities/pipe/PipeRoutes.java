@@ -4,7 +4,6 @@ import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.Stacks;
 import com.sack.rpgroll.utilities.energy.EnergyGraph;
-import com.sack.rpgroll.utilities.machine.Faces;
 import com.sack.rpgroll.utilities.machine.ItemPusher;
 import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
@@ -15,14 +14,11 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
-import java.util.function.IntPredicate;
 
 /**
  * El reparto de una pila entre los destinos de una red de tuberías, al instante: primero los de más prioridad y, dentro de
@@ -31,19 +27,11 @@ import java.util.function.IntPredicate;
 public final class PipeRoutes {
     public enum Priority { HIGH, NORMAL, LOW }
 
-    /** Un dispositivo que cuelga de una red y por qué caras la toca. */
-    private record Hanging(Device device, IntPredicate faces) {}
-
-    private record Net(List<Hanging> all, int[] turn) {}
-
-    private final DeviceGrid grid;
+    private final Hangers nets;
     private final BiPredicate<Device, Device> mutual;
     private final BiConsumer<Device, Device> moved;
     private final Function<Device, Target> ends;
     private final Stacks stacks;
-    /** Lo que cuelga de cada red, mientras no cambie ninguna. */
-    private final Map<Long, Net> nets = new HashMap<>();
-    private long version = -1;
 
     /**
      * @param mutual si el dueño de cada uno puede usar el otro
@@ -52,7 +40,7 @@ public final class PipeRoutes {
      */
     public PipeRoutes(DeviceGrid grid, BiPredicate<Device, Device> mutual, BiConsumer<Device, Device> moved,
                       Function<Device, Target> ends, Stacks stacks) {
-        this.grid = grid;
+        this.nets = new Hangers(Carry.ITEM, grid);
         this.mutual = mutual;
         this.moved = moved;
         this.ends = ends;
@@ -61,7 +49,7 @@ public final class PipeRoutes {
 
     /** Reparte la pila entre los destinos de las redes que toca {@code from} por esa cara; devuelve cuánto entró. */
     public int send(Device from, int face, ItemStack s) {
-        return send(from, networks(from, f -> f == face), s, false, null);
+        return send(from, nets.networks(from, f -> f == face), s, false, null);
     }
 
     /**
@@ -72,19 +60,19 @@ public final class PipeRoutes {
      */
     public int send(Device from, ItemStack s, boolean balanced, BlockPos chest) {
         int front = Front.face(from);
-        return send(from, networks(from, f -> f != front), s, balanced, chest);
+        return send(from, nets.networks(from, f -> f != front), s, balanced, chest);
     }
 
     private int send(Device from, Collection<EnergyGraph.Network> through, ItemStack s, boolean balanced, BlockPos chest) {
         int left = s.getAmount();
         for (EnergyGraph.Network n : through) {
             if (left == 0) break;
-            left -= share(from, net(n), stacks.withAmount(s, left), balanced, chest);
+            left -= share(from, nets.net(n), stacks.withAmount(s, left), balanced, chest);
         }
         return s.getAmount() - left;
     }
 
-    private int share(Device from, Net net, ItemStack s, boolean balanced, BlockPos chest) {
+    private int share(Device from, Hangers.Net net, ItemStack s, boolean balanced, BlockPos chest) {
         Target[] targets = new Target[net.all().size()];
         for (int i = 0; i < targets.length; i++) targets[i] = target(from, net.all().get(i));
         int left = s.getAmount();
@@ -127,52 +115,11 @@ public final class PipeRoutes {
     }
 
     /** Lo que ya se sabe que no puede ser destino es null. */
-    private Target target(Device from, Hanging h) {
+    private Target target(Device from, Hangers.Hanging h) {
         Device d = h.device();
         if (d == from || !ItemPusher.ready(d)) return null;
         if (d.type instanceof EndType e) return e.puts() ? ends.apply(d) : null;
-        if (Faces.has(d.type)) {
-            boolean open = false;
-            for (int f = 0; f < 6 && !open; f++) open = h.faces().test(f) && Faces.mode(d, f) == Faces.Mode.IN;
-            if (!open) return null;
-        }
-        return new Machine(d);
-    }
-
-    /** Las redes que toca por las caras que valen. */
-    private Set<EnergyGraph.Network> networks(Device d, IntPredicate faces) {
-        Set<EnergyGraph.Network> out = new LinkedHashSet<>();
-        for (BlockPos p : grid.positions(d)) {
-            List<BlockPos> around = p.neighbours();
-            for (int f = 0; f < 6; f++) {
-                if (faces.test(f) && tube(p, around.get(f))) out.addAll(grid.graph().networksOf(around.get(f)));
-            }
-        }
-        return out;
-    }
-
-    private boolean tube(BlockPos device, BlockPos q) {
-        Device t = grid.at(q);
-        return t != null && Pipes.pipe(t, Carry.ITEM) && grid.linked(device, q);
-    }
-
-    private Net net(EnergyGraph.Network n) {
-        if (version != grid.version()) {
-            nets.clear();
-            version = grid.version();
-        }
-        return nets.computeIfAbsent(n.id(), id -> {
-            List<Hanging> all = new ArrayList<>();
-            for (Device d : grid.at(n.consumers())) {
-                boolean[] faces = new boolean[6];
-                for (BlockPos p : grid.positions(d)) {
-                    List<BlockPos> around = p.neighbours();
-                    for (int f = 0; f < 6; f++) faces[f] |= tube(p, around.get(f)) && n.cables().contains(around.get(f));
-                }
-                all.add(new Hanging(d, f -> faces[f]));
-            }
-            return new Net(all, new int[]{-1, -1, -1});
-        });
+        return h.admits() ? new Machine(d) : null;
     }
 
     /** Un dispositivo con inventario. */

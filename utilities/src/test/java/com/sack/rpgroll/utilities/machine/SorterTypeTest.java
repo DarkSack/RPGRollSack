@@ -41,7 +41,7 @@ class SorterTypeTest {
     private final TrustRepository trust = mock(TrustRepository.class);
     private final ItemPusher pusher = new ItemPusher(index,
             (a, b) -> DeviceListener.canAccess(a.owner, b.owner, b.access, trust, true)
-                    && DeviceListener.canAccess(b.owner, a.owner, a.access, trust, true), (a, b) -> { }, (a, b) -> false);
+                    && DeviceListener.canAccess(b.owner, a.owner, a.access, trust, true), (a, b) -> { }, (a, b) -> 0);
     private final UUID owner = UUID.randomUUID();
     private SorterType type;
     private Device sorter;

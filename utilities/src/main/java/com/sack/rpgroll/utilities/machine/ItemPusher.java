@@ -16,22 +16,20 @@ public final class ItemPusher {
     private final ChunkIndex index;
     private final BiPredicate<Device, Device> mutual;
     private final BiConsumer<Device, Device> moved;
-    private final BiPredicate<Device, Device> fluids;
+    private final Fluids fluids;
     private final Route route;
 
     /**
      * @param mutual si el dueño de cada uno puede usar el otro
      * @param moved  recibe el origen y el destino después de cada movimiento, para guardarlos juntos
-     * @param fluids pasa los fluidos del origen al destino y dice si pasó algo
      */
-    public ItemPusher(ChunkIndex index, BiPredicate<Device, Device> mutual, BiConsumer<Device, Device> moved,
-                      BiPredicate<Device, Device> fluids) {
+    public ItemPusher(ChunkIndex index, BiPredicate<Device, Device> mutual, BiConsumer<Device, Device> moved, Fluids fluids) {
         this(index, mutual, moved, fluids, (d, face, s) -> 0);
     }
 
     /** @param route las redes de tuberías que tocan una cara; van después de las máquinas pegadas a ella */
     public ItemPusher(ChunkIndex index, BiPredicate<Device, Device> mutual, BiConsumer<Device, Device> moved,
-                      BiPredicate<Device, Device> fluids, Route route) {
+                      Fluids fluids, Route route) {
         this.route = route;
         this.index = index;
         this.mutual = mutual;
@@ -43,6 +41,16 @@ public final class ItemPusher {
     @FunctionalInterface
     public interface Route {
         int send(Device from, int face, ItemStack s);
+    }
+
+    /** Los fluidos de un empuje. */
+    @FunctionalInterface
+    public interface Fluids {
+        /** Al pegado a una cara: cuánto pasó. */
+        long move(Device from, Device to);
+
+        /** Por los conductos que tocan esa cara, después de {@code already} mB a los pegados. */
+        default void route(Device from, int face, long already) { }
     }
 
     /** Qué ranuras salen y por qué caras. */
@@ -64,10 +72,13 @@ public final class ItemPusher {
         int moved = 0;
         for (int face = 0; face < 6; face++) {
             if (Faces.mode(d, face) != Faces.Mode.OUT) continue;
+            long liquid = 0;
             for (Device to : index.around(d, face)) {
                 if (!admits(to, Faces.opposite(face)) || !mutual.test(d, to)) continue;
                 int items = to.inventory.size() == 0 ? 0 : move(d, face, rule, max - moved, s -> to.inventory.insert(s, false));
-                if (items > 0 | fluids.test(d, to)) {
+                long wet = fluids.move(d, to);
+                liquid += wet;
+                if (items > 0 || wet > 0) {
                     d.markDirty();
                     to.markDirty();
                     this.moved.accept(d, to);
@@ -76,6 +87,7 @@ public final class ItemPusher {
             }
             int through = face;
             moved += move(d, face, rule, max - moved, s -> route.send(d, through, s));
+            fluids.route(d, face, liquid);
         }
         return moved;
     }

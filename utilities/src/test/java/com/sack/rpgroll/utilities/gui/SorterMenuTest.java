@@ -20,7 +20,7 @@ import static org.mockito.Mockito.*;
 class SorterMenuTest extends MachineMenuFixture {
     @BeforeEach void sorter() {
         put(new SorterType(TestBlocks.def("auto_sorter", "{type: sorter, tier: 2, slots: {inputs: 6}, energy: 10}"),
-                EnergyConfig.DEFAULTS, () -> items, stacks, new ItemPusher(index, (a, b) -> true, (a, b) -> { }, (a, b) -> false),
+                EnergyConfig.DEFAULTS, () -> items, stacks, new ItemPusher(index, (a, b) -> true, (a, b) -> { }, (a, b) -> 0),
                 () -> BlockLook.of("auto_sorter")));
     }
 
