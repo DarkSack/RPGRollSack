@@ -101,6 +101,9 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
         if (GUIListener.getActiveGUI(player) != this) {
             return false;
         }
+        if (session.arrived()) {
+            build();
+        }
         if (now < next) {
             return true;
         }
@@ -175,7 +178,7 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
         lore.add(lang.component("menu.indexer.total", "count", UtilitiesItems.number(l.total())));
         lore.add(lang.component("menu.indexer.in", "count", l.chests()));
         if (l.far() > 0) {
-            lore.add(lang.component("menu.indexer.far", "count", UtilitiesItems.number(l.far())));
+            lore.add(lang.component("menu.indexer.far", "count", UtilitiesItems.number(l.far()), "ago", IndexerChestsMenu.ago(lang, session.seenAt(l.item()))));
         }
         lore.add(lang.component("menu.indexer.take_hint"));
         lore.add(lang.component("menu.indexer.take_more"));
@@ -193,6 +196,9 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
         int left = session.left();
         if (left > 0) {
             lore.add(lang.component("menu.indexer.left", "count", left));
+        }
+        if (session.farChests() > 0) {
+            lore.add(lang.component("menu.indexer.far_chests", "count", session.farChests()));
         }
         if (mine()) {
             lore.add(lang.component("menu.indexer.chests_hint"));

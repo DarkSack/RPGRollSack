@@ -82,7 +82,10 @@ import com.sack.rpgroll.utilities.pipe.PipeStats;
 import com.sack.rpgroll.utilities.pipe.PipeType;
 import com.sack.rpgroll.utilities.pipe.LinkType;
 import com.sack.rpgroll.utilities.pipe.Links;
+import com.sack.rpgroll.utilities.index.FarChests;
+import com.sack.rpgroll.utilities.index.FarRepository;
 import com.sack.rpgroll.utilities.index.GameNames;
+import com.sack.rpgroll.utilities.index.IndexerListener;
 import com.sack.rpgroll.utilities.index.Session;
 import com.sack.rpgroll.utilities.index.Stock;
 import com.sack.rpgroll.utilities.index.Withdraw;
@@ -239,6 +242,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private static final long INDEXER_NANOS = 2_000_000;
     private int indexerMax;
     private NetChests netChests;
+    /** Null si no se pudo leer qué cofres ve cada indexador: hasta reiniciar, solo se ven los cargados. */
+    private FarChests farChests;
     private GameNames gameNames;
     private DeviceGuardListener guard;
     private DeviceListener deviceListener;
@@ -367,9 +372,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         devices.lifecycle(d -> {
             energy.onActivate(d);
             networks.forEach(g -> g.activate(d));
+            if (farChests != null && d.type instanceof IndexerType) farChests.arrived(d);
         }, d -> {
             energy.onDeactivate(d);
             networks.forEach(g -> g.deactivate(d));
+            if (farChests != null && d.type instanceof IndexerType) farChests.left(d);
         });
         CableDisplays arms = new CableDisplays(index, displays, main, getLogger(), () -> fluidsConfig, BukkitChestWorld::isChest);
         ChestArms chestArms = new ChestArms(index, arms::refresh, () -> {
@@ -453,12 +460,16 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         energy.onMoved(d -> devices.moved(d, d));
         PipeRoutes routes = routing[0] = new PipeRoutes(grids.get(Carry.ITEM), mutual, devices::moved, ends::target, Stacks.BUKKIT, crossings);
         netChests = new NetChests(grids.get(Carry.ITEM), chests, crossings, () -> indexerMax, front::now);
+        farChests();
         IndexerMenus indexerMenus = new IndexerMenus();
         Withdraw withdraw = new Withdraw(netChests, chests, BukkitChestWorld::mayUse, Stacks.BUKKIT, this::itemKey, audit, devices::flushMoves);
         IndexerMenu.Tools indexerTools = new IndexerMenu.Tools((p, d) -> new Session(p, d, new Stock(Stacks.BUKKIT, ItemStack::asOne,
-                s -> gameNames.text(s, p.locale()) + " " + itemKey(s)), netChests, chests, BukkitChestWorld::mayUse, Stacks.BUKKIT, System::nanoTime),
+                s -> gameNames.text(s, p.locale()) + " " + itemKey(s)), netChests, chests, BukkitChestWorld::mayUse, Stacks.BUKKIT, System::nanoTime, farChests),
                 withdraw, Stacks.BUKKIT, prompts, indexerMenus);
-        scheduler.addSystemTask("indexer", 1, now -> indexerMenus.tick(now, INDEXER_NANOS));
+        scheduler.addSystemTask("indexer", 1, now -> {
+            indexerMenus.tick(now, INDEXER_NANOS);
+            if (farChests != null) farChests.turn();
+        });
         scheduler.addSystemTask("indexer-players", 20, now -> withdraw.second());
         List<FluidRoutes> liquids = List.of(
                 new FluidRoutes(Carry.FLUID, grids.get(Carry.FLUID), mutual, devices::moved, front::now, valves, crossings),
@@ -1228,6 +1239,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         step("planos", () -> {
             if (ghost != null) ghost.clear();
         });
+        step("cofres lejanos", () -> {
+            if (farChests != null) farChests.stop();
+        });
         step("entregas en vuelo", () -> {
             if (main != null) {
                 main.drain();
@@ -1302,6 +1316,20 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 .getLong("chest-history-minutes", 20)) * 60_000L;
         scheduler.addSystemTask("chests", 20, now -> chests.second());
         scheduler.addSystemTask("chests-old", 12_000, now -> chests.clean(keep));
+    }
+
+    /** Lo que cada indexador recuerda de los cofres sin cargar. Antes de cargar el primer dispositivo. */
+    private void farChests() {
+        FarRepository repo = new FarRepository(database, Stacks.BUKKIT);
+        try {
+            farChests = new FarChests(repo, repo.links().join(), netChests, chests, Stacks.BUKKIT, ItemStack::asOne,
+                    k -> Bukkit.getWorld(k.world()) != null && Bukkit.getWorld(k.world()).isChunkLoaded(k.cx(), k.cz()), main, System::currentTimeMillis);
+        } catch (RuntimeException e) {
+            getLogger().log(Level.SEVERE, "No se pudo leer u_index_link; los indexadores solo enseñan los cofres cargados hasta reiniciar.", e);
+            return;
+        }
+        chests.leaving(farChests::onUnload, farChests::onBoxUnload);
+        getServer().getPluginManager().registerEvents(new IndexerListener(farChests), this);
     }
 
     private void step(String what, Runnable r) {

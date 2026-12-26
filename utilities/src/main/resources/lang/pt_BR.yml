@@ -218,7 +218,8 @@ menu:
   indexer:
     total: "&7Há &f{count}"
     in: "&7Em &f{count} &7baús"
-    far: "&eLonge, sem carregar: &f{count}"
+    far: "&eLonge, sem carregar: &f{count} &7(visto {ago}&7)"
+    far_chests: "&eSem carregar: &f{count}"
     take_hint: "&7Clique: uma pilha. Clique direito: um."
     take_more: "&7Shift e clique: tudo o que couber."
     by_amount: "&eOrdem: &fpor quantidade"
@@ -230,7 +231,12 @@ menu:
     reading: "&eLendo os baús: &f{read} de {total}"
     at: "&e{x} {y} {z} &7({world})"
     is_loaded: "&aCarregado"
-    is_far: "&eSem carregar: mostra o último que tinha"
+    is_far: "&eSem carregar: mostra o que tinha {ago}"
+    ago:
+      now: "há um momento"
+      minutes: "há {count} min"
+      hours: "há {count} h"
+      days: "há {count} dias"
     why:
       gone: "&eNão sobrou nada disso."
       full: "&eNão cabe no seu inventário."

@@ -4,6 +4,7 @@ import com.sack.rpgroll.utilities.chest.ChestStore;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.Stacks;
+import com.sack.rpgroll.utilities.index.FarChests.Far;
 import com.sack.rpgroll.utilities.pipe.NetChests;
 import com.sack.rpgroll.utilities.pipe.NetChests.Found;
 import org.bukkit.entity.Player;
@@ -12,11 +13,14 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.LongSupplier;
+import java.util.stream.Stream;
 
 /** Lo que ve en un indexador alguien con su menú abierto: los cofres cargados que puede usar, leídos por tandas una y otra vez. */
 public final class Session {
@@ -28,6 +32,12 @@ public final class Session {
     private final BiPredicate<Player, BlockPos> mayUse;
     private final Stacks stacks;
     private final LongSupplier clock;
+    /** Null si no los puede ver: de uno sin cargar no se puede preguntar a las protecciones, y solo se le enseñan a su dueño. */
+    private final FarChests memory;
+    /** Los sin cargar que se están enseñando o se han pedido, y los que ya llegaron. */
+    private Set<BlockPos> away = Set.of();
+    private final Map<BlockPos, Far> far = new HashMap<>();
+    private boolean arrived;
     /** Lo que dijeron las protecciones: preguntarles por cientos de cofres cada segundo se notaría. Al sacar se vuelve a preguntar. */
     private final Map<BlockPos, Boolean> allowed = new HashMap<>();
     private Map<BlockPos, Found> known = Map.of();
@@ -36,7 +46,8 @@ public final class Session {
     private boolean complete;
 
     public Session(Player player, Device indexer, Stock stock, NetChests nets, ChestStore chests, BiPredicate<Player, BlockPos> mayUse,
-                   Stacks stacks, LongSupplier clock) {
+                   Stacks stacks, LongSupplier clock, FarChests memory) {
+        this.memory = indexer.owner.equals(player.getUniqueId()) ? memory : null;
         this.player = player;
         this.indexer = indexer;
         this.stock = stock;
@@ -54,13 +65,49 @@ public final class Session {
             for (Found f : nets.of(indexer)) now.put(f.chest(), f);
             for (BlockPos p : known.keySet()) if (!now.containsKey(p)) stock.forget(p);
             known = now;
+            away();
             read = 0;
             reader = new StockReader(List.copyOf(now.keySet()), this::contents, (p, has) -> stock.put(p, has, false), clock);
         }
-        if (!reader.step(nanos)) return false;
-        reader = null;
-        complete = true;
-        return true;
+        if (reader.step(nanos)) {
+            reader = null;
+            complete = true;
+            return true;
+        }
+        return false;
+    }
+
+    /** Si acaba de llegar algo de los lejanos. */
+    public boolean arrived() {
+        boolean is = arrived;
+        arrived = false;
+        return is;
+    }
+
+    /** Pide lo último que tenían los que ahora no están; solo cuando cambia cuáles son. */
+    private void away() {
+        if (memory == null) return;
+        Set<BlockPos> now = new HashSet<>(memory.known(indexer));
+        now.removeAll(known.keySet());
+        if (now.equals(away)) return;
+        for (BlockPos p : away) {
+            if (now.contains(p)) continue;
+            far.remove(p);
+            if (stock.far(p)) stock.forget(p);
+        }
+        away = now;
+        memory.of(indexer, Set.copyOf(known.keySet())).thenAccept(photos -> photos.forEach((f, has) -> {
+            if (!away.contains(f.chest())) return; // ya se cargó, o se soltó
+            stock.put(f.chest(), has, true);
+            far.put(f.chest(), f);
+            arrived = true;
+        }));
+    }
+
+    /** Lo recordado de los lejanos cambió: se vuelve a pedir. */
+    public void refresh() {
+        away = Set.of();
+        away();
     }
 
     /** Null, y fuera de la suma, si no se puede leer o no es para quien mira. */
@@ -87,8 +134,17 @@ public final class Session {
 
     public Stock stock() { return stock; }
 
-    /** Los que se suman, los más cercanos antes. */
-    public List<BlockPos> chests() { return known.keySet().stream().filter(stock::knows).toList(); }
+    /** Los que se suman: los cargados, los más cercanos antes, y detrás los lejanos. */
+    public List<BlockPos> chests() { return Stream.concat(known.keySet().stream(), far.keySet().stream()).filter(stock::knows).toList(); }
+
+    /** Los que hay sin cargar. */
+    public int farChests() { return far.size(); }
+
+    /** Cuándo se vio uno lejano, en milisegundos. */
+    public long seenAt(BlockPos chest) { return far.get(chest).seenAt(); }
+
+    /** Lo mismo de un objeto: el que hace más que no se ve. */
+    public long seenAt(ItemStack what) { return stock.holding(what).stream().filter(stock::far).mapToLong(this::seenAt).min().orElse(0); }
 
     /** Los que no caben en el máximo de un indexador. */
     public int left() { return nets.left(indexer); }

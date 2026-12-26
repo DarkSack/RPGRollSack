@@ -218,7 +218,8 @@ menu:
   indexer:
     total: "&7Hay &f{count}"
     in: "&7En &f{count} &7cofres"
-    far: "&eLejos, sin cargar: &f{count}"
+    far: "&eLejos, sin cargar: &f{count} &7(visto {ago}&7)"
+    far_chests: "&eSin cargar: &f{count}"
     take_hint: "&7Clic: una pila. Clic derecho: uno."
     take_more: "&7Mayús y clic: todo lo que quepa."
     by_amount: "&eOrden: &fpor cantidad"
@@ -230,7 +231,12 @@ menu:
     reading: "&eLeyendo los cofres: &f{read} de {total}"
     at: "&e{x} {y} {z} &7({world})"
     is_loaded: "&aCargado"
-    is_far: "&eSin cargar: se ve lo último que tenía"
+    is_far: "&eSin cargar: se ve lo que tenía {ago}"
+    ago:
+      now: "hace un momento"
+      minutes: "hace {count} min"
+      hours: "hace {count} h"
+      days: "hace {count} días"
     why:
       gone: "&eYa no queda de eso."
       full: "&eNo te cabe."

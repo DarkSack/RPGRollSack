@@ -76,10 +76,11 @@ class IndexerMenuTest extends MachineMenuFixture {
     @Test void whatThereIsAndHowMuch() {
         stock.put(at(1), List.of(stacks.of("STONE", 640), stacks.of("DIRT", 5)), false);
         stock.put(at(2), List.of(stacks.of("STONE", 600)), true);
+        when(session.seenAt(any(ItemStack.class))).thenReturn(System.currentTimeMillis() - 5 * 60_000 - 1_000);
         show();
         assertEquals(List.of("STONE", "DIRT"), List.of(kind(0), kind(1)));
         assertEquals(List.of(64, 5), List.of(top[0].getAmount(), top[1].getAmount()));
-        assertEquals(List.of("menu.indexer.total count 1.240", "menu.indexer.in count 2", "menu.indexer.far count 600", "menu.indexer.take_hint", "menu.indexer.take_more"),
+        assertEquals(List.of("menu.indexer.total count 1.240", "menu.indexer.in count 2", "menu.indexer.far count 600 ago menu.indexer.ago.minutes count 5", "menu.indexer.take_hint", "menu.indexer.take_more"),
                 lores.get(top[0]).stream().map(s -> s.replace(',', '.')).toList());
         assertFalse(lores.get(top[1]).stream().anyMatch(s -> s.startsWith("menu.indexer.far")));
         assertNull(top[2]);
@@ -161,6 +162,23 @@ class IndexerMenuTest extends MachineMenuFixture {
         assertTrue(lores.get(top[SEARCH]).contains("menu.table.search_current query sánd"));
         click(m, SEARCH, ClickType.RIGHT);
         assertEquals("STONE", kind(0));
+    }
+
+    /** Los lejanos llegan de la base un poco después de abrir. */
+    @Test void theFarOnesAppearWhenTheyArrive() {
+        show();
+        when(session.farChests()).thenReturn(1);
+        when(session.seenAt(any(BlockPos.class))).thenReturn(System.currentTimeMillis() - 3 * 3_600_000L - 1_000);
+        stock.put(at(2), List.of(stacks.of("SAND", 7)), true);
+        menus.tick(0, 2_000);
+        assertNull(kind(0));
+        when(session.arrived()).thenReturn(true, false);
+        menus.tick(1, 2_000);
+        assertEquals("SAND", kind(0));
+        assertTrue(lores.get(top[CHESTS]).contains("menu.indexer.far_chests count 1"));
+        click((IndexerMenu) GUIListener.getActiveGUI(player), CHESTS, ClickType.LEFT);
+        assertEquals(List.of("menu.indexer.is_loaded"), lores.get(top[0]));
+        assertEquals(List.of("menu.indexer.is_far ago menu.indexer.ago.hours count 3"), lores.get(top[1]));
     }
 
     @Test void itSaysItIsReading() {

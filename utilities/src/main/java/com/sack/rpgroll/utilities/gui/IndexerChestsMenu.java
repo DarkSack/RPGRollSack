@@ -7,6 +7,7 @@ import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.index.Session;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -53,7 +54,7 @@ public final class IndexerChestsMenu extends InventoryGUI implements DeviceGui {
             boolean far = session.stock().far(p);
             setItem(i, new ItemBuilder(far ? Material.ENDER_CHEST : Material.CHEST)
                     .setName(lang.component("menu.indexer.at", "world", p.world(), "x", p.x(), "y", p.y(), "z", p.z()))
-                    .setLore(List.of(lang.component(far ? "menu.indexer.is_far" : "menu.indexer.is_loaded"))).build());
+                    .setLore(List.of(far ? lang.component("menu.indexer.is_far", "ago", ago(lang, session.seenAt(p))) : lang.component("menu.indexer.is_loaded"))).build());
         }
         if (page > 0) {
             setItem(PREV, new ItemBuilder(Material.ARROW).setName(lang.component("menu.table.prev")).build());
@@ -63,6 +64,17 @@ public final class IndexerChestsMenu extends InventoryGUI implements DeviceGui {
         }
         setItem(BACK, new ItemBuilder(Material.OAK_DOOR).setName(lang.component("menu.receivers.back"))
                 .setLore(List.of(lang.component("menu.indexer.chests", "count", chests.size()))).build());
+    }
+
+    /** «hace 5 min» de un momento en milisegundos. */
+    static Component ago(LangManager lang, long at) {
+        long min = Math.max(0, System.currentTimeMillis() - at) / 60_000;
+        if (min == 0) {
+            return lang.component("menu.indexer.ago.now");
+        }
+        return min < 60 ? lang.component("menu.indexer.ago.minutes", "count", min)
+                : min < 60 * 48 ? lang.component("menu.indexer.ago.hours", "count", min / 60)
+                : lang.component("menu.indexer.ago.days", "count", min / (60 * 24));
     }
 
     @Override

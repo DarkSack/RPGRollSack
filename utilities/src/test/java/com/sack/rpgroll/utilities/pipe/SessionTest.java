@@ -28,7 +28,7 @@ class SessionTest extends IndexerFixture {
         asked++;
         nanos += 300;
         return !closed.contains(at);
-    }, STACKS, () -> nanos);
+    }, STACKS, () -> nanos, null);
 
     private List<String> seen() {
         return session.stock().lines("", Stock.Order.AMOUNT).stream().map(l -> l.total() + " " + STACKS.kind(l.item())).toList();

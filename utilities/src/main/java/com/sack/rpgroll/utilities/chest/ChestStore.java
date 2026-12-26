@@ -23,6 +23,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.concurrent.Executor;
+import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import java.util.function.Predicate;
 
@@ -85,6 +86,9 @@ public final class ChestStore implements DeviceService.ChestMoves {
     private final Set<BlockPos> retryBoxes = new HashSet<>();
     private long loads;
 
+    private Consumer<ChunkKey> chunkLeaving = k -> { };
+    private Consumer<BlockPos> boxLeaving = p -> { };
+
     /** @param flush guarda ya lo pendiente ({@code DeviceService.flushMoves}) */
     public ChestStore(ChestWorld world, ChestRepository repo, Stacks stacks, Executor main, Runnable flush, AuditLog audit,
                       LongSupplier clock, Set<ChunkKey> known) {
@@ -99,6 +103,12 @@ public final class ChestStore implements DeviceService.ChestMoves {
     }
 
     // --- Mover ---
+
+    /** A quién avisar justo antes de que se vaya un chunk o un contenedor de otro plugin: aún se pueden leer. */
+    public void leaving(Consumer<ChunkKey> chunk, Consumer<BlockPos> box) {
+        chunkLeaving = chunk;
+        boxLeaving = box;
+    }
 
     public Ready ready(BlockPos p) {
         if (!compared.contains(p.chunk())) return Ready.WAITING;
@@ -358,6 +368,7 @@ public final class ChestStore implements DeviceService.ChestMoves {
 
     /** Se descarga; aún está ahí, y sus datos se guardan después. */
     public void onBoxUnload(BlockPos anchor) {
+        boxLeaving.accept(anchor);
         boxes.remove(anchor);
         waitingBoxes.remove(anchor);
         Half h = live.get(anchor);
@@ -451,6 +462,7 @@ public final class ChestStore implements DeviceService.ChestMoves {
     }
 
     public void onUnload(ChunkKey k) {
+        chunkLeaving.accept(k);
         compared.remove(k);
         waiting.remove(k);
         retry.remove(k);

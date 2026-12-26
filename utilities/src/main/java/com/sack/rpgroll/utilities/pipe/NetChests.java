@@ -66,6 +66,11 @@ public final class NetChests {
         return all.size() <= max.getAsInt() ? all : all.subList(0, max.getAsInt());
     }
 
+    /** Cuántos ve un indexador. */
+    public int max() {
+        return max.getAsInt();
+    }
+
     /** Los que no entraron por el máximo. */
     public int left(Device indexer) {
         return Math.max(0, all(indexer).size() - max.getAsInt());

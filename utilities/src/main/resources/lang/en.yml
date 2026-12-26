@@ -218,7 +218,8 @@ menu:
   indexer:
     total: "&7There are &f{count}"
     in: "&7In &f{count} &7chests"
-    far: "&eFar away, not loaded: &f{count}"
+    far: "&eFar away, not loaded: &f{count} &7(seen {ago}&7)"
+    far_chests: "&eNot loaded: &f{count}"
     take_hint: "&7Click: a stack. Right click: one."
     take_more: "&7Shift and click: all that fits."
     by_amount: "&eOrder: &fby amount"
@@ -230,7 +231,12 @@ menu:
     reading: "&eReading the chests: &f{read} of {total}"
     at: "&e{x} {y} {z} &7({world})"
     is_loaded: "&aLoaded"
-    is_far: "&eNot loaded: shows the last thing it had"
+    is_far: "&eNot loaded: shows what it had {ago}"
+    ago:
+      now: "a moment ago"
+      minutes: "{count} min ago"
+      hours: "{count} h ago"
+      days: "{count} days ago"
     why:
       gone: "&eThere is none left."
       full: "&eYou have no room."
