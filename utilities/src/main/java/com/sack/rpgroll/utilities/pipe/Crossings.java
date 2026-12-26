@@ -8,10 +8,16 @@ import com.sack.rpgroll.utilities.world.Redstone;
 import com.sack.rpgroll.utilities.world.WorldAccess;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.LongSupplier;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /** Lo que deja pasar cada puente o enlace, por qué no y cuánto pasó. Solo hilo principal. */
@@ -26,9 +32,25 @@ public final class Crossings {
     private final WorldAccess world;
     private final Supplier<RecipeItems> items;
     private final Stacks stacks;
+    private final Links links;
+    private final Supplier<? extends Collection<Device>> active;
+    private final Predicate<Device> loops;
+    private final LongSupplier now;
+    /** Quién envía ahora a cada receptor; se rehace dos veces por segundo como mucho. */
+    private final Map<Device, List<Device>> senders = new HashMap<>();
+    private long counted = Long.MIN_VALUE;
     private final Map<Carry, PipeStats> stats = new EnumMap<>(Carry.class);
 
-    public Crossings(WorldAccess world, LongSupplier now, Supplier<RecipeItems> items, Stacks stacks) {
+    /**
+     * @param active los puentes y extremos en juego
+     * @param loops  si la energía de ese podría volver a donde salió
+     */
+    public Crossings(WorldAccess world, LongSupplier now, Supplier<RecipeItems> items, Stacks stacks, Links links,
+                     Supplier<? extends Collection<Device>> active, Predicate<Device> loops) {
+        this.now = now;
+        this.links = links;
+        this.active = active;
+        this.loops = loops;
         this.world = world;
         this.items = items;
         this.stacks = stacks;
@@ -45,6 +67,17 @@ public final class Crossings {
         return lets(from, Carry.ITEM) && Filter.rules(from, Filter.BASIC, false, items.get(), stacks).passes(s);
     }
 
+    /** Si además vale su receptor ({@code to}, null en un puente). */
+    public boolean lets(Device from, Device to, Carry what) {
+        return open(from, to) && lets(from, what);
+    }
+
+    public boolean lets(Device from, Device to, ItemStack s) {
+        return open(from, to) && lets(from, s);
+    }
+
+    private boolean open(Device from, Device to) { return to == null || links.why(from, to) == Why.WORKING; }
+
     private boolean signal(Device from) { return Redstone.of(from).runs(world, from.pos); }
 
     /** @param to el receptor, o null en un puente */
@@ -53,11 +86,43 @@ public final class Crossings {
         if (to != null) stats.get(what).record(to, n);
     }
 
+    Links links() { return links; }
+
     public long lastMinute(Device d, Carry what) { return stats.get(what).lastMinute(d); }
 
+    /** De un puente o de un extremo que envía. */
     public Why why(Device from) {
         boolean any = false;
         for (Carry c : Carry.values()) any |= Crossing.carries(from, c);
-        return !any ? Why.OFF : !signal(from) ? Why.NO_SIGNAL : Why.WORKING;
+        if (!any) return Why.OFF;
+        if (!signal(from)) return Why.NO_SIGNAL;
+        if (from.type instanceof LinkType && links.receivers(from).isEmpty()) {
+            List<UUID> to = Links.of(from);
+            return to.isEmpty() ? Why.NO_RECEIVERS : links.why(from, to.getFirst());
+        }
+        return Crossing.carries(from, Carry.ENERGY) && loops.test(from) ? Why.LOOP : Why.WORKING;
+    }
+
+    /** Si por él pasa algo o podría; de un receptor, si alguien le envía. */
+    public boolean works(Device d) {
+        if (d.type instanceof LinkType t && t.receives(d)) return senders(d).stream().anyMatch(this::works);
+        Why why = why(d);
+        if (why != Why.LOOP) return why == Why.WORKING;
+        for (Carry c : Carry.values()) if (c != Carry.ENERGY && Crossing.carries(d, c)) return true;
+        return false;
+    }
+
+    /** Los que envían a ese receptor y valen, aunque ahora no pase nada. */
+    public List<Device> senders(Device to) {
+        long at = now.getAsLong();
+        if (at < counted || at - counted >= 10 || counted == Long.MIN_VALUE) {
+            counted = at;
+            senders.clear();
+            for (Device d : active.get()) {
+                if (!(d.type instanceof LinkType t) || !t.sends(d)) continue;
+                for (Device r : links.receivers(d)) senders.computeIfAbsent(r, k -> new ArrayList<>()).add(d);
+            }
+        }
+        return senders.getOrDefault(to, List.of());
     }
 }

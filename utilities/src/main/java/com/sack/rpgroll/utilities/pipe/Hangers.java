@@ -14,6 +14,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 
@@ -41,6 +42,7 @@ final class Hangers {
 
     private final Carry carry;
     private final DeviceGrid grid;
+    private final Links links;
     private final Map<Long, List<Hanging>> nets = new HashMap<>();
     /** A qué redes se pasa desde cada una, por las válvulas que las separan. */
     private final Map<Long, Set<EnergyGraph.Network>> next = new HashMap<>();
@@ -49,7 +51,8 @@ final class Hangers {
     private final Map<Long, List<Map.Entry<Step, EnergyGraph.Network>>> in = new HashMap<>();
     private long version = -1;
 
-    Hangers(Carry carry, DeviceGrid grid) {
+    Hangers(Carry carry, DeviceGrid grid, Links links) {
+        this.links = links;
         this.carry = carry;
         this.grid = grid;
     }
@@ -87,6 +90,17 @@ final class Hangers {
             next.computeIfAbsent(b.id(), k -> new LinkedHashSet<>()).add(a);
         }
         for (Device d : grid.crossings()) {
+            if (d.type instanceof LinkType t) {
+                if (!t.sends(d)) continue;
+                EnergyGraph.Network mine = grid.graph().networkOf(d.pos).orElseThrow();
+                for (UUID id : Links.of(d)) { // si vale se mira en cada envío
+                    Device r = links.loaded(id);
+                    if (r == null || grid.at(r.pos) != r || !(r.type instanceof LinkType)) continue;
+                    EnergyGraph.Network into = grid.graph().networkOf(r.pos).orElseThrow();
+                    if (into.id() != mine.id()) step(mine, new Step(d, r, into));
+                }
+                continue;
+            }
             if (!(d.type instanceof BridgeType)) continue;
             BlockPos back = d.pos.neighbour(Faces.opposite(Front.face(d)));
             Device t = grid.at(back);

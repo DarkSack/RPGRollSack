@@ -63,7 +63,7 @@ public final class FluidRoutes {
                        LongSupplier now, Valves valves, Crossings crossings) {
         this.carry = carry;
         this.grid = grid;
-        this.nets = new Hangers(carry, grid);
+        this.nets = new Hangers(carry, grid, crossings.links());
         this.mutual = mutual;
         this.moved = moved;
         this.now = now;
@@ -116,14 +116,14 @@ public final class FluidRoutes {
             if (valves.room(v, fluid) > 0) return true;
             limited[0] |= valves.why(v) == Valves.Why.LIMIT;
             return false;
-        }, s -> crossings.lets(s.by(), carry));
+        }, s -> crossings.lets(s.by(), s.to(), carry));
         return new Reach(legs, limited[0]);
     }
 
     /** Si lo que hay en esa red puede volver a alguna de las que toca el origen, aunque ahora no quede cupo. */
     private boolean returns(EnergyGraph.Network n, Device from, String fluid) {
         for (EnergyGraph.Network mine : nets.networks(from, f -> true)) {
-            if (nets.sources(mine, v -> valves.lets(v, fluid), s -> crossings.lets(s.by(), carry)).contains(n)) return true;
+            if (nets.sources(mine, v -> valves.lets(v, fluid), s -> crossings.lets(s.by(), s.to(), carry)).contains(n)) return true;
         }
         return false;
     }
@@ -218,7 +218,7 @@ public final class FluidRoutes {
             for (int i = 0; i < h.device().fluids.size(); i++) {
                 String f = h.device().fluids.role(i) == FluidRole.INPUT ? null : h.device().fluids.fluid(i);
                 if (f == null || Experience.FLUID.equals(f) != (carry == Carry.EXPERIENCE)) continue;
-                if (nets.sources(to, v -> valves.lets(v, f), s -> crossings.lets(s.by(), carry)).contains(n)) {
+                if (nets.sources(to, v -> valves.lets(v, f), s -> crossings.lets(s.by(), s.to(), carry)).contains(n)) {
                     out.computeIfAbsent(h.device(), k -> new LinkedHashSet<>()).add(f);
                 }
             }

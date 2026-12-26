@@ -264,7 +264,8 @@ class EndMenuTest extends MachineMenuFixture {
         DeviceGrid items = new DeviceGrid(Pipes::part, Pipes::closed);
         DeviceGrid grid = new DeviceGrid(d -> Pipes.part(d, Carry.FLUID, () -> fluids), Pipes::closed, Pipes::apart);
         FluidRoutes routes = new FluidRoutes(Carry.FLUID, grid, (a, b) -> true, (a, b) -> { }, () -> now, valves,
-                new com.sack.rpgroll.utilities.pipe.Crossings(new com.sack.rpgroll.utilities.world.FakeWorld(), () -> now, () -> null, null));
+                new com.sack.rpgroll.utilities.pipe.Crossings(new com.sack.rpgroll.utilities.world.FakeWorld(), () -> now, () -> null, null,
+                        new com.sack.rpgroll.utilities.pipe.Links(new com.sack.rpgroll.utilities.device.ChunkIndex(), () -> null, (a, b) -> true), List::of, d -> false));
         ConduitType conduit = new ConduitType(TestBlocks.def("conduit_fluid", "{type: conduit, tier: 2, carries: [fluid]}"),
                 com.sack.rpgroll.utilities.energy.EnergyConfig.DEFAULTS, () -> BlockLook.of("conduit_fluid"));
         TankType tank = new TankType(TestBlocks.def("tank_basic", "{type: tank, tier: 1, capacity: 8000}"), () -> BlockLook.of("tank_basic"),

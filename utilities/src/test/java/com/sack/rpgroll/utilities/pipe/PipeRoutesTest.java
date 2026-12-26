@@ -43,7 +43,8 @@ class PipeRoutesTest {
     final Map<Device, Chest> chests = new HashMap<>();
     BiPredicate<Device, Device> mutual = (a, b) -> a.owner.equals(b.owner);
     final FakeWorld world = new FakeWorld();
-    final Crossings crossings = crossings(world, () -> world.now);
+    final com.sack.rpgroll.utilities.device.ChunkIndex index = new com.sack.rpgroll.utilities.device.ChunkIndex();
+    final Crossings crossings = crossings(world, () -> world.now, index);
     final PipeRoutes routes = new PipeRoutes(grid, (a, b) -> mutual.test(a, b), (a, b) -> moved.add(List.of(a, b)), chests::get, STACKS, crossings);
 
     private static class Chest implements Target {
@@ -425,5 +426,76 @@ class PipeRoutesTest {
         assertEquals(0, routes.send(a, EAST, iron(4)));
         world.powered = true;
         assertEquals(4, routes.send(a, EAST, iron(4)));
+    }
+
+    // --- Enlaces ---
+
+    private Device put(DeviceType t, BlockPos p) {
+        Device d = device(t, p, OWNER);
+        index.put(d);
+        grid.activate(d);
+        return d;
+    }
+
+    private void link(Device from, Device to) {
+        Links.toggle(from, to.id);
+        grid.refresh(from);
+    }
+
+    @Test void aLinkReachesAnotherWorld() {
+        Device a = put(new Box(9), 0, 0, 0);
+        put(PIPE, 1, 0, 0);
+        Device s = put(PORTAL, at(2, 0, 0));
+        Device r = put(PORTAL, new BlockPos("w_nether", 900, 70, 900));
+        Device b = put(new Box(9), new BlockPos("w_nether", 901, 70, 900));
+        LinkType.flip(r);
+        link(s, r);
+        assertEquals(4, routes.send(a, EAST, iron(4)));
+        assertEquals(4, has(b));
+        assertEquals(List.of(List.of(a, b)), moved);
+        assertEquals(List.of(4L, 4L), List.of(crossings.lastMinute(s, Carry.ITEM), crossings.lastMinute(r, Carry.ITEM)));
+        assertEquals(0, routes.send(b, WEST, iron(4)));    // no vuelve
+
+        index.remove(r.id);                                // se descarga
+        grid.deactivate(r);
+        assertEquals(0, routes.send(a, EAST, iron(4)));
+        index.put(r);
+        grid.activate(r);
+        assertEquals(4, routes.send(a, EAST, iron(4)));
+
+        index.remove(r.id);                                // roto y puesto en otro sitio
+        grid.deactivate(r);
+        Device again = new Device(r.id, PORTAL, new BlockPos("w_nether", 10, 70, 10), OWNER, "TRUSTED", DeviceState.OFF, r.data,
+                new com.sack.rpgroll.utilities.device.DeviceInventory(0, STACKS));
+        index.put(again);
+        grid.activate(again);
+        assertEquals(0, routes.send(a, EAST, iron(4)));
+        Device c = put(new Box(9), new BlockPos("w_nether", 11, 70, 10));
+        assertEquals(4, routes.send(a, EAST, iron(4)));
+        assertEquals(List.of(8, 4), List.of(has(b), has(c)));
+    }
+
+    @Test void eightReceiversTakeTurns() {
+        Device a = put(new Box(9), 0, 0, 0);
+        Device s = put(SENDER, at(1, 0, 0));
+        List<Device> to = new ArrayList<>();
+        for (int i = 1; i <= 8; i++) {
+            link(s, put(RECEIVER, at(i * 10, 0, 0)));
+            to.add(put(new Box(9), at(i * 10 + 1, 0, 0)));
+        }
+        for (int i = 0; i < 16; i++) assertEquals(1, routes.send(a, EAST, iron(1)));
+        for (Device d : to) assertEquals(2, has(d));
+    }
+
+    @Test void aReceiverInTheSameNetworkGivesNoSecondTurn() {
+        Device a = put(new Box(9), 0, 0, 0);
+        put(PIPE, 1, 0, 0);
+        Device s = put(SENDER, at(1, 0, 1));
+        link(s, put(RECEIVER, at(1, 0, -1)));
+        Device x = put(new Box(9), 1, 1, 0);
+        Device y = put(new Box(9), 2, 0, 0);
+        for (int i = 0; i < 4; i++) assertEquals(1, routes.send(a, EAST, iron(1)));
+        assertEquals(List.of(2, 2), List.of(has(x), has(y)));
+        assertEquals(0, crossings.lastMinute(s, Carry.ITEM));
     }
 }

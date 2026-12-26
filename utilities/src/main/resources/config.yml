@@ -8,7 +8,7 @@ limits:
   # Los cables llevan sus propios límites y no gastan los de arriba.
   cables-per-player: 2000
   cables-per-chunk: 256
-  # Extractores, insertadores y nodos de transferencia; las tuberías cuentan como cables.
+  # Extractores, insertadores, nodos, enlaces y puentes; las tuberías cuentan como cables.
   transport-per-player: 300
   transport-per-chunk: 64
 # Mundos donde no se pueden colocar.
@@ -35,3 +35,11 @@ blocks:
 effects:
   # Un destello donde un extractor o un insertador mueve algo; se apaga solo si el servidor va justo.
   pipes: true
+
+# Enlaces de RPGRoll-Utilities-Transport. Se aplica con /rpgu reload.
+links:
+  # Bloques que alcanza un transmisor inalámbrico, en el mismo mundo; -1 = sin límite.
+  wireless-range: 512
+  # Mundos entre los que pasa un conector dimensional. auto = el principal, su Nether y su End.
+  # Con otros, una lista: [world, world_nether, minas]. Ojo con los que lleven inventario aparte.
+  dimensional-worlds: auto

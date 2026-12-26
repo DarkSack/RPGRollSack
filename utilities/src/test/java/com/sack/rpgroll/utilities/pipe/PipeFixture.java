@@ -54,7 +54,14 @@ final class PipeFixture {
     private PipeFixture() {}
 
     static Crossings crossings(com.sack.rpgroll.utilities.world.WorldAccess world, java.util.function.LongSupplier now) {
-        return new Crossings(world, now, () -> ITEMS, STACKS);
+        return crossings(world, now, new com.sack.rpgroll.utilities.device.ChunkIndex());
+    }
+
+    /** Con sus enlaces: 512 bloques y los mundos «w» y «w_nether». */
+    static Crossings crossings(com.sack.rpgroll.utilities.world.WorldAccess world, java.util.function.LongSupplier now,
+                               com.sack.rpgroll.utilities.device.ChunkIndex index) {
+        return new Crossings(world, now, () -> ITEMS, STACKS, new Links(index, () -> new Links.Rules(512, java.util.Set.of("w", "w_nether")),
+                (a, b) -> a.owner.equals(b.owner)), index::all, d -> false);
     }
 
     static LinkType link(String id, int tier, String role, String reach) {

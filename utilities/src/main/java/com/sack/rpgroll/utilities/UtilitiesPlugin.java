@@ -77,6 +77,7 @@ import com.sack.rpgroll.utilities.pipe.PipeRoutes;
 import com.sack.rpgroll.utilities.pipe.PipeStats;
 import com.sack.rpgroll.utilities.pipe.PipeType;
 import com.sack.rpgroll.utilities.pipe.LinkType;
+import com.sack.rpgroll.utilities.pipe.Links;
 import com.sack.rpgroll.utilities.pipe.Pipes;
 import com.sack.rpgroll.utilities.pipe.SignalType;
 import com.sack.rpgroll.utilities.pipe.SwitchType;
@@ -238,6 +239,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         return out;
     }
     private Ghost ghost;
+    private Links.Rules linkRules;
     private ItemEnergyRepository itemEnergy;
     private CompressionRecipes compression;
     /** Los fluidos de la última lectura buena de fluids.yml; las máquinas y las recetas lo leen cada vez. */
@@ -414,8 +416,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                     fx.moved(end, out);
                 });
         Valves valves = new Valves(front, front::now);
-        Crossings crossings = new Crossings(front, front::now, () -> recipeItems, Stacks.BUKKIT);
-        energy.crossings(d -> List.of(), d -> crossings.lets(d, Carry.ENERGY), (from, to, n) -> {
+        linkRules = linkRules();
+        Links links = new Links(index, () -> linkRules, mutual);
+        Crossings crossings = new Crossings(front, front::now, () -> recipeItems, Stacks.BUKKIT, links, grids.get(Carry.ITEM)::crossings, energy::loops);
+        energy.crossings(links::receivers, d -> crossings.lets(d, Carry.ENERGY), (from, to, n) -> {
             crossings.passed(from, to, Carry.ENERGY, n);
             if (to != null) devices.moved(from, to);
         });
@@ -460,8 +464,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "extractor", "inserter", "transfer_node" -> new EndType(d, look, ends::tick,
                     s -> Upgrades.FILTER.equals(recipeItems.keyOf(s)));
             case "valve" -> new ValveType(d, look, valves);
-            case "link" -> new LinkType(d, energyConfig, look, x -> crossings.why(x) == Crossings.Why.WORKING);
-            case "bridge" -> new BridgeType(d, energyConfig, look, x -> crossings.why(x) == Crossings.Why.WORKING);
+            case "link" -> new LinkType(d, energyConfig, look, crossings::works);
+            case "bridge" -> new BridgeType(d, energyConfig, look, crossings::works);
             case "signal" -> new SignalType(d, look, x -> false);
             case "switch" -> new SwitchType(d, look, front, x -> {
                 grids.get(Carry.ITEM).deactivate(x);
@@ -707,18 +711,63 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
 
     private static final String FX_NOTE = "Un destello donde un extractor o un insertador mueve algo; se apaga solo si el servidor va justo.";
 
-    /** Pone en un config.yml de antes de la 1.1.0 los destellos y los límites de extractores, insertadores y nodos; si ya estaba todo, falso. */
+    /** Pone en un config.yml de antes de la 1.1.0 los destellos, los límites de Transport y los enlaces; si ya estaba todo, falso. */
     static boolean addTransportLimits(org.bukkit.configuration.file.FileConfiguration c) {
-        boolean fx = !c.contains("effects.pipes", true);
-        if (fx) {
+        boolean added = false;
+        if (!c.contains("effects.pipes", true)) {
             c.set("effects.pipes", true);
             c.setComments("effects.pipes", java.util.List.of(FX_NOTE));
+            added = true;
         }
-        if (c.contains("limits.transport-per-player", true) || c.contains("limits.transport-per-chunk", true)) return fx;
-        c.set("limits.transport-per-player", TRANSPORT_PLAYER);
-        c.set("limits.transport-per-chunk", TRANSPORT_CHUNK);
-        c.setComments("limits.transport-per-player", java.util.List.of("Extractores, insertadores y nodos de transferencia; las tuberías cuentan como cables."));
-        return true;
+        if (!c.contains("limits.transport-per-player", true) && !c.contains("limits.transport-per-chunk", true)) {
+            c.set("limits.transport-per-player", TRANSPORT_PLAYER);
+            c.set("limits.transport-per-chunk", TRANSPORT_CHUNK);
+            c.setComments("limits.transport-per-player", java.util.List.of("Extractores, insertadores, nodos, enlaces y puentes; las tuberías cuentan como cables."));
+            added = true;
+        }
+        if (!c.contains("links.wireless-range", true)) {
+            c.set("links.wireless-range", WIRELESS_RANGE);
+            c.setComments("links.wireless-range", java.util.List.of("Bloques que alcanza un transmisor inalámbrico, en el mismo mundo; -1 = sin límite."));
+            added = true;
+        }
+        if (!c.contains("links.dimensional-worlds", true)) {
+            c.set("links.dimensional-worlds", "auto");
+            c.setComments("links.dimensional-worlds", java.util.List.of("Mundos entre los que pasa un conector dimensional. auto = el principal, su Nether y su End.",
+                    "Con otros, una lista: [world, world_nether, minas]. Ojo con los que lleven inventario aparte."));
+            added = true;
+        }
+        return added;
+    }
+
+    private static final long WIRELESS_RANGE = 512;
+
+    private Links.Rules linkRules() {
+        return linkRules(getConfig(), key -> {
+            org.bukkit.World w = Bukkit.getWorld(org.bukkit.NamespacedKey.minecraft(key));
+            return w == null ? null : w.getName();
+        }, getLogger()::warning);
+    }
+
+    /** @param world el nombre del mundo con esa clave de Minecraft, o null si no está */
+    static Links.Rules linkRules(org.bukkit.configuration.ConfigurationSection c, java.util.function.Function<String, String> world,
+                                 java.util.function.Consumer<String> warn) {
+        Object range = c.get("links.wireless-range", WIRELESS_RANGE);
+        if (!(range instanceof Integer || range instanceof Long) || ((Number) range).longValue() < -1) {
+            warn.accept("config.yml: 'links.wireless-range: " + range + "' no es válido; se usa " + WIRELESS_RANGE + ".");
+            range = WIRELESS_RANGE;
+        }
+        java.util.Set<String> worlds = new HashSet<>();
+        Object raw = c.get("links.dimensional-worlds", "auto");
+        if (raw instanceof List<?> list) {
+            list.forEach(w -> worlds.add(String.valueOf(w)));
+        } else {
+            if (!"auto".equals(raw)) warn.accept("config.yml: 'links.dimensional-worlds: " + raw + "' no es válido (auto o una lista); se usa auto.");
+            for (String key : List.of("overworld", "the_nether", "the_end")) {
+                String name = world.apply(key);
+                if (name != null) worlds.add(name);
+            }
+        }
+        return new Links.Rules(((Number) range).longValue(), java.util.Set.copyOf(worlds));
     }
 
     private ExplosionPolicy explosionPolicy() {
@@ -760,6 +809,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 thresholds(perf));
         guard.policy(explosionPolicy());
         deviceListener.rules(placementRules());
+        linkRules = linkRules();
         EnergyConfig energyConfig = energyConfig();
         energy.reconfigure(energyConfig);
         scheduler.addSystemTask("energy", energyConfig.intervalTicks(), energy::cycle); // mismo nombre: la reemplaza

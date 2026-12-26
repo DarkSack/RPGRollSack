@@ -43,7 +43,7 @@ public final class PipeRoutes {
      */
     public PipeRoutes(DeviceGrid grid, BiPredicate<Device, Device> mutual, BiConsumer<Device, Device> moved,
                       Function<Device, Target> ends, Stacks stacks, Crossings crossings) {
-        this.nets = new Hangers(Carry.ITEM, grid);
+        this.nets = new Hangers(Carry.ITEM, grid, crossings.links());
         this.mutual = mutual;
         this.moved = moved;
         this.ends = ends;
@@ -76,7 +76,7 @@ public final class PipeRoutes {
         }
         for (Hangers.Start start : through) {
             if (left == 0) break;
-            List<Hangers.Leg> legs = nets.reach(start, v -> true, step -> crossings.lets(step.by(), s)); // las válvulas no son de objetos
+            List<Hangers.Leg> legs = nets.reach(start, v -> true, step -> crossings.lets(step.by(), step.to(), s)); // las válvulas no son de objetos
             left -= share(from, turns.computeIfAbsent(start.network().id(), k -> new Device[Priority.values().length]), legs,
                     stacks.withAmount(s, left), balanced, chest);
         }
