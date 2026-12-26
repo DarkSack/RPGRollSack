@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.gui;
 
+import com.sack.rpgroll.utilities.fluid.TankType;
 import com.sack.rpgroll.utilities.block.TestBlocks;
 import com.sack.rpgroll.utilities.block.BlockLook;
 import com.sack.rpgroll.gui.listener.GUIListener;
@@ -27,6 +28,7 @@ import static org.mockito.Mockito.*;
 
 /** El menú de los bloques con un solo depósito, y el icono del depósito en el del generador de lava. */
 class FluidDeviceMenuTest extends MachineMenuFixture {
+    private static final int FIXED = 4;
     private static final int BUCKET_IN = 11;
     private static final int TANK = 13;
     private static final int BUCKET_OUT = 15;
@@ -59,6 +61,49 @@ class FluidDeviceMenuTest extends MachineMenuFixture {
         assertEquals("menu.device.info", names.get(top[22]));
         assertEquals("menu.machine.faces", names.get(top[24]));
         assertEquals(Material.LEVER, buttons.get(top[26]));
+    }
+
+    /** Un tanque de verdad: el único que se puede fijar. */
+    private void putTank() {
+        put(new TankType(TestBlocks.def("tank", "{type: tank, tier: 1, capacity: 8000}"), () -> new BlockLook("a:off", "a:on", "tank_generic"),
+                () -> fluids, () -> items, d -> { }));
+    }
+
+    @Test void onlyATankShowsWhatItIsFixedTo() {
+        put(tankType());
+        menu();
+        assertNotEquals("menu.fluid.fixed fluid menu.fluid.any", names.get(top[FIXED]));
+        putTank();
+        menu();
+        assertEquals("menu.fluid.fixed fluid menu.fluid.any", names.get(top[FIXED]));
+    }
+
+    @Test void clicksGoThroughTheLiquids() {
+        putTank();
+        List<String> order = new java.util.ArrayList<>(fluids.fluids().keySet());
+        FluidDeviceMenu menu = menu();
+        device.dirty = false;
+        for (String f : order) {
+            click(menu, FIXED, ClickType.LEFT, stacks.air());
+            assertEquals(f, device.data(TankType.FIXED));
+        }
+        assertTrue(device.dirty);
+        click(menu, FIXED, ClickType.LEFT, stacks.air());
+        assertNull(device.data(TankType.FIXED));
+        click(menu, FIXED, ClickType.RIGHT, stacks.air());
+        assertEquals(order.get(order.size() - 1), device.data(TankType.FIXED));
+        allowed = false;
+        click(menu, FIXED, ClickType.LEFT, stacks.air());
+        assertEquals(order.get(order.size() - 1), device.data(TankType.FIXED));
+    }
+
+    @Test void theFirstClickFixesWhatIsInside() {
+        for (String f : fluids.fluids().keySet()) {
+            putTank();
+            device.fluids.fill(f, 10, false);
+            click(menu(), FIXED, ClickType.LEFT, stacks.air());
+            assertEquals(f, device.data(TankType.FIXED));
+        }
     }
 
     @Test void simpleClicksWorkInThePlayersInventory() {

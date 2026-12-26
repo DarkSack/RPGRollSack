@@ -143,6 +143,9 @@ menu:
     unknown: "?"
     hint: "&7Clique com um balde no cursor para encher ou esvaziar."
     xp_hint: "&7Clique esquerdo: colocar um nível. Direito: tirar um. Com Shift, tudo."
+    fixed: "&bLíquido: &f{fluid}"
+    any: "qualquer um"
+    fixed_hint: "&7Clique: aceitar só esse. Direito: o anterior."
   pattern:
     title: "Receita do fabricador"
     nothing: "&7Nenhuma receita"

@@ -66,6 +66,12 @@ public record FluidIcons(LangManager lang, Supplier<FluidsConfig> fluids, Suppli
         return paint(icon, id);
     }
 
+    /** El líquido al que está fijado un tanque; null = cualquiera. */
+    ItemStack fixed(String id) {
+        return paint(new ItemBuilder(Material.PAPER).setName(lang.component("menu.fluid.fixed", "fluid", id == null ? lang.raw("menu.fluid.any") : name(id)))
+                .setLore(List.of(lang.component("menu.fluid.fixed_hint"))).build(), id);
+    }
+
     /** El ítem que enseña el recetario, con solo el nombre: siempre igual, así se sigue de una receta a otra. */
     public ItemStack item(String id) {
         return paint(new ItemBuilder(Material.PAPER).setName(lang.component("recipe_viewer.fluid", "fluid", name(id))).build(), id);

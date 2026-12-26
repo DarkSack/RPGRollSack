@@ -6,6 +6,7 @@ import com.sack.rpgroll.utilities.energy.EnergyGraph;
 import com.sack.rpgroll.utilities.fluid.Experience;
 import com.sack.rpgroll.utilities.machine.Faces;
 import com.sack.rpgroll.utilities.machine.ItemPusher;
+import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
 
 import java.util.HashMap;
@@ -86,6 +87,7 @@ public final class FluidRoutes {
                 int i = (last + k) % size;
                 Hangers.Hanging h = net.all().get(i);
                 if (stores(h.device()) != (group == 1) || !open(from, h)) continue;
+                if (h.device().type instanceof WorkMachine m && !m.pipeFluid(h.device(), fluid)) continue;
                 long in = h.device().fluids.fill(fluid, left, false);
                 if (in == 0) continue;
                 left -= in;

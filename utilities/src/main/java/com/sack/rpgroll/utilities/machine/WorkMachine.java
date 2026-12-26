@@ -27,6 +27,9 @@ public interface WorkMachine extends DeviceType {
         return i -> i < MachineType.UPGRADE || i >= MachineType.UPGRADE + MachineType.UPGRADES;
     }
 
+    /** Si admite ese líquido por un conducto, además de lo que admitan sus depósitos: por él llegan todos, sin orden. */
+    default boolean pipeFluid(DeviceView d, String fluid) { return true; }
+
     /** El fondo de su menú, sin el prefijo del módulo. */
     String menu();
 

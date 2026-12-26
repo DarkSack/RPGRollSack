@@ -264,4 +264,27 @@ class FluidRoutesTest {
         push(from);
         assertEquals(250, in(to));
     }
+
+    @Test void aMachineSaysWhatItWantsFromAConduit() {
+        Device from = source(pump(), "water", 0);
+        row(FLUIDS, 1, 0);
+        boolean[] wants = {false};
+        Device to = put(new Picky(() -> wants[0]), 1, -1);
+        push(from);
+        assertEquals(0, in(to));
+        wants[0] = true;
+        now += 100;
+        push(from);
+        assertEquals(250, in(to));
+    }
+
+    record Picky(java.util.function.BooleanSupplier wants) implements com.sack.rpgroll.utilities.machine.WorkMachine {
+        @Override public String id() { return "picky"; }
+        @Override public int tier() { return 1; }
+        @Override public int inputSlots() { return 1; }
+        @Override public int outputSlots() { return 1; }
+        @Override public String menu() { return "m"; }
+        @Override public List<TankSpec> tanks() { return List.of(new TankSpec(FluidRole.INPUT, 1_000)); }
+        @Override public boolean pipeFluid(com.sack.rpgroll.utilities.api.DeviceView d, String fluid) { return wants.getAsBoolean(); }
+    }
 }

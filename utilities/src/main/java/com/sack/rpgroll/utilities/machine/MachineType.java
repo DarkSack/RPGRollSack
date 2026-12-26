@@ -195,13 +195,10 @@ public final class MachineType implements WorkMachine {
         IntPredicate usual = WorkMachine.super.pipeSlots(d, item);
         String key = items.get().keyOf(item);
         if (key == null || !recipes.get().ingredients(id()).contains(key)) return usual; // un cubo
-        UtilRecipe pick = picked(d);
-        boolean picked = pick != null && (strict || !pick.free());
-        List<UtilRecipe> all = picked ? List.of(pick) : recipes.get().of(id());
-        if (all.stream().anyMatch(r -> r.inputs().size() == 1 && uses(r, key))) return usual;
-        Set<String> waiting = new java.util.HashSet<>(picked ? Set.of() : have(d).keySet()); // con una elegida, solo importa ella
-        waiting.removeIf(k -> all.stream().anyMatch(r -> r.inputs().size() == 1 && uses(r, k))); // se irán solos
-        if (all.stream().noneMatch(r -> uses(r, key) && waiting.stream().allMatch(k -> uses(r, k)))) return i -> false;
+        List<UtilRecipe> all = candidates(d);
+        if (all.stream().anyMatch(r -> r.inputs().size() == 1 && uses(r, key) && fits(d, r, all))) return usual;
+        Set<String> waiting = waiting(d, all);
+        if (all.stream().noneMatch(r -> uses(r, key) && waiting.stream().allMatch(k -> uses(r, k)) && fits(d, r, all))) return i -> false;
         int hole = -1;
         for (int i = INPUT; i < INPUT + spec.inputSlots(); i++) {
             String there = items.get().keyOf(d.items().get(i));
@@ -213,6 +210,76 @@ public final class MachineType implements WorkMachine {
         }
         int only = hole;
         return s -> s == only;
+    }
+
+    /**
+     * Uno que alguna receta gasta solo, siempre. Los demás, si alguna los usa junto con lo que hay dentro. Vacía, solo si no
+     * cabe duda de cuál hará falta: si no, el primero que llega ocuparía el depósito y lo de las otras recetas no entraría nunca.
+     */
+    @Override public boolean pipeFluid(DeviceView d, String fluid) {
+        if (fluids(d).inInputs(fluid) > 0) return true;
+        List<UtilRecipe> all = candidates(d);
+        if (alone(all, fluid)) return true;
+        Set<String> inside = have(d).keySet();
+        Set<String> waiting = waiting(d, all);
+        boolean sure = !inside.isEmpty() || elected(d) || inputTanks() >= recipes.get().fluids(id()).size()
+                || all.stream().map(MachineType::liquids).allMatch(l -> l.isEmpty() || l.contains(fluid));
+        return sure && all.stream().anyMatch(r -> liquids(r).contains(fluid) && waiting.stream().allMatch(k -> uses(r, k)) && fits(d, r, all)
+                && (r.free() || inside.isEmpty() || elected(d) || inside.stream().anyMatch(k -> uses(r, k))));
+    }
+
+    /** Si con una receta elegida no cuentan las demás. */
+    private boolean elected(DeviceView d) {
+        UtilRecipe pick = picked(d);
+        return pick != null && (strict || !pick.free());
+    }
+
+    /** Las recetas que puede llegar a hacer con lo que le traigan. */
+    private List<UtilRecipe> candidates(DeviceView d) {
+        if (elected(d)) return List.of(picked(d));
+        List<UtilRecipe> free = choices(d);
+        if (free.isEmpty()) return recipes.get().of(id());
+        List<UtilRecipe> out = new ArrayList<>(recipes.get().of(id()));
+        out.addAll(free);
+        return out;
+    }
+
+    /** Lo de dentro que espera a otro ingrediente; con una receta elegida, solo importa ella. */
+    private Set<String> waiting(DeviceView d, List<UtilRecipe> all) {
+        Set<String> out = new java.util.HashSet<>(elected(d) ? Set.of() : have(d).keySet());
+        out.removeIf(k -> all.stream().anyMatch(r -> r.inputs().size() == 1 && uses(r, k))); // se irán solos
+        return out;
+    }
+
+    /** Si los líquidos que le faltan a esa receta tienen depósito: uno vacío o con algo que se gasta solo. */
+    private boolean fits(DeviceView d, UtilRecipe r, List<UtilRecipe> all) {
+        Set<String> need = liquids(r);
+        if (need.isEmpty()) return true;
+        FluidTanks tanks = fluids(d);
+        int room = 0;
+        for (int i = 0; i < tanks.size(); i++) {
+            if (tanks.role(i) != FluidRole.INPUT || tanks.capacity(i) == 0) continue;
+            String there = tanks.fluid(i);
+            if (there != null && need.remove(there)) continue;
+            if (there == null || alone(all, there)) room++;
+        }
+        return need.size() <= room;
+    }
+
+    private int inputTanks() {
+        return (int) spec.tanks().stream().filter(t -> t.role() == FluidRole.INPUT && t.capacity() > 0).count();
+    }
+
+    /** Si alguna receta gasta ese líquido sin necesitar nada más. */
+    private static boolean alone(List<UtilRecipe> all, String fluid) {
+        return all.stream().anyMatch(r -> r.free() && r.catalyst().isEmpty() && r.fluidInputs().keySet().equals(Set.of(fluid)));
+    }
+
+    /** Los que tiene que haber dentro, se gasten o no. */
+    private static Set<String> liquids(UtilRecipe r) {
+        Set<String> out = new java.util.HashSet<>(r.fluidInputs().keySet());
+        out.addAll(r.catalyst().keySet());
+        return out;
     }
 
     private static boolean uses(UtilRecipe r, String key) {

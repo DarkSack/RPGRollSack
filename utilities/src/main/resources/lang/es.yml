@@ -143,6 +143,9 @@ menu:
     unknown: "?"
     hint: "&7Clic con un cubo en el cursor para llenar o vaciar."
     xp_hint: "&7Clic izquierdo: meter un nivel. Derecho: sacar uno. Con Mayús, todo."
+    fixed: "&bLíquido: &f{fluid}"
+    any: "cualquiera"
+    fixed_hint: "&7Clic: admitir solo ese. Derecho: el anterior."
   pattern:
     title: "Receta del fabricador"
     nothing: "&7Ninguna receta"

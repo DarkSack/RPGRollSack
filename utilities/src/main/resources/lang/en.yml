@@ -143,6 +143,9 @@ menu:
     unknown: "?"
     hint: "&7Click with a bucket on the cursor to fill or empty it."
     xp_hint: "&7Left click: put in one level. Right click: take one out. With Shift, all of it."
+    fixed: "&bLiquid: &f{fluid}"
+    any: "any"
+    fixed_hint: "&7Click: take only that one. Right-click: the previous one."
   pattern:
     title: "Crafter recipe"
     nothing: "&7No recipe"
