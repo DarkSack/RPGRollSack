@@ -16,8 +16,6 @@ const files = execFileSync("git", ["-C", repo, "ls-files", "*.yml"], { encoding:
   .map((f) => ({ file: f, text: fs.readFileSync(f, "utf8") })).filter((f) => detect(store, f.file, f.text));
 
 const assets = new AssetStore();
-// Fallos de verdad del contenido, pendientes de corregir allí.
-const KNOWN = [/siervo_sepulcro\.yml:\d+ .*ON_ATTACK/];
 
 before(() => {
   for (const f of execFileSync("git", ["-C", repo, "ls-files"], { encoding: "utf8", maxBuffer: 1 << 27 }).split("\n")) if (AssetStore.interesting("/" + f)) assets.add(`${repo}/${f}`);
@@ -31,7 +29,7 @@ test("no avisa de nada en el contenido de serie", () => {
     for (const p of diagnose(a, store, index, f.file, assets)) {
       const line = f.text.slice(0, p.range[0]).split("\n").length;
       const text = `${f.file.slice(repo.length + 1)}:${line} [${p.severity} ${p.code}] ${p.message}`;
-      if (!KNOWN.some((k) => k.test(text))) found.push(text);
+      found.push(text);
     }
   }
   if (process.env.VER) fs.writeFileSync(process.env.VER, found.join("\n"));

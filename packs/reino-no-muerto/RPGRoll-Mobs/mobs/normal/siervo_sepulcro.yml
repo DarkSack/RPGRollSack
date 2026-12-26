@@ -45,7 +45,7 @@ ai:
 skills:
   - id: zarpazo_putrido
     display-name: "Zarpazo Pútrido"
-    trigger: ON_ATTACK
+    trigger: ATTACK
     cooldown: 6s
     chance: 35
     actions:
