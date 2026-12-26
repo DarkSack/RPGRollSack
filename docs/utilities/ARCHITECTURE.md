@@ -322,6 +322,20 @@ El código está en la base (`…utilities.pipe`, `chest` y `network`); RPGRoll-
   (`storage.yml`, 20) cargado con ella ya apuntada; la de uno quitado, a los 30 días.
 - **Menús y medidor:** `EndMenu` sirve a los tres extremos, `NetMenu` enseña la red y `PipeStats` cuenta el último minuto en memoria.
 
+### Conductos (fase 5B)
+
+- **Una red por clase:** `Carry` es lo que se lleva (objetos, líquidos, experiencia, energía) y cada una tiene su `DeviceGrid`. `ConduitType` dice
+  cuáles lleva; el universal es una pieza de las cuatro, y su energía va por `EnergyService` como un cable de su nivel. Qué cuelga de cada red
+  sale de `DeviceType.usesFluid`: lo que la pieza puede usar, no lo que tiene fijado. `/rpgu reload` vuelve a colgar todo.
+- **Reparto:** `FluidRoutes.send`, una por clase, lleva cada empuje de `FluidPusher` a las máquinas por turnos y luego a los tanques. Un tanque que
+  también da a esa red no recibe de otro tanque: se lo pasarían sin parar. Lo que no encuentra destino espera 20 y luego 40 ticks por cara.
+  `Hangers` recuerda lo que cuelga de cada red hasta que cambia.
+- **Válvula:** `DeviceGrid` la trata como pieza aparte: une con sus vecinas sin fundirlas, así que es una red de una pieza. El envío salta de red en red
+  por las abiertas y con cupo (`Valves`), una vez por cada una. El cupo va por segundos del reloj y suma los dos sentidos; vive en memoria.
+- **Sin atascos:** `WorkMachine.pipeFluid` y `pipeSlots` solo dejan entrar por la red lo que combina con lo que la máquina ya tiene. A mano entra
+  lo de siempre.
+- **Nada en tránsito:** los mB salen de un depósito y entran en otro en el mismo tick, y los dos se guardan en la misma transacción.
+
 ## 7. Configuración en disco
 
 ```

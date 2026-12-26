@@ -26,7 +26,7 @@ Desde la raíz del repo y siempre después de fase2/construir.py, que borra todo
 
     python -I utilities/art/fase3/fondos.py [ruta a sackito-network/infra/maquinas] [carpeta de las vistas previas]
 
-Las vistas previas son menus.png de fase4, el de fase4b2 (con los de fluidos), el de fase4c2, el de fase4d1, el de fase4d2, el de fase4e y el de fase5a.
+Las vistas previas son menus.png de fase4, el de fase4b2 (con los de fluidos), el de fase4c2, el de fase4d1, el de fase4d2, el de fase4e, el de fase5a y el de fase5b.
 """
 import json
 import sys
@@ -117,7 +117,14 @@ CARD = (150, 96, 214)
 PIPES = (147, 161, 173)
 # Un solo depósito (FluidDeviceMenu): cubo, depósito y cubo; estado, dueño, info, caras y acceso.
 FLUID_DEVICE = ('forja', 3, [11, 13, 15], {}, [18, 20, 22, 24, 26])
-FLUID_DEVICES = {'tank_generic': (96, 168, 204), 'pump_generic': (64, 130, 204), 'fluid_device': (226, 150, 40)}
+FLUID_DEVICES = {'pump_generic': (64, 130, 204), 'fluid_device': (226, 150, 40)}
+
+# El tanque, además, elige arriba (4) a qué líquido está fijado.
+TANK_COLOR = (96, 168, 204)
+TANK = ('forja', 3, [11, 13, 15], {}, [4, 18, 20, 22, 24, 26])
+# La válvula (ValveMenu): redstone, abrir o cerrar, qué líquido y cuánto; estado, dueño, info y acceso.
+VALVE = ('forja', 3, [], {}, [10, 13, 15, 16, 18, 20, 22, 26])
+VALVE_COLOR = (200, 152, 60)
 
 
 def fluid_machine(inputs, outputs, tanks, buckets=True, marks=False):
@@ -197,6 +204,36 @@ def one_tank(m, color, im):
     bucket(m, d, 15, False)
 
 
+def hole(m, d, slot, color):
+    """Un hueco sobre algo ya dibujado."""
+    x, y = m.slot_xy(slot)
+    d.rectangle([x + 1, y + 1, x + 16, y + 16], fill=m.SLOT_IN)
+    tank(m, d, slot, color)
+
+
+def fixed_tank(m, color, im):
+    from PIL import ImageDraw
+    one_tank(m, color, im)
+    hole(m, ImageDraw.Draw(im), 4, color)
+
+
+def valve(m, color, im):
+    """Un tubo que entra azul por un lado y sale por el otro, cortado por la llave del centro."""
+    d = band(m, color, im)
+    (x0, y), (x1, _) = m.center(9), m.center(17)
+    pipe = (47, 106, 168)
+    d.rectangle([x0 - 8, y - 5, x1 + 8, y + 4], fill=pipe, outline=m.OUT)
+    d.line([(x0 - 7, y - 4), (x1 + 7, y - 4)], fill=m.mix(pipe, (255, 255, 255), 0.45))
+    for slot in (9, 12, 14, 17):
+        x, _ = m.center(slot)
+        d.rectangle([x - 2, y - 7, x + 1, y + 6], fill=(128, 132, 140), outline=m.OUT)
+    x, _ = m.center(13)
+    d.rectangle([x - 13, y - 11, x + 12, y + 10], fill=color, outline=m.OUT)
+    d.line([(x - 12, y - 10), (x + 11, y - 10)], fill=m.mix(color, (255, 255, 255), 0.45))
+    for slot in (10, 13, 15, 16):
+        hole(m, d, slot, color)
+
+
 def machine(m, color, im):
     """Encima del fondo: la banda de color, el filo del título y la flecha de las entradas a las salidas."""
     arrow(m, band(m, color, im), 13, color)
@@ -272,6 +309,7 @@ def main(maquinas, preview_dir):
             for k, (color, i, o, tanks) in LATE_MACHINES.items()}
     fluids['machine_generic_fluid'] = (fluid_machine(3, 6, TANKS), OUT, partial(wet, m, GENERIC, TANKS))
     fluids.update({k: (FLUID_DEVICE, OUT, partial(one_tank, m, color)) for k, color in FLUID_DEVICES.items()})
+    fluids['tank_generic'] = (TANK, OUT, partial(fixed_tank, m, TANK_COLOR))
     menus.update(fluids)
     menus.update(late)
     inside = {f'machine_{k}': (fluid_machine(i, o, tanks, k not in XP_MACHINES, marks), OUT_MACHINES,
@@ -298,6 +336,8 @@ def main(maquinas, preview_dir):
              for k, (color, own) in ENDS.items()}
     pipes['pipe_network'] = (('forja', 6, rng(0, 44), {}, [45, 49, 53]), OUT_TRANSPORT, partial(network, m))
     menus.update(pipes)
+    conduits = {'valve': (VALVE, OUT_TRANSPORT, partial(valve, m, VALVE_COLOR)), 'tank_generic': menus['tank_generic']}
+    menus.update(conduits)
     mj.MENUS_JUGADOR.update({k: v[0] for k, v in menus.items()})
     images = []
     for menu_id, ((_, rows, *_rest), out, finish) in menus.items():
@@ -321,9 +361,9 @@ def main(maquinas, preview_dir):
                {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/menus/invisible'}})
     write_json(OUT / 'items' / 'menus' / 'invisible.json',
                {'model': {'type': 'minecraft:model', 'model': f'{NS}:menus/invisible'}})
-    for phase, own in (('fase4', menus.keys() - fluids.keys() - late.keys() - inside.keys() - world.keys() - big.keys() - pipes.keys()), ('fase4b2', fluids.keys()),
+    for phase, own in (('fase4', menus.keys() - fluids.keys() - late.keys() - inside.keys() - world.keys() - big.keys() - pipes.keys() - {'valve'}), ('fase4b2', fluids.keys()),
                        ('fase4c2', late.keys()), ('fase4d1', inside.keys()), ('fase4d2', world.keys()), ('fase4e', big.keys()),
-                       ('fase5a', pipes.keys())):
+                       ('fase5a', pipes.keys()), ('fase5b', conduits.keys())):
         preview([x for x in images if x[0] in own], Path(preview_dir) / phase / 'menus.png')
     print(f'fondos: {len(images)} menús e invisible en {OUT}, {OUT_MACHINES} y {OUT_TRANSPORT}')
 

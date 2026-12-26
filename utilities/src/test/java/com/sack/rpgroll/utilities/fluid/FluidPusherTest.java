@@ -34,7 +34,7 @@ class FluidPusherTest {
     private final List<List<Device>> moved = new ArrayList<>();
     private boolean mutual = true;
     private final ItemPusher pusher = new ItemPusher(index, (a, b) -> mutual, (a, b) -> moved.add(List.of(a, b)),
-            new FluidPusher(() -> BucketsTest.FLUIDS, tier -> EnergyConfig.DEFAULTS.tier(tier).fluidTransfer())::move);
+            new FluidPusher(() -> BucketsTest.FLUIDS, tier -> EnergyConfig.DEFAULTS.tier(tier).fluidTransfer(), List.of()));
 
     private Device device(int x, int tier, int slots, TankSpec... tanks) {
         DeviceType t = new DeviceType() {

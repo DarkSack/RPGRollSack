@@ -19,22 +19,26 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.Collection;
 import java.util.function.BiConsumer;
 
-/** El medidor de flujo: un ítem de mano que, con clic derecho en una tubería o en algo conectado a ella, enseña su red. */
+/** El medidor de flujo: un ítem de mano que, con clic derecho en una tubería, un conducto o algo conectado a ellos, enseña su red. */
 public final class FlowMeter implements Listener {
     public static final String ID = "flow_meter";
     public static final String PERM = "rpgutilities.transport.use";
 
     private final LangManager lang;
-    private final DeviceGrid pipes;
+    private final Collection<DeviceGrid> grids;
     private final ChunkIndex index;
     private final BiConsumer<Player, Device> menu;
 
-    /** @param menu abre la red de esa pieza */
-    public FlowMeter(LangManager lang, DeviceGrid pipes, ChunkIndex index, BiConsumer<Player, Device> menu) {
+    /**
+     * @param grids las redes de todo lo que llevan
+     * @param menu  abre las de esa pieza
+     */
+    public FlowMeter(LangManager lang, Collection<DeviceGrid> grids, ChunkIndex index, BiConsumer<Player, Device> menu) {
         this.lang = lang;
-        this.pipes = pipes;
+        this.grids = grids;
         this.index = index;
         this.menu = menu;
     }
@@ -62,7 +66,7 @@ public final class FlowMeter implements Listener {
         Device d = index.whole(pos).orElse(null);
         if (d == null) return;
         boolean closed = d.type instanceof SwitchType && !SwitchType.open(d);
-        if (!closed && pipes.graph().networksOf(pos).isEmpty()) return;
+        if (!closed && grids.stream().allMatch(g -> g.graph().networksOf(pos).isEmpty())) return;
         e.setCancelled(true);
         Player p = e.getPlayer();
         if (!p.hasPermission(PERM)) lang.send(p, "pipe.no_permission");

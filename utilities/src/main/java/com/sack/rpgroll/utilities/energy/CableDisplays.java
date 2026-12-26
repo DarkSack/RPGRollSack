@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.energy;
 
+import com.sack.rpgroll.utilities.fluid.FluidsConfig;
 import com.sack.rpgroll.utilities.api.EnergyRole;
 import com.sack.rpgroll.utilities.api.EnergySpec;
 import com.sack.rpgroll.utilities.device.BlockPos;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Executor;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -32,6 +34,7 @@ public final class CableDisplays {
     private final DeviceDisplays displays;
     private final Executor main;
     private final Logger log;
+    private final Supplier<FluidsConfig> fluids;
     private final Set<BlockPos> pending = new LinkedHashSet<>();
     /** Lo último dibujado en cada posición; por objeto: un cable recolocado o recargado trae otro display. */
     private final Map<BlockPos, Drawn> drawn = new HashMap<>();
@@ -41,6 +44,12 @@ public final class CableDisplays {
 
     /** {@code main}: la cola del hilo principal (MainQueue), que corre una vez por tick. */
     public CableDisplays(ChunkIndex index, DeviceDisplays displays, Executor main, Logger log) {
+        this(index, displays, main, log, () -> FluidsConfig.NONE);
+    }
+
+    /** @param fluids los de fluids.yml: de ellos depende a qué llega un conducto */
+    public CableDisplays(ChunkIndex index, DeviceDisplays displays, Executor main, Logger log, Supplier<FluidsConfig> fluids) {
+        this.fluids = fluids;
         this.index = index;
         this.displays = displays;
         this.main = main;
@@ -73,9 +82,8 @@ public final class CableDisplays {
             drawn.remove(p);
             return;
         }
-        boolean pipe = Pipes.pipe(d);
         List<Boolean> flags = new ArrayList<>(6);
-        for (BlockPos q : p.neighbours()) flags.add(connects(q, pipe, flags.size()));
+        for (BlockPos q : p.neighbours()) flags.add(connects(d, q, flags.size()));
         Drawn last = drawn.get(p);
         if (last != null && last.cable() == d && last.flags().equals(flags)) return;
         if (displays.flags(d, flags)) { // sin display (aún sin cargar) no se apunta: el próximo refresco lo reintenta
@@ -84,8 +92,9 @@ public final class CableDisplays {
     }
 
     /** Uno ocupado se está rompiendo: ya salió de la red aunque siga en el índice hasta que termine. De uno de varios bloques, cualquier pieza. */
-    private boolean connects(BlockPos q, boolean pipe, int face) {
-        return index.whole(q).filter(d -> !d.busy && d.usable() && (pipe ? Pipes.arm(d, face) : role(d) != null)).isPresent();
+    private boolean connects(Device from, BlockPos q, int face) {
+        return index.whole(q).filter(d -> !d.busy && d.usable()
+                && (Pipes.pipe(from) ? Pipes.arm(from, d, face, fluids) : role(d) != null)).isPresent();
     }
 
     private static EnergyRole role(Device d) {

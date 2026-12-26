@@ -1,5 +1,8 @@
 package com.sack.rpgroll.utilities.pipe;
 
+import java.util.function.Supplier;
+import com.sack.rpgroll.utilities.fluid.FluidsConfig;
+import com.sack.rpgroll.utilities.fluid.Experience;
 import com.sack.rpgroll.utilities.api.EnergyRole;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
@@ -20,16 +23,41 @@ public final class Pipes {
 
     private Pipes() {}
 
-    /** Las tuberías unen; de ellas cuelga todo lo que tiene inventario. */
+    /** En la red de objetos. */
     public static Optional<DeviceGrid.Part> part(Device d) {
-        if (d.type instanceof SwitchType && !SwitchType.open(d)) return Optional.empty();
-        if (pipe(d)) return Optional.of(PIPE);
-        return d.type.inventorySize() > 0 ? Optional.of(DEVICE) : Optional.empty();
+        return part(d, Carry.ITEM, () -> FluidsConfig.NONE);
     }
 
-    /** Tubería o interruptor. */
+    /** Lo que es en esa red: los que la llevan unen, y de ellos cuelga lo que puede usarla. */
+    public static Optional<DeviceGrid.Part> part(Device d, Carry c, Supplier<FluidsConfig> fluids) {
+        if (d.type instanceof SwitchType && !SwitchType.open(d)) return Optional.empty();
+        if (pipe(d, c)) return Optional.of(PIPE);
+        return uses(d, c, fluids) ? Optional.of(DEVICE) : Optional.empty();
+    }
+
+    /** Tubería, interruptor, conducto o válvula. */
     public static boolean pipe(Device d) {
-        return d.type instanceof PipeType || d.type instanceof SwitchType;
+        return d.type instanceof PipeType || d.type instanceof SwitchType || d.type instanceof ConduitType || apart(d);
+    }
+
+    /** Lo que separa dos redes: una válvula. */
+    public static boolean apart(Device d) { return d.type instanceof ValveType; }
+
+    /** Si une en esa red. */
+    public static boolean pipe(Device d, Carry c) {
+        if (d.type instanceof ConduitType t) return t.carries().contains(c);
+        return apart(d) ? c == Carry.FLUID || c == Carry.EXPERIENCE : pipe(d) && c == Carry.ITEM;
+    }
+
+    /** Lo que tiene inventario, un depósito para algo de eso o energía. */
+    private static boolean uses(Device d, Carry c, Supplier<FluidsConfig> fluids) {
+        return switch (c) {
+            case ITEM -> d.type.inventorySize() > 0;
+            case ENERGY -> d.type.energy() != null;
+            case EXPERIENCE -> d.type.usesFluid(d, Experience.FLUID);
+            case FLUID -> !d.type.tanks().isEmpty() && fluids.get().fluids().keySet().stream()
+                    .anyMatch(f -> !f.equals(Experience.FLUID) && d.type.usesFluid(d, f));
+        };
     }
 
     /** Lo que cuelga de las redes de una pieza. */
@@ -56,8 +84,10 @@ public final class Pipes {
         return d.type instanceof EndType ? Front.face(d) : -1;
     }
 
-    /** Si una tubería saca un brazo hacia lo que tiene en esa cara; hacia un interruptor, también cerrado. */
-    public static boolean arm(Device to, int face) {
-        return (pipe(to) || part(to).isPresent()) && closed(to) != Faces.opposite(face);
+    /** Si una tubería o un conducto saca un brazo hacia lo que tiene en esa cara; hacia un interruptor, también cerrado. */
+    public static boolean arm(Device from, Device to, int face, Supplier<FluidsConfig> fluids) {
+        if (closed(to) == Faces.opposite(face)) return false;
+        for (Carry c : Carry.values()) if (pipe(from, c) && (pipe(to, c) || uses(to, c, fluids))) return true;
+        return false;
     }
 }

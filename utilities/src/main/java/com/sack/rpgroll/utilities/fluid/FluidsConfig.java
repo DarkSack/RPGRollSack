@@ -63,6 +63,13 @@ public record FluidsConfig(Map<String, FluidDef> fluids, List<String> problems) 
         return id == null ? null : fluids.get(id);
     }
 
+    /** Para un botón: el que va {@code step} después de {@code now}, en círculo y con null (cualquiera) antes del primero. */
+    public String next(String now, int step) {
+        List<String> all = new ArrayList<>(fluids.keySet());
+        all.add(0, null);
+        return all.get(Math.floorMod(Math.max(0, all.indexOf(now)) + step, all.size()));
+    }
+
     /** El fluido que lleva ese cubo, o null. */
     public FluidDef byBucket(Material bucket) {
         return bucket == null ? null : fluids.values().stream().filter(f -> f.bucket() == bucket).findFirst().orElse(null);

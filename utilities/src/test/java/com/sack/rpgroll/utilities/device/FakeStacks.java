@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.ToIntFunction;
 
+import static org.mockito.Mockito.withSettings;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -22,6 +23,9 @@ import static org.mockito.Mockito.when;
  * Lo que va antes de {@code #} es su {@code Material}: «IRON_INGOT#renamed» es hierro, pero no similar a «IRON_INGOT».
  */
 public final class FakeStacks implements Stacks {
+    /** Sin recordar las llamadas, para las pruebas con miles de vueltas: si no, se acaba la memoria. */
+    public boolean light;
+
     private final Map<ItemStack, String> kind = new IdentityHashMap<>();
     /** Máximo de una pila según su «tipo». */
     public ToIntFunction<String> max = k -> 64;
@@ -33,7 +37,7 @@ public final class FakeStacks implements Stacks {
     public ItemStack of(String k, int amount) {
         // k es null si la pila viene de otro FakeStacks
         Material type = k == null ? null : Material.getMaterial(k.split("#")[0]);
-        ItemStack s = mock(ItemStack.class);
+        ItemStack s = light ? mock(ItemStack.class, withSettings().stubOnly()) : mock(ItemStack.class);
         when(s.getAmount()).thenReturn(amount);
         when(s.getType()).thenReturn(type);
         kind.put(s, k);

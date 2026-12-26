@@ -8,6 +8,7 @@ import com.sack.rpgroll.utilities.device.ChunkIndex;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.TrustRepository;
 import com.sack.rpgroll.utilities.fluid.OneTankType;
+import com.sack.rpgroll.utilities.fluid.TankType;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -26,6 +27,7 @@ import java.util.function.Function;
  * {@link DeviceMenu}, ningún clic vanilla llega a las ranuras.
  */
 public final class FluidDeviceMenu extends InventoryGUI implements DeviceGui {
+    private static final int FIXED = 4;
     private static final int BUCKET_IN = 11;
     private static final int TANK = 13;
     private static final int BUCKET_OUT = 15;
@@ -98,6 +100,9 @@ public final class FluidDeviceMenu extends InventoryGUI implements DeviceGui {
         setItem(BUCKET_IN, device.inventory.get(OneTankType.BUCKET_IN));
         setItem(BUCKET_OUT, device.inventory.get(OneTankType.BUCKET_OUT));
         setItem(TANK, fluids.tank(device, 0));
+        if (device.type instanceof TankType t) {
+            setItem(FIXED, fluids.choice("menu.fluid.fixed", t.fixed(device)));
+        }
         setItem(STATE, DeviceMenu.stateItem(lang, device));
         setItem(INFO, DeviceMenu.infoItem(lang, device));
     }
@@ -122,14 +127,19 @@ public final class FluidDeviceMenu extends InventoryGUI implements DeviceGui {
             repaint();
             return;
         }
-        if (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT) { // isLeftClick incluye el doble clic
-            return;
-        }
-        Runnable back = () -> new FluidDeviceMenu(player, device, lang, index, trust, main, access, icon, fluids).open();
         if (raw == TANK) {
             if (fluids.click(event, player, device, 0)) {
                 repaint();
             }
+            return;
+        }
+        if (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT) { // isLeftClick incluye el doble clic
+            return;
+        }
+        Runnable back = () -> new FluidDeviceMenu(player, device, lang, index, trust, main, access, icon, fluids).open();
+        if (raw == FIXED && device.type instanceof TankType t) {
+            t.fix(device, event.getClick() == ClickType.LEFT ? 1 : -1);
+            repaint();
         } else if (raw == FACES) {
             new FacesMenu(player, device, lang, index, access, icon, back).open();
         } else if (raw == ACCESS && AccessMenu.canChange(player, device)) {

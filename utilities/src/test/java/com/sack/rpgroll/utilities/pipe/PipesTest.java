@@ -103,4 +103,57 @@ class PipesTest {
         assertEquals(1024, TestBlocks.def("e", "{type: transfer_node, tier: 1, rate: 1024}").numbers().get("rate"));
         TestBlocks.def("i", "{type: inserter, tier: 1}");
     }
+
+    /** Fila: de dónde sale el brazo. Columna: tubería, fluidos, experiencia, universal, cable, tanque, seca, encantador, batería. */
+    @Test void whoReachesForWhom() {
+        List<com.sack.rpgroll.utilities.api.DeviceType> all = List.of(PIPE, FLUIDS, XP, UNIVERSAL, TestBlocks.cable(1), TANK, new Box(18), ENCHANTER,
+                Box.battery());
+        assertEquals("X..X.XXX.", row(PIPE, all));
+        assertEquals(".X.X.X...", row(FLUIDS, all));
+        assertEquals("..XX.X.X.", row(XP, all));
+        assertEquals("XXXXXXXXX", row(UNIVERSAL, all));
+    }
+
+    private String row(com.sack.rpgroll.utilities.api.DeviceType from, List<com.sack.rpgroll.utilities.api.DeviceType> all) {
+        StringBuilder out = new StringBuilder();
+        for (var to : all) out.append(Pipes.arm(device(from, 0, 0, 0), device(to, 1, 0, 0), 2, () -> CONFIG) ? 'X' : '.');
+        return out.toString();
+    }
+
+    @Test void aConduitDrawsEachOfItsArmsAndCablesReachBack() {
+        when(displays.flags(any(), anyList())).thenReturn(true);
+        Device middle = put(UNIVERSAL, 0, 0, 0);
+        Device cable = put(TestBlocks.cable(1), 0, 0, -1);
+        put(PIPE, 0, 0, 1);
+        Device fluids = put(FLUIDS, 1, 0, 0);
+        put(TANK, -1, 0, 0);
+        put(XP, 2, 0, 0);
+        put(TANK, 1, 1, 0);
+        CableDisplays arms = new CableDisplays(index, displays, Runnable::run, Logger.getAnonymousLogger(), () -> CONFIG);
+        arms.refresh(middle.pos);
+        verify(displays).flags(middle, List.of(true, true, true, true, false, false));
+        verify(displays).flags(cable, List.of(false, true, false, false, false, false));
+        verify(displays).flags(fluids, List.of(false, false, false, true, true, false)); // la experiencia no
+    }
+
+    @Test void theFrontOfAnEndIsClosedForAUniversalToo() {
+        Device toward = device(end("extractor", null), 1, 0, 0);
+        Front.set(toward, 3);
+        assertFalse(Pipes.arm(device(UNIVERSAL, 0, 0, 0), toward, 2, () -> CONFIG));
+        Front.set(toward, 2);
+        assertTrue(Pipes.arm(device(UNIVERSAL, 0, 0, 0), toward, 2, () -> CONFIG));
+    }
+
+    @Test void eachThingHasItsOwnNetwork() {
+        Device tank = device(TANK, 2, 0, 0);
+        Device tube = device(UNIVERSAL, 1, 0, 0);
+        Device water = device(FLUIDS, 0, 0, 0);
+        for (Carry c : List.of(Carry.ITEM, Carry.FLUID, Carry.EXPERIENCE)) {
+            DeviceGrid grid = new DeviceGrid(d -> Pipes.part(d, c, () -> CONFIG), Pipes::closed);
+            List.of(tank, tube, water).forEach(grid::activate);
+            var net = grid.graph().networkOf(tube.pos).orElseThrow();
+            assertEquals(Set.of(tank.pos), net.consumers(), c.name());
+            assertEquals(c == Carry.FLUID ? 2 : 1, net.cables().size(), c.name());
+        }
+    }
 }

@@ -11,6 +11,9 @@ import java.util.function.Supplier;
 
 /** Un bloque {@code tank}: recibe por las caras de entrada y empuja por las de salida. Con líquido se ve encendido. */
 public final class TankType extends OneTankType {
+    /** El único líquido que admite, elegido en su menú; sin él, cualquiera. */
+    public static final String FIXED = "fluid";
+
     private final BlockDef def;
     private final Supplier<BlockLook> look;
     private final Consumer<DeviceView> push;
@@ -29,6 +32,27 @@ public final class TankType extends OneTankType {
     @Override public String model(DeviceState s) { return s == DeviceState.ON ? look.get().modelOn() : null; }
     @Override public String itemModel() { return look.get().model(); }
     @Override public String menu() { return look.get().menu(); }
+
+    /** A qué líquido está fijado, o null; uno que ya no está en fluids.yml no cuenta. */
+    public String fixed(DeviceView d) {
+        String f = d.data(FIXED);
+        return fluids().get(f) == null ? null : f;
+    }
+
+    /** Pasa al siguiente ({@code step} 1) o al anterior (-1), con «cualquiera» en medio; el primer clic fija lo que hay dentro. */
+    public void fix(DeviceView d, int step) {
+        String now = fixed(d);
+        String inside = d.fluids().fluid(0);
+        d.data(FIXED, now == null && step > 0 && fluids().get(inside) != null ? inside : fluids().next(now, step));
+    }
+
+    @Override public boolean acceptsFluid(DeviceView d, int tank, String fluid) {
+        String fixed = fixed(d);
+        return super.acceptsFluid(d, tank, fluid) && (fixed == null || fixed.equals(fluid));
+    }
+
+    /** Fijado o no: si no, cambiarlo lo soltaría de sus conductos. */
+    @Override public boolean usesFluid(DeviceView d, String fluid) { return fluids().get(fluid) != null; }
 
     @Override public void tick(DeviceView d, long elapsed) {
         buckets(d);

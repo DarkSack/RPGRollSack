@@ -26,7 +26,7 @@ public final class FluidTanks implements FluidHandler {
     private final Map<Integer, FluidAmount> content = new HashMap<>();
     private boolean changed;
 
-    /** @param accepts si un depósito vacío admite ese fluido (el filtro del tipo) */
+    /** @param accepts si un depósito de entrada o mixto admite ese fluido, y uno de salida vacío (el filtro del tipo) */
     public FluidTanks(List<TankSpec> specs, BiPredicate<Integer, String> accepts) {
         this.specs = List.copyOf(specs);
         this.accepts = accepts;
@@ -58,6 +58,7 @@ public final class FluidTanks implements FluidHandler {
      */
     @Override public long fill(String fluid, long mB, boolean simulate) {
         int holder = holder(fluid);
+        if (holder >= 0 && !accepts.test(holder, fluid)) return 0; // un tanque fijado a otro
         return holder >= 0 ? put(holder, fluid, mB, simulate) : fillInto(fluid, mB, simulate, FluidRole.INPUT, FluidRole.BUFFER);
     }
 
@@ -70,7 +71,7 @@ public final class FluidTanks implements FluidHandler {
     public long fillTank(int tank, String fluid, long mB, boolean simulate) {
         if (tank < 0 || tank >= specs.size() || !usable(tank, FluidRole.INPUT, FluidRole.BUFFER)) return 0;
         if (fluid == null || mB <= 0) return 0;
-        if (fluid(tank) == null ? holder(fluid) >= 0 || !accepts.test(tank, fluid) : !fluid.equals(fluid(tank))) return 0;
+        if (!accepts.test(tank, fluid) || (fluid(tank) == null ? holder(fluid) >= 0 : !fluid.equals(fluid(tank)))) return 0;
         return put(tank, fluid, mB, simulate);
     }
 

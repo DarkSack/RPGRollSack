@@ -29,7 +29,8 @@ class TransportYmlTest {
     private static final Path RES = Path.of("src/main/resources");
     private static final Path BASE = Path.of("../utilities/src/main/resources");
     /** id → tipo, nivel y objetos por pasada. */
-    private static final Map<String, String> BLOCKS = Map.of("pipe_item", "pipe 1 null", "extractor", "extractor 1 16",
+    private static final Map<String, String> BLOCKS = Map.of("conduit_fluid", "conduit 2 null",
+            "conduit_xp", "conduit 2 null", "conduit_universal", "conduit 3 null", "valve", "valve 2 null", "pipe_item", "pipe 1 null", "extractor", "extractor 1 16",
             "inserter", "inserter 1 null", "transfer_node", "transfer_node 2 64", "transport_switch", "switch 1 null");
 
     private static YamlConfiguration yaml(Path p) {
@@ -78,6 +79,33 @@ class TransportYmlTest {
             assertEquals(id, r.output().key());
         }
         assertTrue(c.recipes().stream().anyMatch(r -> r.id().equals("filter_advanced") && r.tier() == 2));
+    }
+
+    @Test void whatEachConduitCarries() {
+        assertEquals(List.of("fluid"), def("conduit_fluid").yaml().getList("carries"));
+        assertEquals(List.of("experience"), def("conduit_xp").yaml().getList("carries"));
+        assertEquals(List.of("item", "fluid", "experience", "energy"), def("conduit_universal").yaml().getList("carries"));
+    }
+
+    /** Cuatro universales piden todo lo de cuatro tuberías, cuatro de cada conducto y cuatro cables T3, y algo más. */
+    @Test void theUniversalCostsMoreThanItsParts() {
+        Map<String, Double> parts = new java.util.HashMap<>();
+        for (String id : List.of("pipe_item", "conduit_fluid", "conduit_xp")) craft(yaml(RES.resolve("blocks/" + id + ".yml"))).forEach((k, n) -> parts.merge(k, n, Double::sum));
+        craft(yaml(BASE.resolve("blocks/energy_cable_t3.yml"))).forEach((k, n) -> parts.merge(k, n, Double::sum));
+        Map<String, Double> whole = craft(yaml(RES.resolve("blocks/conduit_universal.yml")));
+        parts.forEach((k, n) -> assertTrue(whole.getOrDefault(k, 0.0) >= n, k + " " + n));
+        assertNotEquals(parts, whole);
+    }
+
+    /** Lo que piden cuatro; seis cristales dan dieciséis paneles. */
+    private static Map<String, Double> craft(YamlConfiguration y) {
+        assertEquals(4, y.getInt("craft.amount"));
+        Map<String, Double> out = new java.util.HashMap<>();
+        for (String k : y.getConfigurationSection("craft.ingredients").getKeys(false)) {
+            double n = y.getInt("craft.ingredients." + k);
+            out.merge(k.equals("GLASS_PANE") ? "GLASS" : k, k.equals("GLASS_PANE") ? n * 6 / 16 : n, Double::sum);
+        }
+        return out;
     }
 
     @Test void itNeedsTheBaseThatMovesItems() {

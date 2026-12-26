@@ -242,7 +242,7 @@ En el banco, la cadena completa (primera mesa, T2, 3 generadores de carbón, 12 
 - Al cargar, una receta que con otras daría una vuelta con ganancia se omite con el motivo `gain`. Ese control conoce las
   recetas de Utilities y las de horno, pero no las de la mesa de crafteo vanilla ni las de otros plugins.
 
-## 3 bis. Transporte (fase 5A)
+## 3 bis. Transporte (fases 5A y 5B)
 
 | Pieza | Nivel | Mueve | Receta |
 |---|---|---|---|
@@ -253,9 +253,16 @@ En el banco, la cadena completa (primera mesa, T2, 3 generadores de carbón, 12 
 | Interruptor | T1 | — | 2 lingotes de cobre + 1 panel de cristal + 1 palanca + 1 redstone |
 | Filtro avanzado | T2 | — | 4 papeles + 1 tolva + 1 circuito avanzado |
 | Medidor de flujo | T1 | — | 2 lingotes de cobre + 1 panel de cristal + 1 circuito básico + 2 redstone |
+| Conducto de fluidos | T2 | Al instante | 1 placa industrial + 2 lingotes de cobre + 2 paneles de cristal, da 4 |
+| Conducto de experiencia | T2 | Al instante | 1 placa industrial + 1 lingote de oro + 2 lapislázulis + 2 paneles de cristal, da 4 |
+| Conducto universal | T3 | Al instante; energía, 2 000 RE por tick | 1 cristal energético + 3 aleaciones conductoras + 2 placas industriales + 4 lingotes de cobre + 1 de oro + 2 lapislázulis + 4 cristales, da 4 |
+| Válvula | T2 | Sin límite, o 100, 250, 500, 1 000 y 4 000 mB por segundo | 1 placa industrial + 2 lingotes de cobre + 1 panel de cristal + 1 palanca + 1 circuito básico |
+
+Un conducto deja pasar en cada empuje el `fluid-transfer` del nivel de quien da (`energy.yml`), como entre dos pegados: 250, 1 000, 4 000, 16 000 y
+64 000 mB por cara. Cuatro universales cuestan más que cuatro de cada una de sus partes.
 
 Una tolva mueve 2,5 por segundo. Las tuberías no gastan energía. `rate` se cambia en `blocks/extractor.yml` y `blocks/transfer_node.yml`.
-Límites de serie: 300 extremos por jugador y 64 por chunk; tuberías e interruptores cuentan con los cables.
+Límites de serie: 300 extremos por jugador y 64 por chunk; tuberías, conductos, válvulas e interruptores cuentan con los cables.
 
 ## 4. Discos de almacenamiento
 

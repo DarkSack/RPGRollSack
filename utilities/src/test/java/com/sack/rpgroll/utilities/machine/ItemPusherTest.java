@@ -50,7 +50,7 @@ class ItemPusherTest {
     private final ItemPusher pusher = new ItemPusher(index,
             (a, b) -> DeviceListener.canAccess(a.owner, b.owner, b.access, trust, true)
                     && DeviceListener.canAccess(b.owner, a.owner, a.access, trust, true),
-            (a, b) -> moved.add(List.of(a, b)), (a, b) -> false);
+            (a, b) -> moved.add(List.of(a, b)), (a, b) -> 0);
     private final UUID owner = UUID.randomUUID();
     private final Device crusher = device(machine("crusher"), 0, owner);
     private final Device furnace = device(machine("furnace"), 1, owner);
@@ -87,7 +87,7 @@ class ItemPusherTest {
     /** Primero la vecina pegada, y el resto por la red; sin red, nada más. */
     @Test void whatTheNeighbourDoesNotTakeGoesThroughThePipe() {
         List<String> sent = new ArrayList<>();
-        ItemPusher piped = new ItemPusher(index, (a, b) -> true, (a, b) -> { }, (a, b) -> false, (from, face, s) -> {
+        ItemPusher piped = new ItemPusher(index, (a, b) -> true, (a, b) -> { }, (a, b) -> 0, (from, face, s) -> {
             sent.add(face + " " + s.getAmount() + " " + stacks.kind(s));
             return Math.min(3, s.getAmount());
         });
