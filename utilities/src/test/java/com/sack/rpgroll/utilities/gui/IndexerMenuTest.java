@@ -7,6 +7,8 @@ import com.sack.rpgroll.utilities.block.BlockLook;
 import com.sack.rpgroll.utilities.block.TestBlocks;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
+import com.sack.rpgroll.utilities.index.FarChests.Far;
+import com.sack.rpgroll.utilities.index.FarFetch;
 import com.sack.rpgroll.utilities.index.Session;
 import com.sack.rpgroll.utilities.index.Stock;
 import com.sack.rpgroll.utilities.index.Withdraw;
@@ -40,9 +42,10 @@ class IndexerMenuTest extends MachineMenuFixture {
     private final Stock stock = new Stock(stacks, stacks::kind, stacks::kind);
     private final Session session = mock(Session.class);
     private final Withdraw withdraw = mock(Withdraw.class);
+    private final FarFetch fetch = mock(FarFetch.class);
     private final ChatPromptManager prompts = mock(ChatPromptManager.class);
     private final IndexerMenus menus = new IndexerMenus();
-    private final IndexerMenu.Tools tools = new IndexerMenu.Tools((p, d) -> session, withdraw, stacks, prompts, menus);
+    private final IndexerMenu.Tools tools = new IndexerMenu.Tools((p, d) -> session, withdraw, fetch, stacks, prompts, menus);
     private final IndexerType type = new IndexerType(TestBlocks.def("indexer", "{type: indexer, tier: 4}"), () -> BlockLook.of("indexer"));
 
     private static BlockPos at(int x) { return new BlockPos("w", x, 70, 9); }
@@ -120,6 +123,46 @@ class IndexerMenuTest extends MachineMenuFixture {
         when(withdraw.take(any(), any(), any(), any(), anyInt())).thenReturn(new Result(0, Why.FULL));
         click(m, 0, ClickType.LEFT);
         verify(lang).send(player, "menu.indexer.why.full");
+    }
+
+    /** De los lejanos, solo lo que falte; mientras tanto se dice que se está trayendo. */
+    @Test void whatIsMissingComesFromFar() {
+        stock.put(at(1), List.of(stacks.of("STONE", 10)), false);
+        stock.put(at(2), List.of(stacks.of("STONE", 90)), true);
+        List<Far> far = List.of(new Far(at(2), List.of(at(2).chunk()), 5));
+        when(session.far(any())).thenReturn(far);
+        IndexerMenu m = show();
+        when(withdraw.take(any(), any(), any(), any(), anyInt())).thenReturn(new Result(1, Why.OK));
+        click(m, 0, ClickType.RIGHT);
+        verifyNoInteractions(fetch);
+        when(withdraw.take(any(), any(), any(), any(), anyInt())).thenReturn(new Result(10, Why.OK));
+        click(m, 0, ClickType.LEFT);
+        @SuppressWarnings("unchecked") org.mockito.ArgumentCaptor<Consumer<FarFetch.Result>> done = org.mockito.ArgumentCaptor.forClass(Consumer.class);
+        verify(fetch).fetch(eq(player), eq(device), eq(far), any(), eq(54), done.capture());
+        assertEquals("menu.indexer.fetching", names.get(top[CHESTS]));
+        when(withdraw.take(any(), any(), any(), any(), anyInt())).thenReturn(new Result(0, Why.GONE));
+        click(m, 0, ClickType.SHIFT_LEFT);
+        verify(lang).send(player, "menu.indexer.why.busy");
+        verifyNoMoreInteractions(fetch);
+        done.getValue().accept(new FarFetch.Result(3, FarFetch.Why.CUT));
+        verify(lang).send(player, "menu.indexer.why.cut");
+        verify(session).refresh();
+        assertEquals("menu.indexer.chests count 2", names.get(top[CHESTS]));
+        when(withdraw.take(any(), any(), any(), any(), anyInt())).thenReturn(new Result(0, Why.FULL));
+        click(m, 0, ClickType.LEFT);
+        verify(lang).send(player, "menu.indexer.why.full");
+        verifyNoMoreInteractions(fetch);
+        when(withdraw.take(any(), any(), any(), any(), anyInt())).thenReturn(new Result(0, Why.GONE));
+        click(m, 0, ClickType.SHIFT_LEFT);
+        verify(fetch).fetch(eq(player), eq(device), eq(far), any(), eq(Integer.MAX_VALUE), any());
+    }
+
+    @Test void everyReasonHasItsText() {
+        for (String l : List.of("es", "en", "pt_BR")) {
+            var y = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(new java.io.File("src/main/resources/lang/" + l + ".yml"));
+            for (FarFetch.Why w : FarFetch.Why.values()) if (w != FarFetch.Why.OK) assertTrue(y.isString("menu.indexer.why." + w.name().toLowerCase()), l + " " + w);
+            for (Why w : Why.values()) if (w != Why.OK) assertTrue(y.isString("menu.indexer.why." + w.name().toLowerCase()), l + " " + w);
+        }
     }
 
     @Test void pagesOfFortyFive() {

@@ -139,6 +139,11 @@ public final class Multiblocks implements DeviceService.Presence {
         }
     }
 
+    /** Si ya aparecieron los dispositivos de ese chunk. */
+    public boolean active(ChunkKey k) {
+        return ready.contains(k);
+    }
+
     @Override public void ready(ChunkKey k) {
         ready.add(k);
         byChunk.getOrDefault(k, Set.of()).forEach(this::check);

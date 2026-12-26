@@ -52,7 +52,7 @@ public final class Withdraw {
 
     /** Saca hasta {@code amount}, lo que quepa, de esos cofres por orden. Todo se mira otra vez: el menú pudo quedarse viejo. */
     public Result take(Player p, Device indexer, List<BlockPos> from, ItemStack what, int amount) {
-        int want = Math.min(amount, room(p.getInventory(), what));
+        int want = Math.min(amount, room(p, what));
         if (want <= 0) return new Result(0, Why.FULL);
         Map<BlockPos, NetChests.Found> joined = new HashMap<>();
         for (NetChests.Found f : nets.of(indexer)) joined.put(f.chest(), f);
@@ -86,10 +86,10 @@ public final class Withdraw {
     }
 
     /** Cuánto cabe, sin contar la armadura ni la otra mano. */
-    private int room(PlayerInventory inv, ItemStack what) {
+    public int room(Player p, ItemStack what) {
         int max = stacks.maxStack(what);
         int out = 0;
-        for (ItemStack s : inv.getStorageContents()) {
+        for (ItemStack s : p.getInventory().getStorageContents()) {
             if (stacks.empty(s)) out += max;
             else if (stacks.similar(s, what)) out += Math.max(0, max - s.getAmount());
         }
@@ -121,5 +121,10 @@ public final class Withdraw {
         flush.run();
         unsaved.stream().filter(Player::isConnected).forEach(Player::saveData); // al que salió lo guardó el servidor
         unsaved.clear();
+    }
+
+    /** Si lo que sacó ya está en su archivo. */
+    public boolean saved(Player p) {
+        return !unsaved.contains(p);
     }
 }

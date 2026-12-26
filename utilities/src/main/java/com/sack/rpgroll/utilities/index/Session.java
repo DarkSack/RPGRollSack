@@ -140,6 +140,11 @@ public final class Session {
     /** Los que hay sin cargar. */
     public int farChests() { return far.size(); }
 
+    /** Los lejanos que tenían de eso; el que más tenía antes, para cargar los menos posibles. */
+    public List<Far> far(ItemStack what) {
+        return stock.holding(what).stream().filter(stock::far).map(far::get).toList().reversed();
+    }
+
     /** Cuándo se vio uno lejano, en milisegundos. */
     public long seenAt(BlockPos chest) { return far.get(chest).seenAt(); }
 

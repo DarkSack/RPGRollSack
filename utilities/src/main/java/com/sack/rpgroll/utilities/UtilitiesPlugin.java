@@ -82,7 +82,9 @@ import com.sack.rpgroll.utilities.pipe.PipeStats;
 import com.sack.rpgroll.utilities.pipe.PipeType;
 import com.sack.rpgroll.utilities.pipe.LinkType;
 import com.sack.rpgroll.utilities.pipe.Links;
+import com.sack.rpgroll.utilities.index.ChunkLoads;
 import com.sack.rpgroll.utilities.index.FarChests;
+import com.sack.rpgroll.utilities.index.FarFetch;
 import com.sack.rpgroll.utilities.index.FarRepository;
 import com.sack.rpgroll.utilities.index.GameNames;
 import com.sack.rpgroll.utilities.index.IndexerListener;
@@ -244,6 +246,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private NetChests netChests;
     /** Null si no se pudo leer qué cofres ve cada indexador: hasta reiniciar, solo se ven los cargados. */
     private FarChests farChests;
+    private FarFetch farFetch;
+    /** Si ya aparecieron los dispositivos de un chunk. */
+    private java.util.function.Predicate<com.sack.rpgroll.utilities.device.ChunkKey> activeChunks;
     private GameNames gameNames;
     private DeviceGuardListener guard;
     private DeviceListener deviceListener;
@@ -463,9 +468,14 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         farChests();
         IndexerMenus indexerMenus = new IndexerMenus();
         Withdraw withdraw = new Withdraw(netChests, chests, BukkitChestWorld::mayUse, Stacks.BUKKIT, this::itemKey, audit, devices::flushMoves);
+        if (farChests != null) {
+            farFetch = new FarFetch(ChunkLoads.bukkit(this), withdraw, farChests, netChests, chests, activeChunks,
+                    (p, d) -> IndexerMenu.usable(p, d, index, canUse), System::currentTimeMillis);
+            scheduler.addSystemTask("indexer-far", 5, now -> farFetch.tick());
+        }
         IndexerMenu.Tools indexerTools = new IndexerMenu.Tools((p, d) -> new Session(p, d, new Stock(Stacks.BUKKIT, ItemStack::asOne,
                 s -> gameNames.text(s, p.locale()) + " " + itemKey(s)), netChests, chests, BukkitChestWorld::mayUse, Stacks.BUKKIT, System::nanoTime, farChests),
-                withdraw, Stacks.BUKKIT, prompts, indexerMenus);
+                withdraw, farFetch, Stacks.BUKKIT, prompts, indexerMenus);
         scheduler.addSystemTask("indexer", 1, now -> {
             indexerMenus.tick(now, INDEXER_NANOS);
             if (farChests != null) farChests.turn();
@@ -671,6 +681,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         });
         ghost[0] = new Ghost(all::missing, all::piece, d -> index.byId(d.id).orElse(null) == d, new BukkitGhost(this, this::stationIcon));
         this.ghost = ghost[0];
+        activeChunks = all::active;
         devices.presence(all);
         scheduler.addSystemTask("multiblocks", 100, now -> all.sweep());
         scheduler.addSystemTask("multiblock-ghost", 20, now -> ghost[0].tick());
@@ -1240,6 +1251,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             if (ghost != null) ghost.clear();
         });
         step("cofres lejanos", () -> {
+            if (farFetch != null) farFetch.stop();
             if (farChests != null) farChests.stop();
         });
         step("entregas en vuelo", () -> {

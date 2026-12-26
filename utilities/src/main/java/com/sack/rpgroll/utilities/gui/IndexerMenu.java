@@ -11,6 +11,8 @@ import com.sack.rpgroll.utilities.device.ChunkIndex;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.Stacks;
 import com.sack.rpgroll.utilities.device.TrustRepository;
+import com.sack.rpgroll.utilities.index.FarChests.Far;
+import com.sack.rpgroll.utilities.index.FarFetch;
 import com.sack.rpgroll.utilities.index.Session;
 import com.sack.rpgroll.utilities.index.Stock;
 import com.sack.rpgroll.utilities.index.Stock.Line;
@@ -46,8 +48,8 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
     private static final int AGAIN = 20;
     private static final int PARTIAL = 10;
 
-    /** Lo que necesita de su plugin. */
-    public record Tools(BiFunction<Player, Device, Session> sessions, Withdraw withdraw, Stacks stacks, ChatPromptManager prompts,
+    /** Lo que necesita de su plugin. @param fetch null si no se recuerdan los lejanos */
+    public record Tools(BiFunction<Player, Device, Session> sessions, Withdraw withdraw, FarFetch fetch, Stacks stacks, ChatPromptManager prompts,
                         IndexerMenus menus) {}
 
     private final Device device;
@@ -65,6 +67,7 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
     private List<Line> shown = List.of();
     private long next;
     private long redraw;
+    private boolean fetching;
 
     /** @param device uno de tipo {@link IndexerType} */
     public IndexerMenu(Player player, Device device, LangManager lang, ChunkIndex index, TrustRepository trust, Executor main,
@@ -129,6 +132,11 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
         return true;
     }
 
+    /** Si puede seguir usándolo desde donde está, con el menú abierto o no. */
+    public static boolean usable(Player p, Device d, ChunkIndex index, BiPredicate<Player, Device> access) {
+        return p.isConnected() && DeviceMenu.invalid(p, d, index, access) == null;
+    }
+
     private boolean mine() {
         return device.owner.equals(player.getUniqueId());
     }
@@ -191,6 +199,10 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
         if (!session.complete()) {
             return new ItemBuilder(Material.CHEST).setName(lang.component("menu.indexer.reading", "read", session.read(), "total", session.total()))
                     .setLore(List.of()).build();
+        }
+        if (fetching) {
+            return new ItemBuilder(Material.ENDER_PEARL).setName(lang.component("menu.indexer.fetching"))
+                    .setLore(List.of(lang.component("menu.indexer.fetching_hint"))).build();
         }
         List<Component> lore = new ArrayList<>();
         int left = session.left();
@@ -269,9 +281,6 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
         Stock stock = session.stock();
         List<BlockPos> from = stock.holding(what).stream().filter(p -> !stock.far(p)).toList();
         Withdraw.Result r = tools.withdraw().take(player, device, from, what, amount);
-        if (r.why() != Withdraw.Why.OK) {
-            lang.send(player, "menu.indexer.why." + r.why().name().toLowerCase(Locale.ROOT));
-        }
         // Solo de los que pudo salir: releerlos todos en un clic se notaría. Los demás se leen antes de un segundo.
         List<BlockPos> touched = new ArrayList<>();
         long left = Math.max(1, r.moved());
@@ -283,7 +292,31 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
             left -= stock.amount(p, what);
         }
         session.reread(touched);
+        List<Far> far = r.why() == Withdraw.Why.FULL || r.moved() == amount || tools.fetch() == null ? List.of() : session.far(what);
+        if (far.isEmpty()) {
+            say(r.why().name());
+        } else if (!fetching) {
+            fetching = true; // de los lejanos, solo lo que falte
+            tools.fetch().fetch(player, device, far, what, amount == Integer.MAX_VALUE ? amount : amount - r.moved(), this::fetched);
+        } else {
+            say(FarFetch.Why.BUSY.name());
+        }
         build();
+    }
+
+    private void fetched(FarFetch.Result r) {
+        fetching = false;
+        say(r.why().name());
+        session.refresh();
+        if (GUIListener.getActiveGUI(player) == this) {
+            build();
+        }
+    }
+
+    private void say(String why) {
+        if (!why.equals("OK")) {
+            lang.send(player, "menu.indexer.why." + why.toLowerCase(Locale.ROOT));
+        }
     }
 
     /** Vuelve desde el chat o desde otro menú, quizá mucho después: se comprueba todo otra vez. Ver {@link TableMenu}. */
