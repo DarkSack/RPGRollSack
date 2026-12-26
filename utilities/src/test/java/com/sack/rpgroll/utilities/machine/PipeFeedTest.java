@@ -43,6 +43,8 @@ class PipeFeedTest {
     private final RecipeItems items = new RecipeItems(id -> Optional.of(stacks.of(id, 1)), s -> Optional.of(stacks.kind(s)), s -> false,
             m -> stacks.of(m.name(), 1), stacks);
 
+    { stacks.light = true; }
+
     private Device machine(int inputs, boolean one, boolean strict, UtilRecipe... recipes) {
         MachineRecipes all = new MachineRecipes(List.of(recipes));
         MachineType t = new MachineType(new MachineSpec("m", 1, inputs, one), EnergyConfig.DEFAULTS, () -> all, () -> items, d -> { },

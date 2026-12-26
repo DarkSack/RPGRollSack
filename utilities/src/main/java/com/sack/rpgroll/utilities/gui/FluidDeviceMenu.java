@@ -101,7 +101,7 @@ public final class FluidDeviceMenu extends InventoryGUI implements DeviceGui {
         setItem(BUCKET_OUT, device.inventory.get(OneTankType.BUCKET_OUT));
         setItem(TANK, fluids.tank(device, 0));
         if (device.type instanceof TankType t) {
-            setItem(FIXED, fluids.fixed(t.fixed(device)));
+            setItem(FIXED, fluids.choice("menu.fluid.fixed", t.fixed(device)));
         }
         setItem(STATE, DeviceMenu.stateItem(lang, device));
         setItem(INFO, DeviceMenu.infoItem(lang, device));

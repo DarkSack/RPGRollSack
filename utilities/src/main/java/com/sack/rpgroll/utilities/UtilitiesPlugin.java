@@ -137,6 +137,7 @@ import org.bukkit.World;
 import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.gui.RecipeViewerMenu;
 import com.sack.rpgroll.utilities.gui.TableMenu;
+import com.sack.rpgroll.utilities.gui.ValveMenu;
 import io.papermc.paper.event.server.ServerResourcesReloadedEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -472,6 +473,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                     case WorkMachine t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons, blueprint);
                     case EndType t -> new EndMenu(p, d, lang, index, trust, main, canUse,
                             new EndMenu.Tools(ends, pipeStats, () -> recipeItems, Stacks.BUKKIT));
+                    case ValveType t -> new ValveMenu(p, d, lang, index, trust, main, canUse, fluidIcons, valves);
                     case DetectorType t -> new DetectorMenu(p, d, lang, index, trust, main, canUse);
                     case OneTankType t -> new FluidDeviceMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
                     default -> new DeviceMenu(p, d, lang, index, trust, main, canUse, fluidIcons);
